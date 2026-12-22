@@ -12,6 +12,7 @@ import com.jayptucker.heroesevolved.village.Favours;
 import com.jayptucker.heroesevolved.village.GiftedWork;
 import com.jayptucker.heroesevolved.village.Settlers;
 import com.jayptucker.heroesevolved.village.VillageMemory;
+import com.jayptucker.heroesevolved.village.Villages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -82,7 +83,7 @@ public final class BandChatter {
 
     /** Posts {@code line} as news from {@code at}, talked about for {@code ticks}. */
     public static void news(ServerLevel level, BlockPos at, String line, int ticks) {
-        if (level.dimension() != Level.OVERWORLD) return;
+        if (!Villages.worlds(level.getServer()).contains(level)) return;
         NEWS.removeIf(n -> n.line.equals(line));
         NEWS.add(new News(level, at.immutable(), line, level.getGameTime() + ticks));
         while (NEWS.size() > 64) NEWS.removeFirst();
@@ -107,7 +108,7 @@ public final class BandChatter {
         if (nextBeat < 0) nextBeat = now + beatTicks(level.random);
         if (now < nextBeat) return;
         nextBeat = now + beatTicks(level.random);
-        beat(level, listeners(level));
+        for (ServerLevel world : Villages.worlds(server)) beat(world, listeners(world));
     }
 
     /** Everyone hearing the band now: a radio in hand (its holder), or within 8 blocks of a radio block. */
@@ -171,7 +172,7 @@ public final class BandChatter {
         double r = EmergencyBand.range();
         for (VillageMemory.Village v : VillageMemory.all(level))
             if (p.position().distanceToSqr(Vec3.atCenterOf(v.bell())) <= r * r) out.add(v.bell());
-        level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), p.blockPosition(), 192, PoiManager.Occupancy.ANY)
+        Villages.nearestBell(level, p.blockPosition(), 192)
                 .ifPresent(bell -> { if (!out.contains(bell)) out.add(bell); });
         return out;
     }
@@ -196,6 +197,8 @@ public final class BandChatter {
     static List<Option> options(ServerLevel level, List<BlockPos> bells) {
         List<Option> all = new ArrayList<>();
         RandomSource r = level.random;
+        // The falling stars, the Eclipse and the Company are the old world's.
+        boolean old = level.dimension() == Level.OVERWORLD;
         long day = level.getDayTime() / 24_000 + 1;
         // Only a town with people in it talks (Trello #265): an empty one is quiet, and a neighbour mentions it instead.
         List<VillageMemory.Village> standing = new ArrayList<>(), fallen = new ArrayList<>(), empty = new ArrayList<>();
@@ -206,6 +209,7 @@ public final class BandChatter {
         if (standing.isEmpty()) return all;
         // A live distress call: everyone else talks about it.
         for (EmergencyBand.Call call : EmergencyBand.all()) {
+            if (call.level != level) continue;
             for (VillageMemory.Village v : standing) {
                 if (call.place() != null && call.place().equals(v.name())) continue;
                 if (v.bell().distSqr(call.at()) > (long) KNOWS * KNOWS) continue;
@@ -216,6 +220,7 @@ public final class BandChatter {
         }
         // Posted news: said by the village nearest where it happened.
         for (News n : NEWS) {
+            if (n.level != level) continue;
             VillageMemory.Village speaker = nearest(standing, n.at);
             if (speaker != null && speaker.bell().distSqr(n.at) <= (long) KNOWS * KNOWS) add(all, speaker, n.line, 6, n.at);
         }
@@ -248,10 +253,10 @@ public final class BandChatter {
             if (level.isThundering()) add(all, v, "Storm overhead. Stay off the hills and out from under the trees.", 2);
             else if (level.isRaining()) add(all, v, pick(r, "Rain's set in for the day. Good for the fields, bad for the washing.",
                     "Wet again. The ducks are happy, anyway."), 1);
-            if (com.jayptucker.heroesevolved.meteor.Starfall.active(level.getServer()))
+            if (old && com.jayptucker.heroesevolved.meteor.Starfall.active(level.getServer()))
                 add(all, v, pick(r, "Stars falling over the hills tonight! Stay under a roof.",
                         "Did anyone see that one come down? Lit up the whole sky."), 3);
-            if (com.jayptucker.heroesevolved.events.EclipseService.isActive(level.getServer()))
+            if (old && com.jayptucker.heroesevolved.events.EclipseService.isActive(level.getServer()))
                 add(all, v, "The sun's going dark. Keep your gifted close.", 3);
             long t = level.getDayTime() % 24_000;
             if (t >= 12_500 && t < 23_000) add(all, v, pick(r, "Doors locked, everyone. Things walk at night.",
@@ -267,7 +272,7 @@ public final class BandChatter {
         }
         // The Company, while it is about.
         for (CompanyOps.Op op : CompanyOps.all()) {
-            if (op.over()) continue;
+            if (op.over() || !old) continue;
             switch (op) {
                 case Investigation i -> {
                     VillageMemory.Village v = nearest(standing, i.site());

@@ -233,6 +233,32 @@ public final class NewWorldGameTests {
         h.succeed();
     }
 
+    /**
+     * Helixite, which nothing brings down from the sky there (events/WorldEvent), is in the ground: sixteen chunks of
+     * real land hold it, all of it deep.
+     */
+    @GameTest(template = "rewind_empty", batch = "newworld_helixite", timeoutTicks = 600)
+    public static void helixiteLiesUnderTheNewWorld(GameTestHelper h) {
+        ServerLevel world = world(h);
+        int ore = 0, chunks = 0, holding = 0, highest = Integer.MIN_VALUE;
+        for (int cx = 900; cx < 904; cx++)
+            for (int cz = 900; cz < 904; cz++) {
+                var chunk = world.getChunk(cx, cz);
+                int here = 0;
+                for (BlockPos p : BlockPos.betweenClosed(cx * 16, world.getMinBuildHeight(), cz * 16, cx * 16 + 15, 64, cz * 16 + 15)) {
+                    var s = chunk.getBlockState(p);
+                    if (s.is(ModBlocks.HELIXITE_ORE.get()) || s.is(ModBlocks.DEEPSLATE_HELIXITE_ORE.get())) { here++; highest = Math.max(highest, p.getY()); }
+                }
+                ore += here;
+                chunks++;
+                if (here > 0) holding++;
+            }
+        com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("HELIXITE new world: {} ore in {} chunks, {} of them holding some, highest Y {}", ore, chunks, holding, highest);
+        h.assertTrue(holding >= chunks / 2, "At least every other chunk holds Helixite: " + holding + " of " + chunks + " (" + ore + " ore)");
+        h.assertTrue(highest <= 4, "All of it deep underground: highest at Y " + highest);
+        h.succeed();
+    }
+
     /** Held by the hole, once their films are over, they cross into the new world in the game mode they had. */
     @GameTest(template = "rewind_empty", batch = "newworld_held", timeoutTicks = 200)
     public static void theHeldCrossWhenTheirFilmsAreOver(GameTestHelper h) {

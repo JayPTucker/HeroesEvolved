@@ -37,6 +37,8 @@ public final class HeroesEvolvedConfig {
 
     public static final class Common {
         public final ModConfigSpec.BooleanValue sylarEnabled, sylarCanStealPowers;
+        /** The switches of the old world's events (events/WorldEvent), and of the few that could run in the new world. Ask {@code WorldEvent.on}. */
+        public final java.util.Map<com.jayptucker.heroesevolved.events.WorldEvent, ModConfigSpec.BooleanValue> oldWorldEvents, newWorldEvents;
         public final ModConfigSpec.BooleanValue bunkerEnabled, prologueEnabled;
         /** Write the FTB Quests chapter that mirrors the Journal's Objectives, when FTB Quests is installed (compat/ftbquests). */
         public final ModConfigSpec.BooleanValue ftbQuestsChapter;
@@ -313,6 +315,18 @@ public final class HeroesEvolvedConfig {
                             "no story or world event starts for them (Sylar, the Company, village calls, storms, meteors, travellers,",
                             "renegades, visions, paintings). Events already under way carry on. 0 turns the check off.")
                     .defineInRange("afkMinutes", 5, 0, 120);
+            oldWorldEvents = new java.util.EnumMap<>(com.jayptucker.heroesevolved.events.WorldEvent.class);
+            newWorldEvents = new java.util.EnumMap<>(com.jayptucker.heroesevolved.events.WorldEvent.class);
+            builder.comment("Which of the old world's events may start by themselves there (the admin console's Events: old world).",
+                    "Three have their switch elsewhere: Starfall (meteors.showers), the Company (company.notices) and Sylar (sylar.enabled).").push("oldWorld");
+            for (var event : com.jayptucker.heroesevolved.events.WorldEvent.values())
+                if (event.needsOldSwitch()) oldWorldEvents.put(event, builder.comment(event.title + ": " + event.what + ".").define(event.id, true));
+            builder.pop();
+            builder.comment("The same events in the new world (2.0), where they are off: it has events of its own.",
+                    "Only these could happen there at all. The Eclipse, Starfall, the Company, Sylar and the rest never do.").push("newWorld");
+            for (var event : com.jayptucker.heroesevolved.events.WorldEvent.values())
+                if (event.reachesNewWorld) newWorldEvents.put(event, builder.comment(event.title + ": " + event.what + ".").define(event.id, false));
+            builder.pop();
             builder.pop();
             builder.push("compat");
             ftbQuestsChapter = builder.comment("With FTB Quests installed, write a Heroes Evolved chapter (a quest for each of the Journal's Objectives)",

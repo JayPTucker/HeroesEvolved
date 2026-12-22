@@ -59,6 +59,8 @@ public final class Rebuild extends SavedData {
         boolean mend;
         /** Paving the connection from a finished home to its village (village/Paths). */
         boolean paving;
+        /** Laying a town's new lane and the lots along it (town/TownLanes): every block is put as it is written, the land dug away with it. */
+        boolean street;
         /** What a growth site builds, so the village can rebuild it bigger one day (village/Projects.Home), and the old
          * home it replaces, if any. */
         Projects.Home home, replaces;
@@ -67,6 +69,7 @@ public final class Rebuild extends SavedData {
         public int clearing() { return clear; }
         public boolean mending() { return mend; }
         public boolean paving() { return paving; }
+        public boolean street() { return street; }
         public Projects.Home home() { return home; }
         public Projects.Home replaces() { return replaces; }
         public BlockPos bell() { return bell; }
@@ -183,6 +186,23 @@ public final class Rebuild extends SavedData {
         return s;
     }
 
+    /** A new lane for the town of {@code bell} (town/TownLanes): {@code positions} become {@code states}, in that order, from the next morning. */
+    public static Site street(ServerLevel level, BlockPos bell, BlockPos center, List<BlockPos> positions, List<BlockState> states) {
+        Site s = new Site(bell.immutable(), center.immutable());
+        s.street = true;
+        s.positions.addAll(positions);
+        s.states.addAll(states);
+        get(level).sites.add(s);
+        begin(level, s);
+        return s;
+    }
+
+    /** The lane the town of {@code bell} is laying, or null. */
+    public static Site laying(ServerLevel level, BlockPos bell) {
+        for (Site s : get(level).sites) if (s.street && s.bell.equals(bell)) return s;
+        return null;
+    }
+
     /** The village survived: it starts rebuilding at the next morning. */
     public static void begin(ServerLevel level, Site s) {
         // The next morning on the calendar: a night slept through brings it straight on.
@@ -232,6 +252,15 @@ public final class Rebuild extends SavedData {
             if (s.paving) {
                 if (!Paths.canPave(level, p, state)) continue;
                 level.setBlock(p, state, Block.UPDATE_ALL);
+                placed++;
+                if (placed == 1) Workers.placed(level, s, p, state, was);
+                continue;
+            }
+            if (s.street) {
+                if (now == state || now.getDestroySpeed(level, p) < 0 || PlayerBuilt.is(level, p)) continue;
+                // Leaves left without their trunk are told, so they wither.
+                boolean tree = state.isAir() && (now.is(net.minecraft.tags.BlockTags.LOGS) || now.is(net.minecraft.tags.BlockTags.LEAVES));
+                level.setBlock(p, state, tree ? Block.UPDATE_ALL : Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 placed++;
                 if (placed == 1) Workers.placed(level, s, p, state, was);
                 continue;
@@ -330,6 +359,13 @@ public final class Rebuild extends SavedData {
     private static void finish(ServerLevel level, Rebuild data, Site s) {
         settle(level, s.positions);
         Workers.done(level, s);
+        if (s.street) {
+            data.sites.remove(s);
+            data.setDirty();
+            com.jayptucker.heroesevolved.town.TownLanes.laid(level, s.bell);
+            Projects.signs(level, VillageMemory.of(level, s.bell));
+            return;
+        }
         if (s.paving) {
             data.sites.remove(s);
             data.setDirty();
@@ -406,6 +442,7 @@ public final class Rebuild extends SavedData {
             t.putInt("clear", s.clear);
             t.putBoolean("mend", s.mend);
             t.putBoolean("paving", s.paving);
+            t.putBoolean("street", s.street);
             if (s.home != null) t.put("home", s.home.save());
             if (s.replaces != null) t.put("replaces", s.replaces.save());
             // A palette of states and, for each block, its position and palette index.
@@ -443,6 +480,7 @@ public final class Rebuild extends SavedData {
             s.clear = t.getInt("clear");
             s.mend = t.getBoolean("mend");
             s.paving = t.getBoolean("paving");
+            s.street = t.getBoolean("street");
             if (t.contains("home")) s.home = Projects.Home.load(t.getCompound("home"));
             if (t.contains("replaces")) s.replaces = Projects.Home.load(t.getCompound("replaces"));
             List<BlockState> palette = new ArrayList<>();

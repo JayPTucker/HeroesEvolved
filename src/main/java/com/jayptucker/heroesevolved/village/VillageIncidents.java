@@ -78,7 +78,8 @@ public final class VillageIncidents {
 
     /** As {@link #request(MinecraftServer, Kind)}, near one of {@code among} (a group of players). */
     public static boolean request(MinecraftServer server, List<ServerPlayer> among, Kind kind) {
-        ServerLevel level = server.overworld();
+        if (among.isEmpty()) return false;
+        ServerLevel level = among.getFirst().serverLevel();
         List<ServerPlayer> players = new ArrayList<>(among.stream().filter(p -> !p.isSpectator() && p.level() == level && com.jayptucker.heroesevolved.events.Afk.here(p)).toList());
         if (players.isEmpty()) return false;
         Collections.shuffle(players, new java.util.Random(level.random.nextLong()));
@@ -135,8 +136,9 @@ public final class VillageIncidents {
         nextRoll = now + minutes * 1200L;
         // One roll for each group of players: friends together share theirs, players far apart each get their own, as
         // often as anyone playing alone would (events/PlayerGroups).
-        for (List<ServerPlayer> group : com.jayptucker.heroesevolved.events.PlayerGroups.of(overworld, GROUP_RADIUS))
-            if (overworld.random.nextDouble() < HeroesEvolvedConfig.COMMON.villageIncidentChance.get()) request(server, group, Kind.AWAKENING);
+        for (ServerLevel level : Villages.worlds(server))
+            if (com.jayptucker.heroesevolved.events.WorldEvent.AWAKENING.on(level)) for (List<ServerPlayer> group : com.jayptucker.heroesevolved.events.PlayerGroups.of(level, GROUP_RADIUS))
+                if (overworld.random.nextDouble() < HeroesEvolvedConfig.COMMON.villageIncidentChance.get()) request(server, group, Kind.AWAKENING);
     }
 
     private static void tick(Pending p) {
@@ -226,7 +228,7 @@ public final class VillageIncidents {
         EclipseTimeline.Phase phase = EclipseService.phase(server);
         if (phase == lastPhase) return;
         lastPhase = phase;
-        if (phase != EclipseTimeline.Phase.DEPARTURE) return;
+        if (phase != EclipseTimeline.Phase.DEPARTURE || !com.jayptucker.heroesevolved.events.WorldEvent.AWAKENING.on(server.overworld())) return;
         wakeNear(server, 3);
         for (List<ServerPlayer> group : com.jayptucker.heroesevolved.events.PlayerGroups.of(server.overworld(), GROUP_RADIUS))
             request(server, group, Kind.AWAKENING);

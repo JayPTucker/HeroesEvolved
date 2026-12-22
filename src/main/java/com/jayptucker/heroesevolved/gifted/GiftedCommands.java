@@ -99,8 +99,11 @@ public final class GiftedCommands {
     }
 
     private static int population(CommandSourceStack source, String what) {
-        var level = source.getServer().overworld();
-        if (source.getLevel() != level) { source.sendFailure(Component.literal("Towns are counted in the Overworld.")); return 0; }
+        var level = source.getLevel();
+        if (!com.jayptucker.heroesevolved.village.Villages.worlds(source.getServer()).contains(level)) {
+            source.sendFailure(Component.literal("Towns are counted in the Overworld and the new world."));
+            return 0;
+        }
         var at = net.minecraft.core.BlockPos.containing(source.getPosition());
         String said = switch (what) {
             case "settle" -> com.jayptucker.heroesevolved.village.Settlers.settleNow(level, at);
@@ -174,6 +177,8 @@ public final class GiftedCommands {
                         .then(Commands.literal("migrate").executes(c -> population(c.getSource(), "migrate")))
                         .then(Commands.literal("arrive").executes(c -> population(c.getSource(), "arrive")))
                         .then(Commands.literal("turnback").executes(c -> population(c.getSource(), "turnback"))))
+                .then(Commands.literal("found").executes(c -> town(c.getSource(), com.jayptucker.heroesevolved.village.Towns::found)))
+                .then(Commands.literal("forget").executes(c -> town(c.getSource(), com.jayptucker.heroesevolved.village.Towns::forget)))
                 .then(Commands.literal("towns")
                         .executes(c -> {
                             var lines = com.jayptucker.heroesevolved.village.Towns.describe(c.getSource().getLevel());
@@ -331,6 +336,13 @@ public final class GiftedCommands {
         int distance = (int) Math.round(Math.sqrt(village.atY(0).distSqr(net.minecraft.core.BlockPos.containing(source.getPosition()).atY(0))));
         source.sendSuccess(() -> Component.literal("Incident (" + kind.name().toLowerCase() + ") at the village near " + village.getX() + ", "
                 + village.getZ() + " (" + distance + " blocks); it starts once the village has loaded."), true);
+        return 1;
+    }
+
+    /** {@code village found|forget}: makes a town of the nearest bell, or a home of a town that was never generated. */
+    private static int town(CommandSourceStack source, java.util.function.BiFunction<net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, String> what) {
+        String said = what.apply(source.getLevel(), net.minecraft.core.BlockPos.containing(source.getPosition()));
+        source.sendSuccess(() -> Component.literal(said), true);
         return 1;
     }
 

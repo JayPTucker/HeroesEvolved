@@ -7,6 +7,9 @@ import com.jayptucker.heroesevolved.gifted.Renegades;
 import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
 import com.jayptucker.heroesevolved.village.Favours;
 import com.jayptucker.heroesevolved.village.GiftedWork;
+import com.jayptucker.heroesevolved.village.PlayerBuilt;
+import com.jayptucker.heroesevolved.village.Settlers;
+import com.jayptucker.heroesevolved.village.VillageMemory;
 import com.jayptucker.heroesevolved.village.VillagerMeltdown;
 import com.jayptucker.heroesevolved.village.Villagers;
 import com.jayptucker.heroesevolved.shapeshift.ShapeshiftForm;
@@ -15,6 +18,8 @@ import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.gametest.framework.GameTest;
@@ -32,6 +37,10 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -57,6 +66,9 @@ public final class McaCompatGameTests {
     private static boolean human(Entity e) { return "mca".equals(EntityType.getKey(e.getType()).getNamespace()); }
 
     private static Vec3 at(GameTestHelper h, int x, int z) { return Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(x, 2, z))); }
+
+    /** With MCA, turns up to {@code most} villagers just placed into its humans, which it does one a tick. */
+    public static void arrive(int most) { if (mca()) McaTestCalls.arrive(most); }
 
     private static Villager plain(GameTestHelper h, int x, int z) {
         Villager v = EntityType.VILLAGER.create(h.getLevel());
@@ -370,5 +382,53 @@ public final class McaCompatGameTests {
             v.discard();
         }
         h.succeed();
+    }
+
+    /**
+     * A family taken home (December 2026): MCA founded a village round the first bell its people met at, and round the
+     * first house a blueprint added. Now it founds one only where there is a village, and that village has our name.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "mca.villages")
+    public static void aFamilyAtHomeFoundsNoMcaVillage(GameTestHelper h) {
+        if (!mca()) { h.succeed(); return; }
+        ServerLevel level = h.getLevel();
+        BlockPos floor = h.absolutePos(new BlockPos(5, 0, 5)).atY(290), bell = floor.offset(5, 1, 0), inside = floor.above();
+        // A small house with a door, and a bell outside it.
+        for (BlockPos p : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(3, 4, 3))) {
+            int x = Math.abs(p.getX() - floor.getX()), z = Math.abs(p.getZ() - floor.getZ()), y = p.getY() - floor.getY();
+            level.setBlock(p, (x == 3 || z == 3 || y == 0 || y == 4 ? Blocks.OAK_PLANKS : Blocks.AIR).defaultBlockState(), 2);
+        }
+        BlockState door = Blocks.OAK_DOOR.defaultBlockState();
+        level.setBlock(floor.offset(3, 1, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER).setValue(DoorBlock.FACING, Direction.EAST), 2);
+        level.setBlock(floor.offset(3, 2, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER).setValue(DoorBlock.FACING, Direction.EAST), 2);
+        level.setBlock(floor.offset(-2, 1, 0), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
+        level.setBlock(bell.below(), Blocks.STONE.defaultBlockState(), 2);
+        level.setBlockAndUpdate(bell, Blocks.BELL.defaultBlockState());
+        PlayerBuilt.mark(level, bell);
+        h.runAfterDelay(3, () -> {
+            try {
+                McaTestCalls.forgetVillages(level, bell);
+                h.assertTrue(McaTestCalls.meetAt(level, bell) == null, "A bell at home founds no village");
+                String house = McaTestCalls.addBuilding(level, inside);
+                h.assertTrue(!McaTestCalls.hasVillage(level, inside), "nor does the house: " + house);
+                // The same bell and house where there is a village: MCA works as it always has.
+                PlayerBuilt.clear(level, bell, bell);
+                VillageMemory.Village town = VillageMemory.of(level, bell);
+                String theirs = McaTestCalls.meetAt(level, bell);
+                h.assertTrue(theirs != null, "In a village it keeps its own record");
+                house = McaTestCalls.addBuilding(level, inside);
+                h.assertTrue(house.equals("SUCCESS"), "and adds houses to it: " + house);
+                Settlers.consider(level, town);
+                h.assertTrue(town.name().equals(McaTestCalls.meetAt(level, bell)), "One town, one name: " + town.name() + ", not " + theirs);
+                McaTestCalls.rename(level, bell, "Newhaven");
+                Settlers.consider(level, town);
+                h.assertTrue(town.name().equals("Newhaven"), "A player's new name for it is ours too: " + town.name());
+                h.succeed();
+            } finally {
+                McaTestCalls.forgetVillages(level, bell);
+                VillageMemory.forget(level, bell);
+                for (BlockPos p : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(6, 4, 3))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+            }
+        });
     }
 }

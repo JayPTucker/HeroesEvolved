@@ -109,7 +109,7 @@ public final class Salvage extends CompanyOps.Op {
      */
     public static void landed(ServerLevel level, Vec3 at) {
         if (level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) return;
-        if (com.jayptucker.heroesevolved.meteor.Meteors.wet(level, at)) return;
+        if (!com.jayptucker.heroesevolved.events.WorldEvent.COMPANY.on(level) || com.jayptucker.heroesevolved.meteor.Meteors.wet(level, at)) return;
         for (Pending p : PENDING) if (p.level == level && p.at.distanceToSqr(at) < 32 * 32) return;
         PENDING.add(new Pending(level, at, level.getGameTime() + DELAY, "salvage:" + (++sequence)));
     }

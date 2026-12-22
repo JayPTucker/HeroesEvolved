@@ -116,12 +116,7 @@ public final class Wanderer extends Party {
         // Face to face while they talk: they turn to whoever they're talking with, and stay turned.
         Dialogue.Talk talking = Dialogue.with(walker);
         if (talking != null && talking.player != null) {
-            walker.getNavigation().stop();
-            walker.getLookControl().setLookAt(talking.player);
-            double dx = talking.player.getX() - walker.getX(), dz = talking.player.getZ() - walker.getZ();
-            float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90);
-            walker.setYBodyRot(yaw);
-            walker.setYRot(yaw);
+            Dialogue.face(walker, talking.player);
         }
         if (leader == null) return;
         if (age % 5 == 0) center = walker.position();
@@ -283,13 +278,17 @@ public final class Wanderer extends Party {
     static List<String> sky(ServerLevel level) {
         long days = EclipseService.daysToNext(level.getServer());
         List<String> out = new ArrayList<>();
+        if (days >= 0 && !com.jayptucker.heroesevolved.events.WorldEvent.ECLIPSE.on(level.getServer().overworld())) {
+            out.add("The sun's been steady a good long while. No dark days coming, by my count.");
+            return out;
+        }
         if (days < 0) out.add("You're standing under it! The sun's going dark right now. Whatever's in you will wake or it won't. Stay near your people.");
         else if (days == 0) out.add("Today. The sun goes dark at noon, by my count. If you've never stood under one, find somewhere open and watch.");
         else if (days == 1) out.add("Tomorrow, the sun goes dark at noon. The animals know it already. Listen to them.");
         else if (days <= 3) out.add("The sun goes dark again in " + days + " days, if my count's right. Always at noon.");
         else out.add("Not for a while yet: " + days + " days till the sun goes dark again. Plenty of time to be ready.");
         out.add("The moon thins to nothing before it happens. Always has. And at the very middle of it, when it's darkest, nobody's gift works. Not yours, not anyone's. Remember that if you've got enemies.");
-        out.add("The night before, the stars come down. Most burn out. The ones that land leave a strange stone in the crater, worth the digging. And in the dark itself, some folk wake up different. Nobody knows who till it happens.");
+        if (com.jayptucker.heroesevolved.events.WorldEvent.STARFALL.on(level.getServer().overworld())) out.add("The night before, the stars come down. Most burn out. The ones that land leave a strange stone in the crater, worth the digging. And in the dark itself, some folk wake up different. Nobody knows who till it happens.");
         return out;
     }
 
@@ -316,7 +315,8 @@ public final class Wanderer extends Party {
         return out;
     }
 
-    static String compassFrom(BlockPos from, BlockPos to) {
+    /** Which way {@code to} is from {@code from}, in words. */
+    public static String compassFrom(BlockPos from, BlockPos to) {
         double angle = Math.toDegrees(Math.atan2(to.getX() - from.getX(), -(to.getZ() - from.getZ())));
         String[] points = {"north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"};
         return points[(int) Math.floorMod(Math.round(angle / 45), 8)];

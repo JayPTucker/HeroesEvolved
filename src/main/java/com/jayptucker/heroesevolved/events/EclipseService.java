@@ -57,7 +57,7 @@ public final class EclipseService {
         EclipseCalendar.setIntervalDays(HeroesEvolvedConfig.COMMON.eclipseIntervalDays.get());
         EclipseCalendar.setAnchorDay(eclipseData.anchorDay());
         long gameTime = level.getGameTime();
-        if (seenFor == server && catchUp(eclipseData, seenDayTime, level.getDayTime())) {
+        if (seenFor == server && WorldEvent.ECLIPSE.on(level) && catchUp(eclipseData, seenDayTime, level.getDayTime())) {
             EclipseCalendar.setAnchorDay(eclipseData.anchorDay());
             EclipseVisualSyncService.syncToAll(server);
         }
@@ -79,7 +79,7 @@ public final class EclipseService {
         long day = EclipseCalendar.day(dayTime);
         eclipseData.rewindCalendar(day);
 
-        if (!EclipseCalendar.isEclipseDay(day) || eclipseData.lastEclipseDay() == day) {
+        if (!WorldEvent.ECLIPSE.on(level) || !EclipseCalendar.isEclipseDay(day) || eclipseData.lastEclipseDay() == day) {
             return;
         }
 
@@ -192,10 +192,7 @@ public final class EclipseService {
         }
 
         eclipseData.end();
-        server.getPlayerList().broadcastSystemMessage(
-                Component.literal("The eclipse fades from the sky."),
-                false
-        );
+        say(server, Component.literal("The eclipse fades from the sky."));
         EclipseVisualSyncService.syncToAll(server);
         return true;
     }
@@ -288,9 +285,12 @@ public final class EclipseService {
         }
     }
 
-    /** Powerless, and has not rolled during this Eclipse yet. */
+    /**
+     * Powerless, and has not rolled during this Eclipse yet. Not from the new world: this is the old world's sun, and what
+     * it wakes is one of the old world's powers.
+     */
     private static boolean canRoll(MinecraftServer server, ServerPlayer player) {
-        return !PlayerAbilityService.getData(player).hasAssignedPower()
+        return under(player) && !PlayerAbilityService.getData(player).hasAssignedPower()
                 && player.getData(ModDataAttachments.PLAYER_LAST_ECLIPSE_ROLL.get())
                 != EclipseSavedData.get(server.overworld()).eclipseId();
     }
@@ -369,34 +369,36 @@ public final class EclipseService {
         }
     }
 
+    /** Whether {@code player} lives under this sun: anywhere but the new world, which has a sun of its own. */
+    static boolean under(ServerPlayer player) { return !com.jayptucker.heroesevolved.newworld.NewWorld.is(player.level()); }
+
+    private static List<ServerPlayer> witnesses(MinecraftServer server) {
+        return server.getPlayerList().getPlayers().stream().filter(EclipseService::under).toList();
+    }
+
+    private static void say(MinecraftServer server, Component line) {
+        HeroesEvolved.LOGGER.info("Eclipse: {}", line.getString());
+        for (ServerPlayer player : witnesses(server)) player.sendSystemMessage(line);
+    }
+
     private static void enterPhase(MinecraftServer server, EclipseSavedData eclipseData, Phase phase) {
         eclipseData.announce(phase);
 
         switch (phase) {
-            case APPROACH -> server.getPlayerList().broadcastSystemMessage(
-                    Component.literal("The moon begins to slide across the sun..."),
-                    false
-            );
+            case APPROACH -> say(server, Component.literal("The moon begins to slide across the sun..."));
             case TOTALITY -> {
-                server.getPlayerList().broadcastSystemMessage(
-                        Component.literal("Totality. The sun is gone, and every power on Earth falls silent.")
-                                .withStyle(ChatFormatting.DARK_AQUA),
-                        false
-                );
+                say(server, Component.literal("Totality. The sun is gone, and every power on Earth falls silent.").withStyle(ChatFormatting.DARK_AQUA));
 
-                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                for (ServerPlayer player : witnesses(server)) {
                     player.playNotifySound(SoundEvents.BEACON_DEACTIVATE, SoundSource.AMBIENT, 1.0F, 0.5F);
                 }
 
-                handOutPowers(server, List.copyOf(server.getPlayerList().getPlayers()));
+                handOutPowers(server, witnesses(server));
             }
             case DEPARTURE -> {
-                server.getPlayerList().broadcastSystemMessage(
-                        Component.literal("A diamond of light breaks the dark. The sun, and your powers, return."),
-                        false
-                );
+                say(server, Component.literal("A diamond of light breaks the dark. The sun, and your powers, return."));
 
-                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                for (ServerPlayer player : witnesses(server)) {
                     player.playNotifySound(SoundEvents.BEACON_ACTIVATE, SoundSource.AMBIENT, 1.0F, 0.7F);
                 }
             }

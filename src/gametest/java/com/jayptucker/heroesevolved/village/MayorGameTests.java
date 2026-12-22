@@ -166,8 +166,8 @@ public final class MayorGameTests {
             v.office.lookedAt -= 30_000;
             Mayors.office(level, v);
             h.assertTrue(mayor.equals(v.office().mayor()) && !Mayors.isMayor(farmer), "A day the town wasn't there is not a day their mayor was missing");
-            v.office.missing = Mayors.GONE - 100;
-            v.office.lookedAt = level.getGameTime() - 200;
+            v.office.missing = Mayors.GONE - 1;
+            v.office.lookedAt = Math.max(0, level.getGameTime() - 200);   // below 0 means never, in a world just made
             Mayors.office(level, v);
             h.assertTrue(Mayors.isMayor(farmer) && farmer.getUUID().equals(v.office().mayor()), "Missing a day while the town is there, they have left");
             h.succeed();

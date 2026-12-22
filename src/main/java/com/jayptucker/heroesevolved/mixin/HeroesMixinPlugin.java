@@ -28,6 +28,7 @@ public final class HeroesMixinPlugin implements IMixinConfigPlugin {
     private static final Map<String, String> NEEDS = Map.of(
             "CreateSkyShaderMixin", "createsky",
             "CreateSkyFrameMixin", "createsky",
+            "McaVillageFoundingMixin", "mca",
             "VoiceGroupHudMixin", "voicechat",
             "UltimineHudMixin", "ftbultimine");
 

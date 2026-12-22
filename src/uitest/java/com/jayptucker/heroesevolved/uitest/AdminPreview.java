@@ -338,7 +338,25 @@ public final class AdminPreview {
             case 985 -> click(mc, "Reset Claire");
             case 995 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
             case 1005 -> check(mc, "claire", false);
-            case 1015 -> PreviewQuiet.quit();
+            // The switches of the old world's events: the new world's row, the old world's, one switched off and put back.
+            case 1010 -> { AdminScreen.showEvent("events_new"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 1018 -> { check(mc, "events_new", false); shot("36-events-new-world"); }
+            case 1020 -> { AdminScreen.showEvent("events_old"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 1028 -> { check(mc, "events_old", false); shot("37-events-old-world"); }
+            case 1030 -> click(mc, "The Company: on > off");
+            case 1040 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 1050 -> { check(mc, "events_old", true); scrollBottom(mc); }
+            case 1053 -> shot("38-events-company-off");
+            case 1056 -> {
+                AdminScreen.showEvent("company");
+                if (mc.screen instanceof AdminScreen s) { s.onStateUpdated(); s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100); }
+            }
+            case 1062 -> shot("39-company-switched-off");
+            case 1064 -> { AdminScreen.showEvent("events_old"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 1068 -> click(mc, "Reset to defaults");
+            case 1078 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 1088 -> check(mc, "events_old", false);
+            case 1095 -> PreviewQuiet.quit();
             default -> { }
         }
     }

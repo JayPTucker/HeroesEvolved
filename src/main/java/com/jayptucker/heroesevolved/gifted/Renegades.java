@@ -687,7 +687,7 @@ public final class Renegades {
     private static BlockPos house(Terror t) {
         Mob r = t.renegade;
         return t.level.getPoiManager().findAllClosestFirstWithType(h -> h.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME),
-                        pos -> pos.distSqr(t.bell) <= (double) Villages.RADIUS * Villages.RADIUS, r.blockPosition(), Villages.RADIUS,
+                        pos -> Villages.within(t.level, t.bell, pos), r.blockPosition(), Villages.RADIUS,
                         net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY)
                 .limit(8).map(com.mojang.datafixers.util.Pair::getSecond).filter(bed -> seed(t, bed) != null).findFirst().orElse(null);
     }

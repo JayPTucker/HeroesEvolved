@@ -339,6 +339,13 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   loot table, so editing its content needs no duplicate admin catalogue. Resetting another player's history is an
   operator action, never a normal player's client preference request.
 
+- **A row's text has a size, and the row with nobody selected is the longest.** An event row's scope holds 128
+  characters and its status 1,024. The New world row's scope reached 131 once "Select an online player" stood where a
+  short test name had been, and the packet then disconnected whoever opened the console. `EventEntry` cuts both to
+  size now, and `WorldEventGameTests.everyRowFitsItsPacketWithNobodySelected` fails if any row had to be cut.
+- **Switches for 1.0's world events** (December 21, 2026; `events/WorldEventSettings`): two settings rows, one per
+  world. A single event's own row says SWITCHED OFF in front of its status (`marked`), so an admin who looks there first
+  finds out why nothing comes.
 - **Journal objectives** (events page): complete the player's next objective or all of them, pay every waiting
   reward, hide or show their tracker; cancel forgets every objective. The same as
   `/heroesevolved objectives list|complete|claim|track|reset`.

@@ -63,10 +63,31 @@ or the whole server. Scroll the event list to find more entries on a small scree
 | Village raid | Starts at a loaded village bell within 64 blocks of the selected player | Stops the raid at their position or nearby bell. Surviving raiders remain. |
 | Company operations | Investigator, prisoner convoy, home raid, or **Bring the taken** (the first person the Company took comes for the selected player as one of its own) | Recalls all operations, releases prisoners and clears queued investigations. Attention, the taken and future automatic scheduling remain (`/heroesevolved company taken release` frees the taken). |
 | Travellers on the road | A pedlar, healer, caravan, refugees, a fugitive or a wanderer on a road near the selected player, headed for a village near them ([Travellers](travellers.md)) | Sends every party on its way and calls off their pursuits. Also `/heroesevolved travel <kind>` and `travel clear`. |
-| Town population | **Settle newcomers** (everyone from elsewhere near the nearest town's bell moves in now), **Send a migrant** (someone from the busiest town near it sets out for it, due at once), **Arrive now** (everyone on the road comes into their town wherever it is loaded). Its status gives the nearest town's people, beds, newcomers and who is on the way ([How many live there](village-growth.md#how-many-live-there)) | Turns everyone on the road back to the town they left. Also `/heroesevolved village population [settle\|migrate\|arrive\|turnback]`. |
+| Town population | **Settle newcomers** (everyone from elsewhere near the nearest town's bell moves in now), **Send a migrant** (someone from the busiest town near it sets out for it, due at once), **Arrive now** (everyone on the road comes into their town wherever it is loaded), **Found a town** (makes one of the nearest bell, even a player's own), **Forget this town** (makes a home again of one that was never generated). It works on the towns of whichever world the selected player is in. Its status gives the nearest town's people, beds, newcomers and who is on the way ([How many live there](village-growth.md#how-many-live-there)) | Turns everyone on the road back to the town they left. Also `/heroesevolved village population [settle\|migrate\|arrive\|turnback]` and `/heroesevolved village found\|forget`. |
+| Town shops, police and streets | For the new world's [towns](the-new-world.md#towns). **Fill every post** (a keeper in each empty shop and an officer at each empty place at the station now, instead of the next day), **Lay a street** (the nearest town starts on its next lane, with lots to build on). Its status gives how many shops are kept and how many officers are on duty | Forgives everyone who hurt a townsperson, and every officer holsters their gun. |
 | Discord link (a tool row) | **Update now** sends the player count to Discord again; **Reconnect** logs the bot in afresh after the token or its permissions are fixed. It reads **CONNECTED** or **NOT CONNECTED** and says what the bot's status and channel show, or what Discord refused ([Players online, in Discord](discord.md)) | Nothing to cancel: empty `botToken` in `config/heroesevolved-discord.toml` to switch it off. Also `/heroesevolved discord [update\|reconnect]`. |
 | Boss rematches (a settings row) | For the selected player: how often they have beaten the Wither, the End, Sylar in his Collection and renegades, and what that does to the next fight (a fifth more health and a tenth harder blows a win, up to five). **Wither +1**, **End +1**, **Sylar +1** and **Renegades +1** count one more win; **Reset to defaults** forgets them all. **Cancel all events** leaves it alone. |
 | Mob scaling (a settings row) | **Scaling: on > off**, and **Strength** one step down or up (0.25 to 2). Its status gives the numbers at Levels 10 and 20 and what a monster appearing near the selected player would get now. Saved to the config file; reaches mobs that appear afterwards ([Monsters keep pace](progression.md#monsters-keep-pace)) | **Reset to defaults**: on, strength 1. Cancel all events leaves it alone. Also `/heroesevolved mobscaling [on\|off\|strength <0-2>\|defaults\|near <player>\|look]`. |
+
+### Switching the old world's events off
+
+The first two rows, **Events: old world** and **Events: new world**, say which of 1.0's events may start by themselves in
+each world. Each button switches one (**The Company: on > off**), **Turn all off** does the whole world at once, and
+**Reset to defaults** puts them back: all on in the old world, all off in the new one. Changes are saved to the config
+file at once.
+
+- **Old world:** Eclipse, Blackout, Meltdowns, Awakenings and storms, Starfall, The Company, Gifted raiders,
+  Wither-touched, Travellers, Isaac's paintings and Sylar.
+- **New world:** only Awakenings and storms, Gifted raiders and Travellers have a switch. The rest never happen there
+  ([The new world](the-new-world.md#what-stays-in-the-old-world)).
+- A switched-off event's own row begins with **SWITCHED OFF**. Its start buttons still work, except Sylar's: his switch
+  stops him altogether.
+- Switching one off starts nothing new. What is already under way runs on until its own row cancels it.
+
+`/heroesevolved events` lists every switch. `events old_world <event> on|off`, `events new_world <event> on|off`,
+`events old_world all off` and `events old_world defaults` change them. In the config file they are under
+`events.oldWorld` and `events.newWorld`; Starfall, the Company and Sylar keep their older lines (`meteors.showers`,
+`company.notices`, `sylar.enabled`).
 
 Nearby meltdown and overload starts need an eligible grown villager within 64 blocks. Village incident searches prefer
 a loaded bell nearby, then search within the configured incident range (640 blocks by default). Queued incidents begin

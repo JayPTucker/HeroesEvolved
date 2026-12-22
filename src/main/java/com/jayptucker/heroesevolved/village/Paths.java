@@ -72,34 +72,50 @@ public final class Paths {
         return blocks != null && blocks.stream().anyMatch(b -> b.state().getBlock() instanceof net.minecraft.world.level.block.BedBlock);
     }
 
-    /** A walkable route from the actual, rotated front door, across existing streets to the bell square. */
-    static List<BlockPos> route(ServerLevel level, BlockPos bell, Projects.Home home) {
+    /** The ground outside the actual, rotated front door of {@code home}, or null if it has none that someone could step out of. */
+    static BlockPos doorstep(ServerLevel level, BlockPos bell, Projects.Home home) {
         var template = level.getStructureManager().get(home.template()).orElse(null);
-        if (template == null) return List.of();
+        if (template == null) return null;
         var blocks = Growth.blocks(level, template, home.origin(), home.rotation());
-        if (blocks == null) return List.of();
+        if (blocks == null) return null;
         Direction front = home.rotation().rotate(Growth.front(template, home.template()));
-        var footprint = template.getBoundingBox(new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings()
-                .setRotation(home.rotation()), home.origin());
-        // A finished player's porch is theirs too. Walk across it to reach the street, keeping every block intact.
-        var ownPorch = VillageMemory.of(level, bell).owned.values().stream().anyMatch(o -> o.home().equals(home)) ? footprint : null;
+        var ownPorch = porch(level, bell, home);
         BlockPos door = blocks.stream().filter(b -> b.state().getBlock() instanceof DoorBlock
                         && b.state().getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER)
                 .map(b -> b.pos()).min(java.util.Comparator.comparingInt(p -> switch (front) {
                     case NORTH -> p.getZ(); case SOUTH -> -p.getZ(); case WEST -> p.getX(); default -> -p.getX();
                 })).orElse(null);
-        if (door == null || !level.hasChunkAt(door) || !(level.getBlockState(door).getBlock() instanceof DoorBlock)) return List.of();
+        if (door == null || !level.hasChunkAt(door) || !(level.getBlockState(door).getBlock() instanceof DoorBlock)) return null;
         BlockPos start = surface(level, door.relative(front).below(), door.getY() - 1, ownPorch);
+        // A door in the side of a porch doesn't face the street: from its own outer side, then.
+        if (start == null) start = surface(level, door.relative(level.getBlockState(door).getValue(DoorBlock.FACING).getOpposite()).below(), door.getY() - 1, ownPorch);
+        return start;
+    }
+
+    /** A finished player's porch is theirs too: a path may walk across it to reach the street, keeping every block intact. Null for the village's own houses. */
+    private static net.minecraft.world.level.levelgen.structure.BoundingBox porch(ServerLevel level, BlockPos bell, Projects.Home home) {
+        if (VillageMemory.of(level, bell).owned.values().stream().noneMatch(o -> o.home().equals(home))) return null;
+        return level.getStructureManager().get(home.template()).orElseThrow().getBoundingBox(
+                new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setRotation(home.rotation()), home.origin());
+    }
+
+    /** A walkable route from {@code home}'s doorstep, across existing streets to the bell square. */
+    static List<BlockPos> route(ServerLevel level, BlockPos bell, Projects.Home home) {
+        BlockPos start = doorstep(level, bell, home);
         if (start == null) return List.of();
+        var ownPorch = porch(level, bell, home);
         Map<BlockPos, BlockPos> parent = new HashMap<>();
         ArrayDeque<BlockPos> open = new ArrayDeque<>();
         parent.put(start, start);
         open.add(start);
         BlockPos goal = null;
+        var town = com.jayptucker.heroesevolved.town.TownStructure.planAt(level, bell);
         while (!open.isEmpty() && parent.size() <= LIMIT) {
             BlockPos at = open.removeFirst();
             boolean square = Math.abs(at.getX() - bell.getX()) <= 2 && Math.abs(at.getZ() - bell.getZ()) <= 2
                     && Math.abs(at.getY() - bell.getY()) <= Growth.SLOPE;
+            // A generated town's streets all lead there already: its houses only need a path to the sidewalk.
+            square |= town != null && town.onStreet(at.getX(), at.getZ());
             // Follow through to the square: an isolated doorstep or half-finished path is not a connection.
             if (square) { goal = at; break; }
             for (Direction d : Direction.Plane.HORIZONTAL) {

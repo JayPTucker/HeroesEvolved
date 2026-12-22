@@ -46,6 +46,8 @@ public final class GiftedVillagers {
     @SubscribeEvent public static void join(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof AbstractVillager villager)) return;
         if (com.jayptucker.heroesevolved.village.Villagers.inStasis(villager)) return;
+        // Nobody is born gifted where gifts don't wake (the new world). Not marked as rolled, so switching it on reaches them.
+        if (!com.jayptucker.heroesevolved.events.WorldEvent.AWAKENING.on(villager.level())) return;
         CompoundTag data = villager.getPersistentData();
         if (data.getBoolean(ROLLED)) return;
         data.putBoolean(ROLLED, true);

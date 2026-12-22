@@ -18,7 +18,8 @@ import org.spongepowered.asm.mixin.injection.At;
 /**
  * The new world plans its structures without villages or the old world's ruins (the structure sets tagged
  * {@code heroesevolved:left_out_of_new_world}; docs/2.0-plan.md, "No villages spawn in the new world"), nor those its
- * config file leaves out ({@code NewWorldGen.keepsStructureSet}). Every other level plans them as vanilla does.
+ * config file leaves out ({@code NewWorldGen.keepsStructureSet}). Every other level plans them as vanilla does, without the
+ * sets that are the new world's own ({@code heroesevolved:only_in_new_world}: its towns).
  */
 @Mixin(ChunkMap.class)
 public abstract class NewWorldStructuresMixin {
@@ -28,10 +29,12 @@ public abstract class NewWorldStructuresMixin {
             target = "Lnet/minecraft/world/level/chunk/ChunkGenerator;createState(Lnet/minecraft/core/HolderLookup;Lnet/minecraft/world/level/levelgen/RandomState;J)Lnet/minecraft/world/level/chunk/ChunkGeneratorStructureState;"))
     private ChunkGeneratorStructureState heroesEvolved$leaveOut(ChunkGenerator generator, HolderLookup<StructureSet> sets, RandomState state, long seed,
                                                               Operation<ChunkGeneratorStructureState> original) {
-        if (!NewWorld.is(level)) return original.call(generator, sets, state, seed);
+        boolean here = NewWorld.is(level);
         java.util.Set<StructureSet> out = new java.util.HashSet<>();
-        level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).getTag(NewWorld.LEFT_OUT)
+        level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).getTag(here ? NewWorld.LEFT_OUT : NewWorld.ONLY_HERE)
                 .ifPresent(tag -> tag.forEach(holder -> out.add(holder.value())));
+        if (!here) return out.isEmpty() || !(sets instanceof HolderLookup.RegistryLookup<StructureSet> all) ? original.call(generator, sets, state, seed)
+                : original.call(generator, all.filterElements(set -> !out.contains(set)), state, seed);
         // and the structures the new world's config file leaves out (heroesevolved-new-world.toml, NewWorldGen)
         var rules = com.jayptucker.heroesevolved.newworld.NewWorldGen.rules();
         var registry = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);

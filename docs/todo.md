@@ -28,4 +28,4 @@ stopping the flare there. All of it is in [2.0-plan.md](2.0-plan.md).
   own Nether and End, the crossing (powers stripped, ender chest left behind), the fall and strike, new players falling
   in, pieces of the End and Aerolite ([the-new-world.md](the-new-world.md), [aerolite.md](aerolite.md)). Still to do:
   the ten powers and their waking, Claire and Peter crossing, the old world's systems there, the config that keeps mods
-  out, cities and towns, the new End's Dragon, the flare there ([2.0-plan.md](2.0-plan.md), "Built so far in 2.0").
+  out, the new End's Dragon, the flare there ([2.0-plan.md](2.0-plan.md), "Built so far in 2.0").

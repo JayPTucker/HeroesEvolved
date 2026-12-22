@@ -108,7 +108,7 @@ public final class WandererGameTests {
     @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "travel.wanderer.along")
     public static void askedAlongTheyFollowYouIntoTownAndMakeItHome(GameTestHelper h) {
         BlockPos bell = at(h, 6, 6).offset(0, 0, 90), town = at(h, 14, 4);
-        VillageMemory.Village home = VillageMemory.of(h.getLevel(), town);
+        VillageMemory.Village home = VillageMemory.rememberApart(h.getLevel(), town);
         Wanderer w = start(h, bell);
         Listener p = new Listener(h, Vec3.atBottomCenterOf(at(h, 2, 2)), "Wren");
         h.runAfterDelay(5, () -> {
@@ -139,7 +139,7 @@ public final class WandererGameTests {
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "travel.wanderer.room")
     public static void boundForAnEmptyTownTheyMoveInWhenTheyGetThere(GameTestHelper h) {
         BlockPos bell = at(h, 6, 6);
-        VillageMemory.Village v = VillageMemory.of(h.getLevel(), bell);
+        VillageMemory.Village v = VillageMemory.rememberApart(h.getLevel(), bell);
         Listener p = new Listener(h, Vec3.atBottomCenterOf(at(h, 6, 3)), "Wren");
         Wanderer[] box = new Wanderer[1];
         h.runAfterDelay(2, () -> {
