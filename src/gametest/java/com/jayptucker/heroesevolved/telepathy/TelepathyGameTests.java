@@ -35,7 +35,7 @@ public final class TelepathyGameTests {
             @Override public boolean canHarmPlayer(net.minecraft.world.entity.player.Player other){return !isAlliedTo(other);}
         };
         try {
-            Connection connection=p.connection.getConnection();var f=Connection.class.getDeclaredField("channel");f.setAccessible(true);if(connection.channel()==null)f.set(connection,new EmbeddedChannel());
+            Connection connection=p.connection.getConnection();var f=Connection.class.getDeclaredField("channel");f.setAccessible(true);if(connection.channel()==null||!connection.channel().isOpen())f.set(connection,new EmbeddedChannel());
             p.connection=new ServerGamePacketListenerImpl(p.server,connection,p,CommonListenerCookie.createInitial(p.getGameProfile(),false)){
                 @Override public void send(Packet<?> packet){packets.add(packet);}
                 @Override public void send(Packet<?> packet,net.minecraft.network.PacketSendListener listener){packets.add(packet);}

@@ -52,6 +52,8 @@ public final class NewWorldGameTests {
         NewWorldData data = NewWorldData.get(server);
         for (UUID id : java.util.List.copyOf(data.crossed().keySet())) data.forget(id);
         data.oldPowers(false);
+        // An undone crossing gives the power back, and with it the claim on it: the next test's player couldn't have theirs.
+        com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(server).release(ModAbilities.PYROKINESIS_ID);
         Landfall.forget();
     }
 
@@ -250,6 +252,107 @@ public final class NewWorldGameTests {
             clean(h);
             EndBattleGameTests.clean(h);
         }
+        h.succeed();
+    }
+
+    /** Taken again after crossing, nothing more is taken, and what they first left behind is still on record for the undo. */
+    @GameTest(template = "rewind_empty", batch = "newworld_again", timeoutTicks = 200)
+    public static void crossingAgainKeepsWhatWasFirstLeftBehind(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        try {
+            ServerPlayer p = EndBattleGameTests.player(h, 12);
+            p.getEnderChestInventory().addItem(new ItemStack(Items.DIAMOND, 5));
+            h.assertTrue(Crossing.cross(p, "sylar", GameType.SURVIVAL, false), "They cross");
+            NewWorldData.Crossed first = NewWorldData.get(server).crossed(p.getUUID());
+            p.getEnderChestInventory().addItem(new ItemStack(Items.IRON_INGOT, 2));
+            h.assertTrue(BlackHole.takeNow(p).contains("already crossed") && !BlackHole.held(p), "The console won't take them in again");
+            h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false) && Landfall.falling(p), "However they are taken, down they come");
+            NewWorldData.Crossed c = NewWorldData.get(server).crossed(p.getUUID());
+            h.assertTrue(ModAbilities.PYROKINESIS_ID.equals(c.power()) && c.mastery() == first.mastery() && c.enderChest().equals(first.enderChest())
+                    && c.how().equals("sylar") && c.when() == first.when(), "The record is still what they first left: " + c);
+            h.assertTrue(p.getEnderChestInventory().countItem(Items.IRON_INGOT) == 2, "The ender chest they have now is left alone");
+            h.assertTrue(c.before() && !first.before(), "Marked as not their first fall, so nothing more of theirs burns");
+            h.assertTrue(NewWorldAdmin.undo(p).contains("undone") && p.getEnderChestInventory().countItem(Items.DIAMOND) == 5
+                    && p.getData(ModDataAttachments.PLAYER_ABILITIES).assignedPower().map(e -> e.getKey().equals(ModAbilities.PYROKINESIS_ID)).orElse(false),
+                    "Undone, it all comes back");
+        } finally {
+            clean(h);
+            EndBattleGameTests.clean(h);
+        }
+        h.succeed();
+    }
+
+    /** An admin who takes someone out of the sky ends their fall: they don't fall again the next time they join. */
+    @GameTest(template = "rewind_empty", batch = "newworld_cut_short", timeoutTicks = 100)
+    public static void takenOutOfTheSkyTheyDontFallAgain(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        ServerPlayer p = EndBattleGameTests.player(h, 12);
+        h.assertTrue(Crossing.cross(p, "sylar", GameType.SURVIVAL, true) && Landfall.falling(p), "They fall");
+        NewWorld.moving(p, () -> p.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(server.overworld(), p,
+                net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING)));
+        h.assertTrue(p.level() == server.overworld(), "Taken out of the sky");
+        h.startSequence()
+                .thenExecuteAfter(3, () -> {
+                    h.assertTrue(!Landfall.falling(p) && NewWorldData.get(server).crossed(p.getUUID()).landed(), "The fall is over");
+                    Landfall.login(new PlayerEvent.PlayerLoggedInEvent(p));
+                    h.assertTrue(!Landfall.falling(p) && p.level() == server.overworld(), "and isn't begun again when they join");
+                    clean(h);
+                    EndBattleGameTests.clean(h);
+                })
+                .thenSucceed();
+    }
+
+    /** Leaving before every piece of the End has come down loses none: the rest come when they are next here. */
+    @GameTest(template = "rewind_empty", batch = "newworld_owed", timeoutTicks = 500)
+    public static void piecesOfTheEndWaitForSomeoneWhoLeft(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        ServerPlayer p = EndBattleGameTests.player(h, 12);
+        h.assertTrue(Crossing.cross(p, "sylar", GameType.SURVIVAL, true), "They cross");
+        Vec3 aim = NewWorld.ground(world(h), NewWorldData.get(server).crossed(p.getUUID()).landing());
+        p.absMoveTo(aim.x, aim.y, aim.z);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(Landfall.struck(p), "They strike"))
+                .thenExecute(() -> {
+                    NewWorldData data = NewWorldData.get(server);
+                    h.assertTrue(data.owed(p.getUUID()).size() == NewWorldGeometry.DEBRIS, "Every piece is still to come: " + data.owed(p.getUUID()));
+                    NewWorldData saved = NewWorldData.load(data.save(new net.minecraft.nbt.CompoundTag(), server.registryAccess()), server.registryAccess());
+                    h.assertTrue(saved.owed(p.getUUID()).equals(data.owed(p.getUUID())), "and saved with the world");
+                    // They leave there and then (nothing of the fall is kept in memory), and come back.
+                    Landfall.forget();
+                    Landfall.login(new PlayerEvent.PlayerLoggedInEvent(p));
+                    h.assertTrue(!Landfall.falling(p), "They don't fall again");
+                })
+                .thenWaitUntil(() -> h.assertTrue(NewWorldData.get(server).owed(p.getUUID()).size() == NewWorldGeometry.DEBRIS - 1, "Waiting for the first piece"))
+                .thenExecute(() -> {
+                    h.assertTrue(Meteors.all().stream().anyMatch(m -> m.kind() == com.jayptucker.heroesevolved.meteor.Meteor.Kind.END), "It is in the sky");
+                    Landfall.stopping(new net.neoforged.neoforge.event.server.ServerStoppingEvent(server));
+                    h.assertTrue(NewWorldData.get(server).owed(p.getUUID()).size() == NewWorldGeometry.DEBRIS, "The server stopping before it lands, it is still to come");
+                    Meteors.clear();
+                    clean(h);
+                    EndBattleGameTests.clean(h);
+                })
+                .thenSucceed();
+    }
+
+    /** What the server takes for the biome at a block is what its ground was made with and what clients see, edges and all. */
+    @GameTest(template = "rewind_empty", batch = "newworld_edges", timeoutTicks = 200)
+    public static void itsBiomeEdgesAreThoseOfItsGround(GameTestHelper h) {
+        ServerLevel world = world(h);
+        var ground = new net.minecraft.world.level.biome.BiomeManager(world, net.minecraft.world.level.biome.BiomeManager.obfuscateSeed(world.getSeed()));
+        var old = new net.minecraft.world.level.biome.BiomeManager(world, net.minecraft.world.level.biome.BiomeManager.obfuscateSeed(world.getServer().overworld().getSeed()));
+        var random = net.minecraft.util.RandomSource.create(5);
+        int off = 0, moved = 0;
+        for (int i = 0; i < 4000; i++) {
+            BlockPos at = new BlockPos(random.nextInt(20_000) - 10_000, 70, random.nextInt(20_000) - 10_000);
+            var here = ground.getBiome(at);
+            if (!world.getBiome(at).equals(here)) off++;
+            if (!old.getBiome(at).equals(here)) moved++;
+        }
+        h.assertTrue(moved > 0, "The old world's seed would put some edges elsewhere (or this checks nothing)");
+        h.assertTrue(off == 0, off + " of 4000 places are another biome to the server than to the ground (" + moved + " with the old world's seed)");
         h.succeed();
     }
 
@@ -472,6 +575,32 @@ public final class NewWorldGameTests {
             clean(h);
             EndBattleGameTests.clean(h);
         }
+        h.succeed();
+    }
+
+    /**
+     * Helixite, which nothing brings down from the sky there (events/WorldEvent), is in the ground: sixteen chunks of
+     * real land hold it, all of it deep.
+     */
+    @GameTest(template = "rewind_empty", batch = "newworld_helixite", timeoutTicks = 600)
+    public static void helixiteLiesUnderTheNewWorld(GameTestHelper h) {
+        ServerLevel world = world(h);
+        int ore = 0, chunks = 0, holding = 0, highest = Integer.MIN_VALUE;
+        for (int cx = 900; cx < 904; cx++)
+            for (int cz = 900; cz < 904; cz++) {
+                var chunk = world.getChunk(cx, cz);
+                int here = 0;
+                for (BlockPos p : BlockPos.betweenClosed(cx * 16, world.getMinBuildHeight(), cz * 16, cx * 16 + 15, 64, cz * 16 + 15)) {
+                    var s = chunk.getBlockState(p);
+                    if (s.is(ModBlocks.HELIXITE_ORE.get()) || s.is(ModBlocks.DEEPSLATE_HELIXITE_ORE.get())) { here++; highest = Math.max(highest, p.getY()); }
+                }
+                ore += here;
+                chunks++;
+                if (here > 0) holding++;
+            }
+        com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("HELIXITE new world: {} ore in {} chunks, {} of them holding some, highest Y {}", ore, chunks, holding, highest);
+        h.assertTrue(holding >= chunks / 2, "At least every other chunk holds Helixite: " + holding + " of " + chunks + " (" + ore + " ore)");
+        h.assertTrue(highest <= 4, "All of it deep underground: highest at Y " + highest);
         h.succeed();
     }
 

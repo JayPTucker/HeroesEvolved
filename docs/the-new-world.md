@@ -20,7 +20,7 @@ black hole"). Once the island is gone too, you are adrift in space, in your own 
 | **What you lost** | A line in chat tells you your power is gone. You can't be given any of the old twenty again |
 | **What burns** | Falling, your armor burns off you piece by piece: boots, leggings, chestplate, then helmet, each charring, glowing at its edges and tearing away in flakes. As you strike, **80% of the stacks you carry turn to ash**, picked at random over your whole pack, your off hand, your baubles and a worn backpack: a stack burns whole and leaves as much Ash. Anything you throw out on the way down burns too. A line in chat tells you what went |
 | **What you kept** | The other stacks, your levels of experience, and the story's one-of-a-kind things (Hiro's sword or its hilt, the Haitian's necklace), which never burn. Your ender chest is empty here: what was in it stayed in the old world |
-| **Pieces of the End** | A few seconds later the sky splits again and three pieces of the End come down 140 to 420 blocks away, each with its own boom. Each leaves a heap of End stone with **Aerolite** ore in its heart ([aerolite.md](aerolite.md)) |
+| **Pieces of the End** | A few seconds later the sky splits again and three pieces of the End come down 140 to 420 blocks away, each with its own boom. Each leaves a heap of End stone with **Aerolite** ore in its heart ([aerolite.md](aerolite.md)). Leave before they have all come down and the rest come the next time you're here |
 
 Narration comes in chat, one line at a time. Nobody in this world has heard of Sylar.
 
@@ -39,10 +39,112 @@ picks up where it was.
   portal leads to its End, an End like the old one but with **no Dragon yet** (that fight comes in a later update).
   Its way back home appears the first time anyone arrives; it leads to your bed in the new world, or where you struck.
   Aerolite ore is found in its End stone.
-- **The land is new:** the same kinds of land as the old world, laid out differently. **No villages** and none of the
+- **The land is new:** the same kinds of land as the old world, laid out differently. **Towns** ([below](#towns)) stand
+  where the old world had villages; there are **no villages** and none of the
   old world's ruins are here.
 - **Sleeping** moves the day on for everyone, as in the old world.
 - **No powers for now.** Everyone in the new world is without one. New powers come in a later update.
+
+## Towns
+
+The new world's people live in small towns, on average about a kilometre and a half apart: a main street of shops with
+lamps, trees and parked cars, a street or two of houses off it, and the town hall behind its green. The streets climb
+with the land and end where it drops away or meets water, so no two towns have the same outline.
+
+- **The town hall** has the notice board an ordinary village keeps by its bell: free-standing in the lobby, facing the
+  doors. What the town needs is on the front, what it will build next on the back, and the chest for it stands at its
+  foot. The bell hangs in the green out front.
+- **Shops:** a grocer, a bookshop, a hardware store, a pharmacy, a butcher, a tailor and a post office are shuffled along
+  main street with the hotel and the police station. Past the crossings come whichever fit of a diner, a garage, a
+  church, a garden and flats.
+- **One landmark** closes a side street: an observatory, a radio telescope or a water tower.
+- **Every building is real inside:** rooms, furniture, and stairs to every floor, with a little to find in some.
+- **Empty lots.** Some lots along the side streets are bare grass. The town builds its new homes on those first, facing
+  the street.
+- **New streets.** When the lots run out, the town lays a **lane** off a street it has, eight blocks at a time, with its
+  own lamps, a name on the corner and fresh lots along both sides. It goes round what stands there, never through it, and
+  never through anything you built. Only a town with no open land left for a lane builds on loose ground outside.
+- **Welcome signs** stand at both ends of main street, with the town's name and how many live there.
+
+### Talking to people
+
+Use anyone in a town and they talk to you, in the same dialogue box as Peter and Claire. Ask what you like:
+
+| You ask | They tell you |
+| --- | --- |
+| Do you know anything about an old city that exploded? | Nothing. Nobody in this world has heard of it |
+| Have you seen anything weird happening around here? | What they've noticed: lights in the sky, rock that falls upward |
+| Do you know where I can go to buy stuff? | Every kind of shop in town. Pick one, and they say which way it is, how far, and whom to ask for. They also know when the next market day is |
+| Two more things, different for each person and each day | Their work, the town, its mayor, the news from the radio, the nights, the weather |
+
+What someone says is theirs for the day. Children, shopkeepers and police have answers of their own. Someone running for
+their life only shouts, and someone you've hurt won't talk to you.
+
+This comes before a villager's trading screen, and before Minecraft Comes Alive's menu. Both are still there: pick
+**Would you trade with me?** (or **Can we talk about something else?** for one of MCA's people), or **crouch** and use
+them to skip the talk.
+
+### Shops
+
+Every shop has a **keeper** who stands behind the counter from early morning until dusk. Use them and pick **What have
+you got today?** Each has six things to sell and buys three, all for emeralds, and both change every morning.
+
+| Shop | Sells | Buys, for example |
+| --- | --- | --- |
+| Grocery | Food | Wheat, carrots, potatoes |
+| Bookshop | Books, enchanted books, name tags, clocks | Paper, books, leather |
+| Hardware store | Iron tools, glass, lanterns, 9mm ammunition | Coal, gunpowder, copper |
+| Pharmacy | Potions, golden apples | Bottles, spider eyes, kelp |
+| Butcher's | Cooked meat | Raw meat |
+| Tailor's | Leather clothes, wool, paintings | Wool, string, leather |
+| Post office | Radios, maps, compasses, saddles | Paper, feathers, ink |
+| Hotel | Beds, candles, cake | Wool, feathers, eggs |
+| Diner | Hot meals | Eggs, potatoes, cod |
+| Garage | Minecarts, rails, redstone parts | Iron, copper, coal |
+
+Prices follow how the town is doing, and a **friend of the town** pays 15% less, as at a market. If a keeper dies or
+leaves, one of the townspeople without a trade takes the shop on the next day.
+
+### Police
+
+Two officers work from the police station: one keeps the desk by day, the other walks the streets, and at night both are
+out. Each has a **pistol in a holster on their hip**, and it stays there until it's needed.
+
+- **Monsters** near them are shot. They hold their fire while a townsperson or a player is in the way, and their bullets
+  never hurt the town's people.
+- **Hurt one of the town's people** where they can see it, and they draw and warn you. Do it again and they **tase** you.
+  Keep on after that and they shoot. Killing someone at a blow counts as two, so the taser comes at once. Get away, or stop, and the chase ends after 20 seconds; after five minutes it's
+  forgotten. Dying settles it at once.
+- An officer who dies is replaced the next day, and the radio says so.
+
+A town begins with about thirty-five people and is a village in every other way: it grows, holds markets, takes people
+in, chooses a mayor, calls for help on the radio and remembers what you did ([Villages that grow](village-growth.md)).
+The Eclipse, Starfall and the Company stay in the old world, so its radio never talks of them
+([below](#what-stays-in-the-old-world)).
+
+`/locate structure heroesevolved:town` finds the nearest. The config file below can leave towns out like any other
+structure (`excludedStructures`: `"heroesevolved:towns"`).
+
+## What stays in the old world
+
+The new world has events of its own, so the old world's never start there by themselves:
+
+| Event | In the new world |
+| --- | --- |
+| The Company (attention, agents, convoys, raids, camps, prisoners) | Never. Nobody there has heard of it. Whoever it was after is lost to it once they cross, and its ring leaves their screen |
+| Starfall and great meteors, Company recovery teams | Never |
+| The Eclipse, its blackout and villager meltdowns | Never yet. An Eclipse in the old world says nothing to people in the new one and gives them no power |
+| Isaac's paintings, monsters touched by the Wither, Sylar's visits | Never |
+| Villagers born gifted, gifts waking (renegades, guardians, overload storms) | Off; an admin can switch it on |
+| Raiders and pillagers who carry a power | Off; an admin can switch it on |
+| Travellers on the road | Off; an admin can switch it on. Townspeople still walk between towns to live |
+
+The old world keeps all of them for whoever stays there, and an admin can switch each one off
+([The admin console](admin-menu.md#switching-the-old-worlds-events-off)).
+
+**Helixite** is in the ground here as in the old world: deep, from Y -64 to 0, about three ore to a chunk. It takes an
+iron pickaxe or better. With no falling stars there are no meteorites to dig up. **Eclipsed Helixite** still needs an
+Eclipse, so bring any you have, with the Corona Cells made from it.
 
 ## New players
 
@@ -89,8 +191,8 @@ An id the server doesn't know is ignored, and that level keeps its usual land.
 | `excludedMods` | Whole mods, by id, for example `["create", "mekanism"]`: their ores, trees, plants and rocks, their structures, their biomes and their mobs spawning by themselves. `minecraft` and `heroesevolved` can't be left out |
 | `excludedBiomes` | Single biomes, for example `"minecraft:mushroom_fields"`; the biomes round them take their place |
 | `excludedFeatures` | Single features, for example `"minecraft:ore_diamond"` |
-| `excludedStructures` | Single structures, by set or structure, for example `"minecraft:pillager_outposts"` |
-| `excludedMobs` | Single mobs that never spawn there by themselves, for example `"minecraft:phantom"`. Spawn eggs, commands and spawners players place still work |
+| `excludedStructures` | Single structures, by set or structure, for example `"minecraft:pillager_outposts"` (a whole set) or `"minecraft:fortress"` (one of a set: the others in it, here bastions, stand in its places) |
+| `excludedMobs` | Single mobs that never spawn there by themselves, for example `"minecraft:witch"`. Spawn eggs, commands and spawners players place still work |
 | `alwaysKeep` | Things kept even though their mod is left out, for example one ore from a mod you otherwise leave out |
 | `leaveOutLoot` | Also takes the left-out mods' items out of chests, barrels and other loot made in the new world, including what they add to vanilla's chests (on by default) |
 

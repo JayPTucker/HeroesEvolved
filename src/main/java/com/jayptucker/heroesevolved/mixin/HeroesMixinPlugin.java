@@ -30,6 +30,7 @@ public final class HeroesMixinPlugin implements IMixinConfigPlugin {
             "LandBelowIrisMixin", "iris",
             "CreateSkyShaderMixin", "createsky",
             "CreateSkyFrameMixin", "createsky",
+            "McaVillageFoundingMixin", "mca",
             "VoiceGroupHudMixin", "voicechat",
             "UltimineHudMixin", "ftbultimine");
 

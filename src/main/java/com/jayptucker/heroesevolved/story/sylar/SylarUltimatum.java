@@ -510,7 +510,7 @@ public final class SylarUltimatum {
         if (near) body.addEffect(new MobEffectInstance(MobEffects.GLOWING, 30, 0, false, false, false));
         // Anyone who comes into the village hears what they can do.
         for (ServerPlayer p : r.plan.level.players())
-            if (!p.isSpectator() && p.position().subtract(Vec3.atCenterOf(r.plan.bell)).horizontalDistanceSqr() <= (double) Villages.RADIUS * Villages.RADIUS)
+            if (!p.isSpectator() && p.position().subtract(Vec3.atCenterOf(r.plan.bell)).horizontalDistanceSqr() <= Math.pow(Villages.reach(r.plan.level, r.plan.bell), 2))
                 PowerAnswers.teach(p, EmergencyBand.Trouble.SYLAR, r.taught);
     }
 
@@ -544,7 +544,7 @@ public final class SylarUltimatum {
         r.bar.setColor(r.left <= LAST * 3 ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.YELLOW);
         Set<ServerPlayer> see = new HashSet<>(hearers(pl));
         for (ServerPlayer p : pl.level.players())
-            if (!p.isSpectator() && p.position().subtract(Vec3.atCenterOf(pl.bell)).horizontalDistanceSqr() <= (double) (Villages.RADIUS + 48) * (Villages.RADIUS + 48))
+            if (!p.isSpectator() && p.position().subtract(Vec3.atCenterOf(pl.bell)).horizontalDistanceSqr() <= Math.pow(Villages.reach(pl.level, pl.bell) + 48, 2))
                 see.add(p);
         for (ServerPlayer p : List.copyOf(r.bar.getPlayers())) if (!see.contains(p)) r.bar.removePlayer(p);
         for (ServerPlayer p : see) if (!p.hasDisconnected()) r.bar.addPlayer(p);
@@ -769,7 +769,7 @@ public final class SylarUltimatum {
     /** Players in the village now. */
     private static List<ServerPlayer> present(Run r) {
         List<ServerPlayer> out = new ArrayList<>();
-        double reach = Villages.RADIUS + 32;
+        double reach = Villages.reach(r.plan.level, r.plan.bell) + 32;
         for (ServerPlayer p : r.plan.level.players())
             if (!p.isSpectator() && p.position().subtract(Vec3.atCenterOf(r.plan.bell)).horizontalDistanceSqr() <= reach * reach) out.add(p);
         return out;

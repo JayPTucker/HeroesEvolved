@@ -75,6 +75,11 @@ public final class Landfall {
     }
 
     private static final Map<UUID, Fall> FALLS = new HashMap<>();
+    /** A piece of the End coming down at {@code piece} for {@code player}, who had left before it did: from {@code at} (game time). */
+    private record Coming(ServerPlayer player, ServerLevel world, Vec3 piece, long at, boolean first) {}
+    private static final List<Coming> COMING = new ArrayList<>();
+    /** The pieces in the sky now, by their meteor's id: owed again if the server stops before they land. */
+    private static final Map<Integer, Coming> IN_THE_SKY = new HashMap<>();
     private static @Nullable Fall last;
 
     /** {@code p} has just come out of the sky over {@code landing}: the fall begins. */
@@ -92,8 +97,9 @@ public final class Landfall {
     private static Fall fall(ServerPlayer p, ServerLevel world, BlockPos landing, boolean debris, boolean show) {
         NewWorldData.Crossed c = NewWorldData.get(world.getServer()).crossed(p.getUUID());
         // Someone new to the server comes with nothing but what the server itself gives them: that doesn't burn.
-        Fall fall = new Fall(p, world, NewWorld.ground(world, landing), debris, c != null && c.power() != null,
-                show || c == null || !"newcomer".equals(c.how()), show);
+        // Nor does anything of someone's who has fallen before.
+        boolean lost = c != null && c.power() != null && com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(p).assignedPower().isEmpty();
+        Fall fall = new Fall(p, world, NewWorld.ground(world, landing), debris, lost, show || c == null || !c.before() && !"newcomer".equals(c.how()), show);
         FALLS.put(p.getUUID(), fall);
         last = fall;
         return fall;
@@ -152,15 +158,23 @@ public final class Landfall {
     public static void tick(ServerTickEvent.Post event) { tick(event.getServer()); }
 
     static void tick(MinecraftServer server) {
+        IN_THE_SKY.keySet().removeIf(id -> Meteors.get(id) == null);
+        for (Coming c : List.copyOf(COMING)) {
+            if (c.player.hasDisconnected()) { COMING.remove(c); continue; }   // still owed: they come when the player next does
+            if (c.world.getServer() != server || c.world.getGameTime() < c.at) continue;
+            COMING.remove(c);
+            launch(c.player, c.world, c.piece, c.world.random.nextDouble() * Math.PI * 2);
+            if (c.first && c.player.level() == c.world) say(c.player, "newworld.heroesevolved.debris");
+        }
         if (FALLS.isEmpty()) return;
         for (Fall f : List.copyOf(FALLS.values())) {
             if (f.world.getServer() != server) continue;
             ServerPlayer p = f.player;
-            if (p.hasDisconnected() || !p.isAlive()) { FALLS.remove(p.getUUID()); stand(f); continue; }
+            if (p.hasDisconnected()) { FALLS.remove(p.getUUID()); stand(f); continue; }   // in the sky still, they come back to it
+            if (!p.isAlive() || f.struck < 0 && p.level() != f.world) { cutShort(f); continue; }
             f.ticks++;
             p.fallDistance = 0;
             if (f.struck < 0) {
-                if (p.level() != f.world) { FALLS.remove(p.getUUID()); continue; }
                 if (f.hung == f.ticks - 1 && f.hung < NewWorldGeometry.HANG_MOST && p.getY() > f.from - 1) f.hung++;
                 // Down: on the ground (the client's word), in water, at the ground the fall was aimed at, or out of time.
                 boolean down = p.onGround() || p.isInWater() || p.isInLava() || p.getY() <= f.aim.y + .6 || f.ticks - f.hung >= NewWorldGeometry.FALL_MOST;
@@ -171,6 +185,33 @@ public final class Landfall {
             }
             after(f, f.world.getGameTime() - f.struck);
         }
+    }
+
+    /** Killed, or taken somewhere else by an admin: the fall is over, and they don't come out of the sky again when they next join. */
+    private static void cutShort(Fall f) {
+        FALLS.remove(f.player.getUUID());
+        stand(f);
+        LandingAhead.done(f.player.getUUID());
+        // Only being shown it: nothing to mark down.
+        if (f.show) { LandfallPayload.send(f.player, LandfallPayload.DONE, f.player.position()); return; }
+        if (f.struck >= 0) { rest(f.player, f.world); return; }
+        NewWorldData.get(f.world.getServer()).landed(f.player.getUUID(), BlockPos.containing(f.aim), f.world.getGameTime());
+        LandfallPayload.send(f.player, LandfallPayload.DONE, f.player.position());
+    }
+
+    /** The pieces of the End still owed to {@code p} come down after all, one at a time. */
+    private static void rest(ServerPlayer p, ServerLevel world) {
+        COMING.removeIf(c -> c.player.getUUID().equals(p.getUUID()));
+        List<BlockPos> owed = NewWorldData.get(world.getServer()).owed(p.getUUID());
+        for (int i = 0; i < owed.size(); i++) COMING.add(new Coming(p, world, Vec3.atBottomCenterOf(owed.get(i)),
+                world.getGameTime() + NewWorldGeometry.DEBRIS_FROM + (long) i * NewWorldGeometry.DEBRIS_GAP, i == 0));
+    }
+
+    /** One of the pieces owed to {@code p} starts down at {@code piece}, coming in from {@code azimuth}. */
+    private static void launch(ServerPlayer p, ServerLevel world, Vec3 piece, double azimuth) {
+        int id = Meteors.endChunk(world, piece, NewWorldGeometry.DEBRIS_FALL, azimuth).id();
+        NewWorldData.get(world.getServer()).came(p.getUUID(), BlockPos.containing(piece));
+        IN_THE_SKY.put(id, new Coming(p, world, piece, 0, false));
     }
 
     /** They strike. */
@@ -224,6 +265,7 @@ public final class Landfall {
             int x = Mth.floor(at.x + Math.cos(a) * d), z = Mth.floor(at.z + Math.sin(a) * d);
             f.pieces.add(new Vec3(x + .5, LandingSpots.height(world, x, z), z + .5));
         }
+        NewWorldData.get(world.getServer()).owe(p.getUUID(), f.pieces.stream().map(BlockPos::containing).toList());
         HeroesEvolved.LOGGER.info("{} strikes the new world at {} {} {}", p.getGameProfile().getName(), Mth.floor(at.x), Mth.floor(at.y), Mth.floor(at.z));
     }
 
@@ -258,8 +300,7 @@ public final class Landfall {
         for (int i = 0; i < f.pieces.size(); i++) {
             if (since != NewWorldGeometry.DEBRIS_FROM + (long) i * NewWorldGeometry.DEBRIS_GAP) continue;
             Vec3 piece = f.pieces.get(i);
-            if (i == 0 && f.at != null) Meteors.endChunk(f.world, piece, NewWorldGeometry.DEBRIS_FALL, first(f.at, piece));
-            else Meteors.endChunk(f.world, piece, NewWorldGeometry.DEBRIS_FALL);
+            launch(p, f.world, piece, i == 0 && f.at != null ? first(f.at, piece) : f.world.random.nextDouble() * Math.PI * 2);
             if (i == 0) say(p, "newworld.heroesevolved.debris");
         }
         long done = Math.max(NewWorldGeometry.SAFE_AFTER, NewWorldGeometry.SAID_WHERE + 1);
@@ -308,15 +349,19 @@ public final class Landfall {
 
     /**
      * Someone who left while falling (or before they could strike) comes back to it: still in the sky, or wherever they
-     * are, the fall goes on from there.
+     * are, the fall goes on from there. Someone who left after it, before every piece of the End had come down, finds the
+     * rest still coming.
      */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.getServer() == null) return;
         NewWorldData.Crossed c = NewWorldData.get(p.getServer()).crossed(p.getUUID());
-        if (c == null || c.landed() || FALLS.containsKey(p.getUUID())) return;
+        Fall now = FALLS.get(p.getUUID());
+        if (c == null || now != null && now.player == p) return;
         ServerLevel world = NewWorld.world(p.getServer());
         if (world == null) return;
+        FALLS.remove(p.getUUID());   // the one they left in, if it hasn't been noticed yet
+        if (c.landed()) { rest(p, world); return; }
         if (!com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.FALL)) {
             land(p, world, c.landing(), p.gameMode.getGameModeForPlayer() == net.minecraft.world.level.GameType.SPECTATOR
                     ? net.minecraft.world.level.GameType.SURVIVAL : p.gameMode.getGameModeForPlayer(), "sylar".equals(c.how()) || "walked".equals(c.how()));
@@ -327,8 +372,14 @@ public final class Landfall {
         begin(p, world, c.landing(), "sylar".equals(c.how()) || "walked".equals(c.how()));
     }
 
-    @SubscribeEvent
-    public static void stopping(ServerStoppingEvent event) { FALLS.clear(); last = null; }
+    /** Before Meteors forgets what is in the sky: a piece that hasn't landed is still owed. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void stopping(ServerStoppingEvent event) {
+        IN_THE_SKY.forEach((id, c) -> {
+            if (Meteors.get(id) != null) NewWorldData.get(event.getServer()).owe(c.player.getUUID(), List.of(BlockPos.containing(c.piece)));
+        });
+        forget();
+    }
 
     /** The last fall begun (tests, previews), or null. */
     public static @Nullable Vec3 lastStrike() { return last == null ? null : last.at; }
@@ -353,6 +404,7 @@ public final class Landfall {
         for (Fall f : List.copyOf(FALLS.values())) {
             if (f.struck < 0 && !f.player.hasDisconnected()) { strike(f); n++; }
             FALLS.remove(f.player.getUUID());
+            if (!f.show) NewWorldData.get(f.world.getServer()).oweNothing(f.player.getUUID());
             stand(f);
             LandfallPayload.send(f.player, LandfallPayload.DONE, f.player.position());
         }
@@ -363,9 +415,11 @@ public final class Landfall {
     static void end(ServerPlayer p) {
         Fall f = FALLS.remove(p.getUUID());
         LandingAhead.done(p.getUUID());
+        // (A showing takes nothing of theirs: pieces still to come for them really do.)
+        if (f == null || !f.show) COMING.removeIf(c -> c.player.getUUID().equals(p.getUUID()));
         if (f != null) { stand(f); LandfallPayload.send(p, LandfallPayload.DONE, p.position()); }
     }
 
-    /** Tests: forget every fall. */
-    static void forget() { FALLS.clear(); last = null; }
+    /** Another world, or a test: forget every fall. */
+    static void forget() { FALLS.clear(); COMING.clear(); IN_THE_SKY.clear(); last = null; }
 }

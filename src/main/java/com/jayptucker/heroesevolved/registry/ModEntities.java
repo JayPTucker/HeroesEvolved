@@ -160,6 +160,12 @@ public final class ModEntities {
                     com.jayptucker.heroesevolved.story.actor.CivilianEntity::new, MobCategory.MISC)
                     .sized(.6F, 1.8F).eyeHeight(1.62F).noSummon().clientTrackingRange(10).updateInterval(2).build(id.toString()));
 
+    /** The police of a town of the new world (town/PoliceOfficerEntity): two at each station. Saved; summonable. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.town.PoliceOfficerEntity>> POLICE_OFFICER =
+            ENTITY_TYPES.register("police_officer", id -> EntityType.Builder.<com.jayptucker.heroesevolved.town.PoliceOfficerEntity>of(
+                    com.jayptucker.heroesevolved.town.PoliceOfficerEntity::new, MobCategory.MISC)
+                    .sized(.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).updateInterval(2).build(id.toString()));
+
     /** The EMP grenade in flight (weapons/EmpGrenade): thrown, stuck where it lands, then a pulse. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.weapons.EmpGrenade.Thrown>> EMP_GRENADE =
             ENTITY_TYPES.register("emp_grenade", id -> EntityType.Builder.<com.jayptucker.heroesevolved.weapons.EmpGrenade.Thrown>of(
@@ -208,6 +214,7 @@ public final class ModEntities {
         event.put(COMPANY_DRONE.get(), com.jayptucker.heroesevolved.company.CompanyDrone.createAttributes().build());
         event.put(STORY_ACTOR.get(), com.jayptucker.heroesevolved.story.actor.StoryActorEntity.createAttributes().build());
         event.put(CIVILIAN.get(), com.jayptucker.heroesevolved.story.actor.CivilianEntity.createAttributes().build());
+        event.put(POLICE_OFFICER.get(), com.jayptucker.heroesevolved.town.PoliceOfficerEntity.createAttributes().build());
         event.put(COMPANION.get(), com.jayptucker.heroesevolved.story.companion.CompanionEntity.createAttributes().build());
         event.put(SHAPE_DECOY.get(), com.jayptucker.heroesevolved.shapeshift.ShapeDecoy.createAttributes().build());
     }

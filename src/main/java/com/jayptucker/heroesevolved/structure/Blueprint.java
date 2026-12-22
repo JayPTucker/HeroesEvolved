@@ -30,7 +30,8 @@ public final class Blueprint {
     private static final Pattern SIGN = Pattern.compile("^([a-z0-9_]+)((?:\\s+[a-z_]+)*)\\s*=\\s*(.*)$");
     /** Text for a {@code @sign:<id>} marker: up to four lines, a dye color, and whether it glows. */
     public record SignLines(List<String> lines, net.minecraft.world.item.DyeColor color, boolean glow) {}
-    private static final Map<String, Blueprint> CACHE = new HashMap<>();
+    /** Read by world generation's threads too (town/TownGround). */
+    private static final Map<String, Blueprint> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
     public final String name;
     private final Map<Character, BlockState> palette;

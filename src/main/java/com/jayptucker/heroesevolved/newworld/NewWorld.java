@@ -55,6 +55,9 @@ public final class NewWorld {
     /** Structure sets kept out of the new world's generation: villages, and the old world's ruins (one tag, one place). */
     public static final TagKey<StructureSet> LEFT_OUT = TagKey.create(Registries.STRUCTURE_SET,
             ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "left_out_of_new_world"));
+    /** Structure sets no other world plans: its towns. */
+    public static final TagKey<StructureSet> ONLY_HERE = TagKey.create(Registries.STRUCTURE_SET,
+            ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "only_in_new_world"));
 
     private static ResourceKey<Level> key(String path) {
         return ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, path));

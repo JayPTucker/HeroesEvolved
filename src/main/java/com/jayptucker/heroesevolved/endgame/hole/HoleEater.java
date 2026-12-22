@@ -271,6 +271,6 @@ public final class HoleEater {
     @SubscribeEvent
     public static void respawned(PlayerEvent.PlayerRespawnEvent event) { TOLD.remove(event.getEntity().getUUID()); }
 
-    /** Tests: forget the edge (a new world state). */
-    static void forget() { front = null; TOLD.clear(); }
+    /** Another world (or a test's new state): forget the edge, and a first press of Eat, timed by the last world's clock. */
+    static void forget() { front = null; TOLD.clear(); armed = -1000; }
 }

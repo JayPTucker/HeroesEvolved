@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.village;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.town.Shops;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.network.MayorPayload;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
@@ -252,7 +253,7 @@ public final class Mayors {
     }
 
     /** Whether {@code m} could hold the office: anyone settled, of any trade or none (MCA's people too). */
-    static boolean fit(Villager m) { return !UNFIT.contains(job(m)); }
+    static boolean fit(Villager m) { return !UNFIT.contains(job(m)) && Shops.trade(m) == null; }
 
     /** Whether {@code m} has a trade: preferred over the jobless and nitwits. */
     private static boolean working(Villager m) { return !job(m).equals("none") && !job(m).equals("nitwit"); }

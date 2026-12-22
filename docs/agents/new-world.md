@@ -10,7 +10,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | --- | --- |
 | The three levels | `data/heroesevolved/dimension/new_world.json`, `new_nether.json`, `new_end.json` (vanilla's dimension types and noise) |
 | Keys, routing, respawn, the travel bar, sleep, its End's way out, newcomers, the ender chest line | `newworld/NewWorld` |
-| Saved records (who crossed, how, the power and Mastery left, the ender chest's contents, the landing) | `newworld/NewWorldData` |
+| Saved records (who crossed, how, the power and Mastery left, the ender chest's contents, the landing, the pieces of the End still to come down) | `newworld/NewWorldData` |
 | Every number (landing spacing, fall height, shots, lines, pieces of the End) | `newworld/NewWorldGeometry` |
 | Picking a landing (on land, 1 to 2 km from the others) | `newworld/LandingSpots` |
 | The crossing itself (strip, stash, drop) | `newworld/Crossing` |
@@ -22,8 +22,10 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | The hole letting go | `endgame/hole/BlackHole.ready/cross/crossReady`, `client/hole/HeldClient`, `network/CrossReadyPayload` |
 | Pieces of the End | `Meteors.endChunk` (a `Meteor.Kind.END`), `Impact.Seat.END` and `Impact.endHeap`; drawn by `MeteorArt` in the End's tint (`Piece.END_CHUNK_IMPACT`) |
 | The player's strike | `Meteors.landing` (`Impact.Seat.NONE`, sparing the player; `Piece.LANDFALL_IMPACT`) |
-| Mixins | `NewWorldSeedMixin` (salted seed, or the config file's), `NewWorldPortalFireMixin`, `NewWorldNetherPortalMixin`, `NewWorldEndPortalMixin`, `NewWorldStructuresMixin` (structure sets tagged `heroesevolved:left_out_of_new_world`, and those the config file leaves out), `NewWorldTerrainMixin`, `NewWorldFeaturesMixin`, `NewWorldLootMixin`, `MultiNoiseBiomeSourceAccessor`, `LandBelowMixin`, `LandBelowSodiumMixin`, `LandBelowIrisMixin` (client: the land drawn from the top of the fall) |
+| Mixins | `NewWorldSeedMixin` (salted seed, or the config file's), `NewWorldPortalFireMixin`, `NewWorldNetherPortalMixin`, `NewWorldEndPortalMixin`, `NewWorldStructuresMixin` (structure sets tagged `heroesevolved:left_out_of_new_world`, and those the config file leaves out), `NewWorldStructureMixin` (one structure of a set that keeps others), `NewWorldTerrainMixin`, `NewWorldFeaturesMixin`, `NewWorldLootMixin`, `MultiNoiseBiomeSourceAccessor`, `LandBelowMixin`, `LandBelowSodiumMixin`, `LandBelowIrisMixin` (client: the land drawn from the top of the fall) |
 | The config file (`config/heroesevolved-new-world.toml`: terrain, seed, what generation leaves out) | `newworld/NewWorldSettings` (the file), `newworld/NewWorldGen` (every "does the new world keep this?" answer, the generator swap, spawns, loot, `newworld generation`) |
+| Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` |
+| Which of 1.0's events may start in which world | `events/WorldEvent` (the question, `on(level)`), `events/WorldEventSettings` (console rows, `/heroesevolved events`) |
 | Admin | `newworld/NewWorldAdmin`, `NewWorldCommands`, the "newworld" row in `admin/AdminEvents` |
 | Tests | `newworld/NewWorldGameTests`, `newworld/NewWorldGenGameTests` (the config file's rules), `endgame/hole/BlackHoleGameTests`; the real client's `endgame/HolePreview` and `endgame/DriftPreview` (space to the strike, a minute); the dedicated server's `-PcheckOnly=hole` |
 
@@ -104,6 +106,101 @@ sees them (`DazeView.clearSight` turns off the lids, the blur and the steered le
 feet, `20` the first piece coming down over their shoulder, then `21` and `21a` at the piece's heap (the preview walks
 them over to it, since it lands 140 to 420 blocks off, past what the client has loaded).
 
+## Towns
+
+The user (December 21, 2026): no huge skyscraper cities, proper towns tied into village growth, a town hall that holds
+the signs. Player page: [the-new-world.md](../the-new-world.md#towns). Tests: `TownGameTests`, `village/TownVillage`.
+Photographs: `town-preview.init.gradle`.
+
+- **Plan first, in the town's own frame.** `TownPlan` decides every street, lot and building from heights alone and is
+  turned at the end, so tests draw dozens of towns without a world. It is saved in the structure's `TownGround` piece
+  (`TownStructure.planAt(level, pos)` reads it back), so the hall, the welcome signs and the empty lots are found from the
+  plan, never by searching blocks.
+- **One town is one structure:** every piece must stay within 8 chunks of its start, or chunks further off never see it.
+  Main street runs 88 blocks each way at most, a side street 72.
+- **Asking the real height of land is dear** (`getFirstFreeHeight`, about 1.5 ms a column; a town needs hundreds). A
+  first version froze the server 1 to 2 seconds a search. `TownStructure` tries up to six spots on a **rough** height (the
+  density function without jaggedness, about 0.05 ms, right on average but off by more than 5 blocks in one column of
+  eleven), and asks for real heights only where the rough plan fits, twice at most. About 50 ms a try, 460 ms at worst.
+  `/locate` tries many cells in a row and takes a second or so.
+- **One bad column is not a cliff.** A cave's mouth or a lone crag inside the footprint used to refuse a good place:
+  the plan leaves out the two highest and two lowest heights in the middle, and a street runs on over a single hole.
+- **Towns generate in the step after trees** (`top_layer_modification`), so a town clears the trees standing where it
+  goes. Snow comes later in the same step, so streets of slabs stay bare in snowy land; that is accepted.
+- **The next chunk's trees grow into a finished town.** Chunks are decorated one after another, and a tree leans up to 6
+  blocks out of its own. In a dark forest a trunk stood in main street and another floated over the diner. Each chunk's turn
+  also cuts wild logs, leaves, vines and giant mushrooms 6 blocks past its edges (`TownGround.prune`), sparing the street
+  trees and any log that is part of a building's own design.
+- **Everything a town places must be safe on a worker thread** and stay in its chunk's reach: `CityCanvas` takes any
+  `WorldGenLevel`, and `Blueprint`'s cache is a concurrent map because `prune` reads it from generation threads.
+- **A set that belongs to the new world alone** goes in the tag `heroesevolved:only_in_new_world` (structure sets), the
+  opposite of `left_out_of_new_world`; `NewWorldStructuresMixin` reads both.
+- **People come from the templates:** each building's blueprint marks its residents (`people(bp)` in
+  `tools/blueprint.py`: `@villager`, `@keeper:<trade>`, `@officer`). Count them when adding a building: the first towns
+  held 77 people and were too busy to run.
+- **Check a town by walking it, not by looking.** `TownAudit` (test code) floods every placed town from main street and
+  lists what it can't reach, rooms too dark, blocks that aren't as drawn, blocked or hollow streets, and cliffs or water
+  left at the edges. It found 240 to 290 faults in towns that photographed well. `HEROES_TOWNS=6` walks six real ones.
+  Run it after any change to a building, a street or the ground.
+- **A town grows by lanes** (`TownPlan.grown`, `town/TownLanes`): when no lot is empty, a new street opens off an old one
+  where the real heights allow, clear of every lot, building and player's block, and `Rebuild.street` lays it. The grown
+  plan is saved per town and `TownStructure.planAt` answers with it, so everything that asks for lots sees the new ones.
+  Nothing builds on a lane's lots until it is down (`Rebuild.laying`). About three real towns in four have room for one;
+  the walk with `HEROES_TOWNS` prints it. A lane opens where `laneMouth` kept a gap when the town was drawn, so a change
+  to where lots go must keep that gap.
+- **No wild tree stands within `TownGround.TREES` of a street or lot.** Only two blocks round each were cleared once, so a
+  tree between two lots was left as a slab of leaves a block thick. Leaves cut off further out get a block tick, so they
+  fall as vanilla's do. The audit flags any tree left.
+- **Five blocks between two level places are all level** (`TownGround.beside`): the middle one was left to the land, a ditch
+  a block wide. The audit flags those too.
+- **MCA swaps a placed town's people one a tick,** so a test that places a town and looks at once sees nobody: call
+  `McaCompatGameTests.arrive` first. A test's own villager goes in through `Villagers.enter`, or the test hits a removed body.
+- **`Growth.surface` looks through the air under branches.** It stopped at the first air under a log, so a bough over a
+  field made it "not ground", and half the towns (and any village by an oak wood) found no room to build.
+- **Anything a town builds outside its lots needs its ground kept in `TownPlan.free`.** The WELCOME signs stand just past
+  main street's last lot, and nothing kept that ground, so where main street was short a side street's house reached it and
+  the sign's post was built through its corner. It depends on how a town is drawn, so the walk test failed only now and
+  then. `TownPlan.signs` keeps it now, for lanes laid later too, and `TownGameTests.plansFitTogetherOnAnyLand` draws sixty
+  towns with a short main street to check.
+- **Lots, buildings and turns:** a building fills its lot exactly, facing its street. Ask `TownPlan.turn(lot)` and
+  `origin(lot)`; `Site.corner(size)` seats a building the town adds later on an empty lot.
+
+### Its people: talk, shops, police
+
+The user (December 21, 2026): citizens use the dialogue box "like Peter and Claire have", over villager trading and over
+MCA; real shops with someone in them; police with TaCZ guns ("or is that too far"). Tests: `town/TownPeople` (in the
+placed town), `TownLawGameTests`, `McaCompatGameTests`. Photographs: `town-preview.init.gradle`, the `p-*` shots.
+
+- **`TownTalk` answers `EntityInteract` at LOW priority,** after everything else a player can do to someone (a favour, a
+  syringe, a touch power) and before their own menu. One handler covers vanilla and MCA, because `McaLink.usedAt` posts
+  that event first. A reply opens the villager's own menu by calling `interactAt`, then `interact`, on them directly: the
+  entity's own methods post no event, so it can't loop. Something that must act on a townsperson from the hand goes in
+  `TownTalk.meant`.
+- **A menu opened by a reply opens in `onEnd`,** once the box has shut, or the close packet shuts the menu.
+- **What someone says is a pick from their UUID and the day** (`Chat.pick`), never `level.random`: asking twice in a
+  day gives the same answer. Nobody there may know of Sylar, the explosion, the Company or the Eclipse.
+- **A keeper is a tag, not saved data** (`Shops.TAG` + trade): MCA's swap copies tags, name, job and trades to a new
+  body, and loses the UUID and persistent data. Their goods are the villager's own offers, so any way of trading shows
+  them; the client's `MerchantMenu` also needs a real entity behind it. Ask `Shops.trade(villager)` before giving a
+  villager other work (mayor, crews, moving away).
+- **A villager with a trade must carry `Offers` in its template,** even empty (`people(bp)` writes them). Without them
+  `Villager.addAdditionalSaveData` thinks trades up while the chunk is saved on a generation thread; a cartographer's
+  treasure map then searches for a structure, asks the server thread for a chunk, and the game freezes for good. Game
+  tests place towns on the server thread and never saw it; the photograph run did.
+  `TownLawGameTests.nobodyThinksUpTheirTradesWhileTheWorldIsMade` guards it. When a preview hangs, read
+  `jstack <pid>`: the worker inside `ServerChunkCache.getChunk` is the culprit.
+- **Keepers are held at the counter by `WALK_TARGET`, set before the world ticks** (`ServerTickEvent.Pre`), so their
+  brain's own idea of where to go never gets a step. It works on MCA's brains, too.
+- **A post is filled only when the whole town's entities are loaded** (`Shops.vacant`), and a day after it was found
+  empty. Otherwise a keeper in an unloaded chunk would be replaced, and then there would be two.
+- **A town reaches out to its streets from the moment it is remembered** (`VillageMemory.rememberApart` measures it).
+  With only the usual 64 blocks, shops at the ends of main street had no members to keep them.
+- **Officers** (`PoliceOfficerEntity`) are mobs of ours, never villagers, so nothing trades with them or turns them.
+  `Police` alone decides whom they go after (`protects`, `hostile`, `wanted`, `dangerous`). They get their guns on their
+  first tick, since a new town's are created on a generation thread. A killing blow is heard twice, as harm and then as
+  a death, so `Police.struck` counts the death as one more, not two (three in all brought the guns out at once). `Holstered` and `HolsterLayer` draw the gun on the
+  hip for them and for the Company's agents.
+
 ## Reusable patterns
 
 - **What a story scene takes from someone's pack** (the user, December 21, 2026: "their armor will burn off, all 80% of
@@ -111,12 +208,24 @@ them over to it, since it lands 140 to 420 blocks off, past what the client has 
   share of them picked at random over the pack, the off hand and the baubles (`WornGear.take` / `give`) together, so the
   share is exact and no slot is safer than another. What may be taken is one question, `Inrush.tearable` (the story's
   one-of-a-kind things and vanishing gear say no). Every stack taken is written to the crossing's saved record **with
-  its slot** before it is replaced, so an operator can undo it. What an open screen's cursor or crafting grid holds goes
+  its slot** before it is replaced, so an operator can undo it. It happens once: someone taken in again falls with all
+  they have (`Crossed.again`), as their first crossing is the only one with anything of the old world's to take. What an open screen's cursor or crafting grid holds goes
   back to the pack first (`closeContainer`), or it is the one safe place.
 - **Something burning off a body reads by its edges.** Plates drawn as plain dark squares vanished against the fall's
   white tail. What reads: each plate keeps the armor's own colour, chars from its rim in, has one bright burning edge,
   and stays on the body for a third of the time before it lifts off; the body bare beneath is the last beat.
 - **A test player isn't ticked,** so `getArmorValue()` stays 0 whatever it wears: look at the slots.
+- **1.0's world events never start here by themselves** (the user, December 21, 2026). `WorldEvent.on(level)` is the one
+  question, asked where an event rolls, never where an admin starts it. A new world event of the old kind adds a
+  constant there and gets its config line, its console switch and its command for free. A new event of 2.0's own does not
+  belong in it. `reachesNewWorld` is only for one that could truly run in a town; the others answer no there with no
+  switch, so nobody can half-start the Company in a world whose code never heard of it.
+- **"The Overworld only" is not enough for an event: look at who it tells and who it reaches.** The Eclipse checked its
+  dimension for the sky and for silencing powers, but announced itself to everyone online and handed dormant powers to
+  everyone online, so an old-world Eclipse gave an *old* power (the first of all, Space-Time) to a powerless player in the
+  new world. Use the level's players, or a filter such as `EclipseService.witnesses`, never `getPlayerList()`, for an
+  event with a place. The same went for things that follow a player (`CompanyOps.Op.subjectGone`) and for HUD rings
+  (`CompanyAttention.sync`), and `Salvage.landed` would have sent a Company team to a piece of the End.
 
 - **One question for "does the new world keep this?"** (the user, December 21, 2026: a config file for the new world's
   terrain and the mods to keep out of it, since they will be removed later). `NewWorldGen.Rules.keeps(kind, ids...)`
@@ -142,10 +251,21 @@ them over to it, since it lands 140 to 420 blocks off, past what the client has 
   datapack (`WorldDimensions.bake` merges the registry with `level.dat`). Add a new dimension to both.
 - **A dimension of its own needs its own seed by hand.** `ChunkMap`'s noise and structure state and decoration all ask
   `ServerLevel.getSeed`, which every level answers with the world's seed; `NewWorldSeedMixin` salts it for the three new
-  levels only (`NewWorld.seed`). The old world's seed stays untouched (a test checks).
+  levels only (`NewWorld.seed`). The old world's seed stays untouched (a test checks). Biome edges are blurred by a seed
+  of their own that `MinecraftServer.createLevels` hands every level, so the mixin gives those three a `BiomeManager` made
+  from theirs: without it the server's spawns, snow and rain kept to edges a few blocks off from the ground's.
 - **Leaving structures out of one dimension:** wrap `ChunkGenerator.createState` in `ChunkMap`'s constructor and pass a
   `HolderLookup.RegistryLookup.filterElements` of the structure sets (`NewWorldStructuresMixin`). A tag lists what is left
   out, so more can be added without code.
+  That answers for whole sets only. One structure of a set that keeps others is refused where the set begins it
+  (`ChunkGenerator.tryGenerateStructure`, `NewWorldStructureMixin`), and vanilla then tries the set's next one.
+- **What someone left behind is on record once, so nothing may write over it.** `Crossing.cross` is asked for anyone the
+  hole lets go of, crossed before or not (an admin can put them back in the End). A second crossing used to strip and
+  stash again, replacing the only copy of their old ender chest, power and Mastery with what they had since; now
+  `Crossing.again` drops them and leaves the record alone.
+- **Something promised over the next half minute is saved until it has happened.** The pieces of the End come down 7 to 25
+  seconds after the strike and lived only in memory, so leaving in between lost them. `NewWorldData.owe` keeps where each
+  will land until it starts down (`came`), and `Landfall.stopping` owes again those still in the sky as the server stops.
 - **Vanilla's portals know only the Overworld and the Nether.** `BaseFireBlock.inPortalDimension` decides where a
   portal lights; `NetherPortalBlock.getPortalDestination` picks the pair and calls its private `getExitPortal` (shadowed,
   with vanilla's scale and border clamp); `EndPortalBlock.getPortalDestination` hands credits only to `Level.END`. Each

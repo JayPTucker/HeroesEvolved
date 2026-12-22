@@ -591,7 +591,7 @@ public final class GiftedWork {
         }
         if (best != null) return best;
         return level.getPoiManager().getInRange(p -> p.is(PoiTypes.MEETING), bell, 160, PoiManager.Occupancy.ANY)
-                .map(r -> r.getPos()).filter(p -> p.distSqr(bell) > 64L * 64)
+                .map(r -> r.getPos()).filter(p -> p.distSqr(bell) > 64L * 64 && Villages.townBell(level, p))
                 .min(java.util.Comparator.comparingDouble(p -> p.distSqr(bell))).orElse(null);
     }
 

@@ -375,6 +375,16 @@ public final class EndBattleGameTests {
         while(!e.data.completed)e.tick();
         h.assertTrue(e.sylar.isRemoved()&&com.jayptucker.heroesevolved.flare.SolarFlare.filmPlayed(server)<0&&!com.jayptucker.heroesevolved.flare.SolarFlare.begun(server),"It takes him; no flare starts");
     }finally{clean(h);com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());}h.succeed();}
+    /** The console calls the fight off while his death's film plays: nobody is left in it, unhurt and with no powers or portals. */
+    @GameTest(template="rewind_empty",batch="endgame_called_off",timeoutTicks=200)
+    public static void calledOffInTheLastCutItLetsEveryoneGo(GameTestHelper h){clean(h);try{
+        var server=h.getLevel().getServer();var p=player(h,16);var e=fight(h,p);toSylar(e);e.transition=0;e.phase=3;e.sylar.setHealth(1);
+        EndBattle.sylarHit(e.sylar,e.sylar.damageSources().playerAttack(p),20);for(int i=0;i<10;i++)e.tick();
+        h.assertTrue(e.stage==EndBattle.VICTORY&&LastCut.watching(p),"They are watching his death's film");
+        EndBattle.reset(server,true);
+        h.assertTrue(!LastCut.watching(p)&&LastCut.scene().isEmpty(),"Called off, nobody is left watching it");
+        p.invulnerableTime=0;h.assertTrue(p.hurt(p.damageSources().magic(),2),"and they can be hurt again");
+    }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_22",timeoutTicks=400)
     public static void ordinaryJumpClearsTerrainFollowingPressureWave(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);landed(e,.5,.5,0);double ground=EndGeometry.waveHeight(e.level,12,.5,64);p.setPos(12,ground+1.15,.5);e.seal.start(SealGeometry.Move.BUFFET);for(int i=0;i<e.seal.castTotal+14;i++)e.tick();

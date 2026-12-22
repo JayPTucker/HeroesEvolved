@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.entity.EntityCarryService;
 import com.jayptucker.heroesevolved.gifted.Gift;
 import com.jayptucker.heroesevolved.village.overload.Overloads;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -62,6 +63,15 @@ public final class Villagers {
          * body and a starting place). Called as the server starts, then every second.
          */
         void keepTheStart();
+
+        /**
+         * The name of the other mod's village round {@code bell}, which is the same town as ours: given ours the first time
+         * ({@code shared} false), and asked after that, so a player's rename there is kept. Null if it has none there.
+         */
+        String townName(ServerLevel level, BlockPos bell, String ours, boolean shared);
+
+        /** The town round {@code bell} is forgotten: so is the other mod's village there. */
+        void forgetTown(ServerLevel level, BlockPos bell);
 
         /** A player used a villager at a point on their body, which the other mod may answer before the plain use. */
         void usedAt(PlayerInteractEvent.EntityInteractSpecific event);
@@ -143,6 +153,26 @@ public final class Villagers {
     public static boolean dress(Entity body, CompoundTag look) {
         Bridge link = bridge();
         return link != null && body != null && look != null && link.dress(body, look);
+    }
+
+    /** Keeps {@code v} and the other mod's village round the same bell under one name. True if ours changed. */
+    static boolean shareName(ServerLevel level, VillageMemory.Village v) {
+        Bridge link = bridge();
+        String name = link == null ? null : link.townName(level, v.bell, v.name, v.nameShared);
+        if (name == null) return false;
+        // A name too long for our signs stays the other mod's alone.
+        boolean changed = v.nameShared && !name.equals(v.name) && !name.isBlank() && name.length() <= LONGEST_NAME;
+        if (changed) v.name = name;
+        if (changed || !v.nameShared) VillageMemory.get(level).setDirty();
+        v.nameShared = true;
+        return changed;
+    }
+
+    private static final int LONGEST_NAME = 16;
+
+    static void forgetTown(ServerLevel level, BlockPos bell) {
+        Bridge link = bridge();
+        if (link != null) link.forgetTown(level, bell);
     }
 
     /** They are leaving their village for good, as a renegade does when they turn. */

@@ -27,6 +27,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -50,7 +51,7 @@ import java.util.stream.Stream;
  * How the new world's ground is made, from {@link NewWorldSettings} (docs/the-new-world.md, "For server owners"): its
  * terrain and biomes, its seed, and the mods and single things its generation leaves out. One place answers "does the new
  * world keep this?" for every hook: the levels' generators ({@code mixin/NewWorldTerrainMixin}), decoration
- * ({@code NewWorldFeaturesMixin}), structure planning ({@code NewWorldStructuresMixin}), chest loot
+ * ({@code NewWorldFeaturesMixin}), structures ({@code NewWorldStructuresMixin}, {@code NewWorldStructureMixin}), chest loot
  * ({@code NewWorldLootMixin}) and natural spawns (the events below). The old world is never changed.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -248,7 +249,7 @@ public final class NewWorldGen {
 
     /**
      * Whether the new world plans this structure set ({@code NewWorldStructuresMixin}): left out if the set is left out by
-     * name or mod, or if every structure in it is.
+     * name or mod, or if every structure in it is. (One left out of a set that keeps others: {@link #keepsStructure}.)
      */
     public static boolean keepsStructureSet(Rules rules, Registry<StructureSet> sets, StructureSet set) {
         if (rules.empty()) return true;
@@ -257,6 +258,15 @@ public final class NewWorldGen {
         for (StructureSet.StructureSelectionEntry entry : set.structures())
             if (rules.keeps(Kind.STRUCTURE, entry.structure().unwrapKey().map(ResourceKey::location).orElse(null))) return true;
         return false;
+    }
+
+    /** Whether the new world begins this structure where its set plans one ({@code NewWorldStructureMixin}); always, anywhere else. */
+    public static boolean keepsStructure(Level level, Holder<Structure> structure) {
+        return keepsStructure(rules(), level, structure);
+    }
+
+    public static boolean keepsStructure(Rules rules, Level level, Holder<Structure> structure) {
+        return rules.empty() || !NewWorld.is(level) || rules.keeps(Kind.STRUCTURE, structure.unwrapKey().map(ResourceKey::location).orElse(null));
     }
 
     public static boolean keepsMob(Rules rules, EntityType<?> type) {

@@ -37,6 +37,14 @@ public record AdminStatePayload(
     /** Server-owned catalogue: every event has explicit scope and a matching cancellation path. */
     public record EventEntry(String id, String title, boolean story, String scope, String status,
                              boolean active, boolean canStart, List<String> starts) {
+        /** Both hold names and live text, and one too long for the packet would disconnect whoever opened the console. */
+        public EventEntry {
+            scope = clip(scope, 128);
+            status = clip(status, 1024);
+        }
+
+        private static String clip(String s, int most) { return s.length() <= most ? s : s.substring(0, most - 1) + "…"; }
+
         public static final StreamCodec<RegistryFriendlyByteBuf, EventEntry> STREAM_CODEC = StreamCodec.of(
                 (b, e) -> {
                     b.writeUtf(e.id(), 64); b.writeUtf(e.title(), 64); b.writeBoolean(e.story());

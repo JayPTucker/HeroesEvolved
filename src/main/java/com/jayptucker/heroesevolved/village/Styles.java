@@ -27,8 +27,10 @@ public final class Styles {
             "desert", Map.of("oak_", "birch_", "cobblestone", "sandstone", "mossy_cobblestone", "chiseled_sandstone",
                     "bricks", "smooth_sandstone", "white_terracotta", "white_terracotta"));
 
-    /** Whether template {@code id} is one of ours, drawn to be recoloured. */
-    public static boolean ours(ResourceLocation id) { return id != null && id.getNamespace().equals(HeroesEvolved.MOD_ID); }
+    /** Whether template {@code id} is one of ours, drawn to be recoloured (a generated town's, under {@code town/}, never are). */
+    public static boolean ours(ResourceLocation id) {
+        return id != null && id.getNamespace().equals(HeroesEvolved.MOD_ID) && id.getPath().startsWith("village/");
+    }
 
     /** {@code state} as a village of {@code kind} builds it. */
     public static BlockState apply(BlockState state, String kind) {

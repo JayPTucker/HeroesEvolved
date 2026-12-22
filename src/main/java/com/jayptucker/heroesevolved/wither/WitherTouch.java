@@ -92,6 +92,7 @@ public final class WitherTouch {
         if (data.getBoolean(GiftedMobs.ROLLED) || data.getBoolean(GiftedMobs.FOLLOWER)) return false;
         if (!(mob.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return false;
         if (!mob.getType().is(MAY_BE_TOUCHED) || mob.getSpawnType() != MobSpawnType.NATURAL || !scattered(level.getServer())) return false;
+        if (!com.jayptucker.heroesevolved.events.WorldEvent.WITHER_TOUCHED.on(level)) return false;
         data.putBoolean(GiftedMobs.ROLLED, true);
         if (mob.getRandom().nextDouble() >= HeroesEvolvedConfig.COMMON.witherTouchedChance.get()) return false;
         return touch(mob, GiftedMobs.randomPower(mob.getRandom()), rarity(mob.getRandom())) != null;

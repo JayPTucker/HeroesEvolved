@@ -60,7 +60,7 @@ public final class Towns {
     public static boolean same(ServerLevel level, BlockPos a, BlockPos b) {
         if (a.equals(b)) return true;
         long dx = a.getX() - b.getX(), dz = a.getZ() - b.getZ();
-        if (dx * dx + dz * dz > (long) Villages.RADIUS * Villages.RADIUS) return false;
+        if (dx * dx + dz * dz > (long) Villages.FURTHEST * Villages.FURTHEST) return false;
         StructureStart sa = start(level, a), sb = start(level, b);
         if (sa != null && sb != null)
             return sa == sb || sa.getChunkPos().equals(sb.getChunkPos()) && sa.getStructure() == sb.getStructure();
@@ -72,6 +72,18 @@ public final class Towns {
         if (!level.hasChunkAt(bell)) return null;
         StructureStart s = level.structureManager().getStructureWithPieceAt(bell, StructureTags.VILLAGE);
         return s.isValid() ? s : null;
+    }
+
+    /** Whether {@code pos} (in a loaded chunk) is on the ground of a village the world was generated with. */
+    static boolean generatedAt(ServerLevel level, BlockPos pos) {
+        var villages = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getTag(StructureTags.VILLAGE);
+        if (villages.isEmpty()) return false;
+        for (StructureStart s : level.structureManager().startsForStructure(new net.minecraft.world.level.ChunkPos(pos),
+                x -> villages.get().stream().anyMatch(h -> h.value() == x))) {
+            var box = s.getBoundingBox();
+            if (s.isValid() && pos.getX() >= box.minX() && pos.getX() <= box.maxX() && pos.getZ() >= box.minZ() && pos.getZ() <= box.maxZ()) return true;
+        }
+        return false;
     }
 
     private static boolean near(ServerLevel level, BlockPos a, BlockPos b) {
@@ -215,6 +227,7 @@ public final class Towns {
         keep.unbuilt.addAll(fold.unbuilt);
         keep.baselined |= fold.baselined;
         keep.people.fold(fold.people);
+        keep.reach = Math.max(keep.reach, fold.reach);
         for (Projects.Home h : fold.homes)
             if (keep.homes.stream().noneMatch(k -> k.origin().equals(h.origin()))) keep.homes.add(h);
         // Its residents: homes players own, homes on order, owners still to be told.
@@ -227,7 +240,9 @@ public final class Towns {
         if (keep.planned == null) keep.planned = fold.planned;
         // Its board comes down, or becomes the kept town's if that has none.
         if (keep.board == null) keep.board = fold.board;
-        else if (fold.board != null) takeDown(level, keep, fold);
+        else if (fold.board != null)
+            takeDown(level, fold, level.hasChunkAt(keep.board.chest())
+                    && level.getBlockEntity(keep.board.chest()) instanceof ChestBlockEntity c ? c : null);
         // Sites it was building or mending carry on for the kept town; its bell answers to the kept town from now on.
         Rebuild.rekey(level, fold.bell, keep.bell);
         data.absorb(fold, keep);
@@ -263,13 +278,11 @@ public final class Towns {
         into.givers.addAll(p.givers);
     }
 
-    /** Takes {@code fold}'s board down: only the board's own blocks, never a player's; its chest's things go to {@code keep}'s. */
-    private static void takeDown(ServerLevel level, VillageMemory.Village keep, VillageMemory.Village fold) {
+    /** Takes {@code fold}'s board down: only the board's own blocks, never a player's; its chest's things go to {@code to} (or drop). */
+    private static void takeDown(ServerLevel level, VillageMemory.Village fold, Container to) {
         Projects.Board b = fold.board;
         fold.board = null;
         if (level.getBlockEntity(b.chest()) instanceof ChestBlockEntity from && !PlayerBuilt.is(level, b.chest())) {
-            Container to = keep.board != null && level.hasChunkAt(keep.board.chest())
-                    && level.getBlockEntity(keep.board.chest()) instanceof ChestBlockEntity c ? c : null;
             for (int i = 0; i < from.getContainerSize(); i++) {
                 ItemStack s = from.removeItemNoUpdate(i);
                 if (s.isEmpty()) continue;
@@ -290,6 +303,35 @@ public final class Towns {
     // ------------------------------------------------------------------
     // Admin
     // ------------------------------------------------------------------
+
+    /** Makes a town of the bell nearest {@code at}, whoever put it there: the only way to have one that wasn't generated. */
+    public static String found(ServerLevel level, BlockPos at) {
+        BlockPos bell = level.getPoiManager().findClosest(t -> t.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.MEETING), at,
+                Villages.RADIUS, net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY).orElse(null);
+        if (bell == null) return "No bell within " + Villages.RADIUS + " blocks to found a town round.";
+        VillageMemory.Village v = VillageMemory.find(level, bell);
+        if (v != null) return v.name + " already stands here.";
+        return VillageMemory.rememberApart(level, bell).name + " is founded round the bell at " + bell.toShortString()
+                + ". Its board goes up and its people are counted within a few seconds.";
+    }
+
+    /**
+     * Forgets the town at {@code at} that isn't a generated village (a player's home that became one before December
+     * 2026): its board and statues come down, another mod's village there goes too, and its bell never makes a town again.
+     */
+    public static String forget(ServerLevel level, BlockPos at) {
+        VillageMemory.Village v = VillageMemory.near(level, at);
+        if (v == null) return "No town here to forget.";
+        if (!level.hasChunkAt(v.bell)) return v.name + "'s bell isn't loaded. Stand nearer to it.";
+        if (generatedAt(level, v.bell)) return v.name + " was generated with the world, so it stays. Only a town made from a player's own bell can be forgotten.";
+        if (v.market != null) Markets.close(level, v, false);
+        if (v.board != null) takeDown(level, v, null);
+        VillageMemory.forget(level, v.bell);
+        PlayerBuilt.mark(level, v.bell);
+        VillageMemory.get(level).homeBell(v.bell, true);
+        Villagers.forgetTown(level, v.bell);
+        return v.name + " is a home again, not a town. Everyone there keeps their bed and their family.";
+    }
 
     /** One line per town made twice, for the console and {@code /heroesevolved village towns}. */
     public static List<String> describe(ServerLevel level) {

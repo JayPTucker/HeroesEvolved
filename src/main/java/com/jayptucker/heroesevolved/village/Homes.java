@@ -153,11 +153,11 @@ public final class Homes {
         String name = v.names.getOrDefault(owner, "a newcomer");
         Projects.Tier tier = Projects.tier(level, v);
         ResourceLocation design;
-        if (tier == Projects.Tier.TOWN) design = Projects.TOWN_HOUSES.get(level.random.nextInt(Projects.TOWN_HOUSES.size()));
+        String kind = Growth.kind(level, v.bell);
+        if (tier == Projects.Tier.TOWN && !kind.equals(Growth.TOWN)) design = Projects.TOWN_HOUSES.get(level.random.nextInt(Projects.TOWN_HOUSES.size()));
         else {
-            String kind = Growth.kind(level, v.bell);
-            int count = kind.equals("taiga") ? 5 : 8;
-            design = ResourceLocation.withDefaultNamespace("village/" + kind + "/houses/" + kind + "_small_house_" + (level.random.nextInt(count) + 1));
+            List<ResourceLocation> small = Growth.smallHouses(kind);
+            design = small.get(level.random.nextInt(small.size()));
         }
         Projects.Project p = new Projects.Project();
         p.template = design;
@@ -200,7 +200,7 @@ public final class Homes {
     /** Takes a bed's place from the village: any villager who claimed it lets it go, and the place is held. */
     static void claim(ServerLevel level, BlockPos head) {
         GlobalPos at = GlobalPos.of(level.dimension(), head);
-        for (Villager villager : level.getEntitiesOfClass(Villager.class, new AABB(head).inflate(Villages.RADIUS + 48))) {
+        for (Villager villager : level.getEntitiesOfClass(Villager.class, new AABB(head).inflate(Villages.reach(level, Villages.bell(level, head)) + 48))) {
             var brain = villager.getBrain();
             if (brain.hasMemoryValue(MemoryModuleType.HOME) && at.equals(brain.getMemory(MemoryModuleType.HOME).orElse(null)))
                 brain.eraseMemory(MemoryModuleType.HOME);

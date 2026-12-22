@@ -274,6 +274,9 @@ packs and sweeps everyone in while the film watches the island follow. Classes: 
 body, `tools/GenerateCutWounds.java`), `endgame/hole/Inrush` (the torn items, `Piece.END_HOLE_ITEM`), motion in
 `LastCutMotion` and `client/CutPoses`. What it taught:
 
+- **A scene that protects its watchers must let them go however it ends.** They can't be hurt and have no powers or portals
+  while `LastCut.watching` says so, and only the hole taking them ended it: the fight called off mid-scene left them so
+  until they logged out. `EndBattle.cleanup` forgets the scene whenever the fight wasn't won.
 - **Who acts in a cut scene is one question with fallbacks, asked once at its start** (`LastCut.choose`): the
   Space-Time user holding Hiro's sword, else the Space-Time user with any sword, else whoever struck last with a sword,
   else the nearest with one, else nobody (then his own dying strike cracks time, as before). The chosen sword moves into

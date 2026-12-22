@@ -211,6 +211,8 @@ public final class BlackHole {
     /** The console's Take: {@code p} held now, film and all, wherever they are (no hole needed). */
     public static String takeNow(ServerPlayer p) {
         if (held(p)) return p.getGameProfile().getName() + " is already held.";
+        if (com.jayptucker.heroesevolved.newworld.NewWorld.crossed(p))
+            return p.getGameProfile().getName() + " has already crossed into the new world (undo that first to take them again).";
         take(p, "admin", true);
         return p.getGameProfile().getName() + " is held: the film, then the fall into the new world (or release them from the console first).";
     }
@@ -453,10 +455,7 @@ public final class BlackHole {
      */
     @SubscribeEvent
     public static void started(ServerStartedEvent event) {
-        PLAYERS.clear();
-        CAUGHT.clear();
-        READY.clear();
-        Inrush.forget();
+        forget();
         com.jayptucker.heroesevolved.endgame.LastCut.forget();
         com.jayptucker.heroesevolved.endgame.Reckoning.forget();
         update(event.getServer());
@@ -557,7 +556,7 @@ public final class BlackHole {
         return seconds / 86400 + " days";
     }
 
-    /** Tests: forget the drawn objects kept for players outside the player list. */
+    /** Everything kept only in memory, which outlives a world closed in singleplayer: forgotten as the next one starts (and in tests). */
     static void forget() { PLAYERS.clear(); CAUGHT.clear(); READY.clear(); TORN.clear(); Inrush.forget(); HoleEater.forget(); }
 
     /** Every held player's id (tests, the console). */

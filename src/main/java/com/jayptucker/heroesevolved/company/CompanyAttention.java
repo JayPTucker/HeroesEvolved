@@ -284,7 +284,7 @@ public final class CompanyAttention extends SavedData {
                 case HUNTED -> "The Company has stopped watching you. It's coming for you.";
                 case QUIET -> null;
             } : band == Band.QUIET.ordinal() ? "The feeling of being watched has faded." : null;
-            if (line != null && f.told >= 0) p.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+            if (line != null && f.told >= 0 && !com.jayptucker.heroesevolved.newworld.NewWorld.is(p.level())) p.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
             f.told = band;
         }
         sync(p);
@@ -293,11 +293,13 @@ public final class CompanyAttention extends SavedData {
     /** Sends {@code p}'s attention, band and operation to their HUD, if any of it changed. */
     public static void sync(ServerPlayer p) {
         File f = file(p);
-        int shown = Math.round(f.attention), op = CompanyOps.kind(p).ordinal();
+        // There is no Company in the new world: whoever crossed sees nothing of it (their file stays, fading as ever).
+        float attention = com.jayptucker.heroesevolved.newworld.NewWorld.is(p.level()) ? 0 : f.attention;
+        int shown = Math.round(attention), op = CompanyOps.kind(p).ordinal();
         if (shown == f.sentAttention && op == f.sentOp) return;
         f.sentAttention = shown;
         f.sentOp = op;
-        if (p.connection != null) PacketDistributor.sendToPlayer(p, new CompanyAttentionPayload(f.attention, op));
+        if (p.connection != null) PacketDistributor.sendToPlayer(p, new CompanyAttentionPayload(attention, op));
     }
 
     @SubscribeEvent

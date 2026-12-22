@@ -40,6 +40,7 @@ public final class HeroesEvolved {
         ModParticles.register(modEventBus);
         ModEntities.register(modEventBus);
         com.jayptucker.heroesevolved.structure.RuinsWorldgen.register(modEventBus);
+        com.jayptucker.heroesevolved.town.TownStructure.register(modEventBus);
         com.jayptucker.heroesevolved.foretold.IsaacLoot.register(modEventBus);
         com.jayptucker.heroesevolved.story.bunker.ClaireLoot.register(modEventBus);
         com.jayptucker.heroesevolved.registry.ModItems.register(modEventBus);

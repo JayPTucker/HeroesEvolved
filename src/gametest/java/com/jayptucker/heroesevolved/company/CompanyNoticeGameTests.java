@@ -172,6 +172,24 @@ public final class CompanyNoticeGameTests {
     // The investigator
     // ------------------------------------------------------------------
 
+    /** Nobody in the new world has heard of the Company (events/WorldEvent): crossing over ends what it had under way. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "company.across")
+    public static void theCompanyFollowsNobodyIntoTheNewWorld(GameTestHelper h) {
+        BlockPos bell = bell(h);
+        Villager a = villager(h, at(h, 3, 9), true);
+        ServerPlayer p = player(h, spot(h, 11, 11), "Wren", ModAbilities.PYROKINESIS_ID);
+        CompanyAttention.raise(p, 60, null, "test");
+        Investigation op = Investigation.start(h.getLevel(), p, at(h, 5, 5), bell, spot(h, 1, 1));
+        h.assertTrue(op != null && !op.over() && CompanyOps.kind(p) == CompanyOps.Kind.INVESTIGATION, "He is asking about them");
+        p.setServerLevel(com.jayptucker.heroesevolved.newworld.NewWorld.world(h.getLevel().getServer()));
+        h.assertTrue(CompanyAttention.raise(p, 30, null, "test") == 0 && CompanyOps.consider(p, 6_000) == null, "Nobody notices them there, and nobody comes");
+        h.succeedWhen(() -> {
+            h.assertTrue(op.over() && CompanyOps.kind(p) == CompanyOps.Kind.NONE, "He goes home once they are across");
+            p.setServerLevel(h.getLevel());
+            cleanup(h, bell, a, p);
+        });
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 1600, batch = "company.investigator")
     public static void anInvestigatorAsksTheVillagersWhatTheySawAndFilesIt(GameTestHelper h) {
         BlockPos bell = bell(h);

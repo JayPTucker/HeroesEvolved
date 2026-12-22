@@ -13,7 +13,7 @@ import java.util.List;
  * street level so people can walk and run on them; sidewalks are a half-block up behind a curb.
  * Nothing is ever parked on the avenue: it is the way to Bennet's door.
  */
-final class Streets {
+public final class Streets {
     private Streets() {}
 
     // ------------------------------------------------------------------
@@ -135,9 +135,11 @@ final class Streets {
 
     /** A tall thin pole leaning a lantern out over the road. */
     static void lamp(CityCanvas c, int ox, int oz, int side, int along) {
-        int x = sx(ox, side, along, 0), z = sz(oz, side, along, 0);
-        Direction out = out(side);
-        int y = CityGrid.STREET_Y;
+        lamp(c, sx(ox, side, along, 0), CityGrid.STREET_Y, sz(oz, side, along, 0), out(side));
+    }
+
+    /** The same lamp anywhere: its foot at {@code x, y, z}, its arm reaching {@code out}. */
+    public static void lamp(CityCanvas c, int x, int y, int z, Direction out) {
         c.set(x, y, z, Blocks.POLISHED_BLACKSTONE_WALL);
         c.fill(x, y + 1, z, x, y + 6, z, Blocks.IRON_BARS);
         c.set(x, y + 7, z, CityCanvas.slab(Blocks.POLISHED_BLACKSTONE_SLAB, false));
@@ -147,10 +149,11 @@ final class Streets {
     }
 
     static void tree(CityCanvas c, int ox, int oz, int side, int along, int salt) {
-        int x = sx(ox, side, along, 0), z = sz(oz, side, along, 0);
-        Direction out = out(side);
-        int y = CityGrid.STREET_Y;
-        int kind = CityGrid.hash(salt, 3) % 3;
+        tree(c, sx(ox, side, along, 0), CityGrid.STREET_Y, sz(oz, side, along, 0), out(side), CityGrid.hash(salt, 3) % 3);
+    }
+
+    /** The same street tree anywhere, in a railed pit at the curb: oak, birch or dark oak ({@code kind} 0 to 2). */
+    public static void tree(CityCanvas c, int x, int y, int z, Direction out, int kind) {
         Block log = kind == 0 ? Blocks.OAK_LOG : kind == 1 ? Blocks.BIRCH_LOG : Blocks.DARK_OAK_LOG;
         Block leaves = kind == 0 ? Blocks.OAK_LEAVES : kind == 1 ? Blocks.BIRCH_LEAVES : Blocks.DARK_OAK_LEAVES;
         c.set(x, y - 1, z, Blocks.COARSE_DIRT);
@@ -220,7 +223,7 @@ final class Streets {
     // Parked cars
     // ------------------------------------------------------------------
 
-    private static final Block[][] PAINT = {
+    public static final Block[][] PAINT = {
             {Blocks.RED_CONCRETE, Blocks.RED_CARPET}, {Blocks.BLUE_CONCRETE, Blocks.BLUE_CARPET},
             {Blocks.WHITE_CONCRETE, Blocks.WHITE_CARPET}, {Blocks.BLACK_CONCRETE, Blocks.BLACK_CARPET},
             {Blocks.YELLOW_CONCRETE, Blocks.YELLOW_CARPET}, {Blocks.LIGHT_BLUE_CONCRETE, Blocks.LIGHT_BLUE_CARPET},
@@ -256,7 +259,11 @@ final class Streets {
     static void car(CityCanvas c, int x, int z, Direction along, Direction across, Block[] paint) { car(c, x, z, along, across, paint, false); }
 
     static void car(CityCanvas c, int x, int z, Direction along, Direction across, Block[] paint, boolean onLot) {
-        int y = CityGrid.STREET_Y;
+        car(c, x, CityGrid.STREET_Y, z, along, across, paint, (wx, wz) -> onLot || CityGrid.road(wx, wz));
+    }
+
+    /** The same car anywhere: its corner at {@code x, y, z}; a wheel only sticks out where {@code clear} says there's room. */
+    public static void car(CityCanvas c, int x, int y, int z, Direction along, Direction across, Block[] paint, java.util.function.BiPredicate<Integer, Integer> clear) {
         Block body = paint[0], top = paint[1];
         for (int w = 0; w < 2; w++)
             for (int u = 0; u < 5; u++) {
@@ -268,7 +275,7 @@ final class Streets {
                 // Wheels: dark buttons on the sides, front and back.
                 if (u == 1 || u == 3) {
                     Direction outward = w == 0 ? across.getOpposite() : across;
-                    if (!onLot && !CityGrid.road(cx + outward.getStepX(), cz + outward.getStepZ())) continue;
+                    if (!clear.test(cx + outward.getStepX(), cz + outward.getStepZ())) continue;
                     c.set(cx + outward.getStepX(), y, cz + outward.getStepZ(), Blocks.POLISHED_BLACKSTONE_BUTTON.defaultBlockState()
                             .setValue(net.minecraft.world.level.block.ButtonBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL)
                             .setValue(net.minecraft.world.level.block.ButtonBlock.FACING, outward));

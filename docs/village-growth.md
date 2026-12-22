@@ -12,9 +12,28 @@ Code: `village/Growth` (how a village is doing, and what that does to it), `vill
 it asks for, tiers and rebuilding homes), `village/Styles` (the town houses in each kind's colours),
 `village/Homes` (a home of your own), `village/Markets` (market days), `village/PlayerBuilt` (what players put down),
 `village/Workers` (gathering and building crews), `village/Repairs` (mending what was broken),
-`village/Paths` (paving connections to completed homes). Tests:
+`village/Paths` (paving connections to completed homes), `village/Villages` (what is a village, and how far it reaches),
+`town/` (the new world's towns). Tests:
 `VillageGrowthGameTests`, `VillageProjectGameTests`, `VillageUpgradeGameTests`, `VillageLifeGameTests`,
-`VillageWorkGameTests`.
+`VillageWorkGameTests`, `PopulationGameTests`, `TownGameTests`.
+
+## Only the world makes villages
+
+Villages and towns are only ever generated with the world. **A bell you put down doesn't start one,** and neither does
+moving people into your home, however many live there: a home stays a home. It gets no name, no notice board, no
+newcomers and no trouble of its own. Placing a bell away from any village says so in chat. A bell you put down inside a
+village is simply one of that village's bells.
+
+The same goes for Minecraft Comes Alive, whose people used to found a village wherever they lived
+([its page](minecraft-comes-alive.md)). A home that already became a village in an older world stays one until an admin
+forgets it (below).
+
+## How far a village reaches
+
+A village reaches at least 64 blocks from its bell, and further as it grows: out to its last house, and to the beds and
+work of its people, wherever you have built on to it, with 16 blocks to spare and up to 160 in all. It is measured again
+each time it counts its people, and never shrinks. Everyone within it counts, moves in, is protected, mended and
+called for, and where two towns meet, each keeps its own people.
 
 ## How a village is doing
 
@@ -37,6 +56,9 @@ Each village keeps a score from what it remembers ([Lasting consequences](lastin
 | Below 0 | **Struggling** | Gathers nothing itself: its board asks for everything. Every 2 days it looks more worn (a few windows broken, cobwebs, moss), and every 3 days someone leaves, down to 3 people |
 
 ## The notice board
+
+(In [the new world's towns](the-new-world.md#towns) the board stands in the town hall's lobby instead. Those towns build
+along their streets: on their empty lots first, and then on the lots of a new lane they lay when those are full.)
 
 Every village puts up a notice board near its bell, facing it: two posts with lanterns, six signs, a sign on each post
 and a chest at its foot (named "For Ashford's builders"). A village is remembered, and gets its board, as soon as a player comes near it. The board
@@ -285,7 +307,8 @@ A town counts its people and its beds while it is loaded (the board's Population
 say them). Anyone passing through isn't counted: travellers, the Company's prisoners, anyone in a scene, sleepers in
 pods. Everyone living there when a town is first counted is its own.
 
-**People move in.** Anyone from elsewhere who stays within 48 blocks of a town's bell for half a minute moves in:
+**People move in.** Anyone from elsewhere who stays well inside a town for half a minute moves in (within 48 blocks of a
+small one's bell, further out in one that has grown):
 
 - a villager you bring by boat or cart, or lead in;
 - **at once:** a villager you carry (sneak and use) and set down inside a town (within its bounds round the bell), and
@@ -337,3 +360,6 @@ favours, give it a guardian) and it recovers: its score climbs, and it stops dec
   busiest town near it on the road to it, due at once; `population arrive` brings everyone on the road into their town
   wherever it is loaded; `population turnback` sends everyone on the road back to the town they left. The admin
   console's **Town population** row (Events) has the same status and buttons, and its cancel turns everyone back.
+- `/heroesevolved village found` makes a village of the nearest bell, even a player's own; `village forget` makes a home
+  again of one that was never generated (a generated village can't be forgotten). The same row has both as buttons.
+- Every one of these works in the new world too, on the towns of whichever world you stand in.

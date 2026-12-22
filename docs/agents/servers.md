@@ -16,6 +16,13 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 The mod is required on both sides (the payload registrar's version string, `VersionMismatch.NETWORK`, must match),
 as are TaCZ, Simple Voice Chat and Simple Radio. Essential, JEI and Jade are optional.
 
+**Single-player opens world after world in one process.** A static field outlives the world it was about, and the next
+one's `getTickCount()` starts again from 0 (its game time is its own too), so a "last time" kept in one can be hours
+ahead of the clock it is compared with. Killed just before the player quit to the title, Peter and Claire stayed away in
+the next world for as long as the last one had run, and one press of the console's Eat counted as the first of two in
+another world. Clear every static on `ServerStoppingEvent` or `ServerStartedEvent` (`PeterHome.stop`, `BlackHole.started`);
+a test posts that event to the handler and looks at what is left (`CompanionGameTests.aWorldClosedWhileTheyAreDead...`).
+
 ## Dedicated servers: never load a client class
 
 - **A development server still has the client classes; a real one doesn't.** NeoForge 21.1's dev runs (including the

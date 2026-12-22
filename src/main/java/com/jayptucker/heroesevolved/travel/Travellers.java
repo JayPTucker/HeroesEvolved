@@ -79,12 +79,15 @@ public final class Travellers {
         if (now < nextRoll) return;
         nextRoll = now + minutes * 1200L;
         // One roll for each group of players, as for village incidents; never a second party on a group's roads.
-        for (List<ServerPlayer> group : PlayerGroups.of(level, VillageIncidents.GROUP_RADIUS)) {
+        for (ServerLevel world : com.jayptucker.heroesevolved.village.Villages.worlds(server))
+        if (com.jayptucker.heroesevolved.events.WorldEvent.TRAVELLERS.on(world)) for (List<ServerPlayer> group : PlayerGroups.of(world, VillageIncidents.GROUP_RADIUS)) {
             if (busy(group) || level.random.nextDouble() >= HeroesEvolvedConfig.COMMON.travellerChance.get()) continue;
             ServerPlayer p = group.get(level.random.nextInt(group.size()));
             double roll = level.random.nextDouble();
             Party.Kind kind = roll < 0.27 ? Party.Kind.PEDLAR : roll < 0.47 ? Party.Kind.HEALER : roll < 0.66 ? Party.Kind.CARAVAN
                     : roll < 0.81 ? Party.Kind.WANDERER : roll < 0.92 ? Party.Kind.REFUGEES : Party.Kind.FUGITIVE;
+            // A fugitive runs from the Company: with no Company, there is nobody to run from.
+            if (kind == Party.Kind.FUGITIVE && !com.jayptucker.heroesevolved.events.WorldEvent.COMPANY.on(world)) kind = Party.Kind.WANDERER;
             start(p, kind);
         }
     }
@@ -99,7 +102,7 @@ public final class Travellers {
     /** A party of {@code kind} on the road near {@code p}, heading for a village near them. Null if there is none to head for. */
     public static Party start(ServerPlayer p, Party.Kind kind) {
         ServerLevel level = p.serverLevel();
-        if (level != level.getServer().overworld()) return null;
+        if (!com.jayptucker.heroesevolved.village.Villages.worlds(level.getServer()).contains(level)) return null;
         // Refugees make for a haven if there is one; anyone else for the nearest village.
         BlockPos bell = kind == Party.Kind.REFUGEES || kind == Party.Kind.FUGITIVE ? Growth.haven(level, p.blockPosition(), DESTINATION) : null;
         // A wanderer makes for a town that needs people (village/Settlers), if one is near.
@@ -107,8 +110,7 @@ public final class Travellers {
             var room = com.jayptucker.heroesevolved.village.Settlers.wanting(level, p.blockPosition(), DESTINATION);
             if (!room.isEmpty()) bell = room.getFirst().bell();
         }
-        if (bell == null) bell = level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), p.blockPosition(), DESTINATION,
-                PoiManager.Occupancy.ANY).orElse(null);
+        if (bell == null) bell = com.jayptucker.heroesevolved.village.Villages.nearestBell(level, p.blockPosition(), DESTINATION).orElse(null);
         if (bell == null) return null;
         Vec3 at = spawnPoint(level, p, bell);
         if (at == null) return null;

@@ -205,7 +205,8 @@ public final class CompanyOps {
         }
 
         /** Whether the subject is gone (logged out, or a test's player removed). */
-        boolean subjectGone() { return subject != null && subject.isRemoved() && (subject.hasDisconnected() || subject.level() != level || !subject.isAlive()); }
+        /** Whom it is about is out of its reach: gone, or across in the new world, where nobody follows. */
+        boolean subjectGone() { return subject != null && com.jayptucker.heroesevolved.newworld.NewWorld.is(subject.level()) || subject != null && subject.isRemoved() && (subject.hasDisconnected() || subject.level() != level || !subject.isAlive()); }
 
         /** A line in chat to everyone within {@code reach} of {@code at}, and always to the subject. */
         void tell(Vec3 at, double reach, String line) {
@@ -419,8 +420,7 @@ public final class CompanyOps {
         BlockPos site = CompanyAttention.file(p).site();
         long reach = (long) CONVOY_REACH * CONVOY_REACH;
         if (site != null && site.distSqr(p.blockPosition()) <= reach && Villages.hasBell(level, site)) return Villages.bell(level, site);
-        return level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), p.blockPosition(), CONVOY_REACH,
-                PoiManager.Occupancy.ANY).orElse(null);
+        return com.jayptucker.heroesevolved.village.Villages.nearestBell(level, p.blockPosition(), CONVOY_REACH).orElse(null);
     }
 
     @SubscribeEvent
@@ -443,7 +443,7 @@ public final class CompanyOps {
         }
         long now = server.overworld().getGameTime();
         PENDING.removeIf(q -> {
-            if (q.subject.isRemoved() || now > q.due + 48_000) return true;
+            if (q.subject.isRemoved() || com.jayptucker.heroesevolved.newworld.NewWorld.is(q.subject.level()) || now > q.due + 48_000) return true;
             // He waits while the village has trouble of its own.
             if (now < q.due || !day(q.level) || current(q.subject) != null || com.jayptucker.heroesevolved.events.Afk.away(q.subject)
                     || com.jayptucker.heroesevolved.radio.EmergencyBand.troubled(q.level, q.site)) return false;
