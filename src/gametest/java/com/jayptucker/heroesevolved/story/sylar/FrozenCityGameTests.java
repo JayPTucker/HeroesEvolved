@@ -551,11 +551,11 @@ public final class FrozenCityGameTests {
                 .thenExecute(() -> {
                     // Every string, in every phase: a warning long enough to read, no two cuts on top of each other.
                     for (int phase = 1; phase <= 3; phase++)
-                        for (List<FrozenCityBlade.Cut> cuts : List.of(FrozenCityBlade.movement(phase), FrozenCityBlade.cadence(phase),
+                        for (List<com.jayptucker.heroesevolved.combat.duel.Duel.Cut> cuts : List.of(FrozenCityBlade.movement(phase), FrozenCityBlade.cadence(phase),
                                 FrozenCityBlade.drawn(phase), FrozenCityBlade.above(phase), FrozenCityBlade.circle(phase))) {
                             int last = 0;
-                            for (FrozenCityBlade.Cut cut : cuts) {
-                                h.assertTrue(cut.windup() >= FrozenCityBlade.QUICKEST, "A cut to read before it lands: " + cut);
+                            for (com.jayptucker.heroesevolved.combat.duel.Duel.Cut cut : cuts) {
+                                h.assertTrue(cut.windup() >= com.jayptucker.heroesevolved.combat.duel.Duel.QUICKEST, "A cut to read before it lands: " + cut);
                                 h.assertTrue(cut.at() >= last, "It starts after the last one landed: " + cut);
                                 last = cut.lands();
                             }

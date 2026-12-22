@@ -132,27 +132,22 @@ public final class FrozenCityFight {
     }
 
     /** The fight's whole state. Package-private: the moves ({@link FrozenCityMoves}) read and write it. */
-    static final class Fight {
-        final ServerLevel level;
+    static final class Fight extends com.jayptucker.heroesevolved.combat.duel.Duel {
         final SylarEntity sylar;
         final ServerBossEvent bar = new ServerBossEvent(Component.translatable("story.heroesevolved.sylar.city.bar.1"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
         List<ServerPlayer> party = List.of();
-        int ticks, phase = 1, transition = -1, rest = 40, beatenAt = -1;
+        int phase = 1, transition = -1, rest = 40, beatenAt = -1;
         /** How long everyone who fights has been down. */
         int allDown;
         /** Paused by the console: he stands where he is and chooses nothing (moves the console casts still play). */
         boolean paused;
         /** The move winding up, its age and length, and when each move may come again. */
         @Nullable FrozenCityMoves.Move casting;
-        int castAge, castWindup;
+        int castWindup;
         final Map<String, Integer> ready = new HashMap<>();
         String last = "";
-        /** Whom the move in hand is for, and where it was fixed when its windup began. */
-        @Nullable ServerPlayer focus;
-        Vec3 mark = Vec3.ZERO;
         final List<Vec3> marks = new ArrayList<>();
         final List<Vec3[]> lines = new ArrayList<>();
-        Vec3 facing = new Vec3(0, 0, 1);
         int stagger, spent, crash, transitionTo;
         /** What is still landing after a windup. */
         int ringAge = -1, handAge = -1, blurLeg = -1, blurTick, throwAge = -1, reelAge = -1;
@@ -175,31 +170,12 @@ public final class FrozenCityFight {
         final List<Vec3> shellFrom = new ArrayList<>();
         int shellAge = -1;
         float shellBroken;
-        /** The string of cuts in hand (FrozenCityBlade): its cuts, the one winding up, where it takes him, and whether he is in the air. */
-        List<FrozenCityBlade.Cut> cuts = List.of();
-        @Nullable FrozenCityBlade.Cut cut;
-        Vec3 cutFrom = Vec3.ZERO, cutTo = Vec3.ZERO, laneEnd = Vec3.ZERO;
-        boolean airborne;
         /** Cuts left standing in stopped time. */
         final List<FrozenCityBlade.Waiting> waiting = new ArrayList<>();
-        /** The breath after a string (ticks left, and its whole length); whether he cut it short, so what is next comes at once. */
-        int recover, recovering;
-        boolean chained;
         /** Gifts used since his sword; and until when his body finishes the swing it is in. */
         int spells, holdSwing;
-        /** His feet between moves (FrozenCityFootwork): which way round, whether he just walks in, and when he last turned. */
-        int circling = 1, turnedAt = -1000;
-        boolean stalking;
-        /** Who is eating or drinking in front of him, and when he last came for that. */
-        @Nullable ServerPlayer greedy;
-        int greedAt = -1000;
-        /** His guard (FrozenCityStance): how worn (0 to 1), when last, how often broken, and how long he is down for now. */
-        float stance;
-        int stanceAt = -1000, breaks, broken;
         /** Until when a charged hit won't break a gift off again. */
         int steadyUntil;
-        /** When each fighter last dodged through a blow of his. */
-        final Map<UUID, Integer> slipped = new HashMap<>();
         boolean toldSecond, toldGuard;
         /** Reach for the Holder: how much of the line is cut (0 to 1). */
         float lineCut;
@@ -235,7 +211,32 @@ public final class FrozenCityFight {
         /** What the fighters' gear from other mods does to this attempt (combat/BossGear). */
         final com.jayptucker.heroesevolved.combat.BossGear.Read gear = new com.jayptucker.heroesevolved.combat.BossGear.Read();
 
-        Fight(ServerLevel level, SylarEntity sylar) { this.level = level; this.sylar = sylar; }
+        Fight(ServerLevel level, SylarEntity sylar) { super(level, sylar); this.sylar = sylar; }
+
+        // The shared duel (combat/duel/Duel), on this road and with this sword.
+        @Override protected void swing(com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing swing, int windup) { sylar.swing(swing, windup); }
+        @Override protected void showStance(float share) { sylar.stance(share); }
+        @Override public Vec3 floor(Vec3 at) { return FrozenCityBlade.floor(this, at); }
+        @Override protected double stand(double x, double y, double z) { return FrozenCityGeometry.stand(level, x, y, z); }
+        /** Never into the held blast's dust. */
+        @Override public Vec3 safe(Vec3 to) { return com.jayptucker.heroesevolved.time.wayback.WayBackDust.inside(to, 1) ? sylar.position() : to; }
+        @Override protected void drawMark(Cut cut) { FrozenCityBlade.drawMark(this, cut); }
+        @Override protected void drawCut(Cut cut) { FrozenCityBlade.drawCut(this, cut); }
+        @Override protected void drawLeap() { FrozenCityBlade.drawLeap(this); }
+        @Override public void harm(LivingEntity foe, float damage, boolean heavy) { FrozenCityMoves.hit(this, foe, damage, false); }
+        @Override protected void push(LivingEntity foe, Vec3 way) { SylarEntity.push(foe, way); }
+        @Override protected void drawTurned(ServerPlayer p, Vec3 at, Vec3 from) { FrozenCityStance.drawTurned(this, p, at, from); }
+        @Override protected void drawSlipped(ServerPlayer p) { FrozenCityStance.drawSlipped(this, p); }
+        @Override public float whole() { return FrozenCityStance.whole(this); }
+        @Override protected int stanceKeeps() { return FrozenCityGeometry.STANCE_KEEPS; }
+        @Override protected float stanceBack() { return FrozenCityGeometry.STANCE_BACK; }
+        @Override protected boolean steady() { return transition > 0 || beatenAt >= 0; }
+        @Override protected void breakOpen() { FrozenCityStance.breakOpen(this); }
+        @Override protected void stoodUp() { rest = 12; }
+        @Override protected boolean within(Vec3 next, double margin) {
+            return FrozenCityGeometry.within(phase, next, margin) && !com.jayptucker.heroesevolved.time.wayback.WayBackDust.inside(next, 1.5);
+        }
+        @Override protected Vec3 anchor() { return FrozenCityGeometry.anchor(phase); }
 
         /** A lock's target in weighted hits: a share of his maximum health. */
         float target(float share) { return sylar.getMaxHealth() * share; }
@@ -247,7 +248,7 @@ public final class FrozenCityFight {
         @Nullable ServerPlayer holder() { return WayBackHold.holder(); }
 
         /** Everyone on their feet who fights: in the city, alive, not kneeling, not watching in creative or as a spectator. */
-        List<ServerPlayer> fighters() {
+        @Override public List<ServerPlayer> fighters() {
             List<ServerPlayer> out = new ArrayList<>();
             for (ServerPlayer p : party)
                 if (p.isAlive() && !p.isRemoved() && p.level() == level && !p.isSpectator() && !p.isCreative() && !kneeling.containsKey(p.getUUID()))
@@ -255,20 +256,17 @@ public final class FrozenCityFight {
             return out;
         }
 
+        @Override public boolean spared(LivingEntity e) { return kneels(e); }
         boolean kneels(Entity e) { return e instanceof ServerPlayer p && kneeling.containsKey(p.getUUID()); }
 
         /** Whom his moves hurt near {@code at}: his foes, never anyone on one knee. */
-        List<LivingEntity> foes(Vec3 at, double radius) {
+        @Override public List<LivingEntity> foes(Vec3 at, double radius) {
             List<LivingEntity> out = new ArrayList<>(sylar.foesNear(at, radius));
             out.removeIf(this::kneels);
             // Test players aren't in the level's lists: add the fighters by hand.
             for (ServerPlayer p : fighters())
                 if (!out.contains(p) && sylar.foe(p) && p.position().distanceToSqr(at) <= (radius + 6) * (radius + 6)) out.add(p);
             return out;
-        }
-
-        void sound(Vec3 at, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
-            level.playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, volume, pitch);
         }
     }
 
@@ -434,7 +432,7 @@ public final class FrozenCityFight {
         tickWrecks(f);
         tickCrash(f);
         tickTricks(f, fighters);
-        FrozenCityStance.tick(f);
+        f.tickStance();
         if (f.transition > 0) {
             tickTransition(f);
             updateBar(f);
@@ -678,7 +676,7 @@ public final class FrozenCityFight {
         if (!landed) return false;
         f.recent.addLast(new float[] {f.ticks, amount});
         f.lastHurt = f.ticks;
-        if (!f.bypass) FrozenCityStance.struck(f, amount, charged);
+        if (!f.bypass) f.struck(amount, charged, f.recover > 0 || f.spent > 0);
         Vec3 v = s.getDeltaMovement();
         if (Math.hypot(v.x, v.z) >= FrozenCityGeometry.CRASH_SPEED) { f.kick = v; f.kickUntil = f.ticks + 4; }
         float share = s.getHealth() / s.getMaxHealth();
@@ -791,7 +789,7 @@ public final class FrozenCityFight {
         FrozenCityMoves.cancel(f);
         staggered(f, FrozenCityGeometry.FLINCH_TICKS);
         f.steadyUntil = f.ticks + FrozenCityGeometry.STEADY_TICKS;
-        FrozenCityStance.add(f, FrozenCityGeometry.FLINCH_WEARS);
+        f.wear(FrozenCityGeometry.FLINCH_WEARS);
         SetPiecePayload.send(f.level, Piece.SYLAR_STAGGER, f.sylar.getEyePosition(), f.sylar.getEyePosition().add(f.sylar.getLookAngle()), 1, f.sylar);
         f.sound(f.sylar.position(), SoundEvents.GLASS_BREAK, 1.1F, 1.6F);
         f.sound(f.sylar.position(), SoundEvents.BELL_RESONATE, 0.8F, 1.8F);

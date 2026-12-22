@@ -116,7 +116,7 @@ final class FrozenCityMoves {
     static final Move BLADE = new Move("blade", Pose.ONE_HAND, BLADE_WINDUP, 40, false, true,
             (f, t, d) -> d <= CLOSE ? 2 : 0,
             (f, t) -> blade(f, t, BLADE_WINDUP),
-            f -> FrozenCityBlade.face(f, f.facing),
+            f -> f.face(f.facing),
             f -> {
                 Vec3 at = f.mark;
                 SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_BLADE, at, at.add(f.facing.scale(BLADE_REACH)), (float) BLADE_HALF, f.sylar, 0, 0);
@@ -126,7 +126,7 @@ final class FrozenCityMoves {
                     if (flat > BLADE_REACH + foe.getBbWidth() / 2 || Math.abs(foe.getY() - at.y) > 2.5) continue;
                     double angle = flat < 0.5 ? 0 : Math.acos(Math.clamp((to.x * f.facing.x + to.z * f.facing.z) / flat, -1, 1));
                     if (angle > BLADE_HALF) continue;
-                    if (FrozenCityBlade.land(f, foe, FrozenCityGeometry.BLADE, false, at)) SylarEntity.push(foe, SylarEntity.flat(to).scale(0.5).add(0, 0.25, 0));
+                    if (f.land(foe, FrozenCityGeometry.BLADE, false, at)) SylarEntity.push(foe, SylarEntity.flat(to).scale(0.5).add(0, 0.25, 0));
                 }
                 f.sound(at, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.7F);
                 f.sound(at, SoundEvents.TRIDENT_THROW.value(), 0.8F, 1.4F);
@@ -779,7 +779,7 @@ final class FrozenCityMoves {
             return;
         }
         f.sylar.getNavigation().stop();
-        if (move != BLADE && !FrozenCityBlade.owns(move)) FrozenCityBlade.turn(f, f.focus, 14);
+        if (move != BLADE && !FrozenCityBlade.owns(move)) f.turn(f.focus, 14);
         f.castAge++;
         move.pulse().run(f);
         if (f.casting != move) return; // the pulse broke it off (a cut line)
@@ -792,7 +792,7 @@ final class FrozenCityMoves {
         f.rest = f.chained ? 3 : FrozenCityGeometry.rest(f.phase, f.level.random);
         // Cornered, he chains: two gifts in five are followed by another move after a quarter of a second.
         if (f.phase == 3 && !FrozenCityBlade.owns(move) && f.level.random.nextInt(5) < 2) f.rest = 5;
-        FrozenCityFootwork.fresh(f);
+        f.fresh();
     }
 
     /** The move winding up is broken off: whatever it started is put away. */
@@ -830,7 +830,7 @@ final class FrozenCityMoves {
 
     /** Everything still landing is put away (a phase change, the pin, the end). */
     static void clearLanding(Fight f) {
-        FrozenCityBlade.clear(f);
+        f.clearCuts();
         f.waiting.clear();
         f.recover = 0;
         f.chained = false;

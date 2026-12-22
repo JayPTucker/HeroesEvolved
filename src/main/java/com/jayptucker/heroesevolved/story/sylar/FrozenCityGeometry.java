@@ -171,9 +171,9 @@ public final class FrozenCityGeometry {
     public static final int BROKEN_TICKS = 70;
     public static final float BROKEN_BONUS = 1.5F;
     /** A shield raised no more than this many ticks before a cut lands turns it (a shield takes 5 to come up). */
-    public static final int GUARD_WINDOW = 11;
+    public static final int GUARD_WINDOW = com.jayptucker.heroesevolved.combat.duel.Duel.GUARD_WINDOW;
     /** What turning a cut, dodging through a blow, and breaking a gift off wear off his guard. */
-    public static final float GUARD_WEARS = 0.16F, DODGE_WEARS = 0.09F, FLINCH_WEARS = 0.3F;
+    public static final float GUARD_WEARS = com.jayptucker.heroesevolved.combat.duel.Duel.GUARD_WEARS, DODGE_WEARS = com.jayptucker.heroesevolved.combat.duel.Duel.DODGE_WEARS, FLINCH_WEARS = 0.3F;
     /** A charged hit mid-gift: he flinches this long, and is braced against the next one for this long after. */
     public static final int FLINCH_TICKS = 26, STEADY_TICKS = 160;
 

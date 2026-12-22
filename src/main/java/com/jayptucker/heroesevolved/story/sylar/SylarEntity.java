@@ -63,7 +63,7 @@ import java.util.*;
  * party) and a death scene before the drop. Whether he reached Pod 14 on Night Three or saw the light at 6:14 decides
  * whether his Regeneration and Radiation cases are full ({@link SylarData#holds}).</p>
  */
-public final class SylarEntity extends PathfinderMob implements Enemy, com.jayptucker.heroesevolved.combat.BossLocks.Lockable {
+public final class SylarEntity extends PathfinderMob implements Enemy, com.jayptucker.heroesevolved.combat.BossLocks.Lockable, com.jayptucker.heroesevolved.combat.duel.Duelist {
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CASES = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> STOLEN = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
@@ -1216,6 +1216,11 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
 
     @Override public com.jayptucker.heroesevolved.combat.BossLocks.Lock lock() {
         return frozenCity() && !level().isClientSide ? FrozenCityFight.lockOn(this) : null;
+    }
+    /** The hand-to-hand fight he is in now (combat/duel/Duel), or null. */
+    @Override public com.jayptucker.heroesevolved.combat.duel.Duel duel() {
+        if (level().isClientSide) return null;
+        return frozenCity() && FrozenCityFight.sylar() == this ? FrozenCityFight.state() : null;
     }
     @Override public Vec3 aimPoint() { return getBoundingBox().getCenter(); }
     @Override public void answered(ServerPlayer player, com.jayptucker.heroesevolved.combat.BossLocks.Key key) {

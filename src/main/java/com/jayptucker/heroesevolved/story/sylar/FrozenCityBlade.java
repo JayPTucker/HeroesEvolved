@@ -1,6 +1,9 @@
 package com.jayptucker.heroesevolved.story.sylar;
 
 import com.jayptucker.heroesevolved.combat.Telegraphs;
+import com.jayptucker.heroesevolved.combat.duel.Duel;
+import com.jayptucker.heroesevolved.combat.duel.Duel.Cut;
+import com.jayptucker.heroesevolved.combat.duel.Duel.Shape;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
@@ -11,7 +14,6 @@ import com.jayptucker.heroesevolved.story.sylar.FrozenCityMoves.Move;
 import com.jayptucker.heroesevolved.story.sylar.FrozenCityMoves.Want;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose;
 import com.jayptucker.heroesevolved.styles.Piece;
-import com.jayptucker.heroesevolved.time.wayback.WayBackDust;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,16 +28,7 @@ import static com.jayptucker.heroesevolved.story.sylar.FrozenCityGeometry.*;
 /**
  * Sylar with Hiro's sword (the user, December 21, 2026: "make it feel like a Souls-like boss"): strings of cuts he can't be
  * stopped in the middle of, each cut read on the road and in his body before it lands, and a breath after the last one when
- * he is open. The rules, for any boss that fights this way (docs/agents/story-and-scenes.md, "The second fight"):
- * <ul>
- * <li>A string is a list of {@link Cut}s on one clock. Each cut aims again as its windup starts, draws its mark there (so
- * moving beats it), and steps him forward in its last few ticks, so he lands where the mark says.</li>
- * <li>After the first he can only turn so far for the next ({@link #TURN}): go through him or round him and the rest miss.</li>
- * <li>Rhythm is the difficulty, not speed: quick cuts, then one held long past where you'd guess. No windup is under
- * {@link #QUICKEST} ticks.</li>
- * <li>A shield raised just before a cut lands turns it, a dodge through it wears him down ({@link FrozenCityStance}); a
- * raised shield takes a light cut and is knocked aside by a heavy one.</li>
- * </ul>
+ * he is open. How a string plays is the shared duel's ({@link Duel}); these are his sword's strings and how they are drawn.
  * His body for each cut is {@code story/actor/SwordMotion}; the marks and cuts are {@code SylarArt}'s.
  */
 public final class FrozenCityBlade {
@@ -43,25 +36,6 @@ public final class FrozenCityBlade {
 
     /** Added to a lane's seed (its windup) for a cut that waits in stopped time: drawn violet, and nothing breaks it off. */
     public static final int SECOND = 1000;
-    /** No cut is ever quicker than this from its mark to its landing. */
-    static final int QUICKEST = 9;
-    /** How far he can turn from one cut of a string to the next (radians). */
-    static final double TURN = Math.toRadians(80);
-
-    /** Where a cut lands: a wedge ahead, a lane ahead, a lane he runs down, a ring he drops into, or all round him. */
-    enum Shape { WEDGE, LANE, DASH, SLAM, ROUND }
-
-    /**
-     * One cut: when in its string its windup starts and how long that is (ticks), its blow, how far it reaches (blocks; the
-     * ring's radius for a slam), half its width (radians for a wedge, blocks for a lane), how far he may step into it, and
-     * whether it is heavy (knocks a shield aside, throws you).
-     */
-    record Cut(Swing swing, Shape shape, int at, int windup, float damage, double reach, double width, double step, boolean heavy) {
-        int lands() { return at + windup; }
-        /** The same cut {@code ticks} later in the string. */
-        Cut after(int ticks) { return new Cut(swing, shape, at + ticks, windup, damage, reach, width, step, heavy); }
-    }
-
     /** A cut left standing in stopped time: a lane that lands by itself. */
     static final class Waiting {
         final Vec3 a, b;
@@ -125,7 +99,7 @@ public final class FrozenCityBlade {
                     f.cuts = strings.of(f.phase);
                     f.castWindup = f.cuts.getLast().lands();
                     f.facing = SylarEntity.flat(t.position().subtract(f.sylar.position()));
-                    begin(f, f.cuts.getFirst(), true);
+                    f.begin(f.cuts.getFirst(), true);
                     return true;
                 },
                 FrozenCityBlade::pulse,
@@ -138,7 +112,7 @@ public final class FrozenCityBlade {
                     if (f.phase >= 2 && f.level.random.nextInt(10) < (f.phase == 2 ? 2 : 4)) { f.recover = f.recovering = CHAINED; f.chained = true; }
                     f.holdSwing = f.ticks + 6;
                 },
-                FrozenCityBlade::clear);
+                Duel::clearCuts);
     }
 
     private static int near(Fight f, double reach) {
@@ -179,8 +153,8 @@ public final class FrozenCityBlade {
                 return true;
             },
             f -> {
-                turn(f, f.focus, 20);
-                still(f);
+                f.turn(f.focus, 20);
+                f.still();
                 if (f.castAge == 7 || f.castAge == 9 || f.castAge == 11) f.sound(f.sylar.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F, 1.5F + f.castAge * 0.03F);
             },
             f -> { f.spells++; f.holdSwing = f.ticks + 8; },
@@ -203,8 +177,8 @@ public final class FrozenCityBlade {
             SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_THRUST, w.a, w.b, 1, null, 0, SECOND);
             Vec3 mid = w.a.lerp(w.b, 0.5);
             for (LivingEntity foe : f.foes(mid, SECOND_LENGTH / 2 + 1))
-                if (Math.abs(foe.getY() - mid.y) < 2.5 && FrozenCityGeometry.flatDistance(foe.position(), w.a, w.b) <= SECOND_WIDTH + foe.getBbWidth() / 2)
-                    land(f, foe, FrozenCityGeometry.SECOND_CUT, false, mid);
+                if (Math.abs(foe.getY() - mid.y) < 2.5 && Duel.off(foe.position(), w.a, w.b) <= SECOND_WIDTH + foe.getBbWidth() / 2)
+                    f.land(foe, FrozenCityGeometry.SECOND_CUT, false, mid);
             f.sound(mid, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 1.3F);
             f.sound(mid, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 0.7F);
         }
@@ -215,7 +189,7 @@ public final class FrozenCityBlade {
             (f, t, d) -> d > 4 ? 0 : f.hitsQuick >= 3 ? 14 : 2,
             (f, t) -> {
                 Vec3 away = SylarEntity.flat(f.sylar.position().subtract(t.position()));
-                Vec3 to = safe(f, SpeedService.swept(f.sylar, away.scale(BACKSTEP_LENGTH)));
+                Vec3 to = f.safe(SpeedService.swept(f.sylar, away.scale(BACKSTEP_LENGTH)));
                 if (to.distanceTo(f.sylar.position()) < 2) return false;
                 f.cutFrom = f.sylar.position();
                 f.cutTo = floor(f, to);
@@ -227,8 +201,8 @@ public final class FrozenCityBlade {
             },
             f -> {
                 float k = Beats.move(f.castAge, 0, 8, Beats.Ease.SNAP);
-                place(f, f.cutFrom.lerp(f.cutTo, k).add(0, Math.sin(k * Math.PI) * 0.7, 0));
-                face(f, f.facing);
+                f.place(f.cutFrom.lerp(f.cutTo, k).add(0, Math.sin(k * Math.PI) * 0.7, 0));
+                f.face(f.facing);
             },
             f -> { f.chained = true; f.holdSwing = f.ticks + 6; },
             f -> {});
@@ -239,57 +213,6 @@ public final class FrozenCityBlade {
     /** Whether {@code move} is one of these: it turns and moves him itself, and its body is a swing's. */
     static boolean owns(@Nullable Move move) { return move != null && ALL.contains(move); }
 
-    // ------------------------------------------------------------------
-    // One cut
-    // ------------------------------------------------------------------
-
-    /** Its windup starts: he picks where it lands now, and nothing moves it after. */
-    private static void begin(Fight f, Cut cut, boolean first) {
-        f.cut = cut;
-        ServerPlayer t = f.focus != null && f.focus.isAlive() && !f.kneels(f.focus) && f.focus.level() == f.level ? f.focus : FrozenCityFootwork.nearest(f);
-        Vec3 feet = f.sylar.position();
-        if (t != null) {
-            f.focus = t;
-            f.facing = first ? SylarEntity.flat(t.position().subtract(feet)) : toward(f.facing, SylarEntity.flat(t.position().subtract(feet)), TURN);
-        }
-        double off = t == null ? 3 : Math.hypot(t.getX() - feet.x, t.getZ() - feet.z);
-        f.cutFrom = feet;
-        double reach = cut.reach();
-        switch (cut.shape()) {
-            case WEDGE, LANE, ROUND -> {
-                f.cutTo = safe(f, SpeedService.swept(f.sylar, f.facing.scale(Math.clamp(off - 1.9, 0.01, Math.max(0.01, cut.step())))));
-                f.mark = floor(f, f.cutTo);
-                Vec3 end = f.mark.add(f.facing.scale(reach));
-                if (cut.shape() == Shape.LANE) {
-                    SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_THRUST_MARK, f.mark, end, (float) cut.width(), f.sylar, 0, cut.windup());
-                    Telegraphs.lane(f.level, f.mark, end, cut.width(), cut.windup());
-                } else {
-                    SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_BLADE_MARK, f.mark, end, (float) cut.width(), f.sylar, 0, cut.windup());
-                    Telegraphs.circle(f.level, f.mark, reach, cut.windup());
-                }
-            }
-            case DASH -> {
-                f.cutTo = safe(f, SpeedService.swept(f.sylar, f.facing.scale(Math.clamp(off + 3.5, 5, cut.step()))));
-                f.mark = floor(f, feet);
-                f.laneEnd = f.mark.add(f.facing.scale(Math.hypot(f.cutTo.x - feet.x, f.cutTo.z - feet.z) + 1));
-                SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_THRUST_MARK, f.mark, f.laneEnd, (float) cut.width(), f.sylar, 0, cut.windup());
-                Telegraphs.lane(f.level, f.mark, f.laneEnd, cut.width(), cut.windup());
-            }
-            case SLAM -> {
-                Vec3 to = t == null ? feet : t.position();
-                if (off > cut.step()) to = feet.add(f.facing.scale(cut.step()));
-                f.cutTo = f.mark = floor(f, WayBackDust.inside(to, 1) ? feet : to);
-                SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_SLAM_MARK, f.mark, f.mark.add(0, 1, 0), (float) reach, f.sylar, 0, cut.windup());
-                Telegraphs.circle(f.level, f.mark, reach, cut.windup());
-            }
-        }
-        f.sylar.swing(cut.swing(), cut.windup());
-        // Each kind of cut has a sound of its own as it starts: heavy ones low, quick ones high.
-        float pitch = switch (cut.shape()) { case SLAM -> 0.6F; case LANE -> 0.8F; case DASH -> 1.2F; case ROUND -> 1.4F; case WEDGE -> 1.7F; };
-        f.sound(feet, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.7F, pitch);
-        if (cut.shape() == Shape.DASH) f.sound(feet, SoundEvents.ARMOR_EQUIP_IRON.value(), 1.2F, 1.4F);
-    }
-
     /** Every tick of a string. */
     private static void pulse(Fight f) {
         // Thrown hard enough, even he lets go of a string: a power that moves him answers it.
@@ -298,60 +221,39 @@ public final class FrozenCityBlade {
             f.rest = 14;
             return;
         }
-        for (Cut cut : f.cuts) if (cut.at() > 0 && cut.at() == f.castAge) begin(f, cut, false);
-        Cut cut = f.cut;
-        if (cut == null) return;
-        int age = f.castAge - cut.at();
-        if (age <= cut.windup()) carry(f, cut, age);
-        else still(f);
-        face(f, f.facing);
-        if (age == cut.windup()) strike(f, cut);
+        f.tickCuts();
     }
 
-    /** His feet through one cut: still while he coils, then the step (or the run, or the leap) that brings him to its mark. */
-    private static void carry(Fight f, Cut cut, int age) {
-        if (cut.shape() == Shape.SLAM) {
-            float k = Beats.between(age, cut.windup() * 0.45F, cut.windup());
-            if (k <= 0) { still(f); return; }
-            if (!f.airborne) {
-                f.airborne = true;
-                f.sylar.setNoGravity(true);
-                SetPiecePayload.send(f.level, Piece.SYLAR_SHOVE, f.cutFrom, f.cutFrom.add(0, 3, 0), 1, f.sylar);
-                f.sound(f.cutFrom, SoundEvents.ENDER_DRAGON_FLAP, 1.0F, 1.2F);
-            }
-            // Up quickly, hanging a moment at the top, then straight down.
-            place(f, f.cutFrom.lerp(f.cutTo, Beats.ease(Beats.Ease.SMOOTH, k)).add(0, 4.6 * Math.sin(Math.PI * Math.pow(k, 0.72)), 0));
-            if (k >= 1) grounded(f);
-            return;
-        }
-        int step = cut.shape() == Shape.DASH ? 4 : 5;
-        float k = Beats.move(age, cut.windup() - step, cut.windup(), Beats.Ease.SMOOTH);
-        if (k <= 0 || f.cutTo.distanceToSqr(f.cutFrom) < 0.01) { still(f); return; }
-        Vec3 at = f.cutFrom.lerp(f.cutTo, k);
-        place(f, new Vec3(at.x, Math.max(at.y, FrozenCityGeometry.stand(f.level, at.x, at.y + 0.6, at.z) - 0.01), at.z));
-    }
+    // ------------------------------------------------------------------
+    // One cut's drawing (FrozenCityFight.Fight hands these to the duel)
+    // ------------------------------------------------------------------
 
-    private static void grounded(Fight f) {
-        if (!f.airborne) return;
-        f.airborne = false;
-        f.sylar.setNoGravity(false);
-    }
-
-    /** The cut lands: everyone standing in its shape. */
-    private static void strike(Fight f, Cut cut) {
-        Vec3 at = f.mark;
-        List<LivingEntity> struck = new ArrayList<>();
-        for (LivingEntity foe : f.foes(at, cut.reach() + (cut.shape() == Shape.DASH ? 3 : 1))) if (lies(f, cut, foe)) struck.add(foe);
+    static void drawMark(Fight f, Cut cut) {
         switch (cut.shape()) {
-            case WEDGE, ROUND -> {
-                boolean fromLeft = cut.swing() != Swing.RIGHT;
-                SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_BLADE, at, at.add(f.facing.scale(cut.reach())), (float) cut.width(), f.sylar, 0, fromLeft ? 1 : 0);
-                f.sound(at, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, cut.shape() == Shape.ROUND ? 0.6F : 0.8F);
-                f.sound(at, SoundEvents.TRIDENT_THROW.value(), 0.8F, 1.4F);
+            case LANE, DASH -> {
+                SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_THRUST_MARK, f.mark, f.laneEnd, (float) cut.width(), f.sylar, 0, cut.windup());
+                Telegraphs.lane(f.level, f.mark, f.laneEnd, cut.width(), cut.windup());
             }
+            case SLAM -> {
+                SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_SLAM_MARK, f.mark, f.mark.add(0, 1, 0), (float) cut.reach(), f.sylar, 0, cut.windup());
+                Telegraphs.circle(f.level, f.mark, cut.reach(), cut.windup());
+            }
+            default -> {
+                SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_BLADE_MARK, f.mark, f.laneEnd, (float) cut.width(), f.sylar, 0, cut.windup());
+                Telegraphs.circle(f.level, f.mark, cut.reach(), cut.windup());
+            }
+        }
+        // Each kind of cut has a sound of its own as it starts: heavy ones low, quick ones high.
+        float pitch = switch (cut.shape()) { case SLAM -> 0.6F; case LANE -> 0.8F; case DASH -> 1.2F; case ROUND -> 1.4F; default -> 1.7F; };
+        f.sound(f.cutFrom, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.7F, pitch);
+        if (cut.shape() == Shape.DASH) f.sound(f.cutFrom, SoundEvents.ARMOR_EQUIP_IRON.value(), 1.2F, 1.4F);
+    }
+
+    static void drawCut(Fight f, Cut cut) {
+        Vec3 at = f.mark;
+        switch (cut.shape()) {
             case LANE -> {
-                Vec3 end = at.add(f.facing.scale(cut.reach()));
-                SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_THRUST, at, end, 1, f.sylar, 0, 0);
+                SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_THRUST, at, f.laneEnd, 1, f.sylar, 0, 0);
                 SetPiecePayload.send(f.level, Piece.SYLAR_IMPACT, at.add(f.facing.scale(2.6)), at.add(f.facing.scale(2.6)).add(0, 1, 0), 1.1F, null);
                 CameraShakePayload.sendAround(f.level, at, 18, 0.4F, 7);
                 f.sound(at, SoundEvents.PLAYER_ATTACK_STRONG, 1.2F, 0.6F);
@@ -369,101 +271,19 @@ public final class FrozenCityBlade {
                 f.sound(at, SoundEvents.DEEPSLATE_BREAK, 1.6F, 0.5F);
                 f.sound(at, SoundEvents.ANVIL_LAND, 0.4F, 0.7F);
             }
-        }
-        for (LivingEntity foe : struck) {
-            boolean landed = land(f, foe, cut.damage(), cut.heavy(), f.sylar.position());
-            if (!landed) continue;
-            Vec3 way = switch (cut.shape()) {
-                case SLAM, ROUND -> SylarEntity.flat(foe.position().subtract(at));
-                default -> f.facing;
-            };
-            SylarEntity.push(foe, way.scale(cut.heavy() ? 0.75 : 0.35).add(0, cut.heavy() ? 0.38 : 0.12, 0));
-        }
-        if (cut.shape() == Shape.SLAM) grounded(f);
-    }
-
-    /** Whether {@code foe} stands in {@code cut}'s shape: the same shape its mark shows. */
-    static boolean lies(Fight f, Cut cut, LivingEntity foe) {
-        Vec3 at = f.mark, to = foe.position().subtract(at);
-        double flat = Math.hypot(to.x, to.z), half = foe.getBbWidth() / 2;
-        if (to.y > 2.6 || to.y < -2) return false;
-        return switch (cut.shape()) {
-            case WEDGE -> {
-                if (flat > cut.reach() + half) yield false;
-                double angle = flat < 0.6 ? 0 : Math.acos(Math.clamp((to.x * f.facing.x + to.z * f.facing.z) / flat, -1, 1));
-                yield angle <= cut.width();
+            default -> {
+                boolean fromLeft = cut.swing() != Swing.RIGHT;
+                SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_BLADE, at, f.laneEnd, (float) cut.width(), f.sylar, 0, fromLeft ? 1 : 0);
+                f.sound(at, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, cut.shape() == Shape.ROUND ? 0.6F : 0.8F);
+                f.sound(at, SoundEvents.TRIDENT_THROW.value(), 0.8F, 1.4F);
             }
-            case ROUND, SLAM -> flat <= cut.reach() + half && (cut.shape() == Shape.SLAM || to.y < SylarGeometry.JUMP_CLEAR);
-            case LANE -> FrozenCityGeometry.flatDistance(foe.position(), at, at.add(f.facing.scale(cut.reach()))) <= cut.width() + half;
-            case DASH -> FrozenCityGeometry.flatDistance(foe.position(), at, f.laneEnd) <= cut.width() + half;
-        };
+        }
     }
 
-    /**
-     * A blow of his sword reaches {@code foe}: a shield raised in the last moment turns it and jars him; one held up takes
-     * what isn't armour-piercing, and a heavy cut knocks it aside. False if it was turned.
-     */
-    static boolean land(Fight f, LivingEntity foe, float damage, boolean heavy, Vec3 from) {
-        if (!foe.isAlive() || f.kneels(foe)) return false;
-        boolean shield = foe instanceof ServerPlayer p && FrozenCityStance.guarding(p, from);
-        if (shield && foe instanceof ServerPlayer p && FrozenCityStance.turned(f, p, from)) return false;
-        FrozenCityMoves.hit(f, foe, damage, false);
-        if (shield && heavy && foe instanceof ServerPlayer p) p.disableShield();
-        return true;
+    static void drawLeap(Fight f) {
+        SetPiecePayload.send(f.level, Piece.SYLAR_SHOVE, f.cutFrom, f.cutFrom.add(0, 3, 0), 1, f.sylar);
+        f.sound(f.cutFrom, SoundEvents.ENDER_DRAGON_FLAP, 1.0F, 1.2F);
     }
 
-    // ------------------------------------------------------------------
-    // His feet and his facing
-    // ------------------------------------------------------------------
-
-    /** A cut's move is over or broken off: his feet are his own again. */
-    static void clear(Fight f) {
-        f.cut = null;
-        f.cuts = List.of();
-        grounded(f);
-    }
-
-    /** Puts him at {@code to}, sent this tick. */
-    static void place(Fight f, Vec3 to) {
-        f.sylar.teleportTo(to.x, to.y, to.z);
-        f.sylar.setDeltaMovement(Vec3.ZERO);
-        f.sylar.fallDistance = 0;
-        f.sylar.hasImpulse = true;
-    }
-
-    /** Planted: no push slides him while he coils. */
-    private static void still(Fight f) {
-        Vec3 v = f.sylar.getDeltaMovement();
-        f.sylar.setDeltaMovement(0, Math.min(0, v.y), 0);
-    }
-
-    /** All of him faces {@code way}. */
-    static void face(Fight f, Vec3 way) {
-        float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
-        f.sylar.setYRot(yaw);
-        f.sylar.setYHeadRot(yaw);
-        f.sylar.yBodyRot = yaw;
-        f.sylar.setXRot(0);
-    }
-
-    /** Turns to face {@code t}, at most {@code degrees} this tick. */
-    static void turn(Fight f, @Nullable LivingEntity t, double degrees) {
-        if (t == null) return;
-        Vec3 now = Vec3.directionFromRotation(0, f.sylar.getYHeadRot());
-        face(f, toward(now, SylarEntity.flat(t.position().subtract(f.sylar.position())), Math.toRadians(degrees)));
-    }
-
-    /** {@code from} turned toward {@code to} by at most {@code most} radians, on the ground. */
-    static Vec3 toward(Vec3 from, Vec3 to, double most) {
-        double a = Math.atan2(from.z, from.x), d = Math.atan2(to.z, to.x) - a;
-        while (d > Math.PI) d -= 2 * Math.PI;
-        while (d < -Math.PI) d += 2 * Math.PI;
-        a += Math.clamp(d, -most, most);
-        return new Vec3(Math.cos(a), 0, Math.sin(a));
-    }
-
-    /** {@code to}, unless it is in the held blast's dust: then where he stands. */
-    private static Vec3 safe(Fight f, Vec3 to) { return WayBackDust.inside(to, 1) ? f.sylar.position() : to; }
-
-    private static Vec3 floor(Fight f, Vec3 at) { return new Vec3(at.x, FrozenCityGeometry.stand(f.level, at.x, at.y + 0.5, at.z), at.z); }
+    static Vec3 floor(Fight f, Vec3 at) { return new Vec3(at.x, FrozenCityGeometry.stand(f.level, at.x, at.y + 0.5, at.z), at.z); }
 }
