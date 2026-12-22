@@ -1,9 +1,9 @@
-# Entropy (design draft)
+# Entropy
 
-**Status:** designed December 22, 2026; **not built.** One of 2.0's ten new power sets
-([2.0-plan.md](2.0-plan.md), section 5), on the kit Aurora, Sunborn and [Worldwalking](worldwalking.md) share. Its
-moving effect sketches and its skill tree are drawn (see "For agents"). It waits for the user's review; every name,
-number and line of text here is a suggestion.
+One of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5), built December 22, 2026 on the kit
+[Aurora](aurora.md), [Sunborn](sunborn.md) and [Worldwalking](worldwalking.md) share. The crossing's awakening doesn't
+exist yet, so for now only an admin can give it. The names, numbers and lines are first choices, waiting for the user
+("Still to decide").
 
 ## The idea: everything you touch gets old
 
@@ -58,8 +58,8 @@ seconds for a whole soldier.
 - **A machine** has them too: what it shoots with, its eye, its casing, its legs or rotors. Machines are all metal, so
   they go fastest of all.
 - **The dead are half way there already.** Zombies and skeletons age twice as fast.
-- **A boss** has four places of its own, named on its page. Each takes three times as long. A boss is never held or
-  slowed; it loses what that place does until it recovers.
+- **A boss** has the same four, and each takes three times as long. A boss is never held or slowed, and never falls to
+  ash: finish it and it loses a big piece of its health, and starts again.
 
 ### What it's made of
 
@@ -73,8 +73,9 @@ seconds for a whole soldier.
 | Diamond, netherite | At half speed |
 | **Gold, glass, obsidian, and anything waxed** | **Never.** The edge goes round it |
 
-That last line is for the other side. A soldier in a gold helmet keeps it on. A player who expects you can rub a
-honeycomb on a piece of armour, and it will shrug off ten of your touches.
+That last line is for the other side. A soldier in a gold helmet keeps it on. A player who expects you can wax a
+piece of armour (pick up a honeycomb in the inventory and right-click the piece with it), and it will shrug off ten of
+your touches.
 
 ### What's lost, and what comes back
 
@@ -108,18 +109,19 @@ What you spend is on your hands. Grey comes up from your fingertips in **streaks
 - **It comes back when something gives way:** the dust of it flies home to you, a streak for each piece. A blow caught
   in your palm gives one too. Otherwise they creep back one at a time, about 5 seconds each.
 - **So breaking things pays for touching things,** and a duel you're winning never runs dry.
-- A small ring in the top-left row counts them. Nothing else has to be watched.
+- A small ring in the top-left row counts them, a pip for each streak. Nothing else has to be watched.
 
 ## Gone Grey (the overcharge)
 
-With every streak full, press Handprint and Bare Hand together, and let it have the rest of you.
+With every streak full, press Handprint and Bare Hand together (Z and X), and let it have the rest of you.
 
 - **For 8 seconds you're grey from head to foot.** Touches cost nothing. A print crosses a whole body in a second. A
   blade that hits you is the one that breaks. The ground goes old where you walk.
 - **The price is that you're next.** The same edge comes for you, up from your feet, and when the time is up you're
   **Worn**: all four of your own places are old at once. You can't run, your armour stops nothing, and one good hit will
   put you on your knees. It lasts 6 seconds, and one more for each second you stayed past 8.
-- **Unless you give it away.** Lay both hands on a foe before it reaches your head, and they take the lot. A monster
+- **Unless you give it away.** Press the same two again with a foe in reach, before it gets to your head: both hands go
+  on them, and they take the lot. A monster
   falls to ash where it stands. A player or a boss takes one very heavy hit. You walk off clean, with no streaks left.
 - **Age has to go somewhere.** The best part of the overcharge is getting rid of it in time.
 
@@ -180,13 +182,14 @@ touch.** You never make a fist.
 
 Outside the tree, for every Entropy. Everybody else goes round a building.
 
-- **Straight Through (Level 1).** Run at a wall and it's old by the time you get there. You go through and leave a hole
+- **Straight Through (Level 1).** Sprint at a wall and it's old by the time you get there. You go through and leave a hole
   your own shape. Wood and doors from Level 1, brick and stone from Level 6, two blocks thick from Level 14, iron from
-  Level 20. The wall is back in 20 seconds. (Geokinesis tunnels through the ground. This goes through what people made.)
-- **Fingerholds (Level 6).** Your hands sink into a wall and you climb it. The holds stay for 20 seconds, for anyone.
-- **Fall Through (Level 10).** Crouch, a hand on the floor, and it lets you down gently to the room below, and closes over
+  Level 20. The wall is back in 20 seconds. Only
+  what people made: not dirt, not raw stone, not a living tree. (Geokinesis has the ground.)
+- **Fingerholds (Level 6).** Jump at a wall and keep walking into it: your hands sink in and you climb. The holds stay for 20 seconds, for anyone.
+- **Fall Through (Level 10).** Old Ground, crouching and looking down at the floor. It lets you down gently to the room below, and closes over
   your head.
-- **Worn Road (Level 20).** The ground ahead of you wears flat, as if ten thousand people had walked there. You and your
+- **Worn Road (Level 20).** Old Ground, sprinting. The ground ahead of you wears flat, as if ten thousand people had walked there. You and your
   friends are twice as fast on it, and it stays for a minute.
 
 ## Move evolutions
@@ -291,13 +294,19 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Entropy's element is decay. Reactions happen on their own. Where another design already promises its half, these match it.
+Entropy's element is decay. Reactions happen on their own. Those with the powers that aren't
+built yet wait for them.
 
 | With | What happens |
 | --- | --- |
 | Aurora (iron) | Rusted iron flakes into twice as many Lodes when it's torn, and rust spreads across a magnetized foe without touching |
 | Sunborn (light) | Old things dry out in its light, and crumble without being hit |
 | Worldwalking (the between) | A foe that's been exiled comes back aged, its armour rusted |
+
+Waiting for the other half to be built:
+
+| With | What will happen |
+| --- | --- |
 | Redshift (speed) | An edge that touches its road is carried to the end of it |
 | Heavyweight (strength) | A rotted wall goes over at one push, and a rotted block bursts when it hits |
 | Shade (shadow) | A light you've aged burns low, and throws long shadows |
@@ -310,9 +319,9 @@ Entropy's element is decay. Reactions happen on their own. Where another design 
 | Stronger | Weaker |
 | --- | --- |
 | Rain, damp, swamps, jungle and the sea: the edge runs half as fast again | Deserts and badlands: dry things last |
-| Old places: ruins, mines and shipwrecks are half gone when you get there | New places: a town that's just been built holds together well |
+| Old places: ruins, mines and shipwrecks are half gone when you get there | New places: a town that's just been built holds together well (planned) |
 | The dead, and machines | Snow and ice: it creeps slower, but what's old stays old twice as long |
-| The flare's last days: paint peels, wires crack, everything is tired already | The Nether: it's all been burnt once, so there's less left to take |
+| The flare's last days: everything is tired already (planned) | The Nether: it's all been burnt once, so there's less left to take |
 
 ## What makes it its own power
 
@@ -326,7 +335,7 @@ Entropy's element is decay. Reactions happen on their own. Where another design 
 | **The Ability Dampener** | It turns powers off. Entropy never touches a power, only the hand that points it |
 | **Geokinesis** | Geokinesis moves ground and metal about. This leaves them where they are and lets them fail. It can't lift, shape or throw a wall |
 | **Hydrokinesis** | Water wears stone down too, but that's force. Nothing here pushes |
-| **Overgrowth** | Growth starts anywhere there's soil and has to be tended. This starts where your hand was and has to be fed. They're two halves of one thing, and are meant to be played together |
+| **Overgrowth** (designed) | Growth starts anywhere there's soil and has to be tended. This starts where your hand was and has to be fed. They're two halves of one thing, and are meant to be played together |
 
 ## The story
 
@@ -341,63 +350,15 @@ These wait for the crossing and the story of 2.0.
 - **At the turning** (suggested): the array has stood for years and its bearings are rusted solid. No one else can turn
   it. Entropy takes the rust out, all of it, and then has to put it somewhere.
 
-## Open for the user
+## Still to decide
 
-1. **No damage by itself.** Rot never hurts anyone; it only makes things ready to break. Is that the power you want, or
-   should an old foe slowly lose health as well? *Suggested: no. The mod has plenty of lingering damage, and this makes
-   the knock matter.*
-2. **Players' gear** stops working for up to 10 seconds, and is never harmed. *Suggested: keep it that way with no
-   setting to change it.*
-3. **Where you touch matters,** so Entropy has to aim at a hand or a knee. Fun, or fussy? With no aim it's the chest.
-4. **Walls come back after 20 seconds,** and only Weathering lasts. Would you want your own walls to stay down?
-5. **Gone Grey's price:** Worn for 6 seconds, unless you give it away. Right?
-6. **Honeycomb on armour** is new, and only useful against this power. Keep it?
+Each was built the way the design suggested. Say the word and it changes.
+
+1. **No damage by itself.** Rot never hurts anyone; it only makes things ready to break.
+2. **Players' gear** stops working for up to 10 seconds, and is never harmed. There is no setting for it.
+3. **Where you touch matters,** so Entropy has to aim at a hand or a knee. With no aim it's the chest.
+4. **Walls come back after 20 seconds,** and only Weathering lasts.
+5. **Gone Grey's price:** Worn for 6 seconds, unless you give it away.
+6. **Honeycomb on armour** is new, and only useful against this power.
 7. **The names:** Handprint, Bare Hand, Give Way, Hand It On, Old Ground; Rust, Rot, Ruin, Dust; the Grey, Gone Grey,
    Worn; Open Hand and Inside; Taken Apart and Handful.
-8. Anything to cut, or any move you want that isn't here.
-
-## For agents (when building)
-
-- Read [new-powers.md](agents/new-powers.md) first, then [worldwalking.md](agents/powers/worldwalking.md) (the closest
-  model), [kit-design.md](agents/kit-design.md), [fighting-styles.md](agents/fighting-styles.md), the bosses skill (for
-  `BossLocks`) and the animation skill. The power id is `entropy`.
-- **What it takes from the shared kit:** `Press`, `Casts`, `Reserve` (streaks; Gone Grey is its surge), `Techniques`,
-  the compass tree's `Theme`, and `Cast.stands` so an edge never outlives its cast.
-- **One edge, one class.** A `Touch` holds where the hand was, when, and a list of what the edge has reached and at what
-  tick: places on a body, or whole blocks. The server steps it (neighbours by contact: bodies whose boxes meet, blocks
-  that share a face) and sends that list once per new thing, never pixels. The client works out the pixels from the
-  same speed (`EntropyGeometry`), so a place is old for the server on the tick the brown closes over it.
-- **Four places, one question.** `Places.old(entity, place)` is asked by everything: the swing (half damage), the draw
-  of a bow, `Jamming.jammed` (add a branch, never a second check), armour, sprint, jump, sight. A boss names its four on
-  its own class, and `BossLocks.key` gets Entropy's answers.
-- **Never touch an item stack that belongs to a player.** "Snapped" and "fallen off" are states of the wearer with an
-  end tick. The item stays in its slot, drawn as gone, and its attributes are held back for that time. Test it with
-  death, logging out, swapping the item, the dimension change and Curios.
-- **A monster's gear** really goes: clear the slot, no equipment drop, a nugget or two, and never one a player gave it or
-  one that a story actor needs.
-- **Blocks:** ask `WorldMutationPolicy` with probes that don't post a `BreakEvent`, never a block entity, a bed or half
-  of a double block without its other half. Look at how `cryo/TemporaryBlocks` and Geokinesis's `Passage` put things back
-  (a crash in between must still return them) and share it rather than write a third. Old Ground changes only the look,
-  on clients; Falls In, the caves and the ways through take blocks out for real.
-- **A place giving way is one hit** of its own damage type. Four at once is one hit of the sum, or the hurt timer eats
-  three of them. Player-caused, so it obeys PvP.
-- **Drawing it on a body:** the sketch ages each pixel of the skin by its distance from the hand. In game, bake that as an
-  overlay on the player's or mob's own texture: an "old" version (each pixel moved toward rust, green or leaf brown by
-  what the place is made of) and an "edge" band, both cut by a distance the shader or the baked texture already holds
-  per place. Must work on armour models, other mods' too (fall back to a tint for a model that can't be read), and
-  under Iris.
-- **The falling pieces** are the thing's own pixels as flat chips: dropped straight down with a little drift, brown
-  turning grey on the ground. Cap them per scene. A crowd uses chips twice as large.
-- **Animals and babies:** never age anything a player might love. Act Your Age is for zombies.
-- **No gore.** Skin goes to dry leaf and dust. Never wounds, bone, or anything wet.
-- **Effect sketches** (December 22, 2026): `tools/effect-sketches/entropy.html` (`entropy.js`, on the same `kit.js` and
-  `app.js`), the themed tree `entropy-tree.html`, and this page as `entropy-plan.html` (made from this file by
-  `plan-page.py entropy`: change this file and run it again), on the same private page as the others
-  (https://claude.ai/artifact/DsYMVKw6RNZJQpf71d7xtK). Its five rules are the power's look:
-  1. **Green is going, brown is ready, grey is done.** The green is only ever a thin edge, never an area. Three equal
-     bands of green, white and orange would be a flag, so the brown stays brown and the grey stays warm.
-  2. **The effect is the surface.** The thing itself changes, pixel by pixel. No auras, no smoke, no tendrils, nothing in
-     the air but what fell off.
-  3. **It starts at the hand.** There's always a print you can find, with five fingers.
-  4. **It sags before it falls.** A tilt, a gap, a pause, and then all of it.
-  5. **Dust comes home.** Every piece that breaks sends a little grey back to the arm that touched it.

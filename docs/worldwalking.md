@@ -252,6 +252,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 Worldwalking's element is the between. Reactions happen on their own. Aurora's and Sunborn's work now; the others arrive
 with the powers they need.
+Entropy's works now too.
 
 | With | What happens |
 | --- | --- |

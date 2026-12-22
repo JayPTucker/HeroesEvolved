@@ -210,11 +210,13 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 Sunborn's element is light. Reactions happen on their own. Aurora's and Worldwalking's work now; the others arrive with
 the powers they need.
+Entropy's works now too.
 
 | With | What happens |
 | --- | --- |
 | Aurora (iron) | Light through a Field Lens or Curtain bends and splits, and comes out wider |
 | Worldwalking (the between) | A beam into one seam comes out of every other at once, split between them |
+| Entropy (decay) | Old things dry out in your light, and crumble without being hit |
 | Overgrowth (growth) | Sunspot on Overgrowth's plants makes them grow and bloom at once |
 | Shade (shadow) | Flash and Sunspot burn Shade's shadows away; Shade's darkness dims Sunborn's beams |
 | Mirage (illusion) | Mirage's decoys are made of light: Sunborn's beam passes through them, and Sun Shield drinks them |

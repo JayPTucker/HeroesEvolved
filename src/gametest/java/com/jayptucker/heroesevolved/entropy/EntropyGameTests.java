@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.entropy;
 
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
+import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.Ultimates;
 import com.jayptucker.heroesevolved.newpower.Captives;
@@ -625,6 +626,25 @@ public final class EntropyGameTests {
     }
 
     /** More streaks as the power grows. */
+    /** The console's row: fill, age, and all of it off again. */
+    @GameTest(template = "rewind_empty", batch = "entropy.admin", timeoutTicks = 60)
+    public static void theConsoleAgesThemAndPutsItAllBack(GameTestHelper h) {
+        NewHero hero = hero(h, 5);
+        Pillager foe = hero.foe(0, 3, true);
+        var server = h.getLevel().getServer();
+        hero.finish(2, () -> {
+            var row = AdminEvents.describe(server, hero.p).stream().filter(e -> e.id().equals("entropy")).findFirst().orElseThrow();
+            hero.ok(row.starts().size() == 2 && row.scope().length() <= 128, "Its row, with both controls");
+            Grey.GREY.pool(hero.p).amount = 0;
+            hero.ok(AdminEvents.start(server, hero.p, "entropy", 0).contains("every streak is back") && Grey.GREY.pool(hero.p).amount >= 4, "Fill gives every streak back");
+            hero.ok(AdminEvents.start(server, hero.p, "entropy", 1).contains("old in all four places") && Places.of(foe).count(Places.OLD) == 4, "Old in every place: " + states(foe));
+            hero.ok(AdminEvents.describe(server, hero.p).stream().anyMatch(e -> e.id().equals("entropy") && e.active()), "Active now");
+            hero.ok(AdminEvents.start(server, null, "entropy", 1).startsWith("Select"), "It needs a player");
+            AdminEvents.cancel(server, hero.p, "entropy");
+            hero.ok(Places.of(foe) == null, "Cancel takes it all off: " + states(foe));
+        });
+    }
+
     @GameTest(template = "rewind_empty", batch = "entropy.grows")
     public static void theArmsHoldMoreAsItGrows(GameTestHelper h) {
         for (int[] w : new int[][]{{1, 4}, {9, 4}, {10, 6}, {20, 8}, {30, 10}}) { NewHero hero = hero(h, w[0]); hero.check(() -> hero.ok(Grey.GREY.capacity(hero.p) == w[1], "Level " + w[0] + ": " + Grey.GREY.capacity(hero.p))); hero.clean(); }

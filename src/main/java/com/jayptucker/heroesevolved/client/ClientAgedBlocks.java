@@ -81,7 +81,7 @@ public final class ClientAgedBlocks {
 
     private static final List<Patch> PATCHES = new ArrayList<>();
     private static @Nullable ClientLevel world;
-    private static int own = -1;
+    private static int own = -1, step = 1;
 
     private ClientAgedBlocks() {}
 
@@ -177,7 +177,11 @@ public final class ClientAgedBlocks {
         Fingerholds.tick(mc.level);
         if (PATCHES.isEmpty()) return;
         AgedTiles.ready();
-        int[] budget = {900};
+        // An edge crossing hundreds of faces at once (Everything Goes) is painted every other tick: nobody can tell, and it costs half.
+        int busy = 0;
+        for (Patch p : PATCHES) { float age = p.age(0); for (Face f : p.faces) if (age >= f.next && age < f.settled) busy++; }
+        step = busy > 260 ? 2 : 1;
+        int[] budget = {700};
         for (Patch p : PATCHES) tick(p, p.age(0), budget);
         PATCHES.removeIf(p -> {
             float end = p.kind == Kind.FALL ? p.last + 60 : p.kind == Kind.TOPPLE ? 90 : p.life + p.last + CLEANS;
@@ -212,7 +216,8 @@ public final class ClientAgedBlocks {
             if (p.kind == Kind.TOPPLE && !f.painted) { for (int i = 0; i < 256; i++) f.put(i, f.base[i] >>> 24 < 26 ? 0 : 0xFF000000 | f.base[i]); AgedTiles.upload(f); }
             else paint(p, f, age);
             f.painted = true;
-            f.next = age < f.settled ? age + 1 : age < f.cell.until - 1 ? ragged(p, f) && age < p.last + 160 ? age + 8 : f.cell.until - 1 : age + 2;
+            if (age >= f.settled && !ragged(p, f)) f.keep = null;
+            f.next = age < f.settled ? age + step : age < f.cell.until - 1 ? ragged(p, f) && age < p.last + 160 ? age + 8 : f.cell.until - 1 : age + 2;
         }
         if (p.kind == Kind.FALL) p.faces.removeIf(f -> { if (age <= f.cell.delay + 1.5F) return false; AgedTiles.free(f); return true; });
     }
@@ -232,7 +237,17 @@ public final class ClientAgedBlocks {
         BlockPos at = f.cell.pos;
         float clean = Mth.clamp((age - f.cell.until) / CLEANS, 0, 1), pace = Math.max(.7F, p.pace);
         float dying = Mth.clamp((age - p.last - 80) / 60, 0, 1);
-        boolean top = f.side == Direction.UP;
+        boolean top = f.side == Direction.UP, old = p.look == Look.OLD || p.look == Look.CRUST;
+        if (old && f.keep == null) {
+            f.keep = new float[768];
+            for (int i = 0; i < 256; i++) {
+                f.at(i);
+                double x = at.getX() + f.x, y = at.getY() + f.y, z = at.getZ() + f.z;
+                f.keep[i * 3] = Ageing.mottle(x * .6, y * .6, z * .6);
+                f.keep[i * 3 + 1] = Ageing.ragged(x * .7, y * .7, z * .7);
+                f.keep[i * 3 + 2] = (float) (Math.sqrt(p.from.distanceToSqr(x, y, z)) - f.cell.far) * p.pace;
+            }
+        }
         for (int i = 0; i < 256; i++) {
             int base = f.base[i];
             if (base >>> 24 < 26) { f.put(i, 0); continue; }
@@ -243,8 +258,8 @@ public final class ClientAgedBlocks {
             f.put(i, switch (p.look) {
                 case OLD, CRUST -> {
                     if (h1 < clean) yield 0;
-                    float m = Ageing.mottle(x * .6, y * .6, z * .6), wob = Ageing.ragged(x * .7, y * .7, z * .7);
-                    float reached = f.cell.delay + (float) (Math.sqrt(p.from.distanceToSqr(x, y, z)) - f.cell.far) * p.pace, b = (age - reached) / pace * (p.look == Look.CRUST ? 1.2F : 1) + wob * 1.4F;
+                    float m = f.keep[i * 3], wob = f.keep[i * 3 + 1];
+                    float reached = f.cell.delay + f.keep[i * 3 + 2], b = (age - reached) / pace * (p.look == Look.CRUST ? 1.2F : 1) + wob * 1.4F;
                     // The print it started at stays to be seen.
                     if (p.look == Look.OLD && b > .3F && f.cell.far < 1.2 && printed(p, f, x, y, z)) yield 0xFF000000 | Ageing.EARTH_D;
                     // It stops ragged, with a green lip, where nothing more is to be had.

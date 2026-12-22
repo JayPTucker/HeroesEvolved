@@ -425,7 +425,8 @@ public final class MultiplayerCheckServer {
      */
     private static void newPowers(ServerPlayer p, int t) {
         for (ResourceLocation power : List.of(com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN,
-                com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) {
+                com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING,
+                com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
             var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(path);
             at(t, "grant " + path, () -> {
@@ -458,6 +459,7 @@ public final class MultiplayerCheckServer {
                 t += 32;
             }
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) { t = wholeSword(p, t + 40, moves.subList(0, ability.actions().size())); continue; }
+            if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY)) { t = oldThings(p, t + 40); continue; }
             // The client asks for the ride itself, as a double tap of Jump does, then its keys come over the network.
             boolean[] rode = {false};
             at(t + 40, path + " ride", () -> {
@@ -476,6 +478,18 @@ public final class MultiplayerCheckServer {
             t += 190;
         }
         at(t, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " new-power moves fired"));
+    }
+
+    /** Nor has Entropy: every foe goes old and then clean again, and the ground with them, each list and each clearing over the network. */
+    private static int oldThings(ServerPlayer p, int t) {
+        at(t, "entropy ages them", () -> {
+            stage(p); EveryPowerDrill.foes(p, FOES);
+            line("MULTIPLAYER_CHECK entropy: " + com.jayptucker.heroesevolved.entropy.EntropyAdmin.start(p, 1));
+            if (!com.jayptucker.heroesevolved.entropy.EntropyAdmin.active()) fail("nothing near an Entropy went old");
+        });
+        at(t + 60, "entropy cleans up", () -> line("MULTIPLAYER_CHECK entropy: " + com.jayptucker.heroesevolved.entropy.EntropyAdmin.reset(p.getServer())));
+        at(t + 80, "entropy back", () -> stage(p));
+        return t + 100;
     }
 
     /**

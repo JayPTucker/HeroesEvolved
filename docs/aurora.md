@@ -209,6 +209,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 Aurora's element is iron. Reactions happen on their own. Sunborn's and Worldwalking's work now; the others arrive with
 the powers they need.
+Entropy's works now too.
 
 | With | What happens |
 | --- | --- |

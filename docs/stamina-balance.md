@@ -127,7 +127,7 @@ capstone. Skill points: 3 at Level 1, then one every level (17 at Level 15, 21 a
 plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at
 Level 1; their Supers at Level 15.
 
-The new world's powers (Aurora, Sunborn, Worldwalking) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
+The new world's powers (Aurora, Sunborn, Worldwalking, Entropy) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
 33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at
 the Level each one names, and any earlier skill in the branch is enough to go on.
 
@@ -960,12 +960,12 @@ power's Offense Super deals less than its Signature or any of its skills.
 | worldwalking | Thousand Doors | super:offense | free | a full Super meter |
 | worldwalking | Other Side | super:defense | free | a full Super meter |
 | worldwalking | Crossroads | super:support | free | a full Super meter |
+| entropy | Thin Walls | skill | 19 (was 18) | 12s |
+| entropy | Undercut | skill | 26 (was 27) | 15s |
 | entropy | Scrap | skill | 21 (was 20) | 15s |
 | entropy | Taken Apart | skill | 48 (was 46) | 45s |
 | entropy | Good Soil | skill | 23 (was 22) | 18.5s (was 20s) |
 | entropy | Carrier | skill | 22 (was 21) | 12s |
-| entropy | Thin Walls | skill | 19 (was 18) | 12s |
-| entropy | Undercut | skill | 26 (was 27) | 15s |
 | entropy | Ashfall | skill | 28 (was 30) | 20s |
 | entropy | Handful | skill | 56 (was 58) | 45s |
 | entropy | Everything Goes | super:offense | free | a full Super meter |

@@ -49,6 +49,8 @@ public final class AgedTiles {
         public int tile = -1;
         public float next, settled;
         public boolean painted;
+        /** What never changes about its pixels (mottling, raggedness, how far from the hand), kept while the edge is on it: three to a pixel. */
+        public float @Nullable [] keep;
         /** The pixel last asked for ({@link #at(int)}), in the block. */
         public float x, y, z;
         int light;
