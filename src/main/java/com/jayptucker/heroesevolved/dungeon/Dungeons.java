@@ -1,0 +1,324 @@
+package com.jayptucker.heroesevolved.dungeon;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.newworld.LandingSpots;
+import com.jayptucker.heroesevolved.structure.Blueprint;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * The dungeons that stand in the new world (docs/relics-and-dungeons.md, docs/agents/dungeons.md): chooses where each
+ * goes, builds it as someone comes near, seals it ({@link Sealed}), runs its rooms in order ({@link Run}), and puts back
+ * anyone who gets past a gate without opening it, however they did it. A new dungeon is a line in {@link #ALL}.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
+public final class Dungeons {
+    public static final List<Dungeon> ALL = List.of(new Freighter());
+
+    /** How far from the first person in the world a dungeon goes, and how many places are looked at (one a tick). */
+    static final int NEAREST = 450, FURTHEST = 850, TRIES = 40;
+    /** How near someone comes before it is built, across the ground. */
+    static final double BUILD_WITHIN = 150;
+    /** How long rooms already won stay won with nobody in it, and how long a cleared one sleeps. */
+    static final long FORGETS = 24_000, WAKES_AGAIN = 72_000;
+    /** How far round a dungeon someone's last good spot is remembered. */
+    private static final double WATCHED = 48;
+
+    private static final Map<String, Run> RUNS = new LinkedHashMap<>();
+    /** The search for a place, by dungeon: the best so far and how many have been looked at. */
+    private static final Map<String, Search> SEARCHES = new HashMap<>();
+    private static final class Search { BlockPos best; double score = Double.NEGATIVE_INFINITY; int looked; }
+    /** Where each person near a dungeon last rightly stood, and the ticks they have been somewhere they shouldn't. */
+    private static final Map<UUID, Vec3> GOOD = new HashMap<>();
+    private static final Map<UUID, Integer> WRONG = new HashMap<>();
+    private static final Set<UUID> WELCOMED = new HashSet<>();
+
+    private Dungeons() {}
+
+    public static Dungeon byName(String name) {
+        for (Dungeon d : ALL) if (d.name().equals(name)) return d;
+        return null;
+    }
+    /** The dungeon called {@code name} as it stands, or null if it isn't built. */
+    public static Run run(String name) { return RUNS.get(name); }
+    /** The dungeon whose rooms {@code at} is in, or null. */
+    public static Run at(ServerLevel level, Vec3 at) {
+        for (Run run : RUNS.values()) if (run.level == level && run.room(at) >= 0) return run;
+        return null;
+    }
+
+    /**
+     * Whether something may be moved to {@code to} from {@code from}: inside a dungeon only into rooms that are open.
+     * An Endborn's fold asks it, and so should anything else of ours that moves a body by itself.
+     */
+    public static boolean mayReach(ServerLevel level, Vec3 from, Vec3 to) {
+        Sealed.Area area = Sealed.at(level, BlockPos.containing(to));
+        if (area == null) return true;
+        Run run = RUNS.get(area.name());
+        int room = run == null ? -1 : run.room(to);
+        return room >= 0 && room <= run.open() && (run.room(from) >= 0 || room == 0 || run.cleared());
+    }
+
+    // ------------------------------------------------------------------ standing
+
+    @SubscribeEvent public static void started(ServerStartedEvent event) { load(event.getServer()); }
+
+    static void load(MinecraftServer server) {
+        RUNS.clear();
+        for (DungeonData.Site site : DungeonData.get(server).sites.values()) {
+            Dungeon plan = byName(site.name);
+            ServerLevel level = plan == null ? null : server.getLevel(plan.dimension());
+            if (site.built && level != null) RUNS.put(site.name, new Run(plan, level, site));
+        }
+        seal();
+    }
+
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
+        RUNS.clear(); SEARCHES.clear(); GOOD.clear(); WRONG.clear(); WELCOMED.clear();
+        Sealed.server(List.of());
+    }
+
+    private static void seal() {
+        List<Sealed.Area> areas = new ArrayList<>();
+        for (Run run : RUNS.values()) areas.add(new Sealed.Area(run.site.name, run.level.dimension(), run.plan.blueprint(), run.site.origin));
+        Sealed.server(areas);
+    }
+
+    /** Builds {@code plan} with its anchor at {@code origin}: whole, sealed, its first room waiting. */
+    public static Run build(ServerLevel level, Dungeon plan, BlockPos origin) {
+        remove(level.getServer(), plan.name());
+        DungeonData data = DungeonData.get(level.getServer());
+        DungeonData.Site site = new DungeonData.Site(plan.name(), origin);
+        data.sites.put(plan.name(), site);
+        Run run = new Run(plan, level, site);
+        run.build();
+        RUNS.put(plan.name(), run);
+        seal();
+        sync(level.getServer());
+        return run;
+    }
+
+    /** Starts it again from its first room, whole. */
+    public static void reset(Run run) {
+        run.build();
+        sync(run.level.getServer());
+    }
+
+    /** Unseals it and forgets it; its blocks stay, as ordinary ones. */
+    public static boolean remove(MinecraftServer server, String name) {
+        Run run = RUNS.remove(name);
+        if (run != null) run.end();
+        SEARCHES.remove(name);
+        DungeonData data = DungeonData.get(server);
+        boolean was = data.sites.remove(name) != null;
+        if (was) data.setDirty();
+        seal();
+        sync(server);
+        return was || run != null;
+    }
+
+    // ------------------------------------------------------------------ the clients' picture
+
+    /** Tells everyone what is sealed and where the pull on a compass is. */
+    static void sync(MinecraftServer server) {
+        if (server != null) for (ServerPlayer p : server.getPlayerList().getPlayers()) sync(p);
+    }
+    private static void sync(ServerPlayer player) { PacketDistributor.sendToPlayer(player, new SealedPayload(Sealed.server(), pull(player.getServer()))); }
+
+    /** What drags at every compass in the new world: the freighter's, until it is out of her. */
+    static java.util.Optional<GlobalPos> pull(MinecraftServer server) {
+        DungeonData.Site site = DungeonData.get(server).sites.get(Freighter.NAME);
+        if (site == null || !com.jayptucker.heroesevolved.item.Relics.available(server, com.jayptucker.heroesevolved.item.Relics.Relic.SHIPS_COMPASS)) return java.util.Optional.empty();
+        return java.util.Optional.of(GlobalPos.of(byName(Freighter.NAME).dimension(), site.origin.offset(FreighterGeometry.LENGTH / 2, 0, FreighterGeometry.WIDTH / 2)));
+    }
+
+    @SubscribeEvent public static void joined(PlayerEvent.PlayerLoggedInEvent event) { if (event.getEntity() instanceof ServerPlayer p) sync(p); }
+    @SubscribeEvent public static void left(PlayerEvent.PlayerLoggedOutEvent event) { forget(event.getEntity().getUUID()); }
+    @SubscribeEvent public static void crossed(PlayerEvent.PlayerChangedDimensionEvent event) { forget(event.getEntity().getUUID()); }
+    @SubscribeEvent public static void woke(PlayerEvent.PlayerRespawnEvent event) { forget(event.getEntity().getUUID()); }
+    private static void forget(UUID player) { GOOD.remove(player); WRONG.remove(player); }
+
+    // ------------------------------------------------------------------ every tick
+
+    @SubscribeEvent public static void tick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        for (Dungeon plan : ALL) find(server, plan);
+        if (server.getTickCount() % 20 == 0) needles(server);
+        for (Run run : List.copyOf(RUNS.values())) {
+            boolean near = false;
+            for (ServerPlayer p : run.level.players()) near |= watch(run, p);
+            if (near || run.fight() != null) run.tick();
+            else rest(run);
+        }
+    }
+
+    /** The first time someone holds an ordinary compass where the freighter drags at it, they are told it isn't pointing home. */
+    private static void needles(MinecraftServer server) {
+        var pull = pull(server);
+        if (pull.isEmpty()) return;
+        ServerLevel level = server.getLevel(pull.get().dimension());
+        if (level == null) return;
+        for (ServerPlayer p : level.players()) {
+            if (!drags(p.getMainHandItem()) && !drags(p.getOffhandItem()) || !DungeonData.get(server).notices(p)) continue;
+            p.sendSystemMessage(Component.translatable("dungeon.heroesevolved.needle").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        }
+    }
+    private static boolean drags(net.minecraft.world.item.ItemStack stack) {
+        return stack.is(net.minecraft.world.item.Items.COMPASS) && !stack.has(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER);
+    }
+
+    /** A turned hold drops people from one deck to the other, and never hurts them ({@link HoldTurn}). */
+    @SubscribeEvent public static void fell(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
+        if (!event.getEntity().level().isClientSide && HoldTurn.caught(event.getEntity())) event.setCanceled(true);
+    }
+
+    /** Chooses a place for {@code plan} once someone is in its world, and builds it once they come near. */
+    private static void find(MinecraftServer server, Dungeon plan) {
+        if (RUNS.containsKey(plan.name())) return;
+        ServerLevel level = server.getLevel(plan.dimension());
+        if (level == null || level.players().isEmpty()) return;
+        DungeonData data = DungeonData.get(server);
+        DungeonData.Site site = data.sites.get(plan.name());
+        if (site == null) { search(level, plan, data); return; }
+        if (server.getTickCount() % 20 != 0) return;
+        Blueprint blue = Blueprint.load(plan.blueprint());
+        Vec3 middle = Vec3.atLowerCornerOf(site.origin).add(blue.width() / 2.0, 0, blue.depth() / 2.0);
+        for (ServerPlayer p : level.players()) {
+            double dx = p.getX() - middle.x, dz = p.getZ() - middle.z;
+            if (dx * dx + dz * dz <= BUILD_WITHIN * BUILD_WITHIN) { build(level, plan, site.origin); return; }
+        }
+    }
+
+    /** A place for {@code plan} chosen at once (an admin going there before it has one): as {@link #search}, all of its looks together. */
+    static BlockPos placeNow(ServerLevel level, Dungeon plan, Vec3 from) {
+        SEARCHES.remove(plan.name());
+        BlockPos best = null;
+        double score = Double.NEGATIVE_INFINITY;
+        for (int i = 0; i < TRIES; i++) {
+            BlockPos at = somewhere(level, from);
+            Double s = plan.judge(level, at);
+            if (s != null && s > score) { score = s; best = at; }
+        }
+        return best == null ? null : plan.anchor(level, best);
+    }
+    private static BlockPos somewhere(ServerLevel level, Vec3 from) {
+        double a = level.random.nextDouble() * Math.PI * 2, d = NEAREST + level.random.nextDouble() * (FURTHEST - NEAREST);
+        int x = (int) (from.x + Math.cos(a) * d), z = (int) (from.z + Math.sin(a) * d);
+        return new BlockPos(x, LandingSpots.height(level, x, z), z);
+    }
+
+    /** One place a tick, asked of the world's generator (no chunk is made): the best of {@link #TRIES} by the dungeon's own {@link Dungeon#judge}. */
+    private static void search(ServerLevel level, Dungeon plan, DungeonData data) {
+        Search s = SEARCHES.computeIfAbsent(plan.name(), k -> new Search());
+        BlockPos at = somewhere(level, level.players().get(0).position());
+        Double score = plan.judge(level, at);
+        if (score != null && score > s.score) { s.score = score; s.best = at; }
+        if (++s.looked < TRIES) return;
+        SEARCHES.remove(plan.name());
+        // Sea all round: look again from wherever they are by then.
+        if (s.best == null) return;
+        data.sites.put(plan.name(), new DungeonData.Site(plan.name(), plan.anchor(level, s.best)));
+        data.setDirty();
+        sync(level.getServer());
+    }
+
+    /** With nobody near: rooms won long ago are forgotten, and a cleared one wakes again in time. */
+    private static void rest(Run run) {
+        DungeonData.Site site = run.site;
+        long now = run.level.getGameTime();
+        boolean stale = !run.cleared() && site.open > 0 && now - site.touched > FORGETS;
+        boolean slept = run.cleared() && now - site.clearedAt > WAKES_AGAIN;
+        if (stale || slept) reset(run);
+    }
+
+    /**
+     * Keeps {@code p} to the way through: into the first room from outside, and on only through gates that are open. Found
+     * anywhere else (in a wall, past a shut gate, folded or thrown or dropped into a room from outside), they are put back
+     * where they last rightly stood. Returns whether they are near enough for the rooms to run.
+     */
+    private static boolean watch(Run run, ServerPlayer p) {
+        Blueprint blue = Blueprint.load(run.plan.blueprint());
+        AABB all = new AABB(Vec3.atLowerCornerOf(run.corner), Vec3.atLowerCornerOf(run.corner).add(blue.width(), blue.height(), blue.depth()));
+        if (!all.inflate(WATCHED).contains(p.position())) { GOOD.remove(p.getUUID()); return false; }
+        if (p.isSpectator() || p.isCreative() || !p.isAlive()) return true;
+        int room = run.room(p.position());
+        Vec3 good = GOOD.get(p.getUUID());
+        int from = good == null ? -1 : run.room(good);
+        boolean outside = room < 0 && Sealed.at(run.level, p.blockPosition()) == null;
+        // Someone who logs back in inside a room that is open is where they were.
+        boolean back = good == null && p.tickCount < 40;
+        boolean right = outside || room >= 0 && room <= run.open() && (from >= 0 || room == 0 || run.cleared() || back);
+        if (right) {
+            GOOD.put(p.getUUID(), p.position());
+            WRONG.remove(p.getUUID());
+            if (room == 0 && WELCOMED.add(p.getUUID())) p.sendSystemMessage(run.plan.welcome().copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            return true;
+        }
+        // A step's grace: a body passing a corner of a wall it was pushed into comes out by itself.
+        if (room < 0 && WRONG.merge(p.getUUID(), 1, Integer::sum) < 4) return true;
+        Vec3 to = good != null ? good : run.world(run.plan.doorstep().x, run.plan.doorstep().y, run.plan.doorstep().z);
+        WRONG.remove(p.getUUID());
+        p.stopRiding();
+        p.teleportTo(run.level, to.x, to.y, to.z, p.getYRot(), p.getXRot());
+        p.setDeltaMovement(Vec3.ZERO);
+        p.hurtMarked = true;
+        p.fallDistance = 0;
+        GOOD.put(p.getUUID(), to);
+        run.level.playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1, .5F);
+        p.displayClientMessage(Component.translatable("dungeon.heroesevolved.put_back").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ what breaking a block posts before it asks
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void broken(BlockEvent.BreakEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && Sealed.hard(level, event.getPos(), event.getState())) event.setCanceled(true);
+    }
+
+    /** A blast drops a block's loot before it asks for the change, so sealed ones are taken out of it here. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void blast(ExplosionEvent.Detonate event) {
+        if (event.getLevel() instanceof ServerLevel level) event.getAffectedBlocks().removeIf(at -> Sealed.at(level, at) != null);
+    }
+
+    /** A fist on a breaker throws it as a hand would (nothing else happens to a sealed block that is hit). */
+    @SubscribeEvent
+    public static void struck(PlayerInteractEvent.LeftClickBlock event) {
+        if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START || !(event.getLevel() instanceof ServerLevel level)) return;
+        BlockState state = level.getBlockState(event.getPos());
+        if (state.getBlock() instanceof LeverBlock lever && !state.getValue(LeverBlock.POWERED) && Sealed.at(level, event.getPos()) != null)
+            lever.pull(state, level, event.getPos(), event.getEntity());
+    }
+}

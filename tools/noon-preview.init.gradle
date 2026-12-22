@@ -1,0 +1,28 @@
+// The Director at Noonday and the push (uitest/NoonPreview), photographed into build/noon-preview/screenshots/.
+// -Pparts=dome,moves,phases,end,push,item,masts: only those. -Pseed=<n>: another world. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('noonPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file("build/noon-preview${project.findProperty('tag') ?: ''}")   // -Ptag=<x>: a folder of its own, so two can run side by side
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.noon', 'true')
+                        systemProperty('heroes.preview.noon.seed', project.findProperty('seed') ?: '20261221')
+                        systemProperty('heroes.preview.noon.parts', project.findProperty('parts') ?: 'dome,moves,phases,end,push,item,masts')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('noonPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

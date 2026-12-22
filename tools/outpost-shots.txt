@@ -1,0 +1,38 @@
+# <template> <shot> <eye x y z> <look x y z> [night]: uitest/OutpostPreview, in each drawing's own coordinates.
+relay_station 1-far 38 16 -26 11 14 10
+relay_station 2-gate 5 2.6 -8 9 6 10
+relay_station 3-inside 5.5 2.6 7.9 8.5 1.9 12
+relay_station 4-back -10 9 30 11 10 10
+relay_station 5-deck 21 19 2 13 17 11
+relay_station 6-night 30 10 -16 10 12 10 night
+relay_station 7-inside-back 8.4 3.2 11.8 4.2 1.6 8
+relay_station_left 1-far 38 16 -26 11 14 10
+relay_station_left 2-gate 5 2.6 -8 9 6 10
+relay_station_left 3-inside 5.5 2.6 7.9 8.5 1.9 12
+relay_station_left 4-back 24 8 28 11 6 12
+noonday 01-far 78 42 -34 20 26 32
+noonday 02-gate 20.5 18.7 -11 20.5 23 25
+noonday 03-front 20.5 18.7 6 20.5 21.5 25
+noonday 04-lobby 9 18.8 26.8 25 18.6 30
+noonday 05-ready 15 18.8 40 9 18 33
+noonday 06-stair 25.5 19 37 25.5 9 26
+noonday 07-gallery 13.5 8.8 24.5 22 4 6
+noonday 08-hall 20.5 2.7 4.8 20.5 6 25
+noonday 09-table 14.5 4.5 12 20.5 1.5 18.5
+noonday 10-director 13.8 2.8 27.6 8.5 1.6 36
+noonday 11-recovery 20.5 2.8 27 20.5 1 36
+noonday 12-cells 27.2 2.8 27.4 29.5 1.8 36
+noonday 13-tower 22.4 19.6 55.4 17.6 21 51.5
+noonday 14-room 22.6 29 56.6 18 27.2 52
+noonday 15-mirror 4 57 34 20.5 48 54
+noonday 16-back -16 40 80 18 24 44
+noonday 17-tank 2 18.7 53 7 18.6 48
+noonday 18-passage 8.5 2.7 47.3 8.5 1.6 36
+noonday 19-night 70 36 -30 20 26 32 night
+noonday 20-yard 31 18.8 23.6 6 17.6 8
+noonday 21-beam 9.5 8.8 15 23 4.5 19
+noonday 22-road 20.5 19 -45 20.5 30 30
+relay_station 8-mast -8 24 -6 14 21 11
+relay_station_left 5-mast 34 22 28 14 20 11
+noonday 23-guards 20 18.4 -6 20 18 8
+noonday 24-back-door 16 19 47 11 18.5 41

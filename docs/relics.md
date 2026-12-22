@@ -1,12 +1,13 @@
-# One of a kind: the Haitian's necklace and Hiro's sword
+# One of a kind: the necklace, Hiro's sword and the Ship's Compass
 
-Two things in the world are never made, only found, and **there is only ever one of each** in a world. Once one has
+Three things in the world are never made, only found, and **there is only ever one of each** in a world. Once one has
 come out, no second one ever will. Neither can be crafted.
 
 | Relic | Where it comes from |
 | --- | --- |
 | **The Haitian's necklace** | The first man in the gray suit (a Company **Suppressor**) killed in the world drops it. A Suppressor only knocked down, as in the past, keeps it. Everyone within 32 blocks reads *Something falls from the man in the gray suit's collar: a pale pendant on a suede cord.* |
 | **Hiro Nakamura's sword** | The first duel against Sylar won in the world. As he yields he leaves it point down in the ground, and it goes to the first of the fighters ([sylar.md](sylar.md), "The duel on open ground"). |
+| **The Ship's Compass** (2.0) | The Navigator, in the last hold of the freighter *Halcyon Drift* in the new world, the first time she is beaten ([relics-and-dungeons.md](relics-and-dungeons.md)). |
 
 ## The Haitian's necklace
 
@@ -73,6 +74,15 @@ keeps a relic's protections and can't be used for anything yet; its tooltip says
 cracked from then on ([space-time-manipulation.md](space-time-manipulation.md), "Cracked time"). The hilt is kept out
 of the creative tab and JEI, so it doesn't give the ending away.
 
+## The Ship's Compass
+
+The first of the new powers' relics; each will have one ([relics-and-dungeons.md](relics-and-dungeons.md)). Hold it in
+either hand:
+
+- **If your power is Aurora,** it adds **100 to your maximum stamina** while you hold it (the bar gets longer; the extra
+  stamina recovers as the rest does), and the **Lodes you throw fly home twice as fast**.
+- **For anyone,** its needle points to your nearest teammate in the same world. With no teammate there, it drifts.
+
 ## They can't be lost
 
 Dropped on the ground, a relic can't be burned, blown up or cut, and it never despawns. One that falls out of the world
@@ -81,5 +91,5 @@ comes back up to the surface above where it fell (or to the world's spawn if the
 ## Admin
 
 The admin menu's diagnostics say where each relic stands: still to be found, or out (how, and on which day).
-**Relics: found again** (Debug) lets both be found again, for a world whose relic was deleted by a command; the one
-already out stays out there. Both are in the creative tab and JEI has an information page for each.
+**Relics: found again** (Debug) lets all of them be found again, for a world whose relic was deleted by a command; one
+already out stays out there. All three are in the creative tab and JEI has an information page for each.

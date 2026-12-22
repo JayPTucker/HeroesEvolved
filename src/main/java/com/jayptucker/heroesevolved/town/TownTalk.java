@@ -3,6 +3,8 @@ package com.jayptucker.heroesevolved.town;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.capture.DampenerCuffsItem;
 import com.jayptucker.heroesevolved.data.LifelongFlags;
+import com.jayptucker.heroesevolved.flare.FlareNews;
+import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.formula.FormulaSyringeItem;
 import com.jayptucker.heroesevolved.formula.ShantiCureItem;
 import com.jayptucker.heroesevolved.formula.SyringeItem;
@@ -59,7 +61,8 @@ import java.util.function.Consumer;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class TownTalk {
     static final String CITY = "Do you know anything about an old city that exploded?", WEIRD = "Have you seen anything weird happening around here?",
-            BUY = "Do you know where I can go to buy stuff?", SHOP = "What have you got today?", BYE = "Never mind.";
+            BUY = "Do you know where I can go to buy stuff?", SHOP = "What have you got today?", BYE = "Never mind.",
+            SCIENCE = "Who would know about the sky, or about powers?";
 
     /** Names for those who have none: a plain villager's name is only their trade. */
     private static final String[] NAMES = {"Ada", "Ruth", "Walter", "June", "Hollis", "Marta", "Eddie", "Pearl", "Simon", "Greta", "Otis", "Vera", "Lyle", "Nora", "Felix",
@@ -184,7 +187,8 @@ public final class TownTalk {
             if (child) return pick(1, "Are you lost?", "Mum says I shouldn't talk to strangers. You don't look that strange.", "Hi! Did you come a long way?");
             if (officer) return pick(1, hour + ". Everything all right?", "Can I help you?", hour + ". You're new in {town}.", "Something you want to report?");
             if (keeps != null) return Shops.open(level) ? pick(1, "Come on in. Can I help you?", hour + "! What can I get you?", "Have a look round. Can I help you find something?")
-                    : "We're shut for the night. Was it something quick?";
+                    : LastDays.shut(level) ? pick(1, "We're shut. Not for the night. I couldn't tell you for what.", "There's nothing left on the shelves. I heard the windows go, and I stayed where I was.", "Shut. Go indoors. Please go indoors.")
+                    : LastDays.late(level) ? pick(1, "Mornings only, now. I want to be home by noon.", "We've shut. Half of it's gone anyway.") : "We're shut for the night. Was it something quick?";
             if (v.standing(p.getUUID()) >= Markets.FRIEND) return pick(1, "It's you! After what you did for us? Ask me anything.", hour + ", friend. What can I do for you?");
             if (met) return pick(2, "Back again? What is it this time?", "You found me again. Can I help you?", "Hello again. Did you get where you were going?");
             return pick(1, "Can I help you?", "Can I help you?", hour + ". Can I help you?", "Hello. You're not from {town}, are you?", "You look lost. Can I help?",
@@ -199,11 +203,16 @@ public final class TownTalk {
                     then.say(pick(3, "Fresh in this morning. Have a look.", "Here's what's on the shelves. I buy, too.", "Take your time. Prices are on the tags."));
                     this.then = () -> Shops.trade(p, v, keeper, keeps);
                 }));
-                else topic(options, "When do you open?", then -> then.say("First thing in the morning, and we shut at dusk. Every day."));
+                else topic(options, "When do you open?", then -> then.say(LastDays.shut(level) ? "When that's done with us. If you know when that is, you know more than I do."
+                        : LastDays.late(level) ? "First thing in the morning, and shut by noon. What's left, you're welcome to." : "First thing in the morning, and we shut at dusk. Every day."));
             }
             topic(options, CITY, then -> then.say(city()));
             topic(options, WEIRD, then -> then.say(weird()));
             if (!asked.contains(BUY)) options.add(Dialogue.option(BUY, then -> { asked.add(BUY); shops(then); }));
+            topic(options, SCIENCE, then -> {
+                String where = com.jayptucker.heroesevolved.turning.Neighbour.directions(level, v);
+                then.say(where == null ? child ? "My teacher. She knows everything." : "Round here? Nobody. Try the bookshop, if we've got one." : child ? "Mister Guynorman! " + where.substring(where.indexOf('.') + 1).trim() : where);
+            });
             // Two more things to talk about, different for each of them and each day.
             List<Runnable> more = small(options);
             for (int i = 0, n = 0, from = Integer.parseInt(pick(4, "0", "1", "2", "3", "4", "5", "6", "7")); i < more.size() && n < 2; i++) {
@@ -250,11 +259,24 @@ public final class TownTalk {
                     "No. And I've lived in {town} long enough to have heard it from somebody.", "What a thing to ask a person before lunch. No, never.");
         }
 
+        /** What they say once the readings are out (flare/FlareWatch); before that nobody in town may say a flare is coming. */
+        private String flare() {
+            if (child) return pick(13, "The sun's going to burp. A big one. Mum says it's not funny.", "Are you digging a cellar too? Ours has a shelf for the cat.", "The survey men knew and didn't tell. That's lying.");
+            if (officer) return pick(13, "A flare. Two weeks, the papers said. I've had the survey's men in my station telling me it was a clerical error.",
+                    "I asked the Bureau for a comment. They asked me for my badge number. So I believe it.", "Nobody panics in {town}. That's an order, and I'm saying it to myself as well.");
+            return pick(13, FlareNews.street(level.getServer()));
+        }
+
         private String weird() {
+            if (FlareWatch.turned(level.getServer())) return child ? pick(13, "The sun's better now. I drew it.", "Mum cried. Good crying.") : officer
+                    ? pick(13, "Nothing to report. I can't tell you how much I like saying that.") : pick(13, FlareNews.street(level.getServer()));
+            if (FlareWatch.revealed(level.getServer())) return flare();
             if (child) return pick(11, "A star fell down and it was PURPLE. Nobody believes me.", "My friend saw a person fall out of the sky. A whole person!", "The rock from the hill floats if you let go. I had some. It floated away.");
             if (officer) return pick(11, "I've got nine reports of people falling out of the sky and one of a missing goat. We found the goat.",
                     "Lights coming down at night, purple ones. We went out and looked. Just a big hole and some rock that wouldn't stay in the evidence box.",
                     "You mean apart from strangers asking me about weird things?");
+            // Half of them talk about the sky as it is now, half about the night it tore.
+            if (pick(20, "sky", "tear").equals("sky")) return pick(11, FlareNews.street(level.getServer()));
             return pick(11, "Purple lights came down out of the sky a while back. My windows shook. Nobody at the hall will say what they were.",
                     "There's rock out where the lights came down that falls up. I'm not joking. Let go of a bit and it leaves.",
                     "Somebody told me they saw a person drop out of the clouds, get up, and walk off. I asked them to go easy on the cider.",
@@ -288,11 +310,12 @@ public final class TownTalk {
                     : "You want the " + title + ". " + capital(Wanderer.compassFrom(who.blockPosition(), shop.at())) + " of here, about " + Math.round(away / 10) * 10 + " blocks.";
             Villager keeper = Shops.keeper(level, shop.at());
             if (keeper != null && keeper != who) where += " Ask for " + name(keeper) + ".";
-            return where + (Shops.open(level) ? "" : " They won't open till morning, mind.");
+            return where + (Shops.open(level) ? "" : LastDays.shut(level) ? " But they're shut. They're all shut, and somebody's been round putting the windows in." : " They won't open till morning, mind.");
         }
 
         private String market() {
-            if (Projects.tier(level, v) == Projects.Tier.HAMLET) return "";
+            if (LastDays.shut(level)) return " Not that you'll find one open.";
+            if (Projects.tier(level, v) == Projects.Tier.HAMLET || LastDays.late(level)) return "";
             if (v.market() != null) return " And it's market day: the stalls are up by the bell.";
             for (int in = 1; in < Markets.EVERY; in++)
                 if (Markets.marketDay(v, Days.today(level) + in)) return " There's a market by the bell " + (in == 1 ? "tomorrow" : "in " + in + " days") + ", too.";

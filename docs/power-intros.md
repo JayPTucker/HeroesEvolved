@@ -35,17 +35,18 @@ hero menu's Settings turns all of it off.
 
 | Danger | What counts | Who answers it |
 | --- | --- | --- |
-| A lost fight | In a fight (the last ten seconds) and under two hearts, or a blow that would take them there | Every power (Flight only under open sky, Hydrokinesis only near water) |
-| A blast | A creeper with its fuse more than 40% burnt, or primed TNT with two seconds or less left, whose blast (worked out the vanilla way: distance, cover, armor, difficulty) would take them under two hearts | Every power (the same two limits) |
-| A fall | Falling, with the landing half a second away and hard enough to take them under two hearts | Flight, Telekinesis, Cryokinesis, Matter Assembly, Hydrokinesis, Regeneration, Space-Time, Worldwalking |
-| Fire | In lava and under six hearts, or burning and under three | Cryokinesis, Hydrokinesis, Pyrokinesis, Regeneration, Space-Time, Worldwalking |
-| Drowning | Out of air underwater and under four hearts | Hydrokinesis, Regeneration, Space-Time, Worldwalking |
-| Anything else | A player under two hearts who was hurt by anything in the last ten seconds | Space-Time, and Worldwalking for its owner |
+| A lost fight | In a fight (the last ten seconds) and under two hearts, or a blow that would take them there | Every power (Flight only under open sky, Hydrokinesis only near water, Worldwalking only on its feet) |
+| A blast | A creeper with its fuse more than 40% burnt, or primed TNT with two seconds or less left, whose blast (worked out the vanilla way: distance, cover, armor, difficulty) would take them under two hearts | Every power (the same limits) |
+| A fall | Falling, with the landing half a second away and hard enough to take them under two hearts | Flight, Telekinesis, Cryokinesis, Matter Assembly, Hydrokinesis, Regeneration, Space-Time |
+| Fire | In lava and under six hearts, or burning and under three | Cryokinesis, Hydrokinesis, Pyrokinesis, Regeneration, Space-Time |
+| Drowning | Out of air underwater and under four hearts | Hydrokinesis, Regeneration, Space-Time |
+| Anything else | A player under two hearts who was hurt by anything in the last ten seconds | Space-Time |
 
 A power that can't help doesn't wake: an electrokinetic watching a friend fall sleeps on,
 and so does a speedster whose friend is in lava. **Induced Radioactivity, Shapeshifting and
 Worldwalking wake only for their owner,** never for an ally: one is a thirty-second meltdown,
-one a disguise, and one is their own heart stopping. (Worldwalking also wakes with no danger at
+one a disguise, and one is their own heart stopping. (Worldwalking needs a foe within 24 blocks and ground to stand on, because its shards go through whoever is
+killing its owner: it sleeps through a fall, lava, drowning and poison. It also wakes with no danger at
 all, at the dawn after its owner's first night in the new world:
 [worldwalking.md](worldwalking.md#how-it-wakes).) **Hydrokinesis needs water within 48 blocks** (rain on them counts, and so does
 standing in it). Without it the power reaches for water and finds none (an action-bar line)
@@ -227,7 +228,7 @@ across to an ally ward (`intro/WardRelease`):
 | Vibe | A little over a second of two breaches tearing open either side of them. | A breach opens flat in the ground under them; they drop through it and out of another overhead, at the first safe spot 16 to 28 blocks away from the threats, which lose them. |
 | Shapeshifting | A little over a second of the skin refusing to sit still (alone only). | They ripple into the nearest threat's shape; every threat loses them and turns on the nearest of its own kind for five seconds, or stands confused if it has none. |
 | Power Absorption | A second and a half bent over the heart while every power near pulls at it (a heartbeat). | The owner pulls back: a thread is torn from every threat within ten blocks into their heart, 4 damage, weakened and slowed for four seconds, and the owner heals 2 for each (8 at most). |
-| Worldwalking | Their heart stops, and everything within 24 blocks stops with it, without a sound. For three seconds the nine pieces of Hiro's blade come out of their chest and stand together as the sword. | The sword goes once round them and opens a seam onto the last bed they slept in, in the old world. Two seconds later the heart goes on: everyone the blade passed within six blocks takes the cut (9; under the kill line they die) and is thrown back, and a fall, lava or deep water is left behind through a second cut. |
+| Worldwalking | Their heart stops, and everything within 24 blocks stops with it, without a sound. For three seconds the nine pieces of Hiro's blade come out of their chest and stand together as the sword. | The sword goes once round them and opens a seam onto the last bed they slept in, in the old world. They go to it with a hand out, and it slams shut before they get there. The shards holding it split, and the splinters go through every monster within 24 blocks (people, pets, golems and quiet animals are let be). Then the heart goes on: all of those die at once (a boss takes 18 instead). |
 | Power Amplification | A little over a second of red sparks building in both hands. | Red sparks burst out of both hands: every threat within ten blocks is shoved, stunned for two seconds and takes 4; the owner's charge is filled. |
 
 Each new composition has its own charge and release particle kinds. Primary

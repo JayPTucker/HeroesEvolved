@@ -971,6 +971,31 @@ public enum Piece {
     WW_ULT_DOORS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.DOORS_END + 24), WW_ULT_OTHER(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OTHER_SIDE_TICKS + 20), WW_ULT_CROSSROADS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CROSSROADS_TICKS),
     // The bearer's heart (worldwalking/Bearer, Waking): seed Waking.STIR a beat of what sleeps in them, STOP the whole of its waking (target: the way they face).
     WW_WAKE(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_CUT + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON + 24),
+    // The dungeons (dungeon/*, drawn by FreighterArt and EndbornArt). SEAM: where an Endborn will step out (origin it, seed the
+    // ticks until it does; bound to it). GONE: where one folded away from (scale its height). RING: a slam's (seed its
+    // windup). CARGO: a Hauler's crate, ring and flight (origin over its head, target the spot, seed the ticks to landing).
+    ENDBORN_SEAM(34), ENDBORN_GONE(14), ENDBORN_RING(34), ENDBORN_CARGO(50),
+    // HOLD_TURN: a hold's lights running up its walls or down them (origin and target its corners, scale the ticks, seed 1
+    // for up), and its cargo falling after. STEAM_JET: a lane across the engine room (seed its warning).
+    HOLD_TURN(110), STEAM_JET(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.STEAM_WARNS + 22),
+    // The Navigator's, each on FreighterGeometry's clock and bound to her: a needle that stops on you and iron down its line
+    // (seed 1: on the ceiling), a ring under falling cargo (target the ceiling over it), the rose (seed its safe point),
+    // a coil's thread to her (seed 1: snapping), her second half, her end; a coil struck (scale; seed 1 burst).
+    NAV_BEARING(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.BEARING_STRIKES + 16), NAV_DEADFALL(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.DEADFALL_LANDS + 24),
+    NAV_NORTH(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.NORTH_STRIKES + 26), NAV_THREAD(14), NAV_PHASE(40), NAV_DEATH(100), COIL_HIT(16),
+    // The Director at Noonday and the push after him (turning/NoonFight, NoonMoves; drawn by NoonArt with NoonGeometry's
+    // numbers). Marks carry their windup in the seed's low 12 bits, and bit 12 if they are his (gone if he is broken off).
+    // RING_MARK: the Bureau's sign closing on the ground (scale its radius; bound to whoever carries it, for the last of
+    // WICK). LANE_MARK: origin to target, scale half its width. RING and LANE: the light landing there (RING's target 24
+    // up). SWEEP: the staff's arc (bound to him, scale its reach, seed which way). FLASH_MARK, FLASH: the glass filling and
+    // going off (bound to him). BURST_MARK, BURST: his noon (origin the glass, target the yard's middle, scale the dome).
+    // WICK: the light poured into one of them (bound to them, scale its windup, seed all of it). CRACK: light breaking
+    // off glass (scale 1, or 2 for a whole mirror). BACKFIRE: a broken mirror's beam swinging through him. FALL: the light
+    // leaving him. FEED: a power going into the push (origin the hand, target the tower's mirror, seed its ring).
+    // TURN: everything thrown at the sun (origin the tower's mirror, target the yard's middle).
+    NOON_RING_MARK(120), NOON_LANE_MARK(80), NOON_RING(20), NOON_LANE(14), NOON_SWEEP(9), NOON_FLASH_MARK(80), NOON_FLASH(16),
+    NOON_BURST_MARK(140), NOON_BURST(26), NOON_WICK(200), NOON_CRACK(16), NOON_BACKFIRE(18), NOON_FALL(50), NOON_FEED(24),
+    NOON_TURN(com.jayptucker.heroesevolved.turning.NoonGeometry.FINISH),
     /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
     CAST_OVER(2),
     // The first time each of these wakes, charge and release in one (seed below 0: it was cut short, draw no more of it).

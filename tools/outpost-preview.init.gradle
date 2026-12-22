@@ -1,0 +1,31 @@
+// The Bureau of Meridian Survey's places, photographed by uitest/OutpostPreview into build/outpost-preview/screenshots/.
+// -Ponly=<template>: only its shots (tools/outpost-shots.txt). -Pshots=<file>: another list. -Pwild [-Pseed=<n>]: the ones
+// the new world really generates instead, and the countdown (uitest/OutpostWildPreview). Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('outpostPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        def wild = project.hasProperty('wild')
+                        gameDirectory = project.file(wild ? 'build/outpost-wild-preview' : 'build/outpost-preview')   // so the two can run side by side
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty(wild ? 'heroes.preview.outposts.wild' : 'heroes.preview.outposts', 'true')
+                        systemProperty('heroes.preview.outposts.seed', project.findProperty('seed') ?: '20261221')
+                        systemProperty('heroes.preview.outposts.only', project.findProperty('only') ?: '')
+                        systemProperty('heroes.preview.outposts.shots', rootProject.file(project.findProperty('shots') ?: 'tools/outpost-shots.txt').absolutePath)
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('outpostPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

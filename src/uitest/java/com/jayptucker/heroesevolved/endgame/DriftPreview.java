@@ -163,7 +163,7 @@ public final class DriftPreview {
         if (struck >= 0 && age - struck == up + 10) {
             capture = "4d-the-sun-after.png";
             float shown = com.jayptucker.heroesevolved.client.FlareClient.shown(0);
-            PreviewQuiet.check("DRIFT_AWAKE_SUN", shown >= .3F && !com.jayptucker.heroesevolved.client.FlareClient.active() && com.jayptucker.heroesevolved.client.FlareClient.countdown().isEmpty(),
+            PreviewQuiet.check("DRIFT_AWAKE_SUN", shown >= .3F && !com.jayptucker.heroesevolved.client.FlareClient.counting() && !com.jayptucker.heroesevolved.client.FlareWatchClient.active(),
                     "on their feet, the sun is still the struck one (" + shown + ") and no countdown is on");
         }
         // The blade's pieces and the blood, in every one of these scenes and gone once they are up (endgame/BladeWounds).

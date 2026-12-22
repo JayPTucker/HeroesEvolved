@@ -382,7 +382,7 @@ public final class AdminScreen extends Screen {
         row(at, spec("Shanti: infect", Action.SHANTI_INFECT, player, "Give this body the Shanti strain, as a thrown vial would. The Story line shows its stage."),
                 spec("Shanti: worsen", Action.SHANTI_WORSEN, player, "Move their strain on to its next stage: strain, then silence, then (if the server allows it) the power is lost for good."),
                 spec("Shanti: cure", Action.SHANTI_CURE, player, "Cure the strain: a silenced power answers again as it was, and the cure protects them for a while.")); at += 25;
-        row(at, spec("Relics: found again", Action.RESET_RELICS, true, "Let Hiro's sword and the Haitian's necklace be found again in this world (the next duel won against Sylar, the next man in the gray suit killed). Use it only if the one that came out was deleted; the Diagnostics show where each stands."),
+        row(at, spec("Relics: found again", Action.RESET_RELICS, true, "Let Hiro's sword, the Haitian's necklace and the Ship's Compass be found again in this world (the next duel won against Sylar, the next man in the gray suit killed, the next time the Navigator falls). Use it only if the one that came out was deleted; the Diagnostics show where each stands."),
                 spec("Give back taken power", Action.ABSORPTION_RETURN, player, "Power Absorption: if this player holds someone's power, it goes back to them; if someone holds theirs, it comes back to them. The Story line shows who holds what.")); at += 32;
         heading(at, "PLAYER GUIDANCE"); at += 17;
         row(at, spec("Replay tips", Action.RESET_GUIDANCE, player, "Enable tips and clear this player's saved field-note receipts."),

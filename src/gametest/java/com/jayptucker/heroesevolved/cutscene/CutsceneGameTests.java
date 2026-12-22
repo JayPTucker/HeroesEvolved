@@ -167,9 +167,9 @@ public final class CutsceneGameTests {
             Vec3 home = p.position();
             for (Cutscene c : new Cutscene[]{Cutscene.DEATH, Cutscene.SPACE, Cutscene.FALL, Cutscene.VOLUME}) for (int in : new int[]{0, 60}) {
                 h.assertTrue(AdminEvents.start(server, p, AdminEvents.SHOW, c.ordinal()).startsWith("Showing"), "It begins: " + c);
-                // (Counted from when it comes out of the dark, which is as long as its place takes to load.)
-                for (int t = 0; t < Cutscenes.DARK_MOST + in && in > 0 && Cutscenes.ticks(p) < in; t++) Cutscenes.tick(server);
-                h.assertTrue(Cutscenes.now(p) == c && (in == 0 || Cutscenes.ticks(p) > 0), c + " is playing: " + Cutscenes.status());
+                // Through the dark (as long as each place takes to load) and that far into it.
+                for (int t = 0; in > 0 && t < Cutscenes.DARK_MOST + in + 5 && Cutscenes.ticks(p) < in; t++) Cutscenes.tick(server);
+                h.assertTrue(Cutscenes.now(p) == c && (in == 0 || Cutscenes.ticks(p) == in), c + " is playing: " + Cutscenes.status());
                 // Clearing the flare meanwhile is no reason to cut short what the console is showing them.
                 if (c == Cutscene.SPACE) com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
                 h.assertTrue(!p.hurt(p.damageSources().generic(), 5), "Nothing hurts them in it");

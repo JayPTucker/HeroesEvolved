@@ -132,17 +132,28 @@ public final class LastCutFilm {
         // Set where the server has him as he arrives: left to follow its packets, he slid in across the island from where
         // he fell, some ticks behind.
         Entity sylar = LastCutClient.sylar();
-        if (sylar != null && t <= DOWN + 8) {
-            Vec3 at = arriving(cut.ground(), t), was = arriving(cut.ground(), t - 1);
-            sylar.setPos(at);
-            sylar.xo = sylar.xOld = was.x;
-            sylar.yo = sylar.yOld = was.y;
-            sylar.zo = sylar.zOld = was.z;
+        if (sylar != null && t <= DOWN + 8) put(sylar, arriving(cut.ground(), t - 1), arriving(cut.ground(), t));
+        // And the one the burst throws, in slow motion (whoever they are: a real fall can't be slowed, and their own
+        // game tells the server where they are).
+        Entity flung = LastCutClient.stabber();
+        if (flung != null && t >= BLAST && t <= LANDED + 1) {
+            Vec3 from = front(cut.ground(), cut.facing());
+            put(flung, thrown(from, cut.land(), t), thrown(from, cut.land(), t + 1));
+            flung.setDeltaMovement(Vec3.ZERO);
+            flung.fallDistance = 0;
         }
         if (blowing == null && LastCutClient.wind(0) > 0) mc.getSoundManager().play(blowing = new Wind());
         if (before == null) before = mc.options.getCameraType();
         if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         mc.getToasts().clear();
+    }
+
+    /** {@code e} goes from {@code was} to {@code at} through this tick's frames. */
+    private static void put(Entity e, Vec3 was, Vec3 at) {
+        e.setPos(at);
+        e.xo = e.xOld = was.x;
+        e.yo = e.yOld = was.y;
+        e.zo = e.zOld = was.z;
     }
 
     @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { if (on) stop(); }
@@ -163,9 +174,9 @@ public final class LastCutFilm {
         Vec3 s = cut.ground(), f = cut.facing(), side = cast == Cast.NONE ? f.cross(UP).normalize() : cut.company().to().reverse(), p = front(s, f);
         float in = inside(partial);
         if (in >= 0) return island(in);
-        if (cut.stabber() < 0 && t < 150) {
+        if (cut.stabber() < 0 && t < CRACK + 34) {
             // Nobody here to run him through: closing in on him as his dying strike goes up, and he bursts and cracks.
-            float k = ease(t / 150);
+            float k = ease(t / (CRACK + 34));
             return look(s.add(f.scale(6.5 - 3 * k)).add(side.scale(2.6 - 1.2 * k)).add(0, 1.7 - .5 * k, 0), s.add(0, 1.35, 0));
         }
         if (t < BLINK_OUT) {
@@ -194,13 +205,17 @@ public final class LastCutFilm {
             return look(blade.add(side.scale(2.6 - .8 * k)).add(f.scale(.2)).add(0, -.25, 0), blade.add(0, .1, 0));
         }
         if (t < CRACK) {
-            // Wide from the side: the burst throws them clear across.
-            return look(s.add(f.scale(3.8)).add(side.scale(8.5)).add(0, 2.3, 0), s.add(f.scale(3.8)).add(0, 1, 0));
+            // Slowed, low beside them both: the blade bursts, and the lens goes back with the one it throws, leaving him.
+            Vec3 body = thrown(p, cut.land(), t);
+            float k = ease(com.jayptucker.heroesevolved.endgame.LastCutGeometry.burst(t) / AIRBORNE);
+            double with = .5 + .42 * k;
+            Vec3 at = new Vec3(Mth.lerp(with, s.x, body.x), Mth.lerp(k * .5, s.y, body.y), Mth.lerp(with, s.z, body.z));
+            return look(at.add(side.scale(3.3 + 1.3 * Mth.sin(k * Mth.PI) - .2 * k)).add(0, .95 - .15 * k, 0), at.add(0, 1.15 - .4 * k, 0));
         }
         Vec3 wounded = stabberAt(cut, partial);
-        if (t < 150) {
+        if (t < CRACK + 34) {
             // He cracks, low and off to one side of him (the one he threw lies along the other way).
-            float k = ease((t - CRACK) / (150 - CRACK));
+            float k = ease((t - CRACK) / 34);
             return look(s.add(f.scale(1.6)).subtract(side.scale(2.8 - .5 * k)).add(0, .8, 0), s.add(0, 1.4 - .2 * k, 0));
         }
         if (t < KNELT) {
@@ -477,7 +492,7 @@ public final class LastCutFilm {
     /** Where the stabber is now (where the burst threw them, if not known). */
     private static Vec3 stabberAt(LastCutPayload cut, float partial) {
         Entity e = LastCutClient.stabber();
-        return e != null ? e.getPosition(partial) : front(cut.ground(), cut.facing()).add(cut.facing().scale(cut.thrown()));
+        return e != null ? e.getPosition(partial) : cut.land();
     }
 
     private static TempestCamera.Shot look(Vec3 from, Vec3 at) {

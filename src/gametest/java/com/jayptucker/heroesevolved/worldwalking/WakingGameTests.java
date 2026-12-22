@@ -294,25 +294,57 @@ public final class WakingGameTests {
 
     // ---- What it wakes for
 
-    /** For its bearer's own death, whatever brings it; never for anybody else's. */
+    /** For a foe killing its bearer; never for anybody else's death, nor for what no shard can go through. */
     @GameTest(template = "rewind_empty", batch = "worldwalking.answers")
-    public static void itWakesForItsBearersDeathAndNobodyElses(GameTestHelper h) {
+    public static void onlyAFoeKillingItsBearerWakesIt(GameTestHelper h) {
         Before was = Before.of(h);
         NewHero hero = sleeper(h, true), friend = new NewHero(h, ModAbilities.PYROKINESIS_ID, 5, true);
+        BlockPos here = hero.p.blockPosition();
+        var level = h.getLevel();
         try {
-            for (Danger.Peril peril : Danger.Peril.values()) h.assertTrue(Danger.answers("worldwalking", peril), "It answers " + peril);
-            h.assertTrue(Danger.soloOnly("worldwalking"), "but only for its own bearer");
+            for (Danger.Peril peril : Danger.Peril.values())
+                h.assertTrue(Danger.answers("worldwalking", peril) == (peril == Danger.Peril.FIGHT || peril == Danger.Peril.BLAST), "Whether it answers " + peril);
+            h.assertTrue(Danger.soloOnly("worldwalking"), "and only for its own bearer");
+
+            // What nobody is doing to them. (Each with the blow that would kill them, let through whole.)
+            hero.p.setHealth(5);
+            for (var source : java.util.List.of(hero.p.damageSources().lava(), hero.p.damageSources().drown(), hero.p.damageSources().fall(), hero.p.damageSources().magic()))
+                h.assertTrue(AwakeningService.interceptDamage(hero.p, source, 20) == 20 && asleep(hero.p), "It sleeps through " + source.getMsgId());
+            hero.lift(9);
+            hero.p.fallDistance = 40;
+            hero.p.setDeltaMovement(0, -1.8, 0);
+            h.assertTrue(!AwakeningService.tryAwakenFromAdrenaline(hero.p) && asleep(hero.p), "and through a fall");
+            hero.p.setDeltaMovement(Vec3.ZERO);
+            hero.p.resetFallDistance();
+            hero.p.setPos(Vec3.atBottomCenterOf(here));
+
             friend.p.setPos(friend.at(7, 2, 2));
             hero.ally(friend);
-            AwakeningService.recordCombat(friend.p, friend.p.damageSources().mobAttack(friend.foe(1, 1, true)));
+            h.assertTrue(!Waking.can(hero.p), "Nobody near for the shards: it can't");
+            Pillager foe = friend.foe(1, 1, true);
+            h.assertTrue(Waking.can(hero.p), "Somebody near: it can");
+            AwakeningService.recordCombat(friend.p, friend.p.damageSources().mobAttack(foe));
             friend.p.setHealth(3);
             h.assertTrue(!AwakeningService.answerAlly(hero.p) && asleep(hero.p), "A friend going down beside them doesn't wake it");
-            // Under two hearts and hurt by anything at all.
-            h.assertTrue(!AwakeningService.tryAwakenFromAdrenaline(hero.p), "Nothing wrong with them: it sleeps");
-            AwakeningService.recordCombat(hero.p, hero.p.damageSources().magic());
+
+            // A fight they are losing, but with nothing under them, or in lava: not there either.
+            h.assertTrue(!AwakeningService.tryAwakenFromAdrenaline(hero.p), "Nobody has touched them: it sleeps");
+            AwakeningService.recordCombat(hero.p, hero.p.damageSources().mobAttack(foe));
             hero.p.setHealth(3);
-            h.assertTrue(AwakeningService.tryAwakenFromAdrenaline(hero.p) && awake(hero.p) && PowerIntroService.isActive(hero.p), "They are nearly gone: it wakes");
-        } finally { clean(friend); clean(hero); was.back(); }
+            hero.lift(9);
+            h.assertTrue(!AwakeningService.tryAwakenFromAdrenaline(hero.p) && asleep(hero.p), "Struck off a height: it sleeps");
+            hero.p.setPos(Vec3.atBottomCenterOf(here).add(0, 1.2, 0));
+            h.assertTrue(Waking.can(hero.p), "A jump is no height");
+            level.setBlock(here, Blocks.LAVA.defaultBlockState(), 2);
+            h.assertTrue(!Waking.can(hero.p), "Lava under them");
+            level.setBlock(here, Blocks.AIR.defaultBlockState(), 2);
+            hero.p.setPos(Vec3.atBottomCenterOf(here));
+            // A foe's fire is that foe's blow, not a fire they are standing in.
+            hero.p.setHealth(9);
+            var ball = new net.minecraft.world.entity.projectile.SmallFireball(level, foe, new Vec3(0, 0, 1));
+            float landed = AwakeningService.interceptDamage(hero.p, hero.p.damageSources().fireball(ball, foe), 20);
+            h.assertTrue(landed < 9 && awake(hero.p) && PowerIntroService.isActive(hero.p), "On their feet, and somebody is killing them: it wakes: " + landed);
+        } finally { level.setBlock(here, Blocks.AIR.defaultBlockState(), 2); clean(friend); clean(hero); was.back(); }
         h.succeed();
     }
 
@@ -320,13 +352,23 @@ public final class WakingGameTests {
 
     /**
      * A fight they are losing: the heart stops and so does everything near, foe, arrow, fuse and falling thing. The blade
-     * goes round and opens a seam, and still nothing happens to anybody. The heart goes on, and it all lands at once.
+     * goes round and opens a seam, and still nothing happens to anybody. They go to it, and it shuts before they are there;
+     * its shards split and go through every monster near, however tough, and let everybody else be. The heart goes on, and
+     * all of those fall at once.
      */
     @GameTest(template = "rewind_empty", batch = "worldwalking.heart_stops", timeoutTicks = 260)
     public static void theHeartStopsAndThenEverythingLands(GameTestHelper h) {
         Before was = Before.of(h);
         NewHero hero = sleeper(h, false);
         Pillager near = hero.foe(1.5, 2.5, false), far = hero.foe(-3, 8, true);
+        var cow = EntityType.COW.create(h.getLevel());
+        cow.moveTo(hero.p.getX() - 2, hero.p.getY(), hero.p.getZ() - 2, 0, 0);
+        hero.add(cow);
+        var golem = EntityType.IRON_GOLEM.create(h.getLevel());
+        golem.moveTo(hero.p.getX() + 3, hero.p.getY(), hero.p.getZ() + 6, 0, 0);
+        hero.add(golem);
+        Vec3 stood = hero.p.position();
+        Vec3[] seam = new Vec3[1];
         Arrow arrow = hero.arrow(near, new Vec3(-2, 3, 6), new Vec3(0, 0, -.4));
         Creeper creeper = EntityType.CREEPER.create(h.getLevel());
         creeper.moveTo(hero.p.getX() - 3, hero.p.getY(), hero.p.getZ() + 1, 0, 0);
@@ -348,14 +390,25 @@ public final class WakingGameTests {
         }));
         h.runAfterDelay(WAKE_CUT + 8, () -> check(hero, was, () -> {
             hero.ok(Seams.of(hero.p).size() == 1, "One great seam, where the blade went: " + Seams.of(hero.p).size());
+            seam[0] = Seams.of(hero.p).getFirst().at();
+            hero.ok(hero.p.position().distanceTo(stood) < .1, "They look before they go: " + hero.p.position());
             hero.ok(hurt(near) == 0 && hurt(far) == 0, "Cut, and it hasn't happened yet: " + hurt(near));
             hero.ok(at[0].equals(near.position()) && at[1].equals(arrow.position()) && at[2].equals(thrown.position()) && creeper.isAlive(), "Nothing has moved: " + arrow.position() + " from " + at[1]);
             hero.ok(Shards.SHARDS.home(hero.p) > 0, "The shards are in them");
         }));
+        h.runAfterDelay(WAKE_CUT + WAKE_SHUTS - 1, () -> check(hero, was, () -> {
+            double left = hero.p.position().subtract(seam[0]).horizontalDistance();
+            hero.ok(hero.p.position().distanceTo(stood) > 1.5 && left > .9 && left < 1.7, "They have gone to it, and their hand is just short of it: " + left + " to go, from " + stood.subtract(seam[0]).horizontalDistance());
+            hero.ok(Seams.of(hero.p).size() == 1, "and it is still open");
+        }));
+        h.runAfterDelay(WAKE_CUT + WAKE_ON - 1, () -> check(hero, was, () -> {
+            hero.ok(Seams.of(hero.p).isEmpty(), "It has shut on them: " + Seams.of(hero.p).size());
+            hero.ok(hero.p.position().subtract(seam[0]).horizontalDistance() > 1.4, "and thrown them back off it: " + hero.p.position() + " from " + seam[0]);
+            hero.ok(near.isAlive() && far.isAlive() && creeper.isAlive() && at[0].equals(near.position()), "The steel is in them, and they don't know it yet");
+        }));
         h.runAfterDelay(OVER + 2, () -> check(hero, was, () -> {
-            hero.ok(hurt(near) >= 8, "The heart goes on, and the cut lands: " + hurt(near));
-            hero.ok(hurt(far) == 0, "On nobody past its reach: " + hurt(far));
-            hero.ok(!creeper.isAlive() || hurt(creeper) > 0, "on the creeper as well");
+            hero.ok(!near.isAlive() && !far.isAlive() && !creeper.isAlive(), "The heart goes on, and every monster near falls: " + near.isAlive() + far.isAlive() + creeper.isAlive());
+            hero.ok(cow.isAlive() && hurt(cow) == 0 && golem.isAlive() && hurt(golem) == 0, "and nothing else: " + hurt(cow) + ", " + hurt(golem) + " by " + golem.getLastDamageSource() + " at " + golem.position().subtract(stood));
             hero.ok(!Heartbeat.frozen(near) && !Heartbeat.frozen(thrown), "and everything goes on");
             hero.ok(awake(hero.p) && hero.p.isAlive() && hero.p.getHealth() >= health[0], "Awake, and no worse for it");
         }));
@@ -368,26 +421,6 @@ public final class WakingGameTests {
     private static void check(NewHero hero, Before was, Runnable check) {
         try { check.run(); }
         catch (RuntimeException | AssertionError failure) { clean(hero); was.back(); throw failure; }
-    }
-
-    /** A fall that would kill: they hang there, and come out of a cut standing on the ground. */
-    @GameTest(template = "rewind_empty", batch = "worldwalking.wake_fall", timeoutTicks = 260, skyAccess = true)
-    public static void aDeadlyFallIsLeftByACut(GameTestHelper h) {
-        Before was = Before.of(h);
-        NewHero hero = sleeper(h, false);
-        double ground = hero.p.getY();
-        try {
-            hero.lift(9);
-            hero.p.fallDistance = 40;
-            hero.p.setDeltaMovement(0, -1.8, 0);
-            h.assertTrue(AwakeningService.tryAwakenFromAdrenaline(hero.p), "The landing would kill them: it wakes");
-        } catch (RuntimeException | AssertionError failure) { clean(hero); was.back(); throw failure; }
-        h.runAfterDelay(WAKE_CUT, () -> check(hero, was, () -> hero.ok(hero.p.getDeltaMovement().y == 0 && hero.p.fallDistance == 0 && hero.p.getY() > ground + 8 && hero.p.isNoGravity(), "They hang there: " + hero.p.getDeltaMovement() + ", held up " + hero.p.isNoGravity())));
-        h.runAfterDelay(OVER + 2, () -> {
-            check(hero, was, () -> hero.ok(Math.abs(hero.p.getY() - ground) < .1 && hero.p.isAlive() && !hero.p.isNoGravity(), "On the ground, and let go: " + hero.p.getY() + " for " + ground + ", held up " + hero.p.isNoGravity()));
-            clean(hero); was.back();
-            h.succeed();
-        });
     }
 
     /** With their nose to a wall they turn to where there is something to see; walled in, it cuts just this side of the wall. */
@@ -420,37 +453,25 @@ public final class WakingGameTests {
         h.succeed();
     }
 
-    /** Lava, and the bottom of a shaft of water: cut out of, onto dry ground. */
-    @GameTest(template = "rewind_empty", batch = "worldwalking.wake_lava", timeoutTicks = 260)
-    public static void lavaIsLeftByACut(GameTestHelper h) { leaves(h, true); }
-    @GameTest(template = "rewind_empty", batch = "worldwalking.wake_water", timeoutTicks = 260)
-    public static void deepWaterIsLeftByACut(GameTestHelper h) { leaves(h, false); }
-
-    private static void leaves(GameTestHelper h, boolean lava) {
-        Before was = Before.of(h);
-        NewHero hero = sleeper(h, false);
-        BlockPos here = hero.p.blockPosition();
+    /** At the edge of a drop it opens nearer, and they reach for it from where there is ground. */
+    @GameTest(template = "rewind_empty", batch = "worldwalking.wake_edge", timeoutTicks = 60)
+    public static void nobodyIsWalkedOffAnEdge(GameTestHelper h) {
+        NewHero hero = sleeper(h, true);
         var level = h.getLevel();
-        // A walled pit two deep, so nothing runs.
-        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) for (int y = 0; y <= 1; y++)
-            level.setBlock(here.offset(x, y, z), (Math.abs(x) == 2 || Math.abs(z) == 2 ? Blocks.STONE : lava ? Blocks.LAVA : Blocks.WATER).defaultBlockState(), 2);
-        Runnable mend = () -> { for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) for (int y = 0; y <= 1; y++) level.setBlock(here.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2); };
+        BlockPos here = hero.p.blockPosition();
+        var face = net.minecraft.core.Direction.fromYRot(hero.p.getYRot());
+        java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> dug = new java.util.LinkedHashMap<>();
         try {
-            hero.p.setHealth(5);
-            var source = lava ? hero.p.damageSources().lava() : hero.p.damageSources().drown();
-            float landed = AwakeningService.interceptDamage(hero.p, source, 20);
-            h.assertTrue(hero.p.getHealth() - landed > 0 && awake(hero.p), "The blow that would kill wakes it: " + landed);
-        } catch (RuntimeException | AssertionError failure) { mend.run(); clean(hero); was.back(); throw failure; }
-        h.runAfterDelay(OVER + 2, () -> {
-            try {
-                check(hero, was, () -> {
-                    hero.ok(level.getFluidState(hero.p.blockPosition()).isEmpty() && hero.p.position().distanceTo(Vec3.atBottomCenterOf(here)) > 1.5, "Out of it: " + hero.p.position());
-                    hero.ok(level.getBlockState(hero.p.blockPosition().below()).isFaceSturdy(level, hero.p.blockPosition().below(), net.minecraft.core.Direction.UP) && !hero.p.isOnFire(), "and standing on something");
-                });
-            } finally { mend.run(); }
-            clean(hero); was.back();
-            h.succeed();
-        });
+            Waking.settle(hero.p);
+            h.assertTrue(Waking.goes(hero.p) > 2 && Waking.goes(hero.p) <= WAKE_STANDS - WAKE_SHORT + .01, "On open ground they go to it: " + Waking.goes(hero.p));
+            for (int out = 1; out <= 5; out++) for (int by = -2; by <= 2; by++) for (int down = 1; down <= 2; down++) {
+                BlockPos at = here.relative(face, out).relative(face.getClockWise(), by).below(down);
+                dug.put(at, level.getBlockState(at));
+                level.setBlock(at, Blocks.AIR.defaultBlockState(), 2);
+            }
+            h.assertTrue(Waking.goes(hero.p) < 1 && Waking.stands(hero.p) < WAKE_STANDS && Waking.stands(hero.p) >= WAKE_NEAR, "Not over a drop: " + Waking.goes(hero.p) + " of " + Waking.stands(hero.p));
+        } finally { dug.forEach((at, state) -> level.setBlock(at, state, 2)); PowerCombos.hover(hero.p, false); clean(hero); }
+        h.succeed();
     }
 
     // ---- Kept

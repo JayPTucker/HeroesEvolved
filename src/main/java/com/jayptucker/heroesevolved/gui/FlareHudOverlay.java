@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.gui;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.FlareClient;
+import com.jayptucker.heroesevolved.client.FlareWatchClient;
 import com.jayptucker.heroesevolved.flare.FlareGeometry;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -28,6 +29,9 @@ public final class FlareHudOverlay {
     private static final int AMBER = 0xFFFFC23A, HOT = 0xFFFF6A2A, WHITE = 0xFFFFF6D8, SHADE = 0xA0140A04, TRACK = 0x90302018;
     /** The bottom of the boss bars drawn this frame (they draw first), so the countdown sits under them. */
     private static int bossBottom;
+    /** The bottom of the countdown drawn this frame, or 0: Jade's box moves down under it (compat/jade). */
+    private static int bottom;
+    public static int bottom() { return bottom; }
 
     private FlareHudOverlay() {}
 
@@ -37,13 +41,30 @@ public final class FlareHudOverlay {
         NeoForge.EVENT_BUS.addListener((CustomizeGuiOverlayEvent.BossEventProgress e) -> bossBottom = Math.max(bossBottom, e.getY() + e.getIncrement()));
     }
 
+    /** The two weeks as one small line, a sun and the time left, so it can stay up all that while. */
+    private static void line(GuiGraphics g, net.minecraft.client.gui.Font font, int cx, int top) {
+        String clock = FlareWatchClient.countdown();
+        int width = font.width(clock) + 20, left = cx - width / 2;
+        bottom = top + 14;
+        g.fill(left, top, left + width, bottom, SHADE);
+        g.fill(left + 4, top + 3, left + 10, top + 9, AMBER);
+        g.fill(left + 5, top + 4, left + 9, top + 8, WHITE);
+        g.fill(left + 6, top + 4, left + 7, top + 8, 0xFF402010);
+        g.drawString(font, clock, left + 15, top + 3, AMBER, true);
+        g.fill(left + 4, top + 12, left + width - 4, top + 13, TRACK);
+        g.fill(left + 4, top + 12, left + 4 + Math.round((width - 8) * Mth.clamp(FlareWatchClient.progress(), 0, 1)), top + 13, AMBER);
+    }
+
     private static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         int below = bossBottom;
-        bossBottom = 0;
-        if (mc.options.hideGui || mc.player == null || !FlareClient.active()) return;
+        bossBottom = bottom = 0;
+        // The new world's countdown, in real time, for those who know of it (flare/FlareWatch); or the old world's.
+        boolean watch = FlareWatchClient.active();
+        if (mc.options.hideGui || mc.player == null || !watch && !FlareClient.counting()) return;
+        if (watch && !FlareWatchClient.large()) { line(g, mc.font, g.guiWidth() / 2, Math.max(4, below + 2)); return; }
         float partial = delta.getGameTimeDeltaPartialTick(false);
-        float progress = FlareClient.progress(partial);
+        float progress = watch ? FlareWatchClient.progress() : FlareClient.progress(partial);
         FlareGeometry.Stage stage = FlareGeometry.stage(progress);
         var font = mc.font;
         int cx = g.guiWidth() / 2, top = Math.max(4, below + 2);
@@ -53,12 +74,13 @@ public final class FlareHudOverlay {
         boolean hot = progress >= FlareGeometry.LAST_HOURS;
         int colour = arrived ? ((time / 10) % 2 == 0 ? WHITE : AMBER) : hot ? (progress > .99F && (time / 6) % 2 == 0 ? WHITE : HOT) : AMBER;
         Component title = Component.translatable(arrived ? "hud.heroesevolved.flare.arrived" : "hud.heroesevolved.flare");
-        String clock = arrived ? "" : FlareClient.countdown();
+        String clock = arrived ? "" : watch ? FlareWatchClient.countdown() : FlareClient.countdown();
         int titleWidth = font.width(title);
         int clockWidth = font.width(clock) * 2;
         int width = Math.max(140, Math.max(titleWidth + 16, clockWidth + 16));
         int height = arrived ? 18 : 40;
-        g.fill(cx - width / 2, top, cx + width / 2, top + height, SHADE);
+        bottom = top + height;
+        g.fill(cx - width / 2, top, cx + width / 2, bottom, SHADE);
         g.drawCenteredString(font, title, cx, top + 4, colour);
         if (!arrived) {
             g.pose().pushPose();

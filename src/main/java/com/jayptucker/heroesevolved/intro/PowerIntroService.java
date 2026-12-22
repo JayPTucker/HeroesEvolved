@@ -664,9 +664,15 @@ public final class PowerIntroService {
             // A flyer leaves: the view keeps pace with them until the climb ends (FlightRescue).
             case "flight" -> AwakeningCamera.launch(session.frame, session.facing, player, FlightRescue.CAMERA_TICKS)
                     .send(player, FlightRescue.CAMERA_TICKS);
-            // Round them with the blade, then behind them: what is past the cut is what they look at.
-            case "worldwalking" -> AwakeningCamera.home(session.frame, session.facing, com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON,
-                    com.jayptucker.heroesevolved.worldwalking.Waking.looks(player)).send(player, com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON);
+            // Round them with the blade, behind them at what is past the cut, beside the hand that goes out to it, and back
+            // from what comes of it.
+            case "worldwalking" -> {
+                int end = com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON + 12;
+                AwakeningCamera.home(session.frame, session.facing, com.jayptucker.heroesevolved.worldwalking.Waking.looks(player),
+                        com.jayptucker.heroesevolved.worldwalking.Waking.goes(player), com.jayptucker.heroesevolved.worldwalking.Waking.stands(player), end,
+                        player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? -1 : 1,
+                        player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(8), other -> other != player && other.isAlive()).stream().map(LivingEntity::getBoundingBox).toList()).send(player, end);
+            }
             // Alone, a breach takes them somewhere else: the view goes with them.
             case "vibe" -> {
                 if (ward) AwakeningCamera.release(player, session.frame, session.facing, session.ward, 10, hold);
@@ -686,7 +692,7 @@ public final class PowerIntroService {
         if (!session.ally() && session.acts.equals("matter_assembly"))
             WardRelease.aftermath("matter_assembly", player, player, tick);
         switch (session.acts) {
-            case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.Waking.after(player, tick, session.peril);
+            case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.Waking.after(player, tick);
             case "radiation" -> recoverRadiation(session);
             case "electrokinesis" -> { if (!session.ally()) electroAftermath(session, tick); }
             case "phasing" -> {

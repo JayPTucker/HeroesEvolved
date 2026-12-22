@@ -43,7 +43,8 @@ public final class Repairs {
 
     /** Each pass for a loaded, untroubled village with people (from {@link Growth}): mends a damaged building, if any. */
     public static void consider(ServerLevel level, VillageMemory.Village v) {
-        if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return;
+        // Nobody mends anything with the sun about to come down on them (town/LastDays); afterwards they do.
+        if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) || com.jayptucker.heroesevolved.town.LastDays.shut(level)) return;
         long now = level.getGameTime();
         Long looked = LOOKED.get(v.bell.asLong());
         if (!SOON.remove(v.bell.asLong()) && looked != null && now - looked < CHECK && now >= looked) return;
@@ -82,7 +83,7 @@ public final class Repairs {
     }
 
     /** What {@code h} was built of, block by block, in its village's colours. */
-    static Map<BlockPos, BlockState> wanted(ServerLevel level, VillageMemory.Village v, Projects.Home h) {
+    public static Map<BlockPos, BlockState> wanted(ServerLevel level, VillageMemory.Village v, Projects.Home h) {
         Map<BlockPos, BlockState> want = new HashMap<>();
         StructureTemplate t = level.getStructureManager().get(h.template()).orElse(null);
         if (t == null) return want;

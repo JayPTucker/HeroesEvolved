@@ -221,6 +221,7 @@ public final class WorldwalkingService {
         WholeSword.forget(p);
         Doors.forget(p);
         Heartbeat.forget(p);
+        Waking.forget(p);
         WorldwalkingNodes.forget(p);
         ShardStyle.STYLE.forget(p);
         Seams.forget(p);
@@ -229,7 +230,7 @@ public final class WorldwalkingService {
         SHARDS.forget(p);
     }
     public static void clear() {
-        Walk.clear(); Exile.clear(); BorrowedGround.clear(); WholeSword.clear(); Doors.clear(); Waymarks.clear(); Glimpse.clear(); Bearer.clear(); Heartbeat.clear(); WorldwalkingNodes.clear(); Seams.clear(); OldLand.clear();
+        Walk.clear(); Exile.clear(); BorrowedGround.clear(); WholeSword.clear(); Doors.clear(); Waymarks.clear(); Glimpse.clear(); Bearer.clear(); Heartbeat.clear(); Waking.clear(); WorldwalkingNodes.clear(); Seams.clear(); OldLand.clear();
         FLAGS.clear(); DRAWN_UNTIL.clear(); CUTS.clear();
         SHARDS.clear();
     }

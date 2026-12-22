@@ -36,6 +36,10 @@ public final class StoryLead {
     static String later(ServerPlayer player) {
         var server = player.getServer();
         if (server == null) return null;
+        String watch = com.jayptucker.heroesevolved.flare.FlareWatch.lead(player);
+        if (watch != null) return watch;
+        if (com.jayptucker.heroesevolved.newworld.NewWorld.crossed(player) && com.jayptucker.heroesevolved.progression.StoryDiscoveries.has(player, "Relay Log: The Noon Trace"))
+            return "The Bureau of Meridian Survey is hiding something about the sun, and its relay stations send all of it to one place: Noonday. The map in a station's chest marks it with a red cross.";
         String flare = com.jayptucker.heroesevolved.flare.SolarFlare.lead(server);
         if (flare != null) return flare;
         var claire = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);

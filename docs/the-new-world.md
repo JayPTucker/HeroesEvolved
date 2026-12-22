@@ -2,7 +2,7 @@
 
 Sylar's black hole doesn't end anything: it leads somewhere. Everyone it takes falls out of the sky of a **new world**,
 with their power torn out of them, and pieces of the swallowed End come down after them. This page is what players
-see. What is still planned for it (the new powers, cities, the solar flare there) is in [2.0-plan.md](2.0-plan.md).
+see. What is still planned for it (most of the new powers, more relics, finding Claire and Peter) is in [2.0-plan.md](2.0-plan.md).
 
 ## Through the hole
 
@@ -154,6 +154,95 @@ The old world keeps all of them for whoever stays there, and an admin can switch
 iron pickaxe or better. With no falling stars there are no meteorites to dig up. **Eclipsed Helixite** still needs an
 Eclipse, so bring any you have, with the Corona Cells made from it.
 
+## Towns
+
+The new world's people live in small towns, on average about a kilometre and a half apart: a main street of shops with
+lamps, trees and parked cars, a street or two of houses off it, and the town hall behind its green. The streets climb
+with the land and end where it drops away or meets water, so no two towns have the same outline.
+
+- **The town hall** has the notice board an ordinary village keeps by its bell: free-standing in the lobby, facing the
+  doors. What the town needs is on the front, what it will build next on the back, and the chest for it stands at its
+  foot. The bell hangs in the green out front.
+- **Shops:** a grocer, a bookshop, a hardware store, a pharmacy, a butcher, a tailor and a post office are shuffled along
+  main street with the hotel and the police station. Past the crossings come whichever fit of a diner, a garage, a
+  church, a garden and flats.
+- **One landmark** closes a side street: an observatory, a radio telescope or a water tower.
+- **Every building is real inside:** rooms, furniture, and stairs to every floor, with a little to find in some.
+- **Empty lots.** Some lots along the side streets are bare grass. The town builds its new homes on those first, facing
+  the street.
+- **New streets.** When the lots run out, the town lays a **lane** off a street it has, eight blocks at a time, with its
+  own lamps, a name on the corner and fresh lots along both sides. It goes round what stands there, never through it, and
+  never through anything you built. Only a town with no open land left for a lane builds on loose ground outside.
+- **Welcome signs** stand at both ends of main street, with the town's name and how many live there.
+
+### Talking to people
+
+Use anyone in a town and they talk to you, in the same dialogue box as Peter and Claire. Ask what you like:
+
+| You ask | They tell you |
+| --- | --- |
+| Do you know anything about an old city that exploded? | Nothing. Nobody in this world has heard of it |
+| Have you seen anything weird happening around here? | What they've noticed: lights in the sky, rock that falls upward. Once [the readings](meridian.md#the-countdown) are out, they talk of nothing else |
+| Do you know where I can go to buy stuff? | Every kind of shop in town. Pick one, and they say which way it is, how far, and whom to ask for. They also know when the next market day is |
+| Two more things, different for each person and each day | Their work, the town, its mayor, the news from the radio, the nights, the weather |
+
+What someone says is theirs for the day. Children, shopkeepers and police have answers of their own. Someone running for
+their life only shouts, and someone you've hurt won't talk to you.
+
+This comes before a villager's trading screen, and before Minecraft Comes Alive's menu. Both are still there: pick
+**Would you trade with me?** (or **Can we talk about something else?** for one of MCA's people), or **crouch** and use
+them to skip the talk.
+
+### Shops
+
+Every shop has a **keeper** who stands behind the counter from early morning until dusk. Use them and pick **What have
+you got today?** Each has six things to sell and buys three, all for emeralds, and both change every morning.
+
+| Shop | Sells | Buys, for example |
+| --- | --- | --- |
+| Grocery | Food | Wheat, carrots, potatoes |
+| Bookshop | Books, enchanted books, name tags, clocks | Paper, books, leather |
+| Hardware store | Iron tools, glass, lanterns, 9mm ammunition | Coal, gunpowder, copper |
+| Pharmacy | Potions, golden apples | Bottles, spider eyes, kelp |
+| Butcher's | Cooked meat | Raw meat |
+| Tailor's | Leather clothes, wool, paintings | Wool, string, leather |
+| Post office | Radios, maps, compasses, saddles | Paper, feathers, ink |
+| Hotel | Beds, candles, cake | Wool, feathers, eggs |
+| Diner | Hot meals | Eggs, potatoes, cod |
+| Garage | Minecarts, rails, redstone parts | Iron, copper, coal |
+
+Prices follow how the town is doing, and a **friend of the town** pays 15% less, as at a market. If a keeper dies or
+leaves, one of the townspeople without a trade takes the shop on the next day.
+
+### Police
+
+Two officers work from the police station: one keeps the desk by day, the other walks the streets, and at night both are
+out. Each has a **pistol in a holster on their hip**, and it stays there until it's needed.
+
+- **Monsters** near them are shot. They hold their fire while a townsperson or a player is in the way, and their bullets
+  never hurt the town's people.
+- **Hurt one of the town's people** where they can see it, and they draw and warn you. Do it again and they **tase** you.
+  Keep on after that and they shoot. Get away, or stop, and the chase ends after 20 seconds; after five minutes it's
+  forgotten. Dying settles it at once.
+- An officer who dies is replaced the next day, and the radio says so.
+
+A town begins with about thirty-five people and is a village in every other way: it grows, holds markets, takes people
+in, chooses a mayor, calls for help on the radio and remembers what you did ([Villages that grow](village-growth.md)).
+The Eclipse, Starfall and the Company stay in the old world, so its radio never talks of them.
+
+`/locate structure heroesevolved:town` finds the nearest. The config file below can leave towns out like any other
+structure (`excludedStructures`: `"heroesevolved:towns"`).
+
+## The Bureau of Meridian Survey
+
+Between the towns stand lonely **relay stations**, orange and white masts with a hut at the foot, and far fewer of the
+place they report to: **Noonday**, a guarded government building with a great mirror on its tower. The Bureau says it
+draws maps. What it really watches, and what finding out starts, is in [meridian.md](meridian.md).
+
+Somebody you may remember keeps the observatory of one town. He is the one to ask about the sky, about your powers, and
+about how the thing the Bureau is hiding can be turned: [the-director.md](the-director.md). That page also says what
+becomes of the towns as it gets close.
+
 ## New players
 
 Once the old world's End has been won, someone joining the server for the first time **skips the old world**: they
@@ -212,6 +301,15 @@ find the materials, and anything that came through the fall unburnt still works.
 `/heroesevolved newworld generation` shows what the file is doing: each level's terrain and number of biomes, the
 seed, and for each mod left out how many features, structures, biomes, mobs and items it has. A mod id that isn't
 installed or a single id that doesn't exist is flagged, so a typo shows.
+
+## What fell before you: the Endborn and the relics
+
+You weren't the first out of the hole. Time skipped inside it, and the **Endborn** (half enderman, half human) came out
+years ago. They are the only ones here who know you, and they blame you for the End.
+
+They hold the **relics**, one for each new power, in places the fallen light sealed: nothing there breaks, and there is one
+way in. The first is a ship. Hold an ordinary **compass** anywhere in the new world and it points to her instead of home,
+until her keeper is beaten. All of it is on [relics-and-dungeons.md](relics-and-dungeons.md).
 
 ## Admin controls
 

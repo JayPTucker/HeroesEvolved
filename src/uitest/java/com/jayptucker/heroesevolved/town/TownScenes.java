@@ -52,7 +52,7 @@ public final class TownScenes {
         return clear(level, Vec3.atBottomCenterOf(at).add(0, 1.4, 0), plan.turn(lot).rotate(Direction.NORTH).toYRot(), 5.5);
     }
 
-    private static Vec3[] clear(ServerLevel level, Vec3 face, float yaw, double far) {
+    static Vec3[] clear(ServerLevel level, Vec3 face, float yaw, double far) {
         for (double back = far; back > 2; back -= .5)
             for (int turn : new int[] {20, -20, 0, 45, -45, 70, -70, 100, -100, 150, 180}) {
                 Vec3 to = face.add(Vec3.directionFromRotation(-14, yaw + turn).scale(back));

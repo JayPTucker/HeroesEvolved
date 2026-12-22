@@ -138,6 +138,8 @@ public final class VillageMemory extends SavedData {
         public void setBuiltForPreview(int built) { houses = built; }
         /** The buildings it put up itself, homes and shops alike. */
         public List<Projects.Home> built() { return List.copyOf(homes); }
+        /** Whether it has looked itself over once, so it knows what is damage ({@link Repairs}). */
+        public boolean baselined() { return baselined; }
         public int houses() { return houses; }
         public int sheltered() { return sheltered; }
 

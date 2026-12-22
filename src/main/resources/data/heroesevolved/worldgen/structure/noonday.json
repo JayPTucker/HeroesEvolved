@@ -1,0 +1,18 @@
+{
+  "type": "heroesevolved:outpost",
+  "biomes": "#heroesevolved:has_noonday",
+  "step": "top_layer_modification",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "piece",
+      "spawns": []
+    }
+  },
+  "terrain_adaptation": "beard_thin",
+  "templates": [
+    "heroesevolved:outpost/noonday"
+  ],
+  "ground_layer": 16,
+  "high_ground": false,
+  "uneven": 11
+}

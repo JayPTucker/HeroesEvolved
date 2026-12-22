@@ -29,6 +29,8 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` |
 | Which of 1.0's events may start in which world | `events/WorldEvent` (the question, `on(level)`), `events/WorldEventSettings` (console rows, `/heroesevolved events`) |
 | Builds from the old world ([falling-builds.md](../falling-builds.md)) | `builds/`: `BuildMarking` (corners), `Builds` (saved list), `BuildCopy` (one copy), `BuildKeeper` (files; copies all again when anyone enters the End), `Salvage` (what may come through), `Wreck` (pure: the pieces), `BuildFalls` (when, where, the strike), `BuildGeometry` (its way down, shared with the art), `BuildSky` (sends them for space); client `client/effects/setpiece/BuildArt`, `client/BuildBoxClient`; tests `builds/BuildGameTests`, `builds/BuildsPreview`, `-PcheckOnly=builds` |
+| Relay stations and Noonday (the Bureau of Meridian Survey), the countdown | `outpost/OutpostStructure`, `OutpostGround`, `MeridianGuard`, `Meridian`, `flare/FlareWatch`; the drawings, papers and art are `tools/generate-outposts.py`, `generate-outpost-papers.py`, `generate-outpost-art.py` ([below](#relay-stations-noonday-and-the-countdown)) |
+| Guynorman, the masts, the Director, the push; the signs; towns at the end | `turning/`, `flare/FlareSky`, `PowerDip`, `FlareNews`, `town/LastDays`, `town/Observatory` ([below](#turning-the-flare-guynorman-the-masts-the-director-the-push)) |
 | Admin | `newworld/NewWorldAdmin`, `NewWorldCommands`, the "newworld" row in `admin/AdminEvents` |
 | Tests | `newworld/NewWorldGameTests`, `newworld/NewWorldGenGameTests` (the config file's rules), `endgame/hole/BlackHoleGameTests`; the real client's `endgame/HolePreview` and `endgame/DriftPreview` (space to coming round, two minutes), `cutscene-preview` with `-Pscenes=volume` (the title alone); the dedicated server's `-PcheckOnly=hole` |
 
@@ -129,9 +131,9 @@ background". Everything after the strike waits `VolumeGeometry.TITLE` longer (`F
 - **The struck sun stays.** One question says what the sky shows, `FlareClient.shown`: the film's, a flare that is on, or in
   the new world `FlareGeometry.WAITING`, always (the user, December 22, 2026: "The sun needs to be eclipsed upon waking up in
   2.0 - its just the countdown doesnt start yet. I noticed when we were waking up from the crater that the sun was normal").
-  Its light only: `overhead()`, the storm, the auroras and the heat still ask for a countdown. The new world's countdown,
-  not merged yet (worktree `towns-build`), draws only a scar before the readings are found (`FlareClient.signs`); when it
-  is merged, the wave must show then too.
+  Its light only: the storm and the heat still ask for a countdown. The scar (`FlareClient.scarred`) is drawn on it, before
+  the readings are found too, and grows as the countdown runs. Only turning the flare calms it: the server then says
+  `FlarePayload.Sun.TURNED`, because without it no flare looks the same as a flare nobody has found yet.
 - **A showing digs a real crater and puts it back block for block** (`ShownCrater`), quietly: no drops, no neighbours told.
 
 ## How they come round
@@ -152,6 +154,79 @@ The hole preview photographs every beat: `19` and `19a` in their own eyes, `19b`
 sees them (`DazeView.clearSight` turns off the lids, the blur and the steered lens for that one shot), `19c` on their
 feet, `20` the first piece coming down over their shoulder, then `21` and `21a` at the piece's heap (the preview walks
 them over to it, since it lands 140 to 420 blocks off, past what the client has loaded).
+
+## Relay stations, Noonday and the countdown
+
+The user (December 21, 2026): lonely relay stations with findings of a solar flare and orders to keep it secret; a
+government facility whose readings really start the countdown, seen by the finder's whole team, which is also when the
+towns learn of it. The Bureau of Meridian Survey, its look and Noonday are Claude's picks, open to change. Player page:
+[meridian.md](../meridian.md). Tests: `outpost/OutpostGameTests`, `flare/FlareWatchGameTests`. Photographs:
+`outpost-preview.init.gradle` (the drawings), the same with `-Pwild` (real generated ones and the countdown).
+
+- **Before the countdown nobody may say a flare is coming.** Townspeople, police, the radio and any NPC ask
+  `FlareWatch.revealed(server)` before a line that does; only the Bureau's papers name it. Nothing starts it but
+  `FlareWatch.found` (a player with *The Noonday Readings*, from `StoryDiscoveries.found`) and the console: no fallback.
+- **It is calendar time** (`System.currentTimeMillis`), not game time: it runs with the server off. The client counts by
+  its own clock from the milliseconds left, so the two computers' clocks need not agree. `SolarFlare` is the old world's
+  flare on the world's clock; don't mix the two. Both feed one question, `flare/FlareSky.over(level)`: it is all that the
+  storm, the heat, the land and the sky's drawing ask.
+- **Nobody there may have heard of the old world,** the papers too: `OutpostGameTests` reads every page for the Company,
+  Sylar, the Eclipse, Primatech and Odessa.
+- **One structure type, driven by its JSON** (`templates`, `ground_layer`, `high_ground`, `uneven`): another lonely place
+  is a drawing, a structure JSON and a line in the `outposts` set, no Java. They share one set so two never overlap, and its
+  `exclusion_zone` keeps them clear of towns.
+- **A drawing with floors below ground** has its ground layer partway up (`anchor`): the piece's `groundLevelDelta` is that
+  layer plus one. A place that would go through the bottom of the world refuses, so the flat test world never has a
+  Noonday.
+- **Audit the drawing, not the photograph.** Noonday photographed well with a back door opening onto a buttress, dish arms
+  a block short of the mast and a bowl whose rings touched only at their corners. `OutpostAudit` walks each one from its
+  gate (doors, ladders, hatches) and found them all.
+- **Test names are the bare method name.** A test called the same as another class's is dropped without a word, and the run
+  still says PASSED: compare "picked" with the number of tests named.
+- **Guards** (`MeridianGuard`) are not `CompanyAgentEntity`s, so nobody they beat is carried off. `Meridian` alone decides
+  whom they are after.
+- **The chunks next door go on digging after the building stands.** Their veins run through raw stone, andesite, granite,
+  diorite, tuff and deepslate (nine holes in a courtyard), and their lava lakes through any wall. So the generator refuses
+  raw stone, and `OutpostGround.tidy`, which every later chunk runs, puts back whatever is drawn underground.
+- **Cut a tree's leaves with its trunk** (`OutpostGround.shed`). Leaves left to fall by themselves are plates hanging in the
+  air for the first minutes, just when someone arrives. Nothing falls round a spectator, so a preview that waits for it
+  needs its player in creative.
+- **Straight banks round a lonely place are a step pyramid.** A town's streets hide its banks; `OutpostGround` eases the land
+  in round the corners with a slope that wanders. A ground piece's box starts at the first air over the ground (`minY + 1`),
+  or `beard_thin` raises its own flat table round it first.
+- **A structure's first random number is spent already.** Its set draws the same one to choose between its structures, so the
+  first choice made with it is lopsided (two tidy stations in three). Throw one away (`context.random().nextInt()`).
+- **A search that asks the terrain is dear:** over a millisecond a column. `OutpostStructure` reads five (corners and
+  middle) after its coarse look; with nine, a chest with a map took two seconds to open.
+- **A map in a chest is found when the chest is opened,** on the server thread: keep its `search_radius` small (10 regions),
+  because a search that finds nothing reads every region in it.
+
+## Turning the flare: Guynorman, the masts, the Director, the push
+
+The user (December 21, 2026): Guynorman alive, a scientist who helps and doesn't know everything; the Bureau's leader
+is the last fight; two of the new power sets stop the flare together. The Director's name (Ambrose Pell), look and moves,
+every line and every number are Claude's picks. Player page: [the-director.md](../the-director.md). Code: `turning/`
+(`Neighbour` Guynorman and Theresa, `Masts`, `Turning` the ring and who is told, `NoonFight` the stages, `NoonMoves`,
+`NoonGeometry` every place and number, `NoonMirror`, `TurningData` what is remembered), `flare/FlareSky`, `PowerDip` (things
+faltering), `FlareNews` (what anyone says at each stage), `town/LastDays`. Tests: `turning/TurningGameTests`,
+`town/TownPeople.lastDays`. Photographs: `noon-preview.init.gradle`. What the fight taught is in the bosses skill's
+[built-bosses.md](../../.claude/skills/minecraft-bosses/references/built-bosses.md), "The Director at Noonday".
+
+- **One table says what people know.** `FlareNews.stage` (SIGNS, WEEKS, WEEK, DAYS, LAST_DAY, HIT, TURNED) is asked by the radio, the
+  street, the shops, Guynorman and `LastDays`. `TurningGameTests.nobodySaysMoreThanTheyKnow` reads every line of every
+  stage: no "flare" before the readings are found, and nothing of the old world ever.
+- **Aurora and Sunborn are asked for by id,** never by class: the push must work in a world without
+  either (any power fills a ring, theirs three times over).
+- **A brownout is `GridDisruption.brownout`,** a field that stops machines, Create and redstone and gives them back as they
+  were. The lamps only look low, on the screens of whoever is near: no block changes.
+- **A lifelong flag is named by a constant** (`NoonFight.GLASS_FLAG`): `verify-skill-content.py` reads any
+  `has(..., "text")` as a skill lookup, and fails on one no skill tree has.
+- **The first night is drawn like any other** (`FlareGeometry.signs`): hashing night 0 gave exactly 0, so everyone's first
+  aurora in the new world was the faintest there is. Hash `night + 1`, and look at day 0 in the photographs.
+- **What a town loses at the end is noted, not guessed** (`LastDays`, saved): which houses are boarded and which shops are
+  broken, so that afterwards exactly those are mended, by the town's own builders. It works a pane at a time, never within
+  12 blocks of a player, never in a building anyone has built in, and never without `mobGriefing`.
+- **The new world only borrows the clock.** `setDayTime` on its level does nothing; set it on the server's `overworld()`.
 
 ## Towns
 

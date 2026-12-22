@@ -20,7 +20,7 @@ of the screen that names what you are looking at). Neither is needed: install ei
   and Centrifuge pages, JEI's **+** button moves the materials in from your inventory; at the fabricator you still
   pick the pattern yourself.
 - **Information pages** (JEI's "i" page; press U on the item) say where to find what can't be crafted: Helixite and
-  lead ore, blood samples, the Formula, the Shanti strain and its cure, Sylar's Watch, the Repair Ticket (his re-fight, after the End) and its Brass Movement, Hiro Nakamura's sword and the Haitian's necklace (one of a kind each), where copies of *Activating Evolution* (the guide) are found, what the Eclipse Calendar shows and what
+  lead ore, blood samples, the Formula, the Shanti strain and its cure, Sylar's Watch, the Repair Ticket (his re-fight, after the End) and its Brass Movement, Hiro Nakamura's sword, the Haitian's necklace and the Ship's Compass (one of a kind each), where copies of *Activating Evolution* (the guide) are found, what the Eclipse Calendar shows and what
   its comparator signal means, what a Dampener Range Upgrade opens, and where the EMP grenade is made. Aerolite has
   three: its ore, the lift block and its gear ([aerolite.md](aerolite.md)).
 - **Keys.** The mod's keys only work in the world and JEI's only in menus, so they never fire together: O opens the

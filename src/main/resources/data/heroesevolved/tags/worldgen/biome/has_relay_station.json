@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "#heroesevolved:has_town",
+    "#minecraft:is_badlands",
+    "#minecraft:is_hill",
+    "#minecraft:is_taiga",
+    "#minecraft:is_savanna",
+    "minecraft:meadow",
+    "minecraft:grove",
+    "minecraft:snowy_slopes",
+    "minecraft:stony_peaks",
+    "minecraft:cherry_grove"
+  ]
+}

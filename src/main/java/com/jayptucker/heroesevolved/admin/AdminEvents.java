@@ -324,6 +324,14 @@ public final class AdminEvents {
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
                 "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
                 "Selected carries the sword's shards", "Nobody carries the shards"));
+        // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
+        out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+                        + " for Go, Build and the Endborn / the rest: the whole world / cancel: send everyone inside out to the door",
+                com.jayptucker.heroesevolved.dungeon.DungeonAdmin.status(server)
+                        + " A dungeon can't be broken or built in, and its rooms open in order. Win this room opens the gate of the room its party"
+                        + " is in; Start it again shuts every gate; Unseal and forget it lets its blocks be broken and a new one be placed.",
+                com.jayptucker.heroesevolved.dungeon.DungeonAdmin.fighting(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
+                com.jayptucker.heroesevolved.dungeon.DungeonAdmin.STARTS));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: the sighting or duel running (whole server)",
                 (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
@@ -385,6 +393,16 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.flare.SolarFlare.begun(server), true,
                 "Start the countdown", "Jump to the last hours", "Hit now", "Replay the eruption", "Clear the flare",
                 "Jump to its last day", "A day after it hit", "Its worst (3 days on)"));
+        out.add(entry("meridian", "Relay stations and Noonday", true, (player ? target.getName().getString() : "Select a player") + " / cancel: the new world's countdown (whole server)",
+                com.jayptucker.heroesevolved.flare.FlareWatch.status(server) + " Finding the readings at Noonday starts it, for real: Find the readings does that for this player and their team."
+                        + " Go to takes them near the nearest one of the new world. Cancel stops the countdown and forgets who knew.",
+                com.jayptucker.heroesevolved.flare.FlareWatch.revealed(server), true,
+                "Go to a relay station", "Go to Noonday", "Find the readings", "Hits in a day", "Hits in a minute", "Guards stand down"));
+        out.add(entry("turning", "Turning the flare", true, (player ? target.getName().getString() : "Select a player") + " / cancel: masts, the Director and the push (whole server)",
+                com.jayptucker.heroesevolved.turning.TurningCommands.status(server) + " Start the fight takes this player to Noonday's ring by day with the masts turned. Next goes on to his next phase, his end, or the rings full."
+                        + " Cancel ends it and forgets the masts, the plan and that he was beaten.",
+                com.jayptucker.heroesevolved.turning.NoonFight.now() != null, true,
+                "Go to Guynorman", "He has a plan", "Turn the nearest mast", "Turn every mast", "Start the fight", "Next stage", "Start the push", "Stop the fight"));
         out.replaceAll(row -> com.jayptucker.heroesevolved.events.WorldEventSettings.marked(server, row));
         return List.copyOf(out);
     }
@@ -687,6 +705,7 @@ public final class AdminEvents {
                     default -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(target);
                 };
             };
+            case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
             case "hole" -> switch (variant) {
                 case 0 -> target == null ? "Select an online held player to let go."
                         : com.jayptucker.heroesevolved.endgame.hole.BlackHole.release(server, target.getUUID())
@@ -709,6 +728,25 @@ public final class AdminEvents {
                 case 6 -> com.jayptucker.heroesevolved.flare.SolarFlare.after(server, 1);
                 case 7 -> com.jayptucker.heroesevolved.flare.SolarFlare.after(server, com.jayptucker.heroesevolved.flare.FlareGeometry.SWELTER_DAYS);
                 default -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
+            };
+            case "meridian" -> switch (variant) {
+                case 0, 1 -> target == null ? "Select an online player to take there." : com.jayptucker.heroesevolved.outpost.OutpostCommands.go(target,
+                        variant == 0 ? com.jayptucker.heroesevolved.outpost.OutpostStructure.RELAY : com.jayptucker.heroesevolved.outpost.OutpostStructure.NOONDAY);
+                case 2 -> target == null ? "Select an online player to find them." : com.jayptucker.heroesevolved.outpost.OutpostCommands.found(target);
+                case 3 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, 24 * 3_600_000L);
+                case 4 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, 60_000);
+                default -> com.jayptucker.heroesevolved.outpost.OutpostCommands.standDown(server);
+            };
+            case "turning" -> switch (variant) {
+                case 1 -> com.jayptucker.heroesevolved.turning.TurningCommands.plan(server);
+                case 3 -> com.jayptucker.heroesevolved.turning.TurningCommands.masts(server);
+                case 5 -> com.jayptucker.heroesevolved.turning.NoonFight.next();
+                case 7 -> com.jayptucker.heroesevolved.turning.TurningCommands.stop();
+                default -> target == null ? "Select an online player for this." : switch (variant) {
+                    case 0 -> com.jayptucker.heroesevolved.turning.TurningCommands.visit(target);
+                    case 2 -> com.jayptucker.heroesevolved.turning.TurningCommands.mast(target);
+                    default -> com.jayptucker.heroesevolved.turning.TurningCommands.start(target, variant == 6);
+                };
             };
             case "timefields" -> {
                 if (variant == 0) com.jayptucker.heroesevolved.time.TimeSlowService.start(target, 5);
@@ -824,9 +862,12 @@ public final class AdminEvents {
             case "peter" -> com.jayptucker.heroesevolved.story.companion.PeterHome.sendHome(server);
             case "claire" -> com.jayptucker.heroesevolved.story.claire.ClaireHome.sendHome(server);
             case "flare" -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
+            case "meridian" -> com.jayptucker.heroesevolved.flare.FlareWatch.clear(server);
+            case "turning" -> com.jayptucker.heroesevolved.turning.TurningCommands.reset(server);
             case "hole" -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
             case "builds" -> "Called off " + com.jayptucker.heroesevolved.builds.BuildFalls.cancel() + " build(s) still in the sky; they come later. Any that had struck is finished.";
             case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();
+            case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.sendOut(server);
             case "timefields" -> target != null
                     ? com.jayptucker.heroesevolved.time.TimeFlow.end(target)
                             ? "Ended " + target.getName().getString() + "'s time fields; time runs on."
