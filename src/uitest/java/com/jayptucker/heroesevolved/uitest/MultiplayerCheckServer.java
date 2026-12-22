@@ -464,14 +464,16 @@ public final class MultiplayerCheckServer {
                 boolean[] under = {false};
                 String go = com.jayptucker.heroesevolved.skills.Loadout.available(p, power).stream().filter(e -> e.action().definition().id().getPath().equals("shade_go_under")).map(com.jayptucker.heroesevolved.skills.Loadout.Entry::key).findFirst().orElse(moves.get(1));
                 at(t + 40, path + " under", () -> {
+                    if (com.jayptucker.heroesevolved.shade.Under.is(p)) fail(path + " is still under after its last key was let go");
                     stage(p);
                     com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
-                    com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAction(p, go, false);
+                    line("MULTIPLAYER_CHECK " + path + " held " + go + " -> " + com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAction(p, go, false));
                 });
                 for (int i = 50; i <= 80; i += 5) at(t + i, path + " lying", () -> under[0] |= com.jayptucker.heroesevolved.shade.Under.is(p));
                 at(t + 82, path + " up", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, go));
                 at(t + 100, path + " went under", () -> {
-                    if (!under[0] || com.jayptucker.heroesevolved.shade.Under.is(p)) fail(path + " never went under and came up again");
+                    if (!under[0]) fail(path + " never went under");
+                    else if (com.jayptucker.heroesevolved.shade.Under.is(p)) fail(path + " went under and never came up again");
                     else line("MULTIPLAYER_CHECK " + path + " went under and came up again");
                     stage(p);
                 });

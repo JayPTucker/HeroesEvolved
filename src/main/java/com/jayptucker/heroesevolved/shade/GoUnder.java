@@ -126,7 +126,9 @@ public final class GoUnder {
             }
         }
 
-        private boolean held() { return Press.held(p, Move.GO_UNDER.key); }
+        /** The key that keeps them down: Follow Me Down has one of its own, and letting go of that is what brings everyone up. */
+        String key = Move.GO_UNDER.key;
+        private boolean held() { return Press.held(p, key); }
 
         @Override protected boolean tick() {
             if (Under.of(p) != under) return false;
@@ -351,8 +353,8 @@ public final class GoUnder {
     /** Follow Me Down: everyone with them goes too. */
     static boolean together(ServerPlayer p) {
         if (Under.is(p) || Casts.running(p, Go.class) != null) return false;
-        Press.down(p, Move.GO_UNDER.key);
         Go go = Casts.start(new Go(p, Press.TAP, null, null));
+        go.key = "shade_follow_me_down";
         go.friends(p, 8, 8);
         return true;
     }

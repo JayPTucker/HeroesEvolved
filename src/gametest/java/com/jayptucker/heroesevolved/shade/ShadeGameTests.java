@@ -640,6 +640,104 @@ public final class ShadeGameTests {
         });
     }
 
+    /** Follow Me Down: a friend goes under with them, and letting go of its own key brings both up, with no other key left down. */
+    @GameTest(template = "rewind_empty", batch = "shade.together", timeoutTicks = 120)
+    public static void theyGoDownAndComeUpTogether(GameTestHelper h) {
+        hour(h, NIGHT_TIME);
+        NewHero hero = hero(h, 30, "follow_me_down"), friend = new NewHero(h, NewPowers.AURORA, 5, true);
+        friend.p.setPos(hero.at(3, 2, 4));
+        hero.ally(friend);
+        String down = "shade_follow_me_down";
+        hero.check(() -> hero.ok(hero.press(down) == AbilityUseResult.SUCCESS, "It casts"));
+        hero.after(20, () -> {
+            hero.ok(Under.lying(hero.p) && Under.host(friend.p) == hero.p, "Held, they are both down there");
+            hero.release(down);
+        });
+        hero.finish(20 + COME_UP + 5, () -> {
+            boolean up = !Under.is(hero.p) && !Under.is(friend.p), beside = friend.p.distanceTo(hero.p) < 4, left = com.jayptucker.heroesevolved.newpower.Press.held(hero.p, UNDER);
+            friend.clean();
+            hero.ok(up && beside, "Let go, they both come up, side by side");
+            hero.ok(!left, "Go Under's key was never down");
+        });
+    }
+
+    /** Go On Ahead: the body stands where it was while the shadow goes where its client steers it; pressed again, they are there. */
+    @GameTest(template = "rewind_empty", batch = "shade.ahead", timeoutTicks = 100)
+    public static void theShadowGoesOnAheadAndTheyFollow(GameTestHelper h) {
+        hour(h, NIGHT_TIME);
+        NewHero hero = hero(h, 8, "go_on_ahead");
+        String ahead = "shade_go_on_ahead";
+        Vec3 stood = hero.p.position(), there = stood.add(2, 0, 3);
+        hero.check(() -> tap(hero, ahead));
+        hero.after(4, () -> {
+            hero.ok(Scout.out(hero.p) && hero.p.position().distanceTo(stood) < .1, "It goes, they stay");
+            Scout.crawl(hero.p, stood.add(30, 0, 0), net.minecraft.core.Direction.UP.get3DDataValue());
+            Scout.crawl(hero.p, there, net.minecraft.core.Direction.UP.get3DDataValue());
+        });
+        hero.after(8, () -> { hero.ready(); tap(hero, ahead); });
+        hero.finish(14, () -> hero.ok(!Scout.out(hero.p) && hero.p.position().distanceTo(there) < 1.2, "Pressed again they are where it was, and never thirty blocks off: " + hero.p.position().subtract(stood)));
+    }
+
+    // ---- The Supers
+
+    private static void cast(NewHero hero, String mechanic) {
+        hero.ok(com.jayptucker.heroesevolved.combat.Ultimates.cast(new com.jayptucker.heroesevolved.ability.AbilityUseContext(hero.p, NewPowers.SHADE, 5, false), mechanic), mechanic + " starts");
+    }
+
+    /** Falls First: nothing is hurt while the shadows fall; the bodies follow, and the lights are left as they were. */
+    @GameTest(template = "rewind_empty", batch = "shade.falls_first", timeoutTicks = 160)
+    public static void theirShadowsFallAndThenTheyDo(GameTestHelper h) {
+        hour(h, NIGHT_TIME);
+        NewHero hero = hero(h, 15);
+        Pillager foe = hero.foe(0, 5, true);
+        hero.look(Casts.centre(foe));
+        hero.check(() -> cast(hero, "shade_falls_first"));
+        hero.after(FALLS_SHADOWS + 2, () -> hero.ok(hurt(foe) == 0, "The shadow falls first, and nobody is hurt yet"));
+        hero.finish(FALLS_BODIES + 24, () -> hero.ok(hurt(foe) >= 10 && !hero.p.isInvisible(), "Then the body does, and they can be seen again: " + hurt(foe)));
+    }
+
+    /** Cupped Hands: nothing reaches a friend inside, and what was caught is thrown back when they open. */
+    @GameTest(template = "rewind_empty", batch = "shade.cupped", timeoutTicks = 300)
+    public static void nothingGetsIntoCuppedHands(GameTestHelper h) {
+        hour(h, NIGHT_TIME);
+        NewHero hero = hero(h, 15), friend = new NewHero(h, NewPowers.AURORA, 5, true);
+        friend.p.setPos(hero.at(5, 2, 4));
+        hero.ally(friend);
+        Pillager foe = hero.foe(0, 9, true);
+        hero.check(() -> cast(hero, "shade_cupped_hands"));
+        hero.after(HANDS_UP_AT + 6, () -> {
+            friend.p.hurt(friend.p.damageSources().mobAttack(foe), 8);
+            hero.p.hurt(hero.p.damageSources().mobAttack(foe), 8);
+            hero.ok(friend.p.getHealth() == friend.p.getMaxHealth() && hero.p.getHealth() == hero.p.getMaxHealth(), "Inside, nobody is hurt");
+            hero.ok(hurt(foe) == 0, "and nothing is thrown back yet");
+        });
+        hero.finish(HANDS_TICKS + 4, () -> {
+            friend.clean();
+            hero.ok(hurt(foe) >= 8, "Opened, they throw it back: " + hurt(foe));
+        });
+    }
+
+    /** Good Night: friends are mended and rid of what ails them; foes sleep until something touches them, and only that one wakes. */
+    @GameTest(template = "rewind_empty", batch = "shade.good_night", timeoutTicks = 200)
+    public static void foesSleepUntilTheyAreTouched(GameTestHelper h) {
+        hour(h, NIGHT_TIME);
+        NewHero hero = hero(h, 15), friend = new NewHero(h, NewPowers.AURORA, 5, true);
+        friend.p.setPos(hero.at(5, 2, 4));
+        hero.ally(friend);
+        friend.p.setHealth(6);
+        friend.p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 600));
+        Pillager touched = hero.foe(-2, 6, false), left = hero.foe(2, 6, false);
+        hero.check(() -> cast(hero, "shade_good_night"));
+        hero.after(NIGHT_FALLS + 8, () -> {
+            boolean mended = friend.p.getHealth() > 8 && !friend.p.hasEffect(net.minecraft.world.effect.MobEffects.POISON);
+            friend.clean();
+            hero.ok(mended, "A friend wakes mended, with nothing wrong with them");
+            hero.ok(com.jayptucker.heroesevolved.newpower.Captives.bound(touched) && com.jayptucker.heroesevolved.newpower.Captives.bound(left), "Both foes are asleep on their feet");
+            touched.hurt(touched.damageSources().generic(), 1);
+        });
+        hero.finish(NIGHT_FALLS + 24, () -> hero.ok(!com.jayptucker.heroesevolved.newpower.Captives.bound(touched) && com.jayptucker.heroesevolved.newpower.Captives.bound(left), "Touched, that one wakes; the other sleeps on"));
+    }
+
     /** Stand Still hides them in the dark until they move; Soft Step and Night Eyes ask nothing. */
     @GameTest(template = "rewind_empty", batch = "shade.still", timeoutTicks = 160)
     public static void stillInTheDarkNobodySeesThem(GameTestHelper h) {
