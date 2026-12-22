@@ -265,9 +265,11 @@ final class ShadeShapes {
         private static final double STEP = .25, WIDE = .4;
         private final Canvas c;
         final Vec3 foot, along, across;
-        private final double slope;
+        private final double slope, most;
         private final java.util.Map<Integer, double[]> columns = new java.util.HashMap<>();
-        Fallen(Canvas c, Vec3 foot, Vec3 along, double slope) { this.c = c; this.foot = foot; this.along = along; across = new Vec3(-along.z, 0, along.x); this.slope = Math.max(.05, slope); }
+        Fallen(Canvas c, Vec3 foot, Vec3 along, double slope) { this(c, foot, along, slope, 17); }
+        /** {@code most}: no part of it lies further out than this. */
+        Fallen(Canvas c, Vec3 foot, Vec3 along, double slope, double most) { this.c = c; this.most = most; this.foot = foot; this.along = along; across = new Vec3(-along.z, 0, along.x); this.slope = Math.max(.05, slope); }
 
         /** Pieces of this column, five numbers each: from v, to v, distance out, height, and whether it climbs (1) or lies (0). */
         private double[] column(int i) {
@@ -276,7 +278,7 @@ final class ShadeShapes {
             double u = i * WIDE, y = 0, from = 0, d = 0;
             double x0 = foot.x + across.x * u, z0 = foot.z + across.z * u;
             double lay = 0;
-            for (; d < 17 && n < 11; d += STEP) {
+            for (; d < most && n < 11; d += STEP) {
                 double x = x0 + along.x * (d + STEP * .5), z = z0 + along.z * (d + STEP * .5), g = height(c.level, x, foot.y + y + .05, z);
                 if (Double.isNaN(g)) {
                     BlockPos at = BlockPos.containing(x, foot.y + y + .5, z);

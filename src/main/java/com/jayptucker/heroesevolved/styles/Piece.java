@@ -970,12 +970,12 @@ public enum Piece {
     WW_SWORD_OUT(40), WW_SWORD_BACK(30), WW_HEAVY(20), WW_REND(26), WW_WORLDCUT(34), WW_TURN(16), WW_PLANT(26), WW_CAGE(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CAGE_SLAMS + 24), WW_SELF(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OLD_SELF_TICKS + 20), WW_SELF_HIT(24),
     WW_ULT_DOORS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.DOORS_END + 24), WW_ULT_OTHER(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OTHER_SIDE_TICKS + 20), WW_ULT_CROSSROADS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CROSSROADS_TICKS),
     // Shade (shade/*, drawn by ShadeArt), the same way. What it has done to a body is sent on its own (ShadeMarkPayload).
-    SHADE_SHORT(18), SHADE_TOUCH(12), SHADE_HOLE(16), SHADE_HOME(90), SHADE_FALL(16), SHADE_SLIP(60), SHADE_ROAD(120), SHADE_SWING(14), SHADE_RISE(20), SHADE_TRIP(22),
-    SHADE_HAND(34), SHADE_SHUT(14), SHADE_WAIT(80), SHADE_SHOULDER(24), SHADE_BURST(22), SHADE_GRIP(400), SHADE_ARM(200), SHADE_PULL(200), SHADE_EYES(60), SHADE_SPAT(24),
-    SHADE_SNARE(com.jayptucker.heroesevolved.shade.ShadeGeometry.SNARE + 10), SHADE_PALM(36), SHADE_COVER(26), SHADE_DUSK(24), SHADE_TAKE(20), SHADE_SET(640), SHADE_THROWN(30), SHADE_FLARE(16),
-    SHADE_CROC(com.jayptucker.heroesevolved.shade.ShadeGeometry.CROC_GROWS + 30), SHADE_BITE(com.jayptucker.heroesevolved.shade.ShadeGeometry.CROC_GONE), SHADE_STAG(com.jayptucker.heroesevolved.shade.ShadeGeometry.STAG_TICKS + 14), SHADE_SHELL(com.jayptucker.heroesevolved.shade.ShadeGeometry.SHELL_TICKS + 12), SHADE_HERON(22),
-    SHADE_PUNCH(12), SHADE_DUCK(14), SHADE_UPPERCUT(18), SHADE_KNEES(26), SHADE_STANDS(com.jayptucker.heroesevolved.shade.ShadeGeometry.STANDS_UP + 6), SHADE_THROUGH(12), SHADE_RUNS(24), SHADE_CAUGHT(20),
-    SHADE_SHEET(26), SHADE_MOTHS(60), SHADE_PUPPETS(44), SHADE_LOW_SUN(com.jayptucker.heroesevolved.shade.ShadeGeometry.LOW_SUN_HEAP + 22), SHADE_DRAGGED(24), SHADE_CUT(36), SHADE_LOOSE_HIT(14),
+    SHADE_SHORT(18), SHADE_TOUCH(32), SHADE_HOLE(16), SHADE_HOME(90), SHADE_FALL(16), SHADE_SLIP(60), SHADE_ROAD(120), SHADE_SWING(34), SHADE_RISE(20), SHADE_TRIP(22),
+    SHADE_HAND(34), SHADE_SHUT(16), SHADE_WAIT(80), SHADE_SHOULDER(26), SHADE_BURST(24), SHADE_GRIP(400), SHADE_ARM(200), SHADE_PULL(200), SHADE_EYES(60), SHADE_SPAT(34),
+    SHADE_SNARE(com.jayptucker.heroesevolved.shade.ShadeGeometry.SNARE + 10), SHADE_PALM(90), SHADE_COVER(28), SHADE_DUSK(24), SHADE_TAKE(20), SHADE_SET(640), SHADE_THROWN(30), SHADE_FLARE(16),
+    SHADE_CROC(com.jayptucker.heroesevolved.shade.ShadeGeometry.CROC_GROWS + 30), SHADE_BITE(com.jayptucker.heroesevolved.shade.ShadeGeometry.CROC_GONE + 6), SHADE_STAG(com.jayptucker.heroesevolved.shade.ShadeGeometry.STAG_TICKS + 14), SHADE_SHELL(com.jayptucker.heroesevolved.shade.ShadeGeometry.SHELL_TICKS + 12), SHADE_HERON(22),
+    SHADE_PUNCH(36), SHADE_DUCK(14), SHADE_UPPERCUT(20), SHADE_KNEES(26), SHADE_STANDS(com.jayptucker.heroesevolved.shade.ShadeGeometry.STANDS_UP + 6), SHADE_THROUGH(34), SHADE_RUNS(34), SHADE_CAUGHT(20),
+    SHADE_SHEET(26), SHADE_MOTHS(60), SHADE_PUPPETS(44), SHADE_LOW_SUN(com.jayptucker.heroesevolved.shade.ShadeGeometry.LOW_SUN_HEAP + 22), SHADE_DRAGGED(24), SHADE_CUT(36), SHADE_LOOSE_HIT(34),
     SHADE_ULT_FALLS(com.jayptucker.heroesevolved.shade.ShadeGeometry.FALLS_BODIES + 18), SHADE_FALLS_DOWN(40), SHADE_ULT_HANDS(com.jayptucker.heroesevolved.shade.ShadeGeometry.HANDS_TICKS + 24), SHADE_THROWN_BACK(26), SHADE_ULT_NIGHT(com.jayptucker.heroesevolved.shade.ShadeGeometry.NIGHT_TICKS),
     /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
     CAST_OVER(2);

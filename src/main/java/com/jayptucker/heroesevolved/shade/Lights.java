@@ -76,6 +76,9 @@ public final class Lights {
         return light == null ? own : light.now == 0 ? 0 : Math.max(own, light.now);
     }
 
+    /** This client knows of none. */
+    public static boolean none() { return CLIENT.isEmpty(); }
+
     /** Every one this side knows in {@code level}. */
     public static List<Held> all(Level level) {
         Map<Long, Held> held = level.isClientSide ? CLIENT : SERVER.get(level.dimension());

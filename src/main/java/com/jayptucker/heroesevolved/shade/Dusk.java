@@ -48,6 +48,8 @@ public final class Dusk {
 
     private Dusk() {}
 
+    /** This client knows of none. */
+    public static boolean none() { return CLIENT.isEmpty(); }
     public static boolean any() { return !SERVER.isEmpty(); }
 
     public static @Nullable Patch at(Level level, Vec3 point) {

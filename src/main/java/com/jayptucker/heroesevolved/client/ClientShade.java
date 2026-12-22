@@ -274,6 +274,9 @@ public final class ClientShade {
         try { draw.run(); } finally { drawing = was; }
     }
 
+    /** A body is being drawn for its outline, or in place of the one that was hidden. */
+    public static boolean drawing() { return drawing; }
+
     /** Not to be seen at all: lying flat (their shadow is drawn), or standing quite still in the dark, to everyone else. */
     public static boolean hidden(Entity body) { return Under.lying(body); }
 
