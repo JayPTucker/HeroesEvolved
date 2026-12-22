@@ -390,13 +390,13 @@ public final class NewPowersPreview {
         s.add(new Scene("c01-tendril", mid).set(p -> foe(p, 0, 7, false)).tap(tendril).at(40, p -> OvergrowthPreviewLink.age(p, grown)).at(70, p -> OvergrowthPreviewLink.age(p, ripe)).tap(110, spring).shoot(2, 5, 8, 12, 30, 60, 105, 111, 113, 116, 122));
         s.add(new Scene("c02-tendril-first", FIRST).hud().set(p -> foe(p, 0, 7, false)).tap(tendril).at(30, p -> OvergrowthPreviewLink.age(p, ripe)).shoot(3, 6, 10, 24, 60));
         s.add(new Scene("c03-snare", mid).set(p -> look(p, 0, 0, 5)).at(-1, crouch).tap(tendril).at(3, rise).at(24, p -> foe(p, 0, 5, false)).shoot(6, 16, 22, 28, 34, 60));
-        s.add(new Scene("c04-coil", up).set(p -> { for (int y = 0; y < 7; y++) for (int x = -1; x < 2; x++) block(p, x, y, 11, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()); look(p, 0, 6.4, 11); }).at(-3, p -> Casts.launch(p, new Vec3(0, .55, 0))).tap(tendril).shoot(3, 6, 9, 14, 20, 26));
+        s.add(new Scene("c04-coil", up).set(p -> { for (int y = 0; y < 7; y++) for (int x = -1; x < 2; x++) block(p, x, y, 11, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()); look(p, 0, 4.3, 11); }).at(-3, p -> Casts.launch(p, new Vec3(0, .55, 0))).tap(tendril).shoot(3, 6, 9, 14, 20, 26));
         s.add(new Scene("c05-knot", mid).with(20, "overgrowth_knot").set(p -> { foe(p, -2, 6, false); foe(p, 2, 6, false); look(p, -2, 1, 6); }).tap(tendril).at(18, p -> { CooldownService.clearAll(p); look(p, 2, 1, 6); }).tap(20, tendril).at(40, p -> CooldownService.clearAll(p)).tap(42, "overgrowth_knot").shoot(36, 45, 50, 56, 66));
         // Spring
         s.add(new Scene("d01-spring", Lens.still(-7, 3, 2, 0, 1.2, 3.6)).set(p -> { foe(p, 0, 4, false); foe(p, 3, 6, false); ACTORS.forEach(a -> OvergrowthPreviewLink.burr(p, (LivingEntity) a)); }).at(-4, p -> OvergrowthPreviewLink.age(p, grown)).tap(spring).shoot(3, 6, 10, 16, 24));
         s.add(new Scene("d02-pick-all", Lens.still(-8, 3.4, 3, 0, 1.4, 5)).with(12).set(p -> { foe(p, -2, 6, false); foe(p, 1.5, 7, false); foe(p, 0, 9, false); ACTORS.forEach(a -> OvergrowthPreviewLink.burr(p, (LivingEntity) a)); }).at(-4, p -> OvergrowthPreviewLink.age(p, ripe)).tap(10, spring).shoot(8, 12, 14, 17, 22, 30));
         s.add(new Scene("d03-spring-first", FIRST).hud().with(12).set(p -> { foe(p, -2, 6, false); foe(p, 1.5, 7, false); ACTORS.forEach(a -> OvergrowthPreviewLink.burr(p, (LivingEntity) a)); }).at(-4, p -> OvergrowthPreviewLink.age(p, ripe)).tap(10, spring).shoot(8, 12, 14, 17, 24));
-        s.add(new Scene("d04-stomp", Lens.still(-5, 2.2, 2, 0, 1.1, 1.4)).set(p -> { foe(p, 1, 2.4, false); ACTORS.forEach(a -> OvergrowthPreviewLink.burr(p, (LivingEntity) a)); }).at(-6, p -> Casts.launch(p, new Vec3(0, .8, 0))).tap(3, spring).shoot(3, 5, 7, 9, 12, 16));
+        s.add(new Scene("d04-stomp", Lens.still(-5.5, 2.4, 2, 0, 1.6, 1.4)).set(p -> { foe(p, 1, 2.4, false); ACTORS.forEach(a -> OvergrowthPreviewLink.burr(p, (LivingEntity) a)); }).at(-5, p -> Casts.launch(p, new Vec3(0, .52, 0))).tap(3, spring).shoot(3, 5, 7, 9, 12, 16));
         // Hedge
         s.add(new Scene("e01-hedge", mid).set(p -> { foe(p, .6, 9, false); look(p, 0, .4, 5); }).tap(hedge).at(50, p -> OvergrowthPreviewLink.age(p, grown)).at(90, p -> OvergrowthPreviewLink.age(p, ripe)).tap(130, spring).shoot(3, 7, 14, 40, 75, 125, 132, 135, 139));
         s.add(new Scene("e02-hedge-night", up).time(NIGHT).with(20).set(p -> look(p, 0, .4, 6)).tap(hedge).at(10, p -> OvergrowthPreviewLink.age(p, ripe)).shoot(50));
@@ -409,7 +409,7 @@ public final class NewPowersPreview {
         s.add(new Scene("f01-tree", up).set(p -> look(p, 0, 0, 7)).tap(tree).at(50, p -> OvergrowthPreviewLink.age(p, grown)).at(90, p -> OvergrowthPreviewLink.age(p, ripe)).at(110, p -> foe(p, 1, 8, false)).tap(140, spring).shoot(3, 7, 14, 45, 75, 130, 144, 149, 153, 160));
         s.add(new Scene("f02-tree-night", up).time(NIGHT).set(p -> look(p, 0, 0, 7)).tap(tree).at(10, p -> OvergrowthPreviewLink.age(p, ripe)).shoot(60));
         s.add(new Scene("f03-tree-first", FIRST).hud().set(p -> look(p, 0, 0, 7)).tap(tree).at(40, p -> OvergrowthPreviewLink.age(p, ripe)).shoot(4, 10, 30, 80));
-        s.add(new Scene("f04-lift", up).hold(tree, 30).shoot(4, 12, 18, 24, 34, 44));
+        s.add(new Scene("f04-lift", Lens.still(-15, 6, 5, 0, 5.5, 0)).hold(tree, 30).shoot(4, 12, 18, 24, 34, 44));
         s.add(new Scene("f05-timber", up).with(25, "overgrowth_timber").set(p -> { OvergrowthPreviewLink.tree(p, anchor.add(2, 0, 2)); foe(p, 2, 10, false); look(p, 2, 1, 10); }).at(-6, p -> OvergrowthPreviewLink.age(p, ripe)).tap(8, spring).shoot(6, 12, 18, 23, 26, 30, 44));
         s.add(new Scene("f06-hollow", Lens.still(-4, 2.2, 3, 0, 1.3, 0)).at(-1, crouch).tap(tree).at(3, rise).shoot(6, 14, 40, 104, 112));
         // Gone Wild

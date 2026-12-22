@@ -161,7 +161,7 @@ final class OvergrowthShapes {
         if (c.solid()) {
             Vec3[] b = across(n);
             // A cup and never a plate: the petals stand up out of the middle, and only their ends turn out.
-            float th = .14F + .74F * open, lip = th + .62F * open, size = r * (.45F + .55F * open);
+            float th = .12F + .5F * open, lip = th + .46F * open, size = r * (.45F + .55F * open);
             float[] in = own(c, PINK), out = own(c, PINK_L);
             for (int i = 0; i < 5; i++) {
                 double a = i * TWO_PI / 5 + seed;
@@ -458,7 +458,8 @@ final class OvergrowthShapes {
         if (c.solid()) {
             // The shade inside it, never a shape of its own; then leaf over leaf, the light ones on top.
             float[] low = times(col, .56F), high = col == LEAF ? mix(LEAF, LEAF_L, .5F) : times(col, 1.2F);
-            mass(c, at, r * .66F * k * smooth(0, .6F, keep), seed, own(c, mix(times(col, .86F), ash, dead)), own(c, mix(low, ash, dead)));
+            // It goes before the leaves do: a bare lump is never left hanging on a withering bough.
+            mass(c, at, r * .66F * k * smooth(.1F, .9F, keep) * (1 - .85F * smooth(0, .6F, dead)), seed, own(c, mix(times(col, .86F), ash, dead)), own(c, mix(low, ash, dead)));
             n = Math.max(9, Math.round(n * 2.2F * Math.max(.34F, detail)));
             float more = detail < .6F ? 1.35F : 1;
             for (int i = 0; i < n; i++) {
@@ -540,15 +541,21 @@ final class OvergrowthShapes {
 
     /** Staves of living wood that come up in a ring and close over what they stand round: {@code g} how tall, {@code k} 0 (lying open like petals) to 1 (shut). */
     static void staves(Canvas c, Vec3 p, float g, float k, int n, float r0, float h, float fat, float bark, float dead, float bloom, int seed) {
+        // An old trunk: wide at the foot, straight, twisted as it goes up, no two staves alike, and wood right to its broken top.
         for (int i = 0; i < n; i++) {
-            double a = i * TWO_PI / n + .2 + seed;
-            Vec3 d = new Vec3(Math.cos(a), 0, Math.sin(a));
-            float f = (1 - k) * 1.15F;
-            Path path = Path.through(p.add(d.scale(r0 * .95)).add(0, -.05, 0), p.add(d.scale(r0 * 1.12 + f * .25)).add(0, h * .3 * (1 - .1 * f), 0), p.add(d.scale(r0 * .98 + f * .85)).add(0, h * .62 * (1 - .25 * f), 0),
-                    p.add(d.scale(r0 * .6 + f * 1.55)).add(0, h * .9 * (1 - .45 * f), 0), p.add(d.scale(r0 * .12 + f * 2)).add(0, h * (1 - .68 * f), 0));
-            stem().r(fat).tip(.55F).fat(.8F).bark(bark).curl((1 - g) * .8F * (1 - dead)).leaves(.8F, .3F).seed(i + seed).step(.2F).dead(dead).blooms(bloom, .18F, .35F + .12F * (i % 3), .7F).draw(c, path, path.length * unit(g));
+            float f = (1 - k) * 1.15F, h1 = hash(seed + 41, i), h2 = hash(seed + 42, i);
+            double a = i * TWO_PI / n + .2 + seed, w = .62 * k, r1 = r0 * (.95 + .1 * h1);
+            Path path = Path.through(stave(p, a, r1 * 1.32, -.05), stave(p, a + w * .1, r1 * 1.05 + f * .18, h * .16), stave(p, a + w * .42, r1 * .96 + f * .55, h * .45 * (1 - .15 * f)),
+                    stave(p, a + w * .75, r1 * .86 + f * 1.3, h * .75 * (1 - .36 * f)), stave(p, a + w, r1 * .52 + f * 1.75, h * (.92 + .16 * h2) * (1 - .66 * f)));
+            stem().r(fat * (.84F + .34F * h2)).tip(.6F).fat(mixN(.22F, .8F, Math.max(1 - unit(g), 1 - k))).bark(bark).curl((1 - g) * .8F * (1 - dead)).leaves(.8F, .3F).seed(i + seed).step(.2F).dead(dead).blooms(bloom, .18F, .35F + .12F * (i % 3), .7F).draw(c, path, path.length * unit(g));
+            if (i % 2 == 0 && detail > .6F) {
+                Path root = Path.through(stave(p, a, r1 * 1.05, .5), stave(p, a - .1, r1 * 1.5, .16), stave(p, a - .28, r1 * (1.9 + .5 * h1), -.05));
+                stem().r(fat * .62F).tip(.22F).fat(.35F).bark(bark).seed(i).step(.2F).dead(dead).draw(c, root, root.length * smooth(.3F, 1, g));
+            }
         }
     }
+
+    private static Vec3 stave(Vec3 p, double a, double r, double y) { return p.add(Math.cos(a) * r, y, Math.sin(a) * r); }
 
     // ---- The ground answering
 

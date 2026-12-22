@@ -310,7 +310,7 @@ final class OvergrowthPlants {
                 float near = 1 - smooth(f.near, f.wide, (float) v.length());
                 if (near > 0) { at = at.add(way.scale((v.dot(way) >= 0 ? 1 : -1) * near * 1.1)); k *= 1 - .5F * near; }
             }
-            clump(c, sink.apply(at), (j == rows - 1 ? .46F : .56F) * (.9F + .25F * hash(id, 3)), k, id, 9, 1 - dead, 0, dead, LEAF, ash(g));
+            clump(c, sink == null ? at : sink.apply(at), (j == rows - 1 ? .46F : .56F) * (.9F + .25F * hash(id, 3)), k, id, 9, 1 - dead, 0, dead, LEAF, ash(g));
         }
     }
     private static Bloom[] blooms(float open, int seed, float size, float... at) {
@@ -649,6 +649,16 @@ final class OvergrowthPlants {
         // From inside, in your own eyes, they stand a little farther back.
         boolean in = ConjureArt.self(Minecraft.getInstance().player) && g.on() == Minecraft.getInstance().player;
         staves(c, o, out * (1 - .85F * smooth(.35F, 1, k)), shut, 9, in ? .95F : .76F, (float) GrowthGeometry.HOLLOW_HIGH - .1F, in ? .2F : .27F, smooth(0, 12, lived), smooth(.3F, .9F, k), smooth(70, 90, lived) * (1 - dead(g, p)), g.seed() % 7);
+        // A small live crown out of the top of it, so it is a tree somebody is inside and not a shell.
+        Vec3 neck = up(o, GrowthGeometry.HOLLOW_HIGH - .3);
+        for (int i = 0; i < 5; i++) {
+            double q = i * 2.4 + g.seed(), l = .75 + .2 * (i % 3);
+            float grow = smooth(6 + i, 15 + i, lived) * (1 - smooth(0, .35F, k));
+            if (grow <= .02F) continue;
+            Path b = Path.through(up(neck, -.2), neck.add(Math.cos(q) * l * .4, .3, Math.sin(q) * l * .4), neck.add(Math.cos(q) * l, .45 + .1 * i, Math.sin(q) * l));
+            stem().r(.1F).tip(.35F).fat(.4F).seed(i).step(.2F).draw(c, b, b.length * grow);
+            clump(c, b.at(b.length * grow), .62F, smooth(.4F, 1, grow), i * 3 + g.seed() % 97, 10, 1, smooth(70, 90, lived), 0, LEAF, ash(g));
+        }
         if (lived < 14) soil(c, o, lived, 14, 3, 1.2F);
     }
 

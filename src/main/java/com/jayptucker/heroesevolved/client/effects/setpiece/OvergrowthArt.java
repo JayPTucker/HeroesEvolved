@@ -336,7 +336,8 @@ final class OvergrowthArt {
         float k = t < falls ? (float) Math.pow(t / falls, 2.7) : 1, bump = t > falls ? .05F * Math.abs(sin((t - falls) * .7F)) * (float) Math.exp(-(t - falls) * .25F) : 0, gone = smooth(falls + 18, 56, t);
         double pitch = Math.atan2(grounded(c, a.target()).y - root.y, len), angle = (Math.PI / 2 - .07 - pitch) * k - bump, high = mixN((float) (len * .52), (float) (len - 1.2), easeOut(t / (falls * .7F)));
         float thick = a.scale(), dead = smooth(falls + 8, falls + 26, t);
-        wood().size(high, high, thick, Math.max(1.5, thick * 3.2)).seed(5).boughs(8, 13).bloom(1 - smooth(falls, falls + 5, t)).keep(1 - .5F * smooth(falls, falls + 5, t) - .5F * smooth(falls + 8, falls + 24, t)).dead(dead)
+        // The same tree that stood there: its own boughs, its own crown.
+        wood().size(high, high, thick, Math.max(1.2, (a.seed() >> 20 & 255) / 10.0)).seed((a.seed() >> 8 & 0xFFF) % 971).bloom(1 - smooth(falls, falls + 5, t)).keep(1 - .5F * smooth(falls, falls + 5, t) - .5F * smooth(falls + 8, falls + 24, t)).dead(dead)
                 .by(gone > 0 ? v -> { Vec3 q = tipped(root.add(0, .2, 0), dir, angle).apply(v); return new Vec3(q.x, q.y - .9 * gone, q.z); } : tipped(root.add(0, .2, 0), dir, angle)).draw(c, root);
         soil(c, root, t - 1, 16, 9, 1.8F);
         if (t < falls) return;

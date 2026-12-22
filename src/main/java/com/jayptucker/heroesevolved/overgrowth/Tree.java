@@ -122,7 +122,9 @@ public final class Tree extends Plant {
         Vec3 dir = way.lengthSqr() < .5 ? StyleHits.level(aim.by()) : way.normalize();
         double long_ = Math.min(TIMBER_LONG, Math.max(5, high() * 2)) * (stage() == 2 ? 1 : .7);
         Vec3 end = root.add(dir.scale(long_));
-        show(p, Piece.OG_TIMBER, root, ground(p, end.add(0, 2, 0)), Math.max(.4, trunk(growth, size)), null, TIMBER_FALLS);
+        show(p, Piece.OG_TIMBER, root, ground(p, end.add(0, 2, 0)), Math.max(.4, trunk(growth, size)), null, TIMBER_FALLS | seed << 8 | (int) Math.min(255, crown(growth, size) * 10) << 20);
+        // What comes down is the tree itself, so nothing is left standing to go brown.
+        wither(com.jayptucker.heroesevolved.network.PlantPayload.QUIET);
         sound(p, root, SoundEvents.WOOD_BREAK, 1.6F, .4F);
         later(p, TIMBER_FALLS, () -> {
             Set<LivingEntity> hit = new HashSet<>();
