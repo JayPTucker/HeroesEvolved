@@ -66,6 +66,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 - **The great ones lay their own ground.** Everything Goes, Handful, Good Soil and Ashfall cover hundreds of blocks from
   numbers both sides already have (`EntropyGeometry.fanAt`, `.hand`), so the client lays them (`ClientAgedBlocks.lay`)
   and no list is sent.
+- **A border that goes with someone is painted on the ground too** (`ClientAgedBlocks.ring`, look `RIM`: Nothing Lands). It
+  keeps only the blocks the edge is on, takes on and lets go of blocks as its bearer walks, and paints them all every
+  tick (about 150). It was a curtain of falling sand first: three rounds of making it thicker only made a bead curtain
+  out of it. When an effect in the air looks thin, ask what surface it could be on before adding more of it.
 
 ## How their body moves
 
