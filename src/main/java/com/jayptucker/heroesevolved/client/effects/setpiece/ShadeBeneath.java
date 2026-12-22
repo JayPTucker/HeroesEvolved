@@ -24,6 +24,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.ShadeShapes.*;
@@ -96,6 +97,7 @@ final class ShadeBeneath {
         if (c.camera().subtract(spot).dot(n) > -.12) return;
         Vec3 u = face.getAxis() == Direction.Axis.Y ? new Vec3(1, 0, 0) : new Vec3(-n.z, 0, n.x), v = n.cross(u);
         RenderSystem.disableBlend();
+        RenderSystem.disableCull();
         RenderSystem.depthMask(false);
         RenderSystem.disableDepthTest();
         RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
@@ -154,35 +156,68 @@ final class ShadeBeneath {
         return out;
     }
 
+    private static final int WIDE = FAR * 2 + 3;
+    /** The spots of the ceiling as they are this frame: 0 open, 1 light, 2 something standing on it; how high; and what colour. */
+    private static final byte[] IS = new byte[WIDE * WIDE];
+    private static final double[] HIGH_AT = new double[WIDE * WIDE];
+    private static final float[][] COL = new float[WIDE * WIDE][3];
+    private static final double[] AROUND = new double[16];
+
     private static void ceiling(Canvas c, LocalPlayer self, Vec3 spot, Direction face, Vec3 u, Vec3 v, Vec3 n) {
         boolean up = face == Direction.UP;
         float[] base = Shadows.day(c.level) ? DAY : LAMP;
         List<Hole> holes = up ? holes(c, spot) : List.of();
         List<double[]> cut = new ArrayList<>();
-        for (int i = -FAR; i <= FAR; i++) for (int j = -FAR; j <= FAR; j++) {
-            double far = Math.hypot(i, j);
-            if (far > FAR + .5) continue;
-            Vec3 mid = cell(c.level, spot, face, i, j);
+        // The ways the spots are counted (see cell), and the corner they are counted from.
+        Vec3 g = face.getAxis() == Direction.Axis.X ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0), h = face.getAxis() == Direction.Axis.Z ? new Vec3(0, 1, 0) : new Vec3(0, 0, 1), near = cell(c.level, spot, face, -FAR - 1, -FAR - 1).subtract(spot);
+        for (int i = 0; i < WIDE; i++) for (int j = 0; j < WIDE; j++) {
+            int at = i * WIDE + j;
+            Vec3 mid = cell(c.level, spot, face, i - FAR - 1, j - FAR - 1);
             boolean wall = up && Double.isNaN(height(c.level, mid.x, spot.y + .05, mid.z));
             long known = CELLS.get(BlockPos.asLong(Mth.floor(mid.x), Mth.floor(mid.y), Mth.floor(mid.z)));
-            if (known < 0 && !wall) continue;
+            IS[at] = (byte) (wall ? 2 : known < 0 ? 0 : 1);
+            HIGH_AT[at] = mid.subtract(spot).dot(n);
             // Whatever stands on the ground is a dark footprint in it: nothing to come up through.
-            float tile = .92F + .1F * Canvas.hash(Mth.floor(mid.x) * 31 + Mth.floor(mid.y) * 7 + 7, Mth.floor(mid.z) * 17 + 3), fade = .8F * (float) smooth(4, FAR * .8, far);
-            float[] col = wall || known == 0 ? WALL : Canvas.mix(new float[]{base[0] * tile, base[1] * tile, base[2] * tile}, new float[]{DEEP[0] * .75F, DEEP[1] * .75F, DEEP[2] * .75F}, fade);
-            if (!up) {
-                Vec3 a = u.scale(.5), b = v.scale(.5), m = mid;
-                quad(c, m.subtract(a).subtract(b), m.add(a).subtract(b), m.add(a).add(b), m.subtract(a).add(b), col, 1, 1, 1, 1);
+            float tile = .96F + .06F * Canvas.hash(Mth.floor(mid.x) * 31 + Mth.floor(mid.y) * 7 + 7, Mth.floor(mid.z) * 17 + 3), fade = .85F * (float) smooth(2.5, FAR * .85, mid.distanceTo(spot));
+            for (int k = 0; k < 3; k++) COL[at][k] = wall || known == 0 ? WALL[k] : Mth.lerp(fade, base[k] * tile, DEEP[k] * .75F);
+        }
+        // From the middle of one spot to the middle of the next: the light fades smoothly, and its edge cuts the corners.
+        for (int i = 0; i < WIDE - 1; i++) for (int j = 0; j < WIDE - 1; j++) {
+            if (Math.hypot(i - FAR - .5, j - FAR - .5) > FAR + .6) continue;
+            int a = i * WIDE + j, b = a + WIDE, d = a + 1, e = b + 1;
+            int[] at = {a, b, e, d};
+            int lit = 0;
+            double lo = 1e9, hi = -1e9;
+            for (int k : at) { if (IS[k] != 0) lit++; lo = Math.min(lo, HIGH_AT[k]); hi = Math.max(hi, HIGH_AT[k]); }
+            if (lit == 0) continue;
+            double x0 = near.dot(g) + i, z0 = near.dot(h) + j;
+            if (hi - lo > .6) {
+                // A step in the ground: each corner keeps to its own height.
+                for (int k = 0; k < 4; k++) if (IS[at[k]] != 0) {
+                    double qx = k == 1 || k == 2 ? .5 : 0, qz = k > 1 ? .5 : 0;
+                    piece(c, spot, g, h, n, new double[]{x0 + qx, z0 + qz, x0 + (qx + .5), z0 + qz, x0 + (qx + .5), z0 + (qz + .5), x0 + qx, z0 + (qz + .5)}, COL[at[k]], COL[at[k]], COL[at[k]], COL[at[k]], HIGH_AT[at[k]], HIGH_AT[at[k]], HIGH_AT[at[k]], HIGH_AT[at[k]], x0, z0, holes, cut);
+                }
                 continue;
             }
-            double x0 = mid.x - .5 - spot.x, z0 = mid.z - .5 - spot.z, x1 = x0 + 1, z1 = z0 + 1, y = mid.y - .004;
-            cut.clear();
-            if (!wall) for (Hole h : holes) if (h.x0 < x1 && h.x1 > x0 && h.z0 < z1 && h.z1 > z0) cut.add(h.poly);
-            if (cut.isEmpty()) {
-                quad(c, new Vec3(spot.x + x0, y, spot.z + z0), new Vec3(spot.x + x1, y, spot.z + z0), new Vec3(spot.x + x1, y, spot.z + z1), new Vec3(spot.x + x0, y, spot.z + z1), col, 1, 1, 1, 1);
-                continue;
+            int m = 0, lip = -1;
+            for (int k = 0; k < 4; k++) {
+                int next = (k + 1) % 4;
+                double kx = k == 1 || k == 2 ? 1 : 0, kz = k > 1 ? 1 : 0, nx = next == 1 || next == 2 ? 1 : 0, nz = next > 1 ? 1 : 0;
+                if (IS[at[k]] != 0) { AROUND[m++] = x0 + kx; AROUND[m++] = z0 + kz; }
+                if (IS[at[k]] != 0 != (IS[at[next]] != 0)) { if (IS[at[k]] != 0) lip = m; AROUND[m++] = x0 + (kx + nx) / 2; AROUND[m++] = z0 + (kz + nz) / 2; }
             }
-            Rows rows = less(List.of(new double[]{x0, z0, x1, z0, x1, z1, x0, z1}), cut, .07, 15);
-            fill(c, rows, (a, b, o) -> { o[0] = spot.x + a; o[1] = y; o[2] = spot.z + b; }, col, 1);
+            // Where the open spots are dark, not something standing there, the corners between borrow the colour of the lit ones.
+            float[][] col = {COL[a], COL[b], COL[e], COL[d]};
+            if (lit < 4) { float[] from = null; for (int k = 0; k < 4; k++) if (IS[at[k]] != 0) from = COL[at[k]]; for (int k = 0; k < 4; k++) if (IS[at[k]] == 0) col[k] = from; }
+            double[] poly = Arrays.copyOf(AROUND, m);
+            piece(c, spot, g, h, n, poly, col[0], col[1], col[2], col[3], HIGH_AT[a], HIGH_AT[b], HIGH_AT[e], HIGH_AT[d], x0, z0, holes, cut);
+            if (lip >= 0 && lit < 4) {
+                double lx = poly[lip], lz = poly[lip + 1], mx = poly[(lip + 2) % m], mz = poly[(lip + 3) % m], ox = 0, oz = 0;
+                for (int k = 0; k < m; k += 2) { ox += poly[k] * 2 / m; oz += poly[k + 1] * 2 / m; }
+                double ix = ox - (lx + mx) / 2, iz = oz - (lz + mz) / 2, l = Math.max(.01, Math.hypot(ix, iz)), y = lo - .012;
+                ix *= .07 / l; iz *= .07 / l;
+                quad(c, on(spot, g, h, n, lx, lz, y), on(spot, g, h, n, mx, mz, y), on(spot, g, h, n, mx + ix, mz + iz, y), on(spot, g, h, n, lx + ix, lz + iz, y), Canvas.mix(col[0], MOON, .75F), 1, 1, 1, 1);
+            }
         }
         // Beyond what is worth asking about, by day it is all light, a long way off.
         if (Shadows.day(c.level)) {
@@ -194,6 +229,29 @@ final class ShadeBeneath {
             }
         }
     }
+
+    private static Vec3 on(Vec3 spot, Vec3 u, Vec3 v, Vec3 n, double x, double z, double high) { return spot.add(u.scale(x)).add(v.scale(z)).add(n.scale(high)); }
+    /** A piece of the light between four spots, less every shadow lying on it; colour and height run from corner to corner. */
+    private static void piece(Canvas c, Vec3 spot, Vec3 u, Vec3 v, Vec3 n, double[] poly, float[] c0, float[] c1, float[] c2, float[] c3, double h0, double h1, double h2, double h3,
+                              double x0, double z0, List<Hole> holes, List<double[]> cut) {
+        cut.clear();
+        for (Hole h : holes) if (h.x0 < x0 + 1 && h.x1 > x0 && h.z0 < z0 + 1 && h.z1 > z0) cut.add(h.poly);
+        double[] r;
+        int rows;
+        if (cut.isEmpty() && poly.length == 8) { r = new double[]{0, 0, 0, 0, 0, 0}; rows = -1; }
+        else { Rows of = less(List.of(poly), cut.isEmpty() ? null : cut, .5, 24); r = of.r; rows = of.n; }
+        double[][] q = new double[4][2];
+        for (int i = 0; i < Math.abs(rows); i++) {
+            if (rows < 0) for (int k = 0; k < 4; k++) { q[k][0] = poly[k * 2]; q[k][1] = poly[k * 2 + 1]; }
+            else { int o = i * 6; q[0][0] = r[o + 2]; q[1][0] = r[o + 3]; q[2][0] = r[o + 5]; q[3][0] = r[o + 4]; q[0][1] = q[1][1] = r[o]; q[2][1] = q[3][1] = r[o + 1]; }
+            for (int k : FAN) {
+                double fx = Math.clamp(q[k][0] - x0, 0, 1), fz = Math.clamp(q[k][1] - z0, 0, 1), w0 = (1 - fx) * (1 - fz), w1 = fx * (1 - fz), w2 = fx * fz, w3 = (1 - fx) * fz;
+                Vec3 at = on(spot, u, v, n, q[k][0], q[k][1], h0 * w0 + h1 * w1 + h2 * w2 + h3 * w3 - .004);
+                c.v(at.x, at.y, at.z, (float) (c0[0] * w0 + c1[0] * w1 + c2[0] * w2 + c3[0] * w3), (float) (c0[1] * w0 + c1[1] * w1 + c2[1] * w2 + c3[1] * w3), (float) (c0[2] * w0 + c1[2] * w1 + c2[2] * w2 + c3[2] * w3), 1);
+            }
+        }
+    }
+    private static final int[] FAN = {0, 1, 2, 0, 2, 3};
 
     /** The lip of every hole, in moonlight. */
     static void edges(Canvas c) {

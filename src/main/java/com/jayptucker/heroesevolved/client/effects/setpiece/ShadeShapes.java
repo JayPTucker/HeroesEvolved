@@ -72,7 +72,7 @@ final class ShadeShapes {
             int m = 0;
             for (int i = 0; i < n; i++) {
                 double a = s[i * 2], b = s[i * 2 + 1];
-                if (m > 0 && a <= s[m * 2 - 1] + .004) s[m * 2 - 1] = Math.max(s[m * 2 - 1], b);
+                if (m > 0 && a <= s[m * 2 - 1] + .001) s[m * 2 - 1] = Math.max(s[m * 2 - 1], b);
                 else { s[m * 2] = a; s[m++ * 2 + 1] = b; }
             }
             n = m;
@@ -105,10 +105,10 @@ final class ShadeShapes {
                 for (int j = 0; j < o.n && a < b; j++) {
                     double x = o.s[j * 2], y = o.s[j * 2 + 1];
                     if (y <= a || x >= b) continue;
-                    if (x - a > .004) add(a, x);
+                    if (x - a > .0005) add(a, x);
                     a = y;
                 }
-                if (b - a > .004) add(a, b);
+                if (b - a > .0005) add(a, b);
             }
         }
         boolean fits(Spans o) {
@@ -122,20 +122,64 @@ final class ShadeShapes {
     static Rows rows(List<double[]> polys, double step, int most) { return less(polys, null, step, most); }
     static Rows rows(List<double[]> polys, double step) { return less(polys, null, step, 110); }
 
-    /** The rows of {@code polys} with {@code dark} cut out of them. */
+    /**
+     * The rows of {@code polys} with {@code dark} cut out of them. Cut at every corner and wherever two edges cross, so an edge
+     * is as straight as it was given: even cuts made stairs of every slope, and combs of a shadow's fingers. {@code step} only
+     * says how tall a row may be, for the ground it bends over.
+     */
     static Rows less(List<double[]> polys, List<double[]> dark, double step, int most) {
+        int e = edges(dark, edges(polys, 0));
         double lo = 1e9, hi = -1e9;
         for (double[] q : polys) for (int i = 1; i < q.length; i += 2) { lo = Math.min(lo, q[i]); hi = Math.max(hi, q[i]); }
         Rows out = new Rows();
         if (hi <= lo) return out;
-        int n = Math.clamp((int) Math.ceil((hi - lo) / step), 2, most);
-        for (int i = 0; i < n; i++) {
-            double v0 = lo + (hi - lo) * i / n, v1 = lo + (hi - lo) * (i + 1) / n, e = (v1 - v0) * .004;
-            line(polys, dark, v0 + e, A); line(polys, dark, v1 - e, B);
-            if (A.fits(B)) for (int j = 0; j < A.n; j++) out.add(v0, v1, A.s[j * 2], A.s[j * 2 + 1], B.s[j * 2], B.s[j * 2 + 1]);
-            else { line(polys, dark, (v0 + v1) / 2, A); for (int j = 0; j < A.n; j++) out.add(v0, v1, A.s[j * 2], A.s[j * 2 + 1], A.s[j * 2], A.s[j * 2 + 1]); }
+        cuts = 0;
+        cut(lo); cut(hi);
+        boolean exact = e <= 260;
+        for (int i = 0; i < e; i++) { double v = E[i * 5 + 1]; if (v > lo && v < hi) cut(v); }
+        if (exact) for (int i = 0; i < e; i++) for (int j = i + 1; j < e; j++) {
+            int a = i * 5, b = j * 5;
+            if (E[a + 4] == E[b + 4]) continue;
+            double v0 = Math.max(E[a + 1], E[b + 1]), v1 = Math.min(E[a + 3], E[b + 3]);
+            if (v1 <= v0) continue;
+            double d0 = at(a, v0) - at(b, v0), d1 = at(a, v1) - at(b, v1);
+            if (d0 * d1 < 0) cut(v0 + (v1 - v0) * d0 / (d0 - d1));
+        }
+        Arrays.sort(V, 0, cuts);
+        double tall = Math.max(step * 2, (hi - lo) / Math.max(4, most - Math.min(most, cuts)));
+        double from = lo;
+        for (int i = 1; i < cuts; i++) {
+            double to = V[i];
+            if (to - from < .003 && i < cuts - 1) continue;
+            int n = Math.max(1, (int) Math.ceil((to - from) / tall));
+            for (int k = 0; k < n; k++) row(out, polys, dark, from + (to - from) * k / n, from + (to - from) * (k + 1) / n, exact);
+            from = to;
         }
         return out;
+    }
+    /** Every edge that is not level, lower end first: {@code u, v, u, v} and whose it is. And the heights to cut at. */
+    private static double[] E = new double[640], V = new double[256];
+    private static int cuts;
+    private static int edges(List<double[]> polys, int n) {
+        if (polys == null) return n;
+        for (double[] q : polys) {
+            for (int i = 0, l = q.length; i < l; i += 2) {
+                int j = i + 2 == l ? 0 : i + 2;
+                if (Math.abs(q[i + 1] - q[j + 1]) < 1e-6) continue;
+                int a = q[i + 1] < q[j + 1] ? i : j, b = a == i ? j : i, o = n++ * 5;
+                if (o + 5 > E.length) E = Arrays.copyOf(E, E.length * 2);
+                E[o] = q[a]; E[o + 1] = q[a + 1]; E[o + 2] = q[b]; E[o + 3] = q[b + 1]; E[o + 4] = System.identityHashCode(q);
+            }
+        }
+        return n;
+    }
+    private static double at(int o, double v) { return E[o] + (E[o + 2] - E[o]) * (v - E[o + 1]) / (E[o + 3] - E[o + 1]); }
+    private static void cut(double v) { if (cuts == V.length) V = Arrays.copyOf(V, cuts * 2); V[cuts++] = v; }
+    private static void row(Rows out, List<double[]> polys, List<double[]> dark, double v0, double v1, boolean exact) {
+        double e = (v1 - v0) * .004;
+        line(polys, dark, v0 + e, A); line(polys, dark, v1 - e, B);
+        if (exact ? A.n == B.n : A.fits(B)) for (int j = 0; j < A.n; j++) out.add(v0, v1, A.s[j * 2], A.s[j * 2 + 1], B.s[j * 2], B.s[j * 2 + 1]);
+        else { line(polys, dark, (v0 + v1) / 2, A); for (int j = 0; j < A.n; j++) out.add(v0, v1, A.s[j * 2], A.s[j * 2 + 1], A.s[j * 2], A.s[j * 2 + 1]); }
     }
     private static void line(List<double[]> polys, List<double[]> dark, double v, Spans into) {
         into.across(polys, v);
@@ -170,7 +214,8 @@ final class ShadeShapes {
         float[] tint = new float[4], al = new float[4];
         for (int i = 0; i < rows.n; i++) {
             int o = i * 6;
-            double v0 = r[o], v1 = r[o + 1], a0 = r[o + 2], a1 = r[o + 3], b0 = r[o + 4], b1 = r[o + 5];
+            // Rows with different ends leave cracks as fine as a hair between them, where the moonlight under the ink shows: they overlap.
+            double v0 = r[o], v1 = r[o + 1] + (a > .85 ? .006 : 0), a0 = r[o + 2], a1 = r[o + 3], b0 = r[o + 4], b1 = r[o + 5];
             int n = Math.clamp((int) Math.ceil(Math.max(a1 - a0, b1 - b0) / wide), 1, 64);
             for (int j = 0; j < n; j++) {
                 double k0 = j / (double) n, k1 = (j + 1) / (double) n;
@@ -417,13 +462,15 @@ final class ShadeShapes {
         Riser stand(double v) { stand = v; return this; }
     }
     /**
-     * A hand peeling up out of the ground at {@code at}, leaning along {@code dir}, and closing. {@code up}: 0 lying to 1
-     * standing; {@code shut}: 0 open to 1 closed over what is in front of it; {@code size}: blocks a hand's length.
+     * A hand peeling up out of the ground at {@code at} and closing over what is along {@code dir}. {@code up}: 0 lying, away from
+     * them, to 1 standing (lying toward them it came up right through them); {@code shut}: 0 open to 1 closed, its fingertips
+     * pointing down again (between, they point at whoever is in front, and it looks like a crown); {@code size}: blocks a hand's length.
      */
     static void riser(Canvas c, Vec3 at, Vec3 dir, double up, double shut, double size, Riser o) {
         if (!c.soft() || up <= .01) return;
         double length = (o.wrist + 1.2) * size, k = smooth(0, 1, up);
-        Lay m = sheet(at, dir, s -> { double x = s / size; return smooth(0, .5, x) * o.stand * k + smooth(o.wrist + .35, o.wrist + 1.05, x) * (.35 + 1.9 * shut) * k; }, length, 40);
+        double lies = Math.PI - (Math.PI - o.stand) * k;
+        Lay m = sheet(at, dir, s -> { double x = s / size; return mixN(Math.PI, lies, smooth(-.1, .4, x)) + smooth(o.wrist + .3, o.wrist + .95, x) * (.3 + 2.1 * shut) * k; }, length, 40);
         double wrist = o.wrist;
         ink(c, handRows(o.open < 0 ? .8 - .4 * shut : o.open, o.length, o.side, wrist), (u, v, out) -> m.at(u * size, (v + wrist) * size, out),
                 new Ink().a(o.a * smooth(0, .25, up)).rim(o.rim).w(.05).light(o.du, .35).deep((u, v) -> .7 * smooth(.2, -wrist, v)));

@@ -406,7 +406,7 @@ public final class NewPowersPreview {
         s.add(new Scene("c03-under-first-night", FIRST).hud().time(NIGHT).set(one).set(p -> lantern(p, 4, 1, 5)).hold(under, 40).walk(6, 38).shoot(3, 6, 12, 20, 30, 38, 44, 48));
         s.add(new Scene("c04-flat", Lens.along(-5, 3, 1.5, 0, .2, 1.5)).time(LATE).hold(under, 40).walk(4, 36).shoot(4, 8, 14, 22, 32, 42, 46, 50));
         s.add(new Scene("c05-flat-first", FIRST).hud().set(p -> { foe(p, 1.5, 4, false); foe(p, -2, 7, false); look(p, 0, 1, 6); }).hold(under, 44).walk(6, 40).shoot(6, 10, 16, 24, 34, 46, 50));
-        s.add(new Scene("c06-up-the-wall", Lens.still(-6, 3, -3, 0, 1.8, 3)).time(NIGHT).with(20).set(p -> { wall(p, 4); lantern(p, -3, 0, -2); }).hold(under, 60).walk(4, 58).shoot(8, 16, 24, 32, 44, 56));
+        s.add(new Scene("c06-up-the-wall", Lens.still(-6, 3, -3, 0, 1.8, 3)).time(NIGHT).with(20).set(p -> { wall(p, 4); lantern(p, -2, 0, 1); }).hold(under, 60).walk(4, 58).shoot(8, 16, 24, 32, 44, 56));
         s.add(new Scene("c07-ride", SIDE).time(LATE).set(p -> { foe(p, 0, 5, false); look(p, 0, 1, 5); }).at(-1, p -> p.setShiftKeyDown(true)).tap(under).at(3, p -> p.setShiftKeyDown(false)).at(40, p -> again(p, under)).shoot(4, 8, 14, 24, 38, 43, 46, 50));
         s.add(new Scene("c08-fall", FAR).time(LATE).at(-1, p -> p.teleportTo(anchor.x, anchor.y + 14, anchor.z)).tap(under).shoot(1, 3, 6, 9, 12, 16, 20));
         s.add(new Scene("c09-dive", WIDE).time(LATE).set(crowd).at(-1, p -> p.setSprinting(true)).tap(under).shoot(2, 4, 7, 10, 13, 17, 21));

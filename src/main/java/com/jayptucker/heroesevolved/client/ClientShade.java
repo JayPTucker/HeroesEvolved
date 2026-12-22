@@ -236,6 +236,8 @@ public final class ClientShade {
         ShadeBody.tick(mc.level);
     }
 
+    /** From under the floor every block they pass is in reach: its outline is only in the way. */
+    @SubscribeEvent public static void outline(net.neoforged.neoforge.client.event.RenderHighlightEvent.Block event) { if (down(1) > .3F) event.setCanceled(true); }
     @SubscribeEvent public static void unload(LevelEvent.Unload event) {
         if (!event.getLevel().isClientSide()) return;
         MARKS.clear(); crawl = scout = null; down = downBefore = turned = turnedBefore = 0;

@@ -228,7 +228,7 @@ final class ShadeArt {
     private static void rise(Canvas c, Active a, float t) {
         Vec3 at = with(c, a, a.origin(), a.target());
         double big = Math.clamp(a.scale(), .8, 2.2), tall = a.bound(c) == null ? 1 : Math.clamp(a.bound(c).getBbHeight() / 1.9, .55, 1.7);
-        hand(c, at, a.facing(), bump(t, -1, ShadeGeometry.RISE - 1, 11, 19), .7 * smooth(ShadeGeometry.RISE - 2, ShadeGeometry.RISE + 1, t), (1.15 + .5 * big) * tall, new Riser());
+        hand(c, at, a.facing(), bump(t, -1, ShadeGeometry.RISE - 1, 11, 19), .02 + 1.05 * bump(t, ShadeGeometry.RISE - 2, ShadeGeometry.RISE, ShadeGeometry.RISE + 4, 14), (1.15 + .5 * big) * tall, new Riser());
         mark(c, at.add(0, .05, 0), UP, .45 + .05 * t, ShadeBody.facing(a.facing()), 3, .16, bump(t, 0, 2, 5, 12));
     }
     private static void shut(Canvas c, Active a, float t) {
@@ -285,10 +285,14 @@ final class ShadeArt {
         Entity e = a.bound(c);
         double ticks = Math.max(4, a.scale() * 40), k = t / ticks;
         if (e == null || k > 1 || !c.soft()) return;
-        Vec3 end = ground(c, e.getPosition(c.partial)), at = a.origin().lerp(end, smooth(0, 1, k) * .5 + k * .5), dir = ShadeBody.level(end.subtract(a.origin()));
+        // Over the ground, whatever they were sent from: one let go high up walked home through the sky.
+        Vec3 end = ground(c, e.getPosition(c.partial)), over = a.origin().lerp(end, smooth(0, 1, k) * .5 + k * .5), dir = ShadeBody.level(end.subtract(a.origin()));
+        double g = Shadows.ground(c.level, over.x, Math.max(over.y, end.y) + .1, over.z, .6, 16);
+        if (Double.isNaN(g)) return;
+        Vec3 at = new Vec3(over.x, g, over.z);
         if (at.distanceToSqr(c.cx, c.cy, c.cz) > 40 * 40) return;
         double w = t * .7;
-        lay(c, LOW, at, () -> ShadeBody.lone(c, person(.6 * Math.sin(w), -.6 * Math.sin(w), .55 * Math.sin(w), -.55 * Math.sin(w)), laid(c, at, dir, .8, .95), lit(c, at), .45, .75 * smooth(0, 5, t) * (1 - smooth(.86, 1, k)), at));
+        lay(c, LOW, at, () -> ShadeBody.lone(c, person(.6 * Math.sin(w), -.6 * Math.sin(w), .55 * Math.sin(w), -.55 * Math.sin(w)), laid(c, at, dir, .8, .95), lit(c, at), .7, smooth(0, 3, t) * (1 - smooth(.93, 1, k)), at));
     }
     private static void slide(Canvas c, Vec3 from, Vec3 to, double k, double a) {
         if (a <= .01) return;

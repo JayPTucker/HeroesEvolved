@@ -283,7 +283,7 @@ public final class ShadePoses {
             case SHADE_LAND -> main ? DOWN.by(0, -.14, .1).to(FirstHand.LOW, move(age, 6, 13, Ease.SMOOTH)) : FirstHand.GONE;
             case SHADE_GRAB, SHADE_SET -> FirstHand.LOW.to(DOWN.by(.04, -.02, 0), move(age, 0, pose == ArmPose.SHADE_SET ? 6 : ShadeMotion.OUT, Ease.SNAP)).to(FirstHand.LOW, pose == ArmPose.SHADE_SET ? move(age, 11, 17, Ease.SMOOTH) : 0);
             case SHADE_PULL -> DOWN.by(.04, -.06 + (main ? .06 : -.06) * Math.sin(age * Mth.TWO_PI / 20), .1 + (main ? .08 : -.08) * Math.sin(age * Mth.TWO_PI / 20));
-            case SHADE_CATCH -> FirstHand.LOW.to(FirstHand.UP, move(age, 0, 4, Ease.SNAP));
+            case SHADE_CATCH -> FirstHand.LOW.to(FirstHand.OPEN.by(.04, .04, .02), move(age, 0, 3, Ease.SNAP));
             case SHADE_CLOSE -> main ? FirstHand.HIP.to(FirstHand.AHEAD.by(0, .04, -.04), move(age, 0, ShadeMotion.OUT, Ease.SNAP)).by(0, -.03 * move(age, HAND_SHUTS, HAND_SHUTS + 1.6F, Ease.SNAP), .12 * move(age, HAND_SHUTS, HAND_SHUTS + 1.6F, Ease.SNAP)).to(FirstHand.LOW, move(age, 11, 15, Ease.SMOOTH)) : FirstHand.GONE;
             case SHADE_TAKE -> main ? FirstHand.AHEAD.to(FirstHand.CHEST, move(age, 3, 8, Ease.SMOOTH)) : FirstHand.GONE.to(FirstHand.CHEST, move(age, 3, 8, Ease.SMOOTH));
             case SHADE_SET_DOWN -> main ? FirstHand.CHEST.to(FirstHand.AHEAD.by(0, -.06, 0), move(age, 0, 5, Ease.SMOOTH)).to(FirstHand.LOW, move(age, 9, 15, Ease.SMOOTH)) : FirstHand.CHEST.to(FirstHand.GONE, move(age, 0, 5, Ease.SMOOTH));
@@ -296,7 +296,7 @@ public final class ShadePoses {
                 FirstHand jaw = main ? FirstHand.AHEAD.by(-.06, .06 + .22 * open, 0).turned(16 * open, 0) : FirstHand.AHEAD.by(-.1, -.06 - .1 * open, .02).turned(-10 * open, 4);
                 yield pose == ArmPose.SHADE_JAWS_SHUT ? jaw.to(FirstHand.LOW, move(age, 7, 13, Ease.SMOOTH)) : jaw;
             }
-            case SHADE_ANTLERS -> FirstHand.LOW.to(FirstHand.UP, move(age, -.5F, 3, Ease.SNAP));
+            case SHADE_ANTLERS -> FirstHand.LOW.to(FirstHand.RAISED, move(age, -.5F, 3, Ease.SNAP));
             case SHADE_OWL -> FirstHand.LOW.to(FirstHand.WIDE, move(age, 0, 5, Ease.SMOOTH));
             case SHADE_HERON -> main ? FirstHand.HIP.to(FirstHand.RAISED.by(-.04, -.06, 0), move(age, 0, HERON_BACK - 1, Ease.SMOOTH)).to(FirstHand.AHEAD.by(-.06, 0, -.12), move(age, HERON_BACK, HERON_IN, Ease.SNAP)).to(FirstHand.LOW, move(age, 12, 17, Ease.SMOOTH)) : FirstHand.GONE;
             case SHADE_TURNABOUT -> FirstHand.GONE.to(FirstHand.OPEN.by(.1, -.06, 0), move(age, STANDS_UP - 5, STANDS_UP, Ease.SNAP));
@@ -310,10 +310,10 @@ public final class ShadePoses {
             case SHADE_LOW_SUN_SHUT -> main ? DOWN.by(-.04, -.06, .06).turned(16, 0).to(FirstHand.HIP, move(age, LOW_SUN_HEAP - LOW_SUN_CLOSES - 4, LOW_SUN_HEAP - LOW_SUN_CLOSES, Ease.DRIVE)) : FirstHand.GONE;
             case SHADE_CUT -> main ? DOWN.by(-.3 + .6 * move(age, CUT_LOOSE_AT - 2, CUT_LOOSE_AT, Ease.SNAP), -.04, .04).turned(0, 34 - 64 * move(age, CUT_LOOSE_AT - 2, CUT_LOOSE_AT, Ease.SNAP)).to(FirstHand.LOW, move(age, 13, 20, Ease.SMOOTH)) : FirstHand.GONE;
             case SHADE_FALLS -> main ? FirstHand.LOW.to(FirstHand.RAISED.by(-.06, -.04, 0), move(age, 0, 5, Ease.SMOOTH)).to(FirstHand.GONE, move(age, FALLS_DARK, FALLS_DARK + 3, Ease.SMOOTH)) : FirstHand.GONE;
-            case SHADE_CUP -> FirstHand.WIDE.to(FirstHand.UP, move(age, 4, HANDS_UP_AT, Ease.SMOOTH));
+            case SHADE_CUP -> FirstHand.GONE.to(FirstHand.RAISED.by(-.06, .04, 0), move(age, 7, HANDS_UP_AT, Ease.DRIVE));
             case SHADE_OPEN_HANDS -> FirstHand.CHEST.to(FirstHand.WIDE, move(age, 1, 4, Ease.SNAP));
-            case SHADE_GOOD_NIGHT -> FirstHand.GONE.to(FirstHand.UP, move(age, 0, NIGHT_FALLS - 8, Ease.SMOOTH)).to(FirstHand.OPEN.by(.08, -.14, 0).turned(26, 0), move(age, NIGHT_FALLS - 6, NIGHT_FALLS, Ease.DRIVE)).to(main ? FirstHand.CHEST.by(-.14, .16, 0) : FirstHand.GONE, move(age, 28, 36, Ease.SMOOTH));
-            case SHADE_AWAKEN -> FirstHand.GONE.to(DOWN.by(.04, -.04, .04), move(age, 6, ShadeMotion.AWAKENED - 3, Ease.SMOOTH)).to(FirstHand.OPEN.by(.12, -.02, 0), move(age, ShadeMotion.AWAKENED, ShadeMotion.AWAKENED + 3, Ease.SNAP));
+            case SHADE_GOOD_NIGHT -> FirstHand.GONE.to(FirstHand.RAISED, move(age, 0, 5, Ease.DRIVE)).to(FirstHand.OPEN.by(.08, -.14, 0).turned(26, 0), move(age, NIGHT_FALLS - 6, NIGHT_FALLS, Ease.DRIVE)).to(main ? FirstHand.CHEST.by(-.14, .16, 0) : FirstHand.GONE, move(age, 28, 36, Ease.SMOOTH));
+            case SHADE_AWAKEN -> FirstHand.GONE.to(DOWN.by(.04, -.04, .04), move(age, 6, 10, Ease.SNAP)).to(FirstHand.OPEN.by(.12, -.02, 0), move(age, ShadeMotion.AWAKENED, ShadeMotion.AWAKENED + 3, Ease.SNAP));
             default -> FirstHand.LOW;
         };
     }
