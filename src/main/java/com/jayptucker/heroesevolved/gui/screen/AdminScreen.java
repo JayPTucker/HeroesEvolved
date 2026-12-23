@@ -215,6 +215,7 @@ public final class AdminScreen extends Screen {
         var its = p.newPower();
         labels.add(new Label(x, y(at), w, "NEW WORLD POWER (2.0) / " + p.name(), TEAL)); at += 14;
         at = wrap(x, at, w, its.line(), TEXT) + 4;
+        if (!p.online()) at = wrap(x, at, w, "These act at once: nothing here waits for their login.", MUTED) + 4;
         var powers = com.jayptucker.heroesevolved.newpower.NewPowers.all();
         int across = w < 300 ? 2 : 4, each = (w - 4 * (across - 1)) / across;
         for (int i = 0; i < powers.size(); i++) {

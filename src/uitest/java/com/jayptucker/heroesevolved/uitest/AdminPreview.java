@@ -428,7 +428,8 @@ public final class AdminPreview {
                 com.jayptucker.heroesevolved.newworld.CrossedPreviewLink.crossed(server, away("Hiro_N"), "Hiro_N", ModAbilities.TIME_MANIPULATION_ID);
                 com.jayptucker.heroesevolved.newworld.CrossedPreviewLink.crossed(server, p.getUUID(), p.getGameProfile().getName(), ModAbilities.QUAKE_ID);
             }); AdminScreen.showPlayer(); act(mc, AdminActionPayload.Action.REFRESH, 0); }
-            case 1585 -> { scrollTop(mc); click(mc, "○ Claire_B"); }
+            case 1580 -> clear(mc, "Find a player");
+            case 1590 -> { scrollTop(mc); click(mc, "○ Claire_B"); }
             case 1595 -> { scrollTop(mc); reveal(mc, "Clear all"); }
             case 1600 -> shot("51-new-power-players-page");
             case 1605 -> click(mc, "Redshift");
@@ -513,6 +514,18 @@ public final class AdminPreview {
         var its = com.jayptucker.heroesevolved.network.ClientAdminState.get().players().stream().filter(p -> p.name().equals(name)).findFirst().map(p -> p.newPower()).orElse(null);
         boolean right = its != null && its.marked() == marked && its.set().equals(set.isEmpty() ? "" : "heroesevolved:" + set);
         PreviewQuiet.report("ADMIN_NEWPOWER " + (right ? "PASS" : "FAIL") + ": " + name + ", " + what + " (" + (its == null ? "not listed" : its.line()) + ")");
+    }
+
+    /** Empties one of the screen's text boxes, a letter at a time from the end. */
+    private static void clear(Minecraft mc, String box) {
+        for (int i = 0; i < 40; i++) {
+            if (!(mc.screen instanceof AdminScreen s)) return;
+            var field = s.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.EditBox b && b.getMessage().getString().equals(box)).map(c -> (net.minecraft.client.gui.components.EditBox) c).findFirst().orElse(null);
+            if (field == null || field.getValue().isEmpty()) return;
+            s.setFocused(field);
+            field.moveCursorToEnd(false);
+            s.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE, 0, 0);
+        }
     }
 
     private static void scrollTop(Minecraft mc) {

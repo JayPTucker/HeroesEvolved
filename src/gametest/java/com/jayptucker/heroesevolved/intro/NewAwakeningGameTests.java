@@ -109,11 +109,12 @@ public final class NewAwakeningGameTests {
             } else h.assertTrue(AwakeningService.wakes(hero.p) && awake(hero, power), name + ": it wakes by itself");
         } catch (RuntimeException | AssertionError failure) { tidy.run(); throw failure; }
         Creeper bomb = creeper;
-        float[] least = {100};
+        float[] least = {100}, far = {0};
         boolean[] held = {false}, moved = {false};
         Vec3 stood = hero.p.position(), there = foe == null ? stood : foe.position();
         for (int t = 1; t <= OVER; t++) h.runAfterDelay(t, () -> {
             least[0] = Math.min(least[0], hero.p.isAlive() ? hero.p.getHealth() : 0);
+            far[0] = Math.max(far[0], (float) hero.p.position().distanceTo(stood));
             if (foe != null && foe.isAlive()) { held[0] |= Captives.bound(foe); moved[0] |= foe.position().distanceTo(there) > 3; }
         });
         h.runAfterDelay(12, () -> { if (!PowerIntroService.isActive(hero.p)) { tidy.run(); h.fail(name + ": its scene isn't playing"); } });
@@ -126,19 +127,19 @@ public final class NewAwakeningGameTests {
                 h.assertTrue(hero.p.getY() > stood.y - 2 && hero.p.getY() < stood.y + 6, name + ": on the ground they stood on: " + hero.p.position());
                 h.assertTrue(PlayerAbilityService.getData(hero.p).assignedPower().filter(e -> e.getKey().equals(power) && e.getValue().isUnlocked()).isPresent(), name + ": with their power");
                 if (bomb != null) h.assertTrue(!bomb.isAlive() || bomb.getSwellDir() <= 0, name + ": and it never went off");
-                if (foe != null) answered(h, power.getPath(), hero, foe, held[0], moved[0]);
+                if (foe != null) answered(h, power.getPath(), hero, foe, held[0], moved[0], far[0]);
             } finally { tidy.run(); }
             h.succeed();
         });
     }
 
     /** What each does about whoever swung. */
-    private static void answered(GameTestHelper h, String power, NewHero hero, Pillager foe, boolean held, boolean moved) {
+    private static void answered(GameTestHelper h, String power, NewHero hero, Pillager foe, boolean held, boolean moved, float far) {
         float hurt = NewHero.hurt(foe);
         switch (power) {
             case "aurora" -> h.assertTrue(moved && foe.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && foe.getMainHandItem().isEmpty(), "Aurora throws them, and their iron comes off: " + moved + " " + foe.getItemBySlot(EquipmentSlot.CHEST) + " " + foe.getMainHandItem());
             case "sunborn" -> h.assertTrue(moved, "Sunborn's flash throws them back");
-            case "redshift" -> h.assertTrue(hurt > 0 && hero.p.distanceTo(foe) > 4, "Redshift is somewhere else, and its light comes home through them: " + hurt + ", " + hero.p.distanceTo(foe));
+            case "redshift" -> h.assertTrue(hurt > 0 && far > 4, "Redshift is somewhere else, and its light comes home through them: " + hurt + ", " + far);
             case "heavyweight" -> h.assertTrue(hurt > 0, "Heavyweight puts what it caught on top of them: " + hurt);
             case "shade", "overgrowth" -> h.assertTrue(held, power + " has them by the feet");
             case "entropy" -> h.assertTrue(foe.isAlive() && hurt < 5 && moved && !foe.getMainHandItem().is(Items.IRON_SWORD), "Entropy breaks the blade and nobody dies: " + hurt + ", " + foe.getMainHandItem());
