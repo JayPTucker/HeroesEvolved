@@ -13,9 +13,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -65,6 +67,21 @@ public final class TownStructure extends Structure {
         StructureStart start = level.structureManager().getStructureAt(at, town);
         TownPlan built = start.isValid() ? TownGround.plan(start) : null;
         return built == null ? null : TownLanes.now(level, built);
+    }
+
+    /**
+     * Whether a pool of lava dug from {@code corner}, the first block of the chunk being planted, could reach a town or the first
+     * town's barn. The pools are dug before a town is laid, and a chunk planted after its neighbor digs up to fifteen blocks
+     * into what stands there already, so none is dug where one could reach ({@code NewWorldGen.clearOfTowns}).
+     */
+    public static boolean lakeReaches(WorldGenLevel level, ChunkGenerator generator, BlockPos corner) {
+        if (FirstTown.barnBy(generator, corner)) return true;
+        Structure town = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(TOWN);
+        if (town == null) return false;
+        int x = corner.getX() >> 4, z = corner.getZ() >> 4;
+        for (int dx = 0; dx <= 1; dx++) for (int dz = 0; dz <= 1; dz++)
+            if (!level.getChunk(x + dx, z + dz, ChunkStatus.STRUCTURE_REFERENCES).getReferencesForStructure(town).isEmpty()) return true;
+        return false;
     }
 
     @Override public StructureType<?> type() { return TYPE.get(); }

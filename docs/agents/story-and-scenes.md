@@ -97,7 +97,7 @@ player sees is in [docs/the-last-day.md](../../docs/the-last-day.md).
   scene entity is clear of blocks and on a floor once the scene is set. Do the same for any scripted scene.
 - **On the Last Day, chat is only bold guiding lines** (December 2026, the user: "There are way too many. The only ones
   we should have are guiding storyline ones in bold"). `TimeIntroCaption.hint` writes the instruction (bold `» `, gold)
-  once when it changes; the server's own guiding lines (the ready button, *wait for your friends*, the vote) go through
+  once when it changes; the server's own guiding lines (the ready button, *wait for your friends*, a vote) go through
   `PrologueService.guide` so they look the same. Nobody speaks in chat on the Last Day: called-out lines are speech
   bubbles (`effects/SpeechBubble`), small refusals (*too heavy*, *dig them out first*, *no room*, *come downstairs to say
   it*) go to the action bar (`displayClientMessage(..., true)`), and "X is ready", the groceries line, the wave's lines,
@@ -484,6 +484,11 @@ out with a blip in the speaker's voice, their portrait and nameplate on the righ
   goes; `onEnd` runs however it ended (finished, Escape, drifting apart, knocked flat), so put what must happen there
   (the Last Day's conversations do). One partner per conversation, and nothing of it goes to chat (except who left a group one); chat is hidden while the box is
   up (`DialogueScreen.hideChat`), or old lines peek out over its top edge.
+- **A speaker who isn't built like a person frames its own face.** The portrait is a bust a little above half the
+  speaker's height, or the head of a `HeadedModel`; the Wither, whose model is neither, showed the star in its ribs
+  (Jay, December 2026). Its renderer implements `entity/client/FacePortrait`: `renderFace` draws the face into a frame one
+  unit square, in a pose of its own (`RiftWitherModel.poseFace`), because the live pose turns its heads to the nearest
+  player. A new creature that speaks in the box does the same.
 - **The server and the box share the typing speed** (`DialogueTiming`, about 30 letters a second with a breath at each
   full stop). A beat can land as a line finishes typing: the fireworks line is a `hold` page (can't be clicked past) and
   the light is set for `DialogueTiming.ticks(FIREWORKS) - FLINCH` after it shows, so the floor shakes as its dash appears;
@@ -524,8 +529,9 @@ out with a blip in the speaker's voice, their portrait and nameplate on the righ
     the evening's call-over waiting `RESUME` = 300 ticks; the vision's Peter and Ted wait `TimeIntroService.TALK_AGAIN`
     (60 ticks) and then talk to whoever comes up (Ted's reset also takes back the reach cue). A talk on the story's
     clock (the fireworks line, Peter's rescue talk, Sylar's) has no `again`: the scene goes on without it.
-  - *A vote is the one page everyone answers* (December 2026, Peter's vote; the user: buttons in the box, nothing in
-    chat). `Script.vote(text, onShow, ticks, option...)` makes a page (flag `DialoguePayload.VOTE`) that any viewer
+  - *A vote is the one page everyone answers* (December 2026; the user: buttons in the box, nothing in chat). It was
+    built for Peter's vote, which is gone (he is always saved since December 23, 2026): no scene uses it now, and
+    `DialogueGameTests` keeps it working. `Script.vote(text, onShow, ticks, option...)` makes a page (flag `DialoguePayload.VOTE`) that any viewer
     may click, and may click again to change their vote. Each vote goes to every viewer in `DialogueVotePayload`
     (counts, your own pick, ticks left, who has voted), which the box draws as a tick by your pick, counts on the
     right and a countdown in the footer. It settles once everyone left has voted, when its time runs out, or when a
@@ -1026,15 +1032,16 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
 ## What the world remembers of the way back (December 19, 2026)
 
 The trip's outcomes ([peter.md](../peter.md), "What the world remembers"; the plan's old step 12). One question answers
-them all: `PeterData.taken(server)` (the fate and savers `PeterHome.left`/`arrive` already kept), never a second flag.
+them all: `PeterData.taken(server)` (the fate and savers `PeterHome.arrive` already kept), never a second flag. Since
+December 23, 2026 he is always taken: "not taken" only means the way back hasn't been won yet.
 
 | Piece | Classes |
 | --- | --- |
-| An advancement for each choice | `advancement/time/peter_taken.json`, `peter_left.json` (hidden), awarded in `WayBackPeter.take`/`leave` (`award`, `TAKEN`, `LEFT`) |
+| Its advancement | `advancement/time/peter_taken.json` (hidden), given to each of his savers as he lands (`WayBackPeter.award` from `PeterHome.down`) |
 | The Last Day's film, taken | `LastDayFinale.Finale` (`takers`, `TAKEN` = `WayBackMoment.STAB_HELD`, `GONE`, `taker(i)`, `takersShown`; `sylar`, `peter`, `peterPose` and `peterShown` follow `taken()`), `LastDayFinale.takers(server)` read in `LastDayBreach.finale`; drawn by `LastDayCinematic.takers` (TRAVELER doubles, `StoryActorEntity.unnamed`) and `taken` (the trip's own `TIME_SNAP` fold and `TIME_RELEASE`, played on the client) |
 | Claire's books | `BunkerLogs.claireNote(taken)` (from `BunkerBuilder.releaseClaire`), `ClaireJournals.TAKEN` and `pages(day, taken)` (from `ClaireLoot`) |
 | Sylar at the End | `EndBattle.Encounter.peterLine`, after the Inheritance's first line; the Level 5 line moved here (his cell is open before any trip) |
-| Console | the "peter" row's Remember taken / Remember left (`PeterHome.remember`), `/heroesevolved peter remember taken\|left` |
+| Console | the "peter" row's Remember taken (`PeterHome.remember`), `/heroesevolved peter remember taken` |
 | Tests, photographs | `time/wayback/WayBackOutcomeGameTests`; `./gradlew runClient --init-script tools/prologue-preview.init.gradle -Ptaken` (shots `9xf2`, `9xf3`) |
 
 - **A film's variant moves no beat; it changes who is in it.** The song sits on the film's beats from `RISES` on, so
@@ -1317,6 +1324,10 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
   `ClaireHome.bring` place a new body with the old bed (the old one is turned away as a copy). Place a body straight on its
   mark: added beside the player and then moved, the client draws it sliding there. `spots` takes the island's own ground
   only (within `LEVEL` of the floor), so a leader on a tower or in the air still gets them.
+- **A hole with no last scene still takes them** (December 2026). `Reckoning` takes them both at Sylar's death, but a world
+  whose End was won before the hole existed only has the hole (`HoleData.old`), so its players crossed with Peter and
+  Claire left at home for good. `BlackHole.take` calls `CompanionTravel.goAfter`: whichever of the two that player saved
+  and is still here (`EndArrival.comes`) is marked `crossed` with them. Test: `PeterGameTests.whoTheySavedGoesIntoTheHoleAfterThem`.
 - **A fold is `TIME_SPLIT` with nobody bound to it:** origin and target are where the two stand, and the bodies appear at
   `SecondSelf.SOLID`, the tick its drawing says. Claire alone uses the portal's own particles and sound, never time's.
   Their lines are `Speech.aside`, the one case the user asked to have in chat. `EndArrivalGameTests`,

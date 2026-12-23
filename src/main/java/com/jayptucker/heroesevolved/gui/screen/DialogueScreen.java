@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.gui.screen;
 
+import com.jayptucker.heroesevolved.entity.client.FacePortrait;
 import com.jayptucker.heroesevolved.network.DialogueGroupPayload;
 import com.jayptucker.heroesevolved.network.DialogueLeadPayload;
 import com.jayptucker.heroesevolved.network.DialoguePayload;
@@ -32,7 +33,8 @@ import java.util.Set;
  * The dialogue box: a face-to-face conversation from story/dialogue/Dialogue, a page at a time. A wide parchment box
  * along the bottom of the screen; the line types itself out on the left ({@link DialogueTiming}, the server's own
  * pace) with a soft blip in the speaker's voice; on the right, their portrait (a live bust of them as they stand, or
- * their head, lit and turned toward the line, when they're kneeling, lying or sitting) over a nameplate. When the line is typed a small arrow bobs: click, Space,
+ * their head, lit and turned toward the line, when they're kneeling, lying or sitting; a creature's face as its own
+ * renderer frames it, {@link FacePortrait}) over a nameplate. When the line is typed a small arrow bobs: click, Space,
  * Enter or the inventory key goes on (or finishes the typing first). A question lists its replies under it: click one,
  * press its number, or move with the arrows and press Enter. Escape leaves the conversation. The game keeps running
  * behind it; it never pauses.
@@ -589,8 +591,10 @@ public final class DialogueScreen extends Screen {
         ring(g, x - 2, y - 2, x + PORTRAIT + 2, y + PORTRAIT + 2, 2, BEVEL);
         g.fillGradient(x, y, x + PORTRAIT, y + PORTRAIT, WELL_TOP, WELL & 0x00FFFFFF | 0xC8000000);
         if (speaker instanceof LivingEntity living) {
+            var renderer = minecraft == null ? null : minecraft.getEntityRenderDispatcher().getRenderer(living);
             boolean upright = !(speaker instanceof StoryActorEntity actor) || UPRIGHT.contains(actor.pose()) && !actor.isPassenger();
-            if (upright && living.getPose() == net.minecraft.world.entity.Pose.STANDING) {
+            if (renderer instanceof FacePortrait<?> face) face(g, face, living, x, y, partial);
+            else if (upright && living.getPose() == net.minecraft.world.entity.Pose.STANDING) {
                 // A bust: framed on the shoulders and head, turned a little toward the box.
                 InventoryScreen.renderEntityInInventoryFollowsMouse(g, x, y, x + PORTRAIT, y + PORTRAIT, 54, 0.52F,
                         x + PORTRAIT * 0.5F - 26, y + PORTRAIT * 0.32F, living);
@@ -674,6 +678,25 @@ public final class DialogueScreen extends Screen {
         head.loadPose(headPose);
         head.xScale = hx; head.yScale = hy; head.zScale = hz;
         if (hat != null) hat.loadPose(hatPose);
+    }
+
+    /** The face of a speaker who isn't built like a person, as its own renderer frames it ({@link FacePortrait}). */
+    @SuppressWarnings("unchecked")
+    private <T extends LivingEntity> void face(GuiGraphics g, FacePortrait<T> face, LivingEntity speaker, int x, int y, float partial) {
+        float t = age + partial;
+        var pose = g.pose();
+        g.enableScissor(x, y, x + PORTRAIT, y + PORTRAIT);
+        pose.pushPose();
+        pose.translate(x + PORTRAIT / 2F, y + PORTRAIT / 2F, 150);
+        // As the head above: z flipped so the face looks out of the screen, turned toward the line and swaying a little.
+        pose.scale(PORTRAIT, PORTRAIT, -PORTRAIT);
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(HEAD_TURN + (float) Math.sin(t * 0.03) * 3));
+        com.mojang.blaze3d.systems.RenderSystem.setShaderLights(KEY, FILL);
+        face.renderFace((T) speaker, t, pose, g.bufferSource());
+        g.flush();
+        com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+        pose.popPose();
+        g.disableScissor();
     }
 
     private static void arrowDown(GuiGraphics g, int x, int y) {

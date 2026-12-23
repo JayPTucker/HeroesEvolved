@@ -13,8 +13,8 @@ import java.util.List;
 
 /**
  * What Claire says at home, in the dialogue box (docs/time-travel-plan.md, "Claire's lines"). Anyone gets a hello; the
- * players who freed her and their allies get the full talk: how she is, how she ended up in the cage, Peter (as his
- * fate went), what Sylar told her (the Dragon he has fed the Eclipse's light, his savings), whether anyone can go back
+ * players who freed her and their allies get the full talk: how she is, how she ended up in the cage, Peter (once
+ * he is home), what Sylar told her (the Dragon he has fed the Eclipse's light, his savings), whether anyone can go back
  * again, how to open the End (the Journal's steps say the same), and the orders. She never types out a number a server
  * can change: the portal wants "strong" gifts, not a level.
  */
@@ -72,7 +72,7 @@ public final class ClaireTalks {
     }
 
     /**
-     * Peter, as his fate on the way back went. The last she saw of him was the sword going in, through the breach, a
+     * Peter, home from the way back (or, in a world the console freed her in, not fetched yet). The last she saw of him was the sword going in, through the breach, a
      * moment before Sylar's hand was on her: for her that was days ago.
      */
     public static Dialogue.Script peter(Dialogue.Script t, ServerPlayer player) {
@@ -85,9 +85,6 @@ public final class ClaireTalks {
             case TAKEN -> t.say("Peter's alive? He's here?")
                     .say("The last thing I saw before the cage was that sword going into him.")
                     .say("He drew me. Of course he did. He always found a way to be where I needed him.");
-            case LEFT -> t.say("He drew this?")
-                    .say("The last thing I saw before the cage was that sword going into him. For me that was days ago. For you it's a hundred years.")
-                    .say("He knew where I'd be, and he spent the last minute he had telling you.");
             case NONE -> t.say("The last thing I saw before the cage was Sylar's sword going into Peter. Don't tell me what happened after. Not yet.");
         };
     }

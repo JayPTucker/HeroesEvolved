@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.GuardianDown;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
+import com.jayptucker.heroesevolved.time.wayback.WayBackData;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -61,6 +62,89 @@ public final class PeterGameTests {
             cleanUp(server, players);
             throw e;
         }
+    }
+
+    /**
+     * Beating Sylar on the way back always saves him (the user, December 23, 2026). With nobody left to land beside he
+     * waits for the first of them who is settled in the world; a world that won without him (a vote could once leave him on
+     * the street) gets him too, beside the Space-Time owner; and one the owner has already left through the hole has him go
+     * with them.
+     */
+    @GameTest(template = "rewind_empty", batch = "peter.owed")
+    public static void heLandsBesideTheFirstOfThemBackAndAnOldWorldIsOwedHim(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer a = player(h, "pe-owner", new BlockPos(2, 2, 2)), b = player(h, "pe-friend", new BlockPos(6, 2, 6));
+        ServerPlayer[] all = {a, b};
+        guarded(server, all, () -> {
+            PeterHome.reset(server);
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+            WayBackData way = WayBackData.get(server);
+            way.reset();
+            way.win();
+            // Everyone logged out as the trip ended.
+            h.assertTrue(PeterHome.arrive(server, null, List.of(a.getUUID(), b.getUUID())) == null && PeterData.taken(server), "Taken, with nobody to land beside");
+            h.assertTrue(PeterHome.status(server).startsWith("Taken home: lands beside"), "The console says he is on his way: " + PeterHome.status(server));
+            var saved = PeterData.load(PeterData.get(server).save(new net.minecraft.nbt.CompoundTag(), server.registryAccess()), server.registryAccess());
+            h.assertTrue(saved.arriving() == PeterData.Arriving.HOME && saved.savers().size() == 2, "Which survives saving");
+            a.tickCount = b.tickCount = 0;
+            h.assertTrue(PeterHome.land(server, List.of(a, b)) == null, "Not beside someone still loading in");
+            b.tickCount = PeterHome.SETTLED;
+            CompanionEntity c = PeterHome.land(server, List.of(a, b));
+            h.assertTrue(c != null && c.distanceTo(b) < 4 && b.getUUID().equals(c.leader()), "Beside the first of them settled in: " + c);
+            h.assertTrue(PeterData.get(server).arriving() == PeterData.Arriving.NO, "Landed");
+            // An old save that left him on the street.
+            var tag = new net.minecraft.nbt.CompoundTag();
+            tag.putString("fate", "LEFT");
+            var old = PeterData.load(tag, server.registryAccess());
+            h.assertTrue(old.fate() == PeterData.Fate.NONE && !old.checkedOld(), "Left on the street reads as not taken yet, and to be looked at");
+            PeterHome.reset(server);
+            PeterHome.owed(server);
+            h.assertTrue(PeterData.taken(server) && PeterData.get(server).arriving() == PeterData.Arriving.LATE, "A world that won without him is owed him");
+            a.tickCount = PeterHome.SETTLED;
+            h.assertTrue(PeterHome.land(server, List.of(a)) == null, "Not beside a stranger to it all");
+            com.jayptucker.heroesevolved.journal.Objectives.complete(a, com.jayptucker.heroesevolved.journal.Objectives.WAY_BACK);
+            c = PeterHome.land(server, List.of(a));
+            h.assertTrue(c != null && c.distanceTo(a) < 4 && c.savers().contains(a.getUUID()), "Beside one who beat Sylar there: " + c);
+            PeterHome.owed(server);
+            h.assertTrue(PeterHome.find(server) == c, "Owed once: a Peter at home stays as he is");
+            // The console undoes the way back while he is on his way.
+            PeterHome.reset(server);
+            PeterHome.owed(server);
+            way.reset();
+            h.assertTrue(PeterData.taken(server), "On his way");
+        });
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(!PeterData.taken(server), "Waiting for the undone way back to be noticed"))
+                .thenExecute(() -> cleanUp(server, all))
+                .thenSucceed();
+    }
+
+    /**
+     * A hole the update opened in a world whose End was won long before has no last scene to take them in: whichever of the
+     * two a player saved goes in after them. (At Sylar's death it has had them both already.)
+     */
+    @GameTest(template = "rewind_empty", batch = "peter.after")
+    public static void whoTheySavedGoesIntoTheHoleAfterThem(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer a = player(h, "pe-hole", new BlockPos(2, 2, 2)), b = player(h, "pe-other", new BlockPos(5, 2, 5));
+        ServerPlayer[] all = {a, b};
+        try {
+            PeterHome.reset(server);
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+            PeterHome.summon(a);
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.freeNow(a);
+            CompanionEntity peter = PeterHome.find(server), claire = com.jayptucker.heroesevolved.story.claire.ClaireHome.find(server);
+            h.assertTrue(peter != null && claire != null, "Both are home");
+            CompanionTravel.goAfter(b);
+            h.assertTrue(PeterHome.find(server) == peter && !PeterData.get(server).crossed(), "Somebody else falls in: they stay with who saved them");
+            CompanionTravel.goAfter(a);
+            h.assertTrue(peter.isRemoved() && claire.isRemoved(), "Who saved them falls in, and both go after them");
+            h.assertTrue(PeterData.get(server).crossed() && com.jayptucker.heroesevolved.story.claire.ClaireData.get(server).crossed(), "Across, both of them");
+        } finally {
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+            cleanUp(server, all);
+        }
+        h.succeed();
     }
 
     @GameTest(template = "rewind_empty", batch = "peter.follow", timeoutTicks = 400)
@@ -179,7 +263,7 @@ public final class PeterGameTests {
             Dialogue.end(talk);
             h.assertTrue(GuardianDown.revive(peter) && peter.order() == CompanionEntity.Order.HOME, "Up again, he goes home to mend");
             h.assertTrue(AdminEvents.describe(server, a).stream().anyMatch(e -> e.id().equals("peter")
-                    && e.starts().equals(List.of("Bring Peter here", "Reset Peter", "Remember: taken", "Remember: left"))), "The console has his row");
+                    && e.starts().equals(List.of("Bring Peter here", "Reset Peter", "Remember: taken"))), "The console has his row");
             h.assertTrue(AdminEvents.cancel(server, null, "peter").equals("Peter is sent home."), "Cancel sends him home");
             h.assertTrue(AdminEvents.start(server, a, "peter", 1).startsWith("Peter is reset") && PeterHome.find(server) == null
                     && PeterData.get(server).fate() == PeterData.Fate.NONE, "Reset takes him away");

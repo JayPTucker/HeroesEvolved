@@ -619,13 +619,9 @@ public final class EndBattle {
             String peter=peterLine(level.getServer());
             if(peter!=null)for(ServerPlayer p:party.values())SylarVoice.say(p,peter);
         }
-        /** His line about Peter at the Inheritance, by what the way back did with him; null before anyone chose. */
+        /** His line about Peter at the Inheritance, once the way back has brought him home; null in a world where it hasn't. */
         public static String peterLine(net.minecraft.server.MinecraftServer server){
-            return switch(com.jayptucker.heroesevolved.story.companion.PeterData.get(server).fate()){
-                case TAKEN->"endgame.heroesevolved.inheritance.peter_taken";
-                case LEFT->"endgame.heroesevolved.inheritance.peter_left";
-                case NONE->null;
-            };
+            return com.jayptucker.heroesevolved.story.companion.PeterData.taken(server)?"endgame.heroesevolved.inheritance.peter_taken":null;
         }
         /**
          * His last hit has landed: the last cut first (LastCut, the victory's clock from minus {@link #before}), as a film

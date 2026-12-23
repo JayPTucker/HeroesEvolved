@@ -781,17 +781,16 @@ public final class WayBackPreview {
             act(NEXT, 2, mc -> server(mc, p -> {
                 for (int guard = 0; guard < 20; guard++) {
                     Dialogue.Talk talk = Dialogue.of(p);
-                    if (talk == null || talk.voting()) break;
+                    if (talk == null || talk.asking() && talk.line().startsWith("I still think")) break;
                     if (talk.asking()) Dialogue.choose(p, 0); else Dialogue.advance(p);
                 }
                 Dialogue.Talk talk = Dialogue.of(p);
-                check(talk != null && talk.voting(), "everyone votes");
-                check(Dialogue.choose(fake("Claire"), 1) && talk.voting(), "Claire votes to take him");
+                check(talk != null && talk.asking() && talk.line().startsWith("I still think"), "he asks to be left there");
             }), null),
-            act(NEXT, 50, mc -> {}, "31-the-vote"),
+            act(NEXT, 50, mc -> {}, "31-take-my-hand"),
             act(NEXT, 2, mc -> server(mc, p -> {
                 Dialogue.Talk talk = Dialogue.of(p);
-                check(talk != null && Dialogue.choose(p, 1) && talk.decided() == 1, "both vote to take him");
+                check(talk != null && Dialogue.choose(p, 0) && WayBackPeter.stage() == WayBackPeter.Stage.TAKEN, "he takes the holder's hand");
                 Dialogue.finish(p);
             }), null),
             act(() -> !WayBack.running() && mc().player.level().dimension() == Level.OVERWORLD, 20, mc -> {

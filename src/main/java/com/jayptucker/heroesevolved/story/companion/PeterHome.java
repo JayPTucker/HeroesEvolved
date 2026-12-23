@@ -5,7 +5,12 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.gifted.Gift;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Rarity;
+import com.jayptucker.heroesevolved.journal.Objectives;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
+import com.jayptucker.heroesevolved.newworld.NewWorldData;
+import com.jayptucker.heroesevolved.story.claire.ClaireStory;
+import com.jayptucker.heroesevolved.time.wayback.WayBackData;
+import com.jayptucker.heroesevolved.time.wayback.WayBackPeter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -27,8 +32,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Peter in the present: he lands with the party when they take him (time/wayback/WayBackPeter), one per world
- * ({@link PeterData}); a second copy (an old save, a console summon) goes; he carries Empathic Mimicry as a good gift
+ * Peter in the present: he lands with the party that beat Sylar on the way back (time/wayback/WayBackPeter), one per world
+ * ({@link PeterData}); a world whose trip was won without him, from when a vote could leave him there, gets him too
+ * ({@link #owed}); a second copy (an old save, a console summon) goes; he carries Empathic Mimicry as a good gift
  * (gifted/GiftedMobs); and if he is ever killed (only /kill and its like can) he is back at home a few seconds later.
  * The console's controls live here too ({@link #status}, {@link #summon}, {@link #sendHome}, {@link #reset}).
  */
@@ -38,39 +44,81 @@ public final class PeterHome {
     public static final int LANDING_TICKS = 60;
     /** How long after he is killed he is back at home. */
     static final int BACK_TICKS = 100;
+    /** He never lands beside someone still loading in: they have been in the world this long. */
+    static final int SETTLED = 60;
 
     private PeterHome() {}
 
     // ------------------------------------------------------------------
-    // The way back's endings
+    // Coming home
     // ------------------------------------------------------------------
 
-    /** Left on the street, as he asked. */
-    public static void left(@Nullable MinecraftServer server, List<ServerPlayer> heard) {
-        if (server != null) PeterData.get(server).left();
+    /**
+     * Taken: everyone is home, and Peter lands beside {@code by}: the Space-Time owner, who held him through the jump, or
+     * another of the party if they are gone. He goes down as they land, and after a short fade he is on his feet.
+     * {@code savers} are everyone who was there, the holder first: they and their allies give him orders. With nobody left
+     * to land beside (the holder logged out alone, the server is stopping) he waits, and lands beside the first of them to
+     * come back ({@link #land}).
+     */
+    public static @Nullable CompanionEntity arrive(MinecraftServer server, @Nullable ServerPlayer by, List<UUID> savers) {
+        if (by == null || !server.isRunning()) {
+            PeterData.get(server).arriving(savers, savers.isEmpty() ? null : savers.getFirst(), PeterData.Arriving.HOME);
+            return null;
+        }
+        return down(by, savers, List.of(by), "companion.heroesevolved.peter.landed");
     }
 
-    /**
-     * Taken: everyone is home, and Peter lands beside the Space-Time owner ({@code owner}, who held him through the jump and
-     * leads him first). He goes down as they land, and after a short fade he is on his feet. {@code savers} are everyone
-     * who was there: they and their allies give him orders.
-     */
-    public static @Nullable CompanionEntity arrive(MinecraftServer server, @Nullable ServerPlayer owner, List<UUID> savers) {
-        ServerLevel level = owner != null && owner.level() instanceof ServerLevel l ? l : server.overworld();
-        Vec3 base = owner != null ? owner.position() : Vec3.atBottomCenterOf(level.getSharedSpawnPos());
-        CompanionEntity c = place(level, base, owner, savers);
+    /** Peter goes down beside {@code by}, and his savers who are here ({@code here}, or in the player list) are told, {@code lines} each a lang key. */
+    private static @Nullable CompanionEntity down(ServerPlayer by, List<UUID> savers, List<ServerPlayer> here, String... lines) {
+        CompanionEntity c = place(by.serverLevel(), by.position(), by, savers);
         if (c == null) return null;
         c.land(LANDING_TICKS);
         for (UUID id : savers) {
-            ServerPlayer p = server.getPlayerList().getPlayer(id);
-            if (p == null && owner != null && owner.getUUID().equals(id)) p = owner;
+            ServerPlayer p = here.stream().filter(x -> x.getUUID().equals(id)).findFirst().orElseGet(() -> by.server.getPlayerList().getPlayer(id));
             if (p == null) continue;
             ScreenTintPayload.send(p, 0xC0000000, LANDING_TICKS, ScreenTintPayload.Style.FLASH);
-            p.sendSystemMessage(Component.translatable("companion.heroesevolved.peter.landed").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+            for (String line : lines) p.sendSystemMessage(Component.translatable(line).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
             // How to talk to him and give him a home: the Guide, written long before, no longer says.
             p.sendSystemMessage(Component.translatable("companion.heroesevolved.peter.talk_hint").withStyle(ChatFormatting.GRAY));
+            WayBackPeter.award(List.of(p));
         }
         return c;
+    }
+
+    /**
+     * Taken, and still to land: beside his holder, or else whoever of his savers is among {@code online}, once they stand
+     * somewhere he can (the Overworld or the Nether). In an old world his savers are the Space-Time owner and whoever has
+     * beaten Sylar on the way back.
+     */
+    static @Nullable CompanionEntity land(MinecraftServer server, List<ServerPlayer> online) {
+        PeterData data = PeterData.get(server);
+        boolean late = data.arriving() == PeterData.Arriving.LATE;
+        UUID holder = late ? WayBackData.get(server).owner() : data.leader();
+        List<UUID> savers = new ArrayList<>(data.savers());
+        ServerPlayer by = null;
+        for (ServerPlayer p : online) {
+            UUID id = p.getUUID();
+            if (late && !savers.contains(id) && (id.equals(holder) || Objectives.progress(p).done().contains(Objectives.WAY_BACK))) savers.add(id);
+            if (p.tickCount < SETTLED || !savers.contains(id) || !ClaireStory.standing(p)) continue;
+            if (by == null || id.equals(holder)) by = p;
+        }
+        if (by == null) return null;
+        return late ? down(by, savers, online, "companion.heroesevolved.peter.late")
+                : down(by, savers, online, "wayback.heroesevolved.home_peter_taken", "companion.heroesevolved.peter.landed");
+    }
+
+    /**
+     * A way back won without him: from before he was always saved (a vote could leave him on the street, and the oldest
+     * worlds had no scene for him at all), or marked won from the console. He is taken all the same, and lands beside the
+     * Space-Time owner ({@link #land}). If the owner has already gone through the black hole, he went with them.
+     */
+    public static void owed(MinecraftServer server) {
+        PeterData data = PeterData.get(server);
+        if (data.fate() == PeterData.Fate.TAKEN) return;
+        UUID owner = WayBackData.get(server).owner();
+        data.arriving(owner == null ? List.of() : List.of(owner), owner, PeterData.Arriving.LATE);
+        if (owner != null && NewWorldData.get(server).has(owner)) data.cross();
+        HeroesEvolved.LOGGER.info("The way back was won without Peter: {}", data.crossed() ? "he went into the black hole with the party" : "he comes home now");
     }
 
     /** A new Peter beside {@code base} (any old one goes: there is one per world), led by {@code leader}. */
@@ -162,6 +210,17 @@ public final class PeterHome {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % 20 != 0) return;
         PeterData data = PeterData.get(server);
+        // Once, soon after the update that always saves him: a world that won the way back without him.
+        if (!data.checkedOld()) {
+            data.checkOld();
+            if (WayBackData.get(server).won()) owed(server);
+        }
+        if (data.arriving() != PeterData.Arriving.NO) {
+            // The way back was undone (the console) before he landed: nobody has met him.
+            if (WayBackData.get(server).won()) land(server, server.getPlayerList().getPlayers());
+            else data.reset();
+            return;
+        }
         if (data.fate() != PeterData.Fate.TAKEN || !data.dead() || server.getTickCount() - diedAt < BACK_TICKS) return;
         // An actor is playing him in Sylar's death: he comes home if that is cut off, and not at all if the hole has him.
         if (com.jayptucker.heroesevolved.endgame.Reckoning.holds(CompanionEntity.Role.PETER)) return;
@@ -243,10 +302,12 @@ public final class PeterHome {
         PeterData data = PeterData.get(server);
         return switch (data.fate()) {
             case NONE -> "Not met yet: the way back hasn't reached him";
-            case LEFT -> "Left on the street, as he asked";
             case TAKEN -> {
                 if (com.jayptucker.heroesevolved.endgame.Reckoning.holds(CompanionEntity.Role.PETER)) yield "In the End, in Sylar's last scene (the hole takes him after it)";
                 if (data.crossed()) yield "Gone into the black hole with the party: Bring Peter here, or Reset the hole, brings him back";
+                if (data.arriving() != PeterData.Arriving.NO)
+                    yield "Taken home: lands beside " + (data.leader() == null ? "the Space-Time owner" : name(server, data.leader()))
+                            + " (or another who beat Sylar there) once they are in the Overworld or the Nether";
                 CompanionEntity c = find(server);
                 BlockPos at = c != null ? c.blockPosition() : data.at();
                 String where = at == null ? "somewhere" : at.getX() + " " + at.getY() + " " + at.getZ() + " in "
@@ -307,20 +368,14 @@ public final class PeterHome {
     }
 
     /**
-     * The console's Remember taken / Remember left: what the world remembers of the way back, for its outcomes (the Last
-     * Day's film for anyone who plays it after, Claire's note and her log, Sylar's line at the End), without a trip.
-     * Taken by {@code player}, with no Peter placed (an existing one stays); left, any Peter is reset first.
+     * The console's Remember taken: what the world remembers of the way back, for its outcomes (the Last Day's film for
+     * anyone who plays it after, Claire's note and her log, Sylar's line at the End), without a trip. Taken by
+     * {@code player}, with no Peter placed (an existing one stays).
      */
-    public static String remember(MinecraftServer server, @Nullable ServerPlayer player, boolean taken) {
-        PeterData data = PeterData.get(server);
-        if (taken) {
-            String done = remember(server, player == null ? List.of() : List.of(player.getUUID()));
-            return done != null ? done + (player == null ? "" : " by " + player.getGameProfile().getName()) + "."
-                    : "The world already remembers Peter taken home.";
-        }
-        reset(server);
-        data.left();
-        return "The world remembers Peter left on the street, as he asked.";
+    public static String remember(MinecraftServer server, @Nullable ServerPlayer player) {
+        String done = remember(server, player == null ? List.of() : List.of(player.getUUID()));
+        return done != null ? done + (player == null ? "" : " by " + player.getGameProfile().getName()) + "."
+                : "The world already remembers Peter taken home.";
     }
 
     /**

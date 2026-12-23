@@ -1087,7 +1087,7 @@ public final class MultiplayerCheckServer {
             com.jayptucker.heroesevolved.time.TimeCrack.mend(server);
             // Peter taken home, with no body anywhere: he and Claire (EndgameCheck.begin frees her) step into the fight.
             com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
-            com.jayptucker.heroesevolved.story.companion.PeterHome.remember(server, p, true);
+            com.jayptucker.heroesevolved.story.companion.PeterHome.remember(server, p);
             // Space-Time's own awakening (the city vision) would take them out of the End: seen already.
             p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.TIME_INTRO_SEEN, true);
             p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
