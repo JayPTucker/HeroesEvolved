@@ -141,6 +141,10 @@ is in [new-world.md](new-world.md#the-first-town).
 - **What happens at the iron door, in order** (Jay's, December 23): she runs in without a word, the button, the door slams, the runner's red and the scarf, then the shouting and Sunborn's
   blast (`GATHERS` to `FADES`), then "I'm so sorry...", and only then her lines, through the window. The mark that blast leaves is a door of its own (`NoonIronworkBlock.MARKED`,
   `NoonTower.Leaf.MARKED`), put there while the glare hides the change, and it is under the scorching of the bowed door as well.
+- **It ends straight in front of the door** (Jay's, December 23): her last line is for her dad, whoever ran looks at the scarf (`HOLDS_IT`), all of them walk up to
+  stand in front of the door (`TOGETHER`), "Lily...", and the lens goes up (`RISES`) to the next title on the wall (`LETTERS`). The title is on the wall from
+  `TOGETHER` on and out of the frame until the lens gets there: what a rising camera uncovers was always there. Where it is and how wide it is are `TowerGeometry.TITLE_AT` and
+  `TITLE_WIDE`; `NoonGameTests` checks that there is wall behind all of it and that nobody hides anybody from the front.
 - **Parts, not players** (`IronDoor.parts`): one runs (Redshift, else somebody without either light), one shields (Aurora), one lends (Sunborn), and the
   rest wait. With only two, the Sunborn runs and lends (`BOTH`).
 - **The run can't be lost.** A fall or a death puts them back at the last stairs they reached (`TowerGeometry.stairs`), and the overload waits for the first one at the door.
