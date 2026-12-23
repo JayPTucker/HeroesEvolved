@@ -57,7 +57,7 @@ public final class WitherReworkPreview {
         if(age==115)server(p->{CryoChamberService.release(p);p.removeAllEffects();WitherArena.reset(p.getServer(),false);p.teleportTo(p.getServer().overworld(),150.5,-60,150.5,0,0);
             p.setData(ModDataAttachments.POWER_INTRO_HISTORY,p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.FLIGHT_ID));p.setData(ModDataAttachments.PLAYER_ABILITIES,PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.FLIGHT_ID));PlayerProgressionService.setPowerLevel(p,20);PlayerPowerSyncService.sync(p);});
         switch(age){
-            case 140 -> {mc.options.hideGui=false;AdminScreen.showStory();server(AdminService::open);}
+            case 140 -> {mc.options.hideGui=false;AdminScreen.showPlace("fight_wither");server(AdminService::open);}
             case 160 -> click("Wither: Containment Failure");
             case 180 -> capture="01-admin-wither-controls.png";
             case 190 -> click("Open breach");
@@ -95,7 +95,7 @@ public final class WitherReworkPreview {
             case 905 -> mark(WitherGeometry.Move.TETHER);
             case 921 -> capture="19-tether-hook-warning.png";
             case 927 -> capture="20-tether-snaps-out.png";
-            case 960 -> {mc.options.hideGui=false;AdminScreen.showStory();server(AdminService::open);}
+            case 960 -> {mc.options.hideGui=false;AdminScreen.showPlace("fight_wither");server(AdminService::open);}
             case 980 -> click("Wither: Containment Failure");
             case 990 -> click("Advance phase");
             case 1005 -> capture="21-admin-live-status.png";
@@ -125,7 +125,7 @@ public final class WitherReworkPreview {
         if(age==2082){keys(false);server(p->{var b=WitherArena.boss();int actions=b.attacksLanded()-liveStart;PreviewQuiet.report("WITHER_ACTIVE_AI "+(actions>=8?"PASS":"FAIL")+" "+actions+" attacks in 37 seconds; final="+b.position());b.cancelChain();b.still(true);});}
         if(age==2110){mc.options.hideGui=false;TempestCamera.fix(null,null);mc.setScreen(new GuideScreen(null).topic("wither"));}
         if(age==2130)capture="40-withers-guide.png";
-        if(age==2160){mc.setScreen(null);AdminScreen.showStory();server(AdminService::open);}
+        if(age==2160){mc.setScreen(null);AdminScreen.showPlace("fight_wither");server(AdminService::open);}
         if(age==2180)click("Wither: Containment Failure");
         if(age==2200)click("Cancel event");
         if(age==2230){server(p->PreviewQuiet.report("WITHER_ADMIN_CANCEL "+(!WitherArena.busy(p.getServer())&&!WitherArena.inside(p)?"PASS":"FAIL")));capture="41-admin-cancelled.png";}

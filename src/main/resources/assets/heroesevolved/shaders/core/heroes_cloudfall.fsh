@@ -143,7 +143,9 @@ void main() {
     vec2 at = turned(Turn) * ((texCoord0 * 2.0 - 1.0) * Lens);
     if (Part < 0.5) { fragColor = clouds(at); return; }
     vec4 over = texture(Sampler0, texCoord0);
-    vec3 colour = (Gap.z > 0.0 ? land(at) : mix(SHADE, SUNLIT, 0.55)) * (1.0 - over.a) + over.rgb;
+    // Its own line, never inside the product: Veil writes shaders out again without the brackets round a choice.
+    vec3 below = Gap.z > 0.0 ? land(at) : mix(SHADE, SUNLIT, 0.55);
+    vec3 colour = below * (1.0 - over.a) + over.rgb;
     // The far side of the clouds, where nothing hid it all: more cloud, not a hole.
     if (Gap.z > 0.0) colour = mix(colour, mix(SHADE, SUNLIT, 0.5) * (1.0 - over.a) + over.rgb, smoothstep(Gap.z * 0.9, Gap.z * 1.5 + 0.02, length(at - Gap.xy)));
     // The hole's light, streaming off their hands and up past them.

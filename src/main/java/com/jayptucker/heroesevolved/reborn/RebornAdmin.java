@@ -70,14 +70,20 @@ public final class RebornAdmin {
                 + " Peter " + (OldPeter.here(server) ? OldPeter.keeps(server) ? "keeps his shop." : "is in this world, and his shop is shut for now." : "isn't in this world: his shop is an ordinary one.")
                 + " It waits for " + (waits.isEmpty() ? "nobody" : String.join(", ", waits)) + "." + (off.isEmpty() ? "" : " Taken off the list: " + String.join(", ", off) + ".")
                 + (Team.anyone(server) ? " ANYONE MAY PASS without the team its quests take." : Team.missing(server).isEmpty() ? ""
-                        : " HELD UP: nobody here has " + Reborn.names(Team.missing(server).stream().map(com.jayptucker.heroesevolved.newpower.Choices::label).toList()) + ". Give it to somebody, or let anyone past.");
+                        : " HELD UP: nobody here has " + Reborn.names(Team.missing(server).stream().map(power -> com.jayptucker.heroesevolved.newpower.Choices.label(power) + away(server, power)).toList())
+                        + ". Player page, Move their power gives it to somebody who is here; or let anyone past.");
+    }
+    /** Who has it, and isn't here. */
+    private static String away(MinecraftServer server, net.minecraft.resources.ResourceLocation power) {
+        List<String> who = com.jayptucker.heroesevolved.admin.PowerMove.names(server, power, null);
+        return who.isEmpty() ? "" : " (" + Reborn.names(who) + (who.size() == 1 ? " has it)" : " have it)");
     }
     public static boolean on(MinecraftServer server) { return Reborn.on(server); }
     /** Whether the row's buttons do anything here. */
     public static boolean can(MinecraftServer server) { ServerLevel world = NewWorld.world(server); return world != null && FirstTown.plan(world) != null; }
 
     /** Everyone who fell together, those taken off the list too. */
-    private static Map<UUID, String> everyone(MinecraftServer server) {
+    public static Map<UUID, String> everyone(MinecraftServer server) {
         RebornData d = RebornData.get(server);
         return d.closed ? d.cast : Reborn.together(com.jayptucker.heroesevolved.newworld.NewWorldData.get(server).crossed(), com.jayptucker.heroesevolved.endportal.PortalPact.get(server).openers());
     }
@@ -137,7 +143,7 @@ public final class RebornAdmin {
     }
 
     /** Straight to {@code beat}, wherever the story is. */
-    static String to(MinecraftServer server, Beat beat) {
+    public static String to(MinecraftServer server, Beat beat) {
         // Whatever is being said or played is broken off first: finished later, it would move the story on from where this puts it.
         Tour.hush();
         Gathering.stop();
@@ -176,12 +182,12 @@ public final class RebornAdmin {
         return "The story is at \"" + beat.says + "\" (" + beat.id() + ")." + (Beat.BUILT.before(beat) ? " That part isn't built yet, so the Journal goes on without it." : "");
     }
 
-    private static String waits(MinecraftServer server, UUID id, String name, boolean again) {
+    public static String waits(MinecraftServer server, UUID id, String name, boolean again) {
         RebornData d = RebornData.get(server);
         if (!everyone(server).containsKey(id)) return name + " didn't fall with the others, so the story never waits for them.";
         boolean changed = again ? d.without.remove(id) : d.without.add(id);
         d.setDirty();
-        return again ? "The story waits for " + name + (changed ? " again." : " already.") : "The story " + (changed ? "no longer waits" : "wasn't waiting") + " for " + name + ". (Their power can go to someone else: New powers waking.)";
+        return again ? "The story waits for " + name + (changed ? " again." : " already.") : "The story " + (changed ? "no longer waits" : "wasn't waiting") + " for " + name + ". (Their power can go to someone else: Powers page, Who gets which.)";
     }
     /** The same for someone by name, who needn't be here. */
     private static String waits(MinecraftServer server, String name, boolean again) {

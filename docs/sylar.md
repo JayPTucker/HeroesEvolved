@@ -567,11 +567,11 @@ Each player's own client setting (Effects settings): *Let Sylar copy my voice*, 
 /heroesevolved sylar status                   the story, the fight, his wins, and which of the past's cases stand full
 ```
 
-The admin screen's Events tab has **Sylar: the stalker** (the selected player's record and what is running now; Next
-sighting, Start duel, Forget record, and Cancel), **Sylar: the Ultimatum** (what is running and where; Clockwork,
-Hostage, Lie, Run out the clock, Undo it, and Cancel), **Sylar's Collection** (Start fight, Advance story, Give Repair
-Ticket, Cancel), and **Sylar: too fast** (the selected player's drain record and what is running; Drain now, Due now,
-Forget record, and Cancel).
+The [admin menu](admin-menu.md)'s Story page has, each on its own line, **Sylar: the stalker** (the selected player's record and what is running now; Next
+sighting, Start duel, Forget record, and Call him off), **Sylar: the Ultimatum** (what is running and where; Clockwork,
+Hostage, Lie, Run out the clock, Undo it, and Call off the Ultimatum), **Sylar's Collection** (Start fight, Give Repair
+Ticket, Close the Collection), and **Sylar: too fast** (the selected player's drain record and what is running; Drain now, Due now,
+Forget record, and Call him off).
 
 **Old worlds.** A world saved before the stalker moves over once, on load: if his cell was open, everyone on his list
 picks up three sightings in, a day later; if he had been beaten in his Collection before the End, he is out again,

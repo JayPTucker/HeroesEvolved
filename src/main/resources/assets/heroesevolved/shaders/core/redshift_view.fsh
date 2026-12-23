@@ -71,7 +71,9 @@ void main() {
         float to = dot(normalize(far.xyz / far.w), Way);
         // Teal within some thirty degrees of the way ahead, red growing out to the edge of sight. Side on it stays a tinge, so
         // that a runner looking about still sees what colour things are.
-        float s = Warp.w * (to > 0.82 ? (to - 0.82) / 0.18 : -min(1.0, (0.82 - to) / 0.42) * mix(0.55, 1.0, smoothstep(-0.2, 0.55, to)));
+        // (Its own line, never inside the product: Veil writes shaders out again without the brackets round a choice.)
+        float lean = to > 0.82 ? (to - 0.82) / 0.18 : -min(1.0, (0.82 - to) / 0.42) * mix(0.55, 1.0, smoothstep(-0.2, 0.55, to));
+        float s = Warp.w * lean;
         c = s > 0.0 ? mix(c, l * vec3(0.3, 1.45, 1.4), s) : mix(c, l * vec3(1.75, 0.55, 0.36), -s);
     }
     fragColor = vec4(c, 1.0);

@@ -282,7 +282,7 @@ public final class FirstTownPreview {
         page(0, "h-story-5-objectives-in-the-town");
         page(1, "h-story-6-reborn-in-the-town");
         step(p -> {
-            Minecraft.getInstance().execute(() -> com.jayptucker.heroesevolved.gui.screen.AdminScreen.showStory(com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW));
+            Minecraft.getInstance().execute(() -> com.jayptucker.heroesevolved.gui.screen.AdminScreen.showLine("town"));
             com.jayptucker.heroesevolved.admin.AdminService.open(p);
             return true;
         });

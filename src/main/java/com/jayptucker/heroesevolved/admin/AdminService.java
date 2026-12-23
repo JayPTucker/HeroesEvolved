@@ -79,6 +79,13 @@ public final class AdminService {
             return;
         }
 
+        // "Go to here" asks first: what it would change comes back with the state, and nothing is done.
+        if (action == AdminActionPayload.Action.STORY_GO && request.value() == 0) {
+            PacketDistributor.sendToPlayer(admin, state(admin, false, request.target(), "",
+                    AdminStory.ask(server, server.getPlayerList().getPlayer(request.target()), request.argument())));
+            return;
+        }
+
         String result = request(server, admin, admin.getName().getString(), request);
         sendState(admin, false, request.target(), result);
     }
@@ -86,7 +93,8 @@ public final class AdminService {
     /**
      * One operator request, from the menu ({@code admin} is who sent it) or a command ({@code admin} may be null for
      * the console). An online target is edited at once; an offline one gets the edit queued in {@link OfflineEdits}.
-     * Permission is the caller's to check. Returns the feedback line.
+     * (Who gets which new power, and moving one, need nobody here: {@link #CHOICES}, {@link PowerMove}.) Permission is the
+     * caller's to check. Returns the feedback line.
      */
     public static String request(MinecraftServer server, ServerPlayer admin, String by, AdminActionPayload request) {
         AdminActionPayload.Action action = request.action();
@@ -94,6 +102,7 @@ public final class AdminService {
         ServerPlayer target = server.getPlayerList().getPlayer(request.target());
         if (admin == null && usesOperator(action)) return "That needs an operator in the world: use the admin menu.";
         String result = CHOICES.contains(action) ? choose(server, request)
+                : action == AdminActionPayload.Action.MOVE_POWER ? PowerMove.move(server, request.target(), OfflinePlayers.uuid(request.argument()))
                 : target == null && needsTarget(action)
                 ? offline(server, by, request)
                 : perform(server, admin, target, request);
@@ -127,19 +136,20 @@ public final class AdminService {
     }
 
     /**
+     * Rows "Cancel all events" passes over: it stops what is running and never takes progress away. Until December 2026
+     * it forgot the selected player's Journal objectives, drained their Eclipse armour and, through the End's row,
+     * marked the End as never won and cleared its checkpoint even with no fight running (Sylar's Collection re-fight
+     * needs it won); and it forgot the masts, the Director's defeat and the new world's countdown, whose rows cancel the
+     * world's story, not a run. The prologue and raids are cancelled their own way below; the End and Noonday only while
+     * they run. (The flare is cleared, and the held let go, only on purpose.)
+     */
+    static final java.util.Set<String> KEPT_BY_CANCEL_ALL = java.util.Set.of("prologue", "raid", "objectives", "eclipse_armour", "dragon", "dragon_moves", "inheritance", "flare", "hole", "turning", "meridian");
+
+    /**
      * Menu actions that can wait for an offline player's login: they change what is saved with the player (power,
      * progress, build, flags, things in their pockets). Anything that needs them standing somewhere (travel, a
      * meltdown near them, a fight) cannot.
      */
-    /**
-     * Rows "Cancel all events" passes over: it stops what is running and never takes progress away. Until December 2026
-     * it forgot the selected player's Journal objectives, drained their Eclipse armour and, through the End's row,
-     * marked the End as never won and cleared its checkpoint even with no fight running (Sylar's Collection re-fight
-     * needs it won). The prologue and raids are cancelled their own way below; the End only while it runs.
-     */
-    /** Rows Cancel All leaves alone: they are the world's story, not a run (the flare is cleared, and the held let go, only on purpose). */
-    static final java.util.Set<String> KEPT_BY_CANCEL_ALL = java.util.Set.of("prologue", "raid", "objectives", "eclipse_armour", "dragon", "dragon_moves", "inheritance", "flare", "hole");
-
     public static final java.util.Set<AdminActionPayload.Action> WAITS = java.util.EnumSet.of(
             AdminActionPayload.Action.GIVE_POWER, AdminActionPayload.Action.GIVE_DORMANT_POWER,
             AdminActionPayload.Action.REMOVE_POWER, AdminActionPayload.Action.AWAKEN,
@@ -179,9 +189,11 @@ public final class AdminService {
             case GIVE_POWER, GIVE_DORMANT_POWER -> {
                 ResourceLocation power = ResourceLocation.tryParse(argument);
                 if (power == null || !AbilityRegistry.ABILITIES.containsKey(power)) return "Unknown power: " + argument;
-                UUID owner = com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(server).owner(power).orElse(null);
-                if (owner != null && !owner.equals(id))
-                    note = " " + OfflinePlayers.name(server, owner) + " holds that power now: free it first, or it will be refused at login.";
+                value = value == 1 ? 1 : 0;
+                List<String> others = PowerMove.names(server, power, id);
+                if (!others.isEmpty())
+                    note = " " + com.jayptucker.heroesevolved.reborn.Reborn.names(others) + (others.size() == 1 ? " has" : " have") + " that power now: "
+                            + (value == 1 ? "they will share it." : "free it first, or it will be refused at login.");
             }
             case SET_CLASS -> {
                 if (!com.jayptucker.heroesevolved.skills.SkillCatalog.ROLES.contains(argument)) return "Unknown class: " + argument;
@@ -259,8 +271,9 @@ public final class AdminService {
     /** What the menu calls an edit, for the waiting list and feedback. */
     public static String label(AdminActionPayload.Action action, String argument, int value) {
         return switch (action) {
-            case GIVE_POWER -> "Give " + powerName(argument) + " (awake)";
-            case GIVE_DORMANT_POWER -> "Give " + powerName(argument) + " (dormant)";
+            case GIVE_POWER -> "Give " + powerName(argument) + " (awake" + (value == 1 ? ", shared)" : ")");
+            case GIVE_DORMANT_POWER -> "Give " + powerName(argument) + " (dormant" + (value == 1 ? ", shared)" : ")");
+            case MOVE_POWER -> "Move their power";
             case REMOVE_POWER -> "Remove power";
             case AWAKEN -> "Awaken";
             case SET_LEVEL -> "Set Level " + value;
@@ -299,6 +312,7 @@ public final class AdminService {
             case ABSORPTION_RETURN -> "Give back a taken power";
             case RESET_RELICS -> "Let the relics be found again";
             case NEW_POWER_SET -> "Set " + powerName(argument) + " for the new world";
+            case STORY_GO -> "Go to " + (AdminLayout.line(argument) == null ? argument : AdminLayout.line(argument).title());
             case NEW_POWER_MARK -> value == 2 ? "Unmark as a priority player" : "Mark as a priority player";
             default -> action.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
         };
@@ -312,7 +326,7 @@ public final class AdminService {
     private static boolean needsTarget(AdminActionPayload.Action action) {
         return switch (action) {
             case START_ECLIPSE, STOP_ECLIPSE, ECLIPSE_TOTALITY, SYLAR_DISMISS, MELTDOWN_CANCEL, SKIP_TO_POD,
-                    EVENT_START, EVENT_CANCEL, CANCEL_ALL_EVENTS, RESET_RELICS, NEW_POWER_CLEAR_ALL -> false;
+                    EVENT_START, EVENT_CANCEL, CANCEL_ALL_EVENTS, RESET_RELICS, NEW_POWER_CLEAR_ALL, STORY_GO, STORY_WAIT -> false;
             default -> true;
         };
     }
@@ -331,16 +345,24 @@ public final class AdminService {
         return switch (request.action()) {
             // (Asked before this, whoever is here: see request.)
             case NEW_POWER_SET, NEW_POWER_MARK, NEW_POWER_CLEAR, NEW_POWER_CLEAR_ALL -> choose(server, request);
+            case MOVE_POWER -> PowerMove.move(server, request.target(), OfflinePlayers.uuid(request.argument()));
+            case STORY_GO -> AdminStory.go(server, target, request.argument());
+            case STORY_WAIT -> AdminStory.waitFor(server, request.argument(), request.value() == 1);
             case EVENT_START -> AdminEvents.start(server, target, request.argument(), request.value());
-            case EVENT_CANCEL -> AdminEvents.cancel(server, target, request.argument());
+            // (With nobody selected who is here, a cancel about one player would fall on everybody.)
+            case EVENT_CANCEL -> target == null && AdminLayout.onePlayer(request.argument()) ? "Select an online player: that is about one player."
+                    : AdminEvents.cancel(server, target, request.argument());
             case CANCEL_ALL_EVENTS -> {
                 // Showings first: what they borrow (Odessa, the new End) isn't a story to end.
                 com.jayptucker.heroesevolved.cutscene.Cutscenes.stopAll();
                 for (var event : AdminEvents.describe(server, target))
                     if (!KEPT_BY_CANCEL_ALL.contains(event.id()) && !AdminEvents.setting(event.id()) && !AdminEvents.tool(event.id()))
-                        AdminEvents.cancel(server, target, event.id());
+                        // (For nobody in particular: every player's Super, combo and time field, not only the selected one's.)
+                        AdminEvents.cancel(server, null, event.id());
                 // A running End fight stops, but where it got to and whether the End was ever won stay.
                 if (com.jayptucker.heroesevolved.endgame.EndBattle.active()) com.jayptucker.heroesevolved.endgame.EndBattle.reset(server, true);
+                // So does Noonday's; the masts and the Director's defeat stay.
+                com.jayptucker.heroesevolved.turning.NoonFight.stop();
                 for (var player : List.copyOf(server.getPlayerList().getPlayers())) {
                     com.jayptucker.heroesevolved.intro.PowerIntroService.forget(player);
                     AdminEvents.cancel(server, player, "prologue");
@@ -355,7 +377,7 @@ public final class AdminService {
             }
             case CANCEL_INTRO -> {
                 com.jayptucker.heroesevolved.intro.PowerIntroService.forget(target);
-                yield "Cancelled " + name + "'s awakening. Time visions have their own Story controls.";
+                yield "Cancelled " + name + "'s awakening. A vision of Odessa is cancelled on the Story page.";
             }
             case RESET_GUIDANCE -> {
                 target.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.GUIDANCE,
@@ -376,8 +398,8 @@ public final class AdminService {
             case REMOVE_FROM_TEAM -> com.jayptucker.heroesevolved.team.HeroTeams.kick(target.getServer(), target.getUUID())
                     ? "Took " + name + " off their team. Their allies are no longer spared."
                     : name + " is not on a team.";
-            case GIVE_POWER -> givePower(target, request.argument(), false);
-            case GIVE_DORMANT_POWER -> givePower(target, request.argument(), true);
+            case GIVE_POWER -> givePower(target, request.argument(), true, request.value() == 1);
+            case GIVE_DORMANT_POWER -> givePower(target, request.argument(), false, request.value() == 1);
             case TOGGLE_GOD_MODE -> {
                 boolean enabled = request.value() == 0 ? !GodModeService.enabled(target) : request.value() == 1;
                 GodModeService.set(target, enabled);
@@ -613,20 +635,20 @@ public final class AdminService {
         return out;
     }
 
-    private static String givePower(ServerPlayer target, String powerName, boolean dormant) {
+    private static String givePower(ServerPlayer target, String powerName, boolean awake, boolean both) {
         ResourceLocation powerId = ResourceLocation.tryParse(powerName);
         if (powerId == null || !AbilityRegistry.ABILITIES.containsKey(powerId)) {
             return "Unknown power: " + powerName;
         }
+        return PowerMove.give(target, powerId, awake, both);
+    }
 
-        String name = target.getName().getString();
-        String holder = PlayerAbilityService.adminFree(target, powerId);
-        if (holder != null) return "Only one player can have " + powerId.getPath() + ", and " + holder + " still has it. Remove it from them first.";
-        boolean changed = dormant ? PlayerAbilityService.replaceWithDormantAbility(target, powerId)
-                : PlayerAbilityService.replaceWithAbility(target, powerId);
-        String state = dormant ? "dormant" : "awakened";
-        return changed ? "Gave " + name + " " + powerId.getPath() + " (" + state + ")."
-                : name + " already has that power " + state + ".";
+    /** Who has each power, here or not, for the menu. */
+    private static List<AdminStatePayload.Holder> holders(MinecraftServer server) {
+        List<AdminStatePayload.Holder> out = new java.util.ArrayList<>();
+        for (ResourceLocation power : AbilityRegistry.ABILITIES.keySet()) for (UUID id : PowerMove.holders(server, power))
+            if (out.size() < 1024) out.add(new AdminStatePayload.Holder(power.toString(), id, PowerMove.name(server, id), com.jayptucker.heroesevolved.worldwalking.Bearer.online(server, id) != null));
+        return out;
     }
 
     /**
@@ -739,6 +761,10 @@ public final class AdminService {
 
     /** Everything the menu shows; public for tests, which read it without a client. */
     public static AdminStatePayload state(ServerPlayer admin, boolean openScreen, UUID selected, String feedback) {
+        return state(admin, openScreen, selected, feedback, AdminStatePayload.Ask.NONE);
+    }
+
+    private static AdminStatePayload state(ServerPlayer admin, boolean openScreen, UUID selected, String feedback, AdminStatePayload.Ask ask) {
         MinecraftServer server = admin.getServer();
         ServerPlayer target = selected == null ? null : server.getPlayerList().getPlayer(selected);
         int maximumLevel = target == null ? PowerLevels.maxLevel() : PlayerProgressionService.maxLevel(target);
@@ -770,7 +796,9 @@ public final class AdminService {
                 AdminEvents.describe(server, target),
                 AdminEvents.diagnostics(server, target),
                 feedback,
-                AdminCommands.describe(admin)
+                AdminCommands.describe(admin),
+                AdminStory.describe(server, selected == null ? admin.getUUID() : selected, target, ask),
+                holders(server)
         );
     }
 
@@ -788,7 +816,7 @@ public final class AdminService {
                 false, false, seen, "", "", false, read ? "No saved data: edits apply at their first login." : "", pending, List.of(), List.of());
     }
 
-    /** One line on each event, for the events tab. */
+    /** One line on each event, for the menu. */
     private static AdminStatePayload.World world(MinecraftServer server) {
         int flags = 0;
         if (EclipseService.isActive(server)) flags |= AdminStatePayload.World.ECLIPSE;

@@ -18,15 +18,6 @@ the new world and the strike (`client/sound/EndBattleMusic`, `endgame/EndBattle`
 Planned on December 20, 2026: Sylar revealed as the Dragon, the black hole into a new world, ten new power sets, and
 stopping the flare there. All of it is in [2.0-plan.md](2.0-plan.md).
 
-### The relay masts need power
-
-**A relay station's mast can't be turned until it has Forge Energy** (the user, December 23, 2026: "we should make these relay masts need RF/LF
-forge energy first - have a spot to plug in something, plus the powers"). Somewhere on the mast to plug in a cable or a generator from any
-mod (`Capabilities.EnergyStorage.BLOCK`, as the machines do: `helix/HelixMachines`), a gauge that shows how full it is, and then
-the players' powers as now (`turning/Masts`). To settle when it is built: how much it takes, that a world with no tech mod has a way to fill it (the mod's own
-machines or Electrokinesis), Guynorman's lines and the Journal saying so, the admin row, Jade, and [the-director.md](the-director.md). It comes after Chapter One is in
-`main`, as a change of its own.
-
 ### Do next: what waking the new powers left
 
 Waking the new powers went to `main` on December 22, 2026 ([the-new-world.md](the-new-world.md#a-new-power),
@@ -37,7 +28,7 @@ Waking the new powers went to `main` on December 22, 2026 ([the-new-world.md](th
    login, which never comes, and until then **Give awake** refuses everybody else, because the saved file still holds it
    (`AdminService.givePower`, `PowerOwnershipSavedData.holds`). It has to act at once, and they must not have the power back
    if they do return. Worldwalking also carries the blade's shards (`worldwalking/Bearer`), so try that one too. Keep the
-   control plain and beside the others: the whole admin menu is to be reorganised for 1.0 and 2.0 afterwards.
+   control plain and beside the others: its place is **Who gets which**, on the new world's Powers page ([admin-menu.md](admin-menu.md)).
 2. **A clean full test run on `main`.** The final merge passed the 1,368 tests of this work, not the whole suite. Four tests
    have failed in full runs and passed in smaller ones: `aGiftOverloadsIntoItsStorm`,
    `aPartyNobodyIsNearMovesOnAndLeftoversAreTurnedAway`, `takenPeterComesHomeFollowingTheSpaceTimeOwner` and

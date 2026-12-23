@@ -185,16 +185,13 @@ their rewards remain available alongside them.
 
 ## Operator tools
 
-Operators can open the admin console with **O** (or their rebound admin key), or `/heroesevolved admin`.
-The Players page also lists offline players (search by name or UUID); edits to them wait and apply when they next
+Operators can open the [admin menu](admin-menu.md) with **O** (or their rebound admin key), or `/heroesevolved admin`.
+Its list also holds offline players (search by name or UUID); edits to them wait and apply when they next
 join, with a list of what is waiting and a way to cancel it. `/heroesevolved player <name> <action>` and
 `/heroesevolved offline list|cancel|find` do the same from chat ([admin-menu.md](admin-menu.md), "Offline players").
-Story includes **Wither: Containment Failure**: open a breach near the selected player, enter an eligible fighter,
-advance the encounter's phase, finish it (the death scene, detonation and exit), read its live status or cancel and
-return every fighter safely.
-Debug includes **Replay tips** for the selected player and **Give civilian journal** for a random recovered notebook,
-and **Hero team → Remove from team**; the Players page shows each player's team.
-The **Commands** tab searches the live server's registered mod commands, including village projects, traces,
+The Player page has **Replay tips**, **Give civilian journal** (a random recovered notebook) and **Remove from team** under
+**Journal**. The **Story** page has every part of the story and every cutscene in order.
+The **Commands** page searches the live server's registered mod commands, including village projects, traces,
 blueprints and Mimicry tools. Select a template to open it in chat, replace its argument placeholders and submit it
 when ready. These commands use the operator's location and explicit arguments; selecting a player in the sidebar
 does not silently change a command's target. New commands appear automatically on refresh.

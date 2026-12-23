@@ -132,8 +132,8 @@ view while your combo plays).
 ## For server admins
 
 `/heroesevolved combo list | start <player> [partner] [combo] | stop [player] | reset [player] | toggle [player]`, and
-a **Power combos** row on the admin console's events page (play a combo for the selected player with the nearest
-partner, clear their cooldown, switch their combos off or on; cancel breaks it). Balance entries are `combo_<id>` in
+a **Power combos** row on the admin menu's Powers page (play a combo for the selected player with the nearest
+partner, clear their cooldown, switch their combos off or on, or stop it). Balance entries are `combo_<id>` in
 `power_balance.json` ([stamina-balance.md](stamina-balance.md)). True Blue is `true_blue`: it starts with no foe, where the
 Aurora looks. `combos.trueBlueBreaksBlocks` in the common config (on by default) decides whether it breaks blocks; switched
 off, it burns foes and stops at the first wall.

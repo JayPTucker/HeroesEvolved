@@ -115,6 +115,17 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
   revoked the old power but kept its claim, so an admin who gave someone a new power took the old one out of the roll
   for good. Removing a power on its own still keeps the claim (they can be given it back; an admin's give to someone
   else frees it through `adminFree`), and the Shanti strain releases its own.
+- **More than one player with the same power (December 2026).** The user wanted admins to be able to allow it. It is the
+  Formula's own share: `PowerOwnershipSavedData` keeps one owner and the others in `shared`, in the order they came to it.
+  `PlayerAbilityService.giveShared` (console) and `assignShared` (Formula, `Sleepers`, `Bearer.give`) are the only ways in.
+  - **When the owner lets go, the longest-standing sharer owns it** (`release` calls `handOn`). Before that, a power
+    somebody still had counted as free, and the next roll could give it to a third.
+  - **Ask for holders with `admin/PowerMove.holders`** (owner first, then sharers; only those who really have it, saved
+    files too). Never write "the holder" of a power: a scene, quest or combo takes any one who is there, or the nearest.
+    Checked in December 2026: `reborn/Team` (passes with one holder present), the girders, the iron door, the
+    tracker, the barn, the last cut, the way back, the portal ritual, `Navigator` and the draws. Only True Blue had to change
+    (`TrueBlue.held`, the nearest hand). The shards still have one bearer (`Bearer.heir`).
+  - Putting a shared power back to sleep revokes it first, which drops the share: `replaceWithDormantAbility` shares it again.
 
 - **A retry must not be a re-roll.** Anything a player can repeat to fish for a result (a dose, a draw) is decided by
   a seed fixed per player and per step (`FormulaService.next`), and only success moves the step. A random roll per try

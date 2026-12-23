@@ -320,6 +320,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## Test players
 
+- **2.0 is tested with four people or more** (Jay, December 23, 2026: "no need to do singleplayer tests"): nobody gets there with fewer, and a main quest needs the people whose
+  powers it uses. Give a new test, preview or photograph of 2.0 at least four, with those powers among them; stand-ins count. No checks of somebody going through it alone.
 <!-- from rescue awakenings -->
 - **Moving a `FakePlayer` in tests.** Its connection ignores teleports and motion payloads, so call `absMoveTo` (or
   `setPos`) as well, as `FlightRescue.drive` does. A `FakePlayer` refuses to ride anything,

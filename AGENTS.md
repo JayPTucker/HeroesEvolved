@@ -273,10 +273,10 @@ how it is built"; read it before touching a cost.
   Add a one-time contextual note only when timing helps; use original civilian journals or dialogue for discoveries
   and boss counterplay without spoiling the story. Read [guidance-and-admin.md](docs/agents/guidance-and-admin.md).
 - **Keep the admin console current in the same change.** New debug commands belong under `/heroesevolved` so the
-  live Commands tab discovers them automatically. A new command root must also enter `AdminCommands` and its tests.
+  live Commands page discovers them automatically. A new command root must also enter `AdminCommands` and its tests.
   New events, bosses, state or debug operations need appropriate admin controls, live status, target/scope labels,
-  permission checks and cancellation/reset paths. Extend `AdminEvents` / `AdminService` / `AdminScreen`, rather than
-  leaving a command-only feature behind. Test the server checks and click/photograph the actual menu controls.
+  permission checks and cancellation/reset paths, and a place in `AdminLayout` (its test fails without one). Never
+  leave a command-only feature behind. Test the server checks and click/photograph the actual menu controls.
 - **Photograph it** if anyone will see it ([previews.md](docs/agents/previews.md)), look at every shot, and show the
   user. Run focused tests (`tools/test.py`), then the whole suite (`--all`) before calling it done.
 - **Make it show right in JEI and Jade.** Anything new a player can hold, place, meet or craft (an item, block,

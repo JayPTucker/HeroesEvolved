@@ -144,10 +144,27 @@ public final class PlayerAbilityService {
         PlayerAbilityData data = getData(player);
         if (data.ability(abilityId).filter(p -> !p.isUnlocked()).isPresent()) return false;
         if (!claim(player, abilityId)) return false;
+        boolean shared = PowerOwnershipSavedData.get(player.getServer()).shares(abilityId, player.getUUID());
         data.assignedPower().ifPresent(assignment -> revokeAbility(player, assignment));
+        // (Put back to sleep in someone who shares it: letting go of it awake let go of the share too.)
+        if (shared) PowerOwnershipSavedData.get(player.getServer()).share(abilityId, player.getUUID());
         saveData(player, PlayerAbilityData.empty().assignDormant(abilityId));
         settleClaims(player);
         return true;
+    }
+
+    /**
+     * An admin's: {@code player} has {@code abilityId}, awake or asleep, in place of what they had, whoever else has it. A
+     * holder beside its owner is recorded as the Formula's are ({@link PowerOwnershipSavedData#share}). False if they have
+     * it so already, or can't have it at all ({@code newworld/NewWorld.barred}).
+     */
+    public static boolean giveShared(ServerPlayer player, ResourceLocation abilityId, boolean awake) {
+        validateRegisteredAbility(abilityId);
+        if (com.jayptucker.heroesevolved.newworld.NewWorld.barred(player, abilityId)
+                || getData(player).ability(abilityId).filter(p -> p.isUnlocked() == awake).isPresent()) return false;
+        var ownership = PowerOwnershipSavedData.get(player.getServer());
+        if (!ownership.reclaimForAdmin(player.getServer(), abilityId, player.getUUID())) ownership.share(abilityId, player.getUUID());
+        return awake ? replaceWithAbility(player, abilityId) : replaceWithDormantAbility(player, abilityId);
     }
 
     public static boolean removeAssignedAbility(ServerPlayer player) {
@@ -211,11 +228,12 @@ public final class PlayerAbilityService {
 
     /**
      * Before an admin gives {@code abilityId} to {@code player}: frees the power if its recorded owner no longer holds it.
-     * Returns the name of the player who still holds it, or null when it is free for {@code player}.
+     * Returns the name of the player who still holds it, or null when it is free for {@code player}, or theirs already beside
+     * its owner.
      */
     public static String adminFree(ServerPlayer player, ResourceLocation abilityId) {
         var ownership = PowerOwnershipSavedData.get(player.getServer());
-        if (ownership.reclaimForAdmin(player.getServer(), abilityId, player.getUUID())) return null;
+        if (ownership.shares(abilityId, player.getUUID()) || ownership.reclaimForAdmin(player.getServer(), abilityId, player.getUUID())) return null;
         UUID owner = ownership.owner(abilityId).orElse(null);
         if (owner == null) return null;
         var online = player.getServer().getPlayerList().getPlayer(owner);

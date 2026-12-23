@@ -1,4 +1,5 @@
-// The admin menu: both tabs, before and during a meltdown. Never bundled into the mod JAR.
+// The admin menu: every page of both worlds at two scales, the story, the search and what its buttons do (-Ponly=pages,story,...
+// runs some parts: uitest/AdminPreview). Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -14,6 +15,7 @@ allprojects {
                         gameDirectory = project.file('build/admin-preview')
                         programArguments.addAll('--width', '1280', '--height', '720')
                         systemProperty('heroes.preview.admin', 'true')
+                        if (project.hasProperty('only')) systemProperty('heroes.preview.only', project.property('only').toString())
                     }
                 }
             }

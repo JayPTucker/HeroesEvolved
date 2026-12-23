@@ -44,8 +44,8 @@ public final class Choices {
         String name = name(server, id), what = label(power);
         String no = woken(server, id);
         if (no != null) return no;
-        UUID has = holder(server, power);
-        if (has != null && !has.equals(id) && power.equals(awake(server, has))) return what + " has already woken in " + name(server, has) + ", and one player has each.";
+        UUID has = holders(server, power).stream().filter(other -> !other.equals(id) && power.equals(awake(server, other))).findFirst().orElse(null);
+        if (has != null) return what + " has already woken in " + name(server, has) + ". Player page, Move their power gives it to " + name + " instead; Give awake lets both have it.";
         SleeperData.Choice was = data.choice(power);
         if (was != null && was.id().equals(id)) return what + " is already set for " + name + ".";
         ResourceLocation before = data.set(id);
@@ -201,18 +201,23 @@ public final class Choices {
 
     private static @Nullable String woken(MinecraftServer server, UUID id) {
         ResourceLocation awake = awake(server, id);
-        return awake == null ? null : label(awake) + " has already woken in " + name(server, id) + ", so nothing here can be changed for them. Remove it on the Players page first if you mean to.";
+        return awake == null ? null : label(awake) + " has already woken in " + name(server, id) + ", so nothing here can be changed for them. Move or remove it on the Player page first if you mean to.";
     }
 
     /** Whoever has {@code power}, awake or asleep, or has it kept for them; null: nobody. */
-    private static @Nullable UUID holder(MinecraftServer server, ResourceLocation power) {
+    private static @Nullable UUID holder(MinecraftServer server, ResourceLocation power) { return holders(server, power).stream().findFirst().orElse(null); }
+    /** Everyone who does: more than one only where an admin (or the Formula) let them share it. */
+    private static List<UUID> holders(MinecraftServer server, ResourceLocation power) {
+        Set<UUID> out = new LinkedHashSet<>();
         for (var e : SleeperData.get(server).all().entrySet())
-            if (e.getValue().woke ? power.equals(awake(server, e.getKey())) : power.equals(Sleepers.asleep(server, e.getKey()))) return e.getKey();
-        return PowerOwnershipSavedData.get(server).owner(power).filter(id -> {
+            if (e.getValue().woke ? power.equals(awake(server, e.getKey())) : power.equals(Sleepers.asleep(server, e.getKey()))) out.add(e.getKey());
+        PowerOwnershipSavedData owners = PowerOwnershipSavedData.get(server);
+        java.util.stream.Stream.concat(owners.owner(power).stream(), owners.sharers(power).stream()).filter(id -> {
             ServerPlayer p = Bearer.online(server, id);
             if (p == null) p = OfflinePlayers.read(server, id).orElse(null);
             return p != null && PlayerAbilityService.getData(p).hasAbility(power);
-        }).orElse(null);
+        }).forEach(out::add);
+        return List.copyOf(out);
     }
 
     /** Whether {@code id} has one of the main four, or is sure of one. */
@@ -309,12 +314,26 @@ public final class Choices {
 
     private static String whose(MinecraftServer server, ResourceLocation power) {
         SleeperData.Choice set = SleeperData.get(server).choice(power);
-        UUID has = NewPowers.WORLDWALKING.equals(power) ? Bearer.heir(server) : holder(server, power);
-        String state = has == null ? "" : power.equals(awake(server, has)) ? "woken" : NewWorldData.get(server).crossed(has) != null ? "not woken" : "";
-        if (set != null) return set.name() + " (set" + (set.id().equals(has) && !state.isEmpty() ? ", " + state : "") + ")";
-        if (has == null) return NewPowers.WORLDWALKING.equals(power) && !NewWorldData.get(server).any() ? "the last cut decides" : "nobody yet";
-        String why = NewPowers.WORLDWALKING.equals(power) && hadTime(server, has) ? "had Space-Time" : "";
-        return name(server, has) + (why.isEmpty() && state.isEmpty() ? "" : " (" + why + (why.isEmpty() || state.isEmpty() ? "" : ", ") + state + ")");
+        Set<UUID> all = new LinkedHashSet<>();
+        if (NewPowers.WORLDWALKING.equals(power) && Bearer.heir(server) instanceof UUID heir) all.add(heir);
+        all.addAll(holders(server, power));
+        // (Whom it is set for first, then everyone who shares it with them.)
+        List<String> out = new ArrayList<>();
+        if (set != null) {
+            String state = all.contains(set.id()) ? state(server, set.id(), power) : "";
+            out.add(set.name() + " (set" + (state.isEmpty() ? "" : ", " + state) + ")");
+            all.remove(set.id());
+            // (Somebody it is only kept for is dealt another as soon as they are on their feet.)
+            all.removeIf(id -> !power.equals(awake(server, id)));
+        }
+        for (UUID id : all) {
+            String state = state(server, id, power), why = NewPowers.WORLDWALKING.equals(power) && hadTime(server, id) ? "had Space-Time" : "";
+            out.add(name(server, id) + (why.isEmpty() && state.isEmpty() ? "" : " (" + why + (why.isEmpty() || state.isEmpty() ? "" : ", ") + state + ")"));
+        }
+        return out.isEmpty() ? NewPowers.WORLDWALKING.equals(power) && !NewWorldData.get(server).any() ? "the last cut decides" : "nobody yet" : String.join(", ", out);
+    }
+    private static String state(MinecraftServer server, UUID id, ResourceLocation power) {
+        return power.equals(awake(server, id)) ? "woken" : NewWorldData.get(server).crossed(id) != null ? "not woken" : "";
     }
 
     /** Everyone who crossed, has a power set for them or is marked, there or not. */

@@ -57,7 +57,7 @@ public final class Turning {
         if (!data.plan) return "Somebody who knows the sky might see a way out in the Bureau's readings: ask people in any town who would know about it.";
         int left = Masts.NEEDED - data.masts.size();
         if (left > 0) return "Guynorman has a plan: turn " + (left == 1 ? "one more relay station's mast" : left + (data.masts.isEmpty() ? "" : " more") + " relay stations' masts")
-                + ". Use any power by the coil at a mast's foot, or crouch there to crank it by hand, until it's full. Guards will come. He marks the nearest on a map.";
+                + ". Each needs Forge Energy first: plug a cable, a generator or a battery into the socket at its foot, or crouch there to crank it. Then use any power by it until its coil is full. Guards will come. He marks the nearest on a map.";
         return data.beaten > 0 ? "All three masts are turned, and the Director is gone. Stand in the ring in Noonday's yard by day and crouch, and finish it: fill both rings, the field and the light."
                 : "All three masts are turned. Go to Noonday by day, all of you, stand in the ring in its yard and crouch. Come ready to fight: the Director will be there. Guynorman marks it on a map.";
     }

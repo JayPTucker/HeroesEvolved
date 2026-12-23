@@ -192,7 +192,7 @@ public final class WitherTouchPreview {
             case 975 -> {
                 look(null, null);
                 mc.setScreen(null);
-                AdminScreen.showStory();
+                AdminScreen.showPlace("fight_wither");
                 server(AdminService::open);
             }
             case 995 -> click("Wither: Containment Failure");

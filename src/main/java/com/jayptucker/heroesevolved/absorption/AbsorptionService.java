@@ -411,6 +411,26 @@ public final class AbsorptionService {
         return true;
     }
 
+    /**
+     * {@code id}'s power goes to somebody else (the console moves it, {@code admin/PowerMove}), there or not: whoever drew it
+     * out of them lets it go, and if they are an absorber who isn't here, what they hold goes back to whose it was.
+     */
+    public static void movedOn(MinecraftServer server, UUID id) {
+        Absorbed data = Absorbed.get(server);
+        UUID holder = data.holder(id);
+        ServerPlayer drew = holder == null ? null : server.getPlayerList().getPlayer(holder);
+        if (drew != null) letGo(drew, "let_go");
+        else if (holder != null) data.remove(holder);
+        if (server.getPlayerList().getPlayer(id) != null) return;
+        Absorbed.Hold hold = data.remove(id);
+        ServerPlayer victim = hold == null || !hold.person() ? null : server.getPlayerList().getPlayer(hold.from());
+        if (victim == null) return;
+        VICTIMS.remove(hold.from());
+        victim.sendSystemMessage(Component.translatable("absorption.heroesevolved.came_back", MimicryService.name(hold.power()),
+                Component.literal("Its holder")).withStyle(ChatFormatting.GREEN));
+        PlayerPowerSyncService.sync(victim);
+    }
+
     /** The absorber lost Power Absorption itself: whatever it held goes back. */
     public static void revoked(ServerPlayer owner) {
         DRAWS.remove(owner.getUUID());

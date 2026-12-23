@@ -41,6 +41,9 @@ Heroes Evolved's machines (Centrifuge, Synthesis Station, Suit Fabricator, Abili
 Deflector) take FE like any other and also burn a charged **Corona Cell**; the mod makes no FE of its own. Their
 numbers, and how to charge cells under an Eclipse: [helixite.md](helixite.md).
 
+The new world's relay masts take FE too, 400,000 each and no Corona, before they can be turned
+([the-director.md](the-director.md#the-masts)).
+
 ## Lightning charges machines
 
 Electrokinesis's lightning pushes power *into* anything that stores FE:
