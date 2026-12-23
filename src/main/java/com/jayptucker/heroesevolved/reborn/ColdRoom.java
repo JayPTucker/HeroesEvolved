@@ -268,6 +268,8 @@ public final class ColdRoom {
     }
 
     static boolean playing() { return scene != null; }
+    /** Whether she has been taken from behind it: the film is over, or was switched off. */
+    static boolean taken() { Run run = Dungeons.run(Freighter.NAME); return run != null && data(run).flag(TAKEN); }
     public static boolean watching(ServerPlayer p) { return scene != null && scene.watching.containsKey(p.getUUID()); }
     public static void skipped(ServerPlayer p) { if (scene != null) scene.watching.remove(p.getUUID()); }
 

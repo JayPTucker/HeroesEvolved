@@ -527,6 +527,31 @@ public final class NoonGameTests {
                 () -> { h.assertTrue(!s.data.flag(IronDoor.SCARF), "Once"); return true; }));
     }
 
+    /** The console's way to the end of the last film: all before it has happened at once, and the rest of it plays out as it always does. */
+    @GameTest(template = "rewind_empty", batch = "reborn.noon.late", timeoutTicks = 12000)
+    public static void theLastFilmFromItsEnd(GameTestHelper h) {
+        Story s = new Story(h, Beat.HALL, NewPowers.REDSHIFT, NewPowers.AURORA, NewPowers.SUNBORN);
+        s.play(h, List.of(
+                () -> { s.together(25.5, 17, 37); return s.lily() == 1; },
+                () -> { s.data.beat = Beat.RUN; h.assertTrue(!IronDoor.late(s.server).equals(IronDoor.LATE), "Not before it has begun"); return true; },
+                () -> { for (int i = 0; i < s.all.size(); i++) s.put(i, s.at(mark(i, false, 0))); IronDoor.play(s.world, s.site, s.all, false); return true; },
+                () -> IronDoor.ticks() > 20,
+                () -> {
+                    h.assertTrue(IronDoor.late(s.server).equals(IronDoor.LATE) && IronDoor.ticks() == TOGETHER - 1, "On from the shut door: " + IronDoor.ticks());
+                    h.assertTrue(s.leaf(55) == 12 && s.bowed() == 12 && s.wreckage() == 0 && s.lily() == 0 && s.data.flag(NoonTower.BURNT), "It is shut and bowed, and the room behind it burnt: " + s.leaf(55) + ", " + s.bowed() + ", " + s.wreckage() + ", " + s.lily());
+                    h.assertTrue(Reborn.at(s.server, Beat.RUN) && s.all.stream().allMatch(IronDoor::watching), "and all of them are still watching");
+                    return true;
+                },
+                () -> IronDoor.ticks() > TOGETHER + 20,
+                () -> { h.assertTrue(IronDoor.late(s.server).equals(IronDoor.LATE) && IronDoor.ticks() > TOGETHER + 20, "Asked again, it goes on from where it is"); return true; },
+                () -> !IronDoor.playing(),
+                () -> {
+                    h.assertTrue(Reborn.at(s.server, Beat.AFTER) && s.leaf(55) == 12 && s.bowed() == 12 && s.wreckage() == 0, "It has all happened: " + Reborn.beat(s.server));
+                    h.assertTrue(s.all.stream().mapToInt(p -> p.getInventory().countItem(ModItems.LILY_SCARF.get())).sum() == 1 && s.all.stream().allMatch(p -> s.data.did(Deed.REACH, p.getUUID())), "One of them has her scarf, and it counts for all of them");
+                    return true;
+                }));
+    }
+
     /** With both films switched off: in at the hall and it is dark, up at the door and it is shut, and nobody is left out of it. */
     @GameTest(template = "rewind_empty", batch = "reborn.noon.off", timeoutTicks = 12000)
     public static void switchedOffItGoesOnWithoutThem(GameTestHelper h) {

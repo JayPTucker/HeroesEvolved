@@ -338,7 +338,11 @@ public final class AdminPreview {
             }
             // The same at the end of Chapter One: its last film, right through to the title and past it.
             if (at.equals("ends")) {
-                for (int k = 0; k < 24; k++) { pause(100); photo(name + String.format("-%02d", k)); }
+                then(() -> {
+                    boolean on = com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
+                    PreviewQuiet.report("ADMIN_JUMP " + (on ? "PASS" : "FAIL") + ": the film is " + (on ? "" : "not ") + "on this screen");
+                });
+                for (int k = 0; k < 24; k++) { pause(25); photo(name + String.format("-%02d", k)); }
                 until(at, com.jayptucker.heroesevolved.admin.JumpPreviewLink::done);
                 continue;
             }

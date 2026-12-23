@@ -26,10 +26,10 @@ public final class JumpPreviewLink {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         return server != null && server.getPlayerList().getPlayers().stream().allMatch(q -> BlackHole.held(q) || com.jayptucker.heroesevolved.newworld.NewWorld.crossed(q));
     }
-    /** Chapter One is over, and nobody is watching anything. */
+    /** Chapter One's last film is over (reading the note on his door is the players' to do), and nobody is watching anything. */
     public static boolean done() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return server != null && com.jayptucker.heroesevolved.reborn.Reborn.at(server, com.jayptucker.heroesevolved.reborn.Beat.DONE)
+        return server != null && com.jayptucker.heroesevolved.reborn.Reborn.from(server, com.jayptucker.heroesevolved.reborn.Beat.AFTER)
                 && server.getPlayerList().getPlayers().stream().noneMatch(q -> AdminStory.running(server, q) != null);
     }
     public static int dragons() {

@@ -774,7 +774,19 @@ public final class AdminJump {
             case "run" -> {
                 to.add(stand(j, "Into the locked room", () -> Stages.hall(server, j.who())));
                 to.add(new Step("The run", 60, Stages::running));
-                if (!stop.isEmpty()) to.add(new Step("To the top", 30, () -> Stages.top(server)));
+                if (stop.isEmpty()) break;
+                to.add(new Step("To the top", 30, () -> Stages.top(server)));
+                if (stop.equals("door")) break;
+                to.add(comes("The iron door", 60, () -> Stages.door(server), "the film at the iron door hasn't begun."));
+                to.add(pause("The iron door", 1));
+                if (stop.equals("sky")) { to.add(new Step("The sky", 30, () -> Stages.sky(server))); break; }
+                to.add(new Step("The door has shut", 30, () -> Stages.after(server)));
+                to.add(day(j));
+                to.add(stand(j, "To Guynorman's door", () -> Stages.note(world(j), j.who())));
+                if (stop.equals("note")) break;
+                to.add(new Step("The note", 60, () -> Stages.read(server)));
+                to.add(stand(j, "To Peter's shop", () -> Stages.counter(world(j), j.who())));
+                to.add(new Step("Peter", 30, () -> Stages.peter(world(j), j.who())));
             }
             case "masts" -> to.add(stand(j, "To the nearest mast", () -> TurningCommands.foot(j.who())));
             case "flare" -> {

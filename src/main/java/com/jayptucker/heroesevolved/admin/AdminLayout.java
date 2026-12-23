@@ -257,7 +257,10 @@ public final class AdminLayout {
                             stop("hall", "The locked room", "The iron is open and they are in the locked room, where its film begins.")),
                     line("run", 11, "The run", "Up the tower, and the door that shuts from the inside.", List.of(film(Cutscene.DOOR)), just("run", "", "", RebornAdmin.ROW, 21)).at(
                             begins("The run", "The lamps are out: they are at the bottom of the tower, with everything between them and the top."),
-                            stop("door", "The iron door", "They are at the top, by the door that shuts from the inside.")))),
+                            stop("door", "The iron door", "They are at the top, by the door that shuts from the inside: its whole film, from Lily's glass."),
+                            stop("sky", "The breach in the sky", "The same film from its end: the door is shut, then the title, and what comes out of the sky after it."),
+                            stop("note", "The note on his door", "Back in the town, a few steps from the note on Guynorman's door. Reading it ends the chapter."),
+                            stop("peter", "Telling Peter", "The note is read, and they are at Peter's counter, to tell him.")))),
             new Chapter("CHAPTER TWO (waiting)", List.of(
                     line("masts", 12, "The three masts", "Guynorman's plan, and the masts it takes: each wants Forge Energy first, and then powers.", List.of(), some("masts", "", "turning", 0, 1, 8, 2, 3)).at(
                             begins("A mast", "They stand at the nearest relay mast, and Guynorman has his plan.")),

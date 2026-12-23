@@ -285,9 +285,15 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
     The **game's own record** has to agree as well as ours: an End the story called won, in a world whose Dragon nobody had
     killed, woke one for the next to arrive (`AdminStory.noDragon`). And **what is asleep in unloaded ground is not gone**:
     a Dragon whose fight was called off is saved with its chunk, `getDragons()` doesn't list it, and it flew over Sylar's
-    last cut minutes later. `AdminStory.dismiss` writes its id down (`EndData.dismissed`) and it is refused as it is read back. Try a stop in a **brand new world**, not only after
-    the one before it, and let the scene run on from there by itself (`goeson` in the preview's `-Pjumps`; `eaten` has
-    the hole eat the End first).
+    last cut minutes later. `AdminStory.dismiss` writes its id down (`EndData.dismissed`) and it is refused as it is read back.
+    **A film can be begun late:** its screens work out where it is from the tick they are told it began on, so the server puts the
+    place as that moment leaves it and tells them an earlier tick (`IronDoor.late`, for the breach in the sky). They play every
+    sound they are behind with at once, so only do it past a cut to silence. In a new world that tick is
+    below zero, which the player of films took for no film at all: every stop "passed" and only the photographs showed it.
+    **A film can be switched off,** and then it is over
+    in the tick it begins: ask whether it plays **or has** (`Stages.cold`, `Stages.door`), or the jump waits for it in vain.
+    Try a stop in a **brand new world**, not only after the one before it, and let the scene run on from there by itself
+    (`goeson` in the preview's `-Pjumps`, `ends` for the last film of Chapter One; `eaten` has the hole eat the End first).
   - **A button that can't be undone:** its warning in `AdminLayout.warning`. That alone makes it red and makes it ask.
   - **How a row is stopped:** its name in `AdminLayout.CANCELS`, unless "Cancel event" says it. "" where one of its own buttons does
     the same. The first photographs had "Cancel event" on objectives (it forgets every one) and on fourteen more where it wasn't one.

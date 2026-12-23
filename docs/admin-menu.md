@@ -56,7 +56,8 @@ Click a line to open it. In it are what happens there, the buttons of that part 
 
 **Go to here** works from anywhere to anywhere: from a brand new world to Sylar's last cut, or from the new world back to
 the evening before the blast. Under it, **Or start from** has the later parts of the same line: a boss's second and last
-phase, his last cut, the films in between.
+phase, his last cut, the films in between. At the end of Chapter One, for one: the iron door and its whole film, the same
+film from the title and the breach in the sky, the note on Guynorman's door, and telling Peter.
 
 It asks first, and the question lists what will happen to the players and what changes in the story. Then choose:
 

@@ -113,8 +113,15 @@ public final class Stages {
         stand(world, who, ring(world, front, 3), Vec3.atCenterOf(front));
         return null;
     }
-    /** Inside it. */
-    public static @Nullable String counter(ServerLevel world, List<ServerPlayer> who) { return marked(world, who, "shop_player", "shop_bench", "There is no general store in this world's town."); }
+    /** Inside it, looking at where he stands by day. */
+    public static @Nullable String counter(ServerLevel world, List<ServerPlayer> who) { return marked(world, who, "shop_player", "shop_counter", "There is no general store in this world's town."); }
+    /** Whether he is there, and they have turned to him. */
+    public static @Nullable String peter(ServerLevel world, List<ServerPlayer> who) {
+        var him = OldPeter.actor();
+        if (him == null) return "Peter isn't in his shop yet";
+        look(world, who, him.position().add(0, 1.4, 0));
+        return null;
+    }
 
     /** Outside the lab, where Lily waits for them: she is only there while somebody is near. */
     public static @Nullable String lab(ServerLevel world, List<ServerPlayer> who) {
@@ -189,11 +196,11 @@ public final class Stages {
         }
         return null;
     }
-    /** Whether the film at the glass is playing. */
-    public static boolean cold() { return ColdRoom.playing(); }
+    /** Whether the film at the glass is playing, or has (it can be switched off). */
+    public static boolean cold() { return ColdRoom.playing() || ColdRoom.taken(); }
     /** The film at the glass is over, and the Navigator is loose. */
     public static @Nullable String loose(MinecraftServer server) {
-        if (!ColdRoom.playing()) return "Her film hasn't begun";
+        if (!ColdRoom.playing()) return ColdRoom.taken() ? null : "Her film hasn't begun";
         ColdRoom.skip(server);
         return null;
     }
@@ -233,6 +240,37 @@ public final class Stages {
     public static @Nullable String running() { return LastRun.running() ? null : "The lamps haven't gone out"; }
     /** At the top of the tower, by the iron door. */
     public static @Nullable String top(MinecraftServer server) { return over(LastRun.skip(server), "They are at the iron door."); }
+
+    /** Whether the film at the iron door is playing, or has (it can be switched off). */
+    public static boolean door(MinecraftServer server) { return IronDoor.playing() || shut(server); }
+    /** Whether that is behind them. */
+    private static boolean shut(MinecraftServer server) { return Reborn.from(server, Beat.AFTER); }
+    /** That film, from everyone standing in front of the shut door: the title, and the sky after it. */
+    public static @Nullable String sky(MinecraftServer server) { return shut(server) ? null : over(IronDoor.late(server), IronDoor.LATE); }
+    /** That film is over, and they are as it leaves them. */
+    public static @Nullable String after(MinecraftServer server) {
+        if (!shut(server)) IronDoor.skip(server);
+        return shut(server) ? null : "The door hasn't shut";
+    }
+    /** Outside Guynorman's door, a few steps from the note on it. */
+    public static @Nullable String note(ServerLevel world, List<ServerPlayer> who) {
+        BlockPos note = Aftermath.note(world), front = Aftermath.before(world, 8);
+        if (note == null || front == null) return "There is no lab in this world's town.";
+        world.getChunk(note);
+        world.getChunk(front);
+        BlockPos ground = BlockPos.containing(NewWorld.ground(world, front));
+        List<BlockPos> spots = NewWorld.round(world, ground, 3);
+        stand(world, who, spots.isEmpty() ? List.of(Vec3.atBottomCenterOf(ground)) : feet(spots), Vec3.atCenterOf(note));
+        return null;
+    }
+    /** They have read it. */
+    public static @Nullable String read(MinecraftServer server) {
+        ServerLevel world = NewWorld.world(server);
+        BlockPos note = world == null ? null : Aftermath.note(world);
+        if (note == null) return "There is no lab in this world's town.";
+        if (Reborn.at(server, Beat.AFTER)) Aftermath.read(server, world, note);
+        return Reborn.at(server, Beat.DONE) ? null : "The note isn't up yet";
+    }
 
     /** By Noonday's ring, with nothing begun. */
     public static @Nullable String ring(MinecraftServer server, List<ServerPlayer> who) {
