@@ -14,6 +14,9 @@ allprojects {
                         gameDirectory = project.file('build/hole-preview')
                         programArguments.addAll('--width', '1600', '--height', '1000')
                         systemProperty('heroes.preview.hole', 'true')
+                        // -Ponly=stab: only the hands on the blade in him, up close; -Pblade=minecraft:diamond_sword: another sword.
+                        if (project.hasProperty('only')) systemProperty('heroes.preview.hole.only', project.property('only'))
+                        if (project.hasProperty('blade')) systemProperty('heroes.preview.hole.blade', project.property('blade'))
                     }
                 }
             }

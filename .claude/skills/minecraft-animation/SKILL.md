@@ -178,7 +178,7 @@ weight) **and Matter Assembly** (`assembly/AssemblyMotion`: squats to frame, ris
 back). **Every power is now on the rig**, and the new world's were built on it from the start
 (December 2026, one class each: `aurora/AuroraMotion`, `sunborn/SunbornMotion`, `worldwalking/WorldwalkingMotion`,
 `redshift/RedshiftMotion`, `heavyweight/HeavyweightMotion`, `shade/ShadeMotion`, `overgrowth/OvergrowthMotion` and
-`entropy/EntropyMotion`; 734 gestures in all).
+`entropy/EntropyMotion`; 739 gestures in all).
 
 - **Gestures blend** in, out and into each other, in third and first person. The biggest move of any hand or foot in
   one 12.5 ms frame, averaged over all 276 gestures, went from 11.2 px to **0.8** as they end (266 of them moved more
@@ -243,6 +243,11 @@ Extend the system that owns the body. Never add a second one.
 6. **Break the mirror.** Both arms doing the same thing, reflected, is a statue. Give each side its own job and
    timing: one leads and one braces, one high and one low, one a tick behind. Keep symmetry for true two-handed
    pushes, and still turn the shoulders.
+   Hands on something **drawn at a place of its own** (a blade held in a foe, a rail, a lever) are never set by angles:
+   the torso's bend carries the shoulders and one fist closes on air (the user saw it in Sylar's last cut, December
+   2026). Give the drawing and the hands one shared place and let `BodyMotion.hold` (`motion/Grip`) close both fists on
+   it every frame after the bend; keep the pose's own angles near the result, so nothing jumps when it lets go. Leave
+   a guard or an end of the thing showing past the fists, or it doesn't read as held.
 7. **A held pose is alive.** Breathing, a slow shift of weight, the strain travelling from feet to hands. Trembling is
    seasoning for something truly fought against, never the whole performance.
 8. **Nothing pops.** Every gesture blends in from wherever the body was (about 2 ticks for an instant move, 3 to 4 for

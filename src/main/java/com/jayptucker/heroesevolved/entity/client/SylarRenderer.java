@@ -65,20 +65,26 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
                         body.xRot = -.18F + sway * .5F; head.xRot = -.35F; head.zRot = sway;
                     }
                     // His death (endgame/LastCut, on LastCutGeometry's beats): run through from the front, he folds over
-                    // the blade with a gasp, arms jolted out; then looks down at it.
+                    // the blade with a gasp, arms flung out and back (clear of the blade, for the lens); then looks down at it.
                     case IMPALED -> {
                         float t=cut(age),jolt=Mth.clamp((t-LastCutGeometry.THRUST)/3F,0,1),look=Mth.clamp((t-LastCutGeometry.LOOK_DOWN)/6F,0,1);
                         float shake=Mth.sin(age*2.3F)*.03F*(1-look);
                         body.xRot=.22F*jolt;head.xRot=Mth.lerp(look,-.35F*jolt,.55F)+shake;
-                        rightArm.xRot=-.45F*jolt+shake;leftArm.xRot=-.45F*jolt-shake;rightArm.zRot=.65F*jolt;leftArm.zRot=-.65F*jolt;
+                        rightArm.xRot=FLUNG*jolt+shake;leftArm.xRot=(FLUNG-.15F)*jolt-shake;rightArm.zRot=FLUNG_OUT*jolt;leftArm.zRot=-(FLUNG_OUT-.15F)*jolt;
                     }
-                    // Both hands closed on the blade before his chest; as it heats he looks up from it, at whoever holds it.
+                    // One hand closed on the blade from below, the arm across under it before his chest: straight ahead, his claws
+                    // would reach past the guard and hide the hands on it. It is the arm away from the lens; the near one
+                    // stays out, claws spread, so the film sees the steel heat. He looks up at whoever holds it as it does.
                     case GRAB -> {
-                        float t=cut(age),close=Mth.clamp((t-LastCutGeometry.GRAB)/3F,0,1),up=Mth.clamp((t-LastCutGeometry.HEAT-8)/10F,0,1);
+                        float t=cut(age),close=Mth.clamp((t-LastCutGeometry.GRAB)/5F,0,1),up=Mth.clamp((t-LastCutGeometry.HEAT-8)/10F,0,1);
                         float shake=Mth.sin(age*2.9F)*.04F*Mth.clamp((t-LastCutGeometry.HEAT)/40F,0,1);
                         body.xRot=.18F;head.xRot=Mth.lerp(up,.55F,-.05F);
-                        rightArm.xRot=Mth.lerp(close,-.4F,-1.05F)+shake;leftArm.xRot=Mth.lerp(close,-.4F,-1.05F)-shake;
-                        rightArm.yRot=-.55F*close;leftArm.yRot=.55F*close;rightArm.zRot=.3F*(1-close);leftArm.zRot=-.3F*(1-close);
+                        close=close*close*(3-2*close);
+                        boolean right=!LastCutClient.seenFromHisRight();
+                        var far=right?rightArm:leftArm;var near=right?leftArm:rightArm;
+                        float side=right?1:-1,farFrom=right?0:.15F,nearFrom=.15F-farFrom;
+                        far.xRot=Mth.lerp(close,FLUNG-farFrom,-.72F)+shake;far.yRot=-.97F*side*close;far.zRot=(FLUNG_OUT-farFrom)*side*(1-close);
+                        near.xRot=Mth.lerp(close,FLUNG-nearFrom,.1F)-shake*2;near.yRot=0;near.zRot=-Mth.lerp(close,FLUNG_OUT-nearFrom,.55F)*side;
                     }
                     // Rocked back by the burst, his hands open and smoking; the cracks run through him and he goes down.
                     case CRACKING -> {
@@ -141,7 +147,7 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
         addLayer(new RenderLayer<SylarEntity,PlayerModel<SylarEntity>>(this){
             @Override public void render(PoseStack poses,MultiBufferSource buffers,int light,SylarEntity entity,float swing,float amount,float partial,float age,float yaw,float pitch){
                 if(!entity.inheritance()||EndClientState.view().stage()!=EndBattle.VICTORY)return;
-                float t=EndClientState.age(partial),cut=t+LastCutClient.before();
+                float t=EndClientState.age(partial),cut=LastCutClient.beats(t+LastCutClient.before());
                 // His death (2.0 part one): the light breaks through him as the burst cracks him (LastCutGeometry.CRACK),
                 // runs all through him by the time he kneels, leaks through his last words, and burns while his black
                 // hole pulls him in, until it swallows him.
@@ -173,6 +179,8 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
      * (docs/agents/story-and-scenes.md, "Actors have knees"): the back knee nearly straight down puts the hips 6 cos b + 2
      * = 8 pixels up, so the front thigh is acos((8 - 6) / 6) forward and the drop the rest of 12.
      */
+    /** Run through: how far back and how far out his arms are flung, until he brings them in on the blade. */
+    private static final float FLUNG = .4F, FLUNG_OUT = 1.05F;
     private static final float KNEE_FRONT = -1.23F, KNEE_BACK = -.1F, KNEE_RIGHT = 1.23F, KNEE_LEFT = 1.65F, KNEE_DROP = 4;
 
     /** The frame of his sword fighting being drawn (story/actor/SwordMotion), or null: worked out in {@link #render}, read by the model. */
@@ -220,9 +228,9 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
         pose.popPose();
     }
 
-    /** Ticks since his last hit landed (the last cut's clock), from the victory's, {@code age}'s fraction its partial tick. */
+    /** Ticks since his last hit landed on the last cut's own clock, from the victory's, {@code age}'s fraction its partial tick. */
     private static float cut(float age) {
-        return EndClientState.age(age - (int) age) + LastCutClient.before();
+        return LastCutClient.beats(EndClientState.age(age - (int) age) + LastCutClient.before());
     }
 
     @Override public ResourceLocation getTextureLocation(SylarEntity entity) { return SKIN; }

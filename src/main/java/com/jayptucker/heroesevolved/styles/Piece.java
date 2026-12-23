@@ -935,6 +935,9 @@ public enum Piece {
     // were, scale the ticks until it takes them over 10, seed the power's colour (0xRRGGBB), plus EVERY_GIFT for an
     // empath's: every gift's colour at once. Long enough for the longest pull (64 scale) and the rip after it.
     END_HOLE_POWER(640 + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.TORN_RIP),
+    // The Space-Time owner's try at stopping it (endgame/HaltGeometry, from HaltGeometry.REACH; client/effects/setpiece/HaltArt):
+    // bound to them, origin the hole's heart, target the ground under them.
+    END_HALT(com.jayptucker.heroesevolved.endgame.HaltGeometry.BREAK - com.jayptucker.heroesevolved.endgame.HaltGeometry.REACH + com.jayptucker.heroesevolved.endgame.HaltGeometry.FLIES + 14),
     // Sylar seeing how it is done (time/wayback/WayBackButterfly): his brass assembles round the one who came back, its
     // hands run backwards, and every part goes home to his eye (origin their feet, target his eyes, bound to them).
     SYLAR_INSIGHT(78),

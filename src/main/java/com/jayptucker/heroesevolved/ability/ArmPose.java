@@ -504,6 +504,15 @@ public enum ArmPose {
     ENT_CLIMB, ENT_AWAKEN,
     /** Entropy: the crooked blade's forehand, while Scrap is on. */
     ENT_CUT,
+    /** Sylar's death again (endgame/LastCutMotion, client/CutPoses): the one the burst threw getting up off their back;
+     *  whoever else is here running to them (held), on both knees by them (held), holding them up (held), and bent over
+     *  to see (held). */
+    END_RISE, END_RUSH, END_TEND, END_STEADY, END_STAND_BY,
+    /** In the black hole's pull, no two alike (END_RESIST is leaning hard away): the wounded one limping away from it, a hand to
+     *  the chest (held); flat on the ground hanging on by the fingers, the legs dragged up toward it (held); down on a knee, a
+     *  hand dug in (held). And the Space-Time owner's try at stopping it: turned back, a hand thrown out, then on their knees
+     *  with nothing left (endgame/HaltGeometry). */
+    END_LIMP, END_CLING, END_DIG_IN, END_HALT,
     /** True Blue (combo/TrueBlueMotion, client/TrueBluePoses), Aurora and Sunborn together: a hand held out to the other
      *  (held); their inside hands clasped from the first step in until it is spent (held), with the main hand or the off
      *  one; and thrown apart after. */

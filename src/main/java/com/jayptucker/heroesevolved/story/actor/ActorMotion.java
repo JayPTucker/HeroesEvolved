@@ -393,6 +393,20 @@ public final class ActorMotion {
                         .body(BodyPose.torso(30, 16, 0).hips(0, 2.6).stand(1.5, -4, 1.5, 4)).head(-44, 0), Ease.DRIVE)
                 .to(13, shape().arms(-2.1F, -.06F, .05F, .42F, 0, -.42F)
                         .body(BodyPose.torso(25, 13, 0).hips(0, 2.2).stand(1.5, -4, 1.5, 4)).head(-36, 0), Ease.SMOOTH));
+        // Round from her to the only one who can still do something: one arm flung up behind him at her, the other thrown out
+        // to them, the whole body in it, once for each thing he shouts (ReckoningGeometry.STOP).
+        TRACKS.put(Pose.CALL, new Track(shape().arms(-2.1F, -.06F, .05F, .42F, 0, -.42F)
+                .body(BodyPose.torso(25, 13, 0).hips(0, 2.2).stand(1.5, -4, 1.5, 4)).head(-10, 0))
+                .to(5, shape().arms(-.7F, -.3F, .3F, -2.4F, .1F, -.5F)
+                        .body(BodyPose.torso(-8, -24, 0).hips(0, -1.4).stand(1.8, -3, 1.8, 3)).head(4, 0), Ease.SMOOTH)
+                .to(9, shape().arms(-1.62F, -.12F, .06F, -3.5F, 0, .62F)
+                        .body(BodyPose.torso(24, 18, 0).hips(0, 2.4).stand(1.8, -4.6, 1.8, 4)).head(-16, 0), Ease.DRIVE)
+                .to(16, shape().arms(-1.42F, -.1F, .1F, -3.4F, 0, .55F)
+                        .body(BodyPose.torso(16, 12, 0).hips(0, 1.6).stand(1.8, -4.6, 1.8, 4)).head(-10, 0), Ease.SMOOTH)
+                .to(20, shape().arms(-1.66F, -.14F, .04F, -3.56F, 0, .68F)
+                        .body(BodyPose.torso(28, 20, 0).hips(0, 2.8).stand(1.8, -4.6, 1.8, 4)).head(-20, 0), Ease.DRIVE)
+                .to(28, shape().arms(-1.44F, -.1F, .1F, -3.4F, 0, .56F)
+                        .body(BodyPose.torso(17, 13, 0).hips(0, 1.8).stand(1.8, -4.6, 1.8, 4)).head(-12, 0), Ease.SMOOTH));
         // Off the ground after her: stretched out head first, both hands reaching past his head, the legs kicked back.
         TRACKS.put(Pose.LEAP, new Track(shape().arms(-1.9F, -.05F, .05F, -1.1F, .05F, -.1F).legs(-.7F, .04F, .6F, -.04F)
                 .body(BodyPose.torso(12, 0, 0)).head(-16, 0))
@@ -681,6 +695,8 @@ public final class ActorMotion {
                 s.add(RIGHT_ARM, shake * wave(age, 2.9F, .05)).add(BODY, shake * (float) Math.toRadians(wave(age, 4.3F, 2)))
                         .add(HEAD, shake * wave(age, 3.3F, .03));
             }
+            case CALL -> s.add(RIGHT_ARM, wave(age, 2.7F, .035)).add(LEFT_ARM, wave(age + 1, 3.1F, .04)).add(BODY, (float) Math.toRadians(wave(age, 4.3F, 1.6)))
+                    .add(BODY + 1, (float) Math.toRadians(wave(age, 13, 3))).add(HEAD, wave(age, 3.3F, .03));
             case LEAP -> s.add(RIGHT_LEG, wave(age, 8, .14)).add(LEFT_LEG, -wave(age, 8, .14)).add(LEFT_ARM, wave(age, 13, .1));
             case LIMP -> s.add(RIGHT_ARM, wave(age, 31, .06)).add(LEFT_ARM, wave(age + 9, 31, .06)).add(HEAD + 1, wave(age, 43, .05));
             default -> { }

@@ -246,16 +246,14 @@ public final class FightingStylePoseRenderer {
                 drop = .22F * Beats.move(age, .5F, SpeedMotion.TUCKED, Ease.SMOOTH)
                         * (1 - Beats.move(age, SpeedMotion.FLIPPED - 2, SpeedMotion.FLIPPED + 2, Ease.SMOOTH));
             }
-            case END_THROWN -> {
-                // Sylar's last cut (endgame/LastCutMotion): flung back off the blade, tipping over backward in the air,
-                // down flat on the back as they land, then sat up onto the knee.
-                float over = Beats.move(age, 0, com.jayptucker.heroesevolved.endgame.LastCutMotion.LANDED, Ease.SMOOTH);
-                float up = Beats.move(age, com.jayptucker.heroesevolved.endgame.LastCutMotion.RISING,
-                        com.jayptucker.heroesevolved.endgame.LastCutMotion.KNELT, Ease.SMOOTH);
-                float flat = Beats.move(age, com.jayptucker.heroesevolved.endgame.LastCutMotion.LANDED - 3,
-                        com.jayptucker.heroesevolved.endgame.LastCutMotion.LANDED, Ease.SMOOTH);
-                pitch = -(80 + 10 * flat) * over * (1 - up);
-                drop = .76F * flat * (1 - up);
+            // Sylar's last cut (endgame/LastCutMotion): flung back off the blade and over backward, down on the shoulders,
+            // sliding on the back; then sat up and onto a knee. And in the hole's pull, flat out on the front, hanging on.
+            case END_THROWN, END_RISE, END_CLING -> {
+                float[] turn = com.jayptucker.heroesevolved.endgame.LastCutMotion.whole(pose, age, com.jayptucker.heroesevolved.client.hole.LastCutClient.mirrored(player));
+                pitch = turn[0];
+                roll = turn[1] * handed;
+                twist = turn[2] * handed;
+                drop = turn[3];
             }
             // (Falling through space on the way to the End, they are turned over where they are drawn: PlungeArt.)
             case END_SWEPT -> { if (!com.jayptucker.heroesevolved.client.effects.setpiece.PlungeArt.falling()) {

@@ -1077,7 +1077,9 @@ public final class MultiplayerCheckServer {
         // Peter and Claire are in the End's fight whatever they were told (story/companion/EndArrival), and face him before
         // his last words, and go into the hole before the players (endgame/Reckoning): the beats after the cut wait for them.
         var cast = com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast.BOTH;
-        int talk = cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.CUT_TICKS;
+        // (And with anyone else here, they run to the one the burst throws and see to them first.)
+        int tend = COMPANIONS.isEmpty() ? 0 : com.jayptucker.heroesevolved.endgame.LastCutGeometry.TEND;
+        int talk = cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.CUT_TICKS + tend;
         int open = talk + com.jayptucker.heroesevolved.endgame.ReckoningGeometry.talk(cast) + com.jayptucker.heroesevolved.endgame.EndGeometry.WORDS_TICKS
                 + com.jayptucker.heroesevolved.endgame.EndGeometry.HOLE_OPEN;
         int pair = com.jayptucker.heroesevolved.endgame.ReckoningGeometry.pair(cast);
@@ -1170,6 +1172,13 @@ public final class MultiplayerCheckServer {
             else if (thrown < 2) fail("the burst didn't throw the player back (" + String.format("%.1f", thrown) + " blocks)");
             else line("MULTIPLAYER_CHECK hole: the blade burst off the hilt, threw the player " + String.format("%.1f", thrown) + " blocks back, and time is cracked");
         });
+        if (tend > 0) at(cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.TEND_AT + com.jayptucker.heroesevolved.endgame.LastCutGeometry.TURN, "hole tend", () -> {
+            for (ServerPlayer c : COMPANIONS) {
+                double off = c.position().subtract(p.position()).horizontalDistance();
+                if (off > 3.8) fail(c.getGameProfile().getName() + " didn't run to the player the burst threw (" + String.format("%.1f", off) + " blocks off)");
+                else line("MULTIPLAYER_CHECK hole: " + c.getGameProfile().getName() + " is by the player the burst threw, " + String.format("%.1f", off) + " blocks off");
+            }
+        });
         at(talk + 20, "hole company", () -> {
             if (com.jayptucker.heroesevolved.endgame.Reckoning.pairing() != pair) fail("Peter and Claire aren't both facing him ("
                     + com.jayptucker.heroesevolved.endgame.Reckoning.pairing() + "; " + com.jayptucker.heroesevolved.story.companion.EndArrival.status(server) + ")");
@@ -1198,6 +1207,12 @@ public final class MultiplayerCheckServer {
             if (has >= had && had > 0) fail("the inrush tore nothing out of the pack");
             else if (p.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()) != 1) fail("the inrush tore out the hilt");
             else line("MULTIPLAYER_CHECK hole: the inrush tears things out of the pack (" + had + " to " + has + "), never the hilt");
+        });
+        // Whoever tried to stop time goes in on their own, with everyone else still fighting it (endgame/hole/Inrush).
+        if (!COMPANIONS.isEmpty()) at(open + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_FROM + pair + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_TICKS + 8, "hole first", () -> {
+            if (!com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(p)) fail("the hole didn't take the Space-Time user first");
+            else if (COMPANIONS.stream().anyMatch(com.jayptucker.heroesevolved.endgame.hole.BlackHole::held)) fail("the hole took somebody else before the Space-Time user was in");
+            else line("MULTIPLAYER_CHECK hole: the Space-Time user went in first, with everyone else still fighting it");
         });
         for (ServerPlayer c : COMPANIONS) {
             int[] had = {0};

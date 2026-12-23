@@ -196,7 +196,9 @@ public final class TornPowerArt {
             float flash = 1 - Canvas.smooth(0, .35F, k);
             c.glow(chest, 1.2F + 2.5F * k, WHITE, .9F * flash * comfort);
             c.glow(chest, 2.2F + 3 * k, accent, .55F * flash * comfort);
-            c.ring(chest, c.camera().subtract(chest).normalize(), .6F + 3.5F * k, .2F * fade, 0, TWO_PI, light, fade * comfort);
+            // (Gone by the middle of it: from close by, it hung round them as a great empty hoop.)
+            float ring = 1 - Canvas.smooth(0, .45F, k);
+            c.ring(chest, c.camera().subtract(chest).normalize(), .6F + 3.5F * k, .2F * ring, 0, TWO_PI, light, ring * comfort);
             // The torn shape: their body's height of it, stretched out along its flight, its head end far ahead.
             float lead = Canvas.smooth(0, .8F, k), trail = Canvas.smooth(.15F, 1, k);
             int n = 14;

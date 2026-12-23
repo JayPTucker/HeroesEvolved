@@ -133,7 +133,8 @@ public final class HolePreview {
                 PlayerProgressionService.setPowerLevel(p, 20);
                 com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
                 // Hiro's sword in the pack: the player runs him through with it.
-                p.getInventory().add(new ItemStack(ModItems.HIRO_SWORD.get()));
+                p.getInventory().add(BLADE.isEmpty() ? new ItemStack(ModItems.HIRO_SWORD.get())
+                        : new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(BLADE))));
                 p.getAbilities().invulnerable = true;
                 p.onUpdateAbilities();
                 var l = p.getServer().getLevel(Level.END);
@@ -235,6 +236,33 @@ public final class HolePreview {
         inside(mc);
     }
 
+    /**
+     * {@code -Ponly=stab}: only the blade in him and the hands on it, up close from four sides, then the game closes just
+     * after the burst. {@code -Pblade=minecraft:diamond_sword} runs him through with another sword (without it, Hiro's).
+     */
+    private static final boolean STAB = "stab".equals(System.getProperty("heroes.preview.hole.only", ""));
+    /** {@code -Ponly=hole}: closes once it has them, before the island goes in and the fall. */
+    private static final boolean HOLE = "hole".equals(System.getProperty("heroes.preview.hole.only", ""));
+    private static final String BLADE = System.getProperty("heroes.preview.hole.blade", "");
+
+    /** From beside him, beyond him, the other side, and over the stabber's shoulder, off the grip: ahead (toward the stabber), across, up. */
+    private static final double[][] GRIP_FROM = {{.1, 1.5, .35}, {-1.3, 1.1, .5}, {.1, -1.5, .35}, {1.1, -.75, .95}};
+
+    private static void grip(int c, Vec3 s, Vec3 face, Vec3 side) {
+        Vec3 grip = LastCutGeometry.hilt(s, face);
+        for (int round = 0; round < 2; round++) for (int i = 0; i < GRIP_FROM.length; i++) {
+            int at = (round == 0 ? LastCutGeometry.THRUST + 3 : LastCutGeometry.BLAST - 24) + i * 5;
+            double[] from = GRIP_FROM[i];
+            if (c == at) TempestCamera.fix(grip.add(face.scale(from[0])).add(side.scale(from[1])).add(0, from[2], 0), grip.add(0, .1, 0));
+            if (c == at + 3) capture = (BLADE.isEmpty() ? "grip-" : "grip-" + BLADE.replace(':', '-') + "-") + (round == 0 ? "in-" : "hot-") + i + ".png";
+        }
+        // And the film's own shots of it, between the two rounds and after them.
+        if (c == LastCutGeometry.THRUST + 22 || c == LastCutGeometry.BLAST - 5) TempestCamera.fix(null, null);
+        int[] film = {LastCutGeometry.THRUST + 2, LastCutGeometry.GRAB - 4, LastCutGeometry.GRAB + 4, LastCutGeometry.HEAT + 10, LastCutGeometry.BLAST - 2, LastCutGeometry.BLAST + 2};
+        for (int i = 0; i < film.length; i++) if (c == film[i]) capture = "grip-film-" + i + ".png";
+        if (c == LastCutGeometry.BLAST + 10) PreviewQuiet.quit();
+    }
+
     private static int cutAt = -1, lastCut = -1, sweptAt = -1, heldAt = -1, carried = -1;
 
     /** One tick of the film's clock. */
@@ -244,6 +272,7 @@ public final class HolePreview {
         Vec3 side = face.cross(new Vec3(0, 1, 0)).normalize();
         // The scene's own clock: longer when Peter or Claire is there (Claire comes to the End by herself).
         if (cut == null) return;
+        if (STAB) { grip(c, s, face, side); return; }
         int words = cut.words(), after = cut.after(), open = cut.open(), inrush = cut.players();
         switch (c) {
             case 6 -> capture = "08-the-last-cut-begins.png";
@@ -296,23 +325,22 @@ public final class HolePreview {
         if (c == open + 20) capture = "10d-the-hole-opens.png";
         if (c == open + 50) capture = "10e-it-takes-him.png";
         if (c == inrush + 20) capture = "11-the-inrush.png";
-        if (c == inrush + 24) PreviewQuiet.check("HOLE_POWER_TORN",
+        // Able to stop time, they turn and try to as Claire (who came alone) shouts it, and it has their power first.
+        int tries = cut.halt();
+        for (int beat : new int[]{4, 10, 18, 24, 32, 40, 48, 60, 67, 72, 86}) if (c == tries + beat) capture = "11h-halt-" + (beat < 10 ? "0" : "") + beat + ".png";
+        if (c == tries + 46) PreviewQuiet.check("HOLE_POWER_TORN",
                 com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.boundTo(com.jayptucker.heroesevolved.styles.Piece.END_HOLE_POWER, mc.player.getId()) != null
                         && com.jayptucker.heroesevolved.client.effects.setpiece.TornPowerArt.glow(mc.player.getId(), 0) > .3F,
                 "the hole tears their power out of them, their body lit in its colour ("
                         + com.jayptucker.heroesevolved.client.effects.setpiece.TornPowerArt.glow(mc.player.getId(), 0) + ")");
-        if (c == inrush + 26 || c == inrush + 62) {
-            // Three-quarters in front of them, at chest height: the body lit, the strands going off behind them.
+        if (c == tries + 52) {
+            // Three-quarters in front of them, at chest height: the body lit, the strands going off to it.
             Vec3 me = mc.player.position(), hole = com.jayptucker.heroesevolved.client.hole.LastCutClient.hole();
             Vec3 to = hole.subtract(me).multiply(1, 0, 1).normalize(), across = to.cross(new Vec3(0, 1, 0));
-            double far = c == inrush + 26 ? 4.5 : 9;
-            TempestCamera.fix(me.subtract(to.scale(far * .8)).add(across.scale(far * .6)).add(0, 1.6 + far * .15, 0),
-                    me.lerp(hole, c == inrush + 26 ? .08 : .3).add(0, 1, 0));
+            TempestCamera.fix(me.subtract(to.scale(3.6)).add(across.scale(2.7)).add(0, 2.3, 0), me.lerp(hole, .08).add(0, 1, 0));
         }
-        if (c == inrush + 28) capture = "11d-power-torn-out.png";
-        if (c == inrush + 29) TempestCamera.fix(null, null);
-        if (c == inrush + 64) capture = "11e-power-dragged-in.png";
-        if (c == inrush + 65) TempestCamera.fix(null, null);
+        if (c == tries + 54) capture = "11d-power-torn-out.png";
+        if (c == tries + 55) TempestCamera.fix(null, null);
         if (c == inrush + 40) server(p -> {
             carried = p.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) + p.getInventory().countItem(net.minecraft.world.item.Items.GOLDEN_APPLE)
                     + p.getInventory().countItem(net.minecraft.world.item.Items.ENDER_PEARL);
@@ -349,6 +377,7 @@ public final class HolePreview {
         if (heldAt < 0) return;
         int in = age - heldAt;
         if (in == 30) capture = "13-the-island-from-inside.png";
+        if (in == 40 && HOLE) PreviewQuiet.quit();
         if (in == 160) capture = "13a-going-in.png";
         if (in == 420) capture = "13b-round-it.png";
         var server = mc.getSingleplayerServer();
