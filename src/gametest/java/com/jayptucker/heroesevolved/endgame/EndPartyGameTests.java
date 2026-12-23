@@ -406,6 +406,22 @@ public final class EndPartyGameTests {
         });
     }
 
+    @GameTest(template = "rewind_empty", batch = "endparty_32", timeoutTicks = 200)
+    public static void aCopyWhoseOpponentFallsGoesForWhoeverHasNobodyOnThem(GameTestHelper h) {
+        party(h, 4, true, 1, (e, party) -> {
+            split(h, e, party.getFirst());
+            quietly(e, InheritanceGeometry.SPLIT + InheritanceGeometry.STEPS_OUT + 1);
+            var copy = e.duel.copies.getFirst();
+            ServerPlayer was = copy.prey, other = e.duel.copies.get(1).prey, free = null;
+            for (ServerPlayer p : party) if (p != party.getFirst() && p != was && p != other) free = p;
+            h.assertTrue(was != null && free != null && was != other, "Three of the four have somebody on them");
+            was.setHealth(0);
+            e.duel.focus = party.getFirst();
+            for (int t = 0; t < InheritanceGeometry.RECOVER + 60 && copy.prey == was; t++) quietly(e, 1);
+            h.assertTrue(copy.prey == free, "It turns to the one who was left alone, not to one he or the other copy is on");
+        });
+    }
+
     @GameTest(template = "rewind_empty", batch = "endparty_23", timeoutTicks = 200)
     public static void breakingThemCostsHimAndLeavingThemMendsHim(GameTestHelper h) {
         party(h, 4, true, 1, (e, party) -> {
