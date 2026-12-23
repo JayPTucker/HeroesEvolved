@@ -6,13 +6,12 @@ wakes](#how-it-wakes).
 
 ## How it wakes
 
-The first time its owner, or a friend or pet of theirs within 24 blocks, is about to lose a fight or be caught in a blast,
-**under open sky** ([what counts](power-intros.md#what-wakes-each-power)). Under a roof they feel it strain toward the day,
-and nothing happens. Or by itself at the first dawn after a whole night, waiting up to two minutes for them to step outside.
+**The story wakes it** (decided, the user, December 22, 2026; not built yet). In Chapter One a wave of the sun's energy passes over its
+owner in the crater, and it wakes together with [Aurora](aurora.md) when Guynorman hands over the tracker.
 
-Somebody has them on the open ground. A sun comes up at their back, a moon crosses it, and the whole of the day goes into
-them until one bead of it is left. The swing is on its way down when the bead breaks: a flash full in the face, everyone who
-came at them blinded and thrown.
+**Until that is built** it wakes like any other power, so that nobody is left without one: in danger, their own or a friend's
+within 24 blocks ([what counts](power-intros.md#what-wakes-each-power)), or by itself at the first dawn after a whole night. The day
+goes into them, and breaks as a flash that blinds and throws whoever is close.
 
 ## The idea
 
@@ -243,7 +242,7 @@ These wait for the crossing and the flare's story.
 - **How the awakening looks:** a sun comes up at your back and a moon crosses it. The day goes out of the place and
   into you, until only a thread of light and one bright bead are left. Then the bead breaks and the whole sun is yours:
   its corona streams out, everyone near throws a long shadow, and it sinks into your chest.
-- **Awakening:** built ([How it wakes](#how-it-wakes)).
+- **Awakening:** the story's, not built yet ([How it wakes](#how-it-wakes)).
 - **At the observatory (around Level 10):** Sunborn and Aurora learn their combo: Burning Glass through Aurora's Field
   Lens bends and splits to charge the array.
 - **At the turning (around Level 15):** Aurora raises Magnetosphere over the sky; Sunborn holds Second Dawn under it,

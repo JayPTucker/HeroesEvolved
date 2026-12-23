@@ -161,7 +161,7 @@ final class AuroraArt {
         float k = easeIn(t / 11);
         if (t < 11) {
             Vec3 at = arc(from, to, k, .7);
-            net.minecraft.world.item.Item piece = a.seed() <= net.minecraft.world.entity.EquipmentSlot.OFFHAND.ordinal() ? net.minecraft.world.item.Items.IRON_SWORD : a.seed() == net.minecraft.world.entity.EquipmentSlot.HEAD.ordinal() ? net.minecraft.world.item.Items.IRON_HELMET : a.seed() == net.minecraft.world.entity.EquipmentSlot.CHEST.ordinal() ? net.minecraft.world.item.Items.IRON_CHESTPLATE
+            net.minecraft.world.item.Item piece = a.seed() == net.minecraft.world.entity.EquipmentSlot.HEAD.ordinal() ? net.minecraft.world.item.Items.IRON_HELMET : a.seed() == net.minecraft.world.entity.EquipmentSlot.CHEST.ordinal() ? net.minecraft.world.item.Items.IRON_CHESTPLATE
                     : a.seed() == net.minecraft.world.entity.EquipmentSlot.LEGS.ordinal() ? net.minecraft.world.item.Items.IRON_LEGGINGS : net.minecraft.world.item.Items.IRON_BOOTS;
             c.item(new net.minecraft.world.item.ItemStack(piece), at, new org.joml.Quaternionf().rotationYXZ(t * .5F, t * .3F, t * .3F), 1.1F, new org.joml.Vector3f(), net.minecraft.world.item.ItemDisplayContext.FIXED, false);
             Vec3[] path = new Vec3[12];

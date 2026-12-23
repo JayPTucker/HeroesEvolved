@@ -78,10 +78,12 @@ you're never given one too close to what you had:
 **When it wakes.**
 
 - **In danger.** The first time you're about to lose a fight here, or a creeper or TNT is about to finish you, it wakes and
-  ends the danger its own way. Each has [a scene of its own](power-intros.md#the-new-worlds-powers). Four of the seven also
-  wake for a friend beside you.
+  ends the danger its own way. [Heavyweight, Shade, Overgrowth and Entropy](power-intros.md#the-new-worlds-powers) have a scene
+  of their own each. Aurora, Sunborn, Heavyweight and Overgrowth also wake for a friend beside you.
 - **By itself.** If nothing has woken it by the first dawn after a whole night here, it wakes as the sun comes up, once
-  you're standing still. Sunborn waits a little for you to step out from under a roof.
+  you're standing still.
+- **In the story** (not built yet). Chapter One will wake Redshift, Aurora and Sunborn itself. Until it does, they wake by the
+  two rules above.
 
 It's yours for good. Nobody has to have been there at the time: people who crossed before this was built get theirs the next
 time they come in, and leaving, dying or a restart never loses it or changes it.

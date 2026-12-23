@@ -25,7 +25,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## How they wake
 
-The player's page is [the-new-world.md](../the-new-world.md#a-new-power). Five classes in `newpower/`, and a scene for each:
+The player's page is [the-new-world.md](../the-new-world.md#a-new-power). Five classes in `newpower/`, and a scene for each of four:
 
 | Class | What it answers |
 | --- | --- |
@@ -34,7 +34,14 @@ The player's page is [the-new-world.md](../the-new-world.md#a-new-power). Five c
 | `SleeperData` | What was drawn for each player, when it was put in them, whether it has woken. Saved with the world |
 | `Sleepers` | The one place that asks: who is `owed` one (crossed with a power, whenever that was), who is `without` (an Eclipse's), when it wakes by itself, and the console's sleep, wake and forget |
 | `NewPowerWokeEvent` | Posted once for each player ever, when their first new power's scene is over. **Anything that should follow someone's first waking listens to this** and asks nothing else |
-| `intro/AwakeningScene` | A power's own waking, on the ordinary session: `begin`, `charge`, `release`, `after`, `over`, its shots, and `can`/`needs`. `Who.danger()` is false when nothing was wrong |
+| `intro/AwakeningScene` | A power's own waking (Heavyweight, Shade, Overgrowth, Entropy), on the ordinary session: `begin`, `charge`, `release`, `after`, `over`, its shots, and `can`/`needs`. `Who.danger()` is false when nothing was wrong |
+
+**Redshift, Aurora and Sunborn have no scene here, on purpose.** They had one each for a day; the user scrapped them (December 22,
+2026) because Chapter One's story wakes those three: Redshift at the girders, Aurora and Sunborn together at the tracker. Don't
+build them another. Until the story's scenes exist they wake by the same two rules as the rest, through the plain
+`awaken` each was built with (`PowerIntroService`'s switches), so nobody is left without a power. **To hold one back for the story,**
+add the question in two places: `AwakeningService.answers` (every danger asks it) and the top of `Sleepers.wake` (the dawn). Hold
+nothing before the scene that wakes it is there.
 
 **Adding Mirage or Duplication:** one line in `NewPowers.DRAWN`, one in `intro/AwakeningScenes`, an intro
 `Spec`, and `Danger.SOLO_ONLY` or its reach (`Danger.reach`) for whom it answers. The rules about who never draws them are already in `Draw.NEVER`. The tests that go round the powers
@@ -51,7 +58,7 @@ pick them up from `DRAWN`.
 - **Ask `NewPowers.drawn(x)` and `main(x)`, not `DRAWN.contains(x)`.** "What is set for them" is null for nearly everyone, and a
   list made with `List.of` throws when asked for null: it would have stopped the server at the first landing.
 - **A scene can't lean on a skill.** Whoever has just woken has learned nothing, and a move's helper often asks for its node
-  first (`Pull.strip` took no iron). Give the scene its own call (`Pull.torn`), and test it on someone with an empty tree.
+  first (Aurora's `Pull.strip` took no iron off anyone). Give the scene a call of its own, and test it on someone with an empty tree.
 - **Nothing changes once it has woken.** `Choices.awake` asks the player, or their save when they are away.
 - **A rule must never cost anyone a set while there is one for them.** Dealing one by one can hand the last person the one
   thing they mustn't have, so `Draw.match` lets an earlier one swap.

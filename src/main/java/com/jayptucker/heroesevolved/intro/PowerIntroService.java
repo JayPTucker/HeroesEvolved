@@ -104,7 +104,7 @@ public final class PowerIntroService {
             Map.entry("sunborn", new Spec(com.jayptucker.heroesevolved.sunborn.SunbornMotion.AWAKENED, 30, 0xFFD36B, ArmPose.SUN_AWAKEN, null, null)),
             Map.entry("worldwalking", new Spec(com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.AWAKENED,
                     com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_SETTLES, 0xC9B4FF, ArmPose.WW_AWAKEN, null, null)),
-            Map.entry("redshift", new Spec(com.jayptucker.heroesevolved.redshift.RedshiftMotion.AWAKENED, com.jayptucker.heroesevolved.redshift.RedshiftWakes.RELEASES, 0xFF33A8, ArmPose.RS_AWAKEN, null, null)),
+            Map.entry("redshift", new Spec(com.jayptucker.heroesevolved.redshift.RedshiftMotion.AWAKENED, 50, 0xFF33A8, ArmPose.RS_AWAKEN, null, null)),
             Map.entry("heavyweight", new Spec(com.jayptucker.heroesevolved.heavyweight.HeavyweightMotion.AWAKENED, com.jayptucker.heroesevolved.heavyweight.HeavyweightWakes.RELEASES, 0xECE6D8, ArmPose.HEAVY_AWAKEN, null, null)),
             Map.entry("shade", new Spec(com.jayptucker.heroesevolved.shade.ShadeMotion.AWAKENED, com.jayptucker.heroesevolved.shade.ShadeWakes.RELEASES, 0x4C63C4, ArmPose.SHADE_AWAKEN, null, null)),
             Map.entry("overgrowth", new Spec(com.jayptucker.heroesevolved.overgrowth.OvergrowthMotion.AWAKENED, com.jayptucker.heroesevolved.overgrowth.OvergrowthWakes.RELEASES, 0x86B04C, ArmPose.OG_AWAKEN, null, null)),
@@ -154,7 +154,7 @@ public final class PowerIntroService {
         boolean rescued;
         /** The camera's frame: where the owner stood and the flat way they faced as the charge began ({@link AwakeningCamera}). */
         Vec3 frame, facing;
-        /** One of the new world's powers stages its own ({@link AwakeningScenes}); told who this is as its charge begins. */
+        /** One that stages its own ({@link AwakeningScenes}); told who this is as its charge begins. */
         AwakeningScene.Who who;
         int age;
         Session(ServerPlayer player, ResourceLocation power, Spec spec, LivingEntity ward, Danger.Peril peril) {
@@ -393,6 +393,8 @@ public final class PowerIntroService {
             else AwakeningCamera.charge(session.frame, session.facing, session.spec.chargeTicks).send(player, session.spec.chargeTicks + AwakeningCamera.CHARGE_HOLD);
         } else session.facing = AwakeningCamera.charge(player, session.spec.chargeTicks);
         if (acts.equals("worldwalking")) { com.jayptucker.heroesevolved.worldwalking.Waking.begin(player); return; }
+        if (acts.equals("sunborn")) com.jayptucker.heroesevolved.sunborn.SunbornService.waking(player, true);
+        if (acts.equals("aurora")) com.jayptucker.heroesevolved.aurora.AuroraService.waking(player, true);
         SoundEvent sound = switch (acts) {
             case "quake" -> SoundEvents.WARDEN_SONIC_CHARGE;
             case "electrokinesis" -> SoundEvents.BEACON_POWER_SELECT;
@@ -626,6 +628,9 @@ public final class PowerIntroService {
                 com.jayptucker.heroesevolved.assembly.MatterAssemblyService.awaken(player);
             }
             case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.Waking.release(player);
+            case "aurora" -> com.jayptucker.heroesevolved.aurora.AuroraService.awaken(player);
+            case "sunborn" -> com.jayptucker.heroesevolved.sunborn.SunbornService.awaken(player);
+            case "redshift" -> com.jayptucker.heroesevolved.redshift.RedshiftService.awaken(player);
             case "vibe" -> {
                 LivingEntity saved = ward ? session.ward : player;
                 com.jayptucker.heroesevolved.vibe.VibeService.awaken(player, saved, Danger.threats(player, saved, 10));
@@ -1102,6 +1107,8 @@ public final class PowerIntroService {
         if (session != null && session.age > 0) Ultimates.Cam.end(player);
         if (session != null && session.acts.equals("worldwalking")) com.jayptucker.heroesevolved.worldwalking.Waking.cancel(player);
         if (session != null && session.age > 0 && session.scene() != null) session.scene().over(player, false);
+        if (session != null && session.acts.equals("sunborn")) com.jayptucker.heroesevolved.sunborn.SunbornService.waking(player, false);
+        if (session != null && session.acts.equals("aurora")) com.jayptucker.heroesevolved.aurora.AuroraService.waking(player, false);
         if (session != null && session.acts.equals("radiation")) {
             com.jayptucker.heroesevolved.radiation.RadiationDecay.clear(player);
             endRadiation(session);

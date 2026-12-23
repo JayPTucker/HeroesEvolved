@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
 import com.jayptucker.heroesevolved.endgame.LastCut;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
 import com.jayptucker.heroesevolved.events.AwakeningService;
-import com.jayptucker.heroesevolved.intro.Danger;
 import com.jayptucker.heroesevolved.intro.PowerIntroHistory;
 import com.jayptucker.heroesevolved.intro.PowerIntroService;
 import com.jayptucker.heroesevolved.intro.Surge;
@@ -59,7 +58,7 @@ import java.util.UUID;
 public final class Sleepers {
     /** On their feet this long before it lies down in them; and how often any of this is looked at (ticks). */
     static final int SETTLE = 200, STEP = 10;
-    /** At dawn it waits this long for a better place (Sunborn: the open sky), then wakes where they are. */
+    /** At dawn it waits this long for a better place (Overgrowth: the ground), then wakes where they are. */
     static final int PATIENCE = 2400;
     /** One wakes at a time this near each other, so everyone sees everyone's. */
     private static final double APART = 48;
@@ -313,7 +312,7 @@ public final class Sleepers {
         if (today < dawn(s.given)) { WAITING.remove(p.getUUID()); return; }
         if (!Bearer.still(p)) return;
         long since = WAITING.computeIfAbsent(p.getUUID(), id -> now);
-        if (!fits(p, power) && now - since < PATIENCE) return;
+        if (!AwakeningService.answers(p, p, power) && now - since < PATIENCE) return;
         for (ServerPlayer other : online)
             if (other != p && other.level() == p.level() && other.distanceToSqr(p) < APART * APART && busy(other)) return;
         if (AwakeningService.wakes(p)) WAITING.remove(p.getUUID());
@@ -321,11 +320,6 @@ public final class Sleepers {
 
     /** The dawn it wakes at by itself: the first after a whole night, by the calendar (sleeping counts). The same as Worldwalking's. */
     public static long dawn(long given) { return Bearer.dawn(given); }
-
-    /** Whether where they stand suits its scene when nothing is hurrying it. */
-    private static boolean fits(ServerPlayer p, String power) {
-        return AwakeningService.answers(p, p, power) && (!NewPowers.SUNBORN.getPath().equals(power) || Danger.openSky(p) && p.level().isDay());
-    }
 
     private static boolean busy(ServerPlayer p) { return PowerIntroService.isActive(p) || Surge.active(p); }
 

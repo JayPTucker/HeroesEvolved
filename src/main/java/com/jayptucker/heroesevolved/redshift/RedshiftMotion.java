@@ -305,11 +305,9 @@ public final class RedshiftMotion {
 
     /** They reach for something and see their own hand arrive late; it gets worse; then they are gone from under it. */
     private static final Beats AWAKEN = Beats
-            // Back on the heels from what is coming, further and further; and at the last the face is turned away from it.
-            .from(BodyPose.torso(-4, -6, -2).stand(1.2, -2, 1.2, 2.4).head(-6, .1))
-            .to(8, BodyPose.torso(-12, -16, -5).hips(-.2, -.8).stand(1.8, -4.2, 1.8, 4).head(-12, .3), Ease.SNAP)
-            .to(AWAKENED - 5, BodyPose.torso(-22, -24, -9).hips(-.4, -1.6).stand(2.8, -5.4, 2.6, 5).head(-10, .4), Ease.SMOOTH)
-            .to(AWAKENED - 1.5F, BodyPose.torso(-28, -36, -12).hips(-.5, -2).stand(3.2, -5.8, 3, 5.4).head(16, -.7), Ease.DRIVE)
+            .from(BodyPose.torso(6, 0, 0).stand(1.1, -1.5, 1.1, 1.5).head(14, 0))
+            .to(12, BodyPose.torso(16, 8, 2).stand(1.4, -2.5, 1.4, 2.5).head(20, .1), Ease.SMOOTH)
+            .to(AWAKENED - 1.5F, BodyPose.torso(42, 0, 0).hips(0, 1).stand(1.6, -6.5, 1.6, 6).head(-10, 0), Ease.SMOOTH)
             .to(AWAKENED + 1, BodyPose.torso(-16, 0, 0).hips(0, 1).stand(1.6, -5, 1.6, 4).head(-4, 0), Ease.SNAP)
             .to(AWAKENED + 14, BodyPose.torso(0, 4, 0).stand(1.1, -1.5, 1.1, 1.5).head(4, 0), Ease.SMOOTH);
 
@@ -357,7 +355,7 @@ public final class RedshiftMotion {
             case RS_EXPOSE -> EXPOSE.at(age);
             case RS_CLAP -> CLAP.at(age);
             case RS_WAVE_ON -> WAVE_ON.at(age);
-            case RS_AWAKEN -> AWAKEN.at(age).sway(age < AWAKENED ? Beats.wave(age, 3.2F, .1 + .8 * Beats.between(age, 0, AWAKENED)) : 0, 0, 0, 0, 0);
+            case RS_AWAKEN -> AWAKEN.at(age).sway(age < AWAKENED ? Beats.wave(age, 3.2F, .2 + 1.4 * Beats.between(age, 0, AWAKENED)) : 0, 0, 0, 0, 0);
             default -> BodyPose.NONE;
         };
     }

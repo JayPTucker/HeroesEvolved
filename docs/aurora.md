@@ -5,13 +5,12 @@ its owner in [the new world](the-new-world.md#a-new-power): how is under [How it
 
 ## How it wakes
 
-The first time its owner, or a friend or pet of theirs within 24 blocks, is about to lose a fight or be caught in a blast
-([what counts](power-intros.md#what-wakes-each-power)); or by itself, at the first dawn after a whole night.
+**The story wakes it** (decided, the user, December 22, 2026; not built yet). In Chapter One it flickers round its owner in the
+crater, and wakes together with [Sunborn](sunborn.md) when Guynorman hands over the tracker.
 
-The lights come down out of the sky to them, and the iron in the ground stirs. The last blow is on its way: every arrow
-stops short at a sudden curtain and bends away along it. Then the lights break into a crown of curtains. Everyone who came
-at them is thrown, and a moment later the iron is torn off them: the sword out of the hand, the plate off the back. With
-nobody there it is the lights and the iron alone.
+**Until that is built** it wakes like any other power, so that nobody is left without one: in danger, their own or a friend's
+within 24 blocks ([what counts](power-intros.md#what-wakes-each-power)), or by itself at the first dawn after a whole night. The
+lights come down to them, and everyone close is thrown.
 
 ## The idea
 
@@ -244,7 +243,7 @@ These wait for the crossing and the flare's story.
   down out of the sky in a spiral while the iron in the ground stirs, stands up and finds the lines of your field. Then
   it breaks: a crown of curtains opens overhead, a ring of them runs out across the ground, and the iron flies home to
   your waist.
-- **Awakening:** built ([How it wakes](#how-it-wakes)).
+- **Awakening:** the story's, not built yet ([How it wakes](#how-it-wakes)).
 - **At the observatory (around Level 10):** Aurora and Sunborn learn their two-player combo: Sunborn's beam through
   Aurora's Field Lens bends and splits to charge the array.
 - **At the turning (around Level 15):** Aurora raises Magnetosphere over the sky while Sunborn takes in what gets

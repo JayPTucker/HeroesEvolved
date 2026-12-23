@@ -33,9 +33,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The seven awakenings of the new world's powers, each played from the blow that starts it to the player having their
- * body back: against somebody with a sword, a lit creeper, and nobody at all. Whatever the scene does, its owner lives,
- * the blow never lands, and nothing it made is left behind.
+ * The awakenings of the new world's powers, each played from the blow that starts it to the player having their
+ * body back: against somebody with a sword, a lit creeper, and nobody at all. Whatever happens in it, its owner lives,
+ * the blow never lands, and nothing it made is left behind. Redshift, Aurora and Sunborn wake in Chapter One's story: here
+ * they are only asked for that much, not for a scene.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -109,12 +110,11 @@ public final class NewAwakeningGameTests {
             } else h.assertTrue(AwakeningService.wakes(hero.p) && awake(hero, power), name + ": it wakes by itself");
         } catch (RuntimeException | AssertionError failure) { tidy.run(); throw failure; }
         Creeper bomb = creeper;
-        float[] least = {100}, far = {0};
+        float[] least = {100};
         boolean[] held = {false}, moved = {false};
         Vec3 stood = hero.p.position(), there = foe == null ? stood : foe.position();
         for (int t = 1; t <= OVER; t++) h.runAfterDelay(t, () -> {
             least[0] = Math.min(least[0], hero.p.isAlive() ? hero.p.getHealth() : 0);
-            far[0] = Math.max(far[0], (float) hero.p.position().distanceTo(stood));
             if (foe != null && foe.isAlive()) { held[0] |= Captives.bound(foe); moved[0] |= foe.position().distanceTo(there) > 3; }
         });
         h.runAfterDelay(12, () -> { if (!PowerIntroService.isActive(hero.p)) { tidy.run(); h.fail(name + ": its scene isn't playing"); } });
@@ -127,19 +127,17 @@ public final class NewAwakeningGameTests {
                 h.assertTrue(hero.p.getY() > stood.y - 2 && hero.p.getY() < stood.y + 6, name + ": on the ground they stood on: " + hero.p.position());
                 h.assertTrue(PlayerAbilityService.getData(hero.p).assignedPower().filter(e -> e.getKey().equals(power) && e.getValue().isUnlocked()).isPresent(), name + ": with their power");
                 if (bomb != null) h.assertTrue(!bomb.isAlive() || bomb.getSwellDir() <= 0, name + ": and it never went off");
-                if (foe != null) answered(h, power.getPath(), hero, foe, held[0], moved[0], far[0]);
+                if (foe != null) answered(h, power.getPath(), foe, held[0], moved[0]);
             } finally { tidy.run(); }
             h.succeed();
         });
     }
 
     /** What each does about whoever swung. */
-    private static void answered(GameTestHelper h, String power, NewHero hero, Pillager foe, boolean held, boolean moved, float far) {
+    private static void answered(GameTestHelper h, String power, Pillager foe, boolean held, boolean moved) {
         float hurt = NewHero.hurt(foe);
         switch (power) {
-            case "aurora" -> h.assertTrue(moved && foe.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && foe.getMainHandItem().isEmpty(), "Aurora throws them, and their iron comes off: " + moved + " " + foe.getItemBySlot(EquipmentSlot.CHEST) + " " + foe.getMainHandItem());
-            case "sunborn" -> h.assertTrue(moved, "Sunborn's flash throws them back");
-            case "redshift" -> h.assertTrue(hurt > 0 && far > 4, "Redshift is somewhere else, and its light comes home through them: " + hurt + ", " + far);
+            case "aurora", "sunborn", "redshift" -> { }
             case "heavyweight" -> h.assertTrue(hurt > 0, "Heavyweight puts what it caught on top of them: " + hurt);
             case "shade", "overgrowth" -> h.assertTrue(held, power + " has them by the feet");
             case "entropy" -> h.assertTrue(foe.isAlive() && hurt < 5 && moved && !foe.getMainHandItem().is(Items.IRON_SWORD), "Entropy breaks the blade and nobody dies: " + hurt + ", " + foe.getMainHandItem());
@@ -155,31 +153,20 @@ public final class NewAwakeningGameTests {
             for (Danger.Peril peril : Danger.Peril.values())
                 h.assertTrue(Danger.answers(name, peril) == (peril == Danger.Peril.FIGHT || peril == Danger.Peril.BLAST), name + " and " + peril);
             h.assertTrue(Danger.soloOnly(name) == List.of("redshift", "shade", "entropy").contains(name), name + ": for whom");
-            h.assertTrue(AwakeningScenes.of(name) != null, name + " has a scene of its own");
+            h.assertTrue((AwakeningScenes.of(name) == null) == NewPowers.FIRST.contains(power), name + ": a scene of its own, unless the story wakes it");
         }
         h.succeed();
     }
 
-    /** Sunborn needs the open sky and Overgrowth the ground: without, it stirs and waits, and the danger is left as it was. */
-    @GameTest(template = "rewind_empty", batch = "new_awakening.places", skyAccess = true)
-    public static void sunbornWaitsForTheSkyAndOvergrowthForTheGround(GameTestHelper h) {
-        NewHero sun = sleeper(h, NewPowers.SUNBORN), green = sleeper(h, NewPowers.OVERGROWTH);
-        BlockPos over = sun.p.blockPosition().above(4);
-        var level = h.getLevel();
+    /** Overgrowth needs the ground: without, it stirs and waits. */
+    @GameTest(template = "rewind_empty", batch = "new_awakening.places")
+    public static void overgrowthWaitsForTheGround(GameTestHelper h) {
+        NewHero green = sleeper(h, NewPowers.OVERGROWTH);
         try {
-            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) level.setBlock(over.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);
-            Pillager foe = sun.foe(0, 2, true);
-            sun.p.setHealth(5);
-            h.assertTrue(AwakeningService.interceptDamage(sun.p, sun.p.damageSources().mobAttack(foe), 20) == 20 && !awake(sun, NewPowers.SUNBORN), "Under a roof Sunborn can't");
-            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) level.setBlock(over.offset(x, 0, z), Blocks.AIR.defaultBlockState(), 3);
-            h.assertTrue(AwakeningService.answers(sun.p, sun.p, "sunborn"), "Out in the open it can");
             h.assertTrue(AwakeningService.answers(green.p, green.p, "overgrowth"), "Overgrowth can, on the ground");
             green.lift(14);
             h.assertTrue(!AwakeningService.answers(green.p, green.p, "overgrowth"), "and not with none near");
-        } finally {
-            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) level.setBlock(over.offset(x, 0, z), Blocks.AIR.defaultBlockState(), 3);
-            tidy(sun, List.of()); tidy(green, List.of());
-        }
+        } finally { tidy(green, List.of()); }
         h.succeed();
     }
 

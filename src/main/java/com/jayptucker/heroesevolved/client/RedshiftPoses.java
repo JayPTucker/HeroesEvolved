@@ -252,11 +252,12 @@ public final class RedshiftPoses {
                 set(off, .3F, 0, in * .3F);
             }
             case RS_AWAKEN -> {
-                // One arm up across the face and the other hand out in front, as if that ever stopped anything; then thrown back, already running.
-                float up = move(age, 1, 8, Ease.SNAP), shut = move(age, AWAKENED - 5, AWAKENED - 1.5F, Ease.DRIVE), gone = move(age, AWAKENED - 1.5F, AWAKENED + 1, Ease.SNAP), rest = move(age, AWAKENED + 5, AWAKENED + 14, Ease.SMOOTH);
-                float shake = age < AWAKENED ? Mth.sin(time * 3.1F) * .035F * Beats.between(age, 4, AWAKENED) : 0, out = Mth.lerp(rest, .55F * gone, .06F);
-                set(main, Mth.lerp(rest, Mth.lerp(gone, -1.95F * up - .25F * shut, .95F), 0) + shake, in * (.55F * up + .2F * shut) * (1 - gone), -in * out);
-                set(off, Mth.lerp(rest, Mth.lerp(gone, -1.35F * up - .35F * shut, .95F), 0) - shake, -in * (.12F * up + .35F * shut) * (1 - gone), in * out);
+                // Each hand held up to be looked at, shaking faster than it can be seen; then thrown back, already running.
+                float look = move(age, 0, 9, Ease.SMOOTH), down = move(age, 16, AWAKENED - 2, Ease.SMOOTH), gone = move(age, AWAKENED - 1.5F, AWAKENED + 1, Ease.SNAP), rest = move(age, AWAKENED + 5, AWAKENED + 14, Ease.SMOOTH);
+                float shake = age < AWAKENED ? Mth.sin(time * 3.1F) * .05F * Beats.between(age, 4, AWAKENED) : 0;
+                float x = Mth.lerp(rest, Mth.lerp(gone, Mth.lerp(down, -1.2F * look, -.8F), .95F), 0);
+                set(main, x + shake, in * .3F * look * (1 - down), -in * Mth.lerp(rest, Mth.lerp(gone, .12F * down, .55F), .06F));
+                set(off, x - shake - .1F * look * (1 - down), -in * .3F * look * (1 - down), in * Mth.lerp(rest, Mth.lerp(gone, .12F * down, .55F), .06F));
             }
             default -> { }
         }
@@ -312,7 +313,7 @@ public final class RedshiftPoses {
                 float a = age < 13 ? age : age - 10;
                 yield main ? FirstHand.LOW.to(FirstHand.UP.by(-.1, 0, .1), move(a, -.5F, 4, Ease.SMOOTH)).to(FirstHand.OPEN.by(.02, .04, -.08), move(a, 4, 8, Ease.DRIVE)).to(FirstHand.GONE, move(age, 20, 25, Ease.SMOOTH)) : FirstHand.GONE;
             }
-            case RS_AWAKEN -> FirstHand.LOW.to(FirstHand.OPEN.by(-.12, (main ? .08 : -.02) + .01 * Math.sin(time * 3.1) * Beats.between(age, 4, AWAKENED), .02).turned(main ? 24 : 4, 20), move(age, 1, 8, Ease.SNAP))
+            case RS_AWAKEN -> FirstHand.GONE.to(FirstHand.OPEN.by(-.12, -.06 + .014 * Math.sin(time * 3.1) * Beats.between(age, 4, AWAKENED), .02).turned(12, 20), move(age, 0, 9, Ease.SMOOTH))
                     .to(FirstHand.WIDE, move(age, AWAKENED - 1.5F, AWAKENED + 1, Ease.SNAP)).to(FirstHand.GONE, move(age, AWAKENED + 5, AWAKENED + 12, Ease.SMOOTH));
             default -> FirstHand.LOW;
         };

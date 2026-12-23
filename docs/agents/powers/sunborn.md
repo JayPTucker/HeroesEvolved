@@ -87,4 +87,4 @@ bent by a prism, a lens or a glance).
 - The reactions with Mirage and Duplication, which aren't built.
 - `intro/Danger`, `MeteorStrikes` and `NuclearShields` treat Sunborn like any power with no answer of its
   own.
-- **Its waking** is `SunbornWakes` (the drawing is `SUN_WAKE`, begun and cut short by `SunbornService.waking`): [new-powers.md](../new-powers.md), "How they wake".
+- **Its waking is the story's** (Chapter One, not built). Until then `SunbornService.waking` begins and cuts short the drawing (`SUN_WAKE`) and `awaken` breaks it out: [new-powers.md](../new-powers.md), "How they wake".

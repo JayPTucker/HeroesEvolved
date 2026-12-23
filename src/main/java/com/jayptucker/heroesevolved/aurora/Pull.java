@@ -152,35 +152,18 @@ public final class Pull extends Casts.Cast {
         double lodes = 1;
         if (has(p, "strip")) {
             for (EquipmentSlot slot : Iron.ARMOUR) {
-                if (!Iron.is(foe.getItemBySlot(slot))) continue;
-                off(p, foe, slot);
+                ItemStack piece = foe.getItemBySlot(slot);
+                if (!Iron.is(piece)) continue;
+                if (foe instanceof Player) piece.hurtAndBreak(6, foe, slot);
+                else if (foe instanceof Mob && !Casts.boss(foe)) foe.setItemSlot(slot, ItemStack.EMPTY);
                 lodes = 3;
+                show(p, Piece.AURORA_SCRAP, Casts.centre(foe), p.position().add(0, 1, 0), 1, p, slot.ordinal());
+                sound(p, foe.position(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), 1, .7F);
                 break;
             }
         }
         // Rusted through, it comes off in flakes: twice as many (Entropy).
         Lodes.LODES.pulled(p, Casts.centre(foe), com.jayptucker.heroesevolved.entropy.Places.rusted(foe) ? lodes * 2 : lodes);
-    }
-
-    /** One piece of iron off them, on its way to {@code p}. (A player's is only worn down.) */
-    private static void off(ServerPlayer p, LivingEntity foe, EquipmentSlot slot) {
-        ItemStack piece = foe.getItemBySlot(slot);
-        if (foe instanceof Player) piece.hurtAndBreak(6, foe, slot);
-        else if (foe instanceof Mob && !Casts.boss(foe)) foe.setItemSlot(slot, ItemStack.EMPTY);
-        show(p, Piece.AURORA_SCRAP, Casts.centre(foe), p.position().add(0, 1, 0), 1, p, slot.ordinal());
-        sound(p, foe.position(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), 1, .7F);
-    }
-
-    /** As the power wakes, with nothing learned yet: every plate they have on at once, and the blade out of their hand. A player keeps hold of theirs. */
-    static void torn(ServerPlayer p, LivingEntity foe) {
-        if (!Casts.foe(p, foe) || Casts.boss(foe)) return;
-        int n = 0;
-        for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (!Iron.is(foe.getItemBySlot(slot)) || foe instanceof Player && slot.getType() == EquipmentSlot.Type.HAND) continue;
-            off(p, foe, slot);
-            n++;
-        }
-        if (n > 0) Lodes.LODES.pulled(p, Casts.centre(foe), Math.min(4, n + 1));
     }
 
     /** Held: it comes in slowly, helpless, to an arm's length; let go and it is flung past you. */

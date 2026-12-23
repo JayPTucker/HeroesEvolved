@@ -152,13 +152,6 @@ public final class Run {
         trim(p, r);
         return i;
     }
-    /** Themselves as they stand, and nothing else of them left on the way they go from here ({@link RedshiftWakes}). */
-    static void stood(ServerPlayer p) {
-        Runner r = of(p);
-        r.road.step(p.position(), p.yBodyRot, (float) r.phase, 0, false);
-        r.road.leave(0, 1);
-        r.imageAt = 1e6;
-    }
     /** An image where they stood, even with one close behind it: a dodge's, a lap's. */
     static Road.Image extra(ServerPlayer p) {
         Runner r = of(p);

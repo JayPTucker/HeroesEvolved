@@ -80,8 +80,8 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
   `Danger.nearWater` (in water or rain, or water within 48 blocks: a cached heightmap scan plus a small box below,
   `Danger.forgetWater` clears the cache), and Worldwalking `Waking.can` (a foe near for its shards, and ground). A grant far from what it needs waits in `PowerIntroService.waiting`, and
   `AwakeningService.hint` says why in the action bar. Add a new requirement in those three places.
-  A power with a scene of its own says both itself (`AwakeningScene.can`, `needs`).
-- **A power can stage its own waking** (`intro/AwakeningScene`, December 22, 2026; the seven of the new world do). The session,
+  A power with a scene of its own says both itself (`AwakeningScene.can`, `needs`: Overgrowth's ground).
+- **A power can stage its own waking** (`intro/AwakeningScene`, December 22, 2026; Heavyweight, Shade, Overgrowth and Entropy do). The session,
   shield, second wind, camera and music stay `PowerIntroService`'s; the scene has each tick. Prefer it to another branch in
   that class's switches: [new-powers.md](new-powers.md), "How they wake".
 - **Film a falling owner from where they really are.** The client goes on falling for a tick or two after the server

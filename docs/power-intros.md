@@ -35,7 +35,7 @@ hero menu's Settings turns all of it off.
 
 | Danger | What counts | Who answers it |
 | --- | --- | --- |
-| A lost fight | In a fight (the last ten seconds) and under two hearts, or a blow that would take them there | Every power (Flight and Sunborn only under open sky, Hydrokinesis only near water, Overgrowth only over solid ground, Worldwalking only on its feet) |
+| A lost fight | In a fight (the last ten seconds) and under two hearts, or a blow that would take them there | Every power (Flight only under open sky, Hydrokinesis only near water, Overgrowth only over solid ground, Worldwalking only on its feet) |
 | A blast | A creeper with its fuse more than 40% burnt, or primed TNT with two seconds or less left, whose blast (worked out the vanilla way: distance, cover, armor, difficulty) would take them under two hearts | Every power (the same limits) |
 | A fall | Falling, with the landing half a second away and hard enough to take them under two hearts | Flight, Telekinesis, Cryokinesis, Matter Assembly, Hydrokinesis, Regeneration, Space-Time |
 | Fire | In lava and under six hearts, or burning and under three | Cryokinesis, Hydrokinesis, Pyrokinesis, Regeneration, Space-Time |
@@ -45,7 +45,7 @@ hero menu's Settings turns all of it off.
 A power that can't help doesn't wake: an electrokinetic watching a friend fall sleeps on,
 and so does a speedster whose friend is in lava. **Induced Radioactivity, Shapeshifting,
 Worldwalking, Redshift, Shade and Entropy wake only for their owner,** never for an ally: a thirty-second meltdown,
-a disguise, their own heart stopping, and three that are about what is done to them. (Worldwalking needs a foe within 24 blocks and ground to stand on, because its shards go through whoever is
+a disguise, their own heart stopping, a flinch that leaves everyone behind, and two that are about what is done to them. (Worldwalking needs a foe within 24 blocks and ground to stand on, because its shards go through whoever is
 killing its owner: it sleeps through a fall, lava, drowning and poison. It also wakes with no danger at
 all, at the dawn after its owner's first night in the new world:
 [worldwalking.md](worldwalking.md#how-it-wakes).) **Hydrokinesis needs water within 48 blocks** (rain on them counts, and so does
@@ -206,22 +206,23 @@ across to an ally ward (`intro/WardRelease`):
 
 ## The new world's powers
 
-Seven of 2.0's powers have a scene of their own each ([the-new-world.md](the-new-world.md#a-new-power)). The blow that would
+**[Redshift](redshift.md#how-it-wakes), [Aurora](aurora.md#how-it-wakes) and [Sunborn](sunborn.md#how-it-wakes) are woken by the story**
+in Chapter One (decided, the user, December 22, 2026; not built yet). Until then they wake as any power does, with nothing special to see.
+[Worldwalking](worldwalking.md#how-it-wakes) wakes its own way.
+
+The other four have a scene of their own each ([the-new-world.md](the-new-world.md#a-new-power)). The blow that would
 have ended them is part of it: whoever is about to land it steps up and swings, slowly, and it comes down on the moment the
 scene needs. An archer's last arrow arrives then. Only mobs are moved; a player who is attacking is answered, never made to
 do anything. With nobody there (the dawn after the first night, or a grant) the same scene plays out on them alone.
 
 | Power | In danger | With nobody there | For a friend or pet |
 | --- | --- | --- | --- |
-| [Aurora](aurora.md#how-it-wakes) | The lights come down to them. Shots stop at a sudden curtain and bend away; then everyone is thrown and the iron torn off them | The lights and the stirring iron | Within 24 blocks: the ring goes out from the friend too |
-| [Sunborn](sunborn.md#how-it-wakes) | A moon crosses the sun at their back and the day goes into them. The last bead of it breaks in the face of whoever is swinging | The same, and the flash | Within 24 blocks, the owner under open sky: a flash from the friend too |
-| [Redshift](redshift.md#how-it-wakes) | The blow goes through what they left standing there, forty blocks behind them. Then their light comes home through whoever swung (6, or dead under the kill line) | They flinch, and look back at themselves | No |
 | [Heavyweight](heavyweight.md#how-it-wakes) | Something far too big comes down. They catch it, look up, and throw it (6, or dead under the kill line) | They catch it, and throw it at nothing | Within 10 blocks: they step in under it with them |
 | [Shade](shade.md#how-it-wakes) | The blow lands on bare ground. They look up at it from inside their own shadow, and its own shadow takes it by the ankles (5½ seconds). A bomb goes down into its shadow | They fall in, see the sky from under the ground, and come back | No |
 | [Overgrowth](overgrowth.md#how-it-wakes) | A shoot curls round one finger, then everything goes green at once and roots hold them all (5 seconds) | The shoot, and the green | Within 16 blocks: the green comes up round the friend too |
 | [Entropy](entropy.md#how-it-wakes) | The blade rots on its way down and breaks. Whoever held it backs off, then runs. Arrows get there as dust, bombs cough | The ground goes old under their feet, and comes back | No |
 
-They answer a lost fight and a blast only: none of them can do anything about a fall, lava or drowning.
+All of them answer a lost fight and a blast only: none can do anything about a fall, lava or drowning.
 
 ## Each power's release
 
