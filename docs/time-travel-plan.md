@@ -32,7 +32,7 @@ shown, and is marked *settled*.
 | 2 | **The duel** on open ground ([sylar.md](sylar.md)): Hiro's sword is its prize ([relics.md](relics.md)) | Sylar's chapter | the sword |
 | 3 | **The way back:** the Space-Time owner holds the sword and Freezes; the frozen city, Sylar's second fight | the sword in a Space-Time owner's hand | beat 4 |
 | 4 | **The butterfly effect.** At one hit left, the Space-Time owner's own later self folds in shouting "NO!" to stop what comes next, and fades out of a time that no longer leads to them. Their coming is what shows Sylar that the power he already has can travel; he laughs and folds away (December 21, 2026: "The butterfly effect", below). **Then he takes Claire** out of the hall in front of everyone (December 19, 2026: "The theft", below), and Peter's scene follows: he always comes home with everyone (built) | Sylar at one hit | Peter; Sylar now knows how to travel, and has Claire |
-| 5 | **Claire's broken call.** About a minute after the party lands home, a distress call breaks in on every radio: static, cut words, Claire saying a man took her somewhere made of bones. As it ends the air tears open beside the Space-Time owner: a Wither breach, opened by her signal | beat 4 (`WayBackData.won`) | the breach; the Journal's lead |
+| 5 | **Claire's broken call.** About a minute after the party lands home, a distress call breaks in on every radio: static, cut words, Claire saying a man took her somewhere made of bones. The cut Sylar took her through never closed, because the second it went through was held still; as she says so its near end shows itself as a crack in the air, a short walk from the Space-Time owner, and as the call ends her radio, jammed into her end, breaks it open: a Wither breach (December 23, 2026) | beat 4 (`WayBackData.won`) | the breach; the Journal's lead |
 | 6 | **The Wither with Claire.** She hangs in a brass and bone cage over its dais, in the clothes she wore on the Last Day (she is the girl from the hall), and it drinks her life to heal. She can't be freed until it dies. Everyone fights it again, veterans too | beat 5 | beat 7 |
 | 7 | **Claire freed.** After its death she lands on the dais; her talk in the dialogue box: what Sylar told her (the Dragon he has fed the Eclipse's light, "his savings") and how to open the End. The Journal gains the steps. She comes home with you | the Wither dead with her in it | the End |
 | 8 | **The End:** the portal's four offerings, the Dragon, Sylar carrying its energy | beat 7 (`ClaireData.freed`) | beat 9 |
@@ -181,8 +181,12 @@ What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
   back, so a veteran isn't sent to the Asylum by lives spent before the trip changed things.
 - **The difficulty doesn't stack.** `BossRematch`'s bonus for past wins is capped at one win in Claire's fight, so five
   old wins plus her drain can't make it unwinnable.
-- **Getting in.** Her signal opens the breach itself, beside the Space-Time owner (or whoever of the party is online),
-  so no skulls are needed. If a Wither fight is already open, her call opens nothing new: she is in that fight.
+- **Getting in.** Her signal opens the breach itself, near the Space-Time owner (or whoever of the party is online),
+  so no skulls are needed. Since December 23, 2026 it opens 16 to 28 blocks off in a random place they can walk to, looks like
+  what it is (a stopped second, broken like glass) and has a reason (the user: "open a bit further from the players in a
+  random location, but make the portal look cooler overall and we need a better reasoning for how the portal opens"): Sylar's
+  cut went through a second the owner was holding still, so it never closed, and her radio breaks it. Claude picked the reason
+  and the user agreed to it the same day ([claire.md](claire.md), "Her call"). If a Wither fight is already open, her call opens nothing new: she is in that fight.
 - **One flare a world.** A re-fight of the End (a Worldline Sigil) never starts another.
 - **What the countdown looks like:** shader packs draw over the sky, so the sun alone can't carry the warning. A large
   HUD countdown under the top of the screen (days, hours and minutes of the world's clock), chat beats as it passes
@@ -358,7 +362,7 @@ the same day ([solar-flare.md](solar-flare.md)).
 2. **Sylar's escape** (built; rebuilt December 21, 2026 as `time/wayback/WayBackButterfly`, "The butterfly effect"); then
    the theft and Peter's scene.
 3. **Claire's call** (built): `story/claire/ClaireStory` and `ClaireData`. A minute after a won trip, the broken call
-   in chat and on every radio, the breach beside the owner (`WitherArena.openForSignal`), the bunker receiver's
+   in chat and on every radio, the breach near the owner (`SignalCrack`, `WitherArena.openForSignal`), the bunker receiver's
    recording, the Journal's leads and objectives, admin controls (call, cage, free, bring here, home, reset), tests.
 4. **Claire caged** (built): `wither/ClaireCage` and `ClaireSpool` (not in `story/claire`: they need the Wither's
    package-private parts), `RiftWitherEntity.CLAIRE`. The cage, her skin (`claire_bennet.png` since the theft, actor

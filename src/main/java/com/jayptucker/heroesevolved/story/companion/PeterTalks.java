@@ -93,7 +93,7 @@ public final class PeterTalks {
         if (claire.caged()) {
             menu(t.say("You heard it too. On the radio. That was her.")
                     .say("The drawing wasn't a dream. A room made of bones, and her in a cage over something with three heads, drinking from her.")
-                    .say(claire.breach() != null ? "Her signal tore the air open. Go through it." : "Build the thing with three heads and follow it through the hole it tears.")
+                    .say(claire.breach() != null ? "Sylar cut out through a second one of you was holding still, and it never closed. She broke it open from her side. Go through it." : "Build the thing with three heads and follow it through the hole it tears.")
                     .say("Her life runs down a gold thread to a brass spool on the floor. Break the spool and it can't drink from her for a while.")
                     .say("It won't let her go while it's alive. So don't let it live."), player, peter, false);
             return;

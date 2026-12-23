@@ -861,6 +861,7 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
 | --- | --- |
 | Sylar's escape: the butterfly effect | `time/wayback/WayBackButterfly`, `ButterflyGeometry`, `client/effects/intro/ButterflyFilm` ("The butterfly effect" below) |
 | Her call, one minute after a won trip | `story/claire/ClaireStory` (beats, static, the breach), `ClaireData` (her stage, saved) |
+| The breach her radio breaks open | `story/claire/SignalCrack` (where, the crack during the call, the break), `SignalGeometry` (its timing and sizes, for server and drawing), `client/effects/setpiece/SignalArt`; `WitherData.signal` tells it from a built Wither's |
 | Her cage and the drink | `wither/ClaireCage` (cage, actor, bar, drink, freed scene), `wither/ClaireSpool` (the SHIELD lock), `RiftWitherEntity.CLAIRE` (synced bits) |
 | Her home | `story/claire/ClaireHome`, `ClaireTalks`, `CompanionEntity.Role.CLAIRE` |
 | The flare | `flare/SolarFlare`, `FlareData`, `FlareGeometry`; `client/FlareClient`, `render/FlareSkyRenderer`, `gui/FlareHudOverlay`, `network/FlarePayload` |
@@ -874,6 +875,17 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
   `owed`. A check on every tick also fired in game-test worlds, where one test's won trip leaked a call into the next.
   The flare does the same with `FlareData.checkedOld` and `EndData.completed`. A console reset sets `checkedOld` too, so
   a reset never brings a call back.
+- **Pick a place for something to appear by walking to it** (December 2026, Claire's breach). `SignalCrack.find` floods the
+  cells a player could reach on foot from where they stand (doors open, steps up, drops they survive) and draws one at
+  random, dry, under the sky, roomy and in sight if there is any. A random angle and a heightmap put it behind walls, on
+  roofs and out at sea; this can't. It takes about 8 ms, once. The old six blocks straight ahead opened **on the far side of the wall** in a
+  small room, since only the spot itself was checked: `inFront` stops at the first thing in the way.
+- **Show what is on the other side of a hole with parallax, not a camera** (`SignalArt.Window`). A point some depth behind
+  the hole is drawn on the hole's own face, where the line from the eye to it crosses, scaled by distance and faded near the edge.
+  It shifts as the viewer moves, works from both sides, costs nothing and can't stick out of the back.
+- **Glass needs a body.** Thin fills with bright outlines looked like wire frames against a day sky. What reads as glass is a
+  fill at .35 to .65, lighter as the piece turns to the light, a thin edge, and one band of light that slides with the viewer's
+  angle. Low `cloud` billows meant as hanging dust looked like glass domes on the grass, and were dropped.
 - **A step's own start must clear itself in tests that cause it.** A won trip in `FrozenCityGameTests` or
   `WayBackGameTests` schedules a real call: their clean-ups call `ClaireStory.reset`, `WitherGameTests.clean` does too,
   and `EndBattleGameTests.clean` clears the flare. A call whose trip is undone (`WayBackData.won` false and not forced
@@ -977,7 +989,7 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
 - **Hooks where music belongs.** The flare's announcement, Claire's freeing, his last words
   (`EndBattle.startVictory`) and the drift in space (`DriftFilm`) carry a `MUSIC HOOK` comment where the user's
   own cue goes; nothing is synthesized.
-- **Tests:** `story/claire/ClaireStoryGameTests` (a won trip's call, its beats and breach beside the owner, an open
+- **Tests:** `story/claire/ClaireStoryGameTests` (a won trip's call, its beats, crack and breach, where the breach may open, an open
   Wither fight taking her in instead, the receiver's recording, the Journal's leads, freeing and home, the console row,
   saved data and the old-world rule), `wither/WitherGameTests` (`claire...`: the cage, the drink and its share, the spool
   lock and cut, death freeing her and her landing), `flare/SolarFlareGameTests` (once a world, the day clock, counting only while

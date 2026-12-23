@@ -45,7 +45,8 @@ public final class ClaireTalks {
                 .say("I heal. That was the problem. It never had to stop."), player, claire, false)));
         options.add(Dialogue.option("How did you end up there?", t -> menu(t
                 .say("Dad had his arms round me. I was screaming at Peter through that hole in the air, and nothing was moving.")
-                .say("Then there was a man in a good coat in front of me, smiling, with his hand on my shoulder. And then there were bones."), player, claire, false)));
+                .say("Then there was a man in a good coat in front of me, smiling, with his hand on my shoulder. And then there were bones.")
+                .say("He cut his way out through a second somebody was holding still, so it never closed. I had Dad's radio. I shoved it in the gap and it screamed till your side broke."), player, claire, false)));
         options.add(Dialogue.option("There's a refuge out there with your name all over it.", t -> menu(echoes(t), player, claire, false)));
         options.add(Dialogue.option("Peter...", t -> menu(peter(t, player), player, claire, false)));
         options.add(Dialogue.option("What did Sylar tell you?", t -> menu(sylar(t), player, claire, false)));
