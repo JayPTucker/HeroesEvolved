@@ -19,6 +19,7 @@ import com.jayptucker.heroesevolved.endgame.EndGeometry;
 import com.jayptucker.heroesevolved.endgame.LastCut;
 import com.jayptucker.heroesevolved.endgame.Reckoning;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
+import com.jayptucker.heroesevolved.endgame.hole.EndIsland;
 import com.jayptucker.heroesevolved.endgame.hole.Inrush;
 import com.jayptucker.heroesevolved.endportal.Plunge;
 import com.jayptucker.heroesevolved.events.EclipseService;
@@ -344,7 +345,8 @@ public final class AdminJump {
         LastCut.forget();
         Reckoning.abort();
         Inrush.forget();
-        BlackHole.releaseAll(server);
+        // (Whoever it is still pulling in would be taken wherever they were put.)
+        if (BlackHole.pulling(server)) BlackHole.reset(server); else BlackHole.releaseAll(server);
         // (With anybody who can fight still on its island, the End's fight begins again by itself at the next tick.)
         List<ServerPlayer> who = j.who();
         for (int i = 0; i < who.size(); i++) if (who.get(i).level().dimension() == Level.END) outside(who.get(i), i);
@@ -469,7 +471,7 @@ public final class AdminJump {
             case "portal" -> to.add(until("The portal opens", 20, Plunge::running, () -> { together(j); return Plunge.here(j.lead()); }));
             case "seal", "reveal" -> end(j, to, id, stop);
             case "hole" -> {
-                if (stop.isEmpty()) to.add(now("Onto the island", () -> arena(j)));
+                if (stop.isEmpty()) { to.add(new Step("The End's island", 90, () -> EndIsland.whole(server))); to.add(now("Onto the island", () -> arena(j))); }
                 else to.add(until("It takes them", 30, () -> j.who().stream().allMatch(BlackHole::held), () -> { for (ServerPlayer p : j.who()) if (!BlackHole.held(p)) BlackHole.takeNow(p); return "it hasn't got them all."; }));
             }
             case "call", "claire" -> { /* The story's own changes: her call comes, and she comes home. */ }
@@ -569,6 +571,7 @@ public final class AdminJump {
     private static int endPhase() { return EndBattle.current() == null ? 0 : EndBattle.current().phase; }
 
     private static void end(Jump j, List<Step> to, String id, String stop) {
+        to.add(new Step("The End's island", 90, () -> EndIsland.whole(j.server)));
         to.add(now("Onto the island", () -> arena(j)));
         int phase = stop.equals("two") ? 2 : stop.equals("three") ? 3 : 1;
         Supplier<String> on = () -> EndBattle.operatorStart(j.lead(), 1);
@@ -588,9 +591,8 @@ public final class AdminJump {
         to.add(pause("Peter and Claire", 2));
         to.add(until("The last cut", 30, () -> endStage() >= EndBattle.VICTORY, () -> EndBattle.operatorStart(j.lead(), 8)));
         if (stop.equals("rises")) {
-            boolean[] cut = {false};
             to.add(pause("The last cut", 1));
-            to.add(new Step("He rises", 30, () -> { if (cut[0]) return null; String said = EndBattle.operatorStart(j.lead(), 9); cut[0] = said.endsWith("he rises."); return cut[0] ? null : said; }));
+            to.add(until("He rises", 30, () -> endStage() == EndBattle.VICTORY && EndBattle.current().stageAge >= -1, () -> EndBattle.operatorStart(j.lead(), 9)));
         }
     }
 

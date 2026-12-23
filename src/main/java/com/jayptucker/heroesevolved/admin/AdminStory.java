@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.EndBattle;
 import com.jayptucker.heroesevolved.endgame.EndData;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
+import com.jayptucker.heroesevolved.endgame.hole.EndIsland;
 import com.jayptucker.heroesevolved.endportal.PortalPact;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.mixin.EndFightAccess;
@@ -361,9 +362,14 @@ public final class AdminStory {
         if (n <= 14) {
             boolean gone = PeterData.get(server).crossed() || ClaireData.get(server).crossed();
             if (BlackHole.open(server) || !BlackHole.heldIds(server).isEmpty() || gone)
-                out.add(new Change("The black hole closes, and everyone it holds is let go" + (gone ? ", Peter and Claire too" : "") + ". What it ate of the End stays gone.", () -> BlackHole.reset(server)));
+                out.add(new Change("The black hole closes, and everyone it holds is let go" + (gone ? ", Peter and Claire too" : "") + ".", () -> BlackHole.reset(server)));
+            if (EndIsland.bitten(server)) out.add(new Change("The End's island comes back as it first was. What players built there stays gone.", () -> EndIsland.mend(server)));
             if (TimeCrack.cracked(server)) out.add(new Change("Time is whole again. The sword's shards stay shards.", () -> TimeCrack.mend(server)));
         }
+        if (n == 15 && EndIsland.bitten(server))
+            out.add(BlackHole.open(server) ? new Change("The End's island comes back as it first was, without what players built there, and the black hole opens over it anew.",
+                    () -> { BlackHole.reset(server); EndIsland.mend(server); BlackHole.openHere(server); })
+                    : new Change("The End's island comes back as it first was. What players built there stays gone.", () -> EndIsland.mend(server)));
         if (n <= 13 && (end.completed || end.checkpoint != 0 || end.stage != 0))
             out.add(new Change("The End is not won: a Dragon is there again, and no checkpoint.", () -> { EndBattle.reset(server, false); dragon(server); }));
         if (n == 14 && end.completed) out.add(new Change("The End is not won: Sylar is still to be beaten.", () -> { end.completed = false; end.changed(); }));

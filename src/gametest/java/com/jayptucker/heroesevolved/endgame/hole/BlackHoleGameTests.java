@@ -278,12 +278,12 @@ public final class BlackHoleGameTests {
         var server = h.getLevel().getServer();
         try {
             var row = AdminEvents.describe(server, null).stream().filter(e -> e.id().equals("hole")).findFirst().orElseThrow();
-            h.assertTrue(!row.active() && row.starts().size() == 8, "Its row, idle");
+            h.assertTrue(!row.active() && row.starts().size() == 9, "Its row, idle");
             h.assertTrue(AdminEvents.start(server, null, "hole", 3).startsWith("The black hole is open") && BlackHole.open(server), "Open over the island");
             h.assertTrue(AdminEvents.describe(server, null).stream().anyMatch(e -> e.id().equals("hole") && e.active()), "Active now");
             h.assertTrue(!HoleData.get(server).eats(), "Opening it from the console eats nothing");
-            h.assertTrue(AdminEvents.start(server, null, "hole", 7).startsWith("Eating the End can't be undone") && !HoleData.get(server).eats(),
-                    "Eat asks twice: what it eats never comes back");
+            h.assertTrue(AdminEvents.start(server, null, "hole", 7).startsWith("The island, its pillars") && !HoleData.get(server).eats(),
+                    "Eat asks twice: what is built there never comes back");
             HoleEater.only = new net.minecraft.world.level.levelgen.structure.BoundingBox(0, 300, 0, 0, 300, 0);
             h.assertTrue(AdminEvents.start(server, null, "hole", 7).startsWith("The black hole is eating the End") && HoleData.get(server).eats(),
                     "Pressed again, it begins eating");

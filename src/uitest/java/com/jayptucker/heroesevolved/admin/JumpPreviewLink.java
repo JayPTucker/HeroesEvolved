@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.admin;
 
+import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
+import com.jayptucker.heroesevolved.endgame.hole.HoleEater;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Previews only: whether somebody is being taken along the story, how the last one ended, and what is running where they are. */
@@ -8,6 +10,17 @@ public final class JumpPreviewLink {
 
     public static boolean busy() { return AdminJump.busy(); }
     public static String last() { return AdminJump.last(); }
+    /** The black hole opens over the End's island and eats it, with nobody there. */
+    public static void eat(ServerPlayer p) {
+        BlackHole.reset(p.getServer());
+        BlackHole.openHere(p.getServer());
+        HoleEater.beginNow(p.getServer());
+        HoleEater.beginNow(p.getServer());
+    }
+    public static boolean eaten() {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        return server != null && HoleEater.eaten(server);
+    }
     /** {@code q} is on the server's list of who is online (its getter is read-only). */
     @SuppressWarnings("unchecked")
     public static void online(ServerPlayer q) {

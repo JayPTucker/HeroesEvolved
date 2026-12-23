@@ -731,7 +731,7 @@ public final class NoonGameTests {
             data.restart();
             data.beat = old.beat; data.off = old.off; data.owed.clear(); data.without.clear();
             server.overworld().setDayTime(clock);
-            for (ServerPlayer p : all) { Cutscenes.stop(p); Dialogue.quit(p); TurningData.get(server).met.remove(p.getUUID()); NewWorldTestSupport.forget(server, p.getUUID()); p.discard(); }
+            for (ServerPlayer p : all) { Cutscenes.stop(p); Dialogue.quit(p); TurningData.get(server).met.remove(p.getUUID()); NewWorldTestSupport.forget(server, p.getUUID()); com.jayptucker.heroesevolved.PowerOwnershipTestSupport.release(p); p.discard(); }
             held.forEach(c -> world.getChunkSource().removeRegionTicket(TicketType.FORCED, c, 2, c));
             town.close();
         }

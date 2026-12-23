@@ -204,7 +204,7 @@ public final class AdminLayout {
                             stop("two", "His second phase", "Sylar's last fight, from its second phase."),
                             stop("three", "His last phase", "Sylar's last fight, from its last phase."),
                             stop("cut", "The last cut", "Sylar is beaten: the last cut, his last words, and all that follows, with Peter and Claire there."),
-                            stop("rises", "He rises", "After his last words: he rises, and the black hole is about to open.")),
+                            stop("rises", "He rises", "After his last words: his last line, his wave, and he rises to open the black hole.")),
                     line("hole", 15, "The black hole", "It takes Claire, then Peter, then everyone.", List.of(new Scene("The whole ending", null, AdminEvents.SHOW, WHOLE_ENDING, "Show",
                             "Sylar's death, then space, then the fall and the volume's title, one after another. Nothing in it counts.")), row("hole", "hole")).at(
                             begins("The hole opens", "On the End's island, as the black hole opens over it and starts to pull."),
@@ -513,7 +513,7 @@ public final class AdminLayout {
 
     private static @Nullable String started(String row, int start, String who) {
         return switch (row + " " + start) {
-            case "hole 7" -> "The End's island is eaten, block by block, with everything built on it. What it eats never comes back.";
+            case "hole 7" -> "The End's island is eaten, block by block, with everything built on it. The island can be brought back; what was built on it can't.";
             case "towns 0" -> "Each village that was made into two towns becomes one again. It can't be split afterwards.";
             case "population 4" -> "The town nearest " + who + " stops being a town: its board and its statues come down, and what it remembers is lost.";
             case "mayor 5" -> "Every statue in the village nearest " + who + " comes down for good.";

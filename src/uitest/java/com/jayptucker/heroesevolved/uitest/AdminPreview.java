@@ -310,6 +310,12 @@ public final class AdminPreview {
                 photo(name);
                 continue;
             }
+            // The hole eats the End to the last block, as it does once the story is over.
+            if (at.equals("eaten")) {
+                server(p -> com.jayptucker.heroesevolved.admin.JumpPreviewLink.eat(p));
+                until(at, com.jayptucker.heroesevolved.admin.JumpPreviewLink::eaten);
+                continue;
+            }
             int n = i;
             // (The server may be busy for longer than any pause: asked for is asked for only once it has answered.)
             if (i > 0) server(p -> { AdminService.handle(p, new AdminActionPayload(AdminActionPayload.Action.STORY_GO, p.getUUID(), at, 3)); pressed = n; });

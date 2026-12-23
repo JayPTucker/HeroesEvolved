@@ -273,6 +273,11 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
     Stand people with `NewWorld.round` (room to stand, and what they came for in sight): "by the marker" put them facing a wall
     at two stops and inside each other at the ship's door. Somebody who only comes out for a player nearby (Lily) needs them
     at her door, not across the square: one player happened to be near enough, four weren't, so **try a stop with four**.
+    What a scene has used up must be put back, not only its record: the black hole eats the End's island for good, so a jump
+    to the End after somebody has seen the ending arrived over nothing. `endgame/hole/EndIsland` works its ground out anew
+    with the world's own generator off the server's thread, and lays it only where there is air. And a scene that is **still
+    taking people** has to be reset, not only let go of: the hole takes whoever it has drawn wherever they are put
+    (`BlackHole.pulling`).
   - **A button that can't be undone:** its warning in `AdminLayout.warning`. That alone makes it red and makes it ask.
   - **How a row is stopped:** its name in `AdminLayout.CANCELS`, unless "Cancel event" says it. "" where one of its own buttons does
     the same. The first photographs had "Cancel event" on objectives (it forgets every one) and on fourteen more where it wasn't one.
