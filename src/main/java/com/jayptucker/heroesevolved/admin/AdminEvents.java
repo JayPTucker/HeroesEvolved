@@ -60,10 +60,12 @@ public final class AdminEvents {
     /** The End row's Bring Peter and Claire (story/companion/EndArrival; {@code /heroesevolved end allies now}). */
     public static final int END_ALLIES = 11;
 
-    /** The row of what the new world puts to sleep in people (newpower/Sleepers): a tool, its buttons act on the selected player. */
+    /**
+     * The row of what the new world puts to sleep in people (newpower/Sleepers): a tool, its buttons act on the selected
+     * player. Under them the menu draws the controls for who gets which (newpower/Choices), which work for someone who
+     * isn't here too ({@code AdminScreen.newPowers}).
+     */
     public static final String NEW_POWERS = "newpowers";
-    /** Its buttons before the one for each power. */
-    private static final int NEW_POWERS_ACTS = 3;
 
     /** Whether {@code id} is a row of settings rather than an event. */
     public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id) || REMATCH.equals(id)
@@ -348,13 +350,11 @@ public final class AdminEvents {
                 "Selected carries the sword's shards", "Nobody carries the shards"));
         // What sleeps in whoever crossed (2.0: newpower/Sleepers).
         List<String> sleepers = com.jayptucker.heroesevolved.newpower.Sleepers.status(server);
-        List<String> acts = new ArrayList<>(List.of("Put a drawn power to sleep in selected", "Wake what sleeps in selected now", "Forget: begin again for selected"));
-        for (var power : com.jayptucker.heroesevolved.newpower.NewPowers.DRAWN) acts.add("Asleep in selected: " + power.getPath());
-        out.add(new EventEntry(NEW_POWERS, "New powers waking (2.0)", true, (player ? target.getName().getString() : "Select an online player") + ", who must have crossed",
-                (sleepers.isEmpty() ? "Nobody who crossed is online." : String.join("; ", sleepers.subList(0, Math.min(6, sleepers.size()))) + (sleepers.size() > 6 ? "; and more" : "") + ".")
-                        + " A power left behind is replaced by a new one, which wakes in danger or at the first dawn after a whole night; whoever had none waits"
-                        + " for the new world's Eclipse. Remove a power on the Players page before putting another to sleep.",
-                sleepers.stream().anyMatch(line -> line.contains("sleep")), player, acts));
+        out.add(entry(NEW_POWERS, "New powers waking (2.0)", true, "The first three: " + (player ? target.getName().getString() : "an online player you select") + ", once they have crossed",
+                String.join("\n", com.jayptucker.heroesevolved.newpower.Choices.summary(server))
+                        + "\nWhoever left a power behind is given a new one, which wakes in danger or at the first dawn after a whole night; whoever had none waits for the new world's Eclipse.",
+                sleepers.stream().anyMatch(line -> line.contains("sleep")), player,
+                "Put their power to sleep in them now", "Wake what sleeps in them now", "Forget: begin again for them"));
         // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
         out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Go, Build and the Endborn / the rest: the whole world / cancel: send everyone inside out to the door",
@@ -765,8 +765,7 @@ public final class AdminEvents {
             case NEW_POWERS -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.newpower.Sleepers.sleep(target, null);
                 case 1 -> com.jayptucker.heroesevolved.newpower.Sleepers.wakeNow(target);
-                case 2 -> com.jayptucker.heroesevolved.newpower.Sleepers.forget(target);
-                default -> com.jayptucker.heroesevolved.newpower.Sleepers.sleep(target, com.jayptucker.heroesevolved.newpower.NewPowers.DRAWN.get(variant - NEW_POWERS_ACTS));
+                default -> com.jayptucker.heroesevolved.newpower.Sleepers.forget(target);
             };
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
             case "shade" -> com.jayptucker.heroesevolved.shade.ShadeAdmin.act(target, variant);

@@ -30,14 +30,21 @@ public final class NewPowers {
             OVERGROWTH,
             ENTROPY);
 
-    /** The two the new world gives out before any other. */
-    public static final List<ResourceLocation> FIRST = List.of(AURORA, SUNBORN);
+    /** The main four: dealt before any other. Worldwalking goes the blade's own way; the rest are {@link #FIRST}. */
+    public static final List<ResourceLocation> MAIN = List.of(WORLDWALKING, REDSHIFT, AURORA, SUNBORN);
+    /** The three of them that are drawn, Redshift before the other two: the story needs somebody to have it. */
+    public static final List<ResourceLocation> FIRST = List.of(REDSHIFT, AURORA, SUNBORN);
     /**
      * The powers the new world gives out ({@link Sleepers}): everyone's comes from here. Worldwalking is only ever its
      * bearer's. Mirage and Duplication join by being added here once they are built; what may not lead to them is already
      * in {@link Draw}.
      */
     public static final List<ResourceLocation> DRAWN = List.of(AURORA, SUNBORN, REDSHIFT, HEAVYWEIGHT, SHADE, OVERGROWTH, ENTROPY);
+
+    /** Every one of them, the main four first. */
+    public static List<ResourceLocation> all() {
+        return java.util.stream.Stream.concat(MAIN.stream(), DRAWN.stream().filter(power -> !MAIN.contains(power))).toList();
+    }
 
     private NewPowers() {}
 

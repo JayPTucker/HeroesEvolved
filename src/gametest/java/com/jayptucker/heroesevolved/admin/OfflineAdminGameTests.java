@@ -71,7 +71,7 @@ public final class OfflineAdminGameTests {
     }
 
     /** A player who played before: a saved file at Level 1, known to the user cache, not online. */
-    private static GameProfile saved(GameTestHelper helper, String name) throws Exception {
+    static GameProfile saved(GameTestHelper helper, String name) throws Exception {
         MinecraftServer server = helper.getLevel().getServer();
         var profile = new GameProfile(UUID.randomUUID(), name);
         var body = new FakePlayer(helper.getLevel(), profile);

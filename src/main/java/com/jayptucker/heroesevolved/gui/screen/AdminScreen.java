@@ -160,6 +160,7 @@ public final class AdminScreen extends Screen {
                     spec("Remove", Action.REMOVE_POWER, !p.powerId().isEmpty(), "Remove their power."));
             at += 32;
         }
+        at = newPowers(p, state, x(), at, w()) + 7;
         heading(at, "PROGRESSION"); at += 16;
         int top = top(p, state);
         boolean climbs = top > com.jayptucker.heroesevolved.progression.PowerLevels.MAX;
@@ -203,6 +204,35 @@ public final class AdminScreen extends Screen {
         boolean other = minecraft != null && minecraft.player != null && !minecraft.player.getUUID().equals(p.id());
         row(at, spec("Go to player", Action.TELEPORT_TO, other, "Teleport yourself to this player and dimension."), spec("Bring here", Action.BRING_HERE, other, "Teleport them to your position and dimension."));
         extent(at + 27);
+    }
+
+    /**
+     * Who gets which of the new world's powers (newpower/Choices), for this player, here or not: each power's button sets it
+     * for them and the one set is lit; then the mark, and the ways to clear. Everything acts at once; once theirs has
+     * woken the server refuses and says why, at the foot of the console. On the Players page, and under "New powers waking".
+     */
+    private int newPowers(PlayerEntry p, AdminStatePayload state, int x, int at, int w) {
+        var its = p.newPower();
+        labels.add(new Label(x, y(at), w, "NEW WORLD POWER (2.0) / " + p.name(), TEAL)); at += 14;
+        at = wrap(x, at, w, its.line(), TEXT) + 4;
+        var powers = com.jayptucker.heroesevolved.newpower.NewPowers.all();
+        int across = w < 300 ? 2 : 4, each = (w - 4 * (across - 1)) / across;
+        for (int i = 0; i < powers.size(); i++) {
+            String power = powers.get(i).toString(), title = powerName(power);
+            String other = state.players().stream().filter(e -> !e.id().equals(p.id()) && e.newPower().set().equals(power)).map(PlayerEntry::name).findFirst().orElse(null);
+            pick(title, x + i % across * (each + 4), at + i / across * 25, each, () -> send(Action.NEW_POWER_SET, power, 0), its.set().equals(power),
+                    "Set " + title + " for " + p.name() + ". It beats the priority marks, the usual order and who had Space-Time. You can change it until their power has woken."
+                            + (other == null ? "" : "\nSet for " + other + " now: this moves it to " + p.name() + ".")
+                            + (powers.get(i).equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING) ? "\nThe shards of the blade go to them." : ""));
+        }
+        at += (powers.size() + across - 1) / across * 25;
+        int third = (w - 8) / 3;
+        pick(its.marked() ? "Unmark" : "Priority", x, at, third, () -> send(Action.NEW_POWER_MARK, "", its.marked() ? 2 : 1), its.marked(),
+                (its.marked() ? "Take their mark away." : "Mark " + p.name() + " as a priority player, up to four.")
+                        + " The main four (Worldwalking, Redshift, Aurora, Sunborn) go to the marked before anyone else. Whoever had Space-Time has one of them without a mark.");
+        pick("Clear", x + third + 4, at, third, () -> send(Action.NEW_POWER_CLEAR), false, "Nothing is set for " + p.name() + " any more, and they aren't marked. A power already asleep in them stays.");
+        pick("Clear all", x + 2 * (third + 4), at, third, () -> send(Action.NEW_POWER_CLEAR_ALL), false, "For every player: nothing is set, and nobody is marked. Powers already asleep or awake in somebody stay.");
+        return at + 25;
     }
 
     /** Live status of each tree: points earned (and where from), spent and free, and the nodes learned. */
@@ -364,6 +394,13 @@ public final class AdminScreen extends Screen {
             body("Advance story", dx, at, dw, () -> send(Action.SYLAR_NEXT), target() != null, "Advance the story one step: wake him, let him out, then this player's next sighting."); at += 25;
             body("Give Repair Ticket", dx, at, dw, () -> send(Action.SYLAR_TICKET), target() != null, "Give this player a Collection ticket (it opens once he is beaten at the End)."); at += 25;
         }
+        if (event.id().equals(com.jayptucker.heroesevolved.admin.AdminEvents.NEW_POWERS)) {
+            if (target() != null) at = newPowers(target(), state, dx, at - 20, dw) + 6;
+            // Everyone it concerns, here or not (the player search narrows this list as it does the one on the left).
+            var known = state.players().stream().filter(e -> e.newPower().known()).toList();
+            if (!known.isEmpty()) { labels.add(new Label(dx, y(at), dw, "EVERYONE", TEAL)); at += 14; }
+            for (var e : known) at = wrap(dx, at, dw, e.name() + (e.online() ? "" : " (offline)") + " | " + e.newPower().line(), e.online() ? TEXT : MUTED) + 3;
+        }
         if (event.id().equals("prologue")) {
             body("Jump all to pods", dx, at, dw, () -> send(Action.SKIP_TO_POD), state.world().has(AdminStatePayload.World.LAST_DAY), "Skip the shared Last Day to the cryopods."); at += 25;
         }
@@ -460,6 +497,10 @@ public final class AdminScreen extends Screen {
     private void extent(int height) { maxScroll = Math.max(0, height - bodyBottom + bodyTop); }
     private void body(String text, int x, int offset, int width, Runnable pressed, boolean active, String tip) {
         int y = y(offset); if (y >= bodyTop && y + 21 <= bodyBottom) button(text, x, y, width, pressed, active, false, tip);
+    }
+    /** One of a set, the chosen one lit. */
+    private void pick(String text, int x, int offset, int width, Runnable pressed, boolean lit, String tip) {
+        int y = y(offset); if (y >= bodyTop && y + 21 <= bodyBottom) button(text, x, y, width, pressed, true, lit, tip);
     }
     private void button(String text, int x, int y, int width, Runnable pressed, boolean active, boolean selected, String tip) {
         var button = new ConsoleButton(x, y, width, Component.literal(text), b -> pressed.run(), selected);

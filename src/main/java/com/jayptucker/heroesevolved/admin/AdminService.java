@@ -11,6 +11,7 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.network.AdminActionPayload;
 import com.jayptucker.heroesevolved.network.AdminStatePayload;
+import com.jayptucker.heroesevolved.newpower.Choices;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionData;
@@ -92,13 +93,33 @@ public final class AdminService {
         if (action == AdminActionPayload.Action.CANCEL_PENDING) return cancelPending(server, by, request.target(), request.value());
         ServerPlayer target = server.getPlayerList().getPlayer(request.target());
         if (admin == null && usesOperator(action)) return "That needs an operator in the world: use the admin menu.";
-        String result = target == null && needsTarget(action)
+        String result = CHOICES.contains(action) ? choose(server, request)
+                : target == null && needsTarget(action)
                 ? offline(server, by, request)
                 : perform(server, admin, target, request);
         HeroesEvolved.LOGGER.info("[Admin] {} -> {} on {}: {}", by, action,
                 target == null ? needsTarget(action) ? OfflinePlayers.name(server, request.target()) + " (offline)" : "-"
                         : target.getName().getString(), result);
         return result;
+    }
+
+    /** Who gets which of the new world's powers: kept with the world, not with the player, so it acts at once whether they are here or not. */
+    public static final java.util.Set<AdminActionPayload.Action> CHOICES = java.util.EnumSet.of(
+            AdminActionPayload.Action.NEW_POWER_SET, AdminActionPayload.Action.NEW_POWER_MARK,
+            AdminActionPayload.Action.NEW_POWER_CLEAR, AdminActionPayload.Action.NEW_POWER_CLEAR_ALL);
+
+    private static String choose(MinecraftServer server, AdminActionPayload request) {
+        if (request.action() == AdminActionPayload.Action.NEW_POWER_CLEAR_ALL) return Choices.clearAll(server);
+        UUID id = request.target();
+        if (com.jayptucker.heroesevolved.worldwalking.Bearer.online(server, id) == null && !OfflinePlayers.known(server, id)) return "This server doesn't know that player.";
+        return switch (request.action()) {
+            case NEW_POWER_SET -> {
+                ResourceLocation power = ResourceLocation.tryParse(request.argument().contains(":") ? request.argument() : HeroesEvolved.MOD_ID + ":" + request.argument());
+                yield power == null ? "Unknown power: " + request.argument() : Choices.set(server, id, power);
+            }
+            case NEW_POWER_MARK -> Choices.mark(server, id, request.value() == 0 ? !com.jayptucker.heroesevolved.newpower.SleeperData.get(server).marked().containsKey(id) : request.value() == 1);
+            default -> Choices.clear(server, id);
+        };
     }
 
     private static boolean usesOperator(AdminActionPayload.Action action) {
@@ -277,6 +298,8 @@ public final class AdminService {
             case SHANTI_WORSEN -> "Worsen the Shanti strain";
             case ABSORPTION_RETURN -> "Give back a taken power";
             case RESET_RELICS -> "Let the relics be found again";
+            case NEW_POWER_SET -> "Set " + powerName(argument) + " for the new world";
+            case NEW_POWER_MARK -> value == 2 ? "Unmark as a priority player" : "Mark as a priority player";
             default -> action.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
         };
     }
@@ -289,7 +312,7 @@ public final class AdminService {
     private static boolean needsTarget(AdminActionPayload.Action action) {
         return switch (action) {
             case START_ECLIPSE, STOP_ECLIPSE, ECLIPSE_TOTALITY, SYLAR_DISMISS, MELTDOWN_CANCEL, SKIP_TO_POD,
-                    EVENT_START, EVENT_CANCEL, CANCEL_ALL_EVENTS, RESET_RELICS -> false;
+                    EVENT_START, EVENT_CANCEL, CANCEL_ALL_EVENTS, RESET_RELICS, NEW_POWER_CLEAR_ALL -> false;
             default -> true;
         };
     }
@@ -306,6 +329,8 @@ public final class AdminService {
     ) {
         String name = target == null ? "" : target.getName().getString();
         return switch (request.action()) {
+            // (Asked before this, whoever is here: see request.)
+            case NEW_POWER_SET, NEW_POWER_MARK, NEW_POWER_CLEAR, NEW_POWER_CLEAR_ALL -> choose(server, request);
             case EVENT_START -> AdminEvents.start(server, target, request.argument(), request.value());
             case EVENT_CANCEL -> AdminEvents.cancel(server, target, request.argument());
             case CANCEL_ALL_EVENTS -> {
@@ -727,13 +752,13 @@ public final class AdminService {
                 .sorted(Comparator.comparing((ServerPlayer player) ->
                                 !player.getUUID().equals(admin.getUUID()))
                         .thenComparing(player -> player.getName().getString()))
-                .map(player -> describe(player, maximumLevel, true))
+                .map(player -> describe(player, maximumLevel, true).with(Choices.view(server, player.getUUID())))
                 .toList());
         // Then players who are offline: read in full only when selected (their saved file), named otherwise.
         String filter = FILTERS.getOrDefault(admin.getUUID(), "");
         var offline = new java.util.ArrayList<>(OfflinePlayers.list(server, filter));
         if (selected != null && target == null && !offline.contains(selected) && OfflinePlayers.known(server, selected)) offline.addFirst(selected);
-        for (UUID id : offline) players.add(offline(server, id, id.equals(selected), maximumLevel));
+        for (UUID id : offline) players.add(offline(server, id, id.equals(selected), maximumLevel).with(Choices.view(server, id)));
 
         return new AdminStatePayload(
                 openScreen,

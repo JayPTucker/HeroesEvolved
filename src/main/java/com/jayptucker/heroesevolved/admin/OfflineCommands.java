@@ -49,7 +49,8 @@ public final class OfflineCommands {
             AdminActionPayload.Action.MELTDOWN_CANCEL, AdminActionPayload.Action.SKIP_TO_POD,
             AdminActionPayload.Action.EVENT_START, AdminActionPayload.Action.EVENT_CANCEL,
             AdminActionPayload.Action.CANCEL_ALL_EVENTS, AdminActionPayload.Action.RAID_START,
-            AdminActionPayload.Action.RAID_STOP, AdminActionPayload.Action.CANCEL_PENDING);
+            AdminActionPayload.Action.RAID_STOP, AdminActionPayload.Action.CANCEL_PENDING,
+            AdminActionPayload.Action.NEW_POWER_CLEAR_ALL);
 
     static String chatName(AdminActionPayload.Action action) { return action.name().toLowerCase(Locale.ROOT); }
 
@@ -57,7 +58,8 @@ public final class OfflineCommands {
         return Stream.of(AdminActionPayload.Action.values()).filter(a -> !NOT_PLAYER.contains(a)).map(OfflineCommands::chatName).toList();
     }
 
-    private static final SuggestionProvider<CommandSourceStack> PLAYERS = (context, builder) -> {
+    /** Every player online, and those this server knows who aren't. */
+    public static final SuggestionProvider<CommandSourceStack> PLAYERS = (context, builder) -> {
         MinecraftServer server = context.getSource().getServer();
         List<String> names = new ArrayList<>(List.of(server.getPlayerList().getPlayerNamesArray()));
         for (UUID id : OfflinePlayers.list(server, builder.getRemaining())) names.add(OfflinePlayers.name(server, id));
@@ -80,6 +82,8 @@ public final class OfflineCommands {
             case "give_power", "give_dormant_power" -> com.jayptucker.heroesevolved.ability.registry.AbilityRegistry.ABILITIES
                     .keySet().stream().map(Object::toString).sorted().toList();
             case "set_class" -> com.jayptucker.heroesevolved.skills.SkillCatalog.ROLES;
+            case "new_power_set" -> com.jayptucker.heroesevolved.newpower.NewPowers.all().stream().map(net.minecraft.resources.ResourceLocation::getPath).toList();
+            case "new_power_mark" -> List.of("on", "off", "toggle");
             case "toggle_god_mode", "toggle_unlimited_energy" -> List.of("on", "off", "toggle");
             case "set_level" -> List.of("1", "10", "20", "30");
             case "add_mastery" -> List.of("100", "1000", "10000");
@@ -113,7 +117,7 @@ public final class OfflineCommands {
     }
 
     /** A player online by name or UUID, or one this server knows offline. */
-    static UUID resolve(MinecraftServer server, String who) {
+    public static UUID resolve(MinecraftServer server, String who) {
         var online = server.getPlayerList().getPlayerByName(who);
         if (online != null) return online.getUUID();
         UUID id = OfflinePlayers.uuid(who);
@@ -140,7 +144,7 @@ public final class OfflineCommands {
         switch (action) {
             case GIVE_POWER, GIVE_DORMANT_POWER -> argument = text.contains(":") ? text : HeroesEvolved.MOD_ID + ":" + text;
             case SET_CLASS -> argument = text;
-            case TOGGLE_GOD_MODE, TOGGLE_UNLIMITED_ENERGY -> value = switch (text) {
+            case TOGGLE_GOD_MODE, TOGGLE_UNLIMITED_ENERGY, NEW_POWER_MARK -> value = switch (text) {
                 case "on", "true" -> 1;
                 case "off", "false" -> 2;
                 default -> 0;

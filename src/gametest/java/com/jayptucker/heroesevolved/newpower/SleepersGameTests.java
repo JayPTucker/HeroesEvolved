@@ -61,20 +61,20 @@ public final class SleepersGameTests {
     private static Map<UUID, ResourceLocation> draw(int seed, List<ResourceLocation> free, ResourceLocation... old) {
         Map<UUID, ResourceLocation> who = new LinkedHashMap<>();
         for (int i = 0; i < old.length; i++) who.put(new UUID(7, i), old[i]);
-        return Draw.draw(who, free, Map.of(), RandomSource.create(seed));
+        return Draw.draw(who, Draw.Wishes.NONE, free, Map.of(), RandomSource.create(seed));
     }
 
-    /** Aurora and Sunborn first, to two different people; then no power twice while one is free; never the one that would feel like the old one. */
+    /** Redshift first, then Aurora and Sunborn, to different people; then no power twice while one is free; never the one that would feel like the old one. */
     @GameTest(template = "rewind_empty", batch = "sleepers.draw")
-    public static void auroraAndSunbornGoOutFirstAndNobodyGetsTheirOldPowerAgain(GameTestHelper h) {
+    public static void theMainOnesGoOutFirstAndNobodyGetsTheirOldPowerAgain(GameTestHelper h) {
         ResourceLocation fire = ModAbilities.PYROKINESIS_ID, speed = ModAbilities.SUPERSPEED_ID, earth = ModAbilities.PHASING_ID, heals = ModAbilities.REGENERATION_ID, hides = ModAbilities.INVISIBILITY_ID;
         h.assertTrue(NewPowers.DRAWN.size() == 7 && !NewPowers.DRAWN.contains(NewPowers.WORLDWALKING), "Seven are drawn; Worldwalking has its own way: " + NewPowers.DRAWN);
         Set<ResourceLocation> alone = new HashSet<>(), third = new HashSet<>();
         for (int seed = 0; seed < 300; seed++) {
             alone.addAll(draw(seed, NewPowers.DRAWN, fire).values());
             var three = draw(seed, NewPowers.DRAWN, fire, speed, earth);
-            h.assertTrue(three.size() == 3 && new HashSet<>(three.values()).size() == 3 && three.values().containsAll(NewPowers.FIRST), "Three: both of the first two are among them, and none twice: " + three);
-            three.values().stream().filter(p -> !NewPowers.FIRST.contains(p)).forEach(third::add);
+            h.assertTrue(three.size() == 3 && new HashSet<>(three.values()).size() == 3 && three.values().containsAll(NewPowers.FIRST), "Three: the first three, none twice: " + three);
+            draw(seed, NewPowers.DRAWN, fire, speed, earth, fire).values().stream().filter(p -> !NewPowers.FIRST.contains(p)).forEach(third::add);
             h.assertTrue(allowed(three, fire, speed, earth), "Never the old one again: " + three);
             // As tight as it gets: seven people for seven, and every rule there is.
             ResourceLocation[] all = {speed, earth, heals, hides, earth, null, fire};
@@ -87,9 +87,9 @@ public final class SleepersGameTests {
             twelve.values().forEach(p -> counts.merge(p, 1, Integer::sum));
             h.assertTrue(twelve.size() == 12 && counts.size() == 7 && allowed(twelve, many) && counts.values().stream().allMatch(n -> n <= 3), "Everybody gets one: " + counts);
         }
-        h.assertTrue(alone.equals(new HashSet<>(NewPowers.FIRST)), "One alone gets one of the first two, either: " + alone);
+        h.assertTrue(alone.equals(Set.of(NewPowers.REDSHIFT)), "One alone gets Redshift, which somebody must have: " + alone);
         h.assertTrue(third.size() >= 4, "The rest are random: " + third);
-        // With both of the first two gone, what is free goes round.
+        // With the first three gone, what is free goes round.
         List<ResourceLocation> left = List.of(NewPowers.SHADE);
         h.assertTrue(draw(1, left, fire).containsValue(NewPowers.SHADE), "The last one free");
         h.assertTrue(!draw(1, left, hides).containsValue(NewPowers.SHADE), "but never to someone it isn't for: they share another");
@@ -105,10 +105,18 @@ public final class SleepersGameTests {
     // ---- Who, and once
 
     /** Someone who has come down into the new world, on their feet; {@code power} null: with nothing. */
-    private static ServerPlayer landed(GameTestHelper h, ResourceLocation power) {
-        MinecraftServer server = h.getLevel().getServer();
+    static ServerPlayer landed(GameTestHelper h, ResourceLocation power) { return down(h, hero(h, power)); }
+
+    /** Someone still in the old world, with {@code power} awake (null: nothing). */
+    static ServerPlayer hero(GameTestHelper h, ResourceLocation power) {
         ServerPlayer p = EndBattleGameTests.player(h, 12);
         p.setData(ModDataAttachments.PLAYER_ABILITIES, power == null ? PlayerAbilityData.empty() : PlayerAbilityData.empty().replaceWithUnlockedPower(power));
+        return p;
+    }
+
+    /** They cross, and are on their feet in the new world. */
+    static ServerPlayer down(GameTestHelper h, ServerPlayer p) {
+        MinecraftServer server = h.getLevel().getServer();
         h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross");
         NewWorldTestSupport.landed();
         var world = NewWorld.world(server);
@@ -119,18 +127,19 @@ public final class SleepersGameTests {
         p.resetFallDistance();
         return p;
     }
-    private static ResourceLocation asleep(ServerPlayer p) {
+    static ResourceLocation asleep(ServerPlayer p) {
         return PlayerAbilityService.getData(p).assignedPower().filter(e -> !e.getValue().isUnlocked()).map(Map.Entry::getKey).orElse(null);
     }
-    private static boolean awake(ServerPlayer p) { return PlayerAbilityService.getData(p).assignedPower().filter(e -> e.getValue().isUnlocked()).isPresent(); }
-    private static void start(GameTestHelper h) {
+    static boolean awake(ServerPlayer p) { return PlayerAbilityService.getData(p).assignedPower().filter(e -> e.getValue().isUnlocked()).isPresent(); }
+    static void start(GameTestHelper h) {
         NewWorldGameTests.clean(h);
         EndBattleGameTests.clean(h);
         MinecraftServer server = h.getLevel().getServer();
+        Choices.clearAll(server);
         List.copyOf(SleeperData.get(server).all().keySet()).forEach(SleeperData.get(server)::forget);
         for (ResourceLocation power : NewPowers.DRAWN) PowerOwnershipSavedData.get(server).release(power);
     }
-    private static void done(GameTestHelper h, ServerPlayer... who) {
+    static void done(GameTestHelper h, ServerPlayer... who) {
         for (ServerPlayer p : who) {
             PowerIntroService.cancel(p); PowerIntroService.forget(p); AwakeningService.forget(p);
             SleeperData.get(p.getServer()).forget(p.getUUID());
@@ -157,7 +166,7 @@ public final class SleepersGameTests {
             h.assertTrue(asleep(p) == null && asleep(q) == null, "Not the moment they land");
             Sleepers.tick(server, both, now + Sleepers.SETTLE);
             ResourceLocation his = asleep(p), hers = asleep(q);
-            h.assertTrue(his != null && hers != null && !his.equals(hers) && NewPowers.FIRST.containsAll(List.of(his, hers)), "Then the first two, one each, asleep: " + his + ", " + hers);
+            h.assertTrue(his != null && hers != null && !his.equals(hers) && NewPowers.REDSHIFT.equals(his) && NewPowers.FIRST.contains(hers), "Then two of the first three, one each, asleep, Redshift to the one who wasn't a speedster: " + his + ", " + hers);
             h.assertTrue(!PowerIntroService.isActive(p) && !awake(p), "and nothing wakes by being given");
             h.assertTrue(PowerOwnershipSavedData.get(server).owner(his).filter(p.getUUID()::equals).isPresent(), "It is theirs");
             h.assertTrue(Sleepers.status(p).contains("sleeps") && !Sleepers.owed(p) && !Sleepers.without(p), "The console says so: " + Sleepers.status(p));
@@ -278,7 +287,7 @@ public final class SleepersGameTests {
             h.assertTrue(chosen.size() == 2 && !chosen.contains(had), "Under totality, both, and only them");
             Set<ResourceLocation> got = new HashSet<>(List.of(asleep(newcomer), asleep(another), asleep(had)));
             h.assertTrue(got.size() == 3 && NewPowers.DRAWN.containsAll(got) && his.equals(asleep(had)), "New powers, asleep, and nobody else's: " + got);
-            h.assertTrue(got.containsAll(NewPowers.FIRST), "Whichever of the first two was left goes out before the rest");
+            h.assertTrue(got.containsAll(NewPowers.FIRST), "Whichever of the first three were left go out before the rest");
             h.assertTrue(Sleepers.totality(server, all).isEmpty(), "Asked again while it is dark: nobody is given a second");
             var s = SleeperData.get(server).sleeper(newcomer.getUUID());
             h.assertTrue(s.why.equals("eclipse") && Sleepers.dawn(s.given) > Days.clock(newcomer.serverLevel()), "It wakes by the same rules, by the next dawn");
@@ -393,14 +402,13 @@ public final class SleepersGameTests {
         ServerPlayer p = landed(h, ModAbilities.PYROKINESIS_ID);
         try {
             var row = com.jayptucker.heroesevolved.admin.AdminEvents.describe(server, p).stream().filter(e -> e.id().equals("newpowers")).findFirst().orElseThrow();
-            h.assertTrue(row.starts().size() == 3 + NewPowers.DRAWN.size() && row.canStart(), "Three buttons, and one for each power: " + row.starts());
-            int redshift = row.starts().indexOf("Asleep in selected: redshift");
-            h.assertTrue(com.jayptucker.heroesevolved.admin.AdminEvents.start(server, p, "newpowers", redshift).contains("redshift") && NewPowers.REDSHIFT.equals(asleep(p)), "The power it says");
+            h.assertTrue(row.starts().size() == 3 && row.canStart() && row.status().startsWith("Main four: Worldwalking: "), "Three buttons, and how the main four stand: " + row.starts() + " " + row.status());
+            h.assertTrue(Sleepers.sleep(p, NewPowers.SHADE).contains("shade") && NewPowers.SHADE.equals(asleep(p)), "The power it says");
             h.assertTrue(Sleepers.sleep(p, null).contains("already has"), "One at a time");
             com.jayptucker.heroesevolved.admin.AdminEvents.start(server, p, "newpowers", 2);
             h.assertTrue(asleep(p) == null && Sleepers.owed(p), "Forgotten: it begins again");
             com.jayptucker.heroesevolved.admin.AdminEvents.start(server, p, "newpowers", 0);
-            h.assertTrue(NewPowers.FIRST.contains(asleep(p)), "Drawn as usual");
+            h.assertTrue(NewPowers.REDSHIFT.equals(asleep(p)), "Drawn as usual");
             com.jayptucker.heroesevolved.admin.AdminEvents.start(server, p, "newpowers", 2);
             Sleepers.sleep(p, NewPowers.ENTROPY);
             h.assertTrue(com.jayptucker.heroesevolved.admin.AdminEvents.start(server, p, "newpowers", 1).contains("wakes") && awake(p) && PowerIntroService.isActive(p), "Woken now, with its scene");

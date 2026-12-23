@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.newpower;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.cutscene.Cutscenes;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
@@ -51,6 +50,8 @@ import java.util.UUID;
  * <li>Whoever crossed with none, joined for the first time in the new world, or has lost theirs since, has none until an
  *     Eclipse of the new world's own sun gives them one ({@link #totality}). It wakes by the same two rules.</li>
  * <li>Worldwalking is not drawn: it goes to its bearer and wakes its own way ({@link Bearer}).</li>
+ * <li>What an operator set for somebody, and whom they marked to go first, is {@link Choices}'; it is kept beside all this
+ *     and counts until a power has woken.</li>
  * </ul>
  * Whichever it was, {@link NewPowerWokeEvent} says so once for each player.
  */
@@ -73,7 +74,13 @@ public final class Sleepers {
     /** Whether {@code p} is owed a power for the one they left behind: once, whenever they crossed (before this was built, too). */
     public static boolean owed(ServerPlayer p) {
         NewWorldData.Crossed c = NewWorldData.get(p.getServer()).crossed(p.getUUID());
-        return c != null && c.power() != null && !has(p) && !Bearer.is(p) && !given(p);
+        return c != null && !has(p) && !Bearer.is(p) && (c.power() != null && !given(p) || again(p));
+    }
+
+    /** What slept in them went to somebody else (the console chose so): they are due another. */
+    private static boolean again(ServerPlayer p) {
+        SleeperData.Sleeper s = SleeperData.get(p.getServer()).sleeper(p.getUUID());
+        return s != null && s.again;
     }
 
     /** Whether {@code p} has no power and nothing on its way: what the new world's Eclipse looks for. */
@@ -105,7 +112,7 @@ public final class Sleepers {
         Map<ResourceLocation, Integer> held = held(server, old.keySet());
         List<ResourceLocation> free = new ArrayList<>(NewPowers.DRAWN);
         free.removeIf(held::containsKey);
-        Map<UUID, ResourceLocation> drawn = Draw.draw(old, free, held, server.overworld().getRandom());
+        Map<UUID, ResourceLocation> drawn = Draw.draw(old, data.wishes(), free, held, server.overworld().getRandom());
         for (ServerPlayer p : who) {
             SleeperData.Sleeper s = data.of(p.getUUID());
             s.name = p.getGameProfile().getName();
@@ -123,7 +130,7 @@ public final class Sleepers {
     }
 
     /** How many have each drawn power, or have it kept for them, not counting {@code but}. */
-    private static Map<ResourceLocation, Integer> held(MinecraftServer server, Set<UUID> but) {
+    static Map<ResourceLocation, Integer> held(MinecraftServer server, Set<UUID> but) {
         PowerOwnershipSavedData owners = PowerOwnershipSavedData.get(server);
         Map<ResourceLocation, Set<UUID>> by = new HashMap<>();
         for (ResourceLocation power : NewPowers.DRAWN) {
@@ -149,7 +156,7 @@ public final class Sleepers {
         if (!PlayerAbilityService.assignShared(p, power)) return false;
         s.given = Days.clock(p.serverLevel());
         s.why = why;
-        s.woke = false;
+        s.woke = s.again = false;
         data.setDirty();
         // It wakes with its scene, even in someone the console once gave it to.
         Set<ResourceLocation> seen = new HashSet<>(p.getData(ModDataAttachments.POWER_INTRO_HISTORY).seen());
@@ -158,21 +165,104 @@ public final class Sleepers {
         return true;
     }
 
-    /** Whether what is kept for {@code p} is still theirs to have: a console may have given it to somebody else since. */
+    /** Whether what is kept for {@code p} is still theirs to have: a console may have given it to somebody else since, or set them another. */
     private static boolean kept(ServerPlayer p) {
-        SleeperData.Sleeper s = SleeperData.get(p.getServer()).sleeper(p.getUUID());
-        if (s == null || s.power == null || s.given != SleeperData.Sleeper.NEVER || !NewPowers.DRAWN.contains(s.power) || !Draw.allowed(before(p), s.power)) return false;
+        SleeperData data = SleeperData.get(p.getServer());
+        SleeperData.Sleeper s = data.sleeper(p.getUUID());
+        if (s == null || s.power == null || s.given != SleeperData.Sleeper.NEVER || !NewPowers.DRAWN.contains(s.power)) return false;
+        ResourceLocation set = data.set(p.getUUID());
+        if (NewPowers.DRAWN.contains(set)) return set.equals(s.power);
+        // (A former speedster has Redshift only when nobody else could: the draw saw to that.)
+        if (data.another(s.power, p.getUUID()) || !Draw.allowed(before(p), s.power) && !NewPowers.REDSHIFT.equals(s.power)) return false;
         return PowerOwnershipSavedData.get(p.getServer()).owner(s.power).filter(id -> !id.equals(p.getUUID()) && PowerOwnershipSavedData.holds(p.getServer(), id, s.power)).isEmpty();
     }
 
-    /** Everyone owed one draws together, those still in the hole or the air too, so that who lands first doesn't decide who gets which. */
+    /**
+     * Everyone owed one draws together, those still in the hole or the air too, so that who lands first doesn't decide who
+     * gets which. Nothing kept for them has been seen by anyone, so when somebody more is there to draw they all draw
+     * afresh: the main four go by the console's marks and the draw's order, not by who fell in first.
+     */
     private static void drawTogether(MinecraftServer server, List<ServerPlayer> online) {
         List<ServerPlayer> who = new ArrayList<>();
         for (ServerPlayer p : online) {
-            boolean coming = BlackHole.held(p) && !NewWorld.crossed(p) && before(p) != null && !ModAbilities.TIME_MANIPULATION_ID.equals(before(p)) && !Bearer.is(p);
-            if ((coming || owed(p)) && !kept(p)) who.add(p);
+            boolean coming = BlackHole.held(p) && !NewWorld.crossed(p) && before(p) != null && !Bearer.comes(p);
+            if (coming || owed(p)) who.add(p);
         }
-        if (!who.isEmpty()) drawFor(server, who);
+        if (who.stream().anyMatch(p -> !kept(p))) drawFor(server, who);
+    }
+
+    // ---- The console moves one ({@link Choices})
+
+    /** The power asleep in {@code id} or only kept for them, there or not; null once one has woken, or with none. */
+    static @Nullable ResourceLocation asleep(MinecraftServer server, UUID id) {
+        ServerPlayer p = Bearer.online(server, id);
+        ResourceLocation dormant = p == null ? null : dormant(p);
+        if (dormant != null) return dormant;
+        SleeperData.Sleeper s = SleeperData.get(server).sleeper(id);
+        return s == null || s.woke || p != null && s.given != SleeperData.Sleeper.NEVER ? null : s.power;
+    }
+    private static @Nullable ResourceLocation dormant(ServerPlayer p) {
+        return PlayerAbilityService.getData(p).assignedPower().filter(e -> !e.getValue().isUnlocked()).map(Map.Entry::getKey).filter(NewPowers.DRAWN::contains).orElse(null);
+    }
+
+    /**
+     * What sleeps in {@code id}, or is only kept for them, is free for somebody else. If it slept in them they are due
+     * another; someone who isn't here loses it as they join ({@link #login}). Returns what it was, or null: nothing.
+     */
+    static @Nullable ResourceLocation takeBack(MinecraftServer server, UUID id) {
+        ResourceLocation power = asleep(server, id);
+        if (power == null) return null;
+        SleeperData data = SleeperData.get(server);
+        SleeperData.Sleeper s = data.of(id);
+        ServerPlayer p = Bearer.online(server, id);
+        if (p != null ? dormant(p) != null : s.given != SleeperData.Sleeper.NEVER) {
+            s.again = true;
+            if (p != null) take(p, power);
+            else {
+                s.taken = power;
+                PowerOwnershipSavedData owners = PowerOwnershipSavedData.get(server);
+                if (owners.owner(power).filter(id::equals).isPresent()) owners.release(power);
+                owners.unshare(power, id);
+            }
+        }
+        s.power = null;
+        s.given = SleeperData.Sleeper.NEVER;
+        WAITING.remove(id);
+        data.setDirty();
+        return power;
+    }
+
+    /** {@code power} is kept for {@code id} from now, in place of what slept in them. */
+    static void keep(MinecraftServer server, UUID id, String name, ResourceLocation power) {
+        takeBack(server, id);
+        SleeperData.Sleeper s = SleeperData.get(server).of(id);
+        s.name = name;
+        s.power = power;
+        SleeperData.get(server).setDirty();
+    }
+
+    /** The shards went from {@code id} to somebody else: they are due a power like anyone. */
+    static void due(MinecraftServer server, UUID id, String name) {
+        if (NewWorldData.get(server).crossed(id) == null) return;
+        SleeperData.Sleeper s = SleeperData.get(server).of(id);
+        s.name = name;
+        s.again = true;
+        SleeperData.get(server).setDirty();
+    }
+
+    /** At login, before anything asks what power they have: one that went to somebody else while they were away is gone. */
+    public static void login(ServerPlayer p) {
+        SleeperData.Sleeper s = SleeperData.get(p.getServer()).sleeper(p.getUUID());
+        if (s == null || s.taken == null) return;
+        if (s.taken.equals(dormant(p))) take(p, s.taken);
+        s.taken = null;
+        SleeperData.get(p.getServer()).setDirty();
+    }
+
+    private static void take(ServerPlayer p, ResourceLocation power) {
+        PlayerAbilityService.removeAssignedAbility(p);
+        PowerOwnershipSavedData owners = PowerOwnershipSavedData.get(p.getServer());
+        if (owners.owner(power).filter(p.getUUID()::equals).isPresent()) owners.release(power);
     }
 
     // ---- The new world's Eclipse
@@ -247,6 +337,7 @@ public final class Sleepers {
         SleeperData.Sleeper s = data.of(p.getUUID());
         if (!s.woke) {
             s.woke = true;
+            s.again = false;
             s.name = p.getGameProfile().getName();
             data.setDirty();
         }
@@ -262,6 +353,7 @@ public final class Sleepers {
     /** What {@code p} has or waits for, in one line. */
     public static String status(ServerPlayer p) {
         String name = p.getGameProfile().getName();
+        ResourceLocation set = SleeperData.get(p.getServer()).set(p.getUUID());
         SleeperData.Sleeper s = SleeperData.get(p.getServer()).sleeper(p.getUUID());
         var assigned = PlayerAbilityService.getData(p).assignedPower().orElse(null);
         if (!NewWorld.crossed(p)) return name + ": has not crossed";
@@ -272,8 +364,8 @@ public final class Sleepers {
             return name + ": " + s.power.getPath() + " sleeps, wakes in danger or " + (left > 0 ? "at dawn in " + Math.max(1, left / 1200) + " min" : "as soon as they stand still");
         }
         if (bearing(p)) return name + ": carries the blade's shards (Worldwalking comes to them)";
-        if (owed(p)) return name + ": is given one once on their feet" + (s != null && s.power != null ? " (" + s.power.getPath() + ")" : "");
-        return name + ": none, until the new world's Eclipse";
+        if (owed(p)) return name + ": is given one once on their feet" + (set != null ? " (" + set.getPath() + ")" : s != null && s.power != null ? " (" + s.power.getPath() + ")" : "");
+        return name + ": none, until the new world's Eclipse" + (set != null ? " (" + set.getPath() + " then)" : "");
     }
 
     /** Puts one to sleep in {@code p} now, whatever they are owed. {@code power} null: drawn as usual. */
@@ -285,7 +377,11 @@ public final class Sleepers {
         if (power != null && !NewPowers.DRAWN.contains(power)) return power.getPath() + " isn't one of the powers the new world draws.";
         if (power == null) drawFor(p.getServer(), List.of(p));
         else {
-            SleeperData.Sleeper s = SleeperData.get(p.getServer()).of(p.getUUID());
+            SleeperData data = SleeperData.get(p.getServer());
+            ResourceLocation set = data.set(p.getUUID());
+            if (data.another(power, p.getUUID())) return Choices.label(power) + " is set for " + data.choice(power).name() + ": clear that first, or set it for " + name + ".";
+            if (set != null && !set.equals(power)) return Choices.label(set) + " is set for " + name + ": clear that first, or set " + Choices.label(power) + ".";
+            SleeperData.Sleeper s = data.of(p.getUUID());
             s.name = name;
             s.power = power;
             s.given = SleeperData.Sleeper.NEVER;
@@ -303,11 +399,7 @@ public final class Sleepers {
     /** Forgets everything about {@code p}'s new power, asleep or only drawn; one already awake stays. They are given one afresh. */
     public static String forget(ServerPlayer p) {
         ResourceLocation asleep = PlayerAbilityService.getData(p).assignedPower().filter(e -> !e.getValue().isUnlocked()).map(Map.Entry::getKey).orElse(null);
-        if (asleep != null && NewPowers.DRAWN.contains(asleep)) {
-            PlayerAbilityService.removeAssignedAbility(p);
-            PowerOwnershipSavedData owners = PowerOwnershipSavedData.get(p.getServer());
-            if (owners.owner(asleep).filter(p.getUUID()::equals).isPresent()) owners.release(asleep);
-        }
+        if (asleep != null && NewPowers.DRAWN.contains(asleep)) take(p, asleep);
         UP.remove(p.getUUID());
         WAITING.remove(p.getUUID());
         return SleeperData.get(p.getServer()).forget(p.getUUID()) || asleep != null
@@ -316,11 +408,7 @@ public final class Sleepers {
 
     /** {@code p} goes back to the old world (the console undid their crossing): no new power goes with them, asleep or awake. */
     public static void undone(ServerPlayer p) {
-        PlayerAbilityService.getData(p).assignedPower().map(Map.Entry::getKey).filter(NewPowers::is).ifPresent(power -> {
-            PlayerAbilityService.removeAssignedAbility(p);
-            PowerOwnershipSavedData owners = PowerOwnershipSavedData.get(p.getServer());
-            if (owners.owner(power).filter(p.getUUID()::equals).isPresent()) owners.release(power);
-        });
+        PlayerAbilityService.getData(p).assignedPower().map(Map.Entry::getKey).filter(NewPowers::is).ifPresent(power -> take(p, power));
         forget(p);
     }
 

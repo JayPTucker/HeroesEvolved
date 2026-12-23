@@ -108,8 +108,18 @@ public record AdminStatePayload(
             /** Today's everyday Mastery: how much still counts in full ({@code MasteryService.todayStatus}); empty offline. */
             String today,
             /** The Journal objectives they have done (ids, in the Journal's order), for the console's Complete controls. */
-            List<String> objectives
+            List<String> objectives,
+            /** What an operator decided about their power of the new world, and how it stands (newpower/Choices). */
+            NewPower newPower
     ) {
+        public PlayerEntry(UUID id, String name, String powerId, boolean awakened, int level, long mastery, long masteryForNextLevel,
+                           int energy, int maximumEnergy, boolean unlimitedEnergy, boolean godMode, String whereabouts, String story,
+                           String team, boolean online, String build, List<String> pending, List<String> applied, List<Tree> trees,
+                           List<MimicSet> sets, String today, List<String> objectives) {
+            this(id, name, powerId, awakened, level, mastery, masteryForNextLevel, energy, maximumEnergy, unlimitedEnergy, godMode,
+                    whereabouts, story, team, online, build, pending, applied, trees, sets, today, objectives, NewPower.NONE);
+        }
+
         public PlayerEntry(UUID id, String name, String powerId, boolean awakened, int level, long mastery, long masteryForNextLevel,
                            int energy, int maximumEnergy, boolean unlimitedEnergy, boolean godMode, String whereabouts, String story,
                            String team, boolean online, String build, List<String> pending, List<String> applied, List<Tree> trees,
@@ -136,7 +146,12 @@ public record AdminStatePayload(
         /** The same figures, read from a saved file, as an offline entry with its waiting edits. */
         public PlayerEntry offline(String name, String whereabouts, List<String> pending) {
             return new PlayerEntry(id, name, powerId, awakened, level, mastery, masteryForNextLevel, energy, maximumEnergy,
-                    unlimitedEnergy, godMode, whereabouts, story, team, false, build, pending, List.of(), trees, sets, "", objectives);
+                    unlimitedEnergy, godMode, whereabouts, story, team, false, build, pending, List.of(), trees, sets, "", objectives, newPower);
+        }
+
+        public PlayerEntry with(NewPower its) {
+            return new PlayerEntry(id, name, powerId, awakened, level, mastery, masteryForNextLevel, energy, maximumEnergy,
+                    unlimitedEnergy, godMode, whereabouts, story, team, online, build, pending, applied, trees, sets, today, objectives, its);
         }
 
         private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> LINES =
@@ -167,6 +182,7 @@ public record AdminStatePayload(
                             MimicSet.STREAM_CODEC.apply(ByteBufCodecs.list(64)).encode(buffer, entry.sets());
                             buffer.writeUtf(entry.today(), 128);
                             LINES.encode(buffer, entry.objectives());
+                            NewPower.STREAM_CODEC.encode(buffer, entry.newPower());
                         },
                         buffer -> new PlayerEntry(
                                 UUIDUtil.STREAM_CODEC.decode(buffer),
@@ -190,9 +206,24 @@ public record AdminStatePayload(
                                 Tree.STREAM_CODEC.apply(ByteBufCodecs.list(64)).decode(buffer),
                                 MimicSet.STREAM_CODEC.apply(ByteBufCodecs.list(64)).decode(buffer),
                                 buffer.readUtf(128),
-                                LINES.decode(buffer)
+                                LINES.decode(buffer),
+                                NewPower.STREAM_CODEC.decode(buffer)
                         )
                 );
+    }
+
+    /**
+     * A player's power of the new world: the one an operator set for them ("" none), whether they are marked to be dealt
+     * the main four first, whether any of it concerns them yet ({@code known}: set, marked, or they have crossed), and all
+     * of it with what was drawn and whether it has woken, in a line.
+     */
+    public record NewPower(String set, boolean marked, boolean known, String line) {
+        public static final NewPower NONE = new NewPower("", false, false, "");
+        public NewPower { line = line.length() <= 256 ? line : line.substring(0, 255) + "…"; }
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, NewPower> STREAM_CODEC = StreamCodec.of(
+                (buffer, n) -> { buffer.writeUtf(n.set(), 256); buffer.writeBoolean(n.marked()); buffer.writeBoolean(n.known()); buffer.writeUtf(n.line(), 256); },
+                buffer -> new NewPower(buffer.readUtf(256), buffer.readBoolean(), buffer.readBoolean(), buffer.readUtf(256)));
     }
 
     /**

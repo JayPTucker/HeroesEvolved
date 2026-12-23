@@ -8,7 +8,9 @@ import com.jayptucker.heroesevolved.endgame.LastCut;
 import com.jayptucker.heroesevolved.events.AwakeningService;
 import com.jayptucker.heroesevolved.intro.PowerIntroHistory;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
+import com.jayptucker.heroesevolved.newpower.Choices;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.newpower.SleeperData;
 import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
@@ -28,7 +30,9 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -36,7 +40,9 @@ import java.util.UUID;
  * Who carries the blade's shards, kept in {@link NewWorldData}: everything that asks whose they are asks here. They go to
  * whoever had Space-Time (the sword kept that power's time, and followed it home): at the last cut
  * ({@code endgame/LastCut.burst}), or as that player crosses if it couldn't be told then. Only in a world where nobody had
- * it do they go to whoever held the sword. They wait for a bearer who stops playing; only an admin moves them after that.
+ * it do they go to whoever held the sword. An operator who set Worldwalking for somebody ({@code newpower/Choices}) comes
+ * before all of that, and whoever they set another power for is passed over. They wait for a bearer who stops playing;
+ * only an admin moves them after that.
  * Two of the bearer's hearts are steel for as long as they carry them ({@link SteelHearts}).
  *
  * <p>The bearer lands with no power, like everyone. At the first of the two slow beats that aren't quite their own,
@@ -62,17 +68,47 @@ public final class Bearer {
      * The sword has just burst, and its shards go into whoever has Space-Time: the one who ran him through with it if they
      * do, else the one this world's Space-Time belongs to, there or not. With nobody like that in the world they go into
      * whoever ran him through with Hiro's sword; if it was another blade (or nobody), into whoever had it on them; else
-     * into whoever struck. Nothing changes if they were given out before.
+     * into whoever struck. What the console set beforehand comes first ({@link Choices}). Nothing changes if they were
+     * given out before.
      */
     public static void decide(MinecraftServer server, @Nullable ServerPlayer stabber, boolean hiros, List<ServerPlayer> holders) {
         if (NewWorldData.get(server).bearer() != null) return;
-        UUID to = stabber != null && hadTime(stabber) ? stabber.getUUID()
-                : PowerOwnershipSavedData.get(server).owner(TIME).filter(id -> hadTime(server, id)).orElse(null);
-        if (to == null) for (ServerPlayer p : server.getPlayerList().getPlayers()) if (to == null && hadTime(p)) to = p.getUUID();
-        ServerPlayer held = stabber != null && hiros ? stabber : !holders.isEmpty() ? holders.getFirst() : stabber;
-        if (to != null) move(server, to, stabber != null && stabber.getUUID().equals(to) ? stabber.getGameProfile().getName() : name(server, to));
-        else if (held != null) move(server, held.getUUID(), held.getGameProfile().getName());
+        SleeperData choices = SleeperData.get(server);
+        boolean set = choices.choice(POWER) != null;
+        UUID to = !set && stabber != null && hadTime(stabber) && open(choices, stabber.getUUID()) ? stabber.getUUID() : heir(server);
+        if (to == null) {
+            // Who struck with Hiro's sword; else who had it on them; else who struck.
+            Map<UUID, String> line = new LinkedHashMap<>();
+            if (stabber != null && hiros) line.put(stabber.getUUID(), stabber.getGameProfile().getName());
+            for (ServerPlayer p : holders) line.putIfAbsent(p.getUUID(), p.getGameProfile().getName());
+            if (stabber != null) line.putIfAbsent(stabber.getUUID(), stabber.getGameProfile().getName());
+            to = Choices.shards(server, List.copyOf(line.keySet()));
+            if (to != null) move(server, to, line.containsKey(to) ? line.get(to) : name(server, to));
+        } else move(server, to, set ? choices.choice(POWER).name() : stabber != null && stabber.getUUID().equals(to) ? stabber.getGameProfile().getName() : name(server, to));
+        if (set) WalkerData.get(server).chosen(true);
         if (stabber != null) SteelHearts.settle(stabber);
+    }
+
+    /**
+     * Whose the shards are as things stand: whoever has them; before the last cut whomever the console set Worldwalking
+     * for, or whoever has this world's Space-Time, there or not. Null: the last cut itself decides.
+     */
+    public static @Nullable UUID heir(MinecraftServer server) {
+        UUID has = NewWorldData.get(server).bearer();
+        if (has != null) return has;
+        SleeperData choices = SleeperData.get(server);
+        if (choices.choice(POWER) != null) return choices.choice(POWER).id();
+        UUID owner = PowerOwnershipSavedData.get(server).owner(TIME).filter(id -> open(choices, id) && hadTime(server, id)).orElse(null);
+        if (owner == null) for (ServerPlayer p : server.getPlayerList().getPlayers()) if (owner == null && open(choices, p.getUUID()) && hadTime(p)) owner = p.getUUID();
+        return owner;
+    }
+
+    /** Whether the console has set no other power for {@code id}. */
+    private static boolean open(SleeperData choices, UUID id) { return choices.set(id) == null || POWER.equals(choices.set(id)); }
+
+    /** Whether {@code p} has the shards, or will have as they cross: they draw no power of their own. */
+    public static boolean comes(ServerPlayer p) {
+        return is(p) || (hadTime(p) || POWER.equals(SleeperData.get(p.getServer()).set(p.getUUID()))) && claims(p, true);
     }
 
     /** Whether Space-Time was {@code id}'s power: the one the crossing took, or before they cross the one they have. */
@@ -90,7 +126,7 @@ public final class Bearer {
     /**
      * {@code p} is crossing for the first time, and {@code power} has just been taken from them. The bed or anchor they
      * woke at is remembered (it is what their first cut opens on, if they are the bearer), and if the power was Space-Time
-     * the shards are theirs.
+     * (or the console set Worldwalking for them) the shards are theirs.
      */
     public static void crossed(ServerPlayer p, @Nullable ResourceLocation power) {
         WalkerData data = WalkerData.get(p.getServer());
@@ -100,21 +136,29 @@ public final class Bearer {
         w.given = WalkerData.Walker.NEVER;
         w.woke = w.near = false;
         data.setDirty();
-        if (TIME.equals(power)) claim(p, true);
+        if (TIME.equals(power) || POWER.equals(SleeperData.get(p.getServer()).set(p.getUUID()))) claim(p, true);
     }
 
     /**
      * Whoever had Space-Time has the first claim on the shards, unless whoever carries them had it too, or Worldwalking
-     * has woken in them, or the console chose. {@code now}: they are crossing this moment.
+     * has woken in them, or the console chose: whom it set Worldwalking for claims them instead, and nobody it set another
+     * power for does. {@code now}: they are crossing this moment.
      */
     private static void claim(ServerPlayer p, boolean now) {
+        if (!claims(p, now)) return;
         MinecraftServer server = p.getServer();
-        NewWorldData data = NewWorldData.get(server);
-        UUID has = data.bearer();
-        if (p.getUUID().equals(has) || WalkerData.get(server).chosen() && (has != null || !now)) return;
-        if (has != null && (hadTime(server, has) || woke(server, has))) return;
         move(server, p.getUUID(), p.getGameProfile().getName());
+        if (SleeperData.get(server).choice(POWER) != null) WalkerData.get(server).chosen(true);
         SteelHearts.settle(p);
+    }
+    private static boolean claims(ServerPlayer p, boolean now) {
+        MinecraftServer server = p.getServer();
+        SleeperData choices = SleeperData.get(server);
+        UUID has = NewWorldData.get(server).bearer();
+        if (p.getUUID().equals(has) || has != null && woke(server, has)) return false;
+        if (choices.choice(POWER) != null) return choices.choice(POWER).id().equals(p.getUUID());
+        if (!open(choices, p.getUUID()) || WalkerData.get(server).chosen() && (has != null || !now)) return false;
+        return has == null || !hadTime(server, has);
     }
 
     /** Worldwalking has woken in {@code id} (or was given to them awake by the console): the shards stay where they are. */
@@ -137,7 +181,8 @@ public final class Bearer {
             if (!is(p)) asleep(p, true);
         }
         NewWorldData.Crossed c = NewWorldData.get(server).crossed(p.getUUID());
-        if (c != null && TIME.equals(c.power())) claim(p, false);
+        // (Not once another of the new world's powers is in them: the console had chosen.)
+        if (c != null && TIME.equals(c.power()) && PlayerAbilityService.getData(p).assignedPower().filter(e -> NewPowers.is(e.getKey())).isEmpty()) claim(p, false);
     }
 
     private static void move(MinecraftServer server, @Nullable UUID to, String name) {
@@ -191,7 +236,7 @@ public final class Bearer {
     }
     private static boolean awake(ServerPlayer p) { return PlayerAbilityService.getData(p).ability(POWER).filter(a -> a.isUnlocked()).isPresent(); }
 
-    private static @Nullable ServerPlayer online(MinecraftServer server, UUID id) {
+    public static @Nullable ServerPlayer online(MinecraftServer server, UUID id) {
         ServerPlayer p = server.getPlayerList().getPlayer(id);
         // Game-test players are in no list.
         for (var level : server.getAllLevels()) if (p == null && level.getPlayerByUUID(id) instanceof ServerPlayer there) p = there;
@@ -211,13 +256,37 @@ public final class Bearer {
         UUID was = data.bearer();
         if (was != null && (p == null || !was.equals(p.getUUID())) && holdsAwake(server, was))
             return "Worldwalking has woken in " + data.bearerName() + ": remove that power from them first (Powers tab), then move the shards.";
+        SleeperData choices = SleeperData.get(server);
+        if (p != null && !open(choices, p.getUUID()))
+            return Choices.label(choices.set(p.getUUID())) + " is set for " + p.getGameProfile().getName() + " (Story, New powers waking): clear that first.";
+        // This is the later word on whose they are.
+        String before = p == null || choices.another(POWER, p.getUUID()) ? Choices.unsetShards(server) : "";
         move(server, p == null ? null : p.getUUID(), p == null ? "" : p.getGameProfile().getName());
         if (p != null) SteelHearts.settle(p);
         WalkerData.get(server).chosen(true);
-        if (p == null) return "Nobody carries the blade's shards now; the next last cut, or the next Space-Time player to cross, decides.";
+        if (p == null) return "Nobody carries the blade's shards now; the next last cut, or the next Space-Time player to cross, decides." + before;
         return p.getGameProfile().getName() + " carries the blade's shards now, two of their hearts are steel" + (awake(p) ? ", and Worldwalking is awake in them."
-                : NewWorld.is(p.level().dimension()) ? ": Worldwalking goes to sleep in them in a few seconds, and wakes when something is about to kill them, or at dawn." : ": Worldwalking will sleep in them once they are in the new world.");
+                : NewWorld.is(p.level().dimension()) ? ": Worldwalking goes to sleep in them in a few seconds, and wakes when something is about to kill them, or at dawn." : ": Worldwalking will sleep in them once they are in the new world.") + before;
     }
+
+    /**
+     * The console set Worldwalking for {@code id}, there or not. Before anyone has the shards that is all there is to do
+     * ({@link #decide} asks); once they have been given out, or anyone has crossed without them, they are {@code id}'s now.
+     * Returns what came of it, for the console.
+     */
+    public static String choose(MinecraftServer server, UUID id, String name) {
+        NewWorldData data = NewWorldData.get(server);
+        UUID was = data.bearer();
+        if (was == null && !data.any()) return " The blade's shards go into them at the last cut, whoever strikes it.";
+        String from = data.bearerName();
+        WalkerData.get(server).chosen(true);
+        if (id.equals(was)) return " They carry the blade's shards already.";
+        move(server, id, name);
+        return was == null ? " The blade's shards are theirs now." : " The blade's shards go from " + from + " to them.";
+    }
+
+    /** The console set another power for {@code id}, who has the shards: nobody does now. */
+    public static void letGo(MinecraftServer server, UUID id) { if (id.equals(NewWorldData.get(server).bearer())) move(server, null, ""); }
     private static boolean holdsAwake(MinecraftServer server, UUID id) {
         ServerPlayer p = online(server, id);
         return p != null ? awake(p) : woke(server, id) && PowerOwnershipSavedData.holds(server, id, POWER);

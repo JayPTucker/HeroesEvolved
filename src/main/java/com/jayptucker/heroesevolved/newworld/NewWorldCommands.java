@@ -2,21 +2,32 @@ package com.jayptucker.heroesevolved.newworld;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
+import com.jayptucker.heroesevolved.admin.AdminService;
+import com.jayptucker.heroesevolved.admin.OfflineCommands;
 import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.events.EclipseService;
+import com.jayptucker.heroesevolved.network.AdminActionPayload;
+import com.jayptucker.heroesevolved.network.AdminActionPayload.Action;
+import com.jayptucker.heroesevolved.newpower.Choices;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Sleepers;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Function;
 
 /**
@@ -32,6 +43,8 @@ import java.util.function.Function;
  *     <li>{@code newworld eclipse start|totality|stop|tomorrow|status}: that world's own Eclipse.</li>
  *     <li>{@code newworld power status}, {@code newworld power sleep|wake|forget [player]}, {@code newworld power sleep <player> <power>}:
  *     what sleeps in those who crossed ({@code newpower/Sleepers}).</li>
+ *     <li>{@code newworld power set <player> <power>}, {@code mark|unmark|clear <player>}, {@code clearall}: who gets which,
+ *     before they cross or until theirs has woken, for players who aren't here too ({@code newpower/Choices}).</li>
  *     <li>{@code newworld land}: every fall still in the sky strikes where it is now.</li>
  *     <li>{@code newworld generation}: what {@code config/heroesevolved-new-world.toml} does: each level's terrain, the seed,
  *     and each mod and thing its generation leaves out (an unknown id is flagged).</li>
@@ -59,10 +72,16 @@ public final class NewWorldCommands {
                         .then(eclipse())
                         .then(Commands.literal("power")
                                 .then(Commands.literal("status").executes(c -> {
-                                    List<String> lines = Sleepers.status(c.getSource().getServer());
-                                    for (String line : lines.isEmpty() ? List.of("Nobody who crossed is online.") : lines) reply(c.getSource(), line);
+                                    for (String line : Choices.overview(c.getSource().getServer())) reply(c.getSource(), line);
                                     return 1;
                                 }))
+                                .then(Commands.literal("set").then(anyone().then(Commands.argument("power", StringArgumentType.word())
+                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(NewPowers.all().stream().map(ResourceLocation::getPath), b))
+                                        .executes(c -> choose(c, Action.NEW_POWER_SET, StringArgumentType.getString(c, "power"), 0)))))
+                                .then(Commands.literal("mark").then(anyone().executes(c -> choose(c, Action.NEW_POWER_MARK, "", 1))))
+                                .then(Commands.literal("unmark").then(anyone().executes(c -> choose(c, Action.NEW_POWER_MARK, "", 2))))
+                                .then(Commands.literal("clear").then(anyone().executes(c -> choose(c, Action.NEW_POWER_CLEAR, "", 0))))
+                                .then(Commands.literal("clearall").executes(c -> choose(c, Action.NEW_POWER_CLEAR_ALL, "", 0)))
                                 .then(power("sleep", p -> Sleepers.sleep(p, null), true))
                                 .then(power("wake", Sleepers::wakeNow, false))
                                 .then(power("forget", Sleepers::forget, false)))
@@ -71,6 +90,23 @@ public final class NewWorldCommands {
                             for (String line : NewWorldGen.status(c.getSource().getServer())) reply(c.getSource(), line);
                             return 1;
                         }))));
+    }
+
+    /** A player by name or UUID, here or not. */
+    private static RequiredArgumentBuilder<CommandSourceStack, String> anyone() {
+        return Commands.argument("player", StringArgumentType.word()).suggests(OfflineCommands.PLAYERS);
+    }
+
+    /** Who gets which of the new powers: the same requests as the menu's, checked and written down in the same place. */
+    private static int choose(CommandContext<CommandSourceStack> c, Action action, String argument, int value) {
+        var source = c.getSource();
+        UUID id = new UUID(0, 0);
+        if (action != Action.NEW_POWER_CLEAR_ALL) {
+            String who = StringArgumentType.getString(c, "player");
+            id = OfflineCommands.resolve(source.getServer(), who);
+            if (id == null) { source.sendFailure(Component.literal("No player called " + who + " is online or saved on this server.")); return 0; }
+        }
+        return reply(source, AdminService.request(source.getServer(), source.getPlayer(), source.getTextName(), new AdminActionPayload(action, id, argument, value)));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> eclipse() {

@@ -106,7 +106,18 @@ public record AdminActionPayload(
          * Marks a Journal objective done as if earned (its FTB Quests quest with it): {@code argument} is its id, or "all".
          * The reward waits to be claimed in the Journal or the quest book.
          */
-        COMPLETE_OBJECTIVE
+        COMPLETE_OBJECTIVE,
+        /**
+         * Who gets which of the new world's powers (newpower/Choices), for a player who is here or not, at once:
+         * sets the power whose id is {@code argument} for them.
+         */
+        NEW_POWER_SET,
+        /** Marks them to be dealt the main four before anyone unmarked: {@code value} 0 flips, 1 marks, 2 unmarks. */
+        NEW_POWER_MARK,
+        /** Nothing is set for them any more, and they aren't marked. */
+        NEW_POWER_CLEAR,
+        /** Nothing is set for anyone, and nobody is marked. */
+        NEW_POWER_CLEAR_ALL
     }
 
     public static final Type<AdminActionPayload> TYPE =

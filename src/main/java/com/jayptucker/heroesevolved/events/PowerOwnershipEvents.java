@@ -26,6 +26,7 @@ public final class PowerOwnershipEvents {
     @SubscribeEvent(priority = EventPriority.HIGHEST) public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         com.jayptucker.heroesevolved.worldwalking.Bearer.login(player);
+        com.jayptucker.heroesevolved.newpower.Sleepers.login(player);
         var assigned = PlayerAbilityService.getData(player).assignedPower();
         if (assigned.isEmpty()) return;
         var ownership = PowerOwnershipSavedData.get(player.getServer());
