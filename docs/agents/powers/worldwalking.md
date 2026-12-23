@@ -35,7 +35,9 @@ The power goes to whoever had Space-Time and has to wake in them again in its ow
 - **Whose.** `Bearer.decide` (the last cut): the stabber if they had Space-Time, else the world's owner of it, online or
   not, else anyone here who had it, else the old order by who held the sword. `Bearer.crossed` and `Bearer.login` let a
   Space-Time player claim them later from someone who never had it, unless the power is awake there (`woke`) or an
-  admin chose (`WalkerData.chosen`). `Bearer.hadTime` asks the crossing's record first, because the crossing takes the
+  admin chose (`WalkerData.chosen`). What an operator set beforehand (`newpower/Choices`) comes before all of it: whom they
+  set Worldwalking for has the shards, and whoever they set another power for is passed over (`Bearer.heir`, `claims`,
+  `comes`). `Bearer.hadTime` asks the crossing's record first, because the crossing takes the
   power away.
 - **The steel hearts go with the shards.** `SteelHearts` belongs to the shards, not the power: there from the last cut,
   before it wakes, whatever is learned. Whoever moves the shards goes through `Bearer.move`, which settles both players'

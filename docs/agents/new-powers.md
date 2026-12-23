@@ -25,11 +25,12 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## How they wake
 
-The player's page is [the-new-world.md](../the-new-world.md#a-new-power). Four classes in `newpower/`, and a scene for each:
+The player's page is [the-new-world.md](../the-new-world.md#a-new-power). Five classes in `newpower/`, and a scene for each:
 
 | Class | What it answers |
 | --- | --- |
-| `Draw` | Who gets which: the first two sets, the rules about old powers (`NEVER`), no repeats while one is free. Nothing but the rules, so a test can deal it three hundred hands |
+| `Draw` | Who gets which: what the console set, then the main ones (`NewPowers.FIRST`: Redshift, then Aurora and Sunborn; the marked first), the rules about old powers (`NEVER`), no repeats while one is free. Nothing but the rules, so a test can deal it three hundred hands |
+| `Choices` | What an operator decides: a power set for somebody, up to four marked players, clearing both; and how the main four stand, for the menu. By UUID, so for someone who isn't here too. The menu's requests and the commands all come through `AdminService.CHOICES` |
 | `SleeperData` | What was drawn for each player, when it was put in them, whether it has woken. Saved with the world |
 | `Sleepers` | The one place that asks: who is `owed` one (crossed with a power, whenever that was), who is `without` (an Eclipse's), when it wakes by itself, and the console's sleep, wake and forget |
 | `NewPowerWokeEvent` | Posted once for each player ever, when their first new power's scene is over. **Anything that should follow someone's first waking listens to this** and asks nothing else |
@@ -41,6 +42,13 @@ pick them up from `DRAWN`.
 
 - **Draw for everyone at once.** Whoever lands first would otherwise pick from more than the rest, and somebody with a rule
   could be left with nothing. `Sleepers.drawTogether` includes those still in the hole; what is drawn is kept for them.
+  Nobody has seen a kept power, so when one more person is there to draw, all who haven't had theirs yet draw again: the
+  marks and the order decide who gets the main ones, not who fell into the hole first.
+- **The main four** (the user, December 2026) are `NewPowers.MAIN`. Worldwalking is never drawn: ask `Bearer.heir` whose it
+  is. Somebody must have Redshift (it saves Lily in Chapter One), so a former speedster takes it when nobody else can.
+- **A power that moves leaves the one it slept in** (`Sleepers.takeBack`): they are due another (`Sleeper.again`), and someone
+  who is away loses it as they join (`Sleeper.taken`, `Sleepers.login`, before `PowerOwnershipEvents` claims anything).
+- **Nothing changes once it has woken.** `Choices.awake` asks the player, or their save when they are away.
 - **A rule must never cost anyone a set while there is one for them.** Dealing one by one can hand the last person the one
   thing they mustn't have, so `Draw.match` lets an earlier one swap.
 - **Ask who still has it, not who owned it.** A power taken from someone goes round again: `PowerOwnershipSavedData.holds`

@@ -13,6 +13,7 @@ import com.jayptucker.heroesevolved.events.AwakeningService;
 import com.jayptucker.heroesevolved.formula.FormulaService;
 import com.jayptucker.heroesevolved.intro.Danger;
 import com.jayptucker.heroesevolved.intro.PowerIntroService;
+import com.jayptucker.heroesevolved.newpower.Choices;
 import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.Crossing;
@@ -273,6 +274,80 @@ public final class WakingGameTests {
             NewWorldTestSupport.forget(server, had.p.getUUID()); NewWorldTestSupport.forget(server, without.p.getUUID());
             walkers.all().remove(had.p.getUUID()); walkers.all().remove(without.p.getUUID());
             clean(had); clean(without);
+            was.back();
+        }
+        h.succeed();
+    }
+
+    /** The console decided: Worldwalking set for somebody, another power set for the Space-Time player, or four marked with nobody who had Space-Time. */
+    @GameTest(template = "rewind_empty", batch = "worldwalking.set")
+    public static void theShardsGoWhereTheConsoleSetThem(GameTestHelper h) {
+        NewWorldGameTests.clean(h);
+        Before was = Before.of(h);
+        var server = h.getLevel().getServer();
+        NewWorldData data = NewWorldData.get(server);
+        WalkerData walkers = WalkerData.get(server);
+        NewHero stabber = new NewHero(h, ModAbilities.PYROKINESIS_ID, 5, true), time = new NewHero(h, ModAbilities.TIME_MANIPULATION_ID, 5, true), other = new NewHero(h, ModAbilities.CRYOKINESIS_ID, 5, true);
+        try {
+            Choices.clearAll(server);
+            for (var power : NewPowers.DRAWN) PowerOwnershipSavedData.get(server).release(power);
+            PowerOwnershipSavedData.get(server).release(ModAbilities.TIME_MANIPULATION_ID);
+            PowerOwnershipSavedData.get(server).claim(ModAbilities.TIME_MANIPULATION_ID, time.p.getUUID());
+            h.assertTrue(time.p.getUUID().equals(Bearer.heir(server)) && Bearer.comes(time.p), "As things stand they are the Space-Time player's");
+
+            // Set for somebody who neither struck nor had Space-Time.
+            Choices.set(server, other.p.getUUID(), NewPowers.WORLDWALKING);
+            h.assertTrue(data.bearer() == null && Bearer.comes(other.p) && !Bearer.comes(time.p), "Before the last cut nothing has moved, but it is settled");
+            Bearer.decide(server, stabber.p, true, List.of(stabber.p));
+            h.assertTrue(Bearer.is(other.p) && walkers.chosen(), "The blade goes where the console said");
+
+            // Another power set for the Space-Time player: whoever struck, and crossing doesn't claim them back.
+            Choices.clearAll(server);
+            data.bearer(null, "");
+            walkers.chosen(false);
+            Choices.set(server, time.p.getUUID(), NewPowers.AURORA);
+            h.assertTrue(Bearer.heir(server) == null && !Bearer.comes(time.p), "The Space-Time player is to have Aurora");
+            Bearer.decide(server, stabber.p, true, List.of(stabber.p));
+            Bearer.crossed(time.p, ModAbilities.TIME_MANIPULATION_ID);
+            h.assertTrue(Bearer.is(stabber.p), "so they go to whoever struck, and stay there");
+
+            // Nobody had Space-Time. Three marked: the other three of the main four are enough, and whoever struck has them. Four: one of the marked who is there.
+            Choices.clearAll(server);
+            data.bearer(null, "");
+            has(time.p, ModAbilities.QUAKE_ID);
+            PowerOwnershipSavedData.get(server).release(ModAbilities.TIME_MANIPULATION_ID);
+            for (int i = 0; i < 2; i++) Choices.mark(server, new UUID(41, i), true);
+            Choices.mark(server, other.p.getUUID(), true);
+            Bearer.decide(server, stabber.p, true, List.of(stabber.p));
+            h.assertTrue(Bearer.is(stabber.p), "Three marked: whoever struck, as always");
+            data.bearer(null, "");
+            Choices.mark(server, new UUID(41, 2), true);
+            Bearer.decide(server, stabber.p, true, List.of(stabber.p));
+            h.assertTrue(Bearer.is(other.p), "Four marked: Worldwalking is one of theirs");
+
+            // After people have crossed: at once, out of whoever it sleeps in, who is due another.
+            Choices.clearAll(server);
+            NewWorldTestSupport.crossed(server, other.p.getUUID(), "other", ModAbilities.CRYOKINESIS_ID);
+            NewWorldTestSupport.crossed(server, stabber.p.getUUID(), "stabber", ModAbilities.PYROKINESIS_ID);
+            other.p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(NewPowers.WORLDWALKING));
+            stabber.p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
+            walkers.of(other.p.getUUID()).given = 5;
+            String said = Choices.set(server, stabber.p.getUUID(), NewPowers.WORLDWALKING);
+            h.assertTrue(Bearer.is(stabber.p) && !PlayerAbilityService.getData(other.p).hasAssignedPower() && com.jayptucker.heroesevolved.newpower.Sleepers.owed(other.p) && said.contains("to them"), "Moved, and the other is given a power like anyone: " + said);
+            // The bearer is set another: nobody has them until the console says who.
+            said = Choices.set(server, stabber.p.getUUID(), NewPowers.SUNBORN);
+            h.assertTrue(data.bearer() == null && said.contains("nobody does now") && com.jayptucker.heroesevolved.newpower.Sleepers.owed(stabber.p), "Let go, and the console says so: " + said);
+            h.assertTrue(Bearer.set(server, stabber.p).contains("Sunborn is set for ") && data.bearer() == null, "The shards' own row doesn't undo it unasked");
+            Choices.set(server, other.p.getUUID(), NewPowers.WORLDWALKING);
+            h.assertTrue(Bearer.set(server, null).contains("it isn't any more") && com.jayptucker.heroesevolved.newpower.SleeperData.get(server).choice(NewPowers.WORLDWALKING) == null, "That row's word is the later one when it takes them away");
+        } finally {
+            Choices.clearAll(server);
+            for (NewHero hero : List.of(stabber, time, other)) {
+                NewWorldTestSupport.forget(server, hero.p.getUUID());
+                com.jayptucker.heroesevolved.newpower.Sleepers.forget(hero.p);
+                walkers.all().remove(hero.p.getUUID());
+                clean(hero);
+            }
             was.back();
         }
         h.succeed();

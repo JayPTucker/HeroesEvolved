@@ -61,14 +61,16 @@ Everyone lands with no power. What happens next depends on what you had.
 | crossed **with Space-Time** | [Worldwalking](worldwalking.md#how-it-wakes), which wakes its own way |
 | crossed **with none**, or joined for the first time here | Nothing, until this world's sun goes dark. [Its Eclipse](#the-eclipse-here) puts one of the new ones to sleep in you |
 
-**Which one.** [Aurora](aurora.md) and [Sunborn](sunborn.md) go out first, to two different people. After that it's chance
-between those two, [Redshift](redshift.md), [Heavyweight](heavyweight.md), [Shade](shade.md),
-[Overgrowth](overgrowth.md) and [Entropy](entropy.md), and nobody gets one somebody else has until all seven are
-taken. You're never given one too close to what you had:
+**Which one.** Four go out before the rest, each to somebody different: [Worldwalking](worldwalking.md) to whoever had
+Space-Time, then [Redshift](redshift.md), then [Aurora](aurora.md) and [Sunborn](sunborn.md). Which of you gets which of
+those three is chance. Then it's chance between [Heavyweight](heavyweight.md), [Shade](shade.md),
+[Overgrowth](overgrowth.md) and [Entropy](entropy.md), and nobody gets one somebody else has until all of them are taken.
+Whoever runs the server can also [decide beforehand](admin-menu.md#who-gets-which-new-power) who gets what. By chance,
+you're never given one too close to what you had:
 
 | You had | You never draw |
 | --- | --- |
-| Superspeed | Redshift |
+| Superspeed | Redshift, unless there is nobody else to have it |
 | Geokinesis | Heavyweight, Overgrowth |
 | Regeneration | Overgrowth |
 | Invisibility | Shade |

@@ -21,6 +21,7 @@ can cut the air open and find the old world behind it.
   that power's time, and its pieces followed it home. That is nearly always who made the last cut too: he is run through
   by the Space-Time user whenever one is there. If two players had Space-Time, it is the one who made the cut. Only in a
   world where nobody had it do the shards go to whoever held Hiro's sword, else whoever carried it, else whoever struck.
+  An operator can [decide it beforehand](admin-menu.md#who-gets-which-new-power): then the shards go where they said.
 - **It is theirs for good** once it has woken: nobody else ever gets it, and it waits for a bearer who stops playing. It
   can't be drawn as blood, copied into a Formula or given away: the needle breaks on them. Until it wakes, a Space-Time
   player who crosses or joins later takes the shards from someone who never had that power.

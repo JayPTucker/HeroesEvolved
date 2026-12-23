@@ -421,7 +421,40 @@ public final class AdminPreview {
             case 1540 -> { onServer(mc, p -> PreviewQuiet.report("ADMIN_GARDEN " + (com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(p.getServer()).contains("(3 ripe)") ? "PASS" : "FAIL") + ": the row ripens a garden")); act(mc, AdminActionPayload.Action.REFRESH, 0); }
             case 1550 -> { shot("50-garden-ripe"); click(mc, "Clear selected's plants"); }
             case 1565 -> onServer(mc, p -> PreviewQuiet.report("ADMIN_GARDEN " + (com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(p.getServer()).contains("0 plants") ? "PASS" : "FAIL") + ": and clears it"));
-            case 1575 -> PreviewQuiet.quit();
+            // Who gets which new power: set and marked for people who aren't there, moved, cleared; refused once theirs has woken.
+            case 1575 -> { onServer(mc, p -> {
+                var server = p.getServer();
+                com.jayptucker.heroesevolved.newworld.CrossedPreviewLink.crossed(server, away("Claire_B"), "Claire_B", ModAbilities.CRYOKINESIS_ID);
+                com.jayptucker.heroesevolved.newworld.CrossedPreviewLink.crossed(server, away("Hiro_N"), "Hiro_N", ModAbilities.TIME_MANIPULATION_ID);
+                com.jayptucker.heroesevolved.newworld.CrossedPreviewLink.crossed(server, p.getUUID(), p.getGameProfile().getName(), ModAbilities.QUAKE_ID);
+            }); AdminScreen.showPlayer(); act(mc, AdminActionPayload.Action.REFRESH, 0); }
+            case 1585 -> { scrollTop(mc); click(mc, "○ Claire_B"); }
+            case 1595 -> { scrollTop(mc); reveal(mc, "Clear all"); }
+            case 1600 -> shot("51-new-power-players-page");
+            case 1605 -> click(mc, "Redshift");
+            case 1615 -> click(mc, "Priority");
+            case 1625 -> { newPower(mc, "Claire_B", "redshift", true, "set and marked for somebody who isn't there"); shot("52-new-power-set-offline"); }
+            case 1630 -> { AdminScreen.showStory("newpowers"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); scrollTop(mc); }
+            case 1635 -> { click(mc, "○ Hiro_N"); scrollTop(mc); }
+            case 1645 -> shot("53-new-power-story-page");
+            case 1650 -> { reveal(mc, "Clear all"); click(mc, "Redshift"); }
+            case 1660 -> { newPower(mc, "Hiro_N", "redshift", false, "moved to them"); newPower(mc, "Claire_B", "", true, "and away from the one who had it"); shot("54-new-power-moved"); }
+            case 1665 -> click(mc, "Clear");
+            case 1675 -> { newPower(mc, "Hiro_N", "", false, "cleared"); click(mc, "○ Mohinder_S"); }
+            case 1685 -> click(mc, "Priority");
+            case 1695 -> { newPower(mc, "Mohinder_S", "", true, "a second priority player"); click(mc, "Sunborn"); }
+            case 1705 -> { newPower(mc, "Mohinder_S", "sunborn", true, "set for somebody who hasn't crossed"); click(mc, mc.player.getGameProfile().getName()); }
+            case 1715 -> { scrollTop(mc); reveal(mc, "Clear all"); click(mc, "Aurora"); }
+            case 1725 -> { newPower(mc, mc.player.getGameProfile().getName(), "", false, "refused: theirs has woken"); shot("55-new-power-refused"); }
+            case 1730 -> scrollBottom(mc);
+            case 1735 -> shot("56-new-power-everyone");
+            case 1740 -> { scrollTop(mc); click(mc, "Clear all"); }
+            case 1750 -> { newPower(mc, "Claire_B", "", false, "all cleared"); newPower(mc, "Mohinder_S", "", false, "all cleared"); scrollTop(mc); }
+            case 1755 -> shot("57-new-power-cleared");
+            // The same section where the menu is small.
+            case 1760 -> { mc.options.guiScale().set(3); mc.resizeDisplay(); AdminScreen.showPlayer(); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); scrollTop(mc); reveal(mc, "Clear all"); }
+            case 1770 -> shot("58-new-power-compact");
+            case 1780 -> PreviewQuiet.quit();
             default -> { }
         }
     }
@@ -471,6 +504,19 @@ public final class AdminPreview {
         s.setFocused(field);
         for (char letter : text.toCharArray()) mc.screen.charTyped(letter, 0);
         PreviewQuiet.report("ADMIN_INPUT PASS: typed " + text);
+    }
+
+    private static java.util.UUID away(String name) { return java.util.UUID.nameUUIDFromBytes(name.getBytes()); }
+
+    /** What the console shows as set and marked for {@code name}, from the state the server sent. */
+    private static void newPower(Minecraft mc, String name, String set, boolean marked, String what) {
+        var its = com.jayptucker.heroesevolved.network.ClientAdminState.get().players().stream().filter(p -> p.name().equals(name)).findFirst().map(p -> p.newPower()).orElse(null);
+        boolean right = its != null && its.marked() == marked && its.set().equals(set.isEmpty() ? "" : "heroesevolved:" + set);
+        PreviewQuiet.report("ADMIN_NEWPOWER " + (right ? "PASS" : "FAIL") + ": " + name + ", " + what + " (" + (its == null ? "not listed" : its.line()) + ")");
+    }
+
+    private static void scrollTop(Minecraft mc) {
+        if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100);
     }
 
     private static void scrollBottom(Minecraft mc) {

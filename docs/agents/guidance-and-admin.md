@@ -297,6 +297,9 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
     `GameProfileCache.get(name)`: a name it lacks goes to Mojang (the search "away" once listed a stranger called
     "Away"), and an offline-mode server invents a profile. The user cache also forgets names after a month, which is
     why the world keeps its own.
+  - What is kept with the world and not with the player needs no waiting: `REMOVE_FROM_TEAM` and `AdminService.CHOICES` (who
+    gets which new power) act at once by UUID, online or not. Their commands take the name as a plain word
+    (`OfflineCommands.PLAYERS`, `resolve`), because one that takes a player selector is queued for the login.
   - `admin/OfflineEdits` (SavedData) holds each player's waiting edits: a menu action by its **enum name** (so
     renumbering never changes what a save means) or a chat command with the permission level it was typed at. A
     `PlayerLoggedInEvent` handler at `LOWEST` priority takes the whole list off the queue, then runs each through
