@@ -109,13 +109,13 @@ public final class BlackHole {
 
     /**
      * {@code p} reaches the heart (or the console sends them in): they are held. {@code how}: "sylar" for his death,
-     * "walked" for later, "admin" for the console. {@code film}: whether their client shows them adrift in space first.
+     * "walked" for later, "late" for one who opened the End and was away, "admin" for the console. {@code film}: whether their client shows them adrift in space first.
      */
     public static void take(ServerPlayer p, String how, boolean film) {
         MinecraftServer server = p.getServer();
         HoleData data = HoleData.get(server);
         if (data.holds(p.getUUID())) return;
-        if ("admin".equals(how)) com.jayptucker.heroesevolved.endgame.BladeWounds.sent(p);
+        if ("admin".equals(how) || "late".equals(how)) com.jayptucker.heroesevolved.endgame.BladeWounds.sent(p);
         EndData.Home home = EndData.get(server).home(p.getUUID());
         Vec3 core = data.open() ? data.at() : p.position();
         ServerLevel end = server.getLevel(Level.END);
@@ -170,6 +170,7 @@ public final class BlackHole {
         HoleData data = HoleData.get(p.getServer());
         HoleData.Held was = data.release(p.getUUID());
         if (was == null) return;
+        com.jayptucker.heroesevolved.endportal.PortalPact.get(p.getServer()).forget(p.getUUID());
         PLAYERS.remove(p.getUUID());
         READY.remove(p.getUUID());
         p.setGameMode(was.mode() == GameType.SPECTATOR ? GameType.SURVIVAL : was.mode());
@@ -237,6 +238,7 @@ public final class BlackHole {
             if (data.holds(p.getUUID()) && !p.hasDisconnected() && !server.getPlayerList().getPlayers().contains(p)) keep(p, data);
         // And when their films are over, into the new world.
         if (!data.held().isEmpty()) crossReady(server, data, now);
+        if (!LATE.isEmpty()) late(now);
         if (!data.open()) return;
         ServerLevel end = server.getLevel(Level.END);
         if (end == null) return;
@@ -281,6 +283,36 @@ public final class BlackHole {
                 tearPower(p, core, HoleGeometry.TORN_NEAR);
                 pull(p, core, pull);
             }
+        }
+    }
+
+    /** This long after they join it comes for someone it is owed (ticks): time to see where they are. */
+    private static final int LATE_AFTER = 60;
+    private record Late(ServerPlayer player, long at) {}
+    /** Those it is owed who have just joined. */
+    private static final Map<UUID, Late> LATE = new java.util.HashMap<>();
+
+    /**
+     * Whether it is owed {@code p}: one of those whose offerings opened the End (endportal/PortalPact), who wasn't there when
+     * it took the others. The story waits for everyone who opened it, so it comes for them the next time they join.
+     */
+    static boolean owed(ServerPlayer p) {
+        MinecraftServer server = p.getServer();
+        HoleData data = HoleData.get(server);
+        return data.open() && !data.old() && !data.drawn().contains(p.getUUID()) && !data.holds(p.getUUID())
+                && com.jayptucker.heroesevolved.endportal.PortalPact.get(server).opened(p.getUUID())
+                && !com.jayptucker.heroesevolved.newworld.NewWorld.crossed(p) && com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null;
+    }
+
+    private static void late(long now) {
+        for (Map.Entry<UUID, Late> e : List.copyOf(LATE.entrySet())) {
+            ServerPlayer p = e.getValue().player();
+            if (p.hasDisconnected() || !owed(p)) { LATE.remove(e.getKey()); continue; }
+            // (Not in creative or dead, and not out of the middle of another scene: it waits.)
+            if (now < e.getValue().at() || !drawable(p) || com.jayptucker.heroesevolved.cutscene.CutsceneGuard.watching(p)) continue;
+            LATE.remove(e.getKey());
+            p.sendSystemMessage(Component.translatable("endgame.heroesevolved.hole.late").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            take(p, "late", true);
         }
     }
 
@@ -493,6 +525,7 @@ public final class BlackHole {
             if (!cross(p)) PacketDistributor.sendToPlayer(p, new HeldPayload(true, -1));
             return;
         }
+        if (owed(p)) LATE.put(p.getUUID(), new Late(p, p.getServer().overworld().getGameTime() + LATE_AFTER));
         // Someone who saw the flare's countdown before the update is told once where it went.
         if (data.flareCleared() && !data.toldFlare(p.getUUID())) {
             data.tellFlare(p.getUUID());
@@ -503,7 +536,7 @@ public final class BlackHole {
     @SubscribeEvent
     public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID id = event.getEntity().getUUID();
-        PLAYERS.remove(id); CAUGHT.remove(id); READY.remove(id); TORN.remove(id);
+        PLAYERS.remove(id); CAUGHT.remove(id); READY.remove(id); TORN.remove(id); LATE.remove(id);
         com.jayptucker.heroesevolved.newworld.LandingAhead.done(id);
     }
 
@@ -546,7 +579,7 @@ public final class BlackHole {
         List<String> out = new ArrayList<>();
         long now = server.overworld().getGameTime();
         data.held().forEach((id, h) -> out.add(String.format(java.util.Locale.ROOT, "%s (%s, %s ago%s%s)", h.name(),
-                switch (h.how()) { case "sylar" -> "at Sylar's death"; case "walked" -> "walked in"; default -> "by the console"; },
+                switch (h.how()) { case "sylar" -> "at Sylar's death"; case "walked" -> "walked in"; case "late" -> "opened the End, and was away"; default -> "by the console"; },
                 ago(now - h.since()), server.getPlayerList().getPlayer(id) == null ? ", offline" : "",
                 data.releasing().contains(id) ? ", to be let go" : "")));
         return out;
@@ -561,7 +594,7 @@ public final class BlackHole {
     }
 
     /** Everything kept only in memory, which outlives a world closed in singleplayer: forgotten as the next one starts (and in tests). */
-    static void forget() { PLAYERS.clear(); CAUGHT.clear(); READY.clear(); TORN.clear(); Inrush.forget(); HoleEater.forget(); }
+    static void forget() { PLAYERS.clear(); CAUGHT.clear(); LATE.clear(); READY.clear(); TORN.clear(); Inrush.forget(); HoleEater.forget(); }
 
     /** Every held player's id (tests, the console). */
     public static Set<UUID> heldIds(MinecraftServer server) { return new HashSet<>(HoleData.get(server).held().keySet()); }

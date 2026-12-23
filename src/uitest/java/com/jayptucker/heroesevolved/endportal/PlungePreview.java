@@ -60,10 +60,10 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * The End portal opened by two players' powers in a stronghold's room with two more in it, and everything after
+ * The End portal opened by four players' powers in a stronghold's room, one on each side, and everything after
  * (endportal/Plunge): dragged in, the fall through space, the breach over the real End's island, the Dragon speaking, and
  * its fight beginning. Photographs every few ticks of each part, by that part's own clock, in
- * {@code build/plunge-preview/screenshots/}. {@code -Palone=true}: one player, both offerings already made but the last.
+ * {@code build/plunge-preview/screenshots/}. {@code -Palone=true}: one player, the offerings already made.
  * Run: {@code ./gradlew runClient --init-script tools/plunge-preview.init.gradle}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -186,12 +186,12 @@ public final class PlungePreview {
             });
             case 160 -> server(p -> {
                 if (alone) return;
-                friend(p, "Morgan", ModAbilities.ELECTROKINESIS_ID, 1, 1, -2, Items.LEATHER_CHESTPLATE);
-                friend(p, "Ash", ModAbilities.HYDROKINESIS_ID, 5.4, -1, 1.5, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_SWORD);
-                friend(p, "Robin", ModAbilities.CRYOKINESIS_ID, -3.6, -1, 5.2, Items.GOLDEN_HELMET, Items.IRON_LEGGINGS);
+                friend(p, "Morgan", ModAbilities.ELECTROKINESIS_ID, 2, 1, 0, Items.LEATHER_CHESTPLATE);
+                friend(p, "Ash", ModAbilities.TIME_MANIPULATION_ID, 0, 1, 2, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_SWORD);
+                friend(p, "Robin", ModAbilities.CRYOKINESIS_ID, -2, 1, 0, Items.GOLDEN_HELMET, Items.IRON_LEGGINGS);
             });
             case 200 -> {
-                if (!alone) { com.jayptucker.heroesevolved.input.ModKeyMappings.ABILITY_1.setDown(true); server(p -> AbilityUseService.activateKey(FRIENDS.getFirst(), 1, false)); }
+                if (!alone) { com.jayptucker.heroesevolved.input.ModKeyMappings.ABILITY_1.setDown(true); server(p -> { for (ServerPlayer q : FRIENDS) AbilityUseService.activateKey(q, 1, false); }); }
             }
             // Once the pod's waking is over: the portal takes nobody out of another scene.
             case 360 -> { if (alone) server(p -> { EndPortalRitual.eyeInserted(p.serverLevel(), CENTER.offset(0, 0, -2), p); Plunge.open(p.serverLevel(), CENTER); }); }

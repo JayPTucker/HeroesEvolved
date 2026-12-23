@@ -155,12 +155,17 @@ public final class Plunge {
 
     /** The portal at {@code center} has just opened: it takes everyone in the room. */
     public static void open(ServerLevel level, BlockPos center) {
+        take(level, center, room(level, center));
+    }
+
+    /** Everyone in the room of the portal at {@code center}, the nearest first: whom it takes, and whom its offerings can come from. */
+    static List<ServerPlayer> room(ServerLevel level, BlockPos center) {
         Vec3 heart = PortalGeometry.surface(center);
         List<ServerPlayer> people = new ArrayList<>();
         for (ServerPlayer p : level.players())
             if (Math.abs(p.getY() - heart.y) <= HIGH && p.position().subtract(heart).horizontalDistanceSqr() <= REACH * REACH) people.add(p);
         people.sort(Comparator.comparingDouble(p -> p.distanceToSqr(heart)));
-        take(level, center, people);
+        return people;
     }
 
     /** It takes {@code people}, the nearest first; whoever it may not take is told why and left. */

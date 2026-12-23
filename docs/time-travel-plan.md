@@ -30,7 +30,7 @@ shown, and is marked *settled*.
 | 5 | **Claire's broken call.** About a minute after the party lands home, a distress call breaks in on every radio: static, cut words, Claire saying a man took her somewhere made of bones. As it ends the air tears open beside the Space-Time owner: a Wither breach, opened by her signal | beat 4 (`WayBackData.won`) | the breach; the Journal's lead |
 | 6 | **The Wither with Claire.** She hangs in a brass and bone cage over its dais, in the clothes she wore on the Last Day (she is the girl from the hall), and it drinks her life to heal. She can't be freed until it dies. Everyone fights it again, veterans too | beat 5 | beat 7 |
 | 7 | **Claire freed.** After its death she lands on the dais; her talk in the dialogue box: what Sylar told her (the Dragon he has fed the Eclipse's light, "his savings") and how to open the End. The Journal gains the steps. She comes home with you | the Wither dead with her in it | the End |
-| 8 | **The End:** the portal's two offerings, the Dragon, Sylar carrying its energy | beat 7 (`ClaireData.freed`) | beat 9 |
+| 8 | **The End:** the portal's four offerings, the Dragon, Sylar carrying its energy | beat 7 (`ClaireData.freed`) | beat 9 |
 | 9 | **The flare.** Sylar's last words, then everything he stored (every power he stole and the Eclipse light he fed the Dragon) blasts out of the End, crosses space and strikes the sun, and the sun erupts: a film for everyone online. A countdown of four Minecraft days begins (counted while anyone is online); radios fill with static, auroras and brownouts build, and when it hits the sun burns anything standing in the open | Sylar's final death | the end of the story so far |
 
 ### Why each beat follows the last

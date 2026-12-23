@@ -45,7 +45,7 @@ final class PortalArt {
             iris(c, eye.add(0, .13, 0), tint, .28F, alpha, c.time() * .025F);
             if (c.glow()) {
                 c.glow(eye, .45F, tint, alpha * .2F);
-                // The stored offering rests in the eye until the neighboring one answers it.
+                // The stored offering rests in the eye until the other sides answer it; then they all meet in the middle.
                 boolean opening = SetPieceClient.running(Piece.END_PORTAL_OPEN).stream().anyMatch(o -> o.origin().equals(a.origin()));
                 if (opening) stream(c, eye, a.origin(), tint, color, alpha * .75F, .06F);
             }
@@ -171,7 +171,6 @@ final class PortalArt {
         float progress = clamp(t / PortalGeometry.OPEN_TICKS, 0, 1);
         float spread = smooth(0, .85F, progress), fade = 1 - smooth(PortalGeometry.OPEN_TICKS, a.piece().ticks, t);
         Vec3 center = a.origin().add(0, .025, 0);
-        float[] first = rgb(MimicColors.color(a.seed() & 31)), second = rgb(MimicColors.color(a.seed() >>> 5 & 31));
         float half = .03F + 1.47F * spread;
         if (c.soft()) {
             // A bowed, square membrane reaches the exact portal cells; its center sags toward the other dimension.
@@ -182,8 +181,10 @@ final class PortalArt {
         if (!c.glow()) return;
         for (int i = 0; i < 4; i++) {
             Vec3 from = corner(center, i, half), to = corner(center, i + 1, half);
-            float[] tint = i % 2 == 0 ? first : second;
-            c.line(from, to, .095F, tint, fade * .15F, fade * .15F);
+            // Each edge in the colour of what was given on that side (corner i is where side i begins).
+            float[] tint = PortalGeometry.given(a.seed(), i) ? rgb(MimicColors.color(PortalGeometry.color(a.seed(), i))) : TEAL;
+            c.line(from, to, .095F, tint, fade * .3F, fade * .3F);
+            c.line(from, to, .045F, tint, fade * .55F, fade * .55F);
             c.line(from, to, .025F, TEAL, fade * .8F, fade * .8F);
             c.line(from, to, .007F, PALE, fade, fade);
         }

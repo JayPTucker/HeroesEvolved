@@ -121,7 +121,7 @@ bed beside you can be hers.
 | What did Sylar tell you? | **The dragon: every eclipse, he poured its light into it. His savings** |
 | Where do we go from here? | *"Forward or back?"*, with two replies of its own (below) |
 | ...Can we go back again? | Not with the sword. Only the dragon holds what he took |
-| ...How do we get to the End? | **The stronghold, twelve eyes, and the offering: two strong gifts on one edge at once, or one of you twice, quickly** |
+| ...How do we get to the End? | **The stronghold, twelve eyes, and the offering: four strong gifts, one on each side, and one of the four has to be whoever bends time** |
 | I need you to do something | Follow me, Wait here, Go home, This bed is yours (like Peter) |
 
 Before Sylar takes her, her note in Pod 14 and her log in the ruins follow the way back too: in a world that took Peter

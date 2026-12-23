@@ -1,4 +1,4 @@
-// Real ability-key holds, solo offerings and a visible co-op partner. Test driver never ships in the mod jar.
+// Real ability-key holds, four players on four sides, and what the ring says when it refuses. Test driver never ships in the mod jar.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {

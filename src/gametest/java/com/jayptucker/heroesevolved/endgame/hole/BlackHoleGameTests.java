@@ -118,6 +118,35 @@ public final class BlackHoleGameTests {
         h.succeed();
     }
 
+    /** One of those whose offerings opened the End, away when it took the others: it comes for them when they next join, once. */
+    @GameTest(template = "rewind_empty", batch = "hole_late", timeoutTicks = 200)
+    public static void whoeverOpenedTheEndAndWasAwayIsTakenWhenTheyJoin(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        var pact = com.jayptucker.heroesevolved.endportal.PortalPact.get(server);
+        ServerPlayer opener = EndBattleGameTests.player(h, 16), other = EndBattleGameTests.player(h, 16);
+        opener.setServerLevel(server.overworld());
+        other.setServerLevel(server.overworld());
+        com.jayptucker.heroesevolved.endportal.PortalPactLink.opened(server, opener);
+        BlackHole.login(new PlayerEvent.PlayerLoggedInEvent(opener));
+        BlackHole.open(end(h), new Vec3(.5, 90, .5), List.of());
+        h.startSequence()
+                .thenExecuteAfter(70, () -> h.assertTrue(!BlackHole.held(opener), "Joining before there was a hole means nothing"))
+                .thenExecute(() -> {
+                    BlackHole.login(new PlayerEvent.PlayerLoggedInEvent(opener));
+                    BlackHole.login(new PlayerEvent.PlayerLoggedInEvent(other));
+                    h.assertTrue(!BlackHole.held(opener), "They see where they are first");
+                })
+                .thenExecuteAfter(70, () -> {
+                    h.assertTrue(BlackHole.held(opener) && HoleData.get(server).held(opener.getUUID()).how().equals("late"), "It comes for the one who opened the End");
+                    h.assertTrue(!BlackHole.held(other), "And for nobody else");
+                    BlackHole.release(server, opener.getUUID());
+                    h.assertTrue(!BlackHole.owed(opener), "Let go by an admin, it doesn't come again");
+                    clean(h);
+                })
+                .thenSucceed();
+    }
+
     /** A world that won its End before part one: no flare countdown, and the hole over the island. Once. */
     @GameTest(template = "rewind_empty", batch = "hole_update", timeoutTicks = 100)
     public static void anOldWorldGetsTheHoleAndLosesItsFlare(GameTestHelper h) {

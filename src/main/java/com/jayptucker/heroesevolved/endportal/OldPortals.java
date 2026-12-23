@@ -37,7 +37,7 @@ import java.util.Set;
 /**
  * A world that had its End portal open before this version came to it has it shut, once: its players open it again, with
  * their powers, and see what it does to whoever is there ({@link Plunge}; the user, December 22, 2026). The eyes stay in
- * the frame, so all it takes is the two offerings. Each portal is shut the first time its chunk is loaded, never one the
+ * the frame, so all it takes is the offerings. Each portal is shut the first time its chunk is loaded, never one the
  * offerings opened, never in the End, and never in a world made on this version.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -136,9 +136,9 @@ public final class OldPortals extends SavedData {
             BlockPos at = center.offset(x, 0, z);
             if (level.getBlockState(at).is(Blocks.END_PORTAL)) level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
-        HeroesEvolved.LOGGER.info("The End portal at {} was open before this version: it is shut, and waits for two powers", center);
+        HeroesEvolved.LOGGER.info("The End portal at {} was open before this version: it is shut, and waits for its offerings", center);
         level.playSound(null, center, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.BLOCKS, 1, .5F);
-        for (ServerPlayer p : level.players()) if (p.blockPosition().closerThan(center, TOLD)) p.sendSystemMessage(Component.translatable("portal.heroesevolved.shut"));
+        for (ServerPlayer p : level.players()) if (p.blockPosition().closerThan(center, TOLD)) p.sendSystemMessage(Component.translatable("portal.heroesevolved.shut", PortalPact.get(level.getServer()).of()));
         return true;
     }
 }

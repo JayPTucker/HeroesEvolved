@@ -46,7 +46,7 @@ public final class StoryLead {
         switch (claire.stage()) {
             case FREED -> {
                 return "Claire told you how the End opens. Find the stronghold (throw an eye of ender and follow it) and fill its frame with twelve eyes; "
-                        + "then two strong gifts given side by side on one edge of the frame, or one gift twice before the frame forgets. The Dragon waits, fed on Eclipse light.";
+                        + com.jayptucker.heroesevolved.endportal.PortalPact.get(server).lead() + ". The Dragon waits, fed on Eclipse light.";
             }
             case CAGED -> {
                 var at = claire.breach();

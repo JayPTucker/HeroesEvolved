@@ -74,7 +74,7 @@ breach throws them out on the island, about thirty blocks from the middle. The D
 them and rears up over them with its wings wide. Then it brings its head down until its eyes are level with theirs, and
 speaks, in the dialogue box, the light in its hide rising with the words:
 
-> *Twelve eyes, and two hands to open them. I had begun to think nobody would come.*
+> *Twelve eyes, and hands enough to open them. I had begun to think nobody would come.*
 > *I was chained here before your kind had a word for the sky. I have had a long time to listen.*
 > *You want what is on the other side of me. Everyone does.*
 > *Come, then. Show me what you carried all this way.*

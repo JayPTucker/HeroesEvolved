@@ -1594,7 +1594,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 ## End portal offerings
 
 Power Level 16 or higher; begin with at least 95% stamina. One offering drains the entire remaining bar over 8 seconds, without rank, cost-scale or Supercharge discounts.
-Two touching frames need an offering each. A completed offering lasts 120 seconds, so a lone player can recover and charge the neighbor. Held recovery is stopped only while channeling.
+It takes 4 offerings, each from a different player on a side of the frame of their own, and one of them has to have Space-Time; an admin can ask for fewer. A completed offering lasts 120 seconds, so they needn't all be given at once. Held recovery is stopped only while channeling.
 See [the End portal](end-portal.md). These world-ritual values also generate `end_portal_ritual.json`.
 
 ## End battle grounding

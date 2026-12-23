@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.AbilityRegistry;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
+import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.energy.StaminaDrain;
@@ -58,10 +59,14 @@ public final class PortalRitualGameTests {
             WayBackData data = WayBackData.get(h.getLevel().getServer());
             storyWasDone = data.won() && com.jayptucker.heroesevolved.story.claire.ClaireData.get(h.getLevel().getServer()).freed();
             com.jayptucker.heroesevolved.story.claire.ClaireStory.storyDone(h.getLevel().getServer());
+            pact().defaults();
             for (BlockPos at : PortalGeometry.frames(center)) h.getLevel().setBlock(at,
                     Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(EndPortalFrameBlock.HAS_EYE, true)
                             .setValue(EndPortalFrameBlock.FACING, PortalGeometry.facing(at.subtract(center))), 3);
         }
+        PortalPact pact() { return PortalPact.get(h.getLevel().getServer()); }
+        /** One is enough, with any power (the tests that are about something else). */
+        void alone() { pact().needed(1); pact().time(false); }
         ServerPlayer player(int x, int z, ResourceLocation power, int level) {
             var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "portal-test"));
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
@@ -72,6 +77,7 @@ public final class PortalRitualGameTests {
                 @Override public void send(Packet<?> packet) {}
             };
             players.add(p);
+            EndPortalRitual.STAND_INS.add(p);
             power(p, power, level);
             stand(p, x, z);
             return p;
@@ -97,7 +103,10 @@ public final class PortalRitualGameTests {
                 WayBackData.get(h.getLevel().getServer()).reset();
                 com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(h.getLevel().getServer());
             }
+            pact().defaults();
+            EndPortalRitual.STAND_INS.removeAll(players);
             for (ServerPlayer p : players) {
+                pact().forget(p.getUUID());
                 EndPortalRitual.logout(new PlayerEvent.PlayerLoggedOutEvent(p));
                 StaminaDrain.forget(p); PlayerEnergyService.forget(p);
                 p.discard(); p.connection.getConnection().channel().close();
@@ -116,6 +125,14 @@ public final class PortalRitualGameTests {
     private static void start(Fixture f, ServerPlayer p) {
         f.h.assertTrue(AbilityUseService.activateKey(p, 1, false) == AbilityUseResult.SUCCESS, "The frame accepted the held ability key");
         f.h.assertTrue(EndPortalRitual.channeling(p), "A contextual ritual, not the regular power, started");
+    }
+    /** Refused, told why, and nothing spent. */
+    private static void refused(Fixture f, ServerPlayer p, String why) {
+        double before = PlayerEnergyService.getStamina(p);
+        f.h.assertTrue(EndPortalRitual.press(p, "key:1") == AbilityUseResult.CANNOT_USE && !EndPortalRitual.channeling(p), "The ring refuses: " + why);
+        f.h.assertTrue(PlayerEnergyService.getStamina(p) == before, "Refusing is free: " + why);
+        String said = EndPortalRitual.said(p);
+        f.h.assertTrue(said.contains(why), "It says why (" + why + "): " + said);
     }
     private static void done(Fixture f) { f.close(); f.h.succeed(); }
 
@@ -139,6 +156,7 @@ public final class PortalRitualGameTests {
     public static void theEndWaitsUntilSylarIsBeatenInTheWayBack(GameTestHelper h) {
         try (var f = new Fixture(h)) {
             var server = h.getLevel().getServer();
+            f.alone();
             var p = f.player(0, -2, ModAbilities.PYROKINESIS_ID, 16);
             WayBackData.get(server).reset();
             com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
@@ -166,6 +184,7 @@ public final class PortalRitualGameTests {
     @GameTest(template = "rewind_empty", batch = "portal.eligibility", timeoutTicks = 60)
     public static void levelFifteenIsTooEarlyAndEveryAwakenedPowerWorksAtSixteen(GameTestHelper h) {
         try (var f = new Fixture(h)) {
+            f.alone();
             var p = f.player(0, -2, ModAbilities.REGENERATION_ID, 15);
             double before = PlayerEnergyService.getStamina(p);
             h.assertTrue(AbilityUseService.activateKey(p, 1, true) == AbilityUseResult.CANNOT_USE, "Overexertion cannot bypass the level gate");
@@ -182,75 +201,184 @@ public final class PortalRitualGameTests {
         }
     }
 
-    @GameTest(template = "rewind_empty", batch = "portal.pair", timeoutTicks = 260)
-    public static void twoPeopleWithTheSameGiftEachPayTheirOwnWholeBar(GameTestHelper h) {
+    /** Everyone's own bar, whatever its size, on a side of their own; and the world remembers who they were. */
+    @GameTest(template = "rewind_empty", batch = "portal.four", timeoutTicks = 260)
+    public static void fourPeopleOnFourSidesEachPayTheirOwnWholeBar(GameTestHelper h) {
         var f = new Fixture(h);
         try {
             var a = f.player(0, -2, ModAbilities.REGENERATION_ID, 16);
-            var b = f.player(1, -2, ModAbilities.REGENERATION_ID, 20);
-            start(f, a); start(f, b);
+            var b = f.player(2, 1, ModAbilities.REGENERATION_ID, 20);
+            var c = f.player(-1, 2, ModAbilities.TELEPATHY_ID, 16);
+            var d = f.player(-2, 0, ModAbilities.TIME_MANIPULATION_ID, 17);
+            var four = List.of(a, b, c, d);
+            for (var p : four) start(f, p);
             later(f, 45, () -> {
                 h.assertTrue(PlayerEnergyService.getStamina(a) < PlayerEnergyService.getMaximumEnergy(a), "The first bar is draining");
                 h.assertTrue(PlayerEnergyService.currentRegeneration(a, h.getLevel().getGameTime()) == 0, "Recovery stays held during the offering");
                 h.assertTrue(!PortalGeometry.open(h.getLevel(), f.center), "Paid windup has not opened early");
             });
             later(f, PortalGeometry.CHANNEL_TICKS + 3, () -> {
-                h.assertTrue(PlayerEnergyService.getStamina(a) < 1e-5 && PlayerEnergyService.getStamina(b) < 1e-5,
-                        "Different maximum stamina pools both ended at zero");
-                h.assertTrue(!EndPortalRitual.channeling(a) && !EndPortalRitual.channeling(b), "Both channels released at completion");
-                h.assertTrue(EndPortalRitual.release(a, "key:1") && EndPortalRitual.release(b, "key:1"),
-                        "Completed offerings still consume their key-up instead of releasing a normal charged action");
+                for (var p : four) {
+                    h.assertTrue(PlayerEnergyService.getStamina(p) < 1e-5, "Different maximum stamina pools all ended at zero");
+                    h.assertTrue(!EndPortalRitual.channeling(p), "Every channel released at completion");
+                    h.assertTrue(EndPortalRitual.release(p, "key:1"), "Completed offerings still consume their key-up instead of releasing a normal charged action");
+                }
             });
-            later(f, PortalGeometry.CHANNEL_TICKS + PortalGeometry.OPEN_TICKS + 5, () -> { f.opened(); done(f); });
+            later(f, PortalGeometry.CHANNEL_TICKS + PortalGeometry.OPEN_TICKS + 5, () -> {
+                f.opened();
+                for (var p : four) h.assertTrue(f.pact().opened(p.getUUID()), "The world remembers who opened it");
+                done(f);
+            });
         } catch (RuntimeException | AssertionError failure) { f.close(); throw failure; }
     }
 
-    @GameTest(template = "rewind_empty", batch = "portal.solo", timeoutTicks = 440)
-    public static void aLoneTravelerCanRecoverAndChargeTheNeighbor(GameTestHelper h) {
+    /** One after another, while the eyes still remember the first. */
+    @GameTest(template = "rewind_empty", batch = "portal.turns", timeoutTicks = 440)
+    public static void theOfferingsNeedNotBeGivenTogether(GameTestHelper h) {
         var f = new Fixture(h);
         try {
-            var p = f.player(0, -2, ModAbilities.TELEPATHY_ID, 16);
-            start(f, p);
-            later(f, PortalGeometry.CHANNEL_TICKS + 3, () -> {
-                h.assertTrue(!PortalGeometry.open(h.getLevel(), f.center), "One offering is remembered, not mistaken for a pair");
-                h.assertTrue(PlayerEnergyService.currentRegeneration(p, h.getLevel().getGameTime()) > 0, "A solo player can recover normally");
-                for (int tick = 0; tick < 500; tick++) PlayerEnergyService.tick(p);
-                h.assertTrue(PlayerEnergyService.getStamina(p) >= PlayerEnergyService.getMaximumEnergy(p) * .95, "The shared stamina recovery replenished the bar");
-                f.stand(p, 1, -2);
-                start(f, p);
+            var a = f.player(0, -2, ModAbilities.PYROKINESIS_ID, 16);
+            var b = f.player(2, 0, ModAbilities.TIME_MANIPULATION_ID, 16);
+            var c = f.player(0, 2, ModAbilities.TELEPATHY_ID, 16);
+            var d = f.player(-2, 0, ModAbilities.CRYOKINESIS_ID, 16);
+            start(f, a); start(f, b); start(f, c);
+            later(f, PortalGeometry.CHANNEL_TICKS + PortalGeometry.OPEN_TICKS + 5, () -> {
+                h.assertTrue(!PortalGeometry.open(h.getLevel(), f.center), "Three offerings are remembered, and three are not enough");
+                h.assertTrue(PlayerEnergyService.currentRegeneration(a, h.getLevel().getGameTime()) > 0, "Whoever has given recovers normally");
+                start(f, d);
                 later(f, PortalGeometry.CHANNEL_TICKS + PortalGeometry.OPEN_TICKS + 5, () -> {
                     f.opened();
-                    h.assertTrue(PlayerEnergyService.getStamina(p) < 1e-5, "The second offering also emptied the lone player's bar");
-                    h.assertTrue(AbilityUseService.activateKey(p, 1, false) != AbilityUseResult.SUCCESS || !EndPortalRitual.channeling(p), "An open portal never charges again");
+                    h.assertTrue(AbilityUseService.activateKey(d, 1, false) != AbilityUseResult.SUCCESS || !EndPortalRitual.channeling(d), "An open portal never charges again");
                     done(f);
                 });
             });
         } catch (RuntimeException | AssertionError failure) { f.close(); throw failure; }
     }
 
-    @GameTest(template = "rewind_empty", batch = "portal.spacing", timeoutTicks = 260)
-    public static void oppositeFramesAndTwoPeopleOnOneEyeCannotOpenIt(GameTestHelper h) {
+    @GameTest(template = "rewind_empty", batch = "portal.few", timeoutTicks = 60)
+    public static void threeAreToldAFourthIsMissingBeforeAnyoneSpendsAnything(GameTestHelper h) {
+        try (var f = new Fixture(h)) {
+            var a = f.player(0, -2, ModAbilities.TIME_MANIPULATION_ID, 16);
+            refused(f, a, "alone");
+            f.player(2, 0, ModAbilities.TELEPATHY_ID, 16);
+            f.player(0, 2, ModAbilities.PYROKINESIS_ID, 16);
+            refused(f, a, "There are three");
+            var young = f.player(-2, 0, ModAbilities.CRYOKINESIS_ID, 15);
+            refused(f, a, "There are three");
+            f.power(young, ModAbilities.CRYOKINESIS_ID, 16);
+            start(f, a);
+            h.succeed();
+        }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "portal.time", timeoutTicks = 60)
+    public static void fourWithNobodyWhoBendsTimeAreRefusedAndTheLastPlaceIsKept(GameTestHelper h) {
+        try (var f = new Fixture(h)) {
+            var a = f.player(0, -2, ModAbilities.PYROKINESIS_ID, 16);
+            var b = f.player(2, 0, ModAbilities.TELEPATHY_ID, 16);
+            var c = f.player(0, 2, ModAbilities.ELECTROKINESIS_ID, 16);
+            var d = f.player(-2, 0, ModAbilities.CRYOKINESIS_ID, 16);
+            refused(f, a, "bend time has to stand here");
+            // A fifth, by the wall, has it: three may give, and the fourth place is that one's.
+            var t = f.player(4, 0, ModAbilities.TIME_MANIPULATION_ID, 16);
+            start(f, a); start(f, b); start(f, c);
+            refused(f, d, "One place is left");
+            f.stand(t, -2, 1);
+            start(f, t);
+            h.succeed();
+        }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "portal.sides", timeoutTicks = 260)
+    public static void nobodyFillsTwoSidesAndNoSideTakesTwo(GameTestHelper h) {
         var f = new Fixture(h);
         try {
+            f.pact().needed(2);
+            f.pact().time(false);
             var a = f.player(0, -2, ModAbilities.PYROKINESIS_ID, 16);
-            var b = f.player(0, 2, ModAbilities.ELECTROKINESIS_ID, 16);
-            var c = f.player(0, -2, ModAbilities.TELEPATHY_ID, 16);
-            start(f, a); start(f, b);
-            h.assertTrue(EndPortalRitual.press(c, "key:1") == AbilityUseResult.CANNOT_USE, "One eye cannot accept a second caster at the same time");
-            later(f, PortalGeometry.CHANNEL_TICKS + PortalGeometry.OPEN_TICKS + 5, () -> {
-                h.assertTrue(!PortalGeometry.open(h.getLevel(), f.center), "Opposite offerings do not meet");
+            var b = f.player(1, -2, ModAbilities.TELEPATHY_ID, 16);
+            start(f, a);
+            refused(f, b, "already has its offering");
+            later(f, PortalGeometry.CHANNEL_TICKS + 3, () -> {
+                refused(f, b, "already has its offering");
                 PlayerEnergyService.restore(a, 999);
-                h.assertTrue(EndPortalRitual.press(a, "key:1") == AbilityUseResult.CANNOT_USE, "A remembered eye cannot be counted twice");
-                h.assertTrue(!PortalGeometry.adjacent(f.center.offset(-1, 0, -2), f.center.offset(-2, 0, -1)), "Missing corners do not count as touching frames");
+                f.stand(a, 0, 2);
+                refused(f, a, "all it will take from you");
+                f.stand(b, 0, 2);
+                start(f, b);
                 done(f);
             });
         } catch (RuntimeException | AssertionError failure) { f.close(); throw failure; }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "portal.fade", timeoutTicks = 440)
+    public static void anOfferingLeftTooLongIsForgotten(GameTestHelper h) {
+        var f = new Fixture(h);
+        try {
+            f.pact().needed(2);
+            f.pact().time(false);
+            var a = f.player(0, -2, ModAbilities.PYROKINESIS_ID, 16);
+            var b = f.player(2, 0, ModAbilities.TELEPATHY_ID, 16);
+            start(f, a);
+            later(f, PortalGeometry.CHANNEL_TICKS + 3, () -> {
+                EndPortalRitual.age(h.getLevel(), f.center, PortalGeometry.MEMORY_TICKS);
+                start(f, b);
+                later(f, PortalGeometry.CHANNEL_TICKS + PortalGeometry.OPEN_TICKS + 5, () -> {
+                    h.assertTrue(!PortalGeometry.open(h.getLevel(), f.center), "The first was forgotten, so the second stands alone");
+                    PlayerEnergyService.restore(a, 999);
+                    start(f, a);
+                    done(f);
+                });
+            });
+        } catch (RuntimeException | AssertionError failure) { f.close(); throw failure; }
+    }
+
+    /** One opens it alone when an admin says one is enough. */
+    @GameTest(template = "rewind_empty", batch = "portal.one", timeoutTicks = 260)
+    public static void anAdminCanLetOneOpenItAlone(GameTestHelper h) {
+        var f = new Fixture(h);
+        try {
+            f.alone();
+            var p = f.player(0, -2, ModAbilities.TELEPATHY_ID, 16);
+            start(f, p);
+            later(f, PortalGeometry.CHANNEL_TICKS + PortalGeometry.OPEN_TICKS + 5, () -> { f.opened(); done(f); });
+        } catch (RuntimeException | AssertionError failure) { f.close(); throw failure; }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "portal.settings", timeoutTicks = 60)
+    public static void theConsoleSetsWhatItTakesAndTheWorldKeepsIt(GameTestHelper h) {
+        try (var f = new Fixture(h)) {
+            var server = h.getLevel().getServer();
+            var pact = f.pact();
+            h.assertTrue(pact.needed() == 4 && pact.time() && !pact.changed(), "Four, and one who bends time, unless told otherwise");
+            var row = AdminEvents.describe(server, null).stream().filter(e -> e.id().equals(AdminEvents.PORTAL)).findFirst().orElseThrow();
+            h.assertTrue(!row.active() && AdminEvents.setting(AdminEvents.PORTAL), "A settings row, at its defaults: " + row.status());
+            for (int n = 4; n >= 1; n--) {
+                AdminEvents.start(server, null, AdminEvents.PORTAL, 4 - n);
+                h.assertTrue(pact.needed() == n, "The button for " + n);
+                h.assertTrue(pact.met(n, true) && !pact.met(n - 1, true) && !pact.met(n, false), "It takes " + n + ", one of them with Space-Time");
+            }
+            AdminEvents.start(server, null, AdminEvents.PORTAL, 4);
+            h.assertTrue(!pact.time() && pact.met(1, false) && pact.changed(), "And Space-Time can be left out");
+            UUID giver = UUID.randomUUID();
+            pact.opened(java.util.Map.of(giver, "Morgan"));
+            var kept = PortalPact.load(pact.save(new net.minecraft.nbt.CompoundTag(), server.registryAccess()), server.registryAccess());
+            h.assertTrue(kept.needed() == 1 && !kept.time() && kept.opened(giver) && kept.names().contains("Morgan"), "All of it is saved with the world");
+            pact.forget(giver);
+            AdminEvents.cancel(server, null, AdminEvents.PORTAL);
+            h.assertTrue(pact.needed() == 4 && pact.time(), "Reset puts it back");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "heroesevolved portal needs 3");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "heroesevolved portal spacetime false");
+            h.assertTrue(pact.needed() == 3 && !pact.time(), "The command does the same");
+            h.succeed();
+        }
     }
 
     @GameTest(template = "rewind_empty", batch = "portal.release", timeoutTicks = 240)
     public static void onlyTheHeldKeyReleaseCancelsAndStopsPayment(GameTestHelper h) {
         var f = new Fixture(h);
         try {
+            f.alone();
             var p = f.player(0, -2, ModAbilities.PYROKINESIS_ID, 16);
             start(f, p);
             later(f, 30, () -> {
@@ -273,8 +401,9 @@ public final class PortalRitualGameTests {
         var f = new Fixture(h);
         try {
             var move = f.player(-1, -2, ModAbilities.PYROKINESIS_ID, 16);
-            var suppress = f.player(0, -2, ModAbilities.TELEPATHY_ID, 16);
-            var lose = f.player(1, -2, ModAbilities.REGENERATION_ID, 16);
+            var suppress = f.player(2, 0, ModAbilities.TELEPATHY_ID, 16);
+            var lose = f.player(0, 2, ModAbilities.REGENERATION_ID, 16);
+            f.alone();
             start(f, move); start(f, suppress); start(f, lose);
             later(f, 12, () -> {
                 f.stand(move, 0, 0);
@@ -295,8 +424,10 @@ public final class PortalRitualGameTests {
     public static void externallyEmptyingTheBarDoesNotCompleteAnOffering(GameTestHelper h) {
         var f = new Fixture(h);
         try {
+            f.pact().needed(2);
+            f.pact().time(false);
             var a = f.player(0, -2, ModAbilities.REGENERATION_ID, 16);
-            var b = f.player(1, -2, ModAbilities.TELEPATHY_ID, 16);
+            var b = f.player(2, 0, ModAbilities.TELEPATHY_ID, 16);
             start(f, a); start(f, b);
             later(f, 30, () -> PlayerEnergyService.drain(a, PlayerEnergyService.getStamina(a)));
             later(f, PortalGeometry.CHANNEL_TICKS + PortalGeometry.OPEN_TICKS + 5, () -> {
@@ -310,6 +441,7 @@ public final class PortalRitualGameTests {
     @GameTest(template = "rewind_empty", batch = "portal.blocked", timeoutTicks = 60)
     public static void anIncompleteOrObstructedPortalCannotTakeAnOffering(GameTestHelper h) {
         try (var f = new Fixture(h)) {
+            f.alone();
             var p = f.player(0, -2, ModAbilities.REGENERATION_ID, 16);
             h.getLevel().setBlock(f.center, Blocks.CHEST.defaultBlockState(), 3);
             h.assertTrue(EndPortalRitual.press(p, "key:1") == AbilityUseResult.CANNOT_USE, "An offering cannot erase the player's container");
@@ -326,6 +458,7 @@ public final class PortalRitualGameTests {
     public static void deathAndInsufficientStartingStaminaNeverProduceAnOffering(GameTestHelper h) {
         var f = new Fixture(h);
         try {
+            f.alone();
             var p = f.player(0, -2, ModAbilities.REGENERATION_ID, 16);
             PlayerEnergyService.drain(p, PlayerEnergyService.getStamina(p) * .1);
             double before = PlayerEnergyService.getStamina(p);
@@ -345,8 +478,10 @@ public final class PortalRitualGameTests {
     public static void anOpenedPortalSurvivesClearingAllSessionState(GameTestHelper h) {
         var f = new Fixture(h);
         try {
+            f.pact().needed(2);
+            f.pact().time(false);
             var a = f.player(0, -2, ModAbilities.PYROKINESIS_ID, 16);
-            var b = f.player(1, -2, ModAbilities.ELECTROKINESIS_ID, 16);
+            var b = f.player(0, 2, ModAbilities.ELECTROKINESIS_ID, 16);
             start(f, a); start(f, b);
             later(f, PortalGeometry.CHANNEL_TICKS + PortalGeometry.OPEN_TICKS + 5, () -> {
                 f.opened(); EndPortalRitual.clear(); f.opened();

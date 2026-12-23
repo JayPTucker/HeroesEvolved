@@ -58,7 +58,7 @@ import java.util.function.Consumer;
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class EndPortalPreview {
     private static final BlockPos CENTER = new BlockPos(150, -60, 150);
-    private static ServerPlayer partner;
+    private static final List<ServerPlayer> FRIENDS = new java.util.ArrayList<>();
     private static boolean started;
     private static int startup, age;
     private static String capture;
@@ -82,9 +82,9 @@ public final class EndPortalPreview {
         PlayerEnergyService.sendNow(p);
     }
 
-    private static void stand(ServerPlayer p, int x) {
+    private static void stand(ServerPlayer p, int x, int z) {
         var world = p.getServer().overworld();
-        Vec3 at = Vec3.atBottomCenterOf(CENTER.offset(x, 1, -2));
+        Vec3 at = Vec3.atBottomCenterOf(CENTER.offset(x, 1, z));
         Vec3 look = PortalGeometry.surface(CENTER).subtract(at.add(0, p.getEyeHeight(), 0));
         float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
@@ -95,11 +95,11 @@ public final class EndPortalPreview {
 
     private static void reset(ServerPlayer p, ResourceLocation power) {
         EndPortalRitual.clear();
-        if (partner != null) {
-            EndPortalRitual.cancel(partner);
-            partner.serverLevel().removePlayerImmediately(partner, Entity.RemovalReason.DISCARDED);
-            partner.connection.getConnection().channel().close(); partner = null;
+        for (ServerPlayer q : FRIENDS) {
+            q.serverLevel().removePlayerImmediately(q, Entity.RemovalReason.DISCARDED);
+            q.connection.getConnection().channel().close();
         }
+        FRIENDS.clear();
         var world = p.getServer().overworld();
         for (int x = -7; x <= 7; x++) for (int z = -7; z <= 7; z++) {
             world.setBlock(CENTER.offset(x, -1, z), (Math.abs(x) == 7 || Math.abs(z) == 7 ? Blocks.POLISHED_DEEPSLATE
@@ -109,23 +109,25 @@ public final class EndPortalPreview {
         for (BlockPos at : PortalGeometry.frames(CENTER)) world.setBlock(at, Blocks.END_PORTAL_FRAME.defaultBlockState()
                 .setValue(EndPortalFrameBlock.HAS_EYE, true).setValue(EndPortalFrameBlock.FACING, PortalGeometry.facing(at.subtract(CENTER))), 3);
         p.setGameMode(GameType.SURVIVAL); p.removeAllEffects(); p.setHealth(p.getMaxHealth());
-        power(p, power, 16); stand(p, 0);
+        power(p, power, 16); stand(p, 0, -2);
         EndPortalRitual.eyeInserted(world, CENTER.offset(0, 0, -2), p);
         Minecraft.getInstance().execute(SetPieceClient::clear);
     }
 
-    private static void partner(ServerPlayer p) {
-        var q = new FakePlayer(p.serverLevel(), new GameProfile(UUID.randomUUID(), "Morgan"));
+    private static void friend(ServerPlayer p, String name, ResourceLocation power, int x, int z) {
+        var q = new FakePlayer(p.serverLevel(), new GameProfile(UUID.randomUUID(), name));
         var connection = new Connection(PacketFlow.SERVERBOUND); new EmbeddedChannel(connection);
         q.connection = new ServerGamePacketListenerImpl(p.getServer(), connection, q, CommonListenerCookie.createInitial(q.getGameProfile(), false)) {
             @Override public boolean hasChannel(ResourceLocation id) { return true; }
             @Override public void send(Packet<?> packet) {}
         };
-        power(q, ModAbilities.ELECTROKINESIS_ID, 16); stand(q, 1);
+        power(q, power, 16); stand(q, x, z);
         p.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(q)));
         p.serverLevel().addNewPlayer(q);
-        partner = q;
+        FRIENDS.add(q);
     }
+    /** They all give. */
+    private static void give() { for (ServerPlayer q : FRIENDS) AbilityUseService.activateKey(q, 1, false); }
 
     private static void camera(double x, double y, double z) {
         var mc = Minecraft.getInstance(); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -174,31 +176,55 @@ public final class EndPortalPreview {
             case 145 -> capture = "01-dormant.png";
             case 150 -> ModKeyMappings.ABILITY_1.setDown(true);
             case 153 -> ModKeyMappings.ABILITY_1.setDown(false);
-            case 160 -> server(p -> { check(!EndPortalRitual.channeling(p), "level 15 refused"); power(p, ModAbilities.PYROKINESIS_ID, 16); partner(p); });
-            case 180 -> { ModKeyMappings.ABILITY_1.setDown(true); server(p -> AbilityUseService.activateKey(partner, 1, false)); }
-            case 215 -> { camera(4, 3.2, -5); capture = "02-paired-offerings-early.png"; }
-            case 250 -> { camera(-4, 2.7, -3); capture = "03-hands-and-streams.png"; }
-            case 285 -> { camera(5, 4, 4); capture = "04-paired-offerings-late.png"; }
-            case 300 -> { TempestCamera.fix(null, null); mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; }
-            case 307 -> capture = "05-first-person.png";
-            case 320 -> { mc.options.hideGui = false; capture = "06-stamina-draining.png"; }
-            case 335 -> { mc.options.hideGui = true; camera(5, 5, 4); }
-            case 355 -> capture = "07-opening-membrane.png";
-            case 365 -> capture = "08-opening-iris.png";
-            case 386 -> { ModKeyMappings.ABILITY_1.setDown(false); server(p -> check(PortalGeometry.open(p.serverLevel(), CENTER), "co-op opened")); }
-            case 395 -> capture = "09-portal-open.png";
-            case 420 -> server(p -> reset(p, ModAbilities.HYDROKINESIS_ID));
-            case 440 -> ModKeyMappings.ABILITY_1.setDown(true);
-            case 490 -> { camera(-3, 2.5, -4); capture = "10-solo-water-offering.png"; }
-            case 605 -> ModKeyMappings.ABILITY_1.setDown(false);
-            case 610 -> server(p -> { check(!PortalGeometry.open(p.serverLevel(), CENTER), "solo first offering waits"); p.serverLevel().setDayTime(18000); stand(p, 1); });
-            case 635 -> { camera(4, 3, -3); capture = "11-remembered-offering-night.png"; }
-            case 970 -> { ModKeyMappings.ABILITY_1.setDown(true); server(p -> check(PlayerEnergyService.getStamina(p) >= PlayerEnergyService.getMaximumEnergy(p) * .95, "solo recovered naturally")); }
-            case 1040 -> { camera(3, 3, -4); capture = "12-solo-second-offering.png"; }
-            case 1140 -> { camera(5, 5, 4); capture = "13-solo-convergence.png"; }
-            case 1185 -> { ModKeyMappings.ABILITY_1.setDown(false); server(p -> check(PortalGeometry.open(p.serverLevel(), CENTER), "solo opened")); }
-            case 1190 -> capture = "14-solo-portal-open.png";
-            case 1210 -> PreviewQuiet.quit();
+            case 160 -> server(p -> {
+                check(!EndPortalRitual.channeling(p), "level 15 refused");
+                power(p, ModAbilities.PYROKINESIS_ID, 16);
+                friend(p, "Morgan", ModAbilities.ELECTROKINESIS_ID, 2, 0);
+                friend(p, "Ash", ModAbilities.HYDROKINESIS_ID, 0, 2);
+            });
+            // Three of them: told a fourth is missing, and nothing spent.
+            case 172 -> { mc.options.hideGui = false; mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.FULL); mc.gui.getChat().clearMessages(true); ModKeyMappings.ABILITY_1.setDown(true); }
+            case 175 -> ModKeyMappings.ABILITY_1.setDown(false);
+            case 182 -> { capture = "02-three-are-refused.png"; server(p -> check(!EndPortalRitual.channeling(p) && PlayerEnergyService.getStamina(p) == PlayerEnergyService.getMaximumEnergy(p), "three refused for nothing")); }
+            case 186 -> server(p -> friend(p, "Robin", ModAbilities.CRYOKINESIS_ID, -2, 0));
+            case 188 -> { mc.gui.getChat().clearMessages(true); ModKeyMappings.ABILITY_1.setDown(true); }
+            case 191 -> ModKeyMappings.ABILITY_1.setDown(false);
+            case 198 -> { capture = "03-nobody-bends-time.png"; server(p -> { check(!EndPortalRitual.channeling(p), "four without Space-Time refused"); power(FRIENDS.getLast(), ModAbilities.TIME_MANIPULATION_ID, 16); }); }
+            case 202 -> { mc.options.hideGui = true; mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); }
+            case 210 -> { ModKeyMappings.ABILITY_1.setDown(true); server(p -> give()); }
+            case 245 -> { camera(4, 4.6, -5); capture = "04-four-offerings-early.png"; }
+            case 270 -> { camera(-4, 2.7, -3); capture = "05-hands-and-streams.png"; }
+            case 300 -> { camera(5, 6, 4); capture = "06-four-offerings-late.png"; }
+            case 315 -> { TempestCamera.fix(null, null); mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; }
+            case 322 -> capture = "07-first-person.png";
+            case 340 -> capture = "08-stamina-draining.png";
+            case 350 -> { mc.options.hideGui = true; camera(5, 6, 4); }
+            case 374 -> capture = "09-they-meet.png";
+            case 380 -> capture = "10-opening-membrane.png";
+            case 386 -> capture = "11-opening-iris.png";
+            case 392 -> capture = "12-opening-wider.png";
+            case 416 -> { ModKeyMappings.ABILITY_1.setDown(false); server(p -> check(PortalGeometry.open(p.serverLevel(), CENTER), "four opened it")); }
+            case 425 -> capture = "13-portal-open.png";
+            // One after another: three first, and the last while the eyes still remember them.
+            case 450 -> server(p -> {
+                reset(p, ModAbilities.HYDROKINESIS_ID);
+                p.serverLevel().setDayTime(18000);
+                friend(p, "Morgan", ModAbilities.TIME_MANIPULATION_ID, 2, 1);
+                friend(p, "Ash", ModAbilities.TELEPATHY_ID, -1, 2);
+                friend(p, "Robin", ModAbilities.REGENERATION_ID, -2, -1);
+            });
+            case 470 -> server(p -> give());
+            case 530 -> { camera(-3, 4.5, -5); capture = "14-three-give-first.png"; }
+            case 645 -> server(p -> check(!PortalGeometry.open(p.serverLevel(), CENTER), "three offerings wait for the fourth"));
+            case 655 -> { camera(4, 5, -4); capture = "15-remembered-offerings-night.png"; }
+            case 670 -> ModKeyMappings.ABILITY_1.setDown(true);
+            case 760 -> { camera(3, 3, -5); capture = "16-the-last-offering.png"; }
+            case 800 -> camera(0, 7, 5.5);
+            case 838 -> capture = "17-all-four-meet.png";
+            case 846 -> capture = "18-the-ring-bends.png";
+            case 880 -> { ModKeyMappings.ABILITY_1.setDown(false); server(p -> check(PortalGeometry.open(p.serverLevel(), CENTER), "the last one opened it")); }
+            case 885 -> capture = "19-portal-open-night.png";
+            case 905 -> PreviewQuiet.quit();
             default -> {}
         }
     }

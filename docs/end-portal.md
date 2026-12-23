@@ -1,4 +1,4 @@
-# The End portal: two offerings
+# The End portal: four offerings
 
 Twelve Eyes of Ender complete the frame, but the center stays dark. The eyes need the gift of an awakened person at
 **Power Level 16 or higher**. This is your Power Level, not your experience level.
@@ -16,13 +16,32 @@ Stand on a filled frame, look into the center, and **hold an ability key**. Any 
 power. The key channels into the eye instead of casting its usual move. Begin with at least 95% stamina. Over eight
 seconds your hands reach down toward the eye, your power streams into it, and your stamina drains completely.
 
-| Playing together | Playing alone |
-| --- | --- |
-| Two eligible players stand on touching frames along the same side and channel together. Each spends one bar. Their powers can be the same. | Charge one frame first. It remembers your offering for two minutes. Recover your stamina, then charge a touching frame on that same side. You spend two bars, one after the other. |
+## It takes four
 
-The remembered offering is a floating iris of light in your power's colour. It is a memory in the frame, not a second
-player, and works on both singleplayer worlds and servers. Opposite frames and frames across a corner cannot form a
-pair. Charging the same eye twice does not count.
+**Four players open the End, one on each side of the frame, and one of the four has to have Space-Time.** Each gives one
+offering and spends one bar. You can all give at once, or one after another: an eye remembers an offering for two minutes, as a
+floating iris of light in your power's colour. Which frame of your side you stand on doesn't matter, and two powers can be the
+same. Nobody can give twice, and a side that has its offering takes no second one.
+
+The ring says what is missing the moment you press the key, before anything is spent:
+
+| It says | What to do |
+| --- | --- |
+| *The eyes want four of you. There are three.* | It counts everyone who could give (Power Level 16 with their power awake) within 16 blocks of the portal and 9 above or below it, and whoever has given already. Bring the rest |
+| *Somebody who can bend time has to stand here.* | Nobody there has Space-Time. A copy or an echo of it doesn't count: it has to be their own |
+| *One place is left, and it is kept for somebody who can bend time.* | Three have given, and none of them has Space-Time. The last side is theirs |
+| *This side of the ring already has its offering.* | Stand on another side |
+| *You have given the ring all it will take from you.* | The other sides want somebody else |
+
+More than four can come: everyone in the room is taken when it opens. Peter and Claire don't count. **It is only asked at the
+ring.** Once the portal is open anyone can go through it, and nobody is sent back because a friend had to leave.
+
+**The four who opened it are remembered.** If one of them is offline when the black hole takes the others, it comes for them a
+few seconds after they next join, and they cross as everyone else did.
+
+Admins can ask for fewer (one to four), or for no Space-Time, from the console's **End portal: who it takes** row or with
+`/heroesevolved portal needs <1-4>` and `/heroesevolved portal spacetime <true|false>`; `portal status` says what it asks and who
+opened it, and `portal defaults` puts it back. It is saved with the world.
 
 Releasing the original key, stepping off the frame, looking away, losing your power, being suppressed, dying or
 leaving cancels an unfinished channel. Stamina already spent stays spent; a completed offering keeps its own timer.
@@ -36,8 +55,8 @@ unspool from the hands, collect in its floating iris, and send pulses around the
 curls, water flows in braided ribbons, pressure and sound travel in rings, and the quieter gifts weave fine strands
 of light. Each offering leaves a slowly turning, fading imprint above its eye.
 
-When two neighboring offerings meet, their threads cross the center. A dark membrane stretches between them, bends
-inward, and opens in a widening iris. Pale teal edges and violet depths settle into the familiar starry portal, with
+When the last side is given, the threads of all four meet in the center. A dark membrane stretches between them, each edge in
+the colour of what was given there, bends inward, and opens in a widening iris. Pale teal edges and violet depths settle into the familiar starry portal, with
 an ascending chime and the portal's opening sound. Then something under it takes hold of you.
 
 ## What takes you through
