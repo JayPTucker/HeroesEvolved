@@ -180,12 +180,14 @@ public final class InheritanceGifts {
      * takes the Catch, whose lane everyone can see. One of his own that somebody turned round is left to {@link #strikes}.
      */
     public static boolean turnsAside(ServerLevel level, Projectile shot, SylarEntity sylar) {
-        Inheritance f = EndBattle.sylarDuel(sylar);
-        if (f == null || f.level != level || !PowerWeapons.isBullet(shot) || shot.getOwner() == sylar) return false;
+        InheritanceCopies.Copy copy = EndBattle.copy(sylar);
+        Inheritance f = copy != null ? copy.f : EndBattle.sylarDuel(sylar);
+        if (f == null || f.level != level || !PowerWeapons.isBullet(shot) || shot.getOwner() == sylar || shot.getOwner() == f.sylar) return false;
         Round known = f.rounds.get(shot);
         if (known != null) return !known.gone;
         // A round that found him open quiets his gifts, but not this: one lucky shot would let in every one after it.
-        if (open(f) || Dampening.dampenedPastRounds(sylar)) return false;
+        // (A copy of him has his claws, and nobody ever finds it open.)
+        if (copy == null && open(f) || Dampening.dampenedPastRounds(sylar)) return false;
         Vec3 way = shot.getDeltaMovement().normalize();
         Vec3 at = sylar.getBoundingBox().inflate(0.25).clip(shot.position(), shot.position().add(shot.getDeltaMovement())).orElse(shot.position());
         // A stream of them throws one spray of sparks every other tick, not one each.
@@ -194,7 +196,7 @@ public final class InheritanceGifts {
             SetPiecePayload.sendSeeded(level, Piece.INHERIT_CLASH, at, at.add(way), 0.7F, null, 0, 0);
             f.sound(at, SoundEvents.SHIELD_BLOCK, 0.7F, 1.6F);
         }
-        sylar.stopped(shot.getOwner());
+        f.sylar.stopped(shot.getOwner());
         shot.discard();
         return true;
     }
@@ -503,7 +505,8 @@ public final class InheritanceGifts {
     static void tickOtherHand(Inheritance f) {
         if (f.ticks < f.otherHandAt) return;
         List<ServerPlayer> fighters = f.fighters();
-        if (fighters.size() < 2 || !handFree(f)) { f.otherHandAt = f.ticks + 5; return; }
+        // (While there is more of him, they see to the others.)
+        if (fighters.size() < 2 || !f.copies.isEmpty() || !handFree(f)) { f.otherHandAt = f.ticks + 5; return; }
         ServerPlayer on = f.casting != null && f.focus != null ? f.focus : f.nearest(), t = null;
         for (ServerPlayer p : fighters)
             if (p != on && f.neglected(p) >= OTHER_HAND_SPARES && (t == null || f.neglected(p) > f.neglected(t)) && p.distanceTo(f.body) <= OTHER_HAND_REACH

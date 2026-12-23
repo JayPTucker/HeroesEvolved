@@ -107,15 +107,17 @@ public final class Dragonskin extends RenderLayer<SylarEntity, PlayerModel<Sylar
         // His last hit: all of it burns off him as the film of it begins (endgame/LastCut).
         float gone = !echo && view.stage() == EndBattle.VICTORY ? Mth.clamp(EndClientState.age(partial) / 9, 0, 1) : 0;
         if (gone >= 1) { WORN.remove(body.getId()); return; }
-        InheritanceView duel = echo ? InheritanceView.EMPTY : view.duel();
+        // (A copy of him has all of it but the light: that is how he is told from them.)
+        boolean copy = body.copy();
+        InheritanceView duel = echo || copy ? InheritanceView.EMPTY : view.duel();
         int phase = body.phase();
         Worn w = WORN.computeIfAbsent(body.getId(), id -> new Worn());
         float now = body.tickCount + partial, dt = w.last < 0 ? 0 : Mth.clamp(now - w.last, 0, 5);
         w.last = now;
-        boolean winged = echo ? phase >= 2 : duel.has(InheritanceView.WINGED);
+        boolean winged = echo || copy ? phase >= 2 : duel.has(InheritanceView.WINGED);
         if (w.fresh) {
             // Someone arriving late, or his echo, finds it already grown; the first of him grows it as he starts.
-            boolean late = echo || EndClientState.age(partial) > 40;
+            boolean late = echo || copy || EndClientState.age(partial) > 40;
             w.fresh = false;
             w.claws = late ? 1 : 0; w.wings = late && winged ? 1 : 0; w.horns = late && phase >= 2 ? phase - 1 : 0; w.hide = late ? phase - 1 : 0;
             w.yaw = body.yBodyRot;
@@ -135,7 +137,7 @@ public final class Dragonskin extends RenderLayer<SylarEntity, PlayerModel<Sylar
         float near = SwordMotion.near(doing, windup, t);
         // What his light is doing: a slow pulse, brighter as a blow comes, almost out when he is down.
         boolean down = duel.has(InheritanceView.DOWN);
-        float beat = .5F + .5F * Mth.sin(now * (phase == 3 ? .24F : .15F)), lit = (down ? .22F : .52F + .16F * phase + .16F * beat + .6F * near) * (1 - gone);
+        float beat = .5F + .5F * Mth.sin(now * (phase == 3 ? .24F : .15F)), lit = (down ? .22F : .52F + .16F * phase + .16F * beat + .6F * near) * (1 - gone) * (copy ? 0 : 1);
 
         MultiBufferSource out = echo ? Likeness.faded(buffers, ECHO, ECHO_TINT) : buffers;
         int overlay = echo ? OverlayTexture.NO_OVERLAY : LivingEntityRenderer.getOverlayCoords(body, 0);

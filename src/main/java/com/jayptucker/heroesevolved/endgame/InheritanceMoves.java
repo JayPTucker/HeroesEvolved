@@ -701,7 +701,7 @@ final class InheritanceMoves {
     // ------------------------------------------------------------------
 
     static final List<Move> ALL = List.of(TALONS, FLAY, POUNCE, TAIL, SCISSORS, REND_MOVE, THROAT, SECOND_MOVE, HAUL_MOVE, STOOP, BREATH_MOVE, COCOON_MOVE, TOWERFALL, ENDINGS_MOVE,
-            InheritanceGifts.CATCH, InheritanceGifts.HURL_MOVE, InheritanceGifts.SIPHON_MOVE);
+            InheritanceGifts.CATCH, InheritanceGifts.HURL_MOVE, InheritanceGifts.SIPHON_MOVE, InheritanceCopies.SPLIT_MOVE);
 
     static @Nullable Move byId(String id) { for (Move m : ALL) if (m.id().equals(id)) return m; return null; }
 

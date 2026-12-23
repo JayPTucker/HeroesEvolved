@@ -1078,7 +1078,11 @@ public enum Piece {
     // SIGNAL_BREAK: it bursts, hangs and opens; SIGNAL_BREACH: standing open, re-sent every ten ticks; SIGNAL_SHUT: its glass
     // flies home and the second ends. SIGNAL_THREAD: from whoever held that second (bound to them) to its middle, seed its age.
     SIGNAL_CRACK(16), SIGNAL_BREAK(com.jayptucker.heroesevolved.story.claire.SignalGeometry.OPEN + 14), SIGNAL_BREACH(16),
-    SIGNAL_SHUT(com.jayptucker.heroesevolved.story.claire.SignalGeometry.GONE + 16), SIGNAL_THREAD(14);
+    SIGNAL_SHUT(com.jayptucker.heroesevolved.story.claire.SignalGeometry.GONE + 16), SIGNAL_THREAD(14),
+    // Sylar in the End, more than one of him (endgame/InheritanceCopies, drawn by InheritanceArt), seed what it is: 0 the place one
+    // is about to step out to (bound to him, scale how long until it does), 1 it comes out of him, from origin to target (bound to it),
+    // 2 it is broken, and what that costs him runs home (origin its chest, target his), 3 it goes back into him, from origin to target (neither bound).
+    INHERIT_COPY(60);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

@@ -129,10 +129,12 @@ public final class EndBattle {
         if(current!=null&&current.dragon==dragon&&current.seal!=null)current.seal.answered(player,key);
     }
     /** What an aimed power can answer about Sylar now: his wings shut round him, or him out of reach. */
-    public static com.jayptucker.heroesevolved.combat.BossLocks.Lock sylarLock(SylarEntity sylar){Inheritance duel=sylarDuel(sylar);return duel==null?null:duel.lock();}
-    public static void sylarAnswered(SylarEntity sylar,ServerPlayer player,com.jayptucker.heroesevolved.combat.BossLocks.Key key){Inheritance duel=sylarDuel(sylar);if(duel!=null)duel.answered(player,key);}
+    public static com.jayptucker.heroesevolved.combat.BossLocks.Lock sylarLock(SylarEntity sylar){if(copy(sylar)!=null)return com.jayptucker.heroesevolved.combat.BossLocks.Lock.SHIELD;Inheritance duel=sylarDuel(sylar);return duel==null?null:duel.lock();}
+    public static void sylarAnswered(SylarEntity sylar,ServerPlayer player,com.jayptucker.heroesevolved.combat.BossLocks.Key key){InheritanceCopies.Copy copy=copy(sylar);if(copy!=null){InheritanceCopies.answered(copy,player,key);return;}Inheritance duel=sylarDuel(sylar);if(duel!=null)duel.answered(player,key);}
     /** His fight, if {@code sylar} is the one fighting it (not a second of him it left behind). */
     public static Inheritance duelIn(ServerLevel level){return current!=null&&current.level==level&&current.stage==SYLAR?current.duel:null;}
+    /** The hand-to-hand fight {@code body} is in: his, or one of his copies'. */
+    public static com.jayptucker.heroesevolved.combat.duel.Duel duelOf(SylarEntity body){InheritanceCopies.Copy copy=copy(body);return copy!=null?copy:sylarDuel(body);}
     public static Inheritance sylarDuel(SylarEntity sylar){return current!=null&&current.sylar==sylar?current.duel:null;}
     /** The stones he has torn off the towers and not yet dropped: a power can turn one round (combat/BossLocks). */
     public static List<com.jayptucker.heroesevolved.combat.BossLocks.Lockable> lockables(ServerLevel level,AABB box){
@@ -146,7 +148,12 @@ public final class EndBattle {
     static boolean reallyHurt(EnderDragon dragon,DamageSource source,float amount){
         rawDragon=true;try{return ((EndDragonAccess)dragon).heroes$reallyHurt(source,amount);}finally{rawDragon=false;}
     }
-    public static boolean sylarHit(SylarEntity sylar,DamageSource source,float incoming){return current!=null&&current.sylar==sylar&&current.hit(sylar,source,incoming,false);}
+    public static boolean sylarHit(SylarEntity sylar,DamageSource source,float incoming){
+        InheritanceCopies.Copy copy=copy(sylar);if(copy!=null)return InheritanceCopies.hit(copy,source,incoming);
+        return current!=null&&current.sylar==sylar&&current.hit(sylar,source,incoming,false);
+    }
+    /** The copy of him that stands in {@code body} (InheritanceCopies), or null for him himself. */
+    static InheritanceCopies.Copy copy(SylarEntity body){return current==null||current.duel==null||!body.copy()?null:InheritanceCopies.of(current.duel,body);}
     public static boolean interference(ServerPlayer p){return current!=null&&current.level==p.level()&&current.suppressed.getOrDefault(p.getUUID(),-1000)>current.clock;}
     public static String mindLine(){return current==null?"An immense, borrowed silence.":current.stage==SYLAR&&current.duel!=null?current.duel.mind():"He is watching how you move. His next pattern is fixed before it lands.";}
     /**

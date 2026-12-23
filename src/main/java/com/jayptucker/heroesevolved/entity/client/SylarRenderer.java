@@ -223,7 +223,7 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
     @Override public void render(SylarEntity entity, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         boolean end = entity.inheritance() && (entity.again() || EndClientState.view().stage() == EndBattle.SYLAR);
         echo = end && entity.again();
-        if (end && !echo) {
+        if (end && !echo && !entity.copy()) {
             InheritanceView duel = EndClientState.view().duel();
             if (GhostDragon.here(duel)) GhostDragon.draw(entity, duel, partial, pose, buffers); else GhostDragon.gone();
         }

@@ -151,6 +151,9 @@ public final class Inheritance extends Duel {
     private final Map<UUID, Integer> wentFor = new HashMap<>();
     private final Set<UUID> strung = new HashSet<>();
     int otherHandAt = 160, handful;
+    /** More of him, while they are out, and how many of this splitting have gone back into him whole (InheritanceCopies). */
+    final List<InheritanceCopies.Copy> copies = new ArrayList<>();
+    int cameHome;
     /** When the last bullet broke on him (InheritanceGifts.turnsAside), so a stream of them draws one spray at a time. */
     int turnedAt = -1000;
     int stoneSeed;
@@ -305,7 +308,7 @@ public final class Inheritance extends Duel {
     @Override protected void drawCut(Cut cut) { blow(cut, mark, facing, laneEnd, sylar, false); }
 
     /** The ground opens where {@code cut} is going to land, and whoever watches for marks is told. */
-    private void warn(Cut cut, Vec3 at, Vec3 way, Vec3 end, SylarEntity by, boolean echo) {
+    void warn(Cut cut, Vec3 at, Vec3 way, Vec3 end, SylarEntity by, boolean echo) {
         SetPiecePayload.sendSeeded(level, Piece.INHERIT_MARK, at, end(cut, at, way, end), size(cut), by, 0, seed(cut, cut.windup(), echo));
         switch (cut.shape()) {
             case LANE, DASH -> Telegraphs.lane(level, at, end, cut.width(), cut.windup());
@@ -321,7 +324,7 @@ public final class Inheritance extends Duel {
         }
     }
 
-    private void blow(Cut cut, Vec3 at, Vec3 way, Vec3 end, SylarEntity by, boolean echo) {
+    void blow(Cut cut, Vec3 at, Vec3 way, Vec3 end, SylarEntity by, boolean echo) {
         SetPiecePayload.sendSeeded(level, Piece.INHERIT_BLOW, at, end(cut, at, way, end), size(cut), by, 0, seed(cut, cut.swing().ordinal(), echo));
         float pitch = echo ? 1.5F : 1;
         Vec3 mid = at.add(way.scale(Math.min(3, cut.reach() / 2))).add(0, 1, 0);
@@ -450,6 +453,7 @@ public final class Inheritance extends Duel {
         tickEcho();
         tickGhost();
         kept();
+        InheritanceCopies.tick(this);
         InheritanceGifts.tickOtherHand(this);
         if (changing >= 0) { change(); return; }
         if (undoing >= 0) { undo(); return; }
@@ -605,6 +609,7 @@ public final class Inheritance extends Duel {
     /** Down on one knee for {@code open} ticks, whatever he was doing put away. {@code how}: 0 worn through, 1 caught, 2 chained, 3 out of breath. */
     void down(int open, int how) {
         cancel();
+        InheritanceCopies.gone(this);
         clearWorks();
         broken = open;
         stance = 1;
@@ -722,7 +727,7 @@ public final class Inheritance extends Duel {
     /** A string begins: what he is about to do is what he may do twice. */
     void newString() { making.clear(); }
 
-    private boolean echoDue() { return echo == null && ticks >= echoAt && making.size() >= 2 && !dampened() && ending < 0; }
+    private boolean echoDue() { return echo == null && copies.isEmpty() && ticks >= echoAt && making.size() >= 2 && !dampened() && ending < 0; }
 
     private void startEcho() {
         SylarEntity past = ModEntities.SYLAR.get().create(level);
@@ -861,6 +866,7 @@ public final class Inheritance extends Duel {
     /** The next part of the Dragon comes out of him ({@code e.phase} is already the new one). */
     void nextPhase() {
         cancel();
+        InheritanceCopies.gone(this);
         clearWorks();
         endEcho();
         broken = 0;
@@ -1032,6 +1038,7 @@ public final class Inheritance extends Duel {
     /** The end of him, or of the attempt: nothing of his is left but his body, as the ending wants it. */
     void end() {
         cancel();
+        InheritanceCopies.gone(this);
         clearWorks();
         endEcho();
         ghost = null;
@@ -1070,6 +1077,7 @@ public final class Inheritance extends Duel {
         if (ending >= 0) return "Every ending at once. He can only end what he can see.";
         if (undoing >= 0) return "He is going back to where he stood a moment ago. Be there first.";
         if (held != null) return "He has someone by the throat, and he isn't watching anyone else.";
+        if (!copies.isEmpty()) return "One mind, in all of those bodies. Only one of them has any light in it.";
         if (e.phase == 3) return "It is all the way out of him now. It does what he does, a moment after.";
         return e.phase == 2 ? "The wings are his favourite part. He never learned what to do about someone standing close." : "He is waiting for you to flinch. The last blow always comes late.";
     }
@@ -1104,6 +1112,7 @@ public final class Inheritance extends Duel {
                 : held != null ? "holding " + held.getScoreboardName() : cocoon >= 0 ? String.format(java.util.Locale.ROOT, "in his wings (%.0f%% broken)", shell * 100)
                 : aloft >= 0 ? String.format(java.util.Locale.ROOT, "in the air (%.0f%% dragged down)", drag * 100) : ending >= 0 ? "All the Endings (" + ending + " / " + ENDINGS + ")"
                 : casting != null ? casting.id() : recover > 0 ? "out of breath" : "circling";
+        if (!copies.isEmpty()) doing += "; " + copies.size() + (copies.size() == 1 ? " copy" : " copies") + " of him out (" + InheritanceCopies.status(this) + ")";
         return doing + String.format(java.util.Locale.ROOT, "; guard %.0f%% worn, broken %d times; %d fallen stones; his blows x%.2f", stance * 100, breaks, piles.size(), strength());
     }
 

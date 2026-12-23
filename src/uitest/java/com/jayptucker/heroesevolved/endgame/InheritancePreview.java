@@ -84,9 +84,14 @@ public final class InheritancePreview {
             move("hurl", 1, 11, MID, 5, 12, 20, 25, 28, 32, 36, 45, 63, 70),
             new Shot("hurled", 1, 11, MID, (e, f, p) -> InheritanceMoves.begin(f, p, InheritanceMoves.byId("hurl")), 24, 27, 31, 34, 38),
             new Shot("siphon", 1, 6, MID, (e, f, p) -> { charge = 100_000; InheritanceMoves.begin(f, p, InheritanceMoves.byId("siphon")); }, 8, 18, 28, 31, 33, 38, 46, 52, 58, 66, 90),
+            // Three friends in the fight with the player: he splits, they step out, they fight, one is broken, and the rest go home.
+            new Shot("copies", 1, 7, new Cam(12.5, 4.6, 2.4, 1.2), (e, f, p) -> { friends(e, p); e.still(false); f.ticks = Math.max(f.ticks, InheritanceGeometry.COPIES_FROM); InheritanceMoves.begin(f, p, InheritanceMoves.byId("copies")); },
+                    8, 20, 32, 36, 40, 46, 54, 70, 82, 90, 100, 121, 124, 130, 136, 151, 154, 158, 164),
+            new Shot("hand", 1, 5, new Cam(12.5, 4.6, 2.4, 1.2), (e, f, p) -> { friends(e, p); e.still(false); f.otherHandAt = 0; f.ready.put("copies", f.ticks + 9999); InheritanceMoves.begin(f, p, InheritanceMoves.TALONS); }, 8, 20, 30, 34, 38, 44, 60, 80),
             new Shot("altar", 1, 5, WIDE, (e, f, p) -> e.overloaded(0, p), 6, 16, 40),
             new Shot("change2", 2, 7, NEAR, null, 14, 26, 31, 35, 44, 60),
             new Shot("wings", 2, 5, MID, (e, f, p) -> {}, 20),
+            new Shot("copies2", 2, 7, new Cam(13.5, 5.2, 2.4, 1.2), (e, f, p) -> { friends(e, p); e.still(false); f.ticks = Math.max(f.ticks, InheritanceGeometry.COPIES_FROM); InheritanceMoves.begin(f, p, InheritanceMoves.byId("copies")); }, 24, 34, 38, 44, 52, 66, 80, 95),
             move("scissors", 2, 5.5, MID, 12, 22, 25, 28, 38, 42),
             move("stoop", 2, 9, WIDE, 8, 20, 34, 48, 61, 64, 68, 74),
             move("breath", 2, 8, MID, 14, 26, 34, 48, 62, 76, 110),
@@ -183,12 +188,53 @@ public final class InheritancePreview {
             if (s.start != null) s.start.run(e, e.duel, p);
             else { e.sylar.setHealth(e.sylar.getMaxHealth() * (s.phase == 2 ? .6F : .3F)); e.phaseChange(); }
         });
+        if (s.id.equals("copies") && clock == 6 + 120) server(p -> { var e = EndBattle.current(); if (!e.duel.copies.isEmpty()) InheritanceCopies.shatter(e.duel.copies.getFirst(), true); });
+        if (s.id.equals("copies") && clock == 6 + 150) server(p -> { for (var c : List.copyOf(EndBattle.current().duel.copies)) c.home(); });
+        if ((s.id.startsWith("copies") || s.id.equals("hand")) && clock > 6) server(p -> keep(EndBattle.current()));
         if (s.id.equals("returned") && clock == 6 + 26) server(p -> { var f = EndBattle.current().duel; for (var stone : List.copyOf(f.stones)) f.turnStone(stone, p, 1); });
         if (s.id.equals("hurled") && clock == 6 + 26) server(p -> { var f = EndBattle.current().duel; for (var rock : List.copyOf(f.rocks)) InheritanceGifts.turn(f, rock, p, 1); });
         if ((s.id.equals("catch") || s.id.equals("bullets") || s.id.equals("siphon")) && clock == last + 5) server(p -> PreviewQuiet.report("INHERIT_" + s.id + " health " + p.getHealth() + " charge " + charge + " " + EndBattle.sylarStatus()));
         if (s.id.equals("stance") && clock == 6) server(p -> EndBattle.current().duel.wear(.5F));
         for (int at : s.at) if (clock == 6 + at) capture = String.format("%02d-%s-p%d-%03d.png", shot, s.id, s.phase, at);
         if (clock % 5 == 0) server(p -> { if (clock < 8 || !s.id.equals("catch") && !s.id.equals("bullets")) p.setHealth(p.getMaxHealth()); p.clearFire(); aside(p); });
+    }
+
+    /** Three others in the fight, wherever a photograph wants a party; they stand where they are put. */
+    private static final List<ServerPlayer> FRIENDS = new ArrayList<>();
+    private static final double[][] PLACES = {{-5, 4}, {5.5, 5}, {1, -6.5}};
+    private static Vec3 place(EndBattle.Encounter e, int i) {
+        Vec3 at = STAGE.add(OUT.scale(PLACES[i][1])).add(IN.scale(PLACES[i][0]));
+        return new Vec3(at.x, e.duel.stand(at.x, e.data.floor + 14, at.z), at.z);
+    }
+    private static void friends(EndBattle.Encounter e, ServerPlayer p) {
+        for (int i = FRIENDS.size(); i < 3; i++) {
+            var q = new net.neoforged.neoforge.common.util.FakePlayer(e.level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(("friend" + i).getBytes()), List.of("Ada", "Ben", "Cam").get(i)));
+            q.setGameMode(GameType.SURVIVAL);
+            q.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.PYROKINESIS_ID));
+            PlayerProgressionService.setPowerLevel(q, 20);
+            q.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400);
+            q.setHealth(400);
+            q.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));
+            q.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+            q.setPos(place(e, i));
+            p.connection.send(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(q)));
+            e.level.addNewPlayer(q);
+            FRIENDS.add(q);
+        }
+        for (ServerPlayer q : FRIENDS) e.join(q);
+        charge = 100_000;
+        keep(e);
+    }
+    private static void keep(EndBattle.Encounter e) {
+        for (int i = 0; i < FRIENDS.size(); i++) {
+            ServerPlayer q = FRIENDS.get(i);
+            Vec3 at = place(e, i), way = e.sylar.position().subtract(at);
+            if (q.position().distanceTo(at) > 1.5) q.teleportTo(at.x, at.y, at.z);
+            q.setPos(at);
+            float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
+            q.setYRot(yaw); q.setYHeadRot(yaw); q.yBodyRot = yaw;
+            q.setHealth(q.getMaxHealth());
+        }
     }
 
     /** What a suit in a mod like Mekanism would answer with: the iron chestplate worn here holds this much. */

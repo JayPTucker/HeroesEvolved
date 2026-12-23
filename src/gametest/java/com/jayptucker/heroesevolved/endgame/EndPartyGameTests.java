@@ -216,7 +216,9 @@ public final class EndPartyGameTests {
         try (var in = EndPartyGameTests.class.getResourceAsStream("/assets/heroesevolved/lang/en_us.json")) {
             h.assertTrue(in != null, "The texts are on the path");
             var texts = com.google.gson.JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
-            for (String key : List.of("seal.suit", "seal.scatter", "suit.flat", "sylar.suit", "sylar.warn.other_hand")) h.assertTrue(texts.has("endgame.heroesevolved." + key), key + " is written");
+            for (String key : List.of("seal.suit", "seal.scatter", "suit.flat", "sylar.suit", "sylar.warn.other_hand", "sylar.warn.copies", "sylar.warn.copies_out", "sylar.say.copies", "sylar.say.copies_broken")) h.assertTrue(texts.has("endgame.heroesevolved." + key), key + " is written");
+            // A warning is one line across the middle of the screen: past this it runs off both sides.
+            for (var text : texts.entrySet()) if (text.getKey().startsWith("endgame.heroesevolved.sylar.warn.")) h.assertTrue(text.getValue().getAsString().length() <= 95, text.getKey() + " fits on the screen (" + text.getValue().getAsString().length() + ")");
             for (String key : List.of("seal.suit", "seal.scatter", "suit.flat")) {
                 String said = texts.get("endgame.heroesevolved." + key).getAsString();
                 h.assertTrue(!said.contains("Sylar") && !said.matches("(?i).*\\b(he|his|him)\\b.*"), "What players read while it is still the Dragon gives nobody away: " + said);
@@ -322,6 +324,148 @@ public final class EndPartyGameTests {
                 both = one.getHealth() < one.getMaxHealth() && two.getHealth() < two.getMaxHealth();
             }
             h.assertTrue(both, "Phase " + e.phase + ": one string reaches both of them");
+        });
+    }
+
+    // ------------------------------------------------------------------ more of him
+
+    /** Everyone stands where they were, in good health. */
+    private static void hold(EndBattle.Encounter e, List<ServerPlayer> party) {
+        for (int i = 0; i < party.size(); i++) { EndBattleGameTests.stand(e, party.get(i), SPOTS[i][0], SPOTS[i][1]); heal(party.get(i)); party.get(i).removeAllEffects(); }
+    }
+    private static void split(GameTestHelper h, EndBattle.Encounter e, ServerPlayer at) {
+        e.duel.ticks = Math.max(e.duel.ticks, InheritanceGeometry.COPIES_FROM);
+        e.duel.recover = 0;
+        h.assertTrue(InheritanceMoves.begin(e.duel, at, InheritanceMoves.byId("copies")), "He begins to split");
+    }
+    private static List<com.jayptucker.heroesevolved.story.sylar.SylarEntity> bodies(EndBattle.Encounter e) {
+        return e.level.getEntitiesOfClass(com.jayptucker.heroesevolved.story.sylar.SylarEntity.class, e.sylar.getBoundingBox().inflate(80), body -> body != e.sylar && !body.isRemoved());
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endparty_20", timeoutTicks = 200)
+    public static void oneOfHimStepsOutForEachOfTheOthers(GameTestHelper h) {
+        for (int phase = 1; phase <= 3; phase++) party(h, 4, true, phase, (e, party) -> {
+            split(h, e, party.getFirst());
+            h.assertTrue(e.duel.copies.isEmpty(), "Nobody is out before the marks have been seen");
+            quietly(e, InheritanceGeometry.SPLIT + InheritanceGeometry.STEPS_OUT + 1);
+            int wanted = e.phase == 1 ? 2 : 3;
+            h.assertTrue(e.duel.copies.size() == wanted && bodies(e).size() == wanted, "Phase " + e.phase + ": " + wanted + " of him step out (" + e.duel.copies.size() + ")");
+            Set<ServerPlayer> preys = new HashSet<>();
+            for (var copy : e.duel.copies) { preys.add(copy.prey); h.assertTrue(copy.self.copy() && !copy.self.fighting() && copy.self.duel() == copy, "Each is a copy, with a fight of its own"); }
+            h.assertTrue(preys.size() == wanted && !preys.contains(party.getFirst()), "each for somebody else, and none for the one he is on himself");
+        });
+        party(h, 1, true, 3, (e, party) -> {
+            split(h, e, party.getFirst());
+            quietly(e, InheritanceGeometry.SPLIT + 1);
+            h.assertTrue(e.duel.copies.size() == 1, "Somebody alone meets one (" + e.duel.copies.size() + ")");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endparty_21", timeoutTicks = 200)
+    public static void aChargedBlowStopsHimSplitting(GameTestHelper h) {
+        party(h, 4, true, 1, (e, party) -> {
+            e.duel.steadyUntil = 0;
+            split(h, e, party.getFirst());
+            quietly(e, 10);
+            e.sylar.invulnerableTime = 0;
+            EndBattle.swing(party.getFirst());
+            e.sylar.hurt(e.sylar.damageSources().playerAttack(party.getFirst()), 12);
+            h.assertTrue(e.duel.casting == null && e.duel.reeling > 0, "It is broken off");
+            quietly(e, InheritanceGeometry.SPLIT + 20);
+            h.assertTrue(e.duel.copies.isEmpty() && bodies(e).isEmpty(), "and none of him ever steps out");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endparty_22", timeoutTicks = 400)
+    public static void everyCopyFightsWhoeverItCameOutFor(GameTestHelper h) {
+        party(h, 4, true, 2, (e, party) -> {
+            List<EnergyStorage> cells = new ArrayList<>();
+            for (ServerPlayer p : party) cells.add(suit(p));
+            split(h, e, party.getFirst());
+            quietly(e, InheritanceGeometry.SPLIT + 1);
+            Set<Integer> hit = new HashSet<>();
+            float most = 0;
+            for (int t = 0; t < 300; t++) {
+                hold(e, party);
+                quietly(e, 1);
+                for (int i = 0; i < 4; i++) { float lost = party.get(i).getMaxHealth() - party.get(i).getHealth(); if (lost > 0) hit.add(i); most = Math.max(most, lost); }
+            }
+            h.assertTrue(hit.containsAll(Set.of(1, 2, 3)), "He himself does nothing, and the other three are all being hit (" + hit + ")");
+            h.assertTrue(most > 0 && most < 40, "by less than he hits for himself (" + most + ")");
+            for (int i = 1; i < 4; i++) h.assertTrue(cells.get(i).getEnergyStored() < FULL * 0.95, "A copy's blows drain a suit too (" + cells.get(i).getEnergyStored() + ")");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endparty_23", timeoutTicks = 200)
+    public static void breakingThemCostsHimAndLeavingThemMendsHim(GameTestHelper h) {
+        party(h, 4, true, 1, (e, party) -> {
+            ServerPlayer p = party.getFirst();
+            split(h, e, p);
+            quietly(e, InheritanceGeometry.SPLIT + InheritanceGeometry.STEPS_OUT + 1);
+            float health = e.sylar.getHealth(), guard = e.duel.stance;
+            var first = e.duel.copies.get(0);
+            int blows = 0;
+            while (e.duel.copies.contains(first) && blows < 60) { first.self.hurt(first.self.damageSources().playerAttack(p), 500); blows++; }
+            h.assertTrue(blows >= 3 && blows <= 6, "However hard it is hit, a copy takes a few blows (" + blows + ")");
+            h.assertTrue(first.self.isRemoved() && e.sylar.getHealth() < health && e.duel.stance > guard, "Broken, it costs him health and guard");
+            h.assertTrue(e.duel.reeling == 0, "With another still out he keeps his feet");
+            var second = e.duel.copies.get(0);
+            for (int i = 0; i < 60 && e.duel.copies.contains(second); i++) second.self.hurt(second.self.damageSources().playerAttack(p), 500);
+            h.assertTrue(e.duel.copies.isEmpty() && e.duel.reeling > 0, "The last of them staggers him");
+            quietly(e, InheritanceGeometry.COPIES_REEL + 5);
+            // Now nobody touches them.
+            split(h, e, p);
+            for (int t = 0; t < InheritanceGeometry.SPLIT + 1; t++) quietly(e, 1);
+            h.assertTrue(e.duel.copies.size() == 2, "Out again");
+            for (int t = 0; t < InheritanceGeometry.COPIES_STAY + 120 && !e.duel.copies.isEmpty(); t++) { hold(e, party); e.duel.stance = 0.8F; e.duel.stanceAt = e.duel.ticks; quietly(e, 1); }
+            h.assertTrue(e.duel.copies.isEmpty() && bodies(e).isEmpty() && e.duel.cameHome == 2, "Left alone they go home (" + e.duel.cameHome + ")");
+            h.assertTrue(e.duel.stance < 0.8F && e.duel.reeling == 0, "and mend his guard (" + e.duel.stance + ")");
+            h.assertTrue(e.duel.ready.get("copies") > e.duel.ticks, "He can't split again at once");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endparty_24", timeoutTicks = 200)
+    public static void hisCopiesNeverOutliveWhatHoldsThem(GameTestHelper h) {
+        party(h, 4, true, 1, (e, party) -> {
+            Runnable out = () -> { e.duel.broken = e.duel.reeling = 0; split(h, e, party.getFirst()); quietly(e, InheritanceGeometry.SPLIT + 5); h.assertTrue(!bodies(e).isEmpty(), "They are out"); };
+            out.run();
+            e.duel.down(20, 0);
+            h.assertTrue(e.duel.copies.isEmpty() && bodies(e).isEmpty(), "His guard breaks and they are gone");
+            quietly(e, 40);
+            out.run();
+            Dampening.quiet(party.getFirst(), e.sylar, 200);
+            quietly(e, 1);
+            h.assertTrue(e.duel.copies.isEmpty() && bodies(e).isEmpty(), "A dampener takes the gift, and them with it");
+            Dampening.clear();
+            e.sylar.removeEffect(com.jayptucker.heroesevolved.registry.ModItems.DAMPENED);
+            out.run();
+            e.sylar.setHealth(e.sylar.getMaxHealth() * 0.6F);
+            e.phaseChange();
+            h.assertTrue(e.phase == 2 && bodies(e).isEmpty(), "They go as he changes");
+            for (int i = 0; i < 200 && e.duel.changing >= 0; i++) e.tick();
+            hush(e);
+            out.run();
+            e.sylar.setHealth(1);
+            e.sylar.invulnerableTime = 0;
+            e.sylar.hurt(e.sylar.damageSources().playerAttack(party.getFirst()), 200);
+            h.assertTrue(e.stage == EndBattle.VICTORY && bodies(e).isEmpty(), "and none is left standing in his ending");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endparty_25", timeoutTicks = 200)
+    public static void aPowerThatOpensThingsBreaksACopySooner(GameTestHelper h) {
+        party(h, 4, true, 1, (e, party) -> {
+            split(h, e, party.getFirst());
+            quietly(e, InheritanceGeometry.SPLIT + InheritanceGeometry.STEPS_OUT + 1);
+            var copy = e.duel.copies.getFirst();
+            h.assertTrue(copy.self.lock() == com.jayptucker.heroesevolved.combat.BossLocks.Lock.SHIELD, "An aimed power can answer a copy as it can him");
+            var strong = com.jayptucker.heroesevolved.combat.BossLocks.key(party.getFirst(), com.jayptucker.heroesevolved.combat.BossLocks.Lock.SHIELD);
+            h.assertTrue(strong != null, "Fire opens a guard");
+            int uses = 0;
+            while (e.duel.copies.contains(copy) && uses < 10) { copy.self.answered(party.getFirst(), strong); uses++; }
+            h.assertTrue(uses == 3, "Three of them break it (" + uses + ")");
+            for (var left : List.copyOf(e.duel.copies)) left.self.kill();
+            h.assertTrue(e.duel.copies.isEmpty(), "and a kill command ends the rest");
         });
     }
 

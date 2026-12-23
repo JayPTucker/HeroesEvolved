@@ -353,6 +353,35 @@ public final class InheritanceGeometry {
     public static final float UNDO_LEAVES = 0.45F;
 
     // ------------------------------------------------------------------
+    // More of him (the user, December 23, 2026: he "should be able to clone himself and have multiple clones")
+    // ------------------------------------------------------------------
+
+    /** He splits: how long that takes to see coming (each place one will step out to is marked), and how long a copy takes to come out of him. */
+    public static final int SPLIT = 34, STEPS_OUT = 12;
+    /** Not before this many ticks of the fight, and this long after the last of them is gone. */
+    public static final int COPIES_FROM = 260, COPIES_AGAIN = 560;
+    /** How long they stay if nobody breaks them, and how long going back into him takes. */
+    public static final int COPIES_STAY = 380, FOLDS = 14;
+    /** One for each of the others, never more than this in a phase; and one even for somebody who came alone. */
+    public static int copies(int phase, int fighters) { return Math.clamp(fighters - 1, 1, phase == 1 ? 2 : phase == 2 ? 3 : 4); }
+    /** How far from him they come out, spread round him with the first toward whoever it is for. */
+    public static final double COPY_OUT = 3.4;
+    public static Vec3 stepsOut(Vec3 me, Vec3 toward) { return me.add(new Vec3(toward.x - me.x, 0, toward.z - me.z).normalize().scale(COPY_OUT)); }
+    /** What a copy's blows are worth beside his; what it takes to break one, as a share of all his health; the most one blow takes of that. */
+    public static final float COPY_DAMAGE = 0.5F, COPY_SHARE = 0.022F, COPY_CAP = 0.4F;
+    /** What each one broken costs him (of his health, and of his guard), what each that comes home mends of his guard, and how long he reels if nobody let one home. */
+    public static final float COPY_COSTS = 0.008F, COPY_WEARS = 0.12F, COPY_MENDS = 0.15F;
+    public static final int COPIES_REEL = 46;
+    /** Its breath between strings, how near it comes, and past what it comes running. */
+    public static int copyRests(RandomSource random) { return 26 + random.nextInt(16); }
+    public static final double COPY_KEEPS = 4.4, COPY_RUNS = 9;
+    /** Its strings: shorter than his, and always from the claws. {@code far}: whoever it is for keeps off, so it leaps. */
+    public static List<Cut> copyString(int turn, boolean far) {
+        if (far) return List.of(pounce(0, 30));
+        return turn % 2 == 0 ? List.of(right(0, 16), left(20, 14)) : List.of(quickLeft(0, 15), quickRight(17, 12), right(31, 20));
+    }
+
+    // ------------------------------------------------------------------
     // The changes of phase
     // ------------------------------------------------------------------
 

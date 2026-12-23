@@ -678,6 +678,23 @@ public final class InheritanceGameTests {
             e.sylar.removeEffect(com.jayptucker.heroesevolved.registry.ModItems.DAMPENED);
         });
     }
+    /** The user's rule holds for all of him: no bullet lands on a copy either, a Nullifier's included. */
+    @GameTest(template = "rewind_empty", batch = "inherit_29", timeoutTicks = 200)
+    public static void hisCopiesStopBulletsToo(GameTestHelper h) {
+        fight(h, 1, (e, f, p) -> {
+            f.ticks = Math.max(f.ticks, COPIES_FROM);
+            begin(h, f, p, "copies");
+            quietly(e, SPLIT + STEPS_OUT + 1);
+            h.assertTrue(f.copies.size() == 1, "One of him is out");
+            var copy = f.copies.getFirst();
+            for (var gun : List.of(com.jayptucker.heroesevolved.weapons.PowerWeapons.DAMPENER_GUN, com.jayptucker.heroesevolved.weapons.PowerWeapons.AGENT_RIFLE)) {
+                var shot = bullet(e, p, gun);
+                h.assertTrue(InheritanceGifts.turnsAside(e.level, shot, copy.self) && shot.isRemoved(), "A round of " + gun + " breaks on it");
+                h.assertTrue(copy.stance == 0 && !Dampening.struck(copy.self), "and does nothing to it");
+            }
+        });
+    }
+
     /** A round of {@code gun}'s a few blocks from him, on its way and there within the tick. */
     private static net.minecraft.world.entity.projectile.Projectile bullet(EndBattle.Encounter e, ServerPlayer p, ResourceLocation gun) {
         // (TaCZ moves the box it tests by five of the target's last steps, and put() was one very long step.)
