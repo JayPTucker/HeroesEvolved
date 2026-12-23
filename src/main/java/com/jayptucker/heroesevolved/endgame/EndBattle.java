@@ -222,13 +222,13 @@ public final class EndBattle {
             return "The Living Seal, phase "+e.phase+"; "+Math.round(e.dragon.getHealth()*units)+" / "+Math.round(e.damage.effective())+" health; "+who+". "
                     +String.format(java.util.Locale.ROOT,"Scaled for a party worth %.2f (its blows x%.2f, warnings x%.2f). ",s.partyWeight(),
                     com.jayptucker.heroesevolved.combat.BossScaling.blowScale(s.fightersAverage()),com.jayptucker.heroesevolved.combat.BossScaling.windupScale(s.fightersAverage()))
-                    +e.damage.gear.describe(e.fighters())+s.brood.status()
+                    +e.damage.gear.describe(e.fighters())+e.suits.status(e.fighters())+s.brood.status()
                     +(e.phase==1?(s.shattered?"Seal shattered. ":"Seal: "+s.warding()+" / 4 knots warding (gate at "+Math.round(SealGeometry.SEAL_GATE*100)+"%). "):s.feeding>=0?"Drinking from knot "+s.feeding+". ":"Knots sleeping. ")
                     +(s.crash>0?"Crashed, stunned. ":s.airborne()?"Hunting in the air"+(s.drag>0?String.format(java.util.Locale.ROOT," (dragged %.0f%%)",s.drag*100):"")+". ":"On the ground. ")
                     +(s.casting!=null?s.casting.name()+" winding up"+(s.feint?" (feint)":"")+"; ":"")+"stance "+s.stance+" / "+SealGeometry.STANCE_HITS+". Cancel ends the attempt; fighters keep their belongings.";
         }
         String stage=switch(e.stage){case GREETING->"The Dragon is speaking to them, before the fight ("+(e.greeting==null?0:e.greeting.t())+" / "+(e.greeting==null?0:e.greeting.length())+" ticks)";case FALL->"The Dragon has fallen ("+e.stageAge+" / "+EndGeometry.FALL_TICKS+" ticks)";case CHANGE->"The Dragon is changing back into Sylar ("+e.stageAge+" / "+(e.returning?EndGeometry.RETURN_TICKS:EndGeometry.CHANGE_TICKS)+" ticks)";case SYLAR->"Sylar's Inheritance, phase "+e.phase;case VICTORY->e.stageAge<-EndGeometry.WORDS_TICKS-e.talk()?"The last cut ("+(e.stageAge+e.before())+" / "+LastCutGeometry.CUT_TICKS+" ticks)":e.stageAge<-EndGeometry.WORDS_TICKS?"Peter and Claire face him ("+(e.stageAge+e.talk()+EndGeometry.WORDS_TICKS)+" / "+e.talk()+" ticks)":e.stageAge<0?"His last words":e.stageAge<EndGeometry.WAVE?"His last line":e.stageAge<EndGeometry.HOLE_OPEN?"His wave, and he rises":"The black hole";default->"Complete";};
-        return stage+(e.boss()!=null?"; "+Math.round(e.boss().getHealth())+" / "+Math.round(e.boss().getMaxHealth())+" health":"")+(e.duel!=null?"; "+e.duel.status():"")+"; "+who+". "+e.damage.gear.describe(e.fighters());
+        return stage+(e.boss()!=null?"; "+Math.round(e.boss().getHealth())+" / "+Math.round(e.boss().getMaxHealth())+" health":"")+(e.duel!=null?"; "+e.duel.status():"")+"; "+who+". "+e.damage.gear.describe(e.fighters())+e.suits.status(e.fighters());
     }
     /** The admin menu's starts: wake the Dragon, advance a phase, break its locks, ground it, finish the Dragon. */
     public static String operatorStart(ServerPlayer target,int variant){
@@ -328,6 +328,8 @@ public final class EndBattle {
         /** Sylar's own fight, from the reveal's end until his last hit. */
         public Inheritance duel;
         public final Map<UUID,ServerPlayer> party=new LinkedHashMap<>();
+        /** What the two of them take out of powered armor. */
+        final SuitDrain suits=new SuitDrain(this);
         final EndDamage damage=new EndDamage();final ServerBossEvent bar=new ServerBossEvent(Component.translatable("endgame.heroesevolved.dragon.1"),BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.NOTCHED_10);
         final List<EndCrystal> crystals=new ArrayList<>();
         final List<Vec3> marks=new ArrayList<>();final List<EndBolt> bolts=new ArrayList<>();
@@ -705,6 +707,7 @@ public final class EndBattle {
         }
         void tick(){
             boolean runs=bossTime();if(runs){clock++;stageAge++;}else held++;
+            suits.tick();
             if(stage==GREETING){greetTick();return;}
             if(stage==COMPLETE){if(closeIn>0&&--closeIn==0){cleanup();current=null;}return;}
             for(ServerPlayer p:party.values())if(p.isAlive()&&p.level()==level){
@@ -822,7 +825,7 @@ public final class EndBattle {
         List<ServerPlayer> live(){List<ServerPlayer> out=new ArrayList<>();for(UUID id:party.keySet())out.add(live(id));return out;}
         void cleanup(){
             if(greeting!=null){greeting.hush();greeting=null;}
-            settle();EndChannel.cancelAll();cancelCast();clearHazards();if(duel!=null){duel.end();duel=null;}if(seal!=null)seal.cleanup();
+            settle();EndChannel.cancelAll();cancelCast();clearHazards();suits.clear();if(duel!=null){duel.end();duel=null;}if(seal!=null)seal.cleanup();
             // Called off before the hole had them: nobody is left in his death's film, unhurt and with no powers, and Peter
             // and Claire are back at home. (Won, the hole still has them all to take.)
             if(stage!=COMPLETE){LastCut.forget();Reckoning.abort();}

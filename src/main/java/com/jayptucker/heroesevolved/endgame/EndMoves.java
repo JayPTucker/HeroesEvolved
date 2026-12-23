@@ -26,15 +26,15 @@ public final class EndMoves {
         LivingEntity boss=e.boss();
         float total=damage*BossGear.hearts(p)+(heavy?p.getMaxHealth()*SealGeometry.HEAVY_SHARE:0);
         var pierce=e.stage==EndBattle.DRAGON&&e.seal!=null?e.seal.fracture():boss instanceof SylarEntity s?s.gift():null;
-        return land(e,p,total,boss.damageSources().mobAttack(boss),pierce);
+        return land(e,p,total,damage,boss.damageSources().mobAttack(boss),pierce);
     }
-    private static boolean land(EndBattle.Encounter e,ServerPlayer p,float damage,DamageSource source,DamageSource pierce){
+    private static boolean land(EndBattle.Encounter e,ServerPlayer p,float damage,float worth,DamageSource source,DamageSource pierce){
         if(e.stage!=EndBattle.DRAGON&&e.stage!=EndBattle.SYLAR||!e.fighters().contains(p)||EndBattle.sheltered(p))return false;
         // Inheritance Sylar comes back harder for a party that has beaten the End before (the Seal scales its own, SealFight.blows).
         if(e.stage==EndBattle.SYLAR)damage*=BossRematch.blows(e.rematch());
         float through=pierce==null?0:damage*SealGeometry.PIERCE;
-        p.invulnerableTime=0;boolean paid=p.hurt(source,damage-through);
-        if(pierce!=null&&p.isAlive()){p.invulnerableTime=0;paid|=p.hurt(pierce,through);}
+        // Whatever they wear that runs on stored power pays as well, even where it swallowed the blow (SuitDrain).
+        boolean paid=e.suits.blow(p,source,damage-through,pierce,through,worth);
         if(paid)EndChannel.cancel(p);
         return paid;
     }

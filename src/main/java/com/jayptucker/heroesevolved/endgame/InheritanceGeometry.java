@@ -126,6 +126,26 @@ public final class InheritanceGeometry {
         return out;
     }
 
+    // ------------------------------------------------------------------
+    // Several of them at once
+    // ------------------------------------------------------------------
+
+    /**
+     * With more than one of them in reach he doesn't stay on the one he began with: the next blow of a string that winds up at
+     * least this long goes for somebody it hasn't gone for yet, and for that one he turns as far as it takes. Whoever he is
+     * already on still gets round him ({@link Duel#TURN}).
+     */
+    public static final int TURNS_TO = 11;
+    /** Whoever he has left alone draws him: this much nearer (blocks) for each second of it, up to a most. */
+    public static final double NEGLECTED = 1.6, NEGLECTED_MOST = 26;
+    /** His other hand: while he fights one of them, how long between the rocks it throws at the rest, for each of the rest and at the least. */
+    public static int otherHand(int phase, int others) { return Math.max(24, (phase == 1 ? 120 : phase == 2 ? 102 : 84) / Math.max(1, others)); }
+    /** How far it reaches, and how long it leaves anyone he has just gone for. */
+    public static final double OTHER_HAND_REACH = 44;
+    public static final int OTHER_HAND_SPARES = 40;
+    /** What one of those does to him turned round, of what one of Torn Ground's does (there are many more of them). */
+    public static final float OTHER_HAND_RETURNED = 0.5F;
+
     /** How long a string runs, its last blow's landing. */
     public static int length(List<Cut> cuts) { return cuts.getLast().lands(); }
 
@@ -166,7 +186,9 @@ public final class InheritanceGeometry {
 
     /** The Stoop: how high he goes, how long he takes to get there, how often he dives, and one dive's windup, passing and shape. */
     public static final double ALOFT = 11, DIVE_BEFORE = 13, DIVE_AFTER = 10, DIVE_HALF = 1.9;
-    public static final int RISES = 16, DIVES = 3, DIVE_EVERY = 46, DIVE = 24, DIVE_PASS = 9;
+    public static final int RISES = 16, DIVES = 3, DIVES_MOST = 5, DIVE_EVERY = 46, DIVE = 24, DIVE_PASS = 9;
+    /** One dive for each of them, three at the least. */
+    public static int dives(int fighters) { return Math.clamp(fighters, DIVES, DIVES_MOST); }
     public static final float DIVE_DAMAGE = 13;
     /** How much of his health, by a lock's counting, drags him down; and how long he falls. */
     public static final float DRAG_SHARE = 0.042F;
@@ -203,7 +225,7 @@ public final class InheritanceGeometry {
     // ------------------------------------------------------------------
 
     /** How long he takes to tear them loose, how far apart they land, and how far they crush. */
-    public static final int TEARS = 40, STONES_APART = 15;
+    public static final int TEARS = 40, STONES_APART = 15, STONES_MOST = 6;
     public static final double STONE = 3.5;
     public static final float STONE_DAMAGE = 14;
     /** What an answered stone does to him when it comes back: of his health, and of his guard; and how long it takes to get there. */
@@ -254,6 +276,8 @@ public final class InheritanceGeometry {
     public static final double ROCK = 1.9;
     public static final float ROCK_DAMAGE = 8, ROCK_RETURNED = 0.012F, ROCK_WEARS = 0.13F;
     public static int rocks(int phase) { return 2 + phase; }
+    /** One for each of them, up to five. */
+    public static int rocks(int phase, int fighters) { return Math.max(rocks(phase), Math.min(5, fighters)); }
     /** When rock {@code i} of {@code n} leaves his hand: evenly, and the last one late. */
     public static int hurled(int i, int n) { return HURL + i * HURL_APART + (i == n - 1 ? HURL_LATE : 0); }
     /** Where rock {@code i} hangs before he throws it: in an arc over his shoulders. */
@@ -269,7 +293,7 @@ public final class InheritanceGeometry {
     }
 
     /** The Siphon: how long he takes, how far he reaches for it, how near the mark you must be, what it does, and how long he keeps the charge. */
-    public static final int SIPHON = 30, SIPHON_KEEPS = 170, SIPHON_RUNS = 16;
+    public static final int SIPHON = 30, SIPHON_KEEPS = 170, SIPHON_RUNS = 16, SIPHON_EVERY = 400, SIPHONS_AT_ONCE = 8;
     public static final double SIPHON_REACH = 30, SIPHON_MARK = 2.3;
     public static final float SIPHON_DAMAGE = 5, SIPHON_CHARGED = 1.15F;
 
@@ -288,6 +312,8 @@ public final class InheritanceGeometry {
     }
     /** How long its blow is held after it lands, how long it takes to come out of him, and its size. */
     public static final int GHOST_HOLDS = 14, GHOST_COMES = 60;
+    /** How far off somebody else may be for it to go for them. */
+    public static final double GHOST_REACH = 40;
     public static final float GHOST_SIZE = 1.35F;
     public static final double CLAW = 5.6, TAIL_IN = 4.5, TAIL_OUT = 17, JAWS_LONG = 25, JAWS_HALF = 3.1;
     public static final double TAIL_HALF = Math.toRadians(100);

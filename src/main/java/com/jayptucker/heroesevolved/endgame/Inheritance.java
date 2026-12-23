@@ -147,6 +147,10 @@ public final class Inheritance extends Duel {
     /** Where the charge in someone's suit is about to be taken from; until when he has what he took, and how much longer he laughs. */
     final Map<UUID, Vec3> siphons = new HashMap<>();
     int chargedUntil, laughing, siphoned;
+    /** When he last went for each of them with anything, whom the string in hand has gone for, and when his other hand is free again and which it used. */
+    private final Map<UUID, Integer> wentFor = new HashMap<>();
+    private final Set<UUID> strung = new HashSet<>();
+    int otherHandAt = 160, handful;
     /** When the last bullet broke on him (InheritanceGifts.turnsAside), so a stream of them draws one spray at a time. */
     int turnedAt = -1000;
     int stoneSeed;
@@ -251,6 +255,47 @@ public final class Inheritance extends Duel {
     }
 
     @Override protected Vec3 anchor() { return EndGeometry.center(e.data.floor); }
+
+    // ------------------------------------------------------------------
+    // Several of them at once (the user, December 23, 2026: he "can handle multiple targets at once during the end fight")
+    // ------------------------------------------------------------------
+
+    /** He goes for {@code p} with something: it is the others' turn after. */
+    void went(@Nullable ServerPlayer p) { if (p != null) wentFor.put(p.getUUID(), ticks); }
+
+    /** How long he has left {@code p} alone. */
+    int neglected(ServerPlayer p) { return ticks - wentFor.getOrDefault(p.getUUID(), 0); }
+
+    /** Whoever he has left alone longest within {@code reach} of him, that isn't {@code than} or in his hand; null with nobody else there. */
+    @Nullable ServerPlayer another(@Nullable ServerPlayer than, double reach) {
+        ServerPlayer out = null;
+        for (ServerPlayer p : fighters())
+            if (p != than && p != held && p != hauled && p.distanceTo(body) <= reach && (out == null || neglected(p) > neglected(out))) out = p;
+        return out;
+    }
+
+    /** A long blow later in a string goes for somebody in reach that string hasn't gone for yet: the nearest of them. */
+    @Override protected @Nullable ServerPlayer aim(Cut cut, boolean first) {
+        ServerPlayer t = super.aim(cut, first);
+        if (first) strung.clear();
+        else if (t != null && cut.windup() >= TURNS_TO && cut.shape() != Shape.ROUND) {
+            double reach = cut.shape() == Shape.SLAM || cut.shape() == Shape.DASH ? cut.step() : cut.step() + cut.reach(), best = Double.MAX_VALUE;
+            ServerPlayer next = null;
+            for (ServerPlayer p : fighters()) {
+                double d = p.distanceTo(body);
+                if (d > reach || d >= best || Math.abs(p.getY() - body.getY()) > 2.6 || strung.contains(p.getUUID())) continue;
+                best = d;
+                next = p;
+            }
+            if (next != null) t = next;
+        }
+        if (t != null) strung.add(t.getUUID());
+        went(t);
+        return t;
+    }
+
+    /** For somebody else he comes all the way round; the one he was on can still get round him. */
+    @Override protected double turns(boolean other) { return other ? Math.PI : super.turns(false); }
 
     @Override protected void drawMark(Cut cut) {
         making.add(new Struck(cut, mark, facing, laneEnd, cutFrom, cutTo));
@@ -405,6 +450,7 @@ public final class Inheritance extends Duel {
         tickEcho();
         tickGhost();
         kept();
+        InheritanceGifts.tickOtherHand(this);
         if (changing >= 0) { change(); return; }
         if (undoing >= 0) { undo(); return; }
         if (falling >= 0) { fall(); return; }
@@ -952,10 +998,10 @@ public final class Inheritance extends Duel {
         InheritanceMoves.Move move = casting;
         casting = null;
         castAge = 0;
-        if (move != null || cut != null || breathAge >= 0 || ending >= 0 && ending < ENDINGS) SetPiecePayload.send(level, Piece.INHERIT_CANCEL, body.position(), body.position(), 1, sylar);
+        boolean dropped = rocks.removeIf(r -> r.returning < 0 && r.age < r.leaves);
+        if (move != null || cut != null || dropped || breathAge >= 0 || ending >= 0 && ending < ENDINGS) SetPiecePayload.send(level, Piece.INHERIT_CANCEL, body.position(), body.position(), 1, sylar);
         clearCuts();
         InheritanceGifts.drop(this);
-        rocks.removeIf(r -> r.returning < 0 && r.age < r.leaves);
         siphons.clear();
         laughing = 0;
         if (held != null) InheritanceMoves.letGo(this, false);

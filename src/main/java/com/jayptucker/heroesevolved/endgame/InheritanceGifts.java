@@ -5,14 +5,12 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.BossLocks;
 import com.jayptucker.heroesevolved.combat.Telegraphs;
 import com.jayptucker.heroesevolved.combat.duel.Duel.Shape;
-import com.jayptucker.heroesevolved.compat.worn.WornGear;
 import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.endgame.InheritanceMoves.Move;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.network.TemporalProjectilePayload;
-import com.jayptucker.heroesevolved.newworld.Burning;
 import com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
 import com.jayptucker.heroesevolved.story.sylar.SylarVoice;
@@ -27,13 +25,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
@@ -52,6 +48,8 @@ import static com.jayptucker.heroesevolved.endgame.InheritanceGeometry.*;
  * of his palm, hangs there, and goes back down a marked lane to whoever shot it; it is the same bullet, arrow or trident, so
  * whatever turns a shot in flight turns these. <b>Torn Ground</b>: with nothing to catch he throws the island. <b>The Siphon</b>:
  * a suit that runs on stored power (Forge Energy, any mod's) is emptied through a mark on the ground, and he keeps the charge.
+ * (Every other blow of his takes some of it too: {@link SuitDrain}.) <b>The Other Hand</b>: while he fights one of them, it goes
+ * on throwing the island at the rest.
  *
  * <p>His hands are not always free. In the middle of a blow, out of breath, on his knees or in the air he catches nothing,
  * between handfuls he catches nothing, and an Ability Dampener switches all of it off.</p>
@@ -96,12 +94,14 @@ public final class InheritanceGifts {
     static final class Rock implements BossLocks.Lockable {
         final Inheritance fight;
         final Vec3 from, hang;
+        /** Whom his other hand throws it at, or null for one of Torn Ground's. */
+        @Nullable final ServerPlayer at;
         final int seed, index, leaves;
         int age, returning = -1;
         float turned;
         Vec3 to = Vec3.ZERO, turnedAt = Vec3.ZERO;
         @Nullable ServerPlayer by;
-        Rock(Inheritance fight, Vec3 from, Vec3 hang, int index, int leaves, int seed) { this.fight = fight; this.from = from; this.hang = hang; this.index = index; this.leaves = leaves; this.seed = seed; }
+        Rock(Inheritance fight, Vec3 from, Vec3 hang, int index, int leaves, int seed, @Nullable ServerPlayer at) { this.at = at; this.fight = fight; this.from = from; this.hang = hang; this.index = index; this.leaves = leaves; this.seed = seed; }
         boolean marked() { return to != Vec3.ZERO; }
         Vec3 at() { return age < leaves ? risen(from, hang, age, index) : hang.lerp(to, Math.min(1, (age - leaves) / (double) HURL_FLIES)); }
         @Override public BossLocks.Lock lock() { return returning < 0 && age > 6 ? BossLocks.Lock.ROOM_WEAPON : null; }
@@ -442,20 +442,15 @@ public final class InheritanceGifts {
     // Torn Ground
     // ------------------------------------------------------------------
 
-    /** Torn Ground: the island comes up round him in pieces, and he throws them one at a time, the last one late. */
+    /** Torn Ground: the island comes up round him in pieces, and he throws them one at a time at each of them in turn, the last one late. */
     static final Move HURL_MOVE = new Move("hurl", 1, HURL, 210, true, false, true, (f, t, d) -> d > 7 && d <= 34 ? d > 12 ? 11 : 6 : 0,
             (f, t) -> {
-                int n = rocks(f.e.phase);
+                int n = rocks(f.e.phase, f.fighters().size());
                 f.castWindup = hurled(n - 1, n) + 4;
                 f.facing = flat(t.position().subtract(f.body.position()));
                 Vec3 me = f.body.position();
                 f.swing(Swing.TEAR, HURL);
-                for (int i = 0; i < n; i++) {
-                    Vec3 hang = hangs(me, f.facing, i, n), from = f.floor(me.add(new Vec3(hang.x - me.x, 0, hang.z - me.z).scale(1.25)));
-                    int seed = i | n << 3 | (f.stoneSeed++ & 255) << 6;
-                    f.rocks.add(new Rock(f, from, hang, i, hurled(i, n), seed));
-                    SetPiecePayload.sendSeeded(f.level, Piece.INHERIT_ROCK, from, hang, 1, f.sylar, 0, seed);
-                }
+                for (int i = 0; i < n; i++) raise(f, f.facing, i, n, null);
                 f.sound(me, SoundEvents.WARDEN_DIG, 1.8F, 0.8F);
                 f.sound(me, SoundEvents.DEEPSLATE_BREAK, 1.6F, 0.5F);
                 f.warnOnce("hurl");
@@ -464,7 +459,7 @@ public final class InheritanceGifts {
             f -> {
                 f.still();
                 for (Rock r : List.copyOf(f.rocks)) {
-                    if (r.returning >= 0 || r.age >= r.leaves) continue;
+                    if (r.returning >= 0 || r.age >= r.leaves || r.at != null) continue;
                     // (Its own clock starts with the move's.) Where it will land is settled well before it goes.
                     if (!r.marked() && f.castAge >= r.leaves + HURL_FLIES - HURL_MARK) aimRock(f, r);
                     if (f.castAge == r.leaves - 8) f.swing(Swing.SEND, 8);
@@ -474,15 +469,58 @@ public final class InheritanceGifts {
             },
             f -> { f.recover = f.recovering = RECOVER; f.holdSwing = f.ticks + 9; });
 
+    /** Rock {@code i} of {@code n} comes up out of the ground and hangs over his shoulder. */
+    private static void raise(Inheritance f, Vec3 facing, int i, int n, @Nullable ServerPlayer at) {
+        Vec3 me = f.body.position(), hang = hangs(me, facing, i, n), from = f.floor(me.add(new Vec3(hang.x - me.x, 0, hang.z - me.z).scale(1.25)));
+        int seed = i | n << 3 | (f.stoneSeed++ & 255) << 6;
+        f.rocks.add(new Rock(f, from, hang, i, hurled(i, n), seed, at));
+        SetPiecePayload.sendSeeded(f.level, Piece.INHERIT_ROCK, from, hang, 1, f.sylar, 0, seed);
+    }
+
     private static void aimRock(Inheritance f, Rock r) {
         List<ServerPlayer> fighters = f.fighters();
         if (fighters.isEmpty()) return;
-        ServerPlayer t = f.focus != null && fighters.contains(f.focus) && r.index % 2 == 0 ? f.focus : fighters.get(r.index % fighters.size());
+        ServerPlayer t = r.at != null && fighters.contains(r.at) ? r.at : null;
+        if (t == null) {
+            // Whoever he began it at first, and then the rest of them one after another.
+            List<ServerPlayer> turn = new ArrayList<>(fighters);
+            if (f.focus != null && turn.remove(f.focus)) turn.addFirst(f.focus);
+            t = turn.get(r.index % turn.size());
+        }
+        f.went(t);
         r.to = f.floor(t.position());
         // Whoever is up in the air gets it thrown at them there.
         if (t.getY() - r.to.y > 3) r.to = t.position();
         SetPiecePayload.sendSeeded(f.level, Piece.INHERIT_MARK, r.to, r.to.add(ROCK, 0, 0), (float) ROCK, f.sylar, 0, Inheritance.seed(Shape.SLAM, HURL_MARK, 0, false));
         Telegraphs.circle(f.level, r.to, ROCK, HURL_MARK);
+    }
+
+    /**
+     * The Other Hand: with more than one of them there, whoever he isn't fighting has a rock torn up for them, one at a time and
+     * each marked as Torn Ground's are, whatever his claws are doing. Not while he is open, off the ground or holding someone, nor
+     * while another gift of his has both hands; and breaking off what he is doing drops the ones he hasn't thrown.
+     */
+    static void tickOtherHand(Inheritance f) {
+        if (f.ticks < f.otherHandAt) return;
+        List<ServerPlayer> fighters = f.fighters();
+        if (fighters.size() < 2 || !handFree(f)) { f.otherHandAt = f.ticks + 5; return; }
+        ServerPlayer on = f.casting != null && f.focus != null ? f.focus : f.nearest(), t = null;
+        for (ServerPlayer p : fighters)
+            if (p != on && f.neglected(p) >= OTHER_HAND_SPARES && (t == null || f.neglected(p) > f.neglected(t)) && p.distanceTo(f.body) <= OTHER_HAND_REACH
+                    && EndMoves.seen(f.level, f.body.getEyePosition(), p.getEyePosition())) t = p;
+        if (t == null) { f.otherHandAt = f.ticks + 5; return; }
+        f.otherHandAt = f.ticks + otherHand(f.e.phase, fighters.size() - 1);
+        f.went(t);
+        // From one shoulder and then the other. (Never the last of a throw, which is the one that comes late.)
+        raise(f, flat(f.body.getLookAngle()), f.handful++ % 2, 3, t);
+        f.sound(f.body.position(), SoundEvents.DEEPSLATE_BREAK, 1.4F, 0.6F);
+        f.warnOnce("other_hand");
+    }
+
+    private static boolean handFree(Inheritance f) {
+        return !f.dampened() && !f.e.still && f.broken <= 0 && f.reeling <= 0 && f.recover <= 0 && f.changing < 0 && f.undoing < 0 && f.falling < 0
+                && f.held == null && f.haulAge < 0 && f.aloft < 0 && f.cocoon < 0 && f.ending < 0 && f.laughing <= 0 && !f.airborne
+                && (f.casting == null || !f.casting.gift());
     }
 
     static void tickRocks(Inheritance f) {
@@ -494,12 +532,18 @@ public final class InheritanceGifts {
                 f.sound(at, SoundEvents.GENERIC_EXPLODE.value(), 0.9F, 1);
                 CameraShakePayload.sendAround(f.level, at, 20, 0.4F, 8);
                 f.sayOnce("returned");
-                f.e.roomDamage(ROCK_RETURNED, r.by);
+                float worth = r.at == null ? 1 : OTHER_HAND_RETURNED;
+                f.e.roomDamage(ROCK_RETURNED * worth, r.by);
                 if (f.e.stage != EndBattle.SYLAR) return;
-                if (f.changing < 0 && f.broken == 0) f.wear(ROCK_WEARS);
+                if (f.changing < 0 && f.broken == 0) f.wear(ROCK_WEARS * worth);
                 continue;
             }
             r.age++;
+            if (r.at != null) {
+                if (!r.marked() && r.age >= r.leaves + HURL_FLIES - HURL_MARK) aimRock(f, r);
+                // (A jab of his arm if he isn't in the middle of something with it.)
+                if (r.age == r.leaves - 8 && f.casting == null && f.breathAge < 0 && f.recover <= 0) { f.swing(Swing.SEND, 8); f.holdSwing = f.ticks + 14; }
+            }
             if (r.age == r.leaves) {
                 if (!r.marked()) { f.rocks.remove(r); continue; }
                 SetPiecePayload.sendSeeded(f.level, Piece.INHERIT_ROCK_THROWN, r.hang, r.to, (float) ROCK, null, 0, r.seed);
@@ -533,34 +577,20 @@ public final class InheritanceGifts {
     // The Siphon
     // ------------------------------------------------------------------
 
-    /** What {@code p} is wearing that runs on stored power and has any: the armour slots, and what other mods add to them. */
-    static List<ItemStack> powered(ServerPlayer p) {
-        List<ItemStack> out = new ArrayList<>();
-        for (EquipmentSlot slot : EquipmentSlot.values()) if (slot.isArmor()) add(out, p.getItemBySlot(slot));
-        for (ItemStack worn : WornGear.worn(p)) add(out, worn);
-        return out;
-    }
-    private static void add(List<ItemStack> out, ItemStack stack) {
-        if (stack.isEmpty()) return;
-        try {
-            var energy = stack.getCapability(Capabilities.EnergyStorage.ITEM);
-            if (energy != null && energy.getEnergyStored() > 0) out.add(stack);
-        } catch (RuntimeException broken) { HeroesEvolved.LOGGER.warn("Couldn't ask {} for its charge", stack, broken); }
-    }
-
     private static boolean reaches(Inheritance f, ServerPlayer p) {
-        return p.distanceTo(f.body) <= SIPHON_REACH && EndMoves.seen(f.level, f.body.getEyePosition(), p.getEyePosition()) && !powered(p).isEmpty();
+        return p.distanceTo(f.body) <= SIPHON_REACH && EndMoves.seen(f.level, f.body.getEyePosition(), p.getEyePosition()) && !SuitDrain.powered(p).isEmpty();
     }
 
     /**
      * The Siphon: lightning feels its way down to whoever is wearing something charged. The mark is where they stood: out of it
-     * they keep all of it. In it, every worn thing that runs on power is empty, and the charge is his for a while.
+     * they keep all of it. In it, every worn thing that runs on power is empty and stays so for as long as he has the charge.
+     * Everyone who wears any is marked at once.
      */
-    static final Move SIPHON_MOVE = new Move("siphon", 1, SIPHON, 560, true, false, true,
+    static final Move SIPHON_MOVE = new Move("siphon", 1, SIPHON, SIPHON_EVERY, true, false, true,
             (f, t, d) -> { for (ServerPlayer p : f.fighters()) if (reaches(f, p)) return f.ticks > 120 ? 24 : 0; return 0; },
             (f, t) -> {
                 f.siphons.clear();
-                for (ServerPlayer p : f.fighters()) if (reaches(f, p) && f.siphons.size() < 4) f.siphons.put(p.getUUID(), f.grounded(p.position()) ? f.floor(p.position()) : p.position());
+                for (ServerPlayer p : f.fighters()) if (reaches(f, p) && f.siphons.size() < SIPHONS_AT_ONCE) f.siphons.put(p.getUUID(), f.grounded(p.position()) ? f.floor(p.position()) : p.position());
                 // Asked for by the console with nobody charged: he reaches for them all the same.
                 if (f.siphons.isEmpty()) f.siphons.put(t.getUUID(), f.floor(t.position()));
                 f.facing = flat(t.position().subtract(f.body.position()));
@@ -589,10 +619,11 @@ public final class InheritanceGifts {
                         if (BossLocks.has(p, ModAbilities.ELECTROKINESIS_ID) && BossLocks.usedWithin(p, SIPHON)) { shorted = p; continue; }
                         BossLocks.Key slip = BossLocks.key(p, BossLocks.Lock.UNBLOCKABLE);
                         if (slip != null && slip.strong() && BossLocks.usedWithin(p, SIPHON - 6)) continue;
+                        // (Asked before it lands: the blow itself takes some.)
+                        boolean charged = !SuitDrain.powered(p).isEmpty();
                         if (!f.land(p, SIPHON_DAMAGE, false, f.body.position())) continue;
-                        List<ItemStack> suit = powered(p);
-                        for (ItemStack stack : suit) Burning.discharge(stack, 0);
-                        if (!suit.isEmpty()) { emptied++; p.inventoryMenu.broadcastChanges(); }
+                        f.e.suits.take(p, 1, SIPHON_KEEPS, false);
+                        if (charged) { emptied++; p.inventoryMenu.broadcastChanges(); }
                     }
                     f.sound(at, SoundEvents.TRIDENT_THUNDER.value(), 0.9F, 1.6F);
                     CameraShakePayload.sendAround(f.level, at, 16, 0.4F, 8);

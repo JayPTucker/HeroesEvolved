@@ -130,7 +130,7 @@ public final class InheritanceGameTests {
             for (String say : List.of("turned", "studied", "broken", "undo", "caught", "echo", "let_go", "dragged", "torn", "returned", "endings", "phase2", "phase3",
                     "catch", "caught_back", "siphon1", "siphon2", "siphon3", "shorted"))
                 h.assertTrue(texts.has("endgame.heroesevolved.sylar.say." + say), "He has a line for " + say);
-            for (String warn : List.of("broken", "undo", "echo", "ghost", "wings", "ghosted", "throat", "throat_you", "second", "stoop", "cocoon", "towerfall", "endings", "catch", "hurl", "siphon"))
+            for (String warn : List.of("broken", "undo", "echo", "ghost", "wings", "ghosted", "throat", "throat_you", "second", "stoop", "cocoon", "towerfall", "endings", "catch", "hurl", "siphon", "other_hand"))
                 h.assertTrue(texts.has("endgame.heroesevolved.sylar.warn." + warn), "Players are told about " + warn);
         } catch (java.io.IOException error) { throw new AssertionError(error); }
         h.succeed();
@@ -748,6 +748,11 @@ public final class InheritanceGameTests {
             h.assertTrue(f.laughing > 0 && f.strength() > blows, "He laughs, and hits harder for what he took");
             for (int i = 0; i < 80 && f.laughing > 0; i++) { h.assertTrue(f.casting == null, "He laughs wide open"); e.tick(); }
             h.assertTrue(f.laughing == 0, "and gets over it");
+            cell.receiveEnergy(50_000, false);
+            tick(e, 1);
+            h.assertTrue(cell.getEnergyStored() == 0, "Nothing fills it again straight away (" + cell.getEnergyStored() + ")");
+            f.rest = 1_000_000;
+            for (int i = 0; i < SIPHON_KEEPS; i++) { EndBattleGameTests.stand(e, p, 14.5, 17.5); quietly(e, 1); }
             // Current is an electrokinetic's before it is his.
             power(p, ModAbilities.ELECTROKINESIS_ID);
             cell.receiveEnergy(50_000, false);
