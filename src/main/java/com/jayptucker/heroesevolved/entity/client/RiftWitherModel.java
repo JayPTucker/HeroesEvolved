@@ -3,6 +3,8 @@ package com.jayptucker.heroesevolved.entity.client;
 import com.jayptucker.heroesevolved.wither.RiftWitherEntity;
 import com.jayptucker.heroesevolved.wither.WitherGeometry;
 import com.jayptucker.heroesevolved.wither.WitherGeometry.Move;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -24,6 +26,8 @@ import net.minecraft.world.phys.Vec3;
 public final class RiftWitherModel extends HierarchicalModel<RiftWitherEntity> {
     private static final int BONE = 0, CHAR = 64;
     private static final float NECK_REST = 6;
+    /** From the center head's pivot up to the middle of its face, horns to jaw. */
+    private static final float FACE_MIDDLE = 6;
     private final ModelPart root, hips, waist, chest, yoke, core;
     private final ModelPart[] tail = new ModelPart[4];
     private final ModelPart[] heads = new ModelPart[3], jaws = new ModelPart[3], neckA = new ModelPart[3], neckB = new ModelPart[3];
@@ -246,6 +250,29 @@ public final class RiftWitherModel extends HierarchicalModel<RiftWitherEntity> {
             if (side > 0 && action != Move.HORIZON) sideShot(p, side, e.sideAge(partial), e.sideAim());
         }
         apply(e, p, age, partial);
+    }
+
+    /**
+     * Poses it for its portrait in the dialogue box: at rest, its heads straight ahead, breathing and swaying a little,
+     * whatever its body is doing in the room. {@link #renderFace} draws it; the next {@link #setupAnim} undoes it.
+     */
+    void poseFace(RiftWitherEntity e, float age) {
+        root.getAllParts().forEach(ModelPart::resetPose);
+        Pose p = new Pose();
+        for (int i = 0; i < 3; i++) {
+            p.headSway[i] = Mth.sin(age * .045F + i * 2.1F) * .06F;
+            p.jaw[i] = .1F + Mth.sin(age * .07F + i) * .05F;
+        }
+        apply(e, p, age, 0);
+        yoke.setPos(0, 0, 0);
+    }
+
+    /** Draws it from the yoke up (heads, necks, shoulders), the middle of its center face at the origin. */
+    void renderFace(PoseStack poses, VertexConsumer buffer, int light, int overlay, int color) {
+        poses.pushPose();
+        poses.translate(-heads[0].x / 16, (FACE_MIDDLE - heads[0].y) / 16, -heads[0].z / 16);
+        yoke.render(poses, buffer, light, overlay, color);
+        poses.popPose();
     }
 
     /** Everything a frame's animation decides, as offsets from the rest pose. */
