@@ -591,7 +591,8 @@ public final class WayBackGameTests {
                 .thenIdle(WayBackHold.KNEEL_AFTER + 2)
                 .thenExecute(() -> {
                     FakePlayer p = owner[0];
-                    h.assertTrue(WayBackHold.kneeling(), "Still for a moment, they kneel again");
+                    h.assertTrue(WayBackHold.kneeling(), "Still for a moment, they kneel again (on the ground " + p.onGround() + ", swinging " + p.swinging + ", hurt by "
+                            + (p.getLastDamageSource() == null ? "nothing" : p.getLastDamageSource().getMsgId()) + ", moving " + p.getDeltaMovement() + ", " + WayBackHold.status() + ")");
                     h.assertTrue(WayBackHold.slips() == 0, "No slip yet");
                     // Hiro's sword makes the bar longer in hand: put away with the bar full, then drawn again, the same
                     // stamina is a smaller share of a longer bar, and nothing was spent.
