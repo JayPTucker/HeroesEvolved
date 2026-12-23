@@ -119,7 +119,7 @@ public final class Masts {
         for (ServerPlayer p : told) p.sendSystemMessage(Component.translatable(data.masts.size() >= NEEDED ? "story.heroesevolved.turning.masts" : "story.heroesevolved.turning.mast", data.masts.size(), NEEDED).withStyle(ChatFormatting.YELLOW));
         Neighbour.radio(told, switch (data.masts.size()) {
             case 1 -> "I can see it! I can see it from the dome! It's gone up like a green string! Two more!";
-            case 2 -> "There's another! That's two! Theresa's out in the street in her slippers looking at it!";
+            case 2 -> "There's another! That's two! The baker's out in the street in his slippers looking at it!";
             default -> "That's all of them! Come and see me, or go straight to Noonday if you know the way. By day. All of you, mind. Eat something first.";
         });
         Turning.sync(server);

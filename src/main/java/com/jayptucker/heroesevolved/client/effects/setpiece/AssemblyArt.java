@@ -31,7 +31,7 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.smooth
  * {@link AssemblyGeometry}, the same ones the server builds.
  */
 final class AssemblyArt {
-    private static final float[] AMBER = rgb(0xF2A848), SEAM = rgb(0xFFE3A0), PLATE = rgb(0xC79A62), DUST = {0.7F, 0.62F, 0.5F},
+    static final float[] AMBER = rgb(0xF2A848), SEAM = rgb(0xFFE3A0), PLATE = rgb(0xC79A62), DUST = {0.7F, 0.62F, 0.5F},
             CRYSTAL = rgb(0xBFE8FF), CORE = rgb(0xFFF1C8), HEAD = rgb(0x6E655C), HONEY = rgb(0xFFC766), DEEP = rgb(0x7A4513);
     private static final Vec3 UP = new Vec3(0, 1, 0);
 

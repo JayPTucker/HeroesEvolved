@@ -3,7 +3,8 @@ package com.jayptucker.heroesevolved.story.companion;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.BossLocks;
 import com.jayptucker.heroesevolved.events.AwakeningService;
-import com.jayptucker.heroesevolved.gifted.GiftGeometry;
+import com.jayptucker.heroesevolved.gifted.FightRead;
+import com.jayptucker.heroesevolved.gifted.FightRead.Moment;
 import com.jayptucker.heroesevolved.gifted.GiftedMob;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.MobMoves;
@@ -15,7 +16,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -60,8 +60,6 @@ public final class PeterPick {
     /** This many foes within {@link #CROWD} of the one he fights are a crowd. */
     public static final int CROWD_SIZE = 3;
     public static final double CROWD = 6;
-    /** A foe this far over the ground under it is in the air. */
-    static final double AIRBORNE = 2.5;
     /**
      * His own powers. The telekinetic throw, flight and lightning, kept from the Last Day; and Claire's healing, which he
      * picked up from her long before (it is why the sword didn't kill him: docs/time-travel-plan.md, "Why he lives").
@@ -80,9 +78,6 @@ public final class PeterPick {
     public record Pick(ResourceLocation power, @Nullable Entity from, Why why) {
         public Pick(ResourceLocation power, @Nullable Entity from) { this(power, from, Why.FIGHT); }
     }
-
-    /** What the fight in front of him asks for: how far the foe is, whether it has company, whether it flies. */
-    record Moment(double distance, boolean crowd, boolean flier) {}
 
     private PeterPick() {}
 
@@ -140,24 +135,16 @@ public final class PeterPick {
         int score = 0;
         for (MobMoves.Move move : MobMoves.known(power, rarity, g != null && g.unbound())) {
             if (SUPPORT.contains(move.id())) continue;
-            if (m.distance >= move.minRange() - 1 && m.distance <= move.maxRange()) score += 1;
-            if (m.crowd && area(move)) score += 3;
-            if (m.flier && reaching(move)) score += 3;
+            if (m.distance() >= move.minRange() - 1 && m.distance() <= move.maxRange()) score += 1;
+            if (m.crowd() && FightRead.area(move)) score += 3;
+            if (m.flier() && FightRead.reaching(move)) score += 3;
         }
-        if (m.flier) {
+        if (m.flier()) {
             BossLocks.Key key = BossLocks.key(power, BossLocks.Lock.OUT_OF_REACH);
             if (key != null && key.channel() == BossLocks.Channel.HITS) score += 4;
         }
         return score;
     }
-
-    /** A blow that lands on a spot or round him, not on one body ({@code GiftGeometry}). */
-    static boolean area(MobMoves.Move move) {
-        return GiftGeometry.around(move.id()) > 0 || GiftGeometry.marked(move.id()) > 0 || GiftGeometry.laned(move.id()) != null;
-    }
-
-    /** A blow aimed from afar: it needs sight and reaches 14 blocks or more. */
-    static boolean reaching(MobMoves.Move move) { return move.needsSight() && move.maxRange() >= 14 && GiftGeometry.around(move.id()) == 0; }
 
     /** What {@code target} and its company ask of him now. */
     static Moment moment(CompanionEntity peter, LivingEntity target) {
@@ -167,17 +154,7 @@ public final class PeterPick {
         return new Moment(peter.distanceTo(target), crowd >= CROWD_SIZE, flier(target));
     }
 
-    /** Whether {@code e} is in the air: a flying mob, or {@link #AIRBORNE} over the ground under it. */
-    static boolean flier(LivingEntity e) {
-        if (e instanceof FlyingMob || e instanceof net.minecraft.world.entity.boss.wither.WitherBoss) return true;
-        if (e.onGround() || e.isPassenger() || e.isInWater()) return false;
-        BlockPos.MutableBlockPos at = e.blockPosition().mutable();
-        for (int i = 0; i <= Math.ceil(AIRBORNE); i++) {
-            if (!e.level().getBlockState(at).getCollisionShape(e.level(), at).isEmpty()) return false;
-            at.move(0, -1, 0);
-        }
-        return true;
-    }
+    static boolean flier(LivingEntity e) { return FightRead.flier(e); }
 
     /** The move he should start now from {@code options} (all in reach and cooled): the one that best answers the moment. */
     public static MobMoves.Move move(CompanionEntity peter, List<MobMoves.Move> options, LivingEntity target) {
@@ -186,9 +163,7 @@ public final class PeterPick {
         int bestScore = Integer.MIN_VALUE;
         for (MobMoves.Move move : options) {
             if (SUPPORT.contains(move.id()) && options.size() > 1) continue;
-            int score = (move.signature() ? 3 : 2) + (m.crowd && area(move) ? 4 : 0) + (m.flier && reaching(move) ? 4 : 0)
-                    // Not the same blow twice running when another is there.
-                    + (move.id().equals(peter.lastMove) ? -1 : 0) + peter.getRandom().nextInt(2);
+            int score = FightRead.answers(move, m, peter.lastMove) + peter.getRandom().nextInt(2);
             if (score > bestScore) { best = move; bestScore = score; }
         }
         return best != null ? best : options.getFirst();

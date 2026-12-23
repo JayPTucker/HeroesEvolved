@@ -197,7 +197,9 @@ public final class Run {
         boolean jumped = moved.lengthSqr() > 49;
         r.speed = jumped ? r.speed : flat;
         boolean able = p.isAlive() && !p.isSpectator() && !p.isPassenger() && !p.isFallFlying() && !p.getAbilities().flying && !p.isSwimming()
-                && !p.isInLava() && !spent && PowerRules.canAct(p) && !p.isShiftKeyDown();
+                && !p.isInLava() && !spent && PowerRules.canAct(p) && !p.isShiftKeyDown()
+                // (Somebody a film runs along a street runs like anybody.)
+                && !com.jayptucker.heroesevolved.cutscene.CutsceneGuard.watching(p);
         long now = Reserve.now(p);
         Direction wall = able && level(p) >= Bank.LEVEL && r.pace > 1.3 ? Bank.seen(p, moved) : null;
         bank(p, r, wall, moved);

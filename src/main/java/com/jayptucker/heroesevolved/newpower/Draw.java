@@ -20,8 +20,8 @@ import java.util.UUID;
 /**
  * Who gets which of the new world's powers (docs/2.0-plan.md, "Who gets which"), and nothing else: no world, no saving
  * ({@link Sleepers} does both). What the console set for somebody is theirs whatever else is true. Then the main four that
- * are drawn go out ({@link NewPowers#FIRST}): Redshift, then Aurora and Sunborn in either order, each to a different
- * person at random, the console's marked players before anyone else. The rest are random, no power twice while one that
+ * are drawn go out ({@link NewPowers#FIRST}): Redshift, then Aurora, then Sunborn, so that a small group is never without Aurora
+ * for Chapter One's end; each to a different person at random, the console's marked players before anyone else. The rest are random, no power twice while one that
  * is allowed is still free, and never one that would hand someone back what they had ({@link #NEVER}); only Redshift goes
  * to a former speedster after all, when there is nobody else to take it.
  */
@@ -69,9 +69,8 @@ public final class Draw {
         List<ResourceLocation> left = new ArrayList<>(NewPowers.DRAWN);
         left.retainAll(free);
         left.removeAll(wishes.set().values());
-        // The main ones go out before any other: Redshift, then the other two either way round.
+        // The main ones go out before any other, in their own order.
         List<ResourceLocation> first = new ArrayList<>(NewPowers.FIRST);
-        Collections.shuffle(first.subList(1, first.size()), dice);
         first.retainAll(left);
         for (ResourceLocation power : first) {
             UUID to = people.stream().filter(id -> !out.containsKey(id) && allowed(who.get(id), power)).findFirst().orElse(null);

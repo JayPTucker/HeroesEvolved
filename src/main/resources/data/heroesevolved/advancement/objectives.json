@@ -65,6 +65,45 @@
     },
     "inheritance": {
       "trigger": "minecraft:impossible"
+    },
+    "reborn_town": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_together": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_tour": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_night": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_light": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_call": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_name": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_navigator": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_glass": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_yard": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_case": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_reach": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_wake": {
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
@@ -90,7 +129,20 @@
       "wither",
       "claire",
       "seal",
-      "inheritance"
+      "inheritance",
+      "reborn_town",
+      "reborn_together",
+      "reborn_tour",
+      "reborn_night",
+      "reborn_light",
+      "reborn_call",
+      "reborn_name",
+      "reborn_navigator",
+      "reborn_glass",
+      "reborn_yard",
+      "reborn_case",
+      "reborn_reach",
+      "reborn_wake"
     ]
   ]
 }

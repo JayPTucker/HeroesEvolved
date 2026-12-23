@@ -267,7 +267,10 @@ public final class PowerCombos {
 
     /** Whether this player wields {@code power} now: their own, or one an empath channels or an absorber holds. */
     public static boolean wields(ServerPlayer player, ResourceLocation power) {
-        if (PlayerProgressionService.getPowerLevel(player) < UNLOCK_LEVEL) return false;
+        return PlayerProgressionService.getPowerLevel(player) >= UNLOCK_LEVEL && holds(player, power);
+    }
+    /** {@link #wields}, whatever their Power Level: for what the story teaches two people sooner ({@code reborn/ColdRoom.teaches}). */
+    public static boolean holds(ServerPlayer player, ResourceLocation power) {
         if (com.jayptucker.heroesevolved.mimicry.MimicryService.borrower(player) && !PowerRules.canAct(player)) return false;
         return FightingStyles.wields(player, power);
     }
@@ -1015,7 +1018,8 @@ public final class PowerCombos {
      */
     public static void sync(ServerPlayer player, boolean force) {
         if (player.connection == null) return;
-        boolean able = PlayerProgressionService.getPowerLevel(player) >= UNLOCK_LEVEL;
+        // (Taught True Blue by the story, its ring is theirs before any other combo is.)
+        boolean able = PlayerProgressionService.getPowerLevel(player) >= UNLOCK_LEVEL || com.jayptucker.heroesevolved.reborn.ColdRoom.teaches(player);
         List<Integer> ids = new ArrayList<>();
         List<String> combos = new ArrayList<>();
         if (able && enabled(player))

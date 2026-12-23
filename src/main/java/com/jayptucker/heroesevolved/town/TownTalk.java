@@ -60,9 +60,33 @@ import java.util.function.Consumer;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class TownTalk {
+    static final String TALL = "What do you know about the tall ones?";
     static final String CITY = "Do you know anything about an old city that exploded?", WEIRD = "Have you seen anything weird happening around here?",
             BUY = "Do you know where I can go to buy stuff?", SHOP = "What have you got today?", BYE = "Never mind.",
             SCIENCE = "Who would know about the sky, or about powers?";
+
+    /** What people have heard of the Endborn, who has gone looking, and what keeps them off: no two of them tell the same one. */
+    static final String[] TALL_TALES = {"Tall ones? I've heard of them. Everybody's heard of them. You won't find anybody who's seen one and can tell you.",
+            "My uncle went out to prove there was no such thing. That was six winters ago. We still set his place on Sundays.",
+            "Three survey men went looking in the spring, with a map and a lamp each. Nice boys. Bought all my string.",
+            "You leave a bowl of water on the step. Not for drinking. Don't ask me, it's just what you do.",
+            "They say one of them stood in the road at Harrow's farm, and then it was standing in the kitchen. Nobody opened a door. Well. That's what they say.",
+            "There was a ship called the Halcyon Drift, years back, that never came in. Some say weather. The ones who say it isn't weather don't say it after dark.",
+            "My gran said they were people who got lost and never stopped being lost. She only told that one in the rain. She felt safer in the rain.",
+            "I don't talk about them, and I'll tell you why. The ones who talked about them most are the ones who went to see."},
+            TALL_CHILD = {"Mum says if you go looking for them they find you first.", "They're as tall as the lamp posts. Nobody's ever seen one. That's how you know it's true.",
+                    "We put a bowl of water out so they can't come in. The cat drinks it."},
+            TALL_POLICE = {"There's a file. I've read it once. We used to send people out to look, and then we stopped sending people.",
+                    "Three survey men, a baker, somebody's uncle. All of them went to have a look. Don't go and have a look.",
+                    "If you're asking whether they're real, I couldn't say. If you're asking whether I lock my door, I do."};
+
+    /** The same once the three survey men are home ({@code reborn/ColdRoom}): instead of whatever said they weren't. */
+    static final String[] TALL_BACK = {"Did you hear? The three survey men walked in. On their own feet, in the same coats, and not a day older.",
+            "Ned's home. All that time behind a piece of glass, he says, and the first thing he asked for was soup.",
+            "Wendell's mother hit him with a tea towel, and then she wouldn't let go of him for an hour."},
+            TALL_BACK_CHILD = {"Arlo let me hold his lamp! He was frozen, like a pea. He says it doesn't hurt."},
+            TALL_BACK_POLICE = {"Three men I'd stopped looking for walked into my station last night. I've torn up the form. I kept the pieces."};
+    private static final String SURVEY_MEN = "survey men";
 
     /** Names for those who have none: a plain villager's name is only their trade. */
     private static final String[] NAMES = {"Ada", "Ruth", "Walter", "June", "Hollis", "Marta", "Eddie", "Pearl", "Simon", "Greta", "Otis", "Vera", "Lyle", "Nora", "Felix",
@@ -208,6 +232,8 @@ public final class TownTalk {
             }
             topic(options, CITY, then -> then.say(city()));
             topic(options, WEIRD, then -> then.say(weird()));
+            // Only where they have been told of them: by Lily, at the diner (reborn/Reborn).
+            if (com.jayptucker.heroesevolved.reborn.Reborn.on(level.getServer()) && tall()) topic(options, TALL, then -> then.say(rumour()));
             if (!asked.contains(BUY)) options.add(Dialogue.option(BUY, then -> { asked.add(BUY); shops(then); }));
             topic(options, SCIENCE, then -> {
                 String where = com.jayptucker.heroesevolved.turning.Neighbour.directions(level, v);
@@ -259,10 +285,22 @@ public final class TownTalk {
                     "No. And I've lived in {town} long enough to have heard it from somebody.", "What a thing to ask a person before lunch. No, never.");
         }
 
+        /** Whether anybody here talks about the tall ones yet: not before Lily has ({@code reborn/Reborn.rumours}). */
+        private boolean tall() { return com.jayptucker.heroesevolved.reborn.Reborn.rumours(level.getServer()); }
+
+        /** What they have heard of the Endborn. Nobody has met one and come back to say so, and nobody links them to {@code p}. Every line is a clue. */
+        private String rumour() {
+            String[] all = child ? TALL_CHILD : officer ? TALL_POLICE : TALL_TALES;
+            if (!com.jayptucker.heroesevolved.reborn.Reborn.from(level.getServer(), com.jayptucker.heroesevolved.reborn.Beat.FAR)) return pick(21, all);
+            List<String> now = new ArrayList<>(List.of(child ? TALL_BACK_CHILD : officer ? TALL_BACK_POLICE : TALL_BACK));
+            for (String line : all) if (!line.contains(SURVEY_MEN)) now.add(line);
+            return pick(21, now.toArray(String[]::new));
+        }
+
         /** What they say once the readings are out (flare/FlareWatch); before that nobody in town may say a flare is coming. */
         private String flare() {
             if (child) return pick(13, "The sun's going to burp. A big one. Mum says it's not funny.", "Are you digging a cellar too? Ours has a shelf for the cat.", "The survey men knew and didn't tell. That's lying.");
-            if (officer) return pick(13, "A flare. Two weeks, the papers said. I've had the survey's men in my station telling me it was a clerical error.",
+            if (officer) return pick(13, "A flare. " + (FlareWatch.counting(level.getServer()) ? "Two weeks and a bit" : "It's coming") + ", the papers said. I've had the survey's men in my station telling me it was a clerical error.",
                     "I asked the Bureau for a comment. They asked me for my badge number. So I believe it.", "Nobody panics in {town}. That's an order, and I'm saying it to myself as well.");
             return pick(13, FlareNews.street(level.getServer()));
         }
@@ -271,6 +309,8 @@ public final class TownTalk {
             if (FlareWatch.turned(level.getServer())) return child ? pick(13, "The sun's better now. I drew it.", "Mum cried. Good crying.") : officer
                     ? pick(13, "Nothing to report. I can't tell you how much I like saying that.") : pick(13, FlareNews.street(level.getServer()));
             if (FlareWatch.revealed(level.getServer())) return flare();
+            // One in four has something older than the sky on their mind.
+            if (tall() && pick(22, "", "", "", "tall").equals("tall")) return rumour();
             if (child) return pick(11, "A star fell down and it was PURPLE. Nobody believes me.", "My friend saw a person fall out of the sky. A whole person!", "The rock from the hill floats if you let go. I had some. It floated away.");
             if (officer) return pick(11, "I've got nine reports of people falling out of the sky and one of a missing goat. We found the goat.",
                     "Lights coming down at night, purple ones. We went out and looked. Just a big hole and some rock that wouldn't stay in the evidence box.",

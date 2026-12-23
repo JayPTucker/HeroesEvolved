@@ -45,6 +45,8 @@ public final class Barn {
     static final int LEAST = 150, MOST = 250;
     /** How far the wheat grows round it, and how far toward the town from its door. */
     static final int FIELD = 26, FRONT = 60;
+    /** How far the field's ground is cut or banked up at the most: what is steeper than that stays as it is, and nothing grows on it. */
+    private static final int DEEPEST = 12;
     /** How wide the way from the last lamp to the wheat is kept clear of trees, either side of its middle. */
     private static final int WAY = 4;
 
@@ -79,6 +81,11 @@ public final class Barn {
         boolean under(int x, int z) {
             BlockPos in = new BlockPos(x, 0, z).subtract(origin.atY(0)).rotate(TownPlan.back(turn));
             return in.getX() >= -2 && in.getX() <= WIDE + 1 && in.getZ() >= -2 && in.getZ() <= DEEP + 1;
+        }
+        /** How far the column {@code x, z} is from that level ground, in blocks. */
+        int away(int x, int z) {
+            BlockPos in = new BlockPos(x, 0, z).subtract(origin.atY(0)).rotate(TownPlan.back(turn));
+            return (int) Math.hypot(Math.max(0, Math.max(-2 - in.getX(), in.getX() - WIDE - 1)), Math.max(0, Math.max(-2 - in.getZ(), in.getZ() - DEEP - 1)));
         }
         /** How far the column {@code x, z} is from the middle of the way. */
         double off(int x, int z) { return Math.min(off(lamp, bend, x, z), off(bend, door(), x, z)); }
@@ -217,8 +224,15 @@ public final class Barn {
             double along = (f + DEEP + FIELD / 2.0) / length * 2 - 1, edge = Math.sin(x * .7) * .04 + Math.sin(z * .9 + 2) * .04;
             if (along * along + (double) a * a / (FIELD * FIELD) > 1 + edge) continue;
             if (s.under(x, z)) continue;
-            at.set(x, clear(world, x, z), z);
-            if (!world.getBlockState(at).is(BlockTags.DIRT) || !world.getFluidState(at.above()).isEmpty()) continue;
+            int ground = clear(world, x, z);
+            if (!world.getBlockState(at.set(x, ground, z)).isSolidRender(world, at) || !world.getFluidState(at.above()).isEmpty()) continue;
+            // It lies round the barn like a dish, no steeper than one in three, whatever the land did there: cut down or banked up to that.
+            int slope = Math.max(0, s.away(x, z) - 4) / 3, level = Math.clamp(ground, s.origin().getY() - slope, s.origin().getY() + slope);
+            if (Math.abs(level - ground) > DEEPEST) continue;
+            for (int y = ground + 1; y > level; y--) set(world, at.set(x, y, z), Blocks.AIR.defaultBlockState());
+            // Wheat grows on earth, in a desert too: he carted it.
+            for (int y = Math.min(ground, level) - 1; y <= level; y++) if (!world.getBlockState(at.set(x, y, z)).is(BlockTags.DIRT)) set(world, at, Blocks.DIRT.defaultBlockState());
+            at.set(x, level, z);
             // A trodden path from the door through it.
             if (Math.abs(a) <= 1 && f > 0) { set(world, at, (Math.floorMod(x * 31 + z * 17, 5) < 2 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH).defaultBlockState()); continue; }
             set(world, at, Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE));

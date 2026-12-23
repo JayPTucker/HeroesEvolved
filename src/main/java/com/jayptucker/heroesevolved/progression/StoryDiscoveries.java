@@ -32,9 +32,10 @@ public final class StoryDiscoveries {
 
     /**
      * Where a note is available. Archived bunker books and past rewards may still exist in older saves; the Bureau of
-     * Meridian Survey's papers are in the new world, and enter the Journal's total once its player has crossed.
+     * Meridian Survey's papers are in the new world, and enter the Journal's total once its player has crossed; what somebody
+     * hands over (GIVEN) enters it when it is theirs.
      */
-    public enum Place { BUNKER, RUINS, ARCHIVE, PAST, MERIDIAN }
+    public enum Place { BUNKER, RUINS, ARCHIVE, PAST, MERIDIAN, GIVEN }
 
     public record Note(String title, String author, Place place) {}
 
@@ -94,7 +95,8 @@ public final class StoryDiscoveries {
             new Note("Addendum: G. Gray", "Security", Place.PAST),
             new Note("Why You", "H. N.", Place.PAST),
             new Note("Pod 14", "Claire", Place.PAST),
-            MERIDIAN_PAPERS
+            MERIDIAN_PAPERS,
+            new Note(com.jayptucker.heroesevolved.reborn.Notebook.TITLE, com.jayptucker.heroesevolved.reborn.Notebook.AUTHOR, Place.GIVEN)
     );
 
     /** Notes and lists of notes, in order, as one list. */
@@ -134,7 +136,19 @@ public final class StoryDiscoveries {
     /** Every couple of seconds, checks the player's inventory for notes they have not found yet. */
     public static void tick(ServerPlayer player) {
         if ((player.tickCount + player.getId()) % SCAN_INTERVAL != 0) return;
-        for (ItemStack stack : player.getInventory().items) found(player, stack);
+        for (ItemStack stack : player.getInventory().items) { found(player, stack); watch(player, stack); }
+    }
+
+    /** Miriam Vale's unfinished journal, of which there are many copies: not a note of the Journal's, but Tomas is in it ({@code reborn/Ship}). */
+    private static final String WATCH = "A Watch at Dusk", WATCH_READ = "read:a_watch_at_dusk";
+    private static void watch(ServerPlayer player, ItemStack stack) {
+        if (stack.is(net.minecraft.world.item.Items.WRITABLE_BOOK) && WATCH.equals(stack.getHoverName().getString())) com.jayptucker.heroesevolved.data.LifelongFlags.set(player, WATCH_READ);
+    }
+    /** Whether {@code player} has ever carried it; whoever put it in their ender chest before this was asked still has it. */
+    public static boolean readWatch(ServerPlayer player) {
+        for (ItemStack stack : player.getInventory().items) watch(player, stack);
+        for (int i = 0; i < player.getEnderChestInventory().getContainerSize(); i++) watch(player, player.getEnderChestInventory().getItem(i));
+        return com.jayptucker.heroesevolved.data.LifelongFlags.has(player, WATCH_READ);
     }
 
     /** Records {@code stack} as a discovery if it is a story note the player has not found. Returns true if new. */

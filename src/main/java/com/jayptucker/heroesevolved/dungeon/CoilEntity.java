@@ -47,6 +47,8 @@ public final class CoilEntity extends Monster implements BossLocks.Lockable {
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(LIT, true); }
     @Override protected void registerGoals() {}
+    /** (Gone, they would go on shielding her: only a broken one is dark.) */
+    @Override protected boolean shouldDespawnInPeaceful() { return false; }
 
     static CoilEntity stand(NavigatorEntity keeper, Vec3 at, float scale) {
         CoilEntity coil = com.jayptucker.heroesevolved.registry.ModEntities.FREIGHTER_COIL.get().create(keeper.level());
@@ -99,7 +101,15 @@ public final class CoilEntity extends Monster implements BossLocks.Lockable {
         take(Math.min(amount * factor, getMaxHealth() * .6F), source.getEntity() instanceof ServerPlayer p ? p : null);
         return true;
     }
+    /** Out at once, whatever it had left, and she isn't told: whoever burst it sees to her ({@link NavigatorEntity#trueBlue}). */
+    void bursts(ServerPlayer by) {
+        if (!lit()) return;
+        entityData.set(LIT, false);
+        SetPiecePayload.sendSeeded((ServerLevel) level(), Piece.COIL_HIT, aimPoint(), aimPoint(), 1.6F, this, 0, 1);
+        level().playSound(null, getX(), getY(), getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 1.4F, 1.3F);
+    }
     private void take(float amount, ServerPlayer by) {
+        if (keeper != null && keeper.waiting()) return;
         float left = getHealth() - amount;
         ServerLevel level = (ServerLevel) level();
         SetPiecePayload.sendSeeded(level, Piece.COIL_HIT, aimPoint(), aimPoint(), left > 0 ? .5F : 1.6F, this, 0, left > 0 ? 0 : 1);

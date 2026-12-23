@@ -218,10 +218,9 @@ public final class NoonPreview {
     private static void neighbour() {
         time(6000);
         home();
-        run((mc, p) -> com.jayptucker.heroesevolved.turning.Neighbour.theresa() != null);
+        run((mc, p) -> com.jayptucker.heroesevolved.turning.Neighbour.guynorman() != null);
         wait(40);
         view((l, p) -> portrait(l, com.jayptucker.heroesevolved.turning.Neighbour.guynorman(), 4.5)); wait(10); shot("guy-day");
-        view((l, p) -> portrait(l, com.jayptucker.heroesevolved.turning.Neighbour.theresa(), 4.5)); wait(10); shot("guy-theresa");
         eyes(true); greet(); wait(60); shot("guy-hello");
         say("Guynorman?"); wait(80); shot("guy-how");
         hush(); greet(); wait(70); shot("guy-menu"); say("What's wrong with the sky?"); wait(110); shot("guy-sky"); hush();

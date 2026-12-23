@@ -47,6 +47,25 @@ public final class BlockStateFactsGameTests {
         return (top ? "lower half raised in " : "upper half raised in ") + String.join(",", filled);
     }
 
+    /** Every block of ours with a front turns with the building it stands in, or half the worlds have it facing the wall. */
+    @GameTest(template = "rewind_empty", batch = "blockstate.facts")
+    public static void everyBlockWithAFrontTurnsWithItsBuilding(GameTestHelper helper) {
+        List<String> stuck = new ArrayList<>();
+        for (Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            if (!block.builtInRegistryHolder().key().location().getNamespace().equals("heroesevolved")) continue;
+            for (var property : block.getStateDefinition().getProperties()) {
+                if (!(property instanceof net.minecraft.world.level.block.state.properties.DirectionProperty front)) continue;
+                for (Direction way : Direction.Plane.HORIZONTAL) {
+                    if (!front.getPossibleValues().contains(way)) continue;
+                    BlockState state = block.defaultBlockState().setValue(front, way);
+                    if (state.rotate(net.minecraft.world.level.block.Rotation.CLOCKWISE_90).getValue(front) != way.getClockWise()) { stuck.add(block + " " + way); break; }
+                }
+            }
+        }
+        helper.assertTrue(stuck.isEmpty(), "These don't turn: " + stuck);
+        helper.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "blockstate.facts")
     public static void blockStateFacts(GameTestHelper helper) {
         List<String> out = new ArrayList<>();

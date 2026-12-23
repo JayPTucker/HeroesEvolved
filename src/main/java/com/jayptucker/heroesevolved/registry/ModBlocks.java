@@ -65,6 +65,16 @@ public final class ModBlocks {
                     .mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE).lightLevel(state -> 5)
                     .sound(SoundType.AMETHYST)));
 
+    /** A length of steel I-beam in red primer: the picture house in the new world's first town is framed in it. */
+    public static final DeferredBlock<GirderBlock> GIRDER = BLOCKS.register("girder",
+            () -> new GirderBlock(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.TERRACOTTA_RED)
+                    .strength(3, 6).requiresCorrectToolForDrops().noOcclusion().sound(SoundType.METAL)));
+
+    /** The iron door of Noonday's reactor room, which only shuts from the inside, and its gauges: nothing breaks it, and nobody can have it. */
+    public static final DeferredBlock<NoonIronworkBlock> NOON_IRONWORK = BLOCKS.register("noon_ironwork",
+            () -> new NoonIronworkBlock(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL)
+                    .strength(-1, 3_600_000).noLootTable().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).sound(SoundType.NETHERITE_BLOCK)));
+
     /** Spins Regeneration blood into the Formula's catalyst. Built with Helixite. */
     public static final DeferredBlock<LabBlock> CENTRIFUGE = BLOCKS.register("centrifuge",
             () -> new LabBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops()

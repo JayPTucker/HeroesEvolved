@@ -64,7 +64,7 @@ public final class SleepersGameTests {
         return Draw.draw(who, Draw.Wishes.NONE, free, Map.of(), RandomSource.create(seed));
     }
 
-    /** Redshift first, then Aurora and Sunborn, to different people; then no power twice while one is free; never the one that would feel like the old one. */
+    /** Redshift first, then Aurora, then Sunborn, to different people; then no power twice while one is free; never the one that would feel like the old one. */
     @GameTest(template = "rewind_empty", batch = "sleepers.draw")
     public static void theMainOnesGoOutFirstAndNobodyGetsTheirOldPowerAgain(GameTestHelper h) {
         ResourceLocation fire = ModAbilities.PYROKINESIS_ID, speed = ModAbilities.SUPERSPEED_ID, earth = ModAbilities.PHASING_ID, heals = ModAbilities.REGENERATION_ID, hides = ModAbilities.INVISIBILITY_ID;
@@ -72,6 +72,8 @@ public final class SleepersGameTests {
         Set<ResourceLocation> alone = new HashSet<>(), third = new HashSet<>();
         for (int seed = 0; seed < 300; seed++) {
             alone.addAll(draw(seed, NewPowers.DRAWN, fire).values());
+            var two = draw(seed, NewPowers.DRAWN, fire, earth);
+            h.assertTrue(new HashSet<>(two.values()).equals(Set.of(NewPowers.REDSHIFT, NewPowers.AURORA)), "Two: Redshift and Aurora, never without her for Chapter One's end: " + two);
             var three = draw(seed, NewPowers.DRAWN, fire, speed, earth);
             h.assertTrue(three.size() == 3 && new HashSet<>(three.values()).size() == 3 && three.values().containsAll(NewPowers.FIRST), "Three: the first three, none twice: " + three);
             draw(seed, NewPowers.DRAWN, fire, speed, earth, fire).values().stream().filter(p -> !NewPowers.FIRST.contains(p)).forEach(third::add);

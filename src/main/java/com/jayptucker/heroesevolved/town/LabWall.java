@@ -38,6 +38,22 @@ public final class LabWall {
         return true;
     }
 
+    /** Shows {@code p} alone the wall as {@code state}, on their own screen; null, what is really there. */
+    public static void show(net.minecraft.server.level.ServerPlayer p, @Nullable State state) {
+        ServerLevel world = p.serverLevel();
+        TownPlan plan = FirstTown.plan(world);
+        TownPlan.Lot lab = plan == null ? null : plan.lot(TownPlan.LAB);
+        if (lab == null) return;
+        Observatory.Dome dome = new Observatory.Dome(plan.origin(lab), plan.turn(lab));
+        java.util.Map<BlockPos, BlockState> cells = new java.util.HashMap<>();
+        if (state != null && state.drawing != null) for (Blueprint.Cell cell : Blueprint.load(state.drawing).cells())
+            cells.put(cell.offset(), cell.state() == null ? Blocks.AIR.defaultBlockState() : cell.state().rotate(dome.turn()));
+        for (int x = FROM[0]; x <= TO[0]; x++) for (int y = FROM[1]; y <= TO[1]; y++) for (int z = FROM[2]; z <= TO[2]; z++) {
+            BlockPos at = dome.cell(x, y, z);
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(at, cells.getOrDefault(new BlockPos(x - FROM[0], y - FROM[1], z - FROM[2]), world.getBlockState(at))));
+        }
+    }
+
     private static void put(ServerLevel world, Observatory.Dome dome, String drawing, int dx, int dy, int dz) {
         for (Blueprint.Cell cell : Blueprint.load(drawing).cells()) {
             int x = cell.offset().getX() + dx, y = cell.offset().getY() + dy, z = cell.offset().getZ() + dz;

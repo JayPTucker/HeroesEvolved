@@ -1,12 +1,13 @@
 """Draws the volume's title, which lies on the ground by your crater as you land in the new world, and the chapter's, which
 hangs before the flaring sun after it (client/newworld/VolumeTitle; newworld/VolumeGeometry); and the first volume's and the
 End's chapter's, as the Dragon comes (client/hole/ChapterTitle; endportal/ChapterGeometry), and the way back's and Claire's
-fight's (client/effects/ChapterFilm; ChapterThreeGeometry, ChapterFourGeometry): white capitals with a soft shadow,
+fight's (client/effects/ChapterFilm; ChapterThreeGeometry, ChapterFourGeometry), and the second volume's second, in the sky over
+Noonday (client/reborn/DoorFilm): white capitals with a soft shadow,
 transparent round them.
 
     py -3 tools/generate-volume-title.py [name ...]
 
-Writes volume_two.png, chapter_one.png, volume_one.png and chapter_three.png to chapter_five.png (or those named) in src/main/resources/assets/heroesevolved/textures/effect. Their size in blocks is VolumeGeometry's
+Writes volume_one.png, volume_two.png and the chapters' (chapter_one.png to chapter_five.png) (or those named) in src/main/resources/assets/heroesevolved/textures/effect. Their size in blocks is VolumeGeometry's
 WIDTH and HEIGHT, which must keep the pictures' shape (2048 by 768). The letters are Copperplate Gothic Bold, which ships
 with Windows (C:/Windows/Fonts/COPRGTB.TTF): only the picture is kept, never the font. Its small letters are small capitals,
 so the name is typed the way the user's reference has it: a full capital and small ones after.
@@ -29,12 +30,13 @@ TITLES = {
     "chapter_three": [("CHAPTER THREE", 200, 256), ("103 Years Ago...", 176, 540)],
     "chapter_four": [("CHAPTER FOUR", 200, 256), ("Fight or Flight", 176, 540)],
     "chapter_five": [("CHAPTER FIVE", 224, 250), ("Unsealed", 200, 540)],
+    "chapter_two": [("CHAPTER TWO", 224, 250), ("Truth and Consequences", 128, 540)],
 }
 SHADOW = (9, 11, 9, 0.8)  # how far right and down, how soft, how dark
 # A wide dark haze behind the letters that hang before the sun or the Dragon, and those that lie on pale end stone: how soft
 # and how dark, gone by the picture's edge.
 HAZE = {"chapter_one": (46, 0.55), "volume_one": (40, 0.5), "chapter_five": (46, 0.55),
-        "chapter_three": (46, 0.6), "chapter_four": (46, 0.55)}
+        "chapter_three": (46, 0.6), "chapter_four": (46, 0.55), "chapter_two": (46, 0.6)}
 MARGIN = 70
 
 

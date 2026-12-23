@@ -178,7 +178,7 @@ weight) **and Matter Assembly** (`assembly/AssemblyMotion`: squats to frame, ris
 back). **Every power is now on the rig**, and the new world's were built on it from the start
 (December 2026, one class each: `aurora/AuroraMotion`, `sunborn/SunbornMotion`, `worldwalking/WorldwalkingMotion`,
 `redshift/RedshiftMotion`, `heavyweight/HeavyweightMotion`, `shade/ShadeMotion`, `overgrowth/OvergrowthMotion` and
-`entropy/EntropyMotion`; 739 gestures in all).
+`entropy/EntropyMotion`; Volume Two's story scenes have `reborn/RebornMotion`; 754 gestures in all).
 
 - **Gestures blend** in, out and into each other, in third and first person. The biggest move of any hand or foot in
   one 12.5 ms frame, averaged over all 276 gestures, went from 11.2 px to **0.8** as they end (266 of them moved more
@@ -238,6 +238,9 @@ Extend the system that owns the body. Never add a second one.
    mostly do the reverse: an even ease into one pose, then nothing.
 4. **Feet are planted, and weight moves between them.** Lower the hips to match the stance, push off the back foot, and
    step or lunge into a strike. A body that leans without moving its feet looks like it is falling over.
+   **A runner leans from the feet, tall, and never bends at the waist:** vanilla draws a sneak as a torso folded about 29
+   degrees over straight legs, so a run folded more than about 15 looks like somebody holding Shift (Jay saw it in Redshift's
+   cutscenes, December 23, 2026). Tip the whole body instead, 10 to 15 degrees.
 5. **The eyes stay on the target.** The torso turns and folds under a head that keeps looking at the aim. In a big move,
    the head can dip with the wind-up and whip back up on the strike. It settles a beat after the body stops.
 6. **Break the mirror.** Both arms doing the same thing, reflected, is a statue. Give each side its own job and

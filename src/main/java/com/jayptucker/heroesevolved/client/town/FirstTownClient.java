@@ -43,6 +43,12 @@ public final class FirstTownClient {
     /** Whether the tracker leads to it: they are in its world and haven't been there. */
     public static boolean ahead() { return town() != null && !known.arrived(); }
 
+    /** Whether they are in it now, or as near as makes no difference. */
+    public static boolean inTown() {
+        Minecraft mc = Minecraft.getInstance();
+        return town() != null && known.arrived() && mc.player != null && mc.player.blockPosition().closerThan(town().bell(), 96);
+    }
+
     /** The tracker's lines for it at {@code x, y}, {@code w} wide: what they saw, and how far off and which way it is. Returns their height. */
     public static int track(GuiGraphics g, int x, int y, int w) {
         Minecraft mc = Minecraft.getInstance();

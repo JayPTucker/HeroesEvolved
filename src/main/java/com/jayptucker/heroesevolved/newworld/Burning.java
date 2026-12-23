@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.endgame.hole.Inrush;
 import com.jayptucker.heroesevolved.helix.EclipseArmour;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.core.component.TypedDataComponent;
@@ -199,7 +200,31 @@ public final class Burning {
         return out;
     }
 
-    /** Turns {@link #share} of the stacks they carry to ash, picked at random over the pack and the baubles together. */
+    /** Turns every radio stored anywhere inside {@code tag}, a saved stack, to ash. Whether there was one. */
+    static boolean radios(Tag tag) {
+        boolean any = false;
+        if (tag instanceof CompoundTag c) {
+            if (EmergencyBand.isRadioId(c.getString("id"))) {
+                c.putString("id", BuiltInRegistries.ITEM.getKey(ModItems.ASH.get()).toString());
+                c.remove("components");
+                any = true;
+            }
+            for (String key : List.copyOf(c.getAllKeys())) any |= radios(c.get(key));
+        } else if (tag instanceof ListTag l) for (Tag t : l) any |= radios(t);
+        return any;
+    }
+
+    /** One of the things they carried is ash; a bauble is noted in {@code burned}. */
+    private void burn(ServerPlayer p, Carried c, List<Integer> burned) {
+        stacks++;
+        if (c.slot >= 0) {
+            ItemStack was = p.getInventory().getItem(c.slot);
+            keep("pack", c.slot, was);
+            p.getInventory().setItem(c.slot, ash(was.getCount()));
+        } else burned.add(c.bauble);
+    }
+
+    /** Turns {@link #share} of the stacks they carry to ash, picked at random over the pack and the baubles together; every radio among them always. */
     private void ash(ServerPlayer p, RandomSource random) {
         double share = share();
         if (share <= 0) return;
@@ -208,16 +233,18 @@ public final class Burning {
         ListTag worn = WornGear.take(p, p.registryAccess()), kept = new ListTag();
         for (int i = 0; i < worn.size(); i++)
             if (Inrush.tearable(ItemStack.parseOptional(p.registryAccess(), worn.getCompound(i).getCompound("Item")))) all.add(new Carried(-1, i));
-        int burn = (int) Math.round(all.size() * share);
+        // A radio never comes through (the user, December 22, 2026): the only ones here are Guynorman's (reborn/Radios).
         List<Integer> burned = new ArrayList<>();
-        for (int n = 0; n < burn; n++) {
-            Carried c = all.remove(random.nextInt(all.size()));
-            stacks++;
-            if (c.slot >= 0) {
-                ItemStack was = p.getInventory().getItem(c.slot);
-                keep("pack", c.slot, was);
-                p.getInventory().setItem(c.slot, ash(was.getCount()));
-            } else burned.add(c.bauble);
+        int burn = (int) Math.round(all.size() * share);
+        for (Carried c : List.copyOf(all)) if (EmergencyBand.isRadio(c.slot >= 0 ? p.getInventory().getItem(c.slot) : ItemStack.parseOptional(p.registryAccess(), worn.getCompound(c.bauble).getCompound("Item")))) {
+            all.remove(c);
+            burn(p, c, burned);
+            burn--;
+        }
+        for (int n = 0; n < burn; n++) burn(p, all.remove(random.nextInt(all.size())), burned);
+        for (Carried c : all) {   // nor one in a bag that does
+            if (c.bauble >= 0) radios(worn.getCompound(c.bauble));
+            else if (p.getInventory().getItem(c.slot).save(p.registryAccess()) instanceof CompoundTag t && radios(t)) p.getInventory().setItem(c.slot, ItemStack.parseOptional(p.registryAccess(), t));
         }
         for (int i = 0; i < worn.size(); i++) {
             if (!burned.contains(i)) { kept.add(worn.getCompound(i)); continue; }

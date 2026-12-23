@@ -174,6 +174,9 @@ public final class ActorMotion {
         // One palm laid flat on the glass, leaning on it, head bowed.
         TRACKS.put(Pose.HAND_ON_GLASS, new Track(shape().arms(-1.45F, -.05F, 0, .1F, 0, -.05F)
                 .body(BodyPose.torso(8, 10, 0).hips(0, .6).stand(1, -2.5, 1, 2)).head(8, 0)));
+        // The palm in the corner of a window: turned in from the shoulder until it is in front of the face, and just under the eyes.
+        TRACKS.put(Pose.AT_WINDOW, new Track(shape().arms(-1.2F, -.2F, 0, .08F, 0, -.05F).body(BodyPose.torso(2, 0, 0)))
+                .to(5, shape().arms(-1.8F, -.4F, 0, .1F, 0, -.05F).body(BodyPose.torso(4, 0, 0).hips(0, .4).stand(.6, -1.4, .6, 1.2)).head(-4, 0), Ease.SMOOTH));
         // Down on one knee, doubled over: the front foot planted ahead, the back leg folded under him to the knee.
         TRACKS.put(Pose.KNEEL, new Track(shape().arms(-.6F, 0, .3F, -.6F, 0, -.3F).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F)
                 .knees(FOLD_FRONT, FOLD_BACK).body(BodyPose.torso(20, 0, 0)).head(24, 0).drop(KNEE_DROP)));
@@ -221,6 +224,11 @@ public final class ActorMotion {
         // In someone's arms: hers round their neck, her knees drawn up, her face in their shoulder.
         TRACKS.put(Pose.CLING, new Track(shape().arms(-2.6F, -.55F, .1F, -2.6F, .55F, -.1F).legs(-1.1F, .1F, -.9F, -.1F)
                 .body(BodyPose.torso(14, 0, 0)).head(20, 20)));
+
+        // In somebody's arms: folded at the hips and knees over one of them, back against the other; one arm round the neck, the
+        // other hand closed in the front of their clothes, and the face turned in to them (the renderer lays the whole of it back).
+        TRACKS.put(Pose.CARRIED, new Track(shape().arms(-1.25F, -.85F, 0, -1.15F, 0, -.85F).legs(-.86F, .05F, -.72F, -.05F)
+                .body(BodyPose.torso(14, 0, 0)).head(24, -30).knees(1.42F, 1.22F)));
 
         // In the air ------------------------------------------------------------------------------------------------
 
@@ -365,6 +373,16 @@ public final class ActorMotion {
                 .body(BodyPose.torso(14, 0, 0).stand(1.6, -2, 1.6, 2)).head(-6, 0))
                 .to(6, shape().arms(-1.55F, -.12F, .1F, -1.35F, .14F, -.12F)
                         .body(BodyPose.torso(27, 0, 0).hips(0, 1.4).stand(1.8, -4, 1.8, 3)).head(-18, 0), Ease.DRIVE));
+        // The left palm drawn back past the ear, and then thrown at the button out to that side with a step behind it. It stays
+        // there, the arm straight and the shoulder over it, the other hand flat to the wall.
+        TRACKS.put(Pose.PRESS, new Track(shape().arms(.05F, .1F, .1F, -.7F, -.2F, -.1F)
+                .body(BodyPose.torso(2, 4, 0).stand(.6, 0, .6, 0)).head(-2, 0))
+                .to(4, shape().arms(-.35F, .15F, .16F, -2.35F, -.45F, 0)
+                        .body(BodyPose.torso(-7, 24, 4).hips(.5, -1).stand(1.2, -1.6, 1.2, 1)).head(-3, 0), Ease.SMOOTH)
+                .to(7, shape().arms(.45F, .1F, .2F, -1.5F, -.42F, 0)
+                        .body(BodyPose.torso(17, -26, -5).hips(-.8, 1.8).stand(1.4, -3.4, 1.6, 3.2)).head(-8, 0), Ease.DRIVE)
+                .to(13, shape().arms(-.75F, .1F, .1F, -1.52F, -.4F, 0)
+                        .body(BodyPose.torso(12, -22, -3).hips(-.6, 1.4).stand(1.4, -3, 1.6, 3)).head(-6, 0), Ease.SMOOTH));
         // Both hands round her wrist, heels dug in ahead of him, hauling back against the whole weight of the hole.
         TRACKS.put(Pose.HOLD_ON, new Track(shape().arms(-1.5F, -.5F, 0, -1.5F, .5F, 0)
                 .body(BodyPose.torso(8, 0, 0).stand(1.4, -1, 1.4, 1)).head(-6, 0))
@@ -542,7 +560,7 @@ public final class ActorMotion {
             case STARTLE, WIND, SLAM, TUMBLE -> 2.5F;
             case PINNED, DEAD, CRATER, CRY, LIMP, DEFY -> 8;
             case STAB, IMPALED -> 1.5F;
-            case IDLE -> 6;
+            case IDLE, CARRIED -> 6;
             default -> 4;
         };
     }
@@ -577,7 +595,7 @@ public final class ActorMotion {
                 float sob = Math.max(0, wave(age, 14, 1));
                 s.add(RIGHT_ARM, wave(age, 2.9F, .05)).add(LEFT_ARM, -wave(age, 2.9F, .05)).add(BODY, sob * .07F).add(HEAD, sob * .08F);
             }
-            case HAND_ON_GLASS, SEALED, KNEEL, WATCH -> s.add(BODY, (float) Math.toRadians(breath)).add(HEAD, (float) Math.toRadians(breath * .5));
+            case HAND_ON_GLASS, AT_WINDOW, SEALED, KNEEL, WATCH -> s.add(BODY, (float) Math.toRadians(breath)).add(HEAD, (float) Math.toRadians(breath * .5));
             case GLOW -> {
                 float hard = wave(age, 2.99F, .15);
                 s.add(RIGHT_ARM, hard).add(LEFT_ARM, -hard).add(BODY, hard * .2F).add(HEAD, hard * .3F);
@@ -601,6 +619,9 @@ public final class ActorMotion {
                 s.add(BODY, -sob * .1F).add(HEAD, sob * .12F).add(RIGHT_ARM, sob * .08F).add(LEFT_ARM, sob * .08F);
             }
             case CLING -> s.add(BODY, (float) Math.toRadians(breath)).add(HEAD + 1, wave(age, 61, .1));
+            // Their steps, coming up through the arms: the feet swing, the head rocks.
+            case CARRIED -> s.add(RIGHT_LEG, wave(age, 11, .06)).add(LEFT_LEG, wave(age + 2, 11, .07)).add(KNEES, wave(age, 11, .1)).add(KNEES + 1, wave(age + 3, 11, .12))
+                    .add(HEAD, wave(age, 11, .04)).add(BODY, (float) Math.toRadians(breath));
             case HOVER -> {
                 float drift = wave(age, 52, .08);
                 s.add(RIGHT_LEG, drift).add(LEFT_LEG, -drift).add(BODY, (float) Math.toRadians(breath * 1.5))

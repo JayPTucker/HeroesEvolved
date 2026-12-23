@@ -32,6 +32,10 @@ public final class DungeonClient {
             event.enqueueWork(() -> {
                 ItemProperties.register(Items.COMPASS, ANGLE, new CompassItemPropertyFunction((level, stack, entity) -> compass(level, stack)));
                 ItemProperties.register(ModItems.SHIPS_COMPASS.get(), ANGLE, new CompassItemPropertyFunction((level, stack, entity) -> NeedlePayload.points().orElse(null)));
+                ItemProperties.register(ModItems.LILYS_TRACKER.get(), ANGLE, new CompassItemPropertyFunction((level, stack, entity) -> {
+                    var to = stack.get(DataComponents.LODESTONE_TRACKER);
+                    return to == null ? null : to.target().orElse(null);
+                }));
             });
         }
         @SubscribeEvent static void bodies(EntityRenderersEvent.RegisterLayerDefinitions event) {

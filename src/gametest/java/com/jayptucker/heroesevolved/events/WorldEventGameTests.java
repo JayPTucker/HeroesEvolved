@@ -75,12 +75,14 @@ public final class WorldEventGameTests {
         MinecraftServer server = h.getLevel().getServer();
         atDefaults(() -> {
             for (WorldEvent e : WorldEvent.values()) {
-                h.assertTrue(e.on(server.overworld()), e + " happens in the old world");
+                h.assertTrue(e.on(server.overworld()) == !e.onlyNewWorld, e + " happens in the old world, unless it is the new one's own");
                 for (var there : List.of(NewWorld.WORLD, NewWorld.NETHER, NewWorld.END))
                     // (The one thing both worlds have is a sun to eclipse, and the new one's gives new powers.)
-                    h.assertTrue(e.on(server.getLevel(there)) == (e == WorldEvent.ECLIPSE), e + (e == WorldEvent.ECLIPSE ? " does in " : " doesn't in ") + there.location());
+                    h.assertTrue(e.on(server.getLevel(there)) == (e == WorldEvent.ECLIPSE || e.onlyNewWorld), e + (e == WorldEvent.ECLIPSE || e.onlyNewWorld ? " does in " : " doesn't in ") + there.location());
                 h.assertTrue((e.setting(true) != null) == e.reachesNewWorld, e + " has a switch there only if it could happen there");
             }
+            for (WorldEvent own : List.of(WorldEvent.NIGHTS, WorldEvent.FALLEN_LIGHT))
+                h.assertTrue(own.setting(false) == null && own.setting(true).get(), own + " is the new world's own: on there, with no switch in the old one");
             for (WorldEvent never : List.of(WorldEvent.COMPANY, WorldEvent.STARFALL))
                 h.assertTrue(never.setting(true) == null, never + " can't be switched on in the new world");
         });
@@ -93,7 +95,7 @@ public final class WorldEventGameTests {
         ServerLevel old = server.overworld(), world = newWorld(h);
         atDefaults(() -> {
             EventEntry row = row(server, AdminEvents.EVENTS_OLD);
-            h.assertTrue(!row.active() && row.canStart() && row.starts().size() == WorldEvent.values().length + 1, "A button each, and one for all: " + row.starts());
+            h.assertTrue(!row.active() && row.canStart() && row.starts().size() == WorldEventSettings.switches(false).size() + 1, "A button each, and one for all: " + row.starts());
             h.assertTrue(row.starts().contains("The Company: on > off") && row(server, AdminEvents.EVENTS_NEW).starts().contains("Travellers: off > on"),
                     "Each says what a click does");
             h.assertTrue(row(server, AdminEvents.EVENTS_NEW).status().contains("Never happen there, so no switch:") && row(server, AdminEvents.EVENTS_NEW).starts().contains("Eclipse: on > off"), "The new world's row says what never comes, and has its Eclipse on");

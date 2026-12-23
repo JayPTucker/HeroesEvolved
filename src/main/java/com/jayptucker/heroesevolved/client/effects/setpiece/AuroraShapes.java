@@ -277,7 +277,7 @@ final class AuroraShapes {
 
     static final class Dome {
         int n = 96;
-        float rise = 1, hemWave = .03F, alpha = 1, red, rayScale = 1.8F, facing = Float.NaN, press;
+        float rise = 1, hemWave = .03F, alpha = 1, red, rayScale = 1.8F, facing = Float.NaN, press, front = 1;
         Boost boost;
         Dome n(int v) { n = v; return this; }
         Dome rise(float v) { rise = v; return this; }
@@ -287,6 +287,8 @@ final class AuroraShapes {
         Dome boost(Boost v) { boost = v; return this; }
         /** Squashed toward where a threat comes from, its far side drawn out into a tail, as the planet's own is by the sun. */
         Dome pressed(float angle, float k) { facing = angle; press = k; return this; }
+        /** Pushed in on the side {@code angle}, to {@code front} of how far out it stood, and nowhere else. */
+        Dome dented(float angle, float front) { facing = angle; this.front = front; return this; }
     }
     static Dome dome() { return new Dome(); }
 
@@ -311,6 +313,7 @@ final class AuroraShapes {
                     squash = 1 - .24F * o.press * toward;
                     fold *= squash * (1 + .35F * o.press * back * back * (1 - k / 3F));
                 }
+                if (o.front < 1) { float toward = Math.max(0, cos(a - o.facing)); fold *= 1 - (1 - o.front) * toward * toward; }
                 // Every ray lies on the ball and runs to the same point overhead, as the real one's do.
                 float wave = o.hemWave * 1.4F * sin(a * 7 + way * t * .04F + k * 2.1F);
                 for (int i = 0; i <= rows; i++) {

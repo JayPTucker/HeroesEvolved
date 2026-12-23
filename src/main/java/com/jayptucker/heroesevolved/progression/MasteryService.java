@@ -421,7 +421,8 @@ public final class MasteryService {
         if (tracker == null || tracker.looked(player)) markActivity(player, player.serverLevel().getGameTime());
     }
 
-    private static boolean hasAwakenedPower(ServerPlayer player) {
+    /** Whether {@code player} has a power that has woken: only then is there anything to learn with. */
+    public static boolean hasAwakenedPower(ServerPlayer player) {
         Optional<Map.Entry<ResourceLocation, AbilityProgress>> assignment =
                 PlayerAbilityService.getData(player).assignedPower();
         return assignment.map(entry -> entry.getValue().isUnlocked())

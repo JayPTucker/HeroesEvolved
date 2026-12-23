@@ -51,13 +51,167 @@ too, that's where they'll go. Somebody there might know a way home."* The direct
 - **It is a town like the others** ([below](#towns)), with everything one can have: the hall and its green, the
   grocer, the bookshop, the post office, the diner, the hotel, the police station, and the observatory with the white dome.
   That is where **Guynorman** lives, with the map room, the telescope, a kitchen with a big table, and rooms upstairs.
-- **One shop is shut,** near the edge of town, with a bench outside it and a bare lot next door. Its doors are locked for now.
+- **One shop is shut,** near the edge of town, with a bench outside it and a bare lot next door. There is a note on the door, and it stays
+  locked until [Lily takes you there](#the-first-day-in-the-town).
 - **A barn** stands alone in a wheat field a short walk past the last street lamp, with a trodden way to it, where there is
   open ground for one. A world with no such ground has none.
 
 **In a world you already play,** where somebody had landed before this was added, nothing moves: there is no first town, new
 players land a kilometre or two from the others as before, and Guynorman stays where he lived, or lives in the first town
 with an observatory that anyone comes to.
+
+## What to do next
+
+You are never sent back to the old world's story. From the moment you get up, three things tell you where you are up to:
+
+- **The Journal** (**J**). Its first chapter is now **Reborn**, "Volume Two, Chapter One". It says one thing: what to do next. Under
+  that is who fell with you, and who of them isn't in the town yet. If you joined after the others, it
+  also says what you missed.
+- **The tracker** at the side of the screen has the same thing in a few words, with the way there and how far.
+- **Objectives.** Volume Two has its own, and each is listed when the story gets near it, so the list never tells you what is
+  coming. What you did in the old world stays done, and anything you can only do there is no longer asked for.
+
+It is **one story for the whole world**, and it moves for everyone who fell together: whoever crossed within two hours of the first
+of you, and whoever helped open the End's portal. Someone who joins later comes along, but nobody waits for them. If one of you
+stops playing, an admin can take them off the list ([the admin console](admin-menu.md)).
+
+**What the story teaches waits for you.** Its Mastery is kept until your new power wakes, and then it is all yours at once.
+
+**This chapter is being built.** So far it goes as far as the men behind the glass, who know where Lily is: after that the Journal tells you what there is to do there.
+
+### The first day in the town
+
+| | What happens |
+| --- | --- |
+| **Lily** | Guynorman's daughter, nineteen, waits outside the front door of the lab with a notebook. She counted the lights that came down, so she knows how many of you there are, and tells you who isn't here yet |
+| **The kitchen table** | Once everyone who fell is in the town, tell Guynorman **We're all here.** He sees to whoever Hiro's sword broke in, and asks what happened. Whoever is hurt answers for all of you. Until then the pieces of the blade stay in them |
+| **A radio each** | On a channel nobody else uses, 096.30. The ones you carried never come through the fall, not even in a bag. It works like any other radio, and it is how he talks to you from then on |
+| **Lily's tour** | Ask her, by day. She walks you to the grocer's, the post office, the town hall and the diner, says what each is for, buys you something to eat, and asks each of you one question, which she remembers. She waits for whoever falls behind. If you leave, or it gets dark, ask her again: she goes on from the same place |
+| **Petrelli & Bennet** | The last shop, the one that was shut. In a world whose Peter went into the black hole, it is his |
+
+**Everyone is waited for, and nobody is dragged there.** When a scene is ready and somebody of yours is elsewhere in the new world, a
+question comes up on their screen: *Yes. Take me there*, or *Not yet*, which asks again a minute later. Everybody at the table or in the shop sees the same
+box; one of you goes through it and answers for the rest. If that one walks away, it stops for everyone and can be begun again.
+
+### Peter, forty-one years later
+
+He came out of the hole long before you did. He is an old man with no power, and he keeps the general store with Claire's name on
+the sign, so she'd know which door. **Lily doesn't know who he is**, and he'd like it to stay that way.
+
+- **By day** he is behind his counter: use him to talk, or pick **[See what he has]**. Eight things, new every morning, and always
+  something to eat, something to plant and a light. He only sells. **Everyone who fell, and their team, pays a third less.**
+- **The shelf by the window** has three things that fell from your world, and changes every three days. **You may each take one
+  for nothing, once.** After that they are for sale.
+- **At dusk** he sits on the bench outside until late. Use the bench to sit down beside him, and use him to talk.
+- He is in for the night after that, and nobody can hurt him.
+
+If your Peter never went into the hole, the shop is an ordinary general store with somebody else behind the counter. The story goes the same way without
+him: Lily tells you about the barn herself, and nobody sends you to see him.
+
+**Theresa** is alive here, and divorced from Guynorman four years ago. She lives in the first other town you come to, and is out on its
+green by day.
+
+### The picture house, and the barn
+
+The tour ends at the old picture house, which is being mended. **Something falls,** and one of you, the one Redshift sleeps in, gets to Lily before it
+does. It wakes there and then. Peter sends you all out of town before anyone can ask, to **his barn**, past the last lamp, in the wheat.
+
+- **The barn is yours:** beds, a chest, and a key each. Stay in it until dark and Peter comes to say how she is. He comes again at first light, with bread.
+- **Lie low for a day.** By the second morning the town has talked itself out, and his shop is open again.
+- **Two of you may notice something.** It started in your crater. It goes out by itself. Leave it alone.
+- **Guynorman talks on the radio** most days. **On the fourth morning he calls for help.** He waits for everyone who fell to be on the server first, and keeps
+  calling until you come to his kitchen. If you've lost his radio, ask him for another.
+
+### Lily's tracker
+
+He gives it to you at his table: a brass case like a compass. **The needle finds her bag,** not north, and in your hand it **beeps,
+quicker the nearer you are.** There is one between you. If nobody has it any more, ask him: he made two.
+
+His kitchen wall has a hole in it from then on, and later a tarpaulin.
+
+### The ship the needle points at
+
+She is the *Halcyon Drift*, and she is a dungeon of her own ([relics-and-dungeons.md](relics-and-dungeons.md#the-freighter-built)). While the story is on its way to her:
+
+- **She is shut.** Something dark hangs across the hole in her bow. Walk in and you walk out again. What you throw at it comes back.
+- **You need Aurora and Sunborn there** to come near her. Whoever is inside stays inside if the other one has to go. Once the chapter has moved on, anybody may go in, as before.
+- **Somebody sits outside by day,** in a baker's coat. He is the one who came to warn you. He can open her and doesn't know it: he has forgotten who he is.
+  Talk to him, and find out his name for him. He is gone from dusk until morning.
+- **Her last hold is colder than the others.** There are people behind glass there. Wait for each other at its door: what happens inside, you should all see.
+- **The Navigator is afraid of one thing,** and only the two of you can do it. In that hold Aurora and Sunborn can do **True Blue** at any Power Level
+  ([power-combos.md](power-combos.md#true-blue)): **C**, and the other presses **C**. It bursts every coil she has and throws her off her feet. It is not what finishes her. If you beat
+  her in the story, it is yours from then on.
+- **Then get them out.** Put your hands on the glass (use it with an empty hand) and hold on until it clears. Two of you on one is twice as quick, and any power is
+  quicker still. The others are taken one by one while you work. **Three will always be left for you,** so nobody can be too slow.
+- **They know where she is,** and one of them has a pass.
+- **Guynorman calls** when you come out of her, if one of you has his radio. Tell him then, or at his door. He'll mark the place on a map either way.
+
+### Noonday, and the end of the chapter
+
+She is at [Noonday](meridian.md), the Bureau's building with the mirror on its tower.
+
+- **You need Aurora and Sunborn there** to come within 24 blocks of its fence, until the chapter is over.
+- **The Director comes out to stop you.** His mirrors guard him: break them, and get into their shadows when he lifts the glass ([how he fights](the-director.md#the-director)).
+  Go down and you are carried out through the gate; get your breath and go back in. The way down stays shut until he is beaten.
+- **The pass opens the one locked room,** at the very bottom. Go down before you go up, and all go in together: what is in there, you should all see.
+- **Then get to the top of the tower.** Every lamp goes out, and it gets brighter as you climb. You don't have to beat anybody, only get past. Fly it, fold up it, run it.
+  **You can't be too late:** nothing at the top starts until the first of you is at the iron door. Fall or die, and you're back at the last stairs you reached.
+- **Read the red sign at the foot of the tower stairs.**
+- **No power works in the room at the top.** It works again out on the balcony.
+
+Afterwards one of you has something of hers. **It is the thing to give her father.** He isn't in. Read the note by his door, and then go and tell Peter.
+**He gives you a notebook of Guynorman's.** It describes the rooms under his lab, and not how to get into them: nobody can, yet. Lose it, and Peter has another.
+That is the end of Chapter One. The town, the nights, the ship and the powered creatures all carry on, and so does **the flare's countdown,** which began in the locked room. It stops with a day
+left until the next chapter is in ([the countdown](meridian.md#the-countdown)).
+
+### Quests that take a team
+
+Some of the story **needs the people whose powers it uses, and only them.** Until they are there it doesn't start, and it tells you: *you need
+a team of Evolved people for this.* It can be just them. The others are asked to come, and it waits half a minute for them.
+
+| Quest | Whom it takes |
+| --- | --- |
+| The girders at the picture house | whoever Redshift sleeps in |
+| Guynorman's table, and the tracker | Aurora and Sunborn |
+| The ship | Aurora and Sunborn. Without them you can't come within 24 blocks of her |
+| Noonday, once the pass is yours | Aurora and Sunborn. Without them you can't come within 24 blocks of its fence |
+
+Everything else in the story takes no power, and waits for everyone who fell together. If one of you has stopped playing, whoever runs the
+world can give what they had to somebody else, or let you past without it (the console's Reborn row, *Let anyone past without the team*).
+
+### The tall ones
+
+Everybody in the towns has heard of them, and nobody has seen one and come back to say so. Ask, and each person tells you something
+different. Some of it is useful. **They fold:** they stand there, and then they stand beside you. **Water stops it.** While they are wet they can't
+step away, and it hurts them, so throw a bucket, stand in a stream, or wait for rain.
+
+## After dark
+
+### They come for you
+
+From the second night after the girders, the **Endborn** come for whoever is out of town after dark. **The first visit always comes.** After that
+it is about one dry night in three, never two in a row.
+
+- **Somebody comes to warn you first,** once: very tall, in a baker's coat, with both hands up. Let him speak. He leaves something behind, and Peter would know it.
+- **It goes quiet.** Not a cricket. A few seconds later violet seams open along the trees, and they step out.
+- **Two of them for one of you,** and one more for each friend with you, up to six. From about Power Level 4 one is a Hauler. From about 6 one has an old power.
+- **Shut the door.** They can only step to what they can see. Behind a shut door you're safe, and they stand outside and look in. Leave it open, or a
+  hole in the wall, and one of them will find it.
+- **They don't come into a town,** or in the rain, and they leave at dawn. You can't sleep while they are out there.
+- **They hunt together.** The one with a power keeps you busy while the others come round your sides. Put your back to something, or go for that one first.
+
+On other nights one of them may only stand a long way off and look at you. Walk toward it and it's gone.
+
+### Old powers in monsters
+
+What the hole tore out of you came down here too. After dark, about once a night near each group, one zombie, skeleton or witch is **lit in the
+colour of an old power**, so you can see it from far off, and it uses that power well. **The powers your own group lost come back first.** In
+the town's story there are none before the tracker. How they fight and defend themselves is in [gifted-mobs.md](gifted-mobs.md#how-they-fight).
+
+**Each drops a piece of fallen light.** Use it, and your new power is full to the brim at once. Or keep it: they will be worth something later. But
+**three or more carried between you bring the Endborn on any dry night.**
+
+Both can be switched off for a world (`/heroesevolved events`, or the console: the Endborn's nights, and fallen light).
 
 ## Living there
 
@@ -86,7 +240,7 @@ Everyone lands with no power. What happens next depends on what you had.
 
 **Which one.** Four go out before the rest, each to somebody different: [Worldwalking](worldwalking.md) to whoever had
 Space-Time, then [Redshift](redshift.md), then [Aurora](aurora.md) and [Sunborn](sunborn.md). Which of you gets which of
-those three is chance. Then it's chance between [Heavyweight](heavyweight.md), [Shade](shade.md),
+those three is chance, but they go out in that order: two of you with no Space-Time player get Redshift and Aurora. Then it's chance between [Heavyweight](heavyweight.md), [Shade](shade.md),
 [Overgrowth](overgrowth.md) and [Entropy](entropy.md), and nobody gets one somebody else has until all of them are taken.
 Whoever runs the server can also [decide beforehand](admin-menu.md#who-gets-which-new-power) who gets what. By chance,
 you're never given one too close to what you had:
@@ -105,8 +259,10 @@ you're never given one too close to what you had:
   of their own each. Aurora, Sunborn, Heavyweight and Overgrowth also wake for a friend beside you.
 - **By itself.** If nothing has woken it by the first dawn after a whole night here, it wakes as the sun comes up, once
   you're standing still.
-- **In the story** (not built yet). Chapter One will wake Redshift, Aurora and Sunborn itself. Until it does, they wake by the
-  two rules above.
+- **In the story,** in a world with [the first town](#the-first-day-in-the-town). Nothing wakes in those who fell together until the
+  end of Lily's tour: **Redshift** wakes there, and from then on the others wake by the two rules above. **Aurora and Sunborn** wait longer, for each other.
+  If the story isn't getting anywhere, none of them waits for ever: three nights for any power, and for those two ten nights after the
+  picture house.
 
 It's yours for good. Nobody has to have been there at the time: people who crossed before this was built get theirs the next
 time they come in, and leaving, dying or a restart never loses it or changes it.
@@ -161,7 +317,8 @@ Use anyone in a town and they talk to you, in the same dialogue box as Peter and
 | You ask | They tell you |
 | --- | --- |
 | Do you know anything about an old city that exploded? | Nothing. Nobody in this world has heard of it |
-| Have you seen anything weird happening around here? | What they've noticed: lights in the sky, rock that falls upward |
+| Have you seen anything weird happening around here? | What they've noticed: lights in the sky, rock that falls upward. Once [the readings](meridian.md#the-countdown) are out, they talk of nothing else |
+| What do you know about the tall ones? | What they've heard, and who went looking. Where the story hasn't told you of them yet, nobody brings it up |
 | Do you know where I can go to buy stuff? | Every kind of shop in town. Pick one, and they say which way it is, how far, and whom to ask for. They also know when the next market day is |
 | Two more things, different for each person and each day | Their work, the town, its mayor, the news from the radio, the nights, the weather |
 
@@ -233,85 +390,6 @@ The old world keeps all of them for whoever stays there, and an admin can switch
 **Helixite** is in the ground here as in the old world: deep, from Y -64 to 0, about three ore to a chunk. It takes an
 iron pickaxe or better. With no falling stars there are no meteorites to dig up. **Eclipsed Helixite** is made
 under [this world's own Eclipse](#the-eclipse-here).
-
-## Towns
-
-The new world's people live in small towns, on average about a kilometre and a half apart: a main street of shops with
-lamps, trees and parked cars, a street or two of houses off it, and the town hall behind its green. The streets climb
-with the land and end where it drops away or meets water, so no two towns have the same outline.
-
-- **The town hall** has the notice board an ordinary village keeps by its bell: free-standing in the lobby, facing the
-  doors. What the town needs is on the front, what it will build next on the back, and the chest for it stands at its
-  foot. The bell hangs in the green out front.
-- **Shops:** a grocer, a bookshop, a hardware store, a pharmacy, a butcher, a tailor and a post office are shuffled along
-  main street with the hotel and the police station. Past the crossings come whichever fit of a diner, a garage, a
-  church, a garden and flats.
-- **One landmark** closes a side street: an observatory, a radio telescope or a water tower.
-- **Every building is real inside:** rooms, furniture, and stairs to every floor, with a little to find in some.
-- **Empty lots.** Some lots along the side streets are bare grass. The town builds its new homes on those first, facing
-  the street.
-- **New streets.** When the lots run out, the town lays a **lane** off a street it has, eight blocks at a time, with its
-  own lamps, a name on the corner and fresh lots along both sides. It goes round what stands there, never through it, and
-  never through anything you built. Only a town with no open land left for a lane builds on loose ground outside.
-- **Welcome signs** stand at both ends of main street, with the town's name and how many live there.
-
-### Talking to people
-
-Use anyone in a town and they talk to you, in the same dialogue box as Peter and Claire. Ask what you like:
-
-| You ask | They tell you |
-| --- | --- |
-| Do you know anything about an old city that exploded? | Nothing. Nobody in this world has heard of it |
-| Have you seen anything weird happening around here? | What they've noticed: lights in the sky, rock that falls upward. Once [the readings](meridian.md#the-countdown) are out, they talk of nothing else |
-| Do you know where I can go to buy stuff? | Every kind of shop in town. Pick one, and they say which way it is, how far, and whom to ask for. They also know when the next market day is |
-| Two more things, different for each person and each day | Their work, the town, its mayor, the news from the radio, the nights, the weather |
-
-What someone says is theirs for the day. Children, shopkeepers and police have answers of their own. Someone running for
-their life only shouts, and someone you've hurt won't talk to you.
-
-This comes before a villager's trading screen, and before Minecraft Comes Alive's menu. Both are still there: pick
-**Would you trade with me?** (or **Can we talk about something else?** for one of MCA's people), or **crouch** and use
-them to skip the talk.
-
-### Shops
-
-Every shop has a **keeper** who stands behind the counter from early morning until dusk. Use them and pick **What have
-you got today?** Each has six things to sell and buys three, all for emeralds, and both change every morning.
-
-| Shop | Sells | Buys, for example |
-| --- | --- | --- |
-| Grocery | Food | Wheat, carrots, potatoes |
-| Bookshop | Books, enchanted books, name tags, clocks | Paper, books, leather |
-| Hardware store | Iron tools, glass, lanterns, 9mm ammunition | Coal, gunpowder, copper |
-| Pharmacy | Potions, golden apples | Bottles, spider eyes, kelp |
-| Butcher's | Cooked meat | Raw meat |
-| Tailor's | Leather clothes, wool, paintings | Wool, string, leather |
-| Post office | Radios, maps, compasses, saddles | Paper, feathers, ink |
-| Hotel | Beds, candles, cake | Wool, feathers, eggs |
-| Diner | Hot meals | Eggs, potatoes, cod |
-| Garage | Minecarts, rails, redstone parts | Iron, copper, coal |
-
-Prices follow how the town is doing, and a **friend of the town** pays 15% less, as at a market. If a keeper dies or
-leaves, one of the townspeople without a trade takes the shop on the next day.
-
-### Police
-
-Two officers work from the police station: one keeps the desk by day, the other walks the streets, and at night both are
-out. Each has a **pistol in a holster on their hip**, and it stays there until it's needed.
-
-- **Monsters** near them are shot. They hold their fire while a townsperson or a player is in the way, and their bullets
-  never hurt the town's people.
-- **Hurt one of the town's people** where they can see it, and they draw and warn you. Do it again and they **tase** you.
-  Keep on after that and they shoot. Get away, or stop, and the chase ends after 20 seconds; after five minutes it's
-  forgotten. Dying settles it at once.
-- An officer who dies is replaced the next day, and the radio says so.
-
-A town begins with about thirty-five people and is a village in every other way: it grows, holds markets, takes people
-in, chooses a mayor, calls for help on the radio and remembers what you did ([Villages that grow](village-growth.md)).
-Starfall and the Company stay in the old world, so its radio never talks of them.
-
-`/locate structure heroesevolved:town` finds the nearest. The config file below can leave towns out like any other
-structure (`excludedStructures`: `"heroesevolved:towns"`).
 
 ## The Bureau of Meridian Survey
 

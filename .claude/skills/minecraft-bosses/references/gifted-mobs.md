@@ -166,7 +166,7 @@ every number in `RenegadeGeometry` and the move shapes the server and `GiftArt` 
 
 ## How a renegade moves (Trello #290, December 2026)
 
-`gifted/RenegadeWits`, one per renegade or asset (`g.wits`, beside `g.fight`). Tests: `RenegadeWitsGameTests`.
+`gifted/RenegadeWits`, one per renegade or asset (`g.wits`, beside `g.fight`), and since December 23 one per hostile gifted mob ([below](#how-everyone-else-with-a-power-fights-december-23-2026)). Tests: `RenegadeWitsGameTests`.
 
 - **Stand where the next move reaches, not at the shortest reach.** `GiftedMob.close` stopped at the shortest
   `maxRange` of all its moves less 2, so a move with a larger `minRange` was never in range and the rotation used the
@@ -189,6 +189,26 @@ every number in `RenegadeGeometry` and the move shapes the server and `GiftArt` 
   out ground, block entities, beds, doors, double plants, POI blocks and `PlayerBuilt` blocks; `mobGriefing` gates
   all of it. The list lives on the `Terror` only: a siege that unloads forgets what it tore (the houses' own repairs,
   `village/Repairs`, still notice the holes).
+
+## How everyone else with a power fights (December 23, 2026)
+
+Until then only renegades had wits: a powered zombie rolled dice between whatever was in range and walked straight at you in
+between. Tests: `GuardsGameTests`. Photographs: `tools/first-town-preview.init.gradle -Ponly=guards`.
+
+- **`FightRead` is the one question "which move now".** `area` against a crowd, `reaching` against a flier, the rest by weight, never the
+  same one twice running if there is another, and never a useless one (`useful`: nothing to mend, nobody to supercharge). Peter
+  (`PeterPick`) asks it too. A new move whose shape isn't clear from its numbers is named in `area` or `reaching`.
+- **`RenegadeWits` is for every hostile gifted mob** but companions, villagers and Sylar. One without a `RenegadeFight` keeps its own habits, so its own
+  goals must wait while the power has its body: `RenegadeWits.Holding` is a goal at priority -1 with `MOVE` and `LOOK` that runs while `GiftedMob.holding()`. A mob that
+  moves outside goals (the Endborn's `customServerAiStep`) asks `holding()` itself.
+- **Backed against a drop, a mob that only backs off stands still.** `DefaultRandomPos.getPosAway` finds nothing there, and vanilla's strafe then walks it into its foe
+  (it checks the wrong block, then falls back to "forward"). `round` picks the nearest spot past the foe, and `ground` checks a step before strafing it.
+- **`Guards` is one answer to a blow for each old power,** asked in `GiftedMobs.incoming` before the damage lands; `GuardGeometry` has its kinds and
+  numbers, which `GuardArt` reads. A power added to the old twenty needs a row there (`GuardsGameTests.everyOldPowerAnswersABlow` fails without). Every answer has a way through:
+  walls are walked round, shells break into a reel, steps and bursts rest, wounds close late. BURST and CATCH are ordinary moves started with
+  `g.start`, so their ring, windup and breaking come free.
+- **Arms that cast on vanilla bodies** are `client/GiftedArms`, applied right after the model poses itself (`GiftedArmsMixin`, in
+  `LivingEntityRenderer.render`), so armour and held items follow. Illagers use the same shapes through their own model's mixin, because their folded arms are a separate part.
 
 ## The Endborn carry gifts too (2.0, December 21, 2026)
 

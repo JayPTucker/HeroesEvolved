@@ -53,7 +53,7 @@ public final class GiftGeometry {
 
     private static final Map<String, Double> AROUND = Map.of(
             "tk_storm", TK_STORM, "cold_snap", COLD_SNAP, "blizzard", BLIZZARD, "meltdown_pulse", MELTDOWN,
-            "ground_pound", GROUND_POUND, "sonic_burst", SONIC_BURST, "red_storm", RED_STORM);
+            "ground_pound", GROUND_POUND, "sonic_burst", SONIC_BURST, "red_storm", RED_STORM, Guards.BURSTS, GuardGeometry.BURST);
 
     /**
      * How far a move that bursts out of the caster itself reaches, or 0 for one that doesn't. The cast ring at its feet

@@ -12,6 +12,8 @@ import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.progression.MasteryService;
+import com.jayptucker.heroesevolved.reborn.ColdRoom;
+import com.jayptucker.heroesevolved.reborn.ShipGeometry;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.ChatFormatting;
@@ -52,6 +54,7 @@ public final class Freighter extends Dungeon {
     @Override public List<Room> rooms() { return ROOMS; }
     @Override public Vec3 doorstep() { return new Vec3(-4, FLOOR + 1, WIDTH / 2.0); }
     @Override public Component title() { return Component.translatable("dungeon.heroesevolved.freighter.crew_name"); }
+    @Override public Vec3 bars(Run run, ServerPlayer p, Vec3 good) { return com.jayptucker.heroesevolved.reborn.Ship.bars(run, p, good); }
     @Override public Component welcome() { return Component.translatable("dungeon.heroesevolved.freighter.welcome"); }
     @Override public BlockState gate(int room, int x, int y, int z) {
         return y == 5 && z == MIDDLE ? Blocks.OCHRE_FROGLIGHT.defaultBlockState()
@@ -356,13 +359,19 @@ public final class Freighter extends Dungeon {
         AfterHold(Run run) {
             this.run = run;
             turn = new HoldTurn(run, AFTER);
-            BlockPos at = run.marked("spawn:navigator").getFirst();
-            keeper = NavigatorEntity.stand(run, turn, Vec3.atBottomCenterOf(at));
+            // The first time, the story has something to show them in here before she fights anybody (reborn/ColdRoom).
+            boolean cold = ColdRoom.due(run);
+            keeper = NavigatorEntity.stand(run, turn, cold ? run.world(ShipGeometry.WHEEL.x, ShipGeometry.WHEEL.y, ShipGeometry.WHEEL.z)
+                    : Vec3.atBottomCenterOf(run.marked("spawn:navigator").getFirst()));
+            if (cold && keeper != null) { keeper.waits(true); ColdRoom.begin(run, keeper); return; }
             for (ServerPlayer p : run.fighters(AFTER)) p.sendSystemMessage(Component.translatable("dungeon.heroesevolved.navigator.meets").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }
-        @Override public boolean tick() { return keeper == null || keeper.over(); }
-        @Override public void stop() { turn.stop(); if (keeper != null && !keeper.isRemoved()) keeper.discard(); }
-        @Override public String describe() { return keeper == null ? "The After Hold" : keeper.describe(); }
+        @Override public boolean tick() {
+            if (keeper != null && keeper.waiting()) { ColdRoom.tick(run); return false; }
+            return keeper == null || keeper.over();
+        }
+        @Override public void stop() { ColdRoom.stop(run); turn.stop(); if (keeper != null && !keeper.isRemoved()) keeper.discard(); }
+        @Override public String describe() { return keeper == null ? "The After Hold" : keeper.waiting() ? "The After Hold: " + ColdRoom.describe() : keeper.describe(); }
     }
 
     /** She is gone: what she held, if it is still to be found, and what everyone who fought her is owed. */
@@ -375,12 +384,15 @@ public final class Freighter extends Dungeon {
             item.setDeltaMovement(0, .25, 0);
             level.addFreshEntity(item);
         }
+        level.addFreshEntity(com.jayptucker.heroesevolved.nights.FallenLight.piece(level, at.add(0, 1, 0)));
         ExperienceOrb.award(level, at.add(0, 1, 0), 240);
         for (ServerPlayer p : fighters) {
             p.sendSystemMessage(Component.translatable(compass != null ? "dungeon.heroesevolved.navigator.beaten" : "dungeon.heroesevolved.navigator.beaten_again").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             MasteryService.awardWorldEvent(p, 160);
             BossRematch.won(p, BossRematch.Boss.NAVIGATOR);
+            com.jayptucker.heroesevolved.reborn.Reborn.credit(p, com.jayptucker.heroesevolved.reborn.Deed.NAVIGATOR);
         }
         Dungeons.sync(level.getServer());
+        ColdRoom.beaten(run);
     }
 }

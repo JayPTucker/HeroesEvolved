@@ -30,6 +30,9 @@ public final class ClientGifted {
         public boolean unbound() { return (flags & GiftedMob.UNBOUND) != 0; }
         public boolean spent() { return (flags & GiftedMob.SPENT) != 0; }
         public boolean boss() { return (flags & GiftedMob.BOSS) != 0; }
+        /** It stands behind something ({@code gifted/Guards}); {@link #wardLeft} is how much of it is left. */
+        public boolean guarded() { return (flags & GiftedMob.GUARDED) != 0; }
+        public boolean fallen() { return (flags & GiftedMob.FALLEN) != 0; }
         public boolean staggered() { return (flags & GiftedMob.STAGGERED) != 0; }
         public boolean dampened() { return (flags & GiftedMob.DAMPENED) != 0; }
         public boolean warded() { return (flags & GiftedMob.WARDED) != 0; }

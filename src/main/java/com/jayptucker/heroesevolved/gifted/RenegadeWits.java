@@ -17,8 +17,17 @@ import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 
 /**
- * How a renegade moves in a fight (Trello #290: they stood stuck, used one or two moves, and did nothing at all once
- * nullified). One per renegade or taken asset, beside its {@link RenegadeFight}.
+ * How a hostile gifted mob moves in a fight (Trello #290: renegades stood stuck, used one or two moves, and did nothing at
+ * all once nullified). One per renegade or taken asset, beside its {@link RenegadeFight}; and one for every other hostile
+ * one (December 2026: a powered zombie rolled dice between whatever was in reach and walked straight at you in between).
+ * Those others have habits of their own, a zombie's claws and a skeleton's bow, so:
+ * <ul>
+ *   <li>They hold to this <b>only while a power is ready</b> ({@link #wants}). Then, and while they cast, their own goals wait
+ *   ({@link Holding}); while everything cools down they are a zombie or a skeleton again.</li>
+ *   <li>They pick what suits the fight ({@link FightRead}), walk to where it works from, and give up on it for something
+ *   nearer after {@link #PATIENCE}. They never shun a foe, and a dampened one just goes back to its claws.</li>
+ * </ul>
+ * And for all of them:
  * <ul>
  *   <li><b>Every move gets used.</b> It walks to the range band of the move its rotation wants next (the one longest
  *   unused), backing off from a foe too close for it, not only to the shortest reach of all its moves.</li>
@@ -42,6 +51,10 @@ final class RenegadeWits {
     static final double CROWD = 12;
     /** A sword swing every this many ticks. */
     static final int SWING = 20;
+    /** Not a renegade: how long it goes after the move it wants before anything in reach will do; how early it takes its place;
+     *  how far off it stands at most; and how long it leaves off when it is stuck. */
+    static final int PATIENCE = 60, EARLY = 12, OFF = 100;
+    static final double FARTHEST = 13;
 
     private final GiftedMob g;
     private Vec3 lastAt;
@@ -55,6 +68,10 @@ final class RenegadeWits {
     /** The foe it gave up on, and until when. */
     UUID shunned;
     int shunnedUntil;
+    /** Not a renegade: whether it is getting into place now, the move it goes after and since when, and until when it leaves off. */
+    boolean holding;
+    private MobMoves.Move plan;
+    private int plannedAt, offUntil;
 
     RenegadeWits(GiftedMob g) { this.g = g; }
 
@@ -63,14 +80,58 @@ final class RenegadeWits {
     /** Whether it is stuck on its present foe (tests, and the siege asks before wrecking). */
     boolean stuck() { return lastAt != null && g.now() - progressAt >= STUCK_TICKS; }
 
+    // ------------------------------------------------------------------ those with habits of their own
+
+    /** Its own goals wait while the power has its body: no bow, no claws and no wandering off in the middle of it. */
+    static final class Holding extends net.minecraft.world.entity.ai.goal.Goal {
+        private final GiftedMob g;
+        Holding(GiftedMob g) { this.g = g; setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() { return GiftedMobs.of(g.mob) == g && g.holding(); }
+        /** Its feet are its own again. */
+        @Override public void stop() { g.standStill(); }
+    }
+
+    /** What it is about, for tests. */
+    String describe() {
+        LivingEntity t = g.target();
+        return "after " + (t == null ? "nobody" : t.getName().getString() + " at " + g.mob.distanceTo(t)) + ", wants " + (plan == null ? "nothing" : plan.id()) + " since " + (g.now() - plannedAt)
+                + ", ready in " + (g.readyAt - g.now()) + ", leaves off for " + (offUntil - g.now()) + (holding ? ", holding" : "") + (g.mob.getNavigation().isDone() ? "" : ", walking") + " at " + g.mob.position();
+    }
+    /** The tick begins: whatever held it last tick has to ask again. */
+    void letGo() { holding = false; }
+    /** A move has begun: what it wanted is done with. */
+    void done() { plan = null; }
+
+    /** Whether a power is ready, or nearly, and there is something it wants to do with it: then it takes its place for it. */
+    boolean wants(LivingEntity target) {
+        holding = g.now() >= g.readyAt - EARLY && g.now() >= offUntil && !g.mob.isPassenger() && planned(target) != null;
+        return holding;
+    }
+    private MobMoves.Move planned(LivingEntity target) {
+        if (plan != null && !g.cooling(plan.id()) && FightRead.useful(g, plan)) return plan;
+        java.util.List<MobMoves.Move> rested = MobMoves.known(g.movePower(), g.gift.rarity(), g.unbound).stream().filter(m -> !g.cooling(m.id())).toList();
+        plan = FightRead.pick(g, rested, target);
+        plannedAt = g.now();
+        return plan;
+    }
+    /** Of what it could do from here, {@code options}: what it wants, or after a while whatever suits best; or null, to walk on. */
+    MobMoves.Move now(java.util.List<MobMoves.Move> options, LivingEntity target) {
+        MobMoves.Move want = planned(target);
+        if (want == null || options.contains(want)) return want;
+        return g.now() - plannedAt > PATIENCE || g.now() < offUntil || g.mob.isPassenger() ? FightRead.pick(g, options, target) : null;
+    }
+
+    // ------------------------------------------------------------------
+
     /** The move it wants next, in or out of range: its rotation's pick of those not cooling down; null if all are. */
     MobMoves.Move wanted() {
+        if (g.fight == null) return plan;
         MobMoves.Move best = null;
         int bestAt = Integer.MAX_VALUE;
         for (MobMoves.Move m : MobMoves.known(g.movePower(), g.gift.rarity(), g.unbound)) {
             if (g.cooling(m.id())) continue;
-            if (g.fight != null && m.id().equals(g.fight.followUp)) return m;
-            int at = (g.fight == null ? -1000 : g.fight.lastUsed.getOrDefault(m.id(), -1000)) - (m.signature() ? 1 : 0);
+            if (m.id().equals(g.fight.followUp)) return m;
+            int at = g.fight.lastUsed.getOrDefault(m.id(), -1000) - (m.signature() ? 1 : 0);
             if (at < bestAt) { bestAt = at; best = m; }
         }
         return best;
@@ -92,12 +153,22 @@ final class RenegadeWits {
         boolean sight = mob.hasLineOfSight(target);
         MobMoves.Move next = wanted();
         double[] band = next != null ? band(next) : new double[]{Math.max(3, g.reach() - 2), g.reach()};
+        if (g.fight == null && band[1] > FARTHEST) band = new double[] {Math.min(band[0], FARTHEST - 3), FARTHEST};
         boolean needsSight = next == null || next.needsSight();
 
         // Headway: nearer the foe, or well moved, since it last checked.
         if (lastAt == null || distance < lastDistance - .75 || mob.position().distanceToSqr(lastAt) > 2.25
                 || distance <= band[1] && (sight || !needsSight)) {
             lastAt = mob.position(); lastDistance = distance; progressAt = now;
+        }
+        if (stuck() && g.fight == null) {
+            // It can't get there: its own habits have it a while, and it does what it can from where they take it.
+            offUntil = now + OFF;
+            lastAt = null;
+            lastDistance = Double.MAX_VALUE;
+            holding = false;
+            g.standStill();
+            return;
         }
         if (stuck()) {
             if (mob.onGround()) mob.getJumpControl().jump();
@@ -120,6 +191,8 @@ final class RenegadeWits {
             // Too close for the move it wants: give ground.
             if (mob instanceof PathfinderMob walker && (mob.getNavigation().isDone() || now % 20 == 0)) {
                 Vec3 away = DefaultRandomPos.getPosAway(walker, 8, 4, target.position());
+                // Its back to a wall or a drop: round past them, then.
+                if (away == null) away = round(target, band[0] + 1);
                 if (away != null) mob.getNavigation().moveTo(away.x, away.y, away.z, 1.15);
                 else { mob.getNavigation().stop(); mob.getMoveControl().strafe(-.6F, strafe); }
             }
@@ -127,8 +200,26 @@ final class RenegadeWits {
             // In its band: it circles, never a statue, and turns about when it walks into something.
             mob.getNavigation().stop();
             if (mob.horizontalCollision || now >= flipAt) { strafe = -strafe; flipAt = now + 40 + mob.getRandom().nextInt(40); }
-            mob.getMoveControl().strafe(0, strafe);
+            // (Not off a ledge.)
+            if (!ground(target, strafe)) { strafe = -strafe; flipAt = now + 40; }
+            mob.getMoveControl().strafe(0, ground(target, strafe) ? strafe : 0);
         }
+    }
+    /** Whether there is ground a step to that side of it, facing {@code target}. */
+    private boolean ground(LivingEntity target, float side) {
+        Vec3 to = target.position().subtract(g.mob.position()).multiply(1, 0, 1).normalize();
+        // (A positive strafe is to its left.)
+        return Guards.stand(g.mob, g.mob.position().add(new Vec3(to.z, 0, -to.x).scale(Math.signum(side) * 1.2))) != null;
+    }
+    /** The nearest place {@code far} blocks from {@code target} it could stand; or null. */
+    private Vec3 round(LivingEntity target, double far) {
+        Vec3 best = null;
+        for (int i = 0; i < 16; i++) {
+            double a = Math.PI * i / 8;
+            Vec3 at = Guards.stand(g.mob, new Vec3(target.getX() + Math.cos(a) * far, g.mob.getY(), target.getZ() + Math.sin(a) * far));
+            if (at != null && (best == null || at.distanceToSqr(g.mob.position()) < best.distanceToSqr(g.mob.position()))) best = at;
+        }
+        return best;
     }
 
     /** No path reaches them (it would end more than two blocks off). */

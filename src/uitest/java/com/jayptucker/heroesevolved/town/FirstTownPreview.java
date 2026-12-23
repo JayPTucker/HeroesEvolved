@@ -1,10 +1,18 @@
 package com.jayptucker.heroesevolved.town;
 
+import com.jayptucker.heroesevolved.gifted.GuardGeometry;
+import com.jayptucker.heroesevolved.gifted.GuardStage;
+import com.jayptucker.heroesevolved.nights.NightStage;
+import net.minecraft.world.entity.EntityType;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.newworld.CloudFall;
 import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
+import com.jayptucker.heroesevolved.reborn.RebornStage;
+import com.jayptucker.heroesevolved.reborn.NoonStage;
+import com.jayptucker.heroesevolved.reborn.ShipStage;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
@@ -42,7 +50,12 @@ import java.util.function.Function;
  * A real crossing into a real new world: the clouds, the gap and the town in it, the fall, what they are told as they get
  * up and the tracker; then the first town itself: from the air, its streets and its way out, the lab room by room, the
  * rooms under it (opened for the photographs, and shut again), the kitchen wall broken and patched, Peter's shop, the
- * barn, and the lamp by night from near and far. {@code -Ponly=fall,town,lab,below,store,barn,night} takes only those;
+ * barn, and the lamp by night from near and far. {@code -Ponly=fall,town,lab,below,store,barn,night} takes only those, and
+ * {@code -Ponly=story} (never by itself) what tells a player where the story is: the tracker in the wild and in the town,
+ * the Journal's page of it and its objectives, and the console's row; {@code -Ponly=people} (never by itself either) Lily at the
+ * door, the kitchen table, her tour walked from stop to stop, Peter, his shop and his bench ({@code reborn/RebornStage});
+ * {@code -Ponly=girders} and {@code -Ponly=beam} the story's films, {@code -Ponly=nights} the Endborn's nights and the fallen
+ * light ({@code nights/NightStage}), {@code -Ponly=guards} how gifted creatures guard themselves ({@code gifted/GuardStage}), {@code -Ponly=ship} the story at the ship ({@code reborn/ShipStage}), {@code -Ponly=noonday} the ending, {@code -Ponly=door} only the last scene of it, and with {@code ,home} what comes after ({@code reborn/NoonStage});
  * {@code -Pseed=...} makes another world; {@code -Pdistance=N} sees N chunks. Run:
  * {@code ./gradlew runClient --init-script tools/first-town-preview.init.gradle}; photographs in
  * {@code build/first-town-preview/screenshots/}.
@@ -59,7 +72,21 @@ public final class FirstTownPreview {
     private static final List<Object> SCRIPT = new ArrayList<>();
     private static final AtomicInteger STATE = new AtomicInteger();   // 0 idle, 1 running, 2 done, 3 not yet
     private static boolean started, built, fell;
-    private static int ticks, age, index, waitUntil, retries, clouds, falling;
+    private static int ticks, age, index, waitUntil, retries, clouds, falling, girders, leaving, beams, colds, halls, doors;
+    /** Ticks into "NO!" and into the run out of town that are photographed. */
+    private static final int[] GIRDERS = {3, 20, 60, 98, 106, 112, 119, 128, 140, 152, 164, 178, 187, 190, 197, 210, 215, 222, 230, 238, 246, 256, 266, 274, 281, 285, 288, 290, 294, 302, 314, 328, 350},
+            LEAVING = {8, 24, 50, 74, 94, 112, 146, 170, 188, 205, 220, 246, 262, 280, 300, 318, 364, 385, 415},
+            BEAM = {4, 18, 30, 40, 46, 54, 62, 72, 80, 88, 96, 104, 107, 109, 112, 116, 124, 134, 146, 153, 160, 172, 190, 198, 203, 207, 212, 220, 230, 250};
+    /** Ticks into Noonday's locked hall, and into its iron door and the title, that are photographed. */
+    private static final int[] HALL = {4, 30, 54, 80, 104, 116, 136, 168, 196, 204, 216, 228, 240, 258, 272, 282, 300, 330, 370, 410, 450, 470, 500, 514, 522, 534, 546, 556, 566, 578},
+            DOOR = {4, 44, 74, 112, 140, 180, 236, 262, 288, 318, 344, 372, 392, 410, 424, 450, 486, 498, 503, 506, 510, 514, 516, 518, 520, 522, 524, 527, 528, 529, 530, 531, 534, 538, 543, 550,
+                    557, 563, 572, 580, 588, 598, 605, 608, 616, 622, 626, 628, 630, 632, 634, 638, 644, 650, 660, 670, 674, 682, 690, 697, 701, 703, 705, 708, 712, 716, 722, 728, 732, 738, 746,
+                    756, 766, 772, 780, 790, 802, 816, 832, 843, 850, 862, 878, 890, 896, 912, 926, 940, 970, 1010, 1042, 1050, 1066, 1084, 1092, 1110, 1134, 1140, 1160, 1180, 1200, 1214, 1224,
+                    1234, 1254, 1278, 1288, 1302, 1314, 1318, 1322, 1326, 1330, 1334, 1338, 1342, 1347, 1350, 1352, 1358, 1362, 1366, 1372, 1374, 1380, 1384, 1388, 1392, 1400, 1408, 1413, 1416,
+                    1418, 1420, 1424, 1430, 1436, 1446, 1460, 1469, 1474, 1480, 1488, 1496, 1504, 1508, 1514, 1522, 1532, 1542, 1548, 1556, 1566, 1573, 1576, 1584, 1592, 1598, 1604, 1610, 1614,
+                    1620, 1628, 1636, 1646, 1662, 1680, 1692, 1700, 1716, 1730, 1736, 1744, 1754, 1766, 1776, 1800, 1824, 1846, 1866, 1886, 1910, 1932, 1980, 2020};
+    /** Ticks into Lily being taken that are photographed. */
+    private static final int[] COLD = {6, 20, 34, 44, 50, 66, 84, 100, 106, 116, 124, 130, 146, 160, 168, 196, 226, 252, 258, 272, 290, 312, 332, 337, 346, 352, 358, 364, 372, 382, 392, 398, 401, 405, 412, 424, 440, 458, 466, 476, 490, 500, 512, 521};
     private static String pending;
 
     private static boolean on() { return Boolean.getBoolean("heroes.preview.firsttown"); }
@@ -118,6 +145,16 @@ public final class FirstTownPreview {
             return true;
         });
         time(3000);
+        if (wants("story")) story();
+        if (wants("people")) people();
+        if (wants("girders")) girders();
+        if (wants("beam")) beam();
+        if (wants("nights")) nights();
+        if (wants("guards")) guards();
+        if (wants("ship")) ship();
+        if (wants("noonday")) noonday();
+        if (wants("door")) door();
+        if (wants("home")) home();
         if (wants("town")) {
             shot("b-town-1-air", 260, w -> town(w, 70, 70, 60), w -> town(w, 0, 0, -6));
             shot("b-town-2-above", 60, w -> town(w, 1, 150, 0), w -> town(w, 0, 0, 0));
@@ -206,6 +243,871 @@ public final class FirstTownPreview {
             shot("g-night-9-from-1300", 260, w -> afar(w, 1300, .7, 26), w -> lamp(w));
             if (wants("barn")) shot("g-night-a-barn", 160, w -> barn(w, 7.5, 2.4, 1), w -> lamp(w));
         }
+    }
+
+    /** Somebody who has just crossed: what they are told, by everything that tells them. */
+    private static void story() {
+        step(p -> {
+            PreviewQuiet.report("FIRST_TOWN " + NewWorldAdmin.crossNow(p));
+            p.getServer().getCommands().performPrefixedCommand(p.getServer().createCommandSourceStack(), "heroesevolved newworld land");
+            return true;
+        });
+        SCRIPT.add((Step) (mc, p) -> !Landfall.falling(p) && p.level() == NewWorld.world(p.getServer()));
+        step(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            com.jayptucker.heroesevolved.journal.Objectives.reset(p);
+            p.connection.teleport(p.getX(), p.getY(), p.getZ(), 90, -8);
+            Minecraft.getInstance().execute(() -> { Minecraft.getInstance().options.hideGui = false; Minecraft.getInstance().options.guiScale().set(3); Minecraft.getInstance().resizeDisplay(); });
+            return true;
+        });
+        SCRIPT.add(260);
+        step(p -> {
+            String lead = com.jayptucker.heroesevolved.story.StoryLead.next(p);
+            PreviewQuiet.check("STORY_LEAD", lead.contains("white dome"), lead);
+            PreviewQuiet.check("STORY_TRACK", com.jayptucker.heroesevolved.reborn.Reborn.track(p).to().isPresent(), String.valueOf(com.jayptucker.heroesevolved.reborn.Reborn.track(p)));
+            return true;
+        });
+        SCRIPT.add(new Shot("h-story-1-in-the-wild"));
+        page(0, "h-story-2-objectives");
+        page(1, "h-story-3-reborn");
+        // Into the town by its street, as anybody comes in.
+        step(p -> {
+            Vec3 at = start(NewWorld.world(p.getServer()));
+            NewWorld.moving(p, () -> p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0));
+            com.jayptucker.heroesevolved.guidance.GuidanceService.apply(p, 1, 0);
+            return true;
+        });
+        SCRIPT.add(300);
+        SCRIPT.add(new Shot("h-story-4-in-the-town"));
+        page(0, "h-story-5-objectives-in-the-town");
+        page(1, "h-story-6-reborn-in-the-town");
+        step(p -> {
+            Minecraft.getInstance().execute(() -> com.jayptucker.heroesevolved.gui.screen.AdminScreen.showStory(com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW));
+            com.jayptucker.heroesevolved.admin.AdminService.open(p);
+            return true;
+        });
+        SCRIPT.add(40);
+        SCRIPT.add(new Shot("h-story-7-console"));
+        step(p -> {
+            p.setGameMode(GameType.SPECTATOR);
+            Minecraft.getInstance().execute(() -> { Minecraft.getInstance().setScreen(null); Minecraft.getInstance().options.hideGui = true; });
+            return true;
+        });
+    }
+    private static Vec3 marked(ServerLevel w, String name, double up) { return Vec3.atBottomCenterOf(RebornStage.marked(w, name, 0)).add(0, up, 0); }
+    /** Their face, from {@code far} in front and a little to the side. */
+    private static Function<ServerLevel, Vec3> before(java.util.function.Supplier<StoryActorEntity> who, double far, double side) {
+        return w -> {
+            StoryActorEntity a = who.get();
+            if (a == null) { PreviewQuiet.report("FIRST_TOWN FAIL nobody to photograph"); return town(w, 0, 4, 0); }
+            Vec3 f = Vec3.directionFromRotation(0, a.getYHeadRot());
+            return a.getEyePosition().add(f.scale(far)).add(new Vec3(-f.z, 0, f.x).scale(side)).add(0, .1, 0);
+        };
+    }
+    private static Function<ServerLevel, Vec3> face(java.util.function.Supplier<StoryActorEntity> who) { return w -> who.get() == null ? town(w, 0, 4, 0) : who.get().getEyePosition().add(0, -.15, 0); }
+    /** Seen from {@code from} without moving the player: they are in the scene. */
+    private static void see(String name, int wait, Function<ServerLevel, Vec3> from, Function<ServerLevel, Vec3> to) {
+        SCRIPT.add((Step) (mc, p) -> { Vec3 at = from.apply(p.serverLevel()), look = to.apply(p.serverLevel()); mc.execute(() -> TempestCamera.fix(at, look)); return true; });
+        SCRIPT.add(wait);
+        SCRIPT.add(new Shot(name));
+    }
+    private static void until(String line, int wait) { step(p -> RebornStage.until(p, line)); SCRIPT.add(wait); }
+    /** The world's clock at {@code n} times its pace, for a walk. */
+    private static void pace(float n) { step(p -> { p.getServer().tickRateManager().setTickRate(20 * n); return true; }); }
+
+    /** Everyone of Volume Two's first day, played through as one player would. */
+    private static void people() {
+        step(p -> {
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty()
+                    .replaceWithUnlockedPower(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID));   // the one the blade broke in
+            com.jayptucker.heroesevolved.story.companion.PeterStage.crossed(p.getServer());
+            PreviewQuiet.report("FIRST_TOWN " + NewWorldAdmin.crossNow(p));
+            p.getServer().getCommands().performPrefixedCommand(p.getServer().createCommandSourceStack(), "heroesevolved newworld land");
+            return true;
+        });
+        SCRIPT.add((Step) (mc, p) -> !Landfall.falling(p) && p.level() == NewWorld.world(p.getServer()));
+        step(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            com.jayptucker.heroesevolved.guidance.GuidanceService.apply(p, 1, 0);
+            Minecraft.getInstance().execute(() -> { Minecraft.getInstance().options.hideGui = false; Minecraft.getInstance().options.guiScale().set(3); Minecraft.getInstance().resizeDisplay(); });
+            RebornStage.stand(p, "lily_waits", 0, lab(p.serverLevel(), 10, 1, -8));
+            return true;
+        });
+        SCRIPT.add(120);
+        // Lily, outside his door.
+        step(p -> { Vec3 at = lab(p.serverLevel(), 12, .1, -4); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); return RebornStage.lily() != null; });
+        SCRIPT.add(50);
+        see("i-people-00-his-front", 10, w -> lab(w, 10, 12, -16), w -> lab(w, 10, 0, -1));
+        see("i-people-01-lily-waits", 10, w -> lab(w, 8, 2.4, -7), w -> lab(w, 12.6, 1.4, 0));
+        see("i-people-02-lily", 5, before(RebornStage::lily, 2.4, .7), face(RebornStage::lily));
+        step(p -> { RebornStage.hail(p); return true; });
+        SCRIPT.add(70);
+        SCRIPT.add(new Shot("i-people-03-lily-talks"));
+        step(p -> { RebornStage.through(p); return true; });
+        // The table.
+        step(p -> { PreviewQuiet.check("BLADE", com.jayptucker.heroesevolved.endgame.BladeWounds.on(p), "still in them at his door"); RebornStage.stand(p, "table_player", 0, marked(p.serverLevel(), "table_middle", 0)); return true; });
+        SCRIPT.add(60);
+        step(p -> { RebornStage.table(p); return true; });
+        step(RebornStage::talking);
+        SCRIPT.add(50);
+        see("i-people-04-table", 10, w -> lab(w, 12.4, 3.5, 20.8), w -> lab(w, 6, 1.4, 25.6));
+        see("i-people-05-guynorman", 5, before(RebornStage::guy, 2.6, .6), face(RebornStage::guy));
+        until("One piece", 50);
+        see("i-people-06-splinter", 5, w -> marked(w, "table_dish", 0).add(marked(w, "table_player", 0).subtract(marked(w, "table_dish", 0)).multiply(.45, 0, .45)).add(0, 1, 0), w -> marked(w, "table_dish", 0));
+        until("Nobody saw", 60);
+        see("i-people-07-any-face", 5, w -> lab(w, 12.4, 2.8, 22), w -> lab(w, 6.6, 1.6, 25));
+        until("Dad. They fell", 40);
+        see("i-people-08-lily-at-the-table", 5, before(RebornStage::lily, 2.6, -.7), face(RebornStage::lily));
+        until("Nobody else is on it", 40);
+        SCRIPT.add(new Shot("i-people-09-radios"));
+        step(p -> { RebornStage.through(p); PreviewQuiet.check("PATCHED", RebornStage.at(p, com.jayptucker.heroesevolved.reborn.Beat.PATCHED) && !com.jayptucker.heroesevolved.endgame.BladeWounds.on(p), "They have a radio, and the steel is out of sight"); RebornStage.photograph(p); return true; });
+        SCRIPT.add(60);
+        see("i-people-10-his-photograph", 20, w -> marked(w, "photograph", .7).add(lab(w, 10, 0, 10).subtract(lab(w, 12, 0, 3)).normalize().scale(2.4)), w -> marked(w, "photograph", .4));
+        // The tour, walked.
+        step(p -> { Vec3 at = lab(p.serverLevel(), 12, .1, -4); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); return true; });
+        SCRIPT.add(160);
+        step(p -> { RebornStage.hail(p); return RebornStage.until(p, "Right. Grocer"); });
+        SCRIPT.add(10);
+        step(p -> { RebornStage.through(p); return true; });
+        SCRIPT.add(130);
+        see("i-people-11-walking", 1, before(RebornStage::lily, 4, 1.4), face(RebornStage::lily));
+        String[] stops = {"grocer", "post-office", "town-hall", "diner"};
+        String[] lines = {"Here. I got you", "Post office", "Town hall", "They come at night"};
+        for (int i = 0; i < 4; i++) {
+            pace(3); step(RebornStage::follow); pace(1);
+            until(lines[i], 45);
+            see("i-people-12-" + stops[i], 5, before(RebornStage::lily, 3.4, 1.2), face(RebornStage::lily));
+            step(p -> { RebornStage.through(p); return true; });
+            SCRIPT.add(12);
+            if (i == 0) { step(RebornStage::talking); SCRIPT.add(50); SCRIPT.add(new Shot("i-people-13-her-question")); step(p -> { RebornStage.through(p); return true; }); SCRIPT.add(6); }
+        }
+        pace(3); step(RebornStage::follow); pace(1);
+        SCRIPT.add(20);
+        see("i-people-14-petrelli-and-bennet", 10, w -> store(w, 3, 3, -8), w -> store(w, 7, 3.4, 2));
+        // Peter.
+        step(p -> { RebornStage.stand(p, "shop_player", 0, marked(p.serverLevel(), "shop_counter", 0)); return true; });
+        step(p -> RebornStage.withPeter());
+        SCRIPT.add(60);
+        see("i-people-15-out-of-the-back", 5, w -> store(w, 12.4, 3.2, 3.6), w -> store(w, 4, 1.4, 7.4));
+        until("Look at you", 45);
+        see("i-people-16-its-peter", 5, before(RebornStage::peter, 2.2, .6), face(RebornStage::peter));
+        until("I had her by the arm", 60);
+        see("i-people-17-forty-one-years", 5, before(RebornStage::peter, 1.9, .9), face(RebornStage::peter));
+        until("There aren't any blue", 40);
+        see("i-people-18-blue-candles", 5, before(RebornStage::lily, 1.7, .2), face(RebornStage::lily));
+        until("And that shelf by the window", 20);
+        see("i-people-19-the-shelf", 5, w -> marked(w, "fallen_shelf", 0).add(store(w, 9, 0, 6).subtract(store(w, 9, 0, 3)).normalize().scale(1.7)).add(0, 1, 0), w -> marked(w, "fallen_shelf", 0));
+        step(p -> { RebornStage.through(p); return true; });
+        SCRIPT.add(20);
+        step(p -> { Vec3 at = store(p.serverLevel(), 7, .1, -5); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); return true; });
+        pace(3); step(RebornStage::follow); pace(1);
+        SCRIPT.add(40);
+        see("i-people-20-picture-house", 5, before(RebornStage::lily, 3.4, 1.4), face(RebornStage::lily));
+        step(p -> { RebornStage.through(p); return true; });
+        // His shop, any other day, and his bench at dusk.
+        SCRIPT.add(200);
+        step(p -> { RebornStage.stand(p, "shop_player", 0, marked(p.serverLevel(), "shop_counter", 0)); return RebornStage.peter() != null; });
+        SCRIPT.add(60);
+        step(p -> { RebornStage.toPeter(p); return RebornStage.until(p, "What do you need") || true; });
+        see("i-people-21-his-counter", 50, w -> marked(w, "shop_player", 1.6), face(RebornStage::peter));
+        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); RebornStage.shop(p); return true; });
+        SCRIPT.add(20);
+        SCRIPT.add(new Shot("i-people-22-his-prices"));
+        step(p -> { p.closeContainer(); return true; });
+        time(12_700);
+        step(p -> { Vec3 at = store(p.serverLevel(), 7, .1, -5); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); return true; });
+        step(p -> RebornStage.peter() != null && RebornStage.peter().isPassenger());
+        step(p -> { RebornStage.bench(p); return true; });
+        SCRIPT.add(30);
+        see("i-people-23-his-bench", 10, w -> store(w, 6, 2.2, -3.4), w -> store(w, 9, 1, 1));
+        see("i-people-24-his-bench-side", 10, w -> store(w, 13.6, 1.5, -.2), w -> store(w, 9, 1, 1));
+        step(p -> { p.stopRiding(); p.setGameMode(GameType.SPECTATOR); Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.hideGui = true); return true; });
+        time(3_000);
+    }
+    /** "NO!" and the way out of town, with three friends stood in it. */
+    private static void girders() {
+        landed();
+        SCRIPT.add(60);
+        step(RebornStage::waitsForTour);
+        // (After the people's part she has asked "Are you coming?" already, and the scene waits for an answer.)
+        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); RebornStage.stand(p, "girders_player", 0, marked(p.serverLevel(), "girders_lily", 1)); return true; });
+        SCRIPT.add(100);
+        // The street and the house, before anything has happened. (It begins by itself once she and they are there.)
+        see("j-girders-00-house", 80, w -> house(w, 14, 6, -13), w -> house(w, 8, 5, 4));
+        see("j-girders-01-front", 10, w -> house(w, 1, 2.6, -5), w -> house(w, 9, 5.5, 3));
+        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return true; });
+        step(p -> {
+            String[] names = {"Robin", "Ash", "Morgan"};
+            net.minecraft.world.item.Item[] worn = {net.minecraft.world.item.Items.LEATHER_CHESTPLATE, net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE, net.minecraft.world.item.Items.IRON_LEGGINGS};
+            for (int i = 0; i < 3; i++) friend(p, names[i], marked(p.serverLevel(), "girders_player", 0).add(.4 * i, 0, .3), worn[i]);
+            return true;
+        });
+        step(RebornStage::toTheGirders);
+        step(RebornStage::filming);
+        step(p -> RebornStage.talking(p) && !RebornStage.filming(p));
+        SCRIPT.add(70);
+        SCRIPT.add(new Shot("j-girders-90-after"));
+        see("j-girders-91-lily", 10, before(RebornStage::lily, 2.3, .8), face(RebornStage::lily));
+        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return RebornStage.until(p, "We have to leave"); });
+        SCRIPT.add(60);
+        see("j-girders-92-peter", 10, before(RebornStage::peter, 2.4, .9), face(RebornStage::peter));
+        see("j-girders-93-iron", 10, w -> house(w, 14.5, 4, -6), w -> house(w, 8.5, 1.5, 2));
+        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); RebornStage.through(p); return true; });
+        step(RebornStage::filming);
+        step(p -> !RebornStage.filming(p));
+        SCRIPT.add(40);
+        SCRIPT.add(new Shot("k-leaving-90-at-the-barn"));
+        see("k-leaving-91-the-barn", 10, w -> barn(w, 14, 5, -16), w -> barn(w, 7, 3, 3));
+        see("k-leaving-92-the-way-back", 10, w -> barn(w, 7.5, 3.4, -1), w -> lamp(w));
+        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return true; });
+        step(p -> {
+            PreviewQuiet.check("BARN", RebornStage.at(p, com.jayptucker.heroesevolved.reborn.Beat.BARN), "They are at the barn, " + p.position() + ", at " + p.level().getDayTime() % 24_000);
+            FRIENDS.forEach(q -> q.discard());
+            p.setGameMode(GameType.SPECTATOR);
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.hideGui = true);
+            return true;
+        });
+    }
+    /** They have come down, and stand at Guynorman's door. */
+    private static void landed() {
+        step(p -> {
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty());
+            com.jayptucker.heroesevolved.story.companion.PeterStage.crossed(p.getServer());
+            PreviewQuiet.report("FIRST_TOWN " + NewWorldAdmin.crossNow(p));
+            p.getServer().getCommands().performPrefixedCommand(p.getServer().createCommandSourceStack(), "heroesevolved newworld land");
+            return true;
+        });
+        SCRIPT.add((Step) (mc, p) -> !Landfall.falling(p) && p.level() == NewWorld.world(p.getServer()));
+        step(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            com.jayptucker.heroesevolved.endgame.BladeWounds.over(p);
+            com.jayptucker.heroesevolved.guidance.GuidanceService.apply(p, 1, 0);
+            Minecraft.getInstance().execute(() -> { Minecraft.getInstance().options.hideGui = false; Minecraft.getInstance().options.guiScale().set(3); Minecraft.getInstance().resizeDisplay(); });
+            RebornStage.stand(p, "lily_waits", 0, lab(p.serverLevel(), 10, 1, -8));
+            return true;
+        });
+    }
+    private static void look(boolean gui) {
+        step(p -> { Minecraft.getInstance().execute(() -> { Minecraft.getInstance().options.hideGui = !gui; TempestCamera.fix(null, null); }); return true; });
+    }
+    /** Somebody who can be hunted, and can't be hurt. */
+    private static void hunted() {
+        step(p -> {
+            p.getServer().setDifficulty(Difficulty.NORMAL, true);
+            p.setGameMode(GameType.SURVIVAL);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 1_000_000, 4, false, false, false));
+            return true;
+        });
+    }
+    /** {@code far} blocks from {@code at} toward {@code from}, {@code up} over it, and {@code side} to the right of that line. */
+    private static Vec3 off(Vec3 at, Vec3 from, double far, double up, double side) {
+        Vec3 d = from.subtract(at).multiply(1, 0, 1).normalize();
+        return at.add(d.scale(far)).add(-d.z * side, up, d.x * side);
+    }
+    /** The new world's nights: them coming out of the trees, the baker, one that only looks, an old power in a monster, and its light. */
+    private static void nights() {
+        hunted();
+        time(18000);
+        step(p -> NightStage.out(p, lamp(NewWorld.world(p.getServer()))));
+        SCRIPT.add(100);
+        look(false);
+        step(p -> { NightStage.start(p, 0); return true; });
+        SCRIPT.add(88);
+        see("n-night-01-seam", 2, w -> off(NightStage.door(0), NightStage.ground(), 6, 1.9, 1.5), w -> NightStage.door(0).add(0, 1.5, 0));
+        see("n-night-02-seams", 2, w -> NightStage.ground().add(0, 1.7, 0), w -> NightStage.door(0).add(0, 1.6, 0));
+        see("n-night-03-out", 34, w -> off(NightStage.door(0), NightStage.ground(), 5.5, 1.7, 1.2), w -> NightStage.at(0).add(0, 1.7, 0));
+        see("n-night-04-they-look", 12, w -> NightStage.ground().add(0, 1.7, 0), w -> NightStage.at(0).add(0, 1.6, 0));
+        see("n-night-05-they-come", 45, w -> off(NightStage.ground(), NightStage.at(0), -5, 3, 2.5), w -> NightStage.ground().add(0, 1.4, 0));
+        see("n-night-06-they-come", 30, w -> off(NightStage.ground(), NightStage.at(0), -6, 4, -3), w -> NightStage.ground().add(0, 1.4, 0));
+        see("n-night-07-fight", 40, w -> off(NightStage.ground(), NightStage.at(0), 1, 6, 7), w -> NightStage.ground().add(0, 1.4, 0));
+        step(p -> { NightStage.stop(p); return true; });
+        SCRIPT.add(30);
+        // One that only looks.
+        step(p -> { NightStage.start(p, 3); return true; });
+        see("n-night-10-watcher-from-here", 50, w -> NightStage.ground().add(0, 1.7, 0), w -> NightStage.watcher().add(0, 1.6, 0));
+        see("n-night-11-watcher", 20, w -> off(NightStage.watcher(), NightStage.ground(), 9, 2, 2), w -> NightStage.watcher().add(0, 1.6, 0));
+        step(p -> { NightStage.stop(p); return true; });
+        SCRIPT.add(30);
+        // Old powers in what lives here.
+        var old = GuardStage.powers();
+        for (int i = 0; i < 4; i++) {
+            var power = old.get(i * 5);
+            step(p -> { NightStage.lit(p, NightStage.ground().add(9, 0, 4), power); return true; });
+            see("n-night-2" + i + "-lit-" + power.getPath(), 30, w -> off(NightStage.lit(), NightStage.ground(), 4.2, 1.7, .8), w -> NightStage.lit().add(0, 1.1, 0));
+        }
+        step(p -> { NightStage.lit(p, NightStage.door(0), old.get(0)); return true; });
+        see("n-night-24-lit-far", 30, w -> NightStage.ground().add(0, 1.7, 0), w -> NightStage.lit().add(0, 1.1, 0));
+        step(p -> { NightStage.unlit(); NightStage.piece(p, NightStage.ground().add(3, .4, 0)); return true; });
+        see("n-night-25-piece", 40, w -> NightStage.ground().add(1.2, 1.2, .6), w -> NightStage.ground().add(3, .4, 0));
+        step(p -> { NightStage.use(p); p.teleportTo(p.serverLevel(), NightStage.ground().x, NightStage.ground().y, NightStage.ground().z, -90, 5); return true; });
+        SCRIPT.add(20);
+        see("n-night-26-held", 10, w -> NightStage.ground().add(2.6, 1.5, 1), w -> NightStage.ground().add(0, 1.2, 0));
+        step(p -> { NightStage.used(p); return true; });
+        for (int i = 0; i < 4; i++) see("n-night-27-used-" + i, 4, w -> NightStage.ground().add(2.6, 1.5, 1), w -> NightStage.ground().add(0, 1.2, 0));
+        // The baker, in the wheat outside the barn's door.
+        step(p -> { ServerLevel w = NewWorld.world(p.getServer()); if (FirstTown.barn(w) == null) return true; Vec3 at = barn(w, 7.5, 1, 1); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y, at.z, 0, 0)); return FirstTown.Data.of(w).barnUp; });
+        SCRIPT.add(140);
+        step(p -> { NightStage.start(p, 2); return true; });
+        see("n-night-30-tomas-from-the-door", 40, w -> barn(w, 7.5, 2.7, .6), w -> NightStage.tomas().add(0, 1.6, 0));
+        see("n-night-31-tomas", 10, w -> off(NightStage.tomas(), barn(w, 7.5, 1, 0), 3.4, 1.9, .9), w -> NightStage.tomas().add(0, 1.6, 0));
+        look(true);
+        step(p -> { Vec3 at = off(NightStage.tomas(), p.position(), 4, .2, 0); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, NightStage.tomas().add(0, 2, 0)); return true; });
+        step(p -> NightStage.spoken(p));
+        SCRIPT.add(60);
+        SCRIPT.add(new Shot("n-night-32-tomas-says"));
+        step(p -> { RebornStage.through(p); return !NightStage.spoken(p); });
+        SCRIPT.add(90);
+        // Shut in, with them round the barn.
+        step(p -> { NightStage.stop(p); Vec3 at = barn(p.serverLevel(), 7.5, 1, 9); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 180, 0); NightStage.start(p, 0); return true; });
+        look(false);
+        SCRIPT.add(420);
+        see("n-night-40-round-the-barn", 20, w -> barn(w, 26, 14, -22), w -> barn(w, 7, 2, 4));
+        see("n-night-41-at-the-door", 20, w -> barn(w, 13, 4, -10), w -> barn(w, 7.5, 2, 0));
+        see("n-night-42-one-of-them", 20, w -> off(NightStage.at(0), barn(w, 7.5, 1, 9), -5, 3, 2.5), w -> NightStage.at(0).add(0, 1.6, 0));
+        step(p -> { NightStage.stop(p); return true; });
+        time(3000);
+    }
+    /** What each old power does about a blow, on a lawn in the sky; and how those without a power's arms of their own cast. */
+    private static void guards() {
+        hunted();
+        time(3000);
+        look(false);
+        step(p -> {
+            ServerLevel w = NewWorld.world(p.getServer());
+            BlockPos at = BlockPos.containing(lamp(w)).offset(0, 90, 150);
+            NewWorld.moving(p, () -> p.teleportTo(w, at.getX() + .5, at.getY(), at.getZ() + 9.5, 180, 0));
+            GuardStage.pad(w, at);
+            return true;
+        });
+        SCRIPT.add(60);
+        step(p -> { FRIENDS.clear(); friend(p, "Robin", GuardStage.pad().add(2.6, 0, 0), net.minecraft.world.item.Items.LEATHER_CHESTPLATE); FRIENDS.getFirst().setYRot(90); FRIENDS.getFirst().setYHeadRot(90); return true; });
+        SCRIPT.add(20);
+        for (var power : GuardStage.powers()) {
+            var kind = GuardGeometry.kind(power);
+            String name = "p-guard-" + kind.name().toLowerCase(Locale.ROOT) + "-" + power.getPath();
+            step(p -> { GuardStage.put(p.serverLevel(), EntityType.ZOMBIE, power, FRIENDS.getFirst()); return true; });
+            SCRIPT.add(12);
+            step(p -> { GuardStage.strike(FRIENDS.getFirst(), true, 6); return true; });
+            see(name + "-1", 5, w -> GuardStage.lens(kind), w -> GuardStage.pad().add(kind == GuardGeometry.Kind.ASIDE ? -.4 : .7, 1, 0));
+            see(name + "-2", 4, w -> GuardStage.lens(kind), w -> GuardStage.pad().add(kind == GuardGeometry.Kind.ASIDE ? -.4 : .7, 1, 0));
+            if (kind == GuardGeometry.Kind.WALL || kind == GuardGeometry.Kind.SHIELD) {
+                step(p -> { GuardStage.strike(FRIENDS.getFirst(), false, 5); return true; });
+                see(name + "-3-hit", 1, w -> GuardStage.lens(kind), w -> GuardStage.pad().add(kind == GuardGeometry.Kind.ASIDE ? -.4 : .7, 1, 0));
+                step(p -> { for (int i = 0; i < 8; i++) GuardStage.strike(FRIENDS.getFirst(), false, 9); return true; });
+                see(name + "-4-broken", 3, w -> GuardStage.lens(kind), w -> GuardStage.pad().add(kind == GuardGeometry.Kind.ASIDE ? -.4 : .7, 1, 0));
+            } else see(name + "-3", 6, w -> GuardStage.lens(kind), w -> GuardStage.pad().add(kind == GuardGeometry.Kind.ASIDE ? -.4 : .7, 1, 0));
+        }
+        record Cast(EntityType<? extends net.minecraft.world.entity.Mob> type, String power, String move, int after) {}
+        for (Cast c : List.of(new Cast(EntityType.ZOMBIE, "cryokinesis", "ice_lance", 7), new Cast(EntityType.ZOMBIE, "cryokinesis", "cold_snap", 11),
+                new Cast(EntityType.SKELETON, "pyrokinesis", "fire_stream", 7), new Cast(EntityType.SKELETON, "cryokinesis", "ice_lance", 7),
+                new Cast(EntityType.WITCH, "pyrokinesis", "fire_stream", 7), new Cast(EntityType.PILLAGER, "pyrokinesis", "fire_stream", 7))) {
+            String name = "q-cast-" + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(c.type).getPath() + "-" + c.move;
+            step(p -> { GuardStage.put(p.serverLevel(), c.type, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", c.power), FRIENDS.getFirst()); return true; });
+            SCRIPT.add(12);
+            step(p -> { GuardStage.cast(c.move, FRIENDS.getFirst()); return true; });
+            see(name + "-1", c.after, w -> GuardStage.pad().add(2, 1.9, 2.6), w -> GuardStage.pad().add(.2, 1.1, 0));
+            see(name + "-2", 4, w -> GuardStage.pad().add(2, 1.9, 2.6), w -> GuardStage.pad().add(.2, 1.1, 0));
+        }
+        step(p -> { GuardStage.clear(); FRIENDS.forEach(q -> q.discard()); FRIENDS.clear(); return true; });
+    }
+
+    /** The barn's first night and dawn, what stirs in two of them, his call, the beam at his table, and the hole after it. */
+    private static void beam() {
+        if (!wants("girders")) landed();
+        step(p -> { FRIENDS.clear(); RebornStage.barn(p); p.setGameMode(GameType.SURVIVAL); return true; });
+        SCRIPT.add(120);
+        step(p -> {
+            Minecraft.getInstance().execute(() -> { Minecraft.getInstance().options.hideGui = false; TempestCamera.fix(null, null); });
+            friend(p, "Robin", marked(p.serverLevel(), "barn_peter", 0).add(barn(p.serverLevel(), 5, 0, 9).subtract(barn(p.serverLevel(), 7, 0, 6))), net.minecraft.world.item.Items.LEATHER_CHESTPLATE);
+            friend(p, "Ash", marked(p.serverLevel(), "barn_peter", 0).add(barn(p.serverLevel(), 7.4, 0, 10).subtract(barn(p.serverLevel(), 7, 0, 6))), net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE);
+            RebornStage.asleep(FRIENDS.get(0), 0);
+            RebornStage.asleep(FRIENDS.get(1), 1);
+            // It came back for this one in the street.
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty()
+                    .replaceWithUnlockedPower(com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT));
+            return true;
+        });
+        SCRIPT.add(20);
+        // As they lay in their craters: each in turn, from over them.
+        for (int i = 0; i < 2; i++) {
+            int who = i;
+            // (A stand-in isn't ticked, so it is told its pose as well.)
+            step(p -> {
+                FRIENDS.get(who).setForcedPose(net.minecraft.world.entity.Pose.SLEEPING);
+                FRIENDS.get(who).setPose(net.minecraft.world.entity.Pose.SLEEPING);
+                Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.hideGui = true);
+                return true;
+            });
+            see("l-stir-" + (i == 0 ? "aurora" : "sunborn") + "-crater-0", 20, w -> FRIENDS.get(who).position().add(1.9, 1.7, 1.1), w -> FRIENDS.get(who).position().add(0, .2, .1));
+            step(p -> { RebornStage.stir(FRIENDS.get(who), 0); return true; });
+            for (int n = 1; n < 5; n++) { SCRIPT.add(n == 1 ? 10 : 6); SCRIPT.add(new Shot("l-stir-" + (i == 0 ? "aurora" : "sunborn") + "-crater-" + n)); }
+            step(p -> { FRIENDS.get(who).setForcedPose(null); FRIENDS.get(who).setPose(net.minecraft.world.entity.Pose.STANDING); return true; });
+        }
+        // The night.
+        step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.hideGui = false); return true; });
+        time(13_300);
+        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return RebornStage.withPeter() || RebornStage.peter() != null && RebornStage.peter().position().distanceToSqr(barn(p.serverLevel(), 7, 1, 1)) < 12; });
+        see("l-barn-1-he-comes", 1, w -> barn(w, 5.6, 2.8, 8.5), face(RebornStage::peter));
+        step(p -> RebornStage.withPeter());
+        SCRIPT.add(40);
+        see("l-barn-2-shes-home", 5, before(RebornStage::peter, 2.3, .7), face(RebornStage::peter));
+        until("Forty-one years", 50);
+        see("l-barn-3-forty-one-years", 5, before(RebornStage::peter, 1.9, -.7), face(RebornStage::peter));
+        until("You stay out of sight", 40);
+        see("l-barn-4-stay-out-of-sight", 5, w -> barn(w, 11.5, 3.6, 12), w -> barn(w, 6.8, 1.4, 5));
+        step(p -> { RebornStage.through(p); Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return true; });
+        SCRIPT.add(60);
+        step(p -> { PreviewQuiet.check("BARN_NIGHT", RebornStage.at(p, com.jayptucker.heroesevolved.reborn.Beat.LOW), "They lay low, and he is gone: " + (RebornStage.peter() == null)); return true; });
+        step(p -> RebornStage.peter() == null);
+        // The dawn after it.
+        time(24_050);
+        step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.hideGui = true); return RebornStage.stirs(); });
+        SCRIPT.add(16);
+        see("l-dawn-1-aurora", 4, w -> barn(w, 7.6, 2.7, 7.2), w -> FRIENDS.get(0).position().add(0, 1, 0));
+        see("l-dawn-2-sunborn", 4, w -> barn(w, 5.2, 2.7, 7.6), w -> FRIENDS.get(1).position().add(0, 1, 0));
+        see("l-dawn-3-all", 4, w -> barn(w, 10.6, 3.6, 5.2), w -> barn(w, 6, 1.8, 9.2));
+        step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.hideGui = false); return RebornStage.withPeter(); });
+        until("...There", 30);
+        see("l-dawn-4-peter", 5, before(RebornStage::peter, 2.1, .7), face(RebornStage::peter));
+        step(p -> { RebornStage.through(p); FRIENDS.forEach(q -> q.discard()); FRIENDS.clear(); return true; });
+        step(p -> RebornStage.peter() == null);
+        // He calls. This player has Aurora asleep in them now, and one of the others Sunborn.
+        time(26_000);
+        step(p -> {
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty());
+            RebornStage.asleep(p, 0);
+            Vec3 at = lab(p.serverLevel(), 10, 1, -8);
+            p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0);
+            RebornStage.calls(p);
+            Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null));
+            return true;
+        });
+        SCRIPT.add(70);
+        SCRIPT.add(new Shot("m-call-1-it-wont-go-out"));
+        step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT)); return true; });
+        SCRIPT.add(10);
+        SCRIPT.add(new Shot("m-call-2-from-the-front"));
+        step(p -> {
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+            String[] names = {"Robin", "Ash", "Morgan"};
+            net.minecraft.world.item.Item[] worn = {net.minecraft.world.item.Items.LEATHER_CHESTPLATE, net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE, net.minecraft.world.item.Items.IRON_LEGGINGS};
+            RebornStage.stand(p, "table_player", 0, marked(p.serverLevel(), "table_middle", 1));
+            for (int i = 0; i < 3; i++) friend(p, names[i], marked(p.serverLevel(), "table_player", 0).add(.2 * i, 0, 0), worn[i]);
+            RebornStage.asleep(FRIENDS.get(0), 1);
+            return true;
+        });
+        step(p -> RebornStage.withGuy());
+        SCRIPT.add(70);
+        SCRIPT.add(new Shot("m-tracker-1-you-came"));
+        see("m-tracker-2-you-came", 5, before(RebornStage::guy, 2.2, .7), face(RebornStage::guy));
+        until("...I put a thing in her bag", 40);
+        see("m-tracker-3-on-the-table", 5, w -> RebornStage.kitchen(w, 8.6, 3.2, 23.1), w -> RebornStage.kitchen(w, 7.5, 2.1, 24.5));
+        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); RebornStage.through(p); return true; });
+        step(RebornStage::filming);
+        step(p -> RebornStage.withGuy() && !RebornStage.filming(p));
+        SCRIPT.add(60);
+        SCRIPT.add(new Shot("m-tracker-4-after"));
+        until("Could you do that", 40);
+        see("m-tracker-5-could-you", 5, before(RebornStage::guy, 1.9, .5), face(RebornStage::guy));
+        until("It was the gas", 60);
+        see("m-tracker-6-the-gas", 5, w -> RebornStage.kitchen(w, 5, 3.2, 35), w -> RebornStage.kitchen(w, 7.5, 2.4, 29));
+        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); RebornStage.through(p); return true; });
+        SCRIPT.add(40);
+        step(p -> {
+            PreviewQuiet.check("TRACKER", RebornStage.at(p, com.jayptucker.heroesevolved.reborn.Beat.TRACKER) && RebornStage.both(p, FRIENDS.get(0)), "They follow it, and both are awake");
+            RebornStage.holds(p, FRIENDS);
+            return true;
+        });
+        SCRIPT.add(50);
+        SCRIPT.add(new Shot("m-tracker-7-in-the-hand"));
+        see("m-hole-1-outside", 40, w -> RebornStage.kitchen(w, 13, 5, 45), w -> RebornStage.kitchen(w, 7.5, 3.2, 31));
+        see("m-hole-2-inside", 20, w -> RebornStage.kitchen(w, 11.6, 3.4, 21.6), w -> RebornStage.kitchen(w, 7, 2.6, 30));
+        step(p -> { FRIENDS.forEach(q -> q.discard()); FRIENDS.clear(); Vec3 at = out(p.serverLevel()); p.setGameMode(GameType.SPECTATOR); p.teleportTo(p.serverLevel(), at.x, at.y + 3, at.z, 0, 0); return true; });
+        SCRIPT.add(60);
+        see("m-hole-3-patched", 100, w -> RebornStage.kitchen(w, 13, 5, 45), w -> RebornStage.kitchen(w, 7.5, 3.2, 31));
+        step(p -> { Minecraft.getInstance().execute(() -> { TempestCamera.fix(null, null); Minecraft.getInstance().options.hideGui = true; }); return true; });
+    }
+    /** The ship as the story has her: the dark across her door, Tomas by it, Lily taken, True Blue, and three men out of the glass. */
+    private static void ship() {
+        landed();
+        step(p -> {
+            FRIENDS.clear();
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 1_000_000, 4, false, false, false));
+            ShipStage.start(p);
+            return true;
+        });
+        SCRIPT.add(140);
+        step(ShipStage::out);
+        SCRIPT.add(12);
+        SCRIPT.add(new Shot("r-ship-01-turned-away"));
+        look(false);
+        // The two of them, first outside where she keeps people out, then in together.
+        step(p -> { ShipStage.put(p, -27, 6, 11.5, -90); return true; });
+        SCRIPT.add(20);
+        step(p -> {
+            friend(p, "Robin", p.position(), net.minecraft.world.item.Items.LEATHER_CHESTPLATE);
+            ShipStage.power(FRIENDS.getFirst(), com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN);
+            FRIENDS.getFirst().tickCount = 100;
+            return true;
+        });
+        SCRIPT.add(10);
+        step(p -> { ShipStage.put(FRIENDS.getFirst(), -10, 3, 14.5, -90); ShipStage.put(p, -15, 4, 10, -90); return ShipStage.tomas(); });
+        see("r-ship-02-from-afar", 80, w -> ShipStage.at(-52, 26, -34), w -> ShipStage.at(40, 8, 11));
+        see("r-ship-03-the-dark", 20, w -> ShipStage.at(-13, 6.4, 9.5), w -> ShipStage.at(9, 6, 11.5));
+        see("r-ship-04-the-dark-close", 10, w -> ShipStage.at(3.2, 5.2, 8.6), w -> ShipStage.at(9, 5.6, 11.8));
+        for (int i = 0; i < 3; i++) { SCRIPT.add(14); SCRIPT.add(new Shot("r-ship-04-the-dark-close-" + i)); }
+        see("r-ship-05-tomas", 10, w -> ShipStage.him(3.6, 1.5, 1.2), w -> ShipStage.him(0, 1.0, 0));
+        see("r-ship-06-tomas-and-ship", 10, w -> ShipStage.him(6.5, 4.6, -4), w -> ShipStage.him(-3, 1.4, 1));
+        look(true);
+        step(p -> { Vec3 at = ShipStage.him(2.4, .1, 0); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, -90, 12); return true; });
+        step(ShipStage::talking);
+        SCRIPT.add(70);
+        SCRIPT.add(new Shot("r-ship-07-he-speaks"));
+        step(p -> ShipStage.until(p, "Tomas", "It says Tomas", "[Turn his collar", "Who are you?"));
+        SCRIPT.add(50);
+        SCRIPT.add(new Shot("r-ship-08-his-name"));
+        step(p -> { for (int i = 0; i < 80 && !ShipStage.say(p, "Will you open it"); i++); return true; });
+        look(false);
+        step(ShipStage::opening);
+        see("r-ship-10-hands-in", 12, w -> ShipStage.at(1.5, 5.4, 8.2), w -> ShipStage.at(8.4, 5, 11.6));
+        for (int i = 0; i < 5; i++) { SCRIPT.add(7); SCRIPT.add(new Shot("r-ship-11-it-parts-" + i)); }
+        step(ShipStage::open);
+        see("r-ship-12-open", 14, w -> ShipStage.at(-7, 6, 11.5), w -> ShipStage.at(12, 5.4, 11.5));
+        see("r-ship-13-from-inside", 60, w -> ShipStage.at(14, 5, 11.5), w -> ShipStage.at(-4, 4.4, 11.5));
+        // Her last hold.
+        step(p -> { ShipStage.won(p); ShipStage.put(p, 100, 3, 11.5, -90); return true; });
+        SCRIPT.add(80);
+        look(true);
+        step(p -> { ShipStage.mark(FRIENDS.getFirst(), 1); ShipStage.mark(p, 0); return true; });
+        step(p -> ShipStage.film() > 0);
+        step(p -> ShipStage.film() == 0);
+        SCRIPT.add(24);
+        SCRIPT.add(new Shot("s-ship-20-after"));
+        look(false);
+        see("s-ship-21-hold", 10, w -> ShipStage.at(103.5, 7.4, 16), w -> ShipStage.at(118, 4, 7));
+        step(p -> { ShipStage.trueBlue(p, FRIENDS.getFirst()); return true; });
+        int[] waits = {18, 26, 10, 16};
+        for (int i = 0; i < 4; i++) {
+            step(p -> { ShipStage.aim(p); return true; });
+            boolean gathers = i == 0;
+            // The two of them over it first, from in front; then from over their shoulders, all the way down the hold.
+            see("s-ship-22-blue-" + i, waits[i], w -> gathers ? ShipStage.at(107.2, 5.4, 14.6) : ShipStage.at(100.8, 6.3, 14.2), w -> gathers ? ShipStage.at(103.6, 4.3, 11.5) : ShipStage.at(112, 4.4, 11.4));
+        }
+        step(p -> { ShipStage.burst(); return true; });
+        look(true);
+        SCRIPT.add(50);
+        SCRIPT.add(new Shot("s-ship-23-what-to-do"));
+        step(p -> { ShipStage.beat(p); return true; });
+        step(ShipStage::glass);
+        look(false);
+        // Three men out of the glass.
+        see("t-glass-01-hold", 20, w -> ShipStage.at(102.5, 6.6, 12.5), w -> ShipStage.at(118, 4, 9.5));
+        step(p -> { ShipStage.before(p, 0); return true; });
+        look(true);
+        SCRIPT.add(10);
+        SCRIPT.add(new Shot("t-glass-02-frosted"));
+        step(p -> { ShipStage.hands(p, 0); return true; });
+        SCRIPT.add(24);
+        SCRIPT.add(new Shot("t-glass-03-hands-first-person"));
+        look(false);
+        // (Somebody else's hands as well: a camera of its own shows nobody of whoever is watching.)
+        step(p -> {
+            ServerPlayer q = FRIENDS.getFirst();
+            Vec3 at = ShipStage.pod(0, 1.1, 0, 0);
+            q.moveTo(at.x, at.y, at.z, ShipStage.facing(0), 8);
+            q.setYHeadRot(q.getYRot());
+            q.setYBodyRot(q.getYRot());
+            ShipStage.hands(q, 0);
+            return true;
+        });
+        see("t-glass-04-hands", 12, w -> ShipStage.pod(0, 2.6, 2.1, 2.2), w -> ShipStage.pod(0, .5, 1.2, 0));
+        see("t-glass-05-face", 14, w -> ShipStage.pod(0, 1.9, 1.7, -.7), w -> ShipStage.pod(0, 0, 1.4, 0));
+        step(p -> ShipStage.freed(p) == 1);
+        see("t-glass-06-out", 6, w -> ShipStage.pod(0, 3.6, 2.6, 2.6), w -> ShipStage.pod(0, .9, .6, 0));
+        see("t-glass-07-up", 46, w -> ShipStage.pod(0, 4, 2, 1.8), w -> ShipStage.pod(0, 1.2, 1, 0));
+        // One that nobody got to.
+        step(p -> {
+            if (ShipStage.folded(p)) return true;
+            Vec3 from = ShipStage.pod(ShipStage.next(p), 5, 2.4, 2.4), to = ShipStage.pod(ShipStage.next(p), 0, 1.2, 0);
+            Minecraft.getInstance().execute(() -> TempestCamera.fix(from, to));
+            return false;
+        });
+        for (int i = 0; i < 6; i++) { SCRIPT.add(1); SCRIPT.add(new Shot("t-glass-08-folds-" + i)); }
+        step(p -> { ShipStage.free(p); return true; });
+        SCRIPT.add(20);
+        step(p -> { ShipStage.free(p); return true; });
+        look(true);
+        step(ShipStage::talking);
+        SCRIPT.add(60);
+        SCRIPT.add(new Shot("t-glass-10-they-talk"));
+        step(p -> { ShipStage.say(p); return true; });
+        SCRIPT.add(60);
+        SCRIPT.add(new Shot("t-glass-11-they-talk"));
+        look(false);
+        see("t-glass-12-the-three", 10, w -> ShipStage.at(110, 5.6, 11.8), w -> ShipStage.pod(ShipStage.last(), 1.6, 1, 0));
+        look(true);
+        step(p -> ShipStage.until(p, "That's Noonday"));
+        SCRIPT.add(60);
+        SCRIPT.add(new Shot("t-glass-13-noonday"));
+        step(p -> ShipStage.say(p));
+        SCRIPT.add(20);
+        step(p -> { ShipStage.pass(p); return true; });
+        SCRIPT.add(40);
+        SCRIPT.add(new Shot("t-glass-14-the-pass"));
+        step(p -> { FRIENDS.forEach(q -> q.discard()); FRIENDS.clear(); p.setGameMode(GameType.SPECTATOR); return true; });
+        look(false);
+        page(1, "t-glass-15-journal");
+    }
+    private static Function<ServerLevel, Vec3> noon(double x, double y, double z) { return w -> NoonStage.at(w, x, y, z); }
+    /** Noonday as the story has it: the keep-out, the locked hall, the run in the dark, the iron door, the title, and the empty dome. */
+    /** Only its iron door, all three of them up there at once: {@code -Ponly=door}. */
+    private static void door() {
+        landed();
+        step(p -> {
+            FRIENDS.clear();
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 1_000_000, 4, false, false, false));
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SATURATION, 1_000_000, 0, false, false, false));
+            p.getServer().setDifficulty(Difficulty.PEACEFUL, true);
+            ShipStage.power(p, com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT);
+            friend(p, "Robin", p.position(), net.minecraft.world.item.Items.LEATHER_CHESTPLATE);
+            friend(p, "Ash", p.position(), net.minecraft.world.item.Items.IRON_CHESTPLATE);
+            ShipStage.power(FRIENDS.get(0), com.jayptucker.heroesevolved.newpower.NewPowers.AURORA);
+            ShipStage.power(FRIENDS.get(1), com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN);
+            FRIENDS.forEach(q -> q.tickCount = 100);
+            NoonStage.start(p);
+            NoonStage.run(p);
+            NoonStage.outside(p, 20.5, -40);
+            return true;
+        });
+        SCRIPT.add(200);
+        step(NoonStage::loaded);
+        ironDoor();
+    }
+    private static void ironDoor() {
+        // The door.
+        step(p -> { NoonStage.door(FRIENDS.get(0), 1); NoonStage.door(FRIENDS.get(1), 2); NoonStage.door(p, 0); return true; });
+        look(true);
+        step(p -> NoonStage.doorPlays());
+        step(p -> { NoonStage.aims(FRIENDS.get(1)); return !NoonStage.doorPlays(); });
+        SCRIPT.add(20);
+        SCRIPT.add(new Shot("y-after-01-scarf"));
+        // The day of the flare, once the title has gone and they have had a moment.
+        SCRIPT.add(110);
+        SCRIPT.add(new Shot("y-after-01b-the-day"));
+        step(p -> { NoonStage.after(p); return true; });
+        look(false);
+        see("y-after-02-the-door", 20, noon(8.8, 34.8, 57.6), noon(14, 34.6, 54));
+        see("y-after-03-from-the-sky", 20, noon(46, 46, 60), noon(18, 36, 54));
+        see("y-after-04-from-the-yard", 20, noon(34, 20, 90), noon(18, 37, 54));
+        see("y-after-05-from-afar", 40, noon(-46, 40, -46), noon(20, 26, 40));
+    }
+
+    /** The Director, in his own yard: he comes out, what his mirrors are lit by, what he does, somebody carried out, and his end. */
+    private static void yard() {
+        time(4000);
+        step(p -> { NoonStage.yard(p, 20.5, 6.5); NoonStage.yard(FRIENDS.get(0), 17.6, 7.4); NoonStage.yard(FRIENDS.get(1), 23.6, 7.4); return true; });
+        look(true);
+        step(p -> NoonStage.fights());
+        SCRIPT.add(44);
+        SCRIPT.add(new Shot("v-yard-01-he-comes-out"));
+        look(false);
+        see("v-yard-02-from-the-gate", 20, noon(20.5, 21, -3), noon(20.5, 19, 20));
+        step(p -> NoonStage.fighting());
+        step(p -> { NoonStage.hold(p); return true; });
+        look(true);
+        SCRIPT.add(30);
+        SCRIPT.add(new Shot("v-yard-03-his-bar"));
+        page(1, "v-yard-04-journal");
+        look(false);
+        see("v-yard-05-lit-by-the-tower", 16, noon(38, 27, -6), noon(17, 24, 24));
+        see("v-yard-06-a-mirror", 10, noon(14, 19.4, 3), noon(8, 18.4, 12));
+        see("v-yard-07-from-the-side", 10, noon(33, 20, 12), noon(18, 18.4, 13));
+        step(p -> { NoonStage.cast(com.jayptucker.heroesevolved.turning.NoonMoves.Move.LINE); return true; });
+        for (int i = 0; i < 5; i++) { SCRIPT.add(6); SCRIPT.add(new Shot("v-yard-08-the-line-" + i)); }
+        step(p -> { NoonStage.next(p); return true; });
+        SCRIPT.add(16);
+        SCRIPT.add(new Shot("v-yard-09-more-mirrors"));
+        SCRIPT.add(60);
+        see("v-yard-10-phase-two", 10, noon(33, 24, -2), noon(18, 18.4, 14));
+        look(true);
+        step(p -> { NoonStage.hold(p); NoonStage.down(p); return true; });
+        SCRIPT.add(20);
+        SCRIPT.add(new Shot("v-yard-11-carried-out"));
+        step(p -> { NoonStage.next(p); return true; });
+        SCRIPT.add(60);
+        step(p -> { NoonStage.next(p); return true; });
+        look(false);
+        see("v-yard-12-beaten", 30, noon(26, 19.4, 8), noon(20.5, 18, 14));
+        step(p -> !NoonStage.fights());
+        look(true);
+        SCRIPT.add(20);
+        SCRIPT.add(new Shot("v-yard-13-the-way-in"));
+        step(p -> { NoonStage.won(p); return true; });
+    }
+
+    private static void noonday() {
+        landed();
+        step(p -> {
+            FRIENDS.clear();
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 1_000_000, 4, false, false, false));
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SATURATION, 1_000_000, 0, false, false, false));
+            ShipStage.power(p, com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT);
+            NoonStage.pose(p, "landed");
+            NoonStage.start(p);
+            NoonStage.outside(p, 20.5, -40);
+            return true;
+        });
+        SCRIPT.add(100);
+        step(p -> { NoonStage.pose(p, "100 on"); return true; });
+        SCRIPT.add(100);
+        step(p -> { NoonStage.pose(p, "200 on"); return true; });
+        step(NoonStage::loaded);
+        // Alone, with one of the three it takes: turned away.
+        step(p -> { NoonStage.outside(p, 20.5, -18); return true; });
+        SCRIPT.add(14);
+        SCRIPT.add(new Shot("u-noon-01-turned-away"));
+        step(p -> { PreviewQuiet.check("NOON_KEPT", NoonStage.off(p) > 20, "One of them alone is kept off: " + Math.round(NoonStage.off(p)) + " blocks away"); return true; });
+        look(false);
+        see("u-noon-02-from-afar", 60, noon(-46, 40, -46), noon(20, 26, 40));
+        see("u-noon-03-tower", 20, noon(-16, 44, 28), noon(18, 36, 54));
+        step(p -> {
+            friend(p, "Robin", p.position(), net.minecraft.world.item.Items.LEATHER_CHESTPLATE);
+            friend(p, "Ash", p.position(), net.minecraft.world.item.Items.IRON_CHESTPLATE);
+            ShipStage.power(FRIENDS.get(0), com.jayptucker.heroesevolved.newpower.NewPowers.AURORA);
+            ShipStage.power(FRIENDS.get(1), com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN);
+            FRIENDS.forEach(q -> q.tickCount = 100);
+            return true;
+        });
+        SCRIPT.add(10);
+        yard();
+        // In at the iron, all three.
+        step(p -> {
+            NoonStage.put(p, 25.5, 8, 28.6, 25.5, 9, 26.5);
+            NoonStage.put(FRIENDS.get(0), 24.4, 9, 30, 25.5, 9, 26.5);
+            NoonStage.put(FRIENDS.get(1), 26.6, 9, 30, 25.5, 9, 26.5);
+            return true;
+        });
+        look(true);
+        SCRIPT.add(30);
+        SCRIPT.add(new Shot("u-noon-04-the-iron"));
+        step(p -> { NoonStage.pass(p); return true; });
+        for (int i = 0; i < 4; i++) { SCRIPT.add(12); SCRIPT.add(new Shot("u-noon-05-it-slides-" + i)); }
+        step(NoonStage::opened);
+        SCRIPT.add(20);
+        step(p -> { NoonStage.hall(FRIENDS.get(0), 1); NoonStage.hall(FRIENDS.get(1), 2); NoonStage.hall(p, 0); return true; });
+        step(p -> NoonStage.hallPlays());
+        step(p -> !NoonStage.hallPlays());
+        // The run.
+        SCRIPT.add(10);
+        SCRIPT.add(new Shot("w-run-01-dark"));
+        step(p -> { NoonStage.report(p); return true; });
+        look(false);
+        see("w-run-02-the-shaft", 14, noon(27, 9.6, 23.4), noon(20.5, 6, 20));
+        look(true);
+        step(p -> { p.getServer().setDifficulty(Difficulty.NORMAL, true); NoonStage.put(p, 28.2, 17, 38.6, 28.6, 18.5, 30); return true; });
+        SCRIPT.add(24);
+        SCRIPT.add(new Shot("w-run-03-up"));
+        step(p -> { NoonStage.put(p, 26.5, 17, 28.5, 14.5, 18.6, 29.5); return true; });
+        for (int i = 0; i < 4; i++) { SCRIPT.add(10); SCRIPT.add(new Shot("w-run-04-front-hall-" + i)); }
+        step(p -> { p.setDeltaMovement(-.6, .1, 0); p.hurtMarked = true; return true; });
+        for (int i = 0; i < 4; i++) { SCRIPT.add(5); SCRIPT.add(new Shot("w-run-05-lamps-" + i)); }
+        step(p -> { NoonStage.put(p, 19, 17, 46.4, 20.5, 24, 51); return true; });
+        SCRIPT.add(30);
+        SCRIPT.add(new Shot("w-run-06-tower-door"));
+        look(false);
+        see("w-run-06b-front-hall", 14, noon(27, 21, 27), noon(15, 18, 32));
+        look(true);
+        step(p -> { NoonStage.put(p, 17.5, 17, 54.4, 21, 18.4, 51.5); return true; });
+        SCRIPT.add(30);
+        SCRIPT.add(new Shot("w-run-07-tower-foot"));
+        step(p -> { NoonStage.put(p, 17.3, 27, 52, 22.5, 28.2, 57.5); return true; });
+        SCRIPT.add(24);
+        SCRIPT.add(new Shot("w-run-08-watch-room"));
+        look(false);
+        see("w-run-09-the-stairs-outside", 20, noon(8, 36, 74), noon(20, 32, 58));
+        see("w-run-10-door-from-balcony", 20, noon(8.8, 35.4, 57.5), noon(16, 34.4, 53.4));
+        see("w-run-11-the-room", 20, noon(14.8, 37.4, 58.2), noon(20, 35.4, 53));
+        step(p -> { p.getServer().setDifficulty(Difficulty.PEACEFUL, true); NoonStage.report(p); return true; });
+        ironDoor();
+        home();
+    }
+    /** Home, to nobody: the note on his door, and Peter, with Guynorman's notebook. ({@code -Ponly=door,home}.) */
+    private static void home() {
+        time(18000);
+        step(p -> { FRIENDS.forEach(q -> q.discard()); FRIENDS.clear(); Vec3 at = lab(p.serverLevel(), 10, 1, -9); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); return true; });
+        SCRIPT.add(200);
+        step(NoonStage::dark);
+        see("z-home-01-dark-dome", 60, w -> lab(w, 10, 5, -30), w -> lab(w, 10, 13, 12));
+        see("z-home-02-the-door", 20, w -> lab(w, 10.4, 2.6, -4.4), w -> lab(w, 10.4, 2.4, 1));
+        look(true);
+        step(p -> { Vec3 at = lab(p.serverLevel(), 11.4, 0, -2.4); p.teleportTo(p.serverLevel(), at.x, at.y - .45, at.z, 0, 0); return true; });
+        step(p -> { p.setYRot(Direction.fromYRot(0).toYRot()); Vec3 n = lab(p.serverLevel(), 11, 2, 0); p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, n); p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot()); return true; });
+        SCRIPT.add(30);
+        SCRIPT.add(new Shot("z-home-03-the-note"));
+        SCRIPT.add(40);
+        step(p -> { NoonStage.done(p); return true; });
+        page(1, "z-home-04-journal");
+        // Peter waits up.
+        step(p -> { Vec3 at = store(p.serverLevel(), 9, 0, -5); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); return true; });
+        SCRIPT.add(100);
+        step(p -> RebornStage.peter() != null);
+        SCRIPT.add(60);
+        look(false);
+        see("z-home-05-peter-waits-up", 10, w -> store(w, 13, 2.4, -5), w -> store(w, 9, 1, 0));
+        look(true);
+        step(p -> { RebornStage.toPeter(p); return true; });
+        SCRIPT.add(60);
+        SCRIPT.add(new Shot("z-home-06-tell-me"));
+        until("I said I'd take care", 50);
+        SCRIPT.add(new Shot("z-home-07-i-said"));
+        until("Twenty years", 50);
+        SCRIPT.add(new Shot("z-home-08-no-downstairs"));
+        until("I've been over his floor", 60);
+        SCRIPT.add(new Shot("z-home-09-you-keep-it"));
+        step(p -> { for (int i = 0; i < 20 && !ShipStage.say(p, "Goodbye"); i++); return true; });
+        for (int page : new int[] {1, 3, 7}) {
+            step(p -> { Minecraft.getInstance().execute(() -> {
+                var book = new net.minecraft.client.gui.screens.inventory.BookViewScreen(net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess.fromItem(com.jayptucker.heroesevolved.reborn.Notebook.book()));
+                Minecraft.getInstance().setScreen(book);
+                book.setPage(page);
+            }); return true; });
+            SCRIPT.add(8);
+            SCRIPT.add(new Shot("z-home-10-notebook-" + page));
+        }
+        step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(null)); p.setGameMode(GameType.SPECTATOR); return true; });
+    }
+    private static final List<ServerPlayer> FRIENDS = new ArrayList<>();
+    private static void friend(ServerPlayer p, String name, Vec3 at, net.minecraft.world.item.Item worn) {
+        var q = new net.neoforged.neoforge.common.util.FakePlayer(p.serverLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8)), name));
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        q.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(p.getServer(), connection, q, net.minecraft.server.network.CommonListenerCookie.createInitial(q.getGameProfile(), false)) {
+            @Override public boolean hasChannel(net.minecraft.resources.ResourceLocation id) { return true; }
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {}
+        };
+        q.setGameMode(GameType.SURVIVAL);
+        q.moveTo(at.x, at.y, at.z, 0, 0);
+        q.setItemSlot(((net.minecraft.world.item.ArmorItem) worn).getEquipmentSlot(), new net.minecraft.world.item.ItemStack(worn));
+        p.connection.send(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(q)));
+        p.serverLevel().addNewPlayer(q);
+        FRIENDS.add(q);
+    }
+    /** A point of the picture house's own drawing ({@code PictureHouse.Spot.at}). */
+    private static Vec3 house(ServerLevel w, double x, double y, double z) { return PictureHouse.spot(w).at(x, y, z); }
+
+    /** The Journal, open on {@code chapter}. */
+    private static void page(int chapter, String name) {
+        step(p -> {
+            Minecraft.getInstance().execute(() -> {
+                com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(chapter);
+                com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null);
+            });
+            return true;
+        });
+        SCRIPT.add(25);
+        SCRIPT.add(new Shot(name));
+        step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(null)); return true; });
+        SCRIPT.add(5);
     }
 
     private static Vec3 below(ServerLevel w, double x, double y, double z) {
@@ -337,6 +1239,18 @@ public final class FirstTownPreview {
             take(String.format(Locale.ROOT, "a-fall-%04d.png", falling));
             falling++;
         }
+        float now = com.jayptucker.heroesevolved.client.reborn.GirdersFilm.t(partial);
+        if (girders < GIRDERS.length && now >= GIRDERS[girders]) take(String.format(Locale.ROOT, "j-girders-t%03d.png", GIRDERS[girders++]));
+        now = com.jayptucker.heroesevolved.client.reborn.LeavingFilm.t(partial);
+        if (leaving < LEAVING.length && now >= LEAVING[leaving]) take(String.format(Locale.ROOT, "k-leaving-t%03d.png", LEAVING[leaving++]));
+        now = com.jayptucker.heroesevolved.client.reborn.BeamFilm.t(partial);
+        if (beams < BEAM.length && now >= BEAM[beams]) take(String.format(Locale.ROOT, "m-beam-t%03d.png", BEAM[beams++]));
+        now = com.jayptucker.heroesevolved.client.reborn.ColdFilm.t(partial);
+        if (colds < COLD.length && now >= COLD[colds]) take(String.format(Locale.ROOT, "s-cold-t%03d.png", COLD[colds++]));
+        now = com.jayptucker.heroesevolved.client.reborn.HallFilm.t(partial);
+        if (halls < HALL.length && now >= HALL[halls]) take(String.format(Locale.ROOT, "v-hall-t%03d.png", HALL[halls++]));
+        now = com.jayptucker.heroesevolved.client.reborn.DoorFilm.t(partial);
+        if (doors < DOOR.length && now >= DOOR[doors]) take(String.format(Locale.ROOT, "x-door-t%04d.png", DOOR[doors++]));
         if (pending == null) return;
         take(pending);
         pending = null;

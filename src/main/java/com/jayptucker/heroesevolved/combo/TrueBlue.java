@@ -154,10 +154,13 @@ public final class TrueBlue {
     // ------------------------------------------------------------------
 
     private static boolean wields(ServerPlayer p, net.minecraft.resources.ResourceLocation power) {
-        return PlayerProgressionService.getPowerLevel(p) >= LEVEL && PowerCombos.wields(p, power);
+        return (PlayerProgressionService.getPowerLevel(p) >= LEVEL || com.jayptucker.heroesevolved.reborn.ColdRoom.teaches(p)) && PowerCombos.holds(p, power);
     }
 
-    /** These two as an Aurora and a Sunborn of Level {@link #LEVEL}, or null. */
+    /** What it does more to than burn: a creature that answers to it in its own way. Told each {@link TrueBlueGeometry#BEAT} it stands in it, before it is hurt. */
+    public interface Struck { void trueBlue(ServerPlayer aurora, ServerPlayer sunborn); }
+
+    /** These two as an Aurora and a Sunborn of Level {@link #LEVEL} (or taught it by the story before that), or null. */
     public static Pair match(ServerPlayer a, ServerPlayer b) {
         if (a == b) return null;
         if (wields(a, NewPowers.AURORA) && wields(b, NewPowers.SUNBORN)) return new Pair(a, b);
@@ -413,6 +416,7 @@ public final class TrueBlue {
             double out = Mth.clamp(box.getCenter().subtract(from).dot(way), 0, run.reach);
             var wide = box.inflate(wide(out) * .85);
             if (!wide.contains(from) && wide.clip(from, end).isEmpty()) continue;
+            if (t instanceof Struck s) s.trueBlue(run.aurora, run.sunborn);
             Casts.hurt(run.aurora, t, damage);
             Casts.hurt(run.sunborn, t, damage);
             Casts.move(t, way.scale(.5).add(0, .08, 0));

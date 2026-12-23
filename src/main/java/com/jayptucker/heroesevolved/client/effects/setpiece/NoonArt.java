@@ -64,7 +64,7 @@ final class NoonArt {
     static boolean live() {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null || !level.dimension().equals(com.jayptucker.heroesevolved.newworld.NewWorld.WORLD)) return false;
-        return !TurningClient.masts().isEmpty() || TurningClient.dome(0) > 0;
+        return !TurningClient.masts().isEmpty() || TurningClient.dome(0) > 0 || TurningClient.open();
     }
 
     static void drawLive(Canvas c) {
@@ -73,13 +73,14 @@ final class NoonArt {
         for (BlockPos mast : TurningClient.masts()) mast(c, mast);
         OutpostStructure.Site site = TurningClient.site();
         float up = TurningClient.dome(c.partial());
-        if (site == null || up <= 0) return;
+        boolean open = TurningClient.open();
+        if (site == null || up <= 0 && !open) return;
         Vec3 centre = NoonGeometry.centre(site);
         if (centre.distanceTo(c.camera()) > 260) return;
         NoonFight.Stage stage = TurningClient.stage();
-        feeders(c, site, up);
-        dome(c, centre, up, stage);
-        for (NoonMirror m : mirrors) mirror(c, m);
+        // (With no dome there is no flare on them either: the mirrors have their light from the big one on the tower.)
+        if (open) tower(c, NoonGeometry.tower(site)); else { feeders(c, site, up); dome(c, centre, up, stage); }
+        for (NoonMirror m : mirrors) mirror(c, m, open ? NoonGeometry.tower(site) : null);
         if (stage == NoonFight.Stage.PUSH || stage == NoonFight.Stage.FINISH) rings(c, site, stage);
     }
 
@@ -245,11 +246,19 @@ final class NoonArt {
     // His mirrors
     // ------------------------------------------------------------------
 
+    /** The big mirror on the tower, turned down at the yard: it burns while any of the others has light from it. */
+    private static void tower(Canvas c, Vec3 at) {
+        if (mirrors.isEmpty() || c.solid()) return;
+        float beat = .9F + .1F * Mth.sin(c.time() * .17F);
+        if (c.glow()) { c.glow(at, 4.5F, GOLD, .5F * beat); c.glow(at, 2, WHITE, .8F * beat); }
+        else c.glow(at, 1.8F, WHITE, .7F * beat);
+    }
+
     /** A heliostat: a slate post out of the ground, a brass yoke, a dish of twelve silvered leaves turned to throw the sun onto him. */
-    private static void mirror(Canvas c, NoonMirror m) {
+    private static void mirror(Canvas c, NoonMirror m, @org.jetbrains.annotations.Nullable Vec3 tower) {
         float age = m.tickCount + c.partial(), up = smooth(0, 16, age), left = m.left();
         Vec3 foot = m.getPosition(c.partial()).add(0, (up - 1) * 3.4, 0), glass = foot.add(0, NoonGeometry.MIRROR_HIGH, 0);
-        Vec3 sun = sun(c), aim = director == null ? new Vec3(0, 1, 0) : director.getPosition(c.partial()).add(0, 1.3, 0).subtract(glass).normalize();
+        Vec3 sun = tower == null ? sun(c) : tower.subtract(glass).normalize(), aim = director == null ? new Vec3(0, 1, 0) : director.getPosition(c.partial()).add(0, 1.3, 0).subtract(glass).normalize();
         boolean throwing = director != null && up >= 1 && director.state() != DirectorEntity.REELING && director.state() != DirectorEntity.KNEELING;
         // A heliostat's glass stands halfway between the sun and what it lights.
         Vec3 face = sun.add(aim.scale(1.6)).normalize();
@@ -298,8 +307,9 @@ final class NoonArt {
             }
         }
         if (up < 1) return;
-        // Down from the sun onto it, and off it onto him.
-        shaft(c, glass.add(sun.scale(16)), glass, .9F, .75F, 0, (c.soft() ? .3F : .35F) * pulse);
+        // Down from the sun onto it (or all the way from the tower's own), and off it onto him.
+        if (tower == null) shaft(c, glass.add(sun.scale(16)), glass, .9F, .75F, 0, (c.soft() ? .3F : .35F) * pulse);
+        else shaft(c, tower, glass, .35F, .75F, (c.soft() ? .4F : .45F) * pulse, (c.soft() ? .22F : .28F) * pulse);
         if (c.glow()) c.glow(glass.add(face.scale(.2)), 1.5F, WHITE, .55F * pulse);
         if (!throwing) return;
         Vec3 him = director.getPosition(c.partial()).add(0, 1.2, 0);

@@ -133,7 +133,7 @@ public final class Landfall {
         if (p.gameMode.getGameModeForPlayer() != mode) p.setGameMode(mode);
         Fall fall = fall(p, world, landing, debris, false);
         fall.quiet = true;
-        com.jayptucker.heroesevolved.endgame.BladeWounds.over(p);
+        com.jayptucker.heroesevolved.endgame.BladeWounds.up(p);
         strike(fall);
     }
 
@@ -329,6 +329,9 @@ public final class Landfall {
         ServerPlayer p = f.player;
         // Everything after the strike is timed as if the volume's title took none (before 0: it hasn't begun to matter).
         long since = struck - f.title;
+        // What stirs in two of them, once round their body and out: as the title's lens goes over them, or while they lie there.
+        if (!f.show && !f.quiet && struck == (f.title > 0 ? VolumeGeometry.OVER_BODY - com.jayptucker.heroesevolved.reborn.Stirring.When.CRATER.ticks * 2 / 5 : NewWorldGeometry.AFTER + 6))
+            com.jayptucker.heroesevolved.reborn.Stirring.crater(p);
         if (f.quiet) { /* On their feet already. */ }
         else if (since < NewWorldGeometry.SAFE_AFTER) {
             // Held flat where they lie (they may still sink into the crater as it is dug).
@@ -393,8 +396,8 @@ public final class Landfall {
 
     /** Up again, if this fall laid them down (and nothing else holds them down now). */
     private static void stand(Fall f) {
-        // The blade's pieces are seen in them until now (whoever left in the middle comes back to it with them).
-        if (!f.player.hasDisconnected()) com.jayptucker.heroesevolved.endgame.BladeWounds.over(f.player);
+        // The blade's pieces are seen in them until now, or until Guynorman's table (whoever left in the middle comes back to it with them).
+        if (!f.player.hasDisconnected()) com.jayptucker.heroesevolved.endgame.BladeWounds.up(f.player);
         fill(f);
         // (A showing's dirt goes with it.)
         if (f.show) Grime.shown(f.player);

@@ -41,6 +41,8 @@ public record Gift(ResourceLocation power, Rarity rarity, boolean evil, String n
          * (wither/WitherTouch, hard mode). The only kind of gifted mob that isn't a person.
          */
         TOUCHED,
+        /** A monster of the new world that one of the powers the hole tore out woke in: it glows, and has a piece of it on it (nights/FallenLight). */
+        FALLEN,
         /** Sylar in the duel on open ground: every power he has taken, one move at a time (story/sylar/SylarDuel). */
         COLLECTOR
     }

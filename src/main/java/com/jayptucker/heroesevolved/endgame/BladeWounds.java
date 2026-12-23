@@ -8,6 +8,8 @@ import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import com.jayptucker.heroesevolved.worldwalking.Bearer;
+import com.jayptucker.heroesevolved.reborn.Beat;
+import com.jayptucker.heroesevolved.reborn.Reborn;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.EventPriority;
@@ -25,7 +27,7 @@ import java.util.UUID;
 /**
  * Whose body the burst blade's pieces are standing out of, with the blood (drawn by {@code client/hole/WoundLayer}): from
  * the burst in Sylar's last cut, through the hole, space, the fall, the strike and the volume's title, until they are on
- * their feet in the new world. The user, December 22, 2026: "Make sure space-time users still have the sword shards and
+ * their feet in the new world, or, where there is a first town, until Guynorman's kitchen table (Volume Two, Chapter One). The user, December 22, 2026: "Make sure space-time users still have the sword shards and
  * blood on them during the cutscenes" (the wounds were the End film's own, and went as it ended). Everything that asks who
  * is wounded asks here. Not {@link Bearer}, who carries the steel for good, unseen: that is Hiro's blade only, and one
  * person a world.
@@ -67,7 +69,17 @@ public final class BladeWounds {
     /** The console is about to show {@code p} a scene that comes after the last cut: so is anyone with Space-Time, or who bears the blade. */
     public static void showing(ServerPlayer p) { if (!on(p) && (Bearer.is(p) || SpaceTimeService.awakened(p))) give(p, dried(p), true); }
 
-    /** On their feet, or out of it all: they sink out of sight. */
+    /**
+     * They are on their feet in the new world. The pieces stay in them until Guynorman has had a look (reborn/KitchenTable), where
+     * the story of the first town is still on its way there with them; anywhere else they sink out of sight now.
+     */
+    public static void up(ServerPlayer p) { if (!toTheTable(p)) over(p); }
+    private static boolean toTheTable(ServerPlayer p) {
+        MinecraftServer server = p.getServer();
+        return server != null && !SHOWN.containsKey(p.getUUID()) && Reborn.running(server) && Reborn.at(server, Beat.TOWN) && Reborn.waitsFor(server, p.getUUID());
+    }
+
+    /** Out of it all: they sink out of sight. */
     public static void over(ServerPlayer p) {
         if (!on(p)) return;
         SHOWN.remove(p.getUUID());
@@ -88,7 +100,7 @@ public final class BladeWounds {
     private static long dried(ServerPlayer p) { return Math.max(0, now(p.getServer()) - DRIED); }
 
     /** Whether {@code p} is in any of the scenes they are worn through. */
-    private static boolean inThem(ServerPlayer p) { return LastCut.watching(p) || BlackHole.held(p) || Landfall.falling(p) || Cutscenes.showing(p); }
+    private static boolean inThem(ServerPlayer p) { return LastCut.watching(p) || BlackHole.held(p) || Landfall.falling(p) || Cutscenes.showing(p) || toTheTable(p); }
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) {
         UUID id = NewWorldData.get(event.getServer()).wounded();

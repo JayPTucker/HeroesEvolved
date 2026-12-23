@@ -22,6 +22,7 @@ public final class TurningClient {
     private static float field, light, shownField, shownLight;
     /** Ticks since the dome came down (it fades), or -1. */
     private static long fell = -1;
+    private static boolean open;
 
     private TurningClient() {}
 
@@ -30,7 +31,7 @@ public final class TurningClient {
         long now = level == null ? 0 : level.getGameTime();
         masts = p.masts();
         if (p.stage() == TurningPayload.QUIET) {
-            if (stage != TurningPayload.QUIET) fell = now;
+            if (stage != TurningPayload.QUIET && !open) fell = now;
             stage = TurningPayload.QUIET;
             return;
         }
@@ -40,10 +41,11 @@ public final class TurningClient {
         site = new OutpostStructure.Site(p.origin(), Rotation.values()[Math.clamp(p.turn(), 0, 3)]);
         field = p.field();
         light = p.light();
+        open = p.open();
         fell = -1;
     }
     /** Forgets it (leaving a world). */
-    public static void clear() { masts = List.of(); stage = 0; site = null; fell = -1; field = light = shownField = shownLight = 0; }
+    public static void clear() { masts = List.of(); stage = 0; site = null; open = false; fell = -1; field = light = shownField = shownLight = 0; }
 
     public static List<BlockPos> masts() { return masts; }
     public static OutpostStructure.@Nullable Site site() { return site; }
@@ -51,11 +53,15 @@ public final class TurningClient {
     public static NoonFight.@Nullable Stage stage() { return stage == TurningPayload.QUIET ? null : NoonFight.Stage.values()[Math.clamp(stage - 1, 0, NoonFight.Stage.values().length - 1)]; }
     public static float age(float partial) { var level = Minecraft.getInstance().level; return level == null ? 0 : level.getGameTime() - began + partial; }
 
+    /** Whether he is fighting under the open sky, with nothing over the yard. */
+    public static boolean open() { return open && stage != TurningPayload.QUIET; }
+
     /** How far up the dome is, 0 to 1. */
     public static float dome(float partial) {
         var level = Minecraft.getInstance().level;
         if (level == null || site == null) return 0;
         if (stage == TurningPayload.QUIET) return fell < 0 ? 0 : Mth.clamp(1 - (level.getGameTime() - fell + partial) / 50F, 0, 1);
+        if (open) return 0;
         if (stage() == NoonFight.Stage.RISING) return Mth.clamp(age(partial) / (NoonGeometry.RISE * .6F), 0, 1);
         if (stage() == NoonFight.Stage.FINISH) return Mth.clamp(1 - (age(partial) - NoonGeometry.THROWN - 40) / 60F, 0, 1);
         return 1;

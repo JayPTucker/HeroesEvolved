@@ -73,6 +73,8 @@ public final class AbilityRanks {
 
     /** Counts one successful use, and announces a new rank. */
     public static void used(ServerPlayer player, ResourceLocation power, AbilityAction action) {
+        com.jayptucker.heroesevolved.reborn.ColdRoom.power(player);
+        com.jayptucker.heroesevolved.reborn.DeepHall.power(player);
         int before = uses(player, power, action);
         player.setData(ModDataAttachments.POWER_JOURNEY,
                 player.getData(ModDataAttachments.POWER_JOURNEY).used(power.getPath(), action.definition().id().getPath()));

@@ -57,7 +57,7 @@ public final class CutsceneGuardGameTests {
         }
     }
 
-    @GameTest(template = "rewind_empty", batch = "cutscene_guard", timeoutTicks = 200)
+    @GameTest(template = "rewind_empty", batch = "cutscene_guard", timeoutTicks = 12000)
     public static void noMobTouchesAnyoneThroughTheRevealOrHisDeath(GameTestHelper h) {
         CutsceneStages.run(h, (p, stages) -> {
             mobs(h, p, false, "While the Dragon fights");

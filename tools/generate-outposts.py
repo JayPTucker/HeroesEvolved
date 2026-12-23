@@ -10,8 +10,13 @@ two never drift. Change this script, never those files. Everything is drawn faci
 
 Markers: @loot:<table> (what is in them: tools/generate-outpost-papers.py), @sign:<id>, @painting:<variant>:<facing>,
 @guard (a Bureau guard's post, exported as one).
-No iron, gold or copper blocks: like a town, an outpost is not an ore deposit. Quartz only as stairs and slabs, which
-cannot be turned back into quartz.
+No iron, gold or copper blocks: like a town, an outpost is not an ore deposit. Quartz only as stairs and slabs, and copper
+only cut or as grates, which cannot be turned back.
+
+Noonday's tower has a second drawing, `noonday_tower_after`: its head once the reactor has gone up in it and the room has held
+(docs/volume-two-chapter-one.md, "The ending"), laid over the whole one by reborn/NoonTower, which also lays `noonday_tower`,
+the head as `noonday` has it, over a Noonday that was built before there was a reactor room in it. Both are only the cells they
+change, in a box whose north-west bottom corner is cell HEAD_AT of `noonday`.
 """
 import importlib.util
 import math
@@ -30,6 +35,14 @@ OUT, BACK, CW, CCW, DATA = towns.OUT, towns.BACK, towns.CW, towns.CCW, towns.DAT
 st, slab, trap, noise = towns.st, towns.slab, towns.trap, towns.noise
 
 FORBIDDEN = ('iron_block', 'gold_block', 'quartz_block', 'quartz_bricks', 'copper', 'diamond', 'emerald', 'lapis', '_ore', 'netherite')
+SPENT = ('copper_grate', 'cut_copper')      # copper that can't be had back out of it
+
+
+def worth(c):
+    b = base(c)
+    return any(f in b for f in FORBIDDEN) and not any(s in b for s in SPENT)
+
+
 BULB = 'verdant_froglight'                 # a machine's lamp
 WHITE, PALE, GREY, DARK, TILE, ORANGE = 'white_concrete', 'light_gray_concrete', 'gray_concrete', 'polished_deepslate', 'deepslate_tiles', 'orange_concrete'
 BARS, PANE, POST = 'iron_bars', 'black_stained_glass_pane', 'polished_deepslate_wall'
@@ -127,14 +140,17 @@ class Outpost(towns.Town):
             self.put(x, y, z, PANE)
 
     # ------------------------------------------------------------------------------------------------ finish
-    def finish(self, name, notes, dark_ok=()):
-        self.shapes()
-        self.connect()
+    def finish(self, name, notes, dark_ok=(), part=False):
+        """`part`: laid over another one by the game, so it is joined up already, has no light of its own and needs no NBT."""
+        if not part:
+            self.shapes()
+            self.connect()
         for layer in self.cells:
             for row in layer:
                 for c in row:
-                    assert not any(f in base(c) for f in FORBIDDEN), f'{name}: {c} is worth mining'
-        self.dark(name, dark_ok)
+                    assert not worth(c), f'{name}: {c} is worth mining'
+        if not part:
+            self.dark(name, dark_ok)
         path = DATA / 'blueprints/outpost' / f'{name}.blueprint'
         path.parent.mkdir(parents=True, exist_ok=True)
         self.write(path, name, anchor=(0, self.ground, 0), signs=self.signs,
@@ -144,7 +160,8 @@ class Outpost(towns.Town):
         # The next chunk's veins of dirt, gravel and ore run into these after the building stands.
         raw = [s for s in map(str, bp.palette.values()) if s.replace('minecraft:', '').split('[')[0].split(' ')[0] in ('stone', 'granite', 'diorite', 'andesite', 'tuff', 'deepslate')]
         if raw: sys.exit(f'{name}: veins would grow through {raw}: use worked stone')
-        blueprint.to_nbt(bp, DATA / 'structure/outpost' / f'{name}.nbt')
+        if not part:
+            blueprint.to_nbt(bp, DATA / 'structure/outpost' / f'{name}.nbt')
         return path
 
     def dark(self, name, dark_ok):
@@ -812,19 +829,19 @@ def tower(g, lit):
     room, roof = 26, 31                          # the room's floor, and its ceiling
     crown = 44
     g.box(a, G, n, b, G, s, 'smooth_stone')
-    for y in range(Y, crown):
+    for y in range(Y, roof + 1):
         for x in range(a, b + 1):
             for z in range(n, s + 1):
                 edge = (x in (a, b)) + (z in (n, s))
                 if edge == 2:
                     g.put(x, y, z, PALE)
                 elif edge:
-                    slit = (x == 20 or z == 54) and y >= Y + 3 and y not in (room, room - 1, roof, crown - 1)
-                    g.put(x, y, z, 'black_stained_glass' if slit and y < roof else 'black_concrete' if slit else TILE if y in (room, crown - 1) else WHITE)
+                    slit = (x == 20 or z == 54) and y >= Y + 3 and y not in (room, room - 1, roof)
+                    g.put(x, y, z, 'black_stained_glass' if slit else TILE if y == room else WHITE)
                     if g.get(x, y, z) == WHITE:
                         g.wall(x, y, z)
                 else:
-                    g.put(x, y, z, 'smooth_stone' if y == room else TILE if y == roof else GREY if y > roof else '.')
+                    g.put(x, y, z, 'smooth_stone' if y == room else TILE if y == roof else '.')
     # a battered foot, and ribs up the corners that carry the balcony
     for x in range(a - 1, b + 2):
         for z in range(n - 1, s + 2):
@@ -879,20 +896,173 @@ def tower(g, lit):
             if rim:
                 g.bars(x, room + 1, z)
     g.door(20, room + 1, s, 'south', 'dark_oak'); g.put(20, room + 3, s, DARK)
-    for y in range(room + 1, crown + 1):
-        g.put(18, y, s + 1, 'ladder[facing=south]')
-    # the crown: a platform, a yoke, and the mirror tipped to the north so that it shines at whoever comes up the road
-    for x in range(a - 1, b + 2):
-        for z in range(n - 1, s + 2):
-            if (x, z) == (18, s + 1):
-                continue
-            rim = x in (a - 1, b + 1) or z in (n - 1, s + 1)
+    # at the foot of the stairs, where nobody going up can miss it
+    g.box(18, Y + 1, s, 22, Y + 3, s, 'red_concrete')
+    for x, sid, text in ((19, 'reactor1', 'REACTOR|THIS DOOR'), (20, 'reactor2', 'SHUTS FROM|THE INSIDE|ONLY'), (21, 'reactor3', 'COUNT YOUR|PEOPLE|OUT')):
+        g.sign(x, Y + 2, s - 1, 'north', sid, text, 'white', 'dark_oak')
+    head(g, lit)
+
+
+HEAD_AT = (8, 18, 47)                        # where the box the story lays over it starts, and how big it is
+HEAD_BOX = (21, 34, 15)
+
+
+def head(g, lit):
+    """The tower's head, wider than its shaft: the reactor room under the mirror, its iron door, the balcony before that and
+    the outside stair up to it; and the crown on top. The mirror's light falls through the reactor on its way down."""
+    a, b, n, s = 13, 27, 49, 59                  # its walls
+    room, floor, crown = 26, 32, 44              # the balcony below; this room's floor; the platform on its roof
+    x0, x1, zdoor = 8, 12, (53, 54, 55)          # the balcony west of it, and its doorway
+    shaft = lambda x, y, z: z == n and 17 <= x <= 23 and lit(z) - 3 <= y <= lit(z) + 3
+    steel = lambda part: f'heroesevolved:noon_ironwork[facing=west,part={part}]'
+    # ---- its shell
+    for y in range(floor, crown):
+        for x in range(a, b + 1):
+            for z in range(n, s + 1):
+                if shaft(x, y, z):
+                    continue
+                edge = (x in (a, b)) + (z in (n, s))
+                rib = x in (17, 23) if z in (n, s) else z in (52, 56)
+                if edge == 2 or edge and rib:
+                    g.put(x, y, z, DARK)
+                elif y == floor:
+                    g.put(x, y, z, ORANGE if edge else TILE if (x + z) % 2 and (x < 18 or x > 22) else 'smooth_stone')
+                elif y == crown - 1:
+                    g.put(x, y, z, DARK if edge else TILE)
+                elif edge and y in (39, 40):
+                    g.put(x, y, z, 'gray_stained_glass')
+                elif edge:
+                    g.wall(x, y, z, PALE if y in (38, 41) else None)
+                else:
+                    g.put(x, y, z, '.')
+    # what carries it out past the shaft: struts under every rib
+    for z in (50, 54, 58):
+        for out, xs in (('east', (13, 14, 15)), ('west', (27, 26, 25))):
+            for i, x in enumerate(xs):
+                g.put(x, floor - 1, z, DARK if i else st('polished_deepslate', out, True))
+            g.put(xs[2], floor - 2, z, st('polished_deepslate', out, True))
+    for x in (17, 23):
+        g.put(x, floor - 1, s, st('polished_deepslate', 'north', True))
+    # ---- the reactor: a cage of copper and glass round the light, on a foot of black iron
+    for y in range(floor + 1, crown):
+        for x in range(18, 23):
+            for z in range(52, 57):
+                dx, dz = abs(x - 20), abs(z - 54)
+                if y <= 35:
+                    if max(dx, dz) <= 1:
+                        g.put(x, y, z, 'waxed_cut_copper' if y == 35 else TILE if dx and dz else GREY)
+                elif y <= 40:
+                    if dx == 2 and dz == 2:
+                        continue
+                    ring = max(dx, dz) == 2
+                    if ring:
+                        g.put(x, y, z, 'waxed_cut_copper' if y in (36, 40) else 'waxed_copper_grate' if dx == 1 or dz == 1 else 'orange_stained_glass')
+                    elif y == 36:
+                        g.put(x, y, z, 'waxed_cut_copper')
+                    elif dx == 0 and dz == 0 and y in (37, 38):
+                        g.put(x, y, z, 'ochre_froglight')
+                    else:
+                        g.put(x, y, z, 'waxed_cut_copper' if y == 40 and dx and dz else '.')
+                elif max(dx, dz) <= 1:
+                    g.put(x, y, z, 'waxed_copper_grate' if dx and dz else 'glass' if dx or dz else '.')
+    # and out of it again, down through the wall to the shaft
+    for z in (50, 51, 52):
+        c = lit(z)
+        for x in range(18, 23):
+            for y in range(floor + 1, c + 4):
+                if y >= 36 and z == 52:
+                    continue
+                side = x in (18, 22)
+                g.put(x, y, z, '.' if not side and c - 1 <= y <= c + 2 else 'orange_stained_glass' if y == c + 3 and not side else DARK if side else GREY)
+    # ---- the door, open: it slides along the inside of the wall
+    for z in zdoor:
+        g.put(a, floor, z, DARK)
+        for y in range(floor + 1, floor + 5):
+            g.put(a, y, z, '.')
+        g.put(a, floor + 5, z, ORANGE)
+    for z in (52, 56):
+        g.box(a, floor + 1, z, a, floor + 5, z, DARK)
+    for z in range(50, 56):
+        g.put(a + 1, floor, z, DARK)             # its track, and the rail it hangs from
+        g.put(a + 1, floor + 5, z, DARK)
+    for c in range(3):
+        for r in range(4):
+            g.put(a + 1, floor + 1 + r, 52 - c, steel(r * 3 + c))
+    g.put(a + 1, floor + 2, 56, steel(12))       # and the button that shuts it, just past where it shuts, on this side only
+    # ---- the gauges, and the desk under them
+    for x in range(18, 23):
+        for y in (floor + 2, floor + 3):
+            g.put(x, y, s, 'heroesevolved:noon_ironwork[facing=north,part=14]')
+        g.put(x, floor + 1, s - 1, slab('polished_deepslate', True) if x != 20 else 'cartography_table')
+    g.chair(20, floor + 1, s - 2, 'south', 'dark_oak')
+    for x, z in ((25, 51), (25, 57)):            # what runs it, along the far wall
+        g.box(x, floor + 1, z, x, floor + 3, z, GREY); g.put(x, floor + 4, z, slab('polished_deepslate')); g.put(x - 1, floor + 1, z, f'blast_furnace[facing=west]')
+        g.put(x - 1, floor + 2, z, 'lightning_rod[facing=up]')
+    g.put(26, floor + 2, 54, trap('dark_oak', 'west', True, False)); g.put(26, floor + 3, 54, trap('dark_oak', 'west', True, False))
+    for x, z in ((15, 51), (15, 57), (24, 54), (20, 57)):
+        g.put(x, crown - 1, z, 'sea_lantern')
+    for x, z in ((16, 51), (16, 57), (24, 52), (24, 56)):
+        g.lamp(x, crown - 2, z, 2)
+    # ---- the balcony before it, on arms from the tower, and the stair up to it from the one below
+    for x in range(x0, x1 + 1):
+        for z in range(48, 62):
+            rim = x == x0 or z in (48, 61)
+            g.put(x, floor, z, DARK if rim else TILE if x == x1 and z in zdoor else 'smooth_stone')
+            for k in (1, 2, 3):
+                g.put(x, floor + k, z, '.')
+            if rim:
+                g.bars(x, floor + 1, z)
+    for z in (50, 54, 58):
+        for i, x in enumerate(range(x0 + 1, a + 1)):
+            g.put(x, floor - 1, z, DARK if x > x0 + 1 else st('polished_deepslate', 'east', True))
+            if x > x0 + 2:
+                g.put(x, floor - 2, z, DARK if x > x0 + 3 else st('polished_deepslate', 'east', True))
+            if x > x0 + 3:
+                g.put(x, floor - 3, z, DARK if x > x0 + 4 else st('polished_deepslate', 'east', True))
+    # (After the air over the balcony, or it is gone again.)
+    g.sign(a - 1, floor + 3, 56, 'west', 'shuts', 'NO BUTTON|ON THIS SIDE|SHUTS FROM|INSIDE ONLY', 'red', 'dark_oak')
+    for z in (50, 58):
+        g.box(a, floor - 5, z, a, floor - 3, z, DARK)
+    for x in range(a, 17):                       # its south arm, round to the head of the stair
+        for z in (60, 61):
+            g.put(x, floor, z, DARK if z == 61 else 'smooth_stone')
+            for k in (1, 2, 3):
+                g.put(x, floor + k, z, '.')
+        g.bars(x, floor + 1, 61)
+        if x in (13, 16):
+            g.put(x, floor - 1, 60, st('polished_deepslate', 'north', True))
+    for i in range(6):                           # the stair: two wide, west up the south wall
+        x, y = 22 - i, room + 1 + i
+        for z in (60, 61):
+            g.put(x, y, z, st('polished_andesite', 'west'))
+            if i:
+                g.put(x, y - 1, z, st('polished_andesite', 'east', True))
+            for k in range(y + 1, y + 4):
+                g.put(x, k, z, '.')
+    for i in range(6):
+        g.put(22 - i, room + i, 61, DARK if i == 0 else st('polished_andesite', 'east', True))
+    for x, z in ((x0 + 1, 49), (x0 + 1, 60), (16, 61)):
+        g.put(x, floor + 1, z, 'polished_deepslate_wall'); g.put(x, floor + 2, z, 'lantern[hanging=false]')
+    # ---- the ladder from it to the crown, and what was the old one's way up
+    for y in range(room + 1, floor):
+        if base(g.get(18, y, 59)) == 'ladder':
+            g.put(18, y, 59, '.')
+    # ---- the crown: a platform, a yoke, and the mirror tipped to the north so that it shines at whoever comes up the road
+    c0, c1, d0, d1 = a - 1, b + 1, n - 1, s + 1
+    way = (c0, 50)                               # the ladder's place in it
+    for x in range(c0, c1 + 1):
+        for z in range(d0, d1 + 1):
+            rim = x in (c0, c1) or z in (d0, d1)
             g.put(x, crown, z, DARK if rim else 'smooth_stone')
+            for k in (1, 2):
+                g.put(x, crown + k, z, '.')
             if rim:
                 g.bars(x, crown + 1, z)
-                g.put(x, crown - 1, z, st('polished_deepslate', 'east' if x == a - 1 else 'west' if x == b + 1 else 'south' if z == n - 1 else 'north', True)) if (x, z) != (18, s + 1) else None
-    g.put(18, crown - 1, s + 1, 'ladder[facing=south]')
-    for x in (a, b):
+                g.put(x, crown - 1, z, st('polished_deepslate', 'east' if x == c0 else 'west' if x == c1 else 'south' if z == d0 else 'north', True))
+    for y in range(floor + 1, crown + 1):
+        g.put(way[0], y, way[1], 'ladder[facing=west]')
+    g.put(way[0], crown + 1, way[1], '.')
+    for x in (16, 24):
         g.box(x, crown + 1, 54, x, crown + 5, 54, DARK); g.put(x, crown + 6, 54, slab('polished_deepslate'))
         g.put(x, crown + 1, 53, st('polished_deepslate', 'south')); g.put(x, crown + 1, 55, st('polished_deepslate', 'north'))
     m = crown + 5
@@ -902,7 +1072,7 @@ def tower(g, lit):
                 p = (x - 20, y - m, z - 54)
                 along = (p[1] - p[2]) * .7071    # the mirror faces up and north
                 r = math.sqrt(max(0, p[0] ** 2 + p[1] ** 2 + p[2] ** 2 - along ** 2))
-                if x not in (a, b) and r <= 3.7 and g.get(x, y, z) in AIR:
+                if x not in (16, 24) and r <= 3.7 and g.get(x, y, z) in AIR:
                     if -.2 <= along <= .6:
                         g.put(x, y, z, 'light_blue_stained_glass' if r <= 2.8 else ORANGE)
                     elif -1.1 <= along < -.2:
@@ -911,15 +1081,94 @@ def tower(g, lit):
         g.put(x, crown + 1, z, 'redstone_torch')
     g.put(23, crown + 1, 57, 'chest[facing=north] @loot:noonday_mirror')
     g.put(17, crown + 1, 57, 'lantern[hanging=false]')
-    # where the light goes in: down from the mirror, then out along the shaft
-    g.box(19, 36, 53, 21, crown, 55, '.')
-    for z in range(n, 54):
-        g.box(19, lit(z) - 1, z, 21, lit(z) + 2, z, '.')
-    for z in (51, 53):
-        g.put(20, lit(z) - 2, z, 'ochre_froglight')
-    for x in (19, 20, 21):
+    for x in (19, 20, 21):                       # where the light goes in
         for z in (53, 54, 55):
             g.put(x, crown, z, 'glass')
+            g.put(x, crown - 1, z, 'waxed_copper_grate' if x != 20 and z != 54 else '.')
+
+
+def burnt(g):
+    """The tower once the reactor has gone up inside it. The room held, and so did its door, which is bowed out of its frame:
+    everything in there is slag and soot, its glass is black, and cracks run out of its corners and down the tower."""
+    floor, room = 32, 26
+    walls = (WHITE, PALE, 'calcite')
+    # ---- inside: the cage has run down over its own foot, and what stood round it is charred
+    for y in range(floor, 44):
+        for x in range(13, 28):
+            for z in range(49, 60):
+                c, inside = base(g.get(x, y, z)), 13 < x < 27 and 49 < z < 59
+                if 'stained_glass' in c or c == 'glass':
+                    g.put(x, y, z, 'black_stained_glass' if not inside or noise(x, y, z, 7) < .3 else '.')
+                elif not inside:
+                    continue
+                elif c in ('smooth_stone', TILE) and y in (floor, 43):
+                    r = math.hypot(x - 20, z - 54) + (noise(x, 0, z, 3) - .5) * 2.4
+                    g.put(x, y, z, 'blackstone' if r < 3.6 else 'cobbled_deepslate' if r < 5.4 else 'cracked_deepslate_tiles')
+                elif c == 'ochre_froglight':
+                    g.put(x, y, z, '.')
+                elif 'copper' in c:
+                    g.put(x, y, z, 'blackstone' if y <= 36 else 'waxed_oxidized_copper_grate' if noise(x, y, z, 11) < .42 else '.')
+                elif c in (GREY, DARK):
+                    g.put(x, y, z, 'blackstone' if noise(x, y, z, 12) < .5 else 'cobbled_deepslate')
+                elif c not in ('.', '_', 'noon_ironwork', 'cryochamber'):
+                    g.put(x, y, z, '.')         # the desk, the chair, whatever was on the walls
+    for x in range(18, 23):
+        for y in (floor + 2, floor + 3):         # every needle where it stuck
+            g.put(x, y, 59, 'heroesevolved:noon_ironwork[facing=north,part=15]')
+    g.put(14, floor + 2, 56, '.')
+    # ---- the door, shut, and bowed out
+    for c in range(3):
+        for r in range(4):
+            g.put(14, floor + 1 + r, 52 - c, '.')
+            g.put(14, floor + 1 + r, 55 - c, f'heroesevolved:noon_ironwork[facing=west,part={16 + r * 3 + c}]')
+    # ---- what got out round it: soot up the wall over the door and across the balcony before it
+    for z in range(50, 59):
+        for y in range(floor + 1, 44):
+            near = math.hypot((z - 54) * .9, (y - 37.5) * .6)
+            if base(g.get(13, y, z)) in walls and near + (noise(13, y, z, 21) - .5) * 1.8 < 3.1:
+                g.put(13, y, z, GREY)
+    for x in range(8, 13):
+        for z in range(50, 60):
+            if base(g.get(x, floor, z)) == 'smooth_stone' and math.hypot((x - 13) * .7, (z - 54) * .8) + (noise(x, 1, z, 22) - .5) * 1.7 < 2.7:
+                g.put(x, floor, z, 'cobbled_deepslate' if noise(x, 2, z, 23) < .6 else GREY)
+    # ---- the cracks: each starts at a corner of the room and wanders down one face of the tower
+    def crack(face, u, y, down, lean, seed):
+        for i in range(down):
+            for du in ((0,) if noise(u, y, seed, 31) > .34 else (0, 1 if lean >= 0 else -1)):
+                x, z = {'w': (13 if y >= floor else 16, u + du), 'e': (27 if y >= floor else 24, u + du), 'n': (u + du, 49 if y >= floor else 50), 's': (u + du, 59 if y >= floor else 58)}[face]
+                if base(g.get(x, y, z)) in walls:
+                    g.put(x, y, z, GREY if noise(x, y, z, 33) < .72 else 'cobbled_deepslate')
+            step = noise(u, y, seed, 37)
+            u += (1 if lean >= 0 else -1) if step < abs(lean) else 0
+            y -= 1
+    for args in (('w', 53, 32, 11, .3, 1), ('w', 56, 43, 10, .25, 2), ('w', 51, 38, 9, -.2, 3), ('w', 56, 31, 12, -.34, 4),
+                 ('s', 17, 43, 9, .3, 5), ('s', 18, 31, 13, .28, 6), ('s', 23, 38, 8, -.3, 7), ('s', 22, 30, 10, -.25, 8),
+                 ('n', 18, 43, 8, -.3, 9), ('n', 22, 31, 12, -.3, 10), ('n', 24, 41, 9, .2, 11),
+                 ('e', 52, 43, 11, .3, 12), ('e', 55, 31, 13, -.3, 13), ('e', 57, 39, 8, -.2, 14)):
+        crack(*args)
+
+
+def of_tower(after):
+    """One of the drawings the story lays over the tower: only the cells that are its own, or that the blast changes (NoonTower)."""
+    g, scarred = noonday(Outpost(41, 54, 62, 16)), noonday(Outpost(41, 54, 62, 16))
+    burnt(scarred)
+    ox, oy, oz = HEAD_AT
+    # (Both drawings have all of these, or putting the one back would leave the other's cracks.)
+    marks = {(x, y, z) for y in range(oy, oy + HEAD_BOX[1]) for x in range(ox, ox + HEAD_BOX[0]) for z in range(oz, oz + HEAD_BOX[2]) if g.get(x, y, z) != scarred.get(x, y, z)}
+    g = scarred if after else g
+    g.shapes(); g.connect()
+    out = Outpost(*HEAD_BOX)
+    for y in range(HEAD_BOX[1]):
+        for x in range(HEAD_BOX[0]):
+            for z in range(HEAD_BOX[2]):
+                X, Y, Z = x + ox, y + oy, z + oz
+                c = g.get(X, Y, Z)
+                board = Y <= 20 and 18 <= X <= 22 and Z in (57, 58)
+                mine = Y >= 32 and X <= 28 and Z >= 48 or X <= 13 and Y >= 27 or Z >= 60 and Y >= 26 and X <= 22 or Y in (30, 31) and (X in (14, 15) or 25 <= X <= 27 or Z == 59) or X == 18 and Z == 59 and Y >= 27
+                if board or (X, Y, Z) in marks or mine and '@loot' not in c and 'yellow_stained_glass' not in c:
+                    out.put(x, y, z, c)
+    out.signs = {k: v for k, v in g.signs.items() if any(f'@sign:{k}' in out.get(x, y, z) for y in range(HEAD_BOX[1]) for x in range(HEAD_BOX[0]) for z in range(HEAD_BOX[2]))}
+    return out
 
 
 def back_yard(g):
@@ -978,6 +1227,8 @@ BUILDINGS = {
     'relay_station': (lambda: relay(Outpost(21, 38, 21)), 'A relay station, manned: the operator is out and everything is running.', {}),
     'relay_station_left': (lambda: relay(Outpost(21, 38, 21), True), 'A relay station its operator left in a hurry.', {'dark_ok': [(0, 0, 0, 20, 40, 20)]}),
     'noonday': (lambda: noonday(Outpost(41, 54, 62, 16)), 'Noonday: the solar telescope every relay reports to, and the hall under it.', {}),
+    'noonday_tower': (lambda: of_tower(False), "Noonday's tower from its balcony up, with the reactor room: only the cells that are new.", {'part': True}),
+    'noonday_tower_after': (lambda: of_tower(True), "The same after Volume Two's first chapter: burnt out and cracked, its door shut and bowed out.", {'part': True}),
 }
 
 

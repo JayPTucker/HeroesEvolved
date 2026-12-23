@@ -75,7 +75,7 @@ public final class TownPlan {
      * What only the first town has ({@link FirstTown}): Guynorman's lab, which is an observatory with the rooms he and Lily
      * live in behind it, and the general store that is Peter's if he is in this world.
      */
-    static final Design LAB = new Design("landmarks/lab", 21, 33), STORE = new Design("shops/general_store", 15, 16);
+    public static final Design LAB = new Design("landmarks/lab", 21, 33), STORE = new Design("shops/general_store", 15, 16);
     /** The lot past the general store's door that is kept for the story: the picture house going up there. Nobody else builds on it. */
     public static final String SITE = "picture_house";
     static final int SITE_WIDE = 17, SITE_DEEP = 17;

@@ -5,6 +5,7 @@
   "plugin": "com.jayptucker.heroesevolved.mixin.HeroesMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "EntityUnloadMixin",
     "KeepsBelongingsMixin",
     "WakesWithBelongingsMixin",
     "SpellcasterDampenMixin",
@@ -136,6 +137,7 @@
     "SeveredArmorMixin",
     "SeveredHandItemMixin",
     "FistsHandItemMixin",
+    "FilmHandsMixin",
     "FistsFirstPersonMixin",
     "FistsArmPoseMixin",
     "EclipseSkyMixin",
@@ -161,6 +163,7 @@
     "TitleButtonMixin",
     "TitleIconButtonMixin",
     "IllagerCastPoseMixin",
+    "GiftedArmsMixin",
     "SoundEngineDuckMixin",
     "SoundEngineTimeMixin",
     "SonicDazeBodyMixin",

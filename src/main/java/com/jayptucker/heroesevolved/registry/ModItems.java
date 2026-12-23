@@ -96,6 +96,7 @@ public final class ModItems {
     public static final DeferredItem<?> HELIXITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.HELIXITE_ORE);
     public static final DeferredItem<?> DEEPSLATE_HELIXITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_HELIXITE_ORE);
     public static final DeferredItem<?> HELIXITE_METEORITE = ITEMS.registerSimpleBlockItem(ModBlocks.HELIXITE_METEORITE);
+    public static final DeferredItem<?> GIRDER = ITEMS.registerSimpleBlockItem(ModBlocks.GIRDER);
 
     /** What a stack that burned on the way into the new world leaves (newworld/Burning). */
     public static final DeferredItem<Item> ASH = ITEMS.register("ash", () -> new Item(new Item.Properties().fireResistant()) {
@@ -189,6 +190,25 @@ public final class ModItems {
     public static final DeferredItem<com.jayptucker.heroesevolved.item.ShipsCompassItem> SHIPS_COMPASS = ITEMS.register("ships_compass",
             com.jayptucker.heroesevolved.item.ShipsCompassItem::new);
 
+    /** The other half of what Guynorman sewed into the lining of Lily's bag (reborn/TrackerItem): its needle finds the bag. */
+    public static final DeferredItem<com.jayptucker.heroesevolved.reborn.TrackerItem> LILYS_TRACKER = ITEMS.register("lilys_tracker",
+            com.jayptucker.heroesevolved.reborn.TrackerItem::new);
+
+    /** What the hole tore out of people, come down in pieces (nights/FallenLight): fills a new power to the brim. */
+    public static final DeferredItem<com.jayptucker.heroesevolved.nights.FallenLightItem> FALLEN_LIGHT = ITEMS.register("fallen_light",
+            com.jayptucker.heroesevolved.nights.FallenLightItem::new);
+
+    /** A coat button off the Halcyon Drift, left behind on the first night the Endborn come (nights/NightHunt). */
+    public static final DeferredItem<com.jayptucker.heroesevolved.nights.DriftButtonItem> DRIFT_BUTTON = ITEMS.register("drift_button",
+            com.jayptucker.heroesevolved.nights.DriftButtonItem::new);
+
+    /** One of Noonday's survey men's pass (reborn/ColdRoom), good for the sun arrays' gate and most of what is behind it. */
+    public static final DeferredItem<com.jayptucker.heroesevolved.reborn.SurveyPassItem> SURVEY_PASS = ITEMS.register("survey_pass",
+            com.jayptucker.heroesevolved.reborn.SurveyPassItem::new);
+    /** Lily's scarf, as she threw it to one of them (reborn/IronDoor). It is her father's to be given back. */
+    public static final DeferredItem<com.jayptucker.heroesevolved.reborn.LilyScarfItem> LILY_SCARF = ITEMS.register("lily_scarf",
+            com.jayptucker.heroesevolved.reborn.LilyScarfItem::new);
+
     /** Gray &amp; Sons' repair ticket: "Ready for collection." Read it to be taken into Sylar's Collection (story/sylar). */
     public static final DeferredItem<com.jayptucker.heroesevolved.story.sylar.RepairTicketItem> REPAIR_TICKET = ITEMS.register("repair_ticket",
             () -> new com.jayptucker.heroesevolved.story.sylar.RepairTicketItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
@@ -247,10 +267,16 @@ public final class ModItems {
                         output.accept(MUSIC_DISC_THE_COLLECTION.get());
                         output.accept(ACTIVATING_EVOLUTION.get());
                         output.accept(ECLIPSE_CALENDAR.get());
+                        output.accept(GIRDER.get());
                         output.accept(HORN_RIMMED_GLASSES.get());
                         output.accept(HIRO_SWORD.get());
                         output.accept(HAITIAN_NECKLACE.get());
                         output.accept(SHIPS_COMPASS.get());
+                        output.accept(LILYS_TRACKER.get());
+                        output.accept(FALLEN_LIGHT.get());
+                        output.accept(DRIFT_BUTTON.get());
+                        output.accept(SURVEY_PASS.get());
+                        output.accept(LILY_SCARF.get());
                         output.accept(EMP_GRENADE.get());
                         output.accept(ABILITY_DAMPENER.get());
                         output.accept(DAMPENER_RANGE_UPGRADE.get());

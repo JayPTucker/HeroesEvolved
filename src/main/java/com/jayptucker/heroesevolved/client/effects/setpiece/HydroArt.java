@@ -33,8 +33,8 @@ import static net.minecraft.util.Mth.*;
  * Water pulled from the air (too little carried) is drawn thinner and paler.</p>
  */
 final class HydroArt {
-    private static final float[] DEEP = rgb(0x0B3A5C), SEA = rgb(0x1F78B4), TEAL = rgb(0x3CC2D6);
-    private static final float[] SHALLOW = rgb(0x9EE8F2), FOAM = rgb(0xF2FBFF), ICE = rgb(0xCDEFFF), CLOUD = rgb(0x5E6E7E);
+    static final float[] DEEP = rgb(0x0B3A5C), SEA = rgb(0x1F78B4), TEAL = rgb(0x3CC2D6);
+    static final float[] SHALLOW = rgb(0x9EE8F2), FOAM = rgb(0xF2FBFF), ICE = rgb(0xCDEFFF), CLOUD = rgb(0x5E6E7E);
 
     private HydroArt() {}
 

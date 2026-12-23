@@ -7,10 +7,10 @@ stay clear of red, white and blue, and for a slowed time of its own: that is Slo
 
 ## How it wakes
 
-**The story wakes it** (decided, the user, December 22, 2026; not built yet). In Chapter One the girders fall, its owner screams
+**The story wakes it** (decided, the user, December 22, 2026). In Chapter One the girders fall at the old picture house, its owner screams
 *"NO!"*, time slows, and they run and get Lily out in time.
 
-**Until that is built** it wakes like any other power, so that nobody is left without one: when its owner is in danger, never for a
+**In a world without that story,** or for somebody who came later, it wakes like any other power: when its owner is in danger, never for a
 friend ([what counts](power-intros.md#what-wakes-each-power)), or by itself at the first dawn after a whole night. They flinch, and
 they are forty blocks off; then their light catches up with them.
 
@@ -347,7 +347,7 @@ These wait for the crossing and the story of 2.0.
 
 - **Who gets it:** it's one of the sets handed out at random, but never to someone who had Superspeed. The plan says
   nobody gets something close to what they had.
-- **Awakening:** the story's, not built yet ([How it wakes](#how-it-wakes)).
+- **Awakening:** the story's ([How it wakes](#how-it-wakes)).
 - **What the scientist says:** he explains why a cart's bell drops in pitch as it goes by, and that light does the same
   (right), and that a clock seen in red light runs slow (right). He thinks you could outrun the flare (wrong: it is light).
 - **At the turning** (suggested): Redshift's open roads carry Aurora, Sunborn and the townspeople between the stations of

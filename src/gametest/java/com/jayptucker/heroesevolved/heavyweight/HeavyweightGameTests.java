@@ -525,7 +525,11 @@ public final class HeavyweightGameTests {
         Pig pig = EntityType.PIG.create(h.getLevel());
         pig.setNoAi(true); pig.moveTo(hero.at(6, 3, 5).x, hero.at(0, 3, 0).y, hero.at(0, 0, 5).z, 0, 0);
         hero.add(pig);
+        // (What another test left lying next door, or still falling from high over it, is nothing of this house's.)
+        java.util.Set<net.minecraft.world.entity.Entity> there = new java.util.HashSet<>();
+        java.util.function.Supplier<java.util.List<net.minecraft.world.entity.item.ItemEntity>> lying = () -> h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, hero.p.getBoundingBox().inflate(9), e -> !there.contains(e));
         hero.check(() -> {
+            there.addAll(h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, hero.p.getBoundingBox().inflate(24, 500, 24)));
             house(hero, from);
             ((ChestBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(from.offset(0, 1, 1)))).setItem(0, new ItemStack(Items.EMERALD, 5));
             tap(hero, "heavyweight_the_whole_house");
@@ -534,7 +538,7 @@ public final class HeavyweightGameTests {
         hero.after(HOUSE_LIFTS + 5, () -> {
             hero.ok(WholeHouse.carries(hero.p), "It is up");
             for (int x = 0; x < 3; x++) for (int y = 0; y < 4; y++) for (int z = 0; z < 3; z++) hero.ok(h.getBlockState(from.offset(x, y, z)).isAir(), "and nothing of it is left behind at " + x + " " + y + " " + z + ": " + h.getBlockState(from.offset(x, y, z)));
-            hero.ok(h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, hero.p.getBoundingBox().inflate(9)).isEmpty(), "nor spilled");
+            hero.ok(lying.get().isEmpty(), "nor spilled: " + lying.get().stream().map(e -> e.getItem() + " at " + e.position().subtract(hero.at(0, 0, 0)) + ", " + e.tickCount + " ticks old").toList());
             hero.ok(pig.isRemoved(), "The pig came along");
             hero.ready(); hero.ok(hero.press(DOWN) != AbilityUseResult.SUCCESS, "Both hands are under it"); hero.release(DOWN);
         });

@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
  * <ul>
  *   <li>the <b>old world's</b> ({@link FlareData}), which only the console starts since 2.0's part one;</li>
  *   <li>the <b>new world's</b> ({@link FlareWatch}): the signs from the first landfall, at their faintest; from the day the
- *   readings are found, its two real weeks, stretched over the same stages ({@link FlareGeometry#twoWeeks}); then the hit;
+ *   readings are found, its two and a half real weeks, stretched over the same stages ({@link FlareGeometry#realTime}); then the hit;
  *   and nothing at all once it has been turned.</li>
  * </ul>
  * The Nether, the End, the past and every other place have none ({@link #NONE}).
@@ -23,7 +23,7 @@ public record FlareSky(Kind kind, float progress, float swelter) {
         OLD,
         /** The new world before anyone knows: auroras, static, a scar on the sun, lamps that falter. No flare seen coming. */
         SIGNS,
-        /** The new world's two weeks, and after them. */
+        /** The new world's two and a half weeks, and after them. */
         COMING }
 
     public static final FlareSky NONE = new FlareSky(Kind.NONE, -1, 0);

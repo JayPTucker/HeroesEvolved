@@ -58,6 +58,8 @@ public final class BlackHoleGameTests {
         EndData.get(server).home(far.getUUID(), new EndData.Home(Level.OVERWORLD, new Vec3(5.5, 120, 5.5), 0, 0));
         BlackHole.open(end, at, List.of(near, far, creative));
         h.assertTrue(BlackHole.open(server) && HoleData.get(server).drawn().size() == 2, "It opens and draws the two who can be drawn (not creative)");
+        h.assertTrue(com.jayptucker.heroesevolved.story.StoryLead.next(creative).contains("End portal") && !com.jayptucker.heroesevolved.journal.Objectives.listed(creative, com.jayptucker.heroesevolved.journal.Objectives.find("seal")),
+                "Whoever it doesn't take is sent to it, not to the stronghold: " + com.jayptucker.heroesevolved.story.StoryLead.next(creative));
         h.startSequence()
                 .thenExecuteAfter(HoleGeometry.DRAW_FROM + 5, () -> {
                     h.assertTrue(BlackHole.held(near), "The one at its heart is taken as the draw begins");
@@ -358,6 +360,8 @@ public final class BlackHoleGameTests {
         ServerLevel end = end(h);
         Vec3 at = new Vec3(.5, 140, .5), stood = new Vec3(10.5, 121, .5);
         java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState> was = new java.util.HashMap<>();
+        // Test players keep no chunk loaded, and nobody is scattered onto ground that isn't loaded.
+        List<net.minecraft.world.level.ChunkPos> held = net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(-1, -1), new net.minecraft.world.level.ChunkPos(1, 1)).filter(c -> end.setChunkForced(c.x, c.z, true)).toList();
         for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(-16, 120, -16, 16, 120, 16)) {
             was.put(pos.immutable(), end.getBlockState(pos));
             end.setBlock(pos, net.minecraft.world.level.block.Blocks.END_STONE.defaultBlockState(), 2);
@@ -377,9 +381,10 @@ public final class BlackHoleGameTests {
                     for (ServerPlayer p : all) {
                         h.assertTrue(p.getY() > 120.5 && p.getY() < 122.5, "Still on the ground: " + p.position());
                         for (ServerPlayer o : all) h.assertTrue(o == p || o.position().subtract(p.position()).horizontalDistance() > HoleGeometry.SCATTER - 1.4,
-                                "Apart from each other: " + p.position() + " and " + o.position());
+                                "Apart from each other: " + p.position() + " and " + o.position() + (end.hasChunkAt(net.minecraft.core.BlockPos.containing(9, 120, -4)) ? "" : ", and the ground beside them isn't loaded"));
                     }
                     was.forEach((pos, state) -> end.setBlock(pos, state, 2));
+                    held.forEach(c -> end.setChunkForced(c.x, c.z, false));
                     clean(h);
                 })
                 .thenSucceed();

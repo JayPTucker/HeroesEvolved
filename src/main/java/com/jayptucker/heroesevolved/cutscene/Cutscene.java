@@ -22,7 +22,13 @@ public enum Cutscene {
     CHAPTER_THREE("chapterthree", "Volume One: \"103 Years Ago...\"", "the volume's title on the street and the chapter's before the held blast, as they land in the stopped second (once for each player)",
             "they land, and the moment runs on at once"),
     CHAPTER_FOUR("chapterfour", "Volume One: \"Fight or Flight\"", "the volume's title on the Ossuary's floor, Claire in her cage, and the chapter's before the Wither (only with her in the fight, once for each player)",
-            "it drops onto the dais as they come in");
+            "it drops onto the dais as they come in"),
+    GIRDERS("girders", "\"NO!\"", "the load of girders comes down in the first town, and one of them gets Lily out from under it", "the iron is down and she is safe, all at once"),
+    LEAVING("leaving", "Out of town", "Peter turns the street's eyes on himself, and everyone runs for his barn", "they are at the barn, and it is dusk"),
+    TRACKER("tracker", "The tracker", "two hands meet over Guynorman's table, and Aurora and Sunborn go off through his wall", "the hole is in the wall, and both are awake, all at once"),
+    GLASS("glass", "Behind the glass", "the last door on the Halcyon Drift opens, and Lily is lifted out of a pod and folded away", "she is gone, and the Navigator is on them at once"),
+    HALL("hall", "Under Noonday", "what somebody left on the table in the locked hall, whose shadow is in the sun, and the First", "every lamp in the building is out, and Lily is at the top of the tower"),
+    DOOR("door", "The door that shuts from the inside", "Lily shuts the reactor's door behind her, the tower goes up, and Chapter Two's title", "the door is shut, the reactor room is gone, and one of them has her scarf");
 
     /** Its name in commands and the config file. */
     public final String id;

@@ -53,6 +53,9 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
                 case CLAIRE_REFUGE -> "claire_refuge";
                 case PETER_BANDAGED -> "peter_bandaged";
                 case PETER_MENDING -> "mending_clothes";
+                case LILY -> "lily";
+                case LILY_BARE -> "lily_bare";
+                case PETER_OLD -> "peter_old";
             } + ".png");
     }
 
@@ -184,8 +187,8 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
 
     @Override public void render(StoryActorEntity actor, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         Role role = actor.role();
-        // Claire's skins are drawn for slim arms, and a double of a player has that player's; everyone else is wide.
-        model = role == Role.CLAIRE || role == Role.CLAIRE_REFUGE
+        // Claire's and Lily's skins are drawn for slim arms, and a double of a player has that player's; everyone else is wide.
+        model = role == Role.CLAIRE || role == Role.CLAIRE_REFUGE || role == Role.LILY || role == Role.LILY_BARE
                 || role == Role.TRAVELER && skin(actor).model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slim : wide;
         // In the Time vision, nobody at ground zero is drawn while the explosion stands where they were.
         if (role != Role.NOAH && role != Role.CLAIRE && IntroScene.isVision() && !IntroScene.isStill() && TimeIntroService.isCity(actor.level())
@@ -195,11 +198,20 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
         pose.pushPose();
         // Kneeling or sitting: the model hangs from the hips, so the whole body drops.
         if (frame != null && frame[ActorMotion.DROP] != 0) pose.translate(0, -frame[ActorMotion.DROP] * actor.getScale(), 0);
+        // Somebody between the lens and all of that light is only a shape in it (client/reborn/DoorFilm).
+        float dark = com.jayptucker.heroesevolved.client.reborn.DoorFilm.shadow(actor, partial);
+        if (dark > .01F) buffers = com.jayptucker.heroesevolved.client.effects.Likeness.faded(buffers, 1, net.minecraft.util.FastColor.ARGB32.lerp(dark, 0xFFFFFFFF, 0xFF140C06));
         if (ButterflyFilm.later(actor)) later(actor, yaw, partial, pose, buffers, light);
         else super.render(actor, yaw, partial, pose, buffers, light);
         pose.popPose();
         frame = null;
         feet = null;
+    }
+
+    /** In somebody's arms: drawn where those are, not where the server has them, which is a few ticks behind (at a run, a yard). */
+    @Override public net.minecraft.world.phys.Vec3 getRenderOffset(StoryActorEntity actor, float partial) {
+        Carried.Hold hold = Carried.in(actor, partial);
+        return hold == null ? super.getRenderOffset(actor, partial) : hold.feet().subtract(actor.getPosition(partial)).scale(hold.k());
     }
 
     /** How far {@code actor} has gone over from upright to stretched out in the air along the pull, 0 to 1. */
@@ -268,6 +280,7 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
     }
 
     @Override protected float getShadowRadius(StoryActorEntity actor) {
+        if (Carried.in(actor, 1) != null) return 0;
         return super.getShadowRadius(actor) * (ButterflyFilm.later(actor) ? ButterflyFilm.presence(0) : 1);
     }
 
@@ -279,6 +292,15 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
 
     /** In the air: lie along the line of flight (as an elytra flyer does), or spin end over end when thrown. */
     @Override protected void setupRotations(StoryActorEntity actor, PoseStack pose, float bob, float yBodyRot, float partial, float scale) {
+        Carried.Hold hold = Carried.in(actor, partial);
+        if (hold != null) {
+            super.setupRotations(actor, pose, bob, Mth.rotLerp(hold.k(), yBodyRot, hold.yaw()), partial, scale);
+            if (hold.wide() < 1) pose.scale(Math.max(.01F, hold.wide()), 1, Math.max(.01F, hold.wide()));
+            pose.translate(0, Carried.HIPS, 0);
+            pose.mulPose(com.mojang.math.Axis.XP.rotation(Carried.LAID_BACK * hold.k()));
+            pose.translate(0, -Carried.HIPS, 0);
+            return;
+        }
         super.setupRotations(actor, pose, bob, yBodyRot, partial, scale);
         // Laid on the back (smashed into the road, lifted out of it); one lying in vanilla's sleeping pose already is.
         float laid = frame == null || actor.hasPose(net.minecraft.world.entity.Pose.SLEEPING) ? 0 : frame[ActorMotion.LAID];

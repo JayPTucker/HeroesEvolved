@@ -8,9 +8,10 @@ public final class StoryLead {
     private StoryLead() {}
 
     public static String next(ServerPlayer player) {
-        String later = later(player), powerless = powerless(player);
+        // (Nothing of the old world's is any use to whoever has left it.)
+        String later = com.jayptucker.heroesevolved.newworld.NewWorld.crossed(player) ? beyond(player) : later(player), powerless = powerless(player);
         // (The Journal's page and its packet hold 512 characters: the older story waits if both don't fit.)
-        if (powerless != null) return later == null || powerless.length() + later.length() > 500 ? powerless : powerless + " " + later;
+        if (powerless != null) return later == null || powerless.length() + later.length() > 500 ? powerless : powerless + "\n\n" + later;
         if (later != null) return later;
         return switch (LastSignalService.phase(player)) {
             case UNHEARD -> LastSignalService.hasBunker(player)
@@ -45,15 +46,17 @@ public final class StoryLead {
 
     /**
      * The story past the Last Signal (docs/time-travel-plan.md, "The story to the flare"), read from the world: the
-     * flare, the End, Claire, the way back, Hiro's sword. Null while none of it has begun for this player.
+     * flare, the End, Claire, the way back, Hiro's sword. Null while none of it has begun for this player. For whoever is
+     * still in the old world ({@link #beyond} is for the rest).
      */
     static String later(ServerPlayer player) {
         var server = player.getServer();
         if (server == null) return null;
+        // (The End is won, and this is somebody who wasn't there for it: nothing of the old world's story is left but the way out of it.)
+        if (com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server))
+            return "Sylar is dead, and what took him is still open in the End. Whoever goes near it goes through, to wherever the others went, and nobody has come back. Step through the End portal when you're ready to leave this world.";
         String watch = com.jayptucker.heroesevolved.flare.FlareWatch.lead(player);
         if (watch != null) return watch;
-        if (com.jayptucker.heroesevolved.newworld.NewWorld.crossed(player) && com.jayptucker.heroesevolved.progression.StoryDiscoveries.has(player, "Relay Log: The Noon Trace"))
-            return "The Bureau of Meridian Survey is hiding something about the sun, and its relay stations send all of it to one place: Noonday. The map in a station's chest marks it with a red cross.";
         String flare = com.jayptucker.heroesevolved.flare.SolarFlare.lead(server);
         if (flare != null) return flare;
         var claire = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
@@ -82,6 +85,16 @@ public final class StoryLead {
         if (com.jayptucker.heroesevolved.story.sylar.SylarData.get(server).wins(player.getUUID()) > 0)
             return "Hiro's sword can take whoever holds Space-Time back to the night Peter fell: they hold the sword and Freeze, and anyone near can go with them.";
         return null;
+    }
+
+    /**
+     * The lead of someone who crossed into the new world: Volume Two's story first ({@code reborn/Reborn}), and after it the flare once
+     * they know of it, if there is room for both. Where no story runs, the flare alone.
+     */
+    private static String beyond(ServerPlayer player) {
+        String watch = com.jayptucker.heroesevolved.flare.FlareWatch.lead(player);
+        String story = watch == null || com.jayptucker.heroesevolved.flare.FlareWatch.waits(player.server) ? com.jayptucker.heroesevolved.reborn.Reborn.lead(player) : com.jayptucker.heroesevolved.reborn.Reborn.story(player);
+        return story == null ? watch : watch == null || story.length() + watch.length() > 500 ? story : story + "\n\n" + watch;
     }
 
     /** The key the player has bound to the Journal, shown as their own key on their screen. */

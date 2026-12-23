@@ -64,9 +64,13 @@ public final class Dialogue {
     public record Option(String label, Consumer<Script> then) {}
 
     /** One page: a line (null for an action with no line), its flags, what happens as it shows, and its replies. */
-    record Page(Component text, int flags, Runnable onShow, List<Option> options, int auto) {
+    record Page(Component text, int flags, Runnable onShow, List<Option> options, int auto, Voice by) {
+        Page(Component text, int flags, Runnable onShow, List<Option> options, int auto) { this(text, flags, onShow, options, auto, null); }
         boolean vote() { return (flags & DialoguePayload.VOTE) != 0; }
     }
+
+    /** Whose face, name and typing blips the pages that follow have ({@link Script#by}). */
+    record Voice(java.util.function.IntSupplier portrait, Component name, int voice) {}
 
     /** A conversation's pages, in order. */
     public static final class Script {
@@ -130,6 +134,20 @@ public final class Dialogue {
                 all = all.subList(0, DialoguePayload.MAX_REPLIES);
             }
             pages.add(new Page(Component.literal(text), DialoguePayload.VOTE, onShow, List.copyOf(all), ticks));
+            return this;
+        }
+        /**
+         * From here on {@code who} is talking: somebody else in the same conversation (a table with three people round it). The
+         * conversation still belongs to whoever started it, and stays near them.
+         */
+        public Script by(Entity who, Component name, int voice) {
+            int id = who.getId();
+            pages.add(new Page(null, 0, null, List.of(), 0, new Voice(() -> id, name, voice)));
+            return this;
+        }
+        /** The same for somebody who only turns up part way through it: {@code who} is asked for when their first line comes. */
+        public Script by(java.util.function.Supplier<? extends Entity> who, Component name, int voice) {
+            pages.add(new Page(null, 0, null, List.of(), 0, new Voice(() -> { Entity e = who.get(); return e == null ? Speech.NO_FACE : e.getId(); }, name, voice)));
             return this;
         }
         /** Something that happens between pages, with nothing said. */
@@ -203,13 +221,15 @@ public final class Dialogue {
         boolean grouped;
         /** Ended because its leader left while others were still in it. */
         boolean abandoned;
+        /** Ended because everybody still in it was taken out of it: logged out, died, drifted off, knocked flat, or its speaker went. */
+        boolean lost;
         /** Puts the story back so the conversation can be started again, once abandoned; false if it has moved on. */
         java.util.function.BooleanSupplier again;
         /** The last chat line about who left or ended it (tests read it). */
         Component notice;
         public final Entity speaker;
         /** Whose face the box shows: the speaker's entity id, or a client stand-in's (negative). */
-        final int portrait;
+        int portrait;
         Component name;
         int voice;
         final Runnable onEnd;
@@ -249,6 +269,13 @@ public final class Dialogue {
 
         /** Whether it ended because its leader left the group (see {@link #again}). */
         public boolean abandoned() { return abandoned; }
+
+        /**
+         * Whether it was cut short by anything but Escape alone: its leader walked out on the others, or everybody in it was
+         * lost to it. <b>A scene that hangs something on having been heard asks this, not {@link #abandoned()}:</b> somebody
+         * playing alone whose game drops in the middle has not heard the rest. (Escape alone stays a way to skip it.)
+         */
+        public boolean broken() { return abandoned || lost; }
 
         /** Whether the page showing is a vote everyone answers. */
         public boolean voting() { return current != null && current.vote(); }
@@ -306,13 +333,19 @@ public final class Dialogue {
         return start(player, group, speaker, speaker.getId(), name, voice, script, onEnd);
     }
 
+    /** The same for somebody who isn't there (a voice over a radio): {@code anchor} and {@code portrait} as for {@link #start}. */
+    public static Talk group(ServerPlayer player, Collection<ServerPlayer> group, Entity anchor, int portrait, Component name, int voice, Script script,
+                             Runnable onEnd) {
+        return start(player, group, anchor, portrait, name, voice, script, onEnd);
+    }
+
     private static Talk start(ServerPlayer player, Collection<ServerPlayer> group, Entity anchor, int portrait, Component name, int voice,
                               Script script, Runnable onEnd) {
         Talk talk = new Talk(nextId++, player, anchor, portrait, name, voice, onEnd);
         for (ServerPlayer other : group) if (other != player && !talk.viewers.contains(other)) talk.viewers.add(other);
         for (ServerPlayer viewer : talk.viewers) {
             Talk old = TALKS.get(viewer.getUUID());
-            if (old != null) leave(old, viewer);
+            if (old != null) lose(old, viewer);
             TALKS.put(viewer.getUUID(), talk);
         }
         talk.grouped = talk.viewers.size() > 1;
@@ -345,6 +378,12 @@ public final class Dialogue {
         sync(talk, line);
         // Everyone left has voted: it is settled.
         if (talk.voting()) { tally(talk); if (talk.votes.size() >= talk.viewers.size()) settle(talk); }
+    }
+
+    /** {@code viewer} is taken out of it by something other than their own Escape: nobody else in it, and it is {@link Talk#broken()}. */
+    private static void lose(Talk talk, ServerPlayer viewer) {
+        if (talk.viewers.size() <= 1) talk.lost = true;
+        leave(talk, viewer);
     }
 
     /**
@@ -533,6 +572,7 @@ public final class Dialogue {
             Page p = talk.queue.poll();
             if (p == null) { end(talk); return; }
             if (p.text == null) {
+                if (p.by != null) { talk.portrait = p.by.portrait.getAsInt(); talk.name = p.by.name; talk.voice = p.by.voice; }
                 if (p.onShow != null) p.onShow.run();
                 continue;
             }
@@ -561,17 +601,18 @@ public final class Dialogue {
             Entity s = talk.speaker;
             // A line said in passing stays up for its time even if its speaker folds away or the scene moves the player.
             boolean passing = talk.passing();
-            if (s.isRemoved() && !passing) { end(talk); continue; }
+            if (s.isRemoved() && !passing) { talk.lost = true; end(talk); continue; }
             List<ServerPlayer> gone = new ArrayList<>();
             for (ServerPlayer p : talk.viewers) {
                 boolean apart = p.isRemoved() || p.hasDisconnected() || !p.isAlive()
                         || !passing && (s.level() != p.level() || p.distanceToSqr(s) > REACH * REACH);
-                // Knocked flat (the wave), darted, or picked up: they're out of it.
-                boolean down = p.getForcedPose() == Pose.SLEEPING || p.isSleeping() || p.getVehicle() != null && p.getVehicle() != s;
+                // Knocked flat (the wave), darted, or picked up: they're out of it. (Somebody on a bench is only sitting down.)
+                boolean down = p.getForcedPose() == Pose.SLEEPING || p.isSleeping()
+                        || p.getVehicle() != null && p.getVehicle() != s && !(p.getVehicle() instanceof com.jayptucker.heroesevolved.reborn.Prop.Seat);
                 if (apart || down) gone.add(p);
             }
             // Everyone out of it at once (the wave knocks them all flat): the scene ended it, nobody walked out.
-            if (!gone.isEmpty() && gone.size() >= talk.viewers.size()) { end(talk); continue; }
+            if (!gone.isEmpty() && gone.size() >= talk.viewers.size()) { talk.lost = true; end(talk); continue; }
             // The others first, so a leader who goes with them ends it for whoever is left.
             for (ServerPlayer p : gone) if (p != talk.player) leave(talk, p);
             if (gone.contains(talk.player)) leave(talk, talk.player);
@@ -588,7 +629,7 @@ public final class Dialogue {
     @SubscribeEvent
     public static void loggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         Talk talk = TALKS.get(event.getEntity().getUUID());
-        if (talk != null && event.getEntity() instanceof ServerPlayer player) leave(talk, player);
+        if (talk != null && event.getEntity() instanceof ServerPlayer player) lose(talk, player);
     }
 
     // ------------------------------------------------------------------

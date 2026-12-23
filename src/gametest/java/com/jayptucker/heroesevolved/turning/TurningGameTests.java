@@ -93,7 +93,7 @@ public final class TurningGameTests {
     }
     private static NoonFight begin(ServerLevel level, OutpostStructure.Site site, ServerPlayer p) {
         put(p, site, 20.5, 8, 20.5, 14);
-        NoonFight f = NoonFight.begin(level, site, List.of(p), false);
+        NoonFight f = NoonFight.begin(level, site, List.of(p), NoonFight.Why.TURNING);
         for (int i = 0; i <= NoonGeometry.RISE; i++) f.step();
         NoonFight.hold(100_000);
         return f;
@@ -172,6 +172,7 @@ public final class TurningGameTests {
             NoonFight f = begin(level, site, p);
             DirectorEntity d = f.director();
             h.assertTrue(f.stage() == NoonFight.Stage.FIGHT && f.mirrors().size() == 2 && BossBars.of(net.minecraft.network.chat.Component.translatable("turning.heroesevolved.director.1")) == BossBars.Look.DIRECTOR, "He is out, behind two mirrors, under his own bar");
+            h.assertTrue(!d.shouldDespawnInPeaceful() && f.mirrors().stream().noneMatch(NoonMirror::shouldDespawnInPeaceful), "A Peaceful world has him too: the story can't get past him without");
             float full = d.getMaxHealth();
             d.hurt(p.damageSources().playerAttack(p), 10);
             float shielded = full - d.getHealth();
@@ -301,7 +302,7 @@ public final class TurningGameTests {
             steps(f, 40);
             h.assertTrue(f.field() < before, "Left alone it runs back");
             NoonFight.stop();
-            f = NoonFight.begin(level, site, List.of(p), false);
+            f = NoonFight.begin(level, site, List.of(p), NoonFight.Why.TURNING);
             steps(f, NoonGeometry.RISE / 2 + 1);
             h.assertTrue(f.stage() == NoonFight.Stage.PUSH && f.director() == null, "Tried again, it goes straight to the push");
             NoonFight.next();
