@@ -110,6 +110,8 @@ public final class Cutscenes {
             case LEAVING -> new com.jayptucker.heroesevolved.reborn.Leaving.Showing();
             case TRACKER -> new com.jayptucker.heroesevolved.reborn.TrackerScene.Showing();
             case GLASS -> new com.jayptucker.heroesevolved.reborn.ColdRoom.Showing();
+            case HALL -> new com.jayptucker.heroesevolved.reborn.DeepHall.Showing();
+            case DOOR -> new com.jayptucker.heroesevolved.reborn.IronDoor.Showing();
         };
     }
 

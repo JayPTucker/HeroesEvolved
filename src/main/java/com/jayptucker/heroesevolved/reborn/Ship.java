@@ -37,7 +37,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -104,18 +103,12 @@ public final class Ship {
     /** Whether the story keeps her: until they are past her, only their team gets near. */
     static boolean kept(MinecraftServer server) { return Reborn.on(server) && Reborn.beat(server).before(Beat.FAR); }
 
+    /** Her hull, whole blocks. */
+    private static AABB hull(Run run) { return new AABB(Vec3.atLowerCornerOf(run.corner), Vec3.atLowerCornerOf(run.corner).add(FreighterGeometry.LENGTH, 40, FreighterGeometry.WIDTH)); }
     /** How far {@code at} is from her hull across the ground, 0 inside it; very far for somebody high over her or deep under. */
-    static double off(Run run, Vec3 at) {
-        double x = at.x - run.corner.getX(), y = at.y - run.corner.getY(), z = at.z - run.corner.getZ();
-        if (y < -30 || y > 70) return 1e6;
-        return Math.hypot(Math.max(0, Math.max(-x, x - FreighterGeometry.LENGTH)), Math.max(0, Math.max(-z, z - FreighterGeometry.WIDTH)));
-    }
+    static double off(Run run, Vec3 at) { return KeepOut.off(hull(run), at, 30, 70); }
     /** Everybody near enough to her to be there together, whoever is aboard too. */
-    static List<ServerPlayer> round(Run run) {
-        List<ServerPlayer> out = new ArrayList<>();
-        for (ServerPlayer p : run.level.players()) if (p.isAlive() && !p.isSpectator() && off(run, p.position()) <= ROUND) out.add(p);
-        return out;
-    }
+    static List<ServerPlayer> round(Run run) { return KeepOut.round(run.level, hull(run), 30, 70, ROUND); }
 
     /** What her dungeon asks about each person near her, every tick ({@code dungeon/Dungeon.bars}). */
     public static @Nullable Vec3 bars(Run run, ServerPlayer p, @Nullable Vec3 good) {
@@ -125,8 +118,9 @@ public final class Ship {
         boolean came = off(run, p.position()) <= KEEP && (good == null ? p.tickCount >= 40 : off(run, good) > KEEP);
         if (came && !Team.enough(server, round(run), Team.Quest.SHIP)) {
             Team.refuse(p, Team.Quest.SHIP);
-            Vec3 to = good != null ? good : outside(run, p.position());
-            put(run, p, to, p.getYRot(), Vec3.ZERO);
+            // (From on top of her, or inside her: off her bow, where her door is.)
+            Vec3 to = good != null ? good : KeepOut.outside(run.level, hull(run), p.position(), run.world(0, 0, FreighterGeometry.WIDTH / 2.0), KEEP + 2);
+            KeepOut.put(run.level, p, to, p.getYRot(), Vec3.ZERO);
             return to;
         }
         if (!shut(server)) return null;
@@ -137,33 +131,12 @@ public final class Ship {
         boolean through = room == FreighterGeometry.FOREPEAK && good != null;
         Vec3 to = through ? new Vec3(run.corner.getX() + ShipGeometry.DARK_X - .95, p.getY(), p.getZ()) : run.world(-4, 3, 11.5);
         Vec3 v = p.getDeltaMovement();
-        put(run, p, to, through ? p.getYRot() + 180 : 90, new Vec3(-Math.abs(v.x), v.y, -v.z));
+        KeepOut.put(run.level, p, to, through ? p.getYRot() + 180 : 90, new Vec3(-Math.abs(v.x), v.y, -v.z));
         if (p.tickCount % 4 == 0 || !through) run.level.playSound(null, to.x, to.y + 1, to.z, SoundEvents.PORTAL_TRIGGER, SoundSource.BLOCKS, .25F, 1.6F);
         if (!Reborn.from(server, Beat.SHIP)) p.displayClientMessage(Component.translatable("reborn.heroesevolved.ship.shut").withStyle(ChatFormatting.LIGHT_PURPLE), true);
         else p.displayClientMessage(Component.translatable("reborn.heroesevolved.ship.shut.ask").withStyle(ChatFormatting.LIGHT_PURPLE), true);
         return to;
     }
-    private static void put(Run run, ServerPlayer p, Vec3 to, float yaw, Vec3 going) {
-        p.stopRiding();
-        p.teleportTo(run.level, to.x, to.y, to.z, yaw, p.getXRot());
-        p.setPos(to);
-        p.setDeltaMovement(going);
-        p.hurtMarked = true;
-        p.resetFallDistance();
-    }
-    /** Open ground outside the line, straight out from her past {@code at}. */
-    private static Vec3 outside(Run run, Vec3 at) {
-        double cx = Math.clamp(at.x, run.corner.getX(), run.corner.getX() + FreighterGeometry.LENGTH), cz = Math.clamp(at.z, run.corner.getZ(), run.corner.getZ() + FreighterGeometry.WIDTH);
-        Vec3 way = new Vec3(at.x - cx, 0, at.z - cz);
-        // From on top of her, or inside her: off her bow, where her door is.
-        if (way.lengthSqr() < .01) { way = new Vec3(-1, 0, 0); cx = run.corner.getX(); cz = run.corner.getZ() + FreighterGeometry.WIDTH / 2.0; }
-        way = way.normalize().scale(KEEP + 2);
-        double x = cx + way.x, z = cz + way.z;
-        // (Ground nobody has loaded has no height at all: it would put them under the world.)
-        run.level.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
-        return new Vec3(x, run.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)), z);
-    }
-
     /** What is thrown or shot into it comes back out, over the head of whoever did it. */
     private static void things(Run run) {
         Vec3 a = run.world(ShipGeometry.DARK_X - .1, ShipGeometry.DARK_Y0 - 1, ShipGeometry.DARK_Z0), b = run.world(FreighterGeometry.ROOMS.getFirst().gate().minX(), ShipGeometry.DARK_Y1 + 1, ShipGeometry.DARK_Z1);

@@ -34,7 +34,7 @@ public enum Beat {
     DONE("The note on his door", "He's out looking for her. Chapter One ends here.", "", Spot.NONE);
 
     /** The last beat that can be played so far: past it the story has nowhere to go, so nothing waits for it. */
-    public static final Beat BUILT = FAR;
+    public static final Beat BUILT = DONE;
 
     /** Where the tracker points: a place in the first town, or to Lily wherever she is ({@link Tour}). */
     public enum Spot { NONE, LAB, SHOP, BARN, LILY }

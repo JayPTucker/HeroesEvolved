@@ -40,12 +40,13 @@ public final class RebornAdmin {
             "The girders fall, or are down at once", "Run for the barn, or be there at once",
             "Peter has been to the barn", "Guynorman calls for help", "They reach for the tracker, or it goes off", "Give selected Lily's tracker",
             "Let anyone past without the team, or not",
-            "Tomas opens the ship, or it is open at once", "On with the ship's cold room", "Give selected the survey man's pass"};
+            "Tomas opens the ship, or it is open at once", "On with the ship's cold room", "Give selected the survey man's pass",
+            "Noonday's locked room opens, or its film is over", "On with the run and the iron door", "Give selected Lily's scarf"};
     /** The buttons that are about somebody. */
-    private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19;
+    private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19, SCARF = 22;
     static final int ANYONE = 16;
     /** Whether button {@code variant} needs somebody selected. */
-    public static boolean about(int variant) { return variant == WITHOUT || variant == WITH || variant == RADIO || variant == TRACKER || variant == PASS; }
+    public static boolean about(int variant) { return variant == WITHOUT || variant == WITH || variant == RADIO || variant == TRACKER || variant == PASS || variant == SCARF; }
 
     private RebornAdmin() {}
 
@@ -118,6 +119,9 @@ public final class RebornAdmin {
                 if (!p.getInventory().add(pass)) p.drop(pass, false);
                 yield p.getGameProfile().getName() + " has the survey man's pass.";
             }
+            case 20 -> DeepHall.skip(server);
+            case 21 -> IronDoor.playing() ? IronDoor.skip(server) : LastRun.skip(server);
+            case SCARF -> { if (p == null) yield "Select a player."; IronDoor.scarf(p); yield p.getGameProfile().getName() + " has Lily's scarf."; }
             default -> {
                 d.off = !d.off;
                 d.setDirty();
@@ -135,6 +139,7 @@ public final class RebornAdmin {
         BarnNight.stop();
         TrackerScene.stop();
         Ship.to(server, beat);
+        NoonTower.to(server, beat);
         RadioCalls.again();
         // The Endborn's first visit is between the barn and Peter's shop: on this side of it or on that.
         com.jayptucker.heroesevolved.nights.Nights.first(server, beat.from(Beat.VISITED));
@@ -174,7 +179,7 @@ public final class RebornAdmin {
                             MinecraftServer server = c.getSource().getServer();
                             return reply(c.getSource(), !can(server) ? status(server) : !Beat.byId(id).id().equals(id) ? "No beat called " + id + "." : to(server, Beat.byId(id)));
                         })));
-        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null};
+        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null};
         for (int i = 0; i < words.length; i++) {
             int variant = i;
             if (words[i] != null) row.then(Commands.literal(words[i]).executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, ROW, variant))));

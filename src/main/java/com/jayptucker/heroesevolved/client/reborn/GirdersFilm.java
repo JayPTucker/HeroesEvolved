@@ -67,6 +67,8 @@ public final class GirdersFilm {
         if (p.film() != GirdersPayload.LEAVING) LeavingFilm.stop();
         if (p.film() == GirdersPayload.BEAM && mc.level != null) BeamFilm.begin(p, mc.level); else BeamFilm.stop();
         if (p.film() == GirdersPayload.GLASS && mc.level != null) ColdFilm.begin(p, mc.level); else ColdFilm.stop();
+        if (p.film() == GirdersPayload.HALL && mc.level != null) HallFilm.begin(p, mc.level); else HallFilm.stop();
+        if (p.film() == GirdersPayload.DOOR && mc.level != null) DoorFilm.begin(p, mc.level); else DoorFilm.stop();
         if (p.film() != GirdersPayload.GIRDERS || mc.level == null) {
             MomentFilm.stop(REEL);
             told = null;
@@ -238,9 +240,9 @@ public final class GirdersFilm {
     }
 
     /** No names over anybody's head while it plays. */
-    @SubscribeEvent public static void nameTag(RenderNameTagEvent event) { if (playing() || LeavingFilm.playing() || BeamFilm.playing() || ColdFilm.playing()) event.setCanRender(TriState.FALSE); }
+    @SubscribeEvent public static void nameTag(RenderNameTagEvent event) { if (playing() || LeavingFilm.playing() || BeamFilm.playing() || ColdFilm.playing() || HallFilm.playing() || DoorFilm.playing()) event.setCanRender(TriState.FALSE); }
 
-    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { told = null; where = null; LeavingFilm.stop(); BeamFilm.stop(); ColdFilm.stop(); }
+    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { told = null; where = null; LeavingFilm.stop(); BeamFilm.stop(); ColdFilm.stop(); HallFilm.stop(); DoorFilm.stop(); }
 
     /** For previews: a frame of it as the lens would have it. */
     static @Nullable TempestCamera.Shot frame(float t) { return REEL.shot(t); }

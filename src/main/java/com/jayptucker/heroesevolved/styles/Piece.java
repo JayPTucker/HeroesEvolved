@@ -1066,6 +1066,9 @@ public enum Piece {
     // A pod in the Halcyon Drift's last hold folding away (reborn/ColdRoom, drawn by ShipArt): origin its foot, target + the way
     // its glass looks.
     POD_FOLDS(32),
+    // One of Noonday's lamps as somebody runs past it (reborn/LastRun, drawn by TowerArt): origin its middle, scale 1 a whole
+    // block of light or less for a lantern, seed 0 white or 1 amber. It flares, and it goes.
+    LAMP_BURSTS(40),
     // What a gifted mob does about a blow (gifted/Guards, GuardGeometry; GuardArt). All of them bound to the mob, scale its
     // power's colour (MimicColors), target the way it faces. GUARD_UP: a wall or a shield, seed how long it stands | the block it
     // stands on << 8. GUARD_HIT, GUARD_BROKEN: a blow on it, and the last one: seed which kind | that block << 8.

@@ -4,7 +4,7 @@
 
 Reads where every box lies from EndbornModel.java itself, so the model and its paint can't drift apart, and stops if two
 boxes of one body share a texel. Writes textures/entity/endborn/: four Striders and two Haulers (whose clothes they
-are), the Navigator, Tomas in his baker's coat, and a glow for each body (the one violet eye, and the light in the seams where the halves join).
+are), the Navigator, Tomas in his baker's coat, the First, and a glow for each body (the one violet eye, and the light in the seams where the halves join).
 
 How it is painted: enderman hide is near black with a cold violet lift, never flat; a person's skin and clothes are
 ordinary and worn. The two meet on a ragged line down the face, never a straight one. Every face of every box is lit by the way
@@ -330,6 +330,85 @@ def tomas(box):
     return s
 
 
+def cracked(seed, face, x, y):
+    """How far open the First's hide is there, 0 to 1: short slanting splits, no two faces' alike."""
+    k = ord(face[0]) * 3 + ord(face[-1])
+    lean = x + (y if hashed(seed + k, y // 4) > .5 else -y)
+    return hashed(seed + 3, k, lean // 2, y // 4)
+
+
+def first(box):
+    """The one who fell first. There is hardly a person left to see in it: hide that has cracked and healed and cracked again,
+    both eyes the other's, one thin edge of an old face under the hair; and what is left of a good black coat, two rows of
+    brass buttons and a collar, of a cut nobody has worn for a hundred years."""
+    s, seed = Skin(box), 613
+    tone, black, brass = (150, 128, 118), (38, 36, 46), (186, 148, 74)
+    old = hide(seed)
+    def scarred(face, x, y, w, h):
+        c = old(face, x, y, w, h)
+        crack = cracked(seed, face, x, y)
+        return mix(c, SEAM, .5) if crack > .93 else mix(c, (76, 66, 92), .5) if crack > .84 else c
+    s.paint("s_head", scarred)
+    s.paint("s_jaw", scarred)
+    # What there is left of the face: one cheek, grey, drawn tight; nothing of it reaches the eyes.
+    for x, y, k in ((6, 4, .78), (7, 4, .88), (7, 3, .7), (7, 5, .8), (6, 5, .66)):
+        s.dot("s_head", "front", x, y, shade(tone, k))
+    for y in (3, 4, 5):
+        s.dot("s_head", "left", 0, y, shade(tone, .7))
+    for x0 in (0, 5):
+        for x in range(3):
+            s.dot("s_head", "front", x0 + x, 3, mix(EYE, HIDE, .1 if x == 1 else .35))
+            s.dot("s_head", "front", x0 + x, 2, shade(HIDE, .7))
+    # Long white hair, only at the back of it.
+    def hair(face, x, y, w, h):
+        if face == "front" or face == "down" or hashed(seed, x + ord(face[0]) * 5) > (.8 if face != "up" else .6):
+            return None
+        return shade((196, 192, 204), .6 + .5 * hashed(seed + 1, x, y // 3)) if y < h - int(3 * hashed(seed + 2, x)) else None
+    s.paint("s_hair", hair, rim=False)
+    s.paint("s_torso", scarred)
+    coat = cloth(black, 614, .3)
+    def worn(face, x, y, w, h):
+        # Through in places, and open down the front on what is under it.
+        if face == "front" and 3 <= x <= 4 and y > 1 or hashed(seed + 8, x // 2 + ord(face[0]), y // 2) > .9 - .02 * y:
+            return None
+        return coat(face, x, y, w, h)
+    s.paint("s_coat", torn(worn, None, 615, 1, 6))
+    for y in (2, 4, 6, 8):
+        for x in (1, 6):
+            if (x, y) != (6, 6):                                                                            # (one of them has gone)
+                s.dot("s_coat", "front", x, y, shade(brass, 1.1 if y < 5 else .8))
+    for x in range(8):
+        for side in ("front", "back"):
+            if side == "back" or x not in (3, 4):
+                s.dot("s_coat", side, x, 0, (72, 66, 84))
+    s.paint("s_sleeve_r", torn(coat, scarred, 616, 5, 5))
+    s.paint("s_sleeve_l", torn(coat, scarred, 617, 1, 4))
+    s.paint("s_fore", scarred)
+    s.paint("s_fore_l", torn(coat, scarred, 618, 12, 3))
+    limb_hands(s, "s_hand")
+    s.paint("s_thigh_r", torn(cloth((46, 44, 52), 619, .3), scarred, 619, 2, 5))
+    s.paint("s_thigh_l", torn(cloth((46, 44, 52), 620, .3), scarred, 620, 0, 3))
+    s.paint("s_shin_r", scarred)
+    s.paint("s_shin_l", torn(cloth((46, 44, 52), 621, .3), scarred, 621, 8, 5))
+    return s
+
+
+def first_glow(box):
+    """Both its eyes, and light in every crack."""
+    s, seed = Skin(box), 613
+    for x0 in (0, 5):
+        for x in range(3):
+            s.dot("s_head", "front", x0 + x, 3, EYE_HOT if x == 1 else EYE)
+    for name in ("s_head", "s_jaw", "s_torso", "s_fore", "s_shin_r"):
+        for face, (_, _, w, h) in faces(box[name]).items():
+            for y in range(h):
+                for x in range(w):
+                    if name == "s_head" and face == "front" and y in (2, 3) or cracked(seed, face, x, y) <= .93:
+                        continue
+                    s.dot(name, face, x, y, shade(SEAM, .5 + .4 * hashed(seed, x, y, 9)))
+    return s
+
+
 # ------------------------------------------------------------------------------------------------ the Haulers
 def hauler(box, seed, tone, hair, vest, shirt, trouser, cap, details):
     s = Skin(box)
@@ -434,6 +513,7 @@ def main():
     made = dict(list(striders(box)) + list(haulers(box)))
     made["navigator"] = navigator(box)
     made["tomas"] = tomas(box)
+    made["first"], made["first_glow"] = first(box), first_glow(box)
 
     def ribs(s):
         for x, y in ((1, 9), (2, 10), (2, 11), (1, 12), (3, 12)):
@@ -453,7 +533,7 @@ def main():
     print("painted", ", ".join(made))
     if "--sheet" in sys.argv:
         k = 3
-        sheet = Image.new("RGB", (SIZE * k * 5, SIZE * k * 3), (96, 104, 112))
+        sheet = Image.new("RGB", (SIZE * k * 5, SIZE * k * ((len(made) + 4) // 5)), (96, 104, 112))
         for i, skin in enumerate(made.values()):
             im = skin.img.resize((SIZE * k, SIZE * k), Image.NEAREST)
             sheet.paste(im, (i % 5 * SIZE * k, i // 5 * SIZE * k), im)

@@ -78,6 +78,7 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, ModItems.FALLEN_LIGHT.get(), "fallen_light");
             info(registration, ModItems.DRIFT_BUTTON.get(), "drift_button");
             info(registration, ModItems.SURVEY_PASS.get(), "survey_pass");
+            info(registration, ModItems.LILY_SCARF.get(), "lily_scarf");
             info(registration, ModItems.ACTIVATING_EVOLUTION.get(), "activating_evolution");
             info(registration, ModItems.FORMULA_VIAL.get(), "formula_vial");
             info(registration, ModItems.FORMULA_SYRINGE.get(), "formula_syringe");

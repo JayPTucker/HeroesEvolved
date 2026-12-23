@@ -52,7 +52,9 @@ public final class StoryActorEntity extends PathfinderMob {
         /** Peter in what he changes into at home, still bandaged: he faces Sylar at the End in it (endgame/Reckoning). */
         PETER_MENDING("Peter Petrelli", ChatFormatting.DARK_AQUA),
         /** Volume Two, Chapter One (reborn/): Guynorman's daughter, and Peter forty-one years on, who keeps the general store. */
-        LILY("Lily", ChatFormatting.YELLOW), PETER_OLD("Peter", ChatFormatting.DARK_AQUA);
+        LILY("Lily", ChatFormatting.YELLOW), PETER_OLD("Peter", ChatFormatting.DARK_AQUA),
+        /** Lily once she has thrown somebody her scarf (reborn/IronDoor). */
+        LILY_BARE("Lily", ChatFormatting.YELLOW);
 
         public final String display;
         public final ChatFormatting color;
@@ -325,7 +327,7 @@ public final class StoryActorEntity extends PathfinderMob {
             case GUYNORMAN -> 82;
             case THERESA -> 108;
             case TRAVELER -> 100;
-            case LILY -> 118;
+            case LILY, LILY_BARE -> 118;
             case PETER_OLD -> 88;
         };
     }

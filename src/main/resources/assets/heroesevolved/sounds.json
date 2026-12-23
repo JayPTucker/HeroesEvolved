@@ -2244,5 +2244,13 @@
         "name": "heroesevolved:reborn/beam_1"
       }
     ]
+  },
+  "reborn.door": {
+    "subtitle": "subtitles.heroesevolved.reborn.door",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/door_1"
+      }
+    ]
   }
 }

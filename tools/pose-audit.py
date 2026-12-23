@@ -139,7 +139,7 @@ def audit():
     for name in re.findall(r"(?:\bscore\(|pose == )(HEAVY_[A-Z_]+)", code(JAVA / "client/HeavyweightPoses.java")):
         info[name].update(arms=True, legs=True)
 
-    # Chapter One's three are one reach, with the other hand, or with both: told apart by ifs, not cases.
+    # Chapter One's three at the tracker are one reach, with the other hand, or with both: told apart by ifs, not cases.
     for name in names:
         if name.startswith("RB_TOUCH"):
             info[name].update(arms=True)

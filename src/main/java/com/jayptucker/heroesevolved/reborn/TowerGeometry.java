@@ -34,8 +34,8 @@ public final class TowerGeometry {
     /** The table the sun lies on, how far across it is, the case beside it, and the middle of the hall. */
     public static final Vec3 TABLE = new Vec3(20.5, 2.02, 18.5), CASE = new Vec3(20.5, 2, 14.5), HALL = new Vec3(20.5, 5, 19.5);
     public static final double TABLE_R = 2.35;
-    /** Where the First stands, and where everybody does, on the gallery inside the door. */
-    public static final Vec3 FIRST = new Vec3(23.1, 1, 13.6);
+    /** Where the First stands, behind the case with the table between it and them, and where everybody does, on the gallery inside the door. */
+    public static final Vec3 FIRST = new Vec3(20.5, 1, 12.1);
     private static final double[][] HALL_MARKS = {{25.5, 24.5}, {24.2, 24.8}, {26.8, 24.8}, {22.9, 24.5}, {21.6, 24.9}, {28.1, 24.5}, {20.3, 24.5}, {19, 24.9}, {29.4, 24.9}, {17.7, 24.5}};
     public static Vec3 hallMark(int i) { double[] m = HALL_MARKS[i % HALL_MARKS.length]; return new Vec3(m[0], 7, m[1]); }
 
@@ -86,8 +86,8 @@ public final class TowerGeometry {
 
     // ---------------------------------------------------------------- the hall's film, in ticks
 
-    /** The open case; the sun on the table; up the shaft; the First; its three lines; it folds; the last lamp is out. */
-    public static final int CASE_AT = 52, SUN_AT = 110, UP_AT = 196, FIRST_AT = 250, READ = 262, BURNS = 334, NOON = 428, LEAVES = 478, DARK = 486, OUT_BY = 520, HALL_END = 548;
+    /** The open case; the sun on the table; up the shaft; who is at the top of it; the First; its three lines; it folds; the lamps go; the last one is out. */
+    public static final int CASE_AT = 52, SUN_AT = 114, UP_AT = 200, HER_AT = 236, FIRST_AT = 276, READ = 290, BURNS = 364, NOON = 462, LEAVES = 512, DARK = 520, OUT_BY = 556, HALL_END = 582;
 
     // ---------------------------------------------------------------- the door's film, in ticks
 
@@ -95,8 +95,8 @@ public final class TowerGeometry {
     public static final int GAUGES = 50, SEES = 92, GOES = 130, DROWNS = 141, HANDS = 185, CLEARS = 250, OPENS = 268, FALLS = 274, CAUGHT = 298, RUNS = 312, OUT = 366;
     /** No wheel on this side; she reads the dials; she goes back in; one of them starts after her; what she says. */
     public static final int NO_WHEEL = 380, DIALS = 440, BACK_IN = 496, STARTS = 508, SAYS_1 = 522, SAYS_2 = 604, SAYS_3 = 724;
-    /** The scarf; what to tell him; both hands on the wheel, and it moves; everything hangs; she shakes her head; it is shut. */
-    public static final int THROWS = 812, CATCHES = 836, TELLS = 842, LEANS = 892, MOVES = 900, SLOW = 908, SHAKES = 966, SHUT = 1018;
+    /** The scarf; what to tell him; both hands on the wheel, and it moves; everything hangs; she shakes her head; their light goes out; it is shut. */
+    public static final int THROWS = 812, CATCHES = 836, TELLS = 842, LEANS = 892, MOVES = 900, SLOW = 908, DIMS = 984, SHAKES = 962, SHUT = 1018;
     /** They hit it; her hand on the window; dragged back; the curtains join; bright blue; white. */
     public static final int HITS = 1022, WINDOW_AT = 1076, DRAGGED = 1122, CURTAINS = 1140, JOINED = 1176, BLUE = 1192, WHITE = 1212;
     /** The far side of the tower goes; it burns out, the field closes; the door by itself; the last words; the sky; its letters; the end. */
@@ -115,21 +115,24 @@ public final class TowerGeometry {
     // ---- who stands where. A key: the tick, x, z. Between two of them somebody walks or runs, easing off and up.
 
     private static final double[][] RUNNER = {{0, 9.7, 54.5}, {GOES, 9.7, 54.5}, {DROWNS, 13.6, 54.5}, {DROWNS + 26, 16.9, 54.5}, {OPENS - 6, 16.9, 54.5}, {FALLS + 6, 16.1, 54.5}, {RUNS, 16.1, 54.5},
-            {RUNS + 26, 12.9, 54.6}, {OUT - 6, 10.6, 51}, {MOVES + 4, 10.6, 51}, {MOVES + 56, 11, 53.3}, {SHUT - 8, 12.95, 54.85}, {HITS, 13.55, 54.8}, {HITS + 8, 13.35, 54.7}, {DRAGGED, 13.35, 54.7}, {DRAGGED + 34, 9.7, 53.3}},
+            {RUNS + 26, 12.9, 54.6}, {OUT + 4, 10.7, 49.2}, {MOVES + 4, 10.7, 49.2}, {MOVES + 62, 10.95, 52.6}, {SHUT - 8, 12.75, 54.8}, {HITS, 13.55, 54.75}, {HITS + 8, 13.35, 54.7}, {DRAGGED, 13.35, 54.7}, {DRAGGED + 34, 9.7, 53.3}},
             AURORA = {{0, 10.5, 53.1}, {GOES + 14, 10.5, 53.1}, {GOES + 26, 13.4, 54}, {GOES + 48, 16.9, 53.4}, {OPENS, 16.9, 53.4}, {RUNS + 4, 16.2, 53.3}, {RUNS + 22, 13, 54}, {OUT - 6, 9.8, 53}, {DRAGGED + 4, 9.8, 53}, {CURTAINS, 11.7, 54.5}},
             SUNBORN = {{0, 10.5, 55.9}, {GOES + 17, 10.5, 55.9}, {GOES + 30, 13.4, 55}, {GOES + 52, 16.9, 55.6}, {OPENS, 16.9, 55.6}, {RUNS + 10, 16.1, 55.7}, {RUNS + 30, 13, 55}, {OUT + 2, 10.1, 55.9}, {JOINED - 14, 10.1, 55.9}, {JOINED + 4, 10.75, 54.5}},
-            /* Nobody else there to drag the runner off it: the Sunborn does, and then sees who is holding the blast back. */
-            DRAGS = {{0, 10.5, 55.9}, {GOES + 17, 10.5, 55.9}, {GOES + 30, 13.4, 55}, {GOES + 52, 16.9, 55.6}, {OPENS, 16.9, 55.6}, {RUNS + 10, 16.1, 55.7}, {RUNS + 30, 13, 55}, {OUT + 2, 10.1, 55.9}, {DRAGGED - 14, 10.1, 55.9},
+            /* Nobody else there to turn to the door, to start after her and to drag the runner off it: the Sunborn does, and then sees who is holding the blast back. */
+            DRAGS = {{0, 10.5, 55.9}, {GOES + 17, 10.5, 55.9}, {GOES + 30, 13.4, 55}, {GOES + 52, 16.9, 55.6}, {OPENS, 16.9, 55.6}, {RUNS + 10, 16.1, 55.7}, {RUNS + 30, 13, 55}, {OUT + 2, 10.1, 55.9}, {NO_WHEEL - 8, 10.1, 55.9},
+                    {NO_WHEEL + 8, 12.95, 53.75}, {DIALS - 8, 12.95, 53.75}, {DIALS + 10, 10.6, 56.3}, {STARTS, 10.6, 56.3}, {STARTS + 14, 12.3, 55.3}, {SAYS_2 - 20, 12.3, 55.3}, {SAYS_2 + 6, 10.4, 56}, {DRAGGED - 14, 10.4, 56},
                     {DRAGGED - 2, 12.6, 54.3}, {DRAGGED + 32, 9.9, 54.2}, {JOINED - 12, 9.9, 54.2}, {JOINED + 4, 10.75, 54.5}},
-            FIRST_OTHER = {{0, 9.5, 51.9}, {GOES + 18, 9.5, 51.9}, {GOES + 34, 13.4, 54.1}, {GOES + 58, 15.8, 52.3}, {RUNS + 8, 15.8, 52.3}, {RUNS + 30, 13.2, 54.2}, {OUT + 4, 10.6, 56.9}, {STARTS, 10.6, 56.9}, {STARTS + 14, 12.3, 55.3}, {SAYS_2 - 20, 12.3, 55.3},
-                    {SAYS_2 + 6, 11, 56.8}, {DRAGGED - 14, 11, 56.8}, {DRAGGED - 2, 12.7, 54.2}, {DRAGGED + 32, 9.7, 54.6}};
+            FIRST_OTHER = {{0, 9.5, 51.9}, {GOES + 18, 9.5, 51.9}, {GOES + 34, 13.4, 54.1}, {GOES + 58, 15.8, 52.3}, {RUNS + 8, 15.8, 52.3}, {RUNS + 30, 13.2, 54.2}, {OUT + 4, 10.6, 56.9}, {NO_WHEEL - 6, 10.6, 56.9}, {NO_WHEEL + 10, 12.95, 53.75},
+                    {DIALS - 8, 12.95, 53.75}, {DIALS + 12, 10.8, 56.7}, {STARTS, 10.8, 56.7}, {STARTS + 14, 12.3, 55.3}, {SAYS_2 - 20, 12.3, 55.3}, {SAYS_2 + 6, 11, 56.8}, {DRAGGED - 14, 11, 56.8}, {DRAGGED - 2, 12.7, 54.2}, {DRAGGED + 32, 9.7, 54.6}},
+            /* Only the two whose light it takes: the one who ran gives it the sun as well. */
+            LENDS_TOO = {{DRAGGED, 13.35, 54.7}, {DRAGGED + 28, 9.9, 54.6}, {JOINED - 12, 9.9, 54.6}, {JOINED + 4, 10.75, 54.5}};
     /** Everybody after the first of the others: where they wait, where they crowd in, and where they get out to. */
     private static final double[][] WAIT = {{9.5, 57.2}, {11, 57.8}, {11, 51.4}, {9.6, 58.6}, {9.5, 50.4}, {11.1, 59.2}, {10.9, 50}},
             IN = {{15.8, 56.8}, {15.2, 57.8}, {15.4, 53.4}, {16.6, 57.6}, {15.4, 55.6}, {15.9, 51.2}, {17.2, 57}},
             FAR_BACK = {{9.5, 57.6}, {10.9, 58.6}, {9.4, 52.1}, {9.6, 58.9}, {9.4, 50.3}, {11.2, 59.4}, {9.5, 49.6}};
 
-    /** Which part somebody plays: the one who runs, who holds up the light, who gives it the sun, or one of the rest. */
-    public static final int RUNS_IN = 0, SHIELDS = 1, LENDS = 2, REST = 3;
+    /** Which part somebody plays: the one who runs, who holds up the light, who gives it the sun, one of the rest (from {@link #REST} on), or, with only two there, the run and the sun both. */
+    public static final int RUNS_IN = 0, SHIELDS = 1, LENDS = 2, REST = 3, BOTH = 99;
     /** Where part {@code part} is at {@code t}; {@code alone}: there is nobody there but the three of them. */
     public static Vec3 mark(int part, boolean alone, float t) {
         return switch (part) {
@@ -137,6 +140,7 @@ public final class TowerGeometry {
             case SHIELDS -> along(AURORA, t);
             case LENDS -> along(alone ? DRAGS : SUNBORN, t);
             case REST -> along(FIRST_OTHER, t);
+            case BOTH -> along(t < DRAGGED ? RUNNER : LENDS_TOO, t);
             default -> {
                 int i = (part - REST - 1) % WAIT.length;
                 float late = 3 * i;
@@ -174,7 +178,7 @@ public final class TowerGeometry {
             // Easing only where somebody starts from rest or comes to it: through a key they are still moving at, straight on.
             boolean rests = i < 2 || same(keys[i - 2], a), stops = i == keys.length - 1 || same(b, keys[i + 1]);
             double u = (t - a[0]) / (b[0] - a[0]);
-            u = rests && stops ? u * u * (3 - 2 * u) : rests ? u * u * (2 - u) + 0 * u : stops ? 1 - (1 - u) * (1 - u) * (1 + u) : u;
+            u = rests && stops ? u * u * (3 - 2 * u) : rests ? u * u * (2 - u) : stops ? 1 - (1 - u) * (1 - u) * (1 + u) : u;
             return new Vec3(Mth.lerp(u, a[1], b[1]), FLOOR, Mth.lerp(u, a[2], b[2]));
         }
         double[] z = keys[keys.length - 1];

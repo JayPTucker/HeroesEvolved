@@ -230,7 +230,9 @@ public final class ModSounds {
             /** A rope goes, up by the wheel; and what it held is in the street. */
             REBORN_ROPE = story("reborn.rope"), REBORN_IRON = story("reborn.iron"),
             /** Lily's tracker; what stirs in whoever Aurora or Sunborn sleeps in; the two together, and what they do to a wall. */
-            REBORN_BEEP = story("reborn.beep"), REBORN_STIR = story("reborn.stir"), REBORN_HUM = story("reborn.hum"), REBORN_BEAM = story("reborn.beam");
+            REBORN_BEEP = story("reborn.beep"), REBORN_STIR = story("reborn.stir"), REBORN_HUM = story("reborn.hum"), REBORN_BEAM = story("reborn.beam"),
+            /** The reactor's door home in its frame, with the wheel run round behind it. */
+            REBORN_DOOR = story("reborn.door");
 
     private static Supplier<SoundEvent> story(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, name)));

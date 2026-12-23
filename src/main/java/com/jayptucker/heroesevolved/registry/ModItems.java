@@ -205,6 +205,9 @@ public final class ModItems {
     /** One of Noonday's survey men's pass (reborn/ColdRoom), good for the sun arrays' gate and most of what is behind it. */
     public static final DeferredItem<com.jayptucker.heroesevolved.reborn.SurveyPassItem> SURVEY_PASS = ITEMS.register("survey_pass",
             com.jayptucker.heroesevolved.reborn.SurveyPassItem::new);
+    /** Lily's scarf, as she threw it to one of them (reborn/IronDoor). It is her father's to be given back. */
+    public static final DeferredItem<com.jayptucker.heroesevolved.reborn.LilyScarfItem> LILY_SCARF = ITEMS.register("lily_scarf",
+            com.jayptucker.heroesevolved.reborn.LilyScarfItem::new);
 
     /** Gray &amp; Sons' repair ticket: "Ready for collection." Read it to be taken into Sylar's Collection (story/sylar). */
     public static final DeferredItem<com.jayptucker.heroesevolved.story.sylar.RepairTicketItem> REPAIR_TICKET = ITEMS.register("repair_ticket",
@@ -273,6 +276,7 @@ public final class ModItems {
                         output.accept(FALLEN_LIGHT.get());
                         output.accept(DRIFT_BUTTON.get());
                         output.accept(SURVEY_PASS.get());
+                        output.accept(LILY_SCARF.get());
                         output.accept(EMP_GRENADE.get());
                         output.accept(ABILITY_DAMPENER.get());
                         output.accept(DAMPENER_RANGE_UPGRADE.get());

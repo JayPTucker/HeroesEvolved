@@ -836,7 +836,7 @@ def peter_home():
 
 # ------------------------------------------------------------------ Lily
 
-def lily():
+def lily(scarf=True):
     """About nineteen: known anywhere by a long yellow scarf, and a bag on her shoulder with her notebook in it."""
     s = Skin(True)
     side = ['########', '########', '########', '########', '#.######', '..######', '..######', '...#####']
@@ -925,6 +925,16 @@ def lily():
     caps(s, 'leg', 0, None, lambda i, y: UMBER(.3 if (i + y) % 2 else .1))
     cover(s, 'leg', 1, 8, 8, lambda w, side, i, y, v, n: SCARF(v + (.1 if i % 2 else -.16)))            # thick socks over the tops
 
+    if not scarf:
+        # Her collar, stood up a little, and her neck in it.
+        def collar(side, x, y, v):
+            if y > 1 or side == 'front' and 2 <= x <= 5:
+                return None
+            return DUFFEL(v + (.3 if y == 0 else .08))
+        torso(s, 1, 0, 1, collar)
+        for x, y in ((3, 0), (4, 0)):
+            s.put(BODY, 0, 'front', x, y, L_SKIN(.5 - .1 * (x == 4)))
+        return s
     # The scarf goes on last, over everything: twice round, one long end down her front, a shorter one behind.
     def wound(side, x, y, v):
         dip = side == 'front' and 2 <= x <= 5
@@ -1044,7 +1054,7 @@ def sylar():
 
 
 SKINS = {'claire_bennet': claire_uniform, 'claire_refuge': claire_jacket, 'peter_petrelli': peter_shirt, 'peter_worn': peter_after,
-         'peter_bandaged': peter_patched, 'mending_clothes': peter_home, 'peter_old': peter_old, 'lily': lily, 'sylar': sylar}
+         'peter_bandaged': peter_patched, 'mending_clothes': peter_home, 'peter_old': peter_old, 'lily': lily, 'lily_bare': lambda: lily(False), 'sylar': sylar}
 
 
 # ------------------------------------------------------------------

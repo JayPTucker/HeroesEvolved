@@ -18,18 +18,18 @@ import java.util.List;
  * ({@code reborn/Girders}, {@code Leaving}, {@code TrackerScene}; drawn by {@code client/reborn/GirdersFilm}, {@code LeavingFilm}
  * and {@code BeamFilm}).
  *
- * @param film   which of them ({@link #GIRDERS}, {@link #LEAVING}, {@link #BEAM}, {@link #GLASS}), or {@link #NONE}: whatever plays stops
+ * @param film   which of them ({@link #GIRDERS}, {@link #LEAVING}, {@link #BEAM}, {@link #GLASS}, {@link #HALL}, {@link #DOOR}), or {@link #NONE}: whatever plays stops
  * @param start  the level's tick it begins on
- * @param origin the picture house's first block (the lab's, for the beam; the ship's, for the glass), and {@code turn} how it is turned ({@code town/PictureHouse.Spot})
+ * @param origin the picture house's first block (the lab's, for the beam; the ship's, for the glass; Noonday's, for its two), and {@code turn} how it is turned ({@code town/PictureHouse.Spot})
  * @param lily   her entity (Guynorman's, for the beam), and {@code peter} his (-1: not there)
- * @param people the players in it: for "NO!" the faces the lens goes along, the runner last; for the run, everyone by their place in it; for the beam, Aurora's hand and Sunborn's first
+ * @param people the players in it: for "NO!" the faces the lens goes along, the runner last; for the run, everyone by their place in it; for the beam, Aurora's hand and Sunborn's first; for the iron door, who runs, who holds the blast back (-1: nobody) and who lends the sun, then the rest
  * @param light  the runner's own light falls behind
  * @param watch  this player watches it; otherwise only what falls is drawn, in their own eyes
  * @param way    for the run: the last lamp, the bend past it and the barn's door
  */
 public record GirdersPayload(int film, long start, BlockPos origin, int turn, int lily, int peter, List<Integer> people, boolean light, boolean watch,
                              List<BlockPos> way) implements CustomPacketPayload {
-    public static final int NONE = 0, GIRDERS = 1, LEAVING = 2, BEAM = 3, GLASS = 4;
+    public static final int NONE = 0, GIRDERS = 1, LEAVING = 2, BEAM = 3, GLASS = 4, HALL = 5, DOOR = 6;
     public static final GirdersPayload STOP = new GirdersPayload(NONE, 0, BlockPos.ZERO, 0, -1, -1, List.of(), false, false, List.of());
 
     public static GirdersPayload girders(long start, PictureHouse.Spot spot, int lily, List<Integer> faces, boolean light) {
@@ -44,6 +44,14 @@ public record GirdersPayload(int film, long start, BlockPos origin, int turn, in
     /** Lily taken out of the glass: {@code people} are the Navigator and then the players, {@code tall} whoever lifts her out. */
     public static GirdersPayload glass(long start, BlockPos corner, int lily, int tall, List<Integer> people) {
         return new GirdersPayload(GLASS, start, corner, 0, lily, tall, List.copyOf(people), false, true, List.of());
+    }
+    /** What is in Noonday's locked hall. */
+    public static GirdersPayload hall(long start, com.jayptucker.heroesevolved.outpost.OutpostStructure.Site site, int lily, List<Integer> people) {
+        return new GirdersPayload(HALL, start, site.origin(), site.turn().ordinal(), lily, -1, List.copyOf(people), false, true, List.of());
+    }
+    /** The iron door at the top of its tower: {@code people} the runner, whoever holds the blast back and whoever lends the sun (-1: nobody), then the rest. */
+    public static GirdersPayload door(long start, com.jayptucker.heroesevolved.outpost.OutpostStructure.Site site, int lily, List<Integer> people, boolean light) {
+        return new GirdersPayload(DOOR, start, site.origin(), site.turn().ordinal(), lily, -1, List.copyOf(people), light, true, List.of());
     }
     /** The same for somebody who is only in the street. */
     public GirdersPayload passing() { return new GirdersPayload(film, start, origin, turn, lily, peter, people, light, false, way); }

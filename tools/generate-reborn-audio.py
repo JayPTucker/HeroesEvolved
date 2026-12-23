@@ -21,6 +21,9 @@ Built from what each really is:
   with its neighbour so that they beat, and air with them. (Played higher for Aurora and lower for Sunborn.)
 * **The hum**, 2.9 seconds: a low string of a tone and a thin high one, wrong together, that climb and fall toward each other.
   Their beating slows as they close, and they are one note on the tick it goes off.
+* **The door**: half a ton of plate, as thick as a hand, run home into an iron frame. The frame first (52 and 81 Hz, the whole
+  balcony under it), the plate ringing for a second and a half as a thick flat one does (short, low and out of tune with itself),
+  grit shaken out of the rail; then behind it the wheel going round, six dogs home one after another, each a little sooner.
 * **The beam**: that note let go. A crack and the wall with it (boards, plaster, stone), then 2.2 seconds of one steady roaring
   chord with the air tearing along it, and when it thins, what is left of the wall still coming down.
 
@@ -44,8 +47,8 @@ ASSETS = ROOT / "src/main/resources/assets/heroesevolved"
 OUT = ASSETS / "sounds/reborn"
 SUBTITLES = {"dish": "Something small rings in a dish", "radio": "A radio crackles", "shop_bell": "A shop bell rings", "rope": "A rope snaps",
              "iron": "Girders crash into the street", "beep": "A tracker beeps", "stir": "Something stirs", "hum": "Two powers hum",
-             "beam": "Light tears through a wall"}
-VARIANTS = {"dish": 1, "radio": 3, "shop_bell": 2, "rope": 1, "iron": 1, "beep": 1, "stir": 1, "hum": 1, "beam": 1}
+             "beam": "Light tears through a wall", "door": "An iron door shuts"}
+VARIANTS = {"dish": 1, "radio": 3, "shop_bell": 2, "rope": 1, "iron": 1, "beep": 1, "stir": 1, "hum": 1, "beam": 1, "door": 1}
 
 
 def time(seconds):
@@ -222,8 +225,37 @@ def beam(rng):
     return .9 * n(crack) + .8 * n(thud) + .5 * n(boards) + .4 * n(falls) + (.62 * chord + .5 * n(tear)) * env + .16 * n(ring)
 
 
-MAKE = {"dish": dish, "radio": radio, "shop_bell": shop_bell, "rope": rope, "iron": iron, "beep": beep, "stir": stir, "hum": hum, "beam": beam}
-LOUD = {"dish": .07, "radio": .06, "shop_bell": .08, "rope": .12, "iron": .2, "beep": .06, "stir": .05, "hum": .12, "beam": .2}      # over the loudest 100 ms, above 150 Hz
+def door(rng):
+    t = time(3.1)
+    n = lambda x: x / (np.abs(x).max() + 1e-9)
+    hit = .02
+    after = np.clip(t - hit, 0, None) * (t >= hit)
+    on = (t >= hit).astype(float)
+    # The frame, and everything it is bolted to.
+    frame = on * (np.sin(2 * np.pi * (52 * after + 9 * (1 - np.exp(-after / .05)))) * np.exp(-after / .34) + .6 * np.sin(2 * np.pi * 81 * after) * np.exp(-after / .2))
+    clap = band(rng.standard_normal(len(t)), 180, 2400) * on * np.exp(-after / .028)
+    plate = struck(t, hit, [(118, 1, .6), (187, .8, .48), (263, .75, .42), (341, .6, .36), (468, .5, .3), (611, .42, .24), (846, .3, .18), (1183, .22, .12), (1740, .14, .08)])
+    # It comes back off its stop once, a hair.
+    again = struck(t, hit + .085, [(118, .4, .3), (263, .3, .2), (611, .22, .12), (1183, .14, .07)])
+    grit = band(rng.standard_normal(len(t)), 1800, 6500) * on * np.exp(-((after - .16) / .2) ** 2) * (rng.random(len(t)) > .6)
+    # The wheel, and the dogs going home behind it.
+    turn = band(rng.standard_normal(len(t)), 240, 900) * np.clip((t - .62) / .1, 0, 1) * np.clip((2.35 - t) / .25, 0, 1) * (.6 + .4 * np.sin(2 * np.pi * (5.2 * t + .9 * t * t)))
+    dogs, at = np.zeros(len(t)), .78
+    for i in range(6):
+        k = .8 + .3 * rng.random()
+        dogs += k * struck(t, at, [(203 * k, 1, .07), (377, .7, .06), (692 * k, .6, .05), (1430, .35, .03)]) + .5 * k * tick(rng, t, at, .012, 700, 3800)
+        at += .29 - .025 * i
+    room = .85 * n(frame) + .55 * n(clap) + .62 * n(plate) + .3 * n(again) + .08 * n(grit) + .13 * n(turn) + .34 * n(dogs)
+    # Heard in a shaft of a room with a mirror for a lid.
+    far = np.zeros(len(t))
+    for late, k in ((.061, .3), (.109, .2), (.173, .13), (.251, .08)):
+        d = int(late * RATE)
+        far[d:] += k * room[:-d]
+    return room + band(far, 90, 1700)
+
+
+MAKE = {"dish": dish, "radio": radio, "shop_bell": shop_bell, "rope": rope, "iron": iron, "beep": beep, "stir": stir, "hum": hum, "beam": beam, "door": door}
+LOUD = {"dish": .07, "radio": .06, "shop_bell": .08, "rope": .12, "iron": .2, "beep": .06, "stir": .05, "hum": .12, "beam": .2, "door": .2}      # over the loudest 100 ms, above 150 Hz
 
 
 def loudness(x):

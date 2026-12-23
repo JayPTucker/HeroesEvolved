@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.entity.client;
 
 import com.jayptucker.heroesevolved.client.RedshiftRunPose;
 import com.jayptucker.heroesevolved.client.reborn.ColdFilm;
+import com.jayptucker.heroesevolved.client.reborn.DoorFilm;
 import com.jayptucker.heroesevolved.client.reborn.GirdersFilm;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import net.minecraft.util.Mth;
@@ -28,7 +29,8 @@ public final class Carried {
     /** Whose arms {@code actor} is in now, if anybody's: the scenes that carry somebody answer here. */
     static @Nullable Hold in(StoryActorEntity actor, float partial) {
         Hold hold = GirdersFilm.carries(actor, partial);
-        return hold != null ? hold : ColdFilm.carries(actor, partial);
+        if (hold == null) hold = ColdFilm.carries(actor, partial);
+        return hold != null ? hold : DoorFilm.carries(actor, partial);
     }
 
     /** In {@code by}'s arms, {@code k} of the way there, feet to their left. */

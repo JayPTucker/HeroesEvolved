@@ -158,6 +158,7 @@ public final class ModPayloads {
             .playToClient(ChapterTitlePayload.TYPE, ChapterTitlePayload.STREAM_CODEC, ChapterTitlePayload::handle)
             .playToClient(GirdersPayload.TYPE, GirdersPayload.STREAM_CODEC, GirdersPayload::handle)
             .playToClient(ShipDarkPayload.TYPE, ShipDarkPayload.STREAM_CODEC, ShipDarkPayload::handle)
+            .playToClient(NoonLightPayload.TYPE, NoonLightPayload.STREAM_CODEC, NoonLightPayload::handle)
             .playToClient(DazePayload.TYPE, DazePayload.STREAM_CODEC, DazePayload::handle)
             .playToClient(LaidFlatPayload.TYPE, LaidFlatPayload.STREAM_CODEC, LaidFlatPayload::handle)
             .playToClient(SonicDazePayload.TYPE, SonicDazePayload.STREAM_CODEC, SonicDazePayload::handle)

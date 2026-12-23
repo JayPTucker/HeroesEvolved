@@ -18,8 +18,8 @@ public enum Deed {
     /** (Its fight pays 160 more each time it is beaten, dungeon/Freighter: 600 the first.) */
     NAVIGATOR("reborn_navigator", Beat.ABOARD, 440, true),
     GLASS("reborn_glass", Beat.GLASS, 400, true),
-    CASE("reborn_case", Beat.HALL, 300, false),
-    REACH("reborn_reach", Beat.RUN, 500, false);
+    CASE("reborn_case", Beat.HALL, 300, true),
+    REACH("reborn_reach", Beat.RUN, 500, true);
 
     /** The objective it does, or "". */
     public final String objective;

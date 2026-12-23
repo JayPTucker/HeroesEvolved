@@ -343,7 +343,7 @@ public final class SetPieceClient {
                 && !OvergrowthBody.live()
                 && !EntropyBody.live()
                 && !GirdersArt.live()
-                && !BeamArt.live() && !ShipArt.live()
+                && !BeamArt.live() && !ShipArt.live() && !TowerArt.live()
                 && !TrueBlueArt.live()
                 && !com.jayptucker.heroesevolved.client.effects.intro.IntroScene.isStill()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
@@ -545,6 +545,7 @@ public final class SetPieceClient {
             GirdersArt.drawLive(c);
             BeamArt.drawLive(c);
             ShipArt.drawLive(c);
+            TowerArt.drawLive(c);
         } catch (RuntimeException broken) {
             HeroesEvolved.LOGGER.warn("Live power effects failed to draw", broken);
         }

@@ -49,8 +49,9 @@ import java.util.List;
  * <p>What it is doing is one synced {@link Act}, so the model poses it and the art draws from it on the same clock.</p>
  */
 public class EndbornEntity extends Monster {
-    /** Strider: thin and quick. Hauler: broad, slow, throws cargo. Navigator: the freighter's keeper. Tomas: the one who never fights. */
-    public enum Kind { STRIDER, HAULER, NAVIGATOR, TOMAS }
+    /** Strider: thin and quick. Hauler: broad, slow, throws cargo. Navigator: the freighter's keeper. Tomas: the one who never fights.
+     *  First: the one who fell first and has been here longest (reborn/DeepHall); it only talks yet. */
+    public enum Kind { STRIDER, HAULER, NAVIGATOR, TOMAS, FIRST }
     /**
      * What its body is doing. LURK: hunched and still until someone comes. RAKE: long arms back, then through. FOLD:
      * drawing in before it folds. REEL: off balance. LIFT, HOLD, THROW: a Hauler's cargo. SLAM: both fists down. BEARING
@@ -184,7 +185,7 @@ public class EndbornEntity extends Monster {
     /** All of it looks {@code yaw}. */
     public void turned(float yaw) { setYRot(yaw); setYHeadRot(yaw); setYBodyRot(yaw); }
     /** Whether it only looks, or only talks: it never goes for anyone, no mob goes for it ({@code Dungeons.spared}), and it is gone if a player strikes it. */
-    public boolean harmless() { return kind() == Kind.TOMAS || still; }
+    public boolean harmless() { return kind() == Kind.TOMAS || kind() == Kind.FIRST || still; }
     /** Whether it may go for {@code e}. */
     private boolean may(LivingEntity e) { return !leaving && !harmless() && (!night || !(e instanceof Player p) || com.jayptucker.heroesevolved.nights.Nights.open(p)); }
     @Override public void setTarget(LivingEntity target) { super.setTarget(target == null || may(target) ? target : null); }
