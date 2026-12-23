@@ -151,7 +151,7 @@ public final class Sleepers {
         SleeperData data = SleeperData.get(p.getServer());
         SleeperData.Sleeper s = data.of(p.getUUID());
         ResourceLocation power = s.power;
-        if (power == null || !NewPowers.DRAWN.contains(power) || has(p)) return false;
+        if (!NewPowers.drawn(power) || has(p)) return false;
         PowerOwnershipSavedData.get(p.getServer()).reclaimForAdmin(p.getServer(), power, p.getUUID());
         if (!PlayerAbilityService.assignShared(p, power)) return false;
         s.given = Days.clock(p.serverLevel());
@@ -169,9 +169,9 @@ public final class Sleepers {
     private static boolean kept(ServerPlayer p) {
         SleeperData data = SleeperData.get(p.getServer());
         SleeperData.Sleeper s = data.sleeper(p.getUUID());
-        if (s == null || s.power == null || s.given != SleeperData.Sleeper.NEVER || !NewPowers.DRAWN.contains(s.power)) return false;
+        if (s == null || s.given != SleeperData.Sleeper.NEVER || !NewPowers.drawn(s.power)) return false;
         ResourceLocation set = data.set(p.getUUID());
-        if (NewPowers.DRAWN.contains(set)) return set.equals(s.power);
+        if (NewPowers.drawn(set)) return set.equals(s.power);
         // (A former speedster has Redshift only when nobody else could: the draw saw to that.)
         if (data.another(s.power, p.getUUID()) || !Draw.allowed(before(p), s.power) && !NewPowers.REDSHIFT.equals(s.power)) return false;
         return PowerOwnershipSavedData.get(p.getServer()).owner(s.power).filter(id -> !id.equals(p.getUUID()) && PowerOwnershipSavedData.holds(p.getServer(), id, s.power)).isEmpty();
@@ -202,7 +202,7 @@ public final class Sleepers {
         return s == null || s.woke || p != null && s.given != SleeperData.Sleeper.NEVER ? null : s.power;
     }
     private static @Nullable ResourceLocation dormant(ServerPlayer p) {
-        return PlayerAbilityService.getData(p).assignedPower().filter(e -> !e.getValue().isUnlocked()).map(Map.Entry::getKey).filter(NewPowers.DRAWN::contains).orElse(null);
+        return PlayerAbilityService.getData(p).assignedPower().filter(e -> !e.getValue().isUnlocked()).map(Map.Entry::getKey).filter(NewPowers::drawn).orElse(null);
     }
 
     /**
@@ -374,7 +374,7 @@ public final class Sleepers {
         if (!NewWorld.crossed(p)) return name + " has not crossed into the new world: nothing there can sleep in them.";
         if (has(p)) return name + " already has a power: remove it first (Powers tab).";
         if (Bearer.is(p) && bearing(p)) return name + " carries the blade's shards: Worldwalking comes to them by itself.";
-        if (power != null && !NewPowers.DRAWN.contains(power)) return power.getPath() + " isn't one of the powers the new world draws.";
+        if (power != null && !NewPowers.drawn(power)) return power.getPath() + " isn't one of the powers the new world draws.";
         if (power == null) drawFor(p.getServer(), List.of(p));
         else {
             SleeperData data = SleeperData.get(p.getServer());
@@ -399,7 +399,7 @@ public final class Sleepers {
     /** Forgets everything about {@code p}'s new power, asleep or only drawn; one already awake stays. They are given one afresh. */
     public static String forget(ServerPlayer p) {
         ResourceLocation asleep = PlayerAbilityService.getData(p).assignedPower().filter(e -> !e.getValue().isUnlocked()).map(Map.Entry::getKey).orElse(null);
-        if (asleep != null && NewPowers.DRAWN.contains(asleep)) take(p, asleep);
+        if (NewPowers.drawn(asleep)) take(p, asleep);
         UP.remove(p.getUUID());
         WAITING.remove(p.getUUID());
         return SleeperData.get(p.getServer()).forget(p.getUUID()) || asleep != null

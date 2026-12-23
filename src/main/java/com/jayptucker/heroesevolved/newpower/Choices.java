@@ -142,7 +142,7 @@ public final class Choices {
     private static String deal(MinecraftServer server, UUID id, String name) {
         SleeperData data = SleeperData.get(server);
         ResourceLocation set = data.set(id);
-        if (set != null) return NewPowers.MAIN.contains(set) ? "" : " " + label(set) + " is set for them, and that comes before the mark.";
+        if (set != null) return NewPowers.main(set) ? "" : " " + label(set) + " is set for them, and that comes before the mark.";
         SleeperData.Sleeper s = data.sleeper(id);
         if (main(server, id) || s != null && s.woke) return "";
         ResourceLocation slept = Sleepers.asleep(server, id);
@@ -218,10 +218,10 @@ public final class Choices {
     /** Whether {@code id} has one of the main four, or is sure of one. */
     private static boolean main(MinecraftServer server, UUID id) {
         ResourceLocation set = SleeperData.get(server).set(id);
-        if (set != null) return NewPowers.MAIN.contains(set);
+        if (set != null) return NewPowers.main(set);
         if (id.equals(Bearer.heir(server))) return true;
         ResourceLocation has = awake(server, id);
-        return NewPowers.MAIN.contains(has != null ? has : Sleepers.asleep(server, id));
+        return NewPowers.main(has != null ? has : Sleepers.asleep(server, id));
     }
 
     /** Which of the main four nobody has or is sure of, and can still be dealt. (Once anyone has crossed there is no last cut to come: only the console gives the shards to somebody then.) */
@@ -298,7 +298,7 @@ public final class Choices {
         SleeperData data = SleeperData.get(server);
         List<String> out = new ArrayList<>();
         out.add("Main four: " + String.join(" | ", NewPowers.MAIN.stream().map(power -> label(power) + ": " + whose(server, power)).toList()));
-        List<String> others = data.choices().entrySet().stream().filter(e -> !NewPowers.MAIN.contains(e.getKey())).map(e -> label(e.getKey()) + " for " + e.getValue().name()).toList();
+        List<String> others = data.choices().entrySet().stream().filter(e -> !NewPowers.main(e.getKey())).map(e -> label(e.getKey()) + " for " + e.getValue().name()).toList();
         if (!others.isEmpty()) out.add("Also set: " + String.join(", ", others));
         out.add(data.marked().isEmpty() ? "Nobody is marked as a priority player (up to " + SleeperData.MARKS + ")"
                 : "Priority players (" + data.marked().size() + " of " + SleeperData.MARKS + "): " + String.join(", ", data.marked().values()));

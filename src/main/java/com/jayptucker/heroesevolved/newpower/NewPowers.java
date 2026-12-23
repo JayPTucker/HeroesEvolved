@@ -51,6 +51,9 @@ public final class NewPowers {
     private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, path); }
 
     public static boolean is(ResourceLocation power) { return power != null && ALL.contains(power); }
+    /** Whether {@code power} is one of {@link #DRAWN}, or of {@link #MAIN}. Null (nothing set, nothing asleep) is neither: a fixed list throws when asked for null. */
+    public static boolean drawn(@org.jetbrains.annotations.Nullable ResourceLocation power) { return power != null && DRAWN.contains(power); }
+    public static boolean main(@org.jetbrains.annotations.Nullable ResourceLocation power) { return power != null && MAIN.contains(power); }
 
     public static boolean is(String path) {
         return AURORA.getPath().equals(path) || SUNBORN.getPath().equals(path) || WORLDWALKING.getPath().equals(path) || REDSHIFT.getPath().equals(path)

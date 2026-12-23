@@ -65,7 +65,7 @@ public final class Draw {
         // (A stable sort: the marked first, each group still in its shuffled order.)
         people.sort(java.util.Comparator.comparing(id -> !wishes.first().contains(id)));
         Map<UUID, ResourceLocation> out = new LinkedHashMap<>();
-        for (UUID id : people) if (NewPowers.DRAWN.contains(wishes.set().get(id))) out.put(id, wishes.set().get(id));
+        for (UUID id : people) if (NewPowers.drawn(wishes.set().get(id))) out.put(id, wishes.set().get(id));
         List<ResourceLocation> left = new ArrayList<>(NewPowers.DRAWN);
         left.retainAll(free);
         left.removeAll(wishes.set().values());
