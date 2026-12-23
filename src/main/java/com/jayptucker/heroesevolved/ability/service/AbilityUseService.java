@@ -196,7 +196,8 @@ public final class AbilityUseService {
             return AbilityUseResult.POWER_SUPPRESSED;
         }
         // Sylar's death is a film (endgame/LastCut): nobody casts in it, through the inrush until the hole has them.
-        if (com.jayptucker.heroesevolved.endgame.LastCut.watching(player)) {
+        // Nor being dragged into the End, up to the Dragon having had its say (endportal/Plunge).
+        if (com.jayptucker.heroesevolved.endgame.LastCut.watching(player) || com.jayptucker.heroesevolved.endportal.Plunge.watching(player)) {
             return AbilityUseResult.CANNOT_USE;
         }
 

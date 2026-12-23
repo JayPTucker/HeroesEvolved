@@ -60,12 +60,19 @@ public final class EndBattleGameTests {
         p.setData(ModDataAttachments.PLAYER_ABILITIES,PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.PYROKINESIS_ID));
         PlayerProgressionService.setPowerLevel(p,powerLevel);p.hasChangedDimension();LIVE.add(p);return p;
     }
-    static EndBattle.Encounter fight(GameTestHelper h,ServerPlayer p){
+    /** One tick of the fight that is on, and whether its bar shows (tests in other packages). */
+    public static void tick(){if(EndBattle.current()!=null)EndBattle.current().tick();}
+    public static boolean bar(){return EndBattle.current()!=null&&EndBattle.current().bar.isVisible();}
+    /** The End's own Dragon, alive and unfought, its chunks held. */
+    public static EnderDragon nativeDragon(GameTestHelper h){
         ServerLevel level=end(h);var fight=level.getDragonFight();var access=(EndFightAccess)fight;
         access.heroes$needsScan(false);access.heroes$dragonKilled(false);
         // Nobody real stands by it, so hold its chunks: in an unloaded chunk the level can't see the Dragon's parts, and shards, globs and breaches pass through it.
         for(int x=-1;x<=0;x++)for(int z=-1;z<=0;z++){level.setChunkForced(x,z,true);level.getChunk(x,z);}
-        EnderDragon dragon=EntityType.ENDER_DRAGON.create(level);dragon.setPos(.5,90,.5);dragon.setDragonFight(fight);access.heroes$dragonUUID(dragon.getUUID());level.addFreshEntity(dragon);
+        EnderDragon dragon=EntityType.ENDER_DRAGON.create(level);dragon.setPos(.5,90,.5);dragon.setDragonFight(fight);access.heroes$dragonUUID(dragon.getUUID());level.addFreshEntity(dragon);return dragon;
+    }
+    static EndBattle.Encounter fight(GameTestHelper h,ServerPlayer p){
+        ServerLevel level=end(h);EnderDragon dragon=nativeDragon(h);
         List<EndCrystal> added=new ArrayList<>();for(int i=0;i<4;i++){EndCrystal c=EntityType.END_CRYSTAL.create(level);c.setPos(Math.cos(i*Math.PI/2)*42,86,Math.sin(i*Math.PI/2)*42);level.getChunk(c.blockPosition());level.addFreshEntity(c);added.add(c);}
         var e=EndBattle.begin(dragon,List.of(p));for(EndCrystal c:added)if(!e.crystals.contains(c))e.crystals.add(c);e.seal.assignFeeders();
         e.still(true);dragon.aiStep();e.holdOff(10000);return e;
@@ -641,7 +648,8 @@ public final class EndBattleGameTests {
     @GameTest(template="rewind_empty",batch="endgame_44",timeoutTicks=400)
     public static void adminConsoleStartsControlsAndCancelsTheEndFight(GameTestHelper h){clean(h);try{
         var p=player(h,16);var entry=com.jayptucker.heroesevolved.admin.AdminEvents.describe(p.getServer(),p).stream().filter(x->x.id().equals("dragon")).findFirst().orElseThrow();
-        h.assertTrue(entry.starts().size()==12&&!entry.active(),"The End fight is listed with its twelve controls (six for the Dragon, five for the beats after its fall, one for Peter and Claire)");
+        h.assertTrue(entry.starts().size()==13&&!entry.active(),"The End fight is listed with its thirteen controls (six for the Dragon, five for the beats after its fall, one for Peter and Claire, one for the portal's pull)");
+        h.assertTrue(entry.starts().get(com.jayptucker.heroesevolved.admin.AdminEvents.END_PLUNGE).equals("Drag in everyone near them"),"The portal's pull is where its button says");
         String bring=com.jayptucker.heroesevolved.admin.AdminEvents.start(p.getServer(),p,"dragon",com.jayptucker.heroesevolved.admin.AdminEvents.END_ALLIES);
         h.assertTrue(entry.starts().get(com.jayptucker.heroesevolved.admin.AdminEvents.END_ALLIES).equals("Bring Peter and Claire")&&bring.equals("Nobody is fighting in the End now."),"Bring Peter and Claire needs a fight ("+bring+")");
         String started=com.jayptucker.heroesevolved.admin.AdminEvents.start(p.getServer(),p,"dragon",0);

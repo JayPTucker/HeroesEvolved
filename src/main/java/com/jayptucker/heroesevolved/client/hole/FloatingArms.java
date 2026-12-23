@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client.hole;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.newworld.LandfallClient;
 import com.jayptucker.heroesevolved.endgame.hole.DriftGeometry;
+import com.jayptucker.heroesevolved.endportal.PlungeGeometry;
 import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -37,8 +38,10 @@ public final class FloatingArms {
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        float drift = DriftFilm.t(partial), eyes = LandfallClient.eyes(partial);
-        if (drift >= 0) {
+        float drift = DriftFilm.t(partial), eyes = LandfallClient.eyes(partial), space = PlungeFilm.space(partial), pulled = PlungeFilm.pulled(partial);
+        if (pulled >= PlungeGeometry.HELD - 8) draw(event, dragged(pulled, 1), dragged(pulled, -1), LightTexture.pack(12, 6));
+        else if (space >= 0) draw(event, plunging(space, 1), plunging(space, -1), LightTexture.pack(Math.round(11 + 4 * PlungeGeometry.torn(space)), 0));
+        else if (drift >= 0) {
             RenderSystem.setShaderColor(1, 1, 1, 1);
             float[] lit = lit(drift);
             RenderSystem.setShaderColor(lit[0], lit[1], lit[2], 1);
@@ -74,6 +77,23 @@ public final class FloatingArms {
         return new Hand(.1F + .08F * Mth.sin(t * .041F + beat) - .16F * reach, .15F + .1F * Mth.sin(t * .053F + beat * 1.7F) * (1 - reach) - .02F * reach + up + shake,
                 .06F * Mth.sin(t * .037F + beat) * (1 - reach) - .1F * reach,
                 12 * Mth.sin(t * .045F + beat) * (1 - reach) - 9 * reach, 14 * Mth.sin(t * .033F + beat * .6F), 16 * Mth.sin(t * .039F + beat * 1.3F) * (1 - reach));
+    }
+
+    /** It has you: both hands up before your face as it tugs, fingers dug into nothing; then torn out ahead of you as it takes you off your feet. */
+    private static Hand dragged(float t, int side) {
+        float beat = side > 0 ? 0 : 1.9F, up = PlungeGeometry.smooth(PlungeGeometry.HELD - 8, PlungeGeometry.HELD + 2, t), off = PlungeGeometry.smooth(PlungeFilm.sweeps() - 1, PlungeFilm.sweeps() + 6, t);
+        float tug = t < PlungeGeometry.HELD ? 0 : (float) Math.exp(-((t - PlungeGeometry.HELD) % PlungeGeometry.JOLT_EVERY) / 2.6) * (1 - off), shake = up * (.012F * Mth.sin(t * 2.3F + beat) + .008F * Mth.sin(t * 3.7F + beat));
+        return new Hand(.1F - .12F * off + .03F * Mth.sin(t * .4F + beat), -.42F + .56F * up + .05F * Mth.sin(t * .31F + beat) * up + shake, .16F - .3F * tug - .34F * off,
+                18 * up - 26 * off + 7 * tug, 10 * Mth.sin(t * .2F + beat), 14 * (1 - off) + 8 * Mth.sin(t * .27F + beat));
+    }
+
+    /** Falling through space on the way to the End: flung wide as you look back up at it, trailing over you as you fall head first; both thrown up before the light. */
+    private static Hand plunging(float t, int side) {
+        float beat = side > 0 ? 0 : 2.1F, over = PlungeGeometry.smooth(PlungeGeometry.TURN, PlungeGeometry.TURNED, t), guard = PlungeGeometry.smooth(PlungeGeometry.PULL + 2, PlungeGeometry.LIGHT - 8, t);
+        float shake = (.006F + .016F * guard) * Mth.sin(t * 1.9F + beat);
+        return new Hand(.14F + .07F * Mth.sin(t * .061F + beat) + .06F * over - .2F * guard, .1F + .09F * Mth.sin(t * .073F + beat * 1.7F) - .1F * over + .2F * guard + shake,
+                .05F * Mth.sin(t * .05F + beat) - .12F * over - .06F * guard, 10 * Mth.sin(t * .06F + beat) - 6 * over + 12 * guard,
+                12 * Mth.sin(t * .045F + beat * .6F), 14 * Mth.sin(t * .052F + beat * 1.3F) + 16 * guard);
     }
 
     /** On your back in the wind: both flung up and out in front of you, shaking; spread wide as you roll over. */

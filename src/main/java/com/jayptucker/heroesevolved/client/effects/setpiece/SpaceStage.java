@@ -37,7 +37,10 @@ final class SpaceStage {
      * {@code lens} degrees high, turned as the game's camera is (so the scene gives its turn as a
      * {@code TempestCamera.Shot}). Any real blocks on it are lit by {@code light} (packed). Call it at AFTER_LEVEL.
      */
-    static void stage(RenderLevelStageEvent event, Vec3 eye, float lens, float t, int light, java.util.function.Consumer<Canvas> set) {
+    static void stage(RenderLevelStageEvent event, Vec3 eye, float lens, float t, int light, java.util.function.Consumer<Canvas> set) { stage(event, eye, lens, t, light, set, null); }
+
+    /** The same, with real bodies on it: {@code bodies} draws them once its solid shapes and blocks are down, from an eye at zero. */
+    static void stage(RenderLevelStageEvent event, Vec3 eye, float lens, float t, int light, java.util.function.Consumer<Canvas> set, @org.jetbrains.annotations.Nullable java.util.function.IntConsumer bodies) {
         Minecraft mc = Minecraft.getInstance();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Canvas c = CANVAS;
@@ -77,10 +80,12 @@ final class SpaceStage {
             pass(c, Canvas.Pass.SOLID, set);
             if (!c.blocks.isEmpty()) {
                 SetPieceClient.blocks(c, new com.mojang.blaze3d.vertex.PoseStack(), light);
-                RenderSystem.enableDepthTest();
-                RenderSystem.disableCull();
-                RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
             }
+            if (bodies != null) bodies.accept(light);
+            RenderSystem.enableDepthTest();
+            RenderSystem.disableCull();
+            RenderSystem.setShaderColor(1, 1, 1, 1);
+            RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
             RenderSystem.depthMask(false);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();

@@ -44,6 +44,8 @@ public final class ModPayloads {
             .playToClient(HoleEatPayload.TYPE, HoleEatPayload.STREAM_CODEC, HoleEatPayload::handle)
             .playToClient(GrimePayload.TYPE, GrimePayload.STREAM_CODEC, GrimePayload::handle)
             .playToClient(BladeWoundsPayload.TYPE, BladeWoundsPayload.STREAM_CODEC, BladeWoundsPayload::handle)
+            .playToClient(PlungePayload.TYPE, PlungePayload.STREAM_CODEC, PlungePayload::handle)
+            .playToServer(PlungeSeenPayload.TYPE, PlungeSeenPayload.STREAM_CODEC, PlungeSeenPayload::handle)
             .playToClient(LastCutPayload.TYPE, LastCutPayload.STREAM_CODEC, LastCutPayload::handle)
             .playToClient(GodModePayload.TYPE, GodModePayload.STREAM_CODEC, GodModePayload::handle)
             .playToClient(MobTimePayload.TYPE, MobTimePayload.STREAM_CODEC, MobTimePayload::handle)

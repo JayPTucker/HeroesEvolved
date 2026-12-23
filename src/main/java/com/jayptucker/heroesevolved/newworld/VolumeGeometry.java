@@ -112,10 +112,15 @@ public final class VolumeGeometry {
      * from there it reads true however the ground lies.
      */
     public static float[] uv(Vec3 at, float yaw, Vec3 eye, double x, double y, double z) {
-        double k = (eye.y - at.y) / Math.max(.5, eye.y - y);
-        double dx = eye.x + (x - eye.x) * k - at.x, dz = eye.z + (z - eye.z) * k - at.z;
+        return lettered(at.add(forward(yaw).scale(-SHORT)), yaw, eye, x, y, z);
+    }
+
+    /** The same for a picture of this size lying with its middle at {@code middle} (the first volume's is on the End's island). */
+    public static float[] lettered(Vec3 middle, float yaw, Vec3 eye, double x, double y, double z) {
+        double k = (eye.y - middle.y) / Math.max(.5, eye.y - y);
+        double dx = eye.x + (x - eye.x) * k - middle.x, dz = eye.z + (z - eye.z) * k - middle.z;
         Vec3 f = forward(yaw);
         double along = dx * f.x + dz * f.z, right = -dx * f.z + dz * f.x;
-        return new float[]{(float) (.5 + right / WIDTH), (float) (.5 - (along + SHORT) / HEIGHT)};
+        return new float[]{(float) (.5 + right / WIDTH), (float) (.5 - along / HEIGHT)};
     }
 }

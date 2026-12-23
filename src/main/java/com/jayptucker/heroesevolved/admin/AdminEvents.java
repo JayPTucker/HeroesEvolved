@@ -57,7 +57,7 @@ public final class AdminEvents {
     /** The row that switches each cutscene on or off for the server (cutscene/CutsceneSettings), a settings row. */
     public static final String CUTSCENES = "cutscenes";
     /** The End row's Bring Peter and Claire (story/companion/EndArrival; {@code /heroesevolved end allies now}). */
-    public static final int END_ALLIES = 11;
+    public static final int END_ALLIES = 11, END_PLUNGE = 12;
 
     /** Whether {@code id} is a row of settings rather than an event. */
     public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id) || REMATCH.equals(id)
@@ -287,11 +287,11 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.wither.WitherArena.status(server),com.jayptucker.heroesevolved.wither.WitherArena.busy(server),player,
                 "Open breach", "Enter fight", "Advance phase", "Finish it", "Break ward", "Skip its speech", "Scatter or gather its light"));
         out.add(entry("dragon", "End: The Living Seal", true, near + " / phases and cancel: all fighters",
-                com.jayptucker.heroesevolved.endgame.EndBattle.status(server) + com.jayptucker.heroesevolved.story.companion.EndArrival.status(server),
-                com.jayptucker.heroesevolved.endgame.EndBattle.active(), player,
+                com.jayptucker.heroesevolved.endgame.EndBattle.status(server) + com.jayptucker.heroesevolved.endportal.Plunge.line() + com.jayptucker.heroesevolved.story.companion.EndArrival.status(server),
+                com.jayptucker.heroesevolved.endgame.EndBattle.active() || com.jayptucker.heroesevolved.endportal.Plunge.running(), player,
                 "Start fight", "Advance phase", "Break its locks", "Ground it", "Finish Dragon", "Spew brood",
                 "Skip to the change", "Skip to Sylar's fight", "Finish Sylar", "Skip the last cut and his words", "Skip to the hole",
-                "Bring Peter and Claire"));
+                "Bring Peter and Claire", "Drag in everyone near them"));
         // Each of the Dragon's moves by itself, at the selected player (endgame/SealFight.OPERATOR).
         out.add(entry("dragon_moves", "End: the Dragon's moves", true, near + " / each move is aimed at the selected player; cancel: ends the End fight",
                 com.jayptucker.heroesevolved.endgame.EndBattle.dragonStatus(), com.jayptucker.heroesevolved.endgame.EndBattle.dragonFights(), player,
@@ -506,7 +506,8 @@ public final class AdminEvents {
             case "wither" -> com.jayptucker.heroesevolved.wither.WitherArena.operatorStart(target,variant);
             case "dragon_moves" -> com.jayptucker.heroesevolved.endgame.EndBattle.operatorDragon(target, variant);
             case "inheritance" -> com.jayptucker.heroesevolved.endgame.EndBattle.operatorMove(target, variant);
-            case "dragon" -> variant == END_ALLIES ? com.jayptucker.heroesevolved.story.companion.EndArrival.now(server)
+            case "dragon" -> variant == END_PLUNGE ? com.jayptucker.heroesevolved.endportal.Plunge.here(target)
+                    : variant == END_ALLIES ? com.jayptucker.heroesevolved.story.companion.EndArrival.now(server)
                     : com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(target, variant);
             case "eclipse_armour" -> variant == 0 ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.fill(target)
                     : com.jayptucker.heroesevolved.helix.EclipseArmourCommands.half(target);
@@ -829,7 +830,7 @@ public final class AdminEvents {
 
     public static String cancel(MinecraftServer server, ServerPlayer target, String id) {
         return switch (id) {
-            case "dragon", "dragon_moves", "inheritance" -> { boolean was = com.jayptucker.heroesevolved.endgame.EndBattle.active(); com.jayptucker.heroesevolved.endgame.EndBattle.reset(server, false);
+            case "dragon", "dragon_moves", "inheritance" -> { boolean was = com.jayptucker.heroesevolved.endgame.EndBattle.active() || com.jayptucker.heroesevolved.endportal.Plunge.running(); com.jayptucker.heroesevolved.endportal.Plunge.clear(); com.jayptucker.heroesevolved.endgame.EndBattle.reset(server, false);
                 yield was ? "Cancelled the End attempt; temporary scenery is restored and fighters keep their belongings." : "No End fight was running; its saved stage was cleared."; }
             case "wither" -> {com.jayptucker.heroesevolved.wither.WitherArena.reset(server,false);yield "Cancelled the Wither attempt and source breach; fighters return home and keep their belongings.";}
             case "eclipse" -> EclipseService.end(server) ? "Cancelled the Eclipse." : "No Eclipse is active.";

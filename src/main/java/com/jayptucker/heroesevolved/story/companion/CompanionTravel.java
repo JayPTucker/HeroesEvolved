@@ -103,6 +103,8 @@ public final class CompanionTravel {
         if (com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(leader)) return "watching a cutscene";
         ResourceKey<Level> to = leader.level().dimension();
         if (to.equals(from)) return null;
+        // The portal has them, or the Dragon is speaking: a companion comes once they are on their own feet (endportal/Plunge).
+        if (com.jayptucker.heroesevolved.endportal.Plunge.watching(leader)) return "being dragged into the End";
         if (!mayFollow(from, to)) return "in " + to.location().getPath() + " (no companion follows there)";
         // Nobody steps out onto the stage of Sylar's death: whoever was in the End is already in it (endgame/Reckoning).
         return LastCut.watching(leader) ? "in Sylar's last scene" : null;

@@ -236,7 +236,7 @@ public final class ClientKeyEvents {
         if (player == null || player.onGround() || player.getAbilities().flying
                 || ClientFlightVisualState.isFlightEnabled(player.getId())
                 // Nobody takes off in Sylar's death (thrown back by the burst, they hung in the air).
-                || com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing()) return;
+                || com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing() || com.jayptucker.heroesevolved.client.hole.PlungeFilm.playing()) return;
         player.getAbilities().flying = true;
         var motion = player.getDeltaMovement();
         player.setDeltaMovement(motion.x, Math.max(0, motion.y), motion.z);

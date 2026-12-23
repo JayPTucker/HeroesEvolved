@@ -75,3 +75,36 @@ What the player sees: [end-portal.md](../end-portal.md). `endportal/EndPortalRit
   `FirstPersonArmGeometry` uses a forward palm near -94 degrees. Leave the GUI on for first-person photographs: F1
   hides the hands themselves. Copy `EndPortalPreview`: it presses real local keys,
   checks Level 15 is refused, and opens the portal both with a visible partner and after natural solo recovery.
+- **What takes them through is one voyage per opening** (`endportal/Plunge`; December 22, 2026): PULL → (space) → ARRIVE →
+  GREET, beats and paths in `PlungeGeometry`, the client's half in `client/hole/PlungeFilm`, the drawing in `setpiece/PlungeArt`.
+  Players are moved to the End once, as the portal swallows them, and held where they will land while their own client plays the
+  fall over the loading End; the server waits for every client's `PlungeSeenPayload` (or a limit), so slow loaders are waited for.
+- **On a scripted path, each client moves its own player and the server only follows.** Teleporting a player every tick jerks
+  them, and a server velocity drifts. Both sides read the same curve (`PlungeGeometry.hauled`, `flies`) from the same start tick;
+  the server puts them right only once, some ticks after they should be down. Fake players have no client, so the server moves those.
+- **A cutscene that ends in a boss fight is a stage of that fight** (`EndBattle.GREETING`, `endgame/Greeting`): the boss is already
+  the fight's own, can't be hurt, shows no bar and plays no music, and the same object goes on into the first phase. The console's
+  showing uses the same `Greeting` on a stand-in (`Greeting.standIn`), so the two can't drift apart.
+- **Real bodies on a space stage:** `SpaceStage.stage(..., bodies)` draws players with the entity renderer after the stage's solid
+  shapes, from an eye at zero. Their gesture must not turn the body too (`PlungeArt.falling`): the stage turns them.
+- **`ServerLevel.setChunkForced` loads its chunk before it returns**, so holding the End's 256 that way stopped the server for
+  seconds just as the pull began. `EndScenery.hold` forces only the middle one (a level with nobody in it ticks only while a
+  chunk is forced) and gives the rest tickets through the chunk source; `EndScenery.ahead` starts them loading while the
+  offerings are still being given.
+- **Film a creature by where its head was drawn** (`SealBody.point(CROWN)`, eased in `PlungeFilm.head`), not by a guess from its
+  position, and set the lens for each shot (`ViewportEvent.ComputeFov`): at a player's own wide view a Dragon ten blocks off is
+  small. When a close-up shows only horns, the pose is wrong, not the camera: standing, the game bends each length of the
+  Dragon's neck further down than the last, so a "bow" added to that curls its face under it (`DragonPose.BOWED`).
+- **The titles are the greeting's first beats** (`endportal/ChapterGeometry`: the lens's one path; `client/hole/ChapterTitle`).
+  Everything the Dragon does is counted from `PlungeGeometry.COMES`, so a longer title is one number. The lettering is
+  `client/effects/GroundLetters`, shared with the new world's (`VolumeTitle`): give it a picture, a spot, a way and where the
+  lens will be squarely over it. Pictures come from `tools/generate-volume-title.py`; on pale ground they need its `HAZE`.
+  On bare ground lay them `even`: draped over a step, a letter was torn in two until the lens was squarely over it.
+  The lens passes *between* people (`ChapterGeometry.lane`), over a crowd (`low`). Hung across the Dragon's head the title hid
+  the one thing it names: it hangs at its feet (`LETTERS_UNDER`), the Dragon rears up over it (`DragonPose.PROUD`), and the
+  lens looks up only once it has landed (`LIFT`), so the players' shoulders are seen on the way past.
+- **`SealGeometry.yaw` turns a dragon; `PlungeGeometry.faces` turns a player.** They are half a turn apart.
+- **A place seen through a hole is worked out per point, as a ray** (`PlungeArt.island`): the ground, each tower as a cylinder, its
+  light, from an angle. Painted flat from straight above, a ring of ten towers was a clock face.
+- **Keep a `Radiance.lamp` off your own solid shapes:** it lights whatever is in the depth buffer, so a night-dark hole drawn solid
+  comes out pale. Draw what must stay dark with the soft shapes.

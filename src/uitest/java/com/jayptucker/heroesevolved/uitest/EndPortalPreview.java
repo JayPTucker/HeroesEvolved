@@ -156,6 +156,10 @@ public final class EndPortalPreview {
             mc.options.hideGui = true; mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
             server(p -> {
                 CryoChamberService.release(p);
+                // This is about the offerings: what an open portal does to whoever stands there has its own (PlungePreview).
+                com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.PLUNGE).set(false);
+                // The End answers nobody until the story has brought them there (EndBattle.storyReady).
+                com.jayptucker.heroesevolved.story.claire.ClaireStory.storyDone(p.getServer());
                 var world = p.getServer().overworld();
                 for (int x = 8; x <= 10; x++) for (int z = 8; z <= 10; z++) world.setChunkForced(x, z, true);
                 reset(p, ModAbilities.PYROKINESIS_ID);

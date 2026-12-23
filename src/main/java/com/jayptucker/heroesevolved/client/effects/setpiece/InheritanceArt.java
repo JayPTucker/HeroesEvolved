@@ -134,15 +134,26 @@ final class InheritanceArt {
         }
     }
 
-    /** Dust off the ground, rolling out from {@code at} and thinning. */
+    /**
+     * Dust off the ground, rolling out from {@code at} and thinning. Each roll of it is several soft pieces, darker underneath
+     * and thick here and thin there: whole round clouds of it looked like lumps of glass once anything stood near them.
+     */
     static void dust(Canvas c, Vec3 at, float from, float to, float t, float life, int n, float size, float alpha, float[] tint, int seed) {
         if (!c.soft() || t >= life) return;
         if (minimal()) n /= 2;
-        var shade = Shades.smoke(c, tint, 0);
         float k = easeOut(t / life), fade = alpha * smooth(0, 1.5F, t) * (1 - smooth(life * .35F, life, t));
+        float[] low = {tint[0] * .62F, tint[1] * .6F, tint[2] * .62F};
         for (int i = 0; i < n; i++) {
             float a = TWO_PI * (i + .8F * hash(seed, i * 3)) / n, r = lerp(k, from, to) * (.8F + .4F * hash(seed, i * 3 + 1)), s = size * (.5F + .8F * k) * (.7F + .6F * hash(seed, i * 3 + 2));
-            c.cloud(at.add(cos(a) * r, s * .45 + k * .3, sin(a) * r), s, s * .7F, s, i, a + t * .02F, fade, shade);
+            Vec3 roll = at.add(cos(a) * r, s * .4 + k * .3, sin(a) * r);
+            // (Nobody has it across their eyes.)
+            float seen = fade * smooth(s * .5F, s * 2.2F, (float) roll.distanceTo(c.camera()));
+            if (seen <= .005F) continue;
+            for (int j = 0; j < 7; j++) {
+                int h = i * 11 + j;
+                float g = TWO_PI * hash(seed + 5, h) + t * .03F, q = s * .85F * (float) Math.sqrt(hash(seed + 6, h)), up = hash(seed + 7, h) - .35F;
+                c.glow(roll.add(cos(g) * q, up * s * .8, sin(g) * q), s * (.38F + .42F * hash(seed + 8, h)), mix(low, tint, Math.clamp(up * 1.3F + .45F, 0F, 1F)), seen * (.35F + .55F * hash(seed + 9, h)));
+            }
         }
     }
 

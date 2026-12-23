@@ -11,9 +11,10 @@ public final class EndClientState {
     /** Ticks since the last view arrived, for poses that run on between packets. */
     public static float since(float partial){return elapsed+partial*rate;}
     public static void accept(EndView value){
-        // Slowed, the server's whole ticks lag what is already drawn by a part of one: go on from there, never back.
+        // Slowed, the server's whole ticks lag what is already drawn by a part of one, or by a little over one when a view
+        // comes late (a fifth, five times over, is already more than 1): go on from there, never back.
         float ahead=view.stageAge()+elapsed-value.stageAge();
-        elapsed=rate<1&&value.stage()==view.stage()&&ahead>0&&ahead<1?ahead:0;view=value;stale=0;
+        elapsed=rate<1&&value.stage()==view.stage()&&ahead>0&&ahead<2?ahead:0;view=value;stale=0;
     }
     /**
      * A client tick. {@code pace} is how fast the boss's own time runs here (client/ClientMobTime.rate), so its pose stops and

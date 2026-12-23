@@ -38,7 +38,49 @@ of light. Each offering leaves a slowly turning, fading imprint above its eye.
 
 When two neighboring offerings meet, their threads cross the center. A dark membrane stretches between them, bends
 inward, and opens in a widening iris. Pale teal edges and violet depths settle into the familiar starry portal, with
-an ascending chime and the portal's opening sound. Entry is voluntary: recover before stepping in.
+an ascending chime and the portal's opening sound. Then something under it takes hold of you.
 
-Once the way back is won and Claire is free, an existing open portal stays usable. Power Level is checked when giving an offering; traveling through an opened
-portal does not charge stamina or repeat the ritual.
+## What takes you through
+
+Nobody steps into the End the first time. The moment the offerings open the ring, whatever is on the other side drags in
+**everyone in the room**: anyone within 16 blocks of the portal and 9 above or below it, whether they gave an offering or
+not. Bring what you need before you finish. It is one unbroken scene of a little over a minute, and nothing can hurt anyone in it.
+
+1. **The pull.** The portal's dark swells up over its frame and arms of it feel about the room. One finds each of you,
+   winds round you, and tugs. You lean away from it and lose, the nearest first.
+2. **The fall.** In your own eyes, you fall through space. The ring shrinks behind you with the light of the room still in
+   it, your friends turn over beside you in their own skins and armor, pieces of the End stream past, and the arms run on
+   ahead into the dark. Then the night tears open on an island, and it has you.
+3. **The breach.** Over the End's own island, the tear opens in the sky and throws each of you out of it, down onto the
+   stone and onto one knee.
+4. **The titles.** From straight above, slowly over bare end stone, and over the words **VOLUME ONE** lying on it as if
+   painted there. The picture comes down behind you as you get to your feet, goes on past your shoulders, and the Dragon
+   lands in front of you and rears up, with **CHAPTER FIVE**, *Unsealed*, at its feet. It is one move that never stops, in the lettering of the new world's
+   own opening, which carries on from it (VOLUME TWO, CHAPTER ONE).
+5. **The Dragon speaks.** It lowers its head to look at you, and says four things. Then it rears, roars and goes up, and the
+   fight is on ([the-living-seal.md](the-living-seal.md)).
+
+**Hold Sneak** to skip the fall, or to have seen enough of the titles and the Dragon. Each part ends once everybody in it has seen it or
+skipped it, so nobody is left behind and nobody lands in a fight alone. If you leave the server in the middle, you are saved
+where you stood, or on the island if you were already through.
+
+Whoever the End would turn away (below Power Level 16, no awakened power, a story not that far along) is told why and left in
+the room. Anyone who comes later walks through the open portal as in any world, and joins the fight. The way home from the End
+is to where you were standing when it took you.
+
+| When | What happens |
+| --- | --- |
+| The Dragon is already fighting, or beaten, or the fight waits at Sylar | You are dragged in and land, and nothing is said. |
+| Another scene has one of you | That player is left where they are. |
+| An admin has switched the scene off | The portal opens and waits to be walked into. |
+
+Admins can play both scenes to anyone, harmlessly and without a portal, from the console's **Cutscenes** row
+(*Dragged into the End portal* and *The Dragon speaks*), and switch either off for the server in **Cutscenes: on or off**.
+
+## Portals that were already open
+
+A world played before this version may have its End portal open already. The first time that portal is loaded, it goes dark,
+once: its eyes stay in the frame, and two offerings open it again. Anyone near is told. A portal opened by offerings since
+then stays open for good, and a world begun on this version is never touched.
+
+Power Level is checked when giving an offering; walking through an opened portal does not charge stamina or repeat the ritual.

@@ -78,6 +78,8 @@ public final class EndSky {
             case EndBattle.FALL, EndBattle.CHANGE -> HUSH;
             case EndBattle.SYLAR -> view.phase() == 1 ? SKIN : view.phase() == 2 ? WINGS : WHOLE;
             case EndBattle.VICTORY -> SKIN;
+            // The Dragon speaking, before it fights: the sky it will fight under.
+            case EndBattle.GREETING -> view.greeting() ? SEALED : null;
             default -> null;
         };
     }
