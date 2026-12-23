@@ -73,6 +73,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Power traces, travellers, growing villages, projects, tiers, homes, markets, building crews | `trace travel VillageGrowthGameTests VillageProjectGameTests VillageUpgradeGameTests VillageLifeGameTests VillageWorkGameTests` |
 | World events in multiplayer and singleplayer | `WorldEventBalanceGameTests` |
 | Villagers with the real Minecraft Comes Alive ([mca.md](mca.md)); without `-Pmca`, the same tests on vanilla spawning | `compat TravellerBodiesGameTests -- -Pmca` |
+| Four players against the Dragon and Sylar: everyone gone after, his copies, powered armor drained, the charge he takes at the reveal. One of them tries every piece of real powered armor whose mod is loaded (Mekanism, AdvancedAE, Iron Jetpacks): put their jars and the libraries they need in one folder; without them it logs what it didn't test | `EndPartyGameTests -- -Pterralith=<folder of jars>` |
 | The Company: agents, attention, investigators, convoys, raids, drones | `company` |
 | What villages remember, scars, rebuilding | `ConsequenceGameTests` |
 | Overloads (the storms) | `village/overload` |

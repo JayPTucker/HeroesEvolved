@@ -383,12 +383,13 @@ public final class Inheritance extends Duel {
 
     /** What he drew out of their suits before the fight (FreeEnergy), as what his blows are worth for it: 1 without any. */
     float supercharge = 1;
+    private int chargedAt;
 
     void supercharge(float worth) {
         if (worth <= 1) return;
         supercharge = worth;
         sylar.supercharged(true);
-        warnOnce("supercharged");
+        chargedAt = ticks;
     }
 
     /** All of it goes out of him into the ground. It is nobody's blow: it hurts no one. */
@@ -505,6 +506,8 @@ public final class Inheritance extends Duel {
         if (ticks > holdSwing) body(Swing.PROWL, 0);
         if (greed(fighters, 13, 120)) rest = Math.min(rest, 3);
         circle(near, keeps(e.phase), pace(e.phase), RUNS);
+        // (Said once what he called them has had its time in the box, which would be under it.)
+        if (supercharge > 1 && ticks - chargedAt > com.jayptucker.heroesevolved.story.dialogue.Speech.LINGER + 10) warnOnce("supercharged");
         // With their charge in him he can hardly stand still.
         if (supercharge > 1 && ticks % 2 == 0) rest--;
         if (--rest > 0) return;
@@ -626,9 +629,11 @@ public final class Inheritance extends Duel {
         if (broken > 0 || changing >= 0) return;
         breaks++;
         if (e.phase >= 2 && !undone && !dampened() && aloft < 0 && ending < 0 && past.size() >= UNDO_BACK) { startUndo(); return; }
+        boolean charged = supercharge > 1;
         down(BROKEN, 0);
         sayOnce("broken");
-        warnOnce("broken");
+        // (With their charge in him, ground() says it.)
+        if (!charged) warnOnce("broken");
     }
 
     /** Down on one knee for {@code open} ticks, whatever he was doing put away. {@code how}: 0 worn through, 1 caught, 2 chained, 3 out of breath. */

@@ -682,8 +682,9 @@ public final class EndBattleGameTests {
     @GameTest(template="rewind_empty",batch="endgame_44",timeoutTicks=400)
     public static void adminConsoleStartsControlsAndCancelsTheEndFight(GameTestHelper h){clean(h);try{
         var p=player(h,16);var entry=com.jayptucker.heroesevolved.admin.AdminEvents.describe(p.getServer(),p).stream().filter(x->x.id().equals("dragon")).findFirst().orElseThrow();
-        h.assertTrue(entry.starts().size()==13&&!entry.active(),"The End fight is listed with its thirteen controls (six for the Dragon, five for the beats after its fall, one for Peter and Claire, one for the portal's pull)");
+        h.assertTrue(entry.starts().size()==14&&!entry.active(),"The End fight is listed with its fourteen controls (six for the Dragon, six for the beats after its fall, one for Peter and Claire, one for the portal's pull)");
         h.assertTrue(entry.starts().get(com.jayptucker.heroesevolved.admin.AdminEvents.END_PLUNGE).equals("Drag in everyone near them"),"The portal's pull is where its button says");
+        h.assertTrue(entry.starts().get(EndBattle.FREE_ENERGY).equals("Skip to him draining their armor"),"The charge he takes is where its button says");
         String bring=com.jayptucker.heroesevolved.admin.AdminEvents.start(p.getServer(),p,"dragon",com.jayptucker.heroesevolved.admin.AdminEvents.END_ALLIES);
         h.assertTrue(entry.starts().get(com.jayptucker.heroesevolved.admin.AdminEvents.END_ALLIES).equals("Bring Peter and Claire")&&bring.equals("Nobody is fighting in the End now."),"Bring Peter and Claire needs a fight ("+bring+")");
         String started=com.jayptucker.heroesevolved.admin.AdminEvents.start(p.getServer(),p,"dragon",0);

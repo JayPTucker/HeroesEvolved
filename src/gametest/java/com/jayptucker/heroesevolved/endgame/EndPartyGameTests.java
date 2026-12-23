@@ -656,6 +656,19 @@ public final class EndPartyGameTests {
                 e.suits.tick();
                 h.assertTrue(fullness(worn) <= 0.001, id + " can't be filled straight back up (" + fullness(worn) + ")");
                 found.add(who + " / " + id + ":" + went);
+                if (!sylar) continue;
+                // His bolt at the reveal: the same charge drawn out evenly, a little each tick, until none is left.
+                e.suits.clear();
+                charge(worn);
+                double whole = fullness(worn), half = -1;
+                for (int left = EndGeometry.FREE_DRY - EndGeometry.FREE_BOLT; left > 0; left--) {
+                    h.assertTrue(e.suits.drawOut(p, (left - 1) / (float) left, SuitDrain.HOLDS), id + " still has some for him with " + left + " ticks to go");
+                    if (left == (EndGeometry.FREE_DRY - EndGeometry.FREE_BOLT) / 2 + 1) half = fullness(worn);
+                }
+                h.assertTrue(whole > 0.9 && Math.abs(half - whole / 2) < 0.03 && fullness(worn) <= 0, "His bolt empties " + id + " evenly (" + whole + ", " + half + ", " + fullness(worn) + ")");
+                charge(worn);
+                e.suits.tick();
+                h.assertTrue(fullness(worn) <= 0.001, id + " can't be filled straight back up after it (" + fullness(worn) + ")");
             }
         });
         for (String line : found) com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("Real powered armor: {}", line);

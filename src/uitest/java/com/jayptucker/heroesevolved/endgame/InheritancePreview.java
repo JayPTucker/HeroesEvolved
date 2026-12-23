@@ -215,6 +215,11 @@ public final class InheritancePreview {
         return new Vec3(at.x, EndGeometry.waveHeight(e.level, at.x, at.z, e.data.floor), at.z);
     }
     private static void friends(EndBattle.Encounter e, ServerPlayer p) {
+        friends(e, p, List.of(place(e, 0), place(e, 1), place(e, 2)));
+        keep(e);
+    }
+    /** The same three at {@code places}, all in charged suits (the Dragon's photographs use them too). */
+    static List<ServerPlayer> friends(EndBattle.Encounter e, ServerPlayer p, List<Vec3> places) {
         for (int i = FRIENDS.size(); i < 3; i++) {
             var q = new net.neoforged.neoforge.common.util.FakePlayer(e.level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(("friend" + i).getBytes()), List.of("Ada", "Ben", "Cam").get(i)));
             q.setGameMode(GameType.SURVIVAL);
@@ -224,19 +229,22 @@ public final class InheritancePreview {
             q.setHealth(400);
             q.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));
             q.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-            q.setPos(place(e, i));
+            q.setPos(places.get(i));
             p.connection.send(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(q)));
             e.level.addNewPlayer(q);
             FRIENDS.add(q);
         }
-        for (ServerPlayer q : FRIENDS) e.join(q);
+        for (int i = 0; i < 3; i++) { FRIENDS.get(i).setPos(places.get(i)); e.join(FRIENDS.get(i)); }
         charge = 100_000;
-        keep(e);
+        return FRIENDS;
     }
     /** Back to the last moment of what he says when he shows himself, with charged suits in front of him. */
     private static void free(EndBattle.Encounter e, Inheritance f, ServerPlayer p) {
         friends(e, p);
         CELLS.clear();
+        e.suits.clear();
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(20);
+        p.displayClientMessage(net.minecraft.network.chat.Component.empty(), true);
         FRIENDS.get(2).setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
         e.duel.end();
         e.duel = null;
@@ -247,6 +255,7 @@ public final class InheritancePreview {
         e.returning = false;
         e.lay = e.sylar.position();
         e.stageAge = EndGeometry.SYLAR_AT + 1;
+        e.updateBar();
         if (!e.toFreeEnergy()) PreviewQuiet.report("INHERIT_free: nobody is wearing a charge");
     }
     private static void keep(EndBattle.Encounter e) {
@@ -266,7 +275,7 @@ public final class InheritancePreview {
     /** What each of them has left, once anything has been taken out of it. */
     private static final java.util.Map<ItemStack, Integer> CELLS = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
     @SubscribeEvent public static void suit(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
-        if (!Boolean.getBoolean("heroes.preview.inherit")) return;
+        if (!Boolean.getBoolean("heroes.preview.inherit") && !Boolean.getBoolean("heroes.preview.seal")) return;
         event.registerItem(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM, (stack, none) -> new net.neoforged.neoforge.energy.EnergyStorage(100_000, 100_000, 100_000, CELLS.getOrDefault(stack, charge)) {
             @Override public int extractEnergy(int most, boolean pretend) { int took = super.extractEnergy(most, pretend); if (!pretend) CELLS.put(stack, energy); return took; }
         }, Items.IRON_CHESTPLATE);
