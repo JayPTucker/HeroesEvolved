@@ -20,7 +20,8 @@ import java.util.List;
  */
 public record RoadPayload(int runner, int road, int state, boolean whole, float tail, List<Road.Point> points, List<Late> images,
                           int delay, float speed, int kind, int ticks) implements CustomPacketPayload {
-    public static final int LIVE = 0, OPEN = 1, LIGHT = 2, GONE = 3;
+    /** LEFT: it stands where it was laid, and its end stays there whatever becomes of its runner. */
+    public static final int LIVE = 0, OPEN = 1, LIGHT = 2, GONE = 3, LEFT = 4;
     /** An image: how far along, how hard it runs, and whether it burns. */
     public record Late(float s, float force, boolean burning) {
         public static Late of(Road.Image i) { return new Late((float) i.s, i.force, i.burning()); }
@@ -39,7 +40,7 @@ public record RoadPayload(int runner, int road, int state, boolean whole, float 
             b.writeFloat(q.yaw()); b.writeFloat(q.phase()); b.writeByte(Math.round(q.pace() * 100) | (q.gap() ? 128 : 0)); b.writeFloat((float) q.s());
         }
         b.writeVarInt(p.images.size());
-        for (Late i : p.images) { b.writeFloat(i.s); b.writeByte(Math.round(Math.clamp(i.force, 0, 1) * 100) | (i.burning ? 128 : 0)); }
+        for (Late i : p.images) { b.writeFloat(i.s); b.writeByte(Math.round(Math.clamp(i.force, 0, Road.LADEN) * 100) | (i.burning ? 128 : 0)); }
         b.writeVarInt(p.delay); b.writeFloat(p.speed); b.writeVarInt(p.kind); b.writeVarInt(p.ticks);
     }, b -> {
         int runner = b.readVarInt(), road = b.readVarInt(), head = b.readByte(), state = head & 7;

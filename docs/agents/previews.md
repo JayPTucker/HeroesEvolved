@@ -9,7 +9,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## Running one
 
-- **The new world's powers** (`tools/new-powers-preview.init.gradle -Ppower=aurora`, or `sunborn`, `worldwalking`, `redshift`, `heavyweight`, `shade`, `overgrowth`, `entropy`; `uitest/NewPowersPreview`): every
+- **The new world's powers** (`tools/new-powers-preview.init.gradle -Ppower=aurora`, or `sunborn`, `worldwalking`, `redshift`, `heavyweight`, `shade`, `overgrowth`, `entropy`, or `together` for the reactions between the last five; `uitest/NewPowersPreview`): every
   move of one power, from the side, at noon and at night, and in first person, with foes that can really be thrown;
   `"-Pscenes=(b03|c0).*"` picks scenes, `-Ptag=name` gives a run its own folder so two runs of one power can go side by side (start the second once the first game is up: they share a generated argument file), scene `z01-crowd` reports what six fighters casting at once cost the processor and the graphics card (run it alone), and the run fails if any press is refused. Two powers can be shot at once, with a shader pack too. The game
   window still hears the real keyboard: a stray Alt while a scene held W fired a dodge into two flight shots. Shoot a
@@ -120,6 +120,14 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Press the real key to photograph a move** (`AbilityUseService.activateAssignedAction`), not its service method. What
   runs after a move (its generic gesture, sound and cost) is skipped otherwise: the radiation photographs showed new
   gestures that every player saw replaced. `RadiationPreview.press` also checks that the key really cast.
+- **A second player in a scene is a fake one** (`uitest/Mates`), and four things about it have to be done by hand. Send
+  `ClientboundPlayerInfoUpdatePacket.createPlayerInitializing` before it is added, or no client ever draws it. Override
+  `canHarmPlayer`, or it is nobody's enemy. Nothing ticks it, so it can't be the one who carries or runs: that is the real
+  player, and a road it "ran" is laid by hand (`RedshiftPreviewLink.ran`). And its gauges are never made or synced
+  (`Reserve.pool`, then `sync`), so whatever a client reads off them is missing. Each of these looked like a fault in the
+  reaction being photographed.
+- **Lay painted wear on blocks a few ticks after the blocks** (`EntropyPreviewLink.patch` at tick -8). Sent together, the
+  paint reached the client first and stayed up after its wall had fallen.
 - **Play in survival** for anything that hits a mob (see "Photographing skills" below), and give actors no AI and a lot
   of health. Actors with no AI ignore shoves, so check knockback in game tests, not previews.
 - **Creative flight stops** when a reset stands the player on the ground: start it again after every teleport into the

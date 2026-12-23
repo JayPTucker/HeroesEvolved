@@ -267,7 +267,7 @@ public final class ShadeBody {
         boolean live = live();
         if (c.soft()) {
             boolean below = ClientShade.down(c.partial) > .5F && Minecraft.getInstance().options.getCameraType().isFirstPerson();
-            if (live && !below) { dusks(c); shadows(c); loners(c); lamps(c); aiming(c); }
+            if (live && !below) { dusks(c); TogetherArt.shade(c); shadows(c); loners(c); lamps(c); aiming(c); }
             else if (live) ShadeBeneath.edges(c);
             ShadeArt.flush(c, true);
             if (live && !below) standing(c);
@@ -293,9 +293,12 @@ public final class ShadeBody {
             float hot = Math.max(ClientShade.marked(t.id, Marks.GRIPPED, p), ShadeArt.hot(t.id, p));
             Active sun = ShadeArt.sunk(e.position());
             if (sun != null) { hot = Math.max(hot, (float) (.85 * bump(sun.age(p), 14, 50, ShadeGeometry.LOW_SUN_HEAP, ShadeGeometry.LOW_SUN_HEAP + 10))); strong = Math.max(strong, .8 * hot); }
-            if (pack && hot <= .01F || strong * a <= .02 && hot <= .01F) continue;
+            ClientShade.Mark eaten = ClientShade.mark(t.id, Marks.HOLED);
+            if (eaten != null && eaten.in(p) <= .01F) eaten = null;
+            if (eaten == null && (pack && hot <= .01F || strong * a <= .02 && hot <= .01F)) continue;
             Laid l = laid(c, t, e, cast);
-            Rows rows = rows(l.polys, step(c, l.on.foot));
+            Rows rows = less(l.polys, eaten == null ? null : holes(l.long_, eaten, p), step(c, l.on.foot), 110);
+            if (eaten != null) { rot(c, l.polys, l.on, l.long_, eaten, p, a); if (pack && hot <= .01F) continue; }
             boolean lamp = t.spread > .01;
             double fades = lamp ? 15 : 60, plain = a * strong * (c.daylight > .7 ? .5 : lamp ? .72 : .5);
             if (hot > .01F) {
@@ -304,6 +307,40 @@ public final class ShadeBody {
                 fill(c, rows, l.on, INK, null, null, (u, v) -> 1 - smooth(8, 15, v), mixN(plain, .93 * a, k), 0, 0, 9);
             } else fill(c, rows, l.on, PLAIN, null, null, lamp ? (u, v) -> 1 - smooth(fades * .45, fades, v) : null, plain, 0, 0, 9);
         }
+    }
+
+    /** Moth-Eaten ({@code entropy/MothEaten}): where rot has gone through a shadow, from the feet as far as it has run. None in one it only goes by. */
+    private static List<double[]> holes(double length, ClientShade.Mark eaten, float p) {
+        if (eaten.value <= 0) return null;
+        List<double[]> out = new ArrayList<>();
+        float run = ran(eaten, p);
+        for (int i = 0; i < 11; i++) {
+            double at = .1 + .84 * (i + .5) / 11, r = (.07 + .12 * Canvas.hash(eaten.body, i)) * smooth(0, .2, run - at) * eaten.in(p) * Math.clamp(length / 2, .7, 1.6), u = (Canvas.hash(eaten.body + 3, i) - .5) * .62, v = at * length;
+            if (r < .02) continue;
+            double[] q = new double[14];
+            for (int j = 0; j < 7; j++) { double g = j * TAU / 7 + i, w = r * (.72 + .56 * Canvas.hash(eaten.body + i, j)); q[j * 2] = u + w * Math.cos(g); q[j * 2 + 1] = v + w * 1.25 * Math.sin(g); }
+            out.add(q);
+        }
+        return out.isEmpty() ? null : out;
+    }
+    private static float ran(ClientShade.Mark eaten, float p) { return Math.abs(eaten.eased(p)); }
+    /** The green front of it, with rust behind: on a friend's shadow this is all there is to see. */
+    private static void rot(Canvas c, List<double[]> polys, Lay lay, double length, ClientShade.Mark eaten, float p, double a) {
+        double at = ran(eaten, p) * length, k = eaten.in(p) * a * .9;
+        Rows rows = rows(polys, .07, 150);
+        if (at < length - .02) fill(c, rows, lay, EntropyShapes.VERD_L, EntropyShapes.RUST, (u, v) -> smooth(.06, .5, at - v), (u, v) -> bump(v + .13 * Math.sin(u * 17 + eaten.body), at - .8, at - .2, at, at + .07), k, 0, 0, .12);
+        // Round each hole it stays, a rim of rust.
+        List<double[]> holes = holes(length, eaten, p);
+        if (holes == null) return;
+        List<double[]> rims = new ArrayList<>();
+        for (double[] q : holes) {
+            double u = 0, v = 0;
+            for (int i = 0; i < q.length; i += 2) { u += q[i] * 2 / q.length; v += q[i + 1] * 2 / q.length; }
+            double[] o = new double[q.length];
+            for (int i = 0; i < q.length; i += 2) { o[i] = u + (q[i] - u) * 1.32; o[i + 1] = v + (q[i + 1] - v) * 1.32; }
+            rims.add(o);
+        }
+        fill(c, less(rims, holes, .07, 150), lay, EntropyShapes.RUST_L, .62 * eaten.in(p));
     }
 
     /** Coming down with Underhand: what they throw on the ground is an open hand, growing. */
@@ -341,7 +378,11 @@ public final class ShadeBody {
             Vec3 along = new Vec3(Math.cos(angle), 0, Math.sin(angle));
             double away = 1 - Math.clamp(h.shown - j, 0, 1);
             Fallen on = new Fallen(c, foot, along, 1 / slope, Math.min(17, cast.top * slope + 1.2 + 3 * away));
-            Rows rows = rows(cast.thrown(along, slope, j == 0 ? t.spread : 0, 17), step(c, foot));
+            List<double[]> polys = cast.thrown(along, slope, j == 0 ? t.spread : 0, 17);
+            ClientShade.Mark eaten = ClientShade.mark(t.id, Marks.HOLED);
+            boolean rots = eaten != null && eaten.in(p) > .01F;
+            double length = Math.min(17, cast.top * slope);
+            Rows rows = less(polys, rots ? holes(length, eaten, p) : null, step(c, foot), 110);
             Lay lay = away > .01 ? (u, v, o) -> on.at(u, v + 2.4 * away * away, o) : on;
             Ink ink = new Ink().a(here).w(.055).light(.75, -.65).deep((u, v) -> .1 + .6 * smooth(.6, 4, v));
             if (dist > 14) ink.cheap();
@@ -349,6 +390,7 @@ public final class ShadeBody {
             if (lit > .5) ink(c, rows, lay, ink.rim(j == 0 ? .8 : .72));
             // In the dark there is no telling one shadow from the rest of it: a hint of an edge, for the one who owns it.
             else edge(c, cast.thrown(along, slope, 0, 17), lay, here * mixN(self ? .3 : .1, .7, lit), here * mixN(.3, .9, lit), step(c, foot));
+            if (rots && j == 0) rot(c, polys, lay, length, eaten, p, here);
         }
     }
     /** Nothing but the moonlit side of a shape, and hardly any body. */

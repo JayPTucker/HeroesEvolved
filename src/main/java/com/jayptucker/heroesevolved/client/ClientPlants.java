@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client;
 
+import com.jayptucker.heroesevolved.overgrowth.Shelter;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.network.PlantPayload;
 import com.jayptucker.heroesevolved.overgrowth.GrowthGeometry;
@@ -32,7 +33,7 @@ import java.util.Map;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class ClientPlants {
     /** How long a walking plant takes to be where it was last said to be. */
-    private static final float MOVES = 6;
+    private static final float MOVES = 6, SPRINGS = 8;
 
     public static final class Plant implements Grown {
         public final int id, owner, wire, seed;
@@ -41,6 +42,9 @@ public final class ClientPlants {
         private final List<Vec3> path;
         private final double size, growth, rate;
         private final int state, on;
+        /** How old it looks from here, or -1; and since when it has looked its age again. */
+        private final float seen;
+        private long shown = -1000;
         private final long told, born;
         /** Where it was before it was last told of, and since when. */
         private Plant before;
@@ -55,7 +59,7 @@ public final class ClientPlants {
 
         Plant(PlantPayload p, long now) {
             id = p.id(); owner = p.owner(); wire = p.wire(); seed = p.seed(); kind = Kind.values()[Math.clamp(p.kind(), 0, Kind.values().length - 1)];
-            root = p.root(); dir = p.dir(); off = p.off(); path = new ArrayList<>(p.path()); size = p.size(); growth = p.growth(); rate = p.rate(); state = p.state(); on = p.on();
+            root = p.root(); dir = p.dir(); off = p.off(); path = new ArrayList<>(p.path()); size = p.size(); growth = p.growth(); rate = p.rate(); state = p.state(); on = p.on(); seen = p.seen();
             told = now; born = now - p.lived(); newest = path.size(); lengthened = now;
         }
         private long at() { return goneAt >= 0 ? goneAt : now(); }
@@ -65,7 +69,7 @@ public final class ClientPlants {
         @Override public Vec3 root() { return root(0); }
         @Override public Vec3 dir() { return dir; }
         @Override public double size() { return size; }
-        @Override public double growth() { return growth(0); }
+        @Override public double growth() { return grown(0); }
         @Override public double lived() { return lived(0); }
         @Override public int seed() { return seed; }
         @Override public List<Vec3> path() { return path(0); }
@@ -80,13 +84,23 @@ public final class ClientPlants {
         public boolean gone() { return goneAt >= 0; }
         /** Ticks since it went, or below 0. */
         public float gone(float partial) { return goneAt < 0 ? -1 : now() - goneAt + partial; }
-        public double growth(float partial) { return Math.min(GrowthGeometry.SWOLLEN, growth + rate * (at() - told + part(partial))); }
+        private double grown(float partial) { return Math.min(GrowthGeometry.SWOLLEN, growth + rate * (at() - told + part(partial))); }
+        /** How old it looks from here, which is how it is drawn: what it is made of asks {@link #growth()}. */
+        public double growth(float partial) { return seen >= 0 ? seen : grown(partial) * springs(partial); }
+        /** Its light is late: it isn't what it looks like. */
+        public boolean behind() { return seen >= 0; }
+        public float seen() { return seen; }
+        /** All of it at once, as its light catches up: 0 to 1, a little past, and back. */
+        public float springs(float partial) { float t = now() - shown + partial; return t >= SPRINGS ? 1 : (float) GrowthGeometry.back(t / SPRINGS); }
+        public boolean springing() { return now() - shown <= SPRINGS; }
         public float lived(float partial) { return at() - born + part(partial); }
         private double moved(float partial) { return before == null ? 1 : Math.clamp((at() - told + part(partial)) / MOVES, 0, 1); }
         /** It is on its way from where it last was: a hedge leaning over, a tree on its roots. */
         public boolean moving() { return moved(0) < 1; }
         @Override public int state() { return state; }
-        public Vec3 root(float partial) { double k = moved(partial); return k >= 1 ? root : before.root.lerp(root, k); }
+        /** What it stands on while somebody carries it ({@code overgrowth/GrowingOnMe}). */
+        public com.jayptucker.heroesevolved.entity.HeftEntity ball() { var level = Minecraft.getInstance().level; return is(GrowthGeometry.CARRIED) && level != null && level.getEntity((int) off.x) instanceof com.jayptucker.heroesevolved.entity.HeftEntity heft ? heft : null; }
+        public Vec3 root(float partial) { var ball = ball(); if (ball != null) return last = ball.middle(partial).add(0, ball.half(), 0); if (is(GrowthGeometry.CARRIED)) return last == null ? root : last; double k = moved(partial); return k >= 1 ? root : before.root.lerp(root, k); }
         public Vec3 dir(float partial) { double k = moved(partial); if (k >= 1) return dir; Vec3 v = before.dir.lerp(dir, k); return v.lengthSqr() < 1e-6 ? dir : v.normalize(); }
         public Vec3 off(float partial) { double k = moved(partial); return k >= 1 ? off : new Vec3(off.x, before.off.y + (off.y - before.off.y) * k, off.z); }
         public List<Vec3> path(float partial) {
@@ -114,6 +128,8 @@ public final class ClientPlants {
 
     static {
         GrowthSolids.client = () -> standing;
+        Shelter.client = () -> standing;
+        Shelter.owner = g -> g instanceof Plant plant ? plant.owner : -1;
         GrowthSolids.planter = e -> ClientReserves.get(e.getId(), "overgrowth") != null;
     }
 
@@ -137,6 +153,7 @@ public final class ClientPlants {
                 // It carries on from where it is seen to be: a walking hedge, a tree on its roots.
                 Plant from = new Plant(new PlantPayload(p.id(), 0, 0, p.kind(), 0, was.root(0), was.dir(0), 1, 0, 0, 0, 0, -1, was.off(0), was.path(0)), now);
                 plant.before = from;
+                plant.shown = was.behind() && !plant.behind() ? now : was.shown;
                 plant.last = was.last;
             }
             PLANTS.put(p.id(), plant);

@@ -1028,6 +1028,9 @@ public enum Piece {
     ENT_POWDER(26), ENT_SCRAPE(14), ENT_THROWN(30), ENT_SPLASH(20), ENT_RAIN(30), ENT_KNOCK(26), ENT_CAVE(44), ENT_SCRAP(22), ENT_SOIL(com.jayptucker.heroesevolved.entropy.EntropyGeometry.SOIL), ENT_ASHFALL(com.jayptucker.heroesevolved.entropy.EntropyGeometry.ASHFALL),
     ENT_HANDFUL(com.jayptucker.heroesevolved.entropy.EntropyGeometry.HANDFUL_SINK + com.jayptucker.heroesevolved.entropy.EntropyGeometry.HANDFUL_HOLD + 30), ENT_DRAW(26), ENT_GREY(26), ENT_GIVEN(28), ENT_WEATHER(20),
     ENT_ULT_EVERYTHING(com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_OUT + com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_STILL + com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_BACK + 24), ENT_ULT_NOTHING(com.jayptucker.heroesevolved.entropy.EntropyGeometry.NOTHING_LANDS), ENT_ULT_GOOD(com.jayptucker.heroesevolved.entropy.EntropyGeometry.GOOD_GIVES + 30),
+    // What 2.0's five newest powers do to each other (newpower/Together, drawn by TogetherArt). Seeds and scales are said where each is sent.
+    TG_WEIGHTS(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.SOFT + com.jayptucker.heroesevolved.heavyweight.WaitForIt.MOST * com.jayptucker.heroesevolved.heavyweight.WaitForIt.EVERY + 60),
+    TG_POSE(28), TG_KNEW(34), TG_LOOK(204), TG_ROOTS(36), TG_PULLED(40), TG_ROSE(40), TG_SIFT(36), TG_TREAD(34), TG_BURST(48),
     // The first time each of these wakes, charge and release in one (seed below 0: it was cut short, draw no more of it).
     SUN_WAKE(com.jayptucker.heroesevolved.sunborn.SunbornMotion.AWAKENED + 50), AURORA_WAKE(com.jayptucker.heroesevolved.aurora.AuroraMotion.AWAKENED + 56);
 

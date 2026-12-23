@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.heavyweight;
 
+import com.jayptucker.heroesevolved.overgrowth.GrowingOnMe;
 import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.entity.CarryGeometry;
 import com.jayptucker.heroesevolved.entity.HeftEntity;
@@ -41,7 +42,9 @@ public final class Load {
         /** Who or what it is; null when it is made of blocks. */
         public final Entity body;
         public final HeftEntity heft;
-        final int weight;
+        int weight;
+        /** A tree with its roots in this, or null: it is what this weighs, how far this reaches, and what is left of it on the ground. */
+        GrowingOnMe grows;
         final HeftShape shape;
         final Ground.Hole hole;
         /** A chest or a furnace, with everything in it ({@link Stored}), or null. */
@@ -56,11 +59,12 @@ public final class Load {
             since = owner.serverLevel().getGameTime();
         }
         public int weight() { return weight; }
+        public GrowingOnMe grows() { return grows; }
         public LivingEntity living() { return body instanceof LivingEntity t ? t : null; }
         public Vec3 middle() { return heft.middle(1); }
         double half() { return heft.half(); }
         /** How far from its middle it reaches out, for a hit. */
-        double reach() { return body != null ? Math.max(body.getBbWidth(), body.getBbHeight()) / 2 : Math.clamp(shape.reach(), .5, 3.2); }
+        double reach() { return grows != null ? grows.reach() : body != null ? Math.max(body.getBbWidth(), body.getBbHeight()) / 2 : Math.clamp(shape.reach(), .5, 3.2); }
         BlockState material() { return shape.empty() ? null : shape.first(); }
     }
 
@@ -108,14 +112,15 @@ public final class Load {
         State s = STATES.get(p.getUUID());
         if (s == null || s.p != p) return HeavyweightNodes.shared(p);
         int w = lifted(p) + HeavyweightNodes.shared(p);
-        return Weights.WEIGHTS.surging(p) ? 2 * Math.max(w, s.peak) : w;
+        // Wait for It: what hasn't caught up with them yet isn't on them.
+        return Weights.WEIGHTS.surging(p) ? 2 * Math.max(w, s.peak) : Math.max(0, w - WaitForIt.late(p));
     }
     public static int capacity(ServerPlayer p) { return HeavyweightUltimates.ManyHands.lent(p) && !NewPowers.wields(p, NewPowers.HEAVYWEIGHT) ? LENT : (int) Weights.WEIGHTS.capacity(p); }
     /** What a friend's hands hold while Many Hands lasts: any one thing. */
     private static final int LENT = 4;
     public static int room(ServerPlayer p) { return capacity(p) * (Weights.WEIGHTS.surging(p) ? 2 : 1) - lifted(p); }
     /** Room for one thing of {@code weight}: The Big One lets empty hands take twice what they have places for. */
-    static boolean fits(ServerPlayer p, int weight) {
+    public static boolean fits(ServerPlayer p, int weight) {
         return weight <= room(p) || HeavyweightService.has(p, "the_big_one") && empty(p) && weight <= 2 * capacity(p);
     }
     /** How long the same load has been on them. */
@@ -129,6 +134,8 @@ public final class Load {
         state(p).lightUntil = p.serverLevel().getGameTime() + LIGHT_TICKS;
         HeavyweightService.flag(p, HeavyweightService.LIGHT, true);
     }
+    /** And not a tick more of it. */
+    static void unlighten(ServerPlayer p) { State s = state(p); if (s.lightUntil > 0) s.lightUntil = p.serverLevel().getGameTime(); }
     static void peak(ServerPlayer p, boolean on) { State s = state(p); s.peak = on ? lifted(p) : 0; }
 
     /** Why {@code e} can't be picked up by {@code p}, as a language key; empty when it can't and there is nothing to say; null when it can. */
@@ -178,6 +185,27 @@ public final class Load {
         return put(p, held, from) ? held : null;
     }
 
+    /** A ball of roots with a tree on it, held overhead ({@code overgrowth/GrowingOnMe}). Null if there is no room for it. */
+    public static Held sprout(ServerPlayer p, GrowingOnMe grows, int weight, Vec3 from) {
+        if (!fits(p, weight)) return null;
+        HeftEntity heft = new HeftEntity(ModEntities.HEFT.get(), p.level());
+        HeftShape ball = HeftShape.one(net.minecraft.world.level.block.Blocks.ROOTED_DIRT.defaultBlockState());
+        heft.shape(ball);
+        Held held = new Held(p, Kind.BLOCK, null, heft, weight, ball, null, null);
+        held.grows = grows;
+        return put(p, held, from) ? held : null;
+    }
+    /** It weighs something else now. */
+    public static void weigh(Held h, int weight) {
+        if (h.weight == weight) return;
+        h.weight = weight;
+        h.heft.weigh(weight);
+        if (Weights.WEIGHTS.surging(h.owner)) { State s = state(h.owner); s.peak = Math.max(s.peak, lifted(h.owner)); }
+        changed(h.owner);
+    }
+    /** Down on one knee, and everything they held on the ground round them. */
+    public static void buckles(ServerPlayer p, int ticks) { OneMore.buckle(p, ticks, Math.max(2, lifted(p))); }
+
     /** Half the height it takes up as it is held: a person lies over a shoulder, a sheep stands on your hands. */
     static double half(Held h) {
         if (h.body == null) return h.shape.half();
@@ -212,7 +240,7 @@ public final class Load {
     /** Which seat it takes: the first friend astride, a big thing overhead, anything else a free shoulder, and then on the pile. */
     private static int seats(State s, Held h) {
         if (h.kind == Kind.FRIEND && s.held.stream().noneMatch(o -> o != h && o.heft.seat() == RIDER)) return RIDER;
-        boolean big = h.kind == Kind.SLAB || h.kind != Kind.TREE && h.weight >= 3 || h.body != null && !lies(h.body) && h.body.getBbWidth() > 1.05;
+        boolean big = h.grows != null || h.kind == Kind.SLAB || h.kind != Kind.TREE && h.weight >= 3 || h.body != null && !lies(h.body) && h.body.getBbWidth() > 1.05;
         if (!big) for (int seat : new int[]{OFF, MAIN}) if (s.held.stream().noneMatch(o -> o != h && o.heft.seat() == seat)) return seat;
         return OVER;
     }
@@ -291,6 +319,7 @@ public final class Load {
     }
     /** A thing made of blocks is no more: its hole fills in at once, a chest goes home. */
     static void spill(Held h, Vec3 at) {
+        if (h.grows != null) { h.grows.roots(at); return; }
         if (h.hole != null) h.hole.close(20);
         if (h.stored != null) Stored.back(h.owner.serverLevel(), h.stored);
         BlockState of = h.material();
@@ -304,6 +333,7 @@ public final class Load {
         ServerPlayer p = h.owner;
         ServerLevel level = p.serverLevel();
         if (h.kind != Kind.BLOCK || h.shape.empty()) return false;
+        if (h.grows != null) { if (!loose(h, true)) return false; h.grows.roots(Vec3.atBottomCenterOf(at)); h.heft.discard(); return true; }
         BlockState state = h.shape.first();
         if (!level.getBlockState(at).canBeReplaced() || !level.getEntitiesOfClass(LivingEntity.class, new AABB(at), t -> t != p && !holds(p, t)).isEmpty()) return false;
         if (h.stored != null) {

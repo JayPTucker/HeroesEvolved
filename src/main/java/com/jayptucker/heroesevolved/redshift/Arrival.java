@@ -1,5 +1,9 @@
 package com.jayptucker.heroesevolved.redshift;
 
+import com.jayptucker.heroesevolved.entropy.Stripped;
+import com.jayptucker.heroesevolved.overgrowth.BeforeYouKnowIt;
+import com.jayptucker.heroesevolved.shade.HoldThatPose;
+import com.jayptucker.heroesevolved.heavyweight.WaitForIt;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
@@ -55,6 +59,8 @@ public final class Arrival extends Casts.Cast {
     private final Map<UUID, Struck> struck = new HashMap<>();
     private final Set<UUID> pulled = new HashSet<>();
     private final Road.Loop loop;
+    /** An Entropy's hand on every image of it, or null. */
+    private final Stripped.Load printed;
     /** Ends the moment it has brought enough light to see by (Left Behind). */
     private Runnable met;
     private int home;
@@ -65,6 +71,7 @@ public final class Arrival extends Casts.Cast {
         flying = new ArrayList<>(road.images);
         most = 2 * images(RedshiftService.level(p));
         loop = kind == Kind.STOP || kind == Kind.LEFT ? road.loop() : null;
+        printed = Stripped.sets(runner);
     }
 
     /** Brings the light down the road {@code p} is on, {@code delay} ticks from now; false with no light out. */
@@ -76,6 +83,7 @@ public final class Arrival extends Casts.Cast {
     static Arrival start(ServerPlayer p, Road road, Kind kind, double weight, int delay, double v, LivingEntity foe) {
         if (road.points.size() == 1) road.step(road.runner.position().add(0, .02, 0), road.runner.yBodyRot, 0, 0, true);
         road.dark();
+        HoldThatPose.home(road);
         Arrival a = Casts.start(new Arrival(p, road, kind, weight, delay, v, foe));
         road.light(delay, v, kind.ordinal(), foe == null ? -1 : foe.getId());
         RedshiftService.sound(p, road.at(road.images.getFirst().s), RedshiftSounds.COMING, .7F, kind == Kind.LEFT ? .6F : 1);
@@ -130,19 +138,29 @@ public final class Arrival extends Casts.Cast {
         double was = go(e - 1, v), now = go(e, v), length = road.length();
         double half = kind == Kind.LEFT && has(p, "on_its_way") ? 4 : 0;
         List<LivingEntity> near = level.getEntitiesOfClass(LivingEntity.class, road.bounds().inflate(half), t -> Casts.foe(p, t));
+        Map<Road.Image, LivingEntity> stopped = stopped(near, was, now, length);
         for (LivingEntity t : near) for (Road.Image i : flying) {
             double a = i.s + was, b = Math.min(length, i.s + now);
             if (a >= length) continue;
+            LivingEntity by = stopped.get(i);
+            if (by != null && by != t) b = Math.min(b, touch(by.getBoundingBox(), a, b));
             double at = touch(t.getBoundingBox().inflate(half, 0, half), a, b);
             if (at >= 0) through(t, i, at, half);
         }
+        if (!stopped.isEmpty()) {
+            // It ends there: whoever stands behind them is safe, and none of it comes home.
+            flying.removeAll(stopped.keySet()); road.images.removeAll(stopped.keySet());
+            for (LivingEntity by : new HashSet<>(stopped.values())) WaitForIt.stopped(by, road.at(Math.max(road.tail(), road.near(by.position(), road.tail(), null) - 2)).add(0, 1, 0));
+            road.light(-e, v, kind.ordinal(), foe == null ? -1 : foe.getId());
+        }
+        BeforeYouKnowIt.light(road, flying, was, now);
         for (Road.Image i : List.copyOf(flying)) {
             double s = Math.min(length, i.s + now);
             boolean here = s >= length;
             if (kind == Kind.LEFT && road.at(s).distanceToSqr(runner.position()) < 2.6) here = true;
             if (!here) continue;
             flying.remove(i);
-            if (home++ == 0) firstHome();
+            if (home++ == 0) { firstHome(); Stripped.home(runner, false); }
             RedshiftService.sound(p, runner.position(), RedshiftSounds.HOME, flying.isEmpty() ? 1 : .45F, flying.isEmpty() ? .7F : 1 + home * .06F);
             if (i.burning) runner.extinguishFire();
             // Whoever goes back to meet their light takes it all from there: the road behind them has no light left on it.
@@ -151,6 +169,18 @@ public final class Arrival extends Casts.Cast {
         if (!flying.isEmpty() && e < 400) return true;
         road.gone();
         return false;
+    }
+    /** Images that run into a Heavyweight nothing moves on this tick, and into whom. */
+    private Map<Road.Image, LivingEntity> stopped(List<LivingEntity> near, double was, double now, double length) {
+        Map<Road.Image, LivingEntity> out = new HashMap<>();
+        for (LivingEntity t : near) if (WaitForIt.stands(t)) for (Road.Image i : flying) {
+            double a = i.s + was, b = Math.min(length, i.s + now);
+            if (a >= length) continue;
+            double at = touch(t.getBoundingBox(), a, b);
+            LivingEntity known = out.get(i);
+            if (at >= 0 && (known == null || at < touch(known.getBoundingBox(), a, b))) out.put(i, t);
+        }
+        return out;
     }
     private void firstHome() { if (met != null) { met.run(); met = null; } }
 
@@ -178,11 +208,12 @@ public final class Arrival extends Casts.Cast {
         if (s.thrown || s.at == now) return;
         s.at = now;
         if (by.burning) t.igniteForSeconds(4);
+        if (printed != null) printed.through(t, way, s.left <= 1);
         Vec3 on = Casts.centre(t);
         show(p, Piece.RS_STRUCK, on, on.add(way), Math.clamp(t.getBbWidth() * .8, .5, 1.8), t, p.getRandom().nextInt(900));
         if (--s.left <= 0) {
             s.thrown = true;
-            Casts.move(t, way.multiply(1, 0, 1).scale(.95 * Math.sqrt(weight)).add(0, .32, 0));
+            if (!WaitForIt.stands(t)) Casts.move(t, way.multiply(1, 0, 1).scale(.95 * Math.sqrt(weight)).add(0, .32, 0));
         } else Casts.move(t, way.multiply(1, 0, 1).scale(.16).add(0, t.onGround() ? .06 : 0, 0));
         RedshiftService.sound(p, on, RedshiftSounds.THROUGH, .6F, .9F + p.getRandom().nextFloat() * .2F);
     }
@@ -242,7 +273,7 @@ public final class Arrival extends Casts.Cast {
         if (!t.isAlive()) counted(p);
     }
 
-    @Override protected void end() { road.dark(); if (!flying.isEmpty()) road.gone(); }
+    @Override protected void end() { Stripped.home(runner, true); road.dark(); if (!flying.isEmpty()) road.gone(); }
 
     /** A player's own blow, that comes from where their light does: a shield turned to them doesn't stop it, one turned to the light does. */
     public static final class Light extends DamageSource {

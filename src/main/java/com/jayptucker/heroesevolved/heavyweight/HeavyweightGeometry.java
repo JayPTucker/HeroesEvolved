@@ -24,6 +24,8 @@ public final class HeavyweightGeometry {
     /** What a weight takes from a walk, from a jump's height, and from a turn; at {@link #ROOTED} nothing knocks you back. */
     public static final double WALK = .045, JUMP = .1, TURN = .045;
     public static final int ROOTED = 4;
+    /** How wide a patch of dark {@code weight} held up throws round whoever holds it, at noon too ({@code shade/Shadows}). */
+    public static double throwsDark(int weight) { return weight <= 0 ? 0 : .8 + .32 * Math.min(6, weight); }
     /** How many ticks a loaded body takes to get up to speed, for each weight. */
     public static final int START = 3;
     /** Light on Your Feet: how long, how much faster, and how much harder the push off the ground (twice as high). */

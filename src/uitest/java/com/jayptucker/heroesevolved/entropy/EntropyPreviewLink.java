@@ -27,4 +27,6 @@ public final class EntropyPreviewLink {
     public static Vec3 centre(LivingEntity t) { return Casts.centre(t); }
     /** Something with a fuse, thrown at them. */
     public static void shot(ServerPlayer p, Projectile shot, Vec3 at, Vec3 v) { shot.moveTo(at); shot.setDeltaMovement(v); p.serverLevel().addFreshEntity(shot); }
+    /** These blocks have been old for a while. */
+    public static void patch(ServerPlayer p, java.util.List<net.minecraft.core.BlockPos> cells) { var at = new java.util.HashMap<net.minecraft.core.BlockPos, Integer>(); for (var c : cells) at.put(c, 0); Surfaces.lay(p, p.position(), at, 600); }
 }

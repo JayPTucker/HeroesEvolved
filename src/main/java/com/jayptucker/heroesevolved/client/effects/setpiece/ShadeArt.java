@@ -46,7 +46,8 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.ShadeShapes.*
  * lays the ground first, then everything standing from far to near, then a veil over it all, then what shines through one.
  */
 final class ShadeArt {
-    private static final int LOW = 0, HIGH = 1, VEIL = 2, OVER = 3;
+    static final int LOW = 0, HIGH = 1;
+    private static final int VEIL = 2, OVER = 3;
     private record Laid(int layer, double far, float time, double lag, Runnable draw) {}
     private static final List<Laid> QUEUE = new ArrayList<>();
     /** What a piece was found to be about when it was first drawn: whose feet it starts from, which wall it is on. */
@@ -56,7 +57,7 @@ final class ShadeArt {
 
     private ShadeArt() {}
 
-    private static void lay(Canvas c, int layer, Vec3 at, Runnable draw) { if (c.soft()) QUEUE.add(new Laid(layer, at.distanceToSqr(c.cx, c.cy, c.cz), c.effectTime, c.lag, draw)); }
+    static void lay(Canvas c, int layer, Vec3 at, Runnable draw) { if (c.soft()) QUEUE.add(new Laid(layer, at.distanceToSqr(c.cx, c.cy, c.cz), c.effectTime, c.lag, draw)); }
     /** Draws what the pieces of this frame have left: the {@code ground} things, or everything over them. */
     static void flush(Canvas c, boolean ground) {
         if (!c.soft() || QUEUE.isEmpty()) return;

@@ -111,16 +111,23 @@ public final class Shadows {
         final Long2LongOpenHashMap lit = new Long2LongOpenHashMap();
         final Map<Entity, Long> fellAt = new WeakHashMap<>();
         final Map<Entity, Fall> falls = new WeakHashMap<>();
-        long heldAt = -1000, nearAt = -1000;
+        long heldAt = -1000, nearAt = -1000, patchedAt = -1000;
+        List<Patch> patches = List.of();
         List<Vec3> held = List.of();
         List<Near> near = List.of();
         @Nullable Level level;
     }
     /**
      * A light no block gives: the evening of the old land through a Worldwalker's seam ({@code low}: it comes in level, at any
-     * hour), or an Aurora, who glows at night.
+     * hour), or an Aurora, who glows at night, or a Redshift's late image.
      */
     public record Near(Vec3 at, boolean low) {}
+    /**
+     * Ground that is dark though the sun is on it, because of what another power has put up: a grown tree of an
+     * Overgrowth's, or whatever a Heavyweight holds. {@code by} is the plant ({@code GrowthGeometry.Grown}) or the
+     * {@code HeftEntity}; {@code owner} who put it there.
+     */
+    public record Patch(Vec3 at, double radius, Object by, int owner) { boolean covers(Vec3 p) { return Math.abs(p.y - at.y) < 3 && Math.hypot(p.x - at.x, p.z - at.z) < radius; } }
     /** Where the client keeps its own ({@code ClientShade}): this class loads on a server too. */
     public static java.util.function.Function<Level, List<Near>> clientNear = level -> List.of();
     private static final Side CLIENT = new Side();
@@ -133,7 +140,7 @@ public final class Shadows {
 
     private static Side side(Level level) {
         Side side = level.isClientSide ? CLIENT : SERVER.computeIfAbsent(level.dimension(), d -> new Side());
-        if (side.level != level) { side.lit.clear(); side.level = level; side.heldAt = side.nearAt = -1000; }
+        if (side.level != level) { side.lit.clear(); side.level = level; side.heldAt = side.nearAt = side.patchedAt = -1000; }
         else if (side.lit.size() > 24_000) side.lit.clear();
         return side;
     }
@@ -201,11 +208,35 @@ public final class Shadows {
         return false;
     }
 
+    /** The patches in {@code level}, worked out every other tick; none without a sun to stand in the way of. */
+    public static List<Patch> patches(Level level) {
+        Side side = side(level);
+        long now = level.getGameTime();
+        if (now - side.patchedAt < 2 && now >= side.patchedAt) return side.patches;
+        side.patchedAt = now;
+        if (!day(level)) return side.patches = List.of();
+        List<Patch> out = new ArrayList<>();
+        Vec3 sun = sun(level);
+        double lean = Math.min(2.5, Math.abs(sun.x) / Math.max(.1, sun.y)), way = -Math.signum(sun.x);
+        com.jayptucker.heroesevolved.overgrowth.Shelter.shade(level, (plant, at, high, wide, owner) -> out.add(new Patch(at.add(way * Math.min(8, lean * high), 0, 0), wide, plant, owner)));
+        for (Player p : level.players()) {
+            int weight = 0;
+            Entity over = null;
+            for (Entity e : p.getPassengers()) if (e instanceof com.jayptucker.heroesevolved.entity.HeftEntity heft && heft.held()) { weight += heft.weight(); over = heft; }
+            if (over != null) out.add(new Patch(p.position().add(way * Math.min(5, lean * 2), 0, 0), com.jayptucker.heroesevolved.heavyweight.HeavyweightGeometry.throwsDark(weight), over, p.getId()));
+        }
+        return side.patches = List.copyOf(out);
+    }
+    /** The patch of dark {@code point} is in, or null. */
+    public static @Nullable Patch patch(Level level, Vec3 point) { for (Patch patch : patches(level)) if (patch.covers(point)) return patch; return null; }
+
     /** Whether light falls on the ground at {@code point} (a little above it). By night the open land is dark. */
     public static boolean lit(Level level, Vec3 point) {
         Side side = side(level);
         long key = BlockPos.asLong(Mth.floor(point.x * 2), Mth.floor(point.y * 2 + .1), Mth.floor(point.z * 2)), now = level.getGameTime();
         for (Vec3 torch : held(level, side)) if (torch.distanceToSqr(point) < ShadeGeometry.HELD_LIGHT * ShadeGeometry.HELD_LIGHT && Dusk.at(level, point) == null) return true;
+        // Asked before what is remembered: what makes these moves about.
+        if (patch(level, point) != null && level.getBrightness(LightLayer.BLOCK, BlockPos.containing(point.x, point.y + .1, point.z)) < ShadeGeometry.BRIGHT) return false;
         long known = side.lit.get(key);
         if (known != 0 && Math.abs(known) > now && Math.abs(known) <= now + KEEP + 1) return known > 0;
         boolean lit = look(level, point);
@@ -235,6 +266,7 @@ public final class Shadows {
         List<Near> out = null;
         for (var seam : com.jayptucker.heroesevolved.worldwalking.Seams.in(here)) if (seam.open()) { if (out == null) out = new ArrayList<>(); out.add(new Near(seam.at(), true)); }
         if (!day(level)) for (var p : here.players()) if (NewPowers.wields(p, NewPowers.AURORA)) { if (out == null) out = new ArrayList<>(); out.add(new Near(p.position().add(0, 1.5, 0), false)); }
+        if (!day(level)) for (var road : com.jayptucker.heroesevolved.redshift.Reactions.roads(here)) for (var image : road.images) { if (out == null) out = new ArrayList<>(); out.add(new Near(road.at(image.s).add(0, 1.1, 0), false)); }
         return side.near = out == null ? List.of() : out;
     }
     /** The nearest of those that falls on {@code feet}, as a lamp, or null. An Aurora throws no shadow of her own by it. */

@@ -129,10 +129,9 @@ buckles; a dent raises a rim of real-looking ground and digs nothing; every line
 
 ## Not done
 
-- **The reactions with the sets being built beside it** wait for their classes: Redshift (an open road ends in a crater),
-  Shade (what is held overhead throws a shadow it can use), Overgrowth (a grown tree torn up whole takes root where it
-  lands), Entropy (a rotted wall goes at a push, a rotted block bursts), Mirage (two false throws beside the true one),
-  Duplication (each of them that takes an end adds its strength). All of them belong in `Throws`, `Barge` or `Load.capacity`
-  beside the three that are there: Aurora (magnetized iron homes in), Sunborn (a throw through a Sunspot lands white-hot) and
+- **The reactions with Mirage** (two false throws beside the true one) **and Duplication** (each of them that takes an end
+  adds its strength) wait for those powers, and belong in `Throws` or `Load.capacity`. The four with Redshift, Shade,
+  Overgrowth and Entropy are built: [new-powers.md](../new-powers.md), "Where the reactions between the five live". In
+  `Throws` are three more: Aurora (magnetized iron homes in), Sunborn (a throw through a Sunspot lands white-hot) and
   Worldwalking (out of a seam twice as hard).
 - The awakening is written (`HeavyweightService.awaken`) but nothing in play starts it until the crossing does.

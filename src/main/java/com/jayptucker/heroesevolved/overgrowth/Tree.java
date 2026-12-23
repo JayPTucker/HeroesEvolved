@@ -35,6 +35,8 @@ import static com.jayptucker.heroesevolved.overgrowth.OvergrowthService.*;
  * above and mends whoever is under it. Picked, the whole crop comes down on whoever is beneath, or (Timber) all of it.
  */
 public final class Tree extends Plant {
+    /** Who has it over their head, or null. */
+    GrowingOnMe grows;
     Tree(ServerPlayer p, Vec3 root, Vec3 dir, double size) {
         super(p, Kind.TREE, root, dir.multiply(1, 0, 1).lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : dir.multiply(1, 0, 1).normalize());
         this.size = size;
@@ -49,6 +51,7 @@ public final class Tree extends Plant {
     }
 
     @Override protected boolean live() {
+        if (is(CARRIED)) { if (grows != null) grows.tick(); shots(); return true; }
         if (is(LIFT) && age <= LIFT_TICKS + 1) lifts();
         else if (age <= 9) grownUnder();
         shots();
@@ -57,6 +60,8 @@ public final class Tree extends Plant {
     }
     @Override protected boolean lasts() { return super.lasts() || has(p, "evergreen") && !is(LEAN) && !is(LIFT); }
     @Override protected int stays() { return is(LIFT) || is(LEAN) ? 300 : super.stays(); }
+
+    @Override protected void let() { if (grows != null) grows.lost(); }
 
     /** What falls from above stops in the crown, and what is shot along the ground in the trunk. */
     private void shots() {
@@ -169,7 +174,7 @@ public final class Tree extends Plant {
                 sound(p, at, SoundEvents.WOOD_BREAK, 1.4F, .5F);
                 shake(p, at, 10, .25F, 6);
             }
-            default -> { if (Casts.running(p, Plan.class) != null) return false; Casts.start(new Plan(p)); }
+            default -> { if (Casts.running(p, Plan.class) != null) return false; if (!GrowingOnMe.seed(p)) Casts.start(new Plan(p)); }
         }
         return true;
     }

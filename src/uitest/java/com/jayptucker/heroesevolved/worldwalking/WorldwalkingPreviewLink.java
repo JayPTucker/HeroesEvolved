@@ -124,8 +124,11 @@ public final class WorldwalkingPreviewLink {
     }
     private static final java.util.List<ServerPlayer> OTHERS = new java.util.ArrayList<>();
     /** Another player, there only to be seen or to use a power: {@code power} is theirs. They leave when the next scene is set. */
-    private static ServerPlayer other(net.minecraft.server.level.ServerLevel level, Vec3 at, float yaw, String name, net.minecraft.resources.ResourceLocation power) {
-        var other = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), name));
+    public static ServerPlayer other(net.minecraft.server.level.ServerLevel level, Vec3 at, float yaw, String name, net.minecraft.resources.ResourceLocation power) {
+        // Nobody's foe either, unless they say so: a fake player harms no other.
+        var other = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), name)) {
+            @Override public boolean canHarmPlayer(net.minecraft.world.entity.player.Player to) { return server.isPvpAllowed() && !isAlliedTo(to); }
+        };
         // A packet sent to somebody with no line to anywhere has to go somewhere.
         try {
             var connection = other.connection.getConnection();
@@ -136,11 +139,13 @@ public final class WorldwalkingPreviewLink {
         other.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().assignDormant(power).unlock(power));
         other.moveTo(at.x, at.y, at.z, yaw, 0);
         other.setYHeadRot(yaw);
+        // Nobody's game draws a player it was never told is there.
+        for (ServerPlayer seen : level.players()) seen.connection.send(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(java.util.List.of(other)));
         level.addNewPlayer(other);
         OTHERS.add(other);
         return other;
     }
-    static void alone() {
+    public static void alone() {
         for (ServerPlayer o : OTHERS) { WorldwalkingService.forget(o); o.serverLevel().removePlayerImmediately(o, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); }
         OTHERS.clear();
     }

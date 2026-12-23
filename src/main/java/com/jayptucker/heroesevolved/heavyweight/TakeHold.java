@@ -119,6 +119,7 @@ final class TakeHold {
             Casts.start(new Pull(p, body, null, false));
             return true;
         }
+        if (com.jayptucker.heroesevolved.overgrowth.GrowingOnMe.lift(p, reach(p))) return true;
         BlockPos at = block(p, reach(p));
         if (!Ground.comesUp(p, p.serverLevel(), at, false)) { say(p, com.jayptucker.heroesevolved.village.PlayerBuilt.is(p.level(), at) ? "heavyweight.heroesevolved.built" : "heavyweight.heroesevolved.nothing"); return false; }
         if (Load.room(p) < 1 && !Load.fits(p, 1)) { full(p); return false; }
@@ -138,6 +139,7 @@ final class TakeHold {
             Casts.start(new Pull(p, body, null, true));
             return true;
         }
+        if (com.jayptucker.heroesevolved.overgrowth.GrowingOnMe.lift(p, reach(p))) return true;
         BlockPos at = block(p, reach(p));
         if (!Ground.comesUp(p, p.serverLevel(), at, true)) { say(p, "heavyweight.heroesevolved.nothing"); return false; }
         if (!Load.fits(p, Weighing.of(p.level(), p.level().getBlockState(at)))) { full(p); return false; }

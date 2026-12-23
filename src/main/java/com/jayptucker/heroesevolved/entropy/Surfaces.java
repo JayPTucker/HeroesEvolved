@@ -189,6 +189,10 @@ public final class Surfaces {
         else EntropyService.each(p, delay + 1, age -> { List<Cell> now = new ArrayList<>(); for (Cell c : take.values()) if (c.delay() == age - 1 || age == delay + 1 && c.delay() >= age - 1) now.add(c); out(p, now, life); });
         Vec3 c = Vec3.atCenterOf(take.keySet().iterator().next());
         EntropyService.sound(p, c, SoundEvents.GRAVEL_BREAK, 1.2F, .6F);
+        // Rot is good soil, once it has come down.
+        Vec3 low = take.keySet().stream().map(Vec3::atBottomCenterOf).min(java.util.Comparator.comparingDouble(v -> v.y)).orElse(c);
+        int roses = 1 + take.size() / 5;
+        EntropyService.after(p, delay + 4, () -> com.jayptucker.heroesevolved.overgrowth.ComeUpRoses.ruin(p, low.add(0, .4, 0), roses, Math.min(3, .4 + take.size() * .12)));
         return take.size();
     }
     private static void out(ServerPlayer p, Collection<Cell> cells, int life) {

@@ -54,6 +54,7 @@ public final class GuidanceGameTests {
         h.assertTrue(data.next(loaded) == GuidanceData.Hint.LOAD, "A Heavyweight's first load is explained");
         h.assertTrue(data.mark(GuidanceData.Hint.LOAD).next(loaded) == GuidanceData.Hint.ONE_MORE, "And then what full hands are for");
         h.assertTrue(data.mark(GuidanceData.Hint.LOAD).mark(GuidanceData.Hint.ONE_MORE).next(loaded) == null, "Once");
+        h.assertTrue(data.next(GuidanceData.Context.of(GuidanceData.Hint.TOGETHER)) == GuidanceData.Hint.TOGETHER, "A friend near with a power that meets yours is worth a note");
         h.assertTrue(java.util.Arrays.stream(GuidanceData.Hint.values()).mapToInt(x -> x.id).distinct().count() == GuidanceData.Hint.values().length,
                 "No two notes share a number: it is what the save remembers");
         var mover = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, false, true);

@@ -91,6 +91,8 @@ public final class HeftEntity extends Entity {
         entityData.set(SINCE, (int) level().getGameTime());
         how(seat, mode(), weight());
     }
+    /** What it weighs, once that has changed: a tree goes on growing. */
+    public void weigh(int weight) { how(seat(), mode(), weight); }
     public void mode(int mode) { how(seat(), mode, weight()); entityData.set(SINCE, (int) level().getGameTime()); }
     /** Ticks since it was taken up, moved or let go. */
     public float age(float partial) { return Math.max(0, (int) level().getGameTime() - entityData.get(SINCE) + partial); }

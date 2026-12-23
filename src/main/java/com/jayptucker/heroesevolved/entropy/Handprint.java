@@ -35,12 +35,20 @@ final class Handprint {
 
     static boolean press(ServerPlayer p, Press how) {
         return switch (how) {
-            case TAP -> lay(p, false);
+            case TAP -> Stripped.press(p) || TreadLightly.press(p) || look(p, REACH) == null && (plant(p) || MothEaten.press(p)) || lay(p, false);
             case SNEAK -> HiddenHands.touch(p) || lay(p, true);
             case AIR -> vault(p) || lay(p, false);
             case SPRINT -> { pose(p, ArmPose.ENT_TRAIL, TRAIL + 4); Casts.start(new Trail(p)); sound(p, p.position(), SoundEvents.PLAYER_ATTACK_WEAK, .6F, .7F); yield true; }
             case DODGE -> back(p);
         };
+    }
+
+    /** A foe's plant: rot takes it through ripe, and over. */
+    private static boolean plant(ServerPlayer p) {
+        if (!com.jayptucker.heroesevolved.overgrowth.ComeUpRoses.rot(p, REACH)) return false;
+        pose(p, ArmPose.ENT_PRINT, 12);
+        pay(p, 1);
+        return true;
     }
 
     private static boolean lay(ServerPlayer p, boolean quiet) {

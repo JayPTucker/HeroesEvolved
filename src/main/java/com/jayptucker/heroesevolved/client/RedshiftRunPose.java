@@ -39,7 +39,7 @@ public final class RedshiftRunPose {
     public record Stride(float k, float phase, float turn) {
         public static final Stride STILL = new Stride(0, 0, 0);
         /** How far the torso folds and the whole body tips, in radians, and banks. */
-        float fold() { return (.14F + .34F * k) * Math.min(1, k * 5); }
+        public float fold() { return (.14F + .34F * k) * Math.min(1, k * 5); }
         public float tumble() { return (.05F + .3F * k) * Math.min(1, k * 5); }
         public float roll() { return Mth.clamp(turn * 1.1F, -.85F, .85F) * k; }
     }

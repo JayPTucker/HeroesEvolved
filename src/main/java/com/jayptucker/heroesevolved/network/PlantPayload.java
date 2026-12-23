@@ -15,10 +15,14 @@ import java.util.List;
  * One plant of an Overgrowth's ({@code overgrowth/Plant}): what it is, where, how far it has grown and how fast it is
  * growing, so each client can go on growing it alone. Sent when it is planted, comes into view or changes; {@link #more}
  * lengthens a Runner by its last points, and {@link #gone} says how it went. {@code wire} is about this viewer or this
- * message, {@code state} the plant's own ({@code GrowthGeometry}).
+ * message, {@code state} the plant's own ({@code GrowthGeometry}). {@code seen} is how old it looks to this viewer, or -1 for
+ * as old as it is ({@code overgrowth/BeforeYouKnowIt}).
  */
-public record PlantPayload(int id, int wire, int owner, int kind, int seed, Vec3 root, Vec3 dir, float size, float growth, float rate, int lived, int state, int on, Vec3 off, List<Vec3> path)
+public record PlantPayload(int id, int wire, int owner, int kind, int seed, Vec3 root, Vec3 dir, float size, float growth, float rate, int lived, int state, int on, Vec3 off, List<Vec3> path, float seen)
         implements CustomPacketPayload {
+    public PlantPayload(int id, int wire, int owner, int kind, int seed, Vec3 root, Vec3 dir, float size, float growth, float rate, int lived, int state, int on, Vec3 off, List<Vec3> path) {
+        this(id, wire, owner, kind, seed, root, dir, size, growth, rate, lived, state, on, off, path, -1);
+    }
     /** It stands in this viewer's way; it is this viewer's own; it is gone; it was picked, cut down, or burnt; it is only out of sight; these points come after the ones you have. */
     public static final int FOE = 1, OURS = 2, GONE = 4, PICKED = 8, CUT = 16, BURNT = 32, QUIET = 64, MORE = 128;
     public static final Type<PlantPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "plant"));
@@ -29,7 +33,7 @@ public record PlantPayload(int id, int wire, int owner, int kind, int seed, Vec3
         if ((p.wire & GONE) != 0) return;
         if ((p.wire & MORE) == 0) {
             b.writeVarInt(p.owner); b.writeByte(p.kind); b.writeVarInt(p.seed); b.writeVec3(p.root); vec(b, p.dir); b.writeFloat(p.size); b.writeFloat(p.growth);
-            b.writeFloat(p.rate); b.writeVarInt(p.lived); b.writeVarInt(p.state); b.writeVarInt(p.on + 1); vec(b, p.off);
+            b.writeFloat(p.rate); b.writeVarInt(p.lived); b.writeVarInt(p.state); b.writeVarInt(p.on + 1); vec(b, p.off); b.writeFloat(p.seen);
         } else b.writeVec3(p.root);
         int n = Math.min(MOST, p.path.size());
         b.writeVarInt(n);
@@ -43,7 +47,8 @@ public record PlantPayload(int id, int wire, int owner, int kind, int seed, Vec3
         float size = b.readFloat(), growth = b.readFloat(), rate = b.readFloat();
         int lived = b.readVarInt(), state = b.readVarInt(), on = b.readVarInt() - 1;
         Vec3 off = vec(b);
-        return new PlantPayload(id, wire, owner, kind, seed, root, dir, size, growth, rate, lived, state, on, off, points(b, root));
+        float seen = b.readFloat();
+        return new PlantPayload(id, wire, owner, kind, seed, root, dir, size, growth, rate, lived, state, on, off, points(b, root), seen);
     });
 
     private static void vec(RegistryFriendlyByteBuf b, Vec3 v) { b.writeFloat((float) v.x); b.writeFloat((float) v.y); b.writeFloat((float) v.z); }

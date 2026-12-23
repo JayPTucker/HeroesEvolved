@@ -447,6 +447,7 @@ public final class Places {
             if (boss) amount = Math.min(amount, Math.max(20, t.getMaxHealth() * .08));
             StyleHits.hurt(t, blow(t, striker), (float) amount);
         }
+        if (p != null) com.jayptucker.heroesevolved.overgrowth.ComeUpRoses.ruin(p, t.position(), (n + 1) / 2, .7);
         if (p != null && has(p, "dominoes") && ((bits & Place.LEGS.bit()) != 0 || !t.isAlive())) fell(p, t);
         return n;
     }

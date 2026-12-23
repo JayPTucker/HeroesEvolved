@@ -12,6 +12,9 @@ import net.minecraft.world.phys.Vec3;
 public final class EntropyFixtures {
     private EntropyFixtures() {}
 
+    public static void rested(NewHero hero) { Grey.GREY.fill(hero.p); }
+    /** Old there now, by {@code hero}'s hand, without waiting for it to run. */
+    public static void old(NewHero hero, LivingEntity t, Place at) { Places.ripen(hero.p, t, at); }
     public static void stage(NewHero hero, LivingEntity foe, String move, Press how) {
         Grey.GREY.fill(hero.p);
         if (how != Press.SNEAK) return;

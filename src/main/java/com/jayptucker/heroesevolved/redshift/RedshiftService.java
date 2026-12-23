@@ -37,9 +37,9 @@ import static com.jayptucker.heroesevolved.redshift.LateImages.IMAGES;
  * key was pressed ({@link Press}). Flyby and Orbit together through a closed Starbow is {@link PastRed}.
  */
 public final class RedshiftService {
-    /** What a runner is doing for as long as it lasts, sent with their images and drawn live ({@code setpiece/RedshiftBody}). */
+    /** What a runner is doing for as long as it lasts (PRINTED: an Entropy's hand is on them and on every image; STAINED: a foe's, on the images alone), sent with their images and drawn live ({@code setpiece/RedshiftBody}). */
     public static final int RUNNING = 0, FLAT = 1, CARRYING = 2, HANGING = 3, SLOW_LIGHT = 4, LETTING_GO = 5, UNSEEN = 6, BANK_RIGHT = 7, BANK_LEFT = 8,
-            WAKING = 9, LOADED = 10, CURLED = 11, LATE = 12, EXPOSED = 13, SEEING = 14;
+            WAKING = 9, LOADED = 10, CURLED = 11, LATE = 12, EXPOSED = 13, SEEING = 14, PRINTED = 15, STAINED = 16;
 
     public enum Move {
         FLYBY("flyby"), ORBIT("orbit"), STOP("dead_stop"), WAKE("wake"), BOW("bow_shock");

@@ -39,4 +39,6 @@ public final class OvergrowthPreviewLink {
         for (Plant g : Garden.of(p)) out.append(' ').append(g.kind).append('@').append((int) g.growth);
         return out.toString();
     }
+    /** {@code runner} has just run by whatever is growing along their road. */
+    public static void passed(ServerPlayer runner) { for (var road : com.jayptucker.heroesevolved.redshift.Reactions.roads(runner.serverLevel())) if (road.runner == runner) for (double s = road.tail(); s < road.length(); s += 1) BeforeYouKnowIt.ran(runner, road, road.at(s)); }
 }

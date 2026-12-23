@@ -128,6 +128,9 @@ stays for thirty seconds, shown by a gold bar draining along its foot, and stays
 Only a menu, the hidden HUD, a scene or the note that changed time holds you (top of the screen) puts it away, and
 its time waits until it is back. Notes do not pause the game.
 There are thirty quiet seconds between notes.
+
+If you and an ally near you have two of 2.0's five newest powers, a note says your powers can meet and how to try it
+([new-power-reactions.md](new-power-reactions.md)). The first time each one happens, chat names it.
 Low-stamina advice waits until you can safely read it.
 If you fight with a style or fly, a note explains the **Movement** key: hold it (Left Alt unless you rebind it) and
 press Strafe Left, Strafe Right or Back to dodge, Barrel Roll or backflip. These used to be triple and double taps.

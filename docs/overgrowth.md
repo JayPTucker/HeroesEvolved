@@ -282,21 +282,21 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Overgrowth's element is growth. Reactions happen on their own. Aurora's, Sunborn's and Worldwalking's work now. The
-others aren't built yet: they are what each pair will do. New ideas for the pairs among Redshift, Heavyweight, Shade,
-Overgrowth and Entropy are waiting for review in [new-power-reactions.md](new-power-reactions.md).
+Overgrowth's element is growth. Reactions happen on their own. All of these work now
+but Duplication's and Mirage's, which are what those pairs will do. The five newest powers' are described in full in
+[new-power-reactions.md](new-power-reactions.md), with what they do as enemies.
 
 | With | What happens |
 | --- | --- |
 | Aurora (iron) | Burrs ride on her Lodes. Every foe a Lode cuts is planted |
 | Sunborn (light) | Everything of yours that a Sunspot touches is ripe at once |
 | Worldwalking (the between) | A vine grown into one seam comes out of every other, and takes hold there too |
-| Redshift (speed) | Seeds caught in a runner's wake come up along the whole road as a hedge |
-| Heavyweight (strength) | They can tear a grown tree up whole and swing it. Thrown, it takes root where it lands |
-| Shade (shadow) | A tree is a patch of dark at noon: Shade can step in and out of its shade |
+| Redshift (speed) | **Before You Know It.** A sprout a Redshift runs close by grows on, but foes go on seeing two seed leaves with a red edge until the light comes home, or they walk into it |
+| Heavyweight (strength) | **Growing on Me.** Plant a tree on what they are carrying, or let them pull one up. It grows as they carry it, up to four weights in blossom. Thrown, it takes root where it lands |
+| Shade (shadow) | **Pushing Up Daisies.** Whoever Shade pulls right under in your tree's shade feeds a flower. Pick it with Spring, and up they come by the roots |
 | Duplication (copies) | A copy left standing beside your plants tends them, and they ripen in half the time |
 | Mirage (illusion) | A false hedge with your real one hidden in it: foes who learn to walk through walk into thorns |
-| Entropy (decay) | Rot is good soil. Whatever of yours Entropy rots comes straight up again out of it, ripe |
+| Entropy (decay) | **Come Up Roses.** Whatever Entropy has made old and somebody breaks near you comes up as roses, ripe already. Each one bursts and breaks the next old thing. Pick one early to aim it |
 
 ## The world feeds it (never switches it off)
 

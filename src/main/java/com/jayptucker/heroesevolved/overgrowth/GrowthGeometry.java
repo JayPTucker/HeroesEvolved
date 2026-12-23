@@ -32,15 +32,17 @@ public final class GrowthGeometry {
     public enum Kind {
         BURR(true, true, 4), TENDRIL(true, true, 9), HEDGE(true, true, 18), TREE(true, true, 26), SNARE(true, true, 7), CACTUS(true, false, 12),
         POPPIES(false, false, 10), TRELLIS(false, false, 16), RUNNER(false, false, 24), LINE(true, false, 12), BOUGH(false, false, 12), HOLLOW(false, false, 40),
-        CANE(false, false, 8), REED(false, false, 6), SCARECROW(false, false, 10), FRUIT(false, false, 2), STRIDER(false, true, 40);
+        CANE(false, false, 8), REED(false, false, 6), SCARECROW(false, false, 10), FRUIT(false, false, 2), STRIDER(false, true, 40),
+        /** Over somebody Shade has pulled under ({@link PushingUpDaisies}); out of whatever Entropy has rotted ({@link ComeUpRoses}). */
+        DAISY(false, false, 4), ROSE(false, false, 3);
         public final boolean counted, blossoms;
         /** What it takes to cut a sprout of it down; twice that grown, three times ripe. */
         public final double tough;
         Kind(boolean counted, boolean blossoms, double tough) { this.counted = counted; this.blossoms = blossoms; this.tough = tough; }
     }
 
-    /** What a plant is besides its age, synced: asleep (waiting for a foe), alight, come up bare (no blossom), in the dark, twice as high, arched over, a lift, a leaning trunk, one that swells, a net, wide on a line of march. */
-    public static final int ASLEEP = 1, ALIGHT = 2, BARE = 4, DIM = 8, TALL = 16, ROOF = 32, LIFT = 64, LEAN = 128, SWELLS = 256, NET = 512, WALKS = 1024, GRAFTED = 2048;
+    /** What a plant is besides its age, synced: asleep (waiting for a foe), alight, come up bare (no blossom), in the dark, twice as high, arched over, a lift, a leaning trunk, one that swells, a net, wide on a line of march, joined to another, one whose light is late (foes see seed leaves: {@link BeforeYouKnowIt}), one a Heavyweight carries ({@link GrowingOnMe}: {@code off.x} is the {@code HeftEntity} it stands on), and one that is rotting. */
+    public static final int ASLEEP = 1, ALIGHT = 2, BARE = 4, DIM = 8, TALL = 16, ROOF = 32, LIFT = 64, LEAN = 128, SWELLS = 256, NET = 512, WALKS = 1024, GRAFTED = 2048, LATE = 4096, CARRIED = 8192, ROTS = 16384;
 
     /** Something growing, on either side of the wire. */
     public interface Grown {

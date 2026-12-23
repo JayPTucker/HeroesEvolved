@@ -99,6 +99,8 @@ public final class NewPowersPreview {
         int time = NOON, level = 12;
         String[] nodes = {};
         boolean hud;
+        ResourceLocation power = NewPowers.REDSHIFT;
+        Scene as(ResourceLocation power) { this.power = power; return this; }
         Consumer<ServerPlayer> build = p -> {};
         final TreeMap<Integer, Consumer<ServerPlayer>> acts = new TreeMap<>();
         final List<Integer> shots = new ArrayList<>();
@@ -139,7 +141,12 @@ public final class NewPowersPreview {
     private static int floor() { return across() ? 220 : -60; }
     private static ServerLevel world(ServerPlayer p) { return across() ? com.jayptucker.heroesevolved.newworld.NewWorld.world(p.getServer()) : p.getServer().overworld(); }
 
-    private static ResourceLocation power() { return ResourceLocation.fromNamespaceAndPath("heroesevolved", System.getProperty("heroes.newpowers.power", "aurora")); }
+    /** What the newest five do to each other ({@code -Ppower=together}): each scene says whose hands it is in, and brings the others. */
+    private static final boolean TOGETHER = "together".equals(System.getProperty("heroes.newpowers.power", ""));
+    private static ResourceLocation power() {
+        if (TOGETHER) return scenes == null || index < 0 || index >= scenes.size() ? NewPowers.REDSHIFT : scenes.get(index).power;
+        return ResourceLocation.fromNamespaceAndPath("heroesevolved", System.getProperty("heroes.newpowers.power", "aurora"));
+    }
 
     // ------------------------------------------------------------------ the scenes
 
@@ -1184,6 +1191,102 @@ public final class NewPowersPreview {
         BLOCKS.add(at);
     }
 
+    // ------------------------------------------------------------------ the newest five together
+
+    /** What is about to be old: laid a moment after it is built, or there is nothing there yet for the paint to be on. */
+    private static List<BlockPos> OLD = List.of();
+    private static List<Scene> together() {
+        String wake = "redshift_wake", stop = "redshift_dead_stop", hand = "shade_underhand", stay = "shade_stay_put", tree = "overgrowth_tree", hedge = "overgrowth_hedge", spring = "overgrowth_spring", print = "entropy_handprint",
+                give = "entropy_give_way", hold = "heavyweight_take_hold", hurl = "heavyweight_hurl";
+        var stone = net.minecraft.world.level.block.Blocks.STONE;
+        Lens road = Lens.still(-8, 3, 7, 0, 1, 7), near = Lens.still(-5, 2.2, 9.6, 0, 1.1, 12), ground = Lens.still(-5, 4.6, 1, .6, 0, 4.6);
+        List<Scene> s = new ArrayList<>();
+        // Wait for It: a Heavyweight with six weights, down a runner's open road.
+        for (boolean night : new boolean[]{false, true}) s.add(new Scene(night ? "a02-weights-night" : "a01-weights", Lens.still(-7, 3, 10.5, 0, 1.2, 12)).as(NewPowers.HEAVYWEIGHT).with(30).time(night ? NIGHT : NOON).set(p -> {
+            ServerPlayer r = Mates.join(p, NewPowers.REDSHIFT, anchor.add(0, 0, 13), 0, true);
+            RedshiftPreviewLink.ran(r, anchor.add(0, 0, -1.5), anchor.add(0, 0, 13));
+            HeavyweightPreviewLink.load(p, stone, stone, stone, stone, stone);
+            foe(p, 2.2, 13.4, false); foe(p, -2.4, 12, false); foe(p, 1.2, 6, false);
+        }).at(-9, p -> Mates.press(p, 0, wake)).at(4, p -> { Mates.release(p, 0, wake); Mates.one(0).setPos(anchor.add(2.6, 0, 15)); }).shoot(8, 16, 24, 32, 36, 40, 46, 56, 66, 76, 84, 96, 120));
+        // Hold That Pose: by day the images' own shadows, at night everyone else's.
+        for (int time : new int[]{NOON, 10_600, NIGHT}) s.add(new Scene("b0" + (time == NOON ? 1 : time == NIGHT ? 3 : 2) + "-pose", time == NIGHT ? Lens.still(-6, 4, 2.4, 0, .4, 7) : Lens.still(-5.5, 5, 3, .6, .2, 7)).as(NewPowers.SHADE).with(20).time(time).set(p -> {
+            ServerPlayer r = Mates.join(p, NewPowers.REDSHIFT, anchor.add(0, 0, 13), 0, true);
+            RedshiftPreviewLink.ran(r, anchor.add(0, 0, 3), anchor.add(0, 0, 13));
+            foe(p, 1.8, 3.2, false); foe(p, 1.8, 7.4, false); foe(p, 1.9, 11.4, false);
+            look(p, 0, 1, 3);
+        }).tap(hand).shoot(3, 7, 11, 14, 16, 18, 20, 22, 25, 28, 32, 40));
+        // Before You Know It: as the foe it is meant for sees it, and as a friend does.
+        s.add(new Scene("c01-knew-foe", Lens.still(-3.2, 3.2, -1.6, .2, .8, 5)).as(NewPowers.SHADE).set(p -> {
+            Mates.war(p);
+            ServerPlayer g = Mates.join(p, NewPowers.OVERGROWTH, anchor.add(6, 0, 9), 160, false), r = Mates.join(p, NewPowers.REDSHIFT, anchor.add(-6, 0, 4.4), 90, false);
+            Mates.look(g, anchor.add(0, 0, 5)); Mates.press(p, 0, hedge); Mates.release(p, 0, hedge);
+        }).at(4, p -> { RedshiftPreviewLink.ran(Mates.one(1), anchor.add(6, 0, 4.4), anchor.add(-6, 0, 4.4)); OvergrowthPreviewLink.passed(Mates.one(1)); }).at(6, p -> OvergrowthPreviewLink.age(Mates.one(0), 170))
+                .at(30, p -> { Mates.press(p, 1, stop); Mates.release(p, 1, stop); }).shoot(2, 12, 26, 34, 37, 40, 43, 47, 54));
+        s.add(new Scene("c02-knew-friend", Lens.still(-3.2, 3.2, -1.6, .2, .8, 5)).as(NewPowers.OVERGROWTH).set(p -> { Mates.join(p, NewPowers.REDSHIFT, anchor.add(-6, 0, 4.4), 90, true); look(p, 0, 0, 5); }).tap(hedge)
+                .at(8, p -> { RedshiftPreviewLink.ran(Mates.one(0), anchor.add(6, 0, 4.4), anchor.add(-6, 0, 4.4)); OvergrowthPreviewLink.passed(Mates.one(0)); }).at(10, p -> OvergrowthPreviewLink.age(p, 170))
+                .at(36, p -> { Mates.press(p, 0, stop); Mates.release(p, 0, stop); }).shoot(20, 32, 43, 47));
+        // Stripped: a hand on a runner's back, and then on every image of them.
+        for (boolean night : new boolean[]{false, true}) s.add(new Scene(night ? "d02-stripped-night" : "d01-stripped", Lens.still(-3.6, 2.7, .4, .4, .8, 7)).as(NewPowers.ENTROPY).with(20).time(night ? NIGHT : NOON).set(p -> {
+            ServerPlayer r = Mates.join(p, NewPowers.REDSHIFT, anchor.add(0, 0, 2), 0, true);
+            look(p, 0, 1.2, 2);
+            Mob one = armed(p, .4, 8); one.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET)); one.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE)); one.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
+        }).tap(print).each(8, 40, p -> RedshiftPreviewLink.tell(Mates.one(0))).at(18, p -> { ServerPlayer r = Mates.one(0); r.setPos(anchor.add(0, 0, 14)); RedshiftPreviewLink.ran(r, anchor.add(.2, 0, -7), anchor.add(0, 0, 14)); })
+                .at(40, p -> { Mates.press(p, 0, stop); Mates.release(p, 0, stop); }).shoot(8, 14, 30, 43, 46, 48, 50, 52, 54, 57, 62, 70));
+        s.add(new Scene("d03-print-back", Lens.still(-1.7, 1.7, .4, 0, 1.2, 2)).as(NewPowers.ENTROPY).with(20).set(p -> { Mates.join(p, NewPowers.REDSHIFT, anchor.add(0, 0, 2), 0, true); look(p, 0, 1.2, 2); }).tap(print).each(6, 24, p -> RedshiftPreviewLink.tell(Mates.one(0))).shoot(6, 12, 24));
+        // Look Up: the shadow under a load at noon, taken, and thrown before it.
+        for (int time : new int[]{NOON, NIGHT}) s.add(new Scene(time == NIGHT ? "e02-look-night" : "e01-look", Lens.still(-8, 5, 4, 0, .8, 5.4)).as(NewPowers.HEAVYWEIGHT).with(30).time(time).set(p -> {
+            HeavyweightPreviewLink.slab(p);
+            foe(p, 0, 10, false); foe(p, 1.6, 10.6, false); foe(p, -1.3, 9.4, false);
+            ServerPlayer q = Mates.join(p, NewPowers.SHADE, anchor.add(-3.4, 0, -1.6), -60, true);
+            Mates.look(q, anchor.add(0, 1.2, 0));
+            look(p, 0, 1, 10);
+        }).at(4, p -> { Mates.press(p, 0, stay); Mates.release(p, 0, stay); }).tap(30, hurl).shoot(0, 10, 20, 28, 34, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55, 58, 64));
+        // Growing on Me: it grows in the hands; swung, and thrown to take root.
+        s.add(new Scene("f01-growing", Lens.still(-6.5, 3.2, 3, 0, 2.6, 0)).as(NewPowers.HEAVYWEIGHT).with(30).set(p -> { HeavyweightPreviewLink.load(p, stone); Mates.look(Mates.join(p, NewPowers.OVERGROWTH, anchor.add(3, 0, -2.4), 60, true), anchor.add(0, 1.4, 0)); })
+                .at(0, p -> { Mates.press(p, 0, tree); Mates.release(p, 0, tree); }).at(14, p -> OvergrowthPreviewLink.age(Mates.one(0), 40)).at(26, p -> OvergrowthPreviewLink.age(Mates.one(0), 90)).at(40, p -> OvergrowthPreviewLink.age(Mates.one(0), 170)).walk(44, 60).shoot(4, 12, 22, 36, 43, 52, 58));
+        s.add(new Scene("f02-thrown", Lens.still(-11, 4, 5, 0, 2.4, 5)).as(NewPowers.HEAVYWEIGHT).with(30).set(p -> { HeavyweightPreviewLink.load(p, stone); Mates.look(Mates.join(p, NewPowers.OVERGROWTH, anchor.add(3, 0, -2.4), 60, true), anchor.add(0, 1.4, 0)); foe(p, 0, 9, false); foe(p, 2, 10, false); look(p, 0, 1, 9); })
+                .at(0, p -> { Mates.press(p, 0, tree); Mates.release(p, 0, tree); }).at(6, p -> OvergrowthPreviewLink.age(Mates.one(0), 170)).tap(20, hurl).shoot(18, 24, 25, 26, 27, 28, 29, 30, 31, 33, 36, 44));
+        s.add(new Scene("f03-swung", Lens.still(-9, 5, -1, 0, 1.4, 0)).as(NewPowers.HEAVYWEIGHT).with(30).set(p -> { HeavyweightPreviewLink.load(p, stone); Mates.look(Mates.join(p, NewPowers.OVERGROWTH, anchor.add(7, 0, -6), 60, true), anchor.add(0, 1.4, 0)); foe(p, 1, 3, false); foe(p, -2.6, 2, false); foe(p, 2.6, -1, false); })
+                .at(0, p -> { Mates.press(p, 0, tree); Mates.release(p, 0, tree); }).at(6, p -> OvergrowthPreviewLink.age(Mates.one(0), 170)).at(20, p -> press(p, "swung", hurl)).at(70, p -> release(p, hurl)).shoot(34, 40, 44, 48, 52, 58));
+        s.add(new Scene("f04-stolen", Lens.still(-5, 2.4, 1.6, 0, 1.6, .4)).as(NewPowers.HEAVYWEIGHT).with(30).set(p -> { Mates.war(p); ServerPlayer g = Mates.join(p, NewPowers.OVERGROWTH, anchor.add(5, 0, 5), 120, false); OvergrowthPreviewLink.tree(g, anchor.add(0, 0, 2.2)); OvergrowthPreviewLink.age(g, 80); look(p, 0, 1, 2.2); })
+                .tap(4, hold).shoot(10, 16, 24, 36, 48, 60, 70, 76, 80, 90));
+        // Tread Lightly: four weights and more, walking past what is old.
+        for (boolean night : new boolean[]{false, true}) s.add(new Scene(night ? "g02-tread-night" : "g01-tread", Lens.still(-6.5, 3.4, 3, 1.4, 1.4, 6)).as(NewPowers.HEAVYWEIGHT).with(30).time(night ? NIGHT : NOON).set(p -> {
+            HeavyweightPreviewLink.load(p, stone, stone, stone, stone, stone);
+            ServerPlayer e = Mates.join(p, NewPowers.ENTROPY, anchor.add(-3, 0, -3), -30, true);
+            List<BlockPos> old = new ArrayList<>();
+            for (int z = 4; z <= 13; z++) for (int y = 0; y < 4; y++) { block(p, 3, y, z, (y == 3 ? net.minecraft.world.level.block.Blocks.OAK_PLANKS : net.minecraft.world.level.block.Blocks.STONE_BRICKS).defaultBlockState()); old.add(BLOCKS.getLast()); }
+            OLD = old;
+            Mob one = armed(p, -1.6, 10); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(e, one);
+        }).at(-8, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.patch(Mates.one(0), OLD)).walk(24, 110).shoot(20, 40, 48, 54, 60, 66, 72, 80, 88, 96, 104));
+        s.add(new Scene("g03-burst", Lens.still(-4.5, 2.2, 3, 0, 1.6, 0)).as(NewPowers.HEAVYWEIGHT).with(30).set(p -> { Mates.war(p); HeavyweightPreviewLink.slab(p); ServerPlayer e = Mates.join(p, NewPowers.ENTROPY, anchor.add(0, 0, 2.6), 180, false); Mates.look(e, anchor.add(0, 2.8, 0)); foe(p, 2, 2, false); })
+                .at(4, p -> { Mates.press(p, 0, print); Mates.release(p, 0, print); }).at(64, p -> HeavyweightPreviewLink.blow(p, ACTORS.getFirst(), 2)).shoot(14, 30, 50, 62, 66, 68, 71, 75, 80, 90));
+        // Pushing Up Daisies.
+        for (boolean night : new boolean[]{false, true}) s.add(new Scene(night ? "h02-daisies-night" : "h01-daisies", Lens.still(-4.4, 1.9, 2.4, .2, 1, 5.4)).as(NewPowers.SHADE).with(20).time(night ? NIGHT : NOON).set(p -> {
+            ServerPlayer g = Mates.join(p, NewPowers.OVERGROWTH, anchor.add(4, 0, 4), 90, true);
+            OvergrowthPreviewLink.tree(g, anchor.add(1.6, 0, 7.4)); OvergrowthPreviewLink.age(g, 170);
+            foe(p, 0, 5.4, false); look(p, 0, 1, 5.4);
+        }).at(4, p -> press(p, "daisies", stay)).at(74, p -> release(p, stay)).at(130, p -> { Mates.look(Mates.one(0), anchor.add(0, .8, 5.4)); Mates.press(p, 0, spring); Mates.release(p, 0, spring); }).shoot(-1, 20, 50, 66, 74, 90, 110, 128, 133, 135, 137, 139, 142, 146, 152, 160));
+        // Moth-Eaten, on evening shadows.
+        s.add(new Scene("i01-moth", Lens.still(4.4, 4.6, -1.8, 4.1, 0, .9)).as(NewPowers.SHADE).with(20).time(11_300).set(p -> {
+            ServerPlayer e = Mates.join(p, NewPowers.ENTROPY, anchor.add(1.2, 0, -1.8), 0, true);
+            Mates.look(e, anchor.add(1.3, 0, 0));
+            foe(p, 2.8, .3, true); foe(p, 5.4, .9, true); foe(p, 8, .4, true);
+        }).at(4, p -> { Mates.press(p, 0, print); Mates.release(p, 0, print); }).shoot(2, 12, 18, 24, 30, 36, 44, 54, 66, 80, 100));
+        // Come Up Roses.
+        for (boolean night : new boolean[]{false, true}) s.add(new Scene(night ? "j02-roses-night" : "j01-roses", Lens.still(-4.4, 3.4, -.8, 1, .9, 6)).as(NewPowers.ENTROPY).with(20).time(night ? NIGHT : NOON).set(p -> {
+            Mates.join(p, NewPowers.OVERGROWTH, anchor.add(-3.4, 0, -1), -30, true);
+            List<BlockPos> old = new ArrayList<>();
+            for (int x = 2; x <= 6; x++) for (int y = 0; y < 3; y++) { block(p, x, y, 7, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()); old.add(BLOCKS.getLast()); }
+            OLD = old;
+            for (double[] at : new double[][]{{0, 3}, {-1.4, 5}, {1, 6}}) com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, foe(p, at[0], at[1], true));
+            look(p, 0, 1, 3);
+        }).at(-8, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.patch(p, OLD)).tap(14, give).shoot(18, 21, 24, 28, 34, 42, 46, 48, 50, 53, 57, 62, 72, 84, 96));
+        s.add(new Scene("j03-rose-close", Lens.still(-1.9, 1.3, 1.2, 0, .7, 3)).as(NewPowers.ENTROPY).with(20).set(p -> { Mates.join(p, NewPowers.OVERGROWTH, anchor.add(-4, 0, -2), -30, true); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, foe(p, 0, 3, false)); look(p, 0, 1, 3); }).tap(14, give).shoot(22, 26, 32, 40, 46, 48, 50, 53));
+        s.add(new Scene("j04-rotting-tree", Lens.still(-6, 3, 1, 0, 2, 4)).as(NewPowers.ENTROPY).with(20).set(p -> { Mates.war(p); ServerPlayer g = Mates.join(p, NewPowers.OVERGROWTH, anchor.add(4, 0, 6), 120, false); OvergrowthPreviewLink.tree(g, anchor.add(0, 0, 2.4)); OvergrowthPreviewLink.age(g, 80); look(p, 0, 1, 2.4); }).tap(6, print).shoot(4, 14, 22, 30, 38, 44, 52));
+        return s;
+    }
+
     /** Someone who stands there with no plans of their own, but can be thrown, pulled and lifted. */
     private static Mob foe(ServerPlayer p, double dx, double dz, boolean armoured) { return foe(p, EntityType.PILLAGER, dx, dz, armoured); }
     private static Mob foe(ServerPlayer p, EntityType<? extends Mob> type, double dx, double dz, boolean armoured) {
@@ -1235,7 +1338,12 @@ public final class NewPowersPreview {
         Casts.forget(p); com.jayptucker.heroesevolved.expansion.Signatures.forget(p); Soaring.stop(p, false); FightingStyles.forget(p);
         ACTORS.forEach(Entity::discard); ACTORS.clear();
         ServerLevel world = world(p);
-        if (power().equals(NewPowers.HEAVYWEIGHT)) HeavyweightPreviewLink.sweep(world, anchor);
+        if (power().equals(NewPowers.HEAVYWEIGHT) || TOGETHER) HeavyweightPreviewLink.sweep(world, anchor);
+        if (TOGETHER) {
+            Mates.leave(p);
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(power()).unlock(power()));
+            p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(power()));
+        }
         // Whatever a move took out of the world or put in it is back first, or it would come back over a later scene.
         com.jayptucker.heroesevolved.cryo.TemporaryBlocks.meltAll();
         BLOCKS.forEach(b -> world.removeBlock(b, false)); BLOCKS.clear();
@@ -1307,7 +1415,7 @@ public final class NewPowersPreview {
             });
             Pattern only = Pattern.compile(System.getProperty("heroes.newpowers.scenes", ".*"));
             int again = Integer.getInteger("heroes.newpowers.again", 1);
-            List<Scene> all = power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn()
+            List<Scene> all = TOGETHER ? together() : power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn()
                     : power().equals(NewPowers.ENTROPY) ? entropy() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : power().equals(NewPowers.SHADE) ? shade() : power().equals(NewPowers.OVERGROWTH) ? overgrowth() : worldwalking();
             if (power().equals(NewPowers.AURORA) || power().equals(NewPowers.SUNBORN)) all.add(crowd());
             scenes = all.stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();

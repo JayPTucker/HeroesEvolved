@@ -87,7 +87,10 @@ public final class HeavyweightEvents {
 
     /** A hard enough blow loosens the hands that hold a player. */
     @SubscribeEvent public static void hurt(LivingDamageEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer p) || event.getNewDamage() < LETS_GO) return;
+        if (!(event.getEntity() instanceof ServerPlayer p) || event.getNewDamage() <= 0) return;
+        WaitForIt.struck(p, event.getSource().getSourcePosition());
+        com.jayptucker.heroesevolved.entropy.TreadLightly.struck(p);
+        if (event.getNewDamage() < LETS_GO) return;
         for (Load.Held h : Load.of(p)) if (h.kind == Load.Kind.FOE && h.body instanceof ServerPlayer) { Load.drop(h); say(p, "heavyweight.heroesevolved.loosened"); }
     }
 

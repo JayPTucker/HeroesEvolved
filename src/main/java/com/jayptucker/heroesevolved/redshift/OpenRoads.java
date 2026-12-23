@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.redshift;
 
+import com.jayptucker.heroesevolved.heavyweight.WaitForIt;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.network.RoadPayload;
@@ -25,7 +26,8 @@ import static com.jayptucker.heroesevolved.redshift.RedshiftService.*;
  * through the same jumps its runner made, and let go still running. A crouch steps off. One stands per runner.
  */
 public final class OpenRoads extends Casts.Cast {
-    private static final class Rider { double s; int way = 1; LivingEntity body; }
+    /** {@code late}: a Heavyweight who is outrunning what they carry ({@code heavyweight/WaitForIt}). */
+    private static final class Rider { double s; int way = 1; LivingEntity body; WaitForIt late; }
     /** Who has just come off which road, so they aren't taken straight back. */
     private static final Map<UUID, Long> OFF = new HashMap<>();
 
@@ -61,6 +63,7 @@ public final class OpenRoads extends Casts.Cast {
             Rider r = new Rider();
             r.body = t; r.s = s; r.way = way;
             riders.put(t.getUUID(), r);
+            if (t instanceof ServerPlayer friend && friend != p) r.late = WaitForIt.on(friend, way > 0 ? road.length() - s : s - road.tail(), p);
             sound(p, t.position(), RedshiftSounds.PASS, .8F, 1.2F);
             if (t instanceof ServerPlayer friend && friend != p) say(friend, "redshift.heroesevolved.carried");
         }
@@ -71,6 +74,7 @@ public final class OpenRoads extends Casts.Cast {
             boolean done = next >= road.length() - .05 && r.way > 0 || next <= road.tail() + .05 && r.way < 0;
             if (!t.isAlive() || t.level() != level || t.isShiftKeyDown() || t.position().distanceToSqr(a) > 20 || done) {
                 riders.remove(t.getUUID());
+                if (r.late != null) r.late.off();
                 OFF.put(t.getUUID(), now + 30);
                 Vec3 out = road.way(r.s).scale(r.way);
                 StyleMotion.push(t, out.multiply(1, 0, 1).scale(.75).add(0, Math.max(.12, out.y * .8), 0));
@@ -82,6 +86,7 @@ public final class OpenRoads extends Casts.Cast {
             if (t instanceof ServerPlayer friend) { PowerCombos.glide(friend, a, b); StyleMotion.cushion(friend, 20); }
             else StyleMotion.push(t, b.subtract(t.position()));
             t.resetFallDistance();
+            if (r.late != null) r.late.ride(b, road.way(next).scale(r.way));
             r.s = next;
         }
         return age < life;

@@ -305,21 +305,21 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Heavyweight's element is strength. Reactions happen on their own, and most of them are one friend helping with a throw.
-Aurora's, Sunborn's and Worldwalking's work now. The
-others aren't built yet: they are what each pair will do. New ideas for the pairs among Redshift, Heavyweight, Shade,
-Overgrowth and Entropy are waiting for review in [new-power-reactions.md](new-power-reactions.md).
+All of these work now but Duplication's and Mirage's, which are what those pairs will do.
+The five newest powers' are described in full in
+[new-power-reactions.md](new-power-reactions.md), with what they do as enemies.
 
 | With | What happens |
 | --- | --- |
 | Aurora (iron) | A thrown iron block or anvil that Aurora has magnetized homes in |
 | Sunborn (light) | A block thrown through a Sunspot lands white-hot, and the ground under it glows |
 | Worldwalking (the between) | A foe thrown into a seam comes out of the other end twice as hard |
-| Redshift (speed) | Run down an open road and you arrive with all of your weight and all of that speed, and leave a crater |
-| Shade (shadow) | Whatever you hold overhead throws a great shadow, at noon too, and all of it is Shade's to use |
+| Redshift (speed) | **Wait for It.** Carry something down an open road and you weigh nothing on it. A second after you stop your weight catches up, one slab at a time, through everybody on the road. Until it does, anything knocks you over |
+| Shade (shadow) | **Look Up.** Whatever you hold overhead throws a great shadow, at noon too. Shade takes hold of it, and when you throw, the shadow lands first and holds whoever is in it |
 | Duplication (copies) | Each of them that takes an end adds its strength, so together you lift more |
 | Mirage (illusion) | What you throw leaves with two false ones beside it, and nobody can tell which has the weight |
-| Overgrowth (growth) | A grown tree can be torn up whole and swung. Thrown, it takes root where it lands |
-| Entropy (decay) | A rotted wall goes over at a push, and a rotted block bursts when it hits |
+| Overgrowth (growth) | **Growing on Me.** A tree goes on growing while you carry it, and weighs up to four in blossom. Swing it. Thrown, it takes root where it lands. An enemy's tree won't be stolen |
+| Entropy (decay) | **Tread Lightly.** With four weights or more on you, every step you take breaks whatever Entropy has made old around you |
 
 ## The world feeds it (never switches it off)
 

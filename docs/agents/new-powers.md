@@ -35,6 +35,31 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | `Soaring` | Getting around on a double tap of Jump: Field Surf and Sunflight are two `Kind`s of one ride |
 | `Techniques` | Hidden techniques, found by doing and kept with the power's move counts |
 
+| `Together` | What the reactions between the five newest powers share: the nearest friend with a power, and telling both players the first time (`found`). See the next section |
+
+## Where the reactions between the five live
+
+Player's page: [new-power-reactions.md](../new-power-reactions.md). Each lives with the power whose insides it uses most
+and is **called from that power's own moves**: nothing looks for them on a timer. All ten are drawn by
+`client/effects/setpiece/TogetherArt` (pieces `TG_*`), tested by the four `*TogetherGameTests`, and photographed with
+`-Ppower=together`.
+
+| Reaction | Class | Who calls it |
+| --- | --- | --- |
+| Wait for It | `heavyweight/WaitForIt` | `redshift/OpenRoads` as it carries a Heavyweight |
+| Hold That Pose | `shade/HoldThatPose` | `shade/Underhand` |
+| Before You Know It | `overgrowth/BeforeYouKnowIt` | `redshift/Run` (running by) and `redshift/Arrival` (the light coming home); `Plant.payload` asks it how old a plant looks to each viewer |
+| Stripped | `entropy/Stripped` | `entropy/Handprint`, then `redshift/Arrival` |
+| Look Up | `shade/LookUp` | `shade/StayPut`, then `heavyweight/Throws` |
+| Growing on Me | `overgrowth/GrowingOnMe` | `overgrowth/Tree` and `heavyweight/TakeHold`; `Load.Held.grows` is the tree on a load |
+| Tread Lightly | `entropy/TreadLightly` | `heavyweight/Burden` on each footfall |
+| Pushing Up Daisies | `overgrowth/PushingUpDaisies` | `shade/StayPut`; `Shelter` says whose tree a place is under |
+| Moth-Eaten | `entropy/MothEaten` | `entropy/Handprint`; `Marks.HOLED` tells clients whose shadow has holes |
+| Come Up Roses | `overgrowth/ComeUpRoses` | whatever breaks an old thing (`entropy/Places`, `Surfaces`); a rose knocks through `entropy/Ruin` |
+
+A sixth power joins by adding its class beside these, its id to `Together.ALL` and its power to `Together.POWERS` (which
+the field note asks).
+
 Evolutions are a pair of nodes with `rival` naming each other; learning one locks the other until a respec. A node with
 `power_level` opens at that exact Level instead of at its tier's.
 
@@ -73,6 +98,15 @@ another. Locked skills stay unnamed, as in every tree. Photograph it with `tools
   (`redshift/Bank.seen`).
 - **A summoned fake player is not a friend.** `Casts.friends` finds players in the world, so a test needs a real one
   (`NewHero(…, real = true, …)`) on the same team.
+
+- **Ask for the shade in both lights.** A tree's shade was found through `Shadows.patch`, which only exists while the sun is
+  up, so a daisy never grew at night. A question about a place needs its night answer too (`Shelter.over`), and a test at
+  both hours.
+- **What is muted must be muted before it is sent.** `Canvas.v` wrote each vertex and then asked whether it was only being
+  recorded, so a plant rebuilt while it was carried was drawn twice: once where it was, once upright. It went unseen for as
+  long as recorded things stood still.
+- **What sits on a body follows its pose, not its feet.** A print drawn at chest height floated behind a runner who leans.
+  `TogetherArt.print` takes the same `Stride` the body is posed with and turns with its fold, tip and bank.
 
 ## Checking
 

@@ -63,10 +63,11 @@ public final class Garden {
     public static List<Plant> of(ServerPlayer p) { List<Plant> out = new ArrayList<>(); for (Plant g : ALL) if (g.p == p && !g.isGone()) out.add(g); return out; }
     /** Those that can be picked: everything rooted that isn't only a way across, a shelter or a fruit. */
     static List<Plant> crop(ServerPlayer p) {
-        return of(p).stream().filter(g -> g.kind.counted || g.kind == Kind.POPPIES || g.kind == Kind.RUNNER && g.is(GrowthGeometry.TALL)).toList();
+        return of(p).stream().filter(g -> g.kind.counted || g.kind == Kind.POPPIES || g.kind == Kind.DAISY || g.kind == Kind.ROSE || g.kind == Kind.RUNNER && g.is(GrowthGeometry.TALL)).toList();
     }
     static List<Plant> near(Level level, Vec3 at, double radius) { List<Plant> out = new ArrayList<>(); for (Plant g : ALL) if (!g.isGone() && g.level == level && g.distance(at) <= radius) out.add(g); return out; }
     public static boolean any() { return !ALL.isEmpty(); }
+    static List<Plant> all() { return List.copyOf(ALL); }
     /** What in this level a body can stand on or walk into. */
     static Collection<Grown> solids(Level level) { return SOLID.getOrDefault(level, List.of()); }
     static boolean ripening(ServerPlayer p) { for (Plant g : ALL) if (g.p == p && !g.isGone() && g.blossoming()) return true; return false; }
@@ -112,6 +113,7 @@ public final class Garden {
         ALL.add(g);
         SOLID.computeIfAbsent(g.level, l -> new ArrayList<>()).add(g);
         Casts.start(g);
+        BeforeYouKnowIt.planted(g);
         watch(g);
         sound(p, g.root, SoundEvents.ROOTED_DIRT_PLACE, .6F, 1.3F);
         for (int s = 1; s <= g.stage(); s++) { g.aged(s); aged(g, s); }
@@ -135,6 +137,7 @@ public final class Garden {
         ServerPlayer p = g.p;
         Vec3 at = g.heart();
         if (!g.kind.blossoms && g.kind != Kind.CACTUS) return;
+        if (g.late != null) { if (stage == 2) { BARK.sync(p, true); Regrowth.round(p, g.root, 4.5); Finds.bees(g); } return; }
         if (stage == 1) { sound(p, at, SoundEvents.AZALEA_LEAVES_PLACE, .7F, 1.1F); sound(p, at, SoundEvents.WOOD_PLACE, .35F, 1.5F); return; }
         if (!g.blossoming()) return;
         sound(p, at, SoundEvents.SPORE_BLOSSOM_PLACE, 1, 1.2F);

@@ -45,6 +45,8 @@ public final class HeavyFixture {
         return hero;
     }
 
+    /** On their knees under more than they can carry. */
+    public static boolean down(NewHero hero) { return com.jayptucker.heroesevolved.newpower.Casts.running(hero.p, OneMore.Buckled.class) != null; }
     /** A block of {@code what} up on the shoulder. */
     public static Load.Held load(ServerPlayer p, BlockState what) { return Load.take(p, Load.Kind.BLOCK, HeftShape.one(what), Weighing.of(p.level(), what), p.position().add(0, 1, 1), null, null); }
 

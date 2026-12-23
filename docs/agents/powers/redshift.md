@@ -23,7 +23,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 | The other skills | `RedshiftNodes`, `RedshiftSkills`, `LongExposure`, `LongWayRound` |
 | Supers | `RedshiftUltimates` |
 | The three passes, Late, the counter | `PassingStyle` |
-| What Aurora's rail, Sunborn's shot and Worldwalking's seam do with it | `Reactions`, asked from their code |
+| What Aurora's rail, Sunborn's shot and Worldwalking's seam do with it; its roads and images for Shade, Overgrowth and Entropy | `Reactions`, asked from their code |
 | Every reach and tick both sides read | `RedshiftGeometry` |
 
 ## One road
@@ -133,5 +133,6 @@ everyone near Slow Light sees the red, the wall ride's length (1 to 4 seconds), 
 ## Not done
 
 - The awakening waits for the crossing, like the other new powers'.
-- The reactions with powers that aren't on this branch: Heavyweight, Shade, Duplication, Mirage, Overgrowth and Entropy.
+- The reactions with Duplication and Mirage, which aren't built. The four with Heavyweight, Shade, Overgrowth and Entropy
+  are: [new-powers.md](../new-powers.md), "Where the reactions between the five live".
 - "The flare's last days: your images shove as well as strike" waits for the flare's own days to be readable from a power.

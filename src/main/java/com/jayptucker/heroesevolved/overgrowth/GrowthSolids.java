@@ -82,6 +82,7 @@ public final class GrowthSolids {
                 for (Vec3 at : GrowthGeometry.fine(g.path(), .6)) out.accept(post(at, GrowthGeometry.HEDGE_THICK, -.3, high));
             }
             case TREE -> {
+                if (g.is(GrowthGeometry.CARRIED)) return;
                 double high = GrowthGeometry.tree(g.growth(), g.lived(), g.size(), g.is(GrowthGeometry.LIFT)), r = GrowthGeometry.trunk(g.growth(), g.size());
                 if (g.is(GrowthGeometry.LEAN)) {
                     double k = GrowthGeometry.ease(g.lived() / 12);

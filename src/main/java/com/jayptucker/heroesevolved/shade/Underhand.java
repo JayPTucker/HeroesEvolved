@@ -37,6 +37,7 @@ public final class Underhand {
         LivingEntity foe = how == Press.DODGE ? Press.evaded(p) : null;
         if (foe == null) foe = aimed(p, DARK);
         if (foe == null) {
+            if (HoldThatPose.press(p)) return true;
             Vec3 at = aimedGround(p, 12);
             show(p, Piece.SHADE_SHORT, Shadows.fall(p).foot(), Shadows.toward(p, at, level(p), stretch(p), weight(p), 12).end(), 1, p);
             say(p, "shade.heroesevolved.nobody");
@@ -139,6 +140,7 @@ public final class Underhand {
             Vec3 at = Double.isNaN(g) ? back : new Vec3(back.x, g, back.z);
             pose(p, ArmPose.SHADE_SNAP, 10);
             show(p, Piece.SHADE_RISE, at, foe.position(), waited, foe);
+            HoldThatPose.touched(p, foe.position(), damage(p, 5) * bare, foe);
             Casts.start(later(p, RISE, () -> {
                 if (!foe.isAlive() || foe.level() != level) return;
                 double hit = damage(p, 5) * bare * waited;
@@ -196,7 +198,7 @@ public final class Underhand {
         }
     }
     /** Whether one shadow lies on another. In the dark they are all the same one, within reason. */
-    static boolean touch(net.minecraft.world.level.Level level, Shadows.Fall a, Shadows.Fall b) {
+    public static boolean touch(net.minecraft.world.level.Level level, Shadows.Fall a, Shadows.Fall b) {
         if (!a.lies() && !b.lies()) return a.foot().distanceTo(b.foot()) < 5;
         // By moonlight they lie apart, but the ground between is as dark as they are.
         if (a.foot().distanceTo(b.foot()) < 5 && Shadows.walk(level, a.foot(), b.foot(), 1, 1, 8).lit() <= .8) return true;

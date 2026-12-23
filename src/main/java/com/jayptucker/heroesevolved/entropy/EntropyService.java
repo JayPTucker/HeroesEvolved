@@ -182,6 +182,7 @@ public final class EntropyService {
         HiddenHands.tick(server);
         Dust.tick(server);
         Spoils.tick(server);
+        Stripped.tick(); TreadLightly.tick();
     }
 
     /** The awakening: whoever was swinging at them. The blade first, and then whatever else they had on. */
@@ -198,13 +199,13 @@ public final class EntropyService {
 
     public static void forget(ServerPlayer p) {
         FLAGS.remove(p.getUUID());
-        Places.forget(p); Surfaces.forget(p); Remains.forget(p); EntropyNodes.forget(p); GettingAround.forget(p); HiddenHands.forget(p); Dust.forget(p); Spoils.forget(p);
+        Places.forget(p); Surfaces.forget(p); Remains.forget(p); EntropyNodes.forget(p); GettingAround.forget(p); HiddenHands.forget(p); Dust.forget(p); Spoils.forget(p); Stripped.forget(p); TreadLightly.forget(p); MothEaten.forget(p);
         OpenHandStyle.STYLE.forget(p);
         Grey.GREY.forget(p);
     }
 
     public static void clear() {
-        FLAGS.clear(); Places.clear(); Surfaces.clear(); Remains.clear(); EntropyNodes.clear(); GettingAround.clear(); HiddenHands.clear(); Dust.clear(); Spoils.clear();
+        FLAGS.clear(); Places.clear(); Surfaces.clear(); Remains.clear(); EntropyNodes.clear(); GettingAround.clear(); HiddenHands.clear(); Dust.clear(); Spoils.clear(); Stripped.clear(); TreadLightly.clear(); MothEaten.clear();
         Grey.GREY.clear();
     }
 }

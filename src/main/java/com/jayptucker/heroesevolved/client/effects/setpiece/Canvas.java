@@ -87,9 +87,9 @@ public final class Canvas {
     // ------------------------------------------------------------------
 
     void v(double x, double y, double z, float r, float g, float b, float a) {
+        if (recording != null) { recording.add(x, y, z, r, g, b, a); if (muted) return; }
         // Straight in: m is always the identity, and addVertex(Matrix4f, ...) allocates a Vector3f per vertex to multiply by it.
         out.addVertex((float) (x - cx), (float) (y - cy), (float) (z - cz)).setColor(r, g, b, Math.min(1, Math.max(0, a)));
-        if (recording != null) { recording.add(x, y, z, r, g, b, a); if (muted) return; }
     }
 
     /**

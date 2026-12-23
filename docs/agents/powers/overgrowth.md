@@ -112,16 +112,16 @@ it went) and **the pick** (both hands close and pull up to the chest).
 Working now: **Aurora** (burrs ride on her Lodes: `aurora/LodeVolley`), **Sunborn** (a Sunspot ripens every plant it
 touches: `sunborn/Sunspot`) and **Worldwalking** (a vine into a seam comes out of the others: `Finds`).
 
-Waiting, because those powers aren't on this branch. Each is one call beside the ones above:
+With **Redshift, Heavyweight, Shade and Entropy** too: [new-powers.md](../new-powers.md), "Where the reactions between the
+five live". A carried tree is the same `Tree` with `CARRIED` set and its root on the `HeftEntity` under it, on both sides, so
+nothing is sent while it moves. A `Daisy` and a `Rose` are plants that don't count toward how many you may have.
+
+Waiting, because those powers aren't built. Each is one call beside the ones above:
 
 | Power | What to add |
 | --- | --- |
-| Redshift | Seeds caught in a runner's wake come up along the road as a hedge: `Hedge` with the wake's points as its path |
-| Heavyweight | A grown `Tree` torn up and swung; thrown, planted again where it lands |
-| Shade | A `Tree`'s shade is a patch of dark at noon: Shade's own question "is this dark" asks `Garden.near` |
 | Duplication | A copy beside a plant tends it: `Plant.tended`, so `rate` doubles |
 | Mirage | A false hedge over a real one: its art asks `ClientPlants` for the path |
-| Entropy | Rot on a plant ends it and plants it again, ripe |
 
 ## Defaults waiting for the user
 
@@ -145,4 +145,4 @@ The design page's eight questions were built as it suggested; they are listed on
 
 - The awakening is written but nothing in play starts it until the crossing does; the story parts of the page wait for 2.0's
   story.
-- The six reactions above.
+- The two reactions above, with Duplication and Mirage.

@@ -20,11 +20,11 @@ public record GuidanceData(boolean enabled, long seen) {
         SEAMS(12, null), WHOLE_SWORD(13, null),
         /** The new world's other powers', each when its moment first comes ({@link Context#own}): Redshift's late images, which way
          *  a Shade's shadow falls, the first thing an Entropy made old, an Overgrowth's plant in blossom, what a Heavyweight's
-         *  load does, and One More with every place full. */
-        LATE_LIGHT(14, null), SHADOWS(15, null), OLD_THINGS(16, null), RIPE(17, null), LOAD(18, null), ONE_MORE(19, null);
+         *  load does, One More with every place full, and a friend near with another of these powers ({@code newpower/Together}). */
+        LATE_LIGHT(14, null), SHADOWS(15, null), OLD_THINGS(16, null), RIPE(17, null), LOAD(18, null), ONE_MORE(19, null), TOGETHER(20, null);
 
         /** The new powers' own notes, in the order they are given. */
-        private static final java.util.List<Hint> OWN = java.util.List.of(LATE_LIGHT, SHADOWS, OLD_THINGS, RIPE, LOAD, ONE_MORE);
+        private static final java.util.List<Hint> OWN = java.util.List.of(LATE_LIGHT, SHADOWS, OLD_THINGS, RIPE, LOAD, ONE_MORE, TOGETHER);
 
         public final int id;
         /** The chapter the note belongs to, or null when the book has none: a village's call is the world after the

@@ -116,7 +116,7 @@ Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), 
 [formula.md](docs/formula.md), [relics.md](docs/relics.md), [projectile-ranges.md](docs/projectile-ranges.md) (how far ranged attacks reach),
 [a-future-unwritten.md](docs/a-future-unwritten.md) (an older expansion's techniques, still playable). Decided but not
 built yet: [todo.md](docs/todo.md); take a line off when you build it. Planned for 2.0:
-[2.0-plan.md](docs/2.0-plan.md), [new-power-reactions.md](docs/new-power-reactions.md) (for review).
+[2.0-plan.md](docs/2.0-plan.md), [new-power-reactions.md](docs/new-power-reactions.md) (built).
 
 ## Pyrokinesis is the bar for movement and fighting
 

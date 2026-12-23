@@ -59,6 +59,7 @@ public final class ClientShade {
             List<Shadows.Near> out = null;
             for (ClientSeams.Seam seam : ClientSeams.all()) if (!seam.shut() && seam.age(0) > 2) { if (out == null) out = new ArrayList<>(); out.add(new Shadows.Near(seam.at(1), true)); }
             if (!Shadows.day(level)) for (var p : level.players()) if (ClientReserves.get(p.getId(), "aurora") != null) { if (out == null) out = new ArrayList<>(); out.add(new Shadows.Near(p.position().add(0, 1.5, 0), false)); }
+            if (!Shadows.day(level)) for (ClientRoads.Strand road : ClientRoads.all()) if (!road.lit() && !road.open) for (ClientRoads.Mark image : road.images) if (image.left(0) < 0) { if (out == null) out = new ArrayList<>(); out.add(new Shadows.Near(road.at(image.s).add(0, 1.1, 0), false)); }
             return out == null ? List.of() : out;
         };
     }
@@ -76,13 +77,17 @@ public final class ClientShade {
         public Vec3 at, shown, was;
         /** Which way it has been going, level: for a shadow that runs about by itself. */
         public Vec3 heading = Vec3.ZERO;
-        private float in, inBefore;
+        private float in, inBefore, eased, easedBefore;
+        /** {@link #value}, gone toward a tick at a time instead of jumped to. */
+        public float eased(float partial) { return Mth.lerp(partial, easedBefore, eased); }
         Mark(int body, Marks what, long now, Vec3 at) { this.body = body; this.what = what; since = now; this.at = shown = was = at; }
         /** 0 to 1, in and out. */
         public float in(float partial) { return Mth.lerp(partial, inBefore, in); }
         public Vec3 at(float partial) { return was.lerp(shown, partial); }
         private boolean tick(long now) {
             inBefore = in;
+            easedBefore = eased;
+            eased += (value - eased) * .4F;
             in = Math.clamp(in + (now <= until ? 1F / 5 : -1F / FADES), 0, 1);
             was = shown;
             shown = shown.distanceToSqr(at) > 100 ? at : shown.lerp(at, .45);

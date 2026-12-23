@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.redshift;
 
+import com.jayptucker.heroesevolved.overgrowth.BeforeYouKnowIt;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.PowerBalance;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
@@ -81,6 +82,9 @@ public final class Run {
     }
     /** The road they are on now, or null for somebody who has never run. */
     static Road road(ServerPlayer p) { Runner r = RUNNERS.get(p.getUUID()); return r != null && r.p == p ? r.road : null; }
+    /** Its images don't start for home yet. */
+    static java.util.List<Road> roads() { return RUNNERS.isEmpty() ? java.util.List.of() : RUNNERS.values().stream().map(r -> r.road).filter(java.util.Objects::nonNull).toList(); }
+    static void linger(ServerPlayer p) { Runner r = RUNNERS.get(p.getUUID()); if (r != null && r.p == p) r.quiet = Math.min(r.quiet, COASTS + 1); }
     static int out(ServerPlayer p) { Road road = road(p); return road == null ? 0 : road.images.size(); }
     /** How near flat out they are, 0 to 1. */
     static double share(ServerPlayer p) { Runner r = of(p); double top = top(level(p)); return Math.clamp((r.pace - 1) / (top - 1), 0, 1); }
@@ -117,6 +121,7 @@ public final class Run {
             r.road.step(pass.path.at(s), RedshiftGeometry.yaw(way), (float) r.phase, 1, false);
             if (way.lengthSqr() > 0) r.way = way;
             if (r.road.length() - r.imageAt >= spacing(pass.p)) leave(pass.p);
+            BeforeYouKnowIt.ran(pass.p, r.road, r.road.end());
         }
         r.last = pass.path.at(b);
         r.catching = 6;
@@ -127,6 +132,7 @@ public final class Run {
         Runner r = of(p);
         r.last = at; r.way = way; r.catching = 6; r.quiet = 0; r.still = 0;
         r.laid = Reserve.now(p) + 1;
+        BeforeYouKnowIt.ran(p, r.road, at);
     }
     private static double spacing(ServerPlayer p) { return IMAGES.surging(p) ? SPACING * 2 : SPACING; }
     private static void start(Runner r, Vec3 at) {
@@ -276,6 +282,7 @@ public final class Run {
         float yaw = flat > .05 ? RedshiftGeometry.yaw(moved) : p.yBodyRot;
         road.step(at, yaw, (float) r.phase, (float) share(p), jumped);
         if (going && road.length() - r.imageAt >= spacing(p)) leave(p);
+        if (going && flat > .05) BeforeYouKnowIt.ran(p, road, at);
         if (road.images.isEmpty() && !going && !slow) { if (r.quiet > 20) drop(p); return; }
         trim(p, r);
         if (slow) return;
@@ -284,6 +291,7 @@ public final class Run {
         if (r.quiet > linger && (r.quiet - linger) % SOFT_EVERY == 0 && !road.images.isEmpty()) {
             lose(road.images.removeFirst());
             sound(p, p.position(), RedshiftSounds.HOME, .25F, 1.5F);
+            com.jayptucker.heroesevolved.entropy.Stripped.home(p, false);
             if (road.images.isEmpty()) { road.trim(road.length() - 1); }
         }
         // Rain breaks a long road up: its far end goes first.

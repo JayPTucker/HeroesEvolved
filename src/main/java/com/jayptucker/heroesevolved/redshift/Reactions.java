@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.redshift;
 
+import net.minecraft.server.level.ServerLevel;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
@@ -92,6 +93,25 @@ public final class Reactions {
         for (double s = at; s < best.length() - .5; s += 3) line.add(best.at(s).add(0, 1.1, 0));
         line.add(best.at(best.length()).add(0, 1.1, 0));
         return new Ride(line.getFirst(), line, best.runner);
+    }
+
+    // ---- Whoever has something to do with a late image (Shade, Overgrowth, Entropy)
+
+    /** Every road in {@code level} with late images standing on it. */
+    public static List<Road> roads(ServerLevel level) {
+        List<Road> out = new ArrayList<>();
+        for (Road road : Run.roads()) if (road.level == level && !road.images.isEmpty()) out.add(road);
+        return out;
+    }
+    /** The road {@code runner} is on, or null. */
+    public static Road road(ServerPlayer runner) { return Run.road(runner); }
+    /** Their images stay where they are a little longer: nobody has let them go yet. */
+    public static void hold(ServerPlayer runner) { Run.linger(runner); }
+
+    /** An Entropy's hand is on them, or off ({@code entropy/Stripped}); a foe's is only on what is late. */
+    public static void printed(ServerPlayer runner, boolean on, boolean against) {
+        RedshiftService.flag(runner, RedshiftService.PRINTED, on && !against);
+        RedshiftService.flag(runner, RedshiftService.STAINED, on && against);
     }
 
     // ---- Worldwalking: through a seam

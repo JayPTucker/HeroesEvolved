@@ -294,26 +294,25 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Entropy's element is decay. Reactions happen on their own. Aurora's, Sunborn's and Worldwalking's work now. The
-others aren't built yet: they are what each pair will do.
+Entropy's element is decay. Reactions happen on their own. All of these work now. The five newest powers' are described in full in
+[new-power-reactions.md](new-power-reactions.md), with what they do as enemies.
 
 | With | What happens |
 | --- | --- |
 | Aurora (iron) | Rusted iron flakes into twice as many Lodes when it's torn, and rust spreads across a magnetized foe without touching |
 | Sunborn (light) | Old things dry out in its light, and crumble without being hit |
 | Worldwalking (the between) | A foe that's been exiled comes back aged, its armour rusted |
+| Redshift (speed) | **Stripped.** Your print on a runner's back is on every late image. Each one that goes through a foe on its way home ages the next piece of them, and the last one knocks |
+| Heavyweight (strength) | **Tread Lightly.** With four weights or more on them, a Heavyweight's every step breaks whatever you have made old around them |
+| Shade (shadow) | **Moth-Eaten.** Your print on their shadow runs on into every shadow it touches. The foes' shadows go to holes, then so do they |
+| Overgrowth (growth) | **Come Up Roses.** Whatever you've made old and somebody breaks comes up as roses, and each one bursts and breaks the next old thing |
 
-Waiting for the other half to be built. New ideas for the pairs among Redshift, Heavyweight, Shade,
-Overgrowth and Entropy are waiting for review in [new-power-reactions.md](new-power-reactions.md):
+Waiting for the other half to be built:
 
 | With | What will happen |
 | --- | --- |
-| Redshift (speed) | An edge that touches its road is carried to the end of it |
-| Heavyweight (strength) | A rotted wall goes over at one push, and a rotted block bursts when it hits |
-| Shade (shadow) | A light you've aged burns low, and throws long shadows |
 | Duplication (copies) | Rot put on one of them is shared out, so thin on each that it hardly shows |
 | Mirage (illusion) | Nothing false ever ages. Rot a street, and the wall that stays fresh is the lie. But a foe you've worn out believes twice as fast |
-| Overgrowth (growth) | Rot is good soil. Whatever you've rotted comes up again out of it, ripe |
 
 ## The world feeds it (never switches it off)
 

@@ -132,10 +132,12 @@ Built: Sunborn (`Flash`, `Sunspot` and a burning glass call `ShadeNodes.flash`; 
 be covered), Aurora (her Curtain calls `ShadeNodes.shown`; her glow at night counts as a light) and Worldwalking (an open
 seam is a low evening light: `Shadows` asks `Seams`).
 
-**Waiting for powers on other branches:** Redshift (every late image casts a shadow to step into), Heavyweight (what is held
-overhead throws a great shadow), Duplication (every body is a way in), Overgrowth (a grown tree is a patch of dark at
-noon), Mirage (what isn't there casts no shadow; lend one to a false one) and Entropy (a lamp it has aged burns low and
-throws long shadows).
+Redshift, Heavyweight, Overgrowth and Entropy too: [new-powers.md](../new-powers.md), "Where the reactions between the five
+live". What is dark because of another power (a grown tree, something held overhead) is a `Shadows.Patch`: add a new one in
+`Shadows.patches`, and every move of Shade's can use it.
+
+**Waiting for powers that aren't built:** Duplication (every body is a way in) and Mirage (what isn't there casts no
+shadow; lend one to a false one).
 
 ## Defaults waiting for the user
 

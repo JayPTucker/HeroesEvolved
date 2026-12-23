@@ -43,18 +43,22 @@ final class OvergrowthPlants {
         Plant of;
         double at = -1e9;
         float detail, day;
+        /** Where its root was when it was built: one that is carried is drawn from wherever that has got to. */
+        Vec3 root = Vec3.ZERO;
         /** How much of a Runner's stem is in here (blocks), so only its end is built each frame. */
         float length;
         boolean stale(Canvas c, Plant g, double now, double every) { return of != g || now - at >= every || now < at || detail != OvergrowthShapes.detail || Math.abs(day - c.daylight) > .03F; }
     }
     private static final Map<Integer, Kept> KEPT = new HashMap<>();
     private static final int MOST = 24;
+    /** Since when each of those Entropy has a hand on has been rotting. */
+    private static final Map<Integer, Double> ROTTING = new HashMap<>();
     private static final float[] BURNT = rgb(0x241C17), CREAM = {.86F, .84F, .76F};
 
     private OvergrowthPlants() {}
 
     static void draw(Canvas c) {
-        if (!ClientPlants.any()) { if (!KEPT.isEmpty()) KEPT.clear(); return; }
+        if (!ClientPlants.any()) { if (!KEPT.isEmpty()) { KEPT.clear(); ROTTING.clear(); } return; }
         Vec3 eye = c.camera(), look = new Vec3(Minecraft.getInstance().gameRenderer.getMainCamera().getLookVector());
         List<Plant> near = new ArrayList<>(ClientPlants.all());
         if (near.size() > MOST) near.sort(Comparator.comparingDouble(g -> g.root(0).distanceToSqr(eye)));
@@ -67,7 +71,7 @@ final class OvergrowthPlants {
             detail = far - wide * .5 < 20 ? 1 : far < 40 ? .7F : far < 72 ? .5F : .34F;
             try { one(c, g, far); } finally { detail = 1; lights = null; c.recording = null; }
         }
-        if (c.glow() && c.level.getGameTime() % 40 == 0) KEPT.keySet().removeIf(id -> ClientPlants.get(id) == null);
+        if (c.glow() && c.level.getGameTime() % 40 == 0) { KEPT.keySet().removeIf(id -> ClientPlants.get(id) == null); ROTTING.keySet().removeIf(id -> ClientPlants.get(id) == null); }
     }
     private static Vec3 middle(Plant g) {
         List<Vec3> path = g.path();
@@ -83,7 +87,10 @@ final class OvergrowthPlants {
 
     private static void one(Canvas c, Plant g, double far) {
         float p = c.partial, gone = g.gone(p);
+        if (g.behind() && gone < 0) { TogetherArt.behind(c, g); if (g.seen() < 12) return; }
+        else if (g.is(GrowthGeometry.LATE)) TogetherArt.late(c, g);
         soft(c, g, p);
+        if (g.is(GrowthGeometry.CARRIED)) gripped(c, g, p);
         switch (g.kind()) {
             // These are on somebody, or have a loose end: built each frame.
             case TENDRIL -> tendril(c, g, p);
@@ -104,22 +111,65 @@ final class OvergrowthPlants {
         double now = c.level.getGameTime() + (double) c.partial;
         if (c.solid()) {
             boolean settled = g.growth(0) > GrowthGeometry.RIPE + 26 && !g.is(GrowthGeometry.SWELLS), parting = g.kind() == Kind.HEDGE && !g.is(GrowthGeometry.ROOF) && far < 48 && parted(c, g, c.partial);
-            double every = g.lived(0) < 16 || gone >= 0 || parting || g.moving() && far < 32 || g.kind() == Kind.SNARE && g.held() ? 0 : settled ? 40 : far < 20 ? 2 : far < 48 ? 4 : 8;
+            double every = g.lived(0) < 16 || gone >= 0 || g.springing() || parting || g.moving() && far < 32 || g.kind() == Kind.SNARE && g.held() || g.kind() == Kind.ROSE ? 0 : g.is(GrowthGeometry.ROTS) ? 1 : settled ? 40 : far < 20 ? 2 : far < 48 ? 4 : 8;
             if (k.stale(c, g, now, every) || (k.length > 0) != parting) { k.length = parting ? 1 : 0; keep(c, k, g, now, () -> build(c, g, c.partial)); }
-            if (g.kind() == Kind.CACTUS || gone >= 0) c.replay(k.solid, 0, k.solid.size);
+            if (g.ball() != null) c.replay(k.solid, carried(c, g, k.root));
+            else if (g.kind() == Kind.CACTUS || gone >= 0) c.replay(k.solid, 0, k.solid.size);
             else c.replay(k.solid, wind(c, g));
         } else if (c.daylight < .7F) {
             float night = 1 - smooth(.35F, .7F, c.daylight);
-            for (Light l : k.lights) c.glow(l.at(), l.r(), PINK, l.a() * night);
+            Warp by = g.ball() == null ? null : carried(c, g, k.root);
+            double[] at = new double[3];
+            for (Light l : k.lights) {
+                Vec3 v = l.at();
+                if (by != null) { at[0] = v.x; at[1] = v.y; at[2] = v.z; by.at(at); v = new Vec3(at[0], at[1], at[2]); }
+                c.glow(v, l.r(), PINK, l.a() * night);
+            }
         }
     }
 
     /** Builds a plant into its recording, to be drawn when that is played back. */
     private static void keep(Canvas c, Kept k, Plant g, double now, Runnable build) {
         k.solid.clear(); k.lights.clear();
-        k.of = g; k.at = now; k.detail = detail; k.day = c.daylight;
+        k.of = g; k.at = now; k.detail = detail; k.day = c.daylight; k.root = g.root(c.partial);
         c.recording = k.solid; c.muted = true; lights = k.lights;
         try { build.run(); } finally { c.recording = null; c.muted = false; lights = null; }
+    }
+
+    /** A tree on somebody's hands ({@code overgrowth/GrowingOnMe}): turned with the clod it stands in, as {@code HeftRenderer} turns that. */
+    private static Warp carried(Canvas c, Plant g, Vec3 built) {
+        var ball = g.ball();
+        float p = c.partial, half = ball.half(), age = ball.age(p), t = clock(c);
+        LivingEntity by = ball.carrier();
+        Vec3 middle = ball.middle(p);
+        float yaw = by == null ? ball.getYRot() : net.minecraft.util.Mth.rotLerp(p, by.yBodyRotO, by.yBodyRot);
+        org.joml.Quaternionf q = new org.joml.Quaternionf();
+        switch (ball.mode()) {
+            case com.jayptucker.heroesevolved.entity.HeftEntity.SWUNG -> q.rotateY(-yaw * net.minecraft.util.Mth.DEG_TO_RAD).rotateY((float) -com.jayptucker.heroesevolved.heavyweight.HeavyweightGeometry.whirl(age)).rotateX(84 * net.minecraft.util.Mth.DEG_TO_RAD);
+            case com.jayptucker.heroesevolved.entity.HeftEntity.THROWN -> q.rotateY((float) Math.atan2(ball.heading.x, ball.heading.z)).rotateX(age * (.42F - .05F * Math.min(6, ball.weight())));
+            // Its top is always a little behind whoever is under it.
+            default -> {
+                Vec3 went = by == null ? Vec3.ZERO : new Vec3(by.getX() - by.xo, 0, by.getZ() - by.zo);
+                q.rotateZ((float) Math.clamp(went.x * .5, -.16, .16) + .03F * sin(t * .11F)).rotateX((float) Math.clamp(-went.z * .5, -.16, .16) + .025F * sin(t * .09F + 1));
+            }
+        }
+        org.joml.Vector3f v = new org.joml.Vector3f();
+        return at -> {
+            v.set((float) (at[0] - built.x), (float) (at[1] - built.y) + half, (float) (at[2] - built.z)).rotate(q);
+            at[0] = middle.x + v.x; at[1] = middle.y + v.y; at[2] = middle.z + v.z;
+        };
+    }
+    /** Swung, it is the roots they have hold of. */
+    private static void gripped(Canvas c, Plant g, float p) {
+        var ball = g.ball();
+        if (!c.solid() || ball == null || ball.mode() != com.jayptucker.heroesevolved.entity.HeftEntity.SWUNG || ball.carrier() == null) return;
+        LivingEntity by = ball.carrier();
+        Vec3 to = ball.middle(p), body = by.getPosition(p).add(0, by.getBbHeight() * .62, 0), out = norm(to.subtract(body)), side = norm(out.cross(UP));
+        for (int i = 0; i < 4; i++) {
+            Vec3 hand = body.add(out.scale(.62)).add(side.scale((i % 2 == 0 ? .1 : -.1))), end = to.subtract(out.scale(.3)).add(side.scale((i - 1.5) * .22)).add(0, i % 3 == 0 ? .2 : -.15, 0);
+            Path r = Path.through(hand.subtract(out.scale(.35)).add(0, -.12 * i, 0), hand, hand.lerp(end, .55).add(side.scale(.12 * Math.sin(i * 2 + clock(c) * .3))), end);
+            stem().r(.06F).tip(1.3F).fat(.2F).bark(1).step(.2F).seed(i).draw(c, r, r.length);
+        }
     }
 
     /** The wind: nothing at the root, a hand's breadth at the top of a tree. */
@@ -150,6 +200,8 @@ final class OvergrowthPlants {
             case BOUGH -> bough(c, g, p);
             case REED -> reed(c, g, p);
             case SCARECROW -> scarecrow(c, g, p);
+            case DAISY -> daisy(c, g, p);
+            case ROSE -> rose(c, g, p);
             case FRUIT -> { Vec3 at = g.root(p); fruit(c, up(at, .2), .19F * easeOut(g.lived(p) / 8) * (1 - left(g, p)), g.seed()); leaf(c, up(at, .42), norm(new Vec3(.7, .7, .2)), .2F, .07F, .8F, own(c, LEAF)); }
             default -> {}
         }
@@ -160,7 +212,14 @@ final class OvergrowthPlants {
     /** How far gone a withering plant is, 0 to 1. */
     private static float left(Plant g, float p) { float k = g.gone(p); return k < 0 ? 0 : unit(k / GrowthGeometry.GONE); }
     /** Brown first, then down. */
-    private static float dead(Plant g, float p) { return smooth(0, .3F, left(g, p)); }
+    private static float dead(Plant g, float p) { return Math.max(smooth(0, .3F, left(g, p)), rotten(g, p)); }
+    /** How far Entropy's hand has taken it: in blossom at once, and brown all through as it goes. */
+    private static float rotten(Plant g, float p) {
+        if (!g.is(GrowthGeometry.ROTS)) return 0;
+        double now = now(p), since = now - ROTTING.computeIfAbsent(g.id, id -> now);
+        return .8F * smooth(4, com.jayptucker.heroesevolved.overgrowth.ComeUpRoses.FUSE, (float) since);
+    }
+    private static double now(float p) { var level = Minecraft.getInstance().level; return level == null ? 0 : level.getGameTime() + (double) p; }
     private static float down(Plant g, float p) { return smooth(.18F, .95F, left(g, p)); }
     private static float[] ash(Plant g) { return (g.how & PlantPayload.BURNT) != 0 || g.is(GrowthGeometry.ALIGHT) && g.gone() ? BURNT : DEAD; }
     private static UnaryOperator<Vec3> sink(Plant g, float p) { float k = down(g, p); return k <= 0 ? null : sunk(g.root(p).y, k); }
@@ -177,9 +236,9 @@ final class OvergrowthPlants {
         Vec3 root = g.root(p);
         switch (g.kind()) {
             case HEDGE, CANE -> { List<Vec3> path = g.path(p); for (int i = 0; i < path.size(); i += 2) shade(c, path.get(i), .9F, .2F * up); }
-            case TREE -> { if (!g.is(GrowthGeometry.LEAN)) shade(c, root, (float) Math.max(1, GrowthGeometry.crown(g.growth(p), g.size()) * 1.1), .32F * up); }
+            case TREE -> { if (!g.is(GrowthGeometry.LEAN) && !g.is(GrowthGeometry.CARRIED)) shade(c, root, (float) Math.max(1, GrowthGeometry.crown(g.growth(p), g.size()) * 1.1), .32F * up); }
             case STRIDER -> shade(c, root, (float) (1.9 * g.size()), .32F * up);
-            case SNARE, CACTUS, SCARECROW, HOLLOW -> shade(c, root, .8F, .28F * up);
+            case SNARE, CACTUS, SCARECROW, HOLLOW, DAISY, ROSE -> shade(c, root, .8F, .28F * up);
             case BURR -> { if (!g.held()) shade(c, root, .5F, .24F * up); }
             default -> {}
         }
@@ -347,7 +406,7 @@ final class OvergrowthPlants {
         Vec3 root = g.root(p);
         if (lived < 16 && !g.is(GrowthGeometry.LEAN)) {
             for (int i = 0; i < 3; i++) seedling(c, AuroraShapes.flat(root, .28, i * 2.1, 0), smooth(0, 3, lived) * (1 - smooth(8, 14, lived)), i * 2, 1.8F);
-            soil(c, root, lived - 2, 14, seed, 1.1F);
+            if (!g.is(GrowthGeometry.CARRIED)) soil(c, root, lived - 2, 14, seed, 1.1F);
         }
         if (g.is(GrowthGeometry.LEAN)) { lean(c, g, p, a, dead, k); return; }
         double high = GrowthGeometry.tree(growth, lived, size, g.is(GrowthGeometry.LIFT));
@@ -403,6 +462,47 @@ final class OvergrowthPlants {
             Path r = Path.through(up(o, .4), o.add(Math.cos(q) * .6, .2, Math.sin(q) * .6), o.add(Math.cos(q + .4) * 1.5, -.05, Math.sin(q + .4) * 1.5));
             stem().r(.24F).tip(.2F).fat(.4F).bark(bark).seed(i).dead(dead).ash(ash(g)).draw(c, r, r.length * smooth(0, 8, g.lived(p)) * (1 - down(g, p)));
         }
+    }
+
+    // ---- Over somebody, and out of what is rotten
+
+    /** One flower over whoever is under it, as tall as they will be when it brings them up; it drinks, and beats with it. */
+    private static void daisy(Canvas c, Plant g, float p) {
+        float a = aged(g, p), dead = dead(g, p), k = left(g, p), lived = g.lived(p), ripe = ripe(a), up = unit(a / 1.9F), beat = 1 + .05F * ripe * sin(c.time() * .5F);
+        int seed = g.seed() % 97;
+        Vec3 root = g.root(p);
+        double h = mixN(.22F, 1.2F, up) * (1 - .8 * down(g, p));
+        // The ground is heaped where they went under, and roots go down into it.
+        if (c.solid()) for (int i = 0; i < 9; i++) { float s = (.09F + .07F * hash(seed, i)) * easeOut(lived / 6) * (1 - .8F * k); c.box(flat(root, .16 + .28 * hash(seed + 1, i), i * 2.4, s * .25), s, s * .55F, s, i, .2F * i, .1F, own(c, SOIL), 1); }
+        for (int i = 0; i < 4; i++) {
+            double q = i * TWO_PI / 4 + .5 + seed;
+            Path r = Path.through(up(root, .1), flat(root, .3, q, .13), flat(root, .52, q + .4, .02), flat(root, .66, q + .6, -.12));
+            stem().r(.035F + .02F * up).tip(.4F).fat(.3F).bark(barked(a)).step(.12F).sides(4).seed(i).dead(dead).draw(c, r, r.length * unit(lived / 8 - .1F * i));
+        }
+        Path stalk = Path.through(root, root.add(.07, h * .4, .05), root.add(-.05, h * .75, -.03), root.add(0, h, 0));
+        stem().r(.05F).tip(.7F).fat(.6F).bark(.25F * up).curl((1 - up) * .9F, .07F).step(.12F).seed(seed).dead(dead).ash(ash(g)).draw(c, stalk, stalk.length);
+        for (int i = 0; i < 6; i++) { double q = i * 2.4 + seed; leaf(c, stalk.at(stalk.length * (.05F + .1F * i)), norm(new Vec3(Math.cos(q), .45 - .7 * dead, Math.sin(q))), (.42F - .035F * i) * smooth(0, .9F, a) * (1 - k), .1F, .75F, own(c, mix(i % 2 == 0 ? LEAF : LEAF_L, ash(g), dead))); }
+        if (a > .8F) {
+            // It nods while it is young, and looks straight up when it is ready.
+            Vec3 n = norm(new Vec3(.8 * (1 - ripe), .25 + ripe, .35 * (1 - ripe)));
+            flower(c, stalk.points[stalk.points.length - 1], n, (.2F + .24F * ripe) * beat * (1 - k), .3F + .7F * ripe, seed);
+        }
+    }
+    /** Up out of rot in a third of a second, ripe as it comes; then it swells, and shakes, until it goes. */
+    private static void rose(Canvas c, Plant g, float p) {
+        float lived = g.lived(p), k = left(g, p), dead = dead(g, p), up = easeOut(lived / 7), fuse = com.jayptucker.heroesevolved.overgrowth.ComeUpRoses.FUSE, swells = smooth(fuse * .45F, fuse, lived);
+        int seed = g.seed() % 97;
+        Vec3 root = g.root(p), shake = new Vec3(Math.sin(c.time() * 2.3 + seed), 0, Math.cos(c.time() * 2.9 + seed)).scale(.035 * swells * swells);
+        if (lived < 16) soil(c, root, lived, 10, seed, .8F);
+        for (int i = 0; i < 5; i++) {
+            double q = i * TWO_PI / 5 + seed, h = (.85 + .4 * hash(seed, i)) * (1 - .7 * down(g, p)), out = .34 + .3 * hash(seed + 1, i);
+            Path cane = Path.through(root, flat(root, out * .3, q, h * .45), flat(root, out * .8, q + .25, h * .85), flat(root, out * 1.15, q + .4, h).add(shake));
+            // The foot of it is what it grew on.
+            stem().r(.045F).tip(.6F).fat(.5F).bark(1).leaves(.22F, .26F).thorns(.2F, .16F).step(.13F).seed(seed + i).dead(Math.max(dead, .22F)).ash(rgb(0x7A3B1E)).draw(c, cane, cane.length * up);
+            float open = smooth(3 + i * .8F, 9 + i * .8F, lived) * (1 - smooth(0, .12F, k)), size = (.21F + .06F * hash(seed + 2, i)) * (1 + .4F * swells);
+            if (open > .02F) flower(c, cane.points[cane.points.length - 1], norm(flat(Vec3.ZERO, .5, q + .4, .8)), size, open, seed + i);
+        }
+        flower(c, root.add(0, .95 * up, 0).add(shake), UP, .3F * (1 + .45F * swells) * up, smooth(4, 10, lived) * (1 - smooth(0, .12F, k)), seed);
     }
 
     // ---- Tendril and snare

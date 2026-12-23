@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.heavyweight;
 
+import com.jayptucker.heroesevolved.shade.LookUp;
 import com.jayptucker.heroesevolved.aurora.AuroraField;
 import com.jayptucker.heroesevolved.aurora.Iron;
 import com.jayptucker.heroesevolved.combat.StyleHits;
@@ -52,8 +53,22 @@ final class Throws {
         if (h.body == null) h.heft.mode(way == Way.ROLL ? HeftEntity.ROLLED : HeftEntity.THROWN);
         if (h.hole != null) h.hole.close(GROUND_BACK);
         Flight f = new Flight(p, h, way, velocity, weight, base);
+        Vec3 lands = way == Way.ARC || way == Way.STRAIGHT || way == Way.DOWN ? f.lands() : null;
+        int ticks = f.ticks;
+        // Somebody has its shadow: up it goes, high, so that the shadow is there and shut before it is.
+        if (lands != null && way != Way.DOWN && h.body == null && LookUp.has(h)) { ticks = Math.max(LookUp.HIGH, ticks); f = new Flight(p, h, Way.PATH, velocity, weight, base).path(lands, room(p.serverLevel(), h.heft.position(), lands, 3.2 + .1 * ticks, h.heft.half() * 2 + .3), ticks); }
         if (h.body instanceof LivingEntity t) { StyleMotion.push(t, velocity); tumbles(p, t, velocity); }
-        return Casts.start(f);
+        Casts.start(f);
+        if (lands != null) LookUp.thrown(h, p.position(), lands, ticks, 1.3 + .22 * (h.weight + weight));
+        return f;
+    }
+    /** As high as {@code want} over the way from {@code a} to {@code b}, or as high as there is room for. */
+    private static double room(net.minecraft.server.level.ServerLevel level, Vec3 a, Vec3 b, double want, double tall) {
+        for (double k = .25; k < .8; k += .25) {
+            Vec3 at = a.lerp(b, k);
+            for (double up = 0; up < want * 4 * k * (1 - k) + tall; up += .5) if (!level.getBlockState(BlockPos.containing(at.x, at.y + up, at.z)).getCollisionShape(level, BlockPos.containing(at.x, at.y + up, at.z)).isEmpty()) { want = Math.max(.4, (up - tall) / (4 * k * (1 - k))); break; }
+        }
+        return want;
     }
     /** Sends somebody off without ever having held them. */
     static Flight kick(ServerPlayer p, LivingEntity t, Vec3 velocity, double base) {
@@ -123,7 +138,25 @@ final class Throws {
         /** Turns over once in the air, and comes down flat along a line. */
         Flight caber() { caber = true; return this; }
         Vec3 middle() { return thing.position().add(0, h.body == null ? h.heft.half() : h.body.getBbHeight() / 2, 0); }
-        double reach() { return Math.clamp(h.reach(), .6, 1.7); }
+        double reach() { return Math.clamp(h.reach(), .6, h.grows() == null ? 1.7 : 3); }
+        /** How many ticks {@link #lands} worked out it will be in the air. */
+        int ticks;
+        /** Where it will come down: under the first foe in its way, as things stand. */
+        Vec3 lands() {
+            Vec3 from = middle(), v = velocity;
+            double far = 0;
+            for (ticks = 1; ticks < 120; ticks++) {
+                Vec3 to = from.add(v);
+                var hit = level.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, thing));
+                if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) return Ground.floor(level, hit.getLocation().subtract(v.normalize().scale(.2)), 6);
+                List<LivingEntity> met = along(from, to);
+                if (!met.isEmpty()) return Ground.floor(level, met.getFirst().position().add(0, .3, 0), 6);
+                far += v.length();
+                if (way != Way.STRAIGHT || far > range) v = v.add(0, -THROW_GRAVITY, 0);
+                from = to;
+            }
+            return Ground.floor(level, from, 6);
+        }
 
         @Override protected boolean loose() { return true; }
         /** Once it is in the air it is nobody's business whose hands it left. */
@@ -271,6 +304,8 @@ final class Throws {
 
         /** What is left of what was thrown. */
         private void settle(LivingEntity struck, Vec3 mid, Vec3 floor) {
+            // A tree takes root where it comes down.
+            if (h.grows() != null) { h.grows().roots(floor); h.heft.discard(); return; }
             if (h.body == null) {
                 if (h.stored != null) { store(floor); }
                 else {

@@ -110,6 +110,7 @@ final class Burden {
                 f.walked = 0; f.steps++;
                 if (lifted >= 2) sound(p, p.position(), cue(PowerCue.STRIKE), .35F + .06F * Math.min(8, lifted), 1.05F - .03F * Math.min(8, lifted));
                 HeavyweightNodes.stepped(p, lifted);
+                com.jayptucker.heroesevolved.entropy.TreadLightly.step(p, lifted);
             }
         }
         carry(p);

@@ -33,6 +33,7 @@ public final class RedshiftPreviewLink {
         r.road.step(points[points.length - 1], p.getYRot(), (float) r.phase, 1, false);
         r.last = p.position();
         r.quiet = 7;
+        r.road.sync(com.jayptucker.heroesevolved.network.RoadPayload.LIVE, 0);
     }
     public static int out(ServerPlayer p) { return Run.out(p); }
     /** At top speed from the next step. */
@@ -47,4 +48,6 @@ public final class RedshiftPreviewLink {
     /** A blow of {@code foe}'s on them. */
     public static void blow(ServerPlayer p, net.minecraft.world.entity.Entity foe) { p.hurt(p.damageSources().mobAttack((net.minecraft.world.entity.LivingEntity) foe), 8); }
     private static void refused(String what) { PreviewQuiet.report("NEW_POWERS FAIL " + what + " refused"); }
+    /** Tells everyone what a runner nobody ticks has on them. */
+    public static void tell(ServerPlayer p) { LateImages.IMAGES.pool(p); LateImages.IMAGES.sync(p, true); }
 }

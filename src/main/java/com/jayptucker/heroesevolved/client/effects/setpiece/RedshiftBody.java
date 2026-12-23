@@ -167,9 +167,11 @@ final class RedshiftBody {
                 float k = (float) Math.min(1, left / RedshiftGeometry.SOFT);
                 Step to = r.step(i.s + (len - i.s) * k * k);
                 image(c, body, to.at(), to.yaw(), stride(to, 1 - smooth(.7F, 1, k)), lerp(k, -.6F, .8F), a * .8F * (1 - smooth(.75F, 1, k)), true);
+                TogetherArt.worn(c, i, held, to.at(), to.yaw(), stride(to, 1 - smooth(.7F, 1, k)), a, now, k);
                 continue;
             }
             image(c, body, at.at(), at.yaw(), stride(at, 1), -Math.clamp(.2F + .75F * old, 0, 1), in * a * (1 - .3F * old), true);
+            TogetherArt.worn(c, i, held, at.at(), at.yaw(), stride(at, 1), in * a, now, -1);
             if (i.burning) flames(c, at.at(), at.way(), now + i.s, a * in);
             // In held light each one stands in a ring of its own: they are what the holding is paid with.
             if (slow) dring(c, at.at().add(0, .05, 0), .55F + .05F * sin(clock(c) * .2F + i.s), .14F, level(at.way()), .5F * a * in);
@@ -210,6 +212,7 @@ final class RedshiftBody {
             float k = 1 - smooth(2.4F, .5F, (float) (len - y));
             boolean stands = r.kind == Arrival.Kind.RUN;
             Stride s = new Stride(stands ? 1 : 1 - k * .999F, at.phase() + (float) d * .2F, at.turn());
+            TogetherArt.worn(c, i, ClientReserves.get(r.runner, "redshift"), at.at(), at.yaw(), s, there, now, (float) (d / Math.max(.5, len - i.s)));
             image(c, body, at.at(), at.yaw(), s, h, .95F * there * (1 - smooth((float) len - .7F, (float) len, (float) y)), gear);
             if (i.burning) flames(c, at.at(), at.way(), now + i.s, there);
         }
@@ -283,6 +286,7 @@ final class RedshiftBody {
             if (e < 9) dring(c, p.at.add(0, .05, 0), .15F + .36F * e, .1F + .05F * e, p.way, .6F * p.hard * (1 - e / 9));
             if (p.wet && e < 14) wing(c, p, e);
         }
+        if (!unseen && !inside) TogetherArt.printed(c, body, held);
         float bow = smooth(.55F, 1, fast) * (held.flag(RedshiftService.FLAT) ? 1 : .55F);
         if (bow > .01F && !unseen) {
             // Out of the runner's own eye it stands a little further off, so it never fills the view.

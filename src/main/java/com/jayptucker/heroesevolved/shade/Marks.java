@@ -31,7 +31,9 @@ public enum Marks {
     /** Asleep on its feet. */
     ASLEEP,
     /** Carrying a light in a closed hand; the value is how many. */
-    CARRIES;
+    CARRIES,
+    /** Rot runs along its shadow ({@code entropy/MothEaten}): how far, from the feet, 0 to 1. Below 0 it only goes by, and does no harm. */
+    HOLED;
 
     private static final Marks[] ALL = values();
     public static Marks byId(int id) { return id >= 0 && id < ALL.length ? ALL[id] : null; }

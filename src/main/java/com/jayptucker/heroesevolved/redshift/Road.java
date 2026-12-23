@@ -32,6 +32,8 @@ public final class Road {
         Image(double s, float force) { this.s = s; this.force = force; }
     }
 
+    /** An image's {@code force} when what is late is a Heavyweight with a weight on their head ({@code heavyweight/WaitForIt}). */
+    public static final float LADEN = 1.2F;
     private static int next;
 
     public final int id = ++next;

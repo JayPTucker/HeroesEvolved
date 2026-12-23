@@ -295,21 +295,21 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Redshift's element is speed. Reactions happen on their own. Aurora's, Sunborn's and Worldwalking's work now. The
-others aren't built yet: they are what each pair will do. New ideas for the pairs among Redshift, Heavyweight, Shade,
-Overgrowth and Entropy are waiting for review in [new-power-reactions.md](new-power-reactions.md).
+Redshift's element is speed. Reactions happen on their own. All of these work now but
+Duplication's and Mirage's, which are what those pairs will do. The five newest powers' are described in full in
+[new-power-reactions.md](new-power-reactions.md), with what they do as enemies.
 
 | With | What happens |
 | --- | --- |
 | Aurora (iron) | A Rail Line stays up 3 seconds longer with you near. Run into it and it takes you along and launches you off its far end |
 | Sunborn (light) | A Sunshot fired into your wake is carried along it, strikes whoever is on it, and leaves the end of it a third harder |
 | Worldwalking (the between) | Run through a friend's seam (they need two open) and you keep your speed and are flung out of the one they'd come out of. Your road goes through with you, so your light comes out of the seam too |
-| Heavyweight (strength) | A Heavyweight run down your open road arrives with all of that weight, and leaves a crater |
-| Shade (shadow) | Every late image casts a shadow, and Shade can step into any of them |
+| Heavyweight (strength) | **Wait for It.** A Heavyweight carried down your open road weighs nothing on it. A second after they stop their weight comes after them, one slab at a time, through whoever is on the road |
+| Shade (shadow) | **Hold That Pose.** Shade strikes at one of your late images, and the touch runs down the whole road: every image's shadow hits whoever stands beside it |
 | Duplication (copies) | A copy on your road has late light of its own |
 | Mirage (illusion) | A false wolf set on your road runs it, too fast for anybody to stop and doubt. It's believed by the time it arrives |
-| Overgrowth (growth) | Seeds caught in your wake come up along the whole road as a hedge |
-| Entropy (decay) | Rot that touches your road is carried to its end |
+| Overgrowth (growth) | **Before You Know It.** Sprouts you run close by grow on, but foes go on seeing two seed leaves until your light comes home |
+| Entropy (decay) | **Stripped.** A handprint on your back is on every late image. Each one that goes through a foe on its way home takes a piece of what they wear |
 
 ## The world feeds it (never switches it off)
 

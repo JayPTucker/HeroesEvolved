@@ -47,6 +47,8 @@ public final class ClientRoads {
         public float in(double now) { return Mth.clamp((float) (now - since) / 4, 0, 1); }
         /** Ticks since it was let go, or -1. */
         public double left(double now) { return left < 0 ? -1 : now - left; }
+        /** What is late is a Heavyweight, with a weight on their head. */
+        public boolean laden() { return force > 1.05F; }
         public boolean dropped() { return dropped; }
         public boolean spent() { return spent; }
     }
@@ -62,6 +64,8 @@ public final class ClientRoads {
         private final List<Vec3> ahead = new ArrayList<>();
         private float tail, tailShown;
         public boolean open;
+        /** Its end stays where it was laid. */
+        private boolean ends;
         private long openedAt, heard, goneAt = -1;
         private int openFor;
         /** Its light: when it sets off, how fast, why, and for whom. */
@@ -95,7 +99,7 @@ public final class ClientRoads {
         /** Ticks since it was left open. */
         public float opened(double now) { return (float) (now - openedAt); }
         /** It still belongs to whoever is laying it: its end is at their feet. */
-        public boolean follows() { return !open && goneAt < 0 && (!lit() || kind == Arrival.Kind.STOP || kind == Arrival.Kind.RUN || kind == Arrival.Kind.COUNTER); }
+        public boolean follows() { return !open && !ends && goneAt < 0 && (!lit() || kind == Arrival.Kind.STOP || kind == Arrival.Kind.RUN || kind == Arrival.Kind.COUNTER); }
 
         // ---- The line, this frame
 
@@ -190,6 +194,7 @@ public final class ClientRoads {
             heard = now;
             if (p.state() == RoadPayload.GONE) { if (goneAt < 0) goneAt = now; return; }
             goneAt = -1;
+            ends = p.state() == RoadPayload.LEFT;
             if (p.whole()) points = new ArrayList<>(p.points());
             else if (!p.points().isEmpty()) {
                 // The first is the last it had told us of: its own place in the line.
@@ -218,7 +223,7 @@ public final class ClientRoads {
             var held = ClientReserves.get(runner, "redshift");
             boolean running = held != null && held.flag(RedshiftService.RUNNING) || body != null && body.isSprinting();
             boolean slow = held != null && held.flag(RedshiftService.SLOW_LIGHT) && !light;
-            for (Mark m : gone) if (m.left < 0) { m.left = now; m.dropped = running || light || slow; m.spent = slow; }
+            for (Mark m : gone) if (m.left < 0) { m.left = now; m.dropped = !ends && (running || light || slow); m.spent = slow && !ends; }
             images.sort(java.util.Comparator.comparingDouble(m -> m.s));
             if (light) { lightAt = now + p.delay(); v = p.speed(); kind = Arrival.Kind.values()[Math.clamp(p.kind(), 0, Arrival.Kind.values().length - 1)]; foe = p.ticks(); open = false; }
             if (p.state() == RoadPayload.OPEN) { if (!open) openedAt = now; open = true; openFor = (int) (now - openedAt) + p.ticks(); }

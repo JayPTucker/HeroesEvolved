@@ -56,6 +56,8 @@ public abstract class Plant extends Casts.Cast implements Grown {
     boolean counts;
     /** A friend has had the first of its nectar. */
     boolean drunk;
+    /** Ticks until the rot in it is through, or -1 ({@link ComeUpRoses#rot}). */
+    int rots = -1;
     /** Ticks it has been ripe. */
     int ripeFor;
     private int alight;
@@ -66,6 +68,9 @@ public abstract class Plant extends Casts.Cast implements Grown {
     /** Until when someone's talk, music or tending speeds it. */
     long tendedUntil = -1000;
     final Set<ServerPlayer> seen = new HashSet<>();
+    /** Its light is on a friend's road; and the foes who are behind on it, each on their own ({@link BeforeYouKnowIt}). */
+    BeforeYouKnowIt.Late late;
+    final java.util.Map<ServerPlayer, BeforeYouKnowIt.Late> behind = new java.util.HashMap<>();
 
     protected Plant(ServerPlayer p, Kind kind, Vec3 root, Vec3 dir) {
         super(p, NewPowers.OVERGROWTH);
@@ -124,6 +129,7 @@ public abstract class Plant extends Casts.Cast implements Grown {
     @Override protected final boolean tick() {
         if (gone) return false;
         if (age % 10 == 1) look();
+        if (late != null || !behind.isEmpty()) BeforeYouKnowIt.tick(this);
         int before = stage();
         growth += rate;
         for (int s = before + 1; s <= stage(); s++) come(s);
@@ -133,6 +139,7 @@ public abstract class Plant extends Casts.Cast implements Grown {
         }
         if (age % 20 == 0 && !near()) { wither(0); return false; }
         if (is(ALIGHT) && burn()) return false;
+        if (rots >= 0 && rots-- == 0) { wither(0); return false; }
         return live() && !gone;
     }
 
@@ -149,7 +156,8 @@ public abstract class Plant extends Casts.Cast implements Grown {
     private void look() {
         BlockPos at = below(on != null && kind == Kind.BURR ? on.position() : root);
         if (!level.isLoaded(at)) return;
-        soil = soil(level.getBlockState(at));
+        // Carried, it has its own ball of earth.
+        soil = is(CARRIED) ? Soil.RICH : soil(level.getBlockState(at));
         boolean bare = level.dimension() == Level.NETHER || level.dimension() == Level.END;
         set(BARE, bare);
         set(DIM, !bare && level.getMaxLocalRawBrightness(BlockPos.containing(heart())) < 8);
@@ -248,7 +256,7 @@ public abstract class Plant extends Casts.Cast implements Grown {
 
     PlantPayload payload(ServerPlayer viewer) {
         int wire = (viewer == p ? PlantPayload.OURS : 0) | (Garden.foe(p, viewer) ? PlantPayload.FOE : 0);
-        return new PlantPayload(id, wire, p.getId(), kind.ordinal(), seed, root, dir, (float) size, (float) growth, (float) rate, age, state, on == null ? -1 : on.getId(), off, path);
+        return new PlantPayload(id, wire, p.getId(), kind.ordinal(), seed, root, dir, (float) size, (float) growth, (float) rate, age, state, on == null ? -1 : on.getId(), off, path, (float) BeforeYouKnowIt.seen(this, viewer));
     }
     /** Sends it again to everyone who has it. */
     void tell() { if (!gone && age > 0 || !seen.isEmpty()) for (ServerPlayer v : seen) send(v, payload(v)); }

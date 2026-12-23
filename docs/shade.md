@@ -269,21 +269,21 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Shade's element is shadow. Reactions happen on their own. Aurora's, Sunborn's and Worldwalking's work now. The
-others aren't built yet: they are what each pair will do. New ideas for the pairs among Redshift, Heavyweight, Shade,
-Overgrowth and Entropy are waiting for review in [new-power-reactions.md](new-power-reactions.md).
+Shade's element is shadow. Reactions happen on their own. All of these work now but
+Duplication's and Mirage's, which are what those pairs will do. The five newest powers' are described in full in
+[new-power-reactions.md](new-power-reactions.md), with what they do as enemies.
 
 | With | What happens |
 | --- | --- |
 | Aurora (iron) | Her glow at night throws shadows of its own. Her Curtain shows Shade's hidden steps as they cross it |
 | Sunborn (light) | Flash and Sunspot burn Shade's shadows away and throw Shade out of them. Shade's dusk dims Sunborn's beams, and Shade can cover a flare |
-| Redshift (speed) | Every late image casts a shadow, and Shade can step into any of them |
+| Redshift (speed) | **Hold That Pose.** Underhand on a late image goes hand to hand down the whole road, and every image's shadow hits whoever stands beside it. At night the images are the light, and it's the foes' own shadows that hit them |
 | Worldwalking (the between) | The evening light through a seam falls on this side too, low and warm, so everything near a seam throws a long shadow, at noon and at midnight |
-| Heavyweight (strength) | Whatever is held overhead throws a great shadow, at noon too, and all of it is Shade's to use |
+| Heavyweight (strength) | **Look Up.** Whatever is held overhead throws a great shadow, at noon too, and all of it is Shade's to use. Take it with Stay Put, and when the load is thrown the shadow lands first and holds whoever is in it |
 | Duplication (copies) | Every body casts a shadow, so every one of them is a way in |
-| Overgrowth (growth) | A grown tree is a patch of dark at noon |
+| Overgrowth (growth) | **Pushing Up Daisies.** A grown tree is a patch of dark at noon. Pull a foe right under in it, and they stay there and feed a flower, for Overgrowth to pick |
 | Mirage (illusion) | What isn't there casts no shadow, so Shade always knows which one is real. Lend a false one a shadow, and nobody else does |
-| Entropy (decay) | A light it has aged burns low, and throws long shadows |
+| Entropy (decay) | **Moth-Eaten.** Entropy's hand on your shadow runs on into every shadow it touches. The foes' shadows go to holes, then so do they |
 
 ## The world feeds it (never switches it off)
 

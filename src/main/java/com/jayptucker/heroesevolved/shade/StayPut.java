@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.shade;
 
+import com.jayptucker.heroesevolved.overgrowth.PushingUpDaisies;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.StyleHits;
@@ -68,7 +69,9 @@ public final class StayPut {
             default -> {}
         }
         LivingEntity foe = how == Press.DODGE ? Press.evaded(p) : null;
+        if (foe == null && com.jayptucker.heroesevolved.combat.StyleHits.aimed(p, DARK, .6) == null && LookUp.press(p)) return true;
         if (foe == null) foe = aimed(p, DARK);
+        if (foe == null) foe = LookUp.under(p);
         if (foe == null) { say(p, "shade.heroesevolved.nobody"); return false; }
         Shadows.Way way = reach(p, foe);
         if (way == null) { short_(p, Shadows.fall(foe).foot()); return false; }
@@ -186,6 +189,8 @@ public final class StayPut {
             Captives.hold(p, foe, deep > .4 && !person ? Captives.How.HELD : Captives.How.ROOTED, 12);
             GRIPS.put(foe.getUUID(), new Grip(p, foe, Shadows.fall(foe).along(), level.getGameTime() + 12));
             if (age % 4 == 0) Marks.SUNK.on(foe, deep, 12);
+            // Right under, among a friend's roots: they are the tree's now.
+            if (deep >= 1 && PushingUpDaisies.under(p, foe)) { GRIPS.remove(foe.getUUID()); deep = 0; return false; }
             if (age % 10 == 0) { sound(p, foe.position(), SoundEvents.WOOL_STEP, .6F, .5F); if (deep > .3) Casts.hurt(p, foe, damage(p, .55)); }
             return !person || age - touch < 30;
         }
@@ -214,6 +219,7 @@ public final class StayPut {
         @Override protected boolean loose() { return true; }
         @Override protected boolean tick() {
             if (!foe.isAlive() || foe.level() != level) return false;
+            if (age == 16 && PushingUpDaisies.under(p, foe)) { GRIPS.remove(foe.getUUID()); return false; }
             if (age < 48) { Captives.hold(p, foe, Captives.How.HELD, 6); if (age % 4 == 1) Marks.SUNK.on(foe, Math.min(1.3, age * .14), 12); return true; }
             Marks.SUNK.off(foe); letGo(foe);
             show(p, Piece.SHADE_SPAT, foe.position(), foe.position().add(0, 1, 0), 1.3, foe);

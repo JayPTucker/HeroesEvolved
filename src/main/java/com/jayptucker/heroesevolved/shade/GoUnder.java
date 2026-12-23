@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.shade;
 
+import com.jayptucker.heroesevolved.overgrowth.PushingUpDaisies;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
@@ -44,7 +45,8 @@ public final class GoUnder {
     private GoUnder() {}
 
     static boolean press(ServerPlayer p, Press how) {
-        if (Casts.running(p, Go.class) != null) return false;
+        if (Casts.running(p, Go.class) != null || LookUp.pinned(p)) return false;
+        if (com.jayptucker.heroesevolved.entropy.MothEaten.holed(p)) { say(p, "shade.heroesevolved.holed_in"); return false; }
         Vec3 from = p.position();
         switch (how) {
             case SNEAK -> {
@@ -135,6 +137,7 @@ public final class GoUnder {
             if (rose >= 0) return true;
             if (arrive >= 0) return travelling();
             if (age < DROP) return true;
+            if (age == DROP && PushingUpDaisies.roots(p, p.position())) { Under.up(p, null); return false; }
             if (riding) return ride();
             if (flat) return lie();
             switch (how) {
@@ -167,6 +170,9 @@ public final class GoUnder {
 
         /** A tap: up out of the shadow of whoever they look at, or the shade they look at. */
         private boolean step() {
+            // An enemy's late image: its shadow leads to them.
+            Shadows.Way road = HoldThatPose.leads(p);
+            if (road != null) { target = HoldThatPose.runner(p); way = road; return go(road, 0); }
             Entity body = body(p, STEP);
             if (body != null) {
                 Shadows.Way to = ShadeService.reach(p, body);

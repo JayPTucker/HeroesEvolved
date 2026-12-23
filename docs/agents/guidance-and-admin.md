@@ -73,6 +73,8 @@ The existing event cancellation rules remain in [village-events.md](village-even
   only gates a new note; `PlayerGuidance.shown` (menus, F1, scenes, blackouts, scripted dimensions) gates drawing and
   the note's clock, so a note lasts `NOTE_TICKS` (thirty seconds) of being on screen, drawn as a draining bar along
   its foot (`draw(g, hint, left)`). `GuidanceLivePreview` jumps with a note up and checks it stays and drains.
+- `Hint.TOGETHER` (id 20) comes up when an ally within 24 blocks has another of the five powers in `newpower/Together.POWERS`.
+  It says how to try a reaction and names none; `Together.found` names each in chat the first time it happens.
 - A selected note is not yet a read note. `PlayerGuidance.Layers` records it only after drawing; menus, F1 and
   cancelled HUD layers must not consume it. The shared readability check defers notes around combat, narration,
   blackouts, flight and scripted dimensions. Keep the off switch and the quiet interval; story dialogue stays in the dialogue box or speech bubbles, and the Last Day's chat holds only its bold » guiding lines.
