@@ -185,9 +185,12 @@ public final class FirstTownGameTests {
         TownGameTests.structures(world, true);
         try {
             FirstTown.forget(world);
-            FirstTown.Search search = FirstTown.Search.of(world, Set.of());
-            FirstTown.Found f = search.run(() -> false);
-            h.assertTrue(f != null && FirstTown.settle(world, f), "It is chosen, on ground nobody has made");
+            // Other tests of a full run have been in this world too: ground they made is passed over, as the game itself does (FirstTown.ready).
+            Set<ChunkPos> spoilt = new java.util.HashSet<>();
+            FirstTown.Found f;
+            do f = FirstTown.Search.of(world, Set.copyOf(spoilt)).run(() -> false);
+            while (f != null && !FirstTown.settle(world, f) && spoilt.add(f.chunk()) && spoilt.size() < 6);
+            h.assertTrue(f != null && FirstTown.plan(world) == f.plan(), "It is chosen, on ground nobody has made: passed over " + spoilt);
             TownPlan plan = FirstTown.plan(world);
             h.assertTrue(turning.home != null && turning.home.equals(Observatory.in(plan)), "His lab is his home");
             h.assertTrue(FirstTown.ready(world) && FirstTown.plan(world) == plan && !FirstTown.wanted(world), "and it is never chosen again");
