@@ -23,19 +23,13 @@ stopping the flare there. All of it is in [2.0-plan.md](2.0-plan.md).
 Waking the new powers went to `main` on December 22, 2026 ([the-new-world.md](the-new-world.md#a-new-power),
 [agents/new-powers.md](agents/new-powers.md), "How they wake"). In this order:
 
-1. **Aurora always goes out before Sunborn.** Today chance picks between them (`newpower/Draw`, `NewPowers.FIRST`). With a
-   Space-Time player: two people get Worldwalking and Redshift, three get those and Aurora, four get all four. Without one,
-   three get Redshift, Aurora and Sunborn. Who gets which stays random unless they are set or marked. Chapter One needs it:
-   Aurora shields everyone at its end (the user). The order in small groups is a default the user hasn't confirmed.
-   Change the draw, its tests (`SleepersGameTests`, `ChoicesGameTests`), the note in `Draw`,
-   [admin-menu.md](admin-menu.md#who-gets-which-new-power) and [the-new-world.md](the-new-world.md#a-new-power).
-2. **Take a woken 2.0 power from someone who can't play any more and give it to somebody else, in the admin menu** (the user,
+1. **Take a woken 2.0 power from someone who can't play any more and give it to somebody else, in the admin menu** (the user,
    December 22, 2026). It can't be done today, by reading the code: **Remove power** on an offline player waits for their
    login, which never comes, and until then **Give awake** refuses everybody else, because the saved file still holds it
    (`AdminService.givePower`, `PowerOwnershipSavedData.holds`). It has to act at once, and they must not have the power back
    if they do return. Worldwalking also carries the blade's shards (`worldwalking/Bearer`), so try that one too. Keep the
    control plain and beside the others: the whole admin menu is to be reorganised for 1.0 and 2.0 afterwards.
-3. **A clean full test run on `main`.** The final merge passed the 1,368 tests of this work, not the whole suite. Four tests
+2. **A clean full test run on `main`.** The final merge passed the 1,368 tests of this work, not the whole suite. Four tests
    have failed in full runs and passed in smaller ones: `aGiftOverloadsIntoItsStorm`,
    `aPartyNobodyIsNearMovesOnAndLeftoversAreTurnedAway`, `takenPeterComesHomeFollowingTheSpaceTimeOwner` and
    `atTheStabTheOwnerKneelsAndHoldsAndEveryShareOfTheBarSlipsTheGrip` (the stab did so on `main` before this work too). The
@@ -43,10 +37,7 @@ Waking the new powers went to `main` on December 22, 2026 ([the-new-world.md](th
    longer by the walk of somebody 200 to 350 blocks away (`EmergencyBand.grace`). To find who, log every `ServerPlayer`
    joining and leaving a level through one full run. Also check that the End fight's own fix holds
    (`InheritanceGameTests`).
-4. **Redshift's, Aurora's and Sunborn's own wakings** come with Chapter One's story. Until then all three wake in danger or at
-   dawn, the plain way (the user scrapped the scenes built for them). To hold one back for the story, ask in
-   `AwakeningService.answers` and at the top of `Sleepers.wake`.
-5. **Small ones:** two books of the old world still say the stars fall the night before an Eclipse, which stopped being true
+3. **Small ones:** two books of the old world still say the stars fall the night before an Eclipse, which stopped being true
    (`story/bunker/ClaireJournals`, `loot_table/chests/ruin_tales.json`); [the-new-world.md](the-new-world.md) has two
    sections called "Towns"; a blood sample that survives the fall can still be brewed into a Formula that does nothing there.
 

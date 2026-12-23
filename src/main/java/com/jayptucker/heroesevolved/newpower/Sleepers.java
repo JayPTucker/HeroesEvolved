@@ -117,6 +117,7 @@ public final class Sleepers {
             s.name = p.getGameProfile().getName();
             s.power = drawn.get(p.getUUID());
             s.given = SleeperData.Sleeper.NEVER;
+            s.shown = false;
             HeroesEvolved.LOGGER.info("The new world draws {} for {} (they had {})", s.power, s.name, old.get(p.getUUID()));
         }
         data.setDirty();
@@ -185,9 +186,25 @@ public final class Sleepers {
         List<ServerPlayer> who = new ArrayList<>();
         for (ServerPlayer p : online) {
             boolean coming = BlackHole.held(p) && !NewWorld.crossed(p) && before(p) != null && !Bearer.comes(p);
-            if (coming || owed(p)) who.add(p);
+            // (Whoever has seen a sign of theirs keeps it.)
+            if ((coming || owed(p)) && !(kept(p) && SleeperData.get(server).of(p.getUUID()).shown)) who.add(p);
         }
         if (who.stream().anyMatch(p -> !kept(p))) drawFor(server, who);
+    }
+
+    /**
+     * The power asleep in {@code p}, or kept for them until they are on their feet, for whoever shows a sign of it that soon
+     * ({@code reborn/Stirring}, in the crater): it is drawn now if it hasn't been, and nobody draws it afresh after that.
+     */
+    public static @Nullable ResourceLocation sign(ServerPlayer p) {
+        ResourceLocation dormant = dormant(p);
+        if (dormant != null || !owed(p)) return dormant;
+        MinecraftServer server = p.getServer();
+        if (!kept(p)) drawTogether(server, server.getPlayerList().getPlayers());
+        if (!kept(p)) return null;
+        SleeperData.Sleeper s = SleeperData.get(server).of(p.getUUID());
+        s.shown = true;
+        return s.power;
     }
 
     // ---- The console moves one ({@link Choices})
@@ -306,6 +323,7 @@ public final class Sleepers {
         SleeperData.Sleeper s = SleeperData.get(p.getServer()).sleeper(p.getUUID());
         String power = AwakeningService.dormantPower(p);
         if (s == null || s.power == null || s.given == SleeperData.Sleeper.NEVER || s.woke || power == null || !power.equals(s.power.getPath())) return;
+        if (com.jayptucker.heroesevolved.reborn.Holding.holds(p, power)) { WAITING.remove(p.getUUID()); return; }
         long today = Days.clock(p.serverLevel());
         // An admin has set the time back: it is counted from now.
         if (today < s.given) { s.given = today; SleeperData.get(p.getServer()).setDirty(); }

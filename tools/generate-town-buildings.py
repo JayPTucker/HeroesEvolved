@@ -4,7 +4,7 @@ Every building is drawn facing north (its street is north of it, at z -1) on a l
 people stand on layer 1, and '_' keeps the lot's own grass. town/TownPlan lays them out along streets and turns them.
 Blueprints go to blueprints/town/<group>/<name>.blueprint and are exported to structure/town/<group>/<name>.nbt, so the
 two never drift. Groups: houses (counted as homes: village/Projects), shops, civic, landmarks, and two that are no lot of a
-town: below (rooms under a building, on its own grid) and outside (Peter's barn).
+town: below (rooms under a building, on its own grid) and outside (Peter's barn, the picture house on its held lot).
 
     py -3 tools/generate-town-buildings.py             # every building
     py -3 tools/generate-town-buildings.py grocer      # those whose name starts so
@@ -2150,6 +2150,134 @@ def barn(g):
     return g
 
 
+def picture_house(g, fallen=False):
+    """The picture house next to the general store, a year from finished (town/PictureHouse puts it up on its lot, once, and
+    swaps the fallen state in). Its front four rows are a footpath under scaffolding, open to the sky in the middle where a
+    hoist lifts the steel: a load of girders hangs over it there until the story drops it (reborn/GirdersGeometry has the same
+    cells: change both). Fallen, the load lies on the broken paving behind barriers. Nothing here reaches past the lot. 17 x 17."""
+    l = g.look
+    rod = lambda axis: f'heroesevolved:girder[axis={axis}]'
+    # ---- the ground: the footpath, then what will be the foyer and the hall
+    for x in range(17):
+        for z in range(17):
+            g.put(x, 0, z, ('polished_andesite' if (x + z) % 2 else 'smooth_stone') if z < 4 else 'stone_bricks' if z == 4 else
+                  'smooth_stone' if 1 <= x <= 15 and 5 <= z <= 8 and noise(x, 0, z, 2) < .8 else 'gravel' if noise(x, 0, z, 3) < .35 else 'coarse_dirt')
+    # ---- walls as far as they have got: up to the sills on the right, to the parapet on the left
+    def height(x, z):
+        if z == 5:
+            return (9, 9, 9, 8, 0, 0, 0, 0, 0, 0, 0, 7, 6, 6, 5)[x - 1]
+        if x == 1:
+            return 9 - (z - 5) // 3
+        if x == 15:
+            return 5 - (z - 5) // 4
+        return 9
+    for x in range(1, 16):
+        for z in range(5, 17):
+            if x not in (1, 15) and z not in (5, 16):
+                continue
+            for y in range(1, height(x, z) + 1):
+                g.wall(x, y, z, l.base if y == 1 else 'mud_bricks' if z == 16 and noise(x, y, z, 6) < .1 else l.wall)
+    # The front's stone: pilasters either side of the way in, a course over the shop line.
+    for x in (4, 12):
+        g.box(x, 1, 5, x, 8 if x == 4 else 6, 5, l.trim_block)
+    for x in range(1, 4):
+        g.put(x, 5, 5, l.trim_block)
+    for x in (2, 14):                          # poster cases with nothing in them yet
+        for y in (2, 3):
+            g.put(x, y, 5, 'black_concrete'); g.put(x, y, 4, 'glass_pane')
+    # ---- the steel: posts, a ring at the first floor, half of one at the roof
+    for x, z, top in ((4, 6, 12), (12, 6, 12), (4, 11, 12), (12, 11, 8), (4, 15, 12), (12, 15, 12)):
+        g.box(x, 1, z, x, top, z, rod('y'))
+    for x in range(5, 12):
+        for y, z in ((7, 6), (12, 6), (7, 11), (7, 15), (12, 15)):
+            g.put(x, y, z, rod('x'))
+    for z in range(7, 15):
+        if z != 11:
+            g.put(4, 7, z, rod('z')); g.put(4, 12, z, rod('z'))
+            if z < 11:
+                g.put(12, 7, z, rod('z'))
+    for z in (13, 14):
+        g.put(12, 12, z, rod('z'))
+    # The canopy's frame over the way in, and planks laid across the steel to work from.
+    for x in range(5, 12):
+        g.put(x, 5, 5, rod('x'))
+    for x in range(5, 8):
+        for z in range(7, 11):
+            g.put(x, 8, z, slab('spruce'))
+    g.put(5, 8, 11, slab('spruce')); g.box(2, 8, 6, 3, 8, 8, slab('spruce'))
+    # The screen is up already: the first thing they built.
+    g.box(4, 3, 16, 12, 8, 16, 'black_concrete'); g.box(5, 4, 16, 11, 7, 16, 'white_concrete')
+    # ---- the hoist: two girders out over the path from the roof steel, a wheel between their ends
+    for z in range(1, 6):
+        g.put(8, 13, z, rod('z'))
+    for z in range(6, 12):
+        g.put(8, 13, z, rod('z'))
+    g.put(8, 12, 11, rod('y')); g.box(8, 8, 11, 8, 11, 11, rod('y'))
+    g.put(8, 12, 2, 'grindstone[face=ceiling,facing=east]')
+    g.put(8, 14, 9, 'barrel[facing=up]'); g.put(8, 14, 10, 'barrel[facing=up]')     # what holds its tail down
+    if not fallen:
+        g.put(8, 11, 2, 'chain[axis=y]')
+        for x in range(5, 12):
+            for z in (1, 2):
+                for y in (9, 10):
+                    g.put(x, y, z, rod('x'))
+    # ---- scaffolding over the path: two bays, and the middle open under the hoist
+    for x0, x1 in ((0, 3), (13, 16)):
+        for x in (x0, x1):
+            for z in (0, 4):
+                for y in range(1, 12 if x0 == 0 else 8):
+                    if g.outside(x, y, z) or y > 1:
+                        g.put(x, y, z, 'spruce_fence')
+        for deck in ((4, 8) if x0 == 0 else (4,)):
+            for x in range(x0, x1 + 1):
+                for z in range(0, 5):
+                    g.put(x, deck, z, 'spruce_planks' if (x in (x0, x1) and z in (0, 4)) else slab('spruce', True))
+                if x not in (x0, x1):
+                    g.put(x, deck + 1, 0, 'spruce_fence')
+    g.box(2, 5, 4, 2, 7, 4, '.')
+    for y in range(5, 8):                      # a ladder between its decks, on the wall
+        g.put(1, y, 4, 'ladder[facing=north]')
+    g.put(1, 8, 4, 'spruce_trapdoor[facing=south,half=top,open=false]')
+    g.put(1, 5, 1, 'barrel[facing=up]'); g.put(2, 9, 2, 'cauldron'); g.put(1, 9, 1, 'bricks'); g.put(1, 9, 2, slab('brick')); g.put(14, 5, 2, 'bricks'); g.put(15, 5, 2, 'brick_slab[type=bottom]')
+    for x in (1, 15):
+        g.put(x, 4, 2, 'spruce_planks'); g.lamp(x, 3, 2)
+    # ---- what they work with
+    g.box(2, 1, 8, 3, 1, 9, 'bricks'); g.put(2, 2, 8, 'bricks'); g.put(3, 2, 9, slab('brick')); g.put(2, 2, 9, slab('brick'))
+    g.box(13, 1, 8, 14, 1, 9, 'white_concrete_powder'); g.put(14, 2, 9, 'white_concrete_powder'); g.put(13, 1, 10, 'cauldron'); g.put(14, 1, 11, 'barrel[facing=up]')
+    g.put(2, 1, 11, 'spruce_planks'); g.put(2, 1, 12, 'spruce_planks'); g.put(2, 2, 11, slab('spruce')); g.put(2, 1, 13, 'crafting_table')
+    for i, x in enumerate((6, 7, 9, 10)):      # the seats have come, and stand about in their paper
+        g.put(x, 1, 12 + i % 2, st('dark_oak', 'south'))
+    for x in range(5, 11):
+        g.put(x, 1, 9, rod('x'))
+    for x in range(6, 11):
+        g.put(x, 1, 8, rod('x'))
+    if fallen:
+        # Where it came down: the paving stove in, the load across it, one end up on the kerb of the hole.
+        for x in range(4, 13):
+            for z in range(0, 4):
+                r = abs(x - 8) / 4.6 + abs(z - 1.5) / 3.2
+                if r < 1.05:
+                    g.put(x, 0, z, 'coarse_dirt' if r < .55 else 'cracked_stone_bricks' if noise(x, 0, z, 8) < .5 else 'cobblestone')
+        for x in range(5, 12):
+            g.put(x, 1, 1, rod('x'))
+        for x in range(6, 12):
+            g.put(x, 1, 3, rod('x'))
+        for x in range(4, 9):
+            g.put(x, 2, 1, rod('x'))
+        g.put(12, 1, 2, slab('cobblestone')); g.put(4, 1, 3, slab('cobblestone')); g.put(8, 1, 0, slab('stone_brick')); g.put(8, 1, 2, 'chain[axis=x]'); g.put(9, 1, 2, 'chain[axis=x]')
+        for x in (3, 13):                      # closed off
+            for z in (1, 2, 3):
+                g.put(x, 1, z, 'birch_fence')
+            g.put(x, 2, 2, 'lantern')
+    else:
+        # Everyone's places for it (reborn/Girders): Lily under the load, where she is carried to, and those she is talking to.
+        mark(g, 8, 1, 2, 'girders_lily'); mark(g, 13, 1, 2, 'girders_safe')
+        for x, z in ((3, 2), (3, 3), (2, 1), (3, 1), (2, 3), (1, 2), (1, 3)):
+            mark(g, x, 1, z, 'girders_player')
+    mark(g, 14, 1, 3, 'girders_peter')
+    return g
+
+
 # =============================================================================================================== all
 def S(trade, uppers, title, sub, look, w, d=14, **kw):
     return lambda: shop(Town(w, 5 + 4 * uppers + 7, d, look), trade, uppers, title, sub, **kw)
@@ -2208,6 +2336,8 @@ BUILDINGS = {
     },
     'outside': {
         'barn': (H(barn, 'barn', 15, 14, 22), "Peter's barn (town/Barn)."),
+        'picture_house': (H(picture_house, 'tan', 17, 16, 17), "The picture house going up next to the general store, a load of steel over its footpath (town/PictureHouse)."),
+        'picture_house_fallen': (H(picture_house, 'tan', 17, 16, 17, True), "The same once the load has come down (town/PictureHouse)."),
     },
 }
 

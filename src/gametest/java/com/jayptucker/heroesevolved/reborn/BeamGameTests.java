@@ -1,0 +1,378 @@
+package com.jayptucker.heroesevolved.reborn;
+
+import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
+import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
+import com.jayptucker.heroesevolved.events.AwakeningService;
+import com.jayptucker.heroesevolved.journal.Objectives;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.newpower.SleeperData;
+import com.jayptucker.heroesevolved.newpower.Sleepers;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
+import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
+import com.jayptucker.heroesevolved.story.companion.PeterTestSupport;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
+import com.jayptucker.heroesevolved.story.dialogue.DialogueTestSupport;
+import com.jayptucker.heroesevolved.structure.Blueprint;
+import com.jayptucker.heroesevolved.town.Barn;
+import com.jayptucker.heroesevolved.town.FirstTown;
+import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
+import com.jayptucker.heroesevolved.town.PictureHouse;
+import com.jayptucker.heroesevolved.turning.Neighbour;
+import com.jayptucker.heroesevolved.turning.TurningData;
+import com.jayptucker.heroesevolved.village.Days;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+
+import static com.jayptucker.heroesevolved.reborn.BeamGeometry.*;
+
+/** The quiet days and what ends them: what sleeps until it is its turn, the barn's night and its dawn, his calls, the tracker, and Aurora and Sunborn waking at his table. */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class BeamGameTests {
+    private static final List<String> NOT_YET = List.of("flare", "endborn", "noonday", "suresh", "relay log", "sunborn", "aurora", "redshift");
+
+    /** Nothing wakes before the girders, the last two not before the tracker; and nobody is left without for ever. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.holding", timeoutTicks = 40)
+    public static void whatSleepsWaitsForItsTurnAndNoLonger(GameTestHelper h) {
+        long given = 5_000, first = Sleepers.dawn(given), day = Days.DAY;
+        for (boolean pair : new boolean[] {false, true}) {
+            h.assertTrue(Holding.holds(Beat.TOWN, pair, given + 10, given, -1), "Not on the first day");
+            h.assertTrue(Holding.holds(Beat.TOUR, pair, first + 10, given, -1), "nor at the first dawn, on her tour");
+            h.assertTrue(!Holding.holds(Beat.TOWN, pair, first + 12 * day, given, -1), "Nobody waits for ever for a story that isn't going on");
+            h.assertTrue(!Holding.holds(Beat.TOWN, pair, given + 10, SleeperData.Sleeper.NEVER, -1), "What the console put in them wakes as it always did");
+            for (Beat b : Beat.values()) if (b.from(Beat.TRACKER)) h.assertTrue(!Holding.holds(b, pair, given, given, given), "After the tracker nothing is held: " + b);
+        }
+        h.assertTrue(!Holding.holds(Beat.TOWN, false, first + 2 * day + 1, given, -1) && Holding.holds(Beat.TOWN, true, first + 2 * day + 1, given, -1), "Three nights for any of them; longer for the two");
+        long fell = first + 40 * day;
+        h.assertTrue(!Holding.holds(Beat.BARN, false, given, given, fell), "After the girders only the two are held");
+        h.assertTrue(Holding.holds(Beat.LOW, true, fell + 5 * day, given, fell) && !Holding.holds(Beat.CALL, true, fell + 11 * day, given, fell), "and they for ten nights from the girders, however late those fell");
+        h.assertTrue(Holding.pair("aurora") && Holding.pair("sunborn") && !Holding.pair("redshift") && !Holding.pair("shade"), "Which two");
+        h.succeed();
+    }
+
+    /** The drawing and the numbers agree: hands over the table, a way out through the hole and nowhere else, nobody in it, and a clock where one hangs. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.geometry", timeoutTicks = 40)
+    public static void itGoesThroughTheWallAndNobodyElse(GameTestHelper h) {
+        Blueprint lab = Blueprint.load("town/landmarks/lab"), hole = Blueprint.load("town/landmarks/lab_hole");
+        java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> cells = new java.util.HashMap<>();
+        lab.cells().forEach(c -> cells.put(c.offset().immutable(), c.state()));
+        java.util.function.Predicate<Vec3> empty = at -> {
+            var s = cells.get(BlockPos.containing(at));
+            return s == null || s.isAir() || s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        h.assertTrue(!empty.test(TRACKER.add(0, -.6, 0)) || !empty.test(TRACKER.add(0, -.2, 0)), "The tracker lies on the table");
+        h.assertTrue(LEFT.distanceTo(RIGHT) > .9 && LEFT.distanceTo(HANDS.multiply(1, 0, 1).add(0, LEFT.y, 0)) < 1.3, "Two of them, side by side, in reach of it");
+        List<Vec3> stand = new ArrayList<>(List.of(LEFT, RIGHT, HIS, PETER));
+        for (int i = 0; i < 6; i++) stand.add(watcher(i));
+        for (int i = 0; i < stand.size(); i++) {
+            Vec3 at = stand.get(i);
+            for (double up = .1; up < 1.8; up += .5) h.assertTrue(empty.test(at.add(0, up, 0)), "Room to stand at " + at + ", " + up + " up: " + cells.get(BlockPos.containing(at.add(0, up, 0))));
+            for (int j = 0; j < i; j++) h.assertTrue(at.distanceTo(stand.get(j)) > .75, "Nobody stands in anybody: " + i + " and " + j);
+            if (i > 1 && i != 2) h.assertTrue(!hits(at, 1.8), "nor in its way: " + i + " at " + at);
+        }
+        h.assertTrue(hits(HIS, 1.8) && !hits(HIS, 1.1), "It goes over him because he ducks");
+        // From their hands to the wall only air; the wall itself; then out through what the hole leaves open.
+        java.util.Set<BlockPos> gone = new java.util.HashSet<>(cells.keySet());
+        java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> after = new java.util.HashMap<>(cells);
+        int[] from = {4, 1, 30};
+        hole.cells().forEach(c -> after.put(c.offset().offset(from[0], from[1], from[2]), c.state()));
+        boolean through = false;
+        for (double d = .4; d < 14; d += .1) {
+            Vec3 at = along(d);
+            BlockPos cell = BlockPos.containing(at);
+            var was = cells.get(cell); var is = after.get(cell);
+            if (was != null && !was.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) {
+                through = true;
+                h.assertTrue(cell.getZ() >= 30 && (is == null || is.isAir()), "Only his wall is in its way, and it is gone after: " + was + " at " + cell);
+            }
+        }
+        h.assertTrue(through, "There is a wall to go through");
+        for (int t = 1; t < END; t++) h.assertTrue(t > OFF - RebornMotion.STARTS || RebornMotion.shakes(t) >= RebornMotion.shakes(t - 1) - 1e-3, "It only gets worse until it goes: " + t);
+        h.succeed();
+    }
+
+    /** One beep every three and a half seconds as far off as it hears the bag, and nearly three a second on top of it. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.tracker", timeoutTicks = 40)
+    public static void itBeepsQuickerTheNearerItIs(GameTestHelper h) {
+        h.assertTrue(TrackerItem.every(0) == TrackerItem.QUICK && TrackerItem.every(5_000) == TrackerItem.SLOW, "From one end to the other");
+        for (int far = 1; far < 2_000; far++) h.assertTrue(TrackerItem.every(far) >= TrackerItem.every(far - 1), "Never quicker for being farther: " + far);
+        h.assertTrue(TrackerItem.every(100) < TrackerItem.every(400) - 8, "and it can be heard: " + TrackerItem.every(100) + ", " + TrackerItem.every(400));
+        h.succeed();
+    }
+
+    /** The calendar of the quiet days: his shop opens on the second morning, and the call comes on the fourth, if they are all there to hear it. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.radio", timeoutTicks = 1200)
+    public static void hisCallComesOnTheFourthMorning(GameTestHelper h) {
+        try (Told s = new Told(h, true)) {
+            MinecraftServer server = s.server;
+            RebornData data = s.data;
+            for (ServerPlayer p : s.both()) { NewWorldTestHelp.land(p, s.town.plan.bell().offset(500, 0, 0)); if (!s.world.players().contains(p)) s.world.addNewPlayer(p); }
+            server.overworld().setDayTime(40 * Days.DAY + 12_600);
+            data.beat = Beat.LOW;
+            Girders.fell(server, 0);
+            h.assertTrue(RadioCalls.day(server) == 0, "That night");
+            s.day(server, 1, 3_000);
+            RadioCalls.look(server);
+            h.assertTrue(RadioCalls.day(server) == 1 && Reborn.at(server, Beat.LOW), "The next day they keep out of sight");
+            s.day(server, 2, 300);
+            RadioCalls.look(server);
+            h.assertTrue(Reborn.at(server, Beat.LOW), "It isn't morning yet");
+            s.day(server, 2, 2_000);
+            RadioCalls.look(server);
+            h.assertTrue(Reborn.at(server, Beat.SHOP), "The second morning it has blown over: " + Reborn.beat(server));
+            s.day(server, 4, 2_000);
+            RadioCalls.look(server);
+            h.assertTrue(Reborn.at(server, Beat.SHOP), "On the fourth he waits while somebody has never been to the town: " + Reborn.missing(server));
+            for (ServerPlayer p : s.both()) s.town.arrive(p.getUUID());
+            RadioCalls.look(server);
+            h.assertTrue(Reborn.at(server, Beat.CALL), "and once they are all there he calls: " + Reborn.beat(server) + ", " + Reborn.missing(server));
+            h.assertTrue(!TrackerItem.lost(s.left), "Nobody has lost what nobody was given");
+            Reborn.go(server, Beat.TRACKER);
+            h.assertTrue(TrackerItem.lost(s.left), "With the tracker gone he has another");
+            TrackerItem.give(s.left);
+            h.assertTrue(TrackerItem.has(s.left) && !TrackerItem.lost(s.left), "and one is enough");
+        } finally { EndBattleGameTests.clean(h); }
+        h.succeed();
+    }
+
+    /** Every line of the barn, the calls and the tracker fits the box, and names nothing nobody has a name for yet. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.words", timeoutTicks = 200)
+    public static void whatIsSaidInTheQuietDays(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = EndBattleGameTests.player(h, 12);
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
+        StoryActorEntity guy = StoryActorEntity.spawn(level, Role.GUYNORMAN, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 2))), 0, "reborn_test"),
+                peter = StoryActorEntity.spawn(level, Role.PETER_OLD, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 2))), 0, "reborn_test");
+        try {
+            List<List<String>> all = new ArrayList<>();
+            for (boolean ran : new boolean[] {true, false}) for (boolean more : new boolean[] {true, false}) all.add(DialogueTestSupport.lines(BarnNight.script(NewWorld.world(level.getServer()), null, peter, p, ran, more)));
+            all.add(DialogueTestSupport.lines(BarnNight.dawnScript(peter, p)));
+            all.add(DialogueTestSupport.lines(TrackerScene.before(NewWorld.world(level.getServer()), guy, p)));
+            all.add(DialogueTestSupport.lines(TrackerScene.afterScript(NewWorld.world(level.getServer()), guy, p)));
+            all.add(RadioCalls.QUIET_DAYS);
+            all.add(List.of(RadioCalls.TEST, RadioCalls.HELP));
+            all.add(RadioCalls.STILL);
+            for (List<String> said : all) {
+                h.assertTrue(said.size() >= 2, "Something is said: " + said);
+                for (String l : said) {
+                    String low = l.toLowerCase(java.util.Locale.ROOT);
+                    h.assertTrue(!l.isBlank() && !l.contains("heroesevolved.") && !l.contains("%") && l.length() <= 330, "(" + l.length() + ") " + l);
+                    for (String no : NOT_YET) h.assertTrue(!low.contains(no), "Nobody knows of " + no + ": " + l);
+                }
+            }
+            h.assertTrue(all.get(0).stream().anyMatch(l -> l.contains("one or two at a time")) && all.get(1).stream().noneMatch(l -> l.contains("one or two at a time")), "Alone, nobody is told not to come all at once");
+        } finally {
+            guy.discard();
+            peter.discard();
+            EndBattleGameTests.clean(h);
+        }
+        h.succeed();
+    }
+
+    /** At the barn: dark, he comes, they have a lamp and a key and he goes; at first light he is back, and sees what is under their skin. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.barn", timeoutTicks = 12000)
+    public static void heComesToTheBarnAtNightAndAtDawn(GameTestHelper h) {
+        Told s = new Told(h, true);
+        Barn.Spot barn = FirstTown.barn(s.world);
+        try {
+            h.assertTrue(barn != null, "There is a barn");
+            s.hold(barn.door(), 3);
+            Vec3 in = BarnNight.middle(barn);
+            for (ServerPlayer p : s.both()) s.into(p, BlockPos.containing(in));
+            s.data.beat = Beat.BARN;
+            s.server.overworld().setDayTime(30 * Days.DAY + 12_600);
+        } catch (RuntimeException | Error broken) { s.close(); EndBattleGameTests.clean(h); throw broken; }
+        s.play(h, List.of(
+                () -> { h.assertTrue(!BarnNight.due(s.server), "Not before dark"); s.server.overworld().setDayTime(30 * Days.DAY + 13_400); return true; },
+                () -> { s.keep(BarnNight.middle(barn)); return Reborn.at(s.server, Beat.LOW); },
+                () -> {
+                    for (BlockPos at : FirstTown.marked(s.world, "barn_lamp")) h.assertTrue(s.world.getBlockState(at).is(Blocks.LANTERN), "His lamp stays on the table: " + s.world.getBlockState(at));
+                    for (ServerPlayer p : s.both()) h.assertTrue(p.getInventory().countItem(Items.TRIPWIRE_HOOK) == 1, "A key each");
+                    h.assertTrue(AwakeningService.dormantPower(s.left) != null && AwakeningService.dormantPower(s.right) != null, "Nothing has woken in either of them");
+                    return true;
+                },
+                () -> OldPeter.actor() == null && !BarnNight.playing(),
+                () -> { s.server.overworld().setDayTime(31 * Days.DAY + 100); return true; },
+                () -> s.left.getInventory().countItem(Items.BREAD) > 0,
+                () -> Dialogue.of(s.left) == null && Dialogue.of(s.right) == null && !BarnNight.playing(),
+                () -> {
+                    h.assertTrue(Reborn.at(s.server, Beat.LOW) && s.left.getInventory().countItem(Items.BREAD) == 2, "Bread, once, and the story is where it was: " + Reborn.beat(s.server));
+                    h.assertTrue(AwakeningService.dormantPower(s.left) != null, "It only stirred");
+                    return true;
+                }));
+    }
+
+    /** At his table: broken off before it goes off, nothing has happened; then it does, in both of them at once, through his wall. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.played", timeoutTicks = 12000)
+    public static void theyWakeTogetherAtHisTable(GameTestHelper h) {
+        Told s = new Told(h, true);
+        PictureHouse.Spot lab = TrackerScene.lab(s.world);
+        try {
+            h.assertTrue(lab != null, "There is a lab");
+            s.hold(lab.cell(7, 0, 20), 3);
+            for (int i = 0; i < 2; i++) s.into(s.both().get(i), FirstTown.marked(s.world, "table_player").get(i));
+            s.server.overworld().setDayTime(30 * Days.DAY + 3_000);
+        } catch (RuntimeException | Error broken) { s.close(); EndBattleGameTests.clean(h); throw broken; }
+        BlockPos hit = BlockPos.containing(lab.at(WALL.x, WALL.y, WALL.z));
+        AABB clock = AABB.ofSize(lab.at(HANGS.x, HANGS.y, HANGS.z), 1.6, 1.6, 1.6);
+        boolean[] off = new boolean[1];
+        s.play(h, List.of(
+                () -> Neighbour.guynorman() != null && !s.world.getEntitiesOfClass(ItemFrame.class, clock).isEmpty(),
+                () -> { s.data.beat = Beat.CALL; h.assertTrue(!s.world.isEmptyBlock(hit), "A wall"); return true; },
+                () -> TrackerScene.ticks() >= HELD,
+                () -> {
+                    h.assertTrue(TrackerScene.watching(s.left) && TrackerScene.watching(s.right) && OldPeter.actor() != null, "They are all in it, and Peter has come");
+                    h.assertTrue(s.left.position().distanceTo(lab.at(LEFT.x, LEFT.y, LEFT.z)) < .3 && s.right.position().distanceTo(lab.at(RIGHT.x, RIGHT.y, RIGHT.z)) < .3, "Aurora's on the left, Sunborn's on the right: " + s.left.position() + ", " + s.right.position());
+                    s.right.setHealth(0);
+                    return true;
+                },
+                () -> TrackerScene.ticks() < 0,
+                () -> {
+                    s.right.setHealth(20);
+                    h.assertTrue(!s.world.isEmptyBlock(hit) && Reborn.at(s.server, Beat.CALL) && "aurora".equals(AwakeningService.dormantPower(s.left)) && "sunborn".equals(AwakeningService.dormantPower(s.right)),
+                            "One of them is gone before it goes off: nothing has happened");
+                    return true;
+                },
+                () -> TrackerScene.ticks() > OFF,
+                () -> {
+                    h.assertTrue(s.world.isEmptyBlock(hit), "A hole in his wall");
+                    h.assertTrue(NewPowers.wields(s.left, NewPowers.AURORA) && NewPowers.wields(s.right, NewPowers.SUNBORN), "Awake in both of them, in the same tick");
+                    h.assertTrue(!com.jayptucker.heroesevolved.intro.PowerIntroService.isActive(s.left), "and this was the scene of it");
+                    return off[0] = true;
+                },
+                () -> TrackerScene.ticks() < 0,
+                () -> Reborn.at(s.server, Beat.TRACKER),
+                () -> {
+                    h.assertTrue(TrackerItem.has(s.left) && !TrackerItem.has(s.right) && !TrackerScene.playing(), "One of them has the tracker, and it is over");
+                    h.assertTrue(s.world.getEntitiesOfClass(ItemFrame.class, clock).stream().noneMatch(f -> f.getItem().is(Items.CLOCK)), "A clock is off the wall");
+                    h.assertTrue(s.data.did(Deed.CALL, s.left.getUUID()), "It counts");
+                    for (ServerPlayer p : s.both()) p.moveTo(lab.at(7, 1, 90).x, p.getY(), lab.at(7, 1, 90).z);
+                    return true;
+                },
+                () -> !s.data.flag(TrackerScene.HOLE),
+                () -> {
+                    TrackerScene.undo(s.world);
+                    h.assertTrue(!s.world.isEmptyBlock(hit) && s.world.getEntitiesOfClass(ItemFrame.class, clock).stream().anyMatch(f -> f.getItem().is(Items.CLOCK)), "The console puts his wall and his clock back");
+                    return off[0];
+                }));
+    }
+
+    /** A new world's first town with two of them in it, Aurora asleep in one and Sunborn in the other, put back as it was afterwards. */
+    private static final class Told implements AutoCloseable {
+        final MinecraftServer server;
+        final ServerLevel world;
+        final RebornData data;
+        final CompoundTag before;
+        final long clock;
+        final ServerPlayer left, right;
+        final FirstTownTestSupport town;
+        final PeterTestSupport peter;
+        final List<ChunkPos> held = new ArrayList<>();
+        boolean closed;
+
+        Told(GameTestHelper h, boolean peterFell) {
+            server = h.getLevel().getServer();
+            world = NewWorld.world(server);
+            data = RebornData.get(server);
+            before = data.save(new CompoundTag(), server.registryAccess());
+            clock = server.overworld().getDayTime();
+            left = EndBattleGameTests.player(h, 12);
+            right = EndBattleGameTests.player(h, 12);
+            town = new FirstTownTestSupport(h);
+            peter = new PeterTestSupport(server, peterFell);
+            data.restart();
+            data.closed = true;
+            data.cast.put(left.getUUID(), "Left");
+            data.cast.put(right.getUUID(), "Right");
+            for (ServerPlayer p : both()) { p.getInventory().clearContent(); Objectives.reset(p); }
+        }
+        List<ServerPlayer> both() { return List.of(left, right); }
+
+        void into(ServerPlayer p, BlockPos at) {
+            NewWorldTestHelp.land(p, at);
+            if (!world.players().contains(p)) world.addNewPlayer(p);
+            Vec3 in = Vec3.atBottomCenterOf(at);
+            p.moveTo(in.x, in.y, in.z);
+            town.arrive(p.getUUID());
+            // (Crossing took whatever they had: it lies down in them afterwards.)
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
+            PlayerAbilityService.assignDormantAbility(p, p == left ? NewPowers.AURORA : NewPowers.SUNBORN);
+        }
+        /** Nobody ticks a test's players: they stay where they were put. */
+        void keep(Vec3 at) { for (ServerPlayer p : both()) if (p.position().distanceTo(at) > 6) p.moveTo(at.x, at.y, at.z); }
+        void day(MinecraftServer server, int after, int hour) { server.overworld().setDayTime((40L + after) * Days.DAY + hour); }
+
+        void hold(BlockPos round, int reach) {
+            ChunkPos.rangeClosed(new ChunkPos(round), reach).filter(c -> !held.contains(c)).toList().forEach(c -> {
+                held.add(c);
+                world.getChunkSource().addRegionTicket(TicketType.FORCED, c, 0, c);
+                world.getChunk(c.x, c.z);
+            });
+        }
+
+        /** Each of {@code steps} until it says yes, answering whatever is asked on the way; then all of it is put back. */
+        void play(GameTestHelper h, List<BooleanSupplier> steps) {
+            int[] at = {0, 0};
+            h.onEachTick(() -> {
+                if (closed) return;
+                try {
+                    Dialogue.Talk talk = Dialogue.of(left) != null ? Dialogue.of(left) : Dialogue.of(right);
+                    if (talk != null && h.getTick() % 2 == 0) for (ServerPlayer p : both()) if (Dialogue.of(p) == talk) { if (talk.asking()) Dialogue.choose(p, 0); else Dialogue.advance(p); }
+                    at[1]++;
+                    h.assertTrue(at[1] < 3_000, "Step " + at[0] + " never came: " + Reborn.beat(server) + ", " + TrackerScene.ticks() + ", " + OldPeter.actor() + ", " + left.position() + ", " + Reborn.missing(server));
+                    if (steps.get(at[0]).getAsBoolean()) { at[0]++; at[1] = 0; }
+                    if (at[0] == steps.size()) { close(); EndBattleGameTests.clean(h); h.succeed(); }
+                } catch (RuntimeException | Error broken) { close(); EndBattleGameTests.clean(h); throw broken; }
+            });
+        }
+
+        @Override public void close() {
+            if (closed) return;
+            closed = true;
+            TrackerScene.stop();
+            BarnNight.stop();
+            held.forEach(c -> world.getChunkSource().removeRegionTicket(TicketType.FORCED, c, 0, c));
+            RebornData old = RebornData.load(before, server.registryAccess());
+            data.restart();
+            data.beat = old.beat; data.off = old.off; data.owed.clear(); data.without.clear();
+            server.overworld().setDayTime(clock);
+            StoryActorEntity him = OldPeter.actor(), guy = Neighbour.guynorman();
+            if (him != null) him.discard();
+            if (guy != null) guy.discard();
+            for (ServerPlayer p : both()) {
+                Dialogue.quit(p);
+                PowerCombos.still(p);
+                p.getInventory().clearContent();
+                TurningData.get(server).met.remove(p.getUUID());
+                NewWorldTestSupport.forget(server, p.getUUID());
+                p.discard();
+            }
+            peter.close();
+            town.close();
+        }
+    }
+}

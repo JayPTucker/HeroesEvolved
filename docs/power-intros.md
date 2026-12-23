@@ -207,7 +207,7 @@ across to an ally ward (`intro/WardRelease`):
 ## The new world's powers
 
 **[Redshift](redshift.md#how-it-wakes), [Aurora](aurora.md#how-it-wakes) and [Sunborn](sunborn.md#how-it-wakes) are woken by the story**
-in Chapter One (decided, the user, December 22, 2026; not built yet). Until then they wake as any power does, with nothing special to see.
+in Chapter One (decided, the user, December 22, 2026). For anybody the story doesn't wait for they wake as any power does, with nothing special to see.
 [Worldwalking](worldwalking.md#how-it-wakes) wakes its own way.
 
 The other four have a scene of their own each ([the-new-world.md](the-new-world.md#a-new-power)). The blow that would

@@ -1093,7 +1093,7 @@ built on December 22, 2026.
 | 2 | **The town and the lab** (built December 22, 2026, 4c801577): his town chosen first and everyone landing round it, the clouds while the world loads, the lights, the lab with its sealed downstairs | Large | Nothing |
 | 3 | **Directions** (built December 23, 2026, b2360ce2): the chapter's own record of where you are and who has to be there, the Journal, objectives, rumours, an admin row | Medium | 2 |
 | 4 | **Lily, Guynorman and Peter** (built December 23, 2026): the kitchen table, the radios and his calls, the tour, Peter, his shop and his talks, Theresa in her own town | Large | 3 |
-| 5 | **"NO!":** the building site, the cutscene and the run out of town, the barn that night, every power kept asleep for it, the flickers in the crater and at the barn, the tracker and the hole in his wall | Large | 1 and 4 |
+| 5 | **"NO!"** (built December 23, 2026)**:** the building site, the cutscene and the run out of town, the barn that night, every power kept asleep for it, the flickers in the crater and at the barn, the tracker and the hole in his wall | Large | 1 and 4 |
 | 6 | **Nights:** the scaling fix, watchers, Tomas's warning and the first visit, hunts | Medium | 3 |
 | 7 | **Wits:** every powered creature fights as well as a renegade, with arms that cast | Medium | Nothing. It can start any time |
 | 8 | **Fallen light:** glowing monsters, the pieces, what they do, and defences for the powers your group lost | Large | 3 and 7 |

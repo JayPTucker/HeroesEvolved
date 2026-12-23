@@ -299,9 +299,13 @@ public final class AwakeningService {
      * only carry off someone who is out under it too; Hydrokinesis only with water near (December 2026);
      * Radiation and Shapeshifting only for their owner's own danger; Worldwalking the same, and only with somebody
      * near for the shards to go through and ground to stand on ({@code Waking.can}). The new world's powers say for themselves
-     * ({@code AwakeningScene.can}). Every other power answers anywhere.
+     * ({@code AwakeningScene.can}), and Chapter One of their story keeps them asleep until it is their turn
+     * ({@code reborn/Holding}). Every other power answers anywhere.
      */
     public static boolean answers(ServerPlayer owner, LivingEntity ward, String power) {
+        if (com.jayptucker.heroesevolved.reborn.Holding.holds(owner, power)) {
+            return false;
+        }
         if (ward != owner && Danger.soloOnly(power)) {
             return false;
         }

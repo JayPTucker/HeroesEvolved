@@ -22,7 +22,10 @@ public enum Cutscene {
     CHAPTER_THREE("chapterthree", "Volume One: \"103 Years Ago...\"", "the volume's title on the street and the chapter's before the held blast, as they land in the stopped second (once for each player)",
             "they land, and the moment runs on at once"),
     CHAPTER_FOUR("chapterfour", "Volume One: \"Fight or Flight\"", "the volume's title on the Ossuary's floor, Claire in her cage, and the chapter's before the Wither (only with her in the fight, once for each player)",
-            "it drops onto the dais as they come in");
+            "it drops onto the dais as they come in"),
+    GIRDERS("girders", "\"NO!\"", "the load of girders comes down in the first town, and one of them gets Lily out from under it", "the iron is down and she is safe, all at once"),
+    LEAVING("leaving", "Out of town", "Peter turns the street's eyes on himself, and everyone runs for his barn", "they are at the barn, and it is dusk"),
+    TRACKER("tracker", "The tracker", "two hands meet over Guynorman's table, and Aurora and Sunborn go off through his wall", "the hole is in the wall, and both are awake, all at once");
 
     /** Its name in commands and the config file. */
     public final String id;

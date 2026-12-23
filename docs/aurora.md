@@ -5,10 +5,11 @@ its owner in [the new world](the-new-world.md#a-new-power): how is under [How it
 
 ## How it wakes
 
-**The story wakes it** (decided, the user, December 22, 2026; not built yet). In Chapter One it flickers round its owner in the
-crater, and wakes together with [Sunborn](sunborn.md) when Guynorman hands over the tracker.
+**The story wakes it** (decided, the user, December 22, 2026). In Chapter One it flickers round its owner in the
+crater, stays for a breath or two at the barn's first dawn, and won't go out from Guynorman's call for help on. It wakes together with
+[Sunborn](sunborn.md), when both reach for the tracker he puts down: a blue beam, through his kitchen wall.
 
-**Until that is built** it wakes like any other power, so that nobody is left without one: in danger, their own or a friend's
+**In a world without that story,** or for somebody who came later, it wakes like any other power: in danger, their own or a friend's
 within 24 blocks ([what counts](power-intros.md#what-wakes-each-power)), or by itself at the first dawn after a whole night. The
 lights come down to them, and everyone close is thrown.
 
@@ -243,7 +244,7 @@ These wait for the crossing and the flare's story.
   down out of the sky in a spiral while the iron in the ground stirs, stands up and finds the lines of your field. Then
   it breaks: a crown of curtains opens overhead, a ring of them runs out across the ground, and the iron flies home to
   your waist.
-- **Awakening:** the story's, not built yet ([How it wakes](#how-it-wakes)).
+- **Awakening:** the story's ([How it wakes](#how-it-wakes)).
 - **At the observatory (around Level 10):** Aurora and Sunborn learn their two-player combo: Sunborn's beam through
   Aurora's Field Lens bends and splits to charge the array.
 - **At the turning (around Level 15):** Aurora raises Magnetosphere over the sky while Sunborn takes in what gets

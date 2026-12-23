@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.town.FirstTown;
+import com.jayptucker.heroesevolved.town.PictureHouse;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -35,11 +36,13 @@ public final class RebornAdmin {
     public static final String ROW = "reborn";
     public static final String[] STARTS = {"Next beat", "Back a beat", "Back to its start", "Stop waiting for selected", "Wait for selected again",
             "Stop waiting for whoever is away", "Switch the story off or on",
-            "Get past the kitchen table", "On to the tour's next stop", "Give selected a radio of his"};
+            "Get past the kitchen table", "On to the tour's next stop", "Give selected a radio of his",
+            "The girders fall, or are down at once", "Run for the barn, or be there at once",
+            "Peter has been to the barn", "Guynorman calls for help", "They reach for the tracker, or it goes off", "Give selected Lily's tracker"};
     /** The buttons that are about somebody. */
-    private static final int WITHOUT = 3, WITH = 4, RADIO = 9;
+    private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15;
     /** Whether button {@code variant} needs somebody selected. */
-    public static boolean about(int variant) { return variant == WITHOUT || variant == WITH || variant == RADIO; }
+    public static boolean about(int variant) { return variant == WITHOUT || variant == WITH || variant == RADIO || variant == TRACKER; }
 
     private RebornAdmin() {}
 
@@ -77,7 +80,7 @@ public final class RebornAdmin {
             case 1 -> to(server, d.beat.step(-1));
             case 2 -> {
                 d.restart();
-                Reborn.set(server, Beat.TOWN);
+                to(server, Beat.TOWN);
                 yield "The chapter is back at its start. (Nobody is paid twice for what they have done already.)";
             }
             case WITHOUT, WITH -> p == null ? "Select a player." : waits(server, p.getUUID(), p.getGameProfile().getName(), variant == WITH);
@@ -90,6 +93,12 @@ public final class RebornAdmin {
             case 7 -> KitchenTable.skip(server);
             case 8 -> Tour.skip(server);
             case RADIO -> p == null ? "Select a player." : Radios.give(p) ? p.getGameProfile().getName() + " has a radio on his channel." : p.getGameProfile().getName() + " has one already, or there is no radio mod.";
+            case 10 -> Girders.skip(server);
+            case 11 -> Leaving.skip(server);
+            case 12 -> BarnNight.skip(server);
+            case 13 -> { to(server, Beat.CALL); yield "He is calling, over the radio, until they come to his kitchen."; }
+            case 14 -> TrackerScene.skip(server);
+            case TRACKER -> { if (p == null) yield "Select a player."; TrackerItem.give(p); yield p.getGameProfile().getName() + " has Lily's tracker."; }
             default -> {
                 d.off = !d.off;
                 d.setDirty();
@@ -101,6 +110,20 @@ public final class RebornAdmin {
 
     /** Straight to {@code beat}, wherever the story is. */
     static String to(MinecraftServer server, Beat beat) {
+        // What the girders did to the street goes with it, on and back.
+        Girders.over();
+        Leaving.stop();
+        BarnNight.stop();
+        TrackerScene.stop();
+        RadioCalls.again();
+        ServerLevel world = NewWorld.world(server);
+        if (world != null) {
+            PictureHouse.fall(world, beat.from(Beat.GIRDERS));
+            if (beat.before(Beat.TRACKER)) TrackerScene.undo(world);
+        }
+        // So does the count of days since: as many as there would have been.
+        if (beat.before(Beat.GIRDERS)) { RebornData.get(server).fell = -1; }
+        else Girders.fell(server, beat.before(Beat.SHOP) ? 0 : beat.before(Beat.CALL) ? RadioCalls.OPENS : RadioCalls.CALLS);
         Reborn.set(server, beat);
         return "The story is at \"" + beat.says + "\" (" + beat.id() + ")." + (Beat.BUILT.before(beat) ? " That part isn't built yet, so the Journal goes on without it." : "");
     }
@@ -127,7 +150,7 @@ public final class RebornAdmin {
                             MinecraftServer server = c.getSource().getServer();
                             return reply(c.getSource(), !can(server) ? status(server) : !Beat.byId(id).id().equals(id) ? "No beat called " + id + "." : to(server, Beat.byId(id)));
                         })));
-        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop"};
+        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null};
         for (int i = 0; i < words.length; i++) {
             int variant = i;
             if (words[i] != null) row.then(Commands.literal(words[i]).executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, ROW, variant))));

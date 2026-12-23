@@ -29,6 +29,7 @@ import java.util.Map;
  * (gestures, flight, walking and all), so light worn on a forearm or a cape hung from the shoulders sits on the body
  * instead of on a guess at it. Kept only for bodies {@link ClientReserves} knows; set pieces draw after every body, so
  * what they read is this frame's. Your own body in first person is never drawn, so it has none.
+ * What is drawn on a body without a reserve (somebody whose power is still asleep) asks for it while it lasts: {@link #follow}.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class BodyTrace extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
@@ -40,6 +41,18 @@ public final class BodyTrace extends RenderLayer<AbstractClientPlayer, PlayerMod
     }
 
     private static final Map<Integer, Limbs> SEEN = new HashMap<>();
+    private static final Map<Integer, Long> FOLLOWED = new HashMap<>();
+
+    /** Keeps {@code body}'s limbs too for the next few ticks: asked every frame by what draws on it, and there from the frame after the first. */
+    public static void follow(Entity body) {
+        if (FOLLOWED.size() > 32) FOLLOWED.clear();
+        FOLLOWED.put(body.getId(), body.level().getGameTime());
+    }
+    private static boolean kept(Entity body) {
+        if (ClientReserves.get(body.getId()) != null) return true;
+        Long asked = FOLLOWED.get(body.getId());
+        return asked != null && Math.abs(body.level().getGameTime() - asked) <= 4;
+    }
 
     private BodyTrace(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) { super(parent); }
 
@@ -58,7 +71,7 @@ public final class BodyTrace extends RenderLayer<AbstractClientPlayer, PlayerMod
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing,
                        float limbSwingAmount, float partial, float age, float headYaw, float headPitch) {
-        if (ClientReserves.get(player.getId()) == null || IrisLink.shadowPass() || ClientShade.drawing()) return;
+        if (!kept(player) || IrisLink.shadowPass() || ClientShade.drawing()) return;
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         PlayerModel<AbstractClientPlayer> model = getParentModel();
         Limbs l = new Limbs();

@@ -33,18 +33,22 @@ public final class Prop {
     }
 
     /** {@code stack} lying flat at {@code at}, {@code scale} its size as it lies on the ground, turned {@code yaw}. */
-    static @Nullable Thing lay(ServerLevel world, Vec3 at, ItemStack stack, float scale, float yaw) {
+    static @Nullable Thing lay(ServerLevel world, Vec3 at, ItemStack stack, float scale, float yaw) { return put(world, at, stack, scale, yaw, new Quaternionf().rotationX((float) Math.PI / 2)); }
+    /** The same upright, as it hung on a wall whose face looks {@code yaw}: whoever put it there moves it ({@code setPos}), and its game eases between. */
+    static @Nullable Thing hang(ServerLevel world, Vec3 at, ItemStack stack, float scale, float yaw) { return put(world, at, stack, scale, yaw, new Quaternionf()); }
+
+    private static @Nullable Thing put(ServerLevel world, Vec3 at, ItemStack stack, float scale, float yaw, Quaternionf flat) {
         Thing t = new Thing(world);
         CompoundTag tag = new CompoundTag();
         tag.put("item", stack.save(world.registryAccess()));
         tag.putString("item_display", ItemDisplayContext.FIXED.getSerializedName());
         CompoundTag shape = new CompoundTag();
-        Quaternionf flat = new Quaternionf().rotationX((float) Math.PI / 2);
         shape.put("left_rotation", floats(flat.x, flat.y, flat.z, flat.w));
         shape.put("right_rotation", floats(0, 0, 0, 1));
         shape.put("translation", floats(0, 0, 0));
         shape.put("scale", floats(scale, scale, scale));
         tag.put("transformation", shape);
+        tag.putInt("teleport_duration", 1);
         t.load(tag);
         t.moveTo(at.x, at.y, at.z, yaw, 0);
         return world.addFreshEntity(t) ? t : null;

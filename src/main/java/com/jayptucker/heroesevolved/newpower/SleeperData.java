@@ -33,6 +33,8 @@ public final class SleeperData extends SavedData {
         public String why = "";
         /** A new power has woken in them; and everything that waits for their first has been told. */
         public boolean woke, told;
+        /** They have seen a sign of what is kept for them, in the crater. Not saved: it lies down in them seconds later. */
+        boolean shown;
         /** What slept in them was given to somebody else: they are due another, whatever they crossed with. */
         public boolean again;
         /** What still sleeps in someone who isn't here, though it is somebody else's now: it leaves them when they join. */

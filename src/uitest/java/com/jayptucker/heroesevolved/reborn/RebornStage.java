@@ -19,23 +19,32 @@ public final class RebornStage {
     public static StoryActorEntity guy() { return Neighbour.guynorman(); }
 
     /** Goes on in whatever {@code p} is in until a line begins with {@code start}, picking the first reply on the way; false while it hasn't. */
+    private static int silent;
     public static boolean until(ServerPlayer p, String start) {
         Dialogue.Talk talk = Dialogue.of(p);
-        if (talk == null) return false;
+        if (talk == null) {
+            if (++silent < 600) return false;
+            silent = 0;
+            PreviewQuiet.report("FIRST_TOWN FAIL nobody was talking to say \"" + start + "\"");
+            return true;
+        }
+        silent = 0;
         for (int i = 0; i < 60 && !talk.over(); i++) {
             if (talk.line().startsWith(start)) return true;
-            if (talk.asking()) Dialogue.choose(p, 0); else Dialogue.advance(p);
+            if (talk.asking()) Dialogue.choose(talk.player, 0); else Dialogue.advance(talk.player);
         }
         PreviewQuiet.report("FIRST_TOWN FAIL nobody said \"" + start + "\"");
         return true;
     }
-    /** To the end of it. */
+    /** To the end of it. (Whoever leads it goes on: it needn't be this player.) */
     public static void through(ServerPlayer p) {
         Dialogue.Talk talk = Dialogue.of(p);
-        for (int i = 0; i < 80 && talk != null && !talk.over(); i++) if (talk.asking()) Dialogue.choose(p, 0); else Dialogue.advance(p);
+        for (int i = 0; i < 80 && talk != null && !talk.over(); i++) if (talk.asking()) Dialogue.choose(talk.player, 0); else Dialogue.advance(talk.player);
     }
     /** Whether Peter has begun. */
     public static boolean withPeter() { return OldPeter.actor() != null && Dialogue.with(OldPeter.actor()) != null; }
+    /** Peter is in at first light, and has seen it in them. */
+    public static boolean stirs() { return BarnNight.stirs(); }
     public static boolean talking(ServerPlayer p) { return Dialogue.of(p) != null; }
 
     public static void hail(ServerPlayer p) { Lily.talk(p, Lily.actor()); }
@@ -76,5 +85,56 @@ public final class RebornStage {
         Gathering.put(p, w, Vec3.atBottomCenterOf(marked(w, name, i)), look);
     }
     public static void bench(ServerPlayer p) { ServerLevel w = NewWorld.world(p.server); BlockPos at = marked(w, "shop_bench", 0); if (!Prop.taken(w, at)) Prop.sit(w, p, at, OldPeter.shop(w).out().toYRot()); }
+    /** The tour is behind them, Redshift sleeps in {@code p}, and Lily stands where "NO!" begins; false until the picture house is up and she is there. */
+    public static boolean toTheGirders(ServerPlayer p) {
+        ServerLevel w = NewWorld.world(p.server);
+        var spot = com.jayptucker.heroesevolved.town.PictureHouse.spot(w);
+        if (!com.jayptucker.heroesevolved.town.PictureHouse.up(w) || Lily.actor() == null) return false;
+        com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.assignDormantAbility(p, com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT);
+        for (Tour.Stop stop : Tour.Stop.values()) Tour.done(p.server, stop);
+        Tour.rest(p.server);
+        Vec3 at = GirdersGeometry.STARTS;
+        Lily.lend(true);
+        Lily.actor().place(spot.at(at.x, at.y, at.z), 0);
+        return true;
+    }
+    /** Lily is about, at his door. */
+    public static boolean waitsForTour(ServerPlayer p) { if (!Reborn.at(p.server, Beat.TOUR)) RebornAdmin.to(p.server, Beat.TOUR); return Lily.actor() != null; }
+    public static int film() { return Math.max(TrackerScene.ticks(), Math.max(Girders.ticks(), Leaving.ticks())); }
+    public static boolean filming(ServerPlayer p) { return Girders.watching(p) || Leaving.watching(p) || TrackerScene.watching(p); }
+
+    /** The first night at the barn, and {@code p} in the middle of it. */
+    public static void barn(ServerPlayer p) {
+        ServerLevel w = NewWorld.world(p.server);
+        if (!Reborn.at(p.server, Beat.BARN)) RebornAdmin.to(p.server, Beat.BARN);
+        Vec3 at = BarnNight.middle(com.jayptucker.heroesevolved.town.FirstTown.barn(w));
+        Gathering.put(p, w, at, Vec3.atCenterOf(com.jayptucker.heroesevolved.town.FirstTown.barn(w).door()));
+    }
+    /** Aurora (0) or Sunborn (1) sleeps in {@code p}. */
+    public static void asleep(ServerPlayer p, int which) {
+        // (Whoever stood in for them in the scene before had it, and nobody else can while it is claimed.)
+        com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(p.server).release(which == 0 ? com.jayptucker.heroesevolved.newpower.NewPowers.AURORA : com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN);
+        com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.assignDormantAbility(p, which == 0 ? com.jayptucker.heroesevolved.newpower.NewPowers.AURORA : com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN);
+    }
+    public static void stir(ServerPlayer p, int when) { PreviewQuiet.check("STIR", Stirring.show(p, Stirring.When.values()[when]), "It stirs in " + p.getGameProfile().getName()); }
+    public static void calls(ServerPlayer p) { RebornAdmin.to(p.server, Beat.CALL); }
+    public static boolean withGuy() { return Neighbour.guynorman() != null && Dialogue.with(Neighbour.guynorman()) != null; }
+    /** A point of the lab's own drawing, as the scene has it. */
+    public static Vec3 kitchen(ServerLevel w, double x, double y, double z) { return TrackerScene.lab(w).at(x, y, z); }
+    public static boolean both(ServerPlayer aurora, ServerPlayer sunborn) {
+        return com.jayptucker.heroesevolved.newpower.NewPowers.wields(aurora, com.jayptucker.heroesevolved.newpower.NewPowers.AURORA) && com.jayptucker.heroesevolved.newpower.NewPowers.wields(sunborn, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN);
+    }
+    /** The tracker, whoever of them he gave it to, is in {@code p}'s hand. */
+    public static void holds(ServerPlayer p, java.util.List<? extends ServerPlayer> others) {
+        java.util.List<ServerPlayer> all = new java.util.ArrayList<>(others);
+        all.addFirst(p);
+        for (ServerPlayer has : all) for (int i = 0; i < has.getInventory().getContainerSize(); i++) if (has.getInventory().getItem(i).getItem() instanceof TrackerItem) {
+            var stack = has.getInventory().removeItemNoUpdate(i);
+            p.getInventory().setItem(p.getInventory().selected, stack);
+            return;
+        }
+        PreviewQuiet.check("TRACKER_ITEM", false, "Nobody has the tracker");
+    }
+
     public static void photograph(ServerPlayer p) { com.jayptucker.heroesevolved.turning.TurningData.get(p.server).shown.add(p.getUUID()); }
 }

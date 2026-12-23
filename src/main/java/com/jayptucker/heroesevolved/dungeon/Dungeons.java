@@ -166,11 +166,14 @@ public final class Dungeons {
     }
     private static void sync(ServerPlayer player) { PacketDistributor.sendToPlayer(player, new SealedPayload(Sealed.server(), pull(player.getServer()))); }
 
+    /** Where the freighter lies, whatever is still aboard her: the middle of her. Null before she has been given a place. */
+    public static @org.jetbrains.annotations.Nullable GlobalPos freighter(MinecraftServer server) {
+        DungeonData.Site site = DungeonData.get(server).sites.get(Freighter.NAME);
+        return site == null ? null : GlobalPos.of(byName(Freighter.NAME).dimension(), site.origin.offset(FreighterGeometry.LENGTH / 2, 0, FreighterGeometry.WIDTH / 2));
+    }
     /** What drags at every compass in the new world: the freighter's, until it is out of her. */
     static java.util.Optional<GlobalPos> pull(MinecraftServer server) {
-        DungeonData.Site site = DungeonData.get(server).sites.get(Freighter.NAME);
-        if (site == null || !com.jayptucker.heroesevolved.item.Relics.available(server, com.jayptucker.heroesevolved.item.Relics.Relic.SHIPS_COMPASS)) return java.util.Optional.empty();
-        return java.util.Optional.of(GlobalPos.of(byName(Freighter.NAME).dimension(), site.origin.offset(FreighterGeometry.LENGTH / 2, 0, FreighterGeometry.WIDTH / 2)));
+        return com.jayptucker.heroesevolved.item.Relics.available(server, com.jayptucker.heroesevolved.item.Relics.Relic.SHIPS_COMPASS) ? java.util.Optional.ofNullable(freighter(server)) : java.util.Optional.empty();
     }
 
     @SubscribeEvent public static void joined(PlayerEvent.PlayerLoggedInEvent event) { if (event.getEntity() instanceof ServerPlayer p) sync(p); }

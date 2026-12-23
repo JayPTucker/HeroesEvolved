@@ -1052,7 +1052,10 @@ public enum Piece {
     // from, seed the windup | which altar << 10. END_SEAL_UNDER: the light of it running under the ground from origin to
     // target. END_SEAL_CURTAIN: origin its jaws over the middle, target the ground where the curtain starts, scale 1 or 2 for
     // which way it turns, seed the windup. END_SEAL_FISSURE: a lane that opens at once, origin to target, scale its half width.
-    END_SEAL_SWEEP(150), END_SEAL_UNDER(46), END_SEAL_CURTAIN(380), END_SEAL_FISSURE(80);
+    END_SEAL_SWEEP(150), END_SEAL_UNDER(46), END_SEAL_CURTAIN(380), END_SEAL_FISSURE(80),
+    // Volume Two, Chapter One (reborn/Stirring): Aurora or Sunborn stirring under the skin of whoever it sleeps in, bound to
+    // them. Seed: which of the two (0 Aurora, 1 Sunborn) | when (Stirring.When) << 1.
+    REBORN_STIR(com.jayptucker.heroesevolved.reborn.Stirring.LONGEST);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

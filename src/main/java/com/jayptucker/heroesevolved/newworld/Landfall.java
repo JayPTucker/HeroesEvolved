@@ -329,6 +329,9 @@ public final class Landfall {
         ServerPlayer p = f.player;
         // Everything after the strike is timed as if the volume's title took none (before 0: it hasn't begun to matter).
         long since = struck - f.title;
+        // What stirs in two of them, once round their body and out: as the title's lens goes over them, or while they lie there.
+        if (!f.show && !f.quiet && struck == (f.title > 0 ? VolumeGeometry.OVER_BODY - com.jayptucker.heroesevolved.reborn.Stirring.When.CRATER.ticks * 2 / 5 : NewWorldGeometry.AFTER + 6))
+            com.jayptucker.heroesevolved.reborn.Stirring.crater(p);
         if (f.quiet) { /* On their feet already. */ }
         else if (since < NewWorldGeometry.SAFE_AFTER) {
             // Held flat where they lie (they may still sink into the crater as it is dug).

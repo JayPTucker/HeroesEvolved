@@ -10,10 +10,10 @@ public enum Deed {
     TOGETHER("reborn_together", Beat.TOWN, 0, true),
     TABLE("", Beat.TOWN, 100, true),
     TOUR("reborn_tour", Beat.PATCHED, 0, true),
-    GIRDERS("", Beat.TOUR, 200, false),
+    GIRDERS("", Beat.TOUR, 200, true),
     NIGHT("reborn_night", Beat.LOW, 300, false),
     LIGHT("reborn_light", Beat.LOW, 300, false),
-    CALL("reborn_call", Beat.CALL, 0, false),
+    CALL("reborn_call", Beat.CALL, 0, true),
     NAME("reborn_name", Beat.SHIP, 300, false),
     /** (Its fight pays 160 more each time it is beaten, dungeon/Freighter: 600 the first.) */
     NAVIGATOR("reborn_navigator", Beat.ABOARD, 440, true),

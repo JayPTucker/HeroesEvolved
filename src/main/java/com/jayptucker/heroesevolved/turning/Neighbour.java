@@ -9,7 +9,9 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
 import com.jayptucker.heroesevolved.reborn.Beat;
 import com.jayptucker.heroesevolved.reborn.KitchenTable;
+import com.jayptucker.heroesevolved.reborn.Radios;
 import com.jayptucker.heroesevolved.reborn.Reborn;
+import com.jayptucker.heroesevolved.reborn.TrackerItem;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
@@ -332,6 +334,15 @@ public final class Neighbour {
             // Volume Two, Chapter One: everyone who fell is in the town, and he hasn't had a look at them yet (reborn/KitchenTable).
             if (KitchenTable.ready(server) && Reborn.waitsFor(server, p.getUUID())) options.add(Dialogue.option(Reborn.cast(server).size() == 1 ? "[Sit down at his table]" : "We're all here.", then ->
                     then.say("Then come through, come through! Kitchen's at the back. Mind the cat, she's busy.", () -> server.execute(() -> KitchenTable.call(server)))));
+            // What he gave them, lost: he has another of each.
+            if (TrackerItem.lost(p)) options.add(Dialogue.option("We've lost the tracker.", then -> {
+                then.say("Have you? No, that's all right. I made two. I always make two of a thing, I know what I'm like.", () -> TrackerItem.give(p));
+                menu(then, "Hold it flat, or the needle sticks. Is there anything else? Is there anything at all?");
+            }));
+            if (Radios.lost(p)) options.add(Dialogue.option("I've lost the radio.", then -> {
+                then.say("Everybody does. I lose mine and it's screwed to the wall. Here. It's on my channel already.", () -> Radios.give(p));
+                menu(then, "What else?");
+            }));
             boolean knows = FlareWatch.knows(server, p.getUUID());
             if (!data.plan && knows && stage != Stage.TURNED) options.add(Dialogue.option("Read this. It's from the Bureau.", this::readings));
             if (data.plan && stage != Stage.TURNED) {

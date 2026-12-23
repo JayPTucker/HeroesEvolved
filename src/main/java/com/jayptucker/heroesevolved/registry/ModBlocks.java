@@ -65,6 +65,11 @@ public final class ModBlocks {
                     .mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE).lightLevel(state -> 5)
                     .sound(SoundType.AMETHYST)));
 
+    /** A length of steel I-beam in red primer: the picture house in the new world's first town is framed in it. */
+    public static final DeferredBlock<GirderBlock> GIRDER = BLOCKS.register("girder",
+            () -> new GirderBlock(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.TERRACOTTA_RED)
+                    .strength(3, 6).requiresCorrectToolForDrops().noOcclusion().sound(SoundType.METAL)));
+
     /** Spins Regeneration blood into the Formula's catalyst. Built with Helixite. */
     public static final DeferredBlock<LabBlock> CENTRIFUGE = BLOCKS.register("centrifuge",
             () -> new LabBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops()

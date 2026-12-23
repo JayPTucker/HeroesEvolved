@@ -311,6 +311,17 @@ public final class RedshiftMotion {
             .to(AWAKENED + 1, BodyPose.torso(-16, 0, 0).hips(0, 1).stand(1.6, -5, 1.6, 4).head(-4, 0), Ease.SNAP)
             .to(AWAKENED + 14, BodyPose.torso(0, 4, 0).stand(1.1, -1.5, 1.1, 1.5).head(4, 0), Ease.SMOOTH);
 
+    /** Back off it onto the heels, the shoulder turned in under the arm. */
+    private static final Beats LOOK_UP = Beats
+            .from(BodyPose.torso(3, 0, 0).head(0, 0))
+            .to(2.5F, BodyPose.torso(-13, -14, -5).hips(-.4F, -1.4F).stand(1.7F, -3, 1.6F, 5).head(-7, -.1F), Ease.SNAP)
+            .to(9, BodyPose.torso(-8, -10, -3).hips(-.3F, -1).stand(1.6F, -2.6F, 1.5F, 4.4F).head(-5, 0), Ease.SMOOTH);
+
+    /** Drawn back a breath, and then everything they have thrown after the one word. */
+    private static final Beats NO = Beats
+            .from(BodyPose.torso(-10, 12, 3).hips(0, -1.2F).stand(1.6F, -2.5F, 1.6F, 4))
+            .to(3.5F, BodyPose.torso(27, -17, -3).hips(0, 2).stand(1.9F, -6.4F, 1.7F, 5.6F).head(-19, 0), Ease.SNAP);
+
     public static BodyPose body(ArmPose pose, float age) {
         return switch (pose) {
             case RS_FLYBY -> FLYBY.at(age);
@@ -333,6 +344,8 @@ public final class RedshiftMotion {
             case RS_STOP -> STOP.at(age);
             case RS_LEAN -> LEAN.at(age);
             case RS_BRACE -> BRACE.at(age);
+            case RS_LOOK_UP -> LOOK_UP.at(age).sway(Beats.wave(age, 17, 1.2) * Beats.settled(age, 9), 0, 0, 0, 0);
+            case RS_NO -> NO.at(age).sway(Beats.wave(age, 2.6F, 1.1) * Beats.settled(age, 4), 0, 0, 0, 0);
             case RS_HANG -> HANG.sway(Beats.wave(age, 40, 2.5), Beats.wave(age, 58, 5), Beats.wave(age, 47, 2), 0, 0);
             case RS_LATE -> LATE.at(age);
             case RS_TAKE -> TAKE.at(age);

@@ -110,6 +110,24 @@ If your Peter never went into the hole, the shop is an ordinary general store wi
 **Theresa** is alive here, and divorced from Guynorman four years ago. She lives in the first other town you come to, and is out on its
 green by day.
 
+### The picture house, and the barn
+
+The tour ends at the old picture house, which is being mended. **Something falls,** and one of you, the one Redshift sleeps in, gets to Lily before it
+does. It wakes there and then. Peter sends you all out of town before anyone can ask, to **his barn**, past the last lamp, in the wheat.
+
+- **The barn is yours:** beds, a chest, and a key each. Stay in it until dark and Peter comes to say how she is. He comes again at first light, with bread.
+- **Lie low for a day.** By the second morning the town has talked itself out, and his shop is open again.
+- **Two of you may notice something.** It started in your crater. It goes out by itself. Leave it alone.
+- **Guynorman talks on the radio** most days. **On the fourth morning he calls for help.** He waits for everyone who fell to be on the server first, and keeps
+  calling until you come to his kitchen. If you've lost his radio, ask him for another.
+
+### Lily's tracker
+
+He gives it to you at his table: a brass case like a compass. **The needle finds her bag,** not north, and in your hand it **beeps,
+quicker the nearer you are.** There is one between you. If nobody has it any more, ask him: he made two.
+
+His kitchen wall has a hole in it from then on, and later a tarpaulin.
+
 ### The tall ones
 
 Everybody in the towns has heard of them, and nobody has seen one and come back to say so. Ask, and each person tells you something
@@ -143,7 +161,7 @@ Everyone lands with no power. What happens next depends on what you had.
 
 **Which one.** Four go out before the rest, each to somebody different: [Worldwalking](worldwalking.md) to whoever had
 Space-Time, then [Redshift](redshift.md), then [Aurora](aurora.md) and [Sunborn](sunborn.md). Which of you gets which of
-those three is chance. Then it's chance between [Heavyweight](heavyweight.md), [Shade](shade.md),
+those three is chance, but they go out in that order: two of you with no Space-Time player get Redshift and Aurora. Then it's chance between [Heavyweight](heavyweight.md), [Shade](shade.md),
 [Overgrowth](overgrowth.md) and [Entropy](entropy.md), and nobody gets one somebody else has until all of them are taken.
 Whoever runs the server can also [decide beforehand](admin-menu.md#who-gets-which-new-power) who gets what. By chance,
 you're never given one too close to what you had:
@@ -162,8 +180,10 @@ you're never given one too close to what you had:
   of their own each. Aurora, Sunborn, Heavyweight and Overgrowth also wake for a friend beside you.
 - **By itself.** If nothing has woken it by the first dawn after a whole night here, it wakes as the sun comes up, once
   you're standing still.
-- **In the story** (not built yet). Chapter One will wake Redshift, Aurora and Sunborn itself. Until it does, they wake by the
-  two rules above.
+- **In the story,** in a world with [the first town](#the-first-day-in-the-town). Nothing wakes in those who fell together until the
+  end of Lily's tour: **Redshift** wakes there, and from then on the others wake by the two rules above. **Aurora and Sunborn** wait longer, for each other.
+  If the story isn't getting anywhere, none of them waits for ever: three nights for any power, and for those two ten nights after the
+  picture house.
 
 It's yours for good. Nobody has to have been there at the time: people who crossed before this was built get theirs the next
 time they come in, and leaving, dying or a restart never loses it or changes it.

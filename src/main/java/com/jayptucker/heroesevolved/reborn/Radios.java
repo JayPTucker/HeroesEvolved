@@ -29,6 +29,11 @@ public final class Radios {
         return FREQUENCY.equals(EmergencyBand.frequency(p.containerMenu.getCarried()));
     }
 
+    /** Whether {@code p} was given one at his table and has none now. */
+    public static boolean lost(ServerPlayer p) {
+        return Reborn.running(p.server) && Reborn.from(p.server, Beat.PATCHED) && Reborn.waitsFor(p.server, p.getUUID()) && !has(p) && !one().isEmpty();
+    }
+
     /** One of his, or an empty stack without the radio mod. */
     public static ItemStack one() {
         ItemStack radio = EmergencyBand.radio(FREQUENCY);

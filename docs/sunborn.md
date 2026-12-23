@@ -6,10 +6,11 @@ wakes](#how-it-wakes).
 
 ## How it wakes
 
-**The story wakes it** (decided, the user, December 22, 2026; not built yet). In Chapter One a wave of the sun's energy passes over its
-owner in the crater, and it wakes together with [Aurora](aurora.md) when Guynorman hands over the tracker.
+**The story wakes it** (decided, the user, December 22, 2026). In Chapter One a wave of the sun's energy passes over its
+owner in the crater, climbs their arms at the barn's first dawn, and won't go out from Guynorman's call for help on. It wakes together with
+[Aurora](aurora.md), when both reach for the tracker he puts down: a blue beam, through his kitchen wall.
 
-**Until that is built** it wakes like any other power, so that nobody is left without one: in danger, their own or a friend's
+**In a world without that story,** or for somebody who came later, it wakes like any other power: in danger, their own or a friend's
 within 24 blocks ([what counts](power-intros.md#what-wakes-each-power)), or by itself at the first dawn after a whole night. The day
 goes into them, and breaks as a flash that blinds and throws whoever is close.
 
@@ -242,7 +243,7 @@ These wait for the crossing and the flare's story.
 - **How the awakening looks:** a sun comes up at your back and a moon crosses it. The day goes out of the place and
   into you, until only a thread of light and one bright bead are left. Then the bead breaks and the whole sun is yours:
   its corona streams out, everyone near throws a long shadow, and it sinks into your chest.
-- **Awakening:** the story's, not built yet ([How it wakes](#how-it-wakes)).
+- **Awakening:** the story's ([How it wakes](#how-it-wakes)).
 - **At the observatory (around Level 10):** Sunborn and Aurora learn their combo: Burning Glass through Aurora's Field
   Lens bends and splits to charge the array.
 - **At the turning (around Level 15):** Aurora raises Magnetosphere over the sky; Sunborn holds Second Dawn under it,

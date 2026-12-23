@@ -387,14 +387,18 @@ Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `
   moves people needs nothing: it is checked every tick. `FirstTown.found(world, true)` opens all three (Chapter Two).
 - **The wall is the one part of the lab a later step changes.** `LabWall.set(world, HOLE | PATCHED | WHOLE)` re-places the
   stretch from the lab's own drawing first, so any state can follow any other; the rooms below stay sealed in all three.
+  `LabWall.show(player, state)` changes it on one player's screen only (a showing); null puts back what is there.
+- **The picture house goes up on the held lot once somebody is near** (`town/PictureHouse`), standing until the girders fall, then the
+  drawing with the iron in the street. `PictureHouse.spot(world).at(x, y, z)` turns the drawing's cells into places in the world.
 - **A bed or a workplace in a building kept empty is somebody's by nightfall.** Barrels, a grindstone and a composter are
   places of work to a villager: a smith had moved into Peter's shop within a minute. `Kept` takes every one of them in the lab
   and the shop, and makes whoever had one forget it. The shop's doors stay locked until `FirstTown.openShop(world, true)`,
   which the step that puts Peter in it must call.
 - **Behind the kitchen wall is sky:** the plan puts no lot there, and `Kept.yard` fells the trees 40 blocks out, once.
 - **The barn is separate** (`Barn.spot` returning null leaves it out): the user hadn't confirmed it. It is put up by its
-  own step on finished land, on the first side past the last lamp that is dry, gentle and in sight of the dome; it never
-  flattens a hill, so a world can have none (24 of 24 tried had one), and whatever is filmed there must do without it
+  own step on finished land, on the first side past the last lamp that is dry, gentle and in sight of the dome. The field round it is
+  worn down to a shallow dish, never steeper than one in three, and sown with wheat on any solid ground (it once kept
+  whatever slope it found, and the barn stood in a trench). A world can still have none (24 of 24 tried had one), and whatever is filmed there must do without it
   (`FirstTown.barn` null). Trees between its door and the dome are felled for 110 blocks (`Spot.toward`).
 - **The way out can be run without a jump:** the road's last row is a half step, and `Barn.way` goes on from the lamp, 18
   blocks straight and then for the barn (`Spot.bend`), felled, cleared of pumpkins and boulders (`LYING`: they count as
@@ -427,6 +431,8 @@ Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `
 | Downstairs | `downstairs_foot` (of the ladder), `downstairs_papers`, `downstairs_chair`, `downstairs_dish` |
 | Peter's shop | `shop_sign` x3 (blank), `shop_note` (on the door, for the note while it is shut), `shop_doorway`, `shop_bench` x3, `shop_counter` (his place behind it), `fallen_shelf`, `shop_player` x7, `shop_lily` (the back room) |
 | Barn | `barn_arrive` x8, `barn_peter`, `barn_lamp`, `barn_chest`, `wheat_look_back` |
+
+| Picture house | `girders_player` x7, `girders_lily` |
 
 Not markers but asked of the plan: the lot kept for the building site is `plan.held(TownPlan.SITE)`, the room on the
 street in front of it `plan.stage`, the last lamp and the way it leads out `plan.edge()`.

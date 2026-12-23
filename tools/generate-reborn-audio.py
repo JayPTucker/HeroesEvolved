@@ -10,6 +10,20 @@ Built from what each really is:
 * **The shop bell**: a brass bell the size of a plum on a curl of spring steel. The door knocks it, and it goes on by itself:
   five strokes, slower and softer, each a little out of time, with a bell's own uneven overtones.
 
+* **The rope**: hemp as thick as a wrist, up by its wheel. It creaks as the load leans on it, faster and higher, a strand or two
+  tick, and it goes: a crack like a plank, the wheel's iron jumping in its hook, and the loose end whipping past.
+* **The iron**: a ton and a half of girders into a paved street. The ground first (45 to 90 Hz, felt more than heard) with the
+  paving breaking on top of it, then the girders themselves: each beam rings as a long free bar does, its overtones at 1, 2.76,
+  5.40 and 8.93 times its lowest, seven of them a few hundredths of a second apart, and what is loose rolls and settles after.
+* **The beep** of the tracker: a disc of brass as wide as a coin, pushed by a circuit: 1,960 Hz and the odd overtones a square
+  push leaves, a tenth of a second, the case ringing after it.
+* **Something stirs** under the skin: no note begins or ends. Five partials of one low chord swell and pass, each a little out
+  with its neighbour so that they beat, and air with them. (Played higher for Aurora and lower for Sunborn.)
+* **The hum**, 2.9 seconds: a low string of a tone and a thin high one, wrong together, that climb and fall toward each other.
+  Their beating slows as they close, and they are one note on the tick it goes off.
+* **The beam**: that note let go. A crack and the wall with it (boards, plaster, stone), then 2.2 seconds of one steady roaring
+  chord with the air tearing along it, and when it thins, what is left of the wall still coming down.
+
     py -3 tools/generate-reborn-audio.py           # writes sounds/reborn, sounds.json, subtitles
     py -3 tools/generate-reborn-audio.py --check   # measures every file, writes nothing
 
@@ -28,8 +42,10 @@ from scipy.signal import butter, sosfilt, sosfiltfilt
 RATE = 48000
 ASSETS = ROOT / "src/main/resources/assets/heroesevolved"
 OUT = ASSETS / "sounds/reborn"
-SUBTITLES = {"dish": "Something small rings in a dish", "radio": "A radio crackles", "shop_bell": "A shop bell rings"}
-VARIANTS = {"dish": 1, "radio": 3, "shop_bell": 2}
+SUBTITLES = {"dish": "Something small rings in a dish", "radio": "A radio crackles", "shop_bell": "A shop bell rings", "rope": "A rope snaps",
+             "iron": "Girders crash into the street", "beep": "A tracker beeps", "stir": "Something stirs", "hum": "Two powers hum",
+             "beam": "Light tears through a wall"}
+VARIANTS = {"dish": 1, "radio": 3, "shop_bell": 2, "rope": 1, "iron": 1, "beep": 1, "stir": 1, "hum": 1, "beam": 1}
 
 
 def time(seconds):
@@ -93,8 +109,121 @@ def shop_bell(rng):
     return out + spring
 
 
-MAKE = {"dish": dish, "radio": radio, "shop_bell": shop_bell}
-LOUD = {"dish": .07, "radio": .06, "shop_bell": .08}      # over the loudest 100 ms, above 150 Hz
+def rope(rng):
+    t = time(1.25)
+    snap = .42
+    # The creak: fibre slipping on fibre, a run of little ticks that come faster as it goes.
+    creak, at = np.zeros(len(t)), .02
+    while at < snap - .01:
+        k = at / snap
+        creak += (.25 + .75 * k) * struck(t, at, [(420 + 380 * k, .6, .010), (1130 + 700 * k, .5, .006), (2300, .25, .003)])
+        at += (.030 - .021 * k) * rng.uniform(.8, 1.25)
+    strands = sum(l * tick(rng, t, s, .004, 900, 6000) for s, l in ((.21, .5), (.33, .8)))
+    crack = tick(rng, t, snap, .007, 700, 9000) + .9 * tick(rng, t, snap + .004, .028, 250, 2400)
+    wheel = struck(t, snap + .02, [(612, .5, .13), (1487, .4, .10), (2904, .3, .06), (4410, .18, .04)]) + .5 * struck(t, snap + .16, [(612, .4, .10), (1487, .4, .07), (2904, .3, .04)])
+    # The loose end going by: air, its pitch up and down again as it passes.
+    whip = np.zeros(len(t))
+    d = (t - snap - .05) / .32
+    on = (d > 0) & (d < 1)
+    for low, high, mid in ((500, 1400, .25), (1200, 3200, .5), (500, 1400, .8)):
+        whip += band(rng.standard_normal(len(t)), low, high) * np.exp(-((d - mid) / .16) ** 2) * on
+    n = lambda x: x / np.abs(x).max()
+    return .35 * n(creak) + .3 * n(strands) + 1.1 * n(crack) + .45 * n(wheel) + .4 * n(whip)
+
+
+def iron(rng):
+    t = time(4.2)
+    n = lambda x: x / np.abs(x).max()
+    hit = .015
+    # The ground under it, and the paving.
+    d = np.maximum(0, t - hit)
+    ground = np.sin(2 * np.pi * (48 * d + 40 * .05 * (1 - np.exp(-d / .05)))) * np.exp(-d / .26) * (t >= hit)
+    paving = sum(rng.uniform(.4, 1) * tick(rng, t, hit + s, rng.uniform(.012, .05), 180, 3800) for s in np.sort(rng.exponential(.05, 22)))
+    # The beams: free bars, no two alike, one after another.
+    beams = np.zeros(len(t))
+    for i in range(7):
+        at, low = hit + .004 + .021 * i * rng.uniform(.6, 1.4), rng.uniform(88, 172)
+        beams += rng.uniform(.6, 1) * struck(t, at, [(low * r * rng.uniform(.995, 1.005), a, s) for r, a, s in
+                                                     ((1, .5, .9), (2.76, .8, .75), (5.40, .75, .5), (8.93, .55, .32), (13.34, .35, .2), (18.64, .2, .12))])
+        beams += .35 * tick(rng, t, at, .006, 1200, 8000)
+    # One of them comes down a second time, then rolls against the rest and is still.
+    late = np.zeros(len(t))
+    for at, loud in ((.46, .75), (.63, .4), (1.02, .34), (1.13, .24), (1.21, .17), (1.27, .12), (1.31, .08)):
+        low = rng.uniform(120, 190)
+        late += loud * struck(t, at, [(low, .4, .4), (low * 2.76, .8, .35), (low * 5.4, .7, .22), (low * 8.93, .4, .12)]) + loud * .4 * tick(rng, t, at, .008, 500, 6000)
+    # Grit, running off it all.
+    grit = np.zeros(len(t))
+    for at in hit + .15 + rng.exponential(.6, 70):
+        if at < 3.6:
+            grit += rng.uniform(.2, 1) * np.exp(-at / 1.1) * tick(rng, t, at, rng.uniform(.002, .008), 1500, 9000)
+    dust = band(rng.standard_normal(len(t)), 150, 1100) * np.clip(d / .05, 0, 1) * np.exp(-d / .6)
+    return .75 * n(ground) + .75 * n(paving) + .95 * n(beams) + .7 * n(late) + .16 * n(grit) + .22 * n(dust)
+
+
+def beep(rng):
+    t = time(.34)
+    gate = np.clip((t - .008) / .003, 0, 1) * np.clip((.105 - t) / .006, 0, 1)
+    disc = sum(a * np.sin(2 * np.pi * 1960 * k * t) for k, a in ((1, 1), (3, .28), (5, .10)))
+    case = struck(t, .008, [(3120, .16, .03), (4870, .1, .02)]) + struck(t, .102, [(1960, .3, .035), (3120, .14, .04)])
+    return disc * gate + case
+
+
+def stir(rng):
+    t = time(3.0)
+    n = lambda x: x / np.abs(x).max()
+    out = np.zeros(len(t))
+    for i, (hz, a) in enumerate(((196, .7), (293.7, .8), (440, .6), (587.3, .45), (880, .3))):
+        mid = .75 + .32 * i
+        swell = np.exp(-((t - mid) / (.62 + .05 * i)) ** 2)
+        for off in (-.8, .9):
+            out += a * swell * np.sin(2 * np.pi * (hz + off * (1 + .4 * i)) * t + rng.uniform(0, 6.28) + .5 * np.sin(2 * np.pi * 4.6 * t + i))
+    air = band(rng.standard_normal(len(t)), 1800, 6500) * np.exp(-((t - 1.3) / .7) ** 2)
+    return (n(out) + .16 * n(air)) * np.clip(t / .15, 0, 1) * np.clip((3.0 - t) / .5, 0, 1)
+
+
+def hum(rng):
+    t = time(2.9)
+    k = t / t[-1]
+    n = lambda x: x / np.abs(x).max()
+    # They end on one note: the low one's fourth harmonic is where the high one comes down to.
+    low, high = 73.4 * 2 ** (1.0 * k ** 1.6), 1046.5 * (587.3 / 1046.5) ** (k ** 1.3)
+    a, b = 2 * np.pi * np.cumsum(low) / RATE, 2 * np.pi * np.cumsum(high) / RATE
+    string = sum(np.sin(h * a + .3 * h) / h ** (1.5 - .6 * k) for h in range(1, 9))
+    glass = np.sin(b) + .35 * np.sin(2.01 * b) + .5 * np.sin(b * (1 + .012 * (1 - k)))
+    shiver = 1 + .35 * k * np.sin(2 * np.pi * (6 + 16 * k) * t)
+    air = band(rng.standard_normal(len(t)), 500, 3200) * k ** 2.5
+    return (n(string) + .42 * n(glass) + .3 * n(air)) * shiver * (.08 + .92 * k ** 1.7) * np.clip((t[-1] - t) / .03, 0, 1)
+
+
+def beam(rng):
+    t = time(4.6)
+    n = lambda x: x / np.abs(x).max()
+    hit, last = .012, 2.15
+    d = np.maximum(0, t - hit)
+    crack = tick(rng, t, hit, .006, 900, 11000) + .9 * tick(rng, t, hit + .003, .05, 160, 2600)
+    thud = np.sin(2 * np.pi * (44 * d + 2.6 * (1 - np.exp(-d / .06)))) * np.exp(-d / .4) * (t >= hit)
+    # The wall: boards that split, plaster and stone that go on falling.
+    boards = np.zeros(len(t))
+    for i in range(16):
+        at, low = hit + rng.exponential(.10), rng.uniform(170, 520)
+        boards += rng.uniform(.4, 1) * (struck(t, at, [(low, .6, .05), (low * 2.4, .4, .03), (low * 4.1, .25, .018)]) + .7 * tick(rng, t, at, .012, 400, 5200))
+    falls = np.zeros(len(t))
+    for at in np.sort(np.concatenate([rng.exponential(.55, 46) + .15, rng.uniform(last, 3.7, 9)])):
+        if at < 4.2:
+            falls += rng.uniform(.15, 1) * np.exp(-at / 1.9) * tick(rng, t, at, rng.uniform(.004, .02), 350, 5200)
+    # The light itself: one chord held, everything in it moving.
+    env = np.clip(d / .02, 0, 1) * (1 - np.clip((t - last + .55) / .85, 0, 1) ** 1.5)
+    chord = np.zeros(len(t))
+    for hz, a in ((73.4, 1), (146.8, 1), (220.2, .7), (293.7, .75), (440, .45), (587.3, .5), (880, .25), (1174.6, .22)):
+        chord += a * np.sin(2 * np.pi * hz * t + 1.4 * np.sin(2 * np.pi * rng.uniform(5, 9) * t) + rng.uniform(0, 6.28))
+    chord = np.tanh(1.6 * n(chord))
+    tear = band(rng.standard_normal(len(t)), 260, 5200) * (.8 + .2 * np.sin(2 * np.pi * 13 * t))
+    ring = struck(t, last - .2, [(587.3, .5, .55), (880, .35, .4), (1174.6, .25, .3)]) * np.clip((t - last + .2) / .1, 0, 1)
+    return .9 * n(crack) + .8 * n(thud) + .5 * n(boards) + .4 * n(falls) + (.62 * chord + .5 * n(tear)) * env + .16 * n(ring)
+
+
+MAKE = {"dish": dish, "radio": radio, "shop_bell": shop_bell, "rope": rope, "iron": iron, "beep": beep, "stir": stir, "hum": hum, "beam": beam}
+LOUD = {"dish": .07, "radio": .06, "shop_bell": .08, "rope": .12, "iron": .2, "beep": .06, "stir": .05, "hum": .12, "beam": .2}      # over the loudest 100 ms, above 150 Hz
 
 
 def loudness(x):

@@ -204,6 +204,8 @@ public final class Objectives {
         if (progress(player).done().contains(o.id())) return true;
         boolean crossed = NewWorld.crossed(player);
         if (o.part() == Part.REBORN) {
+            // (Not while the story keeps it asleep: nothing they do would wake it.)
+            if (o.id().equals(WAKE) && com.jayptucker.heroesevolved.reborn.Holding.holds(player, com.jayptucker.heroesevolved.events.AwakeningService.dormantPower(player))) return false;
             Deed deed = Deed.doing(o.id());
             return crossed && (deed == null || Reborn.listed(player, deed));
         }

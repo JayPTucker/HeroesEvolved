@@ -54,6 +54,8 @@ public final class Lily {
     public static @Nullable StoryActorEntity actor() { return lily != null && lily.isAlive() ? lily : null; }
     /** A scene has her now, or gives her back. */
     static void lend(boolean now) { lent = now; }
+    /** A scene brings {@code her} itself (tests, the console with nobody at his door). */
+    static void lend(StoryActorEntity her) { if (lily != null && lily != her) lily.discard(); lily = her; lent = true; if (her != null) her.opensDoors(); }
 
     /** Where she is when no scene has her, or null while nobody can find her. */
     private static @Nullable BlockPos post(ServerLevel world, Beat beat) {

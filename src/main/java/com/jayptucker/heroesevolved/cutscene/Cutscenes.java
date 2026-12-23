@@ -106,6 +106,9 @@ public final class Cutscenes {
             case GREETING -> new GreetingRehearsal();
             case CHAPTER_THREE -> WayBack.rehearsal(c);
             case CHAPTER_FOUR -> new com.jayptucker.heroesevolved.wither.WitherTitle.Showing();
+            case GIRDERS -> new com.jayptucker.heroesevolved.reborn.Girders.Showing();
+            case LEAVING -> new com.jayptucker.heroesevolved.reborn.Leaving.Showing();
+            case TRACKER -> new com.jayptucker.heroesevolved.reborn.TrackerScene.Showing();
         };
     }
 

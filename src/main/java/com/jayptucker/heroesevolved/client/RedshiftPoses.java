@@ -259,6 +259,17 @@ public final class RedshiftPoses {
                 set(main, x + shake, in * .3F * look * (1 - down), -in * Mth.lerp(rest, Mth.lerp(gone, .12F * down, .55F), .06F));
                 set(off, x - shake - .1F * look * (1 - down), -in * .3F * look * (1 - down), in * Mth.lerp(rest, Mth.lerp(gone, .12F * down, .55F), .06F));
             }
+            case RS_LOOK_UP -> {
+                // The arm nearest it over the brow, and the other hand out behind for whatever is there.
+                float up = move(age, -.8F, 2.5F, Ease.SNAP), ease = move(age, 5, 14, Ease.SMOOTH);
+                set(main, (-2.3F + .22F * ease) * up + breath, in * .5F * up, -in * .1F * up);
+                set(off, .3F * up, 0, in * (.2F + .5F * up - .16F * ease));
+            }
+            case RS_NO -> {
+                float out = move(age, 1, 3.5F, Ease.SNAP), shake = Mth.sin(time * 2.4F) * .025F * out;
+                set(main, Mth.lerp(out, .8F, -1.62F) + shake, in * Mth.lerp(out, .2F, -.08F), 0);
+                set(off, Mth.lerp(out, -.3F, .95F), 0, in * (.2F + .5F * out));
+            }
             default -> { }
         }
         if (pose == ArmPose.RS_STOP || pose == ArmPose.RS_HANG) main.xRot += breath;
@@ -315,6 +326,8 @@ public final class RedshiftPoses {
             }
             case RS_AWAKEN -> FirstHand.GONE.to(FirstHand.OPEN.by(-.12, -.06 + .014 * Math.sin(time * 3.1) * Beats.between(age, 4, AWAKENED), .02).turned(12, 20), move(age, 0, 9, Ease.SMOOTH))
                     .to(FirstHand.WIDE, move(age, AWAKENED - 1.5F, AWAKENED + 1, Ease.SNAP)).to(FirstHand.GONE, move(age, AWAKENED + 5, AWAKENED + 12, Ease.SMOOTH));
+            case RS_LOOK_UP -> main ? FirstHand.LOW.to(FirstHand.UP.by(-.16, -.02, .04), move(age, -.8F, 2.5F, Ease.SNAP)) : FirstHand.GONE;
+            case RS_NO -> main ? FirstHand.HIP.to(FirstHand.AHEAD.by(-.02 + .005 * Math.sin(time * 2.4), .02, -.1), move(age, 1, 3.5F, Ease.SNAP)) : FirstHand.GONE;
             default -> FirstHand.LOW;
         };
     }

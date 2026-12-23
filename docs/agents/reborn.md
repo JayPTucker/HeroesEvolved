@@ -15,12 +15,20 @@ is in [new-world.md](new-world.md#the-first-town).
 | Guynorman's kitchen table, his radios | `reborn/KitchenTable`, `reborn/Radios` (096.30: the radio mod wants three figures and two, and clears any other as it is carried; `Radios.call` is how he talks to them from here on), `turning/Neighbour` |
 | Lily, and her tour | `reborn/Lily`, `reborn/Tour`; the way through any town on foot is `town/TownWay` |
 | Old Peter: the scene, where he is, what he sells | `reborn/PeterScene`, `reborn/OldPeter`, `reborn/PeterShop` |
+| "NO!": the girders, the film of it, who runs | `reborn/Girders`, numbers in `GirdersGeometry`, film in `client/reborn/GirdersFilm`, iron and dust in `client/effects/setpiece/GirdersArt`, Redshift's first run in `redshift/FirstRun`; the building is `town/PictureHouse` (standing and fallen) |
+| The run out of town | `reborn/Leaving`, numbers in `LeavingGeometry`, film in `client/reborn/LeavingFilm` |
+| The barn's first night and first light | `reborn/BarnNight` |
+| Which powers are kept asleep for the story | `reborn/Holding`: the one question, asked by `AwakeningService.answers`, `Sleepers.wake` and the Journal's "Something Else" |
+| Aurora and Sunborn stirring (crater, first light, his call) | `reborn/Stirring`, drawn by `client/effects/setpiece/StirArt` |
+| The quiet days on the radio, and the call for help | `reborn/RadioCalls`, which counts days from `RebornData.fell` (the girders) |
+| The tracker, the beam, the hole in his wall | `reborn/TrackerScene`, numbers in `BeamGeometry`, gestures in `RebornMotion` and `client/RebornPoses`, film in `client/reborn/BeamFilm`, light in `client/effects/setpiece/BeamArt`, wall in `town/LabWall` |
+| Lily's tracker | `reborn/TrackerItem` (points at `Dungeons.freighter`), needle in `client/DungeonClient`, drawn by `tools/generate-lilys-tracker.py` |
 | Theresa, in a town of her own | `turning/Theresa` |
-| Things put out for a scene, and somewhere to sit | `reborn/Prop` (`lay`, `sit`): never saved |
+| Things put out for a scene, and somewhere to sit | `reborn/Prop` (`lay`, `hang`, `sit`): never saved |
 | Their skins; their sounds; the photograph | `tools/generate-companion-skins.py`, `tools/generate-reborn-audio.py`, `tools/generate-drawings.py` |
 | The console's row and commands | `reborn/RebornAdmin` |
-| Tests | `reborn/RebornGameTests`, `reborn/RebornSceneGameTests`, `town/TownWayGameTests`; helpers `town/FirstTownTestSupport`, `story/claire/ClaireTestSupport`, `story/companion/PeterTestSupport`, `story/dialogue/DialogueTestSupport` |
-| Photographs | `first-town-preview.init.gradle`, `-Ponly=story` and `-Ponly=people` (plays the first day through, `reborn/RebornStage`) |
+| Tests | `reborn/RebornGameTests`, `reborn/RebornSceneGameTests`, `reborn/GirdersGameTests`, `reborn/BeamGameTests`, `town/TownWayGameTests`; helpers `town/FirstTownTestSupport`, `story/claire/ClaireTestSupport`, `story/companion/PeterTestSupport`, `story/dialogue/DialogueTestSupport` |
+| Photographs | `first-town-preview.init.gradle`, `-Ponly=story`, `-Ponly=people` (plays the first day through, `reborn/RebornStage`), `-Ponly=girders` ("NO!" and the run) and `-Ponly=beam` (barn, flickers, call, tracker) |
 
 ## How the story moves
 
@@ -55,6 +63,20 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Peter is only old in a world whose Peter crossed** (`OldPeter.here`). Anything about him asks that first; without him the shop has a
   keeper of `town/Shops` and the tour says one line at its door and goes on.
 - **Nobody speaks of powers in front of Lily or her father.** `RebornSceneGameTests` reads every line and where she is as it is said.
+
+## How a filmed scene is built
+
+"NO!", the run to the barn and the beam are all built the same way; copy `TrackerScene`, the newest.
+
+- **Four files:** the server's scene (who, where, what really changes), a geometry class both sides read (every tick and place, in
+  the drawing's own cells, turned with `PictureHouse.Spot.at`), the client's film (shots, lens, black), and the art. `GirdersPayload`
+  carries all three films: when it began, where the drawing stands and how it is turned, and who is in it.
+- **What is real happens on the server at the film's own tick:** the wall goes at `OFF`, both powers wake at `OFF`, the clock leaves its frame at `CLOCK`.
+- **Broken off before the point of no return, nothing has happened** and it is told again (`broken`); after it, `finish` does all that
+  was left at once. Skipped by everyone, or switched off in the console, is the same `finish`.
+- **The console shows it harmlessly** (`Cutscene`, a `Rehearsal` in `Showing`): one player plays every part, and the wall is only gone on their screen
+  (`LabWall.show`).
+- **Anyone with no part of their own** stands where `watcher(i)` says. `BeamGameTests` checks that nobody stands in anybody, or in its way.
 
 ## Rules for its words
 
@@ -91,3 +113,15 @@ is in [new-world.md](new-world.md#the-first-town).
   players, and Peter sat half a block above his bench. The seat is then a little below its block, so `Prop.taken` looks down there too.
 - **A voice with no face** (`Speech.NO_FACE`) shows moving bars where the portrait goes: an empty frame looked like a missing picture.
 - **Never take a player's radio without looking in their bags:** `newworld/Burning.radios` goes through a saved stack, box in bag in box.
+- **A client knows two heights of the ground only:** `WORLD_SURFACE` and `MOTION_BLOCKING`. Any other heightmap reads as the bottom of the world
+  there, and the run out of town was filmed from under it. A roof counts as ground to both, so somebody running through a shelter ran over it:
+  `LeavingGeometry.top` looks down through whatever has room to stand under it.
+- **Awake late, or for ever asleep:** a power kept for a scene needs a day on which it stops waiting (`Holding.NIGHTS`, `LONG`), counted from
+  something that has happened. A story that is off, or not for this player, holds nothing.
+- **What stirs in the crater hasn't been laid down in them yet** (`Sleepers` waits until they are on their feet): `Sleepers.sign` draws it early and
+  marks it as seen, and nobody draws again for whoever has seen theirs.
+- **A second player for a test's scene:** `world.addNewPlayer` once, never twice, and let nothing tick them. Several tests in one new world use up its land:
+  `FirstTownTestSupport` passes over towns whose ground is already made.
+- **To take one of two players out of a scene in a test,** set their health to 0 and back: they are gone to everything that asks `isAlive`, without
+  leaving the level.
+- **A static import loses to a method of the same name** in the class, whatever its arguments: `BeamArt.blue(...)` hid `BeamGeometry.blue(t)`.

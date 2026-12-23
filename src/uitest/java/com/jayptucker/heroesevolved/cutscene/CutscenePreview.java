@@ -77,6 +77,9 @@ public final class CutscenePreview {
             case FALL -> com.jayptucker.heroesevolved.client.newworld.LandfallClient.on();
             case PLUNGE, GREETING -> com.jayptucker.heroesevolved.client.hole.PlungeFilm.playing();
             case VOLUME -> com.jayptucker.heroesevolved.client.newworld.VolumeTitle.on();
+            case GIRDERS -> com.jayptucker.heroesevolved.client.reborn.GirdersFilm.playing();
+            case LEAVING -> com.jayptucker.heroesevolved.client.reborn.LeavingFilm.playing();
+            case TRACKER -> com.jayptucker.heroesevolved.client.reborn.BeamFilm.playing();
             case CHAPTER_THREE, CHAPTER_FOUR -> com.jayptucker.heroesevolved.client.effects.ChapterFilm.playing();
         };
     }

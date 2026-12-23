@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "heroesevolved:block/girder",
+      "y": 90
+    },
+    "axis=y": {
+      "model": "heroesevolved:block/girder",
+      "x": 90
+    },
+    "axis=z": {
+      "model": "heroesevolved:block/girder"
+    }
+  }
+}

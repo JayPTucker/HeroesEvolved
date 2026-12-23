@@ -29,7 +29,7 @@ The player's page is [the-new-world.md](../the-new-world.md#a-new-power). Five c
 
 | Class | What it answers |
 | --- | --- |
-| `Draw` | Who gets which: what the console set, then the main ones (`NewPowers.FIRST`: Redshift, then Aurora and Sunborn; the marked first), the rules about old powers (`NEVER`), no repeats while one is free. Nothing but the rules, so a test can deal it three hundred hands |
+| `Draw` | Who gets which: what the console set, then the main ones (`NewPowers.FIRST`: Redshift, then Aurora, then Sunborn; the marked first), the rules about old powers (`NEVER`), no repeats while one is free. Nothing but the rules, so a test can deal it three hundred hands |
 | `Choices` | What an operator decides: a power set for somebody, up to four marked players, clearing both; and how the main four stand, for the menu. By UUID, so for someone who isn't here too. The menu's requests and the commands all come through `AdminService.CHOICES` |
 | `SleeperData` | What was drawn for each player, when it was put in them, whether it has woken. Saved with the world |
 | `Sleepers` | The one place that asks: who is `owed` one (crossed with a power, whenever that was), who is `without` (an Eclipse's), when it wakes by itself, and the console's sleep, wake and forget |
@@ -38,10 +38,10 @@ The player's page is [the-new-world.md](../the-new-world.md#a-new-power). Five c
 
 **Redshift, Aurora and Sunborn have no scene here, on purpose.** They had one each for a day; the user scrapped them (December 22,
 2026) because Chapter One's story wakes those three: Redshift at the girders, Aurora and Sunborn together at the tracker. Don't
-build them another. Until the story's scenes exist they wake by the same two rules as the rest, through the plain
-`awaken` each was built with (`PowerIntroService`'s switches), so nobody is left without a power. **To hold one back for the story,**
-add the question in two places: `AwakeningService.answers` (every danger asks it) and the top of `Sleepers.wake` (the dawn). Hold
-nothing before the scene that wakes it is there.
+build them another. For whoever the story doesn't wait for they wake by the same two rules as the rest, through the plain
+`awaken` each was built with (`PowerIntroService`'s switches). **What keeps a power asleep for the story is `reborn/Holding`,**
+asked in two places: `AwakeningService.answers` (every danger asks it) and the top of `Sleepers.wake` (the dawn). It lets go by itself
+after some nights ([reborn.md](reborn.md)).
 
 **Adding Mirage or Duplication:** one line in `NewPowers.DRAWN`, one in `intro/AwakeningScenes`, an intro
 `Spec`, and `Danger.SOLO_ONLY` or its reach (`Danger.reach`) for whom it answers. The rules about who never draws them are already in `Draw.NEVER`. The tests that go round the powers

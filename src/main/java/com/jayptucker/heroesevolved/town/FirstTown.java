@@ -90,6 +90,8 @@ public final class FirstTown {
         boolean shopOpen;
         /** The trees behind the lab's kitchen have been felled. */
         boolean yard;
+        /** The half-built picture house is up, and its load of girders has come down ({@link PictureHouse}). */
+        boolean house, fallen;
         /** Whoever has reached the town. */
         final Set<UUID> arrived = new HashSet<>();
 
@@ -103,6 +105,8 @@ public final class FirstTown {
             d.found = t.getBoolean("found");
             d.shopOpen = t.getBoolean("shop_open");
             d.yard = t.getBoolean("yard");
+            d.house = t.getBoolean("house");
+            d.fallen = t.getBoolean("fallen");
             for (Tag id : t.getList("arrived", Tag.TAG_INT_ARRAY)) d.arrived.add(NbtUtils.loadUUID(id));
             return d;
         }
@@ -113,6 +117,8 @@ public final class FirstTown {
             t.putBoolean("found", found);
             t.putBoolean("shop_open", shopOpen);
             t.putBoolean("yard", yard);
+            t.putBoolean("house", house);
+            t.putBoolean("fallen", fallen);
             ListTag ids = new ListTag();
             arrived.forEach(id -> ids.add(NbtUtils.createUUID(id)));
             t.put("arrived", ids);
@@ -230,6 +236,8 @@ public final class FirstTown {
         if (below != null) for (BlockPos at : Blueprint.load(Downstairs.DRAWING).markerOffsets(marker)) out.add(below.cell(at.getX(), at.getY(), at.getZ()));
         Barn.Spot barn = barn(world);
         if (barn != null) out.addAll(barn.marked(marker));
+        PictureHouse.Spot house = PictureHouse.spot(plan);
+        if (house != null) out.addAll(house.marked(marker, Data.of(world).fallen));
         return out;
     }
 
@@ -312,7 +320,7 @@ public final class FirstTown {
         d.chunk = found.chunk;
         d.plan = found.plan;
         d.barn = found.barn;
-        d.barnUp = d.found = d.shopOpen = d.yard = false;
+        d.barnUp = d.found = d.shopOpen = d.yard = d.house = d.fallen = false;
         publish(world, d);
         // Its start is made now, so nothing can come to this chunk before the plan does.
         Structure town = world.registryAccess().registryOrThrow(Registries.STRUCTURE).get(TownStructure.TOWN);
@@ -350,7 +358,7 @@ public final class FirstTown {
     static void forget(ServerLevel world) {
         stop();
         Data d = Data.of(world);
-        d.chunk = null; d.plan = null; d.barn = null; d.barnUp = d.found = d.shopOpen = d.yard = false; d.arrived.clear();
+        d.chunk = null; d.plan = null; d.barn = null; d.barnUp = d.found = d.shopOpen = d.yard = d.house = d.fallen = false; d.arrived.clear();
         d.setDirty();
         publish(world, d);
         Dungeons.reseal(world.getServer());

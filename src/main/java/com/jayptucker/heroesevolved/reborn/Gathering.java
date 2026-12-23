@@ -97,6 +97,7 @@ public final class Gathering {
         p.stopFallFlying();
         Vec3 d = look.subtract(to);
         p.teleportTo(world, to.x, to.y, to.z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), 0);
+        p.setPos(to);
         p.setDeltaMovement(Vec3.ZERO);
         p.resetFallDistance();
     }

@@ -24,8 +24,17 @@ public final class FirstTownTestSupport implements AutoCloseable {
         home = turning.home; hint = turning.hint; town = turning.town;
         TownGameTests.structures(world, true);
         FirstTown.forget(world);
-        FirstTown.Found f = FirstTown.Search.of(world, Set.of()).run(() -> false);
-        h.assertTrue(f != null && FirstTown.settle(world, f), "A first town is chosen");
+        // (Another test may have made the land of the first choice: the next one, then, as the game itself does.)
+        Set<net.minecraft.world.level.ChunkPos> spoilt = new java.util.HashSet<>();
+        boolean chosen = false;
+        for (int i = 0; i < 6 && !chosen; i++) {
+            FirstTown.Found f = FirstTown.Search.of(world, spoilt).run(() -> false);
+            if (f == null) break;
+            chosen = FirstTown.settle(world, f);
+            spoilt.add(f.chunk());
+        }
+        if (!chosen) close();
+        h.assertTrue(chosen, "A first town is chosen");
         plan = FirstTown.plan(world);
     }
 

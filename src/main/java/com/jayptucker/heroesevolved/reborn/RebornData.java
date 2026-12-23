@@ -41,6 +41,8 @@ public final class RebornData extends SavedData {
     int stop;
     /** What each player told her when she asked, by the question's name. */
     final Map<UUID, CompoundTag> answers = new LinkedHashMap<>();
+    /** The calendar's time when the girders fell, or -1: the quiet days after it are counted from then ({@link RadioCalls}, {@link Holding}). */
+    long fell = -1;
     /** Things that have happened, by a name of the scene's own. */
     private final Set<String> flags = new HashSet<>();
 
@@ -69,6 +71,7 @@ public final class RebornData extends SavedData {
         cast.clear();
         flags.clear();
         stop = 0;
+        fell = -1;
         answers.clear();
         setDirty();
     }
@@ -85,6 +88,7 @@ public final class RebornData extends SavedData {
         for (Tag raw : tag.getList("without", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.without.add(c.getUUID("id"));
         for (Tag raw : tag.getList("owed", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.owed.put(c.getUUID("id"), c.getInt("mastery"));
         d.stop = tag.getInt("stop");
+        d.fell = tag.contains("fell") ? tag.getLong("fell") : -1;
         for (Tag raw : tag.getList("answers", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.answers.put(c.getUUID("id"), c.getCompound("said"));
         for (Tag raw : tag.getList("flags", Tag.TAG_STRING)) d.flags.add(raw.getAsString());
         CompoundTag done = tag.getCompound("deeds");
@@ -108,6 +112,7 @@ public final class RebornData extends SavedData {
         tag.put("owed", pay);
         tag.put("flags", happened);
         tag.putInt("stop", stop);
+        tag.putLong("fell", fell);
         ListTag said = new ListTag();
         answers.forEach((id, what) -> { CompoundTag c = one(id); c.put("said", what.copy()); said.add(c); });
         tag.put("answers", said);
