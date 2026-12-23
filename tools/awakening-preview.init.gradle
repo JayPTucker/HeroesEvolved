@@ -1,6 +1,7 @@
 // A live run through every power's awakening and the dangers each one answers (uitest/AwakeningPreview), to watch.
 // -Ponly=cryokinesis,time_manipulation keeps some powers; -Psound turns the game's sound back on; -Pphotos starts in
-// first person and photographs Superspeed's awakening into build/awakening-preview/screenshots/ (with -Ponly=superspeed).
+// first person and photographs every awakening, the new world's seven as strips of a frame every four ticks (-Pevery=2);
+// -Pdanger=fight,dawn keeps some dangers (fight, ally, blast, shot, big, dawn...); -Ptag=name gives a run its own folder. It photographs Superspeed's awakening into build/awakening-preview/screenshots/ (with -Ponly=superspeed).
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -13,10 +14,12 @@ allprojects {
                 mods { heroesevolved { sourceSet(preview) } }
                 runs {
                     client {
-                        gameDirectory = project.file('build/awakening-preview')
+                        gameDirectory = project.file('build/awakening-preview' + (project.hasProperty('tag') ? '-' + project.property('tag') : ''))
                         programArguments.addAll('--width', '1280', '--height', '800')
                         systemProperty('heroes.preview.awakening', 'true')
                         if (project.hasProperty('only')) systemProperty('heroes.preview.awakening.only', project.property('only'))
+                        if (project.hasProperty('danger')) systemProperty('heroes.preview.awakening.danger', project.property('danger'))
+                        if (project.hasProperty('every')) systemProperty('heroes.preview.awakening.every', project.property('every'))
                         if (project.hasProperty('sound')) systemProperty('heroes.preview.sound', 'true')
                         if (project.hasProperty('photos')) systemProperty('heroes.preview.awakening.photos', 'true')
                     }

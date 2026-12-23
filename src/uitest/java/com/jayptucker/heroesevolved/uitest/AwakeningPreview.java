@@ -64,7 +64,7 @@ import java.util.stream.Collectors;
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class AwakeningPreview {
-    private enum Danger { FIGHT, ALLY, COPY, BLAST, FALL, LAVA, DROWN }
+    private enum Danger { FIGHT, ALLY, COPY, BLAST, FALL, LAVA, DROWN, SHOT, BIG, DAWN }
 
     private record Scene(String power, Danger danger, String what) {}
 
@@ -115,6 +115,40 @@ public final class AwakeningPreview {
             new Scene("pyrokinesis", Danger.LAVA, "Standing in lava: it doesn't burn you"),
             new Scene("hydrokinesis", Danger.DROWN, "Out of air at the bottom of a shaft"),
             new Scene("radiation", Danger.FIGHT, "Losing a fight: thirty seconds you can't hold in"),
+            // The new world's (2.0): each photographed as a strip, a frame every four ticks.
+            new Scene("aurora", Danger.FIGHT, "Losing a fight"),
+            new Scene("aurora", Danger.SHOT, "An archer has them"),
+            new Scene("aurora", Danger.BLAST, "A creeper is about to go off"),
+            new Scene("aurora", Danger.ALLY, "Your wolf is going down"),
+            new Scene("aurora", Danger.DAWN, "Nothing woke it: the first dawn"),
+            new Scene("sunborn", Danger.FIGHT, "Losing a fight"),
+            new Scene("sunborn", Danger.SHOT, "An archer has them"),
+            new Scene("sunborn", Danger.BLAST, "A creeper is about to go off"),
+            new Scene("sunborn", Danger.ALLY, "Your wolf is going down"),
+            new Scene("sunborn", Danger.DAWN, "Nothing woke it: the first dawn"),
+            new Scene("redshift", Danger.FIGHT, "Losing a fight"),
+            new Scene("redshift", Danger.SHOT, "An archer has them"),
+            new Scene("redshift", Danger.BLAST, "A creeper is about to go off"),
+            new Scene("redshift", Danger.DAWN, "Nothing woke it: the first dawn"),
+            new Scene("heavyweight", Danger.FIGHT, "Losing a fight"),
+            new Scene("heavyweight", Danger.SHOT, "An archer has them"),
+            new Scene("heavyweight", Danger.BLAST, "A creeper is about to go off"),
+            new Scene("heavyweight", Danger.ALLY, "Your wolf is going down"),
+            new Scene("heavyweight", Danger.BIG, "A ravager has them"),
+            new Scene("heavyweight", Danger.DAWN, "Nothing woke it: the first dawn"),
+            new Scene("shade", Danger.FIGHT, "Losing a fight"),
+            new Scene("shade", Danger.SHOT, "An archer has them"),
+            new Scene("shade", Danger.BLAST, "A creeper is about to go off"),
+            new Scene("shade", Danger.DAWN, "Nothing woke it: the first dawn"),
+            new Scene("overgrowth", Danger.FIGHT, "Losing a fight"),
+            new Scene("overgrowth", Danger.SHOT, "An archer has them"),
+            new Scene("overgrowth", Danger.BLAST, "A creeper is about to go off"),
+            new Scene("overgrowth", Danger.ALLY, "Your wolf is going down"),
+            new Scene("overgrowth", Danger.DAWN, "Nothing woke it: the first dawn"),
+            new Scene("entropy", Danger.FIGHT, "Losing a fight"),
+            new Scene("entropy", Danger.SHOT, "An archer has them"),
+            new Scene("entropy", Danger.BLAST, "A creeper is about to go off"),
+            new Scene("entropy", Danger.DAWN, "Nothing woke it: the first dawn"),
             // The heart stops: only for the bearer's own life, whatever is ending it.
             new Scene("worldwalking", Danger.FIGHT, "Losing a fight: your heart stops, and so does everything"),
             new Scene("worldwalking", Danger.BLAST, "A creeper is about to go off: your heart stops first"),
@@ -215,7 +249,8 @@ public final class AwakeningPreview {
         String only = System.getProperty("heroes.preview.awakening.only", "");
         if (only.isBlank()) return ALL;
         Set<String> keep = Arrays.stream(only.split(",")).map(String::trim).collect(Collectors.toSet());
-        return ALL.stream().filter(scene -> keep.contains(scene.power)).toList();
+        String dangers = System.getProperty("heroes.preview.awakening.danger", "").toUpperCase();
+        return ALL.stream().filter(scene -> keep.contains(scene.power) && (dangers.isBlank() || List.of(dangers.split(",")).contains(scene.danger.name()))).toList();
     }
 
     private static boolean dormant(ServerPlayer p) { return AwakeningService.hasDormantPower(p); }
@@ -267,7 +302,8 @@ public final class AwakeningPreview {
         // The Odessa vision isn't what this run is checking: mark it seen, so time stops and starts again right here.
         p.setData(ModDataAttachments.TIME_INTRO_SEEN, true);
         ServerLevel world = p.getServer().overworld();
-        world.setDayTime(6000);
+        // (A low sun for the new ones: a shadow to see, and a sky with some colour in it.)
+        world.setDayTime(strip(scene) ? 2500 : 6000);
         Vec3 spot = spot();
         p.teleportTo(world, spot.x, spot.y, spot.z, 0, 10);
         p.setDeltaMovement(Vec3.ZERO);
@@ -322,7 +358,30 @@ public final class AwakeningPreview {
                     double angle = Math.PI * 2 * i / 3 + 0.4;
                     Mob husk = mob(world, EntityType.HUSK, at.add(Math.sin(angle) * 3.5, 0, Math.cos(angle) * 3.5 + 1.5));
                     husk.setTarget(p);
+                    // Something in their hands and on their backs, for the powers that go for that.
+                    if (strip(scene) && i < 2) {
+                        husk.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+                        husk.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+                    }
                 }
+            }
+            case SHOT -> {
+                p.setHealth(4);
+                Mob archer = mob(world, EntityType.STRAY, at.add(2, 0, 11));
+                archer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW));
+                archer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+                archer.setTarget(p);
+                p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, archer.getEyePosition());
+            }
+            case BIG -> {
+                p.setHealth(6);
+                Mob ravager = mob(world, EntityType.RAVAGER, at.add(0, 0, 7));
+                ravager.setTarget(p);
+                p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, ravager.getEyePosition());
+            }
+            case DAWN -> {
+                world.setDayTime(200);
+                PreviewQuiet.check("AWAKENING", AwakeningService.wakes(p), scene.power + " wakes by itself");
             }
             case ALLY -> {
                 Wolf wolf = (Wolf) mob(world, EntityType.WOLF, at.add(0, 0, 14));
@@ -426,8 +485,24 @@ public final class AwakeningPreview {
     /** Scenes in which the owner died (each reported once). */
     private static final Set<Integer> diedIn = new java.util.HashSet<>();
 
+    /** The new world's awakenings are watched whole: a frame every {@link #EVERY} ticks. */
+    private static boolean strip(Scene scene) { return com.jayptucker.heroesevolved.newpower.NewPowers.DRAWN.stream().anyMatch(power -> power.getPath().equals(scene.power)); }
+    private static final int EVERY = Integer.getInteger("heroes.preview.awakening.every", 4);
+
     /** Every other power's awakening, {@code since} server ticks after it woke: see the class comment. */
     private static void shoot(ServerPlayer p, Scene scene, int since) {
+        if (strip(scene)) {
+            if (since % EVERY != 1 || since > 130) return;
+            String name = "awakening-" + scene.power + "-" + scene.danger.name().toLowerCase() + "-t" + String.format("%03d", since) + ".png";
+            asked++;
+            Minecraft.getInstance().execute(() -> {
+                var mc = Minecraft.getInstance();
+                mc.gui.getChat().clearMessages(false);
+                mc.getToasts().clear();
+                pending.add(name);
+            });
+            return;
+        }
         String now = PowerIntroService.acting(p);
         if (now != null && !now.equals(acts)) { acts = now; actsFrom = since; }
         if (acts == null) return;
