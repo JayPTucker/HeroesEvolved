@@ -67,6 +67,10 @@ somebody's clothes, and has one human eye. They are the **Endborn**.
 skipped inside it, so what was one fall for you was years apart at the other end, and they have lived in this world ever
 since. **They still remember you**, and they want revenge for the home you ruined: the End.
 
+**What they want** (the user, December 22, 2026; not built): the solar flare to land and wipe out the human race, which they
+have the technology to survive. They hold captured people in cryopods, for you to find and free
+([volume-two-chapter-one.md](volume-two-chapter-one.md)).
+
 They carry the **old twenty powers**, the ones the hole tore out: so the first to turn up are the powers your own
 group lost. Someone who used to be a Cryokinetic will meet an Endborn that freezes them.
 

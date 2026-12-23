@@ -74,5 +74,10 @@ right? Their details are Claude's.
 - **Still to do for 2.0,** the biggest first: the last two powers (Mirage and Duplication), the slower flare, the new End's Dragon, the other relics and
   ores, the fallen light, rifts, finding Claire and Peter, Faded items, and music for
   the Director's fight (the user writes the themes; `MUSIC HOOK` in `turning/NoonFight`).
+- **Volume Two, Chapter One** is planned in [volume-two-chapter-one.md](volume-two-chapter-one.md) (December 22, 2026). Its
+  story is decided and its first steps are being built.
+- **For the user to decide later** (their word, December 22, 2026): which other mods stay out of the new world (Mekanism,
+  Powah, Hostile Neural Networks and the rest), and which new biome mod gives it its whole new look. The biome mod has to be
+  in before the group explores the new world.
 - **Waiting for the user's word** ([2.0-plan.md](2.0-plan.md), "Open questions" 13 to 13b): whether Aurora and Sunborn must
   both be there to stop the flare, whether its steps ask for Levels, and the Bureau's and the Director's names.

@@ -1,0 +1,1249 @@
+# Volume Two, Chapter One: "Reborn"
+
+The plan for the first chapter of 2.0, from the crater to the moment Chapter Two starts.
+
+The user asked for it on December 22, 2026: more plans for the first-day directions and for things to meet outside, with
+the **Endborn as part of the main overarching story**, enough to finish Chapter One and lead into Chapter Two.
+
+**The heart of the story is decided** (the table below). The parts marked New are not, and none of them is built:
+
+- **Decided:** the user settled it.
+- **Built:** already in the game.
+- **New:** proposed here by Claude. Names, lines and numbers are drafts to change.
+
+## What you decided (December 22, 2026)
+
+| Question | Your answer |
+| --- | --- |
+| How many of you does it take? | **At least four,** to fight the Ender Dragon and to enter Volume Two. **One of them has to be the Space-Time user** ([It takes four](#it-takes-four)) |
+| How different should the land be? | **A whole new look,** from a new biome mod you will pick |
+| The first new-world Eclipse | **In the first few days,** with no meteor shower or "stars are falling" the night before |
+| Do creatures carry old powers? | **Some can,** but their AI has to use the powers properly |
+| Do townspeople know the Endborn? | **Only as rumours.** The hole scattered everyone who fell through it across time, so the Endborn have been here a while. Those who went looking for them never came back |
+| The Formula | **None for now:** there is no Regeneration here to make it from |
+| How long until the flare | **Two and a half weeks** of real time |
+| Do monsters grow past Level 20? | **No, they stop at 20** |
+| Who makes the music and the sounds? | **The music is yours. The sound effects are Claude's** |
+| Which mods stay out | Later. It is on the [to-do list](todo.md) |
+| Who stops the flare? | **Aurora and Sunborn,** together, once **both are Level 15.** Only they can stop it fully ([Chapter Two](#the-two-who-stop-it)) |
+| Can anything slow it down? | **Aurora has an ability of its own for that,** at a lower level, and it only buys so much time |
+| Where does Chapter One end? | You find the flare's date, with a mini-boss on the way there. Then **everyone runs up through Noonday to save Lily.** A **reactor** is overloading, and the door to its room **only shuts from the inside.** She shuts it, to save all of you, because you're the only ones who could possibly save the world from the flare, and the explosion kills her. The **Aurora** player shields everyone from it. The force field closes, one of the players it saved says **"Oh no... Lily..."**, and it cuts to the sky: **Chapter Two, "Truth and Consequences"** |
+| What if someone can't play any more? | You change it in the **admin menu,** the same as powers |
+| Where do Guynorman's powers come from? | **The piece of the sword** he got out of the Space-Time player |
+| How far do we build now? | **To the Chapter Two title, and stop there** |
+| Does the flare's clock wait while we stop there? | **Yes,** and Guynorman is away until Chapter Two is made |
+| When do your powers come back? | **After you've met Peter,** because you tell him you have none. Redshift is the first |
+| Who are the Endborn? | The black hole and the Eclipse's energy **blended the End's endermen with the people Sylar had absorbed** |
+| What do they want? | **The flare to land and wipe out the human race.** They have the technology to survive it |
+| What is your goal? | **They have captured people in cryopods. You free them,** once you find out they were taken |
+| Where does everyone go first? | You remember seeing a town as you fell. **All of you are guided to the same one,** to find each other again |
+| Who is there? | **Guynorman,** in his lab. It is one of the generated towns, and his lab is always in it. You can ask how he's alive, and about his wife: they're divorced and she lives in another town |
+| What happens to the Space-Time player's shards? | **Guynorman patches them up in the lab.** The pieces can't all come out: they're part of them now, and taking them out would change their life. He asks what happened, and **the only choice is to lie:** a sword fight, between friends. Sylar may not be dead, and he could be anyone. That is where the mistrust starts |
+| Who has to be there? | **Everyone who first crossed over,** for every one of these cutscenes |
+| Who is taken? | **Lily, his daughter,** who lives with him. You meet her in the lab, she shows you round the town (where the market is, and so on), then she tells you the rumours about the Endborn and goes home. **After that you never see her again** until the ship |
+| Whose new power is shown first? | **Redshift.** On the tour something falls from a building site. You all look up, the camera goes to the Redshift player, who screams **NO!**, time slows, and they run and grab Lily in time. She is shaken, asks how, and **promises to keep it secret** |
+| What does Peter do then? | He comes straight up to the Redshift player, to protect all of you and hide the secret: **"We have to leave. Now. All of us. Just lay low for a while."** He says he'll **take care of Lily,** and **you all run out of town,** in the cutscene |
+| Which powers go out first? | **The main four: Worldwalking, Aurora, Sunborn and Redshift.** The admin menu gets a way to choose a player's power beforehand, or to mark four people who get the main four |
+| How do the first four wake? | **Mostly through the story.** Worldwalking wakes as it does now. **Redshift** wakes at the girders. **Aurora and Sunborn** flicker over their players as they lie in the crater, an aurora round one and a wave of the sun's energy over the other. They wake when Guynorman hands you the tracker, a thing like a compass: both reach for it, touch by accident, and **a beam of bright blue energy blasts a hole through his base** |
+| How does Guynorman reach you? | **He gives you new radios,** on a private channel. Your old ones can burn up in the fall. After a few Minecraft days he calls in a panic: Lily can't be found |
+| How do you find her? | At the lab he tells you **he put a tracker in her bag,** and gives you a thing like a compass that finds it. It leads to the Endborn's ship. **Nobody can get into the ship before that** |
+| Who warns you, and who opens the ship? | **Tomas,** a friendly Endborn who used to be a baker. He may be the first Endborn you meet |
+| What do you find there? | **The cryopod room.** As the boss is introduced, an Endborn is ordered to take Lily out of her pod, and it teleports away with her |
+| Where did Peter and Claire go? | **The black hole is a gap in time.** Peter came out long before you. **He has lived in the main town ever since, he's old now, and he has no powers.** He knows Guynorman, and he knows everything. **You meet him in his own shop,** where he sells you things for less because he knows you all. He looked for Claire for years and never found her: his was the only light that fell that day. He misses everyone and wishes he could fix it all. Maybe we can, he says, and **you have to tell him none of you have powers either.** You say goodbye, walk on, and that is when Redshift is revealed. **He warns you not to trust Guynorman:** he has always seemed odd. **Claire was sent further into the future,** so you see her later |
+| What does her death do? | You tell Guynorman you couldn't save her. **He yells at all of you to leave and destroys his workplace.** He turns before the flare, goes rogue, and experiments on himself to get powers. He is Chapter Two's villain |
+| What is under the lab? | **A secret downstairs,** built with the town, that you only find in Chapter Two |
+| What if the new world loads slowly? | **You see yourself falling through the sky** after the black hole, until everything has loaded |
+
+## The chapter in short
+
+You lost everything, and you wake up as somebody else.
+
+You climb out of a crater with no power and no idea where you are, but you saw a town on the way down. Everyone
+who fell saw it, so everyone goes there. Under its white dome is a man you know. He's **Guynorman**, and he has never met you.
+
+He gets one piece of the sword out of your friend's chest and says the rest are there for good. He asks what happened. Sylar could be
+anyone, even him, so you lie.
+
+His daughter **Lily** shows you round the town. The last shop on the street says PETRELLI & BENNET over the door. The old man behind the
+counter is **Peter**. He fell forty-one years ago, and he has looked for Claire ever since. Maybe you can fix it together, he says, and you have to
+tell him that none of you have powers either.
+
+You say goodbye and walk on. A load of girders comes down on Lily, and one of you moves faster than anyone can. She promises not to
+tell. Then Peter has you by the arm. *We have to leave. Now. All of us.* He'll take care of Lily, he says, and you run.
+
+You never see her in that town again. A few days later her father's voice comes over the radio, and he's crying. He put a tracker in her
+bag. Two of you reach for it at once, and everything that has been flickering under your skin since the crater goes off, bright blue, through his
+wall. He doesn't ask. It leads to a ship that nobody could get into until now, and she's there, behind glass, looking at you. **They take her away in
+front of you.**
+
+You find her once more, on the day you find out what is coming. You run the whole height of a building to reach her, and you do reach
+her. You even get her out. But there's a door that has to be shut, and it only shuts from the inside.
+
+Then smoke, and the sky, and the title: **CHAPTER TWO: TRUTH AND CONSEQUENCES**.
+
+## The big story: what the Endborn want
+
+**Decided:**
+
+- The black hole and the Eclipse's energy **blended the End's endermen with the people Sylar had absorbed**. They can wield
+  abilities, they remember you, and they want revenge for the End.
+- The hole **scattered everyone who fell through it across time**, so they came out years before you. The people of this world
+  know them only as rumours, and nobody who went looking for them has come back.
+- **They want the flare to land and wipe out the human race.** They have the technology to survive it.
+- **They have captured people in cryopods.** Once you find out, your goal is to free them.
+
+These fit together: **the ones who never came back are in the pods.**
+
+It also pays off what is already in the game. Peter asks Sylar how many he killed, and he says "I kept a list. You'd be
+surprised how fast a name stops being a person." The Endborn are that list.
+
+**New: why they keep anyone alive.** The flare is the same light that made them. They believe that when it lands, it will do to
+the people in the pods what the hole did to them, and everyone behind glass will wake up as an Endborn. They have to know, so
+they try it once first. **They try it on Lily.** They couldn't have tried it sooner: the sun was only struck the night you fell. They
+have known the day was coming since their own fall, because they saw the light leave.
+
+**New: what the pods run on.** Fallen light. So they gather it, they guard the relics, and they come for you once your new
+power has woken, because it is made of the same light.
+
+**New: where they learned to build pods.** Some of the people Sylar killed worked for the Company. The pods look like the one you
+woke up in.
+
+**New: who leads them.** The one who fell first and has been here longest. They call it **the First**. You see it at the end of
+this chapter and fight it in Chapter Two.
+
+| Side | What they want done with the flare |
+| --- | --- |
+| **You** | Turn it away |
+| **The Director** (built) | Put it back into you |
+| **The Endborn** (decided) | Let it land, and be the only ones left |
+| **Guynorman,** from Chapter Two (New) | Let it land on the Endborn and on you, whoever else is under it |
+
+### The three chapters
+
+| Chapter | The question it answers | Ends when |
+| --- | --- | --- |
+| **One, "Reborn"** | Where are we, who knows our names, and where is Lily? | She shuts the door |
+| **Two, "Truth and Consequences"** | What did her death make of him, and can we still stop the flare? | The people are home, Guynorman is stopped and the flare is turned |
+| **Three** (direction only) | What becomes of the Endborn, and where is Claire? | Their last stand in the new world's own End, with its upgraded Dragon |
+
+## Beat by beat
+
+| # | Beat | What happens | State |
+| --- | --- | --- | --- |
+| 1 | **The crater** | The fall, the title, coming round. Something flickers over two of you. You remember a town, that way | Built, except the flickers and the town |
+| 2 | **The door** | Under the white dome, Guynorman opens up. He's alive, he's delighted, and he doesn't know you. Lily counted you as you fell, and waits until you're all there | Built, except Lily and his new answers |
+| 3 | **The kitchen table** | He patches up the Space-Time player, asks what happened, and you lie. A radio for each of you | Decided |
+| 4 | **Lily's tour** | The market, the post office, the notice board. At the diner she tells you all the rumours about the tall ones | Decided. The town is built |
+| 5 | **Petrelli & Bennet** | The last shop on the street is Peter's. He asks what powers you have, and you have none | Decided |
+| 6 | **"NO!"** | You say goodbye and walk on. The girders fall. Redshift wakes, and saves her. **The first power any of you has had since the fall.** Peter tells you to get out, and you all run | Decided |
+| 7 | **Lay low** | A barn in the wheat, outside the town. Peter comes after dark, once Lily is safely home | Decided. The barn is new |
+| 8 | **A few quiet days** | Everyone else's power wakes, in danger or at the next dawn, except Aurora and Sunborn, which only flicker. When it has blown over you can go back in, and Peter has more to tell you. Guynorman calls now and then. The first Eclipse comes. One night **Tomas warns you,** and then the others come, and they know your name | The Eclipse is built, the rest is new |
+| 9 | **The call** | Lily can't be found | Decided |
+| 10 | **The tracker** | Back at the lab he owns up to it. Two of you reach for it, and **Aurora and Sunborn wake together,** through his wall. It points out to the shore, at an old wreck | Decided |
+| 11 | **The ship opens** | Tomas is sitting outside, the one who warned you. Only his kind can open her, and he does | Decided |
+| 12 | **The cryopod room** | The ship, room by room, and at the end of her: people behind glass, Lily, and **the Navigator.** Lily is taken away | Ship and boss built, the scene decided |
+| 13 | **The mini-boss** | You fight her, and this time Aurora and Sunborn take hands on purpose. Then you get three men out of the glass, and the tracker starts to beep again, a long way off | Boss built, the beam and the pods new |
+| 14 | **Noonday** | It's a government building. The men from the pods work there, and their pass opens the deepest hall. She isn't in it. The date is | Built, except the lock |
+| 15 | **The run** | From the bottom of Noonday to the top, for Lily | New. The building is there |
+| 16 | **The door** | You get her out. The reactor is overloading, and she shuts the door on herself. The explosion, the force field, the title | Decided. The details are new |
+
+**About the mini-boss:** the one we made is the Navigator, at the end of the ship. Today nothing makes you meet her. Now the people, the
+pass and Lily are all in the room with her.
+
+### It takes four
+
+**Decided:** you need **at least four players** to fight the Ender Dragon and so to enter Volume Two, and **one of them has to be the Space-Time user.**
+
+**Built December 22, 2026** (790dbea2 and e16b771e, on GitHub in 4b5059de; the player's page is [end-portal.md](end-portal.md)). **New,** how the rule works:
+
+- **The portal takes four offerings, one on each side of its frame.** One of the four has to be the Space-Time user. Everybody still has to be Power Level 16
+  or higher.
+- **It says what is missing.** With fewer than four: *"The eyes want four of you. There are three."* Without them: *"Somebody who can bend time has to stand
+  here."* The Journal says it before you set out, so nobody makes the trip for nothing.
+- **The last side is kept.** If three have given and none of them has Space-Time, only that player can give the fourth: *"One place is left, and it is kept for
+  somebody who can bend time."*
+- **It is only asked at the door.** Once the End is open, people can come and go as they do now, and nobody is thrown out because a friend had to log off.
+- **The four who opened it are written down.** If one of them is offline when the black hole takes the rest, it takes them too, the next time they join. The story
+  waits for them, as it does for everyone who crossed.
+- **One who is online but not in the End** is taken after the others. A line tells them first: *"You gave the ring your strength, and what it opened has taken the
+  others. Now it is coming for you."* Ten seconds later it does. If their last life sent them to the Asylum, nothing is said and nothing takes them until they are home.
+- **An admin has the last word.** Undo somebody's crossing and the black hole doesn't come for them again. One that is opened from the admin menu comes for nobody.
+- **More than four is fine.** Everyone in the room is taken. Peter and Claire don't count: it has to be four of you.
+- **An admin can change the number,** or switch the rule off, for a test world or a group that can never be four.
+
+**What it gives the story:** at least four people always cross, so **all of the main four are always there:** Worldwalking for the Space-Time user, and Redshift,
+Aurora and Sunborn for the other three. Every scene can count on them.
+
+### Everyone has to be there
+
+**Decided:** everyone who first crossed over has to be there for these cutscenes. **New,** how it works:
+
+- The game writes down who crossed together. Those are the ones it waits for.
+- **The story has a reason for it.** Lily counted: *"I saw three. Where's your third?"* Guynorman won't start until you're all in, and
+  the town is open to you while you wait. **Peter's shop isn't:** there's a note on the door, *"Gone to look at something. Back soon. P."*
+- The Journal says who is missing.
+- **If you're all online but far apart,** everyone gets one question: *be there?* Yes brings you.
+- **If somebody stops playing,** you take them off that list in the admin menu, and can give their power to someone else (decided). They see
+  what they missed if they come back.
+- People who join later can watch, but it never waits for them.
+- **If a power has been taken out of the story** in the admin menu, whoever stands nearest plays that part without it. No scene ever stops for it.
+
+### The kitchen table
+
+**Decided:** the shards, the lie and why you tell it. The lines are drafts, to edit:
+
+> "Table. Lily, clear the, no, leave the jam. Shirt up. ...Oh. Oh, you *have* been in the wars."
+>
+> *One piece comes out, no bigger than a fingernail. It rings in the dish.*
+>
+> "That's the only one that's coming. The rest have, I don't know what they've done. I can't find where the steel stops and you start.
+> If I took it out I'd be taking you out with it."
+>
+> "What *happened* to you?"
+>
+> *Nobody saw Sylar die. He could be wearing any face. He could be wearing this one.*
+>
+> *You choose:* **"A sword fight. Between friends."**
+>
+> "Friends. ...Right. Well. I'd hate to meet the other fella."
+
+- The Space-Time player answers, and everyone sees it. There is only the one choice.
+- **The shards and the blood stay on them until this scene** (New). Today they go as soon as they get up from the crater. The two steel
+  hearts stay for good, as built.
+- **He doesn't believe you,** and he's too polite to say so. He writes something down. From then on he's kind, and careful.
+- **He keeps the piece** (New). The dish is gone from the table the next time you come. That matters in Chapter Two.
+- Then the radios, one each: *"Nobody else is on it. Nobody else would want to be."*
+
+### Lily
+
+**Decided:** she's Guynorman's daughter and lives with him. She shows you round the town, nearly dies there, keeps your secret, and tells
+you the rumours. Then she goes home and you don't see her until the ship. **New,** the rest:
+
+- She's about nineteen: old enough to go out there on her own two feet. She holds the ladder for her father, does his sums,
+  and has never been past the mill.
+- **You'd know her anywhere:** a long yellow scarf, and a bag on her shoulder with her notebook in it. Both matter later.
+- She asks each of you one question on the way round, and remembers the answer.
+- **Seeing you is why she goes.** Everyone told her there was no such thing as the tall ones. Then she watched someone run through falling
+  iron, and she has noticed that every compass in town leans the same way. She goes to see what at. She never gets there on her own: they find
+  her first, as the rumour says, and as Tomas tried to tell you.
+- She isn't foolish. She's the only one in town who takes you seriously.
+- **If you call at the lab in the days before,** you've just missed her. She's out with her notebook, or asleep.
+
+**The tour** is how a player learns what a town is for, and it's where you get to like her. It takes about five minutes. She walks, you
+follow, and she waits for anyone who falls behind.
+
+| Stop | What she shows you | What you leave with |
+| --- | --- | --- |
+| **The grocer, and the market** | Where to buy and sell, and when market day is | Bread |
+| **The post office** | Every compass on the shelf leaning the same way | A map of the town with the shops on it |
+| **The town hall** | The notice board: jobs, and the faces of the missing | Your first job, if you want one |
+| **The diner** | She buys you all something to eat, and tells you about the tall ones | Cooked food |
+| **Petrelli & Bennet** | *"Pete's got everything. There isn't a Bennet. He says she's running late"* | One thing each from his shelf. Below |
+| **The building site,** a few steps on | The new picture house. *"If they ever finish it"* | Below |
+
+Draft lines, to edit:
+
+> "You fell! I saw you. Dad says they're rocks. I said, rocks don't put their arms out."
+>
+> "They'll all tell you the tall ones are a story. Ask them who they know that went to look, though. Everybody's got one."
+>
+> "Don't let Dad get you on to clocks. I mean it. You'll miss *winter.*"
+
+### Peter, forty-one years later
+
+**Decided:** the hole is a gap in time. Peter fell just before you and came out long ago. He lives in the main town, he's old, he has no powers, he
+knows Guynorman, and he knows everything. **You meet him in his own shop.** He looked for Claire for years and never found her, and his was the only
+light that fell that day. He misses everyone and wishes he could fix it all. Maybe we can, he says, and you tell him none of you have powers
+either. He sells you things for less. Then you say goodbye, walk on, and Redshift wakes. He's also the one who warns you about Guynorman.
+
+**New,** the scene. All of it is a draft to edit:
+
+> *A bell rings. An old man comes out from behind the shelves with a box of nails, looks at you, and puts it down where the counter isn't.*
+>
+> "Do you *know* each other?" *(Lily)*
+>
+> "Lily, love, there's a box of blue candles somewhere in the back. Take your time."
+>
+> *He waits for the door to shut. Then he comes round the counter and tries to hug all of you at once.*
+>
+> "Look at you. You haven't changed. You haven't changed *at all.* ...It's Peter. I know. I got old."
+>
+> "And now you're wondering if it's really me. Good. So you should. ...You found me on my knees in the road, and I told you to leave me there, and you
+> had a *vote.*"
+
+Sylar had already gone by then, so only Peter could know that.
+
+**Claire:**
+
+> "I saw the lights come down. I went to every hole in the ground I could walk to, and there was nobody in any of them. ...Is she with you?"
+>
+> "No. All right. No."
+>
+> "I had her by the arm, and then I didn't, and then I was face down in a wheat field. I asked everyone who saw it. One light came down that day.
+> Just the one. Just me."
+>
+> "I thought, she's landed further off, that's all. So I went and looked. Nine years. Every spring I'd set out, and every winter I'd come back here. I
+> can draw her in the dark. Nobody had ever seen her."
+>
+> "Then I thought, if I'm always out looking, who's in when she knocks? So I opened a shop. I put her name on the sign, so she'd know which door."
+
+**Everyone else:**
+
+> "I miss everybody. I'd give you this whole shop to have Noah Bennet shout at me for ten minutes."
+>
+> "I'd have fixed it, you know. All of it. I lie up there and pick which second I'd change. I'm very good at it by now."
+>
+> "And then you walk in. So maybe we can. Us. ...Go on, then. Who's got what?"
+>
+> *You choose:* **"None of us have any powers either."** / **"It took all of them, Peter."**
+>
+> "...What, *none* of you?"
+>
+> "No. No, me neither. I jumped off a chair every morning for a year, in case it came back. My landlady thought I was learning to dance."
+>
+> "Well. You're here. That's more than I had at breakfast. Have you eaten?"
+
+**The shop, and goodbye:**
+
+> "A third off, for you. Don't tell the others. They've known me forty years and they pay full price."
+>
+> "There aren't any blue candles, Pete." *(Lily)*
+>
+> "Aren't there? I must be getting old."
+>
+> *At the door, quietly:* "Her dad, up at the dome. Mind what you tell him. He's always been a bit odd, that one. Come back and I'll explain."
+>
+> "And don't be strangers. I mean it. I've had forty-one years of strangers."
+
+You walk on, and he stands in his doorway to watch you go. **A few steps later the girders fall,** and he is the first one across the
+street ([below](#no-redshift-wakes)).
+
+**How he looks:** the same hair, falling to either side of his face, gone grey, the brows still dark, two days' stubble. The dark shirt and jeans he always wore, faded, the sleeves still rolled, the same
+silver watch, and a canvas shop apron with a pencil in the pocket.
+
+**His shop:**
+
+- **He's behind the counter from early morning until dusk.** Lamps, tools, blankets, seeds, buckets, food that keeps: what somebody needs who has
+  just lost everything.
+- **A third off for everyone who crossed** and anyone on their team. It's the best price in town, and the usual friend's price doesn't come off as
+  well. Everyone else pays the ordinary price.
+- **The shelf by the window** is things from home. They have been falling out of the sky, one or two a year, for as long as he has been here. The
+  first time, each of you takes one for nothing. After that he sells you what's on it, and it changes every few days. No relics, and nothing with a
+  power in it.
+- **It's shut the day after the girders.** After that it opens as usual. The first time you're back he says: *"Lily was in. Lamp oil, string, a compass.
+  For her drawings, she said."*
+- **At night he sits on the bench outside** and watches the sky. You can sit with him.
+
+**What else you can ask him,** any time after that:
+
+> **"Where do you think Claire is?"** "She went in a second ahead of me, and she wasn't here when I landed. So it doesn't let you out in the order you
+> went in. I came out early. You came out today. I've done it on paper a hundred times, and it keeps saying the same thing. She's not lost. She's
+> *late.*"
+>
+> **"What's wrong with Guynorman?"** "Maybe nothing. He's kind. He's funny. I've sold him nails for twenty years. But there's a light under his floor
+> at three in the morning, and if you ask him, there's no downstairs. He asked me for a drop of blood once. For a *survey.*"
+>
+> "Lily's all right. Lily's the best of them. Just be careful what you leave on his table."
+>
+> **"Does he know who you are?"** "No. And don't you tell him. What did you say about the, about that? ...A *sword* fight? Good. Stick to it."
+>
+> **"Is Sylar dead?"** "I never saw him come out. I look at people's hands. He never could leave a watch alone."
+
+- **After the first night visit** the Journal sends you to him, and you tell him about the needles ([Tomas](#tomas)). *"They knew your names? ...I've heard about the tall ones for forty years. I never
+  thought to ask who they used to be."* He's the one who works out where they came from.
+- **He might be wrong about Guynorman,** and he says so. Guynorman does nothing bad in this chapter, and when Lily goes missing he's only a
+  father. So you don't know whom to believe, and by Chapter Two Peter was right, partly because of what you all kept from him.
+- **He's at the lab when you come for the tracker.** He doesn't like the man, and he came anyway, because he made you a promise. *"I said I'd take
+  care of her. I walked her right up to this door. She promised me.
+  ...Go and get her. Please."*
+- **He keeps your secret as well.** Guynorman finds that out in Chapter Two with all the rest.
+- **He doesn't fight,** and nothing can hurt him. He never has his powers back in this chapter.
+- **Claire** isn't in Chapter One. Her name over the door is the promise that she's coming.
+- **If your group let Peter die on the way back,** he never went into the hole, so he isn't here. The same shop is an ordinary general store with
+  somebody else in it, and Lily walks you past it to the building site. It's Lily who sends you off: *"Go! I'll say it was the wind. There's an old barn
+  in the wheat, nobody uses it. Go on!"*
+
+### "NO!": Redshift wakes
+
+**Decided:** something falls, everyone looks up, the camera goes to the Redshift player as they scream NO!, time slows, and they run and
+grab Lily in time. She promises to keep it secret. Then Peter comes up to the Redshift player and says you all have to leave, now, and lay low for a
+while. He'll take care of Lily. You all run out of town. **New,** the details:
+
+| | What you see |
+| --- | --- |
+| 1 | Lily is walking backwards under the scaffolding, talking to you all. High up, a rope goes. Somebody shouts |
+| 2 | Every one of you looks up. A load of girders is coming down, straight at her and at you |
+| 3 | The camera goes along your faces and stops on one of you. **"NO!"** |
+| 4 | The sound drops to a hum. The girders hang almost still, with the brick dust round them. Everything goes red at the edges |
+| 5 | They run. Their own light can't keep up: they are still standing back there, mouth open, while they're already halfway to her |
+| 6 | They have her, and they're out the other side |
+| 7 | Time comes back all at once. The iron hits the street where she was |
+| 8 | The dust clears. She looks at the hole, and at where they were standing, and at them |
+
+> "You were over *there.* You were over there, and then you were... How did you *do* that?"
+>
+> *You choose:* **"Please don't tell anyone."** / **"Not even your dad."**
+>
+> "Not even *Dad?* He'd love it. He'd want to measure you. ...Okay. Okay! I never saw a thing."
+
+Then an old man is beside them, faster than he should be able to move. He has the Redshift player by the arm, and he keeps his voice down:
+
+> "We have to leave. *Now.* All of us."
+>
+> *People are coming out of the shops.*
+>
+> "They don't know what they saw yet. Be gone before they do. There's a barn past the last lamp, in the wheat. It's mine. Just lay low for a while."
+>
+> *You choose:* **"What about Lily?"**
+>
+> "I'll take care of Lily. *Go.*"
+
+| | What you see |
+| --- | --- |
+| 9 | He puts his coat round her and turns to the street with his arms out, so everybody looks at him. *"She's all right! It missed her! Give the girl some air!"* |
+| 10 | Behind him, all of you run. Round the corner, down the long street, past the last houses |
+| 11 | Past the last lamp, and into the wheat |
+| 12 | One of you looks back. The lamps are coming on in the town, and two small figures are walking slowly toward the dome. **It's the last time you see Lily there** |
+
+- **The street saw something,** and nobody is sure what. By the next day most of them say a rope went and she was lucky. Only Lily was close
+  enough to know.
+- **Redshift is one of the main four** (decided), with Worldwalking, Aurora and Sunborn. There are always at least four of you, so somebody always has it.
+- **You can choose beforehand** in the admin menu (decided): give someone a power, or mark who gets the main four.
+- **Every power sleeps until this scene,** or you couldn't tell Peter that you have none. **New,** how: danger and the dawn wake nobody
+  before it. Redshift wakes here. From then on everyone else's can wake as they do now, in real danger or at the next dawn. **Aurora and Sunborn wait for
+  the tracker** ([below](#the-tracker-aurora-and-sunborn-wake-together)).
+- **You're never stuck without one.** If three nights go by and you still haven't come this far, danger and the dawn work again. Then your answer
+  to Peter is *"Some of us. It isn't what we had"* (*"Show me! ...No, don't. There's glass"*), and Lily is saved with a power they already know.
+- **Someone who had Superspeed** isn't given Redshift, because it would feel like the same power back. That rule gives way if there's nobody
+  else.
+
+### The barn
+
+**Decided:** you lay low for a while. **New,** where: the barn stands a few minutes' walk out of town, in the field where Peter came down. He bought
+it so that nobody would build on it. The walls inside are covered in drawings of Claire, nine years of them.
+
+The cutscene ends with you at its door, at dusk. After dark he comes, with a lamp and an armful of blankets:
+
+> "She's home. She's had a cup of tea, and she isn't saying a word. I told her father a rope went."
+>
+> *He holds the lamp up to the Redshift player and has a good look at them.*
+>
+> "Forty-one years I've waited to see somebody do that. I could have done without it being in the middle of the street."
+>
+> "You said none of you had any."
+>
+> *You choose:* **"We didn't. Not until then."**
+>
+> "Then it isn't finished. ...All right. All *right.* You stay out of sight tomorrow. They're good people, but they're frightened of anything
+> they can't put a name to, and I don't want that to be you. After that, come in one or two at a time. And *walk.*"
+
+- **It's yours.** He gives you the key, and there's a bed for each of you and a chest. It's a first home if you want one.
+- **Nothing stops you** going back into town that day. People stare, and ask if you were there when the girders came down.
+- **The next dawn** is when everyone else's power can wake, out here where nobody sees. For Aurora and Sunborn it only flickers again, longer this
+  time, and Peter sees it. *"Give it time. Mine always came when I'd stopped asking."*
+
+### The radio
+
+**Decided:** new radios, a private channel, and a call for help after a few Minecraft days. **New,** the details:
+
+| When | What comes over it |
+| --- | --- |
+| The first night, after Peter has gone | "Testing. Testing. This is Guynorman. Pete brought Lily home. She says you had to dash. Over. ...Do I say over?" |
+| The next day | He asks how the chest is. "And how's your *friend?* The one with the sword?" |
+| The day after | "Lily's out with her notebook again. She won't say what for." |
+| **The fourth morning** | "Is anybody there? Please. It's Lily. She's not in her bed, she's not at the mill, she's not *anywhere.* Come to the house. Please come to the house." |
+
+- **Your old radios always burn in the fall,** so his are the only ones you have. You can talk to each other over them too.
+- **The last call waits until everyone who crossed is online,** and until the Endborn have been to see you once. So nobody misses either.
+- **When you come out of the ship** he's calling. You tell him they've moved her, to Noonday. *"Noonday? That's the survey people. What would, no.
+  No. Just bring her home."*
+- If you've lost yours he has a spare, and the Journal tells you he's calling.
+- **It goes quiet inside the ship and at Noonday,** so he doesn't know what happened until you tell him.
+
+### Guynorman in Chapter One
+
+He is built, and most of what he says stays. **Decided:** you can ask how he's alive, and about his wife. Draft answers:
+
+> **"You're alive."** "I should hope so! I've had the gas bill."
+>
+> **"Where's Theresa?"** "Over in the next town. We're divorced. Four years. She said I was married to the sky, and I said that wasn't
+> fair, and then I missed supper to look at a comet."
+>
+> **"Do you live here alone?"** "With Lily! My daughter. She's cleverer than me, don't tell her. She knows. Somebody told her."
+
+When you come back for the tracker:
+
+> "I put a thing in her bag. In the lining. It beeps, all right? It beeps, and this tells you where. She doesn't know. I'm not proud of it."
+>
+> "It's been beeping in the same place since midnight. There's nothing *out* there. There's an old wreck. I've been. I walked round it for three
+> hours, shouting. There's no way in."
+>
+> "The police wrote it down. They *wrote it down.* I didn't know who else to call."
+
+- **Everyone in this story is keeping something from someone.** You lied to him. Lily is keeping your secret from him until he sees it for himself, and Peter has kept his for
+  twenty years. He's keeping the tracker from her, and the downstairs from everybody.
+- **The photograph** from the bunker changes too. It is now a picture of the two of them happy, from a man who never got the chance
+  to lose her that way.
+- **Theresa** moves to another town, where you can meet her.
+- **Small signs of the downstairs:** a draught under the map table, a light between the boards at night, the cat staring at the floor.
+  Ask him about it: "There's no downstairs."
+
+He already has a line that says where this goes. Told that the other Guynorman lost his wife, he says: "I don't suppose I'd be any
+good to anyone after that."
+
+### The tracker: Aurora and Sunborn wake together
+
+**Decided:** each of them flickers in the crater. Then, when Guynorman hands over the tracker, a thing like a compass, both of them reach for it. They touch
+by accident, and a beam of bright blue energy blasts a hole through his base. **New,** the details:
+
+**The flickers:**
+
+| When | Aurora | Sunborn |
+| --- | --- | --- |
+| **In the crater,** as the camera passes over you | A ribbon of green and violet runs round your body and goes out | A wave of gold light rolls over you from head to foot and goes out |
+| **At the barn,** the next dawn | It stays for a breath or two, and the lamp swings toward you | The light climbs your arms as the sun comes up, and drains away |
+| **When the call comes** | It won't go out | It won't go out |
+
+You wake alone in your crater, so nobody else sees the first one, and you don't know what it was. When Peter asks, you still have no powers.
+
+**The scene,** with everyone round the kitchen table:
+
+| | What you see |
+| --- | --- |
+| 1 | Guynorman puts it down on the table: a brass case like a compass, with a needle that isn't pointing north. It beeps |
+| 2 | Two of you reach for it at once. Your hands meet on top of it |
+| 3 | Green and violet run down one arm, and gold down the other. You both try to let go, and can't |
+| 4 | Where the hands meet, the colours run together and turn **bright blue** |
+| 5 | It goes off. One straight beam, over his head, through the wall and away across the sky |
+| 6 | Your hands come apart. One of you is standing in an aurora, and the other is lit up like noon. Daylight is coming in through the hole |
+| 7 | A clock falls off the wall. Everybody looks at Guynorman. He isn't looking at the hole. He's looking at your hands |
+
+> *He picks the tracker up, wipes the dust off it with his sleeve, and holds it out.*
+>
+> "Could you do that to a ship?"
+
+- **He knows now,** and he doesn't ask, because he needs you. When the street comes to look he leans out of the hole and tells them it was the gas.
+- **He sees that Peter isn't surprised.** He says nothing about that either. He says it in Chapter Two.
+- **This is where he gets the idea.** He has just seen what somebody can do who isn't ordinary, on the worst day of his life, with a piece of that
+  sword in his drawer.
+- **The dust on the floor runs away between the boards.** He moves the rug back over it with his foot.
+- **Why it works:** one of them has been soaking up sunlight for days with nowhere to put it, and the other gives it a direction. An aurora is what
+  sunlight does when something steers it.
+- **The hole stays,** with a tarpaulin over it.
+- **On the ship they do it on purpose.** At the Navigator's half health two of her coils light again. When the two of them stand close together they can
+  take hands, and the beam bursts both coils and puts her through her own wheel. It's something you play, not a cutscene, and it wins you a few
+  seconds, not the fight.
+- **At the end they do it a third time,** to hold the light off everyone. The fourth time, in Chapter Two, [it stops the flare](#the-two-who-stop-it).
+- **They wait longer than the others,** from the girders to the fourth morning: a little over an hour of play. If the call still hasn't come ten nights
+  after the girders, both wake the ordinary way, and the beam still happens here.
+
+### The ship
+
+**Decided:** it's shut until he gives you the tracker, you find the cryopod room, the boss is introduced, and Lily is taken away in front
+of you. **New,** the details:
+
+- **How it's shut:** the tear in her bow is closed over with folded dark. Walk into it and you walk out of it again. The blue beam
+  does the same: it goes in, and comes straight back out over your heads. Compasses already lean
+  toward her, so people will find her early, and that's fine: a black ship that won't let you in.
+- **Who opens it:** Tomas. Only an Endborn can.
+- **The cryopod room is the Navigator's own hold,** the last big room. The pods stand along both its walls, with people in them.
+
+The cutscene, with everyone:
+
+| | What you see |
+| --- | --- |
+| 1 | The last door opens on cold light. Glass on both sides, and a face behind each |
+| 2 | Lily is in the furthest one, awake. She sees you. Her hand comes up against the glass |
+| 3 | At the wheel, with her back to you: the Navigator. She says your names, one after another. She has been saying them for years |
+| 4 | She doesn't turn round. She lifts one hand. *"That one. Take her to the light."* |
+| 5 | A tall one opens the pod and lifts Lily out, her bag still on her shoulder. She gets as far as the first half of somebody's name |
+| 6 | It folds, and they're gone. A lamp rolls across the floor. It's the one Peter sold her |
+| 7 | The Navigator lets go of the wheel, and turns round. The fight |
+
+**After the fight** the pods begin to fold away, one after another, down both walls. **You get three people out before the last of them goes.** They're
+the three survey men. The rest have been taken to wherever the Endborn live, and that is Chapter Two. The tracker, which had gone dead, beeps
+again from a long way off. One of the men looks at it. *"That's Noonday. That's where we work. What do they want with a girl at Noonday?"* He gives you his pass. *"There's one room
+there with a lock on it, right at the bottom. If I had something to hide, that's where."*
+
+They were put behind the glass in the spring, before the sun was struck, so they don't know what is coming either.
+
+### The people in the pods
+
+- They are real townspeople, with names, and each has a town. Freed ones **walk home and live there again**. Their notice comes
+  off the board, and the town thanks you.
+- They haven't aged. A man who went missing six winters ago gets home in time for Sunday.
+- **Getting someone out** takes a few seconds with your hands on the glass. The frost clears, it opens, and they fall out coughing.
+  Any power that breaks, warms or opens things does it faster.
+- **You do the first three in Chapter One.** It teaches you that it works, so you know what to do when it's Lily. The rest are taken out of
+  your reach, and they're Chapter Two.
+
+### Tomas
+
+**Decided:** he's the one who warns you, he may be the first Endborn you ever meet, and he's the one who opens the ship. **New,** the rest. He is an
+Endborn in whom the person won, and the reason not every one of them is an enemy.
+
+**The warning.** On the second night after you run, just after dark, somebody very tall is standing in the wheat outside the barn, in a baker's coat. He
+has both hands up, and they're empty. It's a little while before the others come, so **he's the first one you see:**
+
+> "Don't. Please. We're not with them tonight."
+>
+> "They know you're here. They have all of your names. When it goes quiet, be inside, and shut the door. We can't step through what we can't see through."
+>
+> "And the needles. Tell your people. Nobody who goes after the needles comes home."
+
+He folds away before you can ask him anything. There's a little flour on the ground where he stood. Then it goes quiet.
+
+- **Everything he says is true and useful:** a shut door does keep them out.
+- **You tell Peter in the morning** (the third day), and it lands on him. *"The needles? ...I sold her a compass."* He goes straight up to the lab. She promises him she won't
+  go. She goes that night.
+- He comes to wherever most of you are. If you're in the town, he waits past the last lamp.
+
+**At the ship:**
+
+- He sits outside it by day, but only once you have the tracker. Before that nobody is there. *"You shut the door. Good."* He never fights
+  you, and if you hit him he folds away and is back the next day.
+- **He opens the ship for you.** He helped carry people to the glass before he understood it. He can't go back in himself.
+- He doesn't know his name. He remembers flour, a ticking sound going past a window, and a chair **by a door**. In the old
+  world, Miriam Vale's journal, *A Watch at Dusk*, says that **Tomas never came home**, and breaks off at "I am leaving his
+  chair by the".
+- **If anyone in your group found that journal,** you can tell him: *"Your name is Tomas. She kept your chair by the door."* If
+  nobody did, his coat has the name stitched in the collar and you can read it to him.
+- He speaks in the dialogue box, slowly, and says "we" until he has his name. After that he says "I".
+- **In Chapter Two he is the way in.** The Endborn's home is folded out of sight, and only one of them can take you.
+
+Draft lines, to edit. He never says what the day is, because nobody may before you read it:
+
+> "We only want to sit."
+>
+> "There are people in there, asleep. We carried them. We thought it was kind."
+>
+> "They say there's a day coming. The ones in the glass are for after."
+>
+> "There was a chair. Somebody left it out for me. I don't know why I know that."
+
+### The ending
+
+**Decided:** everyone runs through Noonday to save Lily. A reactor is overloading, and the only way to shut the door on it is from inside the room. She
+shuts it, to save all of you, because you're the only ones who could possibly save the world from the flare. The Aurora player shields everyone from
+the explosion. The force field closes, one of you says *"Oh no... Lily..."*, and it cuts to the sky: Chapter Two, "Truth and Consequences". **New:** the details, below.
+
+It happens at **Noonday**, where the tracker leads, because the building already tells the story. A great mirror stands on top of its
+tower. It throws the sun down a shaft, through the whole building, onto a table in a hall deep underground. The case with the
+date is beside that table, where you chose on December 21 for it to be.
+
+**Why you go down before you go up:** the tracker says she's at Noonday, but not how high. The survey man told you about the one locked room, right at the
+bottom. His pass opens it.
+
+**1. The hall** (a short cutscene with everyone)
+
+| What you see |
+| --- |
+| The door opens. The case beside the table is open already, and somebody has been reading. **The Noonday Readings.** The date |
+| The sun lies on the table, scar and all. There's a shadow in it. It's a person, with one hand flat against glass |
+| She's at the top of the tower, under the mirror, in the light |
+| The First is on the far side of the table, taller than the others. *"Read it. Go on. We've been counting for years."* |
+| *"It burns your kind. It made ours. We had to know what it does to the ones we kept."* |
+| *"Noon will tell us."* It folds away. Every lamp in the building goes out |
+
+**2. The run** (you play it, about a minute and a half)
+
+- Up out of the hall, through the front of the building, up the tower's stairs and out round the balcony to the iron door under
+  the mirror. It's about thirty blocks up from the bottom.
+- Endborn step out of the dark to hold you there. The Bureau's guards are fighting them, and you, in the same corridors.
+  You don't have to beat anybody. You have to get past.
+- The light in the shaft gets brighter at every floor, and lamps burst as you pass them.
+- **You run past the sign** (New), big and red at the foot of the tower stairs: **REACTOR. THIS DOOR SHUTS FROM THE INSIDE ONLY. COUNT YOUR PEOPLE OUT.** So
+  the door is fair when you get to it, and it isn't a surprise to Lily either.
+- **Any way up counts.** Fly it, climb it, break through it, fold up it. That is what your new power is for.
+- **You can't be too late.** It starts to overload when the first of you reaches the door, never before. Fall, and you're back at the last
+  stairs. Nobody loses her by being slow.
+
+**3. The door** (a cutscene with everyone, about a minute)
+
+The room under the mirror has the Bureau's **reactor** in it. The mirror's light runs through it on the way down, and it was safe until the sun
+was struck. The Endborn have bolted Lily's pod against it and opened the mirror all the way.
+
+| | What you see |
+| --- | --- |
+| 1 | The reactor, a cage of copper and glass with a light in it that hurts to look at. Every needle on the wall is past the red. Lily is behind the glass, and she sees you |
+| 2 | The Redshift player goes in first, flat out. At the doorway their light goes out, and they're just somebody running. **No power works in that room** |
+| 3 | So you do it with your hands, all of you, as on the ship. The frost clears. The glass opens, and she falls out into your arms. **You've got her** |
+| 4 | Everyone runs, and she runs with you, out through the big iron door and onto the balcony |
+| 5 | Somebody turns to shut it. There's no wheel on this side. The Bureau built it so that nobody could ever be shut in by mistake: **it only shuts from the inside** |
+| 6 | Lily has read the dials. She does her father's sums. She knows how long there is, and how far it will reach |
+| 7 | One of you starts back in. She's already there |
+
+> "That won't stop at this room. That's everything you can see from here."
+>
+> "It told me what's coming, the tall one. It said nobody could stop it. And it only ever sounded frightened when it said your names."
+>
+> "So it has to be you. *All* of you. It doesn't have to be me."
+>
+> *She throws her scarf to the Redshift player.*
+>
+> "Tell Dad I went and looked."
+
+| | What you see |
+| --- | --- |
+| 8 | She gets both hands on the wheel, and leans |
+| 9 | The Redshift player catches the scarf and runs for her. Everything hangs, as it did in the street: the sparks, the smoke, the end of the scarf behind them. **Only the door keeps moving.** The light coming through the gap is putting their power out the closer they get |
+| 10 | Her face in the gap. She shakes her head at them. Their hand is almost there |
+| 11 | It shuts. Everything comes back at once, and they hit the iron. **Too late** |
+| 12 | They hammer on it. There's a small thick window. Her hand comes up flat against the glass, and theirs goes up on the other side |
+| 13 | Somebody drags them back. The Aurora player steps in front of all of you with both hands up, and curtains of green and violet light come down on every side and join. The Sunborn player gets a hand on their back, and the whole wall turns bright blue |
+| 14 | White. For a moment there's no sound at all. Then the far side of the tower goes, and what gets round the door breaks over the force field like water round a stone. You're inside, watching it |
+| 15 | It burns out. The force field closes. **The door is still standing, and still shut.** There's nothing behind it but sky |
+| 16 | One of you, very quietly: **"Oh no... Lily..."** |
+| 17 | Cut to the sky. The smoke thins, and the letters are behind it: **CHAPTER TWO: TRUTH AND CONSEQUENCES** |
+
+- **The run at the door is the girders again** (decided), in the same slow motion, and this time they're too late.
+- **Who says it** (New): the Redshift player. They saved her the first time, and they're holding her scarf.
+- **You did everything right.** You reached her and you got her out. It was her choice, and that is the thing you'll have to tell her father.
+- **The shadow in the hall,** with one hand flat against glass, is the same picture as the last one you get of her.
+
+**The questions somebody will ask:**
+
+| Question | Answer |
+| --- | --- |
+| Why not run? | There are seconds left, and it would reach further than anyone could get |
+| Why couldn't Redshift reach her, or Worldwalking fold her out? | The reactor's light drowns every power in that room and weakens it at the door, and nothing folds through once it's shut |
+| Why couldn't Aurora just hold it off? | With the door open, nothing would have. Even shut, it takes everything Aurora has, and Sunborn's hand, to stop what gets past it |
+| Why not switch it off, or turn the mirror away? | It's past that. It isn't running on the mirror any more |
+| How does Lily know you can stop the flare? | The First talked to her. She has seen the girders, too |
+| Why "all of you", if only two of you can stop it? | Nobody knows yet that it's those two. And they'd never get there without the rest of you |
+| Why is the mirror still there in Chapter Two? | Because she shut the door. The three masts send their push into it, and it's the only thing big enough to aim that at the flare. She saved the one thing that can turn the flare, and you only find that out later |
+
+**And there it stops** (decided), until Chapter Two is made. **New,** so that nothing feels broken while it waits:
+
+- You can move again, and one of you is still holding her scarf. It's the thing you will give him.
+- **The flare's clock doesn't start yet.** The papers and the Journal say it's coming and that there's time, without a number of days. The
+  countdown begins with Chapter Two, or nobody could finish in time. The admin
+  menu can still start it, to test what is built.
+- **Guynorman isn't in.** The dome is dark and there's a note on the door: *"Gone to look for her. Back for supper."* His radio only hisses.
+- **Peter is in,** and he's the one you tell. *"He went out after her. I couldn't stop him. ...Come on. Sit down. Tell me."* And
+  when you have: *"I said I'd take care of her."*
+- The town, the nights, the powered creatures and the ship all carry on.
+
+It uses Volume Two's lettering. All of these cutscenes can be played or switched off in the admin menu like the others. The mirror
+comes through cracked but standing. The room under it stays open to the sky behind, with the door still shut in front.
+
+## First-day directions
+
+**The problem now:** after landing, the Journal can still send you to the old world's stronghold, the objectives are all from
+the old world, and nothing points to a town.
+
+### Falling through the clouds
+
+**Decided:** a loading screen between the black hole and the fall, where you are falling through the sky while everything loads.
+
+**Now:** the land under you is made while the films play, so on a fast computer there's hardly a wait. On a slow one the screen is
+plain white or black until the world is there, which can be up to a minute.
+
+**New,** how it looks and works:
+
+- After the rift's white, your eyes open **inside the clouds**. They tear past you, violet light trails off your hands, and the wind
+  roars. It's drawn on its own, so it needs nothing from the new world.
+- **It lasts as long as it has to.** The clouds only break once the land below is really there, so you never see holes in it. On a
+  fast computer it's two or three seconds and simply part of the fall.
+- **The town** shows through a gap in the clouds for a moment, with its white dome flashing in the sun. That is what you remember when you wake up. (It
+  has to be by day: the film after it opens on a sunny sky.)
+- Late joiners who fall in get it too. After a minute it lets you through whatever happens, so nobody is ever stuck in it.
+
+### Getting to the first town
+
+**Decided:** you remember a town from the fall, every one of you is guided to the same one, and it's Guynorman's. **New,** how:
+
+- **His town is chosen before anyone lands,** and you all come down round it. The first of you lands 400 to 700 blocks away. The
+  others land on different sides of it, still a kilometre or two from each other.
+- **His lab is always in it.** Today only about one town in three has an observatory, and he takes the first one somebody happens
+  to walk into.
+- As you get up: *"There was a town on the way down. A white dome, off to the north-east. If the others saw it too, that's where they'll
+  go. Somebody there might know a way home."* It gives your own real direction.
+- **The dome has a lamp** that sweeps the sky at night, so you can see it from a long way off.
+- The tracker on screen shows how far it is until you get there.
+
+### The lab
+
+**Decided:** a proper lab, in a generated town, with a secret downstairs that you only find in Chapter Two.
+
+| Part | What's there |
+| --- | --- |
+| **The dome** | The telescope, the map room and his nine clocks. Mostly built |
+| **Where they live** (New) | The kitchen, with the table he patches you up on, his room, and Lily's, with her drawings on every wall |
+| **Downstairs** (decided) | What he keeps from the Bureau: his work on people like you, and a wall about the masts. It is there from the start and sealed, so nobody can dig into it or see it on a map |
+
+He wrecks the top half himself, in front of you, at the start of Chapter Two.
+
+### What the Journal says
+
+The lead always says one thing: what to do next.
+
+| When | The Journal's lead |
+| --- | --- |
+| Just landed | You're alive, and your power is gone. There was a town, to the *north-east*. The others may have seen it too. |
+| In the town | Somebody lives under the white dome, and you know him. |
+| Waiting for a friend | Lily counted more of you than this. It says who isn't here yet. |
+| Patched up | Lily will show you round. She's waiting outside. |
+| On the tour | One more shop, she says. PETRELLI & BENNET. |
+| After the girders | Peter said to lay low. There's a barn in the wheat, past the last lamp. |
+| At the barn | Stay out of sight. Peter will come when Lily is safely home. |
+| The next day | It came back for one of you, and yours isn't finished either. Lay low until people stop talking. |
+| After that | Peter's shop is open again. Walk, don't run. |
+| After the first visit | One of them warned you, and the rest knew your name. One dropped a button from a ship, the *Halcyon Drift*. Tell Peter. |
+| The call | Guynorman is calling. It's Lily. **Get to the lab.** |
+| The tracker | It's in the lining of her bag. Follow it. |
+| At the ship | The tall one outside won't fight. Talk to him. |
+| Aboard | Lily is on this ship. |
+| Navigator beaten | There are people behind that glass, and they're alive. Get them out. |
+| The tracker again | It's beeping somewhere else. The survey men call it Noonday. |
+| Out of the ship | Tell Guynorman where they've taken her. |
+| At Noonday | One locked room, right at the bottom. You have the pass. |
+| The run | She's at the top of the tower. **Go.** |
+| After | Somebody has to tell Guynorman. |
+| The note on his door | He's out looking for her. *Chapter One ends here.* |
+
+**Nothing can be done out of order.** The ship is shut until you have the tracker. The deep hall at Noonday is locked until you have the pass.
+You can walk up to either whenever you like.
+
+### Objectives: New
+
+A page of its own for Volume Two. The old world's objectives are kept but no longer tracked once you cross, and a brand-new
+player never sees them. The rewards are things you need with empty pockets.
+
+| Objective | Reward |
+| --- | --- |
+| Find the town with the white dome | Bread, torches, a bed |
+| Let Lily show you round | A map of the town, cooked food |
+| All of you are there (only if you crossed together) | Ender pearls |
+| Wake your new power | A golden apple |
+| Live through the night they come | Iron |
+| Answer Guynorman's call | A water bucket (it is what they fear) |
+| Take back a piece of fallen light | Bottles o' enchanting |
+| Beat the Navigator | Diamonds |
+| Get them out of the glass | Emeralds, from their town |
+| Give someone his name back | A cake, from a baker |
+| Read what is in the case | A spyglass |
+| Reach her | Aerolite |
+
+### Small fixes that go with it
+
+- A townsperson says compasses "settle down after a day or two". That sends people the wrong way. New line: *"No compass
+  here points north. They all lean the same way. My lad says it's the sea."*
+- The ship's log says one of them "wears Tomas's coat". It becomes *"One wears a baker's coat with a name in the collar"*, so
+  the coat is his own.
+- One-time tips: landing, the first town, and that water stops the tall ones from folding.
+- Someone who joins later gets a short catch-up in the Journal and the lead for where the world is now.
+
+### Rumours of the tall ones
+
+**Decided:** people have only heard of them, and those who tried to find them never returned. Villagers tell you when you talk
+to them. Nobody links them to you.
+
+**New: the lines,** a different one from each person. Drafts:
+
+> "Tall ones? I've heard of them. Everybody's heard of them. You won't find anybody who's seen one and can tell you."
+>
+> "My uncle went out to prove there was no such thing. That was six winters ago. We still set his place on Sundays."
+>
+> "Three survey men went looking in the spring, with a map and a lamp each. Nice boys. Bought all my string."
+>
+> "You leave a bowl of water on the step. Not for drinking. Don't ask me, it's just what you do."
+>
+> "Mum says if you go looking for them they find you first."
+
+- **Each one is a clue.** The survey men are in the pods on the ship. The water is a real weakness.
+- **The missing are on the notice board,** each with a faded notice. They are alive, and every one of them can be brought home.
+- **Lily is the first to tell you,** at the diner on the tour. Nobody else in town mentions them before that. And hers is the notice that goes up fresh. She is the only one you can't bring home.
+- The police have a file on it. They stopped sending people.
+
+## Things to meet outside
+
+### Endborn at night: New
+
+| Rule | Draft |
+| --- | --- |
+| **When they start** | The second night after you run, so Lily has always told you about them first. That first visit always comes, on the next dry night if it rains, and Tomas always comes just before it. Never before the girders |
+| **How often** | About one night in three, never two in a row |
+| **Rain** | They don't come. Water burns them |
+| **How many** | Two for somebody out alone, one more for each friend with them, six at most |
+| **Which** | Striders first. A Hauler from Level 4. One with an old power from Level 6 |
+| **The warning** | Everything goes quiet, then violet seams open along the tree line, a few seconds before they step out |
+| **Your house** | They fold only to places they can see. Behind a shut door you're safe, but they wait outside |
+| **Towns** | They don't come into one. The lamps and the police keep them out |
+| **Dawn** | They leave |
+
+**Watchers.** On other nights you might see one far off, standing still, looking at you. Walk toward it and it's gone. It
+costs almost nothing to make and it keeps every night uneasy.
+
+### Creatures carrying old powers
+
+**Decided:** some can carry the old powers, and their AI has to be good enough to use them properly.
+
+The light the hole tore out came down here too, and some of it woke in monsters. **New:** they glow in the power's colour, so
+you can see one from far away in the dark.
+
+- **The ones your own group lost come first.** The very first is on the way to the ship, so nobody misses it.
+- Which monsters: zombies, skeletons and their kin, and witches. The old world already lets those carry a power once the Wither
+  is beaten, so the rule only needs opening for the new world.
+- About one a day near a group. Always worth going over to, never a crowd.
+- **Each drops a piece of fallen light.** The Navigator drops one as well.
+
+**What a piece is for (New):**
+
+| Now | Later |
+| --- | --- |
+| Use it: it fills your new power to the brim at once | Keep it: in Chapter Two each piece pushes the flare back two hours, a day at most |
+
+**The catch:** carry three or more and the Endborn come on any dry night. The pods run on it.
+
+### Making them fight well
+
+**Why they fight badly now.** The renegades have already been taught to fight: they walk to the right distance for the move they
+want, circle you, use every move in turn, and get themselves unstuck. **Nobody else was taught it.** A powered zombie, and an
+Endborn with a power, still rolls dice between whatever happens to be in range and walks straight at you in between.
+
+| Fix (New) | What you'd notice |
+| --- | --- |
+| **Give all of them the renegades' wits** | A fire zombie keeps its distance to burn you. A quake one closes in |
+| **Their old habits stop while a power is ready** | A powered skeleton stops plinking arrows in the middle of a cast |
+| **They read the fight** | An area blow when you stand together, a reaching one when you fly. Peter already fights this way |
+| **One way to defend itself for every power** | Ice throws up a wall, a speedster steps out of the way. Today they have only attacks: two each, and a third for the strongest |
+| **Arms that cast** | Zombies and skeletons raise their hands for a power, as illagers and the Endborn do |
+| **Endborn hunt together** | The one with the power holds you while the Striders come round the sides |
+
+The first three are one shared change that every powered creature gets, in both worlds. The defences are the big part: one
+move for each of the twenty old powers. Start with the ones your group lost.
+
+### Monsters that keep up with you
+
+Wild monsters in the new world never get tougher, by accident. They will, as in the old world, and **stop at Level 20**
+(decided): twice the health and half again the damage.
+
+### If there is room
+
+- **The Bureau at your crater.** On the second day your crater is fenced, and two surveyors are standing in it with a clipboard,
+  a blanket and a flask of soup. They ask whether you saw where the meteor landed. You can tell them or not. No fight.
+- **An Endborn camp.** A ring of End stone out in the wild with the years scratched into it, somewhere they sleep by day.
+- **Carriers.** At night, far from any town, two of them carrying a pod between them. Stop them and there is one more person to
+  walk home.
+
+## The land
+
+**Decided:** a whole new look, from a new biome mod that you will pick.
+
+What has to happen once you have picked it:
+
+1. **Only the new world changes.** Many biome mods change the old world's unexplored land as well. If yours does, we keep it out
+   of the old world, or accept it.
+2. **Check that it reaches the new world at all.** Some biome mods only know the normal Overworld and Nether. The new world's
+   settings file can name another terrain and another set of biomes, and this is what it is for.
+3. **Teach the towns the new land.** Towns, relay stations and Noondays only stand in biomes on a list, and the list only has
+   Minecraft's own. Without this there would be **few towns or none** in the new biomes.
+4. Check landings (open ground, no snow), where the ship lies, ores, and that monsters come out at night.
+5. Your pack already has Regions Unexplored and Repurposed Structures. Decide whether they stay beside the new mod.
+
+**It has to be done before your group plays the new world.** Changing the land afterwards leaves cliffs where old ground meets
+new. Until then, test worlds are fine.
+
+## Every kind of start
+
+| Who | What changes |
+| --- | --- |
+| **Fewer than four,** or nobody with Space-Time | The End's portal won't open, so Volume Two can't begin yet ([It takes four](#it-takes-four)) |
+| **Four or more** | The story moves for everyone who crossed, together. People who joined them later come along |
+| **Peter died on the way back** | He isn't in the town. Nothing in the story waits for him: the Journal leaves out his steps, Lily sends you to the barn, she bought her compass at the post office, and at the end there's only the note on the door |
+| **One of the four stops playing** | You take them off the list in the admin menu and give their power to someone else (decided). The story carries on with fewer than four: the rule is only for getting in |
+| **A second team on the same server** | There is one Lily and one Guynorman in a world. A team that comes after it has happened finds the lab wrecked, hears it from the town, and starts with Chapter Two |
+| **Joined later, no power** | Same story. Their power comes from the Eclipse, the first of which is in the first few days. The Endborn leave them alone until then |
+| **Lost the pass** | It is remembered that you freed them. The door opens anyway |
+| **A world that already found the readings** | Only test worlds have. The admin menu can set the chapter back to its start |
+
+## Pace
+
+Levels are slow to begin with: Level 3 is 3,000 Mastery, Level 6 is 11,000. An evening of ordinary play gives up to 2,000.
+
+- **Chapter One is about four evenings**, ending near **Level 6**: 8,000 from playing and **3,000 from the story**.
+- **There is no clock in Chapter One.** The countdown starts at its end, so a slow group loses nothing.
+- **Two and a half weeks for the flare (decided) is enough,** with one condition. At four evenings a week it is ten evenings, or
+  20,000 Mastery. With Chapter One's 11,000 that makes 31,000, about **Level 12**. Aurora and Sunborn need **Level 15** to stop the flare (decided),
+  which is 42,000. So **Chapter Two's story should give about 15,000** (New). Then Level 15 takes about eight evenings.
+- **Slowing the flare** ([Hold the Sky](#the-two-who-stop-it), and the pieces of fallen light) turns ten evenings into about twelve.
+- The clock runs seventeen and a half days. The papers will say "seventeen days", and the townspeople "two weeks and a bit".
+
+| Story Mastery | |
+| --- | --- |
+| The town, and the kitchen table | 100 |
+| Lily's tour, and the girders | 200 |
+| The first night they come | 300 |
+| The first piece of fallen light | 300 |
+| The Navigator | 600 (160 now) |
+| The people on the ship | 400 |
+| Tomas's name | 300 |
+| The case and the run | 800 |
+
+## Chapter Two: what her death made of him
+
+It gets a page of its own once Chapter One is being built. This is its shape.
+
+### How it opens
+
+**Decided:** you tell Guynorman you couldn't save her. He yells at all of you to leave, and destroys his workplace.
+
+He has laid supper for everyone. **New:** the rest of the secrets come out here. Draft, to edit:
+
+> "There you are! Is she behind you? She'll be behind you, she stops to look at things."
+>
+> *You choose:* **She saved us.** / **We couldn't get her out.** / **[Give him her scarf]**
+>
+> "No. ...No, she'd have stopped to look at something."
+>
+> *You tell him all of it. Where you came from, what really happened to your friend's chest, who the tall ones were looking for.*
+>
+> "A sword fight. Between *friends.* I had my hands in your chest, and you looked at me, and you said *friends.*"
+>
+> "And she knew, didn't she? She came home that night and wouldn't eat, and I said what is it, and she said, nothing, Dad. She never said
+> nothing in her *life.*"
+>
+> "And *Pete* knew. Twenty years I've bought my nails off him, and he never said one word."
+>
+> "They came here for *you.* Get out. Get out. **GET OUT OF MY HOUSE!**"
+
+Then the clocks go, all nine, and the charts, and the telescope comes down off its pier. You watch the dome go dark from the
+street. In the morning he isn't there.
+
+### Its shape
+
+| Step | What happens | State |
+| --- | --- | --- |
+| **Tell him** | Above | Decided |
+| **Theresa** | Somebody has to tell her too. She has his old notebooks, and she isn't surprised he had a cellar | New |
+| **Downstairs** | The telescope cracked the floor when it fell. Under it: how to turn the flare, drawings of every one of you and what you can do, the page about **the two who can stop it,** a chair with straps, and the dish he kept the piece of the sword in. It's empty | Decided. What's in it is new |
+| **The way in** | Tomas takes you to where the Endborn live. It is folded out of sight, so nobody ever found it | New |
+| **The Fold** (name open) | A sealed place of End stone and glass, made the way the ship was. Each room you win opens a row of pods, and those people go home. About forty in all | New, large |
+| **The First** | Its own boss fight, in front of the last row | New, large |
+| **Three masts** | Turn them, with the Bureau's guards attacking. At one of them it's **Guynorman** who comes, and you see what he's done to himself | Built, except him |
+| **The Director** | He comes out to stop you in Noonday's ring | Built |
+| **Guynorman** | The last fight. He wants the flare to land on the ones who took her and the ones they came for. He has put the piece of the sword into himself, the way it is in your friend, and it hurts him every time he uses it | Decided that he's the villain. The fight is new, large |
+| **Slowing the flare** | Aurora can buy up to three days, from Level 10 | New |
+| **Stopping the flare** | Aurora and Sunborn end it together | The rings are built. The last push changes |
+
+- **He can't be the voice on the radio any more.** Today he talks you through the masts, the Director's fight and the turning. *New:*
+  **Peter does it,** reading out of the notebooks Theresa kept. She lost a daughter too, and she's the one person who can still talk to him.
+- **The empty pod proves the Endborn wrong** (New). It was still bolted to the reactor, and all that's left of it is a puddle of glass. The light
+  doesn't change the people inside. It kills them. Tomas believes it, and the First doesn't, so everyone still in a pod will die when the flare lands.
+- **The title is the chapter:** Guynorman gets the truth, all of it, and everything after that is what it costs.
+- **The rescue and the masts can be done in either order,** or split between friends.
+- **Too late is harder, never closed.** If the flare lands first, everything can still be finished, and the people in the pods can
+  still be brought home.
+
+### The two who stop it
+
+**Decided:** at **Level 15**, **Aurora and Sunborn are the ones who stop the flare fully.** Before that, Aurora has an ability that slows it down, but only by
+so much. **New,** the rest.
+
+It's the same bright blue light every time, and every time it's bigger:
+
+| When | What it does | |
+| --- | --- | --- |
+| The tracker | A hole through a wall, by accident | Chapter One |
+| The ship | Bursts the Navigator's coils, on purpose | Chapter One |
+| The reactor | Holds an explosion off everyone | Chapter One |
+| Under the big mirror | **Stops the flare** | The end of Chapter Two |
+
+- **Level 15, both of them** (decided). That's when their Supers open, and the last push takes a full Super meter from each. It's made of moves they
+  already know: Aurora's **Deflection Field,** a dome that bends blasts away, and Sunborn's **Prism,** which a beam goes through.
+- **How it plays:** Aurora holds the dome over the yard. Sunborn sets the prism inside it and pours in all the sunlight they have. They take hands, and
+  the blue goes up through the big mirror. The three masts give the mirror its aim.
+- **Everyone else still matters.** Their powers fill the rings and hold the flare where it is while the two of them get ready, and pieces of it are falling on
+  everybody. Without them it can be held back. It can't be stopped.
+- **How you find out:** on a page in Guynorman's downstairs. He drew it the night the wall went: two people with their hands joined, and a lot of sums. In
+  different ink, from the night you told him about the flare and about Lily, he has added the big mirror over their heads, and *"It would stop it. Not yet.
+  Nowhere near. Give them time."* **He had worked out how to save everyone, and he left without telling you.** Peter reads it out.
+- **So he knows which two of you to go for** when you fight him.
+- **The Journal shows both levels** from then on, so everyone knows who to help. The last step doesn't begin until both are ready, so nobody can spend it too early.
+- **It fits the time.** Chapter One ends near Level 6. Level 15 is about eight more evenings with the story. The flare leaves you ten, or twelve if you
+  slow it as far as it goes ([Pace](#pace)).
+- **If one of the two has stopped playing,** the admin menu gives their power to somebody else. With nobody left to give it to, somebody you bring home from the pods
+  has that light in them and stands in the ring with you, so nobody is locked out.
+- **If the flare lands first,** the two of them can still end it, the same way.
+
+**Aurora slows it down.** An ability of its own (decided). **New,** its name and numbers:
+
+| **Hold the Sky** | |
+| --- | --- |
+| Opens | Aurora Level 10, once the countdown is running |
+| How | Outside, at night, under open sky. Raise both hands and hold for ten seconds |
+| What everyone sees | The aurora goes up from your hands and spreads over the whole sky. The little sun at the top of the screen gets a green ring |
+| What it does | The countdown runs at **half speed for one real day.** That buys twelve hours |
+| How often | Once a real day |
+| The most it can buy | **Three days,** which is six times. The lights are thinner each time, and after the sixth it won't stretch any further |
+
+- **It can't stop the flare,** or hurry it back once it has landed.
+- **Peter reads it out of the notebooks:** *"'You could lean on it. You'd get days. You wouldn't get weeks.' That's his handwriting, that is."*
+- It adds to the pieces of fallen light, which buy a day at most. All of it together is four days.
+
+## Build order
+
+Each step is its own session, and each ends with something you can play. **The four-player lock on the End's portal** comes before them all, and was
+built on December 22, 2026.
+
+| # | Step | Size | Needs |
+| --- | --- | --- | --- |
+| 1 | **Waking powers,** and the first Eclipse | Large | Built December 22, 2026 (4b5059de) |
+| 2 | **The town and the lab** (started December 22, 2026): his town chosen first and everyone landing round it, the clouds while the world loads, the lights, the lab with its sealed downstairs | Large | Nothing |
+| 3 | **Directions:** the chapter's own record of where you are and who has to be there, the Journal, objectives, rumours, an admin row | Medium | 2 |
+| 4 | **Lily, Guynorman and Peter:** the kitchen table, the radios and his calls, the tour, Peter, his shop and his talks, Theresa in her own town | Large | 3 |
+| 5 | **"NO!":** the building site, the cutscene and the run out of town, the barn that night, every power kept asleep for it, the flickers in the crater and at the barn, the tracker and the hole in his wall | Large | 1 and 4 |
+| 6 | **Nights:** the scaling fix, watchers, Tomas's warning and the first visit, hunts | Medium | 3 |
+| 7 | **Wits:** every powered creature fights as well as a renegade, with arms that cast | Medium | Nothing. It can start any time |
+| 8 | **Fallen light:** glowing monsters, the pieces, what they do, and defences for the powers your group lost | Large | 3 and 7 |
+| 9 | **The ship:** shut until the tracker, Tomas, the cryopod room and Lily being taken, the beam in the fight, getting people out, their way home, the pass | Large | 4 |
+| 10 | **The ending:** the locked hall, the run, the reactor room and its door, the two cutscenes, the title, two and a half weeks | Large | 9 |
+| 11 | **The land:** the biome mod, only in the new world, with towns in it | Medium | The mod you pick |
+| 12 | **Play it through** with four people, then set the numbers | Medium | All |
+
+**The admin menu** is reorganised as a job of its own ([admin-menu-plan.md](admin-menu-plan.md)), once the End fights and step 1 are in. Until
+then each step adds plain rows of its own.
+
+Chapter One is finished when step 12 is. The masts, the Director and the turning of the flare are built already, and wait for Chapter Two.
+
+## Questions for you
+
+None of these holds Chapter One up. The first two are about Chapter Two.
+
+1. **Who guides you once Guynorman is gone?** *Suggested: Peter, on the radio, with the notebooks Theresa kept. If he isn't in your world, Theresa does.*
+2. **Is Guynorman the last fight of Chapter Two, after the Director?** *Suggested: yes. On December 20 you chose the Director for the last
+   fight, before this story.*
+3. **Is one night in three right for the Endborn?**
+4. **Which biome mod?** Tell me its name when you have one, and I can check it against the list in [The land](#the-land).
+
+**Music is yours.** The chapter would want a cue for Lily, for the girders, for the first visit, for the call, for Tomas,
+for the run, and for the door and the title after it.
+
+**Every other sound is mine** (decided). Each step of the build makes its own:
+
+| Step | Sounds |
+| --- | --- |
+| The clouds, the town | Wind tearing past you, his clocks, the shop bell, the lamp turning on the dome |
+| "NO!" | The rope going, everything dropping to a hum, a heartbeat, time coming back, iron hitting the street |
+| The radio | Static, his voice breaking up in it, the call |
+| The nights | The world going quiet, a seam opening, something tall breathing outside a shut door |
+| The tracker | Its beep, the flickers, the blue beam, a wall coming down, one clock falling |
+| The ship | Folded dark opening, frost, a pod unsealing, somebody taking a first breath |
+| The ending | The reactor climbing, lamps bursting, the wheel, the iron door shutting, fists on it, the force field, the white silence |
+
+## For whoever builds it
+
+- **One question, one place.** Which beat a player or team is on belongs in one saved record that `StoryLead`, `Objectives`,
+  the townspeople, the hunts and the admin row all ask. Don't work it out separately in each.
+- `StoryLead.later` falls through to the old world's leads for anyone who crossed: ask `NewWorld.crossed` first.
+  `Objectives.ALL` needs to know which world an objective belongs to. Keep every old id (saves and FTB Quests use them).
+  `Crossing.newcomer` leaves "last_day" as a new player's tracked objective.
+- **Nobody may name the flare before the readings are found**, Endborn, Tomas and the freed survey men included (the survey men
+  were taken before the sun was struck, so they don't know). A game test reads every line of every stage (`FlareNews`,
+  `TownTalk`): add the new ones to it. The First's lines come after `FlareWatch.found`.
+- **The pods exist:** `CryoChamberBlock` (its `CONDITION` is sound, frosted, shattered or sprung), and `PodSleepers`, which keeps
+  `CivilianEntity` bodies with no AI in the bunker's. `PodSleepers` is tied to `BunkerData`; share how it seats a body, not its
+  record. On the ship they stand in sealed ground, so change them inside `Sealed.working`, and the After Hold turns over with
+  everything loose in it, so the sleepers must be fixed.
+- **A freed person becomes a real townsperson** through `Villagers.enter`, never `EntityType.VILLAGER.create`. Lily, Guynorman and
+  Theresa are story actors (`StoryActorEntity`), so nothing can hurt or trade with them.
+- **The clouds while it loads.** `LandingAhead` already makes ten chunks each way round a landing during the films, and `Landfall` hangs
+  the player in the sky (`HANG_MOST`, 60 s) until their game moves them. Only the picture is missing: `LandfallClient.loading` and
+  `HeldClient.loading` fill the `ReceivingLevelScreen` with one flat colour. That screen closes when the player's own chunk is
+  in, long before the land is drawn, so hold the clouds (and the hang) until the sections below are compiled. Use
+  `VisualComfort` for the flashes.
+- **His town.** `LandingSpots.pick` takes its first candidate round the world's origin, and `Neighbour.settle` gives him the first
+  town with an observatory that anyone comes near. Choose the town first, keep it as `TurningData.home`, and pick the landings
+  round it. `TownPlan` draws one of three `LANDMARKS` by chance: his town must always draw the observatory. `Observatory.nearest`
+  is slow (it works out towns nobody has seen), so ask it once, while the players are still in the space scene.
+- **The lab's downstairs.** A town's buildings start at their floor and have nothing under them, so the observatory's drawing
+  (`observatory` in `tools/generate-town-buildings.py`) and the town's placing both need rooms below the ground. Seal it with
+  `Sealed`, as a dungeon is. A town that already stands without one gets it dug when it is needed.
+- **His lines** are in `turning/Neighbour`; Theresa is in about a dozen of them, in the photograph's scene and in the last radio line in
+  `NoonFight`. Everything he says by radio goes through `Neighbour.radio`, from `Masts` and `NoonFight`: that is what changes voice.
+- **It takes four** is built: `endportal/EndPortalRitual` and `PortalPact` (the rule, the admin's settings, who opened it), `BlackHole.owed`, `seek` and `late` for an opener who wasn't there.
+  A story scene that needs to know who opened the End asks `PortalPact`.
+- **Sounds** are made as [agents/audio.md](agents/audio.md) says, starting from the user's own folder of sound effects.
+- **Who has to be there** is one list, the first crossing's (`NewWorldData.crossed`), asked from one place by every scene. A scene waits for
+  everyone on it who hasn't been taken off it in the admin menu.
+- **The kitchen table.** The bearer is `Bearer.is`. `BladeWounds` takes the shards and blood off when they are up in the crater: make it wait for
+  this scene, and only in a story that has it. `SteelHearts` doesn't change.
+- **Redshift.** All of this is on `main` since December 22, 2026 (4b5059de): the main four, the priority marks and the pre-assigned
+  powers were asked of that session on December 22, 2026; `Draw.NEVER` keeps Redshift from a former speedster;
+  `Sleepers.wake` is the dawn and `AwakeningService` the danger, and both have to pass over everyone who crossed until the scene has played or
+  the third night is over, then go back to working as they do;
+  it has no waking scene of its own for Redshift, Aurora or Sunborn any more (the user, December 22, 2026: this story wakes them), so until this is
+  built they wake the plain way. This one is a scene that everybody watches. Until the scene is built, don't hold any power back, or none would wake before the third night.
+- **Aurora and Sunborn** are held the same way, by the same question, until the tracker or the tenth night. The plain waking stays for the
+  tenth night, for players who join later and for worlds without this story. The first
+  flicker belongs in the title's film, where the camera passes over the body, and in the coming round. The hole in
+  the lab is a fixed piece of its drawing, up and away from the floor and from other houses, so nothing under the floor is opened or shown. On the
+  ship the beam can be used from `NavigatorEntity`'s half health, bursts the coils the way a blow does and never kills her. The tracker is an item of
+  its own that points and beeps; an ordinary compass already leans to the ship.
+- **Old Peter** is a story actor, not the companion: `PeterData.crossed` says whether the hole took him (`endgame/Reckoning`), and `PeterHome` must go on
+  placing nobody in the new world. His older skin is drawn and the user approved it (Dec 22, 2026), but it is not in the mod yet: `peter_old()` ages the approved `peter_shirt()` of `tools/generate-companion-skins.py`. The code and
+  a picture wait in `C:/Users/jaypa/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/side-session-notes/local_6eb2648b-12a2-4bde-8355-3cfff85b5f76/old-peter`; add it to that generator in step 4
+  (the approved set is on `main` since 01058397, and `peter_old()` run on it draws exactly the Peter the user approved). `ClaireData.crossed` is kept for later.
+  His voice is `PeterTalks`: short, dry and plain.
+- **His shop** is a building of the first town, drawn in step 2 with markers for the counter, the doorway, the bench, where the players stand and
+  Lily's place in the back room. The building site is the next lot after his door. The sign is written when the story starts: his only if he is here.
+  `Shops.trade` opens the trading screen on a `Villager`, and he is an actor, so he needs a `Merchant` of his own. Take his third off instead of
+  `Markets.friendly`, not as well. `TownLawGameTests` checks that nothing bought in one shop sells for more in another: his prices go through it with the
+  third off. Whether someone has had their free thing is remembered for each player.
+- **The run out of town.** The cutscene moves everyone's own body down a street that differs in every world, so the first town keeps one clear, straight
+  way from the building site to its edge, with the barn beyond it. Everyone is put down at the barn's door when it ends or is skipped. The barn stands
+  by itself outside the town, and its place is kept with `TurningData.home`. A hidden or skipped cutscene must still tell the story in the box.
+- **The radios.** `Burning` turns most stacks to ash at random: anything in `RadioLink.RADIO_ITEMS` should always go, bags included.
+  `RadioLink.tuned` makes a walkie-talkie on any frequency: his own, never `EmergencyBand.FREQUENCY` (101.10).
+  `Neighbour.radio` only writes chat lines. The call for help goes in the dialogue box, with a voice in the static as `BandChatter` makes it.
+- **The ship is shut** in `Dungeons.mayReach` and `watch`, which let anyone into room 0, and by blocks across the tear so that it looks it.
+  She is unbreakable ground already. The Ship's Compass must stay out of reach until then as well.
+- **The cryopod room** is `Freighter`'s last room, the After Hold (x 99 to 125, z 2 to 20). The four coils stand in its corners and the rose in the
+  middle, so the pods go along the side walls between them. The scene plays before `NavigatorEntity` wakes, and `Freighter.beaten` is where the
+  pods unlock. She still wakes again for other parties after three days, as built, without Lily or the survey men.
+- **The run** is in the drawing `noonday` (`tools/generate-outposts.py`), 41 by 54 by 62: the hall is sixteen blocks under the yard, and the
+  tower has stairs, a balcony, a ladder and an open platform eleven wide at layer 44, with the mirror and the glass over the light
+  shaft. The reactor room is new. The solid part of the tower
+  between the watch room's ceiling (layer 31) and the crown is free for it, with a thick iron door in its south side, a small window in the door, and a
+  balcony there wide enough for about seven people (today's is two blocks). Draw the wrecked room as a second state: its far side gone, the door
+  still shut, the mirror cracked and standing. No power works inside it (`Dampening.dampened` is the one question to ask), and nothing folds through
+  the shut door. Noonday's fight ring and the masts must come through untouched.
+- **Slowing the flare:** `FlareWatch.arrives` is one saved moment in real time, and it runs while the server is off. So save when a slowing began and work
+  out what is left from that; don't count it in ticks. `LENGTH` becomes seventeen and a half days.
+- **The last push** is `NoonFight.used` and `startPush`: any power fills either ring today, theirs three times over. Keep that for everyone
+  else, and add the joined beam as the end of it. `docs/the-director.md` says no group needs the pair; change it in the same step.
+- **The date:** `FlareWatch.found` starts the countdown when the readings are held (`StoryDiscoveries`). Here the
+  readings are held without starting it: the clock waits for Chapter Two, or for the admin menu. Nobody may get at the readings before the
+  scene in the hall: lock its door, and the chest as well if the walls can be dug.
+- **The tour** needs a story actor who walks a route through a town that differs in every world: `TownPlan` knows each lot and
+  `TownLanes` the streets. Leave out any stop the town hasn't got.
+- **Everyone in the film** is drawn as themselves (`Likeness`), and nobody is moved without saying yes. The Last Day's ready vote
+  is the pattern to copy.
+- `Dungeons.pull` stops dragging compasses once the Ship's Compass is found. A later team needs another way to find the
+  ship: the Journal can give them its bearing.
+- `Structure` searches are slow: find the nearest town once per landing and keep the answer, as `Observatory.nearest` does.
+- `EndbornEntity` has no way to live outside a dungeon yet but the admin command. Its folding (`beside`, `stand`) picks a
+  spot next to its target whether or not it can see it, which would put it inside a shut house.
+- **Powered monsters exist already:** `wither/WitherTouch` marks a mob `GiftedMobs.TOUCHED`, which `mayCarry` lets through, and
+  its kinds are the tag `heroesevolved:wither_touchable`. Its roll is Overworld only and waits for the Wither. Add a second
+  way in for the new world, with `DungeonData.lost` picking the power, not a second system.
+- **Their wits:** `GiftedMob` makes a `RenegadeWits` only where `RenegadeFight.applies`, and `choose` rolls dice for everyone else.
+  `RenegadeWits` already copes with `fight == null`; `rotation` needs `lastUsed` moved off the fight. `PeterPick.move` is the
+  move-reading to share. `IllagerCastPoseMixin` and `EndbornModel.gifted` are the two bodies that pose a cast. A zombie's or
+  skeleton's own attack goals have to give way while it does.
+- `MobScaling.eligible` refuses every dimension in the mod's namespace. Let the new world's three through and nothing else:
+  story scenes and arenas must stay out. Its clamp at Level 20 stays (decided).
+- **Biomes:** `has_town`, `has_relay_station` and `has_noonday` list vanilla's village tags, forests and hills. `NewWorldGen.generator`
+  takes a noise settings id and a biome preset id from the config file; whether a mod's biomes get in without one depends on
+  the mod, so look at `/heroesevolved newworld generation` (its biome count) before anything else.
+- **The countdown's length** is `FlareWatch.LENGTH`, and "two weeks" or "fourteen days" is also written in
+  `tools/generate-outpost-papers.py`, `TownTalk.flare`, three `story.heroesevolved.flare_watch.*` lines, `docs/meridian.md` and
+  `docs/the-director.md`. The marks at 7 days, 3 days and the last day still fit.
+- **The Eclipse has had no meteor night since December 2026** (`docs/meteor-shower.md`), and Starfall is off in the new world.
+- Lines go in the dialogue box (`Speech`, `Dialogue`). The watcher saying a name is the only aside in chat.
+- The title is `VolumeGeometry` and `VolumeTitle`, its lettering is `tools/generate-volume-title.py`, and the scene joins
+  `cutscene/Cutscene`.
+- The game does not record who found *A Watch at Dusk* (it is not in `StoryDiscoveries`), so nobody who read it before this is
+  built can be recognised. The name in his collar has to carry the scene for them.
+- Each new event gets an admin row, a way to skip to any beat, and a switch.
