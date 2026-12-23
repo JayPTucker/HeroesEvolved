@@ -312,6 +312,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   Even a few blocks past the edge can be too far: the chunks next to the forced ones load but never tick entities, so
   an Ender Dragon three blocks outside `rewind_empty` sometimes never placed its parts (December 2026,
   `PowerComboGameTests.theDragonIsReachedAtItsHeadAndStruckOnItsChest`, which now hovers it over the structure).
+  A few ticks can also be too few on a busy machine, where a tick is quick and the chunk is not: `LoadedGround.hold` waits
+  for the ground itself (`TurningGameTests.theGlassBringsNoonDown` waited 20 ticks and now and then hit nobody).
 
 - **Chunks far out take as long as they take.** Ticks here run as fast as the computer can, and a chunk is made on its own time, so a step that waits for land, an
   entity to tick or a town to be built can pass thousands of ticks in a few seconds. Give such a test a big `timeoutTicks` (12,000 to 24,000), and hold its chunks with a
