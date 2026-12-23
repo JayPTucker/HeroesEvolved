@@ -4,7 +4,8 @@
     py -3 tools/film-perf.py <label> --stacks           (what the render thread was busy with, from the recordings)
 
 fps: frames a second. 1% low: the frame rate of the slowest hundredth. stalls: frames over 50 ms (the longest in brackets).
-cpu, gpu: the middle frame's ms on each. moves: how many times a second the camera really changed place while it was moving
+cpu, gpu: the middle frame's ms on each. work: the render thread's own processor time for a frame, on average, which other programs
+running at the same time change little (compare this when the computer was not idle). moves: how many times a second the camera really changed place while it was moving
 (the number the eye sees: 150 frames a second that hold ten camera places look like ten). back: how often the world's own
 clock went backwards, and jumps: how often the camera leapt over eight times as far as in the frames round it, or back the way it came.
 """
@@ -64,6 +65,7 @@ def summary(path):
     return {
         "seconds": span, "fps": len(f) / span, "low": 1000 / statistics.mean(worst), "stalls": sum(t > 50 for t in times),
         "longest": times[-1], "cpu": statistics.median(x["cpu"] for x in f), "gpu": statistics.median(x["gpu"] for x in f),
+        "work": (f[-1]["work"] - f[0]["work"]) / (len(f) - 1) if "work" in f[0] else 0,
         "moves": statistics.median(moves) if moves else 0, "back": back, "jumps": jumps,
     }
 
@@ -75,14 +77,14 @@ def table(labels):
             if p.stem not in films:
                 films.append(p.stem)
     wide = max([len(l) for l in labels] + [5])
-    print(f"{'film':16} {'run':{wide}} {'s':>5} {'fps':>6} {'1% low':>7} {'stalls':>14} {'cpu':>6} {'gpu':>6} {'moves':>6} {'back':>5} {'jumps':>5}")
+    print(f"{'film':16} {'run':{wide}} {'s':>5} {'fps':>6} {'1% low':>7} {'stalls':>14} {'cpu':>6} {'gpu':>6} {'work':>6} {'moves':>6} {'back':>5} {'jumps':>5}")
     for film in films:
         for label in labels:
             path = RUNS / label / f"{film}.csv"
             s = summary(path) if path.is_file() else None
             if s:
                 stalls = f"{s['stalls']} ({s['longest']:.0f} ms)"
-                print(f"{film:16} {label:{wide}} {s['seconds']:5.0f} {s['fps']:6.0f} {s['low']:7.0f} {stalls:>14} {s['cpu']:6.2f} {s['gpu']:6.2f} "
+                print(f"{film:16} {label:{wide}} {s['seconds']:5.0f} {s['fps']:6.0f} {s['low']:7.0f} {stalls:>14} {s['cpu']:6.2f} {s['gpu']:6.2f} {s['work']:6.2f} "
                       f"{s['moves']:6.0f} {s['back']:5} {s['jumps']:5}")
 
 

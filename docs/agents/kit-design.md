@@ -375,6 +375,19 @@ real milliseconds a tick or frame until it was fixed; copy the fix.
   once a tick, not per pass per frame** (`ComboArt.foes`, `SylarArt.sylars`); **write vertices straight in**
   (`addVertex(x, y, z)`): `addVertex(Matrix4f, ...)` allocates a `Vector3f` per vertex, and the canvas matrix is the
   identity (`Canvas.v`, `CloudMesh.puff` turns positions once per vertex when it is not).
+- **A big mesh is worked out by every free core** (`client/effects/FastMesh`, `BlastRenderer`). The Last Day's blast is
+  250,000 vertices; built on the render thread it was 15 to 22 ms a frame, most of the frame in a modpack. Each piece is
+  a record that knows its size and writes its own stretch of one buffer, so it may read only what it was handed: no static
+  that changes mid-frame, no shared scratch array (a `ThreadLocal` one is fine). Shared corners are written once and indexed.
+- **What hangs still is worked out once** (`BlastRenderer.Shape`): split each vertex into what depends on the thing (place,
+  colour as lit) and what depends on the eye (haze), keep the first while its clock stands, and do only the second each
+  frame. 21.8 ms fell to 1.2. The key must hold everything the shape was made from; prove a rewrite by building the old
+  classes' mesh and the new one's from the same camera and comparing every vertex, not by looking at two photographs.
+- **Nothing is read from the disk in a frame that matters** (`client/Warmup`). Java reads a class the first time it is
+  used, and the game a picture the first time it is drawn, with the frame waiting: the first gesture of a session asks
+  every power's poses "is it yours?" and stopped a film for 2.3 seconds on a busy disk; a title's picture took .7. The
+  classes under `client`, `motion` and `render` are read at the title screen by one quiet thread (nothing to register: it
+  goes by package), and a film calls `Warmup.picture` for each of its pictures as it begins (`GroundLetters` does for its own).
 
 ## Drawing it
 

@@ -82,6 +82,7 @@ public final class ChapterFilm {
         chapter = c;
         move = c.move(payload.count());
         where = mc.level;
+        com.jayptucker.heroesevolved.client.Warmup.picture(picture(c.picture));
         letters = GroundLetters.flat(VOLUME, move.letters, move.lettersYaw, move.size);
         if (mc.screen != null && !(mc.screen instanceof ReceivingLevelScreen)) mc.setScreen(null);
         if (waits) MomentFilm.standBy(REEL);

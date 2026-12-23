@@ -96,7 +96,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   watchdog; better, add a row above instead of a script.
 - **The other checks GitHub runs:** `./gradlew build`, `python3 tools/blueprint.py validate` over every blueprint, and
   `python3 tools/verify-skill-content.py`. Run `py -3 tools/balance.py --check` too whenever costs change,
-  and `py -3 tools/pose-audit.py --check` whenever a gesture (`ArmPose`) does. `py -3 tools/checks.py` runs those four
+  and `py -3 tools/pose-audit.py --check` whenever a gesture (`ArmPose`) does. `py -3 tools/clock-check.py --check` finds a drawing clock that
+  stops working in an old world (a `long` time added to a `float`). `py -3 tools/checks.py` runs those five
   at once (`--build` adds the build) and prints one line each, with the tail of any that fails. `balance.py` reads the
   newer action dump of the two game-test worlds (the full suite's, `tools/test.py`'s).
 - **The land check** (`tools/land-check.init.gradle`, `runServer`, about a minute) makes a real world with nobody in it and

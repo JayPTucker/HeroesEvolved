@@ -373,6 +373,21 @@ All the Mods 10 + Aeronautics (ATM10A, about 450 mods, December 2026) found two 
   newer one than our dev runs use (daffasarsenal needs 21.1.256), which is another reason to launch the pack's own.
 - **Required mods a pack lacks are the player's to add.** ATM10A has TaCZ, JEI and Jade but not Simple Voice Chat,
   Simple Radio or Lexiconfig; the player doc ([multiplayer.md](../multiplayer.md)) says so.
+- **How smoothly a film plays** (`cutscene/FilmPerf`): `py -3 tools/modpack-check.py "<instance>" --films
+  chapterthree*4,chapterfour*4,plunge,greeting,death --label after --shaders off`, the same with `--jar <an older check jar>
+  --label before`, then `py -3 tools/film-perf.py before after`. Read `moves` first: the frame rate can be 341 while the
+  camera changes place ten times a second, which is what a player calls lag. When another game runs on the computer the
+  frame rates mean little: compare `work`, the render thread's own processor time a frame. `<film>.stalls.txt` says what each
+  frame over 45 ms was in the middle of, by stack; the `.jfr` beside it says what the rest went on (`film-perf.py <label> --stacks`).
+- **What the tester's pack taught about films (December 2026, 293 mods, a world of 26 million ticks):** the lag was the clock
+  ([story-and-scenes.md](story-and-scenes.md), `FilmClock`), a mesh built on one core and files read mid-film
+  ([kit-design.md](kit-design.md), "Keeping it cheap"). Not ours, but in every number: spark's background profiler
+  (`config/spark/config.json`, `backgroundProfiler`, on by default) stops the whole game a hundred times a second to look at
+  every thread, 2 to 4% of the time and more when the computer is busy.
+- **Another mod may copy the frame's depth into its own target,** which fails, with a line in the log each time, once ours has
+  a stencil (`RenderTarget.enableStencil`, which a breach's window needs, and it stays). Weather Glass does it four times a
+  frame whenever it rains: 84,000 "Depth formats do not match" in one evening. `mixin/DepthCopyMixin` gives the copy a
+  stencil too. To find who makes any OpenGL error: `--gl-errors` (add `--rain`), which prints each with its stack.
 - **Crash Assistant** (in ATM packs) leaves its window open after a crash, holding files in the game folder's `local`;
   close it before running the check again.
 - **What ATM10A showed once both fixes were in (December 2026):** 510 mods load with ours in about three minutes, the

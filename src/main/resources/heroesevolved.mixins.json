@@ -173,6 +173,7 @@
     "SonicDazeBodyMixin",
     "PlantHangMixin",
     "OnboardingDingMixin",
+    "DepthCopyMixin",
     "FilmClockMixin"
   ],
   "injectors": {

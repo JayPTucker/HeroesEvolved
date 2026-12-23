@@ -103,6 +103,7 @@ public final class DoorFilm {
 
     static void begin(GirdersPayload p, ClientLevel level) {
         told = p;
+        com.jayptucker.heroesevolved.client.Warmup.picture(TITLE);
         site = TowerGeometry.site(p.origin(), p.turn());
         where = level;
         // (As far as the balcony's own air: the tower itself is what it looks at.)

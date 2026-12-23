@@ -60,7 +60,8 @@ import java.util.function.Consumer;
  *
  * <p>{@code heroes.check.stall}: a server that can't keep up ({@code 30/2000/12} spends 30 ms more on every tick, and stops
  * for 2 s every 12 s). {@code heroes.check.shots=n}: photographs every n ticks, for comparing the look (it slows the run).
- * {@code heroes.check.gldebug}: who causes each OpenGL error, by stack trace (it slows the run too).</p>
+ * {@code heroes.check.gldebug}: who causes each OpenGL error, by stack trace (it slows the run too). {@code heroes.check.rain}:
+ * it rains, which other mods draw a good deal for.</p>
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class FilmPerf {
@@ -143,6 +144,7 @@ public final class FilmPerf {
             p.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
             // As old as the world they play in, whose clock every film is timed by.
             p.getServer().getWorldData().overworldData().setGameTime(AGE);
+            if (Boolean.getBoolean("heroes.check.rain")) world.setWeatherParameters(0, 1_000_000, true, false);
         });
         if (age == 140) mc.options.hideGui = false;
         if (age == 400) next(mc);
@@ -212,7 +214,7 @@ public final class FilmPerf {
     // ------------------------------------------------------------------ every frame
 
     /** One frame: ms since the film began, its length, processor and graphics card ms, the world's clock, the camera (x y z yaw pitch roll), heap MB. */
-    private static final int WIDE = 12;
+    private static final int WIDE = 13;
     private static final List<double[]> FRAMES = new ArrayList<>(60_000);
     private static final int[] QUERIES = new int[64];
     private static final double[][] WAITING = new double[32][];
@@ -235,8 +237,12 @@ public final class FilmPerf {
                 if (!rolling || at == 0 || System.nanoTime() - at < 45_000_000L) continue;
                 var stack = new StringBuilder();
                 int told = 0;
+                boolean ours = false;
                 for (StackTraceElement e : render.getStackTrace()) {
-                    if (++told > 22) break;
+                    // The innermost, and the first of ours however deep.
+                    boolean mine = e.getClassName().startsWith("com.jayptucker");
+                    if (++told > 14 && (ours || !mine)) continue;
+                    ours |= mine;
                     stack.append(" < ").append(e.getClassName().substring(e.getClassName().lastIndexOf('.') + 1)).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber());
                 }
                 if (at == frameAt) STALLED.computeIfAbsent(String.format(Locale.ROOT, "%7.0f ms", (at - began) / 1e6) + stack, k -> new int[1])[0]++;
@@ -294,6 +300,7 @@ public final class FilmPerf {
             frame[8] = Math.toDegrees(Math.atan2(-look.x, look.z)); frame[9] = Math.toDegrees(Math.asin(Math.clamp(look.y, -1, 1)));
             frame[10] = Math.toDegrees(Math.asin(Math.clamp(up.y, -1, 1)));
             frame[11] = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / 1048576.0;
+            frame[12] = java.lang.management.ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime() / 1e6;
             FRAMES.add(frame);
         }
         if (capture == null) return;
@@ -311,7 +318,7 @@ public final class FilmPerf {
         Path folder = Minecraft.getInstance().gameDirectory.toPath().resolve("film-perf");
         try {
             Files.createDirectories(folder);
-            var out = new StringBuilder("ms,frame,cpu,gpu,world,x,y,z,yaw,pitch,up,heap\n");
+            var out = new StringBuilder("ms,frame,cpu,gpu,world,x,y,z,yaw,pitch,up,heap,work\n");
             for (double[] f : FRAMES) {
                 for (int i = 0; i < WIDE; i++) out.append(i > 0 ? "," : "").append(String.format(Locale.ROOT, i == 4 ? "%.4f" : "%.5f", f[i]));
                 out.append('\n');

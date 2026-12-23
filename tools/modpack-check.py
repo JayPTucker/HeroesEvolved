@@ -24,7 +24,9 @@ How smoothly the cutscenes play in the pack (cutscene/FilmPerf; every frame is w
 puts two runs side by side): --films <ids, or "all"> (chapterthree*4 puts four in it), with --label <name> (its numbers
 land in build/film-perf/<name>), --jar <file> (another build of the check jar, for a "before"), --shaders on|off (Iris, in
 the copy only), --world-age <ticks> (default 26112551, a world played for a year), --stall <ms a tick>/<ms>/<every s>
-(a server that can't keep up), --shots <ticks> (photographs to compare the look) and --gl-errors (who makes each one).
+(a server that can't keep up), --shots <ticks> (photographs to compare the look), --gl-errors (who makes each one),
+--rain (other mods draw a good deal for it) and --no-recording (no Java recording, whose own
+bookkeeping stops the game for about 100 ms every 10 seconds).
 """
 import argparse
 import json
@@ -196,6 +198,8 @@ def main():
     parser.add_argument("--stall", default="0/0/0")
     parser.add_argument("--shots", type=int, default=0)
     parser.add_argument("--gl-errors", action="store_true")
+    parser.add_argument("--rain", action="store_true")
+    parser.add_argument("--no-recording", action="store_true")
     args = parser.parse_args()
 
     ours = args.jar
@@ -263,7 +267,8 @@ def main():
     if args.films:
         flags = {"heroes.preview.filmperf": "true", "heroes.check.films": "" if args.films == "all" else args.films,
                  "heroes.check.worldage": args.world_age, "heroes.check.stall": args.stall, "heroes.check.shots": args.shots,
-                 "heroes.check.gldebug": "true" if args.gl_errors else "false"}
+                 "heroes.check.gldebug": "true" if args.gl_errors else "false", "heroes.check.rain": "true" if args.rain else "false",
+                 "heroes.check.nojfr": "true" if args.no_recording else "false"}
     command = ([str(java), f"-Xmx{args.xmx}", f"-Xms{args.xmx}"]
                + [f"-D{k}={v}" for k, v in flags.items()]
                + expand(profile["arguments"]["jvm"], values)
