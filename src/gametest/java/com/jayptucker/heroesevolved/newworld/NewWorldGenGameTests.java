@@ -93,6 +93,24 @@ public final class NewWorldGenGameTests {
         h.succeed();
     }
 
+    /** Whoever's they are, villages stand in the old world only: the new world's people live in its towns. */
+    @GameTest(template = "rewind_empty", batch = "newworld_gen", timeoutTicks = 40)
+    public static void noVillageOfAnyModStandsInTheNewWorld(GameTestHelper h) {
+        var structures = h.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        var sets = h.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
+        var village = structures.getHolderOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructures.VILLAGE_PLAINS);
+        var town = structures.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE, id("heroesevolved:town")));
+        var none = NewWorldGen.Rules.NONE;
+        h.assertFalse(NewWorldGen.keepsStructure(none, world(h), village), "a village can begin in the new world");
+        h.assertTrue(NewWorldGen.keepsStructure(none, h.getLevel(), village), "the old world lost its villages");
+        h.assertTrue(NewWorldGen.keepsStructure(none, world(h), town), "the new world's towns count as villages");
+        h.assertFalse(NewWorldGen.keepsStructureSet(none, sets, sets.getOrThrow(BuiltinStructureSets.VILLAGES)), "the new world plans villages");
+        h.assertTrue(NewWorldGen.keepsStructureSet(none, sets, sets.getOrThrow(BuiltinStructureSets.PILLAGER_OUTPOSTS)), "outposts went with the villages");
+        var asked = rules(Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of("minecraft:village_plains"));
+        h.assertTrue(NewWorldGen.keepsStructure(asked, world(h), village), "alwaysKeep doesn't bring a village back");
+        h.succeed();
+    }
+
     /** One structure left out of a set that keeps others: never begun, and the others stand in its places. */
     @GameTest(template = "rewind_empty", batch = "newworld_gen_single", timeoutTicks = 400)
     public static void oneStructureIsLeftOutOfItsSet(GameTestHelper h) throws ReflectiveOperationException {

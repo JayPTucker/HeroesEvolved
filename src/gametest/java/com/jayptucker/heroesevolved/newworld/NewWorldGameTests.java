@@ -512,6 +512,7 @@ public final class NewWorldGameTests {
             h.assertTrue(LandingSpots.land(world(h), at.getX(), at.getY(), at.getZ()), "On land: " + at);
             h.assertTrue(Math.hypot(at.getX(), at.getZ()) <= NewWorldGeometry.FIRST_WITHIN * 3 + 1, "Near the middle: " + at);
             if (LandingSpots.open(world(h), at.getX(), at.getY(), at.getZ())) open++;
+            h.assertFalse(LandingSpots.places(world(h), at.getX(), at.getZ()), "Where a town or an outpost could stand: " + at);
         }
         h.assertTrue(open >= 11, "In open country: " + open + " of 12");
         h.succeed();

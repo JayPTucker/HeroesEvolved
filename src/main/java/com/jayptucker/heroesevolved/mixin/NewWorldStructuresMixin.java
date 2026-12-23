@@ -33,12 +33,16 @@ public abstract class NewWorldStructuresMixin {
         java.util.Set<StructureSet> out = new java.util.HashSet<>();
         level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).getTag(here ? NewWorld.LEFT_OUT : NewWorld.ONLY_HERE)
                 .ifPresent(tag -> tag.forEach(holder -> out.add(holder.value())));
+        // and, in the old world, a terrain mod's own when its land is kept from it (KeptLand)
+        if (!here) level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).entrySet().forEach(set -> {
+            if (com.jayptucker.heroesevolved.newworld.KeptLand.leavesOut(level, set.getKey().location())) out.add(set.getValue());
+        });
         if (!here) return out.isEmpty() || !(sets instanceof HolderLookup.RegistryLookup<StructureSet> all) ? original.call(generator, sets, state, seed)
                 : original.call(generator, all.filterElements(set -> !out.contains(set)), state, seed);
         // and the structures the new world's config file leaves out (heroesevolved-new-world.toml, NewWorldGen)
         var rules = com.jayptucker.heroesevolved.newworld.NewWorldGen.rules();
         var registry = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
-        if ((out.isEmpty() && rules.empty()) || !(sets instanceof HolderLookup.RegistryLookup<StructureSet> lookup)) return original.call(generator, sets, state, seed);
+        if (!(sets instanceof HolderLookup.RegistryLookup<StructureSet> lookup)) return original.call(generator, sets, state, seed);
         return original.call(generator, lookup.filterElements(set -> !out.contains(set)
                 && com.jayptucker.heroesevolved.newworld.NewWorldGen.keepsStructureSet(rules, registry, set)), state, seed);
     }

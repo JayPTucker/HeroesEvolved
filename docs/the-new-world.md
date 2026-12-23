@@ -34,7 +34,7 @@ Narration comes in chat, one line at a time. Nobody in this world has heard of S
 
 **Where you land.** Everyone comes down round the same town, the one you saw from the clouds: the first of you 400 to 700
 blocks from it, the others farther out on different sides of it, always on land, and on open, level ground without
-snow wherever there is some. You are too far apart to see each other, but you all saw the same dome.
+snow wherever there is some, clear of any town, relay station or Noonday. You are too far apart to see each other, but you all saw the same dome.
 
 **If you leave while held** in the hole, you cross the moment you log back in. If you leave while falling, the fall
 picks up where it was.
@@ -442,7 +442,20 @@ near yet: chunks already made keep what they have. Natural spawns and loot follo
 
 An id the server doesn't know is ignored, and that level keeps its usual land.
 
-**What it leaves out** (`[exclusions]`, in the new world, its Nether and its End only; the old world never changes):
+**A terrain mod, and the old world** (`[oldWorld]`):
+
+| Setting | What it does | Usual |
+| --- | --- | --- |
+| `keepOldLand` | `true`: a mod that changes the Overworld's land changes only the new world's. `false`: it changes both | `false` |
+
+A mod such as Terralith, by [Stardust Labs](https://www.stardustlabs.net/), writes its land over Minecraft's own, so
+an old world somebody has already explored gets cliffs where new ground meets old. With `keepOldLand = true` the old world goes
+on making the land it always made, with whatever your other mods add to it, and the mod's land, plants and structures are in
+the new world alone. The new world needs no setting for it: it gets the mod's land by itself. **Set it before the first start
+with the terrain mod in,** because ground already made keeps what it has. Towns, relay stations and Noondays stand in Terralith's
+land as they do in Minecraft's.
+
+**What it leaves out** (`[exclusions]`, in the new world, its Nether and its End only; nothing here changes the old world):
 
 | Setting | What it leaves out |
 | --- | --- |
@@ -453,6 +466,9 @@ An id the server doesn't know is ignored, and that level keeps its usual land.
 | `excludedMobs` | Single mobs that never spawn there by themselves, for example `"minecraft:witch"`. Spawn eggs, commands and spawners players place still work |
 | `alwaysKeep` | Things kept even though their mod is left out, for example one ore from a mod you otherwise leave out |
 | `leaveOutLoot` | Also takes the left-out mods' items out of chests, barrels and other loot made in the new world, including what they add to vanilla's chests (on by default) |
+
+**Villages** are left out whoever makes them, a terrain or structure mod's as well as Minecraft's: the new world's people live in
+its towns. Put a village's id in `alwaysKeep` to have it back.
 
 What it can't do: recipes are the same everywhere, so players can still craft a left-out mod's things if they bring or
 find the materials, and anything that came through the fall unburnt still works.

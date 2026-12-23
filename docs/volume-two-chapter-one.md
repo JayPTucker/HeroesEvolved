@@ -17,7 +17,7 @@ Chapter One's are built as they stand here (which steps, and when: [the build or
 | Question | Your answer |
 | --- | --- |
 | How many of you does it take? | **At least four,** to fight the Ender Dragon and to enter Volume Two. **One of them has to be the Space-Time user** ([It takes four](#it-takes-four)) |
-| How different should the land be? | **A whole new look,** from a new biome mod you will pick |
+| How different should the land be? | **A whole new look,** from Terralith |
 | The first new-world Eclipse | **In the first few days,** with no meteor shower or "stars are falling" the night before |
 | Do creatures carry old powers? | **Some can,** but their AI has to use the powers properly |
 | Do townspeople know the Endborn? | **Only as rumours.** The hole scattered everyone who fell through it across time, so the Endborn have been here a while. Those who went looking for them never came back |
@@ -973,18 +973,21 @@ Wild monsters in the new world never get tougher, by accident. They will, as in 
 
 ## The land
 
-**Decided:** a whole new look, from a new biome mod that you will pick.
+**Decided (December 23, 2026):** a whole new look, from **Terralith**, by [Stardust Labs](https://www.stardustlabs.net/). It needs
+Lithostitched beside it. What was found, and built for it:
 
-What has to happen once you have picked it:
-
-1. **Only the new world changes.** Many biome mods change the old world's unexplored land as well. If yours does, we keep it out
-   of the old world, or accept it.
-2. **Check that it reaches the new world at all.** Some biome mods only know the normal Overworld and Nether. The new world's
-   settings file can name another terrain and another set of biomes, and this is what it is for.
-3. **Teach the towns the new land.** Towns, relay stations and Noondays only stand in biomes on a list, and the list only has
-   Minecraft's own. Without this there would be **few towns or none** in the new biomes.
-4. Check landings (open ground, no snow), where the ship lies, ores, and that monsters come out at night.
-5. Your pack already has Regions Unexplored and Repurposed Structures. Decide whether they stay beside the new mod.
+1. **Only the new world changes, if you want it so.** Terralith changes the old world's unexplored land too. `keepOldLand = true` in
+   `config/heroesevolved-new-world.toml` stops that ([the settings](the-new-world.md#for-server-owners-the-new-worlds-config-file)). Set it
+   before the first start with Terralith in.
+2. **It reaches the new world by itself:** 148 biomes instead of 53.
+3. **Towns, relay stations and Noondays stand in it.** Terralith puts its own biomes on the lists ours are made from: 52 of the 148
+   take a town, 73 a relay station and 59 a Noonday.
+4. **Landings are on open ground:** 44 of 48 tried. And nobody comes down on a town, a relay station or a Noonday if it can be
+   helped, in this land or Minecraft's own. Ores are about as common as before. Monsters come out at night in every biome but three: Minecraft's
+   mushroom fields and deep dark, and Terralith's mirage isles.
+5. **Its villages stay out,** and so do Repurposed Structures': the new world's people live in its towns.
+6. **Regions Unexplored** adds nothing to the new world, and the old world keeps its biomes. **Repurposed Structures** adds ruins,
+   mineshafts, pyramids and the like to both. Whether they stay in the pack is your choice.
 
 **It has to be done before your group plays the new world.** Changing the land afterwards leaves cliffs where old ground meets
 new. Until then, test worlds are fine.
@@ -1165,7 +1168,7 @@ built on December 22, 2026.
 | 8 | **Fallen light** (built December 23, 2026)**:** glowing monsters, the pieces, what they do, and defences for the powers your group lost | Large | 3 and 7 |
 | 9 | **The ship** (built December 23, 2026)**:** shut until the tracker, Tomas, the cryopod room and Lily being taken, the beam in the fight, getting people out, their way home, the pass | Large | 4 |
 | 10 | **The ending** (built December 23, 2026)**:** the locked hall, the run, the reactor room and its door, the two cutscenes, the title, two and a half weeks | Large | 9 |
-| 11 | **The land:** Terralith (decided, December 23), only in the new world, with towns, relay stations and Noonday standing in its biomes. It reaches the new world by itself already (148 biomes instead of 53), and it changes the old world's unexplored land too. It needs Lithostitched 1.7.7 or newer. Our `has_town`, `has_relay_station` and `has_noonday` lists name only vanilla's biomes, so that is most of the work. Its license (Stardust Labs, read December 23): a modpack may hold it unchanged, with credit and a link; nothing of it may be copied into our mod; naming its biomes in our own lists and adding our structures to them is allowed | Medium | The end of this chapter |
+| 11 | **The land** (built December 23, 2026)**:** Terralith, in the new world and, if you say so, only there ([The land](#the-land)). Its license (Stardust Labs, read December 23): a modpack may hold it unchanged, with credit and a link; nothing of it may be copied into our mod; naming its biomes in our own lists is allowed | Medium | The end of this chapter |
 | 12 | **Play it through** with four people, then set the numbers | Medium | All |
 
 **The admin menu** is reorganised as a job of its own ([admin-menu-plan.md](admin-menu-plan.md)), once the End fights and step 1 are in. Until
@@ -1299,9 +1302,7 @@ for the run, and for the door and the title after it.
   skeleton's own attack goals have to give way while it does.
 - `MobScaling.eligible` refuses every dimension in the mod's namespace. Let the new world's three through and nothing else:
   story scenes and arenas must stay out. Its clamp at Level 20 stays (decided).
-- **Biomes:** `has_town`, `has_relay_station` and `has_noonday` list vanilla's village tags, forests and hills. `NewWorldGen.generator`
-  takes a noise settings id and a biome preset id from the config file; whether a mod's biomes get in without one depends on
-  the mod, so look at `/heroesevolved newworld generation` (its biome count) before anything else.
+- **Biomes:** built (`KeptLand`, `closed_ground`, `NewWorldGen.village`): [agents/new-world.md](agents/new-world.md), "A terrain mod".
 - **The countdown's length** is `FlareWatch.LENGTH`, and "two weeks" or "fourteen days" is also written in
   `tools/generate-outpost-papers.py`, `TownTalk.flare`, three `story.heroesevolved.flare_watch.*` lines, `docs/meridian.md` and
   `docs/the-director.md`. The marks at 7 days, 3 days and the last day still fit.
