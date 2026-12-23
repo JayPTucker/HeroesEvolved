@@ -180,8 +180,8 @@ What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
   so no skulls are needed. Since December 23, 2026 it opens 16 to 28 blocks off in a random place they can walk to, looks like
   what it is (a stopped second, broken like glass) and has a reason (the user: "open a bit further from the players in a
   random location, but make the portal look cooler overall and we need a better reasoning for how the portal opens"): Sylar's
-  cut went through a second the owner was holding still, so it never closed, and her radio breaks it. The reason was Claude's
-  choice, for the user to change ([claire.md](claire.md), "Her call"). If a Wither fight is already open, her call opens nothing new: she is in that fight.
+  cut went through a second the owner was holding still, so it never closed, and her radio breaks it. Claude picked the reason
+  and the user agreed to it the same day ([claire.md](claire.md), "Her call"). If a Wither fight is already open, her call opens nothing new: she is in that fight.
 - **One flare a world.** A re-fight of the End (a Worldline Sigil) never starts another.
 - **What the countdown looks like:** shader packs draw over the sky, so the sun alone can't carry the warning. A large
   HUD countdown under the top of the screen (days, hours and minutes of the world's clock), chat beats as it passes
