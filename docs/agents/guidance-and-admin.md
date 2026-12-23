@@ -366,6 +366,19 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
     REFRESH's argument and is kept per operator in `AdminService.FILTERS`), read in full only when selected. The page
     shows the saved figures, **Waiting for login** with a Cancel per edit, and after a join **Applied at their last
     login** (`OfflineEdits.applied`, kept in memory only).
+- **Moving a power and letting two have the same (December 2026).** `admin/PowerMove`: `move`, `give`, `holders`, `names`.
+  Commands `power move` and `power share`; actions `MOVE_POWER` (target: whoever has it, argument: the id of whoever gets it) and
+  `GIVE_POWER` / `GIVE_DORMANT_POWER` with value 1 (0 is refused if somebody has it). How a shared power is kept:
+  [formula.md](formula.md), "More than one player with the same power".
+  - **A move acts at once on somebody who isn't here, and still never writes their file.** That the power in the file is
+    somebody else's now is `PowerOwnershipSavedData.moved`; `PowerMove.login` takes it out of them first thing at login
+    and gives them another. Anything that reads a saved file for a power asks `PowerOwnershipSavedData.gone` (it also knows
+    `Sleepers`' and `Bearer`'s own marks); `OfflinePlayers.read` and `holds` do already, so use those.
+  - `MOVE_POWER` is handled in `AdminService.request` before the offline queue, as the who-gets-which actions are.
+  - In the new world whoever lost theirs is due another through `Sleepers.moved`; one that slept is laid in the other with
+    `Sleepers.lay`, so it still wakes at dawn; Worldwalking goes with `Bearer.hand`, which moves the shards.
+  - The questions' words are `AdminLayout.moving` and `sharing`; the menu knows who has what from
+    `AdminStatePayload.holders`.
 - **Class & skills on the Player page (December 2026).** `SET_CLASS` (argument: role) goes through
   `SkillTreeService.purchase` on the class node, `RESPEC_SKILLS` and `RESET_SKILL_TREE` through `reset` (below), `RESET_LOADOUT` through
   `bind(key, null)` for keys 1 to 8, `ADD_TRAINING` through `awardTraining`, `RESET_RANKS` through

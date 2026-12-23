@@ -53,11 +53,11 @@ import java.util.function.Consumer;
  * The admin menu, pressed and photographed: every page of both worlds at the normal and the compact scale, the story and
  * "Go to here", the search, the question in red, and what its buttons ask the server for.
  * {@code ./gradlew runClient --init-script tools/admin-preview.init.gradle}; {@code -Ponly=pages,story,...}
- * runs some parts alone (pages, compact, story, tools, offline, powers).
+ * runs some parts alone (pages, compact, story, tools, offline, moves, powers).
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class AdminPreview {
-    private static final Set<String> ONLY = Set.of(System.getProperty("heroes.preview.only", "pages,compact,story,tools,offline,powers").split(","));
+    private static final Set<String> ONLY = Set.of(System.getProperty("heroes.preview.only", "pages,compact,story,tools,offline,moves,powers").split(","));
     /** What happens, in order: something done, a wait in ticks, or something waited for. */
     private static final List<Object> SCRIPT = new ArrayList<>();
     private record Until(String what, BooleanSupplier done) {}
@@ -125,6 +125,7 @@ public final class AdminPreview {
         if (wants("story")) story();
         if (wants("tools")) tools();
         if (wants("offline")) offline();
+        if (wants("moves")) moves();
         if (wants("powers")) powers();
         then(PreviewQuiet::quit);
     }
@@ -413,6 +414,50 @@ public final class AdminPreview {
         then(() -> clear(MC, "Find a player")); pause(6);
     }
 
+    /** A power goes from somebody who left to somebody who is here; then both are let have the same. */
+    private static void moves() {
+        String me = MC.getUser().getName();
+        server(p -> {
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.SUPERSPEED_ID).unlock(ModAbilities.SUPERSPEED_ID));
+            var owners = com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(p.getServer());
+            owners.claim(ModAbilities.SUPERSPEED_ID, p.getUUID());
+            owners.claim(ModAbilities.QUAKE_ID, away("Away_Hero"));
+        });
+        pause(5);
+        open(() -> AdminScreen.showPart(Side.OLD, Part.POWER));
+        press("○ Away_Hero");
+        choose("Quake");
+        test("ADMIN_MOVE", "nobody else has it: nothing to share", () -> reveal(MC, "Move Quake to " + me));
+        photo("move-1-away");
+        press("Move Quake to " + me);
+        photo("move-2-asks");
+        press("Yes: Move Quake to " + me);
+        test("ADMIN_MOVE", "it is theirs, asleep as it was, and gone from the one who left", () -> mine(MC).powerId().endsWith(":quake") && !mine(MC).awakened() && selected(MC).powerId().isEmpty() && selected(MC).pending().stream().noneMatch(line -> line.contains("Quake")));
+        photo("move-3-moved");
+        scale(3); photo("move-3-compact"); scale(2);
+        // And back to the one who left, beside whoever has it now.
+        choose("Quake");
+        photo("share-1-who-has-it");
+        press("Dormant");
+        test("ADMIN_SHARE", "it asks first", () -> has("Yes: both") && selected(MC).pending().stream().noneMatch(line -> line.contains("Quake")));
+        photo("share-2-asks");
+        press("Yes: both");
+        test("ADMIN_SHARE", "waits for their login, as shared", () -> selected(MC).pending().stream().anyMatch(line -> line.startsWith("Give Quake (dormant, shared)")));
+        photo("share-3-waits");
+        press("Cancel all waiting");
+        then(() -> click(MC, me)); pause(8);
+        photo("share-4-mine");
+    }
+    /** The power chooser turned until it shows {@code power}. */
+    private static void choose(String power) {
+        then(() -> {
+            scrollTop(MC);
+            for (int i = 0; i < 60 && !has(power); i++) clickNth(MC, ">", 0);
+            PreviewQuiet.report("ADMIN_CHOOSE " + (has(power) ? "PASS" : "FAIL") + ": " + power);
+        });
+        pause(3);
+    }
+
     /** Who gets which new power: set and marked for people who aren't there, moved, cleared; refused once theirs has woken. */
     private static void powers() {
         server(p -> {
@@ -443,6 +488,25 @@ public final class AdminPreview {
         then(() -> newPower(MC, MC.player.getGameProfile().getName(), "", false, "refused: theirs has woken"));
         sure("Clear all");
         then(() -> { newPower(MC, "Claire_B", "", false, "all cleared"); newPower(MC, "Mohinder_S", "", false, "all cleared"); });
+        // One that has woken goes from somebody who left to somebody who is here.
+        String me = MC.getUser().getName();
+        server(p -> {
+            var redshift = com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT;
+            var body = new net.neoforged.neoforge.common.util.FakePlayer(p.getServer().overworld(), new com.mojang.authlib.GameProfile(away("Claire_B"), "Claire_B"));
+            body.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(redshift).unlock(redshift));
+            save(p.getServer(), body);
+            com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(p.getServer()).claim(redshift, body.getUUID());
+            p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(redshift));
+        });
+        press("○ Claire_B");
+        turn(() -> AdminScreen.showPart(Side.NEW, Part.POWER));
+        then(() -> reveal(MC, "Move Redshift to " + me));
+        photo("powers-4-move");
+        press("Move Redshift to " + me);
+        photo("powers-5-move-asks");
+        press("Yes: Move Redshift to " + me);
+        test("ADMIN_MOVE", "Redshift is awake in the one who is here", () -> mine(MC).powerId().endsWith(":redshift") && mine(MC).awakened());
+        photo("powers-6-moved");
     }
 
     // ------------------------------------------------------------------

@@ -257,6 +257,54 @@ public final class Sleepers {
         SleeperData.get(server).setDirty();
     }
 
+    /** Whether {@code power}, still asleep in {@code id}'s saved file, went to somebody else while they were away. */
+    public static boolean gone(MinecraftServer server, UUID id, ResourceLocation power) {
+        SleeperData.Sleeper s = SleeperData.get(server).sleeper(id);
+        return s != null && power.equals(s.taken);
+    }
+
+    /**
+     * What {@code id} had went to somebody else ({@code admin/PowerMove}), who isn't {@code id}: they are due another, there or
+     * not, as if nothing had been drawn for them yet. If it was set for them it is set for {@code to} now.
+     */
+    public static void moved(MinecraftServer server, UUID id, String name, ResourceLocation power, UUID to, String toName) {
+        SleeperData data = SleeperData.get(server);
+        SleeperData.Choice set = data.choice(power);
+        // (An old power moved in the old world says nothing about what is set for the new one.)
+        if (NewPowers.is(power) && NewWorldData.get(server).crossed(to) != null) data.unset(to);
+        if (set != null && set.id().equals(id)) data.set(power, to, toName);
+        if (NewWorldData.get(server).crossed(id) == null) return;
+        SleeperData.Sleeper s = data.of(id);
+        s.name = name;
+        s.power = null;
+        s.given = SleeperData.Sleeper.NEVER;
+        s.woke = false;
+        s.again = true;
+        WAITING.remove(id);
+        data.setDirty();
+    }
+
+    /** {@code p} is given one by hand: nothing else is kept for them, or due. */
+    public static void settle(ServerPlayer p) {
+        SleeperData data = SleeperData.get(p.getServer());
+        SleeperData.Sleeper s = data.sleeper(p.getUUID());
+        if (s == null) return;
+        s.power = null;
+        s.given = SleeperData.Sleeper.NEVER;
+        s.again = false;
+        WAITING.remove(p.getUUID());
+        data.setDirty();
+    }
+
+    /** {@code power} lies down in {@code p}, who has none now, asleep as one that was drawn: it wakes in danger, or at dawn. */
+    public static boolean lay(ServerPlayer p, ResourceLocation power) {
+        SleeperData.Sleeper s = SleeperData.get(p.getServer()).of(p.getUUID());
+        s.name = p.getGameProfile().getName();
+        s.power = power;
+        s.given = SleeperData.Sleeper.NEVER;
+        return lieDown(p, "console");
+    }
+
     /** The shards went from {@code id} to somebody else: they are due a power like anyone. */
     static void due(MinecraftServer server, UUID id, String name) {
         if (NewWorldData.get(server).crossed(id) == null) return;

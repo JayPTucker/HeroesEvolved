@@ -70,7 +70,13 @@ public final class RebornAdmin {
                 + " Peter " + (OldPeter.here(server) ? OldPeter.keeps(server) ? "keeps his shop." : "is in this world, and his shop is shut for now." : "isn't in this world: his shop is an ordinary one.")
                 + " It waits for " + (waits.isEmpty() ? "nobody" : String.join(", ", waits)) + "." + (off.isEmpty() ? "" : " Taken off the list: " + String.join(", ", off) + ".")
                 + (Team.anyone(server) ? " ANYONE MAY PASS without the team its quests take." : Team.missing(server).isEmpty() ? ""
-                        : " HELD UP: nobody here has " + Reborn.names(Team.missing(server).stream().map(com.jayptucker.heroesevolved.newpower.Choices::label).toList()) + ". Give it to somebody, or let anyone past.");
+                        : " HELD UP: nobody here has " + Reborn.names(Team.missing(server).stream().map(power -> com.jayptucker.heroesevolved.newpower.Choices.label(power) + away(server, power)).toList())
+                        + ". Player page, Move their power gives it to somebody who is here; or let anyone past.");
+    }
+    /** Who has it, and isn't here. */
+    private static String away(MinecraftServer server, net.minecraft.resources.ResourceLocation power) {
+        List<String> who = com.jayptucker.heroesevolved.admin.PowerMove.names(server, power, null);
+        return who.isEmpty() ? "" : " (" + Reborn.names(who) + (who.size() == 1 ? " has it)" : " have it)");
     }
     public static boolean on(MinecraftServer server) { return Reborn.on(server); }
     /** Whether the row's buttons do anything here. */

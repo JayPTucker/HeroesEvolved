@@ -26,6 +26,7 @@ public record AdminActionPayload(
     public enum Action {
         OPEN,
         REFRESH,
+        // (This and GIVE_DORMANT_POWER: value 1 lets them have it beside whoever has it already; 0 is refused then.)
         GIVE_POWER,
         REMOVE_POWER,
         AWAKEN,
@@ -127,7 +128,12 @@ public record AdminActionPayload(
          * Who Chapter One waits for (reborn/Reborn.cast): takes the player whose id is {@code argument} off the list, or
          * with {@code value} 1 puts them back. They needn't be here, nor be the one selected.
          */
-        STORY_WAIT
+        STORY_WAIT,
+        /**
+         * Moves the power of {@code target}, who is here or not, to the player whose id is {@code argument}, who is
+         * ({@code admin/PowerMove}). At once, either way.
+         */
+        MOVE_POWER
     }
 
     public static final Type<AdminActionPayload> TYPE =

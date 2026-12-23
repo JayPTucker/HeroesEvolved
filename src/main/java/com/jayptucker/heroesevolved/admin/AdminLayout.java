@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.cutscene.Cutscene;
 import com.jayptucker.heroesevolved.events.WorldEventSettings;
 import com.jayptucker.heroesevolved.network.AdminActionPayload.Action;
 import com.jayptucker.heroesevolved.nights.NightsAdmin;
+import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.reborn.RebornAdmin;
 import com.jayptucker.heroesevolved.town.FirstTownAdmin;
 import org.jetbrains.annotations.Nullable;
@@ -53,7 +54,7 @@ public final class AdminLayout {
 
     /** What the parts of the Player page are, for its chips at the top and the search. */
     public enum Part {
-        POWER("Power", "give power, remove power, dormant, assignment"),
+        POWER("Power", "give power, remove power, dormant, assignment, move power to another player, share, two players with the same power"),
         LEVEL("Level", "power level, mastery, awaken, reset progress, fresh day"),
         SKILLS("Skills", "class, skill tree, skill points, training, loadout, ranks, reset tree, mimicry sets, copied sets"),
         TRAVEL("Health & travel", "heal, refill stamina, god mode, free stamina, cooldowns, teleport, go to player, bring here"),
@@ -408,6 +409,18 @@ public final class AdminLayout {
             case NEW_POWER_CLEAR_ALL -> "For every player: no power is set, and nobody is marked. (Powers already asleep or awake in somebody stay.)";
             default -> null;
         };
+    }
+
+    /** What giving {@code who} a power {@code others} have already asks first. */
+    public static String sharing(String who, String power, List<String> others) {
+        return others.size() == 1 ? others.getFirst() + " has " + power + " already. " + who + " can have it too: then it is both of theirs, and either can lose it without the other. If only one of them should, move it instead."
+                : Reborn.names(others) + " have " + power + " already. " + who + " can have it too: then it is all of theirs. If only one of them should, move it instead.";
+    }
+    /** What moving {@code who}'s power to {@code to} asks first. {@code loses}: what {@code to} has now, "" for nothing. */
+    public static String moving(String who, boolean here, String power, boolean awake, String to, String loses, boolean shards) {
+        return power + " leaves " + who + " and goes to " + to + ", " + (awake ? "awake" : "still asleep") + ". "
+                + (loses.isEmpty() ? "" : to + " loses " + loses + ". ") + who + " gets another " + (here ? "at once" : "when they come back") + ". Everyone keeps their own Power Level."
+                + (shards ? " If " + who + " carries the shards of the blade, they go with it." : "");
     }
 
     private static @Nullable String started(String row, int start, String who) {

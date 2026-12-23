@@ -223,6 +223,27 @@ public final class Bearer {
         else if (PowerOwnershipSavedData.get(server).owner(POWER).filter(was::equals).isPresent()) PowerOwnershipSavedData.get(server).release(POWER);
     }
 
+    /** Whether Worldwalking, still asleep in {@code id}'s saved file, went with the shards while they were away. */
+    public static boolean gone(MinecraftServer server, UUID id, ResourceLocation power) {
+        WalkerData.Walker w = POWER.equals(power) ? WalkerData.get(server).all().get(id) : null;
+        return w != null && w.given == WalkerData.Walker.TAKEN;
+    }
+
+    /**
+     * The shards go to {@code to} with Worldwalking, which the console moved out of whoever had them, awake or asleep
+     * ({@code admin/PowerMove}). What is awake is put into them there; what slept lies down in them once they are on their feet.
+     */
+    public static void hand(MinecraftServer server, UUID from, ServerPlayer to) {
+        move(server, to.getUUID(), to.getGameProfile().getName());
+        WalkerData data = WalkerData.get(server);
+        // (Whoever had it awake has nothing of it left: if the shards ever come back to them it starts over.)
+        WalkerData.Walker w = data.of(from);
+        if (w.given != WalkerData.Walker.TAKEN) w.given = WalkerData.Walker.NEVER;
+        w.woke = w.near = false;
+        data.chosen(true);
+        SteelHearts.settle(to);
+    }
+
     /** Whether Worldwalking sleeps in {@code p}; {@code take}: and it is taken out of them, free for someone else. */
     private static boolean asleep(ServerPlayer p, boolean take) {
         boolean asleep = PlayerAbilityService.getData(p).ability(POWER).filter(a -> !a.isUnlocked()).isPresent();
@@ -363,7 +384,8 @@ public final class Bearer {
     private static void give(ServerPlayer p, WalkerData data, WalkerData.Walker w, long today) {
         if (w.given >= 0 || PlayerAbilityService.getData(p).hasAssignedPower()) return;
         PowerOwnershipSavedData.get(p.getServer()).reclaimForAdmin(p.getServer(), POWER, p.getUUID());
-        if (!PlayerAbilityService.assignDormantAbility(p, POWER)) return;
+        // (Whoever else an admin gave it to keeps it: the shards bring it to their bearer all the same.)
+        if (!PlayerAbilityService.assignShared(p, POWER)) return;
         w.given = today;
         w.woke = w.near = false;
         data.setDirty();

@@ -24,8 +24,13 @@ public record AdminStatePayload(
         List<String> diagnostics,
         String feedback,
         List<String> commands,
-        Story story
+        Story story,
+        List<Holder> holders
 ) implements CustomPacketPayload {
+    public AdminStatePayload(boolean openScreen, boolean eclipseActive, int maximumLevel, List<String> powers, List<PlayerEntry> players, World world,
+                             List<EventEntry> events, List<String> diagnostics, String feedback, List<String> commands, Story story) {
+        this(openScreen, eclipseActive, maximumLevel, powers, players, world, events, diagnostics, feedback, commands, story, List.of());
+    }
     public AdminStatePayload(boolean openScreen, boolean eclipseActive, int maximumLevel, List<String> powers,
                              List<PlayerEntry> players, World world, List<EventEntry> events, List<String> diagnostics, String feedback, List<String> commands) {
         this(openScreen, eclipseActive, maximumLevel, powers, players, world, events, diagnostics, feedback, commands, Story.NONE);
@@ -37,6 +42,13 @@ public record AdminStatePayload(
     public AdminStatePayload(boolean openScreen, boolean eclipseActive, int maximumLevel, List<String> powers,
                              List<PlayerEntry> players, World world) {
         this(openScreen, eclipseActive, maximumLevel, powers, players, world, List.of(), List.of(), "");
+    }
+
+    /** Somebody who has {@code power}, here or not: more than one only where they share it ({@code admin/PowerMove}). */
+    public record Holder(String power, UUID id, String name, boolean online) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, Holder> STREAM_CODEC = StreamCodec.of(
+                (b, h) -> { b.writeUtf(h.power(), 256); b.writeUUID(h.id()); b.writeUtf(h.name(), 64); b.writeBoolean(h.online()); },
+                b -> new Holder(b.readUtf(256), b.readUUID(), b.readUtf(64), b.readBoolean()));
     }
 
     /** Server-owned catalogue: every event has explicit scope and a matching cancellation path. */
@@ -334,12 +346,14 @@ public record AdminStatePayload(
         b.writeUtf(s.feedback(), 1024);
         ByteBufCodecs.stringUtf8(1024).apply(ByteBufCodecs.list(1024)).encode(b, s.commands());
         Story.STREAM_CODEC.encode(b, s.story());
+        Holder.STREAM_CODEC.apply(ByteBufCodecs.list(1024)).encode(b, s.holders());
     }, b -> new AdminStatePayload(b.readBoolean(), b.readBoolean(), b.readVarInt(),
             ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list(64)).decode(b),
             PlayerEntry.STREAM_CODEC.apply(ByteBufCodecs.list(512)).decode(b), World.STREAM_CODEC.decode(b),
             EventEntry.STREAM_CODEC.apply(ByteBufCodecs.list(96)).decode(b),
             ByteBufCodecs.stringUtf8(1024).apply(ByteBufCodecs.list(64)).decode(b), b.readUtf(1024),
-            ByteBufCodecs.stringUtf8(1024).apply(ByteBufCodecs.list(1024)).decode(b), Story.STREAM_CODEC.decode(b)));
+            ByteBufCodecs.stringUtf8(1024).apply(ByteBufCodecs.list(1024)).decode(b), Story.STREAM_CODEC.decode(b),
+            Holder.STREAM_CODEC.apply(ByteBufCodecs.list(1024)).decode(b)));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

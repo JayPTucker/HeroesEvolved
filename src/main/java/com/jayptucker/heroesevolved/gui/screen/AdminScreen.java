@@ -68,6 +68,8 @@ public final class AdminScreen extends Screen {
     private static boolean placed;
 
     private static int powerIndex, playerScroll;
+    /** Who gets the selected player's power: an index into {@link #takers}. */
+    private static int takerIndex;
     /** The skill tree reset: which tree (an index into {@link #resetScopes}), whether the class goes, and the confirm step. */
     private static int resetIndex;
     private static boolean resetClass, confirmingReset;
@@ -89,6 +91,7 @@ public final class AdminScreen extends Screen {
     private boolean arriving = true;
     private int left, top, panelWidth, panelHeight, sidebar, bodyTop, bodyBottom, pinned, maxScroll, refreshTicks;
     private String feedback = "Select a player. Each control says where it acts.";
+    private static final String MORE = "… (point here)";
 
     private record Label(int x, int y, int width, String text, int colour) {}
     /** What scrolls with the page, and what stays where it is; and the rules down the side of what is open. */
@@ -577,12 +580,52 @@ public final class AdminScreen extends Screen {
             body(powerName(power), x() + 25, at, w() - 50, () -> { powerIndex++; rebuildWidgets(); }, true,
                     "Choose power " + (powerIndex + 1) + " / " + state.powers().size() + ". Click to cycle forward.");
             body(">", x() + w() - 22, at, 22, () -> { powerIndex++; rebuildWidgets(); }, true, "Next power");
-            at = row(at + 23, spec("Give awake", Action.GIVE_POWER, power, 0, true, "Replace with the chosen awakened power. Unique ownership applies."),
-                    spec("Dormant", Action.GIVE_DORMANT_POWER, power, 0, true, "Assign without an awakening scene."),
+            at += 23;
+            // (One player has each power, unless an admin says otherwise: then the same buttons ask, and let them all have it.)
+            List<String> others = others(power);
+            if (!others.isEmpty()) at = wrap(x(), at + 2, w(), have(others) + " it now.", MUTED) + 3;
+            int share = others.isEmpty() ? 0 : 1;
+            String too = others.isEmpty() ? "" : "\n" + have(others) + " it now: asks whether " + p.name() + " may have it too.";
+            at = row(at, spec("Give awake", Action.GIVE_POWER, power, share, true, "Replace what they have with the chosen power, awake." + too),
+                    spec("Dormant", Action.GIVE_DORMANT_POWER, power, share, true, "Replace what they have with it, asleep: it wakes as any does." + too),
                     spec("Remove", Action.REMOVE_POWER, !p.powerId().isEmpty(), "Remove their power."));
+            at = move(p, at);
         }
         if (side == Side.NEW) at = newPowers(p, state, x(), at + 4, w());
         return at + 7;
+    }
+
+    /** Everyone but the selected player who has {@code power}, by name; whoever isn't here says so. */
+    private static List<String> others(String power) {
+        return ClientAdminState.get().holders().stream().filter(h -> h.power().equals(power) && !h.id().equals(selectedPlayer)).map(h -> h.name() + (h.online() ? "" : " (offline)")).toList();
+    }
+    private static String have(List<String> names) { return com.jayptucker.heroesevolved.reborn.Reborn.names(names) + (names.size() == 1 ? " has" : " have"); }
+
+    /** Everyone who could be given {@code p}'s power: whoever is here. */
+    private static List<PlayerEntry> takers(PlayerEntry p) {
+        return ClientAdminState.get().players().stream().filter(e -> e.online() && !e.id().equals(p.id())).toList();
+    }
+    private static @Nullable PlayerEntry taker(PlayerEntry p) {
+        var all = takers(p);
+        return all.isEmpty() ? null : all.get(Math.floorMod(takerIndex, all.size()));
+    }
+
+    /** Their power goes to somebody else, and they get another ({@code admin/PowerMove}): whoever left is what it is for. */
+    private int move(PlayerEntry p, int at) {
+        if (p.powerId().isEmpty()) return at;
+        heading(at + 5, "MOVE THEIR POWER"); at += 20;
+        PlayerEntry to = taker(p);
+        if (to == null) return wrap(x(), at, w(), "Nobody else is online: whoever gets it has to be here.", MUTED) + 4;
+        String whom = "to " + to.name() + (to.powerId().isEmpty() ? "" : ", who has " + powerName(to.powerId()));
+        if (takers(p).size() == 1) at = wrap(x(), at, w(), "It can go " + whom + ": nobody else is here.", MUTED) + 3;
+        else {
+            body("<", x(), at, 22, () -> { takerIndex--; rebuildWidgets(); }, true, "The player before");
+            body(whom, x() + 25, at, w() - 50, () -> { takerIndex++; rebuildWidgets(); }, true, "Who gets it: anyone who is here. Click for the next.");
+            body(">", x() + w() - 22, at, 22, () -> { takerIndex++; rebuildWidgets(); }, true, "The next player");
+            at += 23;
+        }
+        return grid(List.of(cell("Move " + powerName(p.powerId()) + " to " + to.name(), Action.MOVE_POWER, to.id().toString(), 0, true, false,
+                "Take it from " + p.name() + ", here or not, and give it to " + to.name() + " as it is, " + (p.awakened() ? "awake" : "asleep") + ". " + p.name() + " gets another. Happens at once.")), x(), at, w(), 1);
     }
 
     /**
@@ -848,15 +891,23 @@ public final class AdminScreen extends Screen {
 
     /** A button that asks the server for something, and asks first where that can't be undone. */
     private Cell cell(String text, Action action, String argument, int value, boolean active, boolean lit, String tip) {
-        boolean asks = AdminLayout.warning(action, argument, value, who()) != null;
+        // (Letting two have one power asks too, but it can be undone: only what can't be is red.)
+        boolean asks = AdminLayout.warning(action, argument, value, who()) != null || action == Action.MOVE_POWER;
         boolean stops = action == Action.EVENT_CANCEL && !AdminEvents.setting(argument) || action == Action.CANCEL_PENDING || action == Action.CANCEL_INTRO;
         return new Cell(text, () -> press(text, action, argument, value), active, lit, asks ? RED : stops ? GOLD : TEXT, tip + (asks ? "\nAsks you first." : ""));
     }
     private void press(String text, Action action, String argument, int value) {
-        String warning = AdminLayout.warning(action, argument, value, who());
+        PlayerEntry p = target(), to = p == null || action != Action.MOVE_POWER ? null : takers(p).stream().filter(e -> e.id().toString().equals(argument)).findFirst().orElse(null);
+        boolean share = value == 1 && (action == Action.GIVE_POWER || action == Action.GIVE_DORMANT_POWER);
+        List<String> others = share ? others(argument) : List.of();
+        // (Whoever had it may have let it go since the button was drawn: then there is nothing to ask.)
+        String warning = !others.isEmpty() ? AdminLayout.sharing(who(), powerName(argument), others)
+                : to != null ? AdminLayout.moving(p.name(), p.online(), powerName(p.powerId()), p.awakened(), to.name(), to.powerId().isEmpty() || to.powerId().equals(p.powerId()) ? "" : powerName(to.powerId()), p.powerId().endsWith(":worldwalking"))
+                : AdminLayout.warning(action, argument, value, who());
         if (warning == null) { send(action, argument, value); return; }
         confirmScroll = 0;
-        confirm = new Confirm(text + "?", List.of(warning), "Yes: " + text, () -> send(action, argument, value));
+        confirm = new Confirm(!others.isEmpty() ? "Let " + (others.size() == 1 ? "both" : "them all") + " have " + powerName(argument) + "?" : text + "?", List.of(warning),
+                !others.isEmpty() ? "Yes: " + (others.size() == 1 ? "both" : "all of them") : "Yes: " + text, () -> send(action, argument, value));
         rebuildWidgets();
     }
 
@@ -999,7 +1050,9 @@ public final class AdminScreen extends Screen {
         long on = ClientAdminState.get().players().stream().filter(PlayerEntry::online).count();
         g.drawString(font, font.plainSubstrByWidth((target() == null ? "Nobody selected" : "Selected: " + target().name() + (target().online() ? "" : " (offline: edits wait for login)"))
                 + "  |  " + on + " online, " + (ClientAdminState.get().players().size() - on) + " offline", panelWidth - 20), left + 10, bodyBottom + 9, TEAL, false);
-        g.drawString(font, font.plainSubstrByWidth(feedback, panelWidth - 22), left + 10, bodyBottom + 21, TEXT, false);
+        // (An answer longer than the line says so: pointing at it shows all of it.)
+        boolean more = font.width(feedback) > panelWidth - 22;
+        g.drawString(font, more ? font.plainSubstrByWidth(feedback, panelWidth - 22 - font.width(MORE)) + MORE : feedback, left + 10, bodyBottom + 21, TEXT, false);
         g.pose().pushPose();
         super.render(g, mx, my, dt);
         g.pose().popPose();

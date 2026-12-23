@@ -93,7 +93,8 @@ public final class AdminService {
     /**
      * One operator request, from the menu ({@code admin} is who sent it) or a command ({@code admin} may be null for
      * the console). An online target is edited at once; an offline one gets the edit queued in {@link OfflineEdits}.
-     * Permission is the caller's to check. Returns the feedback line.
+     * (Who gets which new power, and moving one, need nobody here: {@link #CHOICES}, {@link PowerMove}.) Permission is the
+     * caller's to check. Returns the feedback line.
      */
     public static String request(MinecraftServer server, ServerPlayer admin, String by, AdminActionPayload request) {
         AdminActionPayload.Action action = request.action();
@@ -101,6 +102,7 @@ public final class AdminService {
         ServerPlayer target = server.getPlayerList().getPlayer(request.target());
         if (admin == null && usesOperator(action)) return "That needs an operator in the world: use the admin menu.";
         String result = CHOICES.contains(action) ? choose(server, request)
+                : action == AdminActionPayload.Action.MOVE_POWER ? PowerMove.move(server, request.target(), OfflinePlayers.uuid(request.argument()))
                 : target == null && needsTarget(action)
                 ? offline(server, by, request)
                 : perform(server, admin, target, request);
@@ -187,9 +189,11 @@ public final class AdminService {
             case GIVE_POWER, GIVE_DORMANT_POWER -> {
                 ResourceLocation power = ResourceLocation.tryParse(argument);
                 if (power == null || !AbilityRegistry.ABILITIES.containsKey(power)) return "Unknown power: " + argument;
-                UUID owner = com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(server).owner(power).orElse(null);
-                if (owner != null && !owner.equals(id))
-                    note = " " + OfflinePlayers.name(server, owner) + " holds that power now: free it first, or it will be refused at login.";
+                value = value == 1 ? 1 : 0;
+                List<String> others = PowerMove.names(server, power, id);
+                if (!others.isEmpty())
+                    note = " " + com.jayptucker.heroesevolved.reborn.Reborn.names(others) + (others.size() == 1 ? " has" : " have") + " that power now: "
+                            + (value == 1 ? "they will share it." : "free it first, or it will be refused at login.");
             }
             case SET_CLASS -> {
                 if (!com.jayptucker.heroesevolved.skills.SkillCatalog.ROLES.contains(argument)) return "Unknown class: " + argument;
@@ -267,8 +271,9 @@ public final class AdminService {
     /** What the menu calls an edit, for the waiting list and feedback. */
     public static String label(AdminActionPayload.Action action, String argument, int value) {
         return switch (action) {
-            case GIVE_POWER -> "Give " + powerName(argument) + " (awake)";
-            case GIVE_DORMANT_POWER -> "Give " + powerName(argument) + " (dormant)";
+            case GIVE_POWER -> "Give " + powerName(argument) + " (awake" + (value == 1 ? ", shared)" : ")");
+            case GIVE_DORMANT_POWER -> "Give " + powerName(argument) + " (dormant" + (value == 1 ? ", shared)" : ")");
+            case MOVE_POWER -> "Move their power";
             case REMOVE_POWER -> "Remove power";
             case AWAKEN -> "Awaken";
             case SET_LEVEL -> "Set Level " + value;
@@ -340,6 +345,7 @@ public final class AdminService {
         return switch (request.action()) {
             // (Asked before this, whoever is here: see request.)
             case NEW_POWER_SET, NEW_POWER_MARK, NEW_POWER_CLEAR, NEW_POWER_CLEAR_ALL -> choose(server, request);
+            case MOVE_POWER -> PowerMove.move(server, request.target(), OfflinePlayers.uuid(request.argument()));
             case STORY_GO -> AdminStory.go(server, target, request.argument());
             case STORY_WAIT -> AdminStory.waitFor(server, request.argument(), request.value() == 1);
             case EVENT_START -> AdminEvents.start(server, target, request.argument(), request.value());
@@ -392,8 +398,8 @@ public final class AdminService {
             case REMOVE_FROM_TEAM -> com.jayptucker.heroesevolved.team.HeroTeams.kick(target.getServer(), target.getUUID())
                     ? "Took " + name + " off their team. Their allies are no longer spared."
                     : name + " is not on a team.";
-            case GIVE_POWER -> givePower(target, request.argument(), false);
-            case GIVE_DORMANT_POWER -> givePower(target, request.argument(), true);
+            case GIVE_POWER -> givePower(target, request.argument(), true, request.value() == 1);
+            case GIVE_DORMANT_POWER -> givePower(target, request.argument(), false, request.value() == 1);
             case TOGGLE_GOD_MODE -> {
                 boolean enabled = request.value() == 0 ? !GodModeService.enabled(target) : request.value() == 1;
                 GodModeService.set(target, enabled);
@@ -629,20 +635,20 @@ public final class AdminService {
         return out;
     }
 
-    private static String givePower(ServerPlayer target, String powerName, boolean dormant) {
+    private static String givePower(ServerPlayer target, String powerName, boolean awake, boolean both) {
         ResourceLocation powerId = ResourceLocation.tryParse(powerName);
         if (powerId == null || !AbilityRegistry.ABILITIES.containsKey(powerId)) {
             return "Unknown power: " + powerName;
         }
+        return PowerMove.give(target, powerId, awake, both);
+    }
 
-        String name = target.getName().getString();
-        String holder = PlayerAbilityService.adminFree(target, powerId);
-        if (holder != null) return "Only one player can have " + powerId.getPath() + ", and " + holder + " still has it. Remove it from them first.";
-        boolean changed = dormant ? PlayerAbilityService.replaceWithDormantAbility(target, powerId)
-                : PlayerAbilityService.replaceWithAbility(target, powerId);
-        String state = dormant ? "dormant" : "awakened";
-        return changed ? "Gave " + name + " " + powerId.getPath() + " (" + state + ")."
-                : name + " already has that power " + state + ".";
+    /** Who has each power, here or not, for the menu. */
+    private static List<AdminStatePayload.Holder> holders(MinecraftServer server) {
+        List<AdminStatePayload.Holder> out = new java.util.ArrayList<>();
+        for (ResourceLocation power : AbilityRegistry.ABILITIES.keySet()) for (UUID id : PowerMove.holders(server, power))
+            if (out.size() < 1024) out.add(new AdminStatePayload.Holder(power.toString(), id, PowerMove.name(server, id), com.jayptucker.heroesevolved.worldwalking.Bearer.online(server, id) != null));
+        return out;
     }
 
     /**
@@ -791,7 +797,8 @@ public final class AdminService {
                 AdminEvents.diagnostics(server, target),
                 feedback,
                 AdminCommands.describe(admin),
-                AdminStory.describe(server, selected == null ? admin.getUUID() : selected, target, ask)
+                AdminStory.describe(server, selected == null ? admin.getUUID() : selected, target, ask),
+                holders(server)
         );
     }
 

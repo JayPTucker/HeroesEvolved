@@ -155,7 +155,8 @@ The buttons under the player's name jump to each part of the page.
 
 | Section | Controls |
 | --- | --- |
-| **Power** | Choose a power with the arrows. **Give awake** replaces their power already awakened; **Dormant** assigns it without a scene; **Remove** takes it away. Both grant options respect unique ownership, and once a player is given a new power, the one they had before is free to be given to someone else (a power removed on its own stays theirs to be given back until then). |
+| **Power** | Choose a power with the arrows. **Give awake** replaces their power already awakened; **Dormant** assigns it without a scene; **Remove** takes it away. One player has each power: if somebody has the one you chose, the page says who, and both grant buttons ask **Let both have it?** first ([two with the same power](#two-players-with-the-same-power)). Once a player is given a new power, the one they had before is free to be given to someone else (a power removed on its own stays theirs to be given back until then). |
+| **Move their power** | Gives this player's power to somebody who is online, for example when this player has stopped playing ([below](#moving-a-power)). |
 | **New world power** | On the New world side only: who gets which of the new world's powers, before they cross or until theirs has woken ([below](#who-gets-which-new-power)). |
 | **Level** | Adjust Power Level by one or jump to 1, 10, 15 or 20 (and 30 for a power of the new world). Grant 100, 1,000 or 10,000 Mastery. **Fresh day** lets today's everyday Mastery count in full again (the daily limit starts over); the line under it says how much of today still counts in full. **Awaken** starts a dormant power's scene. **Reset progress** returns them to Level 1 with zero Mastery. |
 | **Class and skills** | Choose **Offense**, **Defense** or **Support** (free, as on the Build page; switching needs ten seconds out of combat). **Reset loadout** puts ability keys 1 to 8 back to their defaults. **Reset ranks** puts every move of their power back to Rank I. |
@@ -172,6 +173,39 @@ The buttons under the player's name jump to each part of the page.
 | **Boss lives and the Asylum** | **Take a Wither life**, **Take a finale life**, **Restore lives**, **Last light**, **Pass this trial** and **Through the light** (home without power, Levels and skills, items kept). **Let them out of the Asylum** does so with everything they had ([the-asylum.md](the-asylum.md)). |
 | **Eclipse armour** | **Fill** and **Half** set every worn piece's Corona. **Drain their armour** empties it. |
 | **Crossing, and the sword's shards** | On the New world side only: cross them now, undo it, choose who carries the shards, and the dirt and blood on them (the **New world** row above). |
+
+### Moving a power
+
+When somebody has stopped playing, or two players want to swap, select whoever has the power, pick who gets it with the arrows
+under **Move their power**, and press the red button. It says what will happen and asks first.
+
+- **Whoever has the power can be offline.** Whoever gets it has to be online. It happens at once, not at anyone's login.
+- The power goes as it is: awake if it was awake, asleep if it still slept. Both players keep their own Power Level and Mastery.
+- **Whoever gets it loses the power they had,** and it is free for somebody else.
+- **Whoever it was taken from gets another.** In the old world that is a random free power, asleep in them, at once or as they
+  next join. In the new world one is drawn for them like anyone's, once they are on their feet. They are told in chat.
+- **Worldwalking takes the shards of the blade with it.** If whoever gets some other power was carrying the shards, nobody
+  carries them any more, and the menu says so: set Worldwalking for somebody.
+- An old power can't go to somebody who has crossed (unless **Old powers in the new world** is on), and one of the new
+  world's can't go to somebody who hasn't. The menu says which it was.
+- Nothing ever moves by itself. If Chapter One still waits for the player who left, take them off its list on the Story page.
+
+From chat: `/heroesevolved power move <from> <to>`.
+
+### Two players with the same power
+
+One player has each power, unless an admin says otherwise. Choose a power somebody already has, press **Give awake** or
+**Dormant**, and answer **Yes: both**. Any number of players can have the same one this way.
+
+- It is as much theirs as the first player's: it stays through logins and restarts, and removing or moving one player's leaves
+  the others'. While anyone still has it, it isn't given to anybody else by chance.
+- For an offline player it waits for their login, marked **shared**.
+- **The story works the same.** A quest that needs a power needs one player who has it, so either will do. True Blue
+  takes the nearest hand held out. The shards of the blade stay with one player: a second Worldwalker has the whole power,
+  without the shards or the steel in their hearts.
+
+From chat: `/heroesevolved power share <players> <power>`, with `dormant` at the end for one that sleeps. `power give` and
+`power replace` still refuse a power somebody has.
 
 ### Offline players
 
@@ -273,8 +307,8 @@ whether it has **woken**.
 - **Whoever had Space-Time counts as one of the four** without a mark, because Worldwalking is theirs. Mark four others and
   the menu says that one of them will miss out. Set another power for the Space-Time player and the shards go to whoever
   strikes the last blow, or to whomever you set Worldwalking for.
-- **Once a player's power has woken, it is theirs:** the menu refuses to change it and says so. Remove the power on the
-  Player page first if you mean to.
+- **Once a player's power has woken, it is theirs:** the menu refuses to change it here and says so. On the Player page you can
+  [move it to somebody else](#moving-a-power), [let two players have it](#two-players-with-the-same-power) or remove it.
 - Setting a power doesn't hurry it. Whoever crossed with a power has theirs a few seconds after they are on their feet, and
   whoever had none still waits for the Eclipse. **Put their power to sleep in them now** under **New powers waking** skips the wait.
 
@@ -350,7 +384,9 @@ Everything on the Player page also works from chat, for online and offline playe
 
 | Command | Does |
 | --- | --- |
-| `/heroesevolved player <name or UUID> <action> [input]` | Any player action of the menu, such as `set_level 10`, `add_mastery 1000`, `give_power quake`, `give_dormant_power heroesevolved:cryokinesis`, `set_class defense`, `reset_skill_tree` (the power they hold), `reset_skill_tree pyrokinesis`, `reset_skill_tree all clear_class` (every tree and the class), `respec_skills` (the same as `reset_skill_tree`), `reset_loadout`, `add_training`, `reset_ranks`, `take_skill_points 3` (a negative number gives taken points back), `mimic_set_level superspeed 6`, `mimic_set_reset superspeed`, `mimic_set_reset_tree superspeed` (an empath's copied set), `toggle_god_mode on`, `toggle_unlimited_energy off`, `set_attention 50`. Applied at once, or waiting for an offline player's login. |
+| `/heroesevolved player <name or UUID> <action> [input]` | Any player action of the menu, such as `set_level 10`, `add_mastery 1000`, `give_power quake` (`give_power quake shared` if somebody has it already), `give_dormant_power heroesevolved:cryokinesis`, `move_power <who gets it>`, `set_class defense`, `reset_skill_tree` (the power they hold), `reset_skill_tree pyrokinesis`, `reset_skill_tree all clear_class` (every tree and the class), `respec_skills` (the same as `reset_skill_tree`), `reset_loadout`, `add_training`, `reset_ranks`, `take_skill_points 3` (a negative number gives taken points back), `mimic_set_level superspeed 6`, `mimic_set_reset superspeed`, `mimic_set_reset_tree superspeed` (an empath's copied set), `toggle_god_mode on`, `toggle_unlimited_energy off`, `set_attention 50`. Applied at once, or waiting for an offline player's login. |
+| `/heroesevolved power move <from> <to>` | [Moves a power](#moving-a-power) from a player, online or not, to one who is online. |
+| `/heroesevolved power share <players> <power> [dormant]` | Gives a power to players [whoever else has it](#two-players-with-the-same-power). |
 | `/heroesevolved offline list [name]` | What is waiting, for everyone or one player, numbered. |
 | `/heroesevolved offline cancel <name> [number or all]` | Drops one waiting edit, or all of them. |
 | `/heroesevolved offline find <text>` | Online and offline players whose name or UUID contains the text, with when they were last saved. |

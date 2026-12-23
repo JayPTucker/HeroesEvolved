@@ -59,7 +59,8 @@ pick them up from `DRAWN`.
   list made with `List.of` throws when asked for null: it would have stopped the server at the first landing.
 - **A scene can't lean on a skill.** Whoever has just woken has learned nothing, and a move's helper often asks for its node
   first (Aurora's `Pull.strip` took no iron off anyone). Give the scene a call of its own, and test it on someone with an empty tree.
-- **Nothing changes once it has woken.** `Choices.awake` asks the player, or their save when they are away.
+- **Nothing changes once it has woken.** `Choices.awake` asks the player, or their save when they are away. Only an admin moves
+  one then, or lets a second player have it (`admin/PowerMove`, [guidance-and-admin.md](guidance-and-admin.md)).
 - **A rule must never cost anyone a set while there is one for them.** Dealing one by one can hand the last person the one
   thing they mustn't have, so `Draw.match` lets an earlier one swap.
 - **Ask who still has it, not who owned it.** A power taken from someone goes round again: `PowerOwnershipSavedData.holds`
