@@ -21,6 +21,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -46,6 +47,13 @@ public final class ChapterFilm {
     private static @Nullable ClientLevel where;
     /** It stands by until everyone has loaded, and whether this client has said it has. */
     private static boolean standing, said;
+    /**
+     * Just arrived, the game stutters: chunks come in, and in a big modpack every mod's code runs for the first time in a while. So it
+     * says it has loaded once this many frames in a row have each come within {@link #LATE} ms, or after {@link #SETTLE} ticks of trying.
+     */
+    private static final int STEADY = 15, LATE = 60, SETTLE = 60;
+    private static int steady, settling;
+    private static long frameAt;
 
     private static final MomentFilm.Reel REEL = new MomentFilm.Reel() {
         @Override public int end() { return move == null ? 0 : move.end; }
@@ -79,6 +87,7 @@ public final class ChapterFilm {
         if (!waits && standing && !MomentFilm.waits(REEL)) { standing = false; return; }
         standing = waits;
         said = false;
+        steady = settling = 0;
         chapter = c;
         move = c.move(payload.count());
         where = mc.level;
@@ -98,9 +107,17 @@ public final class ChapterFilm {
         standing = false;
     }
 
-    /** The world has loaded round you: say so, once. */
+    @SubscribeEvent public static void frame(RenderFrameEvent.Pre event) {
+        if (!standing || said) return;
+        long now = net.minecraft.Util.getMillis();
+        steady = now - frameAt > LATE || Minecraft.getInstance().screen instanceof ReceivingLevelScreen ? 0 : steady + 1;
+        frameAt = now;
+    }
+
+    /** The world has loaded round you, and the picture has settled: say so, once. */
     @SubscribeEvent public static void loaded(ClientTickEvent.Post event) {
         if (!standing || said || !MomentFilm.waits(REEL) || Minecraft.getInstance().screen instanceof ReceivingLevelScreen) return;
+        if (steady < STEADY && ++settling < SETTLE) return;
         said = true;
         PacketDistributor.sendToServer(FilmReadyPayload.INSTANCE);
     }

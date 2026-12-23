@@ -147,12 +147,16 @@ public final class FilmPerf {
             if (Boolean.getBoolean("heroes.check.rain")) world.setWeatherParameters(0, 1_000_000, true, false);
         });
         if (age == 140) mc.options.hideGui = false;
+        // The first recording rewrites a few of Java's own classes, and what was compiled with them runs slowly again for seconds: not in a film.
+        if (age == 160 && !Boolean.getBoolean("heroes.check.nojfr")) try (var first = new jdk.jfr.Recording(jdk.jfr.Configuration.getConfiguration("profile"))) { first.start(); }
+        catch (Exception e) { System.out.println("FILM_PERF no recording: " + e); }
         if (age == 400) next(mc);
         if (at < 0) return;
         if (age % 2 == 0) server(p -> { ticks = Cutscenes.ticks(p); showing = Cutscenes.showing(p); });
         since++;
         Cutscene now = SCENES.get(at);
-        boolean on = CutscenePreview.filming(now);
+        // A chapter's title stands by in the dark until everyone has loaded: that is no part of the film.
+        boolean on = CutscenePreview.filming(now) && (now != Cutscene.CHAPTER_THREE && now != Cutscene.CHAPTER_FOUR || com.jayptucker.heroesevolved.client.effects.ChapterFilm.t(0) > 0);
         if (on && !seen) { seen = true; begin(); }
         if (!on && rolling && ++offFor > 5) end(now, PEOPLE.get(at));
         if (on) offFor = 0;
@@ -265,6 +269,8 @@ public final class FilmPerf {
             film.enable("jdk.ExecutionSample").withPeriod(java.time.Duration.ofMillis(10));
             film.start();
         } catch (Exception e) { System.out.println("FILM_PERF no recording: " + e); film = null; }
+        // (Starting the recording took a moment that is no part of the film.)
+        began = last = System.nanoTime();
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST) public static void pre(RenderFrameEvent.Pre event) {
