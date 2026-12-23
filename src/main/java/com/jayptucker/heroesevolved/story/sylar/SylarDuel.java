@@ -338,7 +338,7 @@ public final class SylarDuel {
         else if (d < 5) sylar.getNavigation().stop();
     }
 
-    /** Between moves in the second phase he goes up out of reach for a few seconds: guns, throws and fliers answer. */
+    /** Between moves in the second phase he goes up out of reach for a few seconds: arrows, throws and fliers answer (no bullet does: SylarProjectiles). */
     private static void tickHover(Fight f) {
         SylarEntity sylar = f.sylar;
         if (f.hover <= 0) { if (sylar.is(SylarEntity.HOVERING)) sylar.hovering(false); return; }

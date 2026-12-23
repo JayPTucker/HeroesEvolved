@@ -39,8 +39,9 @@ import java.util.List;
 /**
  * What the fall into the new world burns (docs/the-new-world.md, "What you kept"; the user, December 21 and 22, 2026):
  * half the armor they wear, two pieces of four, comes off them piece by piece in the sky, lowest first, what stays on is
- * all but worn out ({@link #wear}), and when they strike most of the stacks they carried, baubles
- * and backpacks with them, are {@code Ash}. The one-of-a-kind things of the story never burn ({@link Inrush#tearable}).
+ * all but worn out ({@link #wear}). Nothing else they carry burns (the user, December 23, 2026) but a radio, which never
+ * comes through; a server can have a share of the stacks they carried, baubles and backpacks with them, be {@code Ash}
+ * when they strike. The one-of-a-kind things of the story never burn ({@link Inrush#tearable}).
  * Everything burned is kept with the record of their crossing, so the console's undo gives it back ({@link #restore}).
  * How much burns is the server's to set ({@code newWorldBurnsArmor}, {@code newWorldArmorPercent}, {@code newWorldArmorLeft},
  * {@code newWorldAshPercent}).
@@ -58,8 +59,8 @@ public final class Burning {
     private final int[] lit = {-1, -1, -1, -1, -1};
     /** Which of the worn parts burn. */
     private final boolean[] burns = new boolean[WORN.length];
-    /** Whether any armor burned, whether any stayed on, and how many stacks burned (the narrator's line). */
-    boolean armor, worn;
+    /** Whether any armor burned, whether any stayed on, whether a radio did, and how many other stacks (the narrator's line). */
+    boolean armor, worn, radio;
     int stacks;
 
     Burning(ServerPlayer player, boolean show) {
@@ -79,7 +80,7 @@ public final class Burning {
     boolean burns(int i) { return burns[i]; }
 
     static boolean burnsArmor() { return HeroesEvolvedConfig.COMMON.newWorldBurnsArmor.get(); }
-    /** How much of what is carried or stored turns to ash, 0 to 1 (the chests of a build that falls too: builds/Stores). */
+    /** How much of what is carried turns to ash, 0 to 1 (the chests of a build that falls have their own share: builds/Stores). */
     public static double share() { return HeroesEvolvedConfig.COMMON.newWorldAshPercent.get() / 100.0; }
 
     /** One tick of the fall, {@code height} over where they will strike. */
@@ -134,7 +135,7 @@ public final class Burning {
         player.closeContainer();
         ash(player, player.getRandom());
         player.inventoryMenu.broadcastChanges();
-        HeroesEvolved.LOGGER.info("The fall burns {}'s armor ({}; some left on, worn out: {}) and {} of their stacks", player.getGameProfile().getName(), armor, worn, stacks);
+        HeroesEvolved.LOGGER.info("The fall burns {}'s armor ({}; some left on, worn out: {}), {} of their stacks and any radio ({})", player.getGameProfile().getName(), armor, worn, stacks, radio);
     }
 
     /**
@@ -216,7 +217,6 @@ public final class Burning {
 
     /** One of the things they carried is ash; a bauble is noted in {@code burned}. */
     private void burn(ServerPlayer p, Carried c, List<Integer> burned) {
-        stacks++;
         if (c.slot >= 0) {
             ItemStack was = p.getInventory().getItem(c.slot);
             keep("pack", c.slot, was);
@@ -227,7 +227,6 @@ public final class Burning {
     /** Turns {@link #share} of the stacks they carry to ash, picked at random over the pack and the baubles together; every radio among them always. */
     private void ash(ServerPlayer p, RandomSource random) {
         double share = share();
-        if (share <= 0) return;
         List<Carried> all = new ArrayList<>();
         for (int slot : carried(p)) all.add(new Carried(slot, -1));
         ListTag worn = WornGear.take(p, p.registryAccess()), kept = new ListTag();
@@ -239,12 +238,13 @@ public final class Burning {
         for (Carried c : List.copyOf(all)) if (EmergencyBand.isRadio(c.slot >= 0 ? p.getInventory().getItem(c.slot) : ItemStack.parseOptional(p.registryAccess(), worn.getCompound(c.bauble).getCompound("Item")))) {
             all.remove(c);
             burn(p, c, burned);
+            radio = true;
             burn--;
         }
-        for (int n = 0; n < burn; n++) burn(p, all.remove(random.nextInt(all.size())), burned);
+        for (int n = 0; n < burn; n++, stacks++) burn(p, all.remove(random.nextInt(all.size())), burned);
         for (Carried c : all) {   // nor one in a bag that does
-            if (c.bauble >= 0) radios(worn.getCompound(c.bauble));
-            else if (p.getInventory().getItem(c.slot).save(p.registryAccess()) instanceof CompoundTag t && radios(t)) p.getInventory().setItem(c.slot, ItemStack.parseOptional(p.registryAccess(), t));
+            if (c.bauble >= 0) radio |= radios(worn.getCompound(c.bauble));
+            else p.getInventory().setItem(c.slot, bag(p.getInventory().getItem(c.slot)));
         }
         for (int i = 0; i < worn.size(); i++) {
             if (!burned.contains(i)) { kept.add(worn.getCompound(i)); continue; }
@@ -258,11 +258,20 @@ public final class Burning {
     /** What a stack of {@code count} leaves. */
     public static ItemStack ash(int count) { return new ItemStack(ModItems.ASH.get(), Math.clamp(count, 1, ModItems.ASH.get().getDefaultMaxStackSize())); }
 
-    /** Something they threw off in the sky burns as well. */
+    /** {@code stack} without the radios anywhere in it. */
+    private ItemStack bag(ItemStack stack) {
+        if (!(stack.save(player.registryAccess()) instanceof CompoundTag t) || !radios(t)) return stack;
+        radio = true;
+        return ItemStack.parseOptional(player.registryAccess(), t);
+    }
+
+    /** Something they threw off in the sky burns as well, where what they carry does; a radio always. */
     ItemStack thrown(ItemStack stack) {
-        if (show || share() <= 0 || !Inrush.tearable(stack) || stack.is(ModItems.ASH.get())) return stack;
+        if (show || !Inrush.tearable(stack) || stack.is(ModItems.ASH.get())) return stack;
+        boolean old = EmergencyBand.isRadio(stack);
+        if (share() <= 0 && !old) return bag(stack);
         keep("thrown", 0, stack);
-        stacks++;
+        if (old) radio = true; else stacks++;
         return ash(stack.getCount());
     }
 

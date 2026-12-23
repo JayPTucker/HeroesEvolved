@@ -68,6 +68,7 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue newWorldArmorPercent;
         public final ModConfigSpec.IntValue newWorldArmorLeft;
         public final ModConfigSpec.IntValue newWorldAshPercent;
+        public final ModConfigSpec.IntValue newWorldChestAshPercent;
         /** Whether each of the story's cutscenes plays when the story comes to it (cutscene/CutsceneSettings). */
         public final java.util.Map<com.jayptucker.heroesevolved.cutscene.Cutscene, ModConfigSpec.BooleanValue> cutscenes =
                 new java.util.EnumMap<>(com.jayptucker.heroesevolved.cutscene.Cutscene.class);
@@ -478,11 +479,14 @@ public final class HeroesEvolvedConfig {
             newWorldArmorLeft = builder
                     .comment("The most durability (and charge, if it runs on any) a piece that stays on has left, in percent of a whole one's.")
                     .defineInRange("armorLeftPercent", 5, 0, 100);
+            // Both were ashPercent (80) until December 23, 2026; renamed so existing configs take the new defaults.
             newWorldAshPercent = builder
                     .comment("How many of the stacks someone carries (baubles and backpacks too) are ash when they strike the new world,",
-                            "in percent, picked at random. The same share of what is in the chests of a build that comes down after them",
-                            "(docs/falling-builds.md). The story's one-of-a-kind things never burn. 0 burns nothing.")
-                    .defineInRange("ashPercent", 80, 0, 100);
+                            "in percent, picked at random. The story's one-of-a-kind things never burn; an old radio always does.")
+                    .defineInRange("packAshPercent", 0, 0, 100);
+            newWorldChestAshPercent = builder
+                    .comment("The same for what is in the chests of a build that comes down after them (docs/falling-builds.md).")
+                    .defineInRange("chestAshPercent", 50, 0, 100);
             builder.pop();
 
             builder.push("cutscenes");

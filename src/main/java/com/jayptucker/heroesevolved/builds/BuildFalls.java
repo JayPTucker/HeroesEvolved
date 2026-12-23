@@ -105,7 +105,7 @@ public final class BuildFalls {
 
         String key() { return "build_fall:" + id; }
         /** How far round its middle its wreck may lie. */
-        int round() { return Math.max(copy.sx, copy.sz) / 2 + 24; }
+        int round() { return Wreck.round(copy); }
         /** How much of a great meteor's crater it digs. */
         float strike() { return Mth.clamp(Math.max(copy.sx, copy.sz) * .3F + 2, 6, 11) / MeteorGeometry.crater(true); }
     }
@@ -374,8 +374,8 @@ public final class BuildFalls {
             say(f.owner, Component.translatable("newworld.heroesevolved.build.down" + (f.wreck.inside.stacks() > 0 ? ".chests" : ""), way(f.owner.position(), f.land),
                     Math.max(10, (int) Math.round(f.owner.position().subtract(f.land).horizontalDistance() / 10) * 10)));
         }
-        HeroesEvolved.LOGGER.info("{} of the {} blocks that could have come of {} are left, at {}; in its {} chests and the like, {} of {} stacks are ash", f.wreck.came(), f.wreck.could,
-                f.build == null ? "a build (a test)" : f.build.name, at.toShortString(), f.stores.size(), f.wreck.inside.ash(), f.wreck.inside.stacks());
+        HeroesEvolved.LOGGER.info("{} blocks of {} are left, of {} that could have come and {} in all, at {}; in its {} chests and the like, {} of {} stacks are ash", f.wreck.came(),
+                f.build == null ? "a build (a test)" : f.build.name, f.wreck.could, f.copy.blocks(), at.toShortString(), f.stores.size(), f.wreck.inside.ash(), f.wreck.inside.stacks());
     }
 
     /** Which way the block holding up {@code s} is. */
@@ -436,6 +436,8 @@ public final class BuildFalls {
 
     /** The last fall begun (tests, previews). */
     static @Nullable Fall last() { return last; }
+    /** The newest on its way, whether or not it is in the sky yet (tests). */
+    static Fall newest() { return FALLS.getLast(); }
     static boolean down(Fall f) { return f.stage == Stage.DONE; }
     /** Tests: {@code p}'s next may come now. */
     static void hurry(ServerPlayer p) { WHEN.put(p.getUUID(), -1000L); }

@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.builds;
 
-import com.jayptucker.heroesevolved.newworld.Burning;
 import com.jayptucker.heroesevolved.newworld.NewWorldGen;
+import it.unimi.dsi.fastutil.longs.LongHeapPriorityQueue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -41,10 +41,16 @@ import java.util.Set;
  * own, with what was in it burned ({@link Stores}). {@link BuildFalls} sets it down.
  */
 public final class Wreck {
-    /** Of what could come, how much does; and how much of that is in the big piece. */
-    public static final float SHARE = 1 / 3F, WHOLE = .75F;
-    /** The most blocks of the big piece, and of everything round it. */
-    static final int MOST_BIG = 8000, MOST_ROUND = 3000;
+    /**
+     * How much of a build comes, counted against every block of it, those that never can too: enough over the half that must
+     * survive (the user, December 23, 2026) that half is still itself with the charred ones left out. And how much of that
+     * is in the big piece.
+     */
+    public static final float SHARE = .6F, WHOLE = .75F;
+    /** The most blocks round the big piece: a bigger build keeps more of itself whole instead. */
+    static final int MOST_ROUND = 3000;
+    /** At most this many parts that never touched each other make up the big piece. */
+    static final int MOST_PARTS = 40;
     /** At most this many small pieces are kept for the signs, banners, heads and chests that aren't in the big one (chests past it lie loose). */
     static final int MOST_KEEPSAKES = 24;
 
@@ -69,11 +75,17 @@ public final class Wreck {
     /** What is left in its chests. */
     public Stores.Left inside = new Stores.Left(0, 0);
 
+    /** How many of a build's {@code blocks} come, if {@code could} of them can: what can't is part of what is lost. */
+    static int coming(int blocks, int could) { return Math.min(could, (int) Math.ceil(blocks * SHARE)); }
+
     /** How many blocks came. */
     public int came() { return big.size() + small.stream().mapToInt(p -> p.cells.size()).sum() + loose.size(); }
 
     /** @param heading which way it was going as it struck (radians, x then z) */
     public static Wreck of(BuildCopy copy, NewWorldGen.Rules rules, long seed, double heading) { return new Breaking(copy, rules, seed, heading).wreck; }
+
+    /** How far from its middle a build's wreck may lie. */
+    static int round(BuildCopy copy) { return Math.max(copy.sx, copy.sz) / 2 + 24; }
 
     // ------------------------------------------------------------------
 
@@ -103,16 +115,16 @@ public final class Wreck {
             if (wreck.could == 0) return;
             filler();
             heart();
-            int coming = Math.round(wreck.could * SHARE);
-            choose(Math.min(MOST_BIG, Math.max(1, Math.round(coming * WHOLE))));
+            int coming = coming(copy.blocks(), wreck.could);
+            choose(Math.max(1, coming - Math.min(MOST_ROUND, Math.round(coming * (1 - WHOLE)))));
             settle();
-            int round = Math.min(MOST_ROUND, Math.max(0, coming - big.cardinality()));
+            int round = Math.max(0, coming - big.cardinality());
             keepsakes();
             pieces(round);
             // (A house full of beds and signs spends it all on those: some of it is always strewn.)
             strew(Math.max(Math.round(round * .3F), round - inPieces()));
             chests();
-            wreck.inside = Stores.burn(stores, Burning.share(), rules, random);
+            wreck.inside = Stores.burn(stores, Stores.share(), rules, random);
         }
 
         int inPieces() { return wreck.small.stream().mapToInt(p -> p.cells.size()).sum(); }
@@ -157,37 +169,49 @@ public final class Wreck {
             return Math.sqrt(dx * dx + dy * dy + dz * dz) + 5 * Salvage.noise(x / 3.0, y / 3.0, z / 3.0, seed) + 1.2 * Salvage.noise(x, y, z, seed + 7);
         }
 
-        /** The big piece: what lies nearest the heart, and of that only what still holds together. */
+        /**
+         * The big piece: what lies nearest the heart and hangs together with it. If that is all there is of it (a box with
+         * several houses in it), the next nearest comes too, as a part of its own.
+         */
         void choose(int most) {
+            int[] far = new int[copy.size()];
             long[] order = new long[wreck.could];
             int n = 0;
-            for (int i = left.nextSetBit(0); i >= 0; i = left.nextSetBit(i + 1)) order[n++] = Math.round(far(copy.x(i), copy.y(i), copy.z(i)) * 1000) << 32 | i;
-            Arrays.sort(order);
-            BitSet in = new BitSet();
-            double edge = 0;
-            for (int k = 0; k < Math.min(most, n); k++) { in.set((int) order[k]); edge = (order[k] >> 32) / 1000.0; }
-            // (Things that stand on each other come together: both halves of a door or a bed.)
-            for (int i = in.nextSetBit(0); i >= 0; i = in.nextSetBit(i + 1)) { int other = other(i); if (other >= 0 && left.get(other)) in.set(other); }
-            BitSet seen = new BitSet();
-            for (int i = in.nextSetBit(0); i >= 0; i = in.nextSetBit(i + 1)) {
-                if (seen.get(i)) continue;
-                BitSet part = new BitSet();
-                ArrayDeque<Integer> queue = new ArrayDeque<>(List.of(i));
-                seen.set(i);
-                while (!queue.isEmpty()) {
-                    int at = queue.poll(), x = copy.x(at), y = copy.y(at), z = copy.z(at);
-                    part.set(at);
-                    for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
-                        if (!copy.in(x + dx, y + dy, z + dz)) continue;
-                        int by = copy.index(x + dx, y + dy, z + dz);
-                        if (in.get(by) && !seen.get(by)) { seen.set(by); queue.add(by); }
-                    }
-                }
-                if (part.cardinality() > big.cardinality()) { big.clear(); big.or(part); }
+            for (int i = left.nextSetBit(0); i >= 0; i = left.nextSetBit(i + 1)) {
+                far[i] = (int) Math.round(far(copy.x(i), copy.y(i), copy.z(i)) * 1000);
+                order[n++] = (long) far[i] << 32 | i;
             }
+            Arrays.sort(order);
+            BitSet seen = new BitSet();
+            LongHeapPriorityQueue next = new LongHeapPriorityQueue();
+            int furthest = 0;
+            for (int count = 0, k = 0; count < most; count++) {
+                if (next.isEmpty()) {
+                    while (k < n && seen.get((int) order[k])) k++;
+                    if (k == n || parts.size() == MOST_PARTS) break;
+                    next.enqueue(order[k]);
+                    seen.set((int) order[k]);
+                    parts.add(new BitSet());
+                }
+                int at = (int) next.dequeueLong(), x = copy.x(at), y = copy.y(at), z = copy.z(at);
+                parts.getLast().set(at);
+                furthest = Math.max(furthest, far[at]);
+                for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
+                    if (!copy.in(x + dx, y + dy, z + dz)) continue;
+                    int by = copy.index(x + dx, y + dy, z + dz);
+                    if (!left.get(by) || seen.get(by)) continue;
+                    seen.set(by);
+                    next.enqueue((long) far[by] << 32 | by);
+                }
+            }
+            // (Things that stand on each other come together: both halves of a door or a bed.)
+            for (BitSet part : parts) for (int i = part.nextSetBit(0); i >= 0; i = part.nextSetBit(i + 1)) { int other = other(i); if (other >= 0 && left.get(other)) part.set(other); }
+            for (BitSet part : parts) big.or(part);
             left.andNot(big);
-            this.edge = edge;
+            edge = furthest / 1000.0;
         }
+        /** What the big piece is made of: one part, or several that never touched each other. */
+        final List<BitSet> parts = new ArrayList<>();
         double edge;
 
         /** What is written on {@code i} or kept in it, to come with it: a copy of its own. */
@@ -216,10 +240,13 @@ public final class Wreck {
         /** The big piece as it lies: its foot on the ground, and its far end broken off, dropped and slid out by a block or two. */
         void settle() {
             int x0 = 64, x1 = 0, z0 = 64, z1 = 0, foot = 64;
+            BitSet over = new BitSet();
             for (int i = big.nextSetBit(0); i >= 0; i = big.nextSetBit(i + 1)) {
                 x0 = Math.min(x0, copy.x(i)); x1 = Math.max(x1, copy.x(i)); z0 = Math.min(z0, copy.z(i)); z1 = Math.max(z1, copy.z(i));
-                foot = Math.min(foot, copy.y(i));
+                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (copy.in(copy.x(i) + dx, 0, copy.z(i) + dz)) over.set(copy.index(copy.x(i) + dx, 0, copy.z(i) + dz));
             }
+            int[] fell = drop();
+            for (int i = parts.getFirst().nextSetBit(0); i >= 0; i = parts.getFirst().nextSetBit(i + 1)) foot = Math.min(foot, copy.y(i));
             int mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
             wreck.reach = Math.max(1, Math.max(x1 - x0, z1 - z0) / 2 + 1);
             // It breaks across its longer side, at the end the heart isn't at.
@@ -233,15 +260,46 @@ public final class Wreck {
                 // The break itself wanders by a block.
                 end += Salvage.noise(x / 2.0, 0, z / 2.0, seed + 3) > .5 ? 1 : 0;
                 int down = end < second ? 2 : end < cut && cut <= length ? 1 : 0, out = down == 2 ? 1 : 0;
-                for (int y = foot; y < copy.sy; y++) {
+                for (int y = 0; y < copy.sy; y++) {
                     int i = copy.index(x, y, z);
                     BlockPos at = new BlockPos(x - mx + (along ? high ? out : -out : 0), y - foot - down, z - mz + (along ? 0 : high ? out : -out));
-                    if (big.get(i)) { if (taken.add(at)) wreck.big.add(new Cell(at, charred(i, big), data(i))); }
-                    else if (y < foot + 12 && !copy.built(i) && !copy.ground.get(i) && far(x, y, z) < edge && y > foot) wreck.rooms.add(at);
+                    if (big.get(i)) { at = at.below(fell[part(i)]); if (taken.add(at)) wreck.big.add(new Cell(at, charred(i, big), data(i))); }
+                    else if (y > foot && y < foot + 12 && over.get(copy.index(x, 0, z)) && !copy.built(i) && !copy.ground.get(i) && far(x, y, z) < edge) wreck.rooms.add(at);
                 }
             }
             wreck.rooms.removeIf(taken::contains);
             wreck.big.sort(Comparator.comparingInt(c -> c.at.getY()));
+        }
+
+        int part(int i) { for (int k = 0; k < parts.size(); k++) if (parts.get(k).get(i)) return k; return 0; }
+
+        /** How far down each part comes to rest beside the first: to its foot, or onto whatever of the others is under it. */
+        int[] drop() {
+            int[] fell = new int[parts.size()];
+            if (fell.length == 1) return fell;
+            int foot = foot(parts.getFirst());
+            BitSet lies = new BitSet();
+            lies.or(parts.getFirst());
+            for (int k = 1; k < fell.length; k++) {
+                BitSet part = parts.get(k);
+                int d = Math.max(0, foot(part) - foot);
+                while (d > 0 && !clear(part, d, lies)) d--;
+                fell[k] = d;
+                for (int i = part.nextSetBit(0); i >= 0; i = part.nextSetBit(i + 1)) if (copy.y(i) >= d) lies.set(i - d);
+            }
+            return fell;
+        }
+
+        int foot(BitSet part) {
+            int foot = 64;
+            for (int i = part.nextSetBit(0); i >= 0; i = part.nextSetBit(i + 1)) foot = Math.min(foot, copy.y(i));
+            return foot;
+        }
+
+        /** Whether {@code part}, {@code d} lower, is clear of what lies there (a cell's index goes up by one with its height). */
+        boolean clear(BitSet part, int d, BitSet lies) {
+            for (int i = part.nextSetBit(0); i >= 0; i = part.nextSetBit(i + 1)) if (lies.get(i - d)) return false;
+            return true;
         }
 
         /** Burnt black here and there where it tore. */
@@ -288,8 +346,11 @@ public final class Wreck {
             }
         }
 
+        /** The furthest anything is thrown: no further than the ground {@link BuildFalls} looked over. */
+        double most() { return round(copy) - 2; }
+
         void loose(BlockState s, @Nullable CompoundTag data) {
-            double a = thrown(1.9), d = wreck.reach * .85 + Math.pow(random.nextDouble(), 1.7) * (wreck.reach * 1.2 + 14);
+            double a = thrown(1.9), near = wreck.reach * .85, d = near + Math.pow(random.nextDouble(), 1.7) * Math.min(wreck.reach * 1.2 + 14, most() - near);
             wreck.loose.add(new Loose(s, (int) Math.round(Math.cos(a) * d), (int) Math.round(Math.sin(a) * d), data));
         }
 
@@ -330,7 +391,7 @@ public final class Wreck {
             // Clear of the big piece and of each other, as far as a few tries find.
             int px = 0, pz = 0;
             for (int k = 0; k < 24; k++) {
-                double a = thrown(1.6), d = wreck.reach * 1.25 + 3 + far + random.nextDouble() * (wreck.reach + 9);
+                double a = thrown(1.6), near = Math.min(wreck.reach * 1.25 + 3 + far, most() - 8), d = near + random.nextDouble() * Math.min(wreck.reach + 9, most() - near);
                 px = (int) Math.round(Math.cos(a) * d); pz = (int) Math.round(Math.sin(a) * d);
                 int fx = px, fz = pz;
                 if (wreck.small.stream().noneMatch(p -> Math.abs(p.x - fx) < 6 && Math.abs(p.z - fz) < 6)) break;

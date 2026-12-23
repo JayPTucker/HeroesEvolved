@@ -49,6 +49,8 @@ public final class Dampening {
     private static final Set<LivingEntity> MARKED = Collections.newSetFromMap(new WeakHashMap<>());
     /** Who fired the round each marked body carries, for the credit when it ends something (a meltdown). */
     private static final Map<LivingEntity, LivingEntity> STRUCK_BY = new WeakHashMap<>();
+    /** Bodies whose effect came out of a gun, not from a power's touch ({@link #dampenedPastRounds}). */
+    private static final Set<LivingEntity> BY_ROUND = Collections.newSetFromMap(new WeakHashMap<>());
     /** Players who were inside a field last tick, to tell them once when they cross its edge. */
     private static final Set<UUID> INSIDE = new HashSet<>();
 
@@ -68,6 +70,19 @@ public final class Dampening {
     public static boolean dampened(Entity entity, @Nullable Entity except) {
         if (entity instanceof LivingEntity living && living.hasEffect(ModItems.DAMPENED)
                 && (except == null || STRUCK_BY.get(living) != except)) return true;
+        return hushed(entity);
+    }
+
+    /**
+     * The same, leaving out a round out of a gun: what is asked of a power no gun can switch off (Sylar stopping bullets,
+     * {@code story/sylar/SylarProjectiles}). A field, or a power that silences by touch, still counts.
+     */
+    public static boolean dampenedPastRounds(Entity entity) {
+        return entity instanceof LivingEntity living && struck(living) && !BY_ROUND.contains(living) || hushed(entity);
+    }
+
+    /** Every quiet that isn't the {@link ModItems#DAMPENED} effect: something round them, or done to them, that lasts by itself. */
+    private static boolean hushed(Entity entity) {
         // A Suppressor's quiet is a dampening field that walks (a convoy's prisoner, a gifted mob near a raid).
         if (com.jayptucker.heroesevolved.company.SuppressorField.suppresses(entity)) return true;
         // The Shanti strain at its worst: the power won't answer until the cure.
@@ -139,7 +154,11 @@ public final class Dampening {
         SetPiecePayload.send(level, Piece.DAMPENER_HIT, at, target.getBoundingBox().getCenter(), target.getBbHeight(), target);
         level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.9F, 1.7F);
         level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);
-        return quiet(attacker, target, ticks);
+        // (A round on a body some power has already silenced leaves that quiet the power's.)
+        boolean round = !struck(target) || BY_ROUND.contains(target);
+        ticks = quiet(attacker, target, ticks);
+        if (round && ticks > 0) BY_ROUND.add(target);
+        return ticks;
     }
 
     /**
@@ -152,6 +171,7 @@ public final class Dampening {
         boolean fresh = !struck(target);
         target.addEffect(new MobEffectInstance(ModItems.DAMPENED, ticks, 0, false, false, true), attacker);
         MARKED.add(target);
+        BY_ROUND.remove(target);
         if (attacker != null) STRUCK_BY.put(target, attacker); else STRUCK_BY.remove(target);
         mark(level, target);
         if (target instanceof ServerPlayer player) {
@@ -179,7 +199,7 @@ public final class Dampening {
         if (!MARKED.isEmpty()) {
             for (LivingEntity target : List.copyOf(MARKED)) {
                 if (target.getServer() != server) continue;
-                if (target.isRemoved() || !target.isAlive() || !struck(target)) { MARKED.remove(target); STRUCK_BY.remove(target); continue; }
+                if (target.isRemoved() || !target.isAlive() || !struck(target)) { MARKED.remove(target); STRUCK_BY.remove(target); BY_ROUND.remove(target); continue; }
                 if (target.level() instanceof ServerLevel level && target.tickCount % DampenerGeometry.MARK_RESEND == 0) mark(level, target);
             }
         }
@@ -207,6 +227,7 @@ public final class Dampening {
         FIELDS.clear();
         MARKED.clear();
         STRUCK_BY.clear();
+        BY_ROUND.clear();
         INSIDE.clear();
     }
 

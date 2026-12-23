@@ -139,7 +139,7 @@ public final class DriftPreview {
                 for (int i = 0; i < 36; i++) { var s = p.getInventory().getItem(i); if (s.is(com.jayptucker.heroesevolved.registry.ModItems.ASH.get())) ash++; else if (!s.isEmpty()) left++; }
                 int worn = 0, sound = 0;
                 for (ItemStack on : p.getArmorSlots()) if (!on.isEmpty()) { worn++; if (on.getMaxDamage() - on.getDamageValue() > on.getMaxDamage() * .06) sound++; }
-                PreviewQuiet.check("DRIFT_BURNT", ash == 19 && left == 6 && worn == 2 && sound == 0, "of 24 stacks " + ash + " are ash, " + left + " left with the sword; " + worn + " of 4 pieces of armor still on, " + sound + " of them sound");
+                PreviewQuiet.check("DRIFT_BURNT", ash == 0 && left == 25 && worn == 2 && sound == 0, "of 24 stacks " + ash + " are ash, " + left + " left with the sword; " + worn + " of 4 pieces of armor still on, " + sound + " of them sound");
             });
         }
         // The struck sun over all of it.

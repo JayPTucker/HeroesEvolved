@@ -143,7 +143,7 @@ public final class SylarCollectionGameTests {
      * Opens the Collection with {@code holder}'s ticket (as if the End were won, which the ticket waits for) and returns its
      * Sylar, kept still and with no move of his own.
      */
-    private static SylarEntity open(GameTestHelper helper, ServerPlayer holder) {
+    static SylarEntity open(GameTestHelper helper, ServerPlayer holder) {
         helper.assertTrue(CollectionArena.level(holder.getServer()) != null, "The Collection's dimension must load from the datapack");
         var end = com.jayptucker.heroesevolved.endgame.EndData.get(holder.getServer());
         boolean won = end.completed;
@@ -157,7 +157,7 @@ public final class SylarCollectionGameTests {
     }
 
     /** Every corner of the hall is ticking (a freshly forced pocket chunk hides its players for a few seconds). */
-    private static boolean ready(SylarEntity sylar) {
+    static boolean ready(SylarEntity sylar) {
         ServerLevel hall = (ServerLevel) sylar.level();
         BlockPos o = SylarGeometry.ORIGIN;
         for (int dx = -22; dx <= 22; dx += 22) for (int dz = -22; dz <= 22; dz += 22)
@@ -171,7 +171,7 @@ public final class SylarCollectionGameTests {
      * ticking, and whether his hall had been reset under it (another hall test's reset discards him and removes every
      * live player, whose tickets may be what keeps the corners ticking), say which.
      */
-    private static String unready(SylarEntity sylar) {
+    static String unready(SylarEntity sylar) {
         ServerLevel hall = (ServerLevel) sylar.level();
         BlockPos o = SylarGeometry.ORIGIN;
         java.util.List<String> dark = new java.util.ArrayList<>();

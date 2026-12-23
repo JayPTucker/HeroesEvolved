@@ -219,6 +219,9 @@ right. Kept: the stages, the knots and locks, the fall, the reveal, and everythi
 - **A caught shot is the same shot.** The Catch keeps the bullet, arrow or trident and sends it back, so every power that
   turns shots still turns it, and an arrow can be picked up again (`InheritanceGifts.strikes`, `lands`, `spent`). What
   he can't catch is the tag `sylar_cannot_catch`. A lane does its own damage, never the gun's.
+- **Sylar stops every bullet in every fight, dampener rounds too** (the user's rule, December 23, 2026). His openings are the only
+  way in: `SylarProjectiles.ready` (duel, Collection, frozen city) and `InheritanceGifts.open` (the End). A new fight or
+  state of his answers one of those two; powers, blades, arrows and explosions stay the way to hurt him.
 - **What he took from people is a gift; the Dragon is not.** A move's `gift` flag is what an Ability Dampener switches off.
 - **Dying in the End costs a life and no belongings.** They wake at the refuge with everything; falling off the island is
   not a death (`EndBattle.rescue`).

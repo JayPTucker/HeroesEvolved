@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldGameTests;
 import com.jayptucker.heroesevolved.newworld.NewWorldGen;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
+import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
@@ -159,7 +160,7 @@ public final class BuildGameTests {
         Wreck heap = Wreck.of(full, NewWorldGen.Rules.NONE, 1, 1);
         HeroesEvolved.LOGGER.info("BUILDS copied {} cells the same; a box 64 a side takes {} ms; 1,000 full barrels {} ms, their wreck {} ms, {} of {} stacks ash", same, took[2] / 100_000 / 10F,
                 copied / 1_000_000, (System.nanoTime() - from) / 1_000_000, heap.inside.ash(), heap.inside.stacks());
-        h.assertTrue(heap.inside.stacks() == 27_000 && heap.inside.ash() == 21_600, "Every barrel of a storage room comes: " + heap.inside);
+        h.assertTrue(heap.inside.stacks() == 27_000 && heap.inside.ash() == 13_500, "Every barrel of a storage room comes: " + heap.inside);
         h.succeed();
     }
 
@@ -205,9 +206,9 @@ public final class BuildGameTests {
         h.succeed();
     }
 
-    /** Every kind of town building breaks as it should: a third of what could come, most of it one piece, and nothing that mustn't. */
+    /** Every kind of town building breaks as it should: a little over half of it comes, most of that one piece, and nothing that mustn't. */
     @GameTest(template = "rewind_empty", batch = "builds_wreck", timeoutTicks = 400)
-    public static void aThirdOfEveryTownBuildingComesThroughInPieces(GameTestHelper h) {
+    public static void overHalfOfEveryTownBuildingComesThroughInPieces(GameTestHelper h) {
         clean(h);
         List<String> wrong = new java.util.ArrayList<>();
         for (String name : TOWN) {
@@ -216,13 +217,13 @@ public final class BuildGameTests {
             Salvage.Count count = Salvage.count(copy, NewWorldGen.Rules.NONE);
             for (long seed = 1; seed <= 3; seed++) {
                 Wreck w = Wreck.of(copy, NewWorldGen.Rules.NONE, seed, 1);
-                float share = w.came() / (float) w.could;
+                float share = w.came() / (float) copy.blocks();
                 int whole = connected(w), kept = keepsakes(w), had = 0;
                 for (int i = 0; i < copy.size(); i++) if (copy.built(i) && Salvage.fate(copy.state(i), NewWorldGen.Rules.NONE) == Salvage.Fate.KEPT) had++;
-                if (seed == 1) HeroesEvolved.LOGGER.info("BUILDS {}: {} | came {} of {} ({}%), big {} (reach {}), small {}, loose {}, kept {} of {}", name, count.words(), w.came(), w.could,
+                if (seed == 1) HeroesEvolved.LOGGER.info("BUILDS {}: {} | came {} of {} that could ({}% of it all), big {} (reach {}), small {}, loose {}, kept {} of {}", name, count.words(), w.came(), w.could,
                         Math.round(share * 100), w.big.size(), w.reach, w.small.size(), w.loose.size(), kept, had);
                 String at = name + " (" + seed + "): ";
-                if (share <= .26F || share >= .45F) wrong.add(at + "about a third comes, not " + share);
+                if (share < .57F || share > .7F) wrong.add(at + "a little over half comes, not " + share);
                 if (w.big.size() < w.came() * .4F || whole < w.big.size() * .85F) wrong.add(at + "one big piece holds together (" + whole + " of " + w.big.size() + " joined, of " + w.came() + ")");
                 if (w.small.size() < 2 || w.loose.isEmpty()) wrong.add(at + "pieces and loose blocks lie round it: " + w.small.size() + " and " + w.loose.size());
                 if (kept != had) wrong.add(at + "every sign, bed, banner and head comes: " + kept + " of " + had);
@@ -288,6 +289,7 @@ public final class BuildGameTests {
         left.setItem(5, new ItemStack(ModItems.HIRO_SWORD.get()));
         right.setItem(0, new ItemStack(gun()));
         right.setItem(1, iron(iron++));
+        right.setItem(2, EmergencyBand.radio());
         s.level.setBlock(two.west(), Blocks.FURNACE.defaultBlockState(), 2);
         ((Container) s.level.getBlockEntity(two.west())).setItem(1, iron(iron++));
         return iron;
@@ -305,33 +307,33 @@ public final class BuildGameTests {
 
     private static int count(String in, String what) { return in.split(java.util.regex.Pattern.quote(what), -1).length - 1; }
 
-    /** Every chest comes down, and 80% of all the stacks in them are ash: a left-out mod's always, a box's by what is in it, and never a relic's copy. */
+    /** Every chest comes down, and half of all the stacks in them are ash, never more: a left-out mod's and a radio always, a box's by what is in it, and never a relic's copy. */
     @GameTest(template = "rewind_empty", batch = "builds_chests", timeoutTicks = 200)
-    public static void everyChestComesWithMostOfWhatItHeldAsAsh(GameTestHelper h) {
+    public static void everyChestComesWithHalfOfWhatItHeld(GameTestHelper h) {
         clean(h);
         for (String name : List.of("houses/bungalow_brick", "shops/hotel")) {
             Stood s = stand(h.getLevel(), name, plot());
-            int iron = furnish(s), had = 0;
+            int iron = furnish(s), had = 0, all = iron + (EmergencyBand.radio().isEmpty() ? 1 : 2);
             BuildCopy copy = s.copy();
             String before = copy.save().toString();
             for (int i = 0; i < copy.size(); i++) if (copy.built(i) && Stores.is(copy.state(i))) had++;
             Salvage.Count count = Salvage.count(copy, NO_GUNS);
-            h.assertTrue(count.stores() == had && count.stacks() == iron + 1 && count.words().contains("80% of those turned to ash"), had + " stores: " + count.words());
+            h.assertTrue(count.stores() == had && count.stacks() == all && count.words().contains("50% of those turned to ash"), had + " stores: " + count.words());
             Set<String> lucky = new java.util.HashSet<>();
             for (long seed = 1; seed <= 4; seed++) {
                 Wreck w = Wreck.of(copy, NO_GUNS, seed, 1);
-                StringBuilder all = new StringBuilder();
+                StringBuilder held = new StringBuilder();
                 int[] came = new int[1];
-                java.util.function.BiConsumer<BlockState, CompoundTag> see = (b, data) -> { if (Stores.is(b)) came[0]++; if (data != null) all.append(data); };
+                java.util.function.BiConsumer<BlockState, CompoundTag> see = (b, data) -> { if (Stores.is(b)) came[0]++; if (data != null) held.append(data); };
                 w.big.forEach(c -> see.accept(c.state(), c.data()));
                 w.small.forEach(p -> p.cells().forEach(c -> see.accept(c.state(), c.data())));
                 w.loose.forEach(l -> see.accept(l.state(), l.data()));
-                String in = all.toString();
+                String in = held.toString();
                 int kept = count(in, "minecraft:iron_ingot"), ash = count(in, "heroesevolved:ash");
                 String at = name + " (" + seed + "): ";
                 h.assertTrue(came[0] == had, at + "every one comes: " + came[0] + " of " + had);
-                h.assertTrue(w.inside.stacks() == iron + 1 && ash == Math.round((iron + 1) * .8) && ash == w.inside.ash() && kept == iron + 1 - ash, at + "80% is ash: " + ash + " ash and " + kept + " iron of " + iron + " and a gun");
-                h.assertTrue(!in.contains("tacz:") && !in.contains("hiro_sword") && !in.contains("haitian_necklace") && in.contains("minecraft:shulker_box"), at + "no gun, no second relic, and the box itself comes");
+                h.assertTrue(w.inside.stacks() == all && ash == all / 2 && ash == w.inside.ash() && kept == all - ash, at + "Half is ash: " + ash + " ash and " + kept + " iron of " + iron + ", a gun and a radio");
+                h.assertTrue(!in.contains("tacz:") && !in.contains("simpleradio:") && !in.contains("hiro_sword") && !in.contains("haitian_necklace") && in.contains("minecraft:shulker_box"), at + "no gun, no radio, no second relic, and the box itself comes");
                 lucky.add(in);
             }
             h.assertTrue(lucky.size() == 4 && copy.save().toString().equals(before), "Which ones is luck, and the copy itself is as it was");
@@ -494,6 +496,106 @@ public final class BuildGameTests {
             NewWorldGameTests.clean(h);
             EndBattleGameTests.clean(h);
         });
+    }
+
+    /** Five houses on one lawn: a build that is several, with nothing but ground between them. */
+    private static Stood hamlet(ServerLevel level, BlockPos at) {
+        BlockPos min = at.offset(0, -5, 0), max = at.offset(63, 40, 63);
+        lawn(level, min, max, at.getY());
+        for (int[] o : new int[][]{{2, 2}, {34, 2}, {2, 34}, {34, 34}}) {
+            Blueprint print = Blueprint.load("town/houses/" + (o[0] == o[1] ? "porch_house_blue" : "foursquare_tan"));
+            print.place(level, at.offset(o[0], 0, o[1]), Rotation.NONE);
+        }
+        return new Stood(level, min, max);
+    }
+
+    /** A keep as big as a box may be, four floors of it, on its lawn. */
+    private static Stood keepOf(ServerLevel level, BlockPos at) {
+        BlockPos min = at.offset(0, -4, 0), max = at.offset(63, 59, 63);
+        lawn(level, min, max, at.getY());
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(4, 0, 4), at.offset(59, 55, 59))) {
+            int x = p.getX() - at.getX(), y = p.getY() - at.getY(), z = p.getZ() - at.getZ();
+            boolean wall = x < 6 || z < 6 || x > 57 || z > 57 || x == 31 || z == 31, floor = y % 9 == 0, door = y % 9 > 0 && y % 9 < 4 && (x % 14 == 9 || z % 14 == 9);
+            if (floor || wall && !door) level.setBlock(p, (floor ? Blocks.OAK_PLANKS : (x + y + z) % 5 == 0 ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        return new Stood(level, min, max);
+    }
+
+    /** A flyer's home: six floors in the air with nothing between them, no two as high. */
+    private static Stood islands(ServerLevel level, BlockPos at) {
+        BlockPos min = at.offset(0, -4, 0), max = at.offset(47, 50, 31);
+        lawn(level, min, max, at.getY());
+        for (int i = 0; i < 6; i++) for (BlockPos p : BlockPos.betweenClosed(at.offset(i % 3 * 16, 12 + i * 5, i / 3 * 16), at.offset(i % 3 * 16 + 11, 15 + i * 5, i / 3 * 16 + 11)))
+            level.setBlock(p, (p.getY() == at.getY() + 12 + i * 5 ? Blocks.QUARTZ_BLOCK : Blocks.GLASS).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        return new Stood(level, min, max);
+    }
+
+    /** Somebody's garden house: as many leaves, flowers, machines and metal blocks as walls. */
+    private static Stood garden(ServerLevel level, BlockPos at) {
+        BlockPos min = at.offset(0, -4, 0), max = at.offset(31, 16, 31);
+        lawn(level, min, max, at.getY());
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(4, 0, 4), at.offset(24, 7, 24))) {
+            int x = p.getX() - at.getX(), y = p.getY() - at.getY(), z = p.getZ() - at.getZ();
+            boolean wall = x == 4 || z == 4 || x == 24 || z == 24, floor = y == 0 || y == 7;
+            BlockState s = floor ? Blocks.SPRUCE_PLANKS.defaultBlockState() : wall ? Blocks.BRICKS.defaultBlockState()
+                    : y == 1 && x % 3 == 0 ? Blocks.ENCHANTING_TABLE.defaultBlockState() : y == 1 && z % 5 == 0 ? Blocks.IRON_BLOCK.defaultBlockState() : null;
+            if (s != null) level.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(2, 8, 2), at.offset(26, 9, 26))) level.setBlock(p, Blocks.OAK_LEAVES.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        return new Stood(level, min, max);
+    }
+
+    private static void lawn(ServerLevel level, BlockPos min, BlockPos max, int ground) {
+        for (int x = min.getX() >> 4; x <= max.getX() >> 4; x++) for (int z = min.getZ() >> 4; z <= max.getZ() >> 4; z++) level.getChunk(x, z);
+        for (BlockPos p : BlockPos.betweenClosed(min, max))
+            level.setBlock(p, (p.getY() >= ground ? Blocks.AIR : p.getY() == ground - 1 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
+    /**
+     * What stands once each has really come down in the new world: at least half of every block it had, not counting the
+     * charred ones. Only a build that is mostly what never comes keeps less, and then all of the rest of it comes.
+     */
+    @GameTest(template = "rewind_empty", batch = "builds_half", timeoutTicks = 200000)
+    public static void atLeastHalfOfEveryBuildStandsAfterTheFall(GameTestHelper h) {
+        clean(h);
+        NewWorldGameTests.clean(h);
+        ServerLevel world = NewWorld.world(h.getLevel().getServer());
+        ServerPlayer p = EndBattleGameTests.player(h, 5);
+        java.util.LinkedHashMap<String, BuildCopy> builds = new java.util.LinkedHashMap<>();
+        builds.put("a house", stand(h.getLevel(), "houses/porch_house_blue", plot()).copy());
+        builds.put("four houses", hamlet(h.getLevel(), plot()).copy());
+        builds.put("a keep", keepOf(h.getLevel(), plot()).copy());
+        builds.put("islands", islands(h.getLevel(), plot()).copy());
+        builds.put("a garden house", garden(h.getLevel(), plot()).copy());
+        java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>(builds.keySet());
+        NewWorldTestHelp.land(p, new BlockPos(300, 0, 300));
+        BuildFalls.Fall[] now = new BuildFalls.Fall[1];
+        String[] name = new String[1];
+        List<String> wrong = new java.util.ArrayList<>();
+        h.startSequence().thenWaitUntil(() -> {
+            if (now[0] == null) {
+                name[0] = todo.poll();
+                BuildFalls.drop(p, builds.get(name[0]));
+                now[0] = BuildFalls.newest();
+            }
+            h.assertTrue(BuildFalls.down(now[0]), name[0] + " is coming down");
+            BuildCopy copy = now[0].copy;
+            int stands = 0, burnt = 0;
+            Set<Block> its = copy.palette.stream().map(BlockState::getBlock).collect(java.util.stream.Collectors.toSet());
+            for (BlockPos q : now[0].set) { BlockState is = world.getBlockState(q); if (!is.isAir() && !is.is(Blocks.COARSE_DIRT) && !is.is(Blocks.GRAVEL)) { stands++; if (!its.contains(is.getBlock())) burnt++; } }
+            Wreck w = now[0].wreck;
+            HeroesEvolved.LOGGER.info("BUILDS HALF {}: {} blocks, {} could come, {} came (big {}, small {}, loose {}, reach {}), {} stand ({} charred, {} parts of ground): {}% of all of it", name[0], copy.blocks(), w.could, w.came(),
+                    w.big.size(), w.small.stream().mapToInt(s -> s.cells().size()).sum(), w.loose.size(), w.reach, stands, burnt, now[0].set.size() - stands, Math.round(stands * 1000F / copy.blocks()) / 10F);
+            if (stands - burnt < copy.blocks() * .5 && stands < w.could * .97) wrong.add(name[0] + ": " + stands + " of " + copy.blocks() + " stand, " + burnt + " of them charred");
+            for (BlockPos q : now[0].set) if (!q.closerThan(BlockPos.containing(now[0].land).atY(q.getY()), now[0].round() + 4)) { wrong.add(name[0] + ": thrown past the ground it looked over, " + q); break; }
+            now[0] = null;
+            h.assertTrue(todo.isEmpty(), "More to come");
+        }).thenExecute(() -> {
+            clean(h);
+            NewWorldGameTests.clean(h);
+            EndBattleGameTests.clean(h);
+            h.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        }).thenSucceed();
     }
 
     /** A server stopping as one strikes finishes it, so nobody finds a hole and nothing in it. */
