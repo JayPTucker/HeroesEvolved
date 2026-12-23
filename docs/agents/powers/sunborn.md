@@ -80,7 +80,7 @@ the instant the light leaves, then the recoil runs down through the back foot.
 
 Built as the design page suggested: all the names; Zenith starts on Sunshot and Flash together with the halo full; a Sun
 Lamp stops monsters spawning, two at most; Sunflight's name and details; the Evolved trial (40 enemies hit with light
-bent by a prism, a lens or a glance).
+bent by a prism, a seam or a glance).
 
 ## Not done
 

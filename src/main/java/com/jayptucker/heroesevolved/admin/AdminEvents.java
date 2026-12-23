@@ -248,9 +248,10 @@ public final class AdminEvents {
                         + " / cancel: this player's combo (no selection: every combo and open window)",
                 com.jayptucker.heroesevolved.combat.ComboCommands.status(server, target)
                         + " Play starts the combo at once with the nearest player whose power fits, on the foe the player looks"
-                        + " at (or the nearest one in reach): no stamina, window or cooldown check.",
+                        + " at (or the nearest one in reach): no stamina, window or cooldown check. An Aurora and a Sunborn"
+                        + " need no foe: they take hands and fire True Blue where the Aurora looks (it breaks blocks).",
                 player ? com.jayptucker.heroesevolved.combat.PowerCombos.running(target)
-                        : !com.jayptucker.heroesevolved.combat.PowerCombos.live().isEmpty(), player,
+                        : !com.jayptucker.heroesevolved.combat.PowerCombos.live().isEmpty() || !com.jayptucker.heroesevolved.combo.TrueBlue.live().isEmpty(), player,
                 "Play a combo", "Clear their cooldown", "Switch their combos on/off"));
         out.add(entry("timefields", "Time fields", false, (player ? "Round " + target.getName().getString() : "Select an online player")
                         + " / cancel: this player's fields (no selection: every field)",

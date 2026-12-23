@@ -40,7 +40,7 @@ public final class EvolutionTrials {
             Map.entry("matter_assembly", new Trial("Strike enemies 40 times with assembled Shards", 40)),
             Map.entry("power_absorption", new Trial("Draw 15 powers out of people and creatures", 15)),
             Map.entry("aurora", new Trial("Turn 40 hostile projectiles aside with your field", 40)),
-            Map.entry("sunborn", new Trial("Hit 40 enemies with light bent by a prism, a lens or a glance off something", 40)),
+            Map.entry("sunborn", new Trial("Hit 40 enemies with light bent by a prism, a seam or a glance off something", 40)),
             Map.entry("worldwalking", new Trial("Send 40 things through your seams: shots, foes, friends or yourself", 40)),
             Map.entry("redshift", new Trial("Beat 40 foes, shots and falls with your late light", 40)),
             Map.entry("heavyweight", new Trial("Catch 40 things with Got It: a blow, a shot, a body or a boulder", 40)),

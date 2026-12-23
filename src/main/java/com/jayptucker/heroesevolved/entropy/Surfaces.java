@@ -75,7 +75,7 @@ public final class Surfaces {
     // ---- What it may touch
 
     /** Whose it is, as far as anyone knows: theirs or a friend's, or nobody's. Never a stranger's wall. */
-    static boolean theirs(ServerPlayer p, ServerLevel level, BlockPos pos) {
+    public static boolean theirs(ServerPlayer p, ServerLevel level, BlockPos pos) {
         if (!PlayerBuilt.is(level, pos)) return true;
         if (level.getServer().isSingleplayer() && level.getServer().getPlayerCount() <= 1) return true;
         for (BlockMemory.Change change : BlockMemory.near(level, Vec3.atCenterOf(pos), .1, null)) {

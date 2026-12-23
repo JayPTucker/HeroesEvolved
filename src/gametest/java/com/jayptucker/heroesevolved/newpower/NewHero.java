@@ -179,6 +179,8 @@ public final class NewHero {
         Soaring.stop(p, false);
         Press.forget(p);
         com.jayptucker.heroesevolved.combat.Ultimates.stop(p);
+        com.jayptucker.heroesevolved.combo.TrueBlue.stop(p);
+        com.jayptucker.heroesevolved.combat.PowerCombos.resetCooldown(p);
         AuroraService.forget(p);
         SunbornService.forget(p);
         WorldwalkingService.forget(p);

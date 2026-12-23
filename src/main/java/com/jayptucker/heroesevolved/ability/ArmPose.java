@@ -512,5 +512,9 @@ public enum ArmPose {
      *  the chest (held); flat on the ground hanging on by the fingers, the legs dragged up toward it (held); down on a knee, a
      *  hand dug in (held). And the Space-Time owner's try at stopping it: turned back, a hand thrown out, then on their knees
      *  with nothing left (endgame/HaltGeometry). */
-    END_LIMP, END_CLING, END_DIG_IN, END_HALT
+    END_LIMP, END_CLING, END_DIG_IN, END_HALT,
+    /** True Blue (combo/TrueBlueMotion, client/TrueBluePoses), Aurora and Sunborn together: a hand held out to the other
+     *  (held); their inside hands clasped from the first step in until it is spent (held), with the main hand or the off
+     *  one; and thrown apart after. */
+    BLUE_OFFER, BLUE_CLASP, BLUE_CLASP_OFF, BLUE_PART, BLUE_PART_OFF
 }

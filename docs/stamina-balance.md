@@ -706,6 +706,8 @@ is paid for.
 
 Every combo costs each of its two players 20 stamina and starts one 60 s cooldown for both,
 shared by every combo. Entries: `combo_thousand_thunders`, `combo_live_water`, `combo_thermal_shock`, `combo_comet`, `combo_ice_age`, `combo_ice_storm`, `combo_avalanche`, `combo_elsewhen`, `combo_stormgate`, `combo_shatter_note`, `combo_railgun`, `combo_synapse`, `combo_endless_fall`, `combo_many_doors`, `combo_firewhirl`, `combo_eruption`, `combo_jawbreaker`, `combo_drop_hammer`, `combo_earthfall`, `combo_echo_chamber`, `combo_containment`, `combo_war_horn`, `combo_ground_zero`, `combo_bottled_sun`, `combo_worst_fear`, `combo_overclock`.
+True Blue (`combo_true_blue`, Aurora and Sunborn; [power-combos.md](power-combos.md#true-blue)) costs each 40 and starts
+that same cooldown at 180 s: it needs no foe, burns everyone in its way for three seconds and breaks blocks.
 
 ## Coats and conjured armour
 

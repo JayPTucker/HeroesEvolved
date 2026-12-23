@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.sunborn;
 
-import com.jayptucker.heroesevolved.aurora.AuroraNodes;
 import com.jayptucker.heroesevolved.worldwalking.Seams;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
@@ -33,8 +32,9 @@ import static com.jayptucker.heroesevolved.sunborn.SunbornService.*;
 
 /**
  * How Sunborn's light travels: straight, until something bends it. A shot is worked out leg by leg when it leaves the
- * hand (a leg ends at a prism, an Aurora's Field Lens or Curtain, a face it glances off, or where it stops), and each
- * leg flies at {@link SunbornGeometry#SHOT_SPEED} and strikes who it meets on the tick it is drawn there.
+ * hand (a leg ends at a prism, a seam, a wake, a face it glances off, or where it stops), and each leg flies at
+ * {@link SunbornGeometry#SHOT_SPEED} and strikes who it meets on the tick it is drawn there. An Aurora's Field Lens and
+ * Curtain do nothing to it: the two powers leave each other alone but for {@code combo/TrueBlue}, which both choose.
  */
 public final class Light {
     private static final int MOST_LEGS = 5;
@@ -57,13 +57,12 @@ public final class Light {
         Vec3 end = hit.getLocation();
         // What bends light, nearest first.
         Prisms.Set prism = Prisms.meets(p, from, end, met);
-        AuroraNodes.Bent bent = met.contains("aurora") ? null : AuroraNodes.bends(p, from, end);
-        double toPrism = prism == null ? 1e9 : prism.met(from, end).distanceTo(from), toBent = bent == null ? 1e9 : bent.at().distanceTo(from);
+        double toPrism = prism == null ? 1e9 : prism.met(from, end).distanceTo(from);
         Seams.Lit seam = met.contains("seam") ? null : Seams.lit(p, from, end);
-        if (seam != null && seam.at().distanceTo(from) > Math.min(toPrism, toBent)) seam = null;
+        if (seam != null && seam.at().distanceTo(from) > toPrism) seam = null;
         // A Redshift's wake: whatever is fired into it goes the way they ran, and lands at their speed.
         com.jayptucker.heroesevolved.redshift.Reactions.Ride wake = met.contains("wake") ? null : com.jayptucker.heroesevolved.redshift.Reactions.carries(p, from, end);
-        if (wake != null && wake.at().distanceTo(from) > Math.min(Math.min(toPrism, toBent), seam == null ? 1e9 : seam.at().distanceTo(from))) wake = null;
+        if (wake != null && wake.at().distanceTo(from) > Math.min(toPrism, seam == null ? 1e9 : seam.at().distanceTo(from))) wake = null;
         List<Runnable> after = new ArrayList<>();
         int next = legs + 1;
         if (wake != null) {
@@ -85,7 +84,7 @@ public final class Light {
                     leg(p, start, foe != null ? Casts.centre(foe).subtract(start).normalize() : way, shot.times(split(outs.size())), Math.max(left * .6, 16), next, new HashSet<>(met), foe, 0);
                 }
             });
-        } else if (prism != null && toPrism <= toBent) {
+        } else if (prism != null) {
             end = prism.met(from, end);
             met.add(prism);
             Vec3 out = end;
@@ -99,16 +98,6 @@ public final class Light {
                     Vec3 turned = foe != null ? Casts.centre(foe).subtract(out).normalize() : fan(way, i, n, set ? .5 : .16);
                     leg(p, out, turned, shot.times(n == 1 ? 1.15 : n > 3 ? .5 : .7), Math.max(left - out.distanceTo(from), 16), next, new HashSet<>(met), foe, 0);
                 }
-            });
-        } else if (bent != null) {
-            end = bent.at();
-            met.add("aurora");
-            Vec3 out = end;
-            after.add(() -> {
-                // Through a Lens it goes where the Aurora looks; through a Curtain it only comes apart.
-                Vec3 on = bent.lens() ? bent.towards().subtract(out).normalize() : way;
-                for (int i = 0; i < 3; i++) leg(p, out, fan(on, i, 3, .14), shot.times(.75), Math.max(left - out.distanceTo(from), 16), next, new HashSet<>(met), null, 0);
-                SetPiecePayload.send(p.serverLevel(), Piece.AURORA_RIPPLE, out, out.add(on), 1.4F, null);
             });
         } else if (hit.getType() == HitResult.Type.BLOCK) {
             Vec3 face = Vec3.atLowerCornerOf(hit.getDirection().getNormal()), out = end;
@@ -167,7 +156,7 @@ public final class Light {
         SetPiecePayload.send(p.serverLevel(), Piece.SUN_HIT, at, at.add(face), (float) size, bound);
     }
 
-    /** A foe struck by light that something had bent on its way: a prism, a Field Lens, a face it glanced off (the Evolved trial). */
+    /** A foe struck by light that something had bent on its way: a prism, a seam, a wake, a face it glanced off (the Evolved trial). */
     static void bentHit(ServerPlayer p) { com.jayptucker.heroesevolved.progression.EvolutionTrials.advance(p, NewPowers.SUNBORN); }
 
     /** One leg of a shot in the air. */
@@ -241,10 +230,9 @@ public final class Light {
         BlockHitResult hit = clear ? clearClip(p.serverLevel(), from, to) : clip(p.serverLevel(), from, to, false);
         Vec3 end = hit.getLocation();
         Prisms.Set prism = Prisms.meets(p, from, end, Set.of());
-        AuroraNodes.Bent bent = AuroraNodes.bends(p, from, end);
-        double toPrism = prism == null ? 1e9 : prism.met(from, end).distanceTo(from), toBent = bent == null ? 1e9 : bent.at().distanceTo(from);
+        double toPrism = prism == null ? 1e9 : prism.met(from, end).distanceTo(from);
         Seams.Lit seam = Seams.lit(p, from, end);
-        if (seam != null && seam.at().distanceTo(from) < Math.min(toPrism, toBent)) {
+        if (seam != null && seam.at().distanceTo(from) < toPrism) {
             rays.add(ray(p, from, seam.at(), width, null, 1, false));
             for (Seams.Seam out : seam.out()) {
                 if (p.tickCount % 8 == 0) Seams.through(seam.in(), out);
@@ -255,16 +243,15 @@ public final class Light {
             }
             return rays;
         }
-        if (prism == null && bent == null) { rays.add(ray(p, from, end, width, hit, 1, false)); return rays; }
-        end = toPrism <= toBent ? prism.met(from, end) : bent.at();
+        if (prism == null) { rays.add(ray(p, from, end, width, hit, 1, false)); return rays; }
+        end = prism.met(from, end);
         rays.add(ray(p, from, end, width, null, 1, false));
-        int n = toPrism <= toBent ? SunbornService.has(p, "spectrum") ? 7 : 5 : 3;
+        int n = SunbornService.has(p, "spectrum") ? 7 : 5;
         Vec3 start = end;
         List<LivingEntity> foes = StyleHits.foes(p, start, range).stream().filter(t -> StyleHits.exposed(p, start, Casts.centre(t)))
                 .sorted(Comparator.comparingDouble(t -> -Casts.centre(t).subtract(start).normalize().dot(way))).limit(n).toList();
-        Vec3 on = bent != null && toBent < toPrism && bent.lens() ? bent.towards().subtract(start).normalize() : way;
         for (int i = 0; i < Math.max(foes.size(), 3); i++) {
-            Vec3 turned = i < foes.size() && (toPrism <= toBent || bent.lens()) ? Casts.centre(foes.get(i)).subtract(start).normalize() : fan(on, i, 3, .22);
+            Vec3 turned = i < foes.size() ? Casts.centre(foes.get(i)).subtract(start).normalize() : fan(way, i, 3, .22);
             BlockHitResult far = clip(p.serverLevel(), start, start.add(turned.scale(range)), false);
             rays.add(ray(p, start, far.getLocation(), width * .8, far, .7, false));
         }
