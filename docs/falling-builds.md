@@ -1,8 +1,8 @@
 # The builds that fall with you
 
 When the black hole takes everyone to the [new world](the-new-world.md), their builds are torn loose with them. You see
-them adrift in space, and later yours comes down out of the sky and crashes near you, mostly destroyed. Nobody keeps a
-finished base, and nobody's base is simply gone.
+them adrift in space, and later yours comes down out of the sky and crashes near you, broken open. **At least half of it
+survives.** Nobody keeps a finished base, and nobody's base is simply gone.
 
 For now an **admin marks the builds**. Later the game will find them by itself, from your bed ([below](#later-the-game-finds-them-itself)).
 
@@ -33,26 +33,34 @@ Your build in the old world is **not touched**. What falls is a copy.
 | What | What happens to it |
 | --- | --- |
 | Blocks of a mod left out of the new world ([the config's](the-new-world.md) `excludedMods`; `alwaysKeep` wins), or no longer installed | Always destroyed |
-| Chests, barrels, shulker boxes, furnaces, hoppers and whatever else keeps things in it (Create's vaults and toolboxes, drawers, cabinets and other mods' chests too) | **Every one comes through,** and **80% of the stacks inside are ash**, picked at random over all of them together |
+| Chests, barrels, shulker boxes, furnaces, hoppers and whatever else keeps things in it (Create's vaults and toolboxes, drawers, cabinets and other mods' chests too) | **Every one comes through,** and **half of the stacks inside are ash**, picked at random over all of them together |
 | Blocks that do something: machines, spawners, beacons, enchanting tables. Ender chests too: what is in them isn't in the build | Destroyed |
 | Valuable blocks: ores, blocks of metal or gems, netherite and the like (tag `heroesevolved:fall_turns_to_ash`) | Always ash |
 | Leaves, plants, water, fire | Burnt away |
 | Signs, beds, banners, heads | **Always come through,** with their writing and patterns (up to 24 outside the big piece) |
-| Everything else | About **a third**: a quarter in the big piece, the rest scattered |
+| Everything else | As much of it as makes **about 60% of the whole build**: most in the big piece, the rest scattered. A few blocks at the broken edges are charred |
+
+**How the half is counted.** Against every block you built, those that never come too, so a wall of leaves or a room of
+machines is part of what is lost, and more of the rest comes to make up for it. With the charred blocks left out, at least
+half still stands as you built it. Only a build that is mostly things that never come (leaves, machines, blocks of metal, a
+mod left out of the new world) keeps less than half: then everything else in it comes. `builds save` tells an admin how much
+that will be.
 
 **What is in the chests:**
 
-- A stack burns whole and leaves as much Ash in its slot. The share is the same one that burns a player's pack
-  (`ashPercent`, [the-new-world.md](the-new-world.md)).
+- A stack burns whole and leaves as much Ash in its slot. The share is the server's to set
+  (`chestAshPercent`, [the-new-world.md](the-new-world.md)).
 - A shulker box or bundle inside a chest comes through, and what is in it burns like the rest.
-- Items of a mod left out of the new world are always ash. They count toward the 80%.
+- Items of a mod left out of the new world are always ash, and so are old radios. They count toward the half.
 - The story's one-of-a-kind things (Hiro's sword, the Haitian's necklace and the like) are never copied: the real one is
   still in the chest in the old world. **Carry those yourself.**
 - A chest of loot nobody has opened comes down empty, and stays unopened in the old world.
 - Chests that aren't in a piece lie about on their own. Nothing else lands on top of them.
 
 It breaks in chunks and never in random holes. The big piece is what stood round the bed, or the thickest part of the
-build without one. Broken edges are charred. At most 8,000 blocks come in the big piece and 3,000 round it.
+build without one. If the box holds several houses that don't touch, the next one comes too, beside it. A part that hung in
+the air comes down to the ground. Broken edges are charred. At most about 3,000 blocks lie round the big piece: a bigger
+build keeps more of itself in one piece instead.
 
 What is left counts as built by a player, so towns leave it alone.
 

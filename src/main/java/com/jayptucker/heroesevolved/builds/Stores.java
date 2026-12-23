@@ -1,9 +1,11 @@
 package com.jayptucker.heroesevolved.builds;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.endgame.hole.Inrush;
 import com.jayptucker.heroesevolved.newworld.Burning;
 import com.jayptucker.heroesevolved.newworld.NewWorldGen;
+import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
@@ -32,9 +34,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The chests of a build, and whatever else in it keeps things (docs/falling-builds.md): which blocks those are, and what
- * the fall leaves of what was in them. They always come through; most of the stacks inside are ash, as many as of the
- * stacks a player carries ({@link Burning#share}). Worked on the block's own saved data, wherever in it a stack is, so
- * a modded store needs nothing of its own here, and nothing is counted twice by blocks that only show another's contents.
+ * the fall leaves of what was in them. They always come through; some of the stacks inside are ash ({@link #share}, half
+ * of them unless the server says otherwise). Worked on the block's own saved data, wherever in it a stack is, so a
+ * modded store needs nothing of its own here, and nothing is counted twice by blocks that only show another's contents.
  */
 final class Stores {
     private Stores() {}
@@ -73,19 +75,23 @@ final class Stores {
         }
     }
 
+    /** How much of what was in the chests is ash, 0 to 1: their own number, not the pack's. */
+    static double share() { return HeroesEvolvedConfig.COMMON.newWorldChestAshPercent.get() / 100.0; }
+
     /** How many stacks came down, and how many of them are ash. */
     record Left(int stacks, int ash) {}
 
     /**
      * Burns {@code share} of all the stacks in {@code stores} (each a copy of its own, changed here), picked at random over
-     * all of them together. What the new world leaves out is ash whatever its luck, and is part of the share.
+     * all of them together, never more than that share of an odd number. What the new world leaves out is ash whatever its
+     * luck, and is part of the share.
      */
     static Left burn(List<CompoundTag> stores, double share, NewWorldGen.Rules rules, RandomSource random) {
         List<CompoundTag> whole = new ArrayList<>();
         int ash = 0;
         for (CompoundTag t : stores) ash += sift(t, rules, whole);
         int all = whole.size() + ash;
-        for (int n = (int) Math.round(all * share) - ash; n > 0; n--, ash++) {
+        for (int n = (int) Math.floor(all * share + 1.0E-6) - ash; n > 0; n--, ash++) {
             int pick = random.nextInt(whole.size());
             burnt(whole.get(pick));
             whole.set(pick, whole.getLast());
@@ -102,7 +108,7 @@ final class Stores {
 
     /**
      * Goes through everything in {@code in}: the story's one-of-a-kind things are taken out (the one there is stays where
-     * it is, in the old world), what the new world leaves out turns to ash, and the other stacks are added to {@code whole}.
+     * it is, in the old world), what the new world leaves out and every radio turn to ash, and the other stacks are added to {@code whole}.
      * How many turned.
      */
     static int sift(Tag in, NewWorldGen.Rules rules, List<CompoundTag> whole) {
@@ -121,7 +127,8 @@ final class Stores {
         if (item == null) return sift(at, rules, whole);
         if (item == ModItems.ASH.get()) return 0;
         CompoundTag stack = (CompoundTag) at, parts = stack.getCompound("components");
-        if (!rules.keeps(NewWorldGen.Kind.ITEM, BuiltInRegistries.ITEM.getKey(item))) { burnt(stack); return 1; }
+        // (An old radio never comes through, in a chest no more than in a pack: newworld/Burning.)
+        if (EmergencyBand.isRadioId(stack.getString("id")) || !rules.keeps(NewWorldGen.Kind.ITEM, BuiltInRegistries.ITEM.getKey(item))) { burnt(stack); return 1; }
         // A box in a box (a shulker box, a bundle) comes as the chest does: what is in it is what burns.
         for (String inside : new String[]{"minecraft:container", "minecraft:bundle_contents"})
             if (parts.get(inside) instanceof ListTag held && !held.isEmpty()) return sift(held, rules, whole);

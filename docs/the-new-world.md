@@ -23,12 +23,12 @@ black hole"). Once the island is gone too, you are adrift in space, in your own 
 | **The sword in you** | Whoever Hiro's blade burst into in the last cut ([the-living-seal.md](the-living-seal.md)) has its pieces standing out of their chest and arm, and the blood, the whole way: on their own hand as they float in space, on their body as they fall and as they lie in the crater under the title. As they get up they pull out what they can reach, and a line in chat says so. The rest stays: **two of their ten hearts are steel for good** ([worldwalking.md](worldwalking.md)) |
 | **Dirt and blood** | From the strike on you are covered in the ground you hit: brown dirt and soot over your hair, shoulders, back and feet, and cuts on your face, arms and legs, one of four sets, so two of you are rarely cut alike. Everyone sees it on you, and you see it on your own hands. It stays for **one Minecraft day** (20 minutes), whatever you do, dying or leaving included; a night slept through counts. The blood dries from red to brown, the dirt thins through the day, and the last of it goes in the day's last minute. Armor covers what is under it |
 | **What you lost** | A line in chat tells you your power is gone. You can't be given any of the old twenty again; [a new one](#a-new-power) is coming |
-| **What burns** | Falling, **half the armor you wear burns off you**: two pieces of four, picked at random, the lower first, each charring, glowing at its edges and tearing away in flakes. **The pieces that stay on are nearly finished:** 5% of their durability, and of their charge if they run on any. As you strike, **80% of the stacks you carry turn to ash**, picked at random over your whole pack, your off hand, your baubles and a worn backpack: a stack burns whole and leaves as much Ash. Anything you throw out on the way down burns too. A line in chat tells you what went |
-| **What you kept** | The other stacks, two worn-out pieces of armor, your levels of experience, and the story's one-of-a-kind things (Hiro's sword or its hilt, the Haitian's necklace), which never burn. Your ender chest is empty here: what was in it stayed in the old world |
+| **What burns** | Falling, **half the armor you wear burns off you**: two pieces of four, picked at random, the lower first, each charring, glowing at its edges and tearing away in flakes. **The pieces that stay on are nearly finished:** 5% of their durability, and of their charge if they run on any. **Nothing else you carry burns,** except an old radio, which always turns to Ash, in a bag too. A line in chat tells you what went |
+| **What you kept** | Everything in your pack, your off hand, your baubles and a worn backpack, two worn-out pieces of armor, and your levels of experience. Your ender chest is empty here: what was in it stayed in the old world |
 | **Pieces of the End** | A few seconds later the sky splits again and three pieces of the End come down 140 to 420 blocks away, faster and faster until they hit, each with its own boom. Each leaves a heap of End stone with **Aerolite** ore in its heart ([aerolite.md](aerolite.md)). Leave before they have all come down and the rest come the next time you're here |
 
 **Your old build comes too,** if an admin marked it: you see it adrift in space, and a little over a minute after you are
-up it comes over your head and crashes ahead of you, mostly destroyed ([falling-builds.md](falling-builds.md)).
+up it comes over your head and crashes ahead of you, about half of it still standing ([falling-builds.md](falling-builds.md)).
 
 Narration comes in chat, one line at a time. Nobody in this world has heard of Sylar.
 
@@ -416,7 +416,10 @@ In `config/heroesevolved-common.toml`, under `[newWorld]`:
 | `burnsArmor` | Whether the fall touches worn armor at all | `true` |
 | `armorPercent` | How many of the pieces they wear burn off, in percent, rounded up: 50 is two of four | `50` |
 | `armorLeftPercent` | The most durability, and charge, a piece that stays on has left, in percent of a whole one's | `5` |
-| `ashPercent` | How many of the stacks they carry are ash when they strike, in percent, and of those in the chests of [a build that comes down after them](falling-builds.md); 0 burns nothing | `80` |
+| `packAshPercent` | How many of the stacks they carry are ash when they strike, in percent. Above 0, whatever they throw out on the way down burns too. The story's one-of-a-kind things (Hiro's sword or its hilt, the Haitian's necklace) never burn; an old radio always does | `0` |
+| `chestAshPercent` | The same for the stacks in the chests of [a build that comes down after them](falling-builds.md) | `50` |
+
+The last two replace `ashPercent`, which was 80 for both: a config file from before then takes the new numbers by itself.
 
 What burned is kept with the record of their crossing, so **Undo** can give it back.
 
