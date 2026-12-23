@@ -113,6 +113,13 @@ public final class GirdersFilm {
         return Carried.by(runner, k((float) -left, -REACHES, -HAS) * (1 - k(t, OUT - 8, OUT)), partial);
     }
 
+    /** Whoever has her in their arms has nothing else in them. Null for anybody else. */
+    static @Nullable net.minecraft.world.item.ItemStack holds(LivingEntity who) {
+        if (told == null || told.people().isEmpty() || told.people().getLast() != who.getId() || !here()) return null;
+        float t = clock(0);
+        return t >= RUN - 6 && t <= OUT + 4 ? net.minecraft.world.item.ItemStack.EMPTY : null;
+    }
+
     // ------------------------------------------------------------------ the lens
 
     private static Vec3 at(double x, double y, double z) { return spot.at(x, y, z); }

@@ -1,6 +1,6 @@
 # Turning the flare
 
-Once somebody finds [the Bureau's readings](meridian.md) the new world has two weeks of real time before the solar flare
+Once the countdown has begun ([when that is](meridian.md#the-countdown)) the new world has two and a half weeks of real time before the solar flare
 hits it. This page is how a group stops it, or turns it afterwards if they were too late: nothing here is ever closed to
 you because you were slow.
 

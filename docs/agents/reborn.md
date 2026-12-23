@@ -28,12 +28,16 @@ is in [new-world.md](new-world.md#the-first-town).
 | The ship: who may come near, the dark across her door, Tomas by it | `reborn/Ship`, numbers in `ShipGeometry`, drawn by `client/effects/setpiece/ShipArt` from `ShipDarkPayload` |
 | Her last hold: the pods, Lily taken, True Blue, the three men | `reborn/ColdRoom`, film in `client/reborn/ColdFilm`, gestures in `RebornMotion` |
 | Where Noonday is, for the tracker and the map | `reborn/Noonday` |
+| The line round a quest's place, for the ship and Noonday both | `reborn/KeepOut` |
+| Noonday as the story has it: iron, lamps, Lily behind the glass, the room before and after | `reborn/NoonTower`, places and ticks in `TowerGeometry`; its light on clients is `NoonLightPayload`, drawn by `client/effects/setpiece/TowerArt`. [Below](#the-ending) |
+| The locked hall and its film; the run; the iron door and its film | `reborn/DeepHall`, `LastRun`, `IronDoor`; films `client/reborn/HallFilm`, `DoorFilm`; what is in anybody's hands in them `client/reborn/FilmHands` |
+| The empty lab, the note, telling Peter | `reborn/Aftermath`, `OldPeter.after` |
 | Theresa, in a town of her own | `turning/Theresa` |
 | Things put out for a scene, and somewhere to sit | `reborn/Prop` (`lay`, `hang`, `sit`): never saved |
 | Their skins; their sounds; the photograph | `tools/generate-companion-skins.py`, `tools/generate-reborn-audio.py`, `tools/generate-drawings.py` |
 | The console's row and commands | `reborn/RebornAdmin` |
-| Tests | `reborn/RebornGameTests`, `reborn/RebornSceneGameTests`, `reborn/GirdersGameTests`, `reborn/BeamGameTests`, `reborn/ShipGameTests`, `town/TownWayGameTests`; helpers `town/FirstTownTestSupport`, `story/claire/ClaireTestSupport`, `story/companion/PeterTestSupport`, `story/dialogue/DialogueTestSupport` |
-| Photographs | `first-town-preview.init.gradle`, `-Ponly=story`, `-Ponly=people` (plays the first day through, `reborn/RebornStage`), `-Ponly=girders` ("NO!" and the run) `-Ponly=beam` (barn, flickers, call, tracker) and `-Ponly=ship` (`reborn/ShipStage`) |
+| Tests | `reborn/RebornGameTests`, `reborn/RebornSceneGameTests`, `reborn/GirdersGameTests`, `reborn/BeamGameTests`, `reborn/ShipGameTests`, `reborn/NoonGameTests`, `town/TownWayGameTests`; helpers `town/FirstTownTestSupport`, `story/claire/ClaireTestSupport`, `story/companion/PeterTestSupport`, `story/dialogue/DialogueTestSupport` |
+| Photographs | `first-town-preview.init.gradle`, `-Ponly=story`, `-Ponly=people` (plays the first day through, `reborn/RebornStage`), `-Ponly=girders` ("NO!" and the run) `-Ponly=beam` (barn, flickers, call, tracker) `-Ponly=ship` (`reborn/ShipStage`) and `-Ponly=noonday` (`reborn/NoonStage`: the whole ending, from the fence to telling Peter) |
 
 ## How the story moves
 
@@ -100,6 +104,20 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Tomas is one `EndbornEntity`** of kind `TOMAS`, brought by day while somebody is near and gone at dusk. He says "we" until he has his name and "I" after it: `Words` is
   the only place his lines are, and `ShipGameTests.whatIsSaidAtTheShip` reads them all.
 
+## The ending
+
+- **`NoonTower.keep` is the one place its blocks are put right.** Every second, near it, whatever isn't as the beat has it is changed: iron, lamps, pod, the room
+  whole or gone. So a beat set in the console, a restart in the middle, or a Noonday built before the tower had a room all come right by themselves. While a film plays there
+  it does nothing, because the film moves the same blocks.
+- **`Brush` puts blocks down in the world or on one player's screen.** The console's showing uses the second, so nothing real changes.
+- **One set of numbers.** `TowerGeometry` has where everybody is at each tick (`mark(part, alone, t)`, `lily(t)`, `edge(t)` of the door); the server puts people there and
+  the film looks there. `NoonGameTests.nobodyWalksThroughAWall` walks every part through every tick against the drawing: move a key and run it.
+- **Parts, not players** (`IronDoor.parts`): one runs (Redshift, else somebody without either light), one shields (Aurora), one lends (Sunborn), and the
+  rest wait. With only two, the Sunborn runs and lends (`BOTH`).
+- **The run can't be lost.** A fall or a death puts them back at the last stairs they reached (`TowerGeometry.stairs`), and the overload waits for the first one at the door.
+- **No power works in the reactor's light:** `Dampening.dampened` asks `LastRun.drowned`. On the balcony they do, or nobody could hold the blast back.
+- **`FlareWatch.waits`:** where the story runs, the readings tell people and start no clock. The console can start it.
+
 ## The nights
 
 `nights/` belongs to the new world, not to the story: it asks `Reborn` when there is one, and has a clock of its own when there isn't.
@@ -125,6 +143,25 @@ is in [new-world.md](new-world.md#the-first-town).
 - The town only talks of them once Lily has (`Reborn.rumours`); in a world without the story they always do.
 
 ## Reusable patterns
+
+- **A drawing's cells count from its anchor, a `Site` from its corner.** `outpost/noonday` has `anchor: 0 16 0`, so its lamps were looked for sixteen blocks too low and
+  none ever went out. Add `anchorX/Y/Z` to a cell's offset before asking `Site.cell` (`NoonTower.lamps`).
+- **"Near" is not "inside".** The iron door opened for somebody standing in front of it, and the scene began while people still stood at the open doorway: both asked how
+  far they were from the middle of the room. Ask whether they are within its walls (`DeepHall.within`).
+- **An unlit redstone torch lights itself again** two ticks after it is put down. For a dead one use something else (`NoonTower.dim`: a red candle).
+- **An `@EventBusSubscriber` class is loaded before any item exists.** A `static final ItemStack` of one of ours in `DoorFilm` stopped the whole game from starting. Keep it in
+  a class nothing subscribes (`FilmHands`), or make it when it is asked for. Game tests can't catch this: a dedicated server never loads the client's classes. Start the client once.
+- **Players in a film hold what they were holding.** Somebody carried Lily with a sword in their hand, and "still holding her scarf" was said of a hand with a pass in it. `FilmHands` says
+  what is drawn there; nothing leaves their inventory.
+- **Glass between the lens and what it looks at** is taken off that client's screen while the film plays, and put back in `stop` (`HallFilm.clear`).
+- **Look for the back of a head in every shot.** The lens was placed by where the subject is; the friend standing between was found only in photographs. Take
+  everybody's marks at that tick, and keep each at least 15 degrees off the line to the subject, for two players and for seven.
+- **A black shot means the camera, or the player it belongs to, is in a wall.**
+- **Whoever moves a player past a gate tells the gate** (`Dungeons.rightly`, `NoonTower.rightly`), or it puts them back out.
+- **A choice's lines are written when it is picked,** all of them at once; only what is in `then` waits for its own page.
+- **A story's Endborn are monsters to the game.** Harmless ones answer `Dungeons.spared`; one the story can't do without must not vanish in Peaceful (`shouldDespawnInPeaceful`).
+- **`Run.cleared` waits for the locker in the room after the boss.** To ask whether the boss is beaten, ask how many rooms are open.
+- **People freed at a player's feet walk clear before they talk,** or three of them speak from inside each other.
 
 - **Crossing into the new world ends the old one's story.** Everything the Journal said after Volume One was reached by falling
   through `StoryLead.later`, so someone in the new world was told to go back and free Claire. A lead is now for one world or the other

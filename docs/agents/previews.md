@@ -147,6 +147,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Hide chat** (`options.chatVisibility().set(ChatVisiblity.HIDDEN)`), and hide corner labels while a black hold tint
   is up. Leave the GUI on when the effect being photographed is drawn over the HUD (Vibe's vision washes).
 
+- **On Peaceful the game takes away every monster,** the story's too, before the shutter opens. `NoonStage` sets Normal for the run and puts Peaceful back after it, so that nobody
+  is killed between shots.
+
 ## Cameras
 
 - `TempestCamera.fix(at, lookAt)` holds a still camera; `fix(null, null)` clears it. Keep the game in a third-person mode

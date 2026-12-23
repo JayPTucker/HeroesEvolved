@@ -41,7 +41,7 @@ public final class FlareHudOverlay {
         NeoForge.EVENT_BUS.addListener((CustomizeGuiOverlayEvent.BossEventProgress e) -> bossBottom = Math.max(bossBottom, e.getY() + e.getIncrement()));
     }
 
-    /** The two weeks as one small line, a sun and the time left, so it can stay up all that while. */
+    /** The two and a half weeks as one small line, a sun and the time left, so it can stay up all that while. */
     private static void line(GuiGraphics g, net.minecraft.client.gui.Font font, int cx, int top) {
         String clock = FlareWatchClient.countdown();
         int width = font.width(clock) + 20, left = cx - width / 2;

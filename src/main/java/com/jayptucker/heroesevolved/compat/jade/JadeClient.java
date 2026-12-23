@@ -71,7 +71,7 @@ final class JadeClient {
             registration.hideTarget(ModEntities.RIFT_GLOB.get());
             registration.hideTarget(ModEntities.LATE_LIGHT.get());
         });
-        // The flare's countdown stands at the top of the screen for two weeks, where Jade's box does.
+        // The flare's countdown stands at the top of the screen for two and a half weeks, where Jade's box does.
         HeroesJadePlugin.guard("countdown", () -> registration.addBeforeRenderCallback((box, at, g, accessor) -> {
             int under = com.jayptucker.heroesevolved.gui.FlareHudOverlay.bottom() + 3, middle = g.guiWidth() / 2;
             if (under > 3 && at.rect.getY() < under && at.rect.getX() < middle + 70 && at.rect.getX() + at.rect.getWidth() > middle - 70) at.rect.setY(under);

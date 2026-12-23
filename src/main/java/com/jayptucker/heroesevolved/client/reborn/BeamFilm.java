@@ -83,6 +83,11 @@ public final class BeamFilm {
     public static float t(float partial) { return told == null ? -1 : MomentFilm.t(REEL, partial); }
     public static boolean playing() { return t(0) >= 0; }
 
+    /** The two of them put bare hands to it. Null for anybody else. */
+    static @Nullable net.minecraft.world.item.ItemStack holds(net.minecraft.world.entity.LivingEntity who) {
+        return told != null && here() && playing() && told.people().stream().limit(2).anyMatch(id -> id == who.getId()) ? net.minecraft.world.item.ItemStack.EMPTY : null;
+    }
+
     // ------------------------------------------------------------------ the lens
 
     private static Vec3 at(Vec3 in) { return lab.at(in.x, in.y, in.z); }

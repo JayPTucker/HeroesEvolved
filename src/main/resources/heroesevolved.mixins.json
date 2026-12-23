@@ -136,6 +136,7 @@
     "SeveredArmorMixin",
     "SeveredHandItemMixin",
     "FistsHandItemMixin",
+    "FilmHandsMixin",
     "FistsFirstPersonMixin",
     "FistsArmPoseMixin",
     "EclipseSkyMixin",

@@ -300,7 +300,7 @@ public final class TownTalk {
         /** What they say once the readings are out (flare/FlareWatch); before that nobody in town may say a flare is coming. */
         private String flare() {
             if (child) return pick(13, "The sun's going to burp. A big one. Mum says it's not funny.", "Are you digging a cellar too? Ours has a shelf for the cat.", "The survey men knew and didn't tell. That's lying.");
-            if (officer) return pick(13, "A flare. " + (FlareWatch.counting(level.getServer()) ? "Two weeks" : "It's coming") + ", the papers said. I've had the survey's men in my station telling me it was a clerical error.",
+            if (officer) return pick(13, "A flare. " + (FlareWatch.counting(level.getServer()) ? "Two weeks and a bit" : "It's coming") + ", the papers said. I've had the survey's men in my station telling me it was a clerical error.",
                     "I asked the Bureau for a comment. They asked me for my badge number. So I believe it.", "Nobody panics in {town}. That's an order, and I'm saying it to myself as well.");
             return pick(13, FlareNews.street(level.getServer()));
         }

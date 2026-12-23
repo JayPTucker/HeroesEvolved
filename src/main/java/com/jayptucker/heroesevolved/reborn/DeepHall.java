@@ -144,10 +144,12 @@ public final class DeepHall {
     private static void gather(ServerLevel world, Site site) {
         Vec3 middle = TowerGeometry.at(site, HALL);
         // (Folded in, dropped in, let in: however the first of them got there, the way is open for the rest.)
-        if (NoonTower.shut(world.getServer()) && world.players().stream().anyMatch(p -> p.isAlive() && !p.isSpectator() && within(NoonTower.in(site, p.position())))) open(world, site);
+        boolean in = world.players().stream().anyMatch(p -> p.isAlive() && !p.isSpectator() && within(NoonTower.in(site, p.position())));
+        if (in && NoonTower.shut(world.getServer())) open(world, site);
         List<BlockPos> spots = new ArrayList<>();
         for (int i = 0; i < 8; i++) spots.add(BlockPos.containing(TowerGeometry.at(site, hallMark(i))));
-        if (NoonTower.shut(world.getServer()) || slides >= 0) return;
+        // (Nor does it begin for people still standing at the open iron, near as that is to the table.)
+        if (!in || NoonTower.shut(world.getServer()) || slides >= 0) return;
         if (!Gathering.here(world, "noonday", Team.Quest.NOONDAY, middle, REACH, spots, Component.translatable("reborn.heroesevolved.noonday.name"), 70,
                 "The locked room at the bottom of Noonday is open, and the others are going in. Be there?")) return;
         List<ServerPlayer> round = Gathering.round(world, middle, REACH + 2);

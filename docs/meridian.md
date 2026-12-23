@@ -35,15 +35,28 @@ a Noonday.
 - **The readings** are in the chest at the head of the sun table, in the hall. Other papers and supplies are in the
   Director's office, the store of things found in the craters, the guards' ready room, the tower and up by the mirror.
 
+### While the story is going on
+
+- **You can't get near it without your team.** Within 24 blocks of its fence you need the two whose powers it takes: Aurora and
+  Sunborn. Without them you are put back outside. Once the chapter is over, anybody may go in.
+- **The way down to the hall is shut** by a sheet of iron across the foot of its stair. A pass one of
+  the men you free from the ship has slides it away. If the pass is lost, any power used at the lock does it too.
+- **The top of its tower is new:** a room round the reactor, wider than the tower, with a balcony before its one door. Nobody's
+  power works in that light. The door has no handle outside.
+
 Who the Director is, nobody has written down. You'll meet him ([the-director.md](the-director.md)).
 
 ## The countdown
 
-Opening the chest with **The Noonday Readings** starts the solar flare's countdown, for real:
+**In a world with the story of [Volume Two](volume-two-chapter-one.md), finding the readings starts nothing.** The
+countdown belongs to its second chapter. Until then the towns hear that a flare is coming, and nobody can put a day to it.
+
+Anywhere else (a world whose new world was made before the story, or one with the story switched off), opening the chest with
+**The Noonday Readings** starts the solar flare's countdown, for real:
 
 | | |
 | --- | --- |
-| **How long** | Two weeks of **real time**. It runs while you're away and while the server is off |
+| **How long** | Two and a half weeks of **real time** (seventeen days and a half). It runs while you're away and while the server is off |
 | **Who sees it** | Whoever found the readings and everyone on their [team](teams.md), those who join later too. Anyone else sees it once they find readings of their own, in any Noonday |
 | **How many** | One clock for the whole world. Finding the readings again never restarts it, and once the flare has been turned they announce nothing |
 | **What it looks like** | A small sun and the time left, at the top of the screen. It is large for the first moments, and again through its last day |
@@ -72,6 +85,7 @@ night and a roof keep it off. It is not the end: it can still be turned.
 - `/locate structure heroesevolved:relay_station` and `/locate structure heroesevolved:noonday` find the nearest.
 - `/heroesevolved meridian goto relay|noonday` takes you near one. `countdown found [player]` does what finding the
   readings does, `countdown in <hours>` moves the day, `countdown clear` stops it and forgets who knew, and `standdown`
-  calls the guards off. All are in the console too: **Events**, "Relay stations and Noonday".
+  calls the guards off. All are in the console too: **Events**, "Relay stations and Noonday", which also has **Start the
+  countdown** for a world where the story keeps it waiting.
 - Whoever still carries the readings starts a cleared countdown again.
 - The new world's config file can leave them out (`excludedStructures`: `"heroesevolved:outposts"`).

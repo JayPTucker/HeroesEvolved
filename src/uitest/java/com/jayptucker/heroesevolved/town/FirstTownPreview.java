@@ -905,7 +905,7 @@ public final class FirstTownPreview {
         look(false);
         see("w-run-02-the-shaft", 14, noon(27, 9.6, 23.4), noon(20.5, 6, 20));
         look(true);
-        step(p -> { p.getServer().setDifficulty(Difficulty.NORMAL, true); NoonStage.put(p, 25.5, 17, 37.6, 28.5, 18.4, 31.5); return true; });
+        step(p -> { p.getServer().setDifficulty(Difficulty.NORMAL, true); NoonStage.put(p, 28.2, 17, 38.6, 28.6, 18.5, 30); return true; });
         SCRIPT.add(24);
         SCRIPT.add(new Shot("w-run-03-up"));
         step(p -> { NoonStage.put(p, 26.5, 17, 28.5, 14.5, 18.6, 29.5); return true; });
@@ -921,7 +921,7 @@ public final class FirstTownPreview {
         step(p -> { NoonStage.put(p, 17.5, 17, 54.4, 21, 18.4, 51.5); return true; });
         SCRIPT.add(30);
         SCRIPT.add(new Shot("w-run-07-tower-foot"));
-        step(p -> { NoonStage.put(p, 20.5, 27, 52.4, 20.5, 28.6, 58); return true; });
+        step(p -> { NoonStage.put(p, 17.3, 27, 52, 22.5, 28.2, 57.5); return true; });
         SCRIPT.add(24);
         SCRIPT.add(new Shot("w-run-08-watch-room"));
         look(false);

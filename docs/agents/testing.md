@@ -310,6 +310,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   an Ender Dragon three blocks outside `rewind_empty` sometimes never placed its parts (December 2026,
   `PowerComboGameTests.theDragonIsReachedAtItsHeadAndStruckOnItsChest`, which now hovers it over the structure).
 
+- **Chunks far out take as long as they take.** Ticks here run as fast as the computer can, and a chunk is made on its own time, so a step that waits for land, an
+  entity to tick or a town to be built can pass thousands of ticks in a few seconds. Give such a test a big `timeoutTicks` (12,000 to 24,000), and hold its chunks with a
+  `FORCED` ticket that `close` takes back.
+- **Making a town's land is the slow part.** `FirstTownTestSupport` keeps the plan it found between tests and passes over land already used: go through it, never look for a town yourself.
+
 ## Test players
 
 <!-- from rescue awakenings -->
@@ -508,4 +513,5 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Every class Ultimate, cast for real | `UltimateGameTests` (a `@GameTestGenerator`, one batch per Ultimate) |
 | One generated test per power from a table | `AmplificationGameTests.BOOSTED` (a `@GameTestGenerator`; see [powers/amplification.md](powers/amplification.md)) |
 | A real player that area searches can find | `AmplificationGameTests.findable` (`addNewPlayer`, then `removePlayerImmediately`) |
+| A scene of the new world's story, start to end | `ShipGameTests.Aboard`, `NoonGameTests.Story`: a list of steps, each tried every tick until it says yes, and one `close` that puts the world back |
 | Something that needs a custom dimension | the game-test server loads only the vanilla dimensions, so anything that has to open one of ours refuses there. Plant the state it would leave (a map entry, a saved-data record) and test what reads it |

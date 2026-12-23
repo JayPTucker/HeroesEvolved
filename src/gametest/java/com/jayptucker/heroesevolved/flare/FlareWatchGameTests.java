@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** The new world's flare: nobody hears of it until a player finds the readings; then two real weeks, for them and their team (docs/meridian.md). */
+/** The new world's flare: nobody hears of it until a player finds the readings; then two and a half real weeks, for them and their team (docs/meridian.md). */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class FlareWatchGameTests {
@@ -72,13 +72,13 @@ public final class FlareWatchGameTests {
             h.assertTrue(!FlareWatch.revealed(server), "A relay station's papers don't start it, nor a book somebody wrote and gave that name");
 
             StoryDiscoveries.found(a, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
-            h.assertTrue(FlareWatch.revealed(server) && FlareWatch.remaining(server) == Duration.ofDays(14).toMillis(), "The readings do: two weeks from now");
+            h.assertTrue(FlareWatch.revealed(server) && FlareWatch.remaining(server) == Duration.ofHours(17 * 24 + 12).toMillis(), "The readings do: two and a half weeks from now");
             h.assertTrue(FlareWatch.knows(server, a.getUUID()) && FlareWatch.knows(server, b.getUUID()) && !FlareWatch.knows(server, c.getUUID()), "The finder and their team see it; a stranger doesn't");
             h.assertTrue(b.told.stream().anyMatch(s -> s.contains("fw-finder")) && c.told.isEmpty(), "Their teammate is told who found it: " + b.told + c.told);
             h.assertTrue(StoryLead.next(b).contains("Noonday Readings") && !StoryLead.next(c).contains("Noonday Readings"), "The Journal has it too: " + StoryLead.next(b));
 
-            // Real time, not the world's: ten days on, whatever the server did meanwhile.
-            now[0] += Duration.ofDays(10).toMillis();
+            // Real time, not the world's: thirteen days and a half on, whatever the server did meanwhile.
+            now[0] += Duration.ofHours(13 * 24 + 12).toMillis();
             StoryDiscoveries.found(c, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
             h.assertTrue(FlareWatch.knows(server, c.getUUID()) && FlareWatch.remaining(server) == Duration.ofDays(4).toMillis(), "Whoever finds them next sees the same clock, not a new one");
             int said = a.told.size();

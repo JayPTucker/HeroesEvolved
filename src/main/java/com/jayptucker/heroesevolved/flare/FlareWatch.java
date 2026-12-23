@@ -44,7 +44,7 @@ import java.util.function.LongSupplier;
  * readings, or join a team that has. Until then nobody in the towns or on the radio may say a flare is coming: ask
  * {@link #revealed} before any line that does.
  * <p>What it does on the way and when it arrives is the old world's storm, heat and land ({@link SolarFlare}), asked through
- * {@link #sky}: its signs from the first landfall, its stages over the two weeks, its heat on its last real day, then the
+ * {@link #sky}: its signs from the first landfall, its stages over the two and a half weeks, its heat on its last real day, then the
  * hit, which gets worse for three of the world's days, counted only while someone is in the new world. {@link #turned}
  * ends it for good, before or after the hit ({@code turning/}).
  * <p><b>Where Volume Two's story runs, the clock waits for its second chapter</b> ({@link #waits}; docs/volume-two-chapter-one.md):
@@ -54,7 +54,8 @@ import java.util.function.LongSupplier;
 public final class FlareWatch extends SavedData {
     /** The book that starts it ({@code tools/generate-outpost-papers.py} puts it in the chest in Noonday's hall). */
     public static final String READINGS = "The Noonday Readings";
-    public static final long LENGTH = Duration.ofDays(14).toMillis();
+    /** Two and a half weeks of real time (decided, December 2026): ten evenings at four a week. */
+    public static final long LENGTH = Duration.ofHours(420).toMillis();
     /** The time of day, for tests to set. */
     static LongSupplier clock = System::currentTimeMillis;
 
@@ -102,7 +103,7 @@ public final class FlareWatch extends SavedData {
         FlareWatch watch = get(server);
         if (watch.turned >= 0) return FlareSky.NONE;
         if (watch.arrives == 0) return new FlareSky(FlareSky.Kind.SIGNS, 0, 0);
-        float progress = FlareGeometry.twoWeeks(remaining(server), LENGTH);
+        float progress = FlareGeometry.realTime(remaining(server), LENGTH);
         return new FlareSky(FlareSky.Kind.COMING, progress, FlareGeometry.swelter(progress, watch.after / 24000.0));
     }
 

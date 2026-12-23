@@ -5,7 +5,8 @@ The plan for the first chapter of 2.0, from the crater to the moment Chapter Two
 The user asked for it on December 22, 2026: more plans for the first-day directions and for things to meet outside, with
 the **Endborn as part of the main overarching story**, enough to finish Chapter One and lead into Chapter Two.
 
-**The heart of the story is decided** (the table below). The parts marked New are not, and none of them is built:
+**The heart of the story is decided** (the table below). The parts marked New are Claude's, not yet confirmed.
+Chapter One's are built as they stand here (which steps, and when: [the build order](#build-order)); change any of them:
 
 - **Decided:** the user settled it.
 - **Built:** already in the game.
@@ -1107,7 +1108,7 @@ built on December 22, 2026.
 | 7 | **Wits** (built December 23, 2026)**:** every powered creature fights as well as a renegade, with arms that cast | Medium | Nothing. It can start any time |
 | 8 | **Fallen light** (built December 23, 2026)**:** glowing monsters, the pieces, what they do, and defences for the powers your group lost | Large | 3 and 7 |
 | 9 | **The ship** (built December 23, 2026)**:** shut until the tracker, Tomas, the cryopod room and Lily being taken, the beam in the fight, getting people out, their way home, the pass | Large | 4 |
-| 10 | **The ending:** the locked hall, the run, the reactor room and its door, the two cutscenes, the title, two and a half weeks | Large | 9 |
+| 10 | **The ending** (built December 23, 2026)**:** the locked hall, the run, the reactor room and its door, the two cutscenes, the title, two and a half weeks | Large | 9 |
 | 11 | **The land:** the biome mod, only in the new world, with towns in it | Medium | The mod you pick |
 | 12 | **Play it through** with four people, then set the numbers | Medium | All |
 

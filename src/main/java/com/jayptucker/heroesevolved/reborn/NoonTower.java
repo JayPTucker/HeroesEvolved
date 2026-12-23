@@ -167,6 +167,9 @@ public final class NoonTower {
         if (lamp.is(Blocks.SEA_LANTERN)) return Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
         if (lamp.is(Blocks.SHROOMLIGHT)) return Blocks.BROWN_CONCRETE.defaultBlockState();
         if (lamp.is(Blocks.VERDANT_FROGLIGHT)) return Blocks.GREEN_TERRACOTTA.defaultBlockState();
+        // (An unlit torch of redstone looks round, finds nothing keeping it out, and lights itself again.)
+        if (lamp.is(Blocks.REDSTONE_TORCH)) return Blocks.RED_CANDLE.defaultBlockState();
+        if (lamp.is(Blocks.REDSTONE_WALL_TORCH)) return Blocks.AIR.defaultBlockState();
         if (lamp.getBlock() instanceof LanternBlock) return (lamp.getValue(LanternBlock.HANGING) ? Blocks.CHAIN : Blocks.AIR).defaultBlockState();
         if (lamp.hasProperty(BlockStateProperties.LIT) && lamp.getValue(BlockStateProperties.LIT) && lamp.getLightEmission() > 0) return lamp.setValue(BlockStateProperties.LIT, false);
         return lamp;

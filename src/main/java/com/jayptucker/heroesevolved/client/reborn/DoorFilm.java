@@ -91,6 +91,14 @@ public final class DoorFilm {
         return Carried.by(runner, .55F * k(t, CAUGHT - 10, CAUGHT + 3) * (1 - k(t, RUNS - 6, RUNS + 3)), partial);
     }
 
+    /** What {@code who} is holding in it: nothing; and whoever ran, from when they catch it, her scarf. Null for somebody who isn't in it. */
+    static @Nullable net.minecraft.world.item.ItemStack holds(LivingEntity who, boolean main) {
+        if (told == null || !here() || !told.people().contains(who.getId())) return null;
+        float t = clock(0);
+        if (t < 0 || t > DOOR_END + 4) return null;
+        return main && t >= CATCHES && who.getId() == told.people().get(RUNS_IN) ? FilmHands.SCARF : net.minecraft.world.item.ItemStack.EMPTY;
+    }
+
     // ------------------------------------------------------------------ the lens
 
     private static Vec3 at(Vec3 in) { return site.point(in.x, in.y, in.z); }
@@ -115,7 +123,7 @@ public final class DoorFilm {
         // Their hands, all of them.
         if (t < CLEARS) { float in = k(t, HANDS - 8, CLEARS); return shot(18.9 - .15 * in, 35 - .1 * in, 56.9 - .3 * in, 17.45, 34.3, 54.5); }
         // It opens. You've got her.
-        if (t < RUNS + 2) { float in = k(t, CLEARS, RUNS); return shot(15 - .5 * in, 34.7, 56.9 + .1 * in, 17.4 - .6 * in, 33.95, 54.5); }
+        if (t < RUNS + 2) { float in = k(t, CLEARS, RUNS); return shot(18.75 - .55 * in, 34.9 - .25 * in, 56.6 + .5 * in, 17.45 - .7 * in, 34.3 - .25 * in, 54.5); }
         // Out.
         if (t < NO_WHEEL) { float in = k(t, RUNS + 2, NO_WHEEL); return shot(6.7 + .3 * in, 35.3 - .1 * in, 51.3 + .3 * in, 12.8 - .8 * in, 34.1, 54.5); }
         // No wheel on this side; and why.
@@ -125,7 +133,7 @@ public final class DoorFilm {
         if (t < BACK_IN - 18) { float in = k(t, DIALS, BACK_IN); return shot(10.2 + .2 * in, 34.95, 53.55, 18.5, 34.7, 57.3); }
         // Then her face, as she knows. And she is already past it.
         if (t < SAYS_1 - 4) { float in = k(t, BACK_IN - 18, SAYS_1); return shot(14.9 + 1.5 * in, 34.5, 55.7 - .2 * in, 11.6 + 2.6 * in, 34.45, 54.4); }
-        if (t < SAYS_2 - 4) { float in = k(t, SAYS_1 - 4, SAYS_2); return shot(10 + .5 * in, 34.9 - .1 * in, 55.9 - .1 * in, 14.95, 34.35, 54.2); }
+        if (t < SAYS_2 - 4) { float in = k(t, SAYS_1 - 4, SAYS_2); return shot(10.35 + .5 * in, 34.95 - .1 * in, 53.95 + .05 * in, 14.95, 34.35, 54.42); }
         if (t < SAYS_3 - 4) { float in = k(t, SAYS_2 - 4, SAYS_3); return shot(12.1 + .5 * in, 34.6, 54.95 - .1 * in, 15, 34.45, 54.28); }
         // All of them, from where she stands.
         if (t < SAYS_3 + 42) { float in = k(t, SAYS_3 - 4, SAYS_3 + 42); return shot(16.6 - .2 * in, 34.95, 53.3 + .1 * in, 10.8, 34.2, 54.5); }
@@ -142,13 +150,13 @@ public final class DoorFilm {
         if (t < SHUT - 9) { float in = k(t, SHAKES + 14, SHUT - 9); return shot(12.45 + .25 * in, 34.55, 55.35 + .12 * in, 15, 34.5, edge(t) + .3); }
         if (t < WINDOW_AT - 6) {
             float in = k(t, SHUT - 9, WINDOW_AT), shake = t < SHUT ? 0 : (float) Math.exp(-(t - SHUT) / 5) * .13F;
-            return shot(9.6 + .4 * in, 34.8 + shake * Mth.sin(t * 3.1F), 57 - .3 * in + shake * Mth.cos(t * 2.3F), 13.7, 34.35, 54.5);
+            return shot(9.05 + .5 * in, 34.95 + shake * Mth.sin(t * 3.1F), 55 - .1 * in + shake * Mth.cos(t * 2.3F), 13.7, 34.4, 54.35);
         }
         // Her hand, and theirs.
-        if (t < DRAGGED - 6) { float in = k(t, WINDOW_AT - 6, DRAGGED); return shot(12.55 + .25 * in, 34.85 - .1 * in, 53.55 + .12 * in, 14.05, 34.5, 54.52); }
+        if (t < DRAGGED - 6) { float in = k(t, WINDOW_AT - 6, DRAGGED); return shot(12.3 + .22 * in, 34.98 - .05 * in, 53.8 + .08 * in, 14.2, 34.52, 54.5); }
         // Dragged back; and one of them steps past, the other way.
         if (t < JOINED + 2) { float in = k(t, DRAGGED - 6, JOINED); return shot(6.3 - .4 * in, 35.7 + .4 * in, 58.1 + .4 * in, 11.6 - .3 * in, 34.4, 54.4); }
-        if (t < WHITE + 4) { float in = k(t, JOINED + 2, WHITE); return shot(8.7 - .2 * in, 35.1, 52.4, 11.3, 34.5, 54.6); }
+        if (t < WHITE + 4) { float in = k(t, JOINED + 2, WHITE); return shot(9.1 - .2 * in, 35, 56.75 + .1 * in, 11.3, 34.5, 54.5); }
         // From a long way off: the far side of the tower goes.
         if (t < INSIDE) { float in = k(t, GONE - 2, INSIDE), shake = (float) Math.exp(-Math.max(0, t - GONE) / 22) * .5F; return shot(-10 - 2 * in, 44 + in, 38 - in, 14 + 2 * in, 36 + in + shake * Mth.sin(t * 2.7F), 54 + shake * Mth.cos(t * 3.3F)); }
         // Under it, with them. It breaks over their heads.
@@ -158,9 +166,9 @@ public final class DoorFilm {
         if (t < LAST_WORDS - 12) { float in = k(t, ALONE, LAST_WORDS); return shot(10.4 - .5 * in, 34.4, 56.9 - .1 * in, 13.9, 35.3, 54.3); }
         // Who is holding it.
         if (t < SKY) { Vec3 r = runner(t); float in = k(t, LAST_WORDS - 12, SKY); return shot(r.x + 1.75 - .25 * in, 34.35, r.z - .75, r.x, 34.42, r.z); }
-        // Up, past the top of the door, to where there used to be a roof.
+        // From behind them all: up, past what is left of the tower, to the sky.
         float up = k(t, SKY, LETTERS + 26);
-        return shot(9.4, 34.4, 55.9, 9.4 + 6.5 - 1.2 * up, 34.9 + 5.2 * up, 55.9 - 1.6 + 1.1 * up);
+        return shot(8.5, 34.7, 50.7, 8.5 + 2 - 2.5 * up, 34.6 + 4.4 * up, 50.7 + 5);
     }
 
     @SubscribeEvent public static void fov(ViewportEvent.ComputeFov event) {

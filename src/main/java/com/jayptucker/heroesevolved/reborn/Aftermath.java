@@ -97,10 +97,10 @@ public final class Aftermath {
             return;
         }
         if (!up && world.getBlockState(at).canBeReplaced())
-            world.setBlock(at, Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, dome.turn().rotate(Direction.NORTH)), 3);
+            world.setBlock(at, Blocks.BIRCH_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, dome.turn().rotate(Direction.NORTH)), 3);
         data.flag(NOTED, true);
         if (!(world.getBlockEntity(at) instanceof SignBlockEntity sign)) return;
-        SignText text = new SignText().setColor(net.minecraft.world.item.DyeColor.WHITE);
+        SignText text = new SignText().setColor(net.minecraft.world.item.DyeColor.BLACK).setHasGlowingText(true);
         for (int i = 0; i < 4; i++) text = text.setMessage(i, Component.translatable("reborn.heroesevolved.gone." + i));
         if (!text.getMessage(0, false).equals(sign.getFrontText().getMessage(0, false))) { sign.setText(text, true); sign.setWaxed(true); }
     }

@@ -36,7 +36,7 @@ public final class TowerGeometry {
     public static final double TABLE_R = 2.35;
     /** Where the First stands, behind the case with the table between it and them, and where everybody does, on the gallery inside the door. */
     public static final Vec3 FIRST = new Vec3(20.5, 1, 12.1);
-    private static final double[][] HALL_MARKS = {{25.5, 24.5}, {24.2, 24.8}, {26.8, 24.8}, {22.9, 24.5}, {21.6, 24.9}, {28.1, 24.5}, {20.3, 24.5}, {19, 24.9}, {29.4, 24.9}, {17.7, 24.5}};
+    private static final double[][] HALL_MARKS = {{25.5, 24.5}, {24.2, 24.8}, {26.8, 24.8}, {22.9, 24.5}, {21.6, 24.9}, {28.1, 24.5}, {19.2, 24.6}, {29.4, 24.9}, {17.9, 24.5}, {30.6, 24.5}};
     public static Vec3 hallMark(int i) { double[] m = HALL_MARKS[i % HALL_MARKS.length]; return new Vec3(m[0], 7, m[1]); }
 
     // ---- the way the light comes down: its middle is as high as it is far south, less sixteen

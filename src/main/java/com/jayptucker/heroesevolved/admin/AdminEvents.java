@@ -471,10 +471,11 @@ public final class AdminEvents {
                 "Start the countdown", "Jump to the last hours", "Hit now", "Replay the eruption", "Clear the flare",
                 "Jump to its last day", "A day after it hit", "Its worst (3 days on)"));
         out.add(entry("meridian", "Relay stations and Noonday", true, (player ? target.getName().getString() : "Select a player") + " / cancel: the new world's countdown (whole server)",
-                com.jayptucker.heroesevolved.flare.FlareWatch.status(server) + " Finding the readings at Noonday starts it, for real: Find the readings does that for this player and their team."
+                com.jayptucker.heroesevolved.flare.FlareWatch.status(server) + (com.jayptucker.heroesevolved.flare.FlareWatch.waits(server) ? " Find the readings tells this player and their team, and starts no clock."
+                        : " Finding the readings at Noonday starts it, for real: Find the readings does that for this player and their team.")
                         + " Go to takes them near the nearest one of the new world. Cancel stops the countdown and forgets who knew.",
                 com.jayptucker.heroesevolved.flare.FlareWatch.revealed(server), true,
-                "Go to a relay station", "Go to Noonday", "Find the readings", "Hits in a day", "Hits in a minute", "Guards stand down"));
+                "Go to a relay station", "Go to Noonday", "Find the readings", "Hits in a day", "Hits in a minute", "Guards stand down", "Start the countdown"));
         out.add(entry("turning", "Turning the flare", true, (player ? target.getName().getString() : "Select a player") + " / cancel: masts, the Director and the push (whole server)",
                 com.jayptucker.heroesevolved.turning.TurningCommands.status(server) + " Start the fight takes this player to Noonday's ring by day with the masts turned. Next goes on to his next phase, his end, or the rings full."
                         + " Cancel ends it and forgets the masts, the plan and that he was beaten.",
@@ -831,6 +832,7 @@ public final class AdminEvents {
                 case 2 -> target == null ? "Select an online player to find them." : com.jayptucker.heroesevolved.outpost.OutpostCommands.found(target);
                 case 3 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, 24 * 3_600_000L);
                 case 4 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, 60_000);
+                case 6 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, com.jayptucker.heroesevolved.flare.FlareWatch.LENGTH);
                 default -> com.jayptucker.heroesevolved.outpost.OutpostCommands.standDown(server);
             };
             case "turning" -> switch (variant) {
