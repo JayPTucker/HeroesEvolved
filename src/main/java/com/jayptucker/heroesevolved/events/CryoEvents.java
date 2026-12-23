@@ -39,8 +39,11 @@ public final class CryoEvents {
         TemporaryBlocks.tick(event.getServer());
     }
 
-    /** Temporary ice must never be saved into the world. */
-    @SubscribeEvent
+    /**
+     * Temporary ice must never be saved into the world. Highest: a whiteout ends by shattering whoever it froze, which
+     * can kill them (docs/agents/servers.md, "The server is stopping").
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onServerStopping(ServerStoppingEvent event) {
         CryoService.clear();
         TerrainFrost.clear();

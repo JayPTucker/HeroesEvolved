@@ -100,9 +100,18 @@ public final class TimeRewindEvents {
         if (com.jayptucker.heroesevolved.time.RewindTravel.travelling(event.getEntity())) event.setCanceled(true);
     }
 
-    @SubscribeEvent
+    /**
+     * Highest, before FTB Quests drops its quests (docs/agents/servers.md, "The server is stopping"): a trip can land in
+     * another world, and a blow stored in stopped time can kill. Left to the logout that follows, that kill crashed the
+     * stop itself, before the worlds were saved.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
         com.jayptucker.heroesevolved.time.RewindTravel.finishAll(event.getServer());
+        for (ServerPlayer player : java.util.List.copyOf(event.getServer().getPlayerList().getPlayers())) {
+            com.jayptucker.heroesevolved.time.SpaceTimeService.forget(player);
+            com.jayptucker.heroesevolved.time.TimeStopService.stop(player);
+        }
         com.jayptucker.heroesevolved.compat.ragdoll.RagdollTime.clear();
     }
 
