@@ -60,7 +60,7 @@ never puts you on the board. While you play, the count is of everyone in your wo
 
 ## Checking on it
 
-Operators find it in the admin console under **Events → Discord link**: it reads **CONNECTED** or **NOT CONNECTED**,
+Operators find it in the [admin menu](admin-menu.md), on the **Server** page, under **Discord link**: it reads **CONNECTED** or **NOT CONNECTED**,
 says what the status and channel show, and explains anything Discord refused. **Update now** sends the count again (the
 channel still waits for Discord's limit), and **Reconnect** logs in afresh after you fix the token or the bot's
 permissions. The same from chat: `/heroesevolved discord`, `/heroesevolved discord update` and

@@ -187,7 +187,7 @@ His village calls for help on 101.10 FM. See [The emergency band](emergency-band
 /heroesevolved newworld eclipse start|totality|stop|tomorrow|status   # the new world's own
 ```
 
-The [admin menu](admin-menu.md)'s World & Events tab has Start, Totality and Stop buttons; Start begins a full Eclipse.
+The [admin menu](admin-menu.md)'s World page has **Eclipse**, with First contact (a full Eclipse), Totality and Cancel event.
 Its **Blackout (totality)** row shows the wave, how many of the dark's things are about and how many are climbing out,
-and has Send a wave (to the selected player), Ring the bells, Light returns and Cancel. A manual Eclipse started at
+and has Send a wave (to the selected player), Ring the bells, Light returns and Cancel event. A manual Eclipse started at
 night still runs, but the sun, and the moon in front of it, are below the horizon.

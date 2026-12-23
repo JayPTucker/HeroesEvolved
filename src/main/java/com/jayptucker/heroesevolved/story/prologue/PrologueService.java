@@ -204,8 +204,13 @@ public final class PrologueService {
 
     /** Whether this new player should live the Last Day before waking (rather than waking at once). */
     public static boolean wanted(ServerPlayer player) {
+        return lives(player) && !com.jayptucker.heroesevolved.data.LifelongFlags.has(player, SLEPT);
+    }
+
+    /** Whether the Last Day can be lived on this server at all (its config, and Odessa itself). */
+    public static boolean lives(ServerPlayer player) {
         return HeroesEvolvedConfig.COMMON.bunkerEnabled.get() && HeroesEvolvedConfig.COMMON.prologueEnabled.get()
-                && !com.jayptucker.heroesevolved.data.LifelongFlags.has(player, SLEPT) && player.getServer().getLevel(TimeIntroService.DIMENSION) != null;
+                && player.getServer().getLevel(TimeIntroService.DIMENSION) != null;
     }
 
     /** A new player is ready to begin: into the run waiting in its apartments, or into the queue. */

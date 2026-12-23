@@ -47,7 +47,7 @@ ring.** Once the portal is open anyone can go through it, and nobody is sent bac
 They cross as everyone else did, with or without a power. It waits for anyone in creative mode, dead or in another scene. Once an
 admin lets them go, or undoes their crossing, it doesn't come again.
 
-Admins can ask for fewer (one to four), or for no Space-Time, from the console's **End portal: who it takes** row or with
+Admins can ask for fewer (one to four), or for no Space-Time, from the admin menu's **End portal: who it takes** row (line 12 of the old world's Story) or with
 `/heroesevolved portal needs <1-4>` and `/heroesevolved portal spacetime <true|false>`; `portal status` says what it asks and who
 opened it, and `portal defaults` puts it back. It is saved with the world.
 
@@ -101,8 +101,8 @@ is to where you were standing when it took you.
 | Another scene has one of you | That player is left where they are. |
 | An admin has switched the scene off | The portal opens and waits to be walked into. |
 
-Admins can play both scenes to anyone, harmlessly and without a portal, from the console's **Cutscenes** row
-(*Dragged into the End portal* and *The Dragon speaks*), and switch either off for the server in **Cutscenes: on or off**.
+Admins can play both scenes to anyone, harmlessly and without a portal, from the admin menu's Story
+page, on line 12 (*Dragged into the End portal* and *The Dragon speaks*: **Show**), and switch either off for the server beside it.
 
 ## Portals that were already open
 

@@ -63,15 +63,20 @@ public final class PrologueCommands {
                                                 IntegerArgumentType.getInteger(context, "ticks"))))))));
     }
 
+    /** {@code player} lives the Last Day again (also the admin menu's "Go to here"). False if they are in it already. */
+    public static boolean again(ServerPlayer player) {
+        if (PrologueService.isMember(player) || PrologueService.isWaiting(player)) return false;
+        com.jayptucker.heroesevolved.data.LifelongFlags.clear(player, PrologueService.SLEPT);
+        player.setData(ModDataAttachments.BUNKER_AWOKEN, false);
+        PrologueService.join(player);
+        return true;
+    }
+
     /** Lives the Last Day again from the apartment, then wakes in the bunker as a new player would. */
     private static int replay(CommandSourceStack source, Collection<ServerPlayer> players) {
         int done = 0;
         for (ServerPlayer player : players) {
-            if (PrologueService.isMember(player) || PrologueService.isWaiting(player)) continue;
-            com.jayptucker.heroesevolved.data.LifelongFlags.clear(player, PrologueService.SLEPT);
-            player.setData(ModDataAttachments.BUNKER_AWOKEN, false);
-            PrologueService.join(player);
-            done++;
+            if (again(player)) done++;
         }
         int count = done;
         source.sendSuccess(() -> Component.literal("Replaying the Last Day for " + count + " player(s)."), true);

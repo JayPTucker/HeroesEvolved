@@ -154,7 +154,7 @@ public final class OfflinePlayers {
         if (!Files.isRegularFile(path)) return Optional.empty();
         long modified = modified(server, id);
         Read cached = READS.get(id);
-        if (cached != null && cached.modified() == modified) return Optional.of(cached.body());
+        if (cached != null && cached.modified() == modified) return Optional.of(theirs(server, id, cached.body()));
         try {
             CompoundTag tag = NbtIo.readCompressed(path, NbtAccounter.unlimitedHeap());
             tag = DataFixTypes.PLAYER.updateToCurrentVersion(server.getFixerUpper(), tag, NbtUtils.getDataVersion(tag, -1));
@@ -162,11 +162,19 @@ public final class OfflinePlayers {
             body.load(tag);
             if (READS.size() >= LISTED) READS.clear();
             READS.put(id, new Read(modified, body));
-            return Optional.of(body);
+            return Optional.of(theirs(server, id, body));
         } catch (Exception e) {
             HeroesEvolved.LOGGER.warn("[Admin] Couldn't read saved data for {}: {}", id, e.toString());
             return Optional.empty();
         }
+    }
+
+    /** Without a power that is somebody else's by now, which only their file still says they have. */
+    private static ServerPlayer theirs(MinecraftServer server, UUID id, ServerPlayer body) {
+        var powers = com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(body);
+        if (powers.assignedPower().filter(e -> com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.gone(server, id, e.getKey())).isPresent())
+            body.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES, powers.clearAssignedPower());
+        return body;
     }
 
     /** When their file was last saved, for the menu. */

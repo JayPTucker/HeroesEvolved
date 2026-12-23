@@ -348,7 +348,7 @@ favours, give it a guardian) and it recovers: its score climbs, and it stops dec
 
 - `/heroesevolved village memory` shows a village's score, mood and project.
 - `/heroesevolved village towns` lists villages that were made into two towns (and why one may still be waiting);
-  `village towns merge` puts every ready one back together now. The admin console's **Duplicate towns** row (Events)
+  `village towns merge` puts every ready one back together now. The admin menu's **Duplicate towns** row (Server)
   shows the same list and has a **Merge now** button. Growth also does this by itself once both bells are loaded.
 - `/heroesevolved village project board` puts up the nearest village's board now; `project fill` brings everything its
   project needs; `project next` posts a new project; `project rebuild` posts rebuilding one of its homes bigger (a village

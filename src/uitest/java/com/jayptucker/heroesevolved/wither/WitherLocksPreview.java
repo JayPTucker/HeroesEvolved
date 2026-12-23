@@ -130,7 +130,7 @@ public final class WitherLocksPreview {
             case 1030 -> {mc.options.hideGui=false;TempestCamera.fix(null,null);var g=new GuideScreen(null).topic("wither");mc.setScreen(g);}
             case 1036 -> {if(mc.screen!=null)for(int i=0;i<12;i++)mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth()/2D,mc.getWindow().getGuiScaledHeight()/2D,0,-1);}
             case 1045 -> capture="18-guide-your-power.png";
-            case 1060 -> {mc.setScreen(null);AdminScreen.showStory();server(AdminService::open);}
+            case 1060 -> {mc.setScreen(null);AdminScreen.showPlace("fight_wither");server(AdminService::open);}
             case 1080 -> click("Wither: Containment Failure");
             case 1095 -> capture="19-admin-status.png";
             case 1110 -> PreviewQuiet.quit();

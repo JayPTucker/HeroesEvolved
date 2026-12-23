@@ -108,7 +108,8 @@ in [power-combos.md](../power-combos.md); a pair has one combo at most.
 The user, December 23, 2026: "Aurora and Sunborn cannot have interactions unless they want a very powerful destructive beam
 (Can destroy blocks)". So **the two powers have no reaction of any kind**: `sunborn/Light` once bent through an Aurora's
 Field Lens and Curtain, and that is gone (`SunbornGameTests.lightGoesStraightThroughAnAurorasLensAndCurtain`). Never add
-one back. Their combo is `combo/TrueBlue`:
+one back. An admin can let two players have Aurora, or Sunborn: whoever presses takes the nearest hand held out
+(`TrueBlue.held`), the one their screen shows. Their combo is `combo/TrueBlue`:
 
 - **It isn't a `PowerCombos.Combo`,** because those are played on a foe. It shares the key (`ComboPayload.HANDS`, sent only
   when no foe is under it), Shift + C, `PowerCombos.partners`, `ready`, `running` and the cooldown (`PowerCombos.rest`).

@@ -188,6 +188,14 @@ public final class TrueBlue {
     /** Whether this player is holding out a hand. */
     public static boolean offering(ServerPlayer p) { return OFFERS.containsKey(p.getUUID()); }
 
+    /** The hand held out that {@code p} could take: the nearest, where more than one has the same power. */
+    private static Offer held(ServerPlayer p) {
+        Offer best = null;
+        for (Offer offer : List.copyOf(OFFERS.values()))
+            if (offer.by != p && standing(offer) && could(offer.by, p, 1) && (best == null || offer.by.distanceToSqr(p) < best.by.distanceToSqr(p))) best = offer;
+        return best;
+    }
+
     private static boolean standing(Offer offer) {
         return offer.by.isAlive() && !offer.by.isRemoved() && now(offer.by) <= offer.until && partner(offer.by, 1.5) != null;
     }
@@ -204,8 +212,8 @@ public final class TrueBlue {
         Run run = run(p);
         if (run != null) return letGo(run);
         if (!PowerCombos.ready(p)) return false;
-        for (Offer offer : List.copyOf(OFFERS.values()))
-            if (offer.by != p && standing(offer) && could(offer.by, p, 1)) return take(offer, p);
+        Offer out = held(p);
+        if (out != null) return take(out, p);
         if (offering(p)) { withdraw(p); return true; }
         ServerPlayer other = partner(p, 0);
         if (other == null || !footed(p, p)) return false;
@@ -546,8 +554,7 @@ public final class TrueBlue {
         if (p.connection == null) return;
         HandsPayload now = HandsPayload.NONE;
         if (!running(p) && PowerCombos.ready(p)) {
-            Offer mine = OFFERS.get(p.getUUID()), theirs = null;
-            for (Offer o : OFFERS.values()) if (o.by != p && could(o.by, p, 1)) { theirs = o; break; }
+            Offer mine = OFFERS.get(p.getUUID()), theirs = held(p);
             ServerPlayer other = theirs != null ? theirs.by : partner(p, mine != null ? 1.5 : 0);
             if (other != null) now = new HandsPayload(other.getId(), theirs != null ? HandsPayload.THEIRS : mine != null ? HandsPayload.MINE : HandsPayload.NEAR,
                     theirs != null ? (int) (theirs.until - now(p)) : mine != null ? (int) (mine.until - now(p)) : 0);

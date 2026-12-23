@@ -455,7 +455,7 @@ Commands:
   and testing. `wave` is the moment someone steps out of the market (the wave on its way), `fight` Peter streaking in as
   people come to, `crater` just before Peter hammers Sylar into the road, `rescue` Peter coming for Guynorman, `breach`
   everyone sent through it, `cinematic` its first tick plus `ticks`.
-- The admin menu's **To cryopod** (Player tab, Admin row): the day jumps to everyone sealed in their pods and plays on
+- The admin menu's **Jump all to pods** (line 1 of the old world's Story): the day jumps to everyone sealed in their pods and plays on
   to the waking; pressed while the city is still being built, the day starts there.
 
 ## For developers

@@ -128,6 +128,21 @@ public final class TrueBlueGameTests {
         });
     }
 
+    /** Two with Aurora (an admin can let more than one have it), both holding out a hand: the nearer one's is taken. */
+    @GameTest(template = "rewind_empty", batch = "true_blue", timeoutTicks = 60)
+    public static void ofTwoHandsTheNearerIsTaken(GameTestHelper h) {
+        Two two = new Two(h, 10);
+        NewHero far = new NewHero(h, NewPowers.AURORA, 10, true);
+        far.p.setPos(far.at(7.9, 2, 2));
+        two.sunborn.ally(far);
+        two.finish(2, () -> {
+            try {
+                two.aurora.ok(TrueBlue.press(far.p) && TrueBlue.press(two.a()) && TrueBlue.offering(far.p) && TrueBlue.offering(two.a()), "Two hands held out: " + far.told + " / " + two.aurora.told);
+                two.aurora.ok(TrueBlue.press(two.s()) && TrueBlue.running(two.a()) && TrueBlue.running(two.s()) && !TrueBlue.running(far.p), "The nearer one's is taken: " + why(two));
+            } finally { far.clean(); }
+        });
+    }
+
     /** With a friend and a foe in it, only the foe burns. */
     @GameTest(template = "rewind_empty", batch = "true_blue", timeoutTicks = 200)
     public static void aFriendInItIsNotBurnt(GameTestHelper h) {

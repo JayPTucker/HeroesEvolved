@@ -709,7 +709,7 @@ public final class Mayors {
         VillageMemory.Village v = village(level, at);
         if (v == null) return "No village with a bell near the selected player.";
         return v.name + ": " + String.join(";", describe(level, v)).replace("  ", " ").trim()
-                + " " + v.statues.stream().filter(Statues.Statue::raised).count() + " statue(s) standing.";
+                + ". " + v.statues.stream().filter(Statues.Statue::raised).count() + " statue(s) standing.";
     }
 
     private static VillageMemory.Village village(ServerLevel level, BlockPos at) {
