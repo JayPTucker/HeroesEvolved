@@ -44,7 +44,7 @@ public final class RebornPacketGameTests {
         there(h, ShipDarkPayload.STREAM_CODEC.cast(), ShipDarkPayload.NONE);
         for (long parted : new long[] {ShipDarkPayload.SHUT, ShipDarkPayload.OPEN, 1_234_567_890_123L}) there(h, ShipDarkPayload.STREAM_CODEC.cast(), new ShipDarkPayload(true, at, parted));
         there(h, NoonLightPayload.STREAM_CODEC.cast(), NoonLightPayload.NONE);
-        for (byte stage = NoonLightPayload.SHINES; stage <= NoonLightPayload.PAST; stage++) there(h, NoonLightPayload.STREAM_CODEC.cast(), new NoonLightPayload(stage, at, (byte) 3));
+        for (byte stage = NoonLightPayload.SHINES; stage <= NoonLightPayload.COOLS; stage++) there(h, NoonLightPayload.STREAM_CODEC.cast(), new NoonLightPayload(stage, at, (byte) 3));
         for (boolean open : new boolean[] {true, false}) there(h, com.jayptucker.heroesevolved.network.TurningPayload.STREAM_CODEC, new com.jayptucker.heroesevolved.network.TurningPayload(List.of(at, at.above()), 3, at, 3, 40_000, .25F, 1, open));
         there(h, RebornLeadPayload.STREAM_CODEC, RebornLeadPayload.NOTHING);
         for (Beat beat : Beat.values()) there(h, RebornLeadPayload.STREAM_CODEC, new RebornLeadPayload(beat.track, Optional.of(at)));

@@ -58,8 +58,8 @@ import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
  * the light in the shaft, Endborn stepping out of the dark to hold them there, and the Bureau's guards fighting both.
  * <ul>
  *   <li><b>Any way up counts</b>: the stairs, the air, the wall, a fold. Nobody has to be beaten; they have to be got past.</li>
- *   <li><b>Nobody can be too late.</b> It is past the red when the first of them is at the iron door, never before, and it
- *   waits for the rest of them there.</li>
+ *   <li><b>Nobody can be too late.</b> Nothing up there is wrong until her glass is open ({@link IronDoor}), and that waits for all of
+ *   them at the iron door.</li>
  *   <li><b>Nobody dies in it.</b> A fall or a last blow puts them back at the last stairs they got to ({@link TowerGeometry#STAIRS}).</li>
  *   <li>In the reactor's own room no power answers ({@link #drowned}, asked by {@code dampener/Dampening}).</li>
  * </ul>
@@ -76,8 +76,8 @@ public final class LastRun {
 
     /** The reactor's room, in the world, while its light drowns whatever is in it; null when it doesn't. */
     private static @Nullable AABB room;
-    /** The first of them is at the door: every needle is past the red. */
-    private static boolean past;
+    /** The first of them is at the iron door. */
+    private static boolean up;
     /** The last stairs each of them got to. */
     private static final Map<UUID, Integer> BEST = new HashMap<>();
     /** Which of {@link TowerGeometry#STEP_OUT} have been used, and who came out of them. */
@@ -91,7 +91,7 @@ public final class LastRun {
 
     /** Whether it is on: from the hall going dark to the door shutting. */
     static boolean running() { return room != null; }
-    static boolean past() { return past; }
+    static boolean up() { return up; }
 
     /**
      * Whether {@code e} is in the reactor's room with its light on it, where no power works. Asked every time a power is used
@@ -111,7 +111,7 @@ public final class LastRun {
     /** Nothing of it is left. */
     static void over() {
         room = null;
-        past = false;
+        up = false;
         for (EndbornEntity e : THEY) if (e.isAlive() && !e.isRemoved()) e.away();
         THEY.clear();
         USED.clear();
@@ -148,7 +148,6 @@ public final class LastRun {
         if (t % 5 == 1) they(world, site, all);
         if (t % 40 == 7) guards(world, site, all);
         if (t % 10 == 4) top(world, site, all);
-        if (past && t % 62 == 0) world.playSound(null, BlockPos.containing(TowerGeometry.at(site, HEART)), ModSounds.NUCLEAR_SIREN.get(), SoundSource.BLOCKS, 1.4F, .8F);
     }
 
     // ------------------------------------------------------------------
@@ -275,14 +274,11 @@ public final class LastRun {
     private static void top(ServerLevel world, Site site, List<ServerPlayer> all) {
         MinecraftServer server = world.getServer();
         boolean there = all.stream().anyMatch(p -> { Vec3 in = NoonTower.in(site, p.position()); return reached(in.x, in.y, in.z); });
-        if (there && !past) {
-            past = true;
-            new NoonTower.Brush(world, site, null).gauges(true);
-            CameraShakePayload.sendAround(world, TowerGeometry.at(site, HEART), 40, .5F, 40);
-            for (ServerPlayer p : all) p.displayClientMessage(Component.translatable("reborn.heroesevolved.noonday.red").withStyle(ChatFormatting.RED), true);
-            NoonTower.tell(world, site);
+        if (there && !up) {
+            up = true;
+            for (ServerPlayer p : all) p.displayClientMessage(Component.translatable("reborn.heroesevolved.noonday.there").withStyle(ChatFormatting.RED), true);
         }
-        if (!past) return;
+        if (!up) return;
         Vec3 door = TowerGeometry.at(site, BALCONY);
         List<BlockPos> spots = new ArrayList<>();
         for (int i = 0; i < 8; i++) spots.add(BlockPos.containing(TowerGeometry.at(site, mark(i, false, 0))));
@@ -301,7 +297,7 @@ public final class LastRun {
         for (int i = 0; i < all.size(); i++) Gathering.put(all.get(i), world, TowerGeometry.at(site, mark(i, false, 0)), TowerGeometry.at(site, WINDOW));
         return all.isEmpty() ? "Nobody of the story is at Noonday." : "They are at the iron door.";
     }
-    static String describe() { return room == null ? "" : (past ? "past the red, waiting for them all at the iron door" : "running") + "; " + THEY.size() + " Endborn out, " + BURST.size() + " lamps burst, stairs " + BEST.values(); }
+    static String describe() { return room == null ? "" : (up ? "at the iron door, waiting for them all" : "running") + "; " + THEY.size() + " Endborn out, " + BURST.size() + " lamps burst, stairs " + BEST.values(); }
 
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { THEY.clear(); over(); }
 }

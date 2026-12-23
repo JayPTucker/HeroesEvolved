@@ -136,6 +136,9 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
             @Override public void setupAnim(StoryActorEntity entity, float limbSwing, float limbAmount, float age, float yaw, float pitch) {
                 super.setupAnim(entity, limbSwing, limbAmount, age, yaw, pitch);
                 rightFold = leftFold = 0;
+                // Out of a hole in the sky, as the players fell (client/effects/setpiece/SkyRiftArt).
+                var falls = com.jayptucker.heroesevolved.client.effects.setpiece.SkyRiftArt.stance(entity);
+                if (falls != null) { com.jayptucker.heroesevolved.render.FreefallPoseRenderer.limbs(this, falls); jacket.copyFrom(body); return; }
                 float[] f = frame;
                 if (f == null) return;
                 float arms = f[ActorMotion.ARMS], legs = f[ActorMotion.LEGS];

@@ -989,14 +989,16 @@ def head(g, lit):
     for c in range(3):
         for r in range(4):
             g.put(a + 1, floor + 1 + r, 52 - c, steel(r * 3 + c))
-    g.put(a + 1, floor + 2, 56, steel(12))       # and the button that shuts it, just past where it shuts, on this side only
+    # ---- and the button that shuts it, which is nowhere near it: at the back of the room, past the gauges, on this side only
+    g.put(24, floor + 2, s - 1, 'heroesevolved:noon_ironwork[facing=south,part=12]')
+    g.sign(24, floor + 3, s - 1, 'north', 'only', 'REACTOR DOOR|SHUTS FROM|HERE ONLY', 'red', 'dark_oak')
     # ---- the gauges, and the desk under them
     for x in range(18, 23):
         for y in (floor + 2, floor + 3):
             g.put(x, y, s, 'heroesevolved:noon_ironwork[facing=north,part=14]')
         g.put(x, floor + 1, s - 1, slab('polished_deepslate', True) if x != 20 else 'cartography_table')
     g.chair(20, floor + 1, s - 2, 'south', 'dark_oak')
-    for x, z in ((25, 51), (25, 57)):            # what runs it, along the far wall
+    for x, z in ((25, 51), (25, 53)):            # what runs it, along the far wall (and nothing in the way of the button)
         g.box(x, floor + 1, z, x, floor + 3, z, GREY); g.put(x, floor + 4, z, slab('polished_deepslate')); g.put(x - 1, floor + 1, z, f'blast_furnace[facing=west]')
         g.put(x - 1, floor + 2, z, 'lightning_rod[facing=up]')
     g.put(26, floor + 2, 54, trap('dark_oak', 'west', True, False)); g.put(26, floor + 3, 54, trap('dark_oak', 'west', True, False))
@@ -1116,7 +1118,7 @@ def burnt(g):
     for x in range(18, 23):
         for y in (floor + 2, floor + 3):         # every needle where it stuck
             g.put(x, y, 59, 'heroesevolved:noon_ironwork[facing=north,part=15]')
-    g.put(14, floor + 2, 56, '.')
+    g.put(24, floor + 2, 58, '.')
     # ---- the door, shut, and bowed out
     for c in range(3):
         for r in range(4):

@@ -49,9 +49,12 @@ public final class TowerGeometry {
     public static final double ROOM_X0 = 14, ROOM_X1 = 27, ROOM_Z0 = 50, ROOM_Z1 = 59, ROOM_TOP = 43, DOOR_X = 14, DOOR_Z0 = 53, DOOR_Z1 = 56;
     /** The heart of the reactor, its cage round it. */
     public static final Vec3 HEART = new Vec3(20.5, 38.4, 54.5);
-    /** The button that shuts the door, on the inside of the wall just past where it shuts, and the middle of its face. */
-    public static final BlockPos BUTTON = new BlockPos(14, 34, 56);
-    public static final Vec3 PUSH = new Vec3(14.36, 34.5, 56.5);
+    /**
+     * The button that shuts the door, and the middle of its face: at the back of the room, on the south wall past the gauges, ten blocks from the
+     * door it shuts (Jay, December 23, 2026: "further back in the room. This would give more reason for her to run in and press it").
+     */
+    public static final BlockPos BUTTON = new BlockPos(24, 34, 58);
+    public static final Vec3 PUSH = new Vec3(24.5, 34.5, 58.64);
     /** Her pod, against it, and the gauges on the south wall. */
     public static final BlockPos POD = new BlockPos(18, 33, 54);
     public static final int GAUGE_X0 = 18, GAUGE_X1 = 22, GAUGE_Y0 = 34, GAUGE_Y1 = 35, GAUGE_Z = 59;
@@ -96,17 +99,24 @@ public final class TowerGeometry {
 
     // ---------------------------------------------------------------- the door's film, in ticks
 
-    /** The gauges; Lily behind the glass; the runner goes in, their light goes out, they are at the glass; it clears, it opens, she is in their arms. */
-    public static final int GAUGES = 50, SEES = 92, GOES = 130, DROWNS = 141, HANDS = 185, CLEARS = 250, OPENS = 268, FALLS = 274, CAUGHT = 298, RUNS = 312, OUT = 366;
+    /** Lily behind the glass; the runner goes in, their light goes out, they are at the glass; it clears, it opens, she is in their arms. */
+    public static final int SEES = 50, GOES = 88, DROWNS = GOES + 11, HANDS = GOES + 55, CLEARS = HANDS + 65, OPENS = CLEARS + 18, FALLS = OPENS + 6, CAUGHT = FALLS + 24;
     /**
-     * No button on this side; she reads the dials; and, without a word, she runs back in, one of them starts after her, and
-     * she hits the button, and the door shoots out. (She shuts it first. What she has to say, she says through its window.)
+     * Her glass is open, and that sets it off: the Endborn rigged it so. She tells them; every needle goes past the red; there isn't much time; they
+     * run. (Jay, December 23, 2026: she "needs to tell us we don't have much time and the whole place is rigged to explode once she leaves her pod -
+     * thats why she runs in". Nothing in there is wrong before that.)
      */
-    public static final int NO_BUTTON = 380, DIALS = 440, BACK_IN = 496, STARTS = BACK_IN + 10, SLAMS = BACK_IN + 20, MOVES = SLAMS + 1;
-    /** Her scarf, out through what is left of the gap; the runner throws their light out, and everything goes red and all but stops; they run. */
-    public static final int THROWS = SLAMS + 5, SLOW = MOVES + 10, FLIES = SLOW + 11;
-    /** She shakes her head; the runner's hand shuts on the scarf, and not on her; the reactor's light puts theirs out; it is shut. */
-    public static final int SHAKES = FLIES + 28, DIMS = FLIES + 88, CATCHES = DIMS - 4, SHUT = DIMS + 8;
+    public static final int RIGGED = CAUGHT + 6, NEEDLES = RIGGED + 36, HURRY = RIGGED + 76, RUNS = HURRY + 38, OUT = RUNS + 54;
+    /**
+     * No button on this side; she reads the dials, and sees where it is; and, without a word, she runs back in, all the way to the back of the
+     * room, and hits it; and as its bolts let go, one of them starts after her, and the door shoots out. (She shuts it first. What else she has
+     * to say, she says through its window.)
+     */
+    public static final int NO_BUTTON = RUNS + 68, DIALS = NO_BUTTON + 60, BACK_IN = DIALS + 56, SLAMS = BACK_IN + 54, MOVES = SLAMS + 12, STARTS = MOVES - 15;
+    /** Her scarf, thrown to them the length of the room; the runner throws their light out, and everything goes red and all but stops; they run. */
+    public static final int THROWS = SLAMS + 7, SLOW = MOVES + 10, FLIES = SLOW + 11;
+    /** Her scarf has got as far as the gap; she shakes her head; the runner's hand shuts on the scarf, and not on her; the reactor's light puts theirs out; it is shut. */
+    public static final int NEARS = FLIES + 23, SHAKES = FLIES + 46, DIMS = FLIES + 100, CATCHES = DIMS - 4, SHUT = DIMS + 8;
     /** They hit it, and whoever ran shouts in to her; the Sunborn gathers the sun, the runner gets out of its way, all of it goes at the door, and it is spent. */
     public static final int HITS = SHUT + 4, PLEADS = HITS + 8, GATHERS = HITS + 34, SHIES = HITS + 50, BLASTS = GATHERS + 30, FADES = BLASTS + 28;
     /** Her hand on the window; she is sorry; what she says through it, and what to tell him. */
@@ -123,7 +133,52 @@ public final class TowerGeometry {
      * The field closes; the door by itself; whoever ran, and what is in their hand; all of them stand in front of it, seen from
      * straight in front; her name; the lens goes up the wall; it is at the letters on it; the end.
      */
-    public static final int CLOSES = SPENT + 16, ALONE = CLOSES + 12, HOLDS_IT = ALONE + 44, TOGETHER = HOLDS_IT + 38, LAST_WORDS = TOGETHER + 34, RISES = LAST_WORDS + 44, LETTERS = RISES + 120, DOOR_END = LETTERS + 110;
+    public static final int CLOSES = SPENT + 16, ALONE = CLOSES + 12, HOLDS_IT = ALONE + 44, TOGETHER = HOLDS_IT + 38, LAST_WORDS = TOGETHER + 34, RISES = LAST_WORDS + 44, LETTERS = RISES + 100;
+    /**
+     * The lens goes up past the title without stopping at it, and off the top of the tower, until there is only sky; a crack in
+     * the sky, a long way off, and a worse one; it tears open; somebody comes out of it, burning; it shuts behind them; they strike,
+     * a long way off; the end. (The user: "when it passes the title card and goes to the sky ... we should see a breach/rift open
+     * in the sky - someone else falling from the sky in the distance", and then "Use the same animations and stuff as like the
+     * houses / builds falling", "flying down at a 45 degree angle far from us", "it doesnt need to stop on the chapter title".
+     * It is Claire, too far off for anybody to be sure of it, and nothing here says so: no name and no word.)
+     */
+    public static final int OVER = LETTERS + 110, CRACKS = OVER - 14, WORSE = CRACKS + 16, TEARS = WORSE + 16, SOMEONE = TEARS + 14, HEALS = SOMEONE + 30, LOST = SOMEONE + 84, DOOR_END = LOST + 54;
+    /** How high the lens is while it looks straight at the door, and by the time there is only sky. */
+    public static final double LOW = 35.15, SKY = 60;
+    /** How fast it goes past the title, and how fast it still goes once it is up there, in blocks a tick. */
+    private static final double PAST = .05, DRIFTS = .03;
+    /** How high the lens is from {@link #RISES} on: up the wall, past the title (slower there, and never still), then faster off the top of the tower. */
+    public static double climbs(float t) {
+        if (t <= RISES) return LOW;
+        if (t < LETTERS) return glide(LOW, TITLE_AT.y, 0, PAST, LETTERS - RISES, t - RISES);
+        if (t < OVER) return glide(TITLE_AT.y, SKY, PAST, DRIFTS, OVER - LETTERS, t - LETTERS);
+        return SKY + DRIFTS * 100 * (1 - Math.exp((OVER - t) / 100));
+    }
+    /** From {@code a} to {@code b} in {@code n} ticks, going at {@code v0} as it starts and at {@code v1} as it gets there. */
+    private static double glide(double a, double b, double v0, double v1, double n, double t) {
+        double u = t / n, u2 = u * u, u3 = u2 * u;
+        return a * (2 * u3 - 3 * u2 + 1) + v0 * n * (u3 - 2 * u2 + u) + b * (3 * u2 - 2 * u3) + v1 * n * (u3 - u2);
+    }
+    /**
+     * Where it breaks, in degrees round to the right of the middle of the picture and up from level: its middle, and how far up
+     * and down from that it goes. And where whoever comes out of it is at first, and about where they strike (each player's own
+     * land has the last word: {@code DoorFilm.Sky.falls}).
+     */
+    public static final float RIFT_ROUND = -12, RIFT_UP = 17, RIFT_HALF = 9, FALLS_FROM = 15.5F, FALLS_TO = -10;
+    /** How far round they strike, if that is {@code to} degrees up from level: as far across as down, which is forty-five degrees. */
+    public static float lands(float to) { return RIFT_ROUND + FALLS_FROM - to; }
+
+    /** How far it has cracked, 0 to 1: some of the way at the first blow, and all of it at the second. */
+    public static float cracked(float t) { return .45F * out((t - CRACKS) / 6) + .55F * out((t - WORSE) / 6); }
+    /** How wide it stands open, 0 to 1 (a little more as it is thrown open), and shut again once they are out. */
+    public static float torn(float t) {
+        float u = Mth.clamp((t - TEARS) / 13, 0, 1);
+        return (out(u) + .14F * (float) Math.sin(u * Math.PI)) * (1 - smooth(t, HEALS, HEALS + 26));
+    }
+    /** How far down they are, 0 to 1 of the way (over 1 once they have struck; below 0 before they are out): {@code BuildGeometry.at} has where that is, as it has for a house. */
+    public static float down(float t) { return (t - SOMEONE) / (LOST - SOMEONE); }
+    private static float out(float k) { k = 1 - Mth.clamp(k, 0, 1); return 1 - k * k * k; }
+
     /** The next chapter's title, on the wall over the door: the middle of it, and how wide its picture is there (the lettering is nearly all of that, and a quarter as high). */
     public static final Vec3 TITLE_AT = new Vec3(12.97, 40.5, 54.5);
     public static final double TITLE_WIDE = 10.4;
@@ -176,28 +231,33 @@ public final class TowerGeometry {
 
     private static final double[][] RUNNER = {{0, 9.7, 54.5}, {GOES, 9.7, 54.5}, {DROWNS, 13.6, 54.5}, {DROWNS + 26, 16.9, 54.5}, {OPENS - 6, 16.9, 54.5}, {FALLS + 6, 16.1, 54.5}, {RUNS, 16.1, 54.5},
             {RUNS + 26, 12.9, 54.6}, {OUT + 4, 10.7, 49.2}, {FLIES, 10.7, 49.2}, {FLIES + 48, 10.95, 52.6}, {DIMS, 12.95, 54.75}, {HITS, 13.55, 54.75}, {HITS + 8, 13.35, 54.7}, {SHIES, 13.35, 54.7}, {SHIES + 6, 12.6, 55.2}, {SHIES + 13, 12.55, 56.2}, {FADES + 22, 12.55, 56.2}, {FADES + 32, 12.5, 55.2}, {WINDOW_AT - 3, 13.4, 54.06}, {DRAGGED, 13.4, 54.06}, {DRAGGED + 34, 9.7, 53.3}, {TOGETHER + 2, 9.7, 53.3}, {TOGETHER + 32, 11.9, 54.5}},
-            AURORA = {{0, 10.5, 53.1}, {GOES + 14, 10.5, 53.1}, {GOES + 26, 13.4, 54}, {GOES + 48, 16.9, 53.4}, {OPENS, 16.9, 53.4}, {RUNS + 4, 16.2, 53.3}, {RUNS + 22, 13, 54}, {OUT - 6, 9.8, 53}, {DRAGGED + 4, 9.8, 53}, {CURTAINS, 11.7, 54.5}, {TOGETHER - 2, 11.7, 54.5}, {TOGETHER + 18, 11, 52.9}},
-            SUNBORN = {{0, 10.5, 55.9}, {GOES + 17, 10.5, 55.9}, {GOES + 30, 13.4, 55}, {GOES + 52, 16.9, 55.6}, {OPENS, 16.9, 55.6}, {RUNS + 10, 16.1, 55.7}, {RUNS + 30, 13, 55}, {OUT + 2, 10.1, 55.9}, {GATHERS - 6, 10.1, 55.9}, {GATHERS + 8, 10.6, 54.35}, {FADES + 16, 10.6, 54.35}, {FADES + 34, 10.1, 55.9}, {JOINED - 14, 10.1, 55.9}, {JOINED + 4, 10.75, 54.5}, {TOGETHER - 2, 10.75, 54.5}, {TOGETHER + 18, 11, 56.1}},
+            AURORA = {{0, 10.5, 53.1}, {GOES + 14, 10.5, 53.1}, {GOES + 26, 13.4, 54}, {GOES + 42, 15.3, 54.1}, {RUNS + 4, 15.3, 54.1}, {RUNS + 22, 13, 54}, {OUT - 6, 9.8, 53}, {DRAGGED + 4, 9.8, 53}, {CURTAINS, 11.7, 54.5}, {TOGETHER - 2, 11.7, 54.5}, {TOGETHER + 18, 11, 52.9}},
+            SUNBORN = {{0, 10.5, 55.9}, {GOES + 17, 10.5, 55.9}, {GOES + 30, 13.4, 55}, {GOES + 48, 16, 55.8}, {RUNS + 10, 16, 55.8}, {RUNS + 30, 13, 55}, {OUT + 2, 10.1, 55.9}, {GATHERS - 6, 10.1, 55.9}, {GATHERS + 8, 10.6, 54.35}, {FADES + 16, 10.6, 54.35}, {FADES + 34, 10.1, 55.9}, {JOINED - 14, 10.1, 55.9}, {JOINED + 4, 10.75, 54.5}, {TOGETHER - 2, 10.75, 54.5}, {TOGETHER + 18, 11, 56.1}},
             /* Nobody else there to turn to the door, to start after her and to drag the runner off it: the Sunborn does, and then sees who is holding the blast back. */
-            DRAGS = {{0, 10.5, 55.9}, {GOES + 17, 10.5, 55.9}, {GOES + 30, 13.4, 55}, {GOES + 52, 16.9, 55.6}, {OPENS, 16.9, 55.6}, {RUNS + 10, 16.1, 55.7}, {RUNS + 30, 13, 55}, {OUT + 2, 10.1, 55.9}, {NO_BUTTON - 8, 10.1, 55.9},
+            DRAGS = {{0, 10.5, 55.9}, {GOES + 17, 10.5, 55.9}, {GOES + 30, 13.4, 55}, {GOES + 48, 16, 55.8}, {RUNS + 10, 16, 55.8}, {RUNS + 30, 13, 55}, {OUT + 2, 10.1, 55.9}, {NO_BUTTON - 8, 10.1, 55.9},
                     {NO_BUTTON + 8, 12.95, 53.75}, {DIALS - 8, 12.95, 53.75}, {DIALS + 10, 10.6, 56.3}, {STARTS, 10.6, 56.3}, {STARTS + 14, 11.5, 55.85}, {GATHERS - 7, 11.5, 55.85}, {GATHERS + 8, 10.6, 54.35}, {FADES + 16, 10.6, 54.35}, {FADES + 34, 10.4, 56}, {DRAGGED - 14, 10.4, 56},
                     {DRAGGED - 2, 12.6, 54.3}, {DRAGGED + 32, 9.9, 54.2}, {JOINED - 12, 9.9, 54.2}, {JOINED + 4, 10.75, 54.5}, {TOGETHER - 2, 10.75, 54.5}, {TOGETHER + 18, 11, 56.1}},
-            FIRST_OTHER = {{0, 9.5, 51.9}, {GOES + 18, 9.5, 51.9}, {GOES + 34, 13.4, 54.1}, {GOES + 46, 15.1, 54}, {GOES + 60, 15.8, 52.3}, {RUNS + 8, 15.8, 52.3}, {RUNS + 20, 15.1, 54}, {RUNS + 32, 13.2, 54.2}, {OUT + 4, 10.6, 56.9}, {NO_BUTTON - 6, 10.6, 56.9}, {NO_BUTTON + 10, 12.95, 53.75},
+            FIRST_OTHER = {{0, 9.5, 51.9}, {GOES + 18, 9.5, 51.9}, {GOES + 34, 13.4, 54.1}, {GOES + 46, 15.05, 53.42}, {GOES + 60, 15.8, 52.3}, {RUNS + 8, 15.8, 52.3}, {RUNS + 20, 15.1, 54}, {RUNS + 32, 13.2, 54.2}, {OUT + 4, 10.6, 56.9}, {NO_BUTTON - 6, 10.6, 56.9}, {NO_BUTTON + 10, 12.95, 53.75},
                     {DIALS - 8, 12.95, 53.75}, {DIALS + 12, 10.8, 56.7}, {STARTS, 10.8, 56.7}, {STARTS + 14, 11.5, 55.85}, {HITS + 16, 11.5, 55.85}, {HITS + 42, 11, 56.8}, {DRAGGED - 14, 11, 56.8}, {DRAGGED - 2, 12.7, 54.2}, {DRAGGED + 32, 9.7, 54.6}, {TOGETHER - 2, 9.7, 54.6}, {TOGETHER + 20, 10.5, 57.2}},
             /* Only the two whose light it takes: the one who ran gives it the sun as well. */
             LENDS_TOO = {{DRAGGED, 13.4, 54.06}, {DRAGGED + 28, 9.9, 54.6}, {JOINED - 12, 9.9, 54.6}, {JOINED + 4, 10.75, 54.5}, {TOGETHER + 2, 10.75, 54.5}, {TOGETHER + 32, 11.9, 54.5}};
     /** Everybody after the first of the others: where they wait, where they crowd in, and where they get out to. */
     private static final double[][] WAIT = {{9.5, 57.2}, {11, 57.8}, {11, 51.4}, {9.6, 58.6}, {9.5, 50.4}, {11.1, 59.2}, {10.9, 50}},
-            IN = {{15.8, 56.8}, {15.2, 57.8}, {15.4, 53.4}, {16.6, 57.6}, {15.4, 55.6}, {14.9, 56.8}, {17.2, 57}},
+            IN = {{17.2, 57}, {15.8, 56.8}, {16.6, 57.6}, {15.4, 55.6}, {15.4, 53.4}, {14.9, 56.8}, {15.2, 57.8}},
             FAR_BACK = {{9.5, 57.6}, {10.9, 58.6}, {9.4, 52.1}, {9.6, 58.9}, {9.4, 50.3}, {11.2, 59.4}, {9.5, 51.2}},
             /* And at the very end, seen from straight in front of the door: each where nobody hides them, and they hide nobody. */
             IN_FRONT = {{9.6, 57.36}, {10.9, 58.6}, {9.4, 52.1}, {9.2, 56.15}, {11.1, 49.9}, {11.2, 59.4}, {9.5, 51.55}},
             /* The door is three blocks wide, and they all go through it at once, twice: how long each holds back, and where across it they go, so that nobody runs through anybody (looked for, not drawn). */
-            GETS_IN = {{10, 55.4}, {0, 54.6}, {14, 54.2}, {2, 53.8}, {18, 54.6}, {10, 54.2}, {6, 54.6}},
-            GETS_OUT = {{-2, 55.4}, {18, 54.6}, {-6, 54.6}, {2, 55}, {-4, 55}, {14, 54.6}, {6, 54.6}};
+            GETS_IN = {{0, 55.2}, {18, 55.4}, {4, 55}, {24, 54.8}, {8, 53.4}, {24, 55.4}, {8, 54.8}},
+            GETS_OUT = {{10, 55.6}, {0, 55.4}, {20, 53.6}, {-6, 54.8}, {-6, 53.4}, {-6, 55.6}, {24, 54.4}};
 
     /** Which part somebody plays: the one who runs, who holds up the light, who gives it the sun, one of the rest (from {@link #REST} on), or, with only two there, the run and the sun both. */
     public static final int RUNS_IN = 0, SHIELDS = 1, LENDS = 2, REST = 3, BOTH = 99;
+    /**
+     * Whose hands open her pod: one of them's, whoever ran, and it is their arms she falls into (Jay, December 23, 2026: "only one opens it and makes
+     * the hand motions, not everyone"). The rest of them stand back from it and watch, where they don't hide it.
+     */
+    public static boolean opens(int part) { return part == RUNS_IN || part == BOTH; }
     /** Where part {@code part} is at {@code t}; {@code alone}: there is nobody there but the three of them. */
     public static Vec3 mark(int part, boolean alone, float t) {
         return switch (part) {
@@ -209,38 +269,49 @@ public final class TowerGeometry {
             default -> {
                 int i = (part - REST - 1) % WAIT.length;
                 double in = GETS_IN[i][0], to = GETS_IN[i][1], out = GETS_OUT[i][0], by = GETS_OUT[i][1];
-                double[][] keys = {{0, WAIT[i][0], WAIT[i][1]}, {GOES + 22 + in, WAIT[i][0], WAIT[i][1]}, {GOES + 40 + in, 13.4, to}, {GOES + 50 + in, 15.1, to}, {GOES + 64 + in, IN[i][0], IN[i][1]},
-                        {RUNS + out, IN[i][0], IN[i][1]}, {RUNS + 12 + out, 15.1, by}, {RUNS + 22 + out, 13.2, by}, {RUNS + 46 + out, FAR_BACK[i][0], FAR_BACK[i][1]},
+                // (Along the wall by the door first, and only then out to where they stand: two of them are in the way of anybody cutting across.)
+                double turn = Math.min(IN[i][1], 56.4);
+                double[][] keys = {{0, WAIT[i][0], WAIT[i][1]}, {GOES + 20 + in, WAIT[i][0], WAIT[i][1]}, {GOES + 38 + in, 12.5, to}, {GOES + 50 + in, 15, to}, {GOES + 57 + in, 15, turn}, {GOES + 66 + in, IN[i][0], IN[i][1]},
+                        {RUNS + out, IN[i][0], IN[i][1]}, {RUNS + 8 + out, 15, turn}, {RUNS + 15 + out, 15, by}, {RUNS + 27 + out, 12.5, by}, {RUNS + 49 + out, FAR_BACK[i][0], FAR_BACK[i][1]},
                         // (One of them goes round behind another.)
                         {TOGETHER - 2, FAR_BACK[i][0], FAR_BACK[i][1]}, {TOGETHER + 8, Math.min(i == 3 ? 8.85 : 99, (FAR_BACK[i][0] + IN_FRONT[i][0]) / 2), (FAR_BACK[i][1] + IN_FRONT[i][1]) / 2}, {TOGETHER + 18, IN_FRONT[i][0], IN_FRONT[i][1]}};
                 yield along(keys, t);
             }
         };
     }
-    /** Where she stands to hit it: beside the doorway, in the last of it to be shut, so she is what they see in the gap. */
-    private static final double BY_X = 14.8, BY_Z = 55.72;
-    /** Lily: out of the glass, out with them, and straight back in to the button; and then behind the window. */
+    /** Where she stands to hit it. */
+    private static final double BY_X = 24.5, BY_Z = 57.74;
+    /** Lily: out of the glass, out with them, and straight back in, past the reactor and the gauges, to the button; and then behind the window. */
     public static Vec3 lily(float t) {
         if (t < FALLS) return new Vec3(18.5, FLOOR + .06, 54.5);
         if (t < BACK_IN) return along(new double[][] {{FALLS, 18.45, 54.5}, {CAUGHT, 16.62, 54.5}, {RUNS, 16.62, 54.5}, {RUNS + 24, 13.7, 54.5}, {OUT - 2, 11.6, 54.4}}, t);
-        if (t < SHUT + 8) return along(new double[][] {{BACK_IN, 11.6, 54.4}, {SLAMS - 5, BY_X, BY_Z}}, t);
-        // Away from the door, facing it, while they do all they can to it; and then to the window.
+        if (t < SHUT + 8) return along(new double[][] {{BACK_IN, 11.6, 54.4}, {BACK_IN + 12, 14.2, 55}, {BACK_IN + 27, 18.6, 56.5}, {BACK_IN + 37, 21.8, 56.5}, {SLAMS - 5, BY_X, BY_Z}}, t);
+        // Back up the room, while they do all they can to the door; and then to the window.
         // (Back from the glass at the end, so that there is light on every side of her in it.)
-        return along(new double[][] {{SHUT + 8, BY_X, BY_Z}, {SHUT + 34, 15.9, 54.9}, {WINDOW_AT - 28, 15.9, 54.9}, {WINDOW_AT - 9, 14.98, 54.44}, {FILLS - 30, 14.98, 54.44}, {FILLS - 8, 16.2, 54.5}}, t);
+        return along(new double[][] {{SHUT + 8, BY_X, BY_Z}, {SHUT + 32, 21.8, 56.5}, {SHUT + 57, 18.6, 56.5}, {SHUT + 86, 15.9, 54.9}, {WINDOW_AT - 28, 15.9, 54.9}, {WINDOW_AT - 9, 14.98, 54.44}, {FILLS - 30, 14.98, 54.44}, {FILLS - 8, 16.2, 54.5}}, t);
     }
+    /** Which way she faces to hit it with her left hand, and to look back at the door from there. */
+    private static final float AT_IT = 37, FROM_IT = 101;
     /** Which way she looks in it, in the drawing's own degrees (90 is west, at them; 270 is east, into the room). */
     public static float lilyYaw(float t) {
         if (t < RUNS) return 90;
         if (t < OUT) return Mth.lerp(smooth(t, RUNS, RUNS + 6), 90, 88);
         if (t < BACK_IN) return Mth.lerp(smooth(t, OUT, OUT + 14), 88, 264);
-        // In at the gap; and round on her heel as she gets there, so that the button is on her left hand's side and they are in front of her.
-        if (t < SLAMS) return Mth.lerp(smooth(t, SLAMS - 11, SLAMS - 2), 264 + 28 * smooth(t, BACK_IN, BACK_IN + 4), 360 + 66);
+        // In at the gap and down the room, facing the way she runs; and round on her heel as she gets there, so that the button is on her left hand's side.
+        if (t < SLAMS) {
+            float now = Math.min(t, SLAMS - 7);
+            Vec3 way = lily(now + 2).subtract(lily(Math.max(now - 2, BACK_IN)));
+            float runs = 360 + (float) Math.toDegrees(Math.atan2(-way.x, way.z));
+            return Mth.lerp(smooth(t, SLAMS - 11, SLAMS - 2), Mth.lerp(smooth(t, BACK_IN, BACK_IN + 4), 264, runs), 360 + AT_IT);
+        }
         // To them, as she throws it; and she never turns her back on them again.
-        return Mth.lerp(smooth(t, SLAMS + 2, SLAMS + 6), 66, 90);
+        return Mth.lerp(smooth(t, SHUT + 60, SHUT + 84), Mth.lerp(smooth(t, SLAMS + 2, SLAMS + 6), AT_IT, FROM_IT), 90);
     }
     /** Which way she looks, in the same degrees. */
     public static float lilyLooks(float t) {
         float body = lilyYaw(t);
+        // Round at the rest of them, from the runner's arms, as she tells them.
+        if (t < RUNS + 6) return body + 58 * smooth(t, RIGGED - 6, RIGGED + 4) * (1 - smooth(t, RUNS - 6, RUNS + 6));
         if (t < BACK_IN + 4) return body;
         // At the button, all the way to it.
         if (t < SLAMS + 2) { Vec3 to = PUSH.subtract(lily(t)); return body + Mth.clamp(Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-to.x, to.z)) - body), -70, 70); }
@@ -262,14 +333,17 @@ public final class TowerGeometry {
         return u <= 0 || u >= 1 ? 0 : (float) Math.sin(u * halves * Math.PI) * (halves == 1 ? 1 : 1 - .75F * u);
     }
 
+    /** Where her scarf has got to as the red takes hold of it, on its way to the gap; and where the runner's hand shuts on it, just outside. */
+    private static final Vec3 HANGS = new Vec3(15.6, 34.3, 55.95), IN_HAND = new Vec3(13.3, 34, 55.3);
     /**
-     * Her scarf, from her hand to the runner's: thrown out through what is left of the gap, and hanging there in the red as
-     * everything does, below her face, until they have run to it.
+     * Her scarf, from her hand to the runner's: thrown the length of the room at the gap, and still in the air when everything goes red. From
+     * there it only drifts, slower all the time, out through what is left of the gap, and it is there as their hand comes.
      */
     public static Vec3 scarf(float t) {
-        Vec3 from = lily(THROWS).add(-.35, 1.35, -.1), hangs = new Vec3(13.5, 34.02, 55.3), hand = new Vec3(13.25, 34.08, 55.14);
-        float u = Mth.clamp((t - THROWS) / (SLOW + 1 - THROWS), 0, 1);
-        return from.lerp(hangs, u).add(0, .2 * Math.sin(u * Math.PI), 0).add(hand.subtract(hangs).scale(smooth(t, SLOW + 1, CATCHES)));
+        Vec3 from = lily(THROWS).add(-.35, 1.35, -.1);
+        if (t <= SLOW + 1) { float u = Mth.clamp((t - THROWS) / (SLOW + 1 - THROWS), 0, 1); return from.lerp(HANGS, u).add(0, .3 * Math.sin(u * Math.PI), 0); }
+        double n = CATCHES - SLOW - 1, on = Math.min(t - SLOW - 1, n);
+        return new Vec3(glide(HANGS.x, IN_HAND.x, -.045, -.002, n, on), Mth.lerp(on / n, HANGS.y, IN_HAND.y), glide(HANGS.z, IN_HAND.z, -.012, -.004, n, on));
     }
 
     private static Vec3 along(double[][] keys, float t) {

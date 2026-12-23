@@ -1846,6 +1846,24 @@
       }
     ]
   },
+  "reborn_sky_breaks": {
+    "subtitle": "subtitles.heroesevolved.reborn_sky_breaks",
+    "sounds": [
+      {
+        "name": "heroesevolved:meteor/boom_far",
+        "stream": true
+      }
+    ]
+  },
+  "reborn_far_strike": {
+    "subtitle": "subtitles.heroesevolved.reborn_far_strike",
+    "sounds": [
+      {
+        "name": "heroesevolved:meteor/boom_far",
+        "stream": true
+      }
+    ]
+  },
   "sylar_wayback_intro": {
     "subtitle": "subtitles.heroesevolved.sylar_wayback_intro",
     "sounds": [

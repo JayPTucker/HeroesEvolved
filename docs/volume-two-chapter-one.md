@@ -28,7 +28,7 @@ Chapter One's are built as they stand here (which steps, and when: [the build or
 | Which mods stay out | Later. It is on the [to-do list](todo.md) |
 | Who stops the flare? | **Aurora and Sunborn,** together, once **both are Level 15.** Only they can stop it fully ([Chapter Two](#the-two-who-stop-it)) |
 | Can anything slow it down? | **Aurora has an ability of its own for that,** at a lower level, and it only buys so much time |
-| Where does Chapter One end? | You beat **the Director** to get into Noonday, and find the flare's date. Then **everyone runs up through Noonday to save Lily.** A **reactor** is overloading, and the door to its room **only shuts from the inside.** She shuts it, to save all of you, because you're the only ones who could possibly save the world from the flare, and the explosion kills her. The **Aurora** player shields everyone from it. The force field closes, one of the players it saved says **"Lily..."**, and the camera goes up the wall to the title: **Chapter Two, "Truth and Consequences"** |
+| Where does Chapter One end? | You beat **the Director** to get into Noonday, and find the flare's date. Then **everyone runs up through Noonday to save Lily.** The Endborn rigged the **reactor** to explode if she ever left her pod, and the door to its room **only shuts from the inside.** She shuts it, to save all of you, because you're the only ones who could possibly save the world from the flare, and the explosion kills her. The **Aurora** player shields everyone from it. The force field closes, one of the players it saved says **"Lily..."**, and the camera goes up the wall to the title: **Chapter Two, "Truth and Consequences"** |
 | What if someone can't play any more? | You change it in the **admin menu,** the same as powers |
 | Where do Guynorman's powers come from? | **The piece of the sword** he got out of the Space-Time player |
 | How far do we build now? | **To the Chapter Two title, and stop there** |
@@ -80,7 +80,7 @@ front of you.**
 You find her once more, on the day you find out what is coming. You run the whole height of a building to reach her, and you do reach
 her. You even get her out. But there's a door that has to be shut, and it only shuts from the inside.
 
-Then smoke, and the sky, and the title: **CHAPTER TWO: TRUTH AND CONSEQUENCES**.
+Then smoke, and the title: **CHAPTER TWO: TRUTH AND CONSEQUENCES**. And over the tower, a long way off, the sky breaks open, and somebody falls out of it.
 
 ## The big story: what the Endborn want
 
@@ -146,7 +146,7 @@ this chapter and fight it in Chapter Two.
 | 13 | **The mini-boss** | You fight her, and this time Aurora and Sunborn take hands on purpose. Then you get three men out of the glass, and the tracker starts to beep again, a long way off | Built |
 | 14 | **Noonday** | It's a government building. The men from the pods work there, and their pass opens the deepest hall. She isn't in it. The date is | Built, except the lock |
 | 15 | **The run** | From the bottom of Noonday to the top, for Lily | New. The building is there |
-| 16 | **The door** | You get her out. The reactor is overloading, and she shuts the door on herself. The explosion, the force field, the title | Decided. The details are new |
+| 16 | **The door** | You get her out, and that sets the reactor off. She shuts the door on herself. The explosion, the force field, the title | Decided. The details are new |
 
 **About the mini-boss:** the one we made is the Navigator, at the end of the ship. The people, the pass and Lily are
 all in the room with her.
@@ -366,7 +366,7 @@ silver watch, and a canvas shop apron with a pencil in the pocket.
   ...Go and get her. Please."*
 - **He keeps your secret as well.** Guynorman finds that out in Chapter Two with all the rest.
 - **He doesn't fight,** and nothing can hurt him. He never has his powers back in this chapter.
-- **Claire** isn't in Chapter One. Her name over the door is the promise that she's coming.
+- **Claire** isn't in Chapter One, but for the very end of it, and nobody is told that was her ([The ending](#the-ending)). Her name over the door is the promise that she's coming.
 - **If this world never had a Peter,** he never went into the hole, so he isn't here. (Only a world whose End was won before the way back existed, and whose players crossed without doing it: saving him is no longer a choice.) The same shop is an ordinary general store with
   somebody else in it, and Lily walks you past it to the building site. It's Lily who sends you off: *"Go! I'll say it was the wind. There's an old barn
   in the wheat, nobody uses it. Go on!"*
@@ -631,9 +631,9 @@ Draft lines, to edit. He never says what the day is, because nobody may before y
 
 ### The ending
 
-**Decided:** everyone runs through Noonday to save Lily. A reactor is overloading, and the only way to shut the door on it is from inside the room. She
+**Decided:** everyone runs through Noonday to save Lily. The Endborn rigged the reactor up there to explode if she ever left her pod, and the only way to shut the door on it is from inside the room. She
 shuts it, to save all of you, because you're the only ones who could possibly save the world from the flare. The Aurora player shields everyone from
-the explosion. The force field closes, one of you says *"Lily..."*, and the camera goes slowly up from the door to the wall over it: Chapter Two, "Truth and Consequences". **New:** the details, below.
+the explosion. The force field closes, one of you says *"Lily..."*, and the camera goes slowly up from the door to the wall over it: Chapter Two, "Truth and Consequences". It goes on up past the title without stopping, into the sky; the sky breaks, and somebody falls out of it, burning. **New:** the details, below.
 
 **Decided, December 23: the Director comes first.** In order: beat the Director to get in, find the date in the locked room, run up the tower, find Lily,
 then the button, the door and the blast.
@@ -675,26 +675,28 @@ he won't start with you. It is the fight that used to wait for the end of the fl
 - **You run past the sign** (New), big and red at the foot of the tower stairs: **REACTOR. THIS DOOR SHUTS FROM THE INSIDE ONLY. COUNT YOUR PEOPLE OUT.** So
   the door is fair when you get to it, and it isn't a surprise to Lily either.
 - **Any way up counts.** Fly it, climb it, break through it, fold up it. That is what your new power is for.
-- **You can't be too late.** It starts to overload when the first of you reaches the door, never before. Fall, and you're back at the last
+- **You can't be too late.** Nothing up there is wrong until you open her pod, and that waits for all of you. Fall, and you're back at the last
   stairs. Nobody loses her by being slow.
 
 **3. The door** (a cutscene with everyone, about a minute)
 
 The room under the mirror has the Bureau's **reactor** in it. The mirror's light runs through it on the way down, and it was safe until the sun
-was struck. The Endborn have bolted Lily's pod against it and opened the mirror all the way.
+was struck. The Endborn have bolted Lily's pod against it and opened the mirror all the way, to see what that does to somebody. **And they rigged it to
+explode if she ever left the pod** (decided, December 23). That is the only reason it goes up. Nothing in the room is wrong until her pod opens.
 
 | | What you see |
 | --- | --- |
-| 1 | The reactor, a cage of copper and glass with a light in it that hurts to look at. Every needle on the wall is past the red. Lily is behind the glass, and she sees you |
+| 1 | The reactor, a cage of copper and glass with a light in it that hurts to look at. Lily is behind the glass, bolted against it, and she sees you |
 | 2 | The Redshift player goes in first, flat out. At the doorway their light goes out, and they're just somebody running. **No power works in that room** |
-| 3 | So you do it with your hands, all of you, as on the ship. The frost clears. The glass opens, and she falls out into your arms. **You've got her** |
+| 3 | So it's done by hand, as on the ship. **One of you opens it, whoever ran in first,** and the rest stand back and watch (decided, December 23). The frost clears. The glass opens, and she falls out into their arms. **You've got her** |
+| 3b | **And that sets it off** (decided, December 23). The siren starts, a red lamp turns, and every needle on the wall goes past the red. She tells you: *"They rigged this place to explode the second I left that pod!"* Then: *"We don't have much time. We have to go!"* |
 | 4 | Everyone runs, and she runs with you, out through the big iron door and onto the balcony |
-| 5 | Somebody turns to shut it. There's nothing on this side to shut it with. The Bureau built it so that nobody could ever be shut in by mistake: **it only shuts from the inside,** with a big red button on the wall |
-| 6 | Lily has read the dials. She does her father's sums. She knows how long there is, and how far it will reach. She doesn't say a word |
-| 7 | **She runs back in** (decided, December 23: in, the button, the door, and only then what she has to say). One of you starts after her |
-| 8 | **She slams the button** with her whole hand (decided, December 23: a button, and no wheel) |
-| 9 | **The door comes across fast,** and the one who started after her stops short of it. She pulls her scarf off and throws it out through the gap. You see the Redshift player **switch their slow motion on:** the ring goes out, and everything turns red, as it does when they really use it |
-| 10 | They run. Everything hangs, as it did in the street: the sparks, the smoke, her scarf in the air in front of them. **Only the door keeps moving.** Her face in the gap. She shakes her head at them. Their hand is almost there |
+| 5 | Somebody turns to shut it. There's nothing on this side to shut it with. The Bureau built it so that nobody could ever be shut in by mistake: **it only shuts from the inside,** with a big red button. **The button is at the back of the room, past the gauges, ten blocks from the door** (decided, December 23), under a sign: REACTOR DOOR. SHUTS FROM HERE ONLY |
+| 6 | Lily has read the dials. She does her father's sums. She knows how long there is, and how far it will reach. She looks along the wall from them to the button. She doesn't say a word |
+| 7 | **She runs back in,** past the reactor and the gauges, all the way to the back (decided, December 23: in, the button, the door, and only then the rest of what she has to say) |
+| 8 | **She slams the button** with her whole hand (decided, December 23: a button, and no wheel). The bolts that hold the door open let go. One of you starts after her |
+| 9 | **The door comes across fast,** and the one who started after her stops short of it. She has pulled her scarf off and thrown it back to you, the length of the room, and it is still in the air. You see the Redshift player **switch their slow motion on:** the ring goes out, and everything turns red, as it does when they really use it |
+| 10 | They run. Everything hangs, as it did in the street: the sparks, the smoke, her scarf drifting out through what is left of the gap. **Only the door keeps moving.** You can see her through it, small, at the far end of the room. She shakes her head at them. Their hand is almost there |
 | 11 | **It closes on the scarf.** The door shuts, and everything comes back at once. **Too late** |
 | 12 | They hammer on it, and the Redshift player shouts in to her: **"Open the door! Please! Lily, you have to open the door!"** |
 | 13 | **The Sunborn player gathers the sun and throws all of it at the door** (decided, December 23). Whoever is at the door gets out of its way, an arm over their eyes. It breaks on the iron and runs off over the whole face of it, until there is none left in them |
@@ -719,6 +721,16 @@ was struck. The Endborn have bolted Lily's pod against it and opened the mirror 
 | 21 | It burns out. Dark, and not a sound. The force field closes. **The door is still standing, still shut, and still glowing** |
 | 22 | Whoever ran looks at the scarf in their hand. Then **the door, seen from straight in front, with all of you standing in front of it.** The two who held the light step apart, and whoever ran walks up between them. Very quietly: **"Lily..."** (decided, December 23) |
 | 23 | The camera goes slowly up from the door. On the wall over it: **CHAPTER TWO: TRUTH AND CONSEQUENCES** (decided, December 23) |
+| 24 | **It never stops on it** (decided, December 23): it goes on up past the title and off the top of the tower, until there is only sky |
+| 25 | **A long way off, the sky breaks.** It cracks like glass, twice, and then it tears open from top to bottom, on the dark that all of you fell through. Pieces of the sky come down out of it |
+| 26 | **Somebody falls out of it, the way your houses fell and the way you fell** (decided, December 23): on fire, with smoke and burning blocks left behind them, down across the whole sky at forty-five degrees, far away from you; thrown out head over heels, then spread out on the wind, then bracing. The sky shuts behind them |
+| 27 | They strike, a long way off: a flash behind the land, and smoke standing over it. Then the sound of it gets to you. Black |
+
+- **It is Claire, and nobody can be sure of it yet** (decided, December 23: *"someone else falling from the sky in the distance... it would be Claire but the players wouldn't know that"*).
+  She went into the hole a moment before Peter and comes out forty-one years after him. It is her own body with the players'
+  own way of falling, and not a dark shape (decided the same day), **in her cheerleader's clothes and no bigger than anybody is at that distance** (decided the same day). She is too far
+  off for anybody to be certain. Nothing in the game says so: no name, no words, no subtitle.
+- **New:** nobody in the game speaks of it afterwards. Chapter Two should be the first to.
 
 - **The blast is huge, and it is held** (decided, December 23). The building is still standing at the end. If it went, the room would have failed, and she'd have
   died for nothing. What she shut in would have killed all of you, and everyone should be able to see that.
