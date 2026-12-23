@@ -231,6 +231,7 @@ public final class CompanionGameTests {
                     PeterHome.reset(server);
                     PeterHome.summon(a);
                     peter[0] = PeterHome.find(server);
+                    h.assertTrue(!peter[0].changed(), "Just landed: still in the clothes he was saved in");
                     peter[0].claimBed(home);
                     peter[0].goHome();
                     level.setDayTime(level.getDayTime() / 24000 * 24000 + 14000);
@@ -240,6 +241,19 @@ public final class CompanionGameTests {
                 .thenExecute(() -> {
                     h.assertTrue(home.equals(peter[0].getSleepingPos().orElse(null)) && PeterHome.status(server).contains("asleep in his bed"),
                             "Asleep in his own bed: " + PeterHome.status(server));
+                    h.assertTrue(peter[0].changed(), "Gone to bed: he has changed into his own clothes");
+                    // Saved and read back he keeps them; one saved before there were two outfits is in his own already.
+                    var saved = new net.minecraft.nbt.CompoundTag();
+                    peter[0].addAdditionalSaveData(saved);
+                    CompanionEntity copy = com.jayptucker.heroesevolved.registry.ModEntities.COMPANION.get().create(level);
+                    copy.readAdditionalSaveData(saved);
+                    h.assertTrue(copy.changed(), "Changed for good");
+                    saved.putBoolean("Changed", false);
+                    copy.readAdditionalSaveData(saved);
+                    h.assertTrue(!copy.changed(), "Not yet changed is remembered too");
+                    saved.remove("Changed");
+                    copy.readAdditionalSaveData(saved);
+                    h.assertTrue(copy.changed(), "An old save has him in his own clothes");
                     // A monster 20 blocks from home: within his guard.
                     zombie[0] = EntityType.ZOMBIE.create(level);
                     zombie[0].moveTo(Vec3.atBottomCenterOf(home).add(20, 0, 0));

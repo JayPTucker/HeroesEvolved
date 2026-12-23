@@ -177,7 +177,8 @@ What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
 - **Her look:** *Replaced December 19, 2026 ("The theft"): the Last Day's cheerleader uniform (`claire_bennet.png`;
   the actor role `CLAIRE` in her cage, the companion `CLAIRE` at home), since Sylar takes her straight out of that
   night.* It was the clothes from her refuge: a patched field jacket over a faded red top, dark work trousers, worn
-  boots, her hair tied back (`claire_refuge.png`, still drawn by `tools/GenerateStoryActorTextures.java`, worn by nobody).
+  boots, her hair tied back. *Since December 22, 2026* `claire_refuge.png` is her own clothes, which she changes into once she
+  has slept at home (`CompanionEntity.changed`); `tools/generate-companion-skins.py` draws both.
 - **Her cage:** bone bars bound with brass bands, hung on chains from the vault's crown over the dais, high above its
   heads. A gold thread runs from her chest down to the spool on the floor just north of the dais (toward the way in),
   and on to the Wither's star.

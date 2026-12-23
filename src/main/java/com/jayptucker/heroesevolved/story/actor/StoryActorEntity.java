@@ -45,13 +45,12 @@ public final class StoryActorEntity extends PathfinderMob {
         GUYNORMAN("Guynorman", ChatFormatting.GREEN), THERESA("Theresa", ChatFormatting.GREEN),
         /** Peter after the fight: soot and blood (the Last Day's ending). */
         PETER_WORN("Peter Petrelli", ChatFormatting.DARK_AQUA),
-        /**
-         * Claire in the clothes of her years at the refuge. Nobody wears it since Sylar takes her out of the Last Day
-         * instead (December 19, 2026: the cage holds {@link #CLAIRE}); kept so the roles' numbers stay put.
-         */
+        /** Claire in her own clothes, once she has a home to change in (CompanionEntity.changed): at the End (endgame/Reckoning). */
         CLAIRE_REFUGE("Claire Bennet", ChatFormatting.GOLD),
-        /** Peter as he is at home, bandaged where the sword went in: he faces Sylar at the End (endgame/Reckoning). */
-        PETER_BANDAGED("Peter Petrelli", ChatFormatting.DARK_AQUA);
+        /** Peter as he lands from the way back: the Last Day's clothes, torn and bandaged where the sword went in. */
+        PETER_BANDAGED("Peter Petrelli", ChatFormatting.DARK_AQUA),
+        /** Peter in what he changes into at home, still bandaged: he faces Sylar at the End in it (endgame/Reckoning). */
+        PETER_MENDING("Peter Petrelli", ChatFormatting.DARK_AQUA);
 
         public final String display;
         public final ChatFormatting color;
@@ -304,7 +303,7 @@ public final class StoryActorEntity extends PathfinderMob {
         return switch (role()) {
             case NOAH -> 80;
             case CLAIRE, CLAIRE_REFUGE -> 112;
-            case PETER, PETER_WORN, PETER_BANDAGED -> 95;
+            case PETER, PETER_WORN, PETER_BANDAGED, PETER_MENDING -> 95;
             case TED -> 70;
             case SYLAR -> 70;
             case GUYNORMAN -> 82;
