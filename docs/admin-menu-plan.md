@@ -6,7 +6,8 @@ etc in order."* What the menu does today is in [admin-menu.md](admin-menu.md).
 **The user approved this layout the same day. It was built on December 23, 2026,** and [admin-menu.md](admin-menu.md) says what is there. Not built, because
 what they would show isn't: the levels of the two who can stop the flare, and how far it has been slowed (line 13; Chapter Two's). Placed since
 the plan: the title of Chapter Three (line 7) and of Chapter Four (line 10), and the girders' "NO!" (line 2). The cryopod room's cutscene is with the Navigator
-(line 8) and not the ship, because it plays after he falls.
+(line 8) and not the ship, because it plays after he falls. The same day the user put the Director's fight into Chapter One, so he is line 9, at Noonday's gate; the locked
+room is line 10, the run 11, the masts 12, and what is done under the dome is with the flare on line 13.
 
 ## What was wrong before
 

@@ -50,7 +50,12 @@ public final class TimeIntroEvents {
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) TimeIntroService.login(player);
     }
-    @SubscribeEvent public static void stopping(ServerStoppingEvent event) {
+    /**
+     * Highest, so everyone is home before other mods close for the night: FTB Quests drops its quests on this event and
+     * crashes on a player who changes world after it (docs/agents/servers.md, "The server is stopping").
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void stopping(ServerStoppingEvent event) {
         com.jayptucker.heroesevolved.story.prologue.PrologueService.shutdown(event.getServer());
         com.jayptucker.heroesevolved.time.wayback.WayBack.shutdown(event.getServer());
         TimeIntroService.shutdown(event.getServer());

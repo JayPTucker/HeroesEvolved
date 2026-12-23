@@ -89,5 +89,6 @@ public final class WitherEvents {
         SWINGS.remove(event.getEntity().getUUID());
         if(event.getEntity() instanceof ServerPlayer p)com.jayptucker.heroesevolved.combat.BossLocks.forget(p);
     }
-    @SubscribeEvent public static void stop(ServerStoppingEvent event){WitherArena.reset(event.getServer(),true);SWINGS.clear();com.jayptucker.heroesevolved.combat.BossLocks.clear();}
+    /** Highest: it sends everyone home from the Ossuary (docs/agents/servers.md, "The server is stopping"). */
+    @SubscribeEvent(priority=EventPriority.HIGHEST) public static void stop(ServerStoppingEvent event){WitherArena.reset(event.getServer(),true);SWINGS.clear();com.jayptucker.heroesevolved.combat.BossLocks.clear();}
 }

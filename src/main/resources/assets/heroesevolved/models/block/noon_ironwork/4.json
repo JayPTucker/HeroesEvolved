@@ -6,7 +6,7 @@
   "glass": "heroesevolved:block/noon_door_glass",
   "particle": "minecraft:block/anvil"
  },
- "render_type": "minecraft:translucent",
+ "render_type": "minecraft:cutout",
  "elements": [
   {
    "from": [

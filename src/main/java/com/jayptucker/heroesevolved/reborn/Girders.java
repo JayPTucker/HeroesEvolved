@@ -39,6 +39,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -76,6 +77,8 @@ public final class Girders {
     private enum Doing { NOTHING, WAITING, FILM, TALKING }
     private static Doing doing = Doing.NOTHING;
     private static @Nullable Scene scene;
+    /** What is being said in the street after it. */
+    private static Dialogue.@Nullable Talk talk;
     private static int since;
 
     private Girders() {}
@@ -147,6 +150,8 @@ public final class Girders {
         doing = Doing.WAITING;
         since = world.getServer().getTickCount();
         Lily.lend(true);
+        // (A world shut between the rope and the iron was saved with nothing hanging there.)
+        PictureHouse.hang(world, true);
     }
 
     @SubscribeEvent
@@ -158,6 +163,8 @@ public final class Girders {
         }
         if (server.getTickCount() % 10 != 6 || doing == Doing.TALKING) return;
         ServerLevel world = NewWorld.world(server);
+        // (The console may have moved the story with nobody near the picture house: its street is put right once it is there.)
+        if (scene == null && world != null && Reborn.on(server) && PictureHouse.fallen(world) != Reborn.from(server, Beat.GIRDERS)) PictureHouse.fall(world, Reborn.from(server, Beat.GIRDERS));
         boolean due = world != null && Reborn.at(server, Beat.TOUR) && Tour.next(server) == null && !PictureHouse.fallen(world);
         if (doing == Doing.NOTHING) { if (due && day(world) && !Tour.going() && !PeterScene.playing() && Lily.actor() != null) begin(world); return; }
         if (!due) { over(); return; }
@@ -264,6 +271,11 @@ public final class Girders {
             ArmPosePayload.show(s.runner, ArmPose.RS_NO, RUN - NO);
             for (ServerPlayer p : s.watching.values()) Speech.say(p, s.runner, s.runner.getDisplayName(), 100, "NO!", true);
         }
+        // Something was in the way, or their connection was: they aren't left under it.
+        if (t == BACK && s.runner.position().distanceTo(s.at(SAFE)) > 1.5) {
+            HeroesEvolved.LOGGER.info("Chapter One: {} ran, and was {} blocks short of clear of the girders", s.runner.getGameProfile().getName(), Math.round(s.runner.position().distanceTo(s.at(SAFE)) * 10) / 10.0);
+            Gathering.put(s.runner, s.world, s.at(SAFE), s.at(UNDER).add(0, 1, 0));
+        }
         if (t < RUN - 1 || t > OUT) return;
         if (s.light) {
             if (t == RUN - 1) FirstRun.ready(s.runner);
@@ -362,10 +374,11 @@ public final class Girders {
         ServerPlayer lead = round.contains(runner) ? runner : round.stream().filter(p -> lily != null && p.distanceToSqr(lily) < 64).findFirst().orElse(null);
         // (Nobody left near her to say it to: they know where the barn is, and she is shaken but well.)
         if (lily == null || lead == null || tries > 2) { over(); return; }
-        Dialogue.Talk talk = Dialogue.group(lead, round, lily, lily.speakerName(), lily.voice(), script(world, spot, lily, lead, runner), null);
-        talk.again(() -> Reborn.at(server, Beat.GIRDERS));
-        Tour.ended(server, talk, () -> {
-            if (talk.abandoned()) { talk(world, spot, runner, tries + 1); return; }
+        Dialogue.Talk now = talk = Dialogue.group(lead, round, lily, lily.speakerName(), lily.voice(), script(world, spot, lily, lead, runner), null);
+        now.again(() -> Reborn.at(server, Beat.GIRDERS));
+        Tour.ended(server, now, () -> {
+            talk = null;
+            if (now.broken()) { talk(world, spot, runner, tries + 1); return; }
             List<ServerPlayer> go = Gathering.round(world, at(spot, UNDER), 24);
             over();
             if (!go.isEmpty()) Leaving.begin(world, spot, go);
@@ -425,6 +438,8 @@ public final class Girders {
     static void over() {
         doing = Doing.NOTHING;
         scene = null;
+        // The way to the barn was held for them: whoever hasn't run it by now walks it.
+        if (!Leaving.playing()) Leaving.loose();
         Lily.lend(false);
         OldPeter.lend(false);
         StoryActorEntity lily = Lily.actor(), peter = OldPeter.actor();
@@ -453,8 +468,18 @@ public final class Girders {
         return "\"NO!\" begins.";
     }
 
-    /** The console tells the story again from before it: the load hangs there. */
-    static void undo(ServerLevel world) { over(); PictureHouse.fall(world, false); }
+    /** Whatever plays of it stops, and what hasn't happened doesn't (the console told the story something else). */
+    static void stop() {
+        Scene s = scene;
+        if (s != null) {
+            for (ServerPlayer p : s.watching.values()) PacketDistributor.sendToPlayer(p, GirdersPayload.STOP);
+            FirstRun.stop(s.runner);
+            PowerCombos.still(s.runner);
+            if (!s.fell) PictureHouse.hang(s.world, true);
+        }
+        if (talk != null) { Tour.forget(talk); Dialogue.end(talk); talk = null; }
+        over();
+    }
 
     /** One player is shown it on its own ({@code cutscene/Cutscenes}): a Lily of their own, and nothing falls for anyone else. */
     public static final class Showing implements Rehearsal {
@@ -496,5 +521,7 @@ public final class Girders {
         if (scene != null && event.getEntity() instanceof ServerPlayer p && watching(p) && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
     }
 
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { doing = Doing.NOTHING; scene = null; since = 0; }
+    /** The world is about to be saved for the last time: whatever of it hasn't happened is put back. */
+    @SubscribeEvent public static void stopping(ServerStoppingEvent event) { if (scene != null && !scene.fell) PictureHouse.hang(scene.world, true); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { doing = Doing.NOTHING; scene = null; talk = null; since = 0; }
 }

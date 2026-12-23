@@ -47,7 +47,7 @@ is in [new-world.md](new-world.md#the-first-town).
 - **It runs only in a world with a first town** (`Reborn.on`). Everybody else who crossed gets a lead of their own
   (`elsewhere`), so no step may assume the town: ask `on`, or `at`, first.
 - **`Beat.BUILT` is the last beat anyone can play.** Move it on in the same change that makes the next beat's scene. Past
-  it the Journal falls back to what can be done, because a lead nobody can follow is worse than none. `Deed.built` does the same for an objective: nothing lists one that nothing gives.
+  it the Journal falls back to what can be done, because a lead nobody can follow is worse than none. `Deed.over` is the beat by which an objective can't be done any more: whoever joins after it is never sent to do it (somebody new was told to let Lily show them round after she had died).
 - **Who it waits for** is `Reborn.cast`: everyone who crossed within two hours of the first, and anyone who helped open the
   End's portal and is still to come. Newcomers and those who came late are never waited for. It is worked out fresh
   until the kitchen table, where `settle` fixes it. A scene that needs everybody asks `Reborn.missing(server)` (their names, for
@@ -72,7 +72,13 @@ is in [new-world.md](new-world.md#the-first-town).
   speaker, and ends if its leader is more than ten blocks from them, so a scene's people have to stay within that of each other.
 - **What a line needs to happen goes in the page's `onShow`, and moving somebody goes in `then`.** Every walk needs a second line that
   puts them there if they haven't arrived: a player can click faster than an old man crosses a shop.
-- **Told again from the start:** `talk.again` says whether it still can be, and the scene's end asks `talk.abandoned()` before it counts.
+- **Told again from the start:** `talk.again` says whether it still can be, and the scene's end asks `talk.broken()` before it counts, never
+  `abandoned()`: that is only a leader walking out on others. Somebody alone whose game drops, who dies or who is carried off was
+  counted as having heard all of it, and the story went on without them. Escape is still a choice: they have had it.
+- **A limit on how long a scene waits stops while somebody is talking.** The kitchen table gave up after eight minutes, in the middle of a
+  slow reader's conversation, and called it told.
+- **Each scene has a `stop()` that is not its ending:** it forgets its talk first and ends it after, so nothing that hangs on the talk runs.
+  `RebornAdmin.to` calls every one of them before it moves the story. Finished later, a talk left open moved the story on from where the console had just put it.
 - **Peter is only old in a world whose Peter crossed** (`OldPeter.here`). Anything about him asks that first; without him the shop has a
   keeper of `town/Shops` and the tour says one line at its door and goes on.
 - **So does anything the Journal says.** `Reborn.lead` has a second line for every beat that would send them to him;
@@ -90,6 +96,9 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Four files:** the server's scene (who, where, what really changes), a geometry class both sides read (every tick and place, in
   the drawing's own cells, turned with `PictureHouse.Spot.at`), the client's film (shots, lens, black), and the art. `GirdersPayload`
   carries all three films: when it began, where the drawing stands and how it is turned, and who is in it.
+- **A world can be shut in the middle of any of them.** A flag that says a real block has been changed is set in the tick that changes it, not when the
+  film ends, and what is only half done is undone or finished in `ServerStoppingEvent`, before the save (`IronDoor.stopping`,
+  `Girders.stopping`). Before that, a world shut while the iron door closed came back with a wreck nothing knew was one.
 - **What is real happens on the server at the film's own tick:** the wall goes at `OFF`, both powers wake at `OFF`, the clock leaves its frame at `CLOCK`.
 - **Broken off before the point of no return, nothing has happened** and it is told again (`broken`); after it, `finish` does all that
   was left at once. Skipped by everyone, or switched off in the console, is the same `finish`.
@@ -113,17 +122,39 @@ is in [new-world.md](new-world.md#the-first-town).
 
 ## The ending
 
+- **The Director is a gate, not an ending** (`Yard`; the user, December 23, 2026: "the director fight should be before this... we find lily at the end"). `Yard` only decides when he comes out and what he
+  stands in the way of; the fight is `turning/NoonFight` with `Why.STORY`: no dome, no push, its own words, nobody dies of it (`carry`, `breath`), and it can be lost any number
+  of times without the story moving. **`Yard.bars` is the one question** whether he is still in the way: `DeepHall` asks it before the iron, the Journal and the console before
+  what they say. `TurningData.beaten` is the one place that remembers he is beaten, for both the story and the flare, so a world that beat him before the story reached Noonday has an empty yard.
+- **The blast is held, and the building stays** (the user, same day: "otherwise I like your idea", of a blast that is huge but held). If Noonday went, she would have died for nothing, and the mirror
+  is needed later. So the size of it is shown by what gets round the door: the room filling behind the window (`FILLS`, `WHITE`), the bulge, the shaking, and the shield nearly going (`NEARLY`).
+- **She slams a button and the door slams** (the user: "the door should slam close fast and we should see the redrun user toggle their slow mo"). The red is the real one: the film sends the same
+  slowed view Redshift's owner has (`TowerGeometry.SLOW`), so if that look changes, the film's does too.
+- **The notebook says there is a lab, and nothing it could be asked** (`Notebook`; the user: "we should find in the book descriptions about his lab in the basement rather than be told the whole plan
+  for the masts"). A test keeps the masts, the mirror and the way in out of it. Its rooms are `generate-town-buildings.py`'s `lab_below`: change one and change the other.
 - **`NoonTower.keep` is the one place its blocks are put right.** Every second, near it, whatever isn't as the beat has it is changed: iron, lamps, pod, the room
   whole or gone. So a beat set in the console, a restart in the middle, or a Noonday built before the tower had a room all come right by themselves. While a film plays there
   it does nothing, because the film moves the same blocks.
 - **`Brush` puts blocks down in the world or on one player's screen.** The console's showing uses the second, so nothing real changes.
 - **One set of numbers.** `TowerGeometry` has where everybody is at each tick (`mark(part, alone, t)`, `lily(t)`, `edge(t)` of the door); the server puts people there and
   the film looks there. `NoonGameTests.nobodyWalksThroughAWall` walks every part through every tick against the drawing: move a key and run it.
+- **What happens at the iron door, in order** (Jay's, December 23): she runs in without a word, the button, the door slams, the runner's red and the scarf, then the shouting and Sunborn's
+  blast (`GATHERS` to `FADES`), then "I'm so sorry...", and only then her lines, through the window. The mark that blast leaves is a door of its own (`NoonIronworkBlock.MARKED`,
+  `NoonTower.Leaf.MARKED`), put there while the glare hides the change, and it is under the scorching of the bowed door as well.
+- **It ends straight in front of the door** (Jay's, December 23): her last line is for her dad, whoever ran looks at the scarf (`HOLDS_IT`), all of them walk up to
+  stand in front of the door (`TOGETHER`), "Lily...", and the lens goes up (`RISES`) to the next title on the wall (`LETTERS`). The title is on the wall from
+  `TOGETHER` on and out of the frame until the lens gets there: what a rising camera uncovers was always there. Where it is and how wide it is are `TowerGeometry.TITLE_AT` and
+  `TITLE_WIDE`; `NoonGameTests` checks that there is wall behind all of it and that nobody hides anybody from the front.
 - **Parts, not players** (`IronDoor.parts`): one runs (Redshift, else somebody without either light), one shields (Aurora), one lends (Sunborn), and the
   rest wait. With only two, the Sunborn runs and lends (`BOTH`).
 - **The run can't be lost.** A fall or a death puts them back at the last stairs they reached (`TowerGeometry.stairs`), and the overload waits for the first one at the door.
 - **No power works in the reactor's light:** `Dampening.dampened` asks `LastRun.drowned`. On the balcony they do, or nobody could hold the blast back.
-- **`FlareWatch.waits`:** where the story runs, the readings tell people and start no clock. The console can start it.
+- **The flare's countdown starts as the hall's film ends** (`DeepHall.clock`; the user, December 23, 2026: "when everyone finds the information inside the
+  base"). Until `Beat.RUN` readings found on their own tell people and start no clock (`FlareWatch.waits`). It is told to everyone in the cast, and `RebornData`
+  remembers that the story started it (`DeepHall.CLOCK`), so the console can take it back.
+  **It holds at one day left while there is no Chapter Two** (`FlareWatch.CHAPTER_TWO_TO_COME`, in worlds with the story): make that false when Chapter Two is in, and every held clock runs on
+  from its last day, however long the world was shut. Moving the day by hand below that lets it land (`loose`). The Journal says the story first and the flare after it (`StoryLead.beyond`).
+
 
 ## The nights
 
@@ -163,10 +194,16 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Glass between the lens and what it looks at** is taken off that client's screen while the film plays, and put back in `stop` (`HallFilm.clear`).
 - **Look for the back of a head in every shot.** The lens was placed by where the subject is; the friend standing between was found only in photographs. Take
   everybody's marks at that tick, and keep each at least 15 degrees off the line to the subject, for two players and for seven.
+- **Light behind translucent glass is never seen through it.** Translucent blocks write their depth before our effects are drawn, so `Radiance` and the bolts vanish behind them, and the
+  iron door's window was a flat grey square with the whole blast behind it. Where light has to show through, the glass is `cutout`: clear, with a few solid pixels of shine
+  (`tools/generate-noon-ironwork.py`, `glass`).
+- **A film's beats are written from each other** (`SLAMS = BACK_IN + 20`), never as bare ticks: `TowerGeometry` was all bare, and moving four lines to the other side of the door
+  meant finding every tick after them. Marks, lens, sounds and gestures already ask for the beats by name.
 - **A black shot means the camera, or the player it belongs to, is in a wall.**
 - **Whoever moves a player past a gate tells the gate** (`Dungeons.rightly`, `NoonTower.rightly`), or it puts them back out.
 - **A choice's lines are written when it is picked,** all of them at once; only what is in `then` waits for its own page.
 - **A story's Endborn are monsters to the game.** Harmless ones answer `Dungeons.spared`; one the story can't do without must not vanish in Peaceful (`shouldDespawnInPeaceful`).
+  So must nobody else it waits for: the Director stood on his steps for one tick there, and the way into Noonday was shut for good. Found only because the previews play in Peaceful.
 - **`Run.cleared` waits for the locker in the room after the boss.** To ask whether the boss is beaten, ask how many rooms are open.
 - **People freed at a player's feet walk clear before they talk,** or three of them speak from inside each other.
 
@@ -208,6 +245,17 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Whoever is carried is drawn from the body that carries them** (`entity/client/Carried`), not from their own place. Lily was first moved along by the
   server beside the runner, and the user saw her lag behind: two bodies moved over the network are never on the same tick. Ask the carrier's own drawn
   position, turn and lean for this frame, hang the carried one from it, and pose both sets of arms for it.
+- **A yes is for the scene that asked** (`Gathering`): it is good for fifteen seconds, and only while the same scene is still asking. One given late
+  carried somebody off to a scene they had never heard of.
+- **Something put right "when somebody is near" has to go on being asked.** The console moved the story back while the admin stood
+  elsewhere, and the street under the picture house, or the wall of the lab, stayed as it was. `Girders.tick` and `TrackerScene.patch` compare
+  what stands there with where the story is, each time it is loaded.
+- **A chunk loaded while another one's creatures are put away takes the server down** (seen once, leaving Noonday: `processUnloads`, "Exception ticking world"): the game is walking
+  the very set that the loading changes. `mixin/EntityUnloadMixin` walks a copy, and names whoever did it in the log, once ("were being put away"). If you see that line,
+  fix the caller it names: `Entity.remove`, `stopRiding` and `onRemovedFromLevel` must not read blocks where `hasChunkAt` is false.
+- **A lens and a person can stand in the same place.** The one who starts after Lily stood where the next shot is taken from, so four shots were the inside of his head, or his back.
+  When a mark or a shot moves, check every part's `mark` against every lens on the same ticks (with three people, with four, and with the rest), and look at each photograph for who is hidden.
+- **Nobody may be there to be given a thing.** Whatever a scene hands over is owed (`IronDoor.SCARF`) if everybody was dead or gone at that tick.
 - **"Start over" keeps what says how things stand in the world** (`RebornData.STANDING`: the tower wrecked, its lamps, the dome's, the
   note on it). With those flags gone, nothing knew there was anything to put back, and a second telling found the iron door shut.
   A new flag that says a real block has been changed goes in that list.

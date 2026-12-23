@@ -25,12 +25,14 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * A Redshift's run: one long line tipped into the way they go, long skater's strides and never a blur of legs, each arm
+ * A Redshift's run: tall, one long line from heel to head tipped into the way they go (never bent at the waist, which is how
+ * the game draws somebody sneaking), long skater's strides and never a blur of legs, each arm
  * driving forward with the other side's leg and never further back than the line of the back, banked into every bend. The
  * same stride poses the runner and every late image they leave ({@link #limbs}, {@link #lean}), so an image is them as
  * they were. Only while the power is running them; an ordinary sprint is vanilla's.
@@ -40,9 +42,12 @@ public final class RedshiftRunPose {
     /** A stride: {@code k} how far into the run's own shape (0 is standing), {@code phase} the swing of the legs, {@code turn} the bend (radians, + right). */
     public record Stride(float k, float phase, float turn) {
         public static final Stride STILL = new Stride(0, 0, 0);
-        /** How far the torso folds and the whole body tips, in radians, and banks. */
-        public float fold() { return (.14F + .34F * k) * Math.min(1, k * 5); }
-        public float tumble() { return (.05F + .3F * k) * Math.min(1, k * 5); }
+        /**
+         * How far the torso folds and the whole body tips, in radians, and banks. The lean is the whole body's: vanilla's sneak
+         * is a torso folded half a radian over straight legs, and a run folded nearly that far read as one (Jay, December 23, 2026).
+         */
+        public float fold() { return (.05F + .09F * k) * Math.min(1, k * 5); }
+        public float tumble() { return (.05F + .2F * k) * Math.min(1, k * 5); }
         public float roll() { return Mth.clamp(turn * 1.1F, -.85F, .85F) * k; }
     }
 
@@ -103,15 +108,18 @@ public final class RedshiftRunPose {
 
     // ---- The shape
 
+    /** How far past the line of the back an arm swings, in radians. */
+    private static final float BACK = .1F;
+
     /**
      * The limbs of a stride on a model, over whatever is there: {@code arms} false leaves the arms to what they hold.
-     * An arm swings about straight down however far the shoulders are tipped (hung from the torso's own line it would be
-     * out behind them), up in front of the chest and back to the hip. The head looks back up to where they go, whatever
+     * An arm swings up in front of the chest and back to the hip, and stops there: {@code BACK} past the line of the back is
+     * as far behind them as it ever goes. The head looks back up to where they go, whatever
      * the body does under it.
      */
     public static void limbs(PlayerModel<?> m, Stride s, boolean arms) {
         float k = s.k, w = Math.min(1, k * 5), ph = Mth.sin(s.phase);
-        float reach = .5F + .55F * k, down = -.95F * (s.fold() + s.tumble()) - .25F * k, drive = .5F + .6F * k;
+        float reach = .5F + .55F * k, drive = .4F + .45F * k, down = BACK - drive;
         ease(m.rightLeg, -(reach * ph + .1F), 0, .03F, w);
         ease(m.leftLeg, reach * ph - .1F, 0, -.03F, w);
         if (arms) {
@@ -147,6 +155,13 @@ public final class RedshiftRunPose {
         if (s == null) return false;
         limbs(model, s, free(body));
         return true;
+    }
+    /** The run under a gesture made on the way ({@link RedshiftMotion#strides}): its limbs, for the gesture to take the arm it needs. Null for one made standing, and for somebody who isn't running. */
+    static @Nullable Stride under(PlayerModel<?> model, ArmPose pose, int id, float time) {
+        if (!RedshiftMotion.strides(pose) || Minecraft.getInstance().level == null || !(Minecraft.getInstance().level.getEntity(id) instanceof LivingEntity body)) return null;
+        Stride s = of(body, Mth.clamp(time - body.tickCount, 0, 1));
+        if (s != null) limbs(model, s, free(body));
+        return s;
     }
     /** Busy hands stay with what they do; a swing over the run is the shoulder's, so the arm it uses is left alone too. */
     static boolean free(LivingEntity body) { return body.attackAnim <= 0 && !body.isUsingItem(); }

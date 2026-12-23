@@ -88,7 +88,9 @@ import static com.jayptucker.heroesevolved.reborn.ShipGeometry.*;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class ColdRoom {
-    private static final String TAKEN = "ship:taken", GONE_POD = "pod:gone:", FREE_POD = "pod:free:", LILY = HeroesEvolved.MOD_ID + "_lily_cold", MAN = HeroesEvolved.MOD_ID + "_survey_man";
+    private static final String TAKEN = "ship:taken", GONE_POD = "pod:gone:", FREE_POD = "pod:free:", LILY = HeroesEvolved.MOD_ID + "_lily_cold";
+    /** What each of the three men carries, so that one of them saved with the ship is known. */
+    static final String MAN = HeroesEvolved.MOD_ID + "_survey_man";
     /** How far from the door's inside somebody counts as at it, and how far from a pod a pair of hands still reaches it. */
     private static final double REACH = 26, HANDS = 2.6;
     /** What a power aimed at the glass is worth, in ticks of hands. */
@@ -500,7 +502,6 @@ public final class ColdRoom {
         for (int i = MEN.size() - 1; i >= 0; i--) if (MEN.get(i).isRemoved()) { MEN.remove(i); OUT_FOR.remove(i); }
         // (Out before the world was last shut: they are sitting where they fell.)
         if (MEN.size() < out && world.getGameTime() % 20 == 0) {
-            for (var stray : world.getEntitiesOfClass(CivilianEntity.class, run.box(FreighterGeometry.AFTER), c -> c.getTags().contains(MAN) && !MEN.contains(c))) stray.discard();
             int n = MEN.size();
             for (int i = 0, k = 0; i < PODS; i++) if (d.flag(FREE_POD + i) && k++ == n) { man(run, n, at(run, before(i, 1.4)), podYaw(i)); break; }
         }
@@ -526,7 +527,7 @@ public final class ColdRoom {
         ServerPlayer lead = near.getFirst();
         talk = Dialogue.group(lead, near, MEN.getLast(), Component.literal(CALLED[2]), VOICES[2], noonday(world.getServer(), lead), null);
         Dialogue.Talk now = talk;
-        Tour.ended(world.getServer(), now, () -> { talk = null; if (!now.abandoned()) done(run, lead); });
+        Tour.ended(world.getServer(), now, () -> { talk = null; if (!now.broken()) done(run, lead); });
     }
 
     /** Where the three of them gather, in the ship's own numbers, and the level's tick they begin by, there or not. */
@@ -568,6 +569,8 @@ public final class ColdRoom {
     }
     private static void pass(Dialogue.Script s, ServerPlayer lead) {
         s.then(() -> {
+            // (Told it twice, they have it already.)
+            if (lead.getInventory().contains(i -> i.is(ModItems.SURVEY_PASS.get()))) return;
             ItemStack pass = new ItemStack(ModItems.SURVEY_PASS.get());
             if (!lead.getInventory().add(pass)) lead.drop(pass, false);
             lead.playNotifySound(SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .6F, 1.2F);
@@ -592,6 +595,11 @@ public final class ColdRoom {
     static void leave(ServerLevel world) {
         if (MEN.isEmpty() || !Reborn.from(world.getServer(), Beat.FAR)) return;
         if (--leaving <= 0 || world.players().stream().noneMatch(p -> MEN.stream().anyMatch(m -> p.distanceToSqr(m) < 26 * 26))) home();
+    }
+    /** The three of them are never read back from a save: {@link #men} has them sitting there again if they are still needed, and otherwise they went home. */
+    @SubscribeEvent
+    public static void stray(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() && !event.getLevel().isClientSide() && event.getEntity().getTags().contains(MAN)) event.setCanceled(true);
     }
     private static void home() { MEN.forEach(net.minecraft.world.entity.Entity::discard); MEN.clear(); OUT_FOR.clear(); meet = null; }
 

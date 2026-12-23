@@ -171,12 +171,13 @@ public final class AdminLayout {
                     line("call_lily", 6, "The call and the tracker", "It's Lily. Two hands meet over his table, and there is a hole in his wall.", List.of(film(Cutscene.TRACKER)), just("tracker", "", "", RebornAdmin.ROW, 13, 14, 15)),
                     line("ship", 7, "The ship", "The Halcyon Drift, and the one outside who won't fight.", List.of(), just("ship", "", "", RebornAdmin.ROW, 17), some("go_ship", "The freighter", "dungeon", 0, 1)),
                     line("navigator", 8, "The Navigator", "The last room, and who is behind the glass.", List.of(film(Cutscene.GLASS)), just("navigator", "", "", RebornAdmin.ROW, 18), some("ship_rooms", "The ship's rooms", "dungeon", 2, 3)),
-                    line("noonday", 9, "Noonday", "The locked room at the bottom of it.", List.of(film(Cutscene.HALL)), just("noonday", "", "", RebornAdmin.ROW, 19, 20), some("go_noonday", "Relay stations and Noonday", "meridian", 1, 0, 2, 5)),
-                    line("run", 10, "The run", "Up the tower, and the door that shuts from the inside.", List.of(film(Cutscene.DOOR)), just("run", "", "", RebornAdmin.ROW, 21)))),
+                    line("director", 9, "The Director, at Noonday's gate", "He comes out into the yard once those the quest needs stand in it, and nobody gets to the locked room until he is beaten.", List.of(),
+                            just("yard", "", "", RebornAdmin.ROW, 20), just("director", "The fight", "While he is being fought: on to his next phase, then to his end.", "turning", 5), some("go_noonday", "Relay stations and Noonday", "meridian", 1, 0, 2, 5)),
+                    line("noonday", 10, "Noonday's locked room", "Right at the bottom of it, behind the iron the pass opens. The date is in there, and the flare's countdown starts.", List.of(film(Cutscene.HALL)), just("noonday", "", "", RebornAdmin.ROW, 19, 20)),
+                    line("run", 11, "The run", "Up the tower, and the door that shuts from the inside.", List.of(film(Cutscene.DOOR)), just("run", "", "", RebornAdmin.ROW, 21)))),
             new Chapter("CHAPTER TWO (waiting)", List.of(
-                    line("masts", 11, "The three masts", "Guynorman's plan, and the masts it takes.", List.of(), some("masts", "", "turning", 0, 1, 2, 3)),
-                    line("director", 12, "The Director", "At Noonday, by day, with the masts turned.", List.of(), some("director", "", "turning", 4, 5, 7)),
-                    line("flare", 13, "Stopping the flare", "The push, and the clock it runs against.", List.of(), some("push", "", "turning", 6), some("clock", "The flare's clock", "meridian", 6, 3, 4)))));
+                    line("masts", 12, "The three masts", "Guynorman's plan, and the masts it takes.", List.of(), some("masts", "", "turning", 0, 1, 2, 3)),
+                    line("flare", 13, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)))));
 
     /** The story of {@code side}, from first to last. */
     public static List<Chapter> story(Side side) { return side == Side.OLD ? OLD_STORY : NEW_STORY; }
@@ -210,7 +211,8 @@ public final class AdminLayout {
             new Group("RE-FIGHTS", List.of(row("rematch", AdminEvents.REMATCH))));
     private static final List<Group> NEW_FIGHTS = List.of(
             new Group("BOSSES", List.of(some("fight_ship", "The Navigator and the ship", "dungeon", 0, 1, 2, 3, 4), some("fight_director", "The Director", "turning", 4, 5, 6, 7),
-                    just("fight_run", "The run up the tower", "The last fight of Chapter One, up Noonday's tower to the iron door. Go to it from line 10 of the story; this moves it on once they are there.", RebornAdmin.ROW, 21))),
+                    just("fight_yard", "The Director, in the story", "In Chapter One he comes out by himself once those the quest needs stand in Noonday's yard. Go to line 9 of the story, then to Noonday. This puts him out of the way, and nobody is given his Glass.", RebornAdmin.ROW, 20),
+                    just("fight_run", "The run up the tower", "The last fight of Chapter One, up Noonday's tower to the iron door. Go to it from line 11 of the story; this moves it on once they are there.", RebornAdmin.ROW, 21))),
             new Group("ENDBORN", List.of(just("endborn", "Endborn, one at a time", "One Endborn, set down near the selected player. A gifted one has a power somebody left behind when they fell.", "dungeon", 5, 6, 7))),
             new Group("RE-FIGHTS", List.of(row("new_rematch", AdminEvents.REMATCH))));
 
@@ -438,6 +440,7 @@ public final class AdminLayout {
             case "lives 5" -> who + " goes home as the light sends them: their power, Levels and skills are gone. They keep their items.";
             case "builds 3" -> "A real crater and a real wreck are left near " + who + ".";
             case "newworld 0" -> who + " crosses for real: their power is taken, and the fall burns most of what they carry. Undoing it gives back the power and the ender chest, not what burned.";
+            case "meridian 4" -> "In a minute the flare hits the new world for everyone, whatever chapter they are in. What it burns and dries stays so. Stop the countdown before then, and nothing has happened.";
             case "newpowers 2" -> "What was drawn for " + who + " is forgotten, and they begin again.";
             case "reborn 2" -> "Chapter One goes back to its start for everyone: nobody has been met, and nothing has been done.";
             case "dungeon 4" -> "The freighter's blocks can be broken from now on, and its place and its wins are forgotten.";

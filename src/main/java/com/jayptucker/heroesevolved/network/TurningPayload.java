@@ -14,9 +14,10 @@ import java.util.List;
 /**
  * What the new world's sky shows of turning the flare (turning/Turning): the feet of the masts already turned, and what is
  * happening at Noonday: {@link #QUIET} or one more than the stage of {@code NoonFight}, where its drawing starts and how it
- * is turned, how many ticks into the stage it is, and how full the field and the light are.
+ * is turned, how many ticks into the stage it is, how full the field and the light are, and whether it is under the open sky
+ * (the story's fight for the way in: there is no dome).
  */
-public record TurningPayload(List<BlockPos> masts, int stage, BlockPos origin, int turn, int age, float field, float light) implements CustomPacketPayload {
+public record TurningPayload(List<BlockPos> masts, int stage, BlockPos origin, int turn, int age, float field, float light, boolean open) implements CustomPacketPayload {
     public static final int QUIET = 0;
     public static final Type<TurningPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "turning"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TurningPayload> STREAM_CODEC = StreamCodec.of((buf, p) -> {
@@ -28,11 +29,12 @@ public record TurningPayload(List<BlockPos> masts, int stage, BlockPos origin, i
         buf.writeVarInt(p.age);
         buf.writeFloat(p.field);
         buf.writeFloat(p.light);
+        buf.writeBoolean(p.open);
     }, buf -> {
         int n = Math.min(64, buf.readVarInt());
         List<BlockPos> masts = new ArrayList<>();
         for (int i = 0; i < n; i++) masts.add(buf.readBlockPos());
-        return new TurningPayload(masts, buf.readByte(), buf.readBlockPos(), buf.readByte(), buf.readVarInt(), buf.readFloat(), buf.readFloat());
+        return new TurningPayload(masts, buf.readByte(), buf.readBlockPos(), buf.readByte(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readBoolean());
     });
 
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }

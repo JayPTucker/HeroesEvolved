@@ -151,6 +151,8 @@ She is the *Halcyon Drift*, and she is a dungeon of her own ([relics-and-dungeon
 She is at [Noonday](meridian.md), the Bureau's building with the mirror on its tower.
 
 - **You need Aurora and Sunborn there** to come within 24 blocks of its fence, until the chapter is over.
+- **The Director comes out to stop you.** His mirrors guard him: break them, and get into their shadows when he lifts the glass ([how he fights](the-director.md#the-director)).
+  Go down and you are carried out through the gate; get your breath and go back in. The way down stays shut until he is beaten.
 - **The pass opens the one locked room,** at the very bottom. Go down before you go up, and all go in together: what is in there, you should all see.
 - **Then get to the top of the tower.** Every lamp goes out, and it gets brighter as you climb. You don't have to beat anybody, only get past. Fly it, fold up it, run it.
   **You can't be too late:** nothing at the top starts until the first of you is at the iron door. Fall or die, and you're back at the last stairs you reached.
@@ -158,7 +160,9 @@ She is at [Noonday](meridian.md), the Bureau's building with the mirror on its t
 - **No power works in the room at the top.** It works again out on the balcony.
 
 Afterwards one of you has something of hers. **It is the thing to give her father.** He isn't in. Read the note by his door, and then go and tell Peter.
-That is the end of Chapter One. The town, the nights, the ship and the powered creatures all carry on, and **the flare's countdown doesn't start yet.**
+**He gives you a notebook of Guynorman's.** It describes the rooms under his lab, and not how to get into them: nobody can, yet. Lose it, and Peter has another.
+That is the end of Chapter One. The town, the nights, the ship and the powered creatures all carry on, and so does **the flare's countdown,** which began in the locked room. It stops with a day
+left until the next chapter is in ([the countdown](meridian.md#the-countdown)).
 
 ### Quests that take a team
 

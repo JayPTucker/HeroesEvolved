@@ -6,34 +6,36 @@ package com.jayptucker.heroesevolved.reborn;
  * {@link Reborn#credit}, once each, and kept until their new power is awake to learn from it.
  */
 public enum Deed {
-    TOWN("reborn_town", Beat.TOWN, 0, true),
-    TOGETHER("reborn_together", Beat.TOWN, 0, true),
-    TABLE("", Beat.TOWN, 100, true),
-    TOUR("reborn_tour", Beat.PATCHED, 0, true),
-    GIRDERS("", Beat.TOUR, 200, true),
-    NIGHT("reborn_night", Beat.LOW, 300, true),
-    LIGHT("reborn_light", Beat.TRACKER, 300, true),
-    CALL("reborn_call", Beat.CALL, 0, true),
-    NAME("reborn_name", Beat.SHIP, 300, true),
+    TOWN("reborn_town", Beat.TOWN, 0, null),
+    TOGETHER("reborn_together", Beat.TOWN, 0, null),
+    TABLE("", Beat.TOWN, 100, null),
+    TOUR("reborn_tour", Beat.PATCHED, 0, Beat.GIRDERS),
+    GIRDERS("", Beat.TOUR, 200, null),
+    NIGHT("reborn_night", Beat.LOW, 300, null),
+    LIGHT("reborn_light", Beat.TRACKER, 300, null),
+    CALL("reborn_call", Beat.CALL, 0, Beat.TRACKER),
+    NAME("reborn_name", Beat.SHIP, 300, Beat.ABOARD),
     /** (Its fight pays 160 more each time it is beaten, dungeon/Freighter: 600 the first.) */
-    NAVIGATOR("reborn_navigator", Beat.ABOARD, 440, true),
-    GLASS("reborn_glass", Beat.GLASS, 400, true),
-    CASE("reborn_case", Beat.HALL, 300, true),
-    REACH("reborn_reach", Beat.RUN, 500, true);
+    NAVIGATOR("reborn_navigator", Beat.ABOARD, 440, null),
+    GLASS("reborn_glass", Beat.GLASS, 400, Beat.FAR),
+    /** (The fight pays for itself: a skill point, and his Glass.) */
+    YARD("reborn_yard", Beat.NOONDAY, 200, Beat.HALL),
+    CASE("reborn_case", Beat.HALL, 200, Beat.RUN),
+    REACH("reborn_reach", Beat.RUN, 400, Beat.AFTER);
 
     /** The objective it does, or "". */
     public final String objective;
     /** The beat from which the Journal lists that objective: not before, or the list would tell the story. */
     public final Beat from;
     public final int mastery;
-    /** Whether anything gives it yet: until then nobody is asked for it. */
-    public final boolean built;
+    /** The beat by which it is over for good, or null: whoever wasn't there for it is never sent to do it after that (Lily shows nobody round once she has gone). */
+    public final @org.jetbrains.annotations.Nullable Beat over;
 
-    Deed(String objective, Beat from, int mastery, boolean built) {
+    Deed(String objective, Beat from, int mastery, @org.jetbrains.annotations.Nullable Beat over) {
         this.objective = objective;
         this.from = from;
         this.mastery = mastery;
-        this.built = built;
+        this.over = over;
     }
 
     /** The one that does the objective {@code id}, or null. */

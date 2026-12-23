@@ -115,7 +115,9 @@ public final class StoryActorEntity extends PathfinderMob {
         /** Lifted clean off the ground in somebody's arms, one of theirs round that neck ({@code entity/client/Carried} lays them in it). */
         CARRIED,
         /** At a window no bigger than a face (reborn/IronDoor): the right palm up against the foot of it, looking out over the fingers. */
-        AT_WINDOW
+        AT_WINDOW,
+        /** The button by the iron door: the left hand drawn back, driven flat onto it out at that side, and all her weight left on it. */
+        PRESS
     }
 
     private Vec3 walkTarget;

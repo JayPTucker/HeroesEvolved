@@ -1179,6 +1179,9 @@ place and number, `NoonMirror` the locks, `DirectorEntity` the body; art in `cli
   the first phase teaches him and the second adds them.
 - **After the kill comes the thing it was for.** The push (two rings, any power, two powers far better at it) is the ending;
   if it is lost, the next try starts there and not at him.
+- **One fight, told twice.** Volume Two's story put him in the way of the chapter's end (`NoonFight.Why.STORY`) and kept the fight for worlds without it. What differs is asked in one place each: `open` (no
+  dome, mirrors lit from the tower), the words, and what a fall costs. **A boss who bars a story can't be lost to:** whoever goes down is carried out of the gate and walks back in, so nobody waits at a bed
+  and nobody can come straight back while the rest are fighting (`breath`).
 - **Test a fight by its own clock.** `NoonFight.step()`, `hold`, `castNow` and `next` let one test play eight moves, three
   phases, his death, the push and the finish in a single tick. Two traps: entities added to chunks forced in that
   same tick can't be found by a search of the level (wait 20 ticks), and nobody ticks a test's player, so `isCrouching()` needs

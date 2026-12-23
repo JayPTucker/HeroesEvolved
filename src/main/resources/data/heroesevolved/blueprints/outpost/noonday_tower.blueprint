@@ -4,84 +4,86 @@ name: noonday_tower
 anchor: 0 0 0
 palette:
   A = red_concrete
-  B = dark_oak_wall_sign[facing=north] @sign:reactor1
-  C = dark_oak_wall_sign[facing=north] @sign:reactor2
-  D = dark_oak_wall_sign[facing=north] @sign:reactor3
-  E = polished_deepslate
-  F = iron_bars[east=true,north=true,south=false,west=false]
-  G = iron_bars[east=true,north=false,south=false,west=true]
-  H = iron_bars[east=false,north=false,south=false,west=true]
-  I = polished_andesite_stairs[facing=east,half=top]
-  J = polished_andesite_stairs[facing=west]
-  K = polished_deepslate_stairs[facing=east,half=top]
-  L = polished_deepslate_stairs[facing=west,half=top]
-  M = polished_deepslate_stairs[facing=north,half=top,shape=inner_right]
-  N = polished_deepslate_stairs[facing=north,half=top]
-  O = polished_andesite_stairs[facing=east,half=top,shape=inner_left]
-  P = calcite
-  Q = white_concrete
-  R = smooth_stone
-  S = orange_concrete
-  T = deepslate_tiles
-  U = iron_bars[east=true,north=false,south=true,west=false]
-  V = iron_bars[east=true,north=false,south=true,west=true]
-  W = iron_bars[east=true,north=true,south=true,west=false]
-  X = polished_deepslate_wall[east=none,north=none,south=none,up=true,west=none]
-  Y = iron_bars[east=false,north=true,south=true,west=false]
-  Z = ladder[facing=west]
-  a = heroesevolved:noon_ironwork[facing=west,part=2]
-  b = heroesevolved:noon_ironwork[facing=west,part=1]
-  c = gray_concrete
-  d = blast_furnace[facing=west]
-  e = heroesevolved:noon_ironwork[facing=west,part=0]
-  f = dark_oak_stairs[facing=south]
-  g = polished_deepslate_slab[type=top]
-  h = cartography_table
-  i = iron_bars[east=true,north=true,south=false,west=true]
-  j = lantern[hanging=false]
-  k = heroesevolved:noon_ironwork[facing=west,part=5]
-  l = heroesevolved:noon_ironwork[facing=west,part=4]
-  m = lightning_rod[facing=up]
-  n = heroesevolved:noon_ironwork[facing=west,part=3]
-  o = dark_oak_trapdoor[facing=west,half=top,open=false]
-  p = heroesevolved:noon_ironwork[facing=north,part=14]
-  q = heroesevolved:noon_ironwork[facing=west,part=8]
-  r = heroesevolved:noon_ironwork[facing=west,part=7]
-  s = heroesevolved:noon_ironwork[facing=west,part=6]
-  t = waxed_cut_copper
-  u = dark_oak_wall_sign[facing=west] @sign:shuts
-  v = deepslate_tile_stairs[facing=south]
-  w = heroesevolved:noon_ironwork[facing=west,part=11]
-  x = heroesevolved:noon_ironwork[facing=west,part=10]
-  y = polished_deepslate_slab[type=bottom]
-  z = heroesevolved:noon_ironwork[facing=west,part=9]
-  0 = orange_stained_glass
-  1 = waxed_copper_grate
-  2 = ochre_froglight
-  3 = light_gray_concrete
-  4 = gray_stained_glass
-  5 = lantern[hanging=true]
-  6 = chain
-  7 = glass
-  8 = polished_deepslate_stairs[facing=east,half=top,shape=outer_right]
-  9 = polished_deepslate_stairs[facing=south,half=top]
-  ! = polished_deepslate_stairs[facing=west,half=top,shape=outer_left]
-  $ = sea_lantern
-  % = polished_deepslate_stairs[facing=east,half=top,shape=outer_left]
-  & = polished_deepslate_stairs[facing=west,half=top,shape=outer_right]
-  * = iron_bars[east=false,north=false,south=true,west=true]
-  + = iron_bars[east=false,north=true,south=false,west=false]
-  = = redstone_torch
-  ? = iron_bars[east=false,north=false,south=true,west=false]
-  ^ = polished_deepslate_stairs[facing=south]
-  ~ = polished_deepslate_stairs[facing=north]
-  < = iron_bars[east=false,north=true,south=false,west=true]
-  > = light_blue_stained_glass
+  B = white_concrete
+  C = dark_oak_wall_sign[facing=north] @sign:reactor1
+  D = dark_oak_wall_sign[facing=north] @sign:reactor2
+  E = dark_oak_wall_sign[facing=north] @sign:reactor3
+  F = calcite
+  G = light_gray_concrete
+  H = polished_deepslate
+  I = iron_bars[east=true,north=true,south=false,west=false]
+  J = iron_bars[east=true,north=false,south=false,west=true]
+  K = iron_bars[east=false,north=false,south=false,west=true]
+  L = polished_andesite_stairs[facing=east,half=top]
+  M = polished_andesite_stairs[facing=west]
+  N = polished_deepslate_stairs[facing=east,half=top]
+  O = polished_deepslate_stairs[facing=west,half=top]
+  P = polished_deepslate_stairs[facing=north,half=top,shape=inner_right]
+  Q = polished_deepslate_stairs[facing=north,half=top]
+  R = polished_andesite_stairs[facing=east,half=top,shape=inner_left]
+  S = smooth_stone
+  T = orange_concrete
+  U = deepslate_tiles
+  V = iron_bars[east=true,north=false,south=true,west=false]
+  W = iron_bars[east=true,north=false,south=true,west=true]
+  X = iron_bars[east=true,north=true,south=true,west=false]
+  Y = polished_deepslate_wall[east=none,north=none,south=none,up=true,west=none]
+  Z = yellow_stained_glass
+  a = iron_bars[east=false,north=true,south=true,west=false]
+  b = ladder[facing=west]
+  c = heroesevolved:noon_ironwork[facing=west,part=2]
+  d = heroesevolved:noon_ironwork[facing=west,part=1]
+  e = gray_concrete
+  f = blast_furnace[facing=west]
+  g = heroesevolved:noon_ironwork[facing=west,part=0]
+  h = dark_oak_stairs[facing=south]
+  i = polished_deepslate_slab[type=top]
+  j = cartography_table
+  k = iron_bars[east=true,north=true,south=false,west=true]
+  l = lantern[hanging=false]
+  m = heroesevolved:noon_ironwork[facing=west,part=5]
+  n = heroesevolved:noon_ironwork[facing=west,part=4]
+  o = lightning_rod[facing=up]
+  p = heroesevolved:noon_ironwork[facing=west,part=3]
+  q = dark_oak_trapdoor[facing=west,half=top,open=false]
+  r = heroesevolved:noon_ironwork[facing=west,part=12]
+  s = heroesevolved:noon_ironwork[facing=north,part=14]
+  t = heroesevolved:noon_ironwork[facing=west,part=8]
+  u = heroesevolved:noon_ironwork[facing=west,part=7]
+  v = heroesevolved:noon_ironwork[facing=west,part=6]
+  w = waxed_cut_copper
+  x = dark_oak_wall_sign[facing=west] @sign:shuts
+  y = deepslate_tile_stairs[facing=south]
+  z = heroesevolved:noon_ironwork[facing=west,part=11]
+  0 = heroesevolved:noon_ironwork[facing=west,part=10]
+  1 = polished_deepslate_slab[type=bottom]
+  2 = heroesevolved:noon_ironwork[facing=west,part=9]
+  3 = orange_stained_glass
+  4 = waxed_copper_grate
+  5 = ochre_froglight
+  6 = gray_stained_glass
+  7 = lantern[hanging=true]
+  8 = chain
+  9 = glass
+  ! = polished_deepslate_stairs[facing=east,half=top,shape=outer_right]
+  $ = polished_deepslate_stairs[facing=south,half=top]
+  % = polished_deepslate_stairs[facing=west,half=top,shape=outer_left]
+  & = sea_lantern
+  * = polished_deepslate_stairs[facing=east,half=top,shape=outer_left]
+  + = polished_deepslate_stairs[facing=west,half=top,shape=outer_right]
+  = = iron_bars[east=false,north=false,south=true,west=true]
+  ? = iron_bars[east=false,north=true,south=false,west=false]
+  ^ = redstone_torch
+  ~ = iron_bars[east=false,north=false,south=true,west=false]
+  < = polished_deepslate_stairs[facing=south]
+  > = polished_deepslate_stairs[facing=north]
+  / = iron_bars[east=false,north=true,south=false,west=true]
+  | = light_blue_stained_glass
 signs:
   reactor1 white glow = REACTOR|THIS DOOR
   reactor2 white glow = SHUTS FROM|THE INSIDE|ONLY
   reactor3 white glow = COUNT YOUR|PEOPLE|OUT
-  shuts red glow = NO HANDLE|ON THIS SIDE|SHUTS FROM|INSIDE ONLY
+  shuts red glow = NO BUTTON|ON THIS SIDE|SHUTS FROM|INSIDE ONLY
 
 layer 0:
 _____________________
@@ -105,13 +107,13 @@ _____________________
 _____________________
 _____________________
 _____________________
+________________B____
 _____________________
 _____________________
 _____________________
 _____________________
 _____________________
-_____________________
-__________.BCD.______
+__________.CDE.______
 __________AAAAA______
 _____________________
 _____________________
@@ -121,10 +123,10 @@ layer 2:
 _____________________
 _____________________
 _____________________
+__________BB_________
+________________B____
 _____________________
-_____________________
-_____________________
-_____________________
+________F____________
 _____________________
 _____________________
 _____________________
@@ -134,19 +136,87 @@ _____________________
 _____________________
 _____________________
 
-layer 3-7:
+layer 3:
+_____________________
+_____________________
+_____________________
+___________B_________
+_____________________
+________________B____
+________F____________
+_____________________
+_____________________
+_____________________
+_____________________
+___________F_BB______
+_____________________
+_____________________
+_____________________
+
+layer 4:
 _____________________
 _____________________
 _____________________
 _____________________
 _____________________
+________________B____
 _____________________
 _____________________
 _____________________
 _____________________
 _____________________
+_____________BF______
+________G____________
 _____________________
 _____________________
+
+layer 5:
+_____________________
+_____________________
+_____________________
+_____________B_______
+_____________________
+________________B____
+_____________________
+_____________________
+_____________________
+_____________________
+_____________________
+________G____BF______
+_____________________
+_____________________
+_____________________
+
+layer 6:
+_____________________
+_____________________
+_____________________
+_____________B_______
+_____________________
+________________B____
+_____________________
+_____________________
+_____________________
+_____________________
+________B____________
+_____________BB______
+_____________________
+_____________________
+_____________________
+
+layer 7:
+_____________________
+_____________________
+_____________________
+_____________B_______
+_____________________
+________________B____
+_____________________
+________F____________
+_____________________
+_____________________
+________B____________
+________G___BBB______
 _____________________
 _____________________
 _____________________
@@ -165,330 +235,330 @@ _____________________
 _____________________
 _____________________
 _____________________
-______EEEEEEEEE______
-______________E______
+______HHHHHHHHH______
+______________H______
 
 layer 9:
 _____________________
 _____________________
 _____________________
-_____E_______________
+_____H_______F_______
+_____________________
+________________B____
 _____________________
 _____________________
+________B____________
 _____________________
 _____________________
-_____________________
-_____________________
-_____________________
-_____E_______________
+_____H_______FB______
 __________.__________
-______FGGGGGHIJ______
-_____________IJ______
+______IJJJJJKLM______
+_____________LM______
 
 layer 10:
 _____________________
 _____________________
 _____________________
-_____E_______________
+_____H_______B_______
 _____________________
 _____________________
+________________F____
 _____________________
+________B____________
+________B____________
 _____________________
-_____________________
-_____________________
-_____________________
-_____E_______________
+_____H_____B_BF______
 __________.__________
-______......IJ.______
-____________IJ.______
+______......LM.______
+____________LM.______
 
 layer 11:
 _____________________
 _____________________
 _____________________
-____KE_______________
+____NH_______B_______
 _____________________
 _____________________
 _____________________
-____KE_______________
+____NH_______________
+________B____________
+________B____________
 _____________________
-_____________________
-_____________________
-____KE_______________
+____NH_____B__F______
 __________.__________
-______.....IJ..______
-___________IJ..______
+______.....LM..______
+___________LM..______
 
 layer 12:
 _____________________
 _____________________
 _____________________
-___KEE_K_________L___
+___NHH_N_____F___O___
 _____________________
 _____________________
+________B_______B____
+___NHH_N_________O___
 _____________________
-___KEE_K_________L___
+________B____________
 _____________________
+___NHH_N___B_BB__O___
 _____________________
-_____________________
-___KEE_K_________L___
-_____________________
-__________IJ...______
-__________IJ...______
+__________LM...______
+__________LM...______
 
 layer 13:
 _____________________
 _____________________
 _____________________
-_KEEEEEE_________EEL_
+_NHHHHHH______B__HHO_
 _____________________
 _____________________
+________B____________
+_NHHHHHHB_______FHHO_
+________B_______F____
+________B____________
 _____________________
-_KEEEEEE_________EEL_
-_____________________
-_____________________
-_____________________
-_KEEEEEE_________EEL_
-_________M_____N_____
-_____N__NOJ..._______
-_________IJ..._______
+_NHHHHHH__BB_____HHO_
+_________P_____Q_____
+_____Q__QRM..._______
+_________LM..._______
 
 layer 14:
 _____________________
-EEEEE_____P._.Q______
-ERRRRESSS_P...Q_SSSE_
-ERRRRSETRTRRRRRTRTRS_
-ERRRRSERTRRRRRRRTRTS_
-ERRRREETRTRRRRRTRTRE_
-ERRRTEERTRRRRRRRTRTS_
-ERRRTEETRTRRRRRTRTRS_
-ERRRTEERTRRRRRRRTRTS_
-ERRRRERTRTRRRRRTRTRE_
-ERRRRSTRTRRRRRRRTRTS_
-ERRRRSRTRTRRRRRTRTRS_
-ERRRRESSSESSSSSESSSE_
-ERRRRRRRRJ...________
-EEEEEEEEEJ...________
+HHHHH_____F._.B______
+HSSSSHTTT_F...B_TTTH_
+HSSSSTHUSUSSSSSUSUST_
+HSSSSTHSUSSSSSSSUSUT_
+HSSSSHHUSUSSSSSUSUSH_
+HSSSUHHSUSSSSSSSUSUT_
+HSSSUHHUSUSSSSSUSUST_
+HSSSUHHSUSSSSSSSUSUT_
+HSSSSHSUSUSSSSSUSUSH_
+HSSSSTUSUSSSSSSSUSUT_
+HSSSSTSUSUSSSSSUSUST_
+HSSSSHTTTHTTTTTHTTTH_
+HSSSSSSSSM...________
+HHHHHHHHHM...________
 
 layer 15:
 _____________________
-UVGGH_____P._.Q______
-WX...EPPQ_P._.Q_QQPE_
-Y...ZQa...E...E....Q_
-Y....Qb...EcccE.dc.Q_
-Y....Ee...EcccE....E_
-Y..........TcT.....Q_
-Y..........ccc.....Q_
-Y..........TcT.....Q_
-Y....E.............E_
-Y....Q......f...dc.P_
-Y....Q....gghgg....Q_
-Y....EQQQEQQQQQEPPQE_
-WX.........._________
-FiGGGGGGX..._________
+VWJJK_____F._.B______
+XY...HFFB_F.Z.B_BBFH_
+a...bBc...H...H....B_
+a....Bd...HeeeH.fe.B_
+a....Hg...HeeeH....H_
+a..........UeU.....B_
+a..........eee.....B_
+a..........UeU.....B_
+a....H.............H_
+a....B......h...fe.F_
+a....B....iijii....B_
+a....HBBBHBBBBBHFFBH_
+XY.........._________
+IkJJJJJJY..._________
 
 layer 16:
 _____________________
-....._____Q...Q______
-.j...EQQQ_Q._.Q_QQQE_
-....ZPk...E._.E....Q_
-.....Pl...E...E.mc.Q_
-.....En...EcccE....E_
-...........TcT.....Q_
-...........ccc....oQ_
-...........TcT.....Q_
-.....E.............E_
-.....Q..........mc.Q_
-.....Q.............Q_
-.....EPPQEpppppEQQQE_
-.j.........__________
-........j..__________
+....._____B...B______
+.l...HBBB_B.Z.B_BBBH_
+....bFm...H.Z.H....B_
+.....Fn...H...H.oe.B_
+.....Hp...HeeeH....H_
+...........UeU.....B_
+...........eee....qB_
+...........UeU.....B_
+.....Hr............H_
+.....B..........oe.B_
+.....B.............B_
+.....HFFBHsssssHBBBH_
+.l.........__________
+........l..__________
 
 layer 17:
 _____________________
-....._____QQQQQ______
-.....EQQQ_Q...Q_QQQE_
-....ZPq...E._.E....Q_
-.....Pr...E._.E..c.Q_
-.....Es...E...E....E_
-...........ttt.....Q_
-...........ttt....oQ_
-...........ttt.....Q_
-....uE.............E_
-.....Q...........c.Q_
-.....Q.............Q_
-.....EPPQEpppppEQQQE_
+....._____BBBBB______
+.....HBBB_B...B_BBBH_
+....bFt...H.Z.H....B_
+.....Fu...H.Z.H..e.B_
+.....Hv...H...H....H_
+...........www.....B_
+...........www....qB_
+...........www.....B_
+....xH.............H_
+.....B...........e.B_
+.....B.............B_
+.....HFFBHsssssHBBBH_
 ..........___________
 ..........___________
 
 layer 18:
 _____________________
-_________vvvvvvv_____
-_____EPPQ_PPPPQ_QQQE_
-____ZQw...E...E....P_
-_____Qx...E._.E..y.P_
-_____Ez....t_t.....E_
-_____.....ttttt....Q_
-_____.....ttttt....Q_
-_____.....ttttt....Q_
-_____E.....ttt.....E_
-_____Q...........y.Q_
-_____P.............P_
-_____EQQPEQQQQQEQQPE_
+_________yyyyyyy_____
+_____HFFB_FFFFB_BBBH_
+____bBz...H...H....F_
+_____B0...H.Z.H..1.F_
+_____H2....wZw.....H_
+_____.....wwwww....B_
+_____.....wwwww....B_
+_____.....wwwww....B_
+_____H.....www.....H_
+_____B...........1.B_
+_____F.............F_
+_____HBBFHBBBBBHBBFH_
 _____________________
 _____________________
 
 layer 19:
 _____________________
 _____________________
-_____EPPQEPPPPQEQQQE_
-____ZQE...E000E....P_
-_____QE...E...E....P_
-_____EE....1_1.....E_
-_____SE...1._.1....Q_
-_____SE...0.2.0....Q_
-_____SE...1...1....Q_
-_____E.....101.....E_
-_____Q.............Q_
-_____P.............P_
-_____EQQPEQQQQQEQQPE_
+_____HFFBHFFFFBHBBBH_
+____bBH...H333H....F_
+_____BH...H...H....F_
+_____HH....4Z4.....H_
+_____TH...4.Z.4....B_
+_____TH...3.5.3....B_
+_____TH...4...4....B_
+_____H.....434.....H_
+_____B.............B_
+_____F.............F_
+_____HBBFHBBBBBHBBFH_
 _____________________
 _____________________
 
 layer 20:
 _____________________
 _____________________
-_____E333E33333E333E_
-____Z3.............3_
-_____3....E000E....3_
-_____E.....101.....E_
-_____3....1._.1....3_
-_____3....0._.0....3_
-_____3....1...1....3_
-_____E.....101.....E_
-_____3.............3_
-_____3.............3_
-_____E333E33333E333E_
+_____HGGGHGGGGGHGGGH_
+____bG.............G_
+_____G....H333H....G_
+_____H.....434.....H_
+_____G....4.Z.4....G_
+_____G....3.Z.3....G_
+_____G....4...4....G_
+_____H.....434.....H_
+_____G.............G_
+_____G.............G_
+_____HGGGHGGGGGHGGGH_
 _____________________
 _____________________
 
 layer 21:
 _____________________
 _____________________
-_____E444E44444E444E_
-____Z4.............4_
-_____4.............4_
-_____E.....101.....E_
-_____4....1...1....4_
-_____4....0._.0....4_
-_____4....1...1....4_
-_____E.....101.....E_
-_____4.............4_
-_____4.............4_
-_____E444E44444E444E_
+_____H666H66666H666H_
+____b6.............6_
+_____6.............6_
+_____H.....434.....H_
+_____6....4...4....6_
+_____6....3.Z.3....6_
+_____6....4...4....6_
+_____H.....434.....H_
+_____6.............6_
+_____6.............6_
+_____H666H66666H666H_
 _____________________
 _____________________
 
 layer 22:
 _____________________
 _____________________
-_____E444E44444E444E_
-____Z4.............4_
-_____4..5..........4_
-_____E.....ttt..5..E_
-_____4....tt.tt....4_
-_____4....t._.t....4_
-_____4....tt.tt....4_
-_____E.....ttt..5..E_
-_____4..5..........4_
-_____4.............4_
-_____E444E44444E444E_
+_____H666H66666H666H_
+____b6.............6_
+_____6..7..........6_
+_____H.....www..7..H_
+_____6....ww.ww....6_
+_____6....w.Z.w....6_
+_____6....ww.ww....6_
+_____H.....www..7..H_
+_____6..7..........6_
+_____6.............6_
+_____H666H66666H666H_
 _____________________
 _____________________
 
 layer 23:
 _____________________
 _____________________
-_____E333E33333E333E_
-____Z3.............3_
-_____3..6..........3_
-_____E..........6..E_
-_____3.....171.....3_
-_____3.....7_7.....3_
-_____3.....171.....3_
-_____E..........6..E_
-_____3..6..........3_
-_____3.............3_
-_____E333E33333E333E_
+_____HGGGHGGGGGHGGGH_
+____bG.............G_
+_____G..8..........G_
+_____H..........8..H_
+_____G.....494.....G_
+_____G.....9Z9.....G_
+_____G.....494.....G_
+_____H..........8..H_
+_____G..8..........G_
+_____G.............G_
+_____HGGGHGGGGGHGGGH_
 _____________________
 _____________________
 
 layer 24:
 _____________________
 _____________________
-_____EQQQEQQQQPEQQPE_
-____ZQ.............Q_
-_____Q..6..........Q_
-_____E..........6..E_
-_____Q.....171.....P_
-_____Q.....7_7.....P_
-_____Q.....171.....P_
-_____E..........6..E_
-_____Q..6..........Q_
-_____Q.............Q_
-_____EQQQEQQQQQEQQQE_
+_____HBBBHBBBBFHBBFH_
+____bB.............B_
+_____B..8..........B_
+_____H..........8..H_
+_____B.....494.....F_
+_____B.....9Z9.....F_
+_____B.....494.....F_
+_____H..........8..H_
+_____B..8..........B_
+_____B.............B_
+_____HBBBHBBBBBHBBBH_
 _____________________
 _____________________
 
 layer 25:
 _____________________
-____8999999999999999!
-____KEEEEEEEEEEEEEEEL
-____ZETTTTTTTTTTTTTEL
-____KET$TTTTTTTTTTTEL
-____KETTTTTTTTTTTTTEL
-____KETTTTT1.1TTTTTEL
-____KETTTTT._.TT$TTEL
-____KETTTTT1.1TTTTTEL
-____KETTTTTTTTTTTTTEL
-____KET$TTTT$TTTTTTEL
-____KETTTTTTTTTTTTTEL
-____KEEEEEEEEEEEEEEEL
-____%NNNNNNNNNNNNNNN&
+____!$$$$$$$$$$$$$$$%
+____NHHHHHHHHHHHHHHHO
+____bHUUUUUUUUUUUUUHO
+____NHU&UUUUUUUUUUUHO
+____NHUUUUUUUUUUUUUHO
+____NHUUUUU4.4UUUUUHO
+____NHUUUUU.Z.UU&UUHO
+____NHUUUUU4.4UUUUUHO
+____NHUUUUUUUUUUUUUHO
+____NHU&UUUU&UUUUUUHO
+____NHUUUUUUUUUUUUUHO
+____NHHHHHHHHHHHHHHHO
+____*QQQQQQQQQQQQQQQ+
 _____________________
 
 layer 26:
 _____________________
-____EEEEEEEEEEEEEEEEE
-____ERRRRRRRRRRRRRRRE
-____ZRRRRRRRRRRRRRRRE
-____ERRRRRRRRRRRRRRRE
-____ERRRRRRRRRRRRRRRE
-____ERRRRRR777RRRRRRE
-____ERRRRRR7_7RRRRRRE
-____ERRRRRR777RRRRRRE
-____ERRRRRRRRRRRRRRRE
-____ERRRRRRRRRRRRRRRE
-____ERRRRRRRRRRRRRRRE
-____ERRRRRRRRRRRRRRRE
-____EEEEEEEEEEEEEEEEE
+____HHHHHHHHHHHHHHHHH
+____HSSSSSSSSSSSSSSSH
+____bSSSSSSSSSSSSSSSH
+____HSSSSSSSSSSSSSSSH
+____HSSSSSSSSSSSSSSSH
+____HSSSSSS999SSSSSSH
+____HSSSSSS9_9SSSSSSH
+____HSSSSSS999SSSSSSH
+____HSSSSSSSSSSSSSSSH
+____HSSSSSSSSSSSSSSSH
+____HSSSSSSSSSSSSSSSH
+____HSSSSSSSSSSSSSSSH
+____HHHHHHHHHHHHHHHHH
 _____________________
 
 layer 27:
 _____________________
-____UGGGGGGGGGGGGGGG*
-____+=.............=Y
-____................Y
-____?...............Y
-____Y...............Y
-____Y...^.......^...Y
-____Y...E..._...E...Y
-____Y...~.......~...Y
-____Y...............Y
-____Y....j....._....Y
-____Y...............Y
-____Y=.............=Y
-____FGGGGGGGGGGGGGGG<
+____VJJJJJJJJJJJJJJJ=
+____?^.............^a
+____................a
+____~...............a
+____a...............a
+____a...<.......<...a
+____a...H..._...H...a
+____a...>.......>...a
+____a...............a
+____a....l....._....a
+____a...............a
+____a^.............^a
+____IJJJJJJJJJJJJJJJ/
 _____________________
 
 layer 28:
@@ -497,9 +567,9 @@ ____.................
 ____.................
 ____.................
 ____.................
-____.......TTT.......
+____.......UUU.......
 ____.................
-____....E..._...E....
+____....H..._...H....
 ____.................
 ____.................
 ____.................
@@ -514,9 +584,9 @@ _____________________
 _____________________
 _____________________
 _____________________
-__________SSSSS______
-_________TTTTTTT_____
-________E_______E____
+__________TTTTT______
+_________UUUUUUU_____
+________H_______H____
 _____________________
 _____________________
 _____________________
@@ -532,8 +602,8 @@ _____________________
 _____________________
 _____________________
 _____________________
-_________S>>>>>S_____
-________ETTTTTTTE____
+_________T|||||T_____
+________HUUUUUUUH____
 _____________________
 _____________________
 _____________________
@@ -550,8 +620,8 @@ _____________________
 _____________________
 _____________________
 _____________________
-________ES>>>>>SE____
-_________TTTTTTT_____
+________HT|||||TH____
+_________UUUUUUU_____
 _____________________
 _____________________
 _____________________
@@ -567,9 +637,9 @@ _____________________
 _____________________
 _____________________
 _____________________
-________y_______y____
-_________S>>>>>S_____
-_________TTTTTTT_____
+________1_______1____
+_________T|||||T_____
+_________UUUUUUU_____
 _____________________
 _____________________
 _____________________
@@ -586,8 +656,8 @@ _____________________
 _____________________
 _____________________
 _____________________
-__________SSSSS______
-___________TTT_______
+__________TTTTT______
+___________UUU_______
 _____________________
 _____________________
 _____________________

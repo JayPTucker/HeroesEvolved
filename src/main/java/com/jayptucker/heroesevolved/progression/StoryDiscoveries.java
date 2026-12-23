@@ -32,9 +32,10 @@ public final class StoryDiscoveries {
 
     /**
      * Where a note is available. Archived bunker books and past rewards may still exist in older saves; the Bureau of
-     * Meridian Survey's papers are in the new world, and enter the Journal's total once its player has crossed.
+     * Meridian Survey's papers are in the new world, and enter the Journal's total once its player has crossed; what somebody
+     * hands over (GIVEN) enters it when it is theirs.
      */
-    public enum Place { BUNKER, RUINS, ARCHIVE, PAST, MERIDIAN }
+    public enum Place { BUNKER, RUINS, ARCHIVE, PAST, MERIDIAN, GIVEN }
 
     public record Note(String title, String author, Place place) {}
 
@@ -94,7 +95,8 @@ public final class StoryDiscoveries {
             new Note("Addendum: G. Gray", "Security", Place.PAST),
             new Note("Why You", "H. N.", Place.PAST),
             new Note("Pod 14", "Claire", Place.PAST),
-            MERIDIAN_PAPERS
+            MERIDIAN_PAPERS,
+            new Note(com.jayptucker.heroesevolved.reborn.Notebook.TITLE, com.jayptucker.heroesevolved.reborn.Notebook.AUTHOR, Place.GIVEN)
     );
 
     /** Notes and lists of notes, in order, as one list. */

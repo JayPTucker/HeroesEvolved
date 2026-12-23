@@ -43,12 +43,12 @@ public final class RebornMotion {
     /** The blows on it, in ticks after the first; and how long after somebody has hold of them they are off it. */
     static final int[] HAMMERS = {0, 13, 25, 36, 46};
     static final int TORN_OFF = 36;
-    /** Too late, by its own clock (it starts as the light goes out of them): the first blow, a palm on her window, hauled off it. */
-    public static final float STRIKES = TowerGeometry.HITS - TowerGeometry.DIMS, LAYS = TowerGeometry.WINDOW_AT - TowerGeometry.DIMS, TORN = TowerGeometry.DRAGGED - TowerGeometry.DIMS;
-    /** The scarf, by its own clock (from {@code CATCHES - 9}): in the hand, and looked at. The shield's (from {@code CURTAINS - 4}): the blast on it, and done. */
-    public static final float CAUGHT = 9, BLOWS = TowerGeometry.GONE - TowerGeometry.CURTAINS + 4, EASES = TowerGeometry.BURNS_OUT - TowerGeometry.CURTAINS + 4, DROPS = TowerGeometry.CLOSES - TowerGeometry.CURTAINS + 4;
-    /** Lending it the sun, by its own clock (from {@code JOINED - 8}): the blast. Down against it (from {@code WHITE - 14}). */
-    public static final float LENT = 9, LENT_BLOWS = TowerGeometry.GONE - TowerGeometry.JOINED + 8;
+    /** Too late, by its own clock (it starts as the light goes out of them): the first blow, out of the way of the sun with an arm over their eyes, it goes off beside them, it is over, a palm on her window, hauled off it. */
+    public static final float STRIKES = TowerGeometry.HITS - TowerGeometry.DIMS, SHIED = TowerGeometry.SHIES - TowerGeometry.DIMS, BURSTS = TowerGeometry.BLASTS - TowerGeometry.DIMS, EASED = TowerGeometry.FADES - TowerGeometry.DIMS, LAYS = TowerGeometry.WINDOW_AT - TowerGeometry.DIMS, TORN = TowerGeometry.DRAGGED - TowerGeometry.DIMS;
+    /** Out for her at the end of the run, by its own clock: the hand shuts, on her scarf. The shield's (from {@code CURTAINS - 4}): what gets round the door on it, all but through it, no more of it, and done. */
+    public static final float CAUGHT = 9, BLOWS = TowerGeometry.STRIKES_IT + 4 - TowerGeometry.CURTAINS + 4, NEAR = TowerGeometry.NEARLY - TowerGeometry.CURTAINS + 4, EASES = TowerGeometry.SPENT - TowerGeometry.CURTAINS + 4, DROPS = TowerGeometry.CLOSES - TowerGeometry.CURTAINS + 4;
+    /** Lending it the sun, by its own clock (from {@code JOINED - 8}): the same, and the worst of it. Down against it (from {@code WHITE - 14}). */
+    public static final float LENT = 9, LENT_BLOWS = TowerGeometry.STRIKES_IT + 4 - TowerGeometry.JOINED + 8, LENT_NEAR = TowerGeometry.NEARLY - TowerGeometry.JOINED + 8;
 
     /** How far a fist is into its blow: 1 on the iron, 0 drawn back. */
     public static float hammers(float age) {
@@ -59,21 +59,27 @@ public final class RebornMotion {
 
     private static final BodyPose AT_GLASS = BodyPose.torso(17, 0, 0).hips(0, 1).stand(1.2, -2.4, 1, .8).head(-7, 0), AT_DOOR = BodyPose.torso(11, 0, 0).hips(0, 1.6).stand(1.5, -4.4, 1.3, 2).head(-4, 0);
     private static final Beats GLASS = Beats.from(BodyPose.torso(8, 0, 0)).to(6, AT_GLASS, Ease.SMOOTH),
-            CATCH = Beats.from(BodyPose.torso(2, 0, 0)).to(CAUGHT - 2, BodyPose.torso(-7, 20, 4).hips(.3, .4).stand(1.2, .6, 1, -1.6).head(-6, 0), Ease.SMOOTH)
-                    .to(CAUGHT + 3, BodyPose.torso(3, 4, 0).stand(1, .2, 1, -1).head(2, 0), Ease.SNAP).to(CAUGHT + 20, BodyPose.torso(6, 0, 0).stand(.8, 0, .8, -.6).head(12, 0), Ease.SMOOTH)
-                    .hold(CAUGHT + 36).to(CAUGHT + 48, BodyPose.torso(4, 0, 0).stand(.8, 0, .8, -.6).head(-3, 0), Ease.SMOOTH),
-            SLOW = Beats.from(BodyPose.torso(10, 0, 0)).to(8, BodyPose.torso(25, -8, 0).hips(0, 1.6).head(-19, 0), Ease.SNAP),
-            TOO_LATE = Beats.from(BodyPose.torso(25, -10, 0).hips(0, 1.6).head(-19, 0)).to(STRIKES - 3, BodyPose.torso(28, 24, 2).hips(0, 2).head(-20, 0), Ease.SMOOTH)
-                    .to(STRIKES, BodyPose.torso(8, 4, 0).hips(0, 2.6).stand(1.5, -4.4, 1.3, 2).head(-6, 0), Ease.SNAP).to(STRIKES + 5, AT_DOOR, Ease.SMOOTH).hold(LAYS - 10)
+            // (Still running: the legs are the run's, and the shoulder goes out with the hand.)
+            CATCH = Beats.from(BodyPose.torso(8, -8, 0)).to(CAUGHT - 2, BodyPose.torso(13, 20, 0).hips(0, 1.2).head(-10, 0), Ease.SMOOTH),
+            // (Running, and tall: a torso folded further than this over a stride reads as somebody sneaking.)
+            SLOW = Beats.from(BodyPose.torso(5, 0, 0)).to(8, BodyPose.torso(12, -8, 0).hips(0, 1.6).head(-9, 0), Ease.SNAP),
+            TOO_LATE = Beats.from(BodyPose.torso(13, 20, 0).hips(0, 1.6).head(-10, 0)).to(STRIKES - 3, BodyPose.torso(14, 24, 2).hips(0, 2).head(-10, 0), Ease.SMOOTH)
+                    .to(STRIKES, BodyPose.torso(8, 4, 0).hips(0, 2.6).stand(1.5, -4.4, 1.3, 2).head(-6, 0), Ease.SNAP).to(STRIKES + 5, AT_DOOR, Ease.SMOOTH).hold(SHIED)
+                    .to(SHIED + 9, BodyPose.torso(4, -16, 0).hips(0, -.6).stand(1.4, -1.6, 1.5, 2.2).head(2, .1), Ease.SMOOTH).hold(BURSTS)
+                    .to(BURSTS + 3, BodyPose.torso(15, -34, 4).hips(.3, -1.4).stand(2, -2.2, 2.2, 3.4).head(9, .3), Ease.SNAP).hold(EASED)
+                    .to(EASED + 18, BodyPose.torso(3, -4, 0).stand(1, -1.2, 1, .8).head(2, 0), Ease.SMOOTH).hold(LAYS - 10)
                     .to(LAYS + 4, BodyPose.torso(15, 5, 0).hips(0, 1.8).stand(1.3, -3.4, 1.1, .6).head(-3, 0), Ease.SMOOTH).hold(TORN - 1)
                     .to(TORN + 5, BodyPose.torso(-13, 30, 7).hips(.4, -2).stand(1.6, 4.6, 1.8, -1.4).head(5, -.1), Ease.SNAP).to(TORN + TORN_OFF, BodyPose.torso(-6, 20, 3).hips(0, -1).stand(1.4, 2.4, 1.4, -1).head(3, 0), Ease.SMOOTH),
             DRAG = Beats.from(BodyPose.torso(10, 0, 0)).to(4, BodyPose.torso(24, 0, 0).hips(0, 1.8).head(-10, 0), Ease.DRIVE)
                     .to(9, BodyPose.torso(-15, 0, 4).hips(0, -2.2).stand(1.8, 4.8, 1.6, -1).head(8, 0), Ease.SNAP).to(4 + TORN_OFF, BodyPose.torso(-8, 0, 2).hips(0, -1.4).stand(1.6, 3, 1.4, -1).head(4, 0), Ease.SMOOTH),
             SHIELD = Beats.from(BodyPose.torso(6, 0, 0)).to(5, BodyPose.torso(13, 0, 0).hips(0, 1).stand(1.8, -5, 1.6, 3.4).head(-9, 0), Ease.SNAP).hold(BLOWS - 1)
                     .to(BLOWS + 3, BodyPose.torso(-10, 0, 0).hips(0, -1.8).stand(1.9, -6.6, 1.7, 3).head(8, 0), Ease.SNAP).to(BLOWS + 16, BodyPose.torso(29, 0, 0).hips(0, 1.8).stand(2.1, -7.6, 1.9, 4.4).head(-19, 0), Ease.SMOOTH)
-                    .hold(EASES).to(DROPS, BodyPose.torso(14, 0, 0).hips(0, .6).stand(1.8, -4.4, 1.6, 2.4).head(-6, 0), Ease.SMOOTH).to(DROPS + 14, BodyPose.torso(32, 4, 0).hips(0, -.6).stand(1.8, -1.6, 1.6, 1.2).head(12, 0), Ease.SMOOTH),
+                    // Pushed down onto a long back leg, hands all but in their own face; and up again under it.
+                    .hold(NEAR - 26).to(NEAR - 2, BodyPose.torso(21, 0, 0).hips(0, -2.4).stand(3.2, -11.5, 2.8, 5.4).head(-4, 0), Ease.SMOOTH).hold(NEAR + 4)
+                    .to(NEAR + 11, BodyPose.torso(34, 0, 0).hips(0, 2.2).stand(2.3, -9, 2.1, 4.8).head(-24, 0), Ease.SNAP).hold(EASES).to(DROPS, BodyPose.torso(14, 0, 0).hips(0, .6).stand(1.8, -4.4, 1.6, 2.4).head(-6, 0), Ease.SMOOTH).to(DROPS + 14, BodyPose.torso(32, 4, 0).hips(0, -.6).stand(1.8, -1.6, 1.6, 1.2).head(12, 0), Ease.SMOOTH),
             LEND = Beats.from(BodyPose.torso(10, 0, 0)).to(LENT, BodyPose.torso(15, 14, 0).hips(0, 1.2).stand(1.4, -3.6, 1.2, 2.2).head(-6, 0), Ease.SMOOTH).hold(LENT_BLOWS - 1)
-                    .to(LENT_BLOWS + 3, BodyPose.torso(-4, 18, 3).hips(0, -.8).stand(1.7, -4.6, 1.5, 2.6).head(6, .1), Ease.SNAP).to(LENT_BLOWS + 18, BodyPose.torso(23, 17, 0).hips(0, 1.6).stand(1.9, -6, 1.7, 3.6).head(-8, .1), Ease.SMOOTH),
+                    .to(LENT_BLOWS + 3, BodyPose.torso(-4, 18, 3).hips(0, -.8).stand(1.7, -4.6, 1.5, 2.6).head(6, .1), Ease.SNAP).to(LENT_BLOWS + 18, BodyPose.torso(23, 17, 0).hips(0, 1.6).stand(1.9, -6, 1.7, 3.6).head(-8, .1), Ease.SMOOTH)
+                    .hold(LENT_NEAR - 24).to(LENT_NEAR, BodyPose.torso(31, 20, 0).hips(0, 2.4).stand(2.2, -8.6, 2, 4.4).head(-14, .1), Ease.SMOOTH),
             COVER = Beats.from(BodyPose.torso(8, 0, 0)).to(8, BodyPose.torso(20, -14, 0).stand(1.6, -1.6, 1.6, 2.6).head(6, .2), Ease.SMOOTH)
                     .to(26, BodyPose.torso(47, -22, 0).hips(0, -1.6).stand(3.4, -4.4, 3.4, 4.6).head(16, .3), Ease.SNAP),
             SCARF = Beats.from(BodyPose.torso(10, 0, 0)).to(16, BodyPose.torso(13, 0, 0).stand(.8, 0, .8, -.6).head(21, 0), Ease.SMOOTH).hold(36).to(46, BodyPose.torso(8, 0, 0).stand(.8, 0, .8, -.6).head(3, 0), Ease.SMOOTH)
@@ -90,12 +96,12 @@ public final class RebornMotion {
     public static BodyPose body(ArmPose pose, float age) {
         return pose.name().startsWith("RB_TOUCH") ? touch(pose, age) : switch (pose) {
             case RB_GLASS -> GLASS.at(age).sway(Beats.wave(age, 9, 2), Beats.wave(age, 13, 5), 0, Beats.wave(age, 13, .4), 0);
-            case RB_CATCH -> CATCH.at(age).sway(Beats.wave(age, 46, .8), 0, 0, 0, 0);
+            case RB_CATCH -> CATCH.at(age);
             case RB_SLOW -> SLOW.at(age).sway(0, Beats.wave(age, 40, 11), 0, 0, 0);
             case RB_TOO_LATE -> {
-                float back = age > STRIKES ? 1 - hammers(age) : 0, late = Beats.settled(age, STRIKES + 50) * (1 - Beats.move(age, TORN - 2, TORN, Ease.SMOOTH));
+                float back = age > STRIKES ? 1 - hammers(age) : 0, late = Beats.settled(age, EASED + 6) * (1 - Beats.move(age, TORN - 2, TORN, Ease.SMOOTH)), glare = Beats.settled(age, BURSTS) * (1 - Beats.move(age, EASED - 4, EASED + 6, Ease.SMOOTH));
                 // Each blow is thrown from the hips; and by the window they are only breathing hard.
-                yield TOO_LATE.at(age).sway(-15 * back + 2.2 * late * Math.sin(age * .55), 9 * back, 0, 0, -1.6 * back);
+                yield TOO_LATE.at(age).sway(-15 * back + 2.2 * late * Math.sin(age * .55) + glare * Math.sin(age * 2.3), 9 * back, 0, 0, -1.6 * back);
             }
             case RB_DRAG -> DRAG.at(age).sway(0, Beats.wave(age, 10, 4), 0, 0, 0);
             case RB_SHIELD -> SHIELD.at(age).sway(Beats.wave(age, 2.7F, 1.6) * strains(age - BLOWS), Beats.wave(age, 3.7F, 1.3) * strains(age - BLOWS), 0, 0, 0);

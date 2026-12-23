@@ -58,8 +58,9 @@ import java.util.UUID;
 import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
 
 /**
- * The one locked room, right at the bottom of Noonday (docs/volume-two-chapter-one.md, "The ending", 1): the iron across the
- * foot of its stair, which the survey man's pass opens, and so does any power used on it; and the film of what is in there, on
+ * The one locked room, right at the bottom of Noonday (docs/volume-two-chapter-one.md, "The ending", 2): the iron across the
+ * foot of its stair, which the survey man's pass opens, and so does any power used on it, once the Director is out of the way
+ * ({@link Yard}); and the film of what is in there, on
  * {@link TowerGeometry}'s beats: the open case, the sun on the table with somebody's shadow in it, who that is, and the First.
  * When it folds away every lamp in the building goes out, and it is {@link LastRun}'s.
  */
@@ -137,7 +138,7 @@ public final class DeepHall {
         double near = 1e6;
         for (UUID id : Reborn.cast(server).keySet()) { ServerPlayer p = Bearer.online(server, id); if (p != null && p.level() == world && !Cutscenes.showing(p)) near = Math.min(near, NoonTower.off(site, p.position())); }
         if (near < KEEP) Reborn.go(server, Beat.NOONDAY);
-        if (near < 1) Reborn.go(server, Beat.HALL);
+        if (near < 1 && !Yard.bars(server)) Reborn.go(server, Beat.HALL);
         if (Reborn.at(server, Beat.HALL)) gather(world, site);
     }
 
@@ -186,6 +187,7 @@ public final class DeepHall {
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getHand() != InteractionHand.MAIN_HAND || p.isSpectator()) return;
+        if (Yard.bars(p.server)) { barred(p); return; }
         if (Reborn.from(p.server, Beat.FAR) && p.getInventory().contains(s -> s.is(ModItems.SURVEY_PASS.get()))) {
             open(p.serverLevel(), site);
             p.displayClientMessage(Component.translatable("reborn.heroesevolved.noonday.pass").withStyle(ChatFormatting.GRAY), true);
@@ -198,7 +200,13 @@ public final class DeepHall {
     public static void power(ServerPlayer p) {
         if (!Reborn.from(p.server, Beat.FAR) || !NoonTower.shut(p.server) || p.level() != NewWorld.world(p.server)) return;
         Site site = Noonday.site(p.server);
-        if (site != null && p.position().distanceTo(TowerGeometry.at(site, new Vec3(HALL_X + 1.5, HALL_Y, HALL_Z + .5))) < LOCK) open(p.serverLevel(), site);
+        if (site == null || p.position().distanceTo(TowerGeometry.at(site, new Vec3(HALL_X + 1.5, HALL_Y, HALL_Z + .5))) >= LOCK) return;
+        if (Yard.bars(p.server)) barred(p); else open(p.serverLevel(), site);
+    }
+    /** He has locked it himself: no pass and no power opens it while he stands in the yard ({@link Yard}). */
+    private static void barred(ServerPlayer p) {
+        p.playNotifySound(SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, .8F, .5F);
+        p.displayClientMessage(Component.translatable("reborn.heroesevolved.yard.locked").withStyle(ChatFormatting.GOLD), true);
     }
 
     // ------------------------------------------------------------------
@@ -257,6 +265,8 @@ public final class DeepHall {
     /** Every lamp goes, one after another toward where it stood, and with the last of them all the others in the place. */
     private static void lamps(Scene s, int t) {
         if (t < DARK || t > OUT_BY) return;
+        // (Remembered from the first of them: broken off half way, they are lit again by NoonTower.keep.)
+        if (t == DARK && !s.show) RebornData.get(s.world.getServer()).flag(NoonTower.DARK, true);
         int due = Math.round(s.lamps.size() * (float) (t - DARK) / (OUT_BY - DARK));
         boolean any = false;
         for (; s.out < due; s.out++) any |= NoonTower.douse(s.brush, s.lamps.get(s.out));
@@ -293,10 +303,25 @@ public final class DeepHall {
         NoonTower.dark(s.brush, true);
         Reborn.go(server, Beat.RUN);
         Reborn.credit(server, Deed.CASE);
-        // They have all seen the page it was open at.
-        for (ServerPlayer p : Gathering.round(s.world, TowerGeometry.at(s.site, HALL), REACH + 6)) FlareWatch.found(p);
+        // They have all seen the page it was open at, and the day on it.
+        clock(server, Gathering.round(s.world, TowerGeometry.at(s.site, HALL), REACH + 6));
         LastRun.begin(s.world, s.site);
         NoonTower.tell(s.world, s.site);
+    }
+
+    /** The flag of {@link RebornData}: the flare's countdown was begun by the story, in here. */
+    static final String CLOCK = "noonday:clock";
+    /** The flare's countdown is as the story has it: begun once they have read the date, for everyone who fell; and before that, if it was the story that began it, forgotten. */
+    static void clock(MinecraftServer server, List<ServerPlayer> there) {
+        RebornData d = RebornData.get(server);
+        if (Reborn.from(server, Beat.RUN)) {
+            if (!FlareWatch.counting(server) && !FlareWatch.turned(server)) d.flag(CLOCK, true);
+            // (On the run nothing is written across the screen: IronDoor does that once it is over.)
+            FlareWatch.found(server, there, Reborn.cast(server).keySet(), !Reborn.at(server, Beat.RUN));
+        } else if (d.flag(CLOCK)) {
+            d.flag(CLOCK, false);
+            FlareWatch.clear(server);
+        }
     }
 
     // ------------------------------------------------------------------ the console
@@ -307,6 +332,7 @@ public final class DeepHall {
         if (site == null) return "There is no Noonday near this town.";
         if (scene != null && !scene.show) { Scene s = scene; s.t = HALL_END; played(s); return "The film is over: every lamp is out, and she is at the top of the tower."; }
         if (!Reborn.from(server, Beat.FAR) || !Reborn.beat(server).before(Beat.RUN)) return "The story isn't at Noonday's locked hall.";
+        if (Yard.bars(server)) return Yard.skip(server);
         if (NoonTower.shut(server)) { open(world, site); return "The iron across the stair to the hall slides open."; }
         return "The hall is open. The film starts once they are all in it.";
     }

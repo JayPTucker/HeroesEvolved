@@ -13,7 +13,7 @@ Markers: @loot:<table> (what is in them: tools/generate-outpost-papers.py), @sig
 No iron, gold or copper blocks: like a town, an outpost is not an ore deposit. Quartz only as stairs and slabs, and copper
 only cut or as grates, which cannot be turned back.
 
-Noonday's tower has a second drawing, `noonday_tower_after`: what stands of its head once the story has been there
+Noonday's tower has a second drawing, `noonday_tower_after`: its head once the reactor has gone up in it and the room has held
 (docs/volume-two-chapter-one.md, "The ending"), laid over the whole one by reborn/NoonTower, which also lays `noonday_tower`,
 the head as `noonday` has it, over a Noonday that was built before there was a reactor room in it. Both are only the cells they
 change, in a box whose north-west bottom corner is cell HEAD_AT of `noonday`.
@@ -988,6 +988,7 @@ def head(g, lit):
     for c in range(3):
         for r in range(4):
             g.put(a + 1, floor + 1 + r, 52 - c, steel(r * 3 + c))
+    g.put(a + 1, floor + 2, 56, steel(12))       # and the button that shuts it, just past where it shuts, on this side only
     # ---- the gauges, and the desk under them
     for x in range(18, 23):
         for y in (floor + 2, floor + 3):
@@ -1019,7 +1020,7 @@ def head(g, lit):
             if x > x0 + 3:
                 g.put(x, floor - 3, z, DARK if x > x0 + 4 else st('polished_deepslate', 'east', True))
     # (After the air over the balcony, or it is gone again.)
-    g.sign(a - 1, floor + 3, 56, 'west', 'shuts', 'NO HANDLE|ON THIS SIDE|SHUTS FROM|INSIDE ONLY', 'red', 'dark_oak')
+    g.sign(a - 1, floor + 3, 56, 'west', 'shuts', 'NO BUTTON|ON THIS SIDE|SHUTS FROM|INSIDE ONLY', 'red', 'dark_oak')
     for z in (50, 58):
         g.box(a, floor - 5, z, a, floor - 3, z, DARK)
     for x in range(a, 17):                       # its south arm, round to the head of the stair
@@ -1086,78 +1087,77 @@ def head(g, lit):
             g.put(x, crown - 1, z, 'waxed_copper_grate' if x != 20 and z != 54 else '.')
 
 
-def wrecked(g):
-    """What is left of the tower's head once the reactor has gone: its far side is sky, the iron door still stands, shut, and
-    the mirror is cracked but up, on the ribs at the corners."""
-    keep = {(x, z) for x in (23, 27) for z in (49, 59)} | {(27, 52), (27, 56)}
-    burnt = {WHITE: 'light_gray_terracotta', 'calcite': GREY, PALE: GREY, 'smooth_stone': 'cobbled_deepslate', ORANGE: 'terracotta', 'smooth_stone_slab': '.'}
-    for y in range(31, 45):
-        for x in range(12, 29):
-            for z in range(48, 61):
-                c = g.get(x, y, z)
-                if c in ('_', '.') or 'noon_ironwork' in c and x == 14:
+def burnt(g):
+    """The tower once the reactor has gone up inside it. The room held, and so did its door, which is bowed out of its frame:
+    everything in there is slag and soot, its glass is black, and cracks run out of its corners and down the tower."""
+    floor, room = 32, 26
+    walls = (WHITE, PALE, 'calcite')
+    # ---- inside: the cage has run down over its own foot, and what stood round it is charred
+    for y in range(floor, 44):
+        for x in range(13, 28):
+            for z in range(49, 60):
+                c, inside = base(g.get(x, y, z)), 13 < x < 27 and 49 < z < 59
+                if 'stained_glass' in c or c == 'glass':
+                    g.put(x, y, z, 'black_stained_glass' if not inside or noise(x, y, z, 7) < .3 else '.')
+                elif not inside:
                     continue
-                ex, ey, ez = x - 23.5, (y - 37) * .85, z - 54
-                r = math.sqrt(ex * ex + ey * ey + ez * ez) + (noise(x, y, z, 91) - .5) * 2.6 + (noise(x // 2, y // 2, z // 2, 17) - .5) * 2.2
-                post = (x, z) in keep and y < 44
-                top = y == 44 and (z in (48, 49, 59, 60) and (x < 20 or noise(x, y, z, 5) < .72) or x in (12, 13) or x == 27 and noise(x, y, z, 6) < .8 or x <= 17 or z == 54 and x >= 22)
-                under = y <= 31
-                if x <= 13 or under and r > 4.4:
-                    pass
-                elif post or top:
-                    if not under and r < 6:
-                        g.put(x, y, z, 'blackstone' if (x + y) % 3 else 'polished_blackstone')
-                    continue
-                elif r < 8.6:
+                elif c in ('smooth_stone', TILE) and y in (floor, 43):
+                    r = math.hypot(x - 20, z - 54) + (noise(x, 0, z, 3) - .5) * 2.4
+                    g.put(x, y, z, 'blackstone' if r < 3.6 else 'cobbled_deepslate' if r < 5.4 else 'cracked_deepslate_tiles')
+                elif c == 'ochre_froglight':
                     g.put(x, y, z, '.')
-                    continue
-                if x > 13 and r < 11.4:
-                    b = base(c)
-                    if b in burnt or b == TILE:
-                        g.put(x, y, z, burnt.get(b, 'cracked_deepslate_tiles') if noise(x, y, z, 3) < .7 else 'blackstone')
-    # nothing hangs in the air: anything no longer joined to the door's side of it is gone
-    solid = lambda c: c not in ('_', '.')
-    seen, todo = set(), [(x, y, z) for x in range(12, 29) for z in range(48, 61) for y in (30,) if solid(g.get(x, y, z))]
-    todo += [(13, y, z) for y in range(32, 44) for z in range(49, 60) if solid(g.get(13, y, z))]
-    seen.update(todo)
-    while todo:
-        x, y, z = todo.pop()
-        for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
-            q = (x + d[0], y + d[1], z + d[2])
-            if 12 <= q[0] <= 28 and 30 <= q[1] <= 52 and 47 <= q[2] <= 60 and q not in seen and solid(g.get(*q)):
-                seen.add(q); todo.append(q)
-    for y in range(31, 53):
-        for x in range(12, 29):
-            for z in range(47, 61):
-                if (x, y, z) not in seen and solid(g.get(x, y, z)):
-                    g.put(x, y, z, '.')
-    # the door, shut
-    for z in range(50, 53):
-        for y in range(33, 37):
-            g.put(14, y, z, '.')
+                elif 'copper' in c:
+                    g.put(x, y, z, 'blackstone' if y <= 36 else 'waxed_oxidized_copper_grate' if noise(x, y, z, 11) < .42 else '.')
+                elif c in (GREY, DARK):
+                    g.put(x, y, z, 'blackstone' if noise(x, y, z, 12) < .5 else 'cobbled_deepslate')
+                elif c not in ('.', '_', 'noon_ironwork', 'cryochamber'):
+                    g.put(x, y, z, '.')         # the desk, the chair, whatever was on the walls
+    for x in range(18, 23):
+        for y in (floor + 2, floor + 3):         # every needle where it stuck
+            g.put(x, y, 59, 'heroesevolved:noon_ironwork[facing=north,part=15]')
+    g.put(14, floor + 2, 56, '.')
+    # ---- the door, shut, and bowed out
     for c in range(3):
         for r in range(4):
-            g.put(14, 33 + r, 55 - c, f'heroesevolved:noon_ironwork[facing=west,part={r * 3 + c}]')
-    # the mirror, cracked right across
-    for x in range(17, 24):
-        for y in range(45, 53):
-            for z in range(49, 60):
-                if g.get(x, y, z) == 'light_blue_stained_glass':
-                    u, v = x - 20, y - 49
-                    if abs(v - round(.6 * u + math.sin(u * 2) * .8)) == 0 or u == 1 and v > 0:
-                        g.put(x, y, z, 'black_stained_glass')
-                elif g.get(x, y, z) == ORANGE and noise(x, y, z, 8) < .3:
-                    g.put(x, y, z, 'terracotta')
+            g.put(14, floor + 1 + r, 52 - c, '.')
+            g.put(14, floor + 1 + r, 55 - c, f'heroesevolved:noon_ironwork[facing=west,part={16 + r * 3 + c}]')
+    # ---- what got out round it: soot up the wall over the door and across the balcony before it
+    for z in range(50, 59):
+        for y in range(floor + 1, 44):
+            near = math.hypot((z - 54) * .9, (y - 37.5) * .6)
+            if base(g.get(13, y, z)) in walls and near + (noise(13, y, z, 21) - .5) * 1.8 < 3.1:
+                g.put(13, y, z, GREY)
+    for x in range(8, 13):
+        for z in range(50, 60):
+            if base(g.get(x, floor, z)) == 'smooth_stone' and math.hypot((x - 13) * .7, (z - 54) * .8) + (noise(x, 1, z, 22) - .5) * 1.7 < 2.7:
+                g.put(x, floor, z, 'cobbled_deepslate' if noise(x, 2, z, 23) < .6 else GREY)
+    # ---- the cracks: each starts at a corner of the room and wanders down one face of the tower
+    def crack(face, u, y, down, lean, seed):
+        for i in range(down):
+            for du in ((0,) if noise(u, y, seed, 31) > .34 else (0, 1 if lean >= 0 else -1)):
+                x, z = {'w': (13 if y >= floor else 16, u + du), 'e': (27 if y >= floor else 24, u + du), 'n': (u + du, 49 if y >= floor else 50), 's': (u + du, 59 if y >= floor else 58)}[face]
+                if base(g.get(x, y, z)) in walls:
+                    g.put(x, y, z, GREY if noise(x, y, z, 33) < .72 else 'cobbled_deepslate')
+            step = noise(u, y, seed, 37)
+            u += (1 if lean >= 0 else -1) if step < abs(lean) else 0
+            y -= 1
+    for args in (('w', 53, 32, 11, .3, 1), ('w', 56, 43, 10, .25, 2), ('w', 51, 38, 9, -.2, 3), ('w', 56, 31, 12, -.34, 4),
+                 ('s', 17, 43, 9, .3, 5), ('s', 18, 31, 13, .28, 6), ('s', 23, 38, 8, -.3, 7), ('s', 22, 30, 10, -.25, 8),
+                 ('n', 18, 43, 8, -.3, 9), ('n', 22, 31, 12, -.3, 10), ('n', 24, 41, 9, .2, 11),
+                 ('e', 52, 43, 11, .3, 12), ('e', 55, 31, 13, -.3, 13), ('e', 57, 39, 8, -.2, 14)):
+        crack(*args)
 
 
 def of_tower(after):
-    """One of the drawings the story lays over the tower: only the cells that are its own (NoonTower)."""
-    g = noonday(Outpost(41, 54, 62, 16))
-    if after:
-        wrecked(g)
+    """One of the drawings the story lays over the tower: only the cells that are its own, or that the blast changes (NoonTower)."""
+    g, scarred = noonday(Outpost(41, 54, 62, 16)), noonday(Outpost(41, 54, 62, 16))
+    burnt(scarred)
+    ox, oy, oz = HEAD_AT
+    # (Both drawings have all of these, or putting the one back would leave the other's cracks.)
+    marks = {(x, y, z) for y in range(oy, oy + HEAD_BOX[1]) for x in range(ox, ox + HEAD_BOX[0]) for z in range(oz, oz + HEAD_BOX[2]) if g.get(x, y, z) != scarred.get(x, y, z)}
+    g = scarred if after else g
     g.shapes(); g.connect()
     out = Outpost(*HEAD_BOX)
-    ox, oy, oz = HEAD_AT
     for y in range(HEAD_BOX[1]):
         for x in range(HEAD_BOX[0]):
             for z in range(HEAD_BOX[2]):
@@ -1165,7 +1165,7 @@ def of_tower(after):
                 c = g.get(X, Y, Z)
                 board = Y <= 20 and 18 <= X <= 22 and Z in (57, 58)
                 mine = Y >= 32 and X <= 28 and Z >= 48 or X <= 13 and Y >= 27 or Z >= 60 and Y >= 26 and X <= 22 or Y in (30, 31) and (X in (14, 15) or 25 <= X <= 27 or Z == 59) or X == 18 and Z == 59 and Y >= 27
-                if board or mine and '@loot' not in c and 'yellow_stained_glass' not in c:
+                if board or (X, Y, Z) in marks or mine and '@loot' not in c and 'yellow_stained_glass' not in c:
                     out.put(x, y, z, c)
     out.signs = {k: v for k, v in g.signs.items() if any(f'@sign:{k}' in out.get(x, y, z) for y in range(HEAD_BOX[1]) for x in range(HEAD_BOX[0]) for z in range(HEAD_BOX[2]))}
     return out
@@ -1228,7 +1228,7 @@ BUILDINGS = {
     'relay_station_left': (lambda: relay(Outpost(21, 38, 21), True), 'A relay station its operator left in a hurry.', {'dark_ok': [(0, 0, 0, 20, 40, 20)]}),
     'noonday': (lambda: noonday(Outpost(41, 54, 62, 16)), 'Noonday: the solar telescope every relay reports to, and the hall under it.', {}),
     'noonday_tower': (lambda: of_tower(False), "Noonday's tower from its balcony up, with the reactor room: only the cells that are new.", {'part': True}),
-    'noonday_tower_after': (lambda: of_tower(True), "The same after Volume Two's first chapter: its far side gone, the door shut.", {'part': True}),
+    'noonday_tower_after': (lambda: of_tower(True), "The same after Volume Two's first chapter: burnt out and cracked, its door shut and bowed out.", {'part': True}),
 }
 
 

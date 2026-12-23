@@ -224,15 +224,15 @@ public final class Reborn {
     }
 
     /**
-     * Whether the Journal lists {@code p} the objective {@code deed} does: it can be done by now, and naming it gives nothing
-     * away. What doesn't belong to the town's story (the Navigator, a power waking) is listed in any new world.
+     * Whether the Journal lists {@code p} the objective {@code deed} does: it can be done by now, and still can, and naming it
+     * gives nothing away. What doesn't belong to the town's story (the Navigator, a power waking) is listed in any new world.
      */
     public static boolean listed(ServerPlayer p, Deed deed) {
         MinecraftServer server = p.getServer();
-        if (server == null || !deed.built) return false;
+        if (server == null) return false;
         if (!on(server)) return deed == Deed.NAVIGATOR;
         if (deed == Deed.TOGETHER && (cast(server).size() < 2 || !waitsFor(server, p.getUUID()))) return false;
-        return Beat.BUILT.before(deed.from) ? deed == Deed.NAVIGATOR : beat(server).from(deed.from);
+        return beat(server).from(deed.from) && (deed.over == null || beat(server).before(deed.over));
     }
 
     // ------------------------------------------------------------------
@@ -241,12 +241,19 @@ public final class Reborn {
 
     /** The Journal's lead for someone who crossed, or null for anyone else. */
     public static @Nullable String lead(ServerPlayer p) {
+        if (p.getServer() == null || !NewWorld.crossed(p)) return null;
+        String story = story(p);
+        return story == null ? elsewhere(p) : story;
+    }
+    /** The story's own, or null where it isn't running. */
+    public static @Nullable String story(ServerPlayer p) {
         MinecraftServer server = p.getServer();
         if (server == null || !NewWorld.crossed(p)) return null;
         String story = !running(server) ? null : beat(server) == Beat.TOWN ? town(server, p) : beat(server) == Beat.TOUR ? Tour.lead(server)
                 : tells(server) ? "Guynorman is out looking for her. Peter is in, at his shop. Somebody has to tell him."
+                : Yard.lead(server) != null ? Yard.lead(server)
                 : at(server, Beat.VISITED) && RebornData.get(server).flag(TOLD_PETER) ? "Peter has gone up to the lab, to talk to Lily. Stay near the town, and be indoors after dark." : lead(server, beat(server));
-        if (story == null) return elsewhere(p);
+        if (story == null) return null;
         // (After it, not in its place: there may be something they can do before then without the others.)
         return Team.missing(server).isEmpty() ? story : story + HELD_UP;
     }

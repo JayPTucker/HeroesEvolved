@@ -47,6 +47,14 @@ public final class FirstTownTestSupport implements AutoCloseable {
         plan = FirstTown.plan(world);
     }
 
+    /** The land had no room for Peter's barn, until what it returns is run. */
+    public Runnable barnless() {
+        FirstTown.Data d = FirstTown.Data.of(world);
+        Barn.Spot was = d.barn;
+        d.barn = null;
+        return () -> d.barn = was;
+    }
+
     /** {@code id} has been in the town. */
     public void arrive(UUID id) { FirstTown.arrive(world, id); }
 

@@ -8,6 +8,7 @@ import net.minecraft.world.entity.monster.AbstractIllager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -32,10 +33,10 @@ public abstract class IllagerCastPoseMixin {
                                          float headPitch, CallbackInfo ci) {
         ClientGifted.State state = ClientGifted.get(illager);
         if (state == null) return;
-        GiftedArms.pose(state, age, age - illager.tickCount, head, rightArm, leftArm, rightLeg, leftLeg, this::arms);
+        GiftedArms.pose(state, age, age - illager.tickCount, head, rightArm, leftArm, rightLeg, leftLeg, this::heroesevolved$uncross);
     }
 
-    private void arms() {
+    @Unique private void heroesevolved$uncross() {
         arms.visible = false;
         leftArm.visible = true;
         rightArm.visible = true;

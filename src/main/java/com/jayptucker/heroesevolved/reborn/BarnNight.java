@@ -185,13 +185,15 @@ public final class BarnNight {
         MinecraftServer server = world.getServer();
         List<ServerPlayer> round = Gathering.round(world, middle(barn), REACH + 4);
         ServerPlayer ran = round.stream().filter(p -> NewPowers.wields(p, NewPowers.REDSHIFT)).findFirst().orElse(null), lead = ran != null ? ran : round.isEmpty() ? null : round.getFirst();
-        // (Nobody left to say it to: he puts the things down and goes.)
-        if (lead == null || tries > 2) { done(world, barn, round); return; }
+        // Nobody left to say it to: he goes, and comes again once they are all back. (Asked to stop three times, he puts the things down.)
+        if (lead == null) { stop(); return; }
+        if (tries > 2) { done(world, barn, round); return; }
         Dialogue.Talk talk = Dialogue.group(lead, round, peter, peter.speakerName(), peter.voice(), script(world, barn, peter, lead, ran != null, round.size() > 1, RebornData.get(server).flag(PeterScene.SOME)), null);
         talk.again(() -> Reborn.at(server, Beat.BARN));
         Tour.ended(server, talk, () -> {
-            if (talk.abandoned() && peter.isAlive()) talk(world, barn, peter, tries + 1);
-            else done(world, barn, Gathering.round(world, middle(barn), REACH + 8));
+            if (!talk.broken()) done(world, barn, Gathering.round(world, middle(barn), REACH + 8));
+            else if (peter.isAlive()) talk(world, barn, peter, tries + 1);
+            else stop();
         });
     }
 
@@ -315,7 +317,7 @@ public final class BarnNight {
     /** Whatever plays of it stops, and nothing has happened. */
     static void stop() {
         StoryActorEntity peter = OldPeter.actor();
-        if (playing() && peter != null) { Dialogue.Talk talk = Dialogue.with(peter); if (talk != null) Dialogue.end(talk); peter.discard(); }
+        if (playing() && peter != null) { Dialogue.Talk talk = Dialogue.with(peter); if (talk != null) { Tour.forget(talk); Dialogue.end(talk); } peter.discard(); }
         over();
     }
 

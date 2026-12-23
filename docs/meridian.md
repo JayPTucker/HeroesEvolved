@@ -39,17 +39,22 @@ a Noonday.
 
 - **You can't get near it without your team.** Within 24 blocks of its fence you need the two whose powers it takes: Aurora and
   Sunborn. Without them you are put back outside. Once the chapter is over, anybody may go in.
+- **Its Director comes out to stop you** as you come through the gate ([the-director.md](the-director.md)). The way down stays shut until he is beaten.
 - **The way down to the hall is shut** by a sheet of iron across the foot of its stair. A pass one of
   the men you free from the ship has slides it away. If the pass is lost, any power used at the lock does it too.
 - **The top of its tower is new:** a room round the reactor, wider than the tower, with a balcony before its one door. Nobody's
-  power works in that light. The door has no handle outside.
+  power works in that light. There is nothing on the outside to shut its door with.
 
 Who the Director is, nobody has written down. You'll meet him ([the-director.md](the-director.md)).
 
 ## The countdown
 
-**In a world with the story of [Volume Two](volume-two-chapter-one.md), finding the readings starts nothing.** The
-countdown belongs to its second chapter. Until then the towns hear that a flare is coming, and nobody can put a day to it.
+**In a world with the story of [Volume Two](volume-two-chapter-one.md) you find the date together,** in Noonday's locked room, near the
+end of Chapter One. The countdown starts there, for everyone who fell with you, wherever they are. Readings somebody gets hold of before that start nothing: the towns
+hear that a flare is coming, and nobody can put a day to it.
+
+**In that world it stops with one day left, and waits there,** until the next chapter of the story is in the mod: how to stop the flare is part of that chapter. You are told
+when it stops, and the clock stands still at a day.
 
 Anywhere else (a world whose new world was made before the story, or one with the story switched off), opening the chest with
 **The Noonday Readings** starts the solar flare's countdown, for real:
@@ -86,6 +91,8 @@ night and a roof keep it off. It is not the end: it can still be turned.
 - `/heroesevolved meridian goto relay|noonday` takes you near one. `countdown found [player]` does what finding the
   readings does, `countdown in <hours>` moves the day, `countdown clear` stops it and forgets who knew, and `standdown`
   calls the guards off. All are in the admin menu too, in "Relay stations and Noonday" and "The flare's clock" (lines 9 and 13 of the new world's Story), with **Start the
-  countdown** for a world where the story keeps it waiting.
+  countdown** for a world whose story hasn't got that far. Moving the story back to before the locked room takes back the countdown it started.
+- `countdown in <hours>` with less than a day, and the menu's **Hits in a day** and **Hits in a minute**, let the flare land even in a world whose countdown would stop at its
+  last day.
 - Whoever still carries the readings starts a cleared countdown again.
 - The new world's config file can leave them out (`excludedStructures`: `"heroesevolved:outposts"`).

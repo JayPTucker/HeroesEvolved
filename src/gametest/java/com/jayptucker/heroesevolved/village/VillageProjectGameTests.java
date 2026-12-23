@@ -72,6 +72,8 @@ public final class VillageProjectGameTests {
         BlockPos center = bell.below();
         for (BlockPos p : BlockPos.betweenClosed(center.offset(-R - 2, 0, -R - 2), center.offset(R + 2, 20, R + 2)))
             if (!level.getBlockState(p).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        // The signs and lanterns that came off with what held them would fall from up here into another test's plot, minutes later.
+        for (var dropped : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(bell).inflate(R + 4, 24, R + 4))) dropped.discard();
         VillageMemory.forget(level, bell);
     }
 

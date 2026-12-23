@@ -194,6 +194,14 @@ public final class GirdersGameTests {
                         h.assertTrue(NewPowers.wields(runner, NewPowers.REDSHIFT) && !NewPowers.wields(friend, NewPowers.REDSHIFT), "It wakes in the one it slept in");
                         h.assertTrue(world.getBlockState(spot.cell(8, 9, 1)).isAir() && !PictureHouse.fallen(world), "What hung there is falling");
                     }
+                    if (t >= RUN + 2 && t <= RUN + 4 && runner.position().distanceTo(spot.at(mark(0).x, mark(0).y, mark(0).z)) < .1) {
+                        // (Once in many runs they never set off: whatever stops them is worth knowing.)
+                        StringBuilder why = new StringBuilder("Nobody has moved at " + t + ": " + com.jayptucker.heroesevolved.newpower.Casts.all(com.jayptucker.heroesevolved.newpower.Casts.Cast.class) + ", wields " + NewPowers.wields(runner, NewPowers.REDSHIFT)
+                                + ", rate " + com.jayptucker.heroesevolved.time.PlayerTimeSlow.rate(runner) + ", step clear " + com.jayptucker.heroesevolved.speed.SpeedService.safe(runner, runner.position().add(spot.at(1, 0, 0).subtract(spot.at(0, 0, 0)).scale(.25))));
+                        for (int x = 3; x <= 5; x++) for (int y = 0; y <= 3; y++) why.append(' ').append(x).append(',').append(y).append(' ').append(world.getBlockState(spot.cell(x, y, 2)));
+                        for (net.minecraft.world.entity.Entity e : world.getEntities(runner, runner.getBoundingBox().inflate(2))) why.append(" / ").append(e);
+                        com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("{}", why);
+                    }
                     if (t > IRON + 2 && !seen[1]) {
                         seen[1] = true;
                         h.assertTrue(PictureHouse.fallen(world) && Reborn.at(server, Beat.GIRDERS) && data.did(Deed.GIRDERS, runner.getUUID()), "It is in the street, and it counts");

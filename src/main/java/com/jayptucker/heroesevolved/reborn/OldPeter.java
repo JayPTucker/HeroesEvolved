@@ -299,6 +299,9 @@ public final class OldPeter {
                         Dialogue.option("That door only shuts from the inside.", last -> last
                                 .say("...", () -> him.pose(Pose.IDLE))
                                 .say("I said I'd take care of her.")
+                                .say("...Wait there. I went up to the house, after he'd gone. The door was open. This was on the kitchen table.")
+                                .say("Twenty years I've known him, and every time I asked, there was no downstairs. Read that.")
+                                .say("I've been over his floor on my hands and knees. I can't find the way down. You keep it.", () -> Notebook.give(p))
                                 .then(() -> { if (RebornData.get(server).flag(Aftermath.TOLD, true)) server.getPlayerList().getPlayers().forEach(Reborn::tell); })))),
                 Dialogue.option("Not yet.", then -> then.say("All right. There's no hurry. I'm not going anywhere.")));
     }
@@ -328,6 +331,12 @@ public final class OldPeter {
         topic(options, asked, back, "Where do you think Claire is?", then -> {
             then.say("She went in a second ahead of me, and she wasn't here when I landed. So it doesn't let you out in the order you went in. I came out early. You came out today.");
             then.say("I've done it on paper a hundred times, and it keeps saying the same thing. She's not lost. She's late.");
+        });
+        if (RebornData.get(server).flag(Aftermath.TOLD) && !Notebook.has(p)) topic(options, asked, back, "Can I see his notebook?", then ->
+                then.say("I've copied it out, one for each of you. Twenty years selling paper, and I've finally used some.", () -> Notebook.give(p)));
+        if (RebornData.get(server).flag(Aftermath.TOLD)) topic(options, asked, back, "What do you think is down there?", then -> {
+            then.say("Whatever he wanted a drop of my blood for. I said no. I've been asked for it before, by better liars.");
+            then.say("But he wrote down that he knows what to do about the sun. And he's not here to ask. So when he comes home, we ask him.");
         });
         if (Reborn.from(server, Beat.AFTER)) topic(options, asked, back, "Where did Guynorman go?", then ->
                 then.say("Out past the mill, the last anybody saw. He took a lamp, and he didn't take a coat. He'll walk till the oil runs out. Then he'll come back for more oil."));

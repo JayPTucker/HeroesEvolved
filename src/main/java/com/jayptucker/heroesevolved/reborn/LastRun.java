@@ -67,7 +67,9 @@ import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class LastRun {
     /** How many of them are out at once; how near a lamp has to be to burst; how long it flares first. */
-    private static final int OUT_AT_ONCE = 3, FLARES = 9;
+    private static final int OUT_AT_ONCE = 3;
+    /** How long a lamp burns brighter and brighter before its glass goes. */
+    static final int FLARES = 9;
     private static final double LAMP = 5.2;
     /** A fall that would do this much is one they don't walk away from. */
     private static final float FELL = 5;

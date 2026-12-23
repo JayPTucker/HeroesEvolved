@@ -1,0 +1,81 @@
+{
+ "parent": "block/block",
+ "textures": {
+  "out": "heroesevolved:block/noon_door_out_burnt",
+  "in": "heroesevolved:block/noon_door_in_burnt",
+  "glass": "heroesevolved:block/noon_door_glass_burnt",
+  "particle": "minecraft:block/anvil"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    -6.627
+   ],
+   "to": [
+    16,
+    16,
+    1.373
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4.0,
+      0.0,
+      8.0,
+      4.0
+     ],
+     "texture": "#out"
+    },
+    "south": {
+     "uv": [
+      4.0,
+      0.0,
+      8.0,
+      4.0
+     ],
+     "texture": "#in"
+    },
+    "west": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      4.0
+     ],
+     "texture": "#in"
+    },
+    "east": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      4.0
+     ],
+     "texture": "#in"
+    },
+    "up": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      4.0
+     ],
+     "texture": "#in",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      4.0
+     ],
+     "texture": "#in",
+     "rotation": 90
+    }
+   }
+  }
+ ]
+}

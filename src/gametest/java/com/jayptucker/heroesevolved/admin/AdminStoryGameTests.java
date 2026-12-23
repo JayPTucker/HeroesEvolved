@@ -150,18 +150,29 @@ public final class AdminStoryGameTests {
             RebornAdmin.start(server, null, 2);
             for (ServerPlayer who : List.of(p, friend)) NewWorldTestSupport.crossed(server, who.getUUID(), who.getGameProfile().getName(), null);
             h.assertTrue(stands(server, Side.NEW, p).equals("town"), "At its start: " + stands(server, Side.NEW, p));
-            List<Line> lines = AdminLayout.lines(Side.NEW).stream().filter(l -> l.goes() && l.number() <= 11).toList();
-            for (int i = 1; i < lines.size(); i++) put(h, server, p, lines.get(i));
+            List<Line> lines = AdminLayout.lines(Side.NEW).stream().filter(l -> l.goes() && l.number() <= 12).toList();
+            for (int i = 1; i < lines.size(); i++) {
+                put(h, server, p, lines.get(i));
+                // He bars the gate until the line after it, and nobody has read the date before the run.
+                h.assertTrue(turning.beaten > 0 == lines.get(i).number() >= AdminStory.PAST_HIM && FlareWatch.counting(server) == lines.get(i).number() >= AdminStory.LAST,
+                        "The Director (" + turning.beaten + ") and the countdown at " + lines.get(i).title() + ": " + FlareWatch.status(server));
+            }
             h.assertTrue(Reborn.at(server, Beat.DONE) && turning.plan && turning.masts.isEmpty(), "Chapter One is over, and he has his plan");
             for (int i = 0; i < Masts.NEEDED; i++) turning.masts.add(new BlockPos(i, 0, 0));
-            h.assertTrue(stands(server, Side.NEW, p).equals("director"), "Three masts");
+            h.assertTrue(stands(server, Side.NEW, p).equals("flare") && AdminStory.ask(server, p, "flare").refused().contains("already"), "Three masts, and he was beaten long ago");
+            FlareWatch.clear(server);
+            turning.beaten = 0;
             put(h, server, p, AdminLayout.line("flare"));
             h.assertTrue(turning.beaten > 0 && FlareWatch.counting(server), "The Director beaten, and the clock running");
+            // A flare turned aside is on its way again for whoever goes back to before that, and he stays beaten while the gate is behind them.
+            FlareWatch.turn(server);
+            put(h, server, p, AdminLayout.line("run"));
+            h.assertTrue(!FlareWatch.turned(server) && FlareWatch.counting(server) && turning.beaten > 0 && turning.masts.isEmpty(), "Back on the run: " + FlareWatch.status(server));
             for (int i = lines.size() - 1; i >= 0; i--) put(h, server, p, lines.get(i));
-            h.assertTrue(Reborn.at(server, Beat.TOWN) && !turning.plan && !FlareWatch.revealed(server), "Back at the start, nobody knows of any flare");
+            h.assertTrue(Reborn.at(server, Beat.TOWN) && !turning.plan && turning.beaten == 0 && !FlareWatch.revealed(server), "Back at the start, nobody knows of any flare");
             // Every beat is on a line, and none is on an earlier line than the beat before it.
             int last = 1;
-            for (Beat beat : Beat.values()) { h.assertTrue(AdminStory.number(beat) >= last && AdminStory.number(beat) <= 11, beat + " is on line " + AdminStory.number(beat)); last = AdminStory.number(beat); }
+            for (Beat beat : Beat.values()) { h.assertTrue(AdminStory.number(beat) >= last && AdminStory.number(beat) <= AdminStory.LAST + 1, beat + " is on line " + AdminStory.number(beat)); last = AdminStory.number(beat); }
 
             // Who has to be there.
             Member ben = member(server, friend);

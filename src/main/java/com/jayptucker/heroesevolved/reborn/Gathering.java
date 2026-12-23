@@ -49,8 +49,13 @@ public final class Gathering {
     /** Someone hurt this lately is busy: they are asked once it is over. */
     private static final int FIGHTING = 100;
 
-    private static final Map<UUID, Long> ASKED = new HashMap<>();
-    private static final Set<UUID> COMING = new HashSet<>(), LATER = new HashSet<>();
+    /** A yes is good for this long: whoever is taken there is still expecting it. */
+    private static final int GOOD = 20 * 15;
+
+    private static final Map<UUID, Long> ASKED = new HashMap<>(), COMING = new HashMap<>();
+    private static final Set<UUID> LATER = new HashSet<>();
+    /** The questions still open. */
+    private static final Map<UUID, Dialogue.Talk> OPEN = new HashMap<>();
     /** Since when a scene has had its own people, or has had somebody there and not them; or -1. */
     private static long ready = -1, lacking = -1;
     /** When each of those nearly there was first seen. */
@@ -68,25 +73,27 @@ public final class Gathering {
     }
     /** The same, for a scene that takes the people of {@code quest} and nobody else: it is ready when they are there. */
     static boolean here(ServerLevel world, String id, @Nullable Team.Quest quest, Vec3 at, double reach, List<BlockPos> spots, Component name, int voice, String question) {
-        if (!scene.equals(id)) { clear(); scene = id; }
+        if (!scene.equals(id)) { stop(); scene = id; }
         MinecraftServer server = world.getServer();
         boolean all = true, coming = false;
         for (UUID who : Reborn.cast(server).keySet()) {
             ServerPlayer p = Bearer.online(server, who);
-            if (p != null && near(p, world, at, reach)) { ASKED.remove(who); COMING.remove(who); NEAR.remove(who); LATER.remove(who); continue; }
+            if (p != null && near(p, world, at, reach)) { ASKED.remove(who); COMING.remove(who); NEAR.remove(who); LATER.remove(who); shut(who); continue; }
             all = false;
-            if (p == null || !p.isAlive() || p.isSpectator() || p.level() != world || CutsceneGuard.watching(p)) continue;
+            if (p == null || !p.isAlive() || p.isSpectator() || p.level() != world || CutsceneGuard.watching(p)) { COMING.remove(who); continue; }
             if (!LATER.contains(who)) coming = true;
-            if (COMING.remove(who)) { bring(p, world, at, reach, spots); continue; }
             long now = server.getTickCount();
+            Long yes = COMING.remove(who);
+            if (yes != null && now - yes < GOOD) { bring(p, world, at, reach, spots); continue; }
             if (Dialogue.of(p) != null || now - ASKED.getOrDefault(who, -100_000L) < AGAIN || p.tickCount - p.getLastHurtByMobTimestamp() < FIGHTING && p.getLastHurtByMob() != null) continue;
             if (p.position().distanceToSqr(at) > NEARLY * NEARLY) NEAR.remove(who);
             else if (now - NEAR.computeIfAbsent(who, k -> now) < WALK_IN) continue;
             ASKED.put(who, now);
             LATER.remove(who);
-            Dialogue.start(p, p, Speech.NO_FACE, name, voice, new Dialogue.Script().ask(question, null,
-                    Dialogue.option("Yes. Take me there.", then -> then.then(() -> COMING.add(who))),
-                    Dialogue.option("Not yet.", then -> then.then(() -> LATER.add(who)))), null);
+            // (An answer is for the scene that asked: by the time they give it, another may be asking.)
+            OPEN.put(who, Dialogue.start(p, p, Speech.NO_FACE, name, voice, new Dialogue.Script().ask(question, null,
+                    Dialogue.option("Yes. Take me there.", then -> then.then(() -> { if (scene.equals(id)) COMING.put(who, (long) server.getTickCount()); })),
+                    Dialogue.option("Not yet.", then -> then.then(() -> { if (scene.equals(id)) LATER.add(who); }))), null));
         }
         if (quest == null) return all && !Reborn.cast(server).isEmpty();
         List<ServerPlayer> there = round(world, at, reach);
@@ -102,7 +109,10 @@ public final class Gathering {
         if (ready < 0) ready = now;
         return all || !coming || now - ready > GRACE;
     }
-    private static void clear() { ASKED.clear(); COMING.clear(); NEAR.clear(); LATER.clear(); ready = lacking = -1; scene = ""; }
+    private static void shut(UUID who) { Dialogue.Talk open = OPEN.remove(who); if (open != null) Dialogue.end(open); }
+    /** Nobody is being asked to anything any more, and a question still open is taken back. */
+    static void stop() { List.copyOf(OPEN.keySet()).forEach(Gathering::shut); clear(); }
+    private static void clear() { ASKED.clear(); COMING.clear(); OPEN.clear(); NEAR.clear(); LATER.clear(); ready = lacking = -1; scene = ""; }
 
     static boolean near(ServerPlayer p, ServerLevel world, Vec3 at, double reach) {
         // (Somebody an admin is showing a scene to is only there for that.)

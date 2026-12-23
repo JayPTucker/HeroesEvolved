@@ -65,7 +65,8 @@ public final class EntityCarryGameTests {
         return p;
     }
 
-    private static ServerPlayer player(GameTestHelper h, Vec3 at) {
+    /** One of those, standing in the world at {@code at}. */
+    public static ServerPlayer player(GameTestHelper h, Vec3 at) {
         ServerPlayer p = unaddedPlayer(h, new GameProfile(UUID.randomUUID(), "carry-test"));
         p.setPos(at); p.setYRot(0); p.yBodyRot = 0; p.setOnGround(false);
         h.getLevel().addNewPlayer(p);

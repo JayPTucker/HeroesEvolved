@@ -102,7 +102,7 @@ public final class Leaving {
         VillageTickets.hold(world, new BlockPos((bend.getX() + door.getX()) / 2, bend.getY(), (bend.getZ() + door.getZ()) / 2), KEY + ":way", 5);
         VillageTickets.hold(world, door.relative(barn.facing(), 16), KEY + ":barn", 6);
     }
-    private static void loose() { for (String part : new String[] {":town", ":way", ":barn"}) VillageTickets.release(KEY + part); }
+    static void loose() { for (String part : new String[] {":town", ":way", ":barn"}) VillageTickets.release(KEY + part); }
 
     /** They go. */
     static void begin(ServerLevel world, PictureHouse.Spot spot, List<ServerPlayer> who) {
@@ -133,8 +133,11 @@ public final class Leaving {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % 20 != 9 || Girders.playing() || !Reborn.at(server, Beat.GIRDERS)) return;
         ServerLevel world = NewWorld.world(server);
-        Barn.Spot barn = world == null ? null : FirstTown.barn(world);
-        if (barn != null && world.players().stream().anyMatch(p -> p.isAlive() && !p.isSpectator() && Reborn.cast(server).containsKey(p.getUUID()) && p.blockPosition().closerThan(barn.door(), 14))) Reborn.go(server, Beat.BARN);
+        if (world == null || FirstTown.plan(world) == null) return;
+        Barn.Spot barn = FirstTown.barn(world);
+        // (Nor is there anywhere to get to in a town whose land had no room for one.)
+        if (barn == null) { Reborn.go(server, Beat.SHOP); return; }
+        if (world.players().stream().anyMatch(p -> p.isAlive() && !p.isSpectator() && Reborn.cast(server).containsKey(p.getUUID()) && p.blockPosition().closerThan(barn.door(), 14))) Reborn.go(server, Beat.BARN);
     }
 
     /** One tick of it; true once it is over for everyone. */

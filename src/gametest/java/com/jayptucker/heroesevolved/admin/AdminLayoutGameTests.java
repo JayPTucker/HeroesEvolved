@@ -124,7 +124,7 @@ public final class AdminLayoutGameTests {
         // Every button that is warned about is one that exists, and is the one the words are about.
         Map<String, EventEntry> rows = rows(h);
         Map<String, String> meant = Map.ofEntries(Map.entry("hole 7", "eat"), Map.entry("towns 0", "merge"), Map.entry("population 4", "town"), Map.entry("mayor 5", "statue"), Map.entry("sylarstalk 2", "forget"),
-                Map.entry("sylardrain 2", "forget"), Map.entry("wayback 2", "reset"), Map.entry("peter 1", "reset"), Map.entry("claire 4", "reset"), Map.entry("reborn 2", "start"), Map.entry("newpowers 2", "forget"));
+                Map.entry("sylardrain 2", "forget"), Map.entry("wayback 2", "reset"), Map.entry("peter 1", "reset"), Map.entry("claire 4", "reset"), Map.entry("reborn 2", "start"), Map.entry("meridian 4", "minute"), Map.entry("newpowers 2", "forget"));
         meant.forEach((button, word) -> {
             String row = button.split(" ")[0];
             int i = Integer.parseInt(button.split(" ")[1]);

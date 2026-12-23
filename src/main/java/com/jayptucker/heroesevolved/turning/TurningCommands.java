@@ -126,7 +126,7 @@ public final class TurningCommands {
         // Everything of the yard has to be there before anyone fights on it.
         world.getChunkAt(BlockPos.containing(at));
         p.teleportTo(world, at.x, at.y, at.z, p.getYRot(), 0);
-        NoonFight.begin(world, site, List.of(p), turned);
+        NoonFight.begin(world, site, List.of(p), turned ? NoonFight.Why.AGAIN : NoonFight.Why.TURNING);
         return "The dome is going up at Noonday, " + BlockPos.containing(at).toShortString() + (push ? ", past the Director." : ".");
     }
 

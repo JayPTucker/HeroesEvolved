@@ -504,6 +504,7 @@ public final class FreighterGameTests {
             n.hurt(n.damageSources().playerAttack(p), 10);
             h.assertTrue(Math.abs(was - n.getHealth() - 10 * NavigatorEntity.COILED) < 1.2, "Most of a blow slides off: " + (was - n.getHealth()));
             CoilEntity coil = n.coils().getFirst();
+            h.assertTrue(n.coils().stream().noneMatch(CoilEntity::shouldDespawnInPeaceful), "They stand in a Peaceful world too, or nothing could ever put them out");
             for (int i = 0; i < 40 && coil.lit(); i++) coil.hurt(coil.damageSources().playerAttack(p), 8);
             h.assertTrue(!coil.lit() && n.coilsLit() == 3 && n.reeling(), "A fist breaks a coil, and she reels");
             was = n.getHealth();

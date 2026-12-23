@@ -470,7 +470,7 @@ public final class AdminEvents {
                 "Start the countdown", "Jump to the last hours", "Hit now", "Replay the eruption", "Clear the flare",
                 "Jump to its last day", "A day after it hit", "Its worst (3 days on)"));
         out.add(entry("meridian", "Relay stations and Noonday", true, (player ? target.getName().getString() : "Select a player") + " / cancel: the new world's countdown (whole server)",
-                com.jayptucker.heroesevolved.flare.FlareWatch.status(server) + (com.jayptucker.heroesevolved.flare.FlareWatch.waits(server) ? " Find the readings tells this player and their team, and starts no clock."
+                com.jayptucker.heroesevolved.flare.FlareWatch.status(server) + (com.jayptucker.heroesevolved.flare.FlareWatch.waits(server) ? " Find the readings tells this player and their team, and starts no clock: the story does, once they have all read the date in Noonday's locked room."
                         : " Finding the readings at Noonday starts it, for real: Find the readings does that for this player and their team.")
                         + " Go to takes them near the nearest one of the new world. Cancel stops the countdown and forgets who knew.",
                 com.jayptucker.heroesevolved.flare.FlareWatch.revealed(server), true,

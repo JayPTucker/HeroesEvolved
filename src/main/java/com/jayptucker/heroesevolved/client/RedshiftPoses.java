@@ -12,7 +12,6 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.LivingEntity;
 
 import static com.jayptucker.heroesevolved.redshift.RedshiftMotion.*;
 
@@ -30,14 +29,8 @@ public final class RedshiftPoses {
     public static void third(PlayerModel<?> model, ArmPose pose, int id, float time, float aimX, float aimY,
                              ModelPart main, ModelPart off, float in) {
         float age = ClientArmPoseState.ageTicks(id), breath = Mth.sin(time * .22F) * .02F;
-        var level = Minecraft.getInstance().level;
-        if (RedshiftMotion.strides(pose) && level != null && level.getEntity(id) instanceof LivingEntity body) {
-            RedshiftRunPose.Stride s = RedshiftRunPose.of(body, Mth.clamp(time - body.tickCount, 0, 1));
-            if (s != null) {
-                RedshiftRunPose.limbs(model, s, RedshiftRunPose.free(body));
-                aimX -= s.tumble();
-            }
-        }
+        RedshiftRunPose.Stride s = RedshiftRunPose.under(model, pose, id, time);
+        if (s != null) aimX -= s.tumble();
         switch (pose) {
             case RS_FLYBY, RS_PALM -> {
                 // The palm goes out into them and stays where it was as the body goes on past it.

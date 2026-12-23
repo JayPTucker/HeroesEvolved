@@ -66,7 +66,7 @@ public final class PeterScene {
         ServerLevel world = NewWorld.world(server);
         OldPeter.Shop shop = world == null ? null : OldPeter.shop(world);
         StoryActorEntity lily = Lily.actor();
-        if (shop == null || lily == null || !Reborn.at(server, Beat.TOUR) || Tour.with(world, lily).isEmpty()) { over(world); Tour.rest(server); return; }
+        if (shop == null || lily == null || !Reborn.at(server, Beat.TOUR) || Tour.with(world, lily).isEmpty()) { over(); Tour.rest(server); return; }
         Vec3 middle = shop.middle();
         if (doing == Doing.WAITING) {
             if (!Gathering.here(world, "shop", middle, REACH, shop.players(), lily.speakerName(), lily.voice(), "We're in Pete's shop, and he's funny about saying things twice. Are you coming?")) {
@@ -94,7 +94,7 @@ public final class PeterScene {
         Dialogue.Talk talk = Dialogue.group(lead, round, peter, peter.speakerName(), peter.voice(), script(world, shop, peter, lily, lead, round.stream().anyMatch(com.jayptucker.heroesevolved.progression.MasteryService::hasAwakenedPower)), null);
         talk.again(() -> Reborn.at(server, Beat.TOUR));
         Tour.ended(server, talk, () -> {
-            if (talk.abandoned()) {
+            if (talk.broken()) {
                 // Told again from the beginning, once they are all back in: she comes in from the back, he goes behind his counter.
                 lily.place(Vec3.atBottomCenterOf(shop.players().getLast()), 0);
                 peter.place(Vec3.atBottomCenterOf(shop.back()), 0);
@@ -170,18 +170,27 @@ public final class PeterScene {
     private static void finish(ServerLevel world) {
         OldPeter.Shop shop = OldPeter.shop(world);
         StoryActorEntity peter = OldPeter.actor();
-        over(world);
+        over();
         if (peter != null && shop != null) peter.walkTo(Vec3.atBottomCenterOf(shop.doorway()), .6);
         Tour.done(world.getServer(), Tour.Stop.SHOP);
     }
 
-    private static void over(ServerLevel world) {
+    private static void over() {
         doing = Doing.NOTHING;
         Lily.lend(false);
         OldPeter.lend(false);
         StoryActorEntity lily = Lily.actor(), peter = OldPeter.actor();
         if (lily != null) lily.pose(Pose.IDLE);
         if (peter != null) peter.pose(Pose.IDLE);
+    }
+
+    /** It is called off where it is (the console told the story something else). */
+    static void stop() {
+        if (!playing()) return;
+        StoryActorEntity peter = OldPeter.actor();
+        Dialogue.Talk talk = peter == null ? null : Dialogue.with(peter);
+        if (talk != null) { Tour.forget(talk); Dialogue.end(talk); }
+        over();
     }
 
     /** What Lily says to somebody who asks while she waits for the rest of them in there. */

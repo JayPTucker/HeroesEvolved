@@ -42,7 +42,7 @@ public final class RebornAdmin {
             "Peter has been to the barn", "Guynorman calls for help", "They reach for the tracker, or it goes off", "Give selected Lily's tracker",
             "Let anyone past without the team, or not",
             "Tomas opens the ship, or it is open at once", "On with the ship's cold room", "Give selected the survey man's pass",
-            "Noonday's locked room opens, or its film is over", "On with the run and the iron door", "Give selected Lily's scarf"};
+            "On past the Director, the locked room, or its film", "On with the run and the iron door", "Give selected Lily's scarf"};
     /** The buttons that are about somebody. */
     private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19, SCARF = 22;
     static final int ANYONE = 16;
@@ -62,7 +62,7 @@ public final class RebornAdmin {
         Tour.Stop next = d.beat == Beat.TOUR ? Tour.next(server) : null;
         Site site = d.beat.before(Beat.FAR) ? null : Noonday.site(server);
         String tower = site == null ? "" : " Noonday: " + NoonTower.describe(world, site) + (LastRun.describe().isEmpty() ? "" : "; the run is " + LastRun.describe()) + "."
-                + (d.beat.before(Beat.AFTER) ? "" : " Peter " + (d.flag(Aftermath.TOLD) ? "has been told." : "hasn't been told yet."));
+                + Yard.describe(server) + (d.beat.before(Beat.AFTER) ? "" : " Peter " + (d.flag(Aftermath.TOLD) ? "has been told." : "hasn't been told yet."));
         return (d.off ? "SWITCHED OFF. " : "") + "Beat " + (d.beat.ordinal() + 1) + " of " + Beat.values().length + ", \"" + d.beat.says + "\" (" + d.beat.id() + ")"
                 + (Beat.BUILT.before(d.beat) ? ", which isn't built yet" : "") + ", for " + String.format(Locale.ROOT, "%.1f", Reborn.days(server)) + " days."
                 + (next == null ? "" : " Lily's tour: stop " + (next.ordinal() + 1) + " of " + Tour.Stop.values().length + " (" + next.name + ")" + (Tour.going() ? "." : ", waiting for somebody to ask her on."))
@@ -144,12 +144,18 @@ public final class RebornAdmin {
 
     /** Straight to {@code beat}, wherever the story is. */
     public static String to(MinecraftServer server, Beat beat) {
-        // What the girders did to the street goes with it, on and back.
-        Girders.over();
+        // Whatever is being said or played is broken off first: finished later, it would move the story on from where this puts it.
+        Tour.hush();
+        Gathering.stop();
+        KitchenTable.stop();
+        PeterScene.stop();
+        if (Tour.going()) Tour.rest(server);
+        Girders.stop();
         Leaving.stop();
         BarnNight.stop();
         TrackerScene.stop();
         Ship.to(server, beat);
+        Yard.to(server, beat);
         NoonTower.to(server, beat);
         RadioCalls.again();
         // The Endborn's first visit is between the barn and Peter's shop: on this side of it or on that.
@@ -159,8 +165,11 @@ public final class RebornAdmin {
         if (beat.before(Beat.AFTER)) RebornData.get(server).flag(Aftermath.TOLD, false);
         // And he hasn't called about the tracker moving, nor marked Noonday for them.
         if (beat.before(Beat.NOONDAY)) { RebornData.get(server).flag(RadioCalls.MOVED, false); RebornData.get(server).flag(com.jayptucker.heroesevolved.turning.Neighbour.MARKED, false); }
+        // Lily hasn't shown them anything yet.
+        if (!beat.from(Beat.GIRDERS)) RebornData.get(server).stop = 0;
         ServerLevel world = NewWorld.world(server);
         if (world != null) {
+            // What the girders did to the street goes with it, on and back.
             PictureHouse.fall(world, beat.from(Beat.GIRDERS));
             if (beat.before(Beat.TRACKER)) TrackerScene.undo(world);
         }
@@ -168,6 +177,8 @@ public final class RebornAdmin {
         if (beat.before(Beat.GIRDERS)) { RebornData.get(server).fell = -1; }
         else Girders.fell(server, beat.before(Beat.SHOP) ? 0 : beat.before(Beat.CALL) ? RadioCalls.OPENS : RadioCalls.CALLS);
         Reborn.set(server, beat);
+        // The date in Noonday's locked room: the flare's countdown runs from there on, and not before.
+        DeepHall.clock(server, List.of());
         return "The story is at \"" + beat.says + "\" (" + beat.id() + ")." + (Beat.BUILT.before(beat) ? " That part isn't built yet, so the Journal goes on without it." : "");
     }
 

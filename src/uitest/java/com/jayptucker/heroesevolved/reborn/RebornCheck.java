@@ -12,6 +12,7 @@ import com.jayptucker.heroesevolved.network.StoryJournalPayload;
 import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
+import com.jayptucker.heroesevolved.turning.NoonFight;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -74,6 +75,23 @@ public final class RebornCheck {
                 if (Cutscenes.showing(p)) return false;
                 if (++film < FILMS.size()) { next(); step = 5; return false; }
                 line.accept("every film shown, home in " + p.level().dimension().location() + ", the story at " + Reborn.beat(p.server));
+                // The Director, in the yard: one player is no team, so the console lets them past.
+                RebornAdmin.to(p.server, Beat.FAR);
+                if (!Team.anyone(p.server)) p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack(), "heroesevolved reborn anyone");
+                yard(p);
+                next();
+            }
+            case 7 -> {
+                if (ticks % 100 == 0 && !NoonFight.story()) yard(p);
+                if (!NoonFight.story() || NoonFight.now().stage() != NoonFight.Stage.FIGHT || ticks < 200) return false;
+                NoonFight.hold(100_000);
+                line.accept("the Director bars the way in: " + NoonFight.status());
+                next();
+            }
+            case 8 -> {
+                if (ticks < 60) return false;
+                RebornAdmin.to(p.server, Beat.FAR);
+                line.accept("he has gone in again: " + !NoonFight.story());
                 return true;
             }
             default -> { return true; }
@@ -81,6 +99,16 @@ public final class RebornCheck {
         return false;
     }
     private static void next() { step++; ticks = 0; }
+    /** In front of Noonday's doors. */
+    private static void yard(ServerPlayer p) {
+        var world = NewWorld.world(p.server);
+        var site = Noonday.site(p.server);
+        if (site == null) return;
+        var at = TowerGeometry.at(site, new net.minecraft.world.phys.Vec3(20.5, 17, 6.5));
+        world.getChunk(net.minecraft.core.BlockPos.containing(at));
+        NoonTower.rightly(p, at);
+        Gathering.put(p, world, at, TowerGeometry.at(site, new net.minecraft.world.phys.Vec3(20.5, 18, 18)));
+    }
 
     // ------------------------------------------------------------------ on the client
 
@@ -88,6 +116,8 @@ public final class RebornCheck {
     private static final float[] FURTHEST = new float[6];
     private static int journals;
     private static StoryJournalPayload journal;
+    /** Whether the Director has been seen in the yard, with no dome over him. */
+    private static boolean yard;
 
     /** What has reached this client so far; the name for a photograph once in the middle of each film. */
     public static String seen() {
@@ -102,9 +132,14 @@ public final class RebornCheck {
             if (at[i] >= 120 && FURTHEST[i] < 120) photograph = "multiplayer-reborn-" + FILMS.get(i).id + ".png";
             FURTHEST[i] = Math.max(FURTHEST[i], at[i]);
         }
+        var stage = com.jayptucker.heroesevolved.client.TurningClient.stage();
+        if (!yard && stage == NoonFight.Stage.FIGHT && com.jayptucker.heroesevolved.client.TurningClient.open() && com.jayptucker.heroesevolved.client.TurningClient.age(0) > 30) {
+            yard = true;
+            photograph = "multiplayer-reborn-yard.png";
+        }
         return photograph;
     }
     public static boolean told() { return LINES.size() > 8 && journals > 8; }
-    public static boolean shown() { for (float f : FURTHEST) if (f < 120) return false; return true; }
-    public static String describe() { return LINES.size() + " lines on the tracker, " + journals + " Journals, films as far as " + java.util.Arrays.toString(FURTHEST); }
+    public static boolean shown() { if (!yard) return false; for (float f : FURTHEST) if (f < 120) return false; return true; }
+    public static String describe() { return LINES.size() + " lines on the tracker, " + journals + " Journals, films as far as " + java.util.Arrays.toString(FURTHEST) + ", the Director " + (yard ? "met" : "not seen"); }
 }

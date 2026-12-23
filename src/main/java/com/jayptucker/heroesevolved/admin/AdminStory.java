@@ -167,6 +167,8 @@ public final class AdminStory {
 
     private static boolean lived(ServerPlayer body) { return LifelongFlags.has(body, PrologueService.SLEPT) || body.getData(ModDataAttachments.BUNKER_AWOKEN); }
 
+    /** Chapter One's last line, and the one from which the Director is beaten: he stands at Noonday's gate on the line before. */
+    static final int LAST = 11, PAST_HIM = 10;
     /** Which line of the story each of Chapter One's beats is on. */
     static int number(Beat beat) {
         return switch (beat) {
@@ -178,9 +180,10 @@ public final class AdminStory {
             case CALL, TRACKER -> 6;
             case SHIP -> 7;
             case ABOARD, GLASS -> 8;
-            case FAR, NOONDAY, HALL -> 9;
-            case RUN, AFTER -> 10;
-            case DONE -> 11;
+            case FAR, NOONDAY -> 9;
+            case HALL -> 10;
+            case RUN, AFTER -> 11;
+            case DONE -> 12;
         };
     }
 
@@ -194,18 +197,18 @@ public final class AdminStory {
         String at = "\"" + beat.says + "\", for " + String.format(java.util.Locale.ROOT, "%.1f", Reborn.days(server)) + " days.";
         now.put("chapter", !can ? "This world has no first town, so the story can't run in it." : (on ? "" : "SWITCHED OFF. ") + at);
         // (Where the chapter can't run its lines aren't asked about, and Chapter Two's stand alone.)
-        if (can) for (Line line : AdminLayout.lines(Side.NEW)) if (line.number() > 0 && line.number() <= 10) {
+        if (can) for (Line line : AdminLayout.lines(Side.NEW)) if (line.number() > 0 && line.number() <= LAST) {
             done.put(line.id(), line.number() < number(beat));
             if (line.number() == number(beat)) now.put(line.id(), at);
         }
         TurningData turning = TurningData.get(server);
         boolean turned = FlareWatch.turned(server), beaten = turned || turning.beaten > 0;
-        done.put("masts", beaten || turning.masts.size() >= Masts.NEEDED);
+        String director = NoonFight.now() != null ? NoonFight.status() : beaten ? "The Director is beaten." : "The Director hasn't been beaten.";
+        now.merge("director", director, (a, b) -> a + " " + b);
+        done.put("masts", turned || turning.masts.size() >= Masts.NEEDED);
         now.put("masts", "Turned: " + Math.min(turning.masts.size(), Masts.NEEDED) + " of " + Masts.NEEDED + (turning.plan ? "." : ". Guynorman has no plan yet."));
-        done.put("director", beaten);
-        now.put("director", NoonFight.now() != null ? "Being fought now." : beaten ? "Beaten." : "Not met.");
         done.put("flare", turned);
-        now.put("flare", FlareWatch.status(server));
+        now.put("flare", FlareWatch.status(server) + (turned ? "" : " " + director));
     }
 
     /** Everyone who fell together: whether the chapter waits for them, and where they are. */
@@ -280,7 +283,7 @@ public final class AdminStory {
         if (com.jayptucker.heroesevolved.wither.WitherArena.busy(server)) return "The Wither is being fought.";
         if (com.jayptucker.heroesevolved.endportal.Plunge.running()) return "The End portal is taking somebody in.";
         if (EndBattle.active()) return "The End is being fought for.";
-        if (NoonFight.now() != null) return "Noonday's dome is up.";
+        if (NoonFight.now() != null) return NoonFight.story() ? "The Director is being fought in Noonday's yard." : "Noonday's dome is up.";
         return null;
     }
 
@@ -408,24 +411,26 @@ public final class AdminStory {
         fight.heroes$dragonUUID(null);
     }
 
-    private static final Beat[] STARTS = {Beat.TOWN, Beat.PATCHED, Beat.BARN, Beat.LOW, Beat.SHOP, Beat.CALL, Beat.SHIP, Beat.ABOARD, Beat.FAR, Beat.RUN, Beat.DONE};
+    private static final Beat[] STARTS = {Beat.TOWN, Beat.PATCHED, Beat.BARN, Beat.LOW, Beat.SHOP, Beat.CALL, Beat.SHIP, Beat.ABOARD, Beat.FAR, Beat.HALL, Beat.RUN, Beat.DONE};
 
     private static void reborn(MinecraftServer server, int n, List<Change> out) {
         Beat to = STARTS[Math.min(n, STARTS.length) - 1], beat = Reborn.beat(server);
-        if (!Reborn.on(server)) out.add(new Change("Chapter One is switched on again.", () -> AdminEvents.start(server, null, RebornAdmin.ROW, 6)));
-        if (to != beat) out.add(new Change("Chapter One goes " + (to.before(beat) ? "back" : "on") + " to \"" + to.says + "\", for everyone. Nobody is moved, paid, or paid twice.", () -> RebornAdmin.to(server, to)));
         TurningData turning = TurningData.get(server);
         boolean turned = FlareWatch.turned(server);
-        if (n <= 10 ? FlareWatch.revealed(server) : turned && n <= 12)
+        // The flare first: moved past the locked room, the chapter starts the countdown by itself, and only if nothing stands in the way of it.
+        if (n < LAST ? FlareWatch.revealed(server) : turned)
             out.add(new Change((turned ? "The flare isn't turned aside: " : "") + "Its countdown is stopped, and nobody knows of the readings.", () -> FlareWatch.clear(server)));
-        if (n <= 11 && (turning.plan && n <= 10 || turning.beaten > 0 || !turning.masts.isEmpty()))
-            out.add(new Change("The masts are listening again and the Director hasn't been met. Guynorman and Theresa have met nobody.", () -> TurningCommands.reset(server)));
-        if (n == 11 && (!turning.plan || turning.beaten > 0 || !turning.masts.isEmpty())) out.add(new Change("Guynorman has read the papers and has his plan.", () -> TurningCommands.plan(server)));
-        if (n >= 12 && turning.masts.size() < Masts.NEEDED) out.add(new Change("The nearest " + Masts.NEEDED + " masts are turned, wherever they are.", () -> TurningCommands.masts(server)));
-        if (n == 12 && turning.beaten > 0) out.add(new Change("The Director hasn't been beaten.", () -> { turning.beaten = 0; turning.setDirty(); }));
-        if (n == 13) {
-            if (turning.beaten == 0) out.add(new Change("The Director is beaten.", () -> { turning.beaten = 1; turning.setDirty(); }));
-            if (turned || !FlareWatch.counting(server)) out.add(new Change("The flare's countdown starts from the top: " + FlareWatch.words(FlareWatch.LENGTH) + " of real time.", () -> FlareWatch.hitsIn(server, FlareWatch.LENGTH)));
-        }
+        if (!Reborn.on(server)) out.add(new Change("Chapter One is switched on again.", () -> AdminEvents.start(server, null, RebornAdmin.ROW, 6)));
+        if (to != beat) out.add(new Change("Chapter One goes " + (to.before(beat) ? "back" : "on") + " to \"" + to.says + "\", for everyone. Nobody is moved, paid, or paid twice.", () -> RebornAdmin.to(server, to)));
+        if (n >= LAST && (turned || !FlareWatch.counting(server)))
+            out.add(new Change("The flare's countdown starts from the top: " + FlareWatch.words(FlareWatch.LENGTH) + " of real time.", () -> { if (!FlareWatch.counting(server)) FlareWatch.hitsIn(server, FlareWatch.LENGTH); }));
+
+        // (He is beaten once, for the story and the flare alike: taking the masts back doesn't bring him back.)
+        if (n < LAST + 2 && (turning.plan && n <= LAST || !turning.masts.isEmpty()))
+            out.add(new Change("The masts are listening again. Guynorman and Theresa have met nobody.", () -> { int beaten = turning.beaten; TurningCommands.reset(server); turning.beaten = beaten; turning.setDirty(); }));
+        if (n < PAST_HIM && turning.beaten > 0) out.add(new Change("The Director hasn't been beaten: he bars Noonday's gate.", () -> { turning.beaten = 0; turning.setDirty(); }));
+        if (n >= PAST_HIM && turning.beaten == 0) out.add(new Change("The Director is beaten. Nobody is given his Glass.", () -> { if (turning.beaten == 0) { turning.beaten = 1; turning.setDirty(); } }));
+        if (n > LAST && (!turning.plan || n == LAST + 1 && !turning.masts.isEmpty())) out.add(new Change("Guynorman has read the papers and has his plan.", () -> TurningCommands.plan(server)));
+        if (n == LAST + 2 && turning.masts.size() < Masts.NEEDED) out.add(new Change("The nearest " + Masts.NEEDED + " masts are turned, wherever they are.", () -> TurningCommands.masts(server)));
     }
 }

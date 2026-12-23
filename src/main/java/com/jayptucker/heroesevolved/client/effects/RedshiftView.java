@@ -4,8 +4,10 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.ClientReserves;
 import com.jayptucker.heroesevolved.client.ClientTimeFlow;
 import com.jayptucker.heroesevolved.client.effects.setpiece.RedshiftGlow;
+import com.jayptucker.heroesevolved.client.reborn.DoorFilm;
 import com.jayptucker.heroesevolved.config.ClientVisualSettings;
 import com.jayptucker.heroesevolved.network.TimeFlowPayload;
+import com.jayptucker.heroesevolved.reborn.TowerGeometry;
 import com.jayptucker.heroesevolved.redshift.RedshiftGeometry;
 import com.jayptucker.heroesevolved.redshift.RedshiftService;
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -84,6 +86,8 @@ public final class RedshiftView {
     }
 
     public static int frames() { return frames; }
+    /** Whether it can be drawn at all on this machine: a film that needs the red paints its own over the screen if not. */
+    public static boolean draws() { return shader != null && !broken; }
 
     /** One of {@link #VIEW}'s three numbers at the player's own setting. */
     private static float view(int which) {
@@ -145,6 +149,7 @@ public final class RedshiftView {
     }
 
     private static void places(ClientLevel level, Vec3 eye, float partial, List<Vector4f> places, List<Vector4f> own, float[] rim) {
+        if (film(eye, partial, places, own, rim)) return;
         List<TimeFlowPayload.Field> light = ClientTimeFlow.light();
         if (light.isEmpty()) { HELD.clear(); return; }
         double now = level.getGameTime() + partial;
@@ -175,6 +180,23 @@ public final class RedshiftView {
         ClientTimeFlow.guests().forEach((guest, host) -> { if (HELD.containsKey(host) && level.getEntity(guest) instanceof Entity friend) own.add(body(friend, eye, partial)); });
         places.sort(Comparator.comparingDouble(c -> Math.hypot(c.x, c.y) - c.z));
         own.sort(Comparator.comparingDouble(b -> b.x * b.x + b.z * b.z));
+    }
+    /**
+     * The runner's light at the iron door, on the film's own clock ({@code client/reborn/DoorFilm}): out from their feet as anybody's
+     * goes, and on over everything there is to see from up there; and in again to them as the reactor's light takes it off them.
+     */
+    private static boolean film(Vec3 eye, float partial, List<Vector4f> places, List<Vector4f> own, float[] rim) {
+        float t = DoorFilm.red(partial);
+        Entity runner = t < 0 ? null : DoorFilm.person(TowerGeometry.RUNS_IN);
+        if (runner == null) return false;
+        float in = RedshiftGeometry.SLOW_IN, out = TowerGeometry.DIMS - TowerGeometry.SLOW, on = smooth(in - 2, in + 12, t);
+        double all = (RedshiftGeometry.SLOW + .8) * smooth(0, in, t) + 420 * on * on * on;
+        if (t > out) all = 46 * (1 - smooth(0, TowerGeometry.SHUT - TowerGeometry.DIMS - 1, t - out));
+        places.add(circle(runner.getPosition(partial), eye, (float) all));
+        own.add(body(runner, eye, partial));
+        System.arraycopy(t > out ? TEAL : EMBER, 0, rim, 0, 3);
+        rim[3] = t > out ? 1.5F : .22F + .9F * (1 - smooth(0, in + 6, t));
+        return true;
     }
     /** How far it reaches round a point {@code off} blocks from its runner: out from the road as it opens, and in again to them from its far end. */
     private static float reach(Place place, double now, double off) {

@@ -59,17 +59,23 @@ import java.util.UUID;
  * them the rest: two rings, the field and the light, filled with whatever powers they have until the flare goes back.
  * One at a time in a world ({@link Turning} starts it). Nothing of it is saved: a world that stops in the middle starts it
  * again at the ring, past him if he has been beaten.
+ *
+ * <p>In Volume Two, Chapter One he is fought first of all for the way in ({@link Why#STORY}, {@code reborn/Yard}): no masts have
+ * been turned and nothing is falling yet, so there is no dome and no push, and the mirrors take their light from the big one on
+ * his tower.</p>
  */
 public final class NoonFight {
     /** Set on a player for good once they have been given his Glass. */
     private static final String GLASS_FLAG = "noon_glass";
 
     public enum Stage { RISING, FIGHT, DYING, PUSH, FINISH }
+    /** What he is fought for: the flare; the way into Noonday, in the story; or its own sake, with the Noon Glass. */
+    public enum Why { TURNING, STORY, AGAIN }
 
     final ServerLevel level;
     final OutpostStructure.Site site;
-    /** Fought again for its own sake, with the Noon Glass: no push after it. */
-    final boolean again;
+    /** Fought again for its own sake, with the Noon Glass; or in the story, for the way in: no push after either. */
+    final boolean again, story;
     final BossGear.Read gear = new BossGear.Read();
     Stage stage = Stage.RISING;
     /** Ticks in this stage, and since he came out. */
@@ -88,6 +94,8 @@ public final class NoonFight {
     private final Set<UUID> party = new HashSet<>();
     private final Set<ServerPlayer> guests = new LinkedHashSet<>();
     private final Set<UUID> toldPlain = new HashSet<>();
+    /** In the story, whoever has been carried out, and the world's tick they may come back at. */
+    private final Map<UUID, Long> carried = new HashMap<>();
     private final ArrayDeque<float[]> recent = new ArrayDeque<>();
     private @Nullable DamageSource killing;
     /** The field and the light, 0 to 1. */
@@ -98,7 +106,7 @@ public final class NoonFight {
 
     private static @Nullable NoonFight now;
 
-    private NoonFight(ServerLevel level, OutpostStructure.Site site, boolean again) { this.level = level; this.site = site; this.again = again; }
+    private NoonFight(ServerLevel level, OutpostStructure.Site site, Why why) { this.level = level; this.site = site; again = why == Why.AGAIN; story = why == Why.STORY; }
 
     /** The one going on now, or null. */
     public static @Nullable NoonFight now() { return now; }
@@ -110,28 +118,38 @@ public final class NoonFight {
     public float light() { return light; }
     public int age() { return age; }
     public OutpostStructure.Site site() { return site; }
+    /** Whether the one going on now is the story's. */
+    public static boolean story() { return now != null && now.story; }
 
     // ------------------------------------------------------------------
     // Starting and stopping
     // ------------------------------------------------------------------
 
     /** The masts answer: the dome rises over {@code site}. {@code callers} are fighting whether or not the level lists them. */
-    static NoonFight begin(ServerLevel level, OutpostStructure.Site site, Collection<ServerPlayer> callers, boolean again) {
+    static NoonFight begin(ServerLevel level, OutpostStructure.Site site, Collection<ServerPlayer> callers, Why why) {
         if (now != null) now.close();
-        NoonFight f = now = new NoonFight(level, site, again);
+        NoonFight f = now = new NoonFight(level, site, why);
         for (ServerPlayer p : callers) { f.party.add(p.getUUID()); if (!level.players().contains(p)) f.guests.add(p); }
         for (MeridianGuard g : f.nearGuards()) g.standDown();
+        if (f.story) {
+            f.sound(NoonGeometry.at(site, NoonGeometry.DOORS), SoundEvents.BELL_BLOCK, 4, .5F);
+            Turning.sync(level.getServer());
+            return f;
+        }
         f.sound(NoonGeometry.centre(site), SoundEvents.BEACON_ACTIVATE, 4, .6F);
         f.sound(NoonGeometry.centre(site), SoundEvents.CONDUIT_ACTIVATE, 4, .7F);
         // MUSIC HOOK (the user's own theme): the dome going up, then one loop for each of his phases (change()).
-        Neighbour.radio(f.fighters(), f.past() ? "There it goes! Same as before, only nobody's hitting you this time. Field on the left of the line, light on the right!"
+        Neighbour.radio(f.fighters(), f.past() ? "There it goes! It's going up! And nobody's there to stop you this time! Field on the left of the line, light on the right!"
                 : "That's it, that's them, all three, I can hear them from here! It's going up! Don't go outside of it, whatever you do, the flare's coming down on the other side!");
         Turning.sync(level.getServer());
         return f;
     }
 
+    /** The story's ({@code reborn/Yard}): he comes out to bar the way. */
+    public static void bar(ServerLevel level, OutpostStructure.Site site, Collection<ServerPlayer> callers) { begin(level, site, callers, Why.STORY); }
+
     /** Whether he is already dealt with, and this is only the push. */
-    private boolean past() { return !again && TurningData.get(level.getServer()).beaten > 0; }
+    private boolean past() { return !again && !story && TurningData.get(level.getServer()).beaten > 0; }
 
     /** It is over, however it went: the dome is down and everything of it is gone. */
     void close() {
@@ -155,7 +173,7 @@ public final class NoonFight {
     // ------------------------------------------------------------------
 
     /** Everyone alive under the dome. */
-    List<ServerPlayer> fighters() {
+    public List<ServerPlayer> fighters() {
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer p : level.players()) if (in(p)) out.add(p);
         for (ServerPlayer p : guests) if (in(p) && !out.contains(p)) out.add(p);
@@ -163,7 +181,39 @@ public final class NoonFight {
     }
     private boolean in(ServerPlayer p) {
         return p.isAlive() && !p.isSpectator() && !p.isRemoved() && p.level() == level && NoonGeometry.flat(p.position(), NoonGeometry.centre(site)) <= NoonGeometry.DOME + 1
-                && Math.abs(p.getY() - NoonGeometry.centre(site).y) < 24;
+                && Math.abs(p.getY() - NoonGeometry.centre(site).y) < 24 && carried.getOrDefault(p.getUUID(), 0L) <= level.getGameTime();
+    }
+    /** Everybody of the level's, and those no list of it holds. */
+    private List<ServerPlayer> everyone() {
+        List<ServerPlayer> all = new ArrayList<>(level.players());
+        for (ServerPlayer g : guests) if (!all.contains(g)) all.add(g);
+        return all;
+    }
+    /** Whoever has his Glass coming: everyone there at the end; and in the story whoever fought him and is near, on their feet or carried out. */
+    private List<ServerPlayer> winners() {
+        List<ServerPlayer> out = fighters();
+        if (story) for (ServerPlayer p : everyone()) if (!out.contains(p) && party.contains(p.getUUID()) && p.isAlive() && !p.isSpectator() && p.level() == level
+                && NoonGeometry.flat(p.position(), NoonGeometry.centre(site)) < 64) out.add(p);
+        return out;
+    }
+
+    // ---- in the story nobody dies of him
+
+    /** {@code p} would have died in the story's fight: they are out of it for a while instead. False if it is none of its business. */
+    public static boolean carry(ServerPlayer p) {
+        NoonFight f = now;
+        if (f == null || !f.story || p.level() != f.level || !f.party.contains(p.getUUID()) || NoonGeometry.flat(p.position(), NoonGeometry.centre(f.site)) > NoonGeometry.DOME + 24) return false;
+        f.carried.put(p.getUUID(), f.level.getGameTime() + NoonGeometry.CARRIED);
+        return true;
+    }
+    /** Ticks until {@code p}, who was carried out, may go back in: 0 the moment they may, and -1 for anyone else. */
+    public static int breath(ServerPlayer p) {
+        NoonFight f = now;
+        Long until = f == null ? null : f.carried.get(p.getUUID());
+        if (until == null) return -1;
+        int left = (int) (until - f.level.getGameTime());
+        if (left <= 0) f.carried.remove(p.getUUID());
+        return Math.max(0, left);
     }
     /** Whether {@code p} is one of those it is for, and so none of the guards' business while he holds them back. */
     public static boolean truce(Player p) {
@@ -173,7 +223,7 @@ public final class NoonFight {
     /** Under the dome the flare doesn't reach anyone ({@code flare/SolarFlare}). */
     public static boolean sheltered(Entity p) {
         NoonFight f = now;
-        return f != null && p.level() == f.level && NoonGeometry.flat(p.position(), NoonGeometry.centre(f.site)) <= NoonGeometry.DOME + 2;
+        return f != null && !f.story && p.level() == f.level && NoonGeometry.flat(p.position(), NoonGeometry.centre(f.site)) <= NoonGeometry.DOME + 2;
     }
 
     float blows() { return BossScaling.blowScale(average) * BossRematch.blows(tier) * (1 + .15F * (phase - 1)); }
@@ -238,13 +288,12 @@ public final class NoonFight {
 
     /** The flare comes down all round the dome: outside it anyone who has been in this burns, and is told to come back. */
     private void edge() {
-        if (age % 10 != 5 || stage == Stage.FINISH || stage == Stage.RISING) return;
+        if (age % 10 != 5 || stage == Stage.FINISH || stage == Stage.RISING || story && stage != Stage.FIGHT) return;
         Vec3 c = NoonGeometry.centre(site);
-        List<ServerPlayer> all = new ArrayList<>(level.players());
-        for (ServerPlayer g : guests) if (!all.contains(g)) all.add(g);
-        for (ServerPlayer p : all) {
+        for (ServerPlayer p : everyone()) {
             double d = NoonGeometry.flat(p.position(), c);
             if (!party.contains(p.getUUID()) || p.isSpectator() || p.isCreative() || !p.isAlive() || p.level() != level || d <= NoonGeometry.DOME + .5 || d > NoonGeometry.DOME + 24) continue;
+            if (story) { if (!carried.containsKey(p.getUUID())) tell(p, "warn.yard"); continue; }
             tell(p, "warn.outside");
             p.hurt(flare(), 3);
             p.igniteForSeconds(2);
@@ -258,8 +307,10 @@ public final class NoonFight {
             return;
         }
         if (age == 30) appear();
-        if (age == 40) line(again ? "You kept it, then. The Glass. Let us see whether you ever learned to hold it." : "Two hundred and eleven times I ran it. Two hundred and eleven times, the light comes down.");
-        if (age == NoonGeometry.RISE - 20 && !again) line("Then you fell out of the sky, and it came in after you. So it can go back into you.");
+        if (age == 40 && story) line("That's far enough. I watched you come down. All of you. I wrote down the hour.");
+        else if (age == 40) line(again ? "You kept it, then. The Glass. Let us see whether you ever learned to hold it." : "Two hundred and eleven times I ran it. Two hundred and eleven times, the light comes down.");
+        if (age == NoonGeometry.RISE - 20 && story) line("Everything that is wrong with that sky came in behind you. So it can go back into you.");
+        else if (age == NoonGeometry.RISE - 20 && !again) line("Then you fell out of the sky, and it came in after you. So it can go back into you.");
         if (director != null && age > 32) {
             Vec3 to = NoonGeometry.centre(site).add(site.point(NoonGeometry.CX, NoonGeometry.FLOOR, NoonGeometry.CZ + 5).subtract(NoonGeometry.centre(site)));
             if (age % 10 == 0) director.getNavigation().moveTo(to.x, to.y, to.z, .8);
@@ -451,7 +502,9 @@ public final class NoonFight {
         bar.setName(Component.translatable("turning.heroesevolved.director." + phase));
         // MUSIC HOOK: his second and third loops.
         line(phase == 2 ? "Noon, then. All of you, out here! Now!" : "It has to go somewhere! It has to go somewhere!");
-        Neighbour.radio(fighters(), phase == 2 ? "Get something between you and that glass when it goes bright! Anything! Get behind one of his own mirrors!"
+        if (story) com.jayptucker.heroesevolved.reborn.Yard.radio(fighters(), phase == 2 ? "Hello? What's that noise? Is that glass? If it's a mirror and it goes bright, get behind another one! It only goes where it's pointed!"
+                : "It's light, isn't it? I can hear it humming. It goes in straight lines, that's all it knows! If it's on somebody, get in front of them!");
+        else Neighbour.radio(fighters(), phase == 2 ? "Get something between you and that glass when it goes bright! Anything! Get behind one of his own mirrors!"
                 : "He's leaning on it! The dome's leaning! If he gets that light on somebody, get in front of it, or get in his way, or, or hit him!");
         for (ServerPlayer p : fighters()) if (p.distanceTo(director) < 8) NoonMoves.push(p, NoonMoves.level(p.position().subtract(director.position())).scale(1.2).add(0, .4, 0));
         SetPiecePayload.send(level, Piece.NOON_FLASH, director.glass(), director.glass(), 1.6F, director);
@@ -510,14 +563,15 @@ public final class NoonFight {
     private void dying() {
         DirectorEntity d = director;
         if (d == null) { afterHim(); return; }
-        if (age == 10) line(again ? "Yes. ...Yes, that is how it is held." : "Two hundred and eleven. I never once put people in it.");
+        if (age == 10 && story) line("The bottom room. It came in the night, with a girl, and I locked the door on it.");
+        else if (age == 10) line(again ? "Yes. ...Yes, that is how it is held." : "Two hundred and eleven. I never once put people in it.");
         if (age == 52 && !again) line("We should have told them.");
         if (age == NoonGeometry.DEATH - 34) {
             SetPiecePayload.send(level, Piece.NOON_FALL, d.position(), d.position().add(0, NoonGeometry.DOME_HIGH, 0), 1, d);
             sound(d.position(), SoundEvents.BEACON_POWER_SELECT, 3, 1.3F);
         }
         if (age < NoonGeometry.DEATH) return;
-        List<ServerPlayer> in = fighters();
+        List<ServerPlayer> in = winners();
         d.take(killing == null || killing.getEntity() == null || killing.getEntity().isRemoved() ? d.damageSources().generic() : killing, Float.MAX_VALUE);
         if (d.isAlive()) d.kill();
         d.discard();
@@ -535,13 +589,21 @@ public final class NoonFight {
             if (!p.getInventory().add(glass)) p.drop(glass, false);
             p.sendSystemMessage(Component.translatable("turning.heroesevolved.glass").withStyle(ChatFormatting.GOLD));
         }
+        if (story) { ServerLevel world = level; close(); com.jayptucker.heroesevolved.reborn.Yard.won(world, in); return; }
         afterHim();
     }
 
-    private void afterHim() { if (again || FlareWatch.turned(level.getServer())) { close(); } else startPush(); }
+    private void afterHim() { if (again || story || FlareWatch.turned(level.getServer())) { close(); } else startPush(); }
 
     /** Everyone is down or gone: the dome comes down with nothing turned, and it can all be tried again from the ring. */
     private void lost() {
+        if (story) {
+            List<ServerPlayer> all = everyone().stream().filter(p -> party.contains(p.getUUID())).toList();
+            sound(NoonGeometry.at(site, NoonGeometry.DOORS), SoundEvents.IRON_DOOR_CLOSE, 2, .6F);
+            close();
+            com.jayptucker.heroesevolved.reborn.Yard.lost(level, all);
+            return;
+        }
         for (ServerPlayer p : level.players()) if (party.contains(p.getUUID())) p.sendSystemMessage(Component.translatable("turning.heroesevolved.lost").withStyle(ChatFormatting.GRAY));
         close();
     }
@@ -683,9 +745,9 @@ public final class NoonFight {
     public static String status() {
         NoonFight f = now;
         if (f == null) return "Nothing is happening at Noonday.";
-        String who = f.fighters().size() + " under the dome";
+        String who = f.fighters().size() + (f.story ? " in the yard" : " under the dome");
         return switch (f.stage) {
-            case RISING -> "The dome is going up: " + who + ".";
+            case RISING -> (f.story ? "The Director is coming out: " : "The dome is going up: ") + who + ".";
             case FIGHT -> String.format(java.util.Locale.ROOT, "The Director, phase %d of 3: %.0f of %.0f health, %d mirror(s) up, %d guard(s); %s.%s", f.phase, f.director == null ? 0 : f.director.getHealth(),
                     f.director == null ? 0 : f.director.getMaxHealth(), f.mirrors.size(), f.guards.size(), who, f.cast == null ? "" : " He is using " + f.cast.move.name().toLowerCase(java.util.Locale.ROOT) + ".");
             case DYING -> "The Director is beaten; " + who + ".";

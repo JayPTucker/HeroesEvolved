@@ -54,10 +54,12 @@ public record AdminStatePayload(
     /** Server-owned catalogue: every event has explicit scope and a matching cancellation path. */
     public record EventEntry(String id, String title, boolean story, String scope, String status,
                              boolean active, boolean canStart, List<String> starts) {
-        /** Both hold names and live text, and one too long for the packet would disconnect whoever opened the console. */
+        /** They hold names and live text, and one too long for the packet would disconnect whoever opened the console. (Starts are asked for by their place in the list, never by name.) */
         public EventEntry {
+            title = clip(title, 64);
             scope = clip(scope, 128);
             status = clip(status, 1024);
+            starts = starts.stream().map(s -> clip(s, 64)).toList();
         }
 
         private static String clip(String s, int most) { return s.length() <= most ? s : s.substring(0, most - 1) + "…"; }

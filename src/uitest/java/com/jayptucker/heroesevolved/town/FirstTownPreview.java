@@ -55,7 +55,7 @@ import java.util.function.Function;
  * the Journal's page of it and its objectives, and the console's row; {@code -Ponly=people} (never by itself either) Lily at the
  * door, the kitchen table, her tour walked from stop to stop, Peter, his shop and his bench ({@code reborn/RebornStage});
  * {@code -Ponly=girders} and {@code -Ponly=beam} the story's films, {@code -Ponly=nights} the Endborn's nights and the fallen
- * light ({@code nights/NightStage}), {@code -Ponly=guards} how gifted creatures guard themselves ({@code gifted/GuardStage}), {@code -Ponly=ship} the story at the ship ({@code reborn/ShipStage}), {@code -Ponly=noonday} the ending ({@code reborn/NoonStage});
+ * light ({@code nights/NightStage}), {@code -Ponly=guards} how gifted creatures guard themselves ({@code gifted/GuardStage}), {@code -Ponly=ship} the story at the ship ({@code reborn/ShipStage}), {@code -Ponly=noonday} the ending, {@code -Ponly=door} only the last scene of it, and with {@code ,home} what comes after ({@code reborn/NoonStage});
  * {@code -Pseed=...} makes another world; {@code -Pdistance=N} sees N chunks. Run:
  * {@code ./gradlew runClient --init-script tools/first-town-preview.init.gradle}; photographs in
  * {@code build/first-town-preview/screenshots/}.
@@ -79,9 +79,12 @@ public final class FirstTownPreview {
             BEAM = {4, 18, 30, 40, 46, 54, 62, 72, 80, 88, 96, 104, 107, 109, 112, 116, 124, 134, 146, 153, 160, 172, 190, 198, 203, 207, 212, 220, 230, 250};
     /** Ticks into Noonday's locked hall, and into its iron door and the title, that are photographed. */
     private static final int[] HALL = {4, 30, 54, 80, 104, 116, 136, 168, 196, 204, 216, 228, 240, 258, 272, 282, 300, 330, 370, 410, 450, 470, 500, 514, 522, 534, 546, 556, 566, 578},
-            DOOR = {4, 24, 44, 54, 74, 94, 112, 128, 134, 140, 146, 160, 180, 192, 214, 236, 252, 262, 270, 278, 288, 298, 306, 318, 330, 344, 358, 372, 384, 402, 424, 444, 464, 486, 500, 512, 530, 566, 600, 612, 650, 700, 730, 780,
-                    808, 816, 822, 828, 836, 848, 872, 890, 898, 904, 914, 930, 946, 960, 972, 986, 996, 1006, 1014, 1018, 1022, 1030, 1042, 1060, 1078, 1096, 1116, 1126, 1138, 1146, 1158, 1170, 1178, 1188, 1194, 1204, 1211, 1216,
-                    1221, 1224, 1228, 1234, 1242, 1254, 1268, 1284, 1296, 1316, 1340, 1352, 1370, 1386, 1398, 1424, 1454, 1490, 1516, 1526, 1546, 1560, 1580, 1610, 1650, 1700};
+            DOOR = {4, 44, 74, 112, 140, 180, 236, 262, 288, 318, 344, 372, 392, 410, 424, 450, 486, 498, 503, 506, 510, 514, 516, 518, 520, 522, 524, 527, 528, 529, 530, 531, 534, 538, 543, 550,
+                    557, 563, 572, 580, 588, 598, 605, 608, 616, 622, 626, 628, 630, 632, 634, 638, 644, 650, 660, 670, 674, 682, 690, 697, 701, 703, 705, 708, 712, 716, 722, 728, 732, 738, 746,
+                    756, 766, 772, 780, 790, 802, 816, 832, 843, 850, 862, 878, 890, 896, 912, 926, 940, 970, 1010, 1042, 1050, 1066, 1084, 1092, 1110, 1134, 1140, 1160, 1180, 1200, 1214, 1224,
+                    1234, 1254, 1278, 1288, 1302, 1314, 1318, 1322, 1326, 1330, 1334, 1338, 1342, 1347, 1350, 1352, 1358, 1362, 1366, 1372, 1374, 1380, 1384, 1388, 1392, 1400, 1408, 1413, 1416,
+                    1418, 1420, 1424, 1430, 1436, 1446, 1460, 1469, 1474, 1480, 1488, 1496, 1504, 1508, 1514, 1522, 1532, 1542, 1548, 1556, 1566, 1573, 1576, 1584, 1592, 1598, 1604, 1610, 1614,
+                    1620, 1628, 1636, 1646, 1662, 1680, 1692, 1700, 1716, 1730, 1736, 1744, 1754, 1766, 1776, 1800, 1824, 1846, 1866, 1886, 1910, 1932, 1980, 2020};
     /** Ticks into Lily being taken that are photographed. */
     private static final int[] COLD = {6, 20, 34, 44, 50, 66, 84, 100, 106, 116, 124, 130, 146, 160, 168, 196, 226, 252, 258, 272, 290, 312, 332, 337, 346, 352, 358, 364, 372, 382, 392, 398, 401, 405, 412, 424, 440, 458, 466, 476, 490, 500, 512, 521};
     private static String pending;
@@ -150,6 +153,8 @@ public final class FirstTownPreview {
         if (wants("guards")) guards();
         if (wants("ship")) ship();
         if (wants("noonday")) noonday();
+        if (wants("door")) door();
+        if (wants("home")) home();
         if (wants("town")) {
             shot("b-town-1-air", 260, w -> town(w, 70, 70, 60), w -> town(w, 0, 0, -6));
             shot("b-town-2-above", 60, w -> town(w, 1, 150, 0), w -> town(w, 0, 0, 0));
@@ -855,6 +860,91 @@ public final class FirstTownPreview {
     }
     private static Function<ServerLevel, Vec3> noon(double x, double y, double z) { return w -> NoonStage.at(w, x, y, z); }
     /** Noonday as the story has it: the keep-out, the locked hall, the run in the dark, the iron door, the title, and the empty dome. */
+    /** Only its iron door, all three of them up there at once: {@code -Ponly=door}. */
+    private static void door() {
+        landed();
+        step(p -> {
+            FRIENDS.clear();
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 1_000_000, 4, false, false, false));
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SATURATION, 1_000_000, 0, false, false, false));
+            p.getServer().setDifficulty(Difficulty.PEACEFUL, true);
+            ShipStage.power(p, com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT);
+            friend(p, "Robin", p.position(), net.minecraft.world.item.Items.LEATHER_CHESTPLATE);
+            friend(p, "Ash", p.position(), net.minecraft.world.item.Items.IRON_CHESTPLATE);
+            ShipStage.power(FRIENDS.get(0), com.jayptucker.heroesevolved.newpower.NewPowers.AURORA);
+            ShipStage.power(FRIENDS.get(1), com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN);
+            FRIENDS.forEach(q -> q.tickCount = 100);
+            NoonStage.start(p);
+            NoonStage.run(p);
+            NoonStage.outside(p, 20.5, -40);
+            return true;
+        });
+        SCRIPT.add(200);
+        step(NoonStage::loaded);
+        ironDoor();
+    }
+    private static void ironDoor() {
+        // The door.
+        step(p -> { NoonStage.door(FRIENDS.get(0), 1); NoonStage.door(FRIENDS.get(1), 2); NoonStage.door(p, 0); return true; });
+        look(true);
+        step(p -> NoonStage.doorPlays());
+        step(p -> { NoonStage.aims(FRIENDS.get(1)); return !NoonStage.doorPlays(); });
+        SCRIPT.add(20);
+        SCRIPT.add(new Shot("y-after-01-scarf"));
+        // The day of the flare, once the title has gone and they have had a moment.
+        SCRIPT.add(110);
+        SCRIPT.add(new Shot("y-after-01b-the-day"));
+        step(p -> { NoonStage.after(p); return true; });
+        look(false);
+        see("y-after-02-the-door", 20, noon(8.8, 34.8, 57.6), noon(14, 34.6, 54));
+        see("y-after-03-from-the-sky", 20, noon(46, 46, 60), noon(18, 36, 54));
+        see("y-after-04-from-the-yard", 20, noon(34, 20, 90), noon(18, 37, 54));
+        see("y-after-05-from-afar", 40, noon(-46, 40, -46), noon(20, 26, 40));
+    }
+
+    /** The Director, in his own yard: he comes out, what his mirrors are lit by, what he does, somebody carried out, and his end. */
+    private static void yard() {
+        time(4000);
+        step(p -> { NoonStage.yard(p, 20.5, 6.5); NoonStage.yard(FRIENDS.get(0), 17.6, 7.4); NoonStage.yard(FRIENDS.get(1), 23.6, 7.4); return true; });
+        look(true);
+        step(p -> NoonStage.fights());
+        SCRIPT.add(44);
+        SCRIPT.add(new Shot("v-yard-01-he-comes-out"));
+        look(false);
+        see("v-yard-02-from-the-gate", 20, noon(20.5, 21, -3), noon(20.5, 19, 20));
+        step(p -> NoonStage.fighting());
+        step(p -> { NoonStage.hold(p); return true; });
+        look(true);
+        SCRIPT.add(30);
+        SCRIPT.add(new Shot("v-yard-03-his-bar"));
+        page(1, "v-yard-04-journal");
+        look(false);
+        see("v-yard-05-lit-by-the-tower", 16, noon(38, 27, -6), noon(17, 24, 24));
+        see("v-yard-06-a-mirror", 10, noon(14, 19.4, 3), noon(8, 18.4, 12));
+        see("v-yard-07-from-the-side", 10, noon(33, 20, 12), noon(18, 18.4, 13));
+        step(p -> { NoonStage.cast(com.jayptucker.heroesevolved.turning.NoonMoves.Move.LINE); return true; });
+        for (int i = 0; i < 5; i++) { SCRIPT.add(6); SCRIPT.add(new Shot("v-yard-08-the-line-" + i)); }
+        step(p -> { NoonStage.next(p); return true; });
+        SCRIPT.add(16);
+        SCRIPT.add(new Shot("v-yard-09-more-mirrors"));
+        SCRIPT.add(60);
+        see("v-yard-10-phase-two", 10, noon(33, 24, -2), noon(18, 18.4, 14));
+        look(true);
+        step(p -> { NoonStage.hold(p); NoonStage.down(p); return true; });
+        SCRIPT.add(20);
+        SCRIPT.add(new Shot("v-yard-11-carried-out"));
+        step(p -> { NoonStage.next(p); return true; });
+        SCRIPT.add(60);
+        step(p -> { NoonStage.next(p); return true; });
+        look(false);
+        see("v-yard-12-beaten", 30, noon(26, 19.4, 8), noon(20.5, 18, 14));
+        step(p -> !NoonStage.fights());
+        look(true);
+        SCRIPT.add(20);
+        SCRIPT.add(new Shot("v-yard-13-the-way-in"));
+        step(p -> { NoonStage.won(p); return true; });
+    }
+
     private static void noonday() {
         landed();
         step(p -> {
@@ -889,6 +979,7 @@ public final class FirstTownPreview {
             return true;
         });
         SCRIPT.add(10);
+        yard();
         // In at the iron, all three.
         step(p -> {
             NoonStage.put(p, 25.5, 8, 28.6, 25.5, 9, 26.5);
@@ -937,20 +1028,11 @@ public final class FirstTownPreview {
         see("w-run-10-door-from-balcony", 20, noon(8.8, 35.4, 57.5), noon(16, 34.4, 53.4));
         see("w-run-11-the-room", 20, noon(14.8, 37.4, 58.2), noon(20, 35.4, 53));
         step(p -> { p.getServer().setDifficulty(Difficulty.PEACEFUL, true); NoonStage.report(p); return true; });
-        // The door.
-        step(p -> { NoonStage.door(FRIENDS.get(0), 1); NoonStage.door(FRIENDS.get(1), 2); NoonStage.door(p, 0); return true; });
-        look(true);
-        step(p -> NoonStage.doorPlays());
-        step(p -> !NoonStage.doorPlays());
-        SCRIPT.add(20);
-        SCRIPT.add(new Shot("y-after-01-scarf"));
-        step(p -> { NoonStage.after(p); return true; });
-        look(false);
-        see("y-after-02-the-door", 20, noon(8.8, 34.8, 57.6), noon(14, 34.6, 54));
-        see("y-after-03-from-the-sky", 20, noon(46, 46, 60), noon(18, 36, 54));
-        see("y-after-04-from-the-yard", 20, noon(34, 20, 90), noon(18, 37, 54));
-        see("y-after-05-from-afar", 40, noon(-46, 40, -46), noon(20, 26, 40));
-        // Home, to nobody.
+        ironDoor();
+        home();
+    }
+    /** Home, to nobody: the note on his door, and Peter, with Guynorman's notebook. ({@code -Ponly=door,home}.) */
+    private static void home() {
         time(18000);
         step(p -> { FRIENDS.forEach(q -> q.discard()); FRIENDS.clear(); Vec3 at = lab(p.serverLevel(), 10, 1, -9); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); return true; });
         SCRIPT.add(200);
@@ -978,7 +1060,21 @@ public final class FirstTownPreview {
         SCRIPT.add(new Shot("z-home-06-tell-me"));
         until("I said I'd take care", 50);
         SCRIPT.add(new Shot("z-home-07-i-said"));
-        step(p -> { for (int i = 0; i < 20 && !ShipStage.say(p, "Goodbye"); i++); p.setGameMode(GameType.SPECTATOR); return true; });
+        until("Twenty years", 50);
+        SCRIPT.add(new Shot("z-home-08-no-downstairs"));
+        until("I've been over his floor", 60);
+        SCRIPT.add(new Shot("z-home-09-you-keep-it"));
+        step(p -> { for (int i = 0; i < 20 && !ShipStage.say(p, "Goodbye"); i++); return true; });
+        for (int page : new int[] {1, 3, 7}) {
+            step(p -> { Minecraft.getInstance().execute(() -> {
+                var book = new net.minecraft.client.gui.screens.inventory.BookViewScreen(net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess.fromItem(com.jayptucker.heroesevolved.reborn.Notebook.book()));
+                Minecraft.getInstance().setScreen(book);
+                book.setPage(page);
+            }); return true; });
+            SCRIPT.add(8);
+            SCRIPT.add(new Shot("z-home-10-notebook-" + page));
+        }
+        step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(null)); p.setGameMode(GameType.SPECTATOR); return true; });
     }
     private static final List<ServerPlayer> FRIENDS = new ArrayList<>();
     private static void friend(ServerPlayer p, String name, Vec3 at, net.minecraft.world.item.Item worn) {

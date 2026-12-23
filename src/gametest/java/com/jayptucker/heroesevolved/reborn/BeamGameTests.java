@@ -155,6 +155,7 @@ public final class BeamGameTests {
             RebornData data = s.data;
             for (ServerPlayer p : s.both()) { NewWorldTestHelp.land(p, s.town.plan.bell().offset(500, 0, 0)); if (!s.world.players().contains(p)) s.world.addNewPlayer(p); }
             server.overworld().setDayTime(40 * Days.DAY + 12_600);
+            com.jayptucker.heroesevolved.nights.Nights.first(server, false);
             data.beat = Beat.LOW;
             Girders.fell(server, 0);
             h.assertTrue(RadioCalls.day(server) == 0, "That night");
@@ -176,11 +177,14 @@ public final class BeamGameTests {
             h.assertTrue(Reborn.at(server, Beat.VISITED) && Reborn.lead(s.left).contains("Peter"), "There is something to tell him");
             data.flag(Reborn.TOLD_PETER, true);
             h.assertTrue(Reborn.lead(s.left).contains("Peter has gone up to the lab"), "and once he knows, he is at the lab");
+            // The world was shut in the middle of that night, and nobody ever told the story that it was over.
             Reborn.set(server, Beat.SHOP);
             data.flag(Reborn.VISITED, false);
+            RadioCalls.look(server);
+            h.assertTrue(Reborn.at(server, Beat.VISITED) && data.flag(Reborn.VISITED), "The morning after, it is behind them all the same: " + Reborn.beat(server));
             s.day(server, 4, 2_000);
             RadioCalls.look(server);
-            h.assertTrue(Reborn.at(server, Beat.SHOP), "On the fourth he waits while somebody has never been to the town: " + Reborn.missing(server));
+            h.assertTrue(Reborn.at(server, Beat.VISITED), "On the fourth he waits while somebody has never been to the town: " + Reborn.missing(server));
             for (ServerPlayer p : s.both()) s.town.arrive(p.getUUID());
             RadioCalls.look(server);
             h.assertTrue(Reborn.at(server, Beat.CALL), "and once they are all there he calls: " + Reborn.beat(server) + ", " + Reborn.missing(server));
@@ -283,6 +287,26 @@ public final class BeamGameTests {
         } catch (RuntimeException | Error broken) { s.close(); EndBattleGameTests.clean(h); throw broken; }
         s.play(h, List.of(
                 () -> { h.assertTrue(!BarnNight.due(s.server), "Not before dark"); s.server.overworld().setDayTime(30 * Days.DAY + 13_400); return true; },
+                // Everybody is gone in the middle of what he says: it hasn't been said, and he comes again.
+                () -> {
+                    if (Dialogue.of(s.left) == null) { s.keep(BarnNight.middle(barn)); return false; }
+                    for (ServerPlayer p : s.both()) p.moveTo(barn.lamp().getX(), barn.lamp().getY() + 1, barn.lamp().getZ());
+                    return true;
+                },
+                () -> !BarnNight.playing() || OldPeter.actor() == null,
+                () -> {
+                    h.assertTrue(Reborn.at(s.server, Beat.BARN), "Nobody heard him: " + Reborn.beat(s.server));
+                    for (BlockPos at : FirstTown.marked(s.world, "barn_lamp")) h.assertTrue(s.world.getBlockState(at).isAir(), "so his lamp isn't on the table: " + s.world.getBlockState(at));
+                    return true;
+                },
+                // And told something else by the console while he talks, the story stays where it was put.
+                () -> { if (Dialogue.of(s.left) == null) { s.keep(BarnNight.middle(barn)); return false; } RebornAdmin.to(s.server, Beat.PATCHED); return true; },
+                s.wait(8),
+                () -> {
+                    h.assertTrue(Reborn.at(s.server, Beat.PATCHED) && Dialogue.of(s.left) == null && Dialogue.of(s.right) == null && !BarnNight.playing(), "It is where the console put it: " + Reborn.beat(s.server));
+                    Reborn.set(s.server, Beat.BARN);
+                    return true;
+                },
                 () -> { s.keep(BarnNight.middle(barn)); return Reborn.at(s.server, Beat.LOW); },
                 () -> {
                     for (BlockPos at : FirstTown.marked(s.world, "barn_lamp")) h.assertTrue(s.world.getBlockState(at).is(Blocks.LANTERN), "His lamp stays on the table: " + s.world.getBlockState(at));
@@ -299,6 +323,121 @@ public final class BeamGameTests {
                     h.assertTrue(AwakeningService.dormantPower(s.left) != null, "It only stirred");
                     return true;
                 }));
+    }
+
+    /** At the kitchen table: however long they take over it he doesn't give up on them, and if nobody is left to hear it, it hasn't happened. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.kitchen", timeoutTicks = 12000)
+    public static void nobodyHasSatAtHisTableUntilItIsSaid(GameTestHelper h) {
+        Told s = new Told(h, true);
+        PictureHouse.Spot lab = TrackerScene.lab(s.world);
+        List<BlockPos> chairs = FirstTown.marked(s.world, "table_player");
+        try {
+            s.hold(lab.cell(7, 0, 20), 3);
+            for (int i = 0; i < 2; i++) s.into(s.both().get(i), chairs.get(i));
+            s.server.overworld().setDayTime(30 * Days.DAY + 3_000);
+            s.data.beat = Beat.TOWN;
+        } catch (RuntimeException | Error broken) { s.close(); EndBattleGameTests.clean(h); throw broken; }
+        Dialogue.Talk[] first = new Dialogue.Talk[1];
+        s.play(h, List.of(
+                () -> Neighbour.guynorman() != null,
+                () -> { KitchenTable.call(s.server); return KitchenTable.playing(); },
+                () -> (first[0] = Dialogue.of(s.left)) != null,
+                () -> { KitchenTable.called -= 20 * 60 * 9; return true; },
+                s.wait(12),
+                () -> {
+                    h.assertTrue(Dialogue.of(s.left) == first[0] && KitchenTable.playing(), "Nine minutes at the table, and he is still talking to them");
+                    for (ServerPlayer p : s.both()) p.moveTo(lab.at(7, 1, 90).x, p.getY(), lab.at(7, 1, 90).z);
+                    return true;
+                },
+                () -> !KitchenTable.playing(),
+                () -> {
+                    h.assertTrue(Reborn.at(s.server, Beat.TOWN) && !s.data.did(Deed.TABLE, s.left.getUUID()), "Nobody heard it: " + Reborn.beat(s.server));
+                    for (int i = 0; i < 2; i++) { Vec3 at = Vec3.atBottomCenterOf(chairs.get(i)); s.both().get(i).moveTo(at.x, at.y, at.z); }
+                    KitchenTable.call(s.server);
+                    return true;
+                },
+                () -> Reborn.at(s.server, Beat.PATCHED),
+                () -> { h.assertTrue(s.data.did(Deed.TABLE, s.left.getUUID()) && !KitchenTable.playing(), "Told again, it is told"); return true; }));
+    }
+
+    /** One scene's question is taken back when another begins to ask, and a yes to the first brings nobody to the second. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.asked", timeoutTicks = 1200)
+    public static void aYesIsForTheSceneThatAsked(GameTestHelper h) {
+        try (Told s = new Told(h, true)) {
+            BlockPos bell = s.town.plan.bell();
+            Vec3 at = Vec3.atBottomCenterOf(bell.offset(300, 0, 0));
+            NewWorldTestHelp.land(s.left, BlockPos.containing(at));
+            NewWorldTestHelp.land(s.right, bell.offset(600, 0, 0));
+            for (ServerPlayer p : s.both()) if (!s.world.players().contains(p)) s.world.addNewPlayer(p);
+            s.left.setPos(at);
+            Vec3 far = s.right.position();
+            java.util.function.Function<String, Boolean> ask = id -> Gathering.here(s.world, id, at, 9, List.of(BlockPos.containing(at)), net.minecraft.network.chat.Component.literal("Somebody"), 100, "Are you coming?");
+            h.assertTrue(!ask.apply("one"), "One of them is far off");
+            Dialogue.Talk first = Dialogue.of(s.right);
+            h.assertTrue(first != null && Dialogue.of(s.left) == null, "and is asked");
+            h.assertTrue(!ask.apply("two") && first.over() && Dialogue.of(s.right) != null && Dialogue.of(s.right) != first, "The next scene asks for itself, and the first question is gone");
+            Dialogue.choose(s.right, 0);
+            h.assertTrue(!ask.apply("three") && s.right.position().distanceTo(far) < 1, "Yes to one isn't yes to another: " + s.right.position());
+            Dialogue.choose(s.right, 0);
+            ask.apply("three");
+            h.assertTrue(s.right.position().distanceTo(at) < 2 && ask.apply("three"), "Yes to this one is: " + s.right.position());
+            Gathering.stop();
+        } finally { EndBattleGameTests.clean(h); }
+        h.succeed();
+    }
+
+    /** What is called off in the street under the picture house is put back, and the ground held for the run is let go. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.calledoff", timeoutTicks = 12000)
+    public static void whatIsCalledOffInTheStreetIsPutBack(GameTestHelper h) {
+        Told s = new Told(h, true);
+        PictureHouse.Spot spot = PictureHouse.spot(s.world);
+        Vec3 under = spot.at(GirdersGeometry.mark(1).x, GirdersGeometry.mark(1).y, GirdersGeometry.mark(1).z);
+        BlockPos load = spot.cell(8, 9, 1);
+        com.jayptucker.heroesevolved.cutscene.CutsceneSettings.set(com.jayptucker.heroesevolved.cutscene.Cutscene.GIRDERS, false);
+        Runnable[] barn = {() -> {}};
+        s.after = () -> { com.jayptucker.heroesevolved.cutscene.CutsceneSettings.set(com.jayptucker.heroesevolved.cutscene.Cutscene.GIRDERS, true); barn[0].run(); Girders.stop(); };
+        try {
+            s.hold(spot.cell(8, 0, 8), 4);
+            for (ServerPlayer p : s.both()) s.into(p, BlockPos.containing(under));
+            s.server.overworld().setDayTime(30 * Days.DAY + 3_000);
+        } catch (RuntimeException | Error broken) { s.close(); EndBattleGameTests.clean(h); throw broken; }
+        BooleanSupplier begins = () -> {
+            for (Tour.Stop stop : Tour.Stop.values()) Tour.done(s.server, stop);
+            Tour.rest(s.server);
+            for (ServerPlayer p : s.both()) p.moveTo(under.x, under.y, under.z);
+            Lily.lend(StoryActorEntity.spawn(s.world, Role.LILY, spot.at(GirdersGeometry.STARTS.x, GirdersGeometry.STARTS.y, GirdersGeometry.STARTS.z), 0, "reborn_test"));
+            // (A world that was shut between the rope and the iron.)
+            PictureHouse.hang(s.world, false);
+            h.assertTrue(s.world.getBlockState(load).isAir(), "Nothing hangs there");
+            Girders.begin(s.world);
+            h.assertTrue(!s.world.getBlockState(load).isAir(), "It hangs there again before they are under it");
+            String said = Girders.skip(s.server);
+            h.assertTrue(PictureHouse.fallen(s.world) && Dialogue.of(s.left) != null && com.jayptucker.heroesevolved.village.VillageTickets.held("reborn:leaving:way"), "It is down, they are talking, and the way out is there: " + said);
+            return true;
+        };
+        s.play(h, List.of(
+                () -> PictureHouse.up(s.world),
+                () -> { Reborn.set(s.server, Beat.TOUR); return begins.getAsBoolean(); },
+                () -> { RebornAdmin.to(s.server, Beat.TOUR); return true; },
+                s.wait(8),
+                () -> {
+                    h.assertTrue(Reborn.at(s.server, Beat.TOUR) && s.data.stop == 0 && !Leaving.playing() && Dialogue.of(s.left) == null, "The console breaks it off, and nobody runs: " + Reborn.beat(s.server) + ", " + s.data.stop);
+                    h.assertTrue(!PictureHouse.fallen(s.world) && !s.world.getBlockState(load).isAir() && !com.jayptucker.heroesevolved.village.VillageTickets.held("reborn:leaving:way"), "The load hangs there, and nothing is held loaded");
+                    return begins.getAsBoolean();
+                },
+                // Everybody is gone in the middle of it.
+                () -> { for (ServerPlayer p : s.both()) p.moveTo(under.x + 60, under.y, under.z); return true; },
+                () -> !Girders.playing(),
+                () -> {
+                    h.assertTrue(Reborn.at(s.server, Beat.GIRDERS) && !Leaving.playing() && !com.jayptucker.heroesevolved.village.VillageTickets.held("reborn:leaving:way"), "They have only to get to the barn, and the ground is let go");
+                    // The story moved back by somebody who isn't near: the street follows as soon as it can.
+                    s.data.beat = Beat.PATCHED;
+                    return true;
+                },
+                () -> !PictureHouse.fallen(s.world),
+                () -> { h.assertTrue(!s.world.getBlockState(load).isAir(), "Hung again"); barn[0] = s.town.barnless(); s.data.beat = Beat.GIRDERS; return true; },
+                // A town whose land had no room for the barn, and nobody ran.
+                () -> Reborn.at(s.server, Beat.SHOP)));
     }
 
     /** At his table: broken off before it goes off, nothing has happened; then it does, in both of them at once, through his wall. */
@@ -367,6 +506,7 @@ public final class BeamGameTests {
         final FirstTownTestSupport town;
         final PeterTestSupport peter;
         final List<ChunkPos> held = new ArrayList<>();
+        Runnable after = () -> {};
         boolean closed;
 
         Told(GameTestHelper h, boolean peterFell) {
@@ -386,6 +526,7 @@ public final class BeamGameTests {
             for (ServerPlayer p : both()) { p.getInventory().clearContent(); Objectives.reset(p); }
         }
         List<ServerPlayer> both() { return List.of(left, right); }
+        BooleanSupplier wait(int ticks) { int[] left = {ticks}; return () -> left[0]-- <= 0; }
 
         void into(ServerPlayer p, BlockPos at) {
             NewWorldTestHelp.land(p, at);
@@ -436,6 +577,8 @@ public final class BeamGameTests {
         @Override public void close() {
             if (closed) return;
             closed = true;
+            after.run();
+            KitchenTable.stop();
             TrackerScene.stop();
             BarnNight.stop();
             held.forEach(c -> world.getChunkSource().removeRegionTicket(TicketType.FORCED, c, 2, c));
