@@ -310,6 +310,7 @@ def relay(g, left=False):
     g.box(mx, 0, mz, mx, 28, mz, DARK)     # the riser that carries the cables, and the ladder up it
     for y in range(1, 29):
         g.put(mx, y, mz - 1, 'ladder[facing=north]')
+    g.put(mx, 1, mz, 'heroesevolved:mast_socket')      # where it is plugged in (turning/MastSocket): three sides of it are open
     for x in range(mx - 3, mx + 4):        # the deck
         for z in range(mz - 3, mz + 4):
             rim = abs(x - mx) == 3 or abs(z - mz) == 3

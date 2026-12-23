@@ -90,6 +90,8 @@ final class JadeClient {
                 com.jayptucker.heroesevolved.events.EclipseCalendarBlock.class));
         HeroesJadePlugin.guard("aerolite lift", () -> registration.registerBlockComponent(JadeProviders.AeroliteLift.INSTANCE,
                 com.jayptucker.heroesevolved.aerolite.AeroliteBlock.class));
+        HeroesJadePlugin.guard("mast", () -> registration.registerBlockComponent(JadeProviders.Mast.INSTANCE,
+                com.jayptucker.heroesevolved.turning.MastSocket.Block.class));
         HeroesJadePlugin.guard("frost icon", () -> registration.registerBlockIcon(FrostIcon.INSTANCE, FrostConstructBlock.class));
         HeroesJadePlugin.guard("lab progress", () -> registration.registerProgressClient(JadeProviders.LabProgress.INSTANCE));
     }

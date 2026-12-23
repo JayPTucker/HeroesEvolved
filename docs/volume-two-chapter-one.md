@@ -1026,8 +1026,9 @@ It gets a page of its own once Chapter One is being built. This is its shape.
    floor. (The draft has him wreck the dome in front of you and the floor crack open that same night. Now there are two visits.)
 3. **He experimented with powers.** He took the shard of Hiro's sword that he cut out of the Space-Time user in Chapter One, and samples of
    blood, and tried to give himself powers. **He turned himself into some sort of monster.** (The draft had him only put the shard into himself.)
-4. **The relay masts need Forge Energy** as well as the players' powers: each has somewhere to plug in a cable or a generator
-   ([todo.md](todo.md)).
+4. **The relay masts need Forge Energy** as well as the players' powers: each has somewhere to plug in a cable or a generator.
+   **Built** ([the-director.md](the-director.md#the-masts)): 400,000 FE first, then powers. The number, the crank for a world with no
+   tech mod, and Guynorman's lines about it are Claude's.
 
 5. **The Director is fought in Chapter One,** to get into Noonday, before anybody finds Lily.
 6. **The flare's own ending stays as it is for now:** the masts, the ring and the push. *"Fighting Guynorman might be the fight in that one."* Likely, then, that the
@@ -1152,7 +1153,7 @@ built on December 22, 2026.
 | 8 | **Fallen light** (built December 23, 2026)**:** glowing monsters, the pieces, what they do, and defences for the powers your group lost | Large | 3 and 7 |
 | 9 | **The ship** (built December 23, 2026)**:** shut until the tracker, Tomas, the cryopod room and Lily being taken, the beam in the fight, getting people out, their way home, the pass | Large | 4 |
 | 10 | **The ending** (built December 23, 2026)**:** the locked hall, the run, the reactor room and its door, the two cutscenes, the title, two and a half weeks | Large | 9 |
-| 11 | **The land:** Terralith (decided, December 23), only in the new world, with towns, relay stations and Noonday standing in its biomes. It reaches the new world by itself already (148 biomes instead of 53), and it changes the old world's unexplored land too. It needs Lithostitched 1.7.7 or newer. Our `has_town`, `has_relay_station` and `has_noonday` lists name only vanilla's biomes, so that is most of the work | Medium | The end of this chapter |
+| 11 | **The land:** Terralith (decided, December 23), only in the new world, with towns, relay stations and Noonday standing in its biomes. It reaches the new world by itself already (148 biomes instead of 53), and it changes the old world's unexplored land too. It needs Lithostitched 1.7.7 or newer. Our `has_town`, `has_relay_station` and `has_noonday` lists name only vanilla's biomes, so that is most of the work. Its license (Stardust Labs, read December 23): a modpack may hold it unchanged, with credit and a link; nothing of it may be copied into our mod; naming its biomes in our own lists and adding our structures to them is allowed | Medium | The end of this chapter |
 | 12 | **Play it through** with four people, then set the numbers | Medium | All |
 
 **The admin menu** is reorganised as a job of its own ([admin-menu-plan.md](admin-menu-plan.md)), once the End fights and step 1 are in. Until
