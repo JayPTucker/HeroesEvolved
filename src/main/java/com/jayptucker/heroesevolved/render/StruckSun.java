@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.material.FogType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -77,9 +78,13 @@ public final class StruckSun {
         }
     }
 
-    /** Whether it is in the sky now in vanilla's sun's place (without a pack: a pack draws a sun of its own). */
+    /**
+     * Whether it is in the sky now in vanilla's sun's place (without a pack: a pack draws a sun of its own). Not from under
+     * water, where only vanilla's shows.
+     */
     public static boolean standsAlone() {
-        return !broken && shader != null && !EffectShaders.pack() && FlareClient.shown(0) >= 0;
+        return !broken && shader != null && !EffectShaders.pack() && FlareClient.shown(0) >= 0
+                && Minecraft.getInstance().gameRenderer.getMainCamera().getFluidInCamera() == FogType.NONE;
     }
 
     /**

@@ -182,6 +182,10 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   for light, not for a picture of it, which washes gold out to lemon: raise them to a power (`DEEPEN`, 1.4) in the picture.
 - **Vanilla's own sun is still there behind ours without a pack,** its soft square glow showing as a grid round a drawing
   that fades out. `mixin/StruckSunMixin` leaves it out while ours stands alone (`StruckSun.standsAlone`).
+- **Never put a choice inside a sum: `x * (a < b ? c : d)`.** Veil (it comes inside Sable) reads every core shader and writes it
+  out again without the brackets round the choice, so it becomes `x * a < b ? c : d`: a compile error with vectors, and a wrong
+  number with none said for plain floats. Give the choice a line of its own (December 23, 2026: "operands to relational
+  operators must be scalar and numeric", reproduced with Veil 4.3.2's own `glsl-processor`).
 - **Per-pixel shapes still show their polygons in four places:** a strip that turns to the camera folds into bare triangles
   where it runs along the view (`Radiance.ribbon` fades it there); a glow that meets the ground is cut in a line
   (`clear_of` fades it by depth); a closed ring shows a seam unless its ends overlap and cross-fade (`Look.lap`); and a

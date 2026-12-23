@@ -84,8 +84,11 @@ void main() {
     vec3 gold = mix(vec3(1.0, 0.56, 0.16), vec3(1.0, 0.84, 0.50), heat), deep = mix(vec3(1.0, 0.44, 0.12), vec3(1.0, 0.72, 0.36), heat);
 
     // ---- its light: close and bright at the edge, then streaming away, square near a square sun and rounding as it goes
+    // (A choice is never put straight into a sum here: Veil, which other mods bring, writes shaders out again without the
+    // brackets round one, and they stop compiling.)
+    float narrow = ball ? 1.0 : 0.88;
     float far = ball ? d : mix(d, pow(pow(abs(p.x), 4.0) + pow(abs(p.y), 4.0), 0.25), band(1.0, 1.7, d));
-    far = mix(far, length(p) * (ball ? 1.0 : 0.88), band(1.2, 3.4, d));
+    far = mix(far, length(p) * narrow, band(1.2, 3.4, d));
     // Where the hole runs out over the sun's edge, that much of the sun is missing, and its light starts from there.
     vec2 away_ = normalize(w);
     float beyond = dot(p - w, away_), aside = dot(p - w, vec2(-away_.y, away_.x)) / max(hole, 1e-3);
@@ -131,7 +134,8 @@ void main() {
     // How broken it is here: wholly at the hole's edge, less with distance, farther as the cracks run on.
     float broken = open * smoothstep(hole + 0.30 + 1.45 * ran, hole - 0.05, away + 0.34 * (cloud(p * 0.21 + 0.4) - 0.5));
     float gone = crust.z;
-    float edge = 1.0 - smoothstep(1.0 - 1.4 * px, 1.0 + 0.2 * px, d + (ball ? 0.006 * (cloud(vec2(turn * 6.0, t * 0.01)) - 0.5) : 0.0));
+    float rough = ball ? 0.006 * (cloud(vec2(turn * 6.0, t * 0.01)) - 0.5) : 0.0;
+    float edge = 1.0 - smoothstep(1.0 - 1.4 * px, 1.0 + 0.2 * px, d + rough);
 
     edge *= 1.0 - gone * smoothstep(0.0, 0.03, crust.w) * smoothstep(-0.5, 0.5, bitten / (0.035 + px));
 
@@ -208,7 +212,7 @@ void main() {
             vec2 q = p - (w + vec2(cos(a), sin(a)) * out_);
             float near = length(q);
             if (near > size * 5.0) continue;
-            float s = t * (0.05 + 0.10 * hash(n + 13.0)) * (hash(n + 17.0) > 0.5 ? 1.0 : -1.0) + n * 1.7;
+            float way = hash(n + 17.0) > 0.5 ? 1.0 : -1.0, s = t * (0.05 + 0.10 * hash(n + 13.0)) * way + n * 1.7;
             vec2 r = vec2(q.x * cos(s) + q.y * sin(s), q.y * cos(s) - q.x * sin(s)) / size;
             // A square sun sheds blocks, a round one splinters.
             float shape = ball ? max(max(abs(r.x) * 1.15 + 0.35 * r.y, -r.y * 1.1), abs(r.x * 0.6 + r.y) * 0.95) : max(abs(r.x), abs(r.y));
