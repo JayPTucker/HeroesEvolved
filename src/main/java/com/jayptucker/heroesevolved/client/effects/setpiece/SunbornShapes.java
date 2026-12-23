@@ -385,4 +385,30 @@ final class SunbornShapes {
         for (int i = 0; i <= n; i++) { big[i] = w[i] * .45F; al[i] = .2F * k * fade[i]; }
         c.ribbon(spine, big, CORE, al);
     }
+
+    /**
+     * Currents of sun round a lit body: from under the feet they swing out, wind up round it and close over the crown, on
+     * its own axis, so they lie down when it does. Each is seen only where its light runs, or they'd read as a cage.
+     */
+    static void currents(Canvas c, Vec3 feet, Vec3 crown, float out, float[] tint, float alpha, int count) {
+        if (!c.soft() || alpha <= .01F || feet.distanceToSqr(c.camera()) > 64 * 64) return;
+        Vec3 along = crown.subtract(feet);
+        Vec3[] b = across(along);
+        float t = clock(c);
+        int n = 26;
+        for (int k = 0; k < count; k++) {
+            Vec3[] path = new Vec3[n + 1];
+            float[] w = new float[n + 1], a = new float[n + 1];
+            float wide = out * (k % 3 == 0 ? 1 : k % 3 == 1 ? .8F : .62F), az = (k + .55F * hash(83, k)) * TWO_PI / count + t * .025F, speed = .036F + .012F * hash(84, k);
+            for (int i = 0; i <= n; i++) {
+                float s = i / (float) n, turn = s * PI, off = .1F + wide * (float) Math.pow(Math.max(0, sin(turn)), 1.4);
+                path[i] = AuroraShapes.on(feet.add(along.scale(-.06 + 1.18 * (.5 - .5 * cos(turn)))), b, az + s * 2.2F, off);
+                // A bright bead climbing with a long tail under it.
+                float run = Mth.positiveModulo(t * speed + hash(85, k) - s * .9F, 1), light = (1 - run) * (1 - run) * smooth(0, .06F, run);
+                w[i] = .05F + .055F * light;
+                a[i] = alpha * smooth(0, .14F, s) * (1 - smooth(.86F, 1, s)) * (.06F + .94F * light);
+            }
+            Radiance.plasma(c, path, w, a, tint, .35F, .55F, k * .29F);
+        }
+    }
 }

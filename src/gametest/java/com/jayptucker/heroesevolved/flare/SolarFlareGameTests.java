@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.grid.GridDisruption;
 import com.jayptucker.heroesevolved.grid.TestMachines;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.hazard.SuitItems;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
@@ -125,8 +126,9 @@ public final class SolarFlareGameTests {
         long dayWas = level.getDayTime();
         FakePlayer open = player(h, "fl-open", new BlockPos(2, 2, 2)), shaded = player(h, "fl-shade", new BlockPos(6, 2, 2)),
                 suited = player(h, "fl-suit", new BlockPos(2, 2, 6));
-        // A roof over (6, 2, 2); sky light under it settles a tick or two after it is placed.
+        // A roof over (6, 2, 2).
         for (int x = 5; x <= 7; x++) for (int z = 1; z <= 3; z++) level.setBlock(h.absolutePos(new BlockPos(x, 5, z)), Blocks.STONE.defaultBlockState(), 3);
+        LoadedGround.lit(h, h.absolutePos(new BlockPos(5, 5, 1)), h.absolutePos(new BlockPos(7, 5, 1)), h.absolutePos(new BlockPos(5, 5, 3)), h.absolutePos(new BlockPos(7, 5, 3)));
         SolarFlare.clear(server);
         level.setDayTime(6000);
         level.updateSkyBrightness();

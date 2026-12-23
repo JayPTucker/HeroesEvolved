@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.shade;
 
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewHero;
@@ -426,6 +427,7 @@ public final class ShadeGameTests {
         BlockPos lamp = new BlockPos(6, 3, 8), at = h.absolutePos(lamp);
         h.setBlock(lamp, Blocks.GLOWSTONE);
         hero.after(10, () -> {
+            LoadedGround.lit(h, at);
             hero.ok(level.getBrightness(LightLayer.BLOCK, at.below()) == 14, "Fixture: it burns: " + level.getBrightness(LightLayer.BLOCK, at.below()));
             hero.look(at.getCenter());
             tap(hero, LIGHTS);
@@ -433,13 +435,17 @@ public final class ShadeGameTests {
         hero.after(34, () -> {
             hero.ok(Lights.covered(level, at), "A hand is over it");
             hero.ok(level.getBlockState(at).is(Blocks.GLOWSTONE), "The block is as it was");
+            LoadedGround.lit(h, at);
             hero.ok(level.getBrightness(LightLayer.BLOCK, at.below()) == 0, "It gives no light: " + level.getBrightness(LightLayer.BLOCK, at.below()));
             hero.ok(Lights.made(level, at.below()), "No monster appears in a dark they made");
             CompoundTag kept = Lights.Store.of(level).save(new CompoundTag(), level.registryAccess());
             hero.ok(!kept.isEmpty(), "It is kept with the world, so a stopped server opens it again");
             Lights.open(level, at);
         });
-        hero.finish(60, () -> hero.ok(level.getBrightness(LightLayer.BLOCK, at.below()) == 14 && !Lights.made(level, at.below()), "Opened, it burns as before"));
+        hero.finish(60, () -> {
+            LoadedGround.lit(h, at);
+            hero.ok(level.getBrightness(LightLayer.BLOCK, at.below()) == 14 && !Lights.made(level, at.below()), "Opened, it burns as before");
+        });
     }
 
     /** Held, the dusk is drawn in: noon goes dim round them, every light near is covered, and both come back. */
@@ -478,6 +484,7 @@ public final class ShadeGameTests {
         hero.after(12, () -> { hero.ready(); hero.look(spot); tap(hero, LIGHTS); hero.ok(LightsOut.carrying(hero.p) == 0, "Set down"); });
         hero.finish(40, () -> {
             Shadows.clear();
+            LoadedGround.lit(h, BlockPos.containing(spot));
             hero.ok(level.getBrightness(LightLayer.BLOCK, BlockPos.containing(spot.add(0, .5, 0))) > 10, "It burns there: " + level.getBrightness(LightLayer.BLOCK, BlockPos.containing(spot.add(0, .5, 0))));
         });
     }

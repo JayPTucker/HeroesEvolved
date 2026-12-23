@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.helix;
 
 import com.jayptucker.heroesevolved.capture.CaptureGameTests;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity;
 import com.jayptucker.heroesevolved.hazard.SuitFabricatorMenu;
 import com.jayptucker.heroesevolved.hazard.SuitItems;
@@ -151,13 +152,14 @@ public final class EclipseArmourGameTests {
         h.assertTrue(EclipseArmour.charge(stand.getItemBySlot(EquipmentSlot.CHEST)) == EclipseArmour.PER_SECOND,
                 "Then the cuirass starts");
         level.setBlockAndUpdate(roof, Blocks.STONE.defaultBlockState());
-        // Sky light settles a few ticks after the roof goes on.
+        LoadedGround.lit(h, roof);
         h.runAfterDelay(10, () -> {
             try {
                 int before = EclipseArmour.charge(stand);
                 for (int s = 0; s < 5; s++) EclipseArmour.eclipse(level);
                 h.assertTrue(EclipseArmour.charge(stand) == before, "Under a roof it drinks nothing");
                 level.removeBlock(roof, false);
+                LoadedGround.lit(h, roof);
             } catch (RuntimeException e) { gone(watcher, stand); level.removeBlock(roof, false); throw e; }
             h.runAfterDelay(10, () -> {
                 try {
