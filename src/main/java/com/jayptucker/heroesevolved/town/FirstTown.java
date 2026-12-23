@@ -120,8 +120,8 @@ public final class FirstTown {
         }
     }
 
-    /** Which chunk of which world's generator the first town starts in, and its plan: read by the threads that make the world. */
-    private record Pin(ChunkGenerator generator, ChunkPos chunk, TownPlan plan) {}
+    /** Which chunk of which world's generator the first town starts in, its plan and its barn: read by the threads that make the world. */
+    private record Pin(ChunkGenerator generator, ChunkPos chunk, TownPlan plan, Barn.@Nullable Spot barn) {}
     private static volatile @Nullable Pin pin;
 
     /** The first town's plan, if it is what starts in {@code chunk} of {@code generator}'s world. */
@@ -130,9 +130,18 @@ public final class FirstTown {
         return p != null && p.generator == generator && p.chunk.equals(chunk) ? p.plan : null;
     }
 
+    /**
+     * Whether a pool of lava dug from {@code corner}, the first block of a chunk {@code generator} is planting, could reach the
+     * barn, its wheat or the way there: it starts anywhere in that chunk and is sixteen blocks wide. Asked from any thread.
+     */
+    static boolean barnBy(ChunkGenerator generator, BlockPos corner) {
+        Pin p = pin;
+        return p != null && p.generator == generator && p.barn != null && p.barn.near(corner.offset(15, 0, 15), 22);
+    }
+
     /** What is chosen in {@code world} is told to the threads that make it, and to what hides the rooms under the lab. */
     private static void publish(ServerLevel world, Data d) {
-        pin = d.plan == null || d.chunk == null ? null : new Pin(world.getChunkSource().getGenerator(), d.chunk, d.plan);
+        pin = d.plan == null || d.chunk == null ? null : new Pin(world.getChunkSource().getGenerator(), d.chunk, d.plan, d.barn);
         rooms = d.plan == null || d.found ? null : Downstairs.under(d.plan);
         Downstairs.hide(rooms);
     }

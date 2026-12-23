@@ -289,11 +289,11 @@ public final class Barn {
             BlockPos top = new BlockPos(x, path.get(c), z);
             if (world.getBlockState(top).is(Blocks.DIRT)) set(world, top, Blocks.GRASS_BLOCK.defaultBlockState());
         }
-        // Banked up where it drops more than a block from one column to the next.
+        // Banked up where it drops more than a block over two columns: a half step on every one of them running is a jump each.
         for (boolean more = true; more; ) {
             more = false;
             for (long c : List.copyOf(path.keySet())) {
-                int up = highest(path, c) - 1;
+                int up = highestNear(path, c) - 1;
                 if (path.get(c) >= up || laid.contains(c)) continue;
                 path.put(c, up);
                 more = true;
@@ -330,6 +330,13 @@ public final class Barn {
     private static int highest(java.util.Map<Long, Integer> path, long c) {
         int x = ChunkPos.getX(c), z = ChunkPos.getZ(c), top = Integer.MIN_VALUE + 1;
         for (Direction d : Direction.Plane.HORIZONTAL) top = Math.max(top, path.getOrDefault(ChunkPos.asLong(x + d.getStepX(), z + d.getStepZ()), Integer.MIN_VALUE + 1));
+        return top;
+    }
+
+    /** The highest ground within two steps of the column {@code c} of {@code path}. */
+    private static int highestNear(java.util.Map<Long, Integer> path, long c) {
+        int x = ChunkPos.getX(c), z = ChunkPos.getZ(c), top = highest(path, c);
+        for (Direction d : Direction.Plane.HORIZONTAL) top = Math.max(top, highest(path, ChunkPos.asLong(x + d.getStepX(), z + d.getStepZ())));
         return top;
     }
 

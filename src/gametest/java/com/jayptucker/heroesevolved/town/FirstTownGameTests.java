@@ -185,9 +185,12 @@ public final class FirstTownGameTests {
         TownGameTests.structures(world, true);
         try {
             FirstTown.forget(world);
-            FirstTown.Search search = FirstTown.Search.of(world, Set.of());
-            FirstTown.Found f = search.run(() -> false);
-            h.assertTrue(f != null && FirstTown.settle(world, f), "It is chosen, on ground nobody has made");
+            // Other tests of a full run have been in this world too: ground they made is passed over, as the game itself does (FirstTown.ready).
+            Set<ChunkPos> spoilt = new java.util.HashSet<>();
+            FirstTown.Found f;
+            do f = FirstTown.Search.of(world, Set.copyOf(spoilt)).run(() -> false);
+            while (f != null && !FirstTown.settle(world, f) && spoilt.add(f.chunk()) && spoilt.size() < 6);
+            h.assertTrue(f != null && FirstTown.plan(world) == f.plan(), "It is chosen, on ground nobody has made: passed over " + spoilt);
             TownPlan plan = FirstTown.plan(world);
             h.assertTrue(turning.home != null && turning.home.equals(Observatory.in(plan)), "His lab is his home");
             h.assertTrue(FirstTown.ready(world) && FirstTown.plan(world) == plan && !FirstTown.wanted(world), "and it is never chosen again");
@@ -331,6 +334,14 @@ public final class FirstTownGameTests {
                 if (up - seen.get(at) > .6 || seen.get(at) - up > 1.1) continue;
                 seen.put(to, up); next.add(to);
             }
+        }
+        if (!seen.containsKey(end)) for (int dx = -5; dx <= 5; dx++) {
+            StringBuilder row = new StringBuilder("FIRST TOWN barn step x " + (end.getX() + dx) + ":");
+            for (int dz = -5; dz <= 5; dz++) {
+                BlockPos c = end.offset(dx, 0, dz), top = BlockPos.containing(c.getX(), floor(world, c) - .01, c.getZ());
+                row.append(String.format(java.util.Locale.ROOT, " %s%.2f %s", seen.containsKey(c) ? "" : "!", floor(world, c), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(world.getBlockState(top).getBlock()).getPath()));
+            }
+            System.out.println(row);
         }
         h.assertTrue(seen.containsKey(end), "Everyone can run to it from the last lamp without a jump: stuck at " + stuck.toShortString() + ", " + (int) nearest + " blocks off it");
         System.out.println("FIRST TOWN barn at " + s.door().toShortString() + ", " + wheat + " wheat, " + (int) flat(s.lamp(), s.door()) + " past the lamp at " + s.lamp().toShortString());
