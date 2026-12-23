@@ -51,7 +51,7 @@ right? Their details are Claude's.
   reveal, the last cut (the Space-Time user runs him through, the blade bursts off the hilt into them, time cracks),
   the inrush that tears things from packs and sweeps everyone in, the black hole and the held players, no flare in the
   old world, and the admin controls ([the-living-seal.md](the-living-seal.md)). The
-  version is 1.7. Still to do for it: the user's edits to Sylar's draft lines (`endgame.heroesevolved.reveal.*`,
+  version is 2.0. Still to do for it: the user's edits to Sylar's draft lines (`endgame.heroesevolved.reveal.*`,
   `last_words.*`, `hole.line`; then run `EndBattleGameTests.hisLinesHaveTimeToBeRead`, which says when a longer line
   needs its beat in `EndGeometry` moved), its music, and its CHANGELOG entry.
 - **2.0 has begun** (December 21, 2026): the hole leads into the new world (no *To be Continued...* screen), with its
