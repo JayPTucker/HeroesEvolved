@@ -542,6 +542,70 @@ vec4 field() {
     return vec4(lit, clamp(dark + max(lit.g, lit.r) * 0.45, 0.0, 1.0)) * tint.a;
 }
 
+// The ground split open, with light in the dark below it: where something is about to come down. The floor is broken into
+// plates; at first only their seams glow at the edge of the place, and as it fills the seams run inward, open, and the
+// broken ground between them goes dark, so that a full one is a pit of light with plates over it. Once struck it cools:
+// the seams close to embers.
+// uv: half width, half height of its volume. how: how full (0 to 1; past 1 cooling, 2 cold), its shape (0 a circle; above,
+// half a lane's width in blocks; below, half a wedge's angle), whole part its inner edge in quarters of a block and the
+// rest its seed, which way it points (sixteen to a turn)
+vec4 rift() {
+    vec3 p, n;
+    if (!ground(p, n)) discard;
+    vec3 q = p - middle();
+    float high = abs(q.y) / tall(), size = wide() - 0.4;
+    if (high >= 1.0) discard;
+    float full = min(how.x, 1.0), cold = clamp(how.x - 1.0, 0.0, 1.0), hollow = floor(how.z) * 0.25, seed = fract(how.z) * 7.0, t = Clock * 0.004;
+    float a = how.w / 16.0 * 2.0 * PI;
+    vec2 d = vec2(cos(a), sin(a)), w = vec2(dot(q.xz, d), dot(q.xz, vec2(-d.y, d.x)));
+    // How far inside its edge this is, and how far along the way it opens (0 where it starts, 1 where it ends).
+    float inward, run, r = length(w);
+    if (how.y > 0.0) {
+        vec2 o = abs(w) - vec2(size, how.y) + 0.3;
+        inward = 0.3 - length(max(o, 0.0)) - min(max(o.x, o.y), 0.0);
+        run = clamp(w.x / size * 0.5 + 0.5, 0.0, 1.0);
+    } else {
+        inward = size - r;
+        if (hollow > 0.0) inward = min(inward, r - hollow);
+        if (how.y < 0.0) {
+            float off = abs(atan(w.y, w.x)) + how.y;
+            // Distance to its nearer straight side.
+            float side = off > 0.0 ? -r * sin(min(off, PI * 0.5)) : r * sin(min(-off, PI * 0.5));
+            inward = -how.y > 3.0 ? inward : min(inward, side);
+        }
+        run = clamp(r / size, 0.0, 1.0);
+        if (how.y == 0.0) run = 1.0 - run;
+    }
+    // Its edge is broken ground, not a drawn line.
+    float jag = (cloud(q.xz * 0.21 + seed) - 0.5) * 0.7;
+    float edge = inward + jag * min(0.6, size * 0.12);
+    if (edge < -0.35) discard;
+    // Plates the size of a stride: the lanes between granules are where it splits.
+    vec2 at = q.xz * 0.034 + seed + (vec2(cloud(q.xz * 0.09 + seed), cloud(q.xz * 0.09 + seed + 0.5)) - 0.5) * 0.05;
+    float cell = tex(at).r, small = tex(at * 2.3 + 0.31).r;
+    // It opens from its edge and along its way as it fills; the last fifth of it opens everywhere at once.
+    float open = smoothstep(run - 0.25, run + 0.10, full * 1.25) * 0.75 + 0.25 * smoothstep(0.75, 1.0, full);
+    float wide_ = mix(0.10, 0.52, open * open) * (1.0 - 0.75 * cold);
+    float seam = 1.0 - smoothstep(wide_ * 0.45, wide_, cell);
+    float hair = (1.0 - smoothstep(0.05, 0.22, small)) * open * (1.0 - cold);
+    float rim = exp(-abs(edge) * mix(5.5, 3.0, full)) * (0.55 + 0.9 * swell(q.xz * 0.05 + vec2(t * 3.0, seed)));
+    float inside = smoothstep(-0.10, 0.12, edge);
+    // The light is below: it comes up through the seams, brightest in their middles, and moves.
+    float depth_ = 1.0 - smoothstep(0.0, wide_ * 0.6 + 0.02, cell);
+    float stir = 0.55 + 0.9 * swell(q.xz * 0.07 + vec2(-t * 2.0, t * 5.0) + seed);
+    float beat = 1.0 + 0.30 * full * sin(Clock * mix(0.25, 0.95, full * full));
+    float energy = (seam * (0.35 + 1.5 * depth_) * stir * (0.30 + 1.6 * open) + hair * 0.30) * inside;
+    energy += rim * (0.55 + 0.85 * full) * (1.0 - cold) + inside * 0.05 * full;
+    // A wide one is mostly dark plates: the same light over a whole arena would only be white.
+    energy *= beat * mix(1.0, 0.45, cold) * (1.0 - cold * cold) * mix(0.88, 0.34, smoothstep(2.4, 9.0, size));
+    float up = 0.35 + 0.65 * max(0.0, n.y), fade = tint.a * smoothstep(1.0, 0.55, high);
+    vec3 colour = mix(tint.rgb, tint.rgb * vec3(1.05, 0.45, 0.55), cold);
+    // The plates themselves go dark as their light is let out: that, not the light, is what shows at noon and on pale end stone.
+    float dark = inside * (0.30 + 0.42 * open) * (0.55 + 0.45 * (1.0 - seam)) * (1.0 - 0.7 * cold) + exp(-abs(edge) * 2.2) * 0.30 * (1.0 - cold);
+    vec3 lit = expose(colour, energy * up * 1.45);
+    return vec4(lit * fade, clamp(max(dark * up, max(lit.r, max(lit.g, lit.b)) * 0.55), 0.0, 1.0) * fade);
+}
+
 // Polished iron in a field, with the aurora round it seen in its face. uv: along (0 to 1), round (turns).
 // how: how charged it is, how much daylight falls on it, seed, how hot
 vec4 iron() {
@@ -581,7 +645,8 @@ void main() {
     else if (Cloth == 13) c = drain();
     else if (Cloth == 14) c = veil();
     else if (Cloth == 15) c = field();
-    else c = iron();
+    else if (Cloth == 16) c = iron();
+    else c = rift();
     if (Flat == 0 && max(max(c.r, c.g), max(c.b, c.a)) < 0.002) discard;
     // Baked: light in the lower half, how much it covers in the upper (Radiance.bake).
     if (Flat == 1) c = Half == 0 ? vec4(c.rgb, 1.0) : vec4(0.0, 0.0, 0.0, c.a);

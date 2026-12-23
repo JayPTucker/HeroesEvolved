@@ -304,6 +304,16 @@ public final class AdminEvents {
                 "Start fight", "Advance phase", "Break its locks", "Ground it", "Finish Dragon", "Spew brood",
                 "Skip to the change", "Skip to Sylar's fight", "Finish Sylar", "Skip the last cut and his words", "Skip to the hole",
                 "Bring Peter and Claire"));
+        // Each of the Dragon's moves by itself, at the selected player (endgame/SealFight.OPERATOR).
+        out.add(entry("dragon_moves", "End: the Dragon's moves", true, near + " / each move is aimed at the selected player; cancel: ends the End fight",
+                com.jayptucker.heroesevolved.endgame.EndBattle.dragonStatus(), com.jayptucker.heroesevolved.endgame.EndBattle.dragonFights(), player,
+                "Rift Dive", "Breath run", "Starfall", "Chain harpoon", "Chain Sweep (phase 1)", "Bite", "Tail", "Wing buffet", "Scorch", "Rush", "Roar", "Leap",
+                "Undertow", "Snatch", "Maelstrom", "Gale", "The Unmaking"));
+        // Each of his moves by itself, at the selected player (endgame/InheritanceMoves).
+        out.add(entry("inheritance", "End: Sylar's moves", true, near + " / each move is aimed at the selected player; cancel: ends the End fight",
+                com.jayptucker.heroesevolved.endgame.EndBattle.sylarStatus(), com.jayptucker.heroesevolved.endgame.EndBattle.sylarFights(), player,
+                "Talons", "Flay", "Pounce", "Tail", "Scissors (phase 2)", "Rend", "By the throat", "Stolen Second", "Haul down", "Stoop (phase 2)",
+                "Breath (phase 2)", "Cocoon (phase 2)", "Towerfall (phase 2)", "All the Endings (phase 3)", "Catch (your arrows)", "Torn ground", "Siphon a charged suit", "Repeat his last string", "Break his guard"));
         // Sylar's black hole and cracked time (2.0 part one: endgame/hole/BlackHole, time/TimeCrack).
         out.add(entry("hole", "Black hole (2.0 part one)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Release and Take / the rest: the whole world / cancel: let everyone go and close it",
@@ -515,6 +525,8 @@ public final class AdminEvents {
         if (!entry.canStart()) return "This event cannot start now; select an online player or cancel its current run.";
         return switch (id) {
             case "wither" -> com.jayptucker.heroesevolved.wither.WitherArena.operatorStart(target,variant);
+            case "dragon_moves" -> com.jayptucker.heroesevolved.endgame.EndBattle.operatorDragon(target, variant);
+            case "inheritance" -> com.jayptucker.heroesevolved.endgame.EndBattle.operatorMove(target, variant);
             case "dragon" -> variant == END_ALLIES ? com.jayptucker.heroesevolved.story.companion.EndArrival.now(server)
                     : com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(target, variant);
             case "eclipse_armour" -> variant == 0 ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.fill(target)
@@ -846,7 +858,7 @@ public final class AdminEvents {
 
     public static String cancel(MinecraftServer server, ServerPlayer target, String id) {
         return switch (id) {
-            case "dragon" -> { boolean was = com.jayptucker.heroesevolved.endgame.EndBattle.active(); com.jayptucker.heroesevolved.endgame.EndBattle.reset(server, false);
+            case "dragon", "dragon_moves", "inheritance" -> { boolean was = com.jayptucker.heroesevolved.endgame.EndBattle.active(); com.jayptucker.heroesevolved.endgame.EndBattle.reset(server, false);
                 yield was ? "Cancelled the End attempt; temporary scenery is restored and fighters keep their belongings." : "No End fight was running; its saved stage was cleared."; }
             case "wither" -> {com.jayptucker.heroesevolved.wither.WitherArena.reset(server,false);yield "Cancelled the Wither attempt and source breach; fighters return home and keep their belongings.";}
             case "eclipse" -> EclipseService.end(server) ? "Cancelled the Eclipse." : "No Eclipse is active.";

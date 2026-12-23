@@ -129,12 +129,15 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
                 boolean right = rightFold > .01F, left = leftFold > .01F;
                 rightLeg.visible = rightPants.visible = !right;
                 leftLeg.visible = leftPants.visible = !left;
+                // A second of him made again (endgame/Inheritance's echo) is him, seen through.
+                if (echo) color = net.minecraft.util.FastColor.ARGB32.multiply(color, (int) (Dragonskin.ECHO * 255) << 24 | Dragonskin.ECHO_TINT);
                 super.renderToBuffer(pose, buffer, light, overlay, color);
                 rightLeg.visible = rightPants.visible = leftLeg.visible = leftPants.visible = true;
                 if (right) rightKnee.render(rightLeg, rightPants, rightFold, pose, buffer, light, overlay, color);
                 if (left) leftKnee.render(leftLeg, leftPants, leftFold, pose, buffer, light, overlay, color);
             }
         }, .45F);
+        addLayer(new Dragonskin(this));
         addLayer(new RenderLayer<SylarEntity,PlayerModel<SylarEntity>>(this){
             @Override public void render(PoseStack poses,MultiBufferSource buffers,int light,SylarEntity entity,float swing,float amount,float partial,float age,float yaw,float pitch){
                 if(!entity.inheritance()||EndClientState.view().stage()!=EndBattle.VICTORY)return;
@@ -175,17 +178,40 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
     /** The frame of his sword fighting being drawn (story/actor/SwordMotion), or null: worked out in {@link #render}, read by the model. */
     private static float[] sword;
 
-    /** A spin turns all of him, not just his waist. */
+    /** Whether what is being drawn is a second of him made again, not him. */
+    private static boolean echo;
+
+    /** His wings and the Dragon behind him are far bigger than he is: he is drawn whenever they might be seen. */
+    @Override public boolean shouldRender(SylarEntity entity, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        return entity.inheritance() && EndClientState.view().stage() == EndBattle.SYLAR || super.shouldRender(entity, frustum, x, y, z);
+    }
+    @Override protected RenderType getRenderType(SylarEntity entity, boolean visible, boolean translucent, boolean glowing) {
+        return visible && entity.again() ? RenderType.entityTranslucent(SKIN) : super.getRenderType(entity, visible, translucent, glowing);
+    }
+
+    /** A spin turns all of him, not just his waist; a dive lays him out along it, about his hips. */
     @Override protected void setupRotations(SylarEntity entity, PoseStack pose, float bob, float bodyYaw, float partial, float scale) {
         super.setupRotations(entity, pose, bob, bodyYaw, partial, scale);
         if (sword == null) return;
         float round = SwordMotion.spin(SwordMotion.swing(entity.swing()), SwordMotion.windup(entity.swing()), entity.swingAge(partial));
         if (round != 0) pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(round));
+        float lies = SwordMotion.pitch(SwordMotion.swing(entity.swing()), SwordMotion.windup(entity.swing()), entity.swingAge(partial));
+        if (lies != 0) {
+            pose.translate(0, .8, 0);
+            pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-lies));
+            pose.translate(0, -.8, 0);
+        }
     }
 
     /** Kneeling, the whole body drops so the knee is on the ground and the front foot flat (the model hangs from the hips). */
     @Override public void render(SylarEntity entity, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-        sword = entity.frozenCity() ? SwordMotion.blend(entity.lastSwing(), entity.lastSwingAge(partial), entity.swing(), entity.swingAge(partial)) : null;
+        boolean end = entity.inheritance() && (entity.again() || EndClientState.view().stage() == EndBattle.SYLAR);
+        echo = end && entity.again();
+        if (end && !echo) {
+            InheritanceView duel = EndClientState.view().duel();
+            if (GhostDragon.here(duel)) GhostDragon.draw(entity, duel, partial, pose, buffers); else GhostDragon.gone();
+        }
+        sword = entity.frozenCity() || end ? SwordMotion.blend(entity.lastSwing(), entity.lastSwingAge(partial), entity.swing(), entity.swingAge(partial)) : null;
         float kneel = sword != null ? sword[ActorMotion.DROP] * 16 / KNEE_DROP : kneel(entity, entity.tickCount + partial);
         if (kneel <= 0) { super.render(entity, yaw, partial, pose, buffers, light); return; }
         pose.pushPose();

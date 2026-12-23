@@ -105,7 +105,11 @@ public final class SetPieceClient {
      * Hazards left on the ground, which are nobody's: a traveller standing in one doesn't lend it their pace, so it is
      * drawn for exactly as long as the server keeps it (endgame/EndBattle.Encounter.runs).
      */
-    private static final java.util.Set<Piece> HAZARDS = java.util.EnumSet.of(Piece.END_BATTLE_POOL, Piece.END_BATTLE_WAVE);
+    private static final java.util.Set<Piece> HAZARDS = java.util.EnumSet.of(Piece.END_BATTLE_POOL, Piece.END_BATTLE_WAVE, Piece.INHERIT_BURN);
+
+    /** What of Sylar's ends when his blow is broken off: his marks, and what he holds while he winds up. */
+    private static final java.util.Set<Piece> BROKEN_OFF = java.util.EnumSet.of(Piece.INHERIT_MARK, Piece.INHERIT_HAUL, Piece.INHERIT_BREATH, Piece.INHERIT_ENDINGS,
+            Piece.INHERIT_CATCH, Piece.INHERIT_SEND, Piece.INHERIT_ROCK, Piece.INHERIT_SIPHON);
 
     /**
      * The pace bent time lets {@code a} run at this tick: 0 stopped, 1/n slowed, 1 its own. A piece on a mob follows the
@@ -163,6 +167,14 @@ public final class SetPieceClient {
         // A combo cut short: every combo piece bound to that body stops for good (the cut itself lasts two ticks).
         if (piece == Piece.ULT_CUT && payload.entity() >= 0)
             ACTIVE.removeIf(a -> a.entity == payload.entity() && a.piece.name().startsWith("COMBO_"));
+        // Sylar's blow broken off (endgame/Inheritance): what was still coming never comes.
+        if (piece == Piece.INHERIT_CANCEL && payload.entity() >= 0)
+            ACTIVE.removeIf(a -> a.entity == payload.entity() && BROKEN_OFF.contains(a.piece));
+        // The Dragon's (endgame/SealFight), the same: only what has already left it still lands.
+        if (piece == Piece.END_BATTLE_CANCEL && payload.entity() >= 0) {
+            Entity dragon = level.getEntity(payload.entity());
+            ACTIVE.removeIf(a -> a.entity == payload.entity() && SealArt.calledOff(a, dragon));
+        }
         if (ACTIVE.size() >= 96) ACTIVE.removeFirst();
         ACTIVE.add(new Active(piece, payload.origin(), payload.target(), Math.clamp(payload.scale(), 0.05F, 64), payload.entity(), payload.seed(),
                 level.getGameTime() + Math.min(payload.delay(), 200)));
@@ -326,6 +338,7 @@ public final class SetPieceClient {
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live()
                 && !LandfallArt.live() && !NoonArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
                 && !HeavyweightBody.live()
+                && !InheritanceArt.live()
                 && !ShadeBody.live()
                 && !OvergrowthBody.live()
                 && !EntropyBody.live()
@@ -508,6 +521,7 @@ public final class SetPieceClient {
             RedshiftBody.drawLive(c);
             NoonArt.drawLive(c);
             HeavyweightBody.drawLive(c);
+            InheritanceArt.drawLive(c);
             ShadeBody.drawLive(c);
             OvergrowthBody.drawLive(c);
             EntropyBody.drawLive(c);

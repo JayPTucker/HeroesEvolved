@@ -43,7 +43,22 @@ public final class SwordMotion {
         /** His gifts, by how he shapes them: a hand out, both, both raised, low. */
         CAST_ONE, CAST_TWO, CAST_RAISED, CAST_LOW,
         /** Beaten. */
-        KNEEL
+        KNEEL,
+        // The End's Sylar, with the Dragon in him (endgame/Inheritance; the tracks are DragonskinMotion's).
+        /** Between moves, claws hanging. */
+        PROWL,
+        /** One claw, the other, both; the thrust; the pounce; the tail (he turns with it); the wings shut like shears. */
+        TALON_RIGHT, TALON_LEFT, TALON_BOTH, IMPALE, POUNCE, TAIL, WINGBLADE,
+        /** The furrows; the hand for your throat, holding, throwing. */
+        REND, GRAB, HOLD, HURL,
+        /** Into the air, hanging there, diving; the breath drawn and let go; shut in his wings. */
+        RISE, HOVER, DIVE, BREATH, BREATHES, COCOON,
+        /** The towers' tops; a hand raised over it all; a flyer pulled down; gone. */
+        TEAR, COMMAND, HAUL, VANISH,
+        /** Out of breath; out of the sky. */
+        SPENT, TUMBLE,
+        /** A palm up at what you shot; sending it back; a claw up for the charge in your suit, and a laugh. */
+        CATCH, SEND, SIPHON, LAUGH
     }
 
     private static final Swing[] ALL = Swing.values();
@@ -189,6 +204,7 @@ public final class SwordMotion {
                 .to(after(12), guard, Ease.SMOOTH));
 
         TRACKS.put(Swing.KNEEL, new Track(guard).to(.35F, down, Ease.DRIVE));
+        DragonskinMotion.into(TRACKS);
     }
 
     /** The sword up in front in his right hand, the left open and low, the weight down and a little side on. His legs are vanilla's. */
@@ -204,19 +220,37 @@ public final class SwordMotion {
         float u = age < windup ? age / windup : after(age - windup);
         float[] f = track.at(u);
         // A held shape breathes; a coil trembles a little more the longer he makes you wait.
-        float breath = (float) Beats.wave(age, swing == Swing.RECOVER || swing == Swing.REEL || swing == Swing.KNEEL ? 22 : 44, Math.toRadians(swing == Swing.RECOVER ? 3 : 1.4));
+        float breath = (float) Beats.wave(age, winded(swing) ? 22 : 44, Math.toRadians(swing == Swing.RECOVER || swing == Swing.SPENT ? 3.4 : winded(swing) ? 2 : 1.4));
         f[BODY] += breath;
         f[HEAD] -= breath * .5F;
         if ((swing == Swing.OVERHEAD || swing == Swing.LUNGE || swing == Swing.LEAP) && u > .4F && u < .9F)
             f[RIGHT_ARM] += (float) Beats.wave(age, 2.3F, .02);
+        if ((swing == Swing.TALON_BOTH || swing == Swing.REND || swing == Swing.TEAR || swing == Swing.IMPALE) && u > .4F && u < .95F || swing == Swing.BREATHES) {
+            float strain = (float) Beats.wave(age, 2.1F, .035);
+            f[RIGHT_ARM] += strain;
+            f[LEFT_ARM] -= strain;
+        }
+        if (swing == Swing.LAUGH && age > 4) {
+            // Three goes at it, each shorter: his shoulders, then his head after them.
+            float shake = (float) (Math.sin(age * 1.5) * .11 * (1 - Beats.between(age, 14, 40)));
+            f[BODY] += shake;
+            f[HEAD] -= shake * 1.4F;
+            f[RIGHT_ARM] += shake * .7F;
+            f[LEFT_ARM] += shake * .7F;
+        }
         return f;
+    }
+
+    private static boolean winded(Swing swing) {
+        return switch (swing) { case RECOVER, REEL, KNEEL, SPENT, COCOON -> true; default -> false; };
     }
 
     /** Ticks a swing takes to blend in from the one before. */
     private static float blendTicks(Swing swing) {
         return switch (swing) {
-            case FLINCH, REEL -> 1.5F;
-            case GUARD, RECOVER, KNEEL -> 5;
+            case FLINCH, REEL, TUMBLE -> 1.5F;
+            case GUARD, RECOVER, KNEEL, PROWL, SPENT, HOVER -> 5;
+            case LAUGH -> 4;
             default -> 2.5F;
         };
     }
@@ -233,8 +267,22 @@ public final class SwordMotion {
         return lerp(before, now, k);
     }
 
-    /** How far round the whole body has turned in a {@link Swing#SPIN}, in degrees: one turn, over seven ticks. */
+    /** How far round the whole body has turned in a {@link Swing#SPIN} or a {@link Swing#TAIL}, in degrees: one turn, over seven ticks. */
     public static float spin(Swing swing, int windup, float age) {
-        return swing == Swing.SPIN ? -360 * Beats.move(age, windup - 2, windup + 5, Ease.SMOOTH) : 0;
+        return swing == Swing.SPIN || swing == Swing.TAIL ? -360 * Beats.move(age, windup - (swing == Swing.TAIL ? 4 : 2), windup + (swing == Swing.TAIL ? 4 : 5), Ease.SMOOTH) : 0;
+    }
+
+    /** How close a blow is: 0 as it winds up to 1 as it lands, and out again soon after. Between blows, 0. */
+    public static float near(Swing swing, int windup, float age) {
+        return switch (swing) {
+            case NONE, GUARD, PROWL, RECOVER, SPENT, KNEEL, REEL, FLINCH, TUMBLE, HOVER, HOLD, COCOON, BACKSTEP, VANISH, CATCH, LAUGH -> 0;
+            case BREATHES -> 1;
+            default -> age < windup ? (float) Math.pow(Beats.between(age, windup * .15F, windup), 1.6) : 1 - Beats.between(age, windup + 2, windup + 9);
+        };
+    }
+
+    /** How far forward the whole body lies, in degrees: flat out along the lane of a {@link Swing#DIVE}. */
+    public static float pitch(Swing swing, int windup, float age) {
+        return swing == Swing.DIVE ? 78 * Beats.move(age, windup, windup + 3, Ease.SNAP) * (1 - Beats.move(age, windup + 9, windup + 14, Ease.SMOOTH)) : 0;
     }
 }

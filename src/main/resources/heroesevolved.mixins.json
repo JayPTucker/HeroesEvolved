@@ -5,6 +5,8 @@
   "plugin": "com.jayptucker.heroesevolved.mixin.HeroesMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "KeepsBelongingsMixin",
+    "WakesWithBelongingsMixin",
     "SpellcasterDampenMixin",
     "FingerholdsMixin",
     "KatanaSweepMixin",

@@ -120,7 +120,7 @@ public final class ModEntities {
             ENTITY_TYPES.register("end_bolt", id -> EntityType.Builder.<com.jayptucker.heroesevolved.endgame.EndBolt>of(
                     com.jayptucker.heroesevolved.endgame.EndBolt::new, MobCategory.MISC)
                     .sized(.4F,.4F).noSave().noSummon().clientTrackingRange(160).updateInterval(1).build(id.toString()));
-    /** The Living Seal's brood (December 2026): a flyer that spits breath; drawn from shapes by RiftwingArt. */
+    /** The Living Seal's brood (December 2026): a small Dragon that spits breath (entity/client/RiftwingRenderer). */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.endgame.Riftwing>> RIFTWING =
             ENTITY_TYPES.register("riftwing", id -> EntityType.Builder.<com.jayptucker.heroesevolved.endgame.Riftwing>of(
                     com.jayptucker.heroesevolved.endgame.Riftwing::new, MobCategory.MONSTER)

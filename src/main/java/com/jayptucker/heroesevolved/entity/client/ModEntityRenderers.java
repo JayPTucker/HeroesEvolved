@@ -35,8 +35,8 @@ public final class ModEntityRenderers {
         // The freighter's coils: drawn as set-piece geometry by FreighterArt.
         event.registerEntityRenderer(ModEntities.FREIGHTER_COIL.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SEAL_KNOT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
-        // The Seal's brood and their globs: drawn as set-piece geometry by RiftwingArt (wings, jaw, throat, the glob's tail).
-        event.registerEntityRenderer(ModEntities.RIFTWING.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.RIFTWING.get(), RiftwingRenderer::new);
+        // Their globs are light and nothing else: RiftwingArt.
         event.registerEntityRenderer(ModEntities.RIFT_GLOB.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         // A meteor's body: drawn as set-piece geometry by MeteorArt, which knows its path and its cracks.
         event.registerEntityRenderer(ModEntities.METEOR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

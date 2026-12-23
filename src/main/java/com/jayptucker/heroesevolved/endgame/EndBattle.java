@@ -63,6 +63,10 @@ public final class EndBattle {
         if(dragon.level().isClientSide){var v=EndClientState.view();return dragon.level().dimension().equals(Level.END)&&v.active()&&v.dragon()==dragon.getId();}
         return current!=null&&current.dragon==dragon&&current.stage<=CHANGE;
     }
+    /** Whether {@code p} is living the reveal: from the Dragon's fall until he fights in his own shape (cutscene/CutsceneGuard). */
+    public static boolean revealing(ServerPlayer p){
+        return current!=null&&(current.stage==FALL||current.stage==CHANGE)&&p.level()==current.level&&(current.party.containsKey(p.getUUID())||inArena(p));
+    }
     public static boolean rawDragon(){return rawDragon;}
     public static Vec3 flyTarget(EnderDragon dragon){return current!=null&&current.dragon==dragon?current.flyTarget():dragon.position();}
     public static boolean grounded(EnderDragon dragon){return dragon.level().isClientSide?EndClientState.view().grounded()>0:current!=null&&current.dragon==dragon&&current.grounded>0;}
@@ -110,13 +114,27 @@ public final class EndBattle {
     public static void dragonAnswered(EnderDragon dragon,ServerPlayer player,com.jayptucker.heroesevolved.combat.BossLocks.Key key){
         if(current!=null&&current.dragon==dragon&&current.seal!=null)current.seal.answered(player,key);
     }
+    /** What an aimed power can answer about Sylar now: his wings shut round him, or him out of reach. */
+    public static com.jayptucker.heroesevolved.combat.BossLocks.Lock sylarLock(SylarEntity sylar){Inheritance duel=sylarDuel(sylar);return duel==null?null:duel.lock();}
+    public static void sylarAnswered(SylarEntity sylar,ServerPlayer player,com.jayptucker.heroesevolved.combat.BossLocks.Key key){Inheritance duel=sylarDuel(sylar);if(duel!=null)duel.answered(player,key);}
+    /** His fight, if {@code sylar} is the one fighting it (not a second of him it left behind). */
+    public static Inheritance duelIn(ServerLevel level){return current!=null&&current.level==level&&current.stage==SYLAR?current.duel:null;}
+    public static Inheritance sylarDuel(SylarEntity sylar){return current!=null&&current.sylar==sylar?current.duel:null;}
+    /** The stones he has torn off the towers and not yet dropped: a power can turn one round (combat/BossLocks). */
+    public static List<com.jayptucker.heroesevolved.combat.BossLocks.Lockable> lockables(ServerLevel level,AABB box){
+        if(current==null||current.duel==null||current.level!=level)return List.of();
+        List<com.jayptucker.heroesevolved.combat.BossLocks.Lockable> out=new ArrayList<>();
+        for(var stone:current.duel.stones)if(box.contains(stone.at()))out.add(stone);
+        for(var rock:current.duel.rocks)if(box.contains(rock.at()))out.add(rock);
+        return out;
+    }
     /** The native body's own hurt, past every rule (the fight has already weighed the blow). */
     static boolean reallyHurt(EnderDragon dragon,DamageSource source,float amount){
         rawDragon=true;try{return ((EndDragonAccess)dragon).heroes$reallyHurt(source,amount);}finally{rawDragon=false;}
     }
     public static boolean sylarHit(SylarEntity sylar,DamageSource source,float incoming){return current!=null&&current.sylar==sylar&&current.hit(sylar,source,incoming,false);}
     public static boolean interference(ServerPlayer p){return current!=null&&current.level==p.level()&&current.suppressed.getOrDefault(p.getUUID(),-1000)>current.clock;}
-    public static String mindLine(){return current==null?"An immense, borrowed silence.":current.prism!=null?"The pattern is held outside him, in the echo prism. Break it while he reaches for it.":"He is watching how you move. His next pattern is fixed before it lands.";}
+    public static String mindLine(){return current==null?"An immense, borrowed silence.":current.stage==SYLAR&&current.duel!=null?current.duel.mind():"He is watching how you move. His next pattern is fixed before it lands.";}
     /**
      * Vanilla's fight was told the Dragon is dead (EndFightBattleMixin). The Living Seal never dies the vanilla way (it
      * falls and changes: {@link Encounter#dragonDown}), so this is a body ended outright, by a kill command or a dying
@@ -143,18 +161,12 @@ public final class EndBattle {
     /** Null leaves an ordinary vanilla crystal alone. */
     public static Boolean crystalHit(EndCrystal crystal,DamageSource source,float amount){
         if(current==null||crystal.level()!=current.level)return null;
-        if(crystal==current.prism){
-            if(source.getEntity() instanceof ServerPlayer p&&(!eligible(p)||sheltered(p)||!inArena(p)))return false;
-            if(!Float.isFinite(amount)||amount<=0)return false;
-            current.prismHealth-=Math.min(12,amount);if(current.prismHealth<=0)current.breakPrism(source.getEntity() instanceof ServerPlayer p?p:null);return true;
-        }
         if(!current.crystals.contains(crystal))return null;
         if(com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source))return null;
         // A tower crystal feeds its altar's knot; anyone in the fight may break it (no blast).
         if(current.stage!=DRAGON||!(source.getEntity() instanceof ServerPlayer p)||!eligible(p)||sheltered(p))return false;
         current.seal.crystalBroken(crystal,p);return true;
     }
-    public static boolean prism(Entity e){return current!=null&&current.prism==e||e.getPersistentData().getBoolean("heroesevolved_end_prism");}
     public static void tick(MinecraftServer server){
         ServerLevel level=server.getLevel(Level.END);if(level==null)return;
         if(current==null){
@@ -189,7 +201,7 @@ public final class EndBattle {
                     +(s.casting!=null?s.casting.name()+" winding up"+(s.feint?" (feint)":"")+"; ":"")+"stance "+s.stance+" / "+SealGeometry.STANCE_HITS+". Cancel ends the attempt; fighters keep their belongings.";
         }
         String stage=switch(e.stage){case FALL->"The Dragon has fallen ("+e.stageAge+" / "+EndGeometry.FALL_TICKS+" ticks)";case CHANGE->"The Dragon is changing back into Sylar ("+e.stageAge+" / "+(e.returning?EndGeometry.RETURN_TICKS:EndGeometry.CHANGE_TICKS)+" ticks)";case SYLAR->"Sylar's Inheritance, phase "+e.phase;case VICTORY->e.stageAge<-EndGeometry.WORDS_TICKS-e.talk()?"The last cut ("+(e.stageAge+e.before())+" / "+LastCutGeometry.CUT_TICKS+" ticks)":e.stageAge<-EndGeometry.WORDS_TICKS?"Peter and Claire face him ("+(e.stageAge+e.talk()+EndGeometry.WORDS_TICKS)+" / "+e.talk()+" ticks)":e.stageAge<0?"His last words":e.stageAge<EndGeometry.HOLE_OPEN?"He rises":"The black hole";default->"Complete";};
-        return stage+(e.boss()!=null?"; "+Math.round(e.boss().getHealth())+" / "+Math.round(e.boss().getMaxHealth())+" health":"")+"; "+who+". "+e.damage.gear.describe(e.fighters());
+        return stage+(e.boss()!=null?"; "+Math.round(e.boss().getHealth())+" / "+Math.round(e.boss().getMaxHealth())+" health":"")+(e.duel!=null?"; "+e.duel.status():"")+"; "+who+". "+e.damage.gear.describe(e.fighters());
     }
     /** The admin menu's starts: wake the Dragon, advance a phase, break its locks, ground it, finish the Dragon. */
     public static String operatorStart(ServerPlayer target,int variant){
@@ -234,6 +246,22 @@ public final class EndBattle {
             default->{return "Unknown start option.";}
         }
     }
+    /** The console's row of Sylar's own moves in the last fight, by name ({@link Inheritance#OPERATOR}). */
+    public static String operatorMove(ServerPlayer target,int variant){
+        var e=current;
+        if(e==null||e.stage!=SYLAR||e.duel==null)return "Sylar isn't fighting now; use Skip to Sylar's fight first.";
+        return e.duel.operator(variant,target);
+    }
+    /** The console's row of the Dragon's own moves, by name ({@link SealFight#OPERATOR}). */
+    public static String operatorDragon(ServerPlayer target,int variant){
+        var e=current;
+        if(e==null||e.stage!=DRAGON||e.seal==null||e.dragon==null)return "The Dragon isn't fighting now; start the End fight first.";
+        return e.seal.operator(variant,target);
+    }
+    public static boolean dragonFights(){return current!=null&&current.stage==DRAGON&&current.seal!=null&&current.dragon!=null;}
+    public static String dragonStatus(){return dragonFights()?"Phase "+current.phase+"; "+current.seal.status():"The Dragon isn't fighting. Start the End fight.";}
+    public static boolean sylarFights(){return current!=null&&current.stage==SYLAR&&current.duel!=null;}
+    public static String sylarStatus(){return sylarFights()?"Phase "+current.phase+"; "+current.duel.status():"Sylar isn't fighting. Start the End fight, then skip to his.";}
     public static void returnHome(ServerPlayer p){
         var data=EndData.get(p.getServer());var home=data.home(p.getUUID());ServerLevel level=home==null?null:p.getServer().getLevel(home.dimension());
         if(level==null||level.dimension().equals(Level.END))level=p.getServer().overworld();
@@ -256,14 +284,7 @@ public final class EndBattle {
         p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
     }
     public static void rescue(ServerPlayer p){
-        ServerLevel level=p.getServer().getLevel(Level.END);if(level==null)return;var data=EndData.get(p.getServer());Vec3 at=data.refuge.add(0,1,4);
-        // The temporary refuge may have been restored since victory, or built over during later exploration.
-        search:for(int radius=0;radius<=8;radius++)for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
-            if(Math.max(Math.abs(dx),Math.abs(dz))!=radius)continue;BlockPos column=BlockPos.containing(at.add(dx,0,dz));level.getChunk(column);
-            int y=level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column.getX(),column.getZ());
-            if(y<40||y>level.getMaxBuildHeight()-3)continue;Vec3 candidate=new Vec3(column.getX()+.5,y+.05,column.getZ()+.5);
-            if(level.noCollision(p,p.getBoundingBox().move(candidate.subtract(p.position())))){at=candidate;break search;}
-        }
+        ServerLevel level=p.getServer().getLevel(Level.END);if(level==null)return;Vec3 at=FallenFighter.refuge(level,EndData.get(p.getServer()),p);
         place(p,level,at,p.getYRot(),0);p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING,100));
     }
     public static void deliver(ServerPlayer p){for(ItemStack stack:EndData.get(p.getServer()).take(p.getUUID(),p.registryAccess()))if(!p.getInventory().add(stack))p.drop(stack,false);}
@@ -277,13 +298,15 @@ public final class EndBattle {
     public static final class Encounter {
         public final ServerLevel level;public final EndData data;
         public final EnderDragon dragon;public SylarEntity sylar;public final SealFight seal;
+        /** Sylar's own fight, from the reveal's end until his last hit. */
+        public Inheritance duel;
         public final Map<UUID,ServerPlayer> party=new LinkedHashMap<>();
         final EndDamage damage=new EndDamage();final ServerBossEvent bar=new ServerBossEvent(Component.translatable("endgame.heroesevolved.dragon.1"),BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.NOTCHED_10);
-        final List<EndCrystal> crystals=new ArrayList<>();EndCrystal prism;float prismHealth;
-        final List<Vec3> marks=new ArrayList<>();final List<EndMoves.Wave> waves=new ArrayList<>();final List<EndBolt> bolts=new ArrayList<>();
+        final List<EndCrystal> crystals=new ArrayList<>();
+        final List<Vec3> marks=new ArrayList<>();final List<EndBolt> bolts=new ArrayList<>();
         final Map<UUID,Integer> suppressed=new HashMap<>();final Map<ItemEntity,UUID> prizes=new LinkedHashMap<>();
-        public int stage=DRAGON,phase=1,clock,stageAge,grounded,stagger,spent,transition,rest=140,active,rotation,windup,sampled=-1,empty,lastHurt=-1000,lastInterrupt=-1000;
-        int crystalCursor,chargeTicks,chargeStep,closeIn=-1;boolean bypass,still;
+        public int stage=DRAGON,phase=1,clock,stageAge,grounded,stagger,spent,transition,rest=140,active,windup,empty,lastHurt=-1000;
+        int crystalCursor,closeIn=-1;boolean bypass,still;
         /** Server ticks its own time has missed: stopped, or between the ticks of slowed time ({@link #bossTime}). */
         int held;
         /**
@@ -302,9 +325,8 @@ public final class EndBattle {
         /** Whether time runs at {@code at} this tick: a pool or a running ring keeps the pace of the field it lies in, as its drawing does (SetPieceClient.rate). */
         boolean runs(Vec3 at){int every=com.jayptucker.heroesevolved.time.TimeFlow.interval(level,at.x,at.z);return every==1||every>1&&Math.floorMod(level.getGameTime(),every)==0;}
         public final float[] charge=new float[4];final int[] altarCooldown=new int[4];
-        public EndGeometry.Move casting;public Vec3 castFrom=Vec3.ZERO,target=Vec3.ZERO;float safeAngle;
-        final Set<UUID> chargeHit=new HashSet<>();Vec3 chargeFrom=Vec3.ZERO,chargeTo=Vec3.ZERO;
-        DamageSource killingBlow;UUID killer;
+        public Vec3 castFrom=Vec3.ZERO,target=Vec3.ZERO;
+                DamageSource killingBlow;UUID killer;
         /** How many of his last words he has said (EndGeometry.WORD_AT). */
         int words;
         /** His death's first beat: the last cut (LastCut), from his last hit until his last words. */
@@ -331,7 +353,7 @@ public final class EndBattle {
         public List<ServerPlayer> fighters(){return party.values().stream().filter(p->eligible(p)&&!p.isRemoved()&&p.level()==level&&inArena(p)&&!sheltered(p)).toList();}
         public void join(ServerPlayer p){
             if(!eligible(p)||p.level()!=level)return;
-            boolean added=party.put(p.getUUID(),p)==null;data.participants.add(p.getUUID());bar.addPlayer(p);
+            var was=party.put(p.getUUID(),p);boolean added=was==null;if(was!=null&&was!=p)bar.removePlayer(was);data.participants.add(p.getUUID());bar.addPlayer(p);
             if(stage==DRAGON&&seal!=null)seal.join(p);
             if(added){if(boss()!=null&&stage==SYLAR)damage.scaleTo(boss(),sylarHealth());
                 SylarVoice.narrate(p,"endgame.heroesevolved.arrive");data.changed();}
@@ -348,16 +370,19 @@ public final class EndBattle {
         void discoverCrystals(){
             // A player can arrive before the pillar chunks become entity-ticking. Discover their crystals as they wake.
             for(var spike:net.minecraft.world.level.levelgen.feature.SpikeFeature.getSpikesForLevel(level))
-                for(EndCrystal crystal:level.getEntitiesOfClass(EndCrystal.class,spike.getTopBoundingBox(),c->!prism(c)))
+                for(EndCrystal crystal:level.getEntitiesOfClass(EndCrystal.class,spike.getTopBoundingBox(),c->true))
                     if(!crystals.contains(crystal)){crystals.add(crystal);if(data.crystals.stream().noneMatch(at->at.distanceToSqr(crystal.position())<1))data.crystals.add(crystal.position());}
             if(crystalCursor==0)crystals.sort(Comparator.comparingDouble(c->Math.atan2(c.getZ(),c.getX())));data.changed();
         }
         /** The altars are counter-resonators against Sylar; while the Dragon lives they hold its knots instead. */
-        public boolean canChannel(int index){return stage==SYLAR&&index>=0&&index<data.anchors.size()&&clock>=altarCooldown[index]&&transition==0;}
+        public boolean canChannel(int index){return stage==SYLAR&&index>=0&&index<data.anchors.size()&&clock>=altarCooldown[index]&&duel!=null&&duel.changing<0&&duel.broken==0;}
         public void overloaded(int index,ServerPlayer p){
-            if(!canChannel(index))return;altarCooldown[index]=clock+200;charge[index]=0;
-            cancelCast();stagger=60;spent=100;roomDamage(.06F,p);active=(index+1)%4;
-            SetPiecePayload.send(level,Piece.END_BATTLE_BACKFIRE,data.anchors.get(index),sylar.getEyePosition(),1,sylar);
+            if(!canChannel(index))return;altarCooldown[index]=clock+400;charge[index]=0;active=(index+1)%4;
+            Vec3 altar=data.anchors.get(index);
+            SetPiecePayload.send(level,Piece.INHERIT_CHAINS,altar,sylar.position().add(0,1.2,0),1,sylar);
+            level.playSound(null,altar.x,altar.y,altar.z,SoundEvents.CHAIN_BREAK,SoundSource.HOSTILE,3,.5F);
+            level.playSound(null,sylar.getX(),sylar.getY(),sylar.getZ(),SoundEvents.CHAIN_PLACE,SoundSource.HOSTILE,3,.6F);
+            roomDamage(.05F,p);if(stage==SYLAR&&duel!=null&&duel.changing<0)duel.chained(altar);
         }
         /** A designed bite out of the Dragon (a backfire): {@code fraction} of its health, past the caps. */
         void bypassDragon(float fraction,ServerPlayer p){
@@ -377,7 +402,7 @@ public final class EndBattle {
          */
         void dragonDown(DamageSource source){
             if(stage!=DRAGON||dragon==null)return;
-            killingBlow=source;cancelCast();clearHazards();if(prism!=null){prism.discard();prism=null;}
+            killingBlow=source;cancelCast();clearHazards();
             stage=FALL;stageAge=0;data.stage=FALL;data.checkpoint=SYLAR;data.pendingXP=Math.max(data.pendingXP,data.expectedXP);data.changed();
             dragon.setHealth(1);dragon.getPhaseManager().setPhase(EnderDragonPhase.HOVERING);
             // Every fighter killed the Ender Dragon, for vanilla's advancements and Apotheosis's world tiers (vanilla credits only the last blow, and only through die).
@@ -425,7 +450,7 @@ public final class EndBattle {
         /** No body to change (it was ended outright): he stands where it lay, the shell already round him and shedding. */
         void unmasked(Vec3 at){
             if(stage>=CHANGE&&sylar!=null&&!sylar.isRemoved()||stage>=SYLAR)return;
-            cancelCast();clearHazards();if(seal!=null)seal.cleanup();if(prism!=null){prism.discard();prism=null;}
+            cancelCast();clearHazards();if(seal!=null)seal.cleanup();
             if(dragon!=null&&!dragon.isRemoved())dragon.discard();
             stage=CHANGE;data.stage=CHANGE;data.checkpoint=SYLAR;data.changed();returning=false;
             lay=new Vec3(at.x,EndGeometry.waveHeight(level,at.x,at.z,data.floor),at.z);layYaw=0;
@@ -492,8 +517,8 @@ public final class EndBattle {
                 if(com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)){boolean landed=reallyHurt(dragon,source,incoming);if(dragon.getHealth()<=1)dragonDown(source);return landed;}
                 return seal.hurt(source,incoming,part,heavy);
             }
-            if(transition>0)return false;
-            float bonus=bypass?1:stagger>0?1.35F:spent>0?1.5F:1;
+            if(duel==null||duel.changing>=0)return false;
+            float bonus=bypass?1:duel.open(source);
             float amount=damage.amount(boss,source,incoming,now(),bonus,bypass);
             if(com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source))amount=incoming;
             if(amount<=0)return false;
@@ -502,51 +527,36 @@ public final class EndBattle {
             if(!landed)return false;
             if(!bypass)damage.paid(now(),amount);lastHurt=now();
             if(source.getEntity() instanceof Player p)killer=p.getUUID();
-            if(heavy&&casting!=null&&EndMoves.shape(EndMoves.seed(casting,sampled,0))!=EndMoves.Pattern.NOVA&&clock-lastInterrupt>=100){
-                lastInterrupt=clock;cancelCast();stagger=50;rest=Math.max(rest,60);
-            }
-            if(lethal){killingBlow=source;startVictory();}
-            else phaseChange();return true;
+            if(lethal){killingBlow=source;startVictory();return true;}
+            phaseChange();
+            if(!bypass&&stage==SYLAR&&duel!=null&&duel.changing<0)duel.struckBy(source,amount,heavy);
+            return true;
         }
         void phaseChange(){
             if(boss()==null)return;float fraction=boss().getHealth()/boss().getMaxHealth();int next=fraction>2/3F?1:fraction>1/3F?2:3;
-            if(next<=phase)return;phase=next;transition=stage==DRAGON?SealGeometry.TRANSITION_TICKS:EndGeometry.TRANSITION_TICKS;cancelCast();rest=Math.max(rest,80);EndScenery.phase(level,data,phase);
-            SetPiecePayload.send(level,Piece.END_BATTLE_PHASE,EndGeometry.center(data.floor),boss().position(),stage<=2?phase:phase+3,boss());
-            CameraShakePayload.sendAround(level,boss().position(),180,.32F,28);updateBar();if(stage==DRAGON&&seal!=null)seal.phaseChange();
-            for(ServerPlayer p:party.values())SylarVoice.narrate(p,"endgame.heroesevolved.phase."+(stage<=2?"dragon.":"sylar.")+phase);
-        }
-        /** One of Sylar's moves (the Dragon's are SealFight.start). */
-        public void start(EndGeometry.Move move){
-            if(sylar==null||stage!=SYLAR)return;cancelCast();casting=move;windup=EndMoves.windup(move,sampled);marks.clear();
-            castFrom=sylar.getEyePosition().add(0,-.15,0);sylar.setDeltaMovement(Vec3.ZERO);
-            EndMoves.warn(this,move);
+            if(next<=phase)return;
+            // Each part of the Dragon comes out of him in turn, however fast he falls (Inheritance.nextPhase).
+            if(stage==SYLAR){if(duel==null||duel.changing>=0)return;phase++;EndScenery.phase(level,data,phase);updateBar();duel.nextPhase();return;}
+            phase=next;transition=SealGeometry.TRANSITION_TICKS;cancelCast();rest=Math.max(rest,80);EndScenery.phase(level,data,phase);
+            SetPiecePayload.send(level,Piece.END_BATTLE_PHASE,EndGeometry.center(data.floor),boss().position(),phase,boss());
+            CameraShakePayload.sendAround(level,boss().position(),180,.32F,28);updateBar();if(seal!=null)seal.phaseChange();
+            for(ServerPlayer p:party.values())SylarVoice.narrate(p,"endgame.heroesevolved.phase.dragon."+phase);
         }
         void cancelCast(){
-            if(casting!=null&&boss()!=null)SetPiecePayload.send(level,Piece.END_BATTLE_CANCEL,boss().position(),boss().position(),1,boss());
-            casting=null;windup=0;chargeTicks=0;if(seal!=null&&stage==DRAGON)seal.interrupt();if(sylar!=null)sylar.inheritancePose(phase,SylarEntity.Pose.NONE,false,false);
+            windup=0;if(seal!=null&&stage==DRAGON)seal.interrupt();
         }
         Vec3 flyTarget(){return seal==null?null:seal.flyTarget();}
-        void spawnPrism(){
-            if(prism!=null)prism.discard();prism=EntityType.END_CRYSTAL.create(level);if(prism==null)return;
-            Vec3 at=data.anchors.get(Math.floorMod(rotation,data.anchors.size())).add(0,.4,0);prism.setPos(at);prism.setShowBottom(false);
-            prism.getPersistentData().putBoolean("heroesevolved_end_prism",true);prism.setCustomName(Component.translatable("endgame.heroesevolved.prism",EndMoves.powerName(sampled)));prism.setCustomNameVisible(true);
-            prismHealth=12;level.addFreshEntity(prism);
-            for(ServerPlayer p:party.values())SylarVoice.say(p,"endgame.heroesevolved.read."+EndMoves.powerPath(sampled));
-        }
-        public void breakPrism(ServerPlayer p){
-            if(prism==null)return;Vec3 at=prism.position();prism.discard();prism=null;cancelCast();stagger=80;spent=100;roomDamage(.08F,p);
-            SetPiecePayload.send(level,Piece.END_BATTLE_BACKFIRE,at,sylar.getEyePosition(),1,sylar);sampled=-1;rest=Math.max(rest,70);
-        }
         void beginSylar(){
-            stage=SYLAR;stageAge=0;phase=1;data.stage=SYLAR;data.checkpoint=SYLAR;data.changed();rest=100;transition=30;stagger=0;
+            stage=SYLAR;stageAge=0;phase=1;data.stage=SYLAR;data.checkpoint=SYLAR;data.changed();
             if(sylar==null||sylar.isRemoved()){sylar=ModEntities.SYLAR.get().create(level);sylar.moveTo(EndGeometry.center(data.floor).add(0,2,0));sylar.beginInheritance();level.addFreshEntity(sylar);}
             damage.clear();damage.scaleTo(sylar,sylarHealth());sylar.setHealth(sylar.getMaxHealth());
-            // What the stalking left him: hurt by every time he was caught watching (and by a lost duel), and already
-            // holding the page he studied last, in a prism they can break (SylarStalk, "The End remembers").
+            // What the stalking left him: hurt by every time he was caught watching (and by a lost duel), and sure he knows the
+            // power he studied last, which its first blow shows him he doesn't (SylarStalk, "The End remembers").
             float head=SylarStalk.headStart(level.getServer(),fighters());if(head>0)sylar.setHealth(sylar.getMaxHealth()*(1-head));
+            duel=new Inheritance(this,sylar);
             var page=SylarStalk.studiedPage(level.getServer(),fighters());
-            if(page!=null&&!data.anchors.isEmpty()){sampled=MimicColors.index(page.getPath());spawnPrism();}
-            sylar.inheritancePose(phase,SylarEntity.Pose.ONE_HAND,false,false);updateBar();
+            if(page!=null){duel.studied=page;for(ServerPlayer p:party.values())SylarVoice.say(p,"endgame.heroesevolved.read."+page.getPath());}
+            updateBar();
             for(ServerPlayer p:party.values())SylarVoice.say(p,"endgame.heroesevolved.inheritance");
             // He remembers what you did with Peter on the night he fell (the way back's outcome).
             String peter=peterLine(level.getServer());
@@ -570,7 +580,7 @@ public final class EndBattle {
             if(stage==VICTORY||stage==COMPLETE)return;
             // Peter and Claire, still on their way or mending, are here for it.
             com.jayptucker.heroesevolved.story.companion.EndArrival.lastMoment(this);
-            settle();for(ServerPlayer p:live())com.jayptucker.heroesevolved.combat.BossRematch.won(p,com.jayptucker.heroesevolved.combat.BossRematch.Boss.END);cancelCast();clearHazards();stage=VICTORY;stageAge=-(LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS);data.stage=VICTORY;data.changed();if(prism!=null){prism.discard();prism=null;}
+            settle();for(ServerPlayer p:live())com.jayptucker.heroesevolved.combat.BossRematch.won(p,com.jayptucker.heroesevolved.combat.BossRematch.Boss.END);cancelCast();clearHazards();if(duel!=null){duel.end();duel=null;}stage=VICTORY;stageAge=-(LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS);data.stage=VICTORY;data.changed();
             // MUSIC HOOK (the user's own cue): the last cut (the fight's music gives way to the victory's here).
             sylar.setDeltaMovement(Vec3.ZERO);
             cut=LastCut.begin(level,sylar,audience(),killingBlow==null?null:killingBlow.getEntity(),data.floor);
@@ -654,7 +664,8 @@ public final class EndBattle {
                 SetPiecePayload.send(level,Piece.END_BATTLE_REFUGE,data.refuge.add(0,1.6,-3),data.refuge.add(0,1.6,-2),1,null);
             }
             // Nobody fighting counts toward abandoning it, but not while someone's death can still be undone (time/FixedInTime).
-            if(!fighters().isEmpty()||stage==VICTORY)empty=0;else if(!com.jayptucker.heroesevolved.time.FixedInTime.anyReturning(party.keySet()))empty++;
+            for(ServerPlayer p:fighters())FallenFighter.back(p.getUUID());
+            if(!fighters().isEmpty()||stage==VICTORY)empty=0;else if(!returning())empty++;
             if(empty>=400){abandon();return;}
             if(stage==FALL){fallTick();return;}
             if(stage==CHANGE){changeTick();return;}
@@ -694,52 +705,28 @@ public final class EndBattle {
             if(boss!=null&&boss.isRemoved()&&boss.getRemovalReason()!=null&&!boss.getRemovalReason().shouldDestroy()){abandon();return;}
             if(boss==null||!boss.isAlive()){if(stage==SYLAR)startVictory();return;}
             // Its time is stopped (or this tick isn't one of its own): it does nothing at all, and only what lies on the ground goes on, where time runs there.
-            if(!runs){EndMoves.tick(this,false);if(stage==DRAGON)seal.ground();return;}
-            if(!inArena(boss)||boss.getY()<data.floor-8||boss.getY()>data.floor+EndGeometry.FLIGHT_HEIGHT){
-                boss.setPos(EndGeometry.center(data.floor).add(0,stage==DRAGON?24:4,0));boss.setDeltaMovement(Vec3.ZERO);cancelCast();rest=Math.max(rest,60);
+            if(!runs){EndMoves.lift(this);if(stage==DRAGON)seal.ground();else if(duel!=null)duel.ground(false);return;}
+            if(!inArena(boss)||boss.getY()<data.floor-(stage==DRAGON&&seal.under?SealGeometry.UNDER_DEPTH+6:8)||boss.getY()>data.floor+EndGeometry.FLIGHT_HEIGHT){
+                boss.setPos(EndGeometry.center(data.floor).add(0,stage==DRAGON?24:1,stage==DRAGON?0:8));boss.setDeltaMovement(Vec3.ZERO);cancelCast();rest=Math.max(rest,60);
+                if(duel!=null)duel.lost();
                 if(stage==DRAGON){seal.cancelAll();seal.interrupt();grounded=0;}
             }
-            phaseChange();if(stage==DRAGON&&clock<=100&&clock%10==0){discoverCrystals();seal.assignFeeders();}EndMoves.tick(this,true);
+            phaseChange();if(stage==DRAGON&&clock<=100&&clock%10==0){discoverCrystals();seal.assignFeeders();}EndMoves.lift(this);
             // Left alone it recovers; the Dragon only while something still feeds it (SealFight.mends).
-            if(clock%20==0&&now()-lastHurt>=200&&fighters().isEmpty()&&(stage!=DRAGON||seal.mends())&&!com.jayptucker.heroesevolved.time.FixedInTime.anyReturning(party.keySet()))boss.heal(boss.getMaxHealth()*.05F);
+            if(clock%20==0&&now()-lastHurt>=200&&fighters().isEmpty()&&(stage!=DRAGON||seal.mends())&&!returning())boss.heal(boss.getMaxHealth()*.05F);
             if(stage==DRAGON){seal.tick();return;}
-            if(transition>0){transition--;return;}if(stagger>0){stagger--;return;}if(spent>0)spent--;
-            if(casting!=null){if(--windup<=0){var move=casting;casting=null;EndMoves.land(this,move);rest=Math.max(rest,move.rest);if(move==EndGeometry.Move.ENDINGS||move==EndGeometry.Move.STONE)spent=100;}return;}
-            if(chargeTicks>0)return;
-            if(stage==SYLAR){
-                sylar.inheritancePose(phase,SylarEntity.Pose.NONE,false,false);
-                if(!still&&!fighters().isEmpty()){
-                    ServerPlayer p=fighters().getFirst();Vec3 desired=p.position().add(p.position().subtract(sylar.position()).normalize().scale(-9));desired=new Vec3(desired.x,Math.clamp(p.getY()+1,data.floor+1,data.floor+60),desired.z);
-                    Vec3 step=desired.subtract(sylar.position());boolean far=step.length()>1;if(far)step=step.normalize().scale(.26+phase*.07);
-                    closeIn(step,far);sylar.getLookControl().setLookAt(p,30,30);
-                }
-            }
-            if(still||fighters().isEmpty()||--rest>0)return;
-            var moves=EndMoves.rotation(stage,phase,sampled>=0);var next=moves[rotation++%moves.length];
-            if(next==EndGeometry.Move.PATTERN&&(sampled<0||prism==null))next=EndGeometry.Move.NEEDLE;
-            start(next);
-        }
-        /** Which way round he is going past something in his way: 1 or -1. */
-        private int side=1;
-        /**
-         * One step toward his place, as far as the blocks let him: off the edge of what he stands on, up a ledge, along a
-         * wall. Against something flat and taller than that (an altar's pillar, a tower) he goes round it, to one side
-         * until he is past. All or nothing, he hung for good on any block higher than the player he was after.
-         */
-        private void closeIn(Vec3 step,boolean far){
-            Vec3 from=sylar.position();sylar.move(net.minecraft.world.entity.MoverType.SELF,step);
-            double pace=step.horizontalDistance();Vec3 went=sylar.position().subtract(from);
-            if(!far||pace<.05||went.horizontalDistance()>=pace*.5||step.y>.02&&went.y>step.y*.5)return;
-            Vec3 aside=new Vec3(-step.z,0,step.x).scale(side*step.length()/pace);
-            sylar.setPos(from);sylar.move(net.minecraft.world.entity.MoverType.SELF,aside);
-            if(sylar.position().distanceTo(from)<aside.length()*.5)side=-side;
+            if(duel!=null)duel.tick();
         }
         public void broadcast(){var packet=new EndBattlePayload(view());for(ServerPlayer p:level.players())if(p.position().lengthSqr()<400*400)PacketDistributor.sendToPlayer(p,packet);for(ServerPlayer p:party.values())if(!level.players().contains(p)&&p.level()==level)PacketDistributor.sendToPlayer(p,packet);}
-        public EndView view(){EndCrystal feed=feed();return new EndView(stage,phase,clock,stageAge,boss()==null?-1:boss().getId(),dragon==null||dragon.isRemoved()?-1:dragon.getId(),active,crystals.size()-(int)crystals.stream().filter(c->!c.isRemoved()).count(),casting==null?-1:casting.ordinal(),windup,grounded,sampled,charge[Math.clamp(active,0,3)],safeAngle,data.floor,castFrom,target,data.refuge,feed==null?Vec3.ZERO:feed.position(),List.copyOf(data.anchors),List.copyOf(marks),stage<=CHANGE&&seal!=null&&dragon!=null&&!dragon.isRemoved()?seal.view():SealView.EMPTY);}
+        public EndView view(){EndCrystal feed=feed();return new EndView(stage,phase,clock,stageAge,boss()==null?-1:boss().getId(),dragon==null||dragon.isRemoved()?-1:dragon.getId(),active,
+                crystals.size()-(int)crystals.stream().filter(c->!c.isRemoved()).count(),grounded,charge[Math.clamp(active,0,3)],data.floor,data.refuge,feed==null?Vec3.ZERO:feed.position(),
+                List.copyOf(data.anchors),seal==null||stage==SYLAR?SealView.EMPTY:seal.view(),duel==null?InheritanceView.EMPTY:duel.view());}
         void updateBar(){
             // The bar goes as the Dragon falls, as if it were over, and comes back with the Inheritance.
             bar.setVisible(stage!=FALL&&stage!=CHANGE);
             bar.setName(Component.translatable("endgame.heroesevolved."+(stage<=FALL?"dragon.":stage==VICTORY?"release":stage==COMPLETE?"complete":"sylar.")+(stage>=VICTORY?"":phase)));bar.setColor(stage==VICTORY?BossEvent.BossBarColor.WHITE:phase==1?BossEvent.BossBarColor.PURPLE:phase==2?BossEvent.BossBarColor.BLUE:BossEvent.BossBarColor.RED);}
+        /** Someone who died here may still come back: by a rewind (time/FixedInTime), or with a life left (FallenFighter). */
+        boolean returning(){return com.jayptucker.heroesevolved.time.FixedInTime.anyReturning(party.keySet())||FallenFighter.returning(level.getServer(),party.keySet());}
         void abandon(){
             boolean checkpoint=data.checkpoint==SYLAR;
             cleanup();data.stage=checkpoint?SYLAR:0;data.changed();current=null;
@@ -782,11 +769,11 @@ public final class EndBattle {
         ServerPlayer live(UUID id){ServerPlayer now=level.getServer().getPlayerList().getPlayer(id);return now!=null?now:party.get(id);}
         List<ServerPlayer> live(){List<ServerPlayer> out=new ArrayList<>();for(UUID id:party.keySet())out.add(live(id));return out;}
         void cleanup(){
-            settle();EndChannel.cancelAll();cancelCast();clearHazards();if(seal!=null)seal.cleanup();
+            settle();EndChannel.cancelAll();cancelCast();clearHazards();if(duel!=null){duel.end();duel=null;}if(seal!=null)seal.cleanup();
             // Called off before the hole had them: nobody is left in his death's film, unhurt and with no powers, and Peter
             // and Claire are back at home. (Won, the hole still has them all to take.)
             if(stage!=COMPLETE){LastCut.forget();Reckoning.abort();}
-            if(prism!=null)prism.discard();if(sylar!=null)sylar.discard();
+            if(sylar!=null)sylar.discard();
             for(var entry:prizes.entrySet())if(!entry.getKey().isRemoved()&&!entry.getKey().getItem().isEmpty()){data.stash(entry.getValue(),entry.getKey().getItem(),level.registryAccess());entry.getKey().discard();}prizes.clear();
             for(ServerPlayer p:party.values())if(p.isAlive())deliver(p);
             // A fallen or changing Dragon never gets up again: the checkpoint brings Sylar back instead.
@@ -798,7 +785,7 @@ public final class EndBattle {
             bar.removeAllPlayers();EndScenery.restore(level,data);EndScenery.release(level);data.changed();
             for(ServerPlayer p:level.players())PacketDistributor.sendToPlayer(p,new EndBattlePayload(EndView.EMPTY));
         }
-        void clearHazards(){for(EndBolt bolt:List.copyOf(bolts))bolt.discard();bolts.clear();waves.clear();suppressed.clear();if(seal!=null)seal.clear();}
+        void clearHazards(){for(EndBolt bolt:List.copyOf(bolts))bolt.discard();bolts.clear();suppressed.clear();if(seal!=null)seal.clear();}
     }
     private static void award(ServerPlayer p,String id){var a=p.getServer().getAdvancements().get(ResourceLocation.fromNamespaceAndPath("heroesevolved",id));if(a!=null)p.getAdvancements().award(a,"observed");}
 }

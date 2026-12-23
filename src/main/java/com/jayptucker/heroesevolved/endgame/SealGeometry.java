@@ -113,9 +113,47 @@ public final class SealGeometry {
     public static final float LEAP_RADIUS = 6;
     public static final double LEAP_HEIGHT = 10, LEAP_SHORT = 3, LEAP_MIN = 10;
     public static final int LEAP_TICKS = 12;
-    /** The Unmaking: it climbs over the island's centre; a power used in the last {@code UNMAKING_DODGE} ticks slips it. */
-    public static final double UNMAKING_HEIGHT = 38;
-    public static final int UNMAKING_DODGE = 14;
+    /**
+     * The Unmaking: from over the island's centre it breathes a curtain of its fire from its jaws to the ground and turns
+     * once all the way round, in {@code UNMAKING_TURN} ticks. The curtain passes a spot faster the further out it is: at a
+     * sprint you can stay ahead of it only within about ten blocks of the middle. A tower hides you, a power used in the
+     * {@code UNMAKING_DODGE} ticks before it passes slips it, and {@code UNMAKING_SHARD} ticks apart a shard comes down
+     * where each fighter is running to. It hits within {@code UNMAKING_HALF} of itself, once a pass.
+     */
+    public static final double UNMAKING_HEIGHT = 24, UNMAKING_HALF = 1.3, UNMAKING_REACH = 78;
+    public static final int UNMAKING_DODGE = 14, UNMAKING_TURN = 250, UNMAKING_SHARD = 42, UNMAKING_FALLS = 26;
+    /** How far round it has turned {@code t} ticks into it (0 to 1): it takes a moment to get going, and to stop. */
+    public static double unmade(double t) {
+        double k = Math.clamp(t / UNMAKING_TURN, 0, 1), e = .06;
+        return k < e ? k * k / (2 * e * (1 - e)) : k > 1 - e ? 1 - (1 - k) * (1 - k) / (2 * e * (1 - e)) : (k - e / 2) / (1 - e);
+    }
+    /**
+     * Chain Sweep (the first phase, while a knot still holds it): it takes one of its own chains in its jaws, tears it off
+     * the altar, and swings it all the way round itself along the ground, {@code SWEEP_REACH} long: jump it, or be out of its
+     * reach, or right in under the body ({@code SWEEP_HOLE}). Then, {@code SWEEP_PAUSE} ticks later, all the way back at the
+     * height of a head ({@code SWEEP_HIGH} to {@code SWEEP_TOP}): duck it. The far end trails the jaws by {@code SWEEP_LAG} ticks.
+     */
+    public static final double SWEEP_REACH = 21, SWEEP_HOLE = 4;
+    public static final float SWEEP_LOW = .85F, SWEEP_HIGH = 1.6F, SWEEP_TOP = 2.3F;
+    public static final int SWEEP_TURN = 24, SWEEP_PAUSE = 16, SWEEP_LAG = 4, SWEEP_ALL = 2 * SWEEP_TURN + SWEEP_PAUSE + SWEEP_LAG;
+    /** How far round the jaws are {@code t} ticks into it: 0 to 1 and back. */
+    public static double swept(double t) {
+        double k = t < SWEEP_TURN + SWEEP_PAUSE / 2.0 ? Math.clamp(t / SWEEP_TURN, 0, 1) : 1 - Math.clamp((t - SWEEP_TURN - SWEEP_PAUSE) / SWEEP_TURN, 0, 1);
+        return k;
+    }
+    /** The angle of the chain {@code r} blocks out from the body, {@code t} ticks into it: it lies out along {@code start} first, and goes round {@code way} (1 or -1). */
+    public static double chain(double start, int way, double t, double r) { return start + way * Math.PI * 2 * swept(t - SWEEP_LAG * (r / SWEEP_REACH) * (r / SWEEP_REACH)); }
+    /** Whether the chain is on its way back, up at the height of a head: it rises over the pause. */
+    public static float raised(double t) { return (float) Math.clamp((t - SWEEP_TURN - SWEEP_LAG) / (SWEEP_PAUSE - SWEEP_LAG - 2.0), 0, 1); }
+    /**
+     * Undertow (the second phase): it goes into the ground head first as if it were water ({@code UNDER_ENTRY} wide), and the
+     * light of it runs along under the island after someone, no faster than {@code UNDER_SPEED}, cracking the ground over it.
+     * {@code UNDER_FIX} ticks before it comes up the place is fixed: a disc {@code UNDER_RADIUS} wide and {@code FISSURES}
+     * lanes out from it, which open {@code FISSURE_LATE} ticks after it does.
+     */
+    public static final float UNDER_ENTRY = 5, UNDER_RADIUS = 6.5F, FISSURE_HALF = 1.5F;
+    public static final double UNDER_DEPTH = 17, UNDER_RISE = 19, UNDER_SPEED = .52, FISSURE_LONG = 21;
+    public static final int UNDER_PLUNGE = 10, UNDER_SINK = 8, UNDER_RUN = 50, UNDER_FIX = 24, UNDER_UP = 9, UNDER_BREAKS = 4, FISSURES = 5, FISSURE_LATE = 9, UNDER_OUT = 18;
     public static final float OUTLAST_LEFT = 6;
     /** A low pressure ring (Wing Buffet and Rift Leap's shock): a jump clears it. */
     public static final double WAVE_SPEED = 1.35;
@@ -210,6 +248,8 @@ public final class SealGeometry {
     public static final float PIERCE = .3F, HEAVY_SHARE = .05F;
 
     // ---- Moves ----
+    /** The Unmaking's windup. */
+    public static final int UNMAKING_WINDUP = 70;
     /**
      * Every move: its windup at the first phase (the opening pose and signal; the mark fills over it, plus
      * {@link #travel}), its rest before the next, and whether it is cast in the air.
@@ -220,7 +260,9 @@ public final class SealGeometry {
         ROAR(26, 8, false), LEAP(20, 8, false), TAKEOFF(14, 10, false), UNMAKING(70, 20, false),
         // December 2026: the brood and three moves of the redesign (appended: ordinals go over the network).
         /** Brood Spew, cast in the air or on the ground. */
-        BROOD(28, 8, true), GALE(22, 8, false), SNATCH(24, 8, true), MAELSTROM(30, 10, true);
+        BROOD(28, 8, true), GALE(22, 8, false), SNATCH(24, 8, true), MAELSTROM(30, 10, true),
+        // The rebuild of December 22, 2026.
+        SWEEP(30, 10, false), UNDERTOW(18, 10, true);
         public final int windup, rest;
         public final boolean air;
         Move(int windup, int rest, boolean air) { this.windup = windup; this.rest = rest; this.air = air; }
@@ -228,15 +270,16 @@ public final class SealGeometry {
     }
     /** How long after its windup a move's hit lands: the mark fills over windup plus this. */
     public static int travel(Move move) {
-        return switch (move) { case RIFTDIVE -> DIVE_APPROACH; case DESCENT -> LAND_DROP; case STARFALL -> SHARD_FLIGHT; case LEAP -> LEAP_TICKS; case SNATCH -> SNATCH_APPROACH; case MAELSTROM -> MAEL_CIRCLE; default -> 0; };
+        return switch (move) { case RIFTDIVE -> DIVE_APPROACH; case DESCENT -> LAND_DROP; case STARFALL -> SHARD_FLIGHT; case LEAP -> LEAP_TICKS; case SNATCH -> SNATCH_APPROACH; case UNDERTOW -> UNDER_PLUNGE; case MAELSTROM -> MAEL_CIRCLE; default -> 0; };
     }
     /** How long the strike runs (the live beat), for the poses. */
     public static int strike(Move move) {
         return switch (move) {
             case BITE -> 3; case TAIL -> 4; case BUFFET -> 3; case SCORCH -> 8; case RUSH -> RUSH_TICKS; case ROAR -> 6;
             case LEAP -> LEAP_TICKS; case TAKEOFF -> 8; case RIFTDIVE -> DIVE_APPROACH + DIVE_PULLOUT; case BREATH -> RUN_TICKS;
-            case STARFALL -> SHARD_FLIGHT; case HARPOON -> 4; case DESCENT -> LAND_DROP; case UNMAKING -> 6;
+            case STARFALL -> SHARD_FLIGHT; case HARPOON -> 4; case DESCENT -> LAND_DROP; case UNMAKING -> UNMAKING_TURN;
             case BROOD -> SPEW_TICKS; case GALE -> GALE_TICKS; case SNATCH -> SNATCH_APPROACH + SNATCH_CARRY; case MAELSTROM -> MAEL_CIRCLE;
+            case SWEEP -> SWEEP_ALL; case UNDERTOW -> UNDER_PLUNGE + UNDER_SINK + UNDER_RUN + UNDER_UP + UNDER_OUT;
         };
     }
     /** The end pose: the strike held before the window opens (four ticks at least; five on the bite, a bait). */
@@ -262,14 +305,14 @@ public final class SealGeometry {
     public static boolean feint(Move move, int phase, int cast) { return feintable(move) && (phase == 2 && cast % 3 == 2 || phase >= 3 && cast % 2 == 1); }
     public static boolean heavy(Move move) {
         return move == Move.RIFTDIVE || move == Move.DESCENT || move == Move.RUSH || move == Move.LEAP || move == Move.UNMAKING || move == Move.TAIL
-                || move == Move.SNATCH || move == Move.MAELSTROM;
+                || move == Move.SNATCH || move == Move.MAELSTROM || move == Move.UNDERTOW;
     }
     /** What each move does before armour, at the first phase; 20% more each phase. */
     public static float damage(Move move, int phase) {
         float base = switch (move) {
             case BITE -> 14; case TAIL -> 16; case BUFFET -> 12; case SCORCH -> 13; case RUSH -> 18; case ROAR -> 7; case LEAP -> 19;
             case TAKEOFF -> 11; case RIFTDIVE -> 19; case BREATH -> 14; case STARFALL -> 11; case HARPOON -> 10; case DESCENT -> 20; case UNMAKING -> 26;
-            case BROOD -> 0; case GALE -> 5; case SNATCH -> 15; case MAELSTROM -> 18;
+            case BROOD -> 0; case GALE -> 5; case SNATCH -> 15; case MAELSTROM -> 18; case SWEEP -> 14; case UNDERTOW -> 17;
         };
         return base * (1 + .2F * (Math.max(1, phase) - 1));
     }
@@ -277,10 +320,10 @@ public final class SealGeometry {
     public static float poolDamage(int phase) { return phase >= 3 ? 5 : 4; }
     /** Moves that drink from a knot while they wind up, from the second phase (the room weapon). */
     public static boolean feeds(Move move, int phase) {
-        return phase >= 2 && (move == Move.BREATH || move == Move.UNMAKING || move == Move.LEAP || move == Move.MAELSTROM || phase == 2 && move == Move.RIFTDIVE);
+        return phase >= 2 && (move == Move.BREATH || move == Move.UNMAKING || move == Move.LEAP || move == Move.MAELSTROM || move == Move.UNDERTOW || phase == 2 && move == Move.RIFTDIVE);
     }
     /** Moves a charged hit can't break. */
-    public static boolean committed(Move move) { return move == Move.DESCENT || move == Move.TAKEOFF || move == Move.UNMAKING || move == Move.MAELSTROM; }
+    public static boolean committed(Move move) { return move == Move.DESCENT || move == Move.TAKEOFF || move == Move.UNMAKING || move == Move.MAELSTROM || move == Move.UNDERTOW; }
 
     // ---- Locks ----
     /**
@@ -305,9 +348,9 @@ public final class SealGeometry {
         if (phase <= 1) return odd ? new Move[]{Move.STARFALL, Move.RIFTDIVE} : new Move[]{Move.BREATH, Move.STARFALL};
         return switch (Math.floorMod(turn, 4)) {
             case 0 -> new Move[]{Move.STARFALL, Move.MAELSTROM, Move.RIFTDIVE};
-            case 1 -> new Move[]{Move.SNATCH, Move.RIFTDIVE, Move.BREATH};
+            case 1 -> new Move[]{Move.UNDERTOW, Move.SNATCH, Move.BREATH};
             case 2 -> new Move[]{Move.BREATH, Move.SNATCH, Move.STARFALL};
-            default -> new Move[]{Move.RIFTDIVE, Move.MAELSTROM, Move.SNATCH};
+            default -> new Move[]{Move.UNDERTOW, Move.MAELSTROM, Move.SNATCH};
         };
     }
     /** On the ground: close (under 9), mid (to 18), far, or up high. */
@@ -315,12 +358,12 @@ public final class SealGeometry {
         boolean odd = Math.floorMod(turn, 2) == 1;
         if (high) return phase >= 3 ? new Move[]{Move.HARPOON, Move.LEAP} : new Move[]{Move.HARPOON, Move.RUSH};
         if (distance < 9) return switch (phase) {
-            case 1 -> odd ? new Move[]{Move.BITE, Move.TAIL, Move.BUFFET} : new Move[]{Move.BUFFET, Move.BITE};
+            case 1 -> odd ? new Move[]{Move.BITE, Move.TAIL, Move.SWEEP} : new Move[]{Move.BUFFET, Move.BITE};
             case 2 -> odd ? new Move[]{Move.BITE, Move.SCORCH, Move.TAIL} : new Move[]{Move.TAIL, Move.BITE, Move.GALE};
             default -> odd ? new Move[]{Move.BITE, Move.TAIL, Move.GALE, Move.ROAR} : new Move[]{Move.TAIL, Move.BITE, Move.SCORCH, Move.BUFFET};
         };
         if (distance < 18) return switch (phase) {
-            case 1 -> odd ? new Move[]{Move.BUFFET, Move.RUSH} : new Move[]{Move.RUSH, Move.BITE};
+            case 1 -> odd ? new Move[]{Move.SWEEP, Move.RUSH} : new Move[]{Move.RUSH, Move.BITE};
             case 2 -> odd ? new Move[]{Move.GALE, Move.SCORCH, Move.RUSH} : new Move[]{Move.RUSH, Move.SCORCH, Move.BITE};
             default -> odd ? new Move[]{Move.GALE, Move.LEAP, Move.BITE} : new Move[]{Move.RUSH, Move.BITE, Move.TAIL};
         };

@@ -33,8 +33,8 @@ import java.util.WeakHashMap;
  * a dive as a ring fixes on the ground ({@link SealGeometry#spitWindup}), its throat glows, the glob leaves its jaw
  * {@link SealGeometry#GLOB_FLIGHT} ticks before the ring fills and lands as it does, it stalls low with its wings flared
  * (the window), and it climbs back. One that lives {@link SealGeometry#HOME_AFTER} ticks flies home into the Dragon's jaw
- * and mends it. The server steers it along exact paths, so the glob lands as its ring fills; the client draws it from
- * shapes (client/effects/setpiece/RiftwingArt), knowing only its state.
+ * and mends it. The server steers it along exact paths, so the glob lands as its ring fills; the client, knowing only its
+ * state, draws a small Dragon (entity/client/RiftwingRenderer) and the light it carries (client/effects/setpiece/RiftwingArt).
  */
 public final class Riftwing extends FlyingMob implements Enemy {
     public enum State { LAUNCH, CIRCLE, DIVE, STALL, CLIMB, HOME }
@@ -139,7 +139,7 @@ public final class Riftwing extends FlyingMob implements Enemy {
             case CIRCLE -> {
                 orbit += SealGeometry.WING_TURN;
                 steerTo(orbitPoint(seal), SealGeometry.WING_SPEED);
-                if (fighter != null && age >= nextDive && seal.casting != SealGeometry.Move.UNMAKING && seal.brood.mayDive(this)) dive(seal, phase);
+                if (fighter != null && age >= nextDive && seal.casting != SealGeometry.Move.UNMAKING && seal.playing != SealGeometry.Move.UNMAKING && seal.brood.mayDive(this)) dive(seal, phase);
             }
             case DIVE -> {
                 follow(false);

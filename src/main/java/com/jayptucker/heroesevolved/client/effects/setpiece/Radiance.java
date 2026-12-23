@@ -53,9 +53,9 @@ import java.util.List;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class Radiance {
     /** The looks, in the shader's own numbering ({@code Cloth}). */
-    enum Cloth { GLOW, STAR, CORONA, PLASMA, RAYS, COLUMN, HALO, ECLIPSE, SPECTRUM, GLASS, LAMP, CAUSTIC, SCAR, DRAIN, VEIL, FIELD, IRON }
+    enum Cloth { GLOW, STAR, CORONA, PLASMA, RAYS, COLUMN, HALO, ECLIPSE, SPECTRUM, GLASS, LAMP, CAUSTIC, SCAR, DRAIN, VEIL, FIELD, IRON, RIFT }
     /** Drawn over the ground through a box round it, not on a shape of their own. */
-    private static final Cloth[] LAID = {Cloth.DRAIN, Cloth.SCAR, Cloth.FIELD, Cloth.CAUSTIC, Cloth.LAMP};
+    private static final Cloth[] LAID = {Cloth.DRAIN, Cloth.SCAR, Cloth.RIFT, Cloth.FIELD, Cloth.CAUSTIC, Cloth.LAMP};
     private static final Cloth[] SHINING = {Cloth.VEIL, Cloth.RAYS, Cloth.GLOW, Cloth.CORONA, Cloth.COLUMN, Cloth.HALO, Cloth.SPECTRUM, Cloth.PLASMA, Cloth.ECLIPSE};
 
     static final ResourceLocation PATTERNS = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/effects/radiance.png");
@@ -345,6 +345,29 @@ public final class Radiance {
         Vec3 way = to.subtract(from);
         volume(c, Cloth.FIELD, from.lerp(to, .5), (float) way.length() * .5F, high, new float[] {red, dark, bright * .5F}, a, full, half, seed, (float) (Mth.positiveModulo(Math.atan2(way.z, way.x) / (Math.PI * 2), 1) * 16), AuroraShapes.clock(c));
     }
+    /**
+     * The ground split open over a place where something is about to land, light in the dark below it. {@code full} (0 to 1)
+     * is how far it has opened, and past 1 how far it has cooled again (2 is cold). A circle, with nothing inside
+     * {@code hollow}.
+     */
+    static void rift(Canvas c, Vec3 at, float r, float hollow, float full, float[] tint, float a, float seed) { rift(c, at, r, hollow, 0, 0, full, tint, a, seed); }
+    /** The same over a slice {@code half} radians either side of {@code way}. */
+    static void rift(Canvas c, Vec3 at, Vec3 way, float half, float r, float hollow, float full, float[] tint, float a, float seed) {
+        rift(c, at, r, hollow, half > 3 ? 0 : -half, turn(way), full, tint, a, seed);
+    }
+    /** The same down a lane from {@code from} to {@code to}, {@code half} blocks either side: it opens along it as it fills. */
+    static void rift(Canvas c, Vec3 from, Vec3 to, float half, float full, float[] tint, float a, float seed) {
+        if (skip(c, a, half)) { if (crude() && c.glow()) c.ribbon(new Vec3[] {from, to}, new float[] {half, half}, tint, new float[] {a * .2F, a * .2F}); return; }
+        Vec3 way = to.subtract(from);
+        volume(c, Cloth.RIFT, from.lerp(to, .5), (float) way.horizontalDistance() * .5F + .4F, 2.4F + (float) Math.abs(way.y) * .5F, tint, a, full, half, fraction(seed), turn(way), AuroraShapes.clock(c));
+    }
+    private static void rift(Canvas c, Vec3 at, float r, float hollow, float shape, float turn, float full, float[] tint, float a, float seed) {
+        if (skip(c, a, r)) { if (crude() && c.glow()) c.ring(at.add(0, .06, 0), Canvas.UP, r, .12F, 0, Mth.TWO_PI, tint, a); return; }
+        volume(c, Cloth.RIFT, at, r + .4F, 2.4F + .4F * Math.max(0, r - 7), tint, a, full, shape, Math.min(120, Math.round(hollow * 4)) + fraction(seed), turn, AuroraShapes.clock(c));
+    }
+    private static float fraction(float seed) { return .02F + .9F * Mth.positiveModulo(seed, 1); }
+    /** Which way {@code way} points, in sixteenths of a turn. */
+    private static float turn(Vec3 way) { return (float) (Mth.positiveModulo(Math.atan2(way.z, way.x) / (Math.PI * 2), 1) * 16); }
     /**
      * A piece of polished iron turned on a lathe from {@code from} to {@code to}: {@code r} is its thickness at each step.
      * The aurora round it shows in its face; {@code charge} is how strongly, {@code hot} how much it glows itself.

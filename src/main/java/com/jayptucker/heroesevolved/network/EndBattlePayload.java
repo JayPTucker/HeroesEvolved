@@ -25,13 +25,20 @@ public record EndBattlePayload(EndView view) implements CustomPacketPayload {
         for(int i=0;i<n;i++){knots.add(b.readVarInt());health.add(b.readFloat());at.add(vec(b));}
         return new SealView(v[0],v[1],v[2],v[3],v[4],v[5],v[6],drag,List.copyOf(knots),List.copyOf(health),List.copyOf(at));
     }
+    private static void duel(RegistryFriendlyByteBuf b,InheritanceView v){
+        b.writeVarInt(v.flags());b.writeFloat(v.wear());for(int value:new int[]{v.ribs(),v.ending(),v.ghost(),v.ghostAge()})b.writeVarInt(value+1);
+        vec(b,v.ghostAt());vec(b,v.ghostTo());
+    }
+    private static InheritanceView duel(RegistryFriendlyByteBuf b){
+        int flags=b.readVarInt();float wear=b.readFloat();return new InheritanceView(flags,wear,b.readVarInt()-1,b.readVarInt()-1,b.readVarInt()-1,b.readVarInt()-1,vec(b),vec(b));
+    }
     public static final StreamCodec<RegistryFriendlyByteBuf,EndBattlePayload> STREAM_CODEC=StreamCodec.of((b,p)->{
         var v=p.view;
-        for(int value:new int[]{v.stage(),v.phase(),v.clock(),v.stageAge(),v.boss(),v.dragon(),v.altar(),v.broken(),v.move(),v.windup(),v.grounded(),v.sampled()})b.writeInt(value);
-        b.writeFloat(v.charge());b.writeFloat(v.safeAngle());b.writeFloat(v.floor());
-        vec(b,v.origin());vec(b,v.target());vec(b,v.refuge());vec(b,v.feed());list(b,v.anchors());list(b,v.marks());seal(b,v.seal());
-    },b->new EndBattlePayload(new EndView(b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),
-            b.readFloat(),b.readFloat(),b.readFloat(),vec(b),vec(b),vec(b),vec(b),list(b),list(b),seal(b))));
+        for(int value:new int[]{v.stage(),v.phase(),v.clock(),v.stageAge(),v.boss(),v.dragon(),v.altar(),v.broken(),v.grounded()})b.writeInt(value);
+        b.writeFloat(v.charge());b.writeFloat(v.floor());
+        vec(b,v.refuge());vec(b,v.feed());list(b,v.anchors());seal(b,v.seal());duel(b,v.duel());
+    },b->new EndBattlePayload(new EndView(b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),
+            b.readFloat(),b.readFloat(),vec(b),vec(b),list(b),seal(b),duel(b))));
     @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
     public static void handle(EndBattlePayload p,IPayloadContext context){context.enqueueWork(()->EndClientState.accept(p.view));}
 }

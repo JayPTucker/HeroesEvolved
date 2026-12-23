@@ -1797,50 +1797,10 @@
       }
     ]
   },
-  "end_tethered": {
+  "end_dragon_fight": {
     "sounds": [
       {
-        "name": "heroesevolved:music/end_tethered",
-        "stream": true
-      }
-    ]
-  },
-  "end_riftstorm": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/end_riftstorm",
-        "stream": true
-      }
-    ]
-  },
-  "end_dying_star": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/end_dying_star",
-        "stream": true
-      }
-    ]
-  },
-  "end_inheritance": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/end_inheritance",
-        "stream": true
-      }
-    ]
-  },
-  "end_collector": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/end_collector",
-        "stream": true
-      }
-    ]
-  },
-  "end_one_more_future": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/end_one_more_future",
+        "name": "heroesevolved:music/end_dragon_fight",
         "stream": true
       }
     ]
@@ -1849,14 +1809,6 @@
     "sounds": [
       {
         "name": "heroesevolved:music/end_false_victory",
-        "stream": true
-      }
-    ]
-  },
-  "end_phase_break": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/end_phase_break",
         "stream": true
       }
     ]

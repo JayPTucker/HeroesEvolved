@@ -6,26 +6,31 @@ import com.jayptucker.heroesevolved.endgame.EndClientState;
 import com.jayptucker.heroesevolved.endgame.EndGeometry;
 import net.minecraft.world.phys.Vec3;
 
+import static com.jayptucker.heroesevolved.client.effects.setpiece.AuroraShapes.easeOut;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
 import static net.minecraft.util.Mth.*;
 
 /**
  * The Dragon changing back into Sylar (EndBattle.CHANGE; docs/the-living-seal.md, "The change"): Shapeshifting's own
  * change (ShapeArt.shell), scaled up to the coiled Dragon and run from the head down, as a Shapeshifter going back to
- * their own body does; and the Living Seal's three violet rings, broken as they were round its chest, knitting whole
- * as they close on his. Everything runs on the change's own clock (EndGeometry), the one the server keeps.
+ * their own body does; and everything that burned in the Dragon goes into him. The island lights under it as it coils;
+ * then the light lifts out of the cracks and off its back in ropes, winds round the shrinking shell and is drawn into his
+ * chest, the cracks going dark from the edge in as it goes. What he fights with next is that. Everything runs on the
+ * change's own clock (EndGeometry), the one the server keeps.
  *
- * <p>Origin: where the Dragon lay (the shell's feet). Target: the Seal's centre as the change began. Seed: bit 0 his
- * return after a wipe (no shell, the rings close on him from above), bit 1 no Dragon to change (the shell from his own
- * size), the Dragon's yaw in degrees above them.
+ * <p>Origin: where the Dragon lay (the shell's feet). Target: its chest as the change began. Seed: bit 0 his return after
+ * a wipe (no shell: it comes back to him from the altars), bit 1 no Dragon to change (the shell from his own size), the
+ * Dragon's yaw in degrees above them.
  */
 final class EndChangeArt {
-    private static final float[] SEAL = SealArt.SEAL, FRACTURE = SealArt.FRACTURE, PALE = rgb(0xE8E3FF);
-    private static final Vec3 UP = new Vec3(0, 1, 0);
+    private static final float[] DUST = rgb(0xB9B48A), HOT = rgb(0xFF6426), VIOLET = rgb(0xB04CFF);
     /** Sylar's own outline (his hitbox), what the shell shrinks to. */
     private static final float HIS_WIDTH = .6F, HIS_HEIGHT = 1.8F;
     /** The plates at the Dragon's size, a little more than twice a Shapeshifter's. */
     private static final float PLATES = 2.2F;
+    private static final int ROPES = 9;
+    /** Its shell is its own hide, black and violet, and everything in it burns behind the plates (entity/client/SealBody). */
+    private static final ShapeArt.Hide HIDE = new ShapeArt.Hide(rgb(0x140C20), rgb(0x3A2650), rgb(0xB98CE0), HOT, rgb(0xE9C8FF), true, true);
 
     private EndChangeArt() {}
 
@@ -43,43 +48,68 @@ final class EndChangeArt {
             float u = EndGeometry.shell(age);
             if (u > 0 && u < 1) {
                 float fromW = unmasked ? HIS_WIDTH * 1.4F : EndGeometry.SHELL_WIDTH, fromH = unmasked ? HIS_HEIGHT * 1.15F : EndGeometry.SHELL_HEIGHT;
-                ShapeArt.shell(c, feet, yaw, fromW, fromH, HIS_WIDTH, HIS_HEIGHT, true, 7177, u, false, 0, unmasked ? 1 : PLATES);
+                ShapeArt.shell(c, feet, yaw, fromW, fromH, HIS_WIDTH, HIS_HEIGHT, true, 7177, u, false, 0, unmasked ? 1 : PLATES, HIDE);
             }
-            // The swap: a breath of pale light inside the shell as the Dragon's body goes and his stands in it.
+            // The swap: light through every seam of the shell as the Dragon's body goes and his stands in it.
             float swap = EndGeometry.SYLAR_AT;
-            if (c.glow() && age > swap - 6 && age < swap + 16) {
-                float k = age < swap ? smooth(swap - 6, swap, age) : 1 - smooth(swap, swap + 16, age);
-                c.glow(his, 1.6F + 1.4F * k, PALE, .5F * k);
+            if (age > swap - 12 && age < swap + 20) {
+                float k = age < swap ? smooth(swap - 12, swap, age) : 1 - smooth(swap, swap + 20, age);
+                Radiance.glow(c, his, 1.4F + 2 * k, VIOLET, k, 1, .7F, .3F);
+                Radiance.lamp(c, his, 18, VIOLET, k, true, 0, .3F);
+                if (age > swap) Refraction.halo(c, his, .5F + 9 * easeOut((age - swap) / 20), 1, 1 - (age - swap) / 20, .5F, .25F, 1 - (age - swap) / 20);
             }
         }
-        rings(c, a, age, back, his, fade);
+        if (!unmasked) taken(c, a, age, back, feet, his);
+        drawn(c, age, back, his, fade);
     }
 
-    /** The Seal's three rings: from round the Dragon's chest (or above him, on his return), knitting whole round his. */
-    private static void rings(Canvas c, Active a, float age, boolean back, Vec3 his, float fade) {
-        if (!c.glow()) return;
-        float k = back ? smooth(0, 60, age) : EndGeometry.ringsClosed(age);
-        Vec3 from = back ? his.add(0, 4, 0) : a.target();
-        Vec3 at = from.lerp(his, k);
-        float time = c.time();
-        // As they lock round him, a flash runs round them.
-        float locked = back ? 60 : EndGeometry.RINGS_TO, flash = age < locked ? 0 : (float) Math.exp(-(age - locked) / 6);
-        for (int i = 0; i < 3; i++) {
-            float spin = time * (.035F + .012F * i) * (i == 1 ? -1 : 1) * (1 - .6F * k);
-            Vec3 axis = new Vec3(sin(spin + i * 2.1F) * .55, 1, cos(spin * .7F + i) * .55).normalize();
-            float r = lerp(k, 3.3F + i * .7F, .78F + i * .17F);
-            float whole = .45F + .55F * smooth(.35F, .95F, k);
-            float alpha = fade * (.7F + .3F * flash);
-            if (whole >= .999F) {
-                c.ring(at, axis, r, lerp(k, .05F, .03F), 0, TWO_PI, SEAL, alpha * .85F);
-                c.ring(at, axis, r, .012F, 0, TWO_PI, FRACTURE, alpha * (.4F + .6F * flash));
-            } else for (int piece = 0; piece < 3; piece++) {
-                float start = piece * TWO_PI / 3 + spin, to = start + TWO_PI / 3 * whole;
-                c.ring(at, axis, r, lerp(k, .05F, .03F), start, to, SEAL, alpha * .75F);
-            }
+    /** All of its light going into him: out of the ground it lay on, off its back, or, the second time, from the altars. */
+    private static void taken(Canvas c, Active a, float age, boolean back, Vec3 feet, Vec3 his) {
+        float from = back ? 0 : EndGeometry.RINGS_FROM, to = back ? 60 : EndGeometry.RINGS_TO;
+        float closed = smooth(from + 14, to + 8, age), r = lerp(closed, 9.5F, 1.1F);
+        if (!back && age < to + 14) {
+            // The island under it, lit from the middle out as it coils, dark from the edge in as he takes it.
+            float open = smooth(0, 34, age);
+            Radiance.rift(c, feet, r, 0, .97F * open, mix(HOT, VIOLET, smooth(from, to, age)), 1 - smooth(to, to + 14, age), .37F);
         }
-        if (flash > .02F) c.glow(at, .9F + .6F * flash, SEAL, .35F * flash * fade);
-        // While they travel, a thread of the Seal's light runs back to where they came from.
-        if (k > .02F && k < .98F) c.line(from, at, .03F * (1 - k), SEAL, 0, .45F * fade);
+        var anchors = EndClientState.view().anchors();
+        int n = back ? anchors.size() : ROPES;
+        for (int i = 0; i < n; i++) {
+            float late = (back ? 6 : 22) * hash(i, 11), k = smooth(from + late, from + late + 26, age), done = smooth(to - 16 + late * .3F, to + 6, age);
+            if (k <= 0 || done >= 1) continue;
+            // One rope: from where it starts, up, round him, and in at his chest. Its tail end runs in after it.
+            float turn = i * 2.399F + age * .035F, high = 2.5F + 3.5F * hash(i, 7), out = 5.5F + 3 * hash(i, 3);
+            // It is rooted in the lit ground, near the edge of what is still lit: as that closes, its root is dragged in after it.
+            float root = Math.min(out, r * (.72F + .2F * hash(i, 5)));
+            Vec3 start = back ? anchors.get(i) : EndBattleArt.ground(c, feet.add(cos(i * 2.399F) * root, .1, sin(i * 2.399F) * root));
+            int m = 22;
+            Vec3[] l = new Vec3[m]; float[] w = new float[m], al = new float[m];
+            for (int j = 0; j < m; j++) {
+                float u = j / (m - 1F), at = lerp(u, done, Math.max(done, k)), round = (1 - at) * (1 - at) * (back ? 3 : out * .8F) + .15F, ang = turn + at * 4.6F;
+                Vec3 far = start.lerp(his, smooth(0, .75F, at)), near = his.add(cos(ang) * round, high * (1 - at) * sin(Math.min(1, at * 1.6F) * PI * .8F), sin(ang) * round);
+                l[j] = far.lerp(near, smooth(.05F, .55F, at));
+                w[j] = .34F * (1 - .55F * at) * smooth(0, .12F, u) * smooth(0, .1F, 1 - u + .06F);
+                al[j] = (.5F + .5F * Math.max(0, sin((u * 3 - age * .10F + i) * TWO_PI))) * smooth(0, .1F, u + .02F);
+            }
+            // The Dragon's fire where it leaves the ground, and his by the time it reaches him.
+            Radiance.plasma(c, l, w, al, mix(HOT, VIOLET, clamp(k * .35F + smooth(from, to, age) * .8F + (i % 3 == 0 ? .3F : 0), 0, 1)), .5F, .55F + .3F * k, i * .17F);
+        }
+        // The last of it goes in, and he takes the weight of it.
+        float in = age - to;
+        if (in >= 0 && in < 26) {
+            float k = easeOut(in / 14);
+            if (in < 14) Refraction.halo(c, his, 5 * (1 - k) + .4F, 1, 1 - k * .5F, .5F, .25F, 1 - k * .6F);
+            InheritanceArt.dust(c, feet, .6F, 4.5F, in, 26, 16, .8F, .45F, DUST, 31);
+            InheritanceArt.sparks(c, his, new Vec3(0, .3, 0), in, 14, 20, .35F, VIOLET, 5);
+        }
+    }
+
+    /** It stays lit in him: a slow beat under his coat while he talks, on until the fight takes it up. */
+    private static void drawn(Canvas c, float age, boolean back, Vec3 his, float fade) {
+        float on = smooth(back ? 50 : EndGeometry.RINGS_TO - 10, back ? 64 : EndGeometry.RINGS_TO + 4, age) * fade;
+        if (on <= 0) return;
+        float beat = (float) Math.exp(-Math.floorMod((int) age, 34) / 7.0) * (.9F + .1F * sin(age));
+        Radiance.glow(c, his.add(0, .05, 0), .38F + .22F * beat, VIOLET, on * (.35F + .65F * beat), .8F, .8F, .9F);
+        Radiance.lamp(c, his, 6, VIOLET, on * (.25F + .5F * beat), false, 0, .2F);
     }
 }

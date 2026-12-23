@@ -42,31 +42,45 @@ final class SylarBossBar implements PaintedBossBar.Style {
     private static float stance, broke = -1000;
 
     /**
-     * His guard, in the frozen city (story/sylar/FrozenCityStance): a thin brass strip under the plate that fills from the
+     * His guard, in the frozen city and in the End (combat/duel/Duel): a thin strip under the plate that fills from the
      * middle both ways as it wears down, reddens near the end, and flashes white and empties as it breaks. Nothing shows
      * while it is whole.
      */
-    private static void stance(GuiGraphics g, int x, int y, float time) {
-        com.jayptucker.heroesevolved.story.sylar.SylarEntity s = com.jayptucker.heroesevolved.story.sylar.SylarEntity.inCity();
-        float now = s == null ? 0 : s.stance();
+    private static void stance(GuiGraphics g, int x, int y, float time, float now, int brass, int mark) {
         if (now >= 1 && stance < 1) broke = time;
         stance = now >= 1 ? 1 : stance + Mth.clamp(now - stance, -0.02F, 0.06F);
         float flash = 1 - Mth.clamp((time - broke) / 14, 0, 1);
         if (stance < 0.02F && flash <= 0) return;
         int cx = x + WATCH_X, top = y + STANCE_Y, half = Math.round(STANCE_HALF * Mth.clamp(stance, 0, 1));
         g.fill(cx - STANCE_HALF - 1, top - 1, cx + STANCE_HALF + 1, top + 3, 0xA0100C06);
-        int col = PaintedBossBar.mix(PaintedBossBar.mix(0xD9A94E, 0xFF4A32, Mth.clamp((stance - 0.55F) / 0.4F, 0, 1)), 0xFFFFFF, flash);
+        int col = PaintedBossBar.mix(PaintedBossBar.mix(brass, 0xFF4A32, Mth.clamp((stance - 0.55F) / 0.4F, 0, 1)), 0xFFFFFF, flash);
         g.fill(cx - half, top, cx + half, top + 2, 0xFF000000 | col);
         g.fill(cx - half, top, cx + half, top + 1, 0xFF000000 | PaintedBossBar.mix(col, 0xFFFFFF, 0.35F));
-        g.fill(cx - 1, top - 1, cx + 1, top + 3, 0xFFFFE7A8);
+        g.fill(cx - 1, top - 1, cx + 1, top + 3, mark);
+    }
+
+    /** How near he is to being dragged out of the sky, or his cocoon to breaking: pale, and over the guard, while either lasts. */
+    private static void wear(GuiGraphics g, int x, int y, com.jayptucker.heroesevolved.endgame.InheritanceView duel) {
+        if (!duel.has(com.jayptucker.heroesevolved.endgame.InheritanceView.ALOFT) && !duel.has(com.jayptucker.heroesevolved.endgame.InheritanceView.COCOONED)) return;
+        int left = x + WATCH_X - STANCE_HALF, top = y + STANCE_Y + 5, long_ = Math.round(STANCE_HALF * 2 * Mth.clamp(duel.wear(), 0, 1));
+        g.fill(left - 1, top - 1, left + STANCE_HALF * 2 + 1, top + 3, 0xA00B0714);
+        g.fill(left, top, left + long_, top + 2, 0xFFE9DCFF);
+        for (int i = 1; i < 8; i++) g.fill(left + i * STANCE_HALF / 4, top, left + i * STANCE_HALF / 4 + 1, top + 2, 0xC00B0714);
     }
 
     @Override public void over(GuiGraphics g, int x, int y, BossBars.Look look, LerpingBossEvent boss, int colour, float pulse, float time) {
         if (look == BossBars.Look.SYLAR_INHERITANCE) {
             PaintedBossBar.sparks(g, x + WATCH_X, y + WATCH_Y + 1, RINGS, colour, time);
+            var view = com.jayptucker.heroesevolved.endgame.EndClientState.view();
+            boolean fights = view.stage() == com.jayptucker.heroesevolved.endgame.EndBattle.SYLAR;
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            var him = level != null && fights && level.getEntity(view.boss()) instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity s ? s : null;
+            stance(g, x, y, time, him == null ? 0 : him.stance(), 0xA67BFF, 0xFFE9DCFF);
+            if (fights) wear(g, x, y, view.duel());
             return;
         }
-        stance(g, x, y, time);
+        com.jayptucker.heroesevolved.story.sylar.SylarEntity city = com.jayptucker.heroesevolved.story.sylar.SylarEntity.inCity();
+        stance(g, x, y, time, city == null ? 0 : city.stance(), 0xD9A94E, 0xFFFFE7A8);
         // The second hand, a tick a second.
         float a = (float) Math.floor(time / 20) % 60 / 60F * Mth.TWO_PI;
         float dx = Mth.sin(a), dy = -Mth.cos(a);

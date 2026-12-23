@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.endgame;
 
 import com.jayptucker.heroesevolved.combat.BossLocks;
+import com.jayptucker.heroesevolved.combat.Telegraphs;
 import com.jayptucker.heroesevolved.combat.BossScaling;
 import com.jayptucker.heroesevolved.endgame.SealGeometry.Move;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
@@ -9,10 +10,6 @@ import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.sylar.SylarVoice;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -32,7 +29,6 @@ import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 import java.util.*;
 import java.util.function.BiConsumer;
 
@@ -59,6 +55,8 @@ public final class SealFight {
     static final class Pool { final Vec3 at; final int life; int age; Pool(Vec3 at, int life) { this.at = at; this.life = life; } }
     /** A blow fixed to land on a spot at a set tick (Breath Maelstrom's burst): its warning fills to it. */
     static final class Burst { final Vec3 at; final float radius, damage; final int due; Burst(Vec3 at, float radius, float damage, int due) { this.at = at; this.radius = radius; this.damage = damage; this.due = due; } }
+    /** A lane of the ground fixed to split at a set tick (Undertow). */
+    record Fissure(Vec3 from, Vec3 to, float damage, int due) {}
     /** A low ring of pressure rolling out over the ground (Wing Buffet, Rift Leap's shock): a jump clears it. */
     static final class Ring {
         final Vec3 at; final float damage; final double reach; int age; final Set<UUID> hit = new HashSet<>();
@@ -74,6 +72,18 @@ public final class SealFight {
     final List<Pool> pools = new ArrayList<>();
     final List<Ring> rings = new ArrayList<>();
     final List<Burst> bursts = new ArrayList<>();
+    final List<Fissure> fissures = new ArrayList<>();
+    /** The strike it is in the middle of, for the three that go on for seconds: Chain Sweep, Undertow, The Unmaking. */
+    Move playing;
+    /** Undertow: whether it is down inside the island, where nothing reaches it, whom it is after, and where the ground lights up over it. */
+    boolean under;
+    private ServerPlayer chased;
+    Vec3 lure = Vec3.ZERO;
+    /** Chain Sweep and The Unmaking: the angle it starts from and which way it goes round; and the altar the chain is torn off. */
+    double laid;
+    int way = 1, torn;
+    /** When The Unmaking last touched each fighter: once a pass. */
+    private final Map<UUID, Integer> burned = new HashMap<>();
     /** Its Riftwings (December 2026). */
     public final SealBrood brood = new SealBrood(this);
     private final Set<UUID> struck = new HashSet<>();
@@ -229,7 +239,7 @@ public final class SealFight {
         if (leg != null && leg.committed) return;
         legs.clear(); twists.clear();
     }
-    public void cancelAll() { legs.clear(); twists.clear(); falling = false; }
+    public void cancelAll() { legs.clear(); twists.clear(); falling = false; under = false; playing = null; }
 
     // ---- the ground ----
     /** The standing height of the ground at x, z (the island's floor where it isn't loaded). */
@@ -308,7 +318,6 @@ public final class SealFight {
             if (casting == null && legs.isEmpty() && crash == 0) e.grounded--;
             quiet = nearest(SealGeometry.IDLE_REACH) == null ? quiet + 1 : 0;
         }
-        if (casting == Move.SCORCH && e.clock % 3 == 0) { Vec3 mouth = d.head.getBoundingBox().getCenter(); e.level.sendParticles(ParticleTypes.DRAGON_BREATH, mouth.x, mouth.y, mouth.z, 6, .4, .3, .4, .01); }
         drag = Math.max(0, drag - SealGeometry.DRAG_FADE);
         if (flung != null) {
             if (flung.isAlive() && !flung.isPassenger()) { flung.setDeltaMovement(fling); flung.hurtMarked = true; }
@@ -317,16 +326,16 @@ public final class SealFight {
         tickKnots();
         ground();
         tickBursts();
+        tickFissures();
         brood.tick();
         tickBrand();
-        if (e.clock % 3 == 0) aura(d);
         if (stance > 0 && e.clock - lastStance > 45 && e.clock % 20 == 0) stance--;
 
         if (e.transition > 0) { e.transition--; return; }
         if (crash > 0) { if (--crash == 0) recover(); return; }
         if (stagger > 0) { stagger--; return; }
         if (casting != null) {
-            if (--windup <= 0) { Move move = casting; casting = null; land(move); landed(move); }
+            if (--windup <= 0) { Move move = casting; casting = null; playing = move == Move.SWEEP || move == Move.UNDERTOW || move == Move.UNMAKING ? move : null; land(move); landed(move); }
             return;
         }
         if (!legs.isEmpty()) return;
@@ -400,12 +409,12 @@ public final class SealFight {
         e.marks.clear();
         struck.clear();
         windup = SealGeometry.castWindup(move, phase(), cast, fightersAverage());
-        if (move == Move.UNMAKING) windup = EndGeometry.Move.ENDINGS.windup;
+        if (move == Move.UNMAKING) windup = SealGeometry.UNMAKING_WINDUP;
         if (!warn(move)) { e.marks.clear(); return false; }
         casts.put(move, cast + 1);
         feint = SealGeometry.feint(move, phase(), cast) && move != Move.UNMAKING;
         casting = move; action = move; castTotal = windup; actionStart = e.clock;
-        if (SealGeometry.feeds(move, phase())) feed();
+        if (SealGeometry.feeds(move, phase())) feed(Math.max(SealGeometry.FEED_TICKS, windup + SealGeometry.strike(move) + 20));
         e.broadcast();
         return true;
     }
@@ -561,38 +570,111 @@ public final class SealFight {
                     if (maelGap(k)) continue;
                     Vec3 seat = maelSeat(k);
                     e.marks.add(seat.add(0, .9, 0));
-                    SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_WARNING, seat, seat, SealGeometry.POOL_RADIUS, d, 0,
-                            seed(move, 0, windup + Math.round(SealGeometry.MAEL_CIRCLE * (k + .5F) / SealGeometry.MAEL_SEATS)));
+                    mark(move, seat, seat, SealGeometry.POOL_RADIUS, windup + Math.round(SealGeometry.MAEL_CIRCLE * (k + .5F) / SealGeometry.MAEL_SEATS));
                 }
-                SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_WARNING, centre, centre, SealGeometry.MAEL_INNER, d, 0,
-                        seed(move, 0, windup + SealGeometry.MAEL_CIRCLE + SealGeometry.MAEL_BURST));
+                mark(move, centre, centre, SealGeometry.MAEL_INNER, windup + SealGeometry.MAEL_CIRCLE + SealGeometry.MAEL_BURST);
                 legs.clear(); legs.add(toward(maelRing(maelStart), maelTangent(maelStart), windup, true));
                 sound(d.position(), SoundEvents.ENDER_DRAGON_GROWL, 7, .7F); sound(d.position(), SoundEvents.BREEZE_CHARGE, 6, .5F);
             }
             case UNMAKING -> {
-                var people = fighters();
-                Vec3 high = EndGeometry.center(e.data.floor).add(0, SealGeometry.UNMAKING_HEIGHT, 0);
+                if (fighters().isEmpty()) return false;
+                Vec3 centre = EndGeometry.center(e.data.floor), high = centre.add(0, SealGeometry.UNMAKING_HEIGHT, 0);
                 e.grounded = 0;
-                legs.clear(); legs.add(toward(high, approach(high), 30, true)); hold(high, Math.max(1, windup - 30) + 2);
-                e.castFrom = high.add(0, 2, 0);
-                e.safeAngle = (float) (Math.atan2(people.getFirst().getZ(), people.getFirst().getX()) + Math.PI / 2);
-                e.target = EndGeometry.center(e.data.floor).add(Math.cos(e.safeAngle) * 110, 0, Math.sin(e.safeAngle) * 110);
-                for (ServerPlayer p : people) {
-                    Vec3 side = p.getLookAngle().multiply(1, 0, 1).normalize().cross(new Vec3(0, 1, 0));
-                    if (side.lengthSqr() < .01) side = new Vec3(1, 0, 0);
-                    e.marks.add(p.position().add(0, .9, 0).add(side.scale(EndGeometry.SAFE_ORBIT_OFFSET)));
-                }
-                SetPiecePayload.sendSeeded(e.level, Piece.END_BATTLE_WARNING, e.castFrom, e.target, 1, d, 0, EndMoves.seed(EndGeometry.Move.ENDINGS, -1, 0));
-                for (Vec3 safe : e.marks) SetPiecePayload.sendSeeded(e.level, Piece.END_BATTLE_WARNING, e.castFrom, safe, 1, d, 0, EndMoves.seed(EndGeometry.Move.ENDINGS, -1, 1));
+                way = Math.floorMod(casts(move), 2) == 0 ? 1 : -1;
+                laid = farthestRound(centre);
+                Vec3 toward = around(laid);
+                legs.clear(); legs.add(toward(high, approach(high), 30, true));
+                Leg draws = new Leg(high, high, high, high, Math.max(1, windup - 30) + 2, true, false, false);
+                draws.step = (prev, now) -> turn(SealGeometry.yaw(toward), 9);
+                legs.add(draws);
+                burned.clear(); spot = centre;
+                e.castFrom = high.add(toward.scale(5)).add(0, 1, 0); e.target = groundAt(centre.add(toward.scale(20)));
+                SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_CURTAIN, e.castFrom, e.target, way > 0 ? 1 : 2, d, 0, windup);
                 sound(d.position(), SoundEvents.ENDER_DRAGON_GROWL, 8, .45F);
                 sound(d.position(), SoundEvents.BEACON_POWER_SELECT, 6, .5F);
+                tell("unmaking");
+            }
+            case SWEEP -> {
+                Vec3 body = d.position();
+                ServerPlayer p = nearest(SealGeometry.SWEEP_REACH + 6);
+                if (p == null) return false;
+                // The chain it tears off is the one that lies furthest round from whoever is nearest: the first pass takes its time to reach them.
+                Vec3 to = approach(p.position());
+                torn = -1;
+                double most = -2;
+                for (int i = 0; i < 4; i++) {
+                    if (knots[i] == null || knots[i].isRemoved() || knots[i].state() != SealView.WARDING) continue;
+                    Vec3 at = knotAt(i).subtract(body).multiply(1, 0, 1);
+                    double away = at.length() < 6 ? -1.5 : -at.normalize().dot(to);
+                    if (away > most) { most = away; torn = i; laid = Math.atan2(at.z, at.x); }
+                }
+                if (torn < 0) return false;
+                way = Math.floorMod(casts(move), 2) == 0 ? 1 : -1;
+                spot = body; e.castFrom = body; e.target = knotAt(torn); e.marks.add(body.add(0, .9, 0));
+                twist(SealGeometry.yaw(around(laid)), Math.max(1, windup * 2 / 3));
+                SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_SWEEP, body, e.target, way > 0 ? 1 : 2, d, 0, windup | torn << 10);
+                sound(body, SoundEvents.CHAIN_BREAK, 6, .45F); sound(body, SoundEvents.ENDER_DRAGON_GROWL, 6, .65F);
+                tell("sweep");
+            }
+            case UNDERTOW -> {
+                ServerPlayer p = pick(); if (p == null) return false;
+                Vec3 away = approach(p.position()).scale(-1), at = null;
+                for (double turn : new double[]{0, .6, -.6, 1.2, -1.2, 2, -2, 3}) {
+                    Vec3 there = groundAt(island(p.position().add(away.yRot((float) turn).scale(17))));
+                    if (solid(there.x, there.z) && there.distanceTo(p.position()) > 9 && EndMoves.seen(e.level, there.add(0, 20, 0), there.add(0, 1, 0))) { at = there; break; }
+                }
+                if (at == null) return false;
+                chased = p; spot = at; dir = approach(at); lure = at;
+                Vec3 over = at.subtract(dir.scale(7)).add(0, 21, 0);
+                legs.clear(); legs.add(toward(over, dir, windup, true));
+                e.marks.add(at.add(0, .9, 0)); e.target = at; e.castFrom = over;
+                warning(move, at, at, SealGeometry.UNDER_ENTRY, 0);
+                sound(d.position(), SoundEvents.ENDER_DRAGON_GROWL, 7, .5F);
+                tell("undertow");
             }
         }
         return true;
     }
+    /** The way {@code angle} points along the ground. */
+    static Vec3 around(double angle) { return new Vec3(Math.cos(angle), 0, Math.sin(angle)); }
+    /** Where round {@code centre} The Unmaking starts: just behind a fighter, so that whoever it comes to first has the longest wait there is. */
+    private double farthestRound(Vec3 centre) {
+        double best = 0, most = -1;
+        for (ServerPlayer p : fighters()) {
+            double from = Math.atan2(p.getZ() - centre.z, p.getX() - centre.x) + way * .45, wait = Mth.TWO_PI;
+            for (ServerPlayer q : fighters()) wait = Math.min(wait, round(from, Math.atan2(q.getZ() - centre.z, q.getX() - centre.x)));
+            if (wait > most) { most = wait; best = from; }
+        }
+        return best;
+    }
+    /** How far it is from angle {@code from} to {@code to}, going round {@link #way}: 0 to a whole turn. */
+    private double round(double from, double to) { double turn = (to - from) * way % Mth.TWO_PI; return turn < 0 ? turn + Mth.TWO_PI : turn; }
     /** A warning on the ground or in the air, filling over this cast's windup plus the move's travel. */
     private void warning(Move move, Vec3 origin, Vec3 target, float scale, int role) {
-        SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_WARNING, origin, target, scale, dragon(), 0, seed(move, role, windup + SealGeometry.travel(move)));
+        if (role == 0) mark(move, origin, target, scale, windup + SealGeometry.travel(move));
+        else SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_WARNING, origin, target, scale, dragon(), 0, seed(move, role, windup + SealGeometry.travel(move)));
+    }
+    /** The ground {@code move} will take, {@code ticks} from now: drawn for the players, and told to whoever fights beside them (combat/Telegraphs: Peter and Claire step out of it). */
+    private void mark(Move move, Vec3 origin, Vec3 target, float scale, int ticks) {
+        SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_WARNING, origin, target, scale, dragon(), 0, seed(move, 0, ticks));
+        switch (move) {
+            case RIFTDIVE -> { Telegraphs.lane(e.level, origin, target, SealGeometry.DIVE_RADIUS, ticks); Telegraphs.circle(e.level, spot, SealGeometry.DIVE_IMPACT, ticks); }
+            case BREATH -> Telegraphs.lane(e.level, origin, target, SealGeometry.RUN_RADIUS, ticks);
+            case RUSH -> Telegraphs.lane(e.level, origin, target, SealGeometry.RUSH_RADIUS, ticks);
+            case BITE -> Telegraphs.lane(e.level, origin, target, SealGeometry.BITE_RADIUS, ticks);
+            case SNATCH -> Telegraphs.lane(e.level, origin, target, SealGeometry.SNATCH_RADIUS, ticks);
+            case HARPOON -> Telegraphs.lane(e.level, origin, target, SealGeometry.HARPOON_RADIUS, ticks);
+            case TAIL -> sector(origin, SealGeometry.TAIL_RADIUS, SealGeometry.TAIL_HALF, ticks);
+            case SCORCH -> sector(origin, SealGeometry.SCORCH_RADIUS, SealGeometry.SCORCH_HALF, ticks);
+            case GALE -> sector(origin, SealGeometry.GALE_RADIUS, SealGeometry.GALE_HALF, ticks);
+            // Its wave goes under a jump, and out as far as anyone could step.
+            case BUFFET -> {}
+            default -> { if (move == Move.UNDERTOW && !origin.equals(target)) Telegraphs.lane(e.level, origin, target, scale, ticks); else Telegraphs.circle(e.level, target, scale, ticks); }
+        }
+    }
+    private void sector(Vec3 body, double reach, float half, int ticks) {
+        Vec3 way = dir;
+        Telegraphs.area(e.level, body, reach, p -> Math.abs(p.y - body.y) < 5 && EndGeometry.inSector(body, way, reach + 1, half, p), ticks);
     }
     // ---- Breath Maelstrom's ring ----
     boolean maelGap(int seat) { return Math.floorMod(seat - maelGap, SealGeometry.MAEL_SEATS) < SealGeometry.MAEL_GAP; }
@@ -618,13 +700,7 @@ public final class SealFight {
             case BREATH -> run();
             case STARFALL -> {
                 Vec3 from = SealGeometry.chest(d);
-                for (Vec3 mark : e.marks) {
-                    EndBolt bolt = com.jayptucker.heroesevolved.registry.ModEntities.END_BOLT.get().create(e.level);
-                    if (bolt == null) continue;
-                    Vec3 to = mark.add(0, -.6, 0);
-                    bolt.setOwner(d); bolt.setPos(from); bolt.setDeltaMovement(to.subtract(from).scale(1D / SealGeometry.SHARD_FLIGHT)); bolt.accelerationPower = 0;
-                    bolt.shard(damage(move)); e.level.addFreshEntity(bolt); e.bolts.add(bolt);
-                }
+                for (Vec3 mark : e.marks) shard(from, mark.add(0, -.6, 0), SealGeometry.SHARD_FLIGHT);
                 sound(from, SoundEvents.ENDER_DRAGON_SHOOT, 6, .8F); sound(from, SoundEvents.AMETHYST_CLUSTER_BREAK, 6, .6F);
             }
             case HARPOON -> {
@@ -649,7 +725,7 @@ public final class SealFight {
                         push(p, dir.scale(1.1).add(0, .4, 0));
                 Leg lunge = new Leg(body, body, body.add(dir.scale(3)), body.add(dir.scale(3)), 3, true, false, false),
                         back = new Leg(body.add(dir.scale(3)), body.add(dir.scale(3)), body, body, 6, true, false, false);
-                legs.add(lunge); legs.add(back); flash(move, a, b, 1);
+                legs.add(lunge); legs.add(back);
                 sound(body, SoundEvents.EVOKER_FANGS_ATTACK, 3, .5F); sound(body, SoundEvents.ENDER_DRAGON_HURT, 3, 1.4F);
                 CameraShakePayload.sendAround(e.level, body, 40, .12F, 8);
             }
@@ -659,13 +735,13 @@ public final class SealFight {
                     if (Math.abs(p.getY() - body.y) < 5 && EndGeometry.inSector(body, dir, SealGeometry.TAIL_RADIUS, SealGeometry.TAIL_HALF, p.position()) && hit(p, move, damage(move)))
                         push(p, p.position().subtract(body).multiply(1, 0, 1).normalize().scale(1.6).add(0, .5, 0));
                 twists.clear(); float yaw = SealGeometry.yaw(dir.scale(-1)); twists.add(new float[]{yaw + 70, 4}); twists.add(new float[]{yaw, 10});
-                flash(move, body, e.target, 1); sound(body, SoundEvents.PLAYER_ATTACK_SWEEP, 4, .45F); sound(body, SoundEvents.ENDER_DRAGON_FLAP, 4, 1.3F);
+ sound(body, SoundEvents.PLAYER_ATTACK_SWEEP, 4, .45F); sound(body, SoundEvents.ENDER_DRAGON_FLAP, 4, 1.3F);
                 CameraShakePayload.sendAround(e.level, body, 48, .18F, 10);
             }
             case BUFFET -> {
                 rings.add(new Ring(e.castFrom, damage(move), SealGeometry.BUFFET_REACH));
                 SetPiecePayload.sendSeeded(e.level, Piece.END_BATTLE_WAVE, e.castFrom, e.castFrom, 1, null, 0, 0);
-                flash(move, e.castFrom, e.castFrom, 3);
+
                 sound(d.position(), SoundEvents.ENDER_DRAGON_FLAP, 6, .5F); CameraShakePayload.sendAround(e.level, d.position(), 60, .22F, 12);
             }
             case SCORCH -> {
@@ -674,11 +750,7 @@ public final class SealFight {
                     if (Math.abs(p.getY() - body.y) < 6 && EndGeometry.inSector(body, dir, SealGeometry.SCORCH_RADIUS, SealGeometry.SCORCH_HALF, p.position()) && hit(p, move, damage(move)))
                         brand(p);
                 for (double r : new double[]{6.5, 12}) for (int s = -1; s <= 1; s += 2) pool(groundAt(body.add(dir.yRot((float) (s * SealGeometry.SCORCH_HALF * .5)).scale(r))), false);
-                for (int i = 0; i < 48; i++) {
-                    Vec3 v = dir.yRot((float) ((e.level.random.nextFloat() * 2 - 1) * SealGeometry.SCORCH_HALF)).add(0, -.25 - e.level.random.nextFloat() * .2, 0).normalize();
-                    e.level.sendParticles(ParticleTypes.DRAGON_BREATH, mouth.x, mouth.y, mouth.z, 0, v.x, v.y, v.z, .55 + e.level.random.nextFloat() * .4);
-                }
-                flash(move, body, e.target, 1); sound(body, SoundEvents.ENDER_DRAGON_SHOOT, 5, .7F);
+ sound(body, SoundEvents.ENDER_DRAGON_SHOOT, 5, .7F);
             }
             case RUSH -> { if (laneEnd != null) rush(laneEnd); laneEnd = null; }
             case ROAR -> {
@@ -687,7 +759,7 @@ public final class SealFight {
                     if (Math.abs(p.getY() - body.y) < 8 && p.position().multiply(1, 0, 1).distanceTo(body.multiply(1, 0, 1)) < SealGeometry.ROAR_RADIUS && hit(p, move, damage(move))) {
                         push(p, away(p, body).scale(1.8).add(0, .55, 0)); p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
                     }
-                flash(move, groundAt(body), groundAt(body), SealGeometry.ROAR_RADIUS); sound(body, SoundEvents.ENDER_DRAGON_GROWL, 8, .5F);
+ sound(body, SoundEvents.ENDER_DRAGON_GROWL, 8, .5F);
                 CameraShakePayload.sendAround(e.level, body, 120, .4F, 24);
             }
             case LEAP -> leap();
@@ -696,13 +768,15 @@ public final class SealFight {
                 for (ServerPlayer p : fighters())
                     if (Math.abs(p.getY() - body.y) < 5 && p.position().multiply(1, 0, 1).distanceTo(body.multiply(1, 0, 1)) < SealGeometry.TAKEOFF_RADIUS && hit(p, move, damage(move)))
                         push(p, away(p, body).scale(1.4).add(0, .7, 0));
-                flash(move, groundAt(body), groundAt(body), SealGeometry.TAKEOFF_RADIUS);
+
                 e.grounded = 0; quiet = 0; airChains = 0; exhausted = false;
                 Vec3 f = SealGeometry.forward(d.getYRot());
                 legs.add(new Leg(body, body.add(0, 8, 0), body.add(f.scale(6)).add(0, 18, 0), body.add(f.scale(16)).add(0, 24, 0), 24, true, true, false));
                 sound(body, SoundEvents.ENDER_DRAGON_FLAP, 6, .6F); CameraShakePayload.sendAround(e.level, body, 60, .2F, 12);
             }
             case UNMAKING -> unmaking();
+            case SWEEP -> sweep();
+            case UNDERTOW -> undertow();
             case BROOD -> brood.spew(d.head.getBoundingBox().getCenter());
             case GALE -> {
                 Vec3 body = spot, chest = SealGeometry.chest(d);
@@ -715,6 +789,144 @@ public final class SealFight {
             case MAELSTROM -> maelstrom();
         }
     }
+    /** One of its shards, to land {@code flight} ticks from now; a power that turns shots can send it back. */
+    private void shard(Vec3 from, Vec3 to, int flight) {
+        EndBolt bolt = com.jayptucker.heroesevolved.registry.ModEntities.END_BOLT.get().create(e.level);
+        if (bolt == null) return;
+        bolt.setOwner(dragon()); bolt.setPos(from); bolt.setDeltaMovement(to.subtract(from).scale(1D / flight)); bolt.accelerationPower = 0;
+        bolt.shard(damage(Move.STARFALL)); e.level.addFreshEntity(bolt); e.bolts.add(bolt);
+    }
+
+    // ---- Chain Sweep ----
+    /** Swings the chain in its jaws all the way round, low; then, after a wait, all the way back at the height of a head. */
+    private void sweep() {
+        EnderDragon d = dragon();
+        Vec3 body = spot;
+        Leg swing = new Leg(body, body, body, body, SealGeometry.SWEEP_ALL, true, false, false);
+        int back = SealGeometry.SWEEP_TURN + SealGeometry.SWEEP_LAG;
+        swing.step = (prev, now) -> {
+            int t = swing.age;
+            float yaw = SealGeometry.yaw(around(SealGeometry.chain(laid, way, t, 0)));
+            d.setYRot(yaw); d.setYHeadRot(yaw); d.yBodyRot = yaw;
+            if (t == 1 || t == SealGeometry.SWEEP_TURN + SealGeometry.SWEEP_PAUSE) {
+                sound(body, SoundEvents.PLAYER_ATTACK_SWEEP, 6, t == 1 ? .35F : .5F); sound(body, SoundEvents.CHAIN_FALL, 6, .5F);
+                CameraShakePayload.sendAround(e.level, body, 60, .15F, 20);
+            }
+            if (t == back + 1) struck.clear();
+            if (t % 5 == 0) { Vec3 end = body.add(around(SealGeometry.chain(laid, way, t, SealGeometry.SWEEP_REACH)).scale(SealGeometry.SWEEP_REACH * .8)); sound(end, SoundEvents.CHAIN_STEP, 3, .4F); }
+            for (ServerPlayer p : fighters()) {
+                if (struck.contains(p.getUUID()) || !swept(p, body, t)) continue;
+                struck.add(p.getUUID());
+                if (!hit(p, Move.SWEEP, damage(Move.SWEEP))) continue;
+                int going = t <= back ? way : -way;
+                Vec3 out = away(p, body);
+                push(p, new Vec3(-out.z, 0, out.x).scale(1.15 * going).add(out.scale(.25)).add(0, .38, 0));
+                sound(p.position(), SoundEvents.CHAIN_HIT, 3, .6F);
+            }
+        };
+        swing.end = () -> playing = null;
+        legs.clear(); twists.clear(); legs.add(swing);
+    }
+    /** Whether the chain goes through where {@code p} is in the tick up to {@code t}. */
+    boolean swept(ServerPlayer p, Vec3 body, int t) {
+        Vec3 to = p.position().subtract(body);
+        double r = to.horizontalDistance();
+        if (r < SealGeometry.SWEEP_HOLE || r > SealGeometry.SWEEP_REACH + .5 || Math.abs(to.y) > 6) return false;
+        double from = SealGeometry.chain(laid, way, t - 1, r), now = SealGeometry.chain(laid, way, t, r), moved = now - from;
+        if (moved == 0) return false;
+        double ahead = (Math.atan2(to.z, to.x) - from) * Math.signum(moved) % Mth.TWO_PI, wide = .35 / r;
+        if (ahead < 0) ahead += Mth.TWO_PI;
+        if (ahead > Math.abs(moved) + wide && ahead < Mth.TWO_PI - wide) return false;
+        double feet = p.getY() - ground(p.getX(), p.getZ());
+        if (t <= SealGeometry.SWEEP_TURN + SealGeometry.SWEEP_LAG) return feet < SealGeometry.SWEEP_LOW;
+        return feet + p.getBbHeight() > SealGeometry.SWEEP_HIGH && feet < SealGeometry.SWEEP_TOP;
+    }
+
+    // ---- Undertow ----
+    /** Head first into the ground, along under it after someone, and up through it where it was fixed to come. */
+    private void undertow() {
+        EnderDragon d = dragon();
+        Vec3 from = d.position(), entry = spot, deep = entry.add(0, -SealGeometry.UNDER_DEPTH, 0);
+        Leg in = new Leg(from, from.add(dir.scale(5)).add(0, 1, 0), entry.add(0, 9, 0), entry, SealGeometry.UNDER_PLUNGE, true, true, true);
+        in.end = () -> {
+            under = true;
+            for (ServerPlayer p : fighters())
+                if (p.position().subtract(entry).horizontalDistance() < SealGeometry.UNDER_ENTRY && Math.abs(p.getY() - entry.y) < 4 && hit(p, Move.UNDERTOW, damage(Move.UNDERTOW) * .8F))
+                    push(p, away(p, entry).scale(1.3).add(0, .5, 0));
+            impact(entry, SealGeometry.UNDER_ENTRY);
+        };
+        Leg sink = new Leg(entry, entry, deep, deep, SealGeometry.UNDER_SINK, true, false, false);
+        Leg run = new Leg(deep, deep, deep, deep, SealGeometry.UNDER_RUN, true, false, false);
+        run.step = (prev, now) -> {
+            Vec3 was = lure;
+            int left = SealGeometry.UNDER_RUN - run.age;
+            if (left > SealGeometry.UNDER_FIX) {
+                ServerPlayer p = chased != null && fighters().contains(chased) ? chased : nearest(80);
+                if (p != null) {
+                    Vec3 to = p.position().subtract(lure).multiply(1, 0, 1);
+                    double far = to.length(), step = Math.min(far, SealGeometry.UNDER_SPEED);
+                    Vec3 next = far < .01 ? lure : groundAt(island(lure.add(to.scale(step / far))));
+                    if (solid(next.x, next.z)) lure = next;
+                }
+            } else if (left == SealGeometry.UNDER_FIX) fixed();
+            d.setPos(lure.add(0, -SealGeometry.UNDER_DEPTH, 0));
+            if (run.age % 3 == 1) SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_UNDER, was, lure, 1, d, 0, run.age);
+            if (run.age % 6 == 0) { sound(lure, SoundEvents.WARDEN_DIG, 3, .5F); CameraShakePayload.sendAround(e.level, lure, 24, .12F, 6); }
+        };
+        run.end = () -> {
+            Vec3 at = lure, low = at.add(0, -SealGeometry.UNDER_DEPTH, 0), high = at.add(0, SealGeometry.UNDER_RISE, 0);
+            Leg up = new Leg(low, low.add(0, 12, 0), at.add(0, 8, 0), high, SealGeometry.UNDER_UP, true, false, false);
+            up.step = (prev, now) -> {
+                if (!under || up.age < SealGeometry.UNDER_BREAKS) return;
+                under = false;
+                for (ServerPlayer p : fighters())
+                    if (p.position().subtract(at).horizontalDistance() < SealGeometry.UNDER_RADIUS && Math.abs(p.getY() - at.y) < 8 && hit(p, Move.UNDERTOW, damage(Move.UNDERTOW) * 1.15F))
+                        push(p, away(p, at).scale(.7).add(0, 1.15, 0));
+                impact(at, SealGeometry.UNDER_RADIUS + 1);
+                sound(at, SoundEvents.ENDER_DRAGON_GROWL, 8, .8F);
+            };
+            Vec3 out = SealGeometry.forward(d.getYRot());
+            Leg off = new Leg(high, high.add(0, 7, 0), high.add(out.scale(9)).add(0, 8, 0), high.add(out.scale(20)).add(0, 5, 0), SealGeometry.UNDER_OUT, true, true, false);
+            off.end = () -> { playing = null; endFeed(); };
+            legs.addFirst(off); legs.addFirst(up);
+        };
+        legs.clear(); legs.add(in); legs.add(sink); legs.add(run);
+        sound(from, SoundEvents.PHANTOM_SWOOP, 7, .4F);
+    }
+    /** Where it comes up, and the lanes that open out from there: nothing about them changes after this. */
+    private void fixed() {
+        Vec3 at = lure;
+        e.marks.clear(); e.marks.add(at.add(0, .9, 0)); e.target = at;
+        int breaks = SealGeometry.UNDER_FIX + SealGeometry.UNDER_BREAKS;
+        mark(Move.UNDERTOW, at, at, SealGeometry.UNDER_RADIUS, breaks);
+        ServerPlayer near = chased != null && fighters().contains(chased) ? chased : nearest(80);
+        Vec3 first = near == null || near.position().subtract(at).horizontalDistance() < 1 ? dir : near.position().subtract(at).multiply(1, 0, 1).normalize();
+        for (int i = 0; i < SealGeometry.FISSURES; i++) {
+            Vec3 way = first.yRot((float) (i * Math.PI * 2 / SealGeometry.FISSURES)), a = groundAt(at.add(way.scale(SealGeometry.UNDER_RADIUS - .5))), b = a;
+            for (double r = SealGeometry.UNDER_RADIUS + 1; r <= SealGeometry.FISSURE_LONG; r++) {
+                Vec3 next = at.add(way.scale(r));
+                if (!solid(next.x, next.z) || Math.abs(ground(next.x, next.z) - b.y) > 2.5) break;
+                b = groundAt(next);
+            }
+            if (b.distanceTo(a) < 3) continue;
+            fissures.add(new Fissure(a, b, damage(Move.UNDERTOW) * .8F, e.clock + breaks + SealGeometry.FISSURE_LATE));
+            mark(Move.UNDERTOW, a, b, SealGeometry.FISSURE_HALF, breaks + SealGeometry.FISSURE_LATE);
+        }
+        sound(at, SoundEvents.WARDEN_SONIC_CHARGE, 6, .6F);
+    }
+    private void tickFissures() {
+        for (var it = fissures.iterator(); it.hasNext(); ) {
+            Fissure f = it.next();
+            if (e.clock < f.due) continue;
+            it.remove();
+            for (ServerPlayer p : fighters())
+                if (EndGeometry.stripDistance(f.from, f.to, p.position()) < SealGeometry.FISSURE_HALF + .3 && p.getY() - ground(p.getX(), p.getZ()) < 3 && hit(p, Move.UNDERTOW, f.damage))
+                    push(p, new Vec3(0, .85, 0));
+            SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_FISSURE, f.from, f.to, SealGeometry.FISSURE_HALF, null, 0, 0);
+            sound(f.from.lerp(f.to, .5), SoundEvents.GENERIC_EXPLODE.value(), 3, .8F);
+        }
+    }
+
     /** Wing Gale: three great beats into its cone; out of sight of its chest the wind misses you, and crouching halves it. */
     private void gale(int age, Vec3 body, Vec3 chest) {
         boolean beat = (age - 1) % SealGeometry.GALE_BEAT == 0;
@@ -731,16 +943,9 @@ public final class SealFight {
             if (age == 1) hit(p, Move.GALE, damage(Move.GALE));
         }
         if (beat) {
-            flash(Move.GALE, body, e.target, 1);
             sound(body, SoundEvents.ENDER_DRAGON_FLAP, 7, .45F + .1F * (age / SealGeometry.GALE_BEAT));
             sound(body, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 5, .55F);
             CameraShakePayload.sendAround(e.level, body, 60, .2F, 8);
-        }
-        Vec3 side = new Vec3(-dir.z, 0, dir.x);
-        for (int i = 0; i < 4; i++) {
-            double across = (e.level.random.nextFloat() * 2 - 1) * Math.tan(SealGeometry.GALE_HALF) * 8;
-            Vec3 at = body.add(dir.scale(6 + e.level.random.nextFloat() * 10)).add(side.scale(across));
-            e.level.sendParticles(ParticleTypes.CLOUD, at.x, ground(at.x, at.z) + .4 + e.level.random.nextFloat() * 2, at.z, 0, dir.x, .02, dir.z, .9);
         }
     }
     /** Talon Snatch: a low skim along the lane; the first fighter its talons meet is carried up, then flung. */
@@ -764,9 +969,7 @@ public final class SealFight {
                 }
             }
             carry(now);
-            SetPiecePayload.send(e.level, Piece.END_BATTLE_DASH, prev.add(0, -.5, 0), now.add(0, -.5, 0), 4, d);
         };
-        in.end = () -> { flash(Move.SNATCH, spot.subtract(dir.scale(SealGeometry.SNATCH_STRIP)), spot.add(dir.scale(2)), 1); debris(spot, 16); };
         out.step = (prev, now) -> carry(now);
         out.end = () -> {
             ServerPlayer p = snatched; snatched = null; snatchTarget = null;
@@ -867,8 +1070,6 @@ public final class SealFight {
             arc.step = (prev, now) -> {
                 double turned = Math.atan2(now.z - spot.z, now.x - spot.x) - maelStart, progress = ((turned % Mth.TWO_PI) + Mth.TWO_PI) % Mth.TWO_PI / Mth.TWO_PI;
                 while (maelSeat < SealGeometry.MAEL_SEATS && (maelSeat + .5) / SealGeometry.MAEL_SEATS <= progress && progress < .985) breathe(maelSeat++);
-                Vec3 mouth = dragon().head.getBoundingBox().getCenter();
-                e.level.sendParticles(ParticleTypes.DRAGON_BREATH, mouth.x, mouth.y - 1, mouth.z, 10, .6, 1.2, .6, .02);
             };
             if (q == 3) arc.end = () -> { while (maelSeat < SealGeometry.MAEL_SEATS) breathe(maelSeat++); };
             legs.add(arc);
@@ -886,21 +1087,17 @@ public final class SealFight {
             for (ServerPlayer p : fighters())
                 if (p.position().multiply(1, 0, 1).distanceTo(b.at.multiply(1, 0, 1)) < b.radius && Math.abs(p.getY() - b.at.y) < 6 && hit(p, Move.MAELSTROM, b.damage))
                     push(p, away(p, b.at).scale(1.2).add(0, .6, 0));
-            flash(Move.MAELSTROM, b.at, b.at, b.radius);
+
             SetPiecePayload.sendSeeded(e.level, Piece.END_BATTLE_IMPACT, b.at.add(0, .2, 0), b.at, b.radius, null, 0, 0);
             CameraShakePayload.sendAround(e.level, b.at, 120, .45F, 16);
             sound(b.at, SoundEvents.GENERIC_EXPLODE.value(), 5, .6F); sound(b.at, SoundEvents.ENDER_DRAGON_GROWL, 5, .9F);
-            for (int i = 0; i < 60; i++) {
-                double a = i * Mth.TWO_PI / 60, r = e.level.random.nextFloat() * b.radius;
-                e.level.sendParticles(ParticleTypes.DRAGON_BREATH, b.at.x + Math.cos(a) * r, b.at.y + .3, b.at.z + Math.sin(a) * r, 0, Math.cos(a) * .2, .25, Math.sin(a) * .2, 1);
-            }
         }
     }
     /** Bookkeeping after a move lands. */
     private void landed(Move move) {
         feint = false;
         rest = Math.max(rest, Math.round(move.rest * SealGeometry.restScale(phase())) + SealGeometry.hold(move));
-        if (feeding >= 0 && move != Move.UNMAKING && move != Move.LEAP && move != Move.BREATH && move != Move.RIFTDIVE && move != Move.MAELSTROM) endFeed();
+        if (feeding >= 0 && move != Move.UNMAKING && move != Move.LEAP && move != Move.BREATH && move != Move.RIFTDIVE && move != Move.MAELSTROM && move != Move.UNDERTOW) endFeed();
     }
     float damage(Move move) { return SealGeometry.damage(move, phase()); }
 
@@ -918,7 +1115,6 @@ public final class SealFight {
                     if (hit(p, Move.RIFTDIVE, damage(Move.RIFTDIVE))) push(p, dir.scale(1.2).add(0, .6, 0));
                 }
             }
-            SetPiecePayload.send(e.level, Piece.END_BATTLE_DASH, prev.add(0, 2, 0), now.add(0, 2, 0), 5, d);
         };
         in.step = sweep; up.step = sweep;
         in.end = () -> {
@@ -928,7 +1124,7 @@ public final class SealFight {
                     if (hit(p, Move.RIFTDIVE, damage(Move.RIFTDIVE) * .85F)) push(p, away(p, spot).scale(1.3).add(0, .55, 0));
                 }
             SetPiecePayload.sendSeeded(e.level, Piece.END_BATTLE_IMPACT, spot.add(0, .2, 0), spot, SealGeometry.DIVE_IMPACT, null, 0, 0);
-            flash(Move.RIFTDIVE, a, b, 1); debris(spot, 30);
+
             CameraShakePayload.sendAround(e.level, spot, 120, .42F, 18); sound(spot, SoundEvents.GENERIC_EXPLODE.value(), 4, .6F);
         };
         legs.clear(); legs.add(in); legs.add(up);
@@ -944,7 +1140,6 @@ public final class SealFight {
             Vec3 mouth = d.head.getBoundingBox().getCenter();
             double along = mouth.subtract(runA).multiply(1, 0, 1).dot(length) / Math.max(1e-6, total * total);
             while (runPools < Math.min(SealGeometry.RUN_POOLS, marks.size()) && along >= runPools / (SealGeometry.RUN_POOLS - 1D)) { pool(marks.get(runPools).add(0, -.9, 0), true); runPools++; }
-            if (along > -.15 && along < 1.1) e.level.sendParticles(ParticleTypes.DRAGON_BREATH, mouth.x, mouth.y - 1, mouth.z, 16, .7, 1.4, .7, .02);
         };
         pass.end = () -> { while (runPools < Math.min(SealGeometry.RUN_POOLS, marks.size())) { pool(marks.get(runPools).add(0, -.9, 0), true); runPools++; } };
         legs.clear(); legs.add(pass); sound(from, SoundEvents.ENDER_DRAGON_SHOOT, 6, .6F);
@@ -956,7 +1151,7 @@ public final class SealFight {
                 push(p, away(p, at).scale(1.3).add(0, .5, 0));
         settle(SealGeometry.LANDED_TICKS[phase() - 1]);
         SetPiecePayload.sendSeeded(e.level, Piece.END_BATTLE_IMPACT, at.add(0, .2, 0), at, SealGeometry.LAND_RADIUS, null, 0, 0);
-        flash(Move.DESCENT, at, at, SealGeometry.LAND_RADIUS); debris(at, 40);
+
         CameraShakePayload.sendAround(e.level, at, 160, .55F, 22); sound(at, SoundEvents.GENERIC_EXPLODE.value(), 5, .5F); sound(at, SoundEvents.ENDER_DRAGON_GROWL, 8, .7F);
         tell("landed");
     }
@@ -967,7 +1162,6 @@ public final class SealFight {
     private void rush(Vec3 end) {
         EnderDragon d = dragon(); Vec3 from = d.position(), a = e.castFrom; Vec3 side = new Vec3(-dir.z, 0, dir.x);
         Leg charge = new Leg(from, from.lerp(end, 1 / 3D), from.lerp(end, 2 / 3D), end, SealGeometry.RUSH_TICKS, true, false, false);
-        ParticleOptions dust = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.END_STONE.defaultBlockState());
         charge.step = (prev, now) -> {
             double g = ground(now.x, now.z); d.setPos(now.x, g, now.z);
             for (ServerPlayer p : fighters()) {
@@ -977,15 +1171,13 @@ public final class SealFight {
                     if (hit(p, Move.RUSH, damage(Move.RUSH))) push(p, side.scale((s == 0 ? 1 : s) * 1.5).add(dir.scale(.5)).add(0, .6, 0));
                 }
             }
-            burst(dust, now.x, g + .3, now.z, 14, 1.6, .2, 1.6, .15); burst(ParticleTypes.CLOUD, now.x, g + .5, now.z, 8, 1.5, .25, 1.5, .08);
-            SetPiecePayload.send(e.level, Piece.END_BATTLE_DASH, prev.add(0, 1.2, 0), now.add(0, 1.2, 0), 3, d);
         };
         charge.end = () -> {
             for (ServerPlayer p : fighters())
                 if (!struck.contains(p.getUUID()) && p.position().multiply(1, 0, 1).distanceTo(end.multiply(1, 0, 1)) < SealGeometry.RUSH_RADIUS + 1.5 && Math.abs(p.getY() - end.y) < 3
                         && hit(p, Move.RUSH, damage(Move.RUSH) * .6F))
                     push(p, away(p, end).scale(1.2).add(dir.scale(.6)).add(0, .5, 0));
-            flash(Move.RUSH, a, end, 1); debris(end, 24);
+
             CameraShakePayload.sendAround(e.level, end, 70, .32F, 12); sound(end, SoundEvents.GENERIC_EXPLODE.value(), 3, .75F);
         };
         legs.clear(); legs.add(charge);
@@ -1003,42 +1195,78 @@ public final class SealFight {
             rings.add(new Ring(to, damage(Move.LEAP) * .5F, SealGeometry.BUFFET_REACH));
             SetPiecePayload.sendSeeded(e.level, Piece.END_BATTLE_WAVE, to, to, 1, null, 0, 0);
             SetPiecePayload.sendSeeded(e.level, Piece.END_BATTLE_IMPACT, to.add(0, .2, 0), to, SealGeometry.LEAP_RADIUS, null, 0, 0);
-            flash(Move.LEAP, to, to, SealGeometry.LEAP_RADIUS); debris(to, 40);
+
             CameraShakePayload.sendAround(e.level, to, 120, .5F, 18); sound(to, SoundEvents.GENERIC_EXPLODE.value(), 5, .55F);
         };
         legs.clear(); legs.add(arc);
         sound(from, SoundEvents.ENDER_DRAGON_FLAP, 6, .7F);
     }
-    /** The Unmaking: everyone it can see, except in a safe orbit, the sector, behind cover, or answered by their power. */
+    /** The Unmaking: a curtain of its breath from its jaws to the ground, once round the island. */
     private void unmaking() {
         EnderDragon d = dragon();
-        float damage = damage(Move.UNMAKING);
-        for (ServerPlayer p : fighters()) {
-            boolean safe = EndGeometry.safeSector(EndGeometry.center(e.data.floor), p.position(), e.safeAngle)
-                    || e.marks.stream().anyMatch(mark -> mark.distanceToSqr(p.position().add(0, .9, 0)) <= EndGeometry.SAFE_ORBIT_RADIUS * EndGeometry.SAFE_ORBIT_RADIUS);
-            if (safe || !EndMoves.seen(e.level, e.castFrom, p.getEyePosition())) continue;
-            BossLocks.Key key = BossLocks.key(p, BossLocks.Lock.UNBLOCKABLE);
-            if (key != null) {
-                boolean spared = switch (key.role()) {
-                    case BRACE, WALL -> com.jayptucker.heroesevolved.radiation.NuclearShields.canBrace(p) || key.role() == BossLocks.Role.WALL && BossLocks.usedWithin(p, 40);
-                    case DODGE, STOP -> BossLocks.usedWithin(p, SealGeometry.UNMAKING_DODGE);
-                    default -> false;
-                };
-                if (spared) { SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_SPARED, p.position().add(0, 1, 0), e.castFrom, 1, p, 0, key.role().ordinal()); continue; }
-                if (key.role() == BossLocks.Role.OUTLAST) {
-                    float left = Math.max(0, p.getHealth() - SealGeometry.OUTLAST_LEFT) / blows();
-                    if (left < damage) { if (left > 0) hit(p, null, left); continue; }
-                }
+        Vec3 centre = spot, high = d.position();
+        Leg turn = new Leg(high, high, high, high, SealGeometry.UNMAKING_TURN, true, false, false);
+        turn.step = (prev, now) -> {
+            int t = turn.age;
+            double was = laid + way * Math.PI * 2 * SealGeometry.unmade(t - 1), at = laid + way * Math.PI * 2 * SealGeometry.unmade(t);
+            Vec3 toward = around(at);
+            float yaw = SealGeometry.yaw(toward);
+            d.setYRot(yaw); d.setYHeadRot(yaw); d.yBodyRot = yaw;
+            e.castFrom = high.add(toward.scale(5)).add(0, 1, 0); e.target = groundAt(centre.add(toward.scale(20)));
+            for (ServerPlayer p : fighters()) {
+                if (e.clock - burned.getOrDefault(p.getUUID(), -1000) < 60 || !unmakes(p, centre, was, at)) continue;
+                burned.put(p.getUUID(), e.clock);
+                unmade(p);
             }
-            hit(p, Move.UNMAKING, damage);
+            if (t % SealGeometry.UNMAKING_SHARD == 20 && t < SealGeometry.UNMAKING_TURN - 30) for (ServerPlayer p : fighters()) {
+                // Where they are running to: they have to change their step without losing the ground they have made.
+                Vec3 step = p.getKnownMovement().multiply(1, 0, 1);
+                if (step.length() > .4) step = step.normalize().scale(.4);
+                Vec3 mark = groundAt(island(p.position().add(step.scale(SealGeometry.UNMAKING_FALLS * .8))));
+                mark(Move.STARFALL, e.castFrom, mark, SealGeometry.SHARD_RADIUS, SealGeometry.UNMAKING_FALLS);
+                shard(e.castFrom, mark.add(0, .3, 0), SealGeometry.UNMAKING_FALLS);
+            }
+            if (t % 12 == 1) { sound(d.position(), SoundEvents.ENDER_DRAGON_SHOOT, 6, .5F); sound(e.target, SoundEvents.BLAZE_SHOOT, 4, .5F); }
+            if (t % 20 == 1) CameraShakePayload.sendAround(e.level, centre, 220, .16F, 22);
+        };
+        turn.end = () -> {
+            playing = null;
+            endFeed();
+            // Spent, it falls back to the island and lies there.
+            exhausted = true;
+            crashDown(SealGeometry.CRASH_TICKS + 20);
+        };
+        legs.clear(); twists.clear(); legs.add(turn);
+        CameraShakePayload.sendAround(e.level, d.position(), 220, .5F, 24);
+        sound(d.position(), SoundEvents.ENDER_DRAGON_GROWL, 10, .5F); sound(d.position(), SoundEvents.GENERIC_EXPLODE.value(), 6, .5F);
+    }
+    /** Whether the curtain, turning from {@code was} to {@code at} about {@code centre}, goes over {@code p}, with nothing in the way of it. */
+    boolean unmakes(ServerPlayer p, Vec3 centre, double was, double at) {
+        Vec3 to = p.position().subtract(centre).multiply(1, 0, 1);
+        double r = to.length();
+        if (p.getY() > e.castFrom.y - 1 || r > SealGeometry.UNMAKING_REACH) return false;
+        Vec3 way = around(at);
+        double along = to.dot(way), off = Math.abs(to.x * way.z - to.z * way.x);
+        boolean touched = along > -SealGeometry.UNMAKING_HALF && off < SealGeometry.UNMAKING_HALF || round(was, Math.atan2(to.z, to.x)) < Math.abs(at - was);
+        return touched && EndMoves.seen(e.level, e.castFrom, p.getEyePosition());
+    }
+    /** It goes over {@code p}: an answer from their power, or all of it. */
+    private void unmade(ServerPlayer p) {
+        float damage = damage(Move.UNMAKING);
+        BossLocks.Key key = BossLocks.key(p, BossLocks.Lock.UNBLOCKABLE);
+        if (key != null) {
+            boolean spared = switch (key.role()) {
+                case BRACE, WALL -> com.jayptucker.heroesevolved.radiation.NuclearShields.canBrace(p) || key.role() == BossLocks.Role.WALL && BossLocks.usedWithin(p, 40);
+                case DODGE, STOP -> BossLocks.usedWithin(p, SealGeometry.UNMAKING_DODGE);
+                default -> false;
+            };
+            if (spared) { SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_SPARED, p.position().add(0, 1, 0), e.castFrom, 1, p, 0, key.role().ordinal()); return; }
+            if (key.role() == BossLocks.Role.OUTLAST) {
+                float left = Math.max(0, p.getHealth() - SealGeometry.OUTLAST_LEFT) / blows();
+                if (left < damage) { if (left > 0) hit(p, null, left); return; }
+            }
         }
-        SetPiecePayload.sendSeeded(e.level, Piece.END_BATTLE_NOVA, e.castFrom, e.target, 1, d, 0, EndMoves.seed(EndGeometry.Move.ENDINGS, -1, 0));
-        CameraShakePayload.sendAround(e.level, d.position(), 220, .6F, 30);
-        sound(d.position(), SoundEvents.BEACON_DEACTIVATE, 8, .5F); sound(d.position(), SoundEvents.GENERIC_EXPLODE.value(), 6, .5F);
-        endFeed();
-        // Spent, it falls back to the island and lies there.
-        exhausted = true;
-        crashDown(SealGeometry.CRASH_TICKS + 20);
+        if (hit(p, Move.UNMAKING, damage)) push(p, away(p, spot).scale(.5).add(0, .3, 0));
     }
 
     // =========================================================================== hits on the party
@@ -1132,7 +1360,6 @@ public final class SealFight {
             if (!e.runs(pool.at)) continue;
             if (++pool.age >= pool.life) { it.remove(); continue; }
             if (pool.age % 10 == 0) for (ServerPlayer p : fighters()) if (inPool(p, pool.at) && hit(p, null, SealGeometry.poolDamage(phase()))) brand(p);
-            if (pool.age % 4 == 0) e.level.sendParticles(ParticleTypes.DRAGON_BREATH, pool.at.x, pool.at.y + .25, pool.at.z, 4, SealGeometry.POOL_RADIUS * .45, .05, SealGeometry.POOL_RADIUS * .45, .004);
         }
     }
     private void tickRings() {
@@ -1191,7 +1418,7 @@ public final class SealFight {
         }
     }
     /** A big move drinks from the knot nearest the Dragon: the room weapon, while it winds up and plays out. */
-    private void feed() {
+    private void feed(int ticks) {
         Vec3 body = dragon().position();
         int best = -1; double most = Double.MAX_VALUE;
         for (int i = 0; i < 4; i++) {
@@ -1202,7 +1429,7 @@ public final class SealFight {
         }
         if (best < 0) return;
         if (feeding >= 0 && knots[feeding] != null) knots[feeding].state(SealView.DORMANT);
-        feeding = best; feedTicks = SealGeometry.FEED_TICKS; knots[best].state(SealView.FEEDING);
+        feeding = best; feedTicks = ticks; knots[best].state(SealView.FEEDING);
         SealKnot k = knots[best];
         e.level.playSound(null, k.getX(), k.getY(), k.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 3, .7F);
         tell("feeding");
@@ -1264,7 +1491,7 @@ public final class SealFight {
     // =========================================================================== the Dragon as a lock (out of reach)
 
     /** It is out of reach while it flies in the first two phases (combat/BossLocks; EnderDragonLockMixin asks this). */
-    public BossLocks.Lock lock() { return fighting() && airborne() && phase() <= 2 && e.transition == 0 ? BossLocks.Lock.OUT_OF_REACH : null; }
+    public BossLocks.Lock lock() { return fighting() && airborne() && !under && phase() <= 2 && e.transition == 0 ? BossLocks.Lock.OUT_OF_REACH : null; }
     /** An aimed bring-down: drag; at full it is pulled out of the sky. */
     public void answered(ServerPlayer player, BossLocks.Key key) {
         if (lock() == null || key.role() != BossLocks.Role.BRING_DOWN) return;
@@ -1303,7 +1530,7 @@ public final class SealFight {
      */
     boolean hurt(DamageSource source, float incoming, EnderDragonPart part, boolean heavy) {
         EnderDragon d = dragon();
-        if (e.transition > 0) return false;
+        if (e.transition > 0 || under) return false;
         ServerPlayer by = source.getEntity() instanceof ServerPlayer p ? p : null;
         boolean returned = source.getDirectEntity() instanceof EndBolt bolt && bolt.returned();
         float factor;
@@ -1390,8 +1617,10 @@ public final class SealFight {
     }
     /** Ends the move being cast and the chain (a committed path still finishes). */
     void interrupt() {
-        if (casting != null) SetPiecePayload.send(e.level, Piece.END_BATTLE_CANCEL, dragon().position(), dragon().position(), 1, dragon());
-        if (casting != null && SealGeometry.feeds(casting, phase())) endFeed();
+        if (casting != null || playing != null) SetPiecePayload.send(e.level, Piece.END_BATTLE_CANCEL, dragon().position(), dragon().position(), 1, dragon());
+        if (casting != null && SealGeometry.feeds(casting, phase()) || playing != null) endFeed();
+        // One that goes on for seconds stops where it is; whoever calls this says what the body does next.
+        if (playing != null) { playing = null; legs.clear(); twists.clear(); if (!under) fissures.clear(); }
         casting = null; windup = 0; feint = false; chain.clear(); chainOpen = false; harpooned = null; laneEnd = null;
         brood.cancel(); snatchTarget = null; snatched = null; letGo();
         cancelLegs();
@@ -1400,12 +1629,15 @@ public final class SealFight {
     void crashDown(int ticks) {
         EnderDragon d = dragon();
         crash = Math.max(crash, ticks);
-        slump = 0; stagger = 0;
+        slump = 0; stagger = 0; playing = null;
         if (!airborne() && legs.isEmpty()) { settle(Math.max(e.grounded, SealGeometry.LANDED_TICKS[phase() - 1])); return; }
         legs.clear(); twists.clear();
         Vec3 from = d.position(), land = groundAt(island(from.add(d.getDeltaMovement().scale(8))));
         falling = true;
-        Leg fall = new Leg(from, from.add(d.getDeltaMovement().scale(6)), land.add(0, 10, 0), land, 22, true, false, true);
+        // Out of the ground, if that is where it was: thrown up through it, and down.
+        Leg fall = under ? new Leg(from, from.add(0, 38, 0), land.add(0, 22, 0), land, 28, true, false, false)
+                : new Leg(from, from.add(d.getDeltaMovement().scale(6)), land.add(0, 10, 0), land, 22, true, false, true);
+        if (under) { under = false; fissures.clear(); impact(land, SealGeometry.UNDER_RADIUS); }
         fall.end = () -> {
             settle(SealGeometry.LANDED_TICKS[phase() - 1]);
             impact(land, SealGeometry.LAND_RADIUS);
@@ -1440,7 +1672,7 @@ public final class SealFight {
         CameraShakePayload.sendAround(e.level, at, 160, .5F, 20);
         sound(at, SoundEvents.GENERIC_EXPLODE.value(), 5, .45F);
         SetPiecePayload.sendSeeded(e.level, Piece.END_BATTLE_IMPACT, at.add(0, .2, 0), at, radius, null, 0, 0);
-        debris(at, 40);
+       
     }
     private void recover() { rest = Math.max(rest, 20); exhausted = false; }
 
@@ -1468,36 +1700,6 @@ public final class SealFight {
 
     // =========================================================================== feel and voice
 
-    private void flash(Move move, Vec3 origin, Vec3 target, float scale) {
-        SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_WARNING, origin, target, scale, dragon(), 0, seed(move, 1, 0));
-    }
-    private void debris(Vec3 at, int count) {
-        burst(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.END_STONE.defaultBlockState()), at.x, at.y + .3, at.z, count, 2.2, .3, 2.2, .3);
-    }
-    /**
-     * What each phase does to its body, seen from anywhere on the island: torn space streams off its wings in the second
-     * phase; in the third it sheds embers and flame from its wings, head and open chest.
-     */
-    private void aura(EnderDragon d) {
-        int phase = phase(); if (phase < 2) return;
-        for (var part : d.getSubEntities()) {
-            Vec3 at = part.getBoundingBox().getCenter(); boolean wing = "wing".equals(part.name);
-            if (phase == 2) {
-                if (wing) { burst(ParticleTypes.REVERSE_PORTAL, at.x, at.y, at.z, 8, 1.8, .3, 1.8, .05); burst(ParticleTypes.END_ROD, at.x, at.y, at.z, 2, 1.8, .3, 1.8, .02); }
-                else if ("body".equals(part.name)) burst(ParticleTypes.PORTAL, at.x, at.y + 1, at.z, 4, 1.2, .6, 1.2, .3);
-            } else {
-                burst(EMBER, at.x, at.y, at.z, wing ? 6 : 3, wing ? 1.8 : .7, .4, wing ? 1.8 : .7, 0);
-                if (wing || part == d.head) burst(ParticleTypes.FLAME, at.x, at.y - .3, at.z, wing ? 4 : 2, wing ? 1.6 : .4, .2, wing ? 1.6 : .4, .02);
-                if ("body".equals(part.name) && e.clock % 9 == 0) burst(ParticleTypes.LAVA, at.x, at.y + .8, at.z, 1, .8, .3, .8, 0);
-            }
-        }
-    }
-    private static final DustParticleOptions EMBER = new DustParticleOptions(new Vector3f(1F, .35F, .43F), 3F);
-    /** Particles every fighter sees from anywhere on the island (ordinary ones vanish 32 blocks from the camera). */
-    private void burst(ParticleOptions particle, double x, double y, double z, int count, double dx, double dy, double dz, double speed) {
-        for (ServerPlayer viewer : e.party.values())
-            if (viewer.level() == e.level && viewer.distanceToSqr(x, y, z) < 140 * 140) e.level.sendParticles(viewer, particle, true, x, y, z, count, dx, dy, dz, speed);
-    }
     private void sound(Vec3 at, SoundEvent sound, float volume, float pitch) { e.level.playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, volume, pitch); }
     /** A line about the fight to everyone in it, once per fight. */
     private void tell(String key) {
@@ -1559,6 +1761,33 @@ public final class SealFight {
         backfire(null);
         return "A feeding knot backfires: the Dragon crashes and takes a tenth of its health.";
     }
+    /** The console's row of its moves by name, in the order a fight brings them. */
+    public static final List<Move> OPERATOR = List.of(Move.RIFTDIVE, Move.BREATH, Move.STARFALL, Move.HARPOON, Move.SWEEP, Move.BITE, Move.TAIL, Move.BUFFET, Move.SCORCH, Move.RUSH, Move.ROAR, Move.LEAP,
+            Move.UNDERTOW, Move.SNATCH, Move.MAELSTROM, Move.GALE, Move.UNMAKING);
+    /** One move now, at {@code target}: put in the air or on the ground for it first, over the middle or a run-up from them. */
+    String operator(int variant, ServerPlayer target) {
+        Move move = OPERATOR.get(variant);
+        if (e.transition > 0) return "It is changing phase; wait for it to end.";
+        if (!fighters().contains(target)) return "Select a player who is in the fight.";
+        if (move == Move.SWEEP && java.util.Arrays.stream(knots).noneMatch(k -> k != null && !k.isRemoved() && k.state() == SealView.WARDING)) return "It has no chain left to tear off: that needs a knot still warding it.";
+        interrupt();
+        boolean flies = move.air || move == Move.UNMAKING;
+        if (flies && !airborne()) liftTo(new Vec3(.5, e.data.floor + 25, .5));
+        else if (!flies) {
+            Vec3 away = dragon().position().subtract(target.position()).multiply(1, 0, 1);
+            Vec3 at = island(target.position().add((away.lengthSqr() < 1 ? new Vec3(1, 0, 0) : away.normalize()).scale(move == Move.RUSH || move == Move.LEAP ? 18 : move == Move.SWEEP ? 13 : 9)));
+            landAt(new Vec3(at.x, ground(at.x, at.z), at.z), SealGeometry.yaw(target.position().subtract(at)));
+        }
+        return start(move) ? "The Dragon begins: " + move.name().toLowerCase(java.util.Locale.ROOT) + "." : "It can't do that from here.";
+    }
+    /** For the admin console. */
+    String status() {
+        String doing = crash > 0 ? "down (" + crash + " ticks)" : stagger > 0 ? "staggered" : under ? "under the island" : casting != null ? "winding up " + casting.name().toLowerCase(java.util.Locale.ROOT)
+                : playing != null ? playing.name().toLowerCase(java.util.Locale.ROOT) : airborne() ? "flying" : "on the ground";
+        int warding = 0;
+        for (SealKnot k : knots) if (k != null && !k.isRemoved() && k.state() == SealView.WARDING) warding++;
+        return doing + "; " + warding + " of 4 chains hold it; " + brood.live() + " Riftwing(s)";
+    }
     /** Tests and previews: put it down on the ground facing {@code yaw}, ready to fight on foot. */
     public void landAt(Vec3 at, float yaw) {
         cancelAll(); chain.clear(); casting = null; crash = 0; stagger = 0; slump = 0;
@@ -1570,7 +1799,7 @@ public final class SealFight {
         cancelAll(); chain.clear(); casting = null; crash = 0; stagger = 0; slump = 0; e.grounded = 0;
         dragon().setPos(at); dragon().setDeltaMovement(Vec3.ZERO);
     }
-    void clear() { pools.clear(); rings.clear(); bursts.clear(); brood.clear(); snatched = null; snatchTarget = null; letGo(); flung = null; blown.clear(); cancelAll(); }
+    void clear() { pools.clear(); rings.clear(); bursts.clear(); fissures.clear(); under = false; playing = null; chased = null; brood.clear(); snatched = null; snatchTarget = null; letGo(); flung = null; blown.clear(); cancelAll(); }
     void cleanup() {
         clear();
         for (int i = 0; i < 4; i++) { if (knots[i] != null) knots[i].discard(); knots[i] = null; }

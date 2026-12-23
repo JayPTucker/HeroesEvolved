@@ -292,8 +292,7 @@ At the finale of [The Living Seal](the-living-seal.md) he starts:
 
 - **lower on health**: 3% for each time any fighter caught him watching (five at most) and 10% more if any of them won
   the duel, a quarter at most;
-- **holding the page he studied last**, in a prism you can break, as his opening pattern;
-- **with the powers he emptied** out of the list's people among the pages he reads;
+- **sure he knows the power he studied last**: the first blow it lands on him costs him half his guard;
 - and he greets each of you with how many times he watched you, and how often you caught him.
 
 When he is beaten at the End, the people he emptied get their gifts back, and his name is crossed off the list. **How he

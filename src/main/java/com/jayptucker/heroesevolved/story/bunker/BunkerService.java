@@ -67,6 +67,9 @@ public final class BunkerService {
 
     public static boolean isAwakening(ServerPlayer player) { return SESSIONS.containsKey(player.getUUID()); }
 
+    /** Still in the pod, waking (nobody has stepped out yet): cutscene/CutsceneGuard. */
+    public static boolean inPod(ServerPlayer player) { return isAwakening(player) && !STEPPED_OUT.contains(player.getUUID()); }
+
     /** Builds the bunker the first time it is needed. */
     public static BunkerData ensureBuilt(MinecraftServer server) {
         BunkerData data = BunkerData.get(server);

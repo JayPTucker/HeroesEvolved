@@ -384,11 +384,11 @@ public enum Piece {
     END_PORTAL_DORMANT(24), END_PORTAL_CHANNEL(14), END_PORTAL_IMPRINT(14), END_PORTAL_OPEN(54), END_PORTAL_CANCEL(18),
     WITHER_FORM(158), WITHER_BREACH(14), WITHER_AURA(14), WITHER_WARNING(80), WITHER_PULSE(90),
     WITHER_IMPACT(24), WITHER_NOVA(24), WITHER_BACKFIRE(36), WITHER_PHASE(50), WITHER_DEATH(116), WITHER_CANCEL(84),
-    END_BATTLE_FIELD(14), END_BATTLE_WARNING(130), END_BATTLE_CHANNEL(14), END_BATTLE_CANCEL(150),
-    END_BATTLE_GROUNDED(50), END_BATTLE_PHASE(60),
+    END_BATTLE_FIELD(14), END_BATTLE_CHANNEL(14), END_BATTLE_CANCEL(150),
+    END_BATTLE_PHASE(60),
     // The Dragon changing back into Sylar (client/effects/setpiece/EndChangeArt): origin where it lay, target the Seal's
     // centre; seed bit 0 his return after a wipe, bit 1 no body to change, the Dragon's yaw in degrees above them.
-    END_CHANGE(com.jayptucker.heroesevolved.endgame.EndGeometry.CHANGE_TICKS + 12), END_BATTLE_RELEASE(180),
+    END_CHANGE(com.jayptucker.heroesevolved.endgame.EndGeometry.CHANGE_TICKS + 12),
     // Sylar's death (client/effects/setpiece/HoleArt). END_HOLE: origin the hole's heart, seed its age in ticks, sent
     // again every second. END_HOLE_TAKE: someone taken (target where they were; seed 1 for Sylar). END_DYING_STRIKE:
     // origin his chest, bound to the sword's holder (target straight up with none). END_SWORD_SHATTER: bound to the holder.
@@ -397,8 +397,8 @@ public enum Piece {
     // END_HOLE_ITEM: one thing its inrush tears out of a pack (endgame/hole/Inrush), gone for good: origin the pack, target
     // its heart, seed the item's id. The last cut itself (endgame/LastCut) is drawn live, by client/effects/setpiece/LastCutArt.
     END_HOLE(30), END_HOLE_TAKE(24), END_DYING_STRIKE(26), END_SWORD_SHATTER(40), END_HOLE_BIT(100), END_HOLE_ITEM(100),
-    END_BATTLE_REFUGE(14), END_BATTLE_BACKFIRE(40), END_BATTLE_STRIKE(20), END_BATTLE_NOVA(30),
-    END_BATTLE_IMPACT(24), END_BATTLE_WAVE(180), END_BATTLE_DASH(16), END_BATTLE_BOLT(10),
+    END_BATTLE_REFUGE(14),
+    END_BATTLE_IMPACT(24), END_BATTLE_WAVE(180), END_BATTLE_BOLT(10),
     // A breath pool on the ground: origin its centre, scale its radius, seed its lifetime in ticks.
     END_BATTLE_POOL(180),
     WITHER_FIRE(16), WITHER_WAKE(18), WITHER_ARC(20), WITHER_HEAD_WARN(48), WITHER_MUZZLE(12),
@@ -1032,7 +1032,27 @@ public enum Piece {
     TG_WEIGHTS(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.SOFT + com.jayptucker.heroesevolved.heavyweight.WaitForIt.MOST * com.jayptucker.heroesevolved.heavyweight.WaitForIt.EVERY + 60),
     TG_POSE(28), TG_KNEW(34), TG_LOOK(204), TG_ROOTS(36), TG_PULLED(40), TG_ROSE(40), TG_SIFT(36), TG_TREAD(34), TG_BURST(48),
     // The first time each of these wakes, charge and release in one (seed below 0: it was cut short, draw no more of it).
-    SUN_WAKE(com.jayptucker.heroesevolved.sunborn.SunbornMotion.AWAKENED + 50), AURORA_WAKE(com.jayptucker.heroesevolved.aurora.AuroraMotion.AWAKENED + 56);
+    SUN_WAKE(com.jayptucker.heroesevolved.sunborn.SunbornMotion.AWAKENED + 50), AURORA_WAKE(com.jayptucker.heroesevolved.aurora.AuroraMotion.AWAKENED + 56),
+    // Sylar's Inheritance in the End (endgame/Inheritance, drawn by InheritanceArt): where a blow will land, and the blow; what
+    // each of his moves leaves in the air and the ground; and what comes out of him between the phases.
+    INHERIT_MARK(140), INHERIT_BLOW(26), INHERIT_CANCEL(2), INHERIT_LEAP(18), INHERIT_CLASH(20), INHERIT_BROKEN(40), INHERIT_CHAINS(110),
+    INHERIT_FURROW(80), INHERIT_HELD(12), INHERIT_HAUL(30), INHERIT_TEAR(40), INHERIT_UNDO(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.UNDO + 14),
+    INHERIT_DIVE(22), INHERIT_BREATH(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.BREATH_SWEEPS + 8), INHERIT_BURN(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.BURNS + 4),
+    INHERIT_STONE(200), INHERIT_RETURN(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.RETURNS + 20), INHERIT_LANDED(50), INHERIT_CRUMBLE(30),
+    INHERIT_WINGS(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.WINGS_OUT + 30), INHERIT_DRAGON(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.DRAGON_CHANGE + 10), INHERIT_RIBS(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.RIBS_RISE + 20),
+    INHERIT_GHOST(30), INHERIT_ENDINGS(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.ENDINGS + com.jayptucker.heroesevolved.endgame.InheritanceGeometry.ENDINGS_BLAST),
+    // What he took from other people (endgame/InheritanceGifts). INHERIT_CATCH: his hand on what was shot at him, bound to him,
+    // until INHERIT_SEND lets it go (origin his palm, target the end of a lane, seed how many). INHERIT_ROCK: one torn out of the
+    // ground at origin, hanging at target (seed: which, of how many, shifted 3) until INHERIT_ROCK_THROWN with the same seed
+    // carries it to target. INHERIT_SIPHON: origin the marked ground, bound to him, seed the wearer's id; INHERIT_CHARGED: the
+    // charge he took, on his claws.
+    INHERIT_CATCH(70), INHERIT_SEND(24), INHERIT_ROCK(120), INHERIT_ROCK_THROWN(46), INHERIT_SIPHON(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.SIPHON + 26),
+    INHERIT_CHARGED(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.SIPHON_KEEPS),
+    // The Living Seal (endgame/SealFight), all bound to it. END_SEAL_SWEEP: origin its body, target the altar its chain is torn
+    // from, seed the windup | which altar << 10. END_SEAL_UNDER: the light of it running under the ground from origin to
+    // target. END_SEAL_CURTAIN: origin its jaws over the middle, target the ground where the curtain starts, scale 1 or 2 for
+    // which way it turns, seed the windup. END_SEAL_FISSURE: a lane that opens at once, origin to target, scale its half width.
+    END_SEAL_SWEEP(150), END_SEAL_UNDER(46), END_SEAL_CURTAIN(380), END_SEAL_FISSURE(80);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

@@ -139,11 +139,11 @@ public final class BossLocks {
                 k(Lock.BODIES, Role.CLEAR, S, KIT), k(Lock.ROOM_WEAPON, Role.REACH, G, HITS), k(Lock.UNBLOCKABLE, Role.DODGE, S, TIMED),
                 k(Lock.OUT_OF_REACH, Role.BRING_DOWN, G, AIMED));
         put(ModAbilities.HEAVYWEIGHT_ID, k(Lock.SHIELD, Role.BREAK, G, HITS), k(Lock.PROJECTILES, Role.WALL, S, TIMED),
-                k(Lock.BODIES, Role.CLEAR, G, KIT), k(Lock.ROOM_WEAPON, Role.BREAK, G, HITS), k(Lock.UNBLOCKABLE, Role.BRACE, G, TIMED),
+                k(Lock.BODIES, Role.CLEAR, G, KIT), k(Lock.ROOM_WEAPON, Role.BREAK, G, HITS), k(Lock.UNBLOCKABLE, Role.BRACE, S, TIMED),
                 k(Lock.WEAK_POINT, Role.HIT_THERE, G, HITS),
                 k(Lock.OUT_OF_REACH, Role.REACH, S, HITS));
         put(ModAbilities.SHADE_ID, k(Lock.SHIELD, Role.REACH, G, HITS), k(Lock.PROJECTILES, Role.WALL, S, KIT),
-                k(Lock.BODIES, Role.HOLD, G, KIT), k(Lock.ROOM_WEAPON, Role.SWITCH_OFF, S, HITS), k(Lock.UNBLOCKABLE, Role.DODGE, G, TIMED),
+                k(Lock.BODIES, Role.HOLD, G, KIT), k(Lock.ROOM_WEAPON, Role.SWITCH_OFF, S, HITS), k(Lock.UNBLOCKABLE, Role.DODGE, S, TIMED),
                 k(Lock.WEAK_POINT, Role.HIT_THERE, G, HITS),
                 k(Lock.OUT_OF_REACH, Role.BRING_DOWN, S, AIMED));
         put(ModAbilities.OVERGROWTH_ID, k(Lock.SHIELD, Role.BREAK, G, HITS), k(Lock.PROJECTILES, Role.WALL, S, KIT),
@@ -194,6 +194,8 @@ public final class BossLocks {
         }
         return List.of(power);
     }
+    /** Whether {@code power} is theirs, or the one they are channeling. */
+    public static boolean has(ServerPlayer player, ResourceLocation power) { return powersOf(player).contains(power); }
     /** Has an awakened power at all. */
     public static boolean gifted(ServerPlayer player) { return !powersOf(player).isEmpty(); }
 
@@ -330,6 +332,7 @@ public final class BossLocks {
         for (Entity e : level.getEntities((Entity) null, box, e -> e instanceof Lockable)) found.add((Lockable) e);
         found.addAll(com.jayptucker.heroesevolved.gifted.RenegadeFight.lockables(level, box));
         found.addAll(com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.lockables(level, box));
+        found.addAll(com.jayptucker.heroesevolved.endgame.EndBattle.lockables(level, box));
         return new ArrayList<>(found);
     }
 

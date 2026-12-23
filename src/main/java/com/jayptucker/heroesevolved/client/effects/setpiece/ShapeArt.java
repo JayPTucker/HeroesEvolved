@@ -34,6 +34,16 @@ final class ShapeArt {
             BRASS = rgb(0xC29A5E), HIGHLIGHT = rgb(0xF1ECE2);
     private static final Vec3 UP = new Vec3(0, 1, 0);
 
+    /**
+     * What a shell is made of. {@code lit} plates burn on their backs instead of catching the sun there, and the light finds
+     * its way between them; {@code egg} gives a big body one swelling outline that comes to a crown, not a beast's low mound.
+     */
+    record Hide(float[] shadow, float[] face, float[] sheen, float[] back, float[] edge, boolean lit, boolean egg) {}
+    /** A Shapeshifter's own. */
+    static final Hide OWN = new Hide(SHADOW, SLATE, SHEEN, BRASS, HIGHLIGHT, false, false);
+    /** The one being drawn, for as long as a shell in another is. */
+    private static Hide hide = OWN;
+
     /** A plate's outline: across from -1 to 1, down from 0 (the hinge) to 1 (the tip), pointed and rounded below. */
     private static final float[] EDGE_U = {-1, 1, 1, .84F, .48F, 0, -.48F, -.84F, -1};
     private static final float[] EDGE_V = {0, 0, .42F, .7F, .9F, 1, .9F, .7F, .42F};
@@ -64,6 +74,8 @@ final class ShapeArt {
     /** A beast's mound, the same way. */
     private static final float[] MOUND_Y = {0, .25F, .6F, .85F, 1};
     private static final float[] MOUND_X = {.55F, .62F, .66F, .55F, .26F};
+    private static final float[] EGG_Y = {0, .12F, .35F, .6F, .8F, .92F, 1}, EGG_X = {.33F, .44F, .52F, .47F, .33F, .19F, .01F};
+    private static float mound(float fy) { return hide.egg ? table(EGG_Y, EGG_X, fy) : table(MOUND_Y, MOUND_X, fy); }
 
     private static float table(float[] ys, float[] xs, float y) {
         if (y <= ys[0]) return xs[0];
@@ -77,12 +89,12 @@ final class ShapeArt {
 
     /** The hull's half-width across the body at height fraction {@code fy}. */
     private static float halfX(float w, float h, float fy) {
-        return lerp(upright(w, h), table(MOUND_Y, MOUND_X, fy), table(UPRIGHT_Y, UPRIGHT_X, fy)) * w + .05F;
+        return lerp(upright(w, h), mound(fy), table(UPRIGHT_Y, UPRIGHT_X, fy)) * w + .05F;
     }
 
     /** The hull's half-depth, front to back, at height fraction {@code fy}. */
     private static float halfZ(float w, float h, float fy) {
-        return lerp(upright(w, h), table(MOUND_Y, MOUND_X, fy) * 1.15F, table(UPRIGHT_Y, UPRIGHT_Z, fy)) * w + .05F;
+        return lerp(upright(w, h), mound(fy) * 1.15F, table(UPRIGHT_Y, UPRIGHT_Z, fy)) * w + .05F;
     }
 
     /**
@@ -95,19 +107,24 @@ final class ShapeArt {
     /** As above, with plates {@code plateScale} times their usual size (the Dragon's change: EndChangeArt). */
     static void hull(Vec3 feet, float bodyYaw, float w, float h, int seed, float plateScale, Visitor visitor) {
         float plate = Math.max(.12F, h / 24F) * (minimal() ? 1.6F : 1) * plateScale;
-        int rows = Math.max(5, ceil(h / (plate * .7F)));
-        float rowHeight = h / rows;
+        // An egg's crown is nearly flat, so its rows are an even way apart over the outline itself, not up it: they close over the top.
+        float[] over = hide.egg ? new float[65] : null;
+        if (over != null) for (int k = 1; k < over.length; k++) over[k] = over[k - 1] + hypot(across(w, h, k / 64F) - across(w, h, (k - 1) / 64F), h / 64);
+        float all = over == null ? h : over[64];
+        int rows = Math.max(5, ceil(all / (plate * .7F)));
+        float rowHeight = all / rows;
         Vec3 forward = new Vec3(-sin(bodyYaw), 0, cos(bodyYaw)), side = new Vec3(cos(bodyYaw), 0, sin(bodyYaw));
         for (int i = 0; i < rows; i++) {
-            float fy = (i + .55F) / rows;
-            float a = halfX(w, h, fy), b = halfZ(w, h, fy);
+            float fy = over == null ? (i + .55F) / rows : up(over, (i + .55F) * rowHeight), hung = over == null ? fy : up(over, (i + 1.1F) * rowHeight);
+            float a = halfX(w, h, hung), b = halfZ(w, h, hung);
             // Lean the plates out where the outline narrows upward (shoulders into the neck, the crown).
             float below = (halfX(w, h, fy - .05F) + halfZ(w, h, fy - .05F)) / 2, above = (halfX(w, h, fy + .05F) + halfZ(w, h, fy + .05F)) / 2;
-            float lean = .16F + clamp((float) Math.atan2(below - above, .1F * h), -.2F, .7F);
+            float lean = over == null ? .16F + clamp((float) Math.atan2(below - above, .1F * h), -.2F, .7F)
+                    : .10F + clamp((float) Math.atan2(across(w, h, fy - .02F) - across(w, h, hung), Math.max(.01F, hung - fy + .02F) * h), -.2F, 1.4F);
             float perimeter = PI * (3 * (a + b) - sqrt((3 * a + b) * (a + 3 * b)));
             int cols = Math.max(6, Math.round(perimeter / (plate * .82F)));
             float halfWidth = perimeter / cols * .62F, length = rowHeight * 1.5F;
-            float hingeY = (i + 1F) / rows * h + rowHeight * .12F;
+            float hingeY = over == null ? (i + 1F) / rows * h + rowHeight * .12F : hung * h;
             for (int j = 0; j < cols; j++) {
                 float theta = (j + (i % 2) * .5F) * TWO_PI / cols;
                 float x = a * cos(theta), z = b * sin(theta);
@@ -118,6 +135,15 @@ final class ShapeArt {
                         hash(seed, i * 131 + j), hash(seed + 17, i * 71 + j * 3)));
             }
         }
+    }
+
+    /** How far the outline is from its middle at {@code fy}, all round. */
+    private static float across(float w, float h, float fy) { return (halfX(w, h, fy) + halfZ(w, h, fy)) / 2; }
+    private static float hypot(float a, float b) { return sqrt(a * a + b * b); }
+    /** The height fraction {@code far} along an outline whose lengths are {@code over}. */
+    private static float up(float[] over, float far) {
+        for (int k = 1; k < over.length; k++) if (over[k] >= far) return (k - 1 + (far - over[k - 1]) / Math.max(1e-5F, over[k] - over[k - 1])) / (over.length - 1);
+        return 1;
     }
 
     /**
@@ -141,8 +167,8 @@ final class ShapeArt {
         Vec3 view = c.camera().subtract(hinge).normalize();
         float facing = (float) Math.abs(normal.dot(view));
         float fresnel = (1 - facing) * (1 - facing) * (1 - facing);
-        float[] front = c.lit((float) normal.x, (float) normal.y, (float) normal.z, mix(face, SHEEN, fresnel * .55F), new float[3]);
-        float[] back = c.lit((float) -normal.x, (float) -normal.y, (float) -normal.z, BRASS, new float[3]);
+        float[] front = c.lit((float) normal.x, (float) normal.y, (float) normal.z, mix(face, hide.sheen, fresnel * .55F), new float[3]);
+        float[] back = hide.lit ? hide.back : c.lit((float) -normal.x, (float) -normal.y, (float) -normal.z, hide.back, new float[3]);
         int n = EDGE_U.length;
         double[][] fp = new double[n + 1][], bp = new double[n + 1][];
         float[] shade = new float[n + 1];
@@ -168,8 +194,8 @@ final class ShapeArt {
 
     /** One vertex: {@code base} darkened by {@code shade} and warmed toward the highlight by {@code light}. */
     private static void tint(Canvas c, double[] p, float[] base, float shade, float light, float alpha) {
-        c.v(p[0], p[1], p[2], clamp(lerp(light, base[0], HIGHLIGHT[0]) * shade, 0, 1), clamp(lerp(light, base[1], HIGHLIGHT[1]) * shade, 0, 1),
-                clamp(lerp(light, base[2], HIGHLIGHT[2]) * shade, 0, 1), alpha);
+        c.v(p[0], p[1], p[2], clamp(lerp(light, base[0], hide.edge[0]) * shade, 0, 1), clamp(lerp(light, base[1], hide.edge[1]) * shade, 0, 1),
+                clamp(lerp(light, base[2], hide.edge[2]) * shade, 0, 1), alpha);
     }
 
     static Vec3 spin(Vec3 v, Vec3 axis, float angle) {
@@ -178,7 +204,7 @@ final class ShapeArt {
     }
 
     /** A plate's own face colour: slate, darker on some, the way a scaled hide is never one flat colour. */
-    static float[] face(Spot s) { return mix(SLATE, SHADOW, .2F + s.hash2 * .45F); }
+    static float[] face(Spot s) { return mix(hide.face, hide.shadow, .2F + s.hash2 * .45F); }
 
     /** Where a plate's tip is, hanging at rest. */
     static Vec3 tip(Spot s) { return s.hinge.add(0, -s.length * .9F, 0).add(s.out.scale(.04)); }
@@ -195,9 +221,15 @@ final class ShapeArt {
             float th = i * TWO_PI / (n - 1);
             loop[i] = feet.add(side.scale(a * cos(th))).add(forward.scale(b * sin(th))).add(0, fy * h, 0);
         }
-        band(c, loop, .13F, SLATE, .35F * alpha);
-        band(c, loop, .045F, BRASS, .85F * alpha);
-        band(c, loop, .015F, HIGHLIGHT, alpha);
+        if (hide.lit) {
+            float[] thick = new float[n], full = new float[n];
+            java.util.Arrays.fill(thick, .05F * w); java.util.Arrays.fill(full, alpha);
+            Radiance.plasma(c, loop, thick, full, hide.back, .5F, .8F, fy);
+            return;
+        }
+        band(c, loop, .13F, hide.face, .35F * alpha);
+        band(c, loop, .045F, hide.back, .85F * alpha);
+        band(c, loop, .015F, hide.edge, alpha);
     }
 
     static void band(Canvas c, Vec3[] points, float width, float[] colour, float alpha) {
@@ -253,9 +285,21 @@ final class ShapeArt {
      */
     static void shell(Canvas c, Vec3 feet, float bodyYaw, float fromW, float fromH, float toW, float toH, boolean down, int seed,
                       float u, boolean inside, float eye, float plateScale) {
+        shell(c, feet, bodyYaw, fromW, fromH, toW, toH, down, seed, u, inside, eye, plateScale, OWN);
+    }
+    /** The same in another {@code hide}. */
+    static void shell(Canvas c, Vec3 feet, float bodyYaw, float fromW, float fromH, float toW, float toH, boolean down, int seed,
+                      float u, boolean inside, float eye, float plateScale, Hide of) {
+        hide = of;
+        try { shell(c, feet, bodyYaw, fromW, fromH, toW, toH, down, seed, u, inside, eye, plateScale, of.lit); }
+        finally { hide = OWN; }
+    }
+    /** {@code heavy}: something far bigger than a person, which draws in slowly instead of snapping to its new size. */
+    private static void shell(Canvas c, Vec3 feet, float bodyYaw, float fromW, float fromH, float toW, float toH, boolean down, int seed,
+                      float u, boolean inside, float eye, float plateScale, boolean heavy) {
         float covered = ShapeshiftGeometry.COVERED, shedAt = ShapeshiftGeometry.SHED;
         // The shell grows into the new body with a little overshoot, so it bulges as the body changes inside.
-        float grow = snap(smooth(covered, shedAt + .04F, u));
+        float grow = heavy ? smooth(covered - .04F, shedAt + .10F, u) : snap(smooth(covered, shedAt + .04F, u));
         float w = Math.max(.2F, lerp(grow, fromW, toW)), h = Math.max(.3F, lerp(grow, fromH, toH));
         float p = clamp(u / covered, 0, 1);
         float closing = (1 - (1 - p) * (1 - p)) * 1.32F - .12F;
@@ -298,7 +342,7 @@ final class ShapeArt {
                 tumble = loose * (4 + 3 * s.hash2) * (s.hash > .5F ? 1 : -1);
             }
             if (inside && hinge.y > plateLimit && loose < .15F) return;
-            float[] colour = mix(face(s), SHEEN, bristle * .55F);
+            float[] colour = mix(face(s), hide.sheen, bristle * .55F);
             if (c.solid()) {
                 scale(c, s, hinge, angle, tumble, size, colour, 1);
             } else if (c.glow() && detail && (s.col + s.row) % 2 == 0) {
@@ -307,8 +351,8 @@ final class ShapeArt {
                 float flash = open > 0 && open < .6F ? sin(PI * open / .6F) : 0;
                 float glint = Math.max(turning, flash);
                 Vec3 at = loose > 0 ? hinge : tip(s);
-                if (glint > .05F && at.y <= plateLimit) c.glow(at, .1F * size + .02F, BRASS, .4F * glint);
-                if (bristle > .3F && at.y <= plateLimit) c.glow(at, .07F, HIGHLIGHT, .3F * bristle);
+                if (glint > .05F && at.y <= plateLimit) c.glow(at, (heavy ? s.halfWidth * .8F : .1F) * size + .02F, hide.back, .4F * glint);
+                if (bristle > .3F && at.y <= plateLimit) c.glow(at, heavy ? s.halfWidth * .6F : .07F, hide.edge, .3F * bristle);
             }
         });
 

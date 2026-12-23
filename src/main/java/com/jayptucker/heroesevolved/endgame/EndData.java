@@ -26,6 +26,8 @@ public final class EndData extends SavedData {
     public final Map<BlockPos,Change> scenery=new LinkedHashMap<>();
     public final Set<Integer> xpTicks=new HashSet<>();
     public final Set<UUID> participants=new LinkedHashSet<>(),winners=new HashSet<>();
+    /** Who has died in the fight and not woken yet (endgame/FallenFighter). */
+    public final Set<UUID> fallen=new HashSet<>();
     private final Map<UUID,Home> homes=new HashMap<>();
     private final Map<UUID,List<CompoundTag>> items=new HashMap<>();
     public static EndData get(MinecraftServer server){return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(EndData::new,EndData::load),NAME);}
@@ -48,7 +50,7 @@ public final class EndData extends SavedData {
         if(t.contains("floor"))d.floor=t.getFloat("floor");if(t.contains("refuge"))d.refuge=vector(t.getCompound("refuge"));
         vectors(t,"anchors",d.anchors);vectors(t,"crystals",d.crystals);
         for(int tick:t.getIntArray("xpTicks"))d.xpTicks.add(tick);
-        for(Tag raw:t.getList("people",Tag.TAG_COMPOUND)){var p=(CompoundTag)raw;if(p.hasUUID("id")){UUID id=p.getUUID("id");if(p.getBoolean("winner"))d.winners.add(id);if(p.getBoolean("participant"))d.participants.add(id);}}
+        for(Tag raw:t.getList("people",Tag.TAG_COMPOUND)){var p=(CompoundTag)raw;if(p.hasUUID("id")){UUID id=p.getUUID("id");if(p.getBoolean("winner"))d.winners.add(id);if(p.getBoolean("participant"))d.participants.add(id);if(p.getBoolean("fallen"))d.fallen.add(id);}}
         for(Tag raw:t.getList("homes",Tag.TAG_COMPOUND)){var h=(CompoundTag)raw;if(h.hasUUID("id")){
             var dim=ResourceLocation.tryParse(h.getString("dimension"));d.homes.put(h.getUUID("id"),new Home(dim==null?Level.OVERWORLD:ResourceKey.create(Registries.DIMENSION,dim),vector(h),h.getFloat("yaw"),h.getFloat("pitch")));
         }}
@@ -59,7 +61,7 @@ public final class EndData extends SavedData {
     @Override public CompoundTag save(CompoundTag t,HolderLookup.Provider access){
         t.putInt("stage",stage);t.putInt("checkpoint",checkpoint);t.putInt("deathTick",deathTick);t.putInt("xp",pendingXP);t.putInt("expectedXP",expectedXP);t.putBoolean("completed",completed);t.putBoolean("paid",paid);
         if(dragon!=null)t.putUUID("dragon",dragon);t.putFloat("floor",floor);t.put("refuge",vector(refuge));t.put("anchors",vectors(anchors));t.put("crystals",vectors(crystals));t.putIntArray("xpTicks",xpTicks.stream().mapToInt(Integer::intValue).toArray());
-        var people=new ListTag();Set<UUID> ids=new HashSet<>(winners);ids.addAll(participants);for(UUID id:ids){var p=new CompoundTag();p.putUUID("id",id);p.putBoolean("winner",winners.contains(id));p.putBoolean("participant",participants.contains(id));people.add(p);}t.put("people",people);
+        var people=new ListTag();Set<UUID> ids=new HashSet<>(winners);ids.addAll(participants);ids.addAll(fallen);for(UUID id:ids){var p=new CompoundTag();p.putUUID("id",id);p.putBoolean("winner",winners.contains(id));p.putBoolean("participant",participants.contains(id));if(fallen.contains(id))p.putBoolean("fallen",true);people.add(p);}t.put("people",people);
         var hs=new ListTag();homes.forEach((id,h)->{var p=vector(h.at);p.putUUID("id",id);p.putString("dimension",h.dimension.location().toString());p.putFloat("yaw",h.yaw);p.putFloat("pitch",h.pitch);hs.add(p);});t.put("homes",hs);
         var its=new ListTag();items.forEach((id,stacks)->{var p=new CompoundTag();p.putUUID("id",id);var list=new ListTag();list.addAll(stacks);p.put("stacks",list);its.add(p);});t.put("items",its);
         var changes=new ListTag();scenery.forEach((pos,c)->{var p=new CompoundTag();p.putLong("pos",pos.asLong());p.put("before",NbtUtils.writeBlockState(c.before));p.put("after",NbtUtils.writeBlockState(c.after));changes.add(p);});t.put("scenery",changes);

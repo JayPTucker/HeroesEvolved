@@ -315,7 +315,7 @@ final class ElectroArt {
      * its afterglow all run the one channel. A damped walk across the line (a real channel wanders and comes back) with
      * a sharper kink now and then; the ends are exact.
      */
-    private static Vec3[] channel(Vec3 start, Vec3 end, int seed, float wander) {
+    static Vec3[] channel(Vec3 start, Vec3 end, int seed, float wander) {
         double distance = start.distanceTo(end);
         Vec3 axis = end.subtract(start).normalize(), right = side(axis), up = axis.cross(right);
         int n = clamp(4 + (int) (distance * 1.8), 5, 31);
@@ -347,7 +347,7 @@ final class ElectroArt {
      * A stepped leader feeling its way along a channel: dim and thin, advancing a node at a time (so it visibly steps)
      * behind a bright tip, with branches splitting off the nodes it has passed. {@code k} is how far it has got, 0 to 1.
      */
-    private static void leader(Canvas c, Vec3[] path, float k, float width, float alpha, int seed, int branches) {
+    static void leader(Canvas c, Vec3[] path, float k, float width, float alpha, int seed, int branches) {
         if (alpha < .008F || k <= 0) return;
         int n = path.length, steps = Math.max(1, Math.min(n - 1, (int) (k * (n - 1) + 1e-4F)));
         Vec3[] done = java.util.Arrays.copyOf(path, steps + 1);
@@ -403,7 +403,7 @@ final class ElectroArt {
      * {@code ElectroGeometry.RESTRIKE_GAP} apart, each dimmer, a little off the channel and never branched; and an
      * indigo afterglow hangs on the path with sparks dying along it.
      */
-    private static void bolt(Canvas c, Vec3 start, Vec3 end, float t, float width, float alpha, int seed, float leaderTicks,
+    static void bolt(Canvas c, Vec3 start, Vec3 end, float t, float width, float alpha, int seed, float leaderTicks,
                              int restrikes, int branches, boolean miss) {
         if (start.distanceToSqr(end) < .0006 || alpha < .008F || t < 0) return;
         Vec3[] path = channel(start, end, seed, 1);
@@ -456,7 +456,7 @@ final class ElectroArt {
      * (a crackling ring on that plane behind it), and chips thrown off it that fly out and die. {@code toward} is the
      * way back to where the current came from; {@code size} the body's width.
      */
-    private static void contact(Canvas c, Vec3 at, Vec3 toward, float size, float t, float alpha, int seed) {
+    static void contact(Canvas c, Vec3 at, Vec3 toward, float size, float t, float alpha, int seed) {
         if (alpha < .008F) return;
         Vec3 n = toward.normalize(), u = side(n), v = n.cross(u);
         float flash = 1 - smooth(0, 3, t), spread = smooth(0, 1.5F, t), live = 1 - smooth(2, 6, t);
@@ -489,7 +489,7 @@ final class ElectroArt {
      * Ball lightning: not a sphere but a knot of short channels, each from one point on an unseen ball to another and
      * bowed out to skin it, re-struck every tick, round a white heart. Also the static in a loading palm and a loaded fist.
      */
-    private static void knot(Canvas c, Vec3 center, float r, float clock, float alpha, int seed) {
+    static void knot(Canvas c, Vec3 center, float r, float clock, float alpha, int seed) {
         if (alpha < .008F || r < .02F) return;
         if (c.glow()) {
             c.glow(center, r * 1.9F, BLUE, alpha * .45F);
@@ -1329,7 +1329,7 @@ final class ElectroArt {
         }
     }
 
-    private static void stroke(Canvas c, Vec3[] points, float width, float alpha) {
+    static void stroke(Canvas c, Vec3[] points, float width, float alpha) {
         if (c.soft()) c.ribbon(points, width * 2.9F, INDIGO, alpha * .56F, alpha * .18F);
         if (c.glow()) {
             c.ribbon(points, width * 1.85F, BLUE, alpha * .46F, alpha * .14F);

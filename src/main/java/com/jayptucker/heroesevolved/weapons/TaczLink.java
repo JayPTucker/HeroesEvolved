@@ -114,8 +114,12 @@ final class TaczLink {
         }
         // An electrokinetic's Static Screen with Return to Sender sends the round back at whoever fired it.
         if (com.jayptucker.heroesevolved.electro.ElectroMachines.screenCatch(level, bullet, from,
-                target.orElseGet(() -> event.getHurtEntity().getBoundingBox().getCenter())))
+                target.orElseGet(() -> event.getHurtEntity().getBoundingBox().getCenter()))) {
             event.setCanceled(true);
+            return;
+        }
+        // One that Sylar threw back, and nobody turned, does what his lane says and not what the gun would.
+        if (com.jayptucker.heroesevolved.story.sylar.SylarProjectiles.strikes(bullet, event.getHurtEntity())) event.setCanceled(true);
     }
 
     private static void hurt(EntityHurtByGunEvent.Post event) {
@@ -531,10 +535,19 @@ final class TaczLink {
         }
     }
 
+    /** Turns an explosive bullet into an ordinary one; anything that goes wrong leaves it as it was. */
+    static void disarm(Entity entity) {
+        if (broken || !bullet(entity)) return;
+        try { field(com.tacz.guns.entity.EntityKineticBullet.class, "explosion").set(entity, false); }
+        catch (Throwable ignored) { /* As it was. */ }
+    }
+
     /** A bare TaCZ bullet (tests): ordinary, or explosive with {@code radius}. */
     static Entity testBullet(net.minecraft.server.level.ServerLevel level, float radius) {
         try {
             var bullet = new com.tacz.guns.entity.EntityKineticBullet(com.tacz.guns.entity.EntityKineticBullet.TYPE, level);
+            // A gun gives it where it was fired from, and it measures how much is left in it from there when it strikes.
+            field(com.tacz.guns.entity.EntityKineticBullet.class, "startPos").set(bullet, net.minecraft.world.phys.Vec3.ZERO);
             if (radius > 0) {
                 Class<?> type = com.tacz.guns.entity.EntityKineticBullet.class;
                 field(type, "explosion").set(bullet, true);

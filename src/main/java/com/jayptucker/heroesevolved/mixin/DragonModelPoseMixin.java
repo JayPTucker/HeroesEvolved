@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.mixin;
 
 import com.jayptucker.heroesevolved.endgame.DragonPose;
+import com.jayptucker.heroesevolved.entity.client.SealBody;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.ModelPart;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -26,8 +28,40 @@ public abstract class DragonModelPoseMixin {
     @Shadow @Final private ModelPart leftWing;
     @Shadow @Final private ModelPart leftWingTip;
     @Shadow @Final private ModelPart rightWingTip;
+    @Shadow @Final private ModelPart body;
+    @Shadow @Final private ModelPart rightWing;
+    @Shadow @Final private ModelPart leftFrontLeg;
+    @Shadow @Final private ModelPart leftFrontLegTip;
+    @Shadow @Final private ModelPart leftRearLeg;
+    @Shadow @Final private ModelPart leftRearLegTip;
+    @Shadow @Final private ModelPart rightFrontLeg;
+    @Shadow @Final private ModelPart rightFrontLegTip;
+    @Shadow @Final private ModelPart rightRearLeg;
+    @Shadow @Final private ModelPart rightRearLegTip;
     @Shadow private EnderDragon entity;
     @Shadow private float a;
+    /** How many lengths of neck and tail have been drawn this pass: the same part draws all of them. */
+    @Unique private int heroes$lengths;
+
+    @Inject(method = "renderToBuffer", at = @At("HEAD"))
+    private void heroes$start(PoseStack stack, VertexConsumer buffer, int light, int overlay, int color, CallbackInfo ci) { heroes$lengths = 0; }
+
+    /** Where each bone was drawn, for what the Living Seal wears on it (entity/client/SealBody). */
+    @WrapOperation(method = {"renderToBuffer", "renderSide"}, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"))
+    private void heroes$bone(ModelPart part, PoseStack stack, VertexConsumer buffer, int light, int overlay, int color, Operation<Void> original) {
+        original.call(part, stack, buffer, light, overlay, color);
+        if (!SealBody.drawing()) return;
+        if (part == head) SealBody.bone(SealBody.HEAD, stack, part, jaw);
+        else if (part == body) SealBody.bone(SealBody.BODY, stack, part, null);
+        else if (part == leftWing) SealBody.bone(SealBody.LEFT_WING, stack, part, leftWingTip);
+        else if (part == rightWing) SealBody.bone(SealBody.RIGHT_WING, stack, part, rightWingTip);
+        else if (part == leftFrontLeg) SealBody.bone(SealBody.LEFT_ARM, stack, part, leftFrontLegTip);
+        else if (part == rightFrontLeg) SealBody.bone(SealBody.RIGHT_ARM, stack, part, rightFrontLegTip);
+        else if (part == leftRearLeg) SealBody.bone(SealBody.LEFT_LEG, stack, part, leftRearLegTip);
+        else if (part == rightRearLeg) SealBody.bone(SealBody.RIGHT_LEG, stack, part, rightRearLegTip);
+        else { int n = heroes$lengths++; SealBody.bone(n < 5 ? SealBody.NECK + n : SealBody.TAIL + n - 5, stack, part, null); }
+    }
 
     @Inject(method = "renderToBuffer", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V", ordinal = 1))
@@ -45,6 +79,9 @@ public abstract class DragonModelPoseMixin {
         DragonPose pose = dragon == null ? null : DragonPose.of(dragon, partial);
         if (pose == null) return at;
         double[] bend = DragonPose.bend(pose, index, dragon.tickCount + partial);
+        DragonPose.follow(pose, index, at, original.call(dragon, 6, partial));
+        // Spinning with a chain in its jaws, it holds its neck straight out: the turn would wind it round itself.
+        if (pose.stiff > 0 && index < 6) at[0] = Mth.rotLerp(pose.stiff, (float) at[0], (float) original.call(dragon, 6, partial)[0]);
         at[0] += bend[0];
         at[1] += bend[1];
         return at;
