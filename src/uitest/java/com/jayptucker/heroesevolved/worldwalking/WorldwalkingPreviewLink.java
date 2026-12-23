@@ -125,8 +125,12 @@ public final class WorldwalkingPreviewLink {
     private static final java.util.List<ServerPlayer> OTHERS = new java.util.ArrayList<>();
     /** Another player, there only to be seen or to use a power: {@code power} is theirs. They leave when the next scene is set. */
     public static ServerPlayer other(net.minecraft.server.level.ServerLevel level, Vec3 at, float yaw, String name, net.minecraft.resources.ResourceLocation power) {
+        return other(level, at, yaw, name, power, java.util.UUID.randomUUID());
+    }
+    /** The same, whose id (and so which of the game's own skins they wear, and anything else picked from it) is given. */
+    public static ServerPlayer other(net.minecraft.server.level.ServerLevel level, Vec3 at, float yaw, String name, net.minecraft.resources.ResourceLocation power, java.util.UUID id) {
         // Nobody's foe either, unless they say so: a fake player harms no other.
-        var other = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), name)) {
+        var other = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(id, name)) {
             @Override public boolean canHarmPlayer(net.minecraft.world.entity.player.Player to) { return server.isPvpAllowed() && !isAlliedTo(to); }
         };
         // A packet sent to somebody with no line to anywhere has to go somewhere.

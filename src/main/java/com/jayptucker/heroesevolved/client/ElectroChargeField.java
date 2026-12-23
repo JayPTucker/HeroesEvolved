@@ -285,6 +285,7 @@ public final class ElectroChargeField {
             if ((charge == null || glow(player.getId(), charge, partial) <= 0) && !SunVeins.shows(player) && !ShardBlade.shows(player)
                     && !ChalkArms.shows(player)
                     && !BarkSkin.shows(player)
+                    && !com.jayptucker.heroesevolved.render.LastDayGrimeLayer.shows(player)
                     && !com.jayptucker.heroesevolved.client.aged.AgeLayer.shows(player)) return;
             if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) return;
             event.setCanceled(true);
@@ -295,6 +296,9 @@ public final class ElectroChargeField {
                 if (right) renderer.renderRightHand(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player);
                 else renderer.renderLeftHand(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player);
                 ModelPart arm = right ? renderer.getModel().rightArm : renderer.getModel().leftArm;
+                // The dirt and blood of the fall lie on the skin, under everything a power puts there.
+                com.jayptucker.heroesevolved.render.LastDayGrimeLayer.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm,
+                        right ? renderer.getModel().rightSleeve : renderer.getModel().leftSleeve, partial);
                 firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), player, event.getArm(), arm, partial);
                 SunVeins.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), player, event.getArm(), arm, partial);
                 ShardBlade.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);

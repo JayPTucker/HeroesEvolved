@@ -810,6 +810,9 @@ public final class MultiplayerCheckClient {
             PreviewQuiet.report("MULTIPLAYER_CHECK hole-strike PASS the strike reached this client in " + mc.level.dimension().location());
         }
         if (strikeAt >= 0 && age == strikeAt + 4) capture = "multiplayer-hole-strike.png";
+        // The ground they hit is all over them (GrimePayload).
+        if (strikeAt >= 0 && age == strikeAt + 20) PreviewQuiet.check("MULTIPLAYER_CHECK hole-dirt",
+                com.jayptucker.heroesevolved.client.newworld.GrimeClient.age(mc.player, 0) >= 0, "covered in the fall's dirt and blood");
         if (strikeAt >= 0 && age == strikeAt + 46 + com.jayptucker.heroesevolved.newworld.VolumeGeometry.OVER_BODY) capture = "multiplayer-hole-title.png";
         if (strikeAt >= 0 && age == strikeAt + 110 + com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE) {
             capture = "multiplayer-hole-come-round.png";

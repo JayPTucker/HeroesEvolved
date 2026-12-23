@@ -45,8 +45,6 @@ public final class GenerateStoryActorTextures {
         write(tedGlow(), "ted_sprague_glow.png");
         write(guynorman(), "guynorman.png");
         write(theresa(), "theresa.png");
-        write(dust(PLAYER_PARTS, 3101), "last_day_dust_player.png");
-        write(blood(PLAYER_BLOOD, 3102), "last_day_blood_player.png");
         write(dust(VILLAGER_PARTS, 3103), "last_day_dust_villager.png");
         write(blood(VILLAGER_BLOOD, 3104), "last_day_blood_villager.png");
         write(glassesFrame(), "../item/horn_rimmed_glasses_frame.png");
@@ -718,11 +716,11 @@ public final class GenerateStoryActorTextures {
     }
 
     // ------------------------------------------------------------------
-    // Dust and blood, laid over everyone the Last Day's wave reaches (render/LastDayGrimeLayer)
+    // Dust and blood on a villager the Last Day's wave reaches (render/LastDayGrimeLayer), and the blood on Peter's own
+    // skin after his fight. Everyone on the player's model: tools/generate-grime.py
     // ------------------------------------------------------------------
 
-    /** The skin regions of a 64x64 player and a villager, as x0, y0, x1, y1: where dust settles. */
-    private static final int[][] PLAYER_PARTS = {{0, 0, 31, 15}, {32, 0, 63, 15}, {0, 16, 55, 31}, {0, 32, 55, 47}, {16, 48, 63, 63}, {0, 48, 15, 63}};
+    /** The skin regions of a villager, as x0, y0, x1, y1: where dust settles. */
     private static final int[][] VILLAGER_PARTS = {{0, 0, 31, 17}, {32, 0, 63, 17}, {24, 0, 31, 5}, {16, 20, 43, 37}, {0, 38, 35, 63}, {40, 20, 63, 45}, {0, 20, 15, 37}};
     /** Where blood lands: a cut on the forehead, a graze on an arm, a smear on the chest (x, y, size). */
     private static final int[][] PLAYER_BLOOD = {{10, 9, 2}, {13, 8, 1}, {45, 24, 2}, {37, 55, 1}, {23, 23, 2}, {42, 28, 1}};
