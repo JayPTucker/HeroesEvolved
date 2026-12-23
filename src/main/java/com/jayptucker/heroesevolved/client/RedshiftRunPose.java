@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -29,9 +30,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * A Redshift's run: one long line tipped into the way they go, arms drawn back and low, long skater's strides and never a
- * blur of legs, banked into every bend. The same stride poses the runner and every late image they leave ({@link #limbs},
- * {@link #lean}), so an image is them as they were. Only while the power is running them; an ordinary sprint is vanilla's.
+ * A Redshift's run: one long line tipped into the way they go, long skater's strides and never a blur of legs, each arm
+ * driving forward with the other side's leg and never further back than the line of the back, banked into every bend. The
+ * same stride poses the runner and every late image they leave ({@link #limbs}, {@link #lean}), so an image is them as
+ * they were. Only while the power is running them; an ordinary sprint is vanilla's.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class RedshiftRunPose {
@@ -98,29 +100,32 @@ public final class RedshiftRunPose {
 
     /**
      * The limbs of a stride on a model, over whatever is there: {@code arms} false leaves the arms to what they hold.
-     * The head looks back up to where they go, whatever the body does under it.
+     * An arm swings about straight down however far the shoulders are tipped (hung from the torso's own line it would be
+     * out behind them), up in front of the chest and back to the hip. The head looks back up to where they go, whatever
+     * the body does under it.
      */
     public static void limbs(PlayerModel<?> m, Stride s, boolean arms) {
         float k = s.k, w = Math.min(1, k * 5), ph = Mth.sin(s.phase);
-        float reach = .5F + .55F * k, back = .3F + .75F * k, out = .14F + .22F * k;
+        float reach = .5F + .55F * k, down = -.95F * (s.fold() + s.tumble()) - .25F * k, drive = .5F + .6F * k;
         ease(m.rightLeg, -(reach * ph + .1F), 0, .03F, w);
         ease(m.leftLeg, reach * ph - .1F, 0, -.03F, w);
         if (arms) {
-            ease(m.rightArm, back - .22F * ph, .06F, out, w);
-            ease(m.leftArm, back + .22F * ph, -.06F, -out, w);
+            // In toward the middle as it comes up in front: the arm has no elbow, and this is what reads as a bent one.
+            ease(m.rightArm, down + drive * ph, -.3F * k * (1 - ph) / 2, .1F, w);
+            ease(m.leftArm, down - drive * ph, .3F * k * (1 + ph) / 2, -.1F, w);
         }
         m.head.xRot -= s.tumble() * .85F;
         m.hat.copyFrom(m.head);
     }
-    private static void ease(ModelPart part, float x, float y, float z, float w) {
+    static void ease(ModelPart part, float x, float y, float z, float w) {
         part.xRot = Mth.lerp(w, part.xRot, x); part.yRot = Mth.lerp(w, part.yRot, y); part.zRot = Mth.lerp(w, part.zRot, z);
     }
-    /** What the torso does over those legs: folded into the run, the shoulders turning against the hips. */
-    public static BodyPose torso(Stride s) {
-        return s.k <= .01F ? BodyPose.NONE : BodyPose.torso(Math.toDegrees(s.fold()), 9 * s.k * Mth.sin(s.phase), 0).head(0, 0);
+    /** What the torso does over those legs: folded into the run, each shoulder going forward with its own arm. {@code main}: 1 for a right-handed body, -1 for a left-handed one. */
+    public static BodyPose torso(Stride s, float main) {
+        return s.k <= .01F ? BodyPose.NONE : BodyPose.torso(Math.toDegrees(s.fold()), -12 * s.k * Mth.sin(s.phase) * main, 0).head(0, 0);
     }
     /** Folds the torso of a model whose limbs are set ({@link #limbs}). */
-    public static void fold(PlayerModel<?> m, Stride s) { BodyMotion.bend(m, torso(s)); }
+    public static void fold(PlayerModel<?> m, Stride s) { BodyMotion.bend(m, torso(s, 1)); }
     /** Tips and banks a whole body standing at the stack's origin, facing {@code yaw}. */
     public static void lean(PoseStack pose, Stride s, float yaw) { lean(pose, s.tumble(), s.roll(), yaw); }
     static void lean(PoseStack pose, float tumble, float roll, float yaw) {
@@ -135,12 +140,13 @@ public final class RedshiftRunPose {
     static boolean apply(PlayerModel<?> model, LivingEntity body, float ageInTicks) {
         Stride s = of(body, Mth.clamp(ageInTicks - body.tickCount, 0, 1));
         if (s == null) return false;
-        // Busy hands stay with what they do; a swing over the run is the shoulder's, so the arm it uses is left alone too.
-        limbs(model, s, body.attackAnim <= 0 && !body.isUsingItem());
+        limbs(model, s, free(body));
         return true;
     }
+    /** Busy hands stay with what they do; a swing over the run is the shoulder's, so the arm it uses is left alone too. */
+    static boolean free(LivingEntity body) { return body.attackAnim <= 0 && !body.isUsingItem(); }
     /** The run's own torso, for a body with no gesture on it ({@link BodyMotion}). */
-    static BodyPose torso(LivingEntity body, float partial) { Stride s = of(body, partial); return s == null ? BodyPose.NONE : torso(s); }
+    static BodyPose torso(LivingEntity body, float partial) { Stride s = of(body, partial); return s == null ? BodyPose.NONE : torso(s, body.getMainArm() == HumanoidArm.RIGHT ? 1 : -1); }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void pre(RenderPlayerEvent.Pre event) {

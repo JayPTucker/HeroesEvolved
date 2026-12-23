@@ -151,20 +151,49 @@ public final class MeteorGameTests {
                 "Not before dusk, nor the next night");
         helper.assertTrue(Starfall.nextNight(seed, night + 1) == nights.get(1), "The admins' next night is the next one");
         Vec3 start = new Vec3(0, 200, 0), land = new Vec3(100, 0, 0);
-        helper.assertTrue(MeteorGeometry.position(start, land, 0).distanceTo(start) < 1e-6 && MeteorGeometry.position(start, land, 1).distanceTo(land) < 1e-6,
+        helper.assertTrue(MeteorGeometry.position(start, land, 0, false).distanceTo(start) < 1e-6 && MeteorGeometry.position(start, land, 1, false).distanceTo(land) < 1e-6,
                 "Its path runs from where it starts to where it lands");
         double whole = start.distanceTo(land);
-        helper.assertTrue(MeteorGeometry.position(start, land, MeteorGeometry.SPLIT).distanceTo(land) <= whole * MeteorGeometry.ENTRY + 1e-6,
+        helper.assertTrue(MeteorGeometry.position(start, land, MeteorGeometry.SPLIT, false).distanceTo(land) <= whole * MeteorGeometry.ENTRY + 1e-6,
                 "Its long approach brings it near in the first part of its fall");
-        helper.assertTrue(MeteorGeometry.position(start, land, 0.7F).distanceTo(land) > whole * MeteorGeometry.ENTRY * 0.3,
+        helper.assertTrue(MeteorGeometry.position(start, land, 0.7F, false).distanceTo(land) > whole * MeteorGeometry.ENTRY * 0.3,
                 "and it spends the rest coming down, in reach of the ground");
         Vec3 low = new Vec3(0, 40, 0);
-        Vec3 mid = MeteorGeometry.position(low, land, 0.5F);
+        Vec3 mid = MeteorGeometry.position(low, land, 0.5F, false);
         helper.assertTrue(mid.y < low.y && mid.y > land.y && mid.distanceTo(low) < low.distanceTo(land) * 0.5,
                 "A piece breaking off low falls straight down its path, faster as it nears: " + mid);
         helper.assertTrue(Math.abs(MeteorGeometry.left(1) - 1) < 1e-6 && Math.abs(MeteorGeometry.left(0) - MeteorGeometry.LEAST_BLAST) < 1e-6,
                 "A blast shrinks with the rock it has lost");
         helper.assertTrue(MeteorGeometry.secondCap(100) >= MeteorGeometry.hitCap(100), "A second's cap is never under a blow's");
+        helper.succeed();
+    }
+
+    /**
+     * A piece of the End never slows on its way down (December 2026, the user: "make the end debris falling in 2.0 not slow
+     * down before it hits the ground"): every tick of its fall takes it further than the last, and it strikes at its
+     * fastest. On the falling stars' path it stopped short, some 27 blocks up, and drifted down from there.
+     */
+    @GameTest(template = "rewind_empty", batch = "meteor_end_fall", timeoutTicks = 100)
+    public static void aPieceOfTheEndNeverSlowsOnItsWayDown(GameTestHelper helper) {
+        int fall = com.jayptucker.heroesevolved.newworld.NewWorldGeometry.DEBRIS_FALL;
+        Meteor m = Meteors.endChunk(helper.getLevel(), floor(helper, 0, 0), fall);
+        try {
+            double before = 0, whole = m.start().distanceTo(m.land());
+            Vec3 at = m.sky();
+            for (int tick = 1; tick <= fall; tick++) {
+                m.elapsed = tick;
+                Vec3 now = m.sky();
+                double step = now.distanceTo(at);
+                helper.assertTrue(step > before && now.y < at.y, "Tick " + tick + " of " + fall + ", " + Math.round(m.height())
+                        + " blocks up: it came " + step + " blocks, after " + before + " the tick before");
+                before = step;
+                at = now;
+            }
+            helper.assertTrue(at.distanceTo(m.land()) < 1e-6, "It comes down where it was going to land");
+            helper.assertTrue(before > whole / fall * 1.5, "and strikes far faster than it fell on average: " + before + " blocks in its last tick");
+        } finally {
+            cleanup(m);
+        }
         helper.succeed();
     }
 

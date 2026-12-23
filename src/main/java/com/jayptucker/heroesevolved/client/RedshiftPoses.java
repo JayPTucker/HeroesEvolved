@@ -18,8 +18,9 @@ import static com.jayptucker.heroesevolved.redshift.RedshiftMotion.*;
 
 /**
  * Redshift's arms on {@link RedshiftMotion}'s beats, in third person ({@link #third}) and first ({@link #first}), in
- * {@link AuroraPoses}' conventions. Made at a run ({@link RedshiftMotion#strides}), the legs are the run's own and an arm
- * that aims is lifted by as much as the whole body is tipped, so it still points where they look.
+ * {@link AuroraPoses}' conventions. Made at a run ({@link RedshiftMotion#strides}), the legs are the run's own, an arm
+ * leaves the run's swing for what it does and comes back to it ({@link #reach}), and one that aims is lifted by as much as
+ * the whole body is tipped, so it still points where they look.
  */
 public final class RedshiftPoses {
     private RedshiftPoses() {}
@@ -28,14 +29,13 @@ public final class RedshiftPoses {
 
     public static void third(PlayerModel<?> model, ArmPose pose, int id, float time, float aimX, float aimY,
                              ModelPart main, ModelPart off, float in) {
-        float age = ClientArmPoseState.ageTicks(id), breath = Mth.sin(time * .22F) * .02F, swing = 0;
+        float age = ClientArmPoseState.ageTicks(id), breath = Mth.sin(time * .22F) * .02F;
         var level = Minecraft.getInstance().level;
         if (RedshiftMotion.strides(pose) && level != null && level.getEntity(id) instanceof LivingEntity body) {
             RedshiftRunPose.Stride s = RedshiftRunPose.of(body, Mth.clamp(time - body.tickCount, 0, 1));
             if (s != null) {
-                RedshiftRunPose.limbs(model, s, false);
+                RedshiftRunPose.limbs(model, s, RedshiftRunPose.free(body));
                 aimX -= s.tumble();
-                swing = Mth.sin(s.phase()) * .2F * s.k();
             }
         }
         switch (pose) {
@@ -43,28 +43,22 @@ public final class RedshiftPoses {
                 // The palm goes out into them and stays where it was as the body goes on past it.
                 boolean palm = pose == ArmPose.RS_PALM;
                 float out = move(age, -.8F, palm ? 1.6F : OUT, Ease.SNAP), by = move(age, 2, palm ? 6 : PAST, Ease.SMOOTH), rest = move(age, palm ? 6 : PAST, palm ? 11 : BACK, Ease.SMOOTH);
-                set(main, Mth.lerp(rest, Mth.lerp(out, .7F, aimX), .6F), -in * (palm ? .3F + .9F * by : .7F + .7F * by) * out * (1 - rest), -in * .3F * rest);
-                set(off, .75F + swing, 0, in * .35F);
+                reach(main, out * (1 - rest), aimX, -in * (palm ? .3F + .9F * by : .7F + .7F * by), 0);
             }
             case RS_ELBOW -> {
                 // Folded over the chest, and thrown out behind the turn of the shoulders.
                 float out = move(age, -.8F, OUT, Ease.SNAP), rest = move(age, PAST - 1, BACK, Ease.SMOOTH);
-                set(main, Mth.lerp(rest, -1.45F, .6F), Mth.lerp(rest, in * Mth.lerp(out, 1.05F, -.55F), 0), -in * .3F * rest);
-                set(off, Mth.lerp(out, -.9F, .8F) + swing * rest, in * -.4F * (1 - out), in * .4F * out);
+                reach(main, 1 - rest, -1.45F, in * Mth.lerp(out, 1.05F, -.55F), 0);
+                reach(off, 1 - out, -.9F, -in * .4F, 0);
             }
-            case RS_LINE, RS_AWAY -> {
-                float back = pose == ArmPose.RS_AWAY ? move(age, 4, 8, Ease.SNAP) : move(age, -.8F, 3, Ease.SNAP);
-                // Level with the ground behind them: folded this far, any higher and they are up behind the back.
-                set(main, Mth.lerp(back, -.3F, .86F) + .06F * Mth.sin(time * 1.9F) * back, 0, -in * .16F);
-                set(off, Mth.lerp(back, -.3F, .86F) - .06F * Mth.sin(time * 1.9F) * back, 0, in * .16F);
-            }
+            case RS_LINE, RS_AWAY -> { } // Flat out: the arms are the run's own.
             case RS_SWING_RIGHT, RS_SWING_LEFT, RS_RING -> {
-                // Straight out from the shoulder to what they are going round; the other out behind for the balance.
+                // Straight out from the shoulder to what they are going round; the other held wide for the balance, still swinging.
                 boolean mine = pose != ArmPose.RS_SWING_LEFT;
                 ModelPart hold = mine ? main : off, free = mine ? off : main;
                 float side = mine ? -in : in, out = move(age, -.8F, OUT, Ease.SNAP);
                 set(hold, Mth.lerp(out, .5F, -1.4F), side * 1.25F * out, 0);
-                set(free, (pose == ArmPose.RS_RING ? .3F : .55F) + swing, 0, -side * (.35F + .55F * out));
+                reach(free, .6F * out, -.35F, 0, -side * .9F);
             }
             case RS_SWEEP, RS_LOW -> {
                 // The off hand flat on the ground under the shoulder, the main arm thrown out wide for the balance.
@@ -76,14 +70,14 @@ public final class RedshiftPoses {
             case RS_UNDER -> {
                 // Boots first, one hand skimming the ground behind and the other up, brushing what goes over.
                 float slide = move(age, -.8F, OUT, Ease.SNAP) * (1 - move(age, PAST - 1, BACK, Ease.SNAP));
-                set(main, Mth.lerp(slide, .6F, -2.05F), 0, -in * .12F);
-                set(off, Mth.lerp(slide, .6F, 1), 0, in * (.3F + .35F * slide));
+                set(main, Mth.lerp(slide, 0, -2.05F), 0, -in * .12F);
+                set(off, slide, 0, in * (.1F + .55F * slide));
                 legs(model, in, -1.2F * slide, -.72F * slide - .1F, .1F * slide);
             }
             case RS_OVER -> {
                 float tuck = move(age, 0, 2, Ease.SNAP) * (1 - move(age, 6, 9, Ease.SNAP));
-                set(main, Mth.lerp(tuck, .4F, -2.7F), -in * .15F * tuck, 0);
-                set(off, Mth.lerp(tuck, .5F, -.6F), -in * .3F * tuck, in * .35F * (1 - tuck));
+                set(main, -2.7F * tuck, -in * .15F * tuck, 0);
+                set(off, -.6F * tuck, -in * .3F * tuck, in * .15F * (1 - tuck));
                 legs(model, in, -1.35F * tuck + .35F * (1 - tuck), -1.1F * tuck - .3F * (1 - tuck), 0);
             }
             case RS_FLING_RIGHT, RS_FLING_LEFT -> {
@@ -100,10 +94,10 @@ public final class RedshiftPoses {
                 set(off, -.95F * down, 0, in * .16F * down);
             }
             case RS_STOP -> {
-                // Nothing moves but the hands opening.
+                // The hands go on a little ahead of the stop; then nothing moves but them opening.
                 float still = move(age, -.8F, STOPPED, Ease.SNAP), rest = move(age, 3, 9, Ease.SMOOTH);
-                set(main, Mth.lerp(still, 1.1F, -.18F) + .08F * rest, 0, -in * (.2F + .24F * still * (1 - .6F * rest)));
-                set(off, Mth.lerp(still, 1.1F, -.18F) + .08F * rest, 0, in * (.2F + .24F * still * (1 - .6F * rest)));
+                set(main, Mth.lerp(still, -.8F, -.18F) + .08F * rest, 0, -in * (.2F + .24F * still * (1 - .6F * rest)));
+                set(off, Mth.lerp(still, -.8F, -.18F) + .08F * rest, 0, in * (.2F + .24F * still * (1 - .6F * rest)));
             }
             case RS_LEAN -> {
                 float set = move(age, 0, 4, Ease.SNAP);
@@ -119,8 +113,8 @@ public final class RedshiftPoses {
             case RS_MEET -> {
                 // Open wide; closed on the light as it goes in.
                 float open = move(age, -.5F, 3, Ease.SNAP), shut = move(age, 8, 10, Ease.SNAP), rest = move(age, 13, 19, Ease.SMOOTH);
-                set(main, -1.25F * open * (1 - rest), -in * Mth.lerp(shut, 1.15F, -.5F) * open * (1 - rest), 0);
-                set(off, -1.15F * open * (1 - rest), in * Mth.lerp(shut, 1.15F, -.5F) * open * (1 - rest), 0);
+                reach(main, open * (1 - rest), -1.25F, -in * Mth.lerp(shut, 1.15F, -.5F), 0);
+                reach(off, open * (1 - rest), -1.15F, in * Mth.lerp(shut, 1.15F, -.5F), 0);
             }
             case RS_HOLD -> {
                 // Reached back along the road, the palm up to it.
@@ -134,10 +128,10 @@ public final class RedshiftPoses {
                 set(off, Mth.lerp(go, -.2F, .7F) * (1 - rest), 0, in * .35F);
             }
             case RS_WAKE -> {
-                // Trailed behind, fingers open to whatever will take hold of them.
+                // Trailed out wide, fingers open to whatever will take hold of them.
                 float back = move(age, -.5F, 3, Ease.SNAP), rest = move(age, 8, 13, Ease.SMOOTH);
-                set(main, Mth.lerp(rest, 1.02F * back, .7F), 0, -in * (.2F + .35F * back * (1 - rest)));
-                set(off, Mth.lerp(back, .6F, -.9F * (1 - rest)) + swing, 0, in * .2F);
+                reach(main, back * (1 - rest), .3F, 0, -in * .6F);
+                reach(off, back * (1 - rest), -.9F, 0, in * .2F);
             }
             case RS_OPEN -> {
                 float lay = move(age, 0, 5, Ease.DRIVE), rest = move(age, 10, 17, Ease.SMOOTH);
@@ -152,20 +146,25 @@ public final class RedshiftPoses {
             }
             case RS_LUNGE -> {
                 float pull = move(age, 1, 4, Ease.DRIVE), rest = move(age, 7, 13, Ease.SMOOTH);
-                set(main, Mth.lerp(rest, Mth.lerp(pull, aimX, 1.15F), .6F), in * .25F * (1 - pull), -in * .3F * pull);
-                set(off, Mth.lerp(rest, Mth.lerp(pull, aimX + .05F, .75F), .6F), -in * .25F * (1 - pull), in * .35F * pull);
+                reach(main, 1 - rest, Mth.lerp(pull, aimX, .2F), in * .25F * (1 - pull), -in * .35F * pull);
+                reach(off, 1 - rest, Mth.lerp(pull, aimX + .05F, .15F), -in * .25F * (1 - pull), in * .35F * pull);
             }
             case RS_PUSH -> {
                 float press = move(age, 0, 6, Ease.SMOOTH), shake = Mth.sin(time * 2.6F) * .03F * press;
                 set(main, Mth.lerp(press, aimX + .7F, aimX) + shake, aimY + in * .14F, 0);
                 set(off, Mth.lerp(press, aimX + .7F, aimX) - shake, aimY - in * .14F, 0);
             }
-            case RS_LET_GO, RS_THROW -> {
-                boolean run = pose == ArmPose.RS_THROW;
-                float go = move(age, -.8F, run ? 2.5F : 1.2F, Ease.DRIVE), rest = move(age, 6, 12, Ease.SMOOTH);
-                float x = Mth.lerp(rest, Mth.lerp(go, aimX + .75F, aimX - .1F), run ? .6F : -.15F), y = .14F - .34F * go;
+            case RS_LET_GO -> {
+                float go = move(age, -.8F, 1.2F, Ease.DRIVE), rest = move(age, 6, 12, Ease.SMOOTH);
+                float x = Mth.lerp(rest, Mth.lerp(go, aimX + .75F, aimX - .1F), -.15F), y = .14F - .34F * go;
                 set(main, x, (aimY + in * y) * (1 - rest), -in * .2F * rest);
                 set(off, x, (aimY - in * y) * (1 - rest), in * .2F * rest);
+            }
+            case RS_THROW -> {
+                float go = move(age, -.8F, 2.5F, Ease.DRIVE), rest = move(age, 6, 12, Ease.SMOOTH);
+                float x = Mth.lerp(go, aimX + .75F, aimX - .1F), y = .14F - .34F * go;
+                reach(main, 1 - rest, x, aimY + in * y, 0);
+                reach(off, 1 - rest, x, aimY - in * y, 0);
             }
             case RS_CARRY -> {
                 float shake = Mth.sin(time * 2.1F) * .025F;
@@ -194,8 +193,7 @@ public final class RedshiftPoses {
             case RS_SHOULDER -> {
                 // The main arm wrapped across the ribs behind its own shoulder.
                 float in2 = move(age, -.8F, 1.6F, Ease.SNAP) * (1 - move(age, 7, 13, Ease.SMOOTH));
-                set(main, -.85F * in2, in * .95F * in2, -in * .2F * (1 - in2));
-                set(off, .9F * in2 + swing, 0, in * .35F);
+                reach(main, in2, -.85F, in * .95F, 0);
             }
             case RS_LATE -> {
                 // Hands up and open: they weren't there.
@@ -205,8 +203,7 @@ public final class RedshiftPoses {
             }
             case RS_COUNTER -> {
                 float by = move(age, 0, 4, Ease.DRIVE), rest = move(age, 7, 12, Ease.SMOOTH);
-                set(main, Mth.lerp(rest, Mth.lerp(by, aimX, -1.2F), .4F), -in * Mth.lerp(by, .1F, 1.7F) * (1 - rest), -in * .25F * rest);
-                set(off, .75F + swing, 0, in * .35F);
+                reach(main, 1 - rest, Mth.lerp(by, aimX, -1.2F), -in * Mth.lerp(by, .1F, 1.7F), 0);
             }
             case RS_DOPPLER -> {
                 float up = move(age, -.5F, 3, Ease.SNAP) * (1 - move(age, 10, 15, Ease.SMOOTH));
@@ -220,9 +217,7 @@ public final class RedshiftPoses {
             }
             case RS_CARRYING -> {
                 // One hand back for them, the other driving.
-                float take = move(age, -.5F, 3, Ease.SNAP);
-                set(off, 1.05F * take, 0, in * .5F * take);
-                set(main, -.55F - swing * 2, 0, -in * .15F);
+                reach(off, move(age, -.5F, 3, Ease.SNAP), 1.05F, 0, in * .5F);
             }
             case RS_TAKE -> {
                 float shut = move(age, 3, 6, Ease.SNAP), rest = move(age, 9, 13, Ease.SMOOTH);
@@ -238,8 +233,8 @@ public final class RedshiftPoses {
             }
             case RS_PAST_RED -> {
                 float open = move(age, -.5F, 3, Ease.SNAP), back = move(age, 4, 10, Ease.DRIVE);
-                set(main, Mth.lerp(back, -.7F * open, .86F), 0, -in * Mth.lerp(back, 1.35F * open, .14F));
-                set(off, Mth.lerp(back, -.7F * open, .86F), 0, in * Mth.lerp(back, 1.35F * open, .14F));
+                reach(main, open * (1 - back), -.7F, 0, -in * 1.35F);
+                reach(off, open * (1 - back), -.7F, 0, in * 1.35F);
             }
             case RS_EXPOSE -> {
                 float frame = move(age, 0, 4, Ease.SMOOTH), snap = move(age, 5.5F, 8, Ease.SNAP);
@@ -258,12 +253,12 @@ public final class RedshiftPoses {
                 set(off, .3F, 0, in * .3F);
             }
             case RS_AWAKEN -> {
-                // Each hand held up to be looked at, shaking faster than it can be seen; then thrown back, already running.
+                // Each hand held up to be looked at, shaking faster than it can be seen; then thrown into the first stride, already running.
                 float look = move(age, 0, 9, Ease.SMOOTH), down = move(age, 16, AWAKENED - 2, Ease.SMOOTH), gone = move(age, AWAKENED - 1.5F, AWAKENED + 1, Ease.SNAP), rest = move(age, AWAKENED + 5, AWAKENED + 14, Ease.SMOOTH);
                 float shake = age < AWAKENED ? Mth.sin(time * 3.1F) * .05F * Beats.between(age, 4, AWAKENED) : 0;
-                float x = Mth.lerp(rest, Mth.lerp(gone, Mth.lerp(down, -1.2F * look, -.8F), .95F), 0);
-                set(main, x + shake, in * .3F * look * (1 - down), -in * Mth.lerp(rest, Mth.lerp(gone, .12F * down, .55F), .06F));
-                set(off, x - shake - .1F * look * (1 - down), -in * .3F * look * (1 - down), in * Mth.lerp(rest, Mth.lerp(gone, .12F * down, .55F), .06F));
+                float x = Mth.lerp(down, -1.2F * look, -.8F);
+                set(main, Mth.lerp(rest, Mth.lerp(gone, x, -.85F), 0) + shake, in * .3F * look * (1 - down), -in * Mth.lerp(rest, Mth.lerp(gone, .12F * down, .1F), .06F));
+                set(off, Mth.lerp(rest, Mth.lerp(gone, x, .5F), 0) - shake - .1F * look * (1 - down), -in * .3F * look * (1 - down), in * Mth.lerp(rest, Mth.lerp(gone, .12F * down, .3F), .06F));
             }
             case RS_LOOK_UP -> {
                 // The arm nearest it over the brow, and the other hand out behind for whatever is there.
@@ -341,6 +336,8 @@ public final class RedshiftPoses {
 
     private static float move(float age, float from, float to, Ease ease) { return Beats.move(age, from, to, ease); }
     private static void set(ModelPart arm, float x, float y, float z) { arm.xRot = x; arm.yRot = y; arm.zRot = z; }
+    /** An arm {@code k} of the way from where the run has it (or vanilla, standing) to what it does. */
+    private static void reach(ModelPart arm, float k, float x, float y, float z) { RedshiftRunPose.ease(arm, x, y, z, k); }
     /** The main side's leg, the off side's, and how far apart they are held. */
     private static void legs(PlayerModel<?> m, float in, float main, float off, float open) {
         boolean right = in < 0;

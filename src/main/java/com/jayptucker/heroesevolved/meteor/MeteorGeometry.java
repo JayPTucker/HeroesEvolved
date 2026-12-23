@@ -87,7 +87,11 @@ public final class MeteorGeometry {
     public static final float SPLIT = 0.45F;
     /** How sharply the approach slows into its entry and the descent speeds out of it. */
     public static final double EASE = 1.3;
-    /** One that starts lower than this over where it lands (a piece broken off) falls straight there, speeding up. */
+    /**
+     * One that starts lower than this over where it lands (a piece broken off) falls straight there, speeding up. So does
+     * a piece of the End, from as high as it comes (December 2026, the user: "make the end debris falling in 2.0 not slow
+     * down before it hits the ground"): nobody has to have time to break it, so it may come in hard.
+     */
     public static final double DIRECT = 120, DIRECT_EASE = 1.6;
 
     /**
@@ -227,12 +231,12 @@ public final class MeteorGeometry {
 
     /**
      * Where it is {@code fallen} of the way down (0 to 1): along its approach to its entry, slowing as it comes; then down
-     * its final descent, faster as it nears the ground.
+     * its final descent, faster as it nears the ground. {@code end} is a piece of the End, which never slows.
      */
-    public static Vec3 position(Vec3 start, Vec3 land, float fallen) {
+    public static Vec3 position(Vec3 start, Vec3 land, float fallen, boolean end) {
         float u = Math.max(0, Math.min(1, fallen));
-        // A piece breaking off low in the sky has no long approach: it keeps falling, faster as it comes.
-        if (start.y - land.y < DIRECT) return start.lerp(land, Math.pow(u, DIRECT_EASE));
+        // A piece of the End, or one breaking off low in the sky, has no long approach: it keeps falling, faster as it comes.
+        if (end || start.y - land.y < DIRECT) return start.lerp(land, Math.pow(u, DIRECT_EASE));
         Vec3 entry = entry(start, land);
         if (u < SPLIT) {
             double w = u / SPLIT;

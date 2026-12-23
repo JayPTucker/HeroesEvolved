@@ -53,7 +53,7 @@ public final class RedshiftMotion {
             .hold(PAST - 1)
             .to(BACK, BodyPose.torso(20, 6, 0).hips(0, .6), Ease.SMOOTH);
 
-    /** Straight as an arrow, everything drawn back. */
+    /** Straight as an arrow, flat out. */
     private static final Beats LINE = Beats
             .from(BodyPose.torso(14, 0, 0).head(-6, 0))
             .to(3, BodyPose.torso(38, 0, 0).hips(0, 2).head(-20, 0), Ease.SNAP);
