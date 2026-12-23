@@ -347,7 +347,7 @@ These wait for the crossing and the story of 2.0.
 - **The skill tree is a tree,** seen from above. The trunk has a ring for every five Levels, and four boughs grow out of it
   only as far as you have learned. A skill you can learn is a bud; learned, it opens. Leaves turn toward your mouse.
 - **A note** tells you what to do with your first plant in blossom.
-- **For admins:** the Events tab has a row, **Overgrowth gardens**, that says what is growing and for whom, and can ripen
+- **For admins:** the admin menu's Powers page (New world) has a row, **Overgrowth gardens**, that says what is growing and for whom, and can ripen
   it, fill the bark and the buds, send its planter wild, let them out of the wood, or clear it. `/heroesevolved garden` does the same
   from chat.
 

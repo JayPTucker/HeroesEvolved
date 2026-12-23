@@ -85,7 +85,7 @@ night and a roof keep it off. It is not the end: it can still be turned.
 - `/locate structure heroesevolved:relay_station` and `/locate structure heroesevolved:noonday` find the nearest.
 - `/heroesevolved meridian goto relay|noonday` takes you near one. `countdown found [player]` does what finding the
   readings does, `countdown in <hours>` moves the day, `countdown clear` stops it and forgets who knew, and `standdown`
-  calls the guards off. All are in the console too: **Events**, "Relay stations and Noonday", which also has **Start the
+  calls the guards off. All are in the admin menu too, in "Relay stations and Noonday" and "The flare's clock" (lines 9 and 13 of the new world's Story), with **Start the
   countdown** for a world where the story keeps it waiting.
 - Whoever still carries the readings starts a cleared countdown again.
 - The new world's config file can leave them out (`excludedStructures`: `"heroesevolved:outposts"`).

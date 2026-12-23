@@ -657,7 +657,7 @@ public final class WayBackPreview {
                 });
             }, null),
             act(NEXT, 10, mc -> {
-                AdminScreen.showStory("wayback");
+                AdminScreen.showLine("wayback");
                 server(mc, AdminService::open);
             }, null),
             act(NEXT, 20, mc -> {}, "19-console-row"),
@@ -843,7 +843,7 @@ public final class WayBackPreview {
                 TempestCamera.fix(null, null);
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 mc.options.hideGui = false;
-                AdminScreen.showStory("peter");
+                AdminScreen.showLine("peter");
                 server(mc, AdminService::open);
             }, null),
             act(NEXT, 20, mc -> {}, "36-console-peter")));

@@ -359,7 +359,7 @@ falls. It names nothing inside the fight and
 never mentions Claire. The fight teaches itself: marks before every hit, the turning diamond on your power's locks,
 and Claire's Journal steps while she is caged. Entering
 the Ossuary, the ward shattering and each phase change say one line in chat. Operators can select **Wither: Containment
-Failure** in the admin console's Story tab to open a breach near the selected player, enter an eligible player, advance
+Failure** in the admin menu (line 10 of the old world's Story, or its Fights page) to open a breach near the selected player, enter an eligible player, advance
 the live phase, **finish it** (straight to the death scene, the detonation and the exit), **break its ward**, **skip its
 speech**, **scatter or gather its light** (hard mode on or off; monsters already touched keep their powers) or cancel
 the encounter. Live status names the ward and how many hearts feed it, the spent and feeding hearts, marked fighters,

@@ -201,7 +201,7 @@ public final class Choices {
 
     private static @Nullable String woken(MinecraftServer server, UUID id) {
         ResourceLocation awake = awake(server, id);
-        return awake == null ? null : label(awake) + " has already woken in " + name(server, id) + ", so nothing here can be changed for them. Remove it on the Players page first if you mean to.";
+        return awake == null ? null : label(awake) + " has already woken in " + name(server, id) + ", so nothing here can be changed for them. Remove it on the Player page first if you mean to.";
     }
 
     /** Whoever has {@code power}, awake or asleep, or has it kept for them; null: nobody. */

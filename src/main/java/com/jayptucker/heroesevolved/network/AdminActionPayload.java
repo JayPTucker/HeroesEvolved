@@ -117,7 +117,17 @@ public record AdminActionPayload(
         /** Nothing is set for them any more, and they aren't marked. */
         NEW_POWER_CLEAR,
         /** Nothing is set for anyone, and nobody is marked. */
-        NEW_POWER_CLEAR_ALL
+        NEW_POWER_CLEAR_ALL,
+        /**
+         * Puts the story at the line whose id is {@code argument} (admin/AdminLayout), for the selected player:
+         * {@code value} 0 only asks what that would change (the answer comes back in the menu's state), 1 does it.
+         */
+        STORY_GO,
+        /**
+         * Who Chapter One waits for (reborn/Reborn.cast): takes the player whose id is {@code argument} off the list, or
+         * with {@code value} 1 puts them back. They needn't be here, nor be the one selected.
+         */
+        STORY_WAIT
     }
 
     public static final Type<AdminActionPayload> TYPE =

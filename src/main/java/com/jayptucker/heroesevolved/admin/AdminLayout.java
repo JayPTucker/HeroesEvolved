@@ -1,0 +1,452 @@
+package com.jayptucker.heroesevolved.admin;
+
+import com.jayptucker.heroesevolved.cutscene.Cutscene;
+import com.jayptucker.heroesevolved.events.WorldEventSettings;
+import com.jayptucker.heroesevolved.network.AdminActionPayload.Action;
+import com.jayptucker.heroesevolved.nights.NightsAdmin;
+import com.jayptucker.heroesevolved.reborn.RebornAdmin;
+import com.jayptucker.heroesevolved.town.FirstTownAdmin;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+
+/**
+ * Where everything in the admin menu is: the one list of which world and page each of {@link AdminEvents}' rows is on, and
+ * where the story's come in the story. The screen draws from it, the search reads it, and
+ * {@code AdminLayoutGameTests} fails for a row, a button of a row or a cutscene that has no place in it, so nothing new can be
+ * built and then not be found. (No client class in here: the server reads it too, for {@link AdminStory}.)
+ * <ul>
+ *     <li>A new row: a {@link Place} in {@link #groups} (or in a story {@link Line}), for each world it belongs to.</li>
+ *     <li>A new cutscene: a {@link Scene} on the line of the story it plays at.</li>
+ *     <li>A new part of the story: a {@link Line} where it happens, and what it is asked and what "Go to here" does in {@link AdminStory}.</li>
+ *     <li>A button that can't be undone: its warning in {@link #warning}, and the menu asks first.</li>
+ * </ul>
+ */
+public final class AdminLayout {
+    private AdminLayout() {}
+
+    /** The switch at the top of the menu. */
+    public enum Side {
+        OLD("Old world (1.0)", "Old world"), NEW("New world (2.0)", "New world");
+        public final String title, brief;
+        Side(String title, String brief) { this.title = title; this.brief = brief; }
+        public static Side of(boolean inNewWorld) { return inNewWorld ? NEW : OLD; }
+    }
+
+    public enum Page {
+        PLAYER("Player", "One player: power, Level, class and skills, healing, travel, and what is happening to them"),
+        STORY("Story", "The story from first to last, and where this world has got to in it"),
+        FIGHTS("Fights", "Each boss, its phases and its moves"),
+        WORLD("World", "What comes round by itself in this world"),
+        POWERS("Powers", "Who gets which, Supers, combos and what single powers have left running"),
+        SERVER("Server", "Settings and switches for everyone, checks, and Stop everything"),
+        COMMANDS("Commands", "Every command of the mod");
+        public final String title, what;
+        Page(String title, String what) { this.title = title; this.what = what; }
+    }
+
+    /** What the parts of the Player page are, for its chips at the top and the search. */
+    public enum Part {
+        POWER("Power", "give power, remove power, dormant, assignment"),
+        LEVEL("Level", "power level, mastery, awaken, reset progress, fresh day"),
+        SKILLS("Skills", "class, skill tree, skill points, training, loadout, ranks, reset tree, mimicry sets, copied sets"),
+        TRAVEL("Health & travel", "heal, refill stamina, god mode, free stamina, cooldowns, teleport, go to player, bring here"),
+        BODY("Body", "formula, shanti strain, infect, cure, awakening"),
+        JOURNAL("Journal", "objectives, complete all, quests, tips, civilian journal, radio, team"),
+        MORE("More", "");
+        public final String title, words;
+        Part(String title, String words) { this.title = title; this.words = words; }
+    }
+
+    /** What an extra button needs before it can be pressed. */
+    public enum Needs { NOTHING, PLAYER, LAST_DAY }
+
+    /** A button that isn't one of the row's own. */
+    public record Act(String label, Action action, String argument, int value, Needs needs, String tip) {}
+
+    /**
+     * One thing in the menu: a row of {@link AdminEvents}, or some of its buttons where the row is spread over several places.
+     *
+     * @param id     its own name, unique in the whole menu
+     * @param title  its heading, "" for the row's own
+     * @param row    the row's id, "" for something the screen draws by itself ({@link #CAST}, {@link #CHOICES}...)
+     * @param starts which of the row's buttons are here, in order; empty: all of them
+     * @param acts   more buttons under them
+     * @param about  null: the row's own state, words and way to stop it go with its buttons. Not null: these words instead ("" for
+     *               none), for a few buttons the row's words aren't about
+     */
+    public record Place(String id, String title, String row, List<Integer> starts, List<Act> acts, @Nullable String about) {
+        /** The row's buttons here, of the {@code count} it has. */
+        public List<Integer> buttons(int count) {
+            if (!starts.isEmpty()) return starts;
+            List<Integer> all = new ArrayList<>();
+            for (int i = 0; i < count; i++) all.add(i);
+            return all;
+        }
+        Place with(Act... more) { return new Place(id, title, row, starts, List.of(more), about); }
+    }
+
+    /** Places under one heading of a page's list. */
+    public record Group(String heading, List<Place> places) {}
+
+    /**
+     * What is watched at a point of the story, marked with an arrow. A {@link Cutscene} is shown to the selected player and
+     * switched on or off; a scene played live has one button instead ({@code start} of {@code row}).
+     */
+    public record Scene(String title, @Nullable Cutscene cutscene, String row, int start, String button, String tip) {
+        /** Which button of the "cutscene" and "cutscenes" rows it is, or -1. */
+        public int index() { return cutscene == null ? -1 : cutscene.ordinal(); }
+    }
+
+    /**
+     * One line of the story.
+     *
+     * @param number its number in the list, 0 for one without
+     * @param about  what happens there, in a sentence
+     * @param goes   whether "Go to here" can put the story at it
+     */
+    public record Line(String id, int number, String title, String about, boolean goes, List<Scene> scenes, List<Place> places) {}
+
+    public record Chapter(String heading, List<Line> lines) {}
+
+    /** Places the screen draws by itself: who gets which power, the server's own state, who has to be there. */
+    public static final String CHOICES = "choices", DIAGNOSTICS = "diagnostics", CAST = "cast", STOP = "stop";
+    /** The row that shows cutscenes, and its last button: the whole ending. */
+    public static final int WHOLE_ENDING = Cutscene.values().length;
+
+    // ------------------------------------------------------------------
+    // The story, in order
+    // ------------------------------------------------------------------
+
+    private static final List<Chapter> OLD_STORY = List.of(
+            new Chapter("VOLUME ONE", List.of(
+                    line("lastday", 1, "The Last Day", "The evening before, the blast, and the pods.", List.of(film(Cutscene.LAST_DAY)),
+                            row("lastday", "prologue").with(act("Jump all to pods", Action.SKIP_TO_POD, Needs.LAST_DAY, "Skip the shared Last Day to the cryopods."))),
+                    line("eclipse", 2, "The first Eclipse, and the vision of Odessa", "At noon after the first night out of the bunker. It wakes what sleeps in people; Space-Time wakes to a vision.", List.of(),
+                            row("eclipse_story", "eclipse"), row("vision", "vision")),
+                    line("watched", 3, "Sylar watches you", "He notices a power and starts to show himself, further each time.", List.of(),
+                            some("watched", "", "sylarstalk", 0, 2).with(act("Advance story", Action.SYLAR_NEXT, Needs.PLAYER, "Advance his story one step: wake him, let him out, then this player's next sighting."))),
+                    line("drain", 4, "Sylar: too fast", "He comes once for whoever climbs fast, when they are alone.", List.of(), row("drain", "sylardrain")),
+                    line("ultimatum", 5, "The Ultimatum", "A village, a clock, and what he left there.", List.of(), row("ultimatum", "sylarultimatum")),
+                    line("duel", 6, "The duel for Hiro's sword", "He walks out to meet them on open ground. Whoever wins takes the sword.", List.of(), some("duel", "", "sylarstalk", 1)),
+                    line("wayback", 7, "The way back", "The sword and Space-Time take them into the stopped second, to Peter and Sylar.",
+                            List.of(film(Cutscene.CHAPTER_THREE), film(Cutscene.WAKE), film(Cutscene.BUTTERFLY), film(Cutscene.THEFT)),
+                            some("wayback", "", "wayback", 0, 3, 1, 4, 5, 11, 2)),
+                    line("peter", 8, "Peter, brought home", "He comes back with them, and lives with them.", List.of(), some("peter", "", "peter", 0, 2, 1)),
+                    line("call", 9, "Claire's call", "Sylar took her out of the past. Her voice comes over the radio, from a cage.", List.of(), some("call", "", "claire", 0, 5, 6, 4)),
+                    line("wither", 10, "The Wither, with Claire in its cage", "Containment Failure, with her in the Ossuary.", List.of(film(Cutscene.CHAPTER_FOUR)),
+                            row("wither_story", "wither"), some("caged", "Claire's cage", "claire", 1)),
+                    line("claire", 11, "Claire comes home", "Out of the cage, and home with whoever freed her.", List.of(), some("claire", "", "claire", 2, 3, 4)),
+                    line("portal", 12, "The End portal opens", "How many it takes to open it, and what is under it.", List.of(film(Cutscene.PLUNGE), film(Cutscene.GREETING)),
+                            row("portal", "endportal"), some("arrive", "Into the End", "dragon", 12, 0, 11)),
+                    line("seal", 13, "The Living Seal", "The Dragon, its locks and its altars.", List.of(), some("seal", "", "dragon", 1, 2, 3, 5, 4)),
+                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH)), some("reveal", "", "dragon", 6, 7, 8, 9, 10)),
+                    line("hole", 15, "The black hole", "It takes Claire, then Peter, then everyone.", List.of(new Scene("The whole ending", null, AdminEvents.SHOW, WHOLE_ENDING, "Show",
+                            "Sylar's death, then space, then the fall and the volume's title, one after another. Nothing in it counts.")), row("hole", "hole")))),
+            new Chapter("AFTER", List.of(
+                    after("collection", "Sylar's Collection, the re-fight", "Gray & Sons, with a Repair Ticket, once he is beaten at the End.", row("collection_story", "sylar")
+                            .with(act("Give Repair Ticket", Action.SYLAR_TICKET, Needs.PLAYER, "Give this player a Collection ticket (it opens once he is beaten at the End)."))))));
+
+    private static final List<Chapter> NEW_STORY = List.of(
+            new Chapter("GETTING THERE", List.of(
+                    after("crossing", "The fall to the new world", "The rift, the clouds, the strike, and the volume's title.",
+                            List.of(film(Cutscene.SPACE), film(Cutscene.CLOUDS), film(Cutscene.FALL), film(Cutscene.VOLUME)), some("crossing", "Crossing", "newworld", 0)))),
+            new Chapter("CHAPTER ONE: \"REBORN\"", List.of(
+                    after("chapter", "The whole chapter", "One story for the whole world, moved on beat by beat.", some("chapter", "", RebornAdmin.ROW, 0, 1, 6, 9, 22, 2)),
+                    line("town", 1, "The town and the lab", "The white dome, Guynorman, and everyone who fell together round his kitchen table.",
+                            List.of(live("The kitchen table", RebornAdmin.ROW, 7, "Get past it", "It is played live, not a film: this goes past it, whoever is there.")),
+                            some("town", "", FirstTownAdmin.ROW, 0, 7, 2, 3, 4, 5, 6)),
+                    line("tour", 2, "Lily's tour and Peter's shop", "Round the town with her, to PETRELLI & BENNET, and what comes down outside it.", List.of(film(Cutscene.GIRDERS), film(Cutscene.LEAVING)),
+                            just("tour", "", "", RebornAdmin.ROW, 8, 10, 11), some("store", "The general store", FirstTownAdmin.ROW, 8, 9)),
+                    line("barn", 3, "Laying low at the barn", "In the wheat past the last lamp, until people stop talking.", List.of(), just("barn", "", "", RebornAdmin.ROW, 12), some("go_barn", "The barn", FirstTownAdmin.ROW, 1)),
+                    line("wake", 4, "Everyone else's new power wakes", "In danger, or at the first dawn after a whole night.", List.of(), row("wake", AdminEvents.NEW_POWERS)),
+                    line("nights", 5, "Tomas's warning and the first night they come", "One of them warns, and the rest know their names.", List.of(), some("first_night", "", NightsAdmin.ROW, 2, 1, 7, 6)),
+                    line("call_lily", 6, "The call and the tracker", "It's Lily. Two hands meet over his table, and there is a hole in his wall.", List.of(film(Cutscene.TRACKER)), just("tracker", "", "", RebornAdmin.ROW, 13, 14, 15)),
+                    line("ship", 7, "The ship", "The Halcyon Drift, and the one outside who won't fight.", List.of(), just("ship", "", "", RebornAdmin.ROW, 17), some("go_ship", "The freighter", "dungeon", 0, 1)),
+                    line("navigator", 8, "The Navigator", "The last room, and who is behind the glass.", List.of(film(Cutscene.GLASS)), just("navigator", "", "", RebornAdmin.ROW, 18), some("ship_rooms", "The ship's rooms", "dungeon", 2, 3)),
+                    line("noonday", 9, "Noonday", "The locked room at the bottom of it.", List.of(film(Cutscene.HALL)), just("noonday", "", "", RebornAdmin.ROW, 19, 20), some("go_noonday", "Relay stations and Noonday", "meridian", 1, 0, 2, 5)),
+                    line("run", 10, "The run", "Up the tower, and the door that shuts from the inside.", List.of(film(Cutscene.DOOR)), just("run", "", "", RebornAdmin.ROW, 21)))),
+            new Chapter("CHAPTER TWO (waiting)", List.of(
+                    line("masts", 11, "The three masts", "Guynorman's plan, and the masts it takes.", List.of(), some("masts", "", "turning", 0, 1, 2, 3)),
+                    line("director", 12, "The Director", "At Noonday, by day, with the masts turned.", List.of(), some("director", "", "turning", 4, 5, 7)),
+                    line("flare", 13, "Stopping the flare", "The push, and the clock it runs against.", List.of(), some("push", "", "turning", 6), some("clock", "The flare's clock", "meridian", 6, 3, 4)))));
+
+    /** The story of {@code side}, from first to last. */
+    public static List<Chapter> story(Side side) { return side == Side.OLD ? OLD_STORY : NEW_STORY; }
+    public static List<Line> lines(Side side) { return story(side).stream().flatMap(c -> c.lines().stream()).toList(); }
+    public static @Nullable Line line(String id) {
+        for (Side side : Side.values()) for (Line line : lines(side)) if (line.id().equals(id)) return line;
+        return null;
+    }
+
+    // ------------------------------------------------------------------
+    // The other pages
+    // ------------------------------------------------------------------
+
+    private static final Act ATTENTION_CLEAR = attention("Attention: clear", 0), ATTENTION_NOTICED = attention("Noticed", 25),
+            ATTENTION_WATCHED = attention("Watched", 50), ATTENTION_HUNTED = attention("Hunted", 100);
+    private static Act attention(String label, int to) {
+        return new Act(label, Action.SET_ATTENTION, "", to, Needs.PLAYER, "Set the Company's attention on this player to " + (to == 0 ? "zero" : to) + ".");
+    }
+
+    private static final List<Group> OLD_PLAYER = List.of(new Group("ALSO ABOUT THIS PLAYER", player("")));
+    private static final List<Group> NEW_PLAYER = List.of(
+            new Group("CROSSING", List.of(some("player_crossing", "Crossing, and the sword's shards", "newworld", 0, 5, 6, 7, 8))),
+            new Group("ALSO ABOUT THIS PLAYER", player("new_")));
+    private static List<Place> player(String before) {
+        return List.of(some(before + "objectives", "Objectives: rewards and the tracker", "objectives", 2, 3, 4), row(before + "capture", "capture"), row(before + "lives", "lives"), row(before + "eclipse_armour", "eclipse_armour"));
+    }
+
+    private static final List<Group> OLD_FIGHTS = List.of(
+            new Group("BOSSES", List.of(row("fight_wither", "wither"), row("fight_dragon", "dragon"), row("dragon_moves", "dragon_moves"), row("inheritance", "inheritance"),
+                    some("sword_fight", "The way back: Sylar's sword", "wayback", 6, 7, 12, 8, 9, 10), some("fight_duel", "Sylar: the duel", "sylarstalk", 1), row("fight_collection", "sylar"))),
+            new Group("RE-FIGHTS", List.of(row("rematch", AdminEvents.REMATCH))));
+    private static final List<Group> NEW_FIGHTS = List.of(
+            new Group("BOSSES", List.of(some("fight_ship", "The Navigator and the ship", "dungeon", 0, 1, 2, 3, 4), some("fight_director", "The Director", "turning", 4, 5, 6, 7),
+                    just("fight_run", "The run up the tower", "The last fight of Chapter One, up Noonday's tower to the iron door. Go to it from line 10 of the story; this moves it on once they are there.", RebornAdmin.ROW, 21))),
+            new Group("ENDBORN", List.of(just("endborn", "Endborn, one at a time", "One Endborn, set down near the selected player. A gifted one has a power somebody left behind when they fell.", "dungeon", 5, 6, 7))),
+            new Group("RE-FIGHTS", List.of(row("new_rematch", AdminEvents.REMATCH))));
+
+    private static final List<Group> OLD_WORLD = List.of(
+            new Group("THE SKY", List.of(row("eclipse_world", "eclipse"), row("blackout", "blackout"), row("starfall", "starfall"), row("meteors", "meteors"), row("clouds", "clouds"), row("flare_old", "flare"))),
+            new Group("VILLAGES", List.of(row("meltdown", "meltdown"), row("gifts", "gifts"), row("overload", "overload"), row("raid", "raid"), row("mayor", "mayor"), row("population", "population"))),
+            new Group("THE COMPANY", List.of(row("company", "company").with(ATTENTION_CLEAR, ATTENTION_NOTICED, ATTENTION_WATCHED, ATTENTION_HUNTED))),
+            new Group("ON THE ROAD", List.of(row("travellers", "travellers"), row("foretold", "foretold"))));
+    private static final List<Group> NEW_WORLD = List.of(
+            new Group("THE SKY", List.of(row("new_eclipse", WorldEventSettings.NEW_ECLIPSE), named("builds", "Old builds, falling", "builds"), just("end_pieces", "Pieces of the End", "What the black hole tore off the End comes down over the new world. This brings some down now, 40 to 80 blocks round the selected player.", "newworld", 1), row("new_clouds", "clouds"))),
+            new Group("NIGHTS", List.of(row("new_nights", NightsAdmin.ROW))),
+            new Group("TOWNS", List.of(named("town_shops", "Town shops and police", "town"), row("new_population", "population"), row("new_mayor", "mayor"), some("first_town", "The first town", FirstTownAdmin.ROW, 0, 1, 8, 9))),
+            new Group("ON THE ROAD", List.of(row("new_travellers", "travellers"))),
+            new Group("VISITING", List.of(just("visit", "Look round, no crossing", "Puts the selected player in the new world with nothing taken: they haven't crossed. To fetch them again, use Bring here on the Player page.", "newworld", 2))));
+
+    private static final Act RELICS = act("Relics: found again", Action.RESET_RELICS, Needs.NOTHING, "Let Hiro's sword, the Haitian's necklace and the Ship's Compass be found again in this world (the next duel won against Sylar, the next man in the gray suit killed, the next time the Navigator falls). Use it only if the one that came out was deleted; the checks on the Server page show where each stands.");
+    private static final Act TAKEN = act("Give back taken power", Action.ABSORPTION_RETURN, Needs.PLAYER, "Power Absorption: if this player holds someone's power, it goes back to them; if someone holds theirs, it comes back to them. The Player page shows who holds what, under Body.");
+    private static List<Place> anywhere(String before) {
+        return List.of(row(before + "ultimate", "ultimate"), row(before + "combo", "combo"), row(before + "timefields", "timefields"), row(before + "otherself", "otherself"),
+                own(before + "taken", "Taken powers").with(TAKEN), own(before + "relics", "Relics").with(RELICS));
+    }
+    private static final List<Group> OLD_POWERS = List.of(new Group("FIGHTING", anywhere("").subList(0, 2)), new Group("SINGLE POWERS", anywhere("").subList(2, 6)));
+    private static final List<Group> NEW_POWERS = List.of(
+            new Group("THE NEW POWERS", List.of(own(CHOICES, "Who gets which"), row("asleep", AdminEvents.NEW_POWERS), just("old_powers", "Old powers in the new world", "Nobody who has crossed can be given one of the old powers. Allow lifts that for this world, for testing; Bar brings it back. The story's line about the fall says when it is lifted.", "newworld", 3, 4))),
+            new Group("FIGHTING", anywhere("new_").subList(0, 2)),
+            new Group("SINGLE POWERS", List.of(named("houses", "Carried homes", "houses"), row("shade", "shade"), row("garden", "garden"), row("entropy", "entropy"),
+                    anywhere("new_").get(2), anywhere("new_").get(3), anywhere("new_").get(4), anywhere("new_").get(5))));
+
+    private static List<Group> server(String before, String events) {
+        return List.of(
+                new Group("SWITCHES", List.of(row(before + "events", events), row(before + "cutscenes", AdminEvents.CUTSCENES))),
+                new Group("SETTINGS", List.of(row(before + "mobscaling", AdminEvents.MOB_SCALING), row(before + "timesettings", AdminEvents.SETTINGS))),
+                new Group("UPKEEP", List.of(own(before + DIAGNOSTICS, "Checks"), row(before + "towns", AdminEvents.TOWNS), row(before + "discord", AdminEvents.DISCORD))),
+                new Group("STOP", List.of(own(before + STOP, "Stop everything").with(act("Cancel all events", Action.CANCEL_ALL_EVENTS, Needs.NOTHING, "Server-wide cleanup including queued village starts and Company operations.")))));
+    }
+    private static final List<Group> OLD_SERVER = server("", AdminEvents.EVENTS_OLD), NEW_SERVER = server("new_", AdminEvents.EVENTS_NEW);
+
+    /** What is on {@code page} of {@code side}, by heading; nothing for the Story and the Commands. */
+    public static List<Group> groups(Side side, Page page) {
+        boolean old = side == Side.OLD;
+        return switch (page) {
+            case PLAYER -> old ? OLD_PLAYER : NEW_PLAYER;
+            case FIGHTS -> old ? OLD_FIGHTS : NEW_FIGHTS;
+            case WORLD -> old ? OLD_WORLD : NEW_WORLD;
+            case POWERS -> old ? OLD_POWERS : NEW_POWERS;
+            case SERVER -> old ? OLD_SERVER : NEW_SERVER;
+            case STORY, COMMANDS -> List.of();
+        };
+    }
+
+    /** Who has to be there, at the head of the new world's story: these buttons of {@link RebornAdmin}'s go under the names. */
+    public static final Place WHO = some(CAST, "Who has to be there", RebornAdmin.ROW, 5, 16);
+    /**
+     * Buttons of a row that the screen has its own, better ones for: Chapter One's two about the selected player (each name
+     * on the list has its own), and the objectives' Complete next and Complete all (the Player page's Journal picks which).
+     */
+    public static final Map<String, List<Integer>> DRAWN = Map.of(RebornAdmin.ROW, List.of(3, 4), "objectives", List.of(0, 1));
+
+    /** Every place in the menu, with where it is. */
+    public static List<Spot> spots() {
+        List<Spot> out = new ArrayList<>();
+        for (Side side : Side.values()) {
+            for (Page page : Page.values()) for (Group group : groups(side, page)) for (Place place : group.places()) out.add(new Spot(side, page, null, place));
+            for (Line line : lines(side)) for (Place place : line.places()) out.add(new Spot(side, Page.STORY, line, place));
+        }
+        out.add(new Spot(Side.NEW, Page.STORY, null, WHO));
+        return out;
+    }
+
+    /** A place, and where it is: which page of which world, and which line of the story. */
+    public record Spot(Side side, Page page, @Nullable Line line, Place place) {}
+
+    // ------------------------------------------------------------------
+    // Finding things
+    // ------------------------------------------------------------------
+
+    /** One answer of the search: what it is called, and where a click goes. */
+    public record Found(String title, String where, Side side, Page page, String line, String place, @Nullable Part part) {}
+
+    /** The names a row is known by, which only the server has: its title and its buttons. */
+    public interface Rows { @Nullable String title(String row); List<String> buttons(String row); }
+
+    /**
+     * Everything whose name, or one of whose buttons, holds each word of {@code text}, in both worlds; {@code first}'s come
+     * first, and an answer by name before one by a button. A row that is the same in both worlds is found once in each.
+     */
+    public static List<Found> find(String text, Side first, Rows rows) {
+        List<String> words = Arrays.stream(text.toLowerCase(Locale.ROOT).trim().split("\\s+")).filter(w -> !w.isEmpty()).toList();
+        if (words.isEmpty()) return List.of();
+        List<Found> names = new ArrayList<>(), buttons = new ArrayList<>();
+        for (Side side : first == Side.OLD ? List.of(Side.OLD, Side.NEW) : List.of(Side.NEW, Side.OLD)) {
+            for (Part part : Part.values()) if (part != Part.MORE) {
+                Found found = new Found(part.title, side.brief + " > Player", side, Page.PLAYER, "", "", part);
+                if (holds(part.title, words)) names.add(found);
+                else if (side == first && holds(part.title + " " + part.words, words)) buttons.add(found);
+            }
+            for (Line line : lines(side)) {
+                String where = side.brief + " > Story" + (line.number() > 0 ? " " + line.number() : "");
+                if (holds(line.title(), words)) names.add(new Found(line.title(), where, side, Page.STORY, line.id(), "", null));
+                for (Scene scene : line.scenes()) if (holds(scene.title(), words) || scene.cutscene() != null && holds(scene.cutscene().id, words))
+                    names.add(new Found("▶ " + scene.title(), where, side, Page.STORY, line.id(), "", null));
+            }
+            for (Spot spot : spots()) {
+                if (spot.side() != side) continue;
+                Place place = spot.place();
+                String title = titled(place, rows), row = rows.title(place.row()), where = side.brief + " > " + (spot.line() == null ? spot.page().title : "Story" + (spot.line().number() > 0 ? " " + spot.line().number() : "") + ", " + spot.line().title());
+                String line = spot.line() == null ? "" : spot.line().id();
+                // (A line of the story has been found by its own name already.)
+                if ((holds(title, words) || row != null && place.starts().isEmpty() && holds(row, words)) && names.stream().noneMatch(f -> f.side() == side && !line.isEmpty() && f.line().equals(line) && f.title().equals(title))) {
+                    names.add(new Found(title, where, side, spot.page(), line, place.id(), null));
+                    continue;
+                }
+                List<String> labels = place.row().isEmpty() ? List.of() : rows.buttons(place.row());
+                for (int i : place.buttons(labels.size())) if (i < labels.size() && holds(labels.get(i), words))
+                    buttons.add(new Found(labels.get(i), where + (spot.line() == null ? " > " + title : ""), side, spot.page(), line, place.id(), null));
+                for (Act act : place.acts()) if (holds(act.label(), words)) buttons.add(new Found(act.label(), where + (spot.line() == null ? " > " + title : ""), side, spot.page(), line, place.id(), null));
+            }
+        }
+        names.addAll(buttons);
+        return List.copyOf(names);
+    }
+    private static boolean holds(String name, List<String> words) {
+        String low = name.toLowerCase(Locale.ROOT);
+        return words.stream().allMatch(low::contains);
+    }
+    /** What a place is called: its own heading, or its row's. */
+    public static String titled(Place place, Rows rows) {
+        if (!place.title().isEmpty()) return place.title();
+        String title = rows.title(place.row());
+        return title == null ? place.row() : title;
+    }
+
+    // ------------------------------------------------------------------
+    // Stopping things
+    // ------------------------------------------------------------------
+
+    /** What a row's cancel is called where "Cancel event" wouldn't say what it does; "" where one of its own buttons does the same, or it has none. */
+    private static final Map<String, String> CANCELS = Map.ofEntries(
+            Map.entry("prologue", "Wake them in the bunker"), Map.entry("vision", "End the vision"), Map.entry("wayback", "Bring everyone home"), Map.entry("peter", "Send him home"), Map.entry("claire", "Send her home"),
+            Map.entry("dragon", "Stop it and start the End over"), Map.entry("dragon_moves", "Stop it and start the End over"), Map.entry("inheritance", "Stop it and start the End over"), Map.entry("hole", ""),
+            Map.entry("sylarstalk", "Call him off"), Map.entry("sylardrain", "Call him off"), Map.entry("sylarultimatum", "Call off the Ultimatum"), Map.entry("sylar", "Close the Collection"),
+            Map.entry("newworld", "End every fall"), Map.entry("builds", "Call off what is falling"), Map.entry(FirstTownAdmin.ROW, ""), Map.entry(NightsAdmin.ROW, "Send them all away"), Map.entry("dungeon", "Send everyone out"),
+            Map.entry("meridian", "Stop the countdown"), Map.entry("turning", "Forget the masts and the plan"), Map.entry("flare", ""),
+            Map.entry("objectives", "Forget every objective"), Map.entry("lives", "Let them out of the Asylum"), Map.entry("eclipse_armour", "Drain their armour"), Map.entry("capture", ""),
+            Map.entry("ultimate", "Stop their Super"), Map.entry("combo", "Stop their combo"), Map.entry("timefields", "End their fields"), Map.entry("otherself", "Fold them back into one"),
+            Map.entry("houses", ""), Map.entry("shade", "Give every light back"), Map.entry("garden", "Clear every garden"), Map.entry("entropy", "Take the age off everything"),
+            Map.entry("clouds", "Fill every hole"), Map.entry("foretold", "Forget every painting"), Map.entry("travellers", "Send every party on"), Map.entry("population", "Turn back everyone on the road"),
+            Map.entry("town", "Forgive everyone"), Map.entry("mayor", "Close open thanks"));
+    /** The names above, for the test that reads them. */
+    static Set<String> cancels() { return CANCELS.keySet(); }
+    /** What the button that stops {@code row} is called: null for the plain "Cancel event", "" for no such button. */
+    public static @Nullable String cancel(String row) { return CANCELS.get(row); }
+    /** The words the server has for {@code row}, which say "cancel" for whatever stops it, with that button's own name in them. */
+    public static String says(String words, String row) {
+        String called = CANCELS.get(row);
+        if (called == null) return words;
+        if (called.isEmpty()) return words.replaceFirst(" / cancel: .*$", "");
+        return words.replaceAll("(?<=[/;] )cancel: ", Matcher.quoteReplacement(called + ": ")).replaceAll("(?<=^|[.;] )[Cc]ancel (?=[a-z]+s )", Matcher.quoteReplacement("\"" + called + "\" "));
+    }
+
+    /** Rows whose cancel is about the selected player alone: without one here it must not fall on everybody who is. */
+    private static final Set<String> ONE_PLAYER = Set.of("objectives", "lives", "eclipse_armour", "capture", "ultimate", "combo", "timefields", "otherself", "raid", "prologue", "mayor", AdminEvents.REMATCH);
+    public static boolean onePlayer(String row) { return ONE_PLAYER.contains(row); }
+
+    // ------------------------------------------------------------------
+    // What asks first
+    // ------------------------------------------------------------------
+
+    /**
+     * What pressing this would do that can't be undone, or null for a button that simply does it. {@code who} is the selected
+     * player's name. The menu says it in red and waits for a yes; the server does as it is told.
+     */
+    public static @Nullable String warning(Action action, String argument, int value, String who) {
+        return switch (action) {
+            case EVENT_START -> started(argument, value, who);
+            case EVENT_CANCEL -> switch (argument) {
+                case "dragon", "dragon_moves", "inheritance" -> "The End's fight stops, and the End starts over: its checkpoint at Sylar and this world's win over him are forgotten. (Cancel all events stops the fight and keeps both.)";
+                case "objectives" -> "Every Journal objective " + who + " has done is forgotten, with its rewards. They can earn them all again.";
+                case "foretold" -> "Every painting still waiting is forgotten: those canvases will never come true.";
+                case "rematch" -> "Every win " + who + " has had over a boss is forgotten.";
+                case "turning" -> "The masts, Guynorman's plan and the Director's defeat are forgotten, and whatever is happening at Noonday stops.";
+                case "meridian" -> "The new world's countdown stops, and who has found the readings is forgotten.";
+                default -> null;
+            };
+            case CANCEL_ALL_EVENTS -> "Every world event, village incident, Company operation, fight and story scene on this server stops. Whoever is in one goes home, and Isaac's paintings still waiting never come true. How far the story has got stays.";
+            case REMOVE_POWER -> who + " loses their power.";
+            case RESET_PROGRESS -> who + " goes back to Power Level 1, and their Mastery to nothing.";
+            case RESET_LOADOUT -> who + "'s ability keys go back to their defaults. How they had them set is lost.";
+            case RESET_RANKS -> "Every move of " + who + "'s power goes back to Rank I.";
+            case MIMIC_SET_RESET -> "This copied set goes back to Set Level 1: its Mastery, its tree and its class are lost.";
+            case MIMIC_SET_RESET_TREE -> "This copied set's skills and class come off. The points come back to spend; its Set Level stays.";
+            case RESET_FORMULA -> who + "'s Formula history is wiped: their tolerance, the wait between doses, and their place in the blood order.";
+            case SHANTI_WORSEN -> who + "'s strain moves on. After its last stage their power is lost for good, if this server allows it.";
+            case RESET_RELICS -> "Hiro's sword, the Haitian's necklace and the Ship's Compass can be found again. If the ones that came out still exist, there will be two.";
+            case COMPLETE_OBJECTIVE -> "all".equals(argument) ? "Every open objective of " + who + "'s is marked done. They can only be opened again by forgetting all of them." : null;
+            case NEW_POWER_CLEAR_ALL -> "For every player: no power is set, and nobody is marked. (Powers already asleep or awake in somebody stay.)";
+            default -> null;
+        };
+    }
+
+    private static @Nullable String started(String row, int start, String who) {
+        return switch (row + " " + start) {
+            case "hole 7" -> "The End's island is eaten, block by block, with everything built on it. What it eats never comes back.";
+            case "towns 0" -> "Each village that was made into two towns becomes one again. It can't be split afterwards.";
+            case "population 4" -> "The town nearest " + who + " stops being a town: its board and its statues come down, and what it remembers is lost.";
+            case "mayor 5" -> "Every statue in the village nearest " + who + " comes down for good.";
+            case "sylarstalk 2" -> "What Sylar knows of " + who + " is forgotten: their sightings, and a duel won or lost.";
+            case "sylardrain 2" -> "That Sylar drained " + who + " is forgotten, so he may come for them again.";
+            case "wayback 2" -> "This world forgets that anyone went back: the trip, and that it was won.";
+            case "peter 1" -> "Peter is gone from this world, with his home, as if he had never been brought back.";
+            case "claire 4" -> "Claire is gone from this world, as if Sylar had never taken her. A way back already won calls again.";
+            case "objectives 1" -> "Every open objective of " + who + "'s is marked done. They can only be opened again by forgetting all of them.";
+            case "lives 5" -> who + " goes home as the light sends them: their power, Levels and skills are gone. They keep their items.";
+            case "builds 3" -> "A real crater and a real wreck are left near " + who + ".";
+            case "newworld 0" -> who + " crosses for real: their power is taken, and the fall burns most of what they carry. Undoing it gives back the power and the ender chest, not what burned.";
+            case "newpowers 2" -> "What was drawn for " + who + " is forgotten, and they begin again.";
+            case "reborn 2" -> "Chapter One goes back to its start for everyone: nobody has been met, and nothing has been done.";
+            case "dungeon 4" -> "The freighter's blocks can be broken from now on, and its place and its wins are forgotten.";
+            default -> null;
+        };
+    }
+
+    // ------------------------------------------------------------------
+    // Writing the lists above
+    // ------------------------------------------------------------------
+
+    private static Line line(String id, int number, String title, String about, List<Scene> scenes, Place... places) { return new Line(id, number, title, about, true, scenes, List.of(places)); }
+    /** A line that isn't a step on the way: it has no number and nothing to go to. */
+    private static Line after(String id, String title, String about, Place... places) { return after(id, title, about, List.of(), places); }
+    private static Line after(String id, String title, String about, List<Scene> scenes, Place... places) { return new Line(id, 0, title, about, false, scenes, List.of(places)); }
+    private static Scene film(Cutscene c) { return new Scene(c.title, c, AdminEvents.SHOW, c.ordinal(), "Show", c.shows + "."); }
+    private static Scene live(String title, String row, int start, String button, String tip) { return new Scene(title, null, row, start, button, tip); }
+    private static Place row(String id, String row) { return named(id, "", row); }
+    private static Place named(String id, String title, String row) { return new Place(id, title, row, List.of(), List.of(), null); }
+    private static Place some(String id, String title, String row, Integer... starts) { return new Place(id, title, row, List.of(starts), List.of(), null); }
+    /** Some of a row's buttons, with words of their own. */
+    private static Place just(String id, String title, String about, String row, Integer... starts) { return new Place(id, title, row, List.of(starts), List.of(), about); }
+    private static Place own(String id, String title) { return new Place(id, title, "", List.of(), List.of(), null); }
+    private static Act act(String label, Action action, Needs needs, String tip) { return new Act(label, action, "", 0, needs, tip); }
+}

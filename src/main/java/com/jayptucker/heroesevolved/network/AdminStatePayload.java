@@ -23,8 +23,13 @@ public record AdminStatePayload(
         List<EventEntry> events,
         List<String> diagnostics,
         String feedback,
-        List<String> commands
+        List<String> commands,
+        Story story
 ) implements CustomPacketPayload {
+    public AdminStatePayload(boolean openScreen, boolean eclipseActive, int maximumLevel, List<String> powers,
+                             List<PlayerEntry> players, World world, List<EventEntry> events, List<String> diagnostics, String feedback, List<String> commands) {
+        this(openScreen, eclipseActive, maximumLevel, powers, players, world, events, diagnostics, feedback, commands, Story.NONE);
+    }
     public AdminStatePayload(boolean openScreen, boolean eclipseActive, int maximumLevel, List<String> powers,
                              List<PlayerEntry> players, World world, List<EventEntry> events, List<String> diagnostics, String feedback) {
         this(openScreen, eclipseActive, maximumLevel, powers, players, world, events, diagnostics, feedback, List.of());
@@ -76,6 +81,38 @@ public record AdminStatePayload(
                         buffer.readUtf(256), buffer.readVarInt()));
     }
 
+    /**
+     * Where the story stands, for the Story page ({@code admin/AdminStory}).
+     *
+     * @param marks each line of {@code admin/AdminLayout}'s story, in both worlds
+     * @param cast  everyone who fell into the new world together
+     * @param ask   what "Go to here" would change, when that was just asked
+     * @param there players in the new world now, or who crossed into it and are offline: the menu opens on their world
+     */
+    public record Story(List<Mark> marks, List<Member> cast, Ask ask, List<UUID> there) {
+        public static final Story NONE = new Story(List.of(), List.of(), Ask.NONE, List.of());
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, Story> STREAM_CODEC = StreamCodec.of((b, s) -> {
+            b.writeCollection(s.marks(), (buf, m) -> { buf.writeUtf(m.line(), 64); buf.writeVarInt(m.state()); buf.writeUtf(m.now(), 256); });
+            b.writeCollection(s.cast(), (buf, m) -> { buf.writeUUID(m.id()); buf.writeUtf(m.name(), 64); buf.writeBoolean(m.waited()); buf.writeUtf(m.where(), 64); });
+            b.writeUtf(s.ask().line(), 64); b.writeCollection(s.ask().changes(), (buf, c) -> buf.writeUtf(c, 256)); b.writeUtf(s.ask().refused(), 512);
+            b.writeCollection(s.there(), (buf, id) -> buf.writeUUID(id));
+        }, b -> new Story(b.readList(buf -> new Mark(buf.readUtf(64), buf.readVarInt(), buf.readUtf(256))),
+                b.readList(buf -> new Member(buf.readUUID(), buf.readUtf(64), buf.readBoolean(), buf.readUtf(64))),
+                new Ask(b.readUtf(64), b.readList(buf -> buf.readUtf(256)), b.readUtf(512)), b.readList(buf -> buf.readUUID())));
+    }
+    /** One line of the story: {@code state} 0 not yet, 1 the story is here, 2 it has happened; and how it stands, in a sentence. */
+    public record Mark(String line, int state, String now) {
+        public Mark { now = EventEntry.clip(now, 256); }
+    }
+    /** Someone who fell with the others: whether Chapter One waits for them, and where they are. */
+    public record Member(UUID id, String name, boolean waited, String where) {}
+    /** What going to {@code line} would change, in order; or why it can't be done ({@code refused}, "" if it can). */
+    public record Ask(String line, List<String> changes, String refused) {
+        public static final Ask NONE = new Ask("", List.of(), "");
+        public Ask { changes = changes.stream().map(c -> EventEntry.clip(c, 256)).toList(); refused = EventEntry.clip(refused, 512); }
+    }
+
     public record PlayerEntry(
             UUID id,
             String name,
@@ -112,6 +149,11 @@ public record AdminStatePayload(
             /** What an operator decided about their power of the new world, and how it stands (newpower/Choices). */
             NewPower newPower
     ) {
+        /** (Both are put together from what there is to say, and one too long for the packet would disconnect whoever opened the menu.) */
+        public PlayerEntry {
+            whereabouts = EventEntry.clip(whereabouts, 128);
+            story = EventEntry.clip(story, 256);
+        }
         public PlayerEntry(UUID id, String name, String powerId, boolean awakened, int level, long mastery, long masteryForNextLevel,
                            int energy, int maximumEnergy, boolean unlimitedEnergy, boolean godMode, String whereabouts, String story,
                            String team, boolean online, String build, List<String> pending, List<String> applied, List<Tree> trees,
@@ -287,16 +329,17 @@ public record AdminStatePayload(
         ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list(64)).encode(b, s.powers());
         PlayerEntry.STREAM_CODEC.apply(ByteBufCodecs.list(512)).encode(b, s.players());
         World.STREAM_CODEC.encode(b, s.world());
-        EventEntry.STREAM_CODEC.apply(ByteBufCodecs.list(64)).encode(b, s.events());
+        EventEntry.STREAM_CODEC.apply(ByteBufCodecs.list(96)).encode(b, s.events());
         ByteBufCodecs.stringUtf8(1024).apply(ByteBufCodecs.list(64)).encode(b, s.diagnostics());
         b.writeUtf(s.feedback(), 1024);
         ByteBufCodecs.stringUtf8(1024).apply(ByteBufCodecs.list(1024)).encode(b, s.commands());
+        Story.STREAM_CODEC.encode(b, s.story());
     }, b -> new AdminStatePayload(b.readBoolean(), b.readBoolean(), b.readVarInt(),
             ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list(64)).decode(b),
             PlayerEntry.STREAM_CODEC.apply(ByteBufCodecs.list(512)).decode(b), World.STREAM_CODEC.decode(b),
-            EventEntry.STREAM_CODEC.apply(ByteBufCodecs.list(64)).decode(b),
+            EventEntry.STREAM_CODEC.apply(ByteBufCodecs.list(96)).decode(b),
             ByteBufCodecs.stringUtf8(1024).apply(ByteBufCodecs.list(64)).decode(b), b.readUtf(1024),
-            ByteBufCodecs.stringUtf8(1024).apply(ByteBufCodecs.list(1024)).decode(b)));
+            ByteBufCodecs.stringUtf8(1024).apply(ByteBufCodecs.list(1024)).decode(b), Story.STREAM_CODEC.decode(b)));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

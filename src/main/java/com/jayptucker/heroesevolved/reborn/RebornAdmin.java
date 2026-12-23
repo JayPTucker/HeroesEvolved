@@ -77,7 +77,7 @@ public final class RebornAdmin {
     public static boolean can(MinecraftServer server) { ServerLevel world = NewWorld.world(server); return world != null && FirstTown.plan(world) != null; }
 
     /** Everyone who fell together, those taken off the list too. */
-    private static Map<UUID, String> everyone(MinecraftServer server) {
+    public static Map<UUID, String> everyone(MinecraftServer server) {
         RebornData d = RebornData.get(server);
         return d.closed ? d.cast : Reborn.together(com.jayptucker.heroesevolved.newworld.NewWorldData.get(server).crossed(), com.jayptucker.heroesevolved.endportal.PortalPact.get(server).openers());
     }
@@ -137,7 +137,7 @@ public final class RebornAdmin {
     }
 
     /** Straight to {@code beat}, wherever the story is. */
-    static String to(MinecraftServer server, Beat beat) {
+    public static String to(MinecraftServer server, Beat beat) {
         // What the girders did to the street goes with it, on and back.
         Girders.over();
         Leaving.stop();
@@ -165,12 +165,12 @@ public final class RebornAdmin {
         return "The story is at \"" + beat.says + "\" (" + beat.id() + ")." + (Beat.BUILT.before(beat) ? " That part isn't built yet, so the Journal goes on without it." : "");
     }
 
-    private static String waits(MinecraftServer server, UUID id, String name, boolean again) {
+    public static String waits(MinecraftServer server, UUID id, String name, boolean again) {
         RebornData d = RebornData.get(server);
         if (!everyone(server).containsKey(id)) return name + " didn't fall with the others, so the story never waits for them.";
         boolean changed = again ? d.without.remove(id) : d.without.add(id);
         d.setDirty();
-        return again ? "The story waits for " + name + (changed ? " again." : " already.") : "The story " + (changed ? "no longer waits" : "wasn't waiting") + " for " + name + ". (Their power can go to someone else: New powers waking.)";
+        return again ? "The story waits for " + name + (changed ? " again." : " already.") : "The story " + (changed ? "no longer waits" : "wasn't waiting") + " for " + name + ". (Their power can go to someone else: Powers page, Who gets which.)";
     }
     /** The same for someone by name, who needn't be here. */
     private static String waits(MinecraftServer server, String name, boolean again) {

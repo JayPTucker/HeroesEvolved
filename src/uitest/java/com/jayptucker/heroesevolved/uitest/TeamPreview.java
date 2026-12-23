@@ -128,9 +128,9 @@ public final class TeamPreview {
             case 230 -> shot("3-compact");
             case 235 -> { mc.options.guiScale().set(2); mc.resizeDisplay(); mc.setScreen(new GuideScreen(null).topic("team")); }
             case 245 -> shot("4-guide");
-            case 250 -> { AdminScreen.showPlayer(); onServer(mc, AdminService::open); }
+            case 250 -> { AdminScreen.show(com.jayptucker.heroesevolved.admin.AdminLayout.Side.OLD, com.jayptucker.heroesevolved.admin.AdminLayout.Page.PLAYER); onServer(mc, AdminService::open); }
             case 265 -> shot("5-admin-player");
-            case 268 -> { AdminScreen.showDebug(); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 268 -> { AdminScreen.showPart(com.jayptucker.heroesevolved.admin.AdminLayout.Side.OLD, com.jayptucker.heroesevolved.admin.AdminLayout.Part.JOURNAL); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
             case 275 -> { if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width - 25, s.height / 2.0, 0, -100); }
             case 278 -> shot("6-admin-debug");
             case 282 -> click(mc, "Remove from team");

@@ -28,7 +28,7 @@ Waking the new powers went to `main` on December 22, 2026 ([the-new-world.md](th
    login, which never comes, and until then **Give awake** refuses everybody else, because the saved file still holds it
    (`AdminService.givePower`, `PowerOwnershipSavedData.holds`). It has to act at once, and they must not have the power back
    if they do return. Worldwalking also carries the blade's shards (`worldwalking/Bearer`), so try that one too. Keep the
-   control plain and beside the others: the whole admin menu is to be reorganised for 1.0 and 2.0 afterwards.
+   control plain and beside the others: its place is **Who gets which**, on the new world's Powers page ([admin-menu.md](admin-menu.md)).
 2. **A clean full test run on `main`.** The final merge passed the 1,368 tests of this work, not the whole suite. Four tests
    have failed in full runs and passed in smaller ones: `aGiftOverloadsIntoItsStorm`,
    `aPartyNobodyIsNearMovesOnAndLeftoversAreTurnedAway`, `takenPeterComesHomeFollowingTheSpaceTimeOwner` and

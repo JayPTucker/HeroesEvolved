@@ -58,7 +58,7 @@ What is left counts as built by a player, so towns leave it alone.
 
 ## For admins: marking the builds
 
-Everything is under `/heroesevolved builds` (permission level 2), and the console has a **Builds from the old world** row.
+Everything is under `/heroesevolved builds` (permission level 2), and the admin menu's World page (New world) has **Old builds, falling**.
 
 1. `/heroesevolved builds mark`, then with an **empty hand** left-click one corner and right-click the opposite one. Only
    you see the box. Nothing is broken or opened while you mark.

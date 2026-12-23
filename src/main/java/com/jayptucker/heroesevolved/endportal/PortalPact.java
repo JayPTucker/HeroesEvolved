@@ -89,6 +89,8 @@ public final class PortalPact extends SavedData {
     // ------------------------------------------------------------------ who opened it
 
     void opened(Map<UUID, String> givers) { openers.putAll(givers); setDirty(); }
+    /** An admin put the story past the opening, for {@code id}. */
+    public void remember(UUID id, String name) { openers.put(id, name); setDirty(); }
     public boolean opened(UUID id) { return openers.containsKey(id); }
     public Collection<String> names() { return openers.values(); }
     /** Everyone who opened it, by name. */

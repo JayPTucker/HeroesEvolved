@@ -255,10 +255,10 @@ public final class Bearer {
         NewWorldData data = NewWorldData.get(server);
         UUID was = data.bearer();
         if (was != null && (p == null || !was.equals(p.getUUID())) && holdsAwake(server, was))
-            return "Worldwalking has woken in " + data.bearerName() + ": remove that power from them first (Powers tab), then move the shards.";
+            return "Worldwalking has woken in " + data.bearerName() + ": remove that power from them first (Player page), then move the shards.";
         SleeperData choices = SleeperData.get(server);
         if (p != null && !open(choices, p.getUUID()))
-            return Choices.label(choices.set(p.getUUID())) + " is set for " + p.getGameProfile().getName() + " (Story, New powers waking): clear that first.";
+            return Choices.label(choices.set(p.getUUID())) + " is set for " + p.getGameProfile().getName() + " (New world, Powers, Who gets which): clear that first.";
         // This is the later word on whose they are.
         String before = p == null || choices.another(POWER, p.getUUID()) ? Choices.unsetShards(server) : "";
         move(server, p == null ? null : p.getUUID(), p == null ? "" : p.getGameProfile().getName());

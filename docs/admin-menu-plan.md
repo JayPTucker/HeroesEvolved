@@ -3,10 +3,12 @@
 The user asked for this on December 22, 2026: *"we need a redone admin menu. Organized better for 1.0 and 2.0. All story events, cutscenes,
 etc in order."* What the menu does today is in [admin-menu.md](admin-menu.md).
 
-**The user approved this layout the same day. None of it is built yet.** It gets built once the End fights and the new powers' waking are in, because both are
-changing the same files now.
+**The user approved this layout the same day. It was built on December 23, 2026,** and [admin-menu.md](admin-menu.md) says what is there. Not built, because
+what they would show isn't: the levels of the two who can stop the flare, and how far it has been slowed (line 13; Chapter Two's). Placed since
+the plan: the title of Chapter Three (line 7) and of Chapter Four (line 10), and the girders' "NO!" (line 2). The cryopod room's cutscene is with the Navigator
+(line 8) and not the ship, because it plays after he falls.
 
-## What is wrong today
+## What was wrong before
 
 - About fifty rows sit in two long lists, **Events** and **Story,** in the order they were made.
 - A cutscene isn't beside the part of the story it belongs to. All of them are buttons in one row, and their on and off switches are in another
@@ -120,7 +122,7 @@ Each event's own on and off switch also shows on its line, so you don't have to 
 - Every command keeps working under its old name.
 - Anything that can't be undone asks first, in red.
 
-## For whoever builds it
+## How it was to be built
 
 - The rows are `AdminEvents.entries`, each an `EventEntry` with a `story` flag, and `AdminScreen` draws two filtered lists. Give each entry a world, a
   page and a place in the order, from one list that both the screen and a game test read. The test fails for a row that has no place.

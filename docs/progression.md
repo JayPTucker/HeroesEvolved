@@ -80,7 +80,7 @@ So a long session still grows you, but a marathon can't race far ahead of friend
 
 Server owners set both in the common config (section `progression`): `fullMasteryEachDay` (2,000; 0 means no daily
 limit) and `percentPastDailyMastery` (50; 0 makes everyday Mastery stop for the day, 100 means it never slows).
-Operators can give someone a fresh day from the admin console (Players → **Fresh day**), which also shows how much of
+Operators can give someone a fresh day from the admin menu (Player → Level → **Fresh day**), which also shows how much of
 today still counts in full.
 
 ### Too fast
@@ -172,7 +172,7 @@ Growing stronger explains it in game.
 
 **Server settings** (`heroesevolved-common.toml`, section `mobs`): `levelScaling` (true) switches it on or off, and
 `levelScalingStrength` (1.0, from 0 to 2) multiplies the per-level bonus (2: three times the health and twice the damage
-at Level 20). Changes reach mobs that appear afterwards. Operators can change both in the admin console (Events →
+at Level 20). Changes reach mobs that appear afterwards. Operators can change both in the admin menu (Server →
 **Mob scaling**, which also says what a monster near the selected player would get) or with
 `/heroesevolved mobscaling [on|off|strength <0-2>|defaults|near <player>|look]` (`look` tells you what the mob you are
 looking at was given). Packs can leave a type alone with the entity tag `#heroesevolved:no_level_scaling`.

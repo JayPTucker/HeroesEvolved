@@ -384,7 +384,7 @@ public final class Sleepers {
     public static String sleep(ServerPlayer p, @Nullable ResourceLocation power) {
         String name = p.getGameProfile().getName();
         if (!NewWorld.crossed(p)) return name + " has not crossed into the new world: nothing there can sleep in them.";
-        if (has(p)) return name + " already has a power: remove it first (Powers tab).";
+        if (has(p)) return name + " already has a power: remove it first (Player page).";
         if (Bearer.is(p) && bearing(p)) return name + " carries the blade's shards: Worldwalking comes to them by itself.";
         if (power != null && !NewPowers.drawn(power)) return power.getPath() + " isn't one of the powers the new world draws.";
         if (power == null) drawFor(p.getServer(), List.of(p));

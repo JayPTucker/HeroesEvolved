@@ -210,7 +210,7 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
     the chip, the class card and the locked Echoes). On the Loadout page a locked Echo whose Level the empath has passed
     is waiting for the set, so `levelWord(Ability)` says "Set Level" there.
   - **Admin.** `MIMIC_SET_LEVEL`, `MIMIC_SET_RESET`, `MIMIC_SET_RESET_TREE` (appended to `AdminActionPayload.Action`,
-    all in `AdminService.WAITS`, so offline players get them at login), the "MIMICRY SETS / LIVE" panel on the Players
+    all in `AdminService.WAITS`, so offline players get them at login), the "MIMICRY SETS / LIVE" panel on the Player
     page (`AdminScreen.mimicSets`), and chat: `/heroesevolved player <name> mimic_set_level <power> <level>`,
     `mimic_set_reset <power>`, `mimic_set_reset_tree <power>`.
   - **Known limit.** A copied passive whose event handler first asks "is this the owner?" stays off even when the set

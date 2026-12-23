@@ -2,12 +2,23 @@ package com.jayptucker.heroesevolved.uitest;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.admin.AdminEvents;
+import com.jayptucker.heroesevolved.admin.AdminLayout;
+import com.jayptucker.heroesevolved.admin.AdminLayout.Page;
+import com.jayptucker.heroesevolved.admin.AdminLayout.Part;
+import com.jayptucker.heroesevolved.admin.AdminLayout.Side;
 import com.jayptucker.heroesevolved.admin.AdminService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.gui.screen.AdminScreen;
 import com.jayptucker.heroesevolved.intro.PowerIntroHistory;
 import com.jayptucker.heroesevolved.network.AdminActionPayload;
+import com.jayptucker.heroesevolved.network.ClientAdminState;
+import com.jayptucker.heroesevolved.newworld.CrossedPreviewLink;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
+import com.jayptucker.heroesevolved.reborn.Beat;
+import com.jayptucker.heroesevolved.reborn.Reborn;
+import com.jayptucker.heroesevolved.town.FirstTown;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
@@ -32,13 +43,26 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
-/** Operator console at normal and compact GUI scales, including actual button requests and cleanup. */
+/**
+ * The admin menu, pressed and photographed: every page of both worlds at the normal and the compact scale, the story and
+ * "Go to here", the search, the question in red, and what its buttons ask the server for.
+ * {@code ./gradlew runClient --init-script tools/admin-preview.init.gradle}; {@code -Ponly=pages,story,...}
+ * runs some parts alone (pages, compact, story, tools, offline, powers).
+ */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class AdminPreview {
+    private static final Set<String> ONLY = Set.of(System.getProperty("heroes.preview.only", "pages,compact,story,tools,offline,powers").split(","));
+    /** What happens, in order: something done, a wait in ticks, or something waited for. */
+    private static final List<Object> SCRIPT = new ArrayList<>();
+    private record Until(String what, BooleanSupplier done) {}
     private static boolean started;
-    private static int ticks, worldTicks;
+    private static int ticks, worldTicks, index, waiting;
     private static String pending;
     private static int objectivesBefore = -1;
 
@@ -51,7 +75,379 @@ public final class AdminPreview {
         onServer(mc, p -> AdminService.handle(p, new AdminActionPayload(action, p.getUUID(), "", value)));
     }
 
-    private static void shot(String name) { pending = "admin-" + name + ".png"; }
+    // ------------------------------------------------------------------
+    // Writing the script
+    // ------------------------------------------------------------------
+
+    private static final Minecraft MC = Minecraft.getInstance();
+    private static void then(Runnable does) { SCRIPT.add(does); }
+    private static void pause(int ticks) { SCRIPT.add(ticks); }
+    private static void until(String what, BooleanSupplier done) { SCRIPT.add(new Until(what, done)); }
+    private static void server(Consumer<ServerPlayer> does) { then(() -> onServer(MC, does)); }
+    private static void photo(String name) { pause(3); then(() -> pending = "admin-" + name + ".png"); pause(2); }
+    /** The menu opened anew, wherever {@code where} says. */
+    private static void open(Runnable where) { then(() -> { MC.setScreen(null); where.run(); onServer(MC, AdminService::open); }); pause(8); }
+    /** The menu, open already, turned to something else. */
+    private static void turn(Runnable where) { then(() -> { where.run(); if (MC.screen instanceof AdminScreen s) s.onStateUpdated(); }); pause(3); }
+    private static void press(String label) { then(() -> click(MC, label)); pause(8); }
+    /** A button that asks first, and the yes. */
+    private static void sure(String label) { press(label); then(() -> PreviewQuiet.report("ADMIN_ASKS " + (has("Yes: " + label) ? "PASS" : "FAIL") + ": " + label)); press("Yes: " + label); }
+    private static void fresh() { then(() -> act(MC, AdminActionPayload.Action.REFRESH, 0)); pause(6); }
+    private static void row(String id, boolean active) { then(() -> check(MC, id, active)); }
+    private static void test(String name, String what, BooleanSupplier right) { then(() -> PreviewQuiet.report(name + " " + (right.getAsBoolean() ? "PASS" : "FAIL") + ": " + what)); }
+    /** Checked where the server's state is. */
+    private static void asks(String name, String what, java.util.function.Predicate<ServerPlayer> right) { server(p -> PreviewQuiet.report(name + " " + (right.test(p) ? "PASS" : "FAIL") + ": " + what)); pause(4); }
+    private static void scale(int to) { then(() -> { MC.options.guiScale().set(to); MC.resizeDisplay(); if (MC.screen instanceof AdminScreen s) s.onStateUpdated(); }); pause(3); }
+    private static boolean has(String label) { return MC.screen instanceof AdminScreen s && s.children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals(label)); }
+    private static String stands(Side side) {
+        for (var m : ClientAdminState.get().story().marks()) if (m.state() == 1 && AdminLayout.lines(side).stream().anyMatch(l -> l.id().equals(m.line()))) return m.line();
+        return "";
+    }
+    private static boolean wants(String part) { return ONLY.contains(part); }
+
+    private static void script() {
+        server(com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
+        pause(20);
+        server(AdminPreview::stage);
+        pause(20);
+        // The new world has its first town, so Chapter One runs, and three have fallen into it together.
+        if (wants("pages") || wants("compact") || wants("story")) {
+            until("a first town", () -> { var w = NewWorld.world(MC.getSingleplayerServer()); return w != null && FirstTown.ready(w); });
+            server(p -> {
+                PreviewQuiet.report("ADMIN_TOWN " + (FirstTown.plan(NewWorld.world(p.getServer())) != null ? "PASS" : "FAIL") + ": the new world has a first town");
+                for (String name : new String[] {"Claire_B", "Hiro_N"}) CrossedPreviewLink.crossed(p.getServer(), away(name), name, null);
+            });
+            pause(5);
+        }
+        if (wants("pages")) pages("", 2);
+        if (wants("compact")) pages("compact-", 3);
+        scale(2);
+        if (wants("story")) story();
+        if (wants("tools")) tools();
+        if (wants("offline")) offline();
+        if (wants("powers")) powers();
+        then(PreviewQuiet::quit);
+    }
+
+    private static void stage(ServerPlayer p) {
+        com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
+        var world = p.getServer().overworld();
+        for (int cx = 92; cx <= 95; cx++) for (int cz = -2; cz <= 1; cz++) world.setChunkForced(cx, cz, true);
+        p.teleportTo(world, 1500.5, -60, -8.5, 0, 10);
+        world.setDayTime(6000);
+        p.setData(ModDataAttachments.POWER_INTRO_HISTORY, PowerIntroHistory.empty().with(ModAbilities.SUPERSPEED_ID));
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.SUPERSPEED_ID).unlock(ModAbilities.SUPERSPEED_ID));
+        PlayerProgressionService.setLevel(p, 4);
+        System.out.println("ADMIN_STAGE dimension=" + p.level().dimension().location() + " underfoot=" + p.level().getBlockState(p.blockPosition().below()));
+        // A bell and a few villagers, for the village events; and somebody who has played and gone.
+        world.setBlockAndUpdate(new BlockPos(1500, -60, 0), Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR));
+        for (int i = 0; i < 4; i++) {
+            var v = EntityType.VILLAGER.create(world);
+            v.moveTo(1500.5 + (i - 1.5) * 3, -60, 3.5, 180, 0);
+            world.addFreshEntity(v);
+        }
+        saveAwayPlayer(p);
+    }
+
+    /** Every page of both worlds, as an admin first sees it, and everything on each page's list. */
+    private static void pages(String size, int scale) {
+        scale(scale);
+        for (Side side : Side.values()) {
+            String at = size + (side == Side.OLD ? "old-" : "new-");
+            open(() -> AdminScreen.show(side, Page.PLAYER));
+            photo(at + "1-player");
+            for (Part part : new Part[] {Part.LEVEL, Part.SKILLS, Part.TRAVEL, Part.BODY, Part.JOURNAL, Part.MORE}) { turn(() -> AdminScreen.showPart(side, part)); photo(at + "1-player-" + part.name().toLowerCase(java.util.Locale.ROOT)); }
+            turn(() -> AdminScreen.show(side, Page.STORY));
+            photo(at + "2-story");
+            for (int i = 1; i <= 3; i++) { then(() -> { if (MC.screen instanceof AdminScreen s) s.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_DOWN, 0, 0); }); photo(at + "2-story-down-" + i); }
+            for (Page page : new Page[] {Page.FIGHTS, Page.WORLD, Page.POWERS, Page.SERVER}) {
+                String of = at + (page.ordinal() + 1) + "-" + page.name().toLowerCase(java.util.Locale.ROOT);
+                for (var group : AdminLayout.groups(side, page)) for (var place : group.places()) {
+                    turn(() -> AdminScreen.showPlace(place.id()));
+                    if (scale == 2) then(() -> { if (MC.screen instanceof AdminScreen s) for (var c : s.children()) if (c instanceof net.minecraft.client.gui.components.Button b && MC.font.width(b.getMessage()) > b.getWidth() - 8)
+                        PreviewQuiet.report("ADMIN_CUT FAIL: no room for \"" + b.getMessage().getString() + "\" with " + place.id() + " open"); });
+                    // At the compact scale the first of each page is enough: what differs is only the words.
+                    if (scale == 2 || place == AdminLayout.groups(side, page).getFirst().places().getFirst()) photo(of + "-" + place.id());
+                }
+            }
+            turn(() -> AdminScreen.show(side, Page.COMMANDS));
+            photo(at + "7-commands");
+        }
+        // Every line of the story, open.
+        if (scale == 2) for (Side side : Side.values()) for (var line : AdminLayout.lines(side)) { turn(() -> AdminScreen.showLine(line.id())); photo("line-" + side.name().toLowerCase(java.util.Locale.ROOT) + "-" + (line.number() < 10 ? "0" : "") + line.number() + "-" + line.id()); }
+        // The search, and the question in red.
+        open(() -> AdminScreen.show(Side.OLD, Page.PLAYER));
+        then(() -> type(MC, "Search both worlds", "navig"));
+        photo(size + "search");
+        then(() -> clear(MC, "Search both worlds"));
+        turn(() -> AdminScreen.showPlace(AdminLayout.STOP));
+        press("Cancel all events");
+        photo(size + "asks");
+        press("Back");
+        test("ADMIN_ASKS", "Back does nothing and the menu is as it was", () -> !has("Back") && has("Cancel all events"));
+    }
+
+    /** The story: where it opens, "Go to here" with its question, who has to be there, and a cutscene shown. */
+    private static void story() {
+        // It opens at the world the player is in, with the story where it stands.
+        open(() -> AdminScreen.show(Side.NEW, Page.STORY));
+        then(() -> MC.setScreen(null)); pause(3);
+        server(AdminService::open); pause(8);
+        test("ADMIN_STORY", "opens on the old world, where they stand", () -> has("Go to here…") || has("The story is here"));
+        photo("story-1-opens-here");
+        turn(() -> AdminScreen.showLine("duel"));
+        press("Go to here…");
+        photo("story-2-go-asks");
+        asks("ADMIN_STORY", "asking changes nothing", p -> com.jayptucker.heroesevolved.data.EclipseSavedData.get(p.getServer().overworld()).neverEclipsed());
+        press("Yes: go there");
+        fresh();
+        test("ADMIN_STORY", "the story is at the duel", () -> stands(Side.OLD).equals("duel"));
+        photo("story-3-gone");
+        turn(() -> AdminScreen.showLine("eclipse"));
+        press("Go to here…");
+        photo("story-4-refused");
+        press("Back");
+        // The film: shown from its line, stopped from the top of the page, and switched off and on beside it.
+        turn(() -> AdminScreen.showLine("crossing"));
+        then(() -> clickNth(MC, "Show", 0));
+        pause(125);
+        then(() -> PreviewQuiet.report("ADMIN_CUTSCENE " + (com.jayptucker.heroesevolved.client.hole.DriftFilm.playing() && MC.screen == null ? "PASS" : "FAIL") + ": Adrift in space plays with nothing over it"));
+        open(() -> AdminScreen.showLine("crossing"));
+        row(AdminEvents.SHOW, true);
+        photo("story-5-showing");
+        press("Stop the showing");
+        fresh();
+        test("ADMIN_CUTSCENE", "Stop the showing stops it", () -> !com.jayptucker.heroesevolved.client.hole.DriftFilm.playing());
+        turn(() -> AdminScreen.showLine("wayback"));
+        then(() -> clickNth(MC, "On", 1)); pause(8);
+        row(AdminEvents.CUTSCENES, true);
+        photo("story-6-switched-off");
+        pause(30); // (the config file is read again half a second after it is written, which undid a second press at just that moment)
+        press("Off"); pause(20); fresh();
+        row(AdminEvents.CUTSCENES, false);
+        // Who has to be there, and the new world's story.
+        open(() -> AdminScreen.showPlace(AdminLayout.CAST));
+        photo("story-7-cast");
+        press("Take off the list");
+        test("ADMIN_CAST", "one is off the list", () -> ClientAdminState.get().story().cast().stream().filter(m -> !m.waited()).count() == 1);
+        photo("story-8-cast-off");
+        press("Put back");
+        test("ADMIN_CAST", "and on it again", () -> ClientAdminState.get().story().cast().stream().allMatch(m -> m.waited()));
+        turn(() -> AdminScreen.showLine("navigator"));
+        press("Go to here…");
+        press("Yes: go there");
+        asks("ADMIN_STORY", "Chapter One is aboard the ship", p -> Reborn.at(p.getServer(), Beat.ABOARD));
+        fresh();
+        test("ADMIN_STORY", "and the page says so", () -> stands(Side.NEW).equals("navigator"));
+        photo("story-9-chapter-one");
+        // The search goes to what it finds, across the worlds.
+        then(() -> type(MC, "Search both worlds", "too fast"));
+        pause(3);
+        then(() -> click(MC, "Sylar: too fast"));
+        pause(4);
+        test("ADMIN_SEARCH", "an answer in the other world is gone to", () -> has("Go to here…") && !has("Take off the list"));
+        photo("story-10-found");
+    }
+
+    /** What the buttons ask the server for, and that their rows show it. */
+    private static void tools() {
+        then(() -> act(MC, AdminActionPayload.Action.TOGGLE_GOD_MODE, 1));
+        // A meltdown, an overload storm, and Cancel.
+        open(() -> AdminScreen.showPlace("meltdown"));
+        press("60 seconds"); pause(20); fresh();
+        row("meltdown", true);
+        photo("tools-1-meltdown");
+        then(() -> act(MC, AdminActionPayload.Action.MELTDOWN_CANCEL, 0));
+        then(() -> act(MC, AdminActionPayload.Action.STOP_ECLIPSE, 0));
+        turn(() -> AdminScreen.showPlace("overload"));
+        press("Blizzard"); fresh();
+        row("overload", true);
+        photo("tools-2-overload");
+        press("Cancel event"); fresh();
+        row("overload", false);
+        // Tips and a journal, on the Player page.
+        turn(() -> AdminScreen.showPart(Side.OLD, Part.JOURNAL));
+        press("Replay tips"); press("Give civilian journal"); press("Give tuned radio");
+        asks("ADMIN_GUIDANCE", "reset receipts, a real journal and a radio", p -> {
+            var data = p.getData(ModDataAttachments.GUIDANCE);
+            return data.enabled() && data.seen() == 0 && p.getInventory().items.stream().anyMatch(s -> s.is(net.minecraft.world.item.Items.WRITABLE_BOOK)
+                    && s.get(net.minecraft.core.component.DataComponents.WRITABLE_BOOK_CONTENT) != null);
+        });
+        turn(() -> AdminScreen.showPlace(AdminLayout.STOP));
+        sure("Cancel all events");
+        // Commands: listed, searched, opened in chat.
+        turn(() -> AdminScreen.show(Side.OLD, Page.COMMANDS));
+        test("ADMIN_COMMANDS", "live registered commands", () -> ClientAdminState.get().commands().stream().anyMatch(c -> c.startsWith("/heroesevolved village project"))
+                && ClientAdminState.get().commands().stream().anyMatch(c -> c.startsWith("/heroesevolved mimic gift")));
+        then(() -> type(MC, "Filter mod commands", "trace"));
+        pause(3);
+        test("ADMIN_COMMAND_FILTER", "two trace commands after typing", () -> MC.screen instanceof AdminScreen s && s.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button b
+                && b.getMessage().getString().startsWith("/heroesevolved trace ")).count() == 2);
+        photo("tools-3-commands");
+        press("/heroesevolved trace list");
+        test("ADMIN_COMMAND_TEMPLATE", "opened in chat without submitting", () -> MC.screen instanceof net.minecraft.client.gui.screens.ChatScreen
+                && MC.screen.children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.EditBox box && box.getValue().equals("/heroesevolved trace list")));
+        // Settings: changed, saved, and back to the mod's own.
+        server(p -> com.jayptucker.heroesevolved.time.TimeFieldSettings.defaults());
+        open(() -> AdminScreen.showPlace("timesettings"));
+        row(AdminEvents.SETTINGS, false);
+        press("Fields: 128 > 160"); press("Catches: Everyone > PvP only");
+        row(AdminEvents.SETTINGS, true);
+        test("ADMIN_SETTINGS", "the row shows 160 and PvP only, and the server reads it", () -> has("Fields: 160 > 192") && has("Catches: PvP only > No players") && com.jayptucker.heroesevolved.time.TimeFlow.radius() == 160);
+        photo("tools-4-settings");
+        press("Reset to defaults");
+        row(AdminEvents.SETTINGS, false);
+        test("ADMIN_SETTINGS", "reset to 128", () -> com.jayptucker.heroesevolved.time.TimeFlow.radius() == 128);
+        // An event's own switch, pressed on its own row: the row of switches shows it.
+        turn(() -> AdminScreen.showPlace("company"));
+        press("Starts by itself: on"); fresh();
+        row(AdminEvents.EVENTS_OLD, true);
+        test("ADMIN_SWITCH", "the Company no longer starts by itself", () -> has("Starts by itself: off") && !com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.companyNotices.get());
+        photo("tools-5-own-switch");
+        turn(() -> AdminScreen.showPlace("events"));
+        photo("tools-6-switches");
+        press("Reset to defaults"); fresh();
+        row(AdminEvents.EVENTS_OLD, false);
+        // Two towns made of one village, merged (it asks first).
+        server(p -> {
+            for (BlockPos bell : new BlockPos[] {new BlockPos(1540, -60, 0), new BlockPos(1548, -60, 0)}) {
+                p.serverLevel().setBlockAndUpdate(bell, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR));
+                com.jayptucker.heroesevolved.village.VillageMemory.rememberApart(p.serverLevel(), bell);
+            }
+        });
+        pause(5);
+        open(() -> AdminScreen.showPlace("towns"));
+        row(AdminEvents.TOWNS, true);
+        sure("Merge now"); pause(8); fresh();
+        row(AdminEvents.TOWNS, false);
+        // The old world's flare, and Claire's call.
+        turn(() -> AdminScreen.showPlace("flare_old"));
+        press("Start the countdown"); fresh();
+        row("flare", true);
+        asks("ADMIN_FLARE", "the countdown began on the server", p -> com.jayptucker.heroesevolved.flare.SolarFlare.begun(p.getServer()));
+        press("Clear the flare"); fresh();
+        row("flare", false);
+        turn(() -> AdminScreen.showLine("call"));
+        press("Call now"); fresh();
+        row("claire", true);
+        photo("tools-7-claire-calling");
+        sure("Reset Claire"); fresh();
+        row("claire", false);
+        // Who carries the shards.
+        turn(() -> AdminScreen.showPlace("player_crossing"));
+        press("Selected carries the sword's shards");
+        asks("ADMIN_BEARER", "the selected player carries the shards", com.jayptucker.heroesevolved.worldwalking.Bearer::is);
+        press("Nobody carries the shards");
+        asks("ADMIN_BEARER", "nobody does again", p -> !com.jayptucker.heroesevolved.worldwalking.Bearer.is(p));
+        // Entropy and Overgrowth.
+        server(p -> {
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY)
+                    .unlock(com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY));
+            var foe = EntityType.ZOMBIE.create(p.serverLevel());
+            foe.setNoAi(true); foe.setInvulnerable(true); foe.setPersistenceRequired(); foe.moveTo(p.getX() + 4, p.getY(), p.getZ(), 90, 0);
+            p.serverLevel().addFreshEntity(foe);
+        });
+        turn(() -> AdminScreen.showPlace("entropy")); fresh();
+        row("entropy", false);
+        press("Fill selected's arms"); press("Age every foe within 10 blocks of selected"); fresh();
+        row("entropy", true);
+        photo("tools-8-entropy");
+        press("Take the age off everything"); fresh();
+        row("entropy", false);
+        server(p -> {
+            p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH));
+            EveryPowerDrill.command(p, "heroesevolved power replace " + p.getGameProfile().getName() + " overgrowth");
+            com.jayptucker.heroesevolved.overgrowth.OvergrowthPreviewLink.burrs(p, p.position().add(3, .1, 0), 3, 1.5);
+        });
+        pause(30);
+        turn(() -> AdminScreen.showPlace("garden")); fresh();
+        press("Ripen selected's plants"); pause(8);
+        asks("ADMIN_GARDEN", "the row ripens a garden", p -> com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(p.getServer()).contains("(3 ripe)"));
+        press("Clear selected's plants"); pause(8);
+        asks("ADMIN_GARDEN", "and clears it", p -> com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(p.getServer()).contains("0 plants"));
+        // An objective, marked done from the Player page.
+        open(() -> AdminScreen.showPart(Side.OLD, Part.JOURNAL));
+        then(() -> { var me = mine(MC); objectivesBefore = me == null ? -1 : me.objectives().size(); });
+        press("Complete"); fresh();
+        test("ADMIN_OBJECTIVES", "Complete marks one objective done", () -> mine(MC) != null && mine(MC).objectives().size() == objectivesBefore + 1);
+    }
+
+    /** Somebody who isn't here: found, read from their file, edited, the edits waiting; and the skill tree's reset. */
+    private static void offline() {
+        server(p -> {
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.SUPERSPEED_ID).unlock(ModAbilities.SUPERSPEED_ID));
+            PlayerProgressionService.setPowerLevel(p, 10);
+            String power = ModAbilities.SUPERSPEED_ID.getPath();
+            var support = com.jayptucker.heroesevolved.skills.SkillCatalog.styles(power).stream().filter(n -> n.role().equals("support")).findFirst().orElseThrow();
+            boolean bought = com.jayptucker.heroesevolved.skills.SkillTreeService.purchase(p, support.id());
+            int learned = 0;
+            for (var node : com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(power))
+                if (learned < 4 && com.jayptucker.heroesevolved.skills.SkillTreeService.purchase(p, node.id())) learned++;
+            com.jayptucker.heroesevolved.skills.SkillTreeService.sync(p);
+            PreviewQuiet.report("ADMIN_TREE " + (bought && learned == 4 ? "PASS" : "FAIL") + ": a class and four Superspeed skills learned to reset");
+        });
+        pause(5);
+        open(() -> AdminScreen.show(Side.OLD, Page.PLAYER));
+        then(() -> type(MC, "Find a player", "away"));
+        pause(8);
+        press("○ Away_Hero");
+        test("ADMIN_OFFLINE", "found by search, read from the saved file", () -> { var away = selected(MC); return away != null && !away.online() && away.level() == 7 && away.powerId().endsWith("quake"); });
+        photo("offline-1-selected");
+        press("15"); press("+1,000"); press("Defense"); press("Take 1 point");
+        test("ADMIN_OFFLINE", "four edits wait, and travel isn't offered", () -> selected(MC) != null && selected(MC).pending().size() == 4
+                && reveal(MC, "Go to player") && MC.screen.children().stream().noneMatch(c -> c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals("Go to player") && b.active));
+        then(() -> scrollTop(MC));
+        photo("offline-2-waiting");
+        press("Cancel");
+        test("ADMIN_OFFLINE", "one cancelled from the menu, three wait", () -> selected(MC) != null && selected(MC).pending().size() == 3);
+        scale(3); photo("offline-3-compact"); scale(2);
+        press("Reset tree…"); press("Confirm reset");
+        test("ADMIN_TREE", "an offline reset waits for their login", () -> selected(MC) != null && selected(MC).pending().stream().anyMatch(line -> line.startsWith("Reset Quake skill tree")));
+        then(() -> click(MC, MC.player.getName().getString())); pause(8);
+        test("ADMIN_TREE", "live status shows the tree before the reset", () -> mine(MC) != null && !mine(MC).trees().isEmpty() && mine(MC).trees().getFirst().learned().size() == 4 && mine(MC).trees().getFirst().role().equals("Support"));
+        press("Reset tree…");
+        test("ADMIN_TREE", "it asks before anything is sent", () -> reveal(MC, "Confirm reset"));
+        photo("offline-4-tree-asks");
+        press("Confirm reset"); fresh();
+        test("ADMIN_TREE", "refunded, class kept, every point free", () -> { var tree = mine(MC).trees().getFirst(); return tree.learned().isEmpty() && tree.spent() == 0 && tree.role().equals("Support") && tree.free() == tree.earned(); });
+        then(() -> clear(MC, "Find a player")); pause(6);
+    }
+
+    /** Who gets which new power: set and marked for people who aren't there, moved, cleared; refused once theirs has woken. */
+    private static void powers() {
+        server(p -> {
+            CrossedPreviewLink.crossed(p.getServer(), away("Claire_B"), "Claire_B", ModAbilities.CRYOKINESIS_ID);
+            CrossedPreviewLink.crossed(p.getServer(), away("Hiro_N"), "Hiro_N", ModAbilities.TIME_MANIPULATION_ID);
+            CrossedPreviewLink.crossed(p.getServer(), p.getUUID(), p.getGameProfile().getName(), ModAbilities.QUAKE_ID);
+            p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH));
+            EveryPowerDrill.command(p, "heroesevolved power replace " + p.getGameProfile().getName() + " overgrowth");
+        });
+        pause(5);
+        open(() -> AdminScreen.showPlace(AdminLayout.CHOICES));
+        press("○ Claire_B"); press("Redshift"); press("Priority");
+        then(() -> newPower(MC, "Claire_B", "redshift", true, "set and marked for somebody who isn't there"));
+        photo("powers-1-set");
+        press("○ Hiro_N"); press("Redshift");
+        then(() -> { newPower(MC, "Hiro_N", "redshift", false, "moved to them"); newPower(MC, "Claire_B", "", true, "and away from the one who had it"); });
+        photo("powers-2-moved");
+        press("Clear");
+        then(() -> newPower(MC, "Hiro_N", "", false, "cleared"));
+        // The same buttons on the Player page.
+        press("○ Mohinder_S");
+        turn(() -> AdminScreen.showPart(Side.NEW, Part.POWER));
+        press("Priority"); press("Sunborn");
+        then(() -> newPower(MC, "Mohinder_S", "sunborn", true, "set for somebody who hasn't crossed, on the Player page"));
+        photo("powers-3-player-page");
+        then(() -> click(MC, MC.player.getGameProfile().getName())); pause(8);
+        press("Aurora");
+        then(() -> newPower(MC, MC.player.getGameProfile().getName(), "", false, "refused: theirs has woken"));
+        sure("Clear all");
+        then(() -> { newPower(MC, "Claire_B", "", false, "all cleared"); newPower(MC, "Mohinder_S", "", false, "all cleared"); });
+    }
+
+    // ------------------------------------------------------------------
+    // Running it
+    // ------------------------------------------------------------------
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post e) {
         if (!Boolean.getBoolean("heroes.preview.admin")) return;
@@ -59,6 +455,7 @@ public final class AdminPreview {
         ticks++;
         if (!started && ticks > 40 && mc.screen != null && mc.getOverlay() == null) {
             started = true;
+            script();
             mc.options.pauseOnLostFocus = false;
             mc.options.guiScale().set(2);
             mc.resizeDisplay();
@@ -66,9 +463,10 @@ public final class AdminPreview {
             var rules = new GameRules();
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+            // (With structures: the new world's first town is one.)
             mc.createWorldOpenFlows().createFreshLevel("Admin-" + System.currentTimeMillis(),
                     new LevelSettings("Admin preview", GameType.SURVIVAL, false, Difficulty.NORMAL, true, rules, WorldDataConfiguration.DEFAULT),
-                    new WorldOptions(91L, false, false),
+                    new WorldOptions(20261222L, true, false),
                     access -> access.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
         }
         if (mc.player == null || mc.level == null) return;
@@ -78,385 +476,21 @@ public final class AdminPreview {
             for (var child : screen.children())
                 if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget) widget.setTooltip(null);
         org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 4, 4);
-        switch (++worldTicks) {
-            case 130 -> onServer(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
-            case 150 -> onServer(mc, p -> {
-                com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
-                var world = p.getServer().overworld();
-                for (int cx = 92; cx <= 95; cx++) for (int cz = -2; cz <= 1; cz++) world.setChunkForced(cx, cz, true);
-                p.teleportTo(world, 1500.5, -60, -8.5, 0, 10);
-                p.serverLevel().setDayTime(6000);
-                p.setData(ModDataAttachments.POWER_INTRO_HISTORY, PowerIntroHistory.empty().with(ModAbilities.SUPERSPEED_ID));
-                p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty()
-                        .assignDormant(ModAbilities.SUPERSPEED_ID).unlock(ModAbilities.SUPERSPEED_ID));
-                PlayerProgressionService.setLevel(p, 4);
-                p.teleportTo(p.serverLevel(), 1500.5, -60, -8.5, 0, 10);
-                System.out.println("ADMIN_STAGE dimension=" + p.level().dimension().location() + " underfoot=" + p.level().getBlockState(p.blockPosition().below()));
-                // A bell and a few villagers, for the village events.
-                p.serverLevel().setBlockAndUpdate(new BlockPos(1500, -60, 0), Blocks.BELL.defaultBlockState()
-                        .setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR));
-                for (int i = 0; i < 4; i++) {
-                    var v = EntityType.VILLAGER.create(p.serverLevel());
-                    v.moveTo(1500.5 + (i - 1.5) * 3, -60, 3.5, 180, 0);
-                    p.serverLevel().addFreshEntity(v);
+        if (++worldTicks < 130) return;
+        while (index < SCRIPT.size()) {
+            Object step = SCRIPT.get(index);
+            if (step instanceof Integer ticks) {
+                if (++waiting < ticks) return;
+            } else if (step instanceof Until until) {
+                if (!until.done().getAsBoolean()) {
+                    if (++waiting < 2400) return;
+                    PreviewQuiet.report("ADMIN_WAIT FAIL: waited two minutes for " + until.what());
                 }
-            });
-            case 165 -> act(mc, AdminActionPayload.Action.TOGGLE_GOD_MODE, 0);
-            case 170 -> { AdminScreen.showPlayer(); onServer(mc, AdminService::open); }
-            case 185 -> shot("1-player");
-            case 186 -> scrollBottom(mc);
-            case 187 -> shot("12-player-tools");
-            case 188 -> { if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100); }
-            case 190 -> { AdminScreen.showWorld(); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 198 -> shot("2-world");
-            case 205 -> { AdminScreen.showEvent("meltdown"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 215 -> click(mc, "60 seconds");
-            case 245 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
-            case 255 -> { check(mc, "meltdown", true); shot("3-world-meltdown"); }
-            case 258 -> { AdminScreen.showIncidents(); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 259 -> shot("5-incidents");
-            case 260 -> act(mc, AdminActionPayload.Action.MELTDOWN_CANCEL, 0);
-            case 266 -> act(mc, AdminActionPayload.Action.GIVE_RADIO, 0);
-            case 270 -> { AdminScreen.showEvent("overload"); act(mc, AdminActionPayload.Action.STOP_ECLIPSE, 0); }
-            case 275 -> click(mc, "Blizzard");
-            case 290 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
-            case 300 -> { check(mc, "overload", true); shot("4-overload"); }
-            case 305 -> onServer(mc, p -> System.out.println("ADMIN_RADIO " + p.getInventory().items.stream()
-                    .filter(s -> !s.isEmpty()).map(s -> s.getItem() + " " + s.getComponents()).toList()));
-            case 310 -> click(mc, "Cancel event");
-            case 325 -> { AdminScreen.showDebug(); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 335 -> { check(mc, "overload", false); shot("6-debug"); }
-            case 340 -> scrollBottom(mc);
-            case 345 -> shot("7-debug-tools");
-            case 350 -> click(mc, "Cancel all events");
-            case 355 -> { if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100); }
-            case 356 -> click(mc, "Replay tips");
-            case 360 -> click(mc, "Give civilian journal");
-            case 366 -> onServer(mc, p -> {
-                var data = p.getData(ModDataAttachments.GUIDANCE);
-                boolean book = p.getInventory().items.stream().anyMatch(s -> s.is(net.minecraft.world.item.Items.WRITABLE_BOOK)
-                        && s.get(net.minecraft.core.component.DataComponents.WRITABLE_BOOK_CONTENT) != null);
-                PreviewQuiet.report("ADMIN_GUIDANCE " + (data.enabled() && data.seen() == 0 && book ? "PASS" : "FAIL") + ": reset receipts and actual journal delivery");
-            });
-            case 370 -> { AdminScreen.showStory(); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 380 -> shot("8-story");
-            case 390 -> { AdminScreen.showPlayer(); mc.options.guiScale().set(3); mc.resizeDisplay(); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 400 -> shot("9-compact-player");
-            case 405 -> { AdminScreen.showEvent("company"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 415 -> shot("10-compact-events");
-            case 420 -> scrollBottom(mc);
-            case 425 -> shot("11-compact-controls");
-            case 430 -> { AdminScreen.showCommands(); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 440 -> {
-                var commands = com.jayptucker.heroesevolved.network.ClientAdminState.get().commands();
-                PreviewQuiet.report("ADMIN_COMMANDS " + (commands.stream().anyMatch(c -> c.startsWith("/heroesevolved village project"))
-                        && commands.stream().anyMatch(c -> c.startsWith("/heroesevolved mimic gift")) ? "PASS" : "FAIL") + ": live registered commands " + commands.size());
-                shot("13-compact-commands");
+            } else {
+                try { ((Runnable) step).run(); }
+                catch (RuntimeException error) { error.printStackTrace(); PreviewQuiet.report("ADMIN_STEP FAIL: " + error); }
             }
-            case 445 -> {
-                if (mc.screen instanceof AdminScreen s) {
-                    var search = s.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.EditBox box
-                            && box.getMessage().getString().equals("Filter mod commands")).findFirst().orElse(null);
-                    s.setFocused(search);
-                    for (char letter : "trace".toCharArray()) s.charTyped(letter, 0);
-                }
-            }
-            case 450 -> {
-                if (mc.screen instanceof AdminScreen s) {
-                    long visible = s.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().startsWith("/heroesevolved trace ")).count();
-                    PreviewQuiet.report("ADMIN_COMMAND_FILTER " + (visible == 2 ? "PASS" : "FAIL") + ": " + visible + " trace commands after typing");
-                }
-                shot("14-compact-command-search");
-            }
-            case 455 -> { mc.options.guiScale().set(2); mc.resizeDisplay(); }
-            case 460 -> shot("15-command-search");
-            case 465 -> click(mc, "/heroesevolved trace list");
-            case 470 -> {
-                boolean editor = mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen
-                        && mc.screen.children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.EditBox box
-                        && box.getValue().equals("/heroesevolved trace list"));
-                PreviewQuiet.report("ADMIN_COMMAND_TEMPLATE " + (editor ? "PASS" : "FAIL") + ": opened in chat without submitting");
-                shot("16-command-template");
-            }
-            // The Time field settings row: as it comes, a size larger and catching PvP only, then reset.
-            case 475 -> { mc.setScreen(null); AdminScreen.showEvent(com.jayptucker.heroesevolved.admin.AdminEvents.SETTINGS);
-                onServer(mc, p -> { com.jayptucker.heroesevolved.time.TimeFieldSettings.defaults(); AdminService.open(p); }); }
-            case 490 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SETTINGS, false); shot("17-time-settings"); }
-            case 495 -> click(mc, "Fields: 128 > 160");
-            case 505 -> click(mc, "Catches: Everyone > PvP only");
-            case 515 -> {
-                check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SETTINGS, true);
-                boolean shown = com.jayptucker.heroesevolved.network.ClientAdminState.get().events().stream().anyMatch(row ->
-                        row.id().equals(com.jayptucker.heroesevolved.admin.AdminEvents.SETTINGS) && row.starts().contains("Fields: 160 > 192")
-                                && row.starts().contains("Catches: PvP only > No players"));
-                boolean saved = com.jayptucker.heroesevolved.time.TimeFlow.radius() == 160;
-                PreviewQuiet.report("ADMIN_SETTINGS " + (shown && saved ? "PASS" : "FAIL") + ": the row shows 160 and PvP only, the server reads " + com.jayptucker.heroesevolved.time.TimeFlow.radius());
-                shot("18-time-settings-changed");
-            }
-            case 520 -> click(mc, "Reset to defaults");
-            case 530 -> {
-                check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SETTINGS, false);
-                PreviewQuiet.report("ADMIN_SETTINGS " + (com.jayptucker.heroesevolved.time.TimeFlow.radius() == 128 ? "PASS" : "FAIL") + ": reset to 128");
-            }
-            // An offline player: found by typing in the search, edited, the edits shown waiting, one cancelled.
-            case 535 -> { mc.setScreen(null); onServer(mc, AdminPreview::saveAwayPlayer); }
-            case 545 -> { AdminScreen.showPlayer(); onServer(mc, AdminService::open); }
-            case 555 -> type(mc, "Find a player", "away");
-            case 565 -> click(mc, "○ Away_Hero");
-            case 575 -> {
-                var away = selected(mc);
-                PreviewQuiet.report("ADMIN_OFFLINE " + (away != null && !away.online() && away.level() == 7 && away.powerId().endsWith("quake")
-                        ? "PASS" : "FAIL") + ": found by search, read from the saved file: " + away);
-                shot("19-offline-selected");
-            }
-            case 580 -> click(mc, "15");
-            case 585 -> click(mc, "+1,000");
-            case 590 -> click(mc, "Defense");
-            case 595 -> click(mc, "Take 1 point");
-            case 605 -> { if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100); }
-            case 610 -> {
-                var away = selected(mc);
-                boolean travel = mc.screen instanceof AdminScreen s && s.children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.Button b
-                        && b.getMessage().getString().equals("Go to player") && b.active);
-                PreviewQuiet.report("ADMIN_OFFLINE " + (away != null && away.pending().size() == 4 && !travel ? "PASS" : "FAIL")
-                        + ": four edits wait (one takes a skill point), travel offered=" + travel + " (" + (away == null ? "-" : away.pending()) + ")");
-                shot("20-offline-pending");
-            }
-            case 615 -> click(mc, "Cancel");
-            case 625 -> {
-                var away = selected(mc);
-                onServer(mc, p -> PreviewQuiet.report("ADMIN_OFFLINE " + (com.jayptucker.heroesevolved.admin.OfflineEdits.get(p.getServer())
-                        .pending(away == null ? p.getUUID() : away.id()).size() == 3 ? "PASS" : "FAIL") + ": one cancelled from the menu, three wait"));
-                shot("21-offline-cancelled");
-            }
-            case 630 -> { mc.options.guiScale().set(3); mc.resizeDisplay(); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 640 -> shot("22-compact-offline");
-            // The skill tree reset: the operator's own Superspeed tree (online) and Away_Hero's (offline, waits).
-            case 645 -> {
-                mc.options.guiScale().set(2); mc.resizeDisplay();
-                onServer(mc, p -> {
-                    PlayerProgressionService.setPowerLevel(p, 10);
-                    String power = ModAbilities.SUPERSPEED_ID.getPath();
-                    var support = com.jayptucker.heroesevolved.skills.SkillCatalog.styles(power).stream().filter(n -> n.role().equals("support")).findFirst().orElseThrow();
-                    boolean bought = com.jayptucker.heroesevolved.skills.SkillTreeService.purchase(p, support.id());
-                    int learned = 0;
-                    for (var node : com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(power))
-                        if (learned < 4 && com.jayptucker.heroesevolved.skills.SkillTreeService.purchase(p, node.id())) learned++;
-                    bought &= learned == 4;
-                    com.jayptucker.heroesevolved.skills.SkillTreeService.sync(p);
-                    PreviewQuiet.report("ADMIN_TREE " + (bought ? "PASS" : "FAIL") + ": a class and four Superspeed skills learned to reset");
-                    AdminService.open(p);
-                });
-            }
-            case 655 -> click(mc, mc.player.getName().getString());
-            case 665 -> click(mc, "Reset tree…");
-            case 670 -> {
-                var me = mine(mc);
-                var tree = me == null || me.trees().isEmpty() ? null : me.trees().getFirst();
-                PreviewQuiet.report("ADMIN_TREE " + (tree != null && tree.learned().size() == 4 && tree.spent() > 0 && tree.role().equals("Support") ? "PASS" : "FAIL")
-                        + ": live status shows the tree before the reset: " + tree);
-                boolean confirm = reveal(mc, "Confirm reset");
-                PreviewQuiet.report("ADMIN_TREE " + (confirm ? "PASS" : "FAIL") + ": the reset asks to confirm before anything is sent");
-                shot("23-reset-confirm");
-            }
-            case 675 -> click(mc, "Confirm reset");
-            case 685 -> {
-                var me = mine(mc);
-                var tree = me == null || me.trees().isEmpty() ? null : me.trees().getFirst();
-                PreviewQuiet.report("ADMIN_TREE " + (tree != null && tree.learned().isEmpty() && tree.spent() == 0 && tree.role().equals("Support")
-                        && tree.free() == tree.earned() ? "PASS" : "FAIL") + ": refunded, class kept, every earned point free: " + tree);
-                shot("24-reset-done");
-            }
-            case 690 -> click(mc, "○ Away_Hero +3");
-            case 700 -> click(mc, "Class: keep");
-            case 705 -> click(mc, "Reset tree…");
-            case 710 -> shot("25-offline-reset-confirm");
-            case 715 -> click(mc, "Confirm reset");
-            case 725 -> {
-                var away = selected(mc);
-                boolean waits = away != null && away.pending().stream().anyMatch(line -> line.startsWith("Reset Quake skill tree and class"));
-                PreviewQuiet.report("ADMIN_TREE " + (waits ? "PASS" : "FAIL") + ": the offline reset waits for their login: " + (away == null ? "-" : away.pending()));
-                if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100);
-            }
-            case 728 -> shot("26-offline-reset-waiting");
-            case 735 -> onServer(mc, p -> {
-                // A village with two bells eight blocks apart, made into two towns the way versions before 1.2 did.
-                var level = p.serverLevel();
-                for (BlockPos bell : new BlockPos[]{new BlockPos(1540, -60, 0), new BlockPos(1548, -60, 0)}) {
-                    level.setBlockAndUpdate(bell, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR));
-                    com.jayptucker.heroesevolved.village.VillageMemory.rememberApart(level, bell);
-                }
-            });
-            case 740 -> { AdminScreen.showEvent(com.jayptucker.heroesevolved.admin.AdminEvents.TOWNS); onServer(mc, AdminService::open); }
-            case 755 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.TOWNS, true); shot("27-duplicate-towns"); }
-            case 760 -> click(mc, "Merge now");
-            case 775 -> { onServer(mc, AdminService::open); }
-            case 790 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.TOWNS, false); shot("28-towns-merged"); }
-            // The Discord link with no token: NOT CONNECTED, where the token goes, its buttons off.
-            case 800 -> { AdminScreen.showEvent(com.jayptucker.heroesevolved.admin.AdminEvents.DISCORD); onServer(mc, AdminService::open); }
-            case 815 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.DISCORD, false); shot("29-discord-link"); }
-            // The Players page's objectives (December 2026): pick one, Complete, and it shows as done in the live status.
-            case 825 -> { AdminScreen.showPlayer(); onServer(mc, AdminService::open); }
-            case 835 -> click(mc, mc.player.getName().getString());
-            case 845 -> {
-                var me = mine(mc);
-                objectivesBefore = me == null ? -1 : me.objectives().size();
-                boolean shown = reveal(mc, "Complete") && reveal(mc, "Complete all");
-                PreviewQuiet.report("ADMIN_OBJECTIVES " + (shown && objectivesBefore >= 0 ? "PASS" : "FAIL")
-                        + ": the Players page offers Complete and Complete all (" + objectivesBefore + " done)");
-                shot("30-objectives");
-            }
-            case 850 -> click(mc, "Complete");
-            case 870 -> {
-                var me = mine(mc);
-                int after = me == null ? -1 : me.objectives().size();
-                PreviewQuiet.report("ADMIN_OBJECTIVES " + (after == objectivesBefore + 1 ? "PASS" : "FAIL")
-                        + ": Complete marks one objective done in the live status (" + objectivesBefore + " -> " + after + ")");
-                reveal(mc, "Complete all");
-                shot("31-objective-completed");
-            }
-            // The solar flare's row: started and cleared from its buttons, the live status following.
-            case 875 -> { mc.setScreen(null); AdminScreen.showStory("flare"); onServer(mc, AdminService::open); }
-            case 890 -> { check(mc, "flare", false); shot("32-flare-row"); }
-            case 895 -> click(mc, "Start the countdown");
-            case 905 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
-            case 915 -> {
-                check(mc, "flare", true);
-                onServer(mc, p -> PreviewQuiet.report("ADMIN_FLARE " + (com.jayptucker.heroesevolved.flare.SolarFlare.begun(p.getServer()) ? "PASS" : "FAIL")
-                        + ": Start the countdown began it on the server: " + com.jayptucker.heroesevolved.flare.SolarFlare.status(p.getServer())));
-                shot("33-flare-started");
-            }
-            case 920 -> click(mc, "Clear the flare");
-            case 930 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
-            case 940 -> check(mc, "flare", false);
-            // Claire's row: her call put on air from its button, then reset.
-            case 945 -> { AdminScreen.showStory("claire"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 955 -> { check(mc, "claire", false); shot("34-claire-row"); }
-            case 960 -> click(mc, "Call now");
-            case 970 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
-            case 980 -> { check(mc, "claire", true); shot("35-claire-calling"); }
-            case 985 -> click(mc, "Reset Claire");
-            case 995 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
-            case 1005 -> check(mc, "claire", false);
-            // The switches of the old world's events: the new world's row, the old world's, one switched off and put back.
-            case 1010 -> { AdminScreen.showEvent("events_new"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 1018 -> { check(mc, "events_new", false); shot("36-events-new-world"); }
-            case 1020 -> { AdminScreen.showEvent("events_old"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 1028 -> { check(mc, "events_old", false); shot("37-events-old-world"); }
-            case 1030 -> click(mc, "The Company: on > off");
-            case 1040 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
-            case 1050 -> { check(mc, "events_old", true); scrollBottom(mc); }
-            case 1053 -> shot("38-events-company-off");
-            case 1056 -> {
-                AdminScreen.showEvent("company");
-                if (mc.screen instanceof AdminScreen s) { s.onStateUpdated(); s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100); }
-            }
-            case 1062 -> shot("39-company-switched-off");
-            case 1064 -> { AdminScreen.showEvent("events_old"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 1068 -> click(mc, "Reset to defaults");
-            case 1078 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
-            case 1088 -> check(mc, "events_old", false);
-            // The cutscenes: played from its button on the operator themself (the console gets out of its way), then stopped.
-            case 1100 -> { AdminScreen.showStory(com.jayptucker.heroesevolved.admin.AdminEvents.SHOW); onServer(mc, AdminService::open); }
-            case 1115 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SHOW, false); shot("40-cutscenes"); }
-            case 1120 -> click(mc, "Adrift in space");
-            case 1245 -> {
-                boolean on = com.jayptucker.heroesevolved.client.hole.DriftFilm.playing();
-                PreviewQuiet.report("ADMIN_CUTSCENE " + (on && mc.screen == null ? "PASS" : "FAIL") + ": Adrift in space plays (" + on + ") with nothing over it: "
-                        + (mc.screen == null ? "no screen" : mc.screen.getClass().getSimpleName()));
-                onServer(mc, AdminService::open);
-            }
-            case 1260 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SHOW, true); shot("41-cutscene-playing"); }
-            case 1265 -> click(mc, "Cancel event");
-            case 1280 -> {
-                PreviewQuiet.report("ADMIN_CUTSCENE " + (com.jayptucker.heroesevolved.client.hole.DriftFilm.playing() ? "FAIL" : "PASS") + ": Cancel stops it");
-                mc.setScreen(null);
-                AdminScreen.showEvent(com.jayptucker.heroesevolved.admin.AdminEvents.CUTSCENES);
-                onServer(mc, AdminService::open);
-            }
-            // Each one's switch.
-            case 1295 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.CUTSCENES, false); click(mc, "Claire taken: on"); }
-            case 1310 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.CUTSCENES, true); shot("42-cutscene-switches"); }
-            case 1315 -> click(mc, "Reset to defaults");
-            case 1330 -> check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.CUTSCENES, false);
-            // The new world's row, and who carries the shards of Hiro's sword.
-            case 1340 -> { AdminScreen.showStory("newworld"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 1350 -> shot("43-new-world-row");
-            case 1352 -> scrollBottom(mc);
-            case 1357 -> shot("44-new-world-row-end");
-            case 1360 -> click(mc, "Selected carries the sword's shards");
-            case 1370 -> { onServer(mc, p -> PreviewQuiet.report("ADMIN_BEARER " + (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) ? "PASS" : "FAIL") + ": the selected player carries the shards")); act(mc, AdminActionPayload.Action.REFRESH, 0); }
-            case 1380 -> shot("45-bearer-set");
-            case 1385 -> click(mc, "Nobody carries the shards");
-            case 1395 -> onServer(mc, p -> PreviewQuiet.report("ADMIN_BEARER " + (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) ? "FAIL" : "PASS") + ": nobody does again"));
-            // Overgrowth's gardens: three sprouts, ripened from the row, then withered.
-            // Entropy's row: grey arms, a foe gone old in all four places, and all of it put back.
-            case 1403 -> {
-                onServer(mc, p -> {
-                    p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY)
-                            .unlock(com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY));
-                    var foe = net.minecraft.world.entity.EntityType.ZOMBIE.create(p.serverLevel());
-                    foe.setNoAi(true); foe.setInvulnerable(true); foe.setPersistenceRequired(); foe.moveTo(p.getX() + 4, p.getY(), p.getZ(), 90, 0);
-                    p.serverLevel().addFreshEntity(foe);
-                });
-                AdminScreen.showEvent("entropy"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated();
-            }
-            case 1410 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
-            case 1420 -> { check(mc, "entropy", false); shot("46-entropy-row"); }
-            case 1424 -> click(mc, "Fill selected's arms");
-            case 1434 -> click(mc, "Age every foe within 10 blocks of selected");
-            case 1444 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
-            case 1454 -> { check(mc, "entropy", true); shot("47-entropy-aged"); }
-            case 1458 -> click(mc, "Cancel event");
-            case 1468 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
-            case 1478 -> { check(mc, "entropy", false); shot("48-entropy-put-back"); }
-            case 1485 -> onServer(mc, p -> {
-                p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
-                        p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY).with(com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH));
-                EveryPowerDrill.command(p, "heroesevolved power replace " + p.getGameProfile().getName() + " overgrowth");
-                com.jayptucker.heroesevolved.overgrowth.OvergrowthPreviewLink.burrs(p, p.position().add(3, .1, 0), 3, 1.5);
-            });
-            case 1515 -> { act(mc, AdminActionPayload.Action.REFRESH, 0); AdminScreen.showEvent("garden"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 1525 -> { shot("49-garden-row"); click(mc, "Ripen selected's plants"); }
-            case 1540 -> { onServer(mc, p -> PreviewQuiet.report("ADMIN_GARDEN " + (com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(p.getServer()).contains("(3 ripe)") ? "PASS" : "FAIL") + ": the row ripens a garden")); act(mc, AdminActionPayload.Action.REFRESH, 0); }
-            case 1550 -> { shot("50-garden-ripe"); click(mc, "Clear selected's plants"); }
-            case 1565 -> onServer(mc, p -> PreviewQuiet.report("ADMIN_GARDEN " + (com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(p.getServer()).contains("0 plants") ? "PASS" : "FAIL") + ": and clears it"));
-            // Who gets which new power: set and marked for people who aren't there, moved, cleared; refused once theirs has woken.
-            case 1575 -> { onServer(mc, p -> {
-                var server = p.getServer();
-                com.jayptucker.heroesevolved.newworld.CrossedPreviewLink.crossed(server, away("Claire_B"), "Claire_B", ModAbilities.CRYOKINESIS_ID);
-                com.jayptucker.heroesevolved.newworld.CrossedPreviewLink.crossed(server, away("Hiro_N"), "Hiro_N", ModAbilities.TIME_MANIPULATION_ID);
-                com.jayptucker.heroesevolved.newworld.CrossedPreviewLink.crossed(server, p.getUUID(), p.getGameProfile().getName(), ModAbilities.QUAKE_ID);
-            }); AdminScreen.showPlayer(); act(mc, AdminActionPayload.Action.REFRESH, 0); }
-            case 1580 -> clear(mc, "Find a player");
-            case 1590 -> { scrollTop(mc); click(mc, "○ Claire_B"); }
-            case 1595 -> { scrollTop(mc); reveal(mc, "Clear all"); }
-            case 1600 -> shot("51-new-power-players-page");
-            case 1605 -> click(mc, "Redshift");
-            case 1615 -> click(mc, "Priority");
-            case 1625 -> { newPower(mc, "Claire_B", "redshift", true, "set and marked for somebody who isn't there"); shot("52-new-power-set-offline"); }
-            case 1630 -> { AdminScreen.showStory("newpowers"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); scrollTop(mc); }
-            case 1635 -> { click(mc, "○ Hiro_N"); scrollTop(mc); }
-            case 1645 -> shot("53-new-power-story-page");
-            case 1650 -> { reveal(mc, "Clear all"); click(mc, "Redshift"); }
-            case 1660 -> { newPower(mc, "Hiro_N", "redshift", false, "moved to them"); newPower(mc, "Claire_B", "", true, "and away from the one who had it"); shot("54-new-power-moved"); }
-            case 1665 -> click(mc, "Clear");
-            case 1675 -> { newPower(mc, "Hiro_N", "", false, "cleared"); click(mc, "○ Mohinder_S"); }
-            case 1685 -> click(mc, "Priority");
-            case 1695 -> { newPower(mc, "Mohinder_S", "", true, "a second priority player"); click(mc, "Sunborn"); }
-            case 1705 -> { newPower(mc, "Mohinder_S", "sunborn", true, "set for somebody who hasn't crossed"); click(mc, mc.player.getGameProfile().getName()); }
-            case 1715 -> { scrollTop(mc); reveal(mc, "Clear all"); click(mc, "Aurora"); }
-            case 1725 -> { newPower(mc, mc.player.getGameProfile().getName(), "", false, "refused: theirs has woken"); shot("55-new-power-refused"); }
-            case 1730 -> scrollBottom(mc);
-            case 1735 -> shot("56-new-power-everyone");
-            case 1740 -> { scrollTop(mc); click(mc, "Clear all"); }
-            case 1750 -> { newPower(mc, "Claire_B", "", false, "all cleared"); newPower(mc, "Mohinder_S", "", false, "all cleared"); scrollTop(mc); }
-            case 1755 -> shot("57-new-power-cleared");
-            // The same section where the menu is small.
-            case 1760 -> { mc.options.guiScale().set(3); mc.resizeDisplay(); AdminScreen.showPlayer(); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); scrollTop(mc); reveal(mc, "Clear all"); }
-            case 1770 -> shot("58-new-power-compact");
-            case 1780 -> PreviewQuiet.quit();
-            default -> { }
+            index++; waiting = 0;
         }
     }
 
@@ -532,19 +566,20 @@ public final class AdminPreview {
         if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100);
     }
 
-    private static void scrollBottom(Minecraft mc) {
-        if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, -100);
-    }
+    private static void click(Minecraft mc, String label) { clickNth(mc, label, 0); }
 
-    private static void click(Minecraft mc, String label) {
+    /** Presses the {@code nth} button called that among those in view, scrolling down from the top of the page until there is one. */
+    private static void clickNth(Minecraft mc, String label, int nth) {
         if (!(mc.screen instanceof AdminScreen s)) { PreviewQuiet.report("ADMIN_INPUT FAIL: screen closed for " + label); return; }
-        for (int attempt = 0; attempt < 40; attempt++) {
-            for (var child : s.children()) if (child instanceof net.minecraft.client.gui.components.Button b
-                    && b.getMessage().getString().equals(label) && b.active) {
-                s.mouseClicked(b.getX() + b.getWidth() / 2.0, b.getY() + 10, 0);
+        for (int attempt = 0; attempt < 90; attempt++) {
+            var alike = s.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button b && b.active
+                    && (b.getMessage().getString().equals(label) || b.getMessage().getString().endsWith(" " + label) && b.getMessage().getString().matches("[✓●○▶] (\\d+\\. )?.*") && label.length() > 8)).toList();
+            if (alike.size() > nth) {
+                var b = (net.minecraft.client.gui.components.Button) alike.get(nth);
+                s.mouseClicked(b.getX() + b.getWidth() / 2.0, b.getY() + 8, 0);
                 PreviewQuiet.report("ADMIN_INPUT PASS: " + label); return;
             }
-            s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, -1);
+            if (attempt == 0) scrollTop(mc); else s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, -2);
         }
         PreviewQuiet.report("ADMIN_INPUT FAIL: missing button " + label);
     }
@@ -552,10 +587,9 @@ public final class AdminPreview {
     /** Scrolls the page until a button shows, without clicking it. */
     private static boolean reveal(Minecraft mc, String label) {
         if (!(mc.screen instanceof AdminScreen s)) return false;
-        for (int attempt = 0; attempt < 40; attempt++) {
-            if (s.children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.Button b
-                    && b.getMessage().getString().equals(label))) return true;
-            s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, -1);
+        for (int attempt = 0; attempt < 90; attempt++) {
+            if (has(label)) return true;
+            if (attempt == 0) scrollTop(mc); else s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, -2);
         }
         return false;
     }
