@@ -158,8 +158,8 @@ background". Everything after the strike waits `VolumeGeometry.TITLE` longer (`F
 - **The struck sun stays.** One question says what the sky shows, `FlareClient.shown`: the film's, a flare that is on, or in
   the new world `FlareGeometry.WAITING`, always (the user, December 22, 2026: "The sun needs to be eclipsed upon waking up in
   2.0 - its just the countdown doesnt start yet. I noticed when we were waking up from the crater that the sun was normal").
-  Its light only: the storm and the heat still ask for a countdown. The scar (`FlareClient.scarred`) is drawn on it, before
-  the readings are found too, and grows as the countdown runs. Only turning the flare calms it: the server then says
+  Its light only: the storm and the heat still ask for a countdown. Its wound (`FlareClient.scarred`, `render/StruckSun`) is on it
+  before the readings are found too, and its cracks spread as the countdown runs. Only turning the flare calms it: the server then says
   `FlarePayload.Sun.TURNED`, because without it no flare looks the same as a flare nobody has found yet.
 - **A showing digs a real crater and puts it back block for block** (`ShownCrater`), quietly: no drops, no neighbours told.
 

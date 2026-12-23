@@ -52,8 +52,8 @@ public final class SunPreview {
     /** Only the shots whose names hold one of these, while its drawing is being worked on: {@code -Psun=02,10}. */
     private static final List<String> ONLY = List.of(System.getProperty("heroes.preview.sun.only", "").split(","));
     private static final List<Shot> SHOTS = ALL.stream().filter(s -> ONLY.stream().anyMatch(s.name()::contains)).toList();
-    /** Ticks each shot has, and the one it is taken on. */
-    private static final int EACH = 26, TAKEN = 20;
+    /** Ticks each shot has, and the one it is taken on: a slow machine runs ten ticks between two frames, and photographed the next shot. */
+    private static final int EACH = 32, TAKEN = 20;
     /** {@code from}: the tick this client stood in the new world with its land in sight; the shots count from there. */
     private static int ticks, world, from = -1, shot = -1;
     private static boolean started;

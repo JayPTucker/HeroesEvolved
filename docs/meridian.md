@@ -57,7 +57,7 @@ The sky has been wrong since the first of you fell out of it, long before anybod
 | | |
 | --- | --- |
 | **By night** | Auroras, where there were never any |
-| **By day** | The sun hangs struck, a scar across it and the wave of light spreading from it, from the moment you wake. The scar opens as the countdown runs |
+| **By day** | The sun hangs struck, a corner of it blown out and the wave of light spreading from it, from the moment you wake. Cracks spread from the hole across its whole face as the countdown runs |
 | **The radio** | Bursts of static, which the news calls harmless |
 | **Anything electric** | Machines that run on power, Create's gears, redstone and lamps falter now and then: a flicker, a dip, or a few seconds of nothing. They wake up as they were, and nothing is drained or broken. The nearer the flare, the more often |
 
