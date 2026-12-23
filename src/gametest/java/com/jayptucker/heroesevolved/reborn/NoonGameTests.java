@@ -90,6 +90,14 @@ public final class NoonGameTests {
         // Two of those who aren't being carried or dragged are never one inside the other.
         for (int t = 0; t <= DOOR_END; t += 2) for (int a = 0; a < 11; a++) for (int b = a + 1; b < 11; b++)
             h.assertTrue(mark(a, false, t).distanceTo(mark(b, false, t)) > .35, "Parts " + a + " and " + b + " are in the same place at " + t + ": " + mark(a, false, t) + mark(b, false, t));
+        // One of them opens her pod, right in front of it; the others are out of reach of it, and only watch.
+        for (int[] who : new int[][] {{RUNS_IN, SHIELDS, LENDS, REST, REST + 1, REST + 2, REST + 3, REST + 4, REST + 5, REST + 6, REST + 7}, {BOTH, SHIELDS}, {RUNS_IN, SHIELDS, LENDS}}) {
+            h.assertTrue(java.util.Arrays.stream(who).filter(TowerGeometry::opens).count() == 1, "One of them opens it, and no more");
+            for (int part : who) for (int t = HANDS; t <= OPENS - 6; t += 2) {
+                double off = mark(part, who.length == 3, t).subtract(POD.getX() + .5, 0, POD.getZ() + .5).horizontalDistance();
+                h.assertTrue(TowerGeometry.opens(part) ? off < 1.8 : off > 2.4, "Part " + part + " is " + off + " from her pod at " + t);
+            }
+        }
         h.assertTrue(!NoonTower.lamps().isEmpty() && NoonTower.lamps().entrySet().stream().allMatch(e -> e.getValue().equals(drawn.get(e.getKey()))), "Every lamp is where its drawing has it");
         // The next chapter's title has a wall to be on, all of it.
         for (double z = TITLE_AT.z - TITLE_WIDE / 2 + .3; z < TITLE_AT.z + TITLE_WIDE / 2 - .3; z += .5) for (double y = TITLE_AT.y - TITLE_WIDE / 8; y <= TITLE_AT.y + TITLE_WIDE / 8; y += .5)
@@ -120,6 +128,19 @@ public final class NoonGameTests {
         h.assertTrue(t < 1 || !leaf.intersects(body), who + " is in the door, whose edge is at " + edge + ": " + at);
     }
 
+    /** Nothing of the drawing is between two places in it (what stands in the second one is what is being looked at). */
+    private static boolean clearTo(Vec3 from, Vec3 to) {
+        Map<BlockPos, BlockState> drawn = new HashMap<>();
+        Blueprint whole = Blueprint.load(NoonTower.WHOLE);
+        for (Blueprint.Cell c : whole.cells()) drawn.put(c.offset().offset(whole.anchorX, whole.anchorY, whole.anchorZ), NoonTower.state(c));
+        for (int i = 0; i < 400; i++) {
+            Vec3 at = from.lerp(to, i / 400D);
+            BlockPos c = BlockPos.containing(at);
+            BlockState is = c.equals(BlockPos.containing(to)) ? null : drawn.get(c);
+            if (is != null && is.getShape(EmptyBlockGetter.INSTANCE, c).toAabbs().stream().anyMatch(b -> b.move(c).contains(at))) return false;
+        }
+        return true;
+    }
     /** She can reach the button; the door goes across fast, hangs while the runner holds the light, and slams; and once it is hit it only ever gives a little more. */
     @GameTest(template = "rewind_empty", batch = "reborn.noon.marks", timeoutTicks = 100)
     public static void theDoorShootsShutAndHolds(GameTestHelper h) {
@@ -128,8 +149,16 @@ public final class NoonGameTests {
         h.assertTrue(shuts(MOVES) == 0 && shuts(SHUT) == 1 && shuts(SLOW - 3) > .4 && SLOW - MOVES <= 10, "Half the way in half a second: " + shuts(SLOW));
         h.assertTrue(shuts(DIMS) < .9 && shuts(DIMS) - shuts(SLOW + 4) < .25 && SHUT - DIMS <= 8, "It all but stops, and then it doesn't: " + shuts(DIMS));
         for (int t = MOVES; t < SHUT; t++) h.assertTrue(shuts(t + 1) > shuts(t), "It never goes back at " + t);
-        // In, the button, the door; and only then what she has to say (Jay, December 23, 2026).
-        h.assertTrue(BACK_IN < SLAMS && SLAMS - BACK_IN <= 24 && SHUT < SAYS_1 && WINDOW_AT < SAYS_1 && TELLS < DRAGGED, "She doesn't stop to say it first");
+        // Out of the glass, and what that has done, before any of them runs; and nothing is wrong in there until then (Jay, December 23, 2026).
+        h.assertTrue(OPENS < RIGGED && CAUGHT <= RIGGED && RIGGED + 60 < HURRY && RIGGED < NEEDLES && NEEDLES < HURRY && HURRY + 30 < RUNS, "She tells them it is rigged, and that there isn't much time");
+        // The button is at the back of the room, a long way from the door it shuts; and she runs all of it, as fast as anybody runs.
+        h.assertTrue(PUSH.x - ROOM_X0 > 10 && ROOM_X1 - PUSH.x < 3, "She has to go in there to reach it: " + PUSH);
+        for (int t = BACK_IN; t < SLAMS; t++) h.assertTrue(lily(t + 1).distanceTo(lily(t)) < .36, "Nobody runs that fast, at " + t + ": " + lily(t + 1).distanceTo(lily(t)));
+        // From the doorway all of the way there can be seen, and so can she at the end of it, through the last of the gap.
+        for (double y : new double[] {33.6, 34.4}) h.assertTrue(clearTo(new Vec3(12.35, 34.62, 55.46), new Vec3(she.x, y, she.z)), "She is seen in the gap");
+        h.assertTrue(clearTo(new Vec3(14.6, 35.05, 55.15), PUSH), "The button is seen from the door");
+        // In, the button, the door; and only then the rest of what she has to say.
+        h.assertTrue(BACK_IN < SLAMS && SLAMS - BACK_IN <= 60 && MOVES - SLAMS <= 14 && SHUT < SAYS_1 && WINDOW_AT < SAYS_1 && TELLS < DRAGGED, "She doesn't stop to say it first");
         // They shout and the sun is thrown at it before she answers; whoever ran is well out of its way; and it goes nowhere near her window.
         h.assertTrue(SHUT < PLEADS && PLEADS < GATHERS && GATHERS < BLASTS && FADES < WINDOW_AT && WINDOW_AT < SORRY && SORRY + 40 < SAYS_1, "She is asked, and then she is sorry");
         for (int t = BLASTS; t <= FADES; t++) for (boolean alone : new boolean[] {true, false}) {
@@ -152,6 +181,37 @@ public final class NoonGameTests {
         }
         h.assertTrue(Math.abs(mark(RUNS_IN, false, LAST_WORDS).z - 54.5) < .1 && mark(RUNS_IN, false, LAST_WORDS).equals(mark(RUNS_IN, false, DOOR_END)), "Whoever ran is in the middle of them, and stays there");
         h.assertTrue(holds(NEARLY) < .3 && leaks(NEARLY) > .9 && leaks(SPENT) == 0 && heat(DOOR_END) > .3, "It nearly has them; it is spent; and the iron is still hot: " + holds(NEARLY));
+        h.succeed();
+    }
+
+    /**
+     * The lens goes past the title without stopping, and slowly enough to read it; nothing of the tower is in its way up; the sky is
+     * open before anybody falls out of it, and shut before they are down; they come down at forty-five degrees, faster and faster,
+     * the way a house does; and nothing says who it is.
+     */
+    @GameTest(template = "rewind_empty", batch = "reborn.noon.marks", timeoutTicks = 100)
+    public static void somebodyFallsOutOfTheSky(GameTestHelper h) {
+        int read = 0;
+        for (int t = RISES; t < DOOR_END; t++) {
+            double goes = climbs(t + 1) - climbs(t);
+            h.assertTrue(goes > (t > RISES + 20 && t < OVER ? .02 : 0) && goes < .4, "It never stops, and never jumps, at " + t + ": " + goes);
+            if (Math.abs(climbs(t) - TITLE_AT.y) < 1.8) read++;
+        }
+        h.assertTrue(read >= 45 && Math.abs(climbs(LETTERS) - TITLE_AT.y) < .01 && Math.abs(climbs(OVER) - SKY) < .01, "There is time to read it on the way: " + read);
+        Map<BlockPos, BlockState> drawn = new HashMap<>();
+        Blueprint whole = Blueprint.load(NoonTower.WHOLE);
+        for (Blueprint.Cell c : whole.cells()) drawn.put(c.offset().offset(whole.anchorX, whole.anchorY, whole.anchorZ), NoonTower.state(c));
+        for (double x = 4.2; x <= 7; x += .4) for (double y = TITLE_AT.y; y < SKY + 4; y += .5) {
+            BlockState is = drawn.get(BlockPos.containing(x, y, 54.5));
+            h.assertTrue(is == null || is.isAir(), "In the lens's way at " + x + ", " + y + ": " + is);
+        }
+        h.assertTrue(drawn.keySet().stream().filter(b -> !drawn.get(b).isAir()).mapToInt(BlockPos::getY).max().orElse(0) < SKY - 2, "There is nothing but sky over that");
+        h.assertTrue(cracked(CRACKS) == 0 && cracked(WORSE) < .5 && cracked(TEARS) == 1 && torn(TEARS) == 0 && torn(SOMEONE) > .95 && torn(LOST - 20) < .01, "Two cracks, and then it is open: " + torn(SOMEONE));
+        h.assertTrue(down(SOMEONE) == 0 && down(LOST) == 1 && FALLS_FROM < RIFT_UP + RIFT_HALF && FALLS_FROM > RIFT_UP - RIFT_HALF && FALLS_TO < 0, "Out of the middle of it, and down to the land");
+        h.assertTrue(Math.abs((lands(FALLS_TO) - RIFT_ROUND) - (FALLS_FROM - FALLS_TO)) < 1e-3, "As far across as down: forty-five degrees");
+        // Nobody can be sure who it is from there, and nothing the game says of it tells them.
+        for (String says : List.of("subtitles.heroesevolved.reborn_sky_breaks", "subtitles.heroesevolved.reborn_far_strike"))
+            h.assertTrue(!net.minecraft.locale.Language.getInstance().getOrDefault(says).toLowerCase(Locale.ROOT).contains("claire"), "It says who: " + says);
         h.succeed();
     }
 
@@ -378,7 +438,7 @@ public final class NoonGameTests {
                     s.put(0, s.at(10.4, 33, 54.5));
                     return true;
                 },
-                LastRun::past,
+                LastRun::up,
                 () -> {
                     h.assertTrue(!Dampening.dampened(runner), "At the door their powers are still theirs");
                     s.put(0, s.at(16.9, 33, 56.4));

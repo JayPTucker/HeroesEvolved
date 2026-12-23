@@ -45,7 +45,7 @@ import static net.minecraft.util.Mth.TWO_PI;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class BuildArt {
-    private static final float[] FIRE = rgb(0xFF7A2A), HOT = rgb(0xFFE2A8), SMOKE = rgb(0x4A4340), ASH = rgb(0x8A8078), DARK = rgb(0x3A1A10);
+    static final float[] FIRE = rgb(0xFF7A2A), HOT = rgb(0xFFE2A8), SMOKE = rgb(0x4A4340), ASH = rgb(0x8A8078), DARK = rgb(0x3A1A10);
     /** Past this it is drawn nearer and smaller in proportion, inside the far plane. */
     private static final double FAR = 300;
     /** Its blocks are in the air this long after it strikes, and the model stays this long, under the flash. */
@@ -240,21 +240,32 @@ public final class BuildArt {
     /** The fire round it, the smoke and the blocks it leaves behind, and its ring on the ground, filling exactly as it falls. */
     private static void fall(Canvas c, BuildFallPayload f, Model m, float down) {
         Vec3 eye = c.camera();
-        double[] seen = seen(f, down, eye);
-        float k = (float) seen[3], r = m.reach * 1.15F * k, in = smooth(0, .06F, down);
-        Vec3 at = new Vec3(seen[0], seen[1], seen[2]), way = f.land().subtract(f.from()).normalize();
-        int seed = f.id() * 977;
-        float back = .17F;
+        burning(c, new Burning(to -> seen(f, to, eye), f.land().subtract(f.from()).normalize(), m.reach, m.size, .17F, f.id() * 977, .5F, m::chip), down);
+        if (!c.solid()) ring(c, f, down, c.soft());
+    }
+
+    /**
+     * Something on fire on its way down out of the sky: where it is at any part of that way ({x, y, z, scale}) and the way it goes,
+     * how far it reaches from its middle and how big it is in blocks, how much of its way still burns behind it, and how big the blocks are that come off it, and which.
+     */
+    record Burning(it.unimi.dsi.fastutil.floats.Float2ObjectFunction<double[]> was, Vec3 way, float reach, float size, float back, int seed, float piece, java.util.function.IntFunction<BlockState> chips) {}
+
+    /** The fire round it, and the smoke and the blocks it leaves behind, {@code down} (0 to 1) of its way. ({@link SkyRiftArt} has somebody come down like this too.) */
+    static void burning(Canvas c, Burning f, float down) {
+        double[] seen = f.was.get(down);
+        float k = (float) seen[3], r = f.reach * 1.15F * k, in = smooth(0, .06F, down), back = f.back;
+        Vec3 at = new Vec3(seen[0], seen[1], seen[2]), way = f.way;
+        int seed = f.seed;
         if (c.solid()) {
             // Blocks coming off it, each left behind and burning out.
             for (int i = 0; i < (few() ? 14 : 44); i++) {
                 float life = .1F + .1F * hash(seed, i), age = ((down / life + hash(seed, i + 100)) % 1), off = down - age * life;
                 if (off <= .01F) continue;
-                double[] was = seen(f, off, eye);
-                float a = hash(seed, i + 200) * TWO_PI, wide = m.reach * (.5F + 1.3F * age) * k;
-                Vec3 p = new Vec3(was[0], was[1], was[2]).lerp(at, .35 * (1 - age)).add(Mth.cos(a) * wide, (hash(seed, i + 300) - .5F) * m.size * .7F * k, Mth.sin(a) * wide);
-                float s = (.5F - .34F * age) * k, spin = c.time() * (.1F + .2F * hash(seed, i + 400));
-                c.block(m.chip(i), p, s, s, s, spin, spin * .8F, i);
+                double[] was = f.was.get(off);
+                float a = hash(seed, i + 200) * TWO_PI, wide = f.reach * (.5F + 1.3F * age) * k;
+                Vec3 p = new Vec3(was[0], was[1], was[2]).lerp(at, .35 * (1 - age)).add(Mth.cos(a) * wide, (hash(seed, i + 300) - .5F) * f.size * .7F * k, Mth.sin(a) * wide);
+                float s = f.piece * (1 - .68F * age) * k, spin = c.time() * (.1F + .2F * hash(seed, i + 400));
+                c.block(f.chips.apply(i), p, s, s, s, spin, spin * .8F, i);
             }
             return;
         }
@@ -263,7 +274,7 @@ public final class BuildArt {
         float[] width = new float[n + 1], alpha = new float[n + 1];
         for (int i = 0; i <= n; i++) {
             float q = i / (float) n;
-            double[] was = seen(f, Math.max(0, down - back * q), eye);
+            double[] was = f.was.get(Math.max(0, down - back * q));
             trail[i] = new Vec3(was[0], was[1], was[2]);
             width[i] = r * (1.1F - .85F * q);
             // (It starts behind the build, never over it.)
@@ -273,12 +284,11 @@ public final class BuildArt {
             // Smoke rolling off it, widening and paling as it is left.
             for (int i = 0; i < n * 2; i++) {
                 float q = .12F + .88F * (i + .5F + hash(seed, i + 500)) / (n * 2 + 1);
-                double[] was = seen(f, Math.max(0, down - back * 1.5F * q), eye);
+                double[] was = f.was.get(Math.max(0, down - back * 1.5F * q));
                 float a = hash(seed, i + 520) * TWO_PI, s = r * (.22F + .5F * q) * (.75F + .5F * hash(seed, i + 540));
                 Vec3 p = new Vec3(was[0], was[1], was[2]).add(Mth.cos(a) * r * .5F, r * (.15F + .8F * hash(seed, i + 560) + q), Mth.sin(a) * r * .5F);
                 c.cloud(p, s, s * .85F, s, i % 7, a + c.time() * .01F, in * .5F * (1 - q) * smooth(.12F, .25F, q), Shades.smoke(c, mix(SMOKE, ASH, q), .55F * (1 - q) * (1 - q)));
             }
-            ring(c, f, down, true);
             return;
         }
         c.ribbon(trail, width, FIRE, alpha);
@@ -293,7 +303,6 @@ public final class BuildArt {
         }
         c.glow(at.add(way.scale(r * .8)), r * .8F, HOT, in * .2F);
         c.glow(at, r * 2.6F, FIRE, in * .1F);
-        ring(c, f, down, false);
     }
 
     private static void ring(Canvas c, BuildFallPayload f, float down, boolean dark) {

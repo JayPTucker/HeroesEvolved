@@ -50,11 +50,12 @@ public final class TowerArt {
     static boolean live() { return light.stage() != NoonLightPayload.OUT || HallFilm.site() != null || DoorFilm.site() != null; }
 
     static void drawLive(Canvas c) {
+        if (DoorFilm.sky() != null) SkyRiftArt.draw(c, DoorFilm.sky(), DoorFilm.t(c.partial()));
         Site door = DoorFilm.site(), hall = HallFilm.site(), s = door != null ? door : hall != null ? hall : light.stage() == NoonLightPayload.OUT ? null : TowerGeometry.site(light.origin(), light.turn());
         if (s == null || s.point(20.5, 20, 31).distanceToSqr(c.camera()) > FAR * FAR) return;
         if (door == null && hall == null && light.stage() == NoonLightPayload.COOLS) { cools(c, s); return; }
         float t = door == null ? -1 : DoorFilm.clock(c.partial());
-        int stage = door != null ? NoonLightPayload.PAST : hall != null ? NoonLightPayload.SHINES : light.stage();
+        int stage = door != null ? NoonLightPayload.RUNS : hall != null ? NoonLightPayload.SHINES : light.stage();
         // (Once it fills the room nothing else of it matters: only so many lamps are ever drawn, and these are the ones.)
         if (t >= FILLS && t < STRIKES_IT) reactor(c, s, 1, 1 + .15F * Mth.sin(clock(c) * .25F), t);
         else if (t < STRIKES_IT) shines(c, s, stage, t);
@@ -69,7 +70,7 @@ public final class TowerArt {
     // =====================================================================================================
 
     private static void shines(Canvas c, Site s, int stage, float t) {
-        float clock = clock(c), past = stage == NoonLightPayload.PAST ? 1 : 0, runs = stage >= NoonLightPayload.RUNS ? 1 : 0;
+        float clock = clock(c), past = t < 0 ? 0 : smooth(OPENS, NEEDLES, t), runs = stage >= NoonLightPayload.RUNS ? 1 : 0;
         // How far up out of the hall the eye is: every floor of the way there is more of it.
         float up = smooth(8, (float) FLOOR, (float) (c.camera().y - s.origin().getY())), power = .55F + runs * (.25F + .75F * up);
         float beat = 1 + (.05F + .1F * past) * Mth.sin(clock * (.09F + .16F * past));
@@ -121,8 +122,8 @@ public final class TowerArt {
         // An alarm lamp nobody is there to answer.
         if (past > 0 && dims > .9F) {
             float turn = Math.max(0, Mth.sin(clock * Mth.TWO_PI / 31));
-            Radiance.lamp(c, at(s, new Vec3(11, 36.6, 54.5)), 7, ALARM, 1.1F * turn, true, 0, .6F);
-            Radiance.lamp(c, at(s, new Vec3(23.5, 36, 57.4)), 7, ALARM, .9F * turn, false, 0, .8F);
+            Radiance.lamp(c, at(s, new Vec3(11, 36.6, 54.5)), 7, ALARM, 1.1F * turn * past, true, 0, .6F);
+            Radiance.lamp(c, at(s, new Vec3(23.5, 36, 57.4)), 7, ALARM, .9F * turn * past, false, 0, .8F);
         }
     }
     /** How far the reactor's light has come out of its cage at {@code t}, 0 to 1: at 1 it is all there is in the room. */

@@ -155,9 +155,10 @@ She is at [Noonday](meridian.md), the Bureau's building with the mirror on its t
   Go down and you are carried out through the gate; get your breath and go back in. The way down stays shut until he is beaten.
 - **The pass opens the one locked room,** at the very bottom. Go down before you go up, and all go in together: what is in there, you should all see.
 - **Then get to the top of the tower.** Every lamp goes out, and it gets brighter as you climb. You don't have to beat anybody, only get past. Fly it, fold up it, run it.
-  **You can't be too late:** nothing at the top starts until the first of you is at the iron door. Fall or die, and you're back at the last stairs you reached.
+  **You can't be too late:** nothing at the top starts until all of you are at the iron door. Fall or die, and you're back at the last stairs you reached.
 - **Read the red sign at the foot of the tower stairs.**
 - **No power works in the room at the top.** It works again out on the balcony.
+- **Watch it to the very end.** The title is not the last of it.
 
 Afterwards one of you has something of hers. **It is the thing to give her father.** He isn't in. Read the note by his door, and then go and tell Peter.
 **He gives you a notebook of Guynorman's.** It describes the rooms under his lab, and not how to get into them: nobody can, yet. Lose it, and Peter has another.
