@@ -1,0 +1,89 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "heroesevolved:block/mast_socket/plate"
+   }
+  },
+  {
+   "when": {
+    "gauge": "1",
+    "turned": "false"
+   },
+   "apply": {
+    "model": "heroesevolved:block/mast_socket/gauge_1"
+   }
+  },
+  {
+   "when": {
+    "gauge": "2",
+    "turned": "false"
+   },
+   "apply": {
+    "model": "heroesevolved:block/mast_socket/gauge_2"
+   }
+  },
+  {
+   "when": {
+    "gauge": "3",
+    "turned": "false"
+   },
+   "apply": {
+    "model": "heroesevolved:block/mast_socket/gauge_3"
+   }
+  },
+  {
+   "when": {
+    "gauge": "4",
+    "turned": "false"
+   },
+   "apply": {
+    "model": "heroesevolved:block/mast_socket/gauge_4"
+   }
+  },
+  {
+   "when": {
+    "gauge": "5",
+    "turned": "false"
+   },
+   "apply": {
+    "model": "heroesevolved:block/mast_socket/gauge_5"
+   }
+  },
+  {
+   "when": {
+    "gauge": "6",
+    "turned": "false"
+   },
+   "apply": {
+    "model": "heroesevolved:block/mast_socket/gauge_6"
+   }
+  },
+  {
+   "when": {
+    "gauge": "7",
+    "turned": "false"
+   },
+   "apply": {
+    "model": "heroesevolved:block/mast_socket/gauge_7"
+   }
+  },
+  {
+   "when": {
+    "gauge": "8",
+    "turned": "false"
+   },
+   "apply": {
+    "model": "heroesevolved:block/mast_socket/gauge_8"
+   }
+  },
+  {
+   "when": {
+    "turned": "true"
+   },
+   "apply": {
+    "model": "heroesevolved:block/mast_socket/turned"
+   }
+  }
+ ]
+}

@@ -1026,8 +1026,9 @@ It gets a page of its own once Chapter One is being built. This is its shape.
    floor. (The draft has him wreck the dome in front of you and the floor crack open that same night. Now there are two visits.)
 3. **He experimented with powers.** He took the shard of Hiro's sword that he cut out of the Space-Time user in Chapter One, and samples of
    blood, and tried to give himself powers. **He turned himself into some sort of monster.** (The draft had him only put the shard into himself.)
-4. **The relay masts need Forge Energy** as well as the players' powers: each has somewhere to plug in a cable or a generator
-   ([todo.md](todo.md)).
+4. **The relay masts need Forge Energy** as well as the players' powers: each has somewhere to plug in a cable or a generator.
+   **Built** ([the-director.md](the-director.md#the-masts)): 400,000 FE first, then powers. The number, the crank for a world with no
+   tech mod, and Guynorman's lines about it are Claude's.
 
 5. **The Director is fought in Chapter One,** to get into Noonday, before anybody finds Lily.
 6. **The flare's own ending stays as it is for now:** the masts, the ring and the push. *"Fighting Guynorman might be the fight in that one."* Likely, then, that the

@@ -106,6 +106,29 @@ final class JadeProviders {
     }
 
     /**
+     * The socket at a relay station's mast (turning/MastSocket): what it wants next, from what the block entity tells every
+     * client. Jade draws the Forge Energy bar itself.
+     */
+    enum Mast implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = HeroesJadePlugin.id("mast");
+
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            try {
+                if (!(accessor.getBlockEntity() instanceof com.jayptucker.heroesevolved.turning.MastSocket.Entity socket)) return;
+                if (socket.turned()) tooltip.add(Component.translatable("jade.heroesevolved.mast.turned").withStyle(ChatFormatting.GREEN));
+                else if (!socket.powered()) tooltip.add(Component.translatable("jade.heroesevolved.mast.power").withStyle(ChatFormatting.GOLD));
+                else tooltip.add(Component.translatable("jade.heroesevolved.mast.coil", net.minecraft.util.Mth.floor(socket.coil() * 100)).withStyle(ChatFormatting.GREEN));
+            } catch (Throwable t) {
+                HeroesJadePlugin.fail("mast tooltip", t);
+            }
+        }
+
+        @Override public ResourceLocation getUid() { return UID; }
+    }
+
+    /**
      * A Block of Aerolite: how high its column lifts (aerolite/AeroliteLift), or that something sits on top of it. Read
      * from the blocks the client already has, so it needs no server data.
      */

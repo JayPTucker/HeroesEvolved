@@ -238,7 +238,7 @@ or what he has made of himself, may be the last fight here: likely, not settled.
 The user (December 21, 2026): Guynorman alive, a scientist who helps and doesn't know everything; the Bureau's leader
 is the last fight; two of the new power sets stop the flare together. The Director's name (Ambrose Pell), look and moves,
 every line and every number are Claude's picks. Player page: [the-director.md](../the-director.md). Code: `turning/`
-(`Neighbour` Guynorman and Theresa, `Masts`, `Turning` the ring and who is told, `NoonFight` the stages, `NoonMoves`,
+(`Neighbour` Guynorman and Theresa, `Masts` and `MastSocket`, `Turning` the ring and who is told, `NoonFight` the stages, `NoonMoves`,
 `NoonGeometry` every place and number, `NoonMirror`, `TurningData` what is remembered), `flare/FlareSky`, `PowerDip` (things
 faltering), `FlareNews` (what anyone says at each stage), `town/LastDays`. Tests: `turning/TurningGameTests`,
 `town/TownPeople.lastDays`. Photographs: `noon-preview.init.gradle`. What the fight taught is in the bosses skill's
@@ -251,6 +251,13 @@ faltering), `FlareNews` (what anyone says at each stage), `town/LastDays`. Tests
   either (any power fills a ring, theirs three times over).
 - **A brownout is `GridDisruption.brownout`,** a field that stops machines, Create and redstone and gives them back as they
   were. The lamps only look low, on the screens of whoever is near: no block changes.
+- **A mast wants Forge Energy, then powers** (the user, December 23, 2026: "RF first, a spot to plug in something, plus the
+  powers"). `MastSocket` is the bottom block of the mast's riser and the place `Masts.foot` names, so the drawing, the story
+  and the cable all mean the same block; `OutpostGameTests` looks for it there however the station is turned. `Masts.socket` puts
+  one into a station built before there were any. It answers NeoForge's block energy capability and nothing else, so no tech
+  mod is named; the crank and lightning go into the same battery, so no world can be stuck. **Only powers fill the coil:** the
+  crank used to, and no longer does. What climbs the mast is drawn from the block entity's own update tag
+  (`NoonArt.climb`): no packet of ours, and nothing to keep in step.
 - **A lifelong flag is named by a constant** (`NoonFight.GLASS_FLAG`): `verify-skill-content.py` reads any
   `has(..., "text")` as a skill lookup, and fails on one no skill tree has.
 - **The first night is drawn like any other** (`FlareGeometry.signs`): hashing night 0 gave exactly 0, so everyone's first
