@@ -133,6 +133,9 @@ Redshift running (a cutscene too: pose its body with `limbs`, `fold` and `lean`,
   `reach(arm, k, ...)` takes one `k` of the way from there to what it does, so the free arm keeps running and the busy one
   comes back in step. Never end one of them on angles of its own. Straight Line and The Long Way
   Round have no arms but the run's; Past Red has none once its own have opened.
+- **`RS_LINE` is flat out at any pace.** The lean and the stride come from the ground covered, so in a story scene's slowed time
+  (0.2 blocks a tick) the run faded to vanilla's walk under a folded torso, one arm level behind it. A runner shown `RS_LINE` now
+  keeps the whole run, through any other move made at a run, until they stop (`Runner.line`).
 - The previews `a15-stride` and `a16-stride-front` (`-Ppower=redshift`) photograph a whole stride flat out, side and front.
 
 ## Banking
