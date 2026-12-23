@@ -162,6 +162,7 @@ public final class ClaireStory {
         }
         // The way back was undone (the console, a test) before her call came: Sylar never took her.
         if (data.stage() == ClaireData.Stage.CALLING && !forced && !WayBackData.get(server).won()) { data.reset(); anchorNow = null; PARTY.clear(); return; }
+        if (data.stage() == ClaireData.Stage.CAGED && now % 20 == 0) keepBreach(server, data);
         if (data.stage() != ClaireData.Stage.CALLING || now < data.callAt()) return;
         if (data.onAir() < 0) {
             if (now % 20 != 0 || anchor(server, data) == null) return;
@@ -190,8 +191,24 @@ public final class ClaireStory {
         return null;
     }
 
-    /** Somewhere a breach can open beside them: alive, playing, in the Overworld or the Nether. */
-    static boolean standing(ServerPlayer p) {
+    /**
+     * Her breach is the way to her until she is free. A breach that shut without her (her call ended while a fight won
+     * before it was still closing) opens again where it was: the Journal went on sending players to a breach that was gone.
+     */
+    private static void keepBreach(MinecraftServer server, ClaireData data) {
+        ServerLevel level = data.breach() == null || WitherArena.busy(server) ? null : server.getLevel(data.breachWorld());
+        if (level != null && WitherArena.openForSignal(level, Vec3.atBottomCenterOf(data.breach()), 0))
+            HeroesEvolved.LOGGER.info("Claire is still caged: her breach at {} opens again", data.breach().toShortString());
+    }
+
+    /** The console shut the breach while she is caged: it stays shut, and she is reached by building a Wither again. */
+    public static void breachShut(MinecraftServer server) {
+        ClaireData data = ClaireData.get(server);
+        if (data.caged() && data.breach() != null) data.caged(null, null);
+    }
+
+    /** Somewhere a breach can open (or Peter or she can land) beside them: alive, playing, in the Overworld or the Nether. */
+    public static boolean standing(ServerPlayer p) {
         var d = p.level().dimension();
         return p.isAlive() && !p.isSpectator() && (d.equals(Level.OVERWORLD) || d.equals(Level.NETHER));
     }

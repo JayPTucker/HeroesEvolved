@@ -93,7 +93,8 @@ nothing.
 | Everyone can answer | The spool, like the hearts, opens to every power |
 
 **Already beat the Wither?** Her breach is the way back in: you don't need new skulls. The Wither you meet is fresh,
-and it has her.
+and it has her. The breach stays until she is free: if it shuts without her, it tears open again where it was. (An
+admin can shut it, by cancelling the Wither; she is then reached by building one.)
 
 ## Freed
 
@@ -120,7 +121,7 @@ bed beside you can be hers.
 | How are you? | She heals. That was the problem |
 | How did you end up there? | Her dad holding her back, Peter through the hole in the air, then a man's hand on her shoulder, and bones |
 | There's a refuge with your name all over it | The girl who woke in Pod 14 and counted her days up there: that was going to be her. Her books won't stay |
-| Peter... | The last she saw was the sword going in, days ago for her; then what you did on the way back: brought home, or left |
+| Peter... | The last she saw was the sword going in, days ago for her; then that you went back and brought him home |
 | What did Sylar tell you? | **The dragon: every eclipse, he poured its light into it. His savings** |
 | Where do we go from here? | *"Forward or back?"*, with two replies of its own (below) |
 | ...Can we go back again? | Not with the sword. Only the dragon holds what he took |
@@ -150,8 +151,8 @@ hurts a player or a villager, a kill she finishes for you is yours, and she leav
 Peter, she makes a boss she fights beside you a little tougher: a third of a fighter in its party scaling, on its health
 only. If someone breaks her bed, she asks for another.
 
-**At the End she comes whatever you told her:** with Peter, through his fold, or alone if Peter was left on the street,
-saying in chat that she is doing it for him ([the-living-seal.md](the-living-seal.md), "Peter and Claire").
+**At the End she comes whatever you told her:** with Peter, through his fold ([the-living-seal.md](the-living-seal.md),
+"Peter and Claire").
 
 What is hers alone:
 
