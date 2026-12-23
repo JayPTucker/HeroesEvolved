@@ -114,11 +114,11 @@ pulls down costs the room cover you wanted for the next Undertow and the next Ev
 in a ring of thrown-up floor, and roars at the room. It cannot be hurt until it has landed and roared.
 
 **It speaks.** Then it hangs over the dais and talks to you, a line every four seconds in the dialogue box (over your
-HUD, so you can still move), six lines in all, turned
-toward whoever is nearest. While it speaks a wall of mint light stands round the dais, thirteen blocks out, and pushes
-back anyone who comes closer; it can't be hurt and doesn't attack. Someone who comes in partway hears the line it is
-on at once, and the rest with everyone else. When it finishes the wall comes down with a scream, and the first chain
-follows. It comes **warded**: a lattice of mint light over its ribs, fed by a thread from each heart.
+HUD, so you can still move), six lines in all, its middle skull filling the box's portrait, turned toward whoever is
+nearest. While it speaks a wall of mint light stands round the dais, thirteen blocks out, and pushes back anyone who
+comes closer; it can't be hurt and doesn't attack. Someone who comes in partway hears the line it is on at once, and
+the rest with everyone else. When it finishes the wall comes down with a scream, and the first chain follows. It comes
+**warded**: a lattice of mint light over its ribs, fed by a thread from each heart.
 
 ## Your power is how you win
 
