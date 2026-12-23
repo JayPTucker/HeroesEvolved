@@ -43,7 +43,7 @@ public final class ClassAbilityGameTests {
             var styles = SkillCatalog.styles(power.getPath());
             if (SkillCatalog.nodes(power.getPath()).isEmpty()) {
                 // A power still being built may get its tree and classes in a later phase; one in play may not.
-                h.assertTrue(!ModAbilities.rollable(power), power + " is in play without a tree or classes");
+                h.assertTrue(ModAbilities.IN_DEVELOPMENT.contains(power), power + " is in play without a tree or classes");
                 continue;
             }
             powers++;

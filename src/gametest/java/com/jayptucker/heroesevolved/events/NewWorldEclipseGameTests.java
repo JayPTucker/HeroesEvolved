@@ -1,0 +1,82 @@
+package com.jayptucker.heroesevolved.events;
+
+import com.jayptucker.heroesevolved.admin.AdminEvents;
+import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
+import com.jayptucker.heroesevolved.data.EclipseCalendar;
+import com.jayptucker.heroesevolved.data.EclipseSavedData;
+import com.jayptucker.heroesevolved.data.EclipseSky;
+import com.jayptucker.heroesevolved.data.EclipseTimeline.Phase;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Two worlds, two suns: the new world's Eclipse has a calendar, a totality and a switch of its own, and leaves the old one's alone. */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class NewWorldEclipseGameTests {
+    /** Two days after the first landing at noon, then as often as the old one's; kept with the world; the old calendar doesn't move. */
+    @GameTest(template = "rewind_empty", batch = "eclipse.new_calendar")
+    public static void itsFirstComesTwoDaysAfterSomeoneLands(GameTestHelper h) {
+        long wasOld = EclipseCalendar.anchorDay(), wasNew = EclipseCalendar.firstEclipseDay(EclipseSky.NEW);
+        HolderLookup.Provider registries = h.getLevel().registryAccess();
+        try {
+            EclipseSavedData data = new EclipseSavedData();
+            h.assertTrue(EclipseService.anchorAfterLandfall(data, 24000L * 14 + 9000), "Somebody has landed, on day 14");
+            h.assertTrue(data.anchorDay() == 16, "Its first is on day 16: " + data.anchorDay());
+            h.assertTrue(!EclipseService.anchorAfterLandfall(data, 24000L * 30) && data.anchorDay() == 16, "The next to land doesn't move it");
+            h.assertTrue(data.save(new CompoundTag(), registries).toString().contains("16"), "and it is kept");
+            EclipseCalendar.setAnchorDay(EclipseSky.OLD, 3);
+            EclipseCalendar.setAnchorDay(EclipseSky.NEW, 16);
+            int every = EclipseCalendar.intervalDays();
+            h.assertTrue(EclipseCalendar.nextEclipseDay(EclipseSky.NEW, 14) == 16 && EclipseCalendar.isEclipseDay(EclipseSky.NEW, 16) && !EclipseCalendar.isEclipseDay(EclipseSky.NEW, 15), "Day 16, and not before");
+            h.assertTrue(EclipseCalendar.nextEclipseDay(EclipseSky.NEW, 17) == 16 + every, "Then every " + every + " days");
+            h.assertTrue(EclipseCalendar.nextEclipseDay(3) == 3 && EclipseCalendar.nextEclipseDay(4) == 3 + every, "The old world's calendar is its own");
+        } finally {
+            EclipseCalendar.setAnchorDay(EclipseSky.OLD, wasOld);
+            EclipseCalendar.setAnchorDay(EclipseSky.NEW, wasNew);
+        }
+        h.succeed();
+    }
+
+    /** Dark over one of them, and only there: powers fall silent under that sun, nothing climbs out of the ground, and the console starts and stops each. */
+    @GameTest(template = "rewind_empty", batch = "eclipse.new_totality")
+    public static void eachSunGoesDarkAlone(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        ServerLevel old = server.overworld(), fresh = NewWorld.world(server);
+        h.assertTrue(fresh != null, "The server has the new world");
+        long shift = old.getDayTime();
+        try {
+            EclipseService.end(server, EclipseSky.OLD);
+            EclipseService.end(server, EclipseSky.NEW);
+            h.assertTrue(EclipseSky.of(old) == EclipseSky.OLD && EclipseSky.of(fresh) == EclipseSky.NEW && EclipseSky.of(server.getLevel(Level.NETHER)) == EclipseSky.OLD
+                    && EclipseSky.of(server.getLevel(NewWorld.NETHER)) == EclipseSky.NEW, "Every level belongs to one of the two");
+            h.assertTrue(EclipseSky.over(server.getLevel(NewWorld.NETHER)) == null && EclipseSky.over(fresh) == EclipseSky.NEW, "and only two of them have a sky to see it in");
+            AdminEvents.start(server, null, WorldEventSettings.NEW_ECLIPSE, 1);
+            h.assertTrue(EclipseService.isTotality(server, EclipseSky.NEW) && !EclipseService.isActive(server), "Totality there, and nothing at all here");
+            h.assertTrue(EclipseService.silencesPowersIn(fresh) && !EclipseService.silencesPowersIn(old) && !EclipseService.silencesPowersIn(server.getLevel(NewWorld.NETHER))
+                    && !EclipseService.silencesPowersIn(server.getLevel(NewWorld.END)), "It silences powers under it, and nowhere else");
+            h.assertTrue(EclipseService.phaseOver(fresh) == Phase.TOTALITY && EclipseService.phaseOver(old) == Phase.NONE, "Each level knows its own");
+            h.assertTrue(!WorldEvent.BLACKOUT.on(fresh) && !WorldEvent.MELTDOWN.on(fresh), "Nothing of the old world's blackout comes with it");
+            h.assertTrue(AdminEvents.cancel(server, null, WorldEventSettings.NEW_ECLIPSE).contains("Cancelled") && !EclipseService.isActive(server, EclipseSky.NEW), "Stopped");
+            EclipseService.beginTotality(server, EclipseSky.OLD);
+            h.assertTrue(EclipseService.silencesPowersIn(old) && !EclipseService.silencesPowersIn(fresh), "and the other way about");
+            EclipseService.end(server, EclipseSky.OLD);
+            h.assertTrue(EclipseService.tomorrow(server, EclipseSky.NEW).contains("in 1 days"), "The console can bring it tomorrow: " + EclipseService.describe(server, EclipseSky.NEW).getString());
+            h.assertTrue(HeroesEvolvedConfig.COMMON.newWorldEvents.get(WorldEvent.ECLIPSE).getDefault(), "It is on there unless an admin says otherwise");
+        } finally {
+            EclipseService.end(server, EclipseSky.OLD);
+            EclipseService.end(server, EclipseSky.NEW);
+            EclipseSavedData.get(server, EclipseSky.NEW).anchor(EclipseCalendar.UNANCHORED);
+            EclipseCalendar.setAnchorDay(EclipseSky.NEW, EclipseCalendar.UNANCHORED);
+            old.setDayTime(shift);
+        }
+        h.succeed();
+    }
+}

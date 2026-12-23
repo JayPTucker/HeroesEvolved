@@ -8,7 +8,9 @@ public final class StoryLead {
     private StoryLead() {}
 
     public static String next(ServerPlayer player) {
-        String later = later(player);
+        String later = later(player), powerless = powerless(player);
+        // (The Journal's page and its packet hold 512 characters: the older story waits if both don't fit.)
+        if (powerless != null) return later == null || powerless.length() + later.length() > 500 ? powerless : powerless + " " + later;
         if (later != null) return later;
         return switch (LastSignalService.phase(player)) {
             case UNHEARD -> LastSignalService.hasBunker(player)
@@ -27,6 +29,18 @@ public final class StoryLead {
                             ? "Mara and Ivo made it out. Speak to them in the bunker for their account of the rescue."
                             : "Mara and Ivo made it out. The rescue is complete.";
         };
+    }
+
+    /** Someone in the new world with no power, and none on its way: what will give them one, and when. */
+    private static @org.jetbrains.annotations.Nullable String powerless(ServerPlayer player) {
+        var server = player.getServer();
+        if (server == null || !com.jayptucker.heroesevolved.newpower.Sleepers.without(player)) return null;
+        var sky = com.jayptucker.heroesevolved.data.EclipseSky.NEW;
+        if (com.jayptucker.heroesevolved.events.EclipseService.isActive(server, sky)) return "The moon is crossing this world's sun. Be here, in the new world, when it covers it: whatever sleeps in the blood here answers the dark.";
+        long days = com.jayptucker.heroesevolved.events.EclipseService.daysToNext(server, sky);
+        return "Nothing sleeps in you, and what the old world woke in people doesn't work here. This world's sun goes dark too. "
+                + (days < 0 ? "Wait for its Eclipse." : days == 0 ? "Its next Eclipse is today: be in the new world at noon." : days == 1 ? "Its next Eclipse is tomorrow at noon: be in the new world when it comes."
+                : "Its next Eclipse is in " + days + " days, at noon: be in the new world when it comes.");
     }
 
     /**

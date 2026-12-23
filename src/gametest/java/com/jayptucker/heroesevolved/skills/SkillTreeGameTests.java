@@ -58,7 +58,8 @@ public final class SkillTreeGameTests {
     @GameTest(template="rewind_empty", batch="skills.catalog")
     public static void everyRegisteredPowerHasThreeCompleteBranches(GameTestHelper h) {
         // Powers still being built get their tree in a later phase.
-        h.assertTrue(AbilityRegistry.ABILITIES.size() - com.jayptucker.heroesevolved.ability.registry.ModAbilities.IN_DEVELOPMENT.size() == POWERS.size(),
+        // (The new world's have eighteen core nodes on four branches: newpower/NewPowerSweepGameTests.)
+        h.assertTrue(AbilityRegistry.ABILITIES.keySet().stream().filter(com.jayptucker.heroesevolved.ability.registry.ModAbilities::rollable).count() == POWERS.size(),
                 "Every registered power must have a skill tree");
         for (String power : POWERS) {
             h.assertTrue(AbilityRegistry.ABILITIES.containsKey(id(power)), "Unregistered power in skill catalog");

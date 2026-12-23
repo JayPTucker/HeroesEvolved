@@ -77,7 +77,8 @@ public final class WorldEventGameTests {
             for (WorldEvent e : WorldEvent.values()) {
                 h.assertTrue(e.on(server.overworld()), e + " happens in the old world");
                 for (var there : List.of(NewWorld.WORLD, NewWorld.NETHER, NewWorld.END))
-                    h.assertTrue(!e.on(server.getLevel(there)), e + " doesn't in " + there.location());
+                    // (The one thing both worlds have is a sun to eclipse, and the new one's gives new powers.)
+                    h.assertTrue(e.on(server.getLevel(there)) == (e == WorldEvent.ECLIPSE), e + (e == WorldEvent.ECLIPSE ? " does in " : " doesn't in ") + there.location());
                 h.assertTrue((e.setting(true) != null) == e.reachesNewWorld, e + " has a switch there only if it could happen there");
             }
             for (WorldEvent never : List.of(WorldEvent.COMPANY, WorldEvent.STARFALL))
@@ -95,7 +96,7 @@ public final class WorldEventGameTests {
             h.assertTrue(!row.active() && row.canStart() && row.starts().size() == WorldEvent.values().length + 1, "A button each, and one for all: " + row.starts());
             h.assertTrue(row.starts().contains("The Company: on > off") && row(server, AdminEvents.EVENTS_NEW).starts().contains("Travellers: off > on"),
                     "Each says what a click does");
-            h.assertTrue(row(server, AdminEvents.EVENTS_NEW).status().contains("Never happen there, so no switch: Eclipse"), "The new world's row says what never comes");
+            h.assertTrue(row(server, AdminEvents.EVENTS_NEW).status().contains("Never happen there, so no switch:") && row(server, AdminEvents.EVENTS_NEW).starts().contains("Eclipse: on > off"), "The new world's row says what never comes, and has its Eclipse on");
             h.assertTrue(AdminEvents.setting(AdminEvents.EVENTS_OLD) && AdminEvents.setting(AdminEvents.EVENTS_NEW), "Cancel all events leaves them alone");
             h.assertTrue(!row(server, "company").status().contains("SWITCHED OFF"), "The Company's own row says nothing while it is on");
 
