@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.common.world.PieceBeardifierModifier;
 
 import java.util.ArrayList;
@@ -211,12 +213,15 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
         BlockState skin = level.getBlockState(at);
         // Beside water the bank goes down to its surface and no further; a flooded ravine lower than that is filled.
         int water = natural;
-        while (!level.getFluidState(at.setY(water + 1)).isEmpty()) water++;
-        if (water > natural && bank(near) > 0 && water >= Math.min(low, high)) return;
+        boolean lava = false;
+        for (FluidState f; !(f = level.getFluidState(at.setY(water + 1))).isEmpty(); water++) lava |= f.is(FluidTags.LAVA);
+        if (!lava && water > natural && bank(near) > 0 && water >= Math.min(low, high)) return;
+        // Lava is no shore: its pool is filled in, level with where it stood.
+        if (lava) natural = water;
         int top = low > high ? Math.floorDiv(low + high, 2) : Mth.clamp(natural, low, high);
         // Two blocks round it are cleared all the same: a tree against a back door shut it.
         if (near > 2) trees(level, x, z, natural, near, tree -> c.set(tree.getX(), tree.getY(), tree.getZ(), Blocks.AIR));
-        if (near > 2 && top == natural) return;
+        if (near > 2 && top == natural && !lava) return;
         if (near == 0 || !skin.is(BlockTags.DIRT) && !skin.is(BlockTags.SAND) && !skin.is(BlockTags.TERRACOTTA)) skin = GRASS;
         lay(level, c, x, z, top, skin, DIRT);
         // Grass and dandelions, where the building's drawing leaves the ground bare.

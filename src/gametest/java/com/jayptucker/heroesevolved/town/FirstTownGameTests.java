@@ -332,6 +332,14 @@ public final class FirstTownGameTests {
                 seen.put(to, up); next.add(to);
             }
         }
+        if (!seen.containsKey(end)) for (int dx = -5; dx <= 5; dx++) {
+            StringBuilder row = new StringBuilder("FIRST TOWN barn step x " + (end.getX() + dx) + ":");
+            for (int dz = -5; dz <= 5; dz++) {
+                BlockPos c = end.offset(dx, 0, dz), top = BlockPos.containing(c.getX(), floor(world, c) - .01, c.getZ());
+                row.append(String.format(java.util.Locale.ROOT, " %s%.2f %s", seen.containsKey(c) ? "" : "!", floor(world, c), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(world.getBlockState(top).getBlock()).getPath()));
+            }
+            System.out.println(row);
+        }
         h.assertTrue(seen.containsKey(end), "Everyone can run to it from the last lamp without a jump: stuck at " + stuck.toShortString() + ", " + (int) nearest + " blocks off it");
         System.out.println("FIRST TOWN barn at " + s.door().toShortString() + ", " + wheat + " wheat, " + (int) flat(s.lamp(), s.door()) + " past the lamp at " + s.lamp().toShortString());
     }
