@@ -290,8 +290,14 @@ public final class FirstTownGameTests {
             Downstairs.keepOut(world, rooms, p);
             h.assertTrue(p.position().distanceTo(was) < 1, "They are back where they stood: " + p.position() + ", from " + was);
         } finally { p.leave(); }
+        // Its pictures are there, and told to nobody; the lab's own, over them, are.
+        var pictures = world.getEntitiesOfClass(net.minecraft.world.entity.decoration.HangingEntity.class, net.minecraft.world.phys.AABB.of(rooms.box()));
+        var above = world.getEntitiesOfClass(net.minecraft.world.entity.decoration.HangingEntity.class, net.minecraft.world.phys.AABB.of(rooms.box().moved(0, Downstairs.DEEP + 1, 0)));
+        h.assertTrue(pictures.size() >= 10 && pictures.stream().allMatch(Downstairs::secret), "Pictures on its walls, all kept quiet: " + pictures.size());
+        h.assertTrue(above.size() >= 15 && above.stream().noneMatch(Downstairs::secret), "and clocks and drawings over it that aren't: " + above.size());
         // Chapter Two finds it.
         FirstTown.found(world, true);
+        h.assertTrue(pictures.stream().noneMatch(Downstairs::secret), "Found, they are shown");
         h.assertTrue(FirstTown.sealed(world) == null && Sealed.at(world, wall) == null && Downstairs.sent(world, wall, world.getBlockState(wall)) == world.getBlockState(wall), "Found, it is open and seen");
         for (ChunkPos c : chunks(rooms)) sentAsGround(h, world, world.getChunk(c.x, c.z), drawn, false);
         FirstTown.found(world, false);

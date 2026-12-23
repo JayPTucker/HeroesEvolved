@@ -24,7 +24,7 @@ import java.util.Map;
  * The crossing (docs/the-new-world.md): the black hole lets someone go into the new world. Their power is torn out of
  * them (kept on record with the Mastery they had in it, never usable), what was in their ender chest stays behind with
  * the old world, the bed or anchor they woke at there is forgotten, and they come out of the sky over a spot of their
- * own, a kilometre or two from everyone else, and fall ({@link Landfall}). Only what they carry comes with them.
+ * own, round the first town and well apart ({@link LandingSpots}), and fall ({@link Landfall}). Only what they carry comes with them.
  */
 public final class Crossing {
     private Crossing() {}

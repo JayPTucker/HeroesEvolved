@@ -17,6 +17,7 @@
     "SealedLevelMixin",
     "SealedHardnessMixin",
     "VeiledChunkMixin",
+    "VeiledEntityMixin",
     "VeiledUpdateMixin",
     "EmpSignalMixin",
     "BlockEntityStallMixin",

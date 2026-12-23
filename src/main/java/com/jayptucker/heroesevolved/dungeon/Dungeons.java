@@ -111,7 +111,7 @@ public final class Dungeons {
 
     private static void seal(MinecraftServer server) {
         List<Sealed.Area> areas = new ArrayList<>();
-        // Not a dungeon, and nobody is told it is there: the rooms under the first town's lab.
+        // Not a dungeon, and nothing on a screen says it is there: the rooms under the first town's lab.
         ServerLevel world = com.jayptucker.heroesevolved.newworld.NewWorld.world(server);
         var below = world == null ? null : com.jayptucker.heroesevolved.town.FirstTown.sealed(world);
         if (below != null) areas.add(below.area());

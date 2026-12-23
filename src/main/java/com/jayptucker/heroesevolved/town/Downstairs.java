@@ -147,6 +147,12 @@ public final class Downstairs {
         return h != null && h.holds(pos.getX(), pos.getY(), pos.getZ());
     }
 
+    /** Whether {@code e} (a drawing on their wall, a frame) is left out of what a game is told. */
+    public static boolean secret(net.minecraft.world.entity.Entity e) {
+        Hidden h = hidden(e.level());
+        return h != null && !(e instanceof net.minecraft.world.entity.player.Player) && h.holds(e.getBlockX(), e.getBlockY(), e.getBlockZ());
+    }
+
     /** {@code sections} of {@code chunk} as they are to be sent: copies, with earth where these rooms are. */
     public static LevelChunkSection[] sent(LevelChunk chunk, LevelChunkSection[] sections) {
         Hidden h = hidden(chunk.getLevel());
