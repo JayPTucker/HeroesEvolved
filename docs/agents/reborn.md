@@ -223,3 +223,9 @@ is in [new-world.md](new-world.md#the-first-town).
   disconnects whoever it is sent to, and single-player never shows it.
 - **Clean up a test's players and their powers:** a power given in one test stays claimed by that player (`PowerOwnershipSavedData`), and a later test in another
   class can't give it to anybody. `PowerOwnershipTestSupport.release` in the stage's `close`.
+- **Photograph a scene in a second world** (`-Pseed=...`). Everything had been filmed in one world, where Noonday happens to lie unturned and the town on
+  open ground. The multiplayer check's world had both the other way: Lily's pod stood with its back to the room, because `CryoChamberBlock` had no
+  `rotate`, and the lens outside the beam's wall was inside a spruce. `BlockStateFactsGameTests.everyBlockWithAFrontTurnsWithItsBuilding`
+  now asks it of every block of ours, and a shot from far off out of doors names several stands and takes the first that sees (`Stand.clear`), once, as the film begins.
+- **The check's `reborn` step needs structures** (its init script turns them on for that step alone): a world without them has no first town, and so no story.
+- **A nights test says who is due** (`past()`): late in a long run a test world landed long ago, and Tomas, who is owed, comes in place of whoever the test is waiting for.

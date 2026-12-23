@@ -37,6 +37,9 @@ public final class BeamFilm {
     private static @Nullable ClientLevel where;
     /** What the stretch of wall was made of, for the pieces of it. */
     private static final List<BlockState> WALLS = new ArrayList<>();
+    /** Where the lens may stand outside, in the lab's drawing: over the roofs to the one side of it or the other, or over the trees too. */
+    private static final double[][] STANDS = {{27, 8.5, 47}, {-12, 8.5, 47}, {27, 14, 47}, {-12, 14, 47}, {25, 20, 45}, {-10, 20, 45}, {24, 28, 44}};
+    private static double[] stand = STANDS[0];
 
     private static final MomentFilm.Reel REEL = new MomentFilm.Reel() {
         @Override public int end() { return END; }
@@ -59,6 +62,8 @@ public final class BeamFilm {
             if (!state.isAir()) WALLS.add(state);
         }
         if (!p.watch()) return;
+        stand = STANDS[Stand.clear(level, java.util.Arrays.stream(STANDS)
+                .map(s -> new Vec3[] {outside(s, 0), outside(s, 1), at(WALL.add(0, 0, 1.2)), at(along(12)), at(along(22)), at(along(34))}).toList())];
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen != null) mc.setScreen(null);
         MomentFilm.start(REEL, p.start());
@@ -92,6 +97,12 @@ public final class BeamFilm {
 
     private static Vec3 at(Vec3 in) { return lab.at(in.x, in.y, in.z); }
     private static Vec3[] shot(double x, double y, double z, Vec3 to) { return new Vec3[] {lab.at(x, y, z), at(to)}; }
+    /** At the stand {@code s}, {@code in} of the way through its shot, and never in the ground. */
+    private static Vec3 outside(double[] s, float in) {
+        Vec3 from = lab.at(s[0] + (s[0] > 7.5 ? 2 : -2) * in, s[1], s[2] + 3 * in);
+        double floor = LeavingGeometry.top(where, from) + 3.2;
+        return from.y < floor ? new Vec3(from.x, floor, from.z) : from;
+    }
     private static float k(float t, float from, float to) { float x = Mth.clamp((t - from) / (to - from), 0, 1); return x * x * (3 - 2 * x); }
 
     private static @Nullable Vec3[] lens(float t) {
@@ -109,9 +120,7 @@ public final class BeamFilm {
         if (t < INSIDE) {
             // Out over the roofs: the hole, and all of it across the sky.
             float in = k(t, OUTSIDE - 4, INSIDE);
-            Vec3 from = lab.at(27 + 2 * in, 8.5, 47 + 3 * in);
-            double floor = LeavingGeometry.top(where, from) + 3.2;
-            return new Vec3[] {from.y < floor ? new Vec3(from.x, floor, from.z) : from, at(along(8 + 26 * in))};
+            return new Vec3[] {outside(stand, in), at(along(8 + 26 * in))};
         }
         // The two of them, let go of, with the morning coming in between them.
         if (t < CLOCK - 4) return shot(7.5, 3.3, 21.15 + .45 * k(t, INSIDE, CLOCK), new Vec3(7.5, 2.75, 28));

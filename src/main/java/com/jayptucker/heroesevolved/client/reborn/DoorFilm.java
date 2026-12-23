@@ -49,6 +49,9 @@ public final class DoorFilm {
     private static @Nullable GirdersPayload told;
     private static @Nullable Site site;
     private static @Nullable ClientLevel where;
+    /** Where the lens may stand to see the tower go, in the drawing: the open side of the balcony, and over whatever has grown there. */
+    private static final double[][] STANDS = {{-10, 44, 38}, {-10, 44, 71}, {-9, 51, 38}, {-9, 51, 71}, {-7, 60, 40}};
+    private static double[] stand = STANDS[0];
 
     private static final MomentFilm.Reel REEL = new MomentFilm.Reel() {
         @Override public int end() { return DOOR_END; }
@@ -65,6 +68,9 @@ public final class DoorFilm {
         told = p;
         site = TowerGeometry.site(p.origin(), p.turn());
         where = level;
+        // (As far as the balcony's own air: the tower itself is what it looks at.)
+        stand = STANDS[Stand.clear(level, java.util.Arrays.stream(STANDS)
+                .map(s -> new Vec3[] {far(s, 0), far(s, 1), site.point(5, 36, 54.5), site.point(5, 44, 50), site.point(5, 44, 59)}).toList())];
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen != null) mc.setScreen(null);
         MomentFilm.start(REEL, p.start());
@@ -103,6 +109,7 @@ public final class DoorFilm {
 
     private static Vec3 at(Vec3 in) { return site.point(in.x, in.y, in.z); }
     private static Vec3[] shot(double x, double y, double z, double tx, double ty, double tz) { return new Vec3[] {site.point(x, y, z), site.point(tx, ty, tz)}; }
+    private static Vec3 far(double[] s, float in) { return site.point(s[0] - 2 * in, s[1] + in, s[2] + (s[2] < 54 ? -in : in)); }
     private static float k(float t, float from, float to) { return smooth(t, from, to); }
     /** Where the runner is in the drawing, as they are drawn (or, out of sight, where they should be). */
     private static Vec3 runner(float t) {
@@ -158,7 +165,7 @@ public final class DoorFilm {
         if (t < JOINED + 2) { float in = k(t, DRAGGED - 13, JOINED); return shot(6.3 - .4 * in, 35.7 + .4 * in, 58.1 + .4 * in, 11.6 - .3 * in, 34.4, 54.4); }
         if (t < WHITE + 4) { float in = k(t, JOINED + 2, WHITE); return shot(9.1 - .2 * in, 35, 56.75 + .1 * in, 11.3, 34.5, 54.5); }
         // From a long way off: the far side of the tower goes.
-        if (t < INSIDE) { float in = k(t, GONE - 2, INSIDE), shake = (float) Math.exp(-Math.max(0, t - GONE) / 22) * .5F; return shot(-10 - 2 * in, 44 + in, 38 - in, 14 + 2 * in, 36 + in + shake * Mth.sin(t * 2.7F), 54 + shake * Mth.cos(t * 3.3F)); }
+        if (t < INSIDE) { float in = k(t, GONE - 2, INSIDE), shake = (float) Math.exp(-Math.max(0, t - GONE) / 22) * .5F; return new Vec3[] {far(stand, in), site.point(14 + 2 * in, 36 + in + shake * Mth.sin(t * 2.7F), 54 + shake * Mth.cos(t * 3.3F))}; }
         // Under it, with them. It breaks over their heads.
         if (t < BURNS_OUT - 16) { float shake = .035F; return shot(7.1 + shake * Mth.sin(t * 2.9F), 34 + shake * Mth.cos(t * 3.7F), 55.7, 13.3, 35.5, 54.2); }
         if (t < ALONE) { float in = k(t, BURNS_OUT - 16, ALONE); return shot(7.4 + .3 * in, 34.5, 57.4 - .3 * in, 13.2, 34.8, 54.3); }
