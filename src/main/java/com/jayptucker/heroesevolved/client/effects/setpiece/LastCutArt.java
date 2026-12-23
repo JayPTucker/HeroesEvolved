@@ -58,8 +58,11 @@ public final class LastCutArt {
         // The light inside him, through the cracks, until the hole has him.
         Entity sylar = LastCutClient.sylar();
         float beat = cut.cut(t), cracked = cracked(beat);
+        if (sylar != null && cracked > 0) GripArt.draw(c, cut, t, beat, sylar.getPosition(c.partial));
         if (sylar != null && cracked > 0 && c.glow()) {
-            Vec3 chest = sylar.getPosition(c.partial).add(0, beat >= KNELT ? .95 : 1.25, 0);
+            // (Down on his knee, unless Peter has him up off the ground; and up again for the wave.)
+            boolean knee = beat >= KNELT && !cut.company().cast().peter();
+            Vec3 chest = sylar.getPosition(c.partial).add(0, knee ? lerp(clamp((t - cut.after() - 6) / 18, 0, 1), .95, 1.25) : 1.25, 0);
             float pulse = .75F + .25F * sin(c.time() * .21F);
             c.glow(chest, .6F + 1.1F * cracked * pulse, VIOLET, .28F * cracked * comfort);
             c.glow(chest, .3F + .4F * cracked, PALE, .22F * cracked * pulse * comfort);

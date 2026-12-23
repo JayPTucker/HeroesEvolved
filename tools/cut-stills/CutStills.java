@@ -4,7 +4,9 @@ import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.hole.BurstLens;
 import com.jayptucker.heroesevolved.endgame.*;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.*;
+import com.jayptucker.heroesevolved.entity.client.KneeLeg;
 import com.jayptucker.heroesevolved.motion.*;
+import com.jayptucker.heroesevolved.story.actor.*;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.*;
@@ -117,6 +119,33 @@ public class CutStills {
             st.popPose();
         }
     }
+    /** One of the actors, or him, on their own frames (story/actor/ActorMotion, RuptureMotion), as their renderers draw them. */
+    static void actor(Vec3 at, float bodyYaw, float headYaw, float pitch, float[] f, int color) {
+        if (f == null) { body(at, bodyYaw, headYaw, pitch, null, 0, color, false, false); return; }
+        Fig m = fig(); m.young = false; tint = color;
+        float lookX = pitch * Mth.DEG_TO_RAD, lookY = Mth.wrapDegrees(headYaw - bodyYaw) * Mth.DEG_TO_RAD;
+        m.rightArm.zRot = .05F; m.leftArm.zRot = -.05F;
+        limb(m.rightArm, f, ActorMotion.RIGHT_ARM, f[ActorMotion.ARMS], f[ActorMotion.AIM_RIGHT] * lookX, f[ActorMotion.AIM_RIGHT] * lookY);
+        limb(m.leftArm, f, ActorMotion.LEFT_ARM, f[ActorMotion.ARMS], f[ActorMotion.AIM_LEFT] * lookX, f[ActorMotion.AIM_LEFT] * lookY);
+        limb(m.rightLeg, f, ActorMotion.RIGHT_LEG, f[ActorMotion.LEGS], 0, 0); limb(m.leftLeg, f, ActorMotion.LEFT_LEG, f[ActorMotion.LEGS], 0, 0);
+        m.head.xRot = f[ActorMotion.HEAD] + lookX; m.head.yRot = lookY + f[ActorMotion.HEAD + 1];
+        m.rightSleeve.copyFrom(m.rightArm); m.leftSleeve.copyFrom(m.leftArm); m.jacket.copyFrom(m.body); m.hat.copyFrom(m.head); m.rightPants.copyFrom(m.rightLeg); m.leftPants.copyFrom(m.leftLeg);
+        BodyMotion.bend(m, ActorMotion.body(f));
+        PoseStack st = new PoseStack(); st.translate(at.x, at.y - f[ActorMotion.DROP], at.z);
+        st.mulPose(Axis.YP.rotationDegrees(180 - bodyYaw));
+        float laid = f[ActorMotion.LAID];
+        if (laid > 0) { st.translate(0, .9 - .78 * laid, 0); st.mulPose(Axis.XP.rotationDegrees(90 * laid)); st.translate(0, -.9, 0); }
+        st.scale(-1, -1, 1); st.scale(.9375F, .9375F, .9375F); st.translate(0, -1.501F, 0);
+        Sink sink = new Sink(); boolean right = f[ActorMotion.KNEES] > .01F, left = f[ActorMotion.KNEES + 1] > .01F;
+        m.rightLeg.visible = m.rightPants.visible = !right; m.leftLeg.visible = m.leftPants.visible = !left;
+        PoseStack to = shift(st); m.renderToBuffer(to, sink, 0, 0, -1);
+        if (right) KneeLeg.right().render(m.rightLeg, m.rightPants, f[ActorMotion.KNEES], to, sink, 0, 0, -1);
+        if (left) KneeLeg.left().render(m.leftLeg, m.leftPants, f[ActorMotion.KNEES + 1], to, sink, 0, 0, -1);
+        sink.flush();
+    }
+    static void limb(ModelPart part, float[] f, int at, float weight, float x, float y) {
+        part.xRot = Mth.lerp(weight, part.xRot, f[at] + x); part.yRot = Mth.lerp(weight, part.yRot, f[at + 1] + y); part.zRot = Mth.lerp(weight, part.zRot, f[at + 2]);
+    }
     static float miss;
     static final Set<Float> told = new HashSet<>();
     /** A place in the scene on the model of a body at {@code at} (BodyMotion's own, with nobody drawing). */
@@ -159,6 +188,23 @@ public class CutStills {
                     body(at, yaw(F.reverse()), yaw(F.reverse()), 0, pose, age, 0, true, false); shots.add(done("a " + s));
                 }
             }
+        } else if (mode.equals("actor")) {   // actor <pose> <age,age,...>  an actor's pose; or HIM (Peter there) or HIM_ALONE, at ticks on the victory's clock (under 0: the cut's own, less 1000)
+            W = 300; H = 260; cols = 6;
+            for (String s : a[4].split(",")) {
+                float age = Float.parseFloat(s); Vec3 at = S; float[] f; float up = 0;
+                Vec3 core = new Vec3(0, 18, 0);
+                if (a[3].startsWith("HIM")) {
+                    Cast cast = a[3].equals("HIM") ? Cast.BOTH : Cast.CLAIRE; boolean cut = age < 0; float c = age + 1000;
+                    f = RuptureMotion.frame(cast, cut ? c : 0, cut ? -1 : age, cut ? c - LastCutGeometry.CUT_TICKS : 0, cut && c > LastCutGeometry.CUT_TICKS + 40 ? 1 : 0);
+                    at = cut ? c < LastCutGeometry.CUT_TICKS ? GripGeometry.caught(cast, S, F, c) : GripGeometry.hung(cast, S, c - LastCutGeometry.CUT_TICKS) : age < EndGeometry.HOLE_OPEN ? GripGeometry.rising(cast, S, core, age) : GripGeometry.pulled(GripGeometry.opens(cast, S, core), core, age);
+                } else {
+                    var pose = StoryActorEntity.Pose.valueOf(a[3]); f = ActorMotion.frame(pose, age);
+                    if (pose == StoryActorEntity.Pose.BLOWN) at = GripGeometry.blown(S, F.scale(-4.3), age);
+                    else up = -10;
+                }
+                Vec3 mid = at.add(0, .9, 0);
+                for (Vec3 from : new Vec3[]{new Vec3(.3, .2, -3), new Vec3(2.4, .3, 1.9)}) { begin(aim(mid.add(from), mid)); actor(at, yaw(F), yaw(F), up, f, 0); shots.add(done((cols > 0 ? "a " : "") + s)); }
+            }
         } else if (mode.equals("stab")) {   // stab <age,age,...>  the grip, from both sides, from ahead of him and from above
             W = 480; H = 360; cols = 4; Vec3 front = LastCutGeometry.front(S, F), on = front.add(-.5, 1.05, 0);
             for (String s : a[3].split(",")) for (Vec3 from : new Vec3[]{new Vec3(.1, .3, -1.7), new Vec3(.1, .3, 1.7), new Vec3(-1.5, .5, .8), new Vec3(.3, 1.7, .2)}) {
@@ -190,13 +236,17 @@ public class CutStills {
         begin(BurstLens.shot(new BurstLens.Stage(S, F, side, down, land, cast, tend), body, t));
         float c = LastCutGeometry.cut(t, tend), turnAt = LastCutGeometry.TEND_AT + LastCutGeometry.TURN;
         // him
-        body(S, yaw(F), yaw(F), 0, c >= LastCutGeometry.KNELT ? ArmPose.END_WOUNDED : null, 0, 0x202030, false, false);
+        float[] f = RuptureMotion.frame(cast, c, -1, c - LastCutGeometry.CUT_TICKS, 0);
+        if (f != null) actor(GripGeometry.caught(cast, S, F, c), yaw(F), yaw(F), 0, f, 0x202030);
+        else body(S, yaw(F), yaw(F), 0, c >= LastCutGeometry.KNELT ? ArmPose.END_WOUNDED : null, 0, 0x202030, false, false);
         Vec3 mid = null; int n = 0;
         for (Who who : new Who[]{Who.CLAIRE, Who.PETER}) {
             if (who == Who.CLAIRE ? !cast.claire() : !cast.peter()) continue;
             Vec3 at = ReckoningGeometry.coming(cast, who, S, F, TO, c); mid = mid == null ? at : mid.lerp(at, .5);
             float y = toward(at, S.lerp(land, LastCutGeometry.minding(t, tend)));
-            body(at, y, y, 0, null, 0, who == Who.CLAIRE ? 0xE8C040 : 0x3060C0, false, false);
+            float since = c - GripGeometry.SEIZE + GripGeometry.WINDUP;
+            if (who == Who.PETER && since >= 0) actor(at, y, y, -3, ActorMotion.frame(StoryActorEntity.Pose.SEIZE, since), 0x3060C0);
+            else body(at, y, y, 0, null, 0, who == Who.CLAIRE ? 0xE8C040 : 0x3060C0, false, false);
         }
         Vec3 beyond = mid == null ? S : mid;
         for (var r : runs) {

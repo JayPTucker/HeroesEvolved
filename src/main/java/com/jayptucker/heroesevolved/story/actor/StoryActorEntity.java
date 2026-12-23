@@ -117,7 +117,14 @@ public final class StoryActorEntity extends PathfinderMob {
         /** At a window no bigger than a face (reborn/IronDoor): the right palm up against the foot of it, looking out over the fingers. */
         AT_WINDOW,
         /** The button by the iron door: the left hand drawn back, driven flat onto it out at that side, and all her weight left on it. */
-        PRESS
+        PRESS,
+        /**
+         * Sylar's death again (endgame/GripGeometry): SEIZE is Peter's hand flung out at him, shut on him from across the
+         * ground, and hauling him up off his feet; GRASP is him holding him there (his legs are the game's: he walks up to
+         * him like it); CLENCH shuts it harder as he throws a line at him; STRAIN is both hands on it as it is torn open.
+         * BLOWN is either of them thrown by the wave, onto their back, up on their elbows, and onto one knee, looking up.
+         */
+        SEIZE, GRASP, CLENCH, STRAIN, BLOWN
     }
 
     private Vec3 walkTarget;

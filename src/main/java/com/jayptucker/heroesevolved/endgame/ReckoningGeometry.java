@@ -6,8 +6,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Peter and Claire in Sylar's death (docs/the-living-seal.md, "His death and the black hole"), when either came to the
- * End with the party: they walk up to him as he kneels and tell him to his face what he did, before his last words; then
- * the hole takes them first. The user, December 21, 2026: "We will first see Peter holding onto claire's arm as she's in
+ * End with the party: they walk up to him (on his knee, or held up off his feet by Peter: {@link GripGeometry}, which also
+ * has the wave that throws them) and tell him to his face what he did, before his last words; then the hole takes them first. The user, December 21, 2026: "We will first see Peter holding onto claire's arm as she's in
  * the air and she's the first to fly into the black hole, peter jumps in after her screaming 'NO!' then all the other
  * players go in." And, December 23, 2026: "Peter would shout to the space-time user after his powers are taken, saying to
  * stop time as claire begins to fly away, which may pan to the space-time user trying to stop it, then their powers get
@@ -95,7 +95,8 @@ public final class ReckoningGeometry {
     }
 
     /**
-     * Whether line {@code i} is thrown at him with the whole arm (StoryActorEntity.Pose.ACCUSE); never the first (she only
+     * Whether line {@code i} is thrown at him with the whole arm (StoryActorEntity.Pose.ACCUSE, or for Peter, whose hand
+     * is out holding him, CLENCH: it shuts on him harder); never the first (she only
      * makes him look at her) and never two of one speaker's in a row, so the arm comes down and goes out again.
      */
     public static boolean thrown(Cast cast, int i) {
@@ -107,8 +108,9 @@ public final class ReckoningGeometry {
     // Where they stand (the cut's clock, then u)
     // ------------------------------------------------------------------
 
-    /** They come forward as he cracks, and stand over him just after he is down (the cut's own clock). */
-    public static final int WALK_FROM = LastCutGeometry.CRACK + 6, ARRIVED = LastCutGeometry.CUT_TICKS + 10;
+    /** They come forward as he cracks (once Peter has him up off his feet, if he came), and are before him by the second (the cut's own clock). */
+    public static int walks(Cast cast) { return cast.peter() ? GripGeometry.UP + 3 : LastCutGeometry.CRACK + 6; }
+    public static final int ARRIVED = LastCutGeometry.CUT_TICKS + 10;
     /** He lifts his face to them as she tells him to: by this long after the first line. */
     public static final int LOOKS_UP = 16;
 
@@ -132,7 +134,7 @@ public final class ReckoningGeometry {
 
     /** Where {@code who} is at {@code t} on the last cut's own clock ({@link LastCutGeometry#cut}), walking up to him. */
     public static Vec3 coming(Cast cast, Who who, Vec3 sylar, Vec3 facing, Vec3 to, float t) {
-        float k = Mth.clamp((t - WALK_FROM) / (ARRIVED - WALK_FROM), 0, 1);
+        float k = Mth.clamp((t - walks(cast)) / (ARRIVED - walks(cast)), 0, 1);
         return watch(cast, who, sylar, facing, to).lerp(mark(cast, who, sylar, facing, to), k);
     }
 
@@ -140,8 +142,6 @@ public final class ReckoningGeometry {
     // The hole's hold on them (h; the victory's clock before it)
     // ------------------------------------------------------------------
 
-    /** They run for it as he raises his hands (the victory's clock), and are braced where it catches them by the second. */
-    public static final int RUN_FROM = EndGeometry.HOLE_LINE + 14, CAUGHT = EndGeometry.HOLE_OPEN + HoleGeometry.INRUSH_FROM - 20;
     /** How far across from under the hole it catches them, tried in this order. */
     public static final double[] ACROSS = {12, 10, 14, 8, 6};
 

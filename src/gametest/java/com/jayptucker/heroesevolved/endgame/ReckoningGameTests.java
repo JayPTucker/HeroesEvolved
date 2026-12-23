@@ -78,7 +78,7 @@ public final class ReckoningGameTests {
     public static void theFilmReachesARealClientWhole(GameTestHelper h) {
         for (Cast cast : Cast.values()) {
             var company = cast == Cast.NONE ? LastCutPayload.Company.NOBODY : new LastCutPayload.Company(cast, cast.peter() ? 71 : -1,
-                    cast.claire() ? 72 : -1, new Vec3(0, 0, 1), new Vec3(12.5, 64, -3));
+                    cast.claire() ? 72 : -1, new Vec3(0, 0, 1), new Vec3(12.5, 64, -3), new Vec3(3, 63, 7), new Vec3(6.5, 64.5, 4));
             var sent = new LastCutPayload(9_000_000_123L, 7, -1, 9, true, new ItemStack(Items.DIAMOND_SWORD), new Vec3(1, 2, 3), new Vec3(1, 0, 0),
                     new Vec3(5, 2.5, 3), new Vec3(7, 2.5, 3), new Vec3(4, 5, 6), company, cast == Cast.PETER ? java.util.List.of() : java.util.List.of(
                     new LastCutGeometry.Run(81, 0, new Vec3(1, 2, 9), new Vec3(7.5, 2.5, 4), 182), new LastCutGeometry.Run(82, 1, new Vec3(2, 2, 9), new Vec3(8.5, 2.5, 3), 179)));
@@ -147,6 +147,43 @@ public final class ReckoningGameTests {
         h.succeed();
     }
 
+    /** The hold, the wave and the way up on paper: in order, his last line all said first, nobody ever jumping. */
+    @GameTest(template = "rewind_empty", batch = "endgame_reckoning1", timeoutTicks = 100)
+    public static void theGripTheWaveAndTheRiseKeepTime(GameTestHelper h) {
+        h.assertTrue(LastCutGeometry.CRACK < GripGeometry.LURCH && GripGeometry.LURCH < GripGeometry.SEIZE && GripGeometry.CLOSED < GripGeometry.HOIST && GripGeometry.UP < LastCutGeometry.CUT_TICKS,
+                "He goes for them, the hand is out, it shuts, it lifts him, all before a word is said");
+        int typed = Speech.ticks(Language.getInstance().getOrDefault("endgame.heroesevolved.hole.line")) - Speech.LINGER;
+        h.assertTrue(EndGeometry.HOLE_LINE < GripGeometry.GATHER && GripGeometry.STRAINS < EndGeometry.WAVE && GripGeometry.THROWN + GripGeometry.LOOK < GripGeometry.REACHES
+                && GripGeometry.RISEN < EndGeometry.HOLE_OPEN && GripGeometry.THROWN + GripGeometry.KNELT < GripGeometry.RUN_FROM && GripGeometry.CAUGHT < EndGeometry.HOLE_OPEN + HoleGeometry.INRUSH_FROM,
+                "His line, the wave, the rise, the hole, the run");
+        Vec3 s = new Vec3(4, 64, -2), f = new Vec3(0, 0, 1), to = new Vec3(1, 0, 0), core = HoleGeometry.spot(s, 60);
+        for (Cast cast : Cast.values()) {
+            Vec3 before = null;
+            int talk = ReckoningGeometry.talk(cast) + EndGeometry.WORDS_TICKS;
+            for (float t = LastCutGeometry.CRACK; t < LastCutGeometry.CUT_TICKS + talk + EndGeometry.SWALLOWED; t += .5F) {
+                float u = t - LastCutGeometry.CUT_TICKS, a = u - talk;
+                Vec3 at = u < 0 ? GripGeometry.caught(cast, s, f, t) : a < 0 ? GripGeometry.hung(cast, s, u) : a < EndGeometry.HOLE_OPEN ? GripGeometry.rising(cast, s, core, a)
+                        : GripGeometry.pulled(GripGeometry.opens(cast, s, core), core, a);
+                // (The hole has him at full tilt by the end.)
+                h.assertTrue(before == null || at.distanceTo(before) < (a > EndGeometry.HOLE_OPEN ? .6 : .2), cast + " moves him " + (before == null ? 0 : at.distanceTo(before)) + " at " + t + " (" + a + ")");
+                h.assertTrue(at.y > s.y - .01, cast + " has him in the ground at " + t);
+                before = at;
+            }
+            for (Who who : new Who[]{Who.PETER, Who.CLAIRE}) {
+                if (who == Who.PETER ? !cast.peter() : !cast.claire()) continue;
+                Vec3 from = ReckoningGeometry.mark(cast, who, s, f, to), land = GripGeometry.lands(cast, who, s, f, to, 1), was = from;
+                h.assertTrue(land.distanceTo(s) > from.distanceTo(s) + 3 && GripGeometry.reaches(from.distanceTo(s)) <= GripGeometry.THROWN - EndGeometry.WAVE + 1, "Thrown well back, and by the front as it reaches them");
+                h.assertTrue(land.subtract(s).normalize().dot(from.subtract(s).normalize()) > .97, cast + " " + who + " goes straight away from him");
+                for (float x = 0; x <= GripGeometry.SLID + 2; x += .5F) {
+                    Vec3 at = GripGeometry.blown(from, land, x);
+                    h.assertTrue(at.distanceTo(was) < .6 && at.y > s.y - .01, who + " jumps " + at.distanceTo(was) + " at " + x);
+                    was = at;
+                }
+            }
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "endgame_reckoning2", timeoutTicks = 600)
     public static void theyFaceHimThenItTakesClaireThenPeterThenThePlayers(GameTestHelper h) {
         tidy(h);
@@ -164,18 +201,36 @@ public final class ReckoningGameTests {
                     "Their own bodies are out of the world: one Peter, one Claire");
             StoryActorEntity peter = r.actor(Who.PETER), claire = r.actor(Who.CLAIRE);
             h.assertTrue(peter.role() == StoryActorEntity.Role.PETER_BANDAGED && claire.role() == StoryActorEntity.Role.CLAIRE, "As they look at home");
-            while (e.stageAge < -EndGeometry.WORDS_TICKS - ReckoningGeometry.talk(Cast.BOTH) + ReckoningGeometry.lines(Cast.BOTH)[1].at() + 20) e.tick();
+            // Peter catches him as he starts at the one he threw again, and has him up off his feet.
+            Vec3 s = e.cut.ground;
+            int first = -EndGeometry.WORDS_TICKS - ReckoningGeometry.talk(Cast.BOTH), clock = first - LastCutGeometry.CUT_TICKS;
+            while (e.stageAge < clock + GripGeometry.CLOSED - 2) e.tick();
+            h.assertTrue(e.sylar.position().subtract(s).dot(e.cut.facing) > .5 && Math.abs(e.sylar.getY() - s.y) < .01 && peter.pose() == Pose.SEIZE, "He goes for them, Peter's hand out at him: " + e.sylar.position().subtract(s));
+            while (e.stageAge < clock + GripGeometry.UP + 14) e.tick();
+            h.assertTrue(e.sylar.getY() > s.y + GripGeometry.HELD - .1 && e.sylar.castPose() == com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.SEIZED, "Caught, and held up off the ground: " + (e.sylar.getY() - s.y));
+            while (e.stageAge < first + ReckoningGeometry.lines(Cast.BOTH)[1].at() + 20) e.tick();
             for (StoryActorEntity actor : new StoryActorEntity[]{peter, claire}) {
                 double far = actor.position().subtract(e.sylar.position()).horizontalDistance();
                 h.assertTrue(far > 1.6 && far < 3.4, "They stand over him: " + far + " blocks off");
                 h.assertTrue(Math.abs(Mth.wrapDegrees(actor.getYRot() - LastCutGeometry.yaw(LastCutGeometry.facing(actor.position(), e.sylar.position(), Vec3.ZERO)))) < 5, "Turned to him");
             }
-            h.assertTrue(claire.pose() == Pose.ACCUSE && peter.pose() == Pose.DEFY, "She throws it at him, he stands by her");
+            h.assertTrue(claire.pose() == Pose.ACCUSE && peter.pose() == Pose.GRASP && e.sylar.getY() > s.y + .4, "She throws it at him, and Peter holds him there for it");
             h.assertTrue(e.words == 0 && Math.abs(Mth.wrapDegrees(e.sylar.getYHeadRot() - LastCutGeometry.yaw(LastCutGeometry.facing(e.sylar.position(), claire.position(), Vec3.ZERO)))) < 12,
                     "He looks at her while she talks, and has none of his last words yet");
             while (e.stageAge < 0) e.tick();
             h.assertTrue(e.words == EndGeometry.WORD_AT.length, "Then his last words");
+            // His last line said in Peter's grip, and then the wave: the two of them on their backs, and he goes up.
+            while (e.stageAge < EndGeometry.WAVE) { e.tick(); h.assertTrue(e.sylar.getY() < s.y + 1 && peter.pose() != Pose.BLOWN, "Held until the wave, at " + e.stageAge); }
+            Vec3 stood = peter.position(), hers = claire.position();
+            while (e.stageAge < GripGeometry.THROWN + GripGeometry.LOOK) e.tick();
+            for (StoryActorEntity actor : new StoryActorEntity[]{peter, claire}) {
+                Vec3 was = actor == peter ? stood : hers;
+                h.assertTrue(actor.pose() == Pose.BLOWN && actor.position().subtract(s).horizontalDistance() > was.subtract(s).horizontalDistance() + 1, "Thrown back from him: " + was + " to " + actor.position());
+                h.assertTrue(Math.abs(Mth.wrapDegrees(actor.getYHeadRot() - LastCutGeometry.yaw(LastCutGeometry.facing(actor.position(), s, Vec3.ZERO)))) < 5, "Their faces to him");
+            }
             while (!BlackHole.open(server)) e.tick();
+            h.assertTrue(e.sylar.getY() > s.y + 2.9 && e.sylar.position().subtract(s).horizontalDistance() < .3, "And it opens over him, up in the sky: " + (e.sylar.getY() - s.y));
+            h.assertTrue(r.core.distanceTo(HoleGeometry.spot(s, e.data.floor)) < .01 && BlackHole.at(server).distanceTo(r.core) < .01, "Where the film has it, over where he stood");
             boolean claireFirst = false;
             int whole = HoleGeometry.INRUSH_FROM + ReckoningGeometry.pair(Cast.BOTH);
             for (int since = 1; since <= whole; since++) {
@@ -318,6 +373,8 @@ public final class ReckoningGameTests {
             var e = dying(h, p, Cast.PETER);
             Reckoning r = Reckoning.current();
             h.assertTrue(r != null && r.cast == Cast.PETER && r.actor(Who.CLAIRE) == null, "Only Peter came");
+            while (e.stageAge < 0) e.tick();
+            h.assertTrue(e.sylar.getY() > e.cut.ground.y + .4, "Alone, he holds him just the same");
             while (!BlackHole.open(server)) e.tick();
             for (int since = 1; since <= HoleGeometry.INRUSH_FROM + ReckoningGeometry.pair(Cast.PETER); since++) {
                 Reckoning.pull(e.level, since);
@@ -328,7 +385,10 @@ public final class ReckoningGameTests {
             p = player(h, 16);
             e = dying(h, p, Cast.NONE);
             h.assertTrue(Reckoning.current() == null && e.cut.talk() == 0 && Reckoning.pairing() == 0
-                    && e.stageAge == -(LastCutGeometry.CUT_TICKS + EndGeometry.WORDS_TICKS), "With neither there his death is as it was");
+                    && e.stageAge == -(LastCutGeometry.CUT_TICKS + EndGeometry.WORDS_TICKS), "With neither there nobody has anything to say to him");
+            while (e.stageAge < EndGeometry.WAVE) { e.tick(); h.assertTrue(e.sylar.getY() < e.cut.ground.y + .4, "Nobody lifts him"); }
+            while (e.stageAge < EndGeometry.HOLE_OPEN - 1) e.tick();
+            h.assertTrue(e.sylar.getY() > e.cut.ground.y + 2.9, "And he goes up into the sky by himself: " + (e.sylar.getY() - e.cut.ground.y));
         } finally { tidy(h); }
         h.succeed();
     }

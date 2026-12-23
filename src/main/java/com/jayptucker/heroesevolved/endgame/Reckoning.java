@@ -59,6 +59,8 @@ public final class Reckoning {
     final Vec3 ground, facing, to;
     /** Where the hole catches them, and its heart. */
     final Vec3 hold, core;
+    /** Where his wave throws each of them down, on their backs. */
+    private final Map<Who, Vec3> lands = new EnumMap<>(Who.class);
     private final Map<Who, StoryActorEntity> actors = new EnumMap<>(Who.class);
     private final Set<Who> gone = EnumSet.noneOf(Who.class);
     /** Where his head is turned, in degrees. */
@@ -76,6 +78,7 @@ public final class Reckoning {
         this.hold = hold;
         this.core = core;
         this.head = LastCutGeometry.yaw(facing);
+        for (Who who : new Who[]{Who.PETER, Who.CLAIRE}) if (has(who)) lands.put(who, lands(level, cast, who, ground, facing, to));
     }
 
     // ------------------------------------------------------------------
@@ -106,7 +109,8 @@ public final class Reckoning {
     private boolean has(Who who) { return who == Who.PETER ? cast.peter() : who == Who.CLAIRE && cast.claire(); }
 
     /** What the film needs to know of them. */
-    LastCutPayload.Company company() { return new LastCutPayload.Company(cast, id(Who.PETER), id(Who.CLAIRE), to, hold); }
+    LastCutPayload.Company company() { return new LastCutPayload.Company(cast, id(Who.PETER), id(Who.CLAIRE), to, hold,
+            lands.getOrDefault(Who.PETER, ground), lands.getOrDefault(Who.CLAIRE, ground)); }
 
     private int id(Who who) { return actors.get(who) == null ? -1 : actors.get(who).getId(); }
 
@@ -218,14 +222,41 @@ public final class Reckoning {
         return rest(level, ReckoningGeometry.mark(cast, cast.claire() ? Who.CLAIRE : Who.PETER, ground, facing, to));
     }
 
+    /**
+     * Where his wave throws {@code who} down: as far straight away from him as there is ground they can lie on, within a step
+     * of level with where they stood, and nothing in the way to it. Nowhere to go, and it has them down where they stand.
+     */
+    private static Vec3 lands(ServerLevel level, Cast cast, Who who, Vec3 ground, Vec3 facing, Vec3 to) {
+        Vec3 from = rest(level, ReckoningGeometry.mark(cast, who, ground, facing, to));
+        for (double k : GripGeometry.FAR) {
+            Vec3 at = GripGeometry.lands(cast, who, ground, facing, to, k);
+            Double top = LastCut.top(level, at, from.y + 2, from.y - 3);
+            if (top == null || Math.abs(top - from.y) > 1.1) continue;
+            at = new Vec3(at.x, top, at.z);
+            if (!LastCut.rests(level, at)) continue;
+            // Their head comes down a body's length on from their feet: that needs the ground to be there too.
+            Vec3 head = at.add(LastCutGeometry.facing(ground, at, to).scale(1.4));
+            Double under = LastCut.top(level, head, top + 1, top - 2);
+            if (under == null || Math.abs(under - top) > .3) continue;
+            boolean clear = true;
+            for (int x = 2; x <= GripGeometry.SLID && clear; x += 2) {
+                Vec3 on = GripGeometry.blown(from, at, x);
+                double floor = x >= GripGeometry.AIR ? .3 : .45;
+                clear = level.noCollision(new AABB(on.x - .3, on.y + floor, on.z - .3, on.x + .3, on.y + 1.1, on.z + .3));
+            }
+            if (clear) return at;
+        }
+        return from;
+    }
+
     private static boolean stands(ServerLevel level, Vec3 at) {
         Double top = LastCut.top(level, at, at.y + 1.5, at.y - 2);
         if (top == null) return false;
         return level.noCollision(new AABB(at.x - .3, top + .05, at.z - .3, at.x + .3, top + 1.8, at.z + .3));
     }
 
-    /** {@code at}, set down on the ground there (a step or two up or down), or as it is with none. */
-    private static Vec3 rest(ServerLevel level, Vec3 at) {
+    /** {@code at}, set down on the ground there (a step or two up or down), or as it is with none. The film asks it too. */
+    public static Vec3 rest(net.minecraft.world.level.Level level, Vec3 at) {
         if (!level.hasChunkAt(BlockPos.containing(at))) return at;
         Double top = LastCut.top(level, at, at.y + 3, at.y - 4);
         return top == null ? at : new Vec3(at.x, top, at.z);
@@ -237,8 +268,26 @@ public final class Reckoning {
 
     /** One tick of the last cut, {@code t} ticks in on its own clock, with the two of them looking at {@code look}. */
     void cut(int t, Vec3 look) {
-        for (Who who : actors.keySet()) stand(who, t, t >= LastCutGeometry.BLAST && t < LastCutGeometry.STOPPED
-                ? StoryActorEntity.Pose.STARTLE : StoryActorEntity.Pose.IDLE, look);
+        for (Who who : actors.keySet()) stand(who, t, t >= LastCutGeometry.BLAST && t < LastCutGeometry.STOPPED ? StoryActorEntity.Pose.STARTLE
+                : who == Who.PETER && t >= GripGeometry.SEIZE - GripGeometry.WINDUP - 2 ? StoryActorEntity.Pose.SEIZE : StoryActorEntity.Pose.IDLE, look);
+        if (cast.peter()) caught(t);
+    }
+
+    /** Peter catches him, {@code t} ticks in on the cut's own clock: what is heard of it, and how Sylar holds himself. */
+    private void caught(int t) {
+        if (t == GripGeometry.SEIZE) {
+            // MUSIC HOOK (the user's own cue): Peter has him.
+            sound(Who.PETER, SoundEvents.BREEZE_SHOOT, 1.6F, .5F);
+            sound(Who.PETER, SoundEvents.ILLUSIONER_CAST_SPELL, 1.2F, .6F);
+            HeroesEvolved.LOGGER.info("Peter catches Sylar and lifts him off his feet");
+        }
+        if (t == GripGeometry.CLOSED) {
+            sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.SEIZED, false, false);
+            level.playSound(null, ground.x, ground.y + 1, ground.z, SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.NEUTRAL, 1.8F, .5F);
+            level.playSound(null, ground.x, ground.y + 1, ground.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 1.4F, .6F);
+            CameraShakePayload.sendAround(level, ground, 40, .22F, 7);
+        }
+        if (t == GripGeometry.HOIST) level.playSound(null, ground.x, ground.y + 1, ground.z, SoundEvents.BREEZE_INHALE, SoundSource.NEUTRAL, 2, .6F);
     }
 
     /** One tick of what they say to him, {@code u} ticks after the last cut. */
@@ -246,17 +295,32 @@ public final class Reckoning {
         Line[] lines = ReckoningGeometry.lines(cast);
         int now = ReckoningGeometry.current(cast, u);
         boolean begun = u >= lines[0].at();
-        for (Who who : actors.keySet()) stand(who, LastCutGeometry.CUT_TICKS + u, LastCutGeometry.CUT_TICKS + u < ReckoningGeometry.ARRIVED ? StoryActorEntity.Pose.IDLE
-                : begun && lines[now].who() == who && ReckoningGeometry.thrown(cast, now) ? StoryActorEntity.Pose.ACCUSE : StoryActorEntity.Pose.DEFY);
+        sylar.setPos(GripGeometry.hung(cast, ground, u));
+        for (Who who : actors.keySet()) {
+            boolean thrown = begun && lines[now].who() == who && ReckoningGeometry.thrown(cast, now), there = LastCutGeometry.CUT_TICKS + u >= ReckoningGeometry.ARRIVED;
+            // Peter's hand is out holding him all through it: it shuts on him harder where hers is thrown out at him.
+            stand(who, LastCutGeometry.CUT_TICKS + u, who == Who.PETER ? !there ? StoryActorEntity.Pose.SEIZE : thrown ? StoryActorEntity.Pose.CLENCH : StoryActorEntity.Pose.GRASP
+                    : !there ? StoryActorEntity.Pose.IDLE : thrown ? StoryActorEntity.Pose.ACCUSE : StoryActorEntity.Pose.DEFY);
+            if (who == Who.PETER && thrown && u == lines[now].at() + GripGeometry.CLENCHED) {
+                level.playSound(null, sylar.getX(), sylar.getY() + 1, sylar.getZ(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.NEUTRAL, 1.1F, .65F);
+                level.playSound(null, sylar.getX(), sylar.getY() + 1, sylar.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, .8F, .7F);
+            }
+        }
         if (begun) for (Line line : lines) if (line.at() == u) say(line.who(), line.text(), false);
-        // On his knee, he turns his face to whoever is talking to him.
+        // On his knee, or up in Peter's grip, he turns his face to whoever is talking to him.
         StoryActorEntity heard = begun ? actors.get(ReckoningGeometry.heard(cast, now)) : null;
         turn(heard == null ? facing : heard.position().subtract(ground));
     }
 
-    /** Through his last words they stand over him still; he looks past them, at the one he cracked on. */
-    void words() {
-        for (Who who : actors.keySet()) stand(who, ReckoningGeometry.ARRIVED, StoryActorEntity.Pose.DEFY);
+    /** Through his last words ({@code w} ticks into them) they stand before him still; he looks past them, at the one he cracked on. */
+    void words(int w) {
+        sylar.setPos(GripGeometry.hung(cast, ground, ReckoningGeometry.talk(cast) + w));
+        faceDown();
+    }
+
+    /** The two of them before him with nothing more to say, Peter's hand still out holding him. */
+    private void faceDown() {
+        for (Who who : actors.keySet()) stand(who, ReckoningGeometry.ARRIVED, who == Who.PETER ? StoryActorEntity.Pose.GRASP : StoryActorEntity.Pose.DEFY);
         turn(facing);
     }
 
@@ -307,17 +371,38 @@ public final class Reckoning {
     // The hole
     // ------------------------------------------------------------------
 
-    /** One tick once he is on his feet, {@code a} ticks on the victory's clock, until the hole opens. */
+    /** One tick once his last words are over, {@code a} ticks on the victory's clock ({@link GripGeometry}), until the hole has them. */
     void after(int a) {
-        if (a < ReckoningGeometry.RUN_FROM) { for (Who who : actors.keySet()) stand(who, ReckoningGeometry.ARRIVED, StoryActorEntity.Pose.DEFY); return; }
-        if (a >= ReckoningGeometry.CAUGHT) { hole(a - EndGeometry.HOLE_OPEN - HoleGeometry.INRUSH_FROM); return; }
-        // He raises his hands: they run for it, and get no farther than where it catches them.
-        float k = (a - ReckoningGeometry.RUN_FROM) / (float) (ReckoningGeometry.CAUGHT - ReckoningGeometry.RUN_FROM);
+        if (a < GripGeometry.THROWN) {
+            faceDown();
+            // All he has draws in, and Peter's hold on him begins to give: both hands on it; she leans into the pull of it.
+            if (a >= GripGeometry.STRAINS) for (Map.Entry<Who, StoryActorEntity> e : actors.entrySet())
+                e.getValue().pose(e.getKey() == Who.PETER ? StoryActorEntity.Pose.STRAIN : StoryActorEntity.Pose.BRACE);
+            if (a == GripGeometry.STRAINS) sound(Who.PETER, SoundEvents.BREEZE_INHALE, 1.8F, .5F);
+            return;
+        }
+        if (a < GripGeometry.RUN_FROM) { blown(a - GripGeometry.THROWN); return; }
+        if (a >= GripGeometry.CAUGHT) { hole(a - EndGeometry.HOLE_OPEN - HoleGeometry.INRUSH_FROM); return; }
+        // It opens over them: they run for it, and get no farther than where it catches them.
+        float k = (a - GripGeometry.RUN_FROM) / (float) (GripGeometry.CAUGHT - GripGeometry.RUN_FROM);
         for (Map.Entry<Who, StoryActorEntity> e : actors.entrySet()) {
-            Vec3 from = ReckoningGeometry.mark(cast, e.getKey(), ground, facing, to), at = place(e.getKey(), ReckoningGeometry.LIFT);
+            Vec3 from = lands.get(e.getKey()), at = place(e.getKey(), ReckoningGeometry.LIFT);
             e.getValue().glide(rest(level, from.lerp(at, k)), at.add(at.subtract(from)));
             e.getValue().pose(StoryActorEntity.Pose.RUN);
         }
+    }
+
+    /** His wave has them, {@code x} ticks ago: off their feet, onto their backs, and up on one knee, their faces to him all the while. */
+    private void blown(int x) {
+        for (Map.Entry<Who, StoryActorEntity> e : actors.entrySet()) {
+            Vec3 from = rest(level, ReckoningGeometry.mark(cast, e.getKey(), ground, facing, to)), at = GripGeometry.blown(from, lands.get(e.getKey()), x);
+            e.getValue().hang(at, LastCutGeometry.yaw(LastCutGeometry.facing(at, ground, facing)), 0);
+            e.getValue().pose(StoryActorEntity.Pose.BLOWN);
+            if (x == 0) sound(e.getKey(), SoundEvents.PLAYER_HURT, 1.2F, e.getKey() == Who.PETER ? .8F : 1.1F);
+            if (x == GripGeometry.AIR) sound(e.getKey(), SoundEvents.PLAYER_BIG_FALL, 1.6F, .75F);
+            if (x > GripGeometry.AIR && x < GripGeometry.SLID - 2 && x % 3 == 0) sound(e.getKey(), SoundEvents.GRAVEL_STEP, .9F, .6F);
+        }
+        if (x == 0) HeroesEvolved.LOGGER.info("Sylar's wave throws {} down", actors.keySet());
     }
 
     /** From BlackHole's own tick, {@code since} ticks after it opened: it has them first. */

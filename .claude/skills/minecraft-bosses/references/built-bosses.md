@@ -478,6 +478,37 @@ and puts story actors in their place), `ReckoningGeometry` (every line, tick and
 - **A body laid along a line already carries the look's pitch.** Vanilla adds the pitch to the head as well, so Claire's
   face turned to the ground instead of back to Peter; `StoryActorRenderer.stretched` takes it out for HELD and LEAP.
 
+### Peter's hand on him, his wave and his way up (December 23, 2026)
+
+The user: "once the sword explodes and the space-time player flies back, Peter would grab Sylar with his telekinesis and
+then when Sylar says his final line, he will blast a wave of energy, knocking Claire and Peter back and that's when he
+will rise into the sky and open the black hole". Classes: `endgame/GripGeometry` (every beat and place of it: the catch on
+the cut's clock, the wave, the throw and the rise on the victory's), `Reckoning.after` and `LastCut.after` (the server),
+`story/actor/RuptureMotion` (Sylar's whole body from the burst to the hole, one track instead of nine poses), actor poses
+`SEIZE, GRASP, CLENCH, STRAIN, BLOWN`, `client/effects/setpiece/GripArt` (the hand, the gathering, the wave, the light
+under him), shots in `BurstLens.caught` and `LastCutFilm.last`. Without Peter nobody lifts him: he kneels as he did, gets
+up, and the wave and the rise are the same. What it taught:
+
+- **Held up is a body, not a height.** Lifting him half a block with his old pose looked like standing on glass. What reads
+  is the order: stopped dead with the arms and legs still going, the chest hauled up first with the head and feet left
+  behind it, a swing, then a hang that is never still, with a struggle every few seconds that does nothing.
+- **The one who holds has to be seen holding.** Every line Peter throws at him shuts the hand harder
+  (`GripGeometry.wrung`), and one number moves Peter's fist, Sylar's body, his height and the drawn fingers together.
+- **A hand from above with a disc for a palm is a halo.** `KineticArt.claw` over a villain's head made him a saint. For
+  somebody held upright the far hand comes from the holder's side: fingers one over another round hips to shoulders, the
+  face left clear (`GripArt.fist`).
+- **What burns through a face can't be there while the face acts.** The brightest cracks covered half of it all through his
+  last line. They now come with the wave (`SylarRenderer`).
+- **Throw people toward the lens, and go back with them.** From the side the wave was a line on the ground with two small
+  bodies in it. From behind the two of them, thrown back at the front's own speed, it is the picture of the scene.
+- **A blast reaches people when its front does.** One function (`GripGeometry.reaches`) gives the tick for the throw, the
+  players' flinch, the shake and the sound, whatever their distance.
+- **A film skipped to its middle still has its first half's bookkeeping.** The film carried the others' places from where
+  they would have run from, so after a console skip they looked at the wrong spot, heads one way and bodies another. When
+  it isn't moving somebody, it now reads where they are (`LastCutFilm.tend`). `RECKONING_HEADS` in the preview measures
+  every head and body against him at every line: add such a check to any scene with a crowd in it.
+- **A head turned fifty degrees is a glance.** For someone watched for a minute the shoulders come round as well (`WATCHES`).
+
 ## Containment Failure: reusable patterns
 
 The Wither (`wither/`: `RiftWitherEntity`, `WitherMoves`, `WitherGeometry`, `WitherArena`, `WitherEvents`; art in
