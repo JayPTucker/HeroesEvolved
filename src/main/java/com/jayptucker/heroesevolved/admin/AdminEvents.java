@@ -135,9 +135,9 @@ public final class AdminEvents {
         out.add(entry("meteors", "Falling meteors", false, near + " / cancel: server", Meteors.describe()
                 + " Queued great meteors: " + VillageIncidents.pending(Kind.METEOR) + ".", !Meteors.all().isEmpty()
                 || VillageIncidents.pending(Kind.METEOR) > 0, player, "Falling star", "Great meteor", "Find village", "Break nearest", "Great in the wild", "Great at sea"));
-        out.add(entry("clouds", "Holes in the clouds", false, near + " / clear: every player's sky",
+        out.add(entry("clouds", "Holes in the clouds", false, near + " / Fill every hole: every player's sky",
                 com.jayptucker.heroesevolved.sky.CloudHoles.describe() + " Flying through clouds tears them on each player's own screen."
-                        + " Clear fills every hole at once.", false, player, com.jayptucker.heroesevolved.sky.CloudHoleCommands.STARTS));
+                        + " Fill every hole clears them all at once.", false, player, com.jayptucker.heroesevolved.sky.CloudHoleCommands.STARTS));
         var raid = player ? raidAt(target) : null;
         out.add(entry("raid", "Village raid", false, near + " / cancel: same village", raid == null
                 ? "No raid within 64 blocks. Start needs a loaded village bell. Surviving raiders remain after cancellation."
@@ -158,12 +158,12 @@ public final class AdminEvents {
                         || com.jayptucker.heroesevolved.company.Salvage.pending() > 0
                         || com.jayptucker.heroesevolved.company.Camp.pending() > 0, player,
                 "Investigate", "Convoy", "Home raid", "Bring the taken", "Salvage team", "Holding camp", "Door knock", "Next raid wave"));
-        out.add(entry("capture", "Capture (downed, cuffs, held)", false, near + " / cancel: every player online",
+        out.add(entry("capture", "Capture (downed, cuffs, held)", false, near,
                 (player ? com.jayptucker.heroesevolved.capture.CaptureCommands.status(target) + " " : "")
                         + com.jayptucker.heroesevolved.company.Camp.all().stream().filter(c -> c.captive() != null).count()
                         + " player(s) held in camps. Down acts as a Company agent's killing blow (the nearest agent comes to cuff);"
                         + " Camp pitches a holding camp 20 blocks ahead and locks the player in; Treat sends the doctor now."
-                        + " Cancel frees everyone: up, uncuffed, camps packed up, gear given back.",
+                        + " Release frees them: up, uncuffed, the camp packed up, gear given back.",
                 com.jayptucker.heroesevolved.capture.CaptureCommands.active(server), player,
                 "Down", "Cuff", "Camp", "Treat now", "Release"));
         out.add(new EventEntry(TOWNS, "Duplicate towns", false, "Every remembered village in the Overworld",
@@ -202,7 +202,7 @@ public final class AdminEvents {
                         + " hurt a townsperson and holsters every officer's gun.",
                 com.jayptucker.heroesevolved.town.Police.anyoneInTrouble(), here,
                 "Fill every post", "Lay a street"));
-        out.add(entry("mayor", "Mayors and statues", false, near + " / cancel: open thanks (selected player's village, else the server)",
+        out.add(entry("mayor", "Mayors and statues", false, near + " / cancel: that village's open thanks",
                 (here ? com.jayptucker.heroesevolved.village.Mayors.status(home, target.blockPosition())
                         : com.jayptucker.heroesevolved.village.Mayors.open(server) + " thanks open on the server.")
                         + " Appoint chooses a new mayor; Thank as a save opens thanks for the player as if they had just saved the"
@@ -212,7 +212,7 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.village.Mayors.open(server) > 0, here,
                 "Appoint mayor", "Thank as a save", "Thank with a statue", "Raise my statue", "Convert old memorials", "Take down statues"));
         int staying = com.jayptucker.heroesevolved.asylum.AsylumData.get(server).stays().size();
-        out.add(entry("lives", "Boss lives and the Asylum", false, "selected player / cancel: let them out of the Asylum as they were (else everyone)",
+        out.add(entry("lives", "Boss lives and the Asylum", false, "selected player / cancel: let them out of the Asylum as they were",
                 (player ? com.jayptucker.heroesevolved.combat.BossLives.describe(target) + " " : "") + staying + " player(s) in the Asylum."
                         + " Take a life costs one in that fight as a death there would; Last light sets off the player's last light"
                         + " (the blast, the Surge on allies near) and sends them to the Asylum; Pass this trial opens the veil of"
@@ -227,9 +227,8 @@ public final class AdminEvents {
         }).sum();
         out.add(entry("objectives", "Journal objectives", false, "selected player / cancel: forget every objective (done and claimed)",
                 (player ? com.jayptucker.heroesevolved.journal.Objectives.describe(target) + " " : "") + waitingAll + " reward(s) waiting online."
-                        + " Complete next marks the player's next open objective done (toast and all); Complete all does every one;"
                         + " Claim waiting pays every reward they have waiting; Hide tracker or Show tracker switches their on-screen tracker."
-                        + " Cancel forgets them all, so they can be earned again.",
+                        + " Forgetting them all lets them be earned again. Journal, further up, marks one done.",
                 waitingAll > 0, player,
                 "Complete next", "Complete all", "Claim waiting", "Hide tracker", "Show tracker"));
         out.add(entry("foretold", "Isaac's paintings", false, near + " / cancel: every painting's future",
@@ -241,13 +240,13 @@ public final class AdminEvents {
                 "Paint a meteor", "Paint a fugitive", "Paint trouble", "Due now"));
         boolean playing = !com.jayptucker.heroesevolved.combat.Ultimates.live().isEmpty();
         out.add(entry("ultimate", "Class Supers", false, (player ? target.getName().getString() : "Select an online player")
-                        + " / cancel: this player (no selection: every Super playing)",
+                        + " / cancel: this player",
                 com.jayptucker.heroesevolved.combat.UltimateCommands.status(server, target)
                         + " Cast leaves the meter alone; Offense still needs a foe in front of the player.",
                 player ? com.jayptucker.heroesevolved.combat.Ultimates.running(target) : playing, player,
                 "Cast their class's Super", "Fill their Super", "Empty their Super"));
         out.add(entry("combo", "Power combos", false, (player ? target.getName().getString() : "Select an online player")
-                        + " / cancel: this player's combo (no selection: every combo and open window)",
+                        + " / cancel: this player's combo",
                 com.jayptucker.heroesevolved.combat.ComboCommands.status(server, target)
                         + " Play starts the combo at once with the nearest player whose power fits, on the foe the player looks"
                         + " at (or the nearest one in reach): no stamina, window or cooldown check. An Aurora and a Sunborn"
@@ -256,14 +255,14 @@ public final class AdminEvents {
                         : !com.jayptucker.heroesevolved.combat.PowerCombos.live().isEmpty() || !com.jayptucker.heroesevolved.combo.TrueBlue.live().isEmpty(), player,
                 "Play a combo", "Clear their cooldown", "Switch their combos on/off"));
         out.add(entry("timefields", "Time fields", false, (player ? "Round " + target.getName().getString() : "Select an online player")
-                        + " / cancel: this player's fields (no selection: every field)",
+                        + " / cancel: this player's fields",
                 com.jayptucker.heroesevolved.time.TimeFlow.status(server)
                         + " Start runs a timed field round the player, power or not; change the settings in Time field settings.",
                 player ? com.jayptucker.heroesevolved.time.TimeFlow.holds(target)
                         : !com.jayptucker.heroesevolved.time.TimeFlow.fields(server).isEmpty(),
                 player && !com.jayptucker.heroesevolved.time.TimeFlow.holds(target), "Between Seconds", "Still World"));
         out.add(entry("otherself", "The Other You", false, (player ? target.getName().getString() : "Select an online player")
-                        + " / cancel: this player's other self (no selection: every one)",
+                        + " / cancel: this player's other self",
                 com.jayptucker.heroesevolved.time.SecondSelf.status()
                         + " Split tears a second body out of the player for the configured time, power or not; cancel folds it"
                         + " back, handing over what it mined.",
@@ -308,7 +307,7 @@ public final class AdminEvents {
         out.add(new EventEntry(PORTAL, "End portal: who it takes", false, "Entire server; saved with the world; offerings from now on",
                 com.jayptucker.heroesevolved.endportal.PortalPact.status(server), com.jayptucker.heroesevolved.endportal.PortalPact.get(server).changed(), true,
                 List.of(com.jayptucker.heroesevolved.endportal.PortalPact.buttons(server))));
-        out.add(entry("dragon", "End: The Living Seal", true, near + " / phases and cancel: all fighters",
+        out.add(entry("dragon", "End: The Living Seal", true, near + " / the rest: all fighters",
                 com.jayptucker.heroesevolved.endgame.EndBattle.status(server) + com.jayptucker.heroesevolved.endportal.Plunge.line() + com.jayptucker.heroesevolved.story.companion.EndArrival.status(server),
                 com.jayptucker.heroesevolved.endgame.EndBattle.active() || com.jayptucker.heroesevolved.endportal.Plunge.running(), player,
                 "Start fight", "Advance phase", "Break its locks", "Ground it", "Finish Dragon", "Spew brood",
@@ -328,7 +327,7 @@ public final class AdminEvents {
         out.add(entry("hole", "Black hole (2.0 part one)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Release and Take / the rest: the whole world / cancel: let everyone go and close it",
                 com.jayptucker.heroesevolved.endgame.hole.BlackHole.status(server) + " " + com.jayptucker.heroesevolved.time.TimeCrack.status(server)
-                        + " Held players cross into the new world when their films (the explosion, then adrift in space until a rift opens) end (the New world row); Release puts them back where"
+                        + " Held players cross into the new world when their films (the explosion, then adrift in space until a rift opens) end (New world, Player page); Release puts them back where"
                         + " they came into the End from instead, keeping their power, items, level and Mastery."
                         + " Offline players are let go at their next login (/heroesevolved hole release <name>)."
                         + " Open over the island doesn't eat anything; Eat the End starts the eating Sylar's death starts, and what it"
@@ -347,7 +346,7 @@ public final class AdminEvents {
                 "Mark corners on / off (selected)", "Copy every build now", "Show selected the builds in space", "Drop a build near selected (test)"));
         // The new world (2.0: newworld/NewWorld, Crossing, Landfall).
         out.add(entry("newworld", "New world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
-                        + " for Cross, End pieces, Visit, Undo, Carries, Dirt / the rest: whole world / cancel: end every fall",
+                        + " for Cross, End pieces, Visit, Undo, Carries, Dirt / the rest: whole world / cancel: everyone in the air",
                 com.jayptucker.heroesevolved.newworld.NewWorldAdmin.status(server)
                         + " Cross takes the power (kept on record) and the ender chest's contents (kept for the way back) and drops them out of the sky;"
                         + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world."
@@ -379,13 +378,13 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.reborn.RebornAdmin.on(server), com.jayptucker.heroesevolved.reborn.RebornAdmin.can(server), com.jayptucker.heroesevolved.reborn.RebornAdmin.STARTS));
         // The new world's nights (2.0: nights/Nights).
         out.add(entry(com.jayptucker.heroesevolved.nights.NightsAdmin.ROW, "Nights in the new world (2.0)", true, (player ? target.getName().getString() + " and whoever is near them" : "Select an online player")
-                        + " / the last button: the whole world / cancel: everything out there goes",
+                        + " / the last button: the whole world / cancel: everything out there",
                 com.jayptucker.heroesevolved.nights.NightsAdmin.status(server)
-                        + " Rain and towns keep the Endborn away, and a shut door keeps them out. Which nights they come, and monsters with old powers, can be switched off under World events.",
+                        + " Rain and towns keep the Endborn away, and a shut door keeps them out. Which nights they come, and monsters with old powers, can be switched off here or on the Server page.",
                 com.jayptucker.heroesevolved.nights.NightsAdmin.out(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null, com.jayptucker.heroesevolved.nights.NightsAdmin.STARTS));
         // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
         out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
-                        + " for Go, Build and the Endborn / the rest: the whole world / cancel: send everyone inside out to the door",
+                        + " for Go, Build and the Endborn / the rest: the whole world / cancel: everyone inside, to the door",
                 com.jayptucker.heroesevolved.dungeon.DungeonAdmin.status(server)
                         + " A dungeon can't be broken or built in, and its rooms open in order. Win this room opens the gate of the room its party"
                         + " is in; Start it again shuts every gate; Unseal and forget it lets its blocks be broken and a new one be placed.",
@@ -393,7 +392,7 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.dungeon.DungeonAdmin.STARTS));
         // Heavyweight's one move that takes real blocks away (heavyweight/WholeHouse).
         out.add(entry("houses", "Carried homes (Heavyweight)", false, (player ? target.getName().getString() : "Select an online player")
-                        + " for Put selected's back / the rest and cancel: every world",
+                        + " for Put selected's back / the rest: every world",
                 com.jayptucker.heroesevolved.heavyweight.WholeHouse.status(server),
                 com.jayptucker.heroesevolved.heavyweight.WholeHouse.anyUp(server), com.jayptucker.heroesevolved.heavyweight.WholeHouse.anyUp(server),
                 "Put selected's home back", "Put every home back"));
@@ -455,12 +454,12 @@ public final class AdminEvents {
                         || com.jayptucker.heroesevolved.time.wayback.WayBackVision.staging(), player,
                 "Start trip", "Vibe vision", "Reset", "Next beat", "Slip the grip", "Lose the hold",
                 "Sylar: next phase", "Sylar: stagger", "Sylar: one hit left", "Knock fighters down", "Lift everyone", "Touch Peter", "Sylar: break his guard"));
-        out.add(entry("peter", "Peter (brought home)", true, near + " / cancel: send him home",
+        out.add(entry("peter", "Peter (brought home)", true, near + " / cancel: wherever he is",
                 com.jayptucker.heroesevolved.story.companion.PeterHome.status(server),
                 com.jayptucker.heroesevolved.story.companion.PeterHome.find(server) != null, player,
                 "Bring Peter here", "Reset Peter", "Remember: taken"));
         var claire = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
-        out.add(entry("claire", "Claire (her call, her cage, home)", true, near + " / cancel: send her home",
+        out.add(entry("claire", "Claire (her call, her cage, home)", true, near + " / cancel: wherever she is",
                 com.jayptucker.heroesevolved.story.claire.ClaireStory.status(server),
                 claire.stage() == com.jayptucker.heroesevolved.story.claire.ClaireData.Stage.CALLING || claire.caged()
                         || com.jayptucker.heroesevolved.story.claire.ClaireHome.find(server) != null, player,

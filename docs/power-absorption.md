@@ -113,5 +113,5 @@ thrown power arrives, Siphon's healing as each bead reaches you, Cast Off as the
 
 ## For admins
 
-The admin console's testing page has **Give back taken power**: on an absorber, what they hold goes back; on a victim,
-theirs comes back to them, even if whoever holds it is offline. The player's Story line says who holds what.
+The admin menu's Powers page has **Taken powers**, with **Give back taken power**: on an absorber, what they hold goes back; on a victim,
+theirs comes back to them, even if whoever holds it is offline. The Player page says who holds what, under **Body**.

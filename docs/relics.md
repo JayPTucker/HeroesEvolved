@@ -90,6 +90,6 @@ comes back up to the surface above where it fell (or to the world's spawn if the
 
 ## Admin
 
-The admin menu's diagnostics say where each relic stands: still to be found, or out (how, and on which day).
-**Relics: found again** (Debug) lets all of them be found again, for a world whose relic was deleted by a command; one
+The admin menu's **Checks** (Server page) say where each relic stands: still to be found, or out (how, and on which day).
+**Relics: found again** (Powers page) lets all of them be found again, for a world whose relic was deleted by a command; one
 already out stays out there. All three are in the creative tab and JEI has an information page for each.

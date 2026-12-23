@@ -79,6 +79,7 @@ public final class OfflineCommands {
 
     private static List<String> inputs(String action) {
         return switch (action) {
+            case "move_power" -> List.of("<who gets it>");
             case "give_power", "give_dormant_power" -> com.jayptucker.heroesevolved.ability.registry.AbilityRegistry.ABILITIES
                     .keySet().stream().map(Object::toString).sorted().toList();
             case "set_class" -> com.jayptucker.heroesevolved.skills.SkillCatalog.ROLES;
@@ -142,7 +143,18 @@ public final class OfflineCommands {
         int value = 0;
         String text = input.trim().toLowerCase(Locale.ROOT);
         switch (action) {
-            case GIVE_POWER, GIVE_DORMANT_POWER -> argument = text.contains(":") ? text : HeroesEvolved.MOD_ID + ":" + text;
+            // give_power <power> [shared]: beside whoever has it already.
+            case GIVE_POWER, GIVE_DORMANT_POWER -> {
+                String[] words = text.split(" +");
+                argument = words[0].contains(":") ? words[0] : HeroesEvolved.MOD_ID + ":" + words[0];
+                value = words.length > 1 && words[1].equals("shared") ? 1 : 0;
+            }
+            // move_power <who gets it>
+            case MOVE_POWER -> {
+                UUID to = resolve(server, input.trim());
+                if (to == null) { source.sendFailure(Component.literal("No player called " + input.trim() + " is online.")); return 0; }
+                argument = to.toString();
+            }
             case SET_CLASS -> argument = text;
             case TOGGLE_GOD_MODE, TOGGLE_UNLIMITED_ENERGY, NEW_POWER_MARK -> value = switch (text) {
                 case "on", "true" -> 1;

@@ -170,7 +170,7 @@ Dayglass takes the place of the meteor showers, as what the sky brings.
 
 ## Admin controls
 
-`/heroesevolved dungeon` ([admin-menu.md](admin-menu.md)), and the **Dungeons** row of the console:
+`/heroesevolved dungeon` ([admin-menu.md](admin-menu.md)), and the admin menu's Fights page (New world), under **The Navigator and the ship**:
 
 | Command | What it does |
 | --- | --- |

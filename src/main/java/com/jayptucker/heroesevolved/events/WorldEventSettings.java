@@ -42,7 +42,19 @@ public final class WorldEventSettings {
             Map.entry("foretold", WorldEvent.PAINTINGS), Map.entry("sylarstalk", WorldEvent.SYLAR),
             Map.entry("sylarultimatum", WorldEvent.SYLAR), Map.entry("sylardrain", WorldEvent.SYLAR));
 
+    /** Rows whose events have a switch but no word in front of their status ({@link #marked}). */
+    private static final Map<String, List<WorldEvent>> ALSO = Map.of(
+            "raid", List.of(WorldEvent.GIFTED_RAIDERS), "nights", List.of(WorldEvent.NIGHTS, WorldEvent.FALLEN_LIGHT));
+
     private WorldEventSettings() {}
+
+    /** Which of {@link #buttons}'s are {@code row}'s own switches in that world: the admin menu shows them on the row too. */
+    public static List<Integer> buttons(String row, boolean inNewWorld) {
+        List<WorldEvent> its = NEW_ECLIPSE.equals(row) ? inNewWorld ? List.of(WorldEvent.ECLIPSE) : List.of()
+                : inNewWorld && row.equals("eclipse") ? List.of() : ROWS.containsKey(row) ? List.of(ROWS.get(row)) : ALSO.getOrDefault(row, List.of());
+        List<WorldEvent> all = switches(inNewWorld);
+        return its.stream().map(all::indexOf).filter(i -> i >= 0).toList();
+    }
 
     private static String world(boolean inNewWorld) { return inNewWorld ? "the new world" : "the old world"; }
 
@@ -101,7 +113,7 @@ public final class WorldEventSettings {
         WorldEvent event = fresh ? WorldEvent.ECLIPSE : ROWS.get(row.id());
         if (event == null || event.setting(fresh) == null || event.setting(fresh).get()) return row;
         return new EventEntry(row.id(), row.title(), row.story(), row.scope(),
-                "SWITCHED OFF (Events: " + world(fresh).substring(4) + "): it never starts by itself. " + row.status(), row.active(), row.canStart(), row.starts());
+                "SWITCHED OFF: it never starts by itself in " + world(fresh) + ". " + row.status(), row.active(), row.canStart(), row.starts());
     }
 
     // ------------------------------------------------------------------

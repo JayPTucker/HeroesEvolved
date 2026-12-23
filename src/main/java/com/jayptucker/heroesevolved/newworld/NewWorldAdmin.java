@@ -114,7 +114,7 @@ public final class NewWorldAdmin {
                 p.setData(ModDataAttachments.PLAYER_PROGRESSION, new PlayerProgressionData(c.mastery()));
                 PlayerPowerSyncService.sync(p);
                 power = ", " + c.power().getPath() + " back";
-            } else power = ", but " + c.power().getPath() + " is held by someone else now";
+            } else power = ", but " + c.power().getPath() + " is held by someone else now (Player page, Give awake can let both have it)";
         }
         ServerLevel overworld = p.getServer().overworld();
         DimensionTransition to = new DimensionTransition(overworld, p, DimensionTransition.DO_NOTHING);

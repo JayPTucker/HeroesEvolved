@@ -80,6 +80,13 @@ public final class EclipseSavedData extends SavedData {
         return eclipseId == 0;
     }
 
+    /** The first Eclipse counts as been, with none played (the admin menu's "Go to here", to a later point of the story). */
+    public void passOver() {
+        if (eclipseId != 0) return;
+        eclipseId = 1;
+        setDirty();
+    }
+
     /** Sets the world's first Eclipse day ({@link EclipseCalendar#UNANCHORED} puts the old calendar back). */
     public void anchor(long day) {
         if (anchorDay != day) {

@@ -238,10 +238,10 @@ Section `shanti`:
 
 ## Admin
 
-- The admin menu's player page shows a body's Formula history on its Story line (awakenings, a shared power, the wait
-  left). **Reset Formula** (Selected player / testing) clears it: no tolerance, no wait, and the blood order starts
+- The admin menu's player page shows a body's Formula history under **Body** (awakenings, a shared power, the wait
+  left). **Reset Formula**, beside it, clears it: no tolerance, no wait, and the blood order starts
   again. Offline, it waits for their login; `/heroesevolved player <name> reset_formula` does the same, online or not.
-- **Shanti: infect / worsen / cure** (Selected player / testing) give a body the strain, move it on to its next stage
+- **Shanti: infect / worsen / cure**, there too, give a body the strain, move it on to its next stage
   (worsening the last stage takes the power, if the server allows that), or cure it with the cure's protection. Its
   stage shows on the player's Story line. Offline, each waits for their login; `/heroesevolved player <name>
   shanti_infect` (or `shanti_worsen`, `shanti_cure`) does the same.

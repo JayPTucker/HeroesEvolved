@@ -161,7 +161,7 @@ public final class ObjectivesPreview {
             case 410 -> capture = "10-journal-tracking.png";
             case 420 -> { mc.setScreen(null); check("level_5".equals(ClientObjectives.tracked()), "Track follows the one picked"); }
             case 432 -> capture = "11-tracker-picked.png";
-            case 440 -> { AdminScreen.showEvent("objectives"); server(AdminService::open); }
+            case 440 -> { AdminScreen.showPlace("objectives"); server(AdminService::open); }
             case 462 -> capture = "12-admin-objectives.png";
             case 470 -> {
                 mc.setScreen(null);

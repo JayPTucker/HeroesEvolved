@@ -165,6 +165,10 @@ is in [new-world.md](new-world.md#the-first-town).
 - **`NightHunt` is one visit:** quiet, a seam each (`SEAM` ticks, shared with `NightArt`), then the pack. Whoever has a foe fights; whoever hasn't takes a
   `post` round the last place they knew. One at a time looks for a `gap` it can see somebody through. **They step only to what they can see** (`EndbornEntity.sees`), which is
   the whole of "shut the door", so never give them a second way in.
+- **A Strider can't walk through a doorway** (2.8 blocks tall), so it folds in, and only from where it can see in: 9 to 14 blocks out. When it sees its foe
+  and has no way to them on foot (`shutOut`) it stays put until it may fold. It used to walk on while its fold rested, lose sight of them under the top of the
+  door, and stand there, and players could leave a door open all night; `NightsGameTests.aShutDoor...` failed now and then for it. When a test like that
+  fails, print everyone's place, act and sight every ten ticks: that showed it at once.
 - **`NightGround.at` is where one of them can stand** outside: solid top, room for three blocks, not in a town or a dungeon. `side` picks several along the trees.
 - **Everything out there is forgotten with the server** (`Nights.stopped`), and an Endborn whose visit is gone folds away by itself.
 - **`FallenLight.wake` makes a lit monster:** a gifted mob of origin `FALLEN`, marked rolled and touched so nothing else gives it a power, scaled by `MobScaling.keepPace`.

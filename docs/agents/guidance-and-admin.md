@@ -249,8 +249,31 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
 
 ## Keep operator tools current
 
+- **`admin/AdminLayout` is the one list of where everything is** (December 23, 2026: the user's *"we need a redone admin menu.
+  Organized better for 1.0 and 2.0. All story events, cutscenes, etc in order"*). The screen draws from it, the search reads it
+  and `AdminLayoutGameTests` fails for a row, a row's button or a `Cutscene` that has no place, so build the thing, run
+  `py -3 tools/test.py admin` and put it where the message says:
+  - **A new row** (`AdminEvents`): a `Place` in the group of the page it belongs to, for each world it works in. `row(id, row)` shows
+    all of it; `named` calls it something shorter (the list has room for about 26 letters); `some` puts only some of its buttons
+    there; `just` does too, with words of its own because the row's are about other buttons (such a place has no way to stop it).
+  - **A new cutscene:** `film(Cutscene.X)` on the line of the story it plays at. Show and On / Off draw themselves.
+  - **A new step of the story:** a `Line`, and in `AdminStory` its mark (`done` and `now`) and what **Go to here** changes. The
+    question and the deed are **one list of changes** there: what is asked is what is done. It refuses while anything runs, never
+    undoes a crossing and never gives back an Eclipse.
+  - **A button that can't be undone:** its warning in `AdminLayout.warning`. That alone makes it red and makes it ask.
+  - **How a row is stopped:** its name in `AdminLayout.CANCELS`, unless "Cancel event" says it. "" where one of its own buttons does
+    the same. The first photographs had "Cancel event" on objectives (it forgets every one) and on fourteen more where it wasn't one.
+  - **About one player:** `ONE_PLAYER`. With somebody selected who is offline, those rows' cancels used to fall on everyone
+    online (every player's objectives forgotten); now the server refuses.
+  - **Its words:** write a row's scope and status with " / cancel: everyone" and "Cancel sends everyone home". Where its button
+    has a name of its own, `AdminLayout.says` puts that name in (a button called "Call him off" under a text that said
+    "Cancel" sent the reader looking for a Cancel); a test fails for a "cancel" it can't replace.
+- `AdminLayout` holds no client class (the server reads it for `AdminStory`). The rows' titles and buttons come from the server,
+  so the search takes them as `Rows`.
+- **What is drawn in front of the menu is moved forward** (`AdminScreen.question`): text with a shadow stands 0.03 before what is
+  filled after it, so the menu's button names showed through the red question.
 - `admin/AdminCommands` walks the server's registered Brigadier trees on refresh, including separately registered
-  branches such as Mimicry. The Commands tab must not maintain a second hand-written list of command strings.
+  branches such as Mimicry. The Commands page must not maintain a second hand-written list of command strings.
   Register new debug commands under `/heroesevolved`; add any genuinely new root to `AdminCommands.ROOTS` and test it.
   The browser filters by the operator's permissions and opens a template in vanilla chat. It does not execute on
   selection. Commands run as the operator, at their position; the sidebar player is not an implicit target.
@@ -271,7 +294,7 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
 - **A cutscene is shown as a rehearsal, never as the event** (the user, December 21, 2026: "Have a way to manually toggle
   cutscenes in admin menu"; both readings were built: a Play button for each and a switch for each). `cutscene/Cutscene`
   lists them, `Cutscenes` shows them, `CutsceneSettings` switches them. A new cutscene of the story needs all of:
-  1. a line in `Cutscene` with what it shows and what its switch leaves;
+  1. a line in `Cutscene` with what it shows and what its switch leaves, and its place in the story (`AdminLayout`);
   2. a `Rehearsal` (`refuses`, `set` in the dark, `ready`, `begin`, `tick`, `end`) from the class that plays it, which
      sets the scene with its **show** flag, so every place that would save, award, move or take something asks the flag;
   3. `Cutscenes.on(...)` where the story starts it, with what the scene does to the world done at once when it is off.
@@ -301,7 +324,8 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
 - **An upkeep job is a tool row.** The "Duplicate towns" row (`AdminEvents.TOWNS`, `village/Towns`) has nothing running
   to cancel: `AdminEvents.tool` makes `AdminScreen` draw it as FOUND / ALL CLEAR with its buttons ("Merge now") and no
   Cancel, and "Cancel all events" skips it. Its status is the live list the command prints (`village towns`).
-- **"Cancel all events" never takes progress** (`AdminService.KEPT_BY_CANCEL_ALL`, December 2026): it walked every row's
+- **"Cancel all events" is for every player and never takes progress** (`AdminService.KEPT_BY_CANCEL_ALL`, December 2026). It passed
+  the selected player to each row's cancel, so only that player's Super, combo and time field stopped; it passes nobody now. And it walked every row's
   cancel, so it forgot the selected player's objectives, drained their Eclipse armour and ran the End's
   `reset(server, false)` (End never won, checkpoint gone) with no fight running. A row whose cancel resets progress goes in
   that set; a running End fight stops with `reset(server, true)`.
@@ -342,7 +366,20 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
     REFRESH's argument and is kept per operator in `AdminService.FILTERS`), read in full only when selected. The page
     shows the saved figures, **Waiting for login** with a Cancel per edit, and after a join **Applied at their last
     login** (`OfflineEdits.applied`, kept in memory only).
-- **Class & skills on the Players page (December 2026).** `SET_CLASS` (argument: role) goes through
+- **Moving a power and letting two have the same (December 2026).** `admin/PowerMove`: `move`, `give`, `holders`, `names`.
+  Commands `power move` and `power share`; actions `MOVE_POWER` (target: whoever has it, argument: the id of whoever gets it) and
+  `GIVE_POWER` / `GIVE_DORMANT_POWER` with value 1 (0 is refused if somebody has it). How a shared power is kept:
+  [formula.md](formula.md), "More than one player with the same power".
+  - **A move acts at once on somebody who isn't here, and still never writes their file.** That the power in the file is
+    somebody else's now is `PowerOwnershipSavedData.moved`; `PowerMove.login` takes it out of them first thing at login
+    and gives them another. Anything that reads a saved file for a power asks `PowerOwnershipSavedData.gone` (it also knows
+    `Sleepers`' and `Bearer`'s own marks); `OfflinePlayers.read` and `holds` do already, so use those.
+  - `MOVE_POWER` is handled in `AdminService.request` before the offline queue, as the who-gets-which actions are.
+  - In the new world whoever lost theirs is due another through `Sleepers.moved`; one that slept is laid in the other with
+    `Sleepers.lay`, so it still wakes at dawn; Worldwalking goes with `Bearer.hand`, which moves the shards.
+  - The questions' words are `AdminLayout.moving` and `sharing`; the menu knows who has what from
+    `AdminStatePayload.holders`.
+- **Class & skills on the Player page (December 2026).** `SET_CLASS` (argument: role) goes through
   `SkillTreeService.purchase` on the class node, `RESPEC_SKILLS` and `RESET_SKILL_TREE` through `reset` (below), `RESET_LOADOUT` through
   `bind(key, null)` for keys 1 to 8, `ADD_TRAINING` through `awardTraining`, `RESET_RANKS` through
   `PowerJourney.withoutUses`. Each then calls `SkillTreeService.sync`.
@@ -369,13 +406,13 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
     points / give & take". A real grant beyond the earned caps would be a new rule (for instance letting `taken` go
     negative); ask the user before adding one.
   - Tests: `admin/SkillResetAdminGameTests` (online, offline at join, keys cleared, points kept, permission).
-    Photographed by `tools/admin-preview.init.gradle` (`admin-23` to `26`).
+    Photographed by `tools/admin-preview.init.gradle` (`-Ponly=offline`).
 - **Taking skill points away.** `TAKE_SKILL_POINTS` (value: points; negative gives taken ones back) moves
   `PowerJourney.taken` (saved as `taken_points`, 0 to 100). `SkillTreeService.storyPoints` subtracts it, so every
   spend, refund and display already counts it, and no second rule exists. The free total may go below zero: learned
   skills stay, nothing new can be bought, and a Respec refunds against the smaller total. Takes queued for an offline
   player add up (they are not a setter); the Build line in the console shows "k taken".
-- Guidance itself has “Replay tips” and “Give civilian journal” under Debug. Journal delivery reads the actual
+- Guidance itself has “Replay tips” and “Give civilian journal” on the Player page, under Journal. Journal delivery reads the actual
   loot table, so editing its content needs no duplicate admin catalogue. Resetting another player's history is an
   operator action, never a normal player's client preference request.
 
@@ -389,15 +426,12 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
 - **The new world's own rows** (December 22, 2026): `new_eclipse` and `newpowers`. An action on a player that must name one of
   a list (which power to put to sleep) is a variant past the row's fixed ones (`NEW_POWERS_ACTS` + its place in
   `NewPowers.DRAWN`), so the list grows by itself.
-- **Journal objectives** (events page): complete the player's next objective or all of them, pay every waiting
-  reward, hide or show their tracker; cancel forgets every objective. The same as
-  `/heroesevolved objectives list|complete|claim|track|reset`.
-- **Objectives on the Players page (December 2026).** The user asked to force-complete quests from the console. The
-  Players page's **OBJECTIVES / QUESTS** picks one objective and sends `COMPLETE_OBJECTIVE` (argument: its id, or
+- **Objectives (December 2026).** The user asked to force-complete quests from the console. The Player page's **Journal** picks one objective and sends `COMPLETE_OBJECTIVE` (argument: its id, or
   "all"), which is `ObjectiveCommands.complete`, so the FTB chapter's advancement task ticks with it and the reward
   waits to be claimed (never paid here). It is in `AdminService.WAITS`, so it queues for an offline player. Live status
   is `PlayerEntry.objectives` (the ids done, in the Journal's order; `VersionMismatch.NETWORK` 212). "All" goes through
-  `Objectives.complete(player, ids)`, one mark and one toast, not one per objective. Test:
+  `Objectives.complete(player, ids)`, one mark and one toast, not one per objective. The row's own Complete next and
+  Complete all are therefore not drawn (`AdminLayout.DRAWN`); its rewards, tracker and Forget are further down the page. Test:
   `admin/ObjectiveAdminGameTests`.
 
 ## Verification
@@ -414,9 +448,11 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   Claire's copy, and the eclipse button and Powers key before and after awakening.
 - `guidance` also runs `EvolutionBookGameTests` (copies owed and stocked, Claire's copy once beside her
   note, veterans handed one, the recipe).
-- `tools/admin-preview.init.gradle` clicks the real console, checks filtering and opens a command template without
-  submitting it, at normal and compact GUI scales. Its last part saves an "Away_Hero" file, types "away" into the
-  player search, selects them, queues three edits, checks travel is greyed and cancels one (`admin-19` to `22`).
-  Scroll the page at the middle of the body (`s.width / 2.0 + 60`): the old `s.width - 25` fell outside the panel,
-  so `click` never scrolled and buttons below the fold were reported missing. Look at every changed screenshot. Run the whole gameplay suite
+- **Photographing the admin menu:** `tools/admin-preview.init.gradle` presses the real menu in a world with a first town and three
+  crossed players. `-Ponly=` runs parts alone: `pages` (every page and place of both worlds, every line of the story open; fails for a
+  name with no room), `compact` (the same pages at GUI scale 3), `story` (Go to here, a showing, who has to be there, the search),
+  `tools` (start and stop, switches, settings, commands), `offline` ("Away_Hero", found by search, edits waiting, the skill
+  tree's reset) and `powers` (who gets which). It is a list of steps (`open`, `turn`, `press`, `sure` for one that asks, `photo`):
+  add yours to the part it belongs to. `AdminScreen.showPlace`, `showLine` and `showPart` open the menu anywhere, for any preview.
+  Look at every changed screenshot. Run the whole gameplay suite
   after focused tests pass, and keep [player-guidance.md](../player-guidance.md) current.

@@ -234,7 +234,7 @@ public final class ChoicesGameTests {
             for (String said : List.of(Choices.set(server, p.getUUID(), NewPowers.AURORA), Choices.mark(server, p.getUUID(), true), Choices.clear(server, p.getUUID())))
                 h.assertTrue(said.startsWith("Entropy has already woken in "), "Refused, with why: " + said);
             h.assertTrue(NewPowers.ENTROPY.equals(data.set(p.getUUID())) && data.marked().isEmpty(), "and nothing changed");
-            h.assertTrue(Choices.set(server, q.getUUID(), NewPowers.ENTROPY).contains("one player has each") && data.set(q.getUUID()) == null, "Nor is it anybody else's to be given");
+            h.assertTrue(Choices.set(server, q.getUUID(), NewPowers.ENTROPY).contains("Move their power gives it to ") && data.set(q.getUUID()) == null, "Nor is it anybody else's to be given");
             h.assertTrue(Choices.view(server, p.getUUID()).line().contains("Woken: Entropy") && Choices.view(server, q.getUUID()).line().contains("not woken yet"), "The menu says which is which: "
                     + Choices.view(server, p.getUUID()).line() + " / " + Choices.view(server, q.getUUID()).line());
             // They aren't here: still so, by what the world remembers.

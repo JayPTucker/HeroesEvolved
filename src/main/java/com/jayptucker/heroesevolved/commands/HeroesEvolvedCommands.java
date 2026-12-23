@@ -149,6 +149,26 @@ public final class HeroesEvolvedCommands {
                                                 )
                                         )
                                 )
+                                // Beside whoever has it already: more than one player with the same power.
+                                .then(Commands.literal("share")
+                                        .then(Commands.argument("targets", EntityArgument.players())
+                                                .then(Commands.argument("ability", StringArgumentType.word())
+                                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                                                AbilityRegistry.ABILITIES.keySet().stream().map(ResourceLocation::getPath), builder))
+                                                        .executes(context -> shareAbility(context.getSource(), EntityArgument.getPlayers(context, "targets"),
+                                                                StringArgumentType.getString(context, "ability"), true))
+                                                        .then(Commands.literal("dormant")
+                                                                .executes(context -> shareAbility(context.getSource(), EntityArgument.getPlayers(context, "targets"),
+                                                                        StringArgumentType.getString(context, "ability"), false))))))
+                                // Out of a player who is here or not, into one who is.
+                                .then(Commands.literal("move")
+                                        .then(Commands.argument("from", StringArgumentType.word())
+                                                .suggests(com.jayptucker.heroesevolved.admin.OfflineCommands.PLAYERS)
+                                                .then(Commands.argument("to", StringArgumentType.word())
+                                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                                                context.getSource().getServer().getPlayerList().getPlayerNamesArray(), builder))
+                                                        .executes(context -> moveAbility(context.getSource(), StringArgumentType.getString(context, "from"),
+                                                                StringArgumentType.getString(context, "to"))))))
                                 .then(Commands.literal("remove")
                                         .then(Commands.argument(
                                                         "targets",
@@ -401,7 +421,7 @@ public final class HeroesEvolvedCommands {
 
         if (grantedCount == 0) {
             source.sendFailure(Component.literal(holder != null
-                    ? "Only one player can have " + abilityId.getPath() + ", and " + holder + " still has it. Remove it from them first."
+                    ? held(abilityId, holder)
                     : "Selected players already have powers."
             ));
             return 0;
@@ -418,6 +438,42 @@ public final class HeroesEvolvedCommands {
         );
 
         return grantedCount;
+    }
+
+    private static String held(ResourceLocation ability, String holder) {
+        return "One player has " + ability.getPath() + " at a time, and " + holder + " has it. /heroesevolved power share lets more than one have it, power move takes it from "
+                + holder + ", or remove it from them first.";
+    }
+
+    /** Each of them has it, in place of what they had, whoever else does. */
+    private static int shareAbility(CommandSourceStack source, java.util.Collection<ServerPlayer> players, String abilityName, boolean awake) {
+        ResourceLocation ability = toAbilityId(abilityName);
+        if (!AbilityRegistry.ABILITIES.containsKey(ability)) {
+            source.sendFailure(Component.literal("Unknown Heroes Evolved power: " + abilityName));
+            return 0;
+        }
+        int given = 0;
+        for (ServerPlayer player : players) {
+            String said = com.jayptucker.heroesevolved.admin.PowerMove.give(player, ability, awake, true);
+            if (said.startsWith("Gave ")) { given++; source.sendSuccess(() -> Component.literal(said), true); }
+            else source.sendFailure(Component.literal(said));
+        }
+        return given;
+    }
+
+    private static int moveAbility(CommandSourceStack source, String from, String to) {
+        var server = source.getServer();
+        java.util.UUID donor = com.jayptucker.heroesevolved.admin.OfflineCommands.resolve(server, from), heir = com.jayptucker.heroesevolved.admin.OfflineCommands.resolve(server, to);
+        if (donor == null || heir == null) {
+            source.sendFailure(Component.literal("No player called " + (donor == null ? from : to) + " is online or saved on this server."));
+            return 0;
+        }
+        String no = com.jayptucker.heroesevolved.admin.PowerMove.refusal(server, donor, heir);
+        if (no != null) { source.sendFailure(Component.literal(no)); return 0; }
+        String said = com.jayptucker.heroesevolved.admin.PowerMove.move(server, donor, heir);
+        com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("[Admin] {} -> power move: {}", source.getTextName(), said);
+        source.sendSuccess(() -> Component.literal(said), true);
+        return 1;
     }
 
     private static int replaceAbility(
@@ -448,7 +504,7 @@ public final class HeroesEvolvedCommands {
         if (replacedCount == 0) {
             source.sendFailure(Component.literal(
                     holder != null
-                            ? "Only one player can have " + abilityId.getPath() + ", and " + holder + " still has it. Remove it from them first."
+                            ? held(abilityId, holder)
                             : "Selected players already have this power unlocked."
             ));
             return 0;
