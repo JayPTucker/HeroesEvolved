@@ -18,6 +18,7 @@ import java.util.List;
  *     <li>{@code cutscene list}: who is being shown what, and which are switched off.</li>
  *     <li>{@code cutscene play <scene>|ending [player]}: plays it for a player; nothing in it counts ({@link Cutscenes}).</li>
  *     <li>{@code cutscene stop [player]}, {@code cutscene stopall}: stops it, and they are back where they stood.</li>
+ *     <li>{@code cutscene again [player]}: the first volume's chapter titles are shown to them again when they next come to each ({@link ChapterTitles}).</li>
  *     <li>{@code cutscene on|off <scene>}, {@code cutscene defaults}: whether the story plays it, for the server ({@link CutsceneSettings}).</li>
  * </ul>
  */
@@ -38,6 +39,10 @@ public final class CutsceneCommands {
                                 .then(Commands.argument("target", EntityArgument.player())
                                         .executes(c -> reply(c.getSource(), Cutscenes.stop(EntityArgument.getPlayer(c, "target"))))))
                         .then(Commands.literal("stopall").executes(c -> reply(c.getSource(), Cutscenes.stopAll())))
+                        .then(Commands.literal("again")
+                                .executes(c -> reply(c.getSource(), ChapterTitles.forget(c.getSource().getPlayerOrException())))
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .executes(c -> reply(c.getSource(), ChapterTitles.forget(EntityArgument.getPlayer(c, "target"))))))
                         .then(turn("on", true))
                         .then(turn("off", false))
                         .then(Commands.literal("defaults").executes(c -> reply(c.getSource(), CutsceneSettings.defaults())))));

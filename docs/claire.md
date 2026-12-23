@@ -59,6 +59,9 @@ comes in over a few seconds, broken by static, one line per beat in the dialogue
 
 ## Claire in the Wither's fight
 
+The first time each of you goes in, the fight opens with its chapter's title, **CHAPTER FOUR**, *Fight or Flight*, which
+shows her up there before the Wither comes ([wither.md](wither.md), "The title over her fight").
+
 Claire is caged high above the Ossuary's dais, hanging from a chain that runs up into the dark. She wears what she had
 on the night of the Last Day (her cheerleading uniform, red and white with gold trim and a round badge). Once she has slept
 at home she changes into her own clothes, a navy leather jacket, a charcoal top and grey jeans. A gold thread runs from her chest down to a

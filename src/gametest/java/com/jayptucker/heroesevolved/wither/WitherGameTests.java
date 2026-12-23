@@ -74,6 +74,8 @@ public final class WitherGameTests {
         }catch(ReflectiveOperationException error){throw new AssertionError(error);}
         p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4,2,4))));p.setGameMode(GameType.SURVIVAL);
         p.setData(ModDataAttachments.PLAYER_ABILITIES,PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.PYROKINESIS_ID));
+        // (The chapter's title over Claire's fight has its own tests: ChapterFourGameTests.)
+        com.jayptucker.heroesevolved.cutscene.ChapterTitles.mark(p,com.jayptucker.heroesevolved.cutscene.ChapterTitles.Chapter.FOUR);
         PlayerProgressionService.setPowerLevel(p,level);LIVE.add(p);return p;
     }
     private static void ready(GameTestHelper h){

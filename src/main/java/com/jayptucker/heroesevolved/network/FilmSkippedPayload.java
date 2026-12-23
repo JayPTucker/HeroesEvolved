@@ -9,8 +9,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * A client has skipped the film of Sylar stepping into the stopped second (client/effects/intro/WakeFilm): once everyone
- * has, his fight begins (time/wayback/WayBackWake). It says nothing else and changes nothing by itself.
+ * A client has skipped the film on its screen: Sylar stepping into the stopped second (client/effects/intro/WakeFilm), or
+ * one of the first volume's chapter titles (client/effects/ChapterFilm). Once everyone has, what waits for it goes on
+ * (time/wayback/WayBackWake, cutscene/ChapterTitles). It says nothing else and changes nothing by itself.
  */
 public record FilmSkippedPayload() implements CustomPacketPayload {
     public static final FilmSkippedPayload INSTANCE = new FilmSkippedPayload();
@@ -21,7 +22,10 @@ public record FilmSkippedPayload() implements CustomPacketPayload {
 
     public static void handle(FilmSkippedPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer p) com.jayptucker.heroesevolved.time.wayback.WayBackWake.skipped(p);
+            if (!(context.player() instanceof ServerPlayer p)) return;
+            // (Never both: his film begins long after the title is over.)
+            if (com.jayptucker.heroesevolved.cutscene.ChapterTitles.watching(p)) com.jayptucker.heroesevolved.cutscene.ChapterTitles.skipped(p);
+            else com.jayptucker.heroesevolved.time.wayback.WayBackWake.skipped(p);
         });
     }
 }
