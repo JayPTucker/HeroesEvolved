@@ -876,6 +876,7 @@ public final class FrozenCityFight {
         f.sound(f.sylar.position(), SoundEvents.ANVIL_LAND, 0.8F, 0.5F);
         for (Kneel k : List.copyOf(f.kneeling.values())) lift(f, k.player, k.player);
         WayBackHold.calm();
+        WayBack.beaten();
         for (ServerPlayer p : f.party) {
             PacketDistributor.sendToPlayer(p, new TimeIntroPayload(TimeIntroPayload.PAST_BEATEN));
             SylarVoice.sayNow(p, "story.heroesevolved.sylar.city.beaten");

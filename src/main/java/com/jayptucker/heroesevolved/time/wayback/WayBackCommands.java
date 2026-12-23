@@ -21,12 +21,12 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *     <li>{@code wayback start [player]}: takes a player into the past as if they held Hiro's sword and pressed Freeze.</li>
  *     <li>{@code wayback vision [player]}: shows a player the Vibe owner's vision of the trip now.</li>
  *     <li>{@code wayback status}, {@code wayback cancel} (everyone home), {@code wayback reset [player]},
- *     {@code wayback finish} (marks it won, which opens the End).</li>
+ *     {@code wayback finish} (marks it won: Peter comes home and Claire's call is due).</li>
  *     <li>{@code wayback next}: moves the frozen moment on to its next beat (the earlier visit, the reach, the stab).</li>
  *     <li>{@code wayback slip}: the holder's grip slips once (after the stab); {@code wayback lose}: the hold gives out,
  *     time runs and everyone goes home.</li>
  *     <li>{@code wayback peter}: once Sylar is beaten and Peter lies in the road, the holder's touch brings him in and he
- *     talks (then everyone votes in the box).</li>
+ *     talks (then he goes home with everyone).</li>
  * </ul>
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -40,11 +40,8 @@ public final class WayBackCommands {
                         .then(onPlayer("start", 0))
                         .then(onPlayer("vision", 1))
                         .then(onPlayer("reset", 2))
-                        // Marks the way back won without playing it: the End opens (wayback reset closes it again).
-                        .then(Commands.literal("finish").executes(c -> {
-                            WayBackData.get(c.getSource().getServer()).win();
-                            return reply(c.getSource(), "The way back is marked won (Sylar beaten): the End portal can open.");
-                        }))
+                        // Marks the way back won without playing it, and starts what follows (wayback reset undoes the win).
+                        .then(Commands.literal("finish").executes(c -> reply(c.getSource(), WayBack.finish(c.getSource().getServer()))))
                         .then(Commands.literal("next").executes(c -> reply(c.getSource(), WayBack.next(c.getSource().getServer()))))
                         .then(Commands.literal("slip").executes(c -> reply(c.getSource(), WayBack.slip(c.getSource().getServer()))))
                         .then(Commands.literal("lose").executes(c -> reply(c.getSource(), WayBack.lose(c.getSource().getServer()))))

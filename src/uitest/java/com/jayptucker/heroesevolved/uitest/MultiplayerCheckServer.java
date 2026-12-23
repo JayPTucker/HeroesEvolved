@@ -1089,7 +1089,7 @@ public final class MultiplayerCheckServer {
             com.jayptucker.heroesevolved.time.TimeCrack.mend(server);
             // Peter taken home, with no body anywhere: he and Claire (EndgameCheck.begin frees her) step into the fight.
             com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
-            com.jayptucker.heroesevolved.story.companion.PeterHome.remember(server, p, true);
+            com.jayptucker.heroesevolved.story.companion.PeterHome.remember(server, p);
             // Space-Time's own awakening (the city vision) would take them out of the End: seen already.
             p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.TIME_INTRO_SEEN, true);
             p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
@@ -1414,7 +1414,7 @@ public final class MultiplayerCheckServer {
 
     /**
      * The story after the way back, over the network (-PcheckOnly=story; both runs): Claire's call comes in beats on a
-     * real server and tears its breach open beside the player; through it, the Wither's fight with Claire caged over
+     * real server and breaks its breach open a short walk from the player; through it, the Wither's fight with Claire caged over
      * the dais (her cage and spool are our own entities and synced state the client must decode); a blow it drinks her
      * for, the spool broken, its death and her talk, then her landing at home; then the solar flare through its storm,
      * its heat (the player's gauge on the server, the sky and countdown on the client), night's auroras, its arrival and

@@ -18,6 +18,8 @@ import java.util.*;
 public final class WitherData extends SavedData {
     public record Home(ResourceKey<Level> dimension, Vec3 at, float yaw, float pitch) {}
     public Home source;
+    /** The open way in is the one Claire's call broke open (story/claire/SignalGeometry): bigger, and drawn its own way. */
+    private boolean signal;
     private final Map<UUID,Home> homes=new HashMap<>();
     private final Map<UUID,List<CompoundTag>> items=new HashMap<>();
     private final Set<UUID> winners=new HashSet<>();
@@ -26,7 +28,14 @@ public final class WitherData extends SavedData {
     public static WitherData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(WitherData::new,WitherData::load),"heroesevolved_wither");
     }
-    public void source(Home value) { source=value; setDirty(); }
+    public void source(Home value) { source=value; signal=false; setDirty(); }
+    /** The way in, broken open by Claire's call. */
+    public void signal(Home value) { source=value; signal=true; setDirty(); }
+    public boolean signal() { return signal&&source!=null; }
+    /** The middle of the way in, or null while there is none. */
+    public Vec3 gate() {
+        return source==null?null:signal?com.jayptucker.heroesevolved.story.claire.SignalGeometry.middle(source.at()):source.at().add(0,WitherGeometry.GATE_LIFT,0);
+    }
     public Home home(UUID id) { return homes.get(id); }
     public void home(UUID id,Home home) { homes.put(id,home); setDirty(); }
     public void clearHome(UUID id) { homes.remove(id); setDirty(); }
@@ -56,6 +65,7 @@ public final class WitherData extends SavedData {
     public static WitherData load(CompoundTag tag,HolderLookup.Provider access) {
         var data=new WitherData();
         if(tag.contains("source",Tag.TAG_COMPOUND))data.source=decode(tag.getCompound("source"));
+        data.signal=tag.getBoolean("signal");
         for(Tag raw:tag.getList("homes",Tag.TAG_COMPOUND)) {var t=(CompoundTag)raw;if(t.hasUUID("player"))data.homes.put(t.getUUID("player"),decode(t));}
         for(Tag raw:tag.getList("items",Tag.TAG_COMPOUND)) {var t=(CompoundTag)raw;if(t.hasUUID("player")) {
             List<CompoundTag> list=new ArrayList<>();for(Tag stack:t.getList("stacks",Tag.TAG_COMPOUND))list.add((CompoundTag)stack);
@@ -68,6 +78,7 @@ public final class WitherData extends SavedData {
     }
     @Override public CompoundTag save(CompoundTag tag,HolderLookup.Provider access) {
         if(source!=null)tag.put("source",encode(source));
+        tag.putBoolean("signal",signal);
         var hs=new ListTag();homes.forEach((id,h)->{var t=encode(h);t.putUUID("player",id);hs.add(t);});tag.put("homes",hs);
         var its=new ListTag();items.forEach((id,stacks)->{var t=new CompoundTag();t.putUUID("player",id);var l=new ListTag();l.addAll(stacks);t.put("stacks",l);its.add(t);});tag.put("items",its);
         var ws=new ListTag();winners.forEach(id->{var t=new CompoundTag();t.putUUID("player",id);ws.add(t);});tag.put("winners",ws);

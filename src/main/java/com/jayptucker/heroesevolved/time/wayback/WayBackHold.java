@@ -101,8 +101,6 @@ public final class WayBackHold {
         boolean calm;
         /** On their feet for a film (the last blow raised over Sylar): not knelt, and nothing drains until {@link #moved}. */
         boolean standing;
-        /** How the trip ends once the hold is let go: lost, or Peter left behind. */
-        WayBack.Ending ending = WayBack.Ending.LOST;
 
         Hold(ServerPlayer holder) { this.holder = holder; }
     }
@@ -212,7 +210,7 @@ public final class WayBackHold {
         h.ticks++;
         if (h.lostAt >= 0) {
             // Time runs: the dust comes on, and then everyone is home.
-            if (h.ticks - h.lostAt >= LOST_TICKS) WayBack.home(server, h.ending);
+            if (h.ticks - h.lostAt >= LOST_TICKS) WayBack.home(server, WayBack.Ending.LOST);
             return;
         }
         ServerPlayer p = h.holder;
@@ -390,17 +388,13 @@ public final class WayBackHold {
     /** Whether the hold is calm (Sylar gone). */
     public static boolean calmed() { return hold != null && hold.calm; }
 
-    /** The hold is lost: time runs, the dust comes down the avenue, and in {@link #LOST_TICKS} everyone is home. */
-    static void lose(MinecraftServer server) { release(server, WayBack.Ending.LOST, "wayback.heroesevolved.lost"); }
-
     /**
-     * The holder lets go of the moment: time runs, the dust comes down the avenue, {@code line} goes to everyone, and in
-     * {@link #LOST_TICKS} everyone is home with {@code ending}'s line. The hold lost, or Peter left as he asked.
+     * The hold is lost: time runs, the dust comes down the avenue, and in {@link #LOST_TICKS} everyone is home. Never once
+     * Sylar is beaten ({@link #calm}): a holder who burned in the held dust on the way to Peter used to lose the win with it.
      */
-    static void release(MinecraftServer server, WayBack.Ending ending, String line) {
+    static void lose(MinecraftServer server) {
         Hold h = hold;
-        if (h == null || h.lostAt >= 0) return;
-        h.ending = ending;
+        if (h == null || h.lostAt >= 0 || h.calm) return;
         h.lostAt = h.ticks;
         StaminaDrain.stop(h.holder, DRAIN);
         unkneel(h.holder);
@@ -410,7 +404,7 @@ public final class WayBackHold {
             ScreenTintPayload.send(p, 0xB0A08A74, LOST_TICKS, ScreenTintPayload.Style.FLASH);
             p.playNotifySound(ModSounds.TIME_UNSLOW.get(), SoundSource.PLAYERS, 1, 0.5F);
             p.playNotifySound(SoundEvents.GENERIC_EXPLODE.value(), SoundSource.AMBIENT, 1, 0.4F);
-            p.sendSystemMessage(Component.translatable(line).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+            p.sendSystemMessage(Component.translatable("wayback.heroesevolved.lost").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
         }
     }
 
@@ -442,6 +436,7 @@ public final class WayBackHold {
     static String loseNow(MinecraftServer server) {
         Hold h = hold;
         if (h == null || h.lostAt >= 0) return "Nobody is holding the moment (it is held from the stab on).";
+        if (h.calm) return "Sylar is beaten: the hold can't be lost now. Cancel sends everyone home, with Peter.";
         lose(server);
         return "The hold gave out: time runs, and everyone goes home in " + LOST_TICKS / 20 + " seconds.";
     }

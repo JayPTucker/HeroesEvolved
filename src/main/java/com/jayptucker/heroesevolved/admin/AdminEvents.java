@@ -442,7 +442,7 @@ public final class AdminEvents {
         out.add(entry("peter", "Peter (brought home)", true, near + " / cancel: send him home",
                 com.jayptucker.heroesevolved.story.companion.PeterHome.status(server),
                 com.jayptucker.heroesevolved.story.companion.PeterHome.find(server) != null, player,
-                "Bring Peter here", "Reset Peter", "Remember: taken", "Remember: left"));
+                "Bring Peter here", "Reset Peter", "Remember: taken"));
         var claire = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
         out.add(entry("claire", "Claire (her call, her cage, home)", true, near + " / cancel: send her home",
                 com.jayptucker.heroesevolved.story.claire.ClaireStory.status(server),
@@ -738,8 +738,7 @@ public final class AdminEvents {
             case "peter" -> switch (variant) {
                 case 1 -> com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
                 // What the world remembers of the way back (the Last Day's film, Claire's books, Sylar), with no trip.
-                case 2 -> com.jayptucker.heroesevolved.story.companion.PeterHome.remember(server, target, true);
-                case 3 -> com.jayptucker.heroesevolved.story.companion.PeterHome.remember(server, target, false);
+                case 2 -> com.jayptucker.heroesevolved.story.companion.PeterHome.remember(server, target);
                 default -> com.jayptucker.heroesevolved.story.companion.PeterHome.summon(target);
             };
             // Claire (story/claire): her call, her cage in the Wither's fight, and Claire at home.
@@ -875,7 +874,7 @@ public final class AdminEvents {
         return switch (id) {
             case "dragon", "dragon_moves", "inheritance" -> { boolean was = com.jayptucker.heroesevolved.endgame.EndBattle.active() || com.jayptucker.heroesevolved.endportal.Plunge.running(); com.jayptucker.heroesevolved.endportal.Plunge.clear(); com.jayptucker.heroesevolved.endgame.EndBattle.reset(server, false);
                 yield was ? "Cancelled the End attempt; temporary scenery is restored and fighters keep their belongings." : "No End fight was running; its saved stage was cleared."; }
-            case "wither" -> {com.jayptucker.heroesevolved.wither.WitherArena.reset(server,false);yield "Cancelled the Wither attempt and source breach; fighters return home and keep their belongings.";}
+            case "wither" -> {com.jayptucker.heroesevolved.wither.WitherArena.reset(server,false);com.jayptucker.heroesevolved.story.claire.ClaireStory.breachShut(server);yield "Cancelled the Wither attempt and source breach; fighters return home and keep their belongings.";}
             case "eclipse" -> EclipseService.end(server) ? "Cancelled the Eclipse." : "No Eclipse is active.";
             case com.jayptucker.heroesevolved.events.WorldEventSettings.NEW_ECLIPSE -> EclipseService.end(server, EclipseSky.NEW) ? "Cancelled the new world's Eclipse." : "No Eclipse is over the new world.";
             case NEW_POWERS -> "Nothing to cancel: use Forget to begin again for one player.";

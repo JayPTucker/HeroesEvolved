@@ -37,7 +37,7 @@ bone smashed; a blow landing on marks nobody stands on; a skull thrown back; its
 **Beyond the Eyes** is his dragon, which Isaac never painted falling. **The Last Light** is the Asylum as a set of
 canvases: three pale faces, a light like the ring round his black sun, a white room with eight panes of glass, and a
 column of light home. None of them names a move, a phase, a lock, Claire, Sylar's end or the flare's cause. The book
-says nothing at all of the way back, Sylar in the past, the vote, Claire, Peter or Claire's fading pages: Hiro's
+says nothing at all of the way back, Sylar in the past, Claire, Peter or Claire's fading pages: Hiro's
 sword's tooltip and JEI page, the Journal's lead, the fight's warnings, the dialogue box, the fading ink's own lines and
 a grey line under Peter's and Claire's arrival (how to talk to them) teach those as they come. The sun's page is the
 storm of 1859, then two canvases Isaac began beside his black sun (a night of lights and sparking radios; a white sun

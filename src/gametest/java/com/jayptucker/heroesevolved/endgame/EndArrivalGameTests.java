@@ -24,12 +24,12 @@ import java.util.UUID;
 
 /**
  * Peter and Claire are always in the End's fight (story/companion/EndArrival; the user, December 21, 2026): from another
- * world and against their last orders, together by Peter's fold; Claire alone, for him, if he was left; back after they
+ * world and against their last orders, together by Peter's fold; Claire alone in a world with no Peter; back after they
  * leave it; there at Sylar's last hit; on open island ground wherever the one they come to is.
  */
 @GameTestHolder("heroesevolved") @PrefixGameTestTemplate(false)
 public final class EndArrivalGameTests {
-    private static final String PETER = "You don't fight this without us", CLAIRE = "I'll get back up", FOR_PETER = "I'm doing it for him";
+    private static final String PETER = "You don't fight this without us", CLAIRE = "I'll get back up", ALONE = "Don't you dare";
 
     /** The story as it was: no Peter, no Claire, the way back unwon, and the End's own cleaning. */
     private static void clean(GameTestHelper h, boolean wasWon) {
@@ -81,7 +81,7 @@ public final class EndArrivalGameTests {
                     h.assertTrue(e.seal.partyWeight() > before, "They count toward the party (" + before + " to " + e.seal.partyWeight() + ")");
                 })
                 .thenExecuteAfter(EndArrival.ANSWER + 4, () -> {
-                    h.assertTrue(EndBattleGameTests.heard(p, CLAIRE) == 1 && EndBattleGameTests.heard(p, FOR_PETER) == 0, "Claire answers him, and nobody mourns him");
+                    h.assertTrue(EndBattleGameTests.heard(p, CLAIRE) == 1, "Claire answers him");
                     PeterHome.sendHome(server);
                     h.assertTrue(!inFight(PeterHome.find(server), p), "He goes home");
                 })
@@ -95,14 +95,13 @@ public final class EndArrivalGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "endgame_66", timeoutTicks = 500)
-    public static void claireComesAloneForThePeterTheyLeft(GameTestHelper h) {
+    public static void claireComesAloneWhereThereIsNoPeter(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         boolean won = WayBackData.get(server).won();
         clean(h, won);
         h.runAtTickTime(498, () -> clean(h, won));
         ServerPlayer home = atHome(h);
         WayBackData.get(server).win();
-        PeterHome.remember(server, home, false);
         ClaireStory.freeNow(home);
         // Somewhere nobody has loaded.
         ClaireHome.find(server).setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK);
@@ -114,7 +113,7 @@ public final class EndArrivalGameTests {
                 .thenExecuteAfter(EndArrival.FIRST + 6, () -> {
                     h.assertTrue(inFight(ClaireHome.find(server), p), "Claire has come: " + ClaireHome.find(server));
                     h.assertTrue(PeterHome.find(server) == null, "And no Peter");
-                    h.assertTrue(EndBattleGameTests.heard(p, FOR_PETER) == 1 && EndBattleGameTests.heard(p, "Claire Bennet") == 1, "She says she is doing it for him");
+                    h.assertTrue(EndBattleGameTests.heard(p, ALONE) == 1 && EndBattleGameTests.heard(p, "Claire Bennet") == 1, "She tells them so, by name");
                     // Sent home as Sylar is about to fall: she is there for it.
                     EndBattleGameTests.toSylar(e);
                     ClaireHome.sendHome(server);
@@ -145,8 +144,7 @@ public final class EndArrivalGameTests {
                     h.assertTrue(PeterHome.find(server) == null && ClaireHome.find(server) == null
                             && EndBattleGameTests.heard(p, "Claire") + EndBattleGameTests.heard(p, "Peter") == 0, "Neither was ever met: neither comes");
                     clean(h, won);
-                    // Claire walked in with the party, and Peter was left.
-                    PeterHome.remember(server, p, false);
+                    // Claire walked in with the party, in a world with no Peter.
                     ServerPlayer again = EndBattleGameTests.player(h, 16);
                     ClaireStory.freeNow(atHome(h));
                     var second = EndBattleGameTests.fight(h, again);
@@ -156,7 +154,7 @@ public final class EndArrivalGameTests {
                 .thenExecuteAfter(EndArrival.FIRST + EndArrival.STEP_OUT + 6, () -> {
                     ServerPlayer again = EndBattle.current().party.values().iterator().next();
                     h.assertTrue(ClaireHome.find(server) == claire[0] && inFight(claire[0], again), "She is the Claire who came with them");
-                    h.assertTrue(EndBattleGameTests.heard(again, FOR_PETER) == 1, "And she still says who it is for, once");
+                    h.assertTrue(EndBattleGameTests.heard(again, ALONE) == 0, "And she came with them: she has nothing to say about it");
                     clean(h, won);
                 })
                 .thenSucceed();

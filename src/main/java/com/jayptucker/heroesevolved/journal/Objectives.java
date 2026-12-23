@@ -111,8 +111,11 @@ public final class Objectives {
             // The great fights.
             new Objective("sylar", Part.FIGHTS, "heroesevolved:sylars_watch", List.of(r("netherite_scrap", 2), r("enchanted_golden_apple", 1)), 300,
                     p -> com.jayptucker.heroesevolved.story.sylar.SylarData.get(p.getServer()).wins(p.getUUID()) > 0),
-            // The way back, reported when a trip that beat Sylar lands home (time/wayback/WayBack.home).
-            new Objective(WAY_BACK, Part.FIGHTS, "heroesevolved:hiro_sword", List.of(r("netherite_scrap", 2), r("golden_apple", 2)), 300, null),
+            // The way back: everyone who beat Sylar there. A trip reports it as it lands home (time/wayback/WayBack.home); asked
+            // too, for one who was there and logged out before the end.
+            new Objective(WAY_BACK, Part.FIGHTS, "heroesevolved:hiro_sword", List.of(r("netherite_scrap", 2), r("golden_apple", 2)), 300,
+                    p -> com.jayptucker.heroesevolved.time.wayback.WayBackData.get(p.getServer()).won()
+                            && com.jayptucker.heroesevolved.story.companion.PeterData.get(p.getServer()).savers().contains(p.getUUID())),
             new Objective("wither", Part.FIGHTS, "minecraft:wither_skeleton_skull", List.of(r("enchanted_golden_apple", 1), r("netherite_ingot", 1)), 400,
                     p -> advanced(p, "wither_contained")),
             // Claire freed from the Wither's cage: everyone in the fight that freed her (story/claire/ClaireStory.free also reports it at once).

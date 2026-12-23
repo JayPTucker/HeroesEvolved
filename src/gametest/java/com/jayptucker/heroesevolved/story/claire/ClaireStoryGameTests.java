@@ -31,8 +31,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Claire's story (story/claire): a won trip schedules her call a minute on; it comes in beats to everyone and tears a
- * breach open beside the Space-Time owner (or, with a Wither fight already open, she is in that one); the bunker's
+ * Claire's story (story/claire): a won trip schedules her call a minute on; it comes in beats to everyone and breaks a
+ * breach open a short walk from the Space-Time owner (or, with a Wither fight already open, she is in that one); the bunker's
  * receiver and the Journal keep it; freed, she lands beside her leader, talks, and lives at home; the End waits for her;
  * the console's row works; an old world gets its call once.
  */
@@ -72,7 +72,7 @@ public final class ClaireStoryGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "claire.call", timeoutTicks = 700)
-    public static void aWonTripCallsHerAndHerSignalTearsABreachBesideTheOwner(GameTestHelper h) {
+    public static void aWonTripCallsHerAndHerSignalBreaksABreachOpen(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         boolean wasWon = WayBackData.get(server).won();
         Listener owner = player(h, "cl-owner", new BlockPos(3, 2, 3));
@@ -91,6 +91,7 @@ public final class ClaireStoryGameTests {
         h.assertTrue(Math.abs(data.callAt() - (now + ClaireStory.CALL_DELAY)) <= 1, "Only once");
         h.assertTrue(StoryLead.next(owner).contains("radio"), "The Journal says to keep a radio close: " + StoryLead.next(owner));
         data.moveCall(now);
+        Vec3[] crack = {null};
         h.startSequence()
                 // No character speaks in chat (story/dialogue/Speech): her words come in the box, a voice with no face.
                 .thenWaitUntil(() -> {
@@ -98,14 +99,21 @@ public final class ClaireStoryGameTests {
                     h.assertTrue(talk != null && talk.name().getString().contains("Claire") && talk.passing(),
                             "Waiting for her to say who she is, in the dialogue box");
                 })
+                .thenWaitUntil(() -> h.assertTrue(SignalCrack.spot() != null, "Waiting for the crack to show itself"))
+                .thenExecute(() -> {
+                    crack[0] = SignalCrack.spot().ground();
+                    h.assertTrue(!data.caged() && !WitherArena.busy(server), "Her line about the cut: a crack, and no way in yet");
+                    h.assertTrue(owner.heard("a crack of light in the air"), "Chat says which way to look: " + owner.heard);
+                })
                 .thenWaitUntil(() -> h.assertTrue(data.caged(), "Waiting for the call to end"))
                 .thenExecute(() -> {
                     h.assertTrue(owner.heard("Under the static"), "Its first beat: every radio crackles");
                     h.assertTrue(!owner.heard("Bennet"), "Her words never went to chat: " + owner.heard);
                     BlockPos breach = data.breach();
-                    h.assertTrue(breach != null && Vec3.atBottomCenterOf(breach).distanceTo(owner.position()) <= ClaireStory.BREACH_DISTANCE + 1.5,
-                            "The breach tears open beside the owner: " + breach + " vs " + owner.position());
-                    h.assertTrue(WitherArena.busy(server) && WitherArena.ready(), "And the way in is open, with no skulls");
+                    h.assertTrue(breach != null && breach.equals(BlockPos.containing(crack[0])), "The breach is where the crack was: " + breach + " vs " + crack[0]);
+                    h.assertTrue(Vec3.atBottomCenterOf(breach).subtract(owner.position()).horizontalDistance() <= SignalGeometry.FAR + 1.5,
+                            "Within a short walk of the owner: " + breach + " vs " + owner.position());
+                    h.assertTrue(WitherArena.busy(server) && WitherArena.ready() && WitherData.get(server).signal(), "And the way in is open, with no skulls");
                     h.assertTrue(owner.heard(breach.getX() + " " + breach.getY() + " " + breach.getZ()), "Chat says where");
                     h.assertTrue(data.heard(owner.getUUID()), "The world knows they heard it");
                     h.assertTrue(StoryLead.next(owner).contains("Claire is caged") && StoryLead.next(owner).contains(String.valueOf(breach.getX())),
@@ -137,8 +145,90 @@ public final class ClaireStoryGameTests {
                 .thenWaitUntil(() -> h.assertTrue(data.caged(), "Waiting for the call to end"))
                 .thenExecute(() -> {
                     h.assertTrue(data.breach() != null && data.breach().equals(BlockPos.containing(gate)), "No second breach: she is in the open one");
-                    h.assertTrue(WitherData.get(server).source.at().distanceTo(gate) < .01, "The open breach is untouched");
+                    h.assertTrue(WitherData.get(server).source.at().distanceTo(gate) < .01 && !WitherData.get(server).signal(), "The open breach is untouched");
+                    h.assertTrue(owner.heard("already stands open") && !owner.heard("a crack of light in the air"), "Chat says she is in it, and no crack showed itself: " + owner.heard);
                     cleanUp(server, wasWon, owner);
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * Where her breach may open, on a floor of its own high over the test: far enough to look for, all round, only where the
+     * owner can walk to and never on a friend; and with nowhere to walk to, in the room with them.
+     */
+    @GameTest(template = "rewind_empty", batch = "claire.where", timeoutTicks = 100)
+    public static void herBreachOpensAShortWalkOff(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos mid = h.absolutePos(new BlockPos(4, 90, 4));
+        int r = 34;
+        for (int x = mid.getX() - r - 1 >> 4; x <= mid.getX() + r + 1 >> 4; x++) for (int z = mid.getZ() - r - 1 >> 4; z <= mid.getZ() + r + 1 >> 4; z++) level.getChunk(x, z);
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        for (BlockPos at : BlockPos.betweenClosed(mid.offset(-r, -1, -r), mid.offset(r, -1, r))) level.setBlock(at, stone, 2);
+        Listener owner = player(h, "cl-where", new BlockPos(4, 90, 4)), friend = player(h, "cl-near", new BlockPos(24, 90, 4));
+        try {
+            var random = net.minecraft.util.RandomSource.create(11);
+            java.util.Set<Integer> ways = new java.util.HashSet<>();
+            for (int i = 0; i < 40; i++) {
+                Vec3 at = SignalCrack.find(level, owner, random);
+                h.assertTrue(at != null, "There is room for it");
+                Vec3 off = at.subtract(owner.position());
+                h.assertTrue(off.horizontalDistance() >= SignalGeometry.NEAR && off.horizontalDistance() <= SignalGeometry.FAR && Math.abs(off.y) < .01, "A short walk off, on the floor: " + off);
+                h.assertTrue(at.distanceTo(friend.position()) >= SignalGeometry.CLEAR - 1, "Never on a friend: " + at);
+                ways.add((int) Math.floor((Math.atan2(off.z, off.x) + Math.PI) / (Math.PI / 2)) % 4);
+            }
+            h.assertTrue(ways.size() == 4, "On every side in the end: " + ways);
+            // Walled in, three blocks each way: nowhere to walk to, and it opens on their side of the wall.
+            for (BlockPos at : BlockPos.betweenClosed(mid.offset(-4, 0, -4), mid.offset(4, 4, 4)))
+                if (Math.abs(at.getX() - mid.getX()) == 4 || Math.abs(at.getZ() - mid.getZ()) == 4 || at.getY() == mid.getY() + 4) level.setBlock(at.immutable(), stone, 2);
+            h.assertTrue(SignalCrack.find(level, owner, random) == null, "Nowhere to walk to");
+            for (float yaw : new float[] {0, 45, 90, 200}) {
+                owner.setYRot(yaw);
+                owner.setYHeadRot(yaw);
+                Vec3 off = SignalCrack.inFront(level, owner).subtract(owner.position());
+                h.assertTrue(Math.abs(off.x) < 3.5 && Math.abs(off.z) < 3.5, "In the room with them, facing " + yaw + ": " + off);
+            }
+        } finally {
+            for (BlockPos at : BlockPos.betweenClosed(mid.offset(-r, -1, -r), mid.offset(r, 4, r))) if (!level.getBlockState(at).isAir()) level.setBlock(at.immutable(), air, 2);
+            for (ServerPlayer p : List.of(owner, friend)) level.removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
+        }
+        // What is saved: which kind of way in it is, and which way it faces.
+        var access = level.registryAccess();
+        WitherData way = new WitherData();
+        way.signal(new WitherData.Home(level.dimension(), Vec3.atBottomCenterOf(mid), 70, 0));
+        WitherData again = WitherData.load(way.save(new CompoundTag(), access), access);
+        h.assertTrue(again.signal() && again.gate().distanceTo(SignalGeometry.middle(Vec3.atBottomCenterOf(mid))) < .01, "Her breach is still hers after a restart");
+        way.source(new WitherData.Home(level.dimension(), Vec3.atBottomCenterOf(mid), 0, 0));
+        h.assertTrue(!way.signal(), "A built Wither's isn't");
+        h.succeed();
+    }
+
+    /**
+     * Her breach shut without her (her call ended while a fight won before it was still closing) opens again where it was;
+     * shut from the console, it stays shut and she is reached by building a Wither.
+     */
+    @GameTest(template = "rewind_empty", batch = "claire.breach", timeoutTicks = 300)
+    public static void herBreachOpensAgainUntilSheIsFree(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        boolean wasWon = WayBackData.get(server).won();
+        h.runAtTickTime(298, () -> cleanUp(server, wasWon));
+        cleanUp(server, wasWon);
+        ClaireData data = ClaireData.get(server);
+        BlockPos at = h.absolutePos(new BlockPos(4, 2, 4));
+        data.caged(h.getLevel().dimension(), at, 70);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(WitherArena.busy(server), "Waiting for her breach to open again"))
+                .thenExecute(() -> {
+                    h.assertTrue(WitherArena.ready() && BlockPos.containing(WitherData.get(server).source.at()).equals(at),
+                            "Where it was, and ready: " + WitherData.get(server).source.at());
+                    h.assertTrue(WitherData.get(server).signal() && WitherData.get(server).source.yaw() == 70, "Still hers, facing the way it did");
+                    h.assertTrue(AdminEvents.cancel(server, null, "wither") != null && data.caged() && data.breach() == null,
+                            "The console shuts it: she is still caged, with no breach");
+                })
+                .thenIdle(45)
+                .thenExecute(() -> {
+                    h.assertTrue(!WitherArena.busy(server), "And it stays shut");
+                    cleanUp(server, wasWon);
                 })
                 .thenSucceed();
     }

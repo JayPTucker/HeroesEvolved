@@ -126,6 +126,7 @@ public final class BlackHole {
         CAUGHT.remove(p.getUUID());
         TORN.remove(p.getUUID());
         com.jayptucker.heroesevolved.endgame.LastCut.leave(p.getUUID());
+        if (data.open() && !"admin".equals(how)) com.jayptucker.heroesevolved.story.companion.CompanionTravel.goAfter(p);
         // Safe meanwhile: a spectator at the heart (no damage, no hunger, not seen), held there every tick.
         p.stopRiding();
         p.ejectPassengers();

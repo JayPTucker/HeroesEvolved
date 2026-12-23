@@ -46,14 +46,11 @@ import java.util.Set;
  * Peter and Claire are always in the End's fight (docs/the-living-seal.md, "Peter and Claire"; the user, December 21,
  * 2026), whatever they were told and wherever they were: at home, asleep, waiting, with someone else, in a chunk nobody
  * has loaded. Whoever didn't walk in with the party steps in {@link #FIRST} ticks into the fight, with the Dragon or at
- * Sylar's checkpoint:
- * <ul>
- *     <li><b>Peter taken home</b>: he folds in by Space-Time and brings Claire, and tells them not to fight without the two
- *     of them.</li>
- *     <li><b>Peter left on the street</b>: Claire comes on her own, through the portal, for him. (Already there, she says it
- *     all the same.)</li>
- * </ul>
- * One who leaves the fight (Peter beaten and mending at home, a fall into the void, their leader's death) is back
+ * Sylar's checkpoint.
+ * Peter folds in by Space-Time and brings Claire, and tells them not to fight without the two of them. Either comes alone if
+ * the other is already there (or isn't in this world), Claire at a run through the portal.
+ *
+ * <p>One who leaves the fight (Peter beaten and mending at home, a fall into the void, their leader's death) is back
  * {@link #BACK} ticks later, without a word, and anyone still missing at Sylar's last hit is there for his death
  * ({@link #lastMoment}). They speak in chat, not the dialogue box: nobody stops to read one in the middle of this.
  *
@@ -88,7 +85,6 @@ public final class EndArrival {
     private static final Set<Role> CAME = EnumSet.noneOf(Role.class);
     private static final Map<Role, Integer> AWAY = new EnumMap<>(Role.class);
     private static final List<Said> LINES = new ArrayList<>();
-    private static boolean forPeter;
 
     private EndArrival() {}
 
@@ -105,7 +101,6 @@ public final class EndArrival {
         CAME.clear();
         AWAY.clear();
         LINES.clear();
-        forPeter = false;
     }
 
     /** One tick of watching {@code e} (null: no End fight). */
@@ -129,7 +124,6 @@ public final class EndArrival {
         List<Role> who = new ArrayList<>();
         for (Role role : Role.values()) if (due(e, role)) who.add(role);
         if (!who.isEmpty()) begin(e, who);
-        else if (here(e, Role.CLAIRE)) forPeter(server);
     }
 
     // ------------------------------------------------------------------
@@ -220,7 +214,7 @@ public final class EndArrival {
                 e.level.sendParticles(ParticleTypes.REVERSE_PORTAL, c.getX(), c.getY() + 1, c.getZ(), 60, .3, .7, .3, .12);
                 e.level.playSound(null, c.getX(), c.getY(), c.getZ(), SoundEvents.PORTAL_TRAVEL, SoundSource.NEUTRAL, .35F, 1.5F);
             }
-            if (CAME.add(role)) { greet(e, role, s.who, spoken ? ANSWER : 0); spoken = true; }
+            if (CAME.add(role)) { greet(role, s.who, spoken ? ANSWER : 0); spoken = true; }
             AWAY.remove(role);
         }
         e.companionsCame();
@@ -312,18 +306,9 @@ public final class EndArrival {
     // What they say
     // ------------------------------------------------------------------
 
-    /** The line {@code role} steps in with, by who came with them and what became of Peter. */
-    private static void greet(EndBattle.Encounter e, Role role, List<Role> with, int after) {
-        MinecraftServer server = e.level.getServer();
-        if (role == Role.CLAIRE && PeterData.get(server).fate() == PeterData.Fate.LEFT) { forPeter(server); return; }
+    /** The line {@code role} steps in with, by who came with them. */
+    private static void greet(Role role, List<Role> with, int after) {
         say(role, role == Role.PETER ? with.size() > 1 ? "peter" : "peter.alone" : with.size() > 1 ? "claire" : "claire.alone", after);
-    }
-
-    /** Claire, with Peter left on the street: once a fight, whether she came with them or after them. */
-    private static void forPeter(MinecraftServer server) {
-        if (forPeter || PeterData.get(server).fate() != PeterData.Fate.LEFT) return;
-        forPeter = true;
-        say(Role.CLAIRE, "claire.for_peter", 0);
     }
 
     private static void say(Role who, String key, int after) {
@@ -350,7 +335,7 @@ public final class EndArrival {
         for (Role role : Role.values()) {
             out.append(' ').append(role.display).append(": ");
             if (crossed(server, role)) out.append("gone into the black hole");
-            else if (!comes(server, role)) out.append(role == Role.PETER ? PeterData.get(server).fate() == PeterData.Fate.LEFT ? "left on the street" : "not met" : "not free yet");
+            else if (!comes(server, role)) out.append(role == Role.PETER ? "not met" : "not free yet");
             else if (e == null || e.stage != EndBattle.DRAGON && e.stage != EndBattle.SYLAR) out.append("joins the fight");
             else if (here(e, role)) out.append("in the fight");
             else if (e == fight && CAME.contains(role)) out.append("back in ").append(Math.max(0, BACK - AWAY.getOrDefault(role, 0)) / 20).append(" s");

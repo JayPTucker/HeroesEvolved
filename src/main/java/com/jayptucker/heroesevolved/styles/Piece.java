@@ -1055,7 +1055,13 @@ public enum Piece {
     // from, seed the windup | which altar << 10. END_SEAL_UNDER: the light of it running under the ground from origin to
     // target. END_SEAL_CURTAIN: origin its jaws over the middle, target the ground where the curtain starts, scale 1 or 2 for
     // which way it turns, seed the windup. END_SEAL_FISSURE: a lane that opens at once, origin to target, scale its half width.
-    END_SEAL_SWEEP(150), END_SEAL_UNDER(46), END_SEAL_CURTAIN(380), END_SEAL_FISSURE(80);
+    END_SEAL_SWEEP(150), END_SEAL_UNDER(46), END_SEAL_CURTAIN(380), END_SEAL_FISSURE(80),
+    // The breach Claire's call breaks open (story/claire/SignalCrack, drawn by SignalArt; numbers in SignalGeometry): origin its
+    // middle, target + its normal. SIGNAL_CRACK: the stopped second cracking, re-sent every ten ticks, seed its age;
+    // SIGNAL_BREAK: it bursts, hangs and opens; SIGNAL_BREACH: standing open, re-sent every ten ticks; SIGNAL_SHUT: its glass
+    // flies home and the second ends. SIGNAL_THREAD: from whoever held that second (bound to them) to its middle, seed its age.
+    SIGNAL_CRACK(16), SIGNAL_BREAK(com.jayptucker.heroesevolved.story.claire.SignalGeometry.OPEN + 14), SIGNAL_BREACH(16),
+    SIGNAL_SHUT(com.jayptucker.heroesevolved.story.claire.SignalGeometry.GONE + 16), SIGNAL_THREAD(14);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

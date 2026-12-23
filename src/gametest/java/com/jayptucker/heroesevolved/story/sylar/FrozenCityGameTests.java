@@ -90,8 +90,11 @@ public final class FrozenCityGameTests {
     /** Home, unlisted and gone, whatever happened. */
     public static void cleanUp(MinecraftServer server, FakePlayer... players) {
         WayBack.cancel(server);
-        // A won trip schedules Claire's call (story/claire): it must not ring through later tests.
+        // A trip cut off with Sylar beaten is won all the same: Peter comes home, and Claire's call (story/claire) is on its
+        // way. Neither may last into a later test, nor may the win, which would refuse the sword.
+        com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
         com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+        com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server).reset();
         for (FakePlayer p : players) {
             if (p == null) continue;
             try { listed(p, false); } catch (ReflectiveOperationException e) { throw new AssertionError(e); }

@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.radiation.NuclearShields;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.bunker.BunkerLogs;
+import com.jayptucker.heroesevolved.story.claire.SignalGeometry;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.ChatFormatting;
@@ -61,6 +62,8 @@ public final class WitherArena {
     /** Chunks round the summoning site this encounter keeps loaded (the Wither is dragged across them). */
     private static final List<ChunkPos> SOURCE_HELD = new ArrayList<>();
     private static long introSince = -1;
+    /** The tick of {@link #clock} Claire's breach opened on: it is drawn again every ten ticks from there. */
+    private static long signalAt;
     private WitherArena() {}
 
     public static boolean inside(Entity e) { return e.level().dimension().equals(WitherGeometry.DIMENSION); }
@@ -160,21 +163,24 @@ public final class WitherArena {
         return true;
     }
     /**
-     * Claire's signal (story/claire/ClaireStory) tears a breach open at {@code ground} by itself, facing {@code facing}:
-     * no skulls and no Wither at the site, which already waits in its Ossuary. It is ready at once. False if a breach is
-     * already open (she is in that fight) or this dimension can't host one.
+     * Claire's call (story/claire/ClaireStory) has broken a breach open at {@code ground}, facing {@code facing}: no skulls
+     * and no Wither at the site, which already waits in its Ossuary. It is ready at once (its breaking open is
+     * story/claire/SignalCrack's, before this). False if a breach is already open (she is in that fight) or this dimension
+     * can't host one.
      */
     public static boolean openForSignal(ServerLevel source, Vec3 ground, float facing) {
         MinecraftServer server = source.getServer();
         if (busy(server) || server.getLevel(WitherGeometry.DIMENSION) == null || insideDimension(source)) return false;
-        WitherData.get(server).source(new WitherData.Home(source.dimension(), ground, facing, 0));
+        var data = WitherData.get(server);
+        data.signal(new WitherData.Home(source.dimension(), ground, facing, 0));
         generation++;
         if (intro != null) intro.discard();
         intro = null; pending = false; ready = true;
-        Vec3 gate = ground.add(0, WitherGeometry.GATE_LIFT, 0);
-        SetPiecePayload.send(source, Piece.WITHER_OPEN, gate, gate.add(WitherGeometry.forward(facing)), 1, null);
-        source.playSound(null, gate.x, gate.y, gate.z, SoundEvents.PORTAL_TRIGGER, SoundSource.HOSTILE, 2.5F, .6F);
-        source.playSound(null, gate.x, gate.y, gate.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.HOSTILE, 2.5F, .5F);
+        signalAt = clock;
+        Vec3 gate = data.gate(), normal = WitherGeometry.forward(facing);
+        SetPiecePayload.sendSeeded(source, Piece.SIGNAL_BREACH, gate, gate.add(normal), 1, null, 0, 0);
+        // Whoever stands in it as it opens hasn't walked in: they step away first.
+        for (ServerPlayer p : source.players()) if (touching(p, gate, normal, true)) LEAVE_FIRST.add(p.getUUID());
         return true;
     }
     private static boolean insideDimension(ServerLevel level) { return level.dimension().equals(WitherGeometry.DIMENSION); }
@@ -434,9 +440,12 @@ public final class WitherArena {
             }
         sendHome(p);
     }
-    private static boolean touching(ServerPlayer p, Vec3 center, Vec3 normal) {
+    private static boolean touching(ServerPlayer p, Vec3 center, Vec3 normal) { return touching(p, center, normal, false); }
+    /** {@code signal}: the bigger breach Claire's call broke open. */
+    private static boolean touching(ServerPlayer p, Vec3 center, Vec3 normal, boolean signal) {
         Vec3 d = p.position().add(0, .9, 0).subtract(center), side = normal.cross(new Vec3(0, 1, 0));
-        return Math.abs(d.dot(normal)) < .75 && Math.abs(d.dot(side)) < 1.3 && Math.abs(d.y) < 2;
+        return signal ? Math.abs(d.dot(normal)) < SignalGeometry.DEEP && Math.abs(d.dot(side)) < SignalGeometry.REACH_SIDE && Math.abs(d.y) < SignalGeometry.REACH_UP
+                : Math.abs(d.dot(normal)) < .75 && Math.abs(d.dot(side)) < 1.3 && Math.abs(d.y) < 2;
     }
 
     // ---------------------------------------------------------------- every tick
@@ -462,11 +471,16 @@ public final class WitherArena {
             if (introSince < 0) introSince = clock;
             else if (clock - introSince > WitherGeometry.INTRO_TICKS + 60) swallowed(intro);
         } else introSince = -1;
-        Vec3 gate = source.at().add(0, WitherGeometry.GATE_LIFT, 0), normal = WitherGeometry.forward(source.yaw());
-        if (ready && world.getGameTime() % 10 == 0) SetPiecePayload.send(world, Piece.WITHER_BREACH, gate, gate.add(normal), 1, null);
+        boolean signal = data.signal();
+        Vec3 gate = data.gate(), normal = WitherGeometry.forward(source.yaw());
+        if (ready && (signal ? (clock - signalAt) % 10 == 0 : world.getGameTime() % 10 == 0))
+            SetPiecePayload.sendSeeded(world, signal ? Piece.SIGNAL_BREACH : Piece.WITHER_BREACH, gate, gate.add(normal), 1, null, 0, (int) ((clock - signalAt) % 20));
+        // The second it broke still tries to end: its clock is heard by whoever is close.
+        if (ready && signal && (clock - signalAt) % 20 == 0 && world.hasNearbyAlivePlayer(gate.x, gate.y, gate.z, 10))
+            world.playSound(null, gate.x, gate.y, gate.z, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.AMBIENT, .25F, .8F);
         if (ready && closeIn < 0) for (ServerPlayer p : List.copyOf(world.players())) {
             if (p.position().distanceToSqr(gate) > 16) LEAVE_FIRST.remove(p.getUUID());
-            if (!LEAVE_FIRST.contains(p.getUUID()) && touching(p, gate, normal)) enter(p);
+            if (!LEAVE_FIRST.contains(p.getUUID()) && touching(p, gate, normal, signal)) enter(p);
         }
         ServerLevel cage = server.getLevel(WitherGeometry.DIMENSION);
         if (!built || cage == null) return;
@@ -542,13 +556,16 @@ public final class WitherArena {
         if (intro != null) intro.discard();
         intro = null; pending = false; ready = false; closeIn = -1;
         if (!preserveEntrance) {
-            var source = WitherData.get(server).source;
+            var data = WitherData.get(server);
+            var source = data.source;
             ServerLevel world = source == null ? null : server.getLevel(source.dimension());
             if (world != null) {
-                // The breach at the summoning site slams shut.
-                Vec3 gate = source.at().add(0, WitherGeometry.GATE_LIFT, 0);
-                SetPiecePayload.sendSeeded(world, Piece.WITHER_OPEN, gate, gate.add(WitherGeometry.forward(source.yaw())), 1, null, 0, 1);
+                // The breach at the summoning site slams shut. (The one Claire's call broke mends: its second ends.)
+                boolean signal = data.signal();
+                Vec3 gate = data.gate();
+                SetPiecePayload.sendSeeded(world, signal ? Piece.SIGNAL_SHUT : Piece.WITHER_OPEN, gate, gate.add(WitherGeometry.forward(source.yaw())), 1, null, 0, 1);
                 world.playSound(null, gate.x, gate.y, gate.z, SoundEvents.ENDER_EYE_DEATH, SoundSource.HOSTILE, 2F, .5F);
+                if (signal) world.playSound(null, gate.x, gate.y, gate.z, SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.5F, 1F);
             }
         }
         if (forcedSource != null) for (ChunkPos at : SOURCE_HELD) forcedSource.setChunkForced(at.x, at.z, false);

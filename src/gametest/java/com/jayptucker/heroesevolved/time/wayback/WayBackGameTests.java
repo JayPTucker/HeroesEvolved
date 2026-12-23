@@ -442,7 +442,7 @@ public final class WayBackGameTests {
     public static void onceSylarIsBeatenTheSwordNeverPullsAgain(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         FakePlayer[] owner = new FakePlayer[1];
-        h.runAtTickTime(1198, () -> { WayBack.cancel(server); WayBackData.get(server).reset(); });
+        h.runAtTickTime(1198, () -> { WayBack.cancel(server); WayBackData.get(server).reset(); com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server); });
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(WayBack.cityFree(server) && !WayBack.running(), "Waiting for the city"))
                 .thenExecute(() -> {
@@ -455,7 +455,7 @@ public final class WayBackGameTests {
                 .thenExecute(() -> {
                     h.assertTrue(!WayBackData.get(server).won(), "Not won yet");
                     com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
-                    WayBack.home(server, WayBack.Ending.BEATEN);
+                    WayBack.home(server, WayBack.Ending.PETER_TAKEN);
                     h.assertTrue(WayBackData.get(server).won(), "Home with Sylar beaten: the world remembers it");
                     var claire = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
                     h.assertTrue(claire.stage() == com.jayptucker.heroesevolved.story.claire.ClaireData.Stage.CALLING
@@ -463,6 +463,7 @@ public final class WayBackGameTests {
                     h.assertTrue(com.jayptucker.heroesevolved.journal.Objectives.progress(owner[0]).done().contains(com.jayptucker.heroesevolved.journal.Objectives.WAY_BACK),
                             "The Journal marks the way back");
                     com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+                    com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
                     h.assertTrue(WayBack.status(server).contains("Sylar beaten"), "and the console says so: " + WayBack.status(server));
                 })
                 .thenWaitUntil(() -> h.assertTrue(!WayBack.running() && WayBack.cityFree(server), "Waiting to be home and the city free"))

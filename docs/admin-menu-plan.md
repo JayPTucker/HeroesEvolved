@@ -53,7 +53,7 @@ One list you read downward. Each line shows its place in the story:
 | | ▶ Sylar steps into the stopped second | Cutscenes |
 | | ▶ The butterfly effect | Cutscenes |
 | | ▶ Claire taken | Cutscenes |
-| 8 | **Peter,** left or brought home | Peter |
+| 8 | **Peter,** brought home | Peter |
 | 9 | **Claire's call** | Claire |
 | 10 | **The Wither, with Claire in its cage** | Wither, Claire |
 | 11 | **Claire comes home** | Claire |

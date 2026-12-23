@@ -398,7 +398,13 @@ Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `
 - **The way out can be run without a jump:** the road's last row is a half step, and `Barn.way` goes on from the lamp, 18
   blocks straight and then for the barn (`Spot.bend`), felled, cleared of pumpkins and boulders (`LYING`: they count as
   ground to a heightmap, so a patch of them became a ring of steps), lone humps cut, banked where the land drops, a slab
-  wherever it climbs. Where there is no barn it ends at the lamp.
+  wherever it climbs. Each level of it is at least two blocks long (`Barn.highestNear`): with a rise on every block, each
+  half step led straight onto the next one, a whole block up. Where there is no barn it ends at the lamp.
+- **A lava pool can open in a town after it is laid.** Vanilla's lakes are dug before the town in their own chunk, but a
+  pool reaches fifteen blocks into the chunks to the south and east, which may be finished already, and the ground's
+  "leave a shore alone" rule took lava for water. `NewWorldGen.clearOfTowns` refuses any `LakeFeature` that could reach a
+  town, the barn, its field or the way there (`TownStructure.lakeReaches`, asked from `NewWorldFeaturesMixin`), and
+  `TownGround.column` fills in lava it still finds (another mod's). `TownAudit` flags any within nine blocks.
 - **Nothing crashes on it:** `FirstTown.near` keeps old builds (`BuildFalls`) off the town, the barn and the way between.
 - **A lighthouse is seen past the edge of the drawn world** by drawing it nearer and as much smaller
   (`LampArt`, as `NoonArt` does), and wider the farther off it is, or it would be thinner than a dot. The street lamps are
