@@ -142,6 +142,8 @@ public final class Gathering {
         p.teleportTo(world, to.x, to.y, to.z, yaw, 0);
         p.setPos(to);
         // (Head and body at once: the others' screens are told of them apart, and saw the one turn before the other.)
+        p.setYRot(yaw);
+        p.setXRot(0);
         p.setYHeadRot(yaw);
         p.setYBodyRot(yaw);
         p.setDeltaMovement(Vec3.ZERO);
