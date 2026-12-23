@@ -539,6 +539,25 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   chunk generation's first animals read the biome's list directly and only ask `MobSpawnEvent.PositionCheck`, so refuse
   there too. Leave eggs, commands and breeding alone.
 
+- **A terrain mod changes the old world too, unless `KeptLand` stops it** (the user, December 23, 2026, chose Terralith for
+  the new world). Such a mod overrides `minecraft:overworld`'s noise settings and biome preset by name, and both worlds use
+  those names. With `keepOldLand` on, `KeptLand` gives the names back to Minecraft's own land as the server starts
+  (`VanillaRegistries.createLookup`) and hands the mod's versions to the new world. Four things it had to get right:
+  - **Before anybody else's biomes go in.** Lithostitched adds other mods' biomes at `ServerAboutToStartEvent`, so ours runs at
+    `HIGHEST`, and the old world keeps Regions Unexplored's.
+  - **The biome source goes back by name** (`createFromPreset` of the registry's holder), or the save would hold a list.
+  - **Biomes the mod wrote over grow Minecraft's own list again,** plus what other mods' biome modifiers changed: compare the
+    biome's original info with its modified one, never take the modified one whole.
+  - **The ground's noises are asked by name as well** (`RandomState.create`, `KeptLandNoiseMixin`).
+
+  Prove a change to it with `tools/land-check.init.gradle`, which compares ten million blocks: 0.25% differ between two runs of
+  the same game (leaves, vines), 0.26% with Terralith kept out, 21% with it let in.
+- **"No villages" is asked of the structure, not of a list of sets.** Terralith's fortified villages aren't in
+  `minecraft:village`, only on the cartographers' maps, and Repurposed Structures brings three sets of them: all would have
+  stood in the new world. `NewWorldGen.village` asks every tag a village is known by. Ours are towns, and stay.
+- **A landing spot is asked of the generator, so it knows only what a biome says of itself.** `heroesevolved:closed_ground`
+  lists the woods, bushes and swamps where a title can't be read, a terrain mod's by name with `required: false`. The ground's
+  own places are asked too (`LandingSpots.places`): a strike beside a relay station would take its mast with it.
 - **A datapack dimension is not in the game-test server.** `GameTestServer` bakes its levels from the `minecraft:flat`
   world preset alone, so every dimension of ours is also listed in the tests' own override,
   `src/gametest/resources/data/minecraft/worldgen/world_preset/flat.json`. Real worlds, new or old, get them from the
