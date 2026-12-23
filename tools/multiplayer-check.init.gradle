@@ -29,7 +29,8 @@
 // runs) and -PcheckOnly=builds (2.0: the box round a build, the biggest and most
 // mixed one there can be adrift in space, one coming down and its wreck; both runs) and -PcheckOnly=titles (a chapter's title on
 // a real trip to the past: it waits for the client's world to load, then plays; both runs) and -PcheckOnly=reborn (Volume Two, Chapter One:
-// the tracker and the Journal at every beat, the ship's dark, Noonday's light and a showing of each film; both runs) do the same. Never bundled into the mod JAR.
+// the tracker and the Journal at every beat, the ship's dark, Noonday's light and a showing of each film; both runs) and -PcheckOnly=heads
+// (what two players see of each other in a film while one moves the mouse, skips it and walks off; all three runs, with -PcheckPlayers=2 and -PcheckName=HeroCheck2) do the same. Never bundled into the mod JAR.
 // -PcheckMismatch=true (given to the client run) expects the join to be refused because the two builds' Heroes Evolved
 // differ, photographs the refusal (mismatch-refused.png) and passes only if it names Heroes Evolved and says what to do.
 // Pair it with a server built from a copy with another mod_version and VersionMismatch.NETWORK (docs/agents/servers.md).
@@ -90,7 +91,7 @@ allprojects {
                     new File(serverDir, 'server.properties').text = [
                             'online-mode=false', "server-port=${port}", 'level-type=minecraft\\:flat',
                             // (The chapter's town is one of the world's structures: without them there is no town and no story.)
-                            "generate-structures=${only == 'reborn'}", 'spawn-protection=0', 'max-tick-time=-1', 'view-distance=6',
+                            "generate-structures=${only in ['reborn', 'heads']}", 'spawn-protection=0', 'max-tick-time=-1', 'view-distance=6',
                             'simulation-distance=6', 'difficulty=easy', 'spawn-monsters=false', 'motd=Heroes Evolved check',
                     ].join('\n') + '\n'
                 }

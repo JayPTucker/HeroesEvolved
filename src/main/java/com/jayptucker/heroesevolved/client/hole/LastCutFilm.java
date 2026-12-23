@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client.hole;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.endgame.EndGeometry;
 import com.jayptucker.heroesevolved.endgame.GripGeometry;
@@ -165,12 +166,7 @@ public final class LastCutFilm {
     }
 
     /** {@code e} goes from {@code was} to {@code at} through this tick's frames. */
-    private static void put(Entity e, Vec3 was, Vec3 at) {
-        e.setPos(at);
-        e.xo = e.xOld = was.x;
-        e.yo = e.yOld = was.y;
-        e.zo = e.zOld = was.z;
-    }
+    private static void put(Entity e, Vec3 was, Vec3 at) { FilmBodies.put(e, was, at); }
 
     /** Nothing of the game's own moves them, and their legs are the gesture's. */
     private static void still(Entity e) {
@@ -235,14 +231,12 @@ public final class LastCutFilm {
     // ------------------------------------------------------------------
 
     /** Where the film last had somebody it carries, and which way their body, their head and their eyes were turned. */
-    private static final class Carried {
-        Vec3 at;
-        float body, head, pitch;
-        Carried(Vec3 at, float yaw) { this.at = at; body = head = yaw; }
+    private static final class Carried extends FilmBodies.Body {
+        Carried(Vec3 at, float yaw) { super(at, yaw); }
     }
     private static final Map<Integer, Carried> CARRIED = new HashMap<>();
     /** How far a head turns before the body has to come round with it. */
-    private static final float NECK = 50;
+    private static final float NECK = com.jayptucker.heroesevolved.cutscene.FilmTurn.NECK;
     /** And for someone watched a long while. */
     private static final float WATCHES = 28;
 
@@ -362,23 +356,7 @@ public final class LastCutFilm {
     }
 
     /** Turns {@code e} a tick's worth of the way ({@code quick}, 0 to 1) to face {@code body} and look along {@code head} and {@code pitch}. */
-    private static void turn(Entity e, Carried c, float body, float head, float pitch, float quick) {
-        float b = c.body + Mth.clamp(Mth.wrapDegrees(body - c.body) * quick, -24, 24), h = c.head + Mth.clamp(Mth.wrapDegrees(head - c.head) * quick, -20, 20);
-        float p = c.pitch + (pitch - c.pitch) * quick;
-        e.setYRot(h);
-        e.yRotO = c.head;
-        e.setXRot(p);
-        e.xRotO = c.pitch;
-        if (e instanceof LivingEntity living) {
-            living.yHeadRot = h;
-            living.yHeadRotO = c.head;
-            living.yBodyRot = b;
-            living.yBodyRotO = c.body;
-        }
-        c.body = b;
-        c.head = h;
-        c.pitch = p;
-    }
+    private static void turn(Entity e, Carried c, float body, float head, float pitch, float quick) { FilmBodies.turn(e, c, body, head, pitch, quick); }
 
     /** How high {@code e}'s feet are at {@code at}, from {@code was}: on the ground, up onto a step before they reach it, and never faster than feet go. */
     private static double footing(Entity e, Vec3 at, Vec3 step, double was) {
