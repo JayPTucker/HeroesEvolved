@@ -36,26 +36,30 @@ public final class RewindContainerGameTests {
         helper.setBlock(4, 1, 4, Blocks.CHEST);
         BlockPos changed = helper.absolutePos(new BlockPos(2, 1, 2)), quiet = helper.absolutePos(new BlockPos(4, 1, 4));
         ((ChestBlockEntity) helper.getLevel().getBlockEntity(quiet)).setItem(0, new ItemStack(Items.APPLE, 2));
-        ServerPlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "rewind-containers"));
-        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 2, 1))));
-        helper.getLevel().addNewPlayer(player);
-        try {
-            TimeRewindContainers.Frame first = TimeRewindContainers.capture(player);
-            helper.assertTrue(first.complete() && first.cells().containsKey(changed) && first.cells().containsKey(quiet),
-                    "The first capture holds both chests");
-            ((ChestBlockEntity) helper.getLevel().getBlockEntity(changed)).setItem(0, new ItemStack(Items.DIAMOND, 3));
-            TimeRewindContainers.Frame second = TimeRewindContainers.capture(player);
-            helper.assertTrue(second.cells().get(changed).data() != first.cells().get(changed).data()
-                            && second.cells().get(changed).data().toString().contains("diamond"),
-                    "A chest that changed is saved again, with what it holds now");
-            helper.assertTrue(second.cells().get(quiet).data() == first.cells().get(quiet).data(),
-                    "A chest that did not change shares the data it was saved with");
-            helper.succeed();
-        } finally {
-            TimeRewindService.forget(player);
-            TimeRewindContainers.forget(player.getUUID());
-            player.serverLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
-        }
+        // A tick later: while another test's captures are still being listened for, the apple just put in is a change, and a
+        // capture in that very tick rightly saves the chest once more.
+        helper.runAfterDelay(2, () -> {
+            ServerPlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "rewind-containers"));
+            player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 2, 1))));
+            helper.getLevel().addNewPlayer(player);
+            try {
+                TimeRewindContainers.Frame first = TimeRewindContainers.capture(player);
+                helper.assertTrue(first.complete() && first.cells().containsKey(changed) && first.cells().containsKey(quiet),
+                        "The first capture holds both chests");
+                ((ChestBlockEntity) helper.getLevel().getBlockEntity(changed)).setItem(0, new ItemStack(Items.DIAMOND, 3));
+                TimeRewindContainers.Frame second = TimeRewindContainers.capture(player);
+                helper.assertTrue(second.cells().get(changed).data() != first.cells().get(changed).data()
+                                && second.cells().get(changed).data().toString().contains("diamond"),
+                        "A chest that changed is saved again, with what it holds now");
+                helper.assertTrue(second.cells().get(quiet).data() == first.cells().get(quiet).data(),
+                        "A chest that did not change shares the data it was saved with");
+                helper.succeed();
+            } finally {
+                TimeRewindService.forget(player);
+                TimeRewindContainers.forget(player.getUUID());
+                player.serverLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
+            }
+        });
     }
 
     /**
