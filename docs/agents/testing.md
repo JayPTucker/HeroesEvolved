@@ -444,6 +444,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     pull request. Name every spot a test uses past its arena, where people stand included, with `harness/LoadedGround.hold`.
     The runner lets go of forced chunks after each batch; a test's own listener that does it runs after the next batch
     has started, and takes that one's ground (the run hangs).
+  - *Measuring a foe long after the move.* Its own mind walks it off: a pulled Pillager landed 3.7 blocks out at tick 19 and
+    had strolled past 5.8 by tick 40. Note where it is on the tick it lands (`AuroraGameTests.pullTearsAnArmouredFoeLooseOnItsBeat`).
   - *A move that waits for far ground itself.* A breach finishes opening only once its far mouth's chunk is ticking, some 60
     blocks out, and a 60-tick test ran out first on GitHub. The move holds that ground; the test pumps it in with
     `LoadedGround.ticking` before its clock runs on (`VibeBreachAngleGameTests.aBodyIsCarriedThroughASlantedMouth`).
