@@ -21,7 +21,7 @@ import java.util.UUID;
  * a test world or a group that can never be four.
  *
  * <p>It is asked at the ring only ({@link EndPortalRitual}): once the portal is open, people come and go as they like. Those
- * whose offerings opened it are written down, so that the black hole comes for one who wasn't there when it took the rest
+ * whose offerings opened it are written down, so that the black hole comes for one who wasn't there when it took the rest, online or not
  * ({@code endgame/hole/BlackHole}).</p>
  */
 public final class PortalPact extends SavedData {

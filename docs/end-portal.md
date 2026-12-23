@@ -36,8 +36,16 @@ The ring says what is missing the moment you press the key, before anything is s
 More than four can come: everyone in the room is taken when it opens. Peter and Claire don't count. **It is only asked at the
 ring.** Once the portal is open anyone can go through it, and nobody is sent back because a friend had to leave.
 
-**The four who opened it are remembered.** If one of them is offline when the black hole takes the others, it comes for them a
-few seconds after they next join, and they cross as everyone else did.
+**The four who opened it are remembered,** so nobody who opened the End is left behind when Sylar dies:
+
+| Where they are when the black hole takes the others | What happens |
+| --- | --- |
+| Online, but not in the End | Once it has the others, a line in chat says it is coming for them. It takes them about ten seconds later |
+| In the Asylum | Nothing is said, and nothing takes them, until they are home. Then the line, and ten seconds |
+| Offline | It comes for them a few seconds after they next join (someone who left in the Asylum gets home first) |
+
+They cross as everyone else did, with or without a power. It waits for anyone in creative mode, dead or in another scene. Once an
+admin lets them go, or undoes their crossing, it doesn't come again.
 
 Admins can ask for fewer (one to four), or for no Space-Time, from the console's **End portal: who it takes** row or with
 `/heroesevolved portal needs <1-4>` and `/heroesevolved portal spacetime <true|false>`; `portal status` says what it asks and who

@@ -31,7 +31,7 @@ public final class EndBattleGameTests {
     private static final List<ServerPlayer> LIVE=new ArrayList<>();
     /** What each test fighter was told in chat. */
     private static final Map<UUID,List<String>> HEARD=new HashMap<>();
-    static long heard(ServerPlayer p,String part){return HEARD.getOrDefault(p.getUUID(),List.of()).stream().filter(m->m.contains(part)).count();}
+    public static long heard(ServerPlayer p,String part){return HEARD.getOrDefault(p.getUUID(),List.of()).stream().filter(m->m.contains(part)).count();}
     private static ServerLevel end(GameTestHelper h){return h.getLevel().getServer().getLevel(Level.END);}
     public static void clean(GameTestHelper h){
         EndBattle.reset(h.getLevel().getServer(),false);com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(h.getLevel().getServer());com.jayptucker.heroesevolved.time.TimeCrack.mend(h.getLevel().getServer());com.jayptucker.heroesevolved.newworld.NewWorldData.get(h.getLevel().getServer()).wounded(null,-1);com.jayptucker.heroesevolved.newworld.NewWorldData.get(h.getLevel().getServer()).bearer(null,"");EndChannel.clear();com.jayptucker.heroesevolved.time.FixedInTime.clear();SHRUGS.clear();com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());

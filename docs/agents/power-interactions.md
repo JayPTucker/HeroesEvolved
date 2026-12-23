@@ -68,8 +68,12 @@ What the player sees: [end-portal.md](../end-portal.md). `endportal/EndPortalRit
   empty three bars before saying a fourth is missing; and three offerings without Space-Time would leave a side nobody could
   fill. Whoever is in the room is `Plunge.room`, the same people the open portal takes. Space-Time is `SpaceTimeService.awakened`,
   as in `LastCut`, so an empath's echo doesn't count.
-- **Whoever opened it and was away is taken when they next join** (`BlackHole.owed`, `late`): the same `take` as everyone else's,
-  a few seconds after login, never in creative or during another scene, and never again once an admin has let them go.
+- **Whoever opened it and wasn't there is taken after the others** (`BlackHole.owed`, `seek`, `late`): the same `take` as everyone
+  else's, ten seconds after a line if they are playing elsewhere, a few seconds after login if they were away. Asking only at
+  login left behind whoever was online: a fighter's last life spent against Sylar puts them in the Asylum as he dies. Never out of
+  the Asylum (no line either, until they are home), in creative or during another scene, never for a hole that drew nobody
+  (the console's), and never again once an admin has let them go or undone their crossing. Whoever waits is looked up by id each
+  tick: a death and a respawn make them another `ServerPlayer`, and the kept one would wait for ever.
 - **A rule for groups needs a way out for a test world:** `PortalPact.needed` and `time`, on the console's `endportal` row and
   `/heroesevolved portal`. Portal tests and previews set them, or bring four.
 - **A contextual hold remembers which input started it.** `AbilityUseService` routes slot/key presses to the frame

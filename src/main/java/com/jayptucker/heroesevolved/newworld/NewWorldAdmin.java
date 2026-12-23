@@ -101,6 +101,8 @@ public final class NewWorldAdmin {
         p.getEnderChestInventory().fromTag(c.enderChest(), p.registryAccess());
         Landfall.end(p);
         data.forget(p.getUUID());
+        // Nor does the black hole come for them again as one who opened the End: the console has the last word.
+        com.jayptucker.heroesevolved.endportal.PortalPact.get(p.getServer()).forget(p.getUUID());
         Grime.clean(p);
         // The shards a console's crossing gave them (no last cut: Hiro's sword is still whole).
         if (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) && !com.jayptucker.heroesevolved.time.TimeCrack.cracked(p.getServer())) com.jayptucker.heroesevolved.worldwalking.Bearer.undone(p);

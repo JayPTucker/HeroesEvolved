@@ -147,6 +147,88 @@ public final class BlackHoleGameTests {
                 .thenSucceed();
     }
 
+    private static final String COMING = "Now it is coming for you";
+
+    /**
+     * Those who opened the End and are online elsewhere as he dies: once it has everyone it drew, they are told, and taken
+     * ten seconds later. In the Asylum nothing is said and nothing takes them until they are home; burned out there, with no
+     * power, they cross all the same.
+     */
+    @GameTest(template = "rewind_empty", batch = "hole_online", timeoutTicks = 900)
+    public static void anOpenerElsewhereIsTakenAfterTheOthersAndNeverOutOfTheAsylum(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        HoleData data = HoleData.get(server);
+        ServerLevel asylum = server.getLevel(com.jayptucker.heroesevolved.asylum.Asylum.DIMENSION);
+        ServerPlayer there = EndBattleGameTests.player(h, 16), away = EndBattleGameTests.player(h, 16), burnt = EndBattleGameTests.player(h, 16),
+                back = EndBattleGameTests.player(h, 16), other = EndBattleGameTests.player(h, 16);
+        for (ServerPlayer p : List.of(away, other)) p.setServerLevel(server.overworld());
+        // One spent their last life against him; one logged out in there, and is back.
+        for (ServerPlayer p : List.of(burnt, back)) p.setServerLevel(asylum);
+        for (ServerPlayer p : List.of(there, away, burnt, back)) com.jayptucker.heroesevolved.endportal.PortalPactLink.opened(server, p);
+        there.setPos(60, 70, 0);
+        boolean[] watching = {true};
+        long[] told = {-1};
+        h.onEachTick(() -> {
+            if (!watching[0]) return;
+            BlackHole.seek(server, data, List.of(away, burnt, other));
+            if (told[0] < 0 && EndBattleGameTests.heard(away, COMING) > 0) {
+                told[0] = server.overworld().getGameTime();
+                h.assertTrue(BlackHole.held(there), "It has everyone it drew before it says a word to anyone else");
+            }
+        });
+        BlackHole.open(end(h), new Vec3(.5, 90, .5), List.of(there));
+        BlackHole.login(new PlayerEvent.PlayerLoggedInEvent(back));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(BlackHole.held(away), "The one who was elsewhere is taken after the others"))
+                .thenExecute(() -> {
+                    long waited = server.overworld().getGameTime() - told[0];
+                    h.assertTrue(told[0] >= 0 && Math.abs(waited - BlackHole.WARNED) <= 2, "About ten seconds after they are told: " + waited);
+                    h.assertTrue(data.held(away.getUUID()).how().equals("late") && EndBattleGameTests.heard(away, COMING) == 1, "Told once");
+                })
+                .thenExecuteAfter(BlackHole.WARNED + 40, () -> {
+                    for (ServerPlayer p : List.of(burnt, back))
+                        h.assertTrue(!BlackHole.held(p) && EndBattleGameTests.heard(p, "You gave the ring") == 0, "In the Asylum: not taken, not a word");
+                    h.assertTrue(!BlackHole.held(other) && EndBattleGameTests.heard(other, "You gave the ring") == 0, "And nothing for someone who gave no offering");
+                    com.jayptucker.heroesevolved.ability.service.PowerWipe.unmake(burnt);
+                    for (ServerPlayer p : List.of(burnt, back)) p.setServerLevel(server.overworld());
+                })
+                .thenExecuteAfter(20, () -> {
+                    for (ServerPlayer p : List.of(burnt, back))
+                        h.assertTrue(!BlackHole.held(p) && EndBattleGameTests.heard(p, COMING) == 1, "Home: told first");
+                })
+                .thenWaitUntil(() -> h.assertTrue(BlackHole.held(burnt) && BlackHole.held(back), "Then taken"))
+                .thenExecute(() -> {
+                    h.assertTrue(!BlackHole.held(other), "Someone who opened nothing is never taken");
+                    data.release(burnt.getUUID());
+                    h.assertTrue(com.jayptucker.heroesevolved.newworld.Crossing.cross(burnt, "late", GameType.SURVIVAL, true) && NewWorld.crossed(burnt)
+                            && com.jayptucker.heroesevolved.newworld.NewWorldData.get(server).crossed(burnt.getUUID()).power() == null, "With no power left to lose, they cross all the same");
+                    h.assertTrue(com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(burnt).contains("undone") && !BlackHole.owed(burnt), "Undone by an admin, it doesn't come again");
+                    watching[0] = false;
+                    clean(h);
+                })
+                .thenSucceed();
+    }
+
+    /** A hole the console opens to look at took nobody, so nobody is owed to it: not at login, nor while they play. */
+    @GameTest(template = "rewind_empty", batch = "hole_console", timeoutTicks = 100)
+    public static void aHoleTheConsoleOpensComesForNobody(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        ServerPlayer opener = EndBattleGameTests.player(h, 16);
+        opener.setServerLevel(server.overworld());
+        com.jayptucker.heroesevolved.endportal.PortalPactLink.opened(server, opener);
+        BlackHole.openHere(server);
+        h.assertTrue(BlackHole.open(server) && !BlackHole.owed(opener), "It took no others");
+        BlackHole.login(new PlayerEvent.PlayerLoggedInEvent(opener));
+        BlackHole.seek(server, HoleData.get(server), List.of(opener));
+        h.runAfterDelay(70, () -> {
+            h.assertTrue(!BlackHole.held(opener) && EndBattleGameTests.heard(opener, "You gave the ring") == 0, "Left alone");
+            clean(h);
+            h.succeed();
+        });
+    }
+
     /** A world that won its End before part one: no flare countdown, and the hole over the island. Once. */
     @GameTest(template = "rewind_empty", batch = "hole_update", timeoutTicks = 100)
     public static void anOldWorldGetsTheHoleAndLosesItsFlare(GameTestHelper h) {
