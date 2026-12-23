@@ -55,10 +55,10 @@ You don't fight here without them. If they followed you in, they are beside you.
 them and wherever they are, they step in about five seconds into the fight, with the Dragon or at Sylar's checkpoint. They
 speak in chat, so nobody has to stop for a dialogue box.
 
-| What happened on the way back | Who comes |
+| Who you have saved | Who comes |
 | --- | --- |
-| You brought Peter home | A seam of light opens in the air in front of you, tears sideways, and Peter and Claire step out of it: he folded them both here. He tells you that you don't fight this without them, and she answers. If one of them is already with you, only the other comes. |
-| You left Peter on the street | Claire comes on her own, through the portal and at a run, and says she is doing it for him. If she walked in with you, she says it all the same. |
+| Peter and Claire (the story always has both by now) | A seam of light opens in the air in front of you, tears sideways, and Peter and Claire step out of it: he folded them both here. He tells you that you don't fight this without them, and she answers. If one of them is already with you, only the other comes. |
+| Only Claire, or only Peter (a world an admin moved along) | They come on their own: Claire through the portal and at a run, Peter out of his seam. |
 | Neither was ever met | Nobody comes. |
 
 One who leaves the fight (Peter beaten and mending at home, a fall into the void, their leader's death) is back about
@@ -365,9 +365,8 @@ and that costs him half his guard.
 His bar is the watch his Collection shows ([sylar.md](sylar.md)) with the Dragon's light inside it. It burns violet, blue,
 then coral, and white as the light breaks. A line under it shows how worn his guard is.
 
-As he takes the inheritance he speaks of Peter, if the way back reached him: in a world that took Peter home, that
-Peter is alive because of you; in one that left him, that it was a mercy that knew when to stop ([peter.md](peter.md),
-"What the world remembers").
+As he takes the inheritance he speaks of Peter: that he is alive because of you ([peter.md](peter.md), "What the world
+remembers").
 
 ### The End remembers the watching
 

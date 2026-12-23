@@ -111,7 +111,7 @@ The existing event cancellation rules remain in [village-events.md](village-even
   were tried and taken out). Exact steps go where the game speaks for itself: the portal's own messages
   (`portal.heroesevolved.*`) and JEI, the fight's marks, glints and chat lines, the sword's tooltip, JEI page and
   `wayback.heroesevolved.*` lines, the Journal's lead (`StoryLead`), the past fight's `sylar.city.*` warnings (lifting
-  a friend who kneels), the vote's own help line, `peter_go_self` (touch Peter), the fading ink's lines, and a grey
+  a friend who kneels), `peter_go_self` (touch Peter), `not_without_peter` (the sword, before he is fetched), the fading ink's lines, and a grey
   `talk_hint` under each companion's landing (`PeterHome.arrive`, `ClaireHome`). The per-power boss lines the book
   once printed under the Wither and Dragon chapters (`GuideScreen`, from `BossLocks`) were taken out for this. When
   you add a story how-to, put it there, never in the book; a line in Chandra's own voice must be something he could

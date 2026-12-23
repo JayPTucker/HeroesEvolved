@@ -47,7 +47,7 @@ import java.util.function.Consumer;
 
 /**
  * Peter and Claire stepping into the End's fight in a real client (story/companion/EndArrival): through the player's own
- * eyes with the chat up, from the side, and Claire alone with Peter left on the street. Test driver, never ships.
+ * eyes with the chat up, from the side, and Claire alone where there is no Peter. Test driver, never ships.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class EndArrivalPreview {
@@ -126,14 +126,14 @@ public final class EndArrivalPreview {
                 own();
                 mc.gui.getChat().clearMessages(false);
                 CHAT.clear();
-                server(p -> { PeterHome.remember(p.getServer(), p, false); ClaireHome.sendHome(p.getServer()); });
+                server(p -> { PeterHome.reset(p.getServer()); ClaireHome.sendHome(p.getServer()); });
             }
             case ALONE -> server(p -> PreviewQuiet.report(TAG + " alone: " + EndArrival.now(p.getServer())));
             case ALONE + 4 -> capture = "04-alone.png";
             case ALONE + 14 -> capture = "05-alone-running.png";
             case ALONE + 50 -> {
                 PreviewQuiet.check(TAG, seen().size() == 1 && seen().getFirst().role() == CompanionEntity.Role.CLAIRE, "Claire came alone");
-                PreviewQuiet.check(TAG, heard("I'm doing it for him") == 1 && heard("Peter Petrelli>") == 0, "for Peter: " + CHAT);
+                PreviewQuiet.check(TAG, heard("Peter Petrelli>") == 0, "and no Peter spoke: " + CHAT);
                 capture = "06-alone-chat.png";
                 server(p -> PreviewQuiet.report(TAG + " status:" + EndArrival.status(p.getServer())));
             }

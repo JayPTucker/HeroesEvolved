@@ -554,8 +554,8 @@ food, bows and potions. Blocks can be broken and built from the street up (by ha
 stays), and everything changed is put back when the fight ends, as what Sylar breaks is. A holder on their feet
 goes with the fight through the smoke; one kneeling stays where they are. The holder never drops to one knee in the
 fight's sense: a killing blow on them still loses the hold. Their Trade Places on a
-friend who is down lifts that friend at once. Once Sylar is beaten, everyone goes to Peter and decides whether to
-leave him or take him home ([peter.md](peter.md)). What you do with Sylar himself comes later
+friend who is down lifts that friend at once. Once Sylar is beaten, everyone goes to Peter and takes him
+home ([peter.md](peter.md)). What you do with Sylar himself comes later
 ([time-travel-plan.md](time-travel-plan.md)).
 
 ### Cracked time (after Sylar's death)

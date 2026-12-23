@@ -5,6 +5,8 @@ import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.endgame.EndBattle;
 import com.jayptucker.heroesevolved.story.bunker.BunkerLogs;
 import com.jayptucker.heroesevolved.story.bunker.ClaireJournals;
+import com.jayptucker.heroesevolved.story.claire.ClaireData;
+import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.companion.PeterData;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
 import com.jayptucker.heroesevolved.story.prologue.LastDayFinale;
@@ -27,7 +29,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * What the world remembers of the way back (its outcomes): an advancement for taking Peter or leaving him; a world that
+ * What the world remembers of the way back (its outcomes): an advancement for bringing Peter home; a world that
  * took him remembers the Last Day so (its film's strangers and Sylar gone at the held moment, sent only on the prologue's
  * own cues), Claire's note and her log say so, and Sylar speaks of it at the End; the console sets it without a trip.
  */
@@ -49,23 +51,15 @@ public final class WayBackOutcomeGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "wayback.outcome.advance")
-    public static void eachChoiceHasItsOwnHiddenAdvancement(GameTestHelper h) {
+    public static void bringingPeterHomeHasItsHiddenAdvancement(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
-        ServerPlayer took = real(h, "Taker"), left = real(h, "Leaver");
-        for (String id : List.of(WayBackPeter.TAKEN, WayBackPeter.LEFT)) {
-            var advancement = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, id));
-            check(h, advancement != null, "No advancement " + id);
-            var display = advancement.value().display().orElseThrow();
-            check(h, display.isHidden(), id + " is hidden until it is earned: it would spoil the choice");
-        }
-        WayBackPeter.award(List.of(took), WayBackPeter.TAKEN);
-        WayBackPeter.award(List.of(left), WayBackPeter.LEFT);
+        ServerPlayer took = real(h, "Taker"), other = real(h, "Other");
         var taken = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, WayBackPeter.TAKEN));
-        var leaving = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, WayBackPeter.LEFT));
-        check(h, took.getAdvancements().getOrStartProgress(taken).isDone() && !took.getAdvancements().getOrStartProgress(leaving).isDone(),
-                "Taking him earns Don't Let Go, and only that");
-        check(h, left.getAdvancements().getOrStartProgress(leaving).isDone() && !left.getAdvancements().getOrStartProgress(taken).isDone(),
-                "Leaving him earns The Right Call, and only that");
+        check(h, taken != null, "No advancement " + WayBackPeter.TAKEN);
+        check(h, taken.value().display().orElseThrow().isHidden(), "It is hidden until it is earned: it would spoil the scene");
+        WayBackPeter.award(List.of(took));
+        check(h, took.getAdvancements().getOrStartProgress(taken).isDone() && !other.getAdvancements().getOrStartProgress(taken).isDone(),
+                "Bringing him home earns Don't Let Go, for who was there");
         h.succeed();
     }
 
@@ -75,7 +69,7 @@ public final class WayBackOutcomeGameTests {
         ServerPlayer saver = real(h, "Saver");
         try {
             PeterHome.reset(server);
-            // Before anyone chose: the dust takes him, and nobody else is in the film.
+            // Before he is brought home: the dust takes him, and nobody else is in the film.
             check(h, !PeterData.taken(server) && LastDayFinale.takers(server).isEmpty(), "Nobody took him yet");
             check(h, EndBattle.Encounter.peterLine(server) == null, "Sylar says nothing of Peter before the way back");
             ClaireJournals.Day day590 = ClaireJournals.DAYS.stream().filter(d -> d.day() == 590).findFirst().orElseThrow();
@@ -138,22 +132,24 @@ public final class WayBackOutcomeGameTests {
         }
     }
 
-    @GameTest(template = "rewind_empty", batch = "wayback.outcome.left")
-    public static void aWorldThatLeftPeterKeepsTheDustAndSylarRemembers(GameTestHelper h) {
+    /** The console's Finish: the way back is over without a trip, so Peter and Claire's call come as after a real one. */
+    @GameTest(template = "rewind_empty", batch = "wayback.outcome.finish")
+    public static void finishingFromTheConsoleBringsPeterAndClairesCall(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
-        ServerPlayer admin = real(h, "Admin");
         try {
             PeterHome.reset(server);
-            String said = AdminEvents.start(server, admin, "peter", 3);
-            check(h, said.startsWith("The world remembers Peter left") && PeterData.get(server).fate() == PeterData.Fate.LEFT, "Remember left: " + said);
-            check(h, !PeterData.taken(server) && LastDayFinale.takers(server).isEmpty(), "The dust takes him in the film");
-            check(h, "endgame.heroesevolved.inheritance.peter_left".equals(EndBattle.Encounter.peterLine(server)), "Sylar remembers the mercy");
-            // A taken world's console button doesn't undo a real Peter: remembering taken twice says so.
-            AdminEvents.start(server, admin, "peter", 2);
-            check(h, AdminEvents.start(server, admin, "peter", 2).startsWith("The world already remembers"), "Taken stays taken");
+            ClaireStory.reset(server);
+            WayBackData.get(server).reset();
+            WayBack.finish(server);
+            check(h, WayBackData.get(server).won(), "The way back is won");
+            check(h, PeterData.taken(server) && PeterHome.status(server).startsWith("Taken home: lands beside"),
+                    "Peter is owed, and lands beside someone: " + PeterHome.status(server));
+            check(h, ClaireData.get(server).stage() == ClaireData.Stage.CALLING, "Claire's call is on its way");
             h.succeed();
         } finally {
             PeterHome.reset(server);
+            ClaireStory.reset(server);
+            WayBackData.get(server).reset();
         }
     }
 }

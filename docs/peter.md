@@ -1,7 +1,7 @@
 # Peter
 
 At the end of the way back (the time-travel trip to the night of the explosion), once Sylar is beaten in the frozen
-city, Peter is still lying in the road. You can leave him there, as he asks, or take him home with you.
+city, Peter is still lying in the road. He asks you to leave him there. You don't: he always comes home with you.
 
 ## In the frozen city
 
@@ -15,36 +15,44 @@ city, Peter is still lying in the road. You can leave him there, as he asks, or 
 | Everyone gathers | Anyone more than six blocks away is drawn into a half ring round him, so everyone hears him. |
 | His talk | It opens in the dialogue box. The holder picks the replies and everyone reads along. He notices first: he was looking at Claire through the breach when everything stopped, and now Noah is holding nobody. Then he asks who you are and tells you not to save him. |
 | The loophole | One reply says it: he died here, and nobody ever saw him again, so taking him out of this second changes nothing downstream. |
-| The vote | Everyone's box shows **Let Peter die** and **Take Peter with you**, with a 20-second clock and the tally. Anyone can change their vote until it closes. |
+| His hand | *"I still think you should leave me here."* There is one answer: **Nobody's leaving you here. Take my hand.** *"Then don't let go of me. And then we find Claire."* Everyone goes home together. |
 
-**How the vote is counted:** most votes win. A tie goes to the holder's pick, or to *Let Peter die* if the holder
-didn't vote. A vote closes early once everyone has voted. Once it is decided it stands: closing the box or walking
-off during his last lines still leaves him or takes him, as voted. Walking away from the talk before the vote just leaves Peter
-waiting on his knees, and the holder can right-click him again to hear him out from the start.
+Walking away from the talk before he takes your hand just leaves Peter waiting on his knees, and the holder can
+right-click him again to hear him out from the start.
 
-- **Let Peter die:** he gives his last words: whoever took Claire, she will need someone, and his drawing of where she
-  is. Then the holder lets go and everyone goes home ahead of the dust.
+**Beating Sylar is what saves him.** From that moment the trip is won, however it ends:
 
-**Home again, either way:** a minute later, Claire's broken call comes over every radio, from wherever Sylar put her.
-See [claire.md](claire.md).
-- **Take Peter with you:** *"Then don't let go of me. And then we find Claire."* Everyone goes home together, and Peter lands beside the one who held time. He is pale and
-  bandaged under his torn shirt, and lies still for a few seconds before he gets up. Once he has slept at home he
-  changes into blue nurse's scrubs over a white long-sleeved shirt.
+- **The sword won't take you home without him.** Holding Freeze with it says so and sends you to him.
+- **Nothing can lose the hold any more,** and nobody has to fight Sylar again.
+- **A trip that is cut short brings him too:** the one holding time logs out, the server stops, or an admin cancels it. Everyone goes
+  home, and Peter with them. If nobody is there to land beside, he lands beside the first of you to come back.
+
+**Home again,** Peter lands beside the one who held time. He is pale and bandaged under his torn shirt, and lies still
+for a few seconds before he gets up. Once he has slept at home he changes into blue nurse's scrubs over a white
+long-sleeved shirt. A minute later, Claire's broken call comes over every radio, from wherever Sylar put her. See
+[claire.md](claire.md).
+
+### Worlds from before
+
+Until December 23, 2026 the scene ended in a vote that could leave Peter on the street, and before that there was no scene with him at all.
+**A world that beat Sylar and has no Peter gets him:** he comes out of the air beside whoever owns Space-Time (or anyone else
+who beat Sylar there), a few seconds after they are next in the Overworld or the Nether, and everything below is true of
+him from then on. If they have already gone through the black hole, he counts as having gone in with them.
 
 ## What the world remembers
 
-The choice stays with the world, and with everyone who made it.
+Saving him changes the night it happened, for everyone.
 
-| | Left on the street | Taken home |
+| | Before you go back | Once Peter is home |
 | --- | --- | --- |
-| **Advancement** (hidden until earned; everyone in the past gets it) | **The Right Call** | **Don't Let Go** |
+| **Advancement** (hidden until earned; everyone who brought him home gets it) | | **Don't Let Go** |
 | **The Last Day**, for anyone who plays it afterwards | As it always was: the dust takes Peter and Sylar | At the moment the way back held, just after the sword goes in, Sylar folds away in a violet flash and the ones who took Peter stand round him for an instant, hands on him, in their own skins and with no names over them. Then a second flash, and they and he are gone. Nobody is lifted on the sword, and the dust finds an empty street |
 | **Claire's note** in Pod 14 | She saw him die | She saw strangers take him before the dust got there, and Guynorman's plan reads *Find Peter* |
 | **Claire's log** in the ruins | Her Day 590 dreams of the second before the breach closed | Day 590 sees him taken, and she has been looking for him ever since; her last day speaks to him, in case he is the one reading it |
-| **Sylar at the End**, as his Inheritance begins | *"You left Petrelli in that street, as he asked..."* | *"Petrelli is alive because of you..."* |
+| **Sylar at the End**, as his Inheritance begins | He says nothing of Peter | *"Petrelli is alive because of you..."* |
 
 Books are written as they are found, so a note or log someone already picked up stays as it was. The Last Day's film
-changes only for players who live it after the choice.
+changes only for players who live it after he is saved.
 
 ## Peter at home
 
@@ -124,7 +132,7 @@ Told to follow you, he always ends up at your side again, or safe at home waitin
 before it takes you**; if Claire is there too he is holding on to her when it does, and goes in after her
 ([the-living-seal.md](the-living-seal.md), "How it takes Peter and Claire"). He isn't at home after that, and can't be
 found in the new world yet. He is always there for it, wherever he was when the fight
-began (below).
+began (below). In an older world, whose End was won before any of this, he goes in after the first of the people who saved him to fall into the hole.
 
 **At the End he comes whatever you told him.** Waiting, sent home, asleep or worlds away, he folds into the End's fight
 about five seconds after it starts, brings Claire, and says in chat that you don't fight it without them
@@ -149,10 +157,9 @@ seconds (or another mod kept him out of the world he was crossing to), he is put
 
 In the admin console, the **way back** row has **Touch Peter**, which skips to the talk as the holder. The **Peter
 (brought home)** row shows where he is and who leads him, and has **Bring Peter here**, **Reset Peter**,
-**Remember: taken** and **Remember: left** and, to cancel, send him home. The two Remember buttons set what the world
-remembers (the Last Day's film, Claire's note and log, Sylar's line at the End; see above) without a trip: taken by the
-selected player, with no Peter placed until **Bring Peter here**, or left (any Peter is reset first). The same controls
-exist as commands:
+**Remember: taken** and, to cancel, send him home. The Remember button sets what the world remembers (the Last Day's
+film, Claire's note and log, Sylar's line at the End; see above) without a trip: taken by the selected player, with no
+Peter placed until **Bring Peter here**. The same controls exist as commands:
 
 - `/heroesevolved wayback peter`: touch him as the holder.
 - `/heroesevolved peter status`: where he is, who leads him, and what he is doing (following, waiting, at home,
@@ -161,4 +168,4 @@ exist as commands:
 - `/heroesevolved peter here [target]`: bring him to a player (or make him, if nobody took him).
 - `/heroesevolved peter home`: send him home.
 - `/heroesevolved peter reset`: forget him, as if nobody had ever gone back. His bed is free for villagers again.
-- `/heroesevolved peter remember taken|left`: what the world remembers of the way back, without a trip.
+- `/heroesevolved peter remember taken`: what the world remembers of the way back, without a trip.

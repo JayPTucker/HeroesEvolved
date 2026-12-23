@@ -143,6 +143,35 @@ public final class ClaireStoryGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * Her breach shut without her (her call ended while a fight won before it was still closing) opens again where it was;
+     * shut from the console, it stays shut and she is reached by building a Wither.
+     */
+    @GameTest(template = "rewind_empty", batch = "claire.breach", timeoutTicks = 300)
+    public static void herBreachOpensAgainUntilSheIsFree(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        boolean wasWon = WayBackData.get(server).won();
+        h.runAtTickTime(298, () -> cleanUp(server, wasWon));
+        cleanUp(server, wasWon);
+        ClaireData data = ClaireData.get(server);
+        BlockPos at = h.absolutePos(new BlockPos(4, 2, 4));
+        data.caged(h.getLevel().dimension(), at);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(WitherArena.busy(server), "Waiting for her breach to open again"))
+                .thenExecute(() -> {
+                    h.assertTrue(WitherArena.ready() && BlockPos.containing(WitherData.get(server).source.at()).equals(at),
+                            "Where it was, and ready: " + WitherData.get(server).source.at());
+                    h.assertTrue(AdminEvents.cancel(server, null, "wither") != null && data.caged() && data.breach() == null,
+                            "The console shuts it: she is still caged, with no breach");
+                })
+                .thenIdle(45)
+                .thenExecute(() -> {
+                    h.assertTrue(!WitherArena.busy(server), "And it stays shut");
+                    cleanUp(server, wasWon);
+                })
+                .thenSucceed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "claire.home", timeoutTicks = 200)
     public static void freedSheComesHomeTalksAndOpensTheEnd(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
