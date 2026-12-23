@@ -153,6 +153,7 @@ public final class ReckoningGameTests {
         h.assertTrue(LastCutGeometry.CRACK < GripGeometry.LURCH && GripGeometry.LURCH < GripGeometry.SEIZE && GripGeometry.CLOSED < GripGeometry.HOIST && GripGeometry.UP < LastCutGeometry.CUT_TICKS,
                 "He goes for them, the hand is out, it shuts, it lifts him, all before a word is said");
         int typed = Speech.ticks(Language.getInstance().getOrDefault("endgame.heroesevolved.hole.line")) - Speech.LINGER;
+        h.assertTrue(EndGeometry.HOLE_LINE + typed + 15 <= EndGeometry.WAVE, "All of his line is up, and read, before the wave: typed by " + (EndGeometry.HOLE_LINE + typed));
         h.assertTrue(EndGeometry.HOLE_LINE < GripGeometry.GATHER && GripGeometry.STRAINS < EndGeometry.WAVE && GripGeometry.THROWN + GripGeometry.LOOK < GripGeometry.REACHES
                 && GripGeometry.RISEN < EndGeometry.HOLE_OPEN && GripGeometry.THROWN + GripGeometry.KNELT < GripGeometry.RUN_FROM && GripGeometry.CAUGHT < EndGeometry.HOLE_OPEN + HoleGeometry.INRUSH_FROM,
                 "His line, the wave, the rise, the hole, the run");
@@ -221,10 +222,10 @@ public final class ReckoningGameTests {
             h.assertTrue(e.words == EndGeometry.WORD_AT.length, "Then his last words");
             // His last line said in Peter's grip, and then the wave: the two of them on their backs, and he goes up.
             while (e.stageAge < EndGeometry.WAVE) { e.tick(); h.assertTrue(e.sylar.getY() < s.y + 1 && peter.pose() != Pose.BLOWN, "Held until the wave, at " + e.stageAge); }
-            Vec3 stood = peter.position(), hers = claire.position();
+            Vec3 stood = peter.position(), stands = claire.position();
             while (e.stageAge < GripGeometry.THROWN + GripGeometry.LOOK) e.tick();
             for (StoryActorEntity actor : new StoryActorEntity[]{peter, claire}) {
-                Vec3 was = actor == peter ? stood : hers;
+                Vec3 was = actor == peter ? stood : stands;
                 h.assertTrue(actor.pose() == Pose.BLOWN && actor.position().subtract(s).horizontalDistance() > was.subtract(s).horizontalDistance() + 1, "Thrown back from him: " + was + " to " + actor.position());
                 h.assertTrue(Math.abs(Mth.wrapDegrees(actor.getYHeadRot() - LastCutGeometry.yaw(LastCutGeometry.facing(actor.position(), s, Vec3.ZERO)))) < 5, "Their faces to him");
             }

@@ -508,6 +508,14 @@ up, and the wave and the rise are the same. What it taught:
   it isn't moving somebody, it now reads where they are (`LastCutFilm.tend`). `RECKONING_HEADS` in the preview measures
   every head and body against him at every line: add such a check to any scene with a crowd in it.
 - **A head turned fifty degrees is a glance.** For someone watched for a minute the shoulders come round as well (`WATCHES`).
+- **A hoop is still a ring, however ragged.** A lens of light at the wave was a soap bubble, and three versions of a ring round
+  the closing hand all read as a circle drawn on the picture. Force that is squeezed or broken goes out as separate short
+  strokes, no two alike (`GripArt.flung`, `shattered`). Hoops are for a front lying on the ground.
+- **Lift somebody, and every shot made for him kneeling is wrong.** Over his shoulder he became a wall in front of whoever was
+  talking, his own head cut off by the bars. Go through every shot of the talk again when a body's height changes, and give
+  the number (`held`) to the shot, not a second set of shots.
+- **A client shows a pose about two ticks after the server sends it.** Where an effect leaves a hand, send the pose that much
+  early (`SEIZE - WINDUP - 2`), or the light comes out of a hand still hanging at his side.
 
 ## Containment Failure: reusable patterns
 

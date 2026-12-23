@@ -457,11 +457,11 @@ public final class LastCutFilm {
             if (w < at[1] - 3) {
                 // His first words, close on him, drifting across his face.
                 float k = w / (at[1] - 3);
-                return look(s.add(f.scale(1.7)).add(side.scale(1.5 - .6 * k)).add(0, 1.15 + .5 * up, 0), s.add(0, 1.05 + .92 * up, 0));
+                return look(s.add(f.scale(1.7 + .25 * up)).add(side.scale(1.5 - .25 * up - .6 * k)).add(0, 1.15 + .2 * up, 0), s.add(0, 1.05 + .8 * up, 0));
             }
             if (w < at[2] - 3) {
                 // Past his shoulder, onto the one he cracked on, listening.
-                return look(s.subtract(f.scale(1.9 + .3 * up)).add(side.scale(1.2 * other)).add(0, 1.75 + .5 * up, 0), wounded.add(0, .8 + .2 * up, 0));
+                return look(s.subtract(f.scale(1.9 + .3 * up)).add(side.scale((1.2 + .8 * up) * other)).add(0, 1.75 + .25 * up, 0), wounded.add(0, .8 + .2 * up, 0));
             }
             if (w < at[3] - 3) {
                 // Everyone, from high behind him.
@@ -528,9 +528,10 @@ public final class LastCutFilm {
         return switch (lines[now].view()) {
             case WIDE -> over(s.lerp(them, .5).add(r.scale(4.4 + .35 * up - .9 * k)).add(0, 1.35, 0), s.lerp(them, .5).add(0, 1.05 + .4 * up, 0));
             case CLOSE -> over(a.subtract(n.scale(1.6 - .25 * k)).add(q.scale(.8)).add(0, 1.5, 0), a.add(0, 1.6, 0));
-            case PAST_HIM -> over(s.subtract(n.scale(1.5 - .2 * k)).add(q.scale(1.05)).add(0, 1.75 + .5 * up, 0), a.add(0, 1.4, 0));
+            // (Hanging there with his arms out he is a wall: from further round him, or he hides whoever is talking to him.)
+            case PAST_HIM -> over(s.subtract(n.scale(1.5 + .7 * up - .2 * k)).add(q.scale(1.05 + 1.2 * up)).add(0, 1.75 + .15 * up, 0), a.lerp(s, .2 * up).add(0, 1.4 + .3 * up, 0));
             case HIM -> over(a.add(n.scale(1.15 - .15 * k)).add(q.scale(1.05)).add(0, 1.8 - .2 * up, 0), s.add(0, 1.15 + .85 * up, 0));
-            case HIM_CLOSE -> over(s.add(n.scale(1.6 - .3 * k)).add(q.scale(.6)).add(0, 1.4 + .45 * up, 0), s.add(0, 1.42 + .72 * up, 0));
+            case HIM_CLOSE -> over(s.add(n.scale(1.6 + .3 * up - .3 * k)).add(q.scale(.6)).add(0, 1.4 + .4 * up, 0), s.add(0, 1.42 + .86 * up, 0));
             case FROM_HIM -> over(s.add(m.scale(.15 + .15 * k)).add(r.scale(1.3)).add(0, .8 + .9 * up, 0), them.add(0, 1.4, 0));
         };
     }

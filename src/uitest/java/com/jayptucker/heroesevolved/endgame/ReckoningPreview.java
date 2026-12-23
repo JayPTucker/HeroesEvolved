@@ -353,6 +353,7 @@ public final class ReckoningPreview {
         shot(words + 40, tag + "10-last-words.png");
         shot(words + EndGeometry.WORD_AT[1] + 20, tag + "10a-listening.png");
         shot(words + EndGeometry.WORD_AT[2] + 20, tag + "10b-everyone.png");
+        shot(words + EndGeometry.WORD_AT[3] + 40, tag + "10b-haunt-you.png");
         last(mc, cast, cut, tag);
     }
 

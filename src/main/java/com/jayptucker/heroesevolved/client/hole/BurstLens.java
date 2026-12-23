@@ -132,7 +132,7 @@ public final class BurstLens {
         if (c < SAVED) {
             // Beside Peter, along his arm to what he has hold of: his face and Sylar's in one picture.
             float k = ease((c - HOLDS) / (SAVED - HOLDS));
-            return look(peter.subtract(in.scale(.5 - .35 * k)).add(across.scale(1.75)).add(0, 1.35, 0), peter.add(in.scale(2.6)).add(across.scale(.25)).add(0, 1.45, 0));
+            return look(peter.subtract(in.scale(1.6 - .3 * k)).add(across.scale(1.7)).add(0, 1.3, 0), peter.add(in.scale(2.2)).add(0, 1.4, 0));
         }
         // The one he was after, and whoever is with them, looking up at him.
         if (c < WALKS) return look(body.subtract(f.scale(2.5)).add(side.scale(1.2)).add(0, 1.2, 0), body.add(0, .85, 0));

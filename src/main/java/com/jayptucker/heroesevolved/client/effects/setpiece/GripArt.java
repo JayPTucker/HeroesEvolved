@@ -80,9 +80,8 @@ final class GripArt {
         }
         float closed = beat - GripGeometry.CLOSED;
         if (closed >= 0 && closed < 22) {
-            // The air knocked out from between the fingers as they shut.
-            float k = closed / 9;
-            if (k < 1) Radiance.hoop(c, chest, way.normalize(), .5F + .75F * k, .2F * (1 - k) + .05F, 0, TWO_PI, KineticArt.ORCHID, .8F * (1 - k), 1.3F, .5F, 7);
+            // What doesn't fit in it, squeezed out from between the fingers as they shut.
+            if (closed < 9) flung(c, chest, way.normalize(), closed / 9);
             InheritanceArt.dust(c, cut.ground().add(cut.facing().scale(GripGeometry.LURCHED)), .3F, 1.7F, closed, 22, 9, .4F, .4F, ASH, 7);
         }
         float hoist = beat - GripGeometry.HOIST;
@@ -160,6 +159,19 @@ final class GripArt {
             KineticArt.stroke(c, new Vec3[]{at.subtract(along), at.add(out.scale(.08)), at.add(along)}, .09F, fade, fade * .4F);
         }
         if (c.glow()) c.glow(palm, .5F * fade, KineticArt.CORE, .8F * fade);
+    }
+
+    /** Short flicks of force out of a hand shutting at {@code at}, {@code k} of the way gone: across the way it came ({@code along}), no two alike. */
+    private static void flung(Canvas c, Vec3 at, Vec3 along, float k) {
+        Vec3 across = along.cross(UP).normalize(), up = across.cross(along).normalize();
+        for (int i = 0; i < 13; i++) {
+            float turn = (i + .8F * hash(121, i)) / 13 * TWO_PI, late = .25F * hash(122, i), u = clamp((k - late) / (1 - late), 0, 1);
+            if (u <= 0) continue;
+            Vec3 out = across.scale(cos(turn)).add(up.scale(sin(turn))).add(along.scale(.9 * (hash(123, i) - .35))).normalize();
+            float far = .55F + (.5F + .9F * hash(124, i)) * (1 - (1 - u) * (1 - u)), length = (.2F + .35F * hash(125, i)) * (1 - u) + .04F, fade = 1 - u * u;
+            Vec3 tip = at.add(out.scale(far)).subtract(0, .25 * u * u, 0);
+            KineticArt.stroke(c, new Vec3[]{tip.subtract(out.scale(length)), tip.subtract(out.scale(length * .4)).add(0, .02, 0), tip}, .07F * (1 - .5F * u), fade, fade * .5F);
+        }
     }
 
     // ------------------------------------------------------------------
