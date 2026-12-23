@@ -1152,7 +1152,7 @@ out of the hall, which changes the timeline ([time-travel-plan.md](../time-trave
 | The timeline, one question | `ClaireStory.stolen(server)` (`ClaireData.stolenAt`, or her stage past NONE); `stealNow`, `bookNow` for the console |
 | What fades | `story/claire/ClaireEchoes` (written books by `ClaireJournals.AUTHOR`, her inscribed guide) |
 | The film of a stolen world | `Finale.stolen` (`claireShown`, `thiefShown`), appended after the takers in `encodeTakers`; `LastDayCinematic.hall` and `stolen` |
-| Her look and lines | `CompanionEntity.Role.CLAIRE` and the cage's actor wear `claire_bennet.png`; `ClaireTalks` (`echoes`, `peter`), `WayBackPeter.talk` |
+| Her look and lines | The cage's actor and a just-freed `CompanionEntity.Role.CLAIRE` wear `claire_bennet.png`, then `claire_refuge.png` once `changed()`. Claire's, Peter's and Sylar's skins come from `tools/generate-companion-skins.py` (`--sheet out.png` shows every side); the clothes, colours and hair follow the user's reference pictures, but every pixel is painted and the badge is ours; Claire is on the slim-armed model; `ClaireTalks` (`echoes`, `peter`), `WayBackPeter.talk` |
 | Tests, photographs | `time/wayback/WayBackTheftGameTests`; the way back preview's shots `28a` to `28d` |
 
 - **Someone new in a held film is a server actor; the film's own people stay the clients'.** Claire and Noah are drawn

@@ -28,7 +28,8 @@ waiting on his knees, and the holder can right-click him again to hear him out f
 **Home again, either way:** a minute later, Claire's broken call comes over every radio, from wherever Sylar put her.
 See [claire.md](claire.md).
 - **Take Peter with you:** *"Then don't let go of me. And then we find Claire."* Everyone goes home together, and Peter lands beside the one who held time. He is pale and
-  bandaged and lies still for a few seconds before he gets up.
+  bandaged under his torn shirt, and lies still for a few seconds before he gets up. Once he has slept at home he
+  changes into blue nurse's scrubs over a white long-sleeved shirt.
 
 ## What the world remembers
 

@@ -80,20 +80,25 @@ public final class CompanionEntity extends PathfinderMob {
     /** Following someone he can't be with, and waiting at home for them ({@link #keepsHome}). */
     private static final EntityDataAccessor<Boolean> APART = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
 
+    /** Out of the clothes they were saved in, into their own ({@link #change}). */
+    private static final EntityDataAccessor<Boolean> CHANGED = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
+
     public enum Role {
-        PETER("Peter Petrelli", ChatFormatting.DARK_AQUA, "peter_bandaged"),
+        PETER("Peter Petrelli", ChatFormatting.DARK_AQUA, "peter_bandaged", "mending_clothes"),
         /**
          * Claire, freed from the Wither's cage (story/claire/ClaireHome): the sixteen-year-old Sylar took out of the Last
-         * Day's hall (time/wayback/WayBackTheft), in the clothes she wore that night.
+         * Day's hall (time/wayback/WayBackTheft), in the clothes she wore that night until she has a home to change in.
          */
-        CLAIRE("Claire Bennet", ChatFormatting.GOLD, "claire_bennet");
+        CLAIRE("Claire Bennet", ChatFormatting.GOLD, "claire_bennet", "claire_refuge");
 
         public final String display;
         public final ChatFormatting color;
-        /** Its skin, under textures/entity ({@code tools/GenerateStoryActorTextures.java} draws it). */
-        public final String skin;
+        /** What they were saved in and what they wear once home, under textures/entity ({@code tools/generate-companion-skins.py}). */
+        public final String skin, homeSkin;
 
-        Role(String display, ChatFormatting color, String skin) { this.display = display; this.color = color; this.skin = skin; }
+        Role(String display, ChatFormatting color, String skin, String homeSkin) {
+            this.display = display; this.color = color; this.skin = skin; this.homeSkin = homeSkin;
+        }
     }
 
     /** What he is doing: following his leader, waiting where he was told, or at home. */
@@ -194,6 +199,7 @@ public final class CompanionEntity extends PathfinderMob {
         homeWorld = world;
         home = pos.immutable();
         bed = hasBed ? pos.immutable() : null;
+        change();
     }
 
     /**
@@ -233,6 +239,7 @@ public final class CompanionEntity extends PathfinderMob {
         builder.define(ORDER, Order.HOME.ordinal());
         builder.define(COPYING, "");
         builder.define(APART, false);
+        builder.define(CHANGED, false);
     }
 
     /**
@@ -276,6 +283,14 @@ public final class CompanionEntity extends PathfinderMob {
         entityData.set(ROLE, role.ordinal());
         setCustomName(Component.literal(role.display).withStyle(role.color));
     }
+
+    /** Whether they have changed out of what they were saved in (Role.skin) into their own clothes (Role.homeSkin). */
+    public boolean changed() { return entityData.get(CHANGED); }
+    /**
+     * Into their own clothes, for good. Never in front of anyone in the middle of a scene: only going to bed, being sent
+     * home from somewhere else, or as a new body there.
+     */
+    void change() { entityData.set(CHANGED, true); }
 
     public Order order() { return Order.values()[Math.clamp(entityData.get(ORDER), 0, Order.values().length - 1)]; }
     private void order(Order order) { entityData.set(ORDER, order.ordinal()); }
@@ -603,6 +618,7 @@ public final class CompanionEntity extends PathfinderMob {
         getNavigation().stop();
         setTarget(null);
         startSleeping(bed);
+        change();
         goalSelector.disableControlFlag(Goal.Flag.LOOK);
         goalSelector.disableControlFlag(Goal.Flag.MOVE);
     }
@@ -659,6 +675,7 @@ public final class CompanionEntity extends PathfinderMob {
     private void restInBed() {
         if (!(level() instanceof ServerLevel level) || !bedFree(level)) return;
         startSleeping(bed);
+        change();
     }
 
     /** Claire, beaten, is back up this soon: what would put Peter down for a while only stops her a moment. */
@@ -695,6 +712,7 @@ public final class CompanionEntity extends PathfinderMob {
         Vec3 at = standing(there, h);
         if (isSleeping() && !com.jayptucker.heroesevolved.gifted.GuardianDown.down(this)) stopSleeping();
         order(then);
+        if (there != here || distanceToSqr(at) > HOME_FOLD * HOME_FOLD) change();
         setTarget(null);
         getNavigation().stop();
         if (there == here) { fold(here, at); remember(); return this; }
@@ -859,6 +877,7 @@ public final class CompanionEntity extends PathfinderMob {
         if (home != null) tag.put("Home", NbtUtils.writeBlockPos(home));
         if (bed != null) tag.put("Bed", NbtUtils.writeBlockPos(bed));
         tag.putBoolean("BedLost", bedLost);
+        tag.putBoolean("Changed", changed());
     }
 
     @Override public void readAdditionalSaveData(CompoundTag tag) {
@@ -873,5 +892,7 @@ public final class CompanionEntity extends PathfinderMob {
         home = NbtUtils.readBlockPos(tag, "Home").orElse(null);
         bed = NbtUtils.readBlockPos(tag, "Bed").orElse(null);
         bedLost = tag.getBoolean("BedLost");
+        // One saved before there were two outfits has been home a while: in their own clothes.
+        entityData.set(CHANGED, !tag.contains("Changed") || tag.getBoolean("Changed"));
     }
 }

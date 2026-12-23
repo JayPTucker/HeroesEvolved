@@ -352,15 +352,16 @@ holds her back. You don't see her put in Pod 14; she's in it when you come to.
 
 Our own skins, drawn to be recognisable without copying anyone's photo or costume:
 
-- **Peter Petrelli:** dark hair to the chin, parted and falling over one eye; all in black: an open jacket over a tee,
-  dark jeans and boots. After the fight, the same, **black with soot and streaked with blood**.
-- **Sylar:** short black hair, heavy brows, stubble; a long charcoal coat over a grey collared shirt, and a watch.
+- **Peter Petrelli:** black hair falling to either side of his face; a dark brown-black shirt with the sleeves rolled to the elbow, blue
+  jeans, a black belt and a silver watch. After the fight, the same, **smeared with ash and cut**, his face still clear.
+- **Sylar:** black hair combed straight back, heavy brows, stubble; a plain black button shirt worn loose, dark trousers.
 - **Ted Sprague:** a brown trucker cap with a mesh back, shaggy brown hair and a full beard; an open red-brown plaid
   flannel over a brown tee, jeans and work boots.
 - **Noah Bennet:** short auburn hair, a navy suit, a pale blue shirt and dark tie, and his horn-rimmed glasses (below).
 - **Guynorman:** sandy-brown hair cut short, a day's stubble, a teal polo shirt, khaki chinos and white sneakers.
 - **Theresa:** dark curly hair to the shoulders, a mustard cardigan over a white top, jeans.
-- **Claire Bennet:** long blonde hair and a red and white cheerleading uniform.
+- **Claire Bennet:** long wavy blonde hair, and her cheerleading uniform: a white V-necked top with red sleeves and a round
+  gold badge, a knee-length red skirt edged in white and gold, white socks and shoes.
 
 ### Hiro Nakamura's sword
 
