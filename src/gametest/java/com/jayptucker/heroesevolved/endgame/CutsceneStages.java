@@ -12,6 +12,18 @@ public final class CutsceneStages {
     private CutsceneStages(EndBattle.Encounter e, ServerPlayer p) { this.e = e; this.p = p; }
 
     public static void run(GameTestHelper h, BiConsumer<ServerPlayer, CutsceneStages> body) {
+        // The mobs are looked for around them: in a busy run that ground wasn't loaded for looking yet, and none were found.
+        var end = h.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
+        var at = net.minecraft.core.BlockPos.containing(EndGeometry.center(0).add(14.5, 0, 17.5));
+        var chunk = new net.minecraft.world.level.ChunkPos(at);
+        end.setChunkForced(chunk.x, chunk.z, true);
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(end.isPositionEntityTicking(at) && end.areEntitiesLoaded(chunk.toLong()), "The island is loading"))
+                .thenExecute(() -> {
+                    try { play(h, body); }
+                    finally { end.setChunkForced(chunk.x, chunk.z, false); }
+                }).thenSucceed();
+    }
+    private static void play(GameTestHelper h, BiConsumer<ServerPlayer, CutsceneStages> body) {
         EndBattleGameTests.clean(h);
         try {
             ServerPlayer p = EndBattleGameTests.player(h, 16);
@@ -19,7 +31,6 @@ public final class CutsceneStages {
             EndBattleGameTests.stand(e, p, 14.5, 17.5);
             body.accept(p, new CutsceneStages(e, p));
         } finally { EndBattleGameTests.clean(h); }
-        h.succeed();
     }
     public void fall() { e.dragonDown(e.dragon.damageSources().playerAttack(p)); }
     public void change() { e.startChange(); }

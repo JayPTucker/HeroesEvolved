@@ -40,6 +40,9 @@ import java.util.List;
 public final class CutsceneGameTests {
     private CutsceneGameTests() {}
 
+    /** Whether switching a cutscene off is written to the server's settings (not in a test). */
+    public static void writes(boolean on) { CutsceneSettings.writes = on; }
+
     /** A player with armor on and things in their pack, in the server's list, standing in the test's own world. */
     private static FakePlayer watcher(GameTestHelper h, String name) {
         FakePlayer p = FrozenCityGameTests.crosser(h, name, new BlockPos(3, 2, 3), false);
@@ -132,6 +135,41 @@ public final class CutsceneGameTests {
         h.succeed();
     }
 
+    /**
+     * The portal's pull and the Dragon's words from the console, all of each: a stand-in Dragon on the new End's island,
+     * gone when it is over, and no fight, no portal and no way home left of it.
+     */
+    @GameTest(template = "rewind_empty", batch = "cutscene_plunge", timeoutTicks = 200)
+    public static void thePlungeAndTheDragonsWordsAreShownAndNothingOfThemHappens(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer p = watcher(h, "cs-plunge");
+        try {
+            Vec3 home = p.position();
+            for (Cutscene c : new Cutscene[]{Cutscene.PLUNGE, Cutscene.GREETING}) {
+                String said = AdminEvents.start(server, p, AdminEvents.SHOW, c.ordinal());
+                h.assertTrue(said.startsWith("Showing") && Cutscenes.now(p) == c, "It begins: " + said);
+                boolean stood = false;
+                int ticks = 0;
+                while (Cutscenes.showing(p) && ticks++ < 3000) {
+                    Cutscenes.tick(server);
+                    if (Cutscenes.ticks(p) >= 0) h.assertTrue(p.level().dimension() == (c == Cutscene.PLUNGE ? h.getLevel().dimension() : NewWorld.END), c + " plays where it should");
+                    for (var d : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.boss.enderdragon.EnderDragon.class, p.getBoundingBox().inflate(60)))
+                        stood |= d.getY() < p.getY() + 6;
+                }
+                h.assertTrue(ticks > (c == Cutscene.PLUNGE ? 200 : 600) && ticks < 3000, "All of it: " + ticks + " ticks");
+                h.assertTrue(stood == (c == Cutscene.GREETING), "The Dragon comes down before them in its own scene");
+                untouched(h, p, home, c.title);
+                h.assertTrue(com.jayptucker.heroesevolved.endgame.EndBattle.current() == null && !com.jayptucker.heroesevolved.endportal.Plunge.running(), "No fight, and nobody taken");
+                h.assertTrue(EndData.get(server).home(p.getUUID()) == null, "Nor a way home from the End");
+            }
+            h.assertTrue(server.getLevel(NewWorld.END).getEntities(net.minecraft.world.entity.EntityType.ENDER_DRAGON, d -> !d.isRemoved()).isEmpty(), "Its stand-in is gone");
+        } finally {
+            Cutscenes.stop(p);
+            FrozenCityGameTests.cleanUp(server, p);
+        }
+        h.succeed();
+    }
+
     /** Every scene after the last cut is shown to a Space-Time owner with the blade's pieces in them; to anyone else, without. */
     @GameTest(template = "rewind_empty", batch = "cutscene_wounds", timeoutTicks = 200)
     public static void aSpaceTimeOwnerIsShownThemWithTheBladesPiecesInThem(GameTestHelper h) {
@@ -165,7 +203,7 @@ public final class CutsceneGameTests {
         FakePlayer p = watcher(h, "cs-stop");
         try {
             Vec3 home = p.position();
-            for (Cutscene c : new Cutscene[]{Cutscene.DEATH, Cutscene.SPACE, Cutscene.FALL, Cutscene.VOLUME}) for (int in : new int[]{0, 60}) {
+            for (Cutscene c : new Cutscene[]{Cutscene.DEATH, Cutscene.SPACE, Cutscene.FALL, Cutscene.VOLUME, Cutscene.PLUNGE, Cutscene.GREETING}) for (int in : new int[]{0, 60}) {
                 h.assertTrue(AdminEvents.start(server, p, AdminEvents.SHOW, c.ordinal()).startsWith("Showing"), "It begins: " + c);
                 // Through the dark (as long as each place takes to load) and that far into it.
                 for (int t = 0; in > 0 && t < Cutscenes.DARK_MOST + in + 5 && Cutscenes.ticks(p) < in; t++) Cutscenes.tick(server);

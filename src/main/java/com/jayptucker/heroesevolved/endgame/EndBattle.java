@@ -32,8 +32,11 @@ import java.util.*;
 
 /** One native End fight and its worldline continuation. Native completion is deferred, never emulated with an egg. */
 public final class EndBattle {
-    /** The stages: the Dragon fights, falls (FALL), turns back into Sylar (CHANGE), he fights, dies (VICTORY), and it is over. */
-    public static final int DRAGON=1,FALL=2,CHANGE=3,SYLAR=4,VICTORY=5,COMPLETE=6;
+    /**
+     * The stages: the Dragon speaks to whoever the portal has just dragged in (GREETING: endgame/Greeting; nobody else's
+     * fight has it), fights, falls (FALL), turns back into Sylar (CHANGE), he fights, dies (VICTORY), and it is over.
+     */
+    public static final int GREETING=0,DRAGON=1,FALL=2,CHANGE=3,SYLAR=4,VICTORY=5,COMPLETE=6;
     private static Encounter current;
     private static boolean rawDragon,releasing;
     private static final Set<UUID> MOVING=new HashSet<>();
@@ -60,15 +63,15 @@ public final class EndBattle {
         return dragon.getUUID().equals(level.getDragonFight().getDragonUUID());
     }
     public static boolean managed(EnderDragon dragon){
-        if(dragon.level().isClientSide){var v=EndClientState.view();return dragon.level().dimension().equals(Level.END)&&v.active()&&v.dragon()==dragon.getId();}
-        return current!=null&&current.dragon==dragon&&current.stage<=CHANGE;
+        if(dragon.level().isClientSide){var v=EndClientState.view();return (dragon.level().dimension().equals(Level.END)&&v.active()||v.greeting())&&v.dragon()==dragon.getId();}
+        return current!=null&&current.dragon==dragon&&current.stage<=CHANGE||Greeting.standIn(dragon);
     }
     /** Whether {@code p} is living the reveal: from the Dragon's fall until he fights in his own shape (cutscene/CutsceneGuard). */
     public static boolean revealing(ServerPlayer p){
         return current!=null&&(current.stage==FALL||current.stage==CHANGE)&&p.level()==current.level&&(current.party.containsKey(p.getUUID())||inArena(p));
     }
     public static boolean rawDragon(){return rawDragon;}
-    public static Vec3 flyTarget(EnderDragon dragon){return current!=null&&current.dragon==dragon?current.flyTarget():dragon.position();}
+    public static Vec3 flyTarget(EnderDragon dragon){return current!=null&&current.dragon==dragon?current.flyTarget():Greeting.standIn(dragon)?null:dragon.position();}
     public static boolean grounded(EnderDragon dragon){return dragon.level().isClientSide?EndClientState.view().grounded()>0:current!=null&&current.dragon==dragon&&current.grounded>0;}
     public static boolean holdNativeFight(ServerLevel level){return !releasing&&level.dimension().equals(Level.END)&&EndData.get(level.getServer()).checkpoint==SYLAR&&!EndData.get(level.getServer()).completed;}
     public static boolean hideNativeBar(ServerLevel level){return level.dimension().equals(Level.END)&&(active()||holdNativeFight(level));}
@@ -92,6 +95,17 @@ public final class EndBattle {
         }
         current=new Encounter(level,data,dragon);for(ServerPlayer p:players)current.join(p);return current;
     }
+    /**
+     * The fight as the portal's pull begins it (endportal/Plunge): the Dragon has something to say to {@code people} first,
+     * whom {@code who} says are still there to hear it, on the ground at {@code at}, {@code in} the way to the middle.
+     */
+    public static Greeting greet(EnderDragon dragon,List<ServerPlayer> people,java.util.function.Supplier<List<ServerPlayer>> who,Vec3 at,Vec3 in){
+        begin(dragon,List.of());var e=current;
+        e.stage=GREETING;e.greeting=new Greeting(e.level,dragon,at,in,who);e.still=true;
+        for(ServerPlayer p:people)e.join(p);e.updateBar();e.broadcast();return e.greeting;
+    }
+    /** Whether the Dragon has yet to fight: it is speaking, or about to. */
+    public static boolean greeting(){return current!=null&&current.stage==GREETING;}
     private static boolean ensure(EnderDragon dragon,DamageSource source){
         if(managed(dragon))return true;if(!nativeDragon(dragon))return false;
         if(current!=null&&current.dragon==dragon||EndData.get(dragon.getServer()).checkpoint==SYLAR)return false;
@@ -171,7 +185,8 @@ public final class EndBattle {
         ServerLevel level=server.getLevel(Level.END);if(level==null)return;
         if(current==null){
             EndData data=EndData.get(server);
-            List<ServerPlayer> people=level.players().stream().filter(p->eligible(p)&&inArena(p)).toList();
+            // (Not whoever the portal is still bringing in: it begins the fight for them, endportal/Plunge.)
+            List<ServerPlayer> people=level.players().stream().filter(p->eligible(p)&&inArena(p)&&!com.jayptucker.heroesevolved.endportal.Plunge.crossing(p)).toList();
             if(people.isEmpty())return;
             if(data.checkpoint==SYLAR&&!data.completed){current=new Encounter(level,data,null);for(ServerPlayer p:people)current.join(p);current.waiting();}
             else if(level.getGameTime()%10==0&&level.getDragonFight()!=null){
@@ -179,7 +194,7 @@ public final class EndBattle {
                 if(e instanceof EnderDragon dragon&&dragon.isAlive())begin(dragon,people);
             }
         }
-        if(current!=null){for(ServerPlayer p:level.players())if(eligible(p)&&inArena(p))current.join(p);current.tick();}
+        if(current!=null){for(ServerPlayer p:level.players())if(eligible(p)&&inArena(p)&&!com.jayptucker.heroesevolved.endportal.Plunge.crossing(p))current.join(p);current.tick();}
     }
     // ---------------------------------------------------------------- the admin console (admin/AdminEvents)
 
@@ -200,7 +215,7 @@ public final class EndBattle {
                     +(s.crash>0?"Crashed, stunned. ":s.airborne()?"Hunting in the air"+(s.drag>0?String.format(java.util.Locale.ROOT," (dragged %.0f%%)",s.drag*100):"")+". ":"On the ground. ")
                     +(s.casting!=null?s.casting.name()+" winding up"+(s.feint?" (feint)":"")+"; ":"")+"stance "+s.stance+" / "+SealGeometry.STANCE_HITS+". Cancel ends the attempt; fighters keep their belongings.";
         }
-        String stage=switch(e.stage){case FALL->"The Dragon has fallen ("+e.stageAge+" / "+EndGeometry.FALL_TICKS+" ticks)";case CHANGE->"The Dragon is changing back into Sylar ("+e.stageAge+" / "+(e.returning?EndGeometry.RETURN_TICKS:EndGeometry.CHANGE_TICKS)+" ticks)";case SYLAR->"Sylar's Inheritance, phase "+e.phase;case VICTORY->e.stageAge<-EndGeometry.WORDS_TICKS-e.talk()?"The last cut ("+(e.stageAge+e.before())+" / "+LastCutGeometry.CUT_TICKS+" ticks)":e.stageAge<-EndGeometry.WORDS_TICKS?"Peter and Claire face him ("+(e.stageAge+e.talk()+EndGeometry.WORDS_TICKS)+" / "+e.talk()+" ticks)":e.stageAge<0?"His last words":e.stageAge<EndGeometry.HOLE_OPEN?"He rises":"The black hole";default->"Complete";};
+        String stage=switch(e.stage){case GREETING->"The Dragon is speaking to them, before the fight ("+(e.greeting==null?0:e.greeting.t())+" / "+(e.greeting==null?0:e.greeting.length())+" ticks)";case FALL->"The Dragon has fallen ("+e.stageAge+" / "+EndGeometry.FALL_TICKS+" ticks)";case CHANGE->"The Dragon is changing back into Sylar ("+e.stageAge+" / "+(e.returning?EndGeometry.RETURN_TICKS:EndGeometry.CHANGE_TICKS)+" ticks)";case SYLAR->"Sylar's Inheritance, phase "+e.phase;case VICTORY->e.stageAge<-EndGeometry.WORDS_TICKS-e.talk()?"The last cut ("+(e.stageAge+e.before())+" / "+LastCutGeometry.CUT_TICKS+" ticks)":e.stageAge<-EndGeometry.WORDS_TICKS?"Peter and Claire face him ("+(e.stageAge+e.talk()+EndGeometry.WORDS_TICKS)+" / "+e.talk()+" ticks)":e.stageAge<0?"His last words":e.stageAge<EndGeometry.HOLE_OPEN?"He rises":"The black hole";default->"Complete";};
         return stage+(e.boss()!=null?"; "+Math.round(e.boss().getHealth())+" / "+Math.round(e.boss().getMaxHealth())+" health":"")+(e.duel!=null?"; "+e.duel.status():"")+"; "+who+". "+e.damage.gear.describe(e.fighters());
     }
     /** The admin menu's starts: wake the Dragon, advance a phase, break its locks, ground it, finish the Dragon. */
@@ -280,7 +295,7 @@ public final class EndBattle {
     }
     private static boolean onEndPortal(ServerLevel level,Vec3 at){BlockPos cell=BlockPos.containing(at);return level.getBlockState(cell).is(net.minecraft.world.level.block.Blocks.END_PORTAL)||level.getBlockState(cell.below()).is(net.minecraft.world.level.block.Blocks.END_PORTAL);}
     public static void place(ServerPlayer p,ServerLevel level,Vec3 at,float yaw,float pitch){
-        MOVING.add(p.getUUID());try{p.teleportTo(level,at.x,at.y,at.z,yaw,pitch);p.absMoveTo(at.x,at.y,at.z,yaw,pitch);}finally{MOVING.remove(p.getUUID());}
+        MOVING.add(p.getUUID());try{p.teleportTo(level,at.x,at.y,at.z,yaw,pitch);p.absMoveTo(at.x,at.y,at.z,yaw,pitch);p.setYHeadRot(yaw);p.yBodyRot=yaw;}finally{MOVING.remove(p.getUUID());}
         p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
     }
     public static void rescue(ServerPlayer p){
@@ -331,6 +346,8 @@ public final class EndBattle {
         int words;
         /** His death's first beat: the last cut (LastCut), from his last hit until his last words. */
         LastCut cut;
+        /** What the Dragon says before the fight (GREETING), or null. */
+        Greeting greeting;
         Encounter(ServerLevel level,EndData data,EnderDragon dragon){
             this.level=level;this.data=data;this.dragon=dragon;seal=dragon==null?null:new SealFight(this);EndScenery.hold(level);EndScenery.build(level,data);
             if(dragon!=null){
@@ -356,7 +373,19 @@ public final class EndBattle {
             var was=party.put(p.getUUID(),p);boolean added=was==null;if(was!=null&&was!=p)bar.removePlayer(was);data.participants.add(p.getUUID());bar.addPlayer(p);
             if(stage==DRAGON&&seal!=null)seal.join(p);
             if(added){if(boss()!=null&&stage==SYLAR)damage.scaleTo(boss(),sylarHealth());
-                SylarVoice.narrate(p,"endgame.heroesevolved.arrive");data.changed();}
+                if(stage!=GREETING)SylarVoice.narrate(p,"endgame.heroesevolved.arrive");data.changed();}
+        }
+        /** It speaks; and once it has, the fight begins as any other does. */
+        private void greetTick(){
+            if(dragon==null||dragon.isRemoved()&&dragon.getRemovalReason()!=null&&!dragon.getRemovalReason().shouldDestroy()){abandon();return;}
+            if(clock%10==0){discoverCrystals();seal.assignFeeders();SetPiecePayload.send(level,Piece.END_BATTLE_REFUGE,data.refuge.add(0,1.6,-3),data.refuge.add(0,1.6,-2),1,null);}
+            boolean over=greeting==null||greeting.tick();
+            stageAge=greeting==null?0:greeting.t();grounded=greeting!=null&&greeting.grounded()?1:0;
+            if(over){
+                greeting=null;still=false;stage=DRAGON;stageAge=clock=0;grounded=0;rest=Math.max(rest,60);updateBar();
+                for(ServerPlayer p:party.values()){seal.join(p);if(p.level()==level)SylarVoice.narrate(p,"endgame.heroesevolved.arrive");}
+                broadcast();
+            }else if(greeting.changed()||now()%5==0)broadcast();
         }
         /** Peter or Claire stepped in part way (story/companion/EndArrival): their weight counts from now, as a late fighter's does. */
         public void companionsCame(){
@@ -652,6 +681,7 @@ public final class EndBattle {
         }
         void tick(){
             boolean runs=bossTime();if(runs){clock++;stageAge++;}else held++;
+            if(stage==GREETING){greetTick();return;}
             if(stage==COMPLETE){if(closeIn>0&&--closeIn==0){cleanup();current=null;}return;}
             for(ServerPlayer p:party.values())if(p.isAlive()&&p.level()==level){
                 if(p.getY()<data.floor-24)rescue(p);
@@ -720,10 +750,10 @@ public final class EndBattle {
         public void broadcast(){var packet=new EndBattlePayload(view());for(ServerPlayer p:level.players())if(p.position().lengthSqr()<400*400)PacketDistributor.sendToPlayer(p,packet);for(ServerPlayer p:party.values())if(!level.players().contains(p)&&p.level()==level)PacketDistributor.sendToPlayer(p,packet);}
         public EndView view(){EndCrystal feed=feed();return new EndView(stage,phase,clock,stageAge,boss()==null?-1:boss().getId(),dragon==null||dragon.isRemoved()?-1:dragon.getId(),active,
                 crystals.size()-(int)crystals.stream().filter(c->!c.isRemoved()).count(),grounded,charge[Math.clamp(active,0,3)],data.floor,data.refuge,feed==null?Vec3.ZERO:feed.position(),
-                List.copyOf(data.anchors),seal==null||stage==SYLAR?SealView.EMPTY:seal.view(),duel==null?InheritanceView.EMPTY:duel.view());}
+                List.copyOf(data.anchors),seal==null||stage==SYLAR?SealView.EMPTY:greeting!=null?greeting.view(seal.view()):seal.view(),duel==null?InheritanceView.EMPTY:duel.view());}
         void updateBar(){
             // The bar goes as the Dragon falls, as if it were over, and comes back with the Inheritance.
-            bar.setVisible(stage!=FALL&&stage!=CHANGE);
+            bar.setVisible(stage!=FALL&&stage!=CHANGE&&stage!=GREETING);
             bar.setName(Component.translatable("endgame.heroesevolved."+(stage<=FALL?"dragon.":stage==VICTORY?"release":stage==COMPLETE?"complete":"sylar.")+(stage>=VICTORY?"":phase)));bar.setColor(stage==VICTORY?BossEvent.BossBarColor.WHITE:phase==1?BossEvent.BossBarColor.PURPLE:phase==2?BossEvent.BossBarColor.BLUE:BossEvent.BossBarColor.RED);}
         /** Someone who died here may still come back: by a rewind (time/FixedInTime), or with a life left (FallenFighter). */
         boolean returning(){return com.jayptucker.heroesevolved.time.FixedInTime.anyReturning(party.keySet())||FallenFighter.returning(level.getServer(),party.keySet());}
@@ -769,6 +799,7 @@ public final class EndBattle {
         ServerPlayer live(UUID id){ServerPlayer now=level.getServer().getPlayerList().getPlayer(id);return now!=null?now:party.get(id);}
         List<ServerPlayer> live(){List<ServerPlayer> out=new ArrayList<>();for(UUID id:party.keySet())out.add(live(id));return out;}
         void cleanup(){
+            if(greeting!=null){greeting.hush();greeting=null;}
             settle();EndChannel.cancelAll();cancelCast();clearHazards();if(duel!=null){duel.end();duel=null;}if(seal!=null)seal.cleanup();
             // Called off before the hole had them: nobody is left in his death's film, unhurt and with no powers, and Peter
             // and Claire are back at home. (Won, the hole still has them all to take.)

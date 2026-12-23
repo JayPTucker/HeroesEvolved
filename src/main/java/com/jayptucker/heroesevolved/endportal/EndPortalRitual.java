@@ -104,6 +104,9 @@ public final class EndPortalRitual {
         }
         Channel channel = new Channel(player, power.get().getKey(), portal, frame.immutable(), input);
         CHANNELS.put(player.getUUID(), channel);
+        // Where it will take them (Plunge) loads while they give it.
+        ServerLevel end = player.server.getLevel(net.minecraft.world.level.Level.END);
+        if (end != null) com.jayptucker.heroesevolved.endgame.EndScenery.ahead(end);
         // This transaction pays an exact, captured bar in installments below. The shared held-drain owns recovery
         // and lifetime, but has no extra rate to discount or double-charge; there is no practice-Mastery farm.
         StaminaDrain.start(player, DRAIN, 0, true, false, () -> cancel(player));
@@ -224,6 +227,8 @@ public final class EndPortalRitual {
                     level.setBlock(center.offset(x, 0, z), Blocks.END_PORTAL.defaultBlockState(), Block.UPDATE_ALL);
                 level.globalLevelEvent(1038, center, 0);
                 remove(portal);
+                OldPortals.opened(level, center);
+                Plunge.open(level, center);
                 continue;
             }
             if (level.getGameTime() % 10 == 0) for (var entry : portal.imprints.entrySet())

@@ -107,7 +107,7 @@ background". Everything after the strike waits `VolumeGeometry.TITLE` longer (`F
   name, just keep panning by slow"): fades of 1.5 seconds with a breath of black, eased at both ends (`soft`), and the tilt
   on the pan's own `glide`, whose quickest moment is far slower than a smootherstep's of the same length.
 - **Lettering that lies on real land is laid over the block tops and carried down each line of sight**
-  (`VolumeGeometry.uv`): from squarely over it, it reads as if flat, whatever the land does, and before and after
+  (`client/effects/GroundLetters`, which the End's VOLUME ONE uses too; `VolumeGeometry.uv`): from squarely over it, it reads as if flat, whatever the land does, and before and after
   that it breaks over the steps, which is what makes it look painted there. A flat quad would cut into the first hill.
   Paint only what is in sight from there (`Sheet.seen`): a line of sight goes on through a step, so the hidden ground behind
   it was lettered too, and the camera coming up from the other side saw half of POWERLESS twice. Clip it fine, halving only

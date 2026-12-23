@@ -10,7 +10,7 @@ import java.util.List;
  * @param action  the move being made ({@link SealGeometry.Move} ordinal), or -1
  * @param age     ticks since that move's windup began
  * @param windup  that cast's windup (a feint's is longer)
- * @param flags   {@link #FEINT}, {@link #SHATTERED}, {@link #SLUMPED}, {@link #STAGGERED}, {@link #AIRBORNE}, {@link #STAR}, {@link #FALLING}
+ * @param flags   {@link #FEINT}, {@link #SHATTERED}, {@link #SLUMPED}, {@link #STAGGERED}, {@link #AIRBORNE}, {@link #STAR}, {@link #FALLING}; greeting whoever it has just been sent ({@link Greeting}): {@link #TALKING}, {@link #BOWED}
  * @param crash   ticks of crash left (it lies stunned)
  * @param stance  cracks in its stance (0 to 2)
  * @param feeding the knot it drinks from, or -1
@@ -21,7 +21,7 @@ import java.util.List;
  */
 public record SealView(int action, int age, int windup, int flags, int crash, int stance, int feeding, float drag,
                        List<Integer> knots, List<Float> health, List<Vec3> at) {
-    public static final int FEINT = 1, SHATTERED = 2, SLUMPED = 4, STAGGERED = 8, AIRBORNE = 16, STAR = 32, FALLING = 64;
+    public static final int FEINT = 1, SHATTERED = 2, SLUMPED = 4, STAGGERED = 8, AIRBORNE = 16, STAR = 32, FALLING = 64, TALKING = 128, BOWED = 256;
     public static final int NONE = 0, WARDING = 1, DORMANT = 2, FEEDING = 3;
     public static final SealView EMPTY = new SealView(-1, 0, 0, 0, 0, 0, -1, 0, List.of(), List.of(), List.of());
     public SealGeometry.Move move() { return SealGeometry.Move.byId(action); }

@@ -15,7 +15,9 @@ public enum Cutscene {
     SPACE("space", "Adrift in space", "the powers strike the sun, and the rift", "dark until the new world is ready"),
     FALL("fall", "The fall to the new world", "eyes open in the sky, the fall, the strike", "you come round on the ground where you would have landed"),
     VOLUME("volume", "Volume Two: \"Powerless\"", "the volume's title on the ground, you in your crater, and the chapter's before the flaring sun (after the fall, so not without it)",
-            "you come round as soon as you have struck");
+            "you come round as soon as you have struck"),
+    PLUNGE("plunge", "Dragged into the End portal", "something under it hauls everyone in, and they fall through space", "the portal only opens, and they step in"),
+    GREETING("greeting", "The Dragon speaks", "spat out over the island, and what it says before the fight", "the fight begins as they come down");
 
     /** Its name in commands and the config file. */
     public final String id;

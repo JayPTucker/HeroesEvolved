@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.endgame.EndBattle;
 import com.jayptucker.heroesevolved.endgame.LastCut;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
+import com.jayptucker.heroesevolved.endportal.Plunge;
 import com.jayptucker.heroesevolved.flare.SolarFlare;
 import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.story.bunker.BunkerService;
@@ -47,7 +48,7 @@ public final class CutsceneGuard {
     /** Whether {@code p} is in a cutscene now: the console's showings, and each of the story's own. */
     public static boolean watching(ServerPlayer p) {
         return Cutscenes.showing(p)
-                || EndBattle.revealing(p) || LastCut.watching(p) || BlackHole.held(p) || BlackHole.drawing(p)
+                || EndBattle.revealing(p) || LastCut.watching(p) || BlackHole.held(p) || BlackHole.drawing(p) || Plunge.watching(p)
                 || SolarFlare.watching(p) || Landfall.falling(p)
                 || WayBack.filming(p) || TimeIntroService.isVisiting(p)
                 || PrologueService.isMember(p) || PrologueService.isWaiting(p) || BunkerService.inPod(p)

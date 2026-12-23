@@ -12,6 +12,7 @@ import java.util.*;
 /** Small rooted ruins over the native island, never an island replacement. Every placed cell has a durable receipt. */
 public final class EndScenery {
     private static final Set<Long> HELD=new HashSet<>();
+    private static java.lang.ref.WeakReference<ServerLevel> heldIn=new java.lang.ref.WeakReference<>(null);
     private EndScenery(){}
     /**
      * Keeps the island loaded for the fight. Tickets only: the chunks load in the background. Waiting here for all 256
@@ -19,16 +20,23 @@ public final class EndScenery {
      * the scenery writes are loaded on their own ({@link #ready}).
      */
     public static void hold(ServerLevel level){
+        // What another world's island held (one that never got to let go of it) says nothing about this one.
+        if(heldIn.get()!=level){HELD.clear();heldIn=new java.lang.ref.WeakReference<>(level);}
+        // (setChunkForced loads its chunk on the spot, so only the middle goes that way: it keeps a level with nobody in it ticking.)
         for(int x=-8;x<=7;x++)for(int z=-8;z<=7;z++){
-            long key=ChunkPos.asLong(x,z);if(!level.getForcedChunks().contains(key)){level.setChunkForced(x,z,true);HELD.add(key);}
+            long key=ChunkPos.asLong(x,z);if(level.getForcedChunks().contains(key)||!HELD.add(key))continue;
+            if(x==0&&z==0)level.setChunkForced(x,z,true);else level.getChunkSource().updateChunkForced(new ChunkPos(x,z),true);
         }
     }
+    /** Someone is about to come: the island loads in the background for a minute, whether they do or not. */
+    public static void ahead(ServerLevel level){level.getChunkSource().addRegionTicket(AHEAD,new ChunkPos(0,0),9,new ChunkPos(0,0));}
+    private static final net.minecraft.server.level.TicketType<ChunkPos> AHEAD=net.minecraft.server.level.TicketType.create("heroes_end_ahead",Comparator.comparingLong(ChunkPos::toLong),20*60);
     /** Loads now only the chunks these cells stand in. */
     public static void ready(ServerLevel level,Collection<BlockPos> cells){
         Set<Long> seen=new HashSet<>();
         for(BlockPos at:cells){int cx=at.getX()>>4,cz=at.getZ()>>4;if(seen.add(ChunkPos.asLong(cx,cz))&&!level.hasChunk(cx,cz))level.getChunk(cx,cz);}
     }
-    public static void release(ServerLevel level){for(long key:HELD){ChunkPos at=new ChunkPos(key);level.setChunkForced(at.x,at.z,false);}HELD.clear();}
+    public static void release(ServerLevel level){for(long key:HELD){ChunkPos at=new ChunkPos(key);if(at.x==0&&at.z==0)level.setChunkForced(0,0,false);else level.getChunkSource().updateChunkForced(at,false);}HELD.clear();}
     public static int surface(ServerLevel level,int x,int z){
         ready(level,List.of(new BlockPos(x,64,z)));
         if(!level.hasChunkAt(new BlockPos(x,64,z)))return 64;

@@ -254,7 +254,7 @@ public final class Bearer {
             next = -1;
             return;
         }
-        if (!p.isAlive() || p.isSpectator() || !NewWorld.is(p.level().dimension()) || Landfall.falling(p) || LastCut.watching(p)
+        if (!p.isAlive() || p.isSpectator() || !NewWorld.is(p.level().dimension()) || Landfall.falling(p) || LastCut.watching(p) || com.jayptucker.heroesevolved.endportal.Plunge.watching(p)
                 || com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(p)) { next = -1; return; }
         long today = Days.clock(p.serverLevel());
         long left = Long.MAX_VALUE;

@@ -41,6 +41,12 @@ public final class HoleEatGameTests {
         EndBattleGameTests.clean(h);
     }
 
+    /**
+     * For a test that lets a real hole run on the world's own ticks: it eats nothing, or it takes a bite out of the island
+     * the other End tests stand on, for the rest of the run. Off again in the test's clean-up.
+     */
+    public static void spareTheIsland(boolean spare) { HoleEater.only = spare ? new BoundingBox(0, 300, 0, 0, 300, 0) : null; }
+
     /** Guynorman's photograph gets across: neither the hole nor the fall may take it (the man in it asks after it over there). */
     @GameTest(template = "rewind_empty", timeoutTicks = 20)
     public static void theHoleAndTheFallSpareGuynormansPhotograph(GameTestHelper h) {

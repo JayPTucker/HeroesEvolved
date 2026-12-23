@@ -141,9 +141,11 @@ public final class SealFight {
     EnderDragon dragon() { return e.dragon; }
     int phase() { return Math.clamp(e.phase, 1, 3); }
     boolean fighting() { return e.stage == EndBattle.DRAGON && dragon() != null && dragon().isAlive(); }
+    /** Before it, while the Dragon speaks (Greeting), its knots already hang over the altars. */
+    private boolean standing() { return fighting() || e.stage == EndBattle.GREETING && dragon() != null && dragon().isAlive(); }
     public boolean airborne() { return e.grounded <= 0 && !falling; }
     public boolean busy() { return !legs.isEmpty(); }
-    boolean owns(SealKnot knot) { return fighting() && knots[knot.index()] == knot; }
+    boolean owns(SealKnot knot) { return standing() && knots[knot.index()] == knot; }
     public int warding() { int n = 0; for (SealKnot k : knots) if (k != null && !k.isRemoved() && k.state() == SealView.WARDING) n++; return n; }
     public boolean warded() { return phase() == 1 && !shattered && warding() > 0; }
     public int casts(Move move) { return casts.getOrDefault(move, 0); }

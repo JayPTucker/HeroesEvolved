@@ -70,6 +70,7 @@ public final class CutscenePreview {
             case DEATH -> com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing();
             case SPACE -> com.jayptucker.heroesevolved.client.hole.DriftFilm.playing();
             case FALL -> com.jayptucker.heroesevolved.client.newworld.LandfallClient.on();
+            case PLUNGE, GREETING -> com.jayptucker.heroesevolved.client.hole.PlungeFilm.playing();
             case VOLUME -> com.jayptucker.heroesevolved.client.newworld.VolumeTitle.on();
         };
     }

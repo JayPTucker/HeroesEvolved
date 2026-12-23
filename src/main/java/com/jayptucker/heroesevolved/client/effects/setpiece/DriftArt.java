@@ -46,18 +46,20 @@ public final class DriftArt {
     }
 
     private static void draw(Canvas c, float t) {
-        sky(c, t);
+        sky(c, t, pulled(t), new Vec3(0, 0, -1));
         DriftSunArt.draw(c, t);
         BuildArt.adrift(c, t);
         pieces(c, t);
         rift(c, t);
     }
 
-    /** The far sky: never nearer, however far they float; its stars drawn out into lines as the rift takes them. */
-    private static void sky(Canvas c, float t) {
+    /**
+     * The far sky: never nearer, however far they float; its stars drawn out into lines, {@code pull} (0 to 1) along
+     * {@code way}, as something takes them. (The fall into the End is through it too: {@link PlungeArt}.)
+     */
+    static void sky(Canvas c, float t, float pull, Vec3 way) {
         if (!c.glow()) return;
         Vec3 eye = c.camera();
-        float pull = pulled(t);
         // The river: gas in many small clouds, warm at its heart, blue and rose at its edges.
         for (int i = 0; i < 230; i++) {
             float a = i * TWO_PI / 230 + .1F * hash(913, i), off = (hash(911, i) + hash(912, i) - 1) * .34F, q = Math.abs(off) / .34F;
@@ -72,7 +74,7 @@ public final class DriftArt {
             float bright = free ? Starfield.bright(i) * (i < 260 ? 1 : .5F) : .18F + .4F * hash(920, i) * hash(922, i);
             float[] tint = i % 7 == 0 ? mix(STAR, WARM, .8F) : i % 5 == 0 ? mix(STAR, SKY, .6F) : STAR;
             star(c, eye, dir, 4.5F + (free && i < 260 ? 15 : 8) * bright, tint, Math.min(1, .35F + bright));
-            if (free && pull > .02F && dir.z > -.6) c.line(eye.add(dir.scale(3000)), eye.add(dir.add(0, 0, -.55 * pull * pull).normalize().scale(3000)), 6, STAR, .8F * bright * pull, 0);
+            if (free && pull > .02F && dir.dot(way) < .6) c.line(eye.add(dir.scale(3000)), eye.add(dir.add(way.scale(.55 * pull * pull)).normalize().scale(3000)), 6, STAR, .8F * bright * pull, 0);
         }
         // A galaxy, a long way off, tilted.
         Vec3 heart = eye.add(new Vec3(-.62, .2, .55).normalize().scale(2700)), u = new Vec3(.75, .25, .6).normalize(), v = new Vec3(-.2, .5, .1);
