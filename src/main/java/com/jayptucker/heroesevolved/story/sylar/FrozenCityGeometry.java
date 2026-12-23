@@ -29,7 +29,7 @@ public final class FrozenCityGeometry {
     public static final double BASE_HEALTH = 600;
     /** The Power Level he is tuned for (a fighter's weight is 1 there). */
     public static final int BASELINE_LEVEL = 20;
-    /** Plain weapons (a sword, an arrow, a bullet) do this share: the fight is built round powers. */
+    /** Plain weapons (a sword, an arrow; no bullet reaches him: SylarProjectiles) do this share: the fight is built round powers. */
     public static final float PLAIN = 0.6F;
     /** Phase changes, as his Collection's: at two thirds and one third. */
     public static final float PHASE_TWO = SylarEntity.PHASE_TWO, PHASE_THREE = SylarEntity.PHASE_THREE;
@@ -43,8 +43,6 @@ public final class FrozenCityGeometry {
     public static final float CRASH_SHARE = 0.10F;
     /** A phase change: everyone thrown back, the smoke, the next place. Invulnerable this long. */
     public static final int TRANSITION_TICKS = 50;
-    /** An Ability Dampener round switches his gifts off this long (his own telekinesis and the sword stay). */
-    public static final int DAMPENED_TICKS = 100;
     /** Healing when nobody has hurt him for {@link SylarEntity#IDLE_TICKS} and no fighter is this near. */
     public static final double IDLE_FAR = 48;
     /** How hard he must be moving into a wall (blocks a tick, sideways) for it to be a crash. */

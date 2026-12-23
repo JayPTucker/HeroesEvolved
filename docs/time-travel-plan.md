@@ -780,7 +780,8 @@ second, each still with its whole mark.
   (+25% damage).
 - **Rhythm:** after Torn from the Air, Through the Wall, the Light and Reach for the Holder he is spent for 2 s (+50%).
 - **Room:** the hanging wreckage, and knocking him hard into a wall (a crash: 2.75 s).
-- **Power:** an Ability Dampener round switches his gifts off for 5 s (telekinesis and the sword only); Telepathy's Read
+- **Power:** an Ability Dampener's field switches his gifts off (telekinesis and the sword only; its rounds he stops, like
+  every bullet); Telepathy's Read
   Mind shows his next move.
 - **Every stagger and crash gives the holder back 8% of their bar** (`tools/balance.py`, `WAY_BACK_HOLD`).
 

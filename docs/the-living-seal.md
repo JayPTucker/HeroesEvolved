@@ -351,13 +351,19 @@ all back down it. The more you fed him, the more it hurts. Hit him hard while he
 that turns shots (Bullet Catch, Wind Arms, a force field) sends them round again, into him. What he can't catch is listed in
 `tags/entity_type/sylar_cannot_catch.json`.
 
+**No bullet gets past him.** A Nullifier's or a Longshot's round is caught like any other, and a bullet that comes while
+his hands are busy breaks on his claws in a spray of sparks. Bullets land only while he reels, is on his knees with his guard
+broken, is falling out of the air, or is laughing over somebody's suit, and a dampener round that lands then quiets his stolen
+gifts for 8 seconds but doesn't let the next bullet in. Arrows and thrown things are only stopped by the Catch.
+
 **The Siphon.** If anyone is wearing a suit that runs on RF, he can smell the charge. A cyan mark goes down on them and a wire of
 lightning winds from the suit to his hand. Off the mark, it snaps. On it, the suit goes flat, every charged piece, and he
 laughs at them: *"You wore a battery. To a fight with me."* For eight seconds his own blows are a little harder, but he
 stands laughing for a moment first, and he can be hit hard while he does. Another electrokinetic can't be drained: he gets a shock instead.
 
 Charged blows (a full swing, a critical arrow, any blow of 8 or more) break off Rend, The Hand, The Breath, Towerfall, Torn Ground and The Catch as he winds up,
-and he staggers. An Ability Dampener takes away what he stole from other people (his telekinesis, his lightning, his time), but not the Dragon.
+and he staggers. An Ability Dampener's field takes away what he stole from other people (his telekinesis, his lightning, his time) and lets
+bullets reach him, but it doesn't touch the Dragon.
 
 A studied power (below) is the one he has read up on. The first blow it lands on him shows him he had it wrong,
 and that costs him half his guard.

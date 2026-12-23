@@ -99,6 +99,11 @@ final class TaczLink {
                 target.orElseGet(() -> event.getHurtEntity().getBoundingBox().getCenter()))) {
             event.setCanceled(true); return;
         }
+        // Whatever got by that and is about to land on him all the same: no round does, in any fight of his.
+        if (com.jayptucker.heroesevolved.story.sylar.SylarProjectiles.stops(level, bullet, event.getHurtEntity())) {
+            event.setCanceled(true);
+            return;
+        }
         if (!coldInRange(bullet, target.orElseGet(() -> event.getHurtEntity().getBoundingBox().getCenter()))) {
             event.setCanceled(true);
             return;

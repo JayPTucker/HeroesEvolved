@@ -638,6 +638,54 @@ public final class InheritanceGameTests {
         });
     }
 
+    /** The user, December 23, 2026: he blocks bullets in all of his fights, Nullifier rounds too. */
+    @GameTest(template = "rewind_empty", batch = "inherit_24b", timeoutTicks = 200)
+    public static void noBulletReachesHimUnlessHeIsOpen(GameTestHelper h) {
+        fight(h, 1, (e, f, p) -> {
+            var nullifier = com.jayptucker.heroesevolved.weapons.PowerWeapons.DAMPENER_GUN;
+            // With his hands free it is caught with the rest, and goes back down its lane.
+            var caught = bullet(e, p, nullifier);
+            h.assertTrue(meets(e, caught) && f.casting == InheritanceGifts.CATCH && InheritanceGifts.holds(e.level, caught), "He catches a Nullifier's round like any other");
+            f.cancel();
+            float health = e.sylar.getHealth();
+            // Straight through TaCZ's own hit, in the middle of a blow, out of breath, and between two handfuls.
+            Runnable[] busy = {() -> begin(h, f, p, "talons"), () -> f.recover = 20, () -> f.ready.put("catch", f.ticks + 1000)};
+            for (int i = 0; i < busy.length; i++) {
+                f.cancel();
+                f.recover = 0;
+                busy[i].run();
+                for (var gun : List.of(nullifier, com.jayptucker.heroesevolved.weapons.PowerWeapons.AGENT_RIFLE)) {
+                    var shot = bullet(e, p, gun);
+                    h.assertTrue(!meets(e, shot), "Busy (" + i + "), he doesn't take it out of the air");
+                    shot.tick();
+                    h.assertTrue(shot.isRemoved(), "it never gets past him (" + i + ", " + gun + ", now at " + shot.position() + " from " + e.sylar.position() + ")");
+                    h.assertTrue(!Dampening.struck(e.sylar) && e.sylar.getHealth() == health, "but breaks on him and does nothing (" + i + ", " + gun + ", " + e.sylar.getHealth() + " of " + health + ")");
+                }
+            }
+            f.cancel();
+            f.recover = 0;
+            f.stagger(REELS);
+            bullet(e, p, nullifier).tick();
+            h.assertTrue(Dampening.struck(e.sylar) && f.dampened(), "While he reels it lands, and his gifts go quiet");
+            f.reeling = 0;
+            var next = bullet(e, p, com.jayptucker.heroesevolved.weapons.PowerWeapons.AGENT_RIFLE);
+            h.assertTrue(InheritanceGifts.turnsAside(e.level, next, e.sylar), "but not his hide: the next one breaks on him");
+            Dampening.quiet(p, e.sylar, 60);
+            next = bullet(e, p, com.jayptucker.heroesevolved.weapons.PowerWeapons.AGENT_RIFLE);
+            h.assertTrue(!InheritanceGifts.turnsAside(e.level, next, e.sylar), "Silenced by a power, he stops nothing");
+            next.discard();
+            Dampening.clear();
+            e.sylar.removeEffect(com.jayptucker.heroesevolved.registry.ModItems.DAMPENED);
+        });
+    }
+    /** A round of {@code gun}'s a few blocks from him, on its way and there within the tick. */
+    private static net.minecraft.world.entity.projectile.Projectile bullet(EndBattle.Encounter e, ServerPlayer p, ResourceLocation gun) {
+        // (TaCZ moves the box it tests by five of the target's last steps, and put() was one very long step.)
+        e.sylar.setOldPosAndRot();
+        Vec3 chest = e.sylar.getBoundingBox().getCenter(), from = chest.add(p.getEyePosition().subtract(chest).normalize().scale(4));
+        return com.jayptucker.heroesevolved.story.sylar.SylarBulletGameTests.round(e.level, p, gun, from, chest);
+    }
+
     @GameTest(template = "rewind_empty", batch = "inherit_25", timeoutTicks = 200)
     public static void whatSomeoneSendsBackAgainHurtsHim(GameTestHelper h) {
         fight(h, 1, (e, f, p) -> {

@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.combat.BossLocks;
 import com.jayptucker.heroesevolved.combat.Telegraphs;
 import com.jayptucker.heroesevolved.combat.duel.Duel.Shape;
 import com.jayptucker.heroesevolved.compat.worn.WornGear;
+import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.endgame.InheritanceMoves.Move;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
@@ -13,6 +14,7 @@ import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.network.TemporalProjectilePayload;
 import com.jayptucker.heroesevolved.newworld.Burning;
 import com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing;
+import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
 import com.jayptucker.heroesevolved.story.sylar.SylarVoice;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.weapons.PowerWeapons;
@@ -52,7 +54,10 @@ import static com.jayptucker.heroesevolved.endgame.InheritanceGeometry.*;
  * a suit that runs on stored power (Forge Energy, any mod's) is emptied through a mark on the ground, and he keeps the charge.
  *
  * <p>His hands are not always free. In the middle of a blow, out of breath, on his knees or in the air he catches nothing,
- * between handfuls he catches nothing, and an Ability Dampener switches all of it off (its own rounds he can't hold at all).</p>
+ * between handfuls he catches nothing, and an Ability Dampener switches all of it off.</p>
+ *
+ * <p><b>A bullet he doesn't catch still never reaches him</b> ({@link #turnsAside}): it breaks on his claws, whatever he is in
+ * the middle of. Only while he is {@link #open} does one land, a Nullifier's round included.</p>
  */
 public final class InheritanceGifts {
     /** Nothing in this tag is ever caught: what carries its thrower, or was never thrown to hurt. */
@@ -119,7 +124,7 @@ public final class InheritanceGifts {
     private static boolean catchable(Inheritance f, Projectile shot) {
         if (shot.isRemoved() || shot.getOwner() == null || shot.getOwner() == f.sylar || shot.getDeltaMovement().lengthSqr() < 0.01) return false;
         if (!(shot.getOwner() instanceof LivingEntity who) || who.isAlliedTo(f.sylar)) return false;
-        if (shot.getType().is(UNCATCHABLE) || PowerWeapons.isDampenerRound(shot)) return false;
+        if (shot.getType().is(UNCATCHABLE)) return false;
         // A power's own shot isn't a thing he can close his hand on; only what came out of a weapon is.
         return !HeroesEvolved.MOD_ID.equals(BuiltInRegistries.ENTITY_TYPE.getKey(shot.getType()).getNamespace());
     }
@@ -163,6 +168,34 @@ public final class InheritanceGifts {
             f.sayOnce("catch");
             f.warnOnce("catch");
         }
+        return true;
+    }
+
+    /** Reeling, on his knees, dragged out of the air or laughing over somebody's suit: the only times a bullet lands on him. */
+    static boolean open(Inheritance f) { return f.broken > 0 || f.reeling > 0 || f.falling >= 0 || f.laughing > 0; }
+
+    /**
+     * TaCZ says {@code shot} strikes him now, and he hadn't a hand free to catch it: true if it breaks on his claws instead
+     * (the user, December 23, 2026: he blocks bullets in all of his fights, Nullifier rounds too). It isn't sent back: that
+     * takes the Catch, whose lane everyone can see. One of his own that somebody turned round is left to {@link #strikes}.
+     */
+    public static boolean turnsAside(ServerLevel level, Projectile shot, SylarEntity sylar) {
+        Inheritance f = EndBattle.sylarDuel(sylar);
+        if (f == null || f.level != level || !PowerWeapons.isBullet(shot) || shot.getOwner() == sylar) return false;
+        Round known = f.rounds.get(shot);
+        if (known != null) return !known.gone;
+        // A round that found him open quiets his gifts, but not this: one lucky shot would let in every one after it.
+        if (open(f) || Dampening.dampenedPastRounds(sylar)) return false;
+        Vec3 way = shot.getDeltaMovement().normalize();
+        Vec3 at = sylar.getBoundingBox().inflate(0.25).clip(shot.position(), shot.position().add(shot.getDeltaMovement())).orElse(shot.position());
+        // A stream of them throws one spray of sparks every other tick, not one each.
+        if (f.ticks >= f.turnedAt + 2 || f.ticks < f.turnedAt) {
+            f.turnedAt = f.ticks;
+            SetPiecePayload.sendSeeded(level, Piece.INHERIT_CLASH, at, at.add(way), 0.7F, null, 0, 0);
+            f.sound(at, SoundEvents.SHIELD_BLOCK, 0.7F, 1.6F);
+        }
+        sylar.stopped(shot.getOwner());
+        shot.discard();
         return true;
     }
 
