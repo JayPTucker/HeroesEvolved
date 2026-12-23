@@ -73,6 +73,8 @@ public final class PowerWeapons {
 
     /** Whether {@code entity} is a gun's bullet in flight. */
     public static boolean isBullet(Entity entity) { return TaczLink.bullet(entity); }
+    /** Whoever threw it back decides what it does where it lands: an explosive round no longer goes off by itself. */
+    public static void disarm(Entity entity) { TaczLink.disarm(entity); }
 
     /** Cold pulses are freezing damage, so continued contact cannot shatter the shell it just made. */
     public static boolean isColdBullet(@Nullable Entity entity) { return TaczLink.coldBullet(entity); }

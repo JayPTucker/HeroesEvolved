@@ -415,6 +415,12 @@ public final class ClaireCage {
         for (Scene s : List.copyOf(SCENES)) scene(s);
     }
 
+    /** Whether {@code p} is hearing her out in the Ossuary, from her landing until she goes (cutscene/CutsceneGuard). */
+    public static boolean telling(ServerPlayer p) {
+        for (Scene s : SCENES) if (s.age >= SCENE_DRIFT && s.party.contains(p) && WitherArena.inside(p)) return true;
+        return false;
+    }
+
     private static void scene(Scene s) {
         s.age++;
         StoryActorEntity actor = s.cage.actor;

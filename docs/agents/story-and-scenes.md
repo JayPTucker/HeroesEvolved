@@ -1050,9 +1050,9 @@ fight". Copy these for any boss that fights hand to hand.
 
 | Piece | Class |
 | --- | --- |
-| The strings, the cuts, where they land | `story/sylar/FrozenCityBlade` (`Cut` records on one clock) |
-| Between moves: circling, stalking, running, greed | `story/sylar/FrozenCityFootwork` |
-| His guard, the shield and the dodge | `story/sylar/FrozenCityStance` |
+| The clock of a string, marks, footwork, greed, the guard, the shield and the dodge | `combat/duel/Duel` (shared with the End's Sylar), over a `Duelist` body |
+| His own strings here | `story/sylar/FrozenCityBlade` |
+| What only this fight does between moves, and with his guard | `story/sylar/FrozenCityFootwork`, `story/sylar/FrozenCityStance` |
 | His body for each cut | `story/actor/SwordMotion` (drawn by `SylarRenderer`), synced as one swing and its length |
 | Marks, slashes, the clash | `SylarArt` (`SYLAR_BLADE_MARK`, `SYLAR_THRUST*`, `SYLAR_SLAM_MARK`, `SYLAR_CLASH`), the strip in `client/SylarBossBar` |
 | Every number | `FrozenCityGeometry` |
@@ -1274,8 +1274,8 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
 - **Step out of marks through one registry.** No class knew where a hit was about to land, so `combat/Telegraphs` holds
   each area warning (a circle, a lane, or the move's own test) with the tick it lands, added where the spot is fixed:
   `GiftedMob.mark` (hostile gifts, sizes in `GiftGeometry.MARKED`/`LANED`) and `start` (bursts round the body),
-  `SylarMoves.warn` (hurl, appraise, icefall, lattice, fault, blur), `WitherMoves.telegraph` and `EndMoves.telegraph`
-  (lanes and impacts). Sweeps, rings and safe-sector moves (the Wither's pulse, Sylar's hours, the nova, the Seal's own
+  `SylarMoves.warn` (hurl, appraise, icefall, lattice, fault, blur), `WitherMoves.telegraph` and `combat/duel/Duel`
+  (every blow of either Sylar). Sweeps, rings and safe-sector moves (the Wither's pulse, Sylar's hours, the nova, the Seal's own
   warnings in `SealFight`) are left out: a step doesn't answer them. Peter (`PeterMoves.dodging`) runs to
   `Telegraphs.refuge`, lets a windup go (`GiftedMob.breakOff`, half cooldown, no stagger) and then waits outside until
   the warning lands; without the wait, following his leader walked him back in. Tests that add warnings get their own

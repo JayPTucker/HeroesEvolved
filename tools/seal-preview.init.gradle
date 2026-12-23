@@ -1,0 +1,26 @@
+// Photographs the Living Seal: the Dragon in each phase, every move with a real player in front of it, its brood, its chains
+// coming off, its fall and the change into Sylar (endgame/SealPreview). -PsealOnly=sweep,undertow takes only those.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('sealPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/seal-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.seal', 'true')
+                        systemProperty('heroes.preview.seal.only', (project.findProperty('sealOnly') ?: '').toString())
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('sealPreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

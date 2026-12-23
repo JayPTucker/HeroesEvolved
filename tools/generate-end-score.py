@@ -1,4 +1,7 @@
-"""The Living Seal / Inheritance. Six original 100 BPM arrangements, all oscillators newly synthesized.
+"""The End's stings and its record: the false victory, the last light, and the music disc (excerpts of six 100 BPM
+arrangements, all oscillators newly synthesized). The arrangements themselves were the fights' loops until December 2026;
+the fights now play the user's own recorded tracks (end_dragon_fight, sylar_wayback_fight: client/sound/EndBattleMusic), so
+nothing here writes them any more.
 
 References are listening/production references only: Gemini Heroes Reborn Audio's Gameplay Score
 14 - Score 06 - Combat and 19 - Score 08 - Combat, and Score 08 - Transition 01. Their measured
@@ -21,7 +24,6 @@ CHORDS=[['D2','A2','F3'],['D#2','A#2','G3'],['D2','A2','E3'],['A#1','F2','D3'],
         ['G1','D2','A#2'],['D#2','A#2','F3'],['A1','E2','A#2'],['D2','A2','D3']]
 # An unresolved six-note question; the inheritance rearranges and finally resolves it.
 MOTIF=[(0,'D4',.7),(.75,'D#4',.25),(1.5,'A4',.5),(2.25,'F4',.5),(3,'C5',.3),(3.5,'A#4',.5)]
-NAMES=['end_tethered','end_riftstorm','end_dying_star','end_inheritance','end_collector','end_one_more_future']
 def score(phase):
     x=np.zeros(round((LENGTH+TAIL)*SR));severity=(phase-1)%3+1;inherited=phase>3
     for b in range(BARS):
@@ -46,28 +48,26 @@ def score(phase):
             tt=np.arange(round(1.4*SR))/SR
             s.add(x,at+2*BEAT,.07*c.sung(tt,c.hz(chord[-1])*4,0,1.1,voices=2))
     n=round(LENGTH*SR);out=x[:n].copy();out[:len(x)-n]+=x[n:];return out
-def write(name,x,loop=False,target=-22):
+def write(name,x,loop=False,target=-22,keep=True):
     tail=round(TAIL*SR);n=len(x)
     if loop:
         y=s.fast_reverb(np.concatenate([x,np.zeros(tail)]),.22);x=y[:n].copy();x[:tail]+=y[n:]
     else:x=s.fast_reverb(x,.22)
     edge=round((.008 if loop else .04)*SR);x[:edge]*=np.linspace(0,1,edge);x[-edge:]*=np.linspace(1,0,edge)
     x*=10**(target/20)/(np.sqrt(np.mean(x*x))+1e-12);x*=min(1,.74/(np.max(np.abs(x))+1e-12))
+    if not keep:return x
     OUT.mkdir(parents=True,exist_ok=True)
     with sf.SoundFile(OUT/f'{name}.ogg','w',samplerate=SR,channels=1,format='OGG',subtype='VORBIS') as f:
         for i in range(0,len(x),4096):f.write(x[i:i+4096].astype('float32'))
     print(name,round(len(x)/SR,3),flush=True);return x
 if __name__=='__main__':
-    phases=[write(name,score(i+1),True,-24+(i%3)) for i,name in enumerate(NAMES)]
+    phases=[write('',score(i+1),True,-24+(i%3),keep=False) for i in range(6)]
     t=np.arange(round(9*SR))/SR
     # An apparent resolution, a missing downbeat, then a rising intake answers from behind the player.
     false=.35*c.pad(t,['D2','A2','D3'],cutoff=700)*c.env(t,.03,.45,3.8)
     false+=.13*c.bell(t,c.hz('A5'),.3,1.3)
     for at,note in [(3.4,'D#3'),(4.5,'A3'),(5.5,'A#3'),(6.5,'D#4')]:false+=.19*c.sung(t,c.hz(note),at,2.3,voices=3)
     write('end_false_victory',false,target=-23)
-    t=np.arange(round(4.8*SR))/SR
-    stinger=.3*c.pad(t,['D2','D#2','A3'],cutoff=1450)*c.env(t,.03,.7,4.8)+.35*c.thump(t,0,f=37,knock=260)
-    write('end_phase_break',stinger,target=-23)
     t=np.arange(round(9*SR))/SR
     from scipy.signal import butter,sosfilt
     final=.24*c.pad(t,['D2','D#3','A3'],cutoff=1500)*c.env(t,.1,.8,3.6)

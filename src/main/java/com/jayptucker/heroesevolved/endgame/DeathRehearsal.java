@@ -152,8 +152,8 @@ public final class DeathRehearsal implements Rehearsal {
 
     /** What the fight tells the clients of it, {@code age} on the victory's clock. */
     private void view(ServerPlayer p, int age) {
-        PacketDistributor.sendToPlayer(p, new EndBattlePayload(new EndView(EndBattle.VICTORY, sylar.phase(), 0, age, sylar.getId(), -1, -1, 0, -1, 0, 0, -1, 0, 0,
-                FLOOR, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, List.of(), List.of(), SealView.EMPTY)));
+        PacketDistributor.sendToPlayer(p, new EndBattlePayload(new EndView(EndBattle.VICTORY, sylar.phase(), 0, age, sylar.getId(), -1, -1, 0, 0, 0,
+                FLOOR, Vec3.ZERO, Vec3.ZERO, List.of(), SealView.EMPTY, InheritanceView.EMPTY)));
     }
 
     /** Only on their own screen: what is in their hand. (Put right as they go home.) */

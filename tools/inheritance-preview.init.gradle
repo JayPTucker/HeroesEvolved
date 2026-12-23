@@ -1,0 +1,26 @@
+// Photographs Sylar's Inheritance in the End: every move from the side with a real player in front of him, his guard, his
+// own time and both changes of phase (endgame/InheritancePreview). -PinheritOnly=talons,flay takes only those.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('inheritancePreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/inheritance-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.inherit', 'true')
+                        systemProperty('heroes.preview.inherit.only', (project.findProperty('inheritOnly') ?: '').toString())
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('inheritancePreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

@@ -165,7 +165,10 @@ public final class BossLives {
         Fight fight = fight(p);
         if (fight == null) return;
         if (fall(p, fight)) event.setCanceled(true);
-        else COUNTED.put(p.getUUID(), p.level().getGameTime());
+        else {
+            COUNTED.put(p.getUUID(), p.level().getGameTime());
+            if (fight == Fight.FINALE) com.jayptucker.heroesevolved.endgame.FallenFighter.fell(p);
+        }
     }
 
     /**

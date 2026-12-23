@@ -169,12 +169,12 @@ public abstract class Duel {
         cutFrom = feet;
         switch (cut.shape()) {
             case WEDGE, LANE, ROUND, SCYTHE -> {
-                cutTo = safe(SpeedService.swept(body, facing.scale(Math.clamp(off - 1.9, 0.01, Math.max(0.01, cut.step())))));
+                cutTo = safe(stride(facing.scale(Math.clamp(off - 1.9, 0.01, Math.max(0.01, cut.step())))));
                 mark = floor(cutTo);
                 laneEnd = mark.add(facing.scale(cut.reach()));
             }
             case DASH -> {
-                cutTo = safe(SpeedService.swept(body, facing.scale(Math.clamp(off + 3.5, 5, cut.step()))));
+                cutTo = safe(stride(facing.scale(Math.clamp(off + 3.5, 5, cut.step()))));
                 mark = floor(feet);
                 laneEnd = mark.add(facing.scale(Math.hypot(cutTo.x - feet.x, cutTo.z - feet.z) + 1));
             }
@@ -187,6 +187,26 @@ public abstract class Duel {
         }
         drawMark(cut);
         swing(cut.swing(), cut.windup());
+    }
+
+    /**
+     * As far along {@code way} as his feet can take him: over a block's step up and down, and stopped by anything taller. (A
+     * straight sweep stops dead at the first rise, and the End's ground is all rises.)
+     */
+    public Vec3 stride(Vec3 way) {
+        double length = Math.min(40, way.horizontalDistance());
+        Vec3 dir = flat(way), at = body.position();
+        for (double gone = 0; gone < length - 1e-6; ) {
+            double by = Math.min(0.25, length - gone);
+            Vec3 next = at.add(dir.scale(by)), stood = null;
+            for (double up = 0; up <= 1.26 && stood == null; up += 0.25) if (SpeedService.safe(body, next.add(0, up, 0))) stood = next.add(0, up, 0);
+            if (stood == null) break;
+            double under = stand(stood.x, stood.y + 0.1, stood.z);
+            if (under < stood.y && stood.y - under <= 1.3 && SpeedService.safe(body, new Vec3(stood.x, under, stood.z))) stood = new Vec3(stood.x, under, stood.z);
+            at = stood;
+            gone += by;
+        }
+        return at;
     }
 
     /** Every tick of a string: the next blow begins, he is carried to its mark, and it lands. */

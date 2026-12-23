@@ -659,8 +659,8 @@ to burn if we attempt to go into that"). So the fight runs away from it, south f
 The user: *"improve this fight overall to where it feels like a Souls-like boss"*, using Peter's fighting AI if it helps.
 Built as strings of cuts with a breath after each, a guard to break, footwork that never waits, and answers for a
 shield and a dodge ([sylar.md](sylar.md), "The sword"; the rules for building one are in
-[agents/story-and-scenes.md](agents/story-and-scenes.md), "The second fight"). The End's Sylar is to get the same,
-stronger ([todo.md](todo.md)).
+[agents/story-and-scenes.md](agents/story-and-scenes.md), "The second fight"). The End's Sylar got the same,
+stronger, on December 22 ([the-living-seal.md](the-living-seal.md)).
 
 **He throws people through buildings** (the user, the same day: *"we want to make sure he throws people into buildings
 with telekenesis destroying them. It's ok to have destructive powers here"*). Through the Wall was a phase 2 move down

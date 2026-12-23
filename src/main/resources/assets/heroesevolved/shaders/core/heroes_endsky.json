@@ -1,0 +1,16 @@
+{
+  "vertex": "heroesevolved:heroes_endsky",
+  "fragment": "heroesevolved:heroes_endsky",
+  "samplers": [],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+    { "name": "Low", "type": "float", "count": 3, "values": [ 0.1, 0.1, 0.15 ] },
+    { "name": "High", "type": "float", "count": 3, "values": [ 0.02, 0.02, 0.04 ] },
+    { "name": "Veil", "type": "float", "count": 3, "values": [ 0.6, 0.5, 0.8 ] },
+    { "name": "Cloth", "type": "float", "count": 3, "values": [ 0.3, 0.0, 0.0 ] },
+    { "name": "Flash", "type": "float", "count": 4, "values": [ 0.0, 1.0, 0.0, 0.0 ] },
+    { "name": "There", "type": "float", "count": 1, "values": [ 1.0 ] },
+    { "name": "Drift", "type": "float", "count": 1, "values": [ 0.0 ] }
+  ]
+}

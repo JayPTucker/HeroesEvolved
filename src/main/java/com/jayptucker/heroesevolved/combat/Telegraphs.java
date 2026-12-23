@@ -21,8 +21,8 @@ import java.util.function.Predicate;
  * ally AI, who steps out of them). Every telegraphed area hit fixes its spot when its windup starts (AGENTS.md), and the
  * code that fixes it adds it here with the same numbers its drawing and its landing use: a circle, a lane, or the move's
  * own test of a spot ({@link #area}). Fed by gifted mobs' marks and bursts ({@code gifted/GiftedMob}), Sylar's marks
- * ({@code story/sylar/SylarMoves}) and the Wither's ({@code wither/WitherMoves.warn}). A warning lasts until its hit
- * lands; nothing is saved.
+ * ({@code story/sylar/SylarMoves}), the Wither's ({@code wither/WitherMoves.warn}) and both End fights' ({@code endgame/SealFight},
+ * {@code endgame/InheritanceMoves}). A warning lasts until its hit lands; nothing is saved.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Telegraphs {

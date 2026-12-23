@@ -13,28 +13,6 @@ the new world and the strike (`client/sound/EndBattleMusic`, `endgame/EndBattle`
 `endgame/hole/BlackHole`, `endgame/hole/HoleEater`, `newworld/Landfall`). What was decided and built:
 [time-travel-plan.md](time-travel-plan.md), [the-living-seal.md](the-living-seal.md).
 
-## Sylar in the End fights like a Souls-like boss, only stronger
-
-Asked for on December 21, 2026, with the frozen city's rework: *"we will take note to do the same thing to him when he
-fights in the end but he is stronger."* The frozen city is the pattern ([sylar.md](sylar.md), "The sword"; rules in
-[agents/story-and-scenes.md](agents/story-and-scenes.md), "The second fight"; code `story/sylar/FrozenCityBlade`,
-`FrozenCityFootwork`, `FrozenCityStance`, `story/actor/SwordMotion`). For the Inheritance
-([the-living-seal.md](the-living-seal.md)), a proposal the user hasn't seen worked out:
-
-- **Strings with a breath after each**, in a new weapon language: he has no sword there (the party does), so his cuts are
-  the Dragon's: claws of violet light, a wing's edge, the tail. Same clock and marks, longer reach (the island is open),
-  four and five cuts from phase two.
-- **A guard to break**, on his own bar's strip, harder than the city's (start at 0.18 of his health against 0.14), worn by
-  dodges through and turned blows, and by breaking a prism or overloading an altar: those become its big bites.
-- **Footwork that never waits:** the same circling and greed, plus short flights: up out of reach, then down on you.
-- **He travels now.** Stolen Second there lands where you *were* a moment ago as well as where you are (he learned it in
-  the city), and once a phase he undoes his own last mistake: a guard nearly broken goes back a few seconds, with a
-  mark that shows where he will stand when it does.
-- **Stronger, not faster:** never under the reaction floors (9 ticks a cut, 12 an area). More cuts, later delays, shorter
-  breaths, heavier blows.
-- Move the shared parts out of `FrozenCity*` when it is built (one `SwordFight` both fights use), rather than copying them.
-- `EndBattle` and `SylarEntity` are being changed by the ending with Peter and Claire: start after that lands.
-
 ## 2.0
 
 Planned on December 20, 2026: Sylar revealed as the Dragon, the black hole into a new world, ten new power sets, and

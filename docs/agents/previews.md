@@ -28,8 +28,13 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   **Peaceful** world deletes the zombies and pillagers a shot needs (use EASY, mob spawning off); `hideGui` also hides
   the first-person hands (cancel `RenderGuiEvent.Pre` instead); zombies burn at noon (use a husk), and the first frames
   after loading can show an unrendered sky.
-- **Endgame:** `tools/endgame-preview.init.gradle` photographs the native End island, both temporary ruins, every
-  Dragon move, all six phases, absorption, all 20 sampled gifts and Sylar's rupture at close and island-wide distances.
+- **The End's two fights, a move at a time (December 22, 2026):** `tools/seal-preview.init.gradle` (the Dragon: every move, a
+  knot breaking, each phase's body, the small Dragons, the fall and the change; `-PsealOnly=sweep,undertow`) and
+  `tools/inheritance-preview.init.gradle` (Sylar: every move with real opponents, both changes, his endings;
+  `-PinheritOnly=talons,flay`). Each stages one move, holds the boss off between shots (`e.holdOff`) and photographs it from
+  the side at the ticks its geometry class gives, so a changed windup moves its photographs with it.
+- **Endgame:** `tools/endgame-preview.init.gradle` photographs the native End island, both temporary ruins and the whole
+  encounter in order, into Sylar's death.
   Its driver is `endgame/EndgamePreview`; photos are in `build/endgame-preview/screenshots/`. Both ruin lighting audits
   must be clean. The final death photos show the actual emissive PlayerModel, the white flash and the ability wave.
   `tools/dragon-preview.init.gradle` runs the same driver for the Dragon alone (about 1,600 ticks, photos in

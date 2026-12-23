@@ -24,6 +24,17 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
  */
 public final class DragonPose {
     public float pitch, roll, lift, head, jaw, raise, spread, sweep, hold, front, crouch, neck, tail, curl, sway, throat;
+    /** How little the neck bends when the body turns (0 as the game has it, 1 not at all): while it spins with a chain in its jaws. */
+    public float stiff;
+    /**
+     * How much of it stands on the ground, 0 in the air to 1. The game banks and tilts its Dragon by how far it has turned
+     * and climbed lately, which suits one that only ever flies; standing, a quick turn threw this one on its back.
+     */
+    public float still;
+    /** How far a turn banks it and a climb tilts it (degrees), in the air and standing. */
+    private static final float BANK = 24, TILT = 38, BANK_STILL = 3, TILT_STILL = 6;
+    /** {@link #still} for the Living Seal, eased from one to the other as it lands and leaves. */
+    private static float standing, stood;
     /** The whole model's size about its feet (the change folds it to nothing: EndGeometry.foldScale). */
     public float scale = 1;
     /** How far the tail's tip swings at {@code tail} 1, and how high its curl lifts the tip, in blocks of the model's history. */
@@ -43,6 +54,7 @@ public final class DragonPose {
     private DragonPose tail(float side, float curl) { tail = side; this.curl = curl; return this; }
     private DragonPose sway(float v) { sway = v; return this; }
     private DragonPose throat(float v) { throat = v; return this; }
+    private DragonPose stiff(float v) { stiff = v; return this; }
 
     /** {@code a} toward {@code b} by {@code k}. */
     private static DragonPose mix(DragonPose a, DragonPose b, float k) {
@@ -51,7 +63,7 @@ public final class DragonPose {
         o.head = Mth.lerp(k, a.head, b.head); o.jaw = Mth.lerp(k, a.jaw, b.jaw); o.raise = Mth.lerp(k, a.raise, b.raise);
         o.spread = Mth.lerp(k, a.spread, b.spread); o.sweep = Mth.lerp(k, a.sweep, b.sweep); o.hold = Mth.lerp(k, a.hold, b.hold);
         o.front = Mth.lerp(k, a.front, b.front); o.crouch = Mth.lerp(k, a.crouch, b.crouch); o.neck = Mth.lerp(k, a.neck, b.neck);
-        o.tail = Mth.lerp(k, a.tail, b.tail); o.curl = Mth.lerp(k, a.curl, b.curl); o.sway = Mth.lerp(k, a.sway, b.sway); o.throat = Mth.lerp(k, a.throat, b.throat);
+        o.tail = Mth.lerp(k, a.tail, b.tail); o.curl = Mth.lerp(k, a.curl, b.curl); o.sway = Mth.lerp(k, a.sway, b.sway); o.throat = Mth.lerp(k, a.throat, b.throat); o.stiff = Mth.lerp(k, a.stiff, b.stiff); o.still = Mth.lerp(k, a.still, b.still);
         return o;
     }
     private static float smooth(float a, float b, float x) { float t = Mth.clamp((x - a) / Math.max(1e-4F, b - a), 0, 1); return t * t * (3 - 2 * t); }
@@ -72,7 +84,12 @@ public final class DragonPose {
             case BREATH -> p().neck(-3).head(-.4F).jaw(.6F).wings(.2F, .6F, 0);
             case STARFALL -> p().pitch(22).wings(.7F, 1, 0).head(-.6F).jaw(.5F).neck(-3);
             case HARPOON -> p().head(0).neck(1).jaw(1);
-            case UNMAKING -> p().pitch(18).wings(.9F, 1, 0).head(-.7F).jaw(1).neck(-4).tail(0, .6F);
+            // Up over the middle it draws the whole sky in: reared right back, throat full.
+            case UNMAKING -> p().pitch(34).lift(1).wings(.9F, 1, 0).head(-.8F).jaw(1).neck(-5).tail(0, .9F).throat(1);
+            // Low, its weight back, the chain in its teeth and its neck wound round to one side.
+            case SWEEP -> p().crouch(.9F).pitch(-5).head(.5F).neck(3.5F).jaw(.3F).wings(.35F, .2F, .5F).front(-.2F).tail(-.5F, .4F).sway(10).stiff(.85F);
+            // Tips over onto its head, wings coming in.
+            case UNDERTOW -> p().pitch(-24).wings(.5F, .2F, .7F).neck(1).head(.2F).front(-.4F).tail(0, .6F);
             // Rears with its throat swelling with light, neck arched back, wings half raised.
             case BROOD -> p().pitch(18).lift(.8F).neck(-4).head(-.6F).jaw(.45F).wings(.5F, .4F, 0).tail(0, .45F).throat(1);
             // Wings high and wide, claws dug in, head low, tail braced.
@@ -99,7 +116,10 @@ public final class DragonPose {
             case BREATH -> p().head(.25F).jaw(1).neck(-1).wings(.1F, .6F, .2F);
             case STARFALL -> p().pitch(20).wings(.8F, 1, 0).head(-.4F).jaw(.8F).neck(-3);
             case HARPOON -> p().head(.3F).neck(2).jaw(.3F);
-            case UNMAKING -> p().pitch(10).wings(1, 1, 0).head(-.2F).jaw(1).neck(-2).tail(0, .4F);
+            // Nose down at the ground, held there by its wings (they go on beating: hold is 0).
+            case UNMAKING -> p().pitch(-22).head(.55F).jaw(1).neck(1.5F).front(.3F).tail(0, .5F).throat(1).stiff(.6F);
+            case SWEEP -> p().crouch(.7F).pitch(-7).head(.35F).neck(2.6F).jaw(.15F).wings(.15F, .5F, .4F).front(.2F).tail(.6F, .1F).roll(-7).stiff(.8F);
+            case UNDERTOW -> p().pitch(-72).wings(0, 0, 1).neck(0).head(0).front(-.6F).tail(0, .1F).stiff(1);
             // Thrusts its neck forward, jaw wide, and retches its brood.
             case BROOD -> p().pitch(-4).neck(3).head(.45F).jaw(1).wings(.3F, .6F, 0).tail(0, .2F).throat(.6F);
             // The beats themselves are drawn in of(); this is where each lands: wings slammed forward.
@@ -125,6 +145,22 @@ public final class DragonPose {
         double rise = -pose.curl * CURL_RISE * Math.pow(k, 1.5);
         return new double[]{yaw, rise};
     }
+    /** How far the game may tilt the whole of it for its climb, in degrees: less as {@link #still} and {@link #stiff} hold it. */
+    public float tilt(float degrees) {
+        float most = Mth.lerp(still, TILT, TILT_STILL) * (1 - stiff);
+        return Mth.clamp(degrees, -most, most);
+    }
+    /**
+     * The body's past at entry {@code index}, kept within what a body can do of where it is now ({@code spine}, entry 6):
+     * its neck and tail trail a turn, and don't wind round it.
+     */
+    public static void follow(DragonPose pose, int index, double[] at, double[] spine) {
+        if (index == 6) return;
+        float far = index < 5 ? Mth.lerp(pose.still, 55, 20) * (6 - index) / 6 : index <= 11 ? Mth.lerp(pose.still, BANK, BANK_STILL) / 2 : Mth.lerp(pose.still, 100, 52) * (index - 11) / 12F;
+        double rise = Mth.lerp(pose.still, 7, .8);
+        at[0] = spine[0] + Mth.clamp(Mth.wrapDegrees(at[0] - spine[0]), -far, far);
+        at[1] = Mth.clamp(at[1], spine[1] - rise, spine[1] + rise);
+    }
     /** Stunned on the ground: head down, wings sprawled, jaw slack. */
     private static final DragonPose STUNNED = p().head(.7F).neck(5).wings(-.9F, .3F, 0).crouch(1).jaw(.4F).roll(8);
     /** Slumped after a chain, its guard open. */
@@ -136,15 +172,76 @@ public final class DragonPose {
     /** Folding in on itself (EndBattle.CHANGE): wings wrapped close, neck bowed and tail coiled round the body. */
     private static final DragonPose FOLDED = p().head(.65F).neck(4.5F).crouch(1).wings(-.3F, 0, 1).tail(.95F, 1).sway(16).roll(-3);
 
+    /** The Dragon that stands behind Sylar in the last part of the End, and its pose this frame (entity/client/GhostDragon). */
+    private static EnderDragon ghost;
+    private static DragonPose ghostly;
+
+    /** At rest it is up over his shoulder with its wings half open and its neck bent down at whoever he faces. */
+    private static final DragonPose OVER = p().pitch(16).wings(.55F, .7F, 0).neck(-1.6F).head(.55F).jaw(.12F).front(.35F).tail(0, .35F);
+
+    /**
+     * Poses {@code dragon} as the one behind him: {@code t} ticks into {@code blow} (null at rest), {@code ending} ticks into
+     * All the Endings or -1. The blow is shown on the server's clock: it lands at {@code blow.windup}.
+     */
+    public static void ghost(EnderDragon dragon, InheritanceGeometry.Ghost blow, float t, float time, float ending) {
+        DragonPose pose = mix(OVER, OVER, 0);
+        pose.lift += .35F * Mth.sin(time * .06F);
+        pose.head += .06F * Mth.sin(time * .06F - .8F);
+        if (blow != null) {
+            float w = blow.windup, open = smooth(0, w * .6F, t), hit = smooth(w - 3, w + 1, t), over = hit * (1 - smooth(w + 1, w + 6, t)) * .2F, back = smooth(w + 9, w + 16, t);
+            DragonPose up = switch (blow) {
+                case CLAW -> p().pitch(38).lift(2).wings(1, 1, 0).neck(-4).head(.3F).jaw(.7F).front(1).tail(0, .7F);
+                case TAIL -> p().roll(20).crouch(.4F).wings(.3F, .3F, .5F).tail(-.8F, .2F).sway(10).head(-.1F).jaw(.3F);
+                case JAWS -> p().pitch(14).neck(-4.5F).head(-.35F).jaw(.75F).wings(.8F, .5F, .3F).front(.2F).tail(0, .5F);
+            }, down = switch (blow) {
+                case CLAW -> p().pitch(-20).wings(-.8F, .7F, 0).neck(2.4F).head(.35F).jaw(1).front(1).crouch(.5F).tail(0, .4F);
+                case TAIL -> p().roll(-22).crouch(.7F).wings(.1F, .4F, .4F).tail(1, 0).sway(-12).head(.1F).jaw(.6F);
+                case JAWS -> p().pitch(-10).neck(2).head(.1F).jaw(t < w + 1 ? 1 : .05F).wings(-.2F, .1F, 1).front(-.4F).tail(0, .1F);
+            };
+            pose = mix(pose, mix(mix(pose, up, open), down, hit + over), 1 - back);
+        } else if (ending >= 0) {
+            // It opens itself over the whole island, and draws breath with him.
+            float k = smooth(0, 30, ending), full = smooth(0, InheritanceGeometry.ENDINGS, ending);
+            pose = mix(pose, p().pitch(30).lift(3).wings(1, 1, 0).neck(-4).head(-.4F).jaw(.4F + .6F * full).front(1).tail(0, .8F), k);
+            pose.head += Mth.sin(time * 1.7F) * .03F * full;
+        }
+        ghost = dragon;
+        ghostly = pose;
+    }
+
+    /**
+     * One of its brood ({@link Riftwing}), drawn on a Dragon that is nobody's: folded as it is spat out and thrown open in the
+     * air, tucked in to dive with its jaw coming open as its throat fills, reared back on its wings when it has spat.
+     */
+    public static void wing(EnderDragon dragon, Riftwing.State state, float since, float time, float climbing, float charge, float dying) {
+        DragonPose fly = p().tail(0, .1F).front(-.5F);
+        fly.lift += .25F * Mth.sin(time * .16F);
+        fly.head += .05F * Mth.sin(time * .11F);
+        DragonPose pose = switch (state) {
+            case LAUNCH -> mix(p().wings(-.5F, 0, 1).crouch(.8F).head(.3F).neck(2).tail(0, .8F).pitch(40 * (1 - smooth(0, 14, since))), p().wings(.9F, 1, 0).pitch(14).neck(-2).jaw(.8F).tail(0, .2F).front(.6F), smooth(8, 15, since));
+            // Tips over with its wings coming in; its neck goes out straight at whoever it is after.
+            case DIVE -> mix(fly, p().wings(.15F, .1F, .95F).neck(1.4F).head(-.15F).jaw(charge * charge).front(-.7F).tail(0, 0), smooth(0, 7, since));
+            // It has spat: thrown back by it, hanging on its wings, claws out.
+            case STALL -> mix(p().wings(.9F, 1, 0).pitch(38).neck(-3).head(.2F).jaw(1).front(1).tail(.1F * Mth.sin(time * .5F), .7F), p().wings(.35F + .45F * Mth.sin(time * .8F), 1, 0).pitch(24).neck(-1).head(.35F).jaw(.25F).front(.6F).tail(.2F * Mth.sin(time * .3F), .5F), smooth(5, 14, since));
+            case HOME -> mix(fly, p().neck(1).jaw(.3F).front(-.7F), smooth(0, 8, since));
+            default -> fly;
+        };
+        pose.pitch += climbing * (state == Riftwing.State.STALL ? 0 : 1);
+        if (dying > 0) pose = mix(pose, p().wings(-.6F, 0, .7F).roll(130).pitch(-50).neck(3).jaw(.9F).tail(.8F, .9F), Math.min(1, dying * 1.4F));
+        ghost = dragon;
+        ghostly = pose;
+    }
     /** The pose for this Dragon now, or null when it isn't the Living Seal (vanilla poses it). */
     public static DragonPose of(EnderDragon dragon, float partial) {
         if (!dragon.level().isClientSide) return null;
+        if (dragon == ghost) return ghostly;
         EndView view = EndClientState.view();
         if (!view.dragonFight() || view.dragon() != dragon.getId()) return null;
         if (view.stage() == EndBattle.CHANGE) {
             // The change: from where the laugh left it, coiling in on itself as it shrinks inside the shell.
             float age = EndClientState.age(partial);
             DragonPose folded = mix(PROPPED, FOLDED, EndGeometry.fold(age));
+            folded.still = 1;
             folded.scale = EndGeometry.foldScale(age);
             folded.lift += Mth.sin((dragon.tickCount + partial) * .5F) * .05F * EndGeometry.fold(age); // a shudder as it gives
             return folded;
@@ -169,9 +266,26 @@ public final class DragonPose {
                 pose.pitch += beat < .35F ? -4 * smooth(0, .35F, beat) : -4 * (1 - smooth(.35F, 1, beat));
                 pose.hold = 1;
             }
+            if (move == Move.SWEEP && t >= w && t < w + strike) {
+                // Down along the ground for the first way round; between the two it heaves its head up, and leans the other way.
+                float up = SealGeometry.raised(t - w), lean = 1 - 2 * smooth(SealGeometry.SWEEP_TURN + 4, SealGeometry.SWEEP_TURN + SealGeometry.SWEEP_PAUSE - 2, t - w);
+                pose.neck = Mth.lerp(up, pose.neck, -2.4F);
+                pose.head = Mth.lerp(up, pose.head, .05F);
+                pose.pitch = Mth.lerp(up, pose.pitch, 9);
+                pose.roll *= lean;
+                pose.tail *= lean;
+            }
+            if (move == Move.UNDERTOW && t >= w + SealGeometry.UNDER_PLUNGE + SealGeometry.UNDER_SINK + 6 && t < w + strike) {
+                // Nobody sees it turn over down there: it comes back out the way it went in, then levels off and opens its wings.
+                float off = smooth(strike - SealGeometry.UNDER_OUT - 2, strike - 4, t - w);
+                pose = mix(p().pitch(74).wings(-.2F, 0, 1).jaw(.9F).head(-.1F).front(.9F).tail(0, 0).stiff(1), p().pitch(8).wings(1, 1, 0).jaw(.3F).tail(0, .3F), off);
+            }
             if (move == Move.BROOD && t < w) pose.jaw += Mth.sin(t * 1.7F) * .08F * open; // the retch working in its throat
         }
-        float time = dragon.tickCount + partial;
+        float time = dragon.tickCount + partial, down = s.has(SealView.AIRBORNE) && view.stage() != EndBattle.FALL ? 0 : 1, dt = Mth.clamp(time - stood, 0, 20);
+        stood = time;
+        standing = down > standing ? Math.min(down, standing + dt / 7) : Math.max(down, standing - dt / 9);
+        pose.still = standing;
         if (!s.has(SealView.AIRBORNE)) {
             // Breathing on the ground: the chest rises and falls, the head with it.
             pose.lift += Mth.sin(time * .09F) * .12F;

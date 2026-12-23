@@ -63,6 +63,42 @@ public final class EndScenery {
         before.forEach((pos,old)->{var after=level.getBlockState(pos);if(!after.equals(old))data.scenery.put(pos,new EndData.Change(old,after));});
         data.changed();return true;
     }
+    /**
+     * What is left of a tower's top, stood where it fell (Inheritance, "Towerfall"): a leaning slab of obsidian, four high and
+     * tall enough to hide behind, its foot in the ground. It goes only into empty cells, each with its receipt, and never
+     * where anything is built. The cells it took, or none.
+     */
+    public static List<BlockPos> stone(ServerLevel level,EndData data,BlockPos at,int seed){
+        boolean across=(seed&1)==0;int lean=(seed>>1&1)==0?1:-1;
+        Map<BlockPos,net.minecraft.world.level.block.state.BlockState> cells=new LinkedHashMap<>();
+        for(int up=-1;up<=3;up++){
+            int half=up<=1?1:up==2?1:0;
+            for(int i=-half;i<=half;i++)for(int depth=0;depth<=(up<=0?1:0);depth++){
+                if(up==2&&i==-lean)continue;
+                int side=i+(up>=2?lean:0),back=depth;
+                BlockPos cell=at.offset(across?side:back,up,across?back:side);
+                int pick=(int)((cell.asLong()*31+seed*17L)&7);
+                cells.put(cell,(pick==0?Blocks.CRYING_OBSIDIAN:pick==5&&up<=0?Blocks.END_STONE:Blocks.OBSIDIAN).defaultBlockState());
+            }
+        }
+        ready(level,cells.keySet());
+        List<BlockPos> placed=new ArrayList<>();
+        for(var cell:cells.entrySet()){
+            BlockPos pos=cell.getKey();if(data.scenery.containsKey(pos)||!level.hasChunkAt(pos)||level.isOutsideBuildHeight(pos)||!level.getBlockState(pos).isAir())continue;
+            var old=level.getBlockState(pos);
+            level.setBlock(pos,cell.getValue(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);data.scenery.put(pos,new EndData.Change(old,cell.getValue()));placed.add(pos);
+        }
+        data.changed();return placed;
+    }
+    /** Puts {@code cells} back as they were before something of ours stood there. */
+    public static void take(ServerLevel level,EndData data,Collection<BlockPos> cells){
+        for(BlockPos at:cells){
+            var change=data.scenery.get(at);if(change==null||!level.hasChunkAt(at))continue;
+            if(level.getBlockState(at).equals(change.after()))level.setBlock(at,change.before(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
+            data.scenery.remove(at);
+        }
+        data.changed();
+    }
     public static void restore(ServerLevel level,EndData data){
         for(var entry:List.copyOf(data.scenery.entrySet())){
             BlockPos at=entry.getKey();if(!level.hasChunkAt(at))continue;

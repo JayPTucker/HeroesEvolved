@@ -133,11 +133,11 @@ final class RadianceTiles {
     /** The frame's shapes with their tiles, in {@link Radiance}'s order. Whatever is new this frame is drawn from the next. */
     static void draw(Canvas c, List<Batch>[] queue) {
         float day = .12F + .8F * SunbornShapes.under(c), lift = EffectShaders.lift();
-        for (Cloth cloth : new Cloth[] {Cloth.DRAIN, Cloth.SCAR, Cloth.FIELD, Cloth.CAUSTIC, Cloth.STAR, Cloth.GLASS, Cloth.VEIL, Cloth.RAYS, Cloth.GLOW, Cloth.CORONA, Cloth.COLUMN, Cloth.HALO, Cloth.SPECTRUM, Cloth.PLASMA, Cloth.ECLIPSE}) {
+        for (Cloth cloth : new Cloth[] {Cloth.DRAIN, Cloth.SCAR, Cloth.RIFT, Cloth.FIELD, Cloth.CAUSTIC, Cloth.STAR, Cloth.GLASS, Cloth.VEIL, Cloth.RAYS, Cloth.GLOW, Cloth.CORONA, Cloth.COLUMN, Cloth.HALO, Cloth.SPECTRUM, Cloth.PLASMA, Cloth.ECLIPSE}) {
             List<Batch> of = queue[cloth.ordinal()];
             if (of.isEmpty()) continue;
             if (cloth == Cloth.GLASS) { glass(c, of); continue; }
-            boolean laid = cloth == Cloth.DRAIN || cloth == Cloth.SCAR || cloth == Cloth.FIELD || cloth == Cloth.CAUSTIC;
+            boolean laid = cloth == Cloth.DRAIN || cloth == Cloth.SCAR || cloth == Cloth.RIFT || cloth == Cloth.FIELD || cloth == Cloth.CAUSTIC;
             boolean covers = laid || cloth == Cloth.STAR || cloth == Cloth.ECLIPSE;
             Map<Key, java.util.ArrayList<int[]>> groups = new LinkedHashMap<>();
             for (int b = 0; b < of.size(); b++) {
@@ -202,6 +202,8 @@ final class RadianceTiles {
             case DRAIN -> new float[] {step(a, 2), step(b, 4), .3F, 0};
             // A lane is baked lying along its tile, as wide for its length as it is.
             case FIELD -> new float[] {step(a, 10), b <= 0 ? 0 : 4 * Math.max(1, Math.round(12 * b / v[i + 3])) / 12F, .3F, 0};
+            // The same; and a slice is baked pointing along it.
+            case RIFT -> new float[] {step(a, 10), b == 0 ? 0 : b > 0 ? 4 * Math.max(1, Math.round(12 * b / v[i + 3])) / 12F : step(b, 12), Math.round(c < 1 ? 0 : Math.floor(c) * 4 / v[i + 3]) + .3F, 0};
             case VEIL -> new float[] {.3F, 0, 1, 0};
             default -> new float[4];
         };
@@ -221,7 +223,7 @@ final class RadianceTiles {
                     int o = at[1] * Radiance.STRIDE;
                     float r = v[o + 3], sx = k == 0 || k == 3 ? -1 : 1, sz = k < 2 ? -1 : 1;
                     x = v[o] - Math.signum(v[o + 13]) * r + sx * r; y = v[o + 1] - Math.signum(v[o + 14]) * v[o + 4] + .06F; z = v[o + 2] - Math.signum(v[o + 15]) * r + sz * r;
-                    if (cloth == Cloth.FIELD && v[o + 6] > 0) {
+                    if (cloth == Cloth.FIELD && v[o + 6] > 0 || cloth == Cloth.RIFT) {
                         double turn = v[o + 8] / 16 * Math.PI * 2;
                         float mx = x - sx * r, mz = z - sz * r, cos = (float) Math.cos(turn), sin = (float) Math.sin(turn);
                         x = mx + r * (sx * cos - sz * sin); z = mz + r * (sx * sin + sz * cos);

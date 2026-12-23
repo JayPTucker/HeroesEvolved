@@ -38,7 +38,6 @@ public final class EndgamePreview {
     private static final int SHIFT=310+600;
     private static void server(Consumer<ServerPlayer> task){var mc=Minecraft.getInstance();var id=mc.player.getUUID();mc.getSingleplayerServer().execute(()->{try{task.accept(mc.getSingleplayerServer().getPlayerList().getPlayer(id));}catch(Throwable e){e.printStackTrace();PreviewQuiet.report("ENDGAME_PREVIEW FAIL "+e);}});}
     private static void camera(double x,double y,double z,double tx,double ty,double tz){Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);TempestCamera.fix(new Vec3(x,y,z),new Vec3(tx,ty,tz));}
-    private static void mark(EndGeometry.Move move){server(p->{var e=EndBattle.current();e.transition=e.stagger=0;e.start(move);});}
     /** Look at a point offset from the player from the island's middle side, so the obsidian pillars ringing the island stay behind the shot. */
     private static void focus(double dx,double dz,double back,double up){
         Vec3 at=Minecraft.getInstance().player.position().add(dx,0,dz),in=new Vec3(-at.x,0,-at.z);in=in.lengthSqr()<1?new Vec3(-1,0,0):in.normalize();
@@ -276,49 +275,17 @@ public final class EndgamePreview {
             case 2180 -> {if(Boolean.getBoolean("heroes.preview.dragon"))PreviewQuiet.quit();}
             default -> {}
         }
-        // Sylar: Inheritance, after the Dragon.
+        // The change, and Sylar in its place. His own moves are InheritancePreview's.
         switch(age-SHIFT){
             case 1290 -> {camera(21,86,27,0,80,8);server(p->{var e=EndBattle.current();e.dragonDown(e.dragon.damageSources().playerAttack(p));});}
             case 1320 -> capture="17-false-victory.png";
             case 1390 -> capture="18-dragon-inheritance.png";
             case 1455 -> capture="19-wing-unfurling.png";
-            case 1510 -> {camera(17,78,28,0,73,8);server(p->{var e=EndBattle.current();e.sylar.setPos(.5,72,8);p.teleportTo(p.serverLevel(),12,72,22,0,0);e.still(true);e.holdOff(10000);});}
+            case 1510 -> {camera(17,78,28,0,73,8);server(p->{var e=EndBattle.current();e.still(true);p.teleportTo(p.serverLevel(),12,72,22,0,0);});}
             case 1545 -> capture="20-sylar-inheritance.png";
-            case 1570 -> mark(EndGeometry.Move.NEEDLE);
-            case 1588 -> capture="21-white-needle.png";
-            case 1630 -> mark(EndGeometry.Move.STONE);
-            case 1652 -> capture="22-borrowed-stone.png";
-            case 1710 -> mark(EndGeometry.Move.READ);
-            case 1765 -> capture="23-gift-echo-prism.png";
-            case 1810 -> phase(2);
-            case 1870 -> capture="24-collector-of-worlds.png";
-            case 1900 -> mark(EndGeometry.Move.WORLDLINE_STEP);
-            case 1922 -> capture="25-worldline-step-warning.png";
-            case 1942 -> capture="26-worldline-body-echoes.png";
-            case 1990 -> {server(p->{var e=EndBattle.current();e.sylar.setPos(.5,72,8);});mark(EndGeometry.Move.EVENTIDE);}
-            case 2060 -> capture="27-three-eventide-rings.png";
-            case 2120 -> phase(3);
-            case 2180 -> capture="28-one-more-future.png";
-            case 2210 -> mark(EndGeometry.Move.ENDINGS);
-            case 2258 -> capture="29-all-the-endings.png";
+            case 1600 -> PreviewQuiet.quit();
             default -> {}
         }
-        // Photograph the server-selected geometry for every one of the twenty powers.
-        int late=age-SHIFT;
-        if(late>=2330&&late<2330+21*85){int i=(late-2330)/85,at=(late-2330)%85;
-            if(at==0){camera(22,81,32,7,74,15);final int index=i;server(p->{var e=EndBattle.current();e.sylar.setPos(.5,72,8);e.sampled=index;e.transition=e.stagger=0;e.start(EndGeometry.Move.PATTERN);});}
-            if(at==25)capture=String.format("%02d-pattern-%s.png",30+i,EndMoves.powerPath(i));
-        }
-        if(late==4140){camera(3.8,74.4,13,.5,73.1,8);server(p->EndBattle.current().startVictory());}
-        if(late==4164)capture="51-body-fractures.png";
-        if(late==4195)capture="52-the-light-breaks.png";
-        if(late==4211)camera(37,95,44,0,77,8);
-        if(late==4215)capture="53-ability-detonation.png";
-        if(late==4232)capture="54-world-of-power.png";
-        if(late==4255){camera(105,117,112,0,78,0);capture="55-island-wide-energy-wave.png";}
-        if(late==4282)capture="56-borrowed-light-disperses.png";
-        if(late==4330){camera(30,86,36,0,67,0);capture="57-native-exit-released.png";}
-        if(late==4430)PreviewQuiet.quit();
     }
     @SubscribeEvent public static void frame(RenderFrameEvent.Post event){if(capture==null)return;var mc=Minecraft.getInstance();try(var shot=Screenshot.takeScreenshot(mc.getMainRenderTarget())){var f=mc.gameDirectory.toPath().resolve("screenshots").resolve(capture);Files.createDirectories(f.getParent());shot.writeToFile(f);System.out.println("ENDGAME_CAPTURE "+capture+" camera="+mc.gameRenderer.getMainCamera().getPosition()+" player="+mc.player.position());}catch(Exception e){throw new RuntimeException(e);}capture=null;}
 }

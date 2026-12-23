@@ -109,7 +109,7 @@ for key,title,desc,icon in [
 write(A/'lang/en_us.json',lang)
 write(D/'recipe/worldline_sigil.json',{'type':'minecraft:crafting_shaped','category':'misc','pattern':[' C ','CIC',' C '],'key':{'C':{'item':'minecraft:end_crystal'},'I':{'item':'heroesevolved:inheritance_core'}},'result':{'id':'heroesevolved:worldline_sigil','count':1}})
 sounds=json.loads((A/'sounds.json').read_text(encoding='utf-8'))
-for name in ['tethered','riftstorm','dying_star','inheritance','collector','one_more_future','false_victory','phase_break','last_light']:
+for name in ['dragon_fight','false_victory','last_light']:
     sounds['end_'+name]={'sounds':[{'name':'heroesevolved:music/end_'+name,'stream':True}]}
 sounds['music_disc.inheritance']={'sounds':[{'name':'heroesevolved:music/end_record','stream':True}]}
 write(A/'sounds.json',sounds)

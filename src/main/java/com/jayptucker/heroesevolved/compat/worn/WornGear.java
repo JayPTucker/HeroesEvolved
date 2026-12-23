@@ -38,6 +38,16 @@ public final class WornGear {
 
     private static boolean curiosBroken, accessoriesBroken, backpackBroken, backpackedBroken;
 
+    /** What {@code p} wears in Curios and Accessories slots: the stacks themselves, not copies. */
+    public static List<ItemStack> worn(Player p) {
+        List<ItemStack> out = new ArrayList<>();
+        List<Container> boxes = new ArrayList<>();
+        if (!curiosBroken && ModList.get().isLoaded("curios")) try { boxes.addAll(curios(p)); } catch (Throwable t) { curiosBroken = broke("Curios", t); }
+        if (!accessoriesBroken && ModList.get().isLoaded("accessories")) try { boxes.addAll(accessories(p)); } catch (Throwable t) { accessoriesBroken = broke("Accessories", t); }
+        for (Container box : boxes) for (int i = 0; i < box.getContainerSize(); i++) if (!box.getItem(i).isEmpty()) out.add(box.getItem(i));
+        return out;
+    }
+
     /** Takes everything worn in other mods' slots off {@code p}, as a list to hand to {@link #give}. */
     public static ListTag take(Player p, HolderLookup.Provider registries) {
         ListTag out = new ListTag();

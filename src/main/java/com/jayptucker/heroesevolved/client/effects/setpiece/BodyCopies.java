@@ -210,6 +210,13 @@ public final class BodyCopies {
                 return SetPieceClient.superseded(a, java.util.Set.of(com.jayptucker.heroesevolved.styles.Piece.ULT_SHOW,
                         com.jayptucker.heroesevolved.styles.Piece.ULT_CUT), entity.level().getGameTime()) ? Plan.NONE : new Plan(true, List.of());
             }
+            case INHERIT_UNDO -> {
+                // Sylar taking his guard breaking back (endgame/Inheritance): where he will stand, he already does.
+                float k = Mth.clamp(t / Math.max(1, a.seed()), 0, 1);
+                if (k >= 1) return Plan.NONE;
+                Vec3 off = a.target().subtract(entity.getPosition(1));
+                return off.lengthSqr() < 1 ? Plan.NONE : new Plan(false, List.of(new Copy(off, Float.NaN, .5F + .3F * k, .56F + .3F * k, 1, false, true)));
+            }
             case TELE_ULT_FEARS -> {
                 // Mindbreak: the foe's own fears, copies of it the colour of a bruise, walk in from three sides and through it.
                 if (ultCut(a, entity)) return Plan.NONE;
@@ -268,18 +275,6 @@ public final class BodyCopies {
                     out.add(new Copy(spot.subtract(here), (float) (Mth.atan2(-toFoe.x, toFoe.z) * Mth.RAD_TO_DEG), .62F, .52F, 1, false, true));
                 }
                 return new Plan(false, out);
-            }
-            case END_BATTLE_RELEASE -> {
-                var v=com.jayptucker.heroesevolved.endgame.EndClientState.view();
-                float age=v.stage()==com.jayptucker.heroesevolved.endgame.EndBattle.VICTORY?com.jayptucker.heroesevolved.endgame.EndClientState.age(0):t;
-                return age>=com.jayptucker.heroesevolved.endgame.EndGeometry.RUPTURE_TICK?new Plan(true,List.of()):Plan.NONE;
-            }
-            case END_BATTLE_DASH -> {
-                if(entity instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon||t>5
-                        ||SetPieceClient.superseded(a,com.jayptucker.heroesevolved.styles.Piece.END_BATTLE_DASH,entity.level().getGameTime()))return Plan.NONE;
-                // Real posed bodies mark the path already travelled, never a silhouette ahead of the hit.
-                Vec3 offset=a.origin().subtract(entity.getPosition(0));
-                return new Plan(false,List.of(new Copy(offset,Float.NaN,.42F,.62F,.85F,false,true)));
             }
             case COMBO_THUNDER_BOLTS -> {
                 // Thousand Thunders: a copy of the electrokinetic steps out of each fold of space round the foe, facing it,

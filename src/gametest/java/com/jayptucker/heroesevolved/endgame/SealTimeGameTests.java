@@ -65,24 +65,24 @@ public final class SealTimeGameTests {
             var e = EndBattleGameTests.fight(h, p);
             EndBattleGameTests.toSylar(e);
             EndBattleGameTests.stand(e, p, 20.5, .5);
-            e.still(false); e.transition = 0; e.rest = 1000;
-            // In the open: he starts on the exit's pillar, if an earlier test's fight left one.
-            e.sylar.setPos(.5, 72, 8);
-            Vec3 before = e.sylar.position();
+            e.still(false); e.rest = 1000;
+            e.duel.rest = 1000;
+            EndBattleGameTests.stand(e, p, 14.5, 17.5);
+            e.sylar.setPos(14.5, e.duel.stand(14.5, e.data.floor + 12, 9.5), 9.5);
             for (int i = 0; i < 5; i++) e.tick();
-            h.assertTrue(!e.sylar.position().equals(before), "He closes in");
-            e.start(EndGeometry.Move.NEEDLE);
+            h.assertTrue(e.sylar.getDeltaMovement().horizontalDistance() > .02, "He comes round them (" + e.sylar.position() + ", " + p.position() + ", " + e.sylar.getDeltaMovement() + ")");
+            InheritanceMoves.begin(e.duel, p, InheritanceMoves.TALONS);
             Vec3 at = e.sylar.position();
-            int windup = e.windup;
+            int winding = e.duel.castAge;
             float hp = p.getHealth();
             TimeStopService.start(p, 5);
             h.assertTrue(TimeStopService.isStopped(e.sylar), "Sylar is in the stopped field");
-            for (int i = 0; i < windup + 60; i++) e.tick();
-            h.assertTrue(e.casting == EndGeometry.Move.NEEDLE && e.windup == windup && e.sylar.position().equals(at) && p.getHealth() == hp,
-                    "He neither moves nor lands it (" + e.windup + " of " + windup + ", " + e.sylar.position() + ")");
+            for (int i = 0; i < 80; i++) e.tick();
+            h.assertTrue(e.duel.casting == InheritanceMoves.TALONS && e.duel.castAge == winding && e.sylar.position().equals(at) && p.getHealth() == hp,
+                    "He neither moves nor lands it (" + e.duel.castAge + " of " + winding + ", " + e.sylar.position() + ")");
             TimeStopService.stop(p);
-            for (int i = 0; i < windup; i++) e.tick();
-            h.assertTrue(e.casting == null, "Let go, it lands");
+            for (int i = 0; i < e.duel.castWindup + 2; i++) e.tick();
+            h.assertTrue(e.duel.casting == null, "Let go, it lands");
         } finally { clean(h, p); }
         h.succeed();
     }

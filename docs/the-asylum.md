@@ -16,7 +16,10 @@ with nothing your power gave you.
   End's arena as one of the finale's party. A fall anywhere else costs nothing.
 - While you fight, your lives show as **your own face, three times, under your ability tiles**. A spent life is
   greyed and cracked.
-- Losing a life tells you in chat how many are left. Your belongings are kept for you as before.
+- Losing a life tells you in chat how many are left. **You keep everything you carry**, and you wake where you need to be.
+  In the End that is the refuge on the island's edge, whatever bed you own, with every item still in its slot, your armour on
+  and your experience whole; the fight waits up to a minute for you. In the Ossuary your belongings are kept for you as
+  before.
 - **A death undone gives its life back.** If Space-Time's Rewrite the Moment undoes your death (your own, or a
   friend's rewind that reaches you), the life it cost comes back, and the chat says so. A rewind never takes back a
   life restored since. The last light is not a death at all: Rewind never offers to undo it, and it is never given back.

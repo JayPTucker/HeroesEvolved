@@ -128,11 +128,6 @@ public final class EndBattleGameTests {
         h.assertTrue(e.seal.pools.size()==SealGeometry.RUN_POOLS&&!e.seal.busy(),"The Dragon really flew the strip and left every pool");
         Vec3 pool=fixed.get(SealGeometry.RUN_POOLS/2).add(0,-.9,0);stand(e,p,pool.x,pool.z);for(int i=0;i<21;i++)e.tick();h.assertTrue(p.getHealth()<hp,"A pool keeps burning anyone who stands in it");
     }finally{clean(h);}h.succeed();}
-    @GameTest(template="rewind_empty",batch="endgame_05",timeoutTicks=400)
-    public static void novaOffersReachableAirborneSafeOrbit(GameTestHelper h){clean(h);try{
-        var p=player(h,16);var e=fight(h,p);p.setPos(25,110,20);e.seal.start(SealGeometry.Move.UNMAKING);Vec3 safe=e.marks.get(0);h.assertTrue(safe.distanceTo(p.position().add(0,.9,0))<8,"Safe orbit within ordinary movement reach");
-        p.setPos(safe.add(0,-.9,0));float hp=p.getHealth();for(int i=0;i<72;i++)e.tick();h.assertTrue(p.getHealth()==hp,"Safe orbit protects at flight height");
-    }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_06",timeoutTicks=400)
     public static void endedDragonDefersNativeExitAndSurvivesRuntimeRestart(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);var dragon=e.dragon;
@@ -142,18 +137,6 @@ public final class EndBattleGameTests {
         EndBattle.reset(p.getServer(),true);h.assertTrue(EndData.get(p.getServer()).checkpoint==EndBattle.SYLAR,"Runtime reset preserves defeated Dragon checkpoint");
         var resumed=new EndBattle.Encounter(end(h),EndData.get(p.getServer()),null);resumed.waiting();h.assertTrue(resumed.sylar!=null&&resumed.stage==EndBattle.CHANGE,"Reload brings him back waiting, without the original Dragon");resumed.cleanup();
     }finally{clean(h);}h.succeed();}
-    @GameTest(template="rewind_empty",batch="endgame_07",timeoutTicks=400)
-    public static void echoPrismBackfiresWithoutTakingPlayerPower(GameTestHelper h){clean(h);try{
-        var p=player(h,16);var e=fight(h,p);toSylar(e);e.transition=0;e.sampled=10;e.spawnPrism();float hp=e.sylar.getHealth();
-        h.assertTrue(e.prism.hurt(e.prism.damageSources().playerAttack(p),12),"Echo prism accepts power strike");
-        h.assertTrue(e.prism==null&&e.stagger>0&&e.sylar.getHealth()<hp,"Broken prism backfires and exposes Sylar");
-        h.assertTrue(p.getData(ModDataAttachments.PLAYER_ABILITIES).assignedPower().isPresent(),"Player retains real gift");
-    }finally{clean(h);}h.succeed();}
-    @GameTest(template="rewind_empty",batch="endgame_08",timeoutTicks=400)
-    public static void everyGiftHasPatternAndStableNetworkSeed(GameTestHelper h){
-        Set<EndMoves.Pattern> shapes=EnumSet.noneOf(EndMoves.Pattern.class);for(int i=0;i<21;i++){int seed=EndMoves.seed(EndGeometry.Move.PATTERN,i,1);shapes.add(EndMoves.pattern(i));h.assertTrue(EndMoves.power(seed)==i&&EndMoves.role(seed)==1&&EndMoves.move(seed)==EndGeometry.Move.PATTERN,"Pattern seed round trips");}
-        h.assertTrue(shapes.size()>=13,"Gifts use distinct geometry families");h.assertTrue(EndMoves.windup(EndGeometry.Move.PATTERN,6)==70,"Radiation receives full nova warning");h.succeed();
-    }
     @GameTest(template="rewind_empty",batch="endgame_09",timeoutTicks=400)
     public static void savedSceneryRestoresOnlyOwnedBlocks(GameTestHelper h){clean(h);try{
         var e=fight(h,player(h,16));BlockPos a=new BlockPos(110,67,0),b=a.east();e.level.setBlock(a,Blocks.PURPUR_BLOCK.defaultBlockState(),3);e.level.setBlock(b,Blocks.DIAMOND_BLOCK.defaultBlockState(),3);
@@ -168,13 +151,13 @@ public final class EndBattleGameTests {
     private static void face(ServerPlayer p,Vec3 focus){p.setPos(focus.add(0,-3.5,2.4));Vec3 d=focus.subtract(p.getEyePosition());p.setYRot((float)Math.toDegrees(Math.atan2(-d.x,d.z)));p.setXRot((float)-Math.toDegrees(Math.atan2(d.y,Math.sqrt(d.x*d.x+d.z*d.z))));}
     private static void fill(ServerPlayer p){com.jayptucker.heroesevolved.energy.PlayerEnergyService.consumeUpTo(p,100000);com.jayptucker.heroesevolved.energy.PlayerEnergyService.restore(p,100);}
     /** The altars are Sylar's counter-resonators: move a fresh fight to his stage. */
-    private static EndBattle.Encounter sylarStage(GameTestHelper h,ServerPlayer p){var e=fight(h,p);toSylar(e);e.transition=0;return e;}
+    private static EndBattle.Encounter sylarStage(GameTestHelper h,ServerPlayer p){var e=fight(h,p);toSylar(e);return e;}
     @GameTest(template="rewind_empty",batch="endgame_11",timeoutTicks=400)
     public static void soloChannelPaysFractionalStaminaAndSwallowsKeyUp(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=sylarStage(h,p);face(p,e.data.anchors.get(0));fill(p);
         h.assertTrue(EndChannel.press(p,"slot:0")==com.jayptucker.heroesevolved.ability.AbilityUseResult.SUCCESS&&EndChannel.active(p),"Ordinary ability input begins a solo counter-resonance");
         for(int i=0;i<EndTuning.CHANNEL_TICKS;i++)EndChannel.tick();
-        h.assertTrue(e.stagger==60&&!EndChannel.active(p),"One player completes the overload and Sylar reels");h.assertTrue(Math.abs(com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(p)-76)<.001,"Exact 24 fractional stamina paid");
+        h.assertTrue(e.duel.broken>0&&!EndChannel.active(p),"One player completes the overload and the chains have Sylar on a knee");h.assertTrue(Math.abs(com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(p)-76)<.001,"Exact 24 fractional stamina paid");
         h.assertTrue(EndChannel.release(p,"slot:0")&&!EndChannel.release(p,"slot:0"),"Completion owns precisely one release receipt");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_12",timeoutTicks=400)
@@ -182,9 +165,9 @@ public final class EndBattleGameTests {
         var p=player(h,16);var e=sylarStage(h,p);var q=player(h,16);e.join(q);Vec3 focus=e.data.anchors.get(0);face(p,focus);face(q,focus);
         fill(p);fill(q);
         EndChannel.press(p,"key:primary");EndChannel.press(q,"key:primary");for(int i=0;i<30;i++)EndChannel.tick();
-        h.assertTrue(e.stagger==60&&!EndChannel.active(p)&&!EndChannel.active(q),"Partners finish in half the time");
+        h.assertTrue(e.duel.broken>0&&!EndChannel.active(p)&&!EndChannel.active(q),"Partners finish in half the time");
         h.assertTrue(Math.abs(com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(p)+com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(q)-176)<.001,"Cooperation shares total cost");
-        face(p,e.data.anchors.get(1));EndChannel.press(p,"slot:1");h.assertTrue(EndChannel.active(p),"Another focus can be held");p.hurt(p.damageSources().mobAttack(e.sylar),1);h.assertTrue(!EndChannel.active(p),"Real incoming damage releases held channel");
+        face(p,e.data.anchors.get(1));h.assertTrue(!e.canChannel(1),"While he is on his knee there is nothing for an altar to pull on");e.duel.broken=0;EndChannel.press(p,"slot:1");h.assertTrue(EndChannel.active(p),"Once he stands, another focus can be held");p.hurt(p.damageSources().mobAttack(e.sylar),1);h.assertTrue(!EndChannel.active(p),"Real incoming damage releases held channel");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_13",timeoutTicks=400)
     public static void movementAndSuppressionCancelWithoutSpendingWholeCost(GameTestHelper h){clean(h);try{
@@ -201,7 +184,6 @@ public final class EndBattleGameTests {
         e.clock+=200;e.seal.stagger=0;e.seal.start(SealGeometry.Move.UNMAKING);
         for(int i=0;i<3;i++){e.clock+=25;e.dragon.invulnerableTime=0;e.dragon.hurt(e.dragon.damageSources().playerAttack(p),9);}
         h.assertTrue(e.seal.casting==SealGeometry.Move.UNMAKING,"The Unmaking keeps its whole warning");
-        toSylar(e);e.transition=e.stagger=0;e.clock+=120;e.sampled=6;e.start(EndGeometry.Move.PATTERN);e.sylar.invulnerableTime=0;e.sylar.hurt(e.sylar.damageSources().playerAttack(p),8);h.assertTrue(e.casting==EndGeometry.Move.PATTERN,"Sampled radiation has the same ultimate rule");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_15",timeoutTicks=400)
     public static void refugeCannotDamageBossAndDistantDamageFallsOff(GameTestHelper h){clean(h);try{
@@ -283,9 +265,35 @@ public final class EndBattleGameTests {
         h.succeed();
     }
     @GameTest(template="rewind_empty",batch="endgame_17",timeoutTicks=400)
-    public static void realDeathDropsAreSavedAndDeliveredOnce(GameTestHelper h){clean(h);try{
-        var p=player(h,16,true);var e=fight(h,p);p.setPos(15,72,15);p.getInventory().add(new ItemStack(Items.DIAMOND,7));p.hurt(p.damageSources().genericKill(),10000);
-        var stash=e.data.take(p.getUUID(),p.registryAccess());h.assertTrue(stash.stream().filter(s->s.is(Items.DIAMOND)).mapToInt(ItemStack::getCount).sum()==7,"Real death stashes inventory");h.assertTrue(e.data.take(p.getUUID(),p.registryAccess()).isEmpty(),"Stash delivered once");
+    public static void aDeathInTheFightKeepsEverythingCostsALifeAndWakesAtTheRefuge(GameTestHelper h){clean(h);ServerPlayer woken=null;
+        var bossLives=com.jayptucker.heroesevolved.combat.BossLives.Fight.FINALE;
+        try{for(int stage=0;stage<2;stage++){
+            // Against the Dragon, and then against Sylar.
+            var p=player(h,16,true);var e=fight(h,p);if(stage==1)toSylar(e);p.setPos(15,72,15);
+            for(var left:e.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(p.blockPosition()).inflate(14)))left.discard(); // another test's
+            p.getInventory().setItem(20,new ItemStack(Items.DIAMOND,7));p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,new ItemStack(Items.GOLDEN_HELMET));p.setExperienceLevels(12);
+            float health=e.boss().getMaxHealth()*.5F;e.boss().setHealth(health);
+            p.hurt(p.damageSources().genericKill(),10000);
+            String who=stage==0?"Against the Dragon: ":"Against Sylar: ";
+            h.assertTrue(p.isDeadOrDying()&&com.jayptucker.heroesevolved.combat.BossLives.lost(p,bossLives)==1,who+"one life of the three is gone");
+            h.assertTrue(e.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(p.blockPosition()).inflate(12)).isEmpty()&&e.data.take(p.getUUID(),p.registryAccess()).isEmpty(),who+"nothing is dropped");
+            var saved=EndData.load(e.data.save(new net.minecraft.nbt.CompoundTag(),p.registryAccess()),p.registryAccess());
+            h.assertTrue(saved.fallen.contains(p.getUUID()),who+"a server that stops now still knows what is owed to them");
+            for(int i=0;i<450;i++)e.tick();
+            h.assertTrue(EndBattle.current()==e&&e.boss().getHealth()<=health+.01F,who+"the fight waits for them, and its boss doesn't mend ("+e.boss().getHealth()+" from "+health+")");
+            woken=p.getServer().getPlayerList().respawn(p,false,net.minecraft.world.entity.Entity.RemovalReason.KILLED);LIVE.add(woken);
+            h.assertTrue(woken.level()==e.level&&woken.position().distanceTo(e.data.refuge)<14&&EndBattle.sheltered(woken),who+"they wake at the refuge in the End, at "+woken.position());
+            h.assertTrue(woken.getInventory().getItem(20).is(Items.DIAMOND)&&woken.getInventory().getItem(20).getCount()==7&&woken.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(Items.GOLDEN_HELMET)&&woken.experienceLevel==12,
+                    who+"everything is where it was, and their levels with it");
+            h.assertTrue(com.jayptucker.heroesevolved.combat.BossLives.left(woken,bossLives)==2&&e.data.fallen.isEmpty(),who+"two lives are left");
+            EndBattle.tick(woken.getServer());h.assertTrue(e.party.get(woken.getUUID())==woken,who+"and they are in the fight again");
+            woken.getServer().getPlayerList().remove(woken);woken=null;clean(h);
+        }}finally{if(woken!=null)woken.getServer().getPlayerList().remove(woken);clean(h);}h.succeed();}
+    @GameTest(template="rewind_empty",batch="endgame_17b",timeoutTicks=400)
+    public static void aDeathOutsideTheFightIsAnOrdinaryOne(GameTestHelper h){clean(h);try{
+        var p=player(h,16,true);p.setPos(15,72,15);p.getInventory().setItem(20,new ItemStack(Items.DIAMOND,7));p.hurt(p.damageSources().genericKill(),10000);
+        h.assertTrue(!FallenFighter.keeps(p)&&p.getInventory().getItem(20).isEmpty()&&com.jayptucker.heroesevolved.combat.BossLives.lost(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.FINALE)==0,"With no fight on, a death costs what it always does, and no life");
+        for(var item:p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(p.blockPosition()).inflate(12)))item.discard();
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_18",timeoutTicks=400)
     public static void anchorConsumesOnlyOnFatalEndVoidFall(GameTestHelper h){clean(h);try{
@@ -296,6 +304,7 @@ public final class EndBattleGameTests {
     public static void riftdiveFliesThroughItsMarkAndHitsOnce(GameTestHelper h){clean(h);try{
         var p=player(h,16);hearts(p,40);var e=fight(h,p);stand(e,p,30.5,.5);e.seal.start(SealGeometry.Move.RIFTDIVE);Vec3 spot=e.seal.spot;
         h.assertTrue(spot.multiply(1,0,1).distanceTo(p.position().multiply(1,0,1))<.6,"The dive marks the ground under its target");
+        h.assertTrue(com.jayptucker.heroesevolved.combat.Telegraphs.over(e.level,spot,0)!=null,"And whoever fights beside them is told to step out of it");
         int whole=e.seal.castTotal+SealGeometry.DIVE_APPROACH+SealGeometry.DIVE_PULLOUT+2;
         for(int i=0;i<whole;i++)e.tick();
         h.assertTrue(p.getHealth()<40&&p.getHealth()>0,"The body and the slam hit the marked fighter exactly once ("+p.getHealth()+" left)");
@@ -320,7 +329,7 @@ public final class EndBattleGameTests {
     @GameTest(template="rewind_empty",batch="endgame_21",timeoutTicks=400)
     public static void deathSceneLeavesPlayersAndTerrainIntact(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);toSylar(e);e.sylar.setPos(12,70,0);p.setPos(14,70,0);BlockPos marker=new BlockPos(12,69,0);e.level.setBlock(marker,Blocks.DIAMOND_BLOCK.defaultBlockState(),3);
-        var lingering=com.jayptucker.heroesevolved.registry.ModEntities.END_BOLT.get().create(e.level);e.bolts.add(lingering);e.startVictory();h.assertTrue(lingering.isRemoved()&&!EndMoves.hit(e,p,8,-1),"Victory clears lingering boss hazards and rejects cinematic damage");
+        var lingering=com.jayptucker.heroesevolved.registry.ModEntities.END_BOLT.get().create(e.level);e.bolts.add(lingering);e.startVictory();h.assertTrue(lingering.isRemoved()&&!EndMoves.hit(e,p,8,false),"Victory clears lingering boss hazards and rejects cinematic damage");
         for(int i=0;i<LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS+EndGeometry.HOLE_OPEN+20;i++)e.tick();
         h.assertTrue(!e.data.completed&&e.sylar.isAlive()&&e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.RUPTURE,"The hole opens and draws him before the rewards");
         h.assertTrue(p.getHealth()==20&&e.level.getBlockState(marker).is(Blocks.DIAMOND_BLOCK),"His death scene does not damage players or their builds");
@@ -408,11 +417,6 @@ public final class EndBattleGameTests {
             h.assertTrue(access.heroes$respawn()!=null,"The actual native four-crystal resurrection has started");
         }finally{clean(h);}h.succeed();});
     }
-    @GameTest(template="rewind_empty",batch="endgame_25",timeoutTicks=400)
-    public static void standingStillDoesNotEvadeUltimate(GameTestHelper h){clean(h);try{
-        var p=player(h,16);var e=fight(h,p);p.setPos(25,110,20);e.seal.start(SealGeometry.Move.UNMAKING);for(int i=0;i<72;i++)e.tick();
-        h.assertTrue(p.getHealth()<20,"Original position lies outside the fixed sector and nearby shelter, so the player must answer the warning");
-    }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_26",timeoutTicks=400)
     public static void retreatReturnsBesideSourcePortalInsteadOfReenteringIt(GameTestHelper h){clean(h);
         var source=h.getLevel();BlockPos base=h.absolutePos(new BlockPos(5,2,5));Map<BlockPos,net.minecraft.world.level.block.state.BlockState> before=new HashMap<>();
@@ -613,15 +617,6 @@ public final class EndBattleGameTests {
         e.clock+=25;e.dragon.invulnerableTime=0;chest.hurt(e.dragon.damageSources().playerAttack(p),10);
         h.assertTrue(e.seal.stagger>=SealGeometry.STAR_REEL,"Three on the star in quick succession crack it and it reels");
     }finally{clean(h);}h.succeed();}
-    @GameTest(template="rewind_empty",batch="endgame_41",timeoutTicks=400)
-    public static void aPowerUsedAsTheUnmakingLandsCarriesItsUserOut(GameTestHelper h){clean(h);try{
-        var pyro=player(h,16);var e=fight(h,pyro);toPhase(e,3);landed(e,.5,.5,0);var slow=gifted(h,ModAbilities.MIMICRY_ID,16);e.join(slow);
-        pyro.setPos(25,110,20);slow.setPos(-25,110,-20);e.seal.start(SealGeometry.Move.UNMAKING);int windup=e.seal.castTotal;
-        for(int i=0;i<windup;i++){if(i==windup-5)com.jayptucker.heroesevolved.combat.BossLocks.markUsed(pyro);e.tick();}
-        e.tick();
-        h.assertTrue(pyro.getHealth()==20,"A jet step as the last ring closes slips The Unmaking");
-        h.assertTrue(slow.getHealth()<20,"Without an answer in the moment, it lands");
-    }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_42",timeoutTicks=100)
     public static void feintsHoldLongerAndNoWindupFallsUnderItsFloor(GameTestHelper h){
         for(var move:SealGeometry.Move.values())for(int phase=1;phase<=3;phase++)for(int cast=0;cast<6;cast++)for(float avg:new float[]{.5F,1,1.3F}){
@@ -689,20 +684,20 @@ public final class EndBattleGameTests {
     @GameTest(template="rewind_empty",batch="endgame_47",timeoutTicks=400)
     public static void bossBlowsAtTheEndAnswerArmourHeartsAndPotionImmunity(GameTestHelper h){clean(h);try{
         ServerPlayer p=player(h,16);var e=sylarStage(h,p);
-        float bare=dealt(p,()->EndMoves.hit(e,p,10,-1));
-        netherite(p,true);float armoured=dealt(p,()->EndMoves.hit(e,p,10,-1));
+        float bare=dealt(p,()->EndMoves.hit(e,p,10,false));
+        netherite(p,true);float armoured=dealt(p,()->EndMoves.hit(e,p,10,false));
         float met=dealt(p,()->p.hurt(e.sylar.damageSources().mobAttack(e.sylar),bare));
         h.assertTrue(armoured>=bare*SealGeometry.PIERCE-.01F&&armoured>met+.5F,"A share of Sylar's blow goes past netherite ("+armoured+" of "+bare+"; armour alone left "+met+")");
         netherite(p,false);hearts(p,80);
-        float big=dealt(p,()->EndMoves.hit(e,p,10,-1));
+        float big=dealt(p,()->EndMoves.hit(e,p,10,false));
         h.assertTrue(Math.abs(big-2*bare)<.6F,"Four times the hearts, twice the blow ("+big+" against "+bare+")");
-        float heavy=dealt(p,()->EndMoves.hit(e,p,10,-1,true));
+        float heavy=dealt(p,()->EndMoves.hit(e,p,10,true));
         h.assertTrue(Math.abs(heavy-big-80*SealGeometry.HEAVY_SHARE)<.6F,"A heavy blow also takes a share of the pool ("+heavy+")");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_48",timeoutTicks=400)
     public static void theSealsBlowsPierceAndARefusedBrandIsPaidAtOnce(GameTestHelper h){clean(h);try{
         ServerPlayer p=player(h,16);var e=fight(h,p);
-        netherite(p,true);float armoured=dealt(p,()->EndMoves.hit(e,p,10,-1));
+        netherite(p,true);float armoured=dealt(p,()->EndMoves.hit(e,p,10,false));
         h.assertTrue(armoured>=10*SealGeometry.PIERCE-.01F,"Its waves and charges in the Dragon's stage go past armour too ("+armoured+")");
         netherite(p,false);toPhase(e,2);
         e.seal.brand(p);h.assertTrue(p.hasEffect(ModItems.RIFTBRAND),"Its breath brands");
@@ -776,33 +771,4 @@ public final class EndBattleGameTests {
         EndBattle.tick(server);
         h.assertTrue(e.fighters().contains(p),"and they fight on in it");
     }finally{clean(h);}h.succeed();}
-
-    /** Sylar closes in whatever is under him or in his way: he once hung for good on any block higher than his quarry. */
-    @GameTest(template="rewind_empty",batch="endgame_64",timeoutTicks=400)
-    public static void blocksDontHoldInheritanceSylar(GameTestHelper h){clean(h);List<BlockPos> placed=new ArrayList<>();ServerLevel level=end(h);try{
-        ServerPlayer p=player(h,16);var e=fight(h,p);toSylar(e);stand(e,p,20.5,.5);double ground=p.getY();
-        // On a pillar well above them.
-        place(level,placed,0,0,(int)ground+6,(int)ground+6,0);
-        chase(e,new Vec3(.5,ground+7,.5),80);
-        h.assertTrue(gap(e,p)<11&&e.sylar.getY()<ground+2.5,"He steps off a pillar and comes down to them: "+e.sylar.position());
-        // A wall between them, too tall to look over, met dead centre.
-        place(level,placed,5,6,(int)ground-1,(int)ground+12,4);
-        chase(e,new Vec3(.5,ground+1,.5),160);
-        h.assertTrue(e.sylar.getX()>7&&gap(e,p)<11,"He goes round a wall: "+e.sylar.position());
-        // They stand above the wall: he goes up and over it.
-        p.setPos(20.5,ground+14,.5);
-        chase(e,new Vec3(.5,ground+1,.5),160);
-        h.assertTrue(e.sylar.getX()>7&&gap(e,p)<11&&e.sylar.getY()>ground+12,"He rises past it to someone above: "+e.sylar.position());
-        h.assertTrue(level.noCollision(e.sylar),"and never ends inside a block");
-    }finally{for(BlockPos at:placed)level.setBlockAndUpdate(at,Blocks.AIR.defaultBlockState());clean(h);}h.succeed();}
-    private static double gap(EndBattle.Encounter e,ServerPlayer p){return e.sylar.position().subtract(p.position()).horizontalDistance();}
-    /** Sylar after his fighter from {@code from} for so many ticks, casting nothing. */
-    private static void chase(EndBattle.Encounter e,Vec3 from,int ticks){
-        e.still(false);e.sylar.setPos(from);
-        for(int i=0;i<ticks;i++){e.transition=e.stagger=0;e.rest=1000;e.tick();}
-    }
-    /** Bedrock from x0 to x1 and y0 to y1, {@code half} blocks to each side of the middle, where there is only air. */
-    private static void place(ServerLevel level,List<BlockPos> placed,int x0,int x1,int y0,int y1,int half){
-        for(BlockPos at:BlockPos.betweenClosed(x0,y0,-half,x1,y1,half))if(level.getBlockState(at).isAir()){level.setBlockAndUpdate(at,Blocks.BEDROCK.defaultBlockState());placed.add(at.immutable());}
-    }
 }

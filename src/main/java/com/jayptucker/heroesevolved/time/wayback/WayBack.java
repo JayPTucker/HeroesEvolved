@@ -133,6 +133,11 @@ public final class WayBack {
                 || player.getData(ModDataAttachments.WAY_BACK_VISIT).pending();
     }
 
+    /** Whether one of the past's films plays with {@code player} in it (cutscene/CutsceneGuard). */
+    public static boolean filming(ServerPlayer player) {
+        return (WayBackWake.running() || WayBackButterfly.running() || WayBackTheft.running()) && inPast(player);
+    }
+
     /** Whether {@code player} is standing in the past now (powers rest there: {@link #pressInPast}). */
     public static boolean inPast(ServerPlayer player) {
         Trip current = trip;

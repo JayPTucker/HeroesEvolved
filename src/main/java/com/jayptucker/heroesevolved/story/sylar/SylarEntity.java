@@ -89,6 +89,8 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     public static final int FROZEN_CITY = 4096, SHELLED = 8192, PERCHED = 16384;
     /** In the frozen city: a move nothing breaks off is under way (his sword, or a gift he is braced for): no glint to hit. */
     public static final int BRACED = 32768;
+    /** The End: a second of him, made again (endgame/Inheritance's echo): nothing touches it, and it is gone with its string. */
+    public static final int AGAIN = 65536;
 
     /** How he holds himself: drawn by {@code SylarRenderer} (arms) and readable by scenes. */
     public enum Pose {
@@ -248,6 +250,15 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         actor=false;entityData.set(FLAGS,512|FIGHTING);entityData.set(CASES,0);entityData.set(PHASE,1);
         setNoGravity(true);getNavigation().stop();getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
     }
+    /** An earlier second of him, in the End: drawn, never fought ({@link #AGAIN}). */
+    public void beginEcho(int phase) {
+        beginInheritance();
+        entityData.set(PHASE, phase); entityData.set(FLAGS, 512 | AGAIN);
+        setInvulnerable(true); setSilent(true); setCustomNameVisible(false); noPhysics = true; setNoAi(true);
+    }
+    public boolean again() { return is(AGAIN); }
+    /** The End's phase, for his body and what of the Dragon shows on it. */
+    public void inheritancePhase(int phase) { entityData.set(PHASE, phase); }
     public void inheritancePose(int phase,Pose pose,boolean casting,boolean dying) {
         entityData.set(PHASE,phase);scenePose(pose);
         entityData.set(FLAGS,512|FIGHTING|(casting?CASTING:0)|(dying?DYING:0)|HOVERING);
@@ -270,12 +281,12 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     public void frozenCityState(int phase, Pose pose, int flags) {
         entityData.set(PHASE, phase); scenePose(pose); entityData.set(FLAGS, FROZEN_CITY | FIGHTING | flags);
     }
-    /** What his body does from this tick, in the frozen city (story/actor/SwordMotion). */
-    void swing(com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing swing, int windup) {
+    /** What his body does from this tick, in the frozen city or the End (story/actor/SwordMotion). */
+    public void swing(com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing swing, int windup) {
         entityData.set(SWING, com.jayptucker.heroesevolved.story.actor.SwordMotion.pack(swing, windup, (swing() >> 16) + 1));
     }
     public int swing() { return entityData.get(SWING); }
-    void stance(float share) { if (Math.abs(share - stance()) > 0.004F || share == 0 || share >= 1) entityData.set(STANCE, share); }
+    public void stance(float share) { if (Math.abs(share - stance()) > 0.004F || share == 0 || share >= 1) entityData.set(STANCE, share); }
     /** How near his guard is to breaking, 0 to 1 (the strip under his bar). */
     public float stance() { return entityData.get(STANCE); }
 
@@ -298,8 +309,8 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     }
     @Override public void tick() {
         super.tick();
-        if (!level().isClientSide || !frozenCity()) return;
-        inCity = new java.lang.ref.WeakReference<>(this);
+        if (!level().isClientSide || !frozenCity() && !(inheritance() && com.jayptucker.heroesevolved.story.actor.SwordMotion.swing(swing()) != com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing.NONE)) return;
+        if (frozenCity()) inCity = new java.lang.ref.WeakReference<>(this);
         // His whole body faces what he fights: a mob's own drags round after its head.
         yBodyRot = yHeadRot;
     }
@@ -544,7 +555,8 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
 
     @Override protected void customServerAiStep() {
         super.customServerAiStep();
-        if(inheritance()){getNavigation().stop();setDeltaMovement(Vec3.ZERO);fallDistance=0;return;}
+        // In the End his fight moves him (endgame/Inheritance); before it and after it he stays where the scenes put him.
+        if(inheritance()){fallDistance=0;if(duel()==null){getNavigation().stop();setDeltaMovement(Vec3.ZERO);}return;}
         if (frozenCity()) { fallDistance = 0; return; }
         if (dueling && level() instanceof ServerLevel duelLevel) { SylarDuel.tick(this, duelLevel); return; }
         // Come for someone's Levels (SylarDrain): the scene walks him, so his actor's stillness doesn't hold him.
@@ -1215,15 +1227,18 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     // ------------------------------------------------------------------
 
     @Override public com.jayptucker.heroesevolved.combat.BossLocks.Lock lock() {
-        return frozenCity() && !level().isClientSide ? FrozenCityFight.lockOn(this) : null;
+        if (level().isClientSide) return null;
+        return inheritance() ? com.jayptucker.heroesevolved.endgame.EndBattle.sylarLock(this) : frozenCity() ? FrozenCityFight.lockOn(this) : null;
     }
     /** The hand-to-hand fight he is in now (combat/duel/Duel), or null. */
     @Override public com.jayptucker.heroesevolved.combat.duel.Duel duel() {
         if (level().isClientSide) return null;
+        if (inheritance()) return com.jayptucker.heroesevolved.endgame.EndBattle.sylarDuel(this);
         return frozenCity() && FrozenCityFight.sylar() == this ? FrozenCityFight.state() : null;
     }
     @Override public Vec3 aimPoint() { return getBoundingBox().getCenter(); }
     @Override public void answered(ServerPlayer player, com.jayptucker.heroesevolved.combat.BossLocks.Key key) {
-        if (frozenCity()) FrozenCityFight.answered(this, player, key);
+        if (inheritance()) com.jayptucker.heroesevolved.endgame.EndBattle.sylarAnswered(this, player, key);
+        else if (frozenCity()) FrozenCityFight.answered(this, player, key);
     }
 }

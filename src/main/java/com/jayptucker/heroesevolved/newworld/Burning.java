@@ -149,8 +149,8 @@ public final class Burning {
         return !ItemStack.matches(was, stack);
     }
 
-    /** Runs down the energy {@code stack} stores, by whatever way in its mod leaves. */
-    private static void discharge(ItemStack stack, double left) {
+    /** Runs down the energy {@code stack} stores to {@code left} of what it can hold, by whatever way in its mod leaves. (Sylar's Siphon asks this too.) */
+    public static void discharge(ItemStack stack, double left) {
         IEnergyStorage energy = stack.getCapability(Capabilities.EnergyStorage.ITEM);
         if (energy == null) return;
         int keep = (int) (energy.getMaxEnergyStored() * left);
