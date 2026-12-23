@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Line;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Who;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
 import com.jayptucker.heroesevolved.endgame.hole.HoleData;
+import com.jayptucker.heroesevolved.endgame.hole.HoleEatGameTests;
 import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
 import com.jayptucker.heroesevolved.endgame.hole.Inrush;
 import com.jayptucker.heroesevolved.network.LastCutPayload;
@@ -48,6 +49,7 @@ import static com.jayptucker.heroesevolved.endgame.EndBattleGameTests.*;
 @GameTestHolder("heroesevolved") @PrefixGameTestTemplate(false)
 public final class ReckoningGameTests {
     private static void tidy(GameTestHelper h) {
+        HoleEatGameTests.spareTheIsland(false);
         clean(h);
         PeterHome.reset(h.getLevel().getServer());
         ClaireStory.reset(h.getLevel().getServer());
@@ -194,6 +196,7 @@ public final class ReckoningGameTests {
     @GameTest(template = "rewind_empty", batch = "endgame_reckoning3", timeoutTicks = 600)
     public static void thePlayersBraceUntilItIsDoneWithThem(GameTestHelper h) {
         tidy(h);
+        HoleEatGameTests.spareTheIsland(true);
         var p = player(h, 16);
         var e = dying(h, p, Cast.CLAIRE);
         MinecraftServer server = h.getLevel().getServer();
