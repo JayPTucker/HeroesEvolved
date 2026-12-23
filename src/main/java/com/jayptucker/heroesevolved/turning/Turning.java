@@ -5,6 +5,9 @@ import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.network.TurningPayload;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
+import com.jayptucker.heroesevolved.reborn.Aftermath;
+import com.jayptucker.heroesevolved.reborn.Beat;
+import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.structure.Finder;
 import net.minecraft.core.BlockPos;
@@ -50,6 +53,8 @@ public final class Turning {
     /** What to do next about the flare, for the Journal's objective ({@code FlareWatch.lead}). */
     public static String lead(MinecraftServer server, ServerPlayer p) {
         TurningData data = TurningData.get(server);
+        // (In the story there is one person who could say, and he has gone to look for his daughter: nobody is sent to ask.)
+        if (!data.plan && Reborn.from(server, Beat.RUN)) return Aftermath.away(server) ? "Guynorman would know what can be done about it, and he isn't home." : "Guynorman would know what can be done about it.";
         if (!data.plan) return "Somebody who knows the sky might see a way out in the Bureau's readings: ask people in any town who would know about it.";
         int left = Masts.NEEDED - data.masts.size();
         if (left > 0) return "Guynorman has a plan: turn " + (left == 1 ? "one more relay station's mast" : left + (data.masts.isEmpty() ? "" : " more") + " relay stations' masts")

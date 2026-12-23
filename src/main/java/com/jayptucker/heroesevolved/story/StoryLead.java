@@ -88,12 +88,12 @@ public final class StoryLead {
     }
 
     /**
-     * The lead of someone who crossed into the new world: the countdown once they know of it, else Volume Two ({@code reborn/Reborn}).
-     * While the countdown waits for the story's next chapter the story comes first, and what they read at Noonday after it.
+     * The lead of someone who crossed into the new world: Volume Two's story first ({@code reborn/Reborn}), and after it the flare once
+     * they know of it, if there is room for both. Where no story runs, the flare alone.
      */
     private static String beyond(ServerPlayer player) {
         String watch = com.jayptucker.heroesevolved.flare.FlareWatch.lead(player);
-        String story = watch == null || com.jayptucker.heroesevolved.flare.FlareWatch.waits(player.server) ? com.jayptucker.heroesevolved.reborn.Reborn.lead(player) : null;
+        String story = watch == null || com.jayptucker.heroesevolved.flare.FlareWatch.waits(player.server) ? com.jayptucker.heroesevolved.reborn.Reborn.lead(player) : com.jayptucker.heroesevolved.reborn.Reborn.story(player);
         return story == null ? watch : watch == null || story.length() + watch.length() > 500 ? story : story + "\n\n" + watch;
     }
 

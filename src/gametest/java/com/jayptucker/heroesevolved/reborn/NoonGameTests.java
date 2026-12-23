@@ -180,7 +180,13 @@ public final class NoonGameTests {
     public static void theDoorOnlyShutsFromTheInside(GameTestHelper h) {
         Story s = new Story(h, Beat.HALL, NewPowers.REDSHIFT, NewPowers.AURORA, NewPowers.SUNBORN, null);
         ServerPlayer runner = s.all.getFirst(), aurora = s.all.get(1);
-        boolean counting = FlareWatch.counting(s.server);
+        // Somebody had the readings already: they know it is coming, and not when.
+        FlareWatch.clear(s.server);
+        FlareWatch.found(aurora);
+        h.assertTrue(FlareWatch.waits(s.server) && !FlareWatch.counting(s.server) && FlareWatch.knows(s.server, aurora.getUUID()), "Readings found before the story gets there start no clock");
+        // One of them isn't in the room, nor online.
+        java.util.UUID away = java.util.UUID.randomUUID();
+        s.data.cast.put(away, "Away");
         int[] seen = new int[3];
         s.play(h, List.of(
                 () -> { s.together(25.5, 17, 37); return s.lily() == 1 && s.lit() == NoonTower.lamps().size(); },
@@ -205,7 +211,12 @@ public final class NoonGameTests {
                     h.assertTrue(seen[0] > 0 && seen[0] < all, "They go out one after another: " + seen[0] + " of " + all);
                     h.assertTrue(s.lit() == 0, "Every lamp in the building is out: " + s.still());
                     h.assertTrue(Reborn.at(s.server, Beat.RUN) && LastRun.running() && s.all.stream().allMatch(p -> s.data.did(Deed.CASE, p.getUUID())), "They can run, and they have all read it");
-                    h.assertTrue(FlareWatch.counting(s.server) == counting, "Reading it starts no clock");
+                    long left = FlareWatch.remaining(s.server);
+                    h.assertTrue(left > FlareWatch.LENGTH - 60_000 && left <= FlareWatch.LENGTH && !FlareWatch.waits(s.server), "They have all read the date, and the clock runs from there: " + left);
+                    for (ServerPlayer p : s.all) h.assertTrue(FlareWatch.knows(s.server, p.getUUID()), "All of them see it");
+                    h.assertTrue(FlareWatch.knows(s.server, away), "and so does the one who fell with them and isn't here");
+                    String lead = com.jayptucker.heroesevolved.story.StoryLead.next(runner);
+                    h.assertTrue(lead.startsWith(Beat.RUN.lead) && lead.contains("real time") && !lead.contains("ask people"), "The Journal says where to run first, and the flare after it: " + lead);
                     return true;
                 },
                 // Up. The dark steps aside for somebody, a lamp bursts, and whoever falls is back at the last stairs they got to.
@@ -252,18 +263,65 @@ public final class NoonGameTests {
                 () -> {
                     h.assertTrue(Reborn.at(s.server, Beat.AFTER) && s.wreckage() == 0 && s.leaf(55) == 12, "There is nothing behind it but sky: " + s.wreckage());
                     for (ServerPlayer p : s.all) h.assertTrue(p.getInventory().countItem(ModItems.LILY_SCARF.get()) == (p == runner ? 1 : 0) && s.data.did(Deed.REACH, p.getUUID()), "Whoever ran is holding her scarf, and it counts for all of them");
-                    h.assertTrue(!LastRun.running() && !Dampening.dampened(aurora) && FlareWatch.counting(s.server) == counting, "It is over, and no clock is running");
+                    h.assertTrue(!LastRun.running() && !Dampening.dampened(aurora) && FlareWatch.counting(s.server), "It is over, and the clock runs on");
                     return true;
                 },
                 () -> s.lit() > NoonTower.lamps().size() / 2,
                 () -> { RebornAdmin.to(s.server, Beat.FAR); s.together(25.5, 17, 37); return true; },
                 () -> s.lily() == 1 && s.leaf(52) == 12 && s.leaf(55) == 0 && s.shut() == 12,
-                () -> { h.assertTrue(s.wreckage() > 20 && s.lit() == NoonTower.lamps().size(), "The console puts all of it back: " + s.lit()); return true; },
+                () -> { h.assertTrue(s.wreckage() > 20 && s.lit() == NoonTower.lamps().size() && !FlareWatch.revealed(s.server), "The console puts all of it back, the clock too: " + s.lit()); return true; },
                 // So does starting the whole chapter over, from the end of it.
                 () -> { RebornAdmin.to(s.server, Beat.AFTER); return true; },
                 () -> s.wreckage() == 0 && s.leaf(55) == 12,
                 () -> { RebornAdmin.start(s.server, null, 2); h.assertTrue(Reborn.at(s.server, Beat.TOWN), "It starts over: " + Reborn.beat(s.server)); s.together(25.5, 17, 37); return true; },
                 () -> s.wreckage() > 20 && s.leaf(52) == 12 && s.leaf(55) == 0 && s.lit() == NoonTower.lamps().size()));
+    }
+
+    /** A world shut in the middle of either film: what was half done is put back, and past the door's shutting all of it has happened. */
+    @GameTest(template = "rewind_empty", batch = "reborn.noon.shut", timeoutTicks = 24000)
+    public static void aWorldShutInTheMiddleOfIt(GameTestHelper h) {
+        Story s = new Story(h, Beat.HALL, NewPowers.REDSHIFT, NewPowers.AURORA, NewPowers.SUNBORN);
+        var event = new net.neoforged.neoforge.event.server.ServerStoppingEvent(s.server);
+        Runnable up = () -> { for (int i = 0; i < s.all.size(); i++) s.put(i, s.at(mark(i, false, 0))); IronDoor.play(s.world, s.site, s.all, false); };
+        s.play(h, List.of(
+                () -> { s.together(25.5, 17, 37); return s.lily() == 1; },
+                () -> { for (int i = 0; i < s.all.size(); i++) s.put(i, s.at(hallMark(i))); return DeepHall.ticks() > (DARK + OUT_BY) / 2; },
+                () -> {
+                    int lit = s.lit(), all = NoonTower.lamps().size();
+                    h.assertTrue(lit > 0 && lit < all && s.data.flag(NoonTower.DARK), "Half of them are out, and that is remembered: " + lit);
+                    DeepHall.stop();
+                    s.data.beat = Beat.NOONDAY;
+                    s.together(25.5, 17, 37);
+                    NoonTower.keep(s.world, s.site);
+                    h.assertTrue(s.lit() == all, "They are lit again: " + s.unlit());
+                    s.data.beat = Beat.RUN;
+                    return true;
+                },
+                () -> s.lily() == 1,
+                () -> { up.run(); return true; },
+                () -> IronDoor.ticks() > OPENS + 2,
+                () -> {
+                    IronDoor.stopping(event);
+                    h.assertTrue(!IronDoor.playing() && s.leaf(52) == 12 && s.leaf(55) == 0 && Reborn.at(s.server, Beat.RUN), "Before the door shuts none of it has happened: " + s.leaf(52) + "/" + s.leaf(55) + " " + Reborn.beat(s.server));
+                    var pod = s.world.getBlockState(s.site.cell(POD.getX(), POD.getY(), POD.getZ()));
+                    h.assertTrue(!pod.getValue(com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock.OPEN) && !s.data.flag(NoonTower.WRECKED), "and she is behind her glass: " + pod);
+                    return true;
+                },
+                () -> s.lily() == 1,
+                () -> { up.run(); return true; },
+                () -> IronDoor.ticks() > WHITE + 2,
+                () -> {
+                    h.assertTrue(s.data.flag(NoonTower.WRECKED) && s.wreckage() == 0, "The tower is known for a wreck as soon as it is one: " + s.wreckage());
+                    IronDoor.stopping(event);
+                    h.assertTrue(!IronDoor.playing() && Reborn.at(s.server, Beat.AFTER) && s.leaf(55) == 12 && s.lily() == 0, "Past the door's shutting it has all happened: " + Reborn.beat(s.server) + ", " + s.lily());
+                    h.assertTrue(s.all.stream().mapToInt(p -> p.getInventory().countItem(ModItems.LILY_SCARF.get())).sum() == 1 && s.all.stream().allMatch(p -> s.data.did(Deed.REACH, p.getUUID())), "Somebody holds her scarf, and it counts for all of them");
+                    // Nobody was there to hold it: it is the first of them back.
+                    s.all.forEach(p -> p.getInventory().clearContent());
+                    s.data.flag(IronDoor.SCARF, true);
+                    return true;
+                },
+                () -> s.all.stream().mapToInt(p -> p.getInventory().countItem(ModItems.LILY_SCARF.get())).sum() == 1,
+                () -> { h.assertTrue(!s.data.flag(IronDoor.SCARF), "Once"); return true; }));
     }
 
     /** With both films switched off: in at the hall and it is dark, up at the door and it is shut, and nobody is left out of it. */
@@ -496,6 +554,9 @@ public final class NoonGameTests {
             if (closed) return;
             closed = true;
             after.run();
+            // (The date read in the hall starts the whole world's countdown.)
+            data.flag(DeepHall.CLOCK, false);
+            FlareWatch.clear(server);
             NoonTower.to(server, Beat.TOWN);
             for (EndbornEntity e : world.getEntitiesOfClass(EndbornEntity.class, NoonTower.box(site).inflate(6))) e.discard();
             for (StoryActorEntity a : world.getEntitiesOfClass(StoryActorEntity.class, NoonTower.box(site).inflate(6))) a.discard();

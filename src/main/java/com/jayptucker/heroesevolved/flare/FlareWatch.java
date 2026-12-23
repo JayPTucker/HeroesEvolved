@@ -47,8 +47,9 @@ import java.util.function.LongSupplier;
  * {@link #sky}: its signs from the first landfall, its stages over the two and a half weeks, its heat on its last real day, then the
  * hit, which gets worse for three of the world's days, counted only while someone is in the new world. {@link #turned}
  * ends it for good, before or after the hit ({@code turning/}).
- * <p><b>Where Volume Two's story runs, the clock waits for its second chapter</b> ({@link #waits}; docs/volume-two-chapter-one.md):
- * the readings are out and everybody knows it is coming, and nobody can put a day to it. The console can start it.
+ * <p><b>Where Volume Two's story runs, they find the date together</b> (the user, December 23, 2026: "The flare countdown should
+ * start when everyone finds the information inside the base"): the clock starts in Noonday's locked room ({@code reborn/DeepHall}), and
+ * readings somebody got hold of before that start nothing ({@link #waits}).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class FlareWatch extends SavedData {
@@ -89,8 +90,10 @@ public final class FlareWatch extends SavedData {
     public static boolean revealed(@Nullable MinecraftServer server) { return server != null && (get(server).arrives > 0 || get(server).out); }
     /** Whether the countdown runs. */
     public static boolean counting(@Nullable MinecraftServer server) { return server != null && get(server).arrives > 0; }
-    /** Whether finding the readings starts no countdown here: the story has a chapter to go before it does. */
-    public static boolean waits(MinecraftServer server) { return get(server).arrives == 0 && com.jayptucker.heroesevolved.reborn.Reborn.on(server); }
+    /** Whether finding the readings starts no countdown here: the story hasn't brought them all to the page with the date on it yet. */
+    public static boolean waits(MinecraftServer server) {
+        return get(server).arrives == 0 && com.jayptucker.heroesevolved.reborn.Reborn.on(server) && com.jayptucker.heroesevolved.reborn.Reborn.beat(server).before(com.jayptucker.heroesevolved.reborn.Beat.RUN);
+    }
     /** Milliseconds until it hits (0 once it has), or -1 before the countdown began. */
     public static long remaining(MinecraftServer server) { long at = get(server).arrives; return at == 0 ? -1 : Math.max(0, at - clock.getAsLong()); }
     /** Whether it has been turned aside for good. */
@@ -137,27 +140,36 @@ public final class FlareWatch extends SavedData {
      * {@code p} has the readings: the countdown starts if it hadn't (unless it {@link #waits}), and they and their team see it
      * from now on. Once it has been turned aside they are only old papers: nobody is told a flare is coming.
      */
-    public static void found(ServerPlayer p) {
-        MinecraftServer server = p.getServer();
-        if (server == null || turned(server)) return;
+    public static void found(ServerPlayer p) { if (p.getServer() != null) found(p.getServer(), List.of(p), Set.of(), true); }
+
+    /**
+     * The same for everyone who is {@code there} as the page is read, and for {@code others}, who are told of it wherever they are. Not
+     * {@code aloud}, there is only the line in the chat and the small clock: something else has their eyes, and {@link #announce} waits till it is over.
+     */
+    public static void found(MinecraftServer server, List<ServerPlayer> there, java.util.Collection<UUID> others, boolean aloud) {
+        if (turned(server)) return;
         FlareWatch watch = get(server);
         boolean first = watch.arrives == 0 && !waits(server);
-        if (!first && watch.knows.contains(p.getUUID())) return;
+        if (!first && watch.knows.containsAll(others) && there.stream().allMatch(p -> watch.knows.contains(p.getUUID()))) return;
         watch.out = true;
         if (first) {
             watch.arrives = clock.getAsLong() + LENGTH;
             HeroesEvolved.LOGGER.info("The new world's flare countdown has begun: it hits at {}", java.time.Instant.ofEpochMilli(watch.arrives));
         }
         Set<UUID> told = new LinkedHashSet<>();
-        told.add(p.getUUID());
-        TeamData.Team team = HeroTeams.teamOf(server, p.getUUID());
-        if (team != null) told.addAll(team.members().keySet());
-        told.removeAll(watch.knows);
+        for (ServerPlayer p : there) told.add(p.getUUID());
+        for (ServerPlayer p : there) {
+            TeamData.Team team = HeroTeams.teamOf(server, p.getUUID());
+            if (team != null) told.addAll(team.members().keySet());
+        }
+        told.addAll(others);
+        // (Whoever had read them before there was a day to count to hears of it now.)
+        if (first) told.addAll(watch.knows); else told.removeAll(watch.knows);
         watch.knows.addAll(told);
         watch.setDirty();
         for (UUID id : told) {
-            ServerPlayer x = id.equals(p.getUUID()) ? p : server.getPlayerList().getPlayer(id);
-            if (x != null) tell(x, p);
+            ServerPlayer here = there.stream().filter(p -> p.getUUID().equals(id)).findFirst().orElse(null), x = here != null ? here : server.getPlayerList().getPlayer(id);
+            if (x != null) tell(x, here != null || there.isEmpty() ? x : there.getFirst(), aloud);
         }
         for (ServerPlayer x : server.getPlayerList().getPlayers()) if (!told.contains(x.getUUID())) send(x, false);
     }
@@ -170,7 +182,21 @@ public final class FlareWatch extends SavedData {
         return hours >= 48 ? Component.translatable(key + "days", hours / 24) : Component.translatable(key + "hours", Math.max(2, hours));
     }
 
-    private static void tell(ServerPlayer p, ServerPlayer finder) {
+    /** The day, across the screen of everyone who knows. */
+    public static void announce(MinecraftServer server) {
+        if (!counting(server) || turned(server) || remaining(server) == 0) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) if (knows(server, p.getUUID())) announce(p);
+    }
+    private static void announce(ServerPlayer p) {
+        p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 90, 30));
+        p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("story.heroesevolved.flare_watch.subtitle", when(remaining(p.server))).withStyle(ChatFormatting.GOLD)));
+        p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("story.heroesevolved.flare_watch.title").withStyle(ChatFormatting.WHITE)));
+        p.playNotifySound(SoundEvents.BEACON_POWER_SELECT, SoundSource.AMBIENT, 1, .5F);
+        p.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 1, .7F);
+        send(p, true);
+    }
+
+    private static void tell(ServerPlayer p, ServerPlayer finder, boolean aloud) {
         if (!counting(p.server)) {
             p.sendSystemMessage(Component.translatable("story.heroesevolved.flare_watch.known").withStyle(ChatFormatting.GOLD));
             return;
@@ -182,14 +208,9 @@ public final class FlareWatch extends SavedData {
             return;
         }
         Component when = when(left);
-        p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 90, 30));
-        p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("story.heroesevolved.flare_watch.subtitle", when).withStyle(ChatFormatting.GOLD)));
-        p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("story.heroesevolved.flare_watch.title").withStyle(ChatFormatting.WHITE)));
         p.sendSystemMessage((p == finder ? Component.translatable("story.heroesevolved.flare_watch.found", when)
                 : Component.translatable("story.heroesevolved.flare_watch.team", finder.getDisplayName(), when)).withStyle(ChatFormatting.GOLD));
-        p.playNotifySound(SoundEvents.BEACON_POWER_SELECT, SoundSource.AMBIENT, 1, .5F);
-        p.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 1, .7F);
-        send(p, true);
+        if (aloud) announce(p); else send(p, false);
     }
 
     // ------------------------------------------------------------------
@@ -264,7 +285,7 @@ public final class FlareWatch extends SavedData {
     public static String status(MinecraftServer server) {
         long left = remaining(server);
         if (turned(server)) return "The flare was turned aside on day " + (get(server).turned + 1) + ". The sun is quiet.";
-        if (left < 0 && revealed(server)) return "The readings are out (" + get(server).knows.size() + " player(s) know), and the countdown waits for the story's second chapter. Start the countdown, or Hits in a day, starts it now.";
+        if (left < 0 && revealed(server)) return "The readings are out (" + get(server).knows.size() + " player(s) know), and the countdown starts once they have all read the date in Noonday's locked room. Start the countdown, or Hits in a day, starts it now.";
         if (left < 0) return "Nobody has found the readings: no countdown, and nobody in the new world says a flare is coming. The signs show (auroras, static, the scar, lamps that falter).";
         if (left == 0) return String.format(java.util.Locale.ROOT, "The flare has hit: %.1f of the world's days ago (counted while someone is in the new world), the land %d%% gone. %d player(s) know.",
                 get(server).after / 24000.0, Math.round(100 * sky(server).swelter()), get(server).knows.size());

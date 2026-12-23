@@ -205,7 +205,12 @@ public final class Tour {
         MinecraftServer server = world.getServer();
         her.face(with.getFirst().position());
         if (stop == Stop.SHOP) {
-            if (OldPeter.here(server)) { set(server, Doing.TALKING); PeterScene.begin(world); return; }
+            if (OldPeter.here(server)) {
+                set(server, Doing.TALKING);
+                PeterScene.begin(world);
+                // (It can't where there is no shop of his to stand in: then it is a shop like the others, and they go on.)
+                if (PeterScene.playing()) return;
+            }
             Shouts.talk(world, her, "That's the general store. String, buckets. There used to be an old man had it.", 100);
             done(server, stop);
             return;
@@ -217,7 +222,7 @@ public final class Tour {
         Dialogue.Talk talk = Dialogue.group(lead, round, her, her.speakerName(), her.voice(), script(stop, her, round), null);
         ended(server, talk, () -> {
             her.pose(Pose.IDLE);
-            if (talk.abandoned()) { set(server, Doing.WALKING); return; }   // she says it again to whoever is still there
+            if (talk.broken()) { set(server, Doing.WALKING); return; }   // she says it again to whoever is still there
             ask(world, her, stop, () -> done(server, stop));
         });
     }
@@ -232,6 +237,11 @@ public final class Tour {
     }
 
     static void forget(Dialogue.Talk talk) { AFTER.remove(talk); }
+    /**
+     * The console tells the story something else: whatever one of its scenes is saying is broken off, and nothing comes of it.
+     * (Each scene still puts back what it has moved.)
+     */
+    static void hush() { for (Dialogue.Talk t : List.copyOf(AFTER.keySet())) { AFTER.remove(t); Dialogue.end(t); } }
     /** Nobody is walking any more: she goes home, until somebody asks her for the rest. */
     static void rest(MinecraftServer server) { set(server, Doing.NOTHING); }
 
@@ -360,7 +370,7 @@ public final class Tour {
         Stop now = next(server);
         if (now == null) return "The tour is over.";
         if (PeterScene.playing()) return PeterScene.skip(server);
-        for (Dialogue.Talk t : List.copyOf(AFTER.keySet())) { AFTER.remove(t); Dialogue.end(t); }
+        hush();
         done(server, now);
         ServerLevel world = NewWorld.world(server);
         TownPlan plan = FirstTown.plan(world);

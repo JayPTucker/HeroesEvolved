@@ -138,8 +138,13 @@ public final class RebornAdmin {
 
     /** Straight to {@code beat}, wherever the story is. */
     static String to(MinecraftServer server, Beat beat) {
-        // What the girders did to the street goes with it, on and back.
-        Girders.over();
+        // Whatever is being said or played is broken off first: finished later, it would move the story on from where this puts it.
+        Tour.hush();
+        Gathering.stop();
+        KitchenTable.stop();
+        PeterScene.stop();
+        if (Tour.going()) Tour.rest(server);
+        Girders.stop();
         Leaving.stop();
         BarnNight.stop();
         TrackerScene.stop();
@@ -153,8 +158,11 @@ public final class RebornAdmin {
         if (beat.before(Beat.AFTER)) RebornData.get(server).flag(Aftermath.TOLD, false);
         // And he hasn't called about the tracker moving, nor marked Noonday for them.
         if (beat.before(Beat.NOONDAY)) { RebornData.get(server).flag(RadioCalls.MOVED, false); RebornData.get(server).flag(com.jayptucker.heroesevolved.turning.Neighbour.MARKED, false); }
+        // Lily hasn't shown them anything yet.
+        if (!beat.from(Beat.GIRDERS)) RebornData.get(server).stop = 0;
         ServerLevel world = NewWorld.world(server);
         if (world != null) {
+            // What the girders did to the street goes with it, on and back.
             PictureHouse.fall(world, beat.from(Beat.GIRDERS));
             if (beat.before(Beat.TRACKER)) TrackerScene.undo(world);
         }
@@ -162,6 +170,8 @@ public final class RebornAdmin {
         if (beat.before(Beat.GIRDERS)) { RebornData.get(server).fell = -1; }
         else Girders.fell(server, beat.before(Beat.SHOP) ? 0 : beat.before(Beat.CALL) ? RadioCalls.OPENS : RadioCalls.CALLS);
         Reborn.set(server, beat);
+        // The date in Noonday's locked room: the flare's countdown runs from there on, and not before.
+        DeepHall.clock(server, List.of());
         return "The story is at \"" + beat.says + "\" (" + beat.id() + ")." + (Beat.BUILT.before(beat) ? " That part isn't built yet, so the Journal goes on without it." : "");
     }
 

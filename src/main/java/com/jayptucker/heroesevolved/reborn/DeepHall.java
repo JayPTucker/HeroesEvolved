@@ -257,6 +257,8 @@ public final class DeepHall {
     /** Every lamp goes, one after another toward where it stood, and with the last of them all the others in the place. */
     private static void lamps(Scene s, int t) {
         if (t < DARK || t > OUT_BY) return;
+        // (Remembered from the first of them: broken off half way, they are lit again by NoonTower.keep.)
+        if (t == DARK && !s.show) RebornData.get(s.world.getServer()).flag(NoonTower.DARK, true);
         int due = Math.round(s.lamps.size() * (float) (t - DARK) / (OUT_BY - DARK));
         boolean any = false;
         for (; s.out < due; s.out++) any |= NoonTower.douse(s.brush, s.lamps.get(s.out));
@@ -293,10 +295,25 @@ public final class DeepHall {
         NoonTower.dark(s.brush, true);
         Reborn.go(server, Beat.RUN);
         Reborn.credit(server, Deed.CASE);
-        // They have all seen the page it was open at.
-        for (ServerPlayer p : Gathering.round(s.world, TowerGeometry.at(s.site, HALL), REACH + 6)) FlareWatch.found(p);
+        // They have all seen the page it was open at, and the day on it.
+        clock(server, Gathering.round(s.world, TowerGeometry.at(s.site, HALL), REACH + 6));
         LastRun.begin(s.world, s.site);
         NoonTower.tell(s.world, s.site);
+    }
+
+    /** The flag of {@link RebornData}: the flare's countdown was begun by the story, in here. */
+    static final String CLOCK = "noonday:clock";
+    /** The flare's countdown is as the story has it: begun once they have read the date, for everyone who fell; and before that, if it was the story that began it, forgotten. */
+    static void clock(MinecraftServer server, List<ServerPlayer> there) {
+        RebornData d = RebornData.get(server);
+        if (Reborn.from(server, Beat.RUN)) {
+            if (!FlareWatch.counting(server) && !FlareWatch.turned(server)) d.flag(CLOCK, true);
+            // (On the run nothing is written across the screen: IronDoor does that once it is over.)
+            FlareWatch.found(server, there, Reborn.cast(server).keySet(), !Reborn.at(server, Beat.RUN));
+        } else if (d.flag(CLOCK)) {
+            d.flag(CLOCK, false);
+            FlareWatch.clear(server);
+        }
     }
 
     // ------------------------------------------------------------------ the console

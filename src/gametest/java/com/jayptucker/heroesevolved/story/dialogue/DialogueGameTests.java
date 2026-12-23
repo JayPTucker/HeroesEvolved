@@ -238,7 +238,7 @@ public final class DialogueGameTests {
                     });
             Dialogue.advance(a);
             h.assertTrue(Dialogue.quit(a), "Ana, leading, leaves");
-            h.assertTrue(talk.over() && talk.abandoned(), "It's over, walked out on");
+            h.assertTrue(talk.over() && talk.abandoned() && talk.broken(), "It's over, walked out on");
             for (ServerPlayer p : all) h.assertTrue(Dialogue.of(p) == null, p.getGameProfile().getName() + "'s box shuts too");
             h.assertTrue(Dialogue.with(s) == null, "The speaker is free to talk again");
             h.assertTrue(ended.get() == 1 && again.get() == 1 && !started[0], "Its end ran, then the story put it back");
@@ -300,6 +300,7 @@ public final class DialogueGameTests {
         });
         h.runAfterDelay(3, () -> guarded(h, s, all, () -> {
             h.assertTrue(talk[0].over() && !talk[0].abandoned() && again.get() == 0, "The scene ended it: nobody walked out");
+            h.assertTrue(talk[0].broken(), "but nobody heard the end of it either");
             h.assertTrue(!a.heardAny() && !b.heardAny(), "...and nothing is said in chat: " + a.said() + " " + b.said());
         }));
         h.runAfterDelay(4, () -> {
@@ -320,10 +321,45 @@ public final class DialogueGameTests {
             h.assertTrue(talk.player == a && Dialogue.advance(a), "Alone, you lead it");
             Dialogue.quit(a);
             h.assertTrue(talk.over() && !talk.abandoned() && ended.get() == 1 && again.get() == 0, "Escape ends it, as it always has");
+            h.assertTrue(!talk.broken(), "and that is their own choice: they have had it");
             h.assertTrue(!a.heardAny(), "...without a word in chat");
         });
         cleanup(h, s, all);
         h.succeed();
+    }
+
+    /** Alone, a conversation that something else ended was never heard to its end: a game that dropped, a death, a speaker gone, another voice. */
+    @GameTest(template = "rewind_empty", batch = "dialogue.lead", timeoutTicks = 60)
+    public static void aloneLosingItIsNotHavingHeardIt(GameTestHelper h) {
+        Entity s = speaker(h), other = speaker(h);
+        Listener a = player(h, 0, "Ana");
+        ServerPlayer[] all = {a};
+        Dialogue.Talk[] talk = new Dialogue.Talk[1];
+        guarded(h, s, all, () -> {
+            Dialogue.Talk out = Dialogue.start(a, s, Component.literal("Speaker"), 0, script(), null);
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(a));
+            h.assertTrue(out.over() && out.broken() && !out.abandoned(), "Logged out in the middle of it");
+            Dialogue.Talk first = Dialogue.start(a, s, Component.literal("Speaker"), 0, script(), null);
+            talk[0] = Dialogue.start(a, other, Component.literal("Other"), 0, script(), null);
+            h.assertTrue(first.over() && first.broken() && !talk[0].over(), "Somebody else began talking to them");
+            other.discard();
+        });
+        h.runAfterDelay(3, () -> guarded(h, s, all, () -> {
+            h.assertTrue(talk[0].over() && talk[0].broken(), "Whoever was speaking is gone");
+            talk[0] = Dialogue.start(a, s, Component.literal("Speaker"), 0, script(), null);
+            a.setHealth(0);
+        }));
+        h.runAfterDelay(6, () -> guarded(h, s, all, () -> {
+            h.assertTrue(talk[0].over() && talk[0].broken() && !talk[0].abandoned(), "They died");
+            a.setHealth(20);
+            Dialogue.Talk whole = Dialogue.start(a, s, Component.literal("Speaker"), 0, new Dialogue.Script().say("One."), null);
+            Dialogue.advance(a);
+            h.assertTrue(whole.over() && !whole.broken(), "Heard to its end, it is heard");
+        }));
+        h.runAfterDelay(7, () -> {
+            cleanup(h, s, all);
+            h.succeed();
+        });
     }
 
     /** A line, then a vote of two replies for {@code ticks}, each with its own answer. */

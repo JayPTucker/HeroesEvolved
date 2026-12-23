@@ -229,6 +229,29 @@ public final class RebornSceneGameTests {
         }).thenSucceed();
     }
 
+    /** Somebody sitting on the bench can be talked to: they have sat down, nobody has carried them off. */
+    @GameTest(template = "rewind_empty", batch = "reborn.scenes.bench", timeoutTicks = 100)
+    public static void aBenchIsNoWayOutOfAConversation(GameTestHelper h) {
+        BlockPos at = h.absolutePos(new BlockPos(3, 2, 3));
+        h.getLevel().setBlockAndUpdate(at, Blocks.SPRUCE_STAIRS.defaultBlockState());
+        StoryActorEntity peter = actor(h, Role.PETER_OLD, 5);
+        // (A real one: a FakePlayer refuses to ride anything.)
+        ServerPlayer p = com.jayptucker.heroesevolved.entity.EntityCarryGameTests.player(h, Vec3.atBottomCenterOf(at.above()));
+        h.assertTrue(Prop.sit(h.getLevel(), p, at, 0) && p.getVehicle() instanceof Prop.Seat, "They sit down");
+        com.jayptucker.heroesevolved.story.dialogue.Dialogue.Talk talk = com.jayptucker.heroesevolved.story.dialogue.Dialogue.start(p, peter, peter.speakerName(), peter.voice(),
+                new com.jayptucker.heroesevolved.story.dialogue.Dialogue.Script().say("One.").say("Two."), null);
+        h.runAfterDelay(6, () -> {
+            boolean over = talk.over();
+            com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p);
+            p.stopRiding();
+            p.discard();
+            peter.discard();
+            EndBattleGameTests.clean(h);
+            h.assertTrue(!over, "and he goes on talking to them");
+            h.succeed();
+        });
+    }
+
     /** One to a step of the bench, no one twice, and nothing left behind by whoever gets up. */
     @GameTest(template = "rewind_empty", batch = "reborn.scenes.bench", timeoutTicks = 100)
     public static void theBenchSeatsOneToAStep(GameTestHelper h) {

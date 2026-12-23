@@ -68,7 +68,7 @@ public final class RebornData extends SavedData {
      * What stands changed in the world, said by whoever changed it: each of them looks at its own and puts it back when the
      * story is before it. Forgotten, the tower would stay a wreck and Guynorman's dome dark.
      */
-    private static final Set<String> STANDING = Set.of(NoonTower.HEADED, NoonTower.WRECKED, NoonTower.DARK, Aftermath.NOTED, Aftermath.DARK);
+    private static final Set<String> STANDING = Set.of(NoonTower.HEADED, NoonTower.WRECKED, NoonTower.DARK, Aftermath.NOTED, Aftermath.DARK, DeepHall.CLOCK);
 
     /**
      * As if the chapter hadn't begun: nobody met, nothing done. Who has been paid for what stays, or starting over would pay twice;

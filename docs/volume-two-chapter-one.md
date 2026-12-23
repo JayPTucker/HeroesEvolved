@@ -32,7 +32,7 @@ Chapter One's are built as they stand here (which steps, and when: [the build or
 | What if someone can't play any more? | You change it in the **admin menu,** the same as powers |
 | Where do Guynorman's powers come from? | **The piece of the sword** he got out of the Space-Time player |
 | How far do we build now? | **To the Chapter Two title, and stop there** |
-| Does the flare's clock wait while we stop there? | **Yes,** and Guynorman is away until Chapter Two is made |
+| When does the flare's countdown start? | **When everyone finds the date at Noonday,** in the locked room at the bottom (changed December 23; before, it waited for Chapter Two). Guynorman is away until Chapter Two is made |
 | When do your powers come back? | **After you've met Peter,** because you tell him you have none. Redshift is the first |
 | Who are the Endborn? | The black hole and the Eclipse's energy **blended the End's endermen with the people Sylar had absorbed** |
 | What do they want? | **The flare to land and wipe out the human race.** They have the technology to survive it |
@@ -724,9 +724,9 @@ was struck. The Endborn have bolted Lily's pod against it and opened the mirror 
 **And there it stops** (decided), until Chapter Two is made. **New,** so that nothing feels broken while it waits:
 
 - You can move again, and one of you is still holding her scarf. It's the thing you will give him.
-- **The flare's clock doesn't start yet.** The papers and the Journal say it's coming and that there's time, without a number of days. The
-  countdown begins with Chapter Two, or nobody could finish in time. The admin
-  menu can still start it, to test what is built.
+- **The flare's countdown is running** (decided, December 23): it started in the locked room, when you all read the date. Everyone who fell together sees
+  it. Two and a half weeks of real time, whether or not anyone is playing. How to stop it is Guynorman's to work out, and he isn't in, so until
+  Chapter Two is made only the admin menu can move the day or stop the clock.
 - **Guynorman isn't in.** The dome is dark and there's a note on the door: *"Gone to look for her. Back for supper."* His radio only hisses.
 - **Peter is in,** and he's the one you tell. *"He went out after her. I couldn't stop him. ...Come on. Sit down. Tell me."* And
   when you have: *"I said I'd take care of her."*
@@ -1223,8 +1223,8 @@ for the run, and for the door and the title after it.
   out what is left from that; don't count it in ticks. `LENGTH` becomes seventeen and a half days.
 - **The last push** is `NoonFight.used` and `startPush`: any power fills either ring today, theirs three times over. Keep that for everyone
   else, and add the joined beam as the end of it. `docs/the-director.md` says no group needs the pair; change it in the same step.
-- **The date:** `FlareWatch.found` starts the countdown when the readings are held (`StoryDiscoveries`). Here the
-  readings are held without starting it: the clock waits for Chapter Two, or for the admin menu. Nobody may get at the readings before the
+- **The date:** `FlareWatch.found` starts the countdown when the readings are held (`StoryDiscoveries`). In the story it starts as
+  the scene in the hall ends, for everyone in the cast (`DeepHall.clock`). Nobody may get at the readings before the
   scene in the hall: lock its door, and the chest as well if the walls can be dug.
 - **The tour** needs a story actor who walks a route through a town that differs in every world: `TownPlan` knows each lot and
   `TownLanes` the streets. Leave out any stop the town hasn't got.

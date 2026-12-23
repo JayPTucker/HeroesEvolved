@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.cutscene.Cutscene;
@@ -43,6 +44,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -301,7 +303,8 @@ public final class IronDoor {
         if (t == CURTAINS + 4) s.sound(FIELD, ModSounds.REBORN_HUM.get(), 1.6F, .8F);
         if (t == BLUE) s.sound(FIELD, ModSounds.REBORN_BEAM.get(), 1.4F, 1.1F);
         // White, and no sound at all; and then all of it.
-        if (t == WHITE + 2) { s.gone = true; s.brush.wrecked(true); s.brush.leaf(NoonTower.Leaf.SHUT); }
+        // (Remembered as it is done: a world that stops in the middle of this has its tower put back by NoonTower.keep.)
+        if (t == WHITE + 2) { s.gone = true; if (!s.show) RebornData.get(s.world.getServer()).flag(NoonTower.WRECKED, true); s.brush.wrecked(true); s.brush.leaf(NoonTower.Leaf.SHUT); }
         if (t == GONE) {
             s.sound(BLAST, ModSounds.NUCLEAR_BLAST.get(), 5, .9F);
             shake(s, 3, 90);
@@ -335,9 +338,7 @@ public final class IronDoor {
         MinecraftServer server = s.world.getServer();
         // Everybody left before it shut: none of it has happened, and she is behind the glass.
         if (!s.shut && s.t >= 0 && s.t < SHUT && s.watching.isEmpty() && s.parts.values().stream().allMatch(p -> p.hasDisconnected() || !p.isAlive() || p.level() != s.world)) {
-            s.lily.discard();
-            s.brush.leaf(NoonTower.Leaf.OPEN);
-            s.brush.pod(true, false, Condition.FROSTED);
+            none(s);
             return;
         }
         s.lily.discard();
@@ -349,10 +350,40 @@ public final class IronDoor {
         LastRun.over();
         Meridian.standDown(server);
         ServerPlayer holds = s.runner.hasDisconnected() ? s.parts.values().stream().filter(p -> !p.hasDisconnected()).findFirst().orElse(null) : s.runner;
-        if (holds != null) scarf(holds);
+        if (holds != null) scarf(holds); else RebornData.get(server).flag(SCARF, true);
         for (ServerPlayer p : s.parts.values()) if (!p.hasDisconnected()) p.sendSystemMessage(Component.translatable("reborn.heroesevolved.noonday.after", (holds == null ? p : holds).getDisplayName()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         NoonTower.tell(s.world, s.site);
+        says = server.getTickCount() + BREATH;
     }
+    /** How long after the title they are left alone with it, and the tick the day of the flare is said across their screens, or -1. */
+    private static final int BREATH = 100;
+    private static int says = -1;
+
+    /** None of it has happened: the door stands open, and she is behind the glass. */
+    private static void none(Scene s) {
+        s.lily.discard();
+        s.brush.leaf(NoonTower.Leaf.OPEN);
+        s.brush.gauges(false);
+        s.brush.pod(true, false, Condition.FROSTED);
+    }
+
+    /** The flag of {@link RebornData}: nobody was left to hold her scarf when it was over. */
+    static final String SCARF = "noonday:scarf";
+    /** The first of them to come back has it. */
+    private static void owed(MinecraftServer server) {
+        RebornData d = RebornData.get(server);
+        if (!d.flag(SCARF)) return;
+        if (!Reborn.from(server, Beat.AFTER)) { d.flag(SCARF, false); return; }
+        for (java.util.UUID id : Reborn.cast(server).keySet()) {
+            ServerPlayer p = com.jayptucker.heroesevolved.worldwalking.Bearer.online(server, id);
+            if (p == null || !p.isAlive() || p.isSpectator()) continue;
+            d.flag(SCARF, false);
+            scarf(p);
+            p.sendSystemMessage(Component.translatable("reborn.heroesevolved.noonday.after", p.getDisplayName()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            return;
+        }
+    }
+
     /** Lily's scarf is in {@code p}'s things, in hand if there is nothing in it. */
     static void scarf(ServerPlayer p) {
         ItemStack scarf = new ItemStack(ModItems.LILY_SCARF.get());
@@ -361,7 +392,11 @@ public final class IronDoor {
     }
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post event) { if (scene != null && !scene.show && step(scene)) played(scene); }
+    public static void tick(ServerTickEvent.Post event) {
+        if (says >= 0 && event.getServer().getTickCount() >= says) { says = -1; FlareWatch.announce(event.getServer()); }
+        if (scene != null) { if (!scene.show && step(scene)) played(scene); }
+        else if (event.getServer().getTickCount() % 20 == 17) owed(event.getServer());
+    }
 
     // ------------------------------------------------------------------ the console
 
@@ -380,8 +415,8 @@ public final class IronDoor {
         if (s.scarf != null) s.scarf.discard();
         FirstRun.stop(s.runner);
         for (ServerPlayer p : s.parts.values()) if (!p.hasDisconnected()) { PowerCombos.still(p); ArmPosePayload.clear(p); }
-        s.lily.discard();
-        if (s.gone) RebornData.get(s.world.getServer()).flag(NoonTower.WRECKED, true);
+        // (Gone already, the tower is put back by NoonTower.keep, which knows it for a wreck.)
+        if (s.gone) s.lily.discard(); else none(s);
     }
 
     /** The film for one player: on nobody else's screen does the tower go. */
@@ -421,5 +456,11 @@ public final class IronDoor {
         if (scene != null && event.getEntity() instanceof ServerPlayer p && watching(p) && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
     }
 
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { scene = null; }
+    /** The world is about to be saved for the last time: the door has shut, and all of it has happened, or none of it has. */
+    @SubscribeEvent
+    public static void stopping(ServerStoppingEvent event) {
+        if (scene == null || scene.show) return;
+        if (scene.shut) played(scene); else stop();
+    }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { scene = null; says = -1; }
 }

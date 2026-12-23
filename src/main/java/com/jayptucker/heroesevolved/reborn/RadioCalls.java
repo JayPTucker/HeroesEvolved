@@ -87,6 +87,12 @@ public final class RadioCalls {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % 40 == 11 && Reborn.running(server)) look(server);
     }
+    /** Whether they have been. (A world shut in the middle of that night never saw the end of it: the morning after, it is behind them all the same.) */
+    private static boolean visited(MinecraftServer server) {
+        ServerLevel world = NewWorld.world(server);
+        return RebornData.get(server).flag(Reborn.VISITED) || world != null && Nights.behind(world);
+    }
+
     /** What this hour of this day is for. */
     static void look(MinecraftServer server) {
         Beat beat = Reborn.beat(server);
@@ -96,7 +102,7 @@ public final class RadioCalls {
         long hour = server.overworld().getDayTime() % 24_000;
         boolean morning = hour >= UP && hour < LATE;
         if (beat == Beat.LOW && (day > OPENS || day == OPENS && morning)) Reborn.go(server, beat = Beat.SHOP);
-        if (beat == Beat.SHOP && RebornData.get(server).flag(Reborn.VISITED)) Reborn.go(server, beat = Beat.VISITED);
+        if (beat == Beat.SHOP && visited(server)) { Reborn.visited(server); beat = Reborn.beat(server); }
         int calls = calls(server);
         if (beat.from(Beat.SHOP) && beat.before(Beat.CALL) && (day > calls || day == calls && morning) && Beat.CALL.before(Beat.BUILT.step(1)) && Reborn.missing(server).isEmpty()) {
             Reborn.go(server, beat = Beat.CALL);

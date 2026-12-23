@@ -41,7 +41,8 @@ public final class KitchenTable {
     /** Called and nobody more came for this long (ticks): he goes back to his maps. */
     private static final int WAITS = 20 * 60 * 5;
 
-    private static long called = -1;
+    /** Since when (the server's tick) he has been waiting at it, or -1. (Tests set it.) */
+    static long called = -1;
     private static Dialogue.@Nullable Talk talk;
     private static Prop.@Nullable Thing dish, sliver;
 
@@ -74,8 +75,10 @@ public final class KitchenTable {
         if (called < 0 || server.getTickCount() % 10 != 0) return;
         ServerLevel world = NewWorld.world(server);
         Vec3 table = world == null ? null : at(world, "table_middle", 0);
-        if (table == null || !ready(server) && talk == null || server.getTickCount() - called > WAITS) { over(); return; }
+        if (table == null) { stop(); return; }
+        // (He goes back to his maps if nobody comes: not in the middle of a sentence, however long they take over it.)
         if (talk != null) return;
+        if (!ready(server) || server.getTickCount() - called > WAITS) { over(); return; }
         if (!Gathering.here(world, "table", table.subtract(0, 1, 0), REACH, FirstTown.marked(world, "table_player"), Component.literal("Lily").withStyle(Role.LILY.color), 118,
                 "Dad's at the kitchen table, and he won't start till you're all in. Are you coming?")) return;
         StoryActorEntity guy = Neighbour.guynorman(), lily = Lily.actor();
@@ -92,13 +95,13 @@ public final class KitchenTable {
         guy.place(at(world, "table_guynorman", 0), 0);
         guy.face(leader.position());
         if (lily != null && at(world, "table_lily", 0) != null) { lily.place(at(world, "table_lily", 0), 0); lily.face(table); }
-        talk = Dialogue.group(leader, round, guy, guy.speakerName(), guy.voice(), script(world, table, guy, lily, hurt, leader), () -> {
-            boolean left = talk != null && talk.abandoned();
+        Dialogue.Talk now = talk = Dialogue.group(leader, round, guy, guy.speakerName(), guy.voice(), script(world, table, guy, lily, hurt, leader), null);
+        // The leader walked out, or nobody was left to hear it: it all waits to be told again.
+        now.again(() -> Reborn.at(server, Beat.TOWN));
+        Tour.ended(server, now, () -> {
             over();
-            if (!left) done(server, round);
+            if (!now.broken()) done(server, round);
         });
-        // The leader walked out: it all waits to be told again.
-        talk.again(() -> Reborn.at(server, Beat.TOWN));
     }
 
     /** What is said at the table. {@code hurt} is null where nobody has the steel in them (a world whose End was won another way). */
@@ -169,12 +172,16 @@ public final class KitchenTable {
     static String skip(MinecraftServer server) {
         ServerLevel world = NewWorld.world(server);
         if (!Reborn.at(server, Beat.TOWN) || world == null) return "The kitchen table is behind them already.";
-        Dialogue.Talk now = talk;
-        talk = null;
-        if (now != null) Dialogue.end(now);
-        over();
+        stop();
         done(server, server.getPlayerList().getPlayers().stream().filter(NewWorld::crossed).toList());
         return "They have sat at his table: they have their radios, and Lily is waiting outside.";
+    }
+
+    /** It is called off where it is, and nobody has heard it. */
+    static void stop() {
+        if (!playing()) return;
+        if (talk != null) { Tour.forget(talk); Dialogue.end(talk); }
+        over();
     }
 
     private static void clear() {

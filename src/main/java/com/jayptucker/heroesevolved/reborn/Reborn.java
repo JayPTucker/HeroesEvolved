@@ -241,12 +241,18 @@ public final class Reborn {
 
     /** The Journal's lead for someone who crossed, or null for anyone else. */
     public static @Nullable String lead(ServerPlayer p) {
+        if (p.getServer() == null || !NewWorld.crossed(p)) return null;
+        String story = story(p);
+        return story == null ? elsewhere(p) : story;
+    }
+    /** The story's own, or null where it isn't running. */
+    public static @Nullable String story(ServerPlayer p) {
         MinecraftServer server = p.getServer();
         if (server == null || !NewWorld.crossed(p)) return null;
         String story = !running(server) ? null : beat(server) == Beat.TOWN ? town(server, p) : beat(server) == Beat.TOUR ? Tour.lead(server)
                 : tells(server) ? "Guynorman is out looking for her. Peter is in, at his shop. Somebody has to tell him."
                 : at(server, Beat.VISITED) && RebornData.get(server).flag(TOLD_PETER) ? "Peter has gone up to the lab, to talk to Lily. Stay near the town, and be indoors after dark." : lead(server, beat(server));
-        if (story == null) return elsewhere(p);
+        if (story == null) return null;
         // (After it, not in its place: there may be something they can do before then without the others.)
         return Team.missing(server).isEmpty() ? story : story + HELD_UP;
     }

@@ -48,8 +48,9 @@ Who the Director is, nobody has written down. You'll meet him ([the-director.md]
 
 ## The countdown
 
-**In a world with the story of [Volume Two](volume-two-chapter-one.md), finding the readings starts nothing.** The
-countdown belongs to its second chapter. Until then the towns hear that a flare is coming, and nobody can put a day to it.
+**In a world with the story of [Volume Two](volume-two-chapter-one.md) you find the date together,** in Noonday's locked room, near the
+end of Chapter One. The countdown starts there, for everyone who fell with you, wherever they are. Readings somebody gets hold of before that start nothing: the towns
+hear that a flare is coming, and nobody can put a day to it.
 
 Anywhere else (a world whose new world was made before the story, or one with the story switched off), opening the chest with
 **The Noonday Readings** starts the solar flare's countdown, for real:
@@ -86,6 +87,6 @@ night and a roof keep it off. It is not the end: it can still be turned.
 - `/heroesevolved meridian goto relay|noonday` takes you near one. `countdown found [player]` does what finding the
   readings does, `countdown in <hours>` moves the day, `countdown clear` stops it and forgets who knew, and `standdown`
   calls the guards off. All are in the console too: **Events**, "Relay stations and Noonday", which also has **Start the
-  countdown** for a world where the story keeps it waiting.
+  countdown** for a world whose story hasn't got that far. Moving the story back to before the locked room takes back the countdown it started.
 - Whoever still carries the readings starts a cleared countdown again.
 - The new world's config file can leave them out (`excludedStructures`: `"heroesevolved:outposts"`).

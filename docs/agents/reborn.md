@@ -72,7 +72,13 @@ is in [new-world.md](new-world.md#the-first-town).
   speaker, and ends if its leader is more than ten blocks from them, so a scene's people have to stay within that of each other.
 - **What a line needs to happen goes in the page's `onShow`, and moving somebody goes in `then`.** Every walk needs a second line that
   puts them there if they haven't arrived: a player can click faster than an old man crosses a shop.
-- **Told again from the start:** `talk.again` says whether it still can be, and the scene's end asks `talk.abandoned()` before it counts.
+- **Told again from the start:** `talk.again` says whether it still can be, and the scene's end asks `talk.broken()` before it counts, never
+  `abandoned()`: that is only a leader walking out on others. Somebody alone whose game drops, who dies or who is carried off was
+  counted as having heard all of it, and the story went on without them. Escape is still a choice: they have had it.
+- **A limit on how long a scene waits stops while somebody is talking.** The kitchen table gave up after eight minutes, in the middle of a
+  slow reader's conversation, and called it told.
+- **Each scene has a `stop()` that is not its ending:** it forgets its talk first and ends it after, so nothing that hangs on the talk runs.
+  `RebornAdmin.to` calls every one of them before it moves the story. Finished later, a talk left open moved the story on from where the console had just put it.
 - **Peter is only old in a world whose Peter crossed** (`OldPeter.here`). Anything about him asks that first; without him the shop has a
   keeper of `town/Shops` and the tour says one line at its door and goes on.
 - **So does anything the Journal says.** `Reborn.lead` has a second line for every beat that would send them to him;
@@ -90,6 +96,9 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Four files:** the server's scene (who, where, what really changes), a geometry class both sides read (every tick and place, in
   the drawing's own cells, turned with `PictureHouse.Spot.at`), the client's film (shots, lens, black), and the art. `GirdersPayload`
   carries all three films: when it began, where the drawing stands and how it is turned, and who is in it.
+- **A world can be shut in the middle of any of them.** A flag that says a real block has been changed is set in the tick that changes it, not when the
+  film ends, and what is only half done is undone or finished in `ServerStoppingEvent`, before the save (`IronDoor.stopping`,
+  `Girders.stopping`). Before that, a world shut while the iron door closed came back with a wreck nothing knew was one.
 - **What is real happens on the server at the film's own tick:** the wall goes at `OFF`, both powers wake at `OFF`, the clock leaves its frame at `CLOCK`.
 - **Broken off before the point of no return, nothing has happened** and it is told again (`broken`); after it, `finish` does all that
   was left at once. Skipped by everyone, or switched off in the console, is the same `finish`.
@@ -123,7 +132,10 @@ is in [new-world.md](new-world.md#the-first-town).
   rest wait. With only two, the Sunborn runs and lends (`BOTH`).
 - **The run can't be lost.** A fall or a death puts them back at the last stairs they reached (`TowerGeometry.stairs`), and the overload waits for the first one at the door.
 - **No power works in the reactor's light:** `Dampening.dampened` asks `LastRun.drowned`. On the balcony they do, or nobody could hold the blast back.
-- **`FlareWatch.waits`:** where the story runs, the readings tell people and start no clock. The console can start it.
+- **The flare's countdown starts as the hall's film ends** (`DeepHall.clock`; the user, December 23, 2026: "when everyone finds the information inside the
+  base"). Until `Beat.RUN` readings found on their own tell people and start no clock (`FlareWatch.waits`). It is told to everyone in the cast, and `RebornData`
+  remembers that the story started it (`DeepHall.CLOCK`), so the console can take it back. The Journal says the story first and the flare after it (`StoryLead.beyond`).
+
 
 ## The nights
 
@@ -208,6 +220,12 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Whoever is carried is drawn from the body that carries them** (`entity/client/Carried`), not from their own place. Lily was first moved along by the
   server beside the runner, and the user saw her lag behind: two bodies moved over the network are never on the same tick. Ask the carrier's own drawn
   position, turn and lean for this frame, hang the carried one from it, and pose both sets of arms for it.
+- **A yes is for the scene that asked** (`Gathering`): it is good for fifteen seconds, and only while the same scene is still asking. One given late
+  carried somebody off to a scene they had never heard of.
+- **Something put right "when somebody is near" has to go on being asked.** The console moved the story back while the admin stood
+  elsewhere, and the street under the picture house, or the wall of the lab, stayed as it was. `Girders.tick` and `TrackerScene.patch` compare
+  what stands there with where the story is, each time it is loaded.
+- **Nobody may be there to be given a thing.** Whatever a scene hands over is owed (`IronDoor.SCARF`) if everybody was dead or gone at that tick.
 - **"Start over" keeps what says how things stand in the world** (`RebornData.STANDING`: the tower wrecked, its lamps, the dome's, the
   note on it). With those flags gone, nothing knew there was anything to put back, and a second telling found the iron door shut.
   A new flag that says a real block has been changed goes in that list.

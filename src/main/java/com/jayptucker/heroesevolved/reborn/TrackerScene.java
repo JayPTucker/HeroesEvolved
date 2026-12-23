@@ -209,7 +209,7 @@ public final class TrackerScene {
         Dialogue.Talk now = talk;
         Tour.ended(server, now, () -> {
             talk = null;
-            if (now.abandoned() || !Reborn.at(server, Beat.CALL)) { away(); doing = Doing.WAITING; since = server.getTickCount(); return; }
+            if (now.broken() || !Reborn.at(server, Beat.CALL)) { away(); doing = Doing.WAITING; since = server.getTickCount(); return; }
             List<ServerPlayer> still = Gathering.round(world, table.subtract(0, 1, 0), REACH_IN + 3);
             // (One of the two walked out while he was talking.)
             if (!Team.may(server, still, Team.Quest.TABLE)) { away(); doing = Doing.WAITING; since = server.getTickCount(); return; }
@@ -394,7 +394,7 @@ public final class TrackerScene {
         Dialogue.Talk now = talk;
         Tour.ended(server, now, () -> {
             talk = null;
-            if (now.abandoned()) after(world, held, tries + 1); else done(server, lead);
+            if (now.broken()) after(world, held, tries + 1); else done(server, lead);
         });
     }
 
@@ -428,7 +428,8 @@ public final class TrackerScene {
         if (Reborn.at(server, Beat.CALL)) {
             Reborn.credit(server, Deed.CALL);
             Reborn.go(server, Beat.TRACKER);
-            if (lead != null) TrackerItem.give(lead);
+            // (With nobody there to hold out a hand for it, he keeps it, and gives it to the first of them who asks.)
+            if (lead != null && !lead.hasDisconnected() && lead.isAlive()) TrackerItem.give(lead);
         }
         over();
     }
@@ -441,7 +442,8 @@ public final class TrackerScene {
         if (lab == null) return;
         Vec3 wall = lab.at(WALL.x, WALL.y, WALL.z);
         if (server.getTickCount() - opened < LEFT_OPEN && world.players().stream().anyMatch(p -> !p.isSpectator() && p.position().distanceToSqr(wall) < SEEN * SEEN)) return;
-        if (LabWall.set(world, LabWall.State.PATCHED)) RebornData.get(server).flag(HOLE, false);
+        // (Before the tracker is theirs there was no hole: the story was moved back past it, or the world was shut in the middle.)
+        if (Reborn.beat(server).before(Beat.TRACKER) ? whole(world, lab) : LabWall.set(world, LabWall.State.PATCHED)) RebornData.get(server).flag(HOLE, false);
     }
 
     static void over() {
@@ -485,10 +487,14 @@ public final class TrackerScene {
     /** The wall and the clock as they were before it (the story goes back). */
     static void undo(ServerLevel world) {
         stop();
-        LabWall.set(world, LabWall.State.WHOLE);
-        RebornData.get(world.getServer()).flag(HOLE, false);
         PictureHouse.Spot lab = lab(world);
-        if (lab != null) for (ItemFrame frame : world.getEntitiesOfClass(ItemFrame.class, AABB.ofSize(lab.at(HANGS.x, HANGS.y, HANGS.z), 1.6, 1.6, 1.6))) if (frame.getItem().isEmpty()) frame.setItem(new ItemStack(Items.CLOCK));
+        // (With nobody near the lab it is put right as soon as somebody is: patch.)
+        if (lab != null) RebornData.get(world.getServer()).flag(HOLE, !whole(world, lab));
+    }
+    private static boolean whole(ServerLevel world, PictureHouse.Spot lab) {
+        if (!LabWall.set(world, LabWall.State.WHOLE)) return false;
+        for (ItemFrame frame : world.getEntitiesOfClass(ItemFrame.class, AABB.ofSize(lab.at(HANGS.x, HANGS.y, HANGS.z), 1.6, 1.6, 1.6))) if (frame.getItem().isEmpty()) frame.setItem(new ItemStack(Items.CLOCK));
+        return true;
     }
 
     /** Shown to one player, for its own sake: both hands are theirs, the wall is only gone on their screen, and nothing wakes. */

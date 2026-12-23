@@ -167,6 +167,7 @@ public final class ShipGameTests {
         FreighterGameTests.skipTo(run, FreighterGeometry.AFTER);
         for (ServerPlayer p : s.both()) { PlayerProgressionService.setPowerLevel(p, 1); s.to(p, run.world(60.5, 3, p == s.aurora ? 11 : 12.5)); }
         NavigatorEntity[] her = {null};
+        Vec3[] stood = new Vec3[2];
         s.play(h, List.of(
                 s.wait(4),
                 () -> { h.assertTrue(TrueBlue.match(s.aurora, s.sunborn) == null, "Nobody has shown them that yet"); for (ServerPlayer p : s.both()) s.to(p, mark(run, p == s.aurora ? 0 : 1)); return true; },
@@ -228,6 +229,15 @@ public final class ShipGameTests {
                     return true;
                 },
                 () -> Dialogue.of(s.aurora) != null || Dialogue.of(s.sunborn) != null,
+                // Both of them gone while the men are talking: nobody has been told anything, and they say it again.
+                () -> { for (int i = 0; i < 2; i++) { stood[i] = s.both().get(i).position(); s.to(s.both().get(i), run.world(-30.5, 3, 11.5 + i)); } return true; },
+                s.wait(6),
+                () -> {
+                    h.assertTrue(Reborn.at(s.server, Beat.GLASS) && Dialogue.of(s.aurora) == null && Dialogue.of(s.sunborn) == null, "Nobody heard it: " + Reborn.beat(s.server));
+                    for (int i = 0; i < 2; i++) s.to(s.both().get(i), stood[i]);
+                    return true;
+                },
+                () -> Dialogue.of(s.aurora) != null || Dialogue.of(s.sunborn) != null,
                 () -> { s.answer(); return Reborn.at(s.server, Beat.FAR); },
                 () -> {
                     h.assertTrue(s.both().stream().mapToInt(p -> p.getInventory().countItem(ModItems.SURVEY_PASS.get())).sum() == 1, "One of them has the pass");
@@ -238,6 +248,19 @@ public final class ShipGameTests {
                     return true;
                 },
                 () -> men(run) == 0));
+    }
+
+    /** One of the men saved with the ship is never read back: the story has him sitting there again if it still needs him. */
+    @GameTest(template = "rewind_empty", batch = "reborn.ship.stray", timeoutTicks = 40)
+    public static void noSurveyManIsLeftStandingInTheShip(GameTestHelper h) {
+        for (boolean man : new boolean[] {true, false}) for (boolean disk : new boolean[] {true, false}) {
+            CivilianEntity who = CivilianEntity.create(h.getLevel(), CivilianEntity.SURVEY);
+            if (man) who.addTag(ColdRoom.MAN);
+            var event = new net.neoforged.neoforge.event.entity.EntityJoinLevelEvent(who, h.getLevel(), disk);
+            ColdRoom.stray(event);
+            h.assertTrue(event.isCanceled() == (man && disk), (man ? "A survey man" : "Anybody else") + (disk ? " from a save" : " let out now") + ": " + event.isCanceled());
+        }
+        h.succeed();
     }
 
     /** The console's buttons take her from shut to Noonday, and back to shut with nothing left standing. */
