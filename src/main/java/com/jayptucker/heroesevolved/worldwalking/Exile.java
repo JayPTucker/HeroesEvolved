@@ -227,6 +227,8 @@ public final class Exile {
             Vec3 at = seam == null ? g.at : seam.at().add(way.scale(.5)).add(0, -t.getBbHeight() * .5, 0);
             if (seam != null && !clear(t, at)) for (double up : new double[]{.6, 1.2, -.6, 1.9}) if (clear(t, at.add(0, up, 0))) { at = at.add(0, up, 0); break; }
             if (!clear(t, at)) at = g.at;
+            // Whoever fills in where it stood doesn't wall it up; and a player is never thrown out over the void (a monster may be).
+            if (!clear(t, at) || t instanceof ServerPlayer && !Footing.good(t, at)) at = Footing.back(t, at, g.at);
             t.teleportTo(at.x, at.y, at.z);
             if (seam != null) counted(p);
             double k = has(p, "long_fall") ? 1 + Math.min(1.2, g.age() / 70.0) : 1;

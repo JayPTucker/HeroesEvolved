@@ -85,18 +85,21 @@ public final class StepAside {
                 if (out != null) { show(p, Piece.WW_PASS, seam.at(), seam.at().add(seam.along), seam.length, null, 1); counted(p); return out; }
             }
             return switch (how) {
-                case AIR -> { p.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0, false, false, true)); yield SpeedService.swept(p, new Vec3(0, STEP, 0).add(moving(p).scale(1.2)), at -> true, true); }
+                case AIR -> { p.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0, false, false, true)); yield step(p, new Vec3(0, STEP, 0).add(moving(p).scale(1.2))); }
                 case SPRINT -> stream(p, level);
                 case SNEAK -> {
                     LivingEntity foe = StyleHits.aimed(p, BEHIND, .8);
                     Vec3 behind = foe == null ? null : behind(p, foe);
-                    yield behind != null ? behind : SpeedService.swept(p, level.scale(-STEP), at -> true, true);
+                    yield behind != null ? behind : step(p, level.scale(-STEP));
                 }
-                default -> SpeedService.swept(p, moving(p).scale(STEP), at -> true, true);
+                default -> step(p, moving(p).scale(STEP));
             };
         }
         @Override protected void end() { flag(p, PIECES, false); if (walked) return; }
     }
+
+    /** As far {@code way} as is open, over any gap, but not to be left over the void ({@link Footing}). */
+    static Vec3 step(ServerPlayer p, Vec3 way) { return Footing.along(p, p.position(), SpeedService.swept(p, way, at -> true, true)); }
 
     /** The way the keys are pushing the body, or ahead if none is. */
     private static Vec3 moving(ServerPlayer p) {
@@ -121,7 +124,7 @@ public final class StepAside {
         Vec3 back = Vec3.directionFromRotation(0, foe.getYRot()).scale(-(foe.getBbWidth() * .5 + 1));
         for (Vec3 off : new Vec3[]{back, back.scale(1.6), new Vec3(-back.z, 0, back.x), new Vec3(back.z, 0, -back.x)}) {
             Vec3 at = foe.position().add(off);
-            for (double up : new double[]{0, .5, 1}) if (SpeedService.safe(p, at.add(0, up, 0))) {
+            for (double up : new double[]{0, .5, 1}) if (Footing.good(p, at.add(0, up, 0))) {
                 Vec3 to = Casts.centre(foe).subtract(at.add(0, p.getEyeHeight(), 0));
                 p.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
                 return at.add(0, up, 0);
@@ -131,13 +134,13 @@ public final class StepAside {
     }
 
     static @Nullable Vec3 stand(ServerPlayer p, Vec3 at, Vec3 way) { return stand(p, at, way, null); }
-    /** Room for a body coming out at {@code at}, going {@code way}: past the seam if it can, else this side of it. */
+    /** A good place for a body coming out at {@code at}, going {@code way}: past the seam if it can, else this side of it. */
     static @Nullable Vec3 stand(ServerPlayer p, Vec3 at, Vec3 way, @Nullable Vec3 or) {
         Vec3 level = way.multiply(1, 0, 1);
         level = level.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : level.normalize();
         for (double along : new double[]{.4, 0, -.7, -1.2, 1}) for (double down : new double[]{.9, 1.4, .4, 1.9, 0, -.5}) {
             Vec3 feet = at.add(level.scale(along)).add(0, -down, 0);
-            if (SpeedService.safe(p, feet)) return feet;
+            if (Footing.good(p, feet)) return feet;
         }
         return or;
     }
@@ -160,7 +163,7 @@ public final class StepAside {
             if (!gap) break;
             for (double up : new double[]{0, .5, 1}) if (SpeedService.safe(p, at.add(0, up, 0))) { best = at.add(0, up, 0); feet = best.y; break; }
         }
-        return best;
+        return Footing.along(p, from, best);
     }
 
     /** The pieces left behind go through whoever struck at them, and on to the bearer. */

@@ -35,6 +35,7 @@
     "SlowedPlayerTimeMixin",
     "SpeedWaterCollisionMixin",
     "OldLandCollisionMixin",
+    "OldLandStepMixin",
     "PlantCollisionMixin",
     "PlantClimbMixin",
     "SpeedWaterAttackMixin",

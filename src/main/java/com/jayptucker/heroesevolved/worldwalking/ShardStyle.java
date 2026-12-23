@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Press;
-import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -77,7 +76,7 @@ public final class ShardStyle extends ComboStyle {
 
     @Override
     protected void dodgeMove(ServerPlayer p, Fighter f, Dodge dodge, Vec3 direction, boolean special, int level) {
-        Vec3 from = p.position(), to = SpeedService.swept(p, direction.normalize().scale(special ? 5.5 : 4.5), at -> true, true);
+        Vec3 from = p.position(), to = StepAside.step(p, direction.normalize().scale(special ? 5.5 : 4.5));
         pose(p, ArmPose.WW_STEP, 11);
         WorldwalkingService.flag(p, WorldwalkingService.PIECES, true);
         Casts.start(WorldwalkingService.later(p, 5, () -> WorldwalkingService.flag(p, WorldwalkingService.PIECES, false)));

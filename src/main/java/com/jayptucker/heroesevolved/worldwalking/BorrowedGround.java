@@ -112,11 +112,13 @@ public final class BorrowedGround {
                 }
                 if (age < part.at || age > part.at + 12 || down.contains(part)) continue;
                 if (yields && p.getBoundingBox().inflate(.1).intersects(new AABB(part.pos))) continue;
+                // Whoever stands where it comes up is thrown clear; under a low roof they can't be, and it waits for them to move.
+                List<Entity> on = level.getEntities((Entity) null, new AABB(part.pos), x -> x instanceof LivingEntity);
+                if (on.stream().anyMatch(e -> !level.noCollision(e, e.getBoundingBox().move(over(e, part.pos).subtract(e.position()))))) continue;
                 down.add(part);
-                // Whoever stands where it comes up is thrown clear.
-                for (Entity e : level.getEntities((Entity) null, new AABB(part.pos), x -> x instanceof LivingEntity)) {
-                    Vec3 on = new Vec3(e.getX(), part.pos.getY() + 1.02, e.getZ());
-                    if (level.noCollision(e, e.getBoundingBox().move(on.subtract(e.position())))) { if (e instanceof ServerPlayer sp) StyleHits.blink(sp, on); else e.teleportTo(on.x, on.y, on.z); }
+                for (Entity e : on) {
+                    Vec3 up = over(e, part.pos);
+                    if (e instanceof ServerPlayer sp) StyleHits.blink(sp, up); else e.teleportTo(up.x, up.y, up.z);
                     if (e instanceof LivingEntity t && Casts.foe(p, t)) Casts.move(t, new Vec3(0, .55, 0));
                 }
                 if (TemporaryBlocks.place(level, part.pos, part.state, ticks + 60, p)) {
@@ -128,6 +130,7 @@ public final class BorrowedGround {
             if (age <= last && age % 2 == 1) sound(p, Vec3.atCenterOf(parts.getFirst().pos), SoundEvents.ROOTED_DIRT_PLACE, 1, .7F);
             return age < ticks && !(age > last && up.isEmpty());
         }
+        private static Vec3 over(Entity e, BlockPos pos) { return new Vec3(e.getX(), pos.getY() + 1.02, e.getZ()); }
         @Override protected void end() {
             for (Part part : up) {
                 UP.remove(new Placed(level, part.pos));

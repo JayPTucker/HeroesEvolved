@@ -49,7 +49,7 @@ public final class WorldwalkingUltimates {
             Vec3 at = foeAt(), ground = StyleOps.ground(level, at.add(0, 1, 0));
             foot = Math.abs(ground.y - at.y) < 3 ? ground : at;
             from = origin;
-            to = foot.subtract(facing.scale(wide / 2 + 2.1));
+            to = Footing.along(p, from, foot.subtract(facing.scale(wide / 2 + 2.1)));
         }
         @Override protected int length() { return TICKS; }
         @Override protected void open() {

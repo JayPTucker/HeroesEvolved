@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -197,6 +198,17 @@ public final class OldLand {
     }
     private static void astray(Land land) { land.home = null; land.letGo(land.waiting); land.waiting = null; land.waited = 0; }
 
+    /** The old land is {@code far}, {@code offset} from here, with nothing looked for: a test's own ground. Its chunks have to be loaded. */
+    static void lay(ServerPlayer p, ServerLevel far, BlockPos offset) {
+        forget(p);
+        Land land = new Land(p, far);
+        land.offset = land.before = offset;
+        land.used = Reserve.now(p);
+        LANDS.put(p.getUUID(), land);
+        want(p, p.blockPosition());
+        take(land, land.used);
+    }
+
     /** Someone will look at the old land here: have the ground round it ready. */
     static void want(ServerPlayer p, BlockPos at) {
         Land land = LANDS.get(p.getUUID());
@@ -226,10 +238,16 @@ public final class OldLand {
     }
 
     /** Far under this land's surface the old land is solid too: seams open, but there is no walking. */
-    public static boolean deep(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+    public static boolean deep(ServerPlayer p) { return deep(p.serverLevel(), p.position()); }
+    static boolean deep(ServerLevel level, Vec3 at) {
         return level.dimensionType().hasSkyLight() && !level.dimensionType().hasCeiling()
-                && p.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ()) - 12;
+                && at.y < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z)) - 12;
+    }
+
+    /** Whether anything of the old land lies under {@code body}, a box in this world, however far down: asked of the land itself, which goes on below what was sent of it. */
+    static boolean under(ServerPlayer p, AABB body) {
+        Land land = land(p);
+        return land != null && land.offset != null && Footing.under(land.far, body.move(land.offset)) != null;
     }
 
     // ---- Finding dry land
@@ -399,6 +417,16 @@ public final class OldLand {
             int y = floor(land.far, chunk, feet.getX() + was.getX(), feet.getZ() + was.getZ(), feet.getY() + was.getY());
             if (y != Integer.MIN_VALUE && Math.abs(y - feet.getY() - was.getY()) <= 2) { land.anchor = feet; return; }
         }
+        afresh(land, feet);
+    }
+    /** There is nothing of it to stand on from where they are: the grounds are lined up again here, unless a seam is open on them. False if so. */
+    static boolean anew(ServerPlayer p) {
+        Land land = land(p);
+        if (land == null || land.home != null || Walk.walking(p) || !Seams.of(p).isEmpty()) return false;
+        afresh(land, feet(p));
+        return true;
+    }
+    private static void afresh(Land land, BlockPos feet) {
         land.anchor = feet; land.offset = null; land.tried = 0; land.some = -1; land.waiting = null; land.fair = null; land.fairness = Double.MAX_VALUE; land.poor = 0;
         for (ChunkPos t : List.copyOf(land.tickets)) land.letGo(t);
         for (ServerPlayer viewer : land.near.players()) if (land.pieces.stream().anyMatch(x -> x.seen.contains(viewer.getUUID()))) send(viewer, OldLandPayload.ended(land.p.getId()));

@@ -155,6 +155,8 @@ Each changes with how you press it.
 - **Borrowed Ground** is the old land's real ground at that spot (stone, dirt and turf), never ore, chests or anything
   that holds items. It sinks back after 20 seconds.
 - **Until Sheathe opens at Level 3** the shards come home on their own when their seams close.
+- **You never step into the void.** Step Aside, the dodge and a seam you step out of carry you over a gap, but not past the
+  last ground: you stop at the edge. (You can still walk off it yourself.) Exile can throw a monster over it, never a player.
 
 ## Movement and fighting: Shard style
 
@@ -177,7 +179,13 @@ Outside the tree, for every Worldwalker:
 - **Walk in the old land** (Level 1). Hold Step Aside and the old land opens out all round you; this world stays as pale
   glass outlines. You walk on *its* ground: through a wall that never stood there, across a ravine it never had, up
   a hill it still has. Nothing here can hurt you and you can't hurt anything. Each second strains the shards, and at
-  5 seconds you are pulled back. If you'd come back inside a block, you come out at the nearest open space.
+  5 seconds you are pulled back. If you'd come back inside a block, over lava or over the void, you come out at the nearest
+  good place to stand, and if there is none near, where you went in.
+  - **It needs ground.** With nothing of the old land under you to stand on, the walk doesn't start. The two grounds are
+    lined up again from where you stand, so try again a moment later; if one of your seams is open you are told there is
+    nothing to stand on there, and it works once they are shut.
+  - **It ends early if you run out of ground.** Step off the old land's edge, or down a hole to the bottom of it, and it
+    lets go of you after a short fall and puts you back by the edge. You always land softly.
 - **Worldcut** (Level 20). Doors to places far away, with the whole sword (below).
 
 ## The whole sword (from Level 20)
@@ -198,7 +206,7 @@ what makes a cut last.
 | Key | Loose | Whole |
 | --- | --- | --- |
 | Drawing Cut | A quick cut and its seam | **Heavy Cut:** slower, twice the reach; its seam lasts a minute and needs no shard |
-| Step Aside | Out of a seam you can see | **Worldcut:** hold to choose, release to cut a door to a waymark in any dimension, or to the new world's Nether or End once you have been there. The place you went to last hangs straight ahead. It stays open 10 seconds for anyone |
+| Step Aside | Out of a seam you can see | **Worldcut:** hold to choose, release to cut a door to a waymark in any dimension, or to the new world's Nether or End once you have been there. The place you went to last hangs straight ahead. It stays open 10 seconds for anyone. If there is nowhere left to stand on the other side, the door doesn't open |
 | Sheathe | Every shard comes home | **Rend:** one great turning cut all round you; every seam you've left shuts with it |
 | Exile | A foe or a shot sent in | **Turn Aside:** hold the blade across you; blows stop on it, and shots go in and come out of a seam you look at |
 | Borrowed Ground | A piece of the old land | **Waymark:** drive the sword into the ground and leave its point standing there to mark the place. One at Level 20, two at 25, three at 30 |
