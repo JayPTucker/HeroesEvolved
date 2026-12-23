@@ -36,7 +36,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | Things put out for a scene, and somewhere to sit | `reborn/Prop` (`lay`, `hang`, `sit`): never saved |
 | Their skins; their sounds; the photograph | `tools/generate-companion-skins.py`, `tools/generate-reborn-audio.py`, `tools/generate-drawings.py` |
 | The console's row and commands | `reborn/RebornAdmin` |
-| Tests | `reborn/RebornGameTests`, `reborn/RebornSceneGameTests`, `reborn/GirdersGameTests`, `reborn/BeamGameTests`, `reborn/ShipGameTests`, `reborn/NoonGameTests`, `town/TownWayGameTests`; helpers `town/FirstTownTestSupport`, `story/claire/ClaireTestSupport`, `story/companion/PeterTestSupport`, `story/dialogue/DialogueTestSupport` |
+| Tests | `reborn/RebornGameTests`, `reborn/RebornSceneGameTests`, `reborn/GirdersGameTests`, `reborn/BeamGameTests`, `reborn/ShipGameTests`, `reborn/NoonGameTests`, `reborn/FilmTurnGameTests` (heads and bodies in films), `town/TownWayGameTests`; helpers `town/FirstTownTestSupport`, `story/claire/ClaireTestSupport`, `story/companion/PeterTestSupport`, `story/dialogue/DialogueTestSupport` |
 | Photographs | `first-town-preview.init.gradle`, `-Ponly=story`, `-Ponly=people` (plays the first day through, `reborn/RebornStage`), `-Ponly=girders` ("NO!" and the run) `-Ponly=beam` (barn, flickers, call, tracker) `-Ponly=ship` (`reborn/ShipStage`) and `-Ponly=noonday` (`reborn/NoonStage`: the whole ending, from the fence to telling Peter) |
 
 ## How the story moves
@@ -105,6 +105,14 @@ is in [new-world.md](new-world.md#the-first-town).
 - **The console shows it harmlessly** (`Cutscene`, a `Rehearsal` in `Showing`): one player plays every part, and the wall is only gone on their screen
   (`LabWall.show`). **Whoever is being shown something isn't there** for anything that moves the story on by where people stand: ask `Cutscenes.showing(p)`,
   as `Gathering.near` and `DeepHall` do. A showing of the hall once began the real one.
+- **A film says who is in it and what each of them looks at** (`Reel.cast`, `looks`, and `stands` where they aren't simply left where they were put). `client/effects/FilmBodies` turns every one of
+  them, head and body, on every screen. A film used to turn only its own player, each on their own screen: two real players on a real server saw each other's head up to 179 degrees off in 129 of 162 ticks,
+  because the mouse still turned it, or they had skipped the film and walked off. Now the mouse is held while a film plays, and somebody who has left is drawn on their mark for whoever still
+  watches. Never turn a player in a film yourself. Check it with `-PcheckOnly=heads` ([servers.md](servers.md)); one player alone, or stand-ins, never show it.
+- **Bodies follow heads by the game's own rule** (`FilmTurn`: 50 degrees of neck, then .3 of the way a tick). A stiffer neck looked better by itself, but a pose leans the way the body faces and the lenses were
+  set with that: it put the runner's head over the iron door's window.
+- **Put a player down with `Gathering.put` or `Cutscenes.place`, never a bare `teleportTo`:** a teleport turns the eyes and leaves the head and body as they were, and those are what the others see. A preview's
+  stand-ins (`FakePlayer`) never tick, so theirs stayed that way for a whole film.
 - **Anyone with no part of their own** stands where `watcher(i)` says. `BeamGameTests` checks that nobody stands in anybody, or in its way.
 
 ## The ship

@@ -122,7 +122,8 @@ public final class MultiplayerCheckClient {
         if (text.contains(MultiplayerCheckServer.DONE)) doneWord = text;
     }
 
-    @SubscribeEvent
+    // (After everybody else's tick: what it looks at is what is drawn. A film puts its people where it has them in a tick of its own.)
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     public static void tick(ClientTickEvent.Post event) {
         if (!on() || ended) return;
         Minecraft mc = Minecraft.getInstance();

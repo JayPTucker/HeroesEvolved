@@ -25,15 +25,16 @@ import java.util.Set;
  *
  * <p>A film once turned only its own player's head, and left everybody else's to their own game. But that is only right while
  * their game plays the same film: a hand on the mouse turned their head in everybody's, and whoever had skipped it looked round
- * and walked about in it, with their body left facing where the film had put it (Jay, December 23, 2026: "their heads were
+ * and walked about in it, with their body left facing where the film had put it (the user, December 23, 2026: "their heads were
  * facing the wrong direction, but their bodies were facing the right direction"). So a film says who is in it and what each of
  * them looks at ({@link MomentFilm.Reel#cast}, {@code looks}, {@code stands}), and every screen turns all of them the same way.
  * For the player whose screen it is that is their own look too, and their game tells the server.</p>
  */
 public final class FilmBodies {
-    /** Ticks into a film by which everybody has been put where they stand for it; and how far off that somebody has gone off on their own. */
+    /** Ticks into a film by which everybody has been put where they stand for it. */
     private static final int SETTLED = 10;
-    private static final double LOOSE = 1.25;
+    /** How far off that somebody has gone off on their own: from where they were left standing, and from where the film moves them. */
+    private static final double STEPS = .3, LOOSE = 1.25;
     /** How much of the way round a body comes in a tick: the game's own. */
     private static final float FOLLOWS = .3F;
 
@@ -52,6 +53,8 @@ public final class FilmBodies {
         /** Where they stood once they had been put there; and whether they have left it since. */
         @Nullable Vec3 spot;
         boolean strayed;
+        /** How far off their mark they are still drawn, on the way back to it. */
+        Vec3 off = Vec3.ZERO;
 
         Held(Player who) {
             super(who.position(), who.getYRot());
@@ -141,11 +144,16 @@ public final class FilmBodies {
         if (now == null) return;
         Vec3 step = next == null ? Vec3.ZERO : next.subtract(now);
         // (Whoever is only on their way there is some ticks behind it.)
-        if (!h.strayed && h.who.position().subtract(now).horizontalDistance() > LOOSE + 8 * step.horizontalDistance()) {
+        if (!h.strayed && h.who.position().subtract(now).horizontalDistance() > (now == h.spot ? STEPS : LOOSE + 8 * step.horizontalDistance())) {
             h.strayed = true;
-            h.at = now;
+            h.at = h.who.position();
+            h.off = h.at.subtract(now);
+            // (From further than a step or two it is a cut.)
+            if (h.off.length() > 3) { h.at = now; h.off = Vec3.ZERO; }
         }
         if (!h.strayed) return;
+        h.off = h.off.lengthSqr() < 1e-4 ? Vec3.ZERO : h.off.scale(.6);
+        now = now.add(h.off);
         put(h.who, h.at, now);
         h.who.setDeltaMovement(Vec3.ZERO);
         h.who.walkAnimation.setSpeed(FilmTurn.walks(step) ? Math.min(1, (float) step.horizontalDistance() * 4) : 0);
