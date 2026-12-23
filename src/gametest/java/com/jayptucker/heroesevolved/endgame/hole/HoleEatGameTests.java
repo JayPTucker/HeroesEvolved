@@ -41,6 +41,16 @@ public final class HoleEatGameTests {
         EndBattleGameTests.clean(h);
     }
 
+    /** Guynorman's photograph gets across: neither the hole nor the fall may take it (the man in it asks after it over there). */
+    @GameTest(template = "rewind_empty", timeoutTicks = 20)
+    public static void theHoleAndTheFallSpareGuynormansPhotograph(GameTestHelper h) {
+        var photo = com.jayptucker.heroesevolved.story.bunker.BunkerLogs.guynormanPhoto();
+        h.assertTrue(com.jayptucker.heroesevolved.story.bunker.BunkerLogs.isPhoto(photo) && !Inrush.tearable(photo), "The photograph is kept");
+        var log = com.jayptucker.heroesevolved.story.bunker.BunkerLogs.weir();
+        h.assertTrue(!com.jayptucker.heroesevolved.story.bunker.BunkerLogs.isPhoto(log) && Inrush.tearable(log), "His other book can still go");
+        h.succeed();
+    }
+
     /** Its schedule: steady, within its limits, and the drawing's inverse of the server's. */
     @GameTest(template = "rewind_empty", batch = "hole_schedule", timeoutTicks = 100)
     public static void itsScheduleKeepsASteadyPace(GameTestHelper h) {

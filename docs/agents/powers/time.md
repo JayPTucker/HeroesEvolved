@@ -71,6 +71,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
     branch now records `taken` at its first `then`, and the talk's `onEnd` carries out an undone decision (`done` keeps
     it to once). Tests: `leavingTheBoxAfterTheVoteStillTakesPeterHome`, `walkingOffDuringHisLastWordsStillLetsHimGo`.
     Any scripted talk whose ending changes the story needs the same `onEnd` fallback.
+    **A trip can also be cut short** (`WayBack.home(server, false)`: the holder logged out, the server stopping). After the
+    vote that is still a win: `WayBackPeter.settled` carries the choice out and says how the trip ended. It used to end as
+    early, with Peter left and Sylar to beat again. Test: `aTripCutShortDuringHisLastWordsIsStillWon`.
   - **`PeterHome.place` records him taken before adding him** (so `joined` lets him in); if `addFreshEntity` refuses,
     `gone` marks him dead so `tick` brings him back at home, rather than a taken Peter with no body. Across worlds,
     `CompanionEntity.sendHome` records the entity that arrived (`teleportTo` makes a new one with his id), not the copy.

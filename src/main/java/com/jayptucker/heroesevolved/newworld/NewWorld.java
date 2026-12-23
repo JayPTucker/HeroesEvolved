@@ -307,10 +307,10 @@ public final class NewWorld {
     public static void enderChest(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !is(p.level())) return;
         if (!p.level().getBlockState(event.getPos()).is(net.minecraft.world.level.block.Blocks.ENDER_CHEST)) return;
-        if (p.getPersistentData().getBoolean(ENDER_TOLD)) return;
+        if (com.jayptucker.heroesevolved.data.LifelongFlags.has(p, ENDER_TOLD)) return;
         NewWorldData.Crossed c = NewWorldData.get(p.getServer()).crossed(p.getUUID());
         if (c == null || c.enderChest().isEmpty()) return;
-        p.getPersistentData().putBoolean(ENDER_TOLD, true);
+        com.jayptucker.heroesevolved.data.LifelongFlags.set(p, ENDER_TOLD);
         p.sendSystemMessage(Component.translatable("newworld.heroesevolved.ender_chest").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
     }
 }

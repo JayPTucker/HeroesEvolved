@@ -56,6 +56,26 @@ public final class OvergrowthGameTests {
     private static void old(Plant g, double growth) { while (g.stage() < stage(growth)) g.feed(); g.growth = growth; }
     private static boolean near(double a, double b, double by) { return Math.abs(a - b) <= by; }
 
+    /** The flare's last days hurry a garden under the sun they are happening to: the new world's countdown there, and not the old Overworld. */
+    @GameTest(template = "rewind_empty", batch = "flare.watch", timeoutTicks = 100)
+    public static void theNewWorldsFlareHurriesAGardenThere(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var there = com.jayptucker.heroesevolved.newworld.NewWorld.world(server);
+        h.assertTrue(there != null, "The new world is there");
+        try {
+            com.jayptucker.heroesevolved.flare.FlareWatch.clear(server);
+            h.assertTrue(!Garden.flare(there), "Nothing hurries it while nobody knows");
+            com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, 60 * 60 * 1000L);
+            h.assertTrue(Garden.flare(there), "An hour before it hits, everything grows twice as fast");
+            h.assertTrue(!Garden.flare(server.overworld()), "The old world's sun is well");
+            com.jayptucker.heroesevolved.flare.FlareWatch.turn(server);
+            h.assertTrue(!Garden.flare(there), "Turned aside, it is only the sun");
+            h.succeed();
+        } finally {
+            com.jayptucker.heroesevolved.flare.FlareWatch.clear(server);
+        }
+    }
+
     // ---- The rule
 
     /** A burr sticks, drinks from them (twice as fast as in bare ground), and picked ripe bursts on everyone near with a new burr each. */

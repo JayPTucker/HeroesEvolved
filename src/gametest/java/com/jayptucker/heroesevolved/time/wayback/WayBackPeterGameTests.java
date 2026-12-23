@@ -189,6 +189,33 @@ public final class WayBackPeterGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * The vote is in and the trip is cut short during his last words, as it is when the holder logs out or the server stops
+     * ({@code WayBack.home(server, false)}): it was won all the same. The win used to be thrown away with Peter already left,
+     * and Sylar had to be beaten again.
+     */
+    @GameTest(template = "rewind_empty", batch = "wayback.peter.cutshort", timeoutTicks = 2400)
+    public static void aTripCutShortDuringHisLastWordsIsStillWon(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
+        toPeter(h, owner, friend, "wp-cut", 2400)
+                .thenExecute(() -> {
+                    Dialogue.Talk talk = WayBackPeter.talk();
+                    check(h, talk != null && talk.voting() && WayBackPeter.settled() == null, "At the vote, and nothing is settled");
+                    Dialogue.choose(friend[0], 0);
+                    Dialogue.choose(owner[0], 0);
+                    check(h, talk.decided() == 0 && WayBackPeter.stage() == WayBackPeter.Stage.DECIDED && !talk.over(), "Left, and he is still talking");
+                    WayBack.home(server, false);
+                    check(h, !WayBack.running() && !WayBackPeter.running(), "Everyone is home at once");
+                    check(h, WayBackData.get(server).won(), "and the moment is finished: nobody has to beat him again");
+                    check(h, PeterData.get(server).fate() == PeterData.Fate.LEFT && PeterHome.find(server) == null, "He stayed, as he asked");
+                    PeterHome.reset(server);
+                    WayBackData.get(server).reset();
+                    FrozenCityGameTests.cleanUp(server, owner[0], friend[0]);
+                })
+                .thenSucceed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "wayback.peter.leave", timeoutTicks = 2400)
     public static void aTieGoesToTheHolderAndLeftPeterGivesHisLastWords(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();

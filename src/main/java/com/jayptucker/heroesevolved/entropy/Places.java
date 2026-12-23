@@ -275,7 +275,7 @@ public final class Places {
         if (b.cold) k *= .75;
         if (level.dimension() == Level.NETHER) k *= .8;
         // The flare's last day and after: under that sun everything is tired already.
-        if (level.dimensionType().hasSkyLight() && com.jayptucker.heroesevolved.flare.FlareData.get(level.getServer()).swelter() > 0) k *= 1.35;
+        if (com.jayptucker.heroesevolved.flare.FlareSky.over(level).swelter() > 0) k *= 1.35;
         // A town in the new world has only just been built.
         if (com.jayptucker.heroesevolved.town.TownStructure.planAt(level, at) != null) k *= .8;
         var old = level.structureManager();

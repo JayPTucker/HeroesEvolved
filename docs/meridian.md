@@ -45,7 +45,7 @@ Opening the chest with **The Noonday Readings** starts the solar flare's countdo
 | --- | --- |
 | **How long** | Two weeks of **real time**. It runs while you're away and while the server is off |
 | **Who sees it** | Whoever found the readings and everyone on their [team](teams.md), those who join later too. Anyone else sees it once they find readings of their own, in any Noonday |
-| **How many** | One clock for the whole world. Finding the readings again never restarts it |
+| **How many** | One clock for the whole world. Finding the readings again never restarts it, and once the flare has been turned they announce nothing |
 | **What it looks like** | A small sun and the time left, at the top of the screen. It is large for the first moments, and again through its last day |
 | **The Journal** | Its lead says what is known |
 | **The towns** | From that moment everyone knows. Townspeople answer "Have you seen anything weird happening around here?" with the flare, and the radio talks about it |

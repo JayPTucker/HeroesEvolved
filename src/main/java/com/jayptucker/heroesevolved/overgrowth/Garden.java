@@ -2,7 +2,7 @@ package com.jayptucker.heroesevolved.overgrowth;
 
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
-import com.jayptucker.heroesevolved.flare.SolarFlare;
+import com.jayptucker.heroesevolved.flare.FlareSky;
 import com.jayptucker.heroesevolved.network.PlantPayload;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
@@ -83,8 +83,8 @@ public final class Garden {
     }
     static boolean friend(ServerPlayer p, LivingEntity t) { return t == p || Allies.allied(p, t); }
 
-    /** The flare's last days: everything grows twice as fast, and is over twice as soon. */
-    static boolean flare(ServerLevel level) { return level.dimension() == Level.OVERWORLD && SolarFlare.begun(level.getServer()) && !SolarFlare.arrived(level.getServer()) && SolarFlare.heat(level.getServer()) > .5F; }
+    /** A flare's last days, in whichever world it hangs over ({@link FlareSky}): everything grows twice as fast, and is over twice as soon. */
+    static boolean flare(ServerLevel level) { FlareSky sky = FlareSky.over(level); return sky.any() && !sky.hit() && sky.heat() > .5F; }
 
     /** Fire against it: a block of it, lava, or something burning that touches it. */
     static boolean fire(Plant g) {

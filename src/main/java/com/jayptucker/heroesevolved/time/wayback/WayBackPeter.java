@@ -329,6 +329,19 @@ public final class WayBackPeter {
         }
     }
 
+    /**
+     * How the trip ends if it is cut short now, once everyone has voted: what they chose is carried out at once, if his last
+     * lines were still running. Null before the vote. Without it a holder who left during his last words (or in the dust
+     * after them), or a server that stopped there, threw the win away: Peter was left, and Sylar had to be beaten again.
+     */
+    static @Nullable WayBack.Ending settled() {
+        Scene s = scene;
+        if (s == null || s.stage != Stage.DECIDED) return null;
+        // (Taking him brings everyone home itself, so there is nothing left of the trip for the caller to end.)
+        if (!s.done) { if (s.taken) take(s); else leave(s); }
+        return s.taken ? WayBack.Ending.PETER_TAKEN : WayBack.Ending.PETER_LEFT;
+    }
+
     /** Everyone is home ({@link WayBack#home}): taken, Peter lands beside the Space-Time owner. The scene is over either way. */
     static void home(MinecraftServer server, @Nullable ServerPlayer owner, WayBack.Ending ending) {
         Scene s = scene;

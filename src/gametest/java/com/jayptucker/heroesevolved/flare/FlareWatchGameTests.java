@@ -108,6 +108,26 @@ public final class FlareWatchGameTests {
         }
     }
 
+    /** Turned aside, the readings are old papers: whoever picks them up afterwards isn't told a flare is coming. */
+    @GameTest(template = "rewind_empty", batch = "flare.watch", timeoutTicks = 100)
+    public static void onceItIsTurnedTheReadingsAnnounceNothing(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        Finder a = new Finder(h, 1, "fw-first"), late = new Finder(h, 5, "fw-after");
+        try {
+            FlareWatch.clear(server);
+            StoryDiscoveries.found(a, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
+            h.assertTrue(FlareWatch.knows(server, a.getUUID()), "Found while it is coming");
+            FlareWatch.turn(server);
+            String said = Component.translatable("story.heroesevolved.flare_watch.found").getString();
+            StoryDiscoveries.found(late, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
+            h.assertTrue(!late.told.contains(said) && !FlareWatch.knows(server, late.getUUID()), "Found after it: no title, no countdown: " + late.told);
+            h.succeed();
+        } finally {
+            FlareWatch.clear(server);
+            leave(a); leave(late);
+        }
+    }
+
     /** A single-player game hands the packet over as it is; across a network it is written and read. */
     @GameTest(template = "rewind_empty", timeoutTicks = 20)
     public static void theCountdownCrossesTheNetwork(GameTestHelper h) {
