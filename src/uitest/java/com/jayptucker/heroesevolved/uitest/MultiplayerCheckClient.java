@@ -178,6 +178,7 @@ public final class MultiplayerCheckClient {
                     if (only.equals("story")) storyVerdict();
                     if (only.equals("titles")) titleVerdict();
                     if (only.equals("hole")) holeVerdict();
+                    if (only.equals("reborn")) rebornVerdict();
                     if (only.equals("builds")) for (int i = 0; i < 3; i++) PreviewQuiet.check("MULTIPLAYER_CHECK builds", buildsSeen[i],
                             new String[]{"the marked box", "both builds adrift", "one coming down"}[i] + " reached this client");
                     if (only.equals("newpowers") && reserves.size() < (System.getProperty("heroes.check.power") == null ? 2 : 1)) PreviewQuiet.report("MULTIPLAYER_CHECK newpowers FAIL this client only heard of " + reserves);
@@ -192,6 +193,7 @@ public final class MultiplayerCheckClient {
                     if (System.getProperty("heroes.check.only", "").equals("story")) storyVerdict();
                     if (System.getProperty("heroes.check.only", "").equals("titles")) titleVerdict();
                     if (System.getProperty("heroes.check.only", "").equals("hole")) holeVerdict();
+                    if (System.getProperty("heroes.check.only", "").equals("reborn")) rebornVerdict();
                     end("MULTIPLAYER_CHECK FAIL the server reported problems (" + why + "); see its multiplayer-check-server.txt");
                 }
             } else if (++gone > 400) {
@@ -324,6 +326,10 @@ public final class MultiplayerCheckClient {
         if ("story".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) story(mc);
         if ("titles".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) titles(mc);
         if ("hole".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) hole(mc);
+        if ("reborn".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) {
+            String photograph = com.jayptucker.heroesevolved.reborn.RebornCheck.seen();
+            if (photograph != null) capture = photograph;
+        }
         // Sylar's "too fast" (-PcheckOnly=drain): the server clicks through his talk itself; photograph the held view with
         // his box up, then the drain once it has gone.
         if ("drain".equals(System.getProperty("heroes.check.only", ""))) {
@@ -925,6 +931,13 @@ public final class MultiplayerCheckClient {
         if (titleSeen < 60 && t >= 60) capture = "multiplayer-title-volume.png";
         if (titleSeen < 330 && t >= 330) capture = "multiplayer-title-chapter.png";
         titleSeen = Math.max(titleSeen, t);
+    }
+
+    /** The reborn step (-PcheckOnly=reborn): the tracker, the Journal and each of Chapter One's films, off a real server. */
+    private static void rebornVerdict() {
+        String said = com.jayptucker.heroesevolved.reborn.RebornCheck.describe();
+        PreviewQuiet.check("MULTIPLAYER_CHECK reborn told", com.jayptucker.heroesevolved.reborn.RebornCheck.told(), "what to do next reached this client at every beat (" + said + ")");
+        PreviewQuiet.check("MULTIPLAYER_CHECK reborn films", com.jayptucker.heroesevolved.reborn.RebornCheck.shown(), "every film played on this client (" + said + ")");
     }
 
     private static void titleVerdict() {

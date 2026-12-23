@@ -128,8 +128,11 @@ public final class TowerGeometry {
             LENDS_TOO = {{DRAGGED, 13.4, 54.06}, {DRAGGED + 28, 9.9, 54.6}, {JOINED - 12, 9.9, 54.6}, {JOINED + 4, 10.75, 54.5}};
     /** Everybody after the first of the others: where they wait, where they crowd in, and where they get out to. */
     private static final double[][] WAIT = {{9.5, 57.2}, {11, 57.8}, {11, 51.4}, {9.6, 58.6}, {9.5, 50.4}, {11.1, 59.2}, {10.9, 50}},
-            IN = {{15.8, 56.8}, {15.2, 57.8}, {15.4, 53.4}, {16.6, 57.6}, {15.4, 55.6}, {15.9, 51.2}, {17.2, 57}},
-            FAR_BACK = {{9.5, 57.6}, {10.9, 58.6}, {9.4, 52.1}, {9.6, 58.9}, {9.4, 50.3}, {11.2, 59.4}, {9.5, 49.6}};
+            IN = {{15.8, 56.8}, {15.2, 57.8}, {15.4, 53.4}, {16.6, 57.6}, {15.4, 55.6}, {14.9, 56.8}, {17.2, 57}},
+            FAR_BACK = {{9.5, 57.6}, {10.9, 58.6}, {9.4, 52.1}, {9.6, 58.9}, {9.4, 50.3}, {11.2, 59.4}, {9.5, 51.2}},
+            /* The door is three blocks wide, and they all go through it at once, twice: how long each holds back, and where across it they go, so that nobody runs through anybody (looked for, not drawn). */
+            GETS_IN = {{10, 55.4}, {0, 54.6}, {14, 54.2}, {2, 53.8}, {18, 54.6}, {10, 54.2}, {6, 54.6}},
+            GETS_OUT = {{-2, 55.4}, {18, 54.6}, {-6, 54.6}, {2, 55}, {-4, 55}, {14, 54.6}, {6, 54.6}};
 
     /** Which part somebody plays: the one who runs, who holds up the light, who gives it the sun, one of the rest (from {@link #REST} on), or, with only two there, the run and the sun both. */
     public static final int RUNS_IN = 0, SHIELDS = 1, LENDS = 2, REST = 3, BOTH = 99;
@@ -143,9 +146,9 @@ public final class TowerGeometry {
             case BOTH -> along(t < DRAGGED ? RUNNER : LENDS_TOO, t);
             default -> {
                 int i = (part - REST - 1) % WAIT.length;
-                float late = 3 * i;
-                double[][] keys = {{0, WAIT[i][0], WAIT[i][1]}, {GOES + 22 + late, WAIT[i][0], WAIT[i][1]}, {GOES + 40 + late, 13.4, 54.6}, {GOES + 50 + late, 15.1, 54.6}, {GOES + 64 + late, IN[i][0], IN[i][1]}, {RUNS - 6, IN[i][0], IN[i][1]}, {RUNS + 8 + late, 15.1, 54.6}, {RUNS + 18 + late, 13.2, 54.6},
-                        {OUT + 2 + late, FAR_BACK[i][0], FAR_BACK[i][1]}};
+                double in = GETS_IN[i][0], to = GETS_IN[i][1], out = GETS_OUT[i][0], by = GETS_OUT[i][1];
+                double[][] keys = {{0, WAIT[i][0], WAIT[i][1]}, {GOES + 22 + in, WAIT[i][0], WAIT[i][1]}, {GOES + 40 + in, 13.4, to}, {GOES + 50 + in, 15.1, to}, {GOES + 64 + in, IN[i][0], IN[i][1]},
+                        {RUNS + out, IN[i][0], IN[i][1]}, {RUNS + 12 + out, 15.1, by}, {RUNS + 22 + out, 13.2, by}, {RUNS + 46 + out, FAR_BACK[i][0], FAR_BACK[i][1]}};
                 yield along(keys, t);
             }
         };
@@ -157,7 +160,7 @@ public final class TowerGeometry {
         if (t < LEANS - 16) return along(new double[][] {{BACK_IN, 11.6, 54.4}, {BACK_IN + 18, 14.95, 54.3}}, t);
         if (t < MOVES) return along(new double[][] {{LEANS - 16, 14.95, 54.3}, {LEANS - 2, 15.02, 53.25}}, t);
         if (t < SHUT) return new Vec3(15.02, FLOOR, Math.min(55.5, edge(t) + .25));
-        return along(new double[][] {{SHUT, 15.02, 55.5}, {SHUT + 26, 14.98, 54.24}}, t);
+        return along(new double[][] {{SHUT, 15.02, 55.5}, {SHUT + 26, 14.98, 54.44}}, t);
     }
     /** Which way she looks in it, in the drawing's own degrees (90 is west, at them; 270 is east, into the room). */
     public static float lilyYaw(float t) {

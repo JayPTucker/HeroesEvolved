@@ -28,7 +28,8 @@
 // walk in the old land and whole sword, and Overgrowth's garden; both runs; -PcheckPower=overgrowth, or another of them, for that one alone, also both
 // runs) and -PcheckOnly=builds (2.0: the box round a build, the biggest and most
 // mixed one there can be adrift in space, one coming down and its wreck; both runs) and -PcheckOnly=titles (a chapter's title on
-// a real trip to the past: it waits for the client's world to load, then plays; both runs) do the same. Never bundled into the mod JAR.
+// a real trip to the past: it waits for the client's world to load, then plays; both runs) and -PcheckOnly=reborn (Volume Two, Chapter One:
+// the tracker and the Journal at every beat, the ship's dark, Noonday's light and a showing of each film; both runs) do the same. Never bundled into the mod JAR.
 // -PcheckMismatch=true (given to the client run) expects the join to be refused because the two builds' Heroes Evolved
 // differ, photographs the refusal (mismatch-refused.png) and passes only if it names Heroes Evolved and says what to do.
 // Pair it with a server built from a copy with another mod_version and VersionMismatch.NETWORK (docs/agents/servers.md).

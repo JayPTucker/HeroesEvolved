@@ -153,7 +153,7 @@ public final class DoorFilm {
             return shot(9.05 + .5 * in, 34.95 + shake * Mth.sin(t * 3.1F), 55 - .1 * in + shake * Mth.cos(t * 2.3F), 13.7, 34.4, 54.35);
         }
         // Her hand, and theirs. (From the side their arm isn't on, and gone before whoever drags them off comes through here.)
-        if (t < DRAGGED - 13) { float in = k(t, WINDOW_AT - 6, DRAGGED); return shot(12.62 + .12 * in, 34.8 - .03 * in, 55.18 - .04 * in, 14.2, 34.5, 54.5); }
+        if (t < DRAGGED - 13) { float in = k(t, WINDOW_AT - 6, DRAGGED); return shot(12.55 + .12 * in, 34.8 - .03 * in, 54.8 - .03 * in, 14.2, 34.5, 54.48); }
         // Dragged back; and one of them steps past, the other way.
         if (t < JOINED + 2) { float in = k(t, DRAGGED - 13, JOINED); return shot(6.3 - .4 * in, 35.7 + .4 * in, 58.1 + .4 * in, 11.6 - .3 * in, 34.4, 54.4); }
         if (t < WHITE + 4) { float in = k(t, JOINED + 2, WHITE); return shot(9.1 - .2 * in, 35, 56.75 + .1 * in, 11.3, 34.5, 54.5); }

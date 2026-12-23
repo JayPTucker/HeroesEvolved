@@ -112,7 +112,13 @@ public final class RebornGameTests {
             for (String kept : List.of("wake_up", "class", "level_5", "team", Objectives.COMBO, Objectives.WAKE, "reborn_navigator")) h.assertTrue(Objectives.listed(p, Objectives.find(kept)), kept + " is still theirs");
             h.assertTrue(!Objectives.listed(p, Objectives.find("reborn_tour")), "and there is no tour in a world with no first town");
             h.assertTrue(Objectives.next(p).id().equals(Objectives.WAKE), "Next: " + Objectives.next(p).id());
+            // The relay's log sends them to Noonday, until there is nothing left there to do.
+            p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY).discover("Relay Log: The Noon Trace"));
+            h.assertTrue(StoryLead.next(p).contains("Noonday"), "The log they carry says where: " + StoryLead.next(p));
+            com.jayptucker.heroesevolved.flare.FlareWatch.turn(server);
+            h.assertTrue(!StoryLead.next(p).contains("Noonday"), "Not once the flare is turned: " + StoryLead.next(p));
         } finally {
+            com.jayptucker.heroesevolved.flare.FlareWatch.clear(server);
             ClaireTestSupport.at(server, was);
             NewWorldTestSupport.forget(server, p.getUUID());
             p.setData(ModDataAttachments.OBJECTIVES, objectives);

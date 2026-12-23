@@ -243,13 +243,14 @@ public final class Reborn {
     public static @Nullable String lead(ServerPlayer p) {
         MinecraftServer server = p.getServer();
         if (server == null || !NewWorld.crossed(p)) return null;
-        String story = !running(server) ? null : !Team.missing(server).isEmpty()
-                ? "What comes next takes a team of Evolved people, and not all of them are with you. If one of you has stopped playing, whoever runs this world can give what they had to somebody else."
-                : beat(server) == Beat.TOWN ? town(server, p) : beat(server) == Beat.TOUR ? Tour.lead(server)
+        String story = !running(server) ? null : beat(server) == Beat.TOWN ? town(server, p) : beat(server) == Beat.TOUR ? Tour.lead(server)
                 : tells(server) ? "Guynorman is out looking for her. Peter is in, at his shop. Somebody has to tell him."
                 : at(server, Beat.VISITED) && RebornData.get(server).flag(TOLD_PETER) ? "Peter has gone up to the lab, to talk to Lily. Stay near the town, and be indoors after dark." : lead(server, beat(server));
-        return story != null ? story : elsewhere(p);
+        if (story == null) return elsewhere(p);
+        // (After it, not in its place: there may be something they can do before then without the others.)
+        return Team.missing(server).isEmpty() ? story : story + HELD_UP;
     }
+    static final String HELD_UP = "\n\nWhat comes next takes a team of Evolved people, and not all of them are with you. If one of you has stopped playing, whoever runs this world can give what they had to somebody else.";
 
     /** What a beat's line is here: in a world whose Peter never came through, nothing sends anybody to him. */
     private static String lead(MinecraftServer server, Beat beat) {
@@ -286,9 +287,10 @@ public final class Reborn {
 
     /** The lead where the story isn't: a world without a first town, one with it switched off, or past where it goes so far. */
     private static @Nullable String elsewhere(ServerPlayer p) {
+        // (First: once it is turned there is nothing at Noonday to be sent to, whatever they are carrying.)
+        if (FlareWatch.turned(p.getServer())) return "The sun is only the sun again. This world is yours to live in, and there is plenty of it nobody has walked.";
         if (StoryDiscoveries.has(p, "Relay Log: The Noon Trace"))
             return "The Bureau of Meridian Survey is hiding something about the sun, and its relay stations send all of it to one place: Noonday. The map in a station's chest marks it with a red cross.";
-        if (FlareWatch.turned(p.getServer())) return "The sun is only the sun again. This world is yours to live in, and there is plenty of it nobody has walked.";
         if (Neighbour.met(p.getServer(), p.getUUID()))
             return "Guynorman can't make the sky add up. The survey people have masts on half the hills, sending what they hear to a place they won't put on a map. Find one of their relay stations.";
         return "This isn't the world you left, but there are people in it. Find a town, and ask anyone there who to see about the sky.";

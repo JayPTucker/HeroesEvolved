@@ -96,6 +96,12 @@ public final class FlareWatchGameTests {
             h.assertTrue(FlareWatch.knows(server, d.getUUID()), "On the team, they do");
             leave(d);
 
+            // Read late, they say what is left of it.
+            for (long left : new long[]{FlareWatch.LENGTH, Duration.ofDays(3).toMillis(), Duration.ofHours(5).toMillis()}) {
+                String words = FlareWatch.when(left).getString();
+                h.assertTrue(words.equals(left == FlareWatch.LENGTH ? "two and a half weeks" : left > FlareGeometry.LAST_DAY ? "3 days" : "5 hours"), "As a person says it: " + words);
+            }
+
             now[0] += Duration.ofDays(5).toMillis();
             h.assertTrue(FlareWatch.remaining(server) == 0 && FlareWatch.revealed(server) && FlareWatch.lead(a).contains("has hit"), "And then the day has come");
             h.assertTrue(FlareWatch.words(Duration.ofDays(13).plusHours(23).plusMinutes(5).toMillis()).equals("13d 23h 05m") && FlareWatch.words(Duration.ofHours(2).toMillis()).equals("2h 00m")
@@ -118,9 +124,10 @@ public final class FlareWatchGameTests {
             StoryDiscoveries.found(a, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
             h.assertTrue(FlareWatch.knows(server, a.getUUID()), "Found while it is coming");
             FlareWatch.turn(server);
-            String said = Component.translatable("story.heroesevolved.flare_watch.found").getString();
+            String said = "The Bureau has known for months";
+            h.assertTrue(a.told.stream().anyMatch(s -> s.contains(said)), "Told as they found it: " + a.told);
             StoryDiscoveries.found(late, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
-            h.assertTrue(!late.told.contains(said) && !FlareWatch.knows(server, late.getUUID()), "Found after it: no title, no countdown: " + late.told);
+            h.assertTrue(late.told.stream().noneMatch(s -> s.contains(said)) && !FlareWatch.knows(server, late.getUUID()), "Found after it: no title, no countdown: " + late.told);
             h.succeed();
         } finally {
             FlareWatch.clear(server);

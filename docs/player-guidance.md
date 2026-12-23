@@ -100,6 +100,8 @@ Your **Journal** (**J**) opens on its **Objectives**: things worth doing, in par
 - Objectives belong to a world. Once you have crossed, those that can only be done in the old world (its story, its great
   fights, its villages, and the power you left there) are no longer listed or tracked unless you had done them. The rest, such
   as a class, levels, a team and combos, are yours in both.
+- What your world finished without you (the way back, Claire's rescue, the End once the black hole is open) isn't listed
+  either: it can't be done again.
 - The **Journal** tab in the hero menu shows a gold badge with the number of rewards waiting.
 - Done stays done: losing your power (the Asylum's return, the Shanti strain) never takes an objective back, and
   dying keeps them.

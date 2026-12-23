@@ -247,8 +247,8 @@ These wait for the crossing and the flare's story.
   into you, until only a thread of light and one bright bead are left. Then the bead breaks and the whole sun is yours:
   its corona streams out, everyone near throws a long shadow, and it sinks into your chest.
 - **Awakening:** the story's ([How it wakes](#how-it-wakes)).
-- **At the observatory (around Level 10):** Sunborn and Aurora learn their combo, [True Blue](power-combos.md#true-blue)
-  (built; it opens at Level 10 anywhere until the story teaches it).
+- **At the observatory, and in the Endborn's ship:** the blue beam wakes you both at Guynorman's tracker, and [the ship](the-new-world.md#the-ship-the-needle-points-at)
+  teaches the two of you to do it on purpose, at any Power Level: [True Blue](power-combos.md#true-blue) (built; anywhere else it opens at Level 10).
 - **At the turning (around Level 15):** Aurora raises Magnetosphere over the sky; Sunborn holds Second Dawn under it,
   drinking what breaks through, and sends it back up as the pillar.
 - **What the scientist says:** he explains how sunlight is stored in plants and how lenses focus it. He thinks Daylight

@@ -64,12 +64,21 @@ public final class RebornData extends SavedData {
         return true;
     }
 
-    /** As if the chapter hadn't begun: nobody met, nothing done. Who has been paid for what stays, or starting over would pay twice; and so does what an admin has switched. */
+    /**
+     * What stands changed in the world, said by whoever changed it: each of them looks at its own and puts it back when the
+     * story is before it. Forgotten, the tower would stay a wreck and Guynorman's dome dark.
+     */
+    private static final Set<String> STANDING = Set.of(NoonTower.HEADED, NoonTower.WRECKED, NoonTower.DARK, Aftermath.NOTED, Aftermath.DARK);
+
+    /**
+     * As if the chapter hadn't begun: nobody met, nothing done. Who has been paid for what stays, or starting over would pay twice;
+     * and so does what an admin has switched, and what is still to be put back in the world ({@link #STANDING}).
+     */
     void restart() {
         beat = Beat.TOWN;
         closed = false;
         cast.clear();
-        flags.retainAll(Set.of(Team.ANYONE));
+        flags.removeIf(flag -> !flag.equals(Team.ANYONE) && !STANDING.contains(flag));
         stop = 0;
         fell = -1;
         answers.clear();

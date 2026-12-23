@@ -154,7 +154,7 @@ public final class TrueBlue {
     // ------------------------------------------------------------------
 
     private static boolean wields(ServerPlayer p, net.minecraft.resources.ResourceLocation power) {
-        return (PlayerProgressionService.getPowerLevel(p) >= LEVEL || com.jayptucker.heroesevolved.reborn.ColdRoom.teaches(p)) && PowerCombos.wields(p, power);
+        return (PlayerProgressionService.getPowerLevel(p) >= LEVEL || com.jayptucker.heroesevolved.reborn.ColdRoom.teaches(p)) && PowerCombos.holds(p, power);
     }
 
     /** What it does more to than burn: a creature that answers to it in its own way. Told each {@link TrueBlueGeometry#BEAT} it stands in it, before it is hurt. */

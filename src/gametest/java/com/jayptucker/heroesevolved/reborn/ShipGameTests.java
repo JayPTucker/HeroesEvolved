@@ -165,7 +165,7 @@ public final class ShipGameTests {
         Aboard s = new Aboard(h, Beat.ABOARD);
         Run run = s.run;
         FreighterGameTests.skipTo(run, FreighterGeometry.AFTER);
-        for (ServerPlayer p : s.both()) { PlayerProgressionService.setPowerLevel(p, 5); s.to(p, run.world(60.5, 3, p == s.aurora ? 11 : 12.5)); }
+        for (ServerPlayer p : s.both()) { PlayerProgressionService.setPowerLevel(p, 1); s.to(p, run.world(60.5, 3, p == s.aurora ? 11 : 12.5)); }
         NavigatorEntity[] her = {null};
         s.play(h, List.of(
                 s.wait(4),
@@ -309,6 +309,9 @@ public final class ShipGameTests {
                     h.assertTrue(said.contains("Where is Noonday?") && said.stream().anyMatch(l -> l.startsWith("I ought to come.")), "He marks it for them all the same: " + said);
                     h.assertTrue(said.stream().noneMatch(l -> l.contains("gull") || l.contains("neighbor")), "and has nothing else on his mind: " + said);
                     h.assertTrue(Reborn.at(s.server, Beat.NOONDAY), "The story is where it was: " + Reborn.beat(s.server));
+                    // (To somebody who fell as he did, and whom he knows.)
+                    NewWorldTestSupport.crossed(s.server, s.aurora.getUUID(), "crossed", NewPowers.AURORA);
+                    s.data.flag("peter:met:" + s.aurora.getUUID(), true);
                     String peter = DialogueTestSupport.first(OldPeter.script(s.aurora, him));
                     h.assertTrue(peter.startsWith("Have you found her?"), "Nor has Peter: " + peter);
                     return true;

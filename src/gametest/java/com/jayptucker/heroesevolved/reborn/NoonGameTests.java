@@ -40,6 +40,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -85,8 +86,8 @@ public final class NoonGameTests {
         for (int part : parts) for (boolean alone : new boolean[] {true, false}) for (int t = 0; t <= DOOR_END; t += 2) clear(h, drawn, mark(part, alone, t), "part " + part + (alone ? " of three" : "") + " at " + t, t);
         for (int t = 0; t < WHITE; t += 2) if (t < FALLS || t > CAUGHT) clear(h, drawn, lily(t), "Lily at " + t, t);
         // Two of those who aren't being carried or dragged are never one inside the other.
-        for (int t = 0; t <= DOOR_END; t += 4) for (int a = 0; a < 7; a++) for (int b = a + 1; b < 7; b++)
-            h.assertTrue(mark(a, false, t).distanceTo(mark(b, false, t)) > .25, "Parts " + a + " and " + b + " are in the same place at " + t + ": " + mark(a, false, t) + mark(b, false, t));
+        for (int t = 0; t <= DOOR_END; t += 2) for (int a = 0; a < 11; a++) for (int b = a + 1; b < 11; b++)
+            h.assertTrue(mark(a, false, t).distanceTo(mark(b, false, t)) > .35, "Parts " + a + " and " + b + " are in the same place at " + t + ": " + mark(a, false, t) + mark(b, false, t));
         h.assertTrue(!NoonTower.lamps().isEmpty() && NoonTower.lamps().entrySet().stream().allMatch(e -> e.getValue().equals(drawn.get(e.getKey()))), "Every lamp is where its drawing has it");
         BlockPos sign = new BlockPos(12, 35, 56);
         h.assertTrue(whole.cells().stream().anyMatch(c -> c.offset().offset(whole.anchorX, whole.anchorY, whole.anchorZ).equals(sign) && c.state().getBlock() instanceof WallSignBlock && String.valueOf(c.marker()).contains("shuts")),
@@ -257,7 +258,12 @@ public final class NoonGameTests {
                 () -> s.lit() > NoonTower.lamps().size() / 2,
                 () -> { RebornAdmin.to(s.server, Beat.FAR); s.together(25.5, 17, 37); return true; },
                 () -> s.lily() == 1 && s.leaf(52) == 12 && s.leaf(55) == 0 && s.shut() == 12,
-                () -> { h.assertTrue(s.wreckage() > 20 && s.lit() == NoonTower.lamps().size(), "The console puts all of it back: " + s.lit()); return true; }));
+                () -> { h.assertTrue(s.wreckage() > 20 && s.lit() == NoonTower.lamps().size(), "The console puts all of it back: " + s.lit()); return true; },
+                // So does starting the whole chapter over, from the end of it.
+                () -> { RebornAdmin.to(s.server, Beat.AFTER); return true; },
+                () -> s.wreckage() == 0 && s.leaf(55) == 12,
+                () -> { RebornAdmin.start(s.server, null, 2); h.assertTrue(Reborn.at(s.server, Beat.TOWN), "It starts over: " + Reborn.beat(s.server)); s.together(25.5, 17, 37); return true; },
+                () -> s.wreckage() > 20 && s.leaf(52) == 12 && s.leaf(55) == 0 && s.lit() == NoonTower.lamps().size()));
     }
 
     /** With both films switched off: in at the hall and it is dark, up at the door and it is shut, and nobody is left out of it. */
@@ -369,7 +375,10 @@ public final class NoonGameTests {
                     RebornAdmin.to(s.server, Beat.AFTER);
                     h.assertTrue(!s.data.flag(Aftermath.TOLD), "and Peter hasn't heard");
                     return true;
-                }));
+                },
+                () -> Aftermath.dark(s.server) && s.world.getBlockState(note).getBlock() instanceof WallSignBlock,
+                () -> { RebornAdmin.start(s.server, null, 2); return true; },
+                () -> !Aftermath.dark(s.server) && !(s.world.getBlockState(note).getBlock() instanceof WallSignBlock) && lit(s, dome) == Aftermath.lamps().size()));
     }
     private static int lit(Story s, Observatory.Dome dome) {
         int n = 0;
@@ -405,6 +414,11 @@ public final class NoonGameTests {
             site = new Site(new BlockPos(6_030, 150, 6_010), Rotation.CLOCKWISE_90);
             Noonday.stands(site);
             hold(BlockPos.containing(at(20, 0, 28)), 3);
+            // (Nothing is placed over what can't be broken, and the last of these may have left its doors anywhere.)
+            for (int y = 0; y < 4; y++) {
+                for (int z = 50; z < 56; z++) world.setBlock(site.cell(14, 33 + y, z), Blocks.AIR.defaultBlockState(), 2);
+                for (int x = 24; x < 27; x++) world.setBlock(site.cell(x, 8 + y, 26), Blocks.AIR.defaultBlockState(), 2);
+            }
             Blueprint whole = Blueprint.load(NoonTower.WHOLE);
             whole.place(world, site.cell(whole.anchorX, whole.anchorY, whole.anchorZ), site.turn());
             Map<BlockPos, BlockState> stands = new HashMap<>();

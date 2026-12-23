@@ -30,6 +30,9 @@ import java.util.List;
 public record GirdersPayload(int film, long start, BlockPos origin, int turn, int lily, int peter, List<Integer> people, boolean light, boolean watch,
                              List<BlockPos> way) implements CustomPacketPayload {
     public static final int NONE = 0, GIRDERS = 1, LEAVING = 2, BEAM = 3, GLASS = 4, HALL = 5, DOOR = 6;
+    /** The most people one of them can have in it: more than a packet holds drops the player from a server. */
+    public static final int MOST = 64;
+    public GirdersPayload { if (people.size() > MOST) people = List.copyOf(people.subList(0, MOST)); }
     public static final GirdersPayload STOP = new GirdersPayload(NONE, 0, BlockPos.ZERO, 0, -1, -1, List.of(), false, false, List.of());
 
     public static GirdersPayload girders(long start, PictureHouse.Spot spot, int lily, List<Integer> faces, boolean light) {
@@ -59,7 +62,7 @@ public record GirdersPayload(int film, long start, BlockPos origin, int turn, in
     public PictureHouse.Spot spot() { return new PictureHouse.Spot(origin, Rotation.values()[turn & 3]); }
 
     public static final Type<GirdersPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "girders"));
-    private static final StreamCodec<ByteBuf, List<Integer>> IDS = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(64));
+    private static final StreamCodec<ByteBuf, List<Integer>> IDS = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(MOST));
     private static final StreamCodec<ByteBuf, List<BlockPos>> PLACES = BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list(8));
     public static final StreamCodec<ByteBuf, GirdersPayload> STREAM_CODEC = StreamCodec.of((buf, p) -> {
         buf.writeByte(p.film);

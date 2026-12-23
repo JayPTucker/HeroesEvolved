@@ -47,12 +47,21 @@ public record StoryJournalPayload(
     public static final Type<StoryJournalPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "story_journal"));
 
+    /** The most of each that fits: more than a packet holds drops the player from a server. */
+    public static final int LEAD = 512, SOFAR = 1024, ROLL = 64;
     private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> STRINGS =
             ByteBufCodecs.stringUtf8(512).apply(ByteBufCodecs.list(64)).cast();
 
+    public StoryJournalPayload {
+        lead = fits(lead, LEAD);
+        sofar = fits(sofar, SOFAR);
+        if (roll.size() > ROLL) roll = List.copyOf(roll.subList(0, ROLL));
+    }
+    private static String fits(String text, int most) { return text.length() <= most ? text : text.substring(0, most - 1) + "…"; }
+
     public static final StreamCodec<RegistryFriendlyByteBuf, StoryJournalPayload> STREAM_CODEC =
             StreamCodec.of((buffer, payload) -> {
-                buffer.writeUtf(payload.lead, 512);
+                buffer.writeUtf(payload.lead, LEAD);
                 STRINGS.encode(buffer, payload.records);
                 buffer.writeVarInt(payload.recordTotal);
                 STRINGS.encode(buffer, payload.memories);
@@ -68,14 +77,14 @@ public record StoryJournalPayload(
                 if (payload.signalLocation != null) buffer.writeBlockPos(payload.signalLocation);
                 buffer.writeVarInt(payload.signalRescued);
                 buffer.writeBoolean(payload.crossed);
-                buffer.writeUtf(payload.sofar, 1024);
+                buffer.writeUtf(payload.sofar, SOFAR);
                 STRINGS.encode(buffer, payload.roll);
-            }, buffer -> new StoryJournalPayload(buffer.readUtf(512), STRINGS.decode(buffer),
+            }, buffer -> new StoryJournalPayload(buffer.readUtf(LEAD), STRINGS.decode(buffer),
                     buffer.readVarInt(), STRINGS.decode(buffer), buffer.readVarInt(),
                     buffer.readBoolean(), buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readVarInt(), STRINGS.decode(buffer), STRINGS.decode(buffer), buffer.readEnum(Phase.class),
                     buffer.readBoolean() ? buffer.readBlockPos() : null, buffer.readVarInt(),
-                    buffer.readBoolean(), buffer.readUtf(1024), STRINGS.decode(buffer)));
+                    buffer.readBoolean(), buffer.readUtf(SOFAR), STRINGS.decode(buffer)));
 
     /** Gathers everything the journal shows for this player. */
     public static StoryJournalPayload of(ServerPlayer player) {

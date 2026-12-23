@@ -208,5 +208,18 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Whoever is carried is drawn from the body that carries them** (`entity/client/Carried`), not from their own place. Lily was first moved along by the
   server beside the runner, and the user saw her lag behind: two bodies moved over the network are never on the same tick. Ask the carrier's own drawn
   position, turn and lean for this frame, hang the carried one from it, and pose both sets of arms for it.
+- **"Start over" keeps what says how things stand in the world** (`RebornData.STANDING`: the tower wrecked, its lamps, the dome's, the
+  note on it). With those flags gone, nothing knew there was anything to put back, and a second telling found the iron door shut.
+  A new flag that says a real block has been changed goes in that list.
+- **`Blueprint.place` never overwrites what can't be broken.** The iron door is unbreakable, so a test that places the tower again
+  over an old one keeps the old door: clear those cells first (`NoonGameTests.Story`).
+- **Several people through one door need a way each.** Everyone after the fourth ran the same line three ticks apart, and with six or
+  more, two were in one place at the doorway. How long each holds back and where across the door they go (`TowerGeometry.GETS_IN`,
+  `GETS_OUT`) was found by a search over every tick; `NoonGameTests.nobodyWalksThroughAWall` compares all eleven parts.
+- **A mark behind a post is a face behind a post.** The lens along the faces in "NO!" is a block and a half in front of each mark, so
+  look at the drawing for anything between the two (`GirdersGeometry.mark`).
+- **New messages: raise `VersionMismatch.NETWORK`, cap every string where the message is made,** and run
+  `RebornPacketGameTests` and the multiplayer check's `reborn` step. A page of the Journal one letter over its limit
+  disconnects whoever it is sent to, and single-player never shows it.
 - **Clean up a test's players and their powers:** a power given in one test stays claimed by that player (`PowerOwnershipSavedData`), and a later test in another
   class can't give it to anybody. `PowerOwnershipTestSupport.release` in the stage's `close`.

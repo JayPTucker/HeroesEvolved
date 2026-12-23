@@ -248,8 +248,8 @@ These wait for the crossing and the flare's story.
   it breaks: a crown of curtains opens overhead, a ring of them runs out across the ground, and the iron flies home to
   your waist.
 - **Awakening:** the story's ([How it wakes](#how-it-wakes)).
-- **At the observatory (around Level 10):** Aurora and Sunborn learn their two-player combo, [True Blue](power-combos.md#true-blue)
-  (built; it opens at Level 10 anywhere until the story teaches it).
+- **At the observatory, and in the Endborn's ship:** the blue beam wakes you both at Guynorman's tracker, and [the ship](the-new-world.md#the-ship-the-needle-points-at)
+  teaches the two of you to do it on purpose, at any Power Level: [True Blue](power-combos.md#true-blue) (built; anywhere else it opens at Level 10).
 - **At the turning (around Level 15):** Aurora raises Magnetosphere over the sky while Sunborn takes in what gets
   through.
 - **What the scientist says:** he explains the planet's field and how compass needles swing near you. He thinks Lodes

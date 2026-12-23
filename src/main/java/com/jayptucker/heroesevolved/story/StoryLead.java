@@ -52,6 +52,9 @@ public final class StoryLead {
     static String later(ServerPlayer player) {
         var server = player.getServer();
         if (server == null) return null;
+        // (The End is won, and this is somebody who wasn't there for it: nothing of the old world's story is left but the way out of it.)
+        if (com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server))
+            return "Sylar is dead, and what took him is still open in the End. Whoever goes near it goes through, to wherever the others went, and nobody has come back. Step through the End portal when you're ready to leave this world.";
         String watch = com.jayptucker.heroesevolved.flare.FlareWatch.lead(player);
         if (watch != null) return watch;
         String flare = com.jayptucker.heroesevolved.flare.SolarFlare.lead(server);

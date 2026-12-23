@@ -162,16 +162,31 @@ public final class FlareWatch extends SavedData {
         for (ServerPlayer x : server.getPlayerList().getPlayers()) if (!told.contains(x.getUUID())) send(x, false);
     }
 
+    /** How long {@code left} is, as a person says it: the whole of it, or the days, or at the end the hours. */
+    static Component when(long left) {
+        String key = "story.heroesevolved.flare_watch.when.";
+        if (left > LENGTH - FlareGeometry.LAST_DAY) return Component.translatable(key + "whole");
+        long hours = Duration.ofMillis(left).plusMinutes(59).toHours();
+        return hours >= 48 ? Component.translatable(key + "days", hours / 24) : Component.translatable(key + "hours", Math.max(2, hours));
+    }
+
     private static void tell(ServerPlayer p, ServerPlayer finder) {
         if (!counting(p.server)) {
             p.sendSystemMessage(Component.translatable("story.heroesevolved.flare_watch.known").withStyle(ChatFormatting.GOLD));
             return;
         }
+        // (Whoever reads them late is told what is left of it, not what they say.)
+        long left = remaining(p.server);
+        if (left == 0) {
+            p.sendSystemMessage(Component.translatable("story.heroesevolved.flare_watch.late").withStyle(ChatFormatting.GOLD));
+            return;
+        }
+        Component when = when(left);
         p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 90, 30));
-        p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("story.heroesevolved.flare_watch.subtitle").withStyle(ChatFormatting.GOLD)));
+        p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("story.heroesevolved.flare_watch.subtitle", when).withStyle(ChatFormatting.GOLD)));
         p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("story.heroesevolved.flare_watch.title").withStyle(ChatFormatting.WHITE)));
-        p.sendSystemMessage((p == finder ? Component.translatable("story.heroesevolved.flare_watch.found")
-                : Component.translatable("story.heroesevolved.flare_watch.team", finder.getDisplayName())).withStyle(ChatFormatting.GOLD));
+        p.sendSystemMessage((p == finder ? Component.translatable("story.heroesevolved.flare_watch.found", when)
+                : Component.translatable("story.heroesevolved.flare_watch.team", finder.getDisplayName(), when)).withStyle(ChatFormatting.GOLD));
         p.playNotifySound(SoundEvents.BEACON_POWER_SELECT, SoundSource.AMBIENT, 1, .5F);
         p.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 1, .7F);
         send(p, true);

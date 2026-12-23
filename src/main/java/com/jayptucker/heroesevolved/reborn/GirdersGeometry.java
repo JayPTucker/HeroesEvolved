@@ -86,7 +86,7 @@ public final class GirdersGeometry {
     static final Vec3 ROUND = new Vec3(2.7, 1, 2.2);
     /** Where the {@code i}th stands: the runner first, nearest her, and nobody straight in front of anybody else. */
     public static Vec3 mark(int i) {
-        double[][] all = {{3.6, 2.4}, {3.1, 1.25}, {3.0, 3.45}, {2.4, .45}, {2.1, 2.1}, {1.6, 1.2}, {1.5, 3.1}, {1.0, .4}, {.8, 2.2}};
+        double[][] all = {{3.6, 2.4}, {3.1, 1.25}, {3.0, 3.45}, {1.75, .45}, {2.1, 2.1}, {1.6, 1.2}, {1.5, 3.1}, {1.0, .4}, {.8, 2.2}};
         double[] m = all[i < all.length ? i : 1 + i % (all.length - 1)];
         return new Vec3(m[0], 1, m[1]);
     }

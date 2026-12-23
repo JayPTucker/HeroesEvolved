@@ -212,7 +212,18 @@ public final class Objectives {
             Deed deed = Deed.doing(o.id());
             return crossed && (deed == null || Reborn.listed(player, deed));
         }
-        return !crossed || !(o.part() == Part.STORY || o.part() == Part.FIGHTS || o.id().equals(VILLAGE) || o.id().equals(AWAKEN));
+        return crossed ? !(o.part() == Part.STORY || o.part() == Part.FIGHTS || o.id().equals(VILLAGE) || o.id().equals(AWAKEN)) : !past(player.server, o.id());
+    }
+
+    /** Whether this world has done the one called {@code id} for good: whoever wasn't there for it can't do it any more, and isn't sent to. */
+    private static boolean past(net.minecraft.server.MinecraftServer server, String id) {
+        return switch (id) {
+            case WAY_BACK -> com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server).won();
+            case CLAIRE -> com.jayptucker.heroesevolved.story.claire.ClaireData.get(server).freed();
+            // (With the hole open there is no End left to fight in.)
+            case "seal", "inheritance" -> com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server);
+            default -> false;
+        };
     }
 
     public static Objective find(String id) {
