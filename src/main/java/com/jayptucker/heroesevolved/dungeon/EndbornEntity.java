@@ -567,8 +567,8 @@ public class EndbornEntity extends Monster {
 
     // ------------------------------------------------------------------
 
-    /** He doesn't fight, so a world without monsters keeps him. */
-    @Override protected boolean shouldDespawnInPeaceful() { return kind() != Kind.TOMAS && !scenes; }
+    /** A world without monsters keeps Tomas, who doesn't fight, and the Navigator: with her gone and never beaten, the ship couldn't be won. */
+    @Override protected boolean shouldDespawnInPeaceful() { return kind() != Kind.TOMAS && kind() != Kind.NAVIGATOR && !scenes; }
     @Override public boolean removeWhenFarAway(double distance) { return dungeon.isEmpty() && super.removeWhenFarAway(distance); }
     @Override protected boolean isSunBurnTick() { return false; }
     @Override public int getMaxFallDistance() { return 12; }

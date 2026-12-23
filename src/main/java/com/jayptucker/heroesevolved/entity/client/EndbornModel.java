@@ -365,6 +365,17 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
         (right ? rightFore : leftFore).translateAndRotate(stack);
         stack.translate(0, 4 / 16F, 0);
     }
+    /** How far its head is now from where it is when it stands up straight, in the model's pixels: sat down, it is a good way lower. */
+    org.joml.Vector3f headMoved() {
+        PoseStack at = new PoseStack();
+        whole.translateAndRotate(at);
+        torso.translateAndRotate(at);
+        org.joml.Vector3f now = at.last().pose().transformPosition(head.x / 16, head.y / 16, head.z / 16, new org.joml.Vector3f()).mul(16);
+        var w = whole.getInitialPose();
+        var t = torso.getInitialPose();
+        var h = head.getInitialPose();
+        return now.sub(w.x + t.x + h.x, w.y + t.y + h.y, w.z + t.z + h.z);
+    }
     /** To between its hands, for what it carries. */
     void translateToCargo(PoseStack stack) {
         whole.translateAndRotate(stack);

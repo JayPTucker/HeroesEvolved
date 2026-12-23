@@ -47,6 +47,8 @@ public final class ShipStage {
         Vec3 at = at(x, y, z), on = x < 0 ? com.jayptucker.heroesevolved.nights.NightGround.at(run().level, at.x, at.z, at.y) : null;
         if (on != null) at = on;
         p.teleportTo(p.serverLevel(), at.x, at.y, at.z, yaw, 0); p.moveTo(at.x, at.y, at.z, yaw, 0); p.setYHeadRot(yaw);
+        // (Past her gates or not: the ship would put them back at her door.)
+        Dungeons.rightly(p, at);
     }
 
     public static boolean tomas() { return Ship.tomas() != null && Ship.tomas().act() == EndbornEntity.Act.SIT; }
@@ -100,6 +102,8 @@ public final class ShipStage {
     public static boolean glass(ServerPlayer p) { return Reborn.at(p.server, Beat.GLASS); }
 
     public static Vec3 pod(int i, double out, double up, double along) { Vec3 at = ShipGeometry.before(i, out); return at(at.x + along, at.y + up, at.z); }
+    /** Which way somebody looks to face pod {@code i}'s glass. */
+    public static float facing(int i) { return ShipGeometry.podYaw(i) + 180; }
     public static void before(ServerPlayer p, int i) { Vec3 at = ShipGeometry.before(i, 1.2); put(p, at.x, at.y, at.z, ShipGeometry.podYaw(i) + 180); }
     public static void hands(ServerPlayer p, int i) {
         BlockPos c = ShipGeometry.podCell(i), pod = run().world(c.getX(), c.getY(), c.getZ());

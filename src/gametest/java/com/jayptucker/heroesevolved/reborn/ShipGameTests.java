@@ -377,7 +377,7 @@ public final class ShipGameTests {
             h.onEachTick(() -> {
                 if (closed) return;
                 try {
-                    if (++at[1] > 3_000) throw new net.minecraft.gametest.framework.GameTestAssertException("Step " + at[0] + " never came: " + Reborn.beat(server) + ", " + ColdRoom.describe() + ", Tomas " + Ship.tomas() + ", "
+                    if (++at[1] > 3_000) throw new net.minecraft.gametest.framework.GameTestAssertException("Step " + at[0] + " never came: " + Reborn.beat(server) + ", " + ColdRoom.describe() + ", " + ColdRoom.glass(run) + ", Tomas " + Ship.tomas() + ", "
                             + aurora.position().subtract(Vec3.atLowerCornerOf(run.corner)) + ", " + sunborn.position().subtract(Vec3.atLowerCornerOf(run.corner)) + ", " + (Dialogue.of(aurora) == null ? "silence" : Dialogue.of(aurora).line()));
                     if (steps.get(at[0]).getAsBoolean()) { at[0]++; at[1] = 0; }
                     if (at[0] == steps.size()) { close(); h.succeed(); }

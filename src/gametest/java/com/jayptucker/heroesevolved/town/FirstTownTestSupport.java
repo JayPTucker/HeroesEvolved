@@ -19,6 +19,9 @@ public final class FirstTownTestSupport implements AutoCloseable {
 
     private static final Set<net.minecraft.world.level.ChunkPos> SPOILT = new java.util.HashSet<>();
     private static ServerLevel SPOILT_IN;
+    /** The last one chosen, and those whose land has been made since, longest ago first. */
+    private static FirstTown.Found last;
+    private static final java.util.ArrayDeque<FirstTown.Found> MADE = new java.util.ArrayDeque<>();
 
     public FirstTownTestSupport(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
@@ -29,14 +32,15 @@ public final class FirstTownTestSupport implements AutoCloseable {
         FirstTown.forget(world);
         // (Another test may have made the land of the first choice: the next one, then, as the game itself does.)
         // They are kept for the whole run: looking for one again for every test took most of a minute each by the tenth, and then found none.
-        if (SPOILT_IN != world) { SPOILT.clear(); SPOILT_IN = world; }
-        boolean chosen = false;
-        for (int i = 0; i < 10 && !chosen; i++) {
+        if (SPOILT_IN != world) { SPOILT.clear(); MADE.clear(); last = null; SPOILT_IN = world; }
+        boolean chosen = last != null && FirstTown.settle(world, last);
+        if (!chosen && last != null) { MADE.add(last); SPOILT.add(last.chunk()); last = null; }
+        if (!chosen) {
+            // With its barn, which half of what uses this looks for. A world has only a dozen of those near its middle, and
+            // once they are all made the one used longest ago does again.
             FirstTown.Found f = FirstTown.Search.of(world, SPOILT).run(() -> false);
-            if (f == null) break;
-            // (With its barn: a world has one nearly always, and half of what uses this looks for it.)
-            chosen = FirstTown.settle(world, f) && (FirstTown.barn(world) != null || i == 9);
-            if (!chosen) { FirstTown.forget(world); SPOILT.add(f.chunk()); }
+            if (f != null && f.barn() != null) chosen = FirstTown.settle(world, last = f);
+            if (!chosen && !MADE.isEmpty()) { f = MADE.poll(); MADE.add(f); last = null; chosen = FirstTown.settle(world, f, true); }
         }
         if (!chosen) close();
         h.assertTrue(chosen, "A first town is chosen");

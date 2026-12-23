@@ -244,6 +244,12 @@ public final class ColdRoom {
         if (s != null && !s.show) { s.watching.clear(); s.everyone.clear(); played(s); }
         keeper = null;
     }
+    /** The pods, for the console and the tests. */
+    static String glass(Run run) {
+        RebornData d = data(run);
+        return "out " + freed(d) + " of " + FREED + ", still behind glass " + left(d) + ", hands on " + ON.values().stream().map(h -> h.p.getGameProfile().getName() + ": " + h.pod).toList()
+                + ", warmed " + WARMED.entrySet().stream().map(e -> e.getKey() + ": " + Math.round(e.getValue()[0])).toList() + (won(run) ? "" : ", and she isn't beaten");
+    }
     public static String describe() { return scene != null ? "the film of Lily being taken, tick " + scene.t : "waiting for everyone, with Lily behind the glass"; }
 
     /**
@@ -353,7 +359,9 @@ public final class ColdRoom {
     /** How long each pod has had hands on it, and when it last did. */
     private static final Map<Integer, float[]> WARMED = new HashMap<>();
     /** Whose hands are on which. */
-    private static final Map<UUID, Integer> ON = new HashMap<>();
+    private static final Map<UUID, Hands> ON = new HashMap<>();
+    private record Hands(ServerPlayer p, int pod) {}
+    private static boolean held(int pod) { return ON.values().stream().anyMatch(h -> h.pod == pod); }
     /** The men who are out, in order, and for how long. */
     private static final List<CivilianEntity> MEN = new ArrayList<>();
     private static final List<Integer> OUT_FOR = new ArrayList<>();
@@ -361,6 +369,8 @@ public final class ColdRoom {
 
     /** Whether they have her already, so that her bag can't be heard from here. */
     static boolean taken(MinecraftServer server) { return RebornData.get(server).flag(TAKEN); }
+    /** Whether the Navigator is beaten. (Not {@code Run.cleared}: there is one more room behind hers, and nobody has to go into it.) */
+    private static boolean won(Run run) { return run.open() > FreighterGeometry.AFTER; }
     static int freed(RebornData d) { int n = 0; for (int i = 0; i < PODS; i++) if (d.flag(FREE_POD + i)) n++; return n; }
     /** The pods somebody is still behind. */
     static List<Integer> left(RebornData d) {
@@ -376,10 +386,10 @@ public final class ColdRoom {
         RebornData d = data(run);
         if (Reborn.from(server, Beat.FAR)) {
             // What was still standing when the men had said what they know goes too, and then the hold is only a hold.
-            if (d.flag(TAKEN) && run.cleared() && !left(d).isEmpty()) fold(run, d);
+            if (d.flag(TAKEN) && won(run) && !left(d).isEmpty()) fold(run, d);
             return;
         }
-        if (!Reborn.at(server, Beat.GLASS) || !run.cleared()) { if (!MEN.isEmpty()) home(); return; }
+        if (!Reborn.at(server, Beat.GLASS) || !won(run)) { if (!MEN.isEmpty()) home(); return; }
         hands(run, d);
         fold(run, d);
         men(run, d);
@@ -388,12 +398,12 @@ public final class ColdRoom {
     private static void hands(Run run, RebornData d) {
         ServerLevel world = run.level;
         for (UUID id : List.copyOf(ON.keySet())) {
-            int i = ON.get(id);
-            ServerPlayer p = world.getPlayerByUUID(id) instanceof ServerPlayer s ? s : null;
-            if (p == null || !p.isAlive() || !left(d).contains(i) || p.position().distanceTo(at(run, before(i, .9))) > HANDS
+            int i = ON.get(id).pod;
+            ServerPlayer p = ON.get(id).p;
+            if (p.isRemoved() || !p.isAlive() || p.level() != world || !left(d).contains(i) || p.position().distanceTo(at(run, before(i, .9))) > HANDS
                     || p.getLookAngle().dot(at(run, pod(i)).add(0, 1.2, 0).subtract(p.getEyePosition()).normalize()) < .45) {
                 ON.remove(id);
-                if (p != null) ArmPosePayload.clear(p);
+                ArmPosePayload.clear(p);
                 continue;
             }
             if (world.getGameTime() % 20 == 0) ArmPosePayload.show(p, ArmPose.RB_TOUCH_BOTH, 30);
@@ -401,7 +411,7 @@ public final class ColdRoom {
         }
         // Left alone, the frost comes back.
         WARMED.entrySet().removeIf(e -> {
-            if (ON.containsValue(e.getKey())) return false;
+            if (held(e.getKey())) return false;
             float[] w = e.getValue();
             w[0] -= .25F;
             if (w[0] < HANDS_ON / 2F && w[1] != 0) { w[1] = 0; Sealed.working(() -> CryoChamberBlock.setCondition(world, cell(run, e.getKey()), Condition.FROSTED)); }
@@ -468,7 +478,7 @@ public final class ColdRoom {
         List<Integer> left = left(d);
         if (left.size() <= FREED - freed(d)) return;
         for (int i : left) {
-            if (ON.containsValue(i) || WARMED.containsKey(i)) continue;
+            if (held(i) || WARMED.containsKey(i)) continue;
             ServerLevel world = run.level;
             BlockPos base = cell(run, i);
             Vec3 at = Vec3.atBottomCenterOf(base);
@@ -502,10 +512,14 @@ public final class ColdRoom {
             if (age > LIES && talk == null && world.getNearestPlayer(m, 14) instanceof ServerPlayer p) m.look(p);
         }
         if (out < FREED || MEN.size() < FREED || talk != null || OUT_FOR.stream().anyMatch(a -> a < LIES + FINDS_FEET)) return;
-        // Together, by the last of them.
-        Vec3 middle = MEN.getLast().position();
-        for (int i = 0; i < FREED - 1; i++) if (MEN.get(i).position().distanceTo(middle) > 3 && MEN.get(i).arrived()) MEN.get(i).walk(middle.add(i == 0 ? 1.3 : -1.3, 0, .4), .5, 1);
-        if (world.getGameTime() % 10 != 0) return;
+        // Together, out in the open by the last glass: where he fell out, he stood up in the face of whoever had opened it.
+        if (meet == null) {
+            meet = meeting(run, d);
+            for (int i = 0; i < FREED; i++) MEN.get(i).walk(at(run, meet.add(1.35 * (i - 1), 0, 0)), .5, 0);
+            meetsBy = world.getGameTime() + 120;
+        }
+        if (world.getGameTime() % 10 != 0 || world.getGameTime() < meetsBy && !MEN.stream().allMatch(CivilianEntity::arrived)) return;
+        Vec3 middle = at(run, meet);
         List<ServerPlayer> near = Gathering.round(world, middle, 12);
         near.removeIf(p -> Dialogue.of(p) != null);
         if (near.isEmpty()) return;
@@ -513,6 +527,19 @@ public final class ColdRoom {
         talk = Dialogue.group(lead, near, MEN.getLast(), Component.literal(CALLED[2]), VOICES[2], noonday(world.getServer(), lead), null);
         Dialogue.Talk now = talk;
         Tour.ended(world.getServer(), now, () -> { talk = null; if (!now.abandoned()) done(run, lead); });
+    }
+
+    /** Where the three of them gather, in the ship's own numbers, and the level's tick they begin by, there or not. */
+    private static @Nullable Vec3 meet;
+    private static long meetsBy;
+    private static Vec3 meeting(Run run, RebornData d) {
+        Vec3 last = MEN.getLast().position();
+        int pod = 0;
+        for (int i = 0; i < PODS; i++) if (d.flag(FREE_POD + i) && at(run, pod(i)).distanceTo(last) < at(run, pod(pod)).distanceTo(last)) pod = i;
+        for (double out = 3.6; ; out += .9) {
+            Vec3 there = before(pod, out), now = at(run, there);
+            if (out > 6 || run.level.players().stream().noneMatch(p -> Math.abs(p.getX() - now.x) + Math.abs(p.getZ() - now.z) < 2.6)) return there;
+        }
     }
 
     /** What the three of them have to say. They went behind the glass in the spring: they don't know what is coming either. */
@@ -566,7 +593,7 @@ public final class ColdRoom {
         if (MEN.isEmpty() || !Reborn.from(world.getServer(), Beat.FAR)) return;
         if (--leaving <= 0 || world.players().stream().noneMatch(p -> MEN.stream().anyMatch(m -> p.distanceToSqr(m) < 26 * 26))) home();
     }
-    private static void home() { MEN.forEach(net.minecraft.world.entity.Entity::discard); MEN.clear(); OUT_FOR.clear(); }
+    private static void home() { MEN.forEach(net.minecraft.world.entity.Entity::discard); MEN.clear(); OUT_FOR.clear(); meet = null; }
 
     /** A hand on a pod of the ship's is a hand on the glass: nobody climbs into one. */
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -581,7 +608,7 @@ public final class ColdRoom {
         RebornData d = data(run);
         if (!Reborn.at(p.server, Beat.GLASS) || !left(d).contains(i)) return;
         if (freed(d) >= FREED) return;
-        if (ON.put(p.getUUID(), i) == null) p.displayClientMessage(Component.translatable("reborn.heroesevolved.ship.hands"), true);
+        if (ON.put(p.getUUID(), new Hands(p, i)) == null) p.displayClientMessage(Component.translatable("reborn.heroesevolved.ship.hands"), true);
     }
     private static int which(Run run, BlockPos at) {
         for (int i = 0; i < PODS; i++) { BlockPos c = cell(run, i); if (c.equals(at) || c.above().equals(at)) return i; }
@@ -692,5 +719,5 @@ public final class ColdRoom {
         if (scene != null && event.getEntity() instanceof ServerPlayer p && watching(p) && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
     }
 
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { scene = null; keeper = null; talk = null; lily = null; lamp = null; since = leaving = 0; WARMED.clear(); ON.clear(); MEN.clear(); OUT_FOR.clear(); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { scene = null; keeper = null; talk = null; lily = null; lamp = null; since = leaving = 0; WARMED.clear(); ON.clear(); MEN.clear(); OUT_FOR.clear(); meet = null; }
 }

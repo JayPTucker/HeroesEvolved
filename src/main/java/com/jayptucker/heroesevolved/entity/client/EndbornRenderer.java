@@ -61,8 +61,10 @@ public final class EndbornRenderer extends MobRenderer<EndbornEntity, EndbornMod
         EndbornModel m = switch (e.kind()) { case STRIDER, TOMAS -> strider; case HAULER -> hauler; case NAVIGATOR -> navigator; };
         stack.pushPose();
         stack.scale(16 / FACE_FRAME, 16 / FACE_FRAME, 16 / FACE_FRAME);
-        stack.translate(0, -(e.kind() == Kind.HAULER ? HAULER_AT : FACE_AT) / 16, 0);
         m.setupAnim(e, 0, 0, age, 0, 0);
+        // Wherever its head is: Tomas talks sitting on the ground, and his frame was empty.
+        var moved = m.headMoved();
+        stack.translate(-moved.x / 16, -((e.kind() == Kind.HAULER ? HAULER_AT : FACE_AT) + moved.y) / 16, -moved.z / 16);
         m.renderToBuffer(stack, buffers.getBuffer(m.renderType(getTextureLocation(e))), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         m.renderToBuffer(stack, buffers.getBuffer(switch (e.kind()) { case STRIDER, TOMAS -> STRIDER_GLOW; case HAULER -> HAULER_GLOW; case NAVIGATOR -> NAVIGATOR_GLOW; }), 0xF00000, OverlayTexture.NO_OVERLAY);
         stack.popPose();

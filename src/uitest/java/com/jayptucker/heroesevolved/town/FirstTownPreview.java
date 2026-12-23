@@ -790,13 +790,28 @@ public final class FirstTownPreview {
         SCRIPT.add(24);
         SCRIPT.add(new Shot("t-glass-03-hands-first-person"));
         look(false);
-        see("t-glass-04-hands", 1, w -> ShipStage.pod(0, 2.6, 2.1, 2.2), w -> ShipStage.pod(0, .5, 1.2, 0));
+        // (Somebody else's hands as well: a camera of its own shows nobody of whoever is watching.)
+        step(p -> {
+            ServerPlayer q = FRIENDS.getFirst();
+            Vec3 at = ShipStage.pod(0, 1.1, 0, 0);
+            q.moveTo(at.x, at.y, at.z, ShipStage.facing(0), 8);
+            q.setYHeadRot(q.getYRot());
+            q.setYBodyRot(q.getYRot());
+            ShipStage.hands(q, 0);
+            return true;
+        });
+        see("t-glass-04-hands", 12, w -> ShipStage.pod(0, 2.6, 2.1, 2.2), w -> ShipStage.pod(0, .5, 1.2, 0));
         see("t-glass-05-face", 14, w -> ShipStage.pod(0, 1.9, 1.7, -.7), w -> ShipStage.pod(0, 0, 1.4, 0));
         step(p -> ShipStage.freed(p) == 1);
         see("t-glass-06-out", 6, w -> ShipStage.pod(0, 3.6, 2.6, 2.6), w -> ShipStage.pod(0, .9, .6, 0));
         see("t-glass-07-up", 46, w -> ShipStage.pod(0, 4, 2, 1.8), w -> ShipStage.pod(0, 1.2, 1, 0));
         // One that nobody got to.
-        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(ShipStage.pod(ShipStage.next(p), 5, 2.4, 2.4), ShipStage.pod(ShipStage.next(p), 0, 1.2, 0))); return ShipStage.folded(p); });
+        step(p -> {
+            if (ShipStage.folded(p)) return true;
+            Vec3 from = ShipStage.pod(ShipStage.next(p), 5, 2.4, 2.4), to = ShipStage.pod(ShipStage.next(p), 0, 1.2, 0);
+            Minecraft.getInstance().execute(() -> TempestCamera.fix(from, to));
+            return false;
+        });
         for (int i = 0; i < 6; i++) { SCRIPT.add(1); SCRIPT.add(new Shot("t-glass-08-folds-" + i)); }
         step(p -> { ShipStage.free(p); return true; });
         SCRIPT.add(20);

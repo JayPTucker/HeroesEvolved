@@ -318,7 +318,9 @@ public final class FirstTown {
     }
 
     /** Keeps {@code found} as the first town for good; false if its ground turns out to have been made already. */
-    static boolean settle(ServerLevel world, Found found) {
+    static boolean settle(ServerLevel world, Found found) { return settle(world, found, false); }
+    /** The same; {@code again} (tests): though it has been made, as the first town it was before. */
+    static boolean settle(ServerLevel world, Found found, boolean again) {
         Data d = Data.of(world);
         d.chunk = found.chunk;
         d.plan = found.plan;
@@ -329,7 +331,7 @@ public final class FirstTown {
         Structure town = world.registryAccess().registryOrThrow(Registries.STRUCTURE).get(TownStructure.TOWN);
         StructureStart start = world.getChunk(found.chunk.x, found.chunk.z, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(town);
         TownPlan made = start == null || !start.isValid() ? null : TownGround.plan(start);
-        if (made == null || !made.save().equals(found.plan.save()) || made(world, start.getBoundingBox())) {
+        if (made == null || !made.save().equals(found.plan.save()) || !again && made(world, start.getBoundingBox())) {
             d.chunk = null; d.plan = null; d.barn = null;
             publish(world, d);
             return false;
