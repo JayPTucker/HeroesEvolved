@@ -166,6 +166,8 @@ public final class WayBackPreview {
         world.setDayTime(6000);
         p.setGameMode(GameType.SURVIVAL);
         p.setData(ModDataAttachments.TIME_INTRO_SEEN, true);
+        // (The chapter's title has its own photographs: cutscene/ChapterTitlePreview.)
+        com.jayptucker.heroesevolved.cutscene.ChapterTitles.mark(p, com.jayptucker.heroesevolved.cutscene.ChapterTitles.Chapter.THREE);
         power(p, ModAbilities.TIME_MANIPULATION_ID);
         WayBack.seen(p);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HIRO_SWORD.get()));

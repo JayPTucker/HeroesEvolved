@@ -79,6 +79,8 @@ public final class WayBackDigPreview {
             for (int cz = -2; cz <= 1; cz++) world.setChunkForced(cx, cz, true);
         p.setGameMode(GameType.SURVIVAL);
         p.setData(ModDataAttachments.TIME_INTRO_SEEN, true);
+        // (The chapter's title has its own photographs: cutscene/ChapterTitlePreview.)
+        com.jayptucker.heroesevolved.cutscene.ChapterTitles.mark(p, com.jayptucker.heroesevolved.cutscene.ChapterTitles.Chapter.THREE);
         var time = ModAbilities.TIME_MANIPULATION_ID;
         p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(time));
         p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(time).unlock(time));
