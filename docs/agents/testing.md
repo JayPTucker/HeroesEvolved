@@ -265,6 +265,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   a guard that removes the test's players on failure: a test that dies mid-sequence leaves its players owning their
   powers, and every later test that grants those powers fails (34 failures once).
 <!-- from Induced Radioactivity -->
+- **Nothing put off runs once a test is over.** A `runAfterDelay` later than the `succeed()` is dropped, so a config value
+  or a switch it was to put back stays changed for every test after it, and which ones those are depends on the order the
+  batches run in: it only shows in the full suite. Change a shared setting as late as you can and put it back in a
+  `finally` in the last check (`TrueBlueGameTests.switchedOffItStopsAtTheWall`).
 - **Tests that start a detonation must clean up on failure.** If an early `runAfterDelay` check throws before
   the fixture's `finally`, the test player stays registered and *really detonates* later, wrecking every test
   that runs near it (15 unrelated failures once). Wrap early checks in `try { ... } catch (RuntimeException e)

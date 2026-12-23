@@ -178,12 +178,14 @@ public final class TrueBlueGameTests {
         var breaks = HeroesEvolvedConfig.COMMON.trueBlueBreaksBlocks;
         Two two = new Two(h, 10);
         wall(h, Blocks.STONE);
-        breaks.set(false);
-        two.aurora.h.runAfterDelay(FIRE + 32, () -> breaks.set(true));
         two.check(two::both);
+        // Off only while it is asked, and back on in the last check: nothing a test has put off runs once it is over.
+        two.after(FIRE - 2, () -> breaks.set(false));
         two.finish(FIRE + 30, () -> {
-            two.aurora.ok(TrueBlue.run(two.a()).fires() && TrueBlue.run(two.a()).reach() < 6, "It reaches the wall: " + TrueBlue.run(two.a()).reach());
-            for (int x = 3; x <= 7; x++) for (int y = 2; y <= 5; y++) h.assertBlockPresent(Blocks.STONE, new BlockPos(x, y, 7));
+            try {
+                two.aurora.ok(TrueBlue.run(two.a()).fires() && TrueBlue.run(two.a()).reach() < 6, "It reaches the wall: " + TrueBlue.run(two.a()).reach());
+                for (int x = 3; x <= 7; x++) for (int y = 2; y <= 5; y++) h.assertBlockPresent(Blocks.STONE, new BlockPos(x, y, 7));
+            } finally { breaks.set(true); }
         });
     }
 
