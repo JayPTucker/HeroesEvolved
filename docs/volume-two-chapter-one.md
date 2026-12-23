@@ -229,8 +229,8 @@ you the rumours. Then she goes home and you don't see her until the ship. **New,
 - She isn't foolish. She's the only one in town who takes you seriously.
 - **If you call at the lab in the days before,** you've just missed her. She's out with her notebook, or asleep.
 
-**The tour** is how a player learns what a town is for, and it's where you get to like her. It takes about five minutes. She walks, you
-follow, and she waits for anyone who falls behind.
+**The tour** is how a player learns what a town is for, and it's where you get to like her. It takes about five minutes. She strolls, at
+about half your walking pace, you follow, and she waits for anyone who falls behind.
 
 | Stop | What she shows you | What you leave with |
 | --- | --- | --- |
@@ -1090,9 +1090,9 @@ built on December 22, 2026.
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | 1 | **Waking powers,** and the first Eclipse | Large | Built December 22, 2026 (4b5059de) |
-| 2 | **The town and the lab** (started December 22, 2026): his town chosen first and everyone landing round it, the clouds while the world loads, the lights, the lab with its sealed downstairs | Large | Nothing |
-| 3 | **Directions:** the chapter's own record of where you are and who has to be there, the Journal, objectives, rumours, an admin row | Medium | 2 |
-| 4 | **Lily, Guynorman and Peter:** the kitchen table, the radios and his calls, the tour, Peter, his shop and his talks, Theresa in her own town | Large | 3 |
+| 2 | **The town and the lab** (built December 22, 2026, 4c801577): his town chosen first and everyone landing round it, the clouds while the world loads, the lights, the lab with its sealed downstairs | Large | Nothing |
+| 3 | **Directions** (built December 23, 2026, b2360ce2): the chapter's own record of where you are and who has to be there, the Journal, objectives, rumours, an admin row | Medium | 2 |
+| 4 | **Lily, Guynorman and Peter** (built December 23, 2026): the kitchen table, the radios and his calls, the tour, Peter, his shop and his talks, Theresa in her own town | Large | 3 |
 | 5 | **"NO!":** the building site, the cutscene and the run out of town, the barn that night, every power kept asleep for it, the flickers in the crater and at the barn, the tracker and the hole in his wall | Large | 1 and 4 |
 | 6 | **Nights:** the scaling fix, watchers, Tomas's warning and the first visit, hunts | Medium | 3 |
 | 7 | **Wits:** every powered creature fights as well as a renegade, with arms that cast | Medium | Nothing. It can start any time |

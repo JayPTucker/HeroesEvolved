@@ -2163,5 +2163,38 @@
       "heroesevolved:redshift/scuff_2",
       "heroesevolved:redshift/scuff_3"
     ]
+  },
+  "reborn.dish": {
+    "subtitle": "subtitles.heroesevolved.reborn.dish",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/dish_1"
+      }
+    ]
+  },
+  "reborn.radio": {
+    "subtitle": "subtitles.heroesevolved.reborn.radio",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/radio_1"
+      },
+      {
+        "name": "heroesevolved:reborn/radio_2"
+      },
+      {
+        "name": "heroesevolved:reborn/radio_3"
+      }
+    ]
+  },
+  "reborn.shop_bell": {
+    "subtitle": "subtitles.heroesevolved.reborn.shop_bell",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/shop_bell_1"
+      },
+      {
+        "name": "heroesevolved:reborn/shop_bell_2"
+      }
+    ]
   }
 }

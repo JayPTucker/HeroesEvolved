@@ -99,7 +99,7 @@ public final class Reborn {
     }
 
     /** Whether the town talks about the tall ones yet: nobody mentions them before Lily has, where there is a Lily to do it. */
-    public static boolean rumours(MinecraftServer server) { return !on(server) || Beat.BUILT == Beat.TOWN || beat(server).from(Beat.GIRDERS); }
+    public static boolean rumours(MinecraftServer server) { return !on(server) || Tour.past(server, Tour.Stop.DINER); }
 
     // ------------------------------------------------------------------
     // Who it waits for
@@ -178,8 +178,9 @@ public final class Reborn {
 
     /** Everyone who came with the story, and whoever else who crossed is on the server, is remembered for {@code deed}. */
     public static void credit(MinecraftServer server, Deed deed) {
-        cast(server).keySet().forEach(id -> credit(server, id, deed));
+        // (Those who are here first: it is theirs to see. Whoever is away finds it done when they come back.)
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (NewWorld.crossed(p)) credit(p, deed);
+        cast(server).keySet().forEach(id -> credit(server, id, deed));
     }
 
     /** {@code p} is remembered for {@code deed}: once, with its objective and what the story teaches a power for it. */
@@ -233,7 +234,7 @@ public final class Reborn {
     public static @Nullable String lead(ServerPlayer p) {
         MinecraftServer server = p.getServer();
         if (server == null || !NewWorld.crossed(p)) return null;
-        String story = !running(server) ? null : beat(server) == Beat.TOWN ? town(server, p) : beat(server).lead;
+        String story = !running(server) ? null : beat(server) == Beat.TOWN ? town(server, p) : beat(server) == Beat.TOUR ? Tour.lead(server) : beat(server).lead;
         return story != null ? story : elsewhere(p);
     }
 
@@ -251,7 +252,6 @@ public final class Reborn {
         }
         if (!Neighbour.met(server, p.getUUID()))
             return stranger ? "Somebody lives under the white dome. Ask him where you are." : "Somebody lives under the white dome, and you know him.";
-        if (Beat.BUILT == Beat.TOWN) return null;
         List<String> away = missing(server);
         return away.isEmpty() ? "Everyone who fell is here. Go in: he wants to look at you." : "Lily counted more of you than this. " + names(away) + (away.size() == 1 ? " isn't" : " aren't") + " here yet.";
     }
@@ -298,6 +298,7 @@ public final class Reborn {
     public static @Nullable BlockPos place(ServerLevel world, Beat.Spot spot) {
         TownPlan plan = FirstTown.plan(world);
         if (plan == null || spot == Beat.Spot.NONE) return null;
+        if (spot == Beat.Spot.LILY) return Tour.to();
         if (placed != plan) {
             PLACES.clear();
             placed = plan;
@@ -310,7 +311,6 @@ public final class Reborn {
         return PLACES.get(spot);
     }
 
-    /** What the tracker tells {@code p}, and where it points. */
     public static RebornLeadPayload track(ServerPlayer p) {
         MinecraftServer server = p.getServer();
         ServerLevel world = server == null ? null : NewWorld.world(server);
@@ -318,10 +318,10 @@ public final class Reborn {
         Beat beat = beat(server);
         String line = beat.track;
         if (beat == Beat.TOWN && Neighbour.met(server, p.getUUID())) {
-            if (Beat.BUILT == Beat.TOWN) return RebornLeadPayload.NOTHING;
             List<String> away = missing(server);
             if (!away.isEmpty()) line = "Wait for " + names(away);
         }
+        if (beat == Beat.TOUR) line = Tour.track(server);
         if (line.isEmpty()) return RebornLeadPayload.NOTHING;
         return new RebornLeadPayload(line.length() > 120 ? line.substring(0, 119) + "…" : line, Optional.ofNullable(place(world, beat.to)));
     }

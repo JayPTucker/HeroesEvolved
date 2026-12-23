@@ -7,6 +7,9 @@ import com.jayptucker.heroesevolved.flare.FlareNews.Stage;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
+import com.jayptucker.heroesevolved.reborn.Beat;
+import com.jayptucker.heroesevolved.reborn.KitchenTable;
+import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
@@ -48,24 +51,27 @@ import java.util.function.Consumer;
  * Guynorman, alive (the user, December 21, 2026): the neighbour from the Last Day's City Market, as he is in the new world,
  * where nothing fell on him. He keeps the observatory of whichever town with one the players come near first, for good, and
  * is who they go to about the sky and about themselves. He has never met anybody from the old world, so he opens as he
- * always opens, and his own photograph, carried here from the bunker, is what tells him where they are from. His wife
- * Theresa brings him his lunch.
+ * always opens, and his own photograph, carried here from the bunker, is what tells him where they are from. His daughter
+ * Lily lives with him in the first town ({@code reborn/Lily}); Theresa left him four years ago and lives in another town
+ * ({@link Theresa}).
  * <p>
  * What he knows is only what he could: he sees that the sky is wrong and can't say how, until somebody brings him what
  * Noonday kept ({@link FlareWatch}); then he works out how a flare is turned ({@link Masts}, {@link Turning}). Old powers he
- * doesn't know about, and says so. He and Theresa are story actors: nobody can hurt them, and they are never saved.
+ * doesn't know about, and says so. He is a story actor: nobody can hurt him, and he is never saved. While a scene of
+ * Volume Two moves him ({@link #lend}) nothing here does.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Neighbour {
     public static final String TAG = HeroesEvolved.MOD_ID + "_neighbour";
-    /** Theresa comes with his lunch at the first of these times of day, and goes home at the second. */
-    static final int LUNCH = 5_000, HOME = 9_000;
-    /** They are there while a player is this near, and leave at that. */
+    /** His typing blips in the box. */
+    public static final int VOICE = 82;
+    /** He is there while a player is this near, and leaves at that. */
     private static final double NEAR = 72, FAR = 112;
-    /** Where on the observatory's drawing he stands by day (at the map table) and by night (at the telescope), and her. */
-    static final int[] DAY = {13, 1, 7}, NIGHT = {10, 5, 15}, LUNCHEON = {12, 1, 10};
+    /** Where on the observatory's drawing he stands by day (at the map table) and by night (at the telescope). */
+    static final int[] DAY = {13, 1, 7}, NIGHT = {10, 5, 15};
 
-    private static @Nullable StoryActorEntity guy, theresa;
+    private static @Nullable StoryActorEntity guy;
+    private static boolean lent;
     private static int late;
     private static final Set<java.util.UUID> CALLED = new HashSet<>();
     private static final List<Dialogue.Talk> TALKING = new ArrayList<>();
@@ -75,8 +81,12 @@ public final class Neighbour {
     /** Whether {@code id} has spoken to him. */
     public static boolean met(MinecraftServer server, java.util.UUID id) { return TurningData.get(server).met.contains(id); }
 
+    /** {@code id} has been introduced (they sat at his table). */
+    public static void meet(MinecraftServer server, java.util.UUID id) { TurningData d = TurningData.get(server); if (d.met.add(id)) d.setDirty(); }
+
     public static @Nullable StoryActorEntity guynorman() { return guy != null && guy.isAlive() ? guy : null; }
-    public static @Nullable StoryActorEntity theresa() { return theresa != null && theresa.isAlive() ? theresa : null; }
+    /** A scene has him now, or gives him back. */
+    public static void lend(boolean now) { lent = now; late = 0; }
 
     // ------------------------------------------------------------------
     // Where he is
@@ -86,7 +96,7 @@ public final class Neighbour {
     public static void tick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         TALKING.removeIf(t -> t.over() || t.player == null);
-        for (Dialogue.Talk t : TALKING) if (t.speaker instanceof StoryActorEntity a) a.face(t.player.position());
+        if (!lent) for (Dialogue.Talk t : TALKING) if (t.speaker instanceof StoryActorEntity a) a.face(t.player.position());
         if (server.getTickCount() % 20 != 7) return;
         ServerLevel world = NewWorld.world(server);
         if (world == null || world.players().isEmpty()) { leave(); return; }
@@ -130,25 +140,39 @@ public final class Neighbour {
     private static void keep(ServerLevel world, TurningData data) {
         BlockPos day = cell(data, DAY);
         boolean near = world.players().stream().anyMatch(p -> p.blockPosition().closerThan(day, guynorman() == null ? NEAR : FAR));
+        if (lent && guynorman() != null) return;
         if (!near || !world.isPositionEntityTicking(day)) { leave(); return; }
         long time = world.getDayTime() % 24_000;
         boolean night = time >= 13_000 && time < 23_000;
         BlockPos post = night ? cell(data, NIGHT) : day;
-        if (guynorman() == null) { guy = StoryActorEntity.spawn(world, Role.GUYNORMAN, Vec3.atBottomCenterOf(post), 0, TAG); late = 0; }
+        if (guynorman() == null) { guy = StoryActorEntity.spawn(world, Role.GUYNORMAN, Vec3.atBottomCenterOf(post), 0, TAG); late = 0; if (guy != null) guy.opensDoors(); }
         if (guy == null) return;
         stand(guy, post, cell(data, night ? new int[] {10, 5, 10} : new int[] {14, 1, 6}));
-        boolean lunch = time >= LUNCH && time < HOME && FlareNews.stage(world.getServer()) != Stage.HIT;
-        if (lunch && theresa() == null) theresa = StoryActorEntity.spawn(world, Role.THERESA, Vec3.atBottomCenterOf(cell(data, LUNCHEON)), 0, TAG);
-        else if (!lunch && theresa() != null && Dialogue.with(theresa) == null) { theresa.discard(); theresa = null; }
-        if (theresa() != null) stand(theresa, cell(data, LUNCHEON), day);
         call(world, data);
+        if (!data.shown.isEmpty()) hang(world);
+    }
+
+    /** Once somebody has shown him theirs, his own is on the wall by the map room's door again: the same day, by the same flower stall. */
+    static void hang(ServerLevel world) {
+        if (TurningData.get(world.getServer()).hung) return;
+        BlockPos at = com.jayptucker.heroesevolved.town.FirstTown.marked(world, "photograph").stream().findFirst().orElse(null);
+        if (at == null || !world.hasChunkAt(at)) return;
+        var kind = world.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PAINTING_VARIANT)
+                .getHolder(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "guynorman_photograph")).orElse(null);
+        TurningData.get(world.getServer()).hung = true;
+        TurningData.get(world.getServer()).setDirty();
+        if (kind == null) return;
+        for (net.minecraft.core.Direction out : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            var frame = new net.minecraft.world.entity.decoration.Painting(world, at, out, kind);
+            if (frame.survives()) { world.addFreshEntity(frame); return; }
+        }
     }
 
     private static void stand(StoryActorEntity who, BlockPos post, BlockPos look) {
         if (Dialogue.with(who) != null) return;
         Vec3 at = Vec3.atBottomCenterOf(post);
         if (who.position().distanceToSqr(at) < 1) {
-            late = who == guy ? 0 : late;
+            late = 0;
             ServerPlayer near = (ServerPlayer) who.level().getNearestPlayer(who, 6);
             who.face(near != null ? near.position() : Vec3.atCenterOf(look));
             if (who.pose() == Pose.WAVE && who.tickCount % 60 < 20) who.pose(Pose.IDLE);
@@ -156,7 +180,7 @@ public final class Neighbour {
         }
         if (who.arrived()) who.walkTo(at, .6);
         // Held up on the stairs too long: he is simply there.
-        if (who == guy && ++late > 25) { who.place(at, 0); late = 0; }
+        if (++late > 25) { who.place(at, 0); late = 0; }
     }
 
     /** Whoever he hasn't met is hailed as they come in at the door, once a visit. */
@@ -175,11 +199,10 @@ public final class Neighbour {
 
     private static void leave() {
         if (guy != null) { guy.discard(); guy = null; }
-        if (theresa != null) { theresa.discard(); theresa = null; }
     }
 
     @SubscribeEvent
-    public static void stop(ServerStoppingEvent event) { leave(); CALLED.clear(); TALKING.clear(); }
+    public static void stop(ServerStoppingEvent event) { leave(); lent = false; CALLED.clear(); TALKING.clear(); }
 
     /** What people in a town say when asked who to see about the sky or a power: where he is, or null if there is no observatory to be found. */
     public static @Nullable String directions(ServerLevel level, VillageMemory.Village here) {
@@ -211,12 +234,12 @@ public final class Neighbour {
     }
 
     public static void talk(ServerPlayer p, StoryActorEntity who) {
-        if (Dialogue.of(p) != null) return;
+        if (Dialogue.of(p) != null || lent) return;
         if (Dialogue.with(who) != null) { p.displayClientMessage(Component.literal(who.displayName() + " is talking to someone else."), true); return; }
         who.pose(Pose.IDLE);
         who.face(p.position());
         Dialogue.Script s = new Dialogue.Script();
-        if (who.role() == Role.THERESA) theresa(p, s); else new Chat(p).open(s);
+        new Chat(p).open(s);
         TALKING.add(Dialogue.start(p, who, who.speakerName(), who.voice(), s, () -> { if (who.isAlive()) who.pose(Pose.IDLE); }));
     }
 
@@ -257,9 +280,9 @@ public final class Neighbour {
             Map.entry("vibe", "You go still and then you know a thing. I think it's the same shaking everything does, and you've got the ear for it. My father could tell rain by his elbow. It's that, with knobs on."),
             Map.entry("shapeshifting", "Very good. Very good! Now do somebody taller. What I want to know is who you go back to. You'd want a photograph, wouldn't you? In your wallet. In case."),
             Map.entry("hydrokinesis", "You do know you're mostly water? Everybody is. I shouldn't think about that too hard, if I were you. Or me."),
-            Map.entry("power_amplification", "You don't do anything at all! You stand there, and everybody else gets better at it. I've known one or two people like that. I married one."),
+            Map.entry("power_amplification", "You don't do anything at all! You stand there, and everybody else gets better at it. I've known one or two people like that. I married one. I should have said so at the time."),
             Map.entry("power_absorption", "It goes out of them and into you. Does it hurt them? You should find out. I mean it. That's the first thing I'd want to know, before how."),
-            Map.entry("aurora", "Oh. Oh, it's you. You're the lights. That's the field, that's the planet's own coat, and you've got hold of it by the collar. Sit down. No, stay up. Theresa! Theresa, come and see this!"),
+            Map.entry("aurora", "Oh. Oh, it's you. You're the lights. That's the field, that's the planet's own coat, and you've got hold of it by the collar. Sit down. No, stay up. I'm going to need a much bigger chart."),
             Map.entry("sunborn", "You're warm. You're warm like a wall in August. You eat it, don't you? Sunlight. Goodness. How much can you eat?"));
 
     /** One conversation with him. */
@@ -289,7 +312,7 @@ public final class Neighbour {
         /** As he always opens, and as somebody he has never seen before in his life. */
         private void stranger(Dialogue.Script s) {
             s.say("Hey! Over here, neighbor! Mind the wires, that one's live. Well. It was live.");
-            s.ask("I don't know you! I know everybody. Theresa says it's a sickness.", null,
+            s.ask("I don't know you! I know everybody. Lily says it's a sickness.", null,
                     Dialogue.option("Guynorman?", then -> {
                         then.say("That's me! How did you...? No, go on, how did you do that? I haven't got a badge on.");
                         then.ask("Have we met? We haven't met. I'd have remembered. I'd have drawn you a map of something.", null,
@@ -306,6 +329,9 @@ public final class Neighbour {
         void menu(Dialogue.Script s, String prompt) {
             Stage stage = FlareNews.stage(server);
             List<Dialogue.Option> options = new ArrayList<>();
+            // Volume Two, Chapter One: everyone who fell is in the town, and he hasn't had a look at them yet (reborn/KitchenTable).
+            if (KitchenTable.ready(server) && Reborn.waitsFor(server, p.getUUID())) options.add(Dialogue.option(Reborn.cast(server).size() == 1 ? "[Sit down at his table]" : "We're all here.", then ->
+                    then.say("Then come through, come through! Kitchen's at the back. Mind the cat, she's busy.", () -> server.execute(() -> KitchenTable.call(server)))));
             boolean knows = FlareWatch.knows(server, p.getUUID());
             if (!data.plan && knows && stage != Stage.TURNED) options.add(Dialogue.option("Read this. It's from the Bureau.", this::readings));
             if (data.plan && stage != Stage.TURNED) {
@@ -332,19 +358,29 @@ public final class Neighbour {
             topic(options, "Can someone get an old power back?", then -> {
                 then.say("Honestly? I don't know. I'd love to say something clever. I don't know.");
                 then.say("But I don't believe things go nowhere. If it went into somebody, then it's in somebody. If it went into the ground, or the sky, then that's where it is, and what's somewhere can be found. That isn't science, that's how I find my keys.");
-                then.say("If I ever hear of anything out there that hums when the right person stands next to it, you'll be the first one I tell. And then Theresa. And then the baker.");
+                then.say("If I ever hear of anything out there that hums when the right person stands next to it, you'll be the first one I tell. And then the baker. He never believes me.");
             });
             if (stage != Stage.HIT) topic(options, "Where am I?", then -> {
                 then.say(town() + "! Best town in the valley. There's only the one town in the valley, but still.");
                 then.say("An old city? That blew up? No, no. You'd find bits. I've dug this garden for years and the most I ever got was a boot.");
                 then.say(data.shown.contains(p.getUUID()) ? "It's not that you're lost, you know. You're exactly where you are. It's only that it's a different where." : "Is that where you're from? You say it like it's a place you've stood in.");
             });
-            if (data.shown.contains(p.getUUID()) || data.metTheresa.contains(p.getUUID())) topic(options, "How's Theresa?", then -> {
-                then.say(stage == Stage.HIT ? "In the cellar, with eleven neighbors and a dog. She's got them singing." : "At home, burning the rice. She comes by with my lunch round the middle of the day, or I'd forget I had a stomach.");
-                if (data.shown.contains(p.getUUID())) then.say("I ate all of it last night. Black bits and all. She thinks I'm ill.");
+            if (NewWorld.crossed(p)) topic(options, "You're alive.", then -> then.say("I should hope so! I've had the gas bill."));
+            topic(options, "Where's Theresa?", then -> {
+                then.say(data.metTheresa.contains(p.getUUID()) ? "You've met her! Did she say anything? No, don't tell me. We're divorced. Four years. She said I was married to the sky, and I said that wasn't fair, and then I missed supper to look at a comet."
+                        : "Over in the next town. We're divorced. Four years. She said I was married to the sky, and I said that wasn't fair, and then I missed supper to look at a comet.");
+                if (data.shown.contains(p.getUUID())) then.say("I wrote to her, after you showed me that. Four pages. I only did gulls on two of them.");
+            });
+            if (stage != Stage.HIT && Reborn.on(server)) topic(options, "Do you live here alone?", then -> {
+                then.say("With Lily! My daughter. She's cleverer than me, don't tell her. She knows. Somebody told her.");
+                if (Reborn.from(server, Beat.GIRDERS) && !Reborn.from(server, Beat.CALL)) then.say("You've just missed her. She's out with her notebook. She won't say what for.");
+            });
+            if (Reborn.on(server) && asked.contains("Do you live here alone?")) topic(options, "There's a draught under that table.", then -> {
+                then.say("Is there? It's an old house. There's no downstairs.");
+                then.ask("What?", null, Dialogue.option("I didn't say downstairs.", a -> a.say("No. Well. There isn't one. Mind the cat.")));
             });
             options.add(Dialogue.option(asked.isEmpty() ? "Another time." : "That's all. Thank you.", then -> then.say(stage == Stage.HIT ? "After dark! Wait till after dark! And bring something to eat!"
-                    : stage == Stage.TURNED ? "Come for supper. I mean it. There's rice." : "Door's open. The door's always open, the lock's broken. Mind the wires!")));
+                    : stage == Stage.TURNED ? "Come for supper. I mean it. I can do toast." : "Door's open. The door's always open, the lock's broken. Mind the wires!")));
             s.ask(prompt, null, options.toArray(Dialogue.Option[]::new));
         }
 
@@ -382,7 +418,7 @@ public final class Neighbour {
             data.shown.add(p.getUUID());
             data.setDirty();
             s.say("Oh, that's Theresa! That's her mustard cardigan, she's never out of it. That's the flower stall, that was a lovely day, where did you...");
-            s.say("No. Hold on. I've got this one. It's at home, on the shelf by the door. It's in a frame. It hasn't got a crease in it.");
+            s.say("No. Hold on. I've got this one. It's there, look, behind you, on the shelf by the door. It's in a frame. It hasn't got a crease in it.");
             s.say("There's writing on the back. \"I'm sorry for what I've done since.\" That's my hand. That's how I do a G. ...I never wrote this.");
             s.ask("Where did you get this?", null,
                     Dialogue.option("From a man with your name. Where I come from.", then -> {
@@ -407,7 +443,7 @@ public final class Neighbour {
         private void after(Dialogue.Script s) {
             s.say("So there's another sky, behind that one. And ever since it tore, things have been coming down out of it, and some of them weren't rocks. They were people. ...They were you.");
             s.say("There's men in grey coats round every hole in the ground from here to the coast. I did wonder what a rock had done to deserve it. They're not looking for rocks, are they?");
-            s.say("Well, they'll not hear it from me. And I'm going home at lunch, and I'm going to eat every grain of that rice.");
+            s.say("Well, they'll not hear it from me. And I'm going to write to Theresa. Tonight. A proper letter, not about gulls.");
             s.say("Keep it. The picture. He'd want you to have it. I'd want you to have it.");
             menu(s, "Now then. What do you need?");
         }
@@ -462,20 +498,5 @@ public final class Neighbour {
         MapItemSavedData.addTargetDecoration(map, at, "+", MapDecorationTypes.RED_X);
         map.set(DataComponents.ITEM_NAME, Component.translatable(name));
         return map;
-    }
-
-    /** Theresa, with his lunch. */
-    private static void theresa(ServerPlayer p, Dialogue.Script s) {
-        TurningData data = TurningData.get(p.server);
-        boolean first = data.metTheresa.add(p.getUUID()), shown = data.shown.contains(p.getUUID());
-        data.setDirty();
-        if (FlareWatch.turned(p.server)) { s.say("He told the whole street it was you. Then he told the next street. You'll never pay for bread in this town again."); return; }
-        if (first) s.say("You'll be the one he won't stop talking about. He talks about everybody, so don't let it go to your head.");
-        if (shown) s.ask("He came home the other day and held on to me for an hour, and he wouldn't say why. Do you know why?", null,
-                Dialogue.option("He knows how lucky he is.", then -> then.say("Well. It's about time. ...Whatever you said to him, thank you.")),
-                Dialogue.option("You should ask him.", then -> then.say("I did. He said the rice was good. The rice was black.")));
-        else if (first) s.say("I bring him his lunch, or he forgets he's got a stomach. Is he any help? He always is, if you can find it.");
-        else s.say(FlareWatch.revealed(p.server) ? "I've put blankets in the cellar. I've put his drawings down there too, he hasn't noticed. Is it true you can do something about it? ...Then go on. Don't stand about talking to me."
-                : "Still up there with his nose in it? Tell him it's rice.");
     }
 }

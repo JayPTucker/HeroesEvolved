@@ -7,9 +7,9 @@ package com.jayptucker.heroesevolved.reborn;
  */
 public enum Deed {
     TOWN("reborn_town", Beat.TOWN, 0, true),
-    TOGETHER("reborn_together", Beat.TOWN, 0, false),
-    TABLE("", Beat.TOWN, 100, false),
-    TOUR("reborn_tour", Beat.PATCHED, 0, false),
+    TOGETHER("reborn_together", Beat.TOWN, 0, true),
+    TABLE("", Beat.TOWN, 100, true),
+    TOUR("reborn_tour", Beat.PATCHED, 0, true),
     GIRDERS("", Beat.TOUR, 200, false),
     NIGHT("reborn_night", Beat.LOW, 300, false),
     LIGHT("reborn_light", Beat.LOW, 300, false),

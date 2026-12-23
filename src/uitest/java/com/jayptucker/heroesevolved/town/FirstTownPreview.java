@@ -5,6 +5,8 @@ import com.jayptucker.heroesevolved.client.newworld.CloudFall;
 import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
+import com.jayptucker.heroesevolved.reborn.RebornStage;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
@@ -44,7 +46,8 @@ import java.util.function.Function;
  * rooms under it (opened for the photographs, and shut again), the kitchen wall broken and patched, Peter's shop, the
  * barn, and the lamp by night from near and far. {@code -Ponly=fall,town,lab,below,store,barn,night} takes only those, and
  * {@code -Ponly=story} (never by itself) what tells a player where the story is: the tracker in the wild and in the town,
- * the Journal's page of it and its objectives, and the console's row;
+ * the Journal's page of it and its objectives, and the console's row; {@code -Ponly=people} (never by itself either) Lily at the
+ * door, the kitchen table, her tour walked from stop to stop, Peter, his shop and his bench ({@code reborn/RebornStage});
  * {@code -Pseed=...} makes another world; {@code -Pdistance=N} sees N chunks. Run:
  * {@code ./gradlew runClient --init-script tools/first-town-preview.init.gradle}; photographs in
  * {@code build/first-town-preview/screenshots/}.
@@ -121,6 +124,7 @@ public final class FirstTownPreview {
         });
         time(3000);
         if (wants("story")) story();
+        if (wants("people")) people();
         if (wants("town")) {
             shot("b-town-1-air", 260, w -> town(w, 70, 70, 60), w -> town(w, 0, 0, -6));
             shot("b-town-2-above", 60, w -> town(w, 1, 150, 0), w -> town(w, 0, 0, 0));
@@ -259,6 +263,136 @@ public final class FirstTownPreview {
             Minecraft.getInstance().execute(() -> { Minecraft.getInstance().setScreen(null); Minecraft.getInstance().options.hideGui = true; });
             return true;
         });
+    }
+    private static Vec3 marked(ServerLevel w, String name, double up) { return Vec3.atBottomCenterOf(RebornStage.marked(w, name, 0)).add(0, up, 0); }
+    /** Their face, from {@code far} in front and a little to the side. */
+    private static Function<ServerLevel, Vec3> before(java.util.function.Supplier<StoryActorEntity> who, double far, double side) {
+        return w -> {
+            StoryActorEntity a = who.get();
+            if (a == null) { PreviewQuiet.report("FIRST_TOWN FAIL nobody to photograph"); return town(w, 0, 4, 0); }
+            Vec3 f = Vec3.directionFromRotation(0, a.getYHeadRot());
+            return a.getEyePosition().add(f.scale(far)).add(new Vec3(-f.z, 0, f.x).scale(side)).add(0, .1, 0);
+        };
+    }
+    private static Function<ServerLevel, Vec3> face(java.util.function.Supplier<StoryActorEntity> who) { return w -> who.get() == null ? town(w, 0, 4, 0) : who.get().getEyePosition().add(0, -.15, 0); }
+    /** Seen from {@code from} without moving the player: they are in the scene. */
+    private static void see(String name, int wait, Function<ServerLevel, Vec3> from, Function<ServerLevel, Vec3> to) {
+        SCRIPT.add((Step) (mc, p) -> { Vec3 at = from.apply(p.serverLevel()), look = to.apply(p.serverLevel()); mc.execute(() -> TempestCamera.fix(at, look)); return true; });
+        SCRIPT.add(wait);
+        SCRIPT.add(new Shot(name));
+    }
+    private static void until(String line, int wait) { step(p -> RebornStage.until(p, line)); SCRIPT.add(wait); }
+    /** The world's clock at {@code n} times its pace, for a walk. */
+    private static void pace(float n) { step(p -> { p.getServer().tickRateManager().setTickRate(20 * n); return true; }); }
+
+    /** Everyone of Volume Two's first day, played through as one player would. */
+    private static void people() {
+        step(p -> {
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty()
+                    .replaceWithUnlockedPower(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID));   // the one the blade broke in
+            com.jayptucker.heroesevolved.story.companion.PeterStage.crossed(p.getServer());
+            PreviewQuiet.report("FIRST_TOWN " + NewWorldAdmin.crossNow(p));
+            p.getServer().getCommands().performPrefixedCommand(p.getServer().createCommandSourceStack(), "heroesevolved newworld land");
+            return true;
+        });
+        SCRIPT.add((Step) (mc, p) -> !Landfall.falling(p) && p.level() == NewWorld.world(p.getServer()));
+        step(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            com.jayptucker.heroesevolved.guidance.GuidanceService.apply(p, 1, 0);
+            Minecraft.getInstance().execute(() -> { Minecraft.getInstance().options.hideGui = false; Minecraft.getInstance().options.guiScale().set(3); Minecraft.getInstance().resizeDisplay(); });
+            RebornStage.stand(p, "lily_waits", 0, lab(p.serverLevel(), 10, 1, -8));
+            return true;
+        });
+        SCRIPT.add(120);
+        // Lily, outside his door.
+        step(p -> { Vec3 at = lab(p.serverLevel(), 12, .1, -4); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); return RebornStage.lily() != null; });
+        SCRIPT.add(50);
+        see("i-people-00-his-front", 10, w -> lab(w, 10, 12, -16), w -> lab(w, 10, 0, -1));
+        see("i-people-01-lily-waits", 10, w -> lab(w, 8, 2.4, -7), w -> lab(w, 12.6, 1.4, 0));
+        see("i-people-02-lily", 5, before(RebornStage::lily, 2.4, .7), face(RebornStage::lily));
+        step(p -> { RebornStage.hail(p); return true; });
+        SCRIPT.add(70);
+        SCRIPT.add(new Shot("i-people-03-lily-talks"));
+        step(p -> { RebornStage.through(p); return true; });
+        // The table.
+        step(p -> { PreviewQuiet.check("BLADE", com.jayptucker.heroesevolved.endgame.BladeWounds.on(p), "still in them at his door"); RebornStage.stand(p, "table_player", 0, marked(p.serverLevel(), "table_middle", 0)); return true; });
+        SCRIPT.add(60);
+        step(p -> { RebornStage.table(p); return true; });
+        step(RebornStage::talking);
+        SCRIPT.add(50);
+        see("i-people-04-table", 10, w -> lab(w, 12.4, 3.5, 20.8), w -> lab(w, 6, 1.4, 25.6));
+        see("i-people-05-guynorman", 5, before(RebornStage::guy, 2.6, .6), face(RebornStage::guy));
+        until("One piece", 50);
+        see("i-people-06-splinter", 5, w -> marked(w, "table_dish", 0).add(marked(w, "table_player", 0).subtract(marked(w, "table_dish", 0)).multiply(.45, 0, .45)).add(0, 1, 0), w -> marked(w, "table_dish", 0));
+        until("Nobody saw", 60);
+        see("i-people-07-any-face", 5, w -> lab(w, 12.4, 2.8, 22), w -> lab(w, 6.6, 1.6, 25));
+        until("Dad. They fell", 40);
+        see("i-people-08-lily-at-the-table", 5, before(RebornStage::lily, 2.6, -.7), face(RebornStage::lily));
+        until("Nobody else is on it", 40);
+        SCRIPT.add(new Shot("i-people-09-radios"));
+        step(p -> { RebornStage.through(p); PreviewQuiet.check("PATCHED", RebornStage.at(p, com.jayptucker.heroesevolved.reborn.Beat.PATCHED) && !com.jayptucker.heroesevolved.endgame.BladeWounds.on(p), "They have a radio, and the steel is out of sight"); RebornStage.photograph(p); return true; });
+        SCRIPT.add(60);
+        see("i-people-10-his-photograph", 20, w -> marked(w, "photograph", .7).add(lab(w, 10, 0, 10).subtract(lab(w, 12, 0, 3)).normalize().scale(2.4)), w -> marked(w, "photograph", .4));
+        // The tour, walked.
+        step(p -> { Vec3 at = lab(p.serverLevel(), 12, .1, -4); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); return true; });
+        SCRIPT.add(160);
+        step(p -> { RebornStage.hail(p); return RebornStage.until(p, "Right. Grocer"); });
+        SCRIPT.add(10);
+        step(p -> { RebornStage.through(p); return true; });
+        SCRIPT.add(130);
+        see("i-people-11-walking", 1, before(RebornStage::lily, 4, 1.4), face(RebornStage::lily));
+        String[] stops = {"grocer", "post-office", "town-hall", "diner"};
+        String[] lines = {"Here. I got you", "Post office", "Town hall", "They come at night"};
+        for (int i = 0; i < 4; i++) {
+            pace(3); step(RebornStage::follow); pace(1);
+            until(lines[i], 45);
+            see("i-people-12-" + stops[i], 5, before(RebornStage::lily, 3.4, 1.2), face(RebornStage::lily));
+            step(p -> { RebornStage.through(p); return true; });
+            SCRIPT.add(12);
+            if (i == 0) { step(RebornStage::talking); SCRIPT.add(50); SCRIPT.add(new Shot("i-people-13-her-question")); step(p -> { RebornStage.through(p); return true; }); SCRIPT.add(6); }
+        }
+        pace(3); step(RebornStage::follow); pace(1);
+        SCRIPT.add(20);
+        see("i-people-14-petrelli-and-bennet", 10, w -> store(w, 3, 3, -8), w -> store(w, 7, 3.4, 2));
+        // Peter.
+        step(p -> { RebornStage.stand(p, "shop_player", 0, marked(p.serverLevel(), "shop_counter", 0)); return true; });
+        step(p -> RebornStage.withPeter());
+        SCRIPT.add(60);
+        see("i-people-15-out-of-the-back", 5, w -> store(w, 12.4, 3.2, 3.6), w -> store(w, 4, 1.4, 7.4));
+        until("Look at you", 45);
+        see("i-people-16-its-peter", 5, before(RebornStage::peter, 2.2, .6), face(RebornStage::peter));
+        until("I had her by the arm", 60);
+        see("i-people-17-forty-one-years", 5, before(RebornStage::peter, 1.9, .9), face(RebornStage::peter));
+        until("There aren't any blue", 40);
+        see("i-people-18-blue-candles", 5, before(RebornStage::lily, 1.7, .2), face(RebornStage::lily));
+        until("And that shelf by the window", 20);
+        see("i-people-19-the-shelf", 5, w -> marked(w, "fallen_shelf", 0).add(store(w, 9, 0, 6).subtract(store(w, 9, 0, 3)).normalize().scale(1.7)).add(0, 1, 0), w -> marked(w, "fallen_shelf", 0));
+        step(p -> { RebornStage.through(p); return true; });
+        SCRIPT.add(20);
+        step(p -> { Vec3 at = store(p.serverLevel(), 7, .1, -5); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); return true; });
+        pace(3); step(RebornStage::follow); pace(1);
+        SCRIPT.add(40);
+        see("i-people-20-picture-house", 5, before(RebornStage::lily, 3.4, 1.4), face(RebornStage::lily));
+        step(p -> { RebornStage.through(p); return true; });
+        // His shop, any other day, and his bench at dusk.
+        SCRIPT.add(200);
+        step(p -> { RebornStage.stand(p, "shop_player", 0, marked(p.serverLevel(), "shop_counter", 0)); return RebornStage.peter() != null; });
+        SCRIPT.add(60);
+        step(p -> { RebornStage.toPeter(p); return RebornStage.until(p, "What do you need") || true; });
+        see("i-people-21-his-counter", 50, w -> marked(w, "shop_player", 1.6), face(RebornStage::peter));
+        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); RebornStage.shop(p); return true; });
+        SCRIPT.add(20);
+        SCRIPT.add(new Shot("i-people-22-his-prices"));
+        step(p -> { p.closeContainer(); return true; });
+        time(12_700);
+        step(p -> { Vec3 at = store(p.serverLevel(), 7, .1, -5); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); return true; });
+        step(p -> RebornStage.peter() != null && RebornStage.peter().isPassenger());
+        step(p -> { RebornStage.bench(p); return true; });
+        SCRIPT.add(30);
+        see("i-people-23-his-bench", 10, w -> store(w, 6, 2.2, -3.4), w -> store(w, 9, 1, 1));
+        see("i-people-24-his-bench-side", 10, w -> store(w, 13.6, 1.5, -.2), w -> store(w, 9, 1, 1));
+        step(p -> { p.stopRiding(); p.setGameMode(GameType.SPECTATOR); Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.hideGui = true); return true; });
+        time(3_000);
     }
     /** The Journal, open on {@code chapter}. */
     private static void page(int chapter, String name) {

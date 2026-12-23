@@ -133,7 +133,7 @@ public final class Landfall {
         if (p.gameMode.getGameModeForPlayer() != mode) p.setGameMode(mode);
         Fall fall = fall(p, world, landing, debris, false);
         fall.quiet = true;
-        com.jayptucker.heroesevolved.endgame.BladeWounds.over(p);
+        com.jayptucker.heroesevolved.endgame.BladeWounds.up(p);
         strike(fall);
     }
 
@@ -393,8 +393,8 @@ public final class Landfall {
 
     /** Up again, if this fall laid them down (and nothing else holds them down now). */
     private static void stand(Fall f) {
-        // The blade's pieces are seen in them until now (whoever left in the middle comes back to it with them).
-        if (!f.player.hasDisconnected()) com.jayptucker.heroesevolved.endgame.BladeWounds.over(f.player);
+        // The blade's pieces are seen in them until now, or until Guynorman's table (whoever left in the middle comes back to it with them).
+        if (!f.player.hasDisconnected()) com.jayptucker.heroesevolved.endgame.BladeWounds.up(f.player);
         fill(f);
         // (A showing's dirt goes with it.)
         if (f.show) Grime.shown(f.player);

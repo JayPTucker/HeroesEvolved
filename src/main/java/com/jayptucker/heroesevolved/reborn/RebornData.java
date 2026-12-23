@@ -37,6 +37,10 @@ public final class RebornData extends SavedData {
     private final Map<Deed, Set<UUID>> deeds = new EnumMap<>(Deed.class);
     /** Mastery the story owes to somebody whose new power isn't awake yet. */
     final Map<UUID, Integer> owed = new LinkedHashMap<>();
+    /** How many stops of Lily's tour ({@link Tour}) are behind them. */
+    int stop;
+    /** What each player told her when she asked, by the question's name. */
+    final Map<UUID, CompoundTag> answers = new LinkedHashMap<>();
     /** Things that have happened, by a name of the scene's own. */
     private final Set<String> flags = new HashSet<>();
 
@@ -64,6 +68,8 @@ public final class RebornData extends SavedData {
         closed = false;
         cast.clear();
         flags.clear();
+        stop = 0;
+        answers.clear();
         setDirty();
     }
 
@@ -78,6 +84,8 @@ public final class RebornData extends SavedData {
         for (Tag raw : tag.getList("cast", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.cast.put(c.getUUID("id"), c.getString("name"));
         for (Tag raw : tag.getList("without", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.without.add(c.getUUID("id"));
         for (Tag raw : tag.getList("owed", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.owed.put(c.getUUID("id"), c.getInt("mastery"));
+        d.stop = tag.getInt("stop");
+        for (Tag raw : tag.getList("answers", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.answers.put(c.getUUID("id"), c.getCompound("said"));
         for (Tag raw : tag.getList("flags", Tag.TAG_STRING)) d.flags.add(raw.getAsString());
         CompoundTag done = tag.getCompound("deeds");
         for (Deed deed : Deed.values()) for (Tag raw : done.getList(deed.name(), Tag.TAG_COMPOUND))
@@ -99,6 +107,10 @@ public final class RebornData extends SavedData {
         tag.put("without", away);
         tag.put("owed", pay);
         tag.put("flags", happened);
+        tag.putInt("stop", stop);
+        ListTag said = new ListTag();
+        answers.forEach((id, what) -> { CompoundTag c = one(id); c.put("said", what.copy()); said.add(c); });
+        tag.put("answers", said);
         CompoundTag done = new CompoundTag();
         deeds.forEach((deed, who) -> { ListTag ids = new ListTag(); who.forEach(id -> ids.add(one(id))); done.put(deed.name(), ids); });
         tag.put("deeds", done);

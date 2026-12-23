@@ -1,0 +1,105 @@
+package com.jayptucker.heroesevolved.reborn;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
+import com.jayptucker.heroesevolved.worldwalking.Bearer;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
+import com.jayptucker.heroesevolved.story.dialogue.Speech;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Getting everyone to a scene of Volume Two, Chapter One (docs/volume-two-chapter-one.md, "Everyone has to be there"): a
+ * scene that is ready asks {@link #here} each second until it says yes. Whoever the story waits for ({@link Reborn#cast}) and
+ * is somewhere else in the new world gets one question in the box, "be there?", and <b>nobody is moved without saying yes</b>.
+ * Somebody who is away altogether holds the scene up, as the Journal says, until an admin takes them off the list.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
+public final class Gathering {
+    /** How long after a "not yet" (or a question nobody could answer) somebody is asked again, in ticks. */
+    static final int AGAIN = 20 * 60;
+    /** Somebody this near is on their way in: they are asked only if they still aren't there after {@link #WALK_IN} ticks. */
+    private static final double NEARLY = 48;
+    private static final int WALK_IN = 20 * 15;
+    /** Someone hurt this lately is busy: they are asked once it is over. */
+    private static final int FIGHTING = 100;
+
+    private static final Map<UUID, Long> ASKED = new HashMap<>();
+    private static final Set<UUID> COMING = new HashSet<>();
+    /** When each of those nearly there was first seen. */
+    private static final Map<UUID, Long> NEAR = new HashMap<>();
+    private static String scene = "";
+
+    private Gathering() {}
+
+    /**
+     * Whether everyone the story waits for is within {@code reach} of {@code at}. Asks those who aren't {@code question}, in
+     * {@code name}'s words, and brings whoever says yes to one of {@code spots}, facing {@code at}. {@code id} names the scene.
+     */
+    static boolean here(ServerLevel world, String id, Vec3 at, double reach, List<BlockPos> spots, Component name, int voice, String question) {
+        if (!scene.equals(id)) { scene = id; ASKED.clear(); COMING.clear(); NEAR.clear(); }
+        MinecraftServer server = world.getServer();
+        boolean all = true;
+        for (UUID who : Reborn.cast(server).keySet()) {
+            ServerPlayer p = Bearer.online(server, who);
+            if (p != null && near(p, world, at, reach)) { ASKED.remove(who); COMING.remove(who); NEAR.remove(who); continue; }
+            all = false;
+            if (p == null || !p.isAlive() || p.isSpectator() || p.level() != world || CutsceneGuard.watching(p)) continue;
+            if (COMING.remove(who)) { bring(p, world, at, reach, spots); continue; }
+            long now = server.getTickCount();
+            if (Dialogue.of(p) != null || now - ASKED.getOrDefault(who, -100_000L) < AGAIN || p.tickCount - p.getLastHurtByMobTimestamp() < FIGHTING && p.getLastHurtByMob() != null) continue;
+            if (p.position().distanceToSqr(at) > NEARLY * NEARLY) NEAR.remove(who);
+            else if (now - NEAR.computeIfAbsent(who, k -> now) < WALK_IN) continue;
+            ASKED.put(who, now);
+            Dialogue.start(p, p, Speech.NO_FACE, name, voice, new Dialogue.Script().ask(question, null,
+                    Dialogue.option("Yes. Take me there.", then -> then.then(() -> COMING.add(who))),
+                    Dialogue.option("Not yet.", then -> {})), null);
+        }
+        return all && !Reborn.cast(server).isEmpty();
+    }
+
+    static boolean near(ServerPlayer p, ServerLevel world, Vec3 at, double reach) {
+        return p.isAlive() && !p.isSpectator() && p.level() == world && Math.abs(p.getY() - at.y) < 5 && p.position().distanceToSqr(at) <= reach * reach;
+    }
+
+    /** Everyone within {@code reach} who is in the new world, whether or not the story waits for them: they see the scene too. */
+    static List<ServerPlayer> round(ServerLevel world, Vec3 at, double reach) {
+        List<ServerPlayer> out = new ArrayList<>();
+        for (ServerPlayer p : world.players()) if (near(p, world, at, reach)) out.add(p);
+        out.sort(java.util.Comparator.comparingDouble(p -> p.position().distanceToSqr(at)));
+        return out;
+    }
+
+    /** Puts {@code p} on the first of {@code spots} nobody stands on, or by the first of them. */
+    private static void bring(ServerPlayer p, ServerLevel world, Vec3 at, double reach, List<BlockPos> spots) {
+        BlockPos spot = spots.stream().filter(s -> world.players().stream().noneMatch(q -> q != p && q.position().distanceToSqr(Vec3.atBottomCenterOf(s)) < .6)).findFirst()
+                .orElse(spots.isEmpty() ? BlockPos.containing(at) : spots.getFirst());
+        put(p, world, Vec3.atBottomCenterOf(spot), at);
+    }
+
+    static void put(ServerPlayer p, ServerLevel world, Vec3 to, Vec3 look) {
+        p.stopRiding();
+        p.stopFallFlying();
+        Vec3 d = look.subtract(to);
+        p.teleportTo(world, to.x, to.y, to.z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), 0);
+        p.setDeltaMovement(Vec3.ZERO);
+        p.resetFallDistance();
+    }
+
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { ASKED.clear(); COMING.clear(); NEAR.clear(); scene = ""; }
+}

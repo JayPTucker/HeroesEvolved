@@ -595,7 +595,7 @@ public final class DialogueScreen extends Screen {
                 InventoryScreen.renderEntityInInventoryFollowsMouse(g, x, y, x + PORTRAIT, y + PORTRAIT, 54, 0.52F,
                         x + PORTRAIT * 0.5F - 26, y + PORTRAIT * 0.32F, living);
             } else head(g, living, x, y, PORTRAIT, partial);
-        }
+        } else if (speaker == null) voice(g, x, y, partial);
         // The nameplate.
         int py = y + PORTRAIT + 5;
         ring(g, x - 2, py - 1, x + PORTRAIT + 2, py + 14, 1, BEVEL);
@@ -610,6 +610,17 @@ public final class DialogueScreen extends Screen {
         g.pose().scale(fit, fit, 1);
         g.drawString(font, name.getString(), -wide / 2, 0, nameColor, true);
         g.pose().popPose();
+    }
+
+    /** A voice with nobody to see (over a radio, through a door, from streets away): bars that move while it speaks and lie flat once it has. */
+    private void voice(GuiGraphics g, int x, int y, float partial) {
+        int bars = 9, left = x + (PORTRAIT - bars * 6 + 2) / 2, middle = y + PORTRAIT / 2;
+        double t = age + partial;
+        for (int i = 0; i < bars; i++) {
+            double tall = 1 - Math.abs(i - (bars - 1) / 2.0) / bars, now = .25 + .75 * Math.abs(Math.sin(t * .55 + i * 1.7) * Math.sin(t * .23 + i * 2.9));
+            int half = 1 + (typedOut ? 0 : (int) Math.round(22 * tall * now));
+            g.fill(left + i * 6, middle - half, left + i * 6 + 4, middle + half, ACCENT);
+        }
     }
 
     /** How far the head turns toward the line, and how far it is seen from above, in degrees. */

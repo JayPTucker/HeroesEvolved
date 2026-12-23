@@ -64,9 +64,13 @@ public final class Dialogue {
     public record Option(String label, Consumer<Script> then) {}
 
     /** One page: a line (null for an action with no line), its flags, what happens as it shows, and its replies. */
-    record Page(Component text, int flags, Runnable onShow, List<Option> options, int auto) {
+    record Page(Component text, int flags, Runnable onShow, List<Option> options, int auto, Voice by) {
+        Page(Component text, int flags, Runnable onShow, List<Option> options, int auto) { this(text, flags, onShow, options, auto, null); }
         boolean vote() { return (flags & DialoguePayload.VOTE) != 0; }
     }
+
+    /** Whose face, name and typing blips the pages that follow have ({@link Script#by}). */
+    record Voice(int portrait, Component name, int voice) {}
 
     /** A conversation's pages, in order. */
     public static final class Script {
@@ -130,6 +134,14 @@ public final class Dialogue {
                 all = all.subList(0, DialoguePayload.MAX_REPLIES);
             }
             pages.add(new Page(Component.literal(text), DialoguePayload.VOTE, onShow, List.copyOf(all), ticks));
+            return this;
+        }
+        /**
+         * From here on {@code who} is talking: somebody else in the same conversation (a table with three people round it). The
+         * conversation still belongs to whoever started it, and stays near them.
+         */
+        public Script by(Entity who, Component name, int voice) {
+            pages.add(new Page(null, 0, null, List.of(), 0, new Voice(who.getId(), name, voice)));
             return this;
         }
         /** Something that happens between pages, with nothing said. */
@@ -209,7 +221,7 @@ public final class Dialogue {
         Component notice;
         public final Entity speaker;
         /** Whose face the box shows: the speaker's entity id, or a client stand-in's (negative). */
-        final int portrait;
+        int portrait;
         Component name;
         int voice;
         final Runnable onEnd;
@@ -533,6 +545,7 @@ public final class Dialogue {
             Page p = talk.queue.poll();
             if (p == null) { end(talk); return; }
             if (p.text == null) {
+                if (p.by != null) { talk.portrait = p.by.portrait; talk.name = p.by.name; talk.voice = p.by.voice; }
                 if (p.onShow != null) p.onShow.run();
                 continue;
             }

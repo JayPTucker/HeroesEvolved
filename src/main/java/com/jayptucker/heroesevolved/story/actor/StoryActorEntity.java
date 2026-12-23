@@ -50,7 +50,9 @@ public final class StoryActorEntity extends PathfinderMob {
         /** Peter as he lands from the way back: the Last Day's clothes, torn and bandaged where the sword went in. */
         PETER_BANDAGED("Peter Petrelli", ChatFormatting.DARK_AQUA),
         /** Peter in what he changes into at home, still bandaged: he faces Sylar at the End in it (endgame/Reckoning). */
-        PETER_MENDING("Peter Petrelli", ChatFormatting.DARK_AQUA);
+        PETER_MENDING("Peter Petrelli", ChatFormatting.DARK_AQUA),
+        /** Volume Two, Chapter One (reborn/): Guynorman's daughter, and Peter forty-one years on, who keeps the general store. */
+        LILY("Lily", ChatFormatting.YELLOW), PETER_OLD("Peter", ChatFormatting.DARK_AQUA);
 
         public final String display;
         public final ChatFormatting color;
@@ -149,6 +151,16 @@ public final class StoryActorEntity extends PathfinderMob {
     }
 
     @Override protected void registerGoals() { }
+
+    /** From now on it opens the doors on its way, and shuts them behind it (somebody at home in a town). */
+    public StoryActorEntity opensDoors() {
+        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground) {
+            ground.setCanOpenDoors(true);
+            ground.setCanPassDoors(true);
+            goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
+        }
+        return this;
+    }
 
     public Role role() { return Role.values()[Math.clamp(entityData.get(ROLE), 0, Role.values().length - 1)]; }
     public void role(Role role) {
@@ -309,6 +321,8 @@ public final class StoryActorEntity extends PathfinderMob {
             case GUYNORMAN -> 82;
             case THERESA -> 108;
             case TRAVELER -> 100;
+            case LILY -> 118;
+            case PETER_OLD -> 88;
         };
     }
 

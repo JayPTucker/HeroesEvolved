@@ -109,6 +109,26 @@ public final class DialogueGameTests {
         }
     }
 
+    /** Two people talking in one box: the face, the name and the voice change with whoever is speaking, and it still belongs to the first. */
+    @GameTest(template = "rewind_empty", batch = "dialogue.voices")
+    public static void theBoxShowsWhoeverIsTalking(GameTestHelper h) {
+        Entity s = speaker(h);
+        ArmorStand t = h.spawn(EntityType.ARMOR_STAND, new BlockPos(5, 2, 4));
+        t.setNoGravity(true);
+        Listener a = player(h, 0, "Ana");
+        guarded(h, s, new ServerPlayer[] {a}, () -> {
+            Dialogue.Talk talk = Dialogue.start(a, s, Component.literal("First"), 80, new Dialogue.Script().say("One.")
+                    .by(t, Component.literal("Second"), 120).say("Two.").narrate(Component.literal("Nobody says this.")).by(s, Component.literal("First"), 80).say("Three."), null);
+            h.assertTrue(DialogueTestSupport.speaking(talk).equals("First/" + s.getId() + "/80") && talk.line().equals("One."), "It begins with who started it");
+            h.assertTrue(Dialogue.advance(a) && talk.line().equals("Two.") && DialogueTestSupport.speaking(talk).equals("Second/" + t.getId() + "/120"), "Then somebody else: " + DialogueTestSupport.speaking(talk));
+            h.assertTrue(talk.speaker == s && Dialogue.with(s) == talk, "It is still the first one's conversation");
+            h.assertTrue(Dialogue.advance(a) && Dialogue.advance(a) && talk.line().equals("Three.") && DialogueTestSupport.speaking(talk).equals("First/" + s.getId() + "/80"), "and back");
+        });
+        t.discard();
+        cleanup(h, s, a);
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "dialogue.lead")
     public static void onlyTheLeaderGoesOnAndAnswers(GameTestHelper h) {
         Entity s = speaker(h);

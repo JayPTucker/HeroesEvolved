@@ -633,7 +633,7 @@ public final class NoonFight {
         }
         if (age == NoonGeometry.THROWN + 60) Neighbour.radio(in, "...Hello? Is it... Have you looked? Have you looked up?");
         if (age < NoonGeometry.FINISH) return;
-        Neighbour.radio(in, "It's just a sun. It's just a great big ordinary sun. Theresa! THERESA! Two hundred and twelve!");
+        Neighbour.radio(in, "It's just a sun. It's just a great big ordinary sun. Somebody write to Theresa! Two hundred and twelve!");
         for (ServerPlayer p : level.players()) p.sendSystemMessage(Component.translatable("turning.heroesevolved.turned").withStyle(ChatFormatting.YELLOW));
         close();
     }

@@ -1,6 +1,6 @@
 """Generate the drawings pinned up in the first town (docs/agents/new-world.md, "The first town"), 32 pixels to a block:
-Lily's coloured pencils on her bedroom walls, Peter's charcoal sketches of Claire in his barn, and Guynorman's plans under
-his lab. Original art, all of it; the girl in Peter's sketches is a few plain lines and nobody's likeness.
+Lily's coloured pencils on her bedroom walls, Peter's charcoal sketches of Claire in his barn, Guynorman's plans under
+his lab, and the framed photograph of him and Theresa on his shelf (turning/Neighbour hangs that one, once he has been shown the other). Original art, all of it; the girl in Peter's sketches is a few plain lines and nobody's likeness.
 
     py -3 tools/generate-drawings.py            # needs Pillow
     py -3 tools/generate-drawings.py --sheet F  # also a contact sheet of them all in F
@@ -84,6 +84,10 @@ class Page:
                 d.rectangle([x, 0, x + 4, 2], fill=edge)
         elif pin == 'pin':
             d.rectangle([W // 2 - 1, 1, W // 2, 2], fill=edge)
+        elif pin == 'frame':      # a wooden frame, lit from the top left, and the card inside it
+            for i, c in enumerate(((58, 38, 26), (112, 76, 48), (88, 58, 37), (226, 216, 194))):
+                d.rectangle([i, i, W - 1 - i, H - 1 - i], outline=c)
+            d.line([(1, H - 2), (W - 2, H - 2), (W - 2, 1)], fill=(80, 52, 33))
         return im
 
 
@@ -296,6 +300,34 @@ def subject_blood(g):
     notes(g, .2, 1.5, 6, .6)
 
 
+# ---------------------------------------------------------------------------------------------------- the photograph
+def flowers(g):
+    """The day by the flower stall: the two of them laughing at something past the camera. Faded, as it is thirty years old."""
+    s = g.s
+    g.d.rectangle([0, 0, s, s], fill=(196, 178, 142))
+    g.d.rectangle([0, .10 * s, s, .24 * s], fill=(214, 200, 168))                          # the awning, striped
+    for i in range(6):
+        g.d.rectangle([(i * .18) * s, .10 * s, (i * .18 + .09) * s, .24 * s], fill=(164, 92, 74))
+    for i in range(46):                                                                    # what is on the stall
+        x, y = g.rng.uniform(.05, .95), g.rng.uniform(.30, .72)
+        g.blob(x, y, .035, .035, g.rng.choice(((190, 84, 76), (222, 174, 84), (226, 206, 190), (150, 98, 140), (96, 118, 74), (110, 128, 82))))
+    skin, dark = (222, 184, 150), (64, 46, 40)
+    # Him: tall, grey at the sides already, spectacles, a brown jacket.
+    g.d.polygon(g.p([(.12, 1), (.17, .70), (.30, .62), (.45, .62), (.55, .72), (.56, 1)]), fill=(116, 92, 70))
+    g.d.polygon(g.p([(.32, .62), (.43, .62), (.38, .80)]), fill=(224, 214, 196))
+    g.blob(.375, .44, .125, .17, (104, 88, 76)); g.blob(.38, .48, .105, .145, skin)
+    # Her: dark curls, the mustard cardigan, her head against his shoulder.
+    g.d.polygon(g.p([(.47, 1), (.50, .80), (.61, .72), (.76, .72), (.88, .82), (.91, 1)]), fill=(206, 154, 52))
+    g.d.polygon(g.p([(.62, .72), (.74, .72), (.68, .92)]), fill=(232, 222, 206))
+    for dx, dy, r in ((-.11, -.02, .08), (-.06, -.12, .085), (.04, -.13, .085), (.11, -.05, .085), (.12, .06, .075), (-.12, .08, .07), (.11, .14, .06), (-.11, .15, .055)):
+        g.blob(.67 + dx, .55 + dy, r, r, dark)
+    g.blob(.67, .57, .095, .125, skin)
+    for x, y in ((.34, .46), (.42, .46), (.64, .56), (.71, .56)):                          # eyes screwed up, laughing
+        g.d.arc([(x - .022) * s, (y - .02) * s, (x + .022) * s, (y + .025) * s], 180, 360, fill=dark, width=int(.018 * s))
+    for x, y in ((.38, .545), (.675, .635)):
+        g.d.chord([(x - .042) * s, (y - .035) * s, (x + .042) * s, (y + .035) * s], 0, 180, fill=(246, 240, 228), outline=(150, 84, 70), width=int(.01 * s))
+
+
 PAPER, KRAFT, GRAPH = (240, 234, 218), (206, 186, 154), (226, 224, 206)
 SHEETS = {
     # name: (wide, high, paper, what holds it up, how it is drawn, title, author)
@@ -307,11 +339,12 @@ SHEETS = {
     'claire_asleep': (1, 1, KRAFT, 'pin', claire_asleep, 'Claire, Fourth Year', 'Peter'), 'claire_large': (2, 2, KRAFT, 'tape', claire_large, 'Claire, Ninth Year', 'Peter'),
     'claire_back': (1, 2, KRAFT, 'pin', claire_back, 'Claire, Walking', 'Peter'), 'claire_hands': (2, 1, KRAFT, 'tape', claire_hands, 'I Had Her by the Arm', 'Peter'),
     'claire_eyes': (2, 1, KRAFT, 'tape', claire_eyes, 'Before I Forget', 'Peter'),
+    'guynorman_photograph': (1, 1, PAPER, 'frame', flowers, 'The Flower Stall', 'Guynorman'),
     'plan_masts': (3, 2, GRAPH, 'tape', masts, 'Three of Them', 'Guynorman'), 'plan_turning': (2, 2, GRAPH, 'tape', turning, 'How It Is Turned', 'Guynorman'),
     'subject_fire': (1, 1, GRAPH, 'pin', subject_fire, 'Subject, Burning', 'Guynorman'), 'subject_flight': (1, 2, GRAPH, 'pin', subject_flight, 'Subject, Off the Ground', 'Guynorman'),
     'subject_bolt': (1, 1, GRAPH, 'pin', subject_bolt, 'Subject, Lit', 'Guynorman'), 'subject_blood': (1, 2, GRAPH, 'pin', subject_blood, 'Where Is It Kept?', 'Guynorman'),
 }
-HOLD = {'tape': (222, 210, 168), 'pin': (170, 58, 52)}
+HOLD = {'frame': None, 'tape': (222, 210, 168), 'pin': (170, 58, 52)}
 
 
 def main():

@@ -34,9 +34,12 @@ import java.util.UUID;
 public final class RebornAdmin {
     public static final String ROW = "reborn";
     public static final String[] STARTS = {"Next beat", "Back a beat", "Back to its start", "Stop waiting for selected", "Wait for selected again",
-            "Stop waiting for whoever is away", "Switch the story off or on"};
+            "Stop waiting for whoever is away", "Switch the story off or on",
+            "Get past the kitchen table", "On to the tour's next stop", "Give selected a radio of his"};
     /** The buttons that are about somebody. */
-    private static final int WITHOUT = 3, WITH = 4;
+    private static final int WITHOUT = 3, WITH = 4, RADIO = 9;
+    /** Whether button {@code variant} needs somebody selected. */
+    public static boolean about(int variant) { return variant == WITHOUT || variant == WITH || variant == RADIO; }
 
     private RebornAdmin() {}
 
@@ -48,8 +51,11 @@ public final class RebornAdmin {
         List<String> waits = new ArrayList<>(), off = new ArrayList<>(), missing = Reborn.missing(server);
         Reborn.cast(server).values().forEach(name -> waits.add(name + (missing.contains(name) ? " (not in the town)" : "")));
         everyone(server).forEach((id, name) -> { if (d.without.contains(id)) off.add(name); });
+        Tour.Stop next = d.beat == Beat.TOUR ? Tour.next(server) : null;
         return (d.off ? "SWITCHED OFF. " : "") + "Beat " + (d.beat.ordinal() + 1) + " of " + Beat.values().length + ", \"" + d.beat.says + "\" (" + d.beat.id() + ")"
                 + (Beat.BUILT.before(d.beat) ? ", which isn't built yet" : "") + ", for " + String.format(Locale.ROOT, "%.1f", Reborn.days(server)) + " days."
+                + (next == null ? "" : " Lily's tour: stop " + (next.ordinal() + 1) + " of " + Tour.Stop.values().length + " (" + next.name + ")" + (Tour.going() ? "." : ", waiting for somebody to ask her on."))
+                + " Peter " + (OldPeter.here(server) ? OldPeter.keeps(server) ? "keeps his shop." : "is in this world, and his shop is shut for now." : "isn't in this world: his shop is an ordinary one.")
                 + " It waits for " + (waits.isEmpty() ? "nobody" : String.join(", ", waits)) + "." + (off.isEmpty() ? "" : " Taken off the list: " + String.join(", ", off) + ".");
     }
     public static boolean on(MinecraftServer server) { return Reborn.on(server); }
@@ -81,6 +87,9 @@ public final class RebornAdmin {
                 d.setDirty();
                 yield names.isEmpty() ? "Everyone it waits for is here." : "The story no longer waits for " + Reborn.names(names) + ".";
             }
+            case 7 -> KitchenTable.skip(server);
+            case 8 -> Tour.skip(server);
+            case RADIO -> p == null ? "Select a player." : Radios.give(p) ? p.getGameProfile().getName() + " has a radio on his channel." : p.getGameProfile().getName() + " has one already, or there is no radio mod.";
             default -> {
                 d.off = !d.off;
                 d.setDirty();
@@ -118,7 +127,7 @@ public final class RebornAdmin {
                             MinecraftServer server = c.getSource().getServer();
                             return reply(c.getSource(), !can(server) ? status(server) : !Beat.byId(id).id().equals(id) ? "No beat called " + id + "." : to(server, Beat.byId(id)));
                         })));
-        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch"};
+        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop"};
         for (int i = 0; i < words.length; i++) {
             int variant = i;
             if (words[i] != null) row.then(Commands.literal(words[i]).executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, ROW, variant))));

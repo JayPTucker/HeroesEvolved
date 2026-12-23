@@ -13,7 +13,7 @@ public enum Beat {
     /** From the fall to the kitchen table: the town, his door, and everyone who fell together. */
     TOWN("On the way to the town", "", "Find the white dome", Spot.LAB),
     PATCHED("Patched up", "Lily will show you round. She's waiting outside.", "Lily is waiting outside", Spot.LAB),
-    TOUR("Lily's tour", "One more shop, she says. PETRELLI & BENNET.", "Follow Lily round the town", Spot.NONE),
+    TOUR("Lily's tour", "One more shop, she says. PETRELLI & BENNET.", "Follow Lily round the town", Spot.LILY),
     GIRDERS("Out of town", "Peter said to lay low. There's a barn in the wheat, past the last lamp.", "The barn in the wheat", Spot.BARN),
     BARN("The first night in the barn", "Stay out of sight. Peter will come when Lily is safely home.", "Stay out of sight at the barn", Spot.BARN),
     LOW("Laying low", "It came back for one of you, and yours isn't finished either. Lay low until people stop talking.", "Lay low until people stop talking", Spot.BARN),
@@ -34,10 +34,10 @@ public enum Beat {
     DONE("The note on his door", "He's out looking for her. Chapter One ends here.", "", Spot.NONE);
 
     /** The last beat that can be played so far: past it the story has nowhere to go, so nothing waits for it. */
-    public static final Beat BUILT = TOWN;
+    public static final Beat BUILT = TOUR;
 
-    /** Where the tracker points. */
-    public enum Spot { NONE, LAB, SHOP, BARN }
+    /** Where the tracker points: a place in the first town, or to Lily wherever she is ({@link Tour}). */
+    public enum Spot { NONE, LAB, SHOP, BARN, LILY }
 
     /** How the console names it. */
     public final String says;

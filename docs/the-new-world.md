@@ -51,7 +51,8 @@ too, that's where they'll go. Somebody there might know a way home."* The direct
 - **It is a town like the others** ([below](#towns)), with everything one can have: the hall and its green, the
   grocer, the bookshop, the post office, the diner, the hotel, the police station, and the observatory with the white dome.
   That is where **Guynorman** lives, with the map room, the telescope, a kitchen with a big table, and rooms upstairs.
-- **One shop is shut,** near the edge of town, with a bench outside it and a bare lot next door. Its doors are locked for now.
+- **One shop is shut,** near the edge of town, with a bench outside it and a bare lot next door. There is a note on the door, and it stays
+  locked until [Lily takes you there](#the-first-day-in-the-town).
 - **A barn** stands alone in a wheat field a short walk past the last street lamp, with a trodden way to it, where there is
   open ground for one. A world with no such ground has none.
 
@@ -76,7 +77,38 @@ stops playing, an admin can take them off the list ([the admin console](admin-me
 
 **What the story teaches waits for you.** Its Mastery is kept until your new power wakes, and then it is all yours at once.
 
-**This chapter is being built.** So far it goes as far as the town: after that the Journal tells you what there is to do there.
+**This chapter is being built.** So far it goes as far as the end of Lily's tour: after that the Journal tells you what there is to do there.
+
+### The first day in the town
+
+| | What happens |
+| --- | --- |
+| **Lily** | Guynorman's daughter, nineteen, waits outside the front door of the lab with a notebook. She counted the lights that came down, so she knows how many of you there are, and tells you who isn't here yet |
+| **The kitchen table** | Once everyone who fell is in the town, tell Guynorman **We're all here.** He sees to whoever Hiro's sword broke in, and asks what happened. Whoever is hurt answers for all of you. Until then the pieces of the blade stay in them |
+| **A radio each** | On a channel nobody else uses, 096.30. The ones you carried never come through the fall, not even in a bag. It works like any other radio, and it is how he talks to you from then on |
+| **Lily's tour** | Ask her, by day. She walks you to the grocer's, the post office, the town hall and the diner, says what each is for, buys you something to eat, and asks each of you one question, which she remembers. She waits for whoever falls behind. If you leave, or it gets dark, ask her again: she goes on from the same place |
+| **Petrelli & Bennet** | The last shop, the one that was shut. In a world whose Peter went into the black hole, it is his |
+
+**Everyone is waited for, and nobody is dragged there.** When a scene is ready and somebody of yours is elsewhere in the new world, a
+question comes up on their screen: *Yes. Take me there*, or *Not yet*, which asks again a minute later. Everybody at the table or in the shop sees the same
+box; one of you goes through it and answers for the rest. If that one walks away, it stops for everyone and can be begun again.
+
+### Peter, forty-one years later
+
+He came out of the hole long before you did. He is an old man with no power, and he keeps the general store with Claire's name on
+the sign, so she'd know which door. **Lily doesn't know who he is**, and he'd like it to stay that way.
+
+- **By day** he is behind his counter: use him to talk, or pick **[See what he has]**. Eight things, new every morning, and always
+  something to eat, something to plant and a light. He only sells. **Everyone who fell, and their team, pays a third less.**
+- **The shelf by the window** has three things that fell from your world, and changes every three days. **You may each take one
+  for nothing, once.** After that they are for sale.
+- **At dusk** he sits on the bench outside until late. Use the bench to sit down beside him, and use him to talk.
+- He is in for the night after that, and nobody can hurt him.
+
+If your Peter never went into the hole, the shop is an ordinary general store with somebody else behind the counter.
+
+**Theresa** is alive here, and divorced from Guynorman four years ago. She lives in the first other town you come to, and is out on its
+green by day.
 
 ### The tall ones
 

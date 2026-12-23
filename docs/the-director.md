@@ -21,8 +21,9 @@ observatory of a town. He introduces himself as he always does. If you still car
 (him, his Theresa), show him: it's how he works out where you're from, and how you work out where you are. Neither the
 black hole nor the fall ever takes it from you.
 
-- **By day** he's at the map table on the ground floor, **at night** up at the telescope. Theresa brings his lunch around
-  midday.
+- **By day** he's at the map table on the ground floor, **at night** up at the telescope. His daughter **Lily** lives with him. He and
+  Theresa are divorced here, and she lives in [another town](the-new-world.md#peter-forty-one-years-later); show him the photograph, and ask
+  him about her afterwards. He hangs his own copy of it by the map room's door.
 - He talks about the sky, about you, and about **your powers**. He knows more than anyone here and still not much: he has
   a guess about any gift, how it works and what it wants, and he isn't always right.
 - Before the readings are found he can only tell you the sky is wrong. **Show him The Noonday Readings** and he has a plan.
