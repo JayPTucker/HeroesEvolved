@@ -88,12 +88,15 @@ S A S
 A Primatech pistol (TaCZ's Desert Eagle frame, repainted slate with a pale battery cell) that fires **dampener
 rounds**. Whoever a round hits loses their power for **8 seconds**, a player or anything else alike (a gifted mob, a
 renegade, Sylar): a renegade beaten past its phase line meanwhile stays switched off. A second hit
-refreshes the time, it doesn't stack. Milk doesn't wash it out. A round also cuts short Sylar's windup and leaves him
+refreshes the time, it doesn't stack. Milk doesn't wash it out. A round that does land on Sylar cuts short his windup and leaves him
 only his hands (no move from his cases) until it wears off. It switches off all of a gifted mob's power, a renegade's
 too (its windup, holds and flurries), and a villager in a meltdown cools at once. A gifted mob shows it: its crown greys
 and stops turning, its arms hang, and you're told its power goes quiet. A renegade's ward is torn away outright, and a
 gifted evoker or illusioner can't cast its own spells while it lasts. An Empathic Mimic
 finds nothing to copy in a dampened body.
+
+**Sylar stops its rounds,** and the Longshot's, as he stops every bullet: in all of his fights one reaches him only in the
+few openings listed in [sylar.md](sylar.md). An Ability Dampener's field still works on him.
 
 It does almost no damage (2). It is for shutting a power off, not for killing.
 

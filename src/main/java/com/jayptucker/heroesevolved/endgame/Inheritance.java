@@ -147,6 +147,8 @@ public final class Inheritance extends Duel {
     /** Where the charge in someone's suit is about to be taken from; until when he has what he took, and how much longer he laughs. */
     final Map<UUID, Vec3> siphons = new HashMap<>();
     int chargedUntil, laughing, siphoned;
+    /** When the last bullet broke on him (InheritanceGifts.turnsAside), so a stream of them draws one spray at a time. */
+    int turnedAt = -1000;
     int stoneSeed;
 
     /** In the air: ticks up there, how many dives, the dive in hand, and how near being dragged down. */

@@ -336,6 +336,12 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         return pose == Pose.NONE && is(CATCHING) ? Pose.ONE_HAND : pose;
     }
     void catching(boolean active) { flag(CATCHING, active); }
+    /** Who has already been told that no bullet reaches him, this fight. */
+    private final java.util.Set<UUID> gunners = new java.util.HashSet<>();
+    /** He stopped a round of {@code shooter}'s: the first time in a fight, they are told what to do instead. */
+    public void stopped(Entity shooter) {
+        if (shooter instanceof ServerPlayer p && (fighting() || dueling()) && gunners.add(p.getUUID())) SylarVoice.warn(p, "story.heroesevolved.sylar.warn.bullets");
+    }
     /** For scenes that move him by hand: how he holds himself, so a windup reads. */
     public void scenePose(Pose pose) { entityData.set(POSE, pose.ordinal()); }
     public String casting() { return casting == null ? "" : casting.id(); }
