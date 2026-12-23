@@ -18,7 +18,7 @@ public final class NewWorldGeometry {
     public static final int NEVER_NEARER = 700;
     /**
      * The first landing in a world is looked for within this far of the new world's middle; a third of the way through the
-     * tries with no open country found, twice as far, and then three times (a middle that is all jungle).
+     * looks with no open country found, twice as far, and then three times (a middle that is all jungle).
      */
     public static final int FIRST_WITHIN = 600;
     /**
@@ -26,8 +26,13 @@ public final class NewWorldGeometry {
      * the others this far, each on a side of it nobody has come down on.
      */
     public static final int TOWN_FIRST_LEAST = 400, TOWN_FIRST_MOST = 700, TOWN_LEAST = 900, TOWN_MOST = 1500;
-    /** Spots tried before settling for the best land found, then for anything. */
-    public static final int TRIES = 96;
+    /** Spots looked at before settling for the best land found, then for anything; one in this many is weighed whatever grows there. */
+    public static final int LOOKS = 480, LOOKS_EACH = 10;
+    /**
+     * Nobody comes down within this many chunks of where a town is begun, or an outpost, if it can be helped: as far as one
+     * reaches from there (a town eight, an outpost three or four), and forty blocks more for what a strike throws about.
+     */
+    public static final int CLEAR_OF_TOWNS = 11, CLEAR_OF_OUTPOSTS = 6;
 
     // ------------------------------------------------------------------
     // The fall

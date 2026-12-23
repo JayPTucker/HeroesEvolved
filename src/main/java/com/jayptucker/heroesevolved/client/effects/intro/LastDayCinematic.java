@@ -608,6 +608,9 @@ public final class LastDayCinematic {
         event.getInput().shiftKeyDown = false;
     }
 
+    /** Your eyes too: the others see you in theirs, and your head goes where you look. */
+    @SubscribeEvent public static void turn(net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent event) { if (playing()) event.setMouseSensitivity(-1 / 3D); }
+
     /** The hall's real Claire and Noah stand down while their doubles play the scene. */
     @SubscribeEvent public static void hideCast(RenderLivingEvent.Pre<?, ?> event) {
         if (!(event.getEntity() instanceof StoryActorEntity actor) || actor == claire || actor == noah || actor == peter || actor == sylar

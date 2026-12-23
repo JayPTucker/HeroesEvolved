@@ -14,6 +14,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.StructureTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.ItemStack;
@@ -198,6 +200,7 @@ public final class NewWorldGen {
             if (found.isPresent()) settings = found.get();
             else LOGGER.warn("{}: no terrain called {} on this server; {} keeps its usual terrain", NewWorldSettings.FILE, terrain, dimension.location());
         }
+        settings = KeptLand.theirs(settings);
         BiomeSource source = original.getBiomeSource();
         ResourceLocation biomesKey = biomes == null ? null : ResourceLocation.tryParse(biomes.trim());
         if (biomes != null && source instanceof MultiNoiseBiomeSource multi && (biomesKey == null
@@ -209,6 +212,7 @@ public final class NewWorldGen {
             if (found.isPresent()) source = MultiNoiseBiomeSource.createFromPreset(found.get());
             else LOGGER.warn("{}: no biome preset called {} on this server; {} keeps its usual biomes", NewWorldSettings.FILE, biomes, dimension.location());
         }
+        source = KeptLand.theirs(source);
         if (source instanceof MultiNoiseBiomeSource multi && !rules.empty()) {
             Climate.ParameterList<Holder<Biome>> all = ((com.jayptucker.heroesevolved.mixin.MultiNoiseBiomeSourceAccessor) multi).heroesEvolved$parameters();
             List<Pair<Climate.ParameterPoint, Holder<Biome>>> kept = new ArrayList<>();
@@ -257,14 +261,12 @@ public final class NewWorldGen {
 
     /**
      * Whether the new world plans this structure set ({@code NewWorldStructuresMixin}): left out if the set is left out by
-     * name or mod, or if every structure in it is. (One left out of a set that keeps others: {@link #keepsStructure}.)
+     * name or mod, or if every structure in it is, by name or for being a village. (One left out of a set that keeps others: {@link #keepsStructure}.)
      */
     public static boolean keepsStructureSet(Rules rules, Registry<StructureSet> sets, StructureSet set) {
-        if (rules.empty()) return true;
         if (!rules.keeps(Kind.STRUCTURE, sets.getKey(set))) return false;
         if (set.structures().isEmpty()) return true;
-        for (StructureSet.StructureSelectionEntry entry : set.structures())
-            if (rules.keeps(Kind.STRUCTURE, entry.structure().unwrapKey().map(ResourceKey::location).orElse(null))) return true;
+        for (StructureSet.StructureSelectionEntry entry : set.structures()) if (keepsStructure(rules, entry.structure())) return true;
         return false;
     }
 
@@ -274,7 +276,21 @@ public final class NewWorldGen {
     }
 
     public static boolean keepsStructure(Rules rules, Level level, Holder<Structure> structure) {
-        return rules.empty() || !NewWorld.is(level) || rules.keeps(Kind.STRUCTURE, structure.unwrapKey().map(ResourceKey::location).orElse(null));
+        return !NewWorld.is(level) || keepsStructure(rules, structure);
+    }
+
+    private static boolean keepsStructure(Rules rules, Holder<Structure> structure) {
+        ResourceLocation id = structure.unwrapKey().map(ResourceKey::location).orElse(null);
+        return rules.keeps(Kind.STRUCTURE, id) && (!village(structure) || id != null && rules.keep().contains(id));
+    }
+
+    /** What villages call themselves: a mod's may only be on the maps a cartographer sells. */
+    private static final List<TagKey<Structure>> VILLAGES = List.of(StructureTags.VILLAGE, StructureTags.ON_PLAINS_VILLAGE_MAPS, StructureTags.ON_DESERT_VILLAGE_MAPS,
+            StructureTags.ON_SAVANNA_VILLAGE_MAPS, StructureTags.ON_TAIGA_VILLAGE_MAPS, StructureTags.ON_SNOWY_VILLAGE_MAPS);
+
+    /** Whether this is a village, Minecraft's or a mod's: the new world's people live in its own towns and nowhere else. */
+    static boolean village(Holder<Structure> structure) {
+        return VILLAGES.stream().anyMatch(structure::is) && !structure.unwrapKey().map(k -> k.location().getNamespace().equals(HeroesEvolved.MOD_ID)).orElse(false);
     }
 
     public static boolean keepsMob(Rules rules, EntityType<?> type) {
@@ -327,11 +343,13 @@ public final class NewWorldGen {
         for (ServerLevel level : List.of(NewWorld.WORLD, NewWorld.NETHER, NewWorld.END).stream().map(server::getLevel)
                 .filter(java.util.Objects::nonNull).toList()) {
             var gen = level.getChunkSource().getGenerator();
-            String terrain = gen instanceof NoiseBasedChunkGenerator n ? n.generatorSettings().unwrapKey().map(k -> k.location().toString()).orElse("its own")
+            String terrain = gen instanceof NoiseBasedChunkGenerator n ? KeptLand.named(n.generatorSettings())
                     : gen.getClass().getSimpleName();
             out.add(level.dimension().location() + ": terrain " + terrain + ", " + gen.getBiomeSource().possibleBiomes().size() + " biomes");
         }
         if (out.isEmpty()) out.add("This server has no new world (heroesevolved:new_world is missing from its data).");
+        String old = KeptLand.status();
+        if (old != null) out.add(old);
         Long fixed = fixedSeed();
         out.add(fixed != null ? "Seed: " + fixed + " (set in " + NewWorldSettings.FILE + ")" : "Seed: made from the world's own seed");
         Rules rules = rules();

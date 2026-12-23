@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.network.MindInputPayload;
 import com.jayptucker.heroesevolved.network.PuppetCorrectionPayload;
 import com.jayptucker.heroesevolved.network.PuppetMovePayload;
@@ -97,6 +98,9 @@ public final class PuppetGameTests {
         T mob = type.create(h.getLevel());
         Vec3 spot = a.player.position().add(0, 0, ahead);
         BlockPos under = BlockPos.containing(spot).below();
+        // The floor runs well past the test's own ground, and a mob in a chunk that hasn't loaded is seen by nobody.
+        LoadedGround.hold(h, under.offset(-3, 0, -3), under.offset(3, 0, -3), under.offset(-3, 0, 9), under.offset(3, 0, 9),
+                under.offset(-3, 0, 20), under.offset(3, 0, 20));
         for (int x = -3; x <= 3; x++)
             for (int z = -3; z <= 20; z++)
                 h.getLevel().setBlock(under.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);

@@ -76,15 +76,10 @@ public final class Leaving {
             for (ServerPlayer p : everyone) watching.put(p.getUUID(), p);
         }
         int out() { return LeavingGeometry.out(way, spot.at(1, 0, 0).subtract(spot.at(0, 0, 0))); }
-        /** Who looks back: the one who ran is looked at enough. */
-        int looks() { return everyone.size() > 1 ? 1 : 0; }
+        int looks() { return LeavingGeometry.looks(everyone.size()); }
         Vec3 at(Vec3 in) { return spot.at(in.x, in.y, in.z); }
         /** Where the {@code i}th is at {@code t}. */
-        Vec3 place(int i, float t) {
-            if (piece(t) == 0) { Vec3 at = at(runs(out(), i, t)); return new Vec3(at.x, top(world, at), at.z); }
-            double s = along(way, i, t, i == looks());
-            return stood(world, way.at(s, lane(i, piece(t))), way.ahead(s));
-        }
+        Vec3 place(int i, float t) { return LeavingGeometry.place(world, way, spot, i, everyone.size(), t); }
     }
 
     /** Whether {@code p} is watching it now ({@code cutscene/CutsceneGuard}). */

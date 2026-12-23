@@ -219,7 +219,8 @@ public final class Girders {
     }
 
     private static void send(Scene s) {
-        List<Integer> faces = new ArrayList<>(s.everyone.stream().skip(1).limit(3).map(ServerPlayer::getId).toList());
+        // Everyone in it, the runner last (the lens goes along the first few faces, and stops on theirs).
+        List<Integer> faces = new ArrayList<>(s.everyone.stream().skip(1).limit(GirdersPayload.MOST - 1).map(ServerPlayer::getId).toList());
         faces.add(s.runner.getId());
         GirdersPayload film = GirdersPayload.girders(s.world.getGameTime() + 1, s.spot, s.lily.getId(), faces, s.light || s.show);
         for (ServerPlayer p : s.watching.values()) PacketDistributor.sendToPlayer(p, film);
