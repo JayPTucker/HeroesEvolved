@@ -130,25 +130,25 @@ this chapter and fight it in Chapter Two.
 
 | # | Beat | What happens | State |
 | --- | --- | --- | --- |
-| 1 | **The crater** | The fall, the title, coming round. Something flickers over two of you. You remember a town, that way | Built, except the flickers and the town |
-| 2 | **The door** | Under the white dome, Guynorman opens up. He's alive, he's delighted, and he doesn't know you. Lily counted you as you fell, and waits until you're all there | Built, except Lily and his new answers |
-| 3 | **The kitchen table** | He patches up the Space-Time player, asks what happened, and you lie. A radio for each of you | Decided |
-| 4 | **Lily's tour** | The market, the post office, the notice board. At the diner she tells you all the rumours about the tall ones | Decided. The town is built |
-| 5 | **Petrelli & Bennet** | The last shop on the street is Peter's. He asks what powers you have, and you have none | Decided |
-| 6 | **"NO!"** | You say goodbye and walk on. The girders fall. Redshift wakes, and saves her. **The first power any of you has had since the fall.** Peter tells you to get out, and you all run | Decided |
-| 7 | **Lay low** | A barn in the wheat, outside the town. Peter comes after dark, once Lily is safely home | Decided. The barn is new |
-| 8 | **A few quiet days** | Everyone else's power wakes, in danger or at the next dawn, except Aurora and Sunborn, which only flicker. When it has blown over you can go back in, and Peter has more to tell you. Guynorman calls now and then. The first Eclipse comes. One night **Tomas warns you,** and then the others come, and they know your name | The Eclipse is built, the rest is new |
-| 9 | **The call** | Lily can't be found | Decided |
-| 10 | **The tracker** | Back at the lab he owns up to it. Two of you reach for it, and **Aurora and Sunborn wake together,** through his wall. It points out to the shore, at an old wreck | Decided |
-| 11 | **The ship opens** | Tomas is sitting outside, the one who warned you. Only his kind can open her, and he does | Decided |
-| 12 | **The cryopod room** | The ship, room by room, and at the end of her: people behind glass, Lily, and **the Navigator.** Lily is taken away | Ship and boss built, the scene decided |
-| 13 | **The mini-boss** | You fight her, and this time Aurora and Sunborn take hands on purpose. Then you get three men out of the glass, and the tracker starts to beep again, a long way off | Boss built, the beam and the pods new |
+| 1 | **The crater** | The fall, the title, coming round. Something flickers over two of you. You remember a town, that way | Built |
+| 2 | **The door** | Under the white dome, Guynorman opens up. He's alive, he's delighted, and he doesn't know you. Lily counted you as you fell, and waits until you're all there | Built |
+| 3 | **The kitchen table** | He patches up the Space-Time player, asks what happened, and you lie. A radio for each of you | Built |
+| 4 | **Lily's tour** | The market, the post office, the notice board. At the diner she tells you all the rumours about the tall ones | Built |
+| 5 | **Petrelli & Bennet** | The last shop on the street is Peter's. He asks what powers you have, and you have none | Built |
+| 6 | **"NO!"** | You say goodbye and walk on. The girders fall. Redshift wakes, and saves her. **The first power any of you has had since the fall.** Peter tells you to get out, and you all run | Built |
+| 7 | **Lay low** | A barn in the wheat, outside the town. Peter comes after dark, once Lily is safely home | Built |
+| 8 | **A few quiet days** | Everyone else's power wakes, in danger or at the next dawn, except Aurora and Sunborn, which only flicker. When it has blown over you can go back in, and Peter has more to tell you. Guynorman calls now and then. The first Eclipse comes. One night **Tomas warns you,** and then the others come, and they know your name | Built |
+| 9 | **The call** | Lily can't be found | Built |
+| 10 | **The tracker** | Back at the lab he owns up to it. Two of you reach for it, and **Aurora and Sunborn wake together,** through his wall. It points out to the shore, at an old wreck | Built |
+| 11 | **The ship opens** | Tomas is sitting outside, the one who warned you. Only his kind can open her, and he does | Built |
+| 12 | **The cryopod room** | The ship, room by room, and at the end of her: people behind glass, Lily, and **the Navigator.** Lily is taken away | Built |
+| 13 | **The mini-boss** | You fight her, and this time Aurora and Sunborn take hands on purpose. Then you get three men out of the glass, and the tracker starts to beep again, a long way off | Built |
 | 14 | **Noonday** | It's a government building. The men from the pods work there, and their pass opens the deepest hall. She isn't in it. The date is | Built, except the lock |
 | 15 | **The run** | From the bottom of Noonday to the top, for Lily | New. The building is there |
 | 16 | **The door** | You get her out. The reactor is overloading, and she shuts the door on herself. The explosion, the force field, the title | Decided. The details are new |
 
-**About the mini-boss:** the one we made is the Navigator, at the end of the ship. Today nothing makes you meet her. Now the people, the
-pass and Lily are all in the room with her.
+**About the mini-boss:** the one we made is the Navigator, at the end of the ship. The people, the pass and Lily are
+all in the room with her.
 
 ### It takes four
 
@@ -1103,10 +1103,10 @@ built on December 22, 2026.
 | 3 | **Directions** (built December 23, 2026, b2360ce2): the chapter's own record of where you are and who has to be there, the Journal, objectives, rumours, an admin row | Medium | 2 |
 | 4 | **Lily, Guynorman and Peter** (built December 23, 2026): the kitchen table, the radios and his calls, the tour, Peter, his shop and his talks, Theresa in her own town | Large | 3 |
 | 5 | **"NO!"** (built December 23, 2026)**:** the building site, the cutscene and the run out of town, the barn that night, every power kept asleep for it, the flickers in the crater and at the barn, the tracker and the hole in his wall | Large | 1 and 4 |
-| 6 | **Nights:** the scaling fix, watchers, Tomas's warning and the first visit, hunts | Medium | 3 |
-| 7 | **Wits:** every powered creature fights as well as a renegade, with arms that cast | Medium | Nothing. It can start any time |
-| 8 | **Fallen light:** glowing monsters, the pieces, what they do, and defences for the powers your group lost | Large | 3 and 7 |
-| 9 | **The ship:** shut until the tracker, Tomas, the cryopod room and Lily being taken, the beam in the fight, getting people out, their way home, the pass | Large | 4 |
+| 6 | **Nights** (built December 23, 2026)**:** the scaling fix, watchers, Tomas's warning and the first visit, hunts | Medium | 3 |
+| 7 | **Wits** (built December 23, 2026)**:** every powered creature fights as well as a renegade, with arms that cast | Medium | Nothing. It can start any time |
+| 8 | **Fallen light** (built December 23, 2026)**:** glowing monsters, the pieces, what they do, and defences for the powers your group lost | Large | 3 and 7 |
+| 9 | **The ship** (built December 23, 2026)**:** shut until the tracker, Tomas, the cryopod room and Lily being taken, the beam in the fight, getting people out, their way home, the pass | Large | 4 |
 | 10 | **The ending:** the locked hall, the run, the reactor room and its door, the two cutscenes, the title, two and a half weeks | Large | 9 |
 | 11 | **The land:** the biome mod, only in the new world, with towns in it | Medium | The mod you pick |
 | 12 | **Play it through** with four people, then set the numbers | Medium | All |
@@ -1253,6 +1253,6 @@ for the run, and for the door and the title after it.
 - Lines go in the dialogue box (`Speech`, `Dialogue`). The watcher saying a name is the only aside in chat.
 - The title is `VolumeGeometry` and `VolumeTitle`, its lettering is `tools/generate-volume-title.py`, and the scene joins
   `cutscene/Cutscene`.
-- The game does not record who found *A Watch at Dusk* (it is not in `StoryDiscoveries`), so nobody who read it before this is
-  built can be recognised. The name in his collar has to carry the scene for them.
+- Who read *A Watch at Dusk* is recorded since December 23, 2026 (`StoryDiscoveries.readWatch`). Nobody who read it before then can be
+  recognised, so the name in his collar carries the scene for them.
 - Each new event gets an admin row, a way to skip to any beat, and a switch.

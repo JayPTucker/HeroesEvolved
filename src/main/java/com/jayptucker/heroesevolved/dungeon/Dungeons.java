@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -181,6 +182,10 @@ public final class Dungeons {
     @SubscribeEvent public static void crossed(PlayerEvent.PlayerChangedDimensionEvent event) { forget(event.getEntity().getUUID()); }
     @SubscribeEvent public static void woke(PlayerEvent.PlayerRespawnEvent event) { forget(event.getEntity().getUUID()); }
     private static void forget(UUID player) { GOOD.remove(player); WRONG.remove(player); }
+
+    /** Whether {@code e} is one of the tall ones that mean nobody harm (Tomas, a watcher in a story): nothing that fights monsters goes for it. */
+    public static boolean spared(net.minecraft.world.entity.@org.jetbrains.annotations.Nullable Entity e) { return e instanceof EndbornEntity tall && tall.harmless(); }
+    @SubscribeEvent public static void target(LivingChangeTargetEvent event) { if (spared(event.getNewAboutToBeSetTarget())) event.setCanceled(true); }
 
     // ------------------------------------------------------------------ every tick
 

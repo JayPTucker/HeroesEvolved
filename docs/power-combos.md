@@ -90,7 +90,8 @@ Aurora and Sunborn have one combo, and it is the only thing their two powers do 
 rest, because it needs no foe and it breaks blocks. **It takes both of you, every time:** one player alone can never set
 it off, and nothing either of you does by accident will.
 
-1. **Stand together.** Both of you need Power Level 10, your feet on the ground, and to be within 3.5 blocks of each
+1. **Stand together.** Both of you need Power Level 10 (or to have beaten the Navigator together in the story of the
+   [first town](the-new-world.md#the-ship-the-needle-points-at), where you learn it early), your feet on the ground, and to be within 3.5 blocks of each
    other in plain sight, partners by the same rule as every combo.
 2. **One of you presses C** with no glowing foe under the crosshair. You hold out a hand, with your own light in the palm,
    for **8 seconds**. Press C again to take it back.

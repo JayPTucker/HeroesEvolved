@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
 import com.jayptucker.heroesevolved.reborn.RebornStage;
+import com.jayptucker.heroesevolved.reborn.ShipStage;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
@@ -53,7 +54,7 @@ import java.util.function.Function;
  * the Journal's page of it and its objectives, and the console's row; {@code -Ponly=people} (never by itself either) Lily at the
  * door, the kitchen table, her tour walked from stop to stop, Peter, his shop and his bench ({@code reborn/RebornStage});
  * {@code -Ponly=girders} and {@code -Ponly=beam} the story's films, {@code -Ponly=nights} the Endborn's nights and the fallen
- * light ({@code nights/NightStage}), {@code -Ponly=guards} how gifted creatures guard themselves ({@code gifted/GuardStage});
+ * light ({@code nights/NightStage}), {@code -Ponly=guards} how gifted creatures guard themselves ({@code gifted/GuardStage}), {@code -Ponly=ship} the story at the ship ({@code reborn/ShipStage});
  * {@code -Pseed=...} makes another world; {@code -Pdistance=N} sees N chunks. Run:
  * {@code ./gradlew runClient --init-script tools/first-town-preview.init.gradle}; photographs in
  * {@code build/first-town-preview/screenshots/}.
@@ -70,11 +71,13 @@ public final class FirstTownPreview {
     private static final List<Object> SCRIPT = new ArrayList<>();
     private static final AtomicInteger STATE = new AtomicInteger();   // 0 idle, 1 running, 2 done, 3 not yet
     private static boolean started, built, fell;
-    private static int ticks, age, index, waitUntil, retries, clouds, falling, girders, leaving, beams;
+    private static int ticks, age, index, waitUntil, retries, clouds, falling, girders, leaving, beams, colds;
     /** Ticks into "NO!" and into the run out of town that are photographed. */
     private static final int[] GIRDERS = {3, 20, 60, 98, 106, 112, 119, 128, 140, 152, 164, 178, 187, 190, 197, 210, 215, 222, 230, 238, 246, 256, 266, 274, 281, 285, 288, 290, 294, 302, 314, 328, 350},
             LEAVING = {8, 24, 50, 74, 94, 112, 146, 170, 188, 205, 220, 246, 262, 280, 300, 318, 364, 385, 415},
             BEAM = {4, 18, 30, 40, 46, 54, 62, 72, 80, 88, 96, 104, 107, 109, 112, 116, 124, 134, 146, 153, 160, 172, 190, 198, 203, 207, 212, 220, 230, 250};
+    /** Ticks into Lily being taken that are photographed. */
+    private static final int[] COLD = {6, 20, 34, 44, 50, 66, 84, 100, 106, 116, 124, 130, 146, 160, 168, 196, 226, 252, 258, 272, 290, 312, 332, 337, 346, 352, 358, 364, 372, 382, 392, 398, 401, 405, 412, 424, 440, 458, 466, 476, 490, 500, 512, 521};
     private static String pending;
 
     private static boolean on() { return Boolean.getBoolean("heroes.preview.firsttown"); }
@@ -139,6 +142,7 @@ public final class FirstTownPreview {
         if (wants("beam")) beam();
         if (wants("nights")) nights();
         if (wants("guards")) guards();
+        if (wants("ship")) ship();
         if (wants("town")) {
             shot("b-town-1-air", 260, w -> town(w, 70, 70, 60), w -> town(w, 0, 0, -6));
             shot("b-town-2-above", 60, w -> town(w, 1, 150, 0), w -> town(w, 0, 0, 0));
@@ -710,6 +714,115 @@ public final class FirstTownPreview {
         see("m-hole-3-patched", 100, w -> RebornStage.kitchen(w, 13, 5, 45), w -> RebornStage.kitchen(w, 7.5, 3.2, 31));
         step(p -> { Minecraft.getInstance().execute(() -> { TempestCamera.fix(null, null); Minecraft.getInstance().options.hideGui = true; }); return true; });
     }
+    /** The ship as the story has her: the dark across her door, Tomas by it, Lily taken, True Blue, and three men out of the glass. */
+    private static void ship() {
+        landed();
+        step(p -> {
+            FRIENDS.clear();
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 1_000_000, 4, false, false, false));
+            ShipStage.start(p);
+            return true;
+        });
+        SCRIPT.add(140);
+        step(ShipStage::out);
+        SCRIPT.add(12);
+        SCRIPT.add(new Shot("r-ship-01-turned-away"));
+        look(false);
+        // The two of them, first outside where she keeps people out, then in together.
+        step(p -> { ShipStage.put(p, -27, 6, 11.5, -90); return true; });
+        SCRIPT.add(20);
+        step(p -> {
+            friend(p, "Robin", p.position(), net.minecraft.world.item.Items.LEATHER_CHESTPLATE);
+            ShipStage.power(FRIENDS.getFirst(), com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN);
+            FRIENDS.getFirst().tickCount = 100;
+            return true;
+        });
+        SCRIPT.add(10);
+        step(p -> { ShipStage.put(FRIENDS.getFirst(), -10, 3, 14.5, -90); ShipStage.put(p, -15, 4, 10, -90); return ShipStage.tomas(); });
+        see("r-ship-02-from-afar", 80, w -> ShipStage.at(-52, 26, -34), w -> ShipStage.at(40, 8, 11));
+        see("r-ship-03-the-dark", 20, w -> ShipStage.at(-13, 6.4, 9.5), w -> ShipStage.at(9, 6, 11.5));
+        see("r-ship-04-the-dark-close", 10, w -> ShipStage.at(3.2, 5.2, 8.6), w -> ShipStage.at(9, 5.6, 11.8));
+        for (int i = 0; i < 3; i++) { SCRIPT.add(14); SCRIPT.add(new Shot("r-ship-04-the-dark-close-" + i)); }
+        see("r-ship-05-tomas", 10, w -> ShipStage.him(3.6, 1.5, 1.2), w -> ShipStage.him(0, 1.0, 0));
+        see("r-ship-06-tomas-and-ship", 10, w -> ShipStage.him(6.5, 4.6, -4), w -> ShipStage.him(-3, 1.4, 1));
+        look(true);
+        step(p -> { Vec3 at = ShipStage.him(2.4, .1, 0); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, -90, 12); return true; });
+        step(ShipStage::talking);
+        SCRIPT.add(70);
+        SCRIPT.add(new Shot("r-ship-07-he-speaks"));
+        step(p -> ShipStage.until(p, "Tomas", "It says Tomas", "[Turn his collar", "Who are you?"));
+        SCRIPT.add(50);
+        SCRIPT.add(new Shot("r-ship-08-his-name"));
+        step(p -> { for (int i = 0; i < 80 && !ShipStage.say(p, "Will you open it"); i++); return true; });
+        look(false);
+        step(ShipStage::opening);
+        see("r-ship-10-hands-in", 12, w -> ShipStage.at(1.5, 5.4, 8.2), w -> ShipStage.at(8.4, 5, 11.6));
+        for (int i = 0; i < 5; i++) { SCRIPT.add(7); SCRIPT.add(new Shot("r-ship-11-it-parts-" + i)); }
+        step(ShipStage::open);
+        see("r-ship-12-open", 14, w -> ShipStage.at(-7, 6, 11.5), w -> ShipStage.at(12, 5.4, 11.5));
+        see("r-ship-13-from-inside", 60, w -> ShipStage.at(14, 5, 11.5), w -> ShipStage.at(-4, 4.4, 11.5));
+        // Her last hold.
+        step(p -> { ShipStage.won(p); ShipStage.put(p, 100, 3, 11.5, -90); return true; });
+        SCRIPT.add(80);
+        look(true);
+        step(p -> { ShipStage.mark(FRIENDS.getFirst(), 1); ShipStage.mark(p, 0); return true; });
+        step(p -> ShipStage.film() > 0);
+        step(p -> ShipStage.film() == 0);
+        SCRIPT.add(24);
+        SCRIPT.add(new Shot("s-ship-20-after"));
+        look(false);
+        see("s-ship-21-hold", 10, w -> ShipStage.at(103.5, 7.4, 16), w -> ShipStage.at(118, 4, 7));
+        step(p -> { ShipStage.trueBlue(p, FRIENDS.getFirst()); return true; });
+        for (int i = 0; i < 4; i++) see("s-ship-22-blue-" + i, 3 + 4 * i, w -> ShipStage.at(106, 6.4, 13.5), w -> ShipStage.her() == null ? ShipStage.at(116, 4, 11.5) : ShipStage.her().position().add(0, 1.8, 0));
+        look(true);
+        SCRIPT.add(50);
+        SCRIPT.add(new Shot("s-ship-23-what-to-do"));
+        step(p -> { ShipStage.beat(p); return true; });
+        step(ShipStage::glass);
+        look(false);
+        // Three men out of the glass.
+        see("t-glass-01-hold", 20, w -> ShipStage.at(102.5, 6.6, 12.5), w -> ShipStage.at(118, 4, 9.5));
+        step(p -> { ShipStage.before(p, 0); return true; });
+        look(true);
+        SCRIPT.add(10);
+        SCRIPT.add(new Shot("t-glass-02-frosted"));
+        step(p -> { ShipStage.hands(p, 0); return true; });
+        SCRIPT.add(24);
+        SCRIPT.add(new Shot("t-glass-03-hands-first-person"));
+        look(false);
+        see("t-glass-04-hands", 1, w -> ShipStage.pod(0, 2.6, 2.1, 2.2), w -> ShipStage.pod(0, .5, 1.2, 0));
+        see("t-glass-05-face", 14, w -> ShipStage.pod(0, 1.9, 1.7, -.7), w -> ShipStage.pod(0, 0, 1.4, 0));
+        step(p -> ShipStage.freed(p) == 1);
+        see("t-glass-06-out", 6, w -> ShipStage.pod(0, 3.6, 2.6, 2.6), w -> ShipStage.pod(0, .9, .6, 0));
+        see("t-glass-07-up", 46, w -> ShipStage.pod(0, 4, 2, 1.8), w -> ShipStage.pod(0, 1.2, 1, 0));
+        // One that nobody got to.
+        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(ShipStage.pod(ShipStage.next(p), 5, 2.4, 2.4), ShipStage.pod(ShipStage.next(p), 0, 1.2, 0))); return ShipStage.folded(p); });
+        for (int i = 0; i < 6; i++) { SCRIPT.add(1); SCRIPT.add(new Shot("t-glass-08-folds-" + i)); }
+        step(p -> { ShipStage.free(p); return true; });
+        SCRIPT.add(20);
+        step(p -> { ShipStage.free(p); return true; });
+        look(true);
+        step(ShipStage::talking);
+        SCRIPT.add(60);
+        SCRIPT.add(new Shot("t-glass-10-they-talk"));
+        step(p -> { ShipStage.say(p); return true; });
+        SCRIPT.add(60);
+        SCRIPT.add(new Shot("t-glass-11-they-talk"));
+        look(false);
+        see("t-glass-12-the-three", 10, w -> ShipStage.at(110, 5.6, 11.8), w -> ShipStage.pod(ShipStage.last(), 1.6, 1, 0));
+        look(true);
+        step(p -> ShipStage.until(p, "That's Noonday"));
+        SCRIPT.add(60);
+        SCRIPT.add(new Shot("t-glass-13-noonday"));
+        step(p -> ShipStage.say(p));
+        SCRIPT.add(20);
+        step(p -> { ShipStage.pass(p); return true; });
+        SCRIPT.add(40);
+        SCRIPT.add(new Shot("t-glass-14-the-pass"));
+        step(p -> { FRIENDS.forEach(q -> q.discard()); FRIENDS.clear(); p.setGameMode(GameType.SPECTATOR); return true; });
+        look(false);
+        page(1, "t-glass-15-journal");
+    }
     private static final List<ServerPlayer> FRIENDS = new ArrayList<>();
     private static void friend(ServerPlayer p, String name, Vec3 at, net.minecraft.world.item.Item worn) {
         var q = new net.neoforged.neoforge.common.util.FakePlayer(p.serverLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8)), name));
@@ -879,6 +992,8 @@ public final class FirstTownPreview {
         if (leaving < LEAVING.length && now >= LEAVING[leaving]) take(String.format(Locale.ROOT, "k-leaving-t%03d.png", LEAVING[leaving++]));
         now = com.jayptucker.heroesevolved.client.reborn.BeamFilm.t(partial);
         if (beams < BEAM.length && now >= BEAM[beams]) take(String.format(Locale.ROOT, "m-beam-t%03d.png", BEAM[beams++]));
+        now = com.jayptucker.heroesevolved.client.reborn.ColdFilm.t(partial);
+        if (colds < COLD.length && now >= COLD[colds]) take(String.format(Locale.ROOT, "s-cold-t%03d.png", COLD[colds++]));
         if (pending == null) return;
         take(pending);
         pending = null;

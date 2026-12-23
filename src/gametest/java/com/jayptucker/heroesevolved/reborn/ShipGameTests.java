@@ -106,7 +106,9 @@ public final class ShipGameTests {
             BlockPos at = s.run.world(x, 2, z);
             if (s.run.level.getBlockState(at).isAir() && Sealed.at(s.run.level, at) == null) { s.run.level.setBlock(at, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS); floor.add(at); }
         }
-        s.after = () -> floor.forEach(at -> s.run.level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));
+        // (Somebody who came along: the story isn't theirs, however near him they stand.)
+        ServerPlayer visitor = s.one(NewPowers.SUNBORN, 16);
+        s.after = () -> { visitor.discard(); floor.forEach(at -> s.run.level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS)); };
         Vec3 in = s.run.world(11, 3, 11.5);
         ItemEntity[] thrown = {null};
         EndbornEntity[] he = {null};
@@ -132,6 +134,12 @@ public final class ShipGameTests {
                 () -> {
                     he[0] = Ship.tomas();
                     h.assertTrue(he[0].act() == EndbornEntity.Act.SIT && Reborn.at(s.server, Beat.TRACKER) || Reborn.at(s.server, Beat.SHIP), "He sits by it");
+                    var golem = net.minecraft.world.entity.EntityType.IRON_GOLEM.create(s.run.level);
+                    golem.setPos(he[0].position().add(2, 0, 0));
+                    golem.setTarget(he[0]);
+                    he[0].hurt(s.run.level.damageSources().mobAttack(golem), 9);
+                    h.assertTrue(golem.getTarget() == null && !he[0].leaving(), "No golem, guard or policeman goes for him, and a stray blow doesn't move him");
+                    visitor.setPos(he[0].position().add(-1, 0, 0));
                     for (ServerPlayer p : s.both()) p.setPos(he[0].position().add(-2, 0, p == s.aurora ? .8 : -.8));
                     return true;
                 },
@@ -157,11 +165,11 @@ public final class ShipGameTests {
         Aboard s = new Aboard(h, Beat.ABOARD);
         Run run = s.run;
         FreighterGameTests.skipTo(run, FreighterGeometry.AFTER);
-        for (ServerPlayer p : s.both()) { PlayerProgressionService.setPowerLevel(p, 5); p.setPos(run.world(60.5, 3, p == s.aurora ? 11 : 12.5)); }
+        for (ServerPlayer p : s.both()) { PlayerProgressionService.setPowerLevel(p, 5); s.to(p, run.world(60.5, 3, p == s.aurora ? 11 : 12.5)); }
         NavigatorEntity[] her = {null};
         s.play(h, List.of(
                 s.wait(4),
-                () -> { h.assertTrue(TrueBlue.match(s.aurora, s.sunborn) == null, "Nobody has shown them that yet"); for (ServerPlayer p : s.both()) p.setPos(mark(run, p == s.aurora ? 0 : 1)); return true; },
+                () -> { h.assertTrue(TrueBlue.match(s.aurora, s.sunborn) == null, "Nobody has shown them that yet"); for (ServerPlayer p : s.both()) s.to(p, mark(run, p == s.aurora ? 0 : 1)); return true; },
                 () -> ColdRoom.playing(),
                 () -> {
                     her[0] = FreighterGameTests.keeper(run);
@@ -340,6 +348,8 @@ public final class ShipGameTests {
             return p;
         }
         List<ServerPlayer> both() { return List.of(aurora, sunborn); }
+        /** Somewhere aboard they would have had to fight their way to. */
+        void to(ServerPlayer p, Vec3 at) { p.setPos(at); Dungeons.rightly(p, at); }
         /** {@code p} in front of pod {@code i}, looking at the glass. */
         void at(ServerPlayer p, int i) {
             Vec3 at = ShipGeometry.before(i, 1.3);

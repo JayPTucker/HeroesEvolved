@@ -159,6 +159,8 @@ public final class Ship {
         if (way.lengthSqr() < .01) { way = new Vec3(-1, 0, 0); cx = run.corner.getX(); cz = run.corner.getZ() + FreighterGeometry.WIDTH / 2.0; }
         way = way.normalize().scale(KEEP + 2);
         double x = cx + way.x, z = cz + way.z;
+        // (Ground nobody has loaded has no height at all: it would put them under the world.)
+        run.level.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
         return new Vec3(x, run.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)), z);
     }
 
@@ -342,12 +344,20 @@ public final class Ship {
             he = null;
             return;
         }
-        ServerPlayer near = null;
-        for (ServerPlayer p : world.players()) if (p.isAlive() && !p.isSpectator() && (near == null || p.distanceToSqr(e) < near.distanceToSqr(e))) near = p;
+        // (Whoever's story it is before whoever came along, however much nearer those stand.)
+        ServerPlayer near = nearest(world, e, false), one = nearest(world, e, true);
         if (near == null) return;
         e.post(e.postAt() == null ? e.position() : e.postAt(), near.distanceToSqr(e) < 24 * 24 ? near : null);
-        if (near.distanceToSqr(e) < MEETS * MEETS && Reborn.waitsFor(server, near.getUUID())) Reborn.go(server, Beat.SHIP);
-        if (near.distanceToSqr(e) < SPEAKS * SPEAKS && !talking && Reborn.at(server, Beat.SHIP) && !RebornData.get(server).flag(SPOKEN)) talk(near, e);
+        if (one == null) return;
+        if (one.distanceToSqr(e) < MEETS * MEETS) Reborn.go(server, Beat.SHIP);
+        if (one.distanceToSqr(e) < SPEAKS * SPEAKS && !talking && Reborn.at(server, Beat.SHIP) && !RebornData.get(server).flag(SPOKEN)) talk(one, e);
+    }
+
+    private static @Nullable ServerPlayer nearest(ServerLevel world, EndbornEntity e, boolean theirs) {
+        ServerPlayer near = null;
+        for (ServerPlayer p : world.players())
+            if (p.isAlive() && !p.isSpectator() && (near == null || p.distanceToSqr(e) < near.distanceToSqr(e)) && (!theirs || Reborn.waitsFor(world.getServer(), p.getUUID()))) near = p;
+        return near;
     }
 
     /** By night there is only where he sat. */
@@ -426,7 +436,8 @@ public final class Ship {
         }
 
         private void menu(Dialogue.Script s, String prompt) {
-            boolean named = named(server);
+            // (What follows his name is written before it has been said, so the world doesn't know it yet.)
+            boolean named = named(server) || asked.contains("Named");
             List<Dialogue.Option> options = new ArrayList<>();
             topic(options, "Where's Lily?", then -> {
                 then.say("The one with the scarf. She's behind the glass, right at the back. She isn't asleep. She talks to it.");
@@ -466,6 +477,7 @@ public final class Ship {
             });
         }
         private void has(Dialogue.Script s, boolean journal) {
+            asked.add("Named");
             s.then(() -> {
                 RebornData.get(server).flag("tomas:named", true);
                 Reborn.credit(server, Deed.NAME);

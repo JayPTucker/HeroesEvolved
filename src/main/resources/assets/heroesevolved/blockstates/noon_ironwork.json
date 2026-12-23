@@ -1,0 +1,244 @@
+{
+ "variants": {
+  "facing=north,part=0": {
+   "model": "heroesevolved:block/noon_ironwork/0"
+  },
+  "facing=north,part=1": {
+   "model": "heroesevolved:block/noon_ironwork/1"
+  },
+  "facing=north,part=2": {
+   "model": "heroesevolved:block/noon_ironwork/2"
+  },
+  "facing=north,part=3": {
+   "model": "heroesevolved:block/noon_ironwork/3"
+  },
+  "facing=north,part=4": {
+   "model": "heroesevolved:block/noon_ironwork/4"
+  },
+  "facing=north,part=5": {
+   "model": "heroesevolved:block/noon_ironwork/5"
+  },
+  "facing=north,part=6": {
+   "model": "heroesevolved:block/noon_ironwork/6"
+  },
+  "facing=north,part=7": {
+   "model": "heroesevolved:block/noon_ironwork/7"
+  },
+  "facing=north,part=8": {
+   "model": "heroesevolved:block/noon_ironwork/8"
+  },
+  "facing=north,part=9": {
+   "model": "heroesevolved:block/noon_ironwork/9"
+  },
+  "facing=north,part=10": {
+   "model": "heroesevolved:block/noon_ironwork/10"
+  },
+  "facing=north,part=11": {
+   "model": "heroesevolved:block/noon_ironwork/11"
+  },
+  "facing=north,part=12": {
+   "model": "heroesevolved:block/noon_ironwork/12"
+  },
+  "facing=north,part=13": {
+   "model": "heroesevolved:block/noon_ironwork/13"
+  },
+  "facing=north,part=14": {
+   "model": "heroesevolved:block/noon_ironwork/14"
+  },
+  "facing=north,part=15": {
+   "model": "heroesevolved:block/noon_ironwork/15"
+  },
+  "facing=east,part=0": {
+   "model": "heroesevolved:block/noon_ironwork/0",
+   "y": 90
+  },
+  "facing=east,part=1": {
+   "model": "heroesevolved:block/noon_ironwork/1",
+   "y": 90
+  },
+  "facing=east,part=2": {
+   "model": "heroesevolved:block/noon_ironwork/2",
+   "y": 90
+  },
+  "facing=east,part=3": {
+   "model": "heroesevolved:block/noon_ironwork/3",
+   "y": 90
+  },
+  "facing=east,part=4": {
+   "model": "heroesevolved:block/noon_ironwork/4",
+   "y": 90
+  },
+  "facing=east,part=5": {
+   "model": "heroesevolved:block/noon_ironwork/5",
+   "y": 90
+  },
+  "facing=east,part=6": {
+   "model": "heroesevolved:block/noon_ironwork/6",
+   "y": 90
+  },
+  "facing=east,part=7": {
+   "model": "heroesevolved:block/noon_ironwork/7",
+   "y": 90
+  },
+  "facing=east,part=8": {
+   "model": "heroesevolved:block/noon_ironwork/8",
+   "y": 90
+  },
+  "facing=east,part=9": {
+   "model": "heroesevolved:block/noon_ironwork/9",
+   "y": 90
+  },
+  "facing=east,part=10": {
+   "model": "heroesevolved:block/noon_ironwork/10",
+   "y": 90
+  },
+  "facing=east,part=11": {
+   "model": "heroesevolved:block/noon_ironwork/11",
+   "y": 90
+  },
+  "facing=east,part=12": {
+   "model": "heroesevolved:block/noon_ironwork/12",
+   "y": 90
+  },
+  "facing=east,part=13": {
+   "model": "heroesevolved:block/noon_ironwork/13",
+   "y": 90
+  },
+  "facing=east,part=14": {
+   "model": "heroesevolved:block/noon_ironwork/14",
+   "y": 90
+  },
+  "facing=east,part=15": {
+   "model": "heroesevolved:block/noon_ironwork/15",
+   "y": 90
+  },
+  "facing=south,part=0": {
+   "model": "heroesevolved:block/noon_ironwork/0",
+   "y": 180
+  },
+  "facing=south,part=1": {
+   "model": "heroesevolved:block/noon_ironwork/1",
+   "y": 180
+  },
+  "facing=south,part=2": {
+   "model": "heroesevolved:block/noon_ironwork/2",
+   "y": 180
+  },
+  "facing=south,part=3": {
+   "model": "heroesevolved:block/noon_ironwork/3",
+   "y": 180
+  },
+  "facing=south,part=4": {
+   "model": "heroesevolved:block/noon_ironwork/4",
+   "y": 180
+  },
+  "facing=south,part=5": {
+   "model": "heroesevolved:block/noon_ironwork/5",
+   "y": 180
+  },
+  "facing=south,part=6": {
+   "model": "heroesevolved:block/noon_ironwork/6",
+   "y": 180
+  },
+  "facing=south,part=7": {
+   "model": "heroesevolved:block/noon_ironwork/7",
+   "y": 180
+  },
+  "facing=south,part=8": {
+   "model": "heroesevolved:block/noon_ironwork/8",
+   "y": 180
+  },
+  "facing=south,part=9": {
+   "model": "heroesevolved:block/noon_ironwork/9",
+   "y": 180
+  },
+  "facing=south,part=10": {
+   "model": "heroesevolved:block/noon_ironwork/10",
+   "y": 180
+  },
+  "facing=south,part=11": {
+   "model": "heroesevolved:block/noon_ironwork/11",
+   "y": 180
+  },
+  "facing=south,part=12": {
+   "model": "heroesevolved:block/noon_ironwork/12",
+   "y": 180
+  },
+  "facing=south,part=13": {
+   "model": "heroesevolved:block/noon_ironwork/13",
+   "y": 180
+  },
+  "facing=south,part=14": {
+   "model": "heroesevolved:block/noon_ironwork/14",
+   "y": 180
+  },
+  "facing=south,part=15": {
+   "model": "heroesevolved:block/noon_ironwork/15",
+   "y": 180
+  },
+  "facing=west,part=0": {
+   "model": "heroesevolved:block/noon_ironwork/0",
+   "y": 270
+  },
+  "facing=west,part=1": {
+   "model": "heroesevolved:block/noon_ironwork/1",
+   "y": 270
+  },
+  "facing=west,part=2": {
+   "model": "heroesevolved:block/noon_ironwork/2",
+   "y": 270
+  },
+  "facing=west,part=3": {
+   "model": "heroesevolved:block/noon_ironwork/3",
+   "y": 270
+  },
+  "facing=west,part=4": {
+   "model": "heroesevolved:block/noon_ironwork/4",
+   "y": 270
+  },
+  "facing=west,part=5": {
+   "model": "heroesevolved:block/noon_ironwork/5",
+   "y": 270
+  },
+  "facing=west,part=6": {
+   "model": "heroesevolved:block/noon_ironwork/6",
+   "y": 270
+  },
+  "facing=west,part=7": {
+   "model": "heroesevolved:block/noon_ironwork/7",
+   "y": 270
+  },
+  "facing=west,part=8": {
+   "model": "heroesevolved:block/noon_ironwork/8",
+   "y": 270
+  },
+  "facing=west,part=9": {
+   "model": "heroesevolved:block/noon_ironwork/9",
+   "y": 270
+  },
+  "facing=west,part=10": {
+   "model": "heroesevolved:block/noon_ironwork/10",
+   "y": 270
+  },
+  "facing=west,part=11": {
+   "model": "heroesevolved:block/noon_ironwork/11",
+   "y": 270
+  },
+  "facing=west,part=12": {
+   "model": "heroesevolved:block/noon_ironwork/12",
+   "y": 270
+  },
+  "facing=west,part=13": {
+   "model": "heroesevolved:block/noon_ironwork/13",
+   "y": 270
+  },
+  "facing=west,part=14": {
+   "model": "heroesevolved:block/noon_ironwork/14",
+   "y": 270
+  },
+  "facing=west,part=15": {
+   "model": "heroesevolved:block/noon_ironwork/15",
+   "y": 270
+  }
+ }
+}

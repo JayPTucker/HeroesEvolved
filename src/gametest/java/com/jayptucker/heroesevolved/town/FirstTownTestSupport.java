@@ -17,6 +17,9 @@ public final class FirstTownTestSupport implements AutoCloseable {
     private final net.minecraft.core.BlockPos town;
     public final TownPlan plan;
 
+    private static final Set<net.minecraft.world.level.ChunkPos> SPOILT = new java.util.HashSet<>();
+    private static ServerLevel SPOILT_IN;
+
     public FirstTownTestSupport(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         world = NewWorld.world(server);
@@ -25,13 +28,15 @@ public final class FirstTownTestSupport implements AutoCloseable {
         TownGameTests.structures(world, true);
         FirstTown.forget(world);
         // (Another test may have made the land of the first choice: the next one, then, as the game itself does.)
-        Set<net.minecraft.world.level.ChunkPos> spoilt = new java.util.HashSet<>();
+        // They are kept for the whole run: looking for one again for every test took most of a minute each by the tenth, and then found none.
+        if (SPOILT_IN != world) { SPOILT.clear(); SPOILT_IN = world; }
         boolean chosen = false;
-        for (int i = 0; i < 6 && !chosen; i++) {
-            FirstTown.Found f = FirstTown.Search.of(world, spoilt).run(() -> false);
+        for (int i = 0; i < 10 && !chosen; i++) {
+            FirstTown.Found f = FirstTown.Search.of(world, SPOILT).run(() -> false);
             if (f == null) break;
-            chosen = FirstTown.settle(world, f);
-            spoilt.add(f.chunk());
+            // (With its barn: a world has one nearly always, and half of what uses this looks for it.)
+            chosen = FirstTown.settle(world, f) && (FirstTown.barn(world) != null || i == 9);
+            if (!chosen) { FirstTown.forget(world); SPOILT.add(f.chunk()); }
         }
         if (!chosen) close();
         h.assertTrue(chosen, "A first town is chosen");

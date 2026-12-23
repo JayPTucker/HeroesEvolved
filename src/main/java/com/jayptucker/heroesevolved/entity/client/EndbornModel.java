@@ -186,7 +186,7 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
             TALL = p(-.05, 0, 0, .12, .2, .02, 0, .04, -.04, .02, 0, -.04, -.04, 0, 0, 0, 0, 0, 0, .01),
             HANDS_UP = p(.06, .05, 0, .1, .07, -.7, .2, .32, -1.95, -.66, -.24, -.34, -2.0, .04, .06, -.04, .1, 0, .6, .04),
             // On the ground, its knees up by its chin and its arms round them.
-            SITTING = p(.46, 0, 0, .1, 0, -1.32, -.34, 0, -.62, -1.36, .4, 0, -.7, -2.3, 1.72, -2.22, 1.62, 0, 23.4, .1),
+            SITTING = p(.42, 0, 0, .1, 0, -1.02, -.38, .92, -1.76, -1.03, .35, -.9, -1.92, -2.3, 1.72, -2.22, 1.62, 0, 23.4, .1),
             // Both hands pushed flat into something at the height of its chest, then drawn wide, and held there.
             INTO = p(.24, 0, 0, -.1, 0, -1.5, .12, 0, -.2, -1.5, -.12, 0, -.2, -.3, .3, .25, .1, 0, .8, .06),
             DRAWN = p(.1, 0, 0, -.28, 0, -1.42, .3, 1.02, -.35, -1.42, -.3, -1.02, -.35, -.38, .42, .3, .2, .15, 1.6, .12),

@@ -25,12 +25,15 @@ is in [new-world.md](new-world.md#the-first-town).
 | The quiet days on the radio, and the call for help | `reborn/RadioCalls`, which counts days from `RebornData.fell` (the girders) |
 | The tracker, the beam, the hole in his wall | `reborn/TrackerScene`, numbers in `BeamGeometry`, gestures in `RebornMotion` and `client/RebornPoses`, film in `client/reborn/BeamFilm`, light in `client/effects/setpiece/BeamArt`, wall in `town/LabWall` |
 | Lily's tracker | `reborn/TrackerItem` (points at `Dungeons.freighter`), needle in `client/DungeonClient`, drawn by `tools/generate-lilys-tracker.py` |
+| The ship: who may come near, the dark across her door, Tomas by it | `reborn/Ship`, numbers in `ShipGeometry`, drawn by `client/effects/setpiece/ShipArt` from `ShipDarkPayload` |
+| Her last hold: the pods, Lily taken, True Blue, the three men | `reborn/ColdRoom`, film in `client/reborn/ColdFilm`, gestures in `RebornMotion` |
+| Where Noonday is, for the tracker and the map | `reborn/Noonday` |
 | Theresa, in a town of her own | `turning/Theresa` |
 | Things put out for a scene, and somewhere to sit | `reborn/Prop` (`lay`, `hang`, `sit`): never saved |
 | Their skins; their sounds; the photograph | `tools/generate-companion-skins.py`, `tools/generate-reborn-audio.py`, `tools/generate-drawings.py` |
 | The console's row and commands | `reborn/RebornAdmin` |
-| Tests | `reborn/RebornGameTests`, `reborn/RebornSceneGameTests`, `reborn/GirdersGameTests`, `reborn/BeamGameTests`, `town/TownWayGameTests`; helpers `town/FirstTownTestSupport`, `story/claire/ClaireTestSupport`, `story/companion/PeterTestSupport`, `story/dialogue/DialogueTestSupport` |
-| Photographs | `first-town-preview.init.gradle`, `-Ponly=story`, `-Ponly=people` (plays the first day through, `reborn/RebornStage`), `-Ponly=girders` ("NO!" and the run) and `-Ponly=beam` (barn, flickers, call, tracker) |
+| Tests | `reborn/RebornGameTests`, `reborn/RebornSceneGameTests`, `reborn/GirdersGameTests`, `reborn/BeamGameTests`, `reborn/ShipGameTests`, `town/TownWayGameTests`; helpers `town/FirstTownTestSupport`, `story/claire/ClaireTestSupport`, `story/companion/PeterTestSupport`, `story/dialogue/DialogueTestSupport` |
+| Photographs | `first-town-preview.init.gradle`, `-Ponly=story`, `-Ponly=people` (plays the first day through, `reborn/RebornStage`), `-Ponly=girders` ("NO!" and the run) `-Ponly=beam` (barn, flickers, call, tracker) and `-Ponly=ship` (`reborn/ShipStage`) |
 
 ## How the story moves
 
@@ -83,6 +86,19 @@ is in [new-world.md](new-world.md#the-first-town).
 - **The console shows it harmlessly** (`Cutscene`, a `Rehearsal` in `Showing`): one player plays every part, and the wall is only gone on their screen
   (`LabWall.show`).
 - **Anyone with no part of their own** stands where `watcher(i)` says. `BeamGameTests` checks that nobody stands in anybody, or in its way.
+
+## The ship
+
+- **`Ship` changes nothing about the dungeon.** `bars` is one more question where the dungeon already asks who may stand where, and everything in `Ship` and
+  `ColdRoom` is off unless `Reborn.on` and the beat is before `FAR`. Past it, or with no story, she is the dungeon she was, and anyone may go in.
+- **The keep-out is a line, not a room** (`KEEP` blocks from her sides, `ROUND` for who counts as there). Whoever is inside already is never thrown out when the other leaves,
+  and whoever logs in inside was there already (`tickCount`).
+- **The dark is a drawing and a rule, no block:** players and thrown things are turned round at `DARK_X`; `parted` is one time both sides read.
+- **The pods are real blocks in sealed ground** (`Sealed.working`), put there by `keep` each time the hold wakes and taken by `fold` or `to`. What happened to each is a flag
+  (`pod:free:i`, `pod:gone:i`), so a restart puts back exactly what was there.
+- **Nobody can fail to save three:** `fold` stops while only as many are left as are still needed, and passes over any with hands on it.
+- **Tomas is one `EndbornEntity`** of kind `TOMAS`, brought by day while somebody is near and gone at dusk. He says "we" until he has his name and "I" after it: `Words` is
+  the only place his lines are, and `ShipGameTests.whatIsSaidAtTheShip` reads them all.
 
 ## The nights
 
@@ -145,3 +161,8 @@ is in [new-world.md](new-world.md#the-first-town).
 - **To take one of two players out of a scene in a test,** set their health to 0 and back: they are gone to everything that asks `isAlive`, without
   leaving the level.
 - **A static import loses to a method of the same name** in the class, whatever its arguments: `BeamArt.blue(...)` hid `BeamGeometry.blue(t)`.
+- **Whoever is carried is drawn from the body that carries them** (`entity/client/Carried`), not from their own place. Lily was first moved along by the
+  server beside the runner, and the user saw her lag behind: two bodies moved over the network are never on the same tick. Ask the carrier's own drawn
+  position, turn and lean for this frame, hang the carried one from it, and pose both sets of arms for it.
+- **Clean up a test's players and their powers:** a power given in one test stays claimed by that player (`PowerOwnershipSavedData`), and a later test in another
+  class can't give it to anybody. `PowerOwnershipTestSupport.release` in the stage's `close`.

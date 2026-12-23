@@ -66,6 +66,9 @@ way through, and the fights are the Endborn's.
 - **The compass that drags** (`Dungeons.pull`): until the Navigator is beaten, an ordinary compass in the new world points
   to her, unless it is tuned to a lodestone. The first time someone holds one there they are told.
 
+- **The town's story runs through her** ([reborn.md](reborn.md#the-ship)): `Dungeons` asks `Ship.bars` where a player may stand, and
+  `Freighter.AfterHold` holds the Navigator back (`waits`) while `ColdRoom.due`. With no story there is none of it.
+
 ## The Endborn
 
 - `EndbornEntity`: two kinds (`STRIDER`, `HAULER`), their acts (`Act`) and where each hand is at each age, shared with

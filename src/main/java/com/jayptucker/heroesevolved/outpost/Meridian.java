@@ -54,7 +54,7 @@ public final class Meridian {
     public static boolean warned(Player p) { return trespass(p) != null; }
 
     /** A monster near them, not one that means nobody harm, and not the man they work for or his mirrors. */
-    static boolean monster(LivingEntity e) { return e instanceof Enemy && !(e instanceof NeutralMob calm && calm.getTarget() == null) && !own(e); }
+    static boolean monster(LivingEntity e) { return e instanceof Enemy && !com.jayptucker.heroesevolved.dungeon.Dungeons.spared(e) && !(e instanceof NeutralMob calm && calm.getTarget() == null) && !own(e); }
 
     /** The Bureau's own: the guards, the Director and his mirrors. */
     private static boolean own(net.minecraft.world.entity.Entity e) {

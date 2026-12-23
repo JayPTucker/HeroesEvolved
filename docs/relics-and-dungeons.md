@@ -111,6 +111,9 @@ wherever there is water to be had, its stern or side in the shallows and sand he
 has sunk four blocks into the ground, with earth and grass grown up its sides and a way worn down to the torn bow. Inside,
 the magnets still work.
 
+**In the town's story** she is shut until somebody opens her, it takes Aurora and Sunborn to come near her, and there is more in her last
+hold than the Navigator: [the ship the needle points at](the-new-world.md#the-ship-the-needle-points-at). In any other world, and once that chapter has moved on, she is as she is below.
+
 **Finding her.** Hold an ordinary compass anywhere in the new world and it isn't pointing home: her magnets drag the
 needle round to her, wherever you stand. (One tuned to a lodestone isn't dragged.) She lies 450 to 850 blocks from the
 first person to come down in the new world, and it stops once the Navigator is beaten.
@@ -138,6 +141,8 @@ first person to come down in the new world, and it stops once the Navigator is b
   At half her health two of them light again.
 - A heavy blow while she winds up a Bearing or a Deadfall breaks it.
 - After True North she is spent, and takes more.
+- **True Blue** ([power-combos.md](power-combos.md#true-blue)) bursts every coil at once and throws her off balance for six and a half seconds, once every twenty. It never
+  lands the last blow.
 
 ## New ores
 

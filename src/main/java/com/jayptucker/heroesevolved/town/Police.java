@@ -72,7 +72,7 @@ public final class Police {
     /** A monster, or someone whose power has turned them on the town; not one that means nobody harm yet. */
     static boolean hostile(LivingEntity e) {
         if (GiftedMobs.isGifted(e)) return !GiftedMobs.isGood(e);
-        return e instanceof Enemy && !(e instanceof NeutralMob calm && calm.getTarget() == null);
+        return e instanceof Enemy && !com.jayptucker.heroesevolved.dungeon.Dungeons.spared(e) && !(e instanceof NeutralMob calm && calm.getTarget() == null);
     }
 
     private static Offence offence(Player p) {

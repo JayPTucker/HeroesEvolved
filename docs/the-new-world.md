@@ -77,7 +77,7 @@ stops playing, an admin can take them off the list ([the admin console](admin-me
 
 **What the story teaches waits for you.** Its Mastery is kept until your new power wakes, and then it is all yours at once.
 
-**This chapter is being built.** So far it goes as far as the end of Lily's tour: after that the Journal tells you what there is to do there.
+**This chapter is being built.** So far it goes as far as the men behind the glass, who know where Lily is: after that the Journal tells you what there is to do there.
 
 ### The first day in the town
 
@@ -128,6 +128,22 @@ quicker the nearer you are.** There is one between you. If nobody has it any mor
 
 His kitchen wall has a hole in it from then on, and later a tarpaulin.
 
+### The ship the needle points at
+
+She is the *Halcyon Drift*, and she is a dungeon of her own ([relics-and-dungeons.md](relics-and-dungeons.md#the-freighter-built)). While the story is on its way to her:
+
+- **She is shut.** Something dark hangs across the hole in her bow. Walk in and you walk out again. What you throw at it comes back.
+- **You need Aurora and Sunborn there** to come near her. Whoever is inside stays inside if the other one has to go. Once the chapter has moved on, anybody may go in, as before.
+- **Somebody sits outside by day,** in a baker's coat. He is the one who came to warn you. He can open her and doesn't know it: he has forgotten who he is.
+  Talk to him, and find out his name for him. He is gone from dusk until morning.
+- **Her last hold is colder than the others.** There are people behind glass there. Wait for each other at its door: what happens inside, you should all see.
+- **The Navigator is afraid of one thing,** and only the two of you can do it. In that hold Aurora and Sunborn can do **True Blue** at any Power Level
+  ([power-combos.md](power-combos.md#true-blue)): **C**, and the other presses **C**. It bursts every coil she has and throws her off her feet. It is not what finishes her. If you beat
+  her in the story, it is yours from then on.
+- **Then get them out.** Put your hands on the glass (use it with an empty hand) and hold on until it clears. Two of you on one is twice as quick, and any power is
+  quicker still. The others are taken one by one while you work. **Three will always be left for you,** so nobody can be too slow.
+- **They know where she is,** and one of them has a pass.
+
 ### Quests that take a team
 
 Some of the story **needs the people whose powers it uses, and only them.** Until they are there it doesn't start, and it tells you: *you need
@@ -137,6 +153,7 @@ a team of Evolved people for this.* It can be just them. The others are asked to
 | --- | --- |
 | The girders at the picture house | whoever Redshift sleeps in |
 | Guynorman's table, and the tracker | Aurora and Sunborn |
+| The ship | Aurora and Sunborn. Without them you can't come within 24 blocks of her |
 
 Everything else in the story takes no power, and waits for everyone who fell together. If one of you has stopped playing, whoever runs the
 world can give what they had to somebody else, or let you past without it (the console's Reborn row, *Let anyone past without the team*).

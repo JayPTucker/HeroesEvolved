@@ -183,7 +183,7 @@ public class EndbornEntity extends Monster {
     }
     /** All of it looks {@code yaw}. */
     public void turned(float yaw) { setYRot(yaw); setYHeadRot(yaw); setYBodyRot(yaw); }
-    /** Whether it only looks, or only talks: it never goes for anyone, and it is gone if anyone strikes it. */
+    /** Whether it only looks, or only talks: it never goes for anyone, no mob goes for it ({@code Dungeons.spared}), and it is gone if a player strikes it. */
     public boolean harmless() { return kind() == Kind.TOMAS || still; }
     /** Whether it may go for {@code e}. */
     private boolean may(LivingEntity e) { return !leaving && !harmless() && (!night || !(e instanceof Player p) || com.jayptucker.heroesevolved.nights.Nights.open(p)); }
@@ -518,7 +518,8 @@ public class EndbornEntity extends Monster {
         if (level().isClientSide || kind() == Kind.NAVIGATOR) return super.hurt(source, amount);
         if (com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)) return super.hurt(source, amount);
         if (leaving) return false;
-        if (harmless()) { if (source.getEntity() != null) away(); return false; }
+        // (By somebody, that is: a guard's stray shot or a golem's fist doesn't move it.)
+        if (harmless()) { if (source.getEntity() instanceof Player) away(); return false; }
         // Its own kind's feet leave the ground too when a hold turns over.
         if (source.is(DamageTypeTags.IS_FALL)) return false;
         if (act() == Act.LURK && source.getEntity() instanceof LivingEntity by) wake(by);
