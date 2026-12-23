@@ -48,6 +48,9 @@ public final class WandererGameTests {
         boolean heard(String part) { return heard.stream().anyMatch(s -> s.contains(part)); }
     }
 
+    /** What one of them says of the sky in {@code level}, for the Eclipse's tests. */
+    public static List<String> sky(net.minecraft.server.level.ServerLevel level) { return Wanderer.sky(level); }
+
     private static Wanderer start(GameTestHelper h, BlockPos bell) {
         Party party = Travellers.start(h.getLevel(), Party.Kind.WANDERER, Vec3.atBottomCenterOf(at(h, 1, 1)), bell);
         if (!(party instanceof Wanderer w) || w.walker() == null) throw new AssertionError("A wanderer on the road: " + party);

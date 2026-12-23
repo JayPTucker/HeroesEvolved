@@ -65,7 +65,7 @@ public final class MeteorDeflector {
             if (level.getGameTime() % 5 != 0) return armed();
             Vec3 lens = Vec3.atCenterOf(pos).add(0, 0.6, 0);
             for (Meteor m : Meteors.all()) {
-                if (m.held()) continue;
+                if (m.level() != level || m.held()) continue;
                 Vec3 sky = m.sky();
                 double landing = m.land().subtract(lens).horizontalDistanceSqr();
                 if (sky.distanceToSqr(lens) > (double) REACH * REACH) continue;

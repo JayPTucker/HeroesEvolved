@@ -80,7 +80,8 @@ public final class FormulaSyringeItem extends PurityItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         BloodPurity purity = stack.get(ModItems.BLOOD_PURITY.get());
-        if (purity != null) tooltip.add(Component.translatable("formula.heroesevolved.success_odds",
+        if (nowhere(context)) tooltip.add(Component.translatable("formula.heroesevolved.new_world").withStyle(ChatFormatting.GRAY));
+        else if (purity != null) tooltip.add(Component.translatable("formula.heroesevolved.success_odds",
                 Math.round(FormulaService.successChance(purity) * 100)).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.heroesevolved.formula_syringe.tooltip").withStyle(ChatFormatting.DARK_GRAY));
     }

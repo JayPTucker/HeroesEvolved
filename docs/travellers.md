@@ -122,7 +122,7 @@ you like; each answer comes back to the question "Anything else?":
 | You ask | They say |
 | --- | --- |
 | Tell me about the old days. | A story of the time before, as people tell it now: the glass cities and the flash over Odessa, sleepers under the hills, the men in suits, a painter who drew what hadn't happened yet, towers still calling on the radio. |
-| Seen anything strange in the sky? | When the sun next goes dark ("in 4 days, if my count's right"; today; tomorrow; or "you're standing under it"), that the moon thins to nothing first, that at its darkest nobody's gift works, and that the stars fall the night before (leaving a strange stone in their craters) and some folk wake up different in the dark. |
+| Seen anything strange in the sky? | When the sun next goes dark ("in 4 days, if my count's right"; today; tomorrow; or "you're standing under it"), that the moon thins to nothing first, that at its darkest nobody's gift works, and that some folk wake up different in the dark. In the old world, also that some nights the stars come down, nobody knows which, leaving a strange stone in their craters. |
 | Any news from the road? | The freshest things the villages are saying near them, each with the coordinates of where it happened, and the towns that need people: where they are, how many live there and how many beds are spare. |
 | Where are you headed? | Their town, which way, its coordinates, how many live there, and whether they mean to stay. |
 | Come with me. I know a town with room. | (When there's a town near you.) They follow you. |

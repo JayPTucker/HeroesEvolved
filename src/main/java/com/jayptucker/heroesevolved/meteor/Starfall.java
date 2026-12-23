@@ -114,6 +114,9 @@ public final class Starfall {
                 && EclipseCalendar.day(clock) != cancelledNight;
     }
 
+    /** Whether it is falling in {@code level}: only ever the old world's own sky, never the new world's, whatever an admin starts. */
+    public static boolean active(ServerLevel level) { return level == level.getServer().overworld() && active(level.getServer()); }
+
     /** Starts or stops a starfall now, whatever the night (admins, previews). */
     public static void force(MinecraftServer server, boolean start) {
         forced = start;

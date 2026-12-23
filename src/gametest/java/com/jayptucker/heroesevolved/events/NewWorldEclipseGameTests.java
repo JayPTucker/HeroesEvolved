@@ -6,16 +6,28 @@ import com.jayptucker.heroesevolved.data.EclipseCalendar;
 import com.jayptucker.heroesevolved.data.EclipseSavedData;
 import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.data.EclipseTimeline.Phase;
+import com.jayptucker.heroesevolved.meteor.Meteors;
+import com.jayptucker.heroesevolved.meteor.Starfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.mojang.authlib.GameProfile;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 
 /** Two worlds, two suns: the new world's Eclipse has a calendar, a totality and a switch of its own, and leaves the old one's alone. */
 @GameTestHolder("heroesevolved")
@@ -78,5 +90,62 @@ public final class NewWorldEclipseGameTests {
             old.setDayTime(shift);
         }
         h.succeed();
+    }
+
+    private static final class Watcher extends FakePlayer {
+        final List<String> told = new ArrayList<>();
+        Watcher(ServerLevel level, BlockPos at, String name) {
+            super(level, new GameProfile(UUID.randomUUID(), name));
+            setPos(at.getX() + .5, at.getY(), at.getZ() + .5);
+            level.addNewPlayer(this);
+        }
+        @Override public void sendSystemMessage(Component c) { told.add(c.getString()); }
+        boolean told(String part) { return told.stream().anyMatch(s -> s.toLowerCase(Locale.ROOT).contains(part)); }
+    }
+
+    /**
+     * The night before the new world's first Eclipse (the user, December 2026: "of course no meteor shower or 'stars are
+     * falling' the night before anymore"). Stars are falling on the old world at that very hour, which is as bad as it
+     * can get: over there nobody is told, nothing comes down, no machine hears one, and nobody on the road says it will.
+     */
+    @GameTest(template = "rewind_empty", batch = "eclipse.new_eve", timeoutTicks = 200)
+    public static void nothingFallsAndNothingIsSaidTheNightBefore(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        ServerLevel old = server.overworld(), fresh = NewWorld.world(server);
+        long clock = old.getDayTime(), there = fresh.getDayTime();
+        BlockPos up = new BlockPos(40, 200, 40);
+        Watcher here = new Watcher(old, h.absolutePos(new BlockPos(2, 2, 2)), "eve-old"), over = new Watcher(fresh, up, "eve-new");
+        Runnable undo = () -> {
+            Starfall.force(server, false);
+            Meteors.cancelAll();
+            for (Watcher w : List.of(here, over)) w.serverLevel().removePlayerImmediately(w, Entity.RemovalReason.DISCARDED);
+            EclipseSavedData.get(server, EclipseSky.NEW).anchor(EclipseCalendar.UNANCHORED);
+            EclipseCalendar.setAnchorDay(EclipseSky.NEW, EclipseCalendar.UNANCHORED);
+            old.setDayTime(clock);
+            fresh.setDayTime(there);
+        };
+        try {
+            EclipseService.end(server, EclipseSky.OLD);
+            EclipseService.end(server, EclipseSky.NEW);
+            EclipseService.tomorrow(server, EclipseSky.NEW);
+            // The switch doesn't exist there, so an admin who turns everything on still gets no falling stars.
+            h.assertTrue(WorldEvent.STARFALL.setting(true) == null && !WorldEvent.STARFALL.on(fresh), "Falling stars are never the new world's");
+            Starfall.force(server, false);
+            Starfall.force(server, true);
+            h.assertTrue(here.told("stars are falling"), "The old world is told: " + here.told);
+            h.assertTrue(Starfall.active(old) && !Starfall.active(fresh), "They fall on one world only");
+        } catch (RuntimeException | AssertionError failure) { undo.run(); throw failure; }
+        h.runAfterDelay(100, () -> {
+            try {
+                h.assertTrue(!over.told("star") && !over.told("meteor"), "Nobody there is told of any: " + over.told);
+                h.assertTrue(Meteors.all().stream().noneMatch(m -> m.level() == fresh), "and nothing is coming down on them");
+                for (ServerLevel level : List.of(old, fresh)) {
+                    List<String> sky = com.jayptucker.heroesevolved.travel.WandererGameTests.sky(level);
+                    h.assertTrue(sky.stream().noneMatch(s -> s.contains("night before")), "Nobody on the road ties the two together any more: " + sky);
+                    h.assertTrue(sky.stream().anyMatch(s -> s.contains("the stars come down")) == (level == old), "and only the old world's talk of falling stars: " + sky);
+                }
+            } finally { undo.run(); }
+            h.succeed();
+        });
     }
 }

@@ -105,6 +105,8 @@ public final class Meteor {
     public Vec3 aimed() { return aimed; }
     public java.util.List<ServerPlayer> grips() { return java.util.List.copyOf(grips); }
     /** White-hot from a firebender's blow, so a cryokinetic's can shatter it; ringing from a sonic one, so it cracks. */
+    /** The world whose sky it is in: ask before matching places, since another world has the same coordinates. */
+    public ServerLevel level() { return level; }
     public boolean hot() { return level.getGameTime() < hotUntil; }
     public boolean ringing() { return level.getGameTime() < ringingUntil; }
     public EmergencyBand.Call call() { return call; }

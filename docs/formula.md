@@ -82,6 +82,9 @@ both have regenerating blood. Use an Empty Syringe on them:
 A healer needs **3 days** between vials, given or taken. Their blood is as strong as their gift is rare: an Uncommon
 healer counts as Level 1, Rare as 3, Epic as 6 and Mythic as 10 for the success chance.
 
+**Not in [the new world](the-new-world.md).** Nobody there gives or loses blood, for money or by force, even where an admin has
+switched gifted villagers on: *"The Formula does nothing in this world, so their blood is no use to you."*
+
 **Other sources.** The stasis bunker's lab keeps a donated sample for a world where no one owns
 Regeneration. Older bunkers may still contain Noah Bennet's sample in his former office.
 
@@ -145,7 +148,7 @@ it draws up into a **Formula Syringe** (which keeps the vial's donor and purity)
 | Your body took a dose less than a day ago | Nothing happens and **you keep the loaded syringe**: *"Your blood is still fighting the last dose."* |
 | You already have an awakened power | Your body rejects it: up to 4 damage plus sickness, and the dose is spent. Powers don't stack. |
 | Shared powers are off and every power is held | Nothing happens, and **you keep the loaded syringe**. |
-| You are in the new world with no power | Nothing happens, and the vial is kept: *"The needle finds nothing to wake. What was in your blood stayed in the old world. In this one, powers come when the sun goes dark."* A new power already asleep in you can be woken by it, as above. In the old world the Formula never gives one of the new world's powers. |
+| You are in [the new world](the-new-world.md#a-new-power), or have crossed into it | Nothing happens, whether you have a power, one asleep or none. Nobody is sick, and **you keep the loaded syringe**: *"The Formula does nothing here. It was made for the old world's powers, and none of those are left to wake. The dose isn't spent."* It never gives or wakes one of the new world's powers in the old world either. |
 | During an Eclipse's totality | Nothing happens: *"The Formula is inert under the black sun."* The partial phases before and after do not stop it. |
 
 **Success chance:** 85% for donated blood or 60% for forced, plus 2% for each level the donor had

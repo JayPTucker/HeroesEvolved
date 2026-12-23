@@ -49,7 +49,7 @@ public final class GiftedBlood {
     /** What a forced draw takes off a villager's standing with their village. */
     public static final int FORCED_STANDING = -3;
 
-    public enum Draw { BOUGHT, FORCED, UNPAID, RESTING, DISTRUSTED, NOT_HELPLESS, DISABLED }
+    public enum Draw { BOUGHT, FORCED, UNPAID, RESTING, DISTRUSTED, NOT_HELPLESS, DISABLED, NEW_WORLD }
 
     private GiftedBlood() {}
 
@@ -85,6 +85,8 @@ public final class GiftedBlood {
     /** {@code holder} uses {@code syringe} on {@code donor}, who must be {@link #regenerative}. */
     public static Draw draw(ServerPlayer holder, LivingEntity donor, ItemStack syringe) {
         ServerLevel level = holder.serverLevel();
+        // Asked before the price, the needle or their trust: over there nobody is bled for a Formula that does nothing.
+        if (FormulaService.inertIn(level)) return Draw.NEW_WORLD;
         boolean friendly = !GiftedMobs.isEvil(donor);
         long now = Days.clock(level);
         long last = donor.getPersistentData().contains(LAST_DRAWN) ? donor.getPersistentData().getLong(LAST_DRAWN) : -1;
@@ -136,6 +138,7 @@ public final class GiftedBlood {
             case NOT_HELPLESS -> Component.translatable(GiftedMobs.isEvil(donor) ? "formula.heroesevolved.healer.fights"
                     : "formula.heroesevolved.healer.not_helpless", donor.getName());
             case DISABLED -> Component.translatable("formula.heroesevolved.healer.disabled");
+            case NEW_WORLD -> Component.translatable("formula.heroesevolved.healer.new_world", donor.getName());
             default -> null;
         };
         if (text != null) holder.displayClientMessage(text, true);

@@ -288,7 +288,9 @@ public final class Wanderer extends Party {
         else if (days <= 3) out.add("The sun goes dark again in " + days + " days, if my count's right. Always at noon.");
         else out.add("Not for a while yet: " + days + " days till the sun goes dark again. Plenty of time to be ready.");
         out.add("The moon thins to nothing before it happens. Always has. And at the very middle of it, when it's darkest, nobody's gift works. Not yours, not anyone's. Remember that if you've got enemies.");
-        if (com.jayptucker.heroesevolved.events.WorldEvent.STARFALL.on(level.getServer().overworld())) out.add("The night before, the stars come down. Most burn out. The ones that land leave a strange stone in the crater, worth the digging. And in the dark itself, some folk wake up different. Nobody knows who till it happens.");
+        out.add("And in the dark itself, some folk wake up different. Nobody knows who till it happens.");
+        // The falling stars are the old world's, and have had nothing to do with the Eclipse since December 2026.
+        if (com.jayptucker.heroesevolved.events.WorldEvent.STARFALL.on(level)) out.add("Some nights the stars come down, and nobody can tell you which. Most burn out. The ones that land leave a strange stone in the crater, worth the digging.");
         return out;
     }
 

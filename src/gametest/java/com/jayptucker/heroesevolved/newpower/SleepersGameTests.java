@@ -311,14 +311,21 @@ public final class SleepersGameTests {
             FormulaService.Choice next = FormulaService.next(old);
             h.assertTrue(next == null || !NewPowers.is(next.power()), "nor by sharing: " + next);
 
-            // In the new one: nothing it could wake, so the vial is kept, and they are told.
-            ItemStack vial = vial();
-            h.assertTrue(FormulaService.inject(crossed, crossed, vial, 0) == FormulaService.Injection.NOTHING_LEFT && !vial.isEmpty(), "The vial is kept");
-            h.assertTrue(!PlayerAbilityService.getData(crossed).hasAssignedPower() && !crossed.hasEffect(net.minecraft.world.effect.MobEffects.CONFUSION), "Nothing given, and nobody sickened");
-            // One already asleep in them is theirs: it can be woken.
+            // In the new one it does nothing at all, whoever they are, and says so: not for someone with nothing...
+            unmoved(h, crossed, "Someone with no power");
+            h.assertTrue(!PlayerAbilityService.getData(crossed).hasAssignedPower(), "Nothing given");
+            // ...not for one with a power asleep in them, which wakes its own way or not at all...
             Sleepers.sleep(sleeper, NewPowers.ENTROPY);
-            ItemStack second = vial();
-            h.assertTrue(FormulaService.inject(sleeper, sleeper, second, 0) == FormulaService.Injection.AWAKENED && second.isEmpty() && awake(sleeper), "What sleeps in them already, it wakes");
+            unmoved(h, sleeper, "Someone with one asleep");
+            h.assertTrue(NewPowers.ENTROPY.equals(asleep(sleeper)), "Asleep still");
+            // ...nor for one whose power is awake, who in the old world would lose the dose and be ill.
+            crossed.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(NewPowers.SHADE));
+            unmoved(h, crossed, "Someone with a power");
+            h.assertTrue(awake(crossed) && !PowerIntroService.isActive(crossed), "and theirs is as it was");
+            // A new power somebody was given in the old world is no more the Formula's to wake.
+            old.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
+            h.assertTrue(PlayerAbilityService.assignDormantAbility(old, NewPowers.REDSHIFT), "(An admin's gift, asleep)");
+            unmoved(h, old, "Someone in the old world with a new one asleep");
         } catch (RuntimeException | AssertionError failure) {
             for (ResourceLocation power : AbilityRegistry.ABILITIES.keySet()) if (!before.contains(power)) PowerOwnershipSavedData.get(server).release(power);
             done(h, crossed, sleeper, old);
@@ -328,6 +335,49 @@ public final class SleepersGameTests {
         done(h, crossed, sleeper, old);
         h.succeed();
     }
+    /** A dose that would certainly have worked: nothing happens to {@code p}, and the dose is still there. */
+    private static void unmoved(GameTestHelper h, ServerPlayer p, String who) {
+        ItemStack vial = vial();
+        float health = p.getHealth();
+        FormulaService.Injection result = FormulaService.inject(p, p, vial, 0);
+        h.assertTrue(result == FormulaService.Injection.NOTHING_LEFT && vial.getCount() == 1, who + ": the dose is kept: " + result);
+        h.assertTrue(p.getHealth() == health && !p.hasEffect(net.minecraft.world.effect.MobEffects.CONFUSION) && !p.hasEffect(net.minecraft.world.effect.MobEffects.POISON)
+                && !p.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), who + " is neither hurt nor ill");
+    }
+
+    /** A villager with the gift of Regeneration sells or loses blood in the old world; in the new one there is nothing to be had from them. */
+    @GameTest(template = "rewind_empty", batch = "sleepers.healer", timeoutTicks = 200)
+    public static void noGiftedHealerIsBledInTheNewWorld(GameTestHelper h) {
+        start(h);
+        ServerPlayer p = landed(h, null);
+        var healer = net.minecraft.world.entity.EntityType.VILLAGER.create(p.serverLevel());
+        try {
+            healer.moveTo(p.position().add(2, 0, 0));
+            healer.setNoAi(true);
+            p.serverLevel().addFreshEntity(healer);
+            GiftedMobs.bestow(healer, ModAbilities.REGENERATION_ID, com.jayptucker.heroesevolved.gifted.Rarity.RARE, false, com.jayptucker.heroesevolved.gifted.Gift.Origin.GUARDIAN, null, null);
+            h.assertTrue(com.jayptucker.heroesevolved.formula.GiftedBlood.regenerative(healer), "A healer, as in any old village");
+            ItemStack syringe = new ItemStack(ModItems.EMPTY_SYRINGE.get(), 3);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, syringe);
+            p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.EMERALD, 64));
+            // Asked nicely, with the money in hand, through the real right-click; then by force, on one who can't resist.
+            for (boolean force : new boolean[]{false, true}) {
+                p.setShiftKeyDown(force);
+                if (force) healer.setHealth(2);
+                float health = healer.getHealth();
+                var click = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract(p, net.minecraft.world.InteractionHand.MAIN_HAND, healer);
+                NeoForge.EVENT_BUS.post(click);
+                h.assertTrue(click.isCanceled(), "They are told, and no trade screen opens instead");
+                h.assertTrue(syringe.getCount() == 3 && p.getInventory().countItem(ModItems.BLOOD_SAMPLE.get()) == 0 && p.getInventory().countItem(net.minecraft.world.item.Items.EMERALD) == 64
+                        && healer.getHealth() == health && !healer.hasEffect(ModItems.DRAINED), (force ? "By force" : "For money") + ": no blood, nothing paid, nobody hurt");
+                h.assertTrue(com.jayptucker.heroesevolved.formula.GiftedBlood.draw(p, healer, syringe) == com.jayptucker.heroesevolved.formula.GiftedBlood.Draw.NEW_WORLD, "and that is why");
+            }
+        } catch (RuntimeException | AssertionError failure) { healer.discard(); done(h, p); throw failure; }
+        healer.discard();
+        done(h, p);
+        h.succeed();
+    }
+
     private static ItemStack vial() {
         ItemStack vial = new ItemStack(ModItems.FORMULA_VIAL.get());
         vial.set(ModItems.BLOOD_PURITY.get(), new BloodPurity(true, 1, "test"));

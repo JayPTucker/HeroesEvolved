@@ -84,6 +84,9 @@ taken. You're never given one too close to what you had:
 It's yours for good. Nobody has to have been there at the time: people who crossed before this was built get theirs the next
 time they come in, and leaving, dying or a restart never loses it or changes it.
 
+**The Formula does nothing here.** With no Regeneration there is nobody to draw it from, and a vial that came through the fall
+with you wakes nothing, whatever you have. Use it anyway and you keep the dose, and nobody is sick.
+
 **No power yet?** The Journal (**J**) says what you're waiting for, and when the sun next goes dark.
 
 ## The Eclipse here
@@ -96,6 +99,8 @@ then every ten days (`eclipse.intervalDays`). An Eclipse in one world is never s
 - **Totality gives a new power to everyone here who has none,** without fail. It's asleep, like the others: danger wakes it,
   or the first dawn after a whole night. Come in while the sun is still dark and you get yours too.
 - **Powers go silent** while it's dark, for anyone in the new world itself. Its Nether and End aren't under that sun.
+- **Nothing falls the night before.** No meteor shower, and nobody says the stars are falling: that never happens in this
+  world, even while it does in the old one. A [Meteor Radar](meteor-shower.md) here hears nothing of it.
 - **None of the old world's trouble comes with it:** no bells, nothing out of the ground, no villager melting down, no
   Company.
 - A Block of Helixite under the open sky turns into **Eclipsed Helixite**, as in the old world ([helixite.md](helixite.md)).

@@ -250,33 +250,46 @@ public final class FormulaService {
         return Math.max(0, last + wait - now);
     }
 
+    /**
+     * Whether the Formula does nothing where {@code level} is: it was made from Regeneration and wakes the old world's
+     * powers, and the new world has neither (the user, December 2026: "no formula you can make for now as there is no
+     * Regeneration power"). An admin who lets old powers back there ({@code NewWorldAdmin.oldPowers}) lets it work again.
+     */
+    public static boolean inertIn(net.minecraft.world.level.Level level) {
+        return level.getServer() != null && com.jayptucker.heroesevolved.newworld.NewWorld.is(level)
+                && !com.jayptucker.heroesevolved.newworld.NewWorldData.get(level.getServer()).oldPowers();
+    }
+
+    /** Whether the Formula does nothing for {@code body}: they stand in the new world, or have crossed into it and are only visiting the old one. */
+    public static boolean inert(ServerPlayer body) {
+        return inertIn(body.level()) || com.jayptucker.heroesevolved.newworld.NewWorld.barred(body);
+    }
+
     /** Injects a vial into {@code recipient} using {@code roll} in [0, 1). The vial is kept when there is nothing in them it could wake. */
     public static Injection inject(ServerPlayer injector, ServerPlayer recipient, ItemStack vial, double roll) {
         if (injector != recipient && !recipient.isShiftKeyDown()) return Injection.NOT_CONSENTING;
+        var assignment = PlayerAbilityService.getData(recipient).assignedPower();
+        // Nothing of the new world's is in a syringe's reach. Said first, whatever they carry (a power, one asleep, or
+        // none), so a vial that came through the fall is never spent there and never sickens anyone.
+        boolean dormantNew = assignment.filter(entry -> !entry.getValue().isUnlocked() && com.jayptucker.heroesevolved.newpower.NewPowers.is(entry.getKey())).isPresent();
+        if (dormantNew || inert(recipient)) {
+            // Worldwalking isn't in the blood at all: it wakes when its bearer's heart stops.
+            boolean steel = assignment.isEmpty() ? com.jayptucker.heroesevolved.worldwalking.Bearer.is(recipient)
+                    : dormantNew && assignment.get().getKey().equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING);
+            message(injector, recipient, steel ? "formula.heroesevolved.inject.steel" : "formula.heroesevolved.inject.new_world");
+            return Injection.NOTHING_LEFT;
+        }
         if (EclipseService.arePowersSuppressed(recipient)) {
             injector.displayClientMessage(Component.translatable("formula.heroesevolved.inject.eclipse"), true);
             return Injection.ECLIPSE;
         }
         BloodPurity purity = vial.getOrDefault(ModItems.BLOOD_PURITY.get(), new BloodPurity(false, 1, "Unknown"));
-        var assignment = PlayerAbilityService.getData(recipient).assignedPower();
         if (assignment.isPresent() && assignment.get().getValue().isUnlocked()) {
             consume(injector, vial);
             recipient.hurt(recipient.damageSources().magic(), Math.min(4, Math.max(0, recipient.getHealth() - 1)));
             sicken(recipient, 300);
             message(injector, recipient, "formula.heroesevolved.inject.already_powered");
             return Injection.ALREADY_POWERED;
-        }
-        // Worldwalking isn't in the blood: it wakes when its bearer's heart stops, and nothing in a syringe does that.
-        if (assignment.filter(entry -> entry.getKey().equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)).isPresent()) {
-            message(injector, recipient, "formula.heroesevolved.inject.steel");
-            return Injection.NOTHING_LEFT;
-        }
-        // Everything the Formula can wake is an old power, and nobody who crossed gets one back (newworld/NewWorld.barred):
-        // said before the vial is spent. One of the new powers already asleep in them can still be woken, below.
-        if (assignment.isEmpty() && com.jayptucker.heroesevolved.newworld.NewWorld.barred(recipient)) {
-            message(injector, recipient, com.jayptucker.heroesevolved.worldwalking.Bearer.is(recipient)
-                    ? "formula.heroesevolved.inject.steel" : "formula.heroesevolved.inject.new_world");
-            return Injection.NOTHING_LEFT;
         }
         // A dormant assignment is already this person's power: the Formula can only wake that one.
         Choice choice = assignment.map(entry -> new Choice(entry.getKey(), false)).orElseGet(() -> next(recipient));

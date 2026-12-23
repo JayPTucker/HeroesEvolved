@@ -15,6 +15,11 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
   `mobInteract` answers first and an item's `interactLivingEntity` never runs on one. MCA's humans post the same event
   (`McaLink.usedAt`; crouched, MCA passes the click on, so a forced draw reaches us too). The donor's rest is a
   calendar time in its persistent data (`GiftedBlood.LAST_DRAWN`).
+- **It does nothing in the new world** (the user, December 2026: there is no Regeneration there to make it from).
+  `FormulaService.inertIn(level)` and `inert(player)` are the one answer, asked first in `inject` (before the Eclipse and
+  before "already powered", which spends the dose and sickens) and in `GiftedBlood.draw`. A dormant new power is refused in
+  either world. `inert` also covers someone who crossed and is back in the old world on a visit. The admin's "old powers may
+  be given to those who crossed" switch lets it work again. Tooltips ask `PurityItem.nowhere`, since a client can't see that switch.
 - **Shared powers.** `PowerOwnershipSavedData` keeps one owner per power and, beside it, `shared` holders the Formula
   gave it to anyway. `PlayerAbilityService.assignShared` records one; `revokeAbility` drops the share whenever the
   power leaves; `claim` turns a share into ownership if the owner's claim is gone; the login check accepts a share

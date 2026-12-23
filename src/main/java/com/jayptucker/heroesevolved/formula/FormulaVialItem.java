@@ -35,7 +35,8 @@ public final class FormulaVialItem extends PurityItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         BloodPurity purity = stack.get(com.jayptucker.heroesevolved.registry.ModItems.BLOOD_PURITY.get());
-        if (purity != null) tooltip.add(Component.translatable("formula.heroesevolved.success_odds",
+        if (nowhere(context)) tooltip.add(Component.translatable("formula.heroesevolved.new_world").withStyle(net.minecraft.ChatFormatting.GRAY));
+        else if (purity != null) tooltip.add(Component.translatable("formula.heroesevolved.success_odds",
                 Math.round(FormulaService.successChance(purity) * 100)).withStyle(net.minecraft.ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.heroesevolved.formula_vial.tooltip").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
     }

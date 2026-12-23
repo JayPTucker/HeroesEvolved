@@ -224,6 +224,10 @@ players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity
 - **A great event reuses the village machinery.** `VillageIncidents.Kind.METEOR` finds and loads a far village, and the
   great meteor holds it (`VillageTickets`), calls on the band (`Trouble.METEOR`), panics it (`village/Shouts`) and tallies
   its dead, as meltdowns and overloads do.
+- **Ask which world's sky.** `Meteors.all()` holds every world's, and another world has the same coordinates: match
+  `m.level()` before a place, and ask `Starfall.active(level)`, not the server's, for anything that stands in one world. The
+  Meteor Radar asked neither until December 2026, so one built in the new world would have sounded for the old one's stars
+  (`HelixMachinesGameTests.aRadarHearsOnlyItsOwnWorldsSky`).
 - **A great meteor lands anywhere** (December 2026, step 5; the user: "random landings", "no home protection").
   `Starfall.great(server, Target)` rolls a village (`VillageIncidents`), the sea (`Starfall.sea`: water `SEA_DEPTH` deep
   with water `SEA_WIDE` out on four sides, `Starfall.open`) or the open (`Starfall.wild`), falling back to the open.

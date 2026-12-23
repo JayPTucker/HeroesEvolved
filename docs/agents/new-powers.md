@@ -49,6 +49,9 @@ pick them up from `DRAWN`.
   tick you say; an archer's arrow arrives then), then see what is left of it with nobody there.
 - **What a scene does to them mustn't be undone by the power's own rules.** Every move asks whether it may go on; a cast
   begun by an awakening answers yes for itself (`Casts.Cast.loose`, `Pass.loose`).
+- **Nothing falls, or is said to, before the new world's Eclipse** (the user, December 2026). Starfall is the old world's, has no
+  switch there and doesn't follow the Eclipse; `NewWorldEclipseGameTests.nothingFallsAndNothingIsSaidTheNightBefore` holds it.
+- **The Formula wakes none of them** (the user, December 2026; [formula.md](formula.md)): `FormulaService.inert`.
 - **Which sun?** `data/EclipseSky`. Every question about an Eclipse takes one, or a level; the old world's answers are
   what you get if you don't say.
 

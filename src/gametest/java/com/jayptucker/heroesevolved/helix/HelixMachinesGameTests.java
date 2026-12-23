@@ -85,6 +85,28 @@ public final class HelixMachinesGameTests {
         });
     }
 
+    /** Another world has the same coordinates: a radar in the new world neither hears the old one's stars nor pays for looking. */
+    @GameTest(template = "rewind_empty", batch = "helix.radar.worlds", timeoutTicks = 40)
+    public static void aRadarHearsOnlyItsOwnWorldsSky(GameTestHelper h) {
+        var level = h.getLevel();
+        var other = com.jayptucker.heroesevolved.newworld.NewWorld.world(level.getServer());
+        BlockPos at = floor(h);
+        Meteor m = Meteors.drop(level, Vec3.atBottomCenterOf(at).add(12, 0, 0));
+        try {
+            var state = HelixMachines.METEOR_RADAR.get().defaultBlockState();
+            var here = new MeteorRadar.Entity(at, state);
+            var there = new MeteorRadar.Entity(at, state);
+            here.stock();
+            there.stock();
+            here.setLevel(level);
+            there.setLevel(other);
+            h.assertTrue(here.work(level, at) && CoronaCellItem.charge(here.cell()) < CoronaCellItem.MAX, "Under the star, it sweeps");
+            h.assertTrue(!there.work(other, at) && !there.heard(m) && !there.inbound() && CoronaCellItem.charge(there.cell()) == CoronaCellItem.MAX,
+                    "In the new world, at the same place, there is nothing to sweep for");
+        } finally { Meteors.cancel(m); }
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "helix.deflector", timeoutTicks = 60)
     public static void theDeflectorBurstsAFallingStarHighUpAndPaysForTheShot(GameTestHelper h) {
         var level = h.getLevel();

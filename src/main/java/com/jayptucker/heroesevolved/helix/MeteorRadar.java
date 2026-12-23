@@ -78,7 +78,8 @@ public final class MeteorRadar {
 
         @Override
         protected boolean work(ServerLevel level, BlockPos pos) {
-            boolean sky = Starfall.active(level.getServer()) || !Meteors.all().isEmpty();
+            // Its own world's sky only: one in the new world hears nothing of the old one's stars.
+            boolean sky = Starfall.active(level) || Meteors.all().stream().anyMatch(m -> m.level() == level);
             if (!sky) {
                 heard.clear();
                 warnedFor = -1;
@@ -93,12 +94,12 @@ public final class MeteorRadar {
             Vec3 here = Vec3.atCenterOf(pos);
             boolean any = false;
             for (Meteor m : Meteors.all()) {
-                if (m.land().subtract(here).horizontalDistanceSqr() > (double) RANGE * RANGE) continue;
+                if (m.level() != level || m.land().subtract(here).horizontalDistanceSqr() > (double) RANGE * RANGE) continue;
                 any = true;
                 if (heard.add(m.id())) report(level, pos, m);
             }
             heard.removeIf(id -> Meteors.get(id) == null);
-            long great = Starfall.greatIn(level.getServer());
+            long great = Starfall.active(level) ? Starfall.greatIn(level.getServer()) : -1;
             // One warning a great meteor: the same one is due at the same time (give or take the Starfall's second), and
             // the next night's is far later.
             long due = level.getServer().overworld().getGameTime() + great;

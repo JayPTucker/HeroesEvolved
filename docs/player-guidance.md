@@ -55,7 +55,8 @@ the Journal's Objectives and pages, item tooltips and JEI's information pages (E
 
 **In the new world** the Journal says it for whoever has no power there: what they are waiting for, and when that world's sun
 next goes dark ([the-new-world.md](the-new-world.md#a-new-power)). Someone with a power asleep in them is told nothing:
-finding out is the point. A Formula used there on someone with nothing to wake says why, and keeps its dose.
+finding out is the point. A Formula used there on anyone says it does nothing, and keeps its dose; its tooltip says so
+in place of its odds, and a gifted healer's blood is refused with the reason.
 
 ## The Gifts
 
