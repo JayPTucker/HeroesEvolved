@@ -229,10 +229,10 @@ public final class Reckoning {
     // His death: watching the last cut, walking up to him, facing him
     // ------------------------------------------------------------------
 
-    /** One tick of the last cut, {@code t} ticks after his last hit. */
-    void cut(int t) {
-        for (Who who : actors.keySet()) stand(who, t, t >= LastCutGeometry.BLAST && t < ReckoningGeometry.WALK_FROM - 6
-                ? StoryActorEntity.Pose.STARTLE : StoryActorEntity.Pose.IDLE);
+    /** One tick of the last cut, {@code t} ticks in on its own clock, with the two of them looking at {@code look}. */
+    void cut(int t, Vec3 look) {
+        for (Who who : actors.keySet()) stand(who, t, t >= LastCutGeometry.BLAST && t < LastCutGeometry.STOPPED
+                ? StoryActorEntity.Pose.STARTLE : StoryActorEntity.Pose.IDLE, look);
     }
 
     /** One tick of what they say to him, {@code u} ticks after the last cut. */
@@ -255,9 +255,11 @@ public final class Reckoning {
     }
 
     /** {@code who} on the ground where {@code t} has them, turned to him. */
-    private void stand(Who who, float t, StoryActorEntity.Pose pose) {
+    private void stand(Who who, float t, StoryActorEntity.Pose pose) { stand(who, t, pose, sylar.position()); }
+
+    private void stand(Who who, float t, StoryActorEntity.Pose pose, Vec3 look) {
         StoryActorEntity actor = actors.get(who);
-        actor.glide(rest(level, ReckoningGeometry.coming(cast, who, ground, facing, to, t)), sylar.position());
+        actor.glide(rest(level, ReckoningGeometry.coming(cast, who, ground, facing, to, t)), look);
         actor.pose(pose);
     }
 

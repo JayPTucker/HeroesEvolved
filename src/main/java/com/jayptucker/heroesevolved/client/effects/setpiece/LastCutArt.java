@@ -21,7 +21,8 @@ import static net.minecraft.util.Mth.*;
  * of where they stood and into the spot before him (a rush's streak, for anyone else); the blade is drawn from their
  * fists through his chest and out of his back, its point glinting; held in his hands it heats from the guard out, sparks
  * spitting off it; then it bursts off the hilt: a flash, a ring on the blade's own plane, the blade's pieces flying, most
- * of them into the one who held it (where {@link WoundLayer} keeps them), sparks, smoke and blood. The light inside him
+ * of them into the one who held it (where {@link WoundLayer} keeps them), sparks, smoke and blood. They trail its smoke
+ * over backward, and raise the ground's own dust and chips where they come down on it and slide. The light inside him
  * glows through as he cracks.
  */
 public final class LastCutArt {
@@ -51,12 +52,14 @@ public final class LastCutArt {
             // (In slow motion, as LastCutGeometry has it.)
             float since = com.jayptucker.heroesevolved.endgame.LastCutGeometry.burst(t);
             if (since >= 0 && since < 40) burst(c, cut, s, f, since, comfort);
+            if (since >= 0 && since < AIRBORNE + 6) wake(c, cut, s, f, since, comfort);
+            if (since >= AIRBORNE && t < cut.over()) landing(c, cut, f, since - AIRBORNE, 1 - clamp((t - cut.over() + 30) / 30, 0, 1));
         }
         // The light inside him, through the cracks, until the hole has him.
         Entity sylar = LastCutClient.sylar();
-        float cracked = cracked(t);
+        float beat = cut.cut(t), cracked = cracked(beat);
         if (sylar != null && cracked > 0 && c.glow()) {
-            Vec3 chest = sylar.getPosition(c.partial).add(0, t >= KNELT ? .95 : 1.25, 0);
+            Vec3 chest = sylar.getPosition(c.partial).add(0, beat >= KNELT ? .95 : 1.25, 0);
             float pulse = .75F + .25F * sin(c.time() * .21F);
             c.glow(chest, .6F + 1.1F * cracked * pulse, VIOLET, .28F * cracked * comfort);
             c.glow(chest, .3F + .4F * cracked, PALE, .22F * cracked * pulse * comfort);
@@ -237,6 +240,89 @@ public final class LastCutArt {
                 float size = .03F + .03F * Canvas.hash(i, 5409);
                 if (c.solid()) c.box(p, size, size, size, i, age * .2F, i * .5F, i % 3 == 0 ? DARK : BLOOD, 1);
             }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // The one it throws
+    // ------------------------------------------------------------------
+
+    /** How far behind them, in ticks, the smoke off their chest still hangs, and how many puffs of it there are. */
+    private static final float TRAIL = 5.5F;
+    private static final int PUFFS = 9;
+
+    /** Smoke and cooling sparks off the steel in their chest, strung out along the way they were thrown. */
+    private static void wake(Canvas c, LastCutPayload cut, Vec3 s, Vec3 f, float age, float comfort) {
+        Vec3 from = front(s, f);
+        float gone = 1 - clamp((age - AIRBORNE) / 6, 0, 1);
+        if (c.soft()) {
+            for (int i = 0; i < PUFFS; i++) {
+                // Each puff is left where they were when it came off them, and swells and thins there.
+                float old = (i + .5F) * TRAIL / PUFFS, then = age - old;
+                if (then <= .4F || then > AIRBORNE) continue;
+                float k = old / TRAIL, size = .1F + .22F * k;
+                Vec3 p = flying(from, cut.down(), then).add((Canvas.hash(i, 5501) - .5) * .3, .1 * old * .4, (Canvas.hash(i, 5503) - .5) * .3);
+                c.cloud(p, size, size, size, i, k + i, .34F * (1 - k) * gone, Shades.smoke(c, SMOKE, .5F * (1 - k)));
+            }
+        }
+        if (c.glow() && age < AIRBORNE) {
+            // Three streaks of it, hot at the body.
+            for (int i = 0; i < 3; i++) {
+                float back = 1.1F + .5F * i, hot = 1 - clamp(age / AIRBORNE, 0, 1);
+                Vec3 off = new Vec3((Canvas.hash(i, 5511) - .5) * .35, (Canvas.hash(i, 5513) - .5) * .4, (Canvas.hash(i, 5515) - .5) * .35);
+                Vec3 head = flying(from, cut.down(), age).add(off), tail = flying(from, cut.down(), Math.max(0, age - back)).add(off);
+                c.line(tail, head, .035F, Canvas.mix(RED, ORANGE, hot), 0, (.25F + .55F * hot) * comfort);
+            }
+        }
+    }
+
+    /** Where their chest is {@code age} ticks of their own into the throw. */
+    private static Vec3 flying(Vec3 from, Vec3 down, float age) { return com.jayptucker.heroesevolved.endgame.LastCutGeometry.flown(from, down, age).add(0, 1, 0); }
+
+    /** The ground they come down on, {@code age} ticks ago: dust thrown out from under them, chips of it kicked on ahead, a furrow behind them that stays. */
+    private static void landing(Canvas c, LastCutPayload cut, Vec3 f, float age, float left) {
+        Vec3 down = cut.down(), land = cut.land(), across = f.cross(UP).normalize();
+        net.minecraft.core.BlockPos under = net.minecraft.core.BlockPos.containing(down.x, down.y - .1, down.z);
+        int ground = c.level.getBlockState(under).getMapColor(c.level, under).col;
+        // (Nothing under them after all: the island's own pale stone.)
+        float[] base = ground == 0 ? Canvas.rgb(0xD9D7A0) : Canvas.rgb(ground), dust = Canvas.mix(base, WHITE, .25F);
+        // Their shoulders are a body's length on from their feet; that is what hits, and what digs.
+        Vec3 hit = down.add(f.scale(.75)), now = slid(down, land, age).add(f.scale(.75));
+        if (c.soft()) {
+            float k = clamp(age / 16, 0, 1), out = 1 - (1 - k) * (1 - k);
+            if (k < 1) for (int i = 0; i < 12; i++) {
+                float a = i * TWO_PI / 12 + Canvas.hash(i, 5601), r = .3F + (.9F + .7F * Canvas.hash(i, 5603)) * out, size = .14F + .3F * out;
+                Vec3 p = hit.add(f.scale(cos(a) * r + .5 * out)).add(across.scale(sin(a) * r)).add(0, .1 + .28 * out * Canvas.hash(i, 5605), 0);
+                c.cloud(p, size, size * .7F, size, i, k * .6F + i, .5F * (1 - k), Shades.smoke(c, dust, 0));
+            }
+            // And rolled up on both sides of them all the way along the slide.
+            for (int i = 0; i < 8; i++) {
+                float at = 1 + i * 1.3F, since = age - at;
+                if (since < 0 || since > 14 || down.distanceToSqr(land) < .2) continue;
+                float j = since / 14, size = .1F + .24F * j;
+                Vec3 p = slid(down, land, at).add(f.scale(.75)).add(across.scale((i % 2 == 0 ? 1 : -1) * (.3 + .5 * j))).add(0, .08 + .3 * j, 0);
+                c.cloud(p, size, size * .75F, size, i + 20, j + i, .42F * (1 - j), Shades.smoke(c, dust, 0));
+            }
+            // The furrow: three scuffs of darker ground from where they hit to where they lie.
+            if (left > 0 && down.distanceToSqr(land) > .2) for (int i = -1; i <= 1; i++) {
+                Vec3 side = across.scale(i * .17 + .03 * i * i), half = across.scale(i == 0 ? .07 : .045), up = new Vec3(0, .015, 0);
+                Vec3 a = hit.add(side).add(up).add(f.scale(.12 * i * i)), b = now.add(side).add(up);
+                float[] scuff = Canvas.mix(base, SMOKE, .65F);
+                c.tri(a, b.add(half), b.subtract(half), scuff, 0, .5F * left, .5F * left);
+            }
+        }
+        if (c.solid() && age < 22) {
+            // Chips of it, on ahead and out to the sides, tumbling, then lying there until they are gone.
+            for (int i = 0; i < 14; i++) {
+                float sp = .1F + .16F * Canvas.hash(i, 5611), side = (Canvas.hash(i, 5613) - .5F) * .2F, rise = .14F + .16F * Canvas.hash(i, 5615);
+                float land1 = rise / .022F, fly = Math.min(age, land1), size = (.03F + .035F * Canvas.hash(i, 5617)) * (1 - clamp((age - 16) / 6, 0, 1));
+                Vec3 p = hit.add(f.scale(sp * fly)).add(across.scale(side * fly)).add(0, .04 + rise * fly - .022 * fly * fly, 0);
+                c.box(p, size, size, size, i + fly * .5F, i * 2 + fly * .7F, fly * .3F, i % 3 == 0 ? Canvas.mix(base, SMOKE, .35F) : base, 1);
+            }
+        }
+        if (c.glow() && age < 7) {
+            float k = age / 7;
+            c.ring(hit.add(0, .05, 0), UP, .4F + 1.9F * (1 - (1 - k) * (1 - k)), .07F * (1 - k) + .01F, 0, TWO_PI, dust, .5F * (1 - k));
         }
     }
 }

@@ -295,7 +295,33 @@ packs and sweeps everyone in while the film watches the island follow. Classes: 
 `LastCutGeometry` (every tick and place), `LastCutPayload`, `client/hole/LastCutClient` and `LastCutFilm`,
 `client/effects/setpiece/LastCutArt` (crossing, blade, heat, burst), `client/hole/WoundLayer` (shards and blood on the
 body, `tools/GenerateCutWounds.java`; after the End, `endgame/BladeWounds` keeps them on through the fall), `endgame/hole/Inrush` (the torn items, `Piece.END_HOLE_ITEM`), motion in
-`LastCutMotion` and `client/CutPoses`. What it taught:
+`LastCutMotion` and `client/CutPoses`; since December 23 the shots from the burst to his kneeling in
+`client/hole/BurstLens`. What it taught:
+
+- **Add a beat to a scene by stopping its clock, not by moving every beat after it** (December 23, 2026: the other
+  players run to the one the burst threw, get them up and look round at Peter and Claire). `LastCutGeometry.cut(t, tend)`
+  is the cut's own clock: the film's until `TEND_AT`, still for the `tend` ticks the others take (`TEND`, or 0 with
+  nobody else there), then running again. Everything of Sylar's, Peter's and Claire's reads it (`LastCutClient.beats` on
+  the client); only the throw and the others are on the film's own `t`. Playing alone changes nothing. A new beat must
+  say which clock it is on, and anything after the cut starts at `LastCutPayload.over()`, never `CUT_TICKS`.
+- **Other players in a scene are moved by every client from the same places** (`LastCutGeometry.Run` in the payload:
+  who, which place, from, to, when they arrive; `running` for where they are; `LastCutFilm.tend` to carry and turn them),
+  as the throw is. The server only shows their gestures, plays their steps, and puts right whoever isn't there
+  (`LastCut.tend`). Their places are tested for ground at the start: the two who kneel must be level with the wounded.
+- **A throw reads by its order:** folded round the blow with the arms and legs left behind it, whipped open, over
+  backward, chin tucked, shoulders down first, the legs slapped down after, then a slide. One function turns the whole
+  body (`LastCutMotion.whole`), so the pose, the turn and the drop can't drift apart.
+- **To show people turning to someone, put the lens where that someone stands** and let the faces come round to it, then
+  cut to what they see. Shot from behind them it was three hats and two specks. And a face looked at from one side must
+  not be turned to the other: the wounded one's head only turns 14 degrees to whoever is by them until they all look round.
+- **A scene whose side the ground picks is two films: look at both.** `Reckoning.side` puts Peter and Claire on whichever
+  side of him is more level, and the lens keeps to the other. The poses were drawn for one side only, and the first
+  photographs were of the other: the one it threw lay skewed away from the lens, the back of their head to it in every
+  close-up. `LastCutClient.mirrored` now turns their skew and their bend (not their hands: the hilt stays in the main
+  one) toward the lens. Draw both with `--other-side`.
+- **Judge shots before opening the game:** `py -3 tools/cut-stills.py` draws this scene's bodies (the mod's own poses)
+  through `BurstLens` in about three seconds, for any number of friends and any of Peter and Claire
+  ([previews.md](../../../../docs/agents/previews.md)).
 
 - **A scene that protects its watchers must let them go however it ends.** They can't be hurt and have no powers or portals
   while `LastCut.watching` says so, and only the hole taking them ended it: the fight called off mid-scene left them so

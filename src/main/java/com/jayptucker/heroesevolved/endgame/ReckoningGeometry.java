@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
  * ({@link Reckoning}) and by the film ({@code client/hole/LastCutFilm}), so the lens is on whoever speaks and finds them
  * where the server put them. With neither of them there every length here is 0 and the scene is as it was.</p>
  *
- * <p>Three clocks: the last cut's ({@link LastCutGeometry}, from his last hit); {@code u} for what they say, from
+ * <p>Three clocks: the last cut's own ({@link LastCutGeometry#cut}, from his last hit); {@code u} for what they say, from
  * {@link LastCutGeometry#CUT_TICKS}; and {@code h} for the hole's hold on them, from {@link HoleGeometry#INRUSH_FROM}
  * after it opens (a little below zero as it first lifts her). Part of {@code h} is in slow motion: {@link #moved} is how
  * much of it bodies, light and dust have moved through, and everything seen in it goes by that.</p>
@@ -104,8 +104,8 @@ public final class ReckoningGeometry {
     // Where they stand (the cut's clock, then u)
     // ------------------------------------------------------------------
 
-    /** They come forward as he cracks, and stand over him just after he is down. */
-    public static final int WALK_FROM = LastCutGeometry.CRACK + 10, ARRIVED = LastCutGeometry.CUT_TICKS + 10;
+    /** They come forward as he cracks, and stand over him just after he is down (the cut's own clock). */
+    public static final int WALK_FROM = LastCutGeometry.CRACK + 6, ARRIVED = LastCutGeometry.CUT_TICKS + 10;
     /** He lifts his face to them as she tells him to: by this long after the first line. */
     public static final int LOOKS_UP = 16;
 
@@ -127,7 +127,7 @@ public final class ReckoningGeometry {
     /** Where {@code who} watches the last cut from. */
     public static Vec3 watch(Cast cast, Who who, Vec3 sylar, Vec3 facing, Vec3 to) { return beside(sylar, facing, to, mark(cast, who, true)); }
 
-    /** Where {@code who} is {@code t} ticks after his last hit (the last cut's clock), walking up to him. */
+    /** Where {@code who} is at {@code t} on the last cut's own clock ({@link LastCutGeometry#cut}), walking up to him. */
     public static Vec3 coming(Cast cast, Who who, Vec3 sylar, Vec3 facing, Vec3 to, float t) {
         float k = Mth.clamp((t - WALK_FROM) / (ARRIVED - WALK_FROM), 0, 1);
         return watch(cast, who, sylar, facing, to).lerp(mark(cast, who, sylar, facing, to), k);

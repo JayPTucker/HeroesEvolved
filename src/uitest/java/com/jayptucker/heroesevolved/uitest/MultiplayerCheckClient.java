@@ -743,11 +743,14 @@ public final class MultiplayerCheckClient {
         }
         if (cut != null) {
             int c = (int) com.jayptucker.heroesevolved.client.hole.LastCutClient.t(0);
+            // (He goes down as much later as the others here take with the one he threw.)
+            int knelt = com.jayptucker.heroesevolved.endgame.LastCutGeometry.KNELT + cut.tend();
             int[] beats = {com.jayptucker.heroesevolved.endgame.LastCutGeometry.THRUST + 4, com.jayptucker.heroesevolved.endgame.LastCutGeometry.BLAST - 6,
-                    com.jayptucker.heroesevolved.endgame.LastCutGeometry.BLAST + 3, com.jayptucker.heroesevolved.endgame.LastCutGeometry.KNELT - 4};
-            String[] names = {"multiplayer-hole-cut.png", "multiplayer-hole-red.png", "multiplayer-hole-burst.png", "multiplayer-hole-wounded.png"};
+                    com.jayptucker.heroesevolved.endgame.LastCutGeometry.BLAST + 3, com.jayptucker.heroesevolved.endgame.LastCutGeometry.TEND_AT + 40,
+                    com.jayptucker.heroesevolved.endgame.LastCutGeometry.TEND_AT + 114, knelt - 4};
+            String[] names = {"multiplayer-hole-cut.png", "multiplayer-hole-red.png", "multiplayer-hole-burst.png", "multiplayer-hole-tend.png", "multiplayer-hole-look-round.png", "multiplayer-hole-wounded.png"};
             for (int i = 0; i < beats.length; i++) if (c == beats[i] && cutShot < i) { cutShot = i; capture = names[i]; }
-            if (!woundSeen && !companion() && c >= com.jayptucker.heroesevolved.endgame.LastCutGeometry.KNELT - 4 && c < com.jayptucker.heroesevolved.endgame.LastCutGeometry.CUT_TICKS) {
+            if (!woundSeen && !companion() && c >= knelt - 4 && c < cut.over()) {
                 woundSeen = com.jayptucker.heroesevolved.client.hole.LastCutClient.wounded(mc.player, 0) > 0;
                 if (woundSeen) PreviewQuiet.report("MULTIPLAYER_CHECK hole-wound PASS the blade's pieces are drawn in this player after the burst");
             }

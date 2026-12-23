@@ -236,34 +236,57 @@ public final class ReckoningPreview {
     private static void plan(Minecraft mc, Cast cast, LastCutPayload cut) {
         String tag = cast.name().toLowerCase(java.util.Locale.ROOT) + "-";
         PreviewQuiet.check("RECKONING_CAST", cut.company().cast() == cast, "the film knows who came: " + cut.company().cast());
-        if (BURST) { burst(mc, tag); return; }
+        if (BURST) { burst(mc, cut, tag); return; }
         if (HOLE) on(12, () -> server(p -> PreviewQuiet.report("RECKONING_" + cast + " " + EndBattle.operatorStart(p, 10))));
         else before(mc, cast, cut, tag);
         hole(mc, cast, cut, tag);
     }
 
-    /** Only the blade bursting, in slow motion: a strip of it, everything on the one clock, and out. */
-    private static void burst(Minecraft mc, String tag) {
-        int from = LastCutGeometry.BLAST;
-        for (int at : new int[]{-3, 1, 3, 6, 10, 15, 20, 26, 32, 38, 44, 49, 53, 57, 61}) shot(from + at, String.format(java.util.Locale.ROOT, "%sburst-%02d.png", tag, at + 3));
-        for (int at = from + 2; at <= LastCutGeometry.LANDED; at += 6) on(at, () -> {
+    /** Only the blade bursting, in slow motion, the one it threw, and the others with them: a strip of it, everything on the one clock, and out. */
+    private static void burst(Minecraft mc, LastCutPayload film, String tag) {
+        int from = LastCutGeometry.BLAST, tend = film.tend();
+        PreviewQuiet.check("RECKONING_RUNS", film.runs().size() == FRIENDS.size() && tend == LastCutGeometry.TEND, film.runs().size() + " run to them, " + tend + " ticks with them");
+        for (int at : new int[]{-3, 1, 3, 6, 10, 15, 20, 26, 32, 38, 44, 49, 53, 57, 61, 65, 69, 73}) shot(from + at, String.format(java.util.Locale.ROOT, "%sburst-%02d.png", tag, at + 3));
+        // The others: running in, on their knees, getting them up, and every face coming round.
+        for (int at : new int[]{4, 12, 20, 30, 44, 56, 62, 68, 74, 80, 86, 91, 96, 100, 104, 108, 112, 116})
+            shot(LastCutGeometry.TEND_AT + at, String.format(java.util.Locale.ROOT, "%stend-%03d.png", tag, at));
+        // The two of them looking back, and him cracking.
+        for (int at : new int[]{3, 9, 14, 19, 26, 40}) shot(LastCutGeometry.TEND_AT + tend + at, String.format(java.util.Locale.ROOT, "%sthen-%02d.png", tag, at));
+        on(LastCutGeometry.TEND_AT + LastCutGeometry.TURN, () -> {
+            for (LastCutGeometry.Run run : film.runs()) {
+                var friend = mc.level.getEntity(run.who());
+                Vec3 want = LastCutGeometry.running(run, film.land(), film.facing(), film.company().to(), LastCutClient.t(0));
+                double off = friend == null ? 99 : friend.getPosition(0).subtract(want).horizontalDistance();
+                var pose = com.jayptucker.heroesevolved.network.ClientArmPoseState.get(run.who());
+                PreviewQuiet.check("RECKONING_BESIDE", off < .2 && pose == (LastCutGeometry.kneels(run.slot()) ? com.jayptucker.heroesevolved.ability.ArmPose.END_STEADY
+                        : com.jayptucker.heroesevolved.ability.ArmPose.END_STAND_BY), String.format(java.util.Locale.ROOT, "place %d: %.2f off it, %s", run.slot(), off, pose));
+            }
+        });
+        for (int at = from + 2; at <= LastCutGeometry.STOPPED; at += 6) on(at, () -> {
             var cut = LastCutClient.cut();
             float t = LastCutClient.t(0);
-            Vec3 want = LastCutGeometry.thrown(LastCutGeometry.front(cut.ground(), cut.facing()), cut.land(), t);
+            // (On the arc within a tick: saving a photograph can hold a tick up, and the world's clock then steps two at once.)
+            Vec3 want = null, me = mc.player.getPosition(0);
+            for (int late = 0; late <= 1; late++) {
+                Vec3 arc = LastCutGeometry.thrown(LastCutGeometry.front(cut.ground(), cut.facing()), cut.down(), cut.land(), t - late);
+                if (want == null || arc.distanceTo(me) < want.distanceTo(me)) want = arc;
+            }
             float gesture = com.jayptucker.heroesevolved.network.ClientArmPoseState.ageTicks(mc.player.getId());
-            PreviewQuiet.check("RECKONING_THROWN", mc.player.getPosition(0).distanceTo(want) < .05 && Math.abs(gesture - LastCutGeometry.burst(t)) < 1.5,
+            PreviewQuiet.check("RECKONING_THROWN", me.distanceTo(want) < .05 && Math.abs(gesture - LastCutGeometry.burst(t)) < 1.5,
                     String.format(java.util.Locale.ROOT, "t %.0f, %.1f ticks since the burst: %.2f off the arc, %.1f up, gesture %s %.1f ticks in", t, LastCutGeometry.burst(t),
-                            mc.player.getPosition(0).distanceTo(want), want.y - cut.ground().y, com.jayptucker.heroesevolved.network.ClientArmPoseState.get(mc.player.getId()), gesture));
+                            me.distanceTo(want), want.y - cut.ground().y, com.jayptucker.heroesevolved.network.ClientArmPoseState.get(mc.player.getId()), gesture));
         });
-        on(LastCutGeometry.CRACK, () -> {
+        on(LastCutGeometry.CRACK + tend, () -> {
             PreviewQuiet.check("RECKONING_SLOW", LastCutClient.lag(0) == LastCutGeometry.HELD_BACK, "held back " + LastCutClient.lag(0) + " ticks");
             server(p -> PreviewQuiet.check("RECKONING_LANDED", p.position().distanceTo(LastCutClient.cut().land()) < .3, "the server has them down at " + p.position() + ", thrown to " + LastCutClient.cut().land()));
         });
-        shot(LastCutGeometry.KNELT - 6, tag + "burst-70-wounded.png");
-        on(LastCutGeometry.KNELT, PreviewQuiet::quit);
+        shot(LastCutGeometry.KNELT - 6 + tend, tag + "then-50-wounded.png");
+        on(LastCutGeometry.KNELT + tend, PreviewQuiet::quit);
     }
 
     private static void before(Minecraft mc, Cast cast, LastCutPayload cut, String tag) {
+        // (He goes down as much later as the others took with the one he threw.)
+        int knelt = LastCutGeometry.KNELT + cut.tend();
         shot(5, tag + "00-gathered.png");
         shot(10, tag + "00-gathered-b.png");
         // Everyone at the heart, from over it.
@@ -274,15 +297,17 @@ public final class ReckoningPreview {
         shot(LastCutGeometry.THRUST + 10, tag + "00-run-through.png");
         shot(LastCutGeometry.BLAST + 20, tag + "00-the-burst.png");
         shot(LastCutGeometry.LANDED + 3, tag + "00-thrown.png");
-        shot(LastCutGeometry.KNELT - 6, tag + "00-wounded.png");
+        shot(LastCutGeometry.TEND_AT + 40, tag + "00-they-see-to-them.png");
+        shot(LastCutGeometry.TEND_AT + 114, tag + "00-they-look-round.png");
+        shot(knelt - 6, tag + "00-wounded.png");
         // Their whole body from the side, on the ground (over his kneeling, which another run photographs).
-        lens(LastCutGeometry.KNELT - 4, () -> {
+        lens(knelt - 4, () -> {
             Vec3 me = mc.player.position(), off = way.cross(new Vec3(0, 1, 0)).normalize();
             return new Vec3[]{me.add(off.scale(3.4)).add(0, .9, 0), me.add(0, .7, 0)};
         });
-        shot(LastCutGeometry.KNELT - 2, tag + "00-wounded-x-side.png");
-        lens(LastCutGeometry.KNELT, () -> null);
-        on(LastCutGeometry.KNELT - 5, () -> {
+        shot(knelt - 2, tag + "00-wounded-x-side.png");
+        lens(knelt, () -> null);
+        on(knelt - 5, () -> {
             var me = mc.player;
             // How far down the first thing under their middle is.
             var hit = mc.level.clip(new ClipContext(me.position().add(0, .5, 0), me.position().add(0, -20, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, me));
@@ -292,8 +317,8 @@ public final class ReckoningPreview {
             double out = Math.hypot(g.x - .5, g.z - .5);
             PreviewQuiet.check("RECKONING_HEART", out < 12.5, String.format(java.util.Locale.ROOT, "he dies %.1f blocks from the island's middle", out));
         });
-        shot(LastCutGeometry.KNELT + 4, tag + "00a-they-come.png");
-        int talk = LastCutGeometry.CUT_TICKS;
+        shot(knelt + 4, tag + "00a-they-come.png");
+        int talk = cut.over();
         Line[] lines = ReckoningGeometry.lines(cast);
         for (int i = 0; i < lines.length; i++) {
             shot(talk + lines[i].at() + 9, tag + "0" + (i + 1) + "a-" + lines[i].key() + ".png");

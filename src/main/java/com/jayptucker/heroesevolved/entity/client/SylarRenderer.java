@@ -141,7 +141,7 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
         addLayer(new RenderLayer<SylarEntity,PlayerModel<SylarEntity>>(this){
             @Override public void render(PoseStack poses,MultiBufferSource buffers,int light,SylarEntity entity,float swing,float amount,float partial,float age,float yaw,float pitch){
                 if(!entity.inheritance()||EndClientState.view().stage()!=EndBattle.VICTORY)return;
-                float t=EndClientState.age(partial),cut=t+LastCutClient.before();
+                float t=EndClientState.age(partial),cut=LastCutClient.beats(t+LastCutClient.before());
                 // His death (2.0 part one): the light breaks through him as the burst cracks him (LastCutGeometry.CRACK),
                 // runs all through him by the time he kneels, leaks through his last words, and burns while his black
                 // hole pulls him in, until it swallows him.
@@ -220,9 +220,9 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
         pose.popPose();
     }
 
-    /** Ticks since his last hit landed (the last cut's clock), from the victory's, {@code age}'s fraction its partial tick. */
+    /** Ticks since his last hit landed on the last cut's own clock, from the victory's, {@code age}'s fraction its partial tick. */
     private static float cut(float age) {
-        return EndClientState.age(age - (int) age) + LastCutClient.before();
+        return LastCutClient.beats(EndClientState.age(age - (int) age) + LastCutClient.before());
     }
 
     @Override public ResourceLocation getTextureLocation(SylarEntity entity) { return SKIN; }

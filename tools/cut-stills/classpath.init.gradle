@@ -1,0 +1,13 @@
+// Writes the classpath tools/cut-stills.py compiles and runs against, once.
+allprojects {
+    afterEvaluate {
+        if (plugins.hasPlugin('java')) tasks.register('cutStillsClasspath') {
+            def paths = sourceSets.main.compileClasspath + sourceSets.main.runtimeClasspath
+            def out = project.file('build/cut-stills/classpath.txt'), classes = project.file('build/cut-stills/classes').path
+            doLast {
+                out.parentFile.mkdirs()
+                out.text = '-cp "' + (paths.files.collect { it.path } + classes).join(File.pathSeparator).replace('\\', '/') + '"'
+            }
+        }
+    }
+}

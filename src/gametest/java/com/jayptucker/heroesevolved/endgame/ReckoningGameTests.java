@@ -80,15 +80,16 @@ public final class ReckoningGameTests {
             var company = cast == Cast.NONE ? LastCutPayload.Company.NOBODY : new LastCutPayload.Company(cast, cast.peter() ? 71 : -1,
                     cast.claire() ? 72 : -1, new Vec3(0, 0, 1), new Vec3(12.5, 64, -3));
             var sent = new LastCutPayload(9_000_000_123L, 7, -1, true, new ItemStack(Items.DIAMOND_SWORD), new Vec3(1, 2, 3), new Vec3(1, 0, 0),
-                    new Vec3(7, 2.5, 3), new Vec3(4, 5, 6), company);
+                    new Vec3(5, 2.5, 3), new Vec3(7, 2.5, 3), new Vec3(4, 5, 6), company, cast == Cast.PETER ? java.util.List.of() : java.util.List.of(
+                    new LastCutGeometry.Run(81, 0, new Vec3(1, 2, 9), new Vec3(7.5, 2.5, 4), 182), new LastCutGeometry.Run(82, 1, new Vec3(2, 2, 9), new Vec3(8.5, 2.5, 3), 179)));
             var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
             LastCutPayload.STREAM_CODEC.encode(buffer, sent);
             var got = LastCutPayload.STREAM_CODEC.decode(buffer);
             h.assertTrue(buffer.readableBytes() == 0, "Nothing left over: " + cast);
             h.assertTrue(got.company().equals(company), "Who came: " + got.company());
             h.assertTrue(got.start() == sent.start() && got.sylar() == 7 && got.stabber() == -1 && got.blink() && got.blade().is(Items.DIAMOND_SWORD)
-                    && got.ground().equals(sent.ground()) && got.facing().equals(sent.facing()) && got.land().equals(sent.land()) && got.left().equals(sent.left()), "The rest: " + cast);
-            h.assertTrue(got.players() == sent.players() && got.words() == sent.words(), "The same beats at both ends: " + cast);
+                    && got.ground().equals(sent.ground()) && got.facing().equals(sent.facing()) && got.down().equals(sent.down()) && got.land().equals(sent.land()) && got.left().equals(sent.left()), "The rest: " + cast);
+            h.assertTrue(got.runs().equals(sent.runs()) && got.tend() == sent.tend() && got.players() == sent.players() && got.words() == sent.words(), "The same beats at both ends: " + cast);
         }
         h.succeed();
     }

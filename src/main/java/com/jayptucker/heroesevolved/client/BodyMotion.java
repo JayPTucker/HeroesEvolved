@@ -175,7 +175,7 @@ public final class BodyMotion {
 
         long now = ClientArmPoseState.now(id), seen = state.blend.seen();
         // With no gesture on it, a Redshift's run folds the torso its own way.
-        float[] target = (gesture == null ? RedshiftRunPose.torso(body, Mth.clamp(ageInTicks - body.tickCount, 0, 1)) : Gestures.body(body, gesture, ClientArmPoseState.ageTicks(id))).values();
+        float[] target = (gesture == null ? RedshiftRunPose.torso(body, Mth.clamp(ageInTicks - body.tickCount, 0, 1)) : gestured(body, gesture, ClientArmPoseState.ageTicks(id))).values();
         Quaternionf[] turn = new Quaternionf[LIMBS];
         Vector3f[] at = new Vector3f[LIMBS];
         for (int i = 0; i < LIMBS; i++) read(limbs[i], turn[i] = new Quaternionf(), at[i] = new Vector3f());
@@ -228,6 +228,13 @@ public final class BodyMotion {
     // ------------------------------------------------------------------
     // Bending the model
     // ------------------------------------------------------------------
+
+    /** The gesture's own body: the other way round for the one Sylar's last cut threw, when the lens is on that side of them. */
+    private static BodyPose gestured(LivingEntity body, ArmPose gesture, float age) {
+        BodyPose pose = Gestures.body(body, gesture, age);
+        return (gesture == ArmPose.END_THROWN || gesture == ArmPose.END_RISE || gesture == ArmPose.END_WOUNDED)
+                && com.jayptucker.heroesevolved.client.hole.LastCutClient.mirrored(body) ? pose.mirrored() : pose;
+    }
 
     /**
      * Bends a model by a body pose with nothing else of the gesture system: for bodies that aren't players and pose

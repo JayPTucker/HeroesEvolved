@@ -15,6 +15,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -29,12 +30,15 @@ import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import static com.jayptucker.heroesevolved.endgame.LastCutGeometry.*;
 
 /**
  * Sylar's death as a film on this client (docs/the-living-seal.md, "His death and the black hole"; endgame/LastCut): from
  * his last hit to the island eaten, then adrift in space ({@link HeldClient}, {@link DriftFilm}). The last cut
- * from beside them both; Peter and Claire, if they came, telling him to his face what he did (endgame/Reckoning); his last
+ * from beside them both; the one it throws, and the others running to them ({@link BurstLens}); Peter and Claire, if they came, telling him to his face what he did (endgame/Reckoning); his last
  * words between him and the one he ran through, the hole tearing open and taking him; its wind; Claire's power torn out of
  * her, then Peter's and his strength with it, their hands, the players, and in slow motion Peter losing his hold on her;
  * him going in after her; then this client's own fight against the inrush, swept off their feet and in; then, from inside, the island going in
@@ -63,7 +67,7 @@ public final class LastCutFilm {
     /** The server's word arrived ({@code fresh}: a new film, not its clock moved). */
     static void begin(boolean fresh) {
         on = true;
-        if (fresh) { heldAt = -1; endAt = -1; }
+        if (fresh) { heldAt = -1; endAt = -1; CARRIED.clear(); }
     }
 
     public static boolean playing() { return on && LastCutClient.cut() != null && LastCutClient.t(0) >= 0; }
@@ -102,6 +106,7 @@ public final class LastCutFilm {
         blowing = null;
         heldAt = -1;
         endAt = -1;
+        CARRIED.clear();
         LastCutClient.forget();
         if (before != null) {
             mc.options.setCameraType(before);
@@ -136,12 +141,12 @@ public final class LastCutFilm {
         // And the one the burst throws, in slow motion (whoever they are: a real fall can't be slowed, and their own
         // game tells the server where they are).
         Entity flung = LastCutClient.stabber();
-        if (flung != null && t >= BLAST && t <= LANDED + 1) {
+        if (flung != null && t >= BLAST && t <= Math.max(STOPPED + 1, TEND_AT + cut.tend())) {
             Vec3 from = front(cut.ground(), cut.facing());
-            put(flung, thrown(from, cut.land(), t), thrown(from, cut.land(), t + 1));
-            flung.setDeltaMovement(Vec3.ZERO);
-            flung.fallDistance = 0;
+            put(flung, thrown(from, cut.down(), cut.land(), t), thrown(from, cut.down(), cut.land(), t + 1));
+            still(flung);
         }
+        tend(cut, t);
         if (blowing == null && LastCutClient.wind(0) > 0) mc.getSoundManager().play(blowing = new Wind());
         if (before == null) before = mc.options.getCameraType();
         if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -154,6 +159,117 @@ public final class LastCutFilm {
         e.xo = e.xOld = was.x;
         e.yo = e.yOld = was.y;
         e.zo = e.zOld = was.z;
+    }
+
+    /** Nothing of the game's own moves them, and their legs are the gesture's. */
+    private static void still(Entity e) {
+        e.setDeltaMovement(Vec3.ZERO);
+        e.fallDistance = 0;
+        if (e instanceof LivingEntity body) body.walkAnimation.setSpeed(0);
+    }
+
+    // ------------------------------------------------------------------
+    // The others, running to the one the burst threw
+    // ------------------------------------------------------------------
+
+    /** Where the film last had somebody it carries, and which way their body, their head and their eyes were turned. */
+    private static final class Carried {
+        Vec3 at;
+        float body, head, pitch;
+        Carried(Vec3 at, float yaw) { this.at = at; body = head = yaw; }
+    }
+    private static final Map<Integer, Carried> CARRIED = new HashMap<>();
+    /** How far a head turns before the body has to come round with it. */
+    private static final float NECK = 50;
+
+    /**
+     * Everyone else here runs to the one the burst threw, drops by them or stands over them, and looks round with them at
+     * Peter and Claire, then at him as he cracks: moved and turned here, on every screen alike, as the throw is, by the server's own
+     * places ({@link com.jayptucker.heroesevolved.endgame.LastCutGeometry#running}). Their own game tells the server.
+     */
+    private static void tend(LastCutPayload cut, float t) {
+        if (cut.tend() == 0 || t < RUN - 1 || t > cut.over() + 10) return;
+        Vec3 f = cut.facing(), to = lensSide(cut).reverse(), land = cut.land();
+        float from = TEND_AT + TURN;
+        Vec3 beyond = beyond(cut), him = cut.ground();
+        boolean moving = t <= TEND_AT + cut.tend();
+        Vec3 face = null;
+        for (Run run : cut.runs()) {
+            Entity e = entity(run.who());
+            if (e == null) continue;
+            Carried c = CARRIED.computeIfAbsent(run.who(), id -> new Carried(run.from(), toward(run.from(), cut.ground(), f.reverse())));
+            Vec3 next = running(run, land, f, to, t + 1), step = new Vec3(next.x - c.at.x, 0, next.z - c.at.z);
+            boolean runs = t < run.arrive() - 3 && step.lengthSqr() > 1e-4;
+            if (moving) {
+                next = new Vec3(next.x, footing(e, next, step, c.at.y), next.z);
+                put(e, c.at, next);
+                still(e);
+                c.at = next;
+            }
+            if (runs) turn(e, c, yaw(step), yaw(step), 14, .5F);
+            else {
+                // On them; then round to the two standing off beyond, one after another.
+                boolean kneels = kneels(run.slot());
+                float at = toward(c.at, land, f), look = t < looks(run.slot()) ? at : toward(c.at, t < looksBack(run.slot() + 1, cut.tend()) ? beyond : him, f), off = Mth.wrapDegrees(look - at);
+                float round = kneels ? off - Mth.clamp(off, -NECK, NECK) : off * .75F;
+                turn(e, c, at + round, look, look == at ? kneels ? 24 : 32 : 2, .25F);
+            }
+            if (face == null && t > run.arrive() + 6) face = c.at;
+        }
+        // The one they came for lies as they fell, and turns their head: to whoever is by them, then with them all.
+        Entity flung = LastCutClient.stabber();
+        if (flung == null || t < STOPPED) return;
+        float ahead = yaw(f.reverse());
+        Carried c = CARRIED.computeIfAbsent(flung.getId(), id -> new Carried(land, ahead));
+        float look = t >= from ? toward(land, t < looksBack(0, cut.tend()) ? beyond : him, f) : face == null ? ahead : toward(land, face, f);
+        // (Only a little way round to whoever is by them: their face stays the lens's too.)
+        float far = t >= from ? NECK : 14;
+        turn(flung, c, ahead, ahead + Mth.clamp(Mth.wrapDegrees(look - ahead), -far, far), t >= from ? 0 : 4, .2F);
+    }
+
+    /** The yaw that looks from {@code from} to {@code to}. */
+    private static float toward(Vec3 from, Vec3 to, Vec3 fallback) { return yaw(com.jayptucker.heroesevolved.endgame.LastCutGeometry.facing(from, to, fallback)); }
+
+    /** What they all look round to: Peter and Claire, wherever they have got to, or him with neither here. */
+    private static Vec3 beyond(LastCutPayload cut) {
+        Cast cast = cut.company().cast();
+        if (cast == Cast.NONE) return cut.ground();
+        return cast == Cast.BOTH ? at(cut, Who.CLAIRE, 0).lerp(at(cut, Who.PETER, 0), .5) : at(cut, cast.claire() ? Who.CLAIRE : Who.PETER, 0);
+    }
+
+    /** Turns {@code e} a tick's worth of the way ({@code quick}, 0 to 1) to face {@code body} and look along {@code head} and {@code pitch}. */
+    private static void turn(Entity e, Carried c, float body, float head, float pitch, float quick) {
+        float b = c.body + Mth.clamp(Mth.wrapDegrees(body - c.body) * quick, -24, 24), h = c.head + Mth.clamp(Mth.wrapDegrees(head - c.head) * quick, -20, 20);
+        float p = c.pitch + (pitch - c.pitch) * quick;
+        e.setYRot(h);
+        e.yRotO = c.head;
+        e.setXRot(p);
+        e.xRotO = c.pitch;
+        if (e instanceof LivingEntity living) {
+            living.yHeadRot = h;
+            living.yHeadRotO = c.head;
+            living.yBodyRot = b;
+            living.yBodyRotO = c.body;
+        }
+        c.body = b;
+        c.head = h;
+        c.pitch = p;
+    }
+
+    /** How high {@code e}'s feet are at {@code at}, from {@code was}: on the ground, up onto a step before they reach it, and never faster than feet go. */
+    private static double footing(Entity e, Vec3 at, Vec3 step, double was) {
+        Vec3 ahead = step.lengthSqr() < 1e-6 ? Vec3.ZERO : step.normalize();
+        Double want = null;
+        for (double d : new double[]{0, .45, .9}) {
+            Double top = com.jayptucker.heroesevolved.endgame.LastCut.top(e.level(), at.add(ahead.scale(d)), was + 1.4, was - 2);
+            if (top != null && (want == null || top > want)) want = top;
+        }
+        return want == null ? was : was + Mth.clamp(want - was, -.5, .42);
+    }
+
+    private static @Nullable Entity entity(int id) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level == null ? null : mc.level.getEntity(id);
     }
 
     @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { if (on) stop(); }
@@ -170,10 +286,10 @@ public final class LastCutFilm {
         if (cut == null || mc.player == null) return null;
         float t = LastCutClient.t(partial);
         Cast cast = cut.company().cast();
-        // Every shot is off to the side Peter and Claire aren't on, so none is behind (or inside) them.
-        Vec3 s = cut.ground(), f = cut.facing(), side = cast == Cast.NONE ? f.cross(UP).normalize() : cut.company().to().reverse(), p = front(s, f);
+        Vec3 s = cut.ground(), f = cut.facing(), side = lensSide(cut), p = front(s, f);
         float in = inside(partial);
         if (in >= 0) return island(in);
+        // (With nobody to throw there is nobody to run to: the cut's own clock is the film's.)
         if (cut.stabber() < 0 && t < CRACK + 34) {
             // Nobody here to run him through: closing in on him as his dying strike goes up, and he bursts and cracks.
             float k = ease(t / (CRACK + 34));
@@ -204,26 +320,11 @@ public final class LastCutFilm {
             float k = ease((t - HEAT) / (BLAST - HEAT));
             return look(blade.add(side.scale(2.6 - .8 * k)).add(f.scale(.2)).add(0, -.25, 0), blade.add(0, .1, 0));
         }
-        if (t < CRACK) {
-            // Slowed, low beside them both: the blade bursts, and the lens goes back with the one it throws, leaving him.
-            Vec3 body = thrown(p, cut.land(), t);
-            float k = ease(com.jayptucker.heroesevolved.endgame.LastCutGeometry.burst(t) / AIRBORNE);
-            double with = .5 + .42 * k;
-            Vec3 at = new Vec3(Mth.lerp(with, s.x, body.x), Mth.lerp(k * .5, s.y, body.y), Mth.lerp(with, s.z, body.z));
-            return look(at.add(side.scale(3.3 + 1.3 * Mth.sin(k * Mth.PI) - .2 * k)).add(0, .95 - .15 * k, 0), at.add(0, 1.15 - .4 * k, 0));
-        }
+        // (Where they really are, once their own game has set them down.)
         Vec3 wounded = stabberAt(cut, partial);
-        if (t < CRACK + 34) {
-            // He cracks, low and off to one side of him (the one he threw lies along the other way).
-            float k = ease((t - CRACK) / 34);
-            return look(s.add(f.scale(1.6)).subtract(side.scale(2.8 - .5 * k)).add(0, .8, 0), s.add(0, 1.4 - .2 * k, 0));
-        }
-        if (t < KNELT) {
-            // The one he cracked on, up on one knee over the shards in their chest.
-            return look(wounded.subtract(f.scale(1.9)).add(side.scale(.9)).add(0, 1.15, 0), wounded.add(0, .85, 0));
-        }
-        if (t < CUT_TICKS) return look(s.add(f.scale(1.2)).add(side.scale(2.8)).add(0, 1.1, 0), s.add(0, 1, 0));
-        if (t < cut.words()) return facing(cut, t - CUT_TICKS, partial);
+        if (t < cut.over()) return BurstLens.shot(new BurstLens.Stage(s, f, side, cut.down(), cut.land(), cast, cut.tend()),
+                t < STOPPED ? thrown(p, cut.down(), cut.land(), t) : wounded, t);
+        if (t < cut.words()) return facing(cut, t - cut.over(), partial);
         // Over his other shoulder and round his other side, unless that is where Peter and Claire stand.
         double other = cast == Cast.NONE ? -1 : 1;
         if (t < cut.after()) {
@@ -309,7 +410,7 @@ public final class LastCutFilm {
     private static TempestCamera.Shot over(Vec3 from, Vec3 at) { return look(from, at.subtract(0, .19 * from.distanceTo(at), 0)); }
 
     /** A shot that keeps both {@code near} and {@code far} in the picture: looking {@code k} of the way round from one to the other. */
-    private static TempestCamera.Shot between(Vec3 from, Vec3 near, Vec3 far, double k) {
+    static TempestCamera.Shot between(Vec3 from, Vec3 near, Vec3 far, double k) {
         return look(from, from.add(near.subtract(from).normalize().lerp(far.subtract(from).normalize(), k)));
     }
 
@@ -324,6 +425,11 @@ public final class LastCutFilm {
         Entity e = LastCutClient.company(who);
         LastCutPayload.Company c = cut.company();
         return e != null ? e.getPosition(partial) : ReckoningGeometry.mark(c.cast(), who, cut.ground(), cut.facing(), c.to());
+    }
+
+    /** The side of the scene the lens keeps to: the one Peter and Claire aren't on, so none is behind (or inside) them. */
+    static Vec3 lensSide(LastCutPayload cut) {
+        return cut.company().cast() == Cast.NONE ? cut.facing().cross(UP).normalize() : cut.company().to().reverse();
     }
 
     /** The shot, shaken a little by the wind (as the player's own setting has it), and as slowly as all else in the slow motion. */
@@ -495,13 +601,13 @@ public final class LastCutFilm {
         return e != null ? e.getPosition(partial) : cut.land();
     }
 
-    private static TempestCamera.Shot look(Vec3 from, Vec3 at) {
+    static TempestCamera.Shot look(Vec3 from, Vec3 at) {
         Vec3 look = at.subtract(from);
         return new TempestCamera.Shot(from, (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG),
                 (float) (-Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG));
     }
 
-    private static float ease(float k) { k = Mth.clamp(k, 0, 1); return k * k * (3 - 2 * k); }
+    static float ease(float k) { k = Mth.clamp(k, 0, 1); return k * k * (3 - 2 * k); }
 
     // ------------------------------------------------------------------
     // Held still, nothing of the game's screen, a letterbox

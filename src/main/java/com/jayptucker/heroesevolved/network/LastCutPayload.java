@@ -14,15 +14,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Sylar's death as a film for this client (endgame/LastCut; the beats are endgame/LastCutGeometry's): his last hit
  * landed at level tick {@code start}; {@code stabber} (-1 for nobody) runs him through, blinking in if {@code blink},
  * with {@code blade}, from {@code left} to before him at {@code ground}, facing him along {@code facing} reversed, and
- * the burst throws them back to {@code land}. {@code company} is Peter and Claire, if they came. Sent again as they
- * blink, and when the console moves the clock.
+ * the burst throws them back to {@code down}, where they hit the ground, and sliding from there to {@code land}.
+ * {@code company} is Peter and Claire, if they came; {@code runs} is everyone else here, running to the one it threw.
+ * Sent again as they blink, and when the console moves the clock.
  */
 public record LastCutPayload(long start, int sylar, int stabber, boolean blink, ItemStack blade, Vec3 ground, Vec3 facing,
-                             Vec3 land, Vec3 left, Company company) implements CustomPacketPayload {
+                             Vec3 down, Vec3 land, Vec3 left, Company company, List<LastCutGeometry.Run> runs) implements CustomPacketPayload {
     /**
      * Which of Peter and Claire came (endgame/Reckoning) and their stand-ins' ids (-1 for none), the side of him they stand
      * on, and where the hole catches them.
@@ -32,16 +36,23 @@ public record LastCutPayload(long start, int sylar, int stabber, boolean blink, 
     }
 
     /** In place of a film: whatever of one plays ends now (the console stopped showing it). */
-    public static LastCutPayload stop() { return new LastCutPayload(-1, -1, -1, false, ItemStack.EMPTY, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Company.NOBODY); }
+    public static LastCutPayload stop() { return new LastCutPayload(-1, -1, -1, false, ItemStack.EMPTY, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Company.NOBODY, List.of()); }
 
-    // The film's beats, on its clock (ticks since his last hit): longer with Peter or Claire there.
+    // The film's beats, on its clock (ticks since his last hit): longer with Peter or Claire there, and with anyone else.
+
+    /** How long the others see to the one the burst threw (0 with nobody else here): the cut's own clock stands still meanwhile. */
+    public int tend() { return runs.isEmpty() ? 0 : LastCutGeometry.TEND; }
+    /** The cut's own clock (LastCutGeometry.cut) at {@code t} on the film's. */
+    public float cut(float t) { return LastCutGeometry.cut(t, tend()); }
+    /** The cut is over: Peter and Claire speak, or he does. */
+    public int over() { return LastCutGeometry.CUT_TICKS + tend(); }
 
     /** How long the two of them face him. */
     public int talk() { return ReckoningGeometry.talk(company.cast); }
     /** How long the hole deals with them before it turns on the players. */
     public int pair() { return ReckoningGeometry.pair(company.cast); }
     /** His last words begin. */
-    public int words() { return LastCutGeometry.CUT_TICKS + talk(); }
+    public int words() { return over() + talk(); }
     /** He gets up. */
     public int after() { return words() + EndGeometry.WORDS_TICKS; }
     /** The hole opens; it takes him; it turns on everyone else, Peter and Claire first; it turns on the players. */
@@ -61,8 +72,17 @@ public record LastCutPayload(long start, int sylar, int stabber, boolean blink, 
         ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, p.blade);
         vec(buf, p.ground);
         vec(buf, p.facing);
+        vec(buf, p.down);
         vec(buf, p.land);
         vec(buf, p.left);
+        buf.writeVarInt(p.runs.size());
+        for (LastCutGeometry.Run run : p.runs) {
+            buf.writeVarInt(run.who());
+            buf.writeVarInt(run.slot());
+            vec(buf, run.from());
+            vec(buf, run.to());
+            buf.writeVarInt(run.arrive());
+        }
         buf.writeVarInt(p.company.cast.ordinal());
         if (p.company.cast == Cast.NONE) return;
         buf.writeVarInt(p.company.peter + 1);
@@ -72,8 +92,15 @@ public record LastCutPayload(long start, int sylar, int stabber, boolean blink, 
     }
 
     private static LastCutPayload read(RegistryFriendlyByteBuf buf) {
-        return new LastCutPayload(buf.readLong(), buf.readVarInt(), buf.readVarInt() - 1, buf.readBoolean(),
-                ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), vec(buf), vec(buf), vec(buf), vec(buf), company(buf));
+        long start = buf.readLong();
+        int sylar = buf.readVarInt(), stabber = buf.readVarInt() - 1;
+        boolean blink = buf.readBoolean();
+        ItemStack blade = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
+        Vec3 ground = vec(buf), facing = vec(buf), down = vec(buf), land = vec(buf), left = vec(buf);
+        List<LastCutGeometry.Run> runs = new ArrayList<>();
+        for (int i = buf.readVarInt(); i > 0; i--)
+            runs.add(new LastCutGeometry.Run(buf.readVarInt(), buf.readVarInt(), vec(buf), vec(buf), buf.readVarInt()));
+        return new LastCutPayload(start, sylar, stabber, blink, blade, ground, facing, down, land, left, company(buf), List.copyOf(runs));
     }
 
     private static Company company(RegistryFriendlyByteBuf buf) {

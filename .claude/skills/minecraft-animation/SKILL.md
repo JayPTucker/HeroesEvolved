@@ -178,7 +178,7 @@ weight) **and Matter Assembly** (`assembly/AssemblyMotion`: squats to frame, ris
 back). **Every power is now on the rig**, and the new world's were built on it from the start
 (December 2026, one class each: `aurora/AuroraMotion`, `sunborn/SunbornMotion`, `worldwalking/WorldwalkingMotion`,
 `redshift/RedshiftMotion`, `heavyweight/HeavyweightMotion`, `shade/ShadeMotion`, `overgrowth/OvergrowthMotion` and
-`entropy/EntropyMotion`; 734 gestures in all).
+`entropy/EntropyMotion`; 739 gestures in all).
 
 - **Gestures blend** in, out and into each other, in third and first person. The biggest move of any hand or foot in
   one 12.5 ms frame, averaged over all 276 gestures, went from 11.2 px to **0.8** as they end (266 of them moved more

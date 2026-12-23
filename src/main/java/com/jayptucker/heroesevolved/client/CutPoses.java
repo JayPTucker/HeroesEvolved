@@ -25,14 +25,19 @@ public final class CutPoses {
 
     public static boolean owns(ArmPose pose) {
         return switch (pose) {
-            case END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST, END_SWEPT -> true;
+            case END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST, END_SWEPT, END_RISE, END_RUSH, END_TEND, END_STEADY, END_STAND_BY -> true;
             default -> false;
         };
     }
 
     public static void third(PlayerModel<?> model, ArmPose pose, int id, float ageInTicks, float aimX, float aimY,
                              ModelPart main, ModelPart off, float inward) {
-        float age = ClientArmPoseState.ageTicks(id);
+        limbs(model, pose, ClientArmPoseState.ageTicks(id), ageInTicks, main, off, inward);
+    }
+
+    /** The same at an {@code age} of the caller's own (tools/cut-stills.py draws these with no game running). */
+    public static void limbs(PlayerModel<?> model, ArmPose pose, float age, float ageInTicks, ModelPart main, ModelPart off, float inward) {
+        ModelPart mainLeg = main == model.rightArm ? model.rightLeg : model.leftLeg, offLeg = mainLeg == model.rightLeg ? model.leftLeg : model.rightLeg;
         switch (pose) {
             case END_STAB -> {
                 // Both hands on the grip low at the hip; driven out in front at the belly, one fist behind the other on
@@ -46,16 +51,55 @@ public final class CutPoses {
                 set(off, x + .1F - shake, -inward * Mth.lerp(drive, .75F, .56F), inward * .05F);
             }
             case END_THROWN -> {
-                // Flung out wide off it, the legs thrown apart in the air; flat on the back with the arms out; then the
-                // hilt hand low and the other pressed to the chest as they come up onto the knee.
-                float down = move(age, LastCutMotion.LANDED - 2, LastCutMotion.LANDED, Ease.SNAP);
-                float up = move(age, LastCutMotion.RISING, LastCutMotion.KNELT, Ease.SMOOTH);
-                float fling = move(age, 0, 3, Ease.SNAP) * (1 - up);
-                set(main, Mth.lerp(up, -2.3F * fling + .3F * down, -.25F), 0, Mth.lerp(up, -inward * (.9F + .3F * down) * fling, -inward * .08F));
-                set(off, Mth.lerp(up, -2.1F * fling + .2F * down, -1.0F), Mth.lerp(up, 0, -inward * .8F), Mth.lerp(up, inward * (1.0F + .3F * down) * fling, 0));
-                float air = 1 - down;
-                set(model.rightLeg, (.45F + Mth.sin(ageInTicks * .9F) * .15F) * air * (1 - up), 0, .18F * air * (1 - up));
-                set(model.leftLeg, (-.55F - Mth.sin(ageInTicks * .9F) * .15F) * air * (1 - up), 0, -.18F * air * (1 - up));
+                // Hit in the chest: the arms and legs left behind it, out toward him. Flung up over the head and wide as
+                // they go over; the arms slapped out flat on the ground, dragging; then a hand to what is in the chest.
+                float open = move(age, LastCutMotion.FOLDED, LastCutMotion.OPEN, Ease.SNAP), tuck = move(age, LastCutMotion.OVER - 2, LastCutMotion.LANDED, Ease.SMOOTH);
+                float slap = move(age, LastCutMotion.LANDED, LastCutMotion.FLAT, Ease.DRIVE), trail = move(age, LastCutMotion.FLAT, LastCutMotion.STOPPED, Ease.SMOOTH);
+                float look = move(age, LastCutMotion.LOOKS, LastCutMotion.LOOKING, Ease.SMOOTH);
+                float flail = Mth.sin(age * 1.1F) * open * (1 - slap), bounce = Beats.jolt(age, LastCutMotion.FLAT, 6) * slap;
+                float grope = Mth.sin(ageInTicks * .23F) * .06F * look, shake = Mth.sin(ageInTicks * 1.9F) * .025F * look;
+                set(main, Mth.lerp(slap, Mth.lerp(open, -2.05F, -2.75F) + .22F * flail, -.05F - .25F * bounce),
+                        0, -inward * (Mth.lerp(slap, .12F + .5F * open, 1.35F - .35F * trail) + grope));
+                set(off, Mth.lerp(look, Mth.lerp(slap, Mth.lerp(open, -1.8F, -2.45F) - .25F * flail, -.05F - .35F * bounce), -.45F + shake),
+                        -inward * .3F * look, inward * Mth.lerp(look, Mth.lerp(slap, .15F + .65F * open, 1.5F - .75F * trail), -.5F));
+                float up = Mth.lerp(open, -1.05F, -.3F) - .35F * tuck;
+                set(mainLeg, Mth.lerp(slap, up + .3F * flail, -.16F * bounce), 0, -inward * Mth.lerp(slap, .12F * open, .1F));
+                set(offLeg, Mth.lerp(slap, up + .4F * open * (1 - tuck) - .3F * flail, -.26F * bounce), 0, inward * Mth.lerp(slap, .2F * open, .16F));
+            }
+            case END_RISE -> {
+                // Off the ground on the hilt hand behind them, the other never leaving the chest; then as the wound has them.
+                float prop = move(age, 1, LastCutMotion.SAT, Ease.SMOOTH), up = move(age, LastCutMotion.SAT + 4, LastCutMotion.KNELT, Ease.SMOOTH);
+                float shake = Mth.sin(ageInTicks * 1.9F) * .025F;
+                set(main, Mth.lerp(up, Mth.lerp(prop, -.05F, .5F), -.25F), 0, -inward * Mth.lerp(up, Mth.lerp(prop, 1.0F, .3F), .08F));
+                set(off, Mth.lerp(prop, -.45F, -1.0F) + shake, -inward * Mth.lerp(prop, .3F, .8F), inward * Mth.lerp(prop, -.5F, .02F * up));
+                set(mainLeg, 0, 0, -inward * .1F);
+                set(offLeg, 0, 0, inward * .16F);
+            }
+            case END_RUSH -> {
+                // Flat out: the legs reaching, one arm pumping, the other already out toward them.
+                float swing = Mth.sin(age * Mth.TWO_PI / LastCutMotion.STRIDE);
+                set(main, -.55F - 1.05F * swing, 0, -inward * .12F);
+                set(off, -1.25F + .6F * swing, -inward * .1F, inward * .15F);
+                set(mainLeg, 1.05F * swing, 0, 0);
+                set(offLeg, -1.05F * swing, 0, 0);
+            }
+            case END_TEND -> {
+                // The arms out as the knees hit; then both hands on them, one by the shards, pressing.
+                float on = move(age, 2, LastCutMotion.HANDS, Ease.SMOOTH), press = Mth.sin(ageInTicks * .3F) * .05F * on;
+                set(main, Mth.lerp(on, -.7F, -1.2F) + press, inward * .25F * on, -inward * .7F * (1 - on));
+                set(off, Mth.lerp(on, -.5F, -1.4F) - press * .5F, -inward * .3F * on, inward * .9F * (1 - on));
+            }
+            case END_STEADY -> {
+                // Both hands under them, heaving; then one at their back and one on their arm.
+                float heave = move(age, 6, 20, Ease.SMOOTH), settle = move(age, 20, LastCutMotion.KNELT, Ease.SMOOTH);
+                set(main, Mth.lerp(settle, Mth.lerp(heave, -1.1F, -1.5F), -1.3F), inward * Mth.lerp(settle, .25F, .1F), 0);
+                set(off, Mth.lerp(settle, Mth.lerp(heave, -1.2F, -1.4F), -1.05F), -inward * Mth.lerp(settle, .3F, .45F), 0);
+            }
+            case END_STAND_BY -> {
+                // A hand out to them as they pull up; then both on their own thighs, bent over to see.
+                float bend = move(age, 6, 16, Ease.SMOOTH);
+                set(main, Mth.lerp(bend, -.95F, -.72F), inward * .1F, -inward * .1F);
+                set(off, Mth.lerp(bend, -.2F, -.72F), -inward * .1F * bend, inward * Mth.lerp(bend, .5F, .1F));
             }
             case END_WOUNDED -> {
                 // A hand pressed to the shards in the chest, shaking a little; the hilt hanging low in the other.
@@ -104,7 +148,7 @@ public final class CutPoses {
                 depth = Mth.lerp(drive, -.34F, -.62F);
                 pitch = -70;
             }
-            case END_THROWN, END_SWEPT -> {
+            case END_THROWN, END_RISE, END_SWEPT -> {
                 // Thrown up and out at the edges of the view.
                 spread = .7F; height = -.15F + Mth.sin(time * .9F) * .05F; pitch = -125; yaw = -side * 25;
             }
@@ -112,6 +156,7 @@ public final class CutPoses {
                 if (main) { spread = .55F; height = -.8F; pitch = -40; }
                 else { spread = .12F; height = -.64F; depth = -.3F; pitch = -70; roll = side * 25; }
             }
+            case END_TEND, END_STEADY -> { spread = .22F; height = -.5F; depth = -.55F; pitch = -80; }
             case END_FLINCH -> {
                 if (main) { spread = .1F; height = -.2F; depth = -.3F; pitch = -110; roll = side * 60; }
                 else { spread = .6F; height = -.85F; pitch = -40; }

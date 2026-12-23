@@ -53,6 +53,9 @@ public final class LastCutClient {
         return mc.level.getGameTime() + (mc.isPaused() ? 0 : partial) - cut.start();
     }
 
+    /** The cut's own clock at {@code t} on the film's: his beats stand still while the others see to the one he threw (LastCutGeometry.cut). */
+    public static float beats(float t) { return cut == null ? t : cut.cut(t); }
+
     /** Ticks into the hole's hold on Peter and Claire (ReckoningGeometry's {@code h}), or far below 0 with no film. */
     static float h(float partial) { return cut == null ? -10_000 : t(partial) - cut.inrush(); }
 
@@ -107,6 +110,16 @@ public final class LastCutClient {
 
     public static @Nullable Entity stabber() { return entity(cut == null ? -1 : cut.stabber()); }
 
+    /**
+     * Whether {@code body} is the one the burst threw with the lens on the side of their off hand: they lie skewed, and
+     * bend, the other way round then, or the film sees the back of their head. (The ground decides the lens's side.)
+     */
+    public static boolean mirrored(Entity body) {
+        if (cut == null || body.getId() != cut.stabber() || !(body instanceof net.minecraft.world.entity.LivingEntity living) || t(0) < LastCutGeometry.BLAST) return false;
+        boolean right = cut.facing().reverse().cross(new Vec3(0, 1, 0)).dot(LastCutFilm.lensSide(cut)) > 0;
+        return right != (living.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT);
+    }
+
     public static @Nullable Entity sylar() { return entity(cut == null ? -1 : cut.sylar()); }
 
     /** Peter's or Claire's stand-in in his death (endgame/Reckoning), if they came. */
@@ -120,7 +133,7 @@ public final class LastCutClient {
     /** How far his face is lifted to Peter and Claire as they talk to him, 0 to 1: up when she tells him to look, down again after. */
     public static float faceUp(float partial) {
         if (cut == null || cut.talk() == 0) return 0;
-        float u = t(partial) - LastCutGeometry.CUT_TICKS;
+        float u = t(partial) - cut.over();
         float up = Mth.clamp((u - ReckoningGeometry.lines(cut.company().cast())[0].at() - ReckoningGeometry.LOOKS_UP) / 14, 0, 1);
         float down = Mth.clamp((u - cut.talk() + 16) / 16, 0, 1);
         return up * up * (3 - 2 * up) * (1 - down * down * (3 - 2 * down));

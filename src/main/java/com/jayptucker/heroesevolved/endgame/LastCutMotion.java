@@ -27,10 +27,22 @@ public final class LastCutMotion {
     /** Straining hardest against him by here, as it heats in his hands. */
     public static final float STRAINING = HEATING + 14;
 
-    // The throw: shown at the burst.
+    // The throw: shown at the burst, on the film's own clock (its slow motion too), until they get up.
 
-    /** Down on the back, up on one knee: as long as the throw is shown (at its own pace: the client slows the gesture's clock). */
-    public static final float LANDED = LastCutGeometry.AIRBORNE, RISING = LANDED + 7, KNELT = LastCutGeometry.KNEELING;
+    /** Folded round the blast until here; opened out by the second; over backward by the third. */
+    public static final float FOLDED = 2.2F, OPEN = 5, OVER = 11;
+    /** Shoulders first onto the ground; the legs slapped down after them; slid to a stop; the head lifted to look. */
+    public static final float LANDED = LastCutGeometry.AIRBORNE, FLAT = LANDED + 4, STOPPED = LastCutGeometry.SLID, LOOKS = STOPPED + 4, LOOKING = LOOKS + 7;
+
+    // Getting up: shown at LastCutGeometry.rises.
+
+    /** Sat up by here, with the legs still out along the ground; up on one knee by the second. */
+    public static final float SAT = 11, KNELT = LastCutGeometry.RISEN;
+
+    // Whoever runs to them.
+
+    /** Down on both knees by here; the hands on them by the second. */
+    public static final float DROPPED = 4, HANDS = 7;
 
     // The inrush: shown as the hole turns them (HoleGeometry.INRUSH_FROM).
 
@@ -55,19 +67,61 @@ public final class LastCutMotion {
             .to(STRAINING, STRAIN, Ease.SMOOTH)
             .hold(BURST);
 
-    /** Flung off it, arched and open (thrown back in the air: the whole body's pitch is the renderer's). */
-    private static final BodyPose FLUNG = BodyPose.torso(-24, 0, 0).hips(0, .4).stand(2.5, -3, 2.5, 3).head(-16, 0);
     /** Folded over the shards on one knee (the back knee down: a long stance with the hips dropped to it). */
     private static final BodyPose ON_KNEE = BodyPose.torso(30, -6, 0).hips(0, -.5).stand(2, -9.5, 2, 8).head(16, .3);
+    /** Hit in the chest: bent double round it, the middle thrown back first and everything else left behind. */
+    private static final BodyPose STRUCK = BodyPose.torso(42, -6, 4).hips(0, -3).head(14, .5);
+    /** Then whipped open: arched right back, the head thrown back. */
+    private static final BodyPose FLUNG = BodyPose.torso(-32, 8, -5).head(-34, .6);
+    /** Lying there, the head lifted off the ground to look at what is in their chest. */
+    private static final BodyPose LYING = BodyPose.torso(10, 4, 4).head(34, 1);
 
     private static final Beats THROWN = Beats
-            .from(FLUNG)
-            .hold(LANDED - 2)
-            // Down on the back: flat, the head knocked back.
-            .to(LANDED, BodyPose.torso(-6, 0, 0).head(-10, 0), Ease.SNAP)
-            .hold(RISING)
-            // Rolled up onto the knee, folded over the chest.
+            .from(STRUCK)
+            .hold(FOLDED)
+            .to(OPEN, FLUNG, Ease.SNAP)
+            .hold(OVER - 1)
+            // The chin tucked in as the ground comes up; the shoulders hit; the head and the hips thrown up off it.
+            .to(LANDED, BodyPose.torso(8, 10, -8).head(20, .6), Ease.DRIVE)
+            .to(LANDED + 2, BodyPose.torso(20, 16, -12).head(30, .8), Ease.SNAP)
+            // Flat, on one shoulder, dragging.
+            .to(FLAT + 1, BodyPose.torso(-4, 18, -10).head(-14, .6), Ease.SMOOTH)
+            .to(STOPPED, BodyPose.torso(0, 6, 0).head(-4, .6), Ease.SMOOTH)
+            .hold(LOOKS)
+            .to(LOOKING, LYING, Ease.SMOOTH);
+
+    private static final Beats RISE = Beats
+            .from(LYING)
+            // Sat up, folded over it, the legs still flat out in front.
+            .to(SAT, BodyPose.torso(70, -8, 4).head(6, 1), Ease.SMOOTH)
+            // A knee under them, and up onto it.
+            .to(KNELT - 8, BodyPose.torso(58, -14, 6).hips(0, -1).stand(2, -4, 2, 9).head(-6, .7), Ease.SMOOTH)
             .to(KNELT, ON_KNEE, Ease.SMOOTH);
+
+    /** Flat out toward them: low, the shoulders thrown from side to side by the arms. */
+    private static final BodyPose RUSHING = BodyPose.torso(24, 0, 0).hips(0, 1).head(-12, .1);
+    /** On both knees by them, bent over them. */
+    private static final BodyPose OVER_THEM = BodyPose.torso(36, -10, 4).hips(0, 1.5).stand(1.6, -10.4, 1.6, -9.2).head(10, .3);
+    private static final Beats TEND = Beats
+            // The run thrown away under them, down onto their knees.
+            .from(BodyPose.torso(-10, 6, 0).hips(0, 2).stand(1.6, -6, 1.6, 2).head(6, .2))
+            .to(DROPPED, BodyPose.torso(14, -4, 0).hips(0, 1.5).stand(1.6, -10.4, 1.6, -9.2).head(16, .3), Ease.DRIVE)
+            .to(HANDS + 1, OVER_THEM, Ease.SNAP);
+
+    /** Holding them up: one knee under them, close in. */
+    private static final BodyPose HOLDING = BodyPose.torso(18, -14, 2).hips(0, 1).stand(1.8, -9.8, 1.8, 7.5).head(4, .3);
+    private static final Beats STEADY = Beats
+            .from(OVER_THEM)
+            // The heave that gets them up, off the back leg.
+            .to(8, BodyPose.torso(42, -4, 6).hips(0, 1).stand(1.8, -10, 1.8, 4).head(8, .3), Ease.SMOOTH)
+            .to(20, BodyPose.torso(8, -10, 0).hips(0, .5).stand(1.8, -9.8, 1.8, 7.5).head(8, .3), Ease.DRIVE)
+            .to(KNELT, HOLDING, Ease.SMOOTH);
+
+    /** Pulled up short, then bent over to see, hands on their knees. */
+    private static final Beats STAND_BY = Beats
+            .from(BodyPose.torso(-12, 0, 0).hips(0, 1.5).stand(1.5, -2, 1.5, 5).head(8, .3))
+            .to(5, BodyPose.torso(6, 0, 0).stand(1.8, -2.5, 1.8, 3.5).head(12, .3), Ease.SNAP)
+            .to(16, BodyPose.torso(30, 0, 0).hips(0, -1.5).stand(2, -2, 2, 2.8).head(4, .3), Ease.SMOOTH);
 
     /** An arm across the face, turned from the burst, the weight thrown back off the lead foot. */
     private static final Beats FLINCH = Beats
@@ -86,6 +140,40 @@ public final class LastCutMotion {
     /** Off the feet: arched back, the head thrown back (the tumble is the renderer's). */
     private static final BodyPose OFF = BodyPose.torso(-20, 0, 0).head(-14, .2);
 
+    /** Ticks to a whole stride, both feet, of the run to them. */
+    public static final float STRIDE = 7.5F;
+
+    /**
+     * The whole body's turn, thrown and getting up (render/FightingStylePoseRenderer): its pitch, roll and twist in
+     * degrees, and how far it is dropped, in blocks. Turned over backward about its middle until the shoulders hit
+     * first, the legs slapped down after them, skewed round by the arm it slides on; then up again, once sat up.
+     * {@code mirrored}: skewed round the other way, so their face comes to the lens whichever side of them it keeps to.
+     */
+    public static float[] whole(ArmPose pose, float age, boolean mirrored) {
+        float[] turn = whole(pose, age);
+        if (mirrored) { turn[1] = -turn[1]; turn[2] = -turn[2]; }
+        return turn;
+    }
+
+    private static float[] whole(ArmPose pose, float age) {
+        if (pose == ArmPose.END_THROWN) {
+            float over = Beats.between(age, FOLDED, LANDED), slap = Beats.move(age, LANDED, FLAT, Ease.DRIVE), bent = Beats.move(age, 0, FOLDED, Ease.SNAP);
+            float drag = Beats.move(age, LANDED, STOPPED, Ease.SNAP);
+            float pitch = 8 * bent * (1 - over) - TIPPED * (float) Math.pow(over, 1.25) + (TIPPED - 90) * slap;
+            float drop = .4F * Beats.move(age, OVER - 3, LANDED, Ease.SMOOTH) + (LAID - .4F) * slap;
+            float roll = 13 * (float) Math.sin(Math.PI * Beats.between(age, LANDED, STOPPED - 5));
+            return new float[]{pitch, roll, SKEWED * drag, drop};
+        }
+        if (pose == ArmPose.END_RISE) {
+            float up = Beats.move(age, SAT, KNELT - 2, Ease.SMOOTH), round = Beats.move(age, 2, KNELT - 6, Ease.SMOOTH);
+            return new float[]{-90 * (1 - up), 0, SKEWED * (1 - round), LAID * (1 - up)};
+        }
+        return new float[4];
+    }
+
+    /** How far past flat on their back they are turned over as they hit, how far round the slide skews them, and how far down a body lying flat is. */
+    private static final float TIPPED = 116, SKEWED = -24, LAID = .76F;
+
     /** The body for one of these gestures at an age in ticks. */
     public static BodyPose body(ArmPose pose, float age) {
         return switch (pose) {
@@ -94,7 +182,14 @@ public final class LastCutMotion {
                 double shake = 1.4 * Beats.between(age, HEATING, BURST);
                 yield STAB.at(age).sway(Beats.wave(age, 1.6F, shake), Beats.wave(age, 2.2F, shake * .6), 0, 0, 0);
             }
-            case END_THROWN -> THROWN.at(age);
+            // (Lying there: short of breath, and a wince that runs through them now and then.)
+            case END_THROWN -> THROWN.at(age).sway(age < LOOKS ? 0 : Beats.wave(age - LOOKS, 17, 2.4) + Beats.wave(age, 2.7F, 1.1 * Math.max(0, Math.sin((age - LOOKS) * .19))), 0, 0, 0, 0);
+            case END_RISE -> RISE.at(age);
+            case END_RUSH -> RUSHING.sway(0, Beats.wave(age, STRIDE, 16), Beats.wave(age, STRIDE, 3), 0, 0);
+            // Looking them over, from the shards to their face and back; then breathing, close by.
+            case END_TEND -> TEND.at(age).sway(Beats.wave(age, 23, 1.6), Beats.wave(age, 41, 4), 0, 0, 0);
+            case END_STEADY -> STEADY.at(age).sway(Beats.wave(age, 34, 1.4), 0, 0, 0, 0);
+            case END_STAND_BY -> STAND_BY.at(age).sway(Beats.wave(age, 27, 1.8), 0, 0, 0, 0);
             // Breathing hard over the wound, a shudder now and then.
             case END_WOUNDED -> ON_KNEE.sway(Beats.wave(age, 36, 2.5) + Beats.wave(age, 3.1F, .8 * Math.max(0, Math.sin(age * .13))),
                     Beats.wave(age, 53, 2), 0, 0, 0);
