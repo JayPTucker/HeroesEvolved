@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.admin;
 
+import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Line;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Side;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Stop;
@@ -42,10 +43,18 @@ import com.jayptucker.heroesevolved.turning.Masts;
 import com.jayptucker.heroesevolved.turning.NoonFight;
 import com.jayptucker.heroesevolved.turning.TurningCommands;
 import com.jayptucker.heroesevolved.turning.TurningData;
+import com.jayptucker.heroesevolved.worldwalking.Bearer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.AreaEffectCloud;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.projectile.DragonFireball;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -63,6 +72,7 @@ import java.util.UUID;
  * "Go to here" is one list of {@link Change}s: the menu reads it out before anything is done, and doing it is the same list
  * run in order, so what it says and what it does can't come apart.
  */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class AdminStory {
     private AdminStory() {}
 
@@ -364,7 +374,14 @@ public final class AdminStory {
             if (BlackHole.open(server) || !BlackHole.heldIds(server).isEmpty() || gone)
                 out.add(new Change("The black hole closes, and everyone it holds is let go" + (gone ? ", Peter and Claire too" : "") + ".", () -> BlackHole.reset(server)));
             if (EndIsland.bitten(server)) out.add(new Change("The End's island comes back as it first was. What players built there stays gone.", () -> EndIsland.mend(server)));
-            if (TimeCrack.cracked(server)) out.add(new Change("Time is whole again. The sword's shards stay shards.", () -> TimeCrack.mend(server)));
+            if (TimeCrack.cracked(server)) out.add(new Change("Time is whole again, and so is Hiro's sword, for whoever here has its shards.", () -> {
+                TimeCrack.mend(server);
+                server.getPlayerList().getPlayers().forEach(TimeCrack::whole);
+            }));
+            // (Whoever is still in the new world keeps what it gave them.)
+            NewWorldData world = NewWorldData.get(server);
+            if (world.bearer() != null && !world.any())
+                out.add(new Change("The blade never broke in " + world.bearerName() + ": all their hearts are their own again.", () -> { if (world.bearer() != null) Bearer.letGo(server, world.bearer()); }));
         }
         if (n == 15 && EndIsland.bitten(server))
             out.add(BlackHole.open(server) ? new Change("The End's island comes back as it first was, without what players built there, and the black hole opens over it anew.",
@@ -459,9 +476,11 @@ public final class AdminStory {
         if (n == 14) {
             if (end.checkpoint != EndBattle.SYLAR || end.completed || end.stage == EndBattle.VICTORY)
                 out.add(new Change("The Living Seal is beaten: Sylar waits for whoever comes to the End next.", () -> { end.stage = EndBattle.SYLAR; end.checkpoint = EndBattle.SYLAR; end.completed = false; end.participants.add(id); end.changed(); }));
+            if (dragonLeft(server)) out.add(new Change("The world's own Dragon is gone.", () -> noDragon(server)));
             return;
         }
         if (!end.completed) out.add(new Change("Sylar is beaten and the End is won. Nobody is paid for it.", () -> { end.stage = EndBattle.COMPLETE; end.checkpoint = 0; end.completed = true; end.changed(); }));
+        if (dragonLeft(server)) out.add(new Change("The world's own Dragon is gone.", () -> noDragon(server)));
         if (!TimeCrack.cracked(server)) out.add(new Change("Time is cracked, and Hiro's sword breaks into shards for whoever carries it.", () -> TimeCrack.crack(server)));
         if (n != PAST && !BlackHole.open(server)) out.add(new Change("The black hole opens over the End's island. It takes whoever comes near.", () -> BlackHole.openHere(server)));
     }
@@ -469,11 +488,52 @@ public final class AdminStory {
     /** A Dragon again in an End whose own was killed: made by the game's own fight as soon as somebody comes. */
     private static void dragon(MinecraftServer server) {
         ServerLevel end = server.getLevel(Level.END);
-        if (end == null || end.getDragonFight() == null || !end.getDragonFight().hasPreviouslyKilledDragon()) return;
+        if (end == null || end.getDragonFight() == null) return;
         EndFightAccess fight = (EndFightAccess) end.getDragonFight();
+        if (!fight.heroes$dragonKilled()) return;
         fight.heroes$needsScan(false);
         fight.heroes$dragonKilled(false);
         fight.heroes$dragonUUID(null);
+    }
+
+    /** The game's own fight still has its Dragon to come, in an End the story says is won: it would wake for the next to arrive. */
+    private static boolean dragonLeft(MinecraftServer server) {
+        ServerLevel end = server.getLevel(Level.END);
+        return end != null && end.getDragonFight() != null && !((EndFightAccess) end.getDragonFight()).heroes$dragonKilled();
+    }
+    static void noDragon(MinecraftServer server) {
+        ServerLevel end = server.getLevel(Level.END);
+        if (end == null || end.getDragonFight() == null) return;
+        dismiss(server);
+        EndFightAccess fight = (EndFightAccess) end.getDragonFight();
+        fight.heroes$needsScan(false);
+        fight.heroes$dragonKilled(true);
+        fight.heroes$previouslyKilled(true);
+    }
+    /**
+     * The End's Dragon goes, and what it has breathed, whether its ground is loaded or not: left asleep in it, it woke with
+     * the next fight there and flew over Sylar's last cut, spitting fire. (The game's own fight makes another if it still has one to come.)
+     */
+    static void dismiss(MinecraftServer server) {
+        ServerLevel end = server.getLevel(Level.END);
+        if (end == null || end.getDragonFight() == null) return;
+        EndFightAccess fight = (EndFightAccess) end.getDragonFight();
+        UUID id = end.getDragonFight().getDragonUUID();
+        if (id != null && !fight.heroes$dragonKilled() && !(end.getEntity(id) instanceof EnderDragon)) {
+            EndData.get(server).dismissed.add(id);
+            EndData.get(server).changed();
+        }
+        fight.heroes$dragonUUID(null);
+        List<Entity> gone = new ArrayList<>(end.getDragons());
+        for (Entity e : end.getAllEntities()) if (e instanceof DragonFireball || e instanceof AreaEffectCloud) gone.add(e);
+        gone.forEach(Entity::discard);
+    }
+    @SubscribeEvent public static void joins(EntityJoinLevelEvent event) {
+        if (!(event.getEntity() instanceof EnderDragon dragon) || !(event.getLevel() instanceof ServerLevel end)) return;
+        EndData data = EndData.get(end.getServer());
+        if (!data.dismissed.remove(dragon.getUUID())) return;
+        data.changed();
+        event.setCanceled(true);
     }
 
     private static final Beat[] STARTS = {Beat.TOWN, Beat.PATCHED, Beat.BARN, Beat.LOW, Beat.SHOP, Beat.CALL, Beat.SHIP, Beat.ABOARD, Beat.FAR, Beat.HALL, Beat.RUN, Beat.DONE};

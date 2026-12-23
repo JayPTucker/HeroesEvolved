@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.endgame.hole;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
@@ -9,6 +10,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -58,6 +60,10 @@ public final class EndIsland {
     /** Chunks being worked out at a time, and the most laid in a tick. */
     private static final int AHEAD = 96, A_TICK = 32;
     private static final int REACH = (int) Math.ceil(HoleGeometry.EAT_RADIUS / 16) + 1;
+    /** Its ground is held loaded meanwhile: what hangs over it can only be found, and cleared, while it is. */
+    private static final String TICKET = "heroesevolved:end_island";
+    /** How long the pillars wait for what is saved there to be read, at most, in ticks. */
+    private static final int WAIT = 200;
 
     private static final class Work {
         final ServerLevel end;
@@ -65,7 +71,7 @@ public final class EndIsland {
         final Map<ChunkPos, CompletableFuture<ChunkAccess>> made = new LinkedHashMap<>();
         /** The whole island, and not only some of its ground (tests). */
         final boolean all;
-        int blocks;
+        int blocks, waited;
         Work(ServerLevel end, Collection<ChunkPos> at, boolean all) { this.end = end; left = new ArrayDeque<>(at); this.all = all; }
     }
     private static @Nullable Work work;
@@ -95,6 +101,7 @@ public final class EndIsland {
         for (int x = -REACH; x <= REACH; x++) for (int z = -REACH; z <= REACH; z++) at.add(new ChunkPos(x, z));
         // (The middle of it first.)
         at.sort(java.util.Comparator.comparingInt(c -> c.x * c.x + c.z * c.z));
+        VillageTickets.hold(end, BlockPos.ZERO, TICKET, REACH + 2);
         mend(end, at, true);
         return "The End's island is coming back as it first was, over the next seconds. What players built there doesn't.";
     }
@@ -128,12 +135,20 @@ public final class EndIsland {
             catch (RuntimeException e) { HeroesEvolved.LOGGER.error("The End's island couldn't be made whole at {}", one.getKey(), e); }
         }
         if (!w.left.isEmpty() || !w.made.isEmpty()) return;
+        if (w.all && w.waited++ < WAIT && !read(w.end)) return;
         work = null;
         if (!w.all) return;
         raise(w.end);
+        VillageTickets.release(TICKET);
         looked = true;
         HoleData.get(w.end.getServer()).bitten(false);
         HeroesEvolved.LOGGER.info("The End's island is whole again: {} blocks", w.blocks);
+    }
+
+    /** Whether everything saved over the island is there to be found. */
+    private static boolean read(ServerLevel end) {
+        for (int x = -REACH; x <= REACH; x++) for (int z = -REACH; z <= REACH; z++) if (!end.areEntitiesLoaded(ChunkPos.asLong(x, z))) return false;
+        return true;
     }
 
     /** The ground of one chunk as the world first made it, on another thread. */
@@ -175,8 +190,9 @@ public final class EndIsland {
     /** Its pillars, each with its crystal, and the way out, shut. */
     private static void raise(ServerLevel end) {
         var generator = end.getChunkSource().getGenerator();
+        // (Every crystal of theirs goes: some were on their way into the hole, and hang where it let go of them.)
+        for (EndCrystal old : List.copyOf(end.getEntities(EntityType.END_CRYSTAL, c -> HoleGeometry.eats(c.getBlockX(), c.getBlockZ())))) old.discard();
         for (SpikeFeature.EndSpike spike : SpikeFeature.getSpikesForLevel(end)) {
-            for (EndCrystal old : end.getEntitiesOfClass(EndCrystal.class, spike.getTopBoundingBox())) old.discard();
             Feature.END_SPIKE.place(new SpikeConfiguration(false, List.of(spike), null), end, generator, RandomSource.create(), new BlockPos(spike.getCenterX(), 45, spike.getCenterZ()));
         }
         // (Where the game's own fight looks for it: on the ground in the middle, or where it stands already.)

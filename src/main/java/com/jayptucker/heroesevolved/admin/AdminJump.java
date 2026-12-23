@@ -62,6 +62,9 @@ import com.jayptucker.heroesevolved.village.VillageIncidents;
 import com.jayptucker.heroesevolved.wither.RiftWitherEntity;
 import com.jayptucker.heroesevolved.wither.WitherArena;
 import com.jayptucker.heroesevolved.worldwalking.Bearer;
+import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.time.TimeCrack;
+import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -72,8 +75,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -177,7 +182,14 @@ public final class AdminJump {
             if (NewWorldData.get(server).any() && NewWorld.crossed(lead)) out.add("Their crossing is undone: they are back in the old world with the power, Mastery and ender chest they left, and without the new world's power.");
             int from = level(line), level = PlayerProgressionService.getPowerLevel(lead);
             if (level < from) out.add("Power Level " + from + " for whoever is under it (" + name + " is Level " + level + ").");
-            if (!awake(lead)) out.add(asleep(lead) != null ? "Their sleeping power wakes, without its scene." : "Whoever has no power is given one" + (holder(line) ? ", Space-Time first, with Hiro's sword, if nobody has them." : " nobody else has."));
+            if (!awake(lead)) out.add(asleep(lead) != null ? "Their sleeping power wakes, without its scene." : "Whoever has no power is given one" + (holder(line) ? ", Space-Time first if nobody has it." : " nobody else has."));
+            if (sworded(line)) {
+                List<ServerPlayer> here = server.getPlayerList().getPlayers();
+                boolean has = here.stream().anyMatch(q -> TimeCrack.carries(q) || q.getInventory().contains(new ItemStack(ModItems.HIRO_SWORD_SHARDS.get())));
+                boolean found = !Relics.available(server, Relics.Relic.HIRO_SWORD);
+                if (!has && !found) out.add("Whoever has Space-Time gets Hiro's sword.");
+                if (!has && found && line.number() >= 12) out.add("Hiro's sword has been found in this world, and nobody here carries it, so it can't break in the last cut: another sword does, or none.");
+            }
             if (line.id().equals("eclipse") && stop.id().isEmpty() && !EclipseSavedData.get(server.overworld()).neverEclipsed()) out.add("This world has had its first Eclipse, and that can't be taken back: this is another one.");
         } else {
             if (!NewWorld.crossed(lead) && !line.id().equals("crossing")) out.add("Whoever hasn't crossed is set down in the new world: their old power, its Mastery and their ender chest stay behind, but nothing they carry burns.");
@@ -341,7 +353,10 @@ public final class AdminJump {
         if (WitherArena.busy(server)) AdminEvents.cancel(server, j.lead(), "wither");
         Plunge.clear();
         // His death's film goes on after the fight is over, and nobody in it can be taken out of the End; nor can whoever the hole has.
-        if (EndBattle.active() || !LastCut.scene().isEmpty()) EndBattle.reset(server, true);
+        if (EndBattle.active() || !LastCut.scene().isEmpty()) {
+            EndBattle.reset(server, true);
+            AdminStory.dismiss(server);
+        }
         LastCut.forget();
         Reckoning.abort();
         Inrush.forget();
@@ -393,6 +408,8 @@ public final class AdminJump {
     }
     /** Whether it is told about whoever has Space-Time. */
     private static boolean holder(Line line) { return line.number() == 7 || line.number() >= 12; }
+    /** Whether Hiro's sword is still whole in it, and somebody's: up to the last cut, which breaks it. */
+    private static boolean sworded(Line line) { return holder(line) && line.number() <= 14; }
     private static boolean awake(ServerPlayer p) { return PlayerAbilityService.getData(p).assignedPower().filter(e -> e.getValue().isUnlocked()).isPresent(); }
     private static @Nullable ResourceLocation asleep(ServerPlayer p) { return PlayerAbilityService.getData(p).assignedPower().filter(e -> !e.getValue().isUnlocked()).map(java.util.Map.Entry::getKey).orElse(null); }
 
@@ -415,13 +432,21 @@ public final class AdminJump {
                 seen(p, power);
                 PlayerAbilityService.replaceWithAbility(p, power);
             }
-            if (holds) {
-                var sword = Relics.mint(p.getServer(), Relics.Relic.HIRO_SWORD, "the console");
-                if (sword != null && !p.getInventory().add(sword)) p.drop(sword, false);
-            }
         }
         if (PlayerProgressionService.getPowerLevel(p) < level(line)) PlayerProgressionService.setPowerLevel(p, level(line));
         com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
+    }
+
+    /**
+     * Hiro's sword is whole, and carried: the one that broke, or this world's own if it is still to be found, for whoever
+     * has Space-Time. (Gone back to, the last cut found only its shards: nobody ran him through, and nothing broke.)
+     */
+    static void sword(MinecraftServer server, List<ServerPlayer> who) {
+        if (who.stream().anyMatch(TimeCrack::carries)) return;
+        for (ServerPlayer p : who) if (TimeCrack.whole(p) && TimeCrack.carries(p)) return;
+        ServerPlayer holder = who.stream().filter(SpaceTimeService::awakened).findFirst().orElse(null);
+        ItemStack sword = holder == null ? null : Relics.mint(server, Relics.Relic.HIRO_SWORD, "the console");
+        if (sword != null && !holder.getInventory().add(sword)) holder.drop(sword, false);
     }
 
     /** {@code p} is out in the open in the Overworld: where they are, or at its spawn. */
@@ -447,7 +472,7 @@ public final class AdminJump {
         boolean changes = id.equals("reveal") && stop.isEmpty();
         // (Waking in the bunker is all that is left of the Last Day for whoever has lived it.)
         to.add(now("Putting the story there", () -> record(j, changes ? AdminLayout.line("seal") : j.line)));
-        if (!day) to.add(now("Getting them ready", () -> j.who().forEach(p -> { power(p, j.line); fit(p); })));
+        if (!day) to.add(now("Getting them ready", () -> { j.who().forEach(p -> { power(p, j.line); fit(p); }); if (sworded(j.line)) sword(server, j.who()); }));
         switch (id) {
             case "lastday" -> lastDay(j, to, stop);
             case "eclipse" -> {
@@ -471,7 +496,9 @@ public final class AdminJump {
             case "portal" -> to.add(until("The portal opens", 20, Plunge::running, () -> { together(j); return Plunge.here(j.lead()); }));
             case "seal", "reveal" -> end(j, to, id, stop);
             case "hole" -> {
-                if (stop.isEmpty()) { to.add(new Step("The End's island", 90, () -> EndIsland.whole(server))); to.add(now("Onto the island", () -> arena(j))); }
+                if (stop.isEmpty()) { to.add(new Step("The End's island", 90, () -> EndIsland.whole(server))); to.add(now("Onto the island", () -> arena(j)));
+                    // (One that was asleep in the island's saved ground wakes with it.)
+                    to.add(pause("The island", 1)); to.add(now("No Dragon", () -> { if (!EndBattle.active()) AdminStory.noDragon(server); })); }
                 else to.add(until("It takes them", 30, () -> j.who().stream().allMatch(BlackHole::held), () -> { for (ServerPlayer p : j.who()) if (!BlackHole.held(p)) BlackHole.takeNow(p); return "it hasn't got them all."; }));
             }
             case "call", "claire" -> { /* The story's own changes: her call comes, and she comes home. */ }
@@ -558,14 +585,30 @@ public final class AdminJump {
     /** Everyone going, on the End's main island, where the console's own start puts them. */
     private static void arena(Jump j) {
         ServerLevel end = j.server.getLevel(Level.END);
-        List<ServerPlayer> who = j.who();
-        for (int i = 0; end != null && i < who.size(); i++) {
-            double x = 17.5 + i % 3 * 2, z = 21.5 + i / 3 * 2;
-            end.getChunk(BlockPos.containing(x, 65, z));
-            Vec3 at = new Vec3(x, EndGeometry.waveHeight(end, (int) x, (int) z, 65), z);
-            // Looking at the middle of it.
-            EndBattle.place(who.get(i), end, at, (float) Math.toDegrees(Math.atan2(x, -z)), 0);
+        if (end == null) return;
+        for (ChunkPos c : ChunkPos.rangeClosed(new ChunkPos(0, 0), 3).toList()) end.getChunk(c.x, c.z);
+        // (Its ground is steps and hollows: wherever least of it stands between them and the middle.)
+        double best = 0, least = Double.MAX_VALUE;
+        for (int i = 0; i < 24; i++) {
+            double turn = Math.PI / 12 * i, eye = ground(end, turn, 28, 0) + 1.6, worst = 0;
+            for (int side = -2; side <= 2; side += 2) for (int r = 8; r < 28; r++) worst = Math.max(worst, ground(end, turn, r, side) + 1 - eye);
+            // (Not down in a hole either, nor up on what somebody built.)
+            worst += Math.abs(ground(end, turn, 28, 0) - ground(end, turn, 18, 0)) * .2;
+            if (worst < least - .01) { least = worst; best = turn; }
         }
+        Vec3 hole = BlackHole.open(j.server) ? com.jayptucker.heroesevolved.endgame.hole.HoleData.get(j.server).at() : null;
+        List<ServerPlayer> who = j.who();
+        for (int i = 0; i < who.size(); i++) {
+            double r = 28 + i / 3 * 2, side = new double[] {0, 2, -2}[i % 3];
+            Vec3 at = new Vec3(Math.cos(best) * r - Math.sin(best) * side, ground(end, best, r, side), Math.sin(best) * r + Math.cos(best) * side);
+            Vec3 look = (hole == null ? new Vec3(0, at.y + 1.6, 0) : hole).subtract(at.add(0, 1.6, 0));
+            EndBattle.place(who.get(i), end, at, (float) Math.toDegrees(Math.atan2(-look.x, look.z)),
+                    (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())) * .7F);
+        }
+    }
+    /** How high the island is {@code r} from its middle, that way round, {@code side} to one side. */
+    private static double ground(ServerLevel end, double turn, double r, double side) {
+        return EndGeometry.waveHeight(end, Math.cos(turn) * r - Math.sin(turn) * side, Math.sin(turn) * r + Math.cos(turn) * side, 65);
     }
     private static int endStage() { return EndBattle.current() == null ? -1 : EndBattle.current().stage; }
     private static int endPhase() { return EndBattle.current() == null ? 0 : EndBattle.current().phase; }

@@ -78,8 +78,11 @@ Whoever is taken there:
 - is healed, fed and rested, in Survival, with every life back for the great fights. Whatever was running (a scene, a fight,
   an Eclipse) is called off first;
 - is raised to the Power Level that part needs, if they are under it. They are never lowered;
-- gets a power if they have none: Space-Time and Hiro's sword where the story is about whoever has them and nobody does,
-  one of the new powers in the new world, or one nobody else has. A sleeping one wakes, without its scene;
+- gets a power if they have none: Space-Time where the story is about whoever has it and nobody does, one of the new
+  powers in the new world, or one nobody else has. A sleeping one wakes, without its scene;
+- has Hiro's sword to break, on the way back and from the End portal to the last cut: whole again if theirs is in shards,
+  or, for whoever has Space-Time, this world's own if nobody has found it. There is still only one: if it is with somebody
+  who isn't here, the question says so before, and another sword breaks in the last cut, or none;
 - keeps what they carry. Set down in the new world this way there is no fall, so nothing burns; their old power, its
   Mastery and their ender chest stay behind as always. (**The crossing**'s own **Go to here** is the real fall.)
 
@@ -87,6 +90,8 @@ What it does to the story:
 
 - Going back undoes what has happened since, crossings too: whoever is taken back gets the power, Mastery and ender chest
   they left behind.
+- Going back to before the last cut mends time, makes Hiro's sword whole for whoever here has its shards, and gives whoever
+  the blade broke in their two hearts back.
 - Going to the new world in a world whose old story isn't over puts that story at its end, with nobody shown or paid for it.
 - In the new world the story stops waiting for whoever isn't online. If nobody has the powers a part takes, **Let anyone
   past without the team** is switched on, and stays on; the question says so before.

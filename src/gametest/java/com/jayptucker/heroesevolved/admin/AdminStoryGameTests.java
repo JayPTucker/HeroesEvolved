@@ -30,14 +30,21 @@ import com.jayptucker.heroesevolved.time.wayback.WayBackData;
 import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
 import com.jayptucker.heroesevolved.turning.Masts;
 import com.jayptucker.heroesevolved.turning.TurningData;
+import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.worldwalking.Bearer;
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -77,6 +84,27 @@ public final class AdminStoryGameTests {
         SylarData.get(server).forgetDrain(p.getUUID());
     }
 
+    /** A Dragon sent away while its ground was unloaded never comes back with it, even after the server has been restarted; any other does. */
+    @GameTest(template = "rewind_empty", batch = "admin.story.dragon")
+    public static void aDragonSentAwayStaysAway(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        UUID id = UUID.randomUUID();
+        EndData data = EndData.get(server);
+        data.dismissed.add(id);
+        try {
+            h.assertTrue(EndData.load(data.save(new CompoundTag(), server.registryAccess()), server.registryAccess()).dismissed.contains(id), "It is on record");
+            for (boolean sent : new boolean[]{true, false}) {
+                EnderDragon dragon = EntityType.ENDER_DRAGON.create(h.getLevel());
+                dragon.setUUID(id);
+                dragon.moveTo(h.absoluteVec(new Vec3(1, 40, 1)));
+                boolean came = h.getLevel().addFreshEntity(dragon);
+                dragon.discard();
+                h.assertTrue(came != sent && data.dismissed.isEmpty(), sent ? "The one sent away isn't let in" : "and only that once");
+            }
+        } finally { data.dismissed.remove(id); }
+        h.succeed();
+    }
+
     static long eclipses(EclipseSavedData sky, Long to) {
         try {
             var field = EclipseSavedData.class.getDeclaredField("eclipseId"); field.setAccessible(true);
@@ -96,10 +124,16 @@ public final class AdminStoryGameTests {
             fresh(server, p);
             List<Line> lines = AdminLayout.lines(Side.OLD).stream().filter(Line::goes).toList();
             h.assertTrue(stands(server, Side.OLD, p).equals("lastday"), "A new world is at its first line");
+            p.getInventory().add(new ItemStack(ModItems.HIRO_SWORD.get()));
             // On, a line at a time, then back the same way, then across it both ways at once.
             for (int i = 1; i < lines.size(); i++) at(h, server, p, lines.get(i));
             h.assertTrue(BlackHole.open(server) && TimeCrack.cracked(server) && EndData.get(server).completed && ClaireData.get(server).freed()
                     && PeterData.taken(server) && WayBackData.get(server).won() && SylarData.get(server).stalk(p.getUUID()).duelWon, "Everything before the black hole has happened");
+            h.assertTrue(p.getInventory().countItem(ModItems.HIRO_SWORD_SHARDS.get()) == 1 && p.getInventory().countItem(ModItems.HIRO_SWORD.get()) == 0, "and Hiro's sword is broken");
+            Bearer.set(server, p);
+            at(h, server, p, AdminLayout.line("reveal"));
+            h.assertTrue(p.getInventory().countItem(ModItems.HIRO_SWORD_SHARDS.get()) == 0 && p.getInventory().countItem(ModItems.HIRO_SWORD.get()) == 1 && !Bearer.is(p),
+                    "Back before the last cut it is whole, to break in it again, and none of it is in them");
             for (int i = lines.size() - 2; i >= 2; i--) at(h, server, p, lines.get(i));
             h.assertTrue(!BlackHole.open(server) && !TimeCrack.cracked(server) && !EndData.get(server).completed && ClaireData.get(server).stage() == ClaireData.Stage.NONE && !ClaireStory.stolen(server)
                     && !PeterData.taken(server) && !WayBackData.get(server).won() && SylarData.get(server).stage() == SylarData.OUT && PortalPact.get(server).openers().isEmpty(), "and none of it has, back at the watching");

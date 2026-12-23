@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -259,7 +260,20 @@ public final class AdminPreview {
     /** Somebody else online, standing by {@code p}. */
     private static void friend(ServerPlayer p, String name) {
         var server = p.getServer();
-        var q = new net.neoforged.neoforge.common.util.FakePlayer(p.serverLevel(), new com.mojang.authlib.GameProfile(away(name), name));
+        var q = new net.neoforged.neoforge.common.util.FakePlayer(p.serverLevel(), new com.mojang.authlib.GameProfile(away(name), name)) {
+            // (A FakePlayer never ticks, so nobody was told of what it holds changing: Hiro's sword looked whole after it broke.)
+            private final java.util.Map<net.minecraft.world.entity.EquipmentSlot, ItemStack> shown = new java.util.EnumMap<>(net.minecraft.world.entity.EquipmentSlot.class);
+            @Override public void tick() {
+                List<com.mojang.datafixers.util.Pair<net.minecraft.world.entity.EquipmentSlot, ItemStack>> now = new ArrayList<>();
+                for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+                    ItemStack has = getItemBySlot(slot);
+                    if (ItemStack.matches(shown.getOrDefault(slot, ItemStack.EMPTY), has)) continue;
+                    shown.put(slot, has.copy());
+                    now.add(com.mojang.datafixers.util.Pair.of(slot, has.copy()));
+                }
+                if (!now.isEmpty()) serverLevel().getChunkSource().broadcast(this, new net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket(getId(), now));
+            }
+        };
         var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
         new io.netty.channel.embedded.EmbeddedChannel(connection);
         q.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(server, connection, q,
@@ -316,6 +330,20 @@ public final class AdminPreview {
                 until(at, com.jayptucker.heroesevolved.admin.JumpPreviewLink::eaten);
                 continue;
             }
+            // Whoever is at the keyboard has Space-Time and Hiro's sword from here on, not one of the stand-ins.
+            if (at.equals("mine")) {
+                server(com.jayptucker.heroesevolved.admin.JumpPreviewLink::mine);
+                pause(10);
+                continue;
+            }
+            // Nobody does anything more: the story goes on from there by itself, until the hole has them all.
+            if (at.equals("goeson")) {
+                until(at, () -> com.jayptucker.heroesevolved.admin.JumpPreviewLink.taken());
+                server(p -> PreviewQuiet.report("ADMIN_JUMP " + (com.jayptucker.heroesevolved.admin.JumpPreviewLink.dragons() == 0 ? "PASS" : "FAIL") + ": it went on by itself, with "
+                        + com.jayptucker.heroesevolved.admin.JumpPreviewLink.dragons() + " Dragons left | " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.around(p)));
+                photo(name);
+                continue;
+            }
             int n = i;
             // (The server may be busy for longer than any pause: asked for is asked for only once it has answered.)
             if (i > 0) server(p -> { AdminService.handle(p, new AdminActionPayload(AdminActionPayload.Action.STORY_GO, p.getUUID(), at, 3)); pressed = n; });
@@ -327,8 +355,16 @@ public final class AdminPreview {
             photo(name + "-a");
             // (It is their second look at it that shows the scene, so nothing may kill them before that.)
             server(p -> GodModeService.set(p, true));
-            pause(130);
+            // (The last cut: once more as the blade bursts, and then whether it is broken, there and on this screen.)
+            boolean cut = at.equals("reveal:cut");
+            if (cut) { pause(66); photo(name + "-burst"); }
+            pause(cut ? 64 : 130);
             photo(name + "-b");
+            // (A Dragon where it is to be fought, and none anywhere after it: one flew over Sylar's last cut once.)
+            boolean seal = List.of("seal", "seal:two", "seal:three").contains(at);
+            if (seal || at.startsWith("reveal:") || at.equals("hole")) server(p -> PreviewQuiet.report("ADMIN_JUMP "
+                    + (com.jayptucker.heroesevolved.admin.JumpPreviewLink.dragons() == (seal ? 1 : 0) ? "PASS" : "FAIL") + ": " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.dragons() + " Dragons at " + at));
+            if (cut) server(p -> PreviewQuiet.report("ADMIN_JUMP " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.broken(p, id -> MC.level.getEntity(id))));
             if (i > 0 && to.get(i - 1).equals("dies")) test("ADMIN_JUMP", "back from the dead, and in the game", () -> MC.screen == null && MC.player.isAlive());
         }
     }

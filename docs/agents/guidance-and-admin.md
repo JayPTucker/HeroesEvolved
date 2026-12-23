@@ -278,6 +278,16 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
     with the world's own generator off the server's thread, and lays it only where there is air. And a scene that is **still
     taking people** has to be reset, not only let go of: the hole takes whoever it has drawn wherever they are put
     (`BlackHole.pulling`).
+    **What people hold is used up too:** the last cut leaves Hiro's sword in shards, so a second look at it had nobody to run
+    him through and nothing broke (the log said `Sylar's last cut: nobody rushes in with nothing`, and the jump still passed).
+    `AdminJump.sword` puts it back, and the preview now fails unless the sword is broken after `reveal:cut`. Ask that the scene
+    **did what it is for**, not only that somebody arrived.
+    The **game's own record** has to agree as well as ours: an End the story called won, in a world whose Dragon nobody had
+    killed, woke one for the next to arrive (`AdminStory.noDragon`). And **what is asleep in unloaded ground is not gone**:
+    a Dragon whose fight was called off is saved with its chunk, `getDragons()` doesn't list it, and it flew over Sylar's
+    last cut minutes later. `AdminStory.dismiss` writes its id down (`EndData.dismissed`) and it is refused as it is read back. Try a stop in a **brand new world**, not only after
+    the one before it, and let the scene run on from there by itself (`goeson` in the preview's `-Pjumps`; `eaten` has
+    the hole eat the End first).
   - **A button that can't be undone:** its warning in `AdminLayout.warning`. That alone makes it red and makes it ask.
   - **How a row is stopped:** its name in `AdminLayout.CANCELS`, unless "Cancel event" says it. "" where one of its own buttons does
     the same. The first photographs had "Cancel event" on objectives (it forgets every one) and on fourteen more where it wasn't one.

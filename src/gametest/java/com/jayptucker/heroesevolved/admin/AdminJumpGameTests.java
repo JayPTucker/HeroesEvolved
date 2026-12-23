@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.data.EclipseSavedData;
 import com.jayptucker.heroesevolved.endgame.EndData;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
+import com.jayptucker.heroesevolved.item.Relics;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
@@ -15,6 +16,7 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.reborn.Beat;
 import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.reborn.RebornAdmin;
+import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.companion.PeterData;
 import com.jayptucker.heroesevolved.story.sylar.SylarData;
 import com.jayptucker.heroesevolved.story.sylar.SylarStalk;
@@ -65,6 +67,35 @@ public final class AdminJumpGameTests {
         } finally { OfflineAdminGameTests.cleanUp(server, new GameProfile(UUID.randomUUID(), "none"), p); }
         h.succeed();
     }
+
+    /** The last cut breaks Hiro's sword, so whoever is taken back to before it has one to break: theirs, or this world's own, once. */
+    @GameTest(template = "rewind_empty", batch = "admin.jump.sword")
+    public static void thereIsASwordToBreak(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        ServerPlayer time = OfflineAdminGameTests.online(h, new GameProfile(UUID.randomUUID(), "JumpTime")), other = OfflineAdminGameTests.online(h, new GameProfile(UUID.randomUUID(), "JumpOther"));
+        boolean free = Relics.available(server, Relics.Relic.HIRO_SWORD);
+        try {
+            Relics.reset(server, Relics.Relic.HIRO_SWORD);
+            PlayerAbilityService.giveShared(time, ModAbilities.TIME_MANIPULATION_ID, true);
+            List<ServerPlayer> both = List.of(other, time);
+            AdminJump.sword(server, both);
+            h.assertTrue(swords(time) == 1 && swords(other) == 0 && !Relics.available(server, Relics.Relic.HIRO_SWORD), "Whoever has Space-Time gets this world's own");
+            AdminJump.sword(server, both);
+            h.assertTrue(swords(time) == 1 && swords(other) == 0, "and never a second");
+            h.assertTrue(TimeCrack.shatter(time, false) && swords(time) == 0, "It breaks");
+            AdminJump.sword(server, both);
+            h.assertTrue(swords(time) == 1 && time.getInventory().countItem(ModItems.HIRO_SWORD_SHARDS.get()) == 0, "and is whole again, to break again");
+            time.getInventory().clearContent();
+            other.getInventory().add(new ItemStack(Items.IRON_SWORD));
+            AdminJump.sword(server, both);
+            h.assertTrue(swords(time) == 0 && swords(other) == 0, "There is only one in the world: lost, no other is made");
+        } finally {
+            if (free) Relics.reset(server, Relics.Relic.HIRO_SWORD); else Relics.mint(server, Relics.Relic.HIRO_SWORD, "a test");
+            OfflineAdminGameTests.cleanUp(server, new GameProfile(UUID.randomUUID(), "none"), time, other);
+        }
+        h.succeed();
+    }
+    private static int swords(ServerPlayer p) { return p.getInventory().countItem(ModItems.HIRO_SWORD.get()); }
 
     /** Somebody online for more than a moment: the server tells everyone on its list the time every second, through a real channel. */
     private static ServerPlayer wired(ServerPlayer p) {

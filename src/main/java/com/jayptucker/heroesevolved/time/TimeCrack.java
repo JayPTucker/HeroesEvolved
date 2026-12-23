@@ -185,6 +185,19 @@ public final class TimeCrack extends SavedData {
         return found;
     }
 
+    /**
+     * The console has gone back to before it broke: the shards {@code p} has (pack, ender chest, cursor; not in a bag) are
+     * Hiro's sword again. True if they had any.
+     */
+    public static boolean whole(ServerPlayer p) {
+        boolean found = false;
+        for (Container container : List.of(p.getInventory(), p.getEnderChestInventory()))
+            for (int i = 0; i < container.getContainerSize(); i++)
+                if (container.getItem(i).is(ModItems.HIRO_SWORD_SHARDS.get())) { container.setItem(i, new ItemStack(ModItems.HIRO_SWORD.get())); found = true; }
+        if (p.containerMenu.getCarried().is(ModItems.HIRO_SWORD_SHARDS.get())) { p.containerMenu.setCarried(new ItemStack(ModItems.HIRO_SWORD.get())); found = true; }
+        return found;
+    }
+
     /** A sword lying on the ground becomes its shards where it lies. */
     public static void shatter(ItemEntity item) {
         ItemStack stack = item.getItem(), now = cracked(stack);
