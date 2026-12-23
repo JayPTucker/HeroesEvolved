@@ -93,7 +93,7 @@ public final class MultiplayerCheckClient {
      */
     private static int sylarAt = -1, holeFilmAt = -1, fallAt = -1, strikeAt = -1, movedAt = -1, holeShots, eatAt = -1;
     /** His death's film here (client/hole/LastCutFilm): when it began, the beat photographed last, the inrush and the sweep. */
-    private static int cutAt = -1, cutShot = -1, resistAt = -1, sweptAt = -1;
+    private static int cutAt = -1, cutShot = -1, resistAt = -1, haltAt = -1, sweptAt = -1;
     private static boolean woundSeen;
     private static final int[] HOLE_FILM = {40, 114, 150, 200};
     /** Peter and Claire in the film (endgame/Reckoning): how many of their two photographs are taken, and whether both were here. */
@@ -743,11 +743,14 @@ public final class MultiplayerCheckClient {
         }
         if (cut != null) {
             int c = (int) com.jayptucker.heroesevolved.client.hole.LastCutClient.t(0);
+            // (He goes down as much later as the others here take with the one he threw.)
+            int knelt = com.jayptucker.heroesevolved.endgame.LastCutGeometry.KNELT + cut.tend();
             int[] beats = {com.jayptucker.heroesevolved.endgame.LastCutGeometry.THRUST + 4, com.jayptucker.heroesevolved.endgame.LastCutGeometry.BLAST - 6,
-                    com.jayptucker.heroesevolved.endgame.LastCutGeometry.BLAST + 3, com.jayptucker.heroesevolved.endgame.LastCutGeometry.KNELT - 4};
-            String[] names = {"multiplayer-hole-cut.png", "multiplayer-hole-red.png", "multiplayer-hole-burst.png", "multiplayer-hole-wounded.png"};
+                    com.jayptucker.heroesevolved.endgame.LastCutGeometry.BLAST + 3, com.jayptucker.heroesevolved.endgame.LastCutGeometry.TEND_AT + 40,
+                    com.jayptucker.heroesevolved.endgame.LastCutGeometry.TEND_AT + 114, knelt - 4};
+            String[] names = {"multiplayer-hole-cut.png", "multiplayer-hole-red.png", "multiplayer-hole-burst.png", "multiplayer-hole-tend.png", "multiplayer-hole-look-round.png", "multiplayer-hole-wounded.png"};
             for (int i = 0; i < beats.length; i++) if (c == beats[i] && cutShot < i) { cutShot = i; capture = names[i]; }
-            if (!woundSeen && !companion() && c >= com.jayptucker.heroesevolved.endgame.LastCutGeometry.KNELT - 4 && c < com.jayptucker.heroesevolved.endgame.LastCutGeometry.CUT_TICKS) {
+            if (!woundSeen && !companion() && c >= knelt - 4 && c < cut.over()) {
                 woundSeen = com.jayptucker.heroesevolved.client.hole.LastCutClient.wounded(mc.player, 0) > 0;
                 if (woundSeen) PreviewQuiet.report("MULTIPLAYER_CHECK hole-wound PASS the blade's pieces are drawn in this player after the burst");
             }
@@ -768,10 +771,19 @@ public final class MultiplayerCheckClient {
             }
         }
         var pose = com.jayptucker.heroesevolved.network.ClientArmPoseState.get(mc.player.getId());
-        if (resistAt < 0 && pose == com.jayptucker.heroesevolved.ability.ArmPose.END_RESIST) {
+        // (Each their own way: the wounded limps, the others cling, lean or dig in.)
+        if (resistAt < 0 && (pose == com.jayptucker.heroesevolved.ability.ArmPose.END_LIMP || pose == com.jayptucker.heroesevolved.ability.ArmPose.END_CLING
+                || pose == com.jayptucker.heroesevolved.ability.ArmPose.END_RESIST || pose == com.jayptucker.heroesevolved.ability.ArmPose.END_DIG_IN)) {
             resistAt = age;
-            PreviewQuiet.report("MULTIPLAYER_CHECK hole-inrush PASS this player braces against the inrush");
+            PreviewQuiet.report("MULTIPLAYER_CHECK hole-inrush PASS this player fights the inrush their own way: " + pose);
         }
+        // Whoever can stop time tries to, on every client.
+        var tries = com.jayptucker.heroesevolved.client.hole.LastCutClient.holder();
+        if (haltAt < 0 && tries != null && com.jayptucker.heroesevolved.network.ClientArmPoseState.get(tries.getId()) == com.jayptucker.heroesevolved.ability.ArmPose.END_HALT) {
+            haltAt = age;
+            PreviewQuiet.report("MULTIPLAYER_CHECK hole-halt PASS " + (tries == mc.player ? "this player" : "someone else here") + " tries to stop time");
+        }
+        if (haltAt >= 0 && age == haltAt + 28) capture = "multiplayer-hole-halt.png";
         if (resistAt >= 0 && age == resistAt + 40) capture = "multiplayer-hole-inrush.png";
         if (sweptAt < 0 && pose == com.jayptucker.heroesevolved.ability.ArmPose.END_SWEPT) {
             sweptAt = age;
@@ -841,7 +853,8 @@ public final class MultiplayerCheckClient {
         if (cutAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-cut FAIL the last cut's film never began here");
         if (!woundSeen && !companion()) PreviewQuiet.report("MULTIPLAYER_CHECK hole-wound FAIL no wounds were drawn on this player");
         if (companyShot == 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-company FAIL Peter and Claire never faced him on this client");
-        if (resistAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-inrush FAIL this player never braced against the inrush");
+        if (resistAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-inrush FAIL this player never fought the inrush");
+        if (haltAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-halt FAIL nobody was seen trying to stop time");
         if (sweptAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-swept FAIL the inrush never swept this player in");
         if (eatAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-eat FAIL no block flew into the hole on this client");
         if (holeFilmAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-film FAIL the film from the hole never played here");
