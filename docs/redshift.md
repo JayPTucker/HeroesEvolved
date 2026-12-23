@@ -180,7 +180,7 @@ past.** You never stand in front of a foe trading blows.
 
 | Family | What the body does |
 | --- | --- |
-| **The run** | One long line from heel to head, tipped far forward, arms drawn back and low, in long skater's strides. Superspeed runs in a coil with pumping fists; this is the opposite |
+| **The run** | One long line from heel to head, tipped far forward, in long strides. Each arm drives up in front of the chest as the other side's leg goes forward, and back no further than the hip: never both behind the back. Superspeed runs in a coil; this is the long, open one |
 | **The pass** | The hips turn first, then the shoulders, then the open hand. The head keeps looking where you're going |
 | **The swing** | The body hangs out over the turn from one planted foot or hand, and leaves it like a thrown stone |
 | **The stop** | Upright in a single tick, with no skid. Superspeed skids. Then the cloth, the dust and the light arrive |

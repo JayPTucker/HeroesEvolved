@@ -119,6 +119,22 @@ drives it by blocks covered, so the legs never blur), **the pass** (hips, should
 from one planted hand or foot) and **the stop** (upright in one tick, then everything else arrives). Every late image is posed by
 the same stride as the body was, so an image is always them as they were.
 
+**The arms run too, and are never held behind the back** (the user, December 23, 2026; they used to be drawn back and low).
+`RedshiftRunPose.limbs` is the one place that sets them, for the runner, their late images and anything else that shows a
+Redshift running (a cutscene too: pose its body with `limbs`, `fold` and `lean`, never with arms of its own).
+
+- **Swing an arm about straight down, not about the torso's line.** The torso is folded and the whole body tipped, together
+  almost 50 degrees flat out, so an arm at 0 already points well behind. `limbs` takes that lean off first; the back of the swing
+  then ends in line with the back, by the hip, and the front comes up to the chest.
+- **Arm and leg on one side go opposite ways, and each shoulder goes with its own arm.** `BodyPose.torso`'s turn is toward the
+  main hand, so the run's own turn needs the body's main side (`torso(stride, main)`).
+- **A player's arm has no elbow.** What reads as a bent arm is the hand coming in toward the middle as it comes up.
+- **A move made at a run borrows an arm and gives it back.** `RedshiftPoses.third` lays the run's arms down first, and
+  `reach(arm, k, ...)` takes one `k` of the way from there to what it does, so the free arm keeps running and the busy one
+  comes back in step. Never end one of them on angles of its own. Straight Line and The Long Way
+  Round have no arms but the run's; Past Red has none once its own have opened.
+- The previews `a15-stride` and `a16-stride-front` (`-Ppower=redshift`) photograph a whole stride flat out, side and front.
+
 ## Banking
 
 The client starts and steers a ride along a wall (`Bank.meet`, `Bank.steer`), as Superspeed's wall run does, but **nothing is
