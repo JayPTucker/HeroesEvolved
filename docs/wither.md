@@ -35,8 +35,9 @@ wake in the Asylum, where eight trials stand between you and home, and you come 
 ## Claire in its fight
 
 Once the way back is won, Sylar takes Claire Bennet and hangs her in a cage over the Ossuary's dais. Her broken radio
-call tears a breach open beside the one who held time, **so you need no skulls to fight it again**; if a Wither fight is
-already open when she calls, she is in that one. In her fight the Wither drinks her life to heal what you do to it
+call breaks a breach open a short walk from the one who held time, **so you need no skulls to fight it again**; if a Wither
+fight is already open when she calls, she is in that one. Hers doesn't look like the one a built Wither is dragged through: it is a
+second that was held still, broken like a pane of glass, with her cage hanging inside it. In her fight the Wither drinks her life to heal what you do to it
 (a second bar, *Claire Bennet*, under its own), a brass spool on the floor north of the dais holds her thread, and
 breaking the spool (every power has an answer) cuts the thread for 15 seconds and makes it reel. She can't be freed
 until it dies. Your three lives come back once when you first enter her fight, and past wins count for at most one.
