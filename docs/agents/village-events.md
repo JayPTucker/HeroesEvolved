@@ -192,7 +192,9 @@ players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity
   ground for six seconds of its eighty: nothing could fight it. The path has two legs now: a long approach that slows
   into an entry point `ENTRY` of the way back from the ring, then a final descent that takes `1 - SPLIT` of the fall and
   speeds into the ground (about twenty seconds in a power's reach). A piece breaking off low (`DIRECT`) falls straight
-  down instead, or it would hover.
+  down instead, or it would hover. So does a piece of the End (`Meteor.Kind.END`, `position`'s `end`), from as high as it
+  comes: on the two legs it stopped about 27 blocks up and drifted down for its last five seconds, and the user asked for
+  it "not to slow down before it hits the ground". Test: `aPieceOfTheEndNeverSlowsOnItsWayDown`.
 - **Crouch-and-stare was no fun** (Trello, December 2026: "flight can stop them by staring at them and holding a key").
   It was replaced by a body that takes blows, so every power's own moves answer it and nothing new needs teaching:
   - **The runner keeps the health; the body only takes blows.** `Meteor` holds health, path and who struck it;

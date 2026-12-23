@@ -423,18 +423,19 @@ public final class WorldwalkingGameTests {
     public static void theCageHoldsAndSlams(GameTestHelper h) {
         NewHero cage = hero(h, 20, "closing_seams");
         Pillager caged = cage.foe(0, 5, false);
+        // The cage's middle is where they stand as it is cast. Read later, it was wherever they had strolled to since, and
+        // the edge measured from there was still well inside the cage: nothing cut them (3 runs in 100).
+        Vec3 middle = caged.position();
         cage.check(() -> {
             cage.look(Casts.centre(caged));
             cage.ok(cage.press("worldwalking_closing_seams") == AbilityUseResult.SUCCESS, "Closing Seams"); cage.release("worldwalking_closing_seams");
         });
-        Vec3[] middle = new Vec3[1];
         float[] before = new float[1];
         double wide = cage(SHARDS.count(cage.p));
-        cage.after(CAGE_CUTS - 3, () -> { middle[0] = caged.position(); });
-        cage.after(CAGE_CUTS, () -> { before[0] = hurt(caged); caged.setPos(middle[0].add(wide - .3, 0, 0)); });
+        cage.after(CAGE_CUTS, () -> { before[0] = hurt(caged); caged.setPos(middle.add(wide - .3, 0, 0)); });
         cage.after(CAGE_CUTS + 5, () -> {
             cage.ok(hurt(caged) > before[0], "Its edge cuts whoever tries to walk out");
-            cage.ok(caged.position().subtract(middle[0]).horizontalDistance() < wide + .3, "and they are put back: " + caged.position().subtract(middle[0]).horizontalDistance() + " of " + wide);
+            cage.ok(caged.position().subtract(middle).horizontalDistance() < wide + .3, "and they are put back: " + caged.position().subtract(middle).horizontalDistance() + " of " + wide);
         });
         cage.finish(CAGE_SLAMS + 6, () -> cage.ok(hurt(caged) > 10, "and it closes on them: " + hurt(caged)));
     }
