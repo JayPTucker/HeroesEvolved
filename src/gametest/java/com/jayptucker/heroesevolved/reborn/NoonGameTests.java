@@ -146,7 +146,7 @@ public final class NoonGameTests {
         h.assertTrue(Math.abs(bows(SET) - BOWED) < 1e-3 && SET < QUAKES, "It is as bowed as its own blocks before they are put there: " + bows(SET));
         for (int t = CURTAINS; t < CLOSES; t++) h.assertTrue(FIELD.x + face(t) > mark(SHIELDS, false, t).x + .6, "What gets out is never past the hands that hold it up, at " + t + ": " + face(t));
         // At the end all of them stand in front of the door, and from straight in front nobody hides anybody.
-        for (int a = 0; a < 6; a++) for (int b = 0; b < 6; b++) {
+        for (int a = 0; a < 11; a++) for (int b = 0; b < 11; b++) {
             Vec3 one = mark(a, false, LAST_WORDS), two = mark(b, false, LAST_WORDS);
             h.assertTrue(one.x < 13 && (a == b || Math.abs((one.z - 54.5) / (one.x - 4.2) - (two.z - 54.5) / (two.x - 4.2)) > .07), "Parts " + a + " and " + b + " are seen there: " + one + two);
         }

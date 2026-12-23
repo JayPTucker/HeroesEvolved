@@ -190,6 +190,8 @@ public final class TowerGeometry {
     private static final double[][] WAIT = {{9.5, 57.2}, {11, 57.8}, {11, 51.4}, {9.6, 58.6}, {9.5, 50.4}, {11.1, 59.2}, {10.9, 50}},
             IN = {{15.8, 56.8}, {15.2, 57.8}, {15.4, 53.4}, {16.6, 57.6}, {15.4, 55.6}, {14.9, 56.8}, {17.2, 57}},
             FAR_BACK = {{9.5, 57.6}, {10.9, 58.6}, {9.4, 52.1}, {9.6, 58.9}, {9.4, 50.3}, {11.2, 59.4}, {9.5, 51.2}},
+            /* And at the very end, seen from straight in front of the door: each where nobody hides them, and they hide nobody. */
+            IN_FRONT = {{9.6, 57.36}, {10.9, 58.6}, {9.4, 52.1}, {9.2, 56.15}, {11.1, 49.9}, {11.2, 59.4}, {9.5, 51.55}},
             /* The door is three blocks wide, and they all go through it at once, twice: how long each holds back, and where across it they go, so that nobody runs through anybody (looked for, not drawn). */
             GETS_IN = {{10, 55.4}, {0, 54.6}, {14, 54.2}, {2, 53.8}, {18, 54.6}, {10, 54.2}, {6, 54.6}},
             GETS_OUT = {{-2, 55.4}, {18, 54.6}, {-6, 54.6}, {2, 55}, {-4, 55}, {14, 54.6}, {6, 54.6}};
@@ -208,7 +210,9 @@ public final class TowerGeometry {
                 int i = (part - REST - 1) % WAIT.length;
                 double in = GETS_IN[i][0], to = GETS_IN[i][1], out = GETS_OUT[i][0], by = GETS_OUT[i][1];
                 double[][] keys = {{0, WAIT[i][0], WAIT[i][1]}, {GOES + 22 + in, WAIT[i][0], WAIT[i][1]}, {GOES + 40 + in, 13.4, to}, {GOES + 50 + in, 15.1, to}, {GOES + 64 + in, IN[i][0], IN[i][1]},
-                        {RUNS + out, IN[i][0], IN[i][1]}, {RUNS + 12 + out, 15.1, by}, {RUNS + 22 + out, 13.2, by}, {RUNS + 46 + out, FAR_BACK[i][0], FAR_BACK[i][1]}};
+                        {RUNS + out, IN[i][0], IN[i][1]}, {RUNS + 12 + out, 15.1, by}, {RUNS + 22 + out, 13.2, by}, {RUNS + 46 + out, FAR_BACK[i][0], FAR_BACK[i][1]},
+                        // (One of them goes round behind another.)
+                        {TOGETHER - 2, FAR_BACK[i][0], FAR_BACK[i][1]}, {TOGETHER + 8, Math.min(i == 3 ? 8.85 : 99, (FAR_BACK[i][0] + IN_FRONT[i][0]) / 2), (FAR_BACK[i][1] + IN_FRONT[i][1]) / 2}, {TOGETHER + 18, IN_FRONT[i][0], IN_FRONT[i][1]}};
                 yield along(keys, t);
             }
         };
