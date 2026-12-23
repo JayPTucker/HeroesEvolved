@@ -49,6 +49,8 @@ public final class RedshiftRunPose {
     private static final class Runner {
         float phase, phaseWas, k, kWas, turn, turnWas, bank, bankWas;
         Vec3 at, way;
+        /** Going flat out, whatever their pace. */
+        boolean line;
     }
     private static final Map<Integer, Runner> RUNNERS = new HashMap<>();
 
@@ -79,7 +81,10 @@ public final class RedshiftRunPose {
             r.at = at;
             r.phase += RedshiftGeometry.stride(far);
             ClientRoads.Strand road = ClientRoads.laying(held.entity);
-            float pace = held.flag(RedshiftService.FLAT) ? 1 : Mth.clamp((float) (far - .3) / .9F, passing ? 0 : .25F, passing ? 1 : .85F);
+            // Straight Line is flat out by its name. In a story scene's slowed time it covers little ground, and is the same run
+            // stretched out, through whatever they do on the way (somebody caught up in their arms), until they stop.
+            r.line = passing && far > .05 && (r.line || gesture == ArmPose.RS_LINE);
+            float pace = held.flag(RedshiftService.FLAT) || r.line ? 1 : Mth.clamp((float) (far - .3) / .9F, passing ? 0 : .25F, passing ? 1 : .85F);
             r.k += ((up ? pace : 0) - r.k) * (up ? .28F : .5F);
             if (!up && r.k < .03F) r.k = 0;
             float bend = 0;
