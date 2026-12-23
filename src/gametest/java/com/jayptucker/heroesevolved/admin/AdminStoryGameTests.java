@@ -51,7 +51,7 @@ import java.util.UUID;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class AdminStoryGameTests {
-    private static ServerPlayer hero(GameTestHelper h, String name) {
+    static ServerPlayer hero(GameTestHelper h, String name) {
         MinecraftServer server = h.getLevel().getServer();
         var p = OfflineAdminGameTests.online(h, new GameProfile(UUID.randomUUID(), name));
         OfflineAdminGameTests.index(server).put(p.getUUID(), p);
@@ -65,7 +65,7 @@ public final class AdminStoryGameTests {
     }
 
     /** As a new world is. */
-    private static void fresh(MinecraftServer server, ServerPlayer p) {
+    static void fresh(MinecraftServer server, ServerPlayer p) {
         BlackHole.reset(server);
         TimeCrack.mend(server);
         EndBattle.reset(server, false);
@@ -77,7 +77,7 @@ public final class AdminStoryGameTests {
         SylarData.get(server).forgetDrain(p.getUUID());
     }
 
-    private static long eclipses(EclipseSavedData sky, Long to) {
+    static long eclipses(EclipseSavedData sky, Long to) {
         try {
             var field = EclipseSavedData.class.getDeclaredField("eclipseId"); field.setAccessible(true);
             long was = field.getLong(sky);
@@ -109,7 +109,7 @@ public final class AdminStoryGameTests {
 
             // What can't be taken back is refused, with what to do instead.
             Ask eclipse = AdminStory.ask(server, p, "eclipse");
-            h.assertTrue(eclipse.changes().isEmpty() && eclipse.refused().contains("can't be taken back"), "The first Eclipse: " + eclipse);
+            h.assertTrue(eclipse.refused().contains("can't be taken back"), "The first Eclipse: " + eclipse);
             h.assertTrue(AdminStory.ask(server, p, "collection").refused().contains("can't be put"), "A line that isn't a step");
             h.assertTrue(AdminStory.ask(server, null, "duel").refused().contains("online"), "It is about somebody");
             // Someone who has left the old world isn't put back into its story.
@@ -146,17 +146,22 @@ public final class AdminStoryGameTests {
         h.assertTrue(stands(server, Side.NEW, p).isEmpty() || !com.jayptucker.heroesevolved.newworld.NewWorldData.get(server).crossed().isEmpty(), "Nowhere, until somebody falls into it");
         h.assertTrue(!AdminStory.ask(server, p, "barn").refused().isEmpty(), "A world with no first town has no such story");
         TurningData turning = TurningData.get(server);
+        EclipseSavedData sky = EclipseSavedData.get(server.overworld());
+        long was = eclipses(sky, null);
+        fresh(server, p);
         try (FirstTownTestSupport town = new FirstTownTestSupport(h)) {
             RebornAdmin.start(server, null, 2);
             for (ServerPlayer who : List.of(p, friend)) NewWorldTestSupport.crossed(server, who.getUUID(), who.getGameProfile().getName(), null);
             h.assertTrue(stands(server, Side.NEW, p).equals("town"), "At its start: " + stands(server, Side.NEW, p));
-            List<Line> lines = AdminLayout.lines(Side.NEW).stream().filter(l -> l.goes() && l.number() <= 12).toList();
+            List<Line> lines = AdminLayout.lines(Side.NEW).stream().filter(l -> l.number() > 0 && l.number() <= 12).toList();
             for (int i = 1; i < lines.size(); i++) {
                 put(h, server, p, lines.get(i));
                 // He bars the gate until the line after it, and nobody has read the date before the run.
                 h.assertTrue(turning.beaten > 0 == lines.get(i).number() >= AdminStory.PAST_HIM && FlareWatch.counting(server) == lines.get(i).number() >= AdminStory.LAST,
                         "The Director (" + turning.beaten + ") and the countdown at " + lines.get(i).title() + ": " + FlareWatch.status(server));
             }
+            // It comes after the old one's end, which nobody here has lived.
+            h.assertTrue(EndData.get(server).completed && TimeCrack.cracked(server) && !BlackHole.open(server) && PeterData.get(server).crossed() && ClaireData.get(server).crossed(), "The old world's story is over");
             h.assertTrue(Reborn.at(server, Beat.DONE) && turning.plan && turning.masts.isEmpty(), "Chapter One is over, and he has his plan");
             turning.charge.put(new BlockPos(9, 0, 0), .5F);
             AdminStory.go(server, p, "masts");
@@ -202,6 +207,8 @@ public final class AdminStoryGameTests {
             RebornAdmin.start(server, null, 2);
             FlareWatch.clear(server);
             turning.clear();
+            fresh(server, p);
+            eclipses(sky, was);
             for (ServerPlayer who : List.of(p, friend)) NewWorldTestSupport.forget(server, who.getUUID());
             OfflineAdminGameTests.cleanUp(server, new GameProfile(UUID.randomUUID(), "none"), p, friend);
         }
@@ -229,7 +236,7 @@ public final class AdminStoryGameTests {
             for (Side side : Side.values()) for (Line line : AdminLayout.lines(side))
                 h.assertTrue(state.story().marks().stream().filter(m -> m.line().equals(line.id()) && !m.now().isEmpty() || m.line().equals(line.id()) && side == Side.NEW).count() == 1, line.title() + " has its mark, and how it stands");
             Story story = new Story(state.story().marks(), List.of(new Member(UUID.randomUUID(), "Sixteen_letters_", true, "not in the town")),
-                    new Ask("duel", List.of("x".repeat(400), "Sylar is out."), "y".repeat(900)), List.of(UUID.randomUUID()));
+                    new Ask("duel:fight", List.of("x".repeat(400), "Sylar is out."), "y".repeat(900), List.of("They are healed.", "z".repeat(400)), "w".repeat(900)), List.of(UUID.randomUUID()), "The duel. He walks out.");
             AdminStatePayload whole = new AdminStatePayload(true, false, 20, List.of(), state.players(), state.world(), state.events(), state.diagnostics(), "", List.of(), story);
             var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), server.registryAccess());
             AdminStatePayload.STREAM_CODEC.encode(buffer, whole);

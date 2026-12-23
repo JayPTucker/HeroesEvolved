@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.admin.AdminLayout.Page;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Part;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Side;
 import com.jayptucker.heroesevolved.admin.AdminService;
+import com.jayptucker.heroesevolved.admin.GodModeService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.gui.screen.AdminScreen;
 import com.jayptucker.heroesevolved.intro.PowerIntroHistory;
@@ -53,7 +54,8 @@ import java.util.function.Consumer;
  * The admin menu, pressed and photographed: every page of both worlds at the normal and the compact scale, the story and
  * "Go to here", the search, the question in red, and what its buttons ask the server for.
  * {@code ./gradlew runClient --init-script tools/admin-preview.init.gradle}; {@code -Ponly=pages,story,...}
- * runs some parts alone (pages, compact, story, tools, offline, moves, powers).
+ * runs some parts alone (pages, compact, story, tools, offline, moves, powers; and jump, never by itself: it takes the player to
+ * every stop of the story, or to {@code -Pjumps=reveal:cut,town,...}, in that order, from a brand new world).
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class AdminPreview {
@@ -127,6 +129,7 @@ public final class AdminPreview {
         if (wants("offline")) offline();
         if (wants("moves")) moves();
         if (wants("powers")) powers();
+        if (wants("jump")) jumps();
         then(PreviewQuiet::quit);
     }
 
@@ -135,6 +138,8 @@ public final class AdminPreview {
         var world = p.getServer().overworld();
         for (int cx = 92; cx <= 95; cx++) for (int cz = -2; cz <= 1; cz++) world.setChunkForced(cx, cz, true);
         p.teleportTo(world, 1500.5, -60, -8.5, 0, 10);
+        // (Out in the open: the superflat has the bunker standing on the ground at its first spawn.)
+        world.setDefaultSpawnPos(new BlockPos(1500, -60, -30), 0);
         world.setDayTime(6000);
         p.setData(ModDataAttachments.POWER_INTRO_HISTORY, PowerIntroHistory.empty().with(ModAbilities.SUPERSPEED_ID));
         p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.SUPERSPEED_ID).unlock(ModAbilities.SUPERSPEED_ID));
@@ -200,7 +205,7 @@ public final class AdminPreview {
         press("Go to here…");
         photo("story-2-go-asks");
         asks("ADMIN_STORY", "asking changes nothing", p -> com.jayptucker.heroesevolved.data.EclipseSavedData.get(p.getServer().overworld()).neverEclipsed());
-        press("Yes: go there");
+        press("Only change the story");
         fresh();
         test("ADMIN_STORY", "the story is at the duel", () -> stands(Side.OLD).equals("duel"));
         photo("story-3-gone");
@@ -236,7 +241,7 @@ public final class AdminPreview {
         test("ADMIN_CAST", "and on it again", () -> ClientAdminState.get().story().cast().stream().allMatch(m -> m.waited()));
         turn(() -> AdminScreen.showLine("navigator"));
         press("Go to here…");
-        press("Yes: go there");
+        press("Only change the story");
         asks("ADMIN_STORY", "Chapter One is aboard the ship", p -> Reborn.at(p.getServer(), Beat.ABOARD));
         fresh();
         test("ADMIN_STORY", "and the page says so", () -> stands(Side.NEW).equals("navigator"));
@@ -248,6 +253,75 @@ public final class AdminPreview {
         pause(4);
         test("ADMIN_SEARCH", "an answer in the other world is gone to", () -> has("Go to here…") && !has("Take off the list"));
         photo("story-10-found");
+    }
+
+    /** Somebody else online, standing by {@code p}. */
+    private static void friend(ServerPlayer p, String name) {
+        var server = p.getServer();
+        var q = new net.neoforged.neoforge.common.util.FakePlayer(p.serverLevel(), new com.mojang.authlib.GameProfile(away(name), name));
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        q.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(server, connection, q,
+                net.minecraft.server.network.CommonListenerCookie.createInitial(q.getGameProfile(), false)) {
+            @Override public boolean hasChannel(net.minecraft.resources.ResourceLocation id) { return true; }
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {}
+        };
+        q.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        q.moveTo(p.getX() + 2, p.getY(), p.getZ(), 0, 0);
+        p.connection.send(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(q)));
+        p.serverLevel().addNewPlayer(q);
+        server.getPlayerList().getPlayers().add(q);
+        GodModeService.set(q, true);
+    }
+
+    /** "Go to here" that takes them there: the first by the menu's own buttons, and then every other. */
+    private static void jumps() {
+        List<String> to = new ArrayList<>();
+        String asked = System.getProperty("heroes.preview.jumps", "all");
+        if (!asked.equals("all")) to.addAll(List.of(asked.split(",")));
+        else {
+            // The end of the old story from a world nobody has played in; then every stop as they come; then back across the worlds.
+            to.add("reveal:cut");
+            for (Side side : Side.values()) for (var line : AdminLayout.lines(side)) for (var stop : line.stops()) {
+                // (Somebody testing a boss dies to it: they are brought back on the way.)
+                if (line.id().equals("seal") && stop.id().equals("two") || line.id().equals("director") && stop.id().equals("three")) to.add("dies");
+                to.add(line.id() + (stop.id().isEmpty() ? "" : ":" + stop.id()));
+            }
+            to.addAll(List.of("duel", "director", "wither:two", "flare:push", "lastday"));
+        }
+        // (Four go to the new world, never one: three stand-ins go everywhere with them.)
+        server(p -> { for (String name : List.of("Ando", "Monica", "Micah")) friend(p, name); });
+        String first = to.getFirst();
+        int colon = first.indexOf(':');
+        var line = AdminLayout.line(colon < 0 ? first : first.substring(0, colon));
+        open(() -> AdminScreen.showLine(line.id()));
+        photo("jump-00-line");
+        press(colon < 0 ? "Go to here…" : line.stop(first.substring(colon + 1)).title() + "…");
+        photo("jump-00-asks");
+        then(() -> click(MC, "Take everyone online"));
+        test("ADMIN_JUMP", "the menu closes to take them there", () -> MC.screen == null);
+        for (int i = 0; i < to.size(); i++) {
+            String at = to.get(i), name = String.format("jump-%02d-%s", i + 1, at.replace(':', '-'));
+            if (at.equals("dies")) {
+                server(p -> { GodModeService.set(p, false); p.hurt(p.damageSources().genericKill(), Float.MAX_VALUE); });
+                pause(30);
+                test("ADMIN_JUMP", "dead, looking at the death screen", () -> MC.screen instanceof net.minecraft.client.gui.screens.DeathScreen);
+                photo(name);
+                continue;
+            }
+            if (i > 0) server(p -> AdminService.handle(p, new AdminActionPayload(AdminActionPayload.Action.STORY_GO, p.getUUID(), at, 3)));
+            pause(5);
+            until(at, () -> !com.jayptucker.heroesevolved.admin.JumpPreviewLink.busy());
+            server(p -> PreviewQuiet.report("ADMIN_JUMP " + (com.jayptucker.heroesevolved.admin.JumpPreviewLink.last().startsWith("There: ") ? "PASS" : "FAIL") + ": " + at + " | "
+                    + com.jayptucker.heroesevolved.admin.JumpPreviewLink.last() + " | " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.around(p)));
+            pause(30);
+            photo(name + "-a");
+            // (It is their second look at it that shows the scene, so nothing may kill them before that.)
+            server(p -> GodModeService.set(p, true));
+            pause(130);
+            photo(name + "-b");
+            if (i > 0 && to.get(i - 1).equals("dies")) test("ADMIN_JUMP", "back from the dead, and in the game", () -> MC.screen == null && MC.player.isAlive());
+        }
     }
 
     /** What the buttons ask the server for, and that their rows show it. */
@@ -547,8 +621,8 @@ public final class AdminPreview {
                 if (++waiting < ticks) return;
             } else if (step instanceof Until until) {
                 if (!until.done().getAsBoolean()) {
-                    if (++waiting < 2400) return;
-                    PreviewQuiet.report("ADMIN_WAIT FAIL: waited two minutes for " + until.what());
+                    if (++waiting < 8400) return;
+                    PreviewQuiet.report("ADMIN_WAIT FAIL: waited seven minutes for " + until.what());
                 }
             } else {
                 try { ((Runnable) step).run(); }

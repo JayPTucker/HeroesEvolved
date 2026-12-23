@@ -58,7 +58,7 @@ public final class Team {
     }
 
     /** Everybody on the server, wherever they are. */
-    private static List<ServerPlayer> everyone(MinecraftServer server) {
+    static List<ServerPlayer> everyone(MinecraftServer server) {
         List<ServerPlayer> out = new ArrayList<>();
         for (var level : server.getAllLevels()) out.addAll(level.players());
         return out;

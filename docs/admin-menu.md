@@ -50,14 +50,48 @@ Click a line to open it. In it are what happens there, the buttons of that part 
   still happens; **Show** still plays one that is off. The switches are together on the Server page too, with their reset.
 - **The kitchen table** is played live and not filmed, so it has **Get past it** instead.
 - **A part of the story that can run** has its start buttons and a gold one that stops it, and says what is happening in it now.
-- **Go to here** moves the story to the start of that line, to test it, on from an earlier line or back from a later one.
-  It first lists everything it will change, and does it only when you say yes. Nothing is changed if it can't be done, and
-  it says why: somebody is in a scene or a fight, nobody online is selected, or the line has nothing to stand at.
-  - In the old world some of the story is the world's (the Last Day, the way back, Peter, Claire, the End) and some is one
-    player's (the Last Day they lived, Sylar's sightings, his drain, the duel). The second is changed for the selected
-    player only.
-  - It never undoes a crossing into the new world, and never gives back an Eclipse that has been.
-  - In Chapter One it moves the whole world's story, and nobody is paid twice for a part they have done.
+- **Go to here** takes you to that point of the story, to play on from there. See [below](#go-to-any-part-of-the-story).
+
+### Go to any part of the story
+
+**Go to here** works from anywhere to anywhere: from a brand new world to Sylar's last cut, or from the new world back to
+the evening before the blast. Under it, **Or start from** has the later parts of the same line: a boss's second and last
+phase, his last cut, the films in between.
+
+It asks first, and the question lists what will happen to the players and what changes in the story. Then choose:
+
+| Button | What it does |
+| --- | --- |
+| **Take (player) there** | The selected player is taken there and it begins |
+| **Take everyone online** | The same, for everyone who is on. Test the new world this way, with four or more |
+| **Only change the story** | The story's record is changed; nobody is moved and nothing starts |
+| **Back** | Nothing |
+
+The menu closes, a line above the hotbar says what is being done, and chat says when you are there, or how far it got and
+why it went no further. Most take a few seconds. Odessa takes a minute or two to build, and so does finding the new
+world's first town. **Stop going there**, at the top of the Story page, stops it on the way.
+
+Whoever is taken there:
+
+- is healed, fed and rested, in Survival. Whatever was running (a scene, a fight, an Eclipse) is called off first;
+- is raised to the Power Level that part needs, if they are under it. They are never lowered;
+- gets a power if they have none: Space-Time and Hiro's sword where the story is about whoever has them and nobody does,
+  one of the new powers in the new world, or one nobody else has. A sleeping one wakes, without its scene;
+- keeps what they carry. Set down in the new world this way there is no fall, so nothing burns; their old power, its
+  Mastery and their ender chest stay behind as always. (**The crossing**'s own **Go to here** is the real fall.)
+
+What it does to the story:
+
+- Going back undoes what has happened since, crossings too: whoever is taken back gets the power, Mastery and ender chest
+  they left behind.
+- Going to the new world in a world whose old story isn't over puts that story at its end, with nobody shown or paid for it.
+- In the new world the story stops waiting for whoever isn't online. If nobody has the powers a part takes, **Let anyone
+  past without the team** is switched on, and stays on; the question says so before.
+- The first Eclipse can't be taken back. Going to that line in a world that has had it begins another one.
+- Some of the old story is the world's (the way back, Peter, Claire, the End) and some is one player's (the Last Day they
+  lived, Sylar's sightings, his drain, the duel). The second changes for whoever goes. **Only change the story** changes it
+  for the selected player.
+- Nobody is paid for a part that was passed over, or twice for one they have done.
 
 ### The old world's story
 

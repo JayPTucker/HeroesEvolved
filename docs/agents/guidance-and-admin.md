@@ -258,8 +258,14 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
     there; `just` does too, with words of its own because the row's are about other buttons (such a place has no way to stop it).
   - **A new cutscene:** `film(Cutscene.X)` on the line of the story it plays at. Show and On / Off draw themselves.
   - **A new step of the story:** a `Line`, and in `AdminStory` its mark (`done` and `now`) and what **Go to here** changes. The
-    question and the deed are **one list of changes** there: what is asked is what is done. It refuses while anything runs, never
-    undoes a crossing and never gives back an Eclipse.
+    question and the deed are **one list of changes** there: what is asked is what is done. Then the way there, below.
+  - **The way there** (`admin/AdminJump`, December 23, 2026: the user's *"I can fast forward or rewind myself to any part of the
+    story to test it out"*): each line has `Stop`s (`begins` and `stop` in `AdminLayout`), and `old` or `fresh` in `AdminJump`
+    has the steps to each. A step is a question asked every half second until it is so (`until`, `comes`, `stand`), with a
+    time after which the jump ends and **says why**. Never wait by a count of ticks for something that can be asked, never
+    write a second copy of a scene: call what the row's own button calls, and put where the new world's scenes begin in
+    `reborn/Stages`. A test fails for a stop with no way of its own. **Every new scene, phase or film of the story gets a
+    stop in the same change.** The record alone (`Only change the story`) refuses while anything runs; a jump calls it off.
   - **A button that can't be undone:** its warning in `AdminLayout.warning`. That alone makes it red and makes it ask.
   - **How a row is stopped:** its name in `AdminLayout.CANCELS`, unless "Cancel event" says it. "" where one of its own buttons does
     the same. The first photographs had "Cancel event" on objectives (it forgets every one) and on fourteen more where it wasn't one.
@@ -452,7 +458,8 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   crossed players. `-Ponly=` runs parts alone: `pages` (every page and place of both worlds, every line of the story open; fails for a
   name with no room), `compact` (the same pages at GUI scale 3), `story` (Go to here, a showing, who has to be there, the search),
   `tools` (start and stop, switches, settings, commands), `offline` ("Away_Hero", found by search, edits waiting, the skill
-  tree's reset) and `powers` (who gets which). It is a list of steps (`open`, `turn`, `press`, `sure` for one that asks, `photo`):
+  tree's reset), `powers` (who gets which) and, only when it is asked for, `jump` (taken to every stop of the story from a brand
+  new world, photographed there twice; `-Pjumps=reveal:cut,town` for some, about 40 minutes for all). It is a list of steps (`open`, `turn`, `press`, `sure` for one that asks, `photo`):
   add yours to the part it belongs to. `AdminScreen.showPlace`, `showLine` and `showPart` open the menu anywhere, for any preview.
   Look at every changed screenshot. Run the whole gameplay suite
   after focused tests pass, and keep [player-guidance.md](../player-guidance.md) current.
