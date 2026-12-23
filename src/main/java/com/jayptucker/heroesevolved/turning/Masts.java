@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.Meridian;
 import com.jayptucker.heroesevolved.outpost.MeridianGuard;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
+import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.structure.Finder;
 import net.minecraft.ChatFormatting;
@@ -17,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -25,16 +27,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The relay stations' masts, turned round to push at the sky rather than listen to it (Guynorman's plan, {@link Neighbour}):
- * any power used at a mast's foot charges its coil by what the use cost, or anyone cranks it by hand, crouching there; and
- * the Bureau hears a mast stop listening, and sends people. Full, it throws a green light at the sky that is there for good
+ * The relay stations' masts, turned round to push at the sky rather than listen to it (Guynorman's plan, {@link Neighbour}).
+ * <b>First its Forge Energy</b> (the user, December 23, 2026): whatever any mod plugs into the {@link MastSocket} at its foot, an
+ * electrokinetic's lightning, or the crank worked into it, crouching there, so a world with no tech mod can do it too. <b>Then
+ * the players' powers:</b> any power used at its foot charges its coil by what the use cost, and nothing else does. The Bureau
+ * hears a mast stop listening, and sends people. Full, it throws a green light at the sky that is there for good
  * ({@code client/effects/setpiece/NoonArt}). {@link #NEEDED} are enough.
  */
 public final class Masts {
     public static final int NEEDED = 3;
-    /** How near its foot a power charges it, the stamina that fills it, and what a second at the crank is worth. */
+    /** How near its foot a power charges it, and the stamina that fills it. */
     static final double REACH = 6;
-    static final float FULL = 400, CRANK = 4;
+    static final float FULL = 400;
+    /** The Forge Energy a second at the crank is worth: over thirteen minutes for one person, a little over three for four. */
+    static final int CRANK = 500;
     /** The guards come when it has been started, and again past half: this many for one player, one more for every other one, from this far off. */
     static final int GUARDS = 2, OUT = 30;
     /** How many regions out a search for one looks. */
@@ -44,8 +50,15 @@ public final class Masts {
 
     private Masts() {}
 
-    /** The foot of the mast at {@code site}, where people stand ({@code tools/generate-outposts.py}, {@code relay}). */
+    /** The foot of the mast at {@code site}: the bottom of its riser, which is its socket ({@code tools/generate-outposts.py}, {@code relay}). */
     public static BlockPos foot(OutpostStructure.Site site) { return site.cell(14, 1, 11); }
+
+    /** The socket at {@code foot}, put in if the station was built before there was one. Null where nothing is loaded. */
+    public static MastSocket.@Nullable Entity socket(ServerLevel level, BlockPos foot) {
+        if (!level.hasChunkAt(foot)) return null;
+        if (!level.getBlockState(foot).is(ModBlocks.MAST_SOCKET.get())) level.setBlock(foot, ModBlocks.MAST_SOCKET.get().defaultBlockState(), Block.UPDATE_ALL);
+        return level.getBlockEntity(foot) instanceof MastSocket.Entity socket ? socket : null;
+    }
 
     /** The nearest relay station whose mast nobody has turned, or null. */
     public static OutpostStructure.@Nullable Site nearest(ServerLevel level, BlockPos near) {
@@ -60,21 +73,42 @@ public final class Masts {
     /** Whether there is anything to charge: Guynorman has worked it out, and it isn't done. */
     private static boolean wanted(MinecraftServer server, TurningData data) { return data.plan && data.masts.size() < NEEDED && !FlareWatch.turned(server); }
 
-    /** The mast {@code p} stands at the foot of, still listening, or null. */
-    private static @Nullable BlockPos at(ServerPlayer p, TurningData data) {
+    /** The socket of the mast {@code p} is at the station of, still listening, or null. */
+    private static MastSocket.@Nullable Entity at(ServerPlayer p, TurningData data) {
         if (!p.level().dimension().equals(NewWorld.WORLD)) return null;
         var site = OutpostStructure.at(p.serverLevel(), p.blockPosition(), OutpostStructure.RELAY);
-        if (site == null) return null;
-        BlockPos foot = foot(site);
-        return data.masts.contains(foot) || !p.blockPosition().closerThan(foot, REACH) ? null : foot;
+        return site == null || data.masts.contains(foot(site)) ? null : socket(p.serverLevel(), foot(site));
     }
+    private static boolean near(ServerPlayer p, MastSocket.@Nullable Entity socket) { return socket != null && p.blockPosition().closerThan(socket.getBlockPos(), REACH); }
 
-    /** {@code p} used a power that cost {@code cost}: at a mast's foot it goes into the coil. */
+    /** {@code p} used a power that cost {@code cost}: at the foot of a mast that has its Forge Energy, it goes into the coil. */
     static void used(ServerPlayer p, int cost) {
         TurningData data = TurningData.get(p.server);
         if (cost <= 0 || !wanted(p.server, data)) return;
-        BlockPos foot = at(p, data);
-        if (foot != null) charge(p.serverLevel(), foot, cost, List.of(p));
+        MastSocket.Entity socket = at(p, data);
+        if (near(p, socket)) used(p, socket, cost);
+    }
+    static void used(ServerPlayer p, MastSocket.Entity socket, int cost) {
+        if (socket.powered()) charge(p.serverLevel(), socket.getBlockPos(), cost, List.of(p));
+        else p.displayClientMessage(socket.status(), true);
+    }
+
+    /** {@code p} crouches at the foot of a mast: a second at the crank, which only makes electricity. */
+    static void crank(ServerPlayer p, MastSocket.Entity socket) {
+        if (!socket.powered()) {
+            socket.energy().receiveEnergy(CRANK, false);
+            p.level().playSound(null, socket.getBlockPos(), SoundEvents.CRAFTER_CRAFT, SoundSource.BLOCKS, .8F, .6F);
+        }
+        p.displayClientMessage(socket.powered() ? socket.status()
+                : Component.translatable("story.heroesevolved.turning.crank", MastSocket.fe(socket.energy().getEnergyStored()), MastSocket.fe(socket.energy().getMaxEnergyStored())), true);
+    }
+
+    /** The mast at {@code foot} has all the Forge Energy it wants ({@link MastSocket}): everyone there hears it, and is told what it wants next. */
+    static void awake(ServerLevel level, BlockPos foot) {
+        level.playSound(null, foot, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 2.5F, .6F);
+        level.playSound(null, foot, SoundEvents.CONDUIT_AMBIENT, SoundSource.BLOCKS, 2, .8F);
+        if (!wanted(level.getServer(), TurningData.get(level.getServer()))) return;
+        for (ServerPlayer p : level.getPlayers(p -> p.blockPosition().closerThan(foot, 40))) p.sendSystemMessage(Component.translatable("story.heroesevolved.turning.awake").withStyle(ChatFormatting.YELLOW));
     }
 
     static void tick(MinecraftServer server) {
@@ -84,13 +118,11 @@ public final class Masts {
         SENT.removeIf(g -> !g.isAlive() || g.isRemoved());
         TurningData data = TurningData.get(server);
         if (!SENT.isEmpty()) hunt(world);
-        if (!wanted(server, data)) return;
+        boolean wanted = wanted(server, data);
         for (ServerPlayer p : world.players()) {
-            if (!p.isCrouching() || p.isSpectator()) continue;
-            BlockPos foot = at(p, data);
-            if (foot == null) continue;
-            charge(world, foot, CRANK, List.of(p));
-            world.playSound(null, foot, SoundEvents.CRAFTER_CRAFT, SoundSource.BLOCKS, .8F, .6F);
+            if (p.isSpectator()) continue;
+            MastSocket.Entity socket = at(p, data);      // (which puts one in where there is none, before it is wanted)
+            if (wanted && p.isCrouching() && near(p, socket)) crank(p, socket);
         }
     }
 
@@ -112,6 +144,7 @@ public final class Masts {
         data.charge.remove(foot);
         data.masts.add(foot);
         data.setDirty();
+        if (level.hasChunkAt(foot) && level.getBlockEntity(foot) instanceof MastSocket.Entity socket) socket.spend();
         level.playSound(null, foot, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 4, .8F);
         level.playSound(null, foot, SoundEvents.CONDUIT_ACTIVATE, SoundSource.BLOCKS, 3, .6F);
         List<ServerPlayer> told = new ArrayList<>();

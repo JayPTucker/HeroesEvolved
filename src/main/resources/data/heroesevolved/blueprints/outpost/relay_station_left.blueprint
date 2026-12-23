@@ -29,75 +29,76 @@ palette:
   X = polished_deepslate_stairs[facing=east,half=top]
   Y = orange_bed[facing=north,part=foot]
   Z = ladder[facing=north]
-  a = iron_bars[east=false,north=false,south=true,west=false]
-  b = chest[facing=north] @loot:relay_findings_left
-  c = cauldron
-  d = loom[facing=west]
-  e = spruce_trapdoor[facing=north,half=bottom,open=true]
-  f = orange_terracotta
-  g = blast_furnace[facing=east]
-  h = campfire[lit=false]
-  i = spruce_trapdoor[facing=south,half=bottom,open=true]
-  j = iron_bars[east=false,north=false,south=false,west=true]
-  k = birch_wall_sign[facing=south] @sign:gate_in
-  l = birch_wall_sign[facing=north] @sign:door
-  m = calcite
-  n = dark_oak_door[facing=south,half=upper,hinge=left,open=true]
-  o = white_concrete
-  p = glass_pane[east=true,north=false,south=false,west=true]
-  q = vine[east=true]
-  r = black_stained_glass_pane[east=true,north=false,south=true,west=false]
-  s = glass_pane[east=false,north=true,south=true,west=true]
-  t = glass_pane[east=false,north=true,south=true,west=false]
-  u = black_stained_glass_pane[east=true,north=true,south=true,west=false]
-  v = note_block[instrument=basedrum]
-  w = air @painting:relay_trace:north
-  x = blast_furnace[facing=west]
-  y = polished_blackstone_pressure_plate
-  z = orange_concrete
-  0 = dark_oak_wall_sign[facing=north] @sign:name
-  1 = dark_oak_trapdoor[facing=east,half=top,open=false]
-  2 = birch_wall_sign[facing=north] @sign:order
-  3 = polished_deepslate_slab[type=bottom]
-  4 = chain
-  5 = deepslate_tile_stairs[facing=south,half=top,shape=outer_left]
-  6 = deepslate_tile_stairs[facing=south,half=top]
-  7 = deepslate_tile_stairs[facing=south,half=top,shape=outer_right]
-  8 = deepslate_tile_stairs[facing=east,half=top]
-  9 = deepslate_tiles
-  ! = deepslate_tile_stairs[facing=west,half=top]
-  $ = andesite_wall[east=low,north=none,south=none,up=true,west=low]
-  % = andesite_wall[east=none,north=low,south=low,up=true,west=none]
-  & = deepslate_tile_stairs[facing=north,half=top,shape=outer_right]
-  * = deepslate_tile_stairs[facing=north,half=top]
-  + = deepslate_tile_stairs[facing=north,half=top,shape=outer_left]
-  = = polished_blackstone_wall[east=none,north=none,south=none,up=true,west=none]
-  ? = deepslate_tile_slab[type=bottom]
-  ^ = chain[axis=x]
-  ~ = smooth_stone_slab[type=bottom]
-  < = iron_bars[east=true,north=false,south=false,west=false]
-  > = lightning_rod[facing=up]
-  / = flower_pot
-  | = polished_deepslate_stairs[facing=west,half=top]
-  ; = smooth_stone_slab[type=top]
-  , = iron_bars[east=true,north=false,south=true,west=false]
-  { = iron_bars[east=false,north=false,south=true,west=true]
-  } = iron_bars[east=false,north=true,south=false,west=true]
-  ( = iron_bars[east=true,north=true,south=false,west=false]
-  ) = iron_bars[east=true,north=true,south=true,west=false]
-  - = iron_bars[east=false,north=true,south=true,west=true]
-  α = iron_bars[east=true,north=true,south=false,west=true]
-  β = dark_oak_stairs[facing=south]
-  γ = barrel[facing=up] @loot:relay_deck
-  δ = andesite_wall[east=low,north=low,south=low,up=true,west=none]
-  ε = andesite_wall[east=none,north=low,south=low,up=true,west=low]
-  ζ = andesite_wall[east=low,north=low,south=low,up=true,west=low]
-  η = end_rod[facing=south]
-  θ = end_rod[facing=west]
-  ι = andesite_wall[east=low,north=low,south=none,up=true,west=low]
-  κ = end_rod[facing=east]
-  λ = polished_deepslate_slab[type=top]
-  μ = black_concrete
+  a = heroesevolved:mast_socket
+  b = iron_bars[east=false,north=false,south=true,west=false]
+  c = chest[facing=north] @loot:relay_findings_left
+  d = cauldron
+  e = loom[facing=west]
+  f = spruce_trapdoor[facing=north,half=bottom,open=true]
+  g = orange_terracotta
+  h = blast_furnace[facing=east]
+  i = campfire[lit=false]
+  j = spruce_trapdoor[facing=south,half=bottom,open=true]
+  k = iron_bars[east=false,north=false,south=false,west=true]
+  l = birch_wall_sign[facing=south] @sign:gate_in
+  m = birch_wall_sign[facing=north] @sign:door
+  n = calcite
+  o = dark_oak_door[facing=south,half=upper,hinge=left,open=true]
+  p = white_concrete
+  q = glass_pane[east=true,north=false,south=false,west=true]
+  r = vine[east=true]
+  s = black_stained_glass_pane[east=true,north=false,south=true,west=false]
+  t = glass_pane[east=false,north=true,south=true,west=true]
+  u = glass_pane[east=false,north=true,south=true,west=false]
+  v = black_stained_glass_pane[east=true,north=true,south=true,west=false]
+  w = note_block[instrument=basedrum]
+  x = air @painting:relay_trace:north
+  y = blast_furnace[facing=west]
+  z = polished_blackstone_pressure_plate
+  0 = orange_concrete
+  1 = dark_oak_wall_sign[facing=north] @sign:name
+  2 = dark_oak_trapdoor[facing=east,half=top,open=false]
+  3 = birch_wall_sign[facing=north] @sign:order
+  4 = polished_deepslate_slab[type=bottom]
+  5 = chain
+  6 = deepslate_tile_stairs[facing=south,half=top,shape=outer_left]
+  7 = deepslate_tile_stairs[facing=south,half=top]
+  8 = deepslate_tile_stairs[facing=south,half=top,shape=outer_right]
+  9 = deepslate_tile_stairs[facing=east,half=top]
+  ! = deepslate_tiles
+  $ = deepslate_tile_stairs[facing=west,half=top]
+  % = andesite_wall[east=low,north=none,south=none,up=true,west=low]
+  & = andesite_wall[east=none,north=low,south=low,up=true,west=none]
+  * = deepslate_tile_stairs[facing=north,half=top,shape=outer_right]
+  + = deepslate_tile_stairs[facing=north,half=top]
+  = = deepslate_tile_stairs[facing=north,half=top,shape=outer_left]
+  ? = polished_blackstone_wall[east=none,north=none,south=none,up=true,west=none]
+  ^ = deepslate_tile_slab[type=bottom]
+  ~ = chain[axis=x]
+  < = smooth_stone_slab[type=bottom]
+  > = iron_bars[east=true,north=false,south=false,west=false]
+  / = lightning_rod[facing=up]
+  | = flower_pot
+  ; = polished_deepslate_stairs[facing=west,half=top]
+  , = smooth_stone_slab[type=top]
+  { = iron_bars[east=true,north=false,south=true,west=false]
+  } = iron_bars[east=false,north=false,south=true,west=true]
+  ( = iron_bars[east=false,north=true,south=false,west=true]
+  ) = iron_bars[east=true,north=true,south=false,west=false]
+  - = iron_bars[east=true,north=true,south=true,west=false]
+  α = iron_bars[east=false,north=true,south=true,west=true]
+  β = iron_bars[east=true,north=true,south=false,west=true]
+  γ = dark_oak_stairs[facing=south]
+  δ = barrel[facing=up] @loot:relay_deck
+  ε = andesite_wall[east=low,north=low,south=low,up=true,west=none]
+  ζ = andesite_wall[east=none,north=low,south=low,up=true,west=low]
+  η = andesite_wall[east=low,north=low,south=low,up=true,west=low]
+  θ = end_rod[facing=south]
+  ι = end_rod[facing=west]
+  κ = andesite_wall[east=low,north=low,south=none,up=true,west=low]
+  λ = end_rod[facing=east]
+  μ = polished_deepslate_slab[type=top]
+  ν = black_concrete
 signs:
   gate_in black = CLOSE AND LOCK|BEHIND YOU
   order black = SAY NOTHING.|ALL FINDINGS|TO NOONDAY.
@@ -139,59 +140,59 @@ I__ANONNNNA________P_
 G__NQ..R.SN________PG
 I_TNU..VWEN_A___A__PM
 I_XNYVV..SN___Z______
-I__N.VVVVEN___A_____a
-G_TNb.cVVdN_______K_G
+I__N.VVVVEN___a_____b
+G_TNc.dVVeN_______K_G
 I__ANNNNNNAKA___A___I
 I_____T_________K___I
-I___eee___f_K_______I
-G___SSSg__._________G
-I___SSSg__f__hV__T__I
-I___iii_____________I
+I___fff___g_K_______I
+G___SSSh__._________G
+I___SSSh__g__iV__T__I
+I___jjj_____________I
 I___________________I
-GHHHGHHHGHHHGHj_GHHHG
+GHHHGHHHGHHHGHk_GHHHG
 
 layer 2:
 GHHA__AHGHHHGHHHGHHHG
-I__k__J_____________I
+I__l__J_____________I
 I___________________I
 I___________________I
 G___________________G
 I___________________M
-I_____l______________
-I__AmnoppoA__________
-G_qo......o_________G
-I__o.....rs_o___o____
-I__t.....us___Z______
-I__o.....vs___A_____a
-G__o...w.xo_________G
-I__AooooooA_o___o___I
+I_____m______________
+I__AnopqqpA__________
+G_rp......p_________G
+I__p.....st_p___p____
+I__u.....vt___Z______
+I__p.....wt___A_____b
+G__p...x.yp_________G
+I__AppppppA_p___p___I
 I___________________I
-I_________y_________I
+I_________z_________I
 G___SSS_____________G
-I___SSS___y_________I
+I___SSS___z_________I
 I___________________I
 I___________________I
 GHHHGHHHGHHHG___GHHHG
 
 layer 3:
-___z__z______________
+___0__0______________
 _____________________
 _____________________
 _____________________
 _____________________
 _____________________
-_______0_____________
-___AmAoppoA__________
-__qo......o__________
-__qo1.....t_o___o____
-___t1.....t___Z______
-___o......t___A______
-__qo2.....o__________
-___AooooooA_o___o____
+_______1_____________
+___AnApqqpA__________
+__rp......p__________
+__rp2.....u_p___p____
+___u2.....u___Z______
+___p......u___A______
+__rp3.....p__________
+___AppppppA_p___p____
 _____________________
 _____________________
-____333______________
-____A33______________
+____444______________
+____A44______________
 _____________________
 _____________________
 _____________________
@@ -204,13 +205,13 @@ _____________________
 _____________________
 _____________________
 _____________________
-___AzzzzzzA__________
-__qo......o__________
-__qo......o_z___z____
-___o..4...o___Z______
-___o......o___A______
-__qo......o__________
-___AooooooA_z___z____
+___A000000A__________
+__rp......p__________
+__rp......p_0___0____
+___p..5...p___Z______
+___p......p___A______
+__rp......p__________
+___AppppppA_0___0____
 _____________________
 _____________________
 _____________________
@@ -226,18 +227,18 @@ _____________________
 _____________________
 _____________________
 _____________________
-__5666666667_________
-__899999999!_________
-__899999999!_________
-__899999999!z$$$z____
-__899999999!%_Z_%____
-__899999999!%_A_%____
-__899999999!%___%____
-__899999999!z$$$z____
-__&********+_________
+__6777777778_________
+__9!!!!!!!!$_________
+__9!!!!!!!!$_________
+__9!!!!!!!!$0%%%0____
+__9!!!!!!!!$&_Z_&____
+__9!!!!!!!!$&_A_&____
+__9!!!!!!!!$&___&____
+__9!!!!!!!!$0%%%0____
+__*++++++++=_________
 _____________________
 _____________________
-____=________________
+____?________________
 _____________________
 _____________________
 _____________________
@@ -250,13 +251,13 @@ _____________________
 _____________________
 _____________________
 _____________________
-___????????__________
-___????????__________
-___??N?????_zHHHz____
-___????????_I_Z_I____
-___?????A?A^A_A_I____
-___?A??????_I___I____
-___????????_zHHHz____
+___^^^^^^^^__________
+___^^^^^^^^__________
+___^^N^^^^^_0HHH0____
+___^^^^^^^^_I_Z_I____
+___^^^^^A^A~A_A_I____
+___^A^^^^^^_I___I____
+___^^^^^^^^_0HHH0____
 _____________________
 _____________________
 _____________________
@@ -275,11 +276,11 @@ _____________________
 _____________________
 _____________________
 _____________________
-_____~______zj_<z____
+_____<______0k_>0____
 ____________M_Z_M____
-________>_____A______
-____G_______a___a____
-____________zj_<z____
+________/_____A______
+____G_______b___b____
+____________0k_>0____
 _____________________
 _____________________
 _____________________
@@ -298,11 +299,11 @@ _____________________
 _____________________
 _____________________
 _____________________
-____________o___o____
+____________p___p____
 ______________Z______
 ______________A______
-____/________________
-____________o___o____
+____|________________
+____________p___p____
 _____________________
 _____________________
 _____________________
@@ -321,11 +322,11 @@ _____________________
 _____________________
 _____________________
 _____________________
-____________o$$$o____
-____________%_Z_%____
-____________%_A_%____
-____________%___%____
-____________o$$$o____
+____________p%%%p____
+____________&_Z_&____
+____________&_A_&____
+____________&___&____
+____________p%%%p____
 _____________________
 _____________________
 _____________________
@@ -344,11 +345,11 @@ _____________________
 _____________________
 _____________________
 _____________________
-____________oHHHo____
+____________pHHHp____
 ____________I_Z_I____
 ____________I_A_I____
 ____________I___I____
-____________oHHHo____
+____________pHHHp____
 _____________________
 _____________________
 _____________________
@@ -367,11 +368,11 @@ _____________________
 _____________________
 _____________________
 _____________________
-____________oj_<o____
+____________pk_>p____
 ____________M_Z_M____
 ______________A______
-____________a___a____
-____________oj_<o____
+____________b___b____
+____________pk_>p____
 _____________________
 _____________________
 _____________________
@@ -390,11 +391,11 @@ _____________________
 _____________________
 _____________________
 _____________________
-___________Xz___z|___
+___________X0___0;___
 ______________Z______
 ______________A______
 _____________________
-___________Xz___z|___
+___________X0___0;___
 _____________________
 _____________________
 _____________________
@@ -412,13 +413,13 @@ _____________________
 _____________________
 _____________________
 _____________________
-____________;;;;;____
-___________;EEEEE;___
-___________;EEZEE;___
-___________;EEAEE;___
-___________;EEEEE;___
-___________;EEEEE;___
-____________;;;;;____
+____________,,,,,____
+___________,EEEEE,___
+___________,EEZEE,___
+___________,EEAEE,___
+___________,EEEEE,___
+___________,EEEEE,___
+____________,,,,,____
 _____________________
 _____________________
 _____________________
@@ -435,13 +436,13 @@ _____________________
 _____________________
 _____________________
 _____________________
-____________,HHH{____
-___________,}___({___
-___________I_zZz_M___
-___________I_)A-_____
-___________I_zαz_____
-___________Mβ___γj___
-____________<HHH}____
+____________{HHH}____
+___________{(___)}___
+___________I_0Z0_M___
+___________I_-Aα_____
+___________I_0β0_____
+___________Mγ___δk___
+____________>HHH(____
 _____________________
 _____________________
 _____________________
@@ -460,9 +461,9 @@ _____________________
 _____________________
 _____________________
 _____________________
-_____________zZz_____
-_____________)A-_____
-_____________zαz_____
+_____________0Z0_____
+_____________-Aα_____
+_____________0β0_____
 _____________________
 _____________________
 _____________________
@@ -483,13 +484,13 @@ _____________________
 _____________________
 _____________________
 _____________________
-_____________oZo_____
+_____________pZp_____
 ______________A______
-_____________o_o_____
+_____________p_p_____
 _____________________
 ______________N______
-_____________NoN_____
-_____________o_o_____
+_____________NpN_____
+_____________p_p_____
 _____________________
 _____________________
 _____________________
@@ -506,12 +507,12 @@ _____________________
 _____________________
 _____________________
 _____________________
-_________oN__oZo_____
-_________oN__δAε_____
-_________oN__oζo_____
+_________pN__pZp_____
+_________pN__εAζ_____
+_________pN__pηp_____
 ______________A______
-_____________NoN_____
-_____________oηo_____
+_____________NpN_____
+_____________pθp_____
 _____________________
 _____________________
 _____________________
@@ -528,14 +529,14 @@ _____________________
 _____________________
 _____________________
 _____________________
-_________oN__________
-__________oN_oZo_____
-__________oN_)A-_____
-__________oN_oαo_____
-_________oN__________
+_________pN__________
+__________pN_pZp_____
+__________pN_-Aα_____
+__________pN_pβp_____
+_________pN__________
 ______________N______
-_____________NoN_____
-_____________o_o_____
+_____________NpN_____
+_____________p_p_____
 _____________________
 _____________________
 _____________________
@@ -550,13 +551,13 @@ _____________________
 _____________________
 _____________________
 _____________________
-_________oN__________
-__________oN_________
-___________o_oZo_____
-___________o_)A-_____
-___________o_oαo_____
-__________oN_________
-_________oN__________
+_________pN__________
+__________pN_________
+___________p_pZp_____
+___________p_-Aα_____
+___________p_pβp_____
+__________pN_________
+_________pN__________
 _____________________
 _____________________
 _____________________
@@ -573,13 +574,13 @@ _____________________
 _____________________
 _____________________
 _____________________
-_________oN__________
-__________oN_________
-___________o_zZz_____
-_________θθoAAA______
-___________o_z_z_____
-__________oN_________
-_________oN__________
+_________pN__________
+__________pN_________
+___________p_0Z0_____
+_________ιιpAAA______
+___________p_0_0_____
+__________pN_________
+_________pN__________
 _____________________
 _____________________
 _____________________
@@ -596,13 +597,13 @@ _____________________
 _____________________
 _____________________
 _____________________
-_________oN__________
-__________oN_________
-___________o_zZz_____
-___________o_δAε_____
-___________o_zιz_____
-__________oN_________
-_________oN__________
+_________pN__________
+__________pN_________
+___________p_0Z0_____
+___________p_εAζ_____
+___________p_0κ0_____
+__________pN_________
+_________pN__________
 _____________________
 _____________________
 _____________________
@@ -620,11 +621,11 @@ _____________________
 _____________________
 _____________________
 _____________________
-_________oN__________
-__________oN_zZz_____
-__________oN_)A-_____
-__________oN_zαz_____
-_________oN__________
+_________pN__________
+__________pN_0Z0_____
+__________pN_-Aα_____
+__________pN_0β0_____
+_________pN__________
 _____________________
 _____________________
 _____________________
@@ -644,9 +645,9 @@ _____________________
 _____________________
 _____________________
 _____________________
-_________oN__zZz__No_
-_________oN__)A-_No__
-_________oN__zαz__No_
+_________pN__0Z0__Np_
+_________pN__-Aα_Np__
+_________pN__0β0__Np_
 _____________________
 _____________________
 _____________________
@@ -667,9 +668,9 @@ _____________________
 _____________________
 _____________________
 _____________________
-_____________oZo_No__
-______________AAAoκ__
-_____________o_o_No__
+_____________pZp_Np__
+______________AAApλ__
+_____________p_p_Np__
 _____________________
 _____________________
 _____________________
@@ -690,9 +691,9 @@ _____________________
 _____________________
 _____________________
 _____________________
-_____________oZo__No_
-_____________δAε_No__
-_____________oιo__No_
+_____________pZp__Np_
+_____________εAζ_Np__
+_____________pκp__Np_
 _____________________
 _____________________
 _____________________
@@ -713,9 +714,9 @@ _____________________
 _____________________
 _____________________
 _____________________
-_____________oZo_____
-_____________)A-_____
-_____________oαo_____
+_____________pZp_____
+_____________-Aα_____
+_____________pβp_____
 _____________________
 _____________________
 _____________________
@@ -736,9 +737,9 @@ _____________________
 _____________________
 _____________________
 _____________________
-_____________λZλ_____
-_____________λAλ_____
-_____________λλλ_____
+_____________μZμ_____
+_____________μAμ_____
+_____________μμμ_____
 _____________________
 _____________________
 _____________________
@@ -760,7 +761,7 @@ _____________________
 _____________________
 _____________________
 _____________________
-______________z______
+______________0______
 _____________________
 _____________________
 _____________________
@@ -783,7 +784,7 @@ _____________________
 _____________________
 _____________________
 _____________________
-______________o______
+______________p______
 _____________________
 _____________________
 _____________________
@@ -806,7 +807,7 @@ _____________________
 _____________________
 _____________________
 _____________________
-______________μ______
+______________ν______
 _____________________
 _____________________
 _____________________
@@ -852,7 +853,7 @@ _____________________
 _____________________
 _____________________
 _____________________
-______________>______
+______________/______
 _____________________
 _____________________
 _____________________

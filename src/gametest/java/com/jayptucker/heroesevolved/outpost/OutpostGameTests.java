@@ -133,6 +133,12 @@ public final class OutpostGameTests {
                 BlockPos p = StructureTemplate.transform(cell.offset(), Mirror.NONE, piece.getRotation(), BlockPos.ZERO).offset(piece.getPosition());
                 if (!level.getBlockState(p).is(cell.state().getBlock()) && !(cell.state().isAir() && level.isEmptyBlock(p))) wrong.add(cell.offset().toShortString() + " is " + level.getBlockState(p) + ", drawn as " + cell.state());
             }
+            // Its mast can be plugged in: the socket is where the story looks for it, with three sides open to a cable.
+            BlockPos foot = com.jayptucker.heroesevolved.turning.Masts.foot(OutpostStructure.site(start));
+            long open = net.minecraft.core.Direction.Plane.HORIZONTAL.stream().filter(d -> level.isEmptyBlock(foot.relative(d))).count();
+            h.assertTrue(level.getBlockState(foot).is(com.jayptucker.heroesevolved.registry.ModBlocks.MAST_SOCKET.get()) && open == 3
+                    && level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, foot, null) != null,
+                    name + " turned " + piece.getRotation() + ": the foot of its mast is " + level.getBlockState(foot) + ", open on " + open + " sides");
             h.assertTrue(wrong.isEmpty(), name + " turned " + piece.getRotation() + ": " + wrong.size() + " cells not as drawn: " + wrong.stream().limit(4).toList());
         }
         h.assertTrue(turns.size() == 4, "Seen all four ways: " + turns);

@@ -37,8 +37,23 @@ black hole nor the fall ever takes it from you.
 
 The relay stations listen to the sun. Turned round, three of them can push.
 
-- At a mast's foot, **use any power**: what it cost you goes into the coil. Or **crouch** there and crank it by hand,
-  which is slow. The coil's share shows over your hotbar.
+**First it needs Forge Energy** (FE, or RF: the same thing). At the mast's foot is a **socket**, a dark plate with an orange
+edge and a gauge. It wants **400,000 FE**, takes it from any side, and gives none back.
+
+| How | What it takes |
+| --- | --- |
+| Any mod's **cable or generator** against the socket | Eight minutes at 40 FE a tick |
+| A **battery**: put the block against it, or hold a charged one and use it on the socket | A moment |
+| **Electrokinesis's lightning** ([machines.md](machines.md#lightning-charges-machines)) | 40 seconds of Live Current, or ten Thunderstrikes |
+| **Crouch at the foot** and crank it by hand: no other mod needed | Over thirteen minutes alone, a little over three for four of you |
+
+Amber light winds up round the mast as it fills, and the lamp on top beats when it is full. Use the socket with an empty hand to
+read it.
+
+**Then it needs you.**
+
+- At its foot, **use any power**: what it cost you goes into the coil, and green light takes the amber's place. Nothing else
+  fills it. The coil's share shows over your hotbar.
 - **The Bureau notices.** Guards come over the hill when you start and again at half.
 - A turned mast throws a ribbon of green light into the sky, day and night. You can see it from far off.
 
@@ -115,7 +130,7 @@ Nothing you own is touched: not a chest, not a house of yours, not a shop you've
 
 ## For server owners
 
-The console's **Turning the flare** row, or `/heroesevolved turning`: `status`, `goto` (Guynorman), `plan`, `mast`,
+The console's **Turning the flare** row, or `/heroesevolved turning`: `status`, `goto` (Guynorman), `plan`, `power` (the nearest mast has its Forge Energy), `mast`,
 `masts`, `start` (to the ring, by day, dome up), `push` (past the Director), `next` (his next phase, his end, the rings
 full), `cast <move>`, `stop`, `reset`. The countdown is in the row above it. With `mobGriefing` off, shops only shut:
 nobody breaks their windows.

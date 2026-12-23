@@ -437,6 +437,8 @@ public final class HeavyweightGameTests {
         NewHero hero = hero(h, 10, "domino", "empty_your_pockets");
         Pillager foe = hero.foe(0, 2, true), second = hero.foe(0, 6, false), third = hero.foe(0, 8.4, true);
         foe.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CROSSBOW));
+        // (It can be thrown, and doesn't stroll off the line to the third one before it is.)
+        second.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
         hero.check(() -> { hero.look(Casts.centre(foe)); tap(hero, HOLD); });
         hero.after(14, () -> { hero.ready(); hero.look(Casts.centre(second)); tap(hero, HURL); });
         hero.finish(70, () -> {
