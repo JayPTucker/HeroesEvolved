@@ -332,7 +332,8 @@ public final class Cutscenes {
         if (event.getEntity() instanceof ServerPlayer p && p.getData(ModDataAttachments.CUTSCENE_VISIT).pending()) bringHome(p);
     }
 
-    @SubscribeEvent
+    /** Highest: whoever is being shown one goes home to their own world (docs/agents/servers.md, "The server is stopping"). */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void stopping(ServerStoppingEvent event) {
         for (Show show : List.copyOf(SHOWS.values())) if (show.player.getServer() == event.getServer()) over(show, true);
         SHOWS.clear();

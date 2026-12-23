@@ -88,7 +88,12 @@ public final class TelepathyEvents {
         }
     }
 
-    @SubscribeEvent public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+    /**
+     * Highest: a possessed player's held keys are let go, and a Rewind let go can cross worlds (docs/agents/servers.md,
+     * "The server is stopping").
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
         com.jayptucker.heroesevolved.telepathy.PossessionService.clear();
         com.jayptucker.heroesevolved.telepathy.IllusionService.clear();
     }
