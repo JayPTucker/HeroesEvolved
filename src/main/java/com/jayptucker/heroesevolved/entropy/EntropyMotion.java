@@ -440,7 +440,10 @@ public final class EntropyMotion {
             .to(AWAKENED, BodyPose.torso(34, -28, -11).hips(-.6, -2.2).stand(3.4, -5.2, 3.2, 5.4).head(32, .7), Ease.DRIVE)
             .hold(AWAKENED + 8)
             .to(AWAKENED + 16, BodyPose.torso(6, -6, -2).hips(0, -.6).stand(1.8, -4, 1.8, 4).head(-4, .1), Ease.SMOOTH)
-            .to(AWAKENED + 30, BodyPose.torso(10, 0, 0).stand(1.2, -3, 1.2, 3).head(26, .5), Ease.SMOOTH);
+            // They look at what they did it with; and then they try to get it off.
+            .to(AWAKENED + 24, BodyPose.torso(12, 4, 0).stand(1.4, -3.4, 1.4, 3.4).head(30, .5), Ease.SMOOTH)
+            .hold(AWAKENED + 42)
+            .to(AWAKENED + EntropyWakes.RELEASES, BodyPose.torso(8, 0, 0).stand(1.2, -3, 1.2, 3).head(20, .4), Ease.SMOOTH);
 
     /** The body for one of these gestures at an age in ticks. */
     public static BodyPose body(ArmPose pose, float age) {
@@ -501,7 +504,7 @@ public final class EntropyMotion {
             case ENT_GREY -> GREY.at(age);
             case ENT_KNEES -> KNEES.at(age).sway(Beats.wave(age, 16, 2) * Beats.settled(age, 10), 0, 0, 0, 0);
             case ENT_STATUE -> STATUE;
-            case ENT_AWAKEN -> AWAKEN.at(age).sway(age > 6 && age < AWAKENED ? Beats.wave(age, 3.1F, .3 + .9 * Beats.between(age, 6, AWAKENED)) : 0, 0, 0, 0, 0);
+            case ENT_AWAKEN -> AWAKEN.at(age).sway(age > 6 && age < AWAKENED ? Beats.wave(age, 3.1F, .3 + .9 * Beats.between(age, 6, AWAKENED)) : age > AWAKENED + 23 && age < AWAKENED + 43 ? Beats.wave(age, 5, 1.6) : 0, 0, 0, 0, 0);
             default -> BodyPose.NONE;
         };
     }

@@ -196,32 +196,4 @@ public final class RedshiftService {
         FLAGS.clear();
         IMAGES.clear();
     }
-
-    /** They flinched. They're forty blocks off, looking back at themselves as the blow goes through; then their light catches up. */
-    public static void awaken(ServerPlayer p) {
-        IMAGES.fill(p);
-        Vec3 away = StyleHits.level(p).scale(-1);
-        Paths.Path best = null;
-        for (int i = 0; i < 8; i++) {
-            Paths.Path path = Paths.walk(p, java.util.List.of(p.position().add(away.yRot((i % 2 * 2 - 1) * (i + 1) / 2 * .45F).scale(40))), false, .7);
-            if (best == null || path.length() > best.length() + 3) best = path;
-            if (best.length() > 32) break;
-        }
-        Casts.start(new Flinch(p, best));
-    }
-    private static final class Flinch extends Pass {
-        Flinch(ServerPlayer p, Paths.Path path) {
-            super(p);
-            if (path.length() < 1) path = Paths.walk(p, java.util.List.of(p.position().add(0, .01, 0)), true, .7);
-            run(path, 3.4, false);
-            pose(p, ArmPose.RS_LATE, 12);
-            sound(p, p.position(), RedshiftSounds.PASS, 1.2F, .8F);
-        }
-        @Override protected boolean arrived() {
-            DeadStop.still(p);
-            Road road = Run.road(p);
-            if (road != null) Arrival.start(p, Arrival.Kind.STOP, 1.4, 26, null);
-            return false;
-        }
-    }
 }

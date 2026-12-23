@@ -47,7 +47,7 @@ final class ShadeBeneath {
 
     static void clear() { CELLS.clear(); }
 
-    private static boolean first() { return Minecraft.getInstance().options.getCameraType().isFirstPerson(); }
+    private static boolean first() { return ClientShade.eyes(); }
     private static Direction face(LocalPlayer self) { Under.State s = Under.of(self); return s == null ? Direction.UP : s.face; }
     private static Vec3 spot(LocalPlayer self, float p) {
         Vec3 at = self.getPosition(p);

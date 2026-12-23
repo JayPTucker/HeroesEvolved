@@ -171,11 +171,6 @@ public final class HeavyweightService {
     }
 
     /** Something far too big was coming down on them, and they put their hands up: it lands round them, not on them. */
-    public static void awaken(ServerPlayer p) {
-        Weights.WEIGHTS.refresh(p);
-        dent(p, p.position(), 5, 4);
-        for (LivingEntity t : foes(p, p.position(), 6)) Casts.move(t, t.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(1.1).add(0, .45, 0));
-    }
 
     public static void forget(ServerPlayer p) {
         Load.forget(p);

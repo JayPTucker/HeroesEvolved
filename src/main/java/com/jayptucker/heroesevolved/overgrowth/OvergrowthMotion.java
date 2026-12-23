@@ -16,7 +16,7 @@ import com.jayptucker.heroesevolved.motion.BodyPose;
  */
 public final class OvergrowthMotion {
     /** The awakening's charge: one shoot comes up between the fingers; here the whole crater goes green. */
-    public static final int AWAKENED = 24;
+    public static final int AWAKENED = 38;
     /** The sow: the hand has opened by here. */
     public static final float SOWN = 2, SOW_REST = 11;
     /** The reach: as far out as it goes, closed on what it took, hauled in. */
@@ -338,6 +338,7 @@ public final class OvergrowthMotion {
     private static final Beats AWAKEN = Beats
             .from(BodyPose.torso(40, 12, 8).stand(3, -6, 3.4, 6).head(20, .3))
             .to(8, BodyPose.torso(48, 16, 12).hips(.4, -.4).stand(3.2, -6.6, 3.6, 6.6).head(24, .3), Ease.SMOOTH)
+            .to(OvergrowthWakes.SHOOTS + 9, BodyPose.torso(36, 12, 8).hips(.4, -.4).stand(3.2, -6.4, 3.6, 6.4).head(14, .3), Ease.SMOOTH)
             .to(AWAKENED - 3, BodyPose.torso(42, 14, 10).hips(.4, -.4).stand(3.2, -6.4, 3.6, 6.4).head(20, .3), Ease.SMOOTH)
             .to(AWAKENED + 3, BodyPose.torso(-24, 0, 0).hips(0, .8).lift(1.4).stand(3, -3.4, 3, 3.4).head(-18, 0), Ease.DRIVE)
             .to(AWAKENED + 12, BodyPose.torso(-15, 0, 0).stand(3, -3.4, 3, 3.4).head(-14, 0), Ease.SMOOTH)

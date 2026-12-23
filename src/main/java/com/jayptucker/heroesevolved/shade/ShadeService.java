@@ -223,13 +223,6 @@ public final class ShadeService {
     public static boolean aloft(ServerPlayer p) { return Under.is(p) || flagged(p, GLIDING); }
 
     /** The first time: a hole in the shape of themselves, and the attackers' own shadows round their ankles. */
-    public static void awaken(ServerPlayer p) {
-        Umbra.UMBRA.fill(p);
-        show(p, Piece.SHADE_HOLE, p.position(), p.position().add(0, 1, 0), 1.6, p);
-        int n = 0;
-        for (LivingEntity t : StyleHits.foes(p, p.position(), 9)) if (n++ < 6) StayPut.hold(p, t, 80, null);
-        sound(p, p.position(), SoundEvents.WARDEN_DIG, .8F, 1.4F);
-    }
 
     public static void forget(ServerPlayer p) {
         Under.forget(p);

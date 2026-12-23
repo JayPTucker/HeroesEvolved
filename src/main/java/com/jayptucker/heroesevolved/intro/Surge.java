@@ -39,8 +39,7 @@ public final class Surge {
             "phasing", "invisibility", "telekinesis", "aurora", "sunborn", "worldwalking", "redshift",
             "heavyweight",
             "shade",
-            "overgrowth",
-            "entropy");
+            "overgrowth");
     /** The kit moves each other power throws, in order, one at each attacker in turn. */
     private static final Map<String, List<AbilitySlot>> KITS = Map.of(
             "sonic_resonance", List.of(AbilitySlot.PRIMARY, AbilitySlot.PRIMARY, AbilitySlot.PRIMARY, AbilitySlot.PRIMARY),

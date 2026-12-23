@@ -32,7 +32,7 @@ public final class OvergrowthPreviewLink {
     public static void wooden(ServerPlayer p) { Wild.wood(p); }
     public static void seasons(ServerPlayer p) { FourSeasons.activate(p, 1); }
     public static void walks(ServerPlayer p) { WoodWalks.activate(p, 1); }
-    public static void awaken(ServerPlayer p) { OvergrowthService.awaken(p); }
+    public static void awaken(ServerPlayer p) { OvergrowthService.greens(p, p.position()); }
     public static void drift(ServerPlayer p, boolean on) { Runner.drift(p, on); }
     public static String said(ServerPlayer p) {
         StringBuilder out = new StringBuilder("bark " + BARK.of(p) + " mode " + (BARK.surging(p) ? "wild" : "calm") + " plants");

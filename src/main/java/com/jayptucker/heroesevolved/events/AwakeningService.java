@@ -298,7 +298,8 @@ public final class AwakeningService {
      * Whether this power can answer for this ward right now. Flight only wakes under open sky, and can
      * only carry off someone who is out under it too; Hydrokinesis only with water near (December 2026);
      * Radiation and Shapeshifting only for their owner's own danger; Worldwalking the same, and only with somebody
-     * near for the shards to go through and ground to stand on ({@code Waking.can}). Every other power answers anywhere.
+     * near for the shards to go through and ground to stand on ({@code Waking.can}). The new world's powers say for themselves
+     * ({@code AwakeningScene.can}). Every other power answers anywhere.
      */
     public static boolean answers(ServerPlayer owner, LivingEntity ward, String power) {
         if (ward != owner && Danger.soloOnly(power)) {
@@ -313,8 +314,8 @@ public final class AwakeningService {
         if ("worldwalking".equals(power)) {
             return com.jayptucker.heroesevolved.worldwalking.Waking.can(owner);
         }
-
-        return true;
+        com.jayptucker.heroesevolved.intro.AwakeningScene scene = com.jayptucker.heroesevolved.intro.AwakeningScenes.of(power);
+        return scene == null || scene.can(owner, ward);
     }
 
     /**
@@ -590,6 +591,10 @@ public final class AwakeningService {
     private static void hint(ServerPlayer player, String power) {
         String key = "flight".equals(power) ? "awakening.heroesevolved.needs_sky"
                 : "hydrokinesis".equals(power) ? "awakening.heroesevolved.needs_water" : null;
+        if (key == null) {
+            com.jayptucker.heroesevolved.intro.AwakeningScene scene = com.jayptucker.heroesevolved.intro.AwakeningScenes.of(power);
+            key = scene == null ? null : scene.needs();
+        }
         if (key == null) {
             return;
         }

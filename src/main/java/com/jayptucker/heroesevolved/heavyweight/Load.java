@@ -185,6 +185,17 @@ public final class Load {
         return put(p, held, from) ? held : null;
     }
 
+    /** What the first thing that ever came down on them is caught in ({@link HeavyweightWakes}): there is room for it whatever it weighs, and it is overhead at once. */
+    static Held caught(ServerPlayer p, Entity e, HeftShape shape, int weight, Vec3 middle) {
+        if (e != null && e.isPassenger()) e.stopRiding();
+        HeftEntity heft = new HeftEntity(ModEntities.HEFT.get(), p.level());
+        if (e == null) heft.shape(shape);
+        Held held = new Held(p, e == null ? Kind.SLAB : Kind.FOE, e, heft, Math.max(3, weight), e == null ? shape : HeftShape.NONE, null, null);
+        if (!put(p, held, middle)) return null;
+        heft.settled();
+        return held;
+    }
+
     /** A ball of roots with a tree on it, held overhead ({@code overgrowth/GrowingOnMe}). Null if there is no room for it. */
     public static Held sprout(ServerPlayer p, GrowingOnMe grows, int weight, Vec3 from) {
         if (!fits(p, weight)) return null;

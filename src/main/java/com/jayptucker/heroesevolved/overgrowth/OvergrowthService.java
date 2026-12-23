@@ -232,9 +232,8 @@ public final class OvergrowthService {
     }
 
     /** One shoot has come up between their fingers; then the whole place goes green at once, and it is on their side. */
-    public static void awaken(ServerPlayer p) {
-        BARK.fill(p);
-        Vec3 at = p.position();
+    /** All of it goes green at once, round {@code at}: what {@link OvergrowthWakes} comes to. */
+    static void greens(ServerPlayer p, Vec3 at) {
         show(p, Piece.OG_AWAKEN, at, at.add(0, 1, 0), 7, p);
         for (LivingEntity t : StyleHits.foes(p, at.add(0, 1, 0), 7)) {
             strike(p, t, damage(p, 5), at.add(0, 1, 0), 1.2);

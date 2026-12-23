@@ -185,18 +185,6 @@ public final class EntropyService {
         Stripped.tick(); TreadLightly.tick();
     }
 
-    /** The awakening: whoever was swinging at them. The blade first, and then whatever else they had on. */
-    public static void awaken(ServerPlayer p) {
-        Grey.GREY.fill(p);
-        for (LivingEntity t : StyleHits.foes(p, p.position(), 5)) {
-            Places.ripen(p, t, Place.HOLDS);
-            later(p, 12, () -> Places.breaks(p, t, 15, .5));
-            Casts.move(t, t.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(.5).add(0, .15, 0));
-        }
-        show(p, Piece.ENT_CATCH, p.position().add(p.getLookAngle().scale(.7)).add(0, 1.3, 0), p.position().add(p.getLookAngle().scale(2)).add(0, 1.3, 0), 1.4, p);
-        sound(p, p.position(), net.minecraft.sounds.SoundEvents.ITEM_BREAK, 1, .6F);
-    }
-
     public static void forget(ServerPlayer p) {
         FLAGS.remove(p.getUUID());
         Places.forget(p); Surfaces.forget(p); Remains.forget(p); EntropyNodes.forget(p); GettingAround.forget(p); HiddenHands.forget(p); Dust.forget(p); Spoils.forget(p); Stripped.forget(p); TreadLightly.forget(p); MothEaten.forget(p);

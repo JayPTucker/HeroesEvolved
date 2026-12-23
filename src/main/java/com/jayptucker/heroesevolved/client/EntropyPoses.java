@@ -344,10 +344,12 @@ public final class EntropyPoses {
             }
             case ENT_AWAKEN -> {
                 // Two raised hands, and nothing else.
-                float up = move(age, 0, 5, Ease.SNAP), look = move(age, AWAKENED + 9, AWAKENED + 18, Ease.SMOOTH), lower = move(age, AWAKENED + 28, AWAKENED + 40, Ease.SMOOTH);
+                float up = move(age, 0, 5, Ease.SNAP), look = move(age, AWAKENED + 9, AWAKENED + 18, Ease.SMOOTH), lower = move(age, AWAKENED + 42, AWAKENED + 50, Ease.SMOOTH);
+                // One palm dragged down the other, harder each time; then the other one.
+                float wipe = move(age, AWAKENED + 21, AWAKENED + 25, Ease.SMOOTH) * (1 - lower), rub = wipe * Mth.sin((age - AWAKENED) * 1.25F) * (age < AWAKENED + 33 ? 1 : -1);
                 float shake = age < AWAKENED ? Mth.sin(time * 2.8F) * .04F * up : 0, jolt = Beats.jolt(age, AWAKENED, 6) * .25F;
-                set(main, Mth.lerp(lower, Mth.lerp(look, -2 * up, -1.25F), -.7F) + shake + jolt, in * Mth.lerp(look, .42F * up, .14F), 0);
-                set(off, Mth.lerp(lower, Mth.lerp(look, -1.8F * up, -1.2F), -.65F) - shake + jolt, -in * Mth.lerp(look, .48F * up, .14F), 0);
+                set(main, Mth.lerp(lower, Mth.lerp(look, -2 * up, -1.25F), -.35F) + shake + jolt + .16F * wipe + .15F * rub, in * (Mth.lerp(look, .42F * up, .14F) * (1 - lower) + .4F * wipe), 0);
+                set(off, Mth.lerp(lower, Mth.lerp(look, -1.8F * up, -1.2F), -.3F) - shake + jolt + .12F * wipe - .15F * rub, -in * (Mth.lerp(look, .48F * up, .14F) * (1 - lower) + .4F * wipe), 0);
             }
             default -> { }
         }
@@ -448,7 +450,8 @@ public final class EntropyPoses {
             case ENT_GREY -> FirstHand.WIDE.to(FirstHand.OPEN.by(-.1 + .004 * Math.sin(time * 2.9), -.08, .04).turned(18, 20), move(age, 8, 14, Ease.SMOOTH)).to(FirstHand.LOW, move(age, 19, 24, Ease.SMOOTH));
             case ENT_STATUE -> main ? AHEAD.by(.06, -.06, .02) : FirstHand.LOW;
             case ENT_AWAKEN -> FirstHand.LOW.to(FirstHand.OPEN.by(-.1 + (age < AWAKENED ? .005 * Math.sin(time * 2.8) : 0), .05, .02).turned(-4, 18), move(age, 0, 5, Ease.SNAP))
-                    .to(FirstHand.OPEN.by(-.1, -.1, .04).turned(18, 20), move(age, AWAKENED + 9, AWAKENED + 18, Ease.SMOOTH)).to(FirstHand.LOW, move(age, AWAKENED + 28, AWAKENED + 40, Ease.SMOOTH));
+                    .to(FirstHand.OPEN.by(-.1, -.1, .04).turned(18, 20), move(age, AWAKENED + 9, AWAKENED + 18, Ease.SMOOTH))
+                    .to(FirstHand.OPEN.by(-.24, -.12 + (main ? .05 : -.05) * Math.sin((age - AWAKENED) * 1.25), .02).turned(26, 30), move(age, AWAKENED + 21, AWAKENED + 25, Ease.SMOOTH)).to(FirstHand.LOW, move(age, AWAKENED + 42, AWAKENED + 50, Ease.SMOOTH));
             default -> FirstHand.LOW;
         };
     }

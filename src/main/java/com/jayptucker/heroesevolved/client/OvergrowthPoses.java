@@ -252,7 +252,7 @@ public final class OvergrowthPoses {
                 main(main, in, x + strain * (1 - up), 0, 0, out); off(off, in, x - strain * (1 - up), 0, 0, out);
             }
             case OG_AWAKEN -> {
-                float a = AWAKENED, lift = move(age, 2, a - 6, Ease.SMOOTH), open = move(age, a - 2, a + 3.5F, Ease.DRIVE), rest = move(age, a + 14, a + 28, Ease.SMOOTH);
+                float a = AWAKENED, lift = move(age, 2, 15, Ease.SMOOTH), open = move(age, a - 2, a + 3.5F, Ease.DRIVE), rest = move(age, a + 14, a + 28, Ease.SMOOTH);
                 // One hand held up before the face, turning over; the other in the ash.
                 main(main, in, Mth.lerp(open, Mth.lerp(lift, -.35F, -1.25F), -2.5F) * (1 - .62F * rest) + strain * (1 - open) * .6F, .42F * lift * (1 - open), 0, -.5F * open * (1 - rest));
                 off(off, in, Mth.lerp(open, -.12F, -2.4F) * (1 - rest), 0, 0, Mth.lerp(open, .1F, -.5F) * (1 - rest));
@@ -328,7 +328,7 @@ public final class OvergrowthPoses {
             case OG_ARISE -> FirstHand.AHEAD.by(-.02 + strain, -.24, .02).turned(24, 0).to(FirstHand.AHEAD.by(.02 + strain, -.1, 0), move(age, 4, 13, Ease.SMOOTH)).to(FirstHand.RAISED, move(age, 13, GrowthGeometry.WALK_UP + .6F, Ease.DRIVE)).to(FirstHand.LOW, move(age, 23, 30, Ease.SMOOTH));
             case OG_TRAP -> FirstHand.OPEN.to(FirstHand.WIDE.by(-.1, .1, 0), move(age, 0, 5, Ease.SMOOTH)).to(FirstHand.AHEAD.by(-.16 + strain, .02, 0).turned(0, 14), move(age, GrowthGeometry.TRAP_SHUTS - 1.4F, GrowthGeometry.TRAP_SHUTS + .6F, Ease.DRIVE));
             case OG_CALL_UP -> FirstHand.GONE.to(FirstHand.AHEAD.by(0, -.2, 0).turned(16, 0), move(age, 2, 8, Ease.SMOOTH)).to(FirstHand.RAISED.by(.04, 0, -.04), move(age, 8, 20, Ease.SMOOTH)).to(FirstHand.LOW, move(age, 24, 30, Ease.SMOOTH));
-            case OG_AWAKEN -> main ? FirstHand.GONE.to(PALM.by(-.05, -.12, 0), move(age, 2, 4.4F, Ease.SNAP)).to(PALM.by(-.06 + strain, .04, 0), move(age, 4, AWAKENED - 6, Ease.SMOOTH)).to(FirstHand.RAISED, move(age, AWAKENED - 2, AWAKENED + 3.5F, Ease.DRIVE)).to(PALM.by(0, -.02, 0), move(age, AWAKENED + 14, AWAKENED + 28, Ease.SMOOTH))
+            case OG_AWAKEN -> main ? FirstHand.GONE.to(PALM.by(-.05, -.12, 0), move(age, 2, 4.4F, Ease.SNAP)).to(PALM.by(-.06 + strain * .5, .04, 0), move(age, 4, 15, Ease.SMOOTH)).to(FirstHand.RAISED, move(age, AWAKENED - 2, AWAKENED + 3.5F, Ease.DRIVE)).to(PALM.by(0, -.02, 0), move(age, AWAKENED + 14, AWAKENED + 28, Ease.SMOOTH))
                     : FirstHand.GONE.to(FirstHand.RAISED, move(age, AWAKENED - 2, AWAKENED + 3.5F, Ease.DRIVE)).to(FirstHand.LOW, move(age, AWAKENED + 14, AWAKENED + 28, Ease.SMOOTH));
             default -> FirstHand.LOW;
         };

@@ -307,11 +307,16 @@ public final class ShadeMotion {
     /** They look down. It looks up. */
     private static final Beats AWAKEN = Beats
             .from(BodyPose.torso(-10, -8, -4).stand(2, -3, 2, 4).head(-10, .2))
-            .to(10, BodyPose.torso(20, 0, 0).stand(2, -3, 2, 3).head(38, .6), Ease.SMOOTH)
-            .to(AWAKENED - 3, BodyPose.torso(58, 10, 6).stand(3, -6, 3, 7).head(8, .4), Ease.SMOOTH)
-            .to(AWAKENED + 2, BodyPose.torso(-18, 0, 0).lift(1.6).stand(2.2, -3, 2.2, 3).head(-20, 0), Ease.SNAP)
-            .to(AWAKENED + 14, BodyPose.torso(-8, 0, 0).stand(2, -3, 2, 3).head(-6, 0), Ease.SMOOTH)
-            .to(AWAKENED + 30, STALK, Ease.SMOOTH);
+            // Down at the ground, which is moving; and the knees go.
+            .to(7, BodyPose.torso(20, 0, 0).stand(2, -3, 2, 3).head(38, .6), Ease.SMOOTH)
+            .to(ShadeWakes.DROPS, BodyPose.torso(30, 0, 0).stand(3, -4, 3, 4).head(42, .6), Ease.SMOOTH)
+            .to(ShadeWakes.DROPS + ShadeGeometry.DROP, BodyPose.torso(66, 0, 0).lift(-4).stand(4, -6, 4, 6).head(30, .4), Ease.DRIVE)
+            .hold(AWAKENED + ShadeWakes.UP)
+            // Out of it hunched and heavy, one vertebra at a time, the head last.
+            .to(AWAKENED + ShadeWakes.UP + 9, BodyPose.torso(48, 14, 5).lift(-2).stand(3.2, -5.5, 3.2, 5.5).head(26, .5), Ease.SMOOTH)
+            .to(AWAKENED + ShadeWakes.UP + 24, BodyPose.torso(10, 6, 2).stand(2.2, -3.6, 2.2, 3.6).head(20, .4), Ease.SMOOTH)
+            .to(AWAKENED + ShadeWakes.UP + 32, BodyPose.torso(2, 0, 0).stand(2, -3, 2, 3).head(-8, .1), Ease.SMOOTH)
+            .to(AWAKENED + ShadeWakes.RELEASES, STALK, Ease.SMOOTH);
 
     private ShadeMotion() {}
 
@@ -373,7 +378,7 @@ public final class ShadeMotion {
             case SHADE_CUP -> CUP.at(age);
             case SHADE_OPEN_HANDS -> OPEN_HANDS.at(age);
             case SHADE_GOOD_NIGHT -> GOOD_NIGHT.at(age);
-            case SHADE_AWAKEN -> AWAKEN.at(age).sway(age < AWAKENED ? Beats.wave(age, 3.4F, .1 + .9 * Beats.between(age, 8, AWAKENED)) : 0, 0, 0, 0, 0);
+            case SHADE_AWAKEN -> AWAKEN.at(age).sway(age < ShadeWakes.DROPS ? Beats.wave(age, 3.4F, .1 + .7 * Beats.between(age, 0, ShadeWakes.DROPS)) : 0, 0, 0, 0, 0);
             default -> BodyPose.NONE;
         };
     }

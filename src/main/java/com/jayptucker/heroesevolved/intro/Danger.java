@@ -75,7 +75,7 @@ public final class Danger {
      * take the ally with it, and Shapeshifting's change hides only the one who changes. Worldwalking wakes when its bearer's
      * own heart stops, and nobody else's danger does that.
      */
-    private static final Set<String> SOLO_ONLY = Set.of("radiation", "shapeshifting", "worldwalking");
+    private static final Set<String> SOLO_ONLY = Set.of("radiation", "shapeshifting", "worldwalking", "redshift", "shade", "entropy");
 
     /**
      * The one kill line for every awakening that cuts foes down (December 2026): anything with less health than this
@@ -107,6 +107,9 @@ public final class Danger {
             case "superspeed" -> 48;
             case "flight" -> 64;
             case "time_manipulation" -> 20;
+            // A few steps, to get two hands up over somebody; and as far as green runs out from one.
+            case "heavyweight" -> 10;
+            case "overgrowth" -> 16;
             default -> 24;
         };
     }
@@ -184,7 +187,11 @@ public final class Danger {
     /** Forgets every water search (a test that pours or drains water, server shutdown). */
     public static void forgetWater() { WATER.clear(); }
 
-    /** Whether this power can do anything about this danger. Every power answers a fight and a blast. */
+    /**
+     * Whether this power can do anything about this danger. Every power answers a fight and a blast. None of the new
+     * world's catches a fall, puts out a fire or finds air: each has one thing coming at somebody in its scene, and there
+     * is nothing coming in those.
+     */
     public static boolean answers(String power, Peril peril) {
         return switch (peril) {
             case FIGHT, BLAST -> true;

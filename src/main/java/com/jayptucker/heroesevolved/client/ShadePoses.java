@@ -246,9 +246,11 @@ public final class ShadePoses {
                 set(main, Mth.lerp(hush, x, -2.05F), in * .62F * hush, -in * .3F * down * (1 - hush)); set(off, Mth.lerp(hush, x, .1F), 0, in * .3F * down);
             }
             case SHADE_AWAKEN -> {
-                // Down to the ground to touch it; then both hands come up, and it comes up with them.
-                float down = move(age, 8, ShadeMotion.AWAKENED - 3, Ease.SMOOTH), up = move(age, ShadeMotion.AWAKENED, ShadeMotion.AWAKENED + 2.5F, Ease.SNAP), rest = move(age, ShadeMotion.AWAKENED + 14, ShadeMotion.AWAKENED + 30, Ease.SMOOTH);
-                set(main, Mth.lerp(up, -.3F * down, -.35F) + strain * down * (1 - up), 0, -in * 1.2F * up * (1 - rest)); set(off, Mth.lerp(up, .5F * down, -.35F), 0, in * 1.2F * up * (1 - rest) + in * .15F);
+                // One arm up against what is coming, and gone with the rest of them; back out of the ground with both hanging, and then they look at the hands.
+                int from = ShadeMotion.AWAKENED + com.jayptucker.heroesevolved.shade.ShadeWakes.UP;
+                float up = move(age, 1, 6, Ease.SNAP) * (1 - move(age, com.jayptucker.heroesevolved.shade.ShadeWakes.DROPS, com.jayptucker.heroesevolved.shade.ShadeWakes.DROPS + 3, Ease.DRIVE));
+                float out = move(age, from, from + 8, Ease.SMOOTH), look = move(age, from + 18, from + 26, Ease.SMOOTH);
+                set(main, Mth.lerp(look, -1.75F * up - .75F * out, -.95F) + strain * up, in * (.55F * up + .24F * look), 0); set(off, Mth.lerp(look, -.5F * up - .6F * out, -.9F), -in * (.2F * up + .24F * look), 0);
             }
             default -> { }
         }
@@ -313,7 +315,7 @@ public final class ShadePoses {
             case SHADE_CUP -> FirstHand.GONE.to(FirstHand.RAISED.by(-.06, .04, 0), move(age, 7, HANDS_UP_AT, Ease.DRIVE));
             case SHADE_OPEN_HANDS -> FirstHand.CHEST.to(FirstHand.WIDE, move(age, 1, 4, Ease.SNAP));
             case SHADE_GOOD_NIGHT -> FirstHand.GONE.to(FirstHand.RAISED, move(age, 0, 5, Ease.DRIVE)).to(FirstHand.OPEN.by(.08, -.14, 0).turned(26, 0), move(age, NIGHT_FALLS - 6, NIGHT_FALLS, Ease.DRIVE)).to(main ? FirstHand.CHEST.by(-.14, .16, 0) : FirstHand.GONE, move(age, 28, 36, Ease.SMOOTH));
-            case SHADE_AWAKEN -> FirstHand.GONE.to(DOWN.by(.04, -.04, .04), move(age, 6, 10, Ease.SNAP)).to(FirstHand.OPEN.by(.12, -.02, 0), move(age, ShadeMotion.AWAKENED, ShadeMotion.AWAKENED + 3, Ease.SNAP));
+            case SHADE_AWAKEN -> FirstHand.LOW.to(main ? FirstHand.OPEN.by(-.1, .06, 0) : FirstHand.LOW, move(age, 1, 6, Ease.SNAP)).to(FirstHand.GONE, move(age, com.jayptucker.heroesevolved.shade.ShadeWakes.DROPS, com.jayptucker.heroesevolved.shade.ShadeWakes.DROPS + 3, Ease.DRIVE)).to(FirstHand.OPEN.by(-.06, -.1, .04).turned(16, 16), move(age, ShadeMotion.AWAKENED + 23, ShadeMotion.AWAKENED + 32, Ease.SMOOTH));
             default -> FirstHand.LOW;
         };
     }

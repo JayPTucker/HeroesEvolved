@@ -82,6 +82,8 @@ public final class HeftEntity extends Entity {
         entityData.set(SINCE, (int) level().getGameTime());
         how(seat, HELD, weight);
     }
+    /** Where it is held already: it came down into the hands, and doesn't have to be lifted. */
+    public void settled() { entityData.set(SINCE, (int) level().getGameTime() - HeavyweightGeometry.RISES); }
     /** Moves it to another seat, from where it is. */
     public void reseat(int seat, double stacked) {
         if (seat == seat() && Math.abs(stacked - stacked()) < .01) return;

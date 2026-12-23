@@ -150,8 +150,11 @@ final class HeavyweightArt {
             if (t > 6) crown(c, feet, .8F, .13F, t % 9, 9, .22F * smooth(8, 20, t), 7);
             return;
         }
-        float air = -a.seed(), k = unit(t / Math.max(1, air));
+        // Under -100 it is only a shadow, for whoever has never seen one of these come down.
+        boolean only = a.seed() < -100;
+        float air = only ? -a.seed() - 100 : -a.seed(), k = unit(t / Math.max(1, air));
         if (t > air + 3) return;
+        if (only) { shade(c, a.origin(), r * (.35F + .65F * k), (.25F + .75F * k) * (1 - smooth(air, air + 3, t))); return; }
         float out = 1 - smooth(air, air + 3, t);
         ring(c, a.origin(), r, 1, .1 + .012 * r, .85F * out, .6F, 5);
         ticks(c, a.origin(), r * .9 * (1 - k) + .15, .3 + .09 * r, .1, .8F * out, .3F, 12);

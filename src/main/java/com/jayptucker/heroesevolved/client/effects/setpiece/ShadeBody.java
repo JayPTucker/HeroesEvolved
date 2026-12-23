@@ -266,7 +266,7 @@ public final class ShadeBody {
     static void drawLive(Canvas c) {
         boolean live = live();
         if (c.soft()) {
-            boolean below = ClientShade.down(c.partial) > .5F && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+            boolean below = ClientShade.down(c.partial) > .5F && ClientShade.eyes();
             if (live && !below) { dusks(c); TogetherArt.shade(c); shadows(c); loners(c); lamps(c); aiming(c); }
             else if (live) ShadeBeneath.edges(c);
             ShadeArt.flush(c, true);

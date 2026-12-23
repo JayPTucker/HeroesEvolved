@@ -35,6 +35,7 @@ final class OvergrowthArt {
             case OG_PICK -> pick(c, a, t);
             case OG_THORN -> oneThorn(c, a, t);
             case OG_GREEN -> meadow(c, a.origin().add(0, .02, 0), 0, .55F + .6F * a.scale(), seed(a), 9, true, (d, i) -> easeOut((t - d * 3) / 6) * (1 - smooth(11, 16, t)));
+            case OG_SHOOT -> shoot(c, a, t);
             case OG_MEND -> mend(c, a.origin(), a.bound(c) instanceof LivingEntity f ? f.getPosition(c.partial).add(0, f.getBbHeight() * .6, 0) : a.target(), t, 26, a.scale() > 1.2F ? 9 : 5, seed(a));
             case OG_SPROUT -> sprout(c, a, t);
             case OG_STRUCK -> struck(c, a, t);
@@ -193,6 +194,30 @@ final class OvergrowthArt {
         stem().r(.085F).tip(.5F).fat(1.4F).bark(.2F).curl(1 - smooth(.8F, 1, k), .09F).leaves(.5F, .28F).seed(3).draw(c, v, v.length * k);
         soil(c, root, t, 10, 4, 1);
     }
+    /** The first thing that ever grew for them: up between two fingers of a raised hand, round one of them, and open. */
+    private static void shoot(Canvas c, Active a, float t) {
+        if (!(a.bound(c) instanceof LivingEntity body)) return;
+        Vec3 h = AuroraShapes.hand(c, body, true), look = Vec3.directionFromRotation(0, body.getViewYRot(c.partial)), side = AuroraShapes.across(look)[0].multiply(1, 0, 1);
+        side = side.lengthSqr() < 1e-4 ? new Vec3(-look.z, 0, look.x) : norm(side);
+        float up = easeOut(t / 15), round = smooth(11, 24, t), gone = smooth(a.piece().ticks - 14, a.piece().ticks, t), s = 1 - gone;
+        if (s <= .02F) return;
+        Vec3[] at = new Vec3[15];
+        // Out of the gap, straight up; then over, and once and a half round the finger beside it.
+        at[0] = h.add(0, -.05, 0); at[1] = h.add(side.scale(.01)).add(0, .06, 0); at[2] = h.add(side.scale(.03)).add(look.scale(.02)).add(0, .16, 0);
+        for (int i = 3; i < at.length; i++) {
+            double k = (i - 3) / (double) (at.length - 4), g = k * 9.6;
+            Vec3 free = h.add(side.scale(.03 + .16 * k)).add(look.scale(.02 + .09 * k)).add(0, .16 + .2 * k + .03 * sin(t * .3F + i), 0);
+            Vec3 wound = h.add(side.scale(.085 + .05 * Math.cos(g + 2.6))).add(look.scale(.03 + .05 * Math.sin(g + 2.6))).add(0, .17 - .13 * k, 0);
+            at[i] = free.lerp(wound, smooth((float) k * .5F, .5F + (float) k * .5F, round));
+        }
+        Path p = Path.through(at);
+        stem().r(.017F * s).tip(.25F).fat(.4F).curl(.7F * (1 - round), .035F).leaves(.09F, .1F * s).seed(3).step(.03F).sides(5).draw(c, p, p.length * up * s);
+        // One bud at the end of it, that opens as everything else is about to.
+        float open = smooth(20, 29, t) * s;
+        if (open > 0 && up > .95F) flower(c, p.at(p.length), norm(p.way(p.length).add(0, .8, 0)), .085F * s, open, 2);
+        if (night(c)) c.glow(h.add(0, .1, 0), .3F, PINK, .12F * open);
+    }
+
     /** From the palm to a ledge, winding up as it hauls them there. */
     private static void coil(Canvas c, Active a, float t) {
         if (!(a.bound(c) instanceof LivingEntity body)) return;

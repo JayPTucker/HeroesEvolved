@@ -148,6 +148,12 @@ public final class ClientShade {
     /** How far the shadow of {@code body} has changed places with it. */
     public static float turned(int body, float partial) { ClientReserves.Held h = held(body); return h == null ? 0 : ShadeBody.stood(body, partial); }
 
+    /** Whether what is seen is what they see: always in their first person, and the first time they ever go under whichever way they look. */
+    public static boolean eyes() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.options.getCameraType().isFirstPerson() || mc.player != null && Under.is(mc.player) && com.jayptucker.heroesevolved.network.ClientArmPoseState.get(mc.player.getId()) == com.jayptucker.heroesevolved.ability.ArmPose.SHADE_AWAKEN;
+    }
+
     /** How far down under the floor this player's eye is, 0 to 1. */
     public static float down(float partial) { return Mth.lerp(partial, downBefore, down); }
     public static boolean any() { return !MARKS.isEmpty() || !Under.client().isEmpty() || down > 0; }
@@ -262,7 +268,7 @@ public final class ClientShade {
             Direction f = scout.face;
             return new TempestCamera.Shot(far.at(partial).add(f.getStepX() * .3, f.getStepY() * .3, f.getStepZ() * .3), yaw, pitch);
         }
-        if (!mc.options.getCameraType().isFirstPerson()) return null;
+        if (!eyes()) return null;
         float k = down(partial), t = Mth.lerp(partial, turnedBefore, turned);
         if (k <= 0 && t <= 0) return null;
         Vec3 feet = p.getPosition(partial);
