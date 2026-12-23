@@ -75,6 +75,7 @@ Every client render path, checked against the facts above. "Fixed" is this chang
 | HUD, screens, title | `client/Title*.java`, gauges | drawn after the world | fine |
 | Breach views | `client/effects/BreachViewClient.java:223,410-575` | the far side's terrain drawn with the chunk-layer shaders inside a stencil at `AFTER_ENTITIES` | fine: the terrain programs bind the pack's own buffers, which share the main depth-stencil texture (Iris attaches it as depth and stencil), so the stencil holds and the pack lights the far side. fixed: the opening's sky fill went through `position_color`, the pack's `gbuffers_basic`, which lit it like a sunlit wall: a flat white wash (December 2026). It draws through `EffectShaders` now, the far biome's own sky colour as without a pack |
 | Eclipse sky | `render/EclipseSkyRenderer.java:82,149,224,245`, `mixin/EclipseSkyMixin.java`, `EclipseOneMoonMixin.java` | drawn at `AFTER_SKY`, where the pack's sky programs repainted the moon grey behind its clouds, on vanilla's sun path while the pack draws its own sun on a tilted one | fixed: under a pack it draws at `AFTER_PARTICLES` on the pack's path (`IrisLink.sunPathRotation`), the moon and rim through `EffectShaders`; see "Known limits". fixed: drawn there 100 blocks out, it showed through every block further away than that (hills, the horizon; December 2026): under a pack it is scaled out to twice the render distance (`EclipseSkyRenderer.beyondTerrain`) and depth-tested (the preview's far wall, `eclipse-behind-far-wall*.png`, checks it). Round under a pack with a round sun (`IrisLink.roundSun`): moon, rim and corona (`corona_round.png`) |
+| The struck sun | `render/StruckSun.java`, `shaders/core/heroes_sun` | our own shader, which Iris skips in the world | fine: drawn into a picture before the frame and laid with the glint shader (see "Reusable patterns"). Photographed with Complementary Unbound r5.10.1; Euphoria Patches not tried |
 | The End's sky in its two fights | `client/effects/EndSky.java`, `shaders/core/heroes_endsky` | a whole-sky shader at `AFTER_SKY`: a pack paints over it | fine as it is: under a pack only the fog's colour changes with the phase, so nothing the fight needs to be read is in the sky alone |
 | Sylar's ghost Dragon | `entity/client/GhostDragon.java`, `shaders/core/heroes_spectre` | our own entity shader, which a pack doesn't know | fixed: under one it draws as a tinted, faded body (`Likeness.faded`) with vanilla's `eyes` for its seams |
 
@@ -106,7 +107,7 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   size on screen, and stays inside the far plane at four times), turn the depth test on, and write no depth, so the
   pack still reads sky there and fogs nothing.
 - **Match the pack's sun, don't guess it.** The Eclipse's moon and the solar flare's sun
-  (`FlareSkyRenderer.edge`) are square unless this says the pack's sun is round. `IrisLink.roundSun()` says whether the pack draws a disc: Iris's API gives
+  (`StruckSun`, `FlareSkyRenderer`) are square unless this says the pack's sun is round. `IrisLink.roundSun()` says whether the pack draws a disc: Iris's API gives
   no pack options, so it reads what Iris keeps on disk (the pack's name in `config/iris.properties`, the player's option
   changes in `shaderpacks/<pack>.txt`), every few seconds. Complementary's `SUN_MOON_STYLE_DEFINE`: 1 (Reimagined)
   keeps vanilla's square, 2 and 3 (Unbound) are round, -1 follows the edition (Reimagined square, Unbound round). Any
@@ -115,8 +116,8 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   (`tools/generate-eclipse-corona-round.py` makes `corona_round.png`).
 - **A pack's haze turns white sky art grey-blue.** Under a pack the sky art is drawn with depth after particles, and the
   pack lays its own haze over it in its colour, not ours: the flare's white-hot sun at the hit came out a pale grey-blue
-  disc under Complementary while its gold stages read right. Keep sky art warm under a pack (`FlareSkyRenderer.sun`
-  whitens only to cream when `EffectShaders.pack()`), and photograph every stage with the pack on.
+  disc under Complementary while its gold stages read right. Keep sky art warm under a pack (`StruckSun`'s `Whitest`
+  whitens only to cream there), and photograph every stage with the pack on.
 - **Light in a pack's sky must be brighter than white.** Laid on at its plain colours, the flare's energy wave came out a
   mustard cloth, duller than the sky behind it (`flare-preview` with the pack, December 21, 2026). Iris passes
   `ColorModulator` on, so `RenderSystem.setShaderColor` above 1 writes real brightness, and the pack's bloom and grade
@@ -167,6 +168,24 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   - **many sheets deep, the pack's bloom turns light white.** Curtains and marks are drawn at 0.4 and 0.5 of their light;
   - **step the numbers that make a tile** (`canon`, `paint`), or a changing one asks for a new texture every frame;
   - glass bends nothing, lamps are left to the pack's bloom, and iron falls back to plain bars.
+- **A picture of ours laid in a pack's sky as it is: vanilla's glint shader.** `render/StruckSun` works the sun out per pixel
+  with our own core shader (`heroes_sun`), into a 1024 picture in `RenderFrameEvent.Pre`, and lays that in the sky at
+  `AFTER_PARTICLES`. Which vanilla getter lays it was found by trying each under Complementary (December 23, 2026):
+  - `getPositionTexShader` and `getPositionTexColorShader` become `gbuffers_textured`: lit, fogged, taken for a particle;
+  - `getRendertypeEyesShader` becomes `gbuffers_spidereyes`: full bright, but Iris forces it to add to what is behind, so
+    the pack's own sun blazed through ours;
+  - **`getRendertypeGlintShader` becomes `gbuffers_armor_glint`: the picture as it is, no fog, our own blending kept.** It is
+    faded by the player's "Glint Strength" (three quarters as it comes): set `RenderSystem.setShaderGlintAlpha(1)` round
+    the draw and put it back, and call `resetTextureMatrix()` first.
+
+  The pack's sun is some twenty times brighter than white, so any gap in what covers it shows. The pack also takes our colours
+  for light, not for a picture of it, which washes gold out to lemon: raise them to a power (`DEEPEN`, 1.4) in the picture.
+- **Vanilla's own sun is still there behind ours without a pack,** its soft square glow showing as a grid round a drawing
+  that fades out. `mixin/StruckSunMixin` leaves it out while ours stands alone (`StruckSun.standsAlone`).
+- **Never put a choice inside a sum: `x * (a < b ? c : d)`.** Veil (it comes inside Sable) reads every core shader and writes it
+  out again without the brackets round the choice, so it becomes `x * a < b ? c : d`: a compile error with vectors, and a wrong
+  number with none said for plain floats. Give the choice a line of its own (December 23, 2026: "operands to relational
+  operators must be scalar and numeric", reproduced with Veil 4.3.2's own `glsl-processor`).
 - **Per-pixel shapes still show their polygons in four places:** a strip that turns to the camera folds into bare triangles
   where it runs along the view (`Radiance.ribbon` fades it there); a glow that meets the ground is cut in a line
   (`clear_of` fades it by depth); a closed ring shows a seam unless its ends overlap and cross-fade (`Look.lap`); and a
