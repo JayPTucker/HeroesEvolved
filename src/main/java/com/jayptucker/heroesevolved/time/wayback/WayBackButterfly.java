@@ -221,6 +221,8 @@ public final class WayBackButterfly {
     private static void place(ServerPlayer p, Vec3 at, float yaw, float pitch) {
         p.teleportTo(p.serverLevel(), at.x, at.y, at.z, yaw, pitch);
         p.absMoveTo(at.x, at.y, at.z, yaw, pitch);
+        p.setYHeadRot(yaw);
+        p.setYBodyRot(yaw);
         p.setDeltaMovement(Vec3.ZERO);
         p.fallDistance = 0;
     }

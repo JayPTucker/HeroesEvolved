@@ -116,6 +116,7 @@
     "StormCloudsMixin",
     "CloudShaderMixin",
     "LevelRendererTicksAccess",
+    "LerpAccess",
     "CreateSkyShaderMixin",
     "CreateSkyFrameMixin",
     "VoiceGroupHudMixin",

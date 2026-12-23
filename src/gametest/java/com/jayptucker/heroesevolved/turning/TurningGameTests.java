@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.flare.FlareNews;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.flare.SolarFlare;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.outpost.MeridianGuard;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
 import com.jayptucker.heroesevolved.registry.ModEntities;
@@ -58,10 +59,14 @@ public final class TurningGameTests {
         TurningData data = TurningData.get(server);
         FlareWatch.clear(server);
         data.clear();
-        // What is added to chunks forced this very tick can't be found by a search of the level yet.
+        // What is added to chunks that aren't ticking yet can't be found by a search of the level, and on a busy machine they
+        // take longer than any fixed wait.
         h.runAfterDelay(20, () -> {
             day(level, 4_000);
-            try { run.accept(level, new OutpostStructure.Site(corner, Rotation.NONE)); }
+            try {
+                LoadedGround.hold(h, chunks.stream().map(c -> c.getMiddleBlockPosition(corner.getY())).toArray(BlockPos[]::new));
+                run.accept(level, new OutpostStructure.Site(corner, Rotation.NONE));
+            }
             finally {
                 NoonFight.stop();
                 NoonGlassItem.stop();

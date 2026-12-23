@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
 import com.jayptucker.heroesevolved.entity.client.Carried;
@@ -12,11 +13,11 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.town.PictureHouse;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -29,6 +30,9 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 import static com.jayptucker.heroesevolved.reborn.GirdersGeometry.*;
 
@@ -55,8 +59,12 @@ public final class GirdersFilm {
             // (Two hearts' worth of beats while nothing else makes a sound.)
             if (at > SLOW + 6 && at < BACK - 6 && (at - SLOW) % 24 == 8) MomentFilm.play(SoundEvents.WARDEN_HEARTBEAT, .8F, .7F);
             if (at == BACK - 2) MomentFilm.play(ModSounds.TIME_SLOW_END.get(), 1, 1.1F);
-            look(at);
         }
+        @Override public List<Player> cast() { return told == null ? List.of() : FilmBodies.players(where, told.people()); }
+        @Override public @Nullable Vec3 looks(Player who, int t) { return GirdersFilm.looks(who, t); }
+        @Override public float quick(Player who, int t) { return t < 2 || t == FACES || t == SLOW || runs(who, t) ? 1 : .35F; }
+        // (The run takes the runner from their mark, on whatever feet they have.)
+        @Override public @Nullable Vec3 stands(Player who, int t) { return theOne(who) && t >= RUN ? null : FilmBodies.spot(who); }
     };
 
     private GirdersFilm() {}
@@ -176,9 +184,14 @@ public final class GirdersFilm {
     /** Where the runner stood, in the drawing: their own mark. */
     private static Vec3 from() { return GirdersGeometry.mark(0); }
 
+    /** Whose faces it goes along: the nearest few, and the runner. */
+    private static List<Integer> seen() {
+        List<Integer> all = told.people();
+        return all.size() < 5 ? all : Stream.concat(all.stream().limit(3), Stream.of(all.getLast())).toList();
+    }
     /** Along their faces, one after another, and it stops on the last: the one who will run. */
     private static @Nullable Vec3[] faces(float t) {
-        int n = told.people().size();
+        int n = seen().size();
         Vec3 ahead = at(1, 0, 0).subtract(at(0, 0, 0)), side = at(0, 0, 1).subtract(at(0, 0, 0));
         float gone = n < 2 ? 0 : Mth.clamp((t - FACES) / (GOES - 7 - FACES), 0, 1) * (n - 1);
         int i = Math.min((int) gone, n - 1);
@@ -192,7 +205,7 @@ public final class GirdersFilm {
         return shot(face.add(ahead.scale(off)).add(side.scale(-.28)).add(0, -.16, 0), face.add(0, -.04, 0));
     }
     private static @Nullable Vec3 face(int i) {
-        Entity e = where.getEntity(told.people().get(i));
+        Entity e = where.getEntity(seen().get(i));
         return e == null ? null : e.getEyePosition(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true));
     }
 
@@ -204,26 +217,19 @@ public final class GirdersFilm {
         event.setFOV(t < ROPE - 2 ? 58 : t < LOOK - 2 ? 46 : t < FACES ? 64 : t < SLOW ? 50 - 6 * k(t, NO - 1, NO + 3) : t < RUN ? 74 : t < OUT + 7 ? 60 : t < CLEAR - 12 ? 64 : 48);
     }
 
-    // ------------------------------------------------------------------ this player's own head
+    // ------------------------------------------------------------------ what they look at
 
-    private static void look(int t) {
-        LocalPlayer p = Minecraft.getInstance().player;
-        if (p == null || told == null) return;
-        boolean runner = !told.people().isEmpty() && told.people().getLast() == p.getId();
-        Vec3 her = t < grab(from()) ? lily(t) : carried(t, from()), iron = LOAD.add(0, -drop(t), 0), to;
-        float ease = .35F;
-        if (runner && t >= RUN && t < OUT + 2) { to = null; ease = 1; }
-        else if (t >= ROPE + 5 && t < (runner ? NO - 4 : IRON + 10)) to = iron;
-        else to = her.add(0, 1.5, 0);
-        Vec3 way = to == null ? at(1, 0, 0).subtract(at(0, 0, 0)) : at(to.x, to.y, to.z).subtract(p.getEyePosition());
-        turn(p, way, ease);
-    }
-    /** {@code p}'s own look goes {@code ease} of the way round to {@code way}. */
-    static void turn(LocalPlayer p, Vec3 way, float ease) {
-        float yaw = (float) (Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG), pitch = (float) (-Mth.atan2(way.y, way.horizontalDistance()) * Mth.RAD_TO_DEG);
-        p.setYRot(Mth.rotLerp(ease, p.getYRot(), yaw));
-        p.setXRot(Mth.lerp(ease, p.getXRot(), Mth.clamp(pitch, -70, 70)));
-        p.yHeadRot = p.getYRot();
+    /** Whether {@code who} is the runner. */
+    private static boolean theOne(Player who) { return told != null && !told.people().isEmpty() && told.people().getLast() == who.getId(); }
+    private static boolean runs(Player who, int t) { return t >= RUN && t < OUT + 2 && theOne(who); }
+
+    /** Her, and the iron from when the rope goes; the runner looks back at her before the rest do, and then where they run. */
+    private static @Nullable Vec3 looks(Player who, int t) {
+        if (told == null || spot == null) return null;
+        if (runs(who, t)) return who.getEyePosition().add(at(1, 0, 0).subtract(at(0, 0, 0)));
+        // (Along their faces they look up at something lower: from level with them, a head thrown right back is all chin.)
+        Vec3 to = t >= ROPE + 5 && t < (theOne(who) ? NO - 4 : IRON + 10) ? LOAD.add(0, -drop(t) - (t >= FACES && t < SLOW ? 5.2 : 0), 0) : (t < grab(from()) ? lily(t) : carried(t, from())).add(0, 1.5, 0);
+        return at(to.x, to.y, to.z);
     }
 
     // ------------------------------------------------------------------ red at the edges
