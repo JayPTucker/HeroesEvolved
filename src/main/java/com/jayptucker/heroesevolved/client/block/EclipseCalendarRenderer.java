@@ -57,7 +57,7 @@ public final class EclipseCalendarRenderer implements BlockEntityRenderer<Eclips
         int interval = calendar.interval();
 
         // The header: tonight's moon on the left, the day in the middle.
-        moon(fill, m, 13, 20, 6, EclipseCalendar.moonPhase(dayTime), light);
+        moon(fill, m, 13, 20, 6, EclipseCalendar.moonPhase(com.jayptucker.heroesevolved.data.EclipseSky.of(calendar.getLevel()), dayTime), light);
         words.add(() -> text(buffers, m, "DAY " + (today + 1), PAGE / 2 + 6, 16, WHITE, 1.1F, light));
 
         // The cycle's days: the last is the Eclipse's.

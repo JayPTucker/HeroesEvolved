@@ -2,12 +2,14 @@ package com.jayptucker.heroesevolved.helix;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.company.CompanyAttention;
+import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,7 +36,7 @@ import java.util.UUID;
 /**
  * A Block of Helixite left under the open sky through an Eclipse's totality drinks the corona and becomes Eclipsed
  * Helixite (Trello #248). Only the top block of a column soaks (nothing above it), within {@link #RADIUS} blocks of a
- * player in the overworld; it takes {@link #SECONDS} seconds of totality, so a whole totality (3½ minutes by default)
+ * player in that sun's own world; it takes {@link #SECONDS} seconds of totality, so a whole totality (3½ minutes by default)
  * is plenty, and a block carried indoors half way keeps what it soaked until the light ends.
  *
  * <p>The light shows: a column pours down into every soaking block, seen from far off in the dark. The Company watches
@@ -50,7 +52,7 @@ public final class EclipseCharging {
     /** Attention for each block turned near a player, and the most one Eclipse can add. */
     public static final float ATTENTION = 1.5F, MOST_ATTENTION = 12;
 
-    private static final Map<BlockPos, Integer> SOAKED = new HashMap<>();
+    private static final Map<GlobalPos, Integer> SOAKED = new HashMap<>();
     private static final Map<UUID, Float> NOTICED = new HashMap<>();
 
     private EclipseCharging() {}
@@ -59,13 +61,17 @@ public final class EclipseCharging {
     public static void tick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % 20 != 0) return;
-        if (!EclipseService.isTotality(server)) {
-            SOAKED.clear();
-            NOTICED.clear();
-            return;
+        for (EclipseSky sky : EclipseSky.values()) {
+            ServerLevel level = server.getLevel(sky.dimension);
+            if (level == null) continue;
+            if (!EclipseService.isTotality(server, sky)) {
+                SOAKED.keySet().removeIf(at -> at.dimension() == sky.dimension);
+                if (sky == EclipseSky.OLD) NOTICED.clear();
+                continue;
+            }
+            soak(level);
+            EclipseArmour.eclipse(level);
         }
-        soak(server.overworld());
-        EclipseArmour.eclipse(server.overworld());
     }
 
     /** One second of totality: every open-sky Block of Helixite near a player soaks a second more. */
@@ -98,10 +104,10 @@ public final class EclipseCharging {
         }
         int turned = 0;
         for (BlockPos pos : open) {
-            int seconds = SOAKED.merge(pos, 1, Integer::sum);
+            int seconds = SOAKED.merge(GlobalPos.of(level.dimension(), pos), 1, Integer::sum);
             Vec3 face = Vec3.atBottomCenterOf(pos.above());
             if (seconds >= SECONDS) {
-                SOAKED.remove(pos);
+                SOAKED.remove(GlobalPos.of(level.dimension(), pos));
                 level.setBlock(pos, HelixItems.ECLIPSED_HELIXITE.get().defaultBlockState(), Block.UPDATE_ALL);
                 SetPiecePayload.send(level, Piece.HELIX_ECLIPSED, face, face, 1, null);
                 level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.4F, 0.6F);
@@ -134,7 +140,7 @@ public final class EclipseCharging {
 
     /** The Company saw the light come down: the nearest player within reach takes the attention. */
     private static void notice(ServerLevel level, BlockPos pos) {
-        if (!CompanyAttention.enabled()) return;
+        if (!CompanyAttention.enabled() || com.jayptucker.heroesevolved.newworld.NewWorld.is(level)) return;
         ServerPlayer nearest = null;
         double best = (double) RADIUS * RADIUS * 2;
         for (ServerPlayer p : level.players()) {

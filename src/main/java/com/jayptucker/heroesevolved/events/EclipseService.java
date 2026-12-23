@@ -7,12 +7,16 @@ import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.EclipseCalendar;
 import com.jayptucker.heroesevolved.data.EclipseSavedData;
+import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import com.jayptucker.heroesevolved.data.EclipseTimeline.Phase;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
 import com.jayptucker.heroesevolved.meteor.Starfall;
 import com.jayptucker.heroesevolved.network.EclipseVisualSyncService;
+import com.jayptucker.heroesevolved.newpower.Sleepers;
+import com.jayptucker.heroesevolved.newworld.NewWorldData;
+import com.jayptucker.heroesevolved.turning.NoonFight;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.network.chat.Component;
@@ -34,6 +38,11 @@ import java.util.List;
  * off (departure). Dormant powers are handed out at totality, and only totality suppresses
  * powers. The first power a world ever sees is always Space-Time Manipulation, given to one
  * player chosen at random from everyone online at that totality; every later power is random.
+ *
+ * <p>There are two suns ({@link EclipseSky}): the old world's, which all of the above is about, and the new world's (2.0),
+ * whose first Eclipse comes {@link #FIRST_AFTER_LANDFALL} days after the first landfall and whose totality gives one of
+ * the new powers to everyone under it who has none ({@code newpower/Sleepers.totality}), for as long as it is dark. A
+ * method that names no sky is about the old world's.
  */
 public final class EclipseService {
     private static final ResourceLocation SOMETHING_FEELS_DIFFERENT_ADVANCEMENT =
@@ -45,6 +54,15 @@ public final class EclipseService {
     private EclipseService() {
     }
 
+    /**
+     * The new world's first Eclipse: at noon this many days after the day someone first lands there (or after the day this
+     * was first run, in a world where they already had). By then whatever slept in those who crossed has had a night to
+     * wake in, and whoever has none has not waited long.
+     */
+    public static final int FIRST_AFTER_LANDFALL = 2;
+    /** How often, in the new world's totality, anyone without a power is looked for (ticks). */
+    private static final int GIVES_EVERY = 10;
+
     /** The day time seen last tick, to notice a jump ({@code /time add}); {@link #seenFor} is the server it was seen on. */
     private static long seenDayTime;
     private static MinecraftServer seenFor;
@@ -52,34 +70,55 @@ public final class EclipseService {
     static final long JUMP = 1_200;
 
     public static void tick(MinecraftServer server) {
-        ServerLevel level = server.overworld();
-        EclipseSavedData eclipseData = EclipseSavedData.get(level);
+        long dayTime = server.overworld().getDayTime();
         EclipseCalendar.setIntervalDays(HeroesEvolvedConfig.COMMON.eclipseIntervalDays.get());
-        EclipseCalendar.setAnchorDay(eclipseData.anchorDay());
-        long gameTime = level.getGameTime();
-        if (seenFor == server && WorldEvent.ECLIPSE.on(level) && catchUp(eclipseData, seenDayTime, level.getDayTime())) {
-            EclipseCalendar.setAnchorDay(eclipseData.anchorDay());
+        for (EclipseSky sky : EclipseSky.values()) tick(server, sky, dayTime);
+        seenFor = server;
+        seenDayTime = dayTime;
+    }
+
+    /** Whether Eclipses come by themselves under {@code sky}: its switch, and in the new world, someone there to see one. */
+    private static boolean comes(MinecraftServer server, EclipseSky sky) {
+        ServerLevel level = server.getLevel(sky.dimension);
+        return level != null && WorldEvent.ECLIPSE.on(level) && (sky == EclipseSky.OLD || NewWorldData.get(server).any());
+    }
+
+    private static void tick(MinecraftServer server, EclipseSky sky, long dayTime) {
+        EclipseSavedData eclipseData = EclipseSavedData.get(server, sky);
+        long gameTime = server.overworld().getGameTime();
+        long day = EclipseCalendar.day(dayTime);
+        boolean comes = comes(server, sky);
+        if (sky == EclipseSky.NEW && comes && anchorAfterLandfall(eclipseData, dayTime)) {
+            EclipseVisualSyncService.syncToAll(server);
+            HeroesEvolved.LOGGER.info("The new world's first Eclipse comes on day {}.", eclipseData.anchorDay() + 1);
+        }
+        EclipseCalendar.setAnchorDay(sky, eclipseData.anchorDay());
+        if (seenFor == server && comes && catchUp(sky, eclipseData, seenDayTime, dayTime)) {
+            EclipseCalendar.setAnchorDay(sky, eclipseData.anchorDay());
             EclipseVisualSyncService.syncToAll(server);
         }
-        seenFor = server;
-        seenDayTime = level.getDayTime();
+        // Noonday's light is what the Director's fight is about: nothing crosses the sun over it.
+        if (sky == EclipseSky.NEW && NoonFight.now() != null) {
+            keepClear(server, sky, day);
+            return;
+        }
 
         if (eclipseData.isActive()) {
             Phase phase = eclipseData.timeline().phaseAt(gameTime);
 
             if (phase == Phase.NONE) {
-                end(server);
+                end(server, sky);
             } else if (phase != eclipseData.announced()) {
-                enterPhase(server, eclipseData, phase);
+                enterPhase(server, sky, eclipseData, phase);
+            } else if (phase == Phase.TOTALITY && sky == EclipseSky.NEW && gameTime % GIVES_EVERY == 0) {
+                handOutNewPowers(server, witnesses(server, sky));
             }
             return;
         }
 
-        long dayTime = level.getDayTime();
-        long day = EclipseCalendar.day(dayTime);
         eclipseData.rewindCalendar(day);
 
-        if (!WorldEvent.ECLIPSE.on(level) || !EclipseCalendar.isEclipseDay(day) || eclipseData.lastEclipseDay() == day) {
+        if (!comes || !EclipseCalendar.isEclipseDay(sky, day) || eclipseData.lastEclipseDay() == day) {
             return;
         }
 
@@ -89,7 +128,7 @@ public final class EclipseService {
 
         // A server that comes up mid-Eclipse joins it in progress, so the peak still lands at noon.
         if (sinceFirstContact >= 0 && sinceFirstContact < planned.endGameTime()) {
-            begin(server, configuredTimeline(gameTime - sinceFirstContact), day);
+            begin(server, sky, configuredTimeline(gameTime - sinceFirstContact), day);
         }
     }
 
@@ -99,13 +138,15 @@ public final class EclipseService {
      * the missed Eclipse comes at the next noon (today's, if first contact is still ahead), and the cycle runs on from
      * there. Before the story has set the calendar it waits for the story instead. Returns whether it moved the calendar.
      */
-    public static boolean catchUp(EclipseSavedData data, long from, long to) {
+    public static boolean catchUp(EclipseSavedData data, long from, long to) { return catchUp(EclipseSky.OLD, data, from, to); }
+
+    static boolean catchUp(EclipseSky sky, EclipseSavedData data, long from, long to) {
         if (to - from <= JUMP || data.neverEclipsed() && data.anchorDay() == EclipseCalendar.UNANCHORED) return false;
         EclipseTimeline planned = configuredTimeline(0);
         long over = EclipseCalendar.PEAK_TIME_OF_DAY + planned.totalityTicks() / 2;
         long missed = -1;
-        for (long e = EclipseCalendar.nextEclipseDay(EclipseCalendar.day(from)); e * EclipseCalendar.TICKS_PER_DAY + over <= to;
-             e = EclipseCalendar.nextEclipseDay(e + 1)) {
+        for (long e = EclipseCalendar.nextEclipseDay(sky, EclipseCalendar.day(from)); e * EclipseCalendar.TICKS_PER_DAY + over <= to;
+             e = EclipseCalendar.nextEclipseDay(sky, e + 1)) {
             if (e * EclipseCalendar.TICKS_PER_DAY + over > from && data.lastEclipseDay() != e) missed = e;
         }
         if (missed < 0) return false;
@@ -123,26 +164,46 @@ public final class EclipseService {
      * past that has handed them out, and is only over.
      */
     public static void clearSky(MinecraftServer server, long from) {
-        ServerLevel level = server.overworld();
-        EclipseSavedData data = EclipseSavedData.get(level);
+        long now = server.overworld().getDayTime(), day = EclipseCalendar.day(now);
         EclipseCalendar.setIntervalDays(HeroesEvolvedConfig.COMMON.eclipseIntervalDays.get());
-        EclipseCalendar.setAnchorDay(data.anchorDay());
-        long now = level.getDayTime(), day = EclipseCalendar.day(now);
-        // The day skipped over just now, before the next tick finds it and puts its Eclipse at today's noon.
-        if (catchUp(data, from, now)) EclipseCalendar.setAnchorDay(data.anchorDay());
+        for (EclipseSky sky : EclipseSky.values()) {
+            EclipseSavedData data = EclipseSavedData.get(server, sky);
+            EclipseCalendar.setAnchorDay(sky, data.anchorDay());
+            // The day skipped over just now, before the next tick finds it and puts its Eclipse at today's noon.
+            if (catchUp(sky, data, from, now)) EclipseCalendar.setAnchorDay(sky, data.anchorDay());
+            // The new world's first is counted from the day they really land on.
+            if (sky == EclipseSky.NEW && data.neverEclipsed() && data.anchorDay() != EclipseCalendar.UNANCHORED && data.anchorDay() < day + FIRST_AFTER_LANDFALL) {
+                data.anchor(day + FIRST_AFTER_LANDFALL);
+                EclipseCalendar.setAnchorDay(sky, data.anchorDay());
+            }
+            keepClear(server, sky, day);
+        }
         seenFor = server;
         seenDayTime = now;
+        EclipseVisualSyncService.syncToAll(server);
+    }
+
+    /** Nothing is on {@code sky}'s sun today: what is goes off it, and one still owed its hand-out comes tomorrow instead. */
+    private static void keepClear(MinecraftServer server, EclipseSky sky, long day) {
+        EclipseSavedData data = EclipseSavedData.get(server, sky);
         boolean on = data.isActive();
-        boolean owed = on ? phase(server) == Phase.APPROACH && EclipseCalendar.isEclipseDay(data.lastEclipseDay())
-                : EclipseCalendar.isEclipseDay(day) && data.lastEclipseDay() != day;
+        boolean owed = on ? phase(server, sky) == Phase.APPROACH && EclipseCalendar.isEclipseDay(sky, data.lastEclipseDay())
+                : EclipseCalendar.isEclipseDay(sky, day) && data.lastEclipseDay() != day && comes(server, sky);
         if (!on && !owed) return;
         data.end();
         if (owed) {
             data.anchor(day + 1);
-            EclipseCalendar.setAnchorDay(day + 1);
+            EclipseCalendar.setAnchorDay(sky, day + 1);
         }
         EclipseVisualSyncService.syncToAll(server);
         HeroesEvolved.LOGGER.info("The sky is kept clear on day {}{}", day + 1, owed ? ": its Eclipse comes the day after" : "");
+    }
+
+    /** Anchors the new world's calendar {@link #FIRST_AFTER_LANDFALL} days on from {@code dayTime}, once. Returns whether it did. */
+    static boolean anchorAfterLandfall(EclipseSavedData data, long dayTime) {
+        if (data.anchorDay() != EclipseCalendar.UNANCHORED) return false;
+        data.anchor(EclipseCalendar.day(dayTime) + FIRST_AFTER_LANDFALL);
+        return true;
     }
 
     /**
@@ -181,22 +242,26 @@ public final class EclipseService {
     }
 
     /** Starts a full Eclipse now, from first contact. */
-    public static boolean start(MinecraftServer server) {
-        if (isActive(server)) {
+    public static boolean start(MinecraftServer server) { return start(server, EclipseSky.OLD); }
+
+    public static boolean start(MinecraftServer server, EclipseSky sky) {
+        if (isActive(server, sky)) {
             return false;
         }
 
         ServerLevel level = server.overworld();
-        begin(server, configuredTimeline(level.getGameTime()), EclipseCalendar.day(level.getDayTime()));
+        begin(server, sky, configuredTimeline(level.getGameTime()), EclipseCalendar.day(level.getDayTime()));
         return true;
     }
 
     /** Jumps straight to totality, starting an Eclipse if needed. Used by admins and tests. */
-    public static boolean beginTotality(MinecraftServer server) {
-        ServerLevel level = server.overworld();
-        EclipseSavedData eclipseData = EclipseSavedData.get(level);
+    public static boolean beginTotality(MinecraftServer server) { return beginTotality(server, EclipseSky.OLD); }
 
-        if (phase(server) == Phase.TOTALITY) {
+    public static boolean beginTotality(MinecraftServer server, EclipseSky sky) {
+        ServerLevel level = server.overworld();
+        EclipseSavedData eclipseData = EclipseSavedData.get(server, sky);
+
+        if (phase(server, sky) == Phase.TOTALITY) {
             return false;
         }
 
@@ -205,45 +270,56 @@ public final class EclipseService {
 
         if (eclipseData.isActive()) {
             eclipseData.retime(timeline);
-            enterPhase(server, eclipseData, Phase.TOTALITY);
+            enterPhase(server, sky, eclipseData, Phase.TOTALITY);
         } else {
             // begin(...) already enters totality: entering it again said it twice and handed out powers twice.
-            begin(server, timeline, EclipseCalendar.day(level.getDayTime()));
+            begin(server, sky, timeline, EclipseCalendar.day(level.getDayTime()));
         }
         return true;
     }
 
-    public static boolean end(MinecraftServer server) {
-        EclipseSavedData eclipseData = EclipseSavedData.get(server.overworld());
+    public static boolean end(MinecraftServer server) { return end(server, EclipseSky.OLD); }
+
+    public static boolean end(MinecraftServer server, EclipseSky sky) {
+        EclipseSavedData eclipseData = EclipseSavedData.get(server, sky);
 
         if (!eclipseData.isActive()) {
             return false;
         }
 
         eclipseData.end();
-        say(server, Component.literal("The eclipse fades from the sky."));
+        say(server, sky, Component.literal("The eclipse fades from the sky."));
         EclipseVisualSyncService.syncToAll(server);
         return true;
     }
 
-    public static boolean isActive(MinecraftServer server) {
-        return EclipseSavedData.get(server.overworld()).isActive();
+    public static boolean isActive(MinecraftServer server) { return isActive(server, EclipseSky.OLD); }
+
+    public static boolean isActive(MinecraftServer server, EclipseSky sky) {
+        return EclipseSavedData.get(server, sky).isActive();
     }
 
-    public static EclipseTimeline timeline(MinecraftServer server) {
-        return EclipseSavedData.get(server.overworld()).timeline();
+    public static Phase phase(MinecraftServer server) { return phase(server, EclipseSky.OLD); }
+
+    public static Phase phase(MinecraftServer server, EclipseSky sky) {
+        return EclipseSavedData.get(server, sky).timeline().phaseAt(server.overworld().getGameTime());
     }
 
-    public static Phase phase(MinecraftServer server) {
-        return timeline(server).phaseAt(server.overworld().getGameTime());
+    public static boolean isTotality(MinecraftServer server) { return isTotality(server, EclipseSky.OLD); }
+
+    public static boolean isTotality(MinecraftServer server, EclipseSky sky) {
+        return phase(server, sky) == Phase.TOTALITY;
     }
 
-    public static boolean isTotality(MinecraftServer server) {
-        return phase(server) == Phase.TOTALITY;
+    /** The phase of the Eclipse in {@code level}'s own sky: none where there is no sun. */
+    public static Phase phaseOver(ServerLevel level) {
+        EclipseSky sky = EclipseSky.over(level);
+        return sky == null ? Phase.NONE : phase(level.getServer(), sky);
     }
 
     /**
-     * Only the black sun silences powers, and only under it: in the Overworld, during totality. The partial phases
+     * Only the black sun silences powers, and only under it: in the Overworld or the new world (each its own sun), during
+     * totality. The partial phases
      * before and after do not, and nor does anywhere the sun isn't (the Nether, the End and its fight, the past, story
      * places), a choice the user made in December 2026; until then totality switched powers off in every dimension.
      */
@@ -251,24 +327,27 @@ public final class EclipseService {
         return player.level() instanceof ServerLevel level && silencesPowersIn(level);
     }
 
-    /** Whether totality is switching powers off in this world right now: the Overworld only. */
+    /** Whether totality is switching powers off in this world right now: only where its sun is overhead. */
     public static boolean silencesPowersIn(ServerLevel level) {
-        return level.dimension() == net.minecraft.world.level.Level.OVERWORLD && isTotality(level.getServer());
+        return phaseOver(level) == Phase.TOTALITY;
     }
 
     /** Days until the next Eclipse: 0 on Eclipse day before it begins, -1 while one is on (a wanderer's hint, travel/Wanderer). */
-    public static long daysToNext(MinecraftServer server) {
-        if (isActive(server)) return -1;
-        ServerLevel level = server.overworld();
-        long today = EclipseCalendar.day(level.getDayTime());
-        EclipseSavedData eclipseData = EclipseSavedData.get(level);
-        return EclipseCalendar.nextEclipseDay(eclipseData.lastEclipseDay() == today ? today + 1 : today) - today;
+    public static long daysToNext(MinecraftServer server) { return daysToNext(server, EclipseSky.OLD); }
+
+    public static long daysToNext(MinecraftServer server, EclipseSky sky) {
+        if (isActive(server, sky)) return -1;
+        long today = EclipseCalendar.day(server.overworld().getDayTime());
+        return EclipseCalendar.nextEclipseDay(sky, EclipseSavedData.get(server, sky).lastEclipseDay() == today ? today + 1 : today) - today;
     }
 
     /** A one-line status for admins: the current phase, or when the next Eclipse falls. */
-    public static Component describe(MinecraftServer server) {
+    public static Component describe(MinecraftServer server) { return describe(server, EclipseSky.OLD); }
+
+    public static Component describe(MinecraftServer server, EclipseSky sky) {
         ServerLevel level = server.overworld();
-        EclipseTimeline timeline = timeline(server);
+        EclipseSavedData eclipseData = EclipseSavedData.get(server, sky);
+        EclipseTimeline timeline = eclipseData.timeline();
         long now = level.getGameTime();
 
         return switch (timeline.phaseAt(now)) {
@@ -277,9 +356,11 @@ public final class EclipseService {
             case DEPARTURE -> Component.literal("Eclipse departing: " + seconds(timeline.endGameTime() - now) + " left.");
             case NONE -> {
                 long today = EclipseCalendar.day(level.getDayTime());
-                EclipseSavedData eclipseData = EclipseSavedData.get(level);
-                long next = EclipseCalendar.nextEclipseDay(eclipseData.lastEclipseDay() == today ? today + 1 : today);
-                String why = eclipseData.neverEclipsed() ? eclipseData.anchorDay() != EclipseCalendar.UNANCHORED
+                if (sky == EclipseSky.NEW && !comes(server, sky))
+                    yield Component.literal(NewWorldData.get(server).any() ? "No Eclipse is active, and none comes by itself (Events: new world)."
+                            : "No Eclipse is active. The first comes " + FIRST_AFTER_LANDFALL + " days after someone first lands there.");
+                long next = EclipseCalendar.nextEclipseDay(sky, eclipseData.lastEclipseDay() == today ? today + 1 : today);
+                String why = eclipseData.neverEclipsed() ? sky == EclipseSky.NEW ? " That world's first." : eclipseData.anchorDay() != EclipseCalendar.UNANCHORED
                         ? " The world's first, set by the first walk out of the bunker."
                         : " The world's first; it moves to the day after the first walk out of the bunker." : "";
                 yield Component.literal("No Eclipse is active. Next Eclipse: day " + (next + 1)
@@ -371,12 +452,21 @@ public final class EclipseService {
             return false;
         }
 
-        // The chosen feel it; nobody is told what it is, or that it waits for a fight.
+        chosen(server, player);
+        return true;
+    }
+
+    /** The new world's hand-out: one of the new powers, asleep, for everyone under its black sun who has none. No roll: they have waited for it. */
+    static void handOutNewPowers(MinecraftServer server, List<ServerPlayer> under) {
+        for (ServerPlayer player : Sleepers.totality(server, under)) chosen(server, player);
+    }
+
+    /** The chosen feel it; nobody is told what it is, or that it waits for a fight. */
+    private static void chosen(MinecraftServer server, ServerPlayer player) {
         player.sendSystemMessage(Component.literal("Something in your blood answers the dark.")
                 .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
         player.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0F, 0.8F);
         awardSomethingFeelsDifferent(server, player);
-        return true;
     }
 
     private static EclipseTimeline configuredTimeline(long startGameTime) {
@@ -388,46 +478,49 @@ public final class EclipseService {
         );
     }
 
-    private static void begin(MinecraftServer server, EclipseTimeline timeline, long day) {
-        EclipseSavedData eclipseData = EclipseSavedData.get(server.overworld());
+    private static void begin(MinecraftServer server, EclipseSky sky, EclipseTimeline timeline, long day) {
+        EclipseSavedData eclipseData = EclipseSavedData.get(server, sky);
         eclipseData.begin(timeline, day);
         Phase phase = timeline.phaseAt(server.overworld().getGameTime());
 
         if (phase != Phase.NONE) {
-            enterPhase(server, eclipseData, phase);
+            enterPhase(server, sky, eclipseData, phase);
         }
     }
 
-    /** Whether {@code player} lives under this sun: anywhere but the new world, which has a sun of its own. */
-    static boolean under(ServerPlayer player) { return !com.jayptucker.heroesevolved.newworld.NewWorld.is(player.level()); }
+    /** Whether {@code player} lives under the old world's sun: anywhere but the new world, which has a sun of its own. */
+    static boolean under(ServerPlayer player) { return EclipseSky.of(player.level()) == EclipseSky.OLD; }
 
-    private static List<ServerPlayer> witnesses(MinecraftServer server) {
-        return server.getPlayerList().getPlayers().stream().filter(EclipseService::under).toList();
+    private static List<ServerPlayer> witnesses(MinecraftServer server, EclipseSky sky) {
+        return server.getPlayerList().getPlayers().stream().filter(p -> EclipseSky.of(p.level()) == sky).toList();
     }
 
-    private static void say(MinecraftServer server, Component line) {
-        HeroesEvolved.LOGGER.info("Eclipse: {}", line.getString());
-        for (ServerPlayer player : witnesses(server)) player.sendSystemMessage(line);
+    private static void say(MinecraftServer server, EclipseSky sky, Component line) {
+        HeroesEvolved.LOGGER.info("Eclipse ({}): {}", sky, line.getString());
+        for (ServerPlayer player : witnesses(server, sky)) player.sendSystemMessage(line);
     }
 
-    private static void enterPhase(MinecraftServer server, EclipseSavedData eclipseData, Phase phase) {
+    private static void enterPhase(MinecraftServer server, EclipseSky sky, EclipseSavedData eclipseData, Phase phase) {
         eclipseData.announce(phase);
+        boolean fresh = sky == EclipseSky.NEW;
 
         switch (phase) {
-            case APPROACH -> say(server, Component.literal("The moon begins to slide across the sun..."));
+            case APPROACH -> say(server, sky, Component.literal(fresh ? "The moon begins to slide across the wounded sun..."
+                    : "The moon begins to slide across the sun..."));
             case TOTALITY -> {
-                say(server, Component.literal("Totality. The sun is gone, and every power on Earth falls silent.").withStyle(ChatFormatting.DARK_AQUA));
+                say(server, sky, Component.literal("Totality. The sun is gone, and every power " + (fresh ? "under it" : "on Earth") + " falls silent.").withStyle(ChatFormatting.DARK_AQUA));
 
-                for (ServerPlayer player : witnesses(server)) {
+                for (ServerPlayer player : witnesses(server, sky)) {
                     player.playNotifySound(SoundEvents.BEACON_DEACTIVATE, SoundSource.AMBIENT, 1.0F, 0.5F);
                 }
 
-                handOutPowers(server, witnesses(server));
+                if (fresh) handOutNewPowers(server, witnesses(server, sky));
+                else handOutPowers(server, witnesses(server, sky));
             }
             case DEPARTURE -> {
-                say(server, Component.literal("A diamond of light breaks the dark. The sun, and your powers, return."));
+                say(server, sky, Component.literal("A diamond of light breaks the dark. The sun, and your powers, return."));
 
-                for (ServerPlayer player : witnesses(server)) {
+                for (ServerPlayer player : witnesses(server, sky)) {
                     player.playNotifySound(SoundEvents.BEACON_ACTIVATE, SoundSource.AMBIENT, 1.0F, 0.7F);
                 }
             }

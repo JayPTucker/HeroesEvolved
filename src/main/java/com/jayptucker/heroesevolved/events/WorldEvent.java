@@ -11,7 +11,8 @@ import java.util.function.Function;
 
 /**
  * The world events of 1.0, and the one answer to "may this start by itself here?" ({@link #on}). They belong to the old
- * world: the new world (2.0) has events of its own, so there every one of these is off. A few could run there (they need
+ * world: the new world (2.0) has events of its own, so there every one of these is off but the Eclipse, which has a sun of
+ * its own there and gives a power to whoever has none ({@code data/EclipseSky}). A few more could run there (they need
  * only a town), so an admin can switch those on; the rest have no switch there because they never happen there.
  * <p>
  * Each switch is a line in the config file, changed in game by {@link WorldEventSettings} (the admin console's two rows,
@@ -19,7 +20,7 @@ import java.util.function.Function;
  * or command still works, except Sylar's, whose switch has always stopped him altogether.
  */
 public enum WorldEvent {
-    ECLIPSE("eclipse", "Eclipse", "the sun goes dark at noon every few days and dormant powers are handed out", false),
+    ECLIPSE("eclipse", "Eclipse", "the sun goes dark at noon every few days and dormant powers are handed out", true),
     BLACKOUT("blackout", "Blackout", "what climbs out of the ground at an Eclipse's totality", false),
     MELTDOWN("meltdowns", "Meltdowns", "a villager who melts down after an Eclipse", false),
     AWAKENING("awakenings", "Awakenings and storms", "villagers born with a gift, and gifts waking: renegades, guardians and overload storms", true),
@@ -47,6 +48,9 @@ public enum WorldEvent {
         this.reachesNewWorld = reachesNewWorld;
         this.older = older;
     }
+
+    /** Whether it is on in the new world unless an admin turns it off. */
+    public boolean onInNewWorld() { return this == ECLIPSE; }
 
     /** Whether the config needs a new line for its switch in the old world. */
     public boolean needsOldSwitch() { return older == null; }

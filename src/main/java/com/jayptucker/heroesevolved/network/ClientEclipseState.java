@@ -1,58 +1,64 @@
 package com.jayptucker.heroesevolved.network;
 
 import com.jayptucker.heroesevolved.data.EclipseCalendar;
+import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
-/** Client-only copy of the server's current Eclipse timeline. */
+import java.util.Arrays;
+
+/** Client-only copy of the server's current Eclipse timelines, one for each sky; what is asked of it is answered for the level this client stands in. */
 public final class ClientEclipseState {
-    private static EclipseTimeline timeline = EclipseTimeline.NONE;
+    private static final EclipseTimeline[] TIMELINES = {EclipseTimeline.NONE, EclipseTimeline.NONE};
 
     private ClientEclipseState() {
     }
 
-    public static boolean isEclipseActive() {
-        return timeline.scheduled();
+    /** The timeline of the sun over this client, or none where there is no sun. */
+    public static EclipseTimeline timeline() {
+        return timeline(Minecraft.getInstance().level);
     }
 
-    public static EclipseTimeline timeline() {
-        return timeline;
+    private static EclipseTimeline timeline(@Nullable Level level) {
+        EclipseSky sky = level == null ? null : EclipseSky.over(level);
+        return sky == null ? EclipseTimeline.NONE : TIMELINES[sky.ordinal()];
     }
 
     public static void set(EclipseTimeline value, int intervalDays) {
-        set(value, intervalDays, EclipseCalendar.anchorDay());
+        set(EclipseSky.OLD, value, intervalDays, EclipseCalendar.anchorDay());
     }
 
     /** The server's timeline and calendar: its interval and the world's first Eclipse day, so the moon's phases match. */
-    public static void set(EclipseTimeline value, int intervalDays, long anchorDay) {
-        timeline = value;
+    public static void set(EclipseSky sky, EclipseTimeline value, int intervalDays, long anchorDay) {
+        TIMELINES[sky.ordinal()] = value;
         EclipseCalendar.setIntervalDays(intervalDays);
-        EclipseCalendar.setAnchorDay(anchorDay);
+        EclipseCalendar.setAnchorDay(sky, anchorDay);
     }
 
     public static void clear() {
-        timeline = EclipseTimeline.NONE;
+        Arrays.fill(TIMELINES, EclipseTimeline.NONE);
     }
 
-    /** Current client time in ticks, or a negative value when there is no Overworld sky to show. */
+    /** Current client time in ticks, or a negative value when no Eclipse is over this client. */
     public static double now(float partialTick) {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || !level.dimension().equals(Level.OVERWORLD) || !timeline.scheduled()) return -1;
+        if (!timeline(level).scheduled()) return -1;
         return level.getGameTime() + partialTick;
     }
 
-    /** Strength of the Eclipse shadow over this level right now, 0 to 1. Only the Overworld has one. */
+    /** Strength of the Eclipse shadow over this level right now, 0 to 1. Only a sky with a sun in it has one. */
     public static float darkness(ClientLevel level, float partialTick) {
-        if (!timeline.scheduled() || !level.dimension().equals(Level.OVERWORLD)) return 0;
-        return timeline.darkness(level.getGameTime() + partialTick);
+        EclipseTimeline timeline = timeline(level);
+        return timeline.scheduled() ? timeline.darkness(level.getGameTime() + partialTick) : 0;
     }
 
     /** True while the moon is in front of the sun, so the sky draws no second moon opposite it. */
     public static boolean hidesVanillaMoon() {
         double now = now(0);
-        return now >= 0 && timeline.phaseAt(now) != EclipseTimeline.Phase.NONE;
+        return now >= 0 && timeline().phaseAt(now) != EclipseTimeline.Phase.NONE;
     }
 
     public static float darkness(float partialTick) {

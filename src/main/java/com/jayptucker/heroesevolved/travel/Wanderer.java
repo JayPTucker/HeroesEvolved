@@ -276,9 +276,9 @@ public final class Wanderer extends Party {
 
     /** What they say about the sky: when the sun next goes dark, and what it does. */
     static List<String> sky(ServerLevel level) {
-        long days = EclipseService.daysToNext(level.getServer());
+        long days = EclipseService.daysToNext(level.getServer(), com.jayptucker.heroesevolved.data.EclipseSky.of(level));
         List<String> out = new ArrayList<>();
-        if (days >= 0 && !com.jayptucker.heroesevolved.events.WorldEvent.ECLIPSE.on(level.getServer().overworld())) {
+        if (days >= 0 && !com.jayptucker.heroesevolved.events.WorldEvent.ECLIPSE.on(level)) {
             out.add("The sun's been steady a good long while. No dark days coming, by my count.");
             return out;
         }

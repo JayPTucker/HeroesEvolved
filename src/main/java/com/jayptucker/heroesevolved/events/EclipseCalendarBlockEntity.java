@@ -50,7 +50,7 @@ public final class EclipseCalendarBlockEntity extends BlockEntity {
     /** Asks the server's calendar again, and tells clients and comparators if anything moved. */
     public void refresh(ServerLevel server) {
         long today = EclipseCalendar.day(server.getServer().overworld().getDayTime());
-        long days = EclipseService.daysToNext(server.getServer());
+        long days = EclipseService.daysToNext(server.getServer(), com.jayptucker.heroesevolved.data.EclipseSky.of(server));
         boolean nowActive = days < 0;
         long next = nowActive ? today : today + days;
         int cycle = EclipseCalendar.intervalDays();

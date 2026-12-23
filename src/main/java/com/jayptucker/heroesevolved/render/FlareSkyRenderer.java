@@ -101,6 +101,8 @@ public final class FlareSkyRenderer {
 
         // The sun, in its own frame (the rotation vanilla uses).
         float visible = 1 - rain;
+        // With the moon in front of it only its edge is left: the glare and rays go, the fire looping off it stays.
+        float dark = com.jayptucker.heroesevolved.network.ClientEclipseState.darkness(partial);
         boolean round = pack && com.jayptucker.heroesevolved.compat.iris.IrisLink.roundSun();
         if (visible > .01F) {
             PoseStack sun = new PoseStack();
@@ -124,7 +126,7 @@ public final class FlareSkyRenderer {
             if (pack) RenderSystem.setShaderColor(PACK_LIGHT[0], PACK_LIGHT[1], PACK_LIGHT[2], 1);
             wave(sun.last().pose(), progress, seconds, visible * (1 - thrown), level[1]);
             sun.popPose();
-            sun(sun.last().pose(), progress, seconds, visible, FlareClient.flash(partial), round, pack);
+            sun(sun.last().pose(), progress, seconds, visible, FlareClient.flash(partial), round, pack, 1 - .82F * dark);
             RenderSystem.setShaderColor(1, 1, 1, 1);
             if (FlareClient.scarred()) scar(sun.last().pose(), progress, seconds, visible * (1 - thrown), FlareClient.flash(partial));
         }
@@ -148,7 +150,7 @@ public final class FlareSkyRenderer {
         return new net.minecraft.world.phys.Vec3(d.x, d.y, d.z);
     }
 
-    private static void sun(Matrix4f m, float progress, float seconds, float visible, float flash, boolean round, boolean pack) {
+    private static void sun(Matrix4f m, float progress, float seconds, float visible, float flash, boolean round, boolean pack, float glare) {
         // A deep gold in the storm, whitening as its heat builds on its last day; as it hits it swells over the flash.
         float heat = FlareClient.hit(progress, flash);
         float size = SUN_HALF * Mth.lerp(FlareClient.swell(progress, flash), FlareGeometry.sunScale(Math.min(progress, .999F)), FlareGeometry.sunScale(progress));
@@ -160,14 +162,14 @@ public final class FlareSkyRenderer {
         float pulse = .85F + .15F * Mth.sin(seconds * 1.7F);
         // Its own glow and rays, in its own gold: the Eclipse's halo texture is a green and violet swirl, and any tint
         // of it came out teal by day and olive and mauve in the heat (the multiplayer check's photographs).
-        glow(m, size * .9F, size * 4.4F, r, g * .92F, b * .75F, (.5F + .3F * heat) * visible, round);
-        rays(m, size, seconds, r, g, b, (.35F + .3F * heat) * pulse * visible, round);
+        glow(m, size * .9F, size * 4.4F, r, g * .92F, b * .75F, (.5F + .3F * heat) * visible * glare, round);
+        rays(m, size, seconds, r, g, b, (.35F + .3F * heat) * pulse * visible * glare, round);
         if (round) {
-            sprite(m, CORONA, size * 3.1F, seconds * -.03F, r, g, b, (.55F + .3F * heat) * pulse * visible);
-            sprite(m, CORONA, size * 2.2F, Mth.PI + seconds * .05F, r, g, b, .6F * visible);
+            sprite(m, CORONA, size * 3.1F, seconds * -.03F, r, g, b, (.55F + .3F * heat) * pulse * visible * glare);
+            sprite(m, CORONA, size * 2.2F, Mth.PI + seconds * .05F, r, g, b, .6F * visible * glare);
         } else {
             // The corona texture is round: a square sun gets a second square glow, breathing, in its place.
-            glow(m, size, size * 2.6F, r, g, b * .9F, (.45F + .3F * heat) * pulse * visible, false);
+            glow(m, size, size * 2.6F, r, g, b * .9F, (.45F + .3F * heat) * pulse * visible * glare, false);
         }
         // The swollen disc, a hot core over vanilla's square sun.
         RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);

@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.helix;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import net.minecraft.ChatFormatting;
@@ -77,10 +78,10 @@ public final class EclipseGlasses extends Item implements Equipable {
         return sun.y > 0 && look.normalize().dot(sun) >= SUN_CONE;
     }
 
-    /** Whether staring now would hurt: a partial phase, in the overworld, under open sky, bare-eyed. */
+    /** Whether staring now would hurt: a partial phase of the sun overhead, under open sky, bare-eyed. */
     public static boolean exposed(ServerPlayer player) {
-        if (!(player.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return false;
-        EclipseTimeline.Phase phase = EclipseService.phase(level.getServer());
+        if (!(player.level() instanceof ServerLevel level)) return false;
+        EclipseTimeline.Phase phase = EclipseService.phaseOver(level);
         if (phase != EclipseTimeline.Phase.APPROACH && phase != EclipseTimeline.Phase.DEPARTURE) return false;
         if (worn(player) || player.isSpectator() || player.hasEffect(MobEffects.BLINDNESS)) return false;
         return level.canSeeSky(BlockPos.containing(player.getEyePosition())) && atSun(level, player.getLookAngle());
@@ -90,7 +91,7 @@ public final class EclipseGlasses extends Item implements Equipable {
     public static void tick(ServerTickEvent.Post event) {
         var server = event.getServer();
         if (server.getTickCount() % CHECK != 0) return;
-        if (!EclipseService.isActive(server)) {
+        if (!EclipseService.isActive(server) && !EclipseService.isActive(server, EclipseSky.NEW)) {
             STARING.clear();
             WARNED.clear();
             return;

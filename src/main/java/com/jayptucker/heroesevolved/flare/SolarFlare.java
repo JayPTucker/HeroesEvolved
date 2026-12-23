@@ -360,6 +360,8 @@ public final class SolarFlare {
 
     static boolean exposed(ServerPlayer p, float swelter) {
         Level level = p.level();
+        // The moon is in front of it: totality is shade for everyone.
+        if (level instanceof ServerLevel under && com.jayptucker.heroesevolved.events.EclipseService.silencesPowersIn(under)) return false;
         // Under the dome at Noonday the flare breaks on the aurora (turning/NoonFight).
         if (!level.isDay() || p.isCreative() || com.jayptucker.heroesevolved.turning.NoonFight.sheltered(p)) return false;
         // Water keeps it off until it boils; then open water is no shelter.

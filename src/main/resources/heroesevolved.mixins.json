@@ -44,6 +44,7 @@
     "PossessionSyncMixin",
     "PossessionPermissionMixin",
     "EclipseMoonPhaseMixin",
+    "MoonByWorldMixin",
     "SoulFireBlockMixin",
     "InvertedHealMixin",
     "SunlessBurnMixin",

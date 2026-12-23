@@ -5,9 +5,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** World-persistent state for the global Eclipse event. */
+/** What is saved of one sun's Eclipses ({@link EclipseSky}). */
 public final class EclipseSavedData extends SavedData {
-    private static final String DATA_NAME = "heroesevolved_eclipse";
     private static final long NONE = -1L;
 
     private long eclipseId;
@@ -19,10 +18,15 @@ public final class EclipseSavedData extends SavedData {
     /** The world's first Eclipse day, once the story has set it ({@link EclipseCalendar#anchorDay()}). */
     private long anchorDay = EclipseCalendar.UNANCHORED;
 
+    /** The old world's. */
     public static EclipseSavedData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(
+        return get(level.getServer(), EclipseSky.OLD);
+    }
+
+    public static EclipseSavedData get(net.minecraft.server.MinecraftServer server, EclipseSky sky) {
+        return server.overworld().getDataStorage().computeIfAbsent(
                 new Factory<>(EclipseSavedData::new, EclipseSavedData::load),
-                DATA_NAME
+                sky.data
         );
     }
 

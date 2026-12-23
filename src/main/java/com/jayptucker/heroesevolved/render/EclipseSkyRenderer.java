@@ -36,6 +36,10 @@ import static org.lwjgl.opengl.GL11.GL_LEQUAL;
  * In that frame +x is level (north-south) and +z points along the sun's path, so the moon's diagonal crossing puts the
  * last light on its upper corner, where the title shows it. Vanilla's own moon is not drawn meanwhile
  * ({@code EclipseOneMoonMixin}).
+ *
+ * <p>Over the new world it crosses the struck, flaring sun ({@code FlareSkyRenderer}, drawn first): the moon and all its
+ * light are as much bigger as that sun is, its light is that sun's own ember and gold instead of the title's teal, and the
+ * fire looping off the sun's edge shows all round it, as it does in a real totality.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class EclipseSkyRenderer {
@@ -76,7 +80,8 @@ public final class EclipseSkyRenderer {
         return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/gui/title/" + name + ".png");
     }
 
-    @SubscribeEvent
+    /** After the flare's sky, whose sun it covers. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
     public static void onRenderLevel(RenderLevelStageEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
 
@@ -91,7 +96,8 @@ public final class EclipseSkyRenderer {
         }
 
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        double now = ClientEclipseState.now(partialTick);
+        // The fall into the new world and its title have a sky of their own.
+        double now = com.jayptucker.heroesevolved.client.newworld.LandfallClient.flare(partialTick) >= 0 ? -1 : ClientEclipseState.now(partialTick);
         EclipseTimeline timeline = ClientEclipseState.timeline();
         Phase phase = now < 0 ? Phase.NONE : timeline.phaseAt(now);
         // Rain hides the sun in vanilla; it hides the moon in front of it too.
@@ -112,6 +118,13 @@ public final class EclipseSkyRenderer {
         if (pack) {
             float scale = beyondTerrain(minecraft) / SKY_DISTANCE;
             poseStack.scale(scale, scale, scale);
+        }
+        // The flaring sun is bigger than the plain one, and so is what covers it.
+        float flare = com.jayptucker.heroesevolved.client.FlareClient.shown(partialTick);
+        ember = flare >= 0;
+        if (ember) {
+            float bigger = com.jayptucker.heroesevolved.flare.FlareGeometry.sunScale(Math.min(flare, .999F));
+            poseStack.scale(bigger, 1, bigger);
         }
         Matrix4f matrix = poseStack.last().pose();
 
@@ -140,11 +153,12 @@ public final class EclipseSkyRenderer {
         if (corona > 0.01F) {
             additive();
             float halo = (0.59F + 0.14F * Mth.cos(seconds * 0.45F)) * 0.75F * corona;
-            sprite(matrix, HALO, moonX, moonZ, TITLE_LIGHT_HALF * 1.35F, TITLE_LIGHT_HALF * 1.35F,
+            // It is a swirl of green and violet, and no tint of it makes fire: the flaring sun has its own glow.
+            if (!ember) sprite(matrix, HALO, moonX, moonZ, TITLE_LIGHT_HALF * 1.35F, TITLE_LIGHT_HALF * 1.35F,
                     0.16F * Mth.sin(seconds * 0.34F), 1, 1, 1, halo);
             // The corona's hot corner is baked at the texture's upper right; turned half a turn for the far side.
-            sprite(matrix, coronaTexture, moonX, moonZ, TITLE_LIGHT_HALF, TITLE_LIGHT_HALF, 0, 1, 1, 1, corona * leaving);
-            sprite(matrix, coronaTexture, moonX, moonZ, TITLE_LIGHT_HALF, TITLE_LIGHT_HALF, Mth.PI, 1, 1, 1,
+            sprite(matrix, coronaTexture, moonX, moonZ, TITLE_LIGHT_HALF, TITLE_LIGHT_HALF, 0, 1, ember ? .74F : 1, ember ? .42F : 1, corona * leaving);
+            sprite(matrix, coronaTexture, moonX, moonZ, TITLE_LIGHT_HALF, TITLE_LIGHT_HALF, Mth.PI, 1, ember ? .74F : 1, ember ? .42F : 1,
                     corona * (1 - leaving));
         }
 
@@ -209,7 +223,7 @@ public final class EclipseSkyRenderer {
     }
 
     /** Fog fades with the sky so the horizon does not glow while the stars are out. */
-    @SubscribeEvent
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
     public static void onFogColor(ViewportEvent.ComputeFogColor event) {
         float darkness = ClientEclipseState.darkness((float) event.getPartialTick());
 
@@ -241,6 +255,9 @@ public final class EclipseSkyRenderer {
     private interface Face {
         void draw(Matrix4f matrix, float x, float z, float halfSize, float red, float green, float blue, float alpha);
     }
+
+    /** Whether the sun being covered now is a flaring one, so its light is fire (set for each draw). */
+    private static boolean ember;
 
     /** Points round a round moon's edge: enough that its outline reads as a circle even close up. */
     private static final int ROUND_STEPS = 64;
@@ -336,7 +353,7 @@ public final class EclipseSkyRenderer {
                 + (1 - leaving) * heat(px - returningX, pz - returningZ);
         buffer.addVertex(matrix, x + corner[0] * MOON_HALF_SIZE * band[0], SKY_DISTANCE,
                         z + corner[1] * MOON_HALF_SIZE * band[0])
-                .setColor(0.43F + 0.56F * heat, 0.69F + 0.24F * heat, 0.81F,
+                .setColor(ember ? 1 : 0.43F + 0.56F * heat, ember ? 0.46F + 0.47F * heat : 0.69F + 0.24F * heat, ember ? 0.14F + 0.6F * heat : 0.81F,
                         strength * band[1] * (0.55F + 0.45F * heat));
     }
 
