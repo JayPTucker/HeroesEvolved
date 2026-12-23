@@ -18,7 +18,7 @@ public final class NewWorldSettings {
     static final ModConfigSpec.ConfigValue<String> WORLD_TERRAIN, WORLD_BIOMES, NETHER_TERRAIN, NETHER_BIOMES, END_TERRAIN;
     static final ModConfigSpec.ConfigValue<List<? extends String>> EXCLUDED_MODS, EXCLUDED_BIOMES, EXCLUDED_FEATURES,
             EXCLUDED_STRUCTURES, EXCLUDED_MOBS, ALWAYS_KEEP;
-    static final ModConfigSpec.BooleanValue LOOT;
+    static final ModConfigSpec.BooleanValue LOOT, KEEP_OLD_LAND;
 
     private NewWorldSettings() {}
 
@@ -78,8 +78,20 @@ public final class NewWorldSettings {
                         "including what those mods add to vanilla's chests.")
                 .define("leaveOutLoot", true);
         b.pop();
+
+        b.comment("The old world: the Overworld everyone starts in.").push("oldWorld");
+        KEEP_OLD_LAND = b.comment("A terrain mod such as Terralith changes the Overworld as well as the new world. In a world already explored that leaves",
+                        "cliffs where old ground meets new, and it gives the new world's look away before anyone falls into it.",
+                        "true: the old world keeps the land Minecraft itself makes, with whatever other mods add to it, and only the new world",
+                        "gets the terrain mod's land, plants and structures. false: both get it. It does nothing without a terrain mod.",
+                        "Set it before the terrain mod is first used: ground already made keeps what it has. Takes effect after a restart.")
+                .define("keepOldLand", false);
+        b.pop();
         SPEC = b.build();
     }
+
+    /** Whether the old world keeps Minecraft's own land when a mod changes it ({@link KeptLand}). */
+    static boolean keepOldLand() { return SPEC.isLoaded() && KEEP_OLD_LAND.get(); }
 
     static boolean isLong(String s) {
         try { Long.parseLong(s); return true; } catch (NumberFormatException e) { return false; }
