@@ -287,9 +287,12 @@ public final class WakingGameTests {
         var server = h.getLevel().getServer();
         NewWorldData data = NewWorldData.get(server);
         WalkerData walkers = WalkerData.get(server);
+        // (Another test's player with Space-Time, still in the server's list, would have as good a claim to the shards.)
+        Runnable others = NewWorldGameTests.alone(server);
         NewHero stabber = new NewHero(h, ModAbilities.PYROKINESIS_ID, 5, true), time = new NewHero(h, ModAbilities.TIME_MANIPULATION_ID, 5, true), other = new NewHero(h, ModAbilities.CRYOKINESIS_ID, 5, true);
         try {
             Choices.clearAll(server);
+            List.copyOf(com.jayptucker.heroesevolved.newpower.SleeperData.get(server).all().keySet()).forEach(com.jayptucker.heroesevolved.newpower.SleeperData.get(server)::forget);
             for (var power : NewPowers.DRAWN) PowerOwnershipSavedData.get(server).release(power);
             PowerOwnershipSavedData.get(server).release(ModAbilities.TIME_MANIPULATION_ID);
             PowerOwnershipSavedData.get(server).claim(ModAbilities.TIME_MANIPULATION_ID, time.p.getUUID());
@@ -348,6 +351,7 @@ public final class WakingGameTests {
                 walkers.all().remove(hero.p.getUUID());
                 clean(hero);
             }
+            others.run();
             was.back();
         }
         h.succeed();

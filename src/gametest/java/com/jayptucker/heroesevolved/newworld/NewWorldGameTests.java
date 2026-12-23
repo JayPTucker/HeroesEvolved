@@ -63,7 +63,7 @@ public final class NewWorldGameTests {
      * what this returns is run.
      */
     @SuppressWarnings("unchecked")
-    static Runnable alone(net.minecraft.server.MinecraftServer server) {
+    public static Runnable alone(net.minecraft.server.MinecraftServer server) {
         var list = server.getPlayerList();
         java.util.List<ServerPlayer> others = java.util.List.copyOf(list.getPlayers());
         var daylight = server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT);
