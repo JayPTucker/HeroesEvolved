@@ -593,11 +593,10 @@ public final class NewWorldGameTests {
 
     /**
      * The fall burns two of their four pieces of armor off them, one at a time, lowest first, and all but wears out the
-     * others; as they strike it turns the server's share of the stacks
-     * they carry to ash, one for one; the story's one-of-a-kind things come through; the console's undo gives it all back.
+     * others. Nothing else they carry burns but a radio, which never comes through; the console's undo gives it all back.
      */
     @GameTest(template = "rewind_empty", batch = "newworld_burn", timeoutTicks = 420 + VolumeGeometry.TITLE)
-    public static void theFallBurnsHalfTheirArmorAndMostOfWhatTheyCarry(GameTestHelper h) {
+    public static void theFallBurnsHalfTheirArmorAndNothingElseButARadio(GameTestHelper h) {
         clean(h);
         var server = h.getLevel().getServer();
         ServerPlayer p = EndBattleGameTests.player(h, 12);
@@ -610,7 +609,7 @@ public final class NewWorldGameTests {
         for (int i = 0; i < 24; i++) inv.setItem(i, new ItemStack(Items.IRON_INGOT, i + 1));
         inv.setItem(30, new ItemStack(ModItems.HIRO_SWORD.get()));
         inv.setItem(Inventory.SLOT_OFFHAND, new ItemStack(Items.TORCH, 7));
-        // A radio never comes through, whatever else is left them (reborn/Radios); one more stack, and one more that burns.
+        // A radio never comes through, whatever else does (reborn/Radios).
         ItemStack radio = com.jayptucker.heroesevolved.radio.EmergencyBand.radio();
         int radios = radio.isEmpty() ? 0 : 1;
         inv.setItem(31, radio.copy());
@@ -640,7 +639,7 @@ public final class NewWorldGameTests {
                     try {
                         int ash = 0, left = 0;
                         for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(ModItems.ASH.get())) ash++; else if (!inv.getItem(i).isEmpty()) left++;
-                        h.assertTrue(ash == 20 + radios && left == 8, "Of 25 stacks 20 are ash, and the radio, 5 are left, and the sword, and two pieces of armor: " + ash + " and " + left);
+                        h.assertTrue(ash == radios && left == 28 && inv.countItem(Items.IRON_INGOT) == 300 && inv.countItem(Items.TORCH) == 7, "All 25 stacks, the sword and two pieces of armor are left, and only the radio is ash: " + ash + " and " + left);
                         h.assertTrue(radios == 0 || inv.countItem(radio.getItem()) == 0, "No radio comes through");
                         for (int i : stay) {
                             ItemStack on = p.getItemBySlot(Burning.WORN[i]);
@@ -704,12 +703,13 @@ public final class NewWorldGameTests {
             p.getInventory().clearContent();
             p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
             for (int i = 0; i < 10; i++) p.getInventory().setItem(i, new ItemStack(Items.IRON_INGOT, 2));
+            config.newWorldAshPercent.set(80);
             h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross");
             Vec3 aim = NewWorld.ground(world(h), NewWorldData.get(server).crossed(p.getUUID()).landing());
             h.assertTrue(Landfall.struck(p) && NewWorld.is(p.level()) && p.position().distanceTo(aim) < 3, "On the ground at once: " + p.position() + " for " + aim);
             h.assertTrue(NewWorldData.get(server).crossed(p.getUUID()).landed(), "And down for good");
             h.assertTrue(worn(p) == 0 && p.getInventory().countItem(Items.IRON_INGOT) == 4 && p.getInventory().countItem(ModItems.ASH.get()) == 16,
-                    "Burnt all the same: " + p.getInventory().countItem(Items.IRON_INGOT) + " iron, " + p.getInventory().countItem(ModItems.ASH.get()) + " ash");
+                    "Burnt all the same, and 80% of the pack where the server says so: " + p.getInventory().countItem(Items.IRON_INGOT) + " iron, " + p.getInventory().countItem(ModItems.ASH.get()) + " ash");
             // Nothing burns where the server says so.
             config.newWorldAshPercent.set(0);
             config.newWorldBurnsArmor.set(false);

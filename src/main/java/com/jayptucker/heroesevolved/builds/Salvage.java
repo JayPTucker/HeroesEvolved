@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.builds;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.newworld.Burning;
 import com.jayptucker.heroesevolved.newworld.NewWorldGen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -39,7 +38,8 @@ public final class Salvage {
      * {@code AIR}: nothing there. {@code LEFT_OUT}: its mod or it is left out of the new world, or it could never be
      * moved. {@code WORKS}: it does something (machines, spawners, beacons). {@code ASH}: worth too much. {@code BURNT}:
      * plants, water, fire. {@code KEPT}: signs, beds, banners, heads and lecterns, and chests and all that keeps things
-     * ({@link Stores}), which always come. {@code MAY}: the rest, of which about a third does.
+     * ({@link Stores}), which always come. {@code MAY}: the rest, of which as many come as
+     * it takes for half of the whole build to stand ({@link Wreck#coming}).
      */
     public enum Fate { AIR, LEFT_OUT, WORKS, ASH, BURNT, KEPT, MAY }
 
@@ -65,10 +65,11 @@ public final class Salvage {
         public String words() {
             StringBuilder s = new StringBuilder().append(blocks).append(" blocks");
             if (blocks == 0) return s.toString();
-            s.append("; about ").append(Math.round(may * Wreck.SHARE) + kept).append(" would come through");
+            int come = Math.max(kept, Wreck.coming(blocks, kept + may));
+            s.append("; about ").append(come).append(" would come through (").append(Math.round(come * 100F / blocks)).append("%)");
             if (stores > 0) {
                 s.append(", with all ").append(stores).append(" of its chests and other stores");
-                if (stacks > 0) s.append(" and the ").append(stacks).append(" stacks in them, ").append(Math.round(Burning.share() * 100)).append("% of those turned to ash");
+                if (stacks > 0) s.append(" and the ").append(stacks).append(" stacks in them, ").append(Math.round(Stores.share() * 100)).append("% of those turned to ash");
             }
             int lost = leftOut + works + ash;
             if (lost > 0) s.append(". Never: ").append(leftOut).append(" the new world leaves out, ").append(works).append(" that do something, ").append(ash).append(" too valuable");
