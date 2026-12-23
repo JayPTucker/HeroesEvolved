@@ -426,6 +426,12 @@ public final class GuideScreen extends Screen {
                         Component.translatable("combo.heroesevolved." + combo.id()),
                         Component.translatable("ability." + partner.getNamespace() + "." + partner.getPath())), room));
             }
+            Component blue = trueBlue(own, "guide.heroesevolved.combat.combo");
+            if (blue != null) {
+                combos.addAll(font.split(blue, room));
+                combos.addAll(font.split(Component.translatable("guide.heroesevolved.combat.true_blue",
+                        com.jayptucker.heroesevolved.combo.TrueBlue.LEVEL, ModKeyMappings.COMBO.getTranslatedKeyMessage()), room));
+            }
             lines.addAll(font.split(Component.translatable(combos.isEmpty() ? "guide.heroesevolved.combat.no_combos"
                     : "guide.heroesevolved.combat.yours", ownName), room));
             lines.addAll(combos);
@@ -498,7 +504,18 @@ public final class GuideScreen extends Screen {
                     Component.translatable("combo.heroesevolved." + combo.id()),
                     Component.translatable("ability." + partner.getNamespace() + "." + partner.getPath())));
         }
+        Component blue = trueBlue(id, "guide.heroesevolved.gifts.combo");
+        if (blue != null) combos.add(blue);
         section(lines, "guide.heroesevolved.gifts.combos", combos, room);
+    }
+
+    /** The one Aurora and Sunborn have, which is no {@code PowerCombos.Combo} ({@code combo/TrueBlue}); null for any other power. */
+    private static Component trueBlue(net.minecraft.resources.ResourceLocation own, String line) {
+        boolean aurora = own.equals(com.jayptucker.heroesevolved.newpower.NewPowers.AURORA);
+        if (!aurora && !own.equals(com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN)) return null;
+        var partner = aurora ? com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN : com.jayptucker.heroesevolved.newpower.NewPowers.AURORA;
+        return Component.translatable(line, Component.translatable("combo.heroesevolved." + com.jayptucker.heroesevolved.combo.TrueBlue.ID),
+                Component.translatable("ability." + partner.getNamespace() + "." + partner.getPath()));
     }
 
     /** How many lines the chapter's first page and each later page hold, worked out before its lines are laid. */

@@ -217,7 +217,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 | **Mirror Shot** | Fire Sunshot into water, ice or glass at a low angle | It reflects and keeps going |
 | **Signal Flare** | Sneak-press Flash at the sky at night | A flare that friends see from far away (and so do others) |
 | **Sundial** | Stand still at noon with empty hands | Zenith's halo fills twice as fast |
-| **Burning Mirror** | Hold Burning Glass on a friend's Aurora Field Lens or your own Prism | The beam comes out far wider |
+| **Burning Mirror** | Hold Burning Glass on your own Prism | The beam comes out far wider |
 
 ## Reactions
 
@@ -226,7 +226,6 @@ Mirage's and Duplication's, which arrive with those powers.
 
 | With | What happens |
 | --- | --- |
-| Aurora (iron) | Light through a Field Lens or Curtain bends and splits, and comes out wider |
 | Worldwalking (the between) | A beam into one seam comes out of every other at once, split between them |
 | Entropy (decay) | Old things dry out in your light, and crumble without being hit |
 | Overgrowth (growth) | Every plant a Sunspot touches is ripe at once |
@@ -236,6 +235,10 @@ Mirage's and Duplication's, which arrive with those powers.
 | Heavyweight (strength) | A thrown block that passes through Sunspot lands white-hot |
 | Duplication (copies) | A Sunshot thrown to one of them is passed hand to hand, and leaves from every hand at once |
 
+**Aurora isn't one of them.** Your light goes through an Aurora's Lens and Curtain as if they weren't there, and nothing
+either of you does sets anything off in the other, unless you both choose it: then you take hands and fire
+[True Blue](power-combos.md#true-blue), a beam that goes through walls.
+
 ## The flare (planned)
 
 These wait for the crossing and the flare's story.
@@ -244,8 +247,8 @@ These wait for the crossing and the flare's story.
   into you, until only a thread of light and one bright bead are left. Then the bead breaks and the whole sun is yours:
   its corona streams out, everyone near throws a long shadow, and it sinks into your chest.
 - **Awakening:** the story's ([How it wakes](#how-it-wakes)).
-- **At the observatory (around Level 10):** Sunborn and Aurora learn their combo: Burning Glass through Aurora's Field
-  Lens bends and splits to charge the array.
+- **At the observatory (around Level 10):** Sunborn and Aurora learn their combo, [True Blue](power-combos.md#true-blue)
+  (built; it opens at Level 10 anywhere until the story teaches it).
 - **At the turning (around Level 15):** Aurora raises Magnetosphere over the sky; Sunborn holds Second Dawn under it,
   drinking what breaks through, and sends it back up as the pillar.
 - **What the scientist says:** he explains how sunlight is stored in plants and how lenses focus it. He thinks Daylight

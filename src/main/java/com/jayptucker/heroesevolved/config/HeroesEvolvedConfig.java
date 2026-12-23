@@ -202,6 +202,7 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.DoubleValue quakeEarthquakeRadius;
         public final ModConfigSpec.BooleanValue quakeShattersFragileBlocks;
         public final ModConfigSpec.BooleanValue quakeBreaksBlocks;
+        public final ModConfigSpec.BooleanValue trueBlueBreaksBlocks;
         public final ModConfigSpec.IntValue quakeBlastEnergyCost;
         public final ModConfigSpec.IntValue quakeBlastDrainPerSecond;
         public final ModConfigSpec.IntValue quakeBlastCooldownTicks;
@@ -1181,6 +1182,12 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("dodgeEnergyCost", 8, 0, 100);
                 styleDodgeCooldownTicks = builder.comment("Ticks between two dodges.")
                         .defineInRange("dodgeCooldownTicks", 18, 0, 20 * 60);
+                builder.pop();
+
+                builder.push("combos");
+                trueBlueBreaksBlocks = builder
+                        .comment("Whether True Blue, the beam an Aurora and a Sunborn fire together, burns through the blocks in its way. Never bedrock or other unbreakable blocks, chests and machines, or what another player built; respects claim/protection mods and spawn protection.")
+                        .define("trueBlueBreaksBlocks", true);
                 builder.pop();
 
                 builder.push("telekinesis");

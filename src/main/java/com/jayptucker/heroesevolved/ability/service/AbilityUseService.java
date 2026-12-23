@@ -195,6 +195,8 @@ public final class AbilityUseService {
         if (EclipseService.arePowersSuppressed(player)) {
             return AbilityUseResult.POWER_SUPPRESSED;
         }
+        // Their hand is in someone else's, and all they have is going into it.
+        if (com.jayptucker.heroesevolved.combo.TrueBlue.running(player)) return AbilityUseResult.CANNOT_USE;
         // Sylar's death is a film (endgame/LastCut): nobody casts in it, through the inrush until the hole has them.
         // Nor being dragged into the End, up to the Dragon having had its say (endportal/Plunge).
         if (com.jayptucker.heroesevolved.endgame.LastCut.watching(player) || com.jayptucker.heroesevolved.endportal.Plunge.watching(player)) {

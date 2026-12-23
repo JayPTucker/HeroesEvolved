@@ -84,6 +84,8 @@ public final class ModPayloads {
             .playToServer(FightingStylePayload.TYPE, FightingStylePayload.STREAM_CODEC, FightingStylePayload::handle)
             .playToClient(FistsPayload.TYPE, FistsPayload.STREAM_CODEC, FistsPayload::handle)
             .playToServer(ComboPayload.TYPE, ComboPayload.STREAM_CODEC, ComboPayload::handle)
+            .playToClient(HandsPayload.TYPE, HandsPayload.STREAM_CODEC, HandsPayload::handle)
+            .playToClient(TrueBluePayload.TYPE, TrueBluePayload.STREAM_CODEC, TrueBluePayload::handle)
             .playToServer(VisionReachPayload.TYPE, VisionReachPayload.STREAM_CODEC, VisionReachPayload::handle)
             .playToClient(ComboStatePayload.TYPE, ComboStatePayload.STREAM_CODEC, ComboStatePayload::handle)
             .playToClient(ComboWindowPayload.TYPE, ComboWindowPayload.STREAM_CODEC, ComboWindowPayload::handle)

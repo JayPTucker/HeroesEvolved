@@ -1284,7 +1284,36 @@ public final class NewPowersPreview {
         }).at(-8, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.patch(p, OLD)).tap(14, give).shoot(18, 21, 24, 28, 34, 42, 46, 48, 50, 53, 57, 62, 72, 84, 96));
         s.add(new Scene("j03-rose-close", Lens.still(-1.9, 1.3, 1.2, 0, .7, 3)).as(NewPowers.ENTROPY).with(20).set(p -> { Mates.join(p, NewPowers.OVERGROWTH, anchor.add(-4, 0, -2), -30, true); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, foe(p, 0, 3, false)); look(p, 0, 1, 3); }).tap(14, give).shoot(22, 26, 32, 40, 46, 48, 50, 53));
         s.add(new Scene("j04-rotting-tree", Lens.still(-6, 3, 1, 0, 2, 4)).as(NewPowers.ENTROPY).with(20).set(p -> { Mates.war(p); ServerPlayer g = Mates.join(p, NewPowers.OVERGROWTH, anchor.add(4, 0, 6), 120, false); OvergrowthPreviewLink.tree(g, anchor.add(0, 0, 2.4)); OvergrowthPreviewLink.age(g, 80); look(p, 0, 1, 2.4); }).tap(6, print).shoot(4, 14, 22, 30, 38, 44, 52));
+        // True Blue (combo/TrueBlue): a hand held out at 0 and taken at 10, so it fires at 11 + TrueBlueGeometry.FIRE.
+        int fires = 11 + com.jayptucker.heroesevolved.combo.TrueBlueGeometry.FIRE, spent = 11 + com.jayptucker.heroesevolved.combo.TrueBlueGeometry.SPENT;
+        s.add(blue("k01-blue-close", Lens.still(-.6, 3.3, 3.2, .95, 1.15, .1), NewPowers.AURORA).shoot(-2, 4, 8, 14, 18, 23, 28, 34, 40, 46, 52, 57, fires - 1, fires + 1, fires + 3, fires + 8, spent - 4, spent + 2, spent + 5, spent + 12));
+        s.add(blue("k09-blue-shoulders", Lens.still(.95, 2.3, -2.7, .95, 1.3, 1.4), NewPowers.AURORA).time(DUSK).shoot(8, 20, 28, 36, 44, 52, 58, fires + 1, fires + 6, spent + 3));
+        s.add(blue("k02-blue-close-night", Lens.still(3.4, 1.7, 2.6, .8, 1.15, .2), NewPowers.AURORA).time(NIGHT).shoot(8, 23, 30, 38, 46, 56, fires + 2, fires + 20, spent + 3));
+        s.add(blue("k03-blue-side", Lens.still(-13, 5.5, 4, 0, 2, 11), NewPowers.AURORA).set(NewPowersPreview::hill).shoot(50, fires, fires + 1, fires + 2, fires + 4, fires + 8, fires + 16, fires + 30, spent - 2, spent + 2, spent + 6, spent + 14));
+        s.add(blue("k04-blue-back-night", Lens.still(-4.5, 3.4, -5.5, .8, 1.8, 6), NewPowers.AURORA).time(NIGHT).set(NewPowersPreview::hill).shoot(30, 55, fires + 1, fires + 4, fires + 20, fires + 40, spent + 3));
+        s.add(blue("k05-blue-first", FIRST, NewPowers.AURORA).hud().set(NewPowersPreview::hill).shoot(-2, 6, 14, 20, 30, 40, 50, 58, fires + 1, fires + 4, fires + 20, fires + 40, spent + 2, spent + 8));
+        s.add(blue("k06-blue-first-sunborn", FIRST, NewPowers.SUNBORN).time(DUSK).hud().set(NewPowersPreview::hill).shoot(-2, 6, 14, 30, 50, fires + 4, fires + 30));
+        s.add(blue("k07-blue-stopped", Lens.still(-7, 3.4, 9, 0, 1.6, 15), NewPowers.AURORA).time(DUSK).set(p -> { for (int x = -4; x <= 5; x++) for (int y = 0; y < 6; y++) block(p, x, y, 17, net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState()); foe(p, .6, 12, false); })
+                .shoot(56, fires + 3, fires + 8, fires + 20, fires + 40));
+        s.add(blue("k08-blue-swung", Lens.still(-3, 9, -9, 3, 3, 10), NewPowers.AURORA).time(DUSK).at(fires + 8, p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), -40, -18)).shoot(fires + 4, fires + 12, fires + 20, fires + 40));
         return s;
+    }
+
+    /** {@code power}'s holder with the other one of the pair on their left, both looking on: a hand held out, and taken ten ticks later. */
+    private static Scene blue(String name, Lens lens, ResourceLocation power) {
+        return new Scene(name, lens).as(power).with(30).set(p -> {
+            Mates.join(p, power.equals(NewPowers.AURORA) ? NewPowers.SUNBORN : NewPowers.AURORA, anchor.add(1.9, 0, -.5), 0, true);
+            foe(p, .4, 9, true); foe(p, 1.6, 11, false);
+            com.jayptucker.heroesevolved.combat.PowerCombos.resetCooldown(p);
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        }).at(0, p -> pressed(name, com.jayptucker.heroesevolved.combo.TrueBlue.press(p), p)).at(10, p -> pressed(name, com.jayptucker.heroesevolved.combo.TrueBlue.press(Mates.one(0)), p));
+    }
+    private static void pressed(String name, boolean did, ServerPlayer p) { if (!did) PreviewQuiet.report("NEW_POWERS FAIL " + name + ": the hand was refused"); }
+
+    /** Rock with ore in it, for a beam to go through. */
+    private static void hill(ServerPlayer p) {
+        for (int x = -4; x <= 5; x++) for (int z = 15; z <= 22; z++) for (int y = 0; y < 6 - Math.abs(x) / 2; y++)
+            block(p, x, y, z, ((x * 7 + z * 5 + y * 11) % 13 == 0 ? net.minecraft.world.level.block.Blocks.GOLD_ORE : (x + z * 3 + y) % 7 == 0 ? net.minecraft.world.level.block.Blocks.ANDESITE : net.minecraft.world.level.block.Blocks.STONE).defaultBlockState());
     }
 
     /** Someone who stands there with no plans of their own, but can be thrown, pulled and lifted. */

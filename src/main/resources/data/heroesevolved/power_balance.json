@@ -2745,6 +2745,16 @@
     "note": "with superspeed"
   },
   {
+    "power": "aurora",
+    "action": "combo_true_blue",
+    "energy": 40,
+    "base_energy": 20,
+    "cooldown": 3600,
+    "base_cooldown": 1200,
+    "role": "combo",
+    "note": "with sunborn"
+  },
+  {
     "power": "empathic_mimicry",
     "action": "mimicry_switch",
     "energy": 5,

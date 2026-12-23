@@ -290,27 +290,6 @@ public final class AuroraNodes {
         return at.distanceTo(centre) <= radius ? at : null;
     }
 
-    /** Light meeting an Aurora's Lens or Curtain: where, whose, and (a Lens) where it is bent to. */
-    public record Bent(Vec3 at, Vec3 towards, ServerPlayer owner, boolean lens) {}
-
-    /** The first Lens or Curtain of {@code p} or a friend that light from {@code a} to {@code b} passes through, or null (Sunborn asks). */
-    public static Bent bends(ServerPlayer p, Vec3 a, Vec3 b) {
-        Bent first = null;
-        double least = Double.MAX_VALUE;
-        for (Lens l : Casts.all(Lens.class)) {
-            if (l.level != p.serverLevel() || !friendly(p, l.p)) continue;
-            Vec3 at = through(l.at, l.facing, a, b, LENS_RADIUS);
-            if (at != null && at.distanceToSqr(a) < least) { least = at.distanceToSqr(a); first = new Bent(at, l.aim(), l.p, true); }
-        }
-        for (Curtain c : Casts.all(Curtain.class)) {
-            if (c.level != p.serverLevel() || !friendly(p, c.p)) continue;
-            Vec3 at = through(c.at.add(0, CURTAIN_HEIGHT * .5, 0), c.through, a, b, CURTAIN_WIDTH * .5);
-            if (at != null && at.y < c.at.y + CURTAIN_HEIGHT && at.distanceToSqr(a) < least) { least = at.distanceToSqr(a); first = new Bent(at, b, c.p, false); }
-        }
-        return first;
-    }
-    private static boolean friendly(ServerPlayer p, ServerPlayer other) { return p == other || com.jayptucker.heroesevolved.team.Allies.allied(p, other); }
-
     /** Induction: iron thrown through your own Curtain or Lens comes out white-hot. */
     static boolean hot(ServerPlayer p, Vec3 a, Vec3 b) {
         if (!has(p, "induction")) return false;

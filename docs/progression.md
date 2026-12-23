@@ -225,7 +225,7 @@ Level 20 needs the Mastery **and** a feat:
 | Shapeshifting | Spend 30 minutes in disguise among your shape's own kind |
 | Sonic Resonance | Catch 40 enemies in the burst of a Resonant Note |
 | Space-Time Manipulation | Undo your own death with Rewrite the Moment |
-| Sunborn | Hit 40 enemies with light bent by a prism, a lens or a glance off something |
+| Sunborn | Hit 40 enemies with light bent by a prism, a seam or a glance off something |
 | Superspeed | Run 20 km (20,000 blocks) with Accelerate |
 | Vibe | Catch 40 hostile projectiles in a Breach Guard |
 | Worldwalking | Send 40 things through your seams: shots, foes, friends or yourself |
