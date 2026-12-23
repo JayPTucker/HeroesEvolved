@@ -273,14 +273,17 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
      "No film" is not "not in the scene": `LastCut.watching` stays true with the film off, because it keeps players
      unhurt, out of the End's exit and in order while the hole drags them. A test of the switch looks at the packets
      sent (`ReckoningGameTests.withItsCutsceneOffTheHoleOpensAtOnce`), and what clears an event clears its watchers;
-  4. a branch in `CutscenePreview.filming`, and a test that nothing of it stays (`CutsceneGameTests.untouched`).
+  4. a branch in `CutscenePreview.filming`, and a test that nothing of it stays (`CutsceneGameTests.untouched`);
+  5. a line in `CutsceneGuard.watching`, the one place that says who is in a scene, unless a class it already asks covers it.
+     No mob targets or hurts anyone in one (the user, December 22, 2026). Ordinary dialogue boxes, out-of-body views and
+     a Super's camera are not cutscenes. `CutsceneGuardGameTests`.
   **A chapter's title** (VOLUME ONE and its card) is less work: `cutscene/ChapterTitles` plays it to whoever hasn't seen it
   (`CHAPTERS_SEEN`), keeps them unhurt, takes late ones in and tells its caller each tick whether to go on waiting;
   its clock starts only when every client says its world has loaded (`FilmReadyPayload`; at most ten seconds for a friend);
   `cutscene/TitleMove` is the glide (a way, a tilt, a lens, something to look at on the way, the card), given its places by
   one geometry class beside the scene (`ChapterThreeGeometry`, `ChapterFourGeometry`); `client/effects/ChapterFilm` draws
-  any of them. A new one is a `Chapter`, a geometry class, two pictures from `tools/generate-volume-title.py`, and the four
-  points above. Its test walks the whole move: the lens in the open, past people and not through them, bare ground under
+  any of them. A new one is a `Chapter`, a geometry class, two pictures from `tools/generate-volume-title.py`, and the first
+  four points above (`CutsceneGuard` already asks `ChapterTitles`). Its test walks the whole move: the lens in the open, past people and not through them, bare ground under
   the lettering, no jumps, for every size of party, and how long the words can be read (`TitleReads`). Chapter Five's is
   the exception: it is the first shot of the End's own film (`client/hole/ChapterTitle`), which measures land that is
   different in every world; all of them share the letters (`GroundLetters`: `flat` on a built floor, laid over the land outdoors).

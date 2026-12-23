@@ -36,7 +36,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Awakenings, intros, saving someone in danger | [awakenings.md](docs/agents/awakenings.md) |
 | Teams, allies, who a power spares or helps | [teams.md](docs/agents/teams.md); the player's page is [docs/teams.md](docs/teams.md) |
 | Two powers acting on each other | [power-interactions.md](docs/agents/power-interactions.md) |
-| Opening the End portal, shared channeling or a solo offering | [power-interactions.md](docs/agents/power-interactions.md), "End portal offerings", and [end-portal.md](docs/end-portal.md) |
+| Opening the End portal (four players, one with Space-Time), who it takes | [power-interactions.md](docs/agents/power-interactions.md), "End portal offerings", and [end-portal.md](docs/end-portal.md) |
 | The native End Dragon, Inheritance Sylar, grounding altars, End checkpoints or the rupture finale | The bosses skill, its [built-bosses.md](.claude/skills/minecraft-bosses/references/built-bosses.md), "The Living Seal", and [the-living-seal.md](docs/the-living-seal.md) |
 | The new world (crossing, landfall, old builds falling in, its Nether, End, towns and their people, relay stations, Noonday, Guynorman, the Director, the flare), Aerolite | [new-world.md](docs/agents/new-world.md), [aerolite.md](docs/agents/aerolite.md) |
 | Relics and their sealed dungeons in the new world (the freighter), the Endborn, ground nothing can break | [dungeons.md](docs/agents/dungeons.md), [relics-and-dungeons.md](docs/relics-and-dungeons.md) |
@@ -190,7 +190,7 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
 
 - **One question, one place.** Who is a friend (`Allies.allied`), who holds a creature in stopped time
   (`SpaceTimeService.holder`), who has a power (`MimicryService.imprintOf`), is this power switched off
-  (`Dampening.dampened`), is this gun jammed (`Jamming.jammed`), does a suit protect (`Suits`), may an old event start here (`WorldEvent.on`), what can a power answer (`Danger.answers`), what a power does to a boss's lock
+  (`Dampening.dampened`), is this gun jammed (`Jamming.jammed`), does a suit protect (`Suits`), may an old event start here (`WorldEvent.on`), is this player watching a scene (`CutsceneGuard.watching`: no mob may touch them), what can a power answer (`Danger.answers`), what a power does to a boss's lock
   (`BossLocks.key`), what ends a boss or story actor outright (`BossGear.unstoppable`, never `BYPASSES_INVULNERABILITY`). Add a branch to
   the existing question; never write a second copy ([kit-design.md](docs/agents/kit-design.md)).
 - **Add a style, not a second system.** A new vortex is a style of the shared tornado; a new fighting style is one

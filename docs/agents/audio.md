@@ -322,6 +322,12 @@ ears after it (`lastday_ringing`), played by `client/DazeView`.
   from the stab (`IntroScene.fightAt`), END from the blow that beats him until everyone is home (the butterfly effect, the
   theft and Peter's scene). Each fades over the one before it; a lost hold fades whatever plays. His Collection's theme
   (`SylarMusic`) now plays only in his hall.
+- **The End's two fights play the user's own tracks** (December 22, 2026). The Dragon has `end-dragon-fight.flac` as
+  `sounds/music/end_dragon_fight.ogg`; Sylar has the way back's `sylar_wayback_fight`. `client/sound/EndBattleMusic` loops one for
+  the whole of each fight and fades between them; the synthesized arrangements for each phase no longer play. Still
+  synthesized, each until the user gives a cue: the chord as the Dragon falls (`end_false_victory`), the one at Sylar's
+  death (`end_last_light`) and the record. `MUSIC HOOK` in the code marks where a cue is wanted; the reveal, the black
+  hole and the titles have none.
 
 ## Reusable patterns from Sylar's theme
 
