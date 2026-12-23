@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.town;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
+import com.jayptucker.heroesevolved.reborn.OldPeter;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.village.Days;
@@ -128,6 +129,9 @@ public final class Shops {
         for (TownPlan.Lot lot : plan.lots())
             if (lot.design() != null) for (Post p : drawn("town/" + lot.design().id()))
                 if (p.marker.startsWith(marker)) out.add(new Post(p.marker, plan.origin(lot).offset(p.at.rotate(plan.turn(lot)))));
+        // The first town's general store is Peter's, in a world that has him (reborn/OldPeter); in any other somebody ordinary keeps it.
+        if ("keeper:hardware".startsWith(marker) && plan == FirstTown.plan(level) && !OldPeter.here(level.getServer()))
+            for (BlockPos at : FirstTown.marked(level, "shop_counter")) out.add(new Post("keeper:hardware", at));
         for (Projects.Home h : v.built())
             for (Post p : drawn(h.template().getPath())) if (p.marker.startsWith(marker)) out.add(new Post(p.marker, h.origin().offset(p.at.rotate(h.rotation()))));
         return out;

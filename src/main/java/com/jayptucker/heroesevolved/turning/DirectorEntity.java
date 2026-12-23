@@ -61,6 +61,8 @@ public final class DirectorEntity extends Monster implements BossLocks.Lockable,
                 .add(Attributes.FOLLOW_RANGE, 48).add(Attributes.ARMOR, 0).add(Attributes.KNOCKBACK_RESISTANCE, .85).add(Attributes.STEP_HEIGHT, 1.1);
     }
 
+    /** (In a Peaceful world he vanished on his own steps, and nobody could ever get past him: the story waits on this fight.) */
+    @Override protected boolean shouldDespawnInPeaceful() { return false; }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(MOVE, 0); b.define(STATE, 0); b.define(PHASE, 1); }
     @Override protected void registerGoals() {}
 

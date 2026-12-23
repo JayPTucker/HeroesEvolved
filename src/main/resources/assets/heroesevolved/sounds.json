@@ -2163,5 +2163,94 @@
       "heroesevolved:redshift/scuff_2",
       "heroesevolved:redshift/scuff_3"
     ]
+  },
+  "reborn.dish": {
+    "subtitle": "subtitles.heroesevolved.reborn.dish",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/dish_1"
+      }
+    ]
+  },
+  "reborn.radio": {
+    "subtitle": "subtitles.heroesevolved.reborn.radio",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/radio_1"
+      },
+      {
+        "name": "heroesevolved:reborn/radio_2"
+      },
+      {
+        "name": "heroesevolved:reborn/radio_3"
+      }
+    ]
+  },
+  "reborn.shop_bell": {
+    "subtitle": "subtitles.heroesevolved.reborn.shop_bell",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/shop_bell_1"
+      },
+      {
+        "name": "heroesevolved:reborn/shop_bell_2"
+      }
+    ]
+  },
+  "reborn.rope": {
+    "subtitle": "subtitles.heroesevolved.reborn.rope",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/rope_1"
+      }
+    ]
+  },
+  "reborn.iron": {
+    "subtitle": "subtitles.heroesevolved.reborn.iron",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/iron_1"
+      }
+    ]
+  },
+  "reborn.beep": {
+    "subtitle": "subtitles.heroesevolved.reborn.beep",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/beep_1"
+      }
+    ]
+  },
+  "reborn.stir": {
+    "subtitle": "subtitles.heroesevolved.reborn.stir",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/stir_1"
+      }
+    ]
+  },
+  "reborn.hum": {
+    "subtitle": "subtitles.heroesevolved.reborn.hum",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/hum_1"
+      }
+    ]
+  },
+  "reborn.beam": {
+    "subtitle": "subtitles.heroesevolved.reborn.beam",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/beam_1"
+      }
+    ]
+  },
+  "reborn.door": {
+    "subtitle": "subtitles.heroesevolved.reborn.door",
+    "sounds": [
+      {
+        "name": "heroesevolved:reborn/door_1"
+      }
+    ]
   }
 }

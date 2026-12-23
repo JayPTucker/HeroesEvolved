@@ -1,0 +1,74 @@
+package com.jayptucker.heroesevolved.town;
+
+import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.turning.TurningData;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+
+import java.util.Set;
+import java.util.UUID;
+
+/** For the tests of other packages: a new world with a first town chosen in it (not made: nothing is built until somebody loads it). */
+public final class FirstTownTestSupport implements AutoCloseable {
+    private final ServerLevel world;
+    private final TurningData turning;
+    private final Observatory.Dome home, hint;
+    private final net.minecraft.core.BlockPos town;
+    public final TownPlan plan;
+
+    private static final Set<net.minecraft.world.level.ChunkPos> SPOILT = new java.util.HashSet<>();
+    private static ServerLevel SPOILT_IN;
+    /** The last one chosen, and those whose land has been made since, longest ago first. */
+    private static FirstTown.Found last;
+    private static final java.util.ArrayDeque<FirstTown.Found> MADE = new java.util.ArrayDeque<>();
+
+    public FirstTownTestSupport(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        world = NewWorld.world(server);
+        turning = TurningData.get(server);
+        home = turning.home; hint = turning.hint; town = turning.town;
+        TownGameTests.structures(world, true);
+        FirstTown.forget(world);
+        // (Another test may have made the land of the first choice: the next one, then, as the game itself does.)
+        // They are kept for the whole run: looking for one again for every test took most of a minute each by the tenth, and then found none.
+        if (SPOILT_IN != world) { SPOILT.clear(); MADE.clear(); last = null; SPOILT_IN = world; }
+        boolean chosen = last != null && FirstTown.settle(world, last);
+        if (!chosen && last != null) { MADE.add(last); SPOILT.add(last.chunk()); last = null; }
+        if (!chosen) {
+            // With its barn, which half of what uses this looks for. A world has only a dozen of those near its middle, and
+            // once they are all made the one used longest ago does again.
+            FirstTown.Found f = FirstTown.Search.of(world, SPOILT).run(() -> false);
+            if (f != null && f.barn() != null) chosen = FirstTown.settle(world, last = f);
+            if (!chosen && !MADE.isEmpty()) { f = MADE.poll(); MADE.add(f); last = null; chosen = FirstTown.settle(world, f, true); }
+        }
+        if (!chosen) close();
+        h.assertTrue(chosen, "A first town is chosen");
+        plan = FirstTown.plan(world);
+    }
+
+    /** The land had no room for Peter's barn, until what it returns is run. */
+    public Runnable barnless() {
+        FirstTown.Data d = FirstTown.Data.of(world);
+        Barn.Spot was = d.barn;
+        d.barn = null;
+        return () -> d.barn = was;
+    }
+
+    /** {@code id} has been in the town. */
+    public void arrive(UUID id) { FirstTown.arrive(world, id); }
+
+    @Override public void close() {
+        FirstTown.forget(world);
+        turning.home = home; turning.hint = hint; turning.town = town;
+        TownGameTests.structures(world, false);
+    }
+
+    /** Everything the townspeople say about the tall ones. */
+    public static java.util.List<String> tales() {
+        java.util.List<String> all = new java.util.ArrayList<>(java.util.List.of(TownTalk.TALL_TALES));
+        all.addAll(java.util.List.of(TownTalk.TALL_CHILD));
+        all.addAll(java.util.List.of(TownTalk.TALL_POLICE));
+        return all;
+    }
+}

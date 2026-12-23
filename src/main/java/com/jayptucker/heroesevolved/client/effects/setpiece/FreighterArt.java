@@ -97,7 +97,7 @@ final class FreighterArt {
     // ------------------------------------------------------------------ the Endborn's seam
 
     /** An upright lens {@code high} tall, open {@code k}: black inside, its two edges bright. */
-    private static void lens(Canvas c, Vec3 foot, double high, float k, float alpha, float time) {
+    static void lens(Canvas c, Vec3 foot, double high, float k, float alpha, float time) {
         if (k <= 0 || alpha <= 0) return;
         int n = 14;
         Vec3 side = side(c, foot);

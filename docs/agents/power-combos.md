@@ -117,6 +117,10 @@ one back. Their combo is `combo/TrueBlue`:
 - **`TrueBlueGeometry` holds the beats, the aim, the width and the strength,** read by the server (`bore`, `burn`), the
   bodies (`TrueBlueMotion`, `client/TrueBluePoses`) and the art (`TrueBlueArt`, drawn live from `ClientTrueBlue`, no
   `Piece`). Chapter One's own beam scene is the story's and separate.
+- **Something can answer it in its own way** (`TrueBlue.Struck`, asked in `burn` before the hurt): the Navigator loses every
+  coil and reels. Implement it on the entity; never test for the entity here.
+- **The story teaches it early** (`reborn/ColdRoom.teaches`, asked by `wields`): in the ship's last hold at any level, and for
+  good for whoever has `Deed.NAVIGATOR`.
 - **What it may break is `TrueBlue.may`:** never `WITHER_IMMUNE`, a block entity, protected or story ground, or a stranger's
   block (`entropy/Surfaces.theirs`); `WorldMutationPolicy.canEdit` is asked last, at the real break. A refused cell is
   remembered for the run, so a claim mod is asked once. `BORES` caps a tick's work.

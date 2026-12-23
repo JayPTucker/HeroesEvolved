@@ -74,12 +74,14 @@ public final class AdminEvents {
             || CUTSCENES.equals(id) || EVENTS_OLD.equals(id) || EVENTS_NEW.equals(id); }
 
     /** Whether {@code id} is a row of upkeep tools (nothing runs, so nothing to cancel). */
-    public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id) || NEW_POWERS.equals(id); }
+    public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id) || NEW_POWERS.equals(id)
+            || com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id); }
 
     /** How a tool row's state reads in the console. */
     public static String toolState(String id, boolean active) {
         if (DISCORD.equals(id)) return active ? "CONNECTED" : "NOT CONNECTED";
         if (NEW_POWERS.equals(id)) return active ? "SOME STILL ASLEEP" : "NONE ASLEEP";
+        if (com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id)) return active ? "RUNNING" : "NOT RUNNING";
         return active ? "FOUND" : "ALL CLEAR";
     }
 
@@ -368,6 +370,19 @@ public final class AdminEvents {
                         + " Everyone lands round it. The rooms under the lab can't be seen, dug into or entered until they are opened;"
                         + " the kitchen wall has a broken and a patched state for the story.",
                 false, com.jayptucker.heroesevolved.town.FirstTownAdmin.chosen(server), com.jayptucker.heroesevolved.town.FirstTownAdmin.STARTS));
+        // Volume Two, Chapter One (2.0: reborn/Reborn).
+        out.add(entry(com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW, "Volume Two: Reborn (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+                        + " for the buttons about a player / the rest: the whole world's one story",
+                com.jayptucker.heroesevolved.reborn.RebornAdmin.status(server)
+                        + " Someone who has stopped playing can be taken off the list even while they are away: /heroesevolved reborn without <name>."
+                        + " /heroesevolved reborn beat <beat> goes straight to any beat.",
+                com.jayptucker.heroesevolved.reborn.RebornAdmin.on(server), com.jayptucker.heroesevolved.reborn.RebornAdmin.can(server), com.jayptucker.heroesevolved.reborn.RebornAdmin.STARTS));
+        // The new world's nights (2.0: nights/Nights).
+        out.add(entry(com.jayptucker.heroesevolved.nights.NightsAdmin.ROW, "Nights in the new world (2.0)", true, (player ? target.getName().getString() + " and whoever is near them" : "Select an online player")
+                        + " / the last button: the whole world / cancel: everything out there goes",
+                com.jayptucker.heroesevolved.nights.NightsAdmin.status(server)
+                        + " Rain and towns keep the Endborn away, and a shut door keeps them out. Which nights they come, and monsters with old powers, can be switched off under World events.",
+                com.jayptucker.heroesevolved.nights.NightsAdmin.out(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null, com.jayptucker.heroesevolved.nights.NightsAdmin.STARTS));
         // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
         out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Go, Build and the Endborn / the rest: the whole world / cancel: send everyone inside out to the door",
@@ -456,10 +471,11 @@ public final class AdminEvents {
                 "Start the countdown", "Jump to the last hours", "Hit now", "Replay the eruption", "Clear the flare",
                 "Jump to its last day", "A day after it hit", "Its worst (3 days on)"));
         out.add(entry("meridian", "Relay stations and Noonday", true, (player ? target.getName().getString() : "Select a player") + " / cancel: the new world's countdown (whole server)",
-                com.jayptucker.heroesevolved.flare.FlareWatch.status(server) + " Finding the readings at Noonday starts it, for real: Find the readings does that for this player and their team."
+                com.jayptucker.heroesevolved.flare.FlareWatch.status(server) + (com.jayptucker.heroesevolved.flare.FlareWatch.waits(server) ? " Find the readings tells this player and their team, and starts no clock: the story does, once they have all read the date in Noonday's locked room."
+                        : " Finding the readings at Noonday starts it, for real: Find the readings does that for this player and their team.")
                         + " Go to takes them near the nearest one of the new world. Cancel stops the countdown and forgets who knew.",
                 com.jayptucker.heroesevolved.flare.FlareWatch.revealed(server), true,
-                "Go to a relay station", "Go to Noonday", "Find the readings", "Hits in a day", "Hits in a minute", "Guards stand down"));
+                "Go to a relay station", "Go to Noonday", "Find the readings", "Hits in a day", "Hits in a minute", "Guards stand down", "Start the countdown"));
         out.add(entry("turning", "Turning the flare", true, (player ? target.getName().getString() : "Select a player") + " / cancel: masts, the Director and the push (whole server)",
                 com.jayptucker.heroesevolved.turning.TurningCommands.status(server) + " Start the fight takes this player to Noonday's ring by day with the masts turned. Next goes on to his next phase, his end, or the rings full."
                         + " Cancel ends it and forgets the masts, the plan and that he was beaten.",
@@ -605,7 +621,7 @@ public final class AdminEvents {
             }
             case "objectives" -> switch (variant) {
                 case 0 -> {
-                    var next = com.jayptucker.heroesevolved.journal.Objectives.next(com.jayptucker.heroesevolved.journal.Objectives.progress(target));
+                    var next = com.jayptucker.heroesevolved.journal.Objectives.next(target);
                     yield next == null ? target.getName().getString() + " has done every objective."
                             : com.jayptucker.heroesevolved.journal.ObjectiveCommands.complete(target, next.id());
                 }
@@ -782,6 +798,8 @@ public final class AdminEvents {
                 default -> com.jayptucker.heroesevolved.newpower.Sleepers.forget(target);
             };
             case com.jayptucker.heroesevolved.town.FirstTownAdmin.ROW -> com.jayptucker.heroesevolved.town.FirstTownAdmin.start(server, target, variant);
+            case com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW -> com.jayptucker.heroesevolved.reborn.RebornAdmin.start(server, target, variant);
+            case com.jayptucker.heroesevolved.nights.NightsAdmin.ROW -> com.jayptucker.heroesevolved.nights.NightsAdmin.start(server, target, variant);
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
             case "shade" -> com.jayptucker.heroesevolved.shade.ShadeAdmin.act(target, variant);
             case "garden" -> target == null ? "Select an online player." : com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.start(target, variant);
@@ -814,6 +832,7 @@ public final class AdminEvents {
                 case 2 -> target == null ? "Select an online player to find them." : com.jayptucker.heroesevolved.outpost.OutpostCommands.found(target);
                 case 3 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, 24 * 3_600_000L);
                 case 4 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, 60_000);
+                case 6 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, com.jayptucker.heroesevolved.flare.FlareWatch.LENGTH);
                 default -> com.jayptucker.heroesevolved.outpost.OutpostCommands.standDown(server);
             };
             case "turning" -> switch (variant) {
@@ -878,6 +897,7 @@ public final class AdminEvents {
             case "wither" -> {com.jayptucker.heroesevolved.wither.WitherArena.reset(server,false);com.jayptucker.heroesevolved.story.claire.ClaireStory.breachShut(server);yield "Cancelled the Wither attempt and source breach; fighters return home and keep their belongings.";}
             case "eclipse" -> EclipseService.end(server) ? "Cancelled the Eclipse." : "No Eclipse is active.";
             case com.jayptucker.heroesevolved.events.WorldEventSettings.NEW_ECLIPSE -> EclipseService.end(server, EclipseSky.NEW) ? "Cancelled the new world's Eclipse." : "No Eclipse is over the new world.";
+            case com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW -> "Nothing to cancel: switch the story off, or put it back to its start.";
             case NEW_POWERS -> "Nothing to cancel: use Forget to begin again for one player.";
             case "eclipse_armour" -> target != null ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.drain(target)
                     : "Select an online player to drain their Eclipse armour.";
@@ -951,6 +971,7 @@ public final class AdminEvents {
             case "hole" -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
             case "builds" -> "Called off " + com.jayptucker.heroesevolved.builds.BuildFalls.cancel() + " build(s) still in the sky; they come later. Any that had struck is finished.";
             case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();
+            case com.jayptucker.heroesevolved.nights.NightsAdmin.ROW -> com.jayptucker.heroesevolved.nights.NightsAdmin.stop(server);
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.sendOut(server);
             case "houses" -> com.jayptucker.heroesevolved.heavyweight.WholeHouse.putBack(server, null) + " home(s) are back where they stood.";
             case "garden" -> com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.cancel(server);

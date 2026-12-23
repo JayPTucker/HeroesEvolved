@@ -80,6 +80,8 @@ public final class Dampening {
         if (com.jayptucker.heroesevolved.capture.Cuffs.cuffed(entity) || com.jayptucker.heroesevolved.capture.Downed.downed(entity)) return true;
         // The Asylum (Trello #257): a fallen fighter's power has gone out of them, and no power answers there.
         if (com.jayptucker.heroesevolved.asylum.Asylum.inside(entity)) return true;
+        // Volume Two, Chapter One's reactor, at the top of Noonday's tower: its light drowns every power in the room.
+        if (com.jayptucker.heroesevolved.reborn.LastRun.drowned(entity)) return true;
         return field(entity) != null;
     }
 

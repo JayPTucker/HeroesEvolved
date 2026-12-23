@@ -72,6 +72,9 @@ full: active time, exploring, ordinary kills, rescues and power practice. Past t
 until the next day. One grey line in chat says when you reach it, and the Mastery bar in the hero menu turns slate blue
 and reads "(tired until tomorrow)".
 
+**Volume Two's story teaches too**, once each and 3,000 in all over its first chapter. Its Mastery is kept for whoever has no
+power yet, and paid when the new one wakes.
+
 **Milestones always count in full**: bosses, ending a village's trouble, meteors, story notes and other world events.
 So a long session still grows you, but a marathon can't race far ahead of friends who play an evening at a time.
 

@@ -33,6 +33,10 @@ public final class TurningData extends SavedData {
     public @Nullable BlockPos town;
     /** The nearest observatory a search found, before anyone has been to one: what people in other towns point at. */
     public Observatory.@Nullable Dome hint;
+    /** The town Theresa lives in, by its bell, once known ({@link Theresa}). */
+    public @Nullable BlockPos hers;
+    /** Whether he has hung his own photograph up ({@link Neighbour#hang}): once, whatever anybody does with it after. */
+    boolean hung;
     /** Who has met him, and Theresa, and who has shown him the photograph. */
     public final Set<UUID> met = new HashSet<>(), metTheresa = new HashSet<>(), shown = new HashSet<>();
     /** He has read what Noonday kept, and knows what the masts are for. */
@@ -58,6 +62,8 @@ public final class TurningData extends SavedData {
         d.home = dome(tag, "home");
         d.hint = dome(tag, "hint");
         if (tag.contains("town")) d.town = BlockPos.of(tag.getLong("town"));
+        if (tag.contains("hers")) d.hers = BlockPos.of(tag.getLong("hers"));
+        d.hung = tag.getBoolean("hung");
         ids(tag, "met", d.met); ids(tag, "theresa", d.metTheresa); ids(tag, "shown", d.shown);
         d.plan = tag.getBoolean("plan");
         d.beaten = tag.getInt("beaten");
@@ -70,6 +76,8 @@ public final class TurningData extends SavedData {
         dome(tag, "home", home);
         dome(tag, "hint", hint);
         if (town != null) tag.putLong("town", town.asLong());
+        if (hers != null) tag.putLong("hers", hers.asLong());
+        tag.putBoolean("hung", hung);
         tag.put("met", ids(met)); tag.put("theresa", ids(metTheresa)); tag.put("shown", ids(shown));
         tag.putBoolean("plan", plan);
         tag.putInt("beaten", beaten);

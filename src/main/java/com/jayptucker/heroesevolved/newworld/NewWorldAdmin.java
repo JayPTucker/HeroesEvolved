@@ -107,6 +107,7 @@ public final class NewWorldAdmin {
         // The shards a console's crossing gave them (no last cut: Hiro's sword is still whole).
         if (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) && !com.jayptucker.heroesevolved.time.TimeCrack.cracked(p.getServer())) com.jayptucker.heroesevolved.worldwalking.Bearer.undone(p);
         com.jayptucker.heroesevolved.newpower.Sleepers.undone(p);
+        com.jayptucker.heroesevolved.reborn.Reborn.undone(p.getServer(), p.getUUID());
         String power = "";
         if (c.power() != null) {
             if (PlayerAbilityService.replaceWithAbility(p, c.power())) {

@@ -79,12 +79,13 @@ public final class FreighterGameTests {
         for (int x = ORIGIN.getX() - 16 >> 4; x <= ORIGIN.getX() + LENGTH + 8 >> 4; x++)
             for (int z = ORIGIN.getZ() - 16 >> 4; z <= ORIGIN.getZ() + WIDTH + 16 >> 4; z++) { level.setChunkForced(x, z, on); if (on) level.getChunk(x, z); }
     }
-    private static Run stand(GameTestHelper h) {
+    /** The ship in the test's flat Overworld, asleep (for the story's tests too, {@code reborn/ShipGameTests}). */
+    public static Run stand(GameTestHelper h) {
         clean(h);
         hold(level(h), true);
         return Dungeons.build(level(h), Dungeons.ALL.getFirst(), ORIGIN);
     }
-    private static void clean(GameTestHelper h) {
+    public static void clean(GameTestHelper h) {
         for (ServerPlayer p : LIVE) { p.discard(); if (p.connection.getConnection().channel() != null) p.connection.getConnection().channel().close(); }
         LIVE.clear();
         var server = h.getLevel().getServer();
@@ -100,7 +101,7 @@ public final class FreighterGameTests {
     }
     private static void tryNow(GameTestHelper h, Runnable step) { try { step.run(); } catch (Throwable t) { clean(h); throw t; } }
 
-    private static ServerPlayer player(ServerLevel level, Vec3 at, ResourceLocation power) {
+    public static ServerPlayer player(ServerLevel level, Vec3 at, ResourceLocation power) {
         GameProfile profile = new GameProfile(UUID.randomUUID(), "Deckhand");
         ServerPlayer p = new FakePlayer(level, profile) { @Override public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource s) { return false; }
             // A fake player's connection moves nobody.
@@ -121,7 +122,7 @@ public final class FreighterGameTests {
     }
     private static ServerPlayer player(Run run, double x, double y, double z) { return player(run.level, run.world(x, y, z), ModAbilities.PYROKINESIS_ID); }
     /** Every room before {@code room} won, its gates up. */
-    private static void skipTo(Run run, int room) {
+    public static void skipTo(Run run, int room) {
         run.site.open = room;
         for (int i = 0; i < room; i++) {
             var g = ROOMS.get(i).gate();
@@ -486,7 +487,7 @@ public final class FreighterGameTests {
 
     // ------------------------------------------------------------------ the Navigator
 
-    private static NavigatorEntity keeper(Run run) { return run.fight() instanceof Freighter.AfterHold a ? a.keeper : null; }
+    public static NavigatorEntity keeper(Run run) { return run.fight() instanceof Freighter.AfterHold a ? a.keeper : null; }
 
     /** Her coils take most of a blow; one broken wounds and staggers her; no blow takes much; half brings two coils back. */
     @GameTest(template = "rewind_empty", batch = "dungeon_navigator", timeoutTicks = 500)
@@ -503,6 +504,7 @@ public final class FreighterGameTests {
             n.hurt(n.damageSources().playerAttack(p), 10);
             h.assertTrue(Math.abs(was - n.getHealth() - 10 * NavigatorEntity.COILED) < 1.2, "Most of a blow slides off: " + (was - n.getHealth()));
             CoilEntity coil = n.coils().getFirst();
+            h.assertTrue(n.coils().stream().noneMatch(CoilEntity::shouldDespawnInPeaceful), "They stand in a Peaceful world too, or nothing could ever put them out");
             for (int i = 0; i < 40 && coil.lit(); i++) coil.hurt(coil.damageSources().playerAttack(p), 8);
             h.assertTrue(!coil.lit() && n.coilsLit() == 3 && n.reeling(), "A fist breaks a coil, and she reels");
             was = n.getHealth();

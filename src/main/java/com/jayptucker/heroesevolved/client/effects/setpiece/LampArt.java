@@ -39,6 +39,7 @@ final class LampArt {
         if (town.hidden()) boards(c, town, lit);
         if (!c.soft()) return;
         streets(c, town, lit);
+        if (town.dark()) return;   // he is out, and so is his lamp (reborn/Aftermath)
         Vec3 lamp = Vec3.atCenterOf(town.lamp()), eye = c.camera();
         double far = lamp.distanceTo(eye);
         // Past what the game draws, all of it is drawn nearer and as much smaller, so that it looks the same.

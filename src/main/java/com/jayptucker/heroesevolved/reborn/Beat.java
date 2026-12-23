@@ -1,0 +1,63 @@
+package com.jayptucker.heroesevolved.reborn;
+
+/**
+ * Where Volume Two, Chapter One, "Reborn", has got to (docs/volume-two-chapter-one.md, "What the Journal says"): one beat for
+ * the whole world, saved in {@link RebornData}, moved on by the scenes and asked for through {@link Reborn} by everything
+ * else (the Journal, the tracker, the objectives, the townspeople, the nights, the console).
+ * <p>
+ * {@link #lead} is the Journal's one line on what to do next; {@link #track} the few words of it on screen, with the way to
+ * {@link #to} under them. The first beat's lead depends on who reads it, so {@link Reborn#lead} words that one.
+ * Nobody may name what is coming to the sun in any of it: that is found at the end (flare/FlareWatch).
+ */
+public enum Beat {
+    /** From the fall to the kitchen table: the town, his door, and everyone who fell together. */
+    TOWN("On the way to the town", "", "Find the white dome", Spot.LAB),
+    PATCHED("Patched up", "Lily will show you round. She's waiting outside.", "Lily is waiting outside", Spot.LAB),
+    TOUR("Lily's tour", "One more shop, she says. PETRELLI & BENNET.", "Follow Lily round the town", Spot.LILY),
+    GIRDERS("Out of town", "Peter said to lay low. There's a barn in the wheat, past the last lamp.", "The barn in the wheat", Spot.BARN),
+    BARN("The first night in the barn", "Stay out of sight. Peter will come when Lily is safely home.", "Stay out of sight at the barn", Spot.BARN),
+    LOW("Laying low", "It came back for one of you, and yours isn't finished either. Lay low until people stop talking.", "Lay low until people stop talking", Spot.BARN),
+    SHOP("Peter's shop is open again", "Peter's shop is open again. Walk, don't run.", "See Peter at his shop", Spot.SHOP),
+    VISITED("After the first visit", "One of them warned you, and the rest knew your name. One dropped a button from a ship, the Halcyon Drift. Tell Peter.",
+            "Tell Peter about the Halcyon Drift", Spot.SHOP),
+    CALL("Guynorman's call", "Guynorman is calling. It's Lily. Get to the lab.", "Get to the lab", Spot.LAB),
+    TRACKER("Following the tracker", "It's in the lining of her bag. Follow it.", "Follow the tracker", Spot.NONE),
+    SHIP("At the ship", "The tall one outside won't fight. Talk to him.", "Talk to the tall one outside", Spot.NONE),
+    ABOARD("Aboard", "Lily is on this ship.", "Find Lily", Spot.NONE),
+    GLASS("The Navigator beaten", "There are people behind that glass, and they're alive. Get them out.", "Get them out of the glass", Spot.NONE),
+    FAR("The tracker again", "It's beeping somewhere else, a long way off. The survey men call it Noonday. Tell Guynorman first: he'll want to know where they've taken her.",
+            "Tell Guynorman where they've taken her", Spot.LAB),
+    NOONDAY("On the way to Noonday", "She's at Noonday, and you have the pass. Follow the tracker.", "Follow the tracker to Noonday", Spot.NONE),
+    HALL("Under Noonday", "One locked room, right at the bottom. You have the pass.", "The locked room at the bottom", Spot.NONE),
+    RUN("The run", "She's at the top of the tower. Go.", "The top of the tower. Go", Spot.NONE),
+    AFTER("After the door", "Somebody has to tell Guynorman.", "Tell Guynorman", Spot.LAB),
+    DONE("The note on his door", "Guynorman is out looking for her. There are rooms under his lab, and his notebook doesn't say how to get down to them. Chapter One ends here.", "", Spot.NONE);
+
+    /** The last beat that can be played so far: past it the story has nowhere to go, so nothing waits for it. */
+    public static final Beat BUILT = DONE;
+
+    /** Where the tracker points: a place in the first town, or to Lily wherever she is ({@link Tour}). */
+    public enum Spot { NONE, LAB, SHOP, BARN, LILY }
+
+    /** How the console names it. */
+    public final String says;
+    public final String lead, track;
+    public final Spot to;
+
+    Beat(String says, String lead, String track, Spot to) {
+        this.says = says;
+        this.lead = lead;
+        this.track = track;
+        this.to = to;
+    }
+
+    public String id() { return name().toLowerCase(java.util.Locale.ROOT); }
+    public static Beat byId(String id) {
+        for (Beat b : values()) if (b.id().equals(id)) return b;
+        return TOWN;
+    }
+    public boolean from(Beat other) { return ordinal() >= other.ordinal(); }
+    public boolean before(Beat other) { return ordinal() < other.ordinal(); }
+    /** The beat {@code by} further on, or back. */
+    Beat step(int by) { return values()[Math.clamp(ordinal() + by, 0, values().length - 1)]; }
+}

@@ -1,0 +1,324 @@
+{
+ "parent": "block/block",
+ "textures": {
+  "out": "heroesevolved:block/noon_door_out",
+  "in": "heroesevolved:block/noon_door_in",
+  "glass": "heroesevolved:block/noon_door_glass",
+  "particle": "minecraft:block/anvil"
+ },
+ "render_type": "minecraft:cutout",
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    5,
+    16,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.75,
+      8.0,
+      8.0,
+      12.0
+     ],
+     "texture": "#out"
+    },
+    "south": {
+     "uv": [
+      4.0,
+      8.0,
+      5.25,
+      12.0
+     ],
+     "texture": "#in"
+    },
+    "west": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      4.0
+     ],
+     "texture": "#in"
+    },
+    "east": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      4.0
+     ],
+     "texture": "#in"
+    },
+    "up": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      1.25
+     ],
+     "texture": "#in",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      1.25
+     ],
+     "texture": "#in",
+     "rotation": 90
+    }
+   }
+  },
+  {
+   "from": [
+    11,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4.0,
+      8.0,
+      5.25,
+      12.0
+     ],
+     "texture": "#out"
+    },
+    "south": {
+     "uv": [
+      6.75,
+      8.0,
+      8.0,
+      12.0
+     ],
+     "texture": "#in"
+    },
+    "west": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      4.0
+     ],
+     "texture": "#in"
+    },
+    "east": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      4.0
+     ],
+     "texture": "#in"
+    },
+    "up": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      1.25
+     ],
+     "texture": "#in",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      1.25
+     ],
+     "texture": "#in",
+     "rotation": 90
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    0,
+    0
+   ],
+   "to": [
+    11,
+    7,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5.25,
+      10.25,
+      6.75,
+      12.0
+     ],
+     "texture": "#out"
+    },
+    "south": {
+     "uv": [
+      5.25,
+      10.25,
+      6.75,
+      12.0
+     ],
+     "texture": "#in"
+    },
+    "west": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      1.75
+     ],
+     "texture": "#in"
+    },
+    "east": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      1.75
+     ],
+     "texture": "#in"
+    },
+    "up": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      1.5
+     ],
+     "texture": "#in",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      1.5
+     ],
+     "texture": "#in",
+     "rotation": 90
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    13,
+    0
+   ],
+   "to": [
+    11,
+    16,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5.25,
+      8.0,
+      6.75,
+      8.75
+     ],
+     "texture": "#out"
+    },
+    "south": {
+     "uv": [
+      5.25,
+      8.0,
+      6.75,
+      8.75
+     ],
+     "texture": "#in"
+    },
+    "west": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      0.75
+     ],
+     "texture": "#in"
+    },
+    "east": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      0.75
+     ],
+     "texture": "#in"
+    },
+    "up": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      1.5
+     ],
+     "texture": "#in",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      1.5
+     ],
+     "texture": "#in",
+     "rotation": 90
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    7,
+    3
+   ],
+   "to": [
+    11,
+    13,
+    4.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      3,
+      11,
+      9
+     ],
+     "texture": "#glass"
+    },
+    "south": {
+     "uv": [
+      5,
+      3,
+      11,
+      9
+     ],
+     "texture": "#glass"
+    }
+   }
+  }
+ ]
+}

@@ -19,7 +19,7 @@ public final class GenerateCivilianSkins {
     /** How many crowd looks there are: {@code CivilianEntity.CROWD} must match. */
     static final int COUNT = 48;
     /** The Asylum's people after them (Trello #257), never in the crowd: Hiro, the guide in white, the guide in black. */
-    static final int SPECIAL = 3;
+    static final int SPECIAL = 6;
     /** The police of the new world's towns, in textures of their own: {@code PoliceOfficerEntity.LOOKS} must match. */
     static final int OFFICERS = 6;
 
@@ -161,10 +161,13 @@ public final class GenerateCivilianSkins {
     /**
      * 0: Hiro, as the Asylum keeps him: black hair parted, round glasses, a charcoal suit over a white shirt and a narrow
      * dark tie, and a sword in a black scabbard across his back. 1: the guide in white, a long pale robe with a gold belt
-     * and gold eyes. 2: the guide in black, ash-pale, in a long black coat over a deep red shirt, with ember eyes.
+     * and gold eyes. 2: the guide in black, ash-pale, in a long black coat over a deep red shirt, with ember eyes. 3 to 5:
+     * Noonday's survey men (reborn/ColdRoom), out of the glass: Ned with his red beard, Arlo, who is young, and Wendell, who
+     * isn't, in the sun arrays' canvas jackets.
      */
     static BufferedImage special(int which) {
         Random r = new Random(9_100L + which);
+        if (which >= 3) return surveyor(r, which - 3);
         BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
         int skin = which == 0 ? SKIN[2] : which == 1 ? SKIN[0] : rgb(170, 160, 156);
         int hair = which == 1 ? rgb(226, 200, 140) : HAIR[0];
@@ -231,6 +234,65 @@ public final class GenerateCivilianSkins {
         weave(image, r, 16, 20, 39, 31, 2);
         weave(image, r, 40, 20, 55, 31, 2);
         weave(image, r, 0, 0, 31, 7, 2);
+        return image;
+    }
+
+    /**
+     * One of three men who went out from Noonday to look for a noise: a pale canvas work jacket with a brass sun on the chest, a
+     * bright band round the arms and the back so they could find each other among the mirrors, a lamp's strap across it, heavy
+     * boots; and still the frost of the glass on their shoulders and in their hair.
+     */
+    private static BufferedImage surveyor(Random r, int who) {
+        BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        int skin = SKIN[new int[] {0, 6, 3}[who]], hair = new int[] {rgb(178, 74, 30), rgb(30, 24, 22), rgb(150, 146, 140)}[who];
+        int canvas = new int[] {rgb(186, 164, 124), rgb(172, 156, 124), rgb(160, 142, 108)}[who], band = rgb(236, 142, 46), brass = rgb(228, 184, 78), strap = rgb(78, 54, 36), rime = rgb(214, 236, 244);
+        box(image, 0, 0, 8, 8, 8, skin);
+        box(image, 16, 16, 8, 4, 12, skin);
+        for (int[] arm : ARMS) box(image, arm[0], arm[1], 4, 4, 12, skin);
+        for (int[] leg : LEGS) box(image, leg[0], leg[1], 4, 4, 12, skin);
+        legs(image, r, Bottom.TROUSERS, new int[] {rgb(74, 66, 58), rgb(52, 62, 84), rgb(66, 72, 60)}[who], skin, SHOES[2], false);
+        torso(image, canvas); sleeves(image, canvas, 11);
+        collar(image, shade(canvas, -26));
+        // Down the front: the shirt at the neck, the buttons, two square pockets.
+        fill(image, 23, 20, 24, 21, new int[] {rgb(120, 40, 36), rgb(226, 222, 210), rgb(58, 82, 104)}[who]);
+        for (int y = 23; y < 30; y += 2) image.setRGB(24, y, shade(canvas, -52));
+        fill(image, 20, 27, 22, 29, shade(canvas, -16)); fill(image, 25, 27, 27, 29, shade(canvas, -16));
+        fill(image, 20, 27, 22, 27, shade(canvas, -34)); fill(image, 25, 27, 27, 27, shade(canvas, -34));
+        // The band: round each arm, and across the back.
+        for (int[] arm : ARMS) { fill(image, arm[0], arm[1] + 8, arm[0] + 15, arm[1] + 9, band); fill(image, arm[0], arm[1] + 9, arm[0] + 15, arm[1] + 9, shade(band, -34)); }
+        fill(image, 32, 23, 39, 24, band); fill(image, 32, 24, 39, 24, shade(band, -34));
+        // Noonday's sun, over the heart.
+        image.setRGB(26, 23, brass); image.setRGB(25, 23, shade(brass, -40)); image.setRGB(27, 23, shade(brass, -40)); image.setRGB(26, 22, shade(brass, -30)); image.setRGB(26, 24, shade(brass, -30));
+        // The strap a lamp hung from.
+        for (int i = 0; i < 8; i++) { image.setRGB(20 + i, 20 + i, strap); image.setRGB(39 - i, 20 + i, strap); }
+        plainFace(image, skin, shade(hair, -24), IRIS[new int[] {1, 0, 2}[who] % IRIS.length], mix(skin, rgb(150, 86, 80), 0.4F));
+        if (who == 0) {
+            // A great deal of beard.
+            int beard = shade(hair, 6), under = shade(hair, -20);
+            fill(image, 8, 13, 15, 15, beard); fill(image, 11, 14, 12, 14, mix(skin, rgb(150, 70, 66), .5F));
+            fill(image, 11, 13, 12, 13, under); fill(image, 8, 15, 15, 15, under);
+            fill(image, 0, 13, 7, 15, beard); fill(image, 16, 13, 23, 15, beard);
+            fill(image, 16, 0, 23, 7, under);
+            fill(image, 20, 20, 27, 20, beard); fill(image, 21, 21, 26, 21, beard); fill(image, 22, 22, 25, 22, under);
+        } else if (who == 2) {
+            // A moustache, and lines.
+            fill(image, 10, 13, 13, 13, hair); image.setRGB(9, 14, hair); image.setRGB(14, 14, hair);
+            image.setRGB(8, 11, shade(skin, -18)); image.setRGB(15, 11, shade(skin, -18)); image.setRGB(9, 12, shade(skin, -14)); image.setRGB(14, 12, shade(skin, -14));
+        }
+        hair(image, r, new Hair[] {Hair.SHORT, Hair.BUZZ, Hair.BALDING}[who], hair, skin, false);
+        weave(image, r, 16, 20, 39, 31, 4);
+        weave(image, r, 40, 20, 55, 31, 4);
+        weave(image, r, 32, 52, 47, 63, 4);
+        weave(image, r, 0, 0, 31, 7, 2);
+        // Rime, where it hasn't gone yet.
+        for (int i = 0; i < 26; i++) {
+            int x = 16 + r.nextInt(24), y = 20 + (int) (Math.pow(r.nextFloat(), 2.2) * 6);
+            image.setRGB(x, y, mix(image.getRGB(x, y), rime, .55F));
+            int hx = r.nextInt(32), hy = 8 + r.nextInt(2);
+            image.setRGB(hx, hy, mix(image.getRGB(hx, hy), rime, .5F));
+            int tx = 8 + r.nextInt(8), ty = r.nextInt(8);
+            image.setRGB(tx, ty, mix(image.getRGB(tx, ty), rime, .45F));
+        }
         return image;
     }
 

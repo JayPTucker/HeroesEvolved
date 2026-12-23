@@ -162,7 +162,7 @@ public final class WorldEventSettings {
                         .then(Commands.literal("on").executes(c -> reply(c.getSource(), all(inNewWorld, true))))
                         .then(Commands.literal("off").executes(c -> reply(c.getSource(), all(inNewWorld, false)))));
         for (WorldEvent e : WorldEvent.values())
-            if (!inNewWorld || e.reachesNewWorld)
+            if (inNewWorld ? e.reachesNewWorld : !e.onlyNewWorld)
                 world.then(Commands.literal(e.id)
                         .then(Commands.literal("on").executes(c -> reply(c.getSource(), set(e, inNewWorld, true))))
                         .then(Commands.literal("off").executes(c -> reply(c.getSource(), set(e, inNewWorld, false)))));

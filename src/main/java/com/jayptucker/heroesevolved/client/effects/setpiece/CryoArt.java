@@ -1021,7 +1021,7 @@ final class CryoArt {
     // ------------------------------------------------------------------
 
     /** A faceted shard of ice from {@code base} to {@code tip}: a translucent body, a bright edge and a glint. */
-    private static void crystal(Canvas c, Vec3 base, Vec3 tip, float radius, int sides, float twist, float alpha) {
+    static void crystal(Canvas c, Vec3 base, Vec3 tip, float radius, int sides, float twist, float alpha) {
         if (alpha < .01F) return;
         if (c.soft()) c.shard(base, tip, radius, sides, twist, ICE, alpha * .6F);
         if (c.soft()) c.shard(base, base.lerp(tip, .6), radius * 1.06F, sides, twist, DEEP, alpha * .18F);

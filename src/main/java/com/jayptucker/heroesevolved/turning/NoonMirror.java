@@ -46,6 +46,7 @@ public final class NoonMirror extends Monster implements BossLocks.Lockable {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, NoonGeometry.MIRROR_HEALTH)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.MOVEMENT_SPEED, 0).add(Attributes.ARMOR, 0);
     }
+    @Override protected boolean shouldDespawnInPeaceful() { return false; }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(INDEX, 0); b.define(LEFT, 1F); }
     @Override protected void registerGoals() {}
 

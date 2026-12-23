@@ -225,6 +225,15 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> KATANA_DRAW = story("katana.draw"), KATANA_SHEATHE = story("katana.sheathe"),
             KATANA_CUT = story("katana.cut"), KATANA_HEAVY = story("katana.heavy");
 
+    /** Volume Two, Chapter One (tools/generate-reborn-audio.py): a sliver of steel in a dish, his radio opening, the bell over Peter's door. */
+    public static final Supplier<SoundEvent> REBORN_DISH = story("reborn.dish"), REBORN_RADIO = story("reborn.radio"), REBORN_BELL = story("reborn.shop_bell"),
+            /** A rope goes, up by the wheel; and what it held is in the street. */
+            REBORN_ROPE = story("reborn.rope"), REBORN_IRON = story("reborn.iron"),
+            /** Lily's tracker; what stirs in whoever Aurora or Sunborn sleeps in; the two together, and what they do to a wall. */
+            REBORN_BEEP = story("reborn.beep"), REBORN_STIR = story("reborn.stir"), REBORN_HUM = story("reborn.hum"), REBORN_BEAM = story("reborn.beam"),
+            /** The reactor's door home in its frame, with the wheel run round behind it. */
+            REBORN_DOOR = story("reborn.door");
+
     private static Supplier<SoundEvent> story(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, name)));
     }

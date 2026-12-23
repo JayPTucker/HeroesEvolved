@@ -170,6 +170,24 @@ final class RadioLink {
         return false;
     }
 
+    /** Whether {@code stack} is one of those. */
+    static boolean isRadio(ItemStack stack) {
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return "simpleradio".equals(id.getNamespace()) && RADIO_ITEMS.contains(id.getPath());
+    }
+
+    /** What {@code stack} is tuned to, or "" if it isn't a radio or isn't tuned. */
+    static String frequency(ItemStack stack) {
+        if (broken || !isRadio(stack)) return "";
+        try {
+            String f = stack.get(com.codinglitch.simpleradio.core.SimpleRadioComponents.FREQUENCY);
+            return f == null ? "" : f;
+        } catch (Throwable t) {
+            fail("frequency", t);
+            return "";
+        }
+    }
+
     /** A walkie-talkie already tuned to {@code frequency} (FM), or an empty stack if the radio mod can't make one. */
     static net.minecraft.world.item.ItemStack tuned(String frequency) {
         try {

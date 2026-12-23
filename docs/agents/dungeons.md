@@ -66,6 +66,9 @@ way through, and the fights are the Endborn's.
 - **The compass that drags** (`Dungeons.pull`): until the Navigator is beaten, an ordinary compass in the new world points
   to her, unless it is tuned to a lodestone. The first time someone holds one there they are told.
 
+- **The town's story runs through her** ([reborn.md](reborn.md#the-ship)): `Dungeons` asks `Ship.bars` where a player may stand, and
+  `Freighter.AfterHold` holds the Navigator back (`waits`) while `ColdRoom.due`. With no story there is none of it.
+
 ## The Endborn
 
 - `EndbornEntity`: two kinds (`STRIDER`, `HAULER`), their acts (`Act`) and where each hand is at each age, shared with
@@ -75,6 +78,11 @@ way through, and the fights are the Endborn's.
   half people. `DungeonData.lost` picks the power: the old ones this world's players lost to the hole come first.
 - **Their story:** they fell out of the same hole years before the players did, remember them, and want revenge for the
   End. Lines about them keep to that (`dungeon.heroesevolved.*`, and the ship's log in `tools/generate-freighter-loot.py`).
+
+- **They come at night too** (`nights/`): see [reborn.md](reborn.md#the-nights). One out there is `nightly()`: it may only go for someone
+  `Nights.open`, and goes away by itself once no visit knows it. `still()` only looks; `Kind.TOMAS` only talks; `harmless()` is either.
+- **They hunt together** (`flanks`): with one of them that has a power on the same foe, each Strider takes a place at a side of its own (100° from
+  that one's line, then 135°), waits there, and comes in as it casts or after `FLANK_WAITS`. Test: `GuardsGameTests.endbornComeRoundTheSides`.
 
 ## Generators
 

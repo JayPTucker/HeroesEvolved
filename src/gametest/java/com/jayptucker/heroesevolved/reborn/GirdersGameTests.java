@@ -1,0 +1,276 @@
+package com.jayptucker.heroesevolved.reborn;
+
+import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
+import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
+import com.jayptucker.heroesevolved.events.AwakeningService;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
+import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
+import com.jayptucker.heroesevolved.registry.ModBlocks;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
+import com.jayptucker.heroesevolved.story.companion.PeterTestSupport;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
+import com.jayptucker.heroesevolved.story.dialogue.DialogueTestSupport;
+import com.jayptucker.heroesevolved.structure.Blueprint;
+import com.jayptucker.heroesevolved.town.Barn;
+import com.jayptucker.heroesevolved.town.FirstTown;
+import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
+import com.jayptucker.heroesevolved.town.PictureHouse;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static com.jayptucker.heroesevolved.reborn.GirdersGeometry.*;
+
+/** "NO!" and the run out of town: what falls misses everyone it should, the drawing and the numbers agree, and the whole of it, played. */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class GirdersGameTests {
+    private static final String STANDING = "town/outside/picture_house", FALLEN = "town/outside/picture_house_fallen";
+
+    @GameTest(template = "rewind_empty", batch = "reborn.girders.geometry", timeoutTicks = 40)
+    public static void whatFallsMissesEveryoneItShould(GameTestHelper h) {
+        // Under it from its ends in: a head is 1.8 up, and hers is lower.
+        double near = LOAD.x - LONG / 2.0, far = LOAD.x + LONG / 2.0;
+        for (int i = 0; i < 9; i++) h.assertTrue(mark(i).x < near - .6 && mark(i).x > .3, "Nobody waits under it: " + i + " at " + mark(i));
+        h.assertTrue(STARTS.x < near + .1 && UNDER.x > near + 1 && SAFE.x > far + 1.5, "She walks in under it and is set down clear of it");
+        Vec3 from = mark(0), was = runner(RUN, from), her = lily(0);
+        for (int t = 0; t <= END; t++) {
+            float under = (float) (LOAD.y - HIGH / 2.0 - drop(t) - 1), low = under - LONG / 2F * (float) Math.sin(Math.toRadians(Math.abs(tilt(t))));
+            Vec3 at = t < grab(from) ? lily(t) : carried(t, from), run = runner(t, from);
+            if (at.x > near - .5 && at.x < far + .5) h.assertTrue(low > 2.05, "It never touches her: " + low + " over the ground at " + t);
+            if (run.x > near - .5 && run.x < far + .5) h.assertTrue(low > 2.05, "nor them: " + low + " at " + t);
+            h.assertTrue(run.distanceTo(was) < .35, "They run, they don't jump: " + run.distanceTo(was) + " at " + t);
+            h.assertTrue(at.distanceTo(her) < .55, "nor does she: " + at.distanceTo(her) + " at " + t);
+            if (t > 0) h.assertTrue(drop(t) >= drop(t - 1) - .15, "It only comes down: " + drop(t) + " at " + t);
+            was = run;
+            her = at;
+        }
+        h.assertTrue(Math.abs(drop(IRON) - FALLS) < 1e-6 && drop(SLOW) > .5 && drop(BACK) < 5.5 && Math.abs(tilt(IRON)) < 1.5, "It hangs over her while time does, and lies flat in the street: " + drop(BACK) + ", " + tilt(IRON));
+        h.assertTrue(gone(BACK) - gone(SLOW) < 12 && gone(IRON) > gone(BACK), "What is in the air all but stops too: " + (gone(BACK) - gone(SLOW)));
+        h.succeed();
+    }
+
+    /** The drawings have the load where the numbers do, and only what the iron did is different between them. */
+    @GameTest(template = "rewind_empty", batch = "reborn.girders.drawing", timeoutTicks = 40)
+    public static void theDrawingAndTheNumbersAgree(GameTestHelper h) {
+        Blueprint up = Blueprint.load(STANDING), down = Blueprint.load(FALLEN);
+        h.assertTrue(up.width() == down.width() && up.height() == down.height() && up.depth() == down.depth(), "The same building");
+        Set<BlockPos> hangs = up.cells().stream().filter(c -> c.state() != null && c.state().is(ModBlocks.GIRDER.get()) && c.offset().getY() >= 9 && c.offset().getY() <= 10 && c.offset().getZ() <= 2).map(c -> c.offset().immutable()).collect(Collectors.toSet());
+        for (int x = 0; x < LONG; x++) for (int y = 0; y < HIGH; y++) for (int z = 0; z < WIDE; z++)
+            h.assertTrue(hangs.remove(BlockPos.containing(LOAD.x - LONG / 2.0 + x + .5, LOAD.y - HIGH / 2.0 + y + .5, LOAD.z - WIDE / 2.0 + z + .5)), "A girder hangs at " + x + " " + y + " " + z);
+        h.assertTrue(down.cells().stream().noneMatch(c -> c.state() != null && c.state().is(ModBlocks.GIRDER.get()) && c.offset().getY() >= 9 && c.offset().getY() <= 10 && c.offset().getZ() >= 1 && c.offset().getZ() <= 2 && c.offset().getX() >= 5 && c.offset().getX() <= 11), "and is gone once it has fallen");
+        long lies = down.cells().stream().filter(c -> c.state() != null && c.state().is(ModBlocks.GIRDER.get()) && c.offset().getY() <= 3 && c.offset().getZ() <= 3).count();
+        h.assertTrue(lies >= 8, "It lies in the street: " + lies);
+        h.assertTrue(up.markerOffsets("girders_player").size() == 7 && up.markerOffsets("girders_lily").size() == 1, "and there is room for seven");
+        for (Rotation turn : Rotation.values()) {
+            PictureHouse.Spot s = new PictureHouse.Spot(new BlockPos(100, 64, -40), turn);
+            for (Vec3 in : List.of(SAFE, UNDER, mark(1))) h.assertTrue(BlockPos.containing(s.at(in.x, in.y, in.z)).equals(s.cell((int) in.x, (int) in.y, (int) in.z)), "Turned " + turn + ", a place in the drawing is still in its block");
+        }
+        h.succeed();
+    }
+
+    /** The way out of town: one pace, the lamp and the bend where they are, dark at every cut, and whoever looks back has stopped. */
+    @GameTest(template = "rewind_empty", batch = "reborn.girders.way", timeoutTicks = 40)
+    public static void theWayOutOfTownIsRunAtOnePace(GameTestHelper h) {
+        var way = LeavingGeometry.Way.of(List.of(new BlockPos(0, 70, 0), new BlockPos(18, 70, 0), new BlockPos(90, 74, 160)));
+        h.assertTrue(way.at(0, 0).distanceTo(new Vec3(.5, 0, .5)) < .01 && way.at(18, 0).distanceTo(new Vec3(18.5, 0, .5)) < .01 && way.at(way.length(), 0).distanceTo(new Vec3(90.5, 0, 160.5)) < .01, "Lamp, bend and door");
+        for (int i = 0; i < 6; i++) for (int t = 0; t < LeavingGeometry.END; t++) {
+            int piece = LeavingGeometry.piece(t);
+            if (t == LeavingGeometry.TO[piece] - 1 || t < LeavingGeometry.FROM[piece]) h.assertTrue(LeavingGeometry.black(t) > .8, "Dark where it cuts: " + t);
+            if (piece == 0 || t < LeavingGeometry.FROM[piece] || LeavingGeometry.piece(t + 1) != piece) continue;
+            double step = LeavingGeometry.along(way, i, t + 1, i == 1) - LeavingGeometry.along(way, i, t, i == 1);
+            h.assertTrue(step >= -1e-6 && step <= LeavingGeometry.PACE + 1e-6, "Nobody goes back, or faster than they can run: " + step + " at " + t);
+            if (i != 1 || piece != LeavingGeometry.LOOK) h.assertTrue(Math.abs(step - LeavingGeometry.PACE) < 1e-6, "One pace: " + step);
+            else if (t > LeavingGeometry.FROM[piece] + LeavingGeometry.RUNS_ON) h.assertTrue(step == 0, "Whoever looks back stands");
+        }
+        h.succeed();
+    }
+
+    /** Under a shelter they run on its floor, not over its roof; leaves are nobody's ground; and with no roof it is simply the top. */
+    @GameTest(template = "rewind_empty", batch = "reborn.leaving.ground", timeoutTicks = 200)
+    public static void nobodyRunsOverARoof(GameTestHelper h) {
+        ServerLevel world = h.getLevel();
+        BlockPos floor = h.absolutePos(new BlockPos(3, 2, 3));
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            world.setBlockAndUpdate(floor.offset(x, 0, z), Blocks.STONE.defaultBlockState());
+            if (Math.abs(x) < 2 && Math.abs(z) < 2) world.setBlockAndUpdate(floor.offset(x, 4, z), Blocks.SPRUCE_PLANKS.defaultBlockState());
+        }
+        world.setBlockAndUpdate(floor.offset(2, 5, 2), Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+        h.runAfterDelay(40, () -> {
+            for (int[] at : new int[][] {{0, 0}, {1, 1}, {2, 0}, {2, 2}}) {
+                double top = LeavingGeometry.top(world, Vec3.atBottomCenterOf(floor.offset(at[0], 0, at[1])));
+                h.assertTrue(top == floor.getY() + 1, "The floor at " + at[0] + ", " + at[1] + " is at " + (floor.getY() + 1) + ", not " + top);
+            }
+            h.succeed();
+        });
+    }
+
+    private static ServerPlayer hero(GameTestHelper h, boolean redshift) {
+        ServerPlayer p = EndBattleGameTests.player(h, 12);
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
+        if (redshift) PlayerAbilityService.assignDormantAbility(p, NewPowers.REDSHIFT);
+        return p;
+    }
+
+    /** From the last word of her tour to the barn's door, in a real first town: who runs, what wakes, what falls, who is saved, and where they are after. */
+    @GameTest(template = "rewind_empty", batch = "reborn.girders.played", timeoutTicks = 12000)
+    public static void theRopeTheRunAndTheWayToTheBarn(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        ServerLevel world = NewWorld.world(server);
+        RebornData data = RebornData.get(server);
+        CompoundTag before = data.save(new CompoundTag(), server.registryAccess());
+        long clock = server.overworld().getDayTime();
+        ServerPlayer friend = hero(h, false), runner = hero(h, true);
+        FirstTownTestSupport town = new FirstTownTestSupport(h);
+        PeterTestSupport peter = new PeterTestSupport(server, true);
+        List<ChunkPos> held = new ArrayList<>();
+        PictureHouse.Spot spot = PictureHouse.spot(world);
+        Barn.Spot barn = FirstTown.barn(world);
+        Runnable clean = () -> {
+            Girders.over();
+            Leaving.stop();
+            held.forEach(c -> world.getChunkSource().removeRegionTicket(TicketType.FORCED, c, 0, c));
+            RebornData old = RebornData.load(before, server.registryAccess());
+            data.restart();
+            data.beat = old.beat; data.off = old.off; data.owed.clear(); data.without.clear();
+            server.overworld().setDayTime(clock);
+            StoryActorEntity her = Lily.actor(), him = OldPeter.actor();
+            if (her != null) her.discard();
+            if (him != null) him.discard();
+            for (ServerPlayer p : List.of(runner, friend)) { Dialogue.quit(p); PowerCombos.still(p); com.jayptucker.heroesevolved.PowerOwnershipTestSupport.release(p); NewWorldTestSupport.forget(server, p.getUUID()); p.discard(); }
+            peter.close();
+            town.close();
+            EndBattleGameTests.clean(h);
+        };
+        try {
+            h.assertTrue(spot != null && barn != null, "A lot for the picture house, and a barn");
+            data.restart();
+            server.overworld().setDayTime(3_000);
+            // The street, the way out, and the barn.
+            hold(world, held, spot.cell(8, 0, 8), 3);
+            for (double k = 0; k <= 1; k += .12) hold(world, held, BlockPos.containing(Vec3.atCenterOf(barn.bend()).lerp(Vec3.atCenterOf(barn.door()), k)), 2);
+            hold(world, held, barn.lamp().relative(FirstTown.barn(world).facing(), 0), 4);
+            for (ServerPlayer p : List.of(friend, runner)) { NewWorldTestHelp.land(p, spot.cell(3, 1, -4)); if (!world.players().contains(p)) world.addNewPlayer(p); town.arrive(p.getUUID()); }
+            // (Crossing took whatever they had: it lies down in them afterwards, as it does in the game.)
+            PlayerAbilityService.assignDormantAbility(runner, NewPowers.REDSHIFT);
+            data.closed = true;
+            data.cast.put(runner.getUUID(), "Runner");
+            data.cast.put(friend.getUUID(), "Friend");
+            data.beat = Beat.TOUR;
+            for (Tour.Stop s : Tour.Stop.values()) Tour.done(server, s);
+            Tour.rest(server);
+        } catch (RuntimeException | Error broken) { clean.run(); throw broken; }
+        int[] most = {0, 0};
+        boolean[] seen = new boolean[4];
+        h.onEachTick(() -> {
+            try {
+                if (seen[3] || most[1]++ < 0) return;
+                if (Girders.ticks() >= 0) {
+                    int t = Girders.ticks();
+                    if (t > SLOW + 6 && !seen[0]) {
+                        seen[0] = true;
+                        h.assertTrue(NewPowers.wields(runner, NewPowers.REDSHIFT) && !NewPowers.wields(friend, NewPowers.REDSHIFT), "It wakes in the one it slept in");
+                        h.assertTrue(world.getBlockState(spot.cell(8, 9, 1)).isAir() && !PictureHouse.fallen(world), "What hung there is falling");
+                    }
+                    if (t >= RUN + 2 && t <= RUN + 4 && runner.position().distanceTo(spot.at(mark(0).x, mark(0).y, mark(0).z)) < .1) {
+                        // (Once in many runs they never set off: whatever stops them is worth knowing.)
+                        StringBuilder why = new StringBuilder("Nobody has moved at " + t + ": " + com.jayptucker.heroesevolved.newpower.Casts.all(com.jayptucker.heroesevolved.newpower.Casts.Cast.class) + ", wields " + NewPowers.wields(runner, NewPowers.REDSHIFT)
+                                + ", rate " + com.jayptucker.heroesevolved.time.PlayerTimeSlow.rate(runner) + ", step clear " + com.jayptucker.heroesevolved.speed.SpeedService.safe(runner, runner.position().add(spot.at(1, 0, 0).subtract(spot.at(0, 0, 0)).scale(.25))));
+                        for (int x = 3; x <= 5; x++) for (int y = 0; y <= 3; y++) why.append(' ').append(x).append(',').append(y).append(' ').append(world.getBlockState(spot.cell(x, y, 2)));
+                        for (net.minecraft.world.entity.Entity e : world.getEntities(runner, runner.getBoundingBox().inflate(2))) why.append(" / ").append(e);
+                        com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("{}", why);
+                    }
+                    if (t > IRON + 2 && !seen[1]) {
+                        seen[1] = true;
+                        h.assertTrue(PictureHouse.fallen(world) && Reborn.at(server, Beat.GIRDERS) && data.did(Deed.GIRDERS, runner.getUUID()), "It is in the street, and it counts");
+                        Vec3 safe = spot.at(SAFE.x, SAFE.y, SAFE.z);
+                        h.assertTrue(Lily.actor().position().distanceTo(safe.add(spot.at(1, 0, 0).subtract(spot.at(0, 0, 0)).scale(AHEAD))) < .4, "She is clear of it: " + Lily.actor().position() + ", " + safe);
+                        h.assertTrue(runner.position().distanceTo(safe) < 1.6, "and so is whoever ran: " + runner.position().distanceTo(safe));
+                    }
+                }
+                if (seen[1] && Dialogue.of(runner) != null) {
+                    Dialogue.Talk talk = Dialogue.of(runner);
+                    most[0]++;
+                    String speaking = DialogueTestSupport.speaking(talk);
+                    if (speaking.startsWith("Peter/")) h.assertTrue(OldPeter.actor() != null && speaking.startsWith("Peter/" + OldPeter.actor().getId() + "/"), "It is Peter's own face over Peter's name: " + speaking);
+                    if (talk.asking()) Dialogue.choose(runner, 0); else Dialogue.advance(runner);
+                }
+                if (Leaving.ticks() >= 0 && !seen[2]) {
+                    seen[2] = true;
+                    h.assertTrue(most[0] >= 8 && OldPeter.actor() != null, "They talked, and Peter is there: " + most[0]);
+                }
+                if (seen[2] && Leaving.ticks() < 0) {
+                    seen[3] = true;
+                    long hour = server.overworld().getDayTime() % 24_000;
+                    h.assertTrue(Reborn.at(server, Beat.BARN) && hour >= Leaving.DUSK && hour < Leaving.DUSK + 400, "They are at the barn, and it is dusk: " + Reborn.beat(server) + " at " + hour);
+                    for (ServerPlayer p : List.of(runner, friend)) h.assertTrue(p.blockPosition().closerThan(barn.door(), 8), "at its door: " + p.position() + ", " + barn.door());
+                    clean.run();
+                    h.succeed();
+                }
+            } catch (RuntimeException | Error broken) { if (!seen[3] || !broken.getMessage().isEmpty()) { seen[3] = true; clean.run(); } throw broken; }
+        });
+        // Once the house is up and she is there, it begins by itself.
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(PictureHouse.up(world), "The picture house goes up")).thenExecute(() -> {
+            if (seen[3]) return;
+            StoryActorEntity her = StoryActorEntity.spawn(world, Role.LILY, spot.at(STARTS.x, STARTS.y, STARTS.z), 0, "reborn_test");
+            Lily.lend(her);
+            String says = Girders.skip(server);
+            if (Girders.ticks() < -1 || !Girders.playing()) { String who = " " + world.players().stream().map(p -> p + " " + p.isAlive() + p.isSpectator() + p.position()).toList() + ", " + Lily.actor() + ", " + her; clean.run(); h.fail("It begins: " + says + who); }
+        });
+    }
+    private static void hold(ServerLevel world, List<ChunkPos> held, BlockPos round, int reach) {
+        ChunkPos.rangeClosed(new ChunkPos(round), reach).filter(c -> !held.contains(c)).toList().forEach(c -> {
+            held.add(c);
+            world.getChunkSource().addRegionTicket(TicketType.FORCED, c, 0, c);
+            world.getChunk(c.x, c.z);
+        });
+    }
+
+    /** What is said over the iron: every line written, nobody naming what they can't, and in a world without Peter, no Peter. */
+    @GameTest(template = "rewind_empty", batch = "reborn.girders.words", timeoutTicks = 40)
+    public static void whatIsSaidOverTheIron(GameTestHelper h) {
+        ServerPlayer p = hero(h, true);
+        StoryActorEntity lily = StoryActorEntity.spawn(h.getLevel(), Role.LILY, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 2))), 0, "reborn_test");
+        PictureHouse.Spot spot = new PictureHouse.Spot(h.absolutePos(BlockPos.ZERO), Rotation.NONE);
+        MinecraftServer server = h.getLevel().getServer();
+        try (FirstTownTestSupport town = new FirstTownTestSupport(h)) {
+            for (boolean here : new boolean[] {true, false}) try (PeterTestSupport peter = new PeterTestSupport(server, here)) {
+                List<String> said = DialogueTestSupport.lines(Girders.script(h.getLevel(), spot, lily, p, p));
+                h.assertTrue(said.size() >= 9, "They talk: " + said.size());
+                for (String l : said) {
+                    String low = l.toLowerCase(java.util.Locale.ROOT);
+                    h.assertTrue(!l.isBlank() && !l.contains("heroesevolved.") && l.length() <= 330, l);
+                    for (String no : List.of("flare", "endborn", "noonday", "sylar", "redshift")) h.assertTrue(!low.contains(no), "Not in the street: " + l);
+                }
+                h.assertTrue(said.stream().anyMatch(l -> l.contains("past the last lamp, in the wheat")), "Whoever says it, they are told where to go");
+                h.assertTrue(said.stream().anyMatch(l -> l.contains("Peter")) == here, "Peter is only where he fell");
+            }
+        } finally {
+            lily.discard();
+            EndBattleGameTests.clean(h);
+        }
+        h.succeed();
+    }
+}

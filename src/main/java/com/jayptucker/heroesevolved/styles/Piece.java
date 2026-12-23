@@ -1056,6 +1056,23 @@ public enum Piece {
     // target. END_SEAL_CURTAIN: origin its jaws over the middle, target the ground where the curtain starts, scale 1 or 2 for
     // which way it turns, seed the windup. END_SEAL_FISSURE: a lane that opens at once, origin to target, scale its half width.
     END_SEAL_SWEEP(150), END_SEAL_UNDER(46), END_SEAL_CURTAIN(380), END_SEAL_FISSURE(80),
+    // Volume Two, Chapter One (reborn/Stirring): Aurora or Sunborn stirring under the skin of whoever it sleeps in, bound to
+    // them. Seed: which of the two (0 Aurora, 1 Sunborn) | when (Stirring.When) << 1.
+    REBORN_STIR(com.jayptucker.heroesevolved.reborn.Stirring.LONGEST),
+    // The new world's nights (nights/Nights). NIGHT_SEAM: a seam opening among the trees at origin, seed how many ticks until one
+    // of them steps out of it. FALLEN_LIGHT_TAKEN: a piece of fallen light used, bound to whoever used it, seed the colour of
+    // the power it fills (MimicColors) << 1 | which hand (0 main, 1 off).
+    NIGHT_SEAM(160), FALLEN_LIGHT_TAKEN(34),
+    // A pod in the Halcyon Drift's last hold folding away (reborn/ColdRoom, drawn by ShipArt): origin its foot, target + the way
+    // its glass looks.
+    POD_FOLDS(32),
+    // One of Noonday's lamps as somebody runs past it (reborn/LastRun, drawn by TowerArt): origin its middle, scale 1 a whole
+    // block of light or less for a lantern, seed 0 white or 1 amber. It flares, and it goes.
+    LAMP_BURSTS(40),
+    // What a gifted mob does about a blow (gifted/Guards, GuardGeometry; GuardArt). All of them bound to the mob, scale its
+    // power's colour (MimicColors), target the way it faces. GUARD_UP: a wall or a shield, seed how long it stands | the block it
+    // stands on << 8. GUARD_HIT, GUARD_BROKEN: a blow on it, and the last one: seed which kind | that block << 8.
+    GUARD_UP(96), GUARD_HIT(14), GUARD_BROKEN(30),
     // The breach Claire's call breaks open (story/claire/SignalCrack, drawn by SignalArt; numbers in SignalGeometry): origin its
     // middle, target + its normal. SIGNAL_CRACK: the stopped second cracking, re-sent every ten ticks, seed its age;
     // SIGNAL_BREAK: it bursts, hangs and opens; SIGNAL_BREACH: standing open, re-sent every ten ticks; SIGNAL_SHUT: its glass

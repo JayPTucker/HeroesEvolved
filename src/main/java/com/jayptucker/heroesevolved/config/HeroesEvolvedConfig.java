@@ -331,8 +331,8 @@ public final class HeroesEvolvedConfig {
             for (var event : com.jayptucker.heroesevolved.events.WorldEvent.values())
                 if (event.needsOldSwitch()) oldWorldEvents.put(event, builder.comment(event.title + ": " + event.what + ".").define(event.id, true));
             builder.pop();
-            builder.comment("The same events in the new world (2.0), where all but its own Eclipse are off: it has events of its own.",
-                    "Only these could happen there at all. Starfall, the Company, Sylar and the rest never do.").push("newWorld");
+            builder.comment("The same events in the new world (2.0), where all but its own Eclipse are off, and its own two, which are on",
+                    "(the Endborn's nights and fallen light). Only these could happen there at all. Starfall, the Company, Sylar and the rest never do.").push("newWorld");
             for (var event : com.jayptucker.heroesevolved.events.WorldEvent.values())
                 if (event.reachesNewWorld) newWorldEvents.put(event, builder.comment(event.title + ": " + event.what + ".").define(event.id, event.onInNewWorld()));
             builder.pop();

@@ -22,6 +22,7 @@ import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
@@ -69,6 +70,8 @@ public final class MomentFilm {
     /** The level tick it began on, or -1 with none. */
     private static long startedAt = -1;
     private static boolean skipped;
+    /** Skipped with a key that is still down: it isn't theirs again until they let go of it, or the others watching see them sneak through the rest. */
+    private static boolean heldOver;
     /** It stands by, all black, until the server says when it begins ({@link #standBy}). */
     private static boolean waits;
     private static int sneakHeld, lastSound = -1;
@@ -158,7 +161,7 @@ public final class MomentFilm {
         if (before == null) before = mc.options.getCameraType();
         if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         mc.getToasts().clear();
-        if (mc.options.keyShift.isDown()) { if (++sneakHeld >= SKIP_HOLD) { Reel film = reel; stop(); film.skipped(); return; } } else sneakHeld = 0;
+        if (mc.options.keyShift.isDown()) { if (++sneakHeld >= SKIP_HOLD) { Reel film = reel; stop(); heldOver = true; film.skipped(); return; } } else sneakHeld = 0;
         if (waits) return;
         for (int at = lastSound + 1; at <= (int) t; at++) reel.sound(at);
         lastSound = Math.max(lastSound, (int) t);
@@ -175,11 +178,17 @@ public final class MomentFilm {
 
     /** Held still: you are watching. */
     @SubscribeEvent public static void movement(MovementInputUpdateEvent event) {
+        if (heldOver) { heldOver = Minecraft.getInstance().options.keyShift.isDown(); event.getInput().shiftKeyDown = false; }
         if (!playing()) return;
         event.getInput().forwardImpulse = 0;
         event.getInput().leftImpulse = 0;
         event.getInput().jumping = false;
         event.getInput().shiftKeyDown = false;
+    }
+
+    /** Nobody is drawn sneaking in a film: not for the key that skips it, nor for something low over their head on the way. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST) public static void upright(RenderPlayerEvent.Pre event) {
+        if (playing()) event.getRenderer().getModel().crouching = false;
     }
 
     /** No swinging, using or picking while you watch. */

@@ -423,6 +423,17 @@ public enum ArmPose {
      *  hands clapped, everybody waved on, and the awakening (held). */
     RS_PALM, RS_SHOULDER, RS_LOW, RS_LATE, RS_COUNTER, RS_DOPPLER, RS_VANISH, RS_CARRYING, RS_TAKE, RS_ESCAPE, RS_PAST_RED, RS_EXPOSE, RS_AWAY, RS_RING,
     RS_CLAP, RS_WAVE_ON, RS_AWAKEN,
+    /** The first run (reborn/Girders): everyone's flinch from what is coming down, an arm up against it and their eyes on it
+     *  (held); and the scream, thrown at it from the hips with one hand out for her (held). Then somebody up off their feet and
+     *  run with, one arm behind their back and one under their knees (held). */
+    RS_LOOK_UP, RS_NO, RS_CRADLE,
+    /** Volume Two, Chapter One (reborn/RebornMotion, client/RebornPoses; all held): the hand on Guynorman's tracker that won't
+     *  come off it, the main one, the other, or both of somebody who is alone with it. */
+    RB_TOUCH, RB_TOUCH_OFF, RB_TOUCH_BOTH,
+    /** The iron door (reborn/IronDoor; all held): both palms working at the glass she is behind; her scarf caught out of the
+     *  air and held; running for the door with everything hanging, by nobody's own light; the reach for a door that is shutting, the blows on it, and being torn off it; doing the tearing; both
+     *  hands up under the blast, and a hand laid on that back to lend it the sun; down against it; and the scarf looked at. */
+    RB_GLASS, RB_CATCH, RB_SLOW, RB_TOO_LATE, RB_DRAG, RB_SHIELD, RB_LEND, RB_COVER, RB_SCARF,
     /** Shade (shade/ShadeMotion, client/ShadePoses): low, folded, and the hand stops while the shadow's goes on. Sitting up
      *  after Turnabout and the blink of somebody thrown into the light; the dive, the drop, lying under (held), up out of
      *  it and up running; both fists; a tap; the trip on the run; the reach and its wait (held); the snap; the leap and

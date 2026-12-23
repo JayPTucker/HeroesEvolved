@@ -1,15 +1,19 @@
 # Turning the flare
 
-Once somebody finds [the Bureau's readings](meridian.md) the new world has two weeks of real time before the solar flare
+Once the countdown has begun ([when that is](meridian.md#the-countdown)) the new world has two and a half weeks of real time before the solar flare
 hits it. This page is how a group stops it, or turns it afterwards if they were too late: nothing here is ever closed to
 you because you were slow.
+
+**With the story of [Volume Two](volume-two-chapter-one.md) you meet the Director sooner,** at the end of Chapter One: he is what stands between you and
+Noonday's door ([in the story](#in-the-story)). Turning the flare belongs to the chapter after it. Until that chapter is in, nobody there can tell you how, and the countdown waits at its
+last day.
 
 | Step | What you do | Who tells you |
 | --- | --- | --- |
 | 1 | **Find Guynorman**, and show him the readings | Ask anyone in a town, "Who would know about the sky, or about powers?" |
 | 2 | **Turn three relay stations' masts** | Guynorman; he marks the nearest on a map |
 | 3 | **Stand in Noonday's ring** by day, everyone, and crouch | Your Journal, once all three are turned |
-| 4 | **Beat the Director** | He comes out to stop you |
+| 4 | **Beat the Director,** unless you have already | He comes out to stop you |
 | 5 | **Push**: fill two rings, the field and the light | Guynorman, on the radio |
 
 The Journal's lead always says which step you're on.
@@ -21,8 +25,9 @@ observatory of a town. He introduces himself as he always does. If you still car
 (him, his Theresa), show him: it's how he works out where you're from, and how you work out where you are. Neither the
 black hole nor the fall ever takes it from you.
 
-- **By day** he's at the map table on the ground floor, **at night** up at the telescope. Theresa brings his lunch around
-  midday.
+- **By day** he's at the map table on the ground floor, **at night** up at the telescope. His daughter **Lily** lives with him. He and
+  Theresa are divorced here, and she lives in [another town](the-new-world.md#peter-forty-one-years-later); show him the photograph, and ask
+  him about her afterwards. He hangs his own copy of it by the map room's door.
 - He talks about the sky, about you, and about **your powers**. He knows more than anyone here and still not much: he has
   a guess about any gift, how it works and what it wants, and he isn't always right.
 - Before the readings are found he can only tell you the sky is wrong. **Show him The Noonday Readings** and he has a plan.
@@ -68,6 +73,17 @@ him: he staggers, and that is your moment.
 
 Beaten, he says what he should have said to the towns, and everyone who fought him gets **the Noon Glass**.
 
+### In the story
+
+He walks out into the yard as soon as those the quest needs, **Aurora and Sunborn**, are standing in it, on the way to the end of Chapter One.
+
+- **It is the same man, the same moves and the same mirrors.** There is no dome and no flare yet: the light on his mirrors comes down from the great one on the tower.
+- **You can't die of it.** Go down and you're carried out through the gate with half your health, and you can come back in when you have your breath. If you
+  are all out, he goes back inside, and it begins again when you do.
+- **The iron on the way down stays shut** until he is beaten, pass or no pass.
+- It pays story Mastery to everyone the chapter is about, and the Noon Glass to everyone who fought.
+- He's beaten for good. When the day comes to turn the flare, the ring goes straight to the push.
+
 ## The push
 
 Two rings light in the yard: **the field** to the west, **the light** to the east. Each has its bar.
@@ -85,7 +101,7 @@ Afterwards the sky is only a sky: no auroras, no brownouts, no scar, no wave on 
 ## The Noon Glass
 
 Use it on open ground by day and noon comes down there: a ring for half a second, then a column of light. It needs open
-sky, and rests 12 seconds. **Crouch with it in Noonday's ring by day** to face the Director again.
+sky, and rests 12 seconds. Once the flare is turned, **crouch with it in Noonday's ring by day** to face the Director again.
 
 ## The towns, as it gets close
 

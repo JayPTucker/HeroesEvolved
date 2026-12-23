@@ -131,7 +131,7 @@ public final class SkillUiPreview {
                     java.util.List.of("x|R. Calder", "s|C. Bennet", "X|Hollis Ashby (Sonic Resonance), a village near 120, -340",
                             "o|Marta Vance (Flight), a village near -400, 210", "y|Dev", "g|Gabriel Gray"),
                     com.jayptucker.heroesevolved.story.LastSignalService.Phase.RECEIVED,
-                    new net.minecraft.core.BlockPos(1742, 72, -930), 0));
+                    new net.minecraft.core.BlockPos(1742, 72, -930), 0, false, "", java.util.List.of()));
             com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(1);
             com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null);
         }

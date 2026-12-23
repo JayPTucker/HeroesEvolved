@@ -21,10 +21,16 @@ public record GuidanceData(boolean enabled, long seen) {
         /** The new world's other powers', each when its moment first comes ({@link Context#own}): Redshift's late images, which way
          *  a Shade's shadow falls, the first thing an Entropy made old, an Overgrowth's plant in blossom, what a Heavyweight's
          *  load does, One More with every place full, and a friend near with another of these powers ({@code newpower/Together}). */
-        LATE_LIGHT(14, null), SHADOWS(15, null), OLD_THINGS(16, null), RIPE(17, null), LOAD(18, null), ONE_MORE(19, null), TOGETHER(20, null);
+        LATE_LIGHT(14, null), SHADOWS(15, null), OLD_THINGS(16, null), RIPE(17, null), LOAD(18, null), ONE_MORE(19, null), TOGETHER(20, null),
+        /** The new world's, each when it first comes up, power or no power: on their feet after the fall, in a town, and with
+         *  one of the tall ones in sight ({@link #HERE}). */
+        LANDING(21, null), FIRST_TOWN(22, null), TALL_ONES(23, null);
 
         /** The new powers' own notes, in the order they are given. */
         private static final java.util.List<Hint> OWN = java.util.List.of(LATE_LIGHT, SHADOWS, OLD_THINGS, RIPE, LOAD, ONE_MORE, TOGETHER);
+
+        /** The new world's notes, the pressing one first. They come before any other: whoever needs them has just lost everything else. */
+        private static final java.util.List<Hint> HERE = java.util.List.of(TALL_ONES, LANDING, FIRST_TOWN);
 
         public final int id;
         /** The chapter the note belongs to, or null when the book has none: a village's call is the world after the
@@ -51,7 +57,7 @@ public record GuidanceData(boolean enabled, long seen) {
          *  direction; the note reaches flyers (who never get the style note) and players who read it before the
          *  taps became a held key (December 2026).
          *  {@code seams}: a Worldwalker with one of their own seams open. {@code sword}: a Worldwalker the hilt answers, carrying it.
-         *  {@code own}: the notes of a new power whose moment has come. */
+         *  {@code own}: the notes of a new power, or of the new world, whose moment has come. */
         public Context(boolean portal, boolean awake, boolean needsRest, boolean distress, boolean skills, boolean styled,
                        boolean evolve, boolean playmate, boolean gifts, boolean classes, boolean mover, boolean seams, boolean sword) {
             this(portal, awake, needsRest, distress, skills, styled, evolve, playmate, gifts, classes, mover, seams, sword, java.util.Set.of());
@@ -84,6 +90,7 @@ public record GuidanceData(boolean enabled, long seen) {
     public Hint next(Context c) {
         if (!enabled) return null;
         if (c.portal && !hasSeen(Hint.PORTAL)) return Hint.PORTAL;
+        for (Hint hint : Hint.HERE) if (c.own.contains(hint) && !hasSeen(hint)) return hint;
         if (c.awake && c.needsRest && !hasSeen(Hint.STAMINA)) return Hint.STAMINA;
         if (c.distress && !hasSeen(Hint.DISTRESS)) return Hint.DISTRESS;
         if (!hasSeen(Hint.WELCOME)) return Hint.WELCOME;

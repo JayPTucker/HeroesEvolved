@@ -118,9 +118,15 @@ public final class PlayerGuidance {
                 ownNotes(mc)));
     }
 
-    /** The new powers' own notes whose moment has come. */
+    /** The new world's notes, and the new powers' own, whose moment has come. */
     private static java.util.Set<Hint> ownNotes(Minecraft mc) {
         java.util.Set<Hint> due = java.util.EnumSet.noneOf(Hint.class);
+        if (mc.level.dimension() == com.jayptucker.heroesevolved.newworld.NewWorld.WORLD) {
+            due.add(Hint.LANDING);
+            if (com.jayptucker.heroesevolved.client.town.FirstTownClient.inTown()) due.add(Hint.FIRST_TOWN);
+            for (var e : mc.level.entitiesForRendering()) if (e instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity tall && tall.isAlive()
+                    && tall.distanceToSqr(mc.player) < 40 * 40 && mc.player.hasLineOfSight(tall)) { due.add(Hint.TALL_ONES); break; }
+        }
         int me = mc.player.getId();
         if (ClientReserves.get(me, "redshift") instanceof ClientReserves.Held light && light.amount >= 2) due.add(Hint.LATE_LIGHT);
         if (ClientReserves.get(me, "heavyweight") instanceof ClientReserves.Held load && load.away >= 1) {

@@ -228,6 +228,7 @@ public final class AdminGameTests {
                     java.util.List.of(ModAbilities.SUPERSPEED_ID.toString()), java.util.List.of(),
                     com.jayptucker.heroesevolved.network.AdminStatePayload.World.NONE,
                     AdminEvents.describe(server, p), AdminEvents.diagnostics(server, p), "Cancelled event; queued starts released.");
+            for (var e : state.events()) helper.assertTrue(!e.title().endsWith("…") && e.starts().stream().noneMatch(s -> s.endsWith("…")), "Cut short to fit the packet: " + e.title() + " " + e.starts());
             com.jayptucker.heroesevolved.network.AdminStatePayload.STREAM_CODEC.encode(buffer, state);
             helper.assertTrue(state.equals(com.jayptucker.heroesevolved.network.AdminStatePayload.STREAM_CODEC.decode(buffer)), "The complete catalogue, scopes, diagnostics and result round-trip");
             helper.succeed();

@@ -85,6 +85,30 @@ public final class ObjectivesGameTests {
         h.succeed();
     }
 
+    /** What the world has done for good while they were away is not what the tracker sends anyone to do. */
+    @GameTest(template = "rewind_empty", batch = "objectives")
+    public static void nobodyIsSentToWhatTheWorldHasFinished(GameTestHelper h) {
+        ServerPlayer player = FakePlayerFactory.getMinecraft(h.getLevel());
+        var was = Objectives.progress(player);
+        var trip = com.jayptucker.heroesevolved.time.wayback.WayBackData.get(player.server);
+        boolean won = trip.won();
+        var wayBack = Objectives.find(Objectives.WAY_BACK);
+        try {
+            Objectives.reset(player);
+            trip.reset();
+            h.assertTrue(Objectives.listed(player, wayBack), "Still to be won: it is theirs to do");
+            trip.win();
+            h.assertTrue(!Objectives.listed(player, wayBack), "Won without them: it is nobody's to do any more");
+            Objectives.complete(player, Objectives.WAY_BACK);
+            h.assertTrue(Objectives.listed(player, wayBack), "Whoever did it keeps it");
+            h.succeed();
+        } finally {
+            trip.reset();
+            if (won) trip.win();
+            player.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.OBJECTIVES, was);
+        }
+    }
+
     @GameTest(template = "rewind_empty", batch = "objectives")
     public static void theFtbQuestsChapterMirrorsEveryObjective(GameTestHelper h) throws Exception {
         String text = FtbQuestsChapter.snbt();

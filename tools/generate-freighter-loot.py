@@ -17,7 +17,7 @@ LOG = [
     "Day 4. The navigator won't leave the compass. She says it is the only thing aboard still telling the truth. Every other compass turns to face it now.",
     "Day 5. The number one hold turned over. The hold, not the ship. The plates hum and light runs up the walls first. If you see it, look up and mind where you'll land. It doesn't hurt.",
     "The forward gate draws its power from three breakers in that hold. Two are up under the ceiling now. Whoever goes for them should wait and ride it up.",
-    "Day 6. We're aground. Tall ones have come aboard. One wears Tomas's coat. I threw the fire bucket over it, and wet, it couldn't step away.",
+    "Day 6. We're aground. Tall ones have come aboard. One wears a baker's coat with a name in the collar. I threw the fire bucket over it, and wet, it couldn't step away.",
     "They talk, a little. They fell out of a black hole years back. It ate their home, they say, and they know who tore it open. Those people are still falling. The tall ones mean to be here when they land.",
     "Day 7. Steam is loose in the engine room. The deck shows you where, if you look down. The navigator has wound four coils to feed the compass. Nothing touches her while they're lit.",
     "When her needle stops, one part of the deck goes gold. Stand there. I did. The others didn't look down in time.",

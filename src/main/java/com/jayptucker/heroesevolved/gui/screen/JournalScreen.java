@@ -73,7 +73,7 @@ public final class JournalScreen extends HeroScreen {
             boolean active = c == chapter, over = mouseX >= x && mouseX < x + sideW && mouseY >= y && mouseY < y + 20;
             g.fill(x, y, x + sideW, y + 20, active ? theme.rowActive() : over ? theme.rowHover() : 0x44000000);
             if (active) g.fill(x, y, x + 2, y + 20, theme.accent());
-            g.drawString(font, font.plainSubstrByWidth(c.title, sideW - 10), x + 7, y + 3, active ? theme.accent() : theme.text(), false);
+            g.drawString(font, font.plainSubstrByWidth(title(c, journal), sideW - 10), x + 7, y + 3, active ? theme.accent() : theme.text(), false);
             String progress = progress(c, journal);
             if (!progress.isEmpty()) g.drawString(font, font.plainSubstrByWidth(progress, sideW - 10), x + 7, y + 11, theme.muted(), false);
             hits.add(new Hit(x, y, sideW, 20, () -> { chapter = c; last = c; scroll = 0; }, null));
@@ -85,7 +85,7 @@ public final class JournalScreen extends HeroScreen {
             g.drawString(font, "Gathering your memories...", px + 8, top + 8, theme.muted(), false);
             return;
         }
-        g.drawString(font, Component.literal(chapter.title.toUpperCase()).withStyle(ChatFormatting.BOLD), px + 8, top + 6, theme.accent(), false);
+        g.drawString(font, Component.literal(title(chapter, journal).toUpperCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.BOLD), px + 8, top + 6, theme.accent(), false);
         List<Line> lines = lines(journal, pw - 16);
         int areaTop = top + 18, visible = Math.max(0, (bottom - areaTop - 4) / 10);
         scroll = Mth.clamp(scroll, 0, Math.max(0, lines.size() - visible));
@@ -103,14 +103,18 @@ public final class JournalScreen extends HeroScreen {
         }
     }
 
+    /** A chapter's name: the story's own page is Volume Two's for whoever has crossed into it. */
+    private static String title(Chapter c, StoryJournalPayload j) { return c == Chapter.SIGNAL && j != null && j.crossed() ? "Reborn" : c.title; }
+
     private static String progress(Chapter c, StoryJournalPayload j) {
         if (c == Chapter.OBJECTIVES) {
             if (!ClientObjectives.known()) return "";
             int waiting = ClientObjectives.claimable();
             return waiting > 0 ? waiting + (waiting == 1 ? " reward to claim" : " rewards to claim")
-                    : ClientObjectives.done() + " of " + Objectives.ALL.size() + " done";
+                    : ClientObjectives.done() + " of " + ClientObjectives.all() + " done";
         }
         if (j == null) return "";
+        if (c == Chapter.SIGNAL && j.crossed()) return "Volume Two, Chapter One";
         return switch (c) {
             case OBJECTIVES -> "";
             case SIGNAL -> switch (j.signalPhase()) {
@@ -160,7 +164,7 @@ public final class JournalScreen extends HeroScreen {
         List<Row> rows = new ArrayList<>();
         int y = 0;
         Objectives.Part part = null;
-        for (Objectives.Objective o : Objectives.ALL) {
+        for (Objectives.Objective o : mine()) {
             if (o.part() != part) {
                 part = o.part();
                 rows.add(new Row(null, part, y, 14, List.of()));
@@ -180,8 +184,8 @@ public final class JournalScreen extends HeroScreen {
             int ry = areaTop + row.y() - offset;
             if (ry + row.h() < areaTop || ry > areaBottom) continue;
             if (row.objective() == null) {
-                long done = Objectives.ALL.stream().filter(o -> o.part() == row.part() && ClientObjectives.state(o) > 0).count();
-                long all = Objectives.ALL.stream().filter(o -> o.part() == row.part()).count();
+                long done = Objectives.ALL.stream().filter(o -> o.part() == row.part() && ClientObjectives.listed(o) && ClientObjectives.state(o) > 0).count();
+                long all = Objectives.ALL.stream().filter(o -> o.part() == row.part() && ClientObjectives.listed(o)).count();
                 g.drawString(font, Component.translatable(row.part().key()).getString().toUpperCase(java.util.Locale.ROOT), px + 8, ry + 4, theme.accent(), false);
                 String count = done + " / " + all;
                 g.drawString(font, count, px + pw - 8 - font.width(count), ry + 4, theme.muted(), false);
@@ -229,6 +233,19 @@ public final class JournalScreen extends HeroScreen {
         }
     }
 
+    /** This player's objectives, part by part; Volume Two's come first for whoever has crossed, and what they did in the old world last. */
+    private static List<Objectives.Objective> mine() {
+        List<Objectives.Objective> out = new ArrayList<>(Objectives.ALL.stream().filter(ClientObjectives::listed).toList());
+        if (out.stream().anyMatch(o -> o.part() == Objectives.Part.REBORN)) out.sort(java.util.Comparator.comparingInt(o -> switch (o.part()) {
+            case REBORN -> 0;
+            case GROWTH -> 1;
+            case WORLD -> 2;
+            case STORY -> 3;
+            case FIGHTS -> 4;
+        }));
+        return out;
+    }
+
     /** A reward's name under the mouse, drawn last. */
     private Component tip;
 
@@ -244,6 +261,16 @@ public final class JournalScreen extends HeroScreen {
         switch (chapter) {
             case SIGNAL -> {
                 add(out, Component.literal(j.lead()), LEAD, wrap, 0);
+                if (j.crossed()) {
+                    if (!j.sofar().isEmpty()) { gap(out); heading(out, "WHAT YOU MISSED"); add(out, Component.literal(j.sofar()), theme.text(), wrap, 0); }
+                    if (!j.roll().isEmpty()) {
+                        gap(out);
+                        heading(out, "WHO FELL WITH YOU");
+                        for (String who : j.roll()) add(out, Component.literal(who.startsWith("+") ? "✔  " + who.substring(1) : "○  " + who.substring(1) + ", not in the town"),
+                                who.startsWith("+") ? theme.text() : theme.muted(), wrap, 4);
+                    }
+                    break;
+                }
                 if (j.signalLocation() != null && j.signalPhase() != Phase.COMPLETE) {
                     gap(out);
                     add(out, Component.literal("Relay ruins  ·  X " + j.signalLocation().getX() + "  Z " + j.signalLocation().getZ()), theme.text(), wrap, 0);

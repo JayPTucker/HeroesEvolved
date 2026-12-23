@@ -169,6 +169,14 @@ public final class MultiplayerCheckServer {
             titles(p, 300);
             return;
         }
+        if ("reborn".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            // After the client's own screens (up to its tick 200). Each of its steps waits for the one before it, so the last of them clears what is left.
+            for (int i = 0; i < 14_000; i++) at(300 + i, "Chapter One", () -> {
+                if (!PLAN.isEmpty() && com.jayptucker.heroesevolved.reborn.RebornCheck.tick(p, said -> line("MULTIPLAYER_CHECK reborn " + said), MultiplayerCheckServer::fail)) PLAN.clear();
+            });
+            return;
+        }
         if ("story".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200).
@@ -193,7 +201,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds, titles or story)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds, titles, reborn or story)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));

@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -166,11 +167,14 @@ public final class Dungeons {
     }
     private static void sync(ServerPlayer player) { PacketDistributor.sendToPlayer(player, new SealedPayload(Sealed.server(), pull(player.getServer()))); }
 
+    /** Where the freighter lies, whatever is still aboard her: the middle of her. Null before she has been given a place. */
+    public static @org.jetbrains.annotations.Nullable GlobalPos freighter(MinecraftServer server) {
+        DungeonData.Site site = DungeonData.get(server).sites.get(Freighter.NAME);
+        return site == null ? null : GlobalPos.of(byName(Freighter.NAME).dimension(), site.origin.offset(FreighterGeometry.LENGTH / 2, 0, FreighterGeometry.WIDTH / 2));
+    }
     /** What drags at every compass in the new world: the freighter's, until it is out of her. */
     static java.util.Optional<GlobalPos> pull(MinecraftServer server) {
-        DungeonData.Site site = DungeonData.get(server).sites.get(Freighter.NAME);
-        if (site == null || !com.jayptucker.heroesevolved.item.Relics.available(server, com.jayptucker.heroesevolved.item.Relics.Relic.SHIPS_COMPASS)) return java.util.Optional.empty();
-        return java.util.Optional.of(GlobalPos.of(byName(Freighter.NAME).dimension(), site.origin.offset(FreighterGeometry.LENGTH / 2, 0, FreighterGeometry.WIDTH / 2)));
+        return com.jayptucker.heroesevolved.item.Relics.available(server, com.jayptucker.heroesevolved.item.Relics.Relic.SHIPS_COMPASS) ? java.util.Optional.ofNullable(freighter(server)) : java.util.Optional.empty();
     }
 
     @SubscribeEvent public static void joined(PlayerEvent.PlayerLoggedInEvent event) { if (event.getEntity() instanceof ServerPlayer p) sync(p); }
@@ -178,6 +182,10 @@ public final class Dungeons {
     @SubscribeEvent public static void crossed(PlayerEvent.PlayerChangedDimensionEvent event) { forget(event.getEntity().getUUID()); }
     @SubscribeEvent public static void woke(PlayerEvent.PlayerRespawnEvent event) { forget(event.getEntity().getUUID()); }
     private static void forget(UUID player) { GOOD.remove(player); WRONG.remove(player); }
+
+    /** Whether {@code e} is one of the tall ones that mean nobody harm (Tomas, a watcher in a story): nothing that fights monsters goes for it. */
+    public static boolean spared(net.minecraft.world.entity.@org.jetbrains.annotations.Nullable Entity e) { return e instanceof EndbornEntity tall && tall.harmless(); }
+    @SubscribeEvent public static void target(LivingChangeTargetEvent event) { if (spared(event.getNewAboutToBeSetTarget())) event.setCanceled(true); }
 
     // ------------------------------------------------------------------ every tick
 
@@ -282,8 +290,9 @@ public final class Dungeons {
         AABB all = new AABB(Vec3.atLowerCornerOf(run.corner), Vec3.atLowerCornerOf(run.corner).add(blue.width(), blue.height(), blue.depth()));
         if (!all.inflate(WATCHED).contains(p.position())) { GOOD.remove(p.getUUID()); return false; }
         if (p.isSpectator() || p.isCreative() || !p.isAlive()) return true;
+        Vec3 good = GOOD.get(p.getUUID()), barred = run.plan.bars(run, p, good);
+        if (barred != null) { rightly(p, barred); return true; }
         int room = run.room(p.position());
-        Vec3 good = GOOD.get(p.getUUID());
         int from = good == null ? -1 : run.room(good);
         boolean outside = room < 0 && Sealed.at(run.level, p.blockPosition()) == null;
         // Someone who logs back in inside a room that is open is where they were.
@@ -308,6 +317,12 @@ public final class Dungeons {
         run.level.playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1, .5F);
         p.displayClientMessage(Component.translatable("dungeon.heroesevolved.put_back").withStyle(ChatFormatting.LIGHT_PURPLE), true);
         return true;
+    }
+
+    /** {@code p} was put at {@code at} by something that may (a scene, a door that turns people round): that is where they belong. */
+    public static void rightly(ServerPlayer p, Vec3 at) {
+        GOOD.put(p.getUUID(), at);
+        WRONG.remove(p.getUUID());
     }
 
     // ------------------------------------------------------------------ what breaking a block posts before it asks

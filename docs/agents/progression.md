@@ -175,7 +175,7 @@ wrong.
     scale, so an awakening still cuts down an ordinary mob that kept pace with a strong friend. Anything else that
     reads a mob's max health as "how tough is its kind" should ask the same.
   - **Which mobs** is `MobScaling.eligible`: `Enemy`, not `Signatures.boss` (c:bosses, the Warden), not our namespace
-    or our dimensions, not `#heroesevolved:no_level_scaling`, and only natural, worldgen, structure, patrol, spawner,
+    or our dimensions (the new world's three aside: it is a world to live in), not `#heroesevolved:no_level_scaling`, and only natural, worldgen, structure, patrol, spawner,
     trial spawner, reinforcement, jockey or a raid's `EVENT`. Blackout waves spawn with `EVENT` outside a raid and keep
     their numbers (totality silences powers, so a Power Level means nothing then); conversions (renegades, who scale by
     `BossScaling` in `RenegadeFight`, as do `Taken` assets) and commands never scale. A summon takes its summoner's
@@ -191,7 +191,7 @@ wrong.
     such a spawner's mobs pay no Mastery (they did, a farm hole, until December 2026).
     Boss-scaled instead: the Wither, the Seal and Inheritance Sylar, the duel and Collection Sylar, Frozen City Sylar,
     renegades and `Taken` assets (`RenegadeFight`), great meteors; their minions (the brood, the echoes) grow in number.
-    Kept as they are on purpose: the Last Day and the past (story), our dimensions (Ossuary, Collection, Asylum), Blackout
+    Kept as they are on purpose: the Last Day and the past (story), our dimensions (Ossuary, Collection, Asylum; never the new world, its Nether or its End), Blackout
     waves, drones, falling stars (two hits of any power), commands and eggs, other mods' bosses and the Warden. A new
     spawn path answers the same question: a monster near players keeps pace, a boss uses `BossScaling`, and anything
     else says why it doesn't.

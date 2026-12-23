@@ -3,6 +3,9 @@ package com.jayptucker.heroesevolved.journal;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.network.ObjectivesPayload;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.reborn.Deed;
+import com.jayptucker.heroesevolved.reborn.Reborn;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -38,6 +41,11 @@ import java.util.function.Predicate;
  *     ({@code compat/ftbquests}) asks first. Each completion also grants its criterion of the hidden advancement
  *     {@link #ADVANCEMENT}, which is all the FTB Quests chapter reads.</li>
  * </ul>
+ * <p>
+ * Each belongs to a world. Those of the old world's story and fights are kept for whoever crossed into the new one, but not
+ * followed, and never shown to someone who only ever lived there; Volume Two's ({@link Part#REBORN}) are only for those who
+ * crossed, each from when the story gets near it ({@code reborn/Deed}). {@link #listed} is the one question.
+ * <p>
  * Text: {@code objective.heroesevolved.<id>} and {@code .hint}; parts {@code objective.heroesevolved.part.<part>}.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -46,23 +54,32 @@ public final class Objectives {
     public static final ResourceLocation ADVANCEMENT = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "objectives");
     /** Objectives reported by their own systems. */
     public static final String COMBO = "combo", VILLAGE = "village", WAY_BACK = "way_back", CLAIRE = "claire";
+    /** The one power the old world wakes, and the one the new world does. */
+    public static final String AWAKEN = "awaken", WAKE = "reborn_wake";
     /** How often the server asks the questions, in ticks. */
     static final int EVERY = 40;
     /** {@code tracked} values: follow the next open objective, or hide the tracker. */
     public static final String AUTO = "", HIDDEN = "-";
 
-    public enum Part { STORY, GROWTH, WORLD, FIGHTS;
+    public enum Part { STORY, REBORN, GROWTH, WORLD, FIGHTS;
         public String key() { return "objective.heroesevolved.part." + name().toLowerCase(java.util.Locale.ROOT); }
     }
 
     /** An item reward: an item id (any mod's) and a count. */
     public record Reward(String item, int count) {
+        /** It as it is shown. */
         public ItemStack stack() {
+            if (item.equals(TOWN_MAP)) return com.jayptucker.heroesevolved.reborn.TownMap.blank();
             var id = ResourceLocation.tryParse(item);
             var type = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
             return type == Items.AIR ? ItemStack.EMPTY : new ItemStack(type, count);
         }
+        /** It as it is paid to {@code player}. */
+        ItemStack paid(ServerPlayer player) { return item.equals(TOWN_MAP) ? com.jayptucker.heroesevolved.reborn.TownMap.of(player) : stack(); }
     }
+
+    /** The reward that is a map of the first town: drawn when it is paid. */
+    public static final String TOWN_MAP = "heroesevolved:town_map";
 
     /** One objective: its part, the item it shows, its rewards and experience, and its question (null: reported). */
     public record Objective(String id, Part part, String icon, List<Reward> rewards, int xp, Predicate<ServerPlayer> check) {
@@ -72,6 +89,11 @@ public final class Objectives {
     }
 
     private static Reward r(String item, int count) { return new Reward(item.contains(":") ? item : "minecraft:" + item, count); }
+
+    /** One of Volume Two's, which the story reports and remembers. */
+    private static Objective told(Deed deed, String icon, int xp, Reward... rewards) {
+        return new Objective(deed.objective, Part.REBORN, icon, List.of(rewards), xp, p -> Reborn.did(p, deed));
+    }
 
     /** Every objective, in the order the tracker follows them. Keep ids: saves, the advancement and FTB Quests use them. */
     public static final List<Objective> ALL = List.of(
@@ -86,8 +108,23 @@ public final class Objectives {
                     p -> com.jayptucker.heroesevolved.progression.StoryDiscoveries.recovered(p).size() >= 5),
             new Objective("signal", Part.STORY, "minecraft:lightning_rod", List.of(r("diamond", 3), r("golden_carrot", 12)), 120,
                     p -> com.jayptucker.heroesevolved.story.LastSignalService.phase(p) == com.jayptucker.heroesevolved.story.LastSignalService.Phase.COMPLETE),
+            // Volume Two, Chapter One, for those who crossed (reborn/Deed): in the order the story meets them.
+            told(Deed.TOWN, "minecraft:white_glazed_terracotta", 20, r("bread", 12), r("torch", 16), r("white_bed", 1)),
+            told(Deed.TOGETHER, "minecraft:ender_eye", 40, r("ender_pearl", 4)),
+            told(Deed.TOUR, "minecraft:cake", 30, r("cooked_beef", 12), r("heroesevolved:town_map", 1)),
+            new Objective(WAKE, Part.REBORN, "minecraft:glow_berries", List.of(r("golden_apple", 1)), 60,
+                    p -> newPower(p)),
+            told(Deed.NIGHT, "minecraft:lantern", 80, r("iron_ingot", 16)),
+            told(Deed.LIGHT, "minecraft:glowstone_dust", 60, r("experience_bottle", 24)),
+            told(Deed.CALL, "minecraft:goat_horn", 20, r("water_bucket", 1)),
+            told(Deed.NAME, "minecraft:name_tag", 60, r("cake", 1)),
+            told(Deed.NAVIGATOR, "minecraft:recovery_compass", 200, r("diamond", 5)),
+            told(Deed.GLASS, "minecraft:ice", 120, r("emerald", 24)),
+            told(Deed.YARD, "minecraft:sunflower", 150, r("golden_apple", 4)),
+            told(Deed.CASE, "minecraft:written_book", 60, r("spyglass", 1)),
+            told(Deed.REACH, "minecraft:iron_door", 200, r("heroesevolved:aerolite_ingot", 6)),
             // Growing into the gift.
-            new Objective("awaken", Part.GROWTH, "heroesevolved:activating_evolution", List.of(r("golden_apple", 1), r("cooked_beef", 12)), 40,
+            new Objective(AWAKEN, Part.GROWTH, "heroesevolved:activating_evolution", List.of(r("golden_apple", 1), r("cooked_beef", 12)), 40,
                     Objectives::awake),
             new Objective("class", Part.GROWTH, "minecraft:iron_sword", List.of(r("iron_ingot", 8)), 30,
                     p -> com.jayptucker.heroesevolved.combat.SuperMeter.chosen(p).isPresent()),
@@ -158,6 +195,38 @@ public final class Objectives {
                 .filter(n -> !n.style() && !n.innate()).isPresent());
     }
 
+    /** One of the new world's powers, awake. */
+    private static boolean newPower(ServerPlayer player) {
+        return power(player).filter(e -> e.getValue().isUnlocked() && com.jayptucker.heroesevolved.newpower.NewPowers.is(e.getKey())).isPresent();
+    }
+
+    /**
+     * Whether {@code o} is one of {@code player}'s: shown in their Journal, and followed by the tracker while it is open.
+     * What they have done is always theirs. (A state of 3 in the packet: neither open nor done, because it isn't.)
+     */
+    public static boolean listed(ServerPlayer player, Objective o) {
+        if (progress(player).done().contains(o.id())) return true;
+        boolean crossed = NewWorld.crossed(player);
+        if (o.part() == Part.REBORN) {
+            // (Not while the story keeps it asleep: nothing they do would wake it.)
+            if (o.id().equals(WAKE) && com.jayptucker.heroesevolved.reborn.Holding.holds(player, com.jayptucker.heroesevolved.events.AwakeningService.dormantPower(player))) return false;
+            Deed deed = Deed.doing(o.id());
+            return crossed && (deed == null || Reborn.listed(player, deed));
+        }
+        return crossed ? !(o.part() == Part.STORY || o.part() == Part.FIGHTS || o.id().equals(VILLAGE) || o.id().equals(AWAKEN)) : !past(player.server, o.id());
+    }
+
+    /** Whether this world has done the one called {@code id} for good: whoever wasn't there for it can't do it any more, and isn't sent to. */
+    private static boolean past(net.minecraft.server.MinecraftServer server, String id) {
+        return switch (id) {
+            case WAY_BACK -> com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server).won();
+            case CLAIRE -> com.jayptucker.heroesevolved.story.claire.ClaireData.get(server).freed();
+            // (With the hole open there is no End left to fight in.)
+            case "seal", "inheritance" -> com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server);
+            default -> false;
+        };
+    }
+
     public static Objective find(String id) {
         for (Objective o : ALL) if (o.id().equals(id)) return o;
         return null;
@@ -223,7 +292,7 @@ public final class Objectives {
         claimed.add(id);
         save(player, new Progress(progress.done(), Set.copyOf(claimed), progress.tracked()));
         for (Reward reward : o.rewards()) {
-            ItemStack stack = reward.stack();
+            ItemStack stack = reward.paid(player);
             if (stack.isEmpty()) continue;
             if (!player.getInventory().add(stack)) player.drop(stack, false);
         }
@@ -271,7 +340,7 @@ public final class Objectives {
     public static void sync(ServerPlayer player, String toast) {
         Progress progress = progress(player);
         List<Integer> states = new ArrayList<>();
-        for (Objective o : ALL) states.add(progress.claimed().contains(o.id()) ? 2 : progress.done().contains(o.id()) ? 1 : 0);
+        for (Objective o : ALL) states.add(progress.claimed().contains(o.id()) ? 2 : progress.done().contains(o.id()) ? 1 : listed(player, o) ? 0 : 3);
         ObjectivesPayload.send(player, states, progress.tracked(), toast);
     }
 
@@ -279,14 +348,15 @@ public final class Objectives {
     public static String describe(ServerPlayer player) {
         Progress progress = progress(player);
         long waiting = progress.done().stream().filter(id -> !progress.claimed().contains(id)).count();
-        Objective next = next(progress);
-        return player.getGameProfile().getName() + ": " + progress.done().size() + " of " + ALL.size() + " objectives done, "
+        Objective next = next(player);
+        long all = ALL.stream().filter(o -> listed(player, o)).count();
+        return player.getGameProfile().getName() + ": " + progress.done().size() + " of " + all + " objectives done, "
                 + waiting + " reward(s) waiting" + (next == null ? "." : "; next: " + next.title().getString() + ".");
     }
 
-    /** The first objective not yet done, in order. */
-    public static Objective next(Progress progress) {
-        for (Objective o : ALL) if (!progress.done().contains(o.id())) return o;
+    /** The first of {@code player}'s objectives not yet done, in order. */
+    public static Objective next(ServerPlayer player) {
+        for (Objective o : ALL) if (!progress(player).done().contains(o.id()) && listed(player, o)) return o;
         return null;
     }
 

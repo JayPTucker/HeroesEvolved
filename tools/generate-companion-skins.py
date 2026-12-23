@@ -1,4 +1,4 @@
-"""The skins of Claire, Peter and Sylar (entity/client: StoryActorRenderer, CompanionRenderer, SylarRenderer), 64 x 64.
+"""The skins of Claire, Peter, Lily and Sylar (entity/client: StoryActorRenderer, CompanionRenderer, SylarRenderer), 64 x 64.
 
     py -3 tools/generate-companion-skins.py                 writes the skins
     py -3 tools/generate-companion-skins.py --sheet out.png  also draws every skin from all round, to look at
@@ -11,6 +11,8 @@ The clothes, colours and hair follow the reference pictures the user picked, and
   peter_worn       the same after the fight: soot and cuts, the face still clear
   peter_bandaged   the same, patched up: pale, torn where the sword went through, the bandage under it
   mending_clothes  Peter once he is home: blue scrubs over a white long-sleeved shirt
+  peter_old        forty-one years on: grey, stubbled, the same shirt and jeans faded, a shop apron (approved December 22, 2026)
+  lily             Guynorman's daughter: a long yellow scarf, a dark teal duffel coat, a bag with her notebook in it
   sylar            a plain black shirt worn loose, dark trousers; black hair combed back, heavy brows, stubble
 
 How it is drawn: a colour is a ramp of six tones, dark to light, and everything painted is a *value* on it (0 to 1).
@@ -383,6 +385,21 @@ DENIM = Ramp('121b2c', '1b2840', '273758', '35496f', '4a628c', '6a85ac')
 SILVER = Ramp('3b3f45', '686e76', '949aa2', 'b8bec5', 'd7dbdf', 'f4f6f7')
 SCRUB = Ramp('0a1f38', '0f2f50', '15426a', '1d5886', '2c70a2', '4a8fc0')
 BLACK = Ramp('060607', '0d0e10', '161719', '212326', '33363b', '50545b')
+# Peter forty-one years on (Volume Two, Chapter One): the same tones, older
+OLDER = {'P_SKIN': Ramp('946650', 'ae7c62', 'c69379', 'd6a78b', 'e2b99d', 'edcab2'),
+         'JET': Ramp('4a4b51', '66686f', '83868d', 'a2a5ab', 'c1c4c9', 'dfe1e4'),          # his hair, grey
+         'ESPRESSO': Ramp('231c1b', '332a28', '453a38', '584b48', '6d5f5b', '877772'),      # the dark shirt, washed thin
+         'DENIM': Ramp('232d3b', '313e50', '435366', '56687d', '6d8096', '8a9bae')}
+BROW = Ramp('26262b', '35353b', '45464d', '5a5b62', '70727a', '8a8c94')
+APRON = Ramp('6e6250', '887a64', 'a2937a', 'b9aa90', 'cdbfa6', 'e0d5c0')
+# Lily, Guynorman's daughter: her mother's dark hair and warm skin, her father's green eyes
+L_SKIN = Ramp('a56c50', 'bf8464', 'd49a78', 'e3af8c', 'edc09e', 'f5d2b4')
+CHESTNUT = Ramp('241513', '35201b', '4a2d24', '62402f', '7f573d', 'a07450')
+SCARF = Ramp('8a5a12', 'b57d1a', 'd99f26', 'f0bd3a', 'fad25a', 'ffe891')
+DUFFEL = Ramp('10262c', '18353d', '224751', '2e5b66', '3d717c', '558c96')
+CORD = Ramp('3a2620', '4f342b', '654438', '7b5546', '926957', 'aa8270')
+BAG = Ramp('3a2114', '54311c', '6f4427', '8b5933', 'a67243', 'c08f5c')
+
 SLACKS = Ramp('0a0a0c', '121316', '1b1c20', '26282d', '34373d', '484c54')
 
 
@@ -744,9 +761,200 @@ def peter_patched():
     return s
 
 
+def peter_old():
+    """The approved Peter himself, painted in older colours and then aged on top: whatever his skin is, this one matches it."""
+    was = {name: globals()[name] for name in OLDER}
+    globals().update(OLDER)
+    try:
+        s = peter_shirt()
+    finally:
+        globals().update(was)
+    skin, grey = OLDER['P_SKIN'], OLDER['JET']
+
+    # His face: the brows still dark, a line across the forehead, tired eyes, folds beside the nose, two days' stubble.
+    stub, soft = mix(skin(.6), grey(.6), .45), mix(skin(.6), grey(.6), .22)
+    k = {'b': BROW(.2), 'B': BROW(.55), 'l': skin(.55), 'p': skin(.46), 'f': skin(.44), 't': stub, 'T': soft, 'm': rgb('a0675a')}
+    grid(s, 0, 'front', [
+        '. . . . . . . .',
+        '. . . . . . . .',
+        '. . l l l l . .',
+        '. b b . . b B .',
+        '. . . . . . . .',
+        '. p p . . p p .',
+        'T T f . . f T T',
+        't t T m m T t t'], k)
+    for side in ('left', 'right'):
+        for x in range(3):
+            s.put(HEAD, 0, side, x if side == 'left' else 7 - x, 7, mix(stub, skin(.6), x * .25))
+    # White coming in along the parting and at the temples.
+    for y in range(1, 8):
+        s.put(HEAD, 1, 'top', 4, y, grey(.2))
+        s.put(HEAD, 1, 'top', 3, y, grey(.8 if y % 3 else .6))
+        s.put(HEAD, 1, 'top', 1, y, grey(.6 if y % 2 else .4))
+    for x, y in ((3, 7), (2, 6), (5, 6)):
+        s.put(HEAD, 1, 'top', x, y, grey(1))
+    for x, y in ((0, 2), (7, 2)):
+        s.put(HEAD, 1, 'front', x, y, grey(.75))
+
+    # The shop apron stands off him: a bib on two straps, tied behind, a pocket with a pencil in it.
+    crease = {(2, 5): -.16, (5, 6): -.16, (3, 9): .14, (6, 8): -.14, (1, 9): -.14}
+
+    def bib(side, x, y, v):
+        if side == 'front':
+            if y < 3:
+                return APRON(v + .1) if x in (1, 6) else None
+            if y < 6 and x in (0, 7):
+                return None
+            edge = y == 3 or x in (0, 7) or y < 6 and x in (1, 6)
+            return APRON(v + crease.get((x, y), 0) + (.18 if edge else 0))
+        if side == 'back':
+            strap = y < 7 and x in (1 + y // 2 if y < 6 else 4, 6 - y // 2)
+            return APRON(v + .06) if y == 7 or strap else APRON(.2) if x in (3, 4) and y in (8, 9) else None
+        return APRON(v) if y == 7 or y > 7 and x == (3 if side == 'right' else 0) else None
+
+    torso(s, 1, 1, 11, bib)
+    for x in (2, 3, 4, 5):
+        s.put(BODY, 1, 'front', x, 8, APRON(.95))
+        s.put(BODY, 1, 'front', x, 10, APRON(.12))
+    s.put(BODY, 1, 'front', 5, 7, rgb('e0b23c'))
+    s.put(BODY, 1, 'front', 5, 6, rgb('d98c7a'))
+
+    def skirt(w, side, i, y, v, n):                      # down over the thighs
+        if side == 'front':
+            return APRON(v - (.16 if y == 5 else 0) + (.14 if i == 0 else 0) + (-.14 if (i, y) in ((2, 2), (1, 4)) else 0))
+        return APRON(v) if side == 'outer' and i == 0 else None
+
+    cover(s, 'leg', 1, 0, 5, skirt)
+    return s
+
+
 def peter_home():
     s = peter_scrubs()
     pale(s, .06)
+    return s
+
+
+# ------------------------------------------------------------------ Lily
+
+def lily(scarf=True):
+    """About nineteen: known anywhere by a long yellow scarf, and a bag on her shoulder with her notebook in it."""
+    s = Skin(True)
+    side = ['########', '########', '########', '########', '#.######', '..######', '..######', '...#####']
+    skull(s, L_SKIN, CHESTNUT, side, ['########'] * 8, 6)
+    k = {'w': rgb('fbf6f0'), 'u': rgb('e6d8d0'), 'i': rgb('3a6b34'), 'I': rgb('6ea04f'), 'b': CHESTNUT(.3), 's': L_SKIN(.72), 'S': L_SKIN(.92),
+         'k': L_SKIN(.5), 'n': L_SKIN(.54), 'c': rgb('e79c80'), 'f': rgb('c98a68'), 'm': rgb('b85c52'), 'M': rgb('cf776a')}
+    grid(s, 0, 'front', [
+        's s S S S S s s',
+        's S S S S S S s',
+        's s S S S S s s',
+        'k b b s s b b k',
+        'k w i s s i w k',
+        'k u I S S I u k',
+        's c f n n f c s',
+        'k s s m M s s k'], k)
+    # A fringe swept across from the parting on her right.
+    for y, row in enumerate(['########', '#######.', '##--..-#', '#......#']):
+        for x, letter in enumerate(row):
+            if letter == '#':
+                s.put(HEAD, 0, 'front', x, y, CHESTNUT(strand(x, y, 2, 1)))
+            elif letter == '-':
+                s.put(HEAD, 0, 'front', x, y, L_SKIN(.46))
+    hair_over(s, 'top', ['########'] * 8, CHESTNUT, 6, None)
+    for y in range(3, 8):
+        s.put(HEAD, 1, 'top', 2, y, CHESTNUT(.08))
+        s.put(HEAD, 1, 'top', 3, y, CHESTNUT(.8))
+    hair_over(s, 'front', ['########', '#####.##', '##.....#', '#......#', '#.......', '........', '........', '........'], CHESTNUT, 2, 1)
+    loose = ['########', '########', '########', '########', '########', '.#######', '.#######', '..######']
+    hair_over(s, 'left', loose, CHESTNUT, 5)
+    hair_over(s, 'right', mirrored(loose), CHESTNUT, 7)
+    hair_over(s, 'back', ['########'] * 8, CHESTNUT, 4)
+    # A pencil behind her left ear.
+    for x, c in ((1, rgb('3a3230')), (2, rgb('e0a63c')), (3, rgb('e8b64c')), (4, rgb('e0a63c')), (5, rgb('d98c7a'))):
+        s.put(HEAD, 1, 'left', x, 3, c)
+
+    # A duffel coat, its wooden toggles on loops of cord.
+    def coat(side, x, y, v):
+        if side == 'front':
+            v += {(1, 5): -.18, (6, 6): -.18, (2, 8): .14, (5, 9): -.14, (1, 9): .12}.get((x, y), 0)
+            if x == 4:
+                v -= .26                                     # where it laps over
+        elif side == 'back':
+            v += {(2, 6): -.16, (5, 7): -.16, (3, 9): .14, (4, 4): .1}.get((x, y), 0)
+        return DUFFEL(v + .06)
+
+    torso(s, 0, 0, 11, coat)
+    ends(s, 0, lambda x, y: DUFFEL(.7), lambda x, y: DUFFEL(.1))
+    for y in (4, 7, 10):
+        s.put(BODY, 0, 'front', 3, y, rgb('cdb78f'))
+        s.put(BODY, 0, 'front', 4, y, rgb('8a5a34'))
+        s.put(BODY, 0, 'front', 5, y, rgb('cdb78f'))
+    # The strap, from her right shoulder to the bag on her left hip, front and back.
+    for x, y in ((1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7)):
+        s.put(BODY, 1, 'front', x, y, BAG(.66 - .04 * x))
+        s.put(BODY, 1, 'back', 7 - x, y, BAG(.5 - .04 * x))
+    # The bag stands off her hip, its flap lighter, and the top of her notebook out of it.
+    def bag(side, x, y, v):
+        on = side == 'left' or side == 'front' and x >= 6 or side == 'back' and x <= 1
+        if not on or y < 7:
+            return None
+        if y == 7:
+            return rgb('f1e7cf') if side == 'left' and x in (1, 2) else rgb('d8c9a6') if side == 'left' and x == 3 else None
+        flap = y in (8, 9)
+        if side == 'left' and x in (1, 2) and y == 10:
+            return GOLD(.6)
+        return BAG(v + (.26 if flap else .02) - (.14 if y == 9 else 0))
+
+    torso(s, 1, 7, 11, bag)
+
+    cover(s, 'arm', 0, 0, 9, lambda w, side, i, y, v, n: DUFFEL(v + .08 + folds(ELBOW, w, side, i, y)))
+    caps(s, 'arm', 0, lambda i, y: DUFFEL(.8), None)
+    cover(s, 'arm', 0, 10, 11, lambda w, side, i, y, v, n: L_SKIN(v + .14 - (.16 if y == 11 and i % 2 else 0)))
+    caps(s, 'arm', 0, None, lambda i, y: L_SKIN(.4))
+    cover(s, 'arm', 1, 8, 9, lambda w, side, i, y, v, n: DUFFEL(v + (.26 if y == 8 else -.02)))        # the cuffs turned back
+
+    # The coat's skirts over corduroys tucked into boots.
+    cover(s, 'leg', 0, 0, 7, lambda w, side, i, y, v, n: CORD(v + (.1 if i % 2 else -.08) + folds(KNEE, w, side, i, y)))
+    caps(s, 'leg', 0, lambda i, y: CORD(.4), None)
+    cover(s, 'leg', 1, 0, 2, lambda w, side, i, y, v, n: None if side == 'inner' else DUFFEL(v + .04 - (.18 if y == 2 else 0)))
+
+    def boot(w, side, i, y, v, n):
+        if y == 11:
+            return UMBER(.1)
+        return rgb('d8c9a6') if side == 'front' and i in (1, 2) and (i + y) % 2 else BOOT(v + (.3 if y == 8 else .1))
+    cover(s, 'leg', 0, 8, 11, boot)
+    caps(s, 'leg', 0, None, lambda i, y: UMBER(.3 if (i + y) % 2 else .1))
+    cover(s, 'leg', 1, 8, 8, lambda w, side, i, y, v, n: SCARF(v + (.1 if i % 2 else -.16)))            # thick socks over the tops
+
+    if not scarf:
+        # Her collar, stood up a little, and her neck in it.
+        def collar(side, x, y, v):
+            if y > 1 or side == 'front' and 2 <= x <= 5:
+                return None
+            return DUFFEL(v + (.3 if y == 0 else .08))
+        torso(s, 1, 0, 1, collar)
+        for x, y in ((3, 0), (4, 0)):
+            s.put(BODY, 0, 'front', x, y, L_SKIN(.5 - .1 * (x == 4)))
+        return s
+    # The scarf goes on last, over everything: twice round, one long end down her front, a shorter one behind.
+    def wound(side, x, y, v):
+        dip = side == 'front' and 2 <= x <= 5
+        if y == 2 and not dip:
+            return None
+        lean = (x + y * 2) % 4
+        return SCARF(v + .16 + (.12 if lean == 0 else -.2 if lean == 2 else 0) - (.16 if y == 2 or y == 1 and not dip else 0))
+    torso(s, 1, 0, 2, wound)
+    def end(side, x0, y0, y1):
+        for y in range(y0, y1 + 1):
+            for x in (x0, x0 + 1):
+                knot = (y + x) % 3
+                s.put(BODY, 1, side, x, y, SCARF(.68 - .02 * y + (.1 if x == x0 else -.12) + (.08 if knot == 0 else 0)))
+    end('front', 1, 3, 11)
+    end('back', 5, 3, 7)
+    for x in (5, 6):
+        s.put(BODY, 1, 'back', x, 8, SCARF(.15 if x == 5 else .3))
+    for i, side_y in ((2, range(0, 4)), (1, range(0, 4))):                                               # on down her right thigh
+        for y in side_y:
+            limb(s, 'leg', 0, 1, 'front', i, y, SCARF(.1 if y == 3 and i == 1 else .28 if y == 3 else .52 - .03 * y + (.1 if i == 1 else -.08)))
     return s
 
 
@@ -846,7 +1054,7 @@ def sylar():
 
 
 SKINS = {'claire_bennet': claire_uniform, 'claire_refuge': claire_jacket, 'peter_petrelli': peter_shirt, 'peter_worn': peter_after,
-         'peter_bandaged': peter_patched, 'mending_clothes': peter_home, 'sylar': sylar}
+         'peter_bandaged': peter_patched, 'mending_clothes': peter_home, 'peter_old': peter_old, 'lily': lily, 'lily_bare': lambda: lily(False), 'sylar': sylar}
 
 
 # ------------------------------------------------------------------

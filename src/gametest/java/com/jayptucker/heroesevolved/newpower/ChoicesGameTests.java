@@ -73,8 +73,8 @@ public final class ChoicesGameTests {
                 if (speedster) h.assertTrue(NewPowers.REDSHIFT.equals(got[people - 1]) == (drawing == 1), "A former speedster only when there is nobody else: " + what);
                 last.addAll(all);
             }
-            // Three with a Space-Time player: Worldwalking, Redshift, and either of the other two.
-            if (people == 3 && had) h.assertTrue(last.equals(new HashSet<>(NewPowers.MAIN)), "Aurora or Sunborn, either: " + last);
+            // Three with a Space-Time player: Worldwalking, Redshift and Aurora. Sunborn waits for a fourth: without Aurora there is nobody for it to wake beside.
+            if (people == 3 && had) h.assertTrue(last.equals(Set.of(NewPowers.WORLDWALKING, NewPowers.REDSHIFT, NewPowers.AURORA)), "Aurora before Sunborn: " + last);
         }
         h.assertTrue(NewPowers.REDSHIFT.equals(deal(1, Draw.Wishes.NONE, SPEED, SPEED)[0]) != NewPowers.REDSHIFT.equals(deal(1, Draw.Wishes.NONE, SPEED, SPEED)[1]), "Two speedsters: one of them has it");
         h.succeed();

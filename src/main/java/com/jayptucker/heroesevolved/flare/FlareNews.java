@@ -21,7 +21,8 @@ public final class FlareNews {
     public static Stage stage(MinecraftServer server) {
         if (FlareWatch.turned(server)) return Stage.TURNED;
         long left = FlareWatch.remaining(server);
-        if (left < 0) return Stage.SIGNS;
+        // (Known and not counted yet, in the story: they know it is coming, and nobody can say when.)
+        if (left < 0) return FlareWatch.revealed(server) ? Stage.WEEKS : Stage.SIGNS;
         return left == 0 ? Stage.HIT : left <= FlareGeometry.LAST_DAY ? Stage.LAST_DAY : left <= Duration.ofDays(3).toMillis() ? Stage.DAYS : left <= Duration.ofDays(7).toMillis() ? Stage.WEEK : Stage.WEEKS;
     }
 
@@ -59,7 +60,7 @@ public final class FlareNews {
                     "All the lamps on this street went blue last night, every one, and then came back. Nobody will say why.", "There's a mark on the sun. A cut, like. Look through your fingers. No, don't.",
                     "My radio hisses at noon. Every noon, on the dot. I've thumped it."},
             {"The sun's going to flare. It was on the radio: somebody got hold of the government's own readings.", "They knew for months! All those men in grey coats, telling us it was weather.",
-                    "I thought the lights in the sky were pretty. Now I look at them and count days.", "We're putting blankets and water in the hall's cellar. If you know more than we do, say so.",
+                    "I thought the lights in the sky were pretty. Now I draw the curtains.", "We're putting blankets and water in the hall's cellar. If you know more than we do, say so.",
                     "Those purple lights, the hole in the sky, and now the sun. What did we ever do?", "My radio hisses at noon, every noon. I used to thump it. Poor thing was only telling me."},
             {"You can see it. Hold your hand over the sun and look at the edges.", "Half of our road's packed up and gone. I'd go too, if there was a where.", "I've been in the cellar twice this week just to see if I could stand it.",
                     "The man at the observatory says there may be something in it, turning it. I've known him years. He once turned a cartwheel in church."},

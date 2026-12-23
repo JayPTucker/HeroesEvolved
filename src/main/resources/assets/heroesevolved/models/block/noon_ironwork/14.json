@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/orientable",
+ "textures": {
+  "front": "heroesevolved:block/noon_gauge",
+  "side": "minecraft:block/polished_deepslate",
+  "top": "minecraft:block/polished_deepslate"
+ }
+}

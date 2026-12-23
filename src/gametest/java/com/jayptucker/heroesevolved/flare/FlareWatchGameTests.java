@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** The new world's flare: nobody hears of it until a player finds the readings; then two real weeks, for them and their team (docs/meridian.md). */
+/** The new world's flare: nobody hears of it until a player finds the readings; then two and a half real weeks, for them and their team (docs/meridian.md). */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class FlareWatchGameTests {
@@ -72,13 +72,13 @@ public final class FlareWatchGameTests {
             h.assertTrue(!FlareWatch.revealed(server), "A relay station's papers don't start it, nor a book somebody wrote and gave that name");
 
             StoryDiscoveries.found(a, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
-            h.assertTrue(FlareWatch.revealed(server) && FlareWatch.remaining(server) == Duration.ofDays(14).toMillis(), "The readings do: two weeks from now");
+            h.assertTrue(FlareWatch.revealed(server) && FlareWatch.remaining(server) == Duration.ofHours(17 * 24 + 12).toMillis(), "The readings do: two and a half weeks from now");
             h.assertTrue(FlareWatch.knows(server, a.getUUID()) && FlareWatch.knows(server, b.getUUID()) && !FlareWatch.knows(server, c.getUUID()), "The finder and their team see it; a stranger doesn't");
             h.assertTrue(b.told.stream().anyMatch(s -> s.contains("fw-finder")) && c.told.isEmpty(), "Their teammate is told who found it: " + b.told + c.told);
             h.assertTrue(StoryLead.next(b).contains("Noonday Readings") && !StoryLead.next(c).contains("Noonday Readings"), "The Journal has it too: " + StoryLead.next(b));
 
-            // Real time, not the world's: ten days on, whatever the server did meanwhile.
-            now[0] += Duration.ofDays(10).toMillis();
+            // Real time, not the world's: thirteen days and a half on, whatever the server did meanwhile.
+            now[0] += Duration.ofHours(13 * 24 + 12).toMillis();
             StoryDiscoveries.found(c, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
             h.assertTrue(FlareWatch.knows(server, c.getUUID()) && FlareWatch.remaining(server) == Duration.ofDays(4).toMillis(), "Whoever finds them next sees the same clock, not a new one");
             int said = a.told.size();
@@ -96,6 +96,12 @@ public final class FlareWatchGameTests {
             h.assertTrue(FlareWatch.knows(server, d.getUUID()), "On the team, they do");
             leave(d);
 
+            // Read late, they say what is left of it.
+            for (long left : new long[]{FlareWatch.LENGTH, Duration.ofDays(3).toMillis(), Duration.ofHours(5).toMillis()}) {
+                String words = FlareWatch.when(left).getString();
+                h.assertTrue(words.equals(left == FlareWatch.LENGTH ? "two and a half weeks" : left > FlareGeometry.LAST_DAY ? "3 days" : "5 hours"), "As a person says it: " + words);
+            }
+
             now[0] += Duration.ofDays(5).toMillis();
             h.assertTrue(FlareWatch.remaining(server) == 0 && FlareWatch.revealed(server) && FlareWatch.lead(a).contains("has hit"), "And then the day has come");
             h.assertTrue(FlareWatch.words(Duration.ofDays(13).plusHours(23).plusMinutes(5).toMillis()).equals("13d 23h 05m") && FlareWatch.words(Duration.ofHours(2).toMillis()).equals("2h 00m")
@@ -105,6 +111,64 @@ public final class FlareWatchGameTests {
             FlareWatch.clock = System::currentTimeMillis;
             FlareWatch.clear(server);
             leave(a); leave(b); leave(c);
+        }
+    }
+
+    /** In the story it goes no further than a day before the end until Chapter Two is made; then it runs on from there, however long the world was shut; and the console can always let it. */
+    @GameTest(template = "rewind_empty", batch = "flare.hold", timeoutTicks = 200)
+    public static void untilChapterTwoItStopsWithADayLeft(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        long[] now = {1_000_000_000_000L};
+        long day = FlareGeometry.LAST_DAY;
+        Finder a = new Finder(h, 1, "fw-hold");
+        com.jayptucker.heroesevolved.town.FirstTownTestSupport town = new com.jayptucker.heroesevolved.town.FirstTownTestSupport(h);
+        FlareWatch.clock = () -> now[0];
+        try {
+            FlareWatch.clear(server);
+            FlareWatch watch = FlareWatch.get(server);
+            FlareWatch.hitsIn(server, FlareWatch.LENGTH);
+            h.assertTrue(FlareWatch.holds(server) && !FlareWatch.stands(server) && FlareWatch.status(server).contains("will stop"), "The story is on: " + FlareWatch.status(server));
+            now[0] += Duration.ofDays(10).toMillis();
+            watch.step(server);
+            h.assertTrue(FlareWatch.remaining(server) == FlareWatch.LENGTH - Duration.ofDays(10).toMillis(), "It runs as it always did");
+            // The server is off for a month, and nobody has looked at it since.
+            now[0] += Duration.ofDays(30).toMillis();
+            h.assertTrue(FlareWatch.stands(server) && FlareWatch.remaining(server) > day && FlareWatch.words(FlareWatch.remaining(server)).equals("1d 00h 00m"), "It stands with a day left: " + FlareWatch.words(FlareWatch.remaining(server)));
+            h.assertTrue(FlareNews.stage(server) == FlareNews.Stage.DAYS && FlareGeometry.heat(FlareWatch.sky(server).progress()) == 0, "and none of that day's heat has come");
+            FlareWatch.found(a);
+            h.assertTrue(FlareWatch.lead(a).contains("has stopped") && FlareWatch.status(server).contains("stands still"), "and it says so: " + FlareWatch.lead(a));
+            for (int i = 0; i < 3; i++) { watch.step(server); now[0] += 1000; }
+            h.assertTrue(FlareWatch.stands(server), "Looked at, it still does");
+
+            // Chapter Two is in: saved while it stood, and opened again after a month.
+            CompoundTag saved = watch.save(new CompoundTag(), server.registryAccess());
+            h.assertTrue(saved.getBoolean("held") && FlareWatch.load(saved, server.registryAccess()).save(new CompoundTag(), server.registryAccess()).equals(saved), "It is remembered: " + saved);
+            now[0] += Duration.ofDays(30).toMillis();
+            FlareWatch.CHAPTER_TWO_TO_COME = false;
+            h.assertTrue(!FlareWatch.stands(server) && FlareWatch.remaining(server) == FlareWatch.HOLD, "It still has its day: " + FlareWatch.words(FlareWatch.remaining(server)));
+            watch.step(server);
+            now[0] += day / 2;
+            watch.step(server);
+            h.assertTrue(FlareWatch.remaining(server) == FlareWatch.HOLD - day / 2, "and runs on from there: " + FlareWatch.words(FlareWatch.remaining(server)));
+            now[0] += day;
+            h.assertTrue(FlareWatch.hit(server), "to the end");
+
+            FlareWatch.CHAPTER_TWO_TO_COME = true;
+            FlareWatch.hitsIn(server, day);
+            now[0] += day / 2;
+            watch.step(server);
+            h.assertTrue(!FlareWatch.holds(server) && FlareWatch.remaining(server) == day / 2, "What the console sets inside its last day, nothing holds");
+            town.close();
+            FlareWatch.hitsIn(server, FlareWatch.LENGTH);
+            now[0] += Duration.ofDays(20).toMillis();
+            h.assertTrue(!FlareWatch.holds(server) && FlareWatch.hit(server), "Nor is it held in a world with no story");
+            h.succeed();
+        } finally {
+            FlareWatch.CHAPTER_TWO_TO_COME = true;
+            FlareWatch.clock = System::currentTimeMillis;
+            FlareWatch.clear(server);
+            town.close();
+            leave(a);
         }
     }
 
@@ -118,9 +182,10 @@ public final class FlareWatchGameTests {
             StoryDiscoveries.found(a, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
             h.assertTrue(FlareWatch.knows(server, a.getUUID()), "Found while it is coming");
             FlareWatch.turn(server);
-            String said = Component.translatable("story.heroesevolved.flare_watch.found").getString();
+            String said = "The Bureau has known for months";
+            h.assertTrue(a.told.stream().anyMatch(s -> s.contains(said)), "Told as they found it: " + a.told);
             StoryDiscoveries.found(late, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
-            h.assertTrue(!late.told.contains(said) && !FlareWatch.knows(server, late.getUUID()), "Found after it: no title, no countdown: " + late.told);
+            h.assertTrue(late.told.stream().noneMatch(s -> s.contains(said)) && !FlareWatch.knows(server, late.getUUID()), "Found after it: no title, no countdown: " + late.told);
             h.succeed();
         } finally {
             FlareWatch.clear(server);
@@ -131,7 +196,7 @@ public final class FlareWatchGameTests {
     /** A single-player game hands the packet over as it is; across a network it is written and read. */
     @GameTest(template = "rewind_empty", timeoutTicks = 20)
     public static void theCountdownCrossesTheNetwork(GameTestHelper h) {
-        for (FlareWatchPayload sent : List.of(FlareWatchPayload.NONE, new FlareWatchPayload(FlareWatch.LENGTH, FlareWatch.LENGTH, true), new FlareWatchPayload(0, FlareWatch.LENGTH, false))) {
+        for (FlareWatchPayload sent : List.of(FlareWatchPayload.NONE, new FlareWatchPayload(FlareWatch.LENGTH, FlareWatch.LENGTH, true, false), new FlareWatchPayload(0, FlareWatch.LENGTH, false, false), new FlareWatchPayload(FlareWatch.HOLD, FlareWatch.LENGTH, false, true))) {
             RegistryFriendlyByteBuf wire = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
             FlareWatchPayload.STREAM_CODEC.encode(wire, sent);
             h.assertTrue(FlareWatchPayload.STREAM_CODEC.decode(wire).equals(sent) && wire.readableBytes() == 0, "Read as it was written: " + sent);

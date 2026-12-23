@@ -1,0 +1,114 @@
+package com.jayptucker.heroesevolved.reborn;
+
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * "NO!" (docs/volume-two-chapter-one.md): a load of girders comes down over the footpath by the half-built picture house, and
+ * one of them runs. Its beats in ticks and its places in the picture house's own drawing (x along the front, y up from the
+ * footpath's paving at 1, z in from the street; {@code town/PictureHouse.Spot.at} puts them in the world), read by the server
+ * that moves everyone ({@link Girders}), the film ({@code client/reborn/GirdersFilm}) and what falls
+ * ({@code client/effects/setpiece/GirdersArt}). The drawing has the same cells ({@code tools/generate-town-buildings.py},
+ * {@code picture_house}): change both.
+ */
+public final class GirdersGeometry {
+    /** She has walked backwards under the load by here, talking. */
+    public static final int WALKED = 96;
+    /** The rope goes, and the load drops half a block and hangs by one strand. */
+    public static final int ROPE = 104;
+    /** Everyone has looked up. */
+    public static final int LOOK = 118;
+    /** The lens starts along their faces. */
+    public static final int FACES = 138;
+    /** The last strand. */
+    public static final int GOES = 182;
+    /** The lens has stopped on one of them. */
+    public static final int NO = 188;
+    /** Time all but stops. */
+    public static final int SLOW = 192;
+    /** They run; they have her; they are out the other side. */
+    public static final int RUN = 214, OUT = 272;
+    /** How far from her their arms go out for her, and have her; and the tick the lens goes round to see it. */
+    public static final float REACHES = 1.15F, HAS = .3F;
+    public static final int HELD = 249;
+    /** Time comes back, and the iron is in the street. */
+    public static final int BACK = 282, IRON = 289;
+    /** The dust has cleared, and the film is over. */
+    public static final int CLEAR = 334, END = 356;
+
+    /** Where she starts talking, where she is when it falls, and where she is set down. */
+    public static final Vec3 STARTS = new Vec3(4.9, 1, 2.5), UNDER = new Vec3(8.5, 1, 2.5), SAFE = new Vec3(14.5, 1, 2.6);
+    /** The middle of the load as it hangs, and how many blocks of girder it is along, up and across. */
+    public static final Vec3 LOAD = new Vec3(8.5, 10, 2);
+    public static final int LONG = 7, HIGH = 2, WIDE = 2;
+    /** How far it falls to lie on the paving. */
+    public static final double FALLS = 8;
+    /** The wheel it hangs from. */
+    public static final Vec3 WHEEL = new Vec3(8.5, 12.1, 2.5);
+    /** How far ahead of whoever has her she is carried, and how high off the ground. */
+    static final double AHEAD = .6, LIFTED = .2;
+
+    private GirdersGeometry() {}
+
+    /** How far the load has come down at {@code t}, in blocks. */
+    public static double drop(float t) {
+        if (t < ROPE) return 0;
+        double slipped = .5 * (1 - Math.exp(-(Math.min(t, GOES) - ROPE) / 3.0) * Math.cos((Math.min(t, GOES) - ROPE) * .9));
+        if (t < GOES) return slipped;
+        double x = Math.min(t, SLOW) - GOES, at = slipped + .011 * x * x;
+        if (t < SLOW) return at;
+        x = Math.min(t, BACK) - SLOW;
+        at += .5 * (1 - Math.exp(-x / 5)) + .027 * x;
+        if (t < BACK) return at;
+        return at + (FALLS - at) * Math.pow(Mth.clamp((t - BACK) / (IRON - BACK), 0, 1), 1.6);
+    }
+
+    /** How far over it hangs at {@code t}, in degrees: its end over the way they are standing lower. */
+    public static float tilt(float t) {
+        if (t < ROPE) return 0;
+        float slip = 5 * (1 - (float) Math.exp(-(t - ROPE) / 4) * Mth.cos((t - ROPE) * .7F));
+        return slip + 9 * Mth.clamp((t - GOES) / (BACK - GOES), 0, 1) - (t > BACK ? 14 * Mth.clamp((t - BACK) / (IRON - BACK), 0, 1) : 0);
+    }
+
+    /** How fast time goes by at {@code t}, 1 for as it should: the dust and the sound keep to it. */
+    public static float time(float t) {
+        if (t < SLOW || t >= BACK + 4) return 1;
+        return t < BACK ? Mth.lerp(Mth.clamp((t - SLOW) / 6, 0, 1), 1, .06F) : Mth.lerp((t - BACK) / 4, .06F, 1);
+    }
+    /** How many ticks have gone by for the falling things at {@code t}. */
+    public static float gone(float t) {
+        float g = Math.min(t, SLOW);
+        for (float x = SLOW; x < t; x += 1) g += time(x) * Math.min(1, t - x);
+        return g;
+    }
+
+    /** The middle of where they stand. */
+    static final Vec3 ROUND = new Vec3(2.7, 1, 2.2);
+    /** Where the {@code i}th stands: the runner first, nearest her, and nobody straight in front of anybody else. */
+    public static Vec3 mark(int i) {
+        double[][] all = {{3.6, 2.4}, {3.1, 1.25}, {3.0, 3.45}, {1.75, .45}, {2.1, 2.1}, {1.6, 1.2}, {1.5, 3.1}, {1.0, .4}, {.8, 2.2}};
+        double[] m = all[i < all.length ? i : 1 + i % (all.length - 1)];
+        return new Vec3(m[0], 1, m[1]);
+    }
+
+    /** Where she is at {@code t} until somebody has hold of her: backwards along the footpath, then stopped. */
+    public static Vec3 lily(float t) {
+        float k = Mth.clamp(t / WALKED, 0, 1);
+        return STARTS.lerp(UNDER, k * (1 + .5F * k * (1 - k)));
+    }
+
+    /** The way the run goes: from {@code from} to her, and through to the other side. */
+    public static double length(Vec3 from) { return from.distanceTo(UNDER) + UNDER.distanceTo(SAFE); }
+    /** Where the runner is at {@code t}: one pace the whole way. */
+    public static Vec3 runner(float t, Vec3 from) {
+        double s = length(from) * Mth.clamp((t - RUN) / (OUT - RUN), 0, 1), first = from.distanceTo(UNDER);
+        return s < first ? from.lerp(UNDER, s / first) : UNDER.lerp(SAFE, (s - first) / UNDER.distanceTo(SAFE));
+    }
+    /** The tick they reach her on. */
+    public static int grab(Vec3 from) { return RUN + (int) Math.ceil((OUT - RUN) * Math.max(0, from.distanceTo(UNDER) - AHEAD) / length(from)); }
+    /** Where she is at {@code t} once they have her. */
+    public static Vec3 carried(float t, Vec3 from) {
+        float k = Mth.clamp((t - grab(from)) / 4, 0, 1), down = Mth.clamp((t - OUT + 5) / 5, 0, 1);
+        return runner(t, from).add(AHEAD, LIFTED * k * (1 - down), 0);
+    }
+}

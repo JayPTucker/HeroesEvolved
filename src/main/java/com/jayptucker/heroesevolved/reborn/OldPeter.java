@@ -1,0 +1,374 @@
+package com.jayptucker.heroesevolved.reborn;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
+import com.jayptucker.heroesevolved.story.companion.PeterData;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
+import com.jayptucker.heroesevolved.town.FirstTown;
+import com.jayptucker.heroesevolved.town.TownPlan;
+import com.jayptucker.heroesevolved.town.TownWay;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+
+/**
+ * Peter, forty-one years after the hole took him (docs/volume-two-chapter-one.md): old, with no powers, and keeping the
+ * first town's general store with Claire's name on its sign, so she'd know which door. He is only here in a world whose
+ * Peter went into the hole ({@link PeterData#crossed}); in any other the same shop is an ordinary one with somebody else in it
+ * ({@code town/Shops}). Behind his counter by day, on the bench outside at dusk (you can sit with him), and away at night.
+ * What he sells is {@link PeterShop}'s; how they meet is {@link PeterScene}'s. A story actor: nothing can hurt him.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
+public final class OldPeter {
+    public static final String TAG = HeroesEvolved.MOD_ID + "_peter_old";
+    /** Behind the counter from the first of these times of day, out on the bench from the second, and gone in at the third. */
+    static final int OPENS = 500, BENCH = 12_500, IN = 20_000;
+    private static final double NEAR = 64, FAR = 96;
+
+    /** The places of his shop, in the world. */
+    record Shop(TownPlan plan, BlockPos counter, BlockPos doorway, BlockPos note, BlockPos shelf, BlockPos back, BlockPos front, List<BlockPos> players, List<BlockPos> bench, List<BlockPos> signs, Direction out) {
+        Vec3 middle() {
+            Vec3 sum = Vec3.ZERO;
+            for (BlockPos p : players) sum = sum.add(Vec3.atBottomCenterOf(p));
+            return sum.scale(1.0 / players.size());
+        }
+    }
+
+    private static @Nullable StoryActorEntity peter;
+    private static boolean lent;
+    private static int held;
+    private static @Nullable Shop shop;
+    private static final List<Prop.Thing> SHELF = new ArrayList<>();
+    private static long shelved = -1;
+    /** How long he is up at the lab with Lily, once they have told him what came for them (ticks); and until when. */
+    private static final int AT_THE_LAB = 20 * 60 * 6;
+    private static int outUntil = -1;
+
+    private OldPeter() {}
+
+    /** Whether this world's Peter is the old man in the first town's shop. */
+    public static boolean here(MinecraftServer server) {
+        ServerLevel world = NewWorld.world(server);
+        return world != null && FirstTown.plan(world) != null && PeterData.get(server).crossed();
+    }
+    public static @Nullable StoryActorEntity actor() { return peter != null && peter.isAlive() ? peter : null; }
+    /** A scene has him now, or gives him back. */
+    static void lend(boolean now) { lent = now; held = 0; }
+
+    static @Nullable Shop shop(ServerLevel world) {
+        TownPlan plan = FirstTown.plan(world);
+        if (plan == null) return null;
+        if (shop != null && shop.plan == plan) return shop;
+        BlockPos counter = one(world, "shop_counter"), door = one(world, "shop_doorway"), note = one(world, "shop_note"), shelf = one(world, "fallen_shelf"), back = one(world, "shop_lily"), front = TownWay.front(plan, Tour.Stop.SHOP.building);
+        if (counter == null || door == null || note == null || shelf == null || back == null || front == null) return null;
+        // The note is one step to the side of the doorway: the shop's own "right" on its drawing.
+        Direction right = Direction.fromDelta(Integer.signum(door.getX() - note.getX()), 0, Integer.signum(door.getZ() - note.getZ()));
+        if (right == null) return null;
+        List<BlockPos> signs = new ArrayList<>(FirstTown.marked(world, "shop_sign"));
+        signs.sort(Comparator.comparingInt(p -> -(p.getX() * right.getStepX() + p.getZ() * right.getStepZ())));
+        return shop = new Shop(plan, counter, door, note, shelf, back, Tour.ground(world, front), FirstTown.marked(world, "shop_player"), FirstTown.marked(world, "shop_bench"), signs, right.getCounterClockWise());
+    }
+    private static @Nullable BlockPos one(ServerLevel world, String marker) { return FirstTown.marked(world, marker).stream().findFirst().orElse(null); }
+
+    // ------------------------------------------------------------------
+    // Where he is
+    // ------------------------------------------------------------------
+
+    /** Whether he keeps his shop now: from the day they meet him, but not while the town talks about the girders. */
+    static boolean keeps(MinecraftServer server) {
+        if (!here(server)) return false;
+        if (!Reborn.on(server) || RebornData.get(server).beat.from(Beat.SHOP)) return true;
+        return Reborn.at(server, Beat.TOUR) && Tour.past(server, Tour.Stop.SHOP);
+    }
+    /** Whether he has shut the till and gone up to the lab. */
+    static boolean out(MinecraftServer server) { return server.getTickCount() < outUntil; }
+
+    /** Where he should be, or null for nowhere anybody can find him. */
+    private static @Nullable BlockPos post(ServerLevel world, Shop shop) {
+        if (!keeps(world.getServer())) return null;
+        if (out(world.getServer())) return null;
+        long time = world.getDayTime() % 24_000;
+        // He is waiting up for them, the night they come back without her.
+        boolean waits = Reborn.from(world.getServer(), Beat.AFTER) && !RebornData.get(world.getServer()).flag(Aftermath.TOLD);
+        return time >= OPENS && time < BENCH ? shop.counter : waits || time >= BENCH && time < IN ? shop.bench.get(shop.bench.size() / 2) : null;
+    }
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        StoryActorEntity who = actor();
+        Dialogue.Talk talk = who == null ? null : Dialogue.with(who);
+        if (talk != null && !lent) who.face(talk.player.position());
+        if (server.getTickCount() % 20 != 7) return;
+        ServerLevel world = NewWorld.world(server);
+        Shop shop = world == null ? null : shop(world);
+        double far = who == null ? NEAR : FAR;
+        if (shop == null || !world.isPositionEntityTicking(shop.counter) || world.players().stream().noneMatch(p -> p.blockPosition().closerThan(shop.counter, far))) {
+            if (!lent) leave();
+            return;
+        }
+        if (!lent) open(world, keeps(server) || !here(server));
+        signs(world, shop);
+        shelf(world, shop);
+        if (lent || talk != null) return;
+        BlockPos post = post(world, shop);
+        if (who == null) {
+            if (post == null) return;
+            // Out of the back by day; already sitting there at dusk.
+            who = bring(world, post == shop.counter ? post : post.relative(shop.out));
+            if (who == null) return;
+        }
+        stand(world, shop, who, post);
+    }
+
+    static @Nullable StoryActorEntity bring(ServerLevel world, BlockPos at) {
+        if (actor() != null) return peter;
+        peter = StoryActorEntity.spawn(world, Role.PETER_OLD, Vec3.atBottomCenterOf(at), 0, TAG);
+        if (peter != null) peter.opensDoors();
+        held = 0;
+        return peter;
+    }
+
+    private static void stand(ServerLevel world, Shop shop, StoryActorEntity him, @Nullable BlockPos post) {
+        boolean bench = post != null && shop.bench.contains(post);
+        if (him.getVehicle() instanceof Prop.Seat) {
+            if (bench) return;
+            him.stopRiding();
+        }
+        // In for the night: through the shop, and gone once he is in the back. Or up the street to the lab.
+        BlockPos lab = out(world.getServer()) ? Reborn.place(world, Beat.Spot.LAB) : null;
+        Vec3 at = Vec3.atBottomCenterOf(post == null ? lab != null ? lab : shop.back : bench ? post.relative(shop.out) : post);
+        double d = him.position().distanceToSqr(at);
+        if (d < 1.2) {
+            held = 0;
+            if (post == null) { leave(); return; }
+            if (bench) { if (!Prop.sit(world, him, post, shop.out.toYRot())) shop.bench.stream().filter(b -> !Prop.taken(world, b)).findFirst().ifPresent(b -> Prop.sit(world, him, b, shop.out.toYRot())); }
+            else if (world.getNearestPlayer(him, 9) instanceof ServerPlayer near) him.face(near.position());
+            else him.face(Vec3.atBottomCenterOf(shop.doorway));
+            return;
+        }
+        if (him.arrived() || him.getNavigation().isDone()) him.walkTo(at, lab != null ? .85 : .6);
+        if (++held > (lab != null ? 60 : 20)) { him.place(at, 0); held = 0; }
+    }
+
+    private static void leave() {
+        if (peter != null) { peter.stopRiding(); peter.discard(); peter = null; }
+        held = 0;
+        clear();
+    }
+
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { peter = null; lent = false; held = 0; shop = null; SHELF.clear(); shelved = -1; outUntil = -1; PeterShop.close(); }
+
+    // ------------------------------------------------------------------
+    // The shop
+    // ------------------------------------------------------------------
+
+    static void open(ServerLevel world, boolean now) { if (FirstTown.shopOpen(world) != now) FirstTown.openShop(world, now); }
+
+    /** Whose name is over the window, and the note on the door while it is shut. */
+    private static void signs(ServerLevel world, Shop shop) {
+        boolean his = here(world.getServer()), note = his && !FirstTown.shopOpen(world);
+        for (int i = 0; i < shop.signs.size() && i < 3; i++) write(world, shop.signs.get(i), Component.translatable("reborn.heroesevolved.sign." + (his ? "peter." : "store.") + i), true);
+        boolean up = world.getBlockState(shop.note).getBlock() instanceof WallSignBlock;
+        if (note && !up && world.getBlockState(shop.note).isAir())
+            world.setBlock(shop.note, Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, shop.out), 3);
+        else if (!note && up) world.removeBlock(shop.note, false);
+        if (note) write(world, shop.note, null, false);
+    }
+    private static void write(ServerLevel world, BlockPos at, @Nullable Component one, boolean big) {
+        if (!(world.getBlockEntity(at) instanceof SignBlockEntity sign)) return;
+        SignText text = new SignText().setColor(big ? DyeColor.WHITE : DyeColor.BLACK).setHasGlowingText(big);
+        if (one != null) text = text.setMessage(1, one);
+        else for (int i = 0; i < 4; i++) text = text.setMessage(i, Component.translatable("reborn.heroesevolved.note." + i));
+        for (int i = 0; i < 4; i++) if (!text.getMessage(i, false).equals(sign.getFrontText().getMessage(i, false))) { sign.setText(text, true); sign.setWaxed(true); return; }
+    }
+
+    /** What lies on the shelf by the window. */
+    private static void shelf(ServerLevel world, Shop shop) {
+        long now = !keeps(world.getServer()) && !lent ? -1 : com.jayptucker.heroesevolved.village.Days.today(world) / PeterShop.SHELF_DAYS;
+        if (now == shelved && (now < 0 || SHELF.stream().allMatch(Prop.Thing::isAlive))) return;
+        clear();
+        shelved = now;
+        if (now < 0) return;
+        Direction right = shop.out.getClockWise();
+        List<ItemStack> all = PeterShop.shelf(world);
+        for (int i = 0; i < all.size(); i++) {
+            Vec3 at = Vec3.atBottomCenterOf(shop.shelf).add(Vec3.atLowerCornerOf(right.getNormal()).scale(i - 1)).add(0, .03, 0);
+            Prop.Thing t = Prop.lay(world, at, all.get(i).copyWithCount(1), .55F, shop.out.toYRot() + (i - 1) * 25);
+            if (t != null) SHELF.add(t);
+        }
+    }
+    private static void clear() { SHELF.forEach(net.minecraft.world.entity.Entity::discard); SHELF.clear(); shelved = -1; }
+
+    /** His bench is for sitting on: with him, if he is out. */
+    @SubscribeEvent
+    public static void sit(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getLevel() instanceof ServerLevel world) || !(event.getEntity() instanceof ServerPlayer p) || event.getHand() != InteractionHand.MAIN_HAND || p.isSecondaryUseActive()) return;
+        if (!(world.getBlockState(event.getPos()).getBlock() instanceof StairBlock) || p.isPassenger() || p.isSpectator()) return;
+        Shop shop = world.dimension() == NewWorld.WORLD ? shop(world) : null;
+        if (shop == null || !shop.bench.contains(event.getPos())) return;
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        Prop.sit(world, p, event.getPos(), shop.out.toYRot());
+    }
+
+    // ------------------------------------------------------------------
+    // Talking to him
+    // ------------------------------------------------------------------
+
+    @SubscribeEvent
+    public static void interact(PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getTarget() instanceof StoryActorEntity who) || !who.getTags().contains(TAG)) return;
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer p) || p.isSpectator() || lent || Dialogue.of(p) != null) return;
+        if (Dialogue.with(who) != null) { p.displayClientMessage(Component.literal("Peter is talking to someone else."), true); return; }
+        who.pose(who.isPassenger() ? Pose.IDLE : Pose.TALK);
+        Dialogue.start(p, who, who.speakerName(), who.voice(), script(p, who), () -> { if (who.isAlive()) who.pose(Pose.IDLE); });
+    }
+
+    static Dialogue.Script script(ServerPlayer p, StoryActorEntity him) {
+        MinecraftServer server = p.server;
+        Dialogue.Script s = new Dialogue.Script();
+        if (!PeterShop.friend(p, false)) {
+            // Somebody who was born here, for all he knows.
+            s.ask("Afternoon. Nails on the left, seeds on the right. If it's not out, ask.", null, Dialogue.option("[See what he has]", then -> then.then(() -> server.execute(() -> PeterShop.open(p)))), Dialogue.option("Goodbye.", then -> {}));
+            return s;
+        }
+        RebornData d = RebornData.get(server);
+        if (Reborn.at(server, Beat.TOUR) && Tour.going()) { s.say("Go on, catch her up. She'll wait, but she'll make a face about it."); return s; }
+        if (d.flag("peter:met:" + p.getUUID(), true) && !Reborn.waitsFor(server, p.getUUID())) s.say("You too? You fell as well? ...Then it isn't finished letting people out. That's the best news I've had in years. I'm Peter.");
+        if (Reborn.from(server, Beat.AFTER)) { after(s, p, him); return s; }
+        if (Reborn.from(server, Beat.SHOP) && Reborn.beat(server).before(Beat.CALL) && d.flag("peter:lamp", true)) s.say("Lily was in. Lamp oil, string, a compass. For her drawings, she said.");
+        // What came in the night can't wait behind the nails.
+        if (Reborn.at(server, Beat.VISITED) && !d.flag(Reborn.TOLD_PETER)) {
+            s.ask("Morning. You look like I did, my first year.", null, Dialogue.option("They came last night. They knew our names.", then -> told(then, server, him)),
+                    Dialogue.option("Not now.", then -> menu(then, p, him, "What do you need?", new HashSet<>())));
+            return s;
+        }
+        if (gone(server)) {
+            menu(s, p, him, him.isPassenger() ? "I've been looking at the wrong bit of sky for an hour. ...Is she home? No. Sit down a minute." : "Have you found her? ...No. What do you need for it?", new HashSet<>());
+            return s;
+        }
+        menu(s, p, him, him.isPassenger() ? "Sit down, if you like. You can see where it isn't, from here. It's just past the water tower." : "What do you need? Don't say nothing. Everybody needs string.", new HashSet<>());
+        return s;
+    }
+
+    /** Whether Lily is gone, and they are still out after her. */
+    private static boolean gone(MinecraftServer server) { return Reborn.from(server, Beat.CALL) && Reborn.beat(server).before(Beat.AFTER); }
+
+    /** They have come back without her, and he is the one who is in. */
+    private static void after(Dialogue.Script s, ServerPlayer p, StoryActorEntity him) {
+        MinecraftServer server = p.server;
+        if (RebornData.get(server).flag(Aftermath.TOLD)) {
+            menu(s, p, him, him.isPassenger() ? "Sit with me a while. You needn't say anything." : "Come in. You don't have to buy anything. Nobody has to buy anything today.", new HashSet<>());
+            return;
+        }
+        s.say("He went out after her. I couldn't stop him.", () -> him.pose(Pose.IDLE));
+        s.ask("...Come on. Sit down. Tell me.", null,
+                Dialogue.option("We had her. She was out.", then -> then.ask("Was?", () -> him.pose(him.isPassenger() ? Pose.IDLE : Pose.STARTLE),
+                        Dialogue.option("That door only shuts from the inside.", last -> last
+                                .say("...", () -> him.pose(Pose.IDLE))
+                                .say("I said I'd take care of her.")
+                                .say("...Wait there. I went up to the house, after he'd gone. The door was open. This was on the kitchen table.")
+                                .say("Twenty years I've known him, and every time I asked, there was no downstairs. Read that.")
+                                .say("I've been over his floor on my hands and knees. I can't find the way down. You keep it.", () -> Notebook.give(p))
+                                .then(() -> { if (RebornData.get(server).flag(Aftermath.TOLD, true)) server.getPlayerList().getPlayers().forEach(Reborn::tell); })))),
+                Dialogue.option("Not yet.", then -> then.say("All right. There's no hurry. I'm not going anywhere.")));
+    }
+
+    /** The night, the button and the needles. He goes straight up to the lab with it. */
+    private static void told(Dialogue.Script s, MinecraftServer server, StoryActorEntity him) {
+        s.say("They knew your names? ...I've heard about the tall ones for forty years. I never thought to ask who they used to be.", () -> him.pose(him.isPassenger() ? Pose.IDLE : Pose.STARTLE));
+        s.ask("Did they say anything else?", () -> him.pose(Pose.IDLE), Dialogue.option("One of them left a button. The Halcyon Drift.", then -> then
+                .say("That's a ship's name. ...So that's somebody's coat. Somebody sewed that on, the night before they sailed.")
+                .ask("And that's all?", null, Dialogue.option("The first one only warned us. He said nobody who goes after the needles comes home.", last -> last
+                        .say("The needles?", () -> him.pose(him.isPassenger() ? Pose.IDLE : Pose.STARTLE))
+                        .say("...I sold her a compass.")
+                        .say("I'm going up to the lab. Shut your doors tonight. All of you.", () -> him.pose(Pose.IDLE))
+                        .then(() -> { if (RebornData.get(server).flag(Reborn.TOLD_PETER, true)) { outUntil = server.getTickCount() + AT_THE_LAB; server.getPlayerList().getPlayers().forEach(Reborn::tell); } })))));
+    }
+
+    private static void menu(Dialogue.Script s, ServerPlayer p, StoryActorEntity him, String prompt, Set<String> asked) {
+        MinecraftServer server = p.server;
+        List<Dialogue.Option> options = new ArrayList<>();
+        if (!him.isPassenger()) {
+            options.add(Dialogue.option("[See what he has]", then -> then.then(() -> server.execute(() -> PeterShop.open(p)))));
+            if (PeterShop.owed(p)) options.add(Dialogue.option("[The shelf by the window]", then -> window(then, p, him, asked)));
+        }
+        Consumer<Dialogue.Script> back = then -> menu(then, p, him, "What else?", asked);
+        if (RebornData.get(server).flag(Reborn.TOLD_PETER) && Reborn.at(server, Beat.VISITED)) topic(options, asked, back, "What did Lily say?", then ->
+                then.say("She promised me she won't go. She looked me in the eye and promised. ...I used to look at people like that."));
+        topic(options, asked, back, "Where do you think Claire is?", then -> {
+            then.say("She went in a second ahead of me, and she wasn't here when I landed. So it doesn't let you out in the order you went in. I came out early. You came out today.");
+            then.say("I've done it on paper a hundred times, and it keeps saying the same thing. She's not lost. She's late.");
+        });
+        if (RebornData.get(server).flag(Aftermath.TOLD) && !Notebook.has(p)) topic(options, asked, back, "Can I see his notebook?", then ->
+                then.say("I've copied it out, one for each of you. Twenty years selling paper, and I've finally used some.", () -> Notebook.give(p)));
+        if (RebornData.get(server).flag(Aftermath.TOLD)) topic(options, asked, back, "What do you think is down there?", then -> {
+            then.say("Whatever he wanted a drop of my blood for. I said no. I've been asked for it before, by better liars.");
+            then.say("But he wrote down that he knows what to do about the sun. And he's not here to ask. So when he comes home, we ask him.");
+        });
+        if (Reborn.from(server, Beat.AFTER)) topic(options, asked, back, "Where did Guynorman go?", then ->
+                then.say("Out past the mill, the last anybody saw. He took a lamp, and he didn't take a coat. He'll walk till the oil runs out. Then he'll come back for more oil."));
+        else topic(options, asked, back, "What's wrong with Guynorman?", then -> {
+            then.say("Maybe nothing. He's kind. He's funny. I've sold him nails for twenty years. But there's a light under his floor at three in the morning, and if you ask him, there's no downstairs. He asked me for a drop of blood once. For a survey.");
+            then.say(gone(server) ? "But nobody could put that on, what he's doing now. He loves that girl. Find her first. We'll worry about his floor after."
+                    : "Lily's all right. Lily's the best of them. Just be careful what you leave on his table. ...I might be wrong. I'd like to be.");
+        });
+        topic(options, asked, back, "Does he know who you are?", then -> {
+            then.say("No. And don't you tell him. What did you say about the, about that?");
+            then.ask("What did he ask you?", null, Dialogue.option("We said it was a sword fight.", a -> a.say("...A sword fight? Good. Stick to it. It's even true. That's the best kind.")));
+        });
+        topic(options, asked, back, "Is Sylar dead?", then -> then.say("I never saw him come out. I look at people's hands. He never could leave a watch alone."));
+        if (him.isPassenger()) topic(options, asked, back, "What are you looking for?", then -> {
+            then.say("A light coming down. I've sat here most nights since I bought the bench. Two hundred and six shooting stars, and one goose.");
+            then.say("And then last week I'm in the back doing the stock, and I miss all of you.");
+        });
+        options.add(Dialogue.option("Goodbye.", then -> then.say(him.isPassenger() ? "Night. Mind the step." : "Mind the step. And shut the door, the bell goes on by itself.")));
+        s.ask(prompt, null, options.toArray(Dialogue.Option[]::new));
+    }
+    private static void topic(List<Dialogue.Option> options, Set<String> asked, Consumer<Dialogue.Script> back, String question, Consumer<Dialogue.Script> answer) {
+        if (!asked.contains(question)) options.add(Dialogue.option(question, then -> { asked.add(question); answer.accept(then); back.accept(then); }));
+    }
+
+    /** One thing each, for nothing: what fell was theirs before it was his. */
+    private static void window(Dialogue.Script s, ServerPlayer p, StoryActorEntity him, Set<String> asked) {
+        List<Dialogue.Option> options = new ArrayList<>();
+        for (ItemStack stack : PeterShop.shelf(p.serverLevel())) {
+            String name = stack.getHoverName().getString() + (stack.getCount() > 1 ? " x" + stack.getCount() : "");
+            options.add(Dialogue.option(name, then -> then.then(() -> PeterShop.took(p, stack.copy())).say("Good choice. I'd have picked that one. I'd have picked all of them, that's why it's a shelf.")));
+        }
+        options.add(Dialogue.option("I'll think about it.", then -> menu(then, p, him, "It'll keep. What else?", asked)));
+        s.ask("One each. What fell in the last few years, and nobody came for. Which?", null, options.toArray(Dialogue.Option[]::new));
+    }
+}

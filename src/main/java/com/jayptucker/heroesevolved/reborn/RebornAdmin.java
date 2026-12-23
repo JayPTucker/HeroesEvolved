@@ -1,0 +1,214 @@
+package com.jayptucker.heroesevolved.reborn;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.admin.AdminEvents;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.outpost.OutpostStructure.Site;
+import com.jayptucker.heroesevolved.town.FirstTown;
+import com.jayptucker.heroesevolved.town.PictureHouse;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Volume Two, Chapter One for admins (the console's "Volume Two: Reborn" row; {@code /heroesevolved reborn ...}): the beat it
+ * is on, moved on or back or straight to any one; who it waits for, and taking someone who has stopped playing off that
+ * list; and the whole story on or off.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
+public final class RebornAdmin {
+    public static final String ROW = "reborn";
+    public static final String[] STARTS = {"Next beat", "Back a beat", "Back to its start", "Stop waiting for selected", "Wait for selected again",
+            "Stop waiting for whoever is away", "Switch the story off or on",
+            "Get past the kitchen table", "On to the tour's next stop", "Give selected a radio of his",
+            "The girders fall, or are down at once", "Run for the barn, or be there at once",
+            "Peter has been to the barn", "Guynorman calls for help", "They reach for the tracker, or it goes off", "Give selected Lily's tracker",
+            "Let anyone past without the team, or not",
+            "Tomas opens the ship, or it is open at once", "On with the ship's cold room", "Give selected the survey man's pass",
+            "On past the Director, the locked room, or its film", "On with the run and the iron door", "Give selected Lily's scarf"};
+    /** The buttons that are about somebody. */
+    private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19, SCARF = 22;
+    static final int ANYONE = 16;
+    /** Whether button {@code variant} needs somebody selected. */
+    public static boolean about(int variant) { return variant == WITHOUT || variant == WITH || variant == RADIO || variant == TRACKER || variant == PASS || variant == SCARF; }
+
+    private RebornAdmin() {}
+
+    public static String status(MinecraftServer server) {
+        ServerLevel world = NewWorld.world(server);
+        if (world == null) return "This server has no new world.";
+        if (FirstTown.plan(world) == null) return "This world has no first town, so the story can't run in it (a new world gets one as its first players cross).";
+        RebornData d = RebornData.get(server);
+        List<String> waits = new ArrayList<>(), off = new ArrayList<>(), missing = Reborn.missing(server);
+        Reborn.cast(server).values().forEach(name -> waits.add(name + (missing.contains(name) ? " (not in the town)" : "")));
+        everyone(server).forEach((id, name) -> { if (d.without.contains(id)) off.add(name); });
+        Tour.Stop next = d.beat == Beat.TOUR ? Tour.next(server) : null;
+        Site site = d.beat.before(Beat.FAR) ? null : Noonday.site(server);
+        String tower = site == null ? "" : " Noonday: " + NoonTower.describe(world, site) + (LastRun.describe().isEmpty() ? "" : "; the run is " + LastRun.describe()) + "."
+                + Yard.describe(server) + (d.beat.before(Beat.AFTER) ? "" : " Peter " + (d.flag(Aftermath.TOLD) ? "has been told." : "hasn't been told yet."));
+        return (d.off ? "SWITCHED OFF. " : "") + "Beat " + (d.beat.ordinal() + 1) + " of " + Beat.values().length + ", \"" + d.beat.says + "\" (" + d.beat.id() + ")"
+                + (Beat.BUILT.before(d.beat) ? ", which isn't built yet" : "") + ", for " + String.format(Locale.ROOT, "%.1f", Reborn.days(server)) + " days."
+                + (next == null ? "" : " Lily's tour: stop " + (next.ordinal() + 1) + " of " + Tour.Stop.values().length + " (" + next.name + ")" + (Tour.going() ? "." : ", waiting for somebody to ask her on."))
+                + tower
+                + " Peter " + (OldPeter.here(server) ? OldPeter.keeps(server) ? "keeps his shop." : "is in this world, and his shop is shut for now." : "isn't in this world: his shop is an ordinary one.")
+                + " It waits for " + (waits.isEmpty() ? "nobody" : String.join(", ", waits)) + "." + (off.isEmpty() ? "" : " Taken off the list: " + String.join(", ", off) + ".")
+                + (Team.anyone(server) ? " ANYONE MAY PASS without the team its quests take." : Team.missing(server).isEmpty() ? ""
+                        : " HELD UP: nobody here has " + Reborn.names(Team.missing(server).stream().map(com.jayptucker.heroesevolved.newpower.Choices::label).toList()) + ". Give it to somebody, or let anyone past.");
+    }
+    public static boolean on(MinecraftServer server) { return Reborn.on(server); }
+    /** Whether the row's buttons do anything here. */
+    public static boolean can(MinecraftServer server) { ServerLevel world = NewWorld.world(server); return world != null && FirstTown.plan(world) != null; }
+
+    /** Everyone who fell together, those taken off the list too. */
+    private static Map<UUID, String> everyone(MinecraftServer server) {
+        RebornData d = RebornData.get(server);
+        return d.closed ? d.cast : Reborn.together(com.jayptucker.heroesevolved.newworld.NewWorldData.get(server).crossed(), com.jayptucker.heroesevolved.endportal.PortalPact.get(server).openers());
+    }
+
+    /** Button {@code variant} of {@link #STARTS}, for {@code p} where it is about somebody. */
+    public static String start(MinecraftServer server, @Nullable ServerPlayer p, int variant) {
+        if (!can(server)) return status(server);
+        RebornData d = RebornData.get(server);
+        return switch (variant) {
+            case 0 -> to(server, d.beat.step(1));
+            case 1 -> to(server, d.beat.step(-1));
+            case 2 -> {
+                d.restart();
+                to(server, Beat.TOWN);
+                yield "The chapter is back at its start. (Nobody is paid twice for what they have done already.)";
+            }
+            case WITHOUT, WITH -> p == null ? "Select a player." : waits(server, p.getUUID(), p.getGameProfile().getName(), variant == WITH);
+            case 5 -> {
+                List<String> names = new ArrayList<>();
+                Reborn.cast(server).forEach((id, name) -> { if (server.getPlayerList().getPlayer(id) == null) { d.without.add(id); names.add(name); } });
+                d.setDirty();
+                yield names.isEmpty() ? "Everyone it waits for is here." : "The story no longer waits for " + Reborn.names(names) + ".";
+            }
+            case 7 -> KitchenTable.skip(server);
+            case 8 -> Tour.skip(server);
+            case RADIO -> p == null ? "Select a player." : Radios.give(p) ? p.getGameProfile().getName() + " has a radio on his channel." : p.getGameProfile().getName() + " has one already, or there is no radio mod.";
+            case 10 -> Girders.skip(server);
+            case 11 -> Leaving.skip(server);
+            case 12 -> BarnNight.skip(server);
+            case 13 -> { to(server, Beat.CALL); yield "He is calling, over the radio, until they come to his kitchen."; }
+            case 14 -> TrackerScene.skip(server);
+            case TRACKER -> { if (p == null) yield "Select a player."; TrackerItem.give(p); yield p.getGameProfile().getName() + " has Lily's tracker."; }
+            case ANYONE -> {
+                boolean now = !d.flag(Team.ANYONE);
+                d.flag(Team.ANYONE, now);
+                yield now ? "The story's quests go on without the people they take: whoever stands nearest plays their part."
+                        : "The story's quests need the people they take again. Without them they don't begin.";
+            }
+            case 17 -> Ship.skip(server);
+            case 18 -> ColdRoom.skip(server);
+            case PASS -> {
+                if (p == null) yield "Select a player.";
+                var pass = new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.SURVEY_PASS.get());
+                if (!p.getInventory().add(pass)) p.drop(pass, false);
+                yield p.getGameProfile().getName() + " has the survey man's pass.";
+            }
+            case 20 -> DeepHall.skip(server);
+            case 21 -> IronDoor.playing() ? IronDoor.skip(server) : LastRun.skip(server);
+            case SCARF -> { if (p == null) yield "Select a player."; IronDoor.scarf(p); yield p.getGameProfile().getName() + " has Lily's scarf."; }
+            default -> {
+                d.off = !d.off;
+                d.setDirty();
+                Reborn.set(server, d.beat);
+                yield d.off ? "The story is off: the town stays as it is, and nothing more happens in it." : "The story is on again, from \"" + d.beat.says + "\".";
+            }
+        };
+    }
+
+    /** Straight to {@code beat}, wherever the story is. */
+    static String to(MinecraftServer server, Beat beat) {
+        // Whatever is being said or played is broken off first: finished later, it would move the story on from where this puts it.
+        Tour.hush();
+        Gathering.stop();
+        KitchenTable.stop();
+        PeterScene.stop();
+        if (Tour.going()) Tour.rest(server);
+        Girders.stop();
+        Leaving.stop();
+        BarnNight.stop();
+        TrackerScene.stop();
+        Ship.to(server, beat);
+        Yard.to(server, beat);
+        NoonTower.to(server, beat);
+        RadioCalls.again();
+        // The Endborn's first visit is between the barn and Peter's shop: on this side of it or on that.
+        com.jayptucker.heroesevolved.nights.Nights.first(server, beat.from(Beat.VISITED));
+        RebornData.get(server).flag(Reborn.VISITED, beat.from(Beat.VISITED));
+        if (!beat.from(Beat.CALL)) RebornData.get(server).flag(Reborn.TOLD_PETER, false);
+        if (beat.before(Beat.AFTER)) RebornData.get(server).flag(Aftermath.TOLD, false);
+        // And he hasn't called about the tracker moving, nor marked Noonday for them.
+        if (beat.before(Beat.NOONDAY)) { RebornData.get(server).flag(RadioCalls.MOVED, false); RebornData.get(server).flag(com.jayptucker.heroesevolved.turning.Neighbour.MARKED, false); }
+        // Lily hasn't shown them anything yet.
+        if (!beat.from(Beat.GIRDERS)) RebornData.get(server).stop = 0;
+        ServerLevel world = NewWorld.world(server);
+        if (world != null) {
+            // What the girders did to the street goes with it, on and back.
+            PictureHouse.fall(world, beat.from(Beat.GIRDERS));
+            if (beat.before(Beat.TRACKER)) TrackerScene.undo(world);
+        }
+        // So does the count of days since: as many as there would have been.
+        if (beat.before(Beat.GIRDERS)) { RebornData.get(server).fell = -1; }
+        else Girders.fell(server, beat.before(Beat.SHOP) ? 0 : beat.before(Beat.CALL) ? RadioCalls.OPENS : RadioCalls.CALLS);
+        Reborn.set(server, beat);
+        // The date in Noonday's locked room: the flare's countdown runs from there on, and not before.
+        DeepHall.clock(server, List.of());
+        return "The story is at \"" + beat.says + "\" (" + beat.id() + ")." + (Beat.BUILT.before(beat) ? " That part isn't built yet, so the Journal goes on without it." : "");
+    }
+
+    private static String waits(MinecraftServer server, UUID id, String name, boolean again) {
+        RebornData d = RebornData.get(server);
+        if (!everyone(server).containsKey(id)) return name + " didn't fall with the others, so the story never waits for them.";
+        boolean changed = again ? d.without.remove(id) : d.without.add(id);
+        d.setDirty();
+        return again ? "The story waits for " + name + (changed ? " again." : " already.") : "The story " + (changed ? "no longer waits" : "wasn't waiting") + " for " + name + ". (Their power can go to someone else: New powers waking.)";
+    }
+    /** The same for someone by name, who needn't be here. */
+    private static String waits(MinecraftServer server, String name, boolean again) {
+        for (var e : everyone(server).entrySet()) if (e.getValue().equalsIgnoreCase(name)) return waits(server, e.getKey(), e.getValue(), again);
+        return "Nobody called " + name + " fell with the others.";
+    }
+
+    @SubscribeEvent public static void register(RegisterCommandsEvent event) {
+        var row = Commands.literal(ROW).then(Commands.literal("status").executes(c -> reply(c.getSource(), status(c.getSource().getServer()))))
+                .then(Commands.literal("beat").then(Commands.argument("beat", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Beat.values()).map(Beat::id), b))
+                        .executes(c -> {
+                            String id = StringArgumentType.getString(c, "beat");
+                            MinecraftServer server = c.getSource().getServer();
+                            return reply(c.getSource(), !can(server) ? status(server) : !Beat.byId(id).id().equals(id) ? "No beat called " + id + "." : to(server, Beat.byId(id)));
+                        })));
+        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null};
+        for (int i = 0; i < words.length; i++) {
+            int variant = i;
+            if (words[i] != null) row.then(Commands.literal(words[i]).executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, ROW, variant))));
+        }
+        for (boolean again : new boolean[] {false, true}) row.then(Commands.literal(again ? "waitfor" : "without").then(Commands.argument("name", StringArgumentType.word())
+                .suggests((c, b) -> SharedSuggestionProvider.suggest(everyone(c.getSource().getServer()).values(), b))
+                .executes(c -> reply(c.getSource(), waits(c.getSource().getServer(), StringArgumentType.getString(c, "name"), again)))));
+        row.then(Commands.literal("lead").executes(c -> reply(c.getSource(), String.valueOf(Reborn.lead(c.getSource().getPlayerOrException()))))
+                .then(Commands.argument("target", EntityArgument.player()).executes(c -> reply(c.getSource(), String.valueOf(Reborn.lead(EntityArgument.getPlayer(c, "target")))))));
+        event.getDispatcher().register(Commands.literal("heroesevolved").requires(source -> source.hasPermission(2)).then(row));
+    }
+    private static int reply(CommandSourceStack source, String text) { source.sendSuccess(() -> Component.literal(text), false); return 1; }
+}

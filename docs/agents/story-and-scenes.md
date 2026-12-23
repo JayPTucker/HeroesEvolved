@@ -516,7 +516,9 @@ out with a blip in the speaker's voice, their portrait and nameplate on the righ
     of them. Chat is hidden behind the box, so the same line rides in the group payload as a notice drawn over the box
     for five seconds. The leader leaving is `abandon`: `end` for everyone (`onEnd` still runs), `Talk.abandoned()` is
     true, then `Talk.again`'s reset runs and one chat line says it's over (with "talk to them again" only if the reset
-    returned true). Alone, leaving is the old quiet `end`.
+    returned true). Alone, leaving is the old quiet `end`. Where something hangs on a conversation having been heard, ask
+    `Talk.broken()`: true for all of that and for anything that cut it short (a logout, a death, the speaker gone, another
+    conversation taking its place), alone or not. Escape alone is not broken.
   - *Everyone at once is the scene, not a walk-out.* The tick gathers everyone who must leave before acting; if that is
     all of them (the wave knocks the group flat), it ends quietly, with no chat lines and not abandoned. Otherwise the
     others leave first and the leader last, so a leader who goes with them ends it for whoever is left.

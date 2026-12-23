@@ -53,15 +53,19 @@ public final class ClientObjectives {
     /** Whether the server has sent the objectives yet. */
     public static boolean known() { return states.size() == Objectives.ALL.size(); }
 
-    /** 0 open, 1 done with its reward waiting, 2 claimed. */
+    /** 0 open, 1 done with its reward waiting, 2 claimed, 3 not this player's (another world's, or not come to yet). */
     public static int state(Objectives.Objective objective) {
         int i = Objectives.ALL.indexOf(objective);
-        return i >= 0 && i < states.size() ? states.get(i) : 0;
+        return i >= 0 && i < states.size() ? states.get(i) : 3;
     }
 
     public static int claimable() { int n = 0; for (int s : states) if (s == 1) n++; return n; }
 
-    public static int done() { int n = 0; for (int s : states) if (s > 0) n++; return n; }
+    public static int done() { int n = 0; for (int s : states) if (s == 1 || s == 2) n++; return n; }
+
+    /** Whether {@code objective} is one of this player's ({@code Objectives.listed}). */
+    public static boolean listed(Objectives.Objective objective) { return state(objective) != 3; }
+    public static int all() { int n = 0; for (int s : states) if (s != 3) n++; return n; }
 
     public static String tracked() { return tracked; }
 
@@ -147,15 +151,17 @@ public final class ClientObjectives {
             if (mc.player == null || mc.options.hideGui || mc.screen != null || mc.getDebugOverlay().showDebugScreen() || !known()) return;
             if (ClientBossLives.fighting()) return;
             Objectives.Objective next = current();
-            int waiting = claimable(), town = 0;
+            int waiting = claimable(), above = 0, x = g.guiWidth() - WIDTH - 4, top = Math.max(54, g.guiHeight() / 3);
             // The town they saw from the sky, until they get there: before anything the Journal picks, and over what they picked themselves.
             if (!hidden() && com.jayptucker.heroesevolved.client.town.FirstTownClient.ahead()) {
-                town = com.jayptucker.heroesevolved.client.town.FirstTownClient.track(g, g.guiWidth() - WIDTH - 4, Math.max(54, g.guiHeight() / 3), WIDTH) + 3;
-                if (Objectives.AUTO.equals(tracked)) next = null;
-            }
+                above = com.jayptucker.heroesevolved.client.town.FirstTownClient.track(g, x, top, WIDTH) + 3;
+            // And after that whatever Volume Two asks of them next.
+            } else if (!hidden() && com.jayptucker.heroesevolved.client.reborn.RebornClient.leading())
+                above = com.jayptucker.heroesevolved.client.reborn.RebornClient.track(g, x, top, WIDTH) + 3;
+            if (above > 0 && Objectives.AUTO.equals(tracked)) next = null;
             if (next == null && waiting == 0) return;
             Font font = mc.font;
-            int w = WIDTH, x = g.guiWidth() - w - 4, y = Math.max(54, g.guiHeight() / 3) + town;
+            int w = WIDTH, y = top + above;
             List<FormattedCharSequence> hint = next == null ? List.of() : font.split(next.hint(), w - 10);
             if (hint.size() > 4) {
                 // Four lines at most, the last ending in an ellipsis rather than mid-sentence.
@@ -172,8 +178,10 @@ public final class ClientObjectives {
             g.fill(x, y, x + 2, y + h, 0xFFE8C766);
             int ty = y + 5;
             if (next != null) {
-                g.drawString(font, Component.translatable("objective.heroesevolved.tracker", Component.translatable(next.part().key()))
-                        .withStyle(ChatFormatting.ITALIC), x + 6, ty, 0xFFB8A57A, false);
+                // (A part whose name leaves no room for "Objective" in front of it stands by itself, rather than running out of the box.)
+                Component part = Component.translatable(next.part().key()).withStyle(ChatFormatting.ITALIC);
+                Component head = Component.translatable("objective.heroesevolved.tracker", part).withStyle(ChatFormatting.ITALIC);
+                g.drawString(font, font.width(head) > w - 10 ? part : head, x + 6, ty, 0xFFB8A57A, false);
                 ty += 10;
                 g.drawString(font, font.plainSubstrByWidth(next.title().getString(), w - 10), x + 6, ty, 0xFFFFFFFF, true);
                 ty += 10;

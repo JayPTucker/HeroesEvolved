@@ -484,6 +484,25 @@ public final class NewWorldGameTests {
                 .thenSucceed();
     }
 
+    /** Nor one in a bag that isn't burned: only the radio in it is ash. */
+    @GameTest(template = "rewind_empty", batch = "newworld_radios", timeoutTicks = 40)
+    public static void aRadioBurnsInWhateverItIsCarried(GameTestHelper h) {
+        ItemStack radio = com.jayptucker.heroesevolved.radio.EmergencyBand.radio();
+        if (!radio.isEmpty()) {
+            ItemStack box = new ItemStack(Items.SHULKER_BOX), bag = new ItemStack(Items.BUNDLE);
+            bag.set(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS, new net.minecraft.world.item.component.BundleContents(java.util.List.of(radio.copy(), new ItemStack(Items.STRING, 3))));
+            box.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.List.of(new ItemStack(Items.BREAD, 5), radio.copy(), bag)));
+            var saved = box.save(h.getLevel().registryAccess());
+            h.assertTrue(Burning.radios(saved) && !Burning.radios(new ItemStack(Items.BREAD).save(h.getLevel().registryAccess())), "It is found where it lies");
+            ItemStack after = ItemStack.parseOptional(h.getLevel().registryAccess(), (net.minecraft.nbt.CompoundTag) saved);
+            var in = after.get(net.minecraft.core.component.DataComponents.CONTAINER).nonEmptyStream().toList();
+            h.assertTrue(after.is(Items.SHULKER_BOX) && in.size() == 3 && in.get(0).is(Items.BREAD) && in.get(0).getCount() == 5 && in.get(1).is(ModItems.ASH.get()) && in.get(2).is(Items.BUNDLE), "The box and all else in it are whole: " + in);
+            var inner = in.get(2).get(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS).itemCopyStream().toList();
+            h.assertTrue(inner.stream().anyMatch(s -> s.is(ModItems.ASH.get())) && inner.stream().anyMatch(s -> s.is(Items.STRING)) && inner.stream().noneMatch(s -> s.is(radio.getItem())), "and the bag in it: " + inner);
+        }
+        h.succeed();
+    }
+
     /** The first to fall comes down near the middle, on land, and in the open nearly always: the title is laid beside them. */
     @GameTest(template = "rewind_empty", batch = "newworld_open", timeoutTicks = 100)
     public static void theFirstLandingIsOnOpenGroundNearTheMiddle(GameTestHelper h) {
@@ -591,6 +610,10 @@ public final class NewWorldGameTests {
         for (int i = 0; i < 24; i++) inv.setItem(i, new ItemStack(Items.IRON_INGOT, i + 1));
         inv.setItem(30, new ItemStack(ModItems.HIRO_SWORD.get()));
         inv.setItem(Inventory.SLOT_OFFHAND, new ItemStack(Items.TORCH, 7));
+        // A radio never comes through, whatever else is left them (reborn/Radios); one more stack, and one more that burns.
+        ItemStack radio = com.jayptucker.heroesevolved.radio.EmergencyBand.radio();
+        int radios = radio.isEmpty() ? 0 : 1;
+        inv.setItem(31, radio.copy());
         h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross");
         // (A test player isn't ticked, so its armor value never counts what it wears: the slots are looked at.)
         h.assertTrue(worn(p) == 4 && inv.countItem(Items.IRON_INGOT) == 300, "Nothing has burned as they come out of the hole");
@@ -617,7 +640,8 @@ public final class NewWorldGameTests {
                     try {
                         int ash = 0, left = 0;
                         for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(ModItems.ASH.get())) ash++; else if (!inv.getItem(i).isEmpty()) left++;
-                        h.assertTrue(ash == 20 && left == 8, "Of 25 stacks 20 are ash, 5 are left, and the sword, and two pieces of armor: " + ash + " and " + left);
+                        h.assertTrue(ash == 20 + radios && left == 8, "Of 25 stacks 20 are ash, and the radio, 5 are left, and the sword, and two pieces of armor: " + ash + " and " + left);
+                        h.assertTrue(radios == 0 || inv.countItem(radio.getItem()) == 0, "No radio comes through");
                         for (int i : stay) {
                             ItemStack on = p.getItemBySlot(Burning.WORN[i]);
                             float whole = 1 - on.getDamageValue() / (float) on.getMaxDamage();
@@ -625,7 +649,7 @@ public final class NewWorldGameTests {
                         }
                         h.assertTrue(inv.getItem(30).is(ModItems.HIRO_SWORD.get()), "Hiro's sword never burns");
                         int things = inv.countItem(Items.IRON_INGOT) + inv.countItem(Items.TORCH) + inv.countItem(ModItems.ASH.get());
-                        h.assertTrue(things == 307, "Ash for each thing burned: " + things);
+                        h.assertTrue(things == 307 + radios, "Ash for each thing burned: " + things);
                         // Struck once: what they pick up after stays what it is.
                         inv.add(new ItemStack(Items.BREAD, 5));
                         h.assertTrue(NewWorldAdmin.undo(p).contains("undone"), "Undo");

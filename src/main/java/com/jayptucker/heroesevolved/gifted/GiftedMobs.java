@@ -301,7 +301,7 @@ public final class GiftedMobs {
         SetPiecePayload.send(level, Piece.GIFT_AWAKEN, at, at.add(0, 1, 0), MimicColors.index(gift.power().getPath()) + (gift.evil() ? .75F : .25F), mob);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 1.2F, .7F);
         if (gift.evil()) mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 60, 0, false, false));
-        if (gift.origin() == Gift.Origin.WILD || gift.origin() == Gift.Origin.TOUCHED) return;
+        if (gift.origin() == Gift.Origin.WILD || gift.origin() == Gift.Origin.TOUCHED || gift.origin() == Gift.Origin.FALLEN) return;
         String what = switch (gift.origin()) {
             case PATROL -> " leads a patrol nearby.";
             case RAID -> " leads this wave of the raid!";
@@ -345,6 +345,11 @@ public final class GiftedMobs {
         // A renegade's fight: its ward takes the blow first, then falloff and the caps (RenegadeFight).
         if (g.fight != null) {
             amount = g.fight.incoming(source, amount);
+            if (amount <= 0) { event.setCanceled(true); return; }
+        }
+        // Anyone else hostile answers a blow with its power, now and then (Guards).
+        if (g.guard != null && amount > 0) {
+            amount = g.guard.incoming(source, amount);
             if (amount <= 0) { event.setCanceled(true); return; }
         }
         event.setAmount(amount);

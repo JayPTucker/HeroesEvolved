@@ -171,6 +171,14 @@ public final class EmergencyBand {
     /** A walkie-talkie tuned to the emergency band, or an empty stack if the radio mod can't make one. */
     public static net.minecraft.world.item.ItemStack radio() { return RadioLink.tuned(FREQUENCY); }
 
+    /** As {@link #radio()}, tuned to a channel of its own (Guynorman's: reborn/Radios). */
+    public static net.minecraft.world.item.ItemStack radio(String frequency) { return RadioLink.tuned(frequency); }
+
+    /** Whether {@code stack} is a radio of any kind, and what it is tuned to ("" for nothing). */
+    public static boolean isRadio(net.minecraft.world.item.ItemStack stack) { return RadioLink.isRadio(stack); }
+    public static boolean isRadioId(String id) { return id.startsWith("simpleradio:") && RadioLink.RADIO_ITEMS.contains(id.substring(12)); }
+    public static String frequency(net.minecraft.world.item.ItemStack stack) { return RadioLink.frequency(stack); }
+
     /** Calls on the air now. */
     public static int calls() { return CALLS.size(); }
 

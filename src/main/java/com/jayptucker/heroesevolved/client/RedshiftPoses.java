@@ -12,7 +12,6 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.LivingEntity;
 
 import static com.jayptucker.heroesevolved.redshift.RedshiftMotion.*;
 
@@ -30,14 +29,8 @@ public final class RedshiftPoses {
     public static void third(PlayerModel<?> model, ArmPose pose, int id, float time, float aimX, float aimY,
                              ModelPart main, ModelPart off, float in) {
         float age = ClientArmPoseState.ageTicks(id), breath = Mth.sin(time * .22F) * .02F;
-        var level = Minecraft.getInstance().level;
-        if (RedshiftMotion.strides(pose) && level != null && level.getEntity(id) instanceof LivingEntity body) {
-            RedshiftRunPose.Stride s = RedshiftRunPose.of(body, Mth.clamp(time - body.tickCount, 0, 1));
-            if (s != null) {
-                RedshiftRunPose.limbs(model, s, RedshiftRunPose.free(body));
-                aimX -= s.tumble();
-            }
-        }
+        RedshiftRunPose.Stride s = RedshiftRunPose.under(model, pose, id, time);
+        if (s != null) aimX -= s.tumble();
         switch (pose) {
             case RS_FLYBY, RS_PALM -> {
                 // The palm goes out into them and stays where it was as the body goes on past it.
@@ -171,6 +164,12 @@ public final class RedshiftPoses {
                 set(main, aimX + .08F + shake, aimY - in * .1F, 0);
                 set(off, aimX + .08F - shake, aimY + in * .1F, 0);
             }
+            case RS_CRADLE -> {
+                // Both arms go in low under somebody and come up level with them on top: apart, for the back and the knees.
+                float up = move(age, 2, 10, Ease.SMOOTH), give = Mth.sin(time * .57F) * .02F;
+                set(main, Mth.lerp(up, -.72F, -1.12F) + give, -in * .1F, 0);
+                set(off, Mth.lerp(up, -.66F, -1.0F) + give, in * .1F, 0);
+            }
             case RS_SLAM -> {
                 // Both hands over the head with it; both on the ground.
                 float up = move(age, 0, 5, Ease.SNAP), down = move(age, RedshiftGeometry.SLAM_WARNS - 1.5F, RedshiftGeometry.SLAM_WARNS + .5F, Ease.SNAP), rest = move(age, RedshiftGeometry.SLAM_WARNS + 10, RedshiftGeometry.SLAM_WARNS + 18, Ease.SMOOTH);
@@ -254,6 +253,17 @@ public final class RedshiftPoses {
                 set(main, Mth.lerp(rest, Mth.lerp(gone, x, -.85F), 0) + shake, in * .3F * look * (1 - down), -in * Mth.lerp(rest, Mth.lerp(gone, .12F * down, .1F), .06F));
                 set(off, Mth.lerp(rest, Mth.lerp(gone, x, .5F), 0) - shake - .1F * look * (1 - down), -in * .3F * look * (1 - down), in * Mth.lerp(rest, Mth.lerp(gone, .12F * down, .3F), .06F));
             }
+            case RS_LOOK_UP -> {
+                // The arm nearest it over the brow, and the other hand out behind for whatever is there.
+                float up = move(age, -.8F, 2.5F, Ease.SNAP), ease = move(age, 5, 14, Ease.SMOOTH);
+                set(main, (-2.3F + .22F * ease) * up + breath, in * .5F * up, -in * .1F * up);
+                set(off, .3F * up, 0, in * (.2F + .5F * up - .16F * ease));
+            }
+            case RS_NO -> {
+                float out = move(age, 1, 3.5F, Ease.SNAP), shake = Mth.sin(time * 2.4F) * .025F * out;
+                set(main, Mth.lerp(out, .8F, -1.62F) + shake, in * Mth.lerp(out, .2F, -.08F), 0);
+                set(off, Mth.lerp(out, -.3F, .95F), 0, in * (.2F + .5F * out));
+            }
             default -> { }
         }
         if (pose == ArmPose.RS_STOP || pose == ArmPose.RS_HANG) main.xRot += breath;
@@ -289,6 +299,7 @@ public final class RedshiftPoses {
             case RS_LUNGE -> FirstHand.AHEAD.by(-.02, 0, -.06).to(FirstHand.GONE, move(age, 1, 4, Ease.DRIVE));
             case RS_PUSH -> FirstHand.AHEAD.by(0, -.02, .22).to(FirstHand.AHEAD.by(-.02 + .004 * Math.sin(time * 2.6), 0, .02).turned(14, 0), move(age, 0, 6, Ease.SMOOTH));
             case RS_CARRY -> FirstHand.AHEAD.by(-.02 + .004 * Math.sin(time * 2.1), -.02, .02).turned(14, 0);
+            case RS_CRADLE -> FirstHand.LOW.to(FirstHand.AHEAD.by(.06, -.16, .02).turned(30, 0), move(age, 0, 6, Ease.SMOOTH));
             case RS_LET_GO, RS_THROW -> FirstHand.AHEAD.by(0, -.02, .2).turned(14, 0).to(FirstHand.AHEAD.by(-.04, .03, -.12).turned(8, 0), move(age, -.8F, 2, Ease.DRIVE)).to(FirstHand.GONE, move(age, 6, 12, Ease.SMOOTH));
             case RS_SLAM -> FirstHand.LOW.to(FirstHand.GONE, move(age, 0, 4, Ease.SNAP)).to(FirstHand.AHEAD.by(.04, -.16, -.04).turned(30, 0), move(age, RedshiftGeometry.SLAM_WARNS - 1.5F, RedshiftGeometry.SLAM_WARNS + .5F, Ease.SNAP))
                     .to(FirstHand.GONE, move(age, RedshiftGeometry.SLAM_WARNS + 9, RedshiftGeometry.SLAM_WARNS + 16, Ease.SMOOTH));
@@ -310,6 +321,8 @@ public final class RedshiftPoses {
             }
             case RS_AWAKEN -> FirstHand.GONE.to(FirstHand.OPEN.by(-.12, -.06 + .014 * Math.sin(time * 3.1) * Beats.between(age, 4, AWAKENED), .02).turned(12, 20), move(age, 0, 9, Ease.SMOOTH))
                     .to(FirstHand.WIDE, move(age, AWAKENED - 1.5F, AWAKENED + 1, Ease.SNAP)).to(FirstHand.GONE, move(age, AWAKENED + 5, AWAKENED + 12, Ease.SMOOTH));
+            case RS_LOOK_UP -> main ? FirstHand.LOW.to(FirstHand.UP.by(-.16, -.02, .04), move(age, -.8F, 2.5F, Ease.SNAP)) : FirstHand.GONE;
+            case RS_NO -> main ? FirstHand.HIP.to(FirstHand.AHEAD.by(-.02 + .005 * Math.sin(time * 2.4), .02, -.1), move(age, 1, 3.5F, Ease.SNAP)) : FirstHand.GONE;
             default -> FirstHand.LOW;
         };
     }

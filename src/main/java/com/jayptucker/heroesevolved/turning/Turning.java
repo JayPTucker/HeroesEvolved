@@ -5,6 +5,8 @@ import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.network.TurningPayload;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
+import com.jayptucker.heroesevolved.reborn.Beat;
+import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.structure.Finder;
 import net.minecraft.core.BlockPos;
@@ -50,11 +52,13 @@ public final class Turning {
     /** What to do next about the flare, for the Journal's objective ({@code FlareWatch.lead}). */
     public static String lead(MinecraftServer server, ServerPlayer p) {
         TurningData data = TurningData.get(server);
+        // (In the story there is one person who could say, and he has gone to look for his daughter: nobody is sent to ask. That he has is on his door, for them to find.)
+        if (!data.plan && Reborn.from(server, Beat.RUN)) return Reborn.from(server, Beat.DONE) ? "Guynorman would know what can be done about it, and he isn't home." : "Guynorman would know what can be done about it.";
         if (!data.plan) return "Somebody who knows the sky might see a way out in the Bureau's readings: ask people in any town who would know about it.";
         int left = Masts.NEEDED - data.masts.size();
         if (left > 0) return "Guynorman has a plan: turn " + (left == 1 ? "one more relay station's mast" : left + (data.masts.isEmpty() ? "" : " more") + " relay stations' masts")
                 + ". Use any power by the coil at a mast's foot, or crouch there to crank it by hand, until it's full. Guards will come. He marks the nearest on a map.";
-        return data.beaten > 0 ? "The Director is gone. Stand in the ring in Noonday's yard by day and crouch, and finish it: fill both rings, the field and the light."
+        return data.beaten > 0 ? "All three masts are turned, and the Director is gone. Stand in the ring in Noonday's yard by day and crouch, and finish it: fill both rings, the field and the light."
                 : "All three masts are turned. Go to Noonday by day, all of you, stand in the ring in its yard and crouch. Come ready to fight: the Director will be there. Guynorman marks it on a map.";
     }
 
@@ -108,7 +112,7 @@ public final class Turning {
         level.playSound(null, middle(site), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.4F, .5F + calling / (float) NoonGeometry.CALL * .6F);
         if (calling < NoonGeometry.CALL) return false;
         calling = 0;
-        NoonFight.begin(level, site, yard, turned);
+        NoonFight.begin(level, site, yard, turned ? NoonFight.Why.AGAIN : NoonFight.Why.TURNING);
         return true;
     }
 
@@ -131,8 +135,8 @@ public final class Turning {
     static TurningPayload state(MinecraftServer server) {
         NoonFight f = NoonFight.now();
         List<BlockPos> masts = List.copyOf(TurningData.get(server).masts);
-        return f == null ? new TurningPayload(masts, TurningPayload.QUIET, BlockPos.ZERO, 0, 0, 0, 0)
-                : new TurningPayload(masts, f.stage().ordinal() + 1, f.site().origin(), f.site().turn().ordinal(), f.age(), f.field(), f.light());
+        return f == null ? new TurningPayload(masts, TurningPayload.QUIET, BlockPos.ZERO, 0, 0, 0, 0, false)
+                : new TurningPayload(masts, f.stage().ordinal() + 1, f.site().origin(), f.site().turn().ordinal(), f.age(), f.field(), f.light(), NoonFight.story());
     }
     static void sync(MinecraftServer server) {
         TurningPayload state = state(server);

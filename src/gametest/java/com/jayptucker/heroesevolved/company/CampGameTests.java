@@ -316,7 +316,8 @@ public final class CampGameTests {
         // Past a town's 64 blocks from the camp: at 60 the freed captive already stood in it and moved in at the next
         // escort check, before anyone walked them anywhere (CI, December 2026).
         BlockPos townBell = ground.offset(100, 1, 0);
-        var town = com.jayptucker.heroesevolved.village.VillageMemory.of(h.getLevel(), townBell);
+        // (No bell stands there, so it is remembered by hand: a village is only founded where one does.)
+        var town = com.jayptucker.heroesevolved.village.VillageMemory.rememberApart(h.getLevel(), townBell);
         Villager was = EntityType.VILLAGER.create(h.getLevel());
         was.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))));
         Taken.Person person = Taken.held(h.getLevel(), was, ground.offset(20, 0, 0), null);
@@ -345,7 +346,10 @@ public final class CampGameTests {
                 for (Villager v : h.getLevel().getEntitiesOfClass(Villager.class, new AABB(ground).inflate(Camp.FREE + 6, 4, Camp.FREE + 6)))
                     if (v.getTags().contains(com.jayptucker.heroesevolved.village.Settlers.WANTS_HOME)) back = v;
                 h.assertTrue(back != null && com.jayptucker.heroesevolved.village.Settlers.escorted(back),
-                        "They ask to be walked to the nearest town (" + town.name() + ") and follow");
+                        "They ask to be walked to the nearest town (" + town.name() + ") and follow: " + (back == null ? h.getLevel().getEntitiesOfClass(Villager.class,
+                                new AABB(ground).inflate(Camp.FREE + 12, 12, Camp.FREE + 12)).stream().map(v -> v.position() + " " + v.getTags()).toList() : back.getTags())
+                                + "; town at " + town.bell() + (town.fallen() ? " (fallen)" : "") + " reaching " + town.reach() + ", the nearest standing "
+                                + com.jayptucker.heroesevolved.village.Settlers.nearestStanding(h.getLevel(), ground) + ", freed by " + freer.position() + (freer.isRemoved() ? " (gone)" : ""));
                 h.assertFalse(GiftedMobs.isGood(back), "with no gift to guard anywhere");
                 h.succeed();
             } finally {

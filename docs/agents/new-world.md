@@ -31,6 +31,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | The config file (`config/heroesevolved-new-world.toml`: terrain, seed, what generation leaves out) | `newworld/NewWorldSettings` (the file), `newworld/NewWorldGen` (every "does the new world keep this?" answer, the generator swap, spawns, loot, `newworld generation`) |
 | Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` |
 | Which of 1.0's events may start in which world | `events/WorldEvent` (the question, `on(level)`), `events/WorldEventSettings` (console rows, `/heroesevolved events`) |
+| Volume Two's story: how far it is, who it waits for, what each player does next | `reborn/Reborn` ([reborn.md](reborn.md)) |
 | Builds from the old world ([falling-builds.md](../falling-builds.md)) | `builds/`: `BuildMarking` (corners), `Builds` (saved list), `BuildCopy` (one copy), `BuildKeeper` (files; copies all again when anyone enters the End), `Salvage` (what may come through), `Wreck` (pure: the pieces), `BuildFalls` (when, where, the strike), `BuildGeometry` (its way down, shared with the art), `BuildSky` (sends them for space); client `client/effects/setpiece/BuildArt`, `client/BuildBoxClient`; tests `builds/BuildGameTests`, `builds/BuildsPreview`, `-PcheckOnly=builds` |
 | Relay stations and Noonday (the Bureau of Meridian Survey), the countdown | `outpost/OutpostStructure`, `OutpostGround`, `MeridianGuard`, `Meridian`, `flare/FlareWatch`; the drawings, papers and art are `tools/generate-outposts.py`, `generate-outpost-papers.py`, `generate-outpost-art.py` ([below](#relay-stations-noonday-and-the-countdown)) |
 | Guynorman, the masts, the Director, the push; the signs; towns at the end | `turning/`, `flare/FlareSky`, `PowerDip`, `FlareNews`, `town/LastDays`, `town/Observatory` ([below](#turning-the-flare-guynorman-the-masts-the-director-the-push)) |
@@ -230,6 +231,10 @@ towns learn of it. The Bureau of Meridian Survey, its look and Noonday are Claud
 
 ## Turning the flare: Guynorman, the masts, the Director, the push
 
+**Since December 23, 2026 the Director is fought at the end of Volume Two's Chapter One** ([reborn.md](reborn.md#the-ending), `reborn/Yard`), before any mast is turned. `NoonFight.Why`
+says which fight it is: `STORY` (the yard), `TURNING` (the ring, a world without the story) or `AGAIN` (with the Glass). Once he is beaten the ring goes straight to the push. Guynorman,
+or what he has made of himself, may be the last fight here: likely, not settled.
+
 The user (December 21, 2026): Guynorman alive, a scientist who helps and doesn't know everything; the Bureau's leader
 is the last fight; two of the new power sets stop the flare together. The Director's name (Ambrose Pell), look and moves,
 every line and every number are Claude's picks. Player page: [the-director.md](../the-director.md). Code: `turning/`
@@ -386,14 +391,18 @@ Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `
   moves people needs nothing: it is checked every tick. `FirstTown.found(world, true)` opens all three (Chapter Two).
 - **The wall is the one part of the lab a later step changes.** `LabWall.set(world, HOLE | PATCHED | WHOLE)` re-places the
   stretch from the lab's own drawing first, so any state can follow any other; the rooms below stay sealed in all three.
+  `LabWall.show(player, state)` changes it on one player's screen only (a showing); null puts back what is there.
+- **The picture house goes up on the held lot once somebody is near** (`town/PictureHouse`), standing until the girders fall, then the
+  drawing with the iron in the street. `PictureHouse.spot(world).at(x, y, z)` turns the drawing's cells into places in the world.
 - **A bed or a workplace in a building kept empty is somebody's by nightfall.** Barrels, a grindstone and a composter are
   places of work to a villager: a smith had moved into Peter's shop within a minute. `Kept` takes every one of them in the lab
   and the shop, and makes whoever had one forget it. The shop's doors stay locked until `FirstTown.openShop(world, true)`,
   which the step that puts Peter in it must call.
 - **Behind the kitchen wall is sky:** the plan puts no lot there, and `Kept.yard` fells the trees 40 blocks out, once.
 - **The barn is separate** (`Barn.spot` returning null leaves it out): the user hadn't confirmed it. It is put up by its
-  own step on finished land, on the first side past the last lamp that is dry, gentle and in sight of the dome; it never
-  flattens a hill, so a world can have none (24 of 24 tried had one), and whatever is filmed there must do without it
+  own step on finished land, on the first side past the last lamp that is dry, gentle and in sight of the dome. The field round it is
+  worn down to a shallow dish, never steeper than one in three, and sown with wheat on any solid ground (it once kept
+  whatever slope it found, and the barn stood in a trench). A world can still have none (24 of 24 tried had one), and whatever is filmed there must do without it
   (`FirstTown.barn` null). Trees between its door and the dome are felled for 110 blocks (`Spot.toward`).
 - **The way out can be run without a jump:** the road's last row is a half step, and `Barn.way` goes on from the lamp, 18
   blocks straight and then for the barn (`Spot.bend`), felled, cleared of pumpkins and boulders (`LYING`: they count as
@@ -426,6 +435,8 @@ Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `
 | Downstairs | `downstairs_foot` (of the ladder), `downstairs_papers`, `downstairs_chair`, `downstairs_dish` |
 | Peter's shop | `shop_sign` x3 (blank), `shop_note` (on the door, for the note while it is shut), `shop_doorway`, `shop_bench` x3, `shop_counter` (his place behind it), `fallen_shelf`, `shop_player` x7, `shop_lily` (the back room) |
 | Barn | `barn_arrive` x8, `barn_peter`, `barn_lamp`, `barn_chest`, `wheat_look_back` |
+
+| Picture house | `girders_player` x7, `girders_lily` |
 
 Not markers but asked of the plan: the lot kept for the building site is `plan.held(TownPlan.SITE)`, the room on the
 street in front of it `plan.stage`, the last lamp and the way it leads out `plan.edge()`.
