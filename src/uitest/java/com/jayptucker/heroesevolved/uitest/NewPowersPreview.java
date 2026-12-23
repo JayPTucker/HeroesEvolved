@@ -451,6 +451,9 @@ public final class NewPowersPreview {
         s.add(new Scene("a12-bank", beside).with(12).set(wall).at(-2, RedshiftPreviewLink::quick).run(0, 44).at(10, on).shoot(4, 8, 11, 14, 18, 22, 26, 32, 40));
         s.add(new Scene("a13-bank-back", BACK).hud().with(12).set(wall).at(-2, RedshiftPreviewLink::quick).run(0, 44).at(10, on).shoot(8, 12, 16, 22, 30));
         s.add(new Scene("a14-bank-first", FIRST).hud().with(12).set(wall).at(-2, RedshiftPreviewLink::quick).run(0, 44).at(10, on).shoot(8, 12, 16, 22, 30));
+        // Flat out, a tick at a time through a whole stride: which arm goes with which leg
+        s.add(new Scene("a15-stride", Lens.along(-3.4, 1.5, .6, 0, 1, .3)).with(30).at(-2, RedshiftPreviewLink::quick).run(0, 50).shoot(34, 35, 36, 37, 38, 39, 40, 41, 42, 43));
+        s.add(new Scene("a16-stride-front", Lens.along(-2.2, 1.6, 4.2, 0, 1, 0)).with(30).at(-2, RedshiftPreviewLink::quick).run(0, 50).shoot(34, 35, 36, 37, 38, 39, 40, 41, 42, 43));
         // Flyby
         s.add(new Scene("b01-pass", SIDE).set(p -> foe(p, 0, 6, false)).tap(flyby).shoot(1, 2, 3, 4, 5, 7, 10, 14));
         s.add(new Scene("b02-through-all", WIDE).set(p -> { foe(p, 0, 5, false); foe(p, 3, 9, false); foe(p, -3, 8, false); }).hold(flyby, 40).shoot(4, 9, 14, 20, 28, 40, 50));
