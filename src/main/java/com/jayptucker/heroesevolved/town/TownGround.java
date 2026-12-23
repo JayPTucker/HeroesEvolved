@@ -428,6 +428,18 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
     private static int beat(int along, int side) { return Math.floorMod(along + (side > 0 ? 8 : 0), 16); }
     private static final int LAMP = 0, TREE = 5, BOX = 9;
 
+    /** Where the lanterns of {@code plan}'s street lamps hang, for a drawing of them from far off. */
+    static List<BlockPos> lamps(TownPlan plan) {
+        TownGround g = furniture(plan);
+        List<BlockPos> out = new ArrayList<>();
+        for (Street s : plan.streets) for (int along = s.from() + 6; along <= s.to() - 6; along++) for (int side : new int[] {-1, 1}) {
+            if (beat(along, side) != LAMP || g.clear(s, along) || plan.stage(s, along) && side == plan.stageSide()) continue;
+            int across = s.line() + side * (s.half() + 1);
+            out.add((s.east() ? plan.at(along, across) : plan.at(across, along)).atY(Math.ceilDiv(s.height(along), 2) + 6).relative(g.toRoad(s, side)));
+        }
+        return out;
+    }
+
     /** Whether {@code s} must keep its sidewalks and curbs clear at {@code along}: a street opens there, or a lane will one day. */
     private boolean clear(Street s, int along) {
         return crossing(s, along, TownPlan.WALK + 2) != null || !s.east() && Math.abs(Math.abs(along) - TownPlan.LANE_AT) <= TownPlan.SIDE + TownPlan.WALK + 2;

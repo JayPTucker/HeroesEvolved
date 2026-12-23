@@ -207,7 +207,7 @@ public final class FirstTownGameTests {
             theWayThere(h, world, plan);
             downstairs(h, world, plan);
             wall(h, world, plan);
-            kept(h, world, plan);
+            kept(h, world, plan, held);
             barn(h, world, held);
             for (String marker : List.of("table_middle", "table_guynorman", "table_peter", "beam_wall", "photograph", "lily_waits", "shop_counter", "shop_doorway", "shop_note", "shop_lily",
                     "downstairs_chair", "downstairs_dish")) h.assertTrue(FirstTown.marked(world, marker).size() == 1, "One place marked " + marker + ": " + FirstTown.marked(world, marker));
@@ -249,7 +249,11 @@ public final class FirstTownGameTests {
             TownAheadPayload told = TownAhead.of(world, p);
             h.assertTrue(!told.arrived() && told.town().isPresent() && told.town().get().bell().equals(bell) && told.town().get().hidden(), "Their game knows where it is: " + told);
             BlockPos lamp = told.town().get().lamp();
-            h.assertTrue(world.canSeeSky(lamp.above()) && !world.getBlockState(lamp).isAir(), "The lamp stands on the dome under the open sky: " + world.getBlockState(lamp));
+            // Its street lamps are where their lights are drawn from far off.
+        List<BlockPos> lamps = TownGround.lamps(plan);
+        List<BlockPos> dark = lamps.stream().filter(at -> !world.getBlockState(at).is(Blocks.LANTERN)).toList();
+        h.assertTrue(lamps.size() >= 12 && lamps.size() <= TownAheadPayload.Place.MOST_LIGHTS && dark.isEmpty(), lamps.size() + " street lamps, but no lantern at " + dark);
+        h.assertTrue(world.canSeeSky(lamp.above(2)) && !world.getBlockState(lamp).isAir(), "The lamp stands on the dome under the open sky: " + world.getBlockState(lamp));
             p.absMoveTo(bell.getX() + 3.5, bell.getY(), bell.getZ() + 3.5);
             TownAhead.arrivals(world);
             h.assertTrue(FirstTown.arrived(world, p.getUUID()) && TownAhead.of(world, p).arrived() && TownAhead.remembered(p, world, p.position()) == null, "They are there, and nobody tells them the way any more");
@@ -263,7 +267,13 @@ public final class FirstTownGameTests {
     }
 
     /** Nobody in town sleeps or works in the lab or the shop, the shop is locked until it is opened, and no tree stands behind the kitchen. */
-    private static void kept(GameTestHelper h, ServerLevel world, TownPlan plan) {
+    private static void kept(GameTestHelper h, ServerLevel world, TownPlan plan, List<ChunkPos> held) {
+        // Land made this very tick has its beds and workplaces written down at the end of it: here, now.
+        for (TownPlan.Design d : List.of(TownPlan.LAB, TownPlan.STORE)) {
+            BoundingBox box = Kept.box(plan, plan.lot(d));
+            for (BlockPos at : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()))
+                net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(world.getBlockState(at)).ifPresent(type -> { if (!world.getPoiManager().existsAtPosition(type.unwrapKey().orElseThrow(), at)) world.getPoiManager().add(at.immutable(), type); });
+        }
         Kept.keep(world, plan);
         for (TownPlan.Design d : List.of(TownPlan.LAB, TownPlan.STORE)) {
             BoundingBox box = Kept.box(plan, plan.lot(d));
@@ -276,8 +286,9 @@ public final class FirstTownGameTests {
         FirstTown.openShop(world, true);
         h.assertTrue(!Kept.shut(world, shop), "until it is opened");
         FirstTown.openShop(world, false);
-        h.assertTrue(Kept.yard(world, plan), "Its yard is there to be cleared");
         BlockPos wall = FirstTown.marked(world, "beam_wall").getFirst(), middle = FirstTown.marked(world, "table_middle").getFirst();
+        hold(world, held, ChunkPos.rangeClosed(new ChunkPos(wall), 4).toList());
+        h.assertTrue(Kept.yard(world, plan), "Its yard is there to be cleared");
         var out = net.minecraft.core.Direction.getNearest(wall.getX() - middle.getX(), 0, wall.getZ() - middle.getZ());
         for (int i = 3; i < Kept.YARD; i++) for (int side = -3; side <= 3; side++) {
             BlockPos at = wall.relative(out, i).relative(out.getClockWise(), side);
@@ -294,11 +305,7 @@ public final class FirstTownGameTests {
         BlockPos field = s.door().relative(s.facing(), 16);
         ChunkPos.rangeClosed(new ChunkPos(field), 7).forEach(more::add);
         for (long c : Barn.round(s)) more.add(new ChunkPos(c));
-        more.removeAll(held);
-        more = List.copyOf(new HashSet<>(more));
-        held.addAll(more);
-        more.forEach(c -> world.getChunkSource().addRegionTicket(TicketType.FORCED, c, 0, c));
-        more.forEach(c -> world.getChunk(c.x, c.z));
+        hold(world, held, more);
         Barn.raise(world, s);
         int wheat = 0;
         for (BlockPos at : BlockPos.betweenClosed(s.door().offset(-90, -12, -90), s.door().offset(90, 12, 90))) if (world.hasChunkAt(at) && world.getBlockState(at).is(Blocks.WHEAT)) wheat++;
@@ -327,6 +334,13 @@ public final class FirstTownGameTests {
         }
         h.assertTrue(seen.containsKey(end), "Everyone can run to it from the last lamp without a jump: stuck at " + stuck.toShortString() + ", " + (int) nearest + " blocks off it");
         System.out.println("FIRST TOWN barn at " + s.door().toShortString() + ", " + wheat + " wheat, " + (int) flat(s.lamp(), s.door()) + " past the lamp at " + s.lamp().toShortString());
+    }
+    private static void hold(ServerLevel world, List<ChunkPos> held, List<ChunkPos> more) {
+        var set = new HashSet<>(more);
+        set.removeAll(held);
+        held.addAll(set);
+        set.forEach(c -> world.getChunkSource().addRegionTicket(TicketType.FORCED, c, 0, c));
+        set.forEach(c -> world.getChunk(c.x, c.z));
     }
     /** How high somebody stands in the column of {@code at}. */
     private static double floor(ServerLevel world, BlockPos at) {

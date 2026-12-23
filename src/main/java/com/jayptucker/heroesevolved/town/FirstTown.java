@@ -66,9 +66,9 @@ import java.util.function.Predicate;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class FirstTown {
     /** How far out it looks, in the regions towns are spread over, and how many plans it tries in each place. */
-    private static final int RINGS = 6, GUESSES = 60, PLANS = 4;
-    /** How long the choice may hold up the first player who comes down, and how long it may take at all, in seconds. */
-    private static final int HOLD_UP = 20, LONGEST = 90;
+    private static final int RINGS = 8, GUESSES = 60, PLANS = 4;
+    /** How long the choice may hold up the first player who comes down, how long it then has to hand over the best it has, and how long it may take at all, in seconds. */
+    private static final int HOLD_UP = 20, HAND_OVER = 5, LONGEST = 90;
 
     private FirstTown() {}
 
@@ -271,6 +271,11 @@ public final class FirstTown {
         long until = Util.getMillis() + HOLD_UP * 1000L;
         while (!ready(world)) {
             long left = until - Util.getMillis();
+            if (left <= 0 && !stopping && searching != null) {
+                stopping = true;   // a town with everything but the barn's field, if it has found one
+                until += HAND_OVER * 1000L;
+                continue;
+            }
             if (left <= 0) {
                 HeroesEvolved.LOGGER.warn("The first town isn't chosen yet and somebody is coming down: they land by the old rule");
                 stop();

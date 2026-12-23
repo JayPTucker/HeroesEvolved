@@ -48,6 +48,9 @@ public final class Barn {
     /** How wide the way from the last lamp to the wheat is kept clear of trees, either side of its middle. */
     private static final int WAY = 4;
 
+    /** How far from its door nothing grows between it and the dome, in blocks. */
+    private static final int SEEN = 110;
+
     /** How far past the last lamp the way goes straight on before it turns for the barn, in blocks: clear of the town's last yards and its sign. */
     private static final int STRAIGHT = 18;
 
@@ -84,6 +87,12 @@ public final class Barn {
             double t = Math.clamp((dx * wx + dz * wz) / Math.max(1, wx * wx + wz * wz), 0, 1);
             return Math.hypot(dx - wx * t, dz - wz * t);
         }
+        /** From its door toward {@code dome}, as far as the trees in the way of it are felled. */
+        BlockPos toward(BlockPos dome) {
+            BlockPos d = door();
+            double far = Math.max(1, Math.hypot(dome.getX() - d.getX(), dome.getZ() - d.getZ())), t = Math.min(1, SEEN / far);
+            return new BlockPos((int) Mth.lerp(t, d.getX(), dome.getX()), 0, (int) Mth.lerp(t, d.getZ(), dome.getZ()));
+        }
         CompoundTag save() {
             CompoundTag t = new CompoundTag();
             t.putLong("at", origin.asLong());
@@ -112,7 +121,7 @@ public final class Barn {
         BlockPos lamp = edge.at(), bend = lamp.relative(edge.out(), STRAIGHT), top = dome.cell(LabGeometry.LAMP[0], LabGeometry.LAMP[1], LabGeometry.LAMP[2]);
         double straight = Math.atan2(edge.out().getStepZ(), edge.out().getStepX());
         for (int turn = 0; turn <= 7; turn++) for (int side = 1; side >= (turn == 0 ? 1 : -1); side -= 2)
-            for (int far = LEAST + 20; far <= MOST - 10; far += 14) {
+            for (int far = LEAST + 12; far <= MOST - 10; far += 14) {
                 double a = straight + Math.toRadians(turn * 12 * side);
                 Spot s = fits(ground, sea, lamp, bend, top, lamp.getX() + (int) Math.round(Math.cos(a) * far), lamp.getZ() + (int) Math.round(Math.sin(a) * far));
                 if (s != null) return s;
@@ -126,7 +135,7 @@ public final class Barn {
         int y = ground.height(x, z);
         var biome = ground.biome(x, y, z);
         if (y <= sea + 1 || wooded(biome) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_OCEAN)) return null;
-        for (int dx = -10; dx <= 10; dx += 10) for (int dz = -10; dz <= 10; dz += 10) if (Math.abs(ground.height(x + dx, z + dz) - y) > 2) return null;
+        for (int dx = -10; dx <= 10; dx += 10) for (int dz = -10; dz <= 10; dz += 10) if (Math.abs(ground.height(x + dx, z + dz) - y) > 3) return null;
         if (!crossed(ground, sea, lamp, bend, x, z, false)) return null;
         // From its door the dome stands clear of the land between, and of the trees on it.
         double eye = y + 2.6, tall = top.getY() - eye, reach = Math.hypot(top.getX() - x, top.getZ() - z);
@@ -255,10 +264,31 @@ public final class Barn {
                 }
                 if (off <= TREAD && world.getFluidState(new BlockPos(x, y, z)).isEmpty()) path.put(ChunkPos.asLong(x, z), y);
             }
-        // What is left of a tree cut at its edge falls by itself, once it is looked at.
-        for (long chunk : round(s)) for (int x = ChunkPos.getX(chunk) << 4, x1 = x + 16; x < x1; x++)
-            for (int z = ChunkPos.getZ(chunk) << 4, z1 = z + 16; z < z1; z++)
-                if (s.off(x, z) > WAY + .5 && s.off(x, z) < WAY + 7 && world.hasChunk(x >> 4, z >> 4)) TownGround.trees(world, x, z, TownGround.surface(world, x, z), TownGround.TREES + 1, tree -> {});
+        // Nor does a tree stand between the door and the dome. What is left of one cut at the edge falls by itself, once it is looked at.
+        Observatory.Dome dome = plan == null ? null : Observatory.in(plan);
+        BlockPos end = dome == null ? s.door() : s.toward(dome.cell(LabGeometry.LAMP[0], LabGeometry.LAMP[1], LabGeometry.LAMP[2]));
+        java.util.Set<Long> over = round(s);
+        along(over, s.door(), end);
+        for (long chunk : over) for (int x = ChunkPos.getX(chunk) << 4, x1 = x + 16; x < x1; x++)
+            for (int z = ChunkPos.getZ(chunk) << 4, z1 = z + 16; z < z1; z++) {
+                double off = Math.min(s.off(x, z), Spot.off(s.door(), end, x, z));
+                if (off >= WAY + 7 || !world.hasChunk(x >> 4, z >> 4) || plan != null && FirstTown.in(plan, new BlockPos(x, 0, z), 0)) continue;
+                TownGround.trees(world, x, z, TownGround.surface(world, x, z), off <= WAY + .5 ? 0 : TownGround.TREES + 1, tree -> set(world, tree, Blocks.AIR.defaultBlockState()));
+            }
+        // A lone block standing up out of it is taken off, and a lone hole filled.
+        java.util.Set<Long> cut = new java.util.HashSet<>();
+        for (int pass = 0; pass < 3; pass++) for (long c : List.copyOf(path.keySet())) {
+            if (laid.contains(c)) continue;
+            int y = path.get(c), most = highest(path, c), least = lowest(path, c);
+            if (most > world.getMinBuildHeight() && y > most) { path.put(c, most); cut.add(c); }
+            else if (least < world.getMaxBuildHeight() && y < least) path.put(c, least);
+        }
+        for (long c : cut) {
+            int x = ChunkPos.getX(c), z = ChunkPos.getZ(c);
+            for (int up = path.get(c) + 4; up > path.get(c); up--) set(world, new BlockPos(x, up, z), Blocks.AIR.defaultBlockState());
+            BlockPos top = new BlockPos(x, path.get(c), z);
+            if (world.getBlockState(top).is(Blocks.DIRT)) set(world, top, Blocks.GRASS_BLOCK.defaultBlockState());
+        }
         // Banked up where it drops more than a block from one column to the next.
         for (boolean more = true; more; ) {
             more = false;
@@ -284,13 +314,14 @@ public final class Barn {
     /** The chunks that way goes through. */
     static java.util.Set<Long> round(Spot s) {
         java.util.Set<Long> out = new java.util.HashSet<>();
-        BlockPos[] to = {s.lamp(), s.bend(), s.door()};
-        for (int leg = 0; leg < 2; leg++) {
-            double far = Math.max(1, Math.sqrt(to[leg].atY(0).distSqr(to[leg + 1].atY(0))));
-            for (double d = 0; d <= far; d += 4) for (int dx = -WAY - 1; dx <= WAY + 1; dx += WAY + 1) for (int dz = -WAY - 1; dz <= WAY + 1; dz += WAY + 1)
-                out.add(ChunkPos.asLong(Mth.floor(Mth.lerp(d / far, to[leg].getX(), to[leg + 1].getX())) + dx >> 4, Mth.floor(Mth.lerp(d / far, to[leg].getZ(), to[leg + 1].getZ())) + dz >> 4));
-        }
+        along(out, s.lamp(), s.bend());
+        along(out, s.bend(), s.door());
         return out;
+    }
+    private static void along(java.util.Set<Long> out, BlockPos a, BlockPos b) {
+        double far = Math.max(1, Math.sqrt(a.atY(0).distSqr(b.atY(0))));
+        for (double d = 0; d <= far; d += 4) for (int dx = -WAY - 1; dx <= WAY + 1; dx += WAY + 1) for (int dz = -WAY - 1; dz <= WAY + 1; dz += WAY + 1)
+            out.add(ChunkPos.asLong(Mth.floor(Mth.lerp(d / far, a.getX(), b.getX())) + dx >> 4, Mth.floor(Mth.lerp(d / far, a.getZ(), b.getZ())) + dz >> 4));
     }
     /** How far either side of its middle that way is trodden, in blocks. */
     private static final double TREAD = 2.5;
@@ -302,15 +333,25 @@ public final class Barn {
         return top;
     }
 
+    private static int lowest(java.util.Map<Long, Integer> path, long c) {
+        int x = ChunkPos.getX(c), z = ChunkPos.getZ(c), low = Integer.MAX_VALUE;
+        for (Direction d : Direction.Plane.HORIZONTAL) low = Math.min(low, path.getOrDefault(ChunkPos.asLong(x + d.getStepX(), z + d.getStepZ()), Integer.MAX_VALUE));
+        return low;
+    }
+
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static void set(ServerLevel world, BlockPos at, BlockState state) { world.setBlock(at, state, QUIET); }
+
+    /** What stands about on wild ground and would trip somebody running. */
+    private static final java.util.Set<Block> LYING = java.util.Set.of(Blocks.BEE_NEST, Blocks.PUMPKIN, Blocks.MELON, Blocks.CACTUS, Blocks.SUGAR_CANE, Blocks.BAMBOO, Blocks.MOSSY_COBBLESTONE,
+            Blocks.SWEET_BERRY_BUSH, Blocks.BROWN_MUSHROOM_BLOCK, Blocks.RED_MUSHROOM_BLOCK, Blocks.MUSHROOM_STEM);
 
     /** Takes whatever grows in a column off it, trees and all, and returns the height of the ground block there. */
     private static int clear(ServerLevel world, int x, int z) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, world.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), z);
         while (at.getY() > world.getMinBuildHeight()) {
             BlockState s = world.getBlockState(at);
-            boolean grown = s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.getFluidState().isEmpty() && s.canBeReplaced() || s.is(BlockTags.FLOWERS) || s.is(Blocks.BEE_NEST);
+            boolean grown = s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.getFluidState().isEmpty() && s.canBeReplaced() || s.is(BlockTags.FLOWERS) || LYING.contains(s.getBlock());
             if (!grown) break;
             if (!s.isAir()) set(world, at, Blocks.AIR.defaultBlockState());
             at.move(Direction.DOWN);

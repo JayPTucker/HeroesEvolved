@@ -43,7 +43,8 @@ public final class TownAhead {
         Observatory.Dome dome = plan == null ? null : Observatory.in(plan);
         if (dome == null) return TownAheadPayload.NOWHERE;
         int[] lamp = LabGeometry.LAMP, table = LabGeometry.TABLE;
-        return new TownAheadPayload(Optional.of(new TownAheadPayload.Place(FirstTown.bell(world), dome.cell(lamp[0], lamp[1], lamp[2]), dome.cell(table[0], table[1], table[2]), !FirstTown.found(world))),
+        return new TownAheadPayload(Optional.of(new TownAheadPayload.Place(FirstTown.bell(world), dome.cell(lamp[0], lamp[1], lamp[2]), dome.cell(table[0], table[1], table[2]), !FirstTown.found(world),
+                TownGround.lamps(plan).stream().limit(TownAheadPayload.Place.MOST_LIGHTS).toList())),
                 FirstTown.arrived(world, p.getUUID()));
     }
 

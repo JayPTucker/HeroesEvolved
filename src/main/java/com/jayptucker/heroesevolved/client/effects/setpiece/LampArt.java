@@ -13,7 +13,8 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.rgb;
 /**
  * The lamp on the first town's dome ({@link FirstTownClient}): by night a beam goes round the sky from it, as a
  * lighthouse's does, and it can be seen from much farther off than the world is drawn; its times and its turning are
- * {@link LabGeometry}'s. And the light that shows between the lab's floorboards then, where there is nothing to light.
+ * {@link LabGeometry}'s. So can its street lamps, as points of light. And the light that shows between the lab's
+ * floorboards then, where there is nothing to light.
  */
 final class LampArt {
     private static final float[] BEAM = rgb(0xFFF0CC), WARM = rgb(0xFFC27A);
@@ -31,10 +32,13 @@ final class LampArt {
 
     static void drawLive(Canvas c) {
         TownAheadPayload.Place town = FirstTownClient.town();
-        if (town == null || !c.soft()) return;
+        if (town == null || c.solid()) return;
         Minecraft mc = Minecraft.getInstance();
         float lit = lit() * (1 - .55F * mc.level.getRainLevel(c.partial()));
         if (lit <= .01F) return;
+        if (town.hidden()) boards(c, town, lit);
+        if (!c.soft()) return;
+        streets(c, town, lit);
         Vec3 lamp = Vec3.atCenterOf(town.lamp()), eye = c.camera();
         double far = lamp.distanceTo(eye);
         // Past what the game draws, all of it is drawn nearer and as much smaller, so that it looks the same.
@@ -58,15 +62,30 @@ final class LampArt {
         // The lamp itself, brighter for the moment the beam comes round to you.
         float square = (float) Math.pow(Math.max(0, way.dot(to)), 60), flash = VisualComfort.reduceFlashing() ? .15F : 1;
         Radiance.glow(c, at, s * wide * (1.5F + 2.2F * square * flash), BEAM, faint * (.55F + .4F * square * flash), .5F, .12F, 42);
-        if (town.hidden()) boards(c, town, lit);
     }
 
-    /** Thin and warm, in the seams of the floor round the map table and a little way up its sides. */
+    /** The town's street lamps past what the game draws of it: each fades in as the lantern itself is lost to sight. */
+    private static void streets(Canvas c, TownAheadPayload.Place town, float lit) {
+        Vec3 eye = c.camera();
+        double drawn = Minecraft.getInstance().gameRenderer.getRenderDistance();
+        for (int i = 0; i < town.lights().size(); i++) {
+            Vec3 at = Vec3.atCenterOf(town.lights().get(i));
+            double far = at.distanceTo(eye);
+            float a = lit * (float) (Mth.clamp((far - drawn * .75) / (drawn * .2), 0, 1) * Mth.clamp(1.1 - far / 1400, 0, 1));
+            if (a <= .01F) continue;
+            double near = Math.min(1, drawn * 2.4 / far);
+            Radiance.glow(c, eye.add(at.subtract(eye).scale(near)), (float) ((.7 + far / 260) * near), WARM, a * .7F, .5F, .1F, 70 + i);
+        }
+    }
+
+    /** Thin and warm, in the seams of the floor round the map table, and what little of it falls on the boards there. */
     private static void boards(Canvas c, TownAheadPayload.Place town, float lit) {
         Vec3 table = Vec3.atBottomCenterOf(town.boards());
         double off = table.distanceTo(c.camera());
         if (off > 20) return;
-        float a = lit * .9F * (float) Mth.clamp((20 - off) / 8, 0, 1) * (.85F + .15F * Mth.sin(c.time() * .06F));
+        float a = lit * (float) Mth.clamp((20 - off) / 8, 0, 1) * (.85F + .15F * Mth.sin(c.time() * .06F));
+        if (c.soft()) { Radiance.lamp(c, table.add(0, .3, 0), 2.1F, WARM, a * .5F, false, 0, 60); return; }
+        // The threads are a finger over the floor, nearer than the soft lights can be drawn to it: plain ones.
         // Planks are laid along the world's x, four to a block: a thread of light in some of the seams round the table's foot.
         for (float z : new float[] {-1.25F, -.75F, .75F, 1, 1.25F}) {
             int n = 8;
@@ -74,16 +93,11 @@ final class LampArt {
             float[] w = new float[n + 1], bright = new float[n + 1];
             for (int i = 0; i <= n; i++) {
                 float k = i / (float) n, x = Mth.lerp(k, -1.4F, 1.4F);
-                line[i] = table.add(x, .012, z);
-                w[i] = .022F;
-                bright[i] = a * Mth.sin(k * Mth.PI) * (.6F + .4F * Mth.sin(x * 5 + z * 9));
+                line[i] = table.add(x, .02, z);
+                w[i] = .02F;
+                bright[i] = a * .75F * Mth.sin(k * Mth.PI) * (.6F + .4F * Mth.sin(x * 5 + z * 9));
             }
-            Radiance.column(c, line, w, bright, WARM, .6F, 60 + z);
-        }
-        for (int i = 0; i < 4; i++) {
-            Vec3 out = new Vec3(i == 0 ? 1 : i == 1 ? -1 : 0, 0, i == 2 ? 1 : i == 3 ? -1 : 0), along = new Vec3(out.z, 0, out.x);
-            Vec3 foot = table.add(out.scale(.52)).add(0, .01, 0);
-            Radiance.panel(c, foot.add(0, .34, 0), foot, along, .44F, .47F, WARM, a * (i % 2 == 0 ? 1 : .6F), 1, .8F, 50 + i);
+            c.ribbon(line, w, WARM, bright);
         }
     }
 }

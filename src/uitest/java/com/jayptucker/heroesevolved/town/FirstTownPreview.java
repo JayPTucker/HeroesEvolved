@@ -185,7 +185,7 @@ public final class FirstTownPreview {
             shot("f-barn-4-drawings", 40, w -> barn(w, 11.6, 3, 9.5), w -> barn(w, 2, 2.4, 10.5));
             shot("f-barn-5-table", 30, w -> barn(w, 4, 3.4, 12.5), w -> barn(w, 10, 1, 7));
             shot("f-barn-6-beds", 30, w -> barn(w, 7.5, 2.8, 9), w -> barn(w, 7.5, 1.4, 19));
-            shot("f-barn-7-loft", 30, w -> barn(w, 3, 8, 12.6), w -> barn(w, 9, 5, 19));
+            shot("f-barn-7-loft", 30, w -> barn(w, 6, 7.2, 12.8), w -> barn(w, 9, 5.6, 20));
             shot("f-barn-8-the-way", 100, w -> out(w).add(back(w).scale(6)).add(0, 3, 0), w -> bend(w));
             shot("f-barn-9-on-the-way", 80, w -> bend(w).add(0, 2, 0), w -> barn(w, 7, 2, 0));
             shot("f-barn-a-air", 160, w -> barn(w, 60, 46, -60), w -> barn(w, 7, 0, -14));

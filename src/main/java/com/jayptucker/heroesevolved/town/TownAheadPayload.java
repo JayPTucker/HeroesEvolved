@@ -9,14 +9,20 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+import java.util.List;
 import java.util.Optional;
 
 /** Where the first town is ({@link TownAhead}), or nothing in a world without one; and whether this player has been there. */
 public record TownAheadPayload(Optional<Place> town, boolean arrived) implements CustomPacketPayload {
-    /** Its bell, the lamp on the lab's dome, the middle of the boards round the map table there, and whether what is under them is still hidden. */
-    public record Place(BlockPos bell, BlockPos lamp, BlockPos boards, boolean hidden) {
+    /**
+     * Its bell, the lamp on the lab's dome, the middle of the boards round the map table there, whether what is under them is
+     * still hidden, and its street lamps ({@link #MOST_LIGHTS} at most), which are seen from farther off than it is.
+     */
+    public record Place(BlockPos bell, BlockPos lamp, BlockPos boards, boolean hidden, List<BlockPos> lights) {
+        public static final int MOST_LIGHTS = 64;
         static final StreamCodec<RegistryFriendlyByteBuf, Place> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Place::bell,
-                BlockPos.STREAM_CODEC, Place::lamp, BlockPos.STREAM_CODEC, Place::boards, ByteBufCodecs.BOOL, Place::hidden, Place::new);
+                BlockPos.STREAM_CODEC, Place::lamp, BlockPos.STREAM_CODEC, Place::boards, ByteBufCodecs.BOOL, Place::hidden,
+                BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list(MOST_LIGHTS)), Place::lights, Place::new);
     }
     public static final TownAheadPayload NOWHERE = new TownAheadPayload(Optional.empty(), false);
     public static final Type<TownAheadPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "town_ahead"));

@@ -371,7 +371,8 @@ Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `
 - **Chosen, not built.** A search on another thread asks the generator alone for places it would have tried a town anyway,
   and keeps the first whose plan is `complete()`. `FirstTown.pinned` hands that plan to `TownStructure` when the world comes
   to that chunk, so the town generates like any other. It runs while the players are in space (`LandingAhead`) and holds
-  up the first fall 20 seconds at most (`await`); if it finds nothing everyone lands by the old rule.
+  up the first fall 20 seconds at most (`await`), then hands over the best it has (a town with no field for the barn); if it
+  has found nothing everyone lands by the old rule.
 - **Older worlds have none, on purpose.** `FirstTown.wanted` is false once anyone has landed or Guynorman has a home:
   nobody's known town changes, landings go by the old rule, he lives where he did (or in the first observatory anyone
   comes near), and `plan`, `bell`, `sealed` are null and `marked` empty. **Every later step of the chapter must ask
@@ -392,13 +393,20 @@ Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `
 - **Behind the kitchen wall is sky:** the plan puts no lot there, and `Kept.yard` fells the trees 40 blocks out, once.
 - **The barn is separate** (`Barn.spot` returning null leaves it out): the user hadn't confirmed it. It is put up by its
   own step on finished land, on the first side past the last lamp that is dry, gentle and in sight of the dome; it never
-  flattens a hill, so a few worlds have none, and whatever is filmed there must do without it (`FirstTown.barn` null).
+  flattens a hill, so a world can have none (24 of 24 tried had one), and whatever is filmed there must do without it
+  (`FirstTown.barn` null). Trees between its door and the dome are felled for 110 blocks (`Spot.toward`).
 - **The way out can be run without a jump:** the road's last row is a half step, and `Barn.way` goes on from the lamp, 18
-  blocks straight and then for the barn (`Spot.bend`), felled, banked where the land drops, a slab wherever it climbs. Where
-  there is no barn it ends at the lamp.
+  blocks straight and then for the barn (`Spot.bend`), felled, cleared of pumpkins and boulders (`LYING`: they count as
+  ground to a heightmap, so a patch of them became a ring of steps), lone humps cut, banked where the land drops, a slab
+  wherever it climbs. Where there is no barn it ends at the lamp.
 - **Nothing crashes on it:** `FirstTown.near` keeps old builds (`BuildFalls`) off the town, the barn and the way between.
 - **A lighthouse is seen past the edge of the drawn world** by drawing it nearer and as much smaller
-  (`LampArt`, as `NoonArt` does), and wider the farther off it is, or it would be thinner than a dot.
+  (`LampArt`, as `NoonArt` does), and wider the farther off it is, or it would be thinner than a dot. The street lamps are
+  too (`TownGround.lamps`, sent in `TownAheadPayload`), each fading in where its own lantern is lost to sight: at the usual
+  view distance the town itself is not drawn from the barn.
+- **A soft light can't lie on a floor.** `Radiance`'s shapes fade out over half a block in front of whatever is behind them, so
+  threads a finger over the boards were never seen. Lay light with `Radiance.lamp`, and draw what must hug a surface plain
+  (`Canvas.ribbon` in the glow pass): `LampArt.boards`.
 
 ### Named markers for later steps
 
