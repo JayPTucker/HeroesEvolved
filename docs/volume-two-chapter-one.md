@@ -268,10 +268,10 @@ either. He sells you things for less. Then you say goodbye, walk on, and Redshif
 >
 > "Look at you. You haven't changed. You haven't changed *at all.* ...It's Peter. I know. I got old."
 >
-> "And now you're wondering if it's really me. Good. So you should. ...You found me on my knees in the road, and I told you to leave me there, and you
-> had a *vote.*"
+> "And now you're wondering if it's really me. Good. So you should. ...You found me on my knees in the road, and I told you to leave me there. And you
+> didn't *listen.*"
 
-Sylar had already gone by then, so only Peter could know that.
+Sylar had already gone by then, so only Peter could know that. (There was a vote here once. Peter is always saved now: the user, December 23, 2026.)
 
 **Claire:**
 
@@ -359,7 +359,7 @@ silver watch, and a canvas shop apron with a pencil in the pocket.
 - **He keeps your secret as well.** Guynorman finds that out in Chapter Two with all the rest.
 - **He doesn't fight,** and nothing can hurt him. He never has his powers back in this chapter.
 - **Claire** isn't in Chapter One. Her name over the door is the promise that she's coming.
-- **If your group let Peter die on the way back,** he never went into the hole, so he isn't here. The same shop is an ordinary general store with
+- **If this world never had a Peter,** he never went into the hole, so he isn't here. (Only a world whose End was won before the way back existed, and whose players crossed without doing it: saving him is no longer a choice.) The same shop is an ordinary general store with
   somebody else in it, and Lily walks you past it to the building site. It's Lily who sends you off: *"Go! I'll say it was the wind. There's an old barn
   in the wheat, nobody uses it. Go on!"*
 
@@ -951,7 +951,7 @@ new. Until then, test worlds are fine.
 | --- | --- |
 | **Fewer than four,** or nobody with Space-Time | The End's portal won't open, so Volume Two can't begin yet ([It takes four](#it-takes-four)) |
 | **Four or more** | The story moves for everyone who crossed, together. People who joined them later come along |
-| **Peter died on the way back** | He isn't in the town. Nothing in the story waits for him: the Journal leaves out his steps, Lily sends you to the barn, she bought her compass at the post office, and at the end there's only the note on the door |
+| **This world never had a Peter** (its End was won before the way back existed, and nobody did it before crossing) | He isn't in the town. Nothing in the story waits for him: the Journal leaves out his steps, Lily sends you to the barn, she bought her compass at the post office, and at the end there's only the note on the door |
 | **One of the four stops playing** | You take them off the list in the admin menu and give their power to someone else (decided). The story carries on with fewer than four: the rule is only for getting in |
 | **A second team on the same server** | There is one Lily and one Guynorman in a world. A team that comes after it has happened finds the lab wrecked, hears it from the town, and starts with Chapter Two |
 | **Joined later, no power** | Same story. Their power comes from the Eclipse, the first of which is in the first few days. The Endborn leave them alone until then |

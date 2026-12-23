@@ -163,6 +163,11 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   progress completes six objectives at login sees one toast, not six.
 - **The tracker stays out of the way:** no screen, no F1/F3, not in a great fight (`ClientBossLives.fighting`).
   `tracked` is `""` (follow the next open one), `"-"` (hidden) or an id, which falls back to following when done.
+- **An objective belongs to a world.** `Objectives.listed(player, o)` is the one question for showing, tracking or counting it; Volume
+  Two's come from the story's own record ([reborn.md](reborn.md)). The list's length differs from player to player, so never print
+  `ALL.size()` to one.
+- **A tip for someone without a power** goes in `GuidanceData.Hint.HERE`: every other tip waits for a power, and whoever has just
+  crossed has none.
 - **`JournalScreen.openAt` counts from the Objectives**, which became chapter 0; previews that open a chapter by
   number moved by one.
 

@@ -59,6 +59,31 @@ too, that's where they'll go. Somebody there might know a way home."* The direct
 players land a kilometre or two from the others as before, and Guynorman stays where he lived, or lives in the first town
 with an observatory that anyone comes to.
 
+## What to do next
+
+You are never sent back to the old world's story. From the moment you get up, three things tell you where you are up to:
+
+- **The Journal** (**J**). Its first chapter is now **Reborn**, "Volume Two, Chapter One". It says one thing: what to do next. Under
+  that is who fell with you, and who of them isn't in the town yet. If you joined after the others, it
+  also says what you missed.
+- **The tracker** at the side of the screen has the same thing in a few words, with the way there and how far.
+- **Objectives.** Volume Two has its own, and each is listed when the story gets near it, so the list never tells you what is
+  coming. What you did in the old world stays done, and anything you can only do there is no longer asked for.
+
+It is **one story for the whole world**, and it moves for everyone who fell together: whoever crossed within two hours of the first
+of you, and whoever helped open the End's portal. Someone who joins later comes along, but nobody waits for them. If one of you
+stops playing, an admin can take them off the list ([the admin console](admin-menu.md)).
+
+**What the story teaches waits for you.** Its Mastery is kept until your new power wakes, and then it is all yours at once.
+
+**This chapter is being built.** So far it goes as far as the town: after that the Journal tells you what there is to do there.
+
+### The tall ones
+
+Everybody in the towns has heard of them, and nobody has seen one and come back to say so. Ask, and each person tells you something
+different. Some of it is useful. **They fold:** they stand there, and then they stand beside you. **Water stops it.** While they are wet they can't
+step away, and it hurts them, so throw a bucket, stand in a stream, or wait for rain.
+
 ## Living there
 
 - **There's no way back.** Nether and End portals here lead to the new world's own Nether and End; nothing leads to the
@@ -161,7 +186,8 @@ Use anyone in a town and they talk to you, in the same dialogue box as Peter and
 | You ask | They tell you |
 | --- | --- |
 | Do you know anything about an old city that exploded? | Nothing. Nobody in this world has heard of it |
-| Have you seen anything weird happening around here? | What they've noticed: lights in the sky, rock that falls upward |
+| Have you seen anything weird happening around here? | What they've noticed: lights in the sky, rock that falls upward. Once [the readings](meridian.md#the-countdown) are out, they talk of nothing else |
+| What do you know about the tall ones? | What they've heard, and who went looking. Where the story hasn't told you of them yet, nobody brings it up |
 | Do you know where I can go to buy stuff? | Every kind of shop in town. Pick one, and they say which way it is, how far, and whom to ask for. They also know when the next market day is |
 | Two more things, different for each person and each day | Their work, the town, its mayor, the news from the radio, the nights, the weather |
 
@@ -233,85 +259,6 @@ The old world keeps all of them for whoever stays there, and an admin can switch
 **Helixite** is in the ground here as in the old world: deep, from Y -64 to 0, about three ore to a chunk. It takes an
 iron pickaxe or better. With no falling stars there are no meteorites to dig up. **Eclipsed Helixite** is made
 under [this world's own Eclipse](#the-eclipse-here).
-
-## Towns
-
-The new world's people live in small towns, on average about a kilometre and a half apart: a main street of shops with
-lamps, trees and parked cars, a street or two of houses off it, and the town hall behind its green. The streets climb
-with the land and end where it drops away or meets water, so no two towns have the same outline.
-
-- **The town hall** has the notice board an ordinary village keeps by its bell: free-standing in the lobby, facing the
-  doors. What the town needs is on the front, what it will build next on the back, and the chest for it stands at its
-  foot. The bell hangs in the green out front.
-- **Shops:** a grocer, a bookshop, a hardware store, a pharmacy, a butcher, a tailor and a post office are shuffled along
-  main street with the hotel and the police station. Past the crossings come whichever fit of a diner, a garage, a
-  church, a garden and flats.
-- **One landmark** closes a side street: an observatory, a radio telescope or a water tower.
-- **Every building is real inside:** rooms, furniture, and stairs to every floor, with a little to find in some.
-- **Empty lots.** Some lots along the side streets are bare grass. The town builds its new homes on those first, facing
-  the street.
-- **New streets.** When the lots run out, the town lays a **lane** off a street it has, eight blocks at a time, with its
-  own lamps, a name on the corner and fresh lots along both sides. It goes round what stands there, never through it, and
-  never through anything you built. Only a town with no open land left for a lane builds on loose ground outside.
-- **Welcome signs** stand at both ends of main street, with the town's name and how many live there.
-
-### Talking to people
-
-Use anyone in a town and they talk to you, in the same dialogue box as Peter and Claire. Ask what you like:
-
-| You ask | They tell you |
-| --- | --- |
-| Do you know anything about an old city that exploded? | Nothing. Nobody in this world has heard of it |
-| Have you seen anything weird happening around here? | What they've noticed: lights in the sky, rock that falls upward. Once [the readings](meridian.md#the-countdown) are out, they talk of nothing else |
-| Do you know where I can go to buy stuff? | Every kind of shop in town. Pick one, and they say which way it is, how far, and whom to ask for. They also know when the next market day is |
-| Two more things, different for each person and each day | Their work, the town, its mayor, the news from the radio, the nights, the weather |
-
-What someone says is theirs for the day. Children, shopkeepers and police have answers of their own. Someone running for
-their life only shouts, and someone you've hurt won't talk to you.
-
-This comes before a villager's trading screen, and before Minecraft Comes Alive's menu. Both are still there: pick
-**Would you trade with me?** (or **Can we talk about something else?** for one of MCA's people), or **crouch** and use
-them to skip the talk.
-
-### Shops
-
-Every shop has a **keeper** who stands behind the counter from early morning until dusk. Use them and pick **What have
-you got today?** Each has six things to sell and buys three, all for emeralds, and both change every morning.
-
-| Shop | Sells | Buys, for example |
-| --- | --- | --- |
-| Grocery | Food | Wheat, carrots, potatoes |
-| Bookshop | Books, enchanted books, name tags, clocks | Paper, books, leather |
-| Hardware store | Iron tools, glass, lanterns, 9mm ammunition | Coal, gunpowder, copper |
-| Pharmacy | Potions, golden apples | Bottles, spider eyes, kelp |
-| Butcher's | Cooked meat | Raw meat |
-| Tailor's | Leather clothes, wool, paintings | Wool, string, leather |
-| Post office | Radios, maps, compasses, saddles | Paper, feathers, ink |
-| Hotel | Beds, candles, cake | Wool, feathers, eggs |
-| Diner | Hot meals | Eggs, potatoes, cod |
-| Garage | Minecarts, rails, redstone parts | Iron, copper, coal |
-
-Prices follow how the town is doing, and a **friend of the town** pays 15% less, as at a market. If a keeper dies or
-leaves, one of the townspeople without a trade takes the shop on the next day.
-
-### Police
-
-Two officers work from the police station: one keeps the desk by day, the other walks the streets, and at night both are
-out. Each has a **pistol in a holster on their hip**, and it stays there until it's needed.
-
-- **Monsters** near them are shot. They hold their fire while a townsperson or a player is in the way, and their bullets
-  never hurt the town's people.
-- **Hurt one of the town's people** where they can see it, and they draw and warn you. Do it again and they **tase** you.
-  Keep on after that and they shoot. Get away, or stop, and the chase ends after 20 seconds; after five minutes it's
-  forgotten. Dying settles it at once.
-- An officer who dies is replaced the next day, and the radio says so.
-
-A town begins with about thirty-five people and is a village in every other way: it grows, holds markets, takes people
-in, chooses a mayor, calls for help on the radio and remembers what you did ([Villages that grow](village-growth.md)).
-Starfall and the Company stay in the old world, so its radio never talks of them.
-
-`/locate structure heroesevolved:town` finds the nearest. The config file below can leave towns out like any other
-structure (`excludedStructures`: `"heroesevolved:towns"`).
 
 ## The Bureau of Meridian Survey
 

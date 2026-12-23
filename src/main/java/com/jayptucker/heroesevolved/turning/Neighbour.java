@@ -72,6 +72,9 @@ public final class Neighbour {
 
     private Neighbour() {}
 
+    /** Whether {@code id} has spoken to him. */
+    public static boolean met(MinecraftServer server, java.util.UUID id) { return TurningData.get(server).met.contains(id); }
+
     public static @Nullable StoryActorEntity guynorman() { return guy != null && guy.isAlive() ? guy : null; }
     public static @Nullable StoryActorEntity theresa() { return theresa != null && theresa.isAlive() ? theresa : null; }
 

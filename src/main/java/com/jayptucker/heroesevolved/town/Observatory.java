@@ -25,7 +25,7 @@ public final class Observatory {
 
     private Observatory() {}
 
-    static @Nullable Dome in(@Nullable TownPlan plan) {
+    public static @Nullable Dome in(@Nullable TownPlan plan) {
         if (plan != null) for (TownPlan.Lot lot : plan.lots())
             if (lot.design() != null && (lot.design() == TownPlan.LAB || lot.design().id().equals(ID))) return new Dome(plan.origin(lot), plan.turn(lot));
         return null;

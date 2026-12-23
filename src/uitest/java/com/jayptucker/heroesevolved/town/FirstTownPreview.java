@@ -42,7 +42,9 @@ import java.util.function.Function;
  * A real crossing into a real new world: the clouds, the gap and the town in it, the fall, what they are told as they get
  * up and the tracker; then the first town itself: from the air, its streets and its way out, the lab room by room, the
  * rooms under it (opened for the photographs, and shut again), the kitchen wall broken and patched, Peter's shop, the
- * barn, and the lamp by night from near and far. {@code -Ponly=fall,town,lab,below,store,barn,night} takes only those;
+ * barn, and the lamp by night from near and far. {@code -Ponly=fall,town,lab,below,store,barn,night} takes only those, and
+ * {@code -Ponly=story} (never by itself) what tells a player where the story is: the tracker in the wild and in the town,
+ * the Journal's page of it and its objectives, and the console's row;
  * {@code -Pseed=...} makes another world; {@code -Pdistance=N} sees N chunks. Run:
  * {@code ./gradlew runClient --init-script tools/first-town-preview.init.gradle}; photographs in
  * {@code build/first-town-preview/screenshots/}.
@@ -118,6 +120,7 @@ public final class FirstTownPreview {
             return true;
         });
         time(3000);
+        if (wants("story")) story();
         if (wants("town")) {
             shot("b-town-1-air", 260, w -> town(w, 70, 70, 60), w -> town(w, 0, 0, -6));
             shot("b-town-2-above", 60, w -> town(w, 1, 150, 0), w -> town(w, 0, 0, 0));
@@ -206,6 +209,70 @@ public final class FirstTownPreview {
             shot("g-night-9-from-1300", 260, w -> afar(w, 1300, .7, 26), w -> lamp(w));
             if (wants("barn")) shot("g-night-a-barn", 160, w -> barn(w, 7.5, 2.4, 1), w -> lamp(w));
         }
+    }
+
+    /** Somebody who has just crossed: what they are told, by everything that tells them. */
+    private static void story() {
+        step(p -> {
+            PreviewQuiet.report("FIRST_TOWN " + NewWorldAdmin.crossNow(p));
+            p.getServer().getCommands().performPrefixedCommand(p.getServer().createCommandSourceStack(), "heroesevolved newworld land");
+            return true;
+        });
+        SCRIPT.add((Step) (mc, p) -> !Landfall.falling(p) && p.level() == NewWorld.world(p.getServer()));
+        step(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            com.jayptucker.heroesevolved.journal.Objectives.reset(p);
+            p.connection.teleport(p.getX(), p.getY(), p.getZ(), 90, -8);
+            Minecraft.getInstance().execute(() -> { Minecraft.getInstance().options.hideGui = false; Minecraft.getInstance().options.guiScale().set(3); Minecraft.getInstance().resizeDisplay(); });
+            return true;
+        });
+        SCRIPT.add(260);
+        step(p -> {
+            String lead = com.jayptucker.heroesevolved.story.StoryLead.next(p);
+            PreviewQuiet.check("STORY_LEAD", lead.contains("white dome"), lead);
+            PreviewQuiet.check("STORY_TRACK", com.jayptucker.heroesevolved.reborn.Reborn.track(p).to().isPresent(), String.valueOf(com.jayptucker.heroesevolved.reborn.Reborn.track(p)));
+            return true;
+        });
+        SCRIPT.add(new Shot("h-story-1-in-the-wild"));
+        page(0, "h-story-2-objectives");
+        page(1, "h-story-3-reborn");
+        // Into the town by its street, as anybody comes in.
+        step(p -> {
+            Vec3 at = start(NewWorld.world(p.getServer()));
+            NewWorld.moving(p, () -> p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0));
+            com.jayptucker.heroesevolved.guidance.GuidanceService.apply(p, 1, 0);
+            return true;
+        });
+        SCRIPT.add(300);
+        SCRIPT.add(new Shot("h-story-4-in-the-town"));
+        page(0, "h-story-5-objectives-in-the-town");
+        page(1, "h-story-6-reborn-in-the-town");
+        step(p -> {
+            Minecraft.getInstance().execute(() -> com.jayptucker.heroesevolved.gui.screen.AdminScreen.showStory(com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW));
+            com.jayptucker.heroesevolved.admin.AdminService.open(p);
+            return true;
+        });
+        SCRIPT.add(40);
+        SCRIPT.add(new Shot("h-story-7-console"));
+        step(p -> {
+            p.setGameMode(GameType.SPECTATOR);
+            Minecraft.getInstance().execute(() -> { Minecraft.getInstance().setScreen(null); Minecraft.getInstance().options.hideGui = true; });
+            return true;
+        });
+    }
+    /** The Journal, open on {@code chapter}. */
+    private static void page(int chapter, String name) {
+        step(p -> {
+            Minecraft.getInstance().execute(() -> {
+                com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(chapter);
+                com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null);
+            });
+            return true;
+        });
+        SCRIPT.add(25);
+        SCRIPT.add(new Shot(name));
+        step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(null)); return true; });
+        SCRIPT.add(5);
     }
 
     private static Vec3 below(ServerLevel w, double x, double y, double z) {

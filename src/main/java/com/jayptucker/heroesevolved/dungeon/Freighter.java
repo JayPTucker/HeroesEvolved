@@ -380,6 +380,7 @@ public final class Freighter extends Dungeon {
             p.sendSystemMessage(Component.translatable(compass != null ? "dungeon.heroesevolved.navigator.beaten" : "dungeon.heroesevolved.navigator.beaten_again").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             MasteryService.awardWorldEvent(p, 160);
             BossRematch.won(p, BossRematch.Boss.NAVIGATOR);
+            com.jayptucker.heroesevolved.reborn.Reborn.credit(p, com.jayptucker.heroesevolved.reborn.Deed.NAVIGATOR);
         }
         Dungeons.sync(level.getServer());
     }

@@ -91,6 +91,8 @@ public final class PortalPact extends SavedData {
     void opened(Map<UUID, String> givers) { openers.putAll(givers); setDirty(); }
     public boolean opened(UUID id) { return openers.containsKey(id); }
     public Collection<String> names() { return openers.values(); }
+    /** Everyone who opened it, by name. */
+    public Map<UUID, String> openers() { return java.util.Collections.unmodifiableMap(openers); }
     /** An admin let them out of the hole: it doesn't come for them again. */
     public void forget(UUID id) { if (openers.remove(id) != null) setDirty(); }
 

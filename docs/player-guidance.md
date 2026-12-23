@@ -55,7 +55,8 @@ the Journal's Objectives and pages, item tooltips and JEI's information pages (E
 
 **In the new world** the Journal says it for whoever has no power there: what they are waiting for, and when that world's sun
 next goes dark ([the-new-world.md](the-new-world.md#a-new-power)). Someone with a power asleep in them is told nothing:
-finding out is the point. A Formula used there on anyone says it does nothing, and keeps its dose; its tooltip says so
+finding out is the point. Three tips come up once each, power or no power: on your feet after the fall, on your first visit to a town
+(how to ask the way, trade and stay out of trouble), and with one of the tall ones in sight (water). A Formula used there on anyone says it does nothing, and keeps its dose; its tooltip says so
 in place of its odds, and a gifted healer's blood is refused with the reason.
 
 ## The Gifts
@@ -80,7 +81,7 @@ Turning past the last Field Notes chapter runs into the first gift.
 
 ## Objectives
 
-Your **Journal** (**J**) opens on its **Objectives**: twenty things worth doing, in four parts, each with a reward.
+Your **Journal** (**J**) opens on its **Objectives**: things worth doing, in parts, each with a reward.
 
 | Part | Objectives |
 | --- | --- |
@@ -88,6 +89,7 @@ Your **Journal** (**J**) opens on its **Objectives**: twenty things worth doing,
 | Your Gift | Something Inside (your gift wakes), A Way to Fight (choose a class), Practice (spend a skill point), Power Levels 5, 10, 15 and 20, Unleashed (cast your Super) |
 | Other People | Not Alone (join a team), Better Together (land a power combo), Answering the Call (help a village through an emergency) |
 | Great Fights | The Watchmaker, Containment (the Wither), The Living Seal, One More Future |
+| Volume Two: Reborn | Only for whoever crossed into [the new world](the-new-world.md#what-to-do-next), first on their page, and each listed when the story gets near it |
 
 - When one is done, a **toast** says so and names your Journal key. The reward waits until you claim it: press
   **Claim** on the Objectives page. Items go into your inventory (or at your feet if it is full), then the experience.
@@ -95,6 +97,9 @@ Your **Journal** (**J**) opens on its **Objectives**: twenty things worth doing,
   are waiting. It follows the next open objective unless you press **Track** on another (press it again to go back);
   **Tracker: on/off** at the top of the page hides it. It hides itself while a menu is open, in a great fight, and with
   F1 or F3.
+- Objectives belong to a world. Once you have crossed, those that can only be done in the old world (its story, its great
+  fights, its villages, and the power you left there) are no longer listed or tracked unless you had done them. The rest, such
+  as a class, levels, a team and combos, are yours in both.
 - The **Journal** tab in the hero menu shows a gold badge with the number of rewards waiting.
 - Done stays done: losing your power (the Asylum's return, the Shanti strain) never takes an objective back, and
   dying keeps them.
@@ -103,7 +108,7 @@ Your **Journal** (**J**) opens on its **Objectives**: twenty things worth doing,
 
 With FTB Quests installed, the server writes a **Heroes Evolved** chapter into
 `config/ftbquests/quests/chapters/heroes_evolved.snbt` when it starts (only if the file isn't there, so a pack's edited
-copy is kept). It has a quest for each objective, in the same four rows, each completed when the Journal's objective is.
+copy is kept). It has a quest for each objective, in the same rows, each completed when the Journal's objective is. Volume Two's quests can't be seen until they are done, because the book is the same for everyone.
 A quest's reward is the Journal's own reward: claim it in either place and it is paid once. Turn this off with
 `compat.ftbQuestsChapter = false` in the mod's config; delete the file to have it written fresh.
 

@@ -74,12 +74,14 @@ public final class AdminEvents {
             || CUTSCENES.equals(id) || EVENTS_OLD.equals(id) || EVENTS_NEW.equals(id); }
 
     /** Whether {@code id} is a row of upkeep tools (nothing runs, so nothing to cancel). */
-    public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id) || NEW_POWERS.equals(id); }
+    public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id) || NEW_POWERS.equals(id)
+            || com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id); }
 
     /** How a tool row's state reads in the console. */
     public static String toolState(String id, boolean active) {
         if (DISCORD.equals(id)) return active ? "CONNECTED" : "NOT CONNECTED";
         if (NEW_POWERS.equals(id)) return active ? "SOME STILL ASLEEP" : "NONE ASLEEP";
+        if (com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id)) return active ? "RUNNING" : "NOT RUNNING";
         return active ? "FOUND" : "ALL CLEAR";
     }
 
@@ -367,6 +369,13 @@ public final class AdminEvents {
                         + " Everyone lands round it. The rooms under the lab can't be seen, dug into or entered until they are opened;"
                         + " the kitchen wall has a broken and a patched state for the story.",
                 false, com.jayptucker.heroesevolved.town.FirstTownAdmin.chosen(server), com.jayptucker.heroesevolved.town.FirstTownAdmin.STARTS));
+        // Volume Two, Chapter One (2.0: reborn/Reborn).
+        out.add(entry(com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW, "Volume Two: Reborn (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+                        + " for the buttons about a player / the rest: the whole world's one story",
+                com.jayptucker.heroesevolved.reborn.RebornAdmin.status(server)
+                        + " Someone who has stopped playing can be taken off the list even while they are away: /heroesevolved reborn without <name>."
+                        + " /heroesevolved reborn beat <beat> goes straight to any beat.",
+                com.jayptucker.heroesevolved.reborn.RebornAdmin.on(server), com.jayptucker.heroesevolved.reborn.RebornAdmin.can(server), com.jayptucker.heroesevolved.reborn.RebornAdmin.STARTS));
         // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
         out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Go, Build and the Endborn / the rest: the whole world / cancel: send everyone inside out to the door",
@@ -604,7 +613,7 @@ public final class AdminEvents {
             }
             case "objectives" -> switch (variant) {
                 case 0 -> {
-                    var next = com.jayptucker.heroesevolved.journal.Objectives.next(com.jayptucker.heroesevolved.journal.Objectives.progress(target));
+                    var next = com.jayptucker.heroesevolved.journal.Objectives.next(target);
                     yield next == null ? target.getName().getString() + " has done every objective."
                             : com.jayptucker.heroesevolved.journal.ObjectiveCommands.complete(target, next.id());
                 }
@@ -782,6 +791,7 @@ public final class AdminEvents {
                 default -> com.jayptucker.heroesevolved.newpower.Sleepers.forget(target);
             };
             case com.jayptucker.heroesevolved.town.FirstTownAdmin.ROW -> com.jayptucker.heroesevolved.town.FirstTownAdmin.start(server, target, variant);
+            case com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW -> com.jayptucker.heroesevolved.reborn.RebornAdmin.start(server, target, variant);
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
             case "shade" -> com.jayptucker.heroesevolved.shade.ShadeAdmin.act(target, variant);
             case "garden" -> target == null ? "Select an online player." : com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.start(target, variant);
@@ -878,6 +888,7 @@ public final class AdminEvents {
             case "wither" -> {com.jayptucker.heroesevolved.wither.WitherArena.reset(server,false);yield "Cancelled the Wither attempt and source breach; fighters return home and keep their belongings.";}
             case "eclipse" -> EclipseService.end(server) ? "Cancelled the Eclipse." : "No Eclipse is active.";
             case com.jayptucker.heroesevolved.events.WorldEventSettings.NEW_ECLIPSE -> EclipseService.end(server, EclipseSky.NEW) ? "Cancelled the new world's Eclipse." : "No Eclipse is over the new world.";
+            case com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW -> "Nothing to cancel: switch the story off, or put it back to its start.";
             case NEW_POWERS -> "Nothing to cancel: use Forget to begin again for one player.";
             case "eclipse_armour" -> target != null ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.drain(target)
                     : "Select an online player to drain their Eclipse armour.";

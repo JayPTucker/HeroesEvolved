@@ -21,7 +21,10 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
 
-/** One player's story progress, sent when they open the journal. */
+/**
+ * One player's story progress, sent when they open the journal. {@code crossed}: they are in Volume Two, and the story's page
+ * is its page; {@code sofar} what they missed of it by joining late, {@code roll} who fell together and who is here ({@code reborn/Reborn}).
+ */
 public record StoryJournalPayload(
         String lead,
         List<String> records,
@@ -36,7 +39,10 @@ public record StoryJournalPayload(
         List<String> sylarList,
         Phase signalPhase,
         BlockPos signalLocation,
-        int signalRescued
+        int signalRescued,
+        boolean crossed,
+        String sofar,
+        List<String> roll
 ) implements CustomPacketPayload {
     public static final Type<StoryJournalPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "story_journal"));
@@ -61,11 +67,15 @@ public record StoryJournalPayload(
                 buffer.writeBoolean(payload.signalLocation != null);
                 if (payload.signalLocation != null) buffer.writeBlockPos(payload.signalLocation);
                 buffer.writeVarInt(payload.signalRescued);
+                buffer.writeBoolean(payload.crossed);
+                buffer.writeUtf(payload.sofar, 1024);
+                STRINGS.encode(buffer, payload.roll);
             }, buffer -> new StoryJournalPayload(buffer.readUtf(512), STRINGS.decode(buffer),
                     buffer.readVarInt(), STRINGS.decode(buffer), buffer.readVarInt(),
                     buffer.readBoolean(), buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readVarInt(), STRINGS.decode(buffer), STRINGS.decode(buffer), buffer.readEnum(Phase.class),
-                    buffer.readBoolean() ? buffer.readBlockPos() : null, buffer.readVarInt()));
+                    buffer.readBoolean() ? buffer.readBlockPos() : null, buffer.readVarInt(),
+                    buffer.readBoolean(), buffer.readUtf(1024), STRINGS.decode(buffer)));
 
     /** Gathers everything the journal shows for this player. */
     public static StoryJournalPayload of(ServerPlayer player) {
@@ -89,7 +99,10 @@ public record StoryJournalPayload(
                 com.jayptucker.heroesevolved.story.sylar.SylarStory.journal(player.getServer(), player),
                 LastSignalService.phase(player),
                 LastSignalService.location(player),
-                LastSignalService.rescued(player)
+                LastSignalService.rescued(player),
+                com.jayptucker.heroesevolved.newworld.NewWorld.crossed(player),
+                com.jayptucker.heroesevolved.reborn.Reborn.sofar(player),
+                com.jayptucker.heroesevolved.newworld.NewWorld.crossed(player) ? com.jayptucker.heroesevolved.reborn.Reborn.roll(player.getServer()) : List.of()
         );
     }
 

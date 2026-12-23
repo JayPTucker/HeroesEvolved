@@ -35,6 +35,7 @@ import java.util.Map;
  *     loads its file on the same event at normal priority), only if the file is missing, so a pack's edited copy is
  *     kept. Config {@code compat.ftbQuestsChapter} turns it off.</li>
  * </ul>
+ * Volume Two's quests are invisible until they are done, whoever looks; the Journal lists each when the story gets near it.
  * Titles and text are written in English from our own lang file (inline titles, which FTB Quests moves into its lang
  * files the first time someone edits the chapter in game).
  */
@@ -96,6 +97,8 @@ public final class FtbQuestsChapter {
             line(out, 3, "disable_toast: true");
             line(out, 3, "icon: " + item(o.icon(), 1));
             line(out, 3, "id: " + quote(id("quest/" + o.id())));
+            // (FTB shows one chapter to everybody: these would tell the story before it happens.)
+            if (part == Objectives.Part.REBORN) line(out, 3, "invisible: true");
             line(out, 3, "rewards: [{");
             line(out, 4, "command: " + quote("/heroesevolved objectives claim {p} " + o.id()));
             line(out, 4, "elevate_perms: true");

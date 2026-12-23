@@ -1,0 +1,134 @@
+package com.jayptucker.heroesevolved.reborn;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.admin.AdminEvents;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.town.FirstTown;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Volume Two, Chapter One for admins (the console's "Volume Two: Reborn" row; {@code /heroesevolved reborn ...}): the beat it
+ * is on, moved on or back or straight to any one; who it waits for, and taking someone who has stopped playing off that
+ * list; and the whole story on or off.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
+public final class RebornAdmin {
+    public static final String ROW = "reborn";
+    public static final String[] STARTS = {"Next beat", "Back a beat", "Back to its start", "Stop waiting for selected", "Wait for selected again",
+            "Stop waiting for whoever is away", "Switch the story off or on"};
+    /** The buttons that are about somebody. */
+    private static final int WITHOUT = 3, WITH = 4;
+
+    private RebornAdmin() {}
+
+    public static String status(MinecraftServer server) {
+        ServerLevel world = NewWorld.world(server);
+        if (world == null) return "This server has no new world.";
+        if (FirstTown.plan(world) == null) return "This world has no first town, so the story can't run in it (a new world gets one as its first players cross).";
+        RebornData d = RebornData.get(server);
+        List<String> waits = new ArrayList<>(), off = new ArrayList<>(), missing = Reborn.missing(server);
+        Reborn.cast(server).values().forEach(name -> waits.add(name + (missing.contains(name) ? " (not in the town)" : "")));
+        everyone(server).forEach((id, name) -> { if (d.without.contains(id)) off.add(name); });
+        return (d.off ? "SWITCHED OFF. " : "") + "Beat " + (d.beat.ordinal() + 1) + " of " + Beat.values().length + ", \"" + d.beat.says + "\" (" + d.beat.id() + ")"
+                + (Beat.BUILT.before(d.beat) ? ", which isn't built yet" : "") + ", for " + String.format(Locale.ROOT, "%.1f", Reborn.days(server)) + " days."
+                + " It waits for " + (waits.isEmpty() ? "nobody" : String.join(", ", waits)) + "." + (off.isEmpty() ? "" : " Taken off the list: " + String.join(", ", off) + ".");
+    }
+    public static boolean on(MinecraftServer server) { return Reborn.on(server); }
+    /** Whether the row's buttons do anything here. */
+    public static boolean can(MinecraftServer server) { ServerLevel world = NewWorld.world(server); return world != null && FirstTown.plan(world) != null; }
+
+    /** Everyone who fell together, those taken off the list too. */
+    private static Map<UUID, String> everyone(MinecraftServer server) {
+        RebornData d = RebornData.get(server);
+        return d.closed ? d.cast : Reborn.together(com.jayptucker.heroesevolved.newworld.NewWorldData.get(server).crossed(), com.jayptucker.heroesevolved.endportal.PortalPact.get(server).openers());
+    }
+
+    /** Button {@code variant} of {@link #STARTS}, for {@code p} where it is about somebody. */
+    public static String start(MinecraftServer server, @Nullable ServerPlayer p, int variant) {
+        if (!can(server)) return status(server);
+        RebornData d = RebornData.get(server);
+        return switch (variant) {
+            case 0 -> to(server, d.beat.step(1));
+            case 1 -> to(server, d.beat.step(-1));
+            case 2 -> {
+                d.restart();
+                Reborn.set(server, Beat.TOWN);
+                yield "The chapter is back at its start. (Nobody is paid twice for what they have done already.)";
+            }
+            case WITHOUT, WITH -> p == null ? "Select a player." : waits(server, p.getUUID(), p.getGameProfile().getName(), variant == WITH);
+            case 5 -> {
+                List<String> names = new ArrayList<>();
+                Reborn.cast(server).forEach((id, name) -> { if (server.getPlayerList().getPlayer(id) == null) { d.without.add(id); names.add(name); } });
+                d.setDirty();
+                yield names.isEmpty() ? "Everyone it waits for is here." : "The story no longer waits for " + Reborn.names(names) + ".";
+            }
+            default -> {
+                d.off = !d.off;
+                d.setDirty();
+                Reborn.set(server, d.beat);
+                yield d.off ? "The story is off: the town stays as it is, and nothing more happens in it." : "The story is on again, from \"" + d.beat.says + "\".";
+            }
+        };
+    }
+
+    /** Straight to {@code beat}, wherever the story is. */
+    static String to(MinecraftServer server, Beat beat) {
+        Reborn.set(server, beat);
+        return "The story is at \"" + beat.says + "\" (" + beat.id() + ")." + (Beat.BUILT.before(beat) ? " That part isn't built yet, so the Journal goes on without it." : "");
+    }
+
+    private static String waits(MinecraftServer server, UUID id, String name, boolean again) {
+        RebornData d = RebornData.get(server);
+        if (!everyone(server).containsKey(id)) return name + " didn't fall with the others, so the story never waits for them.";
+        boolean changed = again ? d.without.remove(id) : d.without.add(id);
+        d.setDirty();
+        return again ? "The story waits for " + name + (changed ? " again." : " already.") : "The story " + (changed ? "no longer waits" : "wasn't waiting") + " for " + name + ". (Their power can go to someone else: New powers waking.)";
+    }
+    /** The same for someone by name, who needn't be here. */
+    private static String waits(MinecraftServer server, String name, boolean again) {
+        for (var e : everyone(server).entrySet()) if (e.getValue().equalsIgnoreCase(name)) return waits(server, e.getKey(), e.getValue(), again);
+        return "Nobody called " + name + " fell with the others.";
+    }
+
+    @SubscribeEvent public static void register(RegisterCommandsEvent event) {
+        var row = Commands.literal(ROW).then(Commands.literal("status").executes(c -> reply(c.getSource(), status(c.getSource().getServer()))))
+                .then(Commands.literal("beat").then(Commands.argument("beat", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Beat.values()).map(Beat::id), b))
+                        .executes(c -> {
+                            String id = StringArgumentType.getString(c, "beat");
+                            MinecraftServer server = c.getSource().getServer();
+                            return reply(c.getSource(), !can(server) ? status(server) : !Beat.byId(id).id().equals(id) ? "No beat called " + id + "." : to(server, Beat.byId(id)));
+                        })));
+        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch"};
+        for (int i = 0; i < words.length; i++) {
+            int variant = i;
+            if (words[i] != null) row.then(Commands.literal(words[i]).executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, ROW, variant))));
+        }
+        for (boolean again : new boolean[] {false, true}) row.then(Commands.literal(again ? "waitfor" : "without").then(Commands.argument("name", StringArgumentType.word())
+                .suggests((c, b) -> SharedSuggestionProvider.suggest(everyone(c.getSource().getServer()).values(), b))
+                .executes(c -> reply(c.getSource(), waits(c.getSource().getServer(), StringArgumentType.getString(c, "name"), again)))));
+        row.then(Commands.literal("lead").executes(c -> reply(c.getSource(), String.valueOf(Reborn.lead(c.getSource().getPlayerOrException()))))
+                .then(Commands.argument("target", EntityArgument.player()).executes(c -> reply(c.getSource(), String.valueOf(Reborn.lead(EntityArgument.getPlayer(c, "target")))))));
+        event.getDispatcher().register(Commands.literal("heroesevolved").requires(source -> source.hasPermission(2)).then(row));
+    }
+    private static int reply(CommandSourceStack source, String text) { source.sendSuccess(() -> Component.literal(text), false); return 1; }
+}
