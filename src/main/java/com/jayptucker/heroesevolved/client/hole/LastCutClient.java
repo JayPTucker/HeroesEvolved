@@ -51,7 +51,7 @@ public final class LastCutClient {
     public static float t(float partial) {
         Minecraft mc = Minecraft.getInstance();
         if (cut == null || mc.level == null) return -1;
-        return mc.level.getGameTime() + (mc.isPaused() ? 0 : partial) - cut.start();
+        return com.jayptucker.heroesevolved.client.FilmClock.since(cut.start(), mc.isPaused() ? 0 : partial);
     }
 
     /** The cut's own clock at {@code t} on the film's: his beats stand still while the others see to the one he threw (LastCutGeometry.cut). */
@@ -224,7 +224,7 @@ public final class LastCutClient {
         }
         Worn w = WORN.get(e.getUUID());
         if (w == null || kept(e, partial) <= 0) return -1;
-        return Math.max(0, e.level().getGameTime() + partial - w.from);
+        return Math.max(0, e.level().getGameTime() - w.from + partial);
     }
 
     /** How long since the burst threw the stabber {@code entity}, as the film has it, or -1 for anyone else or before it. */
@@ -237,7 +237,7 @@ public final class LastCutClient {
     /** How much of them is still to be seen, 1 to 0 as they sink out of sight. */
     static float kept(Entity e, float partial) {
         Worn w = WORN.get(e.getUUID());
-        return w == null || w.gone < 0 ? 1 : Mth.clamp(1 - (e.level().getGameTime() + partial - w.gone) / SINK, 0, 1);
+        return w == null || w.gone < 0 ? 1 : Mth.clamp(1 - (e.level().getGameTime() - w.gone + partial) / SINK, 0, 1);
     }
 
     /** Out of sight while they cross (a Space-Time owner's blink; anyone else's rush is drawn as a streak). */

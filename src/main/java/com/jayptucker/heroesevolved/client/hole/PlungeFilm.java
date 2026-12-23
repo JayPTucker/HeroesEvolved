@@ -165,7 +165,7 @@ public final class PlungeFilm {
     /** Ticks into the part, by the level's own clock (the fall's is this client's: {@link #space}); below 0 before it begins. */
     public static float t(float partial) {
         Minecraft mc = Minecraft.getInstance();
-        return now == null || mc.level == null ? -1 : mc.level.getGameTime() - now.start() + partial;
+        return now == null || mc.level == null ? -1 : com.jayptucker.heroesevolved.client.FilmClock.since(now.start(), partial);
     }
     /** Ticks into the fall through space, or -1. */
     public static float space(float partial) {

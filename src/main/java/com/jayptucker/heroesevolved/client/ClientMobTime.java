@@ -56,7 +56,7 @@ public final class ClientMobTime {
     }
     public static double elapsed(int entity, double began, float partial) {
         Clock c = CLOCKS.get(entity);
-        return c == null ? Minecraft.getInstance().level.getGameTime() + partial - began
+        return c == null ? Minecraft.getInstance().level.getGameTime() - began + partial
                 : c.previous + (c.age - c.previous) * partial - began;
     }
     public static float partial(Mob mob, float fallback) {

@@ -50,7 +50,7 @@ public final class ColdDomeClient {
                 float remaining = storm.expires() - mc.level.getGameTime();
                 float fade = Math.clamp(remaining / 6, 0, 1);
                 ColdDomeGeometry.draw(buffer, DetonationCloudGeometry.worldTransform(storm.center(), camera, 1),
-                        storm.radius(), mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false), fade,
+                        storm.radius(), mc.level.getGameTime() % 24000 + event.getPartialTick().getGameTimeDeltaPartialTick(false), fade,
                         mc.options.particles().get() == ParticleStatus.ALL && camera.distanceToSqr(storm.center()) < 64 * 64);
             }
             BufferUploader.drawWithShader(buffer.buildOrThrow());

@@ -81,7 +81,7 @@ public final class WakeFilm {
     static float clock() {
         Minecraft mc = Minecraft.getInstance();
         float partial = mc.isPaused() ? 0 : mc.getTimer().getGameTimeDeltaPartialTick(false);
-        return Mth.clamp(IntroScene.now(partial) - IntroScene.wakeAt, 0, END - .01F);
+        return Mth.clamp(IntroScene.since(IntroScene.wakeAt, partial), 0, END - .01F);
     }
 
     /** Whether the sword is coming up: his fight's music begins under it. */

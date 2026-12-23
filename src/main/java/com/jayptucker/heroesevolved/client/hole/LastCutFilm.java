@@ -79,8 +79,7 @@ public final class LastCutFilm {
 
     /** Ticks inside the hole, or -1 before it took this client. */
     static float inside(float partial) {
-        Minecraft mc = Minecraft.getInstance();
-        return heldAt < 0 || mc.level == null ? -1 : mc.level.getGameTime() + partial - heldAt;
+        return heldAt < 0 || Minecraft.getInstance().level == null ? -1 : com.jayptucker.heroesevolved.client.FilmClock.since(heldAt, partial);
     }
 
     /** The hole's wind, for as long as this client is out in it: it rises and falls with the dust, and sinks in the slow motion. */
@@ -127,7 +126,7 @@ public final class LastCutFilm {
         if (cut == null || mc.level == null || mc.player == null || !LastCutClient.inEnd()) { stop(); return; }
         float t = LastCutClient.t(0);
         if (t < 0) return;
-        long now = mc.level.getGameTime();
+        long now = com.jayptucker.heroesevolved.client.FilmClock.tick();
         if (HeldClient.held() && heldAt < 0) heldAt = now;
         if (heldAt >= 0) {
             long start = HoleEatClient.start();
@@ -908,7 +907,7 @@ public final class LastCutFilm {
         if (in >= 0) {
             black = Math.max(black, 1 - Mth.clamp(in / 8, 0, 1));
             Minecraft mc = Minecraft.getInstance();
-            if (endAt >= 0 && mc.level != null) black = Math.max(black, Mth.clamp((mc.level.getGameTime() + partial - (endAt - 14)) / 14, 0, 1));
+            if (endAt >= 0 && mc.level != null) black = Math.max(black, Mth.clamp(com.jayptucker.heroesevolved.client.FilmClock.since(endAt - 14, partial) / 14, 0, 1));
         }
         if (black > 0) g.fill(0, 0, w, h, Math.round(255 * black) << 24);
         float white = (t < BLAST ? 0 : Math.max(0, 1 - (t - BLAST) / 5)) * (com.jayptucker.heroesevolved.client.VisualComfort.reduceFlashing() ? .35F : .8F);

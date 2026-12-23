@@ -773,7 +773,7 @@ public final class SpeedArt {
         Vec3 fallback = a.origin(), fallbackDir = a.facing();
         java.util.function.Function<Float, Vec3[]> runnerAt = u -> {
             if (ring == null) return new Vec3[] {fallback, fallbackDir};
-            float age = a.start() + u - ring.start;
+            float age = a.start() - ring.start + u;
             float angle = ring.angle(age);
             return new Vec3[] {ring.runner(age), new Vec3(-sin(angle), 0, cos(angle))};
         };
@@ -956,7 +956,7 @@ public final class SpeedArt {
         float k = smooth(0.25F, 0.85F, w);
         if (k <= 0.01F && b < 0) return;
         Vec3 at = e.getPosition(c.partial), dir = heading(s, e), side = new Vec3(-dir.z, 0, dir.x);
-        float time = now + c.partial;
+        float time = now % 24000 + c.partial;
         if (c.glow()) {
             List<Vec3> path = new ArrayList<>(s.path);
             path.add(at);

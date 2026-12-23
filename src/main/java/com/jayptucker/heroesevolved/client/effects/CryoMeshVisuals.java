@@ -127,7 +127,7 @@ public final class CryoMeshVisuals {
         var pose=event.getPoseStack(); Vec3 camera=event.getCamera().getPosition();
         long tick=world.getGameTime();
         float partial=event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        double now=tick+partial;
+        double now=tick+(double)partial;
         int limit=mc.options.particles().get()==ParticleStatus.MINIMAL?48:180,drawn=0;
         for(Crystal c:CRYSTALS) {
             if(++drawn>limit)break;

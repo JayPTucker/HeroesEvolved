@@ -94,7 +94,7 @@ public final class GirdersFilm {
         return t < ROPE - 1 ? null : spot;
     }
     /** Ticks into it by the level's own clock. */
-    public static float clock(float partial) { return told == null || where == null ? -1 : where.getGameTime() + (Minecraft.getInstance().isPaused() ? 0 : partial) - told.start(); }
+    public static float clock(float partial) { return told == null || where == null ? -1 : com.jayptucker.heroesevolved.client.FilmClock.since(told.start(), Minecraft.getInstance().isPaused() ? 0 : partial); }
 
     /** Ticks into the film on this screen, or -1. */
     public static float t(float partial) { return told == null ? -1 : MomentFilm.t(REEL, partial); }

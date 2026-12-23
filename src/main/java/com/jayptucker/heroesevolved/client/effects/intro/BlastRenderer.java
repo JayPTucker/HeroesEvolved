@@ -17,6 +17,7 @@ import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import com.jayptucker.heroesevolved.client.effects.EffectShaders;
+import com.jayptucker.heroesevolved.client.effects.FastMesh;
 
 /**
  * Ted Sprague's light, the fireball, the mushroom cloud, the wall of dust and the burning sky, drawn
@@ -135,12 +136,16 @@ final class BlastRenderer {
         fogEnd = Math.max(end, start + 1);
     }
 
-    private static final class Light implements CloudMesh.Shade {
-        float t, heat, dust, tint = 1, camX, camY, camZ;
-        final float[] fog = new float[3], glow = new float[3];
-        boolean wall;
+    /**
+     * The light and the air on one frame, the same for all of it. Many threads ask it at once ({@link FastMesh}), so what
+     * belongs to one billow is handed in, and nothing here changes.
+     */
+    private record Light(float t, float camX, float camY, float camZ, float fogR, float fogG, float fogB, float fogStart, float fogEnd, float dusty) {
+        static Light now(float t, Vec3 camera) {
+            return new Light(t, (float) camera.x, (float) camera.y, (float) camera.z, FOG[0], FOG[1], FOG[2], BlastRenderer.fogStart, BlastRenderer.fogEnd, BlastRenderer.dusty);
+        }
 
-        @Override public void color(float nx, float ny, float nz, float bump, float wx, float wy, float wz, float[] rgb) {
+        void color(boolean wall, float heat, float dust, float tint, float nx, float ny, float nz, float bump, float wx, float wy, float wz, float[] rgb) {
             float dx = wx - camX, dy = wy - camY, dz = wz - camZ;
             float distance = Mth.sqrt(dx * dx + dy * dy + dz * dz);
             float mottle = 1;
@@ -155,21 +160,22 @@ final class BlastRenderer {
             float under = Math.max(0, -ny) * 0.8F + 0.08F;
             float fire = (float) Math.exp(-t / 90) * under * (wall ? 0.28F : 1);
             float h = Mth.clamp(heat * (0.7F + 0.55F * Math.max(0, -ny) + bump * 0.9F), 0, 1);
-            heat(h, glow);
+            heat(h, rgb);
             float r = ar * lr + fire * 0.95F, g = ag * lg + fire * 0.42F, b = ab * lb + fire * 0.12F;
-            r = r * (1 - h * 0.85F) + glow[0] * h * 1.3F;
-            g = g * (1 - h * 0.85F) + glow[1] * h * 1.3F;
-            b = b * (1 - h * 0.85F) + glow[2] * h * 1.3F;
+            r = r * (1 - h * 0.85F) + rgb[0] * h * 1.3F;
+            g = g * (1 - h * 0.85F) + rgb[1] * h * 1.3F;
+            b = b * (1 - h * 0.85F) + rgb[2] * h * 1.3F;
             if (t < 6) { float k = 1 - t / 6; r = Mth.lerp(k, r, 1); g = Mth.lerp(k, g, 0.97F); b = Mth.lerp(k, b, 0.9F); }
             // Far things fade as the city does; near ones too, once the air is full of dust.
             float haze = Math.max(Mth.clamp((distance - 60) / 460, 0, 0.55F), Mth.clamp((distance - fogStart) / (fogEnd - fogStart), 0, 0.97F) * dusty);
-            rgb[0] = Mth.clamp(Mth.lerp(haze, r, fog[0]), 0, 1);
-            rgb[1] = Mth.clamp(Mth.lerp(haze, g, fog[1]), 0, 1);
-            rgb[2] = Mth.clamp(Mth.lerp(haze, b, fog[2]), 0, 1);
+            rgb[0] = Mth.clamp(Mth.lerp(haze, r, fogR), 0, 1);
+            rgb[1] = Mth.clamp(Mth.lerp(haze, g, fogG), 0, 1);
+            rgb[2] = Mth.clamp(Mth.lerp(haze, b, fogB), 0, 1);
         }
     }
 
-    private static final Light LIGHT = new Light();
+    /** The smoke and dust of this frame, worked out by every free core: 15 ms of it for one, in a modpack. */
+    private static final FastMesh MESH = new FastMesh();
     /** What the camera can see this frame; billows outside it are not built at all. */
     private static net.minecraft.client.renderer.culling.Frustum frustum;
 
@@ -181,9 +187,7 @@ final class BlastRenderer {
     static void opaque(Vec3 camera, float t, net.minecraft.client.renderer.culling.Frustum view) {
         frustum = view;
         Matrix4f matrix = new Matrix4f();
-        LIGHT.t = t;
-        LIGHT.camX = (float) camera.x; LIGHT.camY = (float) camera.y; LIGHT.camZ = (float) camera.z;
-        System.arraycopy(FOG, 0, LIGHT.fog, 0, 3);
+        Light light = Light.now(t, camera);
         RenderSystem.enableDepthTest();
         RenderSystem.disableCull();
         RenderSystem.setShader(EffectShaders::positionColor);
@@ -192,10 +196,9 @@ final class BlastRenderer {
             if (t <= 0) return;
             RenderSystem.depthMask(true);
             RenderSystem.disableBlend();
-            BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-            cloud(buffer, matrix, camera, t);
-            wall(buffer, matrix, camera, t);
-            draw(buffer);
+            cloud(light, camera, t);
+            wall(light, camera, t);
+            MESH.draw();
         } finally {
             RenderSystem.depthMask(true);
             RenderSystem.disableBlend();
@@ -216,9 +219,7 @@ final class BlastRenderer {
         float radius = IntroBlast.front(t);
         double camAngle = Math.atan2(cam.z - CZ, cam.x - CX), camRadius = Math.hypot(cam.x - CX, cam.z - CZ);
         if (t < 3 || camRadius - radius > 130 || radius > 480) return;
-        LIGHT.wall = true; LIGHT.heat = 0; LIGHT.dust = 1; LIGHT.tint = 1;
-        LIGHT.camX = (float) cam.x; LIGHT.camY = (float) cam.y; LIGHT.camZ = (float) cam.z;
-        System.arraycopy(FOG, 0, LIGHT.fog, 0, 3);
+        Light light = Light.now(t, cam);
         java.util.List<Sprite> sprites = new java.util.ArrayList<>();
         float[] rgb = new float[3];
         int around = 300;
@@ -239,7 +240,7 @@ final class BlastRenderer {
                 float x = CX + c * r, y = CY - 1 + h * frac, z = CZ + s * r;
                 double distance = Math.sqrt((x - cam.x) * (x - cam.x) + (y - cam.y) * (y - cam.y) + (z - cam.z) * (z - cam.z));
                 if (distance > 90) continue;
-                LIGHT.color(c * 0.8F, 0.45F, s * 0.8F, 0, x, y, z, rgb);
+                light.color(true, 0, 1, 1, c * 0.8F, 0.45F, s * 0.8F, 0, x, y, z, rgb);
                 float size = (4 + h * 0.1F + hash(i + row * 71, 55) * 5) * grow;
                 float spin = hash(i + row * 71, 57) * Mth.TWO_PI + t * 0.025F * (hash(i, 59) > 0.5F ? 1 : -1);
                 // Never right on the eye: a sprite fades out as it comes within a few blocks.
@@ -354,25 +355,45 @@ final class BlastRenderer {
         return ((h ^ (h >>> 16)) & 0xFFFF) / 65535F;
     }
 
-    private static void billow(BufferBuilder out, Matrix4f m, Vec3 cam, float x, float y, float z,
+    /** One billow of the frame's mesh: {@link CloudMesh#puff}'s sums, with its light. */
+    private record Billow(Light light, boolean wall, CloudMesh.Sphere sphere, float cx, float cy, float cz, float x, float y, float z,
+                          float rx, float ry, float rz, int variant, float spin, float heat, float dust) implements FastMesh.Part {
+        @Override public int vertices() { return sphere.v().length / 3; }
+        @Override public int corners() { return sphere.tris().length; }
+        @Override public void fill(FastMesh.Room room) {
+            float[] v = sphere.v(), rgb = new float[3];
+            int k = Math.floorMod(variant, CloudMesh.VARIANTS), n = v.length / 3;
+            float[] bumps = sphere.bumps()[k], normal = sphere.normals()[k];
+            float cos = Mth.cos(spin), sin = Mth.sin(spin), tint = 0.84F + 0.3F * hash(variant, 77);
+            for (int i = 0; i < n; i++) {
+                float px = v[i * 3], py = v[i * 3 + 1], pz = v[i * 3 + 2], d = 1 + bumps[i];
+                float ox = (px * cos - pz * sin) * rx * d, oy = py * ry * d, oz = (px * sin + pz * cos) * rz * d;
+                // The bumped normal, turned with the lumps and squashed with the billow.
+                float nx0 = normal[i * 3], nz0 = normal[i * 3 + 2];
+                float nx = (nx0 * cos - nz0 * sin) / rx, ny = normal[i * 3 + 1] / ry, nz = (nx0 * sin + nz0 * cos) / rz;
+                float l = Mth.sqrt(nx * nx + ny * ny + nz * nz) + 1e-6F;
+                light.color(wall, heat, dust, tint, nx / l, ny / l, nz / l, bumps[i], x + ox, y + oy, z + oz, rgb);
+                room.vertex(cx + ox, cy + oy, cz + oz, rgb[0], rgb[1], rgb[2], 1);
+            }
+            for (int i : sphere.tris()) room.corner(i);
+        }
+    }
+
+    private static void billow(Light light, boolean wall, Vec3 cam, float x, float y, float z,
                                float rx, float ry, float rz, int variant, float spin, float heat, float dust, double reach) {
         if (rx < 0.2F) return;
-        LIGHT.tint = 0.84F + 0.3F * hash(variant, 77);
         double dx = x - cam.x, dy = y - cam.y, dz = z - cam.z;
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (distance > reach) return;
         if (frustum != null && !frustum.isVisible(new net.minecraft.world.phys.AABB(x - rx * 1.5, y - ry * 1.5, z - rz * 1.5, x + rx * 1.5, y + ry * 1.5, z + rz * 1.5))) return;
-        LIGHT.heat = heat;
-        LIGHT.dust = dust;
-        CloudMesh.puff(out, m, CloudMesh.detail(rx, distance), (float) dx, (float) dy, (float) dz, rx, ry, rz, variant, spin, 1, 1, x, y, z, LIGHT);
+        MESH.add(new Billow(light, wall, CloudMesh.detail(rx, distance), (float) dx, (float) dy, (float) dz, x, y, z, rx, ry, rz, variant, spin, heat, dust));
     }
 
     static float fireballRadius(float t) { return IntroBlast.FIREBALL * (1 - (float) Math.exp(-t / 6)); }
     static float ballY(float t) { return CY + fireballRadius(t) * 0.72F + Math.max(0, t - 8) * 0.55F; }
 
     /** The fireball rising and rolling over into a mushroom cap on a stem, over a skirt of dust. */
-    private static void cloud(BufferBuilder out, Matrix4f m, Vec3 cam, float t) {
-        LIGHT.wall = false;
+    private static void cloud(Light light, Vec3 cam, float t) {
         float fireball = IntroBlast.FIREBALL * (1 - (float) Math.exp(-t / 6));
         float s = smooth(16, 110, t);
         float lift = Math.max(0, t - 8);
@@ -393,14 +414,14 @@ final class BlastRenderer {
             float size = Mth.lerp(s, fireball * 0.58F, minor * 0.98F) * (0.85F + 0.3F * hash(i, 5));
             float inner = 0.5F - 0.5F * Mth.cos(roll);
             float heat = (float) Math.exp(-t / 50) * (1 - s * 0.55F) + s * (float) Math.exp(-t / 85) * 0.55F * inner;
-            billow(out, m, cam, CX + px, py, CZ + pz, size, size * 0.9F, size, i, t * 0.008F + i, heat, 0, 700);
+            billow(light, false, cam, CX + px, py, CZ + pz, size, size * 0.9F, size, i, t * 0.008F + i, heat, 0, 700);
         }
         // The crown over the ring.
         for (int i = 0; i < 13 && s > 0.05F; i++) {
             float a = i * Mth.TWO_PI / 12 + 0.3F;
             float r = i == 12 ? 0 : major * 0.52F;
             float size = minor * (i == 12 ? 1.2F : 0.98F) * s;
-            billow(out, m, cam, CX + Mth.cos(a) * r, capY + minor * 0.95F, CZ + Mth.sin(a) * r, size, size * 0.82F, size,
+            billow(light, false, cam, CX + Mth.cos(a) * r, capY + minor * 0.95F, CZ + Mth.sin(a) * r, size, size * 0.82F, size,
                     40 + i, -t * 0.006F, (float) Math.exp(-t / 55) * 0.25F, 0.08F, 700);
         }
         // The stem: dust drawn up from the ground into the bottom of the cap.
@@ -412,7 +433,7 @@ final class BlastRenderer {
                 float y = CY + 3 + (bottom - CY - 3) * f * grow;
                 float r = (7 + Math.min(t, 140) * 0.075F) * (1.25F - 0.5F * Mth.sin(f * Mth.PI)) * (0.6F + 0.4F * grow);
                 float sway = Mth.sin(i * 1.7F + t * 0.02F) * 2.2F;
-                billow(out, m, cam, CX + sway, y, CZ - sway * 0.6F, r, r * 1.3F, r, 60 + i, t * 0.012F * (i % 2 == 0 ? 1 : -1),
+                billow(light, false, cam, CX + sway, y, CZ - sway * 0.6F, r, r * 1.3F, r, 60 + i, t * 0.012F * (i % 2 == 0 ? 1 : -1),
                         0.4F * (float) Math.exp(-t / 34) * f, 0.55F, 700);
             }
         }
@@ -423,7 +444,7 @@ final class BlastRenderer {
                 float a = i * Mth.TWO_PI / 20 + hash(i, 9);
                 float r = reach * (0.5F + 0.5F * hash(i, 11));
                 float size = 7 + Math.min(t, 90) * 0.11F + hash(i, 13) * 4;
-                billow(out, m, cam, CX + Mth.cos(a) * r, CY + size * 0.5F, CZ + Mth.sin(a) * r, size, size * 0.7F, size,
+                billow(light, false, cam, CX + Mth.cos(a) * r, CY + size * 0.5F, CZ + Mth.sin(a) * r, size, size * 0.7F, size,
                         80 + i, t * 0.02F, 0.14F * (float) Math.exp(-t / 28), 1, 700);
             }
         }
@@ -446,23 +467,20 @@ final class BlastRenderer {
         return base * (0.74F + 0.52F * (float) (NOISE.noise(theta * radius / 30, t * 0.01, 3.7) * 0.5 + 0.5));
     }
 
-    private static void wall(BufferBuilder out, Matrix4f m, Vec3 cam, float t) {
+    private static void wall(Light light, Vec3 cam, float t) {
         float radius = IntroBlast.front(t);
         if (t < 2 || radius > 480) return;
-        LIGHT.wall = true;
-        LIGHT.heat = 0;
-        LIGHT.dust = 1;
         // The ring, coarse all the way round except the stretch closest to the camera ...
         int segments = 360, rows = PROFILE.length;
         float step = Mth.TWO_PI / segments;
         double camAngle = Math.atan2(cam.z - CZ, cam.x - CX), camRadius = Math.hypot(cam.x - CX, cam.z - CZ);
         boolean near = camRadius - radius < 110 && camRadius - radius > -30;
         int centre = (int) Math.round(camAngle / step), half = near ? (int) Math.ceil(48 / (radius * step)) : -1;
-        sheet(out, m, cam, t, radius, 0, step, segments, rows - 1, false, centre, half);
+        sheet(light, cam, t, radius, 0, step, segments, rows - 1, false, centre, half);
         // ... which is drawn finely there instead, rough to arm's length.
         if (near) {
             int fine = Math.max(8, (int) Math.ceil((2 * half + 1) * step * radius / 0.8F));
-            sheet(out, m, cam, t, radius, (centre - half) * step, (2 * half + 1) * step / fine, fine, (rows - 1) * 3, true, 0, -1);
+            sheet(light, cam, t, radius, (centre - half) * step, (2 * half + 1) * step / fine, fine, (rows - 1) * 3, true, 0, -1);
         }
         // Billows rolling up the face and over the crest, and low ones tumbling along the ground ahead.
         float grow = Mth.clamp(t / 25, 0.35F, 1);
@@ -480,7 +498,7 @@ final class BlastRenderer {
                 float bx = CX + c * r, by = CY - 1 + h * rows2[row][0], bz = CZ + s * r;
                 // Up close the big billows give way to the small ones, which hold their shape better at arm's length.
                 if (Math.abs(bx - cam.x) + Math.abs(bz - cam.z) < 45 && Math.hypot(cam.x - CX, cam.z - CZ) - radius < 110) continue;
-                billow(out, m, cam, bx, by, bz, size, size * 0.85F, size, 100 + i + row * 37, spin, 0, 1, 230);
+                billow(light, true, cam, bx, by, bz, size, size * 0.85F, size, 100 + i + row * 37, spin, 0, 1, 230);
             }
         // Close up, the face breaks into many small rolling billows. Their angles are fixed, so they
         // ride outward with the wall instead of sliding along it.
@@ -500,14 +518,14 @@ final class BlastRenderer {
                     float r = radius + detail[row][2] * h;
                     float y = CY - 1 + h * (detail[row][0] + (hash(i + row * 131, 47) - 0.5F) * 0.05F);
                     float spin = (row % 2 == 0 ? -1 : 1) * t * 0.07F + i * 0.7F;
-                    billow(out, m, cam, CX + c * r, y, CZ + s * r, size, size * 0.85F, size, 500 + i + row * 53, spin, 0, 1, 120);
+                    billow(light, true, cam, CX + c * r, y, CZ + s * r, size, size * 0.85F, size, 500 + i + row * 53, spin, 0, 1, 120);
                 }
         }
         for (int i = 0; i < around; i++) {
             float theta = i * Mth.TWO_PI / around + 0.013F;
             float c = Mth.cos(theta), s = Mth.sin(theta);
             float low = (3 + hash(i, 27) * 3) * grow;
-            billow(out, m, cam, CX + c * (radius + 2), CY + low * 0.45F, CZ + s * (radius + 2), low * 1.4F, low, low * 1.4F,
+            billow(light, true, cam, CX + c * (radius + 2), CY + low * 0.45F, CZ + s * (radius + 2), low * 1.4F, low, low * 1.4F,
                     300 + i, -t * 0.09F - i, 0, 1, 160);
         }
     }
@@ -518,56 +536,69 @@ final class BlastRenderer {
      * sides, so they meet the coarse ring without a step. Quads whose column lies within
      * {@code skipHalf} of {@code skipCentre} (counted round the ring) are left out.
      */
-    private static void sheet(BufferBuilder out, Matrix4f m, Vec3 cam, float t, float radius, float theta0, float dTheta,
+    private static void sheet(Light light, Vec3 cam, float t, float radius, float theta0, float dTheta,
                               int columns, int rowSteps, boolean rough, int skipCentre, int skipHalf) {
-        int rows = rowSteps + 1, last = PROFILE.length - 1;
-        float[] xs = new float[(columns + 1) * rows], ys = new float[xs.length], zs = new float[xs.length];
-        float[] rs = new float[xs.length], gs = new float[xs.length], bs = new float[xs.length];
-        float[] rgb = new float[3];
-        for (int j = 0; j <= columns; j++) {
-            float theta = theta0 + j * dTheta, c = Mth.cos(theta), s = Mth.sin(theta);
-            float h = wallHeight(t, theta, radius);
-            float weight = rough ? 1 - Math.abs(2F * j / columns - 1) : 0;
-            for (int k = 0; k < rows; k++) {
-                float f = k * (float) last / rowSteps;
-                int k0 = Math.min((int) f, last - 1);
-                float u = f - k0;
-                float offset = Mth.lerp(u, PROFILE[k0][0], PROFILE[k0 + 1][0]), frac = Mth.lerp(u, PROFILE[k0][1], PROFILE[k0 + 1][1]);
-                float out0 = Mth.lerp(u, NORMAL[k0][0], NORMAL[k0 + 1][0]), up = Mth.lerp(u, NORMAL[k0][1], NORMAL[k0 + 1][1]);
-                float y = CY - 1 + frac * h;
-                double wobble = NOISE.noise(c * radius * 0.07, y * 0.09, s * radius * 0.07 + t * 0.025);
-                float r = radius + offset * h + (float) wobble * 3.2F;
-                y += (float) NOISE.noise(c * radius * 0.05 + 11, y * 0.07, s * radius * 0.05 - t * 0.02) * 3 * frac;
-                if (weight > 0) {
-                    r += (float) NOISE.noise(c * radius * 0.32 + 5, y * 0.32, s * radius * 0.32 + t * 0.04) * 1.7F * weight;
-                    y += (float) NOISE.noise(c * radius * 0.28 - 7, y * 0.28, s * radius * 0.28 - t * 0.03) * 1.1F * weight * frac;
-                }
-                float wx = CX + c * r, wz = CZ + s * r;
-                int i = j * rows + k;
-                xs[i] = (float) (wx - cam.x); ys[i] = (float) (y - cam.y); zs[i] = (float) (wz - cam.z);
-                float l = Mth.sqrt(out0 * out0 + up * up) + 1e-5F;
-                float nx = c * out0 / l, ny = up / l, nz = s * out0 / l;
-                // Mottled: darker and paler patches of dust across the face.
-                LIGHT.tint = 0.8F + 0.32F * (float) (NOISE.noise(c * radius * 0.16 + 40, y * 0.2, s * radius * 0.16 + t * 0.05) * 0.5 + 0.5);
-                LIGHT.color(nx, ny, nz, (float) wobble * 0.3F, wx, y, wz, rgb);
-                // The crest glows from the fire behind it; the foot is in its own shadow.
-                float rim = Math.max(0, ny) * (float) Math.exp(-t / 95) * 0.36F;
-                float foot = Mth.clamp(0.6F + f * 0.1F, 0.6F, 1);
-                rs[i] = Mth.clamp(rgb[0] * foot + rim, 0, 1); gs[i] = Mth.clamp(rgb[1] * foot + rim * 0.45F, 0, 1); bs[i] = Mth.clamp(rgb[2] * foot + rim * 0.12F, 0, 1);
-            }
-        }
-        for (int j = 0; j < columns; j++) {
-            if (skipHalf >= 0 && Math.floorMod(j - skipCentre + skipHalf, columns) <= 2 * skipHalf) continue;
-            for (int k = 0; k + 1 < rows; k++) {
-                int a = j * rows + k, b = (j + 1) * rows + k, c = a + 1, d = b + 1;
-                vertex(out, m, xs, ys, zs, rs, gs, bs, a); vertex(out, m, xs, ys, zs, rs, gs, bs, b); vertex(out, m, xs, ys, zs, rs, gs, bs, d);
-                vertex(out, m, xs, ys, zs, rs, gs, bs, a); vertex(out, m, xs, ys, zs, rs, gs, bs, d); vertex(out, m, xs, ys, zs, rs, gs, bs, c);
-            }
+        // In strips, so that many threads can share it; the column where two meet is worked out by both, the same.
+        for (int from = 0; from < columns; from += STRIP) {
+            int to = Math.min(columns, from + STRIP), kept = 0;
+            for (int j = from; j < to; j++) if (!skipped(j, columns, skipCentre, skipHalf)) kept++;
+            if (kept > 0) MESH.add(new Strip(light, cam, t, radius, theta0, dTheta, columns, rowSteps, rough, skipCentre, skipHalf, from, to, kept));
         }
     }
 
-    private static void vertex(BufferBuilder out, Matrix4f m, float[] x, float[] y, float[] z, float[] r, float[] g, float[] b, int i) {
-        out.addVertex(m, x[i], y[i], z[i]).setColor(r[i], g[i], b[i], 1);
+    private static final int STRIP = 12;
+    private static boolean skipped(int column, int columns, int skipCentre, int skipHalf) {
+        return skipHalf >= 0 && Math.floorMod(column - skipCentre + skipHalf, columns) <= 2 * skipHalf;
+    }
+
+    /** Columns {@code from} to {@code to} of a sheet. */
+    private record Strip(Light light, Vec3 cam, float t, float radius, float theta0, float dTheta, int columns, int rowSteps, boolean rough,
+                         int skipCentre, int skipHalf, int from, int to, int kept) implements FastMesh.Part {
+        @Override public int vertices() { return (to - from + 1) * (rowSteps + 1); }
+        @Override public int corners() { return kept * rowSteps * 6; }
+        @Override public void fill(FastMesh.Room room) {
+            int rows = rowSteps + 1, last = PROFILE.length - 1;
+            float[] rgb = new float[3];
+            for (int j = from; j <= to; j++) {
+                float theta = theta0 + j * dTheta, c = Mth.cos(theta), s = Mth.sin(theta);
+                float h = wallHeight(t, theta, radius);
+                float weight = rough ? 1 - Math.abs(2F * j / columns - 1) : 0;
+                for (int k = 0; k < rows; k++) {
+                    float f = k * (float) last / rowSteps;
+                    int k0 = Math.min((int) f, last - 1);
+                    float u = f - k0;
+                    float offset = Mth.lerp(u, PROFILE[k0][0], PROFILE[k0 + 1][0]), frac = Mth.lerp(u, PROFILE[k0][1], PROFILE[k0 + 1][1]);
+                    float out0 = Mth.lerp(u, NORMAL[k0][0], NORMAL[k0 + 1][0]), up = Mth.lerp(u, NORMAL[k0][1], NORMAL[k0 + 1][1]);
+                    float y = CY - 1 + frac * h;
+                    double wobble = NOISE.noise(c * radius * 0.07, y * 0.09, s * radius * 0.07 + t * 0.025);
+                    float r = radius + offset * h + (float) wobble * 3.2F;
+                    y += (float) NOISE.noise(c * radius * 0.05 + 11, y * 0.07, s * radius * 0.05 - t * 0.02) * 3 * frac;
+                    if (weight > 0) {
+                        r += (float) NOISE.noise(c * radius * 0.32 + 5, y * 0.32, s * radius * 0.32 + t * 0.04) * 1.7F * weight;
+                        y += (float) NOISE.noise(c * radius * 0.28 - 7, y * 0.28, s * radius * 0.28 - t * 0.03) * 1.1F * weight * frac;
+                    }
+                    float wx = CX + c * r, wz = CZ + s * r;
+                    float l = Mth.sqrt(out0 * out0 + up * up) + 1e-5F;
+                    float nx = c * out0 / l, ny = up / l, nz = s * out0 / l;
+                    // Mottled: darker and paler patches of dust across the face.
+                    float tint = 0.8F + 0.32F * (float) (NOISE.noise(c * radius * 0.16 + 40, y * 0.2, s * radius * 0.16 + t * 0.05) * 0.5 + 0.5);
+                    light.color(true, 0, 1, tint, nx, ny, nz, (float) wobble * 0.3F, wx, y, wz, rgb);
+                    // The crest glows from the fire behind it; the foot is in its own shadow.
+                    float rim = Math.max(0, ny) * (float) Math.exp(-t / 95) * 0.36F;
+                    float foot = Mth.clamp(0.6F + f * 0.1F, 0.6F, 1);
+                    room.vertex((float) (wx - cam.x), (float) (y - cam.y), (float) (wz - cam.z),
+                            Mth.clamp(rgb[0] * foot + rim, 0, 1), Mth.clamp(rgb[1] * foot + rim * 0.45F, 0, 1), Mth.clamp(rgb[2] * foot + rim * 0.12F, 0, 1), 1);
+                }
+            }
+            for (int j = from; j < to; j++) {
+                if (skipped(j, columns, skipCentre, skipHalf)) continue;
+                for (int k = 0; k + 1 < rows; k++) {
+                    int a = (j - from) * rows + k, b = a + rows, c = a + 1, d = b + 1;
+                    room.corner(a); room.corner(b); room.corner(d);
+                    room.corner(a); room.corner(d); room.corner(c);
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------------

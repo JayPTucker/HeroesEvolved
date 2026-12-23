@@ -95,7 +95,7 @@ final class SpaceStage {
         } catch (RuntimeException broken) {
             HeroesEvolved.LOGGER.warn("A stage in space failed to draw", broken);
         } finally {
-            c.effectTime = Float.NaN;
+            c.effectTime = Double.NaN;
             RenderSystem.setShaderFogStart(fogStart);
             RenderSystem.setShaderFogEnd(fogEnd);
             RenderSystem.defaultBlendFunc();

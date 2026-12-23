@@ -66,7 +66,8 @@ final class WorldwalkingBody {
 
     /** The tip of the blade left standing in the ground: steel in a small seam of its own, and a light that can be found from far off. */
     private static void mark(Canvas c, ClientWaymarks.Mark m, float t) {
-        float now = c.level.getGameTime() + c.partial, k = smooth(0, 6, now - m.since()) * (m.gone() == Long.MAX_VALUE ? 1 : 1 - smooth(0, 14, now - m.gone()));
+        long now = c.level.getGameTime();
+        float k = smooth(0, 6, now - m.since() + c.partial) * (m.gone() == Long.MAX_VALUE ? 1 : 1 - smooth(0, 14, now - m.gone() + c.partial));
         if (k <= .01F) return;
         Vec3 at = m.at().add(0, .03, 0), tip = at.add(.05, .72, .03);
         double far = Math.sqrt(at.distanceToSqr(c.camera()));
@@ -100,11 +101,11 @@ final class WorldwalkingBody {
 
     /** The places a door may lead, hung in an arc before whoever is choosing: a small opening on each one's own light. */
     private static void choices(Canvas c, LivingEntity body, ClientWaymarks.Choosing w, float t) {
-        float now = c.level.getGameTime() + c.partial;
+        long now = c.level.getGameTime();
         Vec3 eyes = body.getEyePosition(c.partial);
         int n = w.colours().length;
         for (int i = 0; i < n; i++) {
-            float in = smooth(1 + i * .9F, 6 + i * .9F, now - w.since()), meant = i == w.picked() ? smooth(0, 4, now - w.meant()) : 0;
+            float in = smooth(1 + i * .9F, 6 + i * .9F, now - w.since() + c.partial), meant = i == w.picked() ? smooth(0, 4, now - w.meant() + c.partial) : 0;
             if (in <= .01F) continue;
             float[] col = rgb(w.colours()[i]);
             Vec3 at = com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.choice(eyes, w.yaw(), i, n).add(0, .03 * sin(t * .09F + i * 1.9F), 0);
