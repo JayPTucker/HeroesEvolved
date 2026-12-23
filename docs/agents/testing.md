@@ -162,6 +162,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     A test that timed out with a night running left Pod 14 "kept" for Sylar's tests.
   - **Never wipe shared saved data that a running test reads.** `forgetAll()` erased another test's night record. Forget
     only your own player's record, and wait for the scene to be idle.
+    Two tests in one batch run side by side too, and can start a tick apart (each waits for its own ground to load): one
+    reset the Asylum's stays while the other stood in there, and it was sent home (`AsylumGameTests`, December 2026).
   - **Saved entities come back.** A night agent saved by an autosave loaded a few ticks after `start()` swept the
     dimension, so a second Suppressor kept Gray quiet. The fix was to turn away scene entities
     `loadedFromDisk` in the scene's `EntityJoinLevelEvent` handler. Any scene that sweeps stale entities needs the same.

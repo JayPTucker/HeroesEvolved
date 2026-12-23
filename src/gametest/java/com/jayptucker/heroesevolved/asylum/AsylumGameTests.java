@@ -345,7 +345,8 @@ public final class AsylumGameTests {
      */
     @GameTest(template = "rewind_empty", batch = "asylum_admin")
     public static void lettingOutSomeoneWhoIsNotThereLeavesThemBe(GameTestHelper h) {
-        fresh(h);
+        // The stays are left alone (this player has none): the test above may be standing in the Asylum, and someone there
+        // whose stay is gone is sent home.
         ServerPlayer p = player(h);
         Vec3 at = p.position();
         p.setHealth(7);
