@@ -13,7 +13,10 @@ import net.minecraft.gametest.framework.GameTestRunner;
 public final class OnFailure {
     private OnFailure() { }
 
-    /** Runs {@code cleanUp} once if this test fails, by a step or by its timeout, and never if it passes. */
+    /**
+     * Runs {@code cleanUp} once if this test fails, by a step or by its timeout, and never if it passes. By then the next
+     * batch's arenas may be placed and their chunks held (not yet ticked): never let go of a forced chunk in it.
+     */
     public static void run(GameTestHelper h, Runnable cleanUp) {
         h.testInfo.addListener(new GameTestListener() {
             @Override public void testStructureLoaded(GameTestInfo test) { }

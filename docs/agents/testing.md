@@ -433,6 +433,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   - *Something outside the test's 12 blocks.* Only the test's own area is force-loaded (entity-ticking); a block or bell a
     few blocks past it is in a chunk that is loaded but not ticking whenever the run's origin puts a chunk border
     there. Keep what must tick inside the 12 blocks (`TownMergeGameTests.meadow`).
+    A mob put into a chunk that hasn't loaded at all is found by nothing, so it isn't frozen, counted or hit: a dome's
+    mobs 18 blocks out failed `main` once, and a villager two blocks from a bell in the next chunk ("8 and 1: 8 0") a
+    pull request. Name every spot a test uses past its arena, where people stand included, with `harness/LoadedGround.hold`.
+    The runner lets go of forced chunks after each batch; a test's own listener that does it runs after the next batch
+    has started, and takes that one's ground (the run hangs).
   - *A random start that a short timeout doesn't cover.* A convoy drone starts its circle at a random angle and takes
     ~350 ticks to go round; a 200-tick test failed whenever it began on the far side. Give it the whole cycle.
   - *A failed test that never cleans up* breaks the next one: `succeedWhen` that times out skips its cleanup, and the
