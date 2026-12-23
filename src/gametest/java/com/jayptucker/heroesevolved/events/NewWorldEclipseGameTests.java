@@ -80,7 +80,13 @@ public final class NewWorldEclipseGameTests {
             EclipseService.beginTotality(server, EclipseSky.OLD);
             h.assertTrue(EclipseService.silencesPowersIn(old) && !EclipseService.silencesPowersIn(fresh), "and the other way about");
             EclipseService.end(server, EclipseSky.OLD);
-            h.assertTrue(EclipseService.tomorrow(server, EclipseSky.NEW).contains("in 1 days"), "The console can bring it tomorrow: " + EclipseService.describe(server, EclipseSky.NEW).getString());
+            var crossed = java.util.Map.copyOf(com.jayptucker.heroesevolved.newworld.NewWorldData.get(server).crossed());
+            if (crossed.isEmpty()) h.assertTrue(EclipseService.tomorrow(server, EclipseSky.NEW).contains("Nobody has landed there yet"), "None comes to an empty world");
+            UUID lander = UUID.randomUUID();
+            com.jayptucker.heroesevolved.newworld.NewWorldTestSupport.crossed(server, lander, "lander", null);
+            String said = EclipseService.tomorrow(server, EclipseSky.NEW);
+            com.jayptucker.heroesevolved.newworld.NewWorldTestSupport.forget(server, lander);
+            h.assertTrue(said.contains("in 1 days"), "The console can bring it tomorrow: " + said);
             h.assertTrue(HeroesEvolvedConfig.COMMON.newWorldEvents.get(WorldEvent.ECLIPSE).getDefault(), "It is on there unless an admin says otherwise");
         } finally {
             EclipseService.end(server, EclipseSky.OLD);

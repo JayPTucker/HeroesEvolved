@@ -69,7 +69,7 @@ public final class AuroraWakes implements AwakeningScene {
     @Override public void after(Who who, int tick) {
         if (tick != STRIPS || !who.danger()) return;
         int n = 0;
-        for (LivingEntity t : who.threats(12)) if (Iron.armoured(t) || Iron.armed(t)) if (n++ < 6) Pull.strip(who.owner(), t);
+        for (LivingEntity t : who.threats(12)) if (Iron.armoured(t) || Iron.armed(t)) if (n++ < 6) Pull.torn(who.owner(), t);
     }
     @Override public void over(ServerPlayer p, boolean whole) {
         scenes.remove(p.getUUID());

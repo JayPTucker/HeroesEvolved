@@ -314,6 +314,8 @@ public final class EclipseService {
     /** Puts the next Eclipse at noon tomorrow, and the cycle on from there (the console). */
     public static String tomorrow(MinecraftServer server, EclipseSky sky) {
         if (isActive(server, sky)) return "An Eclipse is on now.";
+        if (sky == EclipseSky.NEW && !NewWorldData.get(server).any())
+            return "Nobody has landed there yet: the first comes " + FIRST_AFTER_LANDFALL + " days after someone does. Start one now if you want to see it.";
         EclipseSavedData data = EclipseSavedData.get(server, sky);
         data.anchor(EclipseCalendar.day(server.overworld().getDayTime()) + 1);
         EclipseCalendar.setAnchorDay(sky, data.anchorDay());

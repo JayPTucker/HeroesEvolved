@@ -49,7 +49,7 @@ public final class NewAwakeningGameTests {
         for (ResourceLocation power : NewPowers.DRAWN) for (String what : List.of("sword", "creeper", "nobody")) {
             String name = power.getPath() + "." + what;
             // A batch each: some of them reach past the arena next door.
-            tests.add(new TestFunction("new_awakening." + name, "newawakeninggametests." + name, "heroesevolved:rewind_empty", Rotation.NONE, OVER + 60, 0, true, false, 1, 1, false,
+            tests.add(new TestFunction("new_awakening." + name, "newawakeninggametests." + name, "heroesevolved:rewind_empty", Rotation.NONE, OVER + 60, 0, true, false, 1, 1, true,
                     h -> play(h, power, what)));
         }
         return tests;
@@ -87,6 +87,10 @@ public final class NewAwakeningGameTests {
         try {
             if (foe != null) {
                 // Its hands are full and its mind is on them, and nothing else: the scene is what moves it.
+                // (One that strayed by, not one somebody keeps: Entropy leaves those what they carry.)
+                var tag = foe.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+                tag.putBoolean("PersistenceRequired", false);
+                foe.load(tag);
                 foe.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
                 foe.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
                 foe.setTarget(hero.p);
@@ -132,7 +136,7 @@ public final class NewAwakeningGameTests {
     private static void answered(GameTestHelper h, String power, NewHero hero, Pillager foe, boolean held, boolean moved) {
         float hurt = NewHero.hurt(foe);
         switch (power) {
-            case "aurora" -> h.assertTrue(moved && !foe.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE), "Aurora throws them, and their iron comes off: " + moved + " " + foe.getItemBySlot(EquipmentSlot.CHEST));
+            case "aurora" -> h.assertTrue(moved && foe.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && foe.getMainHandItem().isEmpty(), "Aurora throws them, and their iron comes off: " + moved + " " + foe.getItemBySlot(EquipmentSlot.CHEST) + " " + foe.getMainHandItem());
             case "sunborn" -> h.assertTrue(moved, "Sunborn's flash throws them back");
             case "redshift" -> h.assertTrue(hurt > 0 && hero.p.distanceTo(foe) > 4, "Redshift is somewhere else, and its light comes home through them: " + hurt + ", " + hero.p.distanceTo(foe));
             case "heavyweight" -> h.assertTrue(hurt > 0, "Heavyweight puts what it caught on top of them: " + hurt);
@@ -156,7 +160,7 @@ public final class NewAwakeningGameTests {
     }
 
     /** Sunborn needs the open sky and Overgrowth the ground: without, it stirs and waits, and the danger is left as it was. */
-    @GameTest(template = "rewind_empty", batch = "new_awakening.places")
+    @GameTest(template = "rewind_empty", batch = "new_awakening.places", skyAccess = true)
     public static void sunbornWaitsForTheSkyAndOvergrowthForTheGround(GameTestHelper h) {
         NewHero sun = sleeper(h, NewPowers.SUNBORN), green = sleeper(h, NewPowers.OVERGROWTH);
         BlockPos over = sun.p.blockPosition().above(4);
@@ -179,7 +183,7 @@ public final class NewAwakeningGameTests {
     }
 
     /** Four of them wake for a friend going down beside their owner; the other three don't. */
-    @GameTest(template = "rewind_empty", batch = "new_awakening.friends")
+    @GameTest(template = "rewind_empty", batch = "new_awakening.friends", skyAccess = true)
     public static void fourOfThemWakeForAFriend(GameTestHelper h) {
         for (ResourceLocation power : NewPowers.DRAWN) {
             NewHero hero = sleeper(h, power), friend = new NewHero(h, ModAbilities.PYROKINESIS_ID, 5, true);
