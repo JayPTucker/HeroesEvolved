@@ -23,7 +23,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -109,24 +108,21 @@ public final class DeathRehearsal implements Rehearsal {
             return false;
         }
         if (age < 0) {
-            if (reckoning != null) reckoning.words();
+            if (reckoning != null) reckoning.words(age + EndGeometry.WORDS_TICKS);
             int line = EndGeometry.word(age + EndGeometry.WORDS_TICKS);
             if (line >= 0) SylarVoice.tell(p, sylar, "endgame.heroesevolved.last_words." + line);
             sylar.setDeltaMovement(Vec3.ZERO);
             return false;
         }
-        if (reckoning != null && age < EndGeometry.HOLE_OPEN) reckoning.after(age);
-        if (age == 0) sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.NONE, false, false);
+        if (age < EndGeometry.HOLE_OPEN) cut.after(age);
         if (age == EndGeometry.HOLE_LINE) Speech.say(p, sylar, SylarVoice.NAME, SylarVoice.VOICE, Component.translatable("endgame.heroesevolved.hole.line"), true, EndGeometry.ARENA_RADIUS * 2);
-        if (age == EndGeometry.HOLE_LINE + 12) sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.RAISED, false, false);
         if (age == EndGeometry.HOLE_OPEN) open(p);
         if (age < EndGeometry.HOLE_OPEN || core == null) return false;
         int since = age - EndGeometry.HOLE_OPEN;
         if (since % HoleGeometry.SHOW_EVERY == 0)
             PacketDistributor.sendToPlayer(p, new SetPiecePayload(Piece.END_HOLE.ordinal(), core, core, 1, -1, since, 0));
         if (age < EndGeometry.SWALLOWED && pulledFrom != null) {
-            float k = Mth.clamp(since / (float) (EndGeometry.SWALLOWED - EndGeometry.HOLE_OPEN), 0, 1);
-            sylar.setPos(pulledFrom.lerp(core.subtract(0, 1, 0), k * k * k));
+            sylar.setPos(GripGeometry.pulled(pulledFrom, core, age));
             sylar.setDeltaMovement(Vec3.ZERO);
         }
         if (age == EndGeometry.SWALLOWED) {
@@ -139,9 +135,10 @@ public final class DeathRehearsal implements Rehearsal {
         return taken || since > GIVE_UP;
     }
 
-    /** He tears it open over where he knelt. */
+    /** He tears it open over where he stood, up in the air under it. */
     private void open(ServerPlayer p) {
-        core = HoleGeometry.spot(sylar.position(), FLOOR);
+        core = cut.core;
+        cut.open();
         pulledFrom = sylar.position();
         sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.RUPTURE, false, false);
         end.playSound(null, core.x, core.y, core.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 6, .4F);

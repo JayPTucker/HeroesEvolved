@@ -56,7 +56,8 @@ import java.util.function.Consumer;
  * hit with no fight before it: every line they say to him as the film shows it, then the hole taking Claire out of
  * Peter's hands, him after her, and the players last; then Peter alone and Claire alone. Between photographs the world's
  * tick rate is turned up, so all three take about three minutes. Casts: {@code -Pcast=both,peter,claire} (the default is
- * all three); {@code -Pfrom=hole} goes straight to the black hole. Run:
+ * all three); {@code -Pfrom=hole} goes straight to the black hole,
+ * {@code -Pfrom=last} to his last line, the wave and his way up, and {@code -Pfrom=burst} stops at the talk. Run:
  * {@code ./gradlew runClient --init-script tools/reckoning-preview.init.gradle}; photographs in
  * {@code build/reckoning-preview/screenshots/}, named by cast. Two more players stand in the End for the looks at them
  * (stand-ins the server doesn't tick: the hole can't drag them), and {@code strip-*} is the slow motion, every four ticks.
@@ -76,7 +77,7 @@ public final class ReckoningPreview {
     /** One of the others can stop time, not the player who runs him through ({@code -Pholder=friend}). */
     private static final boolean OTHER = "friend".equals(System.getProperty("heroes.preview.reckoning.holder"));
     private static final boolean HOLE = "hole".equals(System.getProperty("heroes.preview.reckoning.from")),
-            BURST = "burst".equals(System.getProperty("heroes.preview.reckoning.from"));
+            BURST = "burst".equals(System.getProperty("heroes.preview.reckoning.from")), LAST = "last".equals(System.getProperty("heroes.preview.reckoning.from"));
     private static final List<ServerPlayer> FRIENDS = new ArrayList<>();
 
     private static void server(Consumer<ServerPlayer> task) {
@@ -239,6 +240,14 @@ public final class ReckoningPreview {
         String tag = cast.name().toLowerCase(java.util.Locale.ROOT) + "-";
         PreviewQuiet.check("RECKONING_CAST", cut.company().cast() == cast, "the film knows who came: " + cut.company().cast());
         if (BURST) { burst(mc, cut, tag); return; }
+        if (LAST) {
+            // Only his last line, the wave and his way up, and the hole taking him.
+            on(12, () -> server(p -> PreviewQuiet.report("RECKONING_" + cast + " " + EndBattle.operatorStart(p, 9))));
+            last(mc, cast, cut, tag);
+            for (int at : new int[]{3, 8, 14, 22, 32, 50}) shot(cut.open() + at, String.format(java.util.Locale.ROOT, "%s11-it-opens-%02d.png", tag, at));
+            on(cut.open() + 60, PreviewQuiet::quit);
+            return;
+        }
         if (HOLE) on(12, () -> server(p -> PreviewQuiet.report("RECKONING_" + cast + " " + EndBattle.operatorStart(p, 10))));
         else before(mc, cast, cut, tag);
         hole(mc, cast, cut, tag);
@@ -282,8 +291,15 @@ public final class ReckoningPreview {
             PreviewQuiet.check("RECKONING_SLOW", LastCutClient.lag(0) == LastCutGeometry.HELD_BACK, "held back " + LastCutClient.lag(0) + " ticks");
             server(p -> PreviewQuiet.check("RECKONING_LANDED", p.position().distanceTo(LastCutClient.cut().land()) < .3, "the server has them down at " + p.position() + ", thrown to " + LastCutClient.cut().land()));
         });
-        shot(LastCutGeometry.KNELT - 6 + tend, tag + "then-50-wounded.png");
-        on(LastCutGeometry.KNELT + tend, PreviewQuiet::quit);
+        caught(film, tag);
+        shot(film.over() - 4, tag + "then-90-they-come.png");
+        on(film.over(), PreviewQuiet::quit);
+    }
+
+    /** Peter's hand on him: he goes for the one he threw, and is caught, and lifted, and the two of them walk up. Without Peter, him going down. */
+    private static void caught(LastCutPayload film, String tag) {
+        for (int at : film.company().cast().peter() ? new int[]{10, 14, 18, 21, 24, 27, 28, 30, 32, 34, 37, 40, 44, 49, 54, 60, 66, 73} : new int[]{34, 46, 54, 64, 72})
+            shot(LastCutGeometry.CRACK + film.tend() + at, String.format(java.util.Locale.ROOT, "%sthen-c%02d.png", tag, at));
     }
 
     private static void before(Minecraft mc, Cast cast, LastCutPayload cut, String tag) {
@@ -319,7 +335,8 @@ public final class ReckoningPreview {
             double out = Math.hypot(g.x - .5, g.z - .5);
             PreviewQuiet.check("RECKONING_HEART", out < 12.5, String.format(java.util.Locale.ROOT, "he dies %.1f blocks from the island's middle", out));
         });
-        shot(knelt + 4, tag + "00a-they-come.png");
+        caught(cut, tag);
+        shot(cut.over() - 4, tag + "00c-they-come.png");
         int talk = cut.over();
         Line[] lines = ReckoningGeometry.lines(cast);
         for (int i = 0; i < lines.length; i++) {
@@ -336,11 +353,42 @@ public final class ReckoningPreview {
         shot(words + 40, tag + "10-last-words.png");
         shot(words + EndGeometry.WORD_AT[1] + 20, tag + "10a-listening.png");
         shot(words + EndGeometry.WORD_AT[2] + 20, tag + "10b-everyone.png");
-        shot(cut.after() + 30, tag + "10c-last-line.png");
-        shot(cut.open() - 6, tag + "11-they-run.png");
+        shot(words + EndGeometry.WORD_AT[3] + 40, tag + "10b-haunt-you.png");
+        last(mc, cast, cut, tag);
+    }
+
+    /** His last line, the wave and his way up, as the film has them; and every head in the scene on him. */
+    private static void last(Minecraft mc, Cast cast, LastCutPayload cut, String tag) {
+        for (int at : new int[]{30, 52, 62, 74, 82, 85, 87, 90, 94, 99, 104, 109, 116, 123, 129, 135, 141, 147, 152, 158}) shot(cut.after() + at, String.format(java.util.Locale.ROOT, "%s10c-last-%03d.png", tag, at));
+        for (int at : new int[]{8, EndGeometry.HOLE_LINE + 20, EndGeometry.WAVE - 3, GripGeometry.THROWN + GripGeometry.LOOK + 2, EndGeometry.HOLE_OPEN - 6}) if (!LAST || at > 10) on(cut.after() + at, () -> heads(mc, cast, cut, "a" + at));
+        if (!LAST) for (Line line : ReckoningGeometry.lines(cast)) on(cut.over() + line.at() + 30, () -> heads(mc, cast, cut, line.key()));
+        // Everyone at once from off to one side, as he goes: whose head faces where (the lens fixed over the film's).
+        Vec3 s = cut.ground(), f = cut.facing(), to = cut.company().to();
+        lens(cut.after() + 20, () -> new Vec3[]{s.add(f.scale(4)).add(to.scale(-8)).add(0, 4.5, 0), s.add(f.scale(4)).add(0, 1, 0)});
+        shot(cut.after() + 22, tag + "10d-everyone-on-him.png");
+        lens(cut.after() + 24, () -> null);
+        lens(cut.after() + 131, () -> new Vec3[]{s.add(f.scale(7)).add(to.scale(-9)).add(0, 5, 0), s.add(f.scale(3.5)).add(0, 2.4, 0)});
+        shot(cut.after() + 133, tag + "10e-everyone-up-at-him.png");
+        lens(cut.after() + 134, () -> null);
+    }
+
+    /** Whether everyone in his death's scene faces him, body and head both, as drawn now. */
+    private static void heads(Minecraft mc, Cast cast, LastCutPayload cut, String when) {
+        Vec3 him = LastCutClient.sylar().position();
+        List<Entity> all = new ArrayList<>(mc.level.players());
+        for (Who who : new Who[]{Who.PETER, Who.CLAIRE}) if (LastCutClient.company(who) != null) all.add(LastCutClient.company(who));
+        for (Entity e : all) {
+            if (!(e instanceof net.minecraft.world.entity.LivingEntity body) || e.isSpectator()) continue;
+            float to = LastCutGeometry.yaw(LastCutGeometry.facing(e.position(), him, cut.facing())), head = Math.abs(net.minecraft.util.Mth.wrapDegrees(body.yHeadRot - to)),
+                    neck = Math.abs(net.minecraft.util.Mth.wrapDegrees(body.yHeadRot - body.yBodyRot)), eyes = (float) -Math.toDegrees(Math.atan2(him.y + 1.4 - e.getEyeY(), him.subtract(e.position()).horizontalDistance()));
+            PreviewQuiet.check("RECKONING_HEADS", head < 14 && neck < 52 && Math.abs(e.getXRot() - Math.max(-64, eyes)) < 32,
+                    String.format(java.util.Locale.ROOT, "%s, %s: head %.0f off him, %.0f round from the body, pitch %.0f where he is at %.0f", when, e.getName().getString(), head, neck, e.getXRot(), eyes));
+        }
     }
 
     private static void hole(Minecraft mc, Cast cast, LastCutPayload cut, String tag) {
+        shot(cut.open() + 10, tag + "11-it-opens.png");
+        shot(cut.open() + 32, tag + "11-they-run.png");
         shot(cut.open() + 50, tag + "11a-it-takes-him.png");
         int h = cut.inrush();
         Vec3 hold = cut.company().hold();

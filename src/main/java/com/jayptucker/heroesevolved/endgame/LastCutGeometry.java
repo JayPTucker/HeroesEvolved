@@ -54,8 +54,8 @@ public final class LastCutGeometry {
     public static final int CRACK = TEND_AT + 4, CRACKED = CRACK + 40, KNELT = CRACK + 52;
     /** With nobody to help them, they push themselves up from here, while the lens is on him, and are on one knee by the second. */
     public static final int GETS_UP = CRACK + 22, WOUNDED = GETS_UP + RISEN;
-    /** Then his last words begin. */
-    public static final int CUT_TICKS = KNELT + 8;
+    /** Then Peter and Claire speak, or his last words begin: time for Peter to have caught him and them to have walked up ({@link GripGeometry}). */
+    public static final int CUT_TICKS = KNELT + 28;
 
     /** The cut's own clock at {@code t} on the film's: the same until {@link #TEND_AT}, held there for {@code tend} ticks, and that far behind ever after. */
     public static float cut(float t, int tend) { return t < TEND_AT ? t : Math.max(TEND_AT, t - tend); }

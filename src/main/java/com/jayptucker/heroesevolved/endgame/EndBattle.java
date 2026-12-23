@@ -227,7 +227,7 @@ public final class EndBattle {
                     +(s.crash>0?"Crashed, stunned. ":s.airborne()?"Hunting in the air"+(s.drag>0?String.format(java.util.Locale.ROOT," (dragged %.0f%%)",s.drag*100):"")+". ":"On the ground. ")
                     +(s.casting!=null?s.casting.name()+" winding up"+(s.feint?" (feint)":"")+"; ":"")+"stance "+s.stance+" / "+SealGeometry.STANCE_HITS+". Cancel ends the attempt; fighters keep their belongings.";
         }
-        String stage=switch(e.stage){case GREETING->"The Dragon is speaking to them, before the fight ("+(e.greeting==null?0:e.greeting.t())+" / "+(e.greeting==null?0:e.greeting.length())+" ticks)";case FALL->"The Dragon has fallen ("+e.stageAge+" / "+EndGeometry.FALL_TICKS+" ticks)";case CHANGE->"The Dragon is changing back into Sylar ("+e.stageAge+" / "+(e.returning?EndGeometry.RETURN_TICKS:EndGeometry.CHANGE_TICKS)+" ticks)";case SYLAR->"Sylar's Inheritance, phase "+e.phase;case VICTORY->e.stageAge<-EndGeometry.WORDS_TICKS-e.talk()?"The last cut ("+(e.stageAge+e.before())+" / "+LastCutGeometry.CUT_TICKS+" ticks)":e.stageAge<-EndGeometry.WORDS_TICKS?"Peter and Claire face him ("+(e.stageAge+e.talk()+EndGeometry.WORDS_TICKS)+" / "+e.talk()+" ticks)":e.stageAge<0?"His last words":e.stageAge<EndGeometry.HOLE_OPEN?"He rises":"The black hole";default->"Complete";};
+        String stage=switch(e.stage){case GREETING->"The Dragon is speaking to them, before the fight ("+(e.greeting==null?0:e.greeting.t())+" / "+(e.greeting==null?0:e.greeting.length())+" ticks)";case FALL->"The Dragon has fallen ("+e.stageAge+" / "+EndGeometry.FALL_TICKS+" ticks)";case CHANGE->"The Dragon is changing back into Sylar ("+e.stageAge+" / "+(e.returning?EndGeometry.RETURN_TICKS:EndGeometry.CHANGE_TICKS)+" ticks)";case SYLAR->"Sylar's Inheritance, phase "+e.phase;case VICTORY->e.stageAge<-EndGeometry.WORDS_TICKS-e.talk()?"The last cut ("+(e.stageAge+e.before())+" / "+LastCutGeometry.CUT_TICKS+" ticks)":e.stageAge<-EndGeometry.WORDS_TICKS?"Peter and Claire face him ("+(e.stageAge+e.talk()+EndGeometry.WORDS_TICKS)+" / "+e.talk()+" ticks)":e.stageAge<0?"His last words":e.stageAge<EndGeometry.WAVE?"His last line":e.stageAge<EndGeometry.HOLE_OPEN?"His wave, and he rises":"The black hole";default->"Complete";};
         return stage+(e.boss()!=null?"; "+Math.round(e.boss().getHealth())+" / "+Math.round(e.boss().getMaxHealth())+" health":"")+(e.duel!=null?"; "+e.duel.status():"")+"; "+who+". "+e.damage.gear.describe(e.fighters());
     }
     /** The admin menu's starts: wake the Dragon, advance a phase, break its locks, ground it, finish the Dragon. */
@@ -256,7 +256,7 @@ public final class EndBattle {
             case 7->{if(e.stage!=CHANGE)return "Nothing is changing now.";if(e.sylar==null||e.sylar.isRemoved())e.standUp();if(e.dragon!=null&&!e.dragon.isRemoved())e.dragon.discard();e.beginSylar();return "Sylar's Inheritance begins.";}
             case 8->{if(e.stage!=SYLAR)return "Sylar isn't fighting now.";e.killingBlow=target.damageSources().playerAttack(target);e.startVictory();return "Sylar is beaten: the last cut.";}
             case 9->{if(e.stage!=VICTORY||e.stageAge>=0)return "Not during the last cut or his last words.";if(e.cut!=null)e.cut.finish();e.stageAge=-1;e.hush();
-                if(e.cut!=null)e.cut.moveTo(e.before()-1);return "The last cut and his last words are cut short: he rises.";}
+                if(e.cut!=null)e.cut.moveTo(e.before()-1);return "The last cut and his last words are cut short: his last line, and his wave.";}
             case 10->{if(e.stage!=VICTORY||e.stageAge>=EndGeometry.HOLE_OPEN)return "Only after he is beaten, before the hole opens.";e.hush();
                 if(e.cut!=null)e.cut.finish();else if(e.stageAge<0)e.crack();e.stageAge=EndGeometry.HOLE_OPEN-1;
                 if(e.cut!=null)e.cut.moveTo(e.before()+EndGeometry.HOLE_OPEN-1);return "The black hole opens.";}
@@ -648,7 +648,7 @@ public final class EndBattle {
 
         /** How long Peter and Claire face him between the last cut and his last words (0 with neither here). */
         int talk(){return cut==null?0:cut.talk();}
-        /** From his last hit until he gets up to open the hole: the victory's clock starts at minus this. */
+        /** From his last hit until his last words are over: the victory's clock starts at minus this. */
         int before(){return cut==null?LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS:cut.before();}
         /** Where he was when the hole opened, and so where it pulls him from. */
         Vec3 pulledFrom;
@@ -672,10 +672,11 @@ public final class EndBattle {
         }
         /** Time cracks, and Hiro's sword is left a hilt wherever it is (time/TimeCrack): the console's skip with no cut. */
         void crack(){com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(),audience());}
-        /** He opens the hole over where he knelt, and it draws everyone in the End (endgame/hole/BlackHole). */
+        /** He opens the hole over where he stood, and it draws everyone in the End (endgame/hole/BlackHole). */
         void openHole(){
             if(sylar==null)return;
-            Vec3 at=com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.spot(sylar.position(),data.floor);
+            // (Over where he stood, not over where he has risen to: the film and Peter and Claire's scene have it there.)
+            Vec3 at=cut==null?com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.spot(sylar.position(),data.floor):cut.core;
             Set<ServerPlayer> everyone=new LinkedHashSet<>(level.players());
             for(UUID id:party.keySet()){ServerPlayer p=live(id);if(p!=null&&p.level()==level)everyone.add(p);}
             com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(level,at,everyone);
@@ -683,17 +684,16 @@ public final class EndBattle {
             // It begins to eat as it sweeps the first of them off their feet (endgame/hole/Inrush).
             // (Peter and Claire, if they came, go in before that.)
             com.jayptucker.heroesevolved.endgame.hole.HoleEater.begin(level,level.getServer().overworld().getGameTime()+com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_FROM+Reckoning.pairing());
+            if(cut!=null)cut.open();
             pulledFrom=sylar.position();
             // MUSIC HOOK (the user's own cue): the black hole opens.
             sylar.inheritancePose(phase,SylarEntity.Pose.RUPTURE,false,false);sylar.setDeltaMovement(Vec3.ZERO);broadcast();
         }
-        /** It pulls him in first: up off the ground, faster and faster, into its heart by {@link EndGeometry#SWALLOWED}. */
+        /** It pulls him in first, out of the air under it, faster and faster, into its heart by {@link EndGeometry#SWALLOWED}. */
         void pullSylar(){
             var hole=com.jayptucker.heroesevolved.endgame.hole.BlackHole.at(level.getServer());
             if(sylar==null||sylar.isRemoved()||hole==null||pulledFrom==null)return;
-            float k=Math.clamp((stageAge-EndGeometry.HOLE_OPEN)/(float)(EndGeometry.SWALLOWED-EndGeometry.HOLE_OPEN),0,1);
-            float ease=k*k*k;
-            sylar.setPos(pulledFrom.lerp(hole.subtract(0,1,0),ease));sylar.setDeltaMovement(Vec3.ZERO);
+            sylar.setPos(GripGeometry.pulled(pulledFrom,hole,stageAge));sylar.setDeltaMovement(Vec3.ZERO);
         }
         /** He is gone into it: his death (the kill's credit), a flash on its heart, and no body left. */
         void swallowSylar(){
@@ -736,8 +736,7 @@ public final class EndBattle {
                     if(reckoning!=null)reckoning.talk(stageAge+talk()+EndGeometry.WORDS_TICKS);
                     return;
                 }
-                if(reckoning!=null&&stageAge<0)reckoning.words();
-                if(reckoning!=null&&stageAge>=0&&stageAge<EndGeometry.HOLE_OPEN)reckoning.after(stageAge);
+                if(reckoning!=null&&stageAge<0)reckoning.words(stageAge+EndGeometry.WORDS_TICKS);
                 if(stageAge<0){
                     int line=EndGeometry.word(stageAge+EndGeometry.WORDS_TICKS);
                     if(line>=0){words=line+1;for(ServerPlayer p:party.values())SylarVoice.tell(p,sylar,"endgame.heroesevolved.last_words."+line);}
@@ -745,9 +744,8 @@ public final class EndBattle {
                     return;
                 }
                 if(stageAge==0&&cut==null)crack();
-                // He gets up off his knee, cracked through and shining, and raises both hands to tear it open.
-                if(stageAge==0&&cut!=null&&sylar!=null)sylar.inheritancePose(phase,SylarEntity.Pose.NONE,false,false);
-                if(stageAge==EndGeometry.HOLE_LINE+12&&sylar!=null)sylar.inheritancePose(phase,SylarEntity.Pose.RAISED,false,false);
+                // All he has drawn in, the wave that breaks Peter's hold on him, and his way up to tear it open (GripGeometry).
+                if(cut!=null&&sylar!=null&&stageAge<EndGeometry.HOLE_OPEN)cut.after(stageAge);
                 if(stageAge==EndGeometry.HOLE_LINE&&sylar!=null)for(ServerPlayer p:audience())com.jayptucker.heroesevolved.story.dialogue.Speech.say(p,sylar,SylarVoice.NAME,SylarVoice.VOICE,
                         Component.translatable("endgame.heroesevolved.hole.line"),true,EndGeometry.ARENA_RADIUS*2);
                 if(stageAge==EndGeometry.HOLE_OPEN)openHole();
