@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.effects.intro;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -10,11 +11,13 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -27,14 +30,18 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Set;
 
 /**
  * Plays the first volume's films, one at a time. The way back's: Sylar waking in the stopped second ({@link WakeFilm})
  * before his fight, and after it the butterfly effect ({@link ButterflyFilm}) and then his theft ({@link TheftFilm}). And
  * its chapters' titles ({@link com.jayptucker.heroesevolved.client.effects.ChapterFilm}). Each is a {@link Reel}: how long it runs, its shots, its cuts to black and its sounds, timed on the
- * level's clock, as the server's beats are. While one plays you are held still and drawn where you stand, the game's
- * screen and hand are hidden, and only a line someone says shows over the letterbox. Hold Sneak for a second to skip it.
+ * level's clock, as the server's beats are. While one plays you are held still, eyes and all, and drawn where you stand, the
+ * game's screen and hand are hidden, and only a line someone says shows over the letterbox. Hold Sneak for a second to skip it.
+ *
+ * <p>A film with players in it names them ({@link Reel#cast}) and says what each looks at ({@link Reel#looks}): {@link FilmBodies}
+ * turns them all, on every screen alike.</p>
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class MomentFilm {
@@ -60,6 +67,15 @@ public final class MomentFilm {
         void sound(int at);
         /** This player has skipped it (a film the server ends early once everyone has says so here). */
         default void skipped() {}
+
+        /** The players in it, whom every screen turns alike ({@link FilmBodies}). With nobody, they are left as they are. */
+        default List<Player> cast() { return List.of(); }
+        /** What {@code who} looks at at {@code t}, or null to leave them as they are. */
+        default @Nullable Vec3 looks(Player who, int t) { return null; }
+        /** How much of the way round to it they come in a tick; 1 is a cut. */
+        default float quick(Player who, int t) { return t < 2 ? 1 : .3F; }
+        /** Where {@code who} is at {@code t}, for the screens of the others when they have skipped it and gone off; null to let them go. */
+        default @Nullable Vec3 stands(Player who, int t) { return FilmBodies.spot(who); }
     }
 
     /** Hold Sneak this many ticks to skip it. */
@@ -82,6 +98,7 @@ public final class MomentFilm {
 
     /** The server's word: {@code film} began at level tick {@code now}. It takes over from any before it. */
     public static void start(Reel film, long now) {
+        FilmBodies.let(film);
         reel = film;
         startedAt = now;
         waits = false;
@@ -130,6 +147,7 @@ public final class MomentFilm {
         for (SoundInstance s : OWN) mc.getSoundManager().stop(s);
         OWN.clear();
         ownView(mc);
+        if (reel != null) FilmBodies.let(reel);
     }
 
     /** Your own view back. */
@@ -154,6 +172,7 @@ public final class MomentFilm {
         float t = t(0);
         if (t < 0) {
             ownView(mc);
+            FilmBodies.let(reel);
             if (clock(reel, 0) < 0) { startedAt = -1; reel = null; }
             return;
         }
@@ -165,6 +184,7 @@ public final class MomentFilm {
         if (waits) return;
         for (int at = lastSound + 1; at <= (int) t; at++) reel.sound(at);
         lastSound = Math.max(lastSound, (int) t);
+        if (!mc.isPaused()) FilmBodies.hold(reel, (int) t);
     }
 
     @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { stop(); startedAt = -1; reel = null; }
@@ -185,6 +205,9 @@ public final class MomentFilm {
         event.getInput().jumping = false;
         event.getInput().shiftKeyDown = false;
     }
+
+    /** And so are their eyes: a hand on the mouse turned their head in everybody else's film, and not in their own. */
+    @SubscribeEvent public static void turn(CalculatePlayerTurnEvent event) { if (playing()) event.setMouseSensitivity(-1 / 3D); }
 
     /** Nobody is drawn sneaking in a film: not for the key that skips it, nor for something low over their head on the way. */
     @SubscribeEvent(priority = EventPriority.HIGHEST) public static void upright(RenderPlayerEvent.Pre event) {

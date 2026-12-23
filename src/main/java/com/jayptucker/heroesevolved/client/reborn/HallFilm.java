@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
 import com.jayptucker.heroesevolved.network.FilmSkippedPayload;
@@ -9,10 +10,10 @@ import com.jayptucker.heroesevolved.outpost.OutpostStructure.Site;
 import com.jayptucker.heroesevolved.reborn.TowerGeometry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,6 +28,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
@@ -56,8 +58,10 @@ public final class HallFilm {
             if (at == UP_AT - 2) MomentFilm.play(SoundEvents.ELYTRA_FLYING, .35F, 1.5F);
             if (at == HER_AT - 3) MomentFilm.play(SoundEvents.AMETHYST_BLOCK_RESONATE, .9F, .5F);
             if (at == FIRST_AT) MomentFilm.play(SoundEvents.WARDEN_HEARTBEAT, 1, .6F);
-            look(at);
         }
+        @Override public List<Player> cast() { return told == null ? List.of() : FilmBodies.players(where, told.people()); }
+        @Override public @Nullable Vec3 looks(Player who, int t) { return site == null ? null : HallFilm.looks(t); }
+        @Override public float quick(Player who, int t) { return t < 2 ? 1 : .16F; }
     };
 
     private HallFilm() {}
@@ -137,13 +141,10 @@ public final class HallFilm {
         event.getGuiGraphics().fill(0, 0, event.getGuiGraphics().guiWidth(), event.getGuiGraphics().guiHeight(), Math.round(255 * a) << 24 | 0xFFF3D6);
     }
 
-    // ------------------------------------------------------------------ this player's own head
-
-    private static void look(int t) {
-        LocalPlayer p = Minecraft.getInstance().player;
-        if (p == null || site == null) return;
+    /** What they all look at. */
+    private static Vec3 looks(int t) {
         Vec3 to = t < CASE_AT + 30 ? CASE : t < FIRST_AT ? TABLE : t < LEAVES + 8 ? FIRST.add(0, 2.2, 0) : HALL;
-        GirdersFilm.turn(p, at(to.x, to.y, to.z).subtract(p.getEyePosition()), t < 2 ? 1 : .16F);
+        return at(to.x, to.y, to.z);
     }
 
     /** For previews: a frame of it as the lens would have it. */

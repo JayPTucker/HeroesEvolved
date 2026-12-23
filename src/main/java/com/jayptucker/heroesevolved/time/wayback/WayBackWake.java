@@ -117,6 +117,7 @@ public final class WayBackWake {
             p.stopRiding();
             p.teleportTo(city, at.x, at.y, at.z, yaw, 0);
             p.absMoveTo(at.x, at.y, at.z, yaw, 0);
+            p.setYHeadRot(yaw);
             p.setYBodyRot(yaw);
             p.setDeltaMovement(Vec3.ZERO);
             p.fallDistance = 0;

@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
 import com.jayptucker.heroesevolved.network.FilmSkippedPayload;
 import com.jayptucker.heroesevolved.network.GirdersPayload;
@@ -8,9 +9,9 @@ import com.jayptucker.heroesevolved.reborn.LeavingGeometry;
 import com.jayptucker.heroesevolved.town.PictureHouse;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -47,7 +48,9 @@ public final class BeamFilm {
         @Override public boolean there() { return here(); }
         @Override public float black(float t) { return Math.max(1 - Mth.clamp(t / 8, 0, 1), Mth.clamp((t - (END - 6)) / 6, 0, 1) * .85F); }
         @Override public void skipped() { PacketDistributor.sendToServer(FilmSkippedPayload.INSTANCE); }
-        @Override public void sound(int at) { look(at); }
+        @Override public void sound(int at) {}
+        @Override public List<Player> cast() { return told == null ? List.of() : FilmBodies.players(where, told.people()); }
+        @Override public @Nullable Vec3 looks(Player who, int t) { return BeamFilm.looks(who, t); }
     };
 
     private BeamFilm() {}
@@ -137,13 +140,11 @@ public final class BeamFilm {
         event.setFOV(t < MEET - 4 ? 54 : t < RUNS ? 44 : t < BLUE - 6 ? 62 : t < OFF ? 52 - 8 * k(t, BLUE, OFF) : t < OUTSIDE ? 70 : t < INSIDE ? 66 : t < CLOCK - 4 ? 66 : t < LOOKS - 6 ? 54 : 42);
     }
 
-    // ------------------------------------------------------------------ this player's own head
+    // ------------------------------------------------------------------ what they look at
 
-    private static void look(int t) {
-        LocalPlayer p = Minecraft.getInstance().player;
-        if (p == null || told == null || lab == null) return;
-        boolean reaches = told.people().stream().limit(2).anyMatch(id -> id == p.getId());
-        Vec3 to = t < OFF || reaches && t < SPENT + 4 ? HANDS : t < SPENT + 10 ? WALL : t >= CLOCK + 3 && t < LOOKS - 4 ? LIES : t >= LOOKS - 4 ? HIS.add(0, 1.6, 0) : HANDS;
-        GirdersFilm.turn(p, at(to).subtract(p.getEyePosition()), t < 2 ? 1 : .3F);
+    private static @Nullable Vec3 looks(Player who, int t) {
+        if (told == null || lab == null) return null;
+        boolean reaches = told.people().stream().limit(2).anyMatch(id -> id == who.getId());
+        return at(t < OFF || reaches && t < SPENT + 4 ? HANDS : t < SPENT + 10 ? WALL : t >= CLOCK + 3 && t < LOOKS - 4 ? LIES : t >= LOOKS - 4 ? HIS.add(0, 1.6, 0) : HANDS);
     }
 }

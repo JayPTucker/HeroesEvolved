@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
 import com.jayptucker.heroesevolved.network.FilmSkippedPayload;
 import com.jayptucker.heroesevolved.network.GirdersPayload;
@@ -9,8 +10,8 @@ import com.jayptucker.heroesevolved.reborn.LeavingGeometry.Way;
 import com.jayptucker.heroesevolved.town.PictureHouse;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -18,6 +19,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 import static com.jayptucker.heroesevolved.reborn.LeavingGeometry.*;
 
@@ -39,7 +42,15 @@ public final class LeavingFilm {
         @Override public boolean there() { return where != null && Minecraft.getInstance().level == where; }
         @Override public float black(float t) { return LeavingGeometry.black(t); }
         @Override public void skipped() { PacketDistributor.sendToServer(FilmSkippedPayload.INSTANCE); }
-        @Override public void sound(int at) { look(at); }
+        @Override public void sound(int at) {}
+        @Override public List<Player> cast() { return told == null ? List.of() : FilmBodies.players(where, told.people()); }
+        @Override public @Nullable Vec3 looks(Player who, int t) { return LeavingFilm.looks(who, t); }
+        @Override public float quick(Player who, int t) { return t < FROM[piece(t)] + 2 ? 1 : back(place(who), t) ? .22F : .6F; }
+        // (Whoever has skipped it, or ran into something on the way, still runs with the rest of them here.)
+        @Override public @Nullable Vec3 stands(Player who, int t) {
+            int i = told == null ? -1 : told.people().indexOf(who.getId());
+            return i < 0 || way == null || spot == null || where == null ? null : LeavingGeometry.place(where, way, spot, i, told.people().size(), t);
+        }
     };
 
     private LeavingFilm() {}
@@ -94,16 +105,16 @@ public final class LeavingFilm {
         event.setFOV(piece(t) == LOOK ? 58 - 26 * k(t, FROM[LOOK] + RUNS_ON, TO[LOOK] - 10) : piece(t) == 0 ? 54 : 62);
     }
 
-    /** This player looks where they run; whoever stops looks back at the town. */
-    private static void look(int t) {
-        LocalPlayer p = Minecraft.getInstance().player;
-        if (p == null || way == null || told == null) return;
-        int piece = piece(t), i = Math.max(0, told.people().indexOf(p.getId()));
-        boolean looks = i == (told.people().size() > 1 ? 1 : 0);
-        Vec3 ahead;
-        if (piece == 0) ahead = spot.at(out(), 0, 0).subtract(spot.at(0, 0, 0));
-        else ahead = way.ahead(along(way, i, t, looks));
-        if (piece == LOOK && looks && t > FROM[LOOK] + RUNS_ON) GirdersFilm.turn(p, over(THEY_START, 0, 1.4).subtract(p.getEyePosition()), .22F);
-        else GirdersFilm.turn(p, ahead, t < FROM[piece] + 2 ? 1 : .6F);
+    private static int place(Player who) { return Math.max(0, told.people().indexOf(who.getId())); }
+    /** Whether the {@code i}th of them is the one who stops and looks back, and does so now. */
+    private static boolean stops(int i) { return i == LeavingGeometry.looks(told.people().size()); }
+    private static boolean back(int i, int t) { return stops(i) && piece(t) == LOOK && t > FROM[LOOK] + RUNS_ON; }
+
+    /** They look where they run; whoever stops looks back at the town. */
+    private static @Nullable Vec3 looks(Player who, int t) {
+        if (way == null || told == null || spot == null || where == null) return null;
+        int i = place(who);
+        if (back(i, t)) return over(THEY_START, 0, 1.4);
+        return who.getEyePosition().add(piece(t) == 0 ? spot.at(out(), 0, 0).subtract(spot.at(0, 0, 0)) : way.ahead(along(way, i, t, stops(i))));
     }
 }

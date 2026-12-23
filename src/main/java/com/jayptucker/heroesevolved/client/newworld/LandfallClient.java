@@ -416,6 +416,9 @@ public final class LandfallClient {
         event.getInput().shiftKeyDown = false;
     }
 
+    /** Your eyes too, while it films: whoever comes down beside you is in your film, and you in theirs. */
+    @SubscribeEvent public static void turn(net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent event) { if (filming()) event.setMouseSensitivity(-1 / 3D); }
+
     @SubscribeEvent public static void hand(RenderHandEvent event) { if (filming()) event.setCanceled(true); }
 
     @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event) { if (filming()) event.setCanceled(true); }

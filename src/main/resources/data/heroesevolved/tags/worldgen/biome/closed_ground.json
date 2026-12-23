@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:is_forest",
+    "#minecraft:is_taiga",
+    "#minecraft:is_jungle",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    { "id": "#c:is_swamp", "required": false },
+    { "id": "terralith:yellowstone", "required": false },
+    { "id": "terralith:haze_mountain", "required": false },
+    { "id": "terralith:alpine_highlands", "required": false },
+    { "id": "terralith:stony_spires", "required": false },
+    { "id": "terralith:mirage_isles", "required": false },
+    { "id": "terralith:skylands_autumn", "required": false },
+    { "id": "terralith:skylands_spring", "required": false },
+    { "id": "terralith:skylands_summer", "required": false },
+    { "id": "terralith:skylands_winter", "required": false },
+    { "id": "terralith:brushland", "required": false }
+  ]
+}

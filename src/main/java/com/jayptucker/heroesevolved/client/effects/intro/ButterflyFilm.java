@@ -1,11 +1,15 @@
 package com.jayptucker.heroesevolved.client.effects.intro;
 
+import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.time.TimeMotion;
 import com.jayptucker.heroesevolved.time.wayback.ButterflyGeometry;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
 
 import static com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.play;
 import static com.jayptucker.heroesevolved.time.wayback.ButterflyGeometry.*;
@@ -22,6 +26,12 @@ public final class ButterflyFilm {
         @Override public int end() { return END; }
         @Override public Vec3[] camera(float t) { return ButterflyGeometry.camera(t); }
         @Override public float black(float t) { return MomentFilm.edges(t, END); }
+        // Whoever stands over him looks down at him, on one knee before them; the rest at the two of them, from round the road.
+        @Override public List<Player> cast() { return FilmBodies.round(ButterflyGeometry.sylar(), 14); }
+        @Override public Vec3 looks(Player who, int t) {
+            Vec3 from = strikes(), at = FilmBodies.spot(who) == null ? who.position() : FilmBodies.spot(who);
+            return ButterflyGeometry.sylar().add(0, at.subtract(from).horizontalDistance() < 1 ? .95 : 1.5, 0);
+        }
 
         @Override public void sound(int at) {
             // Every time they drop out of the world: a small, falling tear of the same sound they came in with.

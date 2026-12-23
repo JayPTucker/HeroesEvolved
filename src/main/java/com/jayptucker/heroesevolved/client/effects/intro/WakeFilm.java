@@ -1,13 +1,17 @@
 package com.jayptucker.heroesevolved.client.effects.intro;
 
+import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.network.FilmSkippedPayload;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.time.wayback.WakeGeometry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.List;
 
 import static com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.play;
 import static com.jayptucker.heroesevolved.time.wayback.WakeGeometry.*;
@@ -33,6 +37,9 @@ public final class WakeFilm {
         @Override public Vec3[] camera(float t) { return WakeGeometry.camera(t); }
         @Override public float black(float t) { return MomentFilm.edges(t, END); }
         @Override public void skipped() { PacketDistributor.sendToServer(FilmSkippedPayload.INSTANCE); }
+        // They stand down the avenue from where he stops, and watch him come.
+        @Override public List<Player> cast() { return FilmBodies.round(WakeGeometry.stands(), 14); }
+        @Override public Vec3 looks(Player who, int t) { return WakeGeometry.sylar(t).add(0, 1.6, 0); }
 
         @Override public void sound(int at) {
             // The hand that sticks: a click and a creak of glass, each try harder than the last.

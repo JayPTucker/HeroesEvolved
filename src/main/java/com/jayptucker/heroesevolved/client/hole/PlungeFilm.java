@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client.hole;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.VisualComfort;
+import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.endportal.ChapterGeometry;
 import com.jayptucker.heroesevolved.endportal.PlungeGeometry;
@@ -97,6 +98,7 @@ public final class PlungeFilm {
         if (mc.level == null || mc.player == null) return;
         boolean was = playing();
         quiet();
+        FilmBodies.let(PlungeFilm.class);
         now = payload;
         where = mc.level;
         slot = payload.people().indexOf(mc.player.getUUID());
@@ -130,6 +132,7 @@ public final class PlungeFilm {
         quiet();
         now = null;
         where = null;
+        FilmBodies.let(PlungeFilm.class);
         slot = fell = -1;
         told = skipped = false;
         sneakHeld = 0;
@@ -205,6 +208,7 @@ public final class PlungeFilm {
         float t = t(0);
         if (part(PlungePayload.PULL)) haul(mc, t);
         else if (part(PlungePayload.ARRIVE)) arrive(mc, t);
+        else if (part(PlungePayload.GREET)) greet(mc, t);
         if (slot < 0) {
             if (part(PlungePayload.PULL) && t > pull(now.people().size()) + 20) stop();
             return;
@@ -235,12 +239,13 @@ public final class PlungeFilm {
         PacketDistributor.sendToServer(PlungeSeenPayload.INSTANCE);
     }
 
-    /** Everyone it has taken off their feet goes along its path, whoever's game this is. */
+    /** Everyone it has taken off their feet goes along its path, whoever's game this is; and all of them are dragged round to look at it, as their own lens is. */
     private static void haul(Minecraft mc, float t) {
         int count = now.people().size();
         for (int i = 0; i < count; i++) {
             Player p = rider(i);
             int sweep = swept(i, count);
+            if (p != null && t >= LOOSE && t <= taken(i, count) + 3 && p.isAlive()) FilmBodies.look(PlungeFilm.class, p, now.at().add(0, .4, 0), .25F);
             if (p == null || t < sweep || t > taken(i, count) + 3) continue;
             Vec3 from = SWEPT.computeIfAbsent(p.getUUID(), id -> p.position());
             int turn = (i & 1) == 0 ? 1 : -1;
@@ -256,6 +261,15 @@ public final class PlungeFilm {
             float into = t - out(i, count);
             if (p == null || into < -OUT_READY || into > FLIGHT + 1) continue;
             put(p, flying(i, count, into - 1), flying(i, count, into));
+        }
+    }
+    /** They watch it come, and stand looking up at its head for as long as it speaks. */
+    private static void greet(Minecraft mc, float t) {
+        if (t < 0 || t >= last() + LOOK_UP || !(mc.level.getEntity(now.dragon()) instanceof EnderDragon dragon)) { FilmBodies.let(PlungeFilm.class); return; }
+        Vec3 to = dragon.position().add(now.in().scale(-7.4).add(0, 3.1, 0).scale(smooth(LANDS - 16, LANDS, t)));
+        for (int i = 0; i < now.people().size(); i++) {
+            Player p = rider(i);
+            if (p != null && p.isAlive() && !p.isSpectator()) FilmBodies.look(PlungeFilm.class, p, to, .2F);
         }
     }
     /** Where the {@code i}th is, {@code into} ticks after they are thrown out. */

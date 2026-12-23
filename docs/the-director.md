@@ -44,7 +44,6 @@ edge and a gauge. It wants **400,000 FE**, takes it from any side, and gives non
 | --- | --- |
 | Any mod's **cable or generator** against the socket | Eight minutes at 40 FE a tick |
 | A **battery**: put the block against it, or hold a charged one and use it on the socket | A moment |
-| **Electrokinesis's lightning** ([machines.md](machines.md#lightning-charges-machines)) | 40 seconds of Live Current, or ten Thunderstrikes |
 | **Crouch at the foot** and crank it by hand: no other mod needed | Over thirteen minutes alone, a little over three for four of you |
 
 Amber light winds up round the mast as it fills, and the lamp on top beats when it is full. Use the socket with an empty hand to

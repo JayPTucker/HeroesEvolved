@@ -138,8 +138,14 @@ public final class Gathering {
         p.stopRiding();
         p.stopFallFlying();
         Vec3 d = look.subtract(to);
-        p.teleportTo(world, to.x, to.y, to.z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), 0);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        p.teleportTo(world, to.x, to.y, to.z, yaw, 0);
         p.setPos(to);
+        // (Head and body at once: the others' screens are told of them apart, and saw the one turn before the other.)
+        p.setYRot(yaw);
+        p.setXRot(0);
+        p.setYHeadRot(yaw);
+        p.setYBodyRot(yaw);
         p.setDeltaMovement(Vec3.ZERO);
         p.resetFallDistance();
         // (A scene may put somebody past a door the dungeon hasn't seen them come through, or past the line round Noonday.)

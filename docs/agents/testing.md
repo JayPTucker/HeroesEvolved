@@ -99,6 +99,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   and `py -3 tools/pose-audit.py --check` whenever a gesture (`ArmPose`) does. `py -3 tools/checks.py` runs those four
   at once (`--build` adds the build) and prints one line each, with the tail of any that fails. `balance.py` reads the
   newer action dump of the two game-test worlds (the full suite's, `tools/test.py`'s).
+- **The land check** (`tools/land-check.init.gradle`, `runServer`, about a minute) makes a real world with nobody in it and
+  writes `build/land-check/<name>/land-check.txt`: the old world compared block by block with another run's, 48 landings in the
+  new world, ores a chunk, structure sets each world leaves out, and biomes with no monsters. Run it, with and without the
+  terrain mod's jars (`-Pterralith=<folder>`), after changing `KeptLand`, `LandingSpots`, `NewWorldGen` or a biome tag. **Two runs of
+  the same game never match exactly:** compare with a second plain run before calling a difference yours.
 - **Game tests call the server directly.** They never press a key, so a broken click, double-tap or key binding passes
   every test. The fighting preview's `-Pinput` run and `flight-roll-preview` are the checks of real input (see
   [previews.md](previews.md)).
@@ -312,6 +317,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   Even a few blocks past the edge can be too far: the chunks next to the forced ones load but never tick entities, so
   an Ender Dragon three blocks outside `rewind_empty` sometimes never placed its parts (December 2026,
   `PowerComboGameTests.theDragonIsReachedAtItsHeadAndStruckOnItsChest`, which now hovers it over the structure).
+  A few ticks can also be too few on a busy machine, where a tick is quick and the chunk is not: `LoadedGround.hold` waits
+  for the ground itself (`TurningGameTests.theGlassBringsNoonDown` waited 20 ticks and now and then hit nobody).
+  Placing a block loads its chunk but doesn't wake it: of 150 mobs put on such land the same moment none was found, and
+  with `hold` first all 150 were (`PuppetGameTests.held`, whose mob 12 blocks ahead could stand in the next chunk).
 
 - **Chunks far out take as long as they take.** Ticks here run as fast as the computer can, and a chunk is made on its own time, so a step that waits for land, an
   entity to tick or a town to be built can pass thousands of ticks in a few seconds. Give such a test a big `timeoutTicks` (12,000 to 24,000), and hold its chunks with a

@@ -243,6 +243,9 @@ public final class Cutscenes {
     public static void place(ServerPlayer p, ServerLevel level, Vec3 at, float yaw, float pitch) {
         NewWorld.moving(p, () -> p.teleportTo(level, at.x, at.y, at.z, yaw, pitch));
         if (p.level() == level) p.absMoveTo(at.x, at.y, at.z, yaw, pitch);
+        // Head and body with it: the others' screens are told of those apart.
+        p.setYHeadRot(yaw);
+        p.setYBodyRot(yaw);
         p.setDeltaMovement(Vec3.ZERO);
         p.fallDistance = 0;
     }
