@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.shade;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.Ultimates;
 import com.jayptucker.heroesevolved.intro.Assailant;
+import com.jayptucker.heroesevolved.intro.AwakeningCamera;
 import com.jayptucker.heroesevolved.intro.AwakeningScene;
 import com.jayptucker.heroesevolved.intro.Danger;
 import com.jayptucker.heroesevolved.newpower.Captives;
@@ -94,6 +95,14 @@ public final class ShadeWakes implements AwakeningScene {
         p.setYRot(yaw); p.setYHeadRot(yaw); p.setXRot(pitch);
         if (p.connection != null) p.connection.teleport(p.getX(), p.getY(), p.getZ(), yaw, pitch);
     }
+    /** Up again, and level: at whoever it has hold of, or the way they faced. Nobody comes out of it staring at the sky. */
+    private static void gaze(ServerPlayer p, Scene s) {
+        Vec3 at = s.foe.here() ? s.foe.body.getEyePosition() : s.foe.bomb != null ? s.foe.bomb.position() : s.spot.add(StyleHits.level(p).scale(8)).add(0, 1.4, 0);
+        Vec3 d = at.subtract(s.spot.add(0, p.getEyeHeight(net.minecraft.world.entity.Pose.STANDING), 0));
+        float yaw = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG), pitch = (float) Mth.clamp(-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG, -30, 40);
+        p.setYRot(yaw); p.setYHeadRot(yaw); p.setXRot(pitch);
+        if (p.connection != null) p.connection.teleport(p.getX(), p.getY(), p.getZ(), yaw, pitch);
+    }
     /** Keeps them down there: folded, then lying still, until the scene has them up. */
     private static final class Lying extends Casts.Cast {
         private final Scene s;
@@ -144,7 +153,9 @@ public final class ShadeWakes implements AwakeningScene {
         if (s.under && Under.of(p) == s.state) {
             if (!Under.rise(p, s.spot, 8) && !Under.rise(p, null, 8)) Under.up(p, null);
         }
-        shot(who, s).send(p, RELEASES - UP);
+        // From a side of its own: the shot before this one was their eyes.
+        shot(AwakeningCamera.seen(who, w -> shot(w, s)), s).send(p, RELEASES - UP);
+        gaze(p, s);
     }
 
     /** Everyone else in this comes back; this doesn't. Its shadow takes it down, whatever was in it, and shuts. */
@@ -193,20 +204,25 @@ public final class ShadeWakes implements AwakeningScene {
     /** Low, over the ground they stand on and the shadow that lies on it; and then their own eyes, from under it. */
     @Override public Ultimates.Cam charging(Who who, int ticks) {
         if (!lies(who.owner())) return null;
-        return Ultimates.Cam.of(who.frame(), who.facing()).key(0, -1.6, 2.6, 1.5, .2, 0, .9).key(DROPS - 2, -1.1, 2.1, .9, .4, 0, .35).key(DROPS + 2, -.8, 1.7, .45, .3, 0, .05).until(DROPS + 2);
+        int by = who.side();
+        return Ultimates.Cam.of(who.frame(), who.facing()).key(0, -1.6, 2.6 * by, 1.5, .2, 0, .9).key(DROPS - 2, -1.1, 2.1 * by, .9, .4, 0, .35).key(DROPS + 2, -.8, 1.7 * by, .45, .3, 0, .05).until(DROPS + 2);
     }
     @Override public Ultimates.Cam releasing(Who who, int hold) {
         Scene s = scenes.get(who.owner().getUUID());
         return s != null && s.under ? NONE : null;
     }
-    /** Down by the ankles it has hold of, and them getting up behind it. */
+    /** Down by the ankles it has hold of, and them getting up past it, out from behind whoever it is. */
     private static Ultimates.Cam shot(Who who, Scene s) {
-        int hold = RELEASES - UP;
+        int hold = RELEASES - UP, by = who.side();
         Vec3 there = s.foe.bomb != null ? s.foe.bomb.position() : s.foe.here() ? s.foe.body.position() : null;
-        if (there == null) return Ultimates.Cam.of(s.spot, who.facing()).key(0, 1.6, .7, .3, 0, 0, .5).key(12, 2.3, 1.2, .8, 0, 0, 1.2).key(hold, 2.7, 1.5, 1.2, 0, 0, 1.4);
+        if (there == null) return Ultimates.Cam.of(s.spot, who.facing()).key(0, 1.6, .7 * by, .3, 0, 0, .5).key(12, 2.3, 1.2 * by, .8, 0, 0, 1.2).key(hold, 2.7, 1.5 * by, 1.2, 0, 0, 1.4);
         Vec3 way = there.subtract(s.spot).multiply(1, 0, 1);
         double off = way.length();
         way = off < .2 ? who.facing() : way.scale(1 / off);
-        return Ultimates.Cam.of(s.spot, way).key(0, off + 1.7, 1, .35, off, 0, .3).key(9, off + 1.9, 1.2, .55, off * .5, 0, .8).key(hold, off + 2.3, 1.6, 1.15, off * .4, 0, 1.25);
+        // One a way off is seen from behind, with them past its ankles.
+        if (off > 4) return Ultimates.Cam.of(s.spot, way).key(0, off + 1.7, by, .35, off, 0, .3).key(9, off + 1.9, 1.2 * by, .55, off * .5, 0, .8).key(hold, off + 2.3, 1.6 * by, 1.15, off * .4, 0, 1.25);
+        // From straight behind one that stands at arm's length there would be nothing to see but its back.
+        return Ultimates.Cam.of(s.spot, way).key(0, off + 1.5, 2.4 * by, .35, off, 0, .3).key(9, off * .6 + 1.5, 3 * by, .6, off * .5, 0, .8)
+                .key(hold, off * .6 + 1.7, 3.4 * by, 1.15, off * .4, 0, 1.2);
     }
 }

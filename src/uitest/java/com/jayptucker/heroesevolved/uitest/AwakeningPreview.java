@@ -370,7 +370,7 @@ public final class AwakeningPreview {
                 PreviewQuiet.check("AWAKENING", AwakeningService.wakes(p), scene.power + " wakes by itself");
             }
             case ALLY -> {
-                Wolf wolf = (Wolf) mob(world, EntityType.WOLF, at.add(0, 0, 14));
+                Wolf wolf = (Wolf) mob(world, EntityType.WOLF, at.add(0, 0, scene.power.equals("heavyweight") ? 7 : 14));
                 wolf.tame(p);
                 // Sitting, or it teleports to its owner at once and leaves its attackers off the frame.
                 wolf.setOrderedToSit(true);
@@ -411,6 +411,8 @@ public final class AwakeningPreview {
         if (awokeAt < 0 && !dormant(p)) {
             awokeAt = sceneAge;
             log("woke " + scene.power + " after " + (sceneAge - SETTLE) + " ticks");
+            // They were held where they are until it woke; from here on they can be thrown, as anybody's would be.
+            ACTORS.stream().filter(net.minecraft.world.entity.monster.Monster.class::isInstance).forEach(a -> ((Mob) a).setNoAi(false));
         }
         if (p.getHealth() < 1.5F) p.setHealth(4);
         if (awokeAt >= 0) {
@@ -665,6 +667,9 @@ public final class AwakeningPreview {
         p.setAirSupply(p.getMaxAirSupply());
         p.resetFallDistance();
         p.getFoodData().setFoodLevel(20);
+        // A sword in the hand of whoever was fighting, and nothing they picked up off the last ones.
+        p.getInventory().clearContent();
+        p.getInventory().setItem(p.getInventory().selected, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
     }
 
     private static void finish(ServerPlayer p) {
@@ -680,6 +685,8 @@ public final class AwakeningPreview {
     }
 
     private static void title(ServerPlayer p, Component title, Component subtitle) {
+        // (A photograph is named for what is in it; a title across the middle only hides that.)
+        if (photos()) return;
         p.connection.send(new ClientboundSetTitlesAnimationPacket(5, 70, 15));
         p.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
         p.connection.send(new ClientboundSetTitleTextPacket(title));

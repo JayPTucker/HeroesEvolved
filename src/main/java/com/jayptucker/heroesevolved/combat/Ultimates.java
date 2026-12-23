@@ -530,6 +530,8 @@ public final class Ultimates {
         private final Vec3 origin, facing, side;
         private final List<UltimateCameraPayload.Key> keys = new ArrayList<>();
         private int until = -1;
+        /** Whoever stands right up against the lens isn't drawn: an Ultimate frames its foe on purpose, any other scene has bystanders. */
+        private boolean clear;
 
         Cam(Vec3 origin, Vec3 facing) {
             this.origin = origin;
@@ -538,7 +540,11 @@ public final class Ultimates {
         }
 
         /** A path in a frame of your own (where it starts, the flat way it faces), for a scene that isn't an Ultimate. */
-        public static Cam of(Vec3 origin, Vec3 facing) { return new Cam(origin, facing); }
+        public static Cam of(Vec3 origin, Vec3 facing) {
+            Cam cam = new Cam(origin, facing);
+            cam.clear = true;
+            return cam;
+        }
 
         private Vec3 at(double f, double s, double u) { return origin.add(facing.scale(f)).add(side.scale(s)).add(0, u, 0); }
 
@@ -573,11 +579,31 @@ public final class Ultimates {
             return this;
         }
 
+        /**
+         * How much {@code bodies} would be in the way of it: at every key and half way to the next, an eye inside one or up
+         * against it, or one between the eye and what it looks at. (Keys that go with a body aren't counted.)
+         */
+        public double hidden(java.util.Collection<net.minecraft.world.phys.AABB> bodies) {
+            List<UltimateCameraPayload.Key> path = keys.stream().filter(k -> k.follow() < 0).sorted(Comparator.comparingInt(UltimateCameraPayload.Key::tick)).toList();
+            double sum = 0;
+            for (int i = 0; i < path.size(); i++) {
+                UltimateCameraPayload.Key k = path.get(i), next = i + 1 < path.size() ? path.get(i + 1) : k;
+                for (int half = 0; half < (next == k ? 1 : 2); half++) {
+                    Vec3 eye = k.eye().lerp(next.eye(), half * .5), look = k.look().lerp(next.look(), half * .5);
+                    for (net.minecraft.world.phys.AABB body : bodies) {
+                        if (body.inflate(.6).contains(eye)) sum += 3;
+                        if (body.clip(eye, eye.lerp(look, .85)).isPresent()) sum++;
+                    }
+                }
+            }
+            return sum;
+        }
+
         /** The path as it is sent: keys in order, {@code length} ticks unless {@link #until} said otherwise. */
         public UltimateCameraPayload payload(int player, int length) {
             List<UltimateCameraPayload.Key> sorted = new ArrayList<>(keys);
             sorted.sort(Comparator.comparingInt(UltimateCameraPayload.Key::tick));
-            return new UltimateCameraPayload(player, until < 0 ? length : until, sorted);
+            return new UltimateCameraPayload(player, until < 0 ? length : until, sorted, clear);
         }
 
         /**

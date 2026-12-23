@@ -84,6 +84,20 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
 - **A power can stage its own waking** (`intro/AwakeningScene`, December 22, 2026; Heavyweight, Shade, Overgrowth and Entropy do). The session,
   shield, second wind, camera and music stay `PowerIntroService`'s; the scene has each tick. Prefer it to another branch in
   that class's switches: [new-powers.md](new-powers.md), "How they wake".
+- **Somebody is always standing where the camera wants to be.** An awakening in a fight has attackers all round it: the
+  first photographs were an armoured back, or the inside of a zombie. Three things answer it, and a new scene's shots
+  get all three by using them: `AwakeningCamera.seen(who, shot)` asks for the shot from both sides and keeps the one
+  with fewer bodies in it (`Ultimates.Cam.hidden`), and the answer is `Who.side()`, which every sideways number in
+  `charging` and `releasing` is multiplied by; a path from `Cam.of` leaves out whoever has the lens inside them or
+  all but (`UltimateCamera.lens`; an Ultimate's own path doesn't, its foe is framed on purpose); and the one who
+  attacks stands straight ahead of the owner, so a shot from the front starts 2 blocks or more to the side.
+- **Look at what covers the person.** Heavyweight's slabs land on the middle of a dent, which is where they were
+  standing (`HeavyweightService.dent(..., bare)` leaves them out); a sword hid the hand that Overgrowth's shoot grows
+  on (`ClientFists.BARE`: gestures drawn with empty hands); a hand meant to be before the face was at the knee,
+  because the body bows and takes the arm down with it (add the bow to the arm's angle); and the shared `wide` shot,
+  made for a blast, showed a ring four blocks wide as a wreath on a lawn.
+- **Give the eyes back level.** A scene that turns the owner's look (Shade's, up through the hole) turns it back before
+  the view is theirs again (`ShadeWakes.gaze`), or they come out of it staring at the sky.
 - **Film a falling owner from where they really are.** The client goes on falling for a tick or two after the server
   stops them, so a shot framed on `player.position()` shows them sunk out of it. Pin them first (`Waking.settle`:
   `PowerCombos.face` sends the position, `PowerCombos.hover` holds it).

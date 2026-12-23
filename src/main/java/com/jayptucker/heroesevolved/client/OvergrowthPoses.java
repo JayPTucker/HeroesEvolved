@@ -254,7 +254,7 @@ public final class OvergrowthPoses {
             case OG_AWAKEN -> {
                 float a = AWAKENED, lift = move(age, 2, 15, Ease.SMOOTH), open = move(age, a - 2, a + 3.5F, Ease.DRIVE), rest = move(age, a + 14, a + 28, Ease.SMOOTH);
                 // One hand held up before the face, turning over; the other in the ash.
-                main(main, in, Mth.lerp(open, Mth.lerp(lift, -.35F, -1.25F), -2.5F) * (1 - .62F * rest) + strain * (1 - open) * .6F, .42F * lift * (1 - open), 0, -.5F * open * (1 - rest));
+                main(main, in, Mth.lerp(open, Mth.lerp(lift, -.35F, -2.1F), -2.5F) * (1 - .62F * rest) + strain * (1 - open) * .6F, .42F * lift * (1 - open), 0, -.5F * open * (1 - rest));
                 off(off, in, Mth.lerp(open, -.12F, -2.4F) * (1 - rest), 0, 0, Mth.lerp(open, .1F, -.5F) * (1 - rest));
             }
             default -> { }

@@ -152,7 +152,8 @@ public final class HeavyweightWakes implements AwakeningScene {
             s.held = Load.caught(p, null, s.shape, WEIGHS, over.add(0, s.shape.half(), 0));
         }
         s.falling = null;
-        dent(p, p.position(), 3.4, 9);
+        // (No slabs: they would land on top of whoever is standing in the middle of it, and they are who this is about.)
+        dent(p, p.position(), 3.4, 9, true);
         shake(p, p.position(), 20, 1.1F, 12);
         show(p, Piece.HEAVY_CATCH, p.position().add(0, 2, 0), p.position().add(0, 6, 0), 1, p, 1);
         sound(p, p.position(), SoundEvents.ANVIL_LAND, .55F, .5F);
@@ -170,7 +171,7 @@ public final class HeavyweightWakes implements AwakeningScene {
         Weights.WEIGHTS.refresh(p);
         if (s == null) return;
         // It goes up the rest of the way, and the ground under them gives a little more.
-        dent(p, p.position(), 1.8, 3);
+        dent(p, p.position(), 1.8, 3, true);
         sound(p, p.position(), cue(PowerCue.DODGE), 1, .7F);
     }
 
@@ -237,20 +238,23 @@ public final class HeavyweightWakes implements AwakeningScene {
 
     // ---- Seen
 
-    /** From the ground in front of them, looking up past them at what is on its way; then level with their face as it stops. */
+    /** Where the first shot ends, ahead of them and to the side, and the second begins. */
+    private static final double LAST_F = 3.6, LAST_S = 2.3;
+
+    /** From the ground before them and off to one side (whoever they face stands straight ahead), looking up at what is on its way; then level with their face as it stops. */
     @Override public Ultimates.Cam charging(Who who, int ticks) {
         Scene s = scenes.get(who.owner().getUUID());
         return Ultimates.Cam.of(s == null ? who.frame() : s.stand, who.facing())
-                .key(0, 2.6, .9, .5, 0, 0, 5.5).key(CATCHES - 2, 3, 1.1, .45, 0, 0, 3.6).key(CATCHES + 1, 3.6, 1.5, .6, 0, 0, 1.9)
-                .key(ticks, 3.9, 1.9, .8, 0, 0, 2.05);
+                .key(0, 2.1, 2.4 * who.side(), .5, 0, 0, 5).key(CATCHES - 2, 2.4, 2.4 * who.side(), .45, 0, 0, 3.4).key(CATCHES + 1, 3, 2.3 * who.side(), .6, 0, 0, 1.9)
+                .key(ticks, LAST_F, LAST_S * who.side(), .8, 0, 0, 2.05);
     }
     /** Round to behind their shoulder, down the line it goes. */
     @Override public Ultimates.Cam releasing(Who who, int hold) {
         Scene s = scenes.get(who.owner().getUUID());
         if (s == null || s.held == null) return null;
         aims(who, s);
-        Vec3 f = who.facing(), side = new Vec3(-f.z, 0, f.x), right = new Vec3(-s.way.z, 0, s.way.x);
-        Vec3 was = s.stand.add(f.scale(3.9)).add(side.scale(1.9)).add(0, .8, 0), up = s.stand.add(0, 2.2, 0);
+        Vec3 f = who.facing(), side = new Vec3(-f.z, 0, f.x).scale(who.side()), right = new Vec3(-s.way.z, 0, s.way.x);
+        Vec3 was = s.stand.add(f.scale(LAST_F)).add(side.scale(LAST_S)).add(0, .8, 0), up = s.stand.add(0, 2.2, 0);
         double way = Math.signum(right.dot(was.subtract(s.stand)));
         if (way == 0) way = 1;
         Vec3 aside = s.stand.add(right.scale(3.6 * way)).add(0, 1.3, 0), behind = s.stand.subtract(s.way.scale(3.9)).add(right.scale(1.9 * way)).add(0, 2.1, 0);

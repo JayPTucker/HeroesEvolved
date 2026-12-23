@@ -42,12 +42,22 @@ public final class AwakeningCamera {
     }
 
     /** The charge's path over {@code ticks}: over the shoulder, round to the side, low in front as it peaks. */
-    public static Ultimates.Cam charge(Vec3 origin, Vec3 facing, int ticks) {
+    public static Ultimates.Cam charge(Vec3 origin, Vec3 facing, int ticks) { return charge(origin, facing, ticks, 1); }
+    /** The same from one {@code side} of them or the other. */
+    public static Ultimates.Cam charge(Vec3 origin, Vec3 facing, int ticks, int side) {
         int round = Math.max(2, Math.round(ticks * .55F));
         return Ultimates.Cam.of(origin, facing)
                 .key(0, -3, 1.6, 2, 0, 0, 1.2)
-                .key(round, .4, 3.6, 1.7, 0, 0, 1.15)
-                .key(Math.max(round + 1, ticks), END_F, END_S, END_U, 0, 0, END_LOOK);
+                .key(round, .4, 3.6 * side, 1.7, 0, 0, 1.15)
+                .key(Math.max(round + 1, ticks), END_F, END_S * side, END_U, 0, 0, END_LOOK);
+    }
+
+    /** {@code who}, seen from whichever side has fewer people in the way of {@code shot}: their right, unless that is worse. */
+    public static AwakeningScene.Who seen(AwakeningScene.Who who, java.util.function.Function<AwakeningScene.Who, Ultimates.Cam> shot) {
+        java.util.List<net.minecraft.world.phys.AABB> bodies = who.owner().level().getEntitiesOfClass(LivingEntity.class,
+                who.owner().getBoundingBox().inflate(8), other -> other != who.owner() && other.isAlive() && !other.isSpectator()).stream().map(LivingEntity::getBoundingBox).toList();
+        if (bodies.isEmpty()) return who.from(1);
+        return shot.apply(who.from(-1)).hidden(bodies) < shot.apply(who.from(1)).hidden(bodies) ? who.from(-1) : who.from(1);
     }
 
     /** Starts the charge's shot for {@code owner}; returns the frame's facing, which the release keeps. */
@@ -61,13 +71,14 @@ public final class AwakeningCamera {
      * Out and up from the charge's last frame until a ring of {@code reach} round the owner is all in view, seen from in
      * front and to the side so their face is in it too, then a slow drift while it plays, handing back at {@code hold}.
      */
-    public static Ultimates.Cam wide(Vec3 origin, Vec3 facing, double reach, int hold) {
+    public static Ultimates.Cam wide(Vec3 origin, Vec3 facing, double reach, int hold) { return wide(origin, facing, reach, hold, 1); }
+    private static Ultimates.Cam wide(Vec3 origin, Vec3 facing, double reach, int hold, int side) {
         double f = 2 + reach * .55, s = 3 + reach * .8, u = 2.5 + reach * .55;
         int out = Mth.clamp((int) Math.round(4 + reach * .4), 5, 12);
         return Ultimates.Cam.of(origin, facing)
-                .key(0, END_F, END_S, END_U, 0, 0, END_LOOK)
-                .key(out, f, s, u, 0, 0, 1)
-                .key(Math.max(out + 1, hold), f * .8, s * 1.12 + 1, u * 1.05, 0, 0, 1)
+                .key(0, END_F, END_S * side, END_U, 0, 0, END_LOOK)
+                .key(out, f, s * side, u, 0, 0, 1)
+                .key(Math.max(out + 1, hold), f * .8, (s * 1.12 + 1) * side, u * 1.05, 0, 0, 1)
                 .until(Math.max(out + 1, hold) + LINGER);
     }
 
@@ -75,20 +86,21 @@ public final class AwakeningCamera {
      * Owner and ward both in frame: the eye out to the side of the line between them (the side the charge's shot was
      * on), far enough back to hold both, looking at the point between them, handing back at {@code hold}.
      */
-    public static Ultimates.Cam ward(Vec3 origin, Vec3 facing, Vec3 owner, Vec3 ward, int hold) {
+    public static Ultimates.Cam ward(Vec3 origin, Vec3 facing, Vec3 owner, Vec3 ward, int hold) { return ward(origin, facing, owner, ward, hold, 1); }
+    private static Ultimates.Cam ward(Vec3 origin, Vec3 facing, Vec3 owner, Vec3 ward, int hold, int on) {
         Vec3 line = ward.subtract(owner).multiply(1, 0, 1);
         double d = line.length();
         Vec3 along = d < 1e-3 ? facing : line.scale(1 / d);
         Vec3 side = new Vec3(-along.z, 0, along.x);
-        // The side the charge's shot ended on: the frame's right.
-        Vec3 right = new Vec3(-facing.z, 0, facing.x);
+        // The side the charge's shot ended on: the frame's right, or its left.
+        Vec3 right = new Vec3(-facing.z, 0, facing.x).scale(on);
         if (side.dot(right) < 0) side = side.scale(-1);
         Vec3 mid = owner.add(ward).scale(.5).add(0, 1, 0);
         double back = Math.max(7, d * .8 + 5), up = 3 + d * .25;
         Vec3 eye = mid.add(side.scale(back)).subtract(along.scale(back * .25)).add(0, up, 0);
         Vec3 later = mid.add(side.scale(back + 1.5)).add(along.scale(back * .15)).add(0, up + .6, 0);
         int out = Mth.clamp((int) Math.round(5 + d * .3), 6, 12);
-        Ultimates.Cam cam = Ultimates.Cam.of(origin, facing).key(0, END_F, END_S, END_U, 0, 0, END_LOOK);
+        Ultimates.Cam cam = Ultimates.Cam.of(origin, facing).key(0, END_F, END_S * on, END_U, 0, 0, END_LOOK);
         cam.key(out, eye, mid);
         cam.key(Math.max(out + 1, hold), later, mid);
         return cam.until(Math.max(out + 1, hold) + LINGER);
@@ -169,10 +181,11 @@ public final class AwakeningCamera {
      * The release's shot for an owner whose power reaches {@code reach} (or who saved an ally, then both in frame), sent
      * at once; it begins where the charge's shot ended.
      */
-    static void release(ServerPlayer owner, Vec3 origin, Vec3 facing, LivingEntity ward, double reach, int hold) {
+    static void release(ServerPlayer owner, Vec3 origin, Vec3 facing, LivingEntity ward, double reach, int hold) { release(owner, origin, facing, ward, reach, hold, 1); }
+    static void release(ServerPlayer owner, Vec3 origin, Vec3 facing, LivingEntity ward, double reach, int hold, int side) {
         Ultimates.Cam cam = ward != null && ward != owner && ward.isAlive()
-                ? ward(origin, facing, owner.position(), ward.position(), hold)
-                : wide(origin, facing, reach, hold);
+                ? ward(origin, facing, owner.position(), ward.position(), hold, side)
+                : wide(origin, facing, reach, hold, side);
         cam.send(owner, hold + LINGER);
     }
 

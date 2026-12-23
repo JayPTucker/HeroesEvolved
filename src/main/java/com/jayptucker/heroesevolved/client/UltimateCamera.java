@@ -38,6 +38,9 @@ public final class UltimateCamera {
     /** When the letterbox began to close: a path that takes over from one still playing keeps it shut. */
     private static long opened = Long.MIN_VALUE;
     private static int ticks;
+    /** Whether whoever is up against the lens is left out of this path's shots, and how near that is. */
+    private static boolean clear;
+    private static final double LENS = .55;
     private static CameraType before;
     /** Closer than this to what it looks at, a shot would be inside the body it frames: the ordinary view takes over. */
     private static final double MIN_DISTANCE = .5;
@@ -57,6 +60,7 @@ public final class UltimateCamera {
         if (!playing()) opened = mc.level.getGameTime();
         keys = payload.keys();
         ticks = payload.ticks();
+        clear = payload.clear();
         start = mc.level.getGameTime();
         endsAt = start + ticks;
         lastEye = lastLook = null;
@@ -136,6 +140,13 @@ public final class UltimateCamera {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) { release(mc); return; }
         if (!keys.isEmpty() && mc.level.getGameTime() > endsAt + 1) release(mc);
+    }
+
+    /** A body with the lens in it, or all but, would be the whole picture: it isn't drawn. */
+    @SubscribeEvent
+    public static void lens(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
+        if (!clear || lastEye == null || event.getEntity() == Minecraft.getInstance().player || !playing()) return;
+        if (event.getEntity().getBoundingBox().inflate(LENS).contains(lastEye)) event.setCanceled(true);
     }
 
     /** Your feet stay put while the camera plays: the Ultimate moves your body itself. */

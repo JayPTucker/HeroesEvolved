@@ -115,7 +115,7 @@ final class HeavyweightArt {
         int steps = Math.clamp(1 + n, 1, 8);
         dent(c, a, at, r, t, steps, every, smooth(46, 70, t), hot, jumps);
         // The slabs, coming down on the middle of it.
-        if (n > 0) stack(c, laid(c, at.x, at.y, at.z).add(0, .09, 0), DOWN, n, 0, t, new Pile(Math.min(1.7, .42 + .24 * r) * clear(c, at.add(0, .6, 0), .7F), .06, 2.2, every, 3));
+        if (n > 0 && (a.seed() & com.jayptucker.heroesevolved.heavyweight.HeavyweightGeometry.BARE) == 0) stack(c, laid(c, at.x, at.y, at.z).add(0, .09, 0), DOWN, n, 0, t, new Pile(Math.min(1.7, .42 + .24 * r) * clear(c, at.add(0, .6, 0), .7F), .06, 2.2, every, 3));
         crown(c, at, r * .95F, .35F + .16F * r, t, 22 + r * 2, .55F, hot ? .05F : .35F, salt(a), null);
         if (n > 3) crown(c, at, r * 1.25F, .22F + .08F * r, t - steps * every, 20, .4F, .3F, salt(a) + 3, null);
         clods(c, at.add(0, .15, 0), Math.min(26, 5 + n + (int) (r * 2)), t, of, .12 + .03 * r, .26 + .03 * r, .1F + .012F * r, salt(a), null);

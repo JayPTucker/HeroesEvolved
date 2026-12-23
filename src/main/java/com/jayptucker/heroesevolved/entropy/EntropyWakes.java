@@ -113,7 +113,8 @@ public final class EntropyWakes implements AwakeningScene {
 
     /** From the side, at the height of the hands and what has stopped in front of them; then round to what they do with those hands. */
     @Override public Ultimates.Cam releasing(Who who, int hold) {
-        return Ultimates.Cam.of(who.frame(), who.facing()).key(0, 1, 2.3, 1.45, .75, 0, 1.4).key(BREAKS, 1.15, 1.9, 1.5, .95, 0, 1.35)
-                .key(RUNS + 4, 2.1, 1.5, 1.55, .25, 0, 1.3).key(hold, 1.7, .85, 1.6, .2, 0, 1.2);
+        int by = who.side();
+        return Ultimates.Cam.of(who.frame(), who.facing()).key(0, 1, 2.3 * by, 1.45, .75, 0, 1.4).key(BREAKS, 1.15, 1.9 * by, 1.5, .95, 0, 1.35)
+                .key(RUNS + 4, 2.1, 1.5 * by, 1.55, .25, 0, 1.3).key(hold, 1.7, .85 * by, 1.6, .2, 0, 1.2);
     }
 }

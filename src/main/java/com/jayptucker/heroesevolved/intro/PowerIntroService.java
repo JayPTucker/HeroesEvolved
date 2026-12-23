@@ -388,9 +388,12 @@ public final class PowerIntroService {
                 session.who = new AwakeningScene.Who(player, session.ward, session.peril, session.frame, session.facing);
             }
             session.scene().begin(session.who);
-            Ultimates.Cam own = session.scene().charging(session.who, session.spec.chargeTicks);
-            if (own != null) own.send(player, session.spec.chargeTicks + AwakeningCamera.CHARGE_HOLD);
-            else AwakeningCamera.charge(session.frame, session.facing, session.spec.chargeTicks).send(player, session.spec.chargeTicks + AwakeningCamera.CHARGE_HOLD);
+            java.util.function.Function<AwakeningScene.Who, Ultimates.Cam> shot = who -> {
+                Ultimates.Cam own = session.scene().charging(who, session.spec.chargeTicks);
+                return own != null ? own : AwakeningCamera.charge(session.frame, session.facing, session.spec.chargeTicks, who.side());
+            };
+            session.who = AwakeningCamera.seen(session.who, shot);
+            shot.apply(session.who).send(player, session.spec.chargeTicks + AwakeningCamera.CHARGE_HOLD);
         } else session.facing = AwakeningCamera.charge(player, session.spec.chargeTicks);
         if (acts.equals("worldwalking")) { com.jayptucker.heroesevolved.worldwalking.Waking.begin(player); return; }
         if (acts.equals("sunborn")) com.jayptucker.heroesevolved.sunborn.SunbornService.waking(player, true);
@@ -722,7 +725,7 @@ public final class PowerIntroService {
                 Ultimates.Cam own = session.scene() == null ? null : session.scene().releasing(session.who, hold);
                 if (own == AwakeningScene.NONE) return;
                 if (own != null) own.send(player, session.spec.releaseTicks);
-                else AwakeningCamera.release(player, session.frame, session.facing, ward ? session.ward : null, reach(session.acts), hold);
+                else AwakeningCamera.release(player, session.frame, session.facing, ward ? session.ward : null, reach(session.acts), hold, session.who == null ? 1 : session.who.side());
             }
         }
     }

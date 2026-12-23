@@ -126,9 +126,11 @@ public final class HeavyweightService {
         show(p, Piece.HEAVY_SMACK, at, at.add(along.lengthSqr() < 1e-6 ? new Vec3(0, 1, 0) : along.normalize()), Math.clamp(t.getBbHeight() / 1.9, .6, 2.5), null, (int) Math.round(Math.clamp(weight, 0, 16)));
     }
     /** Where the ground gives way under something heavy: a dent, its rim up, everyone in it thrown. */
-    static void dent(ServerPlayer p, Vec3 at, double radius, double weight) {
+    static void dent(ServerPlayer p, Vec3 at, double radius, double weight) { dent(p, at, radius, weight, false); }
+    /** {@code bare}: only what it does to the ground. The slabs land on the middle of it, and somebody may be standing there to be seen. */
+    static void dent(ServerPlayer p, Vec3 at, double radius, double weight, boolean bare) {
         Vec3 floor = Ground.floor(p.serverLevel(), at, 3);
-        show(p, Piece.HEAVY_DENT, floor, floor, radius, null, (int) Math.round(Math.clamp(weight, 0, 16)));
+        show(p, Piece.HEAVY_DENT, floor, floor, radius, null, (int) Math.round(Math.clamp(weight, 0, 16)) | (bare ? HeavyweightGeometry.BARE : 0));
         thud(p, floor, weight);
         shake(p, floor, radius + 14, (float) Math.clamp(.25 + weight * .07, .25, 1.1), 7 + (int) Math.min(6, weight));
     }

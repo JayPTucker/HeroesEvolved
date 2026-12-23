@@ -141,7 +141,8 @@ public final class ClientObjectives {
         }
 
         public static void draw(GuiGraphics g) {
-            if (FlareWatchClient.announcing()) return;
+            // (A panel across an awakening or an Ultimate hides half of what the camera left their eyes for.)
+            if (FlareWatchClient.announcing() || UltimateCamera.playing()) return;
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.options.hideGui || mc.screen != null || mc.getDebugOverlay().showDebugScreen() || !known()) return;
             if (ClientBossLives.fighting()) return;
