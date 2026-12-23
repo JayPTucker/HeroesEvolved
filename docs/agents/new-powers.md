@@ -48,6 +48,10 @@ pick them up from `DRAWN`.
   is. Somebody must have Redshift (it saves Lily in Chapter One), so a former speedster takes it when nobody else can.
 - **A power that moves leaves the one it slept in** (`Sleepers.takeBack`): they are due another (`Sleeper.again`), and someone
   who is away loses it as they join (`Sleeper.taken`, `Sleepers.login`, before `PowerOwnershipEvents` claims anything).
+- **Ask `NewPowers.drawn(x)` and `main(x)`, not `DRAWN.contains(x)`.** "What is set for them" is null for nearly everyone, and a
+  list made with `List.of` throws when asked for null: it would have stopped the server at the first landing.
+- **A scene can't lean on a skill.** Whoever has just woken has learned nothing, and a move's helper often asks for its node
+  first (`Pull.strip` took no iron). Give the scene its own call (`Pull.torn`), and test it on someone with an empty tree.
 - **Nothing changes once it has woken.** `Choices.awake` asks the player, or their save when they are away.
 - **A rule must never cost anyone a set while there is one for them.** Dealing one by one can hand the last person the one
   thing they mustn't have, so `Draw.match` lets an earlier one swap.
