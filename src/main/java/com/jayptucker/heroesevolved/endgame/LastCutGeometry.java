@@ -114,12 +114,14 @@ public final class LastCutGeometry {
     /** How many stand in the row {@code radius} out. */
     private static int row(double radius) { return (int) ((TO - FROM) * radius / APART) + 1; }
 
-    /** Centre to centre, how far before him the stabber stands. */
-    public static final double FRONT = 1.2;
-    /** How far the fists on the grip are ahead of the stabber's middle in the thrust, and how long the blade is. */
+    /** Centre to centre, how far before him the stabber stands: far enough that steel shows between his chest and the guard. */
+    public static final double FRONT = 1.35;
+    /** How far the middle of the grip is ahead of the stabber's middle in the thrust, and how long the blade is from there. */
     public static final double REACH = .62, BLADE = 1.2;
-    /** The fists' height above the feet, and how steeply the blade rises from them into his chest, in degrees. */
+    /** The grip's height above the feet, and how steeply the blade rises from it into his chest, in degrees. */
     public static final double HILT_Y = 1.0, RISE = 12;
+    /** How far back along its own line the blade starts the thrust from. */
+    public static final double DRAWN_BACK = .45;
     /**
      * How far the burst throws the stabber, at most (less where the island ends), how much of that they slide on their
      * back (less where the ground isn't level), how high the throw carries them, and how high they bounce as they hit.
@@ -129,7 +131,7 @@ public final class LastCutGeometry {
     /** Where the stabber stands: before him along {@code facing} (flat, from him toward them). */
     public static Vec3 front(Vec3 sylar, Vec3 facing) { return sylar.add(facing.scale(FRONT)); }
 
-    /** The fists on the grip in the thrust, for him standing at {@code sylar}. */
+    /** The middle of the grip in the thrust, for him standing at {@code sylar}. */
     public static Vec3 hilt(Vec3 sylar, Vec3 facing) { return sylar.add(facing.scale(FRONT - REACH)).add(0, HILT_Y, 0); }
 
     /** The way the blade runs from the fists: at him, rising a little. */
@@ -137,6 +139,12 @@ public final class LastCutGeometry {
         double up = Math.toRadians(RISE);
         return facing.scale(-Math.cos(up)).add(0, Math.sin(up), 0);
     }
+
+    /** The middle of the grip at {@code t}: until the thrust it is drawn back along the blade. */
+    public static Vec3 grip(Vec3 sylar, Vec3 facing, float t) { return hilt(sylar, facing).subtract(along(facing).scale(DRAWN_BACK * (1 - driven(t)))); }
+
+    /** The middle of a fist on that grip: the leading hand just behind the guard (which shows ahead of it), the other behind that, over the pommel. */
+    public static Vec3 fist(Vec3 grip, Vec3 facing, boolean leading) { return grip.add(along(facing).scale(leading ? .045 : -.165)); }
 
     /** The point, out through his back. */
     public static Vec3 tip(Vec3 sylar, Vec3 facing) { return hilt(sylar, facing).add(along(facing).scale(BLADE)); }

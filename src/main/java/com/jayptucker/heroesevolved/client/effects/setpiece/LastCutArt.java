@@ -125,18 +125,19 @@ public final class LastCutArt {
     /** The blade from their fists through his chest, glinting out of his back, heating in his hands. */
     private static void blade(Canvas c, LastCutPayload cut, Vec3 s, Vec3 f, float t, float comfort) {
         Vec3 along = along(f);
-        // Driven in: until the thrust it is a hand's breadth back.
-        float driven = driven(t);
-        Vec3 grip = hilt(s, f).subtract(along.scale(.45 * (1 - driven)));
+        // (Their fists are put on it wherever it is: BodyMotion, by LastCutClient.fists.)
+        Vec3 grip = grip(s, f, t);
         if (c.solid()) {
             boolean hiro = cut.blade().is(ModItems.HIRO_SWORD.get());
-            Quaternionf turn = new Quaternionf().rotationTo(0, 1, 0, (float) along.x, (float) along.y, (float) along.z);
+            // Up its own length is along the blade, and its broad side to the lens, whichever way they stand.
+            Vec3 across = f.cross(UP).normalize(), edge = across.cross(along);
+            Quaternionf turn = new Quaternionf().setFromNormalized(new org.joml.Matrix3f(across.toVector3f(), along.toVector3f(), edge.toVector3f()));
             if (hiro) {
-                // Its own model with its grip in the fists, as held (client/effects/intro/LastDayCinematic.sword).
+                // Its own model with its grip in the fists, as held (client/effects/intro/LastDayCinematic.sword), edge down.
                 c.item(cut.blade(), grip, turn, .9F * .9375F, new Vector3f(0, .5F - 3 / 16F, 0), ItemDisplayContext.NONE, false);
             } else {
                 // A flat sword's blade runs corner to corner across its picture: turned so that line is the blade.
-                turn.rotateZ(PI / 4);
+                turn.rotateY(PI / 2).rotateZ(PI / 4);
                 c.item(cut.blade(), grip, turn, .85F, new Vector3f(.5F - 3.5F / 16, .5F - 3.5F / 16, 0), ItemDisplayContext.NONE, false);
             }
         }

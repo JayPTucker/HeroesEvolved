@@ -40,15 +40,15 @@ public final class CutPoses {
         ModelPart mainLeg = main == model.rightArm ? model.rightLeg : model.leftLeg, offLeg = mainLeg == model.rightLeg ? model.leftLeg : model.rightLeg;
         switch (pose) {
             case END_STAB -> {
-                // Both hands on the grip low at the hip; driven out in front at the belly, one fist behind the other on
-                // the grip (where LastCutArt draws it); a start as he takes hold of it; then both still on it, pushing,
-                // shaking harder as it heats, until it bursts.
+                // Both hands on the grip low at the hip; driven out in front at the belly, one fist behind the other; a
+                // start as he takes hold of it; then both still on it, pushing, until it bursts. From the moment the
+                // blade is drawn in him the fists are put exactly on it (BodyMotion.hold): these are where that leaves
+                // them, near enough that nothing jumps as it takes over or lets go.
                 float drive = move(age, 0, LastCutMotion.DRIVEN, Ease.DRIVE), strain = move(age, LastCutMotion.HEATING, LastCutMotion.STRAINING, Ease.SMOOTH);
                 float start = Mth.sin(Beats.between(age, LastCutMotion.GRIPPED, LastCutMotion.GRIPPED + 5) * Mth.PI) * .12F;
-                float shake = Mth.sin(ageInTicks * 2.7F) * .05F * Beats.between(age, LastCutMotion.HEATING, LastCutMotion.BURST);
-                float x = Mth.lerp(drive, .15F, -1.05F) - .08F * strain + start + shake;
-                set(main, x, inward * Mth.lerp(drive, .15F, .5F), -inward * .05F * (1 - drive));
-                set(off, x + .1F - shake, -inward * Mth.lerp(drive, .75F, .56F), inward * .05F);
+                float push = .16F * strain + start;
+                set(main, Mth.lerp(drive, -.3F, -.76F) + push, inward * Mth.lerp(drive, .45F, .23F), inward * (.75F + .12F * drive + .08F * strain));
+                set(off, Mth.lerp(drive, 0, -.57F) + push, -inward * Mth.lerp(drive, 0, .48F), -inward * (.76F + .06F * drive + .06F * strain));
             }
             case END_THROWN -> {
                 // Hit in the chest: the arms and legs left behind it, out toward him. Flung up over the head and wide as

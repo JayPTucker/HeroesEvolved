@@ -319,6 +319,12 @@ body, `tools/GenerateCutWounds.java`; after the End, `endgame/BladeWounds` keeps
   photographs were of the other: the one it threw lay skewed away from the lens, the back of their head to it in every
   close-up. `LastCutClient.mirrored` now turns their skew and their bend (not their hands: the hilt stays in the main
   one) toward the lens. Draw both with `--other-side`.
+- **The blade and the hands on it share one place** (`LastCutGeometry.grip` and `fist`): `LastCutArt` draws the sword
+  there and `BodyMotion` closes both fists on it (the animation skill, rule 6). Before, the sword stood at a fixed spot
+  and the arms at fixed angles, and the back hand held nothing. The sword is also turned by a frame of its own (length
+  along the blade, edge down), never `rotationTo`, whose roll changes with the way they face. And whoever it is in must
+  not cover it: Sylar's claws hung over the steel and then reached onto the player's hands, so his arms are flung out
+  and back, and only the one away from the lens (`LastCutClient.seenFromHisRight`) comes in, under the blade.
 - **Judge shots before opening the game:** `py -3 tools/cut-stills.py` draws this scene's bodies (the mod's own poses)
   through `BurstLens` in about three seconds, for any number of friends and any of Peter and Claire
   ([previews.md](../../../../docs/agents/previews.md)).

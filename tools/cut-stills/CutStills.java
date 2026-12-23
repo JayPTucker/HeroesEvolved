@@ -27,7 +27,7 @@ import javax.imageio.ImageIO;
 public class CutStills {
     static final class Fig extends PlayerModel<Player> implements LeaningModel {
         Lean lean; Fig(ModelPart p) { super(p, false); }
-        public Lean heroes$lean() { return lean; } public void heroes$lean(Lean l) { lean = l; } public boolean heroes$bent() { return true; }
+        public Lean heroes$lean() { return lean; } public void heroes$lean(Lean l) { lean = l; } public boolean heroes$bent() { return true; } public boolean heroes$slim() { return false; }
     }
     static Fig fig() { return new Fig(LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64).bakeRoot()); }
 
@@ -100,6 +100,11 @@ public class CutStills {
             new com.jayptucker.heroesevolved.render.FightingStylePoseRenderer.Turn(bodyYaw, w[2], w[0], w[1], w[3], 0, 0).apply(st);
             CutPoses.limbs(m, pose, age, age, m.rightArm, m.leftArm, -1);
             BodyPose bent = Gestures.body(pose, age); BodyMotion.bend(m, mirrored ? bent.mirrored() : bent);
+            if (pose == ArmPose.END_STAB && age + LastCutGeometry.BLINK_IN >= LastCutGeometry.THRUST - 2) {
+                Vec3 s = LastCutGeometry.front(at, F.reverse()), grip = LastCutGeometry.grip(s, F, age + LastCutGeometry.BLINK_IN), lead = LastCutGeometry.fist(grip, F, true);
+                miss = BodyMotion.hold(m, 1, model(at, bodyYaw, lead), model(at, bodyYaw, LastCutGeometry.fist(grip, F, false)), model(at, bodyYaw, lead.add(LastCutGeometry.along(F))), 1);
+                if (told.add(age)) System.out.printf("age %.1f: fists off the grip by %.2f pixels%n", age, miss);
+            }
         }
         st.mulPose(Axis.YP.rotationDegrees(180 - bodyYaw));
         st.scale(-1, -1, 1); st.scale(.9375F, .9375F, .9375F); st.translate(0, -1.501F, 0);
@@ -111,6 +116,21 @@ public class CutStills {
             for (float[] f : sh) box(st, f[0], f[1], -2.2F - f[2] / 2, .5F, .8F, f[2] / 2);
             st.popPose();
         }
+    }
+    static float miss;
+    static final Set<Float> told = new HashSet<>();
+    /** A place in the scene on the model of a body at {@code at} (BodyMotion's own, with nobody drawing). */
+    static Vector3f model(Vec3 at, float yaw, Vec3 p) {
+        double y = Math.toRadians(yaw); Vec3 d = p.subtract(at); double across = -Math.cos(y) * d.x - Math.sin(y) * d.z, ahead = -Math.sin(y) * d.x + Math.cos(y) * d.z;
+        return new Vector3f((float) (-across / BodyRig.PIXEL), (float) ((1.501 * .9375 - d.y) / BodyRig.PIXEL), (float) (-ahead / BodyRig.PIXEL));
+    }
+    /** Hiro's sword in him: the grip, the guard and the blade, as LastCutArt places them. */
+    static void sword(float t) {
+        Vec3 along = LastCutGeometry.along(F), across = F.cross(new Vec3(0, 1, 0)), edge = across.cross(along), grip = LastCutGeometry.grip(S, F, t);
+        PoseStack st = new PoseStack(); st.translate(grip.x, grip.y, grip.z);
+        st.mulPose(new Quaternionf().setFromNormalized(new Matrix3f(across.toVector3f(), along.toVector3f(), edge.toVector3f())));
+        st.scale(.9F * .9375F, .9F * .9375F, .9F * .9375F);
+        tint = -0x604020; box(st, 0, 0, 0, .55F, 3.4F, .8F); tint = -0xC0A040; box(st, 0, 4.3F, 0, 1.55F, .25F, 1.55F); tint = -0xE8ECF4; box(st, 0, 13.6F, -.2F, .15F, 9F, .5F);
     }
     static PoseStack shift(PoseStack st) { PoseStack o = new PoseStack(); o.mulPose(new Matrix4f().translate((float) -eye.x, (float) -eye.y, (float) -eye.z)); o.mulPose(st.last().pose()); return o; }
     static void box(PoseStack st, float x, float y, float z, float hx, float hy, float hz) {
@@ -135,6 +155,12 @@ public class CutStills {
                 float age = Float.parseFloat(s); double up = pose == ArmPose.END_THROWN && age < 13 ? 5 * (age / 13) * (1 - age / 13) : 0;
                 begin(aim(new Vec3(0, 1.1, -3.4), new Vec3(0, .85, 0))); Vec3 at = new Vec3(0, up, 0);
                 body(at, yaw(F.reverse()), yaw(F.reverse()), 0, pose, age, 0, true, false); shots.add(done("a " + s));
+            }
+        } else if (mode.equals("stab")) {   // stab <age,age,...>  the grip, from both sides, from ahead of him and from above
+            W = 480; H = 360; cols = 4; Vec3 front = LastCutGeometry.front(S, F), on = front.add(-.5, 1.05, 0);
+            for (String s : a[3].split(",")) for (Vec3 from : new Vec3[]{new Vec3(.1, .3, -1.7), new Vec3(.1, .3, 1.7), new Vec3(-1.5, .5, .8), new Vec3(.3, 1.7, .2)}) {
+                float age = Float.parseFloat(s); begin(aim(on.add(from), on));
+                body(front, yaw(F.reverse()), yaw(F.reverse()), 0, ArmPose.END_STAB, age, 0, false, false); sword(age + LastCutGeometry.BLINK_IN); shots.add(done("a " + s));
             }
         } else {   // film <friends> <cast> <t,t,...>
             int friends = Integer.parseInt(a[3]); Cast cast = Cast.valueOf(a[4]); if (a.length > 6 && a[6].equals("other")) TO = TO.reverse();

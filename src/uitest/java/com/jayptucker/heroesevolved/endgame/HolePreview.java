@@ -133,7 +133,8 @@ public final class HolePreview {
                 PlayerProgressionService.setPowerLevel(p, 20);
                 com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
                 // Hiro's sword in the pack: the player runs him through with it.
-                p.getInventory().add(new ItemStack(ModItems.HIRO_SWORD.get()));
+                p.getInventory().add(BLADE.isEmpty() ? new ItemStack(ModItems.HIRO_SWORD.get())
+                        : new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(BLADE))));
                 p.getAbilities().invulnerable = true;
                 p.onUpdateAbilities();
                 var l = p.getServer().getLevel(Level.END);
@@ -235,6 +236,31 @@ public final class HolePreview {
         inside(mc);
     }
 
+    /**
+     * {@code -Ponly=stab}: only the blade in him and the hands on it, up close from four sides, then the game closes just
+     * after the burst. {@code -Pblade=minecraft:diamond_sword} runs him through with another sword (without it, Hiro's).
+     */
+    private static final boolean STAB = "stab".equals(System.getProperty("heroes.preview.hole.only", ""));
+    private static final String BLADE = System.getProperty("heroes.preview.hole.blade", "");
+
+    /** From beside him, beyond him, the other side, and over the stabber's shoulder, off the grip: ahead (toward the stabber), across, up. */
+    private static final double[][] GRIP_FROM = {{.1, 1.5, .35}, {-1.3, 1.1, .5}, {.1, -1.5, .35}, {1.1, -.75, .95}};
+
+    private static void grip(int c, Vec3 s, Vec3 face, Vec3 side) {
+        Vec3 grip = LastCutGeometry.hilt(s, face);
+        for (int round = 0; round < 2; round++) for (int i = 0; i < GRIP_FROM.length; i++) {
+            int at = (round == 0 ? LastCutGeometry.THRUST + 3 : LastCutGeometry.BLAST - 24) + i * 5;
+            double[] from = GRIP_FROM[i];
+            if (c == at) TempestCamera.fix(grip.add(face.scale(from[0])).add(side.scale(from[1])).add(0, from[2], 0), grip.add(0, .1, 0));
+            if (c == at + 3) capture = (BLADE.isEmpty() ? "grip-" : "grip-" + BLADE.replace(':', '-') + "-") + (round == 0 ? "in-" : "hot-") + i + ".png";
+        }
+        // And the film's own shots of it, between the two rounds and after them.
+        if (c == LastCutGeometry.THRUST + 22 || c == LastCutGeometry.BLAST - 5) TempestCamera.fix(null, null);
+        int[] film = {LastCutGeometry.THRUST + 2, LastCutGeometry.GRAB - 4, LastCutGeometry.GRAB + 4, LastCutGeometry.HEAT + 10, LastCutGeometry.BLAST - 2, LastCutGeometry.BLAST + 2};
+        for (int i = 0; i < film.length; i++) if (c == film[i]) capture = "grip-film-" + i + ".png";
+        if (c == LastCutGeometry.BLAST + 10) PreviewQuiet.quit();
+    }
+
     private static int cutAt = -1, lastCut = -1, sweptAt = -1, heldAt = -1, carried = -1;
 
     /** One tick of the film's clock. */
@@ -244,6 +270,7 @@ public final class HolePreview {
         Vec3 side = face.cross(new Vec3(0, 1, 0)).normalize();
         // The scene's own clock: longer when Peter or Claire is there (Claire comes to the End by herself).
         if (cut == null) return;
+        if (STAB) { grip(c, s, face, side); return; }
         int words = cut.words(), after = cut.after(), open = cut.open(), inrush = cut.players();
         switch (c) {
             case 6 -> capture = "08-the-last-cut-begins.png";

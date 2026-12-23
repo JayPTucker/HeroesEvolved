@@ -313,6 +313,35 @@ public final class LastCutGameTests {
         h.succeed();
     }
 
+    /** Both fists stay closed on the blade in him, whatever the body leans and strains, for either hand and either arm width. */
+    @GameTest(template = "rewind_empty", batch = "endgame_cut1", timeoutTicks = 40)
+    public static void theFistsStayOnTheBladeInHim(GameTestHelper h) {
+        // He stands at the origin and they come from +z, so on their model -z is ahead (motion/BodyRig: pixels, y down).
+        Vec3 sylar = Vec3.ZERO, facing = new Vec3(0, 0, 1), feet = LastCutGeometry.front(sylar, facing);
+        for (float main : new float[]{1, -1}) for (float wide : new float[]{1, .5F}) for (float t = LastCutGeometry.THRUST - 2; t < LastCutGeometry.BLAST; t += .5F) {
+            var pose = LastCutMotion.body(com.jayptucker.heroesevolved.ability.ArmPose.END_STAB, t - LastCutGeometry.BLINK_IN);
+            var torso = com.jayptucker.heroesevolved.motion.BodyRig.torso(pose, main);
+            var moved = com.jayptucker.heroesevolved.motion.BodyRig.moved(pose, main);
+            Vec3 grip = LastCutGeometry.grip(sylar, facing, t), along = LastCutGeometry.along(facing);
+            for (boolean lead : new boolean[]{true, false}) {
+                float side = lead ? -main : main;
+                var shoulder = com.jayptucker.heroesevolved.motion.BodyRig.carry(torso, new org.joml.Vector3f(0, 12, 0), new org.joml.Vector3f(5 * side, 2, 0)).add(moved);
+                Vec3 fist = LastCutGeometry.fist(grip, facing, lead);
+                var arm = com.jayptucker.heroesevolved.motion.Grip.hold(shoulder, onModel(fist, feet), onModel(fist.add(along), feet).sub(onModel(fist, feet)).normalize(), side * wide);
+                h.assertTrue(arm.miss() < .75F, (lead ? "The leading" : "The other") + " fist is " + arm.miss() + " pixels off the grip at " + t + " (main " + main + ", arm " + wide + ")");
+                h.assertTrue(arm.at().distance(shoulder) <= com.jayptucker.heroesevolved.motion.Grip.GIVE + .01F, "No shoulder pulled out of place at " + t);
+                // (The guard is ahead of the leading fist, and the other fist is behind it.)
+                h.assertTrue(fist.subtract(grip).dot(along) < .1 && LastCutGeometry.fist(grip, facing, true).distanceTo(LastCutGeometry.fist(grip, facing, false)) > .2, "One fist behind the other");
+            }
+        }
+        h.succeed();
+    }
+
+    private static org.joml.Vector3f onModel(Vec3 at, Vec3 feet) {
+        float pixel = com.jayptucker.heroesevolved.motion.BodyRig.PIXEL;
+        return new org.joml.Vector3f((float) ((at.x - feet.x) / pixel), (float) ((1.501 * .9375 - at.y + feet.y) / pixel), (float) ((at.z - feet.z) / pixel));
+    }
+
     /** The run to them: from where they stood to their place, no jump, gathering pace and slowing; and the cut's own clock waits meanwhile. */
     @GameTest(template = "rewind_empty", batch = "endgame_cut1", timeoutTicks = 40)
     public static void nobodyJumpsOnTheWayToThem(GameTestHelper h) {

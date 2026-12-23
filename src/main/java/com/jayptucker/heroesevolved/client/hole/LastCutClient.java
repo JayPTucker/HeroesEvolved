@@ -120,6 +120,9 @@ public final class LastCutClient {
         return right != (living.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT);
     }
 
+    /** Whether the film looks at him from his right (the ground decides): that arm of his keeps clear of the blade. */
+    public static boolean seenFromHisRight() { return cut != null && cut.facing().cross(new Vec3(0, 1, 0)).dot(LastCutFilm.lensSide(cut)) > 0; }
+
     public static @Nullable Entity sylar() { return entity(cut == null ? -1 : cut.sylar()); }
 
     /** Peter's or Claire's stand-in in his death (endgame/Reckoning), if they came. */
@@ -182,6 +185,16 @@ public final class LastCutClient {
     /** Whether {@code stack} in {@code holder}'s hand is the blade drawn running him through (the hand's own is hidden). */
     public static boolean hides(Entity holder, ItemStack stack) {
         return holder != null && bladeDrawn(holder) && ItemStack.isSameItemSameComponents(stack, cut.blade());
+    }
+
+    /**
+     * Where the stabber's fists belong on the blade in him ({@code LastCutArt} draws it there): the leading one, the other,
+     * and a point ahead of the first along the blade. Null for anyone else, and before and after it.
+     */
+    public static Vec3 @Nullable [] fists(Entity e, float partial) {
+        if (!bladeDrawn(e)) return null;
+        Vec3 grip = LastCutGeometry.grip(cut.ground(), cut.facing(), t(partial)), lead = LastCutGeometry.fist(grip, cut.facing(), true);
+        return new Vec3[]{lead, LastCutGeometry.fist(grip, cut.facing(), false), lead.add(LastCutGeometry.along(cut.facing()))};
     }
 
     /** Whom the server says the pieces are in (endgame/BladeWounds), by player: since when, and since when no longer (or -1). */

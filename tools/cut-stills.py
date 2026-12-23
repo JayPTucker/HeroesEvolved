@@ -5,6 +5,7 @@
     py -3 tools/cut-stills.py --friends 0 --cast NONE      alone, with neither of them (casts: NONE PETER CLAIRE BOTH)
     py -3 tools/cut-stills.py --at 186,212,276             only these ticks after his last hit
     py -3 tools/cut-stills.py --other-side                 the lens on the other side of them (the ground decides which)
+    py -3 tools/cut-stills.py --grip                       the fists on the sword in him, from four sides, and how far off they are
     py -3 tools/cut-stills.py --pose END_RISE --at 0,8,16  one gesture from the side, at these ages
 
 Bodies are posed by the mod's own code (endgame/LastCutMotion, client/CutPoses) and seen through the film's own lens
@@ -37,6 +38,7 @@ def main():
     ask.add_argument("--cast", default="BOTH", choices=["NONE", "PETER", "CLAIRE", "BOTH"])
     ask.add_argument("--at")
     ask.add_argument("--pose")
+    ask.add_argument("--grip", action="store_true")
     ask.add_argument("--other-side", action="store_true")
     ask.add_argument("--fresh", action="store_true")
     a = ask.parse_args()
@@ -53,7 +55,9 @@ def main():
             with zipfile.ZipFile(jar) as z:
                 skin.write_bytes(z.read(SKIN))
     picture = OUT / "stills.png"
-    if a.pose:
+    if a.grip:
+        print(run(java / "java", f"@{CLASSPATH}", "CutStills", skin, "stab", picture, a.at or "3,12,34,77"))
+    elif a.pose:
         run(java / "java", f"@{CLASSPATH}", "CutStills", skin, "turn", picture, a.pose, a.at or "0,2,4,6,8,10,12,14,17,20,24,28")
     else:
         late = 118 if a.friends else 0

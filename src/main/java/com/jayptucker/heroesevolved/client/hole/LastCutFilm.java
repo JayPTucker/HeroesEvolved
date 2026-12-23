@@ -315,10 +315,10 @@ public final class LastCutFilm {
             return look(p.add(f.scale(1.3 + .3 * (1 - k))).subtract(side.scale(1.1)).add(0, 1.8, 0), s.add(0, 1.35, 0));
         }
         if (t < BLAST) {
-            // Low on the blade from beside them, pushing in as it heats in his hands.
+            // On the blade from beside them, a little over his arm under it, pushing in as it heats in his grip.
             Vec3 blade = hilt(s, f).add(along(f).scale(.45));
             float k = ease((t - HEAT) / (BLAST - HEAT));
-            return look(blade.add(side.scale(2.6 - .8 * k)).add(f.scale(.2)).add(0, -.25, 0), blade.add(0, .1, 0));
+            return look(blade.add(side.scale(2.6 - .8 * k)).add(f.scale(.2)).add(0, .3, 0), blade.add(0, .1, 0));
         }
         // (Where they really are, once their own game has set them down.)
         Vec3 wounded = stabberAt(cut, partial);
