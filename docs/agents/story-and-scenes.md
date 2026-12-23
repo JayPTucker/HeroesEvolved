@@ -364,7 +364,8 @@ and Ted's wave knocking everyone flat. What the player sees is in [docs/the-last
 - **Frost on a body needs no sync.** Tags don't reach the client, but `isNoAi` does and so does the block it stands in:
   `render/PodFrostLayer.civilians` draws on a no-AI civilian in a frosted pod, so the Last Day's sleepers stay clean.
   Draw an overlay on the body's own parts only (`LastDayGrimeLayer.inner` hides the hat, jacket, sleeves and trouser
-  layers while it draws): the outer layer is mostly empty, and frost or dust on it is a floating shell. The old villager
+  layers while it draws): the outer layer is mostly empty, and frost on it is a floating shell. (The dust itself now goes
+  over both layers at equal depth instead: new-world.md, "Lay a mark over a skin".) The old villager
   layer stays for worlds saved before civilians, until `PodSleepers.present` swaps their villagers.
 - **Skulls are laid per room, once.** `BunkerBones.strew` runs when a room's whole box is loaded and records it in
   `BunkerData.strewn`, so old worlds get them too and a skull someone moved never comes back. A skull goes only against a
@@ -411,7 +412,8 @@ rework), a busier city, better screams, and a fiercer fight. `story/prologue/Las
   (`spared`, `LastDayRescue.keep`).
 - **Dust on everyone without a packet.** `IntroScene.lastDayDust` is the server's own knock-down sum
   (`PrologueTimeline.hits`), and `render/LastDayGrimeLayer` draws it on civilians and the family; blood is picked from the
-  entity's id. Draw it on the inner parts only (see the pod frost).
+  entity's id, and so is which of the four sets of cuts. The pictures are `tools/generate-grime.py`'s (a villager's are
+  still `GenerateStoryActorTextures`'s), shared with whoever falls into the new world.
 - **One voice per runner.** Screams cut from a crowd recording were hollow, and a runner used several people's voices.
   `tools/prepare-screams.py` cuts clean single-performer CC0 recordings into `audio/panic/<voice>_<n>.ogg` (Ogg, not
   WAV: a tenth of the size), and `PanicSounds` gives each runner one voice by their id.

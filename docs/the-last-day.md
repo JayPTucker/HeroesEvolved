@@ -129,8 +129,10 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
      lobby!"*), and Odessa's people run for it: in through Primatech's doors and down the stair, through the vault and
      the corridor into the stasis hall, where they wait along the walls in front of the pods. You can go that way too,
      but your way down tonight is another one (below).
-   - **Dust and blood.** Everyone the wave went over is grey with dust from then on, thickest on the head and shoulders,
-     and about half of Odessa's people (and everyone pinned under stone) carry cuts from the flying debris.
+   - **Dust and blood.** Everyone the wave went over is grey with dust from then on, in patches over their hair,
+     shoulders, back and feet, and about half of Odessa's people (and everyone pinned under stone) carry cuts from the
+     flying debris, in four sets, so they aren't all hurt alike. Whoever falls into the new world years later wears the
+     same, in brown earth, for a day ([the-new-world.md](the-new-world.md)).
    - **Guynorman under the stone.** The wave brought the market's front down on him by the door: he lies on his back with
      his legs under a block of stone that won't move by hand (try, and a note over your hotbar says so). The thread of light
      leads you to him first; he calls out until you come (*"Hey... hey! Over here! I'm stuck!"*). Come up to him and
@@ -482,7 +484,8 @@ Commands:
     the leader leaving ends it for all and `Talk.again` puts the story back); `DialogueTiming` is the typing speed, shared with the box
     (`gui/screen/DialogueScreen`, which also hides the other players while it's up).
   - `story/actor/ActorMotion`: how the actors' whole bodies move in each pose, on the shared animation rig.
-  - `render/LastDayGrimeLayer`: the dust and blood, from `IntroScene.lastDayDust`.
+  - `render/LastDayGrimeLayer`: the dust and blood, from `IntroScene.lastDayDust`; the pictures are
+    `tools/generate-grime.py`'s.
   - `client/sound/PanicSounds`: the crowd, the runners' voices (one performer each, cut by `tools/prepare-screams.py`
     from CC0 recordings) and the far-off screams before the sirens.
   - `LastDayRescue` (the people under the rubble), `LastDayWave` (the windows and the knock-down), `LastDayCrumble` (the

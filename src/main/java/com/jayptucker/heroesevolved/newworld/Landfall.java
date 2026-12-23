@@ -191,6 +191,7 @@ public final class Landfall {
         // (Never before the world began: less than nothing means they are still falling.)
         f.struck = Math.max(0, world.getGameTime() - NewWorldGeometry.AFTER);
         f.crater = com.jayptucker.heroesevolved.meteor.ShownCrater.dig(world, ground, NewWorldGeometry.STRIKE);
+        Grime.struck(p, true);
         p.setForcedPose(Pose.SLEEPING);
         f.flat = true;
         LandfallPayload.send(p, LandfallPayload.TITLE, ground);
@@ -275,6 +276,8 @@ public final class Landfall {
         f.struck = world.getGameTime();
         LandingAhead.done(p.getUUID());
         if (f.burning != null) f.burning.strike();
+        // From here on the ground they hit is all over them (for a day).
+        Grime.struck(p, f.show);
         // The volume's title after it, lying in the crater: not for someone already on their feet, who dug none.
         if (!f.quiet && com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.VOLUME)) f.title = VolumeGeometry.TITLE;
         if (f.show) {
@@ -343,7 +346,7 @@ public final class Landfall {
             }
         } else if (since == NewWorldGeometry.SAFE_AFTER) {
             stand(f);
-            if (!f.show && com.jayptucker.heroesevolved.worldwalking.SteelHearts.in(p)) say(p, "newworld.heroesevolved.steel");
+            if (!f.show) say(p, com.jayptucker.heroesevolved.worldwalking.SteelHearts.in(p) ? "newworld.heroesevolved.steel" : "newworld.heroesevolved.grime");
         }
         if (f.show) {
             if (since >= (f.alone ? NewWorldGeometry.AFTER : NewWorldGeometry.SAFE_AFTER)) end(p);
@@ -393,6 +396,8 @@ public final class Landfall {
         // The blade's pieces are seen in them until now (whoever left in the middle comes back to it with them).
         if (!f.player.hasDisconnected()) com.jayptucker.heroesevolved.endgame.BladeWounds.over(f.player);
         fill(f);
+        // (A showing's dirt goes with it.)
+        if (f.show) Grime.shown(f.player);
         if (!f.flat) return;
         f.flat = false;
         if (f.player.getForcedPose() == Pose.SLEEPING) f.player.setForcedPose(null);

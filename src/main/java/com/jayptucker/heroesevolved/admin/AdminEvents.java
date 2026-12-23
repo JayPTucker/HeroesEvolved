@@ -325,7 +325,7 @@ public final class AdminEvents {
                 "Mark corners on / off (selected)", "Copy every build now", "Show selected the builds in space", "Drop a build near selected (test)"));
         // The new world (2.0: newworld/NewWorld, Crossing, Landfall).
         out.add(entry("newworld", "New world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
-                        + " for Cross, End pieces, Visit, Undo, Carries / the rest: whole world / cancel: end every fall",
+                        + " for Cross, End pieces, Visit, Undo, Carries, Dirt / the rest: whole world / cancel: end every fall",
                 com.jayptucker.heroesevolved.newworld.NewWorldAdmin.status(server)
                         + " Cross takes the power (kept on record) and the ender chest's contents (kept for the way back) and drops them out of the sky;"
                         + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world."
@@ -333,7 +333,7 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.newworld.Landfall.anyFalling(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
                 "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
-                "Selected carries the sword's shards", "Nobody carries the shards"));
+                "Selected carries the sword's shards", "Nobody carries the shards", "Dirt and blood on selected: on / off"));
         // The first town (2.0, Chapter One: town/FirstTown), its lab and the barn.
         out.add(entry(com.jayptucker.heroesevolved.town.FirstTownAdmin.ROW, "First town (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Go and Hasn't been there / the rest: the whole world",
@@ -743,6 +743,7 @@ public final class AdminEvents {
                     case 2 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.visit(target);
                     case 6 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, target);
                     default -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(target);
+                    case 8 -> com.jayptucker.heroesevolved.newworld.Grime.toggle(target);
                 };
             };
             case com.jayptucker.heroesevolved.town.FirstTownAdmin.ROW -> com.jayptucker.heroesevolved.town.FirstTownAdmin.start(server, target, variant);
