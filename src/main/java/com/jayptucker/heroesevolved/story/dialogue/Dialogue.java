@@ -70,7 +70,7 @@ public final class Dialogue {
     }
 
     /** Whose face, name and typing blips the pages that follow have ({@link Script#by}). */
-    record Voice(int portrait, Component name, int voice) {}
+    record Voice(java.util.function.IntSupplier portrait, Component name, int voice) {}
 
     /** A conversation's pages, in order. */
     public static final class Script {
@@ -141,7 +141,13 @@ public final class Dialogue {
          * conversation still belongs to whoever started it, and stays near them.
          */
         public Script by(Entity who, Component name, int voice) {
-            pages.add(new Page(null, 0, null, List.of(), 0, new Voice(who.getId(), name, voice)));
+            int id = who.getId();
+            pages.add(new Page(null, 0, null, List.of(), 0, new Voice(() -> id, name, voice)));
+            return this;
+        }
+        /** The same for somebody who only turns up part way through it: {@code who} is asked for when their first line comes. */
+        public Script by(java.util.function.Supplier<? extends Entity> who, Component name, int voice) {
+            pages.add(new Page(null, 0, null, List.of(), 0, new Voice(() -> { Entity e = who.get(); return e == null ? Speech.NO_FACE : e.getId(); }, name, voice)));
             return this;
         }
         /** Something that happens between pages, with nothing said. */
@@ -545,7 +551,7 @@ public final class Dialogue {
             Page p = talk.queue.poll();
             if (p == null) { end(talk); return; }
             if (p.text == null) {
-                if (p.by != null) { talk.portrait = p.by.portrait; talk.name = p.by.name; talk.voice = p.by.voice; }
+                if (p.by != null) { talk.portrait = p.by.portrait.getAsInt(); talk.name = p.by.name; talk.voice = p.by.voice; }
                 if (p.onShow != null) p.onShow.run();
                 continue;
             }

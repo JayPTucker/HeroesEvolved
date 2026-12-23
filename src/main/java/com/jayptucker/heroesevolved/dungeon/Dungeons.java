@@ -285,8 +285,9 @@ public final class Dungeons {
         AABB all = new AABB(Vec3.atLowerCornerOf(run.corner), Vec3.atLowerCornerOf(run.corner).add(blue.width(), blue.height(), blue.depth()));
         if (!all.inflate(WATCHED).contains(p.position())) { GOOD.remove(p.getUUID()); return false; }
         if (p.isSpectator() || p.isCreative() || !p.isAlive()) return true;
+        Vec3 good = GOOD.get(p.getUUID()), barred = run.plan.bars(run, p, good);
+        if (barred != null) { rightly(p, barred); return true; }
         int room = run.room(p.position());
-        Vec3 good = GOOD.get(p.getUUID());
         int from = good == null ? -1 : run.room(good);
         boolean outside = room < 0 && Sealed.at(run.level, p.blockPosition()) == null;
         // Someone who logs back in inside a room that is open is where they were.
@@ -311,6 +312,12 @@ public final class Dungeons {
         run.level.playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1, .5F);
         p.displayClientMessage(Component.translatable("dungeon.heroesevolved.put_back").withStyle(ChatFormatting.LIGHT_PURPLE), true);
         return true;
+    }
+
+    /** {@code p} was put at {@code at} by something that may (a scene, a door that turns people round): that is where they belong. */
+    public static void rightly(ServerPlayer p, Vec3 at) {
+        GOOD.put(p.getUUID(), at);
+        WRONG.remove(p.getUUID());
     }
 
     // ------------------------------------------------------------------ what breaking a block posts before it asks

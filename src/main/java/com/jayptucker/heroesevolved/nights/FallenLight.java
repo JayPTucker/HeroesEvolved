@@ -93,7 +93,7 @@ public final class FallenLight {
     }
 
     /** One of them at {@code at}. */
-    static @Nullable Mob wake(ServerLevel world, Vec3 at, List<ServerPlayer> group, @Nullable ResourceLocation power) {
+    public static @Nullable Mob wake(ServerLevel world, Vec3 at, List<ServerPlayer> group, @Nullable ResourceLocation power) {
         BlockPos cell = BlockPos.containing(at);
         Mob mob = kind(world, cell).create(world);
         if (mob == null) return null;

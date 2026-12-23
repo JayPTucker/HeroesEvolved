@@ -100,6 +100,7 @@ public final class CoilEntity extends Monster implements BossLocks.Lockable {
         return true;
     }
     private void take(float amount, ServerPlayer by) {
+        if (keeper != null && keeper.waiting()) return;
         float left = getHealth() - amount;
         ServerLevel level = (ServerLevel) level();
         SetPiecePayload.sendSeeded(level, Piece.COIL_HIT, aimPoint(), aimPoint(), left > 0 ? .5F : 1.6F, this, 0, left > 0 ? 0 : 1);

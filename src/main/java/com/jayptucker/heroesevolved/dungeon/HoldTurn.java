@@ -66,7 +66,7 @@ final class HoldTurn {
             return true;
         }
         if (!over) return false;
-        for (LivingEntity e : run.level.getEntitiesOfClass(LivingEntity.class, box, e -> !(e instanceof CoilEntity) && !e.isSpectator())) turn(e);
+        for (LivingEntity e : run.level.getEntitiesOfClass(LivingEntity.class, box, e -> !(e instanceof CoilEntity) && !e.isSpectator() && !e.getTags().contains(com.jayptucker.heroesevolved.story.bunker.PodSleepers.TAG))) turn(e);
         for (LivingEntity e : List.copyOf(turned)) if (e.isRemoved() || !box.intersects(e.getBoundingBox()) || e.level() != run.level) { Overturned.free(e); turned.remove(e); }
         for (ItemEntity item : run.level.getEntitiesOfClass(ItemEntity.class, box)) { item.setDeltaMovement(item.getDeltaMovement().add(0, .08, 0)); item.hasImpulse = true; }
         // Coming right is warned of the same way, so nobody is dropped without seeing it.

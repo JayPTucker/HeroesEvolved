@@ -68,6 +68,8 @@ public final class NavigatorEntity extends EndbornEntity {
     private int tier;
     private List<Vec3> marks = List.of();
     private Vec3 aimFrom = Vec3.ZERO;
+    /** Before the fight she stands with her back to them, and nothing reaches her ({@code reborn/ColdRoom}). */
+    private boolean waits;
     /** Previews: she stands where she is and does only what {@link #show} starts. */
     boolean staged;
 
@@ -101,6 +103,28 @@ public final class NavigatorEntity extends EndbornEntity {
         return n;
     }
 
+    /** Her at her wheel for a scene, and nothing more: no fight, no coils, never saved. */
+    public static NavigatorEntity actor(Run run, Vec3 at) {
+        NavigatorEntity n = com.jayptucker.heroesevolved.registry.ModEntities.NAVIGATOR.get().create(run.level);
+        if (n == null) return null;
+        n.run = run;
+        n.ofScene();
+        n.moveTo(at.x, at.y, at.z, -90, 0);
+        n.waits(true);
+        return run.level.addFreshEntity(n) ? n : null;
+    }
+
+    /** Holds her at her wheel, back turned, or lets her loose on them. */
+    public void waits(boolean now) {
+        waits = now;
+        if (now) { turned(-90); act(Act.HELD); return; }
+        act(Act.NONE);
+        rest = 26;
+        scale(fighters());
+        setHealth(getMaxHealth());
+    }
+    public boolean waiting() { return waits; }
+
     // ------------------------------------------------------------------ the party
 
     /** Her health and blows for who is fighting her: raised as they come, never lowered. */
@@ -131,6 +155,7 @@ public final class NavigatorEntity extends EndbornEntity {
     @Override protected void customServerAiStep() {
         super.customServerAiStep();
         if (run == null) { discard(); return; }
+        if (waits) { getNavigation().stop(); return; }
         fightTicks++;
         List<ServerPlayer> fighters = fighters();
         for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (!fighters.contains(p)) bar.removePlayer(p);
@@ -338,7 +363,7 @@ public final class NavigatorEntity extends EndbornEntity {
             if (act() != Act.DYING) die();
             return true;
         }
-        if (act() == Act.DYING || run == null) return false;
+        if (act() == Act.DYING || run == null || waits) return false;
         if (source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_DROWNING) || source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)
                 || source.is(net.minecraft.world.damagesource.DamageTypes.CRAMMING)) return false;
         float raw = amount;

@@ -80,6 +80,7 @@ public final class CutscenePreview {
             case GIRDERS -> com.jayptucker.heroesevolved.client.reborn.GirdersFilm.playing();
             case LEAVING -> com.jayptucker.heroesevolved.client.reborn.LeavingFilm.playing();
             case TRACKER -> com.jayptucker.heroesevolved.client.reborn.BeamFilm.playing();
+            case GLASS -> com.jayptucker.heroesevolved.client.reborn.ColdFilm.playing();
             case CHAPTER_THREE, CHAPTER_FOUR -> com.jayptucker.heroesevolved.client.effects.ChapterFilm.playing();
         };
     }

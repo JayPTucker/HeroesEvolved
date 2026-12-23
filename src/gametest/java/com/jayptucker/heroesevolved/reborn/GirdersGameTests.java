@@ -205,6 +205,8 @@ public final class GirdersGameTests {
                 if (seen[1] && Dialogue.of(runner) != null) {
                     Dialogue.Talk talk = Dialogue.of(runner);
                     most[0]++;
+                    String speaking = DialogueTestSupport.speaking(talk);
+                    if (speaking.startsWith("Peter/")) h.assertTrue(OldPeter.actor() != null && speaking.startsWith("Peter/" + OldPeter.actor().getId() + "/"), "It is Peter's own face over Peter's name: " + speaking);
                     if (talk.asking()) Dialogue.choose(runner, 0); else Dialogue.advance(runner);
                 }
                 if (Leaving.ticks() >= 0 && !seen[2]) {

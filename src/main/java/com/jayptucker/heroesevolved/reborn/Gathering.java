@@ -130,6 +130,8 @@ public final class Gathering {
         p.setPos(to);
         p.setDeltaMovement(Vec3.ZERO);
         p.resetFallDistance();
+        // (Aboard the ship too: a scene may put somebody past a door the dungeon hasn't seen them come through.)
+        com.jayptucker.heroesevolved.dungeon.Dungeons.rightly(p, to);
     }
 
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { clear(); }

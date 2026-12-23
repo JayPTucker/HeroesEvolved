@@ -33,7 +33,7 @@ public final class RedshiftMotion {
     public static boolean strides(ArmPose pose) {
         return switch (pose) {
             case RS_FLYBY, RS_ELBOW, RS_LINE, RS_SWING_RIGHT, RS_SWING_LEFT, RS_MEET, RS_WAKE, RS_LUNGE, RS_THROW, RS_CARRY, RS_PALM, RS_SHOULDER,
-                    RS_COUNTER, RS_CARRYING, RS_PAST_RED, RS_AWAY, RS_RING -> true;
+                    RS_COUNTER, RS_CARRYING, RS_PAST_RED, RS_AWAY, RS_RING, RS_CRADLE -> true;
             default -> false;
         };
     }
@@ -94,6 +94,12 @@ public final class RedshiftMotion {
     private static final Beats CARRY = Beats
             .from(BodyPose.torso(20, 0, 0).aim(1, 1))
             .to(5, BodyPose.torso(32, 0, 0).hips(0, 1.6).head(-14, 0).aim(1, 1), Ease.SMOOTH);
+
+    /** Down to get their arms under somebody, and up straight again with the weight of them held close. */
+    private static final Beats CRADLE = Beats
+            .from(BodyPose.torso(30, 0, 0).hips(0, 1.4).head(-12, 0))
+            .to(3, BodyPose.torso(26, 0, 0).hips(0, 1.8).head(-10, 0), Ease.SNAP)
+            .to(10, BodyPose.torso(3, 0, 0).hips(0, -.4).head(0, 0), Ease.SMOOTH);
 
     private static final Beats PALM = Beats
             .from(BodyPose.torso(24, -22, -4).hips(0, .6).head(-8, .1).aim(1, 0))
@@ -334,6 +340,7 @@ public final class RedshiftMotion {
             case RS_LUNGE -> LUNGE.at(age);
             case RS_THROW -> THROW.at(age);
             case RS_CARRY -> CARRY.at(age).sway(Beats.wave(age, 6, 1), 0, Beats.wave(age, 12, 1.6), 0, 0);
+            case RS_CRADLE -> CRADLE.at(age).sway(Beats.wave(age, 11, .9), Beats.wave(age, 22, 2.2), 0, 0, 0);
             case RS_PALM -> PALM.at(age);
             case RS_SHOULDER -> SHOULDER.at(age);
             case RS_COUNTER -> COUNTER.at(age);

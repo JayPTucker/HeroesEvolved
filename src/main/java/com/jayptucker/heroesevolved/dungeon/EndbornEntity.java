@@ -55,8 +55,11 @@ public class EndbornEntity extends Monster {
      * What its body is doing. LURK: hunched and still until someone comes. RAKE: long arms back, then through. FOLD:
      * drawing in before it folds. REEL: off balance. LIFT, HOLD, THROW: a Hauler's cargo. SLAM: both fists down. BEARING
      * to DYING are the Navigator's. WATCH: upright and still, looking at somebody. HANDS: both hands up, and empty (Tomas).
+     * SIT: on the ground, long arms round its knees. PART: drawing folded dark aside with both hands. CRADLE: somebody small
+     * lifted against its chest. HELD: the Navigator's hands behind her, on the wheel in her back; WHEEL: the same through the
+     * film of Lily being taken, to where she lets go of it (both on {@code reborn/ShipGeometry}'s ticks, as PART is).
      */
-    public enum Act { NONE, LURK, RAKE, FOLD, REEL, LIFT, HOLD, THROW, SLAM, BEARING, DEADFALL, NORTH, SPENT, DYING, WATCH, HANDS }
+    public enum Act { NONE, LURK, RAKE, FOLD, REEL, LIFT, HOLD, THROW, SLAM, BEARING, DEADFALL, NORTH, SPENT, DYING, WATCH, HANDS, SIT, PART, CRADLE, HELD, WHEEL }
 
     /** Ticks into a RAKE its arms come through; into a FOLD it is gone; into a THROW the cargo leaves; into a SLAM it lands. */
     public static final int RAKE_LANDS = 10, FOLD_AT = 12, THROW_LEAVES = 10, SLAM_LANDS = 15;
@@ -86,6 +89,10 @@ public class EndbornEntity extends Monster {
     private int stray;
     /** Out at night, where it has been told to stand and whom to look at, and whether it is on its way out of here for good. */
     private boolean night, still, leaving;
+    /** A scene's own: it is never saved, and it walks where the scene sends it. */
+    private boolean scenes;
+    private Vec3 walks;
+    private double walkSpeed;
     private Vec3 post;
     private LivingEntity looksAt;
 
@@ -161,6 +168,21 @@ public class EndbornEntity extends Monster {
     public void post(Vec3 at, LivingEntity look) { post = at; looksAt = look; }
     public boolean posted() { return post != null; }
     public Vec3 postAt() { return post; }
+    /** A scene made it, and whoever plays that is the one who takes it away again: never saved, never far enough off to go by itself. */
+    public EndbornEntity ofScene() { scenes = true; setPersistenceRequired(); return this; }
+    @Override public boolean shouldBeSaved() { return !scenes && super.shouldBeSaved(); }
+    /** One that never fights goes to {@code at} on foot and stops there. */
+    public void walks(Vec3 at, double speed) { walks = at; walkSpeed = speed; }
+    public boolean walking() { return walks != null; }
+    /** Put down at {@code at}, looking {@code yaw}: wherever it was going, it is there. */
+    public void place(Vec3 at, float yaw) {
+        walks = null;
+        getNavigation().stop();
+        moveTo(at.x, at.y, at.z, yaw, 0);
+        turned(yaw);
+    }
+    /** All of it looks {@code yaw}. */
+    public void turned(float yaw) { setYRot(yaw); setYHeadRot(yaw); setYBodyRot(yaw); }
     /** Whether it only looks, or only talks: it never goes for anyone, and it is gone if anyone strikes it. */
     public boolean harmless() { return kind() == Kind.TOMAS || still; }
     /** Whether it may go for {@code e}. */
@@ -211,7 +233,7 @@ public class EndbornEntity extends Monster {
             return;
         }
         if (act == Act.LURK) { lurk(); return; }
-        if (harmless()) { getNavigation().stop(); if (looksAt != null && looksAt.isAlive()) face(looksAt); return; }
+        if (harmless()) { only(act); return; }
         stared();
         LivingEntity target = getTarget();
         if (target != null && !may(target)) { setTarget(null); target = null; }
@@ -266,6 +288,19 @@ public class EndbornEntity extends Monster {
         }
         getNavigation().moveTo(target, 1.1);
         getLookControl().setLookAt(target, 40, 40);
+    }
+
+    /** What one that never fights does: walks where it is sent, or stays and looks. */
+    private void only(Act act) {
+        if (walks != null) {
+            if (flat(walks.subtract(position())) < .45) { walks = null; getNavigation().stop(); }
+            else if (tickCount % 10 == 0 || getNavigation().isDone()) getNavigation().moveTo(walks.x, walks.y, walks.z, walkSpeed);
+            return;
+        }
+        getNavigation().stop();
+        if (looksAt == null || !looksAt.isAlive() || act == Act.PART || act == Act.CRADLE) return;
+        // Sitting, only its head turns.
+        if (act == Act.SIT) getLookControl().setLookAt(looksAt, 20, 30); else face(looksAt);
     }
 
     /**
@@ -531,6 +566,8 @@ public class EndbornEntity extends Monster {
 
     // ------------------------------------------------------------------
 
+    /** He doesn't fight, so a world without monsters keeps him. */
+    @Override protected boolean shouldDespawnInPeaceful() { return kind() != Kind.TOMAS && !scenes; }
     @Override public boolean removeWhenFarAway(double distance) { return dungeon.isEmpty() && super.removeWhenFarAway(distance); }
     @Override protected boolean isSunBurnTick() { return false; }
     @Override public int getMaxFallDistance() { return 12; }

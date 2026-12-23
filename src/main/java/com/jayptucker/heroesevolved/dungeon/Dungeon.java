@@ -57,6 +57,12 @@ public abstract class Dungeon {
     /** Fills what it holds (books, chests) each time it is built. */
     public void furnish(Run run) {}
 
+    /**
+     * Keeps somebody out for a reason of its own (a story that hasn't got this far): where it has just put {@code p}, or null to
+     * let them be. {@code good} is where they last rightly stood round here, or null if they have only just come.
+     */
+    public @org.jetbrains.annotations.Nullable Vec3 bars(Run run, net.minecraft.server.level.ServerPlayer p, @org.jetbrains.annotations.Nullable Vec3 good) { return null; }
+
     /** Who is fought in it, in a sentence ("the fight with ... is over"). */
     public abstract Component title();
     /** Said once to someone who walks in. */

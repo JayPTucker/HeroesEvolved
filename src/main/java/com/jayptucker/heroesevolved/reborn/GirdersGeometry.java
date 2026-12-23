@@ -28,6 +28,9 @@ public final class GirdersGeometry {
     public static final int SLOW = 192;
     /** They run; they have her; they are out the other side. */
     public static final int RUN = 214, OUT = 272;
+    /** How far from her their arms go out for her, and have her; and the tick the lens goes round to see it. */
+    public static final float REACHES = 1.15F, HAS = .3F;
+    public static final int HELD = 249;
     /** Time comes back, and the iron is in the street. */
     public static final int BACK = 282, IRON = 289;
     /** The dust has cleared, and the film is over. */
@@ -43,7 +46,7 @@ public final class GirdersGeometry {
     /** The wheel it hangs from. */
     public static final Vec3 WHEEL = new Vec3(8.5, 12.1, 2.5);
     /** How far ahead of whoever has her she is carried, and how high off the ground. */
-    static final double AHEAD = .72, LIFTED = .2;
+    static final double AHEAD = .6, LIFTED = .2;
 
     private GirdersGeometry() {}
 

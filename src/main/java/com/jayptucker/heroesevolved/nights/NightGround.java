@@ -40,7 +40,7 @@ public final class NightGround {
     }
 
     /** The open ground at {@code x}, {@code z}, if one of them has room there and it is within reach of {@code level}; or null. */
-    static @Nullable Vec3 at(ServerLevel world, double x, double z, double level) {
+    public static @Nullable Vec3 at(ServerLevel world, double x, double z, double level) {
         BlockPos column = BlockPos.containing(x, 0, z);
         if (!world.hasChunkAt(column)) return null;
         BlockPos under = new BlockPos(column.getX(), world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()) - 1, column.getZ());
@@ -76,7 +76,7 @@ public final class NightGround {
      * Up to {@code count} places on one side of {@code centre}, {@code near} to {@code far} blocks off and no wider apart than
      * {@code arc} degrees, along the trees where there are any. Empty if there is nowhere.
      */
-    static List<Vec3> side(ServerLevel world, Vec3 centre, int count, double near, double far, float arc, Predicate<Vec3> may) {
+    public static List<Vec3> side(ServerLevel world, Vec3 centre, int count, double near, double far, float arc, Predicate<Vec3> may) {
         RandomSource random = world.random;
         List<Vec3> best = List.of();
         double worth = 0;

@@ -222,6 +222,11 @@ public final class ActorMotion {
         TRACKS.put(Pose.CLING, new Track(shape().arms(-2.6F, -.55F, .1F, -2.6F, .55F, -.1F).legs(-1.1F, .1F, -.9F, -.1F)
                 .body(BodyPose.torso(14, 0, 0)).head(20, 20)));
 
+        // In somebody's arms: folded at the hips and knees over one of them, back against the other; one arm round the neck, the
+        // other hand closed in the front of their clothes, and the face turned in to them (the renderer lays the whole of it back).
+        TRACKS.put(Pose.CARRIED, new Track(shape().arms(-1.25F, -.85F, 0, -1.15F, 0, -.85F).legs(-.86F, .05F, -.72F, -.05F)
+                .body(BodyPose.torso(14, 0, 0)).head(24, -30).knees(1.42F, 1.22F)));
+
         // In the air ------------------------------------------------------------------------------------------------
 
         // Held up by his own power: arms a little out, legs hanging and drifting, the chest rising.
@@ -542,7 +547,7 @@ public final class ActorMotion {
             case STARTLE, WIND, SLAM, TUMBLE -> 2.5F;
             case PINNED, DEAD, CRATER, CRY, LIMP, DEFY -> 8;
             case STAB, IMPALED -> 1.5F;
-            case IDLE -> 6;
+            case IDLE, CARRIED -> 6;
             default -> 4;
         };
     }
@@ -601,6 +606,9 @@ public final class ActorMotion {
                 s.add(BODY, -sob * .1F).add(HEAD, sob * .12F).add(RIGHT_ARM, sob * .08F).add(LEFT_ARM, sob * .08F);
             }
             case CLING -> s.add(BODY, (float) Math.toRadians(breath)).add(HEAD + 1, wave(age, 61, .1));
+            // Their steps, coming up through the arms: the feet swing, the head rocks.
+            case CARRIED -> s.add(RIGHT_LEG, wave(age, 11, .06)).add(LEFT_LEG, wave(age + 2, 11, .07)).add(KNEES, wave(age, 11, .1)).add(KNEES + 1, wave(age + 3, 11, .12))
+                    .add(HEAD, wave(age, 11, .04)).add(BODY, (float) Math.toRadians(breath));
             case HOVER -> {
                 float drift = wave(age, 52, .08);
                 s.add(RIGHT_LEG, drift).add(LEFT_LEG, -drift).add(BODY, (float) Math.toRadians(breath * 1.5))

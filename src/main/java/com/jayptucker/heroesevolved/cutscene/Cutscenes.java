@@ -109,6 +109,7 @@ public final class Cutscenes {
             case GIRDERS -> new com.jayptucker.heroesevolved.reborn.Girders.Showing();
             case LEAVING -> new com.jayptucker.heroesevolved.reborn.Leaving.Showing();
             case TRACKER -> new com.jayptucker.heroesevolved.reborn.TrackerScene.Showing();
+            case GLASS -> new com.jayptucker.heroesevolved.reborn.ColdRoom.Showing();
         };
     }
 

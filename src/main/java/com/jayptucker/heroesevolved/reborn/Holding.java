@@ -41,8 +41,9 @@ public final class Holding {
     /** The same from the numbers alone: {@code now}, when it lay down in them ({@code given}) and when the girders {@code fell}, all by the calendar. */
     static boolean holds(Beat beat, boolean pair, long now, long given, long fell) {
         if (!beat.before(pair ? Beat.TRACKER : Beat.GIRDERS)) return false;
+        // (Put in them by hand, with no day to count from: nothing is held, the girders down or not.)
+        if (given == SleeperData.Sleeper.NEVER) return false;
         long from = pair && fell >= 0 ? fell : given;
-        // (Put in them by hand, with no day to count from: nothing is held.)
-        return from != SleeperData.Sleeper.NEVER && now < Sleepers.dawn(from) + ((pair ? LONG : NIGHTS) - 1) * Days.DAY;
+        return now < Sleepers.dawn(from) + ((pair ? LONG : NIGHTS) - 1) * Days.DAY;
     }
 }

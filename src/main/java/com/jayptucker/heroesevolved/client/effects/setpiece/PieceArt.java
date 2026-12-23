@@ -68,6 +68,7 @@ final class PieceArt {
             case END_HOLE_POWER -> TornPowerArt.draw(c, a, t);
             case REBORN_STIR -> StirArt.draw(c, a, t);
             case NIGHT_SEAM, FALLEN_LIGHT_TAKEN -> NightArt.draw(c, a, t);
+            case POD_FOLDS -> ShipArt.draw(c, a, t);
             case GUARD_UP, GUARD_HIT, GUARD_BROKEN -> GuardArt.draw(c, a, t);
             case END_HALT -> HaltArt.draw(c, a, t);
             case LANDFALL_BURN -> BurnArt.draw(c, a, t);

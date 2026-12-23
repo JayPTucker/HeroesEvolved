@@ -202,6 +202,10 @@ public final class ModItems {
     public static final DeferredItem<com.jayptucker.heroesevolved.nights.DriftButtonItem> DRIFT_BUTTON = ITEMS.register("drift_button",
             com.jayptucker.heroesevolved.nights.DriftButtonItem::new);
 
+    /** One of Noonday's survey men's pass (reborn/ColdRoom), good for the sun arrays' gate and most of what is behind it. */
+    public static final DeferredItem<com.jayptucker.heroesevolved.reborn.SurveyPassItem> SURVEY_PASS = ITEMS.register("survey_pass",
+            com.jayptucker.heroesevolved.reborn.SurveyPassItem::new);
+
     /** Gray &amp; Sons' repair ticket: "Ready for collection." Read it to be taken into Sylar's Collection (story/sylar). */
     public static final DeferredItem<com.jayptucker.heroesevolved.story.sylar.RepairTicketItem> REPAIR_TICKET = ITEMS.register("repair_ticket",
             () -> new com.jayptucker.heroesevolved.story.sylar.RepairTicketItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
@@ -268,6 +272,7 @@ public final class ModItems {
                         output.accept(LILYS_TRACKER.get());
                         output.accept(FALLEN_LIGHT.get());
                         output.accept(DRIFT_BUTTON.get());
+                        output.accept(SURVEY_PASS.get());
                         output.accept(EMP_GRENADE.get());
                         output.accept(ABILITY_DAMPENER.get());
                         output.accept(DAMPENER_RANGE_UPGRADE.get());

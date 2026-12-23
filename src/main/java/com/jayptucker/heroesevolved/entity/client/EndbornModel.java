@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.dungeon.EndbornEntity.Act;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity.Kind;
 import com.jayptucker.heroesevolved.dungeon.FreighterGeometry;
 import com.jayptucker.heroesevolved.gifted.MobMoves;
+import com.jayptucker.heroesevolved.reborn.ShipGeometry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.HierarchicalModel;
@@ -183,7 +184,18 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
             KNEEL = p(.42, 0, 0, .3, 0, -.85, -.35, .1, -1.15, -.85, .35, -.1, -1.15, -.35, 1.75, -.35, 1.75, .25, 15, .1),
             // Tall, arms straight down, its head a little to one side. And both hands up by the shoulders, open, elbows in.
             TALL = p(-.05, 0, 0, .12, .2, .02, 0, .04, -.04, .02, 0, -.04, -.04, 0, 0, 0, 0, 0, 0, .01),
-            HANDS_UP = p(.06, .05, 0, .1, .07, -.7, .2, .32, -1.95, -.66, -.24, -.34, -2.0, .04, .06, -.04, .1, 0, .6, .04);
+            HANDS_UP = p(.06, .05, 0, .1, .07, -.7, .2, .32, -1.95, -.66, -.24, -.34, -2.0, .04, .06, -.04, .1, 0, .6, .04),
+            // On the ground, its knees up by its chin and its arms round them.
+            SITTING = p(.46, 0, 0, .1, 0, -1.32, -.34, 0, -.62, -1.36, .4, 0, -.7, -2.3, 1.72, -2.22, 1.62, 0, 23.4, .1),
+            // Both hands pushed flat into something at the height of its chest, then drawn wide, and held there.
+            INTO = p(.24, 0, 0, -.1, 0, -1.5, .12, 0, -.2, -1.5, -.12, 0, -.2, -.3, .3, .25, .1, 0, .8, .06),
+            DRAWN = p(.1, 0, 0, -.28, 0, -1.42, .3, 1.02, -.35, -1.42, -.3, -1.02, -.35, -.38, .42, .3, .2, .15, 1.6, .12),
+            // Somebody held against its chest, one arm under the knees and one behind the back.
+            CRADLES = p(-.04, .1, 0, .3, .12, -.72, -.4, 0, -1.02, -.66, .52, 0, -1.12, .06, .05, -.06, .08, 0, .7, .06),
+            GLASS = p(.2, 0, 0, .15, 0, -1.25, .1, .1, -.45, -1.25, -.1, -.1, -.45, -.15, .2, .1, .15, 0, .6, .05),
+            // Hands behind her, closed on the rim of the wheel in her back. And one of them lifted off it, pointing without looking.
+            AT_WHEEL = p(.1, 0, 0, .16, 0, .78, 0, .62, -1.35, .78, 0, -.62, -1.35, .05, .04, -.05, .06, 0, .3, .04),
+            ONE_HAND = p(.06, .06, -.04, .1, .08, .78, 0, .62, -1.35, -.5, 0, -1.5, -.18, .05, .04, -.05, .06, 0, .3, .04);
 
     /** The pose {@code t} ticks into a list of (tick, pose): eased between each. */
     private static float[] keys(float t, Object... row) {
@@ -229,6 +241,22 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
                 m[RF] += Mth.sin(age * .13F) * .05F; m[LF] += Mth.sin(age * .11F + 1.4F) * .05F;
                 m[RX] += Mth.sin(age * .05F) * .04F; m[LX] += Mth.sin(age * .047F + 2) * .04F;
                 m[TX] += Mth.sin(age * .06F) * .02F;
+                yield m;
+            }
+            case SIT -> { float[] m = mix(HANG, SITTING, smooth(t / 16)); m[TX] += Mth.sin(age * .045F) * .018F; m[HZ] += Mth.sin(age * .021F) * .05F; yield m; }
+            case PART -> {
+                float[] m = keys(t, 0, HANG, ShipGeometry.HANDS_IN, INTO, ShipGeometry.PARTS, INTO, ShipGeometry.OPEN, DRAWN, ShipGeometry.STEPS_BACK - 10, DRAWN, ShipGeometry.STEPS_BACK, HANG);
+                // It is heavy, and it pulls back.
+                float strain = Mth.clamp((t - ShipGeometry.PARTS) / 10, 0, 1) * Mth.clamp((ShipGeometry.STEPS_BACK - 8 - t) / 6, 0, 1);
+                m[RZ] += Mth.sin(age * 1.3F) * .03F * strain; m[LZ] += Mth.sin(age * 1.5F + 1) * .03F * strain; m[TX] += Mth.sin(age * .9F) * .012F * strain;
+                yield m;
+            }
+            case CRADLE -> { float[] m = keys(t, 0, HANG, 9, GLASS, 15, GLASS, 27, CRADLES); m[TZ] += Mth.sin(age * .05F) * .015F; yield m; }
+            case HELD -> { float[] m = AT_WHEEL.clone(); m[HZ] += Mth.sin(age * .03F) * .05F; m[TX] += Mth.sin(age * .05F) * .015F; yield m; }
+            case WHEEL -> {
+                float[] m = keys(t, 0, AT_WHEEL, ShipGeometry.LIFTS_HAND, AT_WHEEL, ShipGeometry.LIFTS_HAND + 14, ONE_HAND, ShipGeometry.TAKES + 16, ONE_HAND, ShipGeometry.TAKES + 34, AT_WHEEL,
+                        ShipGeometry.LETS_GO - 4, AT_WHEEL, ShipGeometry.LETS_GO + 9, HANG, 2_000, HANG);
+                m[HZ] += Mth.sin(age * .03F) * .05F;
                 yield m;
             }
             case DYING -> { float[] m = keys(t, 0, REEL_A, 10, REEL_B, 24, KNEEL, 400, KNEEL); m[TZ] += Mth.sin(age * 1.7F) * .02F * Mth.clamp(t / 60, 0, 1); yield m; }
@@ -294,7 +322,7 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
         if (a != null) {
             float legs = switch (act) { case HOLD, BEARING -> 1 - amount; default -> 1; };
             float in = act == Act.SPENT || act == Act.THROW || act == Act.HOLD ? 1 : smooth(held / 2.5F);
-            if (act == Act.WATCH || act == Act.HANDS) legs = 1 - amount;
+            if (act == Act.WATCH || act == Act.HANDS || act == Act.CRADLE || act == Act.PART) legs = 1 - amount;
             for (int i = 0; i < SIZE; i++) m[i] = Mth.lerp(i >= RL && i <= LK || i == DROP ? in * legs : in, m[i], a[i]);
         } else if (e.isAggressive() || e.getTarget() != null) m[JAW] += .15F;
         if (a == null) gifted(e, m, age);
@@ -316,6 +344,8 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
                 case NORTH -> (float) FreighterGeometry.needleLeft(held);
                 case BEARING -> (float) Math.pow(Mth.clamp(1 - held / (FreighterGeometry.BEARING_STRIKES * .6F), 0, 1), 3) * 6;
                 case DYING -> held * held * .004F;
+                // (Held: it has nothing to steer by.)
+                case HELD, WHEEL -> Mth.sin(age * .019F) * .12F;
                 case SPENT, REEL -> Mth.sin(held * .6F) * .5F * Mth.clamp(1 - held / 20, 0, 1);
                 default -> age * .012F;
             };

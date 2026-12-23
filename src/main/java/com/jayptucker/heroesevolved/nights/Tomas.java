@@ -25,7 +25,7 @@ import java.util.List;
  * hands up and nothing in them. He says what is coming and folds away before anybody can ask him anything. A little flour is
  * left where he stood. He never fights; struck, he is gone.
  */
-final class Tomas {
+public final class Tomas {
     /** How near somebody has to come for him to speak, how far his words carry, and how long he waits before he says them to whoever is there (ticks). */
     static final double SPEAKS = 9, CARRIES = 20;
     static final int WAITS = 20 * 45, LEAVES = 20 * 100;
@@ -45,7 +45,7 @@ final class Tomas {
     static boolean waitsFor(ServerPlayer p) { return he != null && group.contains(p); }
 
     /** What he is called before anybody finds out: he doesn't know it himself. */
-    static Component name() { return Component.translatable("night.heroesevolved.baker").withStyle(s -> s.withColor(0xD9C7A3)); }
+    public static Component name() { return Component.translatable("night.heroesevolved.baker").withStyle(s -> s.withColor(0xD9C7A3)); }
 
     /** He comes to {@code who}. False if there is nowhere for him to stand. */
     static boolean begin(ServerLevel world, List<ServerPlayer> who) {
@@ -123,7 +123,7 @@ final class Tomas {
         Nights.warned(world);
     }
     /** A little flour on the ground at {@code at}. */
-    static void flour(ServerLevel world, Vec3 at) {
+    public static void flour(ServerLevel world, Vec3 at) {
         for (int i = 0; i < 4; i++) {
             double a = i * 2.4, r = i * .16;
             Prop.lay(world, at.add(Math.cos(a) * r, .02 + i * .004, Math.sin(a) * r), new ItemStack(Items.SUGAR), .5F + .12F * (i % 2), i * 73);

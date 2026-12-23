@@ -172,6 +172,12 @@ public final class RedshiftPoses {
                 set(main, aimX + .08F + shake, aimY - in * .1F, 0);
                 set(off, aimX + .08F - shake, aimY + in * .1F, 0);
             }
+            case RS_CRADLE -> {
+                // Both arms go in low under somebody and come up level with them on top: apart, for the back and the knees.
+                float up = move(age, 2, 10, Ease.SMOOTH), give = Mth.sin(time * .57F) * .02F;
+                set(main, Mth.lerp(up, -.72F, -1.12F) + give, -in * .1F, 0);
+                set(off, Mth.lerp(up, -.66F, -1.0F) + give, in * .1F, 0);
+            }
             case RS_SLAM -> {
                 // Both hands over the head with it; both on the ground.
                 float up = move(age, 0, 5, Ease.SNAP), down = move(age, RedshiftGeometry.SLAM_WARNS - 1.5F, RedshiftGeometry.SLAM_WARNS + .5F, Ease.SNAP), rest = move(age, RedshiftGeometry.SLAM_WARNS + 10, RedshiftGeometry.SLAM_WARNS + 18, Ease.SMOOTH);
@@ -305,6 +311,7 @@ public final class RedshiftPoses {
             case RS_LUNGE -> FirstHand.AHEAD.by(-.02, 0, -.06).to(FirstHand.GONE, move(age, 1, 4, Ease.DRIVE));
             case RS_PUSH -> FirstHand.AHEAD.by(0, -.02, .22).to(FirstHand.AHEAD.by(-.02 + .004 * Math.sin(time * 2.6), 0, .02).turned(14, 0), move(age, 0, 6, Ease.SMOOTH));
             case RS_CARRY -> FirstHand.AHEAD.by(-.02 + .004 * Math.sin(time * 2.1), -.02, .02).turned(14, 0);
+            case RS_CRADLE -> FirstHand.LOW.to(FirstHand.AHEAD.by(.06, -.16, .02).turned(30, 0), move(age, 0, 6, Ease.SMOOTH));
             case RS_LET_GO, RS_THROW -> FirstHand.AHEAD.by(0, -.02, .2).turned(14, 0).to(FirstHand.AHEAD.by(-.04, .03, -.12).turned(8, 0), move(age, -.8F, 2, Ease.DRIVE)).to(FirstHand.GONE, move(age, 6, 12, Ease.SMOOTH));
             case RS_SLAM -> FirstHand.LOW.to(FirstHand.GONE, move(age, 0, 4, Ease.SNAP)).to(FirstHand.AHEAD.by(.04, -.16, -.04).turned(30, 0), move(age, RedshiftGeometry.SLAM_WARNS - 1.5F, RedshiftGeometry.SLAM_WARNS + .5F, Ease.SNAP))
                     .to(FirstHand.GONE, move(age, RedshiftGeometry.SLAM_WARNS + 9, RedshiftGeometry.SLAM_WARNS + 16, Ease.SMOOTH));

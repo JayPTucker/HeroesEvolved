@@ -3,10 +3,12 @@ package com.jayptucker.heroesevolved.client.reborn;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
+import com.jayptucker.heroesevolved.entity.client.Carried;
 import com.jayptucker.heroesevolved.network.FilmSkippedPayload;
 import com.jayptucker.heroesevolved.network.GirdersPayload;
 import com.jayptucker.heroesevolved.reborn.GirdersGeometry;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.town.PictureHouse;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -14,6 +16,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -63,6 +66,7 @@ public final class GirdersFilm {
         Minecraft mc = Minecraft.getInstance();
         if (p.film() != GirdersPayload.LEAVING) LeavingFilm.stop();
         if (p.film() == GirdersPayload.BEAM && mc.level != null) BeamFilm.begin(p, mc.level); else BeamFilm.stop();
+        if (p.film() == GirdersPayload.GLASS && mc.level != null) ColdFilm.begin(p, mc.level); else ColdFilm.stop();
         if (p.film() != GirdersPayload.GIRDERS || mc.level == null) {
             MomentFilm.stop(REEL);
             told = null;
@@ -94,6 +98,19 @@ public final class GirdersFilm {
     public static float t(float partial) { return told == null ? -1 : MomentFilm.t(REEL, partial); }
     public static boolean playing() { return t(0) >= 0; }
 
+    /**
+     * Lily, in the arms of whoever got to her: from when they are drawn reaching her, whenever that is on this screen, to when they
+     * set her down on the other side.
+     */
+    public static @Nullable Carried.Hold carries(StoryActorEntity actor, float partial) {
+        if (told == null || spot == null || actor.getId() != told.lily() || told.people().isEmpty() || !here()) return null;
+        float t = clock(partial);
+        if (t < RUN || t > OUT || !(where.getEntity(told.people().getLast()) instanceof LivingEntity runner)) return null;
+        Vec3 way = at(UNDER.x, UNDER.y, UNDER.z).subtract(at(from().x, from().y, from().z)), at = runner.getPosition(partial).subtract(at(from().x, from().y, from().z));
+        double gone = at.dot(way.normalize()), left = way.length() - gone;
+        return Carried.by(runner, k((float) -left, -REACHES, -HAS) * (1 - k(t, OUT - 8, OUT)), partial);
+    }
+
     // ------------------------------------------------------------------ the lens
 
     private static Vec3 at(double x, double y, double z) { return spot.at(x, y, z); }
@@ -124,10 +141,17 @@ public final class GirdersFilm {
             float in = k(t, SLOW, RUN);
             return shot(at(11.7 - .35 * in, 1.5, .35 + .25 * in), at(7.5, 3.95, 2.35));
         }
-        if (t < OUT + 7) {
+        if (t < HELD) {
+            // Across the street from her, with them all the way to her.
             Vec3 r = runner(t, from());
-            double x = Mth.lerp(k(t, OUT - 14, OUT + 5), r.x * .78 + 1.9, 14.1);
-            return shot(at(x, 1.95, -4.1), at(r.x + .35, 2.05, 2.4));
+            return shot(at(r.x * .78 + 1.9, 1.95, -4.1), at(r.x + .35, 2.05, 2.4));
+        }
+        if (t < OUT + 7) {
+            // Ahead of the two of them, going back as fast as they come: her in their arms, and the iron hung over where she was.
+            Vec3 r = runner(t, from());
+            // (From the side her face is turned to, and further off as she is set down.)
+            float in = k(t, HELD, OUT - 8), off = k(t, OUT - 9, OUT + 2);
+            return shot(at(r.x + 2.75 + 1.3 * off, 2.2 + .15 * off, r.z - 1.15 + .2 * in - 1.5 * off), at(r.x + .1, 2.2 - .1 * off, r.z - .05));
         }
         if (t < CLEAR - 12) {
             float shake = t < IRON ? 0 : (float) Math.exp(-(t - IRON) / 6) * .22F;
@@ -214,9 +238,9 @@ public final class GirdersFilm {
     }
 
     /** No names over anybody's head while it plays. */
-    @SubscribeEvent public static void nameTag(RenderNameTagEvent event) { if (playing() || LeavingFilm.playing() || BeamFilm.playing()) event.setCanRender(TriState.FALSE); }
+    @SubscribeEvent public static void nameTag(RenderNameTagEvent event) { if (playing() || LeavingFilm.playing() || BeamFilm.playing() || ColdFilm.playing()) event.setCanRender(TriState.FALSE); }
 
-    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { told = null; where = null; LeavingFilm.stop(); BeamFilm.stop(); }
+    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { told = null; where = null; LeavingFilm.stop(); BeamFilm.stop(); ColdFilm.stop(); }
 
     /** For previews: a frame of it as the lens would have it. */
     static @Nullable TempestCamera.Shot frame(float t) { return REEL.shot(t); }

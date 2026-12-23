@@ -424,8 +424,9 @@ public enum ArmPose {
     RS_PALM, RS_SHOULDER, RS_LOW, RS_LATE, RS_COUNTER, RS_DOPPLER, RS_VANISH, RS_CARRYING, RS_TAKE, RS_ESCAPE, RS_PAST_RED, RS_EXPOSE, RS_AWAY, RS_RING,
     RS_CLAP, RS_WAVE_ON, RS_AWAKEN,
     /** The first run (reborn/Girders): everyone's flinch from what is coming down, an arm up against it and their eyes on it
-     *  (held); and the scream, thrown at it from the hips with one hand out for her (held). */
-    RS_LOOK_UP, RS_NO,
+     *  (held); and the scream, thrown at it from the hips with one hand out for her (held). Then somebody up off their feet and
+     *  run with, one arm behind their back and one under their knees (held). */
+    RS_LOOK_UP, RS_NO, RS_CRADLE,
     /** Volume Two, Chapter One (reborn/RebornMotion, client/RebornPoses; all held): the hand on Guynorman's tracker that won't
      *  come off it, the main one, the other, or both of somebody who is alone with it. */
     RB_TOUCH, RB_TOUCH_OFF, RB_TOUCH_BOTH,

@@ -1063,6 +1063,9 @@ public enum Piece {
     // of them steps out of it. FALLEN_LIGHT_TAKEN: a piece of fallen light used, bound to whoever used it, seed the colour of
     // the power it fills (MimicColors) << 1 | which hand (0 main, 1 off).
     NIGHT_SEAM(160), FALLEN_LIGHT_TAKEN(34),
+    // A pod in the Halcyon Drift's last hold folding away (reborn/ColdRoom, drawn by ShipArt): origin its foot, target + the way
+    // its glass looks.
+    POD_FOLDS(32),
     // What a gifted mob does about a blow (gifted/Guards, GuardGeometry; GuardArt). All of them bound to the mob, scale its
     // power's colour (MimicColors), target the way it faces. GUARD_UP: a wall or a shield, seed how long it stands | the block it
     // stands on << 8. GUARD_HIT, GUARD_BROKEN: a blow on it, and the last one: seed which kind | that block << 8.

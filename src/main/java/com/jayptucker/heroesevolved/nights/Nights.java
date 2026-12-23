@@ -76,8 +76,8 @@ public final class Nights {
     // Questions
     // ------------------------------------------------------------------
 
-    static int hour(ServerLevel world) { return (int) Math.floorMod(Days.clock(world), Days.DAY); }
-    static boolean dark(int hour) { return hour >= DUSK && hour < DAWN; }
+    public static int hour(ServerLevel world) { return (int) Math.floorMod(Days.clock(world), Days.DAY); }
+    public static boolean dark(int hour) { return hour >= DUSK && hour < DAWN; }
 
     /** Whether {@code at} is where they don't come: a town, its lamps and its police. The barn past the last lamp isn't one. */
     public static boolean sheltered(ServerLevel world, BlockPos at) { return FirstTown.inTown(world, at) || Villages.inVillage(world, at); }
@@ -92,7 +92,7 @@ public final class Nights {
     }
 
     /** The groups out there they could come for, the biggest first. */
-    static List<List<ServerPlayer>> groups(ServerLevel world) {
+    public static List<List<ServerPlayer>> groups(ServerLevel world) {
         List<ServerPlayer> all = new ArrayList<>();
         for (ServerPlayer p : world.players()) if (fair(p)) all.add(p);
         List<List<ServerPlayer>> groups = new ArrayList<>(PlayerGroups.of(all, TOGETHER));
@@ -284,11 +284,11 @@ public final class Nights {
     }
 
     /** Narration, to each of {@code group}. */
-    static void tell(Collection<ServerPlayer> group, Component line) {
+    public static void tell(Collection<ServerPlayer> group, Component line) {
         for (ServerPlayer p : group) p.sendSystemMessage(line.copy().withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
     }
     /** The way from {@code p} to {@code to}, in a word. */
-    static String way(ServerPlayer p, Vec3 to) { return com.jayptucker.heroesevolved.travel.Wanderer.compassFrom(p.blockPosition(), BlockPos.containing(to)); }
+    public static String way(ServerPlayer p, Vec3 to) { return com.jayptucker.heroesevolved.travel.Wanderer.compassFrom(p.blockPosition(), BlockPos.containing(to)); }
 
     /** Everything out there now goes, as if it were dawn (the console). */
     static int stop() {

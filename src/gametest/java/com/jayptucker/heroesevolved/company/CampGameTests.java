@@ -345,7 +345,10 @@ public final class CampGameTests {
                 for (Villager v : h.getLevel().getEntitiesOfClass(Villager.class, new AABB(ground).inflate(Camp.FREE + 6, 4, Camp.FREE + 6)))
                     if (v.getTags().contains(com.jayptucker.heroesevolved.village.Settlers.WANTS_HOME)) back = v;
                 h.assertTrue(back != null && com.jayptucker.heroesevolved.village.Settlers.escorted(back),
-                        "They ask to be walked to the nearest town (" + town.name() + ") and follow");
+                        "They ask to be walked to the nearest town (" + town.name() + ") and follow: " + (back == null ? h.getLevel().getEntitiesOfClass(Villager.class,
+                                new AABB(ground).inflate(Camp.FREE + 12, 12, Camp.FREE + 12)).stream().map(v -> v.position() + " " + v.getTags()).toList() : back.getTags())
+                                + "; town at " + town.bell() + (town.fallen() ? " (fallen)" : "") + " reaching " + town.reach() + ", the nearest standing "
+                                + com.jayptucker.heroesevolved.village.Settlers.nearestStanding(h.getLevel(), ground) + ", freed by " + freer.position() + (freer.isRemoved() ? " (gone)" : ""));
                 h.assertFalse(GiftedMobs.isGood(back), "with no gift to guard anywhere");
                 h.succeed();
             } finally {

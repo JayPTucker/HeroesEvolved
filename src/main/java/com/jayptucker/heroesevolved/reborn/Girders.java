@@ -252,7 +252,7 @@ public final class Girders {
         Vec3 stands = s.at(at), to = s.at(look);
         float yaw = yaw(to.subtract(stands)), pitch = t >= ROPE + 6 && t < grab ? -50 : 0;
         s.lily.hang(stands, yaw, pitch);
-        Pose pose = t < ROPE + 2 ? Pose.TALK : t < grab ? Pose.STARTLE : t < OUT - 2 ? Pose.CLING : t < IRON - 2 ? Pose.IDLE : t < IRON + 26 ? Pose.STARTLE : Pose.IDLE;
+        Pose pose = t < ROPE + 2 ? Pose.TALK : t < grab ? Pose.STARTLE : t < OUT - 5 ? Pose.CARRIED : t < IRON - 2 ? Pose.IDLE : t < IRON + 26 ? Pose.STARTLE : Pose.IDLE;
         if (s.lily.pose() != pose) s.lily.pose(pose);
         if (t == 6) say(s, s.lily, "There'll be a new one every week. You sit in the dark with everybody, and nobody minds if you cry.", false);
         if (t == 86) say(s, s.lily, "Pete says there used to be ones with", false);
@@ -276,7 +276,7 @@ public final class Girders {
             PowerCombos.glide(s.runner, s.at(GirdersGeometry.runner(t, s.from)), s.at(GirdersGeometry.runner(t + 1, s.from)));
             if (t == OUT) PowerCombos.still(s.runner);
         }
-        if (t == grab(s.from) - 3) ArmPosePayload.show(s.runner, ArmPose.RS_CARRY, OUT - t);
+        if (t == grab(s.from) - 3) ArmPosePayload.show(s.runner, ArmPose.RS_CRADLE, OUT - 2 - t);
     }
 
     private static void say(Scene s, StoryActorEntity who, String line, boolean shout) { who.say(line, shout, s.watching.values(), null); }
@@ -406,9 +406,9 @@ public final class Girders {
             peter.pose(Pose.REACH);
         });
         Component him = Component.literal("Peter").withStyle(Role.PETER_OLD.color);
-        s.by(lily, him, 88).say("We have to leave. Now. All of us.");
+        s.by(OldPeter::actor, him, 88).say("We have to leave. Now. All of us.");
         s.narrate(Component.translatable("reborn.heroesevolved.girders.shops"));
-        s.by(lily, him, 88);
+        s.by(OldPeter::actor, him, 88);
         s.ask("They don't know what they saw yet. Be gone before they do. There's a barn past the last lamp, in the wheat. It's mine. Just lay low for a while.", () -> pose(Pose.TALK, runner),
                 Dialogue.option("What about Lily?", then -> {}), Dialogue.option("Come with us.", then -> {}));
         s.say("I'll take care of Lily. Go.", () -> pose(Pose.IDLE, runner));

@@ -63,7 +63,7 @@ public final class BeamGameTests {
             h.assertTrue(Holding.holds(Beat.TOWN, pair, given + 10, given, -1), "Not on the first day");
             h.assertTrue(Holding.holds(Beat.TOUR, pair, first + 10, given, -1), "nor at the first dawn, on her tour");
             h.assertTrue(!Holding.holds(Beat.TOWN, pair, first + 12 * day, given, -1), "Nobody waits for ever for a story that isn't going on");
-            h.assertTrue(!Holding.holds(Beat.TOWN, pair, given + 10, SleeperData.Sleeper.NEVER, -1), "What the console put in them wakes as it always did");
+            for (long fell : new long[] {-1, given}) h.assertTrue(!Holding.holds(Beat.TOWN, pair, given + 10, SleeperData.Sleeper.NEVER, fell), "What the console put in them wakes as it always did, the girders down or not");
             for (Beat b : Beat.values()) if (b.from(Beat.TRACKER)) h.assertTrue(!Holding.holds(b, pair, given, given, given), "After the tracker nothing is held: " + b);
         }
         h.assertTrue(!Holding.holds(Beat.TOWN, false, first + 2 * day + 1, given, -1) && Holding.holds(Beat.TOWN, true, first + 2 * day + 1, given, -1), "Three nights for any of them; longer for the two");

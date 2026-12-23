@@ -55,6 +55,27 @@ public final class Prop {
     }
     private static ListTag floats(float... all) { ListTag l = new ListTag(); for (float f : all) l.add(FloatTag.valueOf(f)); return l; }
 
+    /** A block lying about where one was dropped, turned any way: on every client an ordinary block display. */
+    public static final class Lying extends Display.BlockDisplay {
+        private Lying(Level level) { super(EntityType.BLOCK_DISPLAY, level); }
+        @Override public boolean shouldBeSaved() { return false; }
+    }
+    /** {@code state} with its middle at {@code at}, turned by {@code turn}. */
+    static @Nullable Lying drop(ServerLevel world, Vec3 at, net.minecraft.world.level.block.state.BlockState state, Quaternionf turn) {
+        Lying t = new Lying(world);
+        CompoundTag tag = new CompoundTag(), shape = new CompoundTag();
+        tag.put("block_state", net.minecraft.nbt.NbtUtils.writeBlockState(state));
+        var off = turn.transform(new org.joml.Vector3f(-.5F, -.5F, -.5F));
+        shape.put("left_rotation", floats(turn.x, turn.y, turn.z, turn.w));
+        shape.put("right_rotation", floats(0, 0, 0, 1));
+        shape.put("translation", floats(off.x, off.y, off.z));
+        shape.put("scale", floats(1, 1, 1));
+        tag.put("transformation", shape);
+        t.load(tag);
+        t.moveTo(at.x, at.y, at.z, 0, 0);
+        return world.addFreshEntity(t) ? t : null;
+    }
+
     /** Somewhere to sit: nothing to see, and gone once nobody sits on it. */
     public static final class Seat extends Display.BlockDisplay {
         private Seat(Level level) { super(EntityType.BLOCK_DISPLAY, level); }

@@ -29,7 +29,7 @@ import java.util.UUID;
 public final class Team {
     /** The quests, and the powers each takes: only asleep in somebody, where the quest is what wakes them. */
     public enum Quest {
-        GIRDERS(true, NewPowers.REDSHIFT), TABLE(true, NewPowers.AURORA, NewPowers.SUNBORN);
+        GIRDERS(true, NewPowers.REDSHIFT), TABLE(true, NewPowers.AURORA, NewPowers.SUNBORN), SHIP(false, NewPowers.AURORA, NewPowers.SUNBORN);
 
         final boolean wakes;
         final List<ResourceLocation> powers;
@@ -84,7 +84,8 @@ public final class Team {
         Integer told = TOLD.get(p.getUUID());
         if (told != null && now - told < AGAIN && now >= told) return;
         TOLD.put(p.getUUID(), now);
-        Component line = quest.wakes ? Component.translatable("reborn.heroesevolved.team")
+        // (The two of them have no names for it either until the tracker.)
+        Component line = quest.wakes || Reborn.beat(p.server).before(Beat.TRACKER) ? Component.translatable("reborn.heroesevolved.team")
                 : Component.translatable("reborn.heroesevolved.team.powers", Reborn.names(quest.powers.stream().map(com.jayptucker.heroesevolved.newpower.Choices::label).toList()));
         p.sendSystemMessage(line.copy().withStyle(ChatFormatting.GOLD));
         p.displayClientMessage(line.copy().withStyle(ChatFormatting.GOLD), true);
@@ -95,6 +96,7 @@ public final class Team {
         return switch (Reborn.beat(server)) {
             case TOUR -> Tour.next(server) == null ? Quest.GIRDERS : null;
             case CALL -> Quest.TABLE;
+            case TRACKER, SHIP, ABOARD -> Quest.SHIP;
             default -> null;
         };
     }
