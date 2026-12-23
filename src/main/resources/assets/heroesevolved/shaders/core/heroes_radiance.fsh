@@ -299,7 +299,10 @@ bool ground(out vec3 p, out vec3 n) {
     vec2 ax = abs(l - depth) < abs(r - depth) ? vec2(at.x - px.x, l) : vec2(at.x + px.x, r);
     vec2 ay = abs(d - depth) < abs(u - depth) ? vec2(at.y - px.y, d) : vec2(at.y + px.y, u);
     vec4 qx = Unproject * vec4(vec3(ax.x, at.y, ax.y) * 2.0 - 1.0, 1.0), qy = Unproject * vec4(vec3(at.x, ay.x, ay.y) * 2.0 - 1.0, 1.0);
-    vec3 dx = (qx.xyz / qx.w - p) * (ax.x < at.x ? -1.0 : 1.0), dy = (qy.xyz / qy.w - p) * (ay.x < at.y ? -1.0 : 1.0);
+    // Each choice on its own line, never inside a product: Veil, which other mods bring, writes shaders out again without the
+    // brackets round one, and this one stopped compiling.
+    float ex = ax.x < at.x ? -1.0 : 1.0, ey = ay.x < at.y ? -1.0 : 1.0;
+    vec3 dx = (qx.xyz / qx.w - p) * ex, dy = (qy.xyz / qy.w - p) * ey;
     n = normalize(cross(dx, dy));
     if (dot(n, p) > 0.0) n = -n;
     return true;
@@ -508,7 +511,7 @@ vec4 field() {
         float round = half_ * 0.45;
         vec2 o = abs(w) - vec2(size, half_) + round;
         inward = round - length(max(o, 0.0)) - min(max(o.x, o.y), 0.0);
-        along = w.x + (w.y > 0.0 ? 0.0 : 31.7);
+        along = w.y > 0.0 ? w.x : w.x + 31.7;
         blur = fwidth(w.x);
         // It runs down its lane as it fills.
         inward -= smoothstep(0.0, 1.5, w.x + size - 2.0 * size * min(1.0, full * 3.0)) * 1.2;
