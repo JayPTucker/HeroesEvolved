@@ -3,8 +3,10 @@ package com.jayptucker.heroesevolved.harness;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 
 import java.util.Arrays;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 
@@ -40,5 +42,24 @@ public final class LoadedGround {
             return false;
         });
         return all.getAsBoolean();
+    }
+
+    /**
+     * Waits until the light has caught up with every block changed so far in the chunks of {@code changed}, without moving
+     * the test's clock. Light is worked out on another thread in real time: right after a roof goes on, {@code canSeeSky}
+     * still says the sky is open, and a wait of a few ticks is over too soon on a busy machine. Name the changed blocks,
+     * not only the spot that is read, since they can be in the next chunk.
+     */
+    public static void lit(GameTestHelper h, BlockPos... changed) {
+        ServerLevel level = h.getLevel();
+        CompletableFuture<?> done = CompletableFuture.allOf(Arrays.stream(changed).map(ChunkPos::new).distinct()
+                .map(c -> level.getChunkSource().getLightEngine().waitForPendingTasks(c.x, c.z)).toArray(CompletableFuture[]::new));
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
+        level.getServer().managedBlock(() -> {
+            if (done.isDone() || System.nanoTime() >= deadline) return true;
+            level.getChunkSource().pollTask();
+            return false;
+        });
+        h.assertTrue(done.isDone(), "The light has caught up with the blocks this test changed");
     }
 }

@@ -449,6 +449,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   - *A move that waits for far ground itself.* A breach finishes opening only once its far mouth's chunk is ticking, some 60
     blocks out, and a 60-tick test ran out first on GitHub. The move holds that ground; the test pumps it in with
     `LoadedGround.ticking` before its clock runs on (`VibeBreachAngleGameTests.aBodyIsCarriedThroughASlantedMouth`).
+  - *Light read a few ticks after a block changed.* It is worked out on another thread in real time: under a fresh roof
+    `canSeeSky` said open sky for up to 45 ms here, and longer than a 5-tick wait on GitHub. Call `LoadedGround.lit` with the
+    changed blocks first (`SolarFlareGameTests.theHeatBurnsOnlyThoseInTheOpenByDay`), whether it reads sky or block light.
   - *A random start that a short timeout doesn't cover.* A convoy drone starts its circle at a random angle and takes
     ~350 ticks to go round; a 200-tick test failed whenever it began on the far side. Give it the whole cycle.
   - *A failed test that never cleans up* breaks the next one: `succeedWhen` that times out skips its cleanup, and the

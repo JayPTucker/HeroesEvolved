@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.company;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.dampener.Nullifier;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.village.Days;
@@ -189,6 +190,7 @@ public final class CanvassGameTests {
             // A roof over the way the door faces: they don't start under it.
             for (int x = 8; x <= 12; x++) for (int z = 0; z <= 6; z++)
                 h.getLevel().setBlockAndUpdate(at(h, x, 5, z), Blocks.OAK_PLANKS.defaultBlockState());
+            LoadedGround.lit(h, at(h, 8, 5, 0), at(h, 12, 5, 0), at(h, 8, 5, 6), at(h, 12, 5, 6));
             Vec3 from = CompanyOps.approach(h.getLevel(), Vec3.atBottomCenterOf(at(h, 6, 3)), 0, 5, 4);
             h.assertTrue(from != null && h.getLevel().canSeeSky(BlockPos.containing(from)),
                     "They walk up from under the open sky, got " + from);
