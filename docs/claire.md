@@ -60,8 +60,9 @@ comes in over a few seconds, broken by static, one line per beat in the dialogue
 ## Claire in the Wither's fight
 
 Claire is caged high above the Ossuary's dais, hanging from a chain that runs up into the dark. She wears what she had
-on the night of the Last Day (her cheerleading uniform, red and white with a gold crest). A gold thread runs from her chest down to a **brass
-spool** on the floor just north of the dais, and on into the Wither's star.
+on the night of the Last Day (her cheerleading uniform, red and white with gold trim and a round badge). Once she has slept
+at home she changes into her own clothes, a navy leather jacket, a charcoal top and grey jeans. A gold thread runs from her chest down to a
+**brass spool** on the floor just north of the dais, and on into the Wither's star.
 
 **The Wither drinks her.** It says so (two of its opening lines change). After each blow it takes, it heals part of what
 you did (40%) out of **her life**, a second bar under its own, named *Claire Bennet*. She jolts and cries out each time

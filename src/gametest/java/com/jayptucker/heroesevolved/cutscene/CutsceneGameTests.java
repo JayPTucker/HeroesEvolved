@@ -112,8 +112,8 @@ public final class CutsceneGameTests {
             while (Cutscenes.showing(p) && ticks++ < 4000) {
                 Cutscenes.tick(server);
                 for (var a : p.serverLevel().getEntitiesOfClass(com.jayptucker.heroesevolved.story.actor.StoryActorEntity.class, p.getBoundingBox().inflate(60))) {
-                    peter |= a.role() == com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role.PETER_BANDAGED;
-                    claire |= a.role() == com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role.CLAIRE;
+                    peter |= a.role() == com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role.PETER_MENDING;
+                    claire |= a.role() == com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role.CLAIRE_REFUGE;
                 }
                 swept |= com.jayptucker.heroesevolved.endgame.hole.Inrush.in(p.getUUID());
                 wounded |= com.jayptucker.heroesevolved.endgame.BladeWounds.on(p);

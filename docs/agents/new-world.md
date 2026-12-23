@@ -24,6 +24,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Pieces of the End | `Meteors.endChunk` (a `Meteor.Kind.END`), `Impact.Seat.END` and `Impact.endHeap`; drawn by `MeteorArt` in the End's tint (`Piece.END_CHUNK_IMPACT`) |
 | The player's strike | `Meteors.landing` (`Impact.Seat.NONE`, sparing the player; `Piece.LANDFALL_IMPACT`) |
 | The pieces of Hiro's blade in its bearer | `endgame/BladeWounds` (standing out of them, until they are up), `worldwalking/SteelHearts` (two hearts, for good), `client/hole/WoundLayer`, `client/SteelHeartsHud`, `tools/generate-steel-hearts.py` |
+| The dirt and blood of the fall, for a day | `newworld/Grime` (who, since when, and how much is left), `network/GrimePayload`, `client/newworld/GrimeClient`, drawn by the Last Day's `render/LastDayGrimeLayer`, pictures `tools/generate-grime.py`; `grime-preview.init.gradle` |
 | Mixins | `SteelHeartsMixin`, `ColorfulHeartsMaxMixin`, `ColorfulHeartsDrawMixin` (client: the bearer's health bar), `LaidFlatBoundsMixin` (client: a body lying flat drawn from as far as a standing one), `NewWorldSeedMixin` (salted seed, or the config file's), `NewWorldPortalFireMixin`, `NewWorldNetherPortalMixin`, `NewWorldEndPortalMixin`, `NewWorldStructuresMixin` (structure sets tagged `heroesevolved:left_out_of_new_world`, and those the config file leaves out), `NewWorldStructureMixin` (one structure of a set that keeps others), `NewWorldTerrainMixin`, `NewWorldFeaturesMixin`, `NewWorldLootMixin`, `MultiNoiseBiomeSourceAccessor`, `LandBelowMixin`, `LandBelowSodiumMixin`, `LandBelowIrisMixin` (client: the land drawn from the top of the fall) |
 | The config file (`config/heroesevolved-new-world.toml`: terrain, seed, what generation leaves out) | `newworld/NewWorldSettings` (the file), `newworld/NewWorldGen` (every "does the new world keep this?" answer, the generator swap, spawns, loot, `newworld generation`) |
 | Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` |
@@ -332,6 +333,20 @@ placed town), `TownLawGameTests`, `McaCompatGameTests`. Photographs: `town-previ
   the one question (who has the pieces standing out of them, since when), `BladeWoundsPayload` tells each client, and
   `client/hole/WoundLayer` draws them on the body and (`hand`) on the first-person hands `FloatingArms` draws. A new
   scene between the last cut and their getting up adds itself to `BladeWounds.inThem`, or they fade 200 ticks into it.
+- **A mark that wears off is one saved time and one sum** (the user, December 22, 2026: "a similar dust/debris on them for
+  1 Minecraft day after they land"). `newworld/Grime` saves only the game time it began; `dirt`, `blood` and `dry` turn
+  its age into what is drawn, on the client, so a day of fading costs one packet. Game time doesn't jump when a night is
+  slept through (only the clock does), so `slept` moves every start back by the skipped part; that can be before zero, so
+  the payload says on or off in a field of its own, never by a negative time. A console showing keeps its own unsaved map.
+- **Lay a mark over a skin at equal depth** (`LastDayGrimeLayer.Laid`): draw the same model again, all of it, with
+  `EQUAL_DEPTH_TEST` and colour only. It lands on whatever pixel the skin itself showed, so hair, hoods and jackets are
+  marked and an empty hat layer isn't a plate. It needs the very same pose and model as the skin (a layer, or right after
+  the arm in first person). In first person three places draw an arm: `ElectroChargeField.Hands` (vanilla's idle arm),
+  `FirstPersonArmEvents` (gestures) and `KatanaClient.arm`; a mark on the skin goes in all three.
+- **Paint a mark by where it is on the body, not by where it is in the picture** (`tools/generate-grime.py`). Every pixel
+  is given its place in 3D and the noise is taken there, so a patch runs round an edge from one face to the next; noise in
+  the flat picture was grey speckle with seams. Blood: a few pixels per cut; bigger ones read as paint, and one
+  over the mouth as a beard.
 - **A heart that is gone for good** (the same day: "permanently has shards of the sword in their health bar on the 10
   hearts. They'd spawn with 8, 2 lost"). `worldwalking/SteelHearts` is the class to copy: a transient modifier on maximum
   health, put back at login and respawn and looked over once a second, never saved (a world that drops the mod would keep

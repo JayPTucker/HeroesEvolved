@@ -10,23 +10,12 @@ import java.util.Random;
  * <ul>
  *   <li>Noah Bennet: auburn hair with a side parting, heavy horn-rimmed glasses, a navy suit, pale blue shirt and a dark
  *   patterned tie.</li>
- *   <li>Claire Bennet: her cheerleading uniform: long wavy blonde hair, a white V-neck top with a gold crest, red long
- *   sleeves, a red pleated skirt with a white and gold hem, white sneakers. The Last Day's film, and since December 19,
- *   2026 the Claire Sylar takes out of its hall: caged in the Ossuary and at home after.</li>
- *   <li>Claire at her refuge: the clothes she wore in the decades after, in the story before Sylar took her out of the
- *   Last Day: her hair tied back, a patched olive field jacket open over a faded red top, dark work trousers with patched
- *   knees, worn brown boots. Nobody wears it now.</li>
- *   <li>Peter Petrelli: dark chin-length hair parted just off centre, falling either side of his face, the fringe over one
- *   eye; all in black: an open jacket over a black tee, dark jeans, black boots.</li>
- *   <li>Sylar: short near-black hair, heavy dark brows angled down toward the nose, dark stubble; a long charcoal coat
- *   over a dark grey collared shirt, dark trousers, and the watchmaker's silver watch on his wrist. Also the boss's skin
- *   (story/sylar).</li>
  *   <li>Ted Sprague: a brown trucker cap (mesh at the back), shaggy brown hair to the jaw, a full beard, an open red-brown
  *   plaid flannel over a brown tee, worn jeans and work boots; and an emissive layer of light coming up through his skin,
  *   drawn with the eyes render type (black is nothing, light is added).</li>
  * </ul>
- * The three of them follow the user's references for the characters' general look (hair, build, the colours and cut of
- * their clothes); every pixel is drawn here.
+ * Claire, Peter and Sylar are drawn by {@code tools/generate-companion-skins.py}. The rest follow the user's references for
+ * the characters' general look (hair, build, the colours and cut of their clothes); every pixel is drawn here.
  *
  * <pre>java tools/GenerateStoryActorTextures.java</pre>
  */
@@ -35,18 +24,10 @@ public final class GenerateStoryActorTextures {
 
     public static void main(String[] args) throws IOException {
         write(noah(), "noah_bennet.png");
-        write(claire(), "claire_bennet.png");
-        write(claireRefuge(), "claire_refuge.png");
-        write(peter(), "peter_petrelli.png");
-        write(peterWorn(), "peter_worn.png");
-        write(peterBandaged(), "peter_bandaged.png");
-        write(sylar(), "sylar.png");
         write(ted(), "ted_sprague.png");
         write(tedGlow(), "ted_sprague_glow.png");
         write(guynorman(), "guynorman.png");
         write(theresa(), "theresa.png");
-        write(dust(PLAYER_PARTS, 3101), "last_day_dust_player.png");
-        write(blood(PLAYER_BLOOD, 3102), "last_day_blood_player.png");
         write(dust(VILLAGER_PARTS, 3103), "last_day_dust_villager.png");
         write(blood(VILLAGER_BLOOD, 3104), "last_day_blood_villager.png");
         write(glassesFrame(), "../item/horn_rimmed_glasses_frame.png");
@@ -134,7 +115,7 @@ public final class GenerateStoryActorTextures {
     }
 
     // ------------------------------------------------------------------
-    // The four of them
+    // Noah and Ted
     // ------------------------------------------------------------------
 
     // Outer layer boxes (64x64 layout): hat, jacket, sleeves and trouser legs, drawn half a pixel proud of the body.
@@ -196,151 +177,6 @@ public final class GenerateStoryActorTextures {
         return image;
     }
 
-    /**
-     * Claire Bennet in her cheerleading uniform: long wavy blonde hair over her shoulders, a white shell top with a V neck
-     * and a gold crest, red long sleeves, a red pleated skirt with a white and gold hem, white sneakers. The hair's volume,
-     * the locks over her shoulders and the skirt's flare are on the outer layer.
-     */
-    private static BufferedImage claire() {
-        Random random = new Random(1991);
-        int skin = rgb(242, 210, 188), red = rgb(196, 34, 40), white = rgb(244, 242, 236), gold = rgb(226, 176, 52);
-        int deepRed = rgb(150, 22, 30);
-        BufferedImage image = figure(skin, white, 0, skin, white);
-        int hair = rgb(240, 212, 140), shade = rgb(210, 176, 100), light = rgb(252, 234, 178);
-        // The head: hair on the crown, the sides and the back; a side-swept fringe; face framed by it.
-        fill(image, 8, 0, 15, 7, hair);
-        fill(image, 0, 8, 7, 15, hair); fill(image, 16, 8, 23, 15, hair); fill(image, 24, 8, 31, 15, hair);
-        fill(image, 8, 8, 15, 8, hair); fill(image, 8, 9, 11, 9, hair); image.setRGB(8, 10, hair); image.setRGB(15, 9, hair);
-        fill(image, 8, 10, 8, 14, hair); fill(image, 15, 10, 15, 14, hair);
-        for (int x = 0; x <= 31; x++) for (int y = 8; y <= 15; y++)
-            if ((x < 8 || x > 15) && (x + y * 2) % 5 == 0) image.setRGB(x, y, shade);
-        for (int x = 8; x <= 15; x++) image.setRGB(x, (x * 3) % 7, light);
-        face(image, skin, rgb(200, 164, 104), rgb(86, 132, 150), rgb(212, 112, 120));
-        image.setRGB(9, 13, rgb(244, 186, 176)); image.setRGB(14, 13, rgb(244, 186, 176));
-        // Volume on the outer layer: waves over the crown, sides and back, and a curl at each cheek; the face left clear.
-        box(image, HAT_X, HAT_Y, 8, 8, 8, hair);
-        fill(image, 40, 10, 46, 15, 0);   // the face, through the hat's front
-        fill(image, 41, 9, 46, 9, 0);
-        for (int x = 32; x <= 63; x++) for (int y = 8; y <= 15; y++) {
-            int c = image.getRGB(x, y);
-            if ((c >>> 24) != 0 && (x * 2 + y) % 4 == 0) image.setRGB(x, y, shade);
-            if ((c >>> 24) != 0 && (x + y) % 7 == 0) image.setRGB(x, y, light);
-        }
-        // Red sleeves all the way down, then the hands.
-        for (int[] arm : ARMS) {
-            fill(image, arm[0], arm[1] + 4, arm[0] + 15, arm[1] + 4 + 10, red);
-            fill(image, arm[0] + 4, arm[1], arm[0] + 7, arm[1] + 3, red);
-            fill(image, arm[0], arm[1] + 4 + 10, arm[0] + 15, arm[1] + 4 + 10, deepRed);   // the cuff
-            fill(image, arm[0], arm[1] + 4 + 11, arm[0] + 15, arm[1] + 4 + 11, skin);
-        }
-        // The top: white, a V neck trimmed in red, a gold crest on her right side, the hem at the waist.
-        fill(image, 23, 20, 24, 21, skin); image.setRGB(23, 22, skin); image.setRGB(24, 22, skin);
-        image.setRGB(22, 20, red); image.setRGB(25, 20, red); image.setRGB(22, 21, red); image.setRGB(25, 21, red);
-        image.setRGB(23, 23, red); image.setRGB(24, 23, red);
-        fill(image, 20, 24, 22, 26, gold); image.setRGB(21, 25, deepRed); image.setRGB(20, 24, white); image.setRGB(22, 26, white);
-        // The skirt: red from the waist, pleated in two reds, with a white then gold hem on the thighs.
-        fill(image, 16, 28, 39, 31, red);
-        fill(image, 16, 27, 39, 27, gold);
-        for (int x = 16; x <= 39; x += 2) fill(image, x, 28, x, 31, deepRed);
-        for (int[] leg : LEGS) {
-            fill(image, leg[0], leg[1] + 4, leg[0] + 15, leg[1] + 6, red);
-            fill(image, leg[0] + 4, leg[1], leg[0] + 7, leg[1] + 3, red);
-            for (int x = leg[0]; x <= leg[0] + 15; x += 2) fill(image, x, leg[1] + 4, x, leg[1] + 6, deepRed);
-            fill(image, leg[0], leg[1] + 7, leg[0] + 15, leg[1] + 7, white);
-            // White socks and sneakers.
-            fill(image, leg[0], leg[1] + 13, leg[0] + 15, leg[1] + 13, white);
-            fill(image, leg[0], leg[1] + 15, leg[0] + 15, leg[1] + 15, rgb(206, 204, 198));
-        }
-        // The skirt's flare on the outer layer: over the hips and the tops of the thighs, its hem white over gold.
-        fill(image, 16, 44, 39, 47, red);
-        for (int x = 16; x <= 39; x += 2) fill(image, x, 44, x, 47, deepRed);
-        for (int[] pants : PANTS) {
-            fill(image, pants[0], pants[1] + 4, pants[0] + 15, pants[1] + 6, red);
-            for (int x = pants[0]; x <= pants[0] + 15; x += 2) fill(image, x, pants[1] + 4, x, pants[1] + 6, deepRed);
-            fill(image, pants[0], pants[1] + 7, pants[0] + 15, pants[1] + 7, white);
-            fill(image, pants[0], pants[1] + 8, pants[0] + 15, pants[1] + 8, gold);
-        }
-        // Her hair down her back to the shoulder blades, and a lock over the front of each shoulder.
-        fill(image, 32, 20, 39, 25, hair);
-        for (int x = 32; x <= 39; x++) image.setRGB(x, 26 - (x % 2), hair);
-        fill(image, 32, 36, 39, 42, hair);
-        for (int x = 32; x <= 39; x++) image.setRGB(x, 43 - (x % 3 == 0 ? 1 : 0), hair);
-        for (int x = 32; x <= 39; x += 2) fill(image, x, 36, x, 41, shade);
-        fill(image, 20, 36, 20, 39, hair); fill(image, 27, 36, 27, 39, hair);
-        image.setRGB(20, 40, shade); image.setRGB(27, 40, shade);
-        weave(image, random, 16, 20, 39, 31, 2);
-        weave(image, random, 0, 20, 15, 31, 2);
-        weave(image, random, 32, 52, 47, 63, 2);
-        weave(image, random, 40, 20, 55, 31, 2);
-        weave(image, random, 0, 0, 31, 15, 3);
-        return image;
-    }
-
-    /**
-     * Claire as she lived at her refuge (no longer worn: those years never happen now): blonde hair tied back in a tail down to her shoulder
-     * blades, a patched olive field jacket open over a faded red top, the sleeves turned up once, dark work trousers
-     * patched at the knees, worn brown boots. The jacket's collar stands on the outer layer.
-     */
-    private static BufferedImage claireRefuge() {
-        Random random = new Random(3892);
-        int skin = rgb(236, 204, 182), jacket = rgb(92, 96, 62), dark = rgb(70, 74, 46), khaki = rgb(150, 140, 98);
-        int top = rgb(168, 74, 70), trousers = rgb(50, 52, 58), boot = rgb(88, 62, 42), bootDark = rgb(62, 44, 30);
-        BufferedImage image = figure(skin, jacket, 12, trousers, boot);
-        int hair = rgb(228, 198, 128), shade = rgb(196, 162, 92), light = rgb(246, 224, 166), band = rgb(60, 40, 36);
-        // The head: hair pulled back from the face: the crown, the sides above the ears, the back; a short fringe swept aside.
-        fill(image, 8, 0, 15, 7, hair);
-        fill(image, 24, 8, 31, 15, hair);
-        fill(image, 0, 8, 7, 11, hair); fill(image, 16, 8, 23, 11, hair);
-        image.setRGB(0, 12, hair); image.setRGB(23, 12, hair);
-        fill(image, 8, 8, 15, 8, hair); fill(image, 8, 9, 10, 9, hair); image.setRGB(8, 10, hair); image.setRGB(15, 9, hair);
-        for (int x = 8; x <= 15; x++) image.setRGB(x, (x * 5) % 8, x % 2 == 0 ? light : shade);
-        for (int x = 24; x <= 31; x++) for (int y = 8; y <= 15; y++) if ((x + y) % 3 == 0) image.setRGB(x, y, shade);
-        face(image, skin, rgb(196, 160, 100), rgb(86, 132, 150), rgb(196, 118, 116));
-        // Tired: shadow under the eyes; a smudge of dirt on one cheek.
-        image.setRGB(9, 12, shade(skin, -14)); image.setRGB(14, 12, shade(skin, -14));
-        image.setRGB(13, 13, rgb(176, 150, 128));
-        // The tail: a band at the back of the head, then the hair down the back to the shoulder blades.
-        fill(image, 27, 13, 28, 13, band);
-        fill(image, 35, 20, 36, 25, hair); image.setRGB(35, 26, shade); image.setRGB(36, 22, shade); image.setRGB(35, 24, light);
-        // On the outer layer: the hair's volume over the crown and back only (tied back, the sides lie flat).
-        fill(image, 40, 0, 47, 7, hair);
-        fill(image, 56, 8, 63, 13, hair); fill(image, 59, 14, 60, 15, hair);
-        fill(image, 59, 13, 60, 13, band);
-        for (int x = 40; x <= 47; x++) image.setRGB(x, (x * 3) % 8, shade);
-        // The jacket, open down the front over the red top; a zip edge either side; chest pockets; patches.
-        fill(image, 22, 20, 25, 31, top);
-        fill(image, 23, 20, 24, 21, skin);
-        fill(image, 22, 20, 22, 31, dark); fill(image, 25, 20, 25, 31, dark);
-        fill(image, 20, 23, 21, 25, dark); fill(image, 26, 23, 27, 25, dark);
-        fill(image, 20, 23, 21, 23, khaki); fill(image, 26, 23, 27, 23, khaki);
-        fill(image, 26, 28, 27, 29, khaki); image.setRGB(26, 28, shade(khaki, 14));          // a patch near the hem
-        fill(image, 16, 31, 39, 31, dark);                                                   // the hem
-        fill(image, 33, 24, 35, 26, khaki); image.setRGB(34, 25, shade(khaki, -16));         // a patch on the back
-        // The sleeves: turned up once at the wrist, a patch at one elbow, the hands.
-        for (int[] arm : ARMS) {
-            fill(image, arm[0], arm[1] + 4 + 9, arm[0] + 15, arm[1] + 4 + 10, khaki);
-            fill(image, arm[0], arm[1] + 4 + 11, arm[0] + 15, arm[1] + 4 + 11, skin);
-        }
-        fill(image, 40, 26, 42, 28, khaki);
-        // The collar, standing on the outer layer at the shoulders, open at the throat.
-        fill(image, 20, 36, 21, 37, dark); fill(image, 26, 36, 27, 37, dark);
-        image.setRGB(21, 36, jacket); image.setRGB(26, 36, jacket);
-        fill(image, 32, 36, 39, 36, dark);
-        // Trousers: a seam, patched knees; the boots worn pale at the toes.
-        for (int[] leg : LEGS) {
-            fill(image, leg[0] + 5, leg[1] + 4, leg[0] + 5, leg[1] + 12, shade(trousers, -8));
-            fill(image, leg[0] + 4, leg[1] + 8, leg[0] + 7, leg[1] + 9, shade(trousers, 22));
-            fill(image, leg[0], leg[1] + 13, leg[0] + 15, leg[1] + 13, bootDark);
-            fill(image, leg[0] + 4, leg[1] + 15, leg[0] + 7, leg[1] + 15, shade(boot, 26));
-        }
-        weave(image, random, 16, 20, 39, 31, 3);
-        weave(image, random, 0, 20, 15, 31, 2);
-        weave(image, random, 32, 52, 47, 63, 2);
-        weave(image, random, 40, 20, 55, 31, 3);
-        weave(image, random, 0, 0, 31, 7, 3);
-        return image;
-    }
-
     // ------------------------------------------------------------------
     // Noah's glasses (item horn_rimmed_glasses): a tortoiseshell frame, a faint lens, and the inventory icon
     // ------------------------------------------------------------------
@@ -396,132 +232,6 @@ public final class GenerateStoryActorTextures {
         int clear = 0;
         fill(image, x + depth, y, x + depth + 2 * width - 1, y + depth - 1, clear);
         fill(image, x, y + depth, x + 2 * (depth + width) - 1, y + depth + height - 1, clear);
-    }
-
-    /**
-     * Peter Petrelli: dark chin-length hair parted just off centre and falling either side of his face to the jaw, the
-     * fringe swept down over his right eye; fair skin, dark eyes; all in black, an open jacket over a black tee, dark
-     * jeans and black boots. The hair's volume and the strands framing his face are on the outer layer.
-     */
-    private static BufferedImage peter() {
-        Random random = new Random(2006);
-        int skin = rgb(232, 196, 170), jacket = rgb(22, 22, 26), tee = rgb(44, 44, 50), jeans = rgb(34, 38, 50), boot = rgb(18, 16, 16);
-        BufferedImage image = figure(skin, jacket, 12, jeans, boot);
-        int hair = rgb(48, 34, 28), dark = rgb(30, 21, 17), light = rgb(76, 56, 42);
-        // The head: hair over the crown, all down the back to the neck, and over the ears to the jaw on both sides.
-        fill(image, 8, 0, 15, 7, hair);
-        fill(image, 24, 8, 31, 15, hair);
-        fill(image, 0, 8, 7, 14, hair); fill(image, 16, 8, 23, 14, hair);
-        for (int x = 0; x <= 31; x++) for (int y = 8; y <= 15; y++)
-            if ((x < 8 || x > 15) && (image.getRGB(x, y) == hair) && (x * 3 + y) % 5 == 0) image.setRGB(x, y, dark);
-        for (int x = 8; x <= 15; x++) image.setRGB(x, (x * 5) % 8, light);
-        face(image, skin, dark, rgb(66, 46, 32), rgb(178, 126, 112));
-        // The front: the parting just off centre, the fringe falling across his brow and over his right eye, the sides
-        // framing his face down to the jaw.
-        fill(image, 8, 8, 15, 8, hair);
-        fill(image, 8, 9, 10, 9, hair); fill(image, 13, 9, 15, 9, hair);
-        image.setRGB(11, 9, shade(skin, -10)); image.setRGB(12, 9, skin);
-        image.setRGB(9, 10, hair); image.setRGB(10, 10, dark); image.setRGB(8, 10, hair); image.setRGB(15, 10, hair);
-        for (int y = 11; y <= 13; y++) { image.setRGB(8, y, hair); image.setRGB(15, y, hair); }
-        image.setRGB(8, 14, dark); image.setRGB(15, 14, dark);
-        image.setRGB(9, 11, dark);   // the fringe's tip across his right eye
-        // Outer layer: strands framing the face and lying over the crown, sides and back; the face itself clear.
-        clearLayer(image, HAT_X, HAT_Y, 8, 8, 8);
-        fill(image, 40, 0, 47, 7, hair);
-        fill(image, 32, 8, 39, 13, hair); fill(image, 48, 8, 55, 13, hair); fill(image, 56, 8, 63, 15, hair);
-        fill(image, 40, 8, 47, 8, hair); fill(image, 40, 9, 42, 9, hair); fill(image, 45, 9, 47, 9, hair);
-        for (int y = 10; y <= 13; y++) { image.setRGB(40, y, hair); image.setRGB(47, y, hair); }
-        image.setRGB(41, 10, dark);
-        for (int x = 32; x <= 63; x++) for (int y = 0; y <= 15; y++) {
-            int c = image.getRGB(x, y);
-            if ((c >>> 24) != 0 && (x + y * 3) % 6 == 0) image.setRGB(x, y, dark);
-            if ((c >>> 24) != 0 && (x * 2 + y) % 9 == 0) image.setRGB(x, y, light);
-        }
-        // The black tee under the open jacket, the jacket's edges catching the light, its hem.
-        fill(image, 22, 20, 25, 31, tee);
-        fill(image, 21, 20, 21, 31, shade(jacket, 16)); fill(image, 26, 20, 26, 31, shade(jacket, 16));
-        fill(image, 22, 20, 25, 20, skin); image.setRGB(22, 21, skin); image.setRGB(25, 21, skin);
-        fill(image, 16, 31, 39, 31, shade(jacket, -6));
-        // Collar and lapel edges standing off the jacket.
-        fill(image, 20, 36, 21, 38, shade(jacket, 10)); fill(image, 26, 36, 27, 38, shade(jacket, 10));
-        image.setRGB(21, 39, jacket); image.setRGB(26, 39, jacket);
-        // Cuffs and hands; a worn seam down the jeans; boots.
-        for (int[] arm : ARMS) {
-            fill(image, arm[0], arm[1] + 4 + 10, arm[0] + 15, arm[1] + 4 + 10, shade(jacket, 8));
-            fill(image, arm[0], arm[1] + 4 + 11, arm[0] + 15, arm[1] + 4 + 11, skin);
-        }
-        for (int[] leg : LEGS) {
-            fill(image, leg[0] + 5, leg[1] + 4, leg[0] + 5, leg[1] + 12, shade(jeans, 12));
-            fill(image, leg[0], leg[1] + 13, leg[0] + 15, leg[1] + 15, boot);
-        }
-        weave(image, random, 16, 20, 39, 31, 3);
-        weave(image, random, 0, 20, 15, 31, 3);
-        weave(image, random, 16, 52, 31, 63, 3);
-        weave(image, random, 40, 20, 55, 31, 2);
-        weave(image, random, 32, 52, 47, 63, 2);
-        return image;
-    }
-
-    /**
-     * Sylar: short near-black hair, a little ruffled on top; heavy dark brows angled down toward the nose over dark eyes;
-     * dark stubble on the jaw, chin and lip; a long charcoal coat (its skirts over the thighs on the outer layer) open
-     * over a dark grey collared shirt; dark trousers, black shoes; the watchmaker's silver watch on his left wrist.
-     */
-    private static BufferedImage sylar() {
-        Random random = new Random(1942);
-        int skin = rgb(210, 168, 140), coat = rgb(28, 29, 34), shirt = rgb(62, 64, 70), trousers = rgb(30, 31, 36), shoe = rgb(15, 15, 17);
-        BufferedImage image = figure(skin, coat, 12, trousers, shoe);
-        int hair = rgb(24, 19, 17), dark = rgb(12, 10, 9), light = rgb(48, 40, 36);
-        int stubble = rgb(138, 108, 94), stubbleDark = rgb(116, 90, 80);
-        // Hair: the crown, cut short at the sides (above the ears) and the back.
-        fill(image, 8, 0, 15, 7, hair);
-        for (int x = 8; x <= 15; x++) image.setRGB(x, (x * 3) % 8, x % 2 == 0 ? light : dark);
-        fill(image, 24, 8, 31, 12, hair); fill(image, 25, 13, 30, 13, stubbleDark);
-        fill(image, 0, 8, 7, 10, hair); fill(image, 16, 8, 23, 10, hair);
-        // The front: a low hairline with a slight peak, a few strands ruffled forward.
-        fill(image, 8, 8, 15, 8, hair);
-        image.setRGB(8, 9, hair); image.setRGB(15, 9, hair); image.setRGB(11, 9, hair); image.setRGB(12, 9, dark);
-        face(image, skin, dark, rgb(40, 30, 24), rgb(150, 100, 90));
-        // The brows: heavy and dark, the inner ends low over the eyes; the eyes dark and close-set.
-        fill(image, 9, 10, 10, 10, dark); fill(image, 13, 10, 14, 10, dark);
-        image.setRGB(8, 10, hair); image.setRGB(15, 10, hair);
-        image.setRGB(10, 11, rgb(26, 20, 16)); image.setRGB(13, 11, rgb(26, 20, 16));
-        image.setRGB(9, 11, rgb(226, 222, 212)); image.setRGB(14, 11, rgb(226, 222, 212));
-        // Stubble: the jaw, the chin, the upper lip, and down the sides of the face.
-        for (int x = 8; x <= 15; x++) { image.setRGB(x, 15, stubbleDark); if (x < 10 || x > 13) image.setRGB(x, 14, stubble); }
-        fill(image, 10, 13, 13, 13, stubble);
-        fill(image, 10, 14, 13, 14, rgb(140, 92, 84));
-        image.setRGB(8, 13, stubble); image.setRGB(15, 13, stubble);
-        fill(image, 0, 14, 7, 15, stubble); fill(image, 16, 14, 23, 15, stubble);
-        // The shirt's collar and front under the open coat, the coat's edges and its belt line.
-        fill(image, 22, 20, 25, 31, shirt);
-        image.setRGB(22, 20, shade(shirt, 24)); image.setRGB(25, 20, shade(shirt, 24));
-        fill(image, 23, 20, 24, 20, skin);
-        for (int y = 22; y <= 30; y += 3) image.setRGB(24, y, rgb(30, 30, 34));
-        fill(image, 21, 20, 21, 31, shade(coat, 14)); fill(image, 26, 20, 26, 31, shade(coat, 14));
-        // Coat collar standing up on the outer layer, and its skirts over the thighs.
-        clearLayer(image, JACKET_X, JACKET_Y, 8, 4, 12);
-        fill(image, 20, 36, 21, 39, shade(coat, 8)); fill(image, 26, 36, 27, 39, shade(coat, 8));
-        fill(image, 16, 44, 39, 47, coat);
-        for (int[] pants : PANTS) {
-            clearLayer(image, pants[0], pants[1], 4, 4, 12);
-            fill(image, pants[0], pants[1] + 4, pants[0] + 15, pants[1] + 9, coat);
-            fill(image, pants[0], pants[1] + 9, pants[0] + 15, pants[1] + 9, shade(coat, -8));
-        }
-        // Cuffs, hands, and the watch: a silver face on the left wrist.
-        for (int[] arm : ARMS) {
-            fill(image, arm[0], arm[1] + 4 + 10, arm[0] + 15, arm[1] + 4 + 10, shade(coat, -6));
-            fill(image, arm[0], arm[1] + 4 + 11, arm[0] + 15, arm[1] + 4 + 11, skin);
-        }
-        fill(image, 36, 62, 39, 62, rgb(70, 70, 74));
-        fill(image, 37, 62, 38, 62, rgb(176, 172, 160)); image.setRGB(37, 62, rgb(226, 220, 196));
-        weave(image, random, 16, 20, 39, 31, 2);
-        weave(image, random, 0, 20, 15, 31, 2);
-        weave(image, random, 16, 52, 31, 63, 2);
-        weave(image, random, 40, 20, 55, 31, 2);
-        weave(image, random, 32, 52, 47, 63, 2);
-        weave(image, random, 0, 0, 31, 7, 2);
-        return image;
     }
 
     /**
@@ -718,11 +428,11 @@ public final class GenerateStoryActorTextures {
     }
 
     // ------------------------------------------------------------------
-    // Dust and blood, laid over everyone the Last Day's wave reaches (render/LastDayGrimeLayer)
+    // Dust and blood on a villager the Last Day's wave reaches (render/LastDayGrimeLayer), and the blood on Peter's own
+    // skin after his fight. Everyone on the player's model: tools/generate-grime.py
     // ------------------------------------------------------------------
 
-    /** The skin regions of a 64x64 player and a villager, as x0, y0, x1, y1: where dust settles. */
-    private static final int[][] PLAYER_PARTS = {{0, 0, 31, 15}, {32, 0, 63, 15}, {0, 16, 55, 31}, {0, 32, 55, 47}, {16, 48, 63, 63}, {0, 48, 15, 63}};
+    /** The skin regions of a villager, as x0, y0, x1, y1: where dust settles. */
     private static final int[][] VILLAGER_PARTS = {{0, 0, 31, 17}, {32, 0, 63, 17}, {24, 0, 31, 5}, {16, 20, 43, 37}, {0, 38, 35, 63}, {40, 20, 63, 45}, {0, 20, 15, 37}};
     /** Where blood lands: a cut on the forehead, a graze on an arm, a smear on the chest (x, y, size). */
     private static final int[][] PLAYER_BLOOD = {{10, 9, 2}, {13, 8, 1}, {45, 24, 2}, {37, 55, 1}, {23, 23, 2}, {42, 28, 1}};
@@ -748,79 +458,6 @@ public final class GenerateStoryActorTextures {
                     int alpha = 70 + random.nextInt(110) + (int) (60 * clump);
                     image.setRGB(x, y, Math.min(255, alpha) << 24 | tone);
                 }
-        return image;
-    }
-
-    /**
-     * Peter after the fight with Sylar: soot smeared over his face, hands and clothes (heaviest down the front), and blood
-     * from cuts on his face and through his shirt. Drawn over his own skin.
-     */
-    private static BufferedImage peterWorn() {
-        BufferedImage image = peter();
-        Random random = new Random(1414);
-        for (int y = 0; y < 64; y++)
-            for (int x = 0; x < 64; x++) {
-                int c = image.getRGB(x, y);
-                if ((c >>> 24) == 0) continue;
-                // Smears, not noise: soot lies in streaks and patches.
-                double streak = Math.sin(x * 0.9 + y * 0.35) * Math.cos(y * 0.6 - x * 0.2) * 0.5 + 0.5;
-                double k = 0.18 + 0.5 * streak * streak + random.nextDouble() * 0.15;
-                int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
-                int soot = 0x1E1A18;
-                r = (int) (r * (1 - k) + ((soot >> 16) & 255) * k);
-                g = (int) (g * (1 - k) + ((soot >> 8) & 255) * k);
-                b = (int) (b * (1 - k) + (soot & 255) * k);
-                image.setRGB(x, y, (c & 0xFF000000) | r << 16 | g << 8 | b);
-            }
-        BufferedImage cuts = blood(PLAYER_BLOOD, 1415);
-        BufferedImage more = blood(new int[][] {{11, 9, 1}, {9, 13, 1}, {22, 24, 2}, {24, 28, 1}, {44, 23, 1}, {36, 55, 1}}, 1416);
-        for (BufferedImage layer : new BufferedImage[] {cuts, more})
-            for (int y = 0; y < 64; y++)
-                for (int x = 0; x < 64; x++) {
-                    int c = layer.getRGB(x, y), a = c >>> 24;
-                    if (a == 0 || (image.getRGB(x, y) >>> 24) == 0) continue;
-                    int under = image.getRGB(x, y);
-                    double k = a / 255.0;
-                    int r = (int) (((under >> 16) & 255) * (1 - k) + ((c >> 16) & 255) * k);
-                    int g = (int) (((under >> 8) & 255) * (1 - k) + ((c >> 8) & 255) * k);
-                    int b = (int) ((under & 255) * (1 - k) + (c & 255) * k);
-                    image.setRGB(x, y, (under & 0xFF000000) | r << 16 | g << 8 | b);
-                }
-        return image;
-    }
-
-    /**
-     * Peter at home, after the way back: his own look, a shade paler, the tee torn open where the sword went through (low
-     * on the front, and its way out on the back of the jacket), and under the tears the bandage wrapped round his middle:
-     * off-white bands with grey edges between them and one dull mark where the wound is.
-     */
-    private static BufferedImage peterBandaged() {
-        BufferedImage image = peter();
-        // Pale: the skin a little whiter and greyer (only skin-toned pixels: the face, the neck, the hands).
-        for (int y = 0; y < 64; y++)
-            for (int x = 0; x < 64; x++) {
-                int c = image.getRGB(x, y);
-                if ((c >>> 24) == 0) continue;
-                int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
-                if (r < 170 || r - b < 30) continue;
-                r = (int) (r * 0.9 + 236 * 0.1); g = (int) (g * 0.86 + 226 * 0.14); b = (int) (b * 0.84 + 222 * 0.16);
-                image.setRGB(x, y, (c & 0xFF000000) | r << 16 | g << 8 | b);
-            }
-        int band = rgb(226, 220, 204), edge = rgb(168, 162, 150), mark = rgb(146, 70, 62), torn = rgb(26, 26, 30);
-        // The front: a ragged tear across the lower tee, the bandage showing through in three bands.
-        int[][] front = {{22, 25, 25, 29}, {21, 26, 26, 28}};
-        for (int[] r : front) fill(image, r[0], r[1], r[2], r[3], band);
-        for (int x = 21; x <= 26; x++) { image.setRGB(x, 27, edge); }
-        image.setRGB(22, 25, torn); image.setRGB(25, 29, torn); image.setRGB(21, 26, torn); image.setRGB(26, 28, torn);
-        image.setRGB(24, 26, mark); image.setRGB(23, 27, shade(mark, -10));
-        // The sides: the wrap goes round under the jacket, a band showing at each side's hem.
-        fill(image, 16, 27, 19, 28, band); fill(image, 28, 27, 31, 28, band);
-        fill(image, 16, 28, 19, 28, edge); fill(image, 28, 28, 31, 28, edge);
-        // The back: where the blade came out, a smaller tear in the jacket and the bandage under it.
-        fill(image, 35, 25, 37, 28, band);
-        fill(image, 35, 26, 37, 26, edge);
-        image.setRGB(35, 25, torn); image.setRGB(37, 28, torn);
-        image.setRGB(36, 27, mark);
         return image;
     }
 

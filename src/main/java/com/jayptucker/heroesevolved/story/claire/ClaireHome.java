@@ -30,7 +30,7 @@ import java.util.UUID;
 
 /**
  * Claire at home (docs/time-travel-plan.md, "Claire at home"): the same saved companion as Peter, with her role and the
- * clothes from her refuge ({@code CompanionEntity.Role.CLAIRE}). Freed in the Ossuary, she lands beside whoever led her
+ * clothes she was taken in, until she has slept at home ({@code CompanionEntity.changed}). Freed in the Ossuary, she lands beside whoever led her
  * talk once they are out of it ({@link #land}); one per world; Regeneration as a good gift, so a killing blow only puts
  * her down; and if she is somehow killed, she is back at home a few seconds later. The console's rows are here too.
  */

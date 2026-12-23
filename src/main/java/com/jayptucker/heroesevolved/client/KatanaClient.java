@@ -334,6 +334,7 @@ public final class KatanaClient {
                 sleeve.copyFrom(arm);
                 sleeve.render(stack, buffer, light, OverlayTexture.NO_OVERLAY);
             }
+            if (form == null) com.jayptucker.heroesevolved.render.LastDayGrimeLayer.firstPersonArm(stack, buffers, light, player, which, arm, sleeve, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
             ShardBlade.firstPersonArm(stack, buffers, light, player, which, arm, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
             BarkSkin.firstPersonArm(stack, buffers, light, player, which, arm, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         } finally {

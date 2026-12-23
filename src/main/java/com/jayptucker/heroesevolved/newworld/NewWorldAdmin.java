@@ -39,6 +39,7 @@ public final class NewWorldAdmin {
         parts.add(data.podium() ? "its End's way out is set down" : "nobody has been to its End");
         parts.add(com.jayptucker.heroesevolved.worldwalking.Bearer.status(server));
         if (data.wounded() != null && server.getPlayerList().getPlayer(data.wounded()) instanceof ServerPlayer cut) parts.add(cut.getGameProfile().getName() + " still has its pieces and the blood on them");
+        if (Grime.status(server) != null) parts.add(Grime.status(server));
         parts.add(NewWorldGen.summary());
         return String.join("; ", parts) + ".";
     }
@@ -100,6 +101,7 @@ public final class NewWorldAdmin {
         p.getEnderChestInventory().fromTag(c.enderChest(), p.registryAccess());
         Landfall.end(p);
         data.forget(p.getUUID());
+        Grime.clean(p);
         // The shards a console's crossing gave them (no last cut: Hiro's sword is still whole).
         if (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) && !com.jayptucker.heroesevolved.time.TimeCrack.cracked(p.getServer())) com.jayptucker.heroesevolved.worldwalking.Bearer.undone(p);
         com.jayptucker.heroesevolved.newpower.Sleepers.undone(p);

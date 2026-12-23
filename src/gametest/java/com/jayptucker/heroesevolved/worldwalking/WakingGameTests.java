@@ -292,7 +292,6 @@ public final class WakingGameTests {
         NewHero stabber = new NewHero(h, ModAbilities.PYROKINESIS_ID, 5, true), time = new NewHero(h, ModAbilities.TIME_MANIPULATION_ID, 5, true), other = new NewHero(h, ModAbilities.CRYOKINESIS_ID, 5, true);
         try {
             Choices.clearAll(server);
-            List.copyOf(com.jayptucker.heroesevolved.newpower.SleeperData.get(server).all().keySet()).forEach(com.jayptucker.heroesevolved.newpower.SleeperData.get(server)::forget);
             for (var power : NewPowers.DRAWN) PowerOwnershipSavedData.get(server).release(power);
             PowerOwnershipSavedData.get(server).release(ModAbilities.TIME_MANIPULATION_ID);
             PowerOwnershipSavedData.get(server).claim(ModAbilities.TIME_MANIPULATION_ID, time.p.getUUID());
@@ -308,8 +307,8 @@ public final class WakingGameTests {
             Choices.clearAll(server);
             data.bearer(null, "");
             walkers.chosen(false);
-            Choices.set(server, time.p.getUUID(), NewPowers.AURORA);
-            h.assertTrue(Bearer.heir(server) == null && !Bearer.comes(time.p), "The Space-Time player is to have Aurora");
+            String aurora = Choices.set(server, time.p.getUUID(), NewPowers.AURORA);
+            h.assertTrue(Bearer.heir(server) == null && !Bearer.comes(time.p), "The Space-Time player is to have Aurora: " + aurora);
             Bearer.decide(server, stabber.p, true, List.of(stabber.p));
             Bearer.crossed(time.p, ModAbilities.TIME_MANIPULATION_ID);
             h.assertTrue(Bearer.is(stabber.p), "so they go to whoever struck, and stay there");

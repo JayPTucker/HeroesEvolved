@@ -126,12 +126,12 @@ public final class Reckoning {
         r.show = show;
         current = r;
         if (show) {
-            r.enter(Who.PETER, StoryActorEntity.Role.PETER_BANDAGED);
-            r.enter(Who.CLAIRE, StoryActorEntity.Role.CLAIRE);
+            r.enter(Who.PETER, StoryActorEntity.Role.PETER_MENDING);
+            r.enter(Who.CLAIRE, StoryActorEntity.Role.CLAIRE_REFUGE);
         }
-        // Their own bodies go while the actors play them (never both at once: one Peter, one Claire).
-        if (peter != null) { r.enter(Who.PETER, StoryActorEntity.Role.PETER_BANDAGED); PeterHome.inScene(peter); }
-        if (claire != null) { r.enter(Who.CLAIRE, StoryActorEntity.Role.CLAIRE); ClaireHome.inScene(claire); }
+        // Their own bodies go while the actors play them (never both at once: one Peter, one Claire), in what each has on.
+        if (peter != null) { r.enter(Who.PETER, peter.changed() ? StoryActorEntity.Role.PETER_MENDING : StoryActorEntity.Role.PETER_BANDAGED); PeterHome.inScene(peter); }
+        if (claire != null) { r.enter(Who.CLAIRE, claire.changed() ? StoryActorEntity.Role.CLAIRE_REFUGE : StoryActorEntity.Role.CLAIRE); ClaireHome.inScene(claire); }
         HeroesEvolved.LOGGER.info("Sylar's death: {} came to the End; {} ticks to face him, {} before the hole takes the players",
                 cast, ReckoningGeometry.talk(cast), ReckoningGeometry.pair(cast));
         return r;

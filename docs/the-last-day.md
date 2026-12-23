@@ -129,8 +129,10 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
      lobby!"*), and Odessa's people run for it: in through Primatech's doors and down the stair, through the vault and
      the corridor into the stasis hall, where they wait along the walls in front of the pods. You can go that way too,
      but your way down tonight is another one (below).
-   - **Dust and blood.** Everyone the wave went over is grey with dust from then on, thickest on the head and shoulders,
-     and about half of Odessa's people (and everyone pinned under stone) carry cuts from the flying debris.
+   - **Dust and blood.** Everyone the wave went over is grey with dust from then on, in patches over their hair,
+     shoulders, back and feet, and about half of Odessa's people (and everyone pinned under stone) carry cuts from the
+     flying debris, in four sets, so they aren't all hurt alike. Whoever falls into the new world years later wears the
+     same, in brown earth, for a day ([the-new-world.md](the-new-world.md)).
    - **Guynorman under the stone.** The wave brought the market's front down on him by the door: he lies on his back with
      his legs under a block of stone that won't move by hand (try, and a note over your hotbar says so). The thread of light
      leads you to him first; he calls out until you come (*"Hey... hey! Over here! I'm stuck!"*). Come up to him and
@@ -350,15 +352,16 @@ holds her back. You don't see her put in Pod 14; she's in it when you come to.
 
 Our own skins, drawn to be recognisable without copying anyone's photo or costume:
 
-- **Peter Petrelli:** dark hair to the chin, parted and falling over one eye; all in black: an open jacket over a tee,
-  dark jeans and boots. After the fight, the same, **black with soot and streaked with blood**.
-- **Sylar:** short black hair, heavy brows, stubble; a long charcoal coat over a grey collared shirt, and a watch.
+- **Peter Petrelli:** black hair falling to either side of his face; a dark brown-black shirt with the sleeves rolled to the elbow, blue
+  jeans, a black belt and a silver watch. After the fight, the same, **smeared with ash and cut**, his face still clear.
+- **Sylar:** black hair combed straight back, heavy brows, stubble; a plain black button shirt worn loose, dark trousers.
 - **Ted Sprague:** a brown trucker cap with a mesh back, shaggy brown hair and a full beard; an open red-brown plaid
   flannel over a brown tee, jeans and work boots.
 - **Noah Bennet:** short auburn hair, a navy suit, a pale blue shirt and dark tie, and his horn-rimmed glasses (below).
 - **Guynorman:** sandy-brown hair cut short, a day's stubble, a teal polo shirt, khaki chinos and white sneakers.
 - **Theresa:** dark curly hair to the shoulders, a mustard cardigan over a white top, jeans.
-- **Claire Bennet:** long blonde hair and a red and white cheerleading uniform.
+- **Claire Bennet:** long wavy blonde hair, and her cheerleading uniform: a white V-necked top with red sleeves and a round
+  gold badge, a knee-length red skirt edged in white and gold, white socks and shoes.
 
 ### Hiro Nakamura's sword
 
@@ -482,7 +485,8 @@ Commands:
     the leader leaving ends it for all and `Talk.again` puts the story back); `DialogueTiming` is the typing speed, shared with the box
     (`gui/screen/DialogueScreen`, which also hides the other players while it's up).
   - `story/actor/ActorMotion`: how the actors' whole bodies move in each pose, on the shared animation rig.
-  - `render/LastDayGrimeLayer`: the dust and blood, from `IntroScene.lastDayDust`.
+  - `render/LastDayGrimeLayer`: the dust and blood, from `IntroScene.lastDayDust`; the pictures are
+    `tools/generate-grime.py`'s.
   - `client/sound/PanicSounds`: the crowd, the runners' voices (one performer each, cut by `tools/prepare-screams.py`
     from CC0 recordings) and the far-off screams before the sirens.
   - `LastDayRescue` (the people under the rubble), `LastDayWave` (the windows and the knock-down), `LastDayCrumble` (the
