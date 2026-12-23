@@ -122,6 +122,8 @@ public final class SunPreview {
         // This client's own word for how far it has come: the countdown itself is the server's, over two real weeks.
         FlareClient.set(s.flare < 0 ? FlarePayload.Sun.SIGNS : FlarePayload.Sun.NEW, (long) (Math.max(0, s.flare) * 1_000_000), 1_000_000, 0, false, 0);
         mc.gui.getChat().clearMessages(true);
+        // The bunker's red alarm, still fading when a slow machine gets here.
+        com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
         mc.getToasts().clear();
         var sun = FlareSkyRenderer.sunAt(hour);
         float yaw = (float) Math.toDegrees(Math.atan2(-sun.x, sun.z)), pitch = (float) -Math.toDegrees(Math.asin(sun.y));

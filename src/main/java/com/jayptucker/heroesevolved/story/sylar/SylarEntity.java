@@ -96,7 +96,9 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     public enum Pose {
         NONE, ONE_HAND, TWO_HANDS, RAISED, CROUCH, STAGGER, HOLD, KNEEL, RUPTURE,
         /** His death (endgame/LastCut): run through from the front; his hands on the blade as it heats; cracking. */
-        IMPALED, GRAB, CRACKING
+        IMPALED, GRAB, CRACKING,
+        /** Held up off his feet by Peter; everything he has drawn in for the wave; and up into the sky after it (endgame/GripGeometry). */
+        SEIZED, GATHER, RISING
     }
 
     // ------------------------------------------------------------------

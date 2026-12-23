@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.story.actor;
 
+import com.jayptucker.heroesevolved.endgame.GripGeometry;
 import com.jayptucker.heroesevolved.story.prologue.LastDayFinale;
 
 import com.jayptucker.heroesevolved.motion.Beats;
@@ -433,6 +434,76 @@ public final class ActorMotion {
     }
 
     static {
+        // Sylar's death: Peter catches him, and the wave (endgame/GripGeometry) --------------------------------------------
+
+        int snap = GripGeometry.WINDUP, closed = snap + GripGeometry.CLOSED - GripGeometry.SEIZE, hoist = snap + GripGeometry.HOIST - GripGeometry.SEIZE,
+                up = snap + GripGeometry.UP - GripGeometry.SEIZE;
+        // The hand dragged back past the hip with the shoulder behind it; then the whole of him goes into it and it is out,
+        // open, at Sylar. It shuts. He sits back against the weight and hauls it up over his head's height, and it stays there.
+        TRACKS.put(Pose.SEIZE, new Track(shape().arms(.35F, .1F, .3F, -.35F, .15F, -.12F)
+                .body(BodyPose.torso(-2, -14, 0).stand(1.2, -1, 1.2, 1)).head(0, 0))
+                .to(snap - 1, shape().arms(.75F, .15F, .42F, -.7F, .3F, -.05F)
+                        .body(BodyPose.torso(-7, -30, 0).hips(0, -1.6).stand(1.4, -2.6, 1.4, 1.6)).head(4, 0), Ease.SMOOTH)
+                .to(snap + 2, shape().arms(-HALF - .12F, -.05F, 0, .75F, 0, -.55F).aim(1, 0)
+                        .body(BodyPose.torso(19, 26, 0).hips(0, 2.6).stand(1.5, -3.6, 1.5, 3.4)).head(-4, 0), Ease.DRIVE)
+                .to(closed, shape().arms(-HALF + .04F, -.05F, 0, .55F, 0, -.42F).aim(1, 0)
+                        .body(BodyPose.torso(13, 20, 0).hips(0, 1.6).stand(1.5, -3.6, 1.5, 3.4)).head(0, 0), Ease.SMOOTH)
+                .to(hoist, shape().arms(-HALF + .3F, -.1F, .08F, .3F, 0, -.3F).aim(1, 0)
+                        .body(BodyPose.torso(17, 10, 0).hips(0, .4).stand(1.5, -3.6, 1.5, 3.4)).head(-2, 0), Ease.SMOOTH)
+                .to(up - 2, shape().arms(-HALF - .52F, .14F, .04F, .5F, 0, -.5F).aim(1, 0)
+                        .body(BodyPose.torso(-9, 16, 0).hips(0, -1.8).stand(1.5, -3.2, 1.5, 3.2)).head(2, 0), Ease.DRIVE)
+                .to(up + 8, shape().arms(-HALF + .05F, .1F, .03F, .18F, 0, -.24F).aim(1, 0)
+                        .body(BodyPose.torso(4, 13, 0).stand(1.2, -1, 1.2, 1)).head(1, 0), Ease.SMOOTH));
+        // Holding him there: the arm out and up at him, the other hand a fist, the weight on the back foot.
+        TRACKS.put(Pose.GRASP, new Track(shape().arms(-HALF + .05F, .1F, .03F, .16F, 0, -.22F).aim(1, 0)
+                .body(BodyPose.torso(3, 14, 0).hips(0, -.5).stand(1.4, -2, 1.4, 1.8)).head(2, 0)));
+        // The elbow drops back with the hand, and it shuts and is wrenched up with the shoulder under it; let down again slowly.
+        TRACKS.put(Pose.CLENCH, new Track(shape().arms(-HALF + .05F, .1F, .03F, .16F, 0, -.22F).aim(1, 0)
+                .body(BodyPose.torso(3, 14, 0).hips(0, -.5).stand(1.4, -2, 1.4, 1.8)).head(2, 0))
+                .to(GripGeometry.CLENCHED - 1, shape().arms(-HALF + .42F, -.16F, .12F, .3F, 0, -.3F).aim(1, 0)
+                        .body(BodyPose.torso(-4, -6, 0).hips(0, -1.2).stand(1.4, -2.2, 1.4, 2)).head(4, 0), Ease.SMOOTH)
+                .to(GripGeometry.CLENCHED + 3, shape().arms(-HALF - .18F, .08F, 0, .62F, 0, -.42F).aim(1, 0)
+                        .body(BodyPose.torso(19, 26, 0).hips(0, 2).stand(1.5, -3, 1.5, 2.8)).head(-6, 0), Ease.DRIVE)
+                .to(GripGeometry.CLENCHED + 9, shape().arms(-HALF - .08F, .08F, .02F, .5F, 0, -.36F).aim(1, 0)
+                        .body(BodyPose.torso(14, 22, 0).hips(0, 1.5).stand(1.5, -3, 1.5, 2.8)).head(-2, 0), Ease.SMOOTH)
+                .to(42, shape().arms(-HALF + .05F, .1F, .03F, .16F, 0, -.22F).aim(1, 0)
+                        .body(BodyPose.torso(3, 14, 0).hips(0, -.5).stand(1.4, -2, 1.4, 1.8)).head(2, 0), Ease.SMOOTH));
+        // It is being pulled open: the other hand goes to it, he leans in over both, and is pushed back up off his front foot.
+        TRACKS.put(Pose.STRAIN, new Track(shape().arms(-HALF + .05F, .08F, .02F, .1F, 0, -.2F).aim(1, 0)
+                .body(BodyPose.torso(4, 12, 0).stand(1.4, -2, 1.4, 1.8)).head(2, 0))
+                .to(5, shape().arms(-HALF + .08F, -.08F, 0, -HALF + .12F, .12F, 0).aim(1, 1)
+                        .body(BodyPose.torso(24, 4, 0).hips(0, 2.2).stand(1.7, -4, 1.7, 3)).head(-8, 0), Ease.DRIVE)
+                .to(15, shape().arms(-HALF + .06F, .14F, 0, -HALF + .1F, -.12F, 0).aim(1, 1)
+                        .body(BodyPose.torso(17, 2, 0).hips(0, 1).stand(1.7, -4, 1.7, 3)).head(-4, 0), Ease.SMOOTH)
+                .to(GripGeometry.THROWN - GripGeometry.STRAINS, shape().arms(-HALF + .02F, .52F, 0, -HALF + .04F, -.5F, 0).aim(1, 1)
+                        .body(BodyPose.torso(-3, 0, 0).hips(0, -1.4).stand(1.7, -4, 1.7, 3)).head(4, 0), Ease.SMOOTH));
+        // It takes them in the chest: doubled round it, the hands and feet left behind; flat on the back with the arms flung,
+        // the legs coming down after; along the ground; up on both elbows to look; and round onto one knee, a hand down.
+        // (The nod is what the body is laid back by, so the face comes off the ground to where the look has it: at him.)
+        int air = GripGeometry.AIR, slid = GripGeometry.SLID, look = GripGeometry.LOOK, rises = GripGeometry.RISES, knelt = GripGeometry.KNELT;
+        TRACKS.put(Pose.BLOWN, new Track(shape().arms(-1.2F, -.1F, .3F, -1.1F, .1F, -.35F).legs(-.4F, .08F, -.15F, -.06F).knees(.3F, .2F)
+                .body(BodyPose.torso(10, 0, 0)).head(10, 0))
+                .to(3, shape().arms(-1.55F, .1F, .35F, -1.35F, -.1F, -.5F).legs(-1.0F, .14F, -.65F, -.1F).knees(.35F, .55F)
+                        .body(BodyPose.torso(34, 0, 0)).head(26, 0).laid(.18F), Ease.SNAP)
+                .to(air - 3, shape().arms(-1.1F, 0, .9F, -.8F, 0, -1.1F).legs(-.8F, .16F, -.4F, -.12F).knees(.5F, .8F)
+                        .body(BodyPose.torso(16, 0, 0)).head(34, 0).laid(.78F), Ease.SMOOTH)
+                .to(air, shape().arms(-.35F, 0, 1.5F, -.3F, 0, -1.35F).legs(-.95F, .14F, -.6F, -.1F).knees(.6F, .7F)
+                        .body(BodyPose.torso(0, 0, 0)).head(-6, 0).laid(1), Ease.DRIVE)
+                .to(air + 5, shape().arms(-.25F, 0, 1.75F, -.4F, 0, -1.5F).legs(-.12F, .16F, .02F, -.12F).knees(.15F, .05F)
+                        .head(6, 0).laid(1), Ease.SNAP)
+                .to(slid + 1, shape().arms(-.1F, 0, 1.6F, -.2F, 0, -1.3F).legs(-.2F, .14F, .02F, -.1F).knees(.3F, .05F)
+                        .head(18, 0).laid(1), Ease.SMOOTH)
+                .to(look, shape().arms(1.5F, 0, .34F, 1.42F, 0, -.4F).legs(-.62F, .12F, -.06F, -.1F).knees(1.15F, .1F)
+                        .head(62, 0).laid(.7F), Ease.SMOOTH)
+                .to(rises, shape().arms(1.46F, 0, .36F, 1.5F, 0, -.36F).legs(-.66F, .12F, -.1F, -.1F).knees(1.2F, .16F)
+                        .head(62, 0).laid(.69F), Ease.SMOOTH)
+                .to((rises + knelt) / 2F, shape().arms(.35F, 0, .3F, .95F, 0, -.42F).legs(-1.35F, .1F, -.35F, -.12F).knees(1.75F, 1.35F)
+                        .body(BodyPose.torso(26, -12, 0)).head(24, 0).laid(.26F).drop(.16F), Ease.SMOOTH)
+                .to(knelt, shape().arms(-.95F, -.3F, .1F, -.35F, .1F, -.22F).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F).knees(FOLD_FRONT, FOLD_BACK)
+                        .body(BodyPose.torso(17, -8, 0)).head(-3, 0).drop(KNEE_DROP), Ease.SMOOTH));
+    }
+
+    static {
         // The butterfly effect (time/wayback/WayBackButterfly) -------------------------------------------------------------
 
         // The arm that was thrown out at him comes back, and both hands turn over in front of the face: they can see through
@@ -559,7 +630,8 @@ public final class ActorMotion {
             case STRIKE, BOLT, HIT, THROW -> 1.5F;
             case STARTLE, WIND, SLAM, TUMBLE -> 2.5F;
             case PINNED, DEAD, CRATER, CRY, LIMP, DEFY -> 8;
-            case STAB, IMPALED -> 1.5F;
+            case STAB, IMPALED, BLOWN -> 1.5F;
+            case CLENCH -> 2;
             case IDLE, CARRIED -> 6;
             default -> 4;
         };
@@ -688,6 +760,18 @@ public final class ActorMotion {
             }
             case BRACE -> s.add(BODY + 1, (float) Math.toRadians(wave(age, 11, 6))).add(BODY, (float) Math.toRadians(wave(age, 11, 3)))
                     .add(RIGHT_ARM, wave(age, 7, .1)).add(LEFT_ARM, -wave(age + 2, 8, .1)).add(HEAD + 1, wave(age, 23, .12));
+            // The arm that holds him shakes with it, all the way down to the feet; harder as it closes, and hardest as it gives.
+            case SEIZE, GRASP, CLENCH, STRAIN -> {
+                float grips = pose == Pose.SEIZE ? Beats.settled(age, GripGeometry.WINDUP + 2) : 1;
+                float hard = grips * switch (pose) { case STRAIN -> .035F + .06F * Math.min(1, age / 20); case CLENCH -> .03F + .045F * Beats.settled(age, 2) * (1 - Beats.between(age, 14, 34)); default -> .024F; };
+                s.add(RIGHT_ARM, wave(age, 2.3F, hard)).add(RIGHT_ARM + 1, wave(age, 3.1F, hard * .8)).add(BODY + 1, wave(age, 19, .02) * grips + wave(age, 2.7F, hard * .3))
+                        .add(HEAD, wave(age, 2.9F, hard * .35)).add(BODY, (float) Math.toRadians(breath) * grips).add(LEFT_ARM, pose == Pose.STRAIN ? -wave(age, 2.6F, hard) : wave(age, 34, .03));
+            }
+            // Down, the breath knocked out of them; up on their elbows, it comes back.
+            case BLOWN -> {
+                float down = Beats.settled(age, GripGeometry.SLID), knee = Beats.settled(age, GripGeometry.KNELT);
+                s.add(HEAD, down * wave(age, 17, .045)).add(BODY, down * (float) Math.toRadians(wave(age, 17, 2.4))).add(RIGHT_ARM, knee * wave(age, 17, .04));
+            }
             case HOLD_ON -> {
                 // Each heave of the hole (every 22 ticks, ReckoningGeometry.dragged) jerks him forward off his heels, and he
                 // hauls back; the arms shake the whole time.

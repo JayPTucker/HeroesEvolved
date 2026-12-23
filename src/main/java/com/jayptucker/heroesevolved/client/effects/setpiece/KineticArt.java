@@ -176,7 +176,7 @@ final class KineticArt {
     }
 
     /** One finger of glass: a dark body in the soft pass, an orchid body and a blush line in the glow pass. */
-    private static void finger(Canvas c, Vec3[] pts, float w, float alpha) {
+    static void finger(Canvas c, Vec3[] pts, float w, float alpha) {
         if (c.soft()) c.ribbon(pts, w * 1.25F, SHADOW, .32F * alpha, .22F * alpha);
         if (!c.glow()) return;
         c.ribbon(pts, w * 1.1F, DEEP, .24F * alpha, .18F * alpha);

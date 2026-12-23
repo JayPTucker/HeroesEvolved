@@ -56,11 +56,12 @@ public final class EndGeometry {
     /** The reveal line said {@code age} ticks into the change, or -1. */
     public static int reveal(int age){for(int i=0;i<REVEAL_AT.length;i++)if(REVEAL_AT[i]==age)return i;return -1;}
     /**
-     * His death after his last words (docs/the-living-seal.md, "His death"): the dying strike at 0, the line as he opens
-     * the hole at {@link #HOLE_LINE}, the hole tearing open over him at {@link #HOLE_OPEN}, and the hole taking him at
-     * {@link #SWALLOWED}; the win is paid as he goes ({@link #PAID}), and everyone in the End is pulled in after him.
+     * His death after his last words (docs/the-living-seal.md, "His death"): his last line at {@link #HOLE_LINE}, still
+     * in Peter's grip if he came; the wave that breaks it at {@link #WAVE}, a breath after the line's last word; his way
+     * up into the sky ({@link GripGeometry}); the hole tearing open over him at {@link #HOLE_OPEN}, and the hole taking
+     * him at {@link #SWALLOWED}; the win is paid as he goes ({@link #PAID}), and everyone in the End is pulled in after him.
      */
-    public static final int STRIKE_LAND=12, HOLE_LINE=26, HOLE_OPEN=58, SWALLOWED=120, PAID=124, END_TICKS=150;
+    public static final int STRIKE_LAND=12, HOLE_LINE=26, WAVE=84, HOLE_OPEN=158, SWALLOWED=220, PAID=224, END_TICKS=250;
     /**
      * His last words, before the dying strike (docs/the-living-seal.md, "His death and the black hole"): the victory's
      * clock starts this many ticks below zero, he kneels with light leaking through him, and his four lines come at these

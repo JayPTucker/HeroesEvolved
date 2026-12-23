@@ -84,6 +84,8 @@ public class EndbornEntity extends Monster {
     private EndbornEntity lead;
     private Vec3 flank;
     private int waited, goesIn;
+    /** It sees its foe and can't walk to them: a Strider is taller than a doorway. */
+    private boolean shutOut;
     private int cargoFalls = -1;
     /** The dungeon it belongs to, if a room made it: it goes when that room is over. */
     private String dungeon = "";
@@ -285,10 +287,19 @@ public class EndbornEntity extends Monster {
             if (d < 2.7 && blowRests == 0 && sight) { act(Act.RAKE); playSound(SoundEvents.ENDERMAN_HURT, .7F, .6F); return; }
             boolean round = flanks(target);
             if (round) return;
-            if (d > 4 && d < 20 && foldRests == 0 && !wet() && random.nextInt(goesIn > 0 ? 2 : 8) == 0 && foldBeside(target)) return;
+            if (tickCount % 10 == 0 || !sight) shutOut = sight && !walksTo(target);
+            if (d > 4 && d < 20 && foldRests == 0 && !wet() && (shutOut || random.nextInt(goesIn > 0 ? 2 : 8) == 0) && foldBeside(target)) return;
+            // It stays where it sees them until it can fold in: any nearer, the top of the doorway hides them, and it would only stand at the door.
+            if (shutOut && d > 4 && d < 20 && foldRests > 0 && !wet()) { getNavigation().stop(); face(target); return; }
         }
         getNavigation().moveTo(target, 1.1);
         getLookControl().setLookAt(target, 40, 40);
+    }
+
+    /** Whether there is a way to {@code target} on foot for a body this tall. */
+    private boolean walksTo(LivingEntity target) {
+        var way = getNavigation().createPath(target, 1);
+        return way != null && way.canReach();
     }
 
     /** What one that never fights does: walks where it is sent, or stays and looks. */
