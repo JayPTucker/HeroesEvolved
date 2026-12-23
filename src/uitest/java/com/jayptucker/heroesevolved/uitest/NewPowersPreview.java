@@ -298,6 +298,15 @@ public final class NewPowersPreview {
                 .at(20, p -> press(p, "seam-beam", glass)).at(56, p -> release(p, glass)).at(70, p -> { CooldownService.clearAll(p); press(p, "seam-shot", shot); release(p, shot); }).shoot(16, 34, 44, 54, 71, 73, 75));
         s.add(new Scene("k01-style", SIDE).set(p -> foe(p, 0, 6, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).at(36, NewPowersPreview::strike).shoot(1, 3, 11, 20, 29, 38));
         s.add(new Scene("k02-dodge", SIDE).set(p -> foe(p, 0, 4, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.LEFT)).shoot(2, 5, 9));
+        // The glow round them while they use their light: at each growth, by day, by night, before a pale wall and in their own view.
+        Lens round = Lens.still(-2.6, 1.7, 2.8, 0, 1.05, 0);
+        s.add(new Scene("l01-glow-1", round).with(1).set(p -> foe(p, 0, 8, false)).tap(shot).shoot(-1, 2, 4, 7, 12, 18, 26));
+        s.add(new Scene("l02-glow-10", round).with(10).set(p -> foe(p, 0, 8, false)).hold(glass, 40).shoot(-1, 4, 10, 24, 38, 46, 58));
+        s.add(new Scene("l03-glow-20-dusk", round).with(20).time(DUSK).set(p -> foe(p, 0, 8, false)).hold(shot, 40).shoot(-1, 6, 24, 38, 44, 50, 54));
+        s.add(new Scene("l04-glow-30-night", round).with(30).time(NIGHT).set(p -> foe(p, 0, 8, false)).hold(glass, 40).shoot(-1, 6, 24, 38, 46, 58));
+        s.add(new Scene("l05-glow-wall", round).with(10).set(p -> { for (int x = -3; x <= 5; x++) for (int y = 0; y < 5; y++) block(p, x, y, -3, net.minecraft.world.level.block.Blocks.WHITE_CONCRETE.defaultBlockState()); foe(p, 0, 8, false); }).hold(shot, 40).shoot(-1, 10, 24, 38, 44));
+        s.add(new Scene("l06-glow-first", FIRST).hud().with(20).set(p -> foe(p, 0, 8, false)).hold(shot, 40).shoot(-1, 6, 24, 38, 44));
+        s.add(new Scene("l07-glow-back-night", BACK).time(NIGHT).with(10).set(p -> foe(p, 0, 8, false)).hold(glass, 40).shoot(6, 24, 38, 50));
         return s;
     }
 
@@ -1306,7 +1315,14 @@ public final class NewPowersPreview {
             foe(p, .4, 9, true); foe(p, 1.6, 11, false);
             com.jayptucker.heroesevolved.combat.PowerCombos.resetCooldown(p);
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.getChat().clearMessages(false));
-        }).at(0, p -> pressed(name, com.jayptucker.heroesevolved.combo.TrueBlue.press(p), p)).at(10, p -> pressed(name, com.jayptucker.heroesevolved.combo.TrueBlue.press(Mates.one(0)), p));
+        }).at(0, p -> pressed(name, com.jayptucker.heroesevolved.combo.TrueBlue.press(p), p)).at(10, p -> pressed(name, com.jayptucker.heroesevolved.combo.TrueBlue.press(Mates.one(0)), p))
+                .each(-9, 140, p -> carries(Mates.one(0), power.equals(NewPowers.AURORA) ? NewPowers.SUNBORN : NewPowers.AURORA));
+    }
+    /** A mate isn't in the server's list, so nobody is told what they carry: this client is told here, or they'd stand there plain. */
+    private static void carries(ServerPlayer mate, ResourceLocation power) {
+        int full = power.equals(NewPowers.AURORA) ? 200 : 1000, id = mate.getId();
+        Minecraft.getInstance().execute(() -> com.jayptucker.heroesevolved.client.ClientReserves.update(
+                new com.jayptucker.heroesevolved.network.ReserveStatePayload(id, power.getPath(), full, full, 0, 0, NewPowers.growth(30), 0, 0)));
     }
     private static void pressed(String name, boolean did, ServerPlayer p) { if (!did) PreviewQuiet.report("NEW_POWERS FAIL " + name + ": the hand was refused"); }
 
