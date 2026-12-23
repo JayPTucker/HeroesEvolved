@@ -347,12 +347,16 @@ public final class EndPartyGameTests {
         for (int phase = 1; phase <= 3; phase++) party(h, 4, true, phase, (e, party) -> {
             split(h, e, party.getFirst());
             h.assertTrue(e.duel.copies.isEmpty(), "Nobody is out before the marks have been seen");
+            var marked = List.copyOf(e.duel.ways);
+            // Everybody changes places while he winds up.
+            for (int i = 0; i < party.size(); i++) EndBattleGameTests.stand(e, party.get(i), SPOTS[(i + 1) % 4][0], SPOTS[(i + 1) % 4][1]);
             quietly(e, InheritanceGeometry.SPLIT + InheritanceGeometry.STEPS_OUT + 1);
             int wanted = e.phase == 1 ? 2 : 3;
             h.assertTrue(e.duel.copies.size() == wanted && bodies(e).size() == wanted, "Phase " + e.phase + ": " + wanted + " of him step out (" + e.duel.copies.size() + ")");
             Set<ServerPlayer> preys = new HashSet<>();
             for (var copy : e.duel.copies) { preys.add(copy.prey); h.assertTrue(copy.self.copy() && !copy.self.fighting() && copy.self.duel() == copy, "Each is a copy, with a fight of its own"); }
             h.assertTrue(preys.size() == wanted && !preys.contains(party.getFirst()), "each for somebody else, and none for the one he is on himself");
+            for (int i = 0; i < wanted; i++) h.assertTrue(e.duel.copies.get(i).to.equals(marked.get(i).to()) && e.duel.copies.get(i).prey == marked.get(i).prey(), "and each steps out where that was marked, wherever they ran to");
         });
         party(h, 1, true, 3, (e, party) -> {
             split(h, e, party.getFirst());
@@ -383,15 +387,21 @@ public final class EndPartyGameTests {
             for (ServerPlayer p : party) cells.add(suit(p));
             split(h, e, party.getFirst());
             quietly(e, InheritanceGeometry.SPLIT + 1);
+            // The same blow from each of them.
+            float[] lost = new float[2];
+            for (int i = 0; i < 2; i++) {
+                heal(party.get(1));
+                if (i == 0) e.duel.harm(party.get(1), 12, false); else e.duel.copies.getFirst().harm(party.get(1), 12, false);
+                lost[i] = party.get(1).getMaxHealth() - party.get(1).getHealth();
+            }
+            h.assertTrue(lost[1] > 0 && Math.abs(lost[1] / lost[0] - InheritanceGeometry.COPY_DAMAGE) < 0.06, "A copy's blow is worth half of his (" + lost[0] + ", " + lost[1] + ")");
             Set<Integer> hit = new HashSet<>();
-            float most = 0;
             for (int t = 0; t < 300; t++) {
                 hold(e, party);
                 quietly(e, 1);
-                for (int i = 0; i < 4; i++) { float lost = party.get(i).getMaxHealth() - party.get(i).getHealth(); if (lost > 0) hit.add(i); most = Math.max(most, lost); }
+                for (int i = 0; i < 4; i++) if (party.get(i).getHealth() < party.get(i).getMaxHealth()) hit.add(i);
             }
             h.assertTrue(hit.containsAll(Set.of(1, 2, 3)), "He himself does nothing, and the other three are all being hit (" + hit + ")");
-            h.assertTrue(most > 0 && most < 40, "by less than he hits for himself (" + most + ")");
             for (int i = 1; i < 4; i++) h.assertTrue(cells.get(i).getEnergyStored() < FULL * 0.95, "A copy's blows drain a suit too (" + cells.get(i).getEnergyStored() + ")");
         });
     }

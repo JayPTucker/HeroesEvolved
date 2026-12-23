@@ -173,7 +173,9 @@ final class InheritanceCopies {
                 if (!f.copies.isEmpty()) return false;
                 f.swing(Swing.COMMAND, SPLIT);
                 f.mark = f.body.position();
-                for (Vec3 at : places(f)) {
+                f.ways = ways(f);
+                for (Way way : f.ways) {
+                    Vec3 at = way.to;
                     SetPiecePayload.sendSeeded(f.level, Piece.INHERIT_COPY, at, f.mark, SPLIT / 20F, f.sylar, 0, 0);
                     Telegraphs.circle(f.level, at, 1, SPLIT);
                 }
@@ -193,10 +195,13 @@ final class InheritanceCopies {
         return out;
     }
 
-    /** Where they step out: each toward whoever it is for, and never two on one spot. */
-    private static List<Vec3> places(Inheritance f) {
+    /** Where one of them steps out, and whom it is for. */
+    record Way(Vec3 to, @Nullable ServerPlayer prey) {}
+
+    /** Each toward whoever it is for, and never two on one spot. Asked as he begins: they step out where that was marked, wherever anyone has run to since. */
+    private static List<Way> ways(Inheritance f) {
         List<ServerPlayer> preys = preys(f);
-        List<Vec3> out = new ArrayList<>();
+        List<Way> out = new ArrayList<>();
         Vec3 me = f.body.position();
         int n = copies(f.e.phase, preys.size());
         for (int i = 0; i < n; i++) {
@@ -205,25 +210,23 @@ final class InheritanceCopies {
                 Vec3 way = stepsOut(me, toward).subtract(me).yRot((float) ((side + 1) / 2 * (side % 2 == 0 ? 1 : -1) * Math.PI / 4));
                 at = f.safe(f.floor(me.add(way)));
                 Vec3 here = at;
-                if (at.distanceTo(me) > 1.5 && out.stream().noneMatch(o -> o.distanceTo(here) < 2)) break;
+                if (at.distanceTo(me) > 1.5 && out.stream().noneMatch(o -> o.to.distanceTo(here) < 2)) break;
             }
-            out.add(at);
+            out.add(new Way(at, preys.isEmpty() ? null : preys.get(i % preys.size())));
         }
         return out;
     }
 
     private static void split(Inheritance f) {
-        List<ServerPlayer> preys = preys(f);
-        List<Vec3> places = places(f);
         f.cameHome = 0;
         Vec3 me = f.body.position();
-        for (int i = 0; i < places.size(); i++) {
+        for (Way way : f.ways) {
             SylarEntity body = ModEntities.SYLAR.get().create(f.level);
             if (body == null) continue;
             body.moveTo(me.x, me.y, me.z, f.body.getYRot(), 0);
             body.beginCopy(f.e.phase);
             if (!f.level.addFreshEntity(body)) continue;
-            Copy copy = new Copy(f, body, me, places.get(i), preys.isEmpty() ? null : preys.get(i % preys.size()));
+            Copy copy = new Copy(f, body, me, way.to, way.prey);
             f.copies.add(copy);
             copy.swing(Swing.PROWL, 0);
             SetPiecePayload.sendSeeded(f.level, Piece.INHERIT_COPY, me, copy.to, 1, body, 0, 1);

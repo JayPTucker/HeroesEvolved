@@ -155,6 +155,8 @@ public final class Inheritance extends Duel {
     int otherHandAt = 160, handful;
     /** More of him, while they are out, and how many of this splitting have gone back into him whole (InheritanceCopies). */
     final List<InheritanceCopies.Copy> copies = new ArrayList<>();
+    /** Where each will step out and whom it is for, as marked when he began to split. */
+    List<InheritanceCopies.Way> ways = List.of();
     int cameHome;
     /** When the last bullet broke on him (InheritanceGifts.turnsAside), so a stream of them draws one spray at a time. */
     int turnedAt = -1000;
