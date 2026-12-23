@@ -218,22 +218,19 @@ public final class ModAbilities {
             ABILITIES.register(ENTROPY_ID.getPath(), com.jayptucker.heroesevolved.ability.types.EntropyAbility::new);
 
     /**
-     * Powers still being built, or only for the new world: Aurora and Sunborn (2.0) wait for the crossing's own awakening, which hands
-     * them out by the order things happen there, and Worldwalking is only ever its one bearer's ({@code worldwalking/Bearer}). Admins can give them, but the
-     * Eclipse, the Formula, gifted villagers and retired-power swaps never roll them, and a power in here may still be
+     * Powers still being built (none now). Admins can give them, but nothing rolls them, and a power in here may still be
      * without its tree and classes. Take one out when players can come by it in play.
      */
-    public static final java.util.Set<ResourceLocation> IN_DEVELOPMENT = java.util.Set.of(
-            com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN,
-            com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING,
-            com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT,
-            com.jayptucker.heroesevolved.newpower.NewPowers.HEAVYWEIGHT,
-            com.jayptucker.heroesevolved.newpower.NewPowers.SHADE,
-            com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH,
-            com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY);
+    public static final java.util.Set<ResourceLocation> IN_DEVELOPMENT = java.util.Set.of();
 
-    /** Can this power be handed out at random? */
-    public static boolean rollable(ResourceLocation power) { return !IN_DEVELOPMENT.contains(power); }
+    /**
+     * Can this power be handed out at random in the old world (its Eclipse, the Formula, gifted villagers, the bunker,
+     * retired-power swaps)? Never a new world's power: those are given out only there, by one rule of their own
+     * ({@code newpower/Sleepers}).
+     */
+    public static boolean rollable(ResourceLocation power) {
+        return !IN_DEVELOPMENT.contains(power) && !com.jayptucker.heroesevolved.newpower.NewPowers.is(power);
+    }
 
     // RADIATION (the Glowing Man)
     public static final ResourceLocation RADIATION_ID =

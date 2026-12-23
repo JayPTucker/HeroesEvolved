@@ -1618,6 +1618,7 @@
   "formula.heroesevolved.inject.already_powered": "Your body already carries a power. It violently rejects the Formula.",
   "formula.heroesevolved.inject.steel": "The needle breaks on something in there. What sleeps in you isn't in your blood, and it won't wake for this.",
   "formula.heroesevolved.inject.nothing_left": "There's nothing left in you to awaken. Every power is already claimed.",
+  "formula.heroesevolved.inject.new_world": "The needle finds nothing to wake. What was in your blood stayed in the old world. In this one, powers come when the sun goes dark.",
   "formula.heroesevolved.inject.rejected": "Your body rejects the Formula. Fever, then nothing.",
   "formula.heroesevolved.inject.awakened": "The Formula takes hold. Something inside you wakes up.",
   "formula.heroesevolved.inject.too_soon": "Your blood is still fighting the last dose. Give it about %s more hours.",

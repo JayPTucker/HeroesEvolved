@@ -250,7 +250,7 @@ public final class FormulaService {
         return Math.max(0, last + wait - now);
     }
 
-    /** Injects a vial into {@code recipient} using {@code roll} in [0, 1). The vial is consumed except when nothing is left. */
+    /** Injects a vial into {@code recipient} using {@code roll} in [0, 1). The vial is kept when there is nothing in them it could wake. */
     public static Injection inject(ServerPlayer injector, ServerPlayer recipient, ItemStack vial, double roll) {
         if (injector != recipient && !recipient.isShiftKeyDown()) return Injection.NOT_CONSENTING;
         if (EclipseService.arePowersSuppressed(recipient)) {
@@ -269,6 +269,13 @@ public final class FormulaService {
         // Worldwalking isn't in the blood: it wakes when its bearer's heart stops, and nothing in a syringe does that.
         if (assignment.filter(entry -> entry.getKey().equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)).isPresent()) {
             message(injector, recipient, "formula.heroesevolved.inject.steel");
+            return Injection.NOTHING_LEFT;
+        }
+        // Everything the Formula can wake is an old power, and nobody who crossed gets one back (newworld/NewWorld.barred):
+        // said before the vial is spent. One of the new powers already asleep in them can still be woken, below.
+        if (assignment.isEmpty() && com.jayptucker.heroesevolved.newworld.NewWorld.barred(recipient)) {
+            message(injector, recipient, com.jayptucker.heroesevolved.worldwalking.Bearer.is(recipient)
+                    ? "formula.heroesevolved.inject.steel" : "formula.heroesevolved.inject.new_world");
             return Injection.NOTHING_LEFT;
         }
         // A dormant assignment is already this person's power: the Formula can only wake that one.

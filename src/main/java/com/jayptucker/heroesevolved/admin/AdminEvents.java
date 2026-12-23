@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.company.CompanyAttention;
 import com.jayptucker.heroesevolved.company.CompanyCommands;
 import com.jayptucker.heroesevolved.company.CompanyOps;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
+import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.gifted.Renegades;
 import com.jayptucker.heroesevolved.meteor.Meteor;
@@ -59,16 +60,22 @@ public final class AdminEvents {
     /** The End row's Bring Peter and Claire (story/companion/EndArrival; {@code /heroesevolved end allies now}). */
     public static final int END_ALLIES = 11;
 
+    /** The row of what the new world puts to sleep in people (newpower/Sleepers): a tool, its buttons act on the selected player. */
+    public static final String NEW_POWERS = "newpowers";
+    /** Its buttons before the one for each power. */
+    private static final int NEW_POWERS_ACTS = 3;
+
     /** Whether {@code id} is a row of settings rather than an event. */
     public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id) || REMATCH.equals(id)
             || CUTSCENES.equals(id) || EVENTS_OLD.equals(id) || EVENTS_NEW.equals(id); }
 
     /** Whether {@code id} is a row of upkeep tools (nothing runs, so nothing to cancel). */
-    public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id); }
+    public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id) || NEW_POWERS.equals(id); }
 
     /** How a tool row's state reads in the console. */
     public static String toolState(String id, boolean active) {
         if (DISCORD.equals(id)) return active ? "CONNECTED" : "NOT CONNECTED";
+        if (NEW_POWERS.equals(id)) return active ? "SOME STILL ASLEEP" : "NONE ASLEEP";
         return active ? "FOUND" : "ALL CLEAR";
     }
 
@@ -84,6 +91,11 @@ public final class AdminEvents {
                     com.jayptucker.heroesevolved.events.WorldEventSettings.buttons(newWorld)));
         out.add(entry("eclipse", "Eclipse", false, "Start / cancel: entire server", EclipseService.describe(server).getString(),
                 EclipseService.isActive(server), true, "First contact", "Totality"));
+        out.add(entry(com.jayptucker.heroesevolved.events.WorldEventSettings.NEW_ECLIPSE, "Eclipse: new world (2.0)", false, "Start / cancel: the whole new world",
+                EclipseService.describe(server, EclipseSky.NEW).getString() + " Its totality gives one of the new powers, asleep, to everyone there who has none,"
+                        + " and silences powers under that sun. No blackout. It waits a day if the Director is being fought at Noonday.",
+                EclipseService.isActive(server, EclipseSky.NEW), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
+                "First contact", "Totality", "Put the next one at noon tomorrow"));
         out.add(entry("eclipse_armour", "Eclipse armour (Corona)", false, near + " / cancel: drains the selected player's set",
                 (player ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.status(target) + " " : "")
                         + "Fill and Half set every worn piece's Corona; it soaks blows before health. It fills by itself under"
@@ -324,6 +336,15 @@ public final class AdminEvents {
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
                 "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
                 "Selected carries the sword's shards", "Nobody carries the shards"));
+        // What sleeps in whoever crossed (2.0: newpower/Sleepers).
+        List<String> sleepers = com.jayptucker.heroesevolved.newpower.Sleepers.status(server);
+        List<String> acts = new ArrayList<>(List.of("Put a drawn power to sleep in selected", "Wake what sleeps in selected now", "Forget: begin again for selected"));
+        for (var power : com.jayptucker.heroesevolved.newpower.NewPowers.DRAWN) acts.add("Asleep in selected: " + power.getPath());
+        out.add(new EventEntry(NEW_POWERS, "New powers waking (2.0)", true, (player ? target.getName().getString() : "Select an online player") + ", who must have crossed",
+                (sleepers.isEmpty() ? "Nobody who crossed is online." : String.join("; ", sleepers.subList(0, Math.min(6, sleepers.size()))) + (sleepers.size() > 6 ? "; and more" : "") + ".")
+                        + " A power left behind is replaced by a new one, which wakes in danger or at the first dawn after a whole night; whoever had none waits"
+                        + " for the new world's Eclipse. Remove a power on the Players page before putting another to sleep.",
+                sleepers.stream().anyMatch(line -> line.contains("sleep")), player, acts));
         // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
         out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Go, Build and the Endborn / the rest: the whole world / cancel: send everyone inside out to the door",
@@ -726,6 +747,15 @@ public final class AdminEvents {
                     default -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(target);
                 };
             };
+            case com.jayptucker.heroesevolved.events.WorldEventSettings.NEW_ECLIPSE -> variant == 2 ? EclipseService.tomorrow(server, EclipseSky.NEW)
+                    : (variant == 0 ? EclipseService.start(server, EclipseSky.NEW) : EclipseService.beginTotality(server, EclipseSky.NEW))
+                    ? "Started " + entry.starts().get(variant) + " over the new world." : "The new world's Eclipse is already in that phase.";
+            case NEW_POWERS -> switch (variant) {
+                case 0 -> com.jayptucker.heroesevolved.newpower.Sleepers.sleep(target, null);
+                case 1 -> com.jayptucker.heroesevolved.newpower.Sleepers.wakeNow(target);
+                case 2 -> com.jayptucker.heroesevolved.newpower.Sleepers.forget(target);
+                default -> com.jayptucker.heroesevolved.newpower.Sleepers.sleep(target, com.jayptucker.heroesevolved.newpower.NewPowers.DRAWN.get(variant - NEW_POWERS_ACTS));
+            };
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
             case "shade" -> com.jayptucker.heroesevolved.shade.ShadeAdmin.act(target, variant);
             case "garden" -> target == null ? "Select an online player." : com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.start(target, variant);
@@ -820,6 +850,8 @@ public final class AdminEvents {
                 yield was ? "Cancelled the End attempt; temporary scenery is restored and fighters keep their belongings." : "No End fight was running; its saved stage was cleared."; }
             case "wither" -> {com.jayptucker.heroesevolved.wither.WitherArena.reset(server,false);yield "Cancelled the Wither attempt and source breach; fighters return home and keep their belongings.";}
             case "eclipse" -> EclipseService.end(server) ? "Cancelled the Eclipse." : "No Eclipse is active.";
+            case com.jayptucker.heroesevolved.events.WorldEventSettings.NEW_ECLIPSE -> EclipseService.end(server, EclipseSky.NEW) ? "Cancelled the new world's Eclipse." : "No Eclipse is over the new world.";
+            case NEW_POWERS -> "Nothing to cancel: use Forget to begin again for one player.";
             case "eclipse_armour" -> target != null ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.drain(target)
                     : "Select an online player to drain their Eclipse armour.";
             case "meltdown" -> "Cancelled " + (VillageIncidents.cancel(Kind.MELTDOWN) + VillagerMeltdown.cancelAll()) + " meltdown(s) / queued starts.";

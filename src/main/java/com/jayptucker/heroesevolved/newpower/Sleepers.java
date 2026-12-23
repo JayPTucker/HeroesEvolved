@@ -314,6 +314,21 @@ public final class Sleepers {
                 ? "Forgot what the new world gave " + p.getGameProfile().getName() + ": it begins again for them." : "The new world has given " + p.getGameProfile().getName() + " nothing yet.";
     }
 
+    /** {@code p} goes back to the old world (the console undid their crossing): no new power goes with them, asleep or awake. */
+    public static void undone(ServerPlayer p) {
+        PlayerAbilityService.getData(p).assignedPower().map(Map.Entry::getKey).filter(NewPowers::is).ifPresent(power -> {
+            PlayerAbilityService.removeAssignedAbility(p);
+            PowerOwnershipSavedData owners = PowerOwnershipSavedData.get(p.getServer());
+            if (owners.owner(power).filter(p.getUUID()::equals).isPresent()) owners.release(power);
+        });
+        forget(p);
+    }
+
+    /** Everyone in the new world, a line each. */
+    public static List<String> status(MinecraftServer server) {
+        return server.getPlayerList().getPlayers().stream().filter(NewWorld::crossed).map(Sleepers::status).toList();
+    }
+
     @SubscribeEvent
     public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { UP.remove(event.getEntity().getUUID()); WAITING.remove(event.getEntity().getUUID()); }
 

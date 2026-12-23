@@ -311,6 +311,16 @@ public final class EclipseService {
         return phase(server, sky) == Phase.TOTALITY;
     }
 
+    /** Puts the next Eclipse at noon tomorrow, and the cycle on from there (the console). */
+    public static String tomorrow(MinecraftServer server, EclipseSky sky) {
+        if (isActive(server, sky)) return "An Eclipse is on now.";
+        EclipseSavedData data = EclipseSavedData.get(server, sky);
+        data.anchor(EclipseCalendar.day(server.overworld().getDayTime()) + 1);
+        EclipseCalendar.setAnchorDay(sky, data.anchorDay());
+        EclipseVisualSyncService.syncToAll(server);
+        return describe(server, sky).getString();
+    }
+
     /** The phase of the Eclipse in {@code level}'s own sky: none where there is no sun. */
     public static Phase phaseOver(ServerLevel level) {
         EclipseSky sky = EclipseSky.over(level);

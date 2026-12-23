@@ -92,12 +92,16 @@ public final class WorldEventSettings {
         return names.isEmpty() ? "none" : names;
     }
 
-    /** {@code row} with a word in front of its status when its event is switched off in the old world. */
+    /** The console's row for the new world's own Eclipse, the one event with a row for each world. */
+    public static final String NEW_ECLIPSE = "new_eclipse";
+
+    /** {@code row} with a word in front of its status when its event is switched off in its world. */
     public static EventEntry marked(MinecraftServer server, EventEntry row) {
-        WorldEvent event = ROWS.get(row.id());
-        if (event == null || event.on(server.overworld())) return row;
+        boolean fresh = NEW_ECLIPSE.equals(row.id());
+        WorldEvent event = fresh ? WorldEvent.ECLIPSE : ROWS.get(row.id());
+        if (event == null || event.setting(fresh) == null || event.setting(fresh).get()) return row;
         return new EventEntry(row.id(), row.title(), row.story(), row.scope(),
-                "SWITCHED OFF (Events: old world): it never starts by itself. " + row.status(), row.active(), row.canStart(), row.starts());
+                "SWITCHED OFF (Events: " + world(fresh).substring(4) + "): it never starts by itself. " + row.status(), row.active(), row.canStart(), row.starts());
     }
 
     // ------------------------------------------------------------------
