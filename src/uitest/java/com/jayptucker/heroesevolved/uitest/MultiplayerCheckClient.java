@@ -179,6 +179,7 @@ public final class MultiplayerCheckClient {
                     if (only.equals("titles")) titleVerdict();
                     if (only.equals("hole")) holeVerdict();
                     if (only.equals("reborn")) rebornVerdict();
+                    if (only.equals("heads")) com.jayptucker.heroesevolved.reborn.HeadsCheck.verdict();
                     if (only.equals("builds")) for (int i = 0; i < 3; i++) PreviewQuiet.check("MULTIPLAYER_CHECK builds", buildsSeen[i],
                             new String[]{"the marked box", "both builds adrift", "one coming down"}[i] + " reached this client");
                     if (only.equals("newpowers") && reserves.size() < (System.getProperty("heroes.check.power") == null ? 2 : 1)) PreviewQuiet.report("MULTIPLAYER_CHECK newpowers FAIL this client only heard of " + reserves);
@@ -330,6 +331,11 @@ public final class MultiplayerCheckClient {
             String photograph = com.jayptucker.heroesevolved.reborn.RebornCheck.seen();
             if (photograph != null) capture = photograph;
         }
+        // What each of two players sees of the other in a film (-PcheckOnly=heads).
+        if ("heads".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) {
+            String photograph = com.jayptucker.heroesevolved.reborn.HeadsCheck.watch(mc, companion());
+            if (photograph != null) capture = photograph;
+        }
         // Sylar's "too fast" (-PcheckOnly=drain): the server clicks through his talk itself; photograph the held view with
         // his box up, then the drain once it has gone.
         if ("drain".equals(System.getProperty("heroes.check.only", ""))) {
@@ -353,7 +359,7 @@ public final class MultiplayerCheckClient {
         }
         // The server's conversation: photograph the box once, then press through it as a player would. Not in the story
         // step: Claire's talk is one player's, photographed by story() and ended by the server.
-        else if (!"story".equals(System.getProperty("heroes.check.only", "")) && !"hole".equals(System.getProperty("heroes.check.only", "")) && age > 200
+        else if (!"story".equals(System.getProperty("heroes.check.only", "")) && !"hole".equals(System.getProperty("heroes.check.only", "")) && !"heads".equals(System.getProperty("heroes.check.only", "")) && age > 200
                 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
             if (boxAt < 0) boxAt = age;
             if (age == boxAt + 50) capture = "multiplayer-dialogue.png";

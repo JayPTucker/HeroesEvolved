@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.GroundLetters;
 import com.jayptucker.heroesevolved.client.effects.RedshiftView;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
@@ -15,12 +16,12 @@ import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -31,6 +32,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
 
@@ -62,7 +65,14 @@ public final class DoorFilm {
         @Override public boolean there() { return here(); }
         @Override public float black(float t) { return Math.max(1 - Mth.clamp(t / 10, 0, 1), Mth.clamp((t - (DOOR_END - 26)) / 22, 0, 1)); }
         @Override public void skipped() { PacketDistributor.sendToServer(FilmSkippedPayload.INSTANCE); }
-        @Override public void sound(int at) { sounds(at); look(at); }
+        @Override public void sound(int at) { sounds(at); }
+        @Override public List<Player> cast() { return told == null ? List.of() : FilmBodies.players(where, told.people()); }
+        @Override public @Nullable Vec3 looks(Player who, int t) { return DoorFilm.looks(who, t); }
+        @Override public float quick(Player who, int t) { return t < 2 ? 1 : .2F; }
+        @Override public @Nullable Vec3 stands(Player who, int t) {
+            int part = told == null || site == null ? -1 : told.people().indexOf(who.getId());
+            return part < 0 ? null : at(mark(part, t));
+        }
     };
 
     private DoorFilm() {}
@@ -131,8 +141,10 @@ public final class DoorFilm {
     private static final double LOW = 35.15, SEES_UP = 4;
     private static float k(float t, float from, float to) { return smooth(t, from, to); }
     /** Where the runner is in the drawing, as they are drawn (or, out of sight, where they should be). */
-    private static Vec3 runner(float t) {
-        int part = told.people().size() > LENDS && told.people().get(LENDS).equals(told.people().get(RUNS_IN)) ? BOTH : RUNS_IN;
+    private static Vec3 runner(float t) { return mark(RUNS_IN, t); }
+    /** Where whoever plays {@code part} is at {@code t} (the run and the sun may be one of them's). */
+    private static Vec3 mark(int part, float t) {
+        if (part == RUNS_IN && told.people().size() > LENDS && told.people().get(LENDS).equals(told.people().get(RUNS_IN))) part = BOTH;
         return TowerGeometry.mark(part, told.people().size() <= REST, t);
     }
 
@@ -255,13 +267,12 @@ public final class DoorFilm {
         }
     }
 
-    // ------------------------------------------------------------------ this player's own head
+    // ------------------------------------------------------------------ what they look at
 
-    private static void look(int t) {
-        LocalPlayer p = Minecraft.getInstance().player;
-        if (p == null || told == null || site == null) return;
+    private static @Nullable Vec3 looks(Player who, int t) {
+        if (told == null || site == null) return null;
         Vec3 her = TowerGeometry.lily(t).add(0, 1.5, 0), to;
-        boolean runs = p == person(RUNS_IN), shields = p == person(SHIELDS), lends = p == person(LENDS);
+        boolean runs = who == person(RUNS_IN), shields = who == person(SHIELDS), lends = who == person(LENDS);
         if (t < 24) to = HEART;
         else if (t >= GAUGES && t < SEES) to = new Vec3(20.4, 35, 59);
         else if (t >= RUNS && t < OUT) to = new Vec3(6, 34.5, 53);
@@ -276,7 +287,7 @@ public final class DoorFilm {
         else if (t < CLOSES) to = new Vec3(14, shields ? 35.4 : 35, 54.5);
         else if (runs && t > ALONE + 10) to = t < TOGETHER + 4 ? new Vec3(13.6, 33.4, 54.5) : WINDOW;
         else to = WINDOW.add(0, .3, 0);
-        GirdersFilm.turn(p, at(to).subtract(p.getEyePosition()), t < 2 ? 1 : .2F);
+        return at(to);
     }
 
     // ------------------------------------------------------------------ white, and the letters

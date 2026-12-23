@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
 import com.jayptucker.heroesevolved.entity.client.Carried;
 import com.jayptucker.heroesevolved.network.FilmSkippedPayload;
@@ -9,10 +10,10 @@ import com.jayptucker.heroesevolved.reborn.ShipGeometry;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,6 +21,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 import static com.jayptucker.heroesevolved.reborn.ShipGeometry.*;
 
@@ -39,7 +42,10 @@ public final class ColdFilm {
         @Override public boolean there() { return here(); }
         @Override public float black(float t) { return Math.max(1 - Mth.clamp(t / 12, 0, 1), Mth.clamp((t - (END - 4)) / 4, 0, 1) * .9F); }
         @Override public void skipped() { PacketDistributor.sendToServer(FilmSkippedPayload.INSTANCE); }
-        @Override public void sound(int at) { look(at); }
+        @Override public void sound(int at) {}
+        @Override public List<Player> cast() { return told == null ? List.of() : FilmBodies.players(where, told.people()); }
+        @Override public @Nullable Vec3 looks(Player who, int t) { return told == null ? null : ColdFilm.looks(t); }
+        @Override public float quick(Player who, int t) { return t < 2 ? 1 : .16F; }
     };
 
     private ColdFilm() {}
@@ -110,13 +116,9 @@ public final class ColdFilm {
         event.setFOV(t < FACES ? 58 : t < SEES ? 52 : t < NAMES ? 44 : t < LIFTS_HAND - 6 ? 56 - 10 * k(t, NAMES, LIFTS_HAND) : t < OPENS_GLASS - 6 ? 50 : t < GONE - 7 ? 52 : t < LAMP_STOPS + 6 ? 54 : 46 - 8 * k(t, LETS_GO, END));
     }
 
-    // ------------------------------------------------------------------ this player's own head
-
-    private static void look(int t) {
-        LocalPlayer p = Minecraft.getInstance().player;
-        if (p == null || told == null) return;
-        Vec3 to = t < NAMES ? pod(HERS).add(0, 1.4, 0) : t < OPENS_GLASS ? WHEEL.add(0, 2, 0) : t < GONE ? TAKER.add(0, 1.6, 0) : t < LAMP_STOPS + 10 ? ShipGeometry.lamp(t) : WHEEL.add(0, 1.9, 0);
-        GirdersFilm.turn(p, at(to).subtract(p.getEyePosition()), t < 2 ? 1 : .16F);
+    /** What they all look at. */
+    private static Vec3 looks(int t) {
+        return at(t < NAMES ? pod(HERS).add(0, 1.4, 0) : t < OPENS_GLASS ? WHEEL.add(0, 2, 0) : t < GONE ? TAKER.add(0, 1.6, 0) : t < LAMP_STOPS + 10 ? ShipGeometry.lamp(t) : WHEEL.add(0, 1.9, 0));
     }
 
     /** For previews: a frame of it as the lens would have it. */

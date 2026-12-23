@@ -130,5 +130,19 @@ public final class LeavingGeometry {
     /** In its drawing: where Peter and Lily stand with the street before them, and the {@code i}th runner behind him at {@code t}. */
     public static Vec3 peter(int out) { return new Vec3(15.1, 1, .9); }
     public static Vec3 lily(int out) { return new Vec3(15.1 + 1.05 * out, 1, 1.7); }
-    public static Vec3 runs(int out, int i, float t) { return new Vec3(15.1 + out * (3.2 + PACE * Math.max(0, t) - behind(i) * .8), 1, -1.6 - lane(i)); }
+    private static Vec3 runs(int out, int i, float t) { return new Vec3(15.1 + out * (3.2 + PACE * Math.max(0, t) - behind(i) * .8), 1, -1.6 - lane(i)); }
+
+    // ------------------------------------------------------------------ where each of them is
+
+    /** Which of {@code n} looks back: the one who ran is looked at enough. */
+    public static int looks(int n) { return n > 1 ? 1 : 0; }
+    /** Where the {@code i}th of {@code n} is at {@code t}: before the picture house at {@code spot}, and then along the way. */
+    public static Vec3 place(Level world, Way way, com.jayptucker.heroesevolved.town.PictureHouse.Spot spot, int i, int n, float t) {
+        if (piece(t) == 0) {
+            Vec3 in = runs(out(way, spot.at(1, 0, 0).subtract(spot.at(0, 0, 0))), i, t), at = spot.at(in.x, in.y, in.z);
+            return new Vec3(at.x, top(world, at), at.z);
+        }
+        double s = along(way, i, t, i == looks(n));
+        return stood(world, way.at(s, lane(i, piece(t))), way.ahead(s));
+    }
 }
