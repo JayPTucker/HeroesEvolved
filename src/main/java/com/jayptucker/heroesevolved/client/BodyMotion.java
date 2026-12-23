@@ -108,6 +108,15 @@ public final class BodyMotion {
                 -Math.sin(yaw) * across + Math.cos(yaw) * ahead);
     }
 
+    /** The other way: a place in the world, on the player's model. */
+    private static Vector3f model(LivingEntity body, float partial, Vec3 at) {
+        double yaw = Math.toRadians(Mth.rotLerp(partial, body.yBodyRotO, body.yBodyRot));
+        Vec3 d = at.subtract(body.getPosition(partial));
+        double across = -Math.cos(yaw) * d.x - Math.sin(yaw) * d.z, ahead = -Math.sin(yaw) * d.x + Math.cos(yaw) * d.z;
+        double down = 1.501 * .9375 - d.y - (body.isCrouching() ? .125 : 0);
+        return new Vector3f((float) (-across / BodyRig.PIXEL), (float) (down / BodyRig.PIXEL), (float) (-ahead / BodyRig.PIXEL));
+    }
+
     /**
      * Before vanilla poses the model: puts back what it never resets itself. Always, once the model has been bent: an
      * afterimage loads a saved (bent) pose into its model between captures, so the last body posed says nothing about
@@ -175,7 +184,7 @@ public final class BodyMotion {
 
         long now = ClientArmPoseState.now(id), seen = state.blend.seen();
         // With no gesture on it, a Redshift's run folds the torso its own way.
-        float[] target = (gesture == null ? RedshiftRunPose.torso(body, Mth.clamp(ageInTicks - body.tickCount, 0, 1)) : Gestures.body(body, gesture, ClientArmPoseState.ageTicks(id))).values();
+        float[] target = (gesture == null ? RedshiftRunPose.torso(body, Mth.clamp(ageInTicks - body.tickCount, 0, 1)) : gestured(body, gesture, ClientArmPoseState.ageTicks(id))).values();
         Quaternionf[] turn = new Quaternionf[LIMBS];
         Vector3f[] at = new Vector3f[LIMBS];
         for (int i = 0; i < LIMBS; i++) read(limbs[i], turn[i] = new Quaternionf(), at[i] = new Vector3f());
@@ -210,6 +219,9 @@ public final class BodyMotion {
         state.drawn = BodyPose.of(target).grounded(state.still > .995F ? 1 : state.still);
         outer(model);
         lean(model, state.drawn, main(body));
+        float partial = Mth.clamp(ageInTicks - body.tickCount, 0, 1);
+        Vec3[] fists = com.jayptucker.heroesevolved.client.hole.LastCutClient.fists(body, partial);
+        if (fists != null) hold(model, main(body), model(body, partial, fists[0]), model(body, partial, fists[1]), model(body, partial, fists[2]), 1 - left);
         for (int i = 0; i < 2; i++) {
             read(limbs[i], new Quaternionf(), state.shoulder[i]);
             state.hand[i].set(0, 10, 0);
@@ -228,6 +240,13 @@ public final class BodyMotion {
     // ------------------------------------------------------------------
     // Bending the model
     // ------------------------------------------------------------------
+
+    /** The gesture's own body: the other way round for the one Sylar's last cut threw, when the lens is on that side of them. */
+    private static BodyPose gestured(LivingEntity body, ArmPose gesture, float age) {
+        BodyPose pose = Gestures.body(body, gesture, age);
+        return (gesture == ArmPose.END_THROWN || gesture == ArmPose.END_RISE || gesture == ArmPose.END_WOUNDED)
+                && com.jayptucker.heroesevolved.client.hole.LastCutClient.mirrored(body) ? pose.mirrored() : pose;
+    }
 
     /**
      * Bends a model by a body pose with nothing else of the gesture system: for bodies that aren't players and pose
@@ -264,6 +283,30 @@ public final class BodyMotion {
         Quaternionf turn = new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot);
         if (share > 0) turn = BodyRig.share(torso, share).mul(turn);
         write(part, turn, at);
+    }
+
+    /**
+     * Both fists closed on something drawn at a place of its own, once the body is bent: {@code lead} is the middle of the
+     * main hand's, {@code rear} the other's, {@code ahead} a point further along what they hold (all on the model).
+     * {@code weight} eases it in with the gesture. Returns how far the worse of the two is from it, in pixels.
+     */
+    public static float hold(PlayerModel<?> model, float main, Vector3f lead, Vector3f rear, Vector3f ahead, float weight) {
+        Vector3f along = new Vector3f(ahead).sub(lead).normalize();
+        ModelPart first = main > 0 ? model.rightArm : model.leftArm, second = main > 0 ? model.leftArm : model.rightArm;
+        // (A slim arm's box is centred half a pixel from its pivot, a wide one's a whole one.)
+        float centre = ((LeaningModel) model).heroes$slim() ? .5F : 1;
+        float miss = Math.max(close(first, lead, along, -main * centre, weight), close(second, rear, along, main * centre, weight));
+        outer(model);
+        return miss;
+    }
+
+    private static float close(ModelPart arm, Vector3f fist, Vector3f along, float centre, float weight) {
+        Quaternionf turn = new Quaternionf();
+        Vector3f at = new Vector3f();
+        read(arm, turn, at);
+        com.jayptucker.heroesevolved.motion.Grip.Arm held = com.jayptucker.heroesevolved.motion.Grip.hold(at, fist, along, centre);
+        write(arm, turn.slerp(held.turn(), weight), at.lerp(held.at(), weight));
+        return held.miss();
     }
 
     /** Turns a leg toward its foot's spot. */

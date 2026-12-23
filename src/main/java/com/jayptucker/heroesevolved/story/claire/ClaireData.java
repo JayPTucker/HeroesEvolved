@@ -42,6 +42,8 @@ public final class ClaireData extends SavedData {
     /** Where her signal's breach opened (null: none of its own, she was already in a fight). */
     private @Nullable BlockPos breach;
     private ResourceKey<Level> breachWorld = Level.OVERWORLD;
+    /** The way it faces, so that one opened there again is the same. */
+    private float breachFacing;
     private final Set<UUID> heard = new LinkedHashSet<>(), refreshed = new LinkedHashSet<>();
     private final List<UUID> savers = new ArrayList<>();
     // Claire at home: as PeterData keeps for Peter.
@@ -80,6 +82,7 @@ public final class ClaireData extends SavedData {
     public String anchorName() { return anchorName; }
     public @Nullable BlockPos breach() { return breach; }
     public ResourceKey<Level> breachWorld() { return breachWorld; }
+    public float breachFacing() { return breachFacing; }
     public boolean heard(UUID id) { return heard.contains(id); }
     public boolean refreshed(UUID id) { return refreshed.contains(id); }
     public List<UUID> savers() { return List.copyOf(savers); }
@@ -125,9 +128,11 @@ public final class ClaireData extends SavedData {
     boolean hear(UUID id) { boolean added = heard.add(id); if (added) setDirty(); return added; }
 
     /** Her call ended: she is in the Wither's cage, and its breach (if her signal opened one) is at {@code pos}. */
-    void caged(@Nullable ResourceKey<Level> dimension, @Nullable BlockPos pos) {
+    void caged(@Nullable ResourceKey<Level> dimension, @Nullable BlockPos pos) { caged(dimension, pos, 0); }
+    void caged(@Nullable ResourceKey<Level> dimension, @Nullable BlockPos pos, float facing) {
         stage = Stage.CAGED;
         breach = pos;
+        breachFacing = facing;
         if (dimension != null) breachWorld = dimension;
         setDirty();
     }
@@ -222,6 +227,7 @@ public final class ClaireData extends SavedData {
         d.anchorName = tag.getString("anchor_name");
         d.breach = NbtUtils.readBlockPos(tag, "breach").orElse(null);
         d.breachWorld = world(tag.getString("breach_world"));
+        d.breachFacing = tag.getFloat("breach_facing");
         for (Tag t : tag.getList("heard", Tag.TAG_INT_ARRAY)) d.heard.add(NbtUtils.loadUUID(t));
         for (Tag t : tag.getList("refreshed", Tag.TAG_INT_ARRAY)) d.refreshed.add(NbtUtils.loadUUID(t));
         for (Tag t : tag.getList("savers", Tag.TAG_INT_ARRAY)) d.savers.add(NbtUtils.loadUUID(t));
@@ -261,6 +267,7 @@ public final class ClaireData extends SavedData {
         tag.putString("anchor_name", anchorName);
         if (breach != null) tag.put("breach", NbtUtils.writeBlockPos(breach));
         tag.putString("breach_world", breachWorld.location().toString());
+        tag.putFloat("breach_facing", breachFacing);
         tag.put("heard", ids(heard));
         tag.put("refreshed", ids(refreshed));
         tag.put("savers", ids(savers));

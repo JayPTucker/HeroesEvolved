@@ -35,17 +35,20 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * The way back's Peter scene (build step 9, cut down to "Next to build: Peter" in docs/time-travel-plan.md): Sylar is
  * beaten and folds away, and Peter is still in the road where he slid off the blade. A thread of light leads everyone
  * to him; the holder (the Space-Time owner, spent and slow now that nothing drains) right-clicks him and the stopped
  * time's touch brings him in. He talks in the dialogue box with the holder leading: who are you, don't save me, and the
- * players' loophole (he doesn't exist anywhere between this night and the present, so taking him changes nothing). Then
- * everyone votes in the box ({@link Dialogue.Script#vote}): <b>Let Peter die</b>, and he gives his last words about
- * Claire, the holder lets go and the dust comes on; or <b>Take Peter with you</b>, and everyone goes home together with
- * him ({@link PeterHome#arrive}).
+ * players' loophole (he doesn't exist anywhere between this night and the present, so taking him changes nothing). They
+ * won't leave without him, he takes the hand he is given, and everyone goes home together with him
+ * ({@link WayBack#home}, {@link PeterHome#arrive}).
+ * <p>
+ * There is no choice in it (the user, December 23, 2026: "I want to make it to where we save peter regardless after the
+ * first sylar fight and take him from the past. No choice this time"; it used to end in a vote that could leave him
+ * there). The scene is only how it is told: the trip was won when Sylar went down ({@link WayBack#beaten}), so Peter
+ * comes home with them however it is cut short.
  * <p>
  * Peter here is a story actor (unsaved, tagged {@link WayBackPast#TAG} so the moment's clean-up clears him); the film's
  * own Peter stands down once he stands in ({@code TimeIntroPayload.PAST_PETER}). The Peter who comes home is a new saved
@@ -53,11 +56,9 @@ import java.util.UUID;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class WayBackPeter {
-    /** How long the vote runs. */
-    public static final int VOTE_TICKS = 20 * 20;
     /** The typing blips: Peter's, as in the Last Day and the vision. */
     static final int VOICE = 95;
-    /** Anyone further than this from the holder at the touch is drawn in beside them, so everyone hears him and votes. */
+    /** Anyone further than this from the holder at the touch is drawn in beside them, so everyone hears him. */
     static final double GATHER = 6;
     /** Close enough to Peter that the thread of light has nothing more to show. */
     static final double THERE = 3;
@@ -67,10 +68,10 @@ public final class WayBackPeter {
     public enum Stage {
         /** The thread leads everyone to him; the holder's touch starts the talk. */
         GOING,
-        /** He talks, and then everyone votes. */
+        /** He talks, on his knees. */
         TALKING,
-        /** Decided: left (the hold let go, the dust on its way) or taken (everyone going home). */
-        DECIDED
+        /** He has taken their hand: everyone is going home with him. */
+        TAKEN
     }
 
     private static final class Scene {
@@ -81,10 +82,7 @@ public final class WayBackPeter {
         Stage stage = Stage.GOING;
         int ticks;
         @Nullable Dialogue.Talk talk;
-        /** Who was there when he was taken: the allies who helped him, his leaders at home. */
-        final List<UUID> savers = new ArrayList<>();
-        boolean taken;
-        /** The decision has been carried out (he was left or taken), so closing the box can't carry it out twice. */
+        /** He has been taken home, so closing the box can't take him twice. */
         boolean done;
         /** When someone who isn't the holder last tried to touch him (one line a second at most). */
         int toldAt = -1000;
@@ -223,14 +221,12 @@ public final class WayBackPeter {
         Scene at = s;
         s.talk = Dialogue.group(holder, group, s.peter, name(), VOICE, talk(s, holder), () -> {
             if (scene != at) return;
-            // Walked out of before it was decided: he waits, conscious, on his knees for the holder to talk to him again.
+            // Walked out of before he took their hand: he waits, conscious, on his knees for the holder to talk to him again.
             if (at.stage == Stage.TALKING) at.stage = Stage.GOING;
-            // Decided, but the box shut before his last lines ran out (Escape, walking off, logging out): the vote still
-            // stands. Its ending used to run only on the last page, so the scene was stuck with nothing draining and
-            // nobody able to touch him (December 2026 review).
-            else if (at.stage == Stage.DECIDED && !at.done) {
-                if (at.taken) take(at); else leave(at);
-            }
+            // He took it, but the box shut before his last line ran out (Escape, walking off, logging out): he goes with
+            // them all the same. It used to happen only on the last page, so the scene was stuck with nothing draining
+            // and nobody able to touch him (December 2026 review).
+            else if (at.stage == Stage.TAKEN) take(at);
         }).again(() -> scene == at && at.stage == Stage.GOING);
         return true;
     }
@@ -239,7 +235,7 @@ public final class WayBackPeter {
 
     /**
      * His talk: Claire gone from the hall (he notices first: the last he saw before the stop was her, through the breach,
-     * in Noah's arms), who are you, don't save me, the loophole, and the vote. The lines are our own.
+     * in Noah's arms), who are you, don't save me, the loophole, and the hand he is given. The lines are our own.
      */
     private static Dialogue.Script talk(Scene s, ServerPlayer lead) {
         StoryActorEntity peter = s.peter;
@@ -262,92 +258,37 @@ public final class WayBackPeter {
                 .ask("You don't understand. If I leave this street, everything after it...", () -> peter.pose(Pose.TALK),
                         Dialogue.option("Nothing after it has you in it. You died here. Nobody saw you again, ever. Take you out of this second and nothing downstream ever notices.", t -> t
                                 .say("...A loophole.", () -> peter.pose(Pose.KNEEL))
-                                .say("You came all this way for a loophole.")
-                                .say("I still think you should leave me. But it's your call. It was always going to be.")))
-                .vote("Then decide. All of you.", () -> peter.pose(Pose.KNEEL), VOTE_TICKS,
-                        Dialogue.option("Let Peter die", t -> lastWords(s, t)),
-                        Dialogue.option("Take Peter with you", t -> taken(s, t)));
+                                .say("You came all this way for a loophole.")))
+                .ask("I still think you should leave me here.", () -> peter.pose(Pose.KNEEL),
+                        Dialogue.option("Nobody's leaving you here. Take my hand.", t -> taken(s, t)));
     }
 
-    /** Left, as he asked: his last words (Claire, and the drawing), then the holder lets go. */
-    private static void lastWords(Scene s, Dialogue.Script t) {
-        StoryActorEntity peter = s.peter;
-        t.then(() -> { s.stage = Stage.DECIDED; s.taken = false; })
-                .say("Okay. Okay. That's the right call.", () -> peter.pose(Pose.KNEEL))
-                .say("Listen. Claire. Whoever took her, wherever he put her, she's going to need someone.")
-                .say("A week ago I drew something in my sleep. I woke up with charcoal on my hands and a picture I didn't make.", () -> peter.pose(Pose.TALK))
-                .say("It was her. In a room made of bones, under ribs bigger than buildings, and above it a hole in the sky that kept falling away.")
-                .say("She was in a cage, hung up over something with three heads. Every time it got hurt, it drank from her. And she healed. And it drank again.")
-                .say("There was a second page. Three skulls on a cross of dark sand, and the air tearing open behind it.")
-                .say("I never knew when it was. But if you're from after this... get her out of there.", () -> peter.pose(Pose.KNEEL))
-                .then(() -> leave(s));
-    }
-
-    /** Taken: he holds on, and everyone goes home together. */
+    /** He takes it and holds on, and everyone goes home together. */
     private static void taken(Scene s, Dialogue.Script t) {
         StoryActorEntity peter = s.peter;
-        t.then(() -> { s.stage = Stage.DECIDED; s.taken = true; })
+        t.then(() -> s.stage = Stage.TAKEN)
                 .say("...Okay.", () -> peter.pose(Pose.KNEEL))
                 .say("Then don't let go of me. And then we find Claire.")
                 .then(() -> take(s));
     }
 
-    private static void leave(Scene s) {
-        if (s.done) return;
-        s.done = true;
-        s.stage = Stage.DECIDED;
-        s.taken = false;
-        MinecraftServer server = s.city.getServer();
-        java.util.List<ServerPlayer> there = WayBack.travellers(server);
-        PeterHome.left(server, there);
-        award(there, LEFT);
-        WayBackHold.release(server, WayBack.Ending.PETER_LEFT, "wayback.heroesevolved.peter_let_go");
-    }
-
     private static void take(Scene s) {
         if (s.done) return;
         s.done = true;
-        s.stage = Stage.DECIDED;
-        s.taken = true;
-        MinecraftServer server = s.city.getServer();
-        s.savers.clear();
-        java.util.List<ServerPlayer> there = WayBack.travellers(server);
-        for (ServerPlayer p : there) s.savers.add(p.getUUID());
-        award(there, TAKEN);
+        s.stage = Stage.TAKEN;
         com.jayptucker.heroesevolved.time.TimeGeometry.show(s.city, Piece.TIME_RELEASE, s.peter.position(), s.peter.getEyePosition(), 2, s.peter);
         s.city.playSound(null, s.peter.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1, 1.3F);
-        WayBack.home(server, WayBack.Ending.PETER_TAKEN);
+        WayBack.home(s.city.getServer(), WayBack.Ending.PETER_TAKEN);
     }
 
-    /** The choice's advancements (hidden until earned): everyone there when Peter was taken home, or left as he asked. */
-    public static final String TAKEN = "time/peter_taken", LEFT = "time/peter_left";
+    /** Its advancement (hidden until earned): everyone who brought Peter home. */
+    public static final String TAKEN = "time/peter_taken";
 
-    static void award(java.util.List<ServerPlayer> players, String id) {
+    public static void award(List<ServerPlayer> players) {
         for (ServerPlayer p : players) {
-            var advancement = p.server.getAdvancements().get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, id));
+            var advancement = p.server.getAdvancements().get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, TAKEN));
             if (advancement != null) p.getAdvancements().award(advancement, "chosen");
         }
-    }
-
-    /**
-     * How the trip ends if it is cut short now, once everyone has voted: what they chose is carried out at once, if his last
-     * lines were still running. Null before the vote. Without it a holder who left during his last words (or in the dust
-     * after them), or a server that stopped there, threw the win away: Peter was left, and Sylar had to be beaten again.
-     */
-    static @Nullable WayBack.Ending settled() {
-        Scene s = scene;
-        if (s == null || s.stage != Stage.DECIDED) return null;
-        // (Taking him brings everyone home itself, so there is nothing left of the trip for the caller to end.)
-        if (!s.done) { if (s.taken) take(s); else leave(s); }
-        return s.taken ? WayBack.Ending.PETER_TAKEN : WayBack.Ending.PETER_LEFT;
-    }
-
-    /** Everyone is home ({@link WayBack#home}): taken, Peter lands beside the Space-Time owner. The scene is over either way. */
-    static void home(MinecraftServer server, @Nullable ServerPlayer owner, WayBack.Ending ending) {
-        Scene s = scene;
-        if (s == null) return;
-        if (ending == WayBack.Ending.PETER_TAKEN && s.taken) PeterHome.arrive(server, owner, s.savers);
-        end();
     }
 
     /** The scene's Peter goes (the moment's clean-up, a new scene, the console). */
@@ -368,8 +309,8 @@ public final class WayBackPeter {
         if (s == null) return "";
         return switch (s.stage) {
             case GOING -> "Sylar is gone; everyone is going to Peter (the holder right-clicks him)";
-            case TALKING -> s.talk != null && s.talk.voting() ? "everyone is voting on Peter" : "Peter is talking";
-            case DECIDED -> s.taken ? "Peter is taken; everyone is going home" : "Peter is left; the dust is coming";
+            case TALKING -> "Peter is talking";
+            case TAKEN -> "Peter is taken; everyone is going home";
         };
     }
 

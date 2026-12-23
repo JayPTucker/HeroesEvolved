@@ -168,6 +168,8 @@ public final class TimeRewindService {
         if (!player.isAlive() || com.jayptucker.heroesevolved.mimicry.MimicryService.unlockTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID) < 4
                 || com.jayptucker.heroesevolved.cooldown.CooldownService.isOnCooldown(player, REWIND_ID)
                 || TimeRewindDial.dialing(player)) return;
+        // (Not in Sylar's death: it stood where they ran him through, see-through, beside him in Peter's and Claire's shots.)
+        if (com.jayptucker.heroesevolved.endgame.LastCut.watching(player)) return;
         Sample target = findTarget(HISTORY.get(player.getUUID()), player.getServer().overworld().getGameTime(), player.level().dimension(), false, REWIND_TICKS);
         if (target == null) return;
         Spot spot = spot(player, target, REWIND_TICKS);

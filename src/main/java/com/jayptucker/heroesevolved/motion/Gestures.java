@@ -35,7 +35,8 @@ public final class Gestures {
             ArmPose.AMP_CUP, ArmPose.AMP_RAISE, ArmPose.AMP_AWAKEN, ArmPose.FIRE_AWAKEN, ArmPose.SHIFT_AWAKEN, ArmPose.MATTER_AWAKEN, ArmPose.AMP_SHOW, ArmPose.PORTAL_CHANNEL, ArmPose.KINETIC_PIN,
             ArmPose.KINETIC_CATCH, ArmPose.KINETIC_STORM, ArmPose.KINETIC_LEVITATE, ArmPose.KINETIC_SKYFALL,
             ArmPose.KINETIC_JUGGLE, ArmPose.ABSORB_SENSE, ArmPose.ABSORB_DRAW, ArmPose.ABSORB_AWAKEN, ArmPose.TIME_KNELT,
-            ArmPose.END_WOUNDED, ArmPose.END_RESIST, ArmPose.END_SWEPT,
+            ArmPose.END_WOUNDED, ArmPose.END_RESIST, ArmPose.END_SWEPT, ArmPose.END_RUSH, ArmPose.END_TEND, ArmPose.END_STEADY, ArmPose.END_STAND_BY,
+            ArmPose.END_LIMP, ArmPose.END_CLING, ArmPose.END_DIG_IN,
             ArmPose.AURORA_REEL, ArmPose.AURORA_AIM, ArmPose.AURORA_HOVER, ArmPose.AURORA_FIELD,
             ArmPose.AURORA_DOME, ArmPose.AURORA_GATHER, ArmPose.AURORA_SPIN, ArmPose.AURORA_GUARD,
             ArmPose.AURORA_SWING, ArmPose.AURORA_SLIDE, ArmPose.AURORA_AWAKEN, ArmPose.SUN_AIM,
@@ -137,8 +138,8 @@ public final class Gestures {
                     MATTER_AWAKEN -> com.jayptucker.heroesevolved.assembly.AssemblyMotion.body(pose, age);
             case ABSORB_SENSE, ABSORB_DRAW, ABSORB_TAKE, ABSORB_GRIP, ABSORB_HURL, ABSORB_SHED, ABSORB_BREATH, ABSORB_PRESS,
                     ABSORB_AWAKEN -> com.jayptucker.heroesevolved.absorption.AbsorbMotion.body(pose, age);
-            case END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST,
-                    END_SWEPT -> com.jayptucker.heroesevolved.endgame.LastCutMotion.body(pose, age);
+            case END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST, END_RISE, END_RUSH, END_TEND, END_STEADY, END_STAND_BY,
+                    END_LIMP, END_CLING, END_DIG_IN, END_HALT, END_SWEPT -> com.jayptucker.heroesevolved.endgame.LastCutMotion.body(pose, age);
             case KATANA_KESA, KATANA_KIRIAGE, KATANA_YOKO, KATANA_KARATAKE, KATANA_TSUKI, KATANA_DRAW,
                     KATANA_SHEATHE -> com.jayptucker.heroesevolved.sword.KatanaMotion.body(pose, age);
             case AURORA_PULL, AURORA_REEL, AURORA_FLING, AURORA_KNEE, AURORA_PUSH, AURORA_SLIDE, AURORA_SLIDE_LEFT,

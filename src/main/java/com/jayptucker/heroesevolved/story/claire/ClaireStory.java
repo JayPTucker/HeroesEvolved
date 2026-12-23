@@ -22,7 +22,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -38,9 +37,11 @@ import java.util.UUID;
  * Claire's broken call (docs/time-travel-plan.md, "The story to the flare", beat 5). Sylar learned to
  * travel in the frozen city (WayBackButterfly) and took her out of the Last Day's hall (WayBackTheft): about a minute after a won trip lands
  * ({@link #CALL_DELAY}), a call breaks in on every radio. Static, cut words, one line per beat in chat (and the static on
- * the frequency of every tuned radio, through {@link RadioVoice}); as it ends the air tears open beside the Space-Time
- * owner, a Wither breach her signal opened ({@link WitherArena#openForSignal}), and she hangs in the Wither's Ossuary
- * until a fight there is won ({@code ClaireCage}).
+ * the frequency of every tuned radio, through {@link RadioVoice}). Sylar cut his way out of that night through a second
+ * the Space-Time owner was holding still, so the cut never closed: as she says so its near end shows itself, a crack in the
+ * air a short walk from them ({@link SignalCrack}), and as the call ends her radio, jammed into her end, breaks it open: a
+ * way into the Wither's fight ({@link WitherArena#openForSignal}). She hangs in its Ossuary until a fight there is won
+ * ({@code ClaireCage}).
  *
  * <p>Nobody online when it is due: it waits for someone. Anyone who logs in after it gets a short catch-up, and the
  * bunker's receiver replays it ({@link #replay}). A world whose way back was won before this was built gets the call the
@@ -63,8 +64,6 @@ public final class ClaireStory {
      * {@code %s} places. Beat 0 and the last are narration.
      */
     static final int[][] CUTS = {{}, {4, 6, 5}, {5, 3, 6}, {4, 5, 3}, {6, 4, 5}, {5, 4, 6}, {}};
-    /** Where the breach opens: this far in front of whoever it is beside, on clear ground. */
-    public static final double BREACH_DISTANCE = 6;
     /** How loud the call's static is on a radio (a share of full scale): the distress band's, a little rougher. */
     static final double STATIC = .07;
 
@@ -161,13 +160,15 @@ public final class ClaireStory {
             return;
         }
         // The way back was undone (the console, a test) before her call came: Sylar never took her.
-        if (data.stage() == ClaireData.Stage.CALLING && !forced && !WayBackData.get(server).won()) { data.reset(); anchorNow = null; PARTY.clear(); return; }
+        if (data.stage() == ClaireData.Stage.CALLING && !forced && !WayBackData.get(server).won()) { data.reset(); anchorNow = null; PARTY.clear(); SignalCrack.forget(); return; }
+        if (data.stage() == ClaireData.Stage.CAGED && now % 20 == 0) keepBreach(server, data);
         if (data.stage() != ClaireData.Stage.CALLING || now < data.callAt()) return;
         if (data.onAir() < 0) {
             if (now % 20 != 0 || anchor(server, data) == null) return;
             data.onAir(now);
         }
         long age = now - data.onAir();
+        SignalCrack.tick(server, anchor(server, data), age);
         for (int beat = 0; beat < BEATS.length; beat++) if (age == BEATS[beat]) beat(server, data, beat);
         // A beat missed (a lag spike, a restart mid-call): the call goes on from where it is.
         if (age > CALL_TICKS) beat(server, data, BEATS.length - 1);
@@ -190,8 +191,24 @@ public final class ClaireStory {
         return null;
     }
 
-    /** Somewhere a breach can open beside them: alive, playing, in the Overworld or the Nether. */
-    static boolean standing(ServerPlayer p) {
+    /**
+     * Her breach is the way to her until she is free. A breach that shut without her (her call ended while a fight won
+     * before it was still closing) opens again where it was: the Journal went on sending players to a breach that was gone.
+     */
+    private static void keepBreach(MinecraftServer server, ClaireData data) {
+        ServerLevel level = data.breach() == null || WitherArena.busy(server) ? null : server.getLevel(data.breachWorld());
+        if (level != null && WitherArena.openForSignal(level, Vec3.atBottomCenterOf(data.breach()), data.breachFacing()))
+            HeroesEvolved.LOGGER.info("Claire is still caged: her breach at {} opens again", data.breach().toShortString());
+    }
+
+    /** The console shut the breach while she is caged: it stays shut, and she is reached by building a Wither again. */
+    public static void breachShut(MinecraftServer server) {
+        ClaireData data = ClaireData.get(server);
+        if (data.caged() && data.breach() != null) data.caged(null, null);
+    }
+
+    /** Somewhere a breach can open (or Peter or she can land) beside them: alive, playing, in the Overworld or the Nether. */
+    public static boolean standing(ServerPlayer p) {
         var d = p.level().dimension();
         return p.isAlive() && !p.isSpectator() && (d.equals(Level.OVERWORLD) || d.equals(Level.NETHER));
     }
@@ -226,32 +243,34 @@ public final class ClaireStory {
             }
             return;
         }
-        // The last beat: the static screams and cuts, and the air tears open.
+        // The last beat: her radio screams and cuts, and the crack stands open.
         ServerPlayer by = anchor(server, data);
         BlockPos breach = null;
         ServerLevel where = null;
+        float facing = 0;
         boolean already = WitherArena.busy(server);
         if (!already && by != null) {
-            where = by.serverLevel();
-            Vec3 ground = ground(where, by);
-            Vec3 d = by.position().subtract(ground);
-            float facing = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
-            if (WitherArena.openForSignal(where, ground, facing)) breach = BlockPos.containing(ground);
+            SignalCrack.Spot spot = SignalCrack.take(by);
+            where = spot.level();
+            facing = spot.facing();
+            if (WitherArena.openForSignal(where, spot.ground(), facing)) breach = BlockPos.containing(spot.ground());
             else where = null;
         }
         if (breach == null && already) {
             var source = WitherData.get(server).source;
-            if (source != null) { breach = BlockPos.containing(source.at()); where = server.getLevel(source.dimension()); }
+            if (source != null) { breach = BlockPos.containing(source.at()); where = server.getLevel(source.dimension()); facing = source.yaw(); }
         }
         if (by != null) data.anchor(by.getUUID(), by.getGameProfile().getName());
-        data.caged(where == null ? null : where.dimension(), breach);
+        data.caged(where == null ? null : where.dimension(), breach, facing);
         forced = false;
         anchorNow = null;
         PARTY.clear();
+        // Whose second it was: whoever held the way back's night still. (Unknown in a world where the console made the call.)
+        String holder = WayBackData.get(server).won() ? WayBackData.get(server).ownerName() : "";
+        String end = already ? "open" : breach == null ? "cut" : holder == null || holder.isEmpty() ? "6.unheld" : "6";
         for (ServerPlayer p : everyone) {
             ScreenTintPayload.send(p, 0x50B8F0E0, 12, ScreenTintPayload.Style.FLASH);
-            p.sendSystemMessage(Component.translatable(by == null ? "story.heroesevolved.claire.call.cut" : "story.heroesevolved.claire.call.6",
-                    by == null ? "" : by.getDisplayName()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            p.sendSystemMessage(Component.translatable("story.heroesevolved.claire.call." + end, holder).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             p.sendSystemMessage(where(p, data).withStyle(ChatFormatting.YELLOW));
             StoryJournalPayload.send(p);
         }
@@ -275,18 +294,6 @@ public final class ClaireStory {
     }
 
     private static Component journal() { return com.jayptucker.heroesevolved.story.StoryLead.journalKey(); }
-
-    /** An open spot in front of {@code p} for the breach: {@link #BREACH_DISTANCE} out, nearer if a wall is in the way. */
-    static Vec3 ground(ServerLevel level, ServerPlayer p) {
-        Vec3 look = p.getLookAngle().multiply(1, 0, 1);
-        look = look.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : look.normalize();
-        for (double d = BREACH_DISTANCE; d >= 2.5; d -= 1) {
-            Vec3 ground = p.position().add(look.scale(d));
-            AABB door = new AABB(ground.x - .6, ground.y + .2, ground.z - .6, ground.x + .6, ground.y + 3.6, ground.z + .6);
-            if (level.hasChunkAt(BlockPos.containing(ground)) && level.noCollision(door)) return ground;
-        }
-        return p.position().add(look.scale(2.5));
-    }
 
     /**
      * The call's static on a radio: noise through a soft low-pass that drops out and crackles, as a signal does at
@@ -373,7 +380,7 @@ public final class ClaireStory {
         forced = !WayBackData.get(server).won();
         anchorNow = target;
         if (!PARTY.contains(target)) PARTY.add(target);
-        return "Claire's call is on the air; its breach opens beside " + target.getGameProfile().getName() + " in " + CALL_TICKS / 20 + " s.";
+        return "Claire's call is on the air; its breach opens a short walk from " + target.getGameProfile().getName() + " in " + CALL_TICKS / 20 + " s.";
     }
 
     /** The console's Cage Claire: she is in the Wither's cage now, with no call (and no breach of her own). */
@@ -423,6 +430,7 @@ public final class ClaireStory {
         forced = false;
         anchorNow = null;
         PARTY.clear();
+        SignalCrack.forget();
         return "Claire is reset: Sylar hasn't taken her" + (WayBackData.get(server).won() ? " (the way back is won, so her call is scheduled again)." : ".");
     }
 }

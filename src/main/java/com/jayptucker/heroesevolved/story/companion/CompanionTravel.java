@@ -85,7 +85,7 @@ public final class CompanionTravel {
     /**
      * Whether they follow from {@code from} into {@code to}: never into a story place, and never through the black hole
      * between the old world and the new one. Nobody goes back through that, and what becomes of the two of them on the
-     * other side is its own story (docs/2.0-plan.md): the hole takes them itself, in Sylar's last scene.
+     * other side is its own story (docs/2.0-plan.md): the hole takes them itself, in Sylar's last scene (or {@link #goAfter}).
      */
     public static boolean mayFollow(ResourceKey<Level> from, ResourceKey<Level> to) {
         return from.equals(to) || mayFollowInto(to) && NewWorld.is(from) == NewWorld.is(to);
@@ -147,6 +147,28 @@ public final class CompanionTravel {
             else if (c != null && c.level() != leader.level() && c.crossesWith(leader)) { rejoin(c, leader); n++; }
         }
         return n;
+    }
+
+    /**
+     * The black hole has {@code p}: whichever of the two {@code p} saved is still in the old world goes in after them, so
+     * nobody lands in the new world with Peter or Claire left behind for good. At Sylar's death it has had them both already
+     * ({@code endgame/Reckoning}); a hole the update opened in a world whose End was won long before has no such scene.
+     */
+    public static void goAfter(ServerPlayer p) {
+        MinecraftServer server = p.getServer();
+        List<CompanionEntity.Role> went = new ArrayList<>(2);
+        for (Keeper k : KEEPERS) {
+            if (!k.savers(server).contains(p.getUUID()) || !EndArrival.comes(server, k.role())
+                    || com.jayptucker.heroesevolved.endgame.Reckoning.holds(k.role())) continue;
+            CompanionEntity c = k.find(server);
+            if (c != null) c.discard();
+            letGo(k.role());
+            k.crossed(server);
+            went.add(k.role());
+            HeroesEvolved.LOGGER.info("{} goes into the black hole after {}", k.role(), p.getGameProfile().getName());
+        }
+        if (!went.isEmpty()) p.sendSystemMessage(Component.translatable("endgame.heroesevolved.hole.after." + (went.size() > 1 ? "both" : id(went.getFirst())))
+                .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
     }
 
     /** {@code c} crosses to {@code leader} at the end of this tick. */
@@ -241,8 +263,11 @@ public final class CompanionTravel {
         @Nullable BlockPos at(MinecraftServer server);
         ResourceKey<Level> homeWorld(MinecraftServer server);
         @Nullable BlockPos home(MinecraftServer server);
+        List<UUID> savers(MinecraftServer server);
         /** Not found after being held: back at home as after a death. */
         void lost(MinecraftServer server);
+        /** Into the black hole, and out of this world. */
+        void crossed(MinecraftServer server);
     }
 
     private static final List<Keeper> KEEPERS = List.of(
@@ -256,7 +281,9 @@ public final class CompanionTravel {
                 public @Nullable BlockPos at(MinecraftServer s) { return PeterData.get(s).at(); }
                 public ResourceKey<Level> homeWorld(MinecraftServer s) { return PeterData.get(s).homeWorld(); }
                 public @Nullable BlockPos home(MinecraftServer s) { return PeterData.get(s).home(); }
+                public List<UUID> savers(MinecraftServer s) { return PeterData.get(s).savers(); }
                 public void lost(MinecraftServer s) { PeterHome.lost(s); }
+                public void crossed(MinecraftServer s) { PeterHome.crossed(s); }
             },
             new Keeper() {
                 public CompanionEntity.Role role() { return CompanionEntity.Role.CLAIRE; }
@@ -268,7 +295,9 @@ public final class CompanionTravel {
                 public @Nullable BlockPos at(MinecraftServer s) { return com.jayptucker.heroesevolved.story.claire.ClaireData.get(s).at(); }
                 public ResourceKey<Level> homeWorld(MinecraftServer s) { return com.jayptucker.heroesevolved.story.claire.ClaireData.get(s).homeWorld(); }
                 public @Nullable BlockPos home(MinecraftServer s) { return com.jayptucker.heroesevolved.story.claire.ClaireData.get(s).home(); }
+                public List<UUID> savers(MinecraftServer s) { return com.jayptucker.heroesevolved.story.claire.ClaireData.get(s).savers(); }
                 public void lost(MinecraftServer s) { com.jayptucker.heroesevolved.story.claire.ClaireHome.lost(s); }
+                public void crossed(MinecraftServer s) { com.jayptucker.heroesevolved.story.claire.ClaireHome.crossed(s); }
             });
 
     /** The companions loaded anywhere now. */

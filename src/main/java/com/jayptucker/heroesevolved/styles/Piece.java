@@ -935,6 +935,9 @@ public enum Piece {
     // were, scale the ticks until it takes them over 10, seed the power's colour (0xRRGGBB), plus EVERY_GIFT for an
     // empath's: every gift's colour at once. Long enough for the longest pull (64 scale) and the rip after it.
     END_HOLE_POWER(640 + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.TORN_RIP),
+    // The Space-Time owner's try at stopping it (endgame/HaltGeometry, from HaltGeometry.REACH; client/effects/setpiece/HaltArt):
+    // bound to them, origin the hole's heart, target the ground under them.
+    END_HALT(com.jayptucker.heroesevolved.endgame.HaltGeometry.BREAK - com.jayptucker.heroesevolved.endgame.HaltGeometry.REACH + com.jayptucker.heroesevolved.endgame.HaltGeometry.FLIES + 14),
     // Sylar seeing how it is done (time/wayback/WayBackButterfly): his brass assembles round the one who came back, its
     // hands run backwards, and every part goes home to his eye (origin their feet, target his eyes, bound to them).
     SYLAR_INSIGHT(78),
@@ -1063,7 +1066,13 @@ public enum Piece {
     // What a gifted mob does about a blow (gifted/Guards, GuardGeometry; GuardArt). All of them bound to the mob, scale its
     // power's colour (MimicColors), target the way it faces. GUARD_UP: a wall or a shield, seed how long it stands | the block it
     // stands on << 8. GUARD_HIT, GUARD_BROKEN: a blow on it, and the last one: seed which kind | that block << 8.
-    GUARD_UP(96), GUARD_HIT(14), GUARD_BROKEN(30);
+    GUARD_UP(96), GUARD_HIT(14), GUARD_BROKEN(30),
+    // The breach Claire's call breaks open (story/claire/SignalCrack, drawn by SignalArt; numbers in SignalGeometry): origin its
+    // middle, target + its normal. SIGNAL_CRACK: the stopped second cracking, re-sent every ten ticks, seed its age;
+    // SIGNAL_BREAK: it bursts, hangs and opens; SIGNAL_BREACH: standing open, re-sent every ten ticks; SIGNAL_SHUT: its glass
+    // flies home and the second ends. SIGNAL_THREAD: from whoever held that second (bound to them) to its middle, seed its age.
+    SIGNAL_CRACK(16), SIGNAL_BREAK(com.jayptucker.heroesevolved.story.claire.SignalGeometry.OPEN + 14), SIGNAL_BREACH(16),
+    SIGNAL_SHUT(com.jayptucker.heroesevolved.story.claire.SignalGeometry.GONE + 16), SIGNAL_THREAD(14);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

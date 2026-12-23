@@ -107,7 +107,9 @@ public final class StoryActorEntity extends PathfinderMob {
          * Sylar steps into the stopped second (time/wayback/WayBackWake), each the whole film long on its clock: WAKES is him
          * from the held thrust to the sword up between him and everyone; RELEASED is Peter sliding off the blade to the road.
          */
-        WAKES, RELEASED
+        WAKES, RELEASED,
+        /** After CRY_OUT, her out of his reach: CALL is Peter round to whoever can stop time, one arm up at her and the other out to them, shouting it. */
+        CALL
     }
 
     private Vec3 walkTarget;

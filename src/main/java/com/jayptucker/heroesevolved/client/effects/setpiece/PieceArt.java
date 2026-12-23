@@ -59,6 +59,7 @@ final class PieceArt {
                     END_BATTLE_REFUGE,
                     END_BATTLE_IMPACT, END_BATTLE_WAVE, END_BATTLE_BOLT, END_BATTLE_POOL -> EndBattleArt.draw(c,a,t);
             case END_CHANGE -> EndChangeArt.draw(c, a, t);
+            case SIGNAL_CRACK, SIGNAL_BREAK, SIGNAL_BREACH, SIGNAL_SHUT, SIGNAL_THREAD -> SignalArt.draw(c, a, t);
             case INHERIT_MARK, INHERIT_BLOW, INHERIT_CANCEL, INHERIT_LEAP, INHERIT_CLASH, INHERIT_BROKEN, INHERIT_CHAINS, INHERIT_FURROW, INHERIT_HELD,
                     INHERIT_HAUL, INHERIT_TEAR, INHERIT_UNDO, INHERIT_DIVE, INHERIT_BREATH, INHERIT_BURN, INHERIT_STONE, INHERIT_RETURN, INHERIT_LANDED,
                     INHERIT_CRUMBLE, INHERIT_WINGS, INHERIT_DRAGON, INHERIT_RIBS, INHERIT_GHOST, INHERIT_ENDINGS,
@@ -68,6 +69,7 @@ final class PieceArt {
             case REBORN_STIR -> StirArt.draw(c, a, t);
             case NIGHT_SEAM, FALLEN_LIGHT_TAKEN -> NightArt.draw(c, a, t);
             case GUARD_UP, GUARD_HIT, GUARD_BROKEN -> GuardArt.draw(c, a, t);
+            case END_HALT -> HaltArt.draw(c, a, t);
             case LANDFALL_BURN -> BurnArt.draw(c, a, t);
             case NOON_RING_MARK, NOON_LANE_MARK, NOON_RING, NOON_LANE, NOON_SWEEP, NOON_FLASH_MARK, NOON_FLASH, NOON_BURST_MARK, NOON_BURST,
                     NOON_WICK, NOON_CRACK, NOON_BACKFIRE, NOON_FALL, NOON_FEED, NOON_TURN -> NoonArt.draw(c, a, t);

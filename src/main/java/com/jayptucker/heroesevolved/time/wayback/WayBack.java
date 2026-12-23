@@ -75,15 +75,14 @@ public final class WayBack {
 
     /**
      * How a trip ends: taken home with the sword, cut short (the console, the owner gone), the hold lost, everyone down in
-     * Sylar's second fight, or (after Sylar is beaten, the Peter scene) Peter left as he asked, or taken home with them.
+     * Sylar's second fight, or, once Sylar is beaten, home with Peter, whatever ended it ({@link #beaten}).
      */
     public enum Ending {
         HOME("wayback.heroesevolved.home"), EARLY("wayback.heroesevolved.home_early"), LOST("wayback.heroesevolved.home_lost"),
-        DOWN("wayback.heroesevolved.home_down"), BEATEN("wayback.heroesevolved.home_beaten"),
-        PETER_LEFT("wayback.heroesevolved.home_peter_left"), PETER_TAKEN("wayback.heroesevolved.home_peter_taken");
+        DOWN("wayback.heroesevolved.home_down"), PETER_TAKEN("wayback.heroesevolved.home_peter_taken");
 
         /** Whether Sylar was beaten on this trip: nobody is told to go back and try again. */
-        boolean won() { return this == BEATEN || this == PETER_LEFT || this == PETER_TAKEN; }
+        boolean won() { return this == PETER_TAKEN; }
 
         final String line;
 
@@ -103,6 +102,8 @@ public final class WayBack {
         int arrivedAt = -1;
         /** Who the console is showing one of its scenes to (cutscene/Cutscenes): then it is no trip at all, only the city and the scene. */
         @Nullable ServerPlayer show;
+        /** Who stood there as Sylar went down, the owner first; null until he does. From then on the trip is won ({@link #beaten}). */
+        @Nullable List<UUID> won;
 
         Trip(UUID owner, boolean operator) {
             this.owner = owner;
@@ -202,7 +203,8 @@ public final class WayBack {
         boolean fighting = com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.running();
         if (fighting && !timeKey) return null;
         String key = fighting ? "wayback.heroesevolved.time_held"
-                : trip != null && trip.owner.equals(player.getUUID()) ? "wayback.heroesevolved.rest_owner" : "wayback.heroesevolved.rest";
+                : trip == null || !trip.owner.equals(player.getUUID()) ? "wayback.heroesevolved.rest"
+                : peterFirst() ? "wayback.heroesevolved.not_without_peter" : "wayback.heroesevolved.rest_owner";
         com.jayptucker.heroesevolved.ability.service.PowerFeedback.explain(player, Component.translatable(key));
         return false;
     }
@@ -259,6 +261,24 @@ public final class WayBack {
 
     private static boolean onTeam(ServerPlayer owner) {
         return owner.getServer() != null && HeroTeams.teamOf(owner.getServer(), owner.getUUID()) != null || owner.getTeam() != null;
+    }
+
+    /**
+     * Sylar is down ({@code FrozenCityFight.beaten}): from here the trip is won, however it ends. The user, December 23,
+     * 2026: "I want to make it to where we save peter regardless after the first sylar fight and take him from the past. No
+     * choice this time." So everyone who was there took him, and he comes home with them even if the holder logs out, the
+     * server stops or the trip's time runs out before they reach him (a win used to count only once Peter's scene had
+     * ended: anything before that threw it away, and Sylar had to be beaten again).
+     */
+    public static void beaten() {
+        Trip current = trip;
+        if (current != null && current.show == null && current.won == null) current.won = List.copyOf(current.travellers);
+    }
+
+    /** Whether Sylar is beaten and Peter is still to be fetched: the sword won't take anyone home without him. */
+    static boolean peterFirst() {
+        return trip != null && trip.won != null && (com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.running()
+                || WayBackButterfly.running() || WayBackTheft.running() || WayBackPeter.running());
     }
 
     // ------------------------------------------------------------------
@@ -613,8 +633,10 @@ public final class WayBack {
             HOLDS.remove(hold.getKey());
             Trip current = trip;
             if (current != null && current.stage == Stage.THERE && current.owner.equals(player.getUUID())) {
+                if (peterFirst()) player.sendSystemMessage(Component.translatable("wayback.heroesevolved.not_without_peter")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
                 // Once the hold is lost, time is already running: the dust takes them home, not the sword.
-                if (!WayBackHold.lost()) home(server, true);
+                else if (!WayBackHold.lost()) home(server, true);
             } else {
                 String refused = pullRefused(server, player);
                 if (refused != null) {
@@ -639,14 +661,10 @@ public final class WayBack {
      * Everyone in the past comes home: the Space-Time owner to where they were taken from, everyone else beside them in a
      * ring of open standing spots, or on their own spot where that can't be (another dimension, no room).
      */
-    public static void home(MinecraftServer server, boolean completed) {
-        // The vote on Peter is in: however the trip is cut short after it (the holder gone, the server stopping), it was won.
-        Ending settled = completed ? null : WayBackPeter.settled();
-        home(server, settled != null ? settled : completed ? Ending.HOME : Ending.EARLY);
-    }
+    public static void home(MinecraftServer server, boolean completed) { home(server, completed ? Ending.HOME : Ending.EARLY); }
 
-    /** As {@link #home(MinecraftServer, boolean)}, with the line for how it ended. */
-    public static void home(MinecraftServer server, Ending ending) {
+    /** As {@link #home(MinecraftServer, boolean)}, with the line for how it ended: once Sylar is beaten, always with Peter. */
+    public static void home(MinecraftServer server, Ending how) {
         Trip current = trip;
         if (current != null && current.show != null) {
             // Nobody travelled: the showing is stopped, and that puts them back.
@@ -655,6 +673,7 @@ public final class WayBack {
         }
         trip = null;
         if (current == null) return;
+        Ending ending = current.won != null ? Ending.PETER_TAKEN : how;
         ServerPlayer owner = server.getPlayerList().getPlayer(current.owner);
         TimeIntroVisit ownerHome = owner == null ? null : owner.getData(ModDataAttachments.WAY_BACK_VISIT);
         int ring = 0;
@@ -686,12 +705,13 @@ public final class WayBack {
             // Sylar left on the owner's power and took Claire: her call comes a minute from now (story/claire).
             com.jayptucker.heroesevolved.story.claire.ClaireStory.schedule(server, owner, landed);
             for (ServerPlayer member : landed) com.jayptucker.heroesevolved.journal.Objectives.complete(member, com.jayptucker.heroesevolved.journal.Objectives.WAY_BACK);
+            // Peter lands with them, beside the Space-Time owner (or the first of them, if the owner is gone).
+            com.jayptucker.heroesevolved.story.companion.PeterHome.arrive(server, owner != null ? owner : landed.isEmpty() ? null : landed.getFirst(),
+                    current.won != null ? current.won : List.copyOf(current.travellers));
         }
         if (owner != null && !ending.won())
             owner.sendSystemMessage(Component.translatable("wayback.heroesevolved.try_again").withStyle(ChatFormatting.GRAY));
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);
-        // Taken, Peter lands with them, beside the Space-Time owner; left, the scene's only memory is what he said.
-        WayBackPeter.home(server, owner, ending);
         WayBackPast.end(city);
         if (city != null && !TimeIntroService.sceneRunning() && !PrologueService.running()
                 && !WayBackVision.staging()) TimeIntroService.forceCity(city, false);
@@ -747,6 +767,9 @@ public final class WayBack {
         MinecraftServer server = player.getServer();
         if (server == null) return;
         if (TimeIntroService.isCity(player.level())) send(server, player, ticket);
+        // They were there when Sylar went down: it is theirs too, though the others came home without them.
+        if (WayBackData.get(server).won() && com.jayptucker.heroesevolved.story.companion.PeterData.get(server).savers().contains(player.getUUID()))
+            WayBackPeter.award(List.of(player));
         player.setData(ModDataAttachments.WAY_BACK_VISIT, TimeIntroVisit.empty());
         TimeIntroService.persist(player);
         PacketDistributor.sendToPlayer(player, new TimeIntroPayload(TimeIntroPayload.CANCEL));
@@ -755,7 +778,7 @@ public final class WayBack {
     /**
      * A traveller who would die in the past doesn't. In Sylar's second fight they drop to one knee until a friend lifts them
      * ({@code FrozenCityFight.knockDown}); before it (or with no fight) they are left on their feet. A killing blow on the
-     * holder loses the hold, though: time runs, and everyone goes home.
+     * holder loses the hold, though: time runs, and everyone goes home. (Not once Sylar is beaten: it can't be lost then.)
      */
     public static boolean spare(ServerPlayer player) {
         if (!travelling(player) || !TimeIntroService.isCity(player.level())) return false;
@@ -826,10 +849,20 @@ public final class WayBack {
 
     /** Ends any trip (everyone home) and any vision of one. */
     public static String cancel(MinecraftServer server) {
-        boolean any = trip != null || WayBackVision.staging();
+        boolean any = trip != null || WayBackVision.staging(), won = trip != null && trip.won != null;
         home(server, false);
         WayBackVision.cancel(server);
-        return any ? "Ended the trip; everyone in the past is home." : "No trip or vision was running.";
+        return !any ? "No trip or vision was running." : won ? "Ended the trip; everyone in the past is home, and Peter with them (Sylar was beaten)."
+                : "Ended the trip; everyone in the past is home.";
+    }
+
+    /** The console's Finish: the way back won with nobody on it, and what follows: Peter comes home, and Claire's call is due. */
+    public static String finish(MinecraftServer server) {
+        if (trip != null) return "Someone is on the way back now: beat Sylar from the console, or cancel the trip, instead.";
+        WayBackData.get(server).win();
+        com.jayptucker.heroesevolved.story.companion.PeterHome.owed(server);
+        com.jayptucker.heroesevolved.story.claire.ClaireStory.schedule(server, null, List.of());
+        return "The way back is marked won (Sylar beaten): Peter comes home, and Claire's call comes in a minute. The End opens once she is freed.";
     }
 
     /** The admin's reset: the world has never gone back, and {@code player} (if any) may see the vision again. */

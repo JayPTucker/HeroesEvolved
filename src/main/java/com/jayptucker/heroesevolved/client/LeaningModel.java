@@ -23,6 +23,9 @@ public interface LeaningModel {
 
     void heroes$lean(Lean lean);
 
+    /** Whether its arms are the slim ones. */
+    boolean heroes$slim();
+
     /** Whether this model has ever been bent: from then on, it is put back before every pose. */
     boolean heroes$bent();
 }

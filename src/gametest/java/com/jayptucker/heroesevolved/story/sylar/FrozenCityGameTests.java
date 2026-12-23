@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.capture.Downed;
 import com.jayptucker.heroesevolved.combat.BossLocks;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
+import com.jayptucker.heroesevolved.harness.OnFailure;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import com.jayptucker.heroesevolved.time.wayback.WayBack;
 import com.jayptucker.heroesevolved.time.wayback.WayBackHold;
@@ -69,6 +70,8 @@ public final class FrozenCityGameTests {
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
         }
+        MinecraftServer server = h.getLevel().getServer();
+        OnFailure.run(h, () -> cleanUp(server, p));
         return p;
     }
 
@@ -90,8 +93,11 @@ public final class FrozenCityGameTests {
     /** Home, unlisted and gone, whatever happened. */
     public static void cleanUp(MinecraftServer server, FakePlayer... players) {
         WayBack.cancel(server);
-        // A won trip schedules Claire's call (story/claire): it must not ring through later tests.
+        // A trip cut off with Sylar beaten is won all the same: Peter comes home, and Claire's call (story/claire) is on its
+        // way. Neither may last into a later test, nor may the win, which would refuse the sword.
+        com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
         com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+        com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server).reset();
         for (FakePlayer p : players) {
             if (p == null) continue;
             try { listed(p, false); } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
@@ -120,7 +126,7 @@ public final class FrozenCityGameTests {
     public static net.minecraft.gametest.framework.GameTestSequence toTheStab(GameTestHelper h, FakePlayer[] owner, FakePlayer[] friend,
                                                                              String name, int timeout) {
         MinecraftServer server = h.getLevel().getServer();
-        // A step that throws is retried until the timeout: clean up just before it, so a failure never strands the next test.
+        // A wait is retried until the timeout: clean up just before it. (A step that fails ends the test: crosser's OnFailure.)
         h.runAtTickTime(timeout - 2, () -> cleanUp(server, owner[0], friend[0]));
         return h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(WayBack.cityFree(server) && !WayBack.running(), "Waiting for the city"))

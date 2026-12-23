@@ -5,6 +5,11 @@ and closes the way back for good, and the flare no longer comes to this world: h
 takes everyone in the End ([the-living-seal.md](the-living-seal.md), [2.0-plan.md](2.0-plan.md)). Beats 8 and 9 below
 are as they were built for 1.6.
 
+**Peter is always saved (the user, December 23, 2026: "I want to make it to where we save peter regardless after the
+first sylar fight and take him from the past. No choice this time. Just so that way our storyline can go smoother").** The
+vote on him, his last words and everything that follows leaving him in the street are gone, wherever this page still
+describes them; the trip is won, and he comes home, from the moment Sylar goes down ([peter.md](peter.md)).
+
 **Status: built to its last event (December 18, 2026); Sylar's theft of Claire built December 19, 2026. The whole story is settled and built to the solar flare ("The
 story to the flare", just below). Build steps 1 to 5, Peter, Claire and the flare are built; steps 6 to 8 are dropped;
 what is still open is at the end of this chapter's build order.** **Decided** means the user chose it. **Decided in detail** was
@@ -26,8 +31,8 @@ shown, and is marked *settled*.
 | 1 | **The Last Day**, the bunker, the first Eclipse (always Space-Time) | a new player | everything |
 | 2 | **The duel** on open ground ([sylar.md](sylar.md)): Hiro's sword is its prize ([relics.md](relics.md)) | Sylar's chapter | the sword |
 | 3 | **The way back:** the Space-Time owner holds the sword and Freezes; the frozen city, Sylar's second fight | the sword in a Space-Time owner's hand | beat 4 |
-| 4 | **The butterfly effect.** At one hit left, the Space-Time owner's own later self folds in shouting "NO!" to stop what comes next, and fades out of a time that no longer leads to them. Their coming is what shows Sylar that the power he already has can travel; he laughs and folds away (December 21, 2026: "The butterfly effect", below). **Then he takes Claire** out of the hall in front of everyone (December 19, 2026: "The theft", below), and Peter's scene and vote follow (built) | Sylar at one hit | Peter (left or taken); Sylar now knows how to travel, and has Claire |
-| 5 | **Claire's broken call.** About a minute after the party lands home, a distress call breaks in on every radio: static, cut words, Claire saying a man took her somewhere made of bones. As it ends the air tears open beside the Space-Time owner: a Wither breach, opened by her signal | beat 4 (`WayBackData.won`) | the breach; the Journal's lead |
+| 4 | **The butterfly effect.** At one hit left, the Space-Time owner's own later self folds in shouting "NO!" to stop what comes next, and fades out of a time that no longer leads to them. Their coming is what shows Sylar that the power he already has can travel; he laughs and folds away (December 21, 2026: "The butterfly effect", below). **Then he takes Claire** out of the hall in front of everyone (December 19, 2026: "The theft", below), and Peter's scene follows: he always comes home with everyone (built) | Sylar at one hit | Peter; Sylar now knows how to travel, and has Claire |
+| 5 | **Claire's broken call.** About a minute after the party lands home, a distress call breaks in on every radio: static, cut words, Claire saying a man took her somewhere made of bones. The cut Sylar took her through never closed, because the second it went through was held still; as she says so its near end shows itself as a crack in the air, a short walk from the Space-Time owner, and as the call ends her radio, jammed into her end, breaks it open: a Wither breach (December 23, 2026) | beat 4 (`WayBackData.won`) | the breach; the Journal's lead |
 | 6 | **The Wither with Claire.** She hangs in a brass and bone cage over its dais, in the clothes she wore on the Last Day (she is the girl from the hall), and it drinks her life to heal. She can't be freed until it dies. Everyone fights it again, veterans too | beat 5 | beat 7 |
 | 7 | **Claire freed.** After its death she lands on the dais; her talk in the dialogue box: what Sylar told her (the Dragon he has fed the Eclipse's light, "his savings") and how to open the End. The Journal gains the steps. She comes home with you | the Wither dead with her in it | the End |
 | 8 | **The End:** the portal's four offerings, the Dragon, Sylar carrying its energy | beat 7 (`ClaireData.freed`) | beat 9 |
@@ -176,8 +181,12 @@ What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
   back, so a veteran isn't sent to the Asylum by lives spent before the trip changed things.
 - **The difficulty doesn't stack.** `BossRematch`'s bonus for past wins is capped at one win in Claire's fight, so five
   old wins plus her drain can't make it unwinnable.
-- **Getting in.** Her signal opens the breach itself, beside the Space-Time owner (or whoever of the party is online),
-  so no skulls are needed. If a Wither fight is already open, her call opens nothing new: she is in that fight.
+- **Getting in.** Her signal opens the breach itself, near the Space-Time owner (or whoever of the party is online),
+  so no skulls are needed. Since December 23, 2026 it opens 16 to 28 blocks off in a random place they can walk to, looks like
+  what it is (a stopped second, broken like glass) and has a reason (the user: "open a bit further from the players in a
+  random location, but make the portal look cooler overall and we need a better reasoning for how the portal opens"): Sylar's
+  cut went through a second the owner was holding still, so it never closed, and her radio breaks it. Claude picked the reason
+  and the user agreed to it the same day ([claire.md](claire.md), "Her call"). If a Wither fight is already open, her call opens nothing new: she is in that fight.
 - **One flare a world.** A re-fight of the End (a Worldline Sigil) never starts another.
 - **What the countdown looks like:** shader packs draw over the sky, so the sun alone can't carry the warning. A large
   HUD countdown under the top of the screen (days, hours and minutes of the world's clock), chat beats as it passes
@@ -353,7 +362,7 @@ the same day ([solar-flare.md](solar-flare.md)).
 2. **Sylar's escape** (built; rebuilt December 21, 2026 as `time/wayback/WayBackButterfly`, "The butterfly effect"); then
    the theft and Peter's scene.
 3. **Claire's call** (built): `story/claire/ClaireStory` and `ClaireData`. A minute after a won trip, the broken call
-   in chat and on every radio, the breach beside the owner (`WitherArena.openForSignal`), the bunker receiver's
+   in chat and on every radio, the breach near the owner (`SignalCrack`, `WitherArena.openForSignal`), the bunker receiver's
    recording, the Journal's leads and objectives, admin controls (call, cage, free, bring here, home, reset), tests.
 4. **Claire caged** (built): `wither/ClaireCage` and `ClaireSpool` (not in `story/claire`: they need the Wither's
    package-private parts), `RiftWitherEntity.CLAIRE`. The cage, her skin (`claire_bennet.png` since the theft, actor
@@ -388,12 +397,12 @@ the same day ([solar-flare.md](solar-flare.md)).
    `intro/PerilRelease.gentle`), and each companion weighing a third of a fighter in the party scaling of the Wither,
    the Living Seal, Inheritance Sylar, Sylar's duel and renegades (`combat/BossScaling.COMPANION`).
 
-10. **The way back's outcomes** (built, December 19, 2026; old step 12): an advancement for each choice
-    (`advancement/time/peter_taken`, `peter_left`, awarded in `WayBackPeter`); a world that took Peter remembers the
+10. **The way back's outcomes** (built, December 19, 2026; old step 12): an advancement
+    (`advancement/time/peter_taken`, awarded in `WayBackPeter`); a world that took Peter remembers the
     Last Day so (`LastDayFinale.Finale.takers`, `TAKEN`, `GONE`: Sylar folds away and the ones who took him stand round
     Peter at the moment the way back holds, then all are gone; drawn in `LastDayCinematic.takers`); Claire's note
-    (`BunkerLogs.claireNote(taken)`) and her log (`ClaireJournals.TAKEN`, Days 590 and 3892); Sylar's line for either
-    choice at the Inheritance; the console's Remember taken / left (`PeterHome.remember`); tests
+    (`BunkerLogs.claireNote(taken)`) and her log (`ClaireJournals.TAKEN`, Days 590 and 3892); Sylar's line
+    at the Inheritance; the console's Remember taken (`PeterHome.remember`); tests
     (`WayBackOutcomeGameTests`); the prologue preview's `-Ptaken`. One question for all of it: `PeterData.taken`.
 
 Still the user's: the music for Claire's call, the theft's film, Claire's freeing, his last words, the drift in
@@ -405,7 +414,7 @@ space and the flare (marked `MUSIC HOOK` in `ClaireStory`, `TheftFilm`, `ClaireC
 
 **Built** (`time/wayback/WayBackPeter`, `story/companion/`; the player's page is [peter.md](peter.md)). Sylar kneels
 and folds away, the hold goes calm, the thread leads to Peter, the holder's touch starts his talk with the loophole,
-everyone votes in the box, and a taken Peter comes home, talks like a townsperson, follows, waits, goes home, takes a
+he takes their hand and comes home (a vote decided it until December 23, 2026), and he talks like a townsperson, follows, waits, goes home, takes a
 bed and fights beside his leader. Guarding his bed, sleeping, crossing portals and his bed as a spawn point were built on
 December 18, 2026 ("Peter and Claire as companions" below), and Claire's lead with the Journal. The scope as it was
 decided, kept for reference:
@@ -426,7 +435,7 @@ decided, kept for reference:
      nothing downstream ever notices."**
   3. *"...A loophole. You came all this way for a loophole."*
   4. *"I still think you should leave me. But it's your call. It was always going to be."*
-- **The vote:** everyone in the party gets **Let Peter die** (do as he asked) and **Take Peter with you** (the
+- **The vote** (dropped, December 23, 2026: he is always saved): everyone in the party gets **Let Peter die** (do as he asked) and **Take Peter with you** (the
   loophole). Twenty seconds; most votes win; a tie goes to the Space-Time owner. Left, he gives his last words about
   Claire ("Peter's lines" below), the holder lets go and everyone goes home ahead of the dust. Taken, everyone goes
   home together with him.
@@ -443,7 +452,7 @@ decided, kept for reference:
   again rather than dying. His home and bed, guarding it, fighting beside you and crossing portals (steps 10, 15 and
   16 below) can come in this build or after it; the talk and following can't wait.
 - **Settled for this build (the user, December 13, 2026):**
-  - **The vote is in the dialogue box:** when the talk ends, every player's box shows **Let Peter die** and **Take
+  - **The vote is in the dialogue box** (dropped, December 23, 2026): when the talk ends, every player's box shows **Let Peter die** and **Take
     Peter with you**, with the twenty-second countdown and the tally. Nothing goes to chat.
   - **A simple home:** **Follow me / Wait here / Go home**. Until someone shows him a bed, home is where he landed.
     Once they do, the bed is home. Beaten or left alone, he goes back there. Guarding it, sleeping at night and
@@ -525,7 +534,7 @@ at one hit left Sylar escapes instead ("The story to the flare").
   as they are, right-clicks him to bring him into the stopped time.
 - **Peter asks who they are,** and once he knows, tells them not to save him: it would erase everything, a butterfly
   effect.
-- **Everyone votes on Peter too:** listen to him and leave him (**Let Peter die**), or **Take Peter with you**.
+- **Everyone votes on Peter too** (dropped, December 23, 2026: he is always taken home): listen to him and leave him (**Let Peter die**), or **Take Peter with you**.
 - **Take him, and everyone goes back to the present together,** where he is patched up, bandages wrapped round his
   chest. He asks for a player's bed: it becomes his home and his spawn point, and he guards it, keeping a home much as
   villagers do.
@@ -902,9 +911,9 @@ In the dialogue box with his portrait, each line moving on by itself or clicked 
   everything after this would change, a butterfly effect. The lines are our own.
 - **This scene is the same after either Sylar choice.** After the kill loop the Space-Time owner arrives spent and on
   one knee; after sparing him they arrive barely standing.
-- **The vote,** as with Sylar: everyone gets **Let Peter die** (listen to him, and leave him) and **Take Peter with
+- **The vote** (dropped, December 23, 2026: nobody leaves him), as with Sylar: everyone gets **Let Peter die** (listen to him, and leave him) and **Take Peter with
   you**. Twenty seconds; most votes win; a tie goes to the Space-Time owner.
-- **Let him die:** first his last words, in the dialogue box: Claire, and the drawing (lines below). Then the holder
+- **Let him die** (dropped with the vote): first his last words, in the dialogue box: Claire, and the drawing (lines below). Then the holder
   lets go, time runs, the dust takes the street, and everyone is pulled home just ahead of it.
 - **Take him:** the holder keeps hold of him, and everyone goes home together, landing side by side round the
   Space-Time owner, with Peter. He goes down as they land; after a short fade he is on his feet again, pale and patched
@@ -938,7 +947,7 @@ In the dialogue box with his portrait, each line moving on by itself or clicked 
 In the dialogue box with his portrait (worn on the street, bandaged at home). What he drew is the Ossuary, the Wither's
 room, with Claire caged in it ("Claire in the Wither's cage" below). He has never seen it and doesn't know its name.
 
-**His last words, if he is left:**
+**His last words, if he is left** (dropped, December 23, 2026; at home he still tells you about the drawing):
 
 1. *"Okay. Okay. That's the right call."*
 2. *"Listen. Claire is going to need someone. Not tonight. Later."*
@@ -1099,7 +1108,7 @@ asks for is configurable), so she says "strong", not a level.
 | **How did you end up there?** | *"I was writing the day's number on my wall. Then there was a man in a good coat standing in my room, smiling, and then there were bones."* |
 | **Peter** (before the trip) | *"Peter died a hundred years ago, holding the sky up. Or that's what I told myself on the bad days."* |
 | **Peter** (if he was taken) | *"He drew me. Of course he did. He always found a way to be where I needed him."* |
-| **Peter** (if he was left) | *"He knew. A hundred years ago he knew where I'd be, and he spent his last minute telling you."* |
+| **Peter** (if he was left; dropped, December 23, 2026) | *"He knew. A hundred years ago he knew where I'd be, and he spent his last minute telling you."* |
 | **What did Sylar tell you?** | *"He came to look at me, the way you check on a pot. He liked to talk."* Then: *"There's something out past the edge of the world. A dragon. Every time the sun goes dark, he pours the light into it. Years of it. He calls it his savings."* |
 | **Can we go back again?** (before the trip) | *"Sylar said someone would hand him the way back one day. He said it like he was thanking them already."* |
 | **Can we go back again?** (after the trip) | *"Not with that sword. Not anymore. You used up whatever it had left holding that night still."* Then: *"The only way anyone gets that back is the dragon. Kill it, and everything he poured in comes loose."* |
@@ -1361,7 +1370,7 @@ answers", 3.)
    and crash refunding the holder, the hold pressed while he is near on the avenue, the console's controls and the
    Guide's page (cut on December 19, 2026: the book holds only Isaac's paintings now). At one hit left he kneels and everyone goes home until step 6.
 **Peter (steps 9 and 10, cut down to "Peter" at the top) is built (December 13, 2026): the scene after Sylar kneels,
-the vote, and Peter at home following, waiting, going home and taking a bed. Guarding, sleeping and portals were built
+the vote (gone since December 23, 2026: he is always saved), and Peter at home following, waiting, going home and taking a bed. Guarding, sleeping and portals were built
 December 18, 2026, for Claire too ("Peter and Claire as companions").
 Steps 6 to 8 are dropped (December 18, 2026); next is "The story to the flare", its own build order.**
 
@@ -1372,7 +1381,7 @@ Steps 6 to 8 are dropped (December 18, 2026); next is "The story to the flare", 
    into the past self, on to Peter.
 8. *Dropped.* **The cost:** half a bar for two days, shown on the bar, with its Guide line and admin control.
 9. **Peter's scene:** the thread of light to the breach after either Sylar choice, bringing him in by touch, the talk,
-   the vote, his last words about Claire if he is left, and both endings.
+   and going home with him (the vote, his last words and the ending without him are gone since December 23, 2026).
 10. **Peter in the present:** a new saved entity in his bandaged skin that follows you, claims a player's bed as home
     and spawn, guards it, sleeps, and talks (his questions, Claire's among them), with JEI, Jade, the Guide and admin
     controls.

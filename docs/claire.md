@@ -41,19 +41,35 @@ comes in over a few seconds, broken by static, one line per beat in the dialogue
 | 1 | Static, and someone breathing hard under it |
 | 2 | *Is anyone there? Is this on?* (words cut out) |
 | 3 | Her name, and that he took her right out of her dad's arms |
-| 4 | Sylar, folding the air, with the watch |
+| 4 | Sylar: everything was stopped, and he cut a way through it and pulled her in. **It never closed behind them** |
 | 5 | Dark, bone, a cage, something huge breathing under her |
-| 6 | *It's waking. Follow the signal. Please hurry* |
-| 7 | The signal screams and cuts out, and **the air beside the one who held time tears open**: a breach, breathing cold |
+| 6 | *It's waking.* The cut is still there, by the bars. She is jamming the radio into it. *Please hurry* |
+| 7 | Her radio screams in the crack and cuts out, and **the air tears open**: a breach, breathing cold |
+
+**Why it opens.** Sylar carried Claire out of the Last Day through a second that whoever has Space-Time was holding
+still. A stopped second can't finish, so the cut he made never closed. One end of it is beside her cage. The other came home
+with whoever was holding that second. She has her dad's radio with her, and when she jams it into her end, its scream breaks
+yours open.
+
+**What you see.** As she says the cut never closed, something splits like ice a short walk away, and chat says which
+way to look. A crack of light hangs in the air with a clock round it and a line of light standing over it. A thread of light
+runs to it from whoever held that second. Once a second the clock's hand steps on, and the pane of air cracks further. When the hand
+reaches twelve the pane goes white and bursts. The glass, the grit and pieces of the ground fly out, **stop dead in
+the air**, and are drawn back round a hole as her radio is pushed through its edge. Through the hole you see where she is: the
+Ossuary's ribs, a small gold light swinging in a cage, and something with three pairs of eyes breathing under it.
+When the Wither dies the second ends at last: the glass flies home, the pane is whole for a moment, and then it is only
+air.
 
 - With **Simple Radio**, the call also crackles through any radio you carry tuned in. Everyone online hears it;
   nobody needs to hold anything. The bunker's receiver plays it back the same way.
 - **Chat gives the breach's coordinates**, and the Journal keeps them (see "Journal and Guide" below).
-- **The breach** opens about six blocks from the player who held time on the way back (if they are offline, whoever
-  was in the party, then anyone online). It is the Wither's own way in: step through it to reach the Ossuary.
-  **No skulls are needed.**
+- **The breach** opens at random somewhere 16 to 28 blocks from the player who held time on the way back (if they are
+  offline, whoever was in the party, then anyone online). It is always somewhere they can walk to, on dry land under the open
+  sky if there is any, and never on top of another player. Shut in a room with no way out, they get it in the room with
+  them. Anyone standing close as it bursts is pushed back, unhurt. Step through it to reach the Ossuary: it is the
+  Wither's own way in, and **no skulls are needed.**
 - **A Wither fight already open?** If someone has already torn a breach by building a Wither, no second breach opens:
-  Claire is in that fight, and chat says so.
+  Claire is in that fight, and chat says so. No crack shows itself.
 - **Missed it?** Anyone who logs in later is told what came over the radio while they were away. The bunker's
   **receiver** (the Last Signal's radio) keeps a recording: use it to hear her call again.
 
@@ -93,7 +109,8 @@ nothing.
 | Everyone can answer | The spool, like the hearts, opens to every power |
 
 **Already beat the Wither?** Her breach is the way back in: you don't need new skulls. The Wither you meet is fresh,
-and it has her.
+and it has her. The breach stays until she is free: if it shuts without her, it stands open again where it was. (An
+admin can shut it, by cancelling the Wither; she is then reached by building one.)
 
 ## Freed
 
@@ -118,9 +135,9 @@ bed beside you can be hers.
 | Ask | What she says |
 | --- | --- |
 | How are you? | She heals. That was the problem |
-| How did you end up there? | Her dad holding her back, Peter through the hole in the air, then a man's hand on her shoulder, and bones |
+| How did you end up there? | Her dad holding her back, Peter through the hole in the air, then a man's hand on her shoulder, and bones; and how she broke your side open with her dad's radio |
 | There's a refuge with your name all over it | The girl who woke in Pod 14 and counted her days up there: that was going to be her. Her books won't stay |
-| Peter... | The last she saw was the sword going in, days ago for her; then what you did on the way back: brought home, or left |
+| Peter... | The last she saw was the sword going in, days ago for her; then that you went back and brought him home |
 | What did Sylar tell you? | **The dragon: every eclipse, he poured its light into it. His savings** |
 | Where do we go from here? | *"Forward or back?"*, with two replies of its own (below) |
 | ...Can we go back again? | Not with the sword. Only the dragon holds what he took |
@@ -150,8 +167,8 @@ hurts a player or a villager, a kill she finishes for you is yours, and she leav
 Peter, she makes a boss she fights beside you a little tougher: a third of a fighter in its party scaling, on its health
 only. If someone breaks her bed, she asks for another.
 
-**At the End she comes whatever you told her:** with Peter, through his fold, or alone if Peter was left on the street,
-saying in chat that she is doing it for him ([the-living-seal.md](the-living-seal.md), "Peter and Claire").
+**At the End she comes whatever you told her:** with Peter, through his fold ([the-living-seal.md](the-living-seal.md),
+"Peter and Claire").
 
 What is hers alone:
 

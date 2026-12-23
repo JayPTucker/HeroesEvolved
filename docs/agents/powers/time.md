@@ -60,20 +60,30 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   with a no-op `onEmpty`, so an empty bar can't give out) and keeps the holder slow. The holder's right-click
   (`WayBackPeter.touch`, also the console's Touch Peter) gathers everyone farther than `GATHER` into a half ring round
   **Peter** (not round the holder: a group talk breaks off past `Dialogue.REACH`), then opens a group talk the holder
-  leads, ending in a vote page (`Dialogue.Script.vote`). Left: `WayBackHold.release(PETER_LEFT)`, and the dust
-  sends everyone home. Taken: `WayBack.home(PETER_TAKEN)` and `PeterHome.arrive` lands a saved `CompanionEntity`
-  (`story/companion`) beside the owner. `PeterData` keeps his fate, savers, home, bed, order and leader; `PeterHome`
+  leads, ending with him taking the holder's hand: `WayBack.home(PETER_TAKEN)`, and `PeterHome.arrive` lands a saved
+  `CompanionEntity` (`story/companion`) beside the owner. There is no choice in it (the user, December 23, 2026: "I want
+  to make it to where we save peter regardless"; it ended in a vote page that could leave him until then). `PeterData` keeps his fate, savers, home, bed, order and leader; `PeterHome`
   keeps one per world (a duplicate is cancelled on join), gifts him Mimicry as a good guardian, and respawns him at
   home if he is killed. `GuardianDown` puts him down instead (`heals` counts him) and `gotUp` sends him home.
-  - **A decision in a dialogue must not wait for the last page.** The vote's branch ran `leave`/`take` only as its last
-    `then`, so the leader's Escape, a walk past `Dialogue.REACH` or a logout after the vote shut the box with the scene
-    in `DECIDED`: nothing drained, the touch was refused, and only the sword's hold got anyone out (not a win). The
-    branch now records `taken` at its first `then`, and the talk's `onEnd` carries out an undone decision (`done` keeps
-    it to once). Tests: `leavingTheBoxAfterTheVoteStillTakesPeterHome`, `walkingOffDuringHisLastWordsStillLetsHimGo`.
-    Any scripted talk whose ending changes the story needs the same `onEnd` fallback.
-    **A trip can also be cut short** (`WayBack.home(server, false)`: the holder logged out, the server stopping). After the
-    vote that is still a win: `WayBackPeter.settled` carries the choice out and says how the trip ended. It used to end as
-    early, with Peter left and Sylar to beat again. Test: `aTripCutShortDuringHisLastWordsIsStillWon`.
+  - **A story beat is won where it is won, not at the end of the scene that tells it.** The win used to be recorded only
+    when everyone went home from Peter's last page, so a holder who swung the sword, logged out, ran past the trip's
+    cap or stopped the server on the way there threw it away: Sylar to beat again, no Peter, and no call from Claire.
+    `FrozenCityFight.beaten` now calls `WayBack.beaten()`, which keeps who was there (`Trip.won`), and `WayBack.home`
+    turns any ending after it into `PETER_TAKEN`. The hold can't be lost once `calm`, and the sword says
+    `not_without_peter` (`peterFirst`). Test: `onceSylarIsBeatenPeterIsSavedHoweverTheTripEnds`.
+  - **An ending in a dialogue must not wait for the last page either.** `take` ran only as the last `then`, so the
+    leader's Escape, a walk past `Dialogue.REACH` or a logout shut the box with the scene stuck: nothing drained and the
+    touch was refused. The answer sets `Stage.TAKEN` at its first `then`, and the talk's `onEnd` finishes it (`done`
+    keeps it to once). Test: `leavingTheBoxAfterTakingHisHandStillTakesPeterHome`. Any scripted talk whose ending
+    changes the story needs the same `onEnd` fallback.
+  - **He may have nobody to land beside** (the holder alone logged out, the server is stopping). `PeterData.arriving`
+    then says `HOME`, and `PeterHome.land` puts him down beside the first of his savers who has been in the world
+    `SETTLED` ticks and is in the Overworld or the Nether (`ClaireStory.standing`). It used to be the world's spawn.
+  - **Old worlds are owed him.** A save's `LEFT` loads as `NONE`, and once per world (`checkedOld`) a way back won with
+    nobody taken calls `PeterHome.owed`: `arriving` `LATE`, beside the Space-Time owner or anyone whose Journal has
+    `WAY_BACK` done; already `crossed` if the owner is in `NewWorldData`. The console's `wayback finish` (`WayBack.finish`)
+    goes the same way, and schedules Claire's call, which it never did. Test:
+    `PeterGameTests.heLandsBesideTheFirstOfThemBackAndAnOldWorldIsOwedHim`.
   - **`PeterHome.place` records him taken before adding him** (so `joined` lets him in); if `addFreshEntity` refuses,
     `gone` marks him dead so `tick` brings him back at home, rather than a taken Peter with no body. Across worlds,
     `CompanionEntity.sendHome` records the entity that arrived (`teleportTo` makes a new one with his id), not the copy.
@@ -625,6 +635,9 @@ a block at a sprint), the client drew it standing stiff with arms down, and it t
   both), half a minute long. `PoseTape.ago(entity, back, partial)` interpolates between ticks; a gap of more than three
   ticks is a cut and returns null. `PoseTape.pose` and `orient` pose a `PlayerModel` and turn the body (crouch drop,
   swim and glide tip) as the player renderer does.
+- **The marker stands in films too, unless the film says no.** It trails its owner by fifteen seconds and only they see
+  it, so in Sylar's death it stood beside him, see-through, where they had run him through. `showMarker` asks
+  `LastCut.watching`; a new film of a Space-Time owner longer than fifteen seconds needs the same line.
 - **`TimeGhostPayload` carries `back`** (ticks ago; network 192). The marker replays the tape at `back` every frame,
   easing toward a new depth (`TimeGhosts.EASE`) so the dial's ghost slides along the path, and refuses a frame more than
   3 blocks from the server's spot; without a tape (just logged in) it glides between the server's spots. Rewind's echoes

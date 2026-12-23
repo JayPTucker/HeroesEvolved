@@ -13,7 +13,9 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.harness.OnFailure;
 import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.story.sylar.FrozenCityGameTests;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroVisit;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
@@ -88,6 +90,11 @@ public final class WayBackGameTests {
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
         }
+        MinecraftServer server = h.getLevel().getServer();
+        OnFailure.run(h, () -> {
+            WayBackVision.cancel(server);
+            FrozenCityGameTests.cleanUp(server, p);
+        });
         return p;
     }
 
@@ -365,6 +372,8 @@ public final class WayBackGameTests {
     /** Skips the moment on past the stab with the console's Next beat, so the owner holds it. */
     private static void toTheHold(MinecraftServer server) {
         while (!WayBack.next(server).startsWith("The moment is already")) { }
+        // Sylar picks his moves at random, and his Throw takes a kneeling holder off the ground: these tests are about the hold.
+        FrozenCityGameTests.quiet();
     }
 
     /**
@@ -442,7 +451,7 @@ public final class WayBackGameTests {
     public static void onceSylarIsBeatenTheSwordNeverPullsAgain(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         FakePlayer[] owner = new FakePlayer[1];
-        h.runAtTickTime(1198, () -> { WayBack.cancel(server); WayBackData.get(server).reset(); });
+        h.runAtTickTime(1198, () -> { WayBack.cancel(server); WayBackData.get(server).reset(); com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server); });
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(WayBack.cityFree(server) && !WayBack.running(), "Waiting for the city"))
                 .thenExecute(() -> {
@@ -455,7 +464,7 @@ public final class WayBackGameTests {
                 .thenExecute(() -> {
                     h.assertTrue(!WayBackData.get(server).won(), "Not won yet");
                     com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
-                    WayBack.home(server, WayBack.Ending.BEATEN);
+                    WayBack.home(server, WayBack.Ending.PETER_TAKEN);
                     h.assertTrue(WayBackData.get(server).won(), "Home with Sylar beaten: the world remembers it");
                     var claire = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
                     h.assertTrue(claire.stage() == com.jayptucker.heroesevolved.story.claire.ClaireData.Stage.CALLING
@@ -463,6 +472,7 @@ public final class WayBackGameTests {
                     h.assertTrue(com.jayptucker.heroesevolved.journal.Objectives.progress(owner[0]).done().contains(com.jayptucker.heroesevolved.journal.Objectives.WAY_BACK),
                             "The Journal marks the way back");
                     com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+                    com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
                     h.assertTrue(WayBack.status(server).contains("Sylar beaten"), "and the console says so: " + WayBack.status(server));
                 })
                 .thenWaitUntil(() -> h.assertTrue(!WayBack.running() && WayBack.cityFree(server), "Waiting to be home and the city free"))

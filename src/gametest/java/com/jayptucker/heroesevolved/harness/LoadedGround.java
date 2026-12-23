@@ -1,0 +1,44 @@
+package com.jayptucker.heroesevolved.harness;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+
+import java.util.Arrays;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
+
+/**
+ * Ground a test uses past its own arena. Only the arena's chunks are held loaded for it, and a mob put into a chunk that
+ * hasn't loaded is there but found by nothing ({@code getEntitiesOfClass} skips it). A run starts at a random spot and
+ * chunks load in real time, so a mob a dozen blocks out is found in most runs and missed in others.
+ */
+public final class LoadedGround {
+    private LoadedGround() { }
+
+    /**
+     * Loads the chunk of every one of {@code at}, and waits until they are all entity-ticking. Don't let them go when the
+     * test is over: the runner lets go of every forced chunk after each batch, and it has started the next batch before it
+     * tells a test's own listeners. Letting go of them there took the next test's ground from under it, and the run hung.
+     */
+    public static void hold(GameTestHelper h, BlockPos... at) {
+        ServerLevel level = h.getLevel();
+        for (BlockPos p : at) level.setChunkForced(p.getX() >> 4, p.getZ() >> 4, true);
+        h.assertTrue(ticking(level, at), "The ground this test uses is loaded and ticking");
+    }
+
+    /**
+     * Pumps chunk work until every one of {@code at} is entity-ticking (or 30 s pass), without moving the test's clock:
+     * under the full suite forced chunks can take seconds of wall-clock time.
+     */
+    public static boolean ticking(ServerLevel level, BlockPos... at) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
+        BooleanSupplier all = () -> Arrays.stream(at).allMatch(level::isPositionEntityTicking);
+        level.getServer().managedBlock(() -> {
+            if (all.getAsBoolean() || System.nanoTime() >= deadline) return true;
+            level.getChunkSource().pollTask();
+            return false;
+        });
+        return all.getAsBoolean();
+    }
+}

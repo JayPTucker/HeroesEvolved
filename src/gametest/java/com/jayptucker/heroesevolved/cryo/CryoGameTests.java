@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.ability.types.TimeManipulationAbility;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.electro.ElectroService;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.quake.QuakeService;
 import com.jayptucker.heroesevolved.radiation.RadiationService;
 import com.jayptucker.heroesevolved.telekinesis.TelekinesisService;
@@ -378,6 +379,8 @@ public final class CryoGameTests {
     }
     @GameTest(template = "rewind_empty", batch = "cryo.large_dome")
     public static void blizzardImmediatelyFreezesPassiveAndHostileMobsInLargeDome(GameTestHelper helper) {
+        BlockPos at = helper.absolutePos(new BlockPos(3, 95, 2));
+        LoadedGround.hold(helper, at, at.offset(18, 0, 0), at.offset(0, 0, 18), at.offset(20, 0, 0), at.offset(21, 0, 0));
         ServerPlayer player = player(helper, 95);
         Cow passive = target(helper, EntityType.COW, player.position().add(18, 0, 0));
         Creeper hostile = target(helper, EntityType.CREEPER, player.position().add(0, 0, 18));
