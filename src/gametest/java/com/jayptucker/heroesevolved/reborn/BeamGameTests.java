@@ -127,6 +127,26 @@ public final class BeamGameTests {
         h.succeed();
     }
 
+    /** In a world whose Peter never came through, nothing sends anybody to him, and nobody names him. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.alone", timeoutTicks = 1200)
+    public static void nobodyIsSentToAPeterWhoIsNotThere(GameTestHelper h) {
+        for (boolean fell : new boolean[] {false, true}) try (Told s = new Told(h, fell)) {
+            NewWorldTestHelp.land(s.left, s.town.plan.bell().offset(500, 0, 0));
+            h.assertTrue(OldPeter.here(s.server) == fell, "Whether he is in this world");
+            boolean named = false;
+            for (Beat beat = Beat.GIRDERS; beat != beat.step(1); beat = beat.step(1)) {
+                s.data.beat = beat;
+                String lead = String.valueOf(Reborn.lead(s.left)), track = String.valueOf(Reborn.track(s.left).line());
+                named |= (lead + track).contains("Peter");
+                h.assertTrue(fell || !(lead + track).contains("Pete"), beat + ": " + lead + " / " + track);
+            }
+            h.assertTrue(named == fell, "With him there they are");
+        }
+        for (String l : List.of(RadioCalls.ALONE, RadioCalls.HELP)) h.assertTrue(!l.contains("Pete"), l);
+        EndBattleGameTests.clean(h);
+        h.succeed();
+    }
+
     /** The calendar of the quiet days: his shop opens on the second morning, and the call comes on the fourth, if they are all there to hear it. */
     @GameTest(template = "rewind_empty", batch = "reborn.beam.radio", timeoutTicks = 1200)
     public static void hisCallComesOnTheFourthMorning(GameTestHelper h) {
@@ -216,12 +236,17 @@ public final class BeamGameTests {
                 peter = StoryActorEntity.spawn(level, Role.PETER_OLD, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 2))), 0, "reborn_test");
         try {
             List<List<String>> all = new ArrayList<>();
-            for (boolean ran : new boolean[] {true, false}) for (boolean more : new boolean[] {true, false}) all.add(DialogueTestSupport.lines(BarnNight.script(NewWorld.world(level.getServer()), null, peter, p, ran, more)));
+            for (boolean ran : new boolean[] {true, false}) for (boolean more : new boolean[] {true, false}) all.add(DialogueTestSupport.lines(BarnNight.script(NewWorld.world(level.getServer()), null, peter, p, ran, more, false)));
+            for (boolean ran : new boolean[] {true, false}) {
+                List<String> told = DialogueTestSupport.lines(BarnNight.script(NewWorld.world(level.getServer()), null, peter, p, ran, true, true));
+                h.assertTrue(told.stream().noneMatch(l -> l.contains("none of you had any")), "He was told that some of them had something: " + told);
+                all.add(told);
+            }
             all.add(DialogueTestSupport.lines(BarnNight.dawnScript(peter, p)));
             all.add(DialogueTestSupport.lines(TrackerScene.before(NewWorld.world(level.getServer()), guy, p)));
             all.add(DialogueTestSupport.lines(TrackerScene.afterScript(NewWorld.world(level.getServer()), guy, p)));
             all.add(RadioCalls.QUIET_DAYS);
-            all.add(List.of(RadioCalls.TEST, RadioCalls.HELP));
+            all.add(List.of(RadioCalls.TEST, RadioCalls.ALONE, RadioCalls.HELP));
             all.add(RadioCalls.STILL);
             for (List<String> said : all) {
                 h.assertTrue(said.size() >= 2, "Something is said: " + said);

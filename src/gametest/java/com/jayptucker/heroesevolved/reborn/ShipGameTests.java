@@ -248,7 +248,10 @@ public final class ShipGameTests {
         s.play(h, List.of(
                 s.wait(4),
                 () -> {
-                    h.assertTrue(RebornAdmin.start(s.server, null, 17).contains("open") && Reborn.at(s.server, Beat.ABOARD) && !Ship.shut(s.server), "Open at once");
+                    // (Where he is sitting outside already, the first press has him get up and do it.)
+                    String said = RebornAdmin.start(s.server, null, 17);
+                    if (!Reborn.at(s.server, Beat.ABOARD)) said = RebornAdmin.start(s.server, null, 17);
+                    h.assertTrue(said.contains("open") && Reborn.at(s.server, Beat.ABOARD) && !Ship.shut(s.server), "Open at once: " + said);
                     h.assertTrue(RebornAdmin.start(s.server, null, 18).contains("beaten") && Reborn.at(s.server, Beat.GLASS) && pods(s.run) == PODS, "Beaten, for the story: " + pods(s.run));
                     h.assertTrue(RebornAdmin.start(s.server, null, 18).contains("three survey men") && Reborn.at(s.server, Beat.FAR), "and the men have said it");
                     h.assertTrue(RebornAdmin.start(s.server, s.aurora, 19).contains("pass") && s.aurora.getInventory().countItem(ModItems.SURVEY_PASS.get()) == 1, "Another pass");
@@ -270,6 +273,46 @@ public final class ShipGameTests {
                 () -> { Neighbour.talk(s.aurora, him); h.assertTrue(Dialogue.of(s.aurora) != null, "He is in"); return true; },
                 () -> { s.answer("They've taken her to Noonday."); return Reborn.at(s.server, Beat.NOONDAY); },
                 () -> { s.answer(); return Dialogue.of(s.aurora) == null; }));
+    }
+
+    /** Out of the ship without her, his radio calls the first of them who can answer, once; whoever tells him that way still gets the place marked, and nobody hears about gulls. */
+    @GameTest(template = "rewind_empty", batch = "reborn.ship.radio", timeoutTicks = 2000)
+    public static void heCallsWhenTheyComeOutWithoutHer(GameTestHelper h) {
+        Aboard s = new Aboard(h, Beat.FAR);
+        StoryActorEntity him = StoryActorEntity.spawn(s.run.level, Role.GUYNORMAN, s.run.world(-30.5, 3, 13.5), 0, "reborn_test");
+        TurningData.get(s.server).met.add(s.aurora.getUUID());
+        s.after = him::discard;
+        List<String> said = new ArrayList<>();
+        s.play(h, List.of(
+                s.wait(2),
+                () -> {
+                    Vec3 out = s.aurora.position();
+                    Vec3 in = ShipGeometry.before(0, 1.3);
+                    for (ServerPlayer p : s.both()) s.to(p, s.run.world(in.x, in.y, in.z));
+                    RadioCalls.moved(s.server, s.both());
+                    h.assertTrue(Dialogue.of(s.aurora) == null && !s.data.flag(RadioCalls.MOVED), "Not while they are still aboard");
+                    for (ServerPlayer p : s.both()) s.to(p, out);
+                    RadioCalls.moved(s.server, s.both());
+                    h.assertTrue(Dialogue.of(s.aurora) != null && Dialogue.of(s.aurora) == Dialogue.of(s.sunborn) && DialogueTestSupport.speaking(Dialogue.of(s.aurora)).contains("/" + com.jayptucker.heroesevolved.story.dialogue.Speech.NO_FACE + "/"), "A voice, to both of them");
+                    return true;
+                },
+                () -> { s.answer("They've moved her."); return Reborn.at(s.server, Beat.NOONDAY); },
+                () -> { s.answer(); return Dialogue.of(s.aurora) == null; },
+                () -> { RadioCalls.moved(s.server, s.both()); h.assertTrue(Dialogue.of(s.aurora) == null, "He asks once"); Neighbour.talk(s.aurora, him); return Dialogue.of(s.aurora) != null; },
+                () -> {
+                    said.add(Dialogue.of(s.aurora).line());
+                    if (Dialogue.of(s.aurora).asking()) said.addAll(Dialogue.replies(Dialogue.of(s.aurora)));
+                    s.answer("Where is Noonday?");
+                    return Dialogue.of(s.aurora) == null;
+                },
+                () -> {
+                    h.assertTrue(said.contains("Where is Noonday?") && said.stream().anyMatch(l -> l.startsWith("I ought to come.")), "He marks it for them all the same: " + said);
+                    h.assertTrue(said.stream().noneMatch(l -> l.contains("gull") || l.contains("neighbor")), "and has nothing else on his mind: " + said);
+                    h.assertTrue(Reborn.at(s.server, Beat.NOONDAY), "The story is where it was: " + Reborn.beat(s.server));
+                    String peter = DialogueTestSupport.first(OldPeter.script(s.aurora, him));
+                    h.assertTrue(peter.startsWith("Have you found her?"), "Nor has Peter: " + peter);
+                    return true;
+                }));
     }
 
     /** Everything Tomas and the three men say fits the box; nobody names what they can't know; and only the men know of Noonday. */

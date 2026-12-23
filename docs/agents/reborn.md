@@ -75,6 +75,12 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Told again from the start:** `talk.again` says whether it still can be, and the scene's end asks `talk.abandoned()` before it counts.
 - **Peter is only old in a world whose Peter crossed** (`OldPeter.here`). Anything about him asks that first; without him the shop has a
   keeper of `town/Shops` and the tour says one line at its door and goes on.
+- **So does anything the Journal says.** `Reborn.lead` has a second line for every beat that would send them to him;
+  `BeamGameTests.nobodyIsSentToAPeterWhoIsNotThere` walks every beat in both kinds of world.
+- **A person's idle talk has to know how the story stands.** From the call until they come back without her, Guynorman and Peter have a menu of their own
+  (`Neighbour.missing`, `OldPeter.gone`): the first version offered to talk about gulls while his daughter was gone. A new beat asks both what they'd say in it.
+- **Whoever a scene has still answers when they're clicked,** with one short line (`Neighbour.waiting`). Silence reads as broken.
+- **Somebody can come to the shop with a power awake already** (danger or a dawn wakes them). `PeterScene.SOME` remembers that they said so, and the barn answers it.
 - **Nobody speaks of powers in front of Lily or her father.** `RebornSceneGameTests` reads every line and where she is as it is said.
 
 ## How a filmed scene is built
@@ -88,7 +94,8 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Broken off before the point of no return, nothing has happened** and it is told again (`broken`); after it, `finish` does all that
   was left at once. Skipped by everyone, or switched off in the console, is the same `finish`.
 - **The console shows it harmlessly** (`Cutscene`, a `Rehearsal` in `Showing`): one player plays every part, and the wall is only gone on their screen
-  (`LabWall.show`).
+  (`LabWall.show`). **Whoever is being shown something isn't there** for anything that moves the story on by where people stand: ask `Cutscenes.showing(p)`,
+  as `Gathering.near` and `DeepHall` do. A showing of the hall once began the real one.
 - **Anyone with no part of their own** stands where `watcher(i)` says. `BeamGameTests` checks that nobody stands in anybody, or in its way.
 
 ## The ship

@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
+import com.jayptucker.heroesevolved.cutscene.Cutscenes;
 import com.jayptucker.heroesevolved.worldwalking.Bearer;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
@@ -104,7 +105,8 @@ public final class Gathering {
     private static void clear() { ASKED.clear(); COMING.clear(); NEAR.clear(); LATER.clear(); ready = lacking = -1; scene = ""; }
 
     static boolean near(ServerPlayer p, ServerLevel world, Vec3 at, double reach) {
-        return p.isAlive() && !p.isSpectator() && p.level() == world && Math.abs(p.getY() - at.y) < 5 && p.position().distanceToSqr(at) <= reach * reach;
+        // (Somebody an admin is showing a scene to is only there for that.)
+        return p.isAlive() && !p.isSpectator() && p.level() == world && !Cutscenes.showing(p) && Math.abs(p.getY() - at.y) < 5 && p.position().distanceToSqr(at) <= reach * reach;
     }
 
     /** Everyone within {@code reach} who is in the new world, whether or not the story waits for them: they see the scene too. */

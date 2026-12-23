@@ -97,7 +97,25 @@ public final class ShipStage {
     public static void mark(ServerPlayer p, int i) { Vec3 m = ShipGeometry.mark(i); put(p, m.x, m.y, m.z, -90); }
     public static int film() { return ColdRoom.playing() ? 1 : 0; }
     public static NavigatorEntity her() { return FreighterPreview.keeper(run()); }
-    public static void trueBlue(ServerPlayer aurora, ServerPlayer sunborn) { her().trueBlue(aurora, sunborn); PreviewQuiet.check("SHIP_BLUE", her().coilsLit() == 0, "True Blue bursts her coils"); }
+    /** The two of them take hands in front of her, for real: it gathers, goes blue and burns its way down the hold. */
+    public static void trueBlue(ServerPlayer aurora, ServerPlayer sunborn) {
+        Vec3 m = ShipGeometry.mark(0);
+        put(aurora, m.x + 1.5, m.y, 10.7, -90);
+        put(sunborn, m.x + 1.5, m.y, 12.3, -90);
+        aim(aurora);
+        var pair = com.jayptucker.heroesevolved.combo.TrueBlue.match(aurora, sunborn);
+        PreviewQuiet.check("SHIP_BLUE_PAIR", pair != null, "The ship teaches the two of them True Blue");
+        if (pair != null) com.jayptucker.heroesevolved.combo.TrueBlue.start(pair);
+    }
+    public static void aim(ServerPlayer aurora) {
+        if (her() == null) return;
+        Vec3 to = her().position().add(0, 1.4, 0).subtract(aurora.getEyePosition());
+        float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
+        Vec3 at = aurora.position();
+        aurora.teleportTo(aurora.serverLevel(), at.x, at.y, at.z, yaw, pitch);
+        aurora.setYHeadRot(yaw);
+    }
+    public static void burst() { PreviewQuiet.check("SHIP_BLUE", her() != null && her().coilsLit() == 0, "True Blue bursts her coils"); }
     public static void beat(ServerPlayer p) { her().hurt(p.damageSources().genericKill(), 1); }
     public static boolean glass(ServerPlayer p) { return Reborn.at(p.server, Beat.GLASS); }
 

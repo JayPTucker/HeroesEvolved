@@ -64,12 +64,12 @@ public final class RebornData extends SavedData {
         return true;
     }
 
-    /** As if the chapter hadn't begun: nobody met, nothing done. Who has been paid for what stays, or starting over would pay twice. */
+    /** As if the chapter hadn't begun: nobody met, nothing done. Who has been paid for what stays, or starting over would pay twice; and so does what an admin has switched. */
     void restart() {
         beat = Beat.TOWN;
         closed = false;
         cast.clear();
-        flags.clear();
+        flags.retainAll(Set.of(Team.ANYONE));
         stop = 0;
         fell = -1;
         answers.clear();

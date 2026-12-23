@@ -135,7 +135,7 @@ public final class DeepHall {
         if (site == null) return;
         // The tracker leads here whether or not anybody told Guynorman first.
         double near = 1e6;
-        for (UUID id : Reborn.cast(server).keySet()) { ServerPlayer p = Bearer.online(server, id); if (p != null && p.level() == world) near = Math.min(near, NoonTower.off(site, p.position())); }
+        for (UUID id : Reborn.cast(server).keySet()) { ServerPlayer p = Bearer.online(server, id); if (p != null && p.level() == world && !Cutscenes.showing(p)) near = Math.min(near, NoonTower.off(site, p.position())); }
         if (near < KEEP) Reborn.go(server, Beat.NOONDAY);
         if (near < 1) Reborn.go(server, Beat.HALL);
         if (Reborn.at(server, Beat.HALL)) gather(world, site);
@@ -144,7 +144,7 @@ public final class DeepHall {
     private static void gather(ServerLevel world, Site site) {
         Vec3 middle = TowerGeometry.at(site, HALL);
         // (Folded in, dropped in, let in: however the first of them got there, the way is open for the rest.)
-        boolean in = world.players().stream().anyMatch(p -> p.isAlive() && !p.isSpectator() && within(NoonTower.in(site, p.position())));
+        boolean in = world.players().stream().anyMatch(p -> p.isAlive() && !p.isSpectator() && !Cutscenes.showing(p) && within(NoonTower.in(site, p.position())));
         if (in && NoonTower.shut(world.getServer())) open(world, site);
         List<BlockPos> spots = new ArrayList<>();
         for (int i = 0; i < 8; i++) spots.add(BlockPos.containing(TowerGeometry.at(site, hallMark(i))));

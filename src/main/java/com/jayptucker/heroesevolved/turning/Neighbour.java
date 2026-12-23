@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.turning;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
+import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
 import com.jayptucker.heroesevolved.flare.FlareNews;
 import com.jayptucker.heroesevolved.flare.FlareNews.Stage;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
@@ -12,6 +13,7 @@ import com.jayptucker.heroesevolved.reborn.Beat;
 import com.jayptucker.heroesevolved.reborn.KitchenTable;
 import com.jayptucker.heroesevolved.reborn.Radios;
 import com.jayptucker.heroesevolved.reborn.Reborn;
+import com.jayptucker.heroesevolved.reborn.RebornData;
 import com.jayptucker.heroesevolved.reborn.TrackerItem;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
@@ -75,6 +77,8 @@ public final class Neighbour {
 
     private static @Nullable StoryActorEntity guy;
     private static boolean lent;
+    /** The flag of {@link RebornData}: he has marked Noonday on the back of her school report for them. */
+    public static final String MARKED = "guy:marked";
     private static int late;
     private static final Set<java.util.UUID> CALLED = new HashSet<>();
     private static final List<Dialogue.Talk> TALKING = new ArrayList<>();
@@ -195,7 +199,7 @@ public final class Neighbour {
             CALLED.add(p.getUUID());
             guy.pose(Pose.WAVE);
             guy.face(p.position());
-            Shouts.talk(world, guy, "Hey! Over here, neighbor!", 80);
+            Shouts.talk(world, guy, missing(world.getServer()) ? "Have you seen a girl? Yellow scarf? Yellow boots?" : "Hey! Over here, neighbor!", 80);
             world.playSound(null, guy.blockPosition(), net.minecraft.sounds.SoundEvents.VILLAGER_YES, net.minecraft.sounds.SoundSource.NEUTRAL, .8F, .8F);
         }
     }
@@ -221,6 +225,8 @@ public final class Neighbour {
         BlockPos at = dome.cell(10, 1, 10);
         if (Aftermath.away(level.getServer()) && at.closerThan(here.bell(), here.reach() + 24))
             return "Guynorman, at the observatory. Only he isn't in. He went out after his girl with a lamp and no coat, and he hasn't come back.";
+        if (missing(level.getServer()) && at.closerThan(here.bell(), here.reach() + 24))
+            return "Guynorman, at the observatory. The white dome. Go gently, will you? His girl's not come home.";
         if (at.closerThan(here.bell(), here.reach() + 24))
             return "Guynorman, at the observatory. The white dome. He'll be delighted. You won't get away inside the hour.";
         String way = Wanderer.compassFrom(here.bell(), at) + " of here, about " + Math.round(Math.sqrt(at.distSqr(here.bell())) / 50) * 50 + " blocks";
@@ -241,13 +247,26 @@ public final class Neighbour {
     }
 
     public static void talk(ServerPlayer p, StoryActorEntity who) {
-        if (Dialogue.of(p) != null || lent) return;
+        if (Dialogue.of(p) != null) return;
+        if (lent) { waiting(p, who); return; }
         if (Dialogue.with(who) != null) { p.displayClientMessage(Component.literal(who.displayName() + " is talking to someone else."), true); return; }
         who.pose(Pose.IDLE);
         who.face(p.position());
         Dialogue.Script s = new Dialogue.Script();
         new Chat(p).open(s);
         TALKING.add(Dialogue.start(p, who, who.speakerName(), who.voice(), s, () -> { if (who.isAlive()) who.pose(Pose.IDLE); }));
+    }
+
+    /** Whether Lily is gone and nobody has told him the rest of it: he can think of nothing else. */
+    static boolean missing(MinecraftServer server) { return Reborn.from(server, Beat.CALL) && Reborn.beat(server).before(Beat.AFTER); }
+
+    /** A scene has him, and he is only waiting for the rest of them: what he says to whoever asks. */
+    private static void waiting(ServerPlayer p, StoryActorEntity who) {
+        if (Dialogue.with(who) != null || CutsceneGuard.watching(p)) return;
+        List<String> away = Reborn.missing(p.server);
+        String names = Reborn.names(away);
+        Shouts.talk(p.serverLevel(), who, missing(p.server) ? away.isEmpty() ? "Sit down. Please. All of you. I can only say this once." : "Where's " + names + "? I need all of you. Please."
+                : away.isEmpty() ? "Sit, sit! I'll start when you're all sat down. I've counted the chairs." : "Where's " + names + "? There's a chair. I've counted the chairs.", 90);
     }
 
     /** What he says over a radio or a loudspeaker, while the players are busy: words in the chat, like any background line. */
@@ -306,6 +325,16 @@ public final class Neighbour {
             boolean first = data.met.add(p.getUUID());
             if (first) data.setDirty();
             Stage stage = FlareNews.stage(server);
+            if (missing(server) && stage != Stage.HIT) {
+                if (first) s.say("I don't know you. Have you come about Lily? Yellow scarf. Yellow boots. She's up to here on me. ...No. No, you're new.");
+                menu(s, first ? "I'm Guynorman. I'm sorry. I'd be better company another day. What is it?" : switch (Reborn.beat(server)) {
+                    case CALL -> "You came. Come through, come through to the table. Are the others with you?";
+                    case FAR -> "Is she with you? ...Where is she? You've seen her. I can see you've seen her.";
+                    case NOONDAY, HALL, RUN -> "I thought you were her. On the step. ...Never mind. What do you need?";
+                    default -> "Is she with you? ...No. No, it's all right. What do you need?";
+                });
+                return;
+            }
             if (stage == Stage.HIT) s.say(first ? "In! In, in, shut the door! Who are you? Never mind, get away from the window!" : "Get in, shut the door! You walked here in that?");
             else if (first) { stranger(s); return; }
             if (!data.plan && FlareWatch.revealed(server) && FlareWatch.knows(server, p.getUUID())) { menu(s, "You're back! You've gone a bad colour. What did you find?"); return; }
@@ -335,6 +364,7 @@ public final class Neighbour {
 
         void menu(Dialogue.Script s, String prompt) {
             Stage stage = FlareNews.stage(server);
+            boolean missing = missing(server) && stage != Stage.HIT;
             List<Dialogue.Option> options = new ArrayList<>();
             // Volume Two, Chapter One: everyone who fell is in the town, and he hasn't had a look at them yet (reborn/KitchenTable).
             if (KitchenTable.ready(server) && Reborn.waitsFor(server, p.getUUID())) options.add(Dialogue.option(Reborn.cast(server).size() == 1 ? "[Sit down at his table]" : "We're all here.", then ->
@@ -346,8 +376,10 @@ public final class Neighbour {
             }));
             // Out of the ship without her: he is told where they have taken her (reborn/ColdRoom).
             if (Reborn.at(server, Beat.FAR) && Reborn.waitsFor(server, p.getUUID())) options.add(0, Dialogue.option("They've taken her to Noonday.", this::taken));
+            // Told over the radio (reborn/RadioCalls): he has it marked for them all the same.
+            if (Reborn.from(server, Beat.NOONDAY) && missing && Reborn.waitsFor(server, p.getUUID()) && !RebornData.get(server).flag(MARKED)) options.add(0, Dialogue.option("Where is Noonday?", this::far));
             if (Radios.lost(p)) options.add(Dialogue.option("I've lost the radio.", then -> {
-                then.say("Everybody does. I lose mine and it's screwed to the wall. Here. It's on my channel already.", () -> Radios.give(p));
+                then.say(missing ? "Here. Have this one. Keep it on. Please keep it on." : "Everybody does. I lose mine and it's screwed to the wall. Here. It's on my channel already.", () -> Radios.give(p));
                 menu(then, "What else?");
             }));
             boolean knows = FlareWatch.knows(server, p.getUUID());
@@ -362,6 +394,7 @@ public final class Neighbour {
                 });
                 if (all) options.add(Dialogue.option("What do we do at Noonday?", this::noonday));
             }
+            if (missing) { worried(s, prompt, options); return; }
             if (!data.shown.contains(p.getUUID()) && photograph(p)) options.add(Dialogue.option("[Show him the photograph]", this::picture));
             topic(options, stage == Stage.TURNED ? "How's the sky?" : "What's wrong with the sky?", then -> sky(then, stage));
             var own = PlayerAbilityService.getData(p).assignedPower().filter(e -> e.getValue().isUnlocked());
@@ -402,6 +435,20 @@ public final class Neighbour {
             s.ask(prompt, null, options.toArray(Dialogue.Option[]::new));
         }
 
+        /** The same, while Lily is gone: what they need for it, and nothing about gulls. */
+        private void worried(Dialogue.Script s, String prompt, List<Dialogue.Option> options) {
+            topic(options, "Where would she go?", then -> {
+                then.say("The mill. The water tower. The quarry, when she thinks I don't know about the quarry. I've been to all of them twice. I've been to the mill three times.");
+                then.say("I keep thinking I've only just missed her.");
+            });
+            topic(options, "What was she looking for?", then -> {
+                then.say("I don't know! She had that notebook out for weeks, and I thought, good, she's got a hobby. I said \"that's nice, love\", and I went on about my gulls.");
+                then.say("I never asked. I'd have asked anybody else.");
+            });
+            options.add(Dialogue.option(asked.isEmpty() ? "We're going now." : "We'll bring her home.", then -> then.say("Door's open. I'm leaving it open.")));
+            s.ask(prompt, null, options.toArray(Dialogue.Option[]::new));
+        }
+
         /** Somebody has to say it to him. */
         private void taken(Dialogue.Script s) {
             s.say("Taken? But you... you found the ship. You were going to... Did you see her?");
@@ -415,7 +462,7 @@ public final class Neighbour {
             if (site != null) {
                 BlockPos at = Turning.middle(site);
                 s.say("It's " + Wanderer.compassFrom(p.blockPosition(), at) + " of here, about " + Math.round(Math.sqrt(at.distSqr(p.blockPosition())) / 10) * 10 + " blocks. I've put a cross on it. That's the back of her school report. She got a star.");
-                s.then(() -> { ItemStack map = map(level, at, "item.heroesevolved.noonday_map"); if (!p.getInventory().add(map)) p.drop(map, false); });
+                s.then(() -> { RebornData.get(server).flag(MARKED, true); ItemStack map = map(level, at, "item.heroesevolved.noonday_map"); if (!p.getInventory().add(map)) p.drop(map, false); });
             }
             s.ask("I ought to come. I ought to be the one. Only if she walks in at that door, and there's nobody here...", null,
                     Dialogue.option("Stay. We'll bring her home.", then -> goes(then, "Yes. Yes, you will. I'll put the big pan on.")),
@@ -427,7 +474,7 @@ public final class Neighbour {
         }
 
         private void topic(List<Dialogue.Option> options, String question, Consumer<Dialogue.Script> answer) {
-            if (!asked.contains(question)) options.add(Dialogue.option(question, then -> { asked.add(question); answer.accept(then); menu(then, "What else? Ask me anything. Ask me about gulls."); }));
+            if (!asked.contains(question)) options.add(Dialogue.option(question, then -> { asked.add(question); answer.accept(then); menu(then, missing(server) ? "What else? Anything. Take anything." : "What else? Ask me anything. Ask me about gulls."); }));
         }
 
         private String town() { return data.town == null ? "Why, home" : VillageMemory.of(level, data.town).name(); }
@@ -493,6 +540,7 @@ public final class Neighbour {
         private void readings(Dialogue.Script s) {
             data.plan = true;
             data.setDirty();
+            if (missing(server)) s.say("Is it about her? ...No. No, give it here. If I stop I'll only look at the door.");
             s.say("Give it here. Sit. Not there, that's the cat's.");
             s.say("...Oh. They knew. They knew the day it started. And here, look, somebody's asked can they tell people. And somebody's written No. Not even a reason. Just No, in pen.");
             s.say("It's a flare. That cut on the sun is letting go, the whole of it, all at once, and we're what's in front of it.");

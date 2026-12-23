@@ -113,7 +113,9 @@ public final class StoryActorEntity extends PathfinderMob {
         /** After CRY_OUT, her out of his reach: CALL is Peter round to whoever can stop time, one arm up at her and the other out to them, shouting it. */
         CALL,
         /** Lifted clean off the ground in somebody's arms, one of theirs round that neck ({@code entity/client/Carried} lays them in it). */
-        CARRIED
+        CARRIED,
+        /** At a window no bigger than a face (reborn/IronDoor): the right palm up against the foot of it, looking out over the fingers. */
+        AT_WINDOW
     }
 
     private Vec3 walkTarget;

@@ -780,7 +780,14 @@ public final class FirstTownPreview {
         look(false);
         see("s-ship-21-hold", 10, w -> ShipStage.at(103.5, 7.4, 16), w -> ShipStage.at(118, 4, 7));
         step(p -> { ShipStage.trueBlue(p, FRIENDS.getFirst()); return true; });
-        for (int i = 0; i < 4; i++) see("s-ship-22-blue-" + i, 3 + 4 * i, w -> ShipStage.at(106, 6.4, 13.5), w -> ShipStage.her() == null ? ShipStage.at(116, 4, 11.5) : ShipStage.her().position().add(0, 1.8, 0));
+        int[] waits = {18, 26, 10, 16};
+        for (int i = 0; i < 4; i++) {
+            step(p -> { ShipStage.aim(p); return true; });
+            boolean gathers = i == 0;
+            // The two of them over it first, from in front; then from over their shoulders, all the way down the hold.
+            see("s-ship-22-blue-" + i, waits[i], w -> gathers ? ShipStage.at(107.2, 5.4, 14.6) : ShipStage.at(100.8, 6.3, 14.2), w -> gathers ? ShipStage.at(103.6, 4.3, 11.5) : ShipStage.at(112, 4.4, 11.4));
+        }
+        step(p -> { ShipStage.burst(); return true; });
         look(true);
         SCRIPT.add(50);
         SCRIPT.add(new Shot("s-ship-23-what-to-do"));

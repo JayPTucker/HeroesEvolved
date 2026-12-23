@@ -409,6 +409,14 @@ public final class TrackerScene {
         s.narrate(Component.translatable("reborn.heroesevolved.tracker.street"));
         s.shout("It was the gas! Everybody's fine! It was only the gas!", () -> { guy.pose(Pose.WAVE); PictureHouse.Spot lab = lab(world); if (lab != null) guy.face(lab.at(WALL.x, WALL.y, WALL.z + 8)); });
         s.narrate(Component.translatable("reborn.heroesevolved.tracker.dust"));
+        if (OldPeter.here(world.getServer())) {
+            // He doesn't like the man, and he came anyway: he promised them.
+            s.by(OldPeter::actor, Component.literal("Peter").withStyle(Role.PETER_OLD.color), 88);
+            s.say("I said I'd take care of her. I walked her right up to this door. She promised me.", () -> { StoryActorEntity peter = OldPeter.actor(); if (peter != null) { peter.pose(Pose.TALK); peter.face(lead.position()); } });
+            s.say("...Go and get her. Please.");
+            s.then(() -> { if (OldPeter.actor() != null) OldPeter.actor().pose(Pose.IDLE); });
+            s.by(guy, guy.speakerName(), guy.voice());
+        }
         s.say("Follow the needle. It beeps quicker the nearer you are. She'll have her yellow boots on. Just bring her home.", () -> { guy.pose(Pose.REACH); guy.face(lead.position()); });
         return s;
     }

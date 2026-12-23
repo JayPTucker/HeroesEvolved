@@ -275,9 +275,16 @@ public final class OldPeter {
                     Dialogue.option("Not now.", then -> menu(then, p, him, "What do you need?", new HashSet<>())));
             return s;
         }
+        if (gone(server)) {
+            menu(s, p, him, him.isPassenger() ? "I've been looking at the wrong bit of sky for an hour. ...Is she home? No. Sit down a minute." : "Have you found her? ...No. What do you need for it?", new HashSet<>());
+            return s;
+        }
         menu(s, p, him, him.isPassenger() ? "Sit down, if you like. You can see where it isn't, from here. It's just past the water tower." : "What do you need? Don't say nothing. Everybody needs string.", new HashSet<>());
         return s;
     }
+
+    /** Whether Lily is gone, and they are still out after her. */
+    private static boolean gone(MinecraftServer server) { return Reborn.from(server, Beat.CALL) && Reborn.beat(server).before(Beat.AFTER); }
 
     /** They have come back without her, and he is the one who is in. */
     private static void after(Dialogue.Script s, ServerPlayer p, StoryActorEntity him) {
@@ -326,7 +333,8 @@ public final class OldPeter {
                 then.say("Out past the mill, the last anybody saw. He took a lamp, and he didn't take a coat. He'll walk till the oil runs out. Then he'll come back for more oil."));
         else topic(options, asked, back, "What's wrong with Guynorman?", then -> {
             then.say("Maybe nothing. He's kind. He's funny. I've sold him nails for twenty years. But there's a light under his floor at three in the morning, and if you ask him, there's no downstairs. He asked me for a drop of blood once. For a survey.");
-            then.say("Lily's all right. Lily's the best of them. Just be careful what you leave on his table. ...I might be wrong. I'd like to be.");
+            then.say(gone(server) ? "But nobody could put that on, what he's doing now. He loves that girl. Find her first. We'll worry about his floor after."
+                    : "Lily's all right. Lily's the best of them. Just be careful what you leave on his table. ...I might be wrong. I'd like to be.");
         });
         topic(options, asked, back, "Does he know who you are?", then -> {
             then.say("No. And don't you tell him. What did you say about the, about that?");

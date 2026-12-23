@@ -173,6 +173,8 @@ public final class Tour {
         if (dx * dx + dz * dz < (at + 1 < way.size() ? 4 : 1.2)) {
             stuck = 0;
             nearest = Double.MAX_VALUE;
+            // (There, and those she stopped waiting for are all of them: she calls them again before she says a word.)
+            if (at + 1 >= way.size() && with.stream().noneMatch(p -> p.distanceToSqr(her) < NEAR * NEAR)) { GIVEN_UP.clear(); return; }
             if (++at < way.size()) { her.walkTo(Vec3.atBottomCenterOf(ground(world, way.get(at))), PACE); return; }
             arrive(world, her, next, with);
             return;

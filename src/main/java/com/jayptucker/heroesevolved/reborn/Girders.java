@@ -255,7 +255,7 @@ public final class Girders {
         Pose pose = t < ROPE + 2 ? Pose.TALK : t < grab ? Pose.STARTLE : t < OUT - 5 ? Pose.CARRIED : t < IRON - 2 ? Pose.IDLE : t < IRON + 26 ? Pose.STARTLE : Pose.IDLE;
         if (s.lily.pose() != pose) s.lily.pose(pose);
         if (t == 6) say(s, s.lily, "There'll be a new one every week. You sit in the dark with everybody, and nobody minds if you cry.", false);
-        if (t == 86) say(s, s.lily, "Pete says there used to be ones with", false);
+        if (t == 86) say(s, s.lily, (OldPeter.here(s.world.getServer()) ? "Pete" : "Dad") + " says there used to be ones with", false);
     }
 
     private static void people(Scene s, int t) {

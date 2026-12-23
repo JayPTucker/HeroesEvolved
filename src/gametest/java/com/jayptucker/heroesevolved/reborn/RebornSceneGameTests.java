@@ -82,14 +82,17 @@ public final class RebornSceneGameTests {
             all.put("tour", tour);
             BlockPos here = h.absolutePos(new BlockPos(5, 2, 2));
             OldPeter.Shop shop = new OldPeter.Shop(null, here, here, here, here, here, here, List.of(here), List.of(here), List.of(here), net.minecraft.core.Direction.NORTH);
-            all.put("peter", DialogueTestSupport.lines(PeterScene.script(level, shop, peter, lily, p)));
+            all.put("peter", DialogueTestSupport.lines(PeterScene.script(level, shop, peter, lily, p, false)));
+            List<String> some = DialogueTestSupport.lines(PeterScene.script(level, shop, peter, lily, p, true));
+            h.assertTrue(some.contains("Some of us. It isn't what we had.") && some.stream().noneMatch(l -> l.contains("none of you")), "Whoever has something already says so: " + some);
+            all.put("peter, told some have", some);
             all.forEach((who, lines) -> {
                 h.assertTrue(lines.size() >= 8, who + " says something: " + lines.size());
                 for (String l : lines) {
                     String low = l.toLowerCase(java.util.Locale.ROOT);
                     h.assertTrue(!l.isBlank() && !l.contains("heroesevolved.") && l.length() <= LONGEST, who + " (" + l.length() + "): " + l);
                     for (String no : NOT_YET) h.assertTrue(!low.contains(no), who + " can't know of " + no + ": " + l);
-                    if (!who.equals("peter")) h.assertTrue(!low.contains("power") && !low.contains("abilit"), who + ": no power is spoken of here: " + l);
+                    if (!who.startsWith("peter")) h.assertTrue(!low.contains("power") && !low.contains("abilit"), who + ": no power is spoken of here: " + l);
                 }
             });
             // He is lied to: the name is only ever thought, never said (it is narration, a line of the lang file's).

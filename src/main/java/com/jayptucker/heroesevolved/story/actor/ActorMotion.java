@@ -174,6 +174,9 @@ public final class ActorMotion {
         // One palm laid flat on the glass, leaning on it, head bowed.
         TRACKS.put(Pose.HAND_ON_GLASS, new Track(shape().arms(-1.45F, -.05F, 0, .1F, 0, -.05F)
                 .body(BodyPose.torso(8, 10, 0).hips(0, .6).stand(1, -2.5, 1, 2)).head(8, 0)));
+        // The palm in the corner of a window: turned in from the shoulder until it is in front of the face, and just under the eyes.
+        TRACKS.put(Pose.AT_WINDOW, new Track(shape().arms(-1.2F, -.2F, 0, .08F, 0, -.05F).body(BodyPose.torso(2, 0, 0)))
+                .to(5, shape().arms(-1.8F, -.4F, 0, .1F, 0, -.05F).body(BodyPose.torso(4, 0, 0).hips(0, .4).stand(.6, -1.4, .6, 1.2)).head(-4, 0), Ease.SMOOTH));
         // Down on one knee, doubled over: the front foot planted ahead, the back leg folded under him to the knee.
         TRACKS.put(Pose.KNEEL, new Track(shape().arms(-.6F, 0, .3F, -.6F, 0, -.3F).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F)
                 .knees(FOLD_FRONT, FOLD_BACK).body(BodyPose.torso(20, 0, 0)).head(24, 0).drop(KNEE_DROP)));
@@ -582,7 +585,7 @@ public final class ActorMotion {
                 float sob = Math.max(0, wave(age, 14, 1));
                 s.add(RIGHT_ARM, wave(age, 2.9F, .05)).add(LEFT_ARM, -wave(age, 2.9F, .05)).add(BODY, sob * .07F).add(HEAD, sob * .08F);
             }
-            case HAND_ON_GLASS, SEALED, KNEEL, WATCH -> s.add(BODY, (float) Math.toRadians(breath)).add(HEAD, (float) Math.toRadians(breath * .5));
+            case HAND_ON_GLASS, AT_WINDOW, SEALED, KNEEL, WATCH -> s.add(BODY, (float) Math.toRadians(breath)).add(HEAD, (float) Math.toRadians(breath * .5));
             case GLOW -> {
                 float hard = wave(age, 2.99F, .15);
                 s.add(RIGHT_ARM, hard).add(LEFT_ARM, -hard).add(BODY, hard * .2F).add(HEAD, hard * .3F);

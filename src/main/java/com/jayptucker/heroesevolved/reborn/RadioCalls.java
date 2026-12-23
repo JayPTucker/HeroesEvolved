@@ -2,10 +2,16 @@ package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
+import com.jayptucker.heroesevolved.dungeon.Dungeons;
+import com.jayptucker.heroesevolved.dungeon.Freighter;
+import com.jayptucker.heroesevolved.dungeon.Run;
 import com.jayptucker.heroesevolved.events.WorldEvent;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.nights.Nights;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
+import com.jayptucker.heroesevolved.story.dialogue.Speech;
+import com.jayptucker.heroesevolved.turning.Neighbour;
 import com.jayptucker.heroesevolved.village.Days;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -21,7 +27,8 @@ import java.util.List;
  * The quiet days, as Guynorman's radio tells them (docs/volume-two-chapter-one.md, "The radio"), and the one place that counts
  * them: from the day the girders fell ({@link RebornData#fell}). On the second morning after it people have stopped talking
  * and Peter's shop is open again; on the fourth he calls for help, once everyone the story waits for is on the server, and
- * goes on calling until they come. Once he has gone out himself it only hisses ({@link Aftermath}).
+ * goes on calling until they come. He calls once more when they come out of the ship without her ({@link #moved}): there is
+ * another tracker on his wall. Once he has gone out himself it only hisses ({@link Aftermath}).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class RadioCalls {
@@ -35,6 +42,8 @@ public final class RadioCalls {
     private static final int QUIET = 700, AGAIN = 20 * 150;
 
     static final String TEST = "Testing. Testing. This is Guynorman. Pete brought Lily home. She says you had to dash. Over. ...Do I say over?";
+    /** The same where there is no Pete to have brought her. */
+    static final String ALONE = "Testing. Testing. This is Guynorman. Lily's home. She says you had to dash. Over. ...Do I say over?";
     /** What he says on the days between, by the day: whoever is on the server hears each once. */
     static final List<String> QUIET_DAYS = List.of(
             "Morning! Guynorman. Only me. How's the chest? And how's your friend? The one with the sword?",
@@ -44,6 +53,12 @@ public final class RadioCalls {
     static final List<String> STILL = List.of(
             "It's Guynorman. Are you coming? I'm at the house. I don't want to go out in case she comes back.",
             "Please. Whoever's nearest. I've put the kettle on twice and I don't remember either of them.");
+
+    /** The flag of {@link RebornData}: he has called about the tracker moving. Whoever missed it, or wouldn't say, finds him at home. */
+    static final String MOVED = "radio:moved";
+    /** How far from the one he talks to the others hear it too, how near his own house nobody needs a radio, and how long after somebody was last hurt he leaves them alone. */
+    private static final double NEAR = 24, BY_HIM = 64;
+    private static final int BUSY = 100;
 
     private static long called = -1;
     private static int times;
@@ -75,6 +90,7 @@ public final class RadioCalls {
     /** What this hour of this day is for. */
     static void look(MinecraftServer server) {
         Beat beat = Reborn.beat(server);
+        if (beat == Beat.FAR) moved(server, listening(server));
         if (beat.before(Beat.LOW) || beat.from(Beat.TRACKER)) return;
         int day = day(server);
         long hour = server.overworld().getDayTime() % 24_000;
@@ -88,7 +104,7 @@ public final class RadioCalls {
             times = 0;
         }
         if (beat == Beat.CALL) { help(server); return; }
-        if (day == 0 && Reborn.days(server) * Days.DAY > QUIET && !BarnNight.playing()) quiet(server, "radio:test", TEST);
+        if (day == 0 && Reborn.days(server) * Days.DAY > QUIET && !BarnNight.playing()) quiet(server, "radio:test", OldPeter.here(server) ? TEST : ALONE);
         else if (day >= 1 && day <= QUIET_DAYS.size() && morning) quiet(server, "radio:" + day, QUIET_DAYS.get(day - 1));
     }
 
@@ -96,6 +112,30 @@ public final class RadioCalls {
     private static void quiet(MinecraftServer server, String id, String line) {
         RebornData data = RebornData.get(server);
         for (ServerPlayer p : listening(server)) if (data.flag(id + ":" + p.getUUID(), true)) Radios.call(List.of(p), line);
+    }
+
+    /** They are out of the ship, and the needle on his own wall has swung round: he asks the first of them who can answer. */
+    static void moved(MinecraftServer server, List<ServerPlayer> hear) {
+        RebornData data = RebornData.get(server);
+        Run ship = Dungeons.run(Freighter.NAME);
+        if (data.flag(MOVED)) return;
+        // (Not to somebody standing in front of him: they can tell him.)
+        StoryActorEntity him = Neighbour.guynorman();
+        List<ServerPlayer> out = hear.stream().filter(p -> Reborn.waitsFor(server, p.getUUID()) && (ship == null || ship.room(p.position()) < 0) && (him == null || p.level() != him.level() || p.distanceTo(him) > BY_HIM)
+                && (p.getLastHurtByMob() == null || p.tickCount - p.getLastHurtByMobTimestamp() > BUSY)).toList();
+        if (out.isEmpty()) return;
+        data.flag(MOVED, true);
+        ServerPlayer first = out.getFirst();
+        List<ServerPlayer> round = out.stream().filter(p -> p.distanceTo(first) < NEAR).toList();
+        round.forEach(Radios::crackle);
+        Dialogue.group(first, round, first, Speech.NO_FACE, Radios.name(), Neighbour.VOICE, movedScript(server), null);
+    }
+    static Dialogue.Script movedScript(MinecraftServer server) {
+        return new Dialogue.Script()
+                .say("Hello? Are you there? It's stopped. I made two, I always make two, and I've been stood here looking at the other one. It stopped, and it's started again, and it's pointing somewhere else.")
+                .ask("Have you got her? ...Is she with you?", null,
+                        Dialogue.option("They've moved her. To Noonday.", then -> then.say("Noonday? That's the survey people. What would, no. No. Just bring her home.", () -> server.execute(() -> Reborn.go(server, Beat.NOONDAY)))),
+                        Dialogue.option("We'll come and tell you.", then -> then.say("Tell me what? ...No. All right. I'm here. I'm not going anywhere.")));
     }
 
     /** He calls until they come: whoever has lost theirs reads it in the Journal. */

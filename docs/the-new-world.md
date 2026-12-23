@@ -105,7 +105,8 @@ the sign, so she'd know which door. **Lily doesn't know who he is**, and he'd li
 - **At dusk** he sits on the bench outside until late. Use the bench to sit down beside him, and use him to talk.
 - He is in for the night after that, and nobody can hurt him.
 
-If your Peter never went into the hole, the shop is an ordinary general store with somebody else behind the counter.
+If your Peter never went into the hole, the shop is an ordinary general store with somebody else behind the counter. The story goes the same way without
+him: Lily tells you about the barn herself, and nobody sends you to see him.
 
 **Theresa** is alive here, and divorced from Guynorman four years ago. She lives in the first other town you come to, and is out on its
 green by day.
@@ -143,6 +144,21 @@ She is the *Halcyon Drift*, and she is a dungeon of her own ([relics-and-dungeon
 - **Then get them out.** Put your hands on the glass (use it with an empty hand) and hold on until it clears. Two of you on one is twice as quick, and any power is
   quicker still. The others are taken one by one while you work. **Three will always be left for you,** so nobody can be too slow.
 - **They know where she is,** and one of them has a pass.
+- **Guynorman calls** when you come out of her, if one of you has his radio. Tell him then, or at his door. He'll mark the place on a map either way.
+
+### Noonday, and the end of the chapter
+
+She is at [Noonday](meridian.md), the Bureau's building with the mirror on its tower.
+
+- **You need Aurora and Sunborn there** to come within 24 blocks of its fence, until the chapter is over.
+- **The pass opens the one locked room,** at the very bottom. Go down before you go up, and all go in together: what is in there, you should all see.
+- **Then get to the top of the tower.** Every lamp goes out, and it gets brighter as you climb. You don't have to beat anybody, only get past. Fly it, fold up it, run it.
+  **You can't be too late:** nothing at the top starts until the first of you is at the iron door. Fall or die, and you're back at the last stairs you reached.
+- **Read the red sign at the foot of the tower stairs.**
+- **No power works in the room at the top.** It works again out on the balcony.
+
+Afterwards one of you has something of hers. **It is the thing to give her father.** He isn't in. Read the note by his door, and then go and tell Peter.
+That is the end of Chapter One. The town, the nights, the ship and the powered creatures all carry on, and **the flare's countdown doesn't start yet.**
 
 ### Quests that take a team
 
@@ -154,6 +170,7 @@ a team of Evolved people for this.* It can be just them. The others are asked to
 | The girders at the picture house | whoever Redshift sleeps in |
 | Guynorman's table, and the tracker | Aurora and Sunborn |
 | The ship | Aurora and Sunborn. Without them you can't come within 24 blocks of her |
+| Noonday, once the pass is yours | Aurora and Sunborn. Without them you can't come within 24 blocks of its fence |
 
 Everything else in the story takes no power, and waits for everyone who fell together. If one of you has stopped playing, whoever runs the
 world can give what they had to somebody else, or let you past without it (the console's Reborn row, *Let anyone past without the team*).

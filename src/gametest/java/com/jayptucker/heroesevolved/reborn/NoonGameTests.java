@@ -239,7 +239,8 @@ public final class NoonGameTests {
                     return true;
                 },
                 IronDoor::playing,
-                () -> { h.assertTrue(s.all.stream().allMatch(IronDoor::watching) && s.leaf(52) == 12 && s.leaf(55) == 0, "All of them, and the door stands open: " + s.leaf(52)); return IronDoor.ticks() > SHUT; },
+                () -> { h.assertTrue(s.all.stream().allMatch(IronDoor::watching) && s.leaf(52) == 12 && s.leaf(55) == 0, "All of them, and the door stands open: " + s.leaf(52)); return true; },
+                () -> IronDoor.ticks() > SHUT,
                 () -> {
                     h.assertTrue(s.leaf(55) == 12 && s.lily() == 1 && s.wreckage() > 20, "It is shut, with her behind it, and nothing has gone up yet: " + s.leaf(55) + ", " + s.lily());
                     return true;
@@ -296,7 +297,7 @@ public final class NoonGameTests {
             steps.add(() -> {
                 h.assertTrue(p.position().distanceTo(home) < 2, "Home again after " + c + ": " + p.position());
                 h.assertTrue(Reborn.at(s.server, Beat.NOONDAY) && s.lit() == NoonTower.lamps().size() && s.shut() == 12 && s.leaf(52) == 12 && s.leaf(55) == 0 && s.wreckage() > 20, c + " has changed nothing: "
-                        + Reborn.beat(s.server) + ", " + s.lit() + " lit, " + s.shut() + ", " + s.leaf(52));
+                        + Reborn.beat(s.server) + ", " + s.lit() + " lit but for " + s.unlit() + ", " + s.shut() + ", " + s.leaf(52) + ", " + s.leaf(55) + ", " + s.wreckage());
                 h.assertTrue(s.lily() == 1 && s.endborn().isEmpty() && p.getInventory().countItem(ModItems.LILY_SCARF.get()) == 0 && !s.data.did(Deed.CASE, p.getUUID()) && !s.data.did(Deed.REACH, p.getUUID()), "and left nobody and nothing: " + s.lily());
                 return true;
             });
@@ -430,6 +431,11 @@ public final class NoonGameTests {
         /** The same on their own feet, so that whoever minds who comes near sees them come. */
         void walk(int i, Vec3 at) { all.get(i).setPos(at); }
         void together(double x, double y, double z) { for (int i = 0; i < all.size(); i++) put(i, at(x - .8 + .5 * i, y, z)); }
+        /** Those that aren't as they were drawn, and what is there. */
+        List<String> unlit() {
+            return NoonTower.lamps().entrySet().stream().map(e -> Map.entry(e, world.getBlockState(site.cell(e.getKey().getX(), e.getKey().getY(), e.getKey().getZ())))).filter(e -> !e.getValue().equals(e.getKey().getValue().rotate(site.turn())))
+                    .map(e -> e.getKey().getKey().toShortString() + " " + e.getKey().getValue() + " is " + e.getValue()).toList();
+        }
         /** How much of the iron is across the way down. */
         int shut() { int n = 0; for (int x = 0; x < 3; x++) for (int y = 0; y < 4; y++) if (iron(24 + x, 8 + y, 26)) n++; return n; }
         /** How much of the reactor's door is at {@code z} to two short of it: 52 open, 55 shut. */

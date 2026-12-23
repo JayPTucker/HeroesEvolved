@@ -252,7 +252,7 @@ public final class IronDoor {
         s.lily.setYHeadRot(to);
         Pose pose = t < SEES + 10 ? Pose.SEALED : t < FALLS ? Pose.HAND_ON_GLASS : t < CAUGHT - 4 ? Pose.STAGGER : t < RUNS ? Pose.CARRIED : t < OUT - 4 ? Pose.RUN : t < BACK_IN ? Pose.IDLE
                 : t < BACK_IN + 18 ? Pose.RUN : t < SAYS_1 ? Pose.PLEAD : t < THROWS - 8 ? Pose.TALK : t < THROWS + 12 ? Pose.THROW : t < LEANS - 12 ? Pose.IDLE : t < SHUT + 22 ? Pose.BRACE
-                : t < WINDOW_AT - 6 ? Pose.IDLE : Pose.HAND_ON_GLASS;
+                : t < WINDOW_AT - 6 ? Pose.IDLE : Pose.AT_WINDOW;
         if (s.lily.pose() != pose) s.lily.pose(pose);
         if (t == SAYS_1) say(s, "That won't stop at this room. That's everything you can see from here.");
         if (t == SAYS_2) say(s, "It told me what's coming, the tall one. It said nobody could stop it. And it only ever sounded frightened when it said your names.");

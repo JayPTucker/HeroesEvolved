@@ -130,9 +130,18 @@ public final class TowerArt {
         float k = (float) Math.min(1, wide / 1.4);
         for (int i = 0; i < 2; i++) {
             double y = i == 0 ? 35.8 : 34.4;
-            Radiance.shaft(c, at(s, new Vec3(13.9, y, mid)), at(s, new Vec3(7.4, y - 1.7, mid - .1)), (float) wide * .5F, (float) wide * .75F + .2F, tint, .5F * power * Math.min(1, k + .25F), 3, .75F, i * 2.3F + .4F);
+            Vec3 from = at(s, new Vec3(13.9, y, mid)), to = at(s, new Vec3(7.4, y - 1.7, mid - .1));
+            // (A shaft is a sheet turned to the eye: with the lens standing in it, all there is to see is the sheet's edge across the picture.)
+            float clear = smooth(1, 2.4F, (float) off(c.camera(), from, to));
+            Radiance.shaft(c, from, to, (float) wide * .5F, (float) wide * .75F + .2F, tint, .5F * power * Math.min(1, k + .25F) * clear, 3, .75F, i * 2.3F + .4F);
         }
         Radiance.lamp(c, at(s, new Vec3(12.5, 35, mid)), 7.5F, tint, 1.15F * power * k, true, 0, .4F);
+    }
+
+    /** How far {@code eye} is from the line between two places. */
+    private static double off(Vec3 eye, Vec3 from, Vec3 to) {
+        Vec3 way = to.subtract(from);
+        return eye.distanceTo(from.add(way.scale(Mth.clamp(eye.subtract(from).dot(way) / way.lengthSqr(), 0, 1))));
     }
 
     // =====================================================================================================
@@ -408,7 +417,7 @@ public final class TowerArt {
             float own = Mth.clamp(thins * 1.7F - .7F * hash(i, 23), 0, 1), r = 1.3F + 2.1F * hash(i, 20);
             if (own <= .01F) continue;
             Vec3 at = at(s, new Vec3(-4 + 21 * hash(i, 21), 39 + 9 * hash(i, 22), 56.5 + 5 * hash(i, 24))).add(east.scale(-.024 * (t - SKY))).add(0, .006 * (t - SKY), 0);
-            c.cloud(at, r * 1.25F, r * .7F, r, i + 60, i * 1.7F + t * .004F, .5F * own, Shades.smoke(c, Canvas.mix(SOOT, PALE_SMOKE, .45F + .5F * hash(i, 25)), 0));
+            HeavyweightShapes.puff(c, at, r * 1.15F, .42F * own, i + 60, Canvas.mix(SOOT, PALE_SMOKE, .45F + .5F * hash(i, 25)));
         }
     }
 

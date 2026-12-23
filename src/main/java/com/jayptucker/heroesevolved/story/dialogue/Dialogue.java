@@ -324,6 +324,12 @@ public final class Dialogue {
         return start(player, group, speaker, speaker.getId(), name, voice, script, onEnd);
     }
 
+    /** The same for somebody who isn't there (a voice over a radio): {@code anchor} and {@code portrait} as for {@link #start}. */
+    public static Talk group(ServerPlayer player, Collection<ServerPlayer> group, Entity anchor, int portrait, Component name, int voice, Script script,
+                             Runnable onEnd) {
+        return start(player, group, anchor, portrait, name, voice, script, onEnd);
+    }
+
     private static Talk start(ServerPlayer player, Collection<ServerPlayer> group, Entity anchor, int portrait, Component name, int voice,
                               Script script, Runnable onEnd) {
         Talk talk = new Talk(nextId++, player, anchor, portrait, name, voice, onEnd);

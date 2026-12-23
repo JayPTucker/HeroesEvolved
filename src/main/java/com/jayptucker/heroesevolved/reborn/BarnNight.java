@@ -187,7 +187,7 @@ public final class BarnNight {
         ServerPlayer ran = round.stream().filter(p -> NewPowers.wields(p, NewPowers.REDSHIFT)).findFirst().orElse(null), lead = ran != null ? ran : round.isEmpty() ? null : round.getFirst();
         // (Nobody left to say it to: he puts the things down and goes.)
         if (lead == null || tries > 2) { done(world, barn, round); return; }
-        Dialogue.Talk talk = Dialogue.group(lead, round, peter, peter.speakerName(), peter.voice(), script(world, barn, peter, lead, ran != null, round.size() > 1), null);
+        Dialogue.Talk talk = Dialogue.group(lead, round, peter, peter.speakerName(), peter.voice(), script(world, barn, peter, lead, ran != null, round.size() > 1, RebornData.get(server).flag(PeterScene.SOME)), null);
         talk.again(() -> Reborn.at(server, Beat.BARN));
         Tour.ended(server, talk, () -> {
             if (talk.abandoned() && peter.isAlive()) talk(world, barn, peter, tries + 1);
@@ -195,16 +195,18 @@ public final class BarnNight {
         });
     }
 
-    /** What he says. {@code ran}: {@code lead} is the one it came back for; {@code more}: they aren't alone. */
-    static Dialogue.Script script(ServerLevel world, Barn.Spot barn, StoryActorEntity peter, ServerPlayer lead, boolean ran, boolean more) {
+    /** What he says. {@code ran}: {@code lead} is the one it came back for; {@code more}: they aren't alone; {@code some}: they had told him that one of them had something. */
+    static Dialogue.Script script(ServerLevel world, Barn.Spot barn, StoryActorEntity peter, ServerPlayer lead, boolean ran, boolean more, boolean some) {
         Dialogue.Script s = new Dialogue.Script();
         s.say("She's home. She's had a cup of tea, and she isn't saying a word. I told her father a rope went.", () -> { peter.pose(Pose.IDLE); peter.face(lead.position()); });
         if (ran) {
             s.narrate(Component.translatable("reborn.heroesevolved.barn.lamp", lead.getDisplayName()));
             s.say("Forty-one years I've waited to see somebody do that. I could have done without it being in the middle of the street.", () -> peter.pose(Pose.REACH));
-            s.ask("You said none of you had any.", () -> peter.pose(Pose.TALK), Dialogue.option("We didn't. Not until then.", then -> {}));
-        } else s.ask("You pulled her out of that on your own two feet. You did tell me none of you had any.", () -> peter.pose(Pose.TALK), Dialogue.option("We haven't.", then -> {}));
-        s.say(ran ? "Then it isn't finished. ...All right. All right." : "Then it may not be finished with you yet. ...All right. All right.", () -> peter.pose(Pose.IDLE));
+            if (some) s.ask("You said it wasn't what you had. You didn't say it was that.", () -> peter.pose(Pose.TALK), Dialogue.option("We didn't know. Not until then.", then -> {}));
+            else s.ask("You said none of you had any.", () -> peter.pose(Pose.TALK), Dialogue.option("We didn't. Not until then.", then -> {}));
+        } else if (some) s.ask("You got her out from under that. And then you ran, in front of half the town.", () -> peter.pose(Pose.TALK), Dialogue.option("There wasn't time to think.", then -> {}));
+        else s.ask("You pulled her out of that on your own two feet. You did tell me none of you had any.", () -> peter.pose(Pose.TALK), Dialogue.option("We haven't.", then -> {}));
+        s.say(ran ? "Then it isn't finished. ...All right. All right." : some ? "No. There never is. ...All right. All right." : "Then it may not be finished with you yet. ...All right. All right.", () -> peter.pose(Pose.IDLE));
         s.then(() -> lay(world, barn, peter));
         s.say("Beds are up the ladder and down here. They're dry. The door sticks, so lift it. That's the key. It's yours, if you want it: I've a shop to sleep in.", () -> peter.pose(Pose.TALK));
         s.say("You stay out of sight tomorrow. They're good people, but they're frightened of anything they can't put a name to, and I don't want that to be you.");

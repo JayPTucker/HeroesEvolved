@@ -38,6 +38,9 @@ public final class PeterScene {
     private static Doing doing = Doing.NOTHING;
     private static int since;
 
+    /** The flag of {@link RebornData}: he was told that some of them had something already. */
+    static final String SOME = "peter:some";
+
     private PeterScene() {}
 
     static boolean playing() { return doing != Doing.NOTHING; }
@@ -88,7 +91,7 @@ public final class PeterScene {
         doing = Doing.TALKING;
         peter.face(lead.position());
         lily.face(peter.position());
-        Dialogue.Talk talk = Dialogue.group(lead, round, peter, peter.speakerName(), peter.voice(), script(world, shop, peter, lily, lead), null);
+        Dialogue.Talk talk = Dialogue.group(lead, round, peter, peter.speakerName(), peter.voice(), script(world, shop, peter, lily, lead, round.stream().anyMatch(com.jayptucker.heroesevolved.progression.MasteryService::hasAwakenedPower)), null);
         talk.again(() -> Reborn.at(server, Beat.TOUR));
         Tour.ended(server, talk, () -> {
             if (talk.abandoned()) {
@@ -103,7 +106,7 @@ public final class PeterScene {
     }
 
     /** What they all say. {@code shop} is where they walk to as they say it. */
-    static Dialogue.Script script(ServerLevel world, OldPeter.Shop shop, StoryActorEntity peter, StoryActorEntity lily, ServerPlayer lead) {
+    static Dialogue.Script script(ServerLevel world, OldPeter.Shop shop, StoryActorEntity peter, StoryActorEntity lily, ServerPlayer lead, boolean some) {
         Dialogue.Script s = new Dialogue.Script();
         Runnable talk = () -> { peter.pose(Pose.TALK); peter.face(lead.position()); };
         Runnable quiet = () -> { peter.pose(Pose.IDLE); peter.face(lead.position()); };
@@ -131,10 +134,17 @@ public final class PeterScene {
         s.say("Then I thought, if I'm always out looking, who's in when she knocks? So I opened a shop. I put her name on the sign, so she'd know which door.", quiet);
         s.say("I miss everybody. I'd give you this whole shop to have Noah Bennet shout at me for ten minutes.", talk);
         s.say("I'd have fixed it, you know. All of it. I lie up there and pick which second I'd change. I'm very good at it by now.");
-        s.ask("And then you walk in. So maybe we can. Us. ...Go on, then. Who's got what?", talk,
-                Dialogue.option("None of us have any powers either.", then -> {}), Dialogue.option("It took all of them, Peter.", then -> {}));
-        s.say("...What, none of you?", quiet);
-        s.say("No. No, me neither. I jumped off a chair every morning for a year, in case it came back. My landlady thought I was learning to dance.", talk);
+        if (some) {
+            // They took their time getting here, and danger or a dawn has woken one of them already (awakening/NewWorldWaking).
+            s.ask("And then you walk in. So maybe we can. Us. ...Go on, then. Who's got what?", talk, Dialogue.option("Some of us. It isn't what we had.", then -> {}));
+            s.say("Show me! ...No, don't. There's glass.", () -> { peter.pose(Pose.STARTLE); RebornData.get(world.getServer()).flag(SOME, true); });
+            s.say("So it does come back. Just not to where it left from. ...I jumped off a chair every morning for a year, in case. My landlady thought I was learning to dance.", talk);
+        } else {
+            s.ask("And then you walk in. So maybe we can. Us. ...Go on, then. Who's got what?", talk,
+                    Dialogue.option("None of us have any powers either.", then -> {}), Dialogue.option("It took all of them, Peter.", then -> {}));
+            s.say("...What, none of you?", quiet);
+            s.say("No. No, me neither. I jumped off a chair every morning for a year, in case it came back. My landlady thought I was learning to dance.", talk);
+        }
         s.say("Well. You're here. That's more than I had at breakfast. Have you eaten?");
         s.then(() -> { lily.walkTo(Vec3.atBottomCenterOf(shop.players().getLast()), Tour.PACE); peter.pose(Pose.IDLE); });
         s.by(lily, lily.speakerName(), lily.voice()).say("There aren't any blue candles, Pete.", () -> { lily.pose(Pose.TALK); lily.face(peter.position()); peter.face(lily.position()); });

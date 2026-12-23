@@ -151,6 +151,8 @@ public final class RebornAdmin {
         RebornData.get(server).flag(Reborn.VISITED, beat.from(Beat.VISITED));
         if (!beat.from(Beat.CALL)) RebornData.get(server).flag(Reborn.TOLD_PETER, false);
         if (beat.before(Beat.AFTER)) RebornData.get(server).flag(Aftermath.TOLD, false);
+        // And he hasn't called about the tracker moving, nor marked Noonday for them.
+        if (beat.before(Beat.NOONDAY)) { RebornData.get(server).flag(RadioCalls.MOVED, false); RebornData.get(server).flag(com.jayptucker.heroesevolved.turning.Neighbour.MARKED, false); }
         ServerLevel world = NewWorld.world(server);
         if (world != null) {
             PictureHouse.fall(world, beat.from(Beat.GIRDERS));

@@ -177,7 +177,7 @@ public final class Reborn {
     }
 
     /** "Mia", "Mia and Tom", "Mia, Tom and Zed". */
-    static String names(List<String> names) {
+    public static String names(List<String> names) {
         return names.size() < 2 ? String.join("", names) : String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.getLast();
     }
 
@@ -247,8 +247,20 @@ public final class Reborn {
                 ? "What comes next takes a team of Evolved people, and not all of them are with you. If one of you has stopped playing, whoever runs this world can give what they had to somebody else."
                 : beat(server) == Beat.TOWN ? town(server, p) : beat(server) == Beat.TOUR ? Tour.lead(server)
                 : tells(server) ? "Guynorman is out looking for her. Peter is in, at his shop. Somebody has to tell him."
-                : at(server, Beat.VISITED) && RebornData.get(server).flag(TOLD_PETER) ? "Peter has gone up to the lab, to talk to Lily. Stay near the town, and be indoors after dark." : beat(server).lead;
+                : at(server, Beat.VISITED) && RebornData.get(server).flag(TOLD_PETER) ? "Peter has gone up to the lab, to talk to Lily. Stay near the town, and be indoors after dark." : lead(server, beat(server));
         return story != null ? story : elsewhere(p);
+    }
+
+    /** What a beat's line is here: in a world whose Peter never came through, nothing sends anybody to him. */
+    private static String lead(MinecraftServer server, Beat beat) {
+        if (OldPeter.here(server)) return beat.lead;
+        return switch (beat) {
+            case GIRDERS -> "Lily said to lay low. There's a barn in the wheat, past the last lamp.";
+            case BARN -> "Stay out of sight at the barn until it's dark. Lily is telling them a rope went.";
+            case SHOP -> "People have stopped talking. You can go back into the town. Walk, don't run.";
+            case VISITED -> "One of them warned you, and the rest knew your name. One dropped a button from a ship, the Halcyon Drift. Stay near the town, and be indoors after dark.";
+            default -> beat.lead;
+        };
     }
 
     /** The chapter is over but for telling Peter, where there is one. */
@@ -339,7 +351,8 @@ public final class Reborn {
         }
         if (beat == Beat.TOUR) line = Tour.track(server);
         // (He has been told: there is nowhere to send them until Guynorman calls.)
-        if (beat == Beat.VISITED && RebornData.get(server).flag(TOLD_PETER)) return new RebornLeadPayload("Be indoors after dark", Optional.empty());
+        if (beat == Beat.VISITED && (RebornData.get(server).flag(TOLD_PETER) || !OldPeter.here(server))) return new RebornLeadPayload("Be indoors after dark", Optional.empty());
+        if (beat == Beat.SHOP && !OldPeter.here(server)) return new RebornLeadPayload("Go back into the town", Optional.ofNullable(place(world, Beat.Spot.LAB)));
         if (tells(server)) return new RebornLeadPayload("Tell Peter", Optional.ofNullable(place(world, Beat.Spot.SHOP)));
         if (line.isEmpty()) return RebornLeadPayload.NOTHING;
         return new RebornLeadPayload(line.length() > 120 ? line.substring(0, 119) + "…" : line, Optional.ofNullable(place(world, beat.to)));
