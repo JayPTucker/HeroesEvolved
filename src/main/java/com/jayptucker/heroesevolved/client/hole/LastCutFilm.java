@@ -529,7 +529,7 @@ public final class LastCutFilm {
             case WIDE -> over(s.lerp(them, .5).add(r.scale(4.4 + .35 * up - .9 * k)).add(0, 1.35, 0), s.lerp(them, .5).add(0, 1.05 + .4 * up, 0));
             case CLOSE -> over(a.subtract(n.scale(1.6 - .25 * k)).add(q.scale(.8)).add(0, 1.5, 0), a.add(0, 1.6, 0));
             // (Hanging there with his arms out he is a wall: from further round him, or he hides whoever is talking to him.)
-            case PAST_HIM -> over(s.subtract(n.scale(1.5 + .7 * up - .2 * k)).add(q.scale(1.05 + 1.2 * up)).add(0, 1.75 + .15 * up, 0), a.lerp(s, .2 * up).add(0, 1.4 + .3 * up, 0));
+            case PAST_HIM -> over(s.subtract(n.scale(1.5 + .7 * up - .2 * k)).add(q.scale(1.05 + 1.2 * up)).add(0, 1.75 + .15 * up, 0), a.lerp(s, .2 * up).add(0, 1.4 + .5 * up, 0));
             case HIM -> over(a.add(n.scale(1.15 - .15 * k)).add(q.scale(1.05)).add(0, 1.8 - .2 * up, 0), s.add(0, 1.15 + .85 * up, 0));
             case HIM_CLOSE -> over(s.add(n.scale(1.6 + .3 * up - .3 * k)).add(q.scale(.6)).add(0, 1.4 + .4 * up, 0), s.add(0, 1.42 + .86 * up, 0));
             case FROM_HIM -> over(s.add(m.scale(.15 + .15 * k)).add(r.scale(1.3)).add(0, .8 + .9 * up, 0), them.add(0, 1.4, 0));
