@@ -162,13 +162,19 @@ public final class Doors {
     static boolean open(ServerPlayer p, Choice c, Vec3 at, Vec3 along, double length, double width, int life) {
         ServerLevel far = p.getServer().getLevel(c.level);
         if (far == null) return false;
+        BlockPos stand = room(far, c.at);
+        if (stand == null) {
+            // The island is gone, or the lava has come up: nobody is sent there.
+            WorldwalkingService.say(p, "worldwalking.heroesevolved.door.nowhere");
+            unready(p, c);
+            return false;
+        }
         close(p);
         hold(far, c.at, p.getUUID(), true);
         hold(p.serverLevel(), BlockPos.containing(at), p.getUUID(), true);
         // The same height over the ground on both sides, so a floor meets a floor.
         BlockPos under = floor(p.serverLevel(), BlockPos.containing(at));
         double up = under == null ? length * .46 : Math.clamp(at.y - under.getY(), 1, length * .6);
-        BlockPos stand = room(far, c.at);
         // The same place in its block on both sides, so what is seen through it lies where it will be stood on.
         Vec3 there = new Vec3(stand.getX() + at.x - Math.floor(at.x), stand.getY() + up, stand.getZ() + at.z - Math.floor(at.z));
         Door door = new Door(p, Seams.door(p, p.serverLevel(), at, along, length, width, life), Seams.door(p, far, there, along, length, width, life), BlockPos.containing(at), c.at, life);
@@ -181,11 +187,15 @@ public final class Doors {
         for (int i = 0; i < 6; i++) if (!level.getBlockState(at.below(i + 1)).getCollisionShape(level, at.below(i + 1)).isEmpty()) return at.below(i);
         return null;
     }
-    /** Standing room nearest to where the point was driven in or they last stood. */
-    private static BlockPos room(ServerLevel level, BlockPos at) {
-        BlockPos best = at;
+    /** Standing room nearest to where the point was driven in or they last stood: by it, or as far off as is still the same place. Null if there is none any more. */
+    static @Nullable BlockPos room(ServerLevel level, BlockPos at) {
+        BlockPos by = room(level, at, 3, 4, 6);
+        return by != null ? by : room(level, at, 10, 12, 16);
+    }
+    private static @Nullable BlockPos room(ServerLevel level, BlockPos at, int wide, int down, int up) {
+        BlockPos best = null;
         double least = Double.MAX_VALUE;
-        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = -4; dy <= 6; dy++) {
+        for (int dx = -wide; dx <= wide; dx++) for (int dz = -wide; dz <= wide; dz++) for (int dy = -down; dy <= up; dy++) {
             BlockPos b = at.offset(dx, dy, dz);
             double far = b.distSqr(at);
             if (far >= least || !level.getBlockState(b).getCollisionShape(level, b).isEmpty() || !level.getBlockState(b.above()).getCollisionShape(level, b.above()).isEmpty()
@@ -226,7 +236,8 @@ public final class Doors {
             if (now >= d.until || d.owner.hasDisconnected()) { shut(d); continue; }
             for (Mouth m : d.mouths) {
                 look(m, now);
-                if (now - d.near.born >= 6) walkers(m, now);
+                // Not before the ground behind it is there: unloaded, it looks like room anywhere.
+                if (now - d.near.born >= 6 && m.view != null) walkers(m, now);
             }
         }
         if (DOORS.isEmpty()) { WAS.clear(); THROUGH.values().removeIf(t -> t < now); }
@@ -269,6 +280,8 @@ public final class Doors {
         Vec3 way = speed.multiply(1, 0, 1);
         way = way.lengthSqr() < 1e-4 ? Vec3.directionFromRotation(0, t.getYRot()) : way.normalize();
         Vec3 at = stand(t, to, m.other.at(), way);
+        // Nowhere to put them down on that side: it lets them by.
+        if (at == null) return;
         THROUGH.put(t.getUUID(), now + 25);
         Vec3 left = m.seam.at();
         if (!carry(t, to, at, Vec3.ZERO.add(way.scale(Math.min(.6, speed.horizontalDistance()))))) return;
@@ -280,12 +293,16 @@ public final class Doors {
         }
     }
 
-    private static Vec3 stand(LivingEntity t, ServerLevel to, Vec3 door, Vec3 way) {
-        for (double along : new double[]{.9, .5, 0, 1.3, -.6}) for (double down : new double[]{1.5, 1.2, 1.7, .9, 2, .5, 2.4}) {
+    /** Room by the far side of a door, on the way they are going or else before it, with something to come down on under it that doesn't burn. */
+    static @Nullable Vec3 stand(LivingEntity t, ServerLevel to, Vec3 door, Vec3 way) {
+        for (double along : new double[]{.9, .5, 0, 1.3, -.6, -1.2, -1.8, -2.4}) for (double down : new double[]{1.5, 1.2, 1.7, .9, 2, .5, 2.4}) {
             Vec3 feet = door.add(way.scale(along)).add(0, -down, 0);
-            if (to.noCollision(t, t.getBoundingBox().move(feet.subtract(t.position())))) return feet;
+            AABB body = t.getBoundingBox().move(feet.subtract(t.position()));
+            if (!to.noCollision(t, body)) continue;
+            Footing.Floor floor = Footing.under(to, body);
+            if (floor != null && !floor.burns()) return feet;
         }
-        return door.add(0, -1, 0);
+        return null;
     }
 
     private static boolean carry(LivingEntity t, ServerLevel to, Vec3 at, Vec3 speed) {

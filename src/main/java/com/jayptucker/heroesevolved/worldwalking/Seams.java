@@ -391,10 +391,12 @@ public final class Seams {
             if (Math.abs(along) >= 1 || off.y > .45 || off.y < -.9) continue;
             if (Math.abs(off.dot(new Vec3(-s.along.z, 0, s.along.x))) > WorldwalkingGeometry.half(s.width, along) + t.getBbWidth() * .25) continue;
             Seam above = of(s.owner).stream().filter(o -> !o.flat && o.open() && !o.door && o.at().y > s.at().y + 2.5 && o.at().subtract(s.at()).horizontalDistance() < 1.8).findFirst().orElse(null);
-            if (above == null || com.jayptucker.heroesevolved.newpower.Casts.boss(t)) { Exile.enter(s.owner, t, new Vec3(0, -1, 0), 60); continue; }
+            Vec3 out = above == null ? null : above.at().add(0, -t.getBbHeight() * .5, 0);
+            // No room under it for this one: it goes into the sky behind the glass, like any other.
+            if (out == null || com.jayptucker.heroesevolved.newpower.Casts.boss(t) || !s.level.noCollision(t, t.getBoundingBox().move(out.subtract(feet)))) { Exile.enter(s.owner, t, new Vec3(0, -1, 0), 60); continue; }
             float fallen = FALLEN.merge(t.getUUID(), (float) (above.at().y - s.at().y), (a, b) -> Math.min(40, a + b));
             double fast = Math.min(3, Math.max(.4, -t.getDeltaMovement().y) * 1.12 + .1);
-            t.teleportTo(above.at().x, above.at().y - t.getBbHeight() * .5, above.at().z);
+            t.teleportTo(out.x, out.y, out.z);
             com.jayptucker.heroesevolved.combat.StyleMotion.push(t, new Vec3(0, -fast, 0));
             t.fallDistance = fallen;
             com.jayptucker.heroesevolved.newpower.Techniques.find(s.owner, NewPowers.WORLDWALKING, "the_long_drop");

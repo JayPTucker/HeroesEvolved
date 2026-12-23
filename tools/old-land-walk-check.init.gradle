@@ -1,0 +1,45 @@
+// Walks in the old land with a real client, which moves its own body as no game test's player does (uitest-side
+// worldwalking/OldLandWalkCheck): downhill from where the grounds were lined up over a superflat old world, off the last
+// island of the new End, in its Nether, and through Save and Quit in the middle of a walk. Fails if anybody ends up under
+// the world, in its ground, over the void or hurt.
+//   ./gradlew runClient --init-script tools/old-land-walk-check.init.gradle [-Phills=6] [-Pends=3] [-Pnethers=3] [-Pstays] [-PclientMods=C:/path/lithium.jar]
+// Results are in build/old-land-walk-check/preview-result.txt, photographs in its screenshots/. Never in the released mod.
+def asked = startParameter.projectProperties
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('oldLandWalkCheck') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            def gameDir = project.file('build/old-land-walk-check')
+            def jars = asked.getOrDefault('clientMods', '').split(';').findAll { !it.isBlank() }.collect { new File(it.trim()) }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = gameDir
+                        programArguments.addAll('--width', '1100', '--height', '800')
+                        systemProperty('heroes.preview.oldlandwalk', 'true')
+                        for (key in ['hills', 'ends', 'nethers']) if (asked.containsKey(key)) systemProperty('heroes.oldlandwalk.' + key, asked[key])
+                        systemProperty('heroes.oldlandwalk.stays', String.valueOf(asked.containsKey('stays')))
+                    }
+                }
+            }
+            tasks.named('runClient') { task ->
+                task.dependsOn(tasks.named('oldLandWalkCheckClasses'))
+                def mods = new File(gameDir, 'mods')
+                task.doFirst {
+                    mods.mkdirs()
+                    mods.listFiles()?.findAll { it.name.endsWith('.jar') }?.each { it.delete() }
+                    jars.each { jar ->
+                        if (!jar.isFile()) throw new GradleException("No such jar for -PclientMods: ${jar}")
+                        java.nio.file.Files.copy(jar.toPath(), new File(mods, jar.name).toPath())
+                    }
+                }
+            }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

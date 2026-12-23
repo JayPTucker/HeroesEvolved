@@ -380,12 +380,12 @@ public final class WholeSword {
             WalkerData data = WalkerData.get(p.getServer());
             data.of(p.getUUID()).last = to.key();
             data.setDirty();
-            Doors.open(p, to, at, along, DOOR_LENGTH, DOOR_WIDTH, DOOR_TICKS);
+            boolean open = Doors.open(p, to, at, along, DOOR_LENGTH, DOOR_WIDTH, DOOR_TICKS);
             sound(p, at, SoundEvents.GLASS_BREAK, 1.6F, .4F);
             sound(p, at, SoundEvents.END_PORTAL_SPAWN, .25F, 1.6F);
             shake(p, at, 14, .3F, 8);
             for (LivingEntity t : StyleHits.foes(p, at, 1.8)) { strike(p, t, damage(p, 9), p.getEyePosition()); Casts.move(t, StyleHits.level(p).scale(.8).add(0, .25, 0)); }
-            strain(p, to.cracks());
+            if (open) strain(p, to.cracks());
             return false;
         }
     }

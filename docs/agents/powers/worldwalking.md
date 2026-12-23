@@ -17,7 +17,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 | Every seam: opening, shutting, what crosses, which one is looked at | `Seams`; on the client `client/ClientSeams` |
 | The one place behind them all: which land, its offset, what is sent | `OldLand`; drawn by `OldLandView` |
 | The five core moves | `DrawingCut`, `StepAside`, `Sheathe`, `Exile`, `BorrowedGround` |
-| Walking in the old land | `Walk`, `OldGround`, `mixin/OldLandCollisionMixin`; drawn by `OldWalkView` |
+| Walking in the old land | `Walk`, `OldGround`, `mixin/OldLandCollisionMixin`, `mixin/OldLandStepMixin`; drawn by `OldWalkView` |
+| Where this power may put anybody down | `Footing`, the one place to ask |
 | The skipped heartbeat | `Heartbeat`, `mixin/TemporalMobAnimationMixin` |
 | The whole sword and its five keys | `WholeSword`, `Doors` (Worldcut, Crossroads), `Pick`, `Waymarks` |
 | What is saved: waymarks, places stood in, the Pocket | `WalkerData` |
@@ -91,6 +92,40 @@ The power goes to whoever had Space-Time and has to wake in them again in its ow
 - **Doors are seams too** (`Seams.door`), each looking on a land of its own numbered `-1 - seam.id`.
 - **An exile never leaves this world.** The body stays where it went in, hidden and held, and only its drawing tumbles in the
   old land, so an unloading chunk or a crash can't lose it. Never move a mob to another level to "store" it.
+
+## Never under the world
+
+The user, December 22, 2026: "you have a chance to fall through the world entirely and into the void possibly". Their
+old Overworld is a superflat four blocks thick, and a walk begun a few blocks downhill from where the two grounds were
+lined up began *below its bedrock*. `Walk.room` asked only whether the spot was empty, and all that lies under a world is
+empty. They fell the whole walk, through this world, and came out under it: 113 blocks down in a five second test.
+
+- **Empty is not footing.** Whatever moves a body asks `Footing`: `good` (room, and something under it), `along` (a step
+  may cross a gap but stops at the edge of the void), `near` and `back` (the nearest good place, else where they went in).
+  Never use `SpeedService.safe` or `noCollision` alone to choose where somebody ends up.
+- **A walk begins only over old ground** (`OldLand.under`, asked of the real old world, since a snapshot ends 30 blocks
+  down). With none, the grounds are lined up again from where they stand (`OldLand.anew`), or it is refused if a seam is open.
+- **A walk lets go** (`Walk.falls`) under the bottom of this world, or 4 blocks below the last place with old ground under
+  it, and puts them back by that place, not where they have fallen to. The old End is all edges, and players dig.
+- **Where they went in is kept on the player too** (`old_walk` in their persistent data), so a crash in the middle of a
+  walk is repaired at login. `Walk.clear` puts everyone back before a stopping server saves them.
+- **Ground straight below isn't enough either.** The real client was let go 14 blocks up with one corner over a ledge,
+  drifted off it as it fell and died in the lava beside it. The further there is to fall, the wider the place has to be
+  clear of lava, fire and the void (`Footing.roomy`). Magma, fires and cactus are no place to stand.
+- **Fire outlasts a walk.** Damage is refused while they walk, but this world's lava still set their body alight, for 15
+  seconds that began to hurt when the walk was over. `Walking.cool` holds the flames to what they went in with. Anything
+  else this world can leave on a body (a status, a timer) needs the same: refusing the damage isn't enough.
+- **While somebody walks, `level.noCollision(player, box)` and `SpeedService.safe` answer from the old land.** To ask
+  about this world, leave the entity out (`Footing.stands(level, box)`), or stop the walk first.
+- **A walker's steps don't go through the world's own block search** (`OldGround.collide`, from `OldLandStepMixin`).
+  Lithium, which is in the user's modpack, skips every section that is all air *in this world*, and a walker over a
+  ravine or in the End stands in one. It copies the game's rules for stopping and stepping up;
+  `FootingGameTests.theOldLandIsWalkedLikeAnyGround` holds it to them. Sneaking at an edge still asks the world.
+- **Not everything is kept from the void:** Exile may still throw a monster over it, and the power never makes anyone
+  immune to it. Only players, and anyone this power carries, are put somewhere good.
+- **Testing it:** `OldLand.lay` gives a test its own old land at any offset. A game test's player has no client, and it is
+  the client that moves a body, so also run `tools/old-land-walk-check.init.gradle`: a real client walks downhill over a
+  superflat old world, off an island of the End, in the Nether and through Save and Quit.
 
 ## The look: five rules
 
