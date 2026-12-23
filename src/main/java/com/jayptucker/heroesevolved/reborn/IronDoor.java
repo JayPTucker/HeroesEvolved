@@ -350,7 +350,7 @@ public final class IronDoor {
         Meridian.standDown(server);
         ServerPlayer holds = s.runner.hasDisconnected() ? s.parts.values().stream().filter(p -> !p.hasDisconnected()).findFirst().orElse(null) : s.runner;
         if (holds != null) scarf(holds);
-        for (ServerPlayer p : s.parts.values()) if (!p.hasDisconnected()) p.sendSystemMessage(Component.translatable("reborn.heroesevolved.noonday.after").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        for (ServerPlayer p : s.parts.values()) if (!p.hasDisconnected()) p.sendSystemMessage(Component.translatable("reborn.heroesevolved.noonday.after", (holds == null ? p : holds).getDisplayName()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         NoonTower.tell(s.world, s.site);
     }
     /** Lily's scarf is in {@code p}'s things, in hand if there is nothing in it. */

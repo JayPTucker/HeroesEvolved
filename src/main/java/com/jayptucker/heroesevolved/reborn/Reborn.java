@@ -246,9 +246,13 @@ public final class Reborn {
         String story = !running(server) ? null : !Team.missing(server).isEmpty()
                 ? "What comes next takes a team of Evolved people, and not all of them are with you. If one of you has stopped playing, whoever runs this world can give what they had to somebody else."
                 : beat(server) == Beat.TOWN ? town(server, p) : beat(server) == Beat.TOUR ? Tour.lead(server)
+                : tells(server) ? "Guynorman is out looking for her. Peter is in, at his shop. Somebody has to tell him."
                 : at(server, Beat.VISITED) && RebornData.get(server).flag(TOLD_PETER) ? "Peter has gone up to the lab, to talk to Lily. Stay near the town, and be indoors after dark." : beat(server).lead;
         return story != null ? story : elsewhere(p);
     }
+
+    /** The chapter is over but for telling Peter, where there is one. */
+    private static boolean tells(MinecraftServer server) { return at(server, Beat.DONE) && !RebornData.get(server).flag(Aftermath.TOLD) && OldPeter.here(server); }
 
     /** The first beat's: a different line in the wild, in the town, and while somebody is still to come. */
     private static @Nullable String town(MinecraftServer server, ServerPlayer p) {
@@ -336,6 +340,7 @@ public final class Reborn {
         if (beat == Beat.TOUR) line = Tour.track(server);
         // (He has been told: there is nowhere to send them until Guynorman calls.)
         if (beat == Beat.VISITED && RebornData.get(server).flag(TOLD_PETER)) return new RebornLeadPayload("Be indoors after dark", Optional.empty());
+        if (tells(server)) return new RebornLeadPayload("Tell Peter", Optional.ofNullable(place(world, Beat.Spot.SHOP)));
         if (line.isEmpty()) return RebornLeadPayload.NOTHING;
         return new RebornLeadPayload(line.length() > 120 ? line.substring(0, 119) + "…" : line, Optional.ofNullable(place(world, beat.to)));
     }

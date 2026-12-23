@@ -988,7 +988,6 @@ def head(g, lit):
     for c in range(3):
         for r in range(4):
             g.put(a + 1, floor + 1 + r, 52 - c, steel(r * 3 + c))
-    g.sign(a - 1, floor + 3, 56, 'west', 'shuts', 'NO HANDLE|ON THIS SIDE|SHUTS FROM|INSIDE ONLY', 'red', 'dark_oak')
     # ---- the gauges, and the desk under them
     for x in range(18, 23):
         for y in (floor + 2, floor + 3):
@@ -1019,6 +1018,8 @@ def head(g, lit):
                 g.put(x, floor - 2, z, DARK if x > x0 + 3 else st('polished_deepslate', 'east', True))
             if x > x0 + 3:
                 g.put(x, floor - 3, z, DARK if x > x0 + 4 else st('polished_deepslate', 'east', True))
+    # (After the air over the balcony, or it is gone again.)
+    g.sign(a - 1, floor + 3, 56, 'west', 'shuts', 'NO HANDLE|ON THIS SIDE|SHUTS FROM|INSIDE ONLY', 'red', 'dark_oak')
     for z in (50, 58):
         g.box(a, floor - 5, z, a, floor - 3, z, DARK)
     for x in range(a, 17):                       # its south arm, round to the head of the stair

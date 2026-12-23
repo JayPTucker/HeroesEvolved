@@ -10,8 +10,12 @@ import com.jayptucker.heroesevolved.reborn.TowerGeometry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -21,6 +25,9 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
 
@@ -35,6 +42,8 @@ public final class HallFilm {
     private static @Nullable GirdersPayload told;
     private static @Nullable Site site;
     private static @Nullable ClientLevel where;
+    /** The glass of the light's shaft, out of the way while it plays. */
+    private static final Map<BlockPos, BlockState> GLASS = new HashMap<>();
 
     private static final MomentFilm.Reel REEL = new MomentFilm.Reel() {
         @Override public int end() { return HALL_END; }
@@ -59,9 +68,25 @@ public final class HallFilm {
         where = level;
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen != null) mc.setScreen(null);
+        clear(level);
         MomentFilm.start(REEL, p.start());
     }
-    static void stop() { MomentFilm.stop(REEL); told = null; site = null; where = null; }
+    /**
+     * The light comes down between panes of yellow glass, which stand between the lens and everything in the hall: for as long as
+     * this plays they are nowhere on this screen, and only the light {@code TowerArt} draws is there.
+     */
+    private static void clear(ClientLevel level) {
+        back();
+        BlockPos.betweenClosed(site.cell(15, 1, 15), site.cell(26, 31, 48)).forEach(at -> {
+            BlockState is = level.getBlockState(at);
+            if (is.is(Blocks.YELLOW_STAINED_GLASS)) { GLASS.put(at.immutable(), is); level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE); }
+        });
+    }
+    private static void back() {
+        if (here()) GLASS.forEach((at, was) -> { if (where.getBlockState(at).isAir()) where.setBlock(at, was, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE); });
+        GLASS.clear();
+    }
+    static void stop() { MomentFilm.stop(REEL); back(); told = null; site = null; where = null; }
 
     private static boolean here() { return where != null && Minecraft.getInstance().level == where; }
     public static float t(float partial) { return told == null ? -1 : MomentFilm.t(REEL, partial); }
@@ -77,8 +102,8 @@ public final class HallFilm {
 
     private static @Nullable Vec3[] lens(float t) {
         if (site == null) return null;
-        // From behind them, over the rail: the hall, and the only light in it.
-        if (t < CASE_AT) { float in = k(t, -14, CASE_AT + 16); return shot(25.6 - .4 * in, 12.2 - 1.8 * in, 29.4 - 3 * in, 21.5 - .7 * in, 4.5 - 1.5 * in, 18 - in); }
+        // From beside them, over the rail: the hall, and the only light in it.
+        if (t < CASE_AT) { float in = k(t, -14, CASE_AT + 16); return shot(31 - 1.7 * in, 10.2 - .7 * in, 25.3 - .2 * in, 21.6 - .9 * in, 4.6 - 1.2 * in, 18.4 - 1.4 * in); }
         // Somebody has been reading.
         if (t < SUN_AT) { float in = k(t, CASE_AT - 10, SUN_AT + 10); return shot(22.6 - .7 * in, 3.4 - .15 * in, 11.6 + .5 * in, 20.4 + .15 * in, 1.9, 14.6); }
         // The sun, scar and all. That is not a scar.

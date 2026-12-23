@@ -16,12 +16,12 @@ import java.util.Optional;
 public record TownAheadPayload(Optional<Place> town, boolean arrived) implements CustomPacketPayload {
     /**
      * Its bell, the lamp on the lab's dome, the middle of the boards round the map table there, whether what is under them is
-     * still hidden, and its street lamps ({@link #MOST_LIGHTS} at most), which are seen from farther off than it is.
+     * still hidden, whether the lamp is out, and its street lamps ({@link #MOST_LIGHTS} at most), which are seen from farther off than it is.
      */
-    public record Place(BlockPos bell, BlockPos lamp, BlockPos boards, boolean hidden, List<BlockPos> lights) {
+    public record Place(BlockPos bell, BlockPos lamp, BlockPos boards, boolean hidden, boolean dark, List<BlockPos> lights) {
         public static final int MOST_LIGHTS = 64;
         static final StreamCodec<RegistryFriendlyByteBuf, Place> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Place::bell,
-                BlockPos.STREAM_CODEC, Place::lamp, BlockPos.STREAM_CODEC, Place::boards, ByteBufCodecs.BOOL, Place::hidden,
+                BlockPos.STREAM_CODEC, Place::lamp, BlockPos.STREAM_CODEC, Place::boards, ByteBufCodecs.BOOL, Place::hidden, ByteBufCodecs.BOOL, Place::dark,
                 BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list(MOST_LIGHTS)), Place::lights, Place::new);
     }
     public static final TownAheadPayload NOWHERE = new TownAheadPayload(Optional.empty(), false);

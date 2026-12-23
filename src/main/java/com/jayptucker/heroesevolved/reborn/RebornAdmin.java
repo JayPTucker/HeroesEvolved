@@ -145,6 +145,7 @@ public final class RebornAdmin {
         com.jayptucker.heroesevolved.nights.Nights.first(server, beat.from(Beat.VISITED));
         RebornData.get(server).flag(Reborn.VISITED, beat.from(Beat.VISITED));
         if (!beat.from(Beat.CALL)) RebornData.get(server).flag(Reborn.TOLD_PETER, false);
+        if (beat.before(Beat.AFTER)) RebornData.get(server).flag(Aftermath.TOLD, false);
         ServerLevel world = NewWorld.world(server);
         if (world != null) {
             PictureHouse.fall(world, beat.from(Beat.GIRDERS));

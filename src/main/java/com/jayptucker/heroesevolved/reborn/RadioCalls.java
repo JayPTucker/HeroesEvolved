@@ -21,7 +21,7 @@ import java.util.List;
  * The quiet days, as Guynorman's radio tells them (docs/volume-two-chapter-one.md, "The radio"), and the one place that counts
  * them: from the day the girders fell ({@link RebornData#fell}). On the second morning after it people have stopped talking
  * and Peter's shop is open again; on the fourth he calls for help, once everyone the story waits for is on the server, and
- * goes on calling until they come.
+ * goes on calling until they come. Once he has gone out himself it only hisses ({@link Aftermath}).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class RadioCalls {

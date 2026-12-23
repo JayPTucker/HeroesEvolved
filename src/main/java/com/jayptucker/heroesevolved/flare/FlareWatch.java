@@ -120,6 +120,7 @@ public final class FlareWatch extends SavedData {
         MinecraftServer server = p.getServer();
         if (server == null || !knows(server, p.getUUID())) return null;
         if (turned(server)) return null;
+        if (waits(server)) return "The Noonday Readings say a solar flare will hit this world. There's time yet: nobody can put a day to it.";
         String next = com.jayptucker.heroesevolved.turning.Turning.lead(server, p);
         if (!counting(server)) return "The Noonday Readings say a solar flare will hit this world. There's time yet: nobody can put a day to it. " + next;
         if (remaining(server) == 0) return "The flare has hit. The sun burns anything in the open by day and the land gets worse each day: keep under a roof, or sealed in a protective suit. It can still be turned. " + next;

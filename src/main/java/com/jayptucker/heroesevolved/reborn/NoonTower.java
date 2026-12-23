@@ -156,7 +156,9 @@ public final class NoonTower {
     static Map<BlockPos, BlockState> lamps() {
         if (lamps == null) {
             lamps = new HashMap<>();
-            for (Blueprint.Cell c : drawn(WHOLE)) if (c.state() != null && !dim(c.state()).equals(c.state())) lamps.put(c.offset(), c.state());
+            // (Its cells are counted from its anchor, which is the ground: 16 up from the corner a Site counts from.)
+            Blueprint whole = Blueprint.load(WHOLE);
+            for (Blueprint.Cell c : drawn(WHOLE)) if (c.state() != null && !dim(c.state()).equals(c.state())) lamps.put(c.offset().offset(whole.anchorX, whole.anchorY, whole.anchorZ), c.state());
         }
         return lamps;
     }

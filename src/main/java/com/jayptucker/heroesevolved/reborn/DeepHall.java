@@ -110,6 +110,8 @@ public final class DeepHall {
 
     /** Whether a cell of the drawing is in the hall. */
     static boolean inside(BlockPos c) { return c.getY() < 12 && c.getZ() < 26; }
+    /** Whether a point of the drawing is in the hall itself, not only near it on the far side of its iron. */
+    private static boolean within(Vec3 in) { return in.x > 6 && in.x < 35 && in.y > 0 && in.y < 12 && in.z > 3 && in.z < HALL_Z; }
     static boolean playing() { return scene != null; }
     public static boolean watching(ServerPlayer p) { return scene != null && scene.watching.containsKey(p.getUUID()); }
     public static void skipped(ServerPlayer p) { if (scene != null) scene.watching.remove(p.getUUID()); }
@@ -142,7 +144,7 @@ public final class DeepHall {
     private static void gather(ServerLevel world, Site site) {
         Vec3 middle = TowerGeometry.at(site, HALL);
         // (Folded in, dropped in, let in: however the first of them got there, the way is open for the rest.)
-        if (NoonTower.shut(world.getServer()) && !Gathering.round(world, middle, REACH).isEmpty()) open(world, site);
+        if (NoonTower.shut(world.getServer()) && world.players().stream().anyMatch(p -> p.isAlive() && !p.isSpectator() && within(NoonTower.in(site, p.position())))) open(world, site);
         List<BlockPos> spots = new ArrayList<>();
         for (int i = 0; i < 8; i++) spots.add(BlockPos.containing(TowerGeometry.at(site, hallMark(i))));
         if (NoonTower.shut(world.getServer()) || slides >= 0) return;

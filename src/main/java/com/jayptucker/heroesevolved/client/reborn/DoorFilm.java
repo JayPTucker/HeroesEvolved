@@ -113,13 +113,13 @@ public final class DoorFilm {
         // In at the doorway flat out; and past it, only running.
         if (t < HANDS - 8) { float in = k(t, GOES - 4, HANDS); return shot(17.4 + .3 * in, 34.2 + .1 * in, 51.4 - .3 * in, 13.4 + 2.6 * in, 34, 54.5); }
         // Their hands, all of them.
-        if (t < CLEARS) { float in = k(t, HANDS - 8, CLEARS); return shot(17.1 - .1 * in, 34.95 - .1 * in, 56.9 - .3 * in, 17.9, 34.25, 54.4); }
+        if (t < CLEARS) { float in = k(t, HANDS - 8, CLEARS); return shot(18.9 - .15 * in, 35 - .1 * in, 56.9 - .3 * in, 17.45, 34.3, 54.5); }
         // It opens. You've got her.
         if (t < RUNS + 2) { float in = k(t, CLEARS, RUNS); return shot(15 - .5 * in, 34.7, 56.9 + .1 * in, 17.4 - .6 * in, 33.95, 54.5); }
         // Out.
         if (t < NO_WHEEL) { float in = k(t, RUNS + 2, NO_WHEEL); return shot(6.7 + .3 * in, 35.3 - .1 * in, 51.3 + .3 * in, 12.8 - .8 * in, 34.1, 54.5); }
         // No wheel on this side; and why.
-        if (t < NO_WHEEL + 34) { float in = k(t, NO_WHEEL, NO_WHEEL + 34); return shot(10.4 + .2 * in, 34.8, 55.9 - .2 * in, 14.1, 34.3, 52.7); }
+        if (t < NO_WHEEL + 34) { float in = k(t, NO_WHEEL, NO_WHEEL + 34); return shot(10.9 + .1 * in, 35.7 - .1 * in, 52.4 + .15 * in, 12.9, 35.05, 55.9); }
         if (t < DIALS) { float in = k(t, NO_WHEEL + 34, DIALS); return shot(9.7 + .3 * in, 35.3, 55 + .1 * in, 12.4, 35.5, 56.5); }
         // Past her shoulder: she reads them, and does the sum.
         if (t < BACK_IN - 18) { float in = k(t, DIALS, BACK_IN); return shot(10.2 + .2 * in, 34.95, 53.55, 18.5, 34.7, 57.3); }

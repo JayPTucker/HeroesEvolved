@@ -117,7 +117,9 @@ public final class OldPeter {
         if (!keeps(world.getServer())) return null;
         if (out(world.getServer())) return null;
         long time = world.getDayTime() % 24_000;
-        return time >= OPENS && time < BENCH ? shop.counter : time >= BENCH && time < IN ? shop.bench.get(shop.bench.size() / 2) : null;
+        // He is waiting up for them, the night they come back without her.
+        boolean waits = Reborn.from(world.getServer(), Beat.AFTER) && !RebornData.get(world.getServer()).flag(Aftermath.TOLD);
+        return time >= OPENS && time < BENCH ? shop.counter : waits || time >= BENCH && time < IN ? shop.bench.get(shop.bench.size() / 2) : null;
     }
 
     @SubscribeEvent
@@ -265,7 +267,8 @@ public final class OldPeter {
         RebornData d = RebornData.get(server);
         if (Reborn.at(server, Beat.TOUR) && Tour.going()) { s.say("Go on, catch her up. She'll wait, but she'll make a face about it."); return s; }
         if (d.flag("peter:met:" + p.getUUID(), true) && !Reborn.waitsFor(server, p.getUUID())) s.say("You too? You fell as well? ...Then it isn't finished letting people out. That's the best news I've had in years. I'm Peter.");
-        if (Reborn.from(server, Beat.SHOP) && d.flag("peter:lamp", true)) s.say("Lily was in. Lamp oil, string, a compass. For her drawings, she said.");
+        if (Reborn.from(server, Beat.AFTER)) { after(s, p, him); return s; }
+        if (Reborn.from(server, Beat.SHOP) && Reborn.beat(server).before(Beat.CALL) && d.flag("peter:lamp", true)) s.say("Lily was in. Lamp oil, string, a compass. For her drawings, she said.");
         // What came in the night can't wait behind the nails.
         if (Reborn.at(server, Beat.VISITED) && !d.flag(Reborn.TOLD_PETER)) {
             s.ask("Morning. You look like I did, my first year.", null, Dialogue.option("They came last night. They knew our names.", then -> told(then, server, him)),
@@ -274,6 +277,23 @@ public final class OldPeter {
         }
         menu(s, p, him, him.isPassenger() ? "Sit down, if you like. You can see where it isn't, from here. It's just past the water tower." : "What do you need? Don't say nothing. Everybody needs string.", new HashSet<>());
         return s;
+    }
+
+    /** They have come back without her, and he is the one who is in. */
+    private static void after(Dialogue.Script s, ServerPlayer p, StoryActorEntity him) {
+        MinecraftServer server = p.server;
+        if (RebornData.get(server).flag(Aftermath.TOLD)) {
+            menu(s, p, him, him.isPassenger() ? "Sit with me a while. You needn't say anything." : "Come in. You don't have to buy anything. Nobody has to buy anything today.", new HashSet<>());
+            return;
+        }
+        s.say("He went out after her. I couldn't stop him.", () -> him.pose(Pose.IDLE));
+        s.ask("...Come on. Sit down. Tell me.", null,
+                Dialogue.option("We had her. She was out.", then -> then.ask("Was?", () -> him.pose(him.isPassenger() ? Pose.IDLE : Pose.STARTLE),
+                        Dialogue.option("That door only shuts from the inside.", last -> last
+                                .say("...", () -> him.pose(Pose.IDLE))
+                                .say("I said I'd take care of her.")
+                                .then(() -> { if (RebornData.get(server).flag(Aftermath.TOLD, true)) server.getPlayerList().getPlayers().forEach(Reborn::tell); })))),
+                Dialogue.option("Not yet.", then -> then.say("All right. There's no hurry. I'm not going anywhere.")));
     }
 
     /** The night, the button and the needles. He goes straight up to the lab with it. */
@@ -302,7 +322,9 @@ public final class OldPeter {
             then.say("She went in a second ahead of me, and she wasn't here when I landed. So it doesn't let you out in the order you went in. I came out early. You came out today.");
             then.say("I've done it on paper a hundred times, and it keeps saying the same thing. She's not lost. She's late.");
         });
-        topic(options, asked, back, "What's wrong with Guynorman?", then -> {
+        if (Reborn.from(server, Beat.AFTER)) topic(options, asked, back, "Where did Guynorman go?", then ->
+                then.say("Out past the mill, the last anybody saw. He took a lamp, and he didn't take a coat. He'll walk till the oil runs out. Then he'll come back for more oil."));
+        else topic(options, asked, back, "What's wrong with Guynorman?", then -> {
             then.say("Maybe nothing. He's kind. He's funny. I've sold him nails for twenty years. But there's a light under his floor at three in the morning, and if you ask him, there's no downstairs. He asked me for a drop of blood once. For a survey.");
             then.say("Lily's all right. Lily's the best of them. Just be careful what you leave on his table. ...I might be wrong. I'd like to be.");
         });

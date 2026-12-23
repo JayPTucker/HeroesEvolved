@@ -84,10 +84,14 @@ public final class StoryLead {
         return null;
     }
 
-    /** The lead of someone who crossed into the new world: the countdown once they know of it, else Volume Two ({@code reborn/Reborn}). */
+    /**
+     * The lead of someone who crossed into the new world: the countdown once they know of it, else Volume Two ({@code reborn/Reborn}).
+     * While the countdown waits for the story's next chapter the story comes first, and what they read at Noonday after it.
+     */
     private static String beyond(ServerPlayer player) {
         String watch = com.jayptucker.heroesevolved.flare.FlareWatch.lead(player);
-        return watch != null ? watch : com.jayptucker.heroesevolved.reborn.Reborn.lead(player);
+        String story = watch == null || com.jayptucker.heroesevolved.flare.FlareWatch.waits(player.server) ? com.jayptucker.heroesevolved.reborn.Reborn.lead(player) : null;
+        return story == null ? watch : watch == null || story.length() + watch.length() > 500 ? story : story + "\n\n" + watch;
     }
 
     /** The key the player has bound to the Journal, shown as their own key on their screen. */

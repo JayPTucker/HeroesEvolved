@@ -160,6 +160,8 @@ public final class LandfallClient {
         Minecraft mc = Minecraft.getInstance();
         // Ended while still down (the console's cancel or undo): up at once, as the server has stood them up.
         if (cameRound && com.jayptucker.heroesevolved.client.DazeView.active()) com.jayptucker.heroesevolved.client.DazeView.clear();
+        // (Or before the daze had them: this client laid the body down itself, and nothing else would ever get it up.)
+        else if (stage == Stage.STRUCK && mc.player != null && mc.player.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING && !com.jayptucker.heroesevolved.client.DazeView.active()) mc.player.setForcedPose(null);
         cameRound = titled = alone = false;
         VolumeTitle.end();
         CloudFall.stop();

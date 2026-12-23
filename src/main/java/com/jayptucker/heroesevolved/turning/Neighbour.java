@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.flare.FlareNews.Stage;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
+import com.jayptucker.heroesevolved.reborn.Aftermath;
 import com.jayptucker.heroesevolved.reborn.Beat;
 import com.jayptucker.heroesevolved.reborn.KitchenTable;
 import com.jayptucker.heroesevolved.reborn.Radios;
@@ -105,6 +106,8 @@ public final class Neighbour {
         TurningData data = TurningData.get(server);
         if (data.home == null) settle(world, data);
         if (data.home != null && data.town == null) named(world, data);
+        // The door at Noonday has shut, and he has gone out to look for her (Volume Two, Chapter One).
+        if (Aftermath.away(server) && !lent) { leave(); return; }
         if (data.home != null) keep(world, data);
     }
 
@@ -216,6 +219,8 @@ public final class Neighbour {
         }
         Observatory.Dome dome = data.home != null ? data.home : data.hint;
         BlockPos at = dome.cell(10, 1, 10);
+        if (Aftermath.away(level.getServer()) && at.closerThan(here.bell(), here.reach() + 24))
+            return "Guynorman, at the observatory. Only he isn't in. He went out after his girl with a lamp and no coat, and he hasn't come back.";
         if (at.closerThan(here.bell(), here.reach() + 24))
             return "Guynorman, at the observatory. The white dome. He'll be delighted. You won't get away inside the hour.";
         String way = Wanderer.compassFrom(here.bell(), at) + " of here, about " + Math.round(Math.sqrt(at.distSqr(here.bell())) / 50) * 50 + " blocks";

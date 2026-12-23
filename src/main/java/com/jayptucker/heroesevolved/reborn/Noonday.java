@@ -40,5 +40,7 @@ public final class Noonday {
 
     /** For tests, and for a world that has just been changed under it. */
     static void forget() { site = null; none = false; }
+    /** For tests: the story means this one. */
+    static void stands(OutpostStructure.Site at) { site = at; none = false; }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { forget(); }
 }
