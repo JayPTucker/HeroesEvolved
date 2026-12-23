@@ -135,6 +135,54 @@ public final class TurningGameTests {
         });
     }
 
+    /** "RF first, a spot to plug in something, plus the powers": nothing anybody can do fills the coil before it, and once it is in, only powers do. */
+    @GameTest(template = "rewind_empty", batch = "turning.socket", timeoutTicks = 100)
+    public static void aMastWantsItsForgeEnergyAndThenPowers(GameTestHelper h) {
+        yard(h, 17_050, (level, site) -> {
+            ServerPlayer p = player(h, "socket-1");
+            put(p, site, 20.5, 12.5, 20.5, 20);
+            TurningData data = TurningData.get(level.getServer());
+            data.plan = true;
+            BlockPos foot = Turning.middle(site);
+            level.setBlock(foot, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);        // as a station built before there were sockets has it
+            MastSocket.Entity socket = Masts.socket(level, foot);
+            h.assertTrue(socket != null && level.getBlockState(foot).is(com.jayptucker.heroesevolved.registry.ModBlocks.MAST_SOCKET.get()), "A station that never had one is given one");
+            int most = socket.energy().getMaxEnergyStored();
+            Masts.used(p, socket, 80);
+            h.assertTrue(data.charge.isEmpty() && Masts.sent().isEmpty(), "A power does nothing for a dead mast, and nobody hears of it");
+            // A cable, on any side of it.
+            for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+                var plug = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, foot, side);
+                h.assertTrue(plug != null && plug.canReceive() && !plug.canExtract() && plug.receiveEnergy(1_000, false) == 1_000 && plug.extractEnergy(1_000, false) == 0, "It takes electricity from the " + side + ", and gives none back");
+            }
+            h.assertTrue(socket.energy().getEnergyStored() == 6_000, "All of it is in there: " + socket.energy().getEnergyStored());
+            // By hand.
+            Masts.crank(p, socket);
+            h.assertTrue(socket.energy().getEnergyStored() == 6_000 + Masts.CRANK && data.charge.isEmpty(), "The crank makes electricity, and nothing else");
+            // Lightning.
+            int bolt = com.jayptucker.heroesevolved.grid.GridDisruption.charge(null, level, foot, 40_000);
+            h.assertTrue(bolt == 40_000, "A Thunderstrike goes in whole: " + bolt);
+            // A battery somebody holds against it: it gives what it has, and no more than is wanted.
+            var small = new net.neoforged.neoforge.energy.EnergyStorage(100_000, 100_000, 1_000, 100_000);
+            h.assertTrue(socket.pour(small) == 100_000 && small.getEnergyStored() == 0, "A battery empties into it");
+            h.assertTrue(!socket.powered() && data.charge.isEmpty(), "Not yet: " + socket.energy().getEnergyStored());
+            var large = new net.neoforged.neoforge.energy.EnergyStorage(5_000_000, 5_000_000, 5_000_000, 5_000_000);
+            socket.pour(large);
+            h.assertTrue(socket.powered() && large.getEnergyStored() == 5_000_000 - (most - 146_000 - Masts.CRANK), "and a big one is only out by what was wanted: " + large.getEnergyStored());
+            // Then powers, and only powers.
+            Masts.crank(p, socket);
+            h.assertTrue(data.charge.isEmpty(), "The crank never fills the coil");
+            Masts.used(p, socket, 80);
+            h.assertTrue(Math.abs(data.charge.get(foot) - 80 / Masts.FULL) < .001F && !Masts.sent().isEmpty(), "A power does: " + data.charge);
+            var saved = socket.saveWithoutMetadata(level.registryAccess());
+            var again = new MastSocket.Entity(foot, level.getBlockState(foot));
+            again.loadWithComponents(saved, level.registryAccess());
+            h.assertTrue(again.powered(), "It keeps its electricity");
+            Masts.used(p, socket, (int) Masts.FULL);
+            h.assertTrue(data.masts.equals(List.of(foot)) && socket.energy().getEnergyStored() == 0, "Turned, it has used it");
+        });
+    }
+
     @GameTest(template = "rewind_empty", batch = "turning.ring", timeoutTicks = 100)
     public static void theRingWantsThreeMastsDaylightAndEverybody(GameTestHelper h) {
         yard(h, 17_100, (level, site) -> {

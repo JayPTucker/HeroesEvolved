@@ -176,7 +176,7 @@ public final class AdminLayout {
                     line("noonday", 10, "Noonday's locked room", "Right at the bottom of it, behind the iron the pass opens. The date is in there, and the flare's countdown starts.", List.of(film(Cutscene.HALL)), just("noonday", "", "", RebornAdmin.ROW, 19, 20)),
                     line("run", 11, "The run", "Up the tower, and the door that shuts from the inside.", List.of(film(Cutscene.DOOR)), just("run", "", "", RebornAdmin.ROW, 21)))),
             new Chapter("CHAPTER TWO (waiting)", List.of(
-                    line("masts", 12, "The three masts", "Guynorman's plan, and the masts it takes.", List.of(), some("masts", "", "turning", 0, 1, 2, 3)),
+                    line("masts", 12, "The three masts", "Guynorman's plan, and the masts it takes: each wants Forge Energy first, and then powers.", List.of(), some("masts", "", "turning", 0, 1, 8, 2, 3)),
                     line("flare", 13, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)))));
 
     /** The story of {@code side}, from first to last. */

@@ -479,7 +479,7 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.turning.TurningCommands.status(server) + " Start the fight takes this player to Noonday's ring by day with the masts turned. Next goes on to his next phase, his end, or the rings full."
                         + " Cancel ends it and forgets the masts, the plan and that he was beaten.",
                 com.jayptucker.heroesevolved.turning.NoonFight.now() != null, true,
-                "Go to Guynorman", "He has a plan", "Turn the nearest mast", "Turn every mast", "Start the fight", "Next stage", "Start the push", "Stop the fight"));
+                "Go to Guynorman", "He has a plan", "Turn the nearest mast", "Turn every mast", "Start the fight", "Next stage", "Start the push", "Stop the fight", "Power the nearest mast"));
         out.replaceAll(row -> com.jayptucker.heroesevolved.events.WorldEventSettings.marked(server, row));
         return List.copyOf(out);
     }
@@ -842,6 +842,7 @@ public final class AdminEvents {
                 default -> target == null ? "Select an online player for this." : switch (variant) {
                     case 0 -> com.jayptucker.heroesevolved.turning.TurningCommands.visit(target);
                     case 2 -> com.jayptucker.heroesevolved.turning.TurningCommands.mast(target);
+                    case 8 -> com.jayptucker.heroesevolved.turning.TurningCommands.power(target);
                     default -> com.jayptucker.heroesevolved.turning.TurningCommands.start(target, variant == 6);
                 };
             };

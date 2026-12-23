@@ -158,6 +158,9 @@ public final class AdminStoryGameTests {
                         "The Director (" + turning.beaten + ") and the countdown at " + lines.get(i).title() + ": " + FlareWatch.status(server));
             }
             h.assertTrue(Reborn.at(server, Beat.DONE) && turning.plan && turning.masts.isEmpty(), "Chapter One is over, and he has his plan");
+            turning.charge.put(new BlockPos(9, 0, 0), .5F);
+            AdminStory.go(server, p, "masts");
+            h.assertTrue(turning.plan && turning.charge.isEmpty() && turning.beaten > 0, "A mast begun is not begun at the start of its own line");
             for (int i = 0; i < Masts.NEEDED; i++) turning.masts.add(new BlockPos(i, 0, 0));
             h.assertTrue(stands(server, Side.NEW, p).equals("flare") && AdminStory.ask(server, p, "flare").refused().contains("already"), "Three masts, and he was beaten long ago");
             FlareWatch.clear(server);

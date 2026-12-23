@@ -426,11 +426,12 @@ public final class AdminStory {
             out.add(new Change("The flare's countdown starts from the top: " + FlareWatch.words(FlareWatch.LENGTH) + " of real time.", () -> { if (!FlareWatch.counting(server)) FlareWatch.hitsIn(server, FlareWatch.LENGTH); }));
 
         // (He is beaten once, for the story and the flare alike: taking the masts back doesn't bring him back.)
-        if (n < LAST + 2 && (turning.plan && n <= LAST || !turning.masts.isEmpty()))
-            out.add(new Change("The masts are listening again. Guynorman and Theresa have met nobody.", () -> { int beaten = turning.beaten; TurningCommands.reset(server); turning.beaten = beaten; turning.setDirty(); }));
+        boolean begun = !turning.masts.isEmpty() || !turning.charge.isEmpty();
+        if (n < LAST + 2 && (turning.plan && n <= LAST || begun))
+            out.add(new Change("The masts are listening again, and their coils are empty. (Forge Energy in one that wasn't turned stays in it.) Guynorman and Theresa have met nobody.", () -> { int beaten = turning.beaten; TurningCommands.reset(server); turning.beaten = beaten; turning.setDirty(); }));
         if (n < PAST_HIM && turning.beaten > 0) out.add(new Change("The Director hasn't been beaten: he bars Noonday's gate.", () -> { turning.beaten = 0; turning.setDirty(); }));
         if (n >= PAST_HIM && turning.beaten == 0) out.add(new Change("The Director is beaten. Nobody is given his Glass.", () -> { if (turning.beaten == 0) { turning.beaten = 1; turning.setDirty(); } }));
-        if (n > LAST && (!turning.plan || n == LAST + 1 && !turning.masts.isEmpty())) out.add(new Change("Guynorman has read the papers and has his plan.", () -> TurningCommands.plan(server)));
+        if (n > LAST && (!turning.plan || n == LAST + 1 && begun)) out.add(new Change("Guynorman has read the papers and has his plan.", () -> TurningCommands.plan(server)));
         if (n == LAST + 2 && turning.masts.size() < Masts.NEEDED) out.add(new Change("The nearest " + Masts.NEEDED + " masts are turned, wherever they are.", () -> TurningCommands.masts(server)));
     }
 }

@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.client.TurningClient;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
 import com.jayptucker.heroesevolved.turning.DirectorEntity;
+import com.jayptucker.heroesevolved.turning.MastSocket;
 import com.jayptucker.heroesevolved.turning.NoonFight;
 import com.jayptucker.heroesevolved.turning.NoonGeometry;
 import com.jayptucker.heroesevolved.turning.NoonMirror;
@@ -64,13 +65,14 @@ final class NoonArt {
     static boolean live() {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null || !level.dimension().equals(com.jayptucker.heroesevolved.newworld.NewWorld.WORLD)) return false;
-        return !TurningClient.masts().isEmpty() || TurningClient.dome(0) > 0 || TurningClient.open();
+        return !TurningClient.masts().isEmpty() || !MastSocket.Entity.loaded().isEmpty() || TurningClient.dome(0) > 0 || TurningClient.open();
     }
 
     static void drawLive(Canvas c) {
         if (!live()) return;
         find();
         for (BlockPos mast : TurningClient.masts()) mast(c, mast);
+        for (MastSocket.Entity socket : MastSocket.Entity.loaded()) climb(c, socket);
         OutpostStructure.Site site = TurningClient.site();
         float up = TurningClient.dome(c.partial());
         boolean open = TurningClient.open();
@@ -108,6 +110,66 @@ final class NoonArt {
         float strength = (FlareClient.scarred() ? 1 : .3F) * (1 - .45F * c.daylight) * (c.soft() ? .55F : .5F);
         strand(c, at, 150 * Math.max(near, .4F), (float) Math.max(1.1, seen * .009), foot.hashCode(), strength);
         if (c.glow() && far < 200) c.glow(at, 3, GREEN, .5F * strength);
+    }
+
+    /** The riser's height over its socket, and how often the light goes round it on the way up. */
+    private static final float RISER = 27, ROUNDS = 6;
+
+    /** How far from the middle the light winds at {@code high} over the socket: out of it, round the legs, over the deck's rim, and in with the mast. */
+    private static float winds(float high) {
+        float r = Mth.lerp(smooth(0, 3.4F, high), .7F, 3.75F);
+        r = Mth.lerp(smooth(9.5F, 11.5F, high), r, 4.6F);
+        r = Mth.lerp(smooth(13.5F, 17, high), r, 2.35F);
+        return Mth.lerp(smooth(24, 27, high), r, 1);
+    }
+
+    /**
+     * What a mast has in it, wound round it from its socket up: two amber threads as high as its Forge Energy has come, running upwards, and
+     * then the players' own light, green and thicker, taking their place from the foot. With all its electricity in and nobody's
+     * power, the lamp on top beats: it is waiting. Turned, a little of the green stays.
+     */
+    private static void climb(Canvas c, MastSocket.Entity socket) {
+        if (c.solid() || socket.getLevel() != c.level) return;
+        float power = socket.turned() ? 0 : socket.drawnPower(c.partial()), coil = socket.drawnCoil(c.partial());
+        if (power < .003F && coil < .003F) return;
+        Vec3 foot = Vec3.atBottomCenterOf(socket.getBlockPos()).add(0, 1, 0);
+        double far = foot.distanceTo(c.camera());
+        if (far > 170) return;
+        float seen = (float) Math.max(1, far * .035), strength = c.soft() ? .8F : .55F;
+        for (int k = 0; k < 2; k++) thread(c, foot, coil, power, k * PI, .13F * seen, GOLD, ORANGE, strength * .85F, 5);
+        for (int k = 0; k < 3; k++) thread(c, foot, 0, coil, k * TAU / 3 + .4F, .17F * seen, k == 0 ? GREEN : k == 1 ? TEAL : VIOLET, GREEN, strength * (socket.turned() ? .4F : 1), 3);
+        if (power > coil && power < .995F) lead(c, foot, power, GOLD, ORANGE);
+        if (coil > .003F && !socket.turned()) lead(c, foot, coil, WHITE, GREEN);
+        if (power >= .995F && coil < .003F && c.glow()) {
+            float beat = .5F + .5F * Mth.sin(c.time() * .16F);
+            c.glow(foot.add(0, 32.5, 0), 1.4F + .8F * beat, GOLD, .35F + .4F * beat);
+        }
+    }
+
+    /** One thread wound round the riser between two shares of its height, brighter where the current in it is passing. */
+    private static void thread(Canvas c, Vec3 foot, float from, float to, float phase, float wide, float[] core, float[] body, float alpha, float pace) {
+        float high = (to - from) * RISER;
+        if (high < .05F) return;
+        int n = Math.max(6, Mth.ceil(high * 6));
+        Vec3[] p = new Vec3[n + 1];
+        float[] w = new float[n + 1], a = new float[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float u = Mth.lerp(i / (float) n, from, to), turn = u * ROUNDS * TAU + phase;
+            float out = winds(u * RISER);
+            p[i] = foot.add(Mth.cos(turn) * out, u * RISER - .5, Mth.sin(turn) * out);
+            float pass = .5F + .5F * Mth.sin(u * 46 - c.time() * .06F * pace + phase);
+            w[i] = wide * (.7F + .6F * pass);
+            a[i] = alpha * (.35F + .65F * pass) * Math.min(1, (n - i) / 3F + .25F) * (.15F + .85F * smooth(0, 2.2F, u * RISER));     // (thin at the socket, so its gauge can be read)
+        }
+        c.ribbon(p, w, c.soft() ? body : core, a);
+    }
+
+    /** The head of what is climbing: a ring round the mast, and its light. */
+    private static void lead(Canvas c, Vec3 foot, float share, float[] core, float[] body) {
+        Vec3 at = foot.add(0, share * RISER - .5, 0);
+        float beat = .5F + .5F * Mth.sin(c.time() * .5F);
+        c.ring(at, winds(share * RISER) + .1F * beat, .2F, c.soft() ? body : core, c.soft() ? .8F : .6F);
+        if (c.glow()) c.glow(at, 1.5F + .4F * beat, body, .4F);
     }
 
     /** One hanging strip of aurora, {@code high} tall and {@code wide} across, turned to the camera and always moving. */

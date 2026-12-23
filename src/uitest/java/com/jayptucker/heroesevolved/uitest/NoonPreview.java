@@ -264,16 +264,46 @@ public final class NoonPreview {
         run((mc, p) -> { for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) if (!p.serverLevel().isPositionEntityTicking(p.blockPosition().offset(x * 16, 0, z * 16))) return false; return true; });
         wait(100);
         then(p -> { p.setGameMode(GameType.SURVIVAL); p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 1 << 20, 4, false, false)); });
+        // Dead, half plugged in, and with all its electricity: close by, and from off.
+        view((l, p) -> socket(l, 2.6)); wait(20); shot("mast-socket-dead");
+        eyes(true); then(p -> { BlockPos f = com.jayptucker.heroesevolved.turning.Masts.foot(site); Vec3[] v = socket(p.serverLevel(), 3.2); p.teleportTo(p.serverLevel(), v[0].x, f.getY(), v[0].z, 0, 0); p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, v[1]); });
+        wait(10); then(POWER); wait(6); shot("mast-power-refused");
+        then(p -> plug(p, .45F)); wait(50); shot("mast-status-half");
+        view((l, p) -> socket(l, 2.6)); wait(8); shot("mast-socket-half");
+        view((l, p) -> off(26, 9, 15)); wait(8); shot("mast-half"); time(17_000); wait(40); shot("mast-half-night"); time(4000); wait(20);
+        then(p -> plug(p, 1)); wait(50); shot("mast-powered"); view((l, p) -> socket(l, 2.6)); wait(8); shot("mast-socket-powered");
         eyes(true);
-        then(p -> Turning.used(p, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "pyrokinesis"), 80));
+        then(POWER);
         wait(14); shot("mast-charge");
         view((l, p) -> { Vec3 a = p.position(); return new Vec3[] {a.add(-9, 7, -9), a.add(0, 2, 0)}; }); wait(6); then(GUARDS); wait(74); then(GUARDS); shot("mast-guards"); wait(60); then(GUARDS); shot("mast-guards-near");
         view((l, p) -> { var g = l.getEntitiesOfClass(com.jayptucker.heroesevolved.outpost.MeridianGuard.class, new net.minecraft.world.phys.AABB(p.blockPosition()).inflate(70)); if (g.isEmpty()) { fail("no guard came"); return new Vec3[] {p.position(), p.position().add(1, 0, 0)}; }
             Vec3 at = g.getFirst().position(); return new Vec3[] {at.add(5, 4, 5), at.add(0, 1, 0)}; }); wait(6); shot("mast-guard-close");
-        then(p -> { for (int i = 0; i < 6; i++) Turning.used(p, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "pyrokinesis"), 80); });
+        then(POWER); then(POWER); view((l, p) -> off(26, 9, 15)); wait(50); shot("mast-coil"); time(17_000); wait(40); shot("mast-coil-night"); time(4000);
+        then(p -> { for (int i = 0; i < 6; i++) POWER.accept(p); });
         view((l, p) -> { Vec3 a = p.position(); return new Vec3[] {a.add(-46, 16, -40), a.add(0, 30, 0)}; }); wait(50); shot("mast-turned");
         time(17_000); wait(40); shot("mast-turned-night");
         time(4000);
+        view((l, p) -> socket(l, 2.6)); wait(20); shot("mast-socket-turned");
+    }
+    private static final java.util.function.Consumer<ServerPlayer> POWER = p -> Turning.used(p, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "pyrokinesis"), 80);
+    /** The side of its socket a cable would come to, seen from {@code far} off. */
+    private static Vec3[] socket(ServerLevel l, double far) {
+        BlockPos foot = com.jayptucker.heroesevolved.turning.Masts.foot(site);
+        var side = net.minecraft.core.Direction.Plane.HORIZONTAL.stream().filter(d -> l.isEmptyBlock(foot.relative(d))).findFirst().orElse(net.minecraft.core.Direction.SOUTH);
+        Vec3 at = Vec3.atCenterOf(foot), out = Vec3.atLowerCornerOf(side.getNormal()), across = new Vec3(-out.z, 0, out.x);
+        return new Vec3[] {at.add(out.scale(far)).add(across.scale(far * .35)).add(0, far * .3, 0), at};
+    }
+    /** The whole mast. */
+    private static Vec3[] off(double far, double up, double at) {
+        Vec3 foot = Vec3.atBottomCenterOf(com.jayptucker.heroesevolved.turning.Masts.foot(site));
+        return new Vec3[] {foot.add(-far * .8, up, -far * .6), foot.add(0, at, 0)};
+    }
+    /** As if a cable had filled it so far. */
+    private static void plug(ServerPlayer p, float share) {
+        var plug = p.serverLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, com.jayptucker.heroesevolved.turning.Masts.foot(site), null);
+        if (plug == null) { fail("no socket at the mast's foot"); return; }
+        for (int i = 0; i < 40 && plug.getEnergyStored() < plug.getMaxEnergyStored() * share; i++) plug.receiveEnergy((int) (plug.getMaxEnergyStored() * share) - plug.getEnergyStored(), false);
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(com.jayptucker.heroesevolved.turning.Masts.foot(site)));
     }
 
     private static final java.util.function.Consumer<ServerPlayer> GUARDS = p -> p.serverLevel().getEntitiesOfClass(com.jayptucker.heroesevolved.outpost.MeridianGuard.class, new net.minecraft.world.phys.AABB(p.blockPosition()).inflate(70))
