@@ -31,7 +31,7 @@ public enum Beat {
     HALL("Under Noonday", "One locked room, right at the bottom. You have the pass.", "The locked room at the bottom", Spot.NONE),
     RUN("The run", "She's at the top of the tower. Go.", "The top of the tower. Go", Spot.NONE),
     AFTER("After the door", "Somebody has to tell Guynorman.", "Tell Guynorman", Spot.LAB),
-    DONE("The note on his door", "He's out looking for her. Chapter One ends here.", "", Spot.NONE);
+    DONE("The note on his door", "Guynorman is out looking for her. There are rooms under his lab, and his notebook doesn't say how to get down to them. Chapter One ends here.", "", Spot.NONE);
 
     /** The last beat that can be played so far: past it the story has nowhere to go, so nothing waits for it. */
     public static final Beat BUILT = DONE;

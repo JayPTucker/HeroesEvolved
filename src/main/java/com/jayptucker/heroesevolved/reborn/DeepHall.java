@@ -58,8 +58,9 @@ import java.util.UUID;
 import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
 
 /**
- * The one locked room, right at the bottom of Noonday (docs/volume-two-chapter-one.md, "The ending", 1): the iron across the
- * foot of its stair, which the survey man's pass opens, and so does any power used on it; and the film of what is in there, on
+ * The one locked room, right at the bottom of Noonday (docs/volume-two-chapter-one.md, "The ending", 2): the iron across the
+ * foot of its stair, which the survey man's pass opens, and so does any power used on it, once the Director is out of the way
+ * ({@link Yard}); and the film of what is in there, on
  * {@link TowerGeometry}'s beats: the open case, the sun on the table with somebody's shadow in it, who that is, and the First.
  * When it folds away every lamp in the building goes out, and it is {@link LastRun}'s.
  */
@@ -137,7 +138,7 @@ public final class DeepHall {
         double near = 1e6;
         for (UUID id : Reborn.cast(server).keySet()) { ServerPlayer p = Bearer.online(server, id); if (p != null && p.level() == world && !Cutscenes.showing(p)) near = Math.min(near, NoonTower.off(site, p.position())); }
         if (near < KEEP) Reborn.go(server, Beat.NOONDAY);
-        if (near < 1) Reborn.go(server, Beat.HALL);
+        if (near < 1 && !Yard.bars(server)) Reborn.go(server, Beat.HALL);
         if (Reborn.at(server, Beat.HALL)) gather(world, site);
     }
 
@@ -186,6 +187,7 @@ public final class DeepHall {
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getHand() != InteractionHand.MAIN_HAND || p.isSpectator()) return;
+        if (Yard.bars(p.server)) { barred(p); return; }
         if (Reborn.from(p.server, Beat.FAR) && p.getInventory().contains(s -> s.is(ModItems.SURVEY_PASS.get()))) {
             open(p.serverLevel(), site);
             p.displayClientMessage(Component.translatable("reborn.heroesevolved.noonday.pass").withStyle(ChatFormatting.GRAY), true);
@@ -198,7 +200,13 @@ public final class DeepHall {
     public static void power(ServerPlayer p) {
         if (!Reborn.from(p.server, Beat.FAR) || !NoonTower.shut(p.server) || p.level() != NewWorld.world(p.server)) return;
         Site site = Noonday.site(p.server);
-        if (site != null && p.position().distanceTo(TowerGeometry.at(site, new Vec3(HALL_X + 1.5, HALL_Y, HALL_Z + .5))) < LOCK) open(p.serverLevel(), site);
+        if (site == null || p.position().distanceTo(TowerGeometry.at(site, new Vec3(HALL_X + 1.5, HALL_Y, HALL_Z + .5))) >= LOCK) return;
+        if (Yard.bars(p.server)) barred(p); else open(p.serverLevel(), site);
+    }
+    /** He has locked it himself: no pass and no power opens it while he stands in the yard ({@link Yard}). */
+    private static void barred(ServerPlayer p) {
+        p.playNotifySound(SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, .8F, .5F);
+        p.displayClientMessage(Component.translatable("reborn.heroesevolved.yard.locked").withStyle(ChatFormatting.GOLD), true);
     }
 
     // ------------------------------------------------------------------
@@ -324,6 +332,7 @@ public final class DeepHall {
         if (site == null) return "There is no Noonday near this town.";
         if (scene != null && !scene.show) { Scene s = scene; s.t = HALL_END; played(s); return "The film is over: every lamp is out, and she is at the top of the tower."; }
         if (!Reborn.from(server, Beat.FAR) || !Reborn.beat(server).before(Beat.RUN)) return "The story isn't at Noonday's locked hall.";
+        if (Yard.bars(server)) return Yard.skip(server);
         if (NoonTower.shut(server)) { open(world, site); return "The iron across the stair to the hall slides open."; }
         return "The hall is open. The film starts once they are all in it.";
     }

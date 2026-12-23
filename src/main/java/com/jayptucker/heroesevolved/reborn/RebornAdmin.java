@@ -42,7 +42,7 @@ public final class RebornAdmin {
             "Peter has been to the barn", "Guynorman calls for help", "They reach for the tracker, or it goes off", "Give selected Lily's tracker",
             "Let anyone past without the team, or not",
             "Tomas opens the ship, or it is open at once", "On with the ship's cold room", "Give selected the survey man's pass",
-            "Noonday's locked room opens, or its film is over", "On with the run and the iron door", "Give selected Lily's scarf"};
+            "On past the Director, the locked room, or its film", "On with the run and the iron door", "Give selected Lily's scarf"};
     /** The buttons that are about somebody. */
     private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19, SCARF = 22;
     static final int ANYONE = 16;
@@ -62,7 +62,7 @@ public final class RebornAdmin {
         Tour.Stop next = d.beat == Beat.TOUR ? Tour.next(server) : null;
         Site site = d.beat.before(Beat.FAR) ? null : Noonday.site(server);
         String tower = site == null ? "" : " Noonday: " + NoonTower.describe(world, site) + (LastRun.describe().isEmpty() ? "" : "; the run is " + LastRun.describe()) + "."
-                + (d.beat.before(Beat.AFTER) ? "" : " Peter " + (d.flag(Aftermath.TOLD) ? "has been told." : "hasn't been told yet."));
+                + Yard.describe(server) + (d.beat.before(Beat.AFTER) ? "" : " Peter " + (d.flag(Aftermath.TOLD) ? "has been told." : "hasn't been told yet."));
         return (d.off ? "SWITCHED OFF. " : "") + "Beat " + (d.beat.ordinal() + 1) + " of " + Beat.values().length + ", \"" + d.beat.says + "\" (" + d.beat.id() + ")"
                 + (Beat.BUILT.before(d.beat) ? ", which isn't built yet" : "") + ", for " + String.format(Locale.ROOT, "%.1f", Reborn.days(server)) + " days."
                 + (next == null ? "" : " Lily's tour: stop " + (next.ordinal() + 1) + " of " + Tour.Stop.values().length + " (" + next.name + ")" + (Tour.going() ? "." : ", waiting for somebody to ask her on."))
@@ -149,6 +149,7 @@ public final class RebornAdmin {
         BarnNight.stop();
         TrackerScene.stop();
         Ship.to(server, beat);
+        Yard.to(server, beat);
         NoonTower.to(server, beat);
         RadioCalls.again();
         // The Endborn's first visit is between the barn and Peter's shop: on this side of it or on that.

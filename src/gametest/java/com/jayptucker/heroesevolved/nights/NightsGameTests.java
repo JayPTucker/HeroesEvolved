@@ -52,8 +52,8 @@ import java.util.function.BooleanSupplier;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class NightsGameTests {
-    /** A stone field high over the new world, far from anything built in it. */
-    private static final BlockPos FIELD = new BlockPos(6_008, 210, 6_008);
+    /** A stone field high over the new world: over there, or, in a world with a town under that (they come into no town), further along ({@link Out#clear}). */
+    private static BlockPos FIELD = new BlockPos(6_008, 210, 6_008);
     private static final int WIDE = 54;
 
     /** About one night in three once they have been here, never two in a row; none before the first. */
@@ -101,7 +101,8 @@ public final class NightsGameTests {
         o.night(0, Nights.SOONEST + 500);
         o.data.first = -1;
         int[] at = {0};
-        o.play(h, 2_300, () -> "pack " + Nights.HUNTS.stream().map(NightHunt::describe).toList() + ", " + p.getHealth(), List.of(
+        o.play(h, 2_300, () -> "pack " + Nights.HUNTS.stream().map(NightHunt::describe).toList() + ", " + p.getHealth() + " " + q.getHealth() + ", " + p.position() + ", "
+                + o.endborn().stream().map(e -> e.kind() + " " + e.act() + " at " + e.position() + " for " + e.getTarget() + " post " + e.postAt() + " sees " + e.hasLineOfSight(p) + " may " + e.canAttack(p)).toList(), List.of(
                 () -> { o.data.day = -1; h.assertTrue(Nights.begin(o.world, List.of(p, q), true), "Somewhere to come from"); return true; },
                 () -> { if (o.endborn().isEmpty()) { at[0]++; return false; } h.assertTrue(at[0] > NightHunt.QUIET, "It is quiet first: " + at[0]); return true; },
                 () -> o.endborn().size() == 3,
@@ -290,6 +291,7 @@ public final class NightsGameTests {
             clock = server.overworld().getDayTime();
             Nights.stopped(null);
             if (people == 0) return;
+            while (!clear(world)) FIELD = FIELD.east(512);
             ChunkPos.rangeClosed(new ChunkPos(FIELD), 4).forEach(c -> {
                 held.add(c);
                 world.getChunkSource().addRegionTicket(TicketType.FORCED, c, 2, c);
@@ -304,6 +306,11 @@ public final class NightsGameTests {
                 p.getInventory().clearContent();
                 players.add(p);
             }
+        }
+        /** No town reaches any of the field: every world here has its own, and one that reaches only as far as the open door would keep them from it. */
+        private static boolean clear(ServerLevel world) {
+            var towns = world.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getTag(net.minecraft.tags.StructureTags.VILLAGE).orElseThrow();
+            return ChunkPos.rangeClosed(new ChunkPos(FIELD), 4).allMatch(c -> world.structureManager().startsForStructure(c, s -> towns.stream().anyMatch(t -> t.value() == s)).isEmpty());
         }
         /** The {@code n}th night of its own, at {@code hour}. */
         void night(int n, int hour) { server.overworld().setDayTime((60L + n) * Days.DAY + hour); world.setWeatherParameters(20_000, 0, false, false); }

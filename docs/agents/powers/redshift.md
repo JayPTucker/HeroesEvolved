@@ -123,9 +123,12 @@ the same stride as the body was, so an image is always them as they were.
 `RedshiftRunPose.limbs` is the one place that sets them, for the runner, their late images and anything else that shows a
 Redshift running (a cutscene too: pose its body with `limbs`, `fold` and `lean`, never with arms of its own).
 
-- **Swing an arm about straight down, not about the torso's line.** The torso is folded and the whole body tipped, together
-  almost 50 degrees flat out, so an arm at 0 already points well behind. `limbs` takes that lean off first; the back of the swing
-  then ends in line with the back, by the hip, and the front comes up to the chest.
+- **A runner is tall: lean the whole body, never fold it at the waist** (Jay, December 23, 2026: it must not look "like the Redrun
+  user is holding shift while they run"). Vanilla draws a sneak as a torso folded about 29 degrees over straight legs. The run
+  folded 27 and tipped another 20, and Straight Line folded 38, so every cutscene's runner looked like somebody sneaking. Flat out it
+  is now 8 of fold (`Stride.fold`) and 14 of tip (`Stride.tumble`), 13 of fold for `RS_LINE`. A pose worn while the legs stride
+  (`RS_CRADLE`, `RB_SLOW`, `RB_TOO_LATE`) keeps its fold under about 17.
+- **An arm goes no further back than the line of the back** (`BACK`, 6 degrees past it), and all the rest of its swing is in front.
 - **Arm and leg on one side go opposite ways, and each shoulder goes with its own arm.** `BodyPose.torso`'s turn is toward the
   main hand, so the run's own turn needs the body's main side (`torso(stride, main)`).
 - **A player's arm has no elbow.** What reads as a bent arm is the hand coming in toward the middle as it comes up.

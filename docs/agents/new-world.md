@@ -231,6 +231,10 @@ towns learn of it. The Bureau of Meridian Survey, its look and Noonday are Claud
 
 ## Turning the flare: Guynorman, the masts, the Director, the push
 
+**Since December 23, 2026 the Director is fought at the end of Volume Two's Chapter One** ([reborn.md](reborn.md#the-ending), `reborn/Yard`), before any mast is turned. `NoonFight.Why`
+says which fight it is: `STORY` (the yard), `TURNING` (the ring, a world without the story) or `AGAIN` (with the Glass). Once he is beaten the ring goes straight to the push. Guynorman,
+or what he has made of himself, may be the last fight here: likely, not settled.
+
 The user (December 21, 2026): Guynorman alive, a scientist who helps and doesn't know everything; the Bureau's leader
 is the last fight; two of the new power sets stop the flare together. The Director's name (Ambrose Pell), look and moves,
 every line and every number are Claude's picks. Player page: [the-director.md](../the-director.md). Code: `turning/`

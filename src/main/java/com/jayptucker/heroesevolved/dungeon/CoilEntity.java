@@ -47,6 +47,8 @@ public final class CoilEntity extends Monster implements BossLocks.Lockable {
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(LIT, true); }
     @Override protected void registerGoals() {}
+    /** (Gone, they would go on shielding her: only a broken one is dark.) */
+    @Override protected boolean shouldDespawnInPeaceful() { return false; }
 
     static CoilEntity stand(NavigatorEntity keeper, Vec3 at, float scale) {
         CoilEntity coil = com.jayptucker.heroesevolved.registry.ModEntities.FREIGHTER_COIL.get().create(keeper.level());

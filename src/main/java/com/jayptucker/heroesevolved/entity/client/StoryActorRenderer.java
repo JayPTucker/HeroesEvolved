@@ -198,6 +198,9 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
         pose.pushPose();
         // Kneeling or sitting: the model hangs from the hips, so the whole body drops.
         if (frame != null && frame[ActorMotion.DROP] != 0) pose.translate(0, -frame[ActorMotion.DROP] * actor.getScale(), 0);
+        // Somebody between the lens and all of that light is only a shape in it (client/reborn/DoorFilm).
+        float dark = com.jayptucker.heroesevolved.client.reborn.DoorFilm.shadow(actor, partial);
+        if (dark > .01F) buffers = com.jayptucker.heroesevolved.client.effects.Likeness.faded(buffers, 1, net.minecraft.util.FastColor.ARGB32.lerp(dark, 0xFFFFFFFF, 0xFF140C06));
         if (ButterflyFilm.later(actor)) later(actor, yaw, partial, pose, buffers, light);
         else super.render(actor, yaw, partial, pose, buffers, light);
         pose.popPose();

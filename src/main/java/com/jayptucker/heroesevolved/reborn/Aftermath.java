@@ -117,6 +117,11 @@ public final class Aftermath {
         for (ServerPlayer p : world.players()) if (p.blockPosition().closerThan(note, TOGETHER)) {
             p.sendSystemMessage(Component.translatable("reborn.heroesevolved.gone.read").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             Radios.crackle(p);
+            // (Peter has it, where there is a Peter.)
+            if (!OldPeter.here(server) && !Notebook.has(p)) {
+                p.sendSystemMessage(Component.translatable("reborn.heroesevolved.gone.notebook").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+                Notebook.give(p);
+            }
         }
         Reborn.go(server, Beat.DONE);
     }
@@ -140,14 +145,16 @@ public final class Aftermath {
     }
     private static void dark(ServerLevel world, Observatory.Dome dome, boolean now) {
         RebornData data = RebornData.get(world.getServer());
-        if (data.flag(DARK) == now) return;
+        boolean was = data.flag(DARK);
+        // (While he is out it is looked at again and again: a lab still going up when he left would keep the lamps it got after.)
+        if (was == now && !now) return;
         data.flag(DARK, now);
         lamps().forEach((cell, lamp) -> {
             BlockPos at = dome.cell(cell.getX(), cell.getY(), cell.getZ());
             BlockState lit = lamp.rotate(dome.turn()), dead = out(lamp).rotate(dome.turn());
             if (world.getBlockState(at).equals(now ? lit : dead)) world.setBlock(at, now ? dead : lit, Block.UPDATE_ALL);
         });
-        TownAhead.tellAll(world.getServer());
+        if (was != now) TownAhead.tellAll(world.getServer());
     }
     /** Whether the lamp on the dome is out, for whoever sees it from far off. */
     public static boolean dark(MinecraftServer server) { return RebornData.get(server).flag(DARK); }

@@ -238,6 +238,9 @@ Extend the system that owns the body. Never add a second one.
    mostly do the reverse: an even ease into one pose, then nothing.
 4. **Feet are planted, and weight moves between them.** Lower the hips to match the stance, push off the back foot, and
    step or lunge into a strike. A body that leans without moving its feet looks like it is falling over.
+   **A runner leans from the feet, tall, and never bends at the waist:** vanilla draws a sneak as a torso folded about 29
+   degrees over straight legs, so a run folded more than about 15 looks like somebody holding Shift (Jay saw it in Redshift's
+   cutscenes, December 23, 2026). Tip the whole body instead, 10 to 15 degrees.
 5. **The eyes stay on the target.** The torso turns and folds under a head that keeps looking at the aim. In a big move,
    the head can dip with the wind-up and whip back up on the strike. It settles a beat after the body stops.
 6. **Break the mirror.** Both arms doing the same thing, reflected, is a statue. Give each side its own job and

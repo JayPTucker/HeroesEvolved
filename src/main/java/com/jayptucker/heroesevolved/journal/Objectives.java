@@ -120,6 +120,7 @@ public final class Objectives {
             told(Deed.NAME, "minecraft:name_tag", 60, r("cake", 1)),
             told(Deed.NAVIGATOR, "minecraft:recovery_compass", 200, r("diamond", 5)),
             told(Deed.GLASS, "minecraft:ice", 120, r("emerald", 24)),
+            told(Deed.YARD, "minecraft:sunflower", 150, r("golden_apple", 4)),
             told(Deed.CASE, "minecraft:written_book", 60, r("spyglass", 1)),
             told(Deed.REACH, "minecraft:iron_door", 200, r("heroesevolved:aerolite_ingot", 6)),
             // Growing into the gift.

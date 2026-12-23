@@ -157,6 +157,15 @@ public final class RebornGameTests {
             h.assertTrue(Reborn.go(server, Beat.SHOP) && !Reborn.go(server, Beat.TOUR) && !Reborn.go(server, Beat.SHOP) && Reborn.at(server, Beat.SHOP), "Scenes only move it on");
             h.assertTrue(Reborn.running(server) == !Beat.BUILT.before(Beat.SHOP) && Reborn.lead(p).length() > 20, "Past what is built it says nothing it can't keep: " + Reborn.lead(p));
 
+            // Whoever wasn't there for something isn't sent to do it once it is over.
+            for (Deed d : Deed.values()) if (d.over != null) {
+                data.beat = d.from;
+                h.assertTrue(Reborn.listed(p, d), d + " is theirs to do");
+                data.beat = d.over;
+                h.assertTrue(!Reborn.listed(p, d), d + " is over, and nobody is sent to it");
+            }
+            data.beat = Beat.SHOP;
+
             // What it teaches waits for a power to teach, and is taught once.
             p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(NewPowers.SHADE));
             Reborn.credit(p, Deed.NIGHT);

@@ -93,6 +93,9 @@
     "reborn_glass": {
       "trigger": "minecraft:impossible"
     },
+    "reborn_yard": {
+      "trigger": "minecraft:impossible"
+    },
     "reborn_case": {
       "trigger": "minecraft:impossible"
     },
@@ -136,6 +139,7 @@
       "reborn_name",
       "reborn_navigator",
       "reborn_glass",
+      "reborn_yard",
       "reborn_case",
       "reborn_reach",
       "reborn_wake"

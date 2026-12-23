@@ -48,7 +48,7 @@ import java.util.UUID;
 /**
  * The story's Noonday ({@link Noonday}) as the story needs it (docs/volume-two-chapter-one.md, "The ending"): who may come near,
  * the iron across the way down to its hall, the reactor room at the top of its tower with Lily's glass bolted into it, every
- * lamp out for the run, and what is left once the reactor has gone. Asked every second and put right, so a restart, the console
+ * lamp out for the run, and how it stands once the reactor has gone up in there and the room has held. Asked every second and put right, so a restart, the console
  * or an older world's tower all come out the same; what plays in it is {@link DeepHall}, {@link LastRun} and {@link IronDoor}.
  * <ul>
  *   <li><b>Nobody gets within {@link TowerGeometry#KEEP} blocks of its fence without the people it takes</b>
@@ -59,9 +59,9 @@ import java.util.UUID;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class NoonTower {
-    static final String WHOLE = "outpost/noonday", TOWER = "outpost/noonday_tower", WRECK = "outpost/noonday_tower_after";
-    /** The flags of {@link RebornData}: its tower has the reactor room; it has gone up; the lamps are out; the iron is open. */
-    static final String HEADED = "noonday:head", WRECKED = "noonday:after", DARK = "noonday:dark", OPEN = "noonday:open";
+    static final String WHOLE = "outpost/noonday", TOWER = "outpost/noonday_tower", AFTER = "outpost/noonday_tower_after";
+    /** The flags of {@link RebornData}: its tower has the reactor room; the reactor has gone up in it; the lamps are out; the iron is open. */
+    static final String HEADED = "noonday:head", BURNT = "noonday:after", DARK = "noonday:dark", OPEN = "noonday:open";
     private static final String LILY = HeroesEvolved.MOD_ID + "_lily_noon";
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
@@ -120,9 +120,11 @@ public final class NoonTower {
             for (int c = 0; c < NoonIronworkBlock.WIDE; c++) for (int r = 0; r < NoonIronworkBlock.HIGH; r++) {
                 BlockState iron = NoonIronworkBlock.leaf(Direction.WEST, c, r);
                 set(14, 33 + r, 52 - c, how == Leaf.OPEN ? iron : Blocks.AIR.defaultBlockState());
-                set(14, 33 + r, 55 - c, how == Leaf.SHUT ? iron : Blocks.AIR.defaultBlockState());
+                set(14, 33 + r, 55 - c, how == Leaf.SHUT ? iron : how == Leaf.MARKED ? NoonIronworkBlock.marked(Direction.WEST, c, r) : how == Leaf.BOWED ? iron.setValue(NoonIronworkBlock.PART, iron.getValue(NoonIronworkBlock.PART) + NoonIronworkBlock.BENT) : Blocks.AIR.defaultBlockState());
             }
         }
+        /** The button on the inside of the wall: waiting, or pushed in. */
+        void button(boolean pushed) { set(TowerGeometry.BUTTON, NoonIronworkBlock.part(Direction.WEST, pushed ? NoonIronworkBlock.PRESSED : NoonIronworkBlock.BUTTON)); }
         /** Every needle in the room: at rest, or past the red. */
         void gauges(boolean red) {
             for (int x = TowerGeometry.GAUGE_X0; x <= TowerGeometry.GAUGE_X1; x++) for (int y = TowerGeometry.GAUGE_Y0; y <= TowerGeometry.GAUGE_Y1; y++)
@@ -134,11 +136,19 @@ public final class NoonTower {
             set(TowerGeometry.POD, there ? pod.setValue(CryoChamberBlock.HALF, DoubleBlockHalf.LOWER) : Blocks.AIR.defaultBlockState());
             set(TowerGeometry.POD.above(), there ? pod.setValue(CryoChamberBlock.HALF, DoubleBlockHalf.UPPER) : Blocks.AIR.defaultBlockState());
         }
-        /** Everything the tower's two drawings differ in, as it is before the reactor goes, or after. */
-        void wrecked(boolean now) {
+        /** Everything the tower's two drawings differ in, as it is before the reactor goes, or after; and nobody's glass in there once it has. */
+        void burnt(boolean now) {
+            burnt(now, 0, 1000);
+            if (now) pod(false, false, Condition.SOUND);
+        }
+        /** The same, only what is from {@code from} to {@code to} blocks from the heart of the reactor. */
+        void burnt(boolean now, double from, double to) {
             Map<BlockPos, BlockState> was = new HashMap<>();
-            for (Blueprint.Cell c : drawn(now ? TOWER : WRECK)) was.put(c.offset(), state(c));
-            for (Blueprint.Cell c : drawn(now ? WRECK : TOWER)) if (!state(c).equals(was.get(c.offset()))) lay(c, now ? WRECK : TOWER);
+            for (Blueprint.Cell c : drawn(now ? TOWER : AFTER)) was.put(c.offset(), state(c));
+            for (Blueprint.Cell c : drawn(now ? AFTER : TOWER)) {
+                double off = Vec3.atCenterOf(c.offset().offset(TowerGeometry.HEAD)).distanceTo(TowerGeometry.HEART);
+                if (off >= from && off < to && !state(c).equals(was.get(c.offset()))) lay(c, now ? AFTER : TOWER);
+            }
         }
         /** The tower's head as it was drawn, all of it: whatever has been knocked out of it is back. */
         void whole() { for (Blueprint.Cell c : drawn(TOWER)) lay(c, TOWER); }
@@ -149,7 +159,7 @@ public final class NoonTower {
             if (written) Blueprint.load(drawing).sign(world, cell(in), c.marker());
         }
     }
-    enum Leaf { OPEN, SHUT, NONE }
+    enum Leaf { OPEN, SHUT, MARKED, BOWED, NONE }
 
     // ---- its lamps
 
@@ -230,15 +240,15 @@ public final class NoonTower {
             d.flag(HEADED, true);
         }
         boolean on = Reborn.on(server), after = Reborn.from(server, Beat.AFTER), run = on && Reborn.at(server, Beat.RUN);
-        if (on && d.flag(WRECKED) != after) {
-            b.wrecked(after);
-            if (!after) { b.leaf(Leaf.OPEN); b.gauges(false); }
-            d.flag(WRECKED, after);
+        if (on && d.flag(BURNT) != after) {
+            b.burnt(after);
+            if (!after) { b.leaf(Leaf.OPEN); b.button(false); b.gauges(false); }
+            d.flag(BURNT, after);
         }
         if (d.flag(DARK) != run) dark(b, run);
         iron(b, shut(server));
         boolean there = holds(server), stands = world.getBlockState(site.cell(TowerGeometry.POD.getX(), TowerGeometry.POD.getY(), TowerGeometry.POD.getZ())).getBlock() instanceof CryoChamberBlock;
-        if (there != stands && !d.flag(WRECKED)) b.pod(there, false, Condition.FROSTED);
+        if (there != stands && !d.flag(BURNT)) b.pod(there, false, Condition.FROSTED);
         if (there) lily(world, site); else if (lily != null) { lily.discard(); lily = null; }
     }
 
@@ -316,6 +326,8 @@ public final class NoonTower {
     // ------------------------------------------------------------------
 
     static NoonLightPayload light(MinecraftServer server, @Nullable Site site) {
+        // (Until they have been told what her father's note says, the door is still hot.)
+        if (site != null && Reborn.at(server, Beat.AFTER)) return new NoonLightPayload(NoonLightPayload.COOLS, site.origin(), (byte) site.turn().ordinal());
         if (site == null || !holds(server) || !Reborn.from(server, Beat.NOONDAY)) return NoonLightPayload.NONE;
         byte stage = !Reborn.at(server, Beat.RUN) ? NoonLightPayload.SHINES : LastRun.past() ? NoonLightPayload.PAST : NoonLightPayload.RUNS;
         return new NoonLightPayload(stage, site.origin(), (byte) site.turn().ordinal());
@@ -345,7 +357,7 @@ public final class NoonTower {
     static String describe(ServerLevel world, Site site) {
         RebornData d = RebornData.get(world.getServer());
         List<String> out = new ArrayList<>();
-        out.add(d.flag(WRECKED) ? "the reactor room is gone, its door shut" : "the reactor room stands");
+        out.add(d.flag(BURNT) ? "the reactor room is burnt out, its door shut" : "the reactor room stands");
         out.add(shut(world.getServer()) ? "the way down is shut" : "the way down is open");
         if (d.flag(DARK)) out.add("its lamps are out");
         if (lily != null && !lily.isRemoved()) out.add("Lily is behind the glass at the top");

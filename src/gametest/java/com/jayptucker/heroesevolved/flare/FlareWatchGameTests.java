@@ -114,6 +114,64 @@ public final class FlareWatchGameTests {
         }
     }
 
+    /** In the story it goes no further than a day before the end until Chapter Two is made; then it runs on from there, however long the world was shut; and the console can always let it. */
+    @GameTest(template = "rewind_empty", batch = "flare.hold", timeoutTicks = 200)
+    public static void untilChapterTwoItStopsWithADayLeft(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        long[] now = {1_000_000_000_000L};
+        long day = FlareGeometry.LAST_DAY;
+        Finder a = new Finder(h, 1, "fw-hold");
+        com.jayptucker.heroesevolved.town.FirstTownTestSupport town = new com.jayptucker.heroesevolved.town.FirstTownTestSupport(h);
+        FlareWatch.clock = () -> now[0];
+        try {
+            FlareWatch.clear(server);
+            FlareWatch watch = FlareWatch.get(server);
+            FlareWatch.hitsIn(server, FlareWatch.LENGTH);
+            h.assertTrue(FlareWatch.holds(server) && !FlareWatch.stands(server) && FlareWatch.status(server).contains("will stop"), "The story is on: " + FlareWatch.status(server));
+            now[0] += Duration.ofDays(10).toMillis();
+            watch.step(server);
+            h.assertTrue(FlareWatch.remaining(server) == FlareWatch.LENGTH - Duration.ofDays(10).toMillis(), "It runs as it always did");
+            // The server is off for a month, and nobody has looked at it since.
+            now[0] += Duration.ofDays(30).toMillis();
+            h.assertTrue(FlareWatch.stands(server) && FlareWatch.remaining(server) > day && FlareWatch.words(FlareWatch.remaining(server)).equals("1d 00h 00m"), "It stands with a day left: " + FlareWatch.words(FlareWatch.remaining(server)));
+            h.assertTrue(FlareNews.stage(server) == FlareNews.Stage.DAYS && FlareGeometry.heat(FlareWatch.sky(server).progress()) == 0, "and none of that day's heat has come");
+            FlareWatch.found(a);
+            h.assertTrue(FlareWatch.lead(a).contains("has stopped") && FlareWatch.status(server).contains("stands still"), "and it says so: " + FlareWatch.lead(a));
+            for (int i = 0; i < 3; i++) { watch.step(server); now[0] += 1000; }
+            h.assertTrue(FlareWatch.stands(server), "Looked at, it still does");
+
+            // Chapter Two is in: saved while it stood, and opened again after a month.
+            CompoundTag saved = watch.save(new CompoundTag(), server.registryAccess());
+            h.assertTrue(saved.getBoolean("held") && FlareWatch.load(saved, server.registryAccess()).save(new CompoundTag(), server.registryAccess()).equals(saved), "It is remembered: " + saved);
+            now[0] += Duration.ofDays(30).toMillis();
+            FlareWatch.CHAPTER_TWO_TO_COME = false;
+            h.assertTrue(!FlareWatch.stands(server) && FlareWatch.remaining(server) == FlareWatch.HOLD, "It still has its day: " + FlareWatch.words(FlareWatch.remaining(server)));
+            watch.step(server);
+            now[0] += day / 2;
+            watch.step(server);
+            h.assertTrue(FlareWatch.remaining(server) == FlareWatch.HOLD - day / 2, "and runs on from there: " + FlareWatch.words(FlareWatch.remaining(server)));
+            now[0] += day;
+            h.assertTrue(FlareWatch.hit(server), "to the end");
+
+            FlareWatch.CHAPTER_TWO_TO_COME = true;
+            FlareWatch.hitsIn(server, day);
+            now[0] += day / 2;
+            watch.step(server);
+            h.assertTrue(!FlareWatch.holds(server) && FlareWatch.remaining(server) == day / 2, "What the console sets inside its last day, nothing holds");
+            town.close();
+            FlareWatch.hitsIn(server, FlareWatch.LENGTH);
+            now[0] += Duration.ofDays(20).toMillis();
+            h.assertTrue(!FlareWatch.holds(server) && FlareWatch.hit(server), "Nor is it held in a world with no story");
+            h.succeed();
+        } finally {
+            FlareWatch.CHAPTER_TWO_TO_COME = true;
+            FlareWatch.clock = System::currentTimeMillis;
+            FlareWatch.clear(server);
+            town.close();
+            leave(a);
+        }
+    }
+
     /** Turned aside, the readings are old papers: whoever picks them up afterwards isn't told a flare is coming. */
     @GameTest(template = "rewind_empty", batch = "flare.watch", timeoutTicks = 100)
     public static void onceItIsTurnedTheReadingsAnnounceNothing(GameTestHelper h) {
@@ -138,7 +196,7 @@ public final class FlareWatchGameTests {
     /** A single-player game hands the packet over as it is; across a network it is written and read. */
     @GameTest(template = "rewind_empty", timeoutTicks = 20)
     public static void theCountdownCrossesTheNetwork(GameTestHelper h) {
-        for (FlareWatchPayload sent : List.of(FlareWatchPayload.NONE, new FlareWatchPayload(FlareWatch.LENGTH, FlareWatch.LENGTH, true), new FlareWatchPayload(0, FlareWatch.LENGTH, false))) {
+        for (FlareWatchPayload sent : List.of(FlareWatchPayload.NONE, new FlareWatchPayload(FlareWatch.LENGTH, FlareWatch.LENGTH, true, false), new FlareWatchPayload(0, FlareWatch.LENGTH, false, false), new FlareWatchPayload(FlareWatch.HOLD, FlareWatch.LENGTH, false, true))) {
             RegistryFriendlyByteBuf wire = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
             FlareWatchPayload.STREAM_CODEC.encode(wire, sent);
             h.assertTrue(FlareWatchPayload.STREAM_CODEC.decode(wire).equals(sent) && wire.readableBytes() == 0, "Read as it was written: " + sent);

@@ -3,6 +3,8 @@ package com.jayptucker.heroesevolved.reborn;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure.Site;
 import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.turning.NoonFight;
+import com.jayptucker.heroesevolved.turning.NoonMoves;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,6 +29,8 @@ public final class NoonStage {
         PreviewQuiet.check("NOON_SITE", Noonday.site(p.server) != null, "There is a Noonday near the first town: " + Noonday.site(p.server));
         RebornAdmin.start(p.server, p, 19);
     }
+    /** Straight to the run: the hall read, and every lamp out. */
+    public static void run(ServerPlayer p) { PreviewQuiet.report("NOON " + RebornAdmin.to(p.server, Beat.RUN)); }
     /** Stands {@code p} at a point of the drawing, looking at another. */
     public static void put(ServerPlayer p, double x, double y, double z, double tx, double ty, double tz) {
         ServerLevel w = NewWorld.world(p.server);
@@ -51,6 +55,25 @@ public final class NoonStage {
     public static double off(ServerPlayer p) { return NoonTower.off(site(p.serverLevel()), p.position()); }
     public static boolean loaded(ServerPlayer p) { return NoonTower.loaded(p.serverLevel(), site(p.serverLevel())); }
 
+    /** In the yard, in front of his doors. */
+    public static void yard(ServerPlayer p, double x, double z) { put(p, x, 17, z, 20.5, 18.4, 18); }
+    public static boolean fights() { return NoonFight.story(); }
+    public static boolean fighting() { return NoonFight.story() && NoonFight.now().stage() == NoonFight.Stage.FIGHT; }
+    /** He stands still from here on, and does only what he is told. */
+    public static void hold(ServerPlayer p) { NoonFight.hold(100_000); PreviewQuiet.report("NOON " + NoonFight.status()); }
+    public static void cast(NoonMoves.Move move) { PreviewQuiet.check("YARD_" + move, NoonFight.castNow(move), "He starts it"); }
+    public static void next(ServerPlayer p) { PreviewQuiet.report("NOON " + NoonFight.next()); }
+    /** {@code p} goes down in it. */
+    public static void down(ServerPlayer p) {
+        p.setHealth(0);
+        boolean saved = net.neoforged.neoforge.common.CommonHooks.onLivingDeath(p, p.damageSources().generic());
+        PreviewQuiet.check("YARD_CARRIED", saved && off(p) > 4, "They are out through the gate: " + Math.round(off(p)) + " blocks off, " + p.getHealth() + " health");
+    }
+    public static void won(ServerPlayer p) {
+        PreviewQuiet.check("YARD_WON", Reborn.at(p.server, Beat.HALL) && !Yard.bars(p.server) && p.getInventory().contains(s -> s.is(ModItems.NOON_GLASS.get())), "The way in is theirs, and his Glass: " + told(p));
+        PreviewQuiet.report("NOON lead: " + com.jayptucker.heroesevolved.story.StoryLead.next(p));
+    }
+
     /** The pass in the slot. */
     public static void pass(ServerPlayer p) {
         PreviewQuiet.check("NOON_PASS", p.getInventory().contains(s -> s.is(ModItems.SURVEY_PASS.get())), "They have the pass");
@@ -64,6 +87,14 @@ public final class NoonStage {
     public static boolean at(ServerPlayer p, String beat) { return Reborn.beat(p.server).id().equals(beat); }
     public static void door(ServerPlayer p, int i) { Vec3 m = TowerGeometry.mark(i, true, 0); put(p, m.x, m.y, m.z, 20, 35, 54.5); }
     public static boolean doorPlays() { return IronDoor.playing(); }
+    /** Whoever throws the sun at the door has nobody at a keyboard to look at it: turned to it for as long as they do. */
+    public static void aims(ServerPlayer p) {
+        int t = IronDoor.ticks();
+        if (t < TowerGeometry.GATHERS - 8 || t > TowerGeometry.FADES + 8) return;
+        Vec3 way = at(p.serverLevel(), TowerGeometry.MARK.x, TowerGeometry.MARK.y - .1, TowerGeometry.MARK.z).subtract(p.getEyePosition());
+        p.setYRot(Girders.yaw(way)); p.setYHeadRot(p.getYRot()); p.setYBodyRot(p.getYRot());
+        p.setXRot((float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
+    }
     public static String told(ServerPlayer p) { return Reborn.beat(p.server) + ", " + NoonTower.describe(p.serverLevel(), site(p.serverLevel())) + ", " + LastRun.describe(); }
     /** How they stand, on the server and on their own screen. */
     public static void pose(ServerPlayer p, String when) {
@@ -80,6 +111,7 @@ public final class NoonStage {
         PreviewQuiet.check("NOON_AFTER", Reborn.at(p.server, Beat.AFTER), "The story is past the door: " + told(p));
         PreviewQuiet.check("NOON_DOOR", w.getBlockState(s.cell(14, 34, 54)).getBlock() instanceof com.jayptucker.heroesevolved.registry.NoonIronworkBlock, "The door is still standing, and shut");
         PreviewQuiet.check("NOON_SCARF", p.getInventory().contains(i -> i.is(ModItems.LILY_SCARF.get())), "The runner has her scarf");
+        PreviewQuiet.check("NOON_CLOCK", com.jayptucker.heroesevolved.flare.FlareWatch.counting(p.server), "The flare's countdown runs from the hall: " + com.jayptucker.heroesevolved.flare.FlareWatch.status(p.server));
         PreviewQuiet.report("NOON lead: " + com.jayptucker.heroesevolved.story.StoryLead.next(p));
     }
     public static void done(ServerPlayer p) {

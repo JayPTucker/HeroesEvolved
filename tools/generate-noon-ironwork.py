@@ -4,8 +4,11 @@ the gauges beside it. Writes its textures, its models and its block states.
     py -3 tools/generate-noon-ironwork.py
 
 The door is one picture three blocks wide and four high for each side, cut into twelve cells: parts 0 to 11, by column from
-the edge that shuts (0) and by row from the floor. 0 carries the wheel, on the inside only. 12 is that cell without its wheel
-and 13 the wheel by itself, for the film in which it turns. 14 and 15 are a gauge at rest and one past the red.
+the edge that shuts (0) and by row from the floor. 12 is the button that shuts it, on the inside of the wall, and 13 the same
+button pushed in. 14 and 15 are a gauge at rest and one past the red. 16 to 27 are the door's cells again as the blast left
+them: bowed out of its frame, its middle column .414 of a block further out than its edges (reborn/TowerGeometry.BOWED), its
+window black. 28 to 39 are the shut door once more with Sunborn's mark on its outside (reborn/TowerGeometry.MARK), which the
+blast leaves on it as well.
 A model faces north: that is its outside. The iron is half a block thick and lies against the outside of its cell.
 """
 import json
@@ -22,10 +25,14 @@ MODELS = ASSETS / 'models/block/noon_ironwork'
 STEEL = [(34, 37, 42), (48, 52, 58), (63, 68, 75), (79, 85, 92), (98, 104, 111), (124, 130, 136)]   # dark to light
 ORANGE, BLACK = [(150, 68, 18), (196, 92, 26), (224, 118, 40)], (26, 26, 28)
 RED = [(120, 24, 18), (168, 34, 24), (206, 52, 36)]
+HAZARD = [(214, 160, 34), (232, 182, 52)]
+BENT = 16                               # the first of the door's cells as the blast left them
 WHITE = [(178, 180, 176), (208, 210, 205), (232, 233, 228)]
 W, H = 48, 64
 WINDOW = (5, 7, 11, 13)                 # in its cell: from the west, up from the floor of it
-WHEEL = (8.0, 15.0)                     # its middle, in part 0
+MARKED = 28                             # and the first of them with Sunborn's mark on it, still straight
+MARK = (13.6, 23.2)                     # the middle of it on the outside's own picture: over the window, and to one side
+BOW = round(16 * math.tan(math.radians(22.5)), 3)      # how far out its middle column is pushed (a model turns by 22.5 or 45)
 
 
 def plate(seed, inside):
@@ -122,13 +129,91 @@ def gauge(name, red):
     im.save(BLOCK / name, optimize=True)
 
 
+def button():
+    """The button's parts in one 32 by 32 picture: its plate (12 by 14, upper left), its head (8 by 8), the iron it stands on, and the head's side."""
+    im, dice = Image.new('RGBA', (32, 32)), random.Random(9)
+    for y in range(14):                     # black and yellow round the edge, white inside, and which way it goes
+        for x in range(12):
+            edge = min(x, y, 11 - x, 13 - y)
+            c = (HAZARD[dice.randint(0, 1)] if (x + y) // 2 % 2 else BLACK) if edge < 2 else STEEL[1] if edge == 2 else WHITE[dice.randint(0, 1)]
+            im.putpixel((x, y), (*c, 255))
+    for x, y in ((0, 0), (11, 0), (0, 13), (11, 13)):
+        im.putpixel((x, y), (*STEEL[4], 255))
+    for y in range(8):                      # lit from inside: brightest at its middle
+        for x in range(8):
+            r = math.hypot(x - 3.5, y - 3.5)
+            c = (255, 108, 78) if r < 1.6 else (238, 58, 40) if r < 3.2 else (206, 38, 28)
+            im.putpixel((16 + x, y), (*c, 255))
+            im.putpixel((24 + x, y), (*((150, 26, 20) if r < 3.2 else RED[0]), 255))       # and with its lamp out
+    for y in range(8, 16):
+        for x in range(8):
+            im.putpixel((16 + x, y), (*STEEL[2 + (dice.random() < .3)], 255))
+            im.putpixel((24 + x, y), (*RED[0 if y > 11 else 1], 255))
+    for y in range(32):
+        for x in range(32):
+            if im.getpixel((x, y))[3] == 0:
+                im.putpixel((x, y), (*STEEL[2], 255))
+    im.save(BLOCK / 'noon_button.png', optimize=True)
+
+
+def scorched(px, seed):
+    """A side of the door after it: what steel does when it has been white hot in the middle, and soot round that."""
+    dice, out = random.Random(seed), {}
+    for (x, y), c in px.items():
+        r = math.hypot((x - 23.5) / 24, (y - 34) / 34) + (dice.random() - .5) * .16
+        tint = (1.0, .86, .62) if r < .34 else (.86, .62, .66) if r < .5 else (.52, .58, .78) if r < .68 else (.5, .48, .47) if r < .95 else (.36, .35, .35)
+        out[x, y] = tuple(max(0, min(255, round(v * k))) for v, k in zip(c, tint))
+    return out
+
+
+def marked(px, seed):
+    """The outside with all the sun one of them had thrown at one place on it: the paint gone and the steel blued and pitted in the
+    middle, soot blown out from it in streaks. Nothing is bent, and nothing is through."""
+    dice, out = random.Random(seed), dict(px)
+    rays = [(math.tau * (i + .75 * dice.random()) / 13, 12 + 13 * dice.random() ** 1.4, .07 + .08 * dice.random()) for i in range(13)]
+    for (x, y), c in px.items():
+        dx, dy = x + .5 - MARK[0], y + .5 - MARK[1]
+        turn, rough = math.atan2(dy, dx), dice.random()
+        r = math.hypot(dx, dy) * (1 + .16 * math.sin(turn * 3 + 1.1) + .1 * math.sin(turn * 7 + 2))      # torn, and not a circle
+        streak = max([0] + [1 - (r - 5) / (far - 5) for at, far, wide in rays if r < far and abs((turn - at + math.pi) % math.tau - math.pi) < wide * (1.5 - .9 * r / far) + .4 / max(r, 1)])
+        if r < 2.2 + rough * 1.2:                                   # bare, and pitted
+            c = [(38, 36, 40), (82, 84, 90), (104, 107, 113)][0 if rough < .3 else 1 if rough < .75 else 2]
+        elif r < 4.2 + rough:                                       # what heat leaves on steel: straw, purple, blue
+            c = [(94, 72, 48), (68, 48, 60), (46, 54, 76)][min(2, int((r - 2.2) / .8))]
+        elif r < 6.6 + rough * 1.8:
+            k = .2 + .13 * rough
+            c = tuple(round(v * k) for v in c)
+        elif streak > 0 and rough < .5 + streak:
+            k = .8 - .58 * min(1, streak * 1.4)
+            c = tuple(round(v * k) for v in c)
+        elif r < 11 and rough < .4:
+            c = tuple(round(v * .62) for v in c)
+        out[x, y] = tuple(c)
+    return out
+
+
 def glass():
+    # Clear, but for the shine on it: tinted all over it would be a translucent block, and those hide every light drawn behind
+    # them. What is behind this one is the whole of the last thing anybody sees of her.
     im = Image.new('RGBA', (16, 16))
+    x0, y0, x1, y1 = WINDOW
+    for x, y in ((x0, 0), (x0 + 1, 0), (x0, 1), (x1 - 1, 4), (x1 - 1, 5), (x1 - 2, 5)):
+        im.putpixel((x, 16 - y1 + y), (206, 226, 224, 255))
+    im.save(BLOCK / 'noon_door_glass.png', optimize=True)
+    # The same burnt black from behind, and crazed all over: nobody sees through it again.
+    im, dice = Image.new('RGBA', (16, 16)), random.Random(31)
     for y in range(16):
         for x in range(16):
-            shine = (x + y) % 9 in (0, 1)
-            im.putpixel((x, y), (206, 226, 224, 96) if shine else (150, 186, 190, 58))
-    im.save(BLOCK / 'noon_door_glass.png', optimize=True)
+            k = dice.randint(0, 10)
+            im.putpixel((x, y), (26 + k, 22 + k, 20 + k, 255))
+    for i in range(7):
+        turn, x, y = math.tau * i / 7 + .3, 8.0, 7.0
+        for _ in range(11):
+            turn += (dice.random() - .5) * .9
+            x, y = x + math.cos(turn) * .8, y + math.sin(turn) * .8
+            if 0 <= x < 16 and 0 <= y < 16:
+                im.putpixel((int(x), int(y)), (92, 74, 60, 255))
+    im.save(BLOCK / 'noon_door_glass_burnt.png', optimize=True)
 
 
 # ------------------------------------------------------------------ models
@@ -147,22 +232,34 @@ def box(x0, y0, x1, y1, c, r, z0=0, z1=8, only=None):
     return {'from': [x0, y0, z0], 'to': [x1, y1, z1], 'faces': {k: v for k, v in faces.items() if only is None or k in only}}
 
 
-def wheel():
-    """An eight-sided ring on a hub, out from the inside of the door."""
-    cx, cy = WHEEL
-    R, half = 5.6, 2.4
-    iron = {'uv': [12, 0, 13, 1.25], 'texture': '#in'}
-    faces = {k: iron for k in ('north', 'south', 'east', 'west', 'up', 'down')}
-    out = [{'from': [cx - 1.5, cy - 1.5, 8], 'to': [cx + 1.5, cy + 1.5, 12.5], 'faces': faces}]
-    for a, b in ((5.4, .6), (.6, 5.4)):
-        out.append({'from': [cx - a, cy - b, 11], 'to': [cx + a, cy + b, 12], 'faces': faces})
-    for turn in (0, 45):
-        for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-            w, h = (half, .7) if dx == 0 else (.7, half)
-            e = {'from': [cx + dx * R - w, cy + dy * R - h, 10.8], 'to': [cx + dx * R + w, cy + dy * R + h, 12.2], 'faces': faces}
-            if turn:
-                e['rotation'] = {'origin': [cx, cy, 8], 'axis': 'z', 'angle': 45}
-            out.append(e)
+def bowed(elements, c):
+    """The same pieces of column `c` with the middle of the door pushed out: the sides swing out on their outer edges, and carry it."""
+    for e in elements:
+        if c == 1:
+            e['from'][2] = round(e['from'][2] - BOW, 3)
+            e['to'][2] = round(e['to'][2] - BOW, 3)
+        else:
+            e['rotation'] = {'origin': [0 if c == 0 else 16, 8, 0], 'axis': 'y', 'angle': 22.5 if c == 0 else -22.5, 'rescale': True}
+    return elements
+
+
+def pushes(pressed):
+    """The button on its plate, flat against the wall behind it: a head as wide as a hand, with eight sides."""
+    red, lit = {'uv': [12, 4, 16, 8], 'texture': '#button'}, {'uv': [12, 0, 16, 4] if pressed else [8, 0, 12, 4], 'texture': '#button'}
+    iron = {'uv': [8, 4, 12, 8], 'texture': '#button'}
+    all_ = lambda face, side: {'south': face, **{k: side for k in ('east', 'west', 'up', 'down')}}
+    out = [{'from': [2, 1, 0], 'to': [14, 15, 1.4], 'faces': all_({'uv': [0, 0, 6, 7], 'texture': '#button'}, iron)},
+           {'from': [6.5, 15, 0], 'to': [9.5, 16, 1.2], 'faces': all_(iron, iron)}]       # what carries it up to the rail
+    def eight(r, z0, z1, face, side):
+        half = round(r * math.tan(math.radians(22.5)), 3)
+        for w, h in ((r, half), (half, r)):
+            for turn in (0, 45):
+                e = {'from': [8 - w, 8 - h, z0], 'to': [8 + w, 8 + h, z1 + (.02 if turn else 0) + (.01 if w == r else 0)], 'faces': all_(face, side)}
+                if turn:
+                    e['rotation'] = {'origin': [8, 8, 0], 'axis': 'z', 'angle': 45}
+                out.append(e)
+    eight(4.4, 1.4, 2.6, iron, iron)
+    eight(3.7, 2.6, 3.4 if pressed else 6.2, lit, red)
     return out
 
 
@@ -183,31 +280,39 @@ def main():
     outside, inside = plate(11, False), plate(23, True)
     frame(outside, (16 + 16 - x1, 16 + y0)); frame(inside, (16 + x0, 16 + y0))
     sheet('noon_door_out.png', outside, 3); sheet('noon_door_in.png', inside, 4)
-    gauge('noon_gauge.png', False); gauge('noon_gauge_red.png', True); glass()
+    gauge('noon_gauge.png', False); gauge('noon_gauge_red.png', True); glass(); button()
+    struck = marked(outside, 17)
+    frame(struck, (16 + 16 - x1, 16 + y0))
+    sheet('noon_door_out_marked.png', struck, 3)
+    sheet('noon_door_out_burnt.png', scorched(struck, 7), 3); sheet('noon_door_in_burnt.png', scorched(inside, 8), 4)
     door = {'out': 'heroesevolved:block/noon_door_out', 'in': 'heroesevolved:block/noon_door_in', 'glass': 'heroesevolved:block/noon_door_glass', 'particle': 'minecraft:block/anvil'}
+    burnt = {**door, 'out': 'heroesevolved:block/noon_door_out_burnt', 'in': 'heroesevolved:block/noon_door_in_burnt', 'glass': 'heroesevolved:block/noon_door_glass_burnt'}
+    struck = {**door, 'out': 'heroesevolved:block/noon_door_out_marked'}
+    def cell(c, r):
+        whole = [box(0, 0, 16, 16, c, r)]
+        if r * 3 + c == 4:
+            pane = {'uv': [x0, 16 - y1, x1, 16 - y0], 'texture': '#glass'}
+            whole = [box(0, 0, x0, 16, c, r), box(x1, 0, 16, 16, c, r), box(x0, 0, x1, y0, c, r), box(x0, y1, x1, 16, c, r),
+                     {'from': [x0, y0, 3], 'to': [x1, y1, 4.5], 'faces': {'north': pane, 'south': pane}}]
+        return whole
     for r in range(4):
         for c in range(3):
             part = r * 3 + c
-            whole = [box(0, 0, 16, 16, c, r)]
-            if part == 4:
-                pane = {'uv': [x0, 16 - y1, x1, 16 - y0], 'texture': '#glass'}
-                whole = [box(0, 0, x0, 16, c, r), box(x1, 0, 16, 16, c, r), box(x0, 0, x1, y0, c, r), box(x0, y1, x1, 16, c, r),
-                         {'from': [x0, y0, 3], 'to': [x1, y1, 4.5], 'faces': {'north': pane, 'south': pane}}]
-            if part == 0:
-                model('12', whole, door)
-                model('13', wheel(), door)
-                whole = whole + wheel()
-            model(str(part), whole, door, 'minecraft:translucent' if part == 4 else None)
+            model(str(part), cell(c, r), door, 'minecraft:cutout' if part == 4 else None)
+            model(str(BENT + part), bowed(cell(c, r), c), burnt)
+            model(str(MARKED + part), cell(c, r), struck, 'minecraft:cutout' if part == 4 else None)
+    push = {'button': 'heroesevolved:block/noon_button', 'particle': 'minecraft:block/anvil'}
+    model('12', pushes(False), push); model('13', pushes(True), push)
     for part, face in ((14, 'noon_gauge'), (15, 'noon_gauge_red')):
         body = {'parent': 'minecraft:block/orientable', 'textures': {'front': f'heroesevolved:block/{face}', 'side': 'minecraft:block/polished_deepslate', 'top': 'minecraft:block/polished_deepslate'}}
         (MODELS / f'{part}.json').write_text(json.dumps(body, indent=1) + '\n', encoding='utf-8', newline='\n')
     turn = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
     variants = {}
     for f, y in turn.items():
-        for part in range(16):
+        for part in range(MARKED + 12):
             variants[f'facing={f},part={part}'] = {'model': f'heroesevolved:block/noon_ironwork/{part}', **({'y': y} if y else {})}
     (ASSETS / 'blockstates/noon_ironwork.json').write_text(json.dumps({'variants': variants}, indent=1) + '\n', encoding='utf-8', newline='\n')
-    print('16 models, 5 textures')
+    print(f'{MARKED + 12} models, 10 textures')
 
 
 if __name__ == '__main__':

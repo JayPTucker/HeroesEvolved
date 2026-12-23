@@ -33,7 +33,7 @@ public final class RedshiftMotion {
     public static boolean strides(ArmPose pose) {
         return switch (pose) {
             case RS_FLYBY, RS_ELBOW, RS_LINE, RS_SWING_RIGHT, RS_SWING_LEFT, RS_MEET, RS_WAKE, RS_LUNGE, RS_THROW, RS_CARRY, RS_PALM, RS_SHOULDER,
-                    RS_COUNTER, RS_CARRYING, RS_PAST_RED, RS_AWAY, RS_RING, RS_CRADLE -> true;
+                    RS_COUNTER, RS_CARRYING, RS_PAST_RED, RS_AWAY, RS_RING, RS_CRADLE, RB_CATCH -> true;
             default -> false;
         };
     }
@@ -55,8 +55,8 @@ public final class RedshiftMotion {
 
     /** Straight as an arrow, flat out. */
     private static final Beats LINE = Beats
-            .from(BodyPose.torso(14, 0, 0).head(-6, 0))
-            .to(3, BodyPose.torso(38, 0, 0).hips(0, 2).head(-20, 0), Ease.SNAP);
+            .from(BodyPose.torso(8, 0, 0).head(-3, 0))
+            .to(3, BodyPose.torso(13, 0, 0).hips(0, 1).head(-7, 0), Ease.SNAP);
 
     /** Round something held at arm's length: the body hangs away from the hand. */
     private static final Beats SWING = Beats
@@ -97,8 +97,8 @@ public final class RedshiftMotion {
 
     /** Down to get their arms under somebody, and up straight again with the weight of them held close. */
     private static final Beats CRADLE = Beats
-            .from(BodyPose.torso(30, 0, 0).hips(0, 1.4).head(-12, 0))
-            .to(3, BodyPose.torso(26, 0, 0).hips(0, 1.8).head(-10, 0), Ease.SNAP)
+            .from(BodyPose.torso(13, 0, 0).hips(0, 1).head(-6, 0))
+            .to(3, BodyPose.torso(17, 0, 0).hips(0, 1.4).head(-8, 0), Ease.SNAP)
             .to(10, BodyPose.torso(3, 0, 0).hips(0, -.4).head(0, 0), Ease.SMOOTH);
 
     private static final Beats PALM = Beats
@@ -232,7 +232,7 @@ public final class RedshiftMotion {
     /** One hand reached back for it, as if it were on a rope, and leaned against. */
     private static final Beats HOLD = Beats
             .from(BodyPose.torso(6, 10, 0).head(0, .1))
-            .to(3, BodyPose.torso(14, -46, -10).hips(-1, 1).head(-2, .45), Ease.SNAP)
+            .to(3, BodyPose.torso(8, -46, -10).hips(-1, 1).head(0, .45), Ease.SNAP)
             .hold(10)
             .to(15, BodyPose.torso(8, -10, -2), Ease.SMOOTH);
 
@@ -326,7 +326,7 @@ public final class RedshiftMotion {
     /** Drawn back a breath, and then everything they have thrown after the one word. */
     private static final Beats NO = Beats
             .from(BodyPose.torso(-10, 12, 3).hips(0, -1.2F).stand(1.6F, -2.5F, 1.6F, 4))
-            .to(3.5F, BodyPose.torso(27, -17, -3).hips(0, 2).stand(1.9F, -6.4F, 1.7F, 5.6F).head(-19, 0), Ease.SNAP);
+            .to(3.5F, BodyPose.torso(14, -17, -3).hips(0, 2).stand(1.9F, -6.4F, 1.7F, 5.6F).head(-10, 0), Ease.SNAP);
 
     public static BodyPose body(ArmPose pose, float age) {
         return switch (pose) {

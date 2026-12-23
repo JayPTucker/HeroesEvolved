@@ -373,6 +373,16 @@ public final class ActorMotion {
                 .body(BodyPose.torso(14, 0, 0).stand(1.6, -2, 1.6, 2)).head(-6, 0))
                 .to(6, shape().arms(-1.55F, -.12F, .1F, -1.35F, .14F, -.12F)
                         .body(BodyPose.torso(27, 0, 0).hips(0, 1.4).stand(1.8, -4, 1.8, 3)).head(-18, 0), Ease.DRIVE));
+        // The left palm drawn back past the ear, and then thrown at the button out to that side with a step behind it. It stays
+        // there, the arm straight and the shoulder over it, the other hand flat to the wall.
+        TRACKS.put(Pose.PRESS, new Track(shape().arms(.05F, .1F, .1F, -.7F, -.2F, -.1F)
+                .body(BodyPose.torso(2, 4, 0).stand(.6, 0, .6, 0)).head(-2, 0))
+                .to(4, shape().arms(-.35F, .15F, .16F, -2.35F, -.45F, 0)
+                        .body(BodyPose.torso(-7, 24, 4).hips(.5, -1).stand(1.2, -1.6, 1.2, 1)).head(-3, 0), Ease.SMOOTH)
+                .to(7, shape().arms(.45F, .1F, .2F, -1.5F, -.42F, 0)
+                        .body(BodyPose.torso(17, -26, -5).hips(-.8, 1.8).stand(1.4, -3.4, 1.6, 3.2)).head(-8, 0), Ease.DRIVE)
+                .to(13, shape().arms(-.75F, .1F, .1F, -1.52F, -.4F, 0)
+                        .body(BodyPose.torso(12, -22, -3).hips(-.6, 1.4).stand(1.4, -3, 1.6, 3)).head(-6, 0), Ease.SMOOTH));
         // Both hands round her wrist, heels dug in ahead of him, hauling back against the whole weight of the hole.
         TRACKS.put(Pose.HOLD_ON, new Track(shape().arms(-1.5F, -.5F, 0, -1.5F, .5F, 0)
                 .body(BodyPose.torso(8, 0, 0).stand(1.4, -1, 1.4, 1)).head(-6, 0))

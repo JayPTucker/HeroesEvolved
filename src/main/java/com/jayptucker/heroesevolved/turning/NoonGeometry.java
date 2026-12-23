@@ -32,6 +32,8 @@ public final class NoonGeometry {
     public static final int CALL = 40, RISE = 100, CHANGE = 50, DEATH = 90, FINISH = 260, THROWN = 130;
     /** Everyone gone from the dome this long: it falls. */
     public static final int EMPTY = 100;
+    /** In the story, how long whoever goes down is out of it: longer than {@link #EMPTY}, so all of them down at once is the end of it. */
+    public static final int CARRIED = 300;
 
     // ---- his numbers
     public static final float HEALTH = 460, PHASE_TWO = .66F, PHASE_THREE = .33F;
