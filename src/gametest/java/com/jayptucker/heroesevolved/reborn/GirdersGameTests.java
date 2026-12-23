@@ -270,6 +270,8 @@ public final class GirdersGameTests {
             }
         } finally {
             lily.discard();
+            // (There is one Redshift in the world, and the next test wants it.)
+            com.jayptucker.heroesevolved.PowerOwnershipTestSupport.release(p);
             EndBattleGameTests.clean(h);
         }
         h.succeed();

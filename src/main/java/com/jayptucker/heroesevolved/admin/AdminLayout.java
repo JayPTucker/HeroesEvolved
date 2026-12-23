@@ -217,7 +217,7 @@ public final class AdminLayout {
             new Chapter("GETTING THERE", List.of(
                     after("crossing", "The fall to the new world", "The rift, the clouds, the strike, and the volume's title.",
                             List.of(film(Cutscene.SPACE), film(Cutscene.CLOUDS), film(Cutscene.FALL), film(Cutscene.VOLUME)), some("crossing", "Crossing", "newworld", 0)).at(
-                            begins("The fall", "They fall out of the sky into the new world, as if for the first time: their old power stays behind, and the fall burns most of what they carry.")))),
+                            begins("The fall", "They fall out of the sky into the new world, as if for the first time: their old power stays behind, and the fall burns half the armor they wear and any radio.")))),
             new Chapter("CHAPTER ONE: \"REBORN\"", List.of(
                     after("chapter", "The whole chapter", "One story for the whole world, moved on beat by beat.", some("chapter", "", RebornAdmin.ROW, 0, 1, 6, 9, 22, 2)),
                     line("town", 1, "The town and the lab", "The white dome, Guynorman, and everyone who fell together round his kitchen table.",
@@ -528,7 +528,7 @@ public final class AdminLayout {
             case "objectives 1" -> "Every open objective of " + who + "'s is marked done. They can only be opened again by forgetting all of them.";
             case "lives 5" -> who + " goes home as the light sends them: their power, Levels and skills are gone. They keep their items.";
             case "builds 3" -> "A real crater and a real wreck are left near " + who + ".";
-            case "newworld 0" -> who + " crosses for real: their power is taken, and the fall burns most of what they carry. Undoing it gives back the power and the ender chest, not what burned.";
+            case "newworld 0" -> who + " crosses for real: their power is taken, and the fall burns half the armor they wear and any radio. Undoing it gives back the power and the ender chest, not what burned.";
             case "meridian 4" -> "In a minute the flare hits the new world for everyone, whatever chapter they are in. What it burns and dries stays so. Stop the countdown before then, and nothing has happened.";
             case "newpowers 2" -> "What was drawn for " + who + " is forgotten, and they begin again.";
             case "reborn 2" -> "Chapter One goes back to its start for everyone: nobody has been met, and nothing has been done.";
