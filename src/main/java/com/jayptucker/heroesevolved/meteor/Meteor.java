@@ -125,7 +125,7 @@ public final class Meteor {
     public float fallen() { return elapsed / (float) fall; }
 
     /** Where it is in the sky now ({@link MeteorGeometry#position}, as drawn). */
-    public Vec3 sky() { return MeteorGeometry.position(start, land, fallen()); }
+    public Vec3 sky() { return MeteorGeometry.position(start, land, fallen(), kind == Kind.END); }
 
     /** How high it is over where it lands. */
     public double height() { return sky().y - land.y; }

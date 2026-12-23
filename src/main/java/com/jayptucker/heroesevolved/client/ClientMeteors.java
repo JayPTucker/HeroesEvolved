@@ -54,9 +54,9 @@ public final class ClientMeteors {
         /** How far down it is between ticks. */
         public float fallen(float partial) { return Mth.clamp((elapsed + pace * partial) / fall, 0, 1); }
         /** Where it is in the sky between ticks. */
-        public Vec3 sky(float partial) { return MeteorGeometry.position(start, land, fallen(partial)); }
+        public Vec3 sky(float partial) { return MeteorGeometry.position(start, land, fallen(partial), end); }
         /** Where it was {@code back} of its fall ago (for its trail). */
-        public Vec3 behind(float partial, float back) { return MeteorGeometry.position(start, land, Math.max(0, fallen(partial) - back)); }
+        public Vec3 behind(float partial, float back) { return MeteorGeometry.position(start, land, Math.max(0, fallen(partial) - back), end); }
         /** The rock's radius now, smaller for what has broken off it. */
         public float rock() { return MeteorGeometry.rock(great, mass); }
         /** How much of it is cracked through (0 whole, 1 about to break). */
