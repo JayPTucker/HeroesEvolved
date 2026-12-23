@@ -7,6 +7,9 @@
     py -3 tools/cut-stills.py --other-side                 the lens on the other side of them (the ground decides which)
     py -3 tools/cut-stills.py --grip                       the fists on the sword in him, from four sides, and how far off they are
     py -3 tools/cut-stills.py --pose END_RISE --at 0,8,16  one gesture from the side and from ahead, at these ages
+    py -3 tools/cut-stills.py --actor BLOWN --at 0,3,13    an actor's pose (story/actor/ActorMotion) the same way
+    py -3 tools/cut-stills.py --actor HIM --at 0,60,84,92  Sylar (RuptureMotion) on the victory's clock; HIM_ALONE without Peter;
+                                                           --at=-810 is 190 on the cut's own clock (less 1000)
 
 Bodies are posed by the mod's own code (endgame/LastCutMotion, client/CutPoses) and seen through the film's own lens
 (client/hole/BurstLens), on a plain floor: judge poses and framing here, and effects, skins and ground in
@@ -38,6 +41,7 @@ def main():
     ask.add_argument("--cast", default="BOTH", choices=["NONE", "PETER", "CLAIRE", "BOTH"])
     ask.add_argument("--at")
     ask.add_argument("--pose")
+    ask.add_argument("--actor")
     ask.add_argument("--grip", action="store_true")
     ask.add_argument("--other-side", action="store_true")
     ask.add_argument("--fresh", action="store_true")
@@ -57,6 +61,8 @@ def main():
     picture = OUT / "stills.png"
     if a.grip:
         print(run(java / "java", f"@{CLASSPATH}", "CutStills", skin, "stab", picture, a.at or "3,12,34,77"))
+    elif a.actor:
+        run(java / "java", f"@{CLASSPATH}", "CutStills", skin, "actor", picture, a.actor, a.at or "0,2,4,6,8,10,13,16,20,25,30,40")
     elif a.pose:
         run(java / "java", f"@{CLASSPATH}", "CutStills", skin, "turn", picture, a.pose, a.at or "0,2,4,6,8,10,12,14,17,20,24,28")
     else:

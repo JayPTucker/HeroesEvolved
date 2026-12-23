@@ -31,10 +31,12 @@ public record LastCutPayload(long start, int sylar, int stabber, int holder, boo
                              Vec3 down, Vec3 land, Vec3 left, Company company, List<LastCutGeometry.Run> runs) implements CustomPacketPayload {
     /**
      * Which of Peter and Claire came (endgame/Reckoning) and their stand-ins' ids (-1 for none), the side of him they stand
-     * on, and where the hole catches them.
+     * on, where the hole catches them, and where his wave throws each of them down (GripGeometry).
      */
-    public record Company(Cast cast, int peter, int claire, Vec3 to, Vec3 hold) {
-        public static final Company NOBODY = new Company(Cast.NONE, -1, -1, Vec3.ZERO, Vec3.ZERO);
+    public record Company(Cast cast, int peter, int claire, Vec3 to, Vec3 hold, Vec3 peterLands, Vec3 claireLands) {
+        public static final Company NOBODY = new Company(Cast.NONE, -1, -1, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO);
+
+        public Vec3 lands(ReckoningGeometry.Who who) { return who == ReckoningGeometry.Who.PETER ? peterLands : claireLands; }
     }
 
     /** In place of a film: whatever of one plays ends now (the console stopped showing it). */
@@ -57,6 +59,8 @@ public record LastCutPayload(long start, int sylar, int stabber, int holder, boo
     public int words() { return over() + talk(); }
     /** He gets up. */
     public int after() { return words() + EndGeometry.WORDS_TICKS; }
+    /** His wave goes (GripGeometry has what comes of it). */
+    public int wave() { return after() + EndGeometry.WAVE; }
     /** The hole opens; it takes him; it turns on everyone else, Peter and Claire first; it turns on the players. */
     public int open() { return after() + EndGeometry.HOLE_OPEN; }
     public int taken() { return after() + EndGeometry.SWALLOWED; }
@@ -94,6 +98,8 @@ public record LastCutPayload(long start, int sylar, int stabber, int holder, boo
         buf.writeVarInt(p.company.claire + 1);
         vec(buf, p.company.to);
         vec(buf, p.company.hold);
+        vec(buf, p.company.peterLands);
+        vec(buf, p.company.claireLands);
     }
 
     private static LastCutPayload read(RegistryFriendlyByteBuf buf) {
@@ -110,7 +116,7 @@ public record LastCutPayload(long start, int sylar, int stabber, int holder, boo
 
     private static Company company(RegistryFriendlyByteBuf buf) {
         Cast cast = Cast.of(buf.readVarInt());
-        return cast == Cast.NONE ? Company.NOBODY : new Company(cast, buf.readVarInt() - 1, buf.readVarInt() - 1, vec(buf), vec(buf));
+        return cast == Cast.NONE ? Company.NOBODY : new Company(cast, buf.readVarInt() - 1, buf.readVarInt() - 1, vec(buf), vec(buf), vec(buf), vec(buf));
     }
 
     private static void vec(RegistryFriendlyByteBuf buf, Vec3 v) { buf.writeDouble(v.x); buf.writeDouble(v.y); buf.writeDouble(v.z); }

@@ -149,14 +149,20 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
                 if(!entity.inheritance()||EndClientState.view().stage()!=EndBattle.VICTORY)return;
                 float t=EndClientState.age(partial),cut=LastCutClient.beats(t+LastCutClient.before());
                 // His death (2.0 part one): the light breaks through him as the burst cracks him (LastCutGeometry.CRACK),
-                // runs all through him by the time he kneels, leaks through his last words, and burns while his black
+                // runs all through him by the time he kneels, leaks through his last words (his face still his own for them), and
                 // hole pulls him in, until it swallows him.
                 if(cut<LastCutGeometry.CRACK||t>=EndGeometry.SWALLOWED)return;
-                int frame=cut<LastCutGeometry.CUT_TICKS?Math.min(1,(int)(LastCutGeometry.cracked(cut)*2)):t<4?2:3;
+                int frame=t<0?Math.min(1,(int)(LastCutGeometry.cracked(cut)*2)):rupture(t);
                 ResourceLocation cracks=ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID,"textures/entity/sylar_rupture_"+frame+".png");
                 getParentModel().renderToBuffer(poses,buffers.getBuffer(RenderType.eyes(cracks)),15728880,OverlayTexture.NO_OVERLAY,-1);
             }
         });
+    }
+
+    /** How wide his cracks stand once his words are over: wider as he draws it all in, all light as it goes, less of it left in him after, and all of it again for the hole. */
+    private static int rupture(float t){
+        if(t<GripGeometry.GATHER+10)return 1;
+        return t>=EndGeometry.WAVE-4&&t<EndGeometry.WAVE+14||t>=EndGeometry.HOLE_OPEN-7?3:2;
     }
 
     /**
@@ -185,6 +191,8 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
 
     /** The frame of his sword fighting being drawn (story/actor/SwordMotion), or null: worked out in {@link #render}, read by the model. */
     private static float[] sword;
+    /** Whether that frame is his death's instead (story/actor/RuptureMotion): nothing of a swing's own turns. */
+    private static boolean dying;
 
     /** Whether what is being drawn is a second of him made again, not him. */
     private static boolean echo;
@@ -200,7 +208,7 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
     /** A spin turns all of him, not just his waist; a dive lays him out along it, about his hips. */
     @Override protected void setupRotations(SylarEntity entity, PoseStack pose, float bob, float bodyYaw, float partial, float scale) {
         super.setupRotations(entity, pose, bob, bodyYaw, partial, scale);
-        if (sword == null) return;
+        if (sword == null || dying) return;
         float round = SwordMotion.spin(SwordMotion.swing(entity.swing()), SwordMotion.windup(entity.swing()), entity.swingAge(partial));
         if (round != 0) pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(round));
         float lies = SwordMotion.pitch(SwordMotion.swing(entity.swing()), SwordMotion.windup(entity.swing()), entity.swingAge(partial));
@@ -220,12 +228,24 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
             if (GhostDragon.here(duel)) GhostDragon.draw(entity, duel, partial, pose, buffers); else GhostDragon.gone();
         }
         sword = entity.frozenCity() || end ? SwordMotion.blend(entity.lastSwing(), entity.lastSwingAge(partial), entity.swing(), entity.swingAge(partial)) : null;
+        float[] death = sword == null ? death(entity, partial) : null;
+        dying = death != null;
+        if (dying) sword = death;
         float kneel = sword != null ? sword[ActorMotion.DROP] * 16 / KNEE_DROP : kneel(entity, entity.tickCount + partial);
         if (kneel <= 0) { super.render(entity, yaw, partial, pose, buffers, light); return; }
         pose.pushPose();
         pose.translate(0, -KNEE_DROP / 16F * kneel * entity.getScale(), 0);
         super.render(entity, yaw, partial, pose, buffers, light);
         pose.popPose();
+    }
+
+    /** His body through what Peter and Claire bring him and on up into his hole, on the film's clocks; null for one of the poses here. */
+    private static float[] death(SylarEntity entity, float partial) {
+        if (!entity.inheritance() || EndClientState.view().stage() != EndBattle.VICTORY) return null;
+        var film = LastCutClient.cut();
+        float a = EndClientState.age(partial), t = a + LastCutClient.before();
+        if (film == null) return null;
+        return com.jayptucker.heroesevolved.story.actor.RuptureMotion.frame(film.company().cast(), LastCutClient.beats(t), a, t - film.over(), LastCutClient.faceUp(partial));
     }
 
     /** Ticks since his last hit landed on the last cut's own clock, from the victory's, {@code age}'s fraction its partial tick. */
