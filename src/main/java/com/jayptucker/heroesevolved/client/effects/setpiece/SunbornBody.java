@@ -23,12 +23,15 @@ import static net.minecraft.util.Mth.*;
 /**
  * What a Sunborn wears and holds, drawn every frame from what the server says of them ({@link ClientReserves}). The
  * Daylight in their veins lies on the skin itself ({@code client/SunVeins}); here is the light that stands off the body:
- * the halo behind the head (Level 20, and Zenith's gauge), the aureole of rays (Level 30), Sunflight's glow and beam, and
+ * the glow that wraps them while they use it, the halo behind the head (Level 20, and Zenith's gauge), the aureole of rays
+ * (Level 30), Sunflight's glow and beam, and
  * everything that lasts as long as a key is down (the held beam, the gathering lens, the prism, the shield).
  */
 final class SunbornBody {
     /** Sunflight by growth (Levels 1, 10, 20, 30): how far the glow stands off the body, and the beam's reach in ticks, blocks and half width. */
-    private static final float[] STAND = {.1F, .1F, .24F, .34F}, REACH = {15, 15, 21, 27}, MOST = {11, 11, 16, 22}, WIDTH = {.4F, .4F, .52F, .62F};
+    private static final float[] STAND = {.1F, .1F, .24F, .34F},
+            /** The glow while they use their light: how far its currents stand off the body. */
+            OUT = {.42F, .5F, .62F, .74F}, REACH = {15, 15, 21, 27}, MOST = {11, 11, 16, 22}, WIDTH = {.4F, .4F, .52F, .62F};
 
     private SunbornBody() {}
 
@@ -50,11 +53,12 @@ final class SunbornBody {
         Vec3 feet = body.getPosition(p);
         float zenith = h.surging() ? 1 : 0;
         if (l != null) worn(c, h, body, l, t, lit, zenith, burn);
+        casting(c, h, body, l, feet, self, lit * (1 - Math.max(zenith, h.eased(FLYING, p))));
         fly(c, h, body, l, feet, self);
         if (zenith > 0 && l != null) aura(c, l.foot[0].lerp(l.foot[1], .5), l.crown, .34F, .9F, burn > .02F ? mix(GOLD, ROSE, burn * (.6F + .4F * sin(t * 1.3F))) : GOLD);
         held(c, h, body, l, feet, self);
         // Drinking: whoever stands under the sun with room for more.
-        if (c.soft() && !h.surging() && h.share() < .98F && !self && c.level.isDay() && c.level.dimensionType().hasSkyLight()
+        if (c.soft() && !h.surging() && h.share() < .98F && !self && c.daylight > .5F && c.level.dimensionType().hasSkyLight()
                 && c.level.getBrightness(LightLayer.SKY, body.blockPosition().above()) >= 15 && !c.level.isRaining()) {
             float sip = .55F * (1 - smooth(.85F, .98F, h.share()));
             drink(c, l != null ? l.hand[0] : feet.add(0, 1, 0), sip, 3, 1); drink(c, l != null ? l.hand[1] : feet.add(0, 1, 0), sip, 3, 2);
@@ -98,6 +102,28 @@ final class SunbornBody {
         }
     }
 
+    // ---- While they use it
+
+    /**
+     * A golden glow round the whole body for as long as they use their light, as an Aurora's field pours round hers: a soft
+     * aura close to the skin, currents of sun climbing round it from the feet to over the head, and its light on whatever
+     * is near. In flight and in Zenith the body is lit already, and brighter.
+     */
+    private static void casting(Canvas c, Held h, LivingEntity body, BodyTrace.Limbs l, Vec3 feet, boolean self, float k) {
+        if (k <= .01F) return;
+        int g = (int) h.growth;
+        if (h.spent()) k *= .35F;
+        float[] warm = h.spent() ? EMBER : SUN;
+        Vec3 heels = l != null ? l.foot[0].lerp(l.foot[1], .5) : feet, crown = l != null ? l.crown : feet.add(0, body.getBbHeight(), 0), heart = heels.lerp(crown, .58);
+        if (!self) {
+            // Neither reaches under their feet, or the ground cuts it off in a hard line (the aura runs past both its ends).
+            aura(c, heels.lerp(crown, .17), crown, STAND[g] * .85F + .04F, .85F * k, h.spent() ? EMBER : GOLD);
+            Radiance.glow(c, heart.subtract(toCamera(c, heart).scale(.35)), (float) Math.min(1.5 + STAND[g], heart.distanceTo(heels) * .95), warm, .5F * k, .05F, .5F, .7F);
+        }
+        currents(c, heels, crown, OUT[g] + (self ? .35F : 0), warm, k * (self ? .4F : 1), minimal() ? 4 : 6 + g);
+        Radiance.lamp(c, heart, 4.5F + g, warm, .8F * k, true, 0, .5F);
+    }
+
     // ---- Sunflight
 
     /** A golden glow round the whole body and a beam of sunlight behind it, along the way really flown; at a hover it hangs. */
@@ -135,7 +161,7 @@ final class SunbornBody {
         }
         if (!self) { Vec3 heart = heels.lerp(crown, .55); Radiance.corona(c, heart.subtract(toCamera(c, heart).scale(.4)), null, .35F, 1.5F + 2 * STAND[g], SUN, .45F * on, 1, 1, .6F); }
         Radiance.lamp(c, root.add(0, -.4, 0), 7 + g, SUN, (1 + .8F * power) * on, false, .2F, 0);
-        if (c.level.isDay() && !self) drink(c, feet.add(0, 1.2, 0), .5F * on, 3, 3);
+        if (c.daylight > .5F && !self) drink(c, feet.add(0, 1.2, 0), .5F * on, 3, 3);
     }
 
     /** {@code n + 1} points back along where they were: {@code ticks} ago at the most, and never longer than {@code most} blocks. */

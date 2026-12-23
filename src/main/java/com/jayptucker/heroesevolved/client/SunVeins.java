@@ -138,11 +138,11 @@ public final class SunVeins extends RenderLayer<AbstractClientPlayer, PlayerMode
         for (Vein vein : VEINS) if (vein.where == Where.ARM) vein(pose, buffers, arm, vein, side == HumanoidArm.RIGHT ? -1 : 1, slim, SKIN, held, partial, .8F);
     }
 
-    /** How bright the thin gold light over the whole body is: full in Zenith, less in flight, a breath while casting. */
+    /** How bright the thin gold light over the whole body is: full in Zenith, less in flight, a little while casting. */
     private static float shell(ClientReserves.Held held, float partial) {
         if (held.spent()) return 0;
         float t = time(partial), breath = .92F + .08F * Mth.sin(t * .17F);
-        return Math.max(held.surging() ? .42F * (.85F + .15F * Mth.sin(t * .9F)) : 0, Math.max(.24F * breath * held.eased(SunbornService.FLYING, partial), .07F * held.lit(partial)));
+        return Math.max(held.surging() ? .42F * (.85F + .15F * Mth.sin(t * .9F)) : 0, Math.max(.24F * breath * held.eased(SunbornService.FLYING, partial), .15F * held.lit(partial)));
     }
     private static int tint(ClientReserves.Held held, float partial, float k) {
         float burn = held.burn(partial) * (.6F + .4F * Mth.sin(time(partial) * 1.3F));

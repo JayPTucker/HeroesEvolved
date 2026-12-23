@@ -35,6 +35,21 @@ They are holding a star, so every shape is a star's anatomy or what a lens does 
 **Never fire.** No move places fire or sets a body alight; heat is damage, melting and glow. The palette is white-gold,
 never Pyrokinesis's orange and red.
 
+## The glow while they use it
+
+The user asked for it (December 23, 2026: "a golden glow around them when using their powers similar to Aurora").
+`SunbornBody.casting` draws it on `ClientReserves.Held.lit`, which any `SUN_` or `BLUE_` gesture raises: `aura`, one soft
+`glow` behind the body, `SunbornShapes.currents` and a `lamp`. It gives way to Sunflight's and Zenith's own.
+
+- **No soft light may reach under the feet of someone standing,** or the ground cuts it off in a hard line that shows at
+  dusk and by night. The `glow`'s radius is less than its height; `aura` runs a fifth past both its ends, so it starts a
+  sixth of the way up the body.
+- **Currents run along the body's own axis** (feet to crown), so they lie down with a swimmer. Aurora's `loop` stands
+  upright and has to be hidden for one.
+- **Not a corona.** Its streamers turn to torn white paper before a pale wall by day; `aura` and `glow` stay gold.
+- **`level.isDay()` is no use on a client:** it was still true at midnight, and sunbeams poured into a Sunborn all night.
+  Ask `Canvas.daylight`.
+
 ## Sunflight
 
 **No wings.** The first design had wings of rays, and the user dropped them for a golden glow round the whole body with a
@@ -81,6 +96,11 @@ the instant the light leaves, then the recoil runs down through the back foot.
 Built as the design page suggested: all the names; Zenith starts on Sunshot and Flash together with the halo full; a Sun
 Lamp stops monsters spawning, two at most; Sunflight's name and details; the Evolved trial (40 enemies hit with light
 bent by a prism, a seam or a glance).
+
+## Photographing one
+
+`NewPowersPreview`'s scenes `l01` to `l07` show the glow at each growth. A second player there is a stand-in outside the
+server's list, so nobody is told what they carry and a Sunborn or Aurora mate stands there plain: call `carries`.
 
 ## Not done
 

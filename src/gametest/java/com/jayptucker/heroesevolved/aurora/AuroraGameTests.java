@@ -57,7 +57,10 @@ public final class AuroraGameTests {
             hero.ok(foe.getItemBySlot(EquipmentSlot.CHEST).isEmpty() != foe.getItemBySlot(EquipmentSlot.LEGS).isEmpty(), "Strip took one piece, and only one");
             hero.ok(Lodes.LODES.of(hero.p) > lodes + 2.5, "It is iron in the orbit now: " + lodes + " to " + Lodes.LODES.of(hero.p));
         });
-        hero.finish(40, () -> hero.ok(foe.position().distanceTo(hero.p.position()) < 4.5, "They land in front of you: " + foe.position().distanceTo(hero.p.position())));
+        // Where they come down, not where they are at the end: they have a mind of their own and stroll off from there.
+        double[] landed = {-1};
+        for (int t = PULL_TEAR + 4; t < 40; t++) h.runAfterDelay(t, () -> { if (landed[0] < 0 && foe.onGround()) landed[0] = foe.position().distanceTo(hero.p.position()); });
+        hero.finish(40, () -> hero.ok(landed[0] >= 0 && landed[0] < 4.5, "They land in front of you: " + landed[0]));
     }
 
     /** Held: reeled in helpless; let go and they are flung past. */
