@@ -27,7 +27,9 @@ public final class VibeEvents {
     private VibeEvents() {}
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) { VibeService.tick(event.getServer()); }
-    @SubscribeEvent public static void stop(ServerStoppingEvent event) { VibeService.clear(); }
+    /** Highest: a vision ends in another world than it began in (docs/agents/servers.md, "The server is stopping"). */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void stop(ServerStoppingEvent event) { VibeService.clear(); }
 
     @SubscribeEvent public static void damage(LivingDamageEvent.Post event) {
         if (event.getNewDamage() > 0 && event.getSource().getEntity() instanceof LivingEntity attacker) {

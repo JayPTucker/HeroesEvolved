@@ -80,6 +80,25 @@ a test posts that event to the handler and looks at what is left (`CompanionGame
 - Admins never need to turn on `allow-flight` for the mod; a client flying on its own, with no power behind it, is
   still kicked. `AirborneGameTests` checks both.
 
+## The server is stopping
+
+- **Whatever moves a player to another world, or lands a player's killing blow, as the server stops runs at
+  `EventPriority.HIGHEST`.** Other mods let go of their data on `ServerStoppingEvent` too: FTB Quests drops its quest file
+  there (through Architectury, at `HIGH`), then throws on the next `PlayerChangedDimensionEvent` or kill by a player. At
+  normal priority `TimeIntroEvents.stopping` sent a player home from the time vision after that, and the server crashed as
+  it stopped (December 23, 2026). The same fault was in `Cutscenes`, `WitherEvents`, `VibeEvents`, `TimeRewindEvents`,
+  `TelepathyEvents` and `CryoEvents`.
+- **Don't leave it to the logout.** The server logs everyone out after that event and before it saves the worlds, so a
+  handler of `PlayerLoggedOutEvent` that throws there loses everything since the last autosave. Blows stored in stopped
+  time landed in it; `TimeRewindEvents.onServerStopping` lands them now. If a logout of yours can kill or teleport, do it
+  for everyone online in the stop handler first.
+- **Quitting a single-player world is the other way round:** the owner logs out first, on an ordinary tick, and that stops
+  the server. `/stop`, a host's panel and a killed game stop it with players still in.
+- **Test it with a bus of its own** (`ServerStoppingGameTests.stop`): one class of ours, a listener at `HIGH` that looks at
+  the player, and nothing else on the test server closed. To see the real thing, run a test that leaves a real
+  `ServerPlayer` in place as it succeeds, with `-- -PftbQuests=<a mods folder>` (FTB skips fake players): the test server
+  stops like any other.
+
 ## Packets are only encoded off single-player
 
 - **Single-player and game tests never encode a packet.** The integrated server's connection is in memory and passes

@@ -132,7 +132,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   endgame package, `vibe/VibeFrequencyGameTests.java`, `meteor`, and on December 7, 2026 the 7 dialogue tests) logged
   "All N required tests passed", then "Saving worlds", and never exited. A thread dump shows the server thread spinning
   in vanilla's stop loop (`MinecraftServer.stopServer` waits while `ChunkMap.hasWork()`, stuck in
-  `ChunkMap.processUnloads` -> `CompletableFuture.postComplete`). `harness/TestRunHarness` starts a watchdog on
+  `ChunkMap.processUnloads` -> `CompletableFuture.postComplete`). Read from vanilla's
+  `ChunkMap.scheduleUnload` and thread dumps (December 23, 2026): a dropped chunk that isn't ready to save puts itself
+  back in the unload queue, and the stop empties that queue in one loop with no time limit. Moving a player to new ground
+  just before the stop hung most runs. `harness/TestRunHarness` starts a watchdog on
   `ServerStoppingEvent` once every test has reported: 20 s later it logs a warning, writes `HUNG_SHUTDOWN` to
   `test-results.txt` and halts with the exit code the server would have used (the number of failed required tests).
   It is in the CI run, `tools/test.py` and every focused script. If a run still hangs (a script without the harness),
