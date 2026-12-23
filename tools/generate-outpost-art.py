@@ -94,18 +94,44 @@ def plate():
                 px[x, y] = mix((196, 66, 10), (255, 214, 118), min(1, .25 + .7 * limb + .08 * spot)) + (255,)
             elif d <= r + 2:
                 px[x, y] = mix((18, 17, 20), ORANGE, (r + 2 - d) / 2 * .5) + (255,)
-    # The scar: a ragged tear from the upper left toward the middle, white-hot along its lips.
-    x, y = 11.0, 14.0
-    for i in range(24):
-        x += 1; y += .55 + rng.choice((-.8, -.3, .3, .9))
-        width = 2.4 * math.sin(math.pi * (i + 1) / 25)
-        for k in range(-4, 5):
-            yy = round(y + k)
-            if 0 <= yy < s and math.hypot(x - c, yy - c) < r:
-                if abs(k) <= width:
-                    px[round(x), yy] = (34, 14, 12, 255)
-                elif abs(k) <= width + 1:
-                    px[round(x), yy] = (255, 247, 222, 255)
+    # The wound, as it hangs in the sky (render/StruckSun): a corner blown clean out, the crust round the hole charred and
+    # broken with the fire showing between its plates, a white-hot heart, cracks forking on across the face, pieces adrift.
+    hx, hy, reach = c - .55 * r, c - .52 * r, .60 * r
+    seeds = [(hx + rng.uniform(-1.5, 1.5) * reach, hy + rng.uniform(-1.5, 1.5) * reach) for _ in range(34)]
+    for x in range(s):
+        for y in range(s):
+            d = math.hypot(x - hx, y - hy) / reach
+            if d > 1.5 or math.hypot(x - c, y - c) > r + 1:
+                continue
+            near = sorted(math.hypot(x - a, y - b) for a, b in seeds)
+            seam = near[1] - near[0]                        # nought between two plates
+            char = min(1, max(0, (1.45 - d) / .5))
+            fire = mix((255, 236, 176), (224, 84, 14), min(1, d / 1.2))
+            if d < .34 or (d < .62 and near[0] > 2.6):
+                px[x, y] = mix((255, 253, 240), (255, 196, 92), min(1, d / .5)) + (255,)
+            elif seam < 1.1:
+                px[x, y] = mix(px[x, y][:3], fire, min(1, char * 1.4)) + (255,)
+            else:
+                px[x, y] = mix(px[x, y][:3], (46, 18, 14) if d < 1.05 else (112, 38, 12), char) + (255,)
+            # Blown away past the edge: the dark behind it.
+            if (hx - x) + (hy - y) > reach * .72 and near[0] > 1.5:
+                px[x, y] = (18, 17, 20, 255)
+    cracks = [(turn * math.tau, hx + math.cos(turn * math.tau) * reach, hy + math.sin(turn * math.tau) * reach, length)
+              for turn, length in ((.99, 13), (.07, 16), (.145, 20), (.22, 14))]
+    while cracks:
+        way, x, y, length = cracks.pop()
+        a = way
+        for i in range(length):
+            a += rng.uniform(-.75, .75) + (way - a) * .35
+            x += math.cos(a); y += math.sin(a)
+            if math.hypot(x - c, y - c) >= r - 1:
+                break
+            px[round(x), round(y)] = mix((255, 250, 226), (150, 46, 10), i / length) + (255,)
+            if length > 9 and i == length // 2:
+                cracks.append((way + rng.choice((-.8, .8)), x, y, length // 2))
+    for x, y, big in ((8, 8, 2), (4, 12, 1), (12, 4, 1), (5, 5, 1), (15, 6, 1), (7, 14, 1)):
+        for k in range(big * big):
+            px[x + k % big, y + k // big] = ((255, 188, 88) if k == big * big - 1 else (96, 36, 14)) + (255,)
     for x in range(4, 44):                 # the plate's frame, and the ticks of its scale
         for y in (1, s - 2):
             px[x, y] = (210, 204, 190, 255) if x % 4 == 0 else (60, 58, 62, 255)

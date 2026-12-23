@@ -181,7 +181,8 @@ public final class DriftPreview {
         if (struck >= 0 && age - struck == up + 14) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
         if (struck >= 0 && age - struck == up + 24) capture = "5-the-pack.png";
         if (struck >= 0 && age - struck == up + 52) PreviewQuiet.quit();
-        if (age > 2000) { PreviewQuiet.report("DRIFT FAIL it never got to the ground (drift " + t + ", eyes " + e + ")"); PreviewQuiet.quit(); }
+        // Longer than the whole run to the pack, titles and all (about 2,050 ticks).
+        if (age > 2600) { PreviewQuiet.report("DRIFT FAIL it never got to the ground (drift " + t + ", eyes " + e + ")"); PreviewQuiet.quit(); }
     }
 
     /** How much of the land round where they fall the server has made, and this client has been given and has drawn. */

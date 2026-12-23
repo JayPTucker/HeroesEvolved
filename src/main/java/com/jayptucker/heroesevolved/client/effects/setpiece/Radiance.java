@@ -58,7 +58,7 @@ public final class Radiance {
     private static final Cloth[] LAID = {Cloth.DRAIN, Cloth.SCAR, Cloth.RIFT, Cloth.FIELD, Cloth.CAUSTIC, Cloth.LAMP};
     private static final Cloth[] SHINING = {Cloth.VEIL, Cloth.RAYS, Cloth.GLOW, Cloth.CORONA, Cloth.COLUMN, Cloth.HALO, Cloth.SPECTRUM, Cloth.PLASMA, Cloth.ECLIPSE};
 
-    static final ResourceLocation PATTERNS = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/effects/radiance.png");
+    public static final ResourceLocation PATTERNS = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/effects/radiance.png");
     /** Position, uv, four numbers for the look (UV1 and UV2, in 256ths), colour, normal. Its own order, so Iris never widens it. */
     static final VertexFormat FORMAT = VertexFormat.builder().add("Position", VertexFormatElement.POSITION).add("UV0", VertexFormatElement.UV0)
             .add("UV1", VertexFormatElement.UV1).add("UV2", VertexFormatElement.UV2).add("Color", VertexFormatElement.COLOR)
@@ -612,7 +612,7 @@ public final class Radiance {
     }
 
     /** Loads the patterns as a texture that repeats and blurs with distance (vanilla's own loader does neither). */
-    static void patterns() {
+    public static void patterns() {
         if (patterned && Minecraft.getInstance().getTextureManager().getTexture(PATTERNS, null) instanceof Patterns) return;
         Minecraft.getInstance().getTextureManager().register(PATTERNS, new Patterns());
         patterned = true;

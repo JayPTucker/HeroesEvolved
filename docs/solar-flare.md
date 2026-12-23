@@ -7,7 +7,10 @@ it all of it lets go at once. It crosses space in one beam and strikes a sun. **
 starts toward an Earth.**
 
 **In the new world the sun hangs struck from the moment you wake there**, its wave spread out on both sides, day after
-day; the countdown has not started, and there is no storm and no heat ([the-new-world.md](the-new-world.md)).
+day; the countdown has not started, and there is no storm and no heat ([the-new-world.md](the-new-world.md)). Its face boils.
+Its upper corner is blown out down to the white heat inside, the crust round the hole is broken into dark plates with fire
+showing between them, and pieces of it drift off. As the countdown runs, cracks spread from the hole until the whole face is
+broken. Turn the flare back and the wound closes.
 
 **In the old world the flare never comes** (2.0 part one, December 2026). The players the black hole takes see the sun
 struck, adrift in space, just before they fall into the new world, and nothing follows it here: no countdown, no storm, no heat. Which
@@ -62,7 +65,7 @@ Like a real flare, its light arrives first and the storm builds from then on. **
 
 | What | What you notice |
 | --- | --- |
-| The sun | A little larger than usual from the start, swelling as the flare comes, with loops of fire on its rim. **It stays square**, glow and all, like the game's own sun; under a shader pack that draws a round sun (Complementary Unbound, for one) it is round, with a round corona, as before |
+| The sun | A little larger than usual from the start, swelling as the flare comes, with a boiling face, rays, and loops of fire on its rim. **It stays square**, like the game's own sun; under a shader pack that draws a round sun (Complementary Unbound, for one) it is round. Over the new world it carries its wound (above) |
 | The flare itself | **You can watch it come, an energy wave:** a wide, low front of light spreading out on both sides of the sun, made of sheets of deep gold, each with a bright line of light flowing outward along its crest. A ripple by the sun at first, wider than the sky you can see by its last day, towering over everything in its last hours. It looks the same with a square or a round sun. It is gone the moment it hits: it has reached us |
 | Radios | Static breaks in on a radio near you every minute or two, a few seconds at a time (Simple Radio), from the first minutes |
 | Auroras | Green and violet curtains across the night sky, faint at first, brighter every night |
