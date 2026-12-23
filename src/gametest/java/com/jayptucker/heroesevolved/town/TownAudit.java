@@ -224,6 +224,7 @@ final class TownAudit {
         for (int x = all.minX() - 9; x <= all.maxX() + 9; x++)
             for (int z = all.minZ() - 9; z <= all.maxZ() + 9; z++) {
                 int near = distance(x, z);
+                if (near > 0 && level.getFluidState(new BlockPos(x, surface(x, z), z)).is(net.minecraft.tags.FluidTags.LAVA)) flag("lava beside town", x + ", " + surface(x, z) + ", " + z + " (" + near + " out)");
                 if (near > 4) continue;   // further out, what is steep is the land's own
                 int here = surface(x, z);
                 if (near == 0) {

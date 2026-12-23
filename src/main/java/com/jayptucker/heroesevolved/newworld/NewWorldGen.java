@@ -1,8 +1,10 @@
 package com.jayptucker.heroesevolved.newworld;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.town.TownStructure;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.feature.LakeFeature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
@@ -245,6 +248,11 @@ public final class NewWorldGen {
         ResourceLocation configured = feature.feature().unwrapKey().map(ResourceKey::location).orElse(null);
         ResourceLocation type = BuiltInRegistries.FEATURE.getKey(feature.feature().value().feature());
         return rules.keeps(Kind.FEATURE, placed, configured, type);
+    }
+
+    /** Whether a feature may be placed from {@code corner}, the first block of the chunk being planted: anything but a lake that could reach a town. */
+    public static boolean clearOfTowns(WorldGenLevel level, ChunkGenerator generator, PlacedFeature feature, BlockPos corner) {
+        return !(feature.feature().value().feature() instanceof LakeFeature) || !NewWorld.is(level.getLevel()) || !TownStructure.lakeReaches(level, generator, corner);
     }
 
     /**

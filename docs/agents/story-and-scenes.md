@@ -484,6 +484,11 @@ out with a blip in the speaker's voice, their portrait and nameplate on the righ
   goes; `onEnd` runs however it ended (finished, Escape, drifting apart, knocked flat), so put what must happen there
   (the Last Day's conversations do). One partner per conversation, and nothing of it goes to chat (except who left a group one); chat is hidden while the box is
   up (`DialogueScreen.hideChat`), or old lines peek out over its top edge.
+- **A speaker who isn't built like a person frames its own face.** The portrait is a bust a little above half the
+  speaker's height, or the head of a `HeadedModel`; the Wither, whose model is neither, showed the star in its ribs
+  (Jay, December 2026). Its renderer implements `entity/client/FacePortrait`: `renderFace` draws the face into a frame one
+  unit square, in a pose of its own (`RiftWitherModel.poseFace`), because the live pose turns its heads to the nearest
+  player. A new creature that speaks in the box does the same.
 - **The server and the box share the typing speed** (`DialogueTiming`, about 30 letters a second with a breath at each
   full stop). A beat can land as a line finishes typing: the fireworks line is a `hold` page (can't be clicked past) and
   the light is set for `DialogueTiming.ticks(FIREWORKS) - FLINCH` after it shows, so the floor shakes as its dash appears;

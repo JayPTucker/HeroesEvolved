@@ -3,6 +3,8 @@ package com.jayptucker.heroesevolved.entity.client;
 import com.jayptucker.heroesevolved.wither.RiftWitherEntity;
 import com.jayptucker.heroesevolved.wither.WitherGeometry;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -16,8 +18,10 @@ import net.minecraft.util.Mth;
  * Charred bone over a hungry star. The eyes and the star burn in the phase's colour (mint, then violet, then ember); the
  * fractures through every bone are faint at first, bright once the vessel breaks, and white-hot at critical mass.
  */
-public final class RiftWitherRenderer extends MobRenderer<RiftWitherEntity, RiftWitherModel> {
+public final class RiftWitherRenderer extends MobRenderer<RiftWitherEntity, RiftWitherModel> implements FacePortrait<RiftWitherEntity> {
     private static final ResourceLocation SKIN = texture("rift_wither"), EYES = texture("rift_wither_glow"), CRACKS = texture("rift_wither_cracks");
+    /** The portrait: model pixels across the frame, and how far its face is tipped back, in degrees. */
+    private static final float FACE_FRAME = 22, FACE_TILT = -6;
 
     public RiftWitherRenderer(EntityRendererProvider.Context context) {
         super(context, new RiftWitherModel(), 3.2F);
@@ -26,13 +30,15 @@ public final class RiftWitherRenderer extends MobRenderer<RiftWitherEntity, Rift
                 if (e.deathTime > 0) return;
                 float flare = e.dying() ? 1 : e.exposed() ? .75F + .25F * Mth.sin(age * .5F) : 1;
                 getParentModel().renderToBuffer(poses, buffers.getBuffer(RenderType.eyes(EYES)), 15728880, OverlayTexture.NO_OVERLAY, tint(phaseColour(e), flare));
-                float cracks = e.dying() ? 1 : e.phase() == 1 ? .18F : e.phase() == 2 ? .65F : 1;
+                float cracks = cracks(e);
                 if (e.exposed()) cracks = Math.min(1, cracks + .35F + .15F * Mth.sin(age * .7F));
                 getParentModel().renderToBuffer(poses, buffers.getBuffer(RenderType.eyes(CRACKS)), 15728880, OverlayTexture.NO_OVERLAY, tint(phaseColour(e), cracks));
             }
         });
     }
     private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath("heroesevolved", "textures/entity/" + name + ".png"); }
+    /** How brightly its fractures burn, before a weak window flares them. */
+    private static float cracks(RiftWitherEntity e) { return e.dying() ? 1 : e.phase() == 1 ? .18F : e.phase() == 2 ? .65F : 1; }
     static int phaseColour(RiftWitherEntity e) { return e.phase() == 3 || e.dying() ? 0xFF9E80 : e.phase() == 2 ? 0xC2AEFF : 0x9EFFE1; }
     private static int tint(int rgb, float k) {
         int r = (int) (((rgb >> 16) & 255) * k), g = (int) (((rgb >> 8) & 255) * k), b = (int) ((rgb & 255) * k);
@@ -45,6 +51,17 @@ public final class RiftWitherRenderer extends MobRenderer<RiftWitherEntity, Rift
     @Override public void render(RiftWitherEntity e, float yaw, float partial, PoseStack poses, MultiBufferSource buffers, int light) {
         if (e.deathTime > 0 || size(e, partial) <= .01F) return;
         super.render(e, yaw, partial, poses, buffers, light);
+    }
+    /** Its portrait while it speaks: the center skull close to, eyes and cracks lit, seen a little from below. */
+    @Override public void renderFace(RiftWitherEntity e, float age, PoseStack poses, MultiBufferSource buffers) {
+        poses.pushPose();
+        poses.scale(16 / FACE_FRAME, 16 / FACE_FRAME, 16 / FACE_FRAME);
+        poses.mulPose(Axis.XP.rotationDegrees(FACE_TILT));
+        model.poseFace(e, age);
+        model.renderFace(poses, buffers.getBuffer(model.renderType(SKIN)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1);
+        model.renderFace(poses, buffers.getBuffer(RenderType.eyes(EYES)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint(phaseColour(e), 1));
+        model.renderFace(poses, buffers.getBuffer(RenderType.eyes(CRACKS)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint(phaseColour(e), cracks(e)));
+        poses.popPose();
     }
     @Override protected float getFlipDegrees(RiftWitherEntity entity) { return 0; }
     @Override protected boolean shouldShowName(RiftWitherEntity entity) { return false; }
