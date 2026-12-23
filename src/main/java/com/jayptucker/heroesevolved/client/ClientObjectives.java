@@ -178,8 +178,10 @@ public final class ClientObjectives {
             g.fill(x, y, x + 2, y + h, 0xFFE8C766);
             int ty = y + 5;
             if (next != null) {
-                g.drawString(font, Component.translatable("objective.heroesevolved.tracker", Component.translatable(next.part().key()))
-                        .withStyle(ChatFormatting.ITALIC), x + 6, ty, 0xFFB8A57A, false);
+                // (A part whose name leaves no room for "Objective" in front of it stands by itself, rather than running out of the box.)
+                Component part = Component.translatable(next.part().key()).withStyle(ChatFormatting.ITALIC);
+                Component head = Component.translatable("objective.heroesevolved.tracker", part).withStyle(ChatFormatting.ITALIC);
+                g.drawString(font, font.width(head) > w - 10 ? part : head, x + 6, ty, 0xFFB8A57A, false);
                 ty += 10;
                 g.drawString(font, font.plainSubstrByWidth(next.title().getString(), w - 10), x + 6, ty, 0xFFFFFFFF, true);
                 ty += 10;

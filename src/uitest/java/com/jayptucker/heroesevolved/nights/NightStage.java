@@ -79,14 +79,17 @@ public final class NightStage {
     public static void piece(ServerPlayer p, Vec3 at) { p.serverLevel().addFreshEntity(FallenLight.piece(p.serverLevel(), at)); }
     /** {@code p} has {@code power}, run dry, and uses a piece. */
     public static void use(ServerPlayer p) {
+        // (Whatever an earlier part of the preview woke in them: Redshift has nothing to fill.)
+        p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty());
         com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(p.server).release(NewPowers.SUNBORN);
         PlayerAbilityService.assignShared(p, NewPowers.SUNBORN);
-        var r = FallenLightItem.reserve(p);
-        if (r != null) r.pool(p).amount = 0;
+        PlayerAbilityService.unlockAbility(p, NewPowers.SUNBORN);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(com.jayptucker.heroesevolved.registry.ModItems.FALLEN_LIGHT.get()));
     }
     public static void used(ServerPlayer p) {
+        // (Emptied only now: a power that has just woken fills itself first.)
         var r = FallenLightItem.reserve(p);
+        if (r != null) r.pool(p).amount = 0;
         p.getMainHandItem().use(p.serverLevel(), p, InteractionHand.MAIN_HAND);
         PreviewQuiet.check("PIECE", r != null && r.pool(p).amount >= r.capacity(p) - 1e-6 && p.getMainHandItem().isEmpty(),
                 "It fills them to the brim: " + (r == null ? "no power awake, " + NewPowers.wields(p, NewPowers.SUNBORN) : r.pool(p).amount + " of " + r.capacity(p)) + ", holding " + p.getMainHandItem());

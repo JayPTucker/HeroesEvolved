@@ -3584,7 +3584,7 @@
   "newworld.heroesevolved.shop.shut": "Locked. Through the glass there are shelves up to the ceiling.",
   "newworld.heroesevolved.town": "There was a town on the way down. A white dome, off to the %s. If the others saw it too, that's where they'll go. Somebody there might know a way home.",
   "newworld.heroesevolved.tracker.town": "The town with the white dome",
-  "newworld.heroesevolved.tracker.town.off": "%1$s blocks to the %2$s",
+  "newworld.heroesevolved.tracker.town.off": "%1$s blocks %2$s",
   "reborn.heroesevolved.tracker": "Volume Two · Reborn",
   "reborn.heroesevolved.town_map": "Map of the Town",
   "reborn.heroesevolved.radio": "Guynorman's Radio",

@@ -51,7 +51,7 @@ public final class RebornClient {
         return h;
     }
 
-    /** "220 blocks to the south", in the world it is in and until they are there; else null. */
+    /** "220 blocks south", in the world it is in and until they are there; else null. */
     private static Component way(Minecraft mc) {
         if (known.to().isEmpty() || mc.level.dimension() != NewWorld.WORLD) return null;
         Vec3 me = mc.player.position(), there = Vec3.atCenterOf(known.to().get());

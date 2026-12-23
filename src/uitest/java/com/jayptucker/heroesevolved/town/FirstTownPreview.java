@@ -424,7 +424,8 @@ public final class FirstTownPreview {
         landed();
         SCRIPT.add(60);
         step(RebornStage::waitsForTour);
-        step(p -> { RebornStage.stand(p, "girders_player", 0, marked(p.serverLevel(), "girders_lily", 1)); return true; });
+        // (After the people's part she has asked "Are you coming?" already, and the scene waits for an answer.)
+        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); RebornStage.stand(p, "girders_player", 0, marked(p.serverLevel(), "girders_lily", 1)); return true; });
         SCRIPT.add(100);
         // The street and the house, before anything has happened. (It begins by itself once she and they are there.)
         see("j-girders-00-house", 80, w -> house(w, 14, 6, -13), w -> house(w, 8, 5, 4));

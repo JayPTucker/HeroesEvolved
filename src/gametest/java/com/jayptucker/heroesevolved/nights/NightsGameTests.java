@@ -166,6 +166,8 @@ public final class NightsGameTests {
         Out o = new Out(h, 1);
         ServerPlayer p = o.players.getFirst();
         o.night(0, Nights.SOONEST);
+        // (Nobody else is due: late in a long run the world has been lived in, and Tomas would come to warn them of a first night.)
+        o.past();
         Vec3[] stood = {null};
         int[] at = {0};
         o.play(h, 400, () -> o.endborn().toString(), List.of(
@@ -306,7 +308,7 @@ public final class NightsGameTests {
         /** The {@code n}th night of its own, at {@code hour}. */
         void night(int n, int hour) { server.overworld().setDayTime((60L + n) * Days.DAY + hour); world.setWeatherParameters(20_000, 0, false, false); }
         /** The same, but nobody is due tonight. */
-        NightsData past() { data.first = 1; data.day = 61; data.tonight = Nights.Tonight.NOTHING; return data; }
+        NightsData past() { data.first = 0; data.day = Days.today(world); data.tonight = Nights.Tonight.NOTHING; return data; }
         List<EndbornEntity> endborn() { return world.getEntitiesOfClass(EndbornEntity.class, new AABB(FIELD).inflate(90, 30, 90), LivingEntity::isAlive); }
         int lying(Item item) { return world.getEntitiesOfClass(ItemEntity.class, new AABB(FIELD).inflate(90, 30, 90), e -> e.getItem().is(item)).stream().mapToInt(e -> e.getItem().getCount()).sum(); }
 
