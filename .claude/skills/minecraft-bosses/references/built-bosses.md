@@ -53,10 +53,8 @@ numbers a sword could tank.
   for `SealGeometry.hold`, eased back over eight. A feint trembles in its coil.
 - **Ground marks fill over the server's own number.** The warning's seed carries the ticks its fill runs (windup plus
   the move's travel), so a feint's longer windup and every phase's faster one still fill exactly to the hit.
-- **Paint the ground, terrain-following, at Cataclysm scale.** `EndBattleArt.strip` and `sector` sample
-  `EndGeometry.waveHeight` per vertex: a faint footprint of the whole danger, a bright fill, hot edges, a white flash
-  (seed role 1) when it lands. `SealArt.seat` adds the idea on top: three orbit rings converging from wide and high onto
-  the rim as the fill completes.
+- **Marks follow the ground.** Sample `EndGeometry.waveHeight` for each point of a mark, on server and client. (How they look
+  was redrawn on December 22, 2026: "Both End fights rebuilt" below.)
 - **A part hit is a design choice.** Vanilla quarters every non-head part. `EndDragonBattleMixin.heroes$partHit` hands
   the part to `SealFight.hurt` (head `HEAD_TAKES`, other parts `BODY_TAKES`, the chest part is the open star in the
   last phase) before vanilla's own logic runs; ability hits on the whole entity count at face value.
@@ -95,19 +93,14 @@ numbers a sword could tank.
 - **A floor wave needs a jumpable height and the actual floor.** A fixed y=64 wave floated over End slopes, and a
   1.8-block hit height exceeded a normal jump. `EndGeometry.waveHeight` follows the terrain on server and client;
   `WAVE_HEIGHT` is .8. `EndBattleGameTests.ordinaryJumpClearsTerrainFollowingPressureWave` checks both outcomes.
-- **Airborne ultimates need reachable shelter.** `EndMoves.warn` fixes a safe orbit seven blocks from each fighter,
-  besides the room sector and real cover. Put the sector away from the primary target's initial location, or a solo
-  player standing still automatically evades the ultimate. Sampled radiation/amplification use the same 70-tick warning.
-- **Separate the character's worldline from his earlier story.** `SylarEntity.inheritance` reuses the entity, poses and
-  renderer while keeping Collection state, Claire/Ted outcomes and earlier wins intact. A broken echo prism cancels
-  the sampled pattern; it never removes the player's real gift.
-- **Make the body crack before hiding it.** `SylarRenderer` draws generated emissive cracks on both base and outer
-  PlayerModel UVs (base-only cracks were occluded by the coat); since 2.0 part one they glow until the black hole
-  swallows him (`EndGeometry.SWALLOWED`). The old rupture (`END_BATTLE_RELEASE`, `EndRuptureArt`'s cloud wave, and
-  `BodyCopies` hiding him at `RUPTURE_TICK`) is no longer sent; its art is kept but nothing draws it.
-- **Keep victory art on the encounter clock.** The release reads `EndClientState.age`, so a slowed boss animation does
-  not desynchronize the detonation, the 3.6-second score impact and the server's reward beat. `EndBattleMusic` uses
-  six original 100 BPM arrangements and 48-tick bar transitions; restart silent stems after volume or sound reload.
+- **Airborne ultimates need reachable shelter,** and a sector put away from the main target's place, or a lone player who
+  stands still escapes it without trying.
+- **Separate the character's worldline from his earlier story.** `SylarEntity.inheritance` reuses the entity while keeping
+  Collection state, Claire/Ted outcomes and earlier wins intact.
+- **Make the body crack before hiding it.** `SylarRenderer` draws the glowing cracks on both the base and outer
+  PlayerModel layers (cracks on the base alone were hidden by the coat); they glow until the black hole swallows him
+  (`EndGeometry.SWALLOWED`).
+- **Keep victory art and music on the encounter clock** (`EndClientState.age`), so a slowed fight doesn't pull them apart.
 - **Unloaded is not defeated.** The encounter checks `getRemovalReason().shouldDestroy()` before treating a removed
   Inheritance actor as dead. Unloading abandons the attempt and retains its checkpoint, without rewards. The focused
   tests also complete native progression and use the crafted Worldline Sigil against the real four-crystal respawn.
@@ -184,10 +177,8 @@ more each phase, feints every other cast in the last phase, and `BossLocks.Lock.
   server's (damage-cap windows, idle time, the bar, broadcasts). Pools and running rings ask `Encounter.runs(at)`, the
   field where they lie, as their drawing does (`SetPieceClient.HAZARDS`), and the client's pose runs at
   `ClientMobTime.rate` (`EndClientState.tick`). A new timer picks one of the two on purpose. `SealTimeGameTests`.
-- **A boss moved by the fight moves with `Entity.move`, never "the whole step or nothing".** Sylar's chase asked
-  `noCollision` for the full diagonal step, so standing on any block higher than his quarry he pressed into it and hung
-  there for good. `Encounter.closeIn` moves him along whatever he touches, lets him rise to someone above, and past
-  something flat and tall steps to one side until he is round it. `EndBattleGameTests.blocksDontHoldInheritanceSylar`.
+- **A boss moved by the fight moves with `Entity.move`, never "the whole step or nothing".** The old Sylar asked
+  `noCollision` for the full diagonal step, so any block between him and his quarry held him for good.
 - **Story allies join by watching the fight, not from inside it.** `story/companion/EndArrival` polls
   `EndBattle.current()` and brings Peter and Claire in; the encounter only learns their weight (`companionsCame`, which raises
   health and never lowers it) and calls `lastMoment` as his last hit lands. Patterns: story-and-scenes.md, "Peter and Claire
@@ -201,6 +192,37 @@ more each phase, feints every other cast in the last phase, and `BossLocks.Lock.
 - **Tests must hold the boss's chunks.** Fake players load nothing, and an entity in an unloaded section is invisible to
   `getEntities`: the Dragon's parts vanished from the level, so returned globs flew through it and the breach test
   failed at random. `EndBattleGameTests.fight` force-loads the four chunks round the origin and leaves them held.
+
+### Both End fights rebuilt (December 22, 2026)
+
+The user asked for both to be redone "entirely", above all Sylar after the reveal. What the player sees is
+[the-living-seal.md](../../../../docs/the-living-seal.md); where it differs from the sections above, that page and this section are
+right. Kept: the stages, the knots and locks, the fall, the reveal, and everything from his last hit on.
+
+| Part | Classes |
+| --- | --- |
+| The Dragon's fight and look | `endgame/SealFight`, `SealGeometry`; `entity/client/SealBody` (hide, plates, horns), `setpiece/SealArt` |
+| Sylar's fight | `endgame/Inheritance` on the shared `combat/duel/Duel`; `InheritanceMoves`, `InheritanceGifts`, `InheritanceGeometry`, `InheritanceView` |
+| Sylar's look | `entity/client/Dragonskin` (claws, wings, tail), `GhostDragon`, `setpiece/InheritanceArt`, `DragonWing` |
+| The sky | `client/effects/EndSky` |
+| The Dragon's words before the fight | `EndBattle.GREETING`, `endgame/Greeting` ([power-interactions.md](../../../../docs/agents/power-interactions.md)) |
+
+- **Two fights in a row must feel nothing alike.** The Dragon is a huge animal you read from the ground; Sylar is a man an
+  arm's length away. The Sylar he replaced hovered nine blocks off and cast flat shapes in a fixed order.
+- **A humanoid boss is a `Duel`.** Strings of `Cut`s on one clock, a guard to break and feet that never stop come from the
+  class he shares with the frozen city; a new one brings only its strings, its ground and its drawing.
+- **One idea carries every phase.** He still wears the Dragon: its claws, then its wings, then all of it behind him, making
+  his string again a beat later. Each phase adds a part of one body, not a new set of spells.
+- **A blow marks the ground by breaking it** (`Radiance.rift`): the crack opens as the hit nears and cools after it. One
+  piece draws the warning and the blow, so they can't drift apart. No rings or signs laid on the floor.
+- **Trails leave what the player saw move.** `Dragonskin.trail` and `SealBody.point` keep where a claw, wing or jaw was drawn.
+- **A caught shot is the same shot.** The Catch keeps the bullet, arrow or trident and sends it back, so every power that
+  turns shots still turns it, and an arrow can be picked up again (`InheritanceGifts.strikes`, `lands`, `spent`). What
+  he can't catch is the tag `sylar_cannot_catch`. A lane does its own damage, never the gun's.
+- **What he took from people is a gift; the Dragon is not.** A move's `gift` flag is what an Ability Dampener switches off.
+- **Dying in the End costs a life and no belongings.** They wake at the refuge with everything; falling off the island is
+  not a death (`EndBattle.rescue`).
+- **Tests:** he takes his next move by himself, and the island is shared: testing.md, "Clean up, or break every later test".
 
 ### The fall, the change and the black hole (2.0 part one, December 20, 2026)
 
