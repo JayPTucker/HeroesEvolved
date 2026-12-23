@@ -1,0 +1,28 @@
+// A real crossing into a real new world and its first town, photographed by town/FirstTownPreview into
+// build/first-town-preview/screenshots/. -Ponly=fall,town,lab,below,store,barn,night -Pseed=<world seed> -Pdistance=<chunks>.
+// Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('firstTownPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/first-town-preview')
+                        programArguments.addAll('--width', '1600', '--height', '900')
+                        systemProperty('heroes.preview.firsttown', 'true')
+                        ['only', 'seed', 'distance'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('firstTownPreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

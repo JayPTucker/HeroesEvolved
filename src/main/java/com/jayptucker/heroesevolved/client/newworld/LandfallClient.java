@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client.newworld;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.network.LandfallPayload;
+import com.jayptucker.heroesevolved.newworld.CloudGeometry;
 import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -81,10 +82,11 @@ public final class LandfallClient {
     /** The server's word about player {@code who}. */
     public static void heard(int who, int what, Vec3 at) {
         Minecraft mc = Minecraft.getInstance();
-        if (what == LandfallPayload.FALLING && mc.level != null) FALLERS.put(who, new Faller(mc.level.getGameTime(), at));
+        boolean falls = what == LandfallPayload.FALLING || what == LandfallPayload.CLOUDED;
+        if (falls && mc.level != null) FALLERS.put(who, new Faller(mc.level.getGameTime(), at));
         else FALLERS.remove(who);
         if (mc.player == null || who != mc.player.getId()) return;
-        if (what == LandfallPayload.FALLING) {
+        if (falls) {
             stage = Stage.FALLING;
             aim = at;
             ticks = 0;
@@ -95,6 +97,8 @@ public final class LandfallClient {
             // In your own eyes first, if there is sky enough under you for it.
             eyes = mc.player.getY() - at.y >= NewWorldGeometry.EYES_LEAST ? 0 : -1;
             woke = eyes >= 0;
+            CloudFall.stop();
+            if (woke && what == LandfallPayload.CLOUDED) CloudFall.begin(light);
             if (before == null) before = mc.options.getCameraType();
             mc.getSoundManager().play(new Wind());
             HeroesEvolved.LOGGER.info("Falling into the new world toward {}", at);
@@ -158,6 +162,7 @@ public final class LandfallClient {
         if (cameRound && com.jayptucker.heroesevolved.client.DazeView.active()) com.jayptucker.heroesevolved.client.DazeView.clear();
         cameRound = titled = alone = false;
         VolumeTitle.end();
+        CloudFall.stop();
         stage = Stage.NONE;
         since = eyes = -1;
         woke = false;
@@ -173,6 +178,17 @@ public final class LandfallClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) { stop(); return; }
         if (mc.isPaused()) return;
+        // Through the clouds first, hung in the sky: until the land under them is drawn (CloudFall).
+        if (stage == Stage.FALLING && CloudFall.on()) {
+            ticks = eyes = 0;
+            mc.getToasts().clear();
+            mc.player.setDeltaMovement(Vec3.ZERO);
+            if (mc.options.getCameraType() != CameraType.FIRST_PERSON) mc.options.setCameraType(CameraType.FIRST_PERSON);
+            FALLERS.computeIfPresent(mc.player.getId(), (id, f) -> new Faller(mc.level.getGameTime(), f.aim()));
+            // Your eyes open out of the last cloud's white, as they would out of the rift's.
+            if (CloudFall.tick(mc, aim)) light = 1;
+            return;
+        }
         // Not falling yet while the new world loads round them (the client moves its own player): the clock waits too, so
         // the tumble out of the hole is seen.
         if (stage == Stage.FALLING && mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) {
@@ -300,7 +316,7 @@ public final class LandfallClient {
     @SubscribeEvent public static void roll(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles event) {
         Minecraft mc = Minecraft.getInstance();
         float partial = (float) event.getPartialTick(), e = eyes(partial);
-        if (e >= 0 && mc.level != null) event.setRoll(look(mc, e, partial)[2]);
+        if (e >= 0 && mc.level != null && !CloudFall.on()) event.setRoll(look(mc, e, partial)[2]);
     }
 
     /** How far off the edge of the land under you is, {@code round} blocks out from where you fall; {@code round} itself when not falling. */
@@ -341,7 +357,8 @@ public final class LandfallClient {
 
         @Override public void tick() {
             if (!falling()) { stop(); return; }
-            float e = eyes(0), k = e < 0 ? 1 : Mth.clamp((e - 6) / 60, 0, 1);
+            // It roars in the clouds, until the last of them.
+            float e = eyes(0), k = CloudFall.on() ? CloudGeometry.smooth(0, 16, CloudFall.age(0)) * (1 - CloudFall.leaving()) : e < 0 ? 1 : Mth.clamp((e - 6) / 60, 0, 1);
             volume = .06F + .74F * k * k;
             pitch = .6F + .35F * k;
         }
@@ -407,6 +424,11 @@ public final class LandfallClient {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         var g = event.getGuiGraphics();
         float e = eyes(partial);
+        if (CloudFall.on()) {
+            float white = CloudFall.seen() ? CloudFall.white(partial) : 1;
+            if (white > 0) g.fill(0, 0, g.guiWidth(), g.guiHeight(), Math.round(255 * white) << 24 | CloudFall.whiteness());
+            return;
+        }
         if (e >= 0) { waking(g, e); return; }
         // The bars close in as the camera leaves your eyes.
         int w = g.guiWidth(), h = g.guiHeight(), bar = Math.round(h * .11F * (woke && stage == Stage.FALLING ? smooth(0, 10, ticks + partial) : 1));

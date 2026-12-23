@@ -334,6 +334,13 @@ public final class AdminEvents {
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
                 "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
                 "Selected carries the sword's shards", "Nobody carries the shards"));
+        // The first town (2.0, Chapter One: town/FirstTown), its lab and the barn.
+        out.add(entry(com.jayptucker.heroesevolved.town.FirstTownAdmin.ROW, "First town (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+                        + " for Go and Hasn't been there / the rest: the whole world",
+                com.jayptucker.heroesevolved.town.FirstTownAdmin.status(server)
+                        + " Everyone lands round it. The rooms under the lab can't be seen, dug into or entered until they are opened;"
+                        + " the kitchen wall has a broken and a patched state for the story.",
+                false, com.jayptucker.heroesevolved.town.FirstTownAdmin.chosen(server), com.jayptucker.heroesevolved.town.FirstTownAdmin.STARTS));
         // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
         out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Go, Build and the Endborn / the rest: the whole world / cancel: send everyone inside out to the door",
@@ -738,6 +745,7 @@ public final class AdminEvents {
                     default -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(target);
                 };
             };
+            case com.jayptucker.heroesevolved.town.FirstTownAdmin.ROW -> com.jayptucker.heroesevolved.town.FirstTownAdmin.start(server, target, variant);
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
             case "shade" -> com.jayptucker.heroesevolved.shade.ShadeAdmin.act(target, variant);
             case "garden" -> target == null ? "Select an online player." : com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.start(target, variant);

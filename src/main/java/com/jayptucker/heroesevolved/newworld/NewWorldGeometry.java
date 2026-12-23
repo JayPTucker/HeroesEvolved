@@ -21,6 +21,11 @@ public final class NewWorldGeometry {
      * tries with no open country found, twice as far, and then three times (a middle that is all jungle).
      */
     public static final int FIRST_WITHIN = 600;
+    /**
+     * In a world with a first town ({@code town/FirstTown}) everyone comes down round it: the first this far from its bell,
+     * the others this far, each on a side of it nobody has come down on.
+     */
+    public static final int TOWN_FIRST_LEAST = 400, TOWN_FIRST_MOST = 700, TOWN_LEAST = 900, TOWN_MOST = 1500;
     /** Spots tried before settling for the best land found, then for anything. */
     public static final int TRIES = 96;
 
@@ -84,7 +89,7 @@ public final class NewWorldGeometry {
     // ------------------------------------------------------------------
 
     /** The narrator's lines after the strike, ticks after it: you struck, what you lost, where you are. */
-    public static final int SAID_STRUCK = 8, SAID_LOST = 60, SAID_BURNT = 110, SAID_WHERE = 160, SAID_DEBRIS = 230;
+    public static final int SAID_STRUCK = 8, SAID_LOST = 60, SAID_BURNT = 110, SAID_WHERE = 160, SAID_TOWN = SAFE_AFTER + 10, SAID_DEBRIS = 230;
     /** Dazed after the strike: slowed this long (a while after you get up), weakened this long. */
     public static final int DAZED = SAFE_AFTER + 100, WEAK = SAFE_AFTER + 240;
 

@@ -60,9 +60,9 @@ public final class TownPlan {
     static final Design HALL = new Design("civic/town_hall", 23, 19), GREEN = new Design("civic/green", 23, 15),
             CHURCH = new Design("civic/church", 13, 23), GARDEN = new Design("civic/garden", 13, 13), POLICE = new Design("civic/police_station", 15, 14),
             HOTEL = new Design("shops/hotel", 17, 17), DINER = new Design("shops/diner", 17, 11), GARAGE = new Design("shops/garage", 19, 17);
-    static final List<Design> SHOPS = List.of(new Design("shops/grocer", 11, 14), new Design("shops/books", 9, 14),
-            new Design("shops/hardware", 11, 14), new Design("shops/pharmacy", 9, 14), new Design("shops/butcher", 9, 14),
-            new Design("shops/tailor", 9, 14), new Design("shops/post_office", 13, 14));
+    static final Design GROCER = new Design("shops/grocer", 11, 14), BOOKS = new Design("shops/books", 9, 14), POST = new Design("shops/post_office", 13, 14);
+    static final List<Design> SHOPS = List.of(GROCER, BOOKS, new Design("shops/hardware", 11, 14), new Design("shops/pharmacy", 9, 14),
+            new Design("shops/butcher", 9, 14), new Design("shops/tailor", 9, 14), POST);
     static final List<Design> LANDMARKS = List.of(new Design("landmarks/observatory", 21, 21), new Design("landmarks/radio_telescope", 19, 19),
             new Design("landmarks/water_tower", 15, 15));
     static final List<Design> ROWS = List.of(new Design("houses/rowhouse_brown", 7, 14), new Design("houses/rowhouse_red", 7, 14),
@@ -71,11 +71,24 @@ public final class TownPlan {
     static final List<Design> HOUSES = List.of(new Design("houses/porch_house_white", 11, 16), new Design("houses/porch_house_cream", 11, 16),
             new Design("houses/porch_house_blue", 11, 16), new Design("houses/bungalow_brick", 13, 14), new Design("houses/bungalow_clay", 13, 14),
             new Design("houses/bungalow_pine", 13, 14), new Design("houses/foursquare_brick", 13, 16), new Design("houses/foursquare_tan", 13, 16));
+    /**
+     * What only the first town has ({@link FirstTown}): Guynorman's lab, which is an observatory with the rooms he and Lily
+     * live in behind it, and the general store that is Peter's if he is in this world.
+     */
+    static final Design LAB = new Design("landmarks/lab", 21, 33), STORE = new Design("shops/general_store", 15, 16);
+    /** The lot past the general store's door that is kept for the story: the picture house going up there. Nobody else builds on it. */
+    public static final String SITE = "picture_house";
+    static final int SITE_WIDE = 17, SITE_DEEP = 17;
+    /** How many steps of open ground there are between the general store and that lot. */
+    static final int STEPS = 2;
+    /** Everything the story needs, that the first town always has (besides {@link #SITE} and somewhere to build). */
+    static final List<Design> STORY = List.of(HALL, GREEN, LAB, STORE, HOTEL, POLICE, DINER, GROCER, BOOKS, POST);
 
     /** Every design a town can hold (game tests check each against its template). */
     public static List<Design> designs() {
         List<Design> all = new ArrayList<>(List.of(HALL, GREEN, CHURCH, GARDEN, POLICE, HOTEL, DINER, GARAGE));
         all.addAll(SHOPS); all.addAll(LANDMARKS); all.addAll(ROWS); all.addAll(FLATS); all.addAll(HOUSES);
+        all.add(LAB); all.add(STORE);
         return all;
     }
 
@@ -90,8 +103,10 @@ public final class TownPlan {
         int away(int u, int v) { return Math.max(0, Math.max(Math.max(u0 - u, u - u1), Math.max(v0 - v, v - v1))); }
     }
 
-    /** What a lot is for. A vacant one is level grass the town builds on later. */
-    public record Lot(Rect rect, int ground, @Nullable Design design, Rotation turn) {}
+    /** What a lot is for. A vacant one is level grass the town builds on later, unless it is {@code held} for something in the story. */
+    public record Lot(Rect rect, int ground, @Nullable Design design, Rotation turn, @Nullable String held) {
+        public Lot(Rect rect, int ground, @Nullable Design design, Rotation turn) { this(rect, ground, design, turn, null); }
+    }
 
     /**
      * A street: main street and the lanes run its way ({@code east}, along u), side streets across it (along v). Its middle
@@ -171,9 +186,56 @@ public final class TownPlan {
 
     /** The lots laid out for the town to build on later, nearest its bell first (whether or not it has built there since). */
     public List<Site> vacant() {
-        return lots.stream().filter(l -> l.design == null)
+        return lots.stream().filter(l -> l.design == null && l.held == null)
                 .sorted(java.util.Comparator.comparingInt(l -> Math.abs(l.rect.midU()) + Math.abs(l.rect.midV() + 13)))
                 .map(l -> new Site(box(l.rect, l.ground, l.ground), turn.getRotated(l.turn))).toList();
+    }
+
+    /** The lot kept for {@code held} ({@link #SITE}), or null in a town without one. */
+    public @Nullable Site held(String held) {
+        for (Lot l : lots) if (held.equals(l.held)) return new Site(box(l.rect, l.ground, l.ground), turn.getRotated(l.turn));
+        return null;
+    }
+
+    /** The lot {@code d} stands on, or null if the town hasn't one. */
+    @Nullable Lot lot(Design d) {
+        for (Lot l : lots) if (l.design == d) return l;
+        return null;
+    }
+
+    /**
+     * Whether {@code along} on {@code s} is in front of the general store or the lot held past its door: nothing stands on the
+     * sidewalk there and no car at the curb, for the story's people to stand in the street, and the bench to see the sky.
+     */
+    boolean stage(Street s, int along) {
+        if (!s.main) return false;
+        for (Lot l : lots) if ((l.held != null || l.design == STORE) && along >= l.rect.u0 - STEPS && along <= l.rect.u1 + STEPS) return true;
+        return false;
+    }
+    /** Which side of main street that is, +1 or -1 (0 in a town without one). The way out of town runs the same way along it. */
+    int stageSide() {
+        for (Lot l : lots) if (l.held != null) return l.rect.midV() > 0 ? 1 : -1;
+        return 0;
+    }
+    /**
+     * Whether {@code along} on {@code s} is on the way out of town: main street from the held lot to its end, straight, which
+     * everyone runs down together later. The whole width of its road is kept clear there.
+     */
+    boolean wayOut(Street s, int along) {
+        int way = stageSide();
+        if (way == 0 || !s.main) return false;
+        for (Lot l : lots) if (l.held != null) return way > 0 ? along >= l.rect.u0 - STEPS : along <= l.rect.u1 + STEPS;
+        return false;
+    }
+
+    /** Where the way out of town leaves it: the middle of the road at the last lamp, and which way is out. */
+    public record Edge(BlockPos at, Direction out) {}
+    public @Nullable Edge edge() {
+        int way = stageSide();
+        if (way == 0) return null;
+        Street main = streets.getFirst();
+        int along = way > 0 ? main.to() : main.from();
+        return new Edge(at(along, 0).atY(Math.ceilDiv(main.height(along), 2)), turn.rotate(way > 0 ? Direction.EAST : Direction.WEST));
     }
 
     /** The posts of the two signs at the ends of main street, and the way each is read from. */
@@ -249,17 +311,26 @@ public final class TownPlan {
     public static @Nullable TownPlan draw(int x, int z, Land land, RandomSource random) { return draw(x, z, land, 0, random); }
 
     /** As above, on land only known to within about {@code doubt} blocks: that much gentler than a town needs. */
-    static @Nullable TownPlan draw(int x, int z, Land land, int doubt, RandomSource random) {
+    static @Nullable TownPlan draw(int x, int z, Land land, int doubt, RandomSource random) { return draw(x, z, land, doubt, random, false); }
+
+    /** As above; a {@code story} town has everything in {@link #STORY}, or isn't one. */
+    static @Nullable TownPlan draw(int x, int z, Land land, int doubt, RandomSource random, boolean story) {
         TownPlan p = new TownPlan(new BlockPos(x, 0, z), Rotation.getRandom(random));
         p.land = land;
         p.cut = CUT - doubt;
         p.uneven = UNEVEN - 2 * doubt;
-        return p.lay(land, random) ? p : null;
+        return p.lay(land, random, story) ? p : null;
+    }
+
+    /** Whether everything the story needs stands in it, with a lot left over to build on. */
+    boolean complete() {
+        for (Design d : STORY) if (lot(d) == null) return false;
+        return held(SITE) != null && !vacant().isEmpty();
     }
 
     private int land(Land land, int u, int v) { BlockPos at = at(u, v); return land.at(at.getX(), at.getZ()); }
 
-    private boolean lay(Land land, RandomSource random) {
+    private boolean lay(Land land, RandomSource random, boolean story) {
         // The middle: the hall, the green and the crossing in front of them need dry land without a cliff through it.
         List<Integer> middle = new ArrayList<>();
         for (int u = -24; u <= 24; u += 12)
@@ -291,8 +362,12 @@ public final class TownPlan {
         Rect green = front(0, GREEN), hall = new Rect(-HALL.wide / 2, green.v0 - HALL.deep, HALL.wide / 2, green.v0 - 1);
         lots.add(new Lot(green, ground, GREEN, Rotation.CLOCKWISE_180));
         lots.add(new Lot(hall, ground, HALL, Rotation.CLOCKWISE_180));
+        List<Street> arms = new ArrayList<>(streets.subList(1, streets.size()));
+        // The story's own places have the first choice of the ground.
+        if (story && (!landmark(arms, LAB, random) || !storefront(main, west, east))) return false;
 
         List<Design> shops = shuffled(SHOPS, random), homes = new ArrayList<>();
+        if (story) shops.sort(java.util.Comparator.comparing(d -> !STORY.contains(d)));
         // Main street between the crossings: shops wall to wall, the hotel and the police station facing the green.
         shops.add(random.nextInt(3), HOTEL);
         shops.add(random.nextInt(4), POLICE);
@@ -304,14 +379,17 @@ public final class TownPlan {
         row(main, -1, green.u0 - 2, west + SIDE + WALK + 1, 0, new Deck(shops, rest));
         // Past the crossings: the places people drive to, then flats and rows of houses.
         List<Design> out = shuffled(List.of(DINER, GARAGE, CHURCH, FLATS.get(0), FLATS.get(1), GARDEN), random);
+        if (story) {
+            for (Design d : List.copyOf(shops)) if (STORY.contains(d)) { shops.remove(d); out.add(d); }
+            out.sort(java.util.Comparator.comparing(d -> !STORY.contains(d)));
+        }
         for (int side : new int[] {1, -1}) {
             row(main, side, east + SIDE + WALK + 1, main.to(), 2, new Deck(out, outskirts(random)));
             row(main, side, west - SIDE - WALK - 1, main.from(), 2, new Deck(out, outskirts(random)));
         }
         // Side streets: a landmark closes one of them, the first lots inside the crossings stand empty for the town to
         // build on, and houses with yards line the rest.
-        List<Street> arms = new ArrayList<>(streets.subList(1, streets.size()));
-        landmark(arms, LANDMARKS.get(random.nextInt(LANDMARKS.size())), random);
+        if (!story) landmark(arms, LANDMARKS.get(random.nextInt(LANDMARKS.size())), random);
         for (Street arm : arms) {
             int way = arm.way(), near = way > 0 ? arm.from() : arm.to(), far = way > 0 ? arm.to() : arm.from();
             int inner = arm.line() > 0 ? -1 : 1;
@@ -322,7 +400,49 @@ public final class TownPlan {
             row(arm, inner, near, far, 3, new Deck(homes, shuffled(HOUSES, random)));
             row(arm, -inner, near, far, 3, new Deck(shuffled(HOUSES, random), random.nextBoolean() ? shuffled(ROWS, random) : null));
         }
-        return lots.stream().filter(l -> l.design != null).count() >= 14;
+        return lots.stream().filter(l -> l.design != null).count() >= 14 && (!story || complete());
+    }
+
+    /**
+     * The general store and, a few steps past its door, the lot held for the picture house, side by side on main street: out
+     * past a crossing if the street is long enough, or else across from the green. As drawn the store's door is at its east
+     * end, so the lot is always on that side of it.
+     */
+    private boolean storefront(Street main, int west, int east) {
+        int out = SIDE + WALK + 1, wide = STORE.wide + STEPS + SITE_WIDE;
+        int[][] runs = {{1, east + out, main.to()}, {-1, main.from(), west - out}, {1, west + out, east - out}};
+        for (int step = 0; step <= 1; step++) for (int[] run : runs) {
+            int side = run[0];
+            if (!leads(main, side)) continue;
+            for (int i = 0; run[1] + i + wide - 1 <= run[2]; i++) {
+                // Nearest the middle first, whichever way that is.
+                int u = side > 0 ? run[1] + i : run[2] - i;
+                Lot store = lot(main, side, u, side, STORE), site = lot(main, side, u + side * (STORE.wide + STEPS), side, null);
+                if (store == null || site == null || Math.abs(store.ground - site.ground) > step) continue;
+                Rect r = site.rect;
+                r = new Rect(side > 0 ? r.u0 : r.u1 - SITE_WIDE + 1, side > 0 ? r.v0 : r.v1 - SITE_DEEP + 1, side > 0 ? r.u0 + SITE_WIDE - 1 : r.u1, side > 0 ? r.v0 + SITE_DEEP - 1 : r.v1);
+                if (!free(r) || !sits(r, site.ground)) continue;
+                lots.add(store);
+                lots.add(new Lot(r, site.ground, null, site.turn, SITE));
+                int end = side > 0 ? main.to() : main.from();
+                kept.add(new Rect(Math.min(end + side, end + side * LEADS), -MAIN - 1, Math.max(end + side, end + side * LEADS), MAIN + 1));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** How far past the end of main street the land is looked at, for people to run out over. */
+    private static final int LEADS = 40;
+    /** Whether the land past the end of main street, {@code way} along it, can be crossed at a run: dry, and never steep. */
+    private boolean leads(Street main, int way) {
+        int end = way > 0 ? main.to() : main.from(), before = main.height(end) / 2;
+        for (int i = NODE; i <= LEADS; i += NODE) {
+            int h = land(land, end + way * i, 0);
+            if (h == Land.WATER || Math.abs(h - before) > NODE / 2) return false;
+            before = h;
+        }
+        return true;
     }
 
     /** What stands past the drive-in places: terraces, mostly. */
@@ -547,16 +667,19 @@ public final class TownPlan {
 
     /** Whether the land under a lot is near enough to {@code ground} to be levelled without leaving a cliff, and dry. */
     private boolean sits(Rect r, int ground) {
+        // A long lot (the lab's) is looked at more often along it.
+        int deep = r.v1 - r.v0 + 1, rows = deep > 25 ? 5 : 3;
         for (int u : new int[] {r.u0, r.midU(), r.u1})
-            for (int v : new int[] {r.v0, r.midV(), r.v1}) {
+            for (int i = 0; i < rows; i++) {
+                int v = rows == 3 ? new int[] {r.v0, r.midV(), r.v1}[i] : r.v0 + (deep - 1) * i / (rows - 1);
                 int h = land(land, u, v);
                 if (h == Land.WATER || Math.abs(h - 1 - ground) > cut) return false;
             }
         return land.open(box(r, 0, 0));
     }
 
-    /** {@code d} at the far end of one of {@code arms}, looking back up it. */
-    private void landmark(List<Street> arms, Design d, RandomSource random) {
+    /** {@code d} at the far end of one of {@code arms}, looking back up it; false if there is room at none of them. */
+    private boolean landmark(List<Street> arms, Design d, RandomSource random) {
         for (Street arm : shuffled(arms, random)) {
             int way = arm.way(), end = (way > 0 ? arm.to() : arm.from()) + way, u0 = arm.line - d.wide / 2;
             Rect r = way > 0 ? new Rect(u0, end, u0 + d.wide - 1, end + d.deep - 1) : new Rect(u0, end - d.deep + 1, u0 + d.wide - 1, end);
@@ -564,8 +687,9 @@ public final class TownPlan {
             Lot lot = new Lot(r, ground, d, way > 0 ? Rotation.NONE : Rotation.CLOCKWISE_180);
             if (!free(lot, null, 0) || !sits(r, ground)) continue;
             lots.add(lot);
-            return;
+            return true;
         }
+        return false;
     }
 
     // ------------------------------------------------------------------
@@ -586,6 +710,7 @@ public final class TownPlan {
             CompoundTag w = new CompoundTag();
             w.putIntArray("at", new int[] {l.rect.u0, l.rect.v0, l.rect.u1, l.rect.v1, l.ground, l.turn.ordinal()});
             if (l.design != null) w.putString("design", l.design.id);
+            if (l.held != null) w.putString("held", l.held);
             plots.add(w);
         }
         t.put("streets", ways);
@@ -606,7 +731,7 @@ public final class TownPlan {
             int[] a = w.getIntArray("at");
             String id = w.getString("design");
             p.lots.add(new Lot(new Rect(a[0], a[1], a[2], a[3]), a[4],
-                    designs().stream().filter(d -> d.id.equals(id)).findFirst().orElse(null), Rotation.values()[a[5]]));
+                    designs().stream().filter(d -> d.id.equals(id)).findFirst().orElse(null), Rotation.values()[a[5]], w.contains("held") ? w.getString("held") : null));
         }
         return p;
     }

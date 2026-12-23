@@ -101,7 +101,7 @@ public final class Dungeons {
             ServerLevel level = plan == null ? null : server.getLevel(plan.dimension());
             if (site.built && level != null) RUNS.put(site.name, new Run(plan, level, site));
         }
-        seal();
+        seal(server);
     }
 
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
@@ -109,10 +109,20 @@ public final class Dungeons {
         Sealed.server(List.of());
     }
 
-    private static void seal() {
+    private static void seal(MinecraftServer server) {
         List<Sealed.Area> areas = new ArrayList<>();
+        // Not a dungeon, and nobody is told it is there: the rooms under the first town's lab.
+        ServerLevel world = com.jayptucker.heroesevolved.newworld.NewWorld.world(server);
+        var below = world == null ? null : com.jayptucker.heroesevolved.town.FirstTown.sealed(world);
+        if (below != null) areas.add(below.area());
         for (Run run : RUNS.values()) areas.add(new Sealed.Area(run.site.name, run.level.dimension(), run.plan.blueprint(), run.site.origin));
         Sealed.server(areas);
+    }
+
+    /** What is sealed has changed besides the dungeons themselves ({@code town/FirstTown}): works it out again and tells everyone. */
+    public static void reseal(MinecraftServer server) {
+        seal(server);
+        sync(server);
     }
 
     /** Builds {@code plan} with its anchor at {@code origin}: whole, sealed, its first room waiting. */
@@ -124,7 +134,7 @@ public final class Dungeons {
         Run run = new Run(plan, level, site);
         run.build();
         RUNS.put(plan.name(), run);
-        seal();
+        seal(level.getServer());
         sync(level.getServer());
         return run;
     }
@@ -143,7 +153,7 @@ public final class Dungeons {
         DungeonData data = DungeonData.get(server);
         boolean was = data.sites.remove(name) != null;
         if (was) data.setDirty();
-        seal();
+        seal(server);
         sync(server);
         return was || run != null;
     }

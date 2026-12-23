@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
@@ -26,21 +27,27 @@ import java.util.List;
  * ordinary. Both sides know it ({@link SealedPayload}), so nothing flickers on the client.
  */
 public final class Sealed {
-    /** One dungeon standing in a world: its blueprint with the anchor at {@code origin}, never turned. */
-    public record Area(String name, ResourceKey<Level> dimension, String blueprint, BlockPos origin) {
+    /** One sealed place in a world: its blueprint with the anchor at {@code origin}. A dungeon is never turned; what is under a town's building turns with it. */
+    public record Area(String name, ResourceKey<Level> dimension, String blueprint, BlockPos origin, Rotation turn) {
+        public Area(String name, ResourceKey<Level> dimension, String blueprint, BlockPos origin) { this(name, dimension, blueprint, origin, Rotation.NONE); }
+
         public Blueprint plan() { return Blueprint.load(blueprint); }
 
         /** Whether the blueprint draws the cell at {@code pos}, air or block. */
         public boolean covers(int x, int y, int z) {
             Blueprint plan = plan();
-            return plan.draws(x - origin.getX() + plan.anchorX, y - origin.getY() + plan.anchorY, z - origin.getZ() + plan.anchorZ);
+            int dx = x - origin.getX(), dz = z - origin.getZ();
+            // Back to how it is drawn.
+            int ax = switch (turn) { case NONE -> dx; case CLOCKWISE_90 -> dz; case CLOCKWISE_180 -> -dx; case COUNTERCLOCKWISE_90 -> -dz; };
+            int az = switch (turn) { case NONE -> dz; case CLOCKWISE_90 -> -dx; case CLOCKWISE_180 -> -dz; case COUNTERCLOCKWISE_90 -> dx; };
+            return plan.draws(ax + plan.anchorX, y - origin.getY() + plan.anchorY, az + plan.anchorZ);
         }
 
         public void write(RegistryFriendlyByteBuf buf) {
-            buf.writeUtf(name); buf.writeResourceKey(dimension); buf.writeUtf(blueprint); buf.writeBlockPos(origin);
+            buf.writeUtf(name); buf.writeResourceKey(dimension); buf.writeUtf(blueprint); buf.writeBlockPos(origin); buf.writeEnum(turn);
         }
         public static Area read(RegistryFriendlyByteBuf buf) {
-            return new Area(buf.readUtf(), buf.readResourceKey(Registries.DIMENSION), buf.readUtf(), buf.readBlockPos());
+            return new Area(buf.readUtf(), buf.readResourceKey(Registries.DIMENSION), buf.readUtf(), buf.readBlockPos(), buf.readEnum(Rotation.class));
         }
     }
 

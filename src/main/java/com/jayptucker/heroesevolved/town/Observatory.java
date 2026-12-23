@@ -7,7 +7,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Rotation;
 import org.jetbrains.annotations.Nullable;
 
-/** A town's observatory, if it is one of those that have one: about one in three ({@code TownPlan.LANDMARKS}). Guynorman works in one ({@code turning/Neighbour}). */
+/**
+ * A town's observatory, if it is one of those that have one: about one in three ({@code TownPlan.LANDMARKS}), and always the
+ * first town ({@link FirstTown}), whose observatory is Guynorman's lab: the same dome to the block, with the rooms he and
+ * Lily live in behind it. He works in one or the other ({@code turning/Neighbour}).
+ */
 public final class Observatory {
     static final String ID = "landmarks/observatory";
     /** How many regions out a search looks: a town is a region or so apart, and one in three has a dome. */
@@ -21,9 +25,9 @@ public final class Observatory {
 
     private Observatory() {}
 
-    private static @Nullable Dome in(@Nullable TownPlan plan) {
+    static @Nullable Dome in(@Nullable TownPlan plan) {
         if (plan != null) for (TownPlan.Lot lot : plan.lots())
-            if (lot.design() != null && lot.design().id().equals(ID)) return new Dome(plan.origin(lot), plan.turn(lot));
+            if (lot.design() != null && (lot.design() == TownPlan.LAB || lot.design().id().equals(ID))) return new Dome(plan.origin(lot), plan.turn(lot));
         return null;
     }
 

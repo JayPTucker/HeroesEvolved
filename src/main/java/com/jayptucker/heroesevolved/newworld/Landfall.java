@@ -71,6 +71,8 @@ public final class Landfall {
         int title;
         /** The console's showing of the title alone. */
         boolean alone;
+        /** The console's showing of the clouds alone: over once they are through them. */
+        boolean clouds;
         /** The crater a showing dug, to be put back. */
         @Nullable com.jayptucker.heroesevolved.meteor.ShownCrater crater;
 
@@ -91,13 +93,15 @@ public final class Landfall {
 
     /** {@code p} has just come out of the sky over {@code landing}: the fall begins. */
     static void begin(ServerPlayer p, ServerLevel world, BlockPos landing, boolean debris) {
-        begin(p, world, landing, debris, false);
+        begin(p, world, landing, debris, false, com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.CLOUDS));
     }
 
-    private static void begin(ServerPlayer p, ServerLevel world, BlockPos landing, boolean debris, boolean show) {
+    private static void begin(ServerPlayer p, ServerLevel world, BlockPos landing, boolean debris, boolean show, boolean clouds) {
         Fall fall = fall(p, world, landing, debris, show);
         // MUSIC HOOK (the user's own cue): the fall into the new world.
-        LandfallPayload.send(p, LandfallPayload.FALLING, fall.aim);
+        // Through the clouds first, while their own game loads the land; a showing of the fall has it loaded already.
+        fall.clouds = show && clouds;
+        LandfallPayload.send(p, clouds ? LandfallPayload.CLOUDED : LandfallPayload.FALLING, fall.aim);
         world.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 2, .6F);
     }
 
@@ -109,6 +113,7 @@ public final class Landfall {
         Fall fall = new Fall(p, world, NewWorld.ground(world, landing), debris, lost, show || c == null || !c.before() && !"newcomer".equals(c.how()), show);
         FALLS.put(p.getUUID(), fall);
         last = fall;
+        com.jayptucker.heroesevolved.town.TownAhead.tell(p);
         return fall;
     }
 
@@ -160,11 +165,12 @@ public final class Landfall {
                 com.jayptucker.heroesevolved.cutscene.Cutscenes.sunny(p);
                 if (alone) { title(p, world, landing); return; }
                 Crossing.drop(p, world, landing, p.gameMode.getGameModeForPlayer());
-                Landfall.begin(p, world, landing, false, true);
+                Landfall.begin(p, world, landing, false, true, scene == com.jayptucker.heroesevolved.cutscene.Cutscene.CLOUDS);
             }
             @Override public boolean tick(ServerPlayer p, int t) {
                 com.jayptucker.heroesevolved.cutscene.Cutscenes.sunny(p);
-                return !falling(p);
+                Fall f = FALLS.get(p.getUUID());
+                return f == null || f.clouds && f.ticks - f.hung > 4;
             }
             @Override public void end(ServerPlayer p) { Landfall.end(p); }
         };
@@ -222,7 +228,7 @@ public final class Landfall {
                 boolean down = p.onGround() || p.isInWater() || p.isInLava() || p.getY() <= f.aim.y + .6 || f.ticks - f.hung >= NewWorldGeometry.FALL_MOST;
                 if (f.burning != null) f.burning.tick(p.getY() - f.aim.y);
                 if (down && f.ticks > 2) strike(f);
-                else if (f.ticks % 4 == 0) f.world.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, .6F, .5F + f.world.random.nextFloat() * .2F);
+                else if (f.ticks % 4 == 0 && f.hung < f.ticks) f.world.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, .6F, .5F + f.world.random.nextFloat() * .2F);
                 continue;
             }
             after(f, f.world.getGameTime() - f.struck);
@@ -347,14 +353,17 @@ public final class Landfall {
         if (since == NewWorldGeometry.SAID_BURNT && f.burning != null && (f.burning.armor || f.burning.stacks > 0))
             say(p, "newworld.heroesevolved.burnt" + (!f.burning.armor ? ".pack" : (f.burning.worn ? ".some" : "") + (f.burning.stacks == 0 ? ".armor" : "")));
         if (since == NewWorldGeometry.SAID_LOST) say(p, f.lost ? "newworld.heroesevolved.lost" : "newworld.heroesevolved.nothing");
-        if (since == NewWorldGeometry.SAID_WHERE) say(p, "newworld.heroesevolved.where");
+        Component town = since == NewWorldGeometry.SAID_WHERE || since == NewWorldGeometry.SAID_TOWN
+                ? com.jayptucker.heroesevolved.town.TownAhead.remembered(p, f.world, p.position()) : null;
+        if (since == NewWorldGeometry.SAID_WHERE) say(p, "newworld.heroesevolved.where" + (town == null ? "" : ".town"));
+        if (since == NewWorldGeometry.SAID_TOWN && town != null) p.sendSystemMessage(town.copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         for (int i = 0; i < f.pieces.size(); i++) {
             if (since != NewWorldGeometry.DEBRIS_FROM + (long) i * NewWorldGeometry.DEBRIS_GAP) continue;
             Vec3 piece = f.pieces.get(i);
             launch(p, f.world, piece, i == 0 && f.at != null ? first(f.at, piece) : f.world.random.nextDouble() * Math.PI * 2);
             if (i == 0) say(p, "newworld.heroesevolved.debris");
         }
-        long done = Math.max(NewWorldGeometry.SAFE_AFTER, NewWorldGeometry.SAID_WHERE + 1);
+        long done = Math.max(NewWorldGeometry.SAFE_AFTER, NewWorldGeometry.SAID_TOWN + 1);
         if (f.debris) done = Math.max(done, NewWorldGeometry.DEBRIS_FROM + (long) (f.pieces.size() - 1) * NewWorldGeometry.DEBRIS_GAP + 1);
         if (since >= done) {
             FALLS.remove(p.getUUID());

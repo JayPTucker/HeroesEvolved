@@ -3,14 +3,16 @@
 Every building is drawn facing north (its street is north of it, at z -1) on a lot of its own: layer 0 is the ground,
 people stand on layer 1, and '_' keeps the lot's own grass. town/TownPlan lays them out along streets and turns them.
 Blueprints go to blueprints/town/<group>/<name>.blueprint and are exported to structure/town/<group>/<name>.nbt, so the
-two never drift. Groups: houses (counted as homes: village/Projects), shops, civic, landmarks.
+two never drift. Groups: houses (counted as homes: village/Projects), shops, civic, landmarks, and two that are no lot of a
+town: below (rooms under a building, on its own grid) and outside (Peter's barn).
 
     py -3 tools/generate-town-buildings.py             # every building
     py -3 tools/generate-town-buildings.py grocer      # those whose name starts so
 
 Cells with markers: @villager (someone who lives there, exported as a villager), @keeper:<trade> (a shop's keeper, where they
 stand to serve: town/Shops), @officer (a police officer's post: town/Police), @board (the town hall's notice board:
-its middle ground cell), @mayor (where the mayor stands), @loot:<table>, @sign:<id>.
+its middle ground cell), @mayor (where the mayor stands), @loot:<table>, @sign:<id>, @painting:<variant>:<facing>,
+@frame:<item>:<facing>. Any other name marks a place for a later scene (town/FirstTown.marked; docs/agents/new-world.md lists them).
 No iron, gold, copper or quartz blocks: a town is not an ore deposit (story/bunker/RuinMaterials).
 """
 import json
@@ -79,11 +81,15 @@ LOOKS = {
                       patch='calcite', floor='oak_planks', bed='red'),
     'cream': Look('smooth_sandstone', 'cobblestone', 'dark_oak', 'dark_oak_planks', 'spruce', 'spruce', 'stripped_spruce_log', floor='oak_planks', bed='light_blue'),
     'blue': Look('light_blue_terracotta', 'stone_bricks', 'birch', 'birch_planks', 'deepslate_tile', 'birch', 'stripped_birch_log', floor='birch_planks', bed='white'),
+    'barn': Look('mangrove_planks', 'cobblestone', 'birch', 'birch_planks', 'dark_oak', 'spruce', 'stripped_spruce_log', floor='coarse_dirt', bed='brown'),
     'pine': Look('spruce_planks', 'cobblestone', 'dark_oak', 'dark_oak_planks', 'dark_oak', 'dark_oak', 'stripped_dark_oak_log', floor='oak_planks', bed='green'),
 }
 
 
 class Town(StateGrid):
+    # The lab needs more letters than any other building: Cyrillic ones that look like no Latin letter (generate-outposts has more).
+    POOL = StateGrid.POOL + 'БГДЖЗИЙЛПУФЦЧШЩЪЫЬЭЮЯбвгджзийклмнптфцчшщъыьэюя'
+
     def __init__(self, w, h, d, look):
         super().__init__(w, h, d)
         self.look = LOOKS[look]
@@ -1779,6 +1785,337 @@ def radio_telescope(g):
     return g
 
 
+# ============================================================================================================== the first town's own
+def mark(g, x, y, z, name, what='air'):
+    """A place for a later scene. `what` stands there now."""
+    g.put(x, y, z, f'{what} @{name}')
+
+
+def lab(g):
+    """Guynorman's lab: the observatory to the block (town/LabGeometry, turning/Neighbour), a lamp on its dome, and behind it the
+    two floors he and Lily live in. Nothing here says there is anything under it. 21 x 33.
+
+    The kitchen is wide enough for nine round its table and a camera. From the middle of the table a line runs south over
+    his chair to the wall at x 5 to 9, y 2 to 4, with nothing on it, in it or behind it but sky: a later step blows it out
+    (lab_hole, lab_hole_patched)."""
+    l = g.look
+    observatory(g)
+    g.put(12, 1, 7, '.'); g.put(14, 5, 15, 'spruce_planks'); g.put(13, 5, 15, 'spruce_planks'); g.put(14, 6, 15, 'candle[candles=3,lit=true]')
+    # The lamp that sweeps the sky, on the back of the dome behind the slit (LabGeometry.LAMP).
+    g.put(10, 16, 13, 'polished_deepslate'); g.put(10, 17, 13, 'sea_lantern')
+    for x, z in ((9, 13), (11, 13), (10, 12), (10, 14)):
+        g.put(x, 16, z, slab('deepslate_tile')); g.put(x, 17, z, 'light_gray_stained_glass_pane'); g.put(x, 18, z, slab('deepslate_tile'))
+    g.put(10, 18, 13, 'deepslate_tiles')
+    # The map room has floorboards by the table (LabGeometry.BOARDS), a shelf by the door, and seven of his nine clocks.
+    g.box(13, 0, 5, 15, 0, 7, 'spruce_planks')
+    g.put(12, 1, 3, 'spruce_planks'); mark(g, 12, 2, 3, 'photograph')
+    for x, y in ((8, 3), (9, 3), (11, 3), (12, 3), (8, 2), (9, 2), (12, 2)):
+        mark(g, x, y, 17, 'frame:clock:north')
+    # The ninth is a sundial.
+    g.put(17, 0, 3, 'polished_andesite'); g.put(17, 1, 3, 'polished_tuff_wall'); g.put(17, 2, 3, 'daylight_detector')
+    mark(g, 13, 1, 0, 'lily_waits')
+
+    # ---- the house: walls, floors, roof
+    x0, z0, x1, z1 = 1, 19, 19, 31
+    g.shell(x0, z0, x1, z1, 0, 8)
+    g.box(x0, 0, z0, x1, 0, z1, l.base); g.floor(2, 20, 18, 30, 0, 'oak_planks'); g.floor(2, 20, 18, 30, 5)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if x in (x0, x1) or z in (z0, z1):
+                g.put(x, 1, z, l.base); g.put(x, 5, z, l.trim_block)
+    for i in range(3):                         # a low roof, so the dome stands over it
+        g.box(i, 9 + i, z0 + i, 20 - i, 9 + i, 32 - i, 'spruce_planks')
+        for x in range(i, 21 - i):
+            g.put(x, 9 + i, z0 + i, st(l.roof, 'south')); g.put(x, 9 + i, 32 - i, st(l.roof, 'north'))
+        for z in range(z0 + i + 1, 32 - i):
+            g.put(i, 9 + i, z, st(l.roof, 'east')); g.put(20 - i, 9 + i, z, st(l.roof, 'west'))
+    g.box(3, 12, z0 + 3, 17, 12, 29, slab(l.roof)); g.box(4, 12, 23, 4, 14, 23, 'bricks'); g.put(4, 15, 23, 'brick_wall')
+    # Through from the map room, and from the gallery over it.
+    g.door(10, 1, 18, 'south'); g.put(10, 3, 18, l.trim_block); g.box(10, 1, 19, 10, 2, 19, '.'); g.put(10, 0, 18, l.base)
+    g.door(10, 5, 18, 'south'); g.put(10, 7, 18, '.'); g.put(10, 5, 19, st(l.wood, 'south')); g.box(10, 6, 19, 10, 8, 19, '.')
+
+    # ---- the kitchen
+    g.box(14, 1, 20, 14, 4, 30, l.plaster); g.door(14, 1, 22, 'east')
+    g.kitchen(2, 7, 1, 20, 'north')
+    g.window([(3, 19), (4, 19)], 2, side='north', sill=False)
+    for pair in ((23, 24), (27, 28)):
+        g.window([(1, z) for z in pair], 2, side='west')
+    g.window([(2, 31), (3, 31)], 2, side='south', sill=False); g.window([(11, 31), (12, 31)], 2, side='south', sill=False)
+    for z in (24, 25):
+        g.put(5, 1, z, st('spruce', 'west', True)); g.put(9, 1, z, st('spruce', 'east', True)); g.box(6, 1, z, 8, 1, z, slab('spruce', True))
+    g.put(5, 2, 24, 'candle[candles=3,lit=true]'); g.put(9, 2, 25, 'potted_oxeye_daisy'); g.put(6, 2, 25, 'flower_pot')
+    mark(g, 7, 2, 24, 'table_middle'); mark(g, 8, 2, 24, 'table_dish')
+    mark(g, 7, 1, 26, 'table_guynorman', st('spruce', 'south'))
+    for x, z in ((5, 23), (7, 23), (9, 23), (4, 24), (4, 25), (10, 24), (10, 25)):
+        mark(g, x, 1, z, 'table_player')
+    mark(g, 12, 1, 21, 'table_peter'); mark(g, 12, 1, 24, 'table_lily'); mark(g, 7, 3, 30, 'beam_wall')
+    g.box(6, 1, 28, 8, 1, 29, 'light_blue_carpet')
+    mark(g, 13, 3, 26, 'frame:clock:west')
+    g.put(13, 1, 28, 'barrel[facing=west]'); g.put(13, 1, 29, 'spruce_planks'); g.put(13, 2, 29, 'potted_fern'); g.put(13, 1, 30, 'barrel[facing=up]'); g.put(13, 2, 28, 'bookshelf')
+    g.chair(2, 1, 30, 'west', 'dark_oak'); g.put(2, 1, 26, 'spruce_planks'); g.put(2, 2, 26, 'candle[candles=2,lit=true]')
+    for x, z in ((4, 22), (11, 22), (4, 28), (11, 28)):
+        g.lamp(x, 4, z)
+
+    # ---- the scullery, where he mends radios, and the back door
+    g.door(19, 1, 28, 'west'); g.window([(19, 23), (19, 24)], 2, side='east')
+    g.loot(18, 1, 21, 'west', 'town_home'); g.put(18, 1, 20, 'barrel[facing=up]'); g.put(18, 2, 20, 'barrel[facing=west]'); g.put(17, 1, 20, 'hay_block')
+    for x in (15, 16, 17):
+        g.put(x, 1, 30, 'smooth_stone')
+    g.put(15, 2, 30, 'note_block'); mark(g, 16, 2, 30, 'radios'); g.put(17, 2, 30, 'repeater[facing=south]'); g.chair(16, 1, 29, 'north')
+    g.put(15, 1, 26, 'barrel[facing=east]'); g.put(15, 2, 26, 'lantern'); g.lamp(16, 4, 21); g.lamp(17, 4, 27)
+
+    # ---- upstairs: a passage, his room, hers
+    g.box(2, 6, 22, 18, 8, 22, l.plaster); g.box(9, 6, 23, 9, 8, 30, l.plaster)
+    g.door(7, 6, 22, 'south'); g.door(12, 6, 22, 'south')
+    g.window([(3, 19), (4, 19)], 7, side='north', sill=False); g.window([(16, 19), (17, 19)], 7, side='north', sill=False)
+    g.box(2, 6, 20, 2, 7, 21, 'bookshelf'); g.box(18, 6, 20, 18, 7, 21, 'bookshelf'); g.lamp(5, 8, 20); g.lamp(15, 8, 20)
+    # His: the bed he forgets to sleep in, and a desk with a drawer.
+    g.bed(3, 6, 29, 'west', 'blue'); g.put(2, 6, 28, 'barrel[facing=up]'); g.put(2, 7, 28, 'candle[lit=true]')
+    g.window([(1, 25), (1, 26)], 7, side='west'); g.window([(5, 31), (6, 31)], 7, side='south')
+    g.box(5, 6, 30, 6, 6, 30, slab('dark_oak', True)); mark(g, 7, 6, 30, 'guynorman_drawer', 'barrel[facing=north]'); g.put(7, 7, 30, 'candle[candles=2,lit=true]'); g.chair(6, 6, 29, 'north', 'dark_oak')
+    g.box(8, 6, 25, 8, 7, 27, 'bookshelf'); g.box(4, 6, 25, 6, 6, 27, 'gray_carpet'); g.put(2, 6, 23, 'barrel[facing=east]'); g.put(2, 7, 23, 'barrel[facing=east]'); g.lamp(5, 8, 26)
+    # Lily's: her drawings on every wall.
+    g.bed(17, 6, 29, 'east', 'yellow'); g.put(18, 6, 28, 'barrel[facing=up]'); g.put(18, 7, 30, '.')
+    g.window([(13, 31), (14, 31)], 7, side='south'); g.window([(19, 26), (19, 27)], 7, side='east')
+    g.box(13, 6, 30, 14, 6, 30, slab('birch', True)); mark(g, 14, 7, 30, 'lily_notebook'); g.put(13, 7, 30, 'candle[candles=2,lit=true]'); g.chair(13, 6, 29, 'north', 'birch')
+    for x, y, z, what in ((14, 7, 23, 'lily_dome:south'), (17, 7, 23, 'lily_compasses:south'), (10, 7, 23, 'lily_scarf:south'),
+                          (17, 7, 30, 'lily_tall:north'), (11, 7, 30, 'lily_dad:north'), (18, 7, 24, 'lily_lights:west'), (18, 7, 28, 'lily_cat:west'),
+                          (10, 7, 27, 'lily_mill:east')):
+        mark(g, x, y, z, 'painting:' + what)
+    g.box(13, 6, 25, 15, 6, 27, 'yellow_carpet'); g.put(10, 6, 30, 'bookshelf'); g.put(10, 6, 29, 'white_wool'); g.lamp(12, 8, 25); g.lamp(16, 8, 28)
+    g.put(14, 6, 26, 'yellow_carpet @lily_room')
+    return g
+
+
+def lab_hole(g, patched=False):
+    """The kitchen's back wall once something has gone through it: cells x 4 to 10, y 1 to 5, z 30 to 32 of `lab`
+    (town/LabWall puts it there, and puts the wall back). Patched, a tarpaulin hangs over the outside of it."""
+    l = g.look
+    at = lambda x, y, z, what: g.put(x - 4, y - 1, z - 30, what)
+    gone = {(6, 2), (7, 2), (8, 2), (5, 3), (6, 3), (7, 3), (8, 3), (9, 3), (6, 4), (7, 4), (8, 4)}
+    for x in range(4, 11):
+        for y in range(1, 6):
+            at(x, y, 31, l.base if y == 1 else l.trim_block if y == 5 else '.' if (x, y) in gone else l.wall)
+    # Broken edges, burnt where it was hottest.
+    at(5, 2, 31, st('tuff_brick', 'west')); at(9, 2, 31, st('tuff_brick', 'east')); at(5, 4, 31, st('tuff_brick', 'west', True)); at(9, 4, 31, st('tuff_brick', 'east', True))
+    at(7, 1, 31, 'blackstone'); at(6, 1, 31, 'cobbled_deepslate'); at(4, 3, 31, 'blackstone'); at(10, 3, 31, 'cobbled_deepslate'); at(7, 5, 31, 'blackstone')
+    if not patched:
+        at(6, 1, 32, slab('tuff_brick')); at(8, 1, 32, st('tuff_brick', 'east')); at(9, 1, 32, slab('cobbled_deepslate')); at(8, 1, 30, slab('tuff_brick')); at(5, 1, 30, slab('cobbled_deepslate'))
+    else:
+        for x in range(4, 11):
+            for y in range(2, 6):
+                at(x, y, 32, 'spruce_planks' if y == 5 else 'green_wool' if (x + y) % 5 else 'green_terracotta')
+        for x in (4, 7, 10):
+            at(x, 1, 32, 'spruce_fence')
+    return g
+
+
+def lab_below(g):
+    """What is under the lab, on its own grid (town/Downstairs): layer 0 is nine blocks under the lab's ground. Two lit rooms, and a
+    ladder up a shaft to a trapdoor under the map table's boards. It is sealed until Chapter Two: no block here may be one
+    that ore, a geode or a cave replaces. 21 x 33 x 9."""
+    brick = lambda x, y, z: 'cracked_deepslate_bricks' if noise(x, y, z, 21) < .12 else 'deepslate_bricks'
+    for za, zb in ((3, 18), (18, 30)):
+        for x in range(2, 19):
+            for z in range(za, zb + 1):
+                for y in range(6):
+                    edge = x in (2, 18) or z in (za, zb)
+                    if y == 0:
+                        g.put(x, y, z, 'polished_deepslate' if (x + z) % 2 else 'deepslate_tiles')
+                    elif y == 5:
+                        g.put(x, y, z, 'deepslate_tiles')
+                    elif edge:
+                        g.put(x, y, z, 'polished_deepslate' if y == 4 or x in (2, 18) and z in (3, 18, 30) else brick(x, y, z))
+                    else:
+                        g.put(x, y, z, '.')
+    # The way up.
+    for y in (6, 7, 8):
+        for x in (13, 14, 15):
+            for z in (5, 6, 7):
+                if (x, z) != (14, 6):
+                    g.put(x, y, z, brick(x, y, z))
+    g.box(15, 1, 6, 15, 4, 6, 'polished_deepslate')
+    for y in range(1, 8):
+        g.put(14, y, 6, 'ladder[facing=west]')
+    g.put(14, 8, 6, 'spruce_trapdoor[facing=west,half=top,open=false]')
+    mark(g, 13, 1, 6, 'downstairs_foot')
+    # The first room: the masts and how to turn what comes; everyone he has watched, and what they can do; files, a desk.
+    mark(g, 3, 2, 8, 'painting:plan_masts:east'); mark(g, 3, 2, 14, 'painting:plan_turning:east')
+    for z in range(6, 11):
+        g.put(3, 1, z, slab('dark_oak', True))
+    for x, y, what in ((4, 3, 'subject_fire'), (4, 2, 'subject_bolt'), (6, 2, 'subject_flight'), (7, 3, 'subject_bolt'), (12, 2, 'subject_blood'), (13, 3, 'subject_fire'),
+                       (14, 2, 'subject_flight'), (15, 3, 'subject_bolt'), (16, 2, 'subject_blood')):
+        mark(g, x, y, 17, f'painting:{what}:north')
+    for z in range(9, 16):
+        g.box(17, 1, z, 17, 3, z, 'barrel[facing=west]' if z % 3 else 'bookshelf')
+    for x in range(8, 12):
+        g.put(x, 1, 10, slab('dark_oak', True))
+    g.put(8, 2, 10, 'lantern'); g.put(9, 2, 10, 'white_carpet'); g.put(11, 2, 10, 'candle[candles=3,lit=true]'); g.chair(10, 1, 11, 'south', 'dark_oak')
+    mark(g, 10, 2, 10, 'downstairs_papers')
+    g.box(8, 1, 13, 12, 1, 15, 'gray_carpet')
+    for x, z in ((5, 6), (10, 5), (5, 12), (10, 8), (10, 14), (15, 11), (5, 16), (15, 16)):
+        g.lamp(x, 4, z)
+    g.door(10, 1, 18, 'south')
+    # The second: a chair with straps under a light, a small table by it with an empty dish, jars.
+    g.box(8, 0, 22, 12, 0, 26, 'smooth_stone')
+    mark(g, 10, 1, 24, 'downstairs_chair', st('dark_oak', 'south'))
+    g.box(10, 1, 25, 10, 2, 25, 'stripped_dark_oak_log'); g.put(9, 2, 25, 'tripwire_hook[facing=west]'); g.put(11, 2, 25, 'tripwire_hook[facing=east]')
+    g.put(9, 1, 24, trap('dark_oak', 'west')); g.put(11, 1, 24, trap('dark_oak', 'east'))
+    g.put(13, 1, 24, slab('dark_oak', True)); mark(g, 13, 2, 24, 'downstairs_dish', 'flower_pot')
+    for z in range(20, 29):
+        g.put(3, 1, z, 'smooth_stone'); g.put(3, 3, z, trap('dark_oak', 'east', True, False))
+        g.put(3, 2, z, ('glass', 'light_blue_stained_glass', 'flower_pot', 'lime_stained_glass', 'white_candle[candles=2]')[z % 5])
+    for x in (13, 14, 15, 16):
+        g.put(x, 1, 29, 'barrel[facing=north]'); g.put(x, 2, 29, 'barrel[facing=north]' if x % 2 else 'decorated_pot[facing=north]')
+    g.loot(17, 1, 20, 'west', 'town_shop')
+    mark(g, 6, 2, 29, 'painting:subject_blood:north'); mark(g, 17, 2, 25, 'painting:subject_flight:west')
+    for x, z in ((10, 24), (5, 21), (15, 21), (5, 27), (15, 27)):
+        g.lamp(x, 4, z)
+    return g
+
+
+def general_store(g):
+    """The general store: PETRELLI & BENNET if Peter is in this world (a later step writes the sign and the note on the door).
+    Forty-one years of an old man keeping things. Its door is at its east end, so the lot kept past it is the next thing on
+    the street; the bench by it has nothing over it but sky. 15 x 16."""
+    l, W, back = g.look, 14, 15
+    g.box(0, 0, 0, W, 0, 1, 'dark_oak_planks')
+    g.shell(0, 2, W, back, 0, 8)
+    g.box(0, 0, 2, W, 0, back, l.base); g.floor(1, 3, 13, 14, 0); g.floor(1, 3, 13, 14, 5)
+    for x in range(0, W + 1):
+        for z in (2, back):
+            g.put(x, 1, z, l.base); g.put(x, 5, z, l.trim_block)
+    # ---- the front
+    for x in range(1, 14):
+        g.put(x, 4, 2, l.trim_block)
+    for x in (1, 2, 3, 4, 5, 6, 8, 9, 10):
+        g.box(x, 2, 2, x, 3, 2, 'glass_pane')
+    g.box(7, 1, 2, 7, 4, 2, l.corner); g.box(11, 1, 2, 11, 4, 2, l.corner); g.box(13, 1, 2, 13, 4, 2, l.corner)
+    g.door(12, 1, 2, 'south'); g.put(12, 3, 2, 'glass_pane'); g.put(12, 0, 2, 'dark_oak_planks')
+    for x in range(0, 5):
+        g.put(x, 4, 1, st(('red_nether_brick', 'smooth_sandstone')[x % 2], 'south'))
+    for x in (5, 6, 7):
+        mark(g, x, 4, 1, 'shop_sign', 'dark_oak_wall_sign[facing=north]')
+    mark(g, 11, 2, 1, 'shop_note'); mark(g, 12, 1, 1, 'shop_doorway')
+    for x in (8, 9, 10):
+        mark(g, x, 1, 1, 'shop_bench', st('spruce', 'south'))
+    g.put(1, 1, 1, 'barrel[facing=up]'); g.put(2, 1, 1, 'pumpkin'); g.put(0, 1, 1, 'composter[level=6]'); g.put(4, 1, 1, 'hay_block'); g.put(13, 3, 1, 'lantern[hanging=true]'); g.put(13, 4, 1, slab('dark_oak'))
+    # ---- the shop floor: his counter west, shelves on every wall, room for everyone to stand
+    g.box(1, 1, 9, 13, 4, 9, l.plaster); g.door(7, 1, 9, 'south')
+    goods = ('barrel[facing=east]', 'bookshelf', 'barrel[facing=east]', 'red_wool', 'barrel[facing=east]', 'decorated_pot[facing=east]')
+    for i, z in enumerate(range(3, 9)):
+        g.put(1, 1, z, goods[i]); g.put(1, 2, z, trap('spruce', 'east', True, False)); g.put(1, 3, z, ('lantern', 'potted_fern', 'flower_pot', 'candle[candles=3]', 'glass', 'potted_cactus')[i])
+    for x, what in ((2, 'barrel[facing=north]'), (3, 'crafting_table'), (4, 'barrel[facing=north]')):
+        g.put(x, 1, 8, what); g.put(x, 3, 8, trap('spruce', 'north', True, False))
+    g.put(2, 2, 8, 'white_wool'); g.put(4, 2, 8, 'lantern')
+    for z in (4, 5, 6, 7):
+        g.put(5, 1, z, 'spruce_planks' if z % 2 else 'dark_oak_planks')
+    g.put(5, 2, 4, 'cake'); g.put(5, 2, 7, 'candle[candles=2,lit=true]')
+    mark(g, 4, 1, 6, 'shop_counter')
+    for x in range(2, 7):                      # the window
+        g.put(x, 1, 3, ('hay_block', 'pumpkin', 'blue_wool', 'barrel[facing=up]', 'melon')[x - 2])
+    g.put(4, 2, 3, 'potted_red_tulip')
+    for x, a, b in ((9, 'barrel[facing=north]', 'barrel[facing=north]'), (10, 'hay_block', 'potted_dead_bush'), (11, 'barrel[facing=north]', 'orange_wool'), (12, 'oak_log[axis=x]', 'spruce_log[axis=x]'), (13, 'barrel[facing=west]', 'barrel[facing=west]')):
+        g.put(x, 1, 8, a); g.put(x, 2, 8, b)
+    g.put(9, 3, 8, 'lantern'); g.put(13, 3, 8, 'decorated_pot[facing=west]'); g.put(11, 3, 8, trap('spruce', 'north', True, False))
+    for z, a, b in ((7, 'yellow_wool', 'light_gray_wool'), (6, 'barrel[facing=west]', 'ladder[facing=west]'), (5, 'smooth_stone', 'grindstone[face=floor,facing=west]')):
+        g.put(13, 1, z, a); g.put(13, 2, z, b)
+    # The things that fell, apart from the rest, by the window at the door.
+    for x in (8, 9, 10):
+        g.put(x, 1, 3, slab('dark_oak', True))
+    g.put(8, 2, 3, 'chipped_anvil[facing=west]'); mark(g, 9, 2, 3, 'fallen_shelf'); g.put(10, 2, 3, 'purpur_slab[type=bottom]')
+    mark(g, 7, 3, 3, 'frame:compass:south'); mark(g, 7, 2, 3, 'frame:music_disc_13:south'); mark(g, 11, 3, 3, 'frame:bell:south')
+    for x, z in ((7, 4), (7, 5), (7, 6), (7, 7), (9, 5), (9, 6), (9, 7)):
+        mark(g, x, 1, z, 'shop_player')
+    for x, z in ((3, 5), (9, 6), (12, 4)):
+        g.lamp(x, 4, z)
+    # ---- the back room, and the stairs
+    g.flight_x(8, 14, 0, 5, fill='spruce_planks')
+    g.door(2, 1, back, 'south', hinge='right')
+    g.box(12, 1, 10, 13, 2, 11, 'barrel[facing=west]'); g.put(12, 3, 10, 'hay_block'); g.put(11, 1, 10, 'white_wool'); g.put(10, 1, 10, 'barrel[facing=up]'); g.put(10, 2, 10, 'lantern')
+    g.loot(1, 1, 10, 'east', 'town_shop'); g.put(1, 1, 11, 'barrel[facing=east]'); g.put(1, 2, 11, 'barrel[facing=up]'); g.put(1, 1, 12, 'bookshelf'); g.put(1, 2, 12, 'bookshelf')
+    g.table(5, 1, 13); g.chair(4, 1, 13, 'west'); g.chair(6, 1, 13, 'east'); g.box(3, 1, 11, 6, 1, 12, 'red_carpet')
+    g.put(4, 1, 12, 'red_carpet @shop_lily'); g.window([(5, back), (6, back)], 2, side='south', sill=False)
+    g.lamp(4, 4, 12); g.lamp(9, 4, 11)
+    # ---- upstairs: his sitting room over the street, his bedroom behind
+    g.gable_z(0, W, 2, back, 9, 2, back)
+    for i in range(7):                         # inside walls, up to the rafters
+        for x in range(1 + i, 14 - i):
+            g.put(x, 9 + i, 9, l.plaster)
+        g.box(7, 9 + i, 10, 7, 9 + i, 14, l.plaster)
+    g.box(1, 6, 9, 13, 8, 9, l.plaster); g.door(10, 6, 9, 'north'); g.box(7, 6, 10, 7, 8, 14, l.plaster); g.door(7, 6, 11, 'west')
+    for x in range(8, 12):
+        g.put(x, 6, 13, 'spruce_fence')
+    for z in (5, 12):
+        for x in range(1, 14):
+            if x != 7 or z == 5:
+                g.put(x, 9, z, 'stripped_spruce_log[axis=x]')
+    for x, z in ((4, 5), (10, 5), (4, 12), (10, 12)):
+        g.lamp(x, 8, z)
+    g.window([(3, 2), (4, 2)], 7, shutters='dark_oak'); g.window([(10, 2), (11, 2)], 7, shutters='dark_oak'); g.window([(7, 2)], 11, h=2, sill=False)
+    g.window([(3, back), (4, back)], 7, side='south', sill=False); g.window([(11, back)], 7, side='south', sill=False)
+    g.kitchen(2, 5, 6, 8); g.table(4, 6, 4); g.chair(3, 6, 4, 'west'); g.chair(5, 6, 4, 'east')
+    g.chair(12, 6, 4, 'east', 'dark_oak'); g.put(12, 6, 3, 'barrel[facing=up]'); g.put(12, 7, 3, 'candle[lit=true]'); g.box(9, 6, 4, 11, 6, 6, 'red_carpet'); g.box(13, 6, 6, 13, 7, 8, 'bookshelf')
+    mark(g, 8, 7, 8, 'painting:claire_smile:north'); mark(g, 12, 7, 8, 'painting:claire_hands:north')
+    g.bed(2, 6, 13, 'south', 'green'); g.put(1, 6, 14, 'barrel[facing=up]'); g.put(1, 7, 14, 'candle[candles=2,lit=true]'); mark(g, 1, 7, 11, 'painting:claire_asleep:east')
+    g.put(6, 6, 14, 'barrel[facing=north]'); g.put(6, 7, 14, 'barrel[facing=north]'); g.box(3, 6, 11, 5, 6, 12, 'brown_carpet')
+    return g
+
+
+def barn(g):
+    """Peter's barn, out in the wheat (town/Barn puts it up; it is no lot of the town). Its long west wall is nine years of
+    drawings of Claire. Rows 0 to 2 are the ground outside its doors. 15 x 22."""
+    l = g.look
+    g.shell(1, 4, 13, 20, 0, 5)
+    g.box(1, 0, 4, 13, 0, 20, l.base)
+    for x in range(2, 13):
+        for z in range(5, 20):
+            g.put(x, 0, z, 'spruce_planks' if z >= 12 else 'coarse_dirt' if noise(x, 0, z, 3) < .6 else 'dirt_path' if noise(x, 0, z, 4) < .3 else 'rooted_dirt')
+    for x in range(1, 14):
+        for z in range(4, 21):
+            if x in (1, 13) or z in (4, 20):
+                g.put(x, 1, z, l.base)
+    g.gable_z(0, 14, 3, 21, 5, 4, 20)
+    for z in (4, 8, 12, 16, 20):               # posts and tie beams
+        g.box(1, 1, z, 1, 5, z, l.corner); g.box(13, 1, z, 13, 5, z, l.corner)
+        if z in (8, 16):
+            for x in range(2, 13):
+                g.put(x, 6, z, 'stripped_spruce_log[axis=x]')
+    # The doors, framed in white, and the loft's hatch over them.
+    g.box(6, 1, 4, 9, 3, 4, l.trim_block); g.door(7, 1, 4, 'south', hinge='right'); g.door(8, 1, 4, 'south')
+    for x in (5, 10):
+        for y in (1, 2):
+            g.put(x, y, 3, trap('birch', 'north'))
+    g.box(6, 6, 4, 8, 8, 4, l.trim_block); g.put(7, 7, 4, trap('spruce', 'north', False, True)); g.put(7, 6, 4, trap('spruce', 'north', False, True))
+    for z in (6, 10):
+        g.window([(13, z)], 2, h=2, side='east', sill=False)
+    g.window([(7, 20)], 7, h=2, side='south', sill=False)
+    # The loft, a ladder up to it, and beds for eight.
+    g.box(2, 4, 12, 12, 4, 19, 'spruce_planks')
+    for x in range(2, 13):
+        g.put(x, 5, 12, 'spruce_fence')
+    g.hatch(12, 1, 4, 14, 'west')
+    for i, x in enumerate((4, 6, 8, 10)):
+        g.bed(x, 1, 18, 'south', ('brown', 'red', 'gray', 'green')[i]); g.bed(x, 5, 18, 'south', ('green', 'gray', 'brown', 'red')[i])
+        g.put(x + 1, 1, 19, 'barrel[facing=up]' if i % 2 else 'hay_block'); g.put(x + 1, 5, 19, 'hay_block' if i % 2 else 'barrel[facing=up]')
+    g.put(3, 5, 14, 'hay_block'); g.put(4, 5, 14, 'hay_block'); g.put(3, 6, 14, 'hay_block'); g.put(3, 5, 15, 'hay_block')
+    # Below: a table and a place for a lamp, a chest, hay, and the drawings.
+    for x in (9, 10):
+        g.put(x, 1, 8, slab('spruce', True))
+    mark(g, 9, 2, 8, 'barn_lamp'); g.chair(8, 1, 8, 'west'); g.chair(11, 1, 8, 'east'); g.chair(10, 1, 9, 'south'); g.chair(9, 1, 7, 'north')
+    mark(g, 12, 1, 6, 'barn_chest', 'chest[facing=west]')
+    g.box(12, 1, 10, 12, 2, 11, 'hay_block'); g.put(11, 1, 11, 'hay_block'); g.put(12, 1, 12, 'cauldron')
+    for y, z, what in ((3, 5, 'claire_smile'), (2, 6, 'claire_away'), (2, 9, 'claire_large'), (3, 11, 'claire_asleep'), (2, 11, 'claire_smile'), (2, 13, 'claire_back'),
+                       (3, 15, 'claire_hands'), (2, 15, 'claire_eyes'), (3, 17, 'claire_away'), (2, 17, 'claire_asleep'), (2, 18, 'claire_back')):
+        mark(g, 2, y, z, f'painting:{what}:east')
+    for x, y, z in ((6, 5, 8), (4, 3, 13), (9, 3, 15), (4, 5, 16), (10, 5, 16)):
+        g.lamp(x, y, z)
+    for x, z in ((3, 1), (5, 1), (7, 0), (9, 1), (11, 1), (5, 2), (7, 2), (9, 2)):
+        mark(g, x, 1, z, 'barn_arrive')
+    mark(g, 7, 1, 6, 'barn_peter')
+    return g
+
+
 # =============================================================================================================== all
 def S(trade, uppers, title, sub, look, w, d=14, **kw):
     return lambda: shop(Town(w, 5 + 4 * uppers + 7, d, look), trade, uppers, title, sub, **kw)
@@ -1800,6 +2137,7 @@ BUILDINGS = {
         'hotel': (H(hotel, 'red', 17, 26, 17), 'The hotel: the tallest thing on main street.'),
         'diner': (H(diner, 'white', 17, 10, 11), 'The diner.'),
         'garage': (H(garage, 'white', 19, 12, 17), 'The filling station and repair shop.'),
+        'general_store': (H(general_store, 'pine', 15, 18, 16), "The first town's general store, Peter's if he is in this world. Its sign is blank until then."),
     },
     'houses': {
         'porch_house_white': (H(porch_house, 'clapboard', 11, 16, 16), 'A white timber house with a porch.'),
@@ -1827,6 +2165,15 @@ BUILDINGS = {
         'observatory': (H(observatory, 'grey', 21, 18, 21), 'The observatory.'),
         'water_tower': (H(water_tower, 'pine', 15, 25, 15), 'The water tower.'),
         'radio_telescope': (H(radio_telescope, 'white', 19, 25, 19), 'The radio telescope.'),
+        'lab': (H(lab, 'grey', 21, 20, 33), "Guynorman's lab: the observatory, with the house behind it. Only the first town has it."),
+        'lab_hole': (H(lab_hole, 'grey', 7, 5, 3), "A stretch of the lab's kitchen wall, blown out (town/LabWall)."),
+        'lab_hole_patched': (H(lab_hole, 'grey', 7, 5, 3, True), "The same with a tarpaulin over it (town/LabWall)."),
+    },
+    'below': {
+        'lab': (H(lab_below, 'grey', 21, 9, 33), "The rooms under Guynorman's lab, on the lab's own grid (town/Downstairs)."),
+    },
+    'outside': {
+        'barn': (H(barn, 'barn', 15, 14, 22), "Peter's barn (town/Barn)."),
     },
 }
 
