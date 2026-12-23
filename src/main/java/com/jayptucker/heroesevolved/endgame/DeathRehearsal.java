@@ -147,7 +147,7 @@ public final class DeathRehearsal implements Rehearsal {
         end.playSound(null, core.x, core.y, core.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 6, .4F);
         end.playSound(null, core.x, core.y, core.z, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 6, .5F);
         CameraShakePayload.sendAround(end, core, 220, .5F, 50);
-        Inrush.begin(List.of(p), end.random, Reckoning.pairing());
+        Inrush.begin(List.of(p), end.random, LastCut.cues());
     }
 
     /** What the fight tells the clients of it, {@code age} on the victory's clock. */

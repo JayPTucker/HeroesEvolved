@@ -299,6 +299,93 @@ public final class BlackHoleGameTests {
     }
 
     /**
+     * The user, December 23, 2026: "one player holding onto the ground as the black hole sucks them in, the space-time one
+     * hurt, trying to limp away, other players trying to maintain their ground"; their clock, "but the black hole sucks
+     * theirs first"; "then the space time user gets sucked in and everyone else".
+     */
+    @GameTest(template = "rewind_empty", batch = "hole_halt", timeoutTicks = 500)
+    public static void whoeverStopsTimeTriesLosesTheirPowerAndGoesFirst(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        ServerLevel end = end(h);
+        Vec3 at = new Vec3(.5, 80, .5);
+        List<ServerPlayer> all = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            ServerPlayer p = EndBattleGameTests.player(h, 16);
+            p.setPos(8.5 * Math.cos(i * 1.2), 66, 8.5 * Math.sin(i * 1.2));
+            all.add(p);
+        }
+        // (The film's order has the stabber last; they are wounded, and can stop time.)
+        ServerPlayer holder = all.getLast();
+        holder.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty()
+                .replaceWithUnlockedPower(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID));
+        int tries = com.jayptucker.heroesevolved.endgame.HaltGeometry.at(com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast.NONE);
+        BlackHole.open(end, at, all);
+        Inrush.begin(all, net.minecraft.util.RandomSource.create(7), new Inrush.Cues(0, tries, holder.getUUID(), holder.getUUID()));
+        h.assertTrue(Inrush.way(holder.getUUID()) == com.jayptucker.heroesevolved.ability.ArmPose.END_LIMP, "The wounded one limps");
+        h.assertTrue(Inrush.way(all.get(0).getUUID()) == com.jayptucker.heroesevolved.ability.ArmPose.END_CLING && Inrush.way(all.get(1).getUUID()) == com.jayptucker.heroesevolved.ability.ArmPose.END_RESIST
+                && Inrush.way(all.get(2).getUUID()) == com.jayptucker.heroesevolved.ability.ArmPose.END_DIG_IN, "One hangs on to the ground, one leans from it, one digs in");
+        long[] went = {0, 0, 0, 0};
+        // When they turn to it, when it has their power, and when anyone else's (nothing drawn reaches a test's players).
+        h.onEachTick(() -> {
+            long now = end.getGameTime();
+            if (went[1] == 0 && com.jayptucker.heroesevolved.network.ArmPosePayload.playing(holder) == com.jayptucker.heroesevolved.ability.ArmPose.END_HALT) went[1] = now;
+            if (went[2] == 0 && BlackHole.torn(holder.getUUID())) went[2] = now;
+            if (went[3] == 0 && all.stream().anyMatch(p -> p != holder && BlackHole.torn(p.getUUID()))) went[3] = now;
+        });
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(BlackHole.held(holder), "It has the holder"))
+                .thenExecute(() -> {
+                    went[0] = end.getGameTime();
+                    for (int i = 0; i < 3; i++) h.assertTrue(!BlackHole.held(all.get(i)), "Before anyone else");
+                    long inrush = HoleData.get(server).drawnAt() + HoleGeometry.INRUSH_FROM + tries;
+                    String told = "from " + inrush + ": turned " + went[1] + ", their power " + went[2] + ", anyone else's " + went[3];
+                    h.assertTrue(Math.abs(went[1] - inrush) <= 1, "They turn to it and try to, " + told);
+                    h.assertTrue(went[2] - went[1] == com.jayptucker.heroesevolved.endgame.HaltGeometry.TEAR, "It has their power before anything stops, " + told);
+                    h.assertTrue(went[3] - went[1] == com.jayptucker.heroesevolved.endgame.HaltGeometry.BREAK, "And nobody else's until theirs is gone, " + told);
+                })
+                .thenWaitUntil(() -> h.assertTrue(all.stream().allMatch(BlackHole::held), "Then the rest of them"))
+                .thenExecute(() -> h.assertTrue(end.getGameTime() - went[0] >= HoleGeometry.LEAD && end.getGameTime() - went[0] <= HoleGeometry.LEAD + HoleGeometry.SWEEP_SPREAD + 4,
+                        "A little after: " + (end.getGameTime() - went[0])))
+                .thenExecute(() -> clean(h))
+                .thenSucceed();
+    }
+
+    /** They were all round the wounded one with their hands on them: its first pull throws them apart, each on ground of their own. */
+    @GameTest(template = "rewind_empty", batch = "hole_scatter", timeoutTicks = 400)
+    public static void itsFirstPullThrowsThemApart(GameTestHelper h) {
+        clean(h);
+        ServerLevel end = end(h);
+        Vec3 at = new Vec3(.5, 140, .5), stood = new Vec3(10.5, 121, .5);
+        java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState> was = new java.util.HashMap<>();
+        for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(-16, 120, -16, 16, 120, 16)) {
+            was.put(pos.immutable(), end.getBlockState(pos));
+            end.setBlock(pos, net.minecraft.world.level.block.Blocks.END_STONE.defaultBlockState(), 2);
+        }
+        List<ServerPlayer> all = new java.util.ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            ServerPlayer p = EndBattleGameTests.player(h, 16);
+            p.setPos(stood.add(i == 4 ? 0 : Math.cos(i * 1.6), 0, i == 4 ? 0 : Math.sin(i * 1.6)));
+            all.add(p);
+        }
+        ServerPlayer hurt = all.getLast();
+        BlackHole.open(end, at, all);
+        Inrush.begin(all, net.minecraft.util.RandomSource.create(7), new Inrush.Cues(0, 6, null, hurt.getUUID()));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(all.stream().allMatch(p -> com.jayptucker.heroesevolved.network.ArmPosePayload.playing(p) == Inrush.way(p.getUUID())), "They are all fighting it"))
+                .thenExecute(() -> {
+                    for (ServerPlayer p : all) {
+                        h.assertTrue(p.getY() > 120.5 && p.getY() < 122.5, "Still on the ground: " + p.position());
+                        for (ServerPlayer o : all) h.assertTrue(o == p || o.position().subtract(p.position()).horizontalDistance() > HoleGeometry.SCATTER - 1.4,
+                                "Apart from each other: " + p.position() + " and " + o.position());
+                    }
+                    was.forEach((pos, state) -> end.setBlock(pos, state, 2));
+                    clean(h);
+                })
+                .thenSucceed();
+    }
+
+    /**
      * The inrush (endgame/hole/Inrush): everyone who watched his death fights it, braced, while it tears a few things out
      * of their packs (never the one-of-a-kind or what was just won), then it sweeps them off their feet one after another
      * and takes them, the last of them by the end of its spread.

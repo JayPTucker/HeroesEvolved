@@ -390,6 +390,37 @@ body, `tools/GenerateCutWounds.java`; after the End, `endgame/BladeWounds` keeps
   before him and the whole throw behind; failing that, the way with the most room (the exit portal's bedrock pillar
   stopped one throw at 1.6 blocks).
 
+### "Stop time!", and nobody fights the hole alike (December 23, 2026)
+
+The user: "Peter would shout to the space-time user after his powers are taken, saying to stop time as claire begins to fly
+away, which may pan to the space-time user trying to stop it, then their powers get taken, then back to peter diving in,
+then the space time user gets sucked in and everyone else"; and "one player holding onto the ground as the black hole
+sucks them in, the space-time one hurt, trying to limp away, other players trying to maintain their ground". Classes:
+`endgame/HaltGeometry` (the try's beats, read by the server, the body, the art and the film), `LastCut.holder` and `cues`
+(who can stop time, and who is wounded), `Inrush` (`way`, `halt`, the holder first), `Reckoning.callOut`, `HaltArt` (the
+clock), `LastCutFilm.shout`, `halted` and `swept`, poses `END_LIMP, END_CLING, END_DIG_IN, END_HALT` and the actor's `CALL`.
+What it taught:
+- **One timeline whoever is there.** The try has its place in the scene even with nobody who can stop time (he shouts to
+  everyone, and the film shows the party): a scene whose length depended on a player's power would need every clock, test
+  and rehearsal twice. Its length is a whole number of the hole's jolts, like everything in `ReckoningGeometry.pair`.
+- **A failed power needs the moment it nearly works.** The edge of the stopped second starts out before the hole drags it back
+  in. Without that the clock only appears and breaks, and nobody reads what was lost.
+- **Somebody flying off through a long scene drifts, then goes.** `ReckoningGeometry.away` is her way by the clock: off
+  fast, slowing to a crawl while there is still hope, and the last half in under a second.
+- **A crowd has to be scattered before each of them can be filmed.** They had just got the wounded one up, hands on them, so
+  every close shot had the lens inside somebody's head. The first pull throws them apart along the ring they stand on
+  (`Inrush.scattered`, each on level ground of their own) while the film is on Peter and Claire.
+- **The console can move a film's start to before the world began.** A young test world jumped to the hole had a negative
+  start, which the client took for its "stop" (`LastCutClient.accept`): signal an ending with a field that can't be a time.
+- **A player who stands still turns only their head.** The body follows no nearer than fifty degrees off, so somebody flat on
+  the ground lay across the pull however the server had turned them. The film turns body and head together for every pose
+  that has a direction (`LastCutFilm.fight`).
+- **"Theirs first" has to hold with nobody else there.** With neither Peter nor Claire the players' own part starts at once,
+  and everyone's power went before the try. The others' now waits for the clock to break (`Inrush.tick`): photograph the
+  empty cast too (`-Pcast=none`).
+- **The server turns a player in one tick; the film turns them over ten** (`LastCutFilm.halt`, with the same `turn` as the
+  others running in).
+
 ### Peter and Claire at his death (December 21, 2026)
 
 The user: when Peter or Claire is there they tell Sylar what he did, then "we will first see Peter holding onto claire's
@@ -400,7 +431,7 @@ players then maybe a slow-mo scene of Peter losing grip of Claire ... particles 
 around all of us as if it's creating wind". Classes: `endgame/Reckoning` (the server's beats: it takes the real companions out of the world
 and puts story actors in their place), `ReckoningGeometry` (every line, tick and place, read by the film too),
 `LastCutPayload.Company` (who came and where), `LastCutFilm.facing` and `pair` (the shots), `StoryActorEntity` poses
-`DEFY, ACCUSE, BRACE, HOLD_ON, LOSING, HELD, CRY_OUT, LEAP`, `HoleWindArt` (the wind) and `TornPowerArt` with
+`DEFY, ACCUSE, BRACE, HOLD_ON, LOSING, HELD, CRY_OUT, CALL, LEAP`, `HoleWindArt` (the wind) and `TornPowerArt` with
 `TornPowerLayer.light` (the powers, on players and actors alike). What it taught:
 
 - **A scene that may have guests gets its own lengths, all 0 without them.** `LastCutPayload.words()`, `pair()` and

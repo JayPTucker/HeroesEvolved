@@ -94,6 +94,12 @@ public final class Reckoning {
     /** Whether the scene now is only the console's showing of it. */
     static boolean shown() { return current != null && current.show; }
 
+    /** Where it caught whoever of them is here, or null with neither. */
+    public static @Nullable Vec3 holding() { return current == null ? null : current.hold; }
+
+    /** Which of them the hole has with it now. */
+    static Cast casting() { return current == null ? Cast.NONE : current.cast; }
+
     /** How long the hole deals with the two of them before it turns on the players: 0 with neither there. */
     public static int pairing() { return current == null ? 0 : ReckoningGeometry.pair(current.cast); }
 
@@ -273,11 +279,13 @@ public final class Reckoning {
         sylar.setYHeadRot(head);
     }
 
-    private void say(Who who, String key, boolean shout) {
+    private void say(Who who, String key, boolean shout) { say(who, key, Component.translatable(key), shout); }
+
+    private void say(Who who, String key, Component line, boolean shout) {
         StoryActorEntity actor = actors.get(who);
         for (ServerPlayer p : LastCut.scene()) {
             if (who == Who.SYLAR) SylarVoice.tell(p, sylar, key);
-            else if (actor != null) Speech.say(p, actor, actor.speakerName(), actor.voice(), Component.translatable(key), shout, EndGeometry.ARENA_RADIUS * 2);
+            else if (actor != null) Speech.say(p, actor, actor.speakerName(), actor.voice(), line, shout, EndGeometry.ARENA_RADIUS * 2);
         }
     }
 
@@ -348,14 +356,40 @@ public final class Reckoning {
             in = ReckoningGeometry.stream(hold, core).lerp(in.normalize(), Mth.clamp((ReckoningGeometry.moved(cast, h) - ReckoningGeometry.moved(cast, ReckoningGeometry.SLIP)) / 10, 0, 1));
         Vec3 look = who == Who.CLAIRE ? in.reverse() : in;
         float pitch = !flying && !held ? 0 : (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
-        actor.hang(at, LastCutGeometry.yaw(look), pitch);
+        // Round to whoever can stop time, to shout it at them.
+        boolean shouting = !flying && ReckoningGeometry.shouting(cast, who, h);
+        float yaw = LastCutGeometry.yaw(look);
+        // (Round over a few ticks, not in one.)
+        if (shouting) yaw = Mth.rotLerp(Mth.clamp((h + 1 - ReckoningGeometry.shouts(cast)) / 6F, 0, 1), yaw, LastCutGeometry.yaw(LastCutGeometry.facing(at, called(), look)));
+        actor.hang(at, yaw, shouting ? 0 : pitch);
         actor.pose(cast == Cast.BOTH
                 ? who == Who.CLAIRE ? h >= ReckoningGeometry.LIFT ? StoryActorEntity.Pose.HELD : StoryActorEntity.Pose.BRACE
                 : h < ReckoningGeometry.LOSES ? StoryActorEntity.Pose.HOLD_ON : h < ReckoningGeometry.SLIP ? StoryActorEntity.Pose.LOSING
+                : shouting ? StoryActorEntity.Pose.CALL
                 : h < ReckoningGeometry.CHASE ? StoryActorEntity.Pose.CRY_OUT
                 : h < ReckoningGeometry.LEAP ? StoryActorEntity.Pose.RUN : StoryActorEntity.Pose.LEAP
                 : flying ? who == Who.CLAIRE ? StoryActorEntity.Pose.HELD : StoryActorEntity.Pose.TUMBLE
+                : shouting ? StoryActorEntity.Pose.CALL
                 : who == Who.CLAIRE ? StoryActorEntity.Pose.BRACE : StoryActorEntity.Pose.HOLD_BACK);
+    }
+
+    /** Who they shout to: whoever can stop time, or the middle of everyone here with nobody who can. */
+    private Vec3 called() {
+        ServerPlayer holder = LastCut.holder();
+        if (holder != null) return holder.position();
+        java.util.List<ServerPlayer> here = LastCut.scene();
+        Vec3 sum = Vec3.ZERO;
+        for (ServerPlayer p : here) sum = sum.add(p.position());
+        return here.isEmpty() ? ground : sum.scale(1.0 / here.size());
+    }
+
+    /** "Stop time!", by name, to whoever can; to everyone with nobody here who can. */
+    private void callOut(Who who) {
+        ServerPlayer holder = LastCut.holder();
+        hush();
+        String line = "endgame.heroesevolved.reckoning." + (holder != null ? "stop_time" : cast == Cast.BOTH ? "help_her" : "help_me");
+        say(who, line, holder == null ? Component.translatable(line) : Component.translatable(line, holder.getName()), true);
+        HeroesEvolved.LOGGER.info("{} shouts to {}", who, holder == null ? "everyone: nobody here can stop time" : holder.getGameProfile().getName() + " to stop time");
     }
 
     /** He has hold of her; it tears her power out of her, then his out of him, and his strength with it; he loses her; he goes after her. */
@@ -377,6 +411,9 @@ public final class Reckoning {
             CameraShakePayload.sendAround(level, hold, 48, .35F, 14);
             HeroesEvolved.LOGGER.info("The black hole tears Claire out of Peter's hands");
         }
+        if (h == ReckoningGeometry.STOP) callOut(Who.PETER);
+        // Nothing said over the one who tries.
+        if (h == ReckoningGeometry.TRY + 6) hush();
         if (h == ReckoningGeometry.CRY) cry(Who.PETER, "no");
         // Said and gone: nothing over him as he runs for it.
         if (h == ReckoningGeometry.CHASE) hush();
@@ -389,6 +426,8 @@ public final class Reckoning {
         if (h == 3) cry(who, cast.claire() ? "hold_on" : "run");
         if (h == ReckoningGeometry.ONE_TORN + 10 && who == Who.PETER) cry(who, "my_powers");
         if (h == ReckoningGeometry.ONE_PLAYERS) hush();
+        if (h == ReckoningGeometry.ONE_STOP) callOut(who);
+        if (h == ReckoningGeometry.ONE_TRY + 6) hush();
         if (h == ReckoningGeometry.TORN) {
             hush();
             sound(who, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 2, .45F);

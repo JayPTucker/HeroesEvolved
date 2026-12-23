@@ -153,8 +153,11 @@ public class CutStills {
             ArmPose pose = ArmPose.valueOf(a[3]); W = 300; H = 260; cols = 6;
             for (String s : a[4].split(",")) {
                 float age = Float.parseFloat(s); double up = pose == ArmPose.END_THROWN && age < 13 ? 5 * (age / 13) * (1 - age / 13) : 0;
-                begin(aim(new Vec3(0, 1.1, -3.4), new Vec3(0, .85, 0))); Vec3 at = new Vec3(0, up, 0);
-                body(at, yaw(F.reverse()), yaw(F.reverse()), 0, pose, age, 0, true, false); shots.add(done("a " + s));
+                // From the side, and from ahead of them.
+                for (Vec3 from : new Vec3[]{new Vec3(0, 1.1, -3.4), new Vec3(-2.9, 1.3, 1.6)}) {
+                    begin(aim(from, new Vec3(0, .85, 0))); Vec3 at = new Vec3(0, up, 0);
+                    body(at, yaw(F.reverse()), yaw(F.reverse()), 0, pose, age, 0, true, false); shots.add(done("a " + s));
+                }
             }
         } else if (mode.equals("stab")) {   // stab <age,age,...>  the grip, from both sides, from ahead of him and from above
             W = 480; H = 360; cols = 4; Vec3 front = LastCutGeometry.front(S, F), on = front.add(-.5, 1.05, 0);

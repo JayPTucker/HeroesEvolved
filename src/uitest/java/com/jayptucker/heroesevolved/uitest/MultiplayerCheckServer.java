@@ -1208,6 +1208,12 @@ public final class MultiplayerCheckServer {
             else if (p.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()) != 1) fail("the inrush tore out the hilt");
             else line("MULTIPLAYER_CHECK hole: the inrush tears things out of the pack (" + had + " to " + has + "), never the hilt");
         });
+        // Whoever tried to stop time goes in on their own, with everyone else still fighting it (endgame/hole/Inrush).
+        if (!COMPANIONS.isEmpty()) at(open + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_FROM + pair + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_TICKS + 8, "hole first", () -> {
+            if (!com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(p)) fail("the hole didn't take the Space-Time user first");
+            else if (COMPANIONS.stream().anyMatch(com.jayptucker.heroesevolved.endgame.hole.BlackHole::held)) fail("the hole took somebody else before the Space-Time user was in");
+            else line("MULTIPLAYER_CHECK hole: the Space-Time user went in first, with everyone else still fighting it");
+        });
         for (ServerPlayer c : COMPANIONS) {
             int[] had = {0};
             Object[] own = {null};

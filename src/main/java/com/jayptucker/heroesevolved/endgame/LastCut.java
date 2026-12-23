@@ -80,6 +80,8 @@ public final class LastCut {
     /** Peter and Claire, if they came: they face him after this, before his last words. Null with neither. */
     @Nullable Reckoning reckoning;
     private boolean burst;
+    /** Who here can stop time, and tries to in the hole's pull ({@link HaltGeometry}): the stabber if they can; or null. */
+    private @Nullable ServerPlayer holder;
     /** The console's showing (DeathRehearsal): seen and heard the same, with no sword lost and time left whole. */
     private boolean show;
 
@@ -112,11 +114,26 @@ public final class LastCut {
     /** Everyone watching, in the order the hole sweeps them in. */
     public static List<ServerPlayer> scene() { return List.copyOf(SCENE.values()); }
 
+    /** The film's scene now, for whoever the hole takes: null with none. */
+    private static @Nullable LastCut last;
+
+    /** Who tries to stop time in the hole's pull, still here to; or null. */
+    public static @Nullable ServerPlayer holder() {
+        return last == null || last.holder == null || !watching(last.holder) || last.holder.isSpectator() ? null : last.holder;
+    }
+
+    /** What the hole needs to know of them as it turns on everyone (endgame/hole/Inrush). */
+    public static com.jayptucker.heroesevolved.endgame.hole.Inrush.Cues cues() {
+        ServerPlayer holder = holder(), wounded = last == null ? null : last.stabber;
+        return new com.jayptucker.heroesevolved.endgame.hole.Inrush.Cues(Reckoning.pairing(), HaltGeometry.at(Reckoning.casting()),
+                holder == null ? null : holder.getUUID(), wounded == null ? null : wounded.getUUID());
+    }
+
     /** {@code id} is out of the film: taken by the hole, gone from the End, or logged out. */
     public static void leave(UUID id) { SCENE.remove(id); }
 
     /** Nobody is watching any more: the fight called off in it (EndBattle's clean-up), the console's resets, and tests. */
-    public static void forget() { SCENE.clear(); }
+    public static void forget() { SCENE.clear(); last = null; }
 
     // ------------------------------------------------------------------
     // Beginning it
@@ -163,8 +180,10 @@ public final class LastCut {
         }
         LastCut cut = new LastCut(level, sylar, stabber, blink, blade, ground, facing, thrown);
         cut.show = show;
+        cut.holder = blink ? stabber : watching.stream().filter(p -> p.isAlive() && !p.isSpectator() && SpaceTimeService.awakened(p)).findFirst().orElse(null);
+        last = cut;
         SCENE.clear();
-        // The hole sweeps them in in this order: the wounded stabber last of all.
+        // The hole sweeps them in in this order, the wounded stabber last; but whoever can stop time before anyone (Inrush.begin).
         for (ServerPlayer p : watching) if (p != stabber) SCENE.put(p.getUUID(), p);
         if (stabber != null) SCENE.put(stabber.getUUID(), stabber);
         sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.STAGGER, false, false);
@@ -459,7 +478,7 @@ public final class LastCut {
     /** The film's place and timing, to everyone in it (again after the console moves its clock); nothing if it is switched off. */
     void send() {
         if (!show && !com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.DEATH)) return;
-        LastCutPayload payload = new LastCutPayload(start, sylar.getId(), stabber == null ? -1 : stabber.getId(), blink, blade,
+        LastCutPayload payload = new LastCutPayload(start, sylar.getId(), stabber == null ? -1 : stabber.getId(), holder == null ? -1 : holder.getId(), blink, blade,
                 ground, facing, down == null ? ground : down, land == null ? ground : land, left,
                 reckoning == null ? LastCutPayload.Company.NOBODY : reckoning.company(), runs);
         for (ServerPlayer p : SCENE.values()) PacketDistributor.sendToPlayer(p, payload);

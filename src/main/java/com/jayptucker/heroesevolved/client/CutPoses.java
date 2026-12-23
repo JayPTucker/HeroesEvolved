@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.endgame.HaltGeometry;
 import com.jayptucker.heroesevolved.endgame.LastCutMotion;
 import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
 import com.jayptucker.heroesevolved.motion.Beats;
@@ -25,7 +26,8 @@ public final class CutPoses {
 
     public static boolean owns(ArmPose pose) {
         return switch (pose) {
-            case END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST, END_SWEPT, END_RISE, END_RUSH, END_TEND, END_STEADY, END_STAND_BY -> true;
+            case END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST, END_SWEPT, END_RISE, END_RUSH, END_TEND, END_STEADY, END_STAND_BY,
+                 END_LIMP, END_CLING, END_DIG_IN, END_HALT -> true;
             default -> false;
         };
     }
@@ -123,6 +125,43 @@ public final class CutPoses {
                 set(main, Mth.lerp(brace, -.4F, -1.65F) + claw + 1.1F * jolt, inward * .1F, -inward * (.15F + .3F * jolt));
                 set(off, Mth.lerp(brace, -.4F, -1.8F) + .4F * jolt, -inward * .85F * brace, inward * .3F * jolt);
             }
+            case END_LIMP -> {
+                // One hand pressed to what is in their chest; the other out ahead, swung with the step, clutching at the air.
+                float s = LastCutMotion.step(age), jolt = LastCutMotion.yank(age), shake = Mth.sin(ageInTicks * 1.9F) * .025F;
+                float swing = move(s, .15F, .45F, Ease.SMOOTH) - move(s, .5F, .95F, Ease.SMOOTH);
+                set(main, -.75F - .75F * swing + .5F * jolt, inward * .15F, -inward * (.2F + .25F * jolt));
+                set(off, -1.02F + shake, -inward * .8F, inward * .04F);
+            }
+            case END_CLING -> {
+                // Both arms straight out past the head, the fingers in the ground; one is torn loose by every other yank, and
+                // slapped down again.
+                float down = move(age, 1, LastCutMotion.FLUNG_DOWN, Ease.DRIVE), turn = (age - LastCutMotion.BRACED) / HoleGeometry.JOLT_EVERY;
+                boolean mains = ((int) Math.floor(turn) & 1) == 0;
+                float loose = LastCutMotion.yank(age) * move(age, LastCutMotion.FLUNG_DOWN, LastCutMotion.FLUNG_DOWN + 8, Ease.SMOOTH);
+                set(main, Mth.lerp(down, -1.2F, -2.72F) + (mains ? .75F * loose : 0), 0, -inward * (.12F + (mains ? .3F * loose : 0)));
+                set(off, Mth.lerp(down, -1.2F, -2.66F) + (mains ? 0 : .75F * loose), 0, inward * (.16F + (mains ? 0 : .3F * loose)));
+                // The legs streaming out behind, kicking for the ground.
+                float kick = move(age, LastCutMotion.FLUNG_DOWN, LastCutMotion.FLUNG_DOWN + 6, Ease.SMOOTH);
+                set(model.rightLeg, .1F + Mth.sin(ageInTicks * .55F) * .34F * kick, 0, .1F * kick);
+                set(model.leftLeg, .1F - Mth.sin(ageInTicks * .55F + .6F) * .34F * kick, 0, -.1F * kick);
+            }
+            case END_DIG_IN -> {
+                // The one hand dug into the ground ahead of the knee, dragged back at each yank; the other forearm up over the face.
+                float down = move(age, 4, 9, Ease.DRIVE), jolt = LastCutMotion.yank(age) * down;
+                set(main, Mth.lerp(down, -1.5F, -1.05F) + .3F * jolt, 0, -inward * .12F);
+                set(off, Mth.lerp(down, -.6F, -2.35F) + .3F * jolt + Mth.sin(ageInTicks * .7F) * .05F, -inward * .8F * down, inward * .25F * jolt);
+            }
+            case END_HALT -> {
+                // Drawn back, then thrown out at it, the palm up to it; dragged straight and shaking as it goes; then hanging,
+                // and lifted to be looked at.
+                float back = move(age, 1, HaltGeometry.TURNED, Ease.SMOOTH), out = move(age, HaltGeometry.TURNED, HaltGeometry.REACH, Ease.DRIVE);
+                float torn = move(age, HaltGeometry.TEAR, HaltGeometry.FAILS, Ease.SMOOTH), gone = move(age, HaltGeometry.BREAK, HaltGeometry.DOWN, Ease.DRIVE);
+                float look = move(age, HaltGeometry.DOWN + 2, HaltGeometry.DOWN + 12, Ease.SMOOTH);
+                float shake = age < HaltGeometry.BREAK ? Mth.sin(ageInTicks * 2.6F) * .05F * Beats.between(age, HaltGeometry.REACH, HaltGeometry.BREAK) : 0;
+                float x = Mth.lerp(out, Mth.lerp(back, -.75F, -.3F), -2.45F) - .1F * torn + shake;
+                set(main, Mth.lerp(look, Mth.lerp(gone, x, -.25F), -1.5F), inward * (.1F * out * (1 - gone) + .45F * look), -inward * (.55F * back * (1 - out) + .1F));
+                set(off, Mth.lerp(gone, Mth.lerp(torn, -1.02F, .55F), -.2F), -inward * .8F * (1 - torn), inward * (.6F * torn * (1 - gone) + .06F));
+            }
             case END_SWEPT -> {
                 // Off the feet and tumbling: everything thrown out, clutching at nothing.
                 set(main, -2.2F + Mth.sin(ageInTicks * .9F) * .6F, 0, -inward * (1.1F + Mth.sin(ageInTicks * .7F) * .3F));
@@ -161,7 +200,16 @@ public final class CutPoses {
                 if (main) { spread = .1F; height = -.2F; depth = -.3F; pitch = -110; roll = side * 60; }
                 else { spread = .6F; height = -.85F; pitch = -40; }
             }
-            case END_RESIST -> {
+            case END_LIMP -> {
+                if (main) { spread = .45F; height = -.55F; depth = -.5F; pitch = -80; }
+                else { spread = .12F; height = -.64F; depth = -.3F; pitch = -70; roll = side * 25; }
+            }
+            case END_CLING -> { spread = .35F; height = -.35F; depth = -.8F; pitch = -80; }
+            case END_HALT -> {
+                if (main) { spread = .25F; height = Mth.lerp(move(age, HaltGeometry.BREAK, HaltGeometry.DOWN, Ease.DRIVE), -.15F, -.7F); depth = -.6F; pitch = -110; }
+                else { spread = .12F; height = -.64F; depth = -.3F; pitch = -70; roll = side * 25; }
+            }
+            case END_RESIST, END_DIG_IN -> {
                 if (main) { spread = .3F; height = -.3F + Mth.sin(time * .8F) * .04F; depth = -.62F; pitch = -100; }
                 else { spread = .1F; height = -.2F; depth = -.3F; pitch = -110; roll = side * 60; }
             }

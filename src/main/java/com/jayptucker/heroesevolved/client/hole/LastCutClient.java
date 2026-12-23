@@ -36,7 +36,8 @@ public final class LastCutClient {
 
     /** The server's word. */
     public static void accept(LastCutPayload payload) {
-        if (payload.start() < 0) { LastCutFilm.stop(); forget(); return; }
+        // (Not by its start: the console can move it to before the world began.)
+        if (payload.sylar() < 0) { LastCutFilm.stop(); forget(); return; }
         boolean fresh = cut == null || cut.start() != payload.start() && Math.abs(cut.start() - payload.start()) > 200;
         cut = payload;
         if (EndClientState.view().stage() != 0) floor = EndClientState.view().floor();
@@ -109,6 +110,9 @@ public final class LastCutClient {
     }
 
     public static @Nullable Entity stabber() { return entity(cut == null ? -1 : cut.stabber()); }
+
+    /** Who tries to stop time in the hole's pull (endgame/HaltGeometry), or null with nobody here who can. */
+    public static @Nullable Entity holder() { return entity(cut == null ? -1 : cut.holder()); }
 
     /**
      * Whether {@code body} is the one the burst threw with the lens on the side of their off hand: they lie skewed, and

@@ -431,8 +431,8 @@ and everyone there.
 | **The black hole** | 2.9 s | A white seam tears over him and opens into a black hole: a black disc ringed with light, a burning disc of gift-coloured streaks, threads of the twenty powers spiralling in. It pulls him up into it first |
 | **He is gone** | 6 s | He reaches its heart: a flash, and no body. The kill, the saved experience, the rewards and the native exit are released. The Dragon egg goes into the pack of whoever struck the last blow |
 | **Peter and Claire** | from 6 s | **The hole takes them first** (the table below), and only then the players, who until it has them are braced against it and hold |
-| **The inrush** | from 6 s (29.7 s with both of them there, 14.8 s with one) | Everyone in the film turns from it and fights it, braced and leaning hard away, and is dragged back toward it a step at a time (never right under it, and no portal takes anyone out of the film). It tears things out of their packs at random (none to three each) and they fly into it: **gone for good**. **It tears their power out of them too:** their whole body lights up in their power's colour, and strands of that colour are dragged out of the chest, shoulders and head into its heart, with beads of light running down them and chips of colour peeling off the body; the strands thicken as the pull grows, and at the end the last of it rips off them in one stretched piece and the hole's disc flares in its colour as it goes in. (The power is gone for good once they come out of the hole into the new world; [the-new-world.md](the-new-world.md).) It never takes what they wear, the hilt, the Haitian's necklace, the Guide, or what this fight just gave them (the Inheritance Core, the Anchor of Return, the record, the egg) |
-| **Swept in** | about 5 s after that | It sweeps them off their feet one after another, the wounded one last, and hauls them tumbling round it into its heart |
+| **The inrush** | from 6 s (36.3 s with both of them there, 20.9 s with one) | Its first pull throws everyone apart. They turn from it and fight it, **no two alike**: the wounded one limps away from it, a hand to their chest, and is dragged back a step for every one they take; one is flat on the ground hanging on by their fingers, their legs streaming up toward it; one leans hard away from it; one is down on a knee with a hand dug in and an arm over their face (and round again, with more). Everyone is dragged back toward it a step at a time (never right under it, and no portal takes anyone out of the film). It tears things out of their packs at random (none to three each) and they fly into it: **gone for good**. **It tears their power out of them too:** their whole body lights up in their power's colour, and strands of that colour are dragged out of the chest, shoulders and head into its heart, with beads of light running down them and chips of colour peeling off the body; the strands thicken as the pull grows, and at the end the last of it rips off them in one stretched piece and the hole's disc flares in its colour as it goes in. (The power is gone for good once they come out of the hole into the new world; [the-new-world.md](the-new-world.md).) It never takes what they wear, the hilt, the Haitian's necklace, the Guide, or what this fight just gave them (the Inheritance Core, the Anchor of Return, the record, the egg) |
+| **Swept in** | about 5 s after that | It sweeps them off their feet and hauls them tumbling round it into its heart. **Whoever can stop time goes first**, and everyone sees them go; the rest follow a second or so later, one after another. (With nobody there who can stop time, the wounded one goes last) |
 | **The island goes in** | as it sweeps them in | From inside it, the film watches the End go: the ground under it tears loose and flies in, blocks pop up out of the island, swing round the hole faster and faster, burn across its disc and vanish into the dark. A bowl of nothing opens under it and spreads, nearest first: the island, the pillars, the exit portal, the gateways, everything built there, until nothing is left. Loose things (endermen, items, crystals) are dragged in too. About 35 to 40 s for a whole island |
 
 **How it takes Peter and Claire.** They turn and run as he raises his hands, and it catches them:
@@ -443,16 +443,24 @@ and everyone there.
 | **Her power goes** | 4.2 s | Her whole body lights up gold, and strands of it are dragged out of her and up into the hole, until the last of it rips away and she goes dark |
 | **His goes** | 7 s | The same happens to him, in the colour of one gift after another: *M- MY POWERS! I can't hold on!* His strength goes with it, and he drops to one knee, still hanging on to her |
 | **Their arms** | 10.4 s | The camera pushes in on their hands as her arm slides through his, a jerk at a time |
-| **The players** | 12.6 s | Three quick looks at the party fighting the pull: from the side, from up by the hole down on everyone, and close on a face with the hole behind. The other players come first and you last; alone, all three are of you |
+| **The players** | 12.6 s | Three quick looks at the party fighting the pull: from the side, on the one clinging to the ground; from up by the hole, down on everyone; and close on the wounded one limping away with the hole behind. Alone, all three are of you |
 | **She slips, in slow motion** | 15.9 to 19.4 s | *Peter!* Everything slows to a fifth of its pace: their fingers part, and she drifts away from his outstretched hand |
-| **She goes in, first of anyone** | about 19.5 s | Time snaps back, and she shoots up into it |
-| **"NO!"** | 20.3 s | His hand still out after her, he screams it |
-| **He goes after her** | 21.2 to 23.3 s | He runs for it, and leaps in after her |
-| **Then the players** | 23.7 s | The inrush turns on everyone else |
+| **"Stop time!"** | 19.8 s | She is out of his reach and still going. He turns to the **Space-Time owner**, one arm flung up at her and the other out to them, and shouts it at them by name. The camera whips round from his face onto them |
+| **They try** | 21.8 s | Hurt, they turn back to the hole and throw a hand out at it. **Their clock opens on the ground under their feet**, its hands slow, and the edge of a stopped second starts out along the ground: it is working |
+| **The hole takes their power first** | 23.6 s | Strands of it are dragged out of them. The edge is pulled back in, and the clock's hands stick, shudder and run backward |
+| **It breaks** | 25.1 s | The last of it rips out of them, the clock is torn up off the ground in pieces and flies into the hole, and they go down on their knees. Time never stopped |
+| **She goes in, first of anyone** | about 26.5 s | Past his shoulder, she shoots up into it |
+| **"NO!"** | 26.9 s | His hand still out after her, he screams it |
+| **He goes after her** | 27.8 to 29.9 s | He runs for it, and leaps in after her |
+| **Then the players** | 30.3 s | The inrush turns on everyone else: the Space-Time owner first |
+
+If nobody there has Space-Time, he shouts to everyone (*Somebody! Get her back!*), and the camera shows the party, who can't
+get to her.
 
 With only one of them there, they dig in and lean against it, shouting to the party. Its light is torn out of them at 1.7
-seconds (Peter: *M- MY POWERS! I can't hold on!*), the camera looks at the party twice, and at 7.2 seconds it tears them off
-the ground and in. The players follow 8.8 seconds after the inrush began. There is no slow motion then. (Peter
+seconds (Peter: *M- MY POWERS! I can't hold on!*), the camera looks at the party twice, they shout to the Space-Time owner to stop time, who tries and
+loses their power just the same, and at 13.2 seconds it tears them off the ground and in. The players follow 14.9 seconds after
+the inrush began. With neither of them there, the Space-Time owner tries it on their own as the inrush begins. There is no slow motion then. (Peter
 brings Claire to the End with him, so he is only alone if a black hole has already taken her.)
 
 **The hole makes a wind.** From the moment it opens, the End's own dust streams into it past everyone: grains of end

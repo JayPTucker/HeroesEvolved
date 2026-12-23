@@ -137,6 +137,43 @@ public final class LastCutMotion {
             .from(BodyPose.torso(6, 0, 0).stand(1.5, -3, 1.5, 3).head(-10, .2))
             .to(BRACED, LEANING, Ease.SNAP);
 
+    // The rest of them in it, each their own way.
+
+    /** A whole step of the limp away from it: the good leg out, the weight over it, the bad one dragged up after (two of its jolts). */
+    public static final float LIMP = 2 * HoleGeometry.JOLT_EVERY;
+    /** Thrown down flat by here; and how far past level the pull has their legs up off the ground, hanging on, in degrees. */
+    public static final float FLUNG_DOWN = 8, STREAMING = 26;
+
+    /** Folded over the wound, twisted round it, going anyway. */
+    private static final BodyPose HURT = BodyPose.torso(40, -18, 13).hips(-.8, .6).head(-24, .2);
+    /** Down on one knee, side on to the wind, all the weight on the hand that is dug in. */
+    private static final BodyPose DUG = BodyPose.torso(60, 24, 8).hips(0, 1.5).stand(2.2, -10.2, 2.6, 7.5).head(-6, .1);
+    private static final Beats DIG_IN = Beats
+            .from(BodyPose.torso(6, 0, 0).stand(1.5, -3, 1.5, 3).head(-10, .2))
+            // Thrown forward by the first yank, and down onto it.
+            .to(4, BodyPose.torso(-12, -8, 0).hips(0, -2).stand(1.8, -5, 1.8, 5).head(-20, .3), Ease.SNAP)
+            .to(9, DUG, Ease.DRIVE);
+    /** Flat out, the back arched up from the hands as the pull has the rest of them. */
+    private static final BodyPose HANGING_ON = BodyPose.torso(-14, 0, 0).head(-72, .2);
+
+    /** On both knees with nothing left, looking at the hand it went out of. */
+    private static final BodyPose SPENT = BodyPose.torso(26, 10, 4).hips(0, 1).stand(1.6, -10.4, 1.6, -10).head(20, .6);
+    private static final Beats HALT = Beats
+            .from(HURT.stand(1.6, 3, 1.6, -4))
+            // Round to face it, the feet set wide, wound up...
+            .to(HaltGeometry.TURNED, BodyPose.torso(16, -34, 4).hips(0, -1.6).stand(2, -5, 2, 3).head(-26, .2), Ease.SMOOTH)
+            // ...and the hand thrown out at it, everything behind it.
+            .to(HaltGeometry.REACH, BodyPose.torso(14, 22, 0).hips(0, 1.6).stand(2, -5.5, 2, 4).head(-30, .1), Ease.DRIVE)
+            .to(HaltGeometry.DRAWN, BodyPose.torso(8, 16, 0).hips(0, .6).stand(2, -5.5, 2, 4).head(-32, .1), Ease.SMOOTH)
+            .hold(HaltGeometry.TEAR)
+            // It has hold of the power: dragged up and forward by the chest, against everything they have.
+            .to(HaltGeometry.FAILS, BodyPose.torso(-16, 6, 0).hips(0, 1.8).stand(2, -6.5, 2, 2.5).head(-20, .2), Ease.SMOOTH)
+            .hold(HaltGeometry.BREAK - 3)
+            // The last of it goes: flung open after it, and let drop.
+            .to(HaltGeometry.BREAK, BodyPose.torso(-34, -10, -6).hips(0, 3.4).stand(2, -7, 2, 1).head(-46, .4), Ease.SNAP)
+            .to(HaltGeometry.DOWN, BodyPose.torso(44, 6, 6).hips(0, 1.4).stand(1.6, -10.4, 1.6, -10).head(34, .5), Ease.DRIVE)
+            .to(HaltGeometry.DOWN + 10, SPENT, Ease.SMOOTH);
+
     /** Off the feet: arched back, the head thrown back (the tumble is the renderer's). */
     private static final BodyPose OFF = BodyPose.torso(-20, 0, 0).head(-14, .2);
 
@@ -168,8 +205,25 @@ public final class LastCutMotion {
             float up = Beats.move(age, SAT, KNELT - 2, Ease.SMOOTH), round = Beats.move(age, 2, KNELT - 6, Ease.SMOOTH);
             return new float[]{-90 * (1 - up), 0, SKEWED * (1 - round), LAID * (1 - up)};
         }
+        if (pose == ArmPose.END_CLING) {
+            // Over onto their front, then their legs lifted off the ground toward it, higher each time it yanks.
+            float down = Beats.move(age, 1, FLUNG_DOWN, Ease.DRIVE), off = Beats.move(age, FLUNG_DOWN, FLUNG_DOWN + 6, Ease.SMOOTH);
+            float up = off * (STREAMING + (float) Beats.wave(age, 13, 5) + 15 * yank(age));
+            // Their hands stay on the ground: so far down the body from its middle, whichever way it hangs.
+            float drop = down * (.9F - .14F - HELD_BY * (float) Math.sin(Math.toRadians(up))) + .12F * off * yank(age);
+            return new float[]{90 * down + up, 9 * off * (float) Beats.wave(age, 17, 1), 0, drop};
+        }
         return new float[4];
     }
+
+    /** From the middle of a body lying flat to the fingers it hangs on by, in blocks. */
+    private static final float HELD_BY = 1.12F;
+
+    /** The hole's own yanks, as the body has them: 1 as one takes hold, gone before the next. */
+    public static float yank(float age) { return age < BRACED ? 0 : Beats.jolt((age - BRACED) % HoleGeometry.JOLT_EVERY, 0, HoleGeometry.JOLT_EVERY * .8F); }
+
+    /** The limp's step at {@code age}, 0 to 1: skidded back by a yank as it begins, out, over, and the bad leg dragged up. */
+    public static float step(float age) { return age < BRACED ? 0 : (age - BRACED) % LIMP / LIMP; }
 
     /** How far past flat on their back they are turned over as they hit, how far round the slide skews them, and how far down a body lying flat is. */
     private static final float TIPPED = 116, SKEWED = -24, LAID = .76F;
@@ -199,6 +253,28 @@ public final class LastCutMotion {
                 float jolt = age < BRACED ? 0 : Beats.jolt((age - BRACED) % HoleGeometry.JOLT_EVERY, 0, HoleGeometry.JOLT_EVERY * .8F);
                 yield RESIST.at(age).sway(-22 * jolt + Beats.wave(age, 2.3F, 1.2), Beats.wave(age, 3.7F, 3), Beats.wave(age, 2.9F, 2),
                         0, 1.6 * jolt);
+            }
+            case END_LIMP -> {
+                float s = step(age), in = Beats.move(age, 0, BRACED, Ease.SMOOTH), jolt = yank(age) * (s < .5F ? 1 : .45F);
+                float out = Beats.move(s, .2F, .42F, Ease.SMOOTH), over = Beats.move(s, .42F, .68F, Ease.SMOOTH), drag = Beats.move(s, .68F, .97F, Ease.SMOOTH);
+                // The good foot out ahead and the body over it; the other left behind, then dragged up.
+                double good = 1 + 6.5 * out - 6 * over - .5 * drag, bad = -4.5 - 5 * over + 5 * drag;
+                yield BodyPose.torso(10, 0, 0).to(HURT, in).stand(1.5, in * good, 1.8, in * bad)
+                        .sway(9 * over * (1 - drag) - 18 * jolt, Beats.wave(age, LIMP, 5), 6 * over * (1 - drag), 0, -1.5 * jolt);
+            }
+            case END_CLING -> {
+                float loose = Beats.move(age, FLUNG_DOWN, FLUNG_DOWN + 5, Ease.SMOOTH);
+                yield BodyPose.NONE.to(HANGING_ON, Beats.move(age, 2, FLUNG_DOWN, Ease.SMOOTH))
+                        .sway(loose * (Beats.wave(age, 9, 5) - 8 * yank(age)), loose * Beats.wave(age, 14, 7), loose * Beats.wave(age, 11, 5), 0, 0);
+            }
+            case END_DIG_IN -> {
+                float jolt = yank(age) * Beats.move(age, 9, 12, Ease.SMOOTH);
+                yield DIG_IN.at(age).sway(-13 * jolt + Beats.wave(age, 2.6F, 1), Beats.wave(age, 19, 3), Beats.wave(age, 3.1F, 1.4), 0, -1.6 * jolt);
+            }
+            case END_HALT -> {
+                // Shaking with it, more and more, until it goes; then only breath.
+                double shake = age < HaltGeometry.BREAK ? .5 + 2 * Beats.between(age, HaltGeometry.REACH, HaltGeometry.BREAK) : 0;
+                yield HALT.at(age).sway(Beats.wave(age, 1.7F, shake) + (age > HaltGeometry.DOWN ? Beats.wave(age, 24, 3) : 0), Beats.wave(age, 2.3F, shake * .7), 0, 0, 0);
             }
             case END_SWEPT -> OFF.sway(Beats.wave(age, 5, 8), 0, Beats.wave(age, 7, 10), 0, 0);
             default -> BodyPose.NONE;

@@ -247,8 +247,8 @@ public final class FightingStylePoseRenderer {
                         * (1 - Beats.move(age, SpeedMotion.FLIPPED - 2, SpeedMotion.FLIPPED + 2, Ease.SMOOTH));
             }
             // Sylar's last cut (endgame/LastCutMotion): flung back off the blade and over backward, down on the shoulders,
-            // sliding on the back; then sat up and onto a knee.
-            case END_THROWN, END_RISE -> {
+            // sliding on the back; then sat up and onto a knee. And in the hole's pull, flat out on the front, hanging on.
+            case END_THROWN, END_RISE, END_CLING -> {
                 float[] turn = com.jayptucker.heroesevolved.endgame.LastCutMotion.whole(pose, age, com.jayptucker.heroesevolved.client.hole.LastCutClient.mirrored(player));
                 pitch = turn[0];
                 roll = turn[1] * handed;

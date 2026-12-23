@@ -86,7 +86,7 @@ public final class BlackHole {
         // Everyone who watched his death's film fights its inrush instead of being drawn round its ring.
         // With Peter or Claire there, it has them first (endgame/Reckoning).
         Inrush.begin(com.jayptucker.heroesevolved.endgame.LastCut.scene().stream().filter(p -> ids.contains(p.getUUID())).toList(), end.random,
-                com.jayptucker.heroesevolved.endgame.Reckoning.pairing());
+                com.jayptucker.heroesevolved.endgame.LastCut.cues());
         show(end, data, now);
         end.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 6, .4F);
         end.playSound(null, at.x, at.y, at.z, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 6, .5F);
@@ -402,12 +402,15 @@ public final class BlackHole {
      * everyone there (TornPowerArt, TornPowerLayer). Once a pull; nothing for someone with no power. The power itself goes
      * as they cross (newworld/Crossing), so the console's Release still gives it back.
      */
-    static void tearPower(ServerPlayer p, Vec3 core, int ticks) {
+    static void tearPower(ServerPlayer p, Vec3 core, int ticks) { tearPower(p, core, ticks, null); }
+
+    /** The same; {@code shown} is the power it is drawn as with none of their own (the console's showing). */
+    static void tearPower(ServerPlayer p, Vec3 core, int ticks, @Nullable String shown) {
         if (!(p.level() instanceof ServerLevel level) || !TORN.add(p.getUUID())) return;
-        var power = com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(p).assignedPower()
-                .map(Map.Entry::getKey).orElse(null);
+        String power = com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(p).assignedPower()
+                .map(e -> e.getKey().getPath()).orElse(shown);
         if (power == null) return;
-        int color = com.jayptucker.heroesevolved.mimicry.MimicColors.color(power.getPath()) & 0xFFFFFF;
+        int color = com.jayptucker.heroesevolved.mimicry.MimicColors.color(power) & 0xFFFFFF;
         SetPiecePayload.sendSeeded(level, Piece.END_HOLE_POWER, core, p.position(), Mth.clamp(ticks / 10F, .1F, 64), p, 0, color);
         level.playSound(null, p.getX(), p.getY() + 1, p.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.6F, .55F);
         level.playSound(null, p.getX(), p.getY() + 1, p.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.4F, .5F);
@@ -415,6 +418,9 @@ public final class BlackHole {
 
     /** Their power is theirs to be torn out again (a showing of it is over, or it let them go). */
     static void whole(UUID id) { TORN.remove(id); }
+
+    /** Whether it has begun to tear {@code id}'s power out of them. */
+    static boolean torn(UUID id) { return TORN.contains(id); }
 
     /** Players it is drawing while it eats the End who aren't drawn by his death: when it caught each (game time). */
     private static final Map<UUID, Long> CAUGHT = new java.util.HashMap<>();

@@ -241,6 +241,8 @@ public final class HolePreview {
      * after the burst. {@code -Pblade=minecraft:diamond_sword} runs him through with another sword (without it, Hiro's).
      */
     private static final boolean STAB = "stab".equals(System.getProperty("heroes.preview.hole.only", ""));
+    /** {@code -Ponly=hole}: closes once it has them, before the island goes in and the fall. */
+    private static final boolean HOLE = "hole".equals(System.getProperty("heroes.preview.hole.only", ""));
     private static final String BLADE = System.getProperty("heroes.preview.hole.blade", "");
 
     /** From beside him, beyond him, the other side, and over the stabber's shoulder, off the grip: ahead (toward the stabber), across, up. */
@@ -323,23 +325,22 @@ public final class HolePreview {
         if (c == open + 20) capture = "10d-the-hole-opens.png";
         if (c == open + 50) capture = "10e-it-takes-him.png";
         if (c == inrush + 20) capture = "11-the-inrush.png";
-        if (c == inrush + 24) PreviewQuiet.check("HOLE_POWER_TORN",
+        // Able to stop time, they turn and try to as Claire (who came alone) shouts it, and it has their power first.
+        int tries = cut.halt();
+        for (int beat : new int[]{4, 10, 18, 24, 32, 40, 48, 60, 67, 72, 86}) if (c == tries + beat) capture = "11h-halt-" + (beat < 10 ? "0" : "") + beat + ".png";
+        if (c == tries + 46) PreviewQuiet.check("HOLE_POWER_TORN",
                 com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.boundTo(com.jayptucker.heroesevolved.styles.Piece.END_HOLE_POWER, mc.player.getId()) != null
                         && com.jayptucker.heroesevolved.client.effects.setpiece.TornPowerArt.glow(mc.player.getId(), 0) > .3F,
                 "the hole tears their power out of them, their body lit in its colour ("
                         + com.jayptucker.heroesevolved.client.effects.setpiece.TornPowerArt.glow(mc.player.getId(), 0) + ")");
-        if (c == inrush + 26 || c == inrush + 62) {
-            // Three-quarters in front of them, at chest height: the body lit, the strands going off behind them.
+        if (c == tries + 52) {
+            // Three-quarters in front of them, at chest height: the body lit, the strands going off to it.
             Vec3 me = mc.player.position(), hole = com.jayptucker.heroesevolved.client.hole.LastCutClient.hole();
             Vec3 to = hole.subtract(me).multiply(1, 0, 1).normalize(), across = to.cross(new Vec3(0, 1, 0));
-            double far = c == inrush + 26 ? 4.5 : 9;
-            TempestCamera.fix(me.subtract(to.scale(far * .8)).add(across.scale(far * .6)).add(0, 1.6 + far * .15, 0),
-                    me.lerp(hole, c == inrush + 26 ? .08 : .3).add(0, 1, 0));
+            TempestCamera.fix(me.subtract(to.scale(3.6)).add(across.scale(2.7)).add(0, 2.3, 0), me.lerp(hole, .08).add(0, 1, 0));
         }
-        if (c == inrush + 28) capture = "11d-power-torn-out.png";
-        if (c == inrush + 29) TempestCamera.fix(null, null);
-        if (c == inrush + 64) capture = "11e-power-dragged-in.png";
-        if (c == inrush + 65) TempestCamera.fix(null, null);
+        if (c == tries + 54) capture = "11d-power-torn-out.png";
+        if (c == tries + 55) TempestCamera.fix(null, null);
         if (c == inrush + 40) server(p -> {
             carried = p.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) + p.getInventory().countItem(net.minecraft.world.item.Items.GOLDEN_APPLE)
                     + p.getInventory().countItem(net.minecraft.world.item.Items.ENDER_PEARL);
@@ -376,6 +377,7 @@ public final class HolePreview {
         if (heldAt < 0) return;
         int in = age - heldAt;
         if (in == 30) capture = "13-the-island-from-inside.png";
+        if (in == 40 && HOLE) PreviewQuiet.quit();
         if (in == 160) capture = "13a-going-in.png";
         if (in == 420) capture = "13b-round-it.png";
         var server = mc.getSingleplayerServer();

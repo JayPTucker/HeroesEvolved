@@ -73,6 +73,8 @@ public final class ReckoningPreview {
     private static String capture;
     private static float rate = 20;
     /** Straight to the hole, with nothing before it photographed. */
+    /** One of the others can stop time, not the player who runs him through ({@code -Pholder=friend}). */
+    private static final boolean OTHER = "friend".equals(System.getProperty("heroes.preview.reckoning.holder"));
     private static final boolean HOLE = "hole".equals(System.getProperty("heroes.preview.reckoning.from")),
             BURST = "burst".equals(System.getProperty("heroes.preview.reckoning.from"));
     private static final List<ServerPlayer> FRIENDS = new ArrayList<>();
@@ -117,7 +119,7 @@ public final class ReckoningPreview {
             server(p -> {
                 CryoChamberService.release(p);
                 p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.TIME_MANIPULATION_ID));
-                p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.TIME_MANIPULATION_ID));
+                p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(OTHER ? ModAbilities.PYROKINESIS_ID : ModAbilities.TIME_MANIPULATION_ID));
                 PlayerProgressionService.setPowerLevel(p, 20);
                 com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
             });
@@ -127,7 +129,7 @@ public final class ReckoningPreview {
         runAge++;
         Cast cast = CASTS.get(run);
         if (runAge == 2) server(p -> stage(p, cast));
-        if (runAge == 50) server(p -> { if (FRIENDS.isEmpty()) { FRIENDS.add(friend(p, "Hana", ModAbilities.PYROKINESIS_ID)); FRIENDS.add(friend(p, "Matt", ModAbilities.TELEPATHY_ID)); } });
+        if (runAge == 50) server(p -> { if (FRIENDS.isEmpty()) { FRIENDS.add(friend(p, "Hana", ModAbilities.PYROKINESIS_ID)); FRIENDS.add(friend(p, "Matt", OTHER ? ModAbilities.TIME_MANIPULATION_ID : ModAbilities.TELEPATHY_ID)); if (OTHER) FRIENDS.add(friend(p, "Tracy", ModAbilities.CRYOKINESIS_ID)); } });
         if (runAge == 60) server(p -> PreviewQuiet.report("RECKONING_" + cast + " " + bring(p, cast)));
         if (runAge == 80) server(p -> PreviewQuiet.report("RECKONING_" + cast + " " + EndBattle.operatorStart(p, 8)));
         var cut = LastCutClient.cut();
@@ -366,7 +368,10 @@ public final class ReckoningPreview {
                 shot(h + ReckoningGeometry.PLAYERS + i * ReckoningGeometry.LOOK + 5, tag + "12e-player-" + i + "a.png");
                 shot(h + ReckoningGeometry.PLAYERS + i * ReckoningGeometry.LOOK + 17, tag + "12e-player-" + i + "b.png");
             }
-            for (int at = ReckoningGeometry.SLOW_FROM; at < ReckoningGeometry.CRY; at += 4) shot(h + at, String.format(java.util.Locale.ROOT, "%sstrip-%03d.png", tag, at));
+            for (int at = ReckoningGeometry.SLOW_FROM; at < ReckoningGeometry.STOP; at += 4) shot(h + at, String.format(java.util.Locale.ROOT, "%sstrip-%03d.png", tag, at));
+            tries(h + ReckoningGeometry.STOP, h + ReckoningGeometry.TRY, tag);
+            shot(h + ReckoningGeometry.GOES + 3, tag + "12z-she-goes.png");
+            shot(h + ReckoningGeometry.GOES + 9, tag + "12z-she-goes-b.png");
             on(h + ReckoningGeometry.CRY, () -> PreviewQuiet.check("RECKONING_SLOW", Math.abs(LastCutClient.lag(0) - LastCutGeometry.HELD_BACK - 4 * com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.JOLT_EVERY) < .01,
                     "the slow motion held it back " + LastCutClient.lag(0) + " ticks, a whole number of jolts"));
             shot(h + ReckoningGeometry.CRY + 4, tag + "13-no.png");
@@ -376,26 +381,49 @@ public final class ReckoningPreview {
             shot(h + ReckoningGeometry.LEAP - 3, tag + "14-he-runs.png");
             shot(h + ReckoningGeometry.LEAP + 5, tag + "14a-he-leaps.png");
             shot(h + ReckoningGeometry.LEAP + 16, tag + "14b-after-her.png");
-        } else {
+        } else if (cast != Cast.NONE) {
             shot(h + 10, tag + "12-the-shout.png");
             shot(h + ReckoningGeometry.ONE_TORN + 22, tag + "12a-their-power.png");
             on(h + ReckoningGeometry.ONE_TORN + 20, () -> lit(cast.peter() ? Who.PETER : Who.CLAIRE, true));
             shot(h + ReckoningGeometry.ONE_TORN + ReckoningGeometry.ONE_TORN_FOR + 4, tag + "12a-their-power-b.png");
             shot(h + ReckoningGeometry.ONE_PLAYERS + 10, tag + "12a-player-a.png");
             shot(h + ReckoningGeometry.ONE_PLAYERS + ReckoningGeometry.LOOK + 10, tag + "12a-player-b.png");
+            tries(h + ReckoningGeometry.ONE_STOP, h + ReckoningGeometry.ONE_TRY, tag);
             shot(h + ReckoningGeometry.TORN + 6, tag + "12b-torn-off-their-feet.png");
             shot(h + ReckoningGeometry.TORN + 18, tag + "12c-in.png");
         }
+        if (cast == Cast.NONE) halt(cut.halt(), tag);
         shot(cut.players() + 20, tag + "15-then-the-players.png");
+        if (run + 1 >= CASTS.size()) for (int at : new int[]{36, 60, 80, 90}) shot(cut.players() + at, String.format(java.util.Locale.ROOT, "%s15-then-the-players-%02d.png", tag, at));
         on(cut.players() + 26, () -> server(p -> {
             PreviewQuiet.check("RECKONING_IN", (!cast.peter() || PeterData.get(p.server).crossed()) && (!cast.claire() || ClaireData.get(p.server).crossed()) && !BlackHole.held(p),
                     cast + ": whoever came is in the hole, and the player isn't yet");
         }));
         if (run + 1 < CASTS.size()) on(cut.players() + 30, ReckoningPreview::next);
         else {
-            shot(cut.players() + HOLE_SWEEP, tag + "16-swept.png");
-            on(cut.players() + HOLE_SWEEP + 6, PreviewQuiet::quit);
+            // (With somebody else who can stop time, they go first, and this client's own film has them go.)
+            int own = HOLE_SWEEP + (OTHER ? com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.LEAD + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_SPREAD : 0);
+            if (OTHER) for (int at = HOLE_SWEEP - 12; at < HOLE_SWEEP + 30; at += 5) shot(cut.players() + at, String.format(java.util.Locale.ROOT, "%s15z-they-go-first-%03d.png", tag, at));
+            shot(cut.players() + own, tag + "16-swept.png");
+            on(cut.players() + own + 6, PreviewQuiet::quit);
         }
+    }
+
+    /** The shout, and what comes of it. */
+    private static void tries(int stop, int tries, String tag) {
+        for (int at : new int[]{4, 9, 14, 20, 25, 28, 31, 36}) shot(stop + at, String.format(java.util.Locale.ROOT, "%s12s-shout-%02d.png", tag, at));
+        halt(tries, tag);
+    }
+
+    /** Whoever can stop time trying to: their clock, their power going, the clock torn up, and on their knees. */
+    private static void halt(int from, String tag) {
+        for (int at : new int[]{2, 5, 9, 13, 17, 21, 25, 30, 34, 39, 45, 51, 57, 63, 67, 71, 75, 80, 86}) shot(from + at, String.format(java.util.Locale.ROOT, "%s12t-halt-%02d.png", tag, at));
+        on(from + 40, () -> {
+            var holder = LastCutClient.holder();
+            float glow = holder == null ? -1 : com.jayptucker.heroesevolved.client.effects.setpiece.TornPowerArt.glow(holder.getId(), 0);
+            var pose = holder == null ? null : com.jayptucker.heroesevolved.network.ClientArmPoseState.get(holder.getId());
+            PreviewQuiet.check("RECKONING_HALT", glow > 0 && pose == com.jayptucker.heroesevolved.ability.ArmPose.END_HALT, "it has their power before anything stops: " + pose + ", lit " + glow);
+        });
     }
 
     private static final int HOLE_SWEEP = com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_FROM - com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.INRUSH_FROM + 8;

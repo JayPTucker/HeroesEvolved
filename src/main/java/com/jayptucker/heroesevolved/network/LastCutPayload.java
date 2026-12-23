@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.network;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.endgame.EndGeometry;
+import com.jayptucker.heroesevolved.endgame.HaltGeometry;
 import com.jayptucker.heroesevolved.endgame.LastCutGeometry;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast;
@@ -22,10 +23,11 @@ import java.util.List;
  * landed at level tick {@code start}; {@code stabber} (-1 for nobody) runs him through, blinking in if {@code blink},
  * with {@code blade}, from {@code left} to before him at {@code ground}, facing him along {@code facing} reversed, and
  * the burst throws them back to {@code down}, where they hit the ground, and sliding from there to {@code land}.
+ * {@code holder} (-1 for nobody) is who tries to stop time in the hole's pull (endgame/HaltGeometry).
  * {@code company} is Peter and Claire, if they came; {@code runs} is everyone else here, running to the one it threw.
  * Sent again as they blink, and when the console moves the clock.
  */
-public record LastCutPayload(long start, int sylar, int stabber, boolean blink, ItemStack blade, Vec3 ground, Vec3 facing,
+public record LastCutPayload(long start, int sylar, int stabber, int holder, boolean blink, ItemStack blade, Vec3 ground, Vec3 facing,
                              Vec3 down, Vec3 land, Vec3 left, Company company, List<LastCutGeometry.Run> runs) implements CustomPacketPayload {
     /**
      * Which of Peter and Claire came (endgame/Reckoning) and their stand-ins' ids (-1 for none), the side of him they stand
@@ -36,7 +38,7 @@ public record LastCutPayload(long start, int sylar, int stabber, boolean blink, 
     }
 
     /** In place of a film: whatever of one plays ends now (the console stopped showing it). */
-    public static LastCutPayload stop() { return new LastCutPayload(-1, -1, -1, false, ItemStack.EMPTY, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Company.NOBODY, List.of()); }
+    public static LastCutPayload stop() { return new LastCutPayload(-1, -1, -1, -1, false, ItemStack.EMPTY, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Company.NOBODY, List.of()); }
 
     // The film's beats, on its clock (ticks since his last hit): longer with Peter or Claire there, and with anyone else.
 
@@ -60,6 +62,8 @@ public record LastCutPayload(long start, int sylar, int stabber, boolean blink, 
     public int taken() { return after() + EndGeometry.SWALLOWED; }
     public int inrush() { return open() + HoleGeometry.INRUSH_FROM; }
     public int players() { return inrush() + pair(); }
+    /** Whoever can stop time tries to, if anyone here can. */
+    public int halt() { return inrush() + HaltGeometry.at(company.cast); }
 
     public static final Type<LastCutPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "last_cut"));
     public static final StreamCodec<RegistryFriendlyByteBuf, LastCutPayload> STREAM_CODEC = StreamCodec.of(LastCutPayload::write, LastCutPayload::read);
@@ -68,6 +72,7 @@ public record LastCutPayload(long start, int sylar, int stabber, boolean blink, 
         buf.writeLong(p.start);
         buf.writeVarInt(p.sylar);
         buf.writeVarInt(p.stabber + 1);
+        buf.writeVarInt(p.holder + 1);
         buf.writeBoolean(p.blink);
         ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, p.blade);
         vec(buf, p.ground);
@@ -93,14 +98,14 @@ public record LastCutPayload(long start, int sylar, int stabber, boolean blink, 
 
     private static LastCutPayload read(RegistryFriendlyByteBuf buf) {
         long start = buf.readLong();
-        int sylar = buf.readVarInt(), stabber = buf.readVarInt() - 1;
+        int sylar = buf.readVarInt(), stabber = buf.readVarInt() - 1, holder = buf.readVarInt() - 1;
         boolean blink = buf.readBoolean();
         ItemStack blade = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
         Vec3 ground = vec(buf), facing = vec(buf), down = vec(buf), land = vec(buf), left = vec(buf);
         List<LastCutGeometry.Run> runs = new ArrayList<>();
         for (int i = buf.readVarInt(); i > 0; i--)
             runs.add(new LastCutGeometry.Run(buf.readVarInt(), buf.readVarInt(), vec(buf), vec(buf), buf.readVarInt()));
-        return new LastCutPayload(start, sylar, stabber, blink, blade, ground, facing, down, land, left, company(buf), List.copyOf(runs));
+        return new LastCutPayload(start, sylar, stabber, holder, blink, blade, ground, facing, down, land, left, company(buf), List.copyOf(runs));
     }
 
     private static Company company(RegistryFriendlyByteBuf buf) {

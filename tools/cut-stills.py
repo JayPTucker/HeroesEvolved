@@ -6,7 +6,7 @@
     py -3 tools/cut-stills.py --at 186,212,276             only these ticks after his last hit
     py -3 tools/cut-stills.py --other-side                 the lens on the other side of them (the ground decides which)
     py -3 tools/cut-stills.py --grip                       the fists on the sword in him, from four sides, and how far off they are
-    py -3 tools/cut-stills.py --pose END_RISE --at 0,8,16  one gesture from the side, at these ages
+    py -3 tools/cut-stills.py --pose END_RISE --at 0,8,16  one gesture from the side and from ahead, at these ages
 
 Bodies are posed by the mod's own code (endgame/LastCutMotion, client/CutPoses) and seen through the film's own lens
 (client/hole/BurstLens), on a plain floor: judge poses and framing here, and effects, skins and ground in
