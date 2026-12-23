@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -28,6 +29,15 @@ public final class NewPowers {
             SHADE,
             OVERGROWTH,
             ENTROPY);
+
+    /** The two the new world gives out before any other. */
+    public static final List<ResourceLocation> FIRST = List.of(AURORA, SUNBORN);
+    /**
+     * The powers the new world gives out ({@link Sleepers}): everyone's comes from here. Worldwalking is only ever its
+     * bearer's. Mirage and Duplication join by being added here once they are built; what may not lead to them is already
+     * in {@link Draw}.
+     */
+    public static final List<ResourceLocation> DRAWN = List.of(AURORA, SUNBORN, REDSHIFT, HEAVYWEIGHT, SHADE, OVERGROWTH, ENTROPY);
 
     private NewPowers() {}
 

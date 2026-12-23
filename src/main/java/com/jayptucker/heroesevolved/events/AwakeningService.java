@@ -510,6 +510,28 @@ public final class AwakeningService {
         return true;
     }
 
+    /**
+     * One of the new world's powers, when nothing has threatened its owner by the first dawn there ({@code
+     * newpower/Sleepers}): it wakes with no danger to answer, in the same scene. Worldwalking has its own ({@link #heartStops}).
+     */
+    public static boolean wakes(ServerPlayer player) {
+        String power = dormantPower(player);
+        if (power == null || EclipseService.arePowersSuppressed(player)) {
+            return false;
+        }
+        if ("worldwalking".equals(power)) {
+            return heartStops(player);
+        }
+        if (!awakenAssigned(player)) {
+            return false;
+        }
+        GRACE_UNTIL.put(player.getUUID(), player.serverLevel().getGameTime() + GRACE_TICKS);
+        player.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0F, 0.9F);
+        player.displayClientMessage(Component.translatable("awakening.heroesevolved.dawn")
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC), true);
+        return true;
+    }
+
     private static boolean awakenFromAdrenaline(ServerPlayer player, LivingEntity ward, Peril peril) {
         String power = dormantPower(player);
         boolean time = "time_manipulation".equals(power);

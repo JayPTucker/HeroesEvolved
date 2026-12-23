@@ -1,0 +1,322 @@
+package com.jayptucker.heroesevolved.newpower;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
+import com.jayptucker.heroesevolved.cutscene.Cutscenes;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
+import com.jayptucker.heroesevolved.endgame.LastCut;
+import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
+import com.jayptucker.heroesevolved.events.AwakeningService;
+import com.jayptucker.heroesevolved.intro.Danger;
+import com.jayptucker.heroesevolved.intro.PowerIntroHistory;
+import com.jayptucker.heroesevolved.intro.PowerIntroService;
+import com.jayptucker.heroesevolved.intro.Surge;
+import com.jayptucker.heroesevolved.newworld.Landfall;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.newworld.NewWorldData;
+import com.jayptucker.heroesevolved.village.Days;
+import com.jayptucker.heroesevolved.worldwalking.Bearer;
+import com.jayptucker.heroesevolved.worldwalking.WalkerData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * The power that sleeps in everyone who came down into the new world: who gets one, when, and when it wakes if nothing
+ * wakes it. Everything that asks any of that asks here; {@link Draw} says which, {@link SleeperData} keeps it.
+ *
+ * <ul>
+ * <li>Whoever had a power when they crossed lands with none. Once they are on their feet a new one lies down in them,
+ *     without a word ({@link #owed}), and wakes the first time they are in real danger, through the same awakening as
+ *     any other ({@code events/AwakeningService}).</li>
+ * <li>If nothing has by the first dawn after a whole night there, it wakes by itself ({@link #dawn}).</li>
+ * <li>Whoever crossed with none, joined for the first time in the new world, or has lost theirs since, has none until an
+ *     Eclipse of the new world's own sun gives them one ({@link #totality}). It wakes by the same two rules.</li>
+ * <li>Worldwalking is not drawn: it goes to its bearer and wakes its own way ({@link Bearer}).</li>
+ * </ul>
+ * Whichever it was, {@link NewPowerWokeEvent} says so once for each player.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
+public final class Sleepers {
+    /** On their feet this long before it lies down in them; and how often any of this is looked at (ticks). */
+    static final int SETTLE = 200, STEP = 10;
+    /** At dawn it waits this long for a better place (Sunborn: the open sky), then wakes where they are. */
+    static final int PATIENCE = 2400;
+    /** One wakes at a time this near each other, so everyone sees everyone's. */
+    private static final double APART = 48;
+
+    /** When each was first seen on their feet; and when a dawn waking began to wait for its place. Neither is worth saving. */
+    private static final Map<UUID, Long> UP = new HashMap<>(), WAITING = new HashMap<>();
+
+    private Sleepers() {}
+
+    // ---- Who is given one
+
+    /** Whether {@code p} is owed a power for the one they left behind: once, whenever they crossed (before this was built, too). */
+    public static boolean owed(ServerPlayer p) {
+        NewWorldData.Crossed c = NewWorldData.get(p.getServer()).crossed(p.getUUID());
+        return c != null && c.power() != null && !has(p) && !Bearer.is(p) && !given(p);
+    }
+
+    /** Whether {@code p} has no power and nothing on its way: what the new world's Eclipse looks for. */
+    public static boolean without(ServerPlayer p) { return NewWorld.crossed(p) && !has(p) && !owed(p) && !bearing(p); }
+
+    private static boolean has(ServerPlayer p) { return PlayerAbilityService.getData(p).hasAssignedPower(); }
+
+    /** The blade's bearer, whose Worldwalking is still to come (or asleep): nothing else is given to them. */
+    private static boolean bearing(ServerPlayer p) { return Bearer.is(p) && !WalkerData.get(p.getServer()).of(p.getUUID()).woke; }
+
+    /** A power has been put in them before (one only kept for them is still to be given). */
+    private static boolean given(ServerPlayer p) {
+        SleeperData.Sleeper s = SleeperData.get(p.getServer()).sleeper(p.getUUID());
+        return s != null && (s.given != SleeperData.Sleeper.NEVER || s.woke);
+    }
+
+    /** In the new world, on their feet, with nothing playing in front of them. */
+    static boolean up(ServerPlayer p) {
+        return p.isAlive() && !p.isSpectator() && NewWorld.is(p.level().dimension()) && !Landfall.falling(p) && !LastCut.watching(p) && !Cutscenes.showing(p);
+    }
+
+    // ---- The draw
+
+    /** One power each for {@code who}, kept for them from now: nobody drawing later can be given it. */
+    private static void drawFor(MinecraftServer server, List<ServerPlayer> who) {
+        SleeperData data = SleeperData.get(server);
+        Map<UUID, ResourceLocation> old = new LinkedHashMap<>();
+        for (ServerPlayer p : who) old.put(p.getUUID(), before(p));
+        Map<ResourceLocation, Integer> held = held(server, old.keySet());
+        List<ResourceLocation> free = new ArrayList<>(NewPowers.DRAWN);
+        free.removeIf(held::containsKey);
+        Map<UUID, ResourceLocation> drawn = Draw.draw(old, free, held, server.overworld().getRandom());
+        for (ServerPlayer p : who) {
+            SleeperData.Sleeper s = data.of(p.getUUID());
+            s.name = p.getGameProfile().getName();
+            s.power = drawn.get(p.getUUID());
+            s.given = SleeperData.Sleeper.NEVER;
+            HeroesEvolved.LOGGER.info("The new world draws {} for {} (they had {})", s.power, s.name, old.get(p.getUUID()));
+        }
+        data.setDirty();
+    }
+
+    /** The power {@code p} left in the old world, or still has while the hole holds them. */
+    private static @Nullable ResourceLocation before(ServerPlayer p) {
+        NewWorldData.Crossed c = NewWorldData.get(p.getServer()).crossed(p.getUUID());
+        return c != null ? c.power() : PlayerAbilityService.getData(p).assignedPower().map(Map.Entry::getKey).orElse(null);
+    }
+
+    /** How many have each drawn power, or have it kept for them, not counting {@code but}. */
+    private static Map<ResourceLocation, Integer> held(MinecraftServer server, Set<UUID> but) {
+        PowerOwnershipSavedData owners = PowerOwnershipSavedData.get(server);
+        Map<ResourceLocation, Set<UUID>> by = new HashMap<>();
+        for (ResourceLocation power : NewPowers.DRAWN) {
+            Set<UUID> who = new HashSet<>(owners.sharers(power));
+            // Someone it was taken from has no claim on it here: it goes round again.
+            owners.owner(power).filter(id -> PowerOwnershipSavedData.holds(server, id, power)).ifPresent(who::add);
+            SleeperData.get(server).all().forEach((id, s) -> { if (power.equals(s.power) && s.given == SleeperData.Sleeper.NEVER && !s.woke) who.add(id); });
+            who.removeAll(but);
+            if (!who.isEmpty()) by.put(power, who);
+        }
+        Map<ResourceLocation, Integer> out = new HashMap<>();
+        by.forEach((power, who) -> out.put(power, who.size()));
+        return out;
+    }
+
+    /** The power kept for {@code p} lies down in them, asleep. */
+    private static boolean lieDown(ServerPlayer p, String why) {
+        SleeperData data = SleeperData.get(p.getServer());
+        SleeperData.Sleeper s = data.of(p.getUUID());
+        ResourceLocation power = s.power;
+        if (power == null || !NewPowers.DRAWN.contains(power) || has(p)) return false;
+        PowerOwnershipSavedData.get(p.getServer()).reclaimForAdmin(p.getServer(), power, p.getUUID());
+        if (!PlayerAbilityService.assignShared(p, power)) return false;
+        s.given = Days.clock(p.serverLevel());
+        s.why = why;
+        s.woke = false;
+        data.setDirty();
+        // It wakes with its scene, even in someone the console once gave it to.
+        Set<ResourceLocation> seen = new HashSet<>(p.getData(ModDataAttachments.POWER_INTRO_HISTORY).seen());
+        if (seen.remove(power)) p.setData(ModDataAttachments.POWER_INTRO_HISTORY, new PowerIntroHistory(seen));
+        HeroesEvolved.LOGGER.info("{} sleeps in {} ({})", power, p.getGameProfile().getName(), why);
+        return true;
+    }
+
+    /** Whether what is kept for {@code p} is still theirs to have: a console may have given it to somebody else since. */
+    private static boolean kept(ServerPlayer p) {
+        SleeperData.Sleeper s = SleeperData.get(p.getServer()).sleeper(p.getUUID());
+        if (s == null || s.power == null || s.given != SleeperData.Sleeper.NEVER || !NewPowers.DRAWN.contains(s.power) || !Draw.allowed(before(p), s.power)) return false;
+        return PowerOwnershipSavedData.get(p.getServer()).owner(s.power).filter(id -> !id.equals(p.getUUID()) && PowerOwnershipSavedData.holds(p.getServer(), id, s.power)).isEmpty();
+    }
+
+    /** Everyone owed one draws together, those still in the hole or the air too, so that who lands first doesn't decide who gets which. */
+    private static void drawTogether(MinecraftServer server, List<ServerPlayer> online) {
+        List<ServerPlayer> who = new ArrayList<>();
+        for (ServerPlayer p : online) {
+            boolean coming = BlackHole.held(p) && !NewWorld.crossed(p) && before(p) != null && !ModAbilities.TIME_MANIPULATION_ID.equals(before(p)) && !Bearer.is(p);
+            if ((coming || owed(p)) && !kept(p)) who.add(p);
+        }
+        if (!who.isEmpty()) drawFor(server, who);
+    }
+
+    // ---- The new world's Eclipse
+
+    /**
+     * Totality over the new world: everyone there without a power gets one, asleep. Asked for as long as it is dark, so
+     * someone who joins under it has theirs too. Returns who was given one just now.
+     */
+    public static List<ServerPlayer> totality(MinecraftServer server, List<ServerPlayer> online) {
+        List<ServerPlayer> who = new ArrayList<>();
+        for (ServerPlayer p : online) if (without(p) && up(p)) who.add(p);
+        if (who.isEmpty()) return who;
+        drawFor(server, who);
+        who.removeIf(p -> !lieDown(p, "eclipse"));
+        return who;
+    }
+
+    // ---- Waking
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        if (server.overworld().getGameTime() % STEP == 0) tick(server, server.getPlayerList().getPlayers(), server.overworld().getGameTime());
+    }
+
+    static void tick(MinecraftServer server, List<ServerPlayer> online, long now) {
+        if (!NewWorldData.get(server).any()) return;
+        for (ServerPlayer p : online) {
+            if (!up(p)) { UP.remove(p.getUUID()); WAITING.remove(p.getUUID()); continue; }
+            long since = UP.computeIfAbsent(p.getUUID(), id -> now);
+            if (owed(p) && now - since >= SETTLE) {
+                if (!kept(p)) drawTogether(server, online);
+                lieDown(p, "crossing");
+            }
+            wake(p, now, online);
+            woke(p);
+        }
+    }
+
+    /** Nothing has woken it, and a whole night has gone by: it wakes by itself, once they stand still with a clear moment. */
+    private static void wake(ServerPlayer p, long now, List<ServerPlayer> online) {
+        SleeperData.Sleeper s = SleeperData.get(p.getServer()).sleeper(p.getUUID());
+        String power = AwakeningService.dormantPower(p);
+        if (s == null || s.power == null || s.given == SleeperData.Sleeper.NEVER || s.woke || power == null || !power.equals(s.power.getPath())) return;
+        long today = Days.clock(p.serverLevel());
+        // An admin has set the time back: it is counted from now.
+        if (today < s.given) { s.given = today; SleeperData.get(p.getServer()).setDirty(); }
+        if (today < dawn(s.given)) { WAITING.remove(p.getUUID()); return; }
+        if (!Bearer.still(p)) return;
+        long since = WAITING.computeIfAbsent(p.getUUID(), id -> now);
+        if (!fits(p, power) && now - since < PATIENCE) return;
+        for (ServerPlayer other : online)
+            if (other != p && other.level() == p.level() && other.distanceToSqr(p) < APART * APART && busy(other)) return;
+        if (AwakeningService.wakes(p)) WAITING.remove(p.getUUID());
+    }
+
+    /** The dawn it wakes at by itself: the first after a whole night, by the calendar (sleeping counts). The same as Worldwalking's. */
+    public static long dawn(long given) { return Bearer.dawn(given); }
+
+    /** Whether where they stand suits its scene when nothing is hurrying it. */
+    private static boolean fits(ServerPlayer p, String power) {
+        return AwakeningService.answers(p, p, power) && (!NewPowers.SUNBORN.getPath().equals(power) || Danger.openSky(p) && p.level().isDay());
+    }
+
+    private static boolean busy(ServerPlayer p) { return PowerIntroService.isActive(p) || Surge.active(p); }
+
+    /** The one place that sees a new power awake in someone for the first time: it is written down, and once its scene is over, said. */
+    private static void woke(ServerPlayer p) {
+        ResourceLocation power = PlayerAbilityService.getData(p).assignedPower().filter(e -> e.getValue().isUnlocked()).map(Map.Entry::getKey).orElse(null);
+        if (!NewPowers.is(power) || !NewWorld.crossed(p)) return;
+        SleeperData data = SleeperData.get(p.getServer());
+        SleeperData.Sleeper s = data.of(p.getUUID());
+        if (!s.woke) {
+            s.woke = true;
+            s.name = p.getGameProfile().getName();
+            data.setDirty();
+        }
+        if (s.told || busy(p)) return;
+        s.told = true;
+        data.setDirty();
+        HeroesEvolved.LOGGER.info("{} has woken in {}", power, p.getGameProfile().getName());
+        NeoForge.EVENT_BUS.post(new NewPowerWokeEvent(p, power));
+    }
+
+    // ---- The console
+
+    /** What {@code p} has or waits for, in one line. */
+    public static String status(ServerPlayer p) {
+        String name = p.getGameProfile().getName();
+        SleeperData.Sleeper s = SleeperData.get(p.getServer()).sleeper(p.getUUID());
+        var assigned = PlayerAbilityService.getData(p).assignedPower().orElse(null);
+        if (!NewWorld.crossed(p)) return name + ": has not crossed";
+        if (assigned != null && assigned.getValue().isUnlocked()) return name + ": " + assigned.getKey().getPath() + ", awake";
+        if (assigned != null) {
+            if (s == null || s.given == SleeperData.Sleeper.NEVER || !assigned.getKey().equals(s.power)) return name + ": " + assigned.getKey().getPath() + ", asleep";
+            long left = dawn(s.given) - Days.clock(p.serverLevel());
+            return name + ": " + s.power.getPath() + " sleeps, wakes in danger or " + (left > 0 ? "at dawn in " + Math.max(1, left / 1200) + " min" : "as soon as they stand still");
+        }
+        if (bearing(p)) return name + ": carries the blade's shards (Worldwalking comes to them)";
+        if (owed(p)) return name + ": is given one once on their feet" + (s != null && s.power != null ? " (" + s.power.getPath() + ")" : "");
+        return name + ": none, until the new world's Eclipse";
+    }
+
+    /** Puts one to sleep in {@code p} now, whatever they are owed. {@code power} null: drawn as usual. */
+    public static String sleep(ServerPlayer p, @Nullable ResourceLocation power) {
+        String name = p.getGameProfile().getName();
+        if (!NewWorld.crossed(p)) return name + " has not crossed into the new world: nothing there can sleep in them.";
+        if (has(p)) return name + " already has a power: remove it first (Powers tab).";
+        if (Bearer.is(p) && bearing(p)) return name + " carries the blade's shards: Worldwalking comes to them by itself.";
+        if (power != null && !NewPowers.DRAWN.contains(power)) return power.getPath() + " isn't one of the powers the new world draws.";
+        if (power == null) drawFor(p.getServer(), List.of(p));
+        else {
+            SleeperData.Sleeper s = SleeperData.get(p.getServer()).of(p.getUUID());
+            s.name = name;
+            s.power = power;
+            s.given = SleeperData.Sleeper.NEVER;
+        }
+        return lieDown(p, "console") ? status(p) : "Could not give " + name + " a power.";
+    }
+
+    /** Wakes what sleeps in {@code p} now, with its scene, as the first dawn would. */
+    public static String wakeNow(ServerPlayer p) {
+        String power = AwakeningService.dormantPower(p), name = p.getGameProfile().getName();
+        if (power == null) return "Nothing sleeps in " + name + ".";
+        return AwakeningService.wakes(p) ? power + " wakes in " + name + "." : power + " can't wake in " + name + " just now (an Eclipse, or a dampener).";
+    }
+
+    /** Forgets everything about {@code p}'s new power, asleep or only drawn; one already awake stays. They are given one afresh. */
+    public static String forget(ServerPlayer p) {
+        ResourceLocation asleep = PlayerAbilityService.getData(p).assignedPower().filter(e -> !e.getValue().isUnlocked()).map(Map.Entry::getKey).orElse(null);
+        if (asleep != null && NewPowers.DRAWN.contains(asleep)) {
+            PlayerAbilityService.removeAssignedAbility(p);
+            PowerOwnershipSavedData owners = PowerOwnershipSavedData.get(p.getServer());
+            if (owners.owner(asleep).filter(p.getUUID()::equals).isPresent()) owners.release(asleep);
+        }
+        UP.remove(p.getUUID());
+        WAITING.remove(p.getUUID());
+        return SleeperData.get(p.getServer()).forget(p.getUUID()) || asleep != null
+                ? "Forgot what the new world gave " + p.getGameProfile().getName() + ": it begins again for them." : "The new world has given " + p.getGameProfile().getName() + " nothing yet.";
+    }
+
+    @SubscribeEvent
+    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { UP.remove(event.getEntity().getUUID()); WAITING.remove(event.getEntity().getUUID()); }
+
+    @SubscribeEvent
+    public static void stopped(ServerStoppedEvent event) { UP.clear(); WAITING.clear(); }
+}

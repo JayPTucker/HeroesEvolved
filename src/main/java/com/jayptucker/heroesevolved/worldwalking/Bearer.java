@@ -282,7 +282,7 @@ public final class Bearer {
     }
 
     /** The dawn a sleeping bearer's heart stops at by itself: the first after a whole night, by the calendar (sleeping counts). */
-    static long dawn(long given) { return (Math.floorDiv(given + A_NIGHT, Days.DAY) + 1) * Days.DAY; }
+    public static long dawn(long given) { return (Math.floorDiv(given + A_NIGHT, Days.DAY) + 1) * Days.DAY; }
 
     /** Ticks to the next pair of beats with {@code left} ticks to that dawn: a slow, uneven wait that closes in all through the night. */
     static int between(long left, float random) {
@@ -304,7 +304,7 @@ public final class Bearer {
     }
 
     /** On their feet with nothing in their hands to finish: it never takes them out of a chest, a bed, a boat or the water. */
-    private static boolean still(ServerPlayer p) {
+    public static boolean still(ServerPlayer p) {
         return p.onGround() && !p.isSleeping() && !p.isPassenger() && !p.isInWater() && !p.isInLava() && p.containerMenu == p.inventoryMenu;
     }
 
