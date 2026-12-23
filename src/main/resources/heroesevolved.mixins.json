@@ -140,6 +140,7 @@
     "FistsArmPoseMixin",
     "EclipseSkyMixin",
     "EclipseOneMoonMixin",
+    "StruckSunMixin",
     "TornadoCameraMixin",
     "OldWalkCameraMixin",
     "PuppetDriveMixin",

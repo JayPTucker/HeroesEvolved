@@ -13,8 +13,6 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.FogType;
 import net.neoforged.api.distmarker.Dist;
@@ -32,10 +30,10 @@ import static org.lwjgl.opengl.GL11.GL_LEQUAL;
  * The solar flare's sky (flare/SolarFlare), drawn the way the Eclipse's is ({@link EclipseSkyRenderer}): after the sky,
  * or after the scene under a shader pack, pushed out past every block.
  * <ul>
- *   <li><b>The sun</b> swells, ringed with its own gold glow and rays and the Eclipse's corona turned hot, with prominences looping off
- *   its edge; white-hot in the heat. At the start it flares: a bloom over everything for a few seconds. It keeps
- *   vanilla's square, glow and all, unless a shader pack draws a round sun ({@code IrisLink.roundSun()}, as the
- *   Eclipse asks): then it is round, with the round corona (the user, December 19, 2026).</li>
+ *   <li><b>The sun</b> ({@link StruckSun}) swells, boiling, with rays and loops of fire off its edge, white-hot in the
+ *   heat; over the new world a corner of it is blown out and its face is cracking. At the start it flares: a bloom
+ *   over everything for a few seconds. It keeps vanilla's square, glow and all, unless a shader pack draws a round sun
+ *   ({@code IrisLink.roundSun()}, as the Eclipse asks): then it is round (the user, December 19, 2026).</li>
  *   <li><b>The wave</b>: the flare itself coming at Earth as a tidal wave of energy, spreading sideways out of the sun
  *   along the horizon, sheets of light with bright flowing crests, highest by it and fading away at each end. It grows as one over the distance left
  *   ({@link FlareGeometry#front}): a ripple by the sun at the start, towering over the sky in its last hours, gone as it
@@ -47,7 +45,6 @@ import static org.lwjgl.opengl.GL11.GL_LEQUAL;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class FlareSkyRenderer {
     public static final float SKY_DISTANCE = 100.0F, SUN_HALF = 7.5F;
-    private static final ResourceLocation CORONA = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/gui/title/corona_round.png");
     private static final int ROUND = 48;
     /** The aurora's curtains: their middle bearing (degrees from north), width (degrees), and colour lean. */
     private static final float[][] CURTAINS = {{0, 150, 0}, {70, 110, .4F}, {200, 140, .15F}, {290, 100, .7F}};
@@ -77,7 +74,8 @@ public final class FlareSkyRenderer {
         float progress = FlareClient.shown(partial);
         if (event.getStage() != stage || mc.level == null || progress < 0
                 || event.getCamera().getFluidInCamera() != FogType.NONE) return;
-        float seconds = (mc.level.getGameTime() + partial) / 20F;
+        // Round again every hour: past that a float no longer holds a frame's share of a second.
+        float seconds = (mc.level.getGameTime() % 72000 + partial) / 20F;
         float rain = mc.level.getRainLevel(partial);
         float scale = pack ? EclipseSkyRenderer.beyondTerrain(mc) / SKY_DISTANCE : 1;
 
@@ -126,9 +124,9 @@ public final class FlareSkyRenderer {
             if (pack) RenderSystem.setShaderColor(PACK_LIGHT[0], PACK_LIGHT[1], PACK_LIGHT[2], 1);
             wave(sun.last().pose(), progress, seconds, visible * (1 - thrown), level[1]);
             sun.popPose();
-            sun(sun.last().pose(), progress, seconds, visible, FlareClient.flash(partial), round, pack, 1 - .82F * dark);
             RenderSystem.setShaderColor(1, 1, 1, 1);
-            if (FlareClient.scarred()) scar(sun.last().pose(), progress, seconds, visible * (1 - thrown), FlareClient.flash(partial));
+            sun(sun.last().pose(), progress, seconds, visible, FlareClient.flash(partial), round, pack, 1 - .82F * dark, FlareClient.scarred() ? 1 - thrown : 0);
+            RenderSystem.setShaderColor(1, 1, 1, 1);
         }
 
         RenderSystem.defaultBlendFunc();
@@ -150,28 +148,29 @@ public final class FlareSkyRenderer {
         return new net.minecraft.world.phys.Vec3(d.x, d.y, d.z);
     }
 
-    private static void sun(Matrix4f m, float progress, float seconds, float visible, float flash, boolean round, boolean pack, float glare) {
+    /** {@code open}: how far the wound Sylar's light left stands open (0: the old world's sun, or it has closed). */
+    private static void sun(Matrix4f m, float progress, float seconds, float visible, float flash, boolean round, boolean pack, float glare, float open) {
         // A deep gold in the storm, whitening as its heat builds on its last day; as it hits it swells over the flash.
         float heat = FlareClient.hit(progress, flash);
         float size = SUN_HALF * Mth.lerp(FlareClient.swell(progress, flash), FlareGeometry.sunScale(Math.min(progress, .999F)), FlareGeometry.sunScale(progress));
+        if (!StruckSun.draw(m, size, visible, new StruckSun.Look(heat, Mth.clamp(progress, 0, 1), open, round, glare, seconds), pack, PACK_SUN))
+            plain(m, size, heat, visible, round, pack, glare);
+        // Its start and its hit: a bloom over the whole sun.
+        if (flash > .01F) {
+            additive();
+            // A bloom round the sun, not over the whole sky: drawn as wide as the old swirl it blew the day out white. Round
+            // even for the square sun, as light is: a square one showed its corners' seams as a cross over the sky.
+            glow(m, size, size * (3.5F + 6 * flash), 1, .95F, .8F, .8F * flash * flash * visible, true);
+        }
+    }
+
+    /** The sun with no shader of ours to draw it: a gold disc or square with a glow round it. */
+    private static void plain(Matrix4f m, float size, float heat, float visible, boolean round, boolean pack, float glare) {
         // A shader pack lays its own blue haze over what the sky draws: gold survives it, but a white-hot disc came out
         // grey-blue under Complementary (the flare preview, December 19, 2026). Under a pack it whitens only to cream.
-        float whiteG = pack ? .86F : .95F, whiteB = pack ? .5F : .8F;
-        float r = 1, g = Mth.lerp(heat, .66F, whiteG), b = Mth.lerp(heat, .26F, whiteB);
+        float r = 1, g = Mth.lerp(heat, .66F, pack ? .86F : .95F), b = Mth.lerp(heat, .26F, pack ? .5F : .8F);
         float coreB = Mth.lerp(heat, .85F, pack ? .7F : 1), coreG = pack ? Mth.lerp(heat, 1, .95F) : 1;
-        float pulse = .85F + .15F * Mth.sin(seconds * 1.7F);
-        // Its own glow and rays, in its own gold: the Eclipse's halo texture is a green and violet swirl, and any tint
-        // of it came out teal by day and olive and mauve in the heat (the multiplayer check's photographs).
         glow(m, size * .9F, size * 4.4F, r, g * .92F, b * .75F, (.5F + .3F * heat) * visible * glare, round);
-        rays(m, size, seconds, r, g, b, (.35F + .3F * heat) * pulse * visible * glare, round);
-        if (round) {
-            sprite(m, CORONA, size * 3.1F, seconds * -.03F, r, g, b, (.55F + .3F * heat) * pulse * visible * glare);
-            sprite(m, CORONA, size * 2.2F, Mth.PI + seconds * .05F, r, g, b, .6F * visible * glare);
-        } else {
-            // The corona texture is round: a square sun gets a second square glow, breathing, in its place.
-            glow(m, size, size * 2.6F, r, g, b * .9F, (.45F + .3F * heat) * pulse * visible * glare, false);
-        }
-        // The swollen disc, a hot core over vanilla's square sun.
         RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
         BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         for (int i = 0; i < ROUND; i++) {
@@ -183,70 +182,6 @@ public final class FlareSkyRenderer {
             buf.addVertex(m, Mth.cos(a1) * e1, SKY_DISTANCE, Mth.sin(a1) * e1).setColor(r, g, b, .88F * visible);
         }
         BufferUploader.drawWithShader(buf.buildOrThrow());
-        // Prominences: loops of fire off the edge, rising and falling.
-        buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        int loops = 5 + Math.round(4 * heat);
-        for (int k = 0; k < loops; k++) {
-            float at = k * 2.39996F + seconds * .015F * (k % 2 == 0 ? 1 : -1);
-            float rise = (.25F + .2F * Mth.sin(seconds * .4F + k * 1.3F)) * size * (1 + heat);
-            float span = .22F + .06F * (k % 3);
-            int steps = 14;
-            for (int s = 0; s < steps; s++) {
-                float t0 = s / (float) steps, t1 = (s + 1) / (float) steps;
-                float[] p0 = loop(at, span, rise, size, t0, round), p1 = loop(at, span, rise, size, t1, round);
-                float w = size * .05F;
-                float alpha = .7F * visible * Mth.sin(Mth.PI * (t0 + t1) / 2);
-                buf.addVertex(m, p0[0] - p0[2] * w, SKY_DISTANCE, p0[1] - p0[3] * w).setColor(1, .55F + .3F * heat, .2F + .5F * heat, alpha);
-                buf.addVertex(m, p1[0] - p1[2] * w, SKY_DISTANCE, p1[1] - p1[3] * w).setColor(1, .55F + .3F * heat, .2F + .5F * heat, alpha);
-                buf.addVertex(m, p1[0] + p1[2] * w, SKY_DISTANCE, p1[1] + p1[3] * w).setColor(1, .35F, .1F, 0);
-                buf.addVertex(m, p0[0] + p0[2] * w, SKY_DISTANCE, p0[1] + p0[3] * w).setColor(1, .35F, .1F, 0);
-            }
-        }
-        BufferUploader.drawWithShader(buf.buildOrThrow());
-        // Its start and its hit: a bloom over the whole sun.
-        if (flash > .01F) {
-            additive();
-            // A bloom round the sun, not over the whole sky: drawn as wide as the old swirl it blew the day out white.
-            glow(m, size, size * (3.5F + 6 * flash), 1, .95F, .8F, .8F * flash * flash * visible, round);
-        }
-    }
-
-    /**
-     * The scar's spine across the disc, from one end to the other, in halves of the sun's size: a jagged cut, not a line
-     * (x, y, half its width there). The same cut the Bureau painted ({@code tools/generate-outpost-art.py}).
-     */
-    private static final float[][] SCAR = {{-.74F, .46F, 0}, {-.56F, .30F, .045F}, {-.40F, .33F, .075F}, {-.20F, .10F, .12F}, {-.04F, .13F, .105F}, {.14F, -.10F, .135F}, {.32F, -.08F, .09F},
-            {.48F, -.32F, .07F}, {.62F, -.30F, .04F}, {.78F, -.52F, 0}};
-
-    /**
-     * Where Sylar's light struck the new world's sun: a dark cut with a hot rim, a little wider each day the flare comes on,
-     * white-hot inside once its heat reaches the ground. It is there from the first landfall (the first sign anyone sees),
-     * and gone when the flare is turned.
-     */
-    private static void scar(Matrix4f m, float progress, float seconds, float visible, float flash) {
-        float heat = FlareGeometry.heat(progress), size = SUN_HALF * Mth.lerp(FlareClient.swell(progress, flash), FlareGeometry.sunScale(Math.min(progress, .999F)), FlareGeometry.sunScale(progress));
-        float wide = 1 + .9F * Math.max(0, progress), breathe = 1 + .08F * Mth.sin(seconds * 1.1F);
-        RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        // From the outside in: a glow, a burning rim, and the cut.
-        cut(buf, m, size, wide * 2.6F * breathe, 1, .42F, .08F, .5F * visible, 0);
-        cut(buf, m, size, wide * 1.45F, 1, Mth.lerp(heat, .5F, .85F), Mth.lerp(heat, .12F, .5F), .95F * visible, .95F * visible);
-        cut(buf, m, size, wide, Mth.lerp(heat, .13F, 1), Mth.lerp(heat, .04F, .96F), Mth.lerp(heat, .03F, .86F), .97F * visible, .97F * visible);
-        BufferUploader.drawWithShader(buf.buildOrThrow());
-    }
-
-    /** One layer of the scar, {@code wide} times as wide as its spine says; its edges {@code edge} strong. */
-    private static void cut(BufferBuilder buf, Matrix4f m, float size, float wide, float r, float g, float b, float middle, float edge) {
-        for (int i = 0; i + 1 < SCAR.length; i++) {
-            float[] p = SCAR[i], q = SCAR[i + 1];
-            float w0 = (p[2] + (wide > 1.2F ? .02F : 0)) * wide * size, w1 = (q[2] + (wide > 1.2F ? .02F : 0)) * wide * size;
-            for (int side = -1; side <= 1; side += 2) {
-                buf.addVertex(m, p[0] * size, SKY_DISTANCE, p[1] * size).setColor(r, g, b, middle);
-                buf.addVertex(m, q[0] * size, SKY_DISTANCE, q[1] * size).setColor(r, g, b, middle);
-                buf.addVertex(m, q[0] * size + side * w1 * .55F, SKY_DISTANCE, q[1] * size + side * w1).setColor(r, g, b, edge);
-                buf.addVertex(m, p[0] * size + side * w0 * .55F, SKY_DISTANCE, p[1] * size + side * w0).setColor(r, g, b, edge);
-            }
-        }
     }
 
     /**
@@ -287,39 +222,14 @@ public final class FlareSkyRenderer {
         BufferUploader.drawWithShader(buf.buildOrThrow());
     }
 
-    /** Twelve tapered rays off the sun's edge, slowly turning, each breathing in length on its own. */
-    private static void rays(Matrix4f m, float size, float seconds, float r, float g, float b, float alpha, boolean round) {
-        if (alpha <= .002F) return;
-        RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-        int count = 12;
-        for (int k = 0; k < count; k++) {
-            float at = Mth.TWO_PI * k / count + seconds * .01F + (k % 2) * .13F;
-            float reach = size * (2.1F + .8F * (k % 3) / 2F + .35F * Mth.sin(seconds * .6F + k * 1.9F));
-            float half = .07F + .03F * (k % 2);
-            float base = size * .92F, b0 = base * edge(at - half, round), b1 = base * edge(at + half, round);
-            reach *= edge(at, round);
-            buf.addVertex(m, Mth.cos(at - half) * b0, SKY_DISTANCE, Mth.sin(at - half) * b0).setColor(r, g, b, alpha);
-            buf.addVertex(m, Mth.cos(at + half) * b1, SKY_DISTANCE, Mth.sin(at + half) * b1).setColor(r, g, b, alpha);
-            buf.addVertex(m, Mth.cos(at) * reach, SKY_DISTANCE, Mth.sin(at) * reach).setColor(r, g * .9F, b * .7F, 0);
-        }
-        BufferUploader.drawWithShader(buf.buildOrThrow());
-    }
-
-    /** A point on one prominence's arch, and the side it is thickened toward: {x, z, sideX, sideZ}. */
-    private static float[] loop(float at, float span, float rise, float size, float t, boolean round) {
-        float a = at + (t - .5F) * span;
-        float out = size * .97F * edge(a, round) + rise * Mth.sin(Mth.PI * t);
-        float x = Mth.cos(a) * out, z = Mth.sin(a) * out;
-        return new float[] {x, z, Mth.cos(a), Mth.sin(a)};
-    }
-
     // ------------------------------------------------------------------
     // The wave: the flare itself, coming
     // ------------------------------------------------------------------
 
     /** How many times brighter than its plain colours the flare is drawn under a shader pack: red most, or its gold goes lemon. */
     private static final float[] PACK_LIGHT = {2.4F, 1.65F, 1.4F};
+    /** The same for the sun ({@link StruckSun}), whose dark crust must stay dark. */
+    private static final float[] PACK_SUN = {2.2F, 1.75F, 1.9F};
     /** Columns across the wave, and the sheets of light it is made of, the farthest back first and its front last. */
     private static final int WAVE_COLUMNS = 128, SHEETS = 10;
     /** How many times farther either end reaches than the wave is big, and the farthest, in degrees: far wider than it is high, or it stands over the sun like a hat. */
@@ -520,23 +430,5 @@ public final class FlareSkyRenderer {
 
     private static void additive() {
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-    }
-
-    /** A light texture laid on the sun, turned by {@code angle}, as the Eclipse lays its own. */
-    private static void sprite(Matrix4f m, ResourceLocation texture, float half, float angle, float r, float g, float b, float alpha) {
-        if (alpha <= .002F) return;
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, texture);
-        float[] was = RenderSystem.getShaderColor().clone();
-        RenderSystem.setShaderColor(r * was[0], g * was[1], b * was[2], Math.min(1, alpha));
-        float cos = Mth.cos(angle), sin = Mth.sin(angle);
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        float[][] corners = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
-        for (float[] c : corners) {
-            float dx = c[0] * half, dz = c[1] * half;
-            buf.addVertex(m, dx * cos - dz * sin, SKY_DISTANCE, dx * sin + dz * cos).setUv((c[0] + 1) / 2, (1 - c[1]) / 2);
-        }
-        BufferUploader.drawWithShader(buf.buildOrThrow());
-        RenderSystem.setShaderColor(was[0], was[1], was[2], was[3]);
     }
 }
