@@ -122,10 +122,13 @@ public final class FlareWatch extends SavedData {
     // Finding out
     // ------------------------------------------------------------------
 
-    /** {@code p} has the readings: the countdown starts if it hadn't, and they and their team see it from now on. */
+    /**
+     * {@code p} has the readings: the countdown starts if it hadn't, and they and their team see it from now on. Once it has
+     * been turned aside they are only old papers: nobody is told a flare is coming.
+     */
     public static void found(ServerPlayer p) {
         MinecraftServer server = p.getServer();
-        if (server == null) return;
+        if (server == null || turned(server)) return;
         FlareWatch watch = get(server);
         boolean first = watch.arrives == 0;
         if (!first && watch.knows.contains(p.getUUID())) return;

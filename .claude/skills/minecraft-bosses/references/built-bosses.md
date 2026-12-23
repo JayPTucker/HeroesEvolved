@@ -300,6 +300,11 @@ body, `tools/GenerateCutWounds.java`; after the End, `endgame/BladeWounds` keeps
 - **A scene that protects its watchers must let them go however it ends.** They can't be hurt and have no powers or portals
   while `LastCut.watching` says so, and only the hole taking them ended it: the fight called off mid-scene left them so
   until they logged out. `EndBattle.cleanup` forgets the scene whenever the fight wasn't won.
+- **A long death is saved as won from the last hit, not from the prizes.** The checkpoint stayed "Sylar, not beaten"
+  until the hole had him, half a minute or more later, so closing the world meanwhile brought him back to be fought,
+  with Hiro's sword already a hilt. `EndData.stage` says `VICTORY` from the last hit, and `EndBattle.resume` plays the
+  rest (`dieAgain`): the cut again if the blade was whole, else straight to the hole, else only the prizes. Read the
+  saved stage before making the `Encounter`, whose constructor writes its own. Test: `quittingWhileHeDiesKeepsTheWin`.
 - **Who acts in a cut scene is one question with fallbacks, asked once at its start** (`LastCut.choose`): the
   Space-Time user holding Hiro's sword, else the Space-Time user with any sword, else whoever struck last with a sword,
   else the nearest with one, else nobody (then his own dying strike cracks time, as before). The chosen sword moves into

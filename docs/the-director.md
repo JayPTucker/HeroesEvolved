@@ -18,7 +18,8 @@ The Journal's lead always says which step you're on.
 
 The neighbour from Odessa's market, alive. This Guynorman has never met you, never lost anybody, and keeps the
 observatory of a town. He introduces himself as he always does. If you still carry **the photograph** from the bunker
-(him, his Theresa), show him: it's how he works out where you're from, and how you work out where you are.
+(him, his Theresa), show him: it's how he works out where you're from, and how you work out where you are. Neither the
+black hole nor the fall ever takes it from you.
 
 - **By day** he's at the map table on the ground floor, **at night** up at the telescope. Theresa brings his lunch around
   midday.

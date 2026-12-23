@@ -640,7 +640,9 @@ public final class WayBack {
      * ring of open standing spots, or on their own spot where that can't be (another dimension, no room).
      */
     public static void home(MinecraftServer server, boolean completed) {
-        home(server, completed ? Ending.HOME : Ending.EARLY);
+        // The vote on Peter is in: however the trip is cut short after it (the holder gone, the server stopping), it was won.
+        Ending settled = completed ? null : WayBackPeter.settled();
+        home(server, settled != null ? settled : completed ? Ending.HOME : Ending.EARLY);
     }
 
     /** As {@link #home(MinecraftServer, boolean)}, with the line for how it ended. */

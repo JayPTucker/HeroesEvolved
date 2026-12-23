@@ -161,12 +161,14 @@ public final class Inrush {
 
     /**
      * Whether {@code stack} can be lost to the ending at all: what the hole may tear out of a pack, and what the fall into
-     * the new world may burn (newworld/Burning). Never the one-of-a-kind, the book, or what was just won.
+     * the new world may burn (newworld/Burning). Never the one-of-a-kind, the book, Guynorman's photograph (the man in it is
+     * over there, and nobody is given a second), or what was just won.
      */
     public static boolean tearable(ItemStack stack) {
         if (stack.isEmpty()) return false;
         return !com.jayptucker.heroesevolved.item.Relics.is(stack) && !stack.is(ModItems.HIRO_SWORD_SHARDS.get())
                 && !stack.is(ModItems.ACTIVATING_EVOLUTION.get()) && !stack.is(ModItems.INHERITANCE_CORE.get())
+                && !com.jayptucker.heroesevolved.story.bunker.BunkerLogs.isPhoto(stack)
                 && !stack.is(ModItems.ANCHOR_OF_RETURN.get()) && !stack.is(ModItems.MUSIC_DISC_INHERITANCE.get()) && !stack.is(Items.DRAGON_EGG);
     }
 }
