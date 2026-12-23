@@ -114,8 +114,12 @@ public final class NightsGameTests {
                     return ++at[0] > 500;
                 },
                 () -> { h.assertTrue(o.endborn().size() == 3 && o.endborn().stream().allMatch(e -> e.position().distanceTo(p.position()) < 22), "They stand round it and wait"); return true; },
-                () -> { o.world.removeBlock(home.offset(0, 0, 4), false); o.world.removeBlock(home.offset(0, 1, 4), false); return true; },
-                () -> p.getHealth() < 20 || q.getHealth() < 20,
+                () -> { o.world.removeBlock(home.offset(0, 0, 4), false); o.world.removeBlock(home.offset(0, 1, 4), false); at[0] = 0; return true; },
+                () -> {
+                    // (About ten seconds. They once walked in too close to see under the top of the doorway, and took thirty, or never came.)
+                    h.assertTrue(++at[0] < 400, "An open door lets them in: " + o.endborn().stream().map(e -> e.act() + " at " + e.position() + " for " + e.getTarget() + " sees " + e.hasLineOfSight(p)).toList());
+                    return p.getHealth() < 20 || q.getHealth() < 20;
+                },
                 () -> { for (ServerPlayer each : o.players) each.setHealth(20); o.night(0, Nights.DAWN + 100); return true; },
                 () -> { for (ServerPlayer each : o.players) each.setHealth(20); return Nights.HUNTS.isEmpty(); },
                 () -> {
