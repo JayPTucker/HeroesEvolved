@@ -22,7 +22,7 @@ import java.util.Locale;
 
 /**
  * Turning the flare for admins, under {@code /heroesevolved turning} (the console's "Turning the flare" row runs the same
- * lines): {@code status}; {@code goto}: to Guynorman; {@code plan}: he has read the papers; {@code mast}, {@code masts}:
+ * lines): {@code status}; {@code goto}: to Guynorman; {@code plan}: he has read the papers; {@code power}: the nearest mast has its Forge Energy; {@code mast}, {@code masts}:
  * the nearest one, or all that are needed, turned; {@code start}: to Noonday's ring, and the dome goes up; {@code next}:
  * his next phase, his end, the rings full; {@code push}: past him; {@code cast <move>}; {@code stop}; {@code reset}.
  */
@@ -39,6 +39,7 @@ public final class TurningCommands {
                         .then(Commands.literal("status").executes(c -> reply(c.getSource(), status(c.getSource().getServer()))))
                         .then(Commands.literal("goto").executes(c -> reply(c.getSource(), visit(c.getSource().getPlayerOrException()))))
                         .then(Commands.literal("plan").executes(c -> reply(c.getSource(), plan(c.getSource().getServer()))))
+                        .then(Commands.literal("power").executes(c -> reply(c.getSource(), power(c.getSource().getPlayerOrException()))))
                         .then(Commands.literal("mast").executes(c -> reply(c.getSource(), mast(c.getSource().getPlayerOrException()))))
                         .then(Commands.literal("masts").executes(c -> reply(c.getSource(), masts(c.getSource().getServer()))))
                         .then(Commands.literal("start").executes(c -> reply(c.getSource(), start(c.getSource().getPlayerOrException(), false))))
@@ -54,7 +55,9 @@ public final class TurningCommands {
     public static String status(MinecraftServer server) {
         TurningData data = TurningData.get(server);
         if (FlareWatch.turned(server)) return "The flare is turned." + (NoonFight.now() == null ? "" : " " + NoonFight.status());
-        return (data.plan ? "Guynorman has his plan. " : "Guynorman hasn't seen the papers. ") + "Masts turned: " + data.masts.size() + " of " + Masts.NEEDED
+        StringBuilder begun = new StringBuilder();
+        data.charge.forEach((foot, share) -> begun.append(". The mast at ").append(foot.toShortString()).append(" is ").append(Math.round(share * 100)).append("% there"));
+        return (data.plan ? "Guynorman has his plan. " : "Guynorman hasn't seen the papers. ") + "Masts turned: " + data.masts.size() + " of " + Masts.NEEDED + begun
                 + ". The Director: " + (data.beaten > 0 ? "beaten" : "not met") + ". " + NoonFight.status();
     }
 
@@ -78,6 +81,22 @@ public final class TurningCommands {
         data.plan = true;
         data.setDirty();
         return "Guynorman has his plan: the masts can be turned.";
+    }
+
+    /** Fills the nearest mast nobody has turned with Forge Energy: what is left is the players' powers. */
+    public static String power(ServerPlayer p) {
+        ServerLevel world = NewWorld.world(p.server);
+        if (world == null) return "There is no new world on this server.";
+        plan(p.server);
+        var site = Masts.nearest(world, p.serverLevel() == world ? p.blockPosition() : world.getSharedSpawnPos());
+        if (site == null) return "No relay station within reach.";
+        BlockPos foot = Masts.foot(site);
+        world.getChunk(foot);
+        MastSocket.Entity socket = Masts.socket(world, foot);
+        if (socket == null) return "The mast at " + foot.toShortString() + " has no socket.";
+        if (socket.powered()) return "The mast at " + foot.toShortString() + " has its Forge Energy already.";
+        socket.energy().set(socket.energy().getMaxEnergyStored());
+        return "The mast at " + foot.toShortString() + " has its Forge Energy. Any power used at its foot fills its coil.";
     }
 
     /** Turns the nearest mast nobody has. */

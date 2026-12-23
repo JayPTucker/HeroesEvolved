@@ -185,6 +185,10 @@ dependencies {
     if (project.hasProperty('ftbQuests')) localRuntime fileTree(dir: project.property('ftbQuests'),
             include: ['ftb-quests-*.jar', 'ftb-library-*.jar', 'ftb-teams-*.jar', 'architectury-*.jar'])
 
+    // Optional mod: Terralith (with Lithostitched), the new world's land in the pack. Nothing compiles against it and nothing of it may be
+    // copied into this mod (its license): only our own biome lists reach its biomes. -Pterralith=<a folder holding both jars> adds them to dev runs.
+    if (project.hasProperty('terralith')) localRuntime fileTree(dir: project.property('terralith'), include: ['Terralith_*.jar', 'lithostitched-*.jar'])
+
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
     // The group id is ignored when searching -- in this case, it is "blank"

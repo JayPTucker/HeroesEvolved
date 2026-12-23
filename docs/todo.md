@@ -18,15 +18,6 @@ the new world and the strike (`client/sound/EndBattleMusic`, `endgame/EndBattle`
 Planned on December 20, 2026: Sylar revealed as the Dragon, the black hole into a new world, ten new power sets, and
 stopping the flare there. All of it is in [2.0-plan.md](2.0-plan.md).
 
-### The relay masts need power
-
-**A relay station's mast can't be turned until it has Forge Energy** (the user, December 23, 2026: "we should make these relay masts need RF/LF
-forge energy first - have a spot to plug in something, plus the powers"). Somewhere on the mast to plug in a cable or a generator from any
-mod (`Capabilities.EnergyStorage.BLOCK`, as the machines do: `helix/HelixMachines`), a gauge that shows how full it is, and then
-the players' powers as now (`turning/Masts`). To settle when it is built: how much it takes, that a world with no tech mod has a way to fill it (the mod's own
-machines or Electrokinesis), Guynorman's lines and the Journal saying so, the admin row, Jade, and [the-director.md](the-director.md). It comes after Chapter One is in
-`main`, as a change of its own.
-
 ### Do next: what waking the new powers left
 
 Waking the new powers went to `main` on December 22, 2026 ([the-new-world.md](the-new-world.md#a-new-power),
@@ -60,7 +51,7 @@ right? Their details are Claude's.
   reveal, the last cut (the Space-Time user runs him through, the blade bursts off the hilt into them, time cracks),
   the inrush that tears things from packs and sweeps everyone in, the black hole and the held players, no flare in the
   old world, and the admin controls ([the-living-seal.md](the-living-seal.md)). The
-  version is 1.7. Still to do for it: the user's edits to Sylar's draft lines (`endgame.heroesevolved.reveal.*`,
+  version is 2.0. Still to do for it: the user's edits to Sylar's draft lines (`endgame.heroesevolved.reveal.*`,
   `last_words.*`, `hole.line`; then run `EndBattleGameTests.hisLinesHaveTimeToBeRead`, which says when a longer line
   needs its beat in `EndGeometry` moved), its music, and its CHANGELOG entry.
 - **2.0 has begun** (December 21, 2026): the hole leads into the new world (no *To be Continued...* screen), with its

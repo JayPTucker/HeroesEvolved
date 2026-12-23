@@ -19,6 +19,7 @@ tidy, with everything running; others were left in a hurry.
 | Something an operator hid, with a hint about Noonday | Look down |
 | Food and supplies | The barrel by the wall |
 | A look at the land, and a barrel | Up the mast's ladder, on the deck |
+| A **socket** for Forge Energy, with a gauge. It is for later ([the-director.md](the-director.md#the-masts)) | The foot of the mast |
 
 ## Noonday
 

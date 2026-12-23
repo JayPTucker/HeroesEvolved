@@ -75,6 +75,12 @@ public final class ModBlocks {
             () -> new NoonIronworkBlock(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL)
                     .strength(-1, 3_600_000).noLootTable().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).sound(SoundType.NETHERITE_BLOCK)));
 
+    /** Where a relay station's mast is plugged in, at its foot: nothing breaks it, and nobody can have it. */
+    public static final DeferredBlock<com.jayptucker.heroesevolved.turning.MastSocket.Block> MAST_SOCKET = BLOCKS.register("mast_socket",
+            () -> new com.jayptucker.heroesevolved.turning.MastSocket.Block(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL)
+                    .strength(-1, 3_600_000).noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).sound(SoundType.NETHERITE_BLOCK)
+                    .lightLevel(state -> state.getValue(com.jayptucker.heroesevolved.turning.MastSocket.TURNED) ? 9 : state.getValue(com.jayptucker.heroesevolved.turning.MastSocket.GAUGE))));
+
     /** Spins Regeneration blood into the Formula's catalyst. Built with Helixite. */
     public static final DeferredBlock<LabBlock> CENTRIFUGE = BLOCKS.register("centrifuge",
             () -> new LabBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops()
@@ -130,6 +136,10 @@ public final class ModBlocks {
             BLOCK_ENTITIES.register("eclipse_calendar", () -> BlockEntityType.Builder.of(
                     com.jayptucker.heroesevolved.events.EclipseCalendarBlockEntity::new, ECLIPSE_CALENDAR.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jayptucker.heroesevolved.turning.MastSocket.Entity>> MAST_SOCKET_ENTITY =
+            BLOCK_ENTITIES.register("mast_socket", () -> BlockEntityType.Builder.of(
+                    com.jayptucker.heroesevolved.turning.MastSocket.Entity::new, MAST_SOCKET.get()).build(null));
+
     private ModBlocks() {}
 
     public static void register(IEventBus modEventBus) {
@@ -146,6 +156,8 @@ public final class ModBlocks {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CENTRIFUGE_ENTITY.get(), (entity, side) -> entity.energy());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, SYNTHESIS_STATION_ENTITY.get(), (entity, side) -> entity.energy());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, SUIT_FABRICATOR_ENTITY.get(), (entity, side) -> entity.energy());
+        // A relay station's mast takes it from any side, until it is turned (turning/MastSocket).
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, MAST_SOCKET_ENTITY.get(), (entity, side) -> entity.energy());
         // The Ability Dampener takes Forge Energy from any side, and gives it to a Nullifier (or an EMP).
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ABILITY_DAMPENER_ENTITY.get(), (entity, side) -> entity.energy());
         com.jayptucker.heroesevolved.dampener.Nullifier.capabilities(event);

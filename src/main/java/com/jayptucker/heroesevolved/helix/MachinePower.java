@@ -48,6 +48,12 @@ public final class MachinePower {
     public static final Spec DEFLECTOR = new Spec(240_000, 10_000, 0, 10, 0);
 
     /**
+     * A relay station's mast in the new world, before it can be turned ({@code turning/MastSocket}): no Corona. Eight minutes on a
+     * 40 FE/t generator, 40 seconds of an electrokinetic's Live Current, no time from a good battery. One blow of lightning goes in whole.
+     */
+    public static final Spec MAST = new Spec(400_000, 40_000, 0, 0, 0);
+
+    /**
      * A machine that comes stocked (a full battery and a full Corona Cell) when a structure builds it, so the bunker's
      * lab works the first time the player reaches it. {@code structure/Blueprint} stocks every one it places.
      */
@@ -56,7 +62,7 @@ public final class MachinePower {
     }
 
     /** A battery that fills from any mod and hands nothing back (extraction would let a cable drain one machine into the next). */
-    public static final class Battery extends EnergyStorage {
+    public static class Battery extends EnergyStorage {
         private Runnable changed = () -> {};
 
         public Battery(Spec spec) { super(spec.capacity(), spec.maxReceive(), 0); }

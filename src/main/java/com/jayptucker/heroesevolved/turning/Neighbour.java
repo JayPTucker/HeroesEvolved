@@ -388,8 +388,9 @@ public final class Neighbour {
                 boolean all = data.masts.size() >= Masts.NEEDED;
                 if (!all) options.add(Dialogue.option("Which mast is next?", this::next));
                 if (!all) topic(options, "How do I turn one round?", then -> {
-                    then.say("There's a coil at the foot of it, thick as your leg. Stand by that and use your power. Any power, it isn't fussy, it only wants a shove. The bigger the shove the sooner it's full.");
-                    then.say("Somebody with no power at all can turn it by hand, there's a crank worked into the foot. Your arm will hate you till Thursday.");
+                    then.say("It wants the electric first. They run on a trickle, listening. Shouting's another matter. There's a socket at the foot of it, a square thing, orange round the edge. Put a cable in that, or a generator, or a battery. Whatever you've got that hums.");
+                    then.say("And if you've nothing that hums, there's a crank worked into it. Crouch down and turn. All of you at once, if you've any sense. Your arm will hate you till Thursday.");
+                    then.say("Then it's you it wants. Stand by it and use your power. Any power, it isn't fussy, it only wants a shove. The bigger the shove the sooner it's full. I can't do that bit with a crank. I did try.");
                     then.say("And they'll come. A mast that hisses, nobody minds. A mast that stops listening, that they'll notice.");
                 });
                 if (all) options.add(Dialogue.option("What do we do at Noonday?", this::noonday));
