@@ -104,6 +104,8 @@ public final class Cutscenes {
             case FALL, VOLUME -> Landfall.rehearsal(c);
             case PLUNGE -> new PlungeRehearsal();
             case GREETING -> new GreetingRehearsal();
+            case CHAPTER_THREE -> WayBack.rehearsal(c);
+            case CHAPTER_FOUR -> new com.jayptucker.heroesevolved.wither.WitherTitle.Showing();
         };
     }
 

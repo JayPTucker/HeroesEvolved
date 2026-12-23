@@ -55,6 +55,8 @@ public final class FrozenCityGameTests {
             var time = ModAbilities.TIME_MANIPULATION_ID;
             p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(time).unlock(time));
         }
+        // (The chapter's title as they land has its own tests: cutscene/ChapterTitles, ChapterThreeGameTests.)
+        com.jayptucker.heroesevolved.cutscene.ChapterTitles.mark(p, com.jayptucker.heroesevolved.cutscene.ChapterTitles.Chapter.THREE);
         h.getLevel().addNewPlayer(p);
         try {
             Connection connection = p.connection.getConnection();

@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
@@ -28,19 +29,30 @@ import java.util.IdentityHashMap;
 import java.util.Set;
 
 /**
- * Plays the way back's films, one at a time: Sylar waking in the stopped second ({@link WakeFilm}) before his fight, and
- * after it the butterfly effect ({@link ButterflyFilm}) and then his theft ({@link TheftFilm}). Each is a {@link Reel}: how long it runs, its shots, its cuts to black and its sounds, timed on the
+ * Plays the first volume's films, one at a time. The way back's: Sylar waking in the stopped second ({@link WakeFilm})
+ * before his fight, and after it the butterfly effect ({@link ButterflyFilm}) and then his theft ({@link TheftFilm}). And
+ * its chapters' titles ({@link com.jayptucker.heroesevolved.client.effects.ChapterFilm}). Each is a {@link Reel}: how long it runs, its shots, its cuts to black and its sounds, timed on the
  * level's clock, as the server's beats are. While one plays you are held still and drawn where you stand, the game's
  * screen and hand are hidden, and only a line someone says shows over the letterbox. Hold Sneak for a second to skip it.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class MomentFilm {
     /** One film. Ticks count from its start. */
-    interface Reel {
+    public interface Reel {
         /** How long it runs, in ticks. */
         int end();
         /** The shot at {@code t}: where the camera is and what it looks at. */
         @Nullable Vec3[] camera(float t);
+        /** The same with its own look, for a lens that looks straight down (which no point to look at can say the turn of). */
+        default @Nullable TempestCamera.Shot shot(float t) {
+            Vec3[] cam = camera(t);
+            if (cam == null) return null;
+            Vec3 look = cam[1].subtract(cam[0]);
+            return new TempestCamera.Shot(cam[0], (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG),
+                    (float) (-Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG));
+        }
+        /** Whether the player is where it plays: it is gone when they leave. */
+        default boolean there() { return IntroScene.inMoment(); }
         /** How black the picture is at {@code t}, 0 to 1. */
         float black(float t);
         /** Plays whatever sounds at tick {@code at}, through {@link #play}. */
@@ -51,10 +63,14 @@ public final class MomentFilm {
 
     /** Hold Sneak this many ticks to skip it. */
     static final int SKIP_HOLD = 20;
+    /** A film that begins within this many ticks shows its first frame until it does. */
+    private static final int SOON = 40;
     private static @Nullable Reel reel;
     /** The level tick it began on, or -1 with none. */
     private static long startedAt = -1;
     private static boolean skipped;
+    /** It stands by, all black, until the server says when it begins ({@link #standBy}). */
+    private static boolean waits;
     private static int sneakHeld, lastSound = -1;
     private static @Nullable CameraType before;
     private static final Set<SoundInstance> OWN = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -62,29 +78,46 @@ public final class MomentFilm {
     private MomentFilm() {}
 
     /** The server's word: {@code film} began at level tick {@code now}. It takes over from any before it. */
-    static void start(Reel film, long now) {
+    public static void start(Reel film, long now) {
         reel = film;
         startedAt = now;
+        waits = false;
         skipped = false;
         sneakHeld = 0;
         lastSound = -1;
         HeroesEvolved.LOGGER.info("{} starts", film.getClass().getSimpleName());
     }
 
+    /** The server's word: {@code film} is about to begin. It is held on its first (black) frame, with the lens still your own. */
+    public static void standBy(Reel film) {
+        start(film, 0);
+        waits = true;
+    }
+
+    /** Whether {@code film} stands by on this screen. */
+    public static boolean waits(Reel film) { return waits && t(film, 0) >= 0; }
+
     /** Ticks into {@code film}, skipped or not, or -1 when it isn't the one running. */
     static float clock(Reel film, float partial) {
-        if (startedAt < 0 || reel != film || !IntroScene.inMoment()) return -1;
+        if (startedAt < 0 || reel != film || !film.there()) return -1;
+        if (waits) return 0;
         float t = IntroScene.now(Minecraft.getInstance().isPaused() ? 0 : partial) - startedAt;
+        // This level's clock may run a little behind the server's: a film a few ticks off is about to begin, not over. (It was
+        // dropped for good on its first tick, and the fight waited out a title nobody saw.)
+        if (t < 0 && t > -SOON) return 0;
         return t < 0 || t >= film.end() ? -1 : t;
     }
 
     /** Ticks into {@code film} while it is on this screen, or -1 (over, skipped, or another one plays). */
-    static float t(Reel film, float partial) { return skipped ? -1 : clock(film, partial); }
+    public static float t(Reel film, float partial) { return skipped ? -1 : clock(film, partial); }
 
     private static float t(float partial) { return reel == null ? -1 : t(reel, partial); }
 
     /** Whether a film of the moment is on this screen. */
     public static boolean playing() { return t(0) >= 0; }
+
+    /** The server's word: {@code film} is off, if it is the one on. */
+    public static void stop(Reel film) { if (reel == film) stop(); }
 
     /** Stops it here (skipped, or the world left). */
     static void stop() {
@@ -103,15 +136,13 @@ public final class MomentFilm {
         before = null;
     }
 
-    /** The lens for this frame: the shot's own place and look; null with no film. */
+    /**
+     * The lens for this frame: the shot's own place and look; null with no film. Never while the world still loads: the game
+     * takes its loading screen away once the ground under you has been drawn, and it is only drawn if your own lens sees it.
+     */
     public static @Nullable TempestCamera.Shot shot(float partial) {
         float t = t(partial);
-        if (t < 0) return null;
-        Vec3[] cam = reel.camera(t);
-        if (cam == null) return null;
-        Vec3 look = cam[1].subtract(cam[0]);
-        return new TempestCamera.Shot(cam[0], (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG),
-                (float) (-Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG));
+        return t < 0 || waits || Minecraft.getInstance().screen instanceof ReceivingLevelScreen ? null : reel.shot(t);
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -128,6 +159,7 @@ public final class MomentFilm {
         if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         mc.getToasts().clear();
         if (mc.options.keyShift.isDown()) { if (++sneakHeld >= SKIP_HOLD) { Reel film = reel; stop(); film.skipped(); return; } } else sneakHeld = 0;
+        if (waits) return;
         for (int at = lastSound + 1; at <= (int) t; at++) reel.sound(at);
         lastSound = Math.max(lastSound, (int) t);
     }
@@ -135,7 +167,7 @@ public final class MomentFilm {
     @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { stop(); startedAt = -1; reel = null; }
 
     /** A film's own sound, at the listener wherever they stand (the stage is often too far for the server's). */
-    static void play(SoundEvent sound, float volume, float pitch) {
+    public static void play(SoundEvent sound, float volume, float pitch) {
         SoundInstance s = SimpleSoundInstance.forUI(sound, pitch, volume);
         OWN.add(s);
         Minecraft.getInstance().getSoundManager().play(s);

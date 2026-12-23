@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.story.actor.ActorMotion;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
+import com.jayptucker.heroesevolved.wither.WitherGeometry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.PlayerModel;
@@ -19,6 +20,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
@@ -256,6 +258,15 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
     }
 
     /** Someone half gone hardly darkens the ground. */
+    /** Claire in the Wither's vault has her cage's light, so she can be seen in it (a shader pack left her a black shape between lit bars). */
+    private static boolean caged(StoryActorEntity actor) { return actor.role() == Role.CLAIRE && actor.level().dimension() == WitherGeometry.DIMENSION; }
+    @Override protected int getBlockLightLevel(StoryActorEntity actor, BlockPos at) {
+        return caged(actor) ? Math.max(WitherGeometry.CLAIRE_LIGHT, super.getBlockLightLevel(actor, at)) : super.getBlockLightLevel(actor, at);
+    }
+    @Override protected int getSkyLightLevel(StoryActorEntity actor, BlockPos at) {
+        return caged(actor) ? Math.max(WitherGeometry.CLAIRE_LIGHT, super.getSkyLightLevel(actor, at)) : super.getSkyLightLevel(actor, at);
+    }
+
     @Override protected float getShadowRadius(StoryActorEntity actor) {
         return super.getShadowRadius(actor) * (ButterflyFilm.later(actor) ? ButterflyFilm.presence(0) : 1);
     }

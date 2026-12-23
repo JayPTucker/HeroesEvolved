@@ -54,6 +54,21 @@ shown, and is marked *settled*.
   all of it go, and it strikes the sun all at once. A real flare's first stage is an electromagnetic storm: radios die into static, power and machines
   fail, satellites go dark, and auroras light the sky far from the poles. That comes first, then the heat.
 
+### The chapter's title as you land (December 22, 2026; built)
+
+The user, December 22, 2026: *"Give the Sylar wayback fight the title card: Volume One, Chapter Three, 103 Years Ago..."*
+
+The first time you land in the stopped second, before anything in it moves: from straight above the street behind you, over
+**VOLUME ONE** lying on the road, down between the trees behind you and on past your shoulders. The held blast stands
+across the far end of the street, and **CHAPTER THREE**, *103 Years Ago...*, hangs in the air before it. One move of
+about twenty seconds that never stops. It begins once everyone's game has loaded the past. **The moment waits for it:** Peter hasn't
+walked in, the stab hasn't come, and nobody loses any time to act. Nothing can hurt anyone watching. Hold Sneak to skip it;
+the moment goes on once everyone has seen it or skipped it. It is shown once to each player, so another try, or a later trip,
+goes straight in.
+
+Built as `time/wayback/ChapterThreeGeometry` (its places and times) on the shared `cutscene/ChapterTitles`. The user's part is
+the wording; the length, the move and "once for each player" are choices made here.
+
 ### Sylar wakes (decided December 21, 2026; built)
 
 The user, December 21, 2026: *"We need a cutscene for the wayback scene for Sylar activating his space-time powers to

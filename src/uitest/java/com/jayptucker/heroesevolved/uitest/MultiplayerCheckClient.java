@@ -176,6 +176,7 @@ public final class MultiplayerCheckClient {
                     if (asylumAt < 0 && only.equals("lives")) PreviewQuiet.report("MULTIPLAYER_CHECK asylum FAIL this client never stood in the Asylum with Hiro");
                     if (only.equals("dragon")) dragonVerdict();
                     if (only.equals("story")) storyVerdict();
+                    if (only.equals("titles")) titleVerdict();
                     if (only.equals("hole")) holeVerdict();
                     if (only.equals("builds")) for (int i = 0; i < 3; i++) PreviewQuiet.check("MULTIPLAYER_CHECK builds", buildsSeen[i],
                             new String[]{"the marked box", "both builds adrift", "one coming down"}[i] + " reached this client");
@@ -189,6 +190,7 @@ public final class MultiplayerCheckClient {
                 } else {
                     if (System.getProperty("heroes.check.only", "").equals("dragon")) dragonVerdict();
                     if (System.getProperty("heroes.check.only", "").equals("story")) storyVerdict();
+                    if (System.getProperty("heroes.check.only", "").equals("titles")) titleVerdict();
                     if (System.getProperty("heroes.check.only", "").equals("hole")) holeVerdict();
                     end("MULTIPLAYER_CHECK FAIL the server reported problems (" + why + "); see its multiplayer-check-server.txt");
                 }
@@ -320,6 +322,7 @@ public final class MultiplayerCheckClient {
         if ("builds".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) builds(mc);
         if ("dragon".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) dragon(mc);
         if ("story".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) story(mc);
+        if ("titles".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) titles(mc);
         if ("hole".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) hole(mc);
         // Sylar's "too fast" (-PcheckOnly=drain): the server clicks through his talk itself; photograph the held view with
         // his box up, then the drain once it has gone.
@@ -897,5 +900,21 @@ public final class MultiplayerCheckClient {
             System.out.println("MULTIPLAYER_CHECK could not photograph " + capture + ": " + e);
         }
         capture = null;
+    }
+
+    /** The titles step (-PcheckOnly=titles): how far into the title this client drew, and whether a loading screen lay over it. */
+    private static float titleSeen = -1;
+    private static boolean titleCovered;
+
+    private static void titles(net.minecraft.client.Minecraft mc) {
+        float t = com.jayptucker.heroesevolved.client.effects.ChapterFilm.t(0);
+        if (t > 1 && mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) titleCovered = true;
+        if (titleSeen < 60 && t >= 60) capture = "multiplayer-title-volume.png";
+        if (titleSeen < 330 && t >= 330) capture = "multiplayer-title-chapter.png";
+        titleSeen = Math.max(titleSeen, t);
+    }
+
+    private static void titleVerdict() {
+        PreviewQuiet.check("MULTIPLAYER_CHECK titles", titleSeen > 380 && !titleCovered, "the whole title played on this client, with nothing over it (" + titleSeen + " ticks, covered: " + titleCovered + ")");
     }
 }

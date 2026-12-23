@@ -208,6 +208,12 @@ public final class ModDataAttachments {
                     .serialize(com.jayptucker.heroesevolved.time.intro.TimeIntroVisit.CODEC)
                     .copyOnDeath().build());
 
+    /** The first volume's chapter titles they have been shown ({@code cutscene/ChapterTitles}): each plays once for each player. */
+    public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.intro.PowerIntroHistory>> CHAPTERS_SEEN =
+            ATTACHMENTS.register("chapters_seen", () -> AttachmentType
+                    .builder(com.jayptucker.heroesevolved.intro.PowerIntroHistory::empty)
+                    .serialize(com.jayptucker.heroesevolved.intro.PowerIntroHistory.CODEC).copyOnDeath().build());
+
     /** Where someone the console is showing a cutscene goes back to ({@code cutscene/Cutscenes}); saved before they go. */
     public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.time.intro.TimeIntroVisit>>
             CUTSCENE_VISIT = ATTACHMENTS.register("cutscene_visit", () -> AttachmentType

@@ -205,3 +205,7 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   that, the slowed shots showed every effect but a body standing straight, its kick already over: it looked like a
   shader bug and was not. A new timer on real time needs the same.
 - `-PshadersOff` keeps Iris and Sodium with the pack off.
+- **A pack lights people by block light alone.** The Ossuary's vault has none, so Claire was a black shape in her cage
+  while its bars (block displays with their own `brightness`) were lit. Someone who must be seen in a dark room gets
+  their own light in their renderer (`getBlockLightLevel`, `getSkyLightLevel`: `StoryActorRenderer.caged`), the same as
+  whatever stands round them.

@@ -260,6 +260,8 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
         setPos(WitherGeometry.arrivalPath(0));
         setYRot(180); setYHeadRot(180); yBodyRot = 180;
     }
+    /** Whether nothing of its arrival has been seen yet: it can still wait. */
+    boolean unarrived() { return arrival == WitherGeometry.ARRIVAL_TICKS; }
     /** Claire is hung over the dais now if she is caged (WitherArena.enter, before the first fighter sets its health). */
     void claireIfDue() { if (claire == null && ClaireCage.due(this)) claire = ClaireCage.join(this); }
     /** Tests and staged previews start on the dais at once. */
@@ -387,6 +389,8 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
         if (claire != null) claire.tick(this);
         if (arrival > 0) {
             int t = WitherGeometry.ARRIVAL_TICKS - arrival;
+            // Its chapter's title brings it in, and it speaks once that is over.
+            if (WitherTitle.holds(this, t)) { entityData.set(AGE, t); bar.setProgress(1); return; }
             entityData.set(AGE, t);
             WitherMoves.arrivalTick(this, t);
             if (t == WitherGeometry.ARRIVAL_SHUT) entityData.set(GATE_YAW, 999F);

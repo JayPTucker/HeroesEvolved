@@ -44,6 +44,28 @@ Its death frees her: once everyone is back on their feet, anyone far off is draw
 talks, then comes home with you. Everything about her, her call and her home:
 [claire.md](claire.md).
 
+### The title over her fight
+
+The first time you go in after Claire, the fight opens with its chapter's title: **VOLUME ONE**, then **CHAPTER FOUR**,
+*Fight or Flight*, in the same lettering as the new world's opening. It is one slow move of about twenty-two seconds that never
+stops:
+
+1. From straight above, over the Ossuary's bare floor, and over **VOLUME ONE** lying on it.
+2. The picture comes down behind you and whoever came in with you, and tips up to the vault: **Claire, shut in her cage,
+   hanging from her chain.**
+3. It goes back down past your shoulders to the dais. The Wither tears its way in under her and lands, and **CHAPTER FOUR**
+   hangs in the air between you and it, with her cage still over it.
+
+Then the Wither speaks, and the fight begins as it always has.
+
+- **Only a fight with Claire in it has the title.** Any other Wither drops onto the dais as you come in.
+- **Once for each player, not on every try.** A second attempt goes straight to the fight.
+- **Nothing can hurt you while it plays,** and the Wither doesn't come until the picture turns to it. If friends are by
+  the breach when you go in, it waits up to five seconds for them. A friend who comes in late sees the rest of it beside you;
+  one who comes in after it has reached Claire goes straight into the room.
+- **Hold Sneak** to skip it. The Wither comes once everyone has seen it or skipped it. If you leave the game partway
+  through, you see it the next time.
+
 ## The Ossuary
 
 A round blackstone floor **59 blocks across**, walled by a charnel ring ten blocks high: basalt pilasters, and between

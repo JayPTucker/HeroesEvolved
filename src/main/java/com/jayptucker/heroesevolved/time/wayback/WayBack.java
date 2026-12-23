@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.time.wayback;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.cutscene.ChapterTitles;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
@@ -461,7 +462,6 @@ public final class WayBack {
             member.playNotifySound(ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .9F, .8F);
             member.playNotifySound(ModSounds.TIME_SLOW_STOP.get(), SoundSource.PLAYERS, .7F, .5F);
             ScreenTintPayload.send(member, 0x887E58B8, 24, ScreenTintPayload.Style.FLASH);
-            member.sendSystemMessage(Component.translatable("wayback.heroesevolved.arrived").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
             current.travellers.add(id);
             index++;
         }
@@ -469,7 +469,16 @@ public final class WayBack {
         current.arrivedAt = current.ticks;
         WayBackPast.begin(city, owner, placed);
         WayBackData.get(server).went();
-        owner.sendSystemMessage(Component.translatable("wayback.heroesevolved.how_home").withStyle(ChatFormatting.GRAY));
+        // The chapter's title, for whoever hasn't seen it: the moment waits for it (WayBackPast.tick). What is said to them as they
+        // land is said once they can read it.
+        List<ServerPlayer> shown = placed.stream().filter(p -> ChapterTitles.due(p, ChapterTitles.Chapter.THREE)).toList();
+        for (ServerPlayer p : placed) if (!shown.contains(p)) landed(p, owner);
+        ChapterTitles.begin(ChapterTitles.Chapter.THREE, city, shown, placed.size(), false, p -> landed(p, owner));
+    }
+
+    private static void landed(ServerPlayer p, ServerPlayer owner) {
+        p.sendSystemMessage(Component.translatable("wayback.heroesevolved.arrived").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+        if (p.getUUID().equals(owner.getUUID())) p.sendSystemMessage(Component.translatable("wayback.heroesevolved.how_home").withStyle(ChatFormatting.GRAY));
     }
 
     /**
@@ -532,7 +541,8 @@ public final class WayBack {
                 WayBackPast.show(p.serverLevel(), p, scene);
             }
 
-            @Override public boolean tick(ServerPlayer p, int t) { return trip != mine || !WayBackWake.running() && !WayBackButterfly.running() && !WayBackTheft.running(); }
+            @Override public boolean tick(ServerPlayer p, int t) { return trip != mine || !WayBackWake.running() && !WayBackButterfly.running() && !WayBackTheft.running()
+                    && !ChapterTitles.running(ChapterTitles.Chapter.THREE); }
 
             @Override public void end(ServerPlayer p) {
                 if (trip == null || trip != mine) return;
@@ -569,6 +579,8 @@ public final class WayBack {
             return false;
         });
         WayBackPast.tick(city, owner, travellers(server));
+        // (The title isn't time in the past.)
+        if (ChapterTitles.running(ChapterTitles.Chapter.THREE)) current.arrivedAt++;
         if (current.ticks - current.arrivedAt >= TRIP_CAP) home(server, false);
     }
 

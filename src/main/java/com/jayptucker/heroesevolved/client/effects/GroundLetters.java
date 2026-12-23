@@ -34,6 +34,8 @@ public final class GroundLetters {
     private final Vec3 middle, eye;
     private final float yaw;
     private final boolean even;
+    /** Drawn this much nearer the lens than it lies ({@link #CLEAR}). */
+    private final double clear;
     private long laid;
     /** The lettering on the land: x, y, z from {@link #middle}, u, v for each corner, four a face. */
     private float[] mesh = new float[0];
@@ -51,11 +53,35 @@ public final class GroundLetters {
         this.middle = middle;
         this.yaw = yaw;
         this.eye = eye;
+        clear = CLEAR;
         lay(level);
     }
 
+    /**
+     * Lettering on a bare floor: one flat sheet at {@code middle}'s own height, {@code size} times as big. It asks nothing of the
+     * land under it (indoors its highest block is the roof), and lies under whoever stands on it.
+     */
+    public static GroundLetters flat(ResourceLocation picture, Vec3 middle, float yaw, double size) { return new GroundLetters(picture, middle, yaw, size); }
+
+    private GroundLetters(ResourceLocation picture, Vec3 middle, float yaw, double size) {
+        this.picture = picture;
+        this.middle = middle;
+        this.yaw = yaw;
+        eye = middle.add(0, VolumeGeometry.UP * size, 0);
+        even = true;
+        clear = .12;
+        laid = Long.MAX_VALUE;
+        Vec3 up = VolumeGeometry.forward(yaw).scale(VolumeGeometry.HEIGHT * size), right = VolumeGeometry.forward(yaw + 90).scale(VolumeGeometry.WIDTH * size);
+        mesh = new float[20];
+        int n = 0;
+        for (int[] c : new int[][]{{0, 0}, {0, 1}, {1, 1}, {1, 0}}) {
+            Vec3 p = right.scale(c[0] - .5).add(up.scale(.5 - c[1]));
+            mesh[n++] = (float) p.x; mesh[n++] = (float) OVER; mesh[n++] = (float) p.z; mesh[n++] = c[0]; mesh[n++] = c[1];
+        }
+    }
+
     /** The land under it, looked at again now and then: what lies there changes. */
-    public void tick(ClientLevel level) { if (level.getGameTime() - laid >= AGAIN) lay(level); }
+    public void tick(ClientLevel level) { if (laid != Long.MAX_VALUE && level.getGameTime() - laid >= AGAIN) lay(level); }
 
     /** How high the top of what the lens sees at a column is: a block, a tree's leaves, water, or the snow on it. */
     public static double top(ClientLevel level, int x, int z) {
@@ -211,7 +237,7 @@ public final class GroundLetters {
         if (mesh.length == 0) return;
         Vec3 from = middle.subtract(event.getCamera().getPosition());
         // Drawn smaller and as much nearer: the same picture, over what stands on the land.
-        float near = (float) (1 - CLEAR / Math.max(CLEAR * 2, eye.y - middle.y));
+        float near = (float) (1 - clear / Math.max(clear * 2, eye.y - middle.y));
         var particles = event.getLevelRenderer().getParticlesTarget();
         if (particles != null) particles.bindWrite(false);
         RenderSystem.enableDepthTest();

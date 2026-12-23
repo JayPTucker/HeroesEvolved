@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.time.wayback;
 
+import com.jayptucker.heroesevolved.cutscene.ChapterTitles;
+import com.jayptucker.heroesevolved.cutscene.ChapterTitles.Chapter;
 import com.jayptucker.heroesevolved.network.BreachViewPayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
@@ -159,6 +161,7 @@ public final class WayBackPast {
     static void end(ServerLevel city) {
         Moment current = moment;
         moment = null;
+        ChapterTitles.end(Chapter.THREE);
         WayBackWake.end();
         com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.end(city);
         WayBackButterfly.end();
@@ -241,6 +244,11 @@ public final class WayBackPast {
         Moment current = moment;
         if (current == null) return;
         current.show = true;
+        // The moment as they land in it: the chapter's title, before anything in it moves.
+        if (scene == com.jayptucker.heroesevolved.cutscene.Cutscene.CHAPTER_THREE) {
+            ChapterTitles.begin(Chapter.THREE, city, List.of(who), 1, true, p -> {});
+            return;
+        }
         if (scene == com.jayptucker.heroesevolved.cutscene.Cutscene.WAKE) {
             PacketDistributor.sendToPlayer(who, new TimeIntroPayload(TimeIntroPayload.PAST_STAB));
             WayBackWake.show(city);
@@ -258,6 +266,8 @@ public final class WayBackPast {
     static void tick(ServerLevel city, ServerPlayer owner, List<ServerPlayer> travellers) {
         Moment current = moment;
         if (current == null) return;
+        // The chapter's title, as they land: nothing in the moment happens until everyone watching has seen it.
+        boolean title = ChapterTitles.tick(Chapter.THREE);
         if (current.show) {
             WayBackWake.tick(city, travellers);
             WayBackButterfly.tick(city, travellers);
@@ -265,7 +275,7 @@ public final class WayBackPast {
             views(city, current, travellers);
             return;
         }
-        int m = current.m++;
+        int m = title ? -1 : current.m++;
         if (m == WayBackMoment.APPEAR) appear(city, current, travellers);
         if (WayBackMoment.visiting(m)) walk(current, m);
         if (m == WayBackMoment.REACH) reach(current, travellers);
@@ -302,6 +312,10 @@ public final class WayBackPast {
     static String next(ServerLevel city, ServerPlayer owner, List<ServerPlayer> travellers) {
         Moment current = moment;
         if (current == null) return "No moment is running.";
+        if (ChapterTitles.running(Chapter.THREE)) {
+            ChapterTitles.cut(Chapter.THREE);
+            return "Skipped the chapter's title: the moment runs.";
+        }
         int to = WayBackMoment.next(current.m);
         if (to < 0 && WayBackWake.running()) {
             WayBackWake.finish();
@@ -320,7 +334,8 @@ public final class WayBackPast {
         if (current == null) return "";
         String hold = WayBackHold.status(), wake = WayBackWake.status(), fight = com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.status(),
                 butterfly = WayBackButterfly.status(), theft = WayBackTheft.status(), peter = WayBackPeter.status();
-        return WayBackMoment.beat(current.m) + " (" + current.m / 20 + " s in)" + (hold.isEmpty() ? "" : "; " + hold) + (wake.isEmpty() ? "" : "; " + wake)
+        String title = ChapterTitles.status(Chapter.THREE);
+        return (title.isEmpty() ? "" : title + "; ") + WayBackMoment.beat(current.m) + " (" + current.m / 20 + " s in)" + (hold.isEmpty() ? "" : "; " + hold) + (wake.isEmpty() ? "" : "; " + wake)
                 + (fight.isEmpty() ? "" : "; " + fight) + (butterfly.isEmpty() ? "" : "; " + butterfly) + (theft.isEmpty() ? "" : "; " + theft) + (peter.isEmpty() ? "" : "; " + peter);
     }
 

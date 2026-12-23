@@ -83,7 +83,7 @@ public final class WitherArena {
                 + closeIn / 20 + " s.";
         if (boss == null) return ready ? "Breach ready. Anyone may enter; the fight scales to who does." : "The Wither is forming and being dragged into its breach.";
         long marked = boss.fighters().stream().filter(p -> p.hasEffect(com.jayptucker.heroesevolved.registry.ModItems.HUNGERING)).count();
-        return "Phase " + boss.phase() + "; " + Math.round(boss.getHealth()) + " / " + Math.round(boss.getMaxHealth()) + " health; " + boss.fighters().size() + " fighter(s). "
+        return WitherTitle.status() + "Phase " + boss.phase() + "; " + Math.round(boss.getHealth()) + " / " + Math.round(boss.getMaxHealth()) + " health; " + boss.fighters().size() + " fighter(s). "
                 + String.format(java.util.Locale.ROOT, "Scaled for a party worth %.2f (health x%.2f, its blows x%.2f, warnings x%.2f). ",
                         boss.partyWeight(), WitherGeometry.healthScale(boss.partyWeight()), boss.blowScale(), WitherGeometry.windupScale(boss.fightersAverage()))
                 + (boss.ward ? "Star Ward up: " + boss.wardHearts() + " / 3 hearts feed it (gate at " + Math.round(WitherGeometry.WARD_GATE * 100) + "%). "
@@ -203,12 +203,8 @@ public final class WitherArena {
         if (!eligible(p)) return false;
         ServerLevel cage = server.getLevel(WitherGeometry.DIMENSION);
         if (cage == null) return false;
-        if (!built) {
-            holdCage(cage, true);
-            markers = Blueprint.load("wither_cage").place(cage, WitherGeometry.ORIGIN, Rotation.NONE);
-            Ossuary.reset();
-            built = true;
-        }
+        WitherTitle.makeWay();
+        build(cage);
         data.home(p.getUUID(), new WitherData.Home(p.level().dimension(), p.position(), p.getYRot(), p.getXRot()));
         MEMBERS.put(p.getUUID(), p);
         move(p, cage, WitherGeometry.entrance(), 0, -8);
@@ -221,12 +217,36 @@ public final class WitherArena {
             cage.addFreshEntity(boss);
         }
         boss.join(p);
-        if (boss.claire != null) ClaireCage.entered(p);
+        boolean lives = boss.claire != null && ClaireCage.entered(p);
         emptyTicks = 0;
-        p.sendSystemMessage(Component.translatable(com.jayptucker.heroesevolved.combat.BossLocks.gifted(p) ? "wither.heroesevolved.enter"
-                : "wither.heroesevolved.enter_ungifted").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        // (The chapter's title hides the chat: what is said to them as they come in is said after it.)
+        if (!WitherTitle.entered(p, boss, lives)) greet(p, lives);
         return true;
     }
+    /** What {@code p} is told as they come in. {@code lives}: their lives in it are whole again, for Claire. */
+    static void greet(ServerPlayer p, boolean lives) {
+        if (lives) p.sendSystemMessage(Component.translatable("wither.heroesevolved.claire.lives").withStyle(ChatFormatting.GOLD));
+        p.sendSystemMessage(Component.translatable(com.jayptucker.heroesevolved.combat.BossLocks.gifted(p) ? "wither.heroesevolved.enter"
+                : "wither.heroesevolved.enter_ungifted").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+    }
+    /** The room is put up, if it isn't, and kept loaded. */
+    static void build(ServerLevel cage) {
+        if (built) return;
+        holdCage(cage, true);
+        markers = Blueprint.load("wither_cage").place(cage, WitherGeometry.ORIGIN, Rotation.NONE);
+        Ossuary.reset();
+        built = true;
+    }
+    /** It is let go again (the next fight puts it up anew). */
+    static void unbuild(ServerLevel cage) {
+        if (cage != null) { ClaireCage.clearLeftovers(cage); holdCage(cage, false); }
+        built = false; markers = Map.of();
+        Ossuary.reset();
+    }
+    /** Whether the room is up: a fight is on in it, or the console shows its title there. */
+    static boolean standing() { return built; }
+    /** Everyone of the fight who is in the room now. */
+    static List<ServerPlayer> here() { return MEMBERS.values().stream().filter(p -> p.isAlive() && inside(p)).toList(); }
     /**
      * A rewind has put {@code p} back in the cage (FixedInTime.landed). Dying here made a new player object, and the fight
      * still held the old one: with nobody it knew of left, it reset twenty seconds later and took the Wither with it
@@ -256,7 +276,7 @@ public final class WitherArena {
         }
         else { for (long key : CAGE_HELD) { ChunkPos at = new ChunkPos(key); level.setChunkForced(at.x, at.z, false); } CAGE_HELD.clear(); }
     }
-    private static void move(ServerPlayer p, ServerLevel level, Vec3 at, float yaw, float pitch) {
+    static void move(ServerPlayer p, ServerLevel level, Vec3 at, float yaw, float pitch) {
         MOVING.add(p.getUUID());
         try { p.teleportTo(level, at.x, at.y, at.z, yaw, pitch); p.absMoveTo(at.x, at.y, at.z, yaw, pitch); }
         finally { MOVING.remove(p.getUUID()); }
@@ -451,6 +471,7 @@ public final class WitherArena {
         ServerLevel cage = server.getLevel(WitherGeometry.DIMENSION);
         if (!built || cage == null) return;
         if (cage.getGameTime() % 10 == 0) SetPiecePayload.send(cage, Piece.WITHER_BREACH, WitherGeometry.exit(), WitherGeometry.exit().add(0, 0, 1), 1, null);
+        WitherTitle.tick(cage, world, gate);
         holdDown();
         Ossuary.tick(cage, clock);
         if (exitAt != null && !exitOpen && exitOpensAt >= 0 && clock >= exitOpensAt) openExit(cage);
@@ -486,15 +507,14 @@ public final class WitherArena {
         PENDING_PRIZES.clear();
     }
     private static void resetAttempt(MinecraftServer server) {
+        WitherTitle.clear();
         for (ServerPlayer p : List.copyOf(MEMBERS.values())) if (p.isAlive() && inside(p)) sendHome(p);
         collect(server);
         if (boss != null) boss.discard();
         boss = null;
         ClaireCage.clear();
-        ServerLevel cage = server.getLevel(WitherGeometry.DIMENSION);
-        if (cage != null) { ClaireCage.clearLeftovers(cage); holdCage(cage, false); }
-        built = false; emptyTicks = 0; MEMBERS.clear(); markers = Map.of();
-        Ossuary.reset();
+        unbuild(server.getLevel(WitherGeometry.DIMENSION));
+        emptyTicks = 0; MEMBERS.clear();
         exitAt = null; exitOpensAt = -1; exitOpen = false;
         for (UUID id : List.copyOf(DOWN.keySet())) DOWN.remove(id);
     }

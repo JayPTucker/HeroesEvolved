@@ -678,6 +678,8 @@ public final class WitherGeometry {
      * slams), its bars on this radius and this tall, on a chain from the vault's crown ({@link #CROWN} above the floor).
      */
     public static final double CLAIRE_CAGE_FLOOR = 26, CLAIRE_CAGE_RADIUS = 1.15, CLAIRE_CAGE_HEIGHT = 3.1, CROWN = 49;
+    /** The light she and her cage are drawn in (0 to 15): the vault gives none, and a shader pack draws whoever has none black. */
+    public static final int CLAIRE_LIGHT = 11;
     /** The bottom-centre of her cage, where she stands. */
     public static Vec3 claireCage() { return floor().add(0, CLAIRE_CAGE_FLOOR, 0); }
     /** Where her thread leaves her: her chest. */

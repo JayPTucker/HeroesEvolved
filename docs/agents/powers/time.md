@@ -904,6 +904,15 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   drop. So the drop (`TIME_KNEEL`) and the slip are one-shots that end on the kneel, and `TIME_KNELT` (in
   `Gestures.HELD`) is the kneel itself, sent by `WayBackHold.keepKneeling` once either has played to where they match
   (`KNELT`, `SLIP_DONE`) and every ten ticks after.
+- **What waits for a film stops the moment's own clock, never the people in it.** The chapter's title as they land
+  (`ChapterTitles.tick(THREE)` in `WayBackPast.tick`) keeps `current.m` where it is, so Peter's walk, the stab and the
+  owner's chance to catch it all come later by exactly what was shown; `WayBack.arrivedAt` moves with it, so the
+  arrival's grace isn't spent watching. The lines said on landing are said after it (`WayBack.landed`).
+- **A film right after a change of world stands by until each client has loaded.** The game keeps "Loading terrain..." up
+  until the section under the player is compiled, and only what the lens sees is compiled: a lens gone off down the street
+  left that screen over the whole title. `MomentFilm.standBy` holds the film on its first black frame with the player's own
+  view, `ChapterFilm` says when the screen is gone, and the clock starts then (`ChapterTitles.ready`). The console's showing
+  hid this, because it lets the place load first: check a film by a real trip (`chapter-title-preview`).
 - **Sylar's second fight (step 5) is a fight class beside the moment, not a mode of his hall** (`story/sylar/
   FrozenCityFight`, `FrozenCityMoves`, `FrozenCityGeometry`). `WayBackPast` begins it at `STABBED` (after the hold
   starts; since December 21, 2026 through `WayBackWake`, his film: [story-and-scenes.md](../story-and-scenes.md), "Sylar wakes"), ticks it after `WayBackHold.tick`, and ends it before the hold ends. Sylar is the same entity in a
