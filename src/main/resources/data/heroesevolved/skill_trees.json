@@ -6352,7 +6352,7 @@
         {
           "id": "aurora_field_lens",
           "name": "Field Lens",
-          "description": "Hold a ring of ribbons in the air ahead of you for 15 seconds. Shots and light that pass through it bend toward where you aim.",
+          "description": "Hold a ring of ribbons in the air ahead of you for 15 seconds. Shots that pass through it bend toward where you aim.",
           "icon": "minecraft:spyglass",
           "level": 4,
           "cost": 2,

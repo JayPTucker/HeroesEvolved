@@ -36,8 +36,7 @@ import static com.jayptucker.heroesevolved.sunborn.SunbornService.*;
 
 /**
  * Burning Glass: a beam gathered through a lens in front of the hand. A press is a short cut; held, it stays, widens and
- * heats what it lies on, and goes wherever a prism or an Aurora's field sends it. It heats and cuts; it never lights a
- * fire.
+ * heats what it lies on, and goes wherever a prism sends it. It heats and cuts; it never lights a fire.
  */
 public final class BurningGlass {
     /** Stamina and Daylight a second while it is held. */

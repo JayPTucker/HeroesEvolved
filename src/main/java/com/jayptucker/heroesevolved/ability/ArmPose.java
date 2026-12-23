@@ -503,5 +503,9 @@ public enum ArmPose {
     ENT_HEART, ENT_WAIT, ENT_ONE_FINGER, ENT_OPEN_HAND, ENT_FIST, ENT_EVERYTHING, ENT_NOTHING, ENT_GOOD, ENT_GIVE, ENT_GREY, ENT_KNEES, ENT_STATUE,
     ENT_CLIMB, ENT_AWAKEN,
     /** Entropy: the crooked blade's forehand, while Scrap is on. */
-    ENT_CUT
+    ENT_CUT,
+    /** True Blue (combo/TrueBlueMotion, client/TrueBluePoses), Aurora and Sunborn together: a hand held out to the other
+     *  (held); their inside hands clasped from the first step in until it is spent (held), with the main hand or the off
+     *  one; and thrown apart after. */
+    BLUE_OFFER, BLUE_CLASP, BLUE_CLASP_OFF, BLUE_PART, BLUE_PART_OFF
 }

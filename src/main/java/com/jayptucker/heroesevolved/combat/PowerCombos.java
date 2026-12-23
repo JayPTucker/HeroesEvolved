@@ -65,7 +65,7 @@ import java.util.UUID;
  * other presses it too the two play a shared move that neither power could make alone: Thousand Thunders (Space-Time
  * and Electrokinesis), Ice Storm (Cryokinesis and Electrokinesis), Snowslide (Vibe and Cryokinesis) and the rest in
  * {@link #COMBOS}. Not every pair has one, and a pair has one at most. A combo hits hard and leaves both players a minute
- * to wait.
+ * to wait. Aurora and Sunborn have the one with no foe in it, which is its own class ({@code combo/TrueBlue}).
  *
  * <p>This class is the engine, as {@link FightingStyles} is for fighting styles: who can combo with whom, which foes
  * glow, the window and the second press, paying, holding the foe still, halving what the two take while it plays, the
@@ -314,7 +314,7 @@ public final class PowerCombos {
      * asks only the second).
      */
     public static boolean ready(ServerPlayer player) {
-        return player.isAlive() && !player.isSpectator() && enabled(player) && !RUNS.containsKey(player.getUUID())
+        return player.isAlive() && !player.isSpectator() && enabled(player) && !running(player)
                 && PowerRules.canAct(player) && !player.isPassenger() && !player.isFallFlying()
                 && !Ultimates.running(player) && !com.jayptucker.heroesevolved.vibe.VibeVisions.watching(player)
                 && now(player) >= readyAt(player);
@@ -444,7 +444,10 @@ public final class PowerCombos {
         return null;
     }
 
-    public static boolean running(ServerPlayer player) { return RUNS.containsKey(player.getUUID()); }
+    /** Whether a combo has this player now, True Blue included. */
+    public static boolean running(ServerPlayer player) {
+        return RUNS.containsKey(player.getUUID()) || com.jayptucker.heroesevolved.combo.TrueBlue.running(player);
+    }
 
     public static Run run(ServerPlayer player) { return RUNS.get(player.getUUID()); }
 
@@ -1028,6 +1031,7 @@ public final class PowerCombos {
         int total = 0;
         Run running = RUNS.get(player.getUUID());
         for (Combo c : COMBOS) total = Math.max(total, cooldown(c));
+        if (left > total) total = Math.max((int) left, com.jayptucker.heroesevolved.combo.TrueBlue.cooldown());
         ComboStatePayload state = new ComboStatePayload(able, enabled(player),
                 player.getServer() != null && player.getServer().isPvpAllowed(), (int) left, total, ids, combos);
         ComboStatePayload sent = SENT.get(player.getUUID());
@@ -1045,6 +1049,12 @@ public final class PowerCombos {
 
     /** When this player's combo cooldown ends (game time), for tests and the HUD. */
     public static long readyAt(ServerPlayer player) { return READY_AT.getOrDefault(player.getUUID(), -1000L); }
+
+    /** Makes this player wait {@code ticks} from now before any combo (True Blue's own wait is on the same ring). */
+    public static void rest(ServerPlayer player, int ticks) {
+        READY_AT.put(player.getUUID(), now(player) + ticks);
+        sync(player, true);
+    }
 
     /** Forgets this player's cooldown (tests, the admin console). */
     public static void resetCooldown(ServerPlayer player) {

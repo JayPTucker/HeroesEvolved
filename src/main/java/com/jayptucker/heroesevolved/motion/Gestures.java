@@ -41,7 +41,7 @@ public final class Gestures {
             ArmPose.AURORA_SWING, ArmPose.AURORA_SLIDE, ArmPose.AURORA_AWAKEN, ArmPose.SUN_AIM,
             ArmPose.SUN_GATHER, ArmPose.SUN_BLAST_HOLD, ArmPose.SUN_BEAM, ArmPose.SUN_FLASH_HOLD,
             ArmPose.SUN_STEER, ArmPose.SUN_PRISM_HOLD, ArmPose.SUN_SHIELD, ArmPose.SUN_HOVER, ArmPose.SUN_DRINK,
-            ArmPose.SUN_ARRAY, ArmPose.SUN_AWAKEN, ArmPose.WW_SHEATHE_HANG, ArmPose.WW_EXILE_HOLD, ArmPose.WW_DRAW_OUT,
+            ArmPose.BLUE_OFFER, ArmPose.BLUE_CLASP, ArmPose.BLUE_CLASP_OFF, ArmPose.SUN_ARRAY, ArmPose.SUN_AWAKEN, ArmPose.WW_SHEATHE_HANG, ArmPose.WW_EXILE_HOLD, ArmPose.WW_DRAW_OUT,
             ArmPose.WW_CATCH, ArmPose.WW_CHOOSE, ArmPose.WW_GUARD, ArmPose.WW_AWAKEN,
             ArmPose.RS_CARRY, ArmPose.RS_HANG, ArmPose.RS_AWAKEN,
             ArmPose.HEAVY_CARRY_ONE, ArmPose.HEAVY_CARRY_BOTH, ArmPose.HEAVY_CARRY_OVER, ArmPose.HEAVY_SPIN, ArmPose.HEAVY_SINK, ArmPose.HEAVY_FALL,
@@ -150,6 +150,7 @@ public final class Gestures {
                     SUN_BEAM, SUN_SWEEP, SUN_SLASH, SUN_FLASH, SUN_FLASH_HOLD, SUN_COVER, SUN_THROW, SUN_CALL, SUN_STEER,
                     SUN_PRISM, SUN_PRISM_HOLD, SUN_SHIELD, SUN_GIVE, SUN_CRESCENT, SUN_STEP, SUN_HOVER, SUN_DRINK,
                     SUN_ARRAY, SUN_ZENITH, SUN_AWAKEN -> com.jayptucker.heroesevolved.sunborn.SunbornMotion.body(pose, age);
+            case BLUE_OFFER, BLUE_CLASP, BLUE_CLASP_OFF, BLUE_PART, BLUE_PART_OFF -> com.jayptucker.heroesevolved.combo.TrueBlueMotion.body(pose, age);
             case WW_CUT_DOWN, WW_CUT_UP, WW_CUT_ACROSS, WW_CUT_UNDER, WW_CUT_LOW, WW_DASH, WW_ONE_CUT, WW_THROW,
                     WW_STEP, WW_COUNTER, WW_SHEATHE, WW_SHEATHE_ON, WW_SHEATHE_ONE, WW_SHEATHE_HANG, WW_LEAP,
                     WW_SHOVE, WW_EXILE_HOLD, WW_EXILE_OUT, WW_EXILE_DOWN, WW_CARRY, WW_CATCH, WW_RAISE, WW_DRAW_OUT,

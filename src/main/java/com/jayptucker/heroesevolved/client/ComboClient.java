@@ -3,12 +3,16 @@ package com.jayptucker.heroesevolved.client;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
+import com.jayptucker.heroesevolved.combo.TrueBlue;
+import com.jayptucker.heroesevolved.combo.TrueBlueGeometry;
 import com.jayptucker.heroesevolved.config.ClientVisualSettings;
 import com.jayptucker.heroesevolved.effects.CameraClearance;
 import com.jayptucker.heroesevolved.gui.HudGauges;
 import com.jayptucker.heroesevolved.input.ModKeyMappings;
 import com.jayptucker.heroesevolved.network.ClientCombo;
+import com.jayptucker.heroesevolved.network.ClientTrueBlue;
 import com.jayptucker.heroesevolved.network.ComboPayload;
+import com.jayptucker.heroesevolved.network.HandsPayload;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -36,13 +40,15 @@ import java.util.List;
  * Combos on the client: which foes glow (a gold outline, drawn through {@code ForcedGlowMixin}, and the glints and window
  * ring {@code ComboArt} draws), which one the key would take (the glowing foe nearest the crosshair, in sight), the key
  * itself (C presses, Shift + C switches combos on or off), the prompt under the crosshair, the cooldown ring in the
- * top-left row, and the camera that pulls back to frame both players and the foe while your combo plays. The server
- * decides everything; this only draws and asks.
+ * top-left row, and the camera that pulls back to frame both players and the foe while your combo plays. True Blue's
+ * hands go through the same key and prompt when there is no foe for it ({@link ClientTrueBlue}). The server decides
+ * everything; this only draws and asks.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class ComboClient {
     /** The pale gold of the glow (one signal for every pair, so players learn it once). */
     public static final int GLOW = 0xFFD27A;
+    private static final int BLUE = 0x7FC4FF, BLUE_RING = 0xFF7FC4FF;
     private static final int RING = 0xFFFFD27A, RING_DIM = 0xFF8A7444, WHITE = 0xFFFFF8E6;
     /** How far off the crosshair a foe can be and still be the one the key takes, in degrees. */
     private static final double AIM_CONE = 14;
@@ -151,7 +157,7 @@ public final class ComboClient {
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) { aimed = null; joinable = null; mine = null; release(mc); return; }
-        if (!mc.isPaused()) ClientCombo.tick();
+        if (!mc.isPaused()) { ClientCombo.tick(); ClientTrueBlue.tick(); stand(mc); }
         aimed = mc.screen == null ? pick(mc) : null;
         joinable = pickWindow(mc);
         while (ModKeyMappings.COMBO.consumeClick()) {
@@ -161,6 +167,7 @@ public final class ComboClient {
             if (Screen.hasShiftDown()) PacketDistributor.sendToServer(new ComboPayload(ComboPayload.TOGGLE, -1));
             else if (joinable != null) PacketDistributor.sendToServer(new ComboPayload(ComboPayload.PRESS, joinable.target()));
             else if (aimed != null) PacketDistributor.sendToServer(new ComboPayload(ComboPayload.PRESS, aimed.getId()));
+            else if (hands(mc) || ClientTrueBlue.of(mc.player.getId()) != null) PacketDistributor.sendToServer(new ComboPayload(ComboPayload.HANDS, -1));
         }
         long now = mc.level.getGameTime();
         if (ClientCombo.takeChange()) {
@@ -170,13 +177,31 @@ public final class ComboClient {
         if (shot != null && now > shotUntil) release(mc);
     }
 
+    /** Whether there is a hand to hold out or to take (True Blue). */
+    private static boolean hands(Minecraft mc) {
+        return ClientTrueBlue.hands().partner() >= 0 && mc.level.getEntity(ClientTrueBlue.hands().partner()) != null;
+    }
+
+    /**
+     * The two who fire True Blue stand square to it whichever way they look, so their hands stay together. Set after the
+     * bodies have had their own tick, from where each was drawn last; a head turns only as far as a neck does.
+     */
+    private static void stand(Minecraft mc) {
+        for (ClientTrueBlue.Live live : ClientTrueBlue.live()) for (int id : new int[] {live.aurora(), live.sunborn()}) {
+            if (!(mc.level.getEntity(id) instanceof Player p) || live.age(1) > live.spent()) continue;
+            p.yBodyRot = TrueBlueGeometry.toward(p.yBodyRotO, live.stands(1), 24);
+            p.yHeadRot = p.yBodyRot + Mth.clamp(Mth.wrapDegrees(p.yHeadRot - p.yBodyRot), -75, 75);
+        }
+    }
+
     /**
      * You stand your ground while your combo plays: no walking, jumping or crouching (turning the head is fine). Done
      * on the input, not with a speed attribute, which would also zoom the field of view in.
      */
     @SubscribeEvent
     public static void hold(MovementInputUpdateEvent event) {
-        if (ClientCombo.runTarget() < 0) return;
+        var me = Minecraft.getInstance().player;
+        if (ClientCombo.runTarget() < 0 && (me == null || ClientTrueBlue.of(me.getId()) == null)) return;
         var input = event.getInput();
         input.forwardImpulse = 0;
         input.leftImpulse = 0;
@@ -244,6 +269,7 @@ public final class ComboClient {
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientCombo.clear();
+        ClientTrueBlue.clear();
         aimed = null;
         joinable = null;
         mine = null;
@@ -271,6 +297,11 @@ public final class ComboClient {
             gauges.add(HudGauges.Gauge.ring(left / (float) PowerCombos.WINDOW, RING).middle(seconds(left), WHITE).label(label, RING));
             return;
         }
+        if (ClientTrueBlue.hands().kind() != HandsPayload.NEAR && ClientTrueBlue.left() > 0) {
+            int left = ClientTrueBlue.left();
+            gauges.add(HudGauges.Gauge.ring(left / (float) TrueBlue.OFFERED, BLUE_RING).middle(seconds(left), WHITE).label(label, BLUE_RING));
+            return;
+        }
         int left = ClientCombo.cooldownLeft();
         int total = Math.max(1, ClientCombo.state().cooldownTotal());
         if (left > 0) gauges.add(HudGauges.Gauge.ring(1 - left / (float) total, RING_DIM)
@@ -286,7 +317,12 @@ public final class ComboClient {
                 if (mc.options.hideGui || mc.screen != null || mc.player == null || mc.level == null) return;
                 Component key = ModKeyMappings.COMBO.getTranslatedKeyMessage();
                 Component text = null;
-                if (joinable != null) {
+                int colour = GLOW;
+                ClientTrueBlue.Live live = ClientTrueBlue.of(mc.player.getId());
+                if (live != null) {
+                    // Only the way out of it, and only while there is one.
+                    if (live.age(1) >= TrueBlueGeometry.JOIN && live.age(1) < live.spent()) { text = Component.translatable("combo.heroesevolved.true_blue.let_go", key); colour = BLUE; }
+                } else if (joinable != null) {
                     Entity starter = mc.level.getEntity(joinable.starter());
                     text = Component.translatable("combo.heroesevolved.join", key, name(joinable.combo()),
                             starter == null ? Component.literal("?") : starter.getDisplayName(), seconds(ClientCombo.left(joinable)));
@@ -298,9 +334,20 @@ public final class ComboClient {
                             name(partner == null ? "" : ClientCombo.comboWith(partner.getId())));
                 } else {
                     text = com.jayptucker.heroesevolved.client.effects.intro.VisionReach.prompt();
+                    if (text == null && hands(mc)) {
+                        HandsPayload hands = ClientTrueBlue.hands();
+                        Component other = mc.level.getEntity(hands.partner()).getDisplayName();
+                        String left = seconds(ClientTrueBlue.left());
+                        text = switch (hands.kind()) {
+                            case HandsPayload.MINE -> Component.translatable("combo.heroesevolved.true_blue.waiting", other, left, key);
+                            case HandsPayload.THEIRS -> Component.translatable("combo.heroesevolved.true_blue.take", key, other, left);
+                            default -> Component.translatable("combo.heroesevolved.true_blue.offer", key, other);
+                        };
+                        colour = BLUE;
+                    }
                 }
                 if (text == null) return;
-                gui.drawCenteredString(mc.font, text, gui.guiWidth() / 2, gui.guiHeight() / 2 + 12, GLOW);
+                gui.drawCenteredString(mc.font, text, gui.guiWidth() / 2, gui.guiHeight() / 2 + 12, colour);
             });
         }
     }

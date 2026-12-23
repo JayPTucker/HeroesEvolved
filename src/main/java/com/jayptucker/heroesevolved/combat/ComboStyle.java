@@ -81,7 +81,7 @@ public abstract class ComboStyle implements FightingStyles.Style {
     /** May this player fight this way right now? Styles add what their power needs (no held cast, and so on). */
     protected boolean canFight(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && FightingStyles.fights(player, this) && PowerRules.canAct(player)
-                && !com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(player);
+                && !com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(player) && !com.jayptucker.heroesevolved.combo.TrueBlue.running(player);
     }
 
     public Move next(ServerPlayer player) {

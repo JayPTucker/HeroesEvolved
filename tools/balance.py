@@ -370,6 +370,8 @@ COMBOS = {"thousand_thunders": ("time_manipulation", "electrokinesis"), "live_wa
           "worst_fear": ("telepathy", "shapeshifting"),
           "overclock": ("power_amplification", "superspeed")}
 COMBO = (20, 1200)  # stamina (each player), cooldown in ticks
+# True Blue (combo/TrueBlue): Aurora and Sunborn's, three seconds of a beam that breaks blocks.
+TRUE_BLUE = (40, 3600)
 LEVELS = {1: 1, 2: 3, 3: 6, 4: 10, 5: 15}  # Power Level each unlock tier opens at
 
 # Gifts (conjure/ConjureActions): a coat on a held tool and conjured armour, put on a key like a skill. Each entry is
@@ -1168,6 +1170,9 @@ def core_table(dump):
         energy, cooldown = COMBO
         rows.append(dict(power=first, action=f"combo_{combo}", energy=energy, base_energy=20, cooldown=cooldown,
                          base_cooldown=1200, role="combo", note=f"with {second}"))
+    # The one with no foe in it, and the only one that breaks blocks (combo/TrueBlue): dearer, and a longer wait.
+    rows.append(dict(power="aurora", action="combo_true_blue", energy=TRUE_BLUE[0], base_energy=20, cooldown=TRUE_BLUE[1],
+                     base_cooldown=1200, role="combo", note="with sunborn"))
     rows.append(dict(power="empathic_mimicry", action="mimicry_switch", energy=MIMIC_SWITCH, base_energy=MIMIC_SWITCH,
                      role="switch", note="switching sets on the memory wheel; half with Light Heart; never pauses recovery"))
     return rows
@@ -1744,6 +1749,8 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("")
     w(f"Every combo costs each of its two players {COMBO[0]} stamina and starts one {COMBO[1] / 20:g} s cooldown for both,")
     w("shared by every combo. Entries: " + ", ".join(f"`combo_{c}`" for c in COMBOS) + ".")
+    w(f"True Blue (`combo_true_blue`, Aurora and Sunborn; [power-combos.md](power-combos.md#true-blue)) costs each {TRUE_BLUE[0]} and starts")
+    w(f"that same cooldown at {TRUE_BLUE[1] / 20:g} s: it needs no foe, burns everyone in its way for three seconds and breaks blocks.")
     w("")
     w("## Coats and conjured armour")
     w("")

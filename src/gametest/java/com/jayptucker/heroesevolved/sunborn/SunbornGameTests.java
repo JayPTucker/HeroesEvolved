@@ -237,15 +237,26 @@ public final class SunbornGameTests {
         return n;
     }
 
-    /** Light into an Aurora's Field Lens goes where the Aurora looks: two powers, one shot. */
-    @GameTest(template = "rewind_empty", batch = "sunborn.lens", timeoutTicks = 100)
-    public static void anAurorasLensBendsASunbornsShot(GameTestHelper h) {
-        NewHero aurora = new NewHero(h, NewPowers.AURORA, 20, true, "aurora_field_lens"), hero = new NewHero(h, NewPowers.SUNBORN, 10, true);
+    /** An Aurora's Field Lens and Curtain turn shots, and do nothing at all to light: only True Blue joins the two powers. */
+    @GameTest(template = "rewind_empty", batch = "sunborn.lens", timeoutTicks = 140)
+    public static void lightGoesStraightThroughAnAurorasLensAndCurtain(GameTestHelper h) {
+        NewHero aurora = new NewHero(h, NewPowers.AURORA, 20, true, "aurora_field_lens", "aurora_curtain"), hero = new NewHero(h, NewPowers.SUNBORN, 10, true);
         aurora.p.setPos(aurora.at(5, 2, 2)); hero.p.setPos(hero.at(5, 2, 2));
-        Pillager foe = aurora.foe(4, 6, true);
+        Pillager aside = aurora.foe(4, 6, true), ahead = aurora.foe(0, 8, true);
         aurora.ally(hero);
-        aurora.check(() -> { aurora.ok(aurora.press("aurora_field_lens") == AbilityUseResult.SUCCESS, "The lens opens ahead"); aurora.look(Casts.centre(foe)); });
+        aurora.check(() -> { aurora.ok(aurora.press("aurora_field_lens") == AbilityUseResult.SUCCESS, "The lens opens ahead"); aurora.look(Casts.centre(aside)); });
         hero.after(4, () -> { hero.press(SHOT); hero.release(SHOT); });
-        hero.finish(20, () -> { try { hero.ok(hurt(foe) > 0, "Fired straight ahead, it strikes the one the Aurora looks at"); } finally { aurora.clean(); } });
+        hero.after(20, () -> {
+            hero.ok(hurt(ahead) > 0 && hurt(aside) == 0, "The shot goes on straight through the lens: " + hurt(ahead) + " ahead, " + hurt(aside) + " where the Aurora looks");
+            aurora.p.setYRot(0); aurora.p.setXRot(0);
+            aurora.ready();
+            aurora.ok(aurora.press("aurora_curtain") == AbilityUseResult.SUCCESS, "A curtain goes up: " + aurora.told); aurora.release("aurora_curtain");
+        });
+        float[] shot = new float[1];
+        hero.after(40, () -> { shot[0] = hurt(ahead); hero.ready(); hero.press(SHOT); hero.release(SHOT); });
+        hero.finish(56, () -> { try {
+            hero.ok(hurt(ahead) - shot[0] > 0 && hurt(ahead) - shot[0] < shot[0] * 1.2, "and through the curtain, no harder: " + shot[0] + ", then " + (hurt(ahead) - shot[0]));
+            hero.ok(hurt(aside) == 0, "Nobody else is struck by it");
+        } finally { aurora.clean(); } });
     }
 }
