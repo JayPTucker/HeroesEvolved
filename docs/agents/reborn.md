@@ -138,16 +138,40 @@ is in [new-world.md](new-world.md#the-first-town).
 - **`Brush` puts blocks down in the world or on one player's screen.** The console's showing uses the second, so nothing real changes.
 - **One set of numbers.** `TowerGeometry` has where everybody is at each tick (`mark(part, alone, t)`, `lily(t)`, `edge(t)` of the door); the server puts people there and
   the film looks there. `NoonGameTests.nobodyWalksThroughAWall` walks every part through every tick against the drawing: move a key and run it.
-- **What happens at the iron door, in order** (Jay's, December 23): she runs in without a word, the button, the door slams, the runner's red and the scarf, then the shouting and Sunborn's
+- **One reason for the blast: the Endborn rigged the reactor to go when she leaves her pod** (Jay's, December 23). So nothing up there is wrong before `OPENS`: no siren, no
+  needle past the red, no words about it on the way up. She says so in the runner's arms (`RIGGED`, `HURRY`), the needles go over as she does (`NEEDLES`), and that is why she runs back in.
+- **The button is at the back of the room** (Jay's: "This would give more reason for her to run in and press it"): `TowerGeometry.BUTTON`, on the south wall past the gauges, ten blocks from the door.
+  It has to be seen from the doorway and she has to be seen from it through the last of the gap, past the reactor's foot; `NoonGameTests` checks both lines. A film's far-off
+  person in a gap is a long lens (a view of 12 to 17 degrees), not somebody moved nearer. Old Noondays are put right by `NoonTower.keep`.
+- **What happens at the iron door, in order** (Jay's, December 23): she runs in without a word, the button, her scarf, the door slams, the runner's red and their hand on the scarf, then the shouting and Sunborn's
   blast (`GATHERS` to `FADES`), then "I'm so sorry...", and only then her lines, through the window. The mark that blast leaves is a door of its own (`NoonIronworkBlock.MARKED`,
   `NoonTower.Leaf.MARKED`), put there while the glare hides the change, and it is under the scorching of the bowed door as well.
+- **One pair of hands does a thing in a film, and the rest watch** (Jay's, December 23, of Lily's pod: "only one opens it and makes the hand motions, not everyone"). The same
+  gesture on everybody at once reads as a row of copies, and whoever is nearest the lens hides the one who matters. `TowerGeometry.opens` says whose hands; the others stand back
+  from it, where the lens sees past them.
 - **It ends straight in front of the door** (Jay's, December 23): her last line is for her dad, whoever ran looks at the scarf (`HOLDS_IT`), all of them walk up to
-  stand in front of the door (`TOGETHER`), "Lily...", and the lens goes up (`RISES`) to the next title on the wall (`LETTERS`). The title is on the wall from
+  stand in front of the door (`TOGETHER`), "Lily...", and the lens goes up (`RISES`) past the next title on the wall (in the middle at `LETTERS`; it is slower there and never stops, `TowerGeometry.climbs`: "it doesnt need to stop on the chapter title"). The title is on the wall from
   `TOGETHER` on and out of the frame until the lens gets there: what a rising camera uncovers was always there. Where it is and how wide it is are `TowerGeometry.TITLE_AT` and
   `TITLE_WIDE`; `NoonGameTests` checks that there is wall behind all of it and that nobody hides anybody from the front.
+- **And past it, into the sky** (Jay's, December 23): by `OVER` the lens is clear of the tower (`SKY`), the sky cracks twice (`CRACKS`, `WORSE`), tears open
+  (`TEARS`), somebody comes out and down across it at forty-five degrees (`SOMEONE` to `LOST`), and it shuts (`HEALS`): `client/effects/setpiece/SkyRiftArt`. **It is Claire,
+  in her own body and her cheerleader's clothes** (`SkyRiftArt.her`, a `StoryActorEntity` this client makes for itself, drawn after the world's own entities so that the fire comes behind her). Only
+  how far off she is keeps anybody from being sure: no name, no word, and the sounds have subtitles of their own (`reborn_sky_breaks`, `reborn_far_strike`), because a borrowed
+  sound brings its subtitle with it ("Distant meteor strike").
+- **Whatever comes down out of the sky comes down like the old builds** (Jay's: "Use the same animations and stuff as like the houses / builds falling"): `BuildArt.burning`
+  (fire, smoke, blocks burning off it) on `BuildGeometry.at`'s way. The first version, a small dark shape sinking straight down with a thin line of light over it, "looks really
+  bad". By day additive fire is washed out against the sky: draw the same ribbon in the SOFT pass under it.
+- **A thing far off in the sky is placed in degrees, not blocks** (`DoorFilm.Sky.at(round, up, near)`), at 86% of this player's own render distance: it is the same size for
+  everybody and the land still hides it. Look first at how much of the frame it fills, and keep all of its way in one picture: a wide shot with the whole fall across it, not a lens that chases it.
+- **Never stand a made-up dark figure in for somebody we have a model of** (Jay's: "get rid of the black figure ... looks so bad"). Use the model, and an animation the game
+  already has: `render/FreefallPoseRenderer.shape`, `turn` and `limbs` are the players' fall into this world for any body. Dark clothes go black against fire and sky: light the
+  body from the lens's side and from the fire (`RenderSystem.setShaderLights`), and put the level's own lights back.
+- **Somebody far away is drawn at their real size for how far that is** (Jay's, of her at three times it: "way too large"). What has to be noticed from there is what is round
+  them: the fire, the smoke behind them, the way it all goes.
+- **Bring something nearer along the line to the lens, not along the lens's own way:** fifteen degrees off the middle, the second puts it visibly beside what it was in front of.
 - **Parts, not players** (`IronDoor.parts`): one runs (Redshift, else somebody without either light), one shields (Aurora), one lends (Sunborn), and the
   rest wait. With only two, the Sunborn runs and lends (`BOTH`).
-- **The run can't be lost.** A fall or a death puts them back at the last stairs they reached (`TowerGeometry.stairs`), and the overload waits for the first one at the door.
+- **The run can't be lost.** A fall or a death puts them back at the last stairs they reached (`TowerGeometry.stairs`), and nothing up there starts until all of them are at the iron door.
 - **No power works in the reactor's light:** `Dampening.dampened` asks `LastRun.drowned`. On the balcony they do, or nobody could hold the blast back.
 - **The flare's countdown starts as the hall's film ends** (`DeepHall.clock`; the user, December 23, 2026: "when everyone finds the information inside the
   base"). Until `Beat.RUN` readings found on their own tell people and start no clock (`FlareWatch.waits`). It is told to everyone in the cast, and `RebornData`
@@ -201,7 +225,7 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Light behind translucent glass is never seen through it.** Translucent blocks write their depth before our effects are drawn, so `Radiance` and the bolts vanish behind them, and the
   iron door's window was a flat grey square with the whole blast behind it. Where light has to show through, the glass is `cutout`: clear, with a few solid pixels of shine
   (`tools/generate-noon-ironwork.py`, `glass`).
-- **A film's beats are written from each other** (`SLAMS = BACK_IN + 20`), never as bare ticks: `TowerGeometry` was all bare, and moving four lines to the other side of the door
+- **A film's beats are written from each other** (`MOVES = SLAMS + 12`), never as bare ticks: `TowerGeometry` was all bare, and moving four lines to the other side of the door
   meant finding every tick after them. Marks, lens, sounds and gestures already ask for the beats by name.
 - **A black shot means the camera, or the player it belongs to, is in a wall.**
 - **Whoever moves a player past a gate tells the gate** (`Dungeons.rightly`, `NoonTower.rightly`), or it puts them back out.
@@ -268,6 +292,8 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Several people through one door need a way each.** Everyone after the fourth ran the same line three ticks apart, and with six or
   more, two were in one place at the doorway. How long each holds back and where across the door they go (`TowerGeometry.GETS_IN`,
   `GETS_OUT`) was found by a search over every tick; `NoonGameTests.nobodyWalksThroughAWall` compares all eleven parts.
+  Moving one mark by the door means searching again: a standing place in the way of the others' lanes put four pairs of them inside each other. They line up in
+  front of the door, go along the wall inside it, and only then out to where they stand.
 - **A mark behind a post is a face behind a post.** The lens along the faces in "NO!" is a block and a half in front of each mark, so
   look at the drawing for anything between the two (`GirdersGeometry.mark`).
 - **New messages: raise `VersionMismatch.NETWORK`, cap every string where the message is made,** and run

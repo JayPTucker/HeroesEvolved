@@ -114,6 +114,8 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> MUSIC_CONTAINMENT = story("music_disc.containment");
 
     public static final Supplier<SoundEvent> MUSIC_INHERITANCE = story("music_disc.inheritance");
+    /** The end of Chapter One (client/reborn/DoorFilm): the sky tearing open, and whoever fell out of it hitting the ground. A meteor's far boom, under names of their own. */
+    public static final Supplier<SoundEvent> REBORN_SKY_BREAKS = story("reborn_sky_breaks"), REBORN_FAR_STRIKE = story("reborn_far_strike");
     private ModSounds() {
     }
     public static final Supplier<SoundEvent> SONIC_CRY = SOUND_EVENTS.register("sonic_cry", () ->

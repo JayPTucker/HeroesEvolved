@@ -113,18 +113,7 @@ public final class PowerArmPoses {
         if (entity instanceof Player faller && ageInTicks != 0) {
             var fall = com.jayptucker.heroesevolved.render.FreefallPoseRenderer.stance(faller, Mth.clamp(ageInTicks - entity.tickCount, 0, 1));
             if (fall != null) {
-                set(model.rightArm, fall.rightArmX(), fall.rightArmY(), fall.rightArmZ());
-                set(model.leftArm, fall.leftArmX(), fall.leftArmY(), fall.leftArmZ());
-                set(model.rightLeg, fall.rightLegX(), 0, fall.rightLegZ());
-                set(model.leftLeg, fall.leftLegX(), 0, fall.leftLegZ());
-                model.head.xRot = fall.headX();
-                model.head.yRot = 0;
-                model.head.zRot = 0;
-                model.hat.copyFrom(model.head);
-                model.rightSleeve.copyFrom(model.rightArm);
-                model.leftSleeve.copyFrom(model.leftArm);
-                model.rightPants.copyFrom(model.rightLeg);
-                model.leftPants.copyFrom(model.leftLeg);
+                com.jayptucker.heroesevolved.render.FreefallPoseRenderer.limbs(model, fall);
                 return;
             }
         }

@@ -94,7 +94,7 @@ state-driven whole-body pose like Glacier Ride's skater, not a gesture. It turns
 (`TUMBLE` ticks, head over heels, windmilling), the spread (pitch 78°, arms out and up, legs apart and lifted, the head up,
 the limbs shaking in the wind), the brace (from `BRACE_FROM` blocks over the ground: upright, feet first, forearms across
 the face). Everyone who sees them sees it: `LandfallPayload` carries the player's id and goes to them and whoever tracks
-them, and `LandfallClient.faller(id)` keeps each fall's start and aim.
+them, and `LandfallClient.faller(id)` keeps each fall's start and aim. The shape itself (`shape`, `turn`, `limbs`) is for any body: `client/effects/setpiece/SkyRiftArt` has a story actor fall by it.
 
 ## Falling through the clouds
 
