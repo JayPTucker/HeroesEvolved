@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.cutscene.Cutscenes;
 import com.jayptucker.heroesevolved.network.NoonLightPayload;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure.Site;
@@ -298,7 +299,8 @@ public final class NoonTower {
             Vec3 good = GOOD.get(p.getUUID());
             // (Whoever logs in somewhere inside was there already.)
             boolean came = off <= TowerGeometry.KEEP && (good == null ? p.tickCount >= 40 : off(site, good) > TowerGeometry.KEEP);
-            if (came && !Team.enough(world.getServer(), round(world, site), Team.Quest.NOONDAY)) {
+            // (Nor does a scene the console shows somebody turn them out of it.)
+            if (came && !Cutscenes.showing(p) && !Team.enough(world.getServer(), round(world, site), Team.Quest.NOONDAY)) {
                 Team.refuse(p, Team.Quest.NOONDAY);
                 Vec3 to = good != null ? good : KeepOut.outside(world, box(site), p.position(), TowerGeometry.at(site, new Vec3(20.5, 0, 0)), TowerGeometry.KEEP + 2);
                 KeepOut.put(world, p, to, p.getYRot(), Vec3.ZERO);
@@ -307,7 +309,7 @@ public final class NoonTower {
         }
     }
     /** {@code p} was put at {@code at} by a scene: that is where they belong. */
-    static void rightly(ServerPlayer p, Vec3 at) { if (GOOD.containsKey(p.getUUID())) GOOD.put(p.getUUID(), at); }
+    static void rightly(ServerPlayer p, Vec3 at) { GOOD.put(p.getUUID(), at); }
 
     // ------------------------------------------------------------------
     // Its light, for everybody's game

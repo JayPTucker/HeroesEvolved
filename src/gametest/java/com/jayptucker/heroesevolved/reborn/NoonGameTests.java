@@ -202,7 +202,7 @@ public final class NoonGameTests {
                 () -> {
                     int all = NoonTower.lamps().size();
                     h.assertTrue(seen[0] > 0 && seen[0] < all, "They go out one after another: " + seen[0] + " of " + all);
-                    h.assertTrue(s.lit() == 0, "Every lamp in the building is out: " + s.lit());
+                    h.assertTrue(s.lit() == 0, "Every lamp in the building is out: " + s.still());
                     h.assertTrue(Reborn.at(s.server, Beat.RUN) && LastRun.running() && s.all.stream().allMatch(p -> s.data.did(Deed.CASE, p.getUUID())), "They can run, and they have all read it");
                     h.assertTrue(FlareWatch.counting(s.server) == counting, "Reading it starts no clock");
                     return true;
@@ -221,9 +221,10 @@ public final class NoonGameTests {
                     s.put(0, s.at(22.5, 18, 59.5));
                     runner.hurt(runner.damageSources().fall(), 30);
                     h.assertTrue(runner.position().distanceTo(s.at(STAIRS[3])) < .5 && runner.getHealth() > 9, "A fall ends back at the last stairs: " + runner.position() + ", " + s.at(STAIRS[3]));
-                    runner.setHealth(1);
+                    // (A fake player can't die by itself: its last blow is told to whoever listens for one.)
+                    runner.setHealth(0);
                     s.put(0, s.at(22.5, 18, 57));
-                    runner.hurt(runner.damageSources().generic(), 60);
+                    h.assertTrue(net.neoforged.neoforge.common.CommonHooks.onLivingDeath(runner, runner.damageSources().generic()), "Nobody dies in it");
                     h.assertTrue(runner.isAlive() && runner.getHealth() >= 10 && runner.position().distanceTo(s.at(STAIRS[3])) < .5, "and so does being beaten: " + runner.getHealth() + " at " + runner.position());
                     s.put(0, s.at(10.4, 33, 54.5));
                     return true;
@@ -268,7 +269,8 @@ public final class NoonGameTests {
         s.play(h, List.of(
                 () -> { s.together(25.5, 17, 37); return s.lily() == 1; },
                 () -> { for (int i = 0; i < 2; i++) s.put(i, s.at(hallMark(i))); return Reborn.at(s.server, Beat.RUN); },
-                () -> { h.assertTrue(!DeepHall.playing() && s.lit() == 0, "Dark at once: " + s.lit()); for (int i = 0; i < 2; i++) s.put(i, s.at(mark(i, false, 0))); return true; },
+                // (All but the lamp each of them has just passed, which flares before it bursts.)
+                () -> { h.assertTrue(!DeepHall.playing() && s.lit() <= 2, "Dark at once: " + s.still()); for (int i = 0; i < 2; i++) s.put(i, s.at(mark(i, false, 0))); return true; },
                 () -> Reborn.at(s.server, Beat.AFTER),
                 () -> {
                     h.assertTrue(!IronDoor.playing() && s.leaf(55) == 12 && s.wreckage() == 0 && s.lily() == 0, "Shut at once: " + s.leaf(55) + ", " + s.wreckage());
@@ -282,7 +284,8 @@ public final class NoonGameTests {
     public static void aShowingChangesNothing(GameTestHelper h) {
         Story s = new Story(h, Beat.NOONDAY, NewPowers.REDSHIFT);
         ServerPlayer p = s.all.getFirst();
-        Vec3 home = s.at(20.5, 17, -34);
+        // (Alone, and from outside the line their team would have to cross: the showing takes them over it.)
+        Vec3 home = s.at(20.5, 17, -TowerGeometry.KEEP - 12);
         List<BooleanSupplier> steps = new ArrayList<>();
         steps.add(() -> { s.put(0, home); return s.shut() == 12 && s.lily() == 1; });
         for (Cutscene c : List.of(Cutscene.HALL, Cutscene.DOOR)) {
@@ -353,7 +356,7 @@ public final class NoonGameTests {
                         Dialogue.start(p, him, him.speakerName(), him.voice(), OldPeter.script(p, him), null);
                         for (int i = 0; i < 20 && Dialogue.of(p) != null; i++) if (Dialogue.of(p).asking()) Dialogue.choose(p, 0); else Dialogue.advance(p);
                         h.assertTrue(s.data.flag(Aftermath.TOLD), "He knows");
-                        h.assertTrue(DialogueTestSupport.lines(OldPeter.script(p, him)).stream().noneMatch(l -> l.startsWith("He went out")), "and isn't told it twice");
+                        h.assertTrue(!DialogueTestSupport.first(OldPeter.script(p, him)).startsWith("He went out"), "and isn't told it twice");
                     } finally { Dialogue.quit(p); him.discard(); }
                     h.assertTrue(Reborn.lead(p) == null || !Reborn.lead(p).contains("has to tell him"), "Nobody is sent to tell him again: " + Reborn.lead(p));
                     RebornAdmin.to(s.server, Beat.BARN);
@@ -433,6 +436,8 @@ public final class NoonGameTests {
         int leaf(int z) { int n = 0; for (int c = 0; c < 3; c++) for (int y = 0; y < 4; y++) if (iron(14, 33 + y, z - c)) n++; return n; }
         private boolean iron(int x, int y, int z) { return world.getBlockState(site.cell(x, y, z)).getBlock() instanceof NoonIronworkBlock; }
         int lit() { int n = 0; for (var e : NoonTower.lamps().entrySet()) if (world.getBlockState(site.cell(e.getKey().getX(), e.getKey().getY(), e.getKey().getZ())).equals(e.getValue().rotate(site.turn()))) n++; return n; }
+        /** Those of them still lit. */
+        List<String> still() { return NoonTower.lamps().entrySet().stream().filter(e -> world.getBlockState(site.cell(e.getKey().getX(), e.getKey().getY(), e.getKey().getZ())).equals(e.getValue().rotate(site.turn()))).map(e -> e.getValue() + " " + e.getKey().toShortString()).toList(); }
         /** How many of its cells are not as they are once the reactor has gone. */
         int wreckage() {
             int n = 0;

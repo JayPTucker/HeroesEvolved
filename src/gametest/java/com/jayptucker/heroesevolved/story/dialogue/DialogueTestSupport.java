@@ -23,6 +23,9 @@ public final class DialogueTestSupport {
         }
     }
 
+    /** What {@code s} opens with: for one that ends in a menu which comes back to itself. */
+    public static String first(Dialogue.Script s) { return s.pages.getFirst().text().getString(); }
+
     /** Runs what happens on each page of {@code s} as if it were shown, one after another; replies are not picked. */
     public static void play(Dialogue.Script s) { for (Dialogue.Page p : List.copyOf(s.pages)) if (p.onShow() != null) p.onShow().run(); }
 

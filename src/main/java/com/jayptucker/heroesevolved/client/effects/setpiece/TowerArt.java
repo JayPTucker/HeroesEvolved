@@ -233,6 +233,7 @@ public final class TowerArt {
         if (runner != null && DoorFilm.lit()) { drowns(c, runner, t - DROWNS); drowns(c, runner, t - DIMS); }
         if (t >= CURTAINS && t < CLOSES + 14) field(c, s, t);
         if (t >= GONE) blast(c, s, t - GONE, t);
+        haze(c, s, t);
     }
 
     /** The door while it moves: twelve cells of iron that are nowhere in the world. */
@@ -394,6 +395,20 @@ public final class TowerArt {
             float climb = (age * (.012F + .006F * hash(i, 12)) + hash(i, 13)) % 1, r = .4F + 1.5F * climb;
             Vec3 at = at(s, new Vec3(16 + 9 * hash(i, 14), 32.6, 50.5 + 7.5 * hash(i, 15))).add(east.scale(3.5 * climb * climb)).add(0, 9 * climb, 0);
             c.cloud(at, r, r, r, i, i + climb * 2, .5F * ash * unit(climb * 6) * (1 - climb), Shades.smoke(c, SOOT, .25F * (1 - climb)));
+        }
+    }
+
+    /** What is left of it, drifting over the balcony between whoever looks up and the sky, until there is only sky. */
+    private static void haze(Canvas c, Site s, float t) {
+        float thins = smooth(BURNS_OUT, SKY - 10, t) * (1 - smooth(LETTERS - 6, LETTERS + 74, t));
+        if (thins <= .01F) return;
+        Vec3 east = at(s, new Vec3(1, 0, 0)).subtract(at(s, Vec3.ZERO));
+        for (int i = 0; i < 22; i++) {
+            // (Each goes when its own time comes, so that it opens in patches and not all at once.)
+            float own = Mth.clamp(thins * 1.7F - .7F * hash(i, 23), 0, 1), r = 1.3F + 2.1F * hash(i, 20);
+            if (own <= .01F) continue;
+            Vec3 at = at(s, new Vec3(-4 + 21 * hash(i, 21), 39 + 9 * hash(i, 22), 56.5 + 5 * hash(i, 24))).add(east.scale(-.024 * (t - SKY))).add(0, .006 * (t - SKY), 0);
+            c.cloud(at, r * 1.25F, r * .7F, r, i + 60, i * 1.7F + t * .004F, .5F * own, Shades.smoke(c, Canvas.mix(SOOT, PALE_SMOKE, .45F + .5F * hash(i, 25)), 0));
         }
     }
 

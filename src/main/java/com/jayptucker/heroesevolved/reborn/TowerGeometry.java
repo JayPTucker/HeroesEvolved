@@ -69,7 +69,7 @@ public final class TowerGeometry {
     // ---------------------------------------------------------------- the run
 
     /** Where whoever falls is put back: the last of these they have got to, each with the least height it is reached at. */
-    public static final Vec3[] STAIRS = {new Vec3(25.5, 7, 24.5), new Vec3(25.5, 17, 37), new Vec3(20.5, 17, 47.6), new Vec3(18.5, 22, 51.5), new Vec3(20.5, 27, 53.5), new Vec3(23.5, 27, 59.5)};
+    public static final Vec3[] STAIRS = {new Vec3(25.5, 7, 24.5), new Vec3(25.5, 17, 37), new Vec3(20.5, 17, 47.6), new Vec3(17.5, 22, 51.5), new Vec3(20.5, 27, 53.5), new Vec3(23.5, 27, 59.5)};
     /** Which of {@link #STAIRS} somebody at this point of the drawing has got to, or -1 (in the air on the way: whatever they had). */
     public static int stairs(double x, double y, double z) {
         boolean tower = x > 13 && x < 28 && z > 48 && z < 61.5;
@@ -81,7 +81,7 @@ public final class TowerGeometry {
         return y >= 6.5 && y < 12 ? 0 : -1;
     }
     /** Where the Endborn step out of the dark, a few at a time, as somebody comes this near. */
-    public static final Vec3[] STEP_OUT = {new Vec3(28.5, 17, 38.5), new Vec3(14.5, 17, 29.5), new Vec3(10.5, 17, 38.5), new Vec3(17.5, 17, 45.5), new Vec3(25.5, 17, 47.5), new Vec3(22.5, 17, 56.5), new Vec3(22.5, 27, 56.5), new Vec3(14.5, 33, 60.5)};
+    public static final Vec3[] STEP_OUT = {new Vec3(28.5, 17, 38.5), new Vec3(14.5, 17, 29.5), new Vec3(10.5, 17, 38.5), new Vec3(18.5, 17, 44.5), new Vec3(25.5, 17, 47.5), new Vec3(22.5, 17, 56.5), new Vec3(22.5, 27, 56.5), new Vec3(14.5, 33, 60.5)};
     public static final double STEPS_OUT = 13;
 
     // ---------------------------------------------------------------- the hall's film, in ticks
@@ -115,7 +115,7 @@ public final class TowerGeometry {
     // ---- who stands where. A key: the tick, x, z. Between two of them somebody walks or runs, easing off and up.
 
     private static final double[][] RUNNER = {{0, 9.7, 54.5}, {GOES, 9.7, 54.5}, {DROWNS, 13.6, 54.5}, {DROWNS + 26, 16.9, 54.5}, {OPENS - 6, 16.9, 54.5}, {FALLS + 6, 16.1, 54.5}, {RUNS, 16.1, 54.5},
-            {RUNS + 26, 12.9, 54.6}, {OUT + 4, 10.7, 49.2}, {MOVES + 4, 10.7, 49.2}, {MOVES + 62, 10.95, 52.6}, {SHUT - 8, 12.75, 54.8}, {HITS, 13.55, 54.75}, {HITS + 8, 13.35, 54.7}, {DRAGGED, 13.35, 54.7}, {DRAGGED + 34, 9.7, 53.3}},
+            {RUNS + 26, 12.9, 54.6}, {OUT + 4, 10.7, 49.2}, {MOVES + 4, 10.7, 49.2}, {MOVES + 62, 10.95, 52.6}, {SHUT - 8, 12.75, 54.8}, {HITS, 13.55, 54.75}, {HITS + 8, 13.35, 54.7}, {WINDOW_AT - 14, 13.35, 54.7}, {WINDOW_AT - 3, 13.4, 54.06}, {DRAGGED, 13.4, 54.06}, {DRAGGED + 34, 9.7, 53.3}},
             AURORA = {{0, 10.5, 53.1}, {GOES + 14, 10.5, 53.1}, {GOES + 26, 13.4, 54}, {GOES + 48, 16.9, 53.4}, {OPENS, 16.9, 53.4}, {RUNS + 4, 16.2, 53.3}, {RUNS + 22, 13, 54}, {OUT - 6, 9.8, 53}, {DRAGGED + 4, 9.8, 53}, {CURTAINS, 11.7, 54.5}},
             SUNBORN = {{0, 10.5, 55.9}, {GOES + 17, 10.5, 55.9}, {GOES + 30, 13.4, 55}, {GOES + 52, 16.9, 55.6}, {OPENS, 16.9, 55.6}, {RUNS + 10, 16.1, 55.7}, {RUNS + 30, 13, 55}, {OUT + 2, 10.1, 55.9}, {JOINED - 14, 10.1, 55.9}, {JOINED + 4, 10.75, 54.5}},
             /* Nobody else there to turn to the door, to start after her and to drag the runner off it: the Sunborn does, and then sees who is holding the blast back. */
@@ -125,7 +125,7 @@ public final class TowerGeometry {
             FIRST_OTHER = {{0, 9.5, 51.9}, {GOES + 18, 9.5, 51.9}, {GOES + 34, 13.4, 54.1}, {GOES + 58, 15.8, 52.3}, {RUNS + 8, 15.8, 52.3}, {RUNS + 30, 13.2, 54.2}, {OUT + 4, 10.6, 56.9}, {NO_WHEEL - 6, 10.6, 56.9}, {NO_WHEEL + 10, 12.95, 53.75},
                     {DIALS - 8, 12.95, 53.75}, {DIALS + 12, 10.8, 56.7}, {STARTS, 10.8, 56.7}, {STARTS + 14, 12.3, 55.3}, {SAYS_2 - 20, 12.3, 55.3}, {SAYS_2 + 6, 11, 56.8}, {DRAGGED - 14, 11, 56.8}, {DRAGGED - 2, 12.7, 54.2}, {DRAGGED + 32, 9.7, 54.6}},
             /* Only the two whose light it takes: the one who ran gives it the sun as well. */
-            LENDS_TOO = {{DRAGGED, 13.35, 54.7}, {DRAGGED + 28, 9.9, 54.6}, {JOINED - 12, 9.9, 54.6}, {JOINED + 4, 10.75, 54.5}};
+            LENDS_TOO = {{DRAGGED, 13.4, 54.06}, {DRAGGED + 28, 9.9, 54.6}, {JOINED - 12, 9.9, 54.6}, {JOINED + 4, 10.75, 54.5}};
     /** Everybody after the first of the others: where they wait, where they crowd in, and where they get out to. */
     private static final double[][] WAIT = {{9.5, 57.2}, {11, 57.8}, {11, 51.4}, {9.6, 58.6}, {9.5, 50.4}, {11.1, 59.2}, {10.9, 50}},
             IN = {{15.8, 56.8}, {15.2, 57.8}, {15.4, 53.4}, {16.6, 57.6}, {15.4, 55.6}, {15.9, 51.2}, {17.2, 57}},

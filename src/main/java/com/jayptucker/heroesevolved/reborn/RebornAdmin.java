@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.reborn;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.outpost.OutpostStructure.Site;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.town.PictureHouse;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -59,9 +60,13 @@ public final class RebornAdmin {
         Reborn.cast(server).values().forEach(name -> waits.add(name + (missing.contains(name) ? " (not in the town)" : "")));
         everyone(server).forEach((id, name) -> { if (d.without.contains(id)) off.add(name); });
         Tour.Stop next = d.beat == Beat.TOUR ? Tour.next(server) : null;
+        Site site = d.beat.before(Beat.FAR) ? null : Noonday.site(server);
+        String tower = site == null ? "" : " Noonday: " + NoonTower.describe(world, site) + (LastRun.describe().isEmpty() ? "" : "; the run is " + LastRun.describe()) + "."
+                + (d.beat.before(Beat.AFTER) ? "" : " Peter " + (d.flag(Aftermath.TOLD) ? "has been told." : "hasn't been told yet."));
         return (d.off ? "SWITCHED OFF. " : "") + "Beat " + (d.beat.ordinal() + 1) + " of " + Beat.values().length + ", \"" + d.beat.says + "\" (" + d.beat.id() + ")"
                 + (Beat.BUILT.before(d.beat) ? ", which isn't built yet" : "") + ", for " + String.format(Locale.ROOT, "%.1f", Reborn.days(server)) + " days."
                 + (next == null ? "" : " Lily's tour: stop " + (next.ordinal() + 1) + " of " + Tour.Stop.values().length + " (" + next.name + ")" + (Tour.going() ? "." : ", waiting for somebody to ask her on."))
+                + tower
                 + " Peter " + (OldPeter.here(server) ? OldPeter.keeps(server) ? "keeps his shop." : "is in this world, and his shop is shut for now." : "isn't in this world: his shop is an ordinary one.")
                 + " It waits for " + (waits.isEmpty() ? "nobody" : String.join(", ", waits)) + "." + (off.isEmpty() ? "" : " Taken off the list: " + String.join(", ", off) + ".")
                 + (Team.anyone(server) ? " ANYONE MAY PASS without the team its quests take." : Team.missing(server).isEmpty() ? ""

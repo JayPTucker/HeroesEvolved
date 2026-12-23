@@ -152,10 +152,10 @@ public final class DoorFilm {
             float in = k(t, SHUT - 9, WINDOW_AT), shake = t < SHUT ? 0 : (float) Math.exp(-(t - SHUT) / 5) * .13F;
             return shot(9.05 + .5 * in, 34.95 + shake * Mth.sin(t * 3.1F), 55 - .1 * in + shake * Mth.cos(t * 2.3F), 13.7, 34.4, 54.35);
         }
-        // Her hand, and theirs.
-        if (t < DRAGGED - 6) { float in = k(t, WINDOW_AT - 6, DRAGGED); return shot(12.3 + .22 * in, 34.98 - .05 * in, 53.8 + .08 * in, 14.2, 34.52, 54.5); }
+        // Her hand, and theirs. (From the side their arm isn't on, and gone before whoever drags them off comes through here.)
+        if (t < DRAGGED - 13) { float in = k(t, WINDOW_AT - 6, DRAGGED); return shot(12.62 + .12 * in, 34.8 - .03 * in, 55.18 - .04 * in, 14.2, 34.5, 54.5); }
         // Dragged back; and one of them steps past, the other way.
-        if (t < JOINED + 2) { float in = k(t, DRAGGED - 6, JOINED); return shot(6.3 - .4 * in, 35.7 + .4 * in, 58.1 + .4 * in, 11.6 - .3 * in, 34.4, 54.4); }
+        if (t < JOINED + 2) { float in = k(t, DRAGGED - 13, JOINED); return shot(6.3 - .4 * in, 35.7 + .4 * in, 58.1 + .4 * in, 11.6 - .3 * in, 34.4, 54.4); }
         if (t < WHITE + 4) { float in = k(t, JOINED + 2, WHITE); return shot(9.1 - .2 * in, 35, 56.75 + .1 * in, 11.3, 34.5, 54.5); }
         // From a long way off: the far side of the tower goes.
         if (t < INSIDE) { float in = k(t, GONE - 2, INSIDE), shake = (float) Math.exp(-Math.max(0, t - GONE) / 22) * .5F; return shot(-10 - 2 * in, 44 + in, 38 - in, 14 + 2 * in, 36 + in + shake * Mth.sin(t * 2.7F), 54 + shake * Mth.cos(t * 3.3F)); }
@@ -168,7 +168,7 @@ public final class DoorFilm {
         if (t < SKY) { Vec3 r = runner(t); float in = k(t, LAST_WORDS - 12, SKY); return shot(r.x + 1.75 - .25 * in, 34.35, r.z - .75, r.x, 34.42, r.z); }
         // From behind them all: up, past what is left of the tower, to the sky.
         float up = k(t, SKY, LETTERS + 26);
-        return shot(8.5, 34.7, 50.7, 8.5 + 2 - 2.5 * up, 34.6 + 4.4 * up, 50.7 + 5);
+        return shot(8.5, 34.7, 50.7, 8.5 + 2 - 3.9 * up, 34.6 + 4.4 * up, 50.7 + 5);
     }
 
     @SubscribeEvent public static void fov(ViewportEvent.ComputeFov event) {
@@ -177,7 +177,7 @@ public final class DoorFilm {
         if (t < 0) return;
         event.setFOV(t < GAUGES ? 64 : t < SEES ? 46 : t < GOES - 4 ? 44 : t < HANDS - 8 ? 62 : t < CLEARS ? 50 : t < RUNS + 2 ? 54 : t < NO_WHEEL ? 62 : t < NO_WHEEL + 34 ? 56 : t < DIALS ? 42 : t < BACK_IN - 18 ? 52 : t < SAYS_1 - 4 ? 50
                 : t < SAYS_2 - 4 ? 46 : t < SAYS_3 - 4 ? 40 - 5 * k(t, SAYS_2, SAYS_3) : t < SAYS_3 + 42 ? 56 : t < THROWS - 8 ? 40 : t < TELLS - 2 ? 58 : t < LEANS - 4 ? 38 - 4 * k(t, TELLS, LEANS) : t < SLOW - 2 ? 54 : t < SHAKES - 18 ? 62
-                : t < SHAKES + 14 ? 58 : t < SHUT - 9 ? 40 - 6 * k(t, SHAKES + 14, SHUT) : t < WINDOW_AT - 6 ? 56 : t < DRAGGED - 6 ? 40 : t < JOINED + 2 ? 62 : t < WHITE + 4 ? 58 : t < INSIDE ? 62 : t < BURNS_OUT - 16 ? 78 : t < ALONE ? 64
+                : t < SHAKES + 14 ? 58 : t < SHUT - 9 ? 40 - 6 * k(t, SHAKES + 14, SHUT) : t < WINDOW_AT - 6 ? 56 : t < DRAGGED - 13 ? 42 : t < JOINED + 2 ? 62 : t < WHITE + 4 ? 58 : t < INSIDE ? 62 : t < BURNS_OUT - 16 ? 78 : t < ALONE ? 64
                 : t < LAST_WORDS - 12 ? 52 : t < SKY ? 40 - 4 * k(t, LAST_WORDS, SKY) : 58);
     }
 

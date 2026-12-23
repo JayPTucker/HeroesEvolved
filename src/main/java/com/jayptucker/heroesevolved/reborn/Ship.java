@@ -113,7 +113,8 @@ public final class Ship {
     /** What her dungeon asks about each person near her, every tick ({@code dungeon/Dungeon.bars}). */
     public static @Nullable Vec3 bars(Run run, ServerPlayer p, @Nullable Vec3 good) {
         MinecraftServer server = run.level.getServer();
-        if (!kept(server)) return null;
+        // (A scene the console shows somebody aboard her is not somebody walking in.)
+        if (!kept(server) || com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(p)) return null;
         // (Whoever logs in somewhere inside was there already.)
         boolean came = off(run, p.position()) <= KEEP && (good == null ? p.tickCount >= 40 : off(run, good) > KEEP);
         if (came && !Team.enough(server, round(run), Team.Quest.SHIP)) {
