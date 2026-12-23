@@ -111,8 +111,8 @@ public final class Objectives {
             // The great fights.
             new Objective("sylar", Part.FIGHTS, "heroesevolved:sylars_watch", List.of(r("netherite_scrap", 2), r("enchanted_golden_apple", 1)), 300,
                     p -> com.jayptucker.heroesevolved.story.sylar.SylarData.get(p.getServer()).wins(p.getUUID()) > 0),
-            // The way back, reported when a trip that beat Sylar lands home (time/wayback/WayBack.home).
-            // (time/wayback/WayBack.home also reports it at once; asked too, for one who was there and logged out before the end.)
+            // The way back: everyone who beat Sylar there. A trip reports it as it lands home (time/wayback/WayBack.home); asked
+            // too, for one who was there and logged out before the end.
             new Objective(WAY_BACK, Part.FIGHTS, "heroesevolved:hiro_sword", List.of(r("netherite_scrap", 2), r("golden_apple", 2)), 300,
                     p -> com.jayptucker.heroesevolved.time.wayback.WayBackData.get(p.getServer()).won()
                             && com.jayptucker.heroesevolved.story.companion.PeterData.get(p.getServer()).savers().contains(p.getUUID())),
