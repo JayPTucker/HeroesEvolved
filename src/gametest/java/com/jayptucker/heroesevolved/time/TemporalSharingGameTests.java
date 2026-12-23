@@ -172,12 +172,14 @@ public final class TemporalSharingGameTests {
             var speedster = scene.player(ModAbilities.SUPERSPEED_ID, 4, 0);
             var villager = net.minecraft.world.entity.EntityType.VILLAGER.create(h.getLevel());
             villager.setPos(speedster.position().add(2, 0, 0));
+            // Never born gifted: a villager's gift is a roll of its own, and one with Superspeed or Space-Time isn't slowed at all.
             villager.getPersistentData().putBoolean(com.jayptucker.heroesevolved.gifted.GiftedMobs.ROLLED, true);
+            com.jayptucker.heroesevolved.mimicry.GiftedVillagers.give(villager, null);
             h.getLevel().addFreshEntity(villager);
             try {
                 h.assertFalse(TemporalSharing.include(speedster, villager), "Perception must be active first");
                 AdvancedTechniques.startPerception(speedster);
-                h.assertTrue(TemporalMobTime.interval(villager) == 3, "The villager starts slowed");
+                h.assertTrue(TemporalMobTime.interval(villager) == 3, "The villager starts slowed: " + TemporalMobTime.interval(villager) + ", " + TimeFlow.status(h.getLevel().getServer()));
                 var click = new PlayerInteractEvent.EntityInteract(speedster, InteractionHand.MAIN_HAND, villager);
                 NeoForge.EVENT_BUS.post(click);
                 h.assertTrue(click.isCanceled() && TemporalSharing.shared(villager), "Right-click shares speed instead of opening trades");
