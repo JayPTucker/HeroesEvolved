@@ -442,6 +442,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     pull request. Name every spot a test uses past its arena, where people stand included, with `harness/LoadedGround.hold`.
     The runner lets go of forced chunks after each batch; a test's own listener that does it runs after the next batch
     has started, and takes that one's ground (the run hangs).
+  - *A move that waits for far ground itself.* A breach finishes opening only once its far mouth's chunk is ticking, some 60
+    blocks out, and a 60-tick test ran out first on GitHub. The move holds that ground; the test pumps it in with
+    `LoadedGround.ticking` before its clock runs on (`VibeBreachAngleGameTests.aBodyIsCarriedThroughASlantedMouth`).
   - *A random start that a short timeout doesn't cover.* A convoy drone starts its circle at a random angle and takes
     ~350 ticks to go round; a 200-tick test failed whenever it began on the far side. Give it the whole cycle.
   - *A failed test that never cleans up* breaks the next one: `succeedWhen` that times out skips its cleanup, and the
