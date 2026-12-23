@@ -26,6 +26,12 @@ public final class JumpPreviewLink {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         return server != null && server.getPlayerList().getPlayers().stream().allMatch(q -> BlackHole.held(q) || com.jayptucker.heroesevolved.newworld.NewWorld.crossed(q));
     }
+    /** Chapter One is over, and nobody is watching anything. */
+    public static boolean done() {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        return server != null && com.jayptucker.heroesevolved.reborn.Reborn.at(server, com.jayptucker.heroesevolved.reborn.Beat.DONE)
+                && server.getPlayerList().getPlayers().stream().noneMatch(q -> AdminStory.running(server, q) != null);
+    }
     public static int dragons() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         return server == null ? -1 : server.getLevel(net.minecraft.world.level.Level.END).getDragons().size();
