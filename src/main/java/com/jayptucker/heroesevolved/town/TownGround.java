@@ -37,13 +37,15 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * A town's ground, in three kinds of piece. The shelves come first and place nothing: each is a level stretch the land is
+ * A town's ground, in four kinds of piece. The shelves come first and place nothing: each is a level stretch the land is
  * shaped to while it is still noise, as a village's houses shape it. The land lays the streets and lots over that and
  * slopes the last few blocks round them to whatever the shaping missed. The furniture, once the buildings stand, is what
- * is on the sidewalks and parked at the curb, drawn with the Odessa city's own lamps, trees and cars.
+ * is on the sidewalks and parked at the curb, drawn with the Odessa city's own lamps, trees and cars. Below is only the
+ * first town's: the rooms under Guynorman's lab ({@link Downstairs}), a piece of ours because a template's own would shape
+ * the land round itself as if it stood on it.
  */
 public final class TownGround extends StructurePiece implements PieceBeardifierModifier {
-    private enum Kind { SHELF, LAND, FURNITURE }
+    private enum Kind { SHELF, LAND, FURNITURE, BELOW }   // saved by number: add at the end
 
     /** How far round a street or lot the ground is cut or banked to meet it: level for two blocks, a block a block to {@link #GENTLE}, then two. */
     static final int BANK = 12;
@@ -89,6 +91,11 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
 
     static TownGround land(TownPlan plan) { return new TownGround(Kind.LAND, plan, over(plan)); }
     static TownGround furniture(TownPlan plan) { return new TownGround(Kind.FURNITURE, plan, over(plan)); }
+    /** The rooms under the lab, or null in a town without one. */
+    static @org.jetbrains.annotations.Nullable TownGround below(TownPlan plan) {
+        Downstairs.Rooms rooms = Downstairs.under(plan);
+        return rooms == null ? null : new TownGround(Kind.BELOW, plan, rooms.box());
+    }
 
     private static BoundingBox over(TownPlan plan) {
         int u0 = 0, v0 = 0, u1 = 0, v1 = 0, y0 = Integer.MAX_VALUE, y1 = Integer.MIN_VALUE;
@@ -112,6 +119,11 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox box, ChunkPos chunk, BlockPos pivot) {
         if (plan == null) return;
+        if (kind == Kind.BELOW) {
+            Downstairs.Rooms rooms = Downstairs.under(plan);
+            if (rooms != null) Downstairs.dig(level, rooms, box, chunk, random);
+            return;
+        }
         BoundingBox mine = getBoundingBox();
         int x0 = Math.max(box.minX(), mine.minX()), z0 = Math.max(box.minZ(), mine.minZ()), x1 = Math.min(box.maxX(), mine.maxX()), z1 = Math.min(box.maxZ(), mine.maxZ());
         if (x0 > x1 || z0 > z1) return;
@@ -363,7 +375,9 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
         // A street that stops goes to gravel, then to a track.
         if (road && end < 5) {
             BlockState track = (Math.floorMod(hash(u, v), 5) < end ? Blocks.GRAVEL : Blocks.COARSE_DIRT).defaultBlockState();
-            return new Paving(Math.floorDiv(h, 2) - 1, track, null, DIRT);
+            // On the way out of the first town its last row is half a step up to the grass, so nobody trips on it.
+            boolean lip = end == 0 && s.main() && plan.wayOut(s, along);
+            return new Paving(Math.floorDiv(h, 2) - 1, track, lip ? (hash(u, v) % 3 == 0 ? Blocks.ANDESITE_SLAB : Blocks.COBBLESTONE_SLAB).defaultBlockState() : null, DIRT);
         }
         int walked = road ? h : h + 1, full = Math.floorDiv(walked, 2) - 1;
         BlockState under, half;
@@ -414,6 +428,18 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
     private static int beat(int along, int side) { return Math.floorMod(along + (side > 0 ? 8 : 0), 16); }
     private static final int LAMP = 0, TREE = 5, BOX = 9;
 
+    /** Where the lanterns of {@code plan}'s street lamps hang, for a drawing of them from far off. */
+    static List<BlockPos> lamps(TownPlan plan) {
+        TownGround g = furniture(plan);
+        List<BlockPos> out = new ArrayList<>();
+        for (Street s : plan.streets) for (int along = s.from() + 6; along <= s.to() - 6; along++) for (int side : new int[] {-1, 1}) {
+            if (beat(along, side) != LAMP || g.clear(s, along) || plan.stage(s, along) && side == plan.stageSide()) continue;
+            int across = s.line() + side * (s.half() + 1);
+            out.add((s.east() ? plan.at(along, across) : plan.at(across, along)).atY(Math.ceilDiv(s.height(along), 2) + 6).relative(g.toRoad(s, side)));
+        }
+        return out;
+    }
+
     /** Whether {@code s} must keep its sidewalks and curbs clear at {@code along}: a street opens there, or a lane will one day. */
     private boolean clear(Street s, int along) {
         return crossing(s, along, TownPlan.WALK + 2) != null || !s.east() && Math.abs(Math.abs(along) - TownPlan.LANE_AT) <= TownPlan.SIDE + TownPlan.WALK + 2;
@@ -428,6 +454,9 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
                 for (int side : new int[] {-1, 1}) {
                     int beat = beat(along, side), seed = hash(along * 2 + side, s.line() + (s.east() ? 1000 : 0));
                     int across = s.line() + side * (s.half() + 1);
+                    // In front of the story's lot the sidewalk is kept clear; across the street only the lamps stay.
+                    if (plan.stage(s, along) && (beat != LAMP || side == plan.stageSide())) continue;
+                    if (beat == TREE && plan.wayOut(s, along)) continue;   // nor does a branch hang over the way out
                     if (beat == LAMP) prop(c, s, along, across, 3, (x, y, z) -> Streets.lamp(c, x, y, z, toRoad(s, side)));
                     else if (beat == TREE) prop(c, s, along, across, 4, (x, y, z) -> Streets.tree(c, x, y, z, toRoad(s, side), seed % 3));
                     else if (beat == BOX && s.main() && seed % 3 != 0) prop(c, s, along, across, 1, (x, y, z) -> {
@@ -441,6 +470,12 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
             }
         }
         if (!whole) return;
+        // The last lamp, where the way out leaves the first town: across the road from the town's sign.
+        int way = plan.stageSide();
+        if (way != 0) {
+            Street main = plan.streets.getFirst();
+            prop(c, main, (way > 0 ? main.to() : main.from()) - way, -way * (main.half() + 1), 3, (x, y, z) -> Streets.lamp(c, x, y, z, toRoad(main, -way)));
+        }
         // The town's own sign at each end of main street; the town writes its name and people on it (village/Projects).
         for (TownPlan.Welcome w : plan.welcomes()) {
             BlockPos foot = w.foot();
@@ -496,6 +531,7 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
     private void park(CityCanvas c, Street s, int along, int seed) {
         int h = s.height(along);
         if ((h & 1) != 0) return;
+        for (int i = -1; i < 6; i++) if (plan.stage(s, along + i) || plan.wayOut(s, along + i)) return;
         for (int i = 0; i < 5; i++) if (s.height(along + i) != h || clear(s, along + i) || s.main() && Math.abs(along + i) < 4) return;
         int side = seed % 2 == 0 ? 1 : -1, across = s.line() + side * s.half();
         BlockPos at = s.east() ? plan.at(along, across) : plan.at(across, along);

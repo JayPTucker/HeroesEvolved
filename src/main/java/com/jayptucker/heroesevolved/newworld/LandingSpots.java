@@ -46,6 +46,44 @@ public final class LandingSpots {
         return new BlockPos(x, height(world, x, z), z);
     }
 
+    /**
+     * A spot to come down on round the first town, whose bell is at {@code bell}: near it for the first, further out for
+     * the others, in the widest gap between those already down as the bell sees them, and still well apart from each.
+     */
+    public static BlockPos round(ServerLevel world, BlockPos bell, List<BlockPos> taken, RandomSource random) {
+        int least = taken.isEmpty() ? NewWorldGeometry.TOWN_FIRST_LEAST : NewWorldGeometry.TOWN_LEAST, most = taken.isEmpty() ? NewWorldGeometry.TOWN_FIRST_MOST : NewWorldGeometry.TOWN_MOST;
+        double[] gap = gap(bell, taken);
+        BlockPos best = null;
+        double bestScore = Double.NEGATIVE_INFINITY;
+        for (int i = 0; i < NewWorldGeometry.TRIES; i++) {
+            // The middle of the gap first, then more and more of it, then anywhere; and further out once that hasn't done.
+            double tried = i / (double) NewWorldGeometry.TRIES, a = tried < .75 ? gap[0] + gap[1] * (random.nextDouble() - .5) * (.3 + tried) : random.nextDouble() * Math.PI * 2;
+            double d = least + random.nextDouble() * (most - least) * (tried < .5 ? 1 : 1.5);
+            int x = bell.getX() + (int) Math.round(Math.cos(a) * d), z = bell.getZ() + (int) Math.round(Math.sin(a) * d);
+            double nearest = nearest(taken, new BlockPos(x, 0, z));
+            if (nearest < NewWorldGeometry.NEVER_NEARER) continue;
+            int y = height(world, x, z);
+            boolean land = land(world, x, y, z), apart = nearest >= NewWorldGeometry.APART_LEAST, open = land && open(world, x, y, z);
+            if (land && apart && open) return new BlockPos(x, y, z);
+            double score = (land ? 10000 : 0) + (land && apart ? 5000 : 0) + (open ? 300 : 0) - Math.abs(d - (least + most) / 2.0);
+            if (score > bestScore) { bestScore = score; best = new BlockPos(x, y, z); }
+        }
+        // So many are down round it that nowhere is far enough from them all: further out, by the old rule.
+        return best != null ? best : pick(world, taken, random);
+    }
+
+    /** The middle of the widest gap between {@code taken} as seen from {@code bell}, and how wide it is, in radians. */
+    private static double[] gap(BlockPos bell, List<BlockPos> taken) {
+        if (taken.isEmpty()) return new double[] {0, Math.PI * 2};
+        double[] at = taken.stream().mapToDouble(p -> Math.atan2(p.getZ() - bell.getZ(), p.getX() - bell.getX())).sorted().toArray();
+        double middle = 0, widest = 0;
+        for (int i = 0; i < at.length; i++) {
+            double next = i + 1 < at.length ? at[i + 1] : at[0] + Math.PI * 2;
+            if (next - at[i] > widest) { widest = next - at[i]; middle = (next + at[i]) / 2; }
+        }
+        return new double[] {middle, widest};
+    }
+
     /** Open country, level for a good few blocks round: by its biome no wood stands on it and no snow lies, and it doesn't fall away. */
     static boolean open(ServerLevel world, int x, int y, int z) {
         Holder<Biome> biome = biome(world, x, y, z);

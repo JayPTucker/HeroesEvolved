@@ -281,7 +281,7 @@ public final class TownTalk {
                     "There's rock out where the lights came down that falls up. I'm not joking. Let go of a bit and it leaves.",
                     "Somebody told me they saw a person drop out of the clouds, get up, and walk off. I asked them to go easy on the cider.",
                     "The sky tore open. That's the only way I can put it. Then it shut again, and everyone went to work.", "Weird? The sun's been a funny colour some mornings. Maybe it's my eyes.",
-                    "Dogs barking at nothing, compasses spinning round. It settles down after a day or two.", "Not since I moved the mirror out of the hall.",
+                    "No compass here points north. They all lean the same way. My lad says it's the sea.", "Not since I moved the mirror out of the hall.",
                     "People keep turning up with no bags, no coat and no idea where they are. You, for one.");
         }
 

@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.newworld;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -33,6 +34,7 @@ public final class LandingAhead {
     public static boolean ready(ServerPlayer p) {
         ServerLevel world = NewWorld.world(p.getServer());
         if (world == null || SPOTS.containsKey(p.getUUID())) return false;
+        if (!FirstTown.ready(world)) return false;   // everyone lands round it, so it is chosen first
         BlockPos at = pick(world);
         SPOTS.put(p.getUUID(), at);
         VillageTickets.hold(world, at, key(p.getUUID()), REACH);
@@ -42,7 +44,9 @@ public final class LandingAhead {
     /** {@code p}'s landing: the one made ready, or one picked now. Its land stays held until {@link #done}. */
     static BlockPos take(ServerPlayer p, ServerLevel world) {
         BlockPos at = SPOTS.remove(p.getUUID());
-        return at == null ? pick(world) : at;
+        if (at != null) return at;
+        FirstTown.await(world);
+        return pick(world);
     }
 
     /** They are down, let go or gone: their land is held by whoever stands on it from here. */
@@ -56,7 +60,8 @@ public final class LandingAhead {
         MinecraftServer server = world.getServer();
         List<BlockPos> taken = new ArrayList<>(NewWorldData.get(server).landings());
         taken.addAll(SPOTS.values());
-        return LandingSpots.pick(world, taken, world.random);
+        BlockPos bell = FirstTown.bell(world);
+        return bell == null ? LandingSpots.pick(world, taken, world.random) : LandingSpots.round(world, bell, taken, world.random);
     }
 
     static String key(UUID id) { return "landing:" + id; }

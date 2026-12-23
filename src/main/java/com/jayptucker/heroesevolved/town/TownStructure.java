@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -11,10 +12,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -67,20 +72,24 @@ public final class TownStructure extends Structure {
     @Override protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         ChunkPos chunk = context.chunkPos();
         int x = chunk.getMiddleBlockX(), z = chunk.getMiddleBlockZ();
+        // The first town was planned before anyone came down here (FirstTown): it stands where it was put.
+        TownPlan first = FirstTown.pinned(context.chunkGenerator(), chunk);
+        if (first != null) return Optional.of(new GenerationStub(new BlockPos(x, first.lots().getFirst().ground(), z), pieces -> build(first, context, pieces)));
+        Ground ground = new Ground(context.chunkGenerator(), context.randomState(), context.heightAccessor());
         int sea = context.chunkGenerator().getSeaLevel();
         // Asking the generator how high its land is costs over a millisecond a column, so every place is tried on a guess
         // at the land first ({@link #rough}): a search for the nearest town asks about dozens of places without one.
-        boolean guess = context.chunkGenerator() instanceof NoiseBasedChunkGenerator;
+        boolean guess = ground.guesses();
         // Asked of the biome first: it is far cheaper than a plan.
-        int middle = guess ? rough(context, x, z) : height(context, x, z);
+        int middle = guess ? ground.rough(x, z) : ground.height(x, z);
         if (!context.validBiome().test(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(middle), QuartPos.fromBlock(z),
                 context.randomState().sampler()))) return Optional.empty();
         for (int turn = 0, asked = 0; turn < TRIES && asked < 2; turn++) {
             int cx = x + context.random().nextInt(2 * ASIDE + 1) - ASIDE, cz = z + context.random().nextInt(2 * ASIDE + 1) - ASIDE;
             long seed = context.random().nextLong();
-            if (guess && TownPlan.draw(cx, cz, land(sea, 2, (wx, wz) -> rough(context, wx, wz)), 2, RandomSource.create(seed)) == null) continue;
+            if (guess && TownPlan.draw(cx, cz, land(sea, 2, ground::rough), 2, RandomSource.create(seed)) == null) continue;
             asked++;
-            TownPlan plan = TownPlan.draw(cx, cz, land(sea, 3, (wx, wz) -> height(context, wx, wz)), RandomSource.create(seed));
+            TownPlan plan = TownPlan.draw(cx, cz, land(sea, 3, ground::height), RandomSource.create(seed));
             if (plan == null) continue;
             return Optional.of(new GenerationStub(new BlockPos(x, plan.lots().getFirst().ground(), z), pieces -> build(plan, context, pieces)));
         }
@@ -88,7 +97,7 @@ public final class TownStructure extends Structure {
     }
 
     /** {@code heights} as a plan asks for them: once for each square of {@code 2^bits} blocks (it looks at the same places many times), and water under {@code sea}. */
-    private static TownPlan.Land land(int sea, int bits, TownPlan.Land heights) {
+    static TownPlan.Land land(int sea, int bits, TownPlan.Land heights) {
         Long2IntOpenHashMap seen = new Long2IntOpenHashMap();
         return (wx, wz) -> seen.computeIfAbsent(ChunkPos.asLong(wx >> bits, wz >> bits), k -> {
             int half = 1 << bits - 1, h = heights.at((wx >> bits << bits) + half, (wz >> bits << bits) + half);
@@ -96,20 +105,28 @@ public final class TownStructure extends Structure {
         });
     }
 
-    /** About how high the land is, from the shape of the terrain alone, without its small noise or its caves. */
-    private static int rough(GenerationContext context, int x, int z) {
-        var density = context.randomState().router().initialDensityWithoutJaggedness();
-        int low = context.heightAccessor().getMinBuildHeight(), high = context.heightAccessor().getMaxBuildHeight();
-        while (high - low > 1) {
-            int y = (low + high) >> 1;
-            // The game takes this much off before it adds its noise (NoiseRouterData), so this is where the noise is even.
-            if (density.compute(new DensityFunction.SinglePointContext(x, y, z)) > -0.703125) low = y; else high = y;
-        }
-        return high + 2;   // the noise lifts the land about this much on the whole
-    }
+    /** A world's land as its generator will make it, asked without making any of it (from any thread). */
+    record Ground(ChunkGenerator generator, RandomState random, LevelHeightAccessor heights) {
+        /** Whether it can be guessed at from the shape of its terrain ({@link #rough}): not on a superflat. */
+        boolean guesses() { return generator instanceof NoiseBasedChunkGenerator; }
 
-    private static int height(GenerationContext context, int x, int z) {
-        return context.chunkGenerator().getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+        /** About how high the land is, from the shape of the terrain alone, without its small noise or its caves. */
+        int rough(int x, int z) {
+            var density = random.router().initialDensityWithoutJaggedness();
+            int low = heights.getMinBuildHeight(), high = heights.getMaxBuildHeight();
+            while (high - low > 1) {
+                int y = (low + high) >> 1;
+                // The game takes this much off before it adds its noise (NoiseRouterData), so this is where the noise is even.
+                if (density.compute(new DensityFunction.SinglePointContext(x, y, z)) > -0.703125) low = y; else high = y;
+            }
+            return high + 2;   // the noise lifts the land about this much on the whole
+        }
+
+        int height(int x, int z) { return generator.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, heights, random); }
+
+        Holder<Biome> biome(int x, int y, int z) {
+            return generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), random.sampler());
+        }
     }
 
     private static void build(TownPlan plan, GenerationContext context, StructurePiecesBuilder pieces) {
@@ -123,6 +140,8 @@ public final class TownStructure extends Structure {
             pieces.addPiece(new PoolElementStructurePiece(context.structureTemplateManager(), template, at, 1, turn,
                     template.getBoundingBox(context.structureTemplateManager(), at, turn), LiquidSettings.IGNORE_WATERLOGGING));
         }
+        TownGround below = TownGround.below(plan);
+        if (below != null) pieces.addPiece(below);
         pieces.addPiece(TownGround.furniture(plan));
     }
 }

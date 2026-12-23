@@ -244,6 +244,7 @@ public final class BuildFalls {
         for (ServerPlayer p : f.level.players()) if (p.position().subtract(land).horizontalDistance() < Math.min(NOBODY_WITHIN, f.near)) return false;
         int r = f.round();
         BlockPos at = BlockPos.containing(land);
+        if (com.jayptucker.heroesevolved.town.FirstTown.near(f.level, at, r)) return false;
         for (int x = at.getX() - r >> 4; x <= at.getX() + r >> 4; x++) for (int z = at.getZ() - r >> 4; z <= at.getZ() + r >> 4; z++) {
             LevelChunk chunk = f.level.getChunk(x, z);
             if (PlayerBuilt.touched(chunk)) return false;
@@ -392,7 +393,7 @@ public final class BuildFalls {
     }
 
     /** The compass direction of {@code to} from {@code from}, in words. */
-    private static Component way(Vec3 from, Vec3 to) {
+    public static Component way(Vec3 from, Vec3 to) {
         String[] ways = {"south", "southwest", "west", "northwest", "north", "northeast", "east", "southeast"};
         double yaw = Math.toDegrees(Math.atan2(-(to.x - from.x), to.z - from.z));
         return Component.translatable("newworld.heroesevolved.way." + ways[Math.floorMod((int) Math.round(yaw / 45), 8)]);

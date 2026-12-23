@@ -56,9 +56,9 @@ public final class TownGameTests {
         java.util.Map<TownPlan.Design, BlockPos> stand = new java.util.LinkedHashMap<>();
         int i = 0;
         for (TownPlan.Design d : TownPlan.designs()) {
-            BlockPos at = new BlockPos(12000 + 40 * (i % 6), -61, 12000 + 40 * (i / 6));
+            BlockPos at = new BlockPos(12000 + 48 * (i % 6), -61, 12000 + 48 * (i / 6));
             i++;
-            ChunkPos.rangeClosed(new ChunkPos(at.offset(-4, 0, -4)), new ChunkPos(at.offset(28, 0, 28))).forEach(c -> level.setChunkForced(c.x, c.z, true));
+            ChunkPos.rangeClosed(new ChunkPos(at.offset(-4, 0, -4)), new ChunkPos(at.offset(36, 0, 36))).forEach(c -> level.setChunkForced(c.x, c.z, true));
             Blueprint.load("town/" + d.id()).place(level, at, Rotation.NONE);
             stand.put(d, at);
         }
@@ -67,7 +67,7 @@ public final class TownGameTests {
             stand.forEach((d, at) -> {
                 var found = TownAudit.of(level, d, at);
                 found.forEach((kind, places) -> places.forEach(p -> { wrong.add(kind + ": " + p); System.out.println("TOWN ROOMS " + kind + ": " + p); }));
-                ChunkPos.rangeClosed(new ChunkPos(at.offset(-4, 0, -4)), new ChunkPos(at.offset(28, 0, 28))).forEach(c -> level.setChunkForced(c.x, c.z, false));
+                ChunkPos.rangeClosed(new ChunkPos(at.offset(-4, 0, -4)), new ChunkPos(at.offset(36, 0, 36))).forEach(c -> level.setChunkForced(c.x, c.z, false));
             });
             h.assertTrue(wrong.isEmpty(), wrong.size() + " faults: " + wrong.stream().limit(6).toList());
             h.succeed();
@@ -275,7 +275,7 @@ public final class TownGameTests {
     }
 
     /** The test world makes land without structures; {@code on} has it make them, as a real world does. */
-    private static void structures(ServerLevel level, boolean on) {
+    static void structures(ServerLevel level, boolean on) {
         try {
             var data = level.getServer().getWorldData();
             var now = data.worldGenOptions();

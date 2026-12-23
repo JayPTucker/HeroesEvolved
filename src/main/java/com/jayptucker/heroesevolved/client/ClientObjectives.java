@@ -147,10 +147,15 @@ public final class ClientObjectives {
             if (mc.player == null || mc.options.hideGui || mc.screen != null || mc.getDebugOverlay().showDebugScreen() || !known()) return;
             if (ClientBossLives.fighting()) return;
             Objectives.Objective next = current();
-            int waiting = claimable();
+            int waiting = claimable(), town = 0;
+            // The town they saw from the sky, until they get there: before anything the Journal picks, and over what they picked themselves.
+            if (!hidden() && com.jayptucker.heroesevolved.client.town.FirstTownClient.ahead()) {
+                town = com.jayptucker.heroesevolved.client.town.FirstTownClient.track(g, g.guiWidth() - WIDTH - 4, Math.max(54, g.guiHeight() / 3), WIDTH) + 3;
+                if (Objectives.AUTO.equals(tracked)) next = null;
+            }
             if (next == null && waiting == 0) return;
             Font font = mc.font;
-            int w = WIDTH, x = g.guiWidth() - w - 4, y = Math.max(54, g.guiHeight() / 3);
+            int w = WIDTH, x = g.guiWidth() - w - 4, y = Math.max(54, g.guiHeight() / 3) + town;
             List<FormattedCharSequence> hint = next == null ? List.of() : font.split(next.hint(), w - 10);
             if (hint.size() > 4) {
                 // Four lines at most, the last ending in an ellipsis rather than mid-sentence.

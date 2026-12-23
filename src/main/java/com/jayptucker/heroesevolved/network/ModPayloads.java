@@ -42,6 +42,7 @@ public final class ModPayloads {
             .playToServer(FilmSkippedPayload.TYPE, FilmSkippedPayload.STREAM_CODEC, FilmSkippedPayload::handle)
             .playToServer(FilmReadyPayload.TYPE, FilmReadyPayload.STREAM_CODEC, FilmReadyPayload::handle)
             .playToClient(LandfallPayload.TYPE, LandfallPayload.STREAM_CODEC, LandfallPayload::handle)
+            .playToClient(com.jayptucker.heroesevolved.town.TownAheadPayload.TYPE, com.jayptucker.heroesevolved.town.TownAheadPayload.STREAM_CODEC, com.jayptucker.heroesevolved.town.TownAheadPayload::handle)
             .playToClient(HoleEatPayload.TYPE, HoleEatPayload.STREAM_CODEC, HoleEatPayload::handle)
             .playToClient(GrimePayload.TYPE, GrimePayload.STREAM_CODEC, GrimePayload::handle)
             .playToClient(BladeWoundsPayload.TYPE, BladeWoundsPayload.STREAM_CODEC, BladeWoundsPayload::handle)

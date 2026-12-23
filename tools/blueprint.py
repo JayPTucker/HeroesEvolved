@@ -154,6 +154,8 @@ def parse(path):
                 errors.append(f"marker @{marker}: paintings look like @painting:<variant>:<north|south|east|west>")
             elif not variant_file.exists():
                 errors.append(f"marker @{marker}: no painting variant {variant_file.name}")
+        if marker.startswith('frame:') and (len(marker.split(':')) != 3 or marker.split(':')[2] not in ("north", "south", "east", "west")):
+            errors.append(f"marker @{marker}: item frames look like @frame:<vanilla item>:<north|south|east|west>")
     width, depth = bp.width, bp.depth
     for y, layer in enumerate(ordered):
         if len(layer) != depth:
@@ -740,6 +742,19 @@ def paintings(bp):
     return found
 
 
+def frames(bp):
+    """An item frame for each @frame:<vanilla item>:<facing> cell, on the wall behind it, holding the item (a clock tells the
+    time). In the exported template only: Blueprint.place hangs paintings, not these."""
+    found = []
+    for x, y, z, ch in bp.cells():
+        marker = bp.markers.get(ch) or ""
+        if marker.startswith("frame:"):
+            _, item, facing = marker.split(":")
+            found.append({"blockPos": ("list", 3, [x, y, z]), "pos": ("list", 6, [x + 0.5, y + 0.5, z + 0.5]),
+                          "nbt": {"id": "minecraft:item_frame", "Facing": ("byte", FACE_BIT[facing]), "Item": {"id": "minecraft:" + item, "count": 1}}})
+    return found
+
+
 # What a town's shopkeepers wear, by @keeper:<trade>. Their goods are ours (town/Shops), whatever their trade.
 KEEPERS = {"grocer": "farmer", "books": "librarian", "hardware": "toolsmith", "pharmacy": "cleric", "butcher": "butcher", "tailor": "shepherd",
            "post": "cartographer", "hotel": "nitwit", "diner": "butcher", "garage": "weaponsmith"}
@@ -789,7 +804,7 @@ def to_nbt(bp, out):
                             "back_text": {"messages": ("list", 8, ['""'] * 4), "color": "black", "has_glowing_text": ("byte", 0)}}
         blocks.append(block)
     root = {"size": ("list", 3, [bp.width, bp.height, bp.depth]), "palette": ("list", 10, palette),
-            "blocks": ("list", 10, blocks), "entities": ("list", 10, paintings(bp) + people(bp)), "DataVersion": 3955}
+            "blocks": ("list", 10, blocks), "entities": ("list", 10, paintings(bp) + frames(bp) + people(bp)), "DataVersion": 3955}
     pathlib.Path(out).parent.mkdir(parents=True, exist_ok=True)
     pathlib.Path(out).write_bytes(gzip.compress(write_nbt(root), mtime=0))
     print(f"PASS: exported {out} ({bp.width}x{bp.height}x{bp.depth}, {len(blocks)} blocks, {len(palette)} states)")

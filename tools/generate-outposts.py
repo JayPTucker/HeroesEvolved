@@ -68,7 +68,7 @@ class Outpost(towns.Town):
     """A grid with the Bureau's look, its ground at layer `ground` (people stand one above)."""
 
     # Noonday uses more block states than the shared pool has letters: the Cyrillic alphabet, less the letters that look like ours.
-    POOL = towns.Town.POOL + 'БГДЖЗИЙЛПУФЦЧШЩЪЫЬЭЮЯбвгджзийклмнптфцчшщъыьэюяЂЄЉЊЋЏђєљњћџѢѣѦѧѪѫѮѯѰѱѲѳѴѵҐґҒғҖҗҘҙҚқҢңҮүҰұҲҳҶҷӘәӨө'
+    POOL = towns.Town.POOL + 'ЂЄЉЊЋЏђєљњћџѢѣѦѧѪѫѮѯѰѱѲѳѴѵҐґҒғҖҗҘҙҚқҢңҮүҰұҲҳҶҷӘәӨө'
 
     def __init__(self, w, h, d, ground=0):
         super().__init__(w, h, d, 'meridian')

@@ -52,7 +52,7 @@ final class TownPeople {
         VillageMemory.Village v = VillageMemory.of(level, bell);
         level.setDayTime(level.getDayTime() / 24_000 * 24_000 + 3_000);
         List<Shops.Post> shops = Shops.posts(level, v, "keeper:"), officers = Shops.posts(level, v, "officer");
-        long drawn = plan.lots().stream().filter(l -> l.design() != null && l.design().id().startsWith("shops/")).count();
+        long drawn = plan.lots().stream().filter(l -> l.design() != null && l.design().id().startsWith("shops/") && l.design() != TownPlan.STORE).count();   // the general store waits for whoever keeps it
         h.assertTrue(shops.size() == drawn && drawn >= 5, "A counter in every shop: " + shops.size() + " in " + drawn);
         for (Shops.Post post : shops) {
             h.assertTrue(!level.getBlockState(post.at().below()).isAir() && level.isEmptyBlock(post.at()) && level.isEmptyBlock(post.at().above()), "Room to stand at " + post);

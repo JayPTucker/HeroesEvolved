@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.hole;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.newworld.CloudFall;
 import com.jayptucker.heroesevolved.client.newworld.LandfallClient;
 import com.jayptucker.heroesevolved.endgame.hole.DriftGeometry;
 import com.jayptucker.heroesevolved.endportal.PlungeGeometry;
@@ -47,6 +48,11 @@ public final class FloatingArms {
             RenderSystem.setShaderColor(lit[0], lit[1], lit[2], 1);
             draw(event, adrift(drift, 1), adrift(drift, -1), LightTexture.pack(Math.round(Mth.clamp(12 + 3 * DriftGeometry.smooth(DriftGeometry.TURN, DriftGeometry.TURNED, drift), 0, 15)), 0));
             RenderSystem.setShaderColor(1, 1, 1, 1);
+        }
+        // Through the clouds: thrown up ahead at once, and held there by the wind.
+        else if (CloudFall.on()) {
+            float e = NewWorldGeometry.EYES_OPEN + 18 + CloudFall.age(partial);
+            draw(event, falling(e, 1), falling(e, -1), LightTexture.FULL_BRIGHT);
         }
         else if (eyes >= 0) draw(event, falling(eyes, 1), falling(eyes, -1), LightTexture.FULL_BRIGHT);
     }

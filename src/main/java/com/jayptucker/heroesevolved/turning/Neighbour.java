@@ -89,6 +89,7 @@ public final class Neighbour {
         if (world == null || world.players().isEmpty()) { leave(); return; }
         TurningData data = TurningData.get(server);
         if (data.home == null) settle(world, data);
+        if (data.home != null && data.town == null) named(world, data);
         if (data.home != null) keep(world, data);
     }
 
@@ -106,6 +107,19 @@ public final class Neighbour {
             data.town = v.bell();
             data.setDirty();
             HeroesEvolved.LOGGER.info("Guynorman keeps the observatory of {}", v.name());
+            return;
+        }
+    }
+
+    /** The first town's dome is his before anyone has seen the town ({@code town/FirstTown}): its bell, once somebody comes near it. */
+    private static void named(ServerLevel world, TurningData data) {
+        BlockPos dome = cell(data, DAY);
+        for (ServerPlayer p : world.players()) {
+            BlockPos bell = p.isSpectator() || !p.blockPosition().closerThan(dome, 256) ? null : Observatory.bell(world, p.blockPosition());
+            if (bell == null || !data.home.equals(Observatory.in(world, bell))) continue;
+            VillageMemory.of(world, bell);
+            data.town = bell;
+            data.setDirty();
             return;
         }
     }

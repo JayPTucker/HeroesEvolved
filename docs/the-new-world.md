@@ -13,6 +13,7 @@ black hole"). Once the island is gone too, you are adrift in space, in your own 
 | --- | --- |
 | **Adrift in space** (11 s) | Black, then stars. You float weightless in your own eyes, your two hands before you, pieces of the End turning round you. You look over toward the sun: square like the game's own (round under a shader pack that draws it round), a small Earth beyond it, square or round as the sun is. The power Sylar held tears past your shoulder in one beam, twenty colours wound together, crosses the dark and **strikes the sun**. It tears a hole in its face: a burning wound ringed in black, bright cracks running out from it, blocks of the sun thrown off, and the first of the solar flare, a wave of light, spreading out on both sides toward Earth |
 | **The rift** | Before you can do anything the dark behind you cracks and breaks open on a blinding light. It drags you in backward, you are swung round to face it, and everything goes white |
+| **Through the clouds** (about 3 s) | The white tears open and you are falling face down through cloud, the hole's violet light still streaming off your hands. For a moment there is a gap in it, and through the gap the land, a long way down in the sun: fields, a river, and a small town with a **white dome** that flashes as the sun catches it. Then cloud again, and white. This is also where your game loads the new world: on a slow computer you fall through cloud for as long as that takes, a minute at most |
 | **Opening your eyes** (8 s) | Wind. Your eyes open on a sunny sky, still your own, and in it the sun the powers struck, golden and swollen, the flare spreading from both its sides (it stays so all the way down, and into the title below); you are falling. You roll over, your arms out before you, and there is the land, far below. If it was night or raining there, it is the next sunny morning (unless someone else is already awake in the new world: their day is never changed). An Eclipse due that day comes the day after |
 | **The fall** | Then you see yourself from outside, about 220 blocks up, wrapped in violet light like a falling star, with a long tail behind you and shards of End stone burning off it. You tumble head over heels, arms and legs flailing, then settle belly-down and spread wide like a skydiver, the wind shaking your arms and legs, your head up to watch the land; just before the ground you snap upright, feet first, an arm across your face. The camera watches from over your shoulder as the land rushes up, then from the ground as you come in. Anyone near sees your body fall the same way. You can't move while you fall, and nothing can hurt you |
 | **The strike** | You hit the ground in a flash and a crater opens round you, and you're thrown flat in it. Your own strike never hurts you |
@@ -31,11 +32,32 @@ up it comes over your head and crashes ahead of you, mostly destroyed ([falling-
 
 Narration comes in chat, one line at a time. Nobody in this world has heard of Sylar.
 
-**Where you land.** The first person to fall lands near the middle of the new world; everyone after them lands a
-**kilometre or two** from the others, always on land, and on open, level ground without snow wherever there is some. Finding each other is the first job (the radio helps).
+**Where you land.** Everyone comes down round the same town, the one you saw from the clouds: the first of you 400 to 700
+blocks from it, the others farther out on different sides of it, always on land, and on open, level ground without
+snow wherever there is some. You are too far apart to see each other, but you all saw the same dome.
 
 **If you leave while held** in the hole, you cross the moment you log back in. If you leave while falling, the fall
 picks up where it was.
+
+## The town with the white dome
+
+As you get up you remember it: *"There was a town on the way down. A white dome, off to the northeast. If the others saw it
+too, that's where they'll go. Somebody there might know a way home."* The direction is your own, from where you came down.
+
+- **The tracker** at the side of the screen says how far it is and which way, until you walk into the town. It goes by
+  itself once you are there. (Hide the tracker in the Journal and this goes with it.)
+- **By night the dome's lamp sweeps the sky,** as a lighthouse's does, and it can be seen from more than a kilometre off.
+  The street lamps show from far off too, as points of light.
+- **It is a town like the others** ([below](#towns)), with everything one can have: the hall and its green, the
+  grocer, the bookshop, the post office, the diner, the hotel, the police station, and the observatory with the white dome.
+  That is where **Guynorman** lives, with the map room, the telescope, a kitchen with a big table, and rooms upstairs.
+- **One shop is shut,** near the edge of town, with a bench outside it and a bare lot next door. Its doors are locked for now.
+- **A barn** stands alone in a wheat field a short walk past the last street lamp, with a trodden way to it, where there is
+  open ground for one. A world with no such ground has none.
+
+**In a world you already play,** where somebody had landed before this was added, nothing moves: there is no first town, new
+players land a kilometre or two from the others as before, and Guynorman stays where he lived, or lives in the first town
+with an observatory that anyone comes to.
 
 ## Living there
 
@@ -384,6 +406,9 @@ The console's **New world (2.0)** row and `/heroesevolved newworld` ([admin-menu
 | Cancel | `newworld land` | Every fall still in the sky strikes where it is |
 | | `newworld status` | Who has crossed, how, the power they left, where they came down |
 | | `newworld generation` | What `config/heroesevolved-new-world.toml` does: terrain, seed, and what its generation leaves out |
+
+The **First town (2.0)** row ([admin-menu.md](admin-menu.md)) shows where the town is and who has been there, takes someone to
+it or to the barn, and has the switches a later part of the story will use.
 
 The black hole's row keeps **Release**: a held player goes back to where they came into the End from, with everything,
 instead of crossing.

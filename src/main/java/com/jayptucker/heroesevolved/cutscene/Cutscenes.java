@@ -66,7 +66,7 @@ public final class Cutscenes {
     /** The dark before each scene, at least and at most, while the place it plays in loads (ticks). */
     public static final int DARK = 80, DARK_MOST = 300;
     /** Sylar's death to the strike, one after another, as the ending plays them (the fall's shows the volume's title too, if it is on). */
-    public static final List<Cutscene> ENDING = List.of(Cutscene.DEATH, Cutscene.SPACE, Cutscene.FALL);
+    public static final List<Cutscene> ENDING = List.of(Cutscene.DEATH, Cutscene.SPACE, Cutscene.CLOUDS, Cutscene.FALL);
 
     private static final class Show {
         final ServerPlayer player;
@@ -101,7 +101,7 @@ public final class Cutscenes {
             case WAKE, BUTTERFLY, THEFT -> WayBack.rehearsal(c);
             case DEATH -> new DeathRehearsal();
             case SPACE -> SolarFlare.rehearsal();
-            case FALL, VOLUME -> Landfall.rehearsal(c);
+            case CLOUDS, FALL, VOLUME -> Landfall.rehearsal(c);
             case PLUNGE -> new PlungeRehearsal();
             case GREETING -> new GreetingRehearsal();
             case CHAPTER_THREE -> WayBack.rehearsal(c);
@@ -169,7 +169,7 @@ public final class Cutscenes {
         show.ticks = -1;
         dark(show.player);
         // What comes after the last cut, they see with the blade's pieces in them (its own burst puts them there).
-        if (c == Cutscene.SPACE || c == Cutscene.FALL || c == Cutscene.VOLUME) BladeWounds.showing(show.player);
+        if (c == Cutscene.SPACE || c == Cutscene.CLOUDS || c == Cutscene.FALL || c == Cutscene.VOLUME) BladeWounds.showing(show.player);
         show.scene.set(show.player);
     }
 

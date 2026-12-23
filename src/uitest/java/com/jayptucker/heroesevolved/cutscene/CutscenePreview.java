@@ -73,6 +73,7 @@ public final class CutscenePreview {
             case WAKE, BUTTERFLY, THEFT -> com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
             case DEATH -> com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing();
             case SPACE -> com.jayptucker.heroesevolved.client.hole.DriftFilm.playing();
+            case CLOUDS -> com.jayptucker.heroesevolved.client.newworld.CloudFall.on();
             case FALL -> com.jayptucker.heroesevolved.client.newworld.LandfallClient.on();
             case PLUNGE, GREETING -> com.jayptucker.heroesevolved.client.hole.PlungeFilm.playing();
             case VOLUME -> com.jayptucker.heroesevolved.client.newworld.VolumeTitle.on();

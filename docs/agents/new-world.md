@@ -12,7 +12,9 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Keys, routing, respawn, the travel bar, sleep, its End's way out, newcomers, the ender chest line | `newworld/NewWorld` |
 | Saved records (who crossed, how, the power and Mastery left, the ender chest's contents, the landing, the pieces of the End still to come down) | `newworld/NewWorldData` |
 | Every number (landing spacing, fall height, shots, lines, pieces of the End) | `newworld/NewWorldGeometry` |
-| Picking a landing (on land, 1 to 2 km from the others) | `newworld/LandingSpots` |
+| Picking a landing: round the first town (`round`), or in a world without one 1 to 2 km from the others | `newworld/LandingSpots` |
+| Falling through the clouds while their game loads the land | `newworld/CloudGeometry` (its clock, and when it may end), `client/newworld/CloudFall`, `shaders/core/heroes_cloudfall.fsh` ([below](#falling-through-the-clouds)) |
+| The first town, its lab and the rooms under it, Peter's shop and barn, the way there | `town/FirstTown` and the classes in [its own section](#the-first-town) |
 | The crossing itself (strip, stash, drop) | `newworld/Crossing` |
 | Adrift in space, the sun struck, the rift | `endgame/hole/DriftGeometry` (every beat and place, shared with the server's timings), `client/hole/DriftFilm` (clock, look, sounds, light), `client/effects/setpiece/DriftArt` (stars, pieces of the End, the rift), `DriftSunArt` (the sun, the beam, the wound, Earth), `SpaceStage` (the stage itself), `client/hole/FloatingArms` (your two hands) |
 | The landing picked and its land made while the films play | `newworld/LandingAhead` |
@@ -92,6 +94,30 @@ state-driven whole-body pose like Glacier Ride's skater, not a gesture. It turns
 the limbs shaking in the wind), the brace (from `BRACE_FROM` blocks over the ground: upright, feet first, forearms across
 the face). Everyone who sees them sees it: `LandfallPayload` carries the player's id and goes to them and whoever tracks
 them, and `LandfallClient.faller(id)` keeps each fall's start and aim.
+
+## Falling through the clouds
+
+The user (December 22, 2026) wanted the wait between the rift's white and the fall to be a fall through clouds, by day,
+with the town small and far below for a moment and its dome flashing in the sun. `LandfallPayload.CLOUDED` starts it (plain
+`FALLING` with its switch off); `LandfallClient` holds its own clock at 0 while `CloudFall.on()`, then goes on out of white
+exactly as it would have out of the rift's.
+
+- **It is a picture of its own over a world that is already there.** The new world is drawn under it all the while, or
+  its chunks would never compile: `CloudFall.land` asks `LevelRenderer.isSectionCompiled` for each chunk in sight, at the
+  height of its surface. Never wait for a chunk that is out of sight (vanilla compiles only what the camera sees), so the
+  share is taken over the lens's own rectangle.
+- **When it ends is one pure rule** (`CloudGeometry.over`): never before `LEAST` (the gap has opened and shut), at `ENOUGH`
+  of what `round(age)` asks for (less and less as time goes by), and always at `MOST`, which with `OUT` must stay under
+  the server's own `HANG_MOST` or they drop unseen. `FirstTownGameTests.theCloudsAlwaysLetGo` holds all of that.
+- **The clouds are marched into a small target and laid over the whole picture** (400 dots high at most, about 1 ms);
+  the land, the town and your own hands' light are drawn at full size, or the town's roofs smear.
+- **No dither.** Shaking the march's first step by a pattern of dots hides its rings, and showed as a dot pattern
+  itself once stretched over the whole screen. Enough fine noise in the cloud hides them better.
+- **Trails need torn, moving bright pieces in a faint haze.** Five smooth lines from each hand read as strings.
+- **Tune a full-screen shader off screen**: a hidden LWJGL window that compiles the real `.fsh` and writes a sheet of
+  frames takes a second and no game run.
+- **The town in it is drawn on the side it really is** (`TownAheadPayload`, sent as they start to fall): looking straight
+  down with south at the top, east is on the left.
 
 ## The volume's title
 
@@ -323,6 +349,80 @@ placed town), `TownLawGameTests`, `McaCompatGameTests`. Photographs: `town-previ
   first tick, since a new town's are created on a generation thread. A killing blow is heard twice, as harm and then as
   a death, so `Police.struck` counts the death as one more, not two (three in all brought the guns out at once). `Holstered` and `HolsterLayer` draw the gun on the
   hip for them and for the Company's agents.
+
+## The first town
+
+Volume Two, Chapter One, step 2 (December 22, 2026; the plan is `docs/volume-two-chapter-one.md`). Everyone lands round one
+town that has everything the story needs. Player page: [the-new-world.md](../the-new-world.md#the-town-with-the-white-dome).
+Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `first-town-preview.init.gradle`.
+
+| Piece | Class |
+| --- | --- |
+| Which town; when it is chosen; what is kept (`heroesevolved_first_town`: plan, barn, found, who has arrived) | `town/FirstTown` |
+| What it must have, the lots it holds, the way out | `town/TownPlan`: `STORY`, `LAB`, `STORE`, `held(SITE)`, `stage`, `wayOut`, `edge()`, `complete()` |
+| The lab: lamp, map table, cat, night light, every place in one class | `town/LabGeometry`; drawing `town/landmarks/lab` |
+| The sealed rooms under it | `town/Downstairs`, drawing `town/below/lab`, `VeiledChunkMixin`, `VeiledUpdateMixin`, `VeiledEntityMixin`, `dungeon/Sealed.Area` |
+| The kitchen wall whole, broken and patched | `town/LabWall`, drawings `lab_hole`, `lab_hole_patched` |
+| What is kept for the story: nobody lives or works in the lab or the shop, the shop's lock, the yard behind the kitchen | `town/Kept` |
+| Peter's barn, its wheat and the way to it | `town/Barn`, drawing `town/outside/barn` |
+| The way there: the line, the tracker, who has arrived; the lamp's beam and the light between the boards; the cat | `town/TownAhead`, `TownAheadPayload`, `client/town/FirstTownClient`, `client/effects/setpiece/LampArt`, `town/LabCat` |
+| Admin | `town/FirstTownAdmin` (the "First town" row and `/heroesevolved firsttown`) |
+
+- **Chosen, not built.** A search on another thread asks the generator alone for places it would have tried a town anyway,
+  and keeps the first whose plan is `complete()`. `FirstTown.pinned` hands that plan to `TownStructure` when the world comes
+  to that chunk, so the town generates like any other. It runs while the players are in space (`LandingAhead`) and holds
+  up the first fall 20 seconds at most (`await`), then hands over the best it has (a town with no field for the barn); if it
+  has found nothing everyone lands by the old rule.
+- **Older worlds have none, on purpose.** `FirstTown.wanted` is false once anyone has landed or Guynorman has a home:
+  nobody's known town changes, landings go by the old rule, he lives where he did (or in the first observatory anyone
+  comes near), and `plan`, `bell`, `sealed` are null and `marked` empty. **Every later step of the chapter must ask
+  `FirstTown.plan(world) != null` first** and decide what an older world does.
+- **A building's cellar is its own drawing, placed `Downstairs.DEEP` blocks lower** (`TownGround.Kind.BELOW`). It is dug
+  after ore, geodes and caves, so it may use no block those replace, and `Downstairs.under` finds it from the plan.
+- **Sealed means three things, each in one place:** `Sealed` (nothing changes a block of it, whoever asks),
+  `Downstairs.keepOut` (whoever gets in by any power is put back where they stood), and the veil (chunks and block
+  updates are sent to clients with rock where the rooms are, and the pictures on their walls aren't sent at all, so no
+  map, x-ray or Jade sees them). A new power that
+  moves people needs nothing: it is checked every tick. `FirstTown.found(world, true)` opens all three (Chapter Two).
+- **The wall is the one part of the lab a later step changes.** `LabWall.set(world, HOLE | PATCHED | WHOLE)` re-places the
+  stretch from the lab's own drawing first, so any state can follow any other; the rooms below stay sealed in all three.
+- **A bed or a workplace in a building kept empty is somebody's by nightfall.** Barrels, a grindstone and a composter are
+  places of work to a villager: a smith had moved into Peter's shop within a minute. `Kept` takes every one of them in the lab
+  and the shop, and makes whoever had one forget it. The shop's doors stay locked until `FirstTown.openShop(world, true)`,
+  which the step that puts Peter in it must call.
+- **Behind the kitchen wall is sky:** the plan puts no lot there, and `Kept.yard` fells the trees 40 blocks out, once.
+- **The barn is separate** (`Barn.spot` returning null leaves it out): the user hadn't confirmed it. It is put up by its
+  own step on finished land, on the first side past the last lamp that is dry, gentle and in sight of the dome; it never
+  flattens a hill, so a world can have none (24 of 24 tried had one), and whatever is filmed there must do without it
+  (`FirstTown.barn` null). Trees between its door and the dome are felled for 110 blocks (`Spot.toward`).
+- **The way out can be run without a jump:** the road's last row is a half step, and `Barn.way` goes on from the lamp, 18
+  blocks straight and then for the barn (`Spot.bend`), felled, cleared of pumpkins and boulders (`LYING`: they count as
+  ground to a heightmap, so a patch of them became a ring of steps), lone humps cut, banked where the land drops, a slab
+  wherever it climbs. Where there is no barn it ends at the lamp.
+- **Nothing crashes on it:** `FirstTown.near` keeps old builds (`BuildFalls`) off the town, the barn and the way between.
+- **A lighthouse is seen past the edge of the drawn world** by drawing it nearer and as much smaller
+  (`LampArt`, as `NoonArt` does), and wider the farther off it is, or it would be thinner than a dot. The street lamps are
+  too (`TownGround.lamps`, sent in `TownAheadPayload`), each fading in where its own lantern is lost to sight: at the usual
+  view distance the town itself is not drawn from the barn.
+- **A soft light can't lie on a floor.** `Radiance`'s shapes fade out over half a block in front of whatever is behind them, so
+  threads a finger over the boards were never seen. Lay light with `Radiance.lamp`, and draw what must hug a surface plain
+  (`Canvas.ribbon` in the glow pass): `LampArt.boards`.
+
+### Named markers for later steps
+
+`FirstTown.marked(world, "name")` gives their places in the world. They are cells of the drawings
+(`'<block> @name'`), so move them there, never in Java.
+
+| Where | Markers |
+| --- | --- |
+| Lab, ground floor | `lily_waits` (outside the front door), `photograph` (by the map room's door), `table_middle`, `table_dish` (on the kitchen table), `table_guynorman` (his chair, back to the wall that is blown out), `table_player` x7, `table_peter` (by the door), `table_lily`, `beam_wall` (middle of that wall), `radios` (the scullery's bench) |
+| Lab, upstairs | `guynorman_drawer`, `lily_room`, `lily_notebook` |
+| Downstairs | `downstairs_foot` (of the ladder), `downstairs_papers`, `downstairs_chair`, `downstairs_dish` |
+| Peter's shop | `shop_sign` x3 (blank), `shop_note` (on the door, for the note while it is shut), `shop_doorway`, `shop_bench` x3, `shop_counter` (his place behind it), `fallen_shelf`, `shop_player` x7, `shop_lily` (the back room) |
+| Barn | `barn_arrive` x8, `barn_peter`, `barn_lamp`, `barn_chest`, `wheat_look_back` |
+
+Not markers but asked of the plan: the lot kept for the building site is `plan.held(TownPlan.SITE)`, the room on the
+street in front of it `plan.stage`, the last lamp and the way it leads out `plan.edge()`.
 
 ## Reusable patterns
 

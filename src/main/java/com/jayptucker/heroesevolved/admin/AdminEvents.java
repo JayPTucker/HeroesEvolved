@@ -360,6 +360,13 @@ public final class AdminEvents {
                         + "\nWhoever left a power behind is given a new one, which wakes in danger or at the first dawn after a whole night; whoever had none waits for the new world's Eclipse.",
                 sleepers.stream().anyMatch(line -> line.contains("sleep")), player,
                 "Put their power to sleep in them now", "Wake what sleeps in them now", "Forget: begin again for them"));
+        // The first town (2.0, Chapter One: town/FirstTown), its lab and the barn.
+        out.add(entry(com.jayptucker.heroesevolved.town.FirstTownAdmin.ROW, "First town (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+                        + " for Go and Hasn't been there / the rest: the whole world",
+                com.jayptucker.heroesevolved.town.FirstTownAdmin.status(server)
+                        + " Everyone lands round it. The rooms under the lab can't be seen, dug into or entered until they are opened;"
+                        + " the kitchen wall has a broken and a patched state for the story.",
+                false, com.jayptucker.heroesevolved.town.FirstTownAdmin.chosen(server), com.jayptucker.heroesevolved.town.FirstTownAdmin.STARTS));
         // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
         out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Go, Build and the Endborn / the rest: the whole world / cancel: send everyone inside out to the door",
@@ -774,6 +781,7 @@ public final class AdminEvents {
                 case 1 -> com.jayptucker.heroesevolved.newpower.Sleepers.wakeNow(target);
                 default -> com.jayptucker.heroesevolved.newpower.Sleepers.forget(target);
             };
+            case com.jayptucker.heroesevolved.town.FirstTownAdmin.ROW -> com.jayptucker.heroesevolved.town.FirstTownAdmin.start(server, target, variant);
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
             case "shade" -> com.jayptucker.heroesevolved.shade.ShadeAdmin.act(target, variant);
             case "garden" -> target == null ? "Select an online player." : com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.start(target, variant);
