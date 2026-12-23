@@ -438,6 +438,13 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   - *A failed test that never cleans up* breaks the next one: `succeedWhen` that times out skips its cleanup, and the
     convoy it left took the escort test's ground. For long waits use `onEachTick` that cleans up and calls `h.fail`
     itself before the timeout (`aConvoysDroneSeesWhoeverComes`).
+    In a sequence, a `thenExecute` that fails ends the test on that tick: no later step runs, nor a `runAtTickTime` set
+    for just before the timeout (only a `thenWaitUntil` is tried again until then). Hand the clean-up to
+    `harness/OnFailure.run(h, ...)` as you make what needs it, as `FrozenCityGameTests.crosser` does. One failed way-back
+    test used to leave its player listed and its trip running, and failed 47 of the 63 tests round it.
+  - *A boss choosing for himself.* Sylar picks his moves at random, so a test of something else in his fight fails now
+    and then: `atTheStabTheOwnerKneelsAndHolds...` failed one run in ten when his Throw took the kneeling holder off the
+    ground ("Still for a moment, they kneel again"). Call `FrozenCityGameTests.quiet()` once his fight is on.
 - **Five more ways CI differed from this machine** (December 21, 2026: no green build on GitHub since December 17, while
   every full run here passed):
   - *Two listeners on one event run in another order there.* `@EventBusSubscriber` classes of equal priority register in
