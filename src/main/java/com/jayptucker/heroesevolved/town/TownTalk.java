@@ -80,6 +80,14 @@ public final class TownTalk {
                     "Three survey men, a baker, somebody's uncle. All of them went to have a look. Don't go and have a look.",
                     "If you're asking whether they're real, I couldn't say. If you're asking whether I lock my door, I do."};
 
+    /** The same once the three survey men are home ({@code reborn/ColdRoom}): instead of whatever said they weren't. */
+    static final String[] TALL_BACK = {"Did you hear? The three survey men walked in. On their own feet, in the same coats, and not a day older.",
+            "Ned's home. All that time behind a piece of glass, he says, and the first thing he asked for was soup.",
+            "Wendell's mother hit him with a tea towel, and then she wouldn't let go of him for an hour."},
+            TALL_BACK_CHILD = {"Arlo let me hold his lamp! He was frozen, like a pea. He says it doesn't hurt."},
+            TALL_BACK_POLICE = {"Three men I'd stopped looking for walked into my station last night. I've torn up the form. I kept the pieces."};
+    private static final String SURVEY_MEN = "survey men";
+
     /** Names for those who have none: a plain villager's name is only their trade. */
     private static final String[] NAMES = {"Ada", "Ruth", "Walter", "June", "Hollis", "Marta", "Eddie", "Pearl", "Simon", "Greta", "Otis", "Vera", "Lyle", "Nora", "Felix",
             "Iris", "Carl", "Dolores", "Hank", "Mabel", "Victor", "Elsie", "Ray", "Tilda", "Jonas", "Bea", "Arthur", "Lena", "Russ", "Coral", "Desmond", "Opal"};
@@ -282,7 +290,11 @@ public final class TownTalk {
 
         /** What they have heard of the Endborn. Nobody has met one and come back to say so, and nobody links them to {@code p}. Every line is a clue. */
         private String rumour() {
-            return pick(21, child ? TALL_CHILD : officer ? TALL_POLICE : TALL_TALES);
+            String[] all = child ? TALL_CHILD : officer ? TALL_POLICE : TALL_TALES;
+            if (!com.jayptucker.heroesevolved.reborn.Reborn.from(level.getServer(), com.jayptucker.heroesevolved.reborn.Beat.FAR)) return pick(21, all);
+            List<String> now = new ArrayList<>(List.of(child ? TALL_BACK_CHILD : officer ? TALL_BACK_POLICE : TALL_BACK));
+            for (String line : all) if (!line.contains(SURVEY_MEN)) now.add(line);
+            return pick(21, now.toArray(String[]::new));
         }
 
         /** What they say once the readings are out (flare/FlareWatch); before that nobody in town may say a flare is coming. */

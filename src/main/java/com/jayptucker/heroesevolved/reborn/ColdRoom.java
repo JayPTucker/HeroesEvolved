@@ -246,6 +246,19 @@ public final class ColdRoom {
     }
     public static String describe() { return scene != null ? "the film of Lily being taken, tick " + scene.t : "waiting for everyone, with Lily behind the glass"; }
 
+    /**
+     * Whether {@code p} can do True Blue ({@code combo/TrueBlue}) before the Power Level it takes: in this hold while the Navigator
+     * is on them, the first time, and wherever they like once they have beaten her in the story.
+     */
+    public static boolean teaches(ServerPlayer p) {
+        MinecraftServer server = p.server;
+        if (server == null || !Reborn.on(server)) return false;
+        if (Reborn.from(server, Beat.GLASS)) return Reborn.did(p, Deed.NAVIGATOR);
+        if (!Reborn.at(server, Beat.ABOARD) || scene != null || !taken(server)) return false;
+        Run run = Dungeons.run(Freighter.NAME);
+        return run != null && run.level == p.level() && run.room(p.position()) == FreighterGeometry.AFTER;
+    }
+
     static boolean playing() { return scene != null; }
     public static boolean watching(ServerPlayer p) { return scene != null && scene.watching.containsKey(p.getUUID()); }
     public static void skipped(ServerPlayer p) { if (scene != null) scene.watching.remove(p.getUUID()); }
@@ -346,6 +359,8 @@ public final class ColdRoom {
     private static final List<Integer> OUT_FOR = new ArrayList<>();
     private static Dialogue.@Nullable Talk talk;
 
+    /** Whether they have her already, so that her bag can't be heard from here. */
+    static boolean taken(MinecraftServer server) { return RebornData.get(server).flag(TAKEN); }
     static int freed(RebornData d) { int n = 0; for (int i = 0; i < PODS; i++) if (d.flag(FREE_POD + i)) n++; return n; }
     /** The pods somebody is still behind. */
     static List<Integer> left(RebornData d) {
@@ -358,8 +373,13 @@ public final class ColdRoom {
     /** Every tick after the fight, from the ship's own ({@link Ship}). */
     static void after(Run run) {
         MinecraftServer server = run.level.getServer();
-        if (!Reborn.at(server, Beat.GLASS) || !run.cleared()) { if (!MEN.isEmpty() && !Reborn.at(server, Beat.FAR)) home(); return; }
         RebornData d = data(run);
+        if (Reborn.from(server, Beat.FAR)) {
+            // What was still standing when the men had said what they know goes too, and then the hold is only a hold.
+            if (d.flag(TAKEN) && run.cleared() && !left(d).isEmpty()) fold(run, d);
+            return;
+        }
+        if (!Reborn.at(server, Beat.GLASS) || !run.cleared()) { if (!MEN.isEmpty()) home(); return; }
         hands(run, d);
         fold(run, d);
         men(run, d);
@@ -452,6 +472,8 @@ public final class ColdRoom {
             ServerLevel world = run.level;
             BlockPos base = cell(run, i);
             Vec3 at = Vec3.atBottomCenterOf(base);
+            if (world.isLoaded(base) && !(world.getBlockState(base).getBlock() instanceof CryoChamberBlock)) { d.flag(GONE_POD + i, true); continue; }
+            if (!world.isLoaded(base)) return;
             d.flag(GONE_POD + i, true);
             com.jayptucker.heroesevolved.network.SetPiecePayload.sendSeeded(world, com.jayptucker.heroesevolved.styles.Piece.POD_FOLDS, at, at.add(Vec3.atLowerCornerOf(podFacing(i).getNormal())), 1, null, 0, i);
             world.playSound(null, base, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1.1F, .45F);

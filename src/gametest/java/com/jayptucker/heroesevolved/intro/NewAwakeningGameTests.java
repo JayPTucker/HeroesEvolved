@@ -58,6 +58,8 @@ public final class NewAwakeningGameTests {
 
     private static NewHero sleeper(GameTestHelper h, ResourceLocation power) {
         NewHero hero = new NewHero(h, power, 1, true);
+        // (A player of an earlier test may still have the claim to it, and then nothing wakes.)
+        com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(hero.p.server).release(power);
         hero.p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(power));
         return hero;
     }

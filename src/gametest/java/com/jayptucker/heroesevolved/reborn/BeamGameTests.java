@@ -199,7 +199,7 @@ public final class BeamGameTests {
                     "Both are there, and nobody waits for who is away: " + s.left.position() + s.right.position() + table);
             h.assertTrue(!Gathering.here(world, "test", table, 6, List.of(), net.minecraft.network.chat.Component.literal("G"), 0, "Come?"), "A scene that takes no powers still waits for everyone");
             s.right.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
-            int past = RebornAdmin.STARTS.length - 1;
+            int past = RebornAdmin.ANYONE;
             h.assertTrue(RebornAdmin.start(s.server, null, past).contains("go on without") && Team.may(s.server, List.of(s.left), Team.Quest.TABLE) && Team.missing(s.server).isEmpty(), "Unless an admin lets them past");
             h.assertTrue(RebornAdmin.start(s.server, null, past).contains("need the people") && !Team.may(s.server, s.both(), Team.Quest.TABLE), "and no longer");
         } finally { EndBattleGameTests.clean(h); }
@@ -426,6 +426,7 @@ public final class BeamGameTests {
                 PowerCombos.still(p);
                 p.getInventory().clearContent();
                 TurningData.get(server).met.remove(p.getUUID());
+                com.jayptucker.heroesevolved.PowerOwnershipTestSupport.release(p);
                 NewWorldTestSupport.forget(server, p.getUUID());
                 p.discard();
             }

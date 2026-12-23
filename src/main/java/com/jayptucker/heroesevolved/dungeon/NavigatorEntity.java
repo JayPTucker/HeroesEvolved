@@ -37,7 +37,7 @@ import static com.jayptucker.heroesevolved.dungeon.FreighterGeometry.*;
  * the wheel. Everything she does is a compass: a needle that stops on you, a rose with one safe point, a hold that turns
  * over. Four coils feed her ({@link CoilEntity}); break one and she reels. Her numbers are {@link FreighterGeometry}'s.
  */
-public final class NavigatorEntity extends EndbornEntity {
+public final class NavigatorEntity extends EndbornEntity implements com.jayptucker.heroesevolved.combo.TrueBlue.Struck {
     /** Her health and blows for one fighter at Power Level {@link #BASELINE}. */
     static final float HEALTH = 380;
     static final int BASELINE = 10;
@@ -48,6 +48,8 @@ public final class NavigatorEntity extends EndbornEntity {
     static final float COILED = .3F, OPEN = 1.5F, BURST = .035F;
     static final double FULL = 16, NONE = 28;
     static final int REELS = 60, SPENT_FOR = 60, DIES_FOR = 80;
+    /** How long True Blue leaves her reeling, and how long before it can again. */
+    static final int BLUE_REELS = 130, BLUE_AGAIN = 400;
     /** Part of every blow that armour doesn't stop. */
     static final float PIERCE = .3F;
     /** A blow this heavy, landing while she aims, breaks the aim. */
@@ -61,6 +63,8 @@ public final class NavigatorEntity extends EndbornEntity {
     private final BossGear.Read gear = new BossGear.Read();
     private final ArrayDeque<float[]> recent = new ArrayDeque<>();
     private final ServerBossEvent bar = new ServerBossEvent(Component.translatable("dungeon.heroesevolved.navigator.bar"), BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.NOTCHED_10);
+    /** When True Blue last burst her coils, and when it last touched her. */
+    private int blueAt = -1000, blueOn = -1000;
     private int fightTicks, rest = 50, reelFor, turnIn = 200, northIn = 360, point;
     private Move last;
     private boolean second, dead;
@@ -143,7 +147,7 @@ public final class NavigatorEntity extends EndbornEntity {
     private List<ServerPlayer> fighters() { return run == null ? List.of() : run.fighters(AFTER); }
     boolean over() { return dead; }
     public int coilsLit() { int n = 0; for (CoilEntity c : coils) if (c.lit()) n++; return n; }
-    List<CoilEntity> coils() { return coils; }
+    public List<CoilEntity> coils() { return coils; }
     public boolean secondHalf() { return second; }
     String describe() {
         return String.format(java.util.Locale.ROOT, "The Navigator: %.0f of %.0f health, %d coils lit, %s%s, rematch tier %d. %s", getHealth(), getMaxHealth(), coilsLit(),
@@ -329,6 +333,30 @@ public final class NavigatorEntity extends EndbornEntity {
         SetPiecePayload.sendSeeded(run.level, Piece.NAV_THREAD, coil.aimPoint(), getBoundingBox().getCenter(), 1, this, 0, 1);
         if (coilsLit() == 0) for (ServerPlayer p : fighters()) p.displayClientMessage(Component.translatable("dungeon.heroesevolved.navigator.coils_out"), true);
     }
+    /**
+     * Aurora and Sunborn, hand in hand ({@code combo/TrueBlue}): whatever coils are lit all burst at once, and she reels for longer
+     * than anything else makes her. It is never what ends her: that is somebody's own blow.
+     */
+    @Override public void trueBlue(ServerPlayer aurora, ServerPlayer sunborn) {
+        if (waits || run == null || act() == Act.DYING) return;
+        blueOn = fightTicks;
+        if (fightTicks - blueAt < BLUE_AGAIN) return;
+        blueAt = fightTicks;
+        for (CoilEntity c : coils) c.bursts(aurora);
+        marks = List.of();
+        reel(BLUE_REELS);
+        northIn = Math.max(northIn, BLUE_REELS + 40);
+        for (ServerPlayer p : fighters()) p.displayClientMessage(Component.translatable("dungeon.heroesevolved.navigator.blue").withStyle(net.minecraft.ChatFormatting.AQUA), true);
+    }
+    /** The two of them, if they are both here: they are told what she is afraid of. */
+    private void afraid(List<ServerPlayer> fighters) {
+        for (ServerPlayer a : fighters) for (ServerPlayer b : fighters) {
+            if (com.jayptucker.heroesevolved.combo.TrueBlue.match(a, b) == null || !com.jayptucker.heroesevolved.combat.PowerCombos.wields(a, com.jayptucker.heroesevolved.newpower.NewPowers.AURORA)) continue;
+            for (ServerPlayer p : fighters) p.sendSystemMessage(Component.translatable("dungeon.heroesevolved.navigator.afraid", a.getDisplayName(), b.getDisplayName()).withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+            for (ServerPlayer p : List.of(a, b)) p.displayClientMessage(Component.translatable("dungeon.heroesevolved.navigator.afraid.how", Component.keybind("key.heroesevolved.combo")).withStyle(net.minecraft.ChatFormatting.AQUA), true);
+            return;
+        }
+    }
     private void reel(int ticks) {
         act(Act.REEL);
         reelFor = ticks;
@@ -352,6 +380,7 @@ public final class NavigatorEntity extends EndbornEntity {
             double d = Math.max(.6, flat(away));
             if (d < 7) { p.push(away.x / d * 1.1, .35, away.z / d * 1.1); p.hurtMarked = true; }
         }
+        afraid(fighters());
     }
 
     // ------------------------------------------------------------------ being hit
@@ -387,6 +416,7 @@ public final class NavigatorEntity extends EndbornEntity {
         if (!recent.isEmpty()) amount = Math.min(amount, getMaxHealth() * SECOND_CAP * cap - sum);
         if (amount <= 0) return false;
         boolean last = amount >= getHealth();
+        if (last && fightTicks - blueOn <= 1) { last = false; amount = getHealth() - 1; if (amount <= 0) return false; }
         if (last) amount = Math.max(0, getHealth() - 1);
         invulnerableTime = 0;
         if (amount > 0 && !super.hurt(source, amount)) return false;

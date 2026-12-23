@@ -316,7 +316,8 @@ public final class CampGameTests {
         // Past a town's 64 blocks from the camp: at 60 the freed captive already stood in it and moved in at the next
         // escort check, before anyone walked them anywhere (CI, December 2026).
         BlockPos townBell = ground.offset(100, 1, 0);
-        var town = com.jayptucker.heroesevolved.village.VillageMemory.of(h.getLevel(), townBell);
+        // (No bell stands there, so it is remembered by hand: a village is only founded where one does.)
+        var town = com.jayptucker.heroesevolved.village.VillageMemory.rememberApart(h.getLevel(), townBell);
         Villager was = EntityType.VILLAGER.create(h.getLevel());
         was.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))));
         Taken.Person person = Taken.held(h.getLevel(), was, ground.offset(20, 0, 0), null);

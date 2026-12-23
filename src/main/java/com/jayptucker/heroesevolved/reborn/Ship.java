@@ -208,8 +208,8 @@ public final class Ship {
         if (world == null) return;
         if (server.getTickCount() % 10 == 6) { tell(world, run); if (run != null) light(world, run); }
         ColdRoom.leave(world);
+        if (run != null && Reborn.on(server)) ColdRoom.after(run);
         if (run == null || !kept(server)) { gone(); return; }
-        ColdRoom.after(run);
         if (shut(server) && !world.players().isEmpty()) things(run);
         tomas(world, run);
         if (server.getTickCount() % 20 == 9) ColdRoom.keep(run);

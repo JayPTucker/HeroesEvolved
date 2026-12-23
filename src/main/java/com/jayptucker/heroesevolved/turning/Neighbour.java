@@ -339,6 +339,8 @@ public final class Neighbour {
                 then.say("Have you? No, that's all right. I made two. I always make two of a thing, I know what I'm like.", () -> TrackerItem.give(p));
                 menu(then, "Hold it flat, or the needle sticks. Is there anything else? Is there anything at all?");
             }));
+            // Out of the ship without her: he is told where they have taken her (reborn/ColdRoom).
+            if (Reborn.at(server, Beat.FAR) && Reborn.waitsFor(server, p.getUUID())) options.add(0, Dialogue.option("They've taken her to Noonday.", this::taken));
             if (Radios.lost(p)) options.add(Dialogue.option("I've lost the radio.", then -> {
                 then.say("Everybody does. I lose mine and it's screwed to the wall. Here. It's on my channel already.", () -> Radios.give(p));
                 menu(then, "What else?");
@@ -393,6 +395,30 @@ public final class Neighbour {
             options.add(Dialogue.option(asked.isEmpty() ? "Another time." : "That's all. Thank you.", then -> then.say(stage == Stage.HIT ? "After dark! Wait till after dark! And bring something to eat!"
                     : stage == Stage.TURNED ? "Come for supper. I mean it. I can do toast." : "Door's open. The door's always open, the lock's broken. Mind the wires!")));
             s.ask(prompt, null, options.toArray(Dialogue.Option[]::new));
+        }
+
+        /** Somebody has to say it to him. */
+        private void taken(Dialogue.Script s) {
+            s.say("Taken? But you... you found the ship. You were going to... Did you see her?");
+            s.ask("Was she cold? She won't wear the big coat. I've told her about the big coat.", null,
+                    Dialogue.option("She was awake. She called out to us.", then -> { then.say("She shouted? Oh, that's good. That's very good. It's when she goes quiet you've got to worry."); far(then); }),
+                    Dialogue.option("She put her hand up on the glass.", then -> { then.say("She does that at the dome. When it rains. I'm forever cleaning it. ...I shan't clean it."); far(then); }));
+        }
+        private void far(Dialogue.Script s) {
+            s.say("Noonday. That's the Bureau's. It's all mirrors up there. I put in for a job once, and they said I was too interested.");
+            OutpostStructure.Site site = com.jayptucker.heroesevolved.reborn.Noonday.site(server);
+            if (site != null) {
+                BlockPos at = Turning.middle(site);
+                s.say("It's " + Wanderer.compassFrom(p.blockPosition(), at) + " of here, about " + Math.round(Math.sqrt(at.distSqr(p.blockPosition())) / 10) * 10 + " blocks. I've put a cross on it. That's the back of her school report. She got a star.");
+                s.then(() -> { ItemStack map = map(level, at, "item.heroesevolved.noonday_map"); if (!p.getInventory().add(map)) p.drop(map, false); });
+            }
+            s.ask("I ought to come. I ought to be the one. Only if she walks in at that door, and there's nobody here...", null,
+                    Dialogue.option("Stay. We'll bring her home.", then -> goes(then, "Yes. Yes, you will. I'll put the big pan on.")),
+                    Dialogue.option("Somebody has to be here if she comes.", then -> goes(then, "That's it. That's what I'm for. I'll leave the lamp lit. I'll leave them all lit.")));
+        }
+        private void goes(Dialogue.Script s, String line) {
+            s.say(line, () -> server.execute(() -> Reborn.go(server, Beat.NOONDAY)));
+            s.say("Tell her I'm not cross. Tell her that first, before anything. She'll think I'm cross.");
         }
 
         private void topic(List<Dialogue.Option> options, String question, Consumer<Dialogue.Script> answer) {

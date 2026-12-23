@@ -49,13 +49,20 @@ public final class TrackerItem extends Item {
     /** Whether {@code p} is one of those looking for her, and nobody has the thing to look with on them: he gives out another ({@code turning/Neighbour}). */
     public static boolean lost(ServerPlayer p) {
         MinecraftServer server = p.server;
-        return Reborn.running(server) && Reborn.from(server, Beat.TRACKER) && Reborn.beat(server).before(Beat.GLASS) && Reborn.waitsFor(server, p.getUUID())
+        return Reborn.running(server) && Reborn.from(server, Beat.TRACKER) && Reborn.beat(server).before(Beat.AFTER) && Reborn.waitsFor(server, p.getUUID())
                 && !has(p) && server.getPlayerList().getPlayers().stream().noneMatch(TrackerItem::has);
     }
     static boolean has(ServerPlayer p) { return p.getInventory().contains(s -> s.getItem() instanceof TrackerItem); }
 
-    /** Where her bag is: aboard the freighter from the night she goes. Null while that isn't known (no freighter has been found room for yet). */
-    static @Nullable GlobalPos bag(MinecraftServer server) { return Dungeons.freighter(server); }
+    /**
+     * Where her bag is: aboard the freighter from the night she goes, nowhere it can hear while she is being folded from one place
+     * to another, and then at Noonday. Null while that isn't known (no freighter has been found room for yet).
+     */
+    static @Nullable GlobalPos bag(MinecraftServer server) {
+        if (!Reborn.on(server)) return Dungeons.freighter(server);
+        if (Reborn.from(server, Beat.FAR)) return Reborn.from(server, Beat.AFTER) ? null : Noonday.tower(server);
+        return ColdRoom.taken(server) ? null : Dungeons.freighter(server);
+    }
 
     private static void aim(ItemStack stack, @Nullable GlobalPos at) {
         LodestoneTracker to = new LodestoneTracker(Optional.ofNullable(at), false);

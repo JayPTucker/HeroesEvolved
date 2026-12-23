@@ -159,7 +159,7 @@ public final class GirdersGameTests {
             StoryActorEntity her = Lily.actor(), him = OldPeter.actor();
             if (her != null) her.discard();
             if (him != null) him.discard();
-            for (ServerPlayer p : List.of(runner, friend)) { Dialogue.quit(p); PowerCombos.still(p); NewWorldTestSupport.forget(server, p.getUUID()); p.discard(); }
+            for (ServerPlayer p : List.of(runner, friend)) { Dialogue.quit(p); PowerCombos.still(p); com.jayptucker.heroesevolved.PowerOwnershipTestSupport.release(p); NewWorldTestSupport.forget(server, p.getUUID()); p.discard(); }
             peter.close();
             town.close();
             EndBattleGameTests.clean(h);

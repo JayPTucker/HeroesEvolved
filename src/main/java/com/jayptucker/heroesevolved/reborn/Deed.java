@@ -14,10 +14,10 @@ public enum Deed {
     NIGHT("reborn_night", Beat.LOW, 300, true),
     LIGHT("reborn_light", Beat.TRACKER, 300, true),
     CALL("reborn_call", Beat.CALL, 0, true),
-    NAME("reborn_name", Beat.SHIP, 300, false),
+    NAME("reborn_name", Beat.SHIP, 300, true),
     /** (Its fight pays 160 more each time it is beaten, dungeon/Freighter: 600 the first.) */
     NAVIGATOR("reborn_navigator", Beat.ABOARD, 440, true),
-    GLASS("reborn_glass", Beat.GLASS, 400, false),
+    GLASS("reborn_glass", Beat.GLASS, 400, true),
     CASE("reborn_case", Beat.HALL, 300, false),
     REACH("reborn_reach", Beat.RUN, 500, false);
 

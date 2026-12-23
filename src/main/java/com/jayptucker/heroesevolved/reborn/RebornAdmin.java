@@ -39,11 +39,13 @@ public final class RebornAdmin {
             "Get past the kitchen table", "On to the tour's next stop", "Give selected a radio of his",
             "The girders fall, or are down at once", "Run for the barn, or be there at once",
             "Peter has been to the barn", "Guynorman calls for help", "They reach for the tracker, or it goes off", "Give selected Lily's tracker",
-            "Let anyone past without the team, or not"};
+            "Let anyone past without the team, or not",
+            "Tomas opens the ship, or it is open at once", "On with the ship's cold room", "Give selected the survey man's pass"};
     /** The buttons that are about somebody. */
-    private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, ANYONE = 16;
+    private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19;
+    static final int ANYONE = 16;
     /** Whether button {@code variant} needs somebody selected. */
-    public static boolean about(int variant) { return variant == WITHOUT || variant == WITH || variant == RADIO || variant == TRACKER; }
+    public static boolean about(int variant) { return variant == WITHOUT || variant == WITH || variant == RADIO || variant == TRACKER || variant == PASS; }
 
     private RebornAdmin() {}
 
@@ -108,6 +110,14 @@ public final class RebornAdmin {
                 yield now ? "The story's quests go on without the people they take: whoever stands nearest plays their part."
                         : "The story's quests need the people they take again. Without them they don't begin.";
             }
+            case 17 -> Ship.skip(server);
+            case 18 -> ColdRoom.skip(server);
+            case PASS -> {
+                if (p == null) yield "Select a player.";
+                var pass = new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.SURVEY_PASS.get());
+                if (!p.getInventory().add(pass)) p.drop(pass, false);
+                yield p.getGameProfile().getName() + " has the survey man's pass.";
+            }
             default -> {
                 d.off = !d.off;
                 d.setDirty();
@@ -124,6 +134,7 @@ public final class RebornAdmin {
         Leaving.stop();
         BarnNight.stop();
         TrackerScene.stop();
+        Ship.to(server, beat);
         RadioCalls.again();
         // The Endborn's first visit is between the barn and Peter's shop: on this side of it or on that.
         com.jayptucker.heroesevolved.nights.Nights.first(server, beat.from(Beat.VISITED));
@@ -163,7 +174,7 @@ public final class RebornAdmin {
                             MinecraftServer server = c.getSource().getServer();
                             return reply(c.getSource(), !can(server) ? status(server) : !Beat.byId(id).id().equals(id) ? "No beat called " + id + "." : to(server, Beat.byId(id)));
                         })));
-        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone"};
+        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null};
         for (int i = 0; i < words.length; i++) {
             int variant = i;
             if (words[i] != null) row.then(Commands.literal(words[i]).executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, ROW, variant))));

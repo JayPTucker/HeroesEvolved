@@ -1,0 +1,392 @@
+package com.jayptucker.heroesevolved.reborn;
+
+import com.jayptucker.heroesevolved.combo.TrueBlue;
+import com.jayptucker.heroesevolved.dungeon.CoilEntity;
+import com.jayptucker.heroesevolved.dungeon.Dungeons;
+import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
+import com.jayptucker.heroesevolved.dungeon.Freighter;
+import com.jayptucker.heroesevolved.dungeon.FreighterGameTests;
+import com.jayptucker.heroesevolved.dungeon.FreighterGeometry;
+import com.jayptucker.heroesevolved.dungeon.NavigatorEntity;
+import com.jayptucker.heroesevolved.dungeon.Run;
+import com.jayptucker.heroesevolved.dungeon.Sealed;
+import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
+import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
+import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
+import com.jayptucker.heroesevolved.story.dialogue.DialogueTestSupport;
+import com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock;
+import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
+import com.jayptucker.heroesevolved.turning.Neighbour;
+import com.jayptucker.heroesevolved.turning.TurningData;
+import com.jayptucker.heroesevolved.village.Days;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.BooleanSupplier;
+
+import static com.jayptucker.heroesevolved.reborn.ShipGeometry.*;
+
+/**
+ * The Halcyon Drift in the story (docs/volume-two-chapter-one.md, "The ship"): nobody comes near her without Aurora and
+ * Sunborn, she is shut until Tomas has his name, Lily is taken in front of them, True Blue in her last hold, three men out of
+ * the glass, and the way on to Noonday. She stands in the test's flat Overworld ({@code dungeon/FreighterGameTests}).
+ */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class ShipGameTests {
+    private ShipGameTests() {}
+
+    /** Nobody gets within reach of her without both of them; together they do; and past the ship anybody may. */
+    @GameTest(template = "rewind_empty", batch = "reborn.ship.team", timeoutTicks = 2000)
+    public static void nobodyComesNearHerWithoutTheirTeam(GameTestHelper h) {
+        Aboard s = new Aboard(h, Beat.TRACKER);
+        Vec3 near = s.run.world(-10, 3, 11.5);
+        s.play(h, List.of(
+                s.wait(4),
+                () -> { s.sunborn.setPos(s.run.world(-30.5, 3, 140.5)); s.aurora.setPos(near); return true; },
+                s.wait(3),
+                () -> {
+                    h.assertTrue(Ship.off(s.run, s.aurora.position()) > Ship.KEEP, "One of the two is put back outside the line: " + Ship.off(s.run, s.aurora.position()));
+                    s.sunborn.setPos(s.run.world(-30.5, 3, 14.5));
+                    s.aurora.setPos(near);
+                    return true;
+                },
+                s.wait(3),
+                () -> {
+                    h.assertTrue(Ship.off(s.run, s.aurora.position()) < 11, "With the other in sight of her, in they go: " + s.aurora.position());
+                    s.sunborn.setPos(s.run.world(-30.5, 3, 140.5));
+                    return true;
+                },
+                s.wait(3),
+                () -> {
+                    h.assertTrue(Ship.off(s.run, s.aurora.position()) < 11, "Whoever is inside is never thrown out for being left alone");
+                    s.aurora.setPos(s.run.world(-30.5, 3, 11.5));
+                    s.data.beat = Beat.FAR;
+                    return true;
+                },
+                s.wait(3),
+                () -> { s.aurora.setPos(near); return true; },
+                s.wait(3),
+                () -> { h.assertTrue(Ship.off(s.run, s.aurora.position()) < 11, "Past the ship she is the dungeon she was, for anybody"); return true; }));
+    }
+
+    /** Shut, the dark turns people and things round; Tomas gets his name back and draws it aside; and then it is only a way in. */
+    @GameTest(template = "rewind_empty", batch = "reborn.ship.tomas", timeoutTicks = 12000)
+    public static void theDarkTurnsThemRoundUntilTomasHoldsItAside(GameTestHelper h) {
+        Aboard s = new Aboard(h, Beat.TRACKER);
+        List<BlockPos> floor = new ArrayList<>();
+        for (int x = -12; x <= 8; x++) for (int z = 0; z <= 22; z++) {
+            BlockPos at = s.run.world(x, 2, z);
+            if (s.run.level.getBlockState(at).isAir() && Sealed.at(s.run.level, at) == null) { s.run.level.setBlock(at, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS); floor.add(at); }
+        }
+        s.after = () -> floor.forEach(at -> s.run.level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));
+        Vec3 in = s.run.world(11, 3, 11.5);
+        ItemEntity[] thrown = {null};
+        EndbornEntity[] he = {null};
+        s.play(h, List.of(
+                s.wait(4),
+                () -> { for (ServerPlayer p : s.both()) p.setPos(s.run.world(-9.0, 3.0, p == s.aurora ? 10.0 : 13.0)); return true; },
+                s.wait(3),
+                () -> {
+                    h.assertTrue(Ship.shut(s.server), "The dark hangs");
+                    s.sunborn.setPos(in);
+                    thrown[0] = new ItemEntity(s.run.level, s.run.world(9.0, 5.0, 11.5).x, s.run.world(9.0, 5.0, 11.5).y, s.run.world(9.0, 5.0, 11.5).z, new ItemStack(Items.STICK));
+                    s.run.level.addFreshEntity(thrown[0]);
+                    return true;
+                },
+                s.wait(3),
+                () -> {
+                    h.assertTrue(s.run.room(s.sunborn.position()) != FreighterGeometry.FOREPEAK || s.sunborn.getX() < s.run.corner.getX() + DARK_X, "In at the dark and out of it again: " + s.sunborn.position());
+                    h.assertTrue(thrown[0].getX() < s.run.corner.getX() + DARK_X, "and so is what is thrown at it: " + thrown[0].position());
+                    thrown[0].discard();
+                    return true;
+                },
+                () -> Ship.tomas() != null,
+                () -> {
+                    he[0] = Ship.tomas();
+                    h.assertTrue(he[0].act() == EndbornEntity.Act.SIT && Reborn.at(s.server, Beat.TRACKER) || Reborn.at(s.server, Beat.SHIP), "He sits by it");
+                    for (ServerPlayer p : s.both()) p.setPos(he[0].position().add(-2, 0, p == s.aurora ? .8 : -.8));
+                    return true;
+                },
+                () -> Dialogue.of(s.aurora) != null,
+                () -> { h.assertTrue(Reborn.at(s.server, Beat.SHIP) && Dialogue.of(s.aurora) == Dialogue.of(s.sunborn), "He speaks first, to both of them"); return true; },
+                () -> { s.answer("It says Tomas", "[Turn his collar", "Will you open it", "Who are you?"); return Ship.named(s.server); },
+                () -> { s.answer("Will you open it"); return Dialogue.of(s.aurora) == null; },
+                () -> !Ship.shut(s.server),
+                () -> {
+                    h.assertTrue(Reborn.at(s.server, Beat.ABOARD) && s.both().stream().allMatch(p -> s.data.did(Deed.NAME, p.getUUID())), "Open, and his name counts for them both");
+                    s.sunborn.setPos(in);
+                    return true;
+                },
+                s.wait(3),
+                () -> { h.assertTrue(s.run.room(s.sunborn.position()) == FreighterGeometry.FOREPEAK && s.sunborn.position().distanceTo(in) < .5, "It is only a way in now: " + s.sunborn.position()); return true; },
+                () -> Ship.tomas() != null && Ship.tomas().act() == EndbornEntity.Act.SIT,
+                () -> { h.assertTrue(Ship.tomas() == he[0], "and he goes back and sits down"); return true; }));
+    }
+
+    /** Her last hold: the film first, then the fight with what the two of them can do in it, then three men out of the glass, and Noonday. */
+    @GameTest(template = "rewind_empty", batch = "reborn.ship.hold", timeoutTicks = 12000)
+    public static void lilyIsTakenAndThreeMenComeOut(GameTestHelper h) {
+        Aboard s = new Aboard(h, Beat.ABOARD);
+        Run run = s.run;
+        FreighterGameTests.skipTo(run, FreighterGeometry.AFTER);
+        for (ServerPlayer p : s.both()) { PlayerProgressionService.setPowerLevel(p, 5); p.setPos(run.world(60.5, 3, p == s.aurora ? 11 : 12.5)); }
+        NavigatorEntity[] her = {null};
+        s.play(h, List.of(
+                s.wait(4),
+                () -> { h.assertTrue(TrueBlue.match(s.aurora, s.sunborn) == null, "Nobody has shown them that yet"); for (ServerPlayer p : s.both()) p.setPos(mark(run, p == s.aurora ? 0 : 1)); return true; },
+                () -> ColdRoom.playing(),
+                () -> {
+                    her[0] = FreighterGameTests.keeper(run);
+                    h.assertTrue(her[0] != null && her[0].waiting(), "The Navigator is at her wheel, and waits");
+                    h.assertTrue(pods(run) == PODS, "Twelve of them along the walls: " + pods(run));
+                    h.assertTrue(lily(run) == 1 && ColdRoom.watching(s.aurora) && ColdRoom.watching(s.sunborn), "Lily is behind one of them, and they both see it");
+                    float was = her[0].getHealth();
+                    her[0].hurt(her[0].damageSources().playerAttack(s.aurora), 40);
+                    h.assertTrue(her[0].getHealth() == was, "Nothing touches her till then");
+                    return true;
+                },
+                () -> !ColdRoom.playing(),
+                () -> {
+                    h.assertTrue(ColdRoom.taken(s.server) && lily(run) == 0 && !her[0].waiting(), "Lily is gone, and the Navigator is on them");
+                    h.assertTrue(run.level.getBlockState(pod(run, HERS)).getValue(CryoChamberBlock.OPEN), "Her glass is open, with nobody behind it");
+                    h.assertTrue(TrackerItem.bag(s.server) == null, "Folded away, she can't be heard");
+                    // What she is afraid of: every coil at once, and a long reel, and never her end.
+                    h.assertTrue(TrueBlue.match(s.aurora, s.sunborn) != null, "In here the two of them can, at any level");
+                    for (CoilEntity c : her[0].coils()) h.assertTrue(c.lit(), "Four coils");
+                    her[0].trueBlue(s.aurora, s.sunborn);
+                    h.assertTrue(her[0].coilsLit() == 0 && her[0].reeling(), "True Blue bursts them all");
+                    her[0].setHealth(3);
+                    her[0].hurt(her[0].damageSources().playerAttack(s.aurora), 60);
+                    h.assertTrue(her[0].getHealth() >= 1 && her[0].act() != EndbornEntity.Act.DYING, "but it isn't what ends her");
+                    return true;
+                },
+                s.wait(12),
+                () -> { her[0].hurt(run.level.damageSources().genericKill(), 1); return true; },
+                () -> Reborn.at(s.server, Beat.GLASS),
+                () -> {
+                    h.assertTrue(TrueBlue.match(s.aurora, s.sunborn) != null || !Reborn.did(s.aurora, Deed.NAVIGATOR), "and it is theirs to keep");
+                    s.at(s.aurora, 0);
+                    s.at(s.sunborn, 1);
+                    touch(s.aurora, pod(run, 0));
+                    return true;
+                },
+                s.wait(HANDS_ON / 2),
+                () -> { h.assertTrue(ColdRoom.freed(s.data) == 0, "Not at once"); return true; },
+                () -> ColdRoom.freed(s.data) == 1,
+                () -> {
+                    h.assertTrue(run.level.getBlockState(pod(run, 0)).getValue(CryoChamberBlock.OPEN) && men(run) == 1, "Hands on the glass, and a man falls out of it");
+                    ColdRoom.power(s.sunborn);
+                    ColdRoom.power(s.sunborn);
+                    h.assertTrue(ColdRoom.freed(s.data) == 2 && men(run) == 2, "A power does it sooner: " + ColdRoom.freed(s.data));
+                    return true;
+                },
+                // However long they take, there is one left for the last of the three.
+                s.wait(GOES_FIRST + GOES_EVERY * 11),
+                () -> {
+                    List<Integer> left = ColdRoom.left(s.data);
+                    h.assertTrue(left.size() == 1 && pods(run) == 4, "The rest have folded away, and the last waits for them: " + left + ", " + pods(run));
+                    s.at(s.sunborn, left.getFirst());
+                    ColdRoom.power(s.sunborn);
+                    ColdRoom.power(s.sunborn);
+                    h.assertTrue(ColdRoom.freed(s.data) == FREED, "Three");
+                    return true;
+                },
+                () -> Dialogue.of(s.aurora) != null || Dialogue.of(s.sunborn) != null,
+                () -> { s.answer(); return Reborn.at(s.server, Beat.FAR); },
+                () -> {
+                    h.assertTrue(s.both().stream().mapToInt(p -> p.getInventory().countItem(ModItems.SURVEY_PASS.get())).sum() == 1, "One of them has the pass");
+                    h.assertTrue(s.both().stream().allMatch(p -> s.data.did(Deed.GLASS, p.getUUID())), "It counts for them both");
+                    var bag = TrackerItem.bag(s.server);
+                    h.assertTrue(bag == null || !bag.equals(Dungeons.freighter(s.server)), "The tracker no longer points in here");
+                    for (ServerPlayer p : s.both()) p.setPos(run.world(-30.5, 3, 11.5));
+                    return true;
+                },
+                () -> men(run) == 0));
+    }
+
+    /** The console's buttons take her from shut to Noonday, and back to shut with nothing left standing. */
+    @GameTest(template = "rewind_empty", batch = "reborn.ship.console", timeoutTicks = 2000)
+    public static void theConsoleTakesHerThroughAndBack(GameTestHelper h) {
+        Aboard s = new Aboard(h, Beat.TRACKER);
+        FreighterGameTests.skipTo(s.run, FreighterGeometry.AFTER);
+        s.play(h, List.of(
+                s.wait(4),
+                () -> {
+                    h.assertTrue(RebornAdmin.start(s.server, null, 17).contains("open") && Reborn.at(s.server, Beat.ABOARD) && !Ship.shut(s.server), "Open at once");
+                    h.assertTrue(RebornAdmin.start(s.server, null, 18).contains("beaten") && Reborn.at(s.server, Beat.GLASS) && pods(s.run) == PODS, "Beaten, for the story: " + pods(s.run));
+                    h.assertTrue(RebornAdmin.start(s.server, null, 18).contains("three survey men") && Reborn.at(s.server, Beat.FAR), "and the men have said it");
+                    h.assertTrue(RebornAdmin.start(s.server, s.aurora, 19).contains("pass") && s.aurora.getInventory().countItem(ModItems.SURVEY_PASS.get()) == 1, "Another pass");
+                    RebornAdmin.to(s.server, Beat.TRACKER);
+                    h.assertTrue(Ship.shut(s.server) && pods(s.run) == 0 && ColdRoom.freed(s.data) == 0 && !ColdRoom.taken(s.server) && men(s.run) == 0, "Back again, nothing of it has happened");
+                    return true;
+                }));
+    }
+
+    /** Told where she is, Guynorman sends them on. */
+    @GameTest(template = "rewind_empty", batch = "reborn.ship.told", timeoutTicks = 2000)
+    public static void guynormanIsToldWhereSheIs(GameTestHelper h) {
+        Aboard s = new Aboard(h, Beat.FAR);
+        StoryActorEntity him = StoryActorEntity.spawn(s.run.level, Role.GUYNORMAN, s.run.world(-30.5, 3, 13.5), 0, "reborn_test");
+        TurningData.get(s.server).met.add(s.aurora.getUUID());
+        s.after = him::discard;
+        s.play(h, List.of(
+                s.wait(2),
+                () -> { Neighbour.talk(s.aurora, him); h.assertTrue(Dialogue.of(s.aurora) != null, "He is in"); return true; },
+                () -> { s.answer("They've taken her to Noonday."); return Reborn.at(s.server, Beat.NOONDAY); },
+                () -> { s.answer(); return Dialogue.of(s.aurora) == null; }));
+    }
+
+    /** Everything Tomas and the three men say fits the box; nobody names what they can't know; and only the men know of Noonday. */
+    @GameTest(template = "rewind_empty", batch = "reborn.ship.words", timeoutTicks = 400)
+    public static void whatIsSaidAtTheShip(GameTestHelper h) {
+        Aboard s = new Aboard(h, Beat.SHIP);
+        try {
+            List<List<String>> all = new ArrayList<>();
+            for (Beat beat : new Beat[] {Beat.SHIP, Beat.ABOARD, Beat.GLASS}) for (boolean named : new boolean[] {false, true}) for (boolean spoken : new boolean[] {false, true}) {
+                s.data.beat = beat;
+                s.data.flag("tomas:named", named);
+                s.data.flag(Ship.SPOKEN, spoken);
+                all.add(DialogueTestSupport.lines(new Ship.Words(s.server, s.aurora, List.of(s.aurora)).script()));
+            }
+            List<String> men = DialogueTestSupport.lines(ColdRoom.noonday(s.server, s.aurora));
+            all.add(men);
+            for (List<String> said : all) for (String l : said) {
+                String low = l.toLowerCase(Locale.ROOT);
+                h.assertTrue(!l.isBlank() && !l.contains("heroesevolved.") && l.length() <= 330, "(" + l.length() + ") " + l);
+                for (String no : List.of("flare", "endborn", "sylar", "sunborn", "aurora", "humanity")) h.assertTrue(!low.contains(no), "Nobody here says " + no + ": " + l);
+                h.assertTrue(said == men || !low.contains("noonday"), "Only the men know where that is: " + l);
+            }
+            h.assertTrue(men.stream().anyMatch(l -> l.contains("Noonday")) && men.stream().filter(l -> l.contains("pass")).count() >= 2, "They say where, and hand over the pass whichever is asked: " + men);
+            String half = ColdRoom.half("Jo");
+            h.assertTrue(half.startsWith("J") && half.length() == 2 && ColdRoom.half("Dev").startsWith("De"), "As much of a name as she gets out: " + half);
+        } finally { s.close(); }
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private static BlockPos pod(Run run, int i) { BlockPos c = podCell(i); return run.world(c.getX(), c.getY(), c.getZ()); }
+    private static Vec3 mark(Run run, int i) { Vec3 at = ShipGeometry.mark(i); return run.world(at.x, at.y, at.z); }
+    private static int pods(Run run) { int n = 0; for (int i = 0; i < PODS; i++) if (run.level.getBlockState(pod(run, i)).getBlock() instanceof CryoChamberBlock) n++; return n; }
+    private static AABB hold(Run run) { return run.box(FreighterGeometry.AFTER).inflate(2); }
+    private static int lily(Run run) { return run.level.getEntitiesOfClass(StoryActorEntity.class, hold(run), a -> a.role() == Role.LILY).size(); }
+    private static int men(Run run) { return run.level.getEntitiesOfClass(CivilianEntity.class, hold(run).inflate(60, 4, 4), c -> !c.isNoAi() && c.isAlive()).size(); }
+    private static void touch(ServerPlayer p, BlockPos pod) {
+        NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(p, InteractionHand.MAIN_HAND, pod, new BlockHitResult(Vec3.atCenterOf(pod), Direction.SOUTH, pod, false)));
+    }
+
+    /** The two of them by the ship, in a world with the town, at a beat of the story. */
+    private static final class Aboard implements AutoCloseable {
+        private final GameTestHelper h;
+        final MinecraftServer server;
+        final RebornData data;
+        final CompoundTag before;
+        final long clock;
+        final FirstTownTestSupport town;
+        final Run run;
+        final ServerPlayer aurora, sunborn;
+        Runnable after = () -> {};
+        private boolean closed;
+
+        Aboard(GameTestHelper h, Beat beat) {
+            this.h = h;
+            server = h.getLevel().getServer();
+            data = RebornData.get(server);
+            before = data.save(new CompoundTag(), server.registryAccess());
+            clock = server.overworld().getDayTime();
+            town = new FirstTownTestSupport(h);
+            run = FreighterGameTests.stand(h);
+            aurora = one(NewPowers.AURORA, 10);
+            sunborn = one(NewPowers.SUNBORN, 13);
+            data.restart();
+            data.closed = true;
+            data.cast.put(aurora.getUUID(), "Aurora");
+            data.cast.put(sunborn.getUUID(), "Sunborn");
+            server.overworld().setDayTime(40 * Days.DAY + 3_000);
+            data.beat = beat;
+        }
+        private ServerPlayer one(ResourceLocation power, double z) {
+            ServerPlayer p = FreighterGameTests.player(run.level, run.world(-30.5, 3, z), power);
+            // (Not somebody who has only just logged in there.)
+            p.tickCount = 100;
+            return p;
+        }
+        List<ServerPlayer> both() { return List.of(aurora, sunborn); }
+        /** {@code p} in front of pod {@code i}, looking at the glass. */
+        void at(ServerPlayer p, int i) {
+            Vec3 at = ShipGeometry.before(i, 1.3);
+            p.setPos(run.world(at.x, at.y, at.z));
+            p.setYRot(podYaw(i) + 180);
+            p.setYHeadRot(podYaw(i) + 180);
+            p.setXRot(12);
+        }
+        /** Says or picks the next thing: the first of {@code wants} that is offered, or whatever comes first. */
+        void answer(String... wants) {
+            for (ServerPlayer p : both()) {
+                Dialogue.Talk talk = Dialogue.of(p);
+                if (talk == null || talk.player != p) continue;
+                if (!talk.asking()) { Dialogue.advance(p); return; }
+                List<String> replies = Dialogue.replies(talk);
+                for (String want : wants) for (int i = 0; i < replies.size(); i++) if (replies.get(i).startsWith(want)) { Dialogue.choose(p, i); return; }
+                Dialogue.choose(p, 0);
+                return;
+            }
+        }
+        BooleanSupplier wait(int ticks) { int[] left = {ticks}; return () -> left[0]-- <= 0; }
+
+        void play(GameTestHelper h, List<BooleanSupplier> steps) {
+            int[] at = {0, 0};
+            h.onEachTick(() -> {
+                if (closed) return;
+                try {
+                    if (++at[1] > 3_000) throw new net.minecraft.gametest.framework.GameTestAssertException("Step " + at[0] + " never came: " + Reborn.beat(server) + ", " + ColdRoom.describe() + ", Tomas " + Ship.tomas() + ", "
+                            + aurora.position().subtract(Vec3.atLowerCornerOf(run.corner)) + ", " + sunborn.position().subtract(Vec3.atLowerCornerOf(run.corner)) + ", " + (Dialogue.of(aurora) == null ? "silence" : Dialogue.of(aurora).line()));
+                    if (steps.get(at[0]).getAsBoolean()) { at[0]++; at[1] = 0; }
+                    if (at[0] == steps.size()) { close(); h.succeed(); }
+                } catch (RuntimeException | Error broken) { close(); throw broken; }
+            });
+        }
+
+        @Override public void close() {
+            if (closed) return;
+            closed = true;
+            after.run();
+            Ship.to(server, Beat.TOWN);
+            RebornData old = RebornData.load(before, server.registryAccess());
+            data.restart();
+            data.beat = old.beat; data.off = old.off; data.owed.clear(); data.without.clear();
+            server.overworld().setDayTime(clock);
+            for (ServerPlayer p : both()) { Dialogue.quit(p); TrueBlue.stop(p); TurningData.get(server).met.remove(p.getUUID()); NewWorldTestSupport.forget(server, p.getUUID()); }
+            if (Dungeons.run(Freighter.NAME) != null) FreighterGameTests.clean(h);
+            town.close();
+        }
+    }
+}
