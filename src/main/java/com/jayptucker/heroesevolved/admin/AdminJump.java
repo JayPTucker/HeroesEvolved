@@ -41,6 +41,7 @@ import com.jayptucker.heroesevolved.story.bunker.BunkerService;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.companion.EndArrival;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.story.sylar.CollectionArena;
 import com.jayptucker.heroesevolved.story.sylar.FrozenCityFight;
@@ -67,12 +68,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
@@ -233,6 +237,14 @@ public final class AdminJump {
         }
     }
 
+    /** Nobody on the way is hurt: a guard, a boss or a fall would have them dead, and back at their bed, before it begins. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void hurt(LivingIncomingDamageEvent event) {
+        Jump j = jump;
+        if (j != null && event.getEntity() instanceof ServerPlayer p && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && j.kept.stream().anyMatch(kept -> kept.getUUID().equals(p.getUUID()))) event.setCanceled(true);
+    }
+
     private static @Nullable ServerPlayer admin(Jump j) { return j.admin == null ? null : j.server.getPlayerList().getPlayer(j.admin); }
     private static void over(Jump j, String said, boolean well) {
         jump = null;
@@ -309,6 +321,7 @@ public final class AdminJump {
 
     /** Out of whatever holds {@code p} and nobody else: the ground, the Company's cuffs, the Asylum. */
     private static void free(ServerPlayer p) {
+        Dialogue.quit(p);
         Downed.end(p);
         Cuffs.release(p, false);
         Asylum.release(p, false);
@@ -644,7 +657,7 @@ public final class AdminJump {
             case "town" -> to.add(stand(j, stop.isEmpty() ? "By the bell" : "Round his table", () -> stop.isEmpty() ? Stages.town(world(j), j.who()) : Stages.table(world(j), j.who())));
             case "tour" -> {
                 to.add(day(j));
-                to.add(stand(j, "By the bell", () -> Stages.town(world(j), j.who())));
+                to.add(stand(j, "Outside the lab", () -> Stages.lab(world(j), j.who())));
                 to.add(new Step("Lily", 60, Stages::lily));
                 if (stop.isEmpty()) break;
                 to.add(new Step("Her tour", 60, () -> Stages.tour(server, false)));
@@ -657,7 +670,7 @@ public final class AdminJump {
             }
             case "barn" -> {
                 if (stop.isEmpty()) {
-                    to.add(stand(j, "Under the picture house", () -> Stages.girders(world(j), j.who())));
+                    to.add(stand(j, "By the picture house", () -> Stages.street(world(j), j.who())));
                     to.add(new Step("The run", 60, () -> Stages.leave(server)));
                 } else {
                     to.add(night(j));
@@ -684,9 +697,10 @@ public final class AdminJump {
             case "nights" -> {
                 to.add(night(j));
                 // (The barn is out of the town, and he waits in the wheat by its door.)
-                to.add(stand(j, "At the barn", () -> Stages.barn(world(j), j.who())));
+                to.add(stand(j, "At the barn", () -> Stages.wheat(world(j), j.who())));
                 to.add(pause("At the barn", 3));
                 to.add(until(stop.isEmpty() ? "Tomas" : "They come", 60, NightsAdmin::out, () -> NightsAdmin.start(server, j.lead(), stop.isEmpty() ? 2 : 1)));
+                to.add(now("At the barn", () -> { if (NightsAdmin.tomas() != null) Stages.look(world(j), j.who(), NightsAdmin.tomas().position()); }));
             }
             case "call_lily" -> {
                 to.add(now("A radio each", () -> Stages.radios(j.who())));

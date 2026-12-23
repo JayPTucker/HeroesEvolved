@@ -22,6 +22,12 @@ import com.jayptucker.heroesevolved.time.TimeCrack;
 import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
 import com.jayptucker.heroesevolved.turning.TurningData;
 import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -60,12 +66,23 @@ public final class AdminJumpGameTests {
         h.succeed();
     }
 
+    /** Somebody online for more than a moment: the server tells everyone on its list the time every second, through a real channel. */
+    private static ServerPlayer wired(ServerPlayer p) {
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        p.connection = new ServerGamePacketListenerImpl(p.getServer(), connection, p, CommonListenerCookie.createInitial(p.getGameProfile(), false)) {
+            @Override public boolean hasChannel(ResourceLocation id) { return true; }
+            @Override public void send(Packet<?> packet) {}
+        };
+        return p;
+    }
+
     /** Four from a world nobody has played in to the barn by night, and then back to the old world: with what they carry, and with the power they had. */
     @GameTest(template = "rewind_empty", batch = "admin.jump.across", timeoutTicks = 3600)
     public static void fourGoToTheNewWorldAndBack(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         List<ServerPlayer> four = new ArrayList<>();
-        for (int i = 0; i < 4; i++) four.add(AdminStoryGameTests.hero(h, "Jumper" + i));
+        for (int i = 0; i < 4; i++) four.add(wired(AdminStoryGameTests.hero(h, "Jumper" + i)));
         ServerPlayer lead = four.getFirst();
         EclipseSavedData sky = EclipseSavedData.get(server.overworld());
         long was = AdminStoryGameTests.eclipses(sky, 0L), clock = server.overworld().getDayTime();

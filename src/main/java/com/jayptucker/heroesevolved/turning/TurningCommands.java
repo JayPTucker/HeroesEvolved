@@ -108,13 +108,15 @@ public final class TurningCommands {
         if (site == null) return "No relay station within reach.";
         BlockPos foot = Masts.foot(site);
         world.getChunk(foot);
+        // (Its legs, its cabin and its fence stand round it.)
+        List<BlockPos> spots = NewWorld.round(world, foot, 4);
+        if (spots.isEmpty()) spots.add(site.cell(12, 1, 8));
         for (int i = 0; i < who.size(); i++) {
-            BlockPos to = site.cell(12 + i % 4, 1, 8 - i / 4);
+            BlockPos to = spots.get(i % spots.size());
             com.jayptucker.heroesevolved.cutscene.Cutscenes.place(who.get(i), world, Vec3.atBottomCenterOf(to), (float) Math.toDegrees(Math.atan2(to.getX() - foot.getX(), foot.getZ() - to.getZ())), 0);
         }
         return null;
     }
-
     /** Turns the nearest mast nobody has. */
     public static String mast(ServerPlayer p) {
         ServerLevel world = NewWorld.world(p.server);

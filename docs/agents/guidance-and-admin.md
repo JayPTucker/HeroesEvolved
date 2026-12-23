@@ -266,6 +266,13 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
     write a second copy of a scene: call what the row's own button calls, and put where the new world's scenes begin in
     `reborn/Stages`. A test fails for a stop with no way of its own. **Every new scene, phase or film of the story gets a
     stop in the same change.** The record alone (`Only change the story`) refuses while anything runs; a jump calls it off.
+    What went wrong here: a dead player can't be moved, healed or asked, so whoever is dead is respawned first, at any step
+    (`rise`: `PlayerList.respawn`, then `connection.player`, or the connection goes on moving the body that died); a fight in the
+    End that is reset **begins again at the next tick** while anybody able stands on the island, so they are taken off it in
+    the same tick; and a moment of a scene is only reached once people stand where it is seen (`PrologueService.showMoment`).
+    Stand people with `NewWorld.round` (room to stand, and what they came for in sight): "by the marker" put them facing a wall
+    at two stops and inside each other at the ship's door. Somebody who only comes out for a player nearby (Lily) needs them
+    at her door, not across the square: one player happened to be near enough, four weren't, so **try a stop with four**.
   - **A button that can't be undone:** its warning in `AdminLayout.warning`. That alone makes it red and makes it ask.
   - **How a row is stopped:** its name in `AdminLayout.CANCELS`, unless "Cancel event" says it. "" where one of its own buttons does
     the same. The first photographs had "Cancel event" on objectives (it forgets every one) and on fourteen more where it wasn't one.
@@ -459,7 +466,8 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   name with no room), `compact` (the same pages at GUI scale 3), `story` (Go to here, a showing, who has to be there, the search),
   `tools` (start and stop, switches, settings, commands), `offline` ("Away_Hero", found by search, edits waiting, the skill
   tree's reset), `powers` (who gets which) and, only when it is asked for, `jump` (taken to every stop of the story from a brand
-  new world, photographed there twice; `-Pjumps=reveal:cut,town` for some, about 40 minutes for all). It is a list of steps (`open`, `turn`, `press`, `sure` for one that asks, `photo`):
+  new world with three stand-ins, photographed there twice; `-Pjumps=reveal:cut,dies,town` for some, `dies` being a death on the
+  way; about 40 minutes for all, so ask for the lines you changed). It is a list of steps (`open`, `turn`, `press`, `sure` for one that asks, `photo`):
   add yours to the part it belongs to. `AdminScreen.showPlace`, `showLine` and `showPart` open the menu anywhere, for any preview.
   Look at every changed screenshot. Run the whole gameplay suite
   after focused tests pass, and keep [player-guidance.md](../player-guidance.md) current.

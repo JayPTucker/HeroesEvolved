@@ -4,11 +4,14 @@ import com.jayptucker.heroesevolved.dungeon.Dungeon;
 import com.jayptucker.heroesevolved.dungeon.DungeonAdmin;
 import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.dungeon.Freighter;
+import com.jayptucker.heroesevolved.dungeon.FreighterGeometry;
 import com.jayptucker.heroesevolved.dungeon.Run;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
-import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure.Site;
+import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.town.FirstTown;
+import com.jayptucker.heroesevolved.town.PictureHouse;
 import com.jayptucker.heroesevolved.town.TownPlan;
 import com.jayptucker.heroesevolved.turning.NoonGeometry;
 import com.jayptucker.heroesevolved.turning.Turning;
@@ -86,6 +89,18 @@ public final class Stages {
     }
     /** Round Guynorman's kitchen table. */
     public static @Nullable String table(ServerLevel world, List<ServerPlayer> who) { return marked(world, who, "table_player", "table_middle", "There is no kitchen table in this world's town."); }
+    /** In the street by the picture house once its girders are down: by the shop next door, where nothing lies on the footpath. */
+    public static @Nullable String street(ServerLevel world, List<ServerPlayer> who) { return PictureHouse.fallen(world) ? shop(world, who) : girders(world, who); }
+    /** Outside the barn, looking out into the wheat: whoever comes in the night comes from there. */
+    public static @Nullable String wheat(ServerLevel world, List<ServerPlayer> who) {
+        List<BlockPos> spots = FirstTown.marked(world, "barn_arrive"), door = FirstTown.marked(world, "barn_lamp");
+        if (spots.isEmpty() || door.isEmpty()) return "There is no barn in this world.";
+        Vec3 at = Vec3.atBottomCenterOf(spots.getFirst());
+        stand(world, who, feet(spots), at.add(at.subtract(Vec3.atBottomCenterOf(door.getFirst())).scale(4)));
+        return null;
+    }
+    /** {@code who} turn to look at {@code look}, where they are. */
+    public static void look(ServerLevel world, List<ServerPlayer> who, Vec3 look) { for (ServerPlayer p : who) if (p.level() == world) Gathering.put(p, world, p.position(), look); }
     /** Where people get to the barn. */
     public static @Nullable String barn(ServerLevel world, List<ServerPlayer> who) { return marked(world, who, "barn_arrive", "barn_lamp", "There is no barn in this world."); }
     /** Out in the street under the picture house's girders. */
@@ -101,6 +116,15 @@ public final class Stages {
     /** Inside it. */
     public static @Nullable String counter(ServerLevel world, List<ServerPlayer> who) { return marked(world, who, "shop_player", "shop_bench", "There is no general store in this world's town."); }
 
+    /** Outside the lab, where Lily waits for them: she is only there while somebody is near. */
+    public static @Nullable String lab(ServerLevel world, List<ServerPlayer> who) {
+        BlockPos hers = FirstTown.marked(world, "lily_waits").stream().findFirst().orElse(null);
+        if (hers == null) return "There is no lab in this world's town.";
+        world.getChunk(hers);
+        List<BlockPos> spots = NewWorld.round(world, hers, 4);
+        stand(world, who, spots.isEmpty() ? ring(world, hers, 3) : feet(spots), Vec3.atCenterOf(hers));
+        return null;
+    }
     /** Whether Lily is out and about. */
     public static @Nullable String lily() { return Lily.actor() == null ? "Lily isn't outside yet" : null; }
     /** Her tour has got as far as Peter's shop, or, {@code over}, to its end. */
@@ -132,16 +156,28 @@ public final class Stages {
             String said = DungeonAdmin.go(p, ship());
             if (Dungeons.run(Freighter.NAME) == null) return said;
         }
+        // (The console's own way puts everyone on the one doorstep: side by side in front of it instead.)
+        ServerLevel world = who.getFirst().serverLevel();
+        Vec3 step = who.getFirst().position();
+        for (int i = 1; i < who.size(); i++) {
+            Vec3 at = NewWorld.ground(world, BlockPos.containing(step.x - 2 * ((i + 1) / 4), step.y, step.z + new int[] {0, 2, -2, 4}[i % 4]));
+            Gathering.put(who.get(i), world, Math.abs(at.y - step.y) > 2 ? step : at, step.add(10, 1.6, 0));
+        }
         return null;
     }
     /** Tomas has got her open. */
-    public static @Nullable String opened(MinecraftServer server) { return Ship.shut(server) ? Ship.skip(server) : null; }
-    /** Every room but the last is won, and that one is still to be. */
+    public static @Nullable String opened(MinecraftServer server) {
+        if (Ship.shut(server)) return Ship.skip(server);
+        // (He may have begun on why she is shut the moment they came up.)
+        if (Ship.tomas() != null) Dialogue.end(Dialogue.with(Ship.tomas()));
+        return null;
+    }
+    /** Every room before the After Hold is won, and that one is still to be. */
     public static @Nullable String rooms() {
         Run run = Dungeons.run(Freighter.NAME);
         if (run == null) return "She isn't standing yet";
-        if (run.cleared()) DungeonAdmin.reset(ship());
-        return run.open() >= ship().rooms().size() - 1 ? null : DungeonAdmin.open(ship());
+        if (run.open() > FreighterGeometry.AFTER) DungeonAdmin.reset(ship());
+        return run.open() == FreighterGeometry.AFTER ? null : DungeonAdmin.open(ship());
     }
     /** At the last room's door, where the glass is. */
     public static @Nullable String glass(List<ServerPlayer> who) {

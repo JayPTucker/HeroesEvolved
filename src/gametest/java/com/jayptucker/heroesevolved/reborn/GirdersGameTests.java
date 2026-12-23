@@ -174,7 +174,8 @@ public final class GirdersGameTests {
             hold(world, held, barn.lamp().relative(FirstTown.barn(world).facing(), 0), 4);
             for (ServerPlayer p : List.of(friend, runner)) { NewWorldTestHelp.land(p, spot.cell(3, 1, -4)); if (!world.players().contains(p)) world.addNewPlayer(p); town.arrive(p.getUUID()); }
             // (Crossing took whatever they had: it lies down in them afterwards, as it does in the game.)
-            PlayerAbilityService.assignDormantAbility(runner, NewPowers.REDSHIFT);
+            h.assertTrue(PlayerAbilityService.assignDormantAbility(runner, NewPowers.REDSHIFT), "Redshift sleeps in them (they have " + PlayerAbilityService.getData(runner).assignedPower()
+                    + "; it belongs to " + com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(server).owner(NewPowers.REDSHIFT) + ")");
             data.closed = true;
             data.cast.put(runner.getUUID(), "Runner");
             data.cast.put(friend.getUUID(), "Friend");

@@ -73,7 +73,10 @@ world's first town. **Stop going there**, at the top of the Story page, stops it
 
 Whoever is taken there:
 
-- is healed, fed and rested, in Survival. Whatever was running (a scene, a fight, an Eclipse) is called off first;
+- comes back first if they are dead, looking at the death screen: test a boss, die to it, and go again. Out of the Asylum,
+  the Company's cuffs or their pod too. Nobody is hurt on the way;
+- is healed, fed and rested, in Survival, with every life back for the great fights. Whatever was running (a scene, a fight,
+  an Eclipse) is called off first;
 - is raised to the Power Level that part needs, if they are under it. They are never lowered;
 - gets a power if they have none: Space-Time and Hiro's sword where the story is about whoever has them and nobody does,
   one of the new powers in the new world, or one nobody else has. A sleeping one wakes, without its scene;

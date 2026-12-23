@@ -255,6 +255,7 @@ public final class AdminPreview {
         photo("story-10-found");
     }
 
+    private static volatile int pressed;
     /** Somebody else online, standing by {@code p}. */
     private static void friend(ServerPlayer p, String name) {
         var server = p.getServer();
@@ -270,7 +271,7 @@ public final class AdminPreview {
         q.moveTo(p.getX() + 2, p.getY(), p.getZ(), 0, 0);
         p.connection.send(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(q)));
         p.serverLevel().addNewPlayer(q);
-        server.getPlayerList().getPlayers().add(q);
+        com.jayptucker.heroesevolved.admin.JumpPreviewLink.online(q);
         GodModeService.set(q, true);
     }
 
@@ -309,9 +310,11 @@ public final class AdminPreview {
                 photo(name);
                 continue;
             }
-            if (i > 0) server(p -> AdminService.handle(p, new AdminActionPayload(AdminActionPayload.Action.STORY_GO, p.getUUID(), at, 3)));
+            int n = i;
+            // (The server may be busy for longer than any pause: asked for is asked for only once it has answered.)
+            if (i > 0) server(p -> { AdminService.handle(p, new AdminActionPayload(AdminActionPayload.Action.STORY_GO, p.getUUID(), at, 3)); pressed = n; });
             pause(5);
-            until(at, () -> !com.jayptucker.heroesevolved.admin.JumpPreviewLink.busy());
+            until(at, () -> pressed >= n && !com.jayptucker.heroesevolved.admin.JumpPreviewLink.busy());
             server(p -> PreviewQuiet.report("ADMIN_JUMP " + (com.jayptucker.heroesevolved.admin.JumpPreviewLink.last().startsWith("There: ") ? "PASS" : "FAIL") + ": " + at + " | "
                     + com.jayptucker.heroesevolved.admin.JumpPreviewLink.last() + " | " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.around(p)));
             pause(30);
