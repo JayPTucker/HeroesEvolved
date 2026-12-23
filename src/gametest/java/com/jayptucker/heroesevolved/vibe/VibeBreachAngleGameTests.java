@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.mojang.authlib.GameProfile;
@@ -167,7 +168,12 @@ public final class VibeBreachAngleGameTests {
         ServerPlayer p = viber(h, 5.5, 2.5, 0, -30);
         Vec3[] arrive = new Vec3[1];
         h.startSequence()
-                .thenExecute(() -> h.assertTrue(VibeBreaches.aimHold(p), "A slanted breach opens" + said(p)))
+                .thenExecute(() -> {
+                    h.assertTrue(VibeBreaches.aimHold(p), "A slanted breach opens" + said(p));
+                    // It opens once the ground at both ends is ticking. The far end is some 60 blocks out and loads in real time.
+                    h.assertTrue(LoadedGround.ticking(h.getLevel(), BlockPos.containing(VibeBreaches.mouthAt(p, 0)),
+                            BlockPos.containing(VibeBreaches.mouthAt(p, 1))), "The ground at both ends loads");
+                })
                 .thenWaitUntil(() -> h.assertTrue(VibeBreaches.view(p, 0) != null, "and finishes opening"))
                 .thenExecute(() -> {
                     var entry = VibeBreaches.entryOf(p);

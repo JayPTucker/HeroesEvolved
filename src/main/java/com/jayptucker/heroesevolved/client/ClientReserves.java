@@ -61,8 +61,10 @@ public final class ClientReserves {
             busy |= pose != null && (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_") || pose.name().startsWith("RS_") || pose.name().startsWith("HEAVY_")
                     || pose.name().startsWith("SHADE_")
                     || pose.name().startsWith("OG_")
-                    || pose.name().startsWith("ENT_"));
-            litBefore = lit; lit += ((busy ? 1 : 0) - lit) * .2F;
+                    || pose.name().startsWith("ENT_")
+                    || pose.name().startsWith("BLUE_"));
+            // A Sunborn lights up faster than a field gathers, and cools slowly: shot after shot is one glow, not a flicker.
+            litBefore = lit; lit += ((busy ? 1 : 0) - lit) * (!power.equals("sunborn") ? .2F : busy ? .35F : .09F);
             burnBefore = burn; burn = Math.clamp(burn + (burning() ? .012F : -.05F), 0, 1);
             if (body == null) { trail.clear(); return; }
             Vec3 now = body.position();

@@ -66,6 +66,12 @@ the wrists, eased up as you fill and draining back down as you spend.
 | 20 | A halo of soft light behind the head (Zenith's gauge fills round it); the flight glow stands off the body like a corona, its beam longer |
 | 30 | An aureole: a sunburst of tapered rays turning behind the back, the flight beam streaming from its middle; the veins reach the face |
 
+**Using your light wraps you in a golden glow,** at every Level: a soft aura close to the skin, currents of sun that climb
+round you from the feet to over the head, and warm light on everything near. It comes up at once and cools slowly, so shot
+after shot is one steady glow. It is Aurora's field in gold, and it stands further off the body as you grow. In your own view
+only a few faint currents and the light on the ground show. Sunspent, it is a dull ember. Flying and Zenith have their own,
+brighter glow, and it stays with you through [True Blue](power-combos.md#true-blue).
+
 ## Movement and fighting: Sunshot style
 
 Sunborn fights at range, on the shared fighting-style engine, the way Pyrokinesis fights up close. Pyrokinesis is the
