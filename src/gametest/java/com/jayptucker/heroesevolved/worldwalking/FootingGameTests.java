@@ -58,12 +58,17 @@ public final class FootingGameTests {
 
     // ---- The plain
 
+    /** The stretches the running test keeps loaded. Each test here has a batch of its own, so the next one's first lets the last one's go. */
+    private static final java.util.List<ChunkPos> HELD = new java.util.ArrayList<>();
+    private static GameTestHelper holder;
+
     /** A stretch of the plain far from every arena, 96 blocks across and kept loaded: the block over its grass, in the middle. */
     private static BlockPos plain(GameTestHelper h, int which) {
         ServerLevel level = h.getLevel();
+        if (holder != h) { for (ChunkPos c : HELD) level.setChunkForced(c.x, c.z, false); HELD.clear(); holder = h; }
         BlockPos at = new BlockPos(6008 + which * 160, 0, 9000);
         ChunkPos mid = new ChunkPos(at);
-        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { level.setChunkForced(mid.x + x, mid.z + z, true); level.getChunk(mid.x + x, mid.z + z); }
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { HELD.add(new ChunkPos(mid.x + x, mid.z + z)); level.setChunkForced(mid.x + x, mid.z + z, true); level.getChunk(mid.x + x, mid.z + z); }
         return at.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()));
     }
     private static void fill(GameTestHelper h, BlockPos from, BlockPos to, BlockState state) {
