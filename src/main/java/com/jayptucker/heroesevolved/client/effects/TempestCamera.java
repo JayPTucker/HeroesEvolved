@@ -107,6 +107,9 @@ public final class TempestCamera {
     /** The view for this frame, or null when there is nothing to watch. */
     public static Shot shot(float partial) {
         if (fixed != null) return fixed;
+        // Dragged into the End: the pull, the fall through space, the breach over the island, the Dragon.
+        Shot plunge = com.jayptucker.heroesevolved.client.hole.PlungeFilm.shot(partial);
+        if (plunge != null) return plunge;
         // Adrift in space, in your own eyes.
         Shot drift = com.jayptucker.heroesevolved.client.hole.DriftFilm.shot(partial);
         if (drift != null) return drift;

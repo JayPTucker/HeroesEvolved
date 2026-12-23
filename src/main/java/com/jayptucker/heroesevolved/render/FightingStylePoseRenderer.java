@@ -257,12 +257,15 @@ public final class FightingStylePoseRenderer {
                 pitch = -(80 + 10 * flat) * over * (1 - up);
                 drop = .76F * flat * (1 - up);
             }
-            case END_SWEPT -> {
+            // (Falling through space on the way to the End, they are turned over where they are drawn: PlungeArt.)
+            case END_SWEPT -> { if (!com.jayptucker.heroesevolved.client.effects.setpiece.PlungeArt.falling()) {
                 // The black hole's inrush: off the feet, tumbling over backward and rolling as it hauls them in.
-                pitch = -16 * age;
-                roll = 25 * Mth.sin(age * .2F);
-                twist = 5 * age * handed;
-            }
+                // Thrown out over the End's island: once round, to come down on their feet.
+                float thrown = com.jayptucker.heroesevolved.client.effects.setpiece.PlungeArt.thrown(age);
+                pitch = thrown >= 0 ? -360 * thrown : -16 * age;
+                roll = thrown >= 0 ? 24 * Mth.sin(thrown * Mth.PI) * handed : 25 * Mth.sin(age * .2F);
+                twist = thrown >= 0 ? 0 : 5 * age * handed;
+            } }
             // Redshift: once round on a hand, head over heels over the top, spun on the spot; swinging a foe they face it.
             case RS_SWEEP, RS_LOW, RS_OVER, RS_CURL, RS_ESCAPE -> {
                 float[] turn = com.jayptucker.heroesevolved.redshift.RedshiftMotion.whole(pose, age);

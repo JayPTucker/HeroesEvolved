@@ -108,7 +108,7 @@ public final class Heartbeat {
     }
     /** Story scenes hold it back. */
     private static boolean held(ServerPlayer p) {
-        return com.jayptucker.heroesevolved.endgame.LastCut.watching(p) || com.jayptucker.heroesevolved.newworld.NewWorld.crossed(p) && p.isInvulnerable() && !p.isCreative();
+        return com.jayptucker.heroesevolved.endgame.LastCut.watching(p) || com.jayptucker.heroesevolved.endportal.Plunge.watching(p) || com.jayptucker.heroesevolved.newworld.NewWorld.crossed(p) && p.isInvulnerable() && !p.isCreative();
     }
 
     /** The beat is missed: every foe within {@code reach} stops for {@code ticks}. */

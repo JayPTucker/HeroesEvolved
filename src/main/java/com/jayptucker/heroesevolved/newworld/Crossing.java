@@ -30,7 +30,7 @@ public final class Crossing {
     private Crossing() {}
 
     /**
-     * {@code p} crosses now. {@code how}: "sylar", "walked", "newcomer" or "admin"; {@code mode} the game mode to come down
+     * {@code p} crosses now. {@code how}: "sylar", "walked", "late", "newcomer" or "admin"; {@code mode} the game mode to come down
      * in (survival if none, or if it was spectator); {@code debris}: pieces of the End come down round them after they
      * strike (everyone the hole took). False if there is no new world to cross into.
      */

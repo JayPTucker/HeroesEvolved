@@ -99,6 +99,7 @@ final class JadeClient {
         if (rayBroken) return accessor;
         // A cutscene on screen (the Last Day's ending, the drift in space after Sylar's death, the fall into the new world, the way back's): no tooltip over the film.
         if (com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing()
+                || com.jayptucker.heroesevolved.client.hole.PlungeFilm.playing()
                 || com.jayptucker.heroesevolved.client.hole.DriftFilm.playing()
                 || com.jayptucker.heroesevolved.client.newworld.LandfallClient.falling()
                 || com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing()

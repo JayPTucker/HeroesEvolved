@@ -287,6 +287,15 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   Photographs: `tools/veil-preview.init.gradle` (`uitest/TimeVeilPreview`, flag `heroes.preview.veil`), with a second
   player staged as in `ContainmentPreview`.
 
+- **The End's island is shared by every End test, and nothing puts it back.** One test let Sylar's black hole run on the
+  world's own ticks and it ate part of the island; three later fight tests then stood him over nothing, the fight put him
+  back in the middle as it should, and his throw was called off. They passed alone, and in any part of the suite. A test
+  that lets a real hole run calls `HoleEatGameTests.spareTheIsland(true)`, and `false` in its clean-up. To find such a
+  thing, log the ground's height each tick against what it was *first*: the hole takes a few blocks a tick, so comparing
+  with the tick before showed nothing.
+- **A fighter with nothing forced on them chooses for themselves.** When a move a test began is over, Sylar rests a second
+  and then takes his next, which may be into the air. Hold his `rest` up while the test only waits
+  (`InheritanceGameTests.quietly`), and run a new fight test a few dozen times in one go before trusting it.
 - **A test that reaches past its own structure holds the chunks it uses.** Test spots are far out and only partly
   loaded, so an entity spawned a few chunks away may not be found by `getEntitiesOfClass`. Force them
   (`setChunkForced`, releasing only those it forced), wait a few ticks for the ticket, then act:

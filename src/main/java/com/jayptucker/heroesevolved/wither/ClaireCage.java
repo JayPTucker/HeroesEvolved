@@ -109,13 +109,14 @@ public final class ClaireCage {
 
     /**
      * {@code p} came into her fight: the first time, their Wither lives are whole again (lives spent before the trip
-     * changed things don't send them to the Asylum now).
+     * changed things don't send them to the Asylum now). Returns whether that gave them any back, to be told of it
+     * ({@code WitherArena.greet}).
      */
-    static void entered(ServerPlayer p) {
-        if (!ClaireData.get(p.getServer()).refresh(p.getUUID())) return;
-        if (com.jayptucker.heroesevolved.combat.BossLives.lost(p, com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER) == 0) return;
+    static boolean entered(ServerPlayer p) {
+        if (!ClaireData.get(p.getServer()).refresh(p.getUUID())) return false;
+        if (com.jayptucker.heroesevolved.combat.BossLives.lost(p, com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER) == 0) return false;
         com.jayptucker.heroesevolved.combat.BossLives.set(p, com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER, 0);
-        p.sendSystemMessage(Component.translatable("wither.heroesevolved.claire.lives").withStyle(ChatFormatting.GOLD));
+        return true;
     }
 
     // ------------------------------------------------------------------
@@ -306,8 +307,8 @@ public final class ClaireCage {
             tag.put("block_state", NbtUtils.writeBlockState(state));
             tag.putFloat("view_range", 2F);
             CompoundTag light = new CompoundTag();
-            light.putInt("block", 11);
-            light.putInt("sky", 11);
+            light.putInt("block", WitherGeometry.CLAIRE_LIGHT);
+            light.putInt("sky", WitherGeometry.CLAIRE_LIGHT);
             tag.put("brightness", light);
             Vector3f shift = turn.transform(new Vector3f(-size.x / 2, -size.y / 2, -size.z / 2), new Vector3f());
             CompoundTag transform = new CompoundTag();

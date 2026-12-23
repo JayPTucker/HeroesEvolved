@@ -66,6 +66,25 @@ fifteen seconds later without a word. **Wait here**, said in the End, still hold
 when Sylar takes his last hit is there for his death. Once the black hole has taken them, neither comes to a later fight. Each counts as a third of a fighter in the boss's health, from the
 moment they arrive.
 
+## The Dragon speaks
+
+Opening the portal drags everyone in the room through it ([end-portal.md](end-portal.md), "What takes you through"), and the
+breach throws them out on the island, about thirty blocks from the middle. The Dragon has been waiting. As the titles pass
+(VOLUME ONE on the stone behind them, then CHAPTER FIVE, *Unsealed*) it glides down out of the dark, lands in front of
+them and rears up over them with its wings wide. Then it brings its head down until its eyes are level with theirs, and
+speaks, in the dialogue box, the light in its hide rising with the words:
+
+> *Twelve eyes, and hands enough to open them. I had begun to think nobody would come.*
+> *I was chained here before your kind had a word for the sky. I have had a long time to listen.*
+> *You want what is on the other side of me. Everyone does.*
+> *Come, then. Show me what you carried all this way.*
+
+It rears, roars and takes off; its bar appears, the music starts and the fight begins with them where they stand. Until then it
+can't be hurt and neither can they. Holding Sneak ends the speech once everyone has asked for it. Nothing it says or does
+points at who it really is: nobody finds out before the laugh.
+
+Whoever walks in through a portal that is already open meets the Dragon in the air as before, with nothing said.
+
 ## The Dragon: The Living Seal
 
 **The idea: a chained animal coming loose.** It fights like an animal the size of a house: it bites, sweeps its tail,
@@ -558,7 +577,9 @@ crystals that feed them, aimed bring-downs, the feeding knot's backfire, Riftbra
 The Unmaking with each of their answers, feints and every windup's floor, strength scaling and armour-piercing blows; every
 move of Sylar's with its answers, his guard, his echo, his undo, the Catch with arrows and TaCZ bullets, the Siphon, the ribs,
 the ghost Dragon; the admin controls, stopped and slowed time, what may heal the Dragon, dying in either fight, checkpoint
-recovery, preserved player blocks, vanilla progression and reward duplication. Three previews photograph them from the side:
+recovery, preserved player blocks, vanilla progression and reward duplication; and the portal's pull, the landing and the Dragon's
+words, with someone leaving at every step. Four previews photograph them:
+`tools/plunge-preview.init.gradle` (the portal opened by two powers, to the first moments of the fight),
 `tools/seal-preview.init.gradle` (every Dragon move, the fall and the change), `tools/inheritance-preview.init.gradle` (every
 Sylar move) and `tools/endgame-preview.init.gradle` (the whole encounter into the ending).
 

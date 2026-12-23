@@ -35,6 +35,8 @@ public final class DragonPose {
     private static final float BANK = 24, TILT = 38, BANK_STILL = 3, TILT_STILL = 6;
     /** {@link #still} for the Living Seal, eased from one to the other as it lands and leaves. */
     private static float standing, stood;
+    /** How far its head is down to speak, and how much it is speaking now (endgame/Greeting), eased as it is drawn. */
+    private static float proud, bowed, talking;
     /** The whole model's size about its feet (the change folds it to nothing: EndGeometry.foldScale). */
     public float scale = 1;
     /** How far the tail's tip swings at {@code tail} 1, and how high its curl lifts the tip, in blocks of the model's history. */
@@ -169,6 +171,14 @@ public final class DragonPose {
     private static final DragonPose FALLING = p().pitch(-30).roll(22).wings(1, .2F, 0).jaw(.7F).head(-.3F);
     /** Where it fell (EndBattle.FALL), the head lifting off the ground to laugh: wings still sprawled, jaw loose. */
     private static final DragonPose PROPPED = p().head(-.2F).neck(-2.5F).crouch(.85F).jaw(.3F).wings(-.65F, .3F, .2F).roll(4).tail(.2F, .25F);
+    /**
+     * Its head brought down to look at whoever has come, wings half shut, chest low over its claws (endgame/Greeting). Standing,
+     * the game bends each length of its neck and its head further down than the last: less than nothing here arches the neck
+     * out over them and holds its face up at theirs. (More, and it curls under with its nose in the ground.)
+     */
+    private static final DragonPose BOWED = p().pitch(-2).head(-.2F).neck(-2.6F).crouch(.35F).jaw(.08F).wings(-.35F, .15F, .35F).front(-.1F).tail(.15F, .3F);
+    /** Landed before them, and nothing said yet (the chapter's title hangs before it): reared up over them on its hind legs, wings wide. */
+    private static final DragonPose PROUD = p().pitch(17).lift(.9F).head(.1F).neck(-4.2F).jaw(.06F).wings(.75F, 1, 0).front(.55F).tail(0, .6F);
     /** Folding in on itself (EndBattle.CHANGE): wings wrapped close, neck bowed and tail coiled round the body. */
     private static final DragonPose FOLDED = p().head(.65F).neck(4.5F).crouch(1).wings(-.3F, 0, 1).tail(.95F, 1).sway(16).roll(-3);
 
@@ -286,6 +296,20 @@ public final class DragonPose {
         stood = time;
         standing = down > standing ? Math.min(down, standing + dt / 7) : Math.max(down, standing - dt / 9);
         pose.still = standing;
+        if (view.greeting()) {
+            bowed = Mth.clamp(bowed + (s.has(SealView.BOWED) ? dt / 32 : -dt / 10), 0, 1);
+            talking = Mth.clamp(talking + (s.has(SealView.TALKING) ? dt / 4 : -dt / 5), 0, 1);
+            boolean up = !s.has(SealView.AIRBORNE) && !s.has(SealView.BOWED) && (move == null || move == Move.DESCENT);
+            proud = Mth.clamp(proud + (up ? dt / 22 : -dt / 34), 0, 1);
+            pose = mix(mix(pose, PROUD, proud * proud * (3 - 2 * proud)), BOWED, bowed * bowed * (3 - 2 * bowed));
+            pose.still = standing;
+            // Words, not a chew: the jaw opens on some of them and barely moves on others, and the head goes with the weight of it.
+            float word = Math.max(0, Mth.sin(time * .62F) * .6F + Mth.sin(time * .97F + 1) * .5F) * (.55F + .45F * Mth.sin(time * .13F));
+            pose.jaw = Math.min(1, pose.jaw + .38F * talking * word);
+            pose.head += talking * (.05F * Mth.sin(time * .17F) - .05F * word);
+            pose.neck += talking * .25F * Mth.sin(time * .071F);
+            pose.sway += talking * 1.6F * Mth.sin(time * .043F);
+        } else proud = bowed = talking = 0;
         if (!s.has(SealView.AIRBORNE)) {
             // Breathing on the ground: the chest rises and falls, the head with it.
             pose.lift += Mth.sin(time * .09F) * .12F;

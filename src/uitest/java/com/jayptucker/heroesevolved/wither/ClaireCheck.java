@@ -11,6 +11,7 @@ public final class ClaireCheck {
 
     /** Into the open Wither fight, held still on the dais with nothing cast, so the client can look at her. Empty when it worked. */
     public static String enter(ServerPlayer p) {
+        com.jayptucker.heroesevolved.cutscene.ChapterTitles.mark(p, com.jayptucker.heroesevolved.cutscene.ChapterTitles.Chapter.FOUR);
         if (!WitherArena.enter(p)) return "the breach wouldn't let the player in";
         RiftWitherEntity boss = WitherArena.boss();
         if (boss == null) return "no Wither came";

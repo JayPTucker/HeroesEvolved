@@ -222,7 +222,7 @@ public final class DialogueScreen extends Screen {
      */
     @net.neoforged.bus.api.SubscribeEvent
     public static void hidePlayers(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre event) {
-        if (open() && event.getEntity() != Minecraft.getInstance().player && !com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing()
+        if (open() && event.getEntity() != Minecraft.getInstance().player && !com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing() && !com.jayptucker.heroesevolved.client.hole.PlungeFilm.playing()
                 && !com.jayptucker.heroesevolved.client.HeroStatueRenderer.figure(event.getEntity())) event.setCanceled(true);
     }
 
@@ -410,7 +410,7 @@ public final class DialogueScreen extends Screen {
         // bottom bar. The full box covered the whole of the butterfly effect, and Peter's hold on Claire at the End
         // (December 2026).
         boolean film = overlay && (com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing()
-                || com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing());
+                || com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing() || com.jayptucker.heroesevolved.client.hole.PlungeFilm.greeting());
         boolean portrait = !narration && !film;
         int boxW = Math.min(width - 16, film ? 330 : 460);
         int panel = portrait ? PORTRAIT + 12 : 0;

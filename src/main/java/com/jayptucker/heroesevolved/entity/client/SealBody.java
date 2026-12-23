@@ -196,6 +196,8 @@ public final class SealBody {
             float t = s.age() + EndClientState.since(partial), w = Math.max(1, s.windup());
             h += .42F * Mth.clamp(t / w, 0, 1) * (1 - Mth.clamp((t - w - SealGeometry.strike(s.move())) / 10, 0, 1));
         }
+        // Speaking, its seams light with the words.
+        if (view.greeting()) h += .16F + (s.has(SealView.TALKING) ? .3F * Math.max(0, .6F * Mth.sin(time * .62F) + .5F * Mth.sin(time * .97F + 1)) : 0);
         if (s.crash() > 0 || s.has(SealView.STAGGERED)) h *= .4F;
         if (view.stage() == EndBattle.FALL) h = Mth.lerp(Mth.clamp(EndClientState.age(partial) / 30, 0, 1), h, .10F) + .55F * EndGeometry.laugh(EndClientState.age(partial) - EndGeometry.LAUGH_AT);
         if (view.stage() == EndBattle.CHANGE) h = .2F + .8F * EndGeometry.fold(EndClientState.age(partial));

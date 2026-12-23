@@ -117,8 +117,8 @@ public final class ClaireTalks {
     /** How the End opens: the steps the Journal keeps. */
     public static Dialogue.Script end(Dialogue.Script t) {
         return t.say("There's an old fortress under the ground. Throw an eye of ender and follow it.")
-                .say("Fill the frame. Twelve eyes. It still won't open: it wants a gift. Two of you, strong ones, side by side on the same edge, giving everything at once.")
-                .say("Or one of you, twice, if you're quick before it forgets.");
+                .say("Fill the frame. Twelve eyes. It still won't open: it wants gifts. Four of you, strong ones, one on each side, giving everything.")
+                .say("And one of the four has to be whoever bends time. It won't take the rest of you without them.");
     }
 
     /** Where do we go from here: back (the way back is spent) or on (the End). */

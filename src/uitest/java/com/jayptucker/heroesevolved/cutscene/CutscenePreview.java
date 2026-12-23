@@ -41,7 +41,8 @@ import java.util.function.Consumer;
  * Every cutscene played by hand from the console's "Cutscenes" row (cutscene/Cutscenes), one after another, for a player in
  * full iron with a pack of things: each is photographed as it plays, and after each they must be back where they stood
  * with everything they had, and nothing of it left in the world's saves. {@code -Pscenes=lastday,butterfly,...} plays only
- * those; {@code -Pstop=<ticks>} stops each by hand that far in. Run:
+ * those; {@code -Pstop=<ticks>} stops each by hand that far in. A chapter's title ({@code chapterthree}, {@code chapterfour})
+ * may say how many stand in it: {@code chapterfour*4} puts three others beside you, and films it past all four. Run:
  * {@code ./gradlew runClient --init-script tools/cutscene-preview.init.gradle}; photographs in
  * {@code build/cutscene-preview/screenshots/}.
  */
@@ -52,11 +53,14 @@ public final class CutscenePreview {
             FROM = Integer.getInteger("heroes.preview.from", 0), TO = Integer.getInteger("heroes.preview.to", 1_000_000);
 
     private static List<Cutscene> scenes;
+    /** How many stand in each. */
+    private static List<Integer> people;
     private static boolean started;
     private static int startup, age, at = -1, since, shots, stop;
     /** What the server last said: ticks into the scene, or -1; and whether it is showing one at all. */
     private static volatile int ticks = -1;
     private static volatile boolean showing, asked;
+    private static boolean crowded;
     private static Vec3 home;
     private static String capture, pack;
     /** Ticks this client really drew the scene's own film: the server playing one that nobody sees is no showing. */
@@ -70,7 +74,9 @@ public final class CutscenePreview {
             case DEATH -> com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing();
             case SPACE -> com.jayptucker.heroesevolved.client.hole.DriftFilm.playing();
             case FALL -> com.jayptucker.heroesevolved.client.newworld.LandfallClient.on();
+            case PLUNGE, GREETING -> com.jayptucker.heroesevolved.client.hole.PlungeFilm.playing();
             case VOLUME -> com.jayptucker.heroesevolved.client.newworld.VolumeTitle.on();
+            case CHAPTER_THREE, CHAPTER_FOUR -> com.jayptucker.heroesevolved.client.effects.ChapterFilm.playing();
         };
     }
 
@@ -82,7 +88,23 @@ public final class CutscenePreview {
 
     private static List<Cutscene> chosen() {
         String only = System.getProperty("heroes.preview.scenes", "");
-        return only.isBlank() ? List.of(Cutscene.values()) : java.util.Arrays.stream(only.split(",")).map(Cutscene::find).toList();
+        List<Cutscene> all = only.isBlank() ? List.of(Cutscene.values()) : java.util.Arrays.stream(only.split(",")).map(s -> Cutscene.find(s.split("\\*")[0])).toList();
+        people = only.isBlank() ? all.stream().map(c -> 1).toList()
+                : java.util.Arrays.stream(only.split(",")).map(s -> s.contains("*") ? Integer.parseInt(s.split("\\*")[1]) : 1).toList();
+        return all;
+    }
+
+    /** The others of a party of {@code count}, standing in {@code c}'s title with {@code p}, and the title filmed past them all. */
+    private static void crowd(ServerPlayer p, Cutscene c, int count) {
+        var chapter = c == Cutscene.CHAPTER_THREE ? ChapterTitles.Chapter.THREE : ChapterTitles.Chapter.FOUR;
+        var kit = List.of(Items.DIAMOND_CHESTPLATE, Items.LEATHER_CHESTPLATE, Items.GOLDEN_CHESTPLATE, Items.CHAINMAIL_CHESTPLATE);
+        for (int i = 1; i < count; i++) {
+            Vec3 at = chapter == ChapterTitles.Chapter.THREE ? com.jayptucker.heroesevolved.time.wayback.WayBackMoment.landing(i) : com.jayptucker.heroesevolved.wither.ChapterFourGeometry.stands(i);
+            var other = com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.other(p.serverLevel(), new Vec3(at.x, p.getY(), at.z), p.getYRot(), new String[]{"Ando", "Monica", "Micah"}[(i - 1) % 3], ModAbilities.TIME_MANIPULATION_ID);
+            other.setOnGround(true);
+            other.setItemSlot(EquipmentSlot.CHEST, new ItemStack(kit.get(i % kit.size())));
+        }
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.jayptucker.heroesevolved.network.ChapterTitlePayload(chapter.ordinal(), p.level().getGameTime() - ChapterTitles.ticks(chapter), count));
     }
 
     @SubscribeEvent
@@ -130,6 +152,7 @@ public final class CutscenePreview {
         since++;
         Cutscene now = scenes.get(at);
         if (filming(now)) filmed++;
+        if (ticks >= 0 && people.get(at) > 1 && !crowded) { crowded = true; int count = people.get(at); server(p -> crowd(p, now, count)); }
         if (ticks >= 0 && ticks / EVERY >= shots) {
             if (ticks >= FROM && ticks <= TO) capture = String.format(Locale.ROOT, "%d-%s-%04d.png", at + 1, now.id, ticks);
             shots = ticks / EVERY + 1;
@@ -172,7 +195,8 @@ public final class CutscenePreview {
         at++;
         since = shots = filmed = 0;
         ticks = -1;
-        showing = asked = false;
+        showing = asked = crowded = false;
+        server(p -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.alone());
         int button = scenes.get(at).ordinal();
         server(p -> {
             home = p.position();

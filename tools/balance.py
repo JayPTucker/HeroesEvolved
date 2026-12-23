@@ -71,8 +71,8 @@ WAY_BACK_HOLD = dict(standing_seconds=36, recover_seconds=30, kneel_after_ticks=
                      touch_share=0.2, slip_every=0.2, creep_per_slip=1.0, creep_max=5.0, lost_ticks=40,
                      stagger_refund=0.08, wrench_share=0.2, pressed_multiplier=1.5, pressed_reach=24)
 # A world ritual pays an exact bar, rather than an action discounted by rank or Supercharge.
-# The first offering can be remembered while a lone player recovers and moves to its neighbor.
-END_PORTAL = dict(minimum_power_level=16, channel_ticks=160, memory_ticks=2400,
+# One offering from each of four players, each on a side of the frame of their own; the first is remembered while the rest come.
+END_PORTAL = dict(minimum_power_level=16, offerings=4, channel_ticks=160, memory_ticks=2400,
                   opening_ticks=40, starting_stamina_fraction=0.95)
 # What each core action cost before this model (November 2026), for the doc's "Was" column. Frozen: never regenerated.
 BEFORE = json.loads((ROOT / "tools/balance-before.json").read_text(encoding="utf-8"))
@@ -1812,8 +1812,9 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w(f"Power Level {END_PORTAL['minimum_power_level']} or higher; begin with at least "
       f"{END_PORTAL['starting_stamina_fraction']:.0%} stamina. One offering drains the entire remaining bar "
       f"over {END_PORTAL['channel_ticks'] / 20:g} seconds, without rank, cost-scale or Supercharge discounts.")
-    w(f"Two touching frames need an offering each. A completed offering lasts {END_PORTAL['memory_ticks'] / 20:g} "
-      "seconds, so a lone player can recover and charge the neighbor. Held recovery is stopped only while channeling.")
+    w(f"It takes {END_PORTAL['offerings']} offerings, each from a different player on a side of the frame of their own, and one of them has "
+      f"to have Space-Time; an admin can ask for fewer. A completed offering lasts {END_PORTAL['memory_ticks'] / 20:g} seconds, so "
+      "they needn't all be given at once. Held recovery is stopped only while channeling.")
     w("See [the End portal](end-portal.md). These world-ritual values also generate `end_portal_ritual.json`.")
     w("")
     w("## End battle grounding")

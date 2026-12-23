@@ -640,6 +640,30 @@ Once the way back is won, Claire hangs in a cage over the dais and the Wither dr
 - **Pack a hostage's state into one synced int.** `RiftWitherEntity.CLAIRE` carries held, cut, life (7 bits), drinks
   and the spool's health; the art reads it, and the multiplayer check's `story` step reads it on a real client.
 
+### The chapter's title over Claire's fight (December 22, 2026)
+
+The user: "for the wither fight to save Claire: Volume One, Chapter Four, Fight or Flight", and "Make sure in the Wither
+cutscene it shows Claire trapped at the top in her cage". `wither/WitherTitle` decides who sees it and holds the boss,
+`ChapterFourGeometry` has every place and time (both sides), `cutscene/ChapterTitles` plays it.
+
+- **A title that opens a fight holds the boss's arrival, not the fight's start.** `RiftWitherEntity`'s arrival branch asks
+  `WitherTitle.holds(this, t)`: at 0 until the film reaches the dais, so its landing happens *in* the film, and at its last
+  tick until everyone has seen or skipped it, so it never speaks over the card. Everything after is the same fight.
+- **People come through a breach one at a time.** It waits five seconds for whoever stands by the breach outside
+  (`WitherTitle.WAIT`), lets late ones into the rest of it until the lens reaches Claire, and after that they are simply in the
+  room. Nobody already fighting is ever taken out for a friend who hasn't seen it.
+- **Something hung high needs two shots in the one move: close, then wide.** Claire's cage hangs 26 blocks over the dais, 47
+  degrees up from where the party stands: too far to know her by, and cut off by the letterbox. On the way `TitleMove.focus`
+  turns the lens squarely to her and narrows it to 15 degrees (at 24 she was a red dot), from as high as it can stand, so
+  the cage's floor doesn't hide her. The last frame is by the floor with a 70-degree lens: their backs, the Wither, the card
+  and her cage, all in it. `ChapterFourGameTests.clear` measures both.
+- **Plan a lens over real blocks before filming it.** The first path went by a broken pillar that filled half the picture for
+  three seconds. The blocks are on disk: a blueprint is text, and a preview's saved world has the rest (`region/*.mca`), so a
+  forty-line ray caster in Python showed every shot of a path in seconds, and matched the photographs.
+- **Measure the pace, don't guess it.** `TitleReads` (game tests) counts how long the lettering is wholly in the picture (three
+  seconds at least; both titles have over four) and how fast the lens turns (never over 50 degrees a second: at 59 the turn
+  up to Claire was a swing). It caught a path whose points were at different heights, which ran the lens off the words.
+
 ## Sylar's Collection: the classes
 
 | Class | Job |

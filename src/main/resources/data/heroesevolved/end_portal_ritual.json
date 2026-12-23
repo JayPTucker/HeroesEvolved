@@ -1,5 +1,6 @@
 {
   "minimum_power_level": 16,
+  "offerings": 4,
   "channel_ticks": 160,
   "memory_ticks": 2400,
   "opening_ticks": 40,

@@ -164,6 +164,11 @@ public final class MultiplayerCheckServer {
             builds(p, 220);
             return;
         }
+        if ("titles".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            titles(p, 300);
+            return;
+        }
         if ("story".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200).
@@ -188,7 +193,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds or story)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds, titles or story)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -286,6 +291,36 @@ public final class MultiplayerCheckServer {
      * (MayorPayload) and the statue's synced likeness (hero, name, skin, power, veil) with its body. The client says when
      * it has seen both; a codec that can't carry them disconnects it.
      */
+    /**
+     * A chapter's title on a real trip to the past: it stands by while this client loads another world, begins because the
+     * client says it has (never because it gave up waiting), plays out and counts.
+     */
+    private static void titles(ServerPlayer p, int t) {
+        var three = com.jayptucker.heroesevolved.cutscene.ChapterTitles.Chapter.THREE;
+        int[] stood = {-1}, begun = {-1};
+        for (int i = 0; i < 400; i += 40) at(t + i, "off to the past", () -> {
+            if (begun[0] >= 0 || com.jayptucker.heroesevolved.time.wayback.WayBack.running()) return;
+            com.jayptucker.heroesevolved.time.wayback.WayBack.seen(p);
+            String refused = com.jayptucker.heroesevolved.time.wayback.WayBack.begin(p, true);
+            if (refused != null) line("MULTIPLAYER_CHECK titles the trip waits: " + refused);
+        });
+        for (int i = 0; i < 1300; i++) {
+            int now = i;
+            at(t + i, "the title", () -> {
+                if (stood[0] < 0 && com.jayptucker.heroesevolved.cutscene.ChapterTitles.running(three)) stood[0] = now;
+                if (begun[0] < 0 && com.jayptucker.heroesevolved.cutscene.ChapterTitles.ticks(three) > 0) begun[0] = now;
+            });
+        }
+        at(t + 1300, "the title counted", () -> {
+            line("MULTIPLAYER_CHECK titles stood by at " + stood[0] + " and began at " + begun[0]);
+            if (stood[0] < 0 || begun[0] < 0) fail("the chapter's title never played");
+            else if (begun[0] - stood[0] > 500) fail("the client never said it had loaded: the title began " + (begun[0] - stood[0]) + " ticks late");
+            if (!com.jayptucker.heroesevolved.cutscene.ChapterTitles.seen(p, three)) fail("the title didn't count as seen");
+            com.jayptucker.heroesevolved.time.wayback.WayBack.cancel(p.server);
+        });
+        at(t + 1400, "home", () -> line("MULTIPLAYER_CHECK titles home in " + p.level().dimension().location()));
+    }
+
     private static void builds(ServerPlayer p, int t) {
         at(t, "builds marked", () -> line("MULTIPLAYER_CHECK builds " + com.jayptucker.heroesevolved.builds.BuildsCheck.mark(p)));
         at(t + 40, "builds adrift", () -> line("MULTIPLAYER_CHECK builds " + com.jayptucker.heroesevolved.builds.BuildsCheck.space(p)));

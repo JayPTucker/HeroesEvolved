@@ -167,8 +167,8 @@ containers are not refilled.
 | --- | --- | --- |
 | A Watch at Dusk | Miriam Vale | The people on a watch list, and glass that lights before a collector acts |
 | Glass That Fed It | Elias Venn | The Wither's breach, shelter and feeding anchors |
-| The Eye That Waited | Nessa Ward | A portal offering that waits while someone catches their breath |
-| Under a Violet Sky | Owen Pike | Crystal feeds, grounding plates, updrafts and shelter in the End |
+| The Eye That Waited | Nessa Ward | A portal offering that waits for three more people, and one of them in particular |
+| Under a Violet Sky | Owen Pike | Crystals, the knots they feed, updrafts and shelter in the End |
 | The Bell Kept Ringing | Sela Moss | Fixed warnings, a gifted enemy's recovery, evacuation and the emergency band |
 | Nine Quiet Footsteps | Arun Bellamy | A moving silence around a Company escort, and the cost of drawing attention |
 

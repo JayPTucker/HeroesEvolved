@@ -96,8 +96,8 @@
               "pages": [
                 "The Eye That Waited\n\nNessa Ward\n\nThe last entry was never finished.",
                 "Twelve eyes, no doorway. I stood on the frame and reached into the dark with my gift. It was like holding a breath through my hands. It took everything.",
-                "One eye kept my light while I rested. Not long. I stood on the eye beside it, on the same straight edge, and tried again. The two lights found each other.",
-                "A friend could have stood there instead. I had nobody left to ask. If you find my pack, the blue scarf is Len's. Please do not leave it in the"
+                "One eye kept my light while I rested. Not long. I tried the other three sides. None of them would have me a second time. Each one wanted somebody else.",
+                "There were four of us on the road, and Len could make a minute stand still. We would have been enough. If you find my pack, the blue scarf is Len's. Please do not leave it in the"
               ],
               "mode": "replace_all"
             }
@@ -128,9 +128,9 @@
               "function": "minecraft:set_writable_book_pages",
               "pages": [
                 "Under a Violet Sky\n\nOwen Pike\n\nThe last entry was never finished.",
-                "We followed the beam down from the dragon's crystal to a glass focus. There was a plate to stand on. My gift answered when I faced the glass and held it there.",
-                "When the feed broke, the dragon came down. That was our chance. The low wave could be jumped. Its long lines stayed where they first appeared; we moved sideways.",
-                "Crouching in the blue updraft lifted even me. When the whole sky began to close, the gold circles were shelter. I am writing this in the refuge. The others have not"
+                "We followed the dragon's chains down to four altars. A knot of light sat in the glass of each, fed by a crystal on a tower. A bow broke the crystal. My gift broke the knot.",
+                "Every knot that went, a chain snapped and took plates off the dragon with it. Then it swung a chain at us. The first pass could be jumped. It came back higher, and we ducked.",
+                "Crouching in the blue updraft lifted even me. When it climbed over the middle and breathed a wall of fire all the way round, we stood behind a tower. I am writing this in the refuge. The others have not"
               ],
               "mode": "replace_all"
             }

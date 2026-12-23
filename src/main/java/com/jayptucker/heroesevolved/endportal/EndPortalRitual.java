@@ -13,6 +13,7 @@ import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -28,12 +29,19 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Two adjacent offerings: simultaneous in a party, remembered sequentially for a lone traveler. */
+/**
+ * Four offerings, each from somebody else and on a side of the frame of their own, one of them from somebody who bends time
+ * ({@link PortalPact}, which an admin can loosen): given together, or while the eyes still remember the first. What it still
+ * lacks is asked at the press, before anyone has spent anything.
+ */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class EndPortalRitual {
     public static final String DRAIN = "end_portal_ritual";
@@ -43,10 +51,16 @@ public final class EndPortalRitual {
     private static final Map<UUID, Notice> HINTS = new HashMap<>();
     private record Notice(String reason, long until) {}
     private record Key(ServerLevel level, BlockPos center) {}
-    private record Imprint(int color, long until) {}
+    /** What one of them gave: its colour, how long the eye remembers it, and whose it was. */
+    private record Imprint(int color, long until, UUID giver, String name, boolean bends) {}
+    /** (Tests: fake players in the room, whom the level doesn't list.) */
+    static final List<ServerPlayer> STAND_INS = new ArrayList<>();
     private static final class Portal {
         final Key key;
         final Map<BlockPos, Imprint> imprints = new HashMap<>();
+        boolean taken(int side) { return imprints.keySet().stream().anyMatch(f -> PortalGeometry.side(f, key.center) == side); }
+        /** What the eyes have forgotten; nothing, once it is opening. */
+        void fade() { if (opening < 0) imprints.values().removeIf(i -> i.until <= key.level.getGameTime()); }
         int opening = -1;
         long lastPulse = -1000;
         Portal(Key key) { this.key = key; }
@@ -94,22 +108,52 @@ public final class EndPortalRitual {
         if (!usable(player, power.get().getKey())) return refuse(player, "suppressed");
         if (!PortalGeometry.clear(level, center)) return refuse(player, "obstructed");
         Portal portal = portal(level, center);
-        portal.imprints.values().removeIf(i -> i.until <= level.getGameTime());
-        if (portal.opening >= 0 || portal.imprints.containsKey(frame)
-                || CHANNELS.values().stream().anyMatch(c -> c.portal == portal && c.frame.equals(frame)))
+        portal.fade();
+        int side = PortalGeometry.side(frame, center);
+        if (portal.opening >= 0 || portal.taken(side)
+                || CHANNELS.values().stream().anyMatch(c -> c.portal == portal && PortalGeometry.side(c.frame, center) == side))
             return refuse(player, "remembered");
+        if (portal.imprints.values().stream().anyMatch(i -> i.giver.equals(player.getUUID()))) return refuse(player, "given");
+        Component lacks = lacks(portal, player);
+        if (lacks != null) { hint(player, lacks, 100); return AbilityUseResult.CANNOT_USE; }
         if (PlayerEnergyService.getStamina(player) + 1e-6 < PlayerEnergyService.getMaximumEnergy(player) * PortalGeometry.START_FRACTION) {
             PlayerEnergyService.refused(player);
             return refuse(player, "stamina");
         }
         Channel channel = new Channel(player, power.get().getKey(), portal, frame.immutable(), input);
         CHANNELS.put(player.getUUID(), channel);
+        // Where it will take them (Plunge) loads while they give it.
+        ServerLevel end = player.server.getLevel(net.minecraft.world.level.Level.END);
+        if (end != null) com.jayptucker.heroesevolved.endgame.EndScenery.ahead(end);
         // This transaction pays an exact, captured bar in installments below. The shared held-drain owns recovery
         // and lifetime, but has no extra rate to discount or double-charge; there is no practice-Mastery farm.
         StaminaDrain.start(player, DRAIN, 0, true, false, () -> cancel(player));
         pulse(channel);
         sound(level, frame, SoundEvents.BEACON_POWER_SELECT, .35F, .7F);
         return AbilityUseResult.SUCCESS;
+    }
+
+    /**
+     * What the ring still lacks as {@code player} comes to give, or null: enough people who could give to it (in the room, or
+     * who have), somebody among them who bends time, and the last place kept for that one.
+     */
+    private static @Nullable Component lacks(Portal portal, ServerPlayer player) {
+        PortalPact pact = PortalPact.get(player.getServer());
+        Map<UUID, Boolean> here = new HashMap<>();
+        int given = 0;
+        for (Imprint i : portal.imprints.values()) { here.put(i.giver, i.bends); given++; }
+        for (Channel c : CHANNELS.values()) if (c.portal == portal) { here.put(c.player.getUUID(), SpaceTimeService.awakened(c.player)); given++; }
+        boolean bends = here.containsValue(true) || SpaceTimeService.awakened(player);
+        here.put(player.getUUID(), SpaceTimeService.awakened(player));
+        List<ServerPlayer> room = new ArrayList<>(Plunge.room(portal.key.level, portal.key.center));
+        room.addAll(STAND_INS);
+        for (ServerPlayer p : room) if (com.jayptucker.heroesevolved.endgame.EndBattle.eligible(p) && !PlayerEnergyService.hasUnlimitedEnergy(p))
+            here.putIfAbsent(p.getUUID(), SpaceTimeService.awakened(p));
+        if (here.size() < pact.needed()) return here.size() == 1 ? Component.translatable("portal.heroesevolved.alone", pact.of())
+                : Component.translatable("portal.heroesevolved.few", pact.of(), PortalPact.count(here.size()));
+        if (!pact.time() || bends) return null;
+        if (!here.containsValue(true)) return Component.translatable("portal.heroesevolved.time");
+        return given + 1 >= pact.needed() ? Component.translatable("portal.heroesevolved.last") : null;
     }
 
     private static boolean usable(ServerPlayer player, ResourceLocation power) {
@@ -128,11 +172,21 @@ public final class EndPortalRitual {
     }
 
     private static void hint(ServerPlayer player, String reason) {
+        if (!reason.equals("instructions")) { hint(player, Component.translatable("portal.heroesevolved." + reason, PortalGeometry.MINIMUM_LEVEL), 100); return; }
+        PortalPact pact = PortalPact.get(player.getServer());
+        var all = Component.translatable("portal.heroesevolved.instructions", PortalGeometry.MINIMUM_LEVEL, pact.of());
+        if (pact.needed() > 1) all.append(" ").append(Component.translatable("portal.heroesevolved.instructions.sides"));
+        if (pact.time()) all.append(" ").append(Component.translatable("portal.heroesevolved.instructions.time"));
+        hint(player, all.append(" ").append(Component.translatable("portal.heroesevolved.instructions.ready")), 6000);
+    }
+    /** Said once, and not again for so many ticks. */
+    private static void hint(ServerPlayer player, Component line, int quiet) {
         long now = player.serverLevel().getGameTime();
+        String said = line.getString();
         Notice last = HINTS.get(player.getUUID());
-        if (last != null && last.reason.equals(reason) && now < last.until) return;
-        HINTS.put(player.getUUID(), new Notice(reason, now + (reason.equals("instructions") ? 6000 : 100)));
-        player.sendSystemMessage(Component.translatable("portal.heroesevolved." + reason, PortalGeometry.MINIMUM_LEVEL));
+        if (last != null && last.reason.equals(said) && now < last.until) return;
+        HINTS.put(player.getUUID(), new Notice(said, now + quiet));
+        player.sendSystemMessage(line);
     }
 
     public static boolean release(ServerPlayer player, String input) {
@@ -200,17 +254,19 @@ public final class EndPortalRitual {
             finishPose(c.player);
             SetPiecePayload.send(level, Piece.END_PORTAL_CANCEL, PortalGeometry.surface(center), PortalGeometry.eye(c.frame), 1, c.player);
             if (c.paid + 1e-5 < c.offering) continue;
-            c.portal.imprints.values().removeIf(i -> i.until <= level.getGameTime());
-            c.portal.imprints.put(c.frame, new Imprint(MimicColors.index(c.power.getPath()), level.getGameTime() + PortalGeometry.MEMORY_TICKS));
+            c.portal.fade();
+            c.portal.imprints.put(c.frame, new Imprint(MimicColors.index(c.power.getPath()), level.getGameTime() + PortalGeometry.MEMORY_TICKS,
+                    c.player.getUUID(), c.player.getGameProfile().getName(), SpaceTimeService.awakened(c.player)));
             sound(level, c.frame, SoundEvents.RESPAWN_ANCHOR_CHARGE, .45F, 1.4F);
-            hint(c.player, "offering");
-            for (BlockPos other : c.portal.imprints.keySet()) if (PortalGeometry.adjacent(c.frame, other)) {
-                c.portal.opening = 0;
-                int colors = c.portal.imprints.get(c.frame).color | c.portal.imprints.get(other).color << 5;
-                SetPiecePayload.sendSeeded(level, Piece.END_PORTAL_OPEN, PortalGeometry.surface(center), PortalGeometry.eye(c.frame), 1, null, 0, colors);
-                for (Channel extra : List.copyOf(CHANNELS.values())) if (extra.portal == c.portal) cancel(extra.player);
-                break;
+            if (!PortalPact.get(event.getServer()).met(c.portal.imprints.size(), c.portal.imprints.values().stream().anyMatch(i -> i.bends))) {
+                hint(c.player, "offering");
+                continue;
             }
+            c.portal.opening = 0;
+            Map<Integer, Integer> colors = new HashMap<>();
+            c.portal.imprints.forEach((frame, i) -> colors.put(PortalGeometry.side(frame, center), i.color));
+            SetPiecePayload.sendSeeded(level, Piece.END_PORTAL_OPEN, PortalGeometry.surface(center), PortalGeometry.eye(c.frame), 1, null, 0, PortalGeometry.colors(colors));
+            for (Channel extra : List.copyOf(CHANNELS.values())) if (extra.portal == c.portal) cancel(extra.player);
         }
         for (Portal portal : List.copyOf(PORTALS.values())) {
             ServerLevel level = portal.key.level;
@@ -218,12 +274,17 @@ public final class EndPortalRitual {
             if (!PortalGeometry.complete(level, center) || !PortalGeometry.clear(level, center)) {
                 remove(portal); continue;
             }
-            portal.imprints.values().removeIf(i -> i.until <= level.getGameTime());
+            portal.fade();
             if (portal.opening >= 0 && ++portal.opening >= PortalGeometry.OPEN_TICKS) {
                 for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
                     level.setBlock(center.offset(x, 0, z), Blocks.END_PORTAL.defaultBlockState(), Block.UPDATE_ALL);
                 level.globalLevelEvent(1038, center, 0);
                 remove(portal);
+                OldPortals.opened(level, center);
+                Map<UUID, String> givers = new HashMap<>();
+                for (Imprint i : portal.imprints.values()) givers.put(i.giver, i.name);
+                PortalPact.get(event.getServer()).opened(givers);
+                Plunge.open(level, center);
                 continue;
             }
             if (level.getGameTime() % 10 == 0) for (var entry : portal.imprints.entrySet())
@@ -265,7 +326,16 @@ public final class EndPortalRitual {
     }
     @SubscribeEvent public static void stopped(ServerStoppingEvent event) { clear(); }
 
+    /** (Tests, previews: what the eyes hold at {@code center} is this much older.) */
+    static void age(ServerLevel level, BlockPos center, int ticks) {
+        portal(level, center).imprints.replaceAll((frame, i) -> new Imprint(i.color, i.until - ticks, i.giver, i.name, i.bends));
+    }
+
+    /** (Tests: the last thing the ring said to them.) */
+    static String said(ServerPlayer p) { Notice last = HINTS.get(p.getUUID()); return last == null ? "" : last.reason; }
+
     public static void clear() {
+        STAND_INS.clear();
         for (Channel c : List.copyOf(CHANNELS.values())) cancel(c.player);
         PORTALS.clear(); HINTS.clear(); INPUTS.clear();
     }
