@@ -104,6 +104,8 @@ public final class NewEclipsePreview {
             com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
             p.getServer().overworld().setDayTime(3 * EclipseCalendar.TICKS_PER_DAY + 2500);
             p.serverLevel().setWeatherParameters(12000, 0, false, false);
+            // (Or putting the flare halfway here plays the film of it being struck, over the sky being photographed.)
+            com.jayptucker.heroesevolved.cutscene.CutsceneSettings.set(com.jayptucker.heroesevolved.cutscene.Cutscene.SPACE, false);
             NewWorldAdmin.visit(p);
         });
         if (world == 220) server(p -> {
