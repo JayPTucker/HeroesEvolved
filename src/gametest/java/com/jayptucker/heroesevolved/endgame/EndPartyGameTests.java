@@ -469,6 +469,137 @@ public final class EndPartyGameTests {
         });
     }
 
+    // ------------------------------------------------------------------ the end of his reveal: the charge they walked in wearing
+
+    /** The same four, and he is revealing himself: {@code before} ticks short of where his fight would begin. */
+    private static void reveal(GameTestHelper h, int size, boolean returning, int before, Body body) {
+        party(h, size, true, 1, (e, party) -> {
+            e.duel.end();
+            e.duel = null;
+            if (returning) { e.sylar.discard(); e.sylar = null; e.waiting(); }
+            e.stage = EndBattle.CHANGE;
+            e.lay = e.sylar.position();
+            e.stageAge = (returning ? EndGeometry.RETURN_TICKS : EndGeometry.CHANGE_TICKS) - before;
+            body.run(e, party);
+        });
+    }
+    private static void ticks(EndBattle.Encounter e, int n) { for (int i = 0; i < n; i++) e.tick(); }
+
+    @GameTest(template = "rewind_empty", batch = "endparty_26", timeoutTicks = 200)
+    public static void heTakesTheChargeOutOfTheirArmorBeforeHisFight(GameTestHelper h) {
+        reveal(h, 4, false, 1, (e, party) -> {
+            // Two of the four wear a charge, one of those half of one; the other two wear none.
+            EnergyStorage full = suit(party.get(0)), half = suit(party.get(2));
+            half.extractEnergy(FULL / 2, false);
+            e.tick();
+            h.assertTrue(e.stage == EndBattle.CHANGE && e.free != null && e.free.status().contains("2 suits"), "He hears both of them, and his fight waits (" + EndBattle.status(e.level.getServer()) + ")");
+            ticks(e, EndGeometry.FREE_BOLT - 1);
+            h.assertTrue(full.getEnergyStored() == FULL && half.getEnergyStored() == FULL / 2 && !e.sylar.supercharged(), "Nothing leaves them before his bolts stand");
+            ticks(e, (EndGeometry.FREE_DRY - EndGeometry.FREE_BOLT) / 2);
+            h.assertTrue(Math.abs(full.getEnergyStored() / (double) FULL - 0.5) < 0.05 && Math.abs(half.getEnergyStored() / (double) FULL - 0.25) < 0.05,
+                    "Half way through, half of what each had is gone (" + full.getEnergyStored() + ", " + half.getEnergyStored() + ")");
+            ticks(e, EndGeometry.FREE_DRY - e.free.age());
+            h.assertTrue(full.getEnergyStored() == 0 && half.getEnergyStored() == 0, "Then both are empty on the same tick (" + full.getEnergyStored() + ", " + half.getEnergyStored() + ")");
+            h.assertTrue(!e.sylar.supercharged(), "He hasn't let it out yet");
+            ticks(e, EndGeometry.FREE_BURST - e.free.age());
+            h.assertTrue(e.sylar.supercharged() && e.stage == EndBattle.CHANGE, "It bursts out of him");
+            while (e.stage == EndBattle.CHANGE && e.free.age() < EndGeometry.FREE_TICKS + 5) { full.receiveEnergy(FULL, false); e.tick(); }
+            hush(e);
+            h.assertTrue(e.stage == EndBattle.SYLAR && e.free == null, "and his fight begins once he has told them what they are");
+            h.assertTrue(e.sylar.supercharged() && e.duel.supercharge == InheritanceGeometry.supercharged(2) && e.duel.supercharge > InheritanceGeometry.supercharged(1),
+                    "He goes into it with what two suits held (x" + e.duel.supercharge + ")");
+            for (ServerPlayer p : party) h.assertTrue(p.getHealth() == p.getMaxHealth(), "Nobody is hurt by any of it");
+            for (int i = 0; i < SuitDrain.HOLDS - 4; i++) { full.receiveEnergy(FULL, false); quietly(e, 1); }
+            h.assertTrue(full.getEnergyStored() == 0, "and nothing charges their armor as it begins (" + full.getEnergyStored() + ")");
+            quietly(e, 8);
+            full.receiveEnergy(FULL, false);
+            quietly(e, 1);
+            h.assertTrue(full.getEnergyStored() == FULL, "until a few seconds in (" + full.getEnergyStored() + ")");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endparty_27", timeoutTicks = 200)
+    public static void withNoChargeWornHisFightBeginsWhenItAlwaysDid(GameTestHelper h) {
+        reveal(h, 4, false, 3, (e, party) -> {
+            suit(party.get(1)).extractEnergy(FULL, false);
+            party.get(2).setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
+            ticks(e, 2);
+            h.assertTrue(e.stage == EndBattle.CHANGE, "He is still talking");
+            h.assertTrue(!e.toFreeEnergy(), "The console has nothing to skip to");
+            e.tick();
+            h.assertTrue(e.stage == EndBattle.SYLAR && e.duel.supercharge == 1 && !e.sylar.supercharged(), "An empty suit and plain armor are nothing to him: he fights, with nothing in him");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endparty_28", timeoutTicks = 200)
+    public static void breakingHisGuardKnocksTheirChargeOutOfHim(GameTestHelper h) {
+        party(h, 4, true, 1, (e, party) -> {
+            float plain = e.duel.strength();
+            e.duel.wear(1);
+            int down = e.duel.broken;
+            h.assertTrue(down > 0, "His guard breaks");
+            quietly(e, down + 30);
+            e.duel.supercharge(InheritanceGeometry.supercharged(4));
+            h.assertTrue(e.sylar.supercharged() && Math.abs(e.duel.strength() / plain - InheritanceGeometry.supercharged(4)) < 0.001, "With it in him his blows are worth more (x" + e.duel.strength() / plain + ")");
+            e.sylar.inheritancePose(1, com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.NONE, false, false);
+            h.assertTrue(e.sylar.supercharged(), "It stays on him however he stands");
+            h.assertTrue(e.duel.status().contains("supercharged"), "and the console says so");
+            e.duel.wear(1);
+            h.assertTrue(e.duel.broken == down + InheritanceGeometry.GROUNDED, "Breaking his guard leaves him down longer (" + e.duel.broken + " against " + down + ")");
+            h.assertTrue(!e.sylar.supercharged() && e.duel.supercharge == 1 && Math.abs(e.duel.strength() - plain) < 0.001, "and it is gone from him");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endparty_29", timeoutTicks = 200)
+    public static void comeBackWithItChargedAndHeTakesItAgain(GameTestHelper h) {
+        reveal(h, 4, true, 1, (e, party) -> {
+            EnergyStorage cell = suit(party.get(3));
+            e.tick();
+            h.assertTrue(e.returning && e.free != null, "He hears it when they come back to him, too");
+            ticks(e, EndGeometry.FREE_TICKS);
+            h.assertTrue(e.stage == EndBattle.SYLAR && cell.getEnergyStored() == 0 && e.duel.supercharge == InheritanceGeometry.supercharged(1), "and takes it (" + cell.getEnergyStored() + ")");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endparty_30", timeoutTicks = 200)
+    public static void whoHeTakesOutOfTheAirLandsUnhurtAndTheConsoleCanCutItShort(GameTestHelper h) {
+        reveal(h, 2, false, 400, (e, party) -> {
+            ServerPlayer flyer = party.get(1);
+            suit(flyer);
+            h.assertTrue(e.toFreeEnergy(), "The console skips to it");
+            ticks(e, 1 + EndGeometry.FREE_BOLT + 5);
+            h.assertTrue(e.free != null && e.free.age() == EndGeometry.FREE_BOLT + 5, "His bolts are standing (" + e.free.age() + ")");
+            flyer.setOnGround(false);
+            e.tick();
+            flyer.fallDistance = 60;
+            e.tick();
+            h.assertTrue(flyer.fallDistance == 0, "Whoever was flying on it falls as if from nowhere (" + flyer.fallDistance + ")");
+            flyer.setOnGround(true);
+            e.tick();
+            flyer.setOnGround(false);
+            flyer.fallDistance = 7;
+            e.free = null;
+            e.suits.tick();
+            h.assertTrue(flyer.fallDistance == 7, "but only until they land");
+            flyer.setOnGround(true);
+            // Cut short before it burst out of him, he has nothing of it.
+            e.beginSylar();
+            h.assertTrue(e.stage == EndBattle.SYLAR && e.duel.supercharge == 1 && !e.sylar.supercharged(), "Skipped to his fight, he hasn't had it");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endparty_31", timeoutTicks = 200)
+    public static void heGetsOnWithItIfWhoeverHeHeardIsGone(GameTestHelper h) {
+        reveal(h, 4, false, 1, (e, party) -> {
+            suit(party.get(1));
+            ticks(e, 10);
+            h.assertTrue(e.free != null, "He has heard it");
+            party.get(1).setHealth(0);
+            ticks(e, 2);
+            h.assertTrue(e.stage == EndBattle.SYLAR && e.duel.supercharge == 1, "With nobody left to take it from, he fights");
+        });
+    }
+
     // ------------------------------------------------------------------ the real thing
 
     /**

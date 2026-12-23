@@ -297,6 +297,14 @@ public final class InheritanceGeometry {
     public static final double SIPHON_REACH = 30, SIPHON_MARK = 2.3;
     public static final float SIPHON_DAMAGE = 5, SIPHON_CHARGED = 1.15F;
 
+    /**
+     * What he took out of their suits before the fight (endgame/FreeEnergy) is in him until his guard is broken: his blows are
+     * worth more, by how many suits it came out of, and he waits a third less between them. Breaking his guard knocks it out
+     * of him, and leaves him down {@link #GROUNDED} ticks longer than it would have.
+     */
+    public static final int GROUNDED = 40;
+    public static float supercharged(int suits) { return suits <= 0 ? 1 : Math.min(1.3F, 1.1F + 0.05F * suits); }
+
     // ------------------------------------------------------------------
     // The Dragon behind him (the last phase)
     // ------------------------------------------------------------------

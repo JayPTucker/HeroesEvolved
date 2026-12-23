@@ -234,10 +234,11 @@ public final class EndBattle {
                     +(s.crash>0?"Crashed, stunned. ":s.airborne()?"Hunting in the air"+(s.drag>0?String.format(java.util.Locale.ROOT," (dragged %.0f%%)",s.drag*100):"")+". ":"On the ground. ")
                     +(s.casting!=null?s.casting.name()+" winding up"+(s.feint?" (feint)":"")+"; ":"")+"stance "+s.stance+" / "+SealGeometry.STANCE_HITS+". Cancel ends the attempt; fighters keep their belongings.";
         }
-        String stage=switch(e.stage){case GREETING->"The Dragon is speaking to them, before the fight ("+(e.greeting==null?0:e.greeting.t())+" / "+(e.greeting==null?0:e.greeting.length())+" ticks)";case FALL->"The Dragon has fallen ("+e.stageAge+" / "+EndGeometry.FALL_TICKS+" ticks)";case CHANGE->"The Dragon is changing back into Sylar ("+e.stageAge+" / "+(e.returning?EndGeometry.RETURN_TICKS:EndGeometry.CHANGE_TICKS)+" ticks)";case SYLAR->"Sylar's Inheritance, phase "+e.phase;case VICTORY->e.stageAge<-EndGeometry.WORDS_TICKS-e.talk()?"The last cut ("+(e.stageAge+e.before())+" / "+LastCutGeometry.CUT_TICKS+" ticks)":e.stageAge<-EndGeometry.WORDS_TICKS?"Peter and Claire face him ("+(e.stageAge+e.talk()+EndGeometry.WORDS_TICKS)+" / "+e.talk()+" ticks)":e.stageAge<0?"His last words":e.stageAge<EndGeometry.WAVE?"His last line":e.stageAge<EndGeometry.HOLE_OPEN?"His wave, and he rises":"The black hole";default->"Complete";};
+        String stage=switch(e.stage){case GREETING->"The Dragon is speaking to them, before the fight ("+(e.greeting==null?0:e.greeting.t())+" / "+(e.greeting==null?0:e.greeting.length())+" ticks)";case FALL->"The Dragon has fallen ("+e.stageAge+" / "+EndGeometry.FALL_TICKS+" ticks)";case CHANGE->e.free!=null?e.free.status():"The Dragon is changing back into Sylar ("+e.stageAge+" / "+(e.returning?EndGeometry.RETURN_TICKS:EndGeometry.CHANGE_TICKS)+" ticks)";case SYLAR->"Sylar's Inheritance, phase "+e.phase;case VICTORY->e.stageAge<-EndGeometry.WORDS_TICKS-e.talk()?"The last cut ("+(e.stageAge+e.before())+" / "+LastCutGeometry.CUT_TICKS+" ticks)":e.stageAge<-EndGeometry.WORDS_TICKS?"Peter and Claire face him ("+(e.stageAge+e.talk()+EndGeometry.WORDS_TICKS)+" / "+e.talk()+" ticks)":e.stageAge<0?"His last words":e.stageAge<EndGeometry.WAVE?"His last line":e.stageAge<EndGeometry.HOLE_OPEN?"His wave, and he rises":"The black hole";default->"Complete";};
         return stage+(e.boss()!=null?"; "+Math.round(e.boss().getHealth())+" / "+Math.round(e.boss().getMaxHealth())+" health":"")+(e.duel!=null?"; "+e.duel.status():"")+"; "+who+". "+e.damage.gear.describe(e.fighters())+e.suits.status(e.fighters());
     }
     /** The admin menu's starts: wake the Dragon, advance a phase, break its locks, ground it, finish the Dragon. */
+    public static final int FREE_ENERGY=13;
     public static String operatorStart(ServerPlayer target,int variant){
         var server=target.getServer();ServerLevel end=server.getLevel(Level.END);
         if(end==null)return "This server has no End dimension.";
@@ -261,6 +262,7 @@ public final class EndBattle {
         if(variant>=6&&e!=null)switch(variant){
             case 6->{if(e.stage!=FALL)return "The Dragon isn't lying fallen now.";e.startChange();return "The Dragon begins to change back into Sylar.";}
             case 7->{if(e.stage!=CHANGE)return "Nothing is changing now.";if(e.sylar==null||e.sylar.isRemoved())e.standUp();if(e.dragon!=null&&!e.dragon.isRemoved())e.dragon.discard();e.beginSylar();return "Sylar's Inheritance begins.";}
+            case FREE_ENERGY->{if(e.stage!=CHANGE)return "Only while he reveals himself, before his fight.";return e.toFreeEnergy()?"He goes for the charge in what they wear.":"Nobody here is wearing charged armor, or he is already taking it.";}
             case 8->{if(e.stage!=SYLAR)return "Sylar isn't fighting now.";e.killingBlow=target.damageSources().playerAttack(target);e.startVictory();return "Sylar is beaten: the last cut.";}
             case 9->{if(e.stage!=VICTORY||e.stageAge>=0)return "Not during the last cut or his last words.";if(e.cut!=null)e.cut.finish();e.stageAge=-1;e.hush();
                 if(e.cut!=null)e.cut.moveTo(e.before()-1);return "The last cut and his last words are cut short: his last line, and his wave.";}
@@ -470,6 +472,8 @@ public final class EndBattle {
         Vec3 lay=Vec3.ZERO;float layYaw;
         /** A party that wiped against him come back to him waiting (the Sylar checkpoint): no Dragon, no reveal. */
         boolean returning;
+        /** He is taking the charge out of what they wear, the end of his reveal (FreeEnergy); null before, and with nothing to take. */
+        FreeEnergy free;
         /** The fall's beats (EndGeometry.FALL_TICKS): it lands and lies still, the chord breaks off, and it laughs. */
         void fallTick(){
             if(dragon==null||dragon.isRemoved()){unmasked(lay.equals(Vec3.ZERO)?EndGeometry.center(data.floor):lay);return;}
@@ -548,7 +552,7 @@ public final class EndBattle {
             if(returning){
                 if(sylar==null||sylar.isRemoved())standUp();
                 if(stageAge==EndGeometry.RETURN_LINE)for(ServerPlayer p:party.values())SylarStalk.arrival(p,sylar);
-                face();if(stageAge>=EndGeometry.RETURN_TICKS)beginSylar();return;
+                if(free==null)face();if(stageAge>=EndGeometry.RETURN_TICKS)lastBeat(stageAge==EndGeometry.RETURN_TICKS);return;
             }
             if(stageAge==EndGeometry.SYLAR_AT){
                 if(dragon!=null&&!dragon.isRemoved())dragon.discard();
@@ -559,8 +563,21 @@ public final class EndBattle {
             if(line>=0)for(ServerPlayer p:audience())com.jayptucker.heroesevolved.story.dialogue.Speech.say(p,sylar,SylarVoice.NAME,SylarVoice.VOICE,
                     Component.translatable("endgame.heroesevolved.reveal."+line),false,EndGeometry.ARENA_RADIUS*2);
             if(stageAge==EndGeometry.ARRIVAL_AT)for(ServerPlayer p:party.values())SylarStalk.arrival(p,sylar);
-            if(stageAge>EndGeometry.SYLAR_AT)face();
-            if(stageAge>=EndGeometry.CHANGE_TICKS)beginSylar();
+            if(stageAge>EndGeometry.SYLAR_AT&&free==null)face();
+            if(stageAge>=EndGeometry.CHANGE_TICKS)lastBeat(stageAge==EndGeometry.CHANGE_TICKS);
+        }
+        /** Where his fight would begin: first he has whatever charge they walked in wearing ({@code listens}: the tick he hears it, or doesn't). */
+        private void lastBeat(boolean listens){
+            if(listens)free=FreeEnergy.listen(this);
+            if(free==null||free.tick())beginSylar();
+        }
+        /** The console: on to that beat. Whether anyone here is wearing a charge for it. */
+        boolean toFreeEnergy(){
+            if(stage!=CHANGE||free!=null)return false;
+            if(sylar==null||sylar.isRemoved())standUp();
+            if(sylar==null||FreeEnergy.charged(this).isEmpty())return false;
+            if(dragon!=null&&!dragon.isRemoved())dragon.discard();
+            hush();stageAge=(returning?EndGeometry.RETURN_TICKS:EndGeometry.CHANGE_TICKS)-1;broadcast();return true;
         }
         /** Through the change he stays where he stood, turned to whoever is nearest. */
         private void face(){
@@ -620,6 +637,8 @@ public final class EndBattle {
             // power he studied last, which its first blow shows him he doesn't (SylarStalk, "The End remembers").
             float head=SylarStalk.headStart(level.getServer(),fighters());if(head>0)sylar.setHealth(sylar.getMaxHealth()*(1-head));
             duel=new Inheritance(this,sylar);
+            // What he took out of their suits is in him now (skipped by the console before it burst out of him, it isn't).
+            if(free!=null){duel.supercharge(free.worth());free=null;}
             var page=SylarStalk.studiedPage(level.getServer(),fighters());
             if(page!=null){duel.studied=page;for(ServerPlayer p:party.values())SylarVoice.say(p,"endgame.heroesevolved.read."+page.getPath());}
             updateBar();

@@ -258,6 +258,14 @@ public final class EndBattleGameTests {
             h.assertTrue(EndGeometry.CHANGE_TICKS-EndGeometry.ARRIVAL_AT>=typed,"His arrival line is typed out before his fight ("+typed+" ticks): "+arrival);
             h.assertTrue(EndGeometry.RETURN_TICKS-EndGeometry.RETURN_LINE>=typed,"And before it begins again for a party that comes back");
         }
+        // What he says when they walk in wearing a charge (FreeEnergy), the first time and when they come back.
+        for(String[] free:new String[][]{{"heard","taken"},{"again","again_taken"}}){
+            int needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.free."+free[0]));
+            h.assertTrue(EndGeometry.FREE_LINE>=needs,"free."+free[0]+" needs "+needs+" ticks in the box before his next line, and has "+EndGeometry.FREE_LINE);
+            h.assertTrue(EndGeometry.FREE_REACH>=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(text.apply("endgame.heroesevolved.free."+free[0]))-2,"His hand goes out as he finishes it");
+            int typed=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(text.apply("endgame.heroesevolved.free."+free[1]));
+            h.assertTrue(EndGeometry.FREE_TICKS-EndGeometry.FREE_LINE>=typed,"free."+free[1]+" is typed out before his fight ("+typed+" ticks)");
+        }
         int[] words=EndGeometry.WORD_AT;
         for(int i=0;i<words.length;i++){
             int needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.last_words."+i));

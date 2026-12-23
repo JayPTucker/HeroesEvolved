@@ -1082,7 +1082,12 @@ public enum Piece {
     // Sylar in the End, more than one of him (endgame/InheritanceCopies, drawn by InheritanceArt), seed what it is: 0 the place one
     // is about to step out to (bound to him, scale how long until it does), 1 it comes out of him, from origin to target (bound to it),
     // 2 it is broken, and what that costs him runs home (origin its chest, target his), 3 it goes back into him, from origin to target (neither bound).
-    INHERIT_COPY(60);
+    INHERIT_COPY(60),
+    // The charge in their suits, at the end of his reveal (endgame/FreeEnergy, EndGeometry's FREE_ beats; FreeEnergyArt). INHERIT_FREE:
+    // one suit, bound to its wearer, seed his id. INHERIT_SUPER: him, bound to him, seed how many suits. INHERIT_GROUNDED: his guard
+    // breaks and it all goes into the ground (origin where he stands, target his chest, bound to him).
+    INHERIT_FREE(com.jayptucker.heroesevolved.endgame.EndGeometry.FREE_BURST + 20), INHERIT_SUPER(com.jayptucker.heroesevolved.endgame.EndGeometry.FREE_TICKS + 12),
+    INHERIT_GROUNDED(26);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

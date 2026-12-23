@@ -64,6 +64,8 @@ final class SuitDrain {
     private final Map<UUID, List<Held>> held = new HashMap<>();
     private final Map<UUID, Integer> shown = new HashMap<>();
     private final Set<String> told = new HashSet<>();
+    /** Whom he took out of the air by emptying what held them up, until they land. */
+    private final Set<UUID> dropped = new HashSet<>();
 
     SuitDrain(EndBattle.Encounter e) { this.e = e; }
 
@@ -154,6 +156,25 @@ final class SuitDrain {
         if (charge(p) <= 0) SylarVoice.narrate(p, "endgame.heroesevolved.suit.flat");
     }
 
+    /**
+     * Leaves {@code keep} of what every piece {@code p} wears has in it now (0 empties them), and nothing recharges them for
+     * {@code holds} ticks: his bolt drawing it out a little each tick (FreeEnergy). Whether there was any to take. Whoever
+     * was flying on it comes down unhurt.
+     */
+    boolean drawOut(ServerPlayer p, float keep, int holds) {
+        List<ItemStack> suit = powered(p);
+        for (ItemStack stack : suit) {
+            try {
+                IEnergyStorage energy = energy(stack);
+                // (Half a unit over, as in tick: never less than what is meant to be left.)
+                if (energy != null && energy.getMaxEnergyStored() > 0) Burning.discharge(stack, keep <= 0 ? 0 : (Math.floor(energy.getEnergyStored() * (double) keep) + 0.5) / energy.getMaxEnergyStored());
+                hold(p, stack, e.now() + holds);
+            } catch (RuntimeException broken) { HeroesEvolved.LOGGER.error("Couldn't draw the charge out of {}", stack, broken); }
+        }
+        if (!suit.isEmpty() && !p.onGround()) dropped.add(p.getUUID());
+        return !suit.isEmpty();
+    }
+
     private void hold(ServerPlayer p, ItemStack stack, int until) {
         List<Held> his = held.computeIfAbsent(p.getUUID(), id -> new ArrayList<>());
         Held h = null;
@@ -165,6 +186,12 @@ final class SuitDrain {
 
     /** Every server tick, before anything of the boss's: whatever filled a drained piece since is let out of it again. */
     void tick() {
+        dropped.removeIf(id -> {
+            ServerPlayer p = e.live(id);
+            if (p == null || !p.isAlive()) return true;
+            p.resetFallDistance();
+            return p.onGround();
+        });
         if (held.isEmpty()) return;
         int now = e.now();
         for (List<Held> his : held.values()) his.removeIf(h -> now >= h.until || h.stack.isEmpty());
@@ -180,7 +207,7 @@ final class SuitDrain {
         }
     }
 
-    void clear() { held.clear(); shown.clear(); told.clear(); }
+    void clear() { held.clear(); shown.clear(); told.clear(); dropped.clear(); }
 
     /** For the admin console: how full everyone's powered armor is, and whose can't recharge now. */
     String status(List<ServerPlayer> fighters) {

@@ -1412,7 +1412,7 @@ final class InheritanceArt {
     }
 
     /** Short arcs skinning a body: each from one spot on it to another near by, struck again every tick or two. */
-    private static void crawl(Canvas c, Vec3 at, float wide, float half, int n, float alpha, int seed) {
+    static void crawl(Canvas c, Vec3 at, float wide, float half, int n, float alpha, int seed) {
         for (int i = 0; i < n; i++) {
             int s = seed * 7 + i * 13;
             float a0 = hash(s, 1) * TWO_PI, a1 = a0 + .7F + hash(s, 2), y0 = (hash(s, 3) * 2 - 1) * half, y1 = clamp(y0 + (hash(s, 4) - .5F) * .7F, -half, half);
@@ -1424,7 +1424,13 @@ final class InheritanceArt {
     private static void charged(Canvas c, Active a, float t) {
         Entity body = a.bound(c);
         if (body == null) return;
-        float left = InheritanceGeometry.SIPHON_KEEPS - t, on = smooth(0, 5, t) * smooth(0, 24, left);
+        // (With what he took from them before the fight still in him, this is lost in that: FreeEnergyArt.)
+        if (body instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity him && him.supercharged()) return;
+        spitting(c, body, smooth(0, 5, t) * smooth(0, 24, InheritanceGeometry.SIPHON_KEEPS - t), t);
+    }
+
+    /** The current on him, {@code on} of it: from his hands to his arms, his chest and the ground. */
+    static void spitting(Canvas c, Entity body, float on, float t) {
         int tick = (int) c.tick();
         Vec3 chest = Dragonskin.drawn(body.getId(), Point.CHEST);
         for (int s = 0; s < 2; s++) {

@@ -8,6 +8,8 @@ import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.sounds.PowerSounds;
+import com.jayptucker.heroesevolved.sounds.PowerCue;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
@@ -377,7 +379,28 @@ public final class Inheritance extends Duel {
     }
 
     /** What his blows are worth to these fighters. */
-    float strength() { return BossScaling.blowScale(average) * (1 + 0.08F * (e.phase - 1)) * (ticks < chargedUntil ? SIPHON_CHARGED : 1); }
+    float strength() { return BossScaling.blowScale(average) * (1 + 0.08F * (e.phase - 1)) * Math.max(supercharge, ticks < chargedUntil ? SIPHON_CHARGED : 1); }
+
+    /** What he drew out of their suits before the fight (FreeEnergy), as what his blows are worth for it: 1 without any. */
+    float supercharge = 1;
+
+    void supercharge(float worth) {
+        if (worth <= 1) return;
+        supercharge = worth;
+        sylar.supercharged(true);
+        warnOnce("supercharged");
+    }
+
+    /** All of it goes out of him into the ground. It is nobody's blow: it hurts no one. */
+    private void ground() {
+        supercharge = 1;
+        sylar.supercharged(false);
+        Vec3 chest = body.position().add(0, 1.2, 0);
+        SetPiecePayload.send(level, Piece.INHERIT_GROUNDED, floor(body.position()), chest, 1, sylar);
+        PowerSounds.play(level, chest, "electrokinesis", PowerCue.HEAVY, 2);
+        sound(chest, SoundEvents.BEACON_DEACTIVATE, 1.6F, 1.3F);
+        warnOnce("grounded");
+    }
 
     @Override public void harm(LivingEntity foe, float damage, boolean heavy) {
         if (foe instanceof ServerPlayer p) EndMoves.hit(e, p, damage * strength(), heavy);
@@ -482,6 +505,8 @@ public final class Inheritance extends Duel {
         if (ticks > holdSwing) body(Swing.PROWL, 0);
         if (greed(fighters, 13, 120)) rest = Math.min(rest, 3);
         circle(near, keeps(e.phase), pace(e.phase), RUNS);
+        // With their charge in him he can hardly stand still.
+        if (supercharge > 1 && ticks % 2 == 0) rest--;
         if (--rest > 0) return;
         InheritanceMoves.choose(this, fighters);
     }
@@ -611,6 +636,7 @@ public final class Inheritance extends Duel {
         cancel();
         InheritanceCopies.gone(this);
         clearWorks();
+        if (supercharge > 1) { ground(); open += GROUNDED; }
         broken = open;
         stance = 1;
         showStance(1);
@@ -1083,10 +1109,11 @@ public final class Inheritance extends Duel {
     }
 
     /** The console's own: his moves by name, then his echo and his guard. */
-    static final List<String> OPERATOR = java.util.stream.Stream.concat(InheritanceMoves.ALL.stream().map(InheritanceMoves.Move::id), java.util.stream.Stream.of("echo", "guard")).toList();
+    static final List<String> OPERATOR = java.util.stream.Stream.concat(InheritanceMoves.ALL.stream().map(InheritanceMoves.Move::id), java.util.stream.Stream.of("echo", "guard", "supercharge")).toList();
     String operator(int variant, ServerPlayer target) {
         if (changing >= 0) return "He is changing; wait for it to end.";
         String id = OPERATOR.get(variant);
+        if (id.equals("supercharge")) { supercharge(supercharged(4)); return "He is charged as if off four suits. Breaking his guard knocks it out of him."; }
         if (id.equals("guard")) { breakOpen(); return undoing >= 0 ? "His guard breaks, and he takes it back." : "His guard breaks."; }
         if (id.equals("echo")) {
             if (echo != null) return "His echo is already here.";
@@ -1112,6 +1139,7 @@ public final class Inheritance extends Duel {
                 : held != null ? "holding " + held.getScoreboardName() : cocoon >= 0 ? String.format(java.util.Locale.ROOT, "in his wings (%.0f%% broken)", shell * 100)
                 : aloft >= 0 ? String.format(java.util.Locale.ROOT, "in the air (%.0f%% dragged down)", drag * 100) : ending >= 0 ? "All the Endings (" + ending + " / " + ENDINGS + ")"
                 : casting != null ? casting.id() : recover > 0 ? "out of breath" : "circling";
+        if (supercharge > 1) doing += "; supercharged";
         if (!copies.isEmpty()) doing += "; " + copies.size() + (copies.size() == 1 ? " copy" : " copies") + " of him out (" + InheritanceCopies.status(this) + ")";
         return doing + String.format(java.util.Locale.ROOT, "; guard %.0f%% worn, broken %d times; %d fallen stones; his blows x%.2f", stance * 100, breaks, piles.size(), strength());
     }

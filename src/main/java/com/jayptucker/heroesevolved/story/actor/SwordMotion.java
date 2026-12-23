@@ -58,7 +58,9 @@ public final class SwordMotion {
         /** Out of breath; out of the sky. */
         SPENT, TUMBLE,
         /** A palm up at what you shot; sending it back; a claw up for the charge in your suit, and a laugh. */
-        CATCH, SEND, SIPHON, LAUGH
+        CATCH, SEND, SIPHON, LAUGH,
+        /** The end of his reveal (endgame/FreeEnergy): a hand out, and what they brought pouring into it; and all of it bursting out of him. */
+        DRINK, SURGE
     }
 
     private static final Swing[] ALL = Swing.values();
@@ -230,6 +232,15 @@ public final class SwordMotion {
             f[RIGHT_ARM] += strain;
             f[LEFT_ARM] -= strain;
         }
+        if (swing == Swing.DRINK && u > 1 || swing == Swing.SURGE && u > .5F && u < 1) {
+            // It is a great deal at once: his arm fights to stay where it is, and the rest of him shakes with it.
+            float strain = (float) (Beats.wave(age, 2.1F, .045) + Beats.wave(age, 3.7F, .025));
+            f[RIGHT_ARM] += strain;
+            f[RIGHT_ARM + 2] += strain * .6F;
+            f[LEFT_ARM] -= strain * .7F;
+            f[BODY] += strain * .35F;
+            f[HEAD] -= strain * .3F;
+        }
         if (swing == Swing.LAUGH && age > 4) {
             // Three goes at it, each shorter: his shoulders, then his head after them.
             float shake = (float) (Math.sin(age * 1.5) * .11 * (1 - Beats.between(age, 14, 40)));
@@ -251,6 +262,7 @@ public final class SwordMotion {
             case FLINCH, REEL, TUMBLE -> 1.5F;
             case GUARD, RECOVER, KNEEL, PROWL, SPENT, HOVER -> 5;
             case LAUGH -> 4;
+            case DRINK -> 7;
             default -> 2.5F;
         };
     }
@@ -275,7 +287,7 @@ public final class SwordMotion {
     /** How close a blow is: 0 as it winds up to 1 as it lands, and out again soon after. Between blows, 0. */
     public static float near(Swing swing, int windup, float age) {
         return switch (swing) {
-            case NONE, GUARD, PROWL, RECOVER, SPENT, KNEEL, REEL, FLINCH, TUMBLE, HOVER, HOLD, COCOON, BACKSTEP, VANISH, CATCH, LAUGH -> 0;
+            case NONE, GUARD, PROWL, RECOVER, SPENT, KNEEL, REEL, FLINCH, TUMBLE, HOVER, HOLD, COCOON, BACKSTEP, VANISH, CATCH, LAUGH, DRINK, SURGE -> 0;
             case BREATHES -> 1;
             default -> age < windup ? (float) Math.pow(Beats.between(age, windup * .15F, windup), 1.6) : 1 - Beats.between(age, windup + 2, windup + 9);
         };

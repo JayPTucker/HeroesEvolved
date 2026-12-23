@@ -227,7 +227,9 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
             InheritanceView duel = EndClientState.view().duel();
             if (GhostDragon.here(duel)) GhostDragon.draw(entity, duel, partial, pose, buffers); else GhostDragon.gone();
         }
-        sword = entity.frozenCity() || end ? SwordMotion.blend(entity.lastSwing(), entity.lastSwingAge(partial), entity.swing(), entity.swingAge(partial)) : null;
+        // (Before the fight he has only one thing of these to do: taking the charge out of their suits, endgame/FreeEnergy.)
+        boolean reveal = entity.inheritance() && EndClientState.view().stage() == EndBattle.CHANGE;
+        sword = entity.frozenCity() || end || reveal ? SwordMotion.blend(entity.lastSwing(), entity.lastSwingAge(partial), entity.swing(), entity.swingAge(partial)) : null;
         float[] death = sword == null ? death(entity, partial) : null;
         dying = death != null;
         if (dying) sword = death;
