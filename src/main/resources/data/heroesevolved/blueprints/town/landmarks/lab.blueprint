@@ -12,120 +12,130 @@ palette:
   G = polished_tuff
   H = spruce_door[facing=south,half=lower,hinge=left]
   I = polished_tuff_wall[east=none,north=none,south=none,up=true,west=none]
-  J = cartography_table
-  K = lectern[facing=west]
-  L = spruce_stairs[facing=south]
-  M = spruce_fence[east=false,north=false,south=false,west=false]
-  N = spruce_stairs[facing=east]
-  O = blue_carpet
-  P = chest[facing=west] @loot:town_shop
-  Q = bookshelf
-  R = barrel[facing=up]
-  S = furnace[facing=south]
-  T = cauldron
-  U = white_terracotta
-  V = hay_block
-  W = air @table_peter
-  X = chest[facing=west] @loot:town_home
-  Y = spruce_door[facing=east,half=lower,hinge=left]
-  Z = polished_tuff_stairs[facing=east,half=top]
-  a = air @table_player
-  b = polished_tuff_stairs[facing=west,half=top]
-  c = spruce_stairs[facing=west,half=top]
-  d = spruce_slab[type=top]
-  e = spruce_stairs[facing=east,half=top]
-  f = air @table_lily
-  g = spruce_stairs[facing=south] @table_guynorman
-  h = barrel[facing=east]
-  i = light_blue_carpet
-  j = barrel[facing=west]
-  k = spruce_door[facing=west,half=lower,hinge=left]
-  l = spruce_stairs[facing=north]
-  m = dark_oak_stairs[facing=west]
-  n = spruce_door[facing=south,half=upper,hinge=left]
-  o = tuff_bricks
-  p = air @photograph
-  q = daylight_detector
-  r = glass_pane[east=false,north=true,south=true,west=false]
-  s = spruce_pressure_plate
-  t = air @frame:clock:north
-  u = glass_pane[east=true,north=false,south=false,west=true]
-  v = spruce_door[facing=east,half=upper,hinge=left]
-  w = candle[candles=3,lit=true]
-  x = air @table_middle
-  y = air @table_dish
-  z = flower_pot
-  0 = potted_oxeye_daisy
-  1 = candle[candles=2,lit=true]
-  2 = lantern
-  3 = spruce_door[facing=west,half=upper,hinge=left]
-  4 = potted_fern
-  5 = note_block
-  6 = air @radios
-  7 = repeater[facing=south]
-  8 = dark_oak_wall_sign[facing=north] @sign:name
-  9 = glass_pane[east=true,north=false,south=true,west=true]
-  ! = lantern[hanging=true]
-  $ = spruce_trapdoor[facing=south,half=top,open=false]
-  % = air @frame:clock:west
-  & = air @beam_wall
-  * = spruce_fence[east=true,north=false,south=false,west=false]
-  + = spruce_fence[east=true,north=false,south=false,west=true]
-  = = spruce_fence[east=false,north=false,south=false,west=true]
-  ? = spruce_fence[east=true,north=false,south=true,west=false]
-  ^ = spruce_fence[east=false,north=false,south=true,west=true]
-  ~ = spruce_fence[east=false,north=true,south=false,west=false]
-  < = spruce_fence[east=false,north=false,south=true,west=false]
-  > = spruce_fence[east=false,north=true,south=true,west=false]
-  / = dark_oak_planks
-  | = spruce_fence[east=true,north=true,south=false,west=false]
-  ; = spruce_fence[east=false,north=true,south=false,west=true]
-  , = polished_blackstone_wall[east=low,north=none,south=none,up=true,west=none]
-  { = polished_blackstone_wall[east=none,north=none,south=none,up=true,west=low]
-  } = gray_carpet
-  ( = yellow_carpet
-  ) = yellow_carpet @lily_room
-  - = blue_bed[facing=west,part=head]
-  α = blue_bed[facing=west,part=foot]
-  β = dark_oak_stairs[facing=north]
-  γ = white_wool
-  δ = birch_stairs[facing=north]
-  ε = yellow_bed[facing=east,part=foot]
-  ζ = yellow_bed[facing=east,part=head]
-  η = dark_oak_slab[type=top]
-  θ = barrel[facing=north] @guynorman_drawer
-  ι = birch_slab[type=top]
-  κ = polished_tuff_stairs[facing=north,half=top]
-  λ = polished_tuff_slab[type=top]
-  μ = polished_blackstone_wall[east=none,north=none,south=none,up=true,west=none]
-  ν = black_concrete
-  ξ = light_gray_concrete
-  π = air @painting:lily_scarf:south
-  ρ = air @painting:lily_dome:south
-  σ = air @painting:lily_compasses:south
-  τ = air @painting:lily_lights:west
-  υ = air @painting:lily_mill:east
-  φ = candle[lit=true]
-  χ = air @painting:lily_cat:west
-  ψ = air @painting:lily_dad:north
-  ω = air @lily_notebook
-  Γ = air @painting:lily_tall:north
-  Δ = white_concrete
-  Θ = calcite
-  Λ = gray_concrete
-  Ξ = deepslate_tile_stairs[facing=south]
-  Π = deepslate_tile_stairs[facing=east]
-  Σ = deepslate_tile_stairs[facing=west]
-  Φ = deepslate_tile_stairs[facing=north]
-  Ψ = deepslate_tile_slab[type=bottom]
-  Ω = bricks
-  Б = brick_wall[east=none,north=none,south=none,up=true,west=none]
-  Г = light_gray_stained_glass_pane[east=false,north=false,south=true,west=false]
-  Д = light_gray_stained_glass_pane[east=true,north=false,south=false,west=false]
-  Ж = sea_lantern
-  З = light_gray_stained_glass_pane[east=false,north=false,south=false,west=true]
-  И = light_gray_stained_glass_pane[east=false,north=true,south=false,west=false]
-  Й = deepslate_tiles
+  J = bookshelf
+  K = decorated_pot[facing=south]
+  L = cartography_table
+  M = lectern[facing=west]
+  N = spruce_stairs[facing=south]
+  O = barrel[facing=up]
+  P = spruce_fence[east=false,north=false,south=false,west=false]
+  Q = spruce_stairs[facing=east]
+  R = spruce_slab[type=top]
+  S = blue_carpet
+  T = chest[facing=west] @loot:town_shop
+  U = furnace[facing=south]
+  V = cauldron
+  W = barrel[facing=south]
+  X = white_terracotta
+  Y = hay_block
+  Z = air @table_peter
+  a = chest[facing=west] @loot:town_home
+  b = brown_carpet
+  c = spruce_door[facing=east,half=lower,hinge=left]
+  d = polished_tuff_stairs[facing=east,half=top]
+  e = red_carpet
+  f = red_carpet @table_player
+  g = orange_carpet
+  h = polished_tuff_stairs[facing=west,half=top]
+  i = orange_carpet @table_player
+  j = spruce_stairs[facing=west,half=top]
+  k = spruce_stairs[facing=east,half=top]
+  l = air @table_lily
+  m = spruce_stairs[facing=south] @table_guynorman
+  n = barrel[facing=east]
+  o = barrel[facing=west]
+  p = spruce_door[facing=west,half=lower,hinge=left]
+  q = spruce_stairs[facing=north]
+  r = dark_oak_stairs[facing=west]
+  s = spruce_door[facing=south,half=upper,hinge=left]
+  t = tuff_bricks
+  u = air @photograph
+  v = daylight_detector
+  w = air @frame:map:east
+  x = air @frame:map:west
+  y = glass_pane[east=false,north=true,south=true,west=false]
+  z = spruce_pressure_plate
+  0 = candle[candles=3,lit=true]
+  1 = air @frame:clock:north
+  2 = glass_pane[east=true,north=false,south=false,west=true]
+  3 = candle[candles=2,lit=true]
+  4 = potted_red_tulip
+  5 = spruce_door[facing=east,half=upper,hinge=left]
+  6 = air @table_middle
+  7 = air @table_dish
+  8 = flower_pot
+  9 = potted_oxeye_daisy
+  ! = lantern
+  $ = spruce_door[facing=west,half=upper,hinge=left]
+  % = potted_fern
+  & = note_block[instrument=basedrum]
+  * = air @radios
+  + = repeater[facing=south]
+  = = dark_oak_wall_sign[facing=north] @sign:name
+  ? = glass_pane[east=true,north=false,south=true,west=true]
+  ^ = lantern[hanging=true]
+  ~ = spruce_trapdoor[facing=south,half=top,open=false]
+  < = spruce_trapdoor[facing=east,half=top,open=false]
+  > = air @frame:clock:west
+  / = air @beam_wall
+  | = potted_azure_bluet
+  ; = spruce_fence[east=true,north=false,south=false,west=false]
+  , = spruce_fence[east=true,north=false,south=false,west=true]
+  { = spruce_fence[east=false,north=false,south=false,west=true]
+  } = spruce_fence[east=true,north=false,south=true,west=false]
+  ( = spruce_fence[east=false,north=false,south=true,west=true]
+  ) = spruce_fence[east=false,north=true,south=false,west=false]
+  - = spruce_fence[east=false,north=false,south=true,west=false]
+  α = spruce_fence[east=false,north=true,south=true,west=false]
+  β = dark_oak_planks
+  γ = spruce_fence[east=true,north=true,south=false,west=false]
+  δ = spruce_fence[east=false,north=true,south=false,west=true]
+  ε = polished_blackstone_wall[east=low,north=none,south=none,up=true,west=none]
+  ζ = polished_blackstone_wall[east=none,north=none,south=none,up=true,west=low]
+  η = gray_carpet
+  θ = yellow_carpet
+  ι = yellow_carpet @lily_room
+  κ = blue_bed[facing=west,part=head]
+  λ = blue_bed[facing=west,part=foot]
+  μ = dark_oak_stairs[facing=north]
+  ν = white_wool
+  ξ = birch_stairs[facing=north]
+  π = yellow_bed[facing=east,part=foot]
+  ρ = yellow_bed[facing=east,part=head]
+  σ = dark_oak_slab[type=top]
+  τ = barrel[facing=north] @guynorman_drawer
+  υ = birch_slab[type=top]
+  φ = polished_tuff_stairs[facing=north,half=top]
+  χ = polished_tuff_slab[type=top]
+  ψ = polished_blackstone_wall[east=none,north=none,south=none,up=true,west=none]
+  ω = black_concrete
+  Γ = light_gray_concrete
+  Δ = air @painting:lily_scarf:south
+  Θ = air @painting:lily_dome:south
+  Λ = air @painting:lily_compasses:south
+  Ξ = air @painting:lily_lights:west
+  Π = air @painting:lily_mill:east
+  Σ = candle[lit=true]
+  Φ = air @painting:lily_cat:west
+  Ψ = air @painting:lily_dad:north
+  Ω = air @lily_notebook
+  Б = air @painting:lily_tall:north
+  Г = white_concrete
+  Д = calcite
+  Ж = gray_concrete
+  З = deepslate_tile_stairs[facing=south]
+  И = deepslate_tile_stairs[facing=east]
+  Й = deepslate_tile_stairs[facing=west]
+  Л = deepslate_tile_stairs[facing=north]
+  П = deepslate_tile_slab[type=bottom]
+  У = bricks
+  Ф = brick_wall[east=none,north=none,south=none,up=true,west=none]
+  Ц = light_gray_stained_glass_pane[east=false,north=false,south=true,west=false]
+  Ч = light_gray_stained_glass_pane[east=true,north=false,south=false,west=false]
+  Ш = sea_lantern
+  Щ = light_gray_stained_glass_pane[east=false,north=false,south=false,west=true]
+  Ъ = light_gray_stained_glass_pane[east=false,north=true,south=false,west=false]
+  Ы = deepslate_tiles
 signs:
   name white glow = OBSERVATORY
 
@@ -169,104 +179,104 @@ _____________F_______
 _________GHG_________
 ________BG.GB________
 ______BB....DBB__I___
-____BB.........BB____
-____B...........B____
-___B..........J..B___
-___B...........K.B___
-__B..L............B__
+____BBJ........BB____
+____BJ..........B____
+___BK.........L.KB___
+___B...........M.B___
+__B..N...........OB__
 __B..D...BBB......B__
-__B..D...BBB..MN..B__
+__B..D...BBB..PQ..B__
 __B..D...BBB......B__
-__B...............B__
-___B........OO...B___
-___B........OO.P.B___
-____B.Q.......Q.B____
-____BB.Q.....Q.BB____
+__B..............OB__
+___BRQ......SS..KB___
+___BR.......SS.T.B___
+____B.J.......J.B____
+____BB.J.....J.BB____
 ______BB.....BB______
 ________BBHBB________
 _BBBBBBBBB.BBBBBBBBB_
-_BRSTCRS......U..VRB_
-_B..........W.U...XB_
-_B............Y....B_
-ZB...a.a.a....U....Bb
-ZB..acdddea.f.U....Bb
-_B..acdddea...U....B_
-_BD....g......Uh...B_
-ZB............U....B_
-ZB....iii....jU....k_
-_B....iii....DU.l..B_
-_Bm..........RUCCC.B_
+_BOUVCOUW.....X..YOB_
+_B..........Z.X...aB_
+_B.bbbbbbbbb..c....B_
+dB.befgfefeb..X....Bh
+dB.bijRRRkfbl.X....Bh
+_B.bijRRRkfb..X....B_
+_BDbeeemgeeb..Xn...B_
+dB.bbbbbbbbb..X....B_
+dB...........oX....p_
+_B...........DX.q..B_
+_Br..........OXCCC.B_
 _BBBBBBBBBBBBBBBBBBB_
 _____________________
 
 layer 2:
 _____________________
-_________GnG_________
-________oG.Go________
-______oo....poo__q___
-____oo.........oo____
-____o...........o____
-___o.............o___
-___o.............o___
-__o...............o__
-__o..L............o__
-__r..D....B...s...r__
-__o..D............o__
-__o...............o__
-___o.............o___
-___o.............o___
-____o.Q.......Q.o____
-____oo.Q.....Q.oo____
-______oott..too______
-________oonoo________
-_Gouuooooo.ooooooooG_
-_o............U...jo_
-_o............U....o_
-_o............v....o_
-_r............U....r_
-_r...w.xy.....U....r_
-_o....z..0....U....o_
-_o1...........U2...o_
-_r............U....o_
-_r...........QU....3_
-_o...........4U....o_
-_o............U567.o_
-_GuuooooooouuooooooG_
+_________GsG_________
+________tG.Gt________
+______tt....utt__v___
+____ttJ........tt____
+____tJ..........t____
+___t.............t___
+___t.............t___
+__tw.............xt__
+__tw.N...........xt__
+__y..D....B...z...y__
+__tw.D...........xt__
+__tw.............xt__
+___t0............t___
+___t.............t___
+____t.J.......J.t____
+____tt.J.....J.tt____
+______tt11..1tt______
+________ttstt________
+_GX22XXXXX.XXXXXXXXG_
+_XK..3..4.....X...oX_
+_X............X....X_
+_X............5....X_
+_y............X....y_
+_y...0.67.....X....y_
+_X....8..9....X....X_
+_X3...........X!...X_
+_y............X....X_
+_y...........JX....$_
+_X...........%X....X_
+_X............X&*+.X_
+_G22XXXXXXX22XXXXXXG_
 _____________________
 
 layer 3:
-_________8___________
-_________G9G_________
-________oGGGo________
-______oo.....oo______
-____oo.........oo____
-____o...........o____
-___o..!..........o___
-___o.............o___
-__o...............o__
-__o...............o__
-__r..L....B.......r__
-__o..D............o__
-__o...........!...o__
-___o.............o___
-___o.............o___
-____o.Q...!...Q.o____
-____oo!Q.....Q!oo____
-______oott.ttoo______
-________ooGoo________
-_GouuooooooooooooooG_
-_o$..$$.......U....o_
-_o............U....o_
-_o............U....o_
-_r............U....r_
-_r............U....r_
-_o............U....o_
-_o...........%U....o_
-_r............U....o_
-_r............U....o_
-_o............U....o_
-_o.....&......U....o_
-_GuuooooooouuooooooG_
+_________=___________
+_________G?G_________
+________tGGGt________
+______tt.....tt______
+____tt.........tt____
+____t...........t____
+___t..^..........t___
+___t.............t___
+__t..............xt__
+__t............^.xt__
+__y..N....B.......y__
+__t..D...........xt__
+__t...........^..xt__
+___t..^..........t___
+___t.............t___
+____t.J...^...J.t____
+____tt^J.....J^tt____
+______tt11.11tt______
+________ttGtt________
+_GX22XXXXXXXXXXXXXXG_
+_X~..~~.......X....X_
+_X............X....X_
+_X............X....X_
+_y............X....y_
+_y............X....y_
+_X<...........X....X_
+_X<..........>X....X_
+_y............X....X_
+_y............X....X_
+_X............X....X_
+_X...../......X....X_
+_G22XXXXXXX22XXXXXXG_
 _____________________
 
 layer 4:
@@ -281,7 +291,7 @@ ___GDDDDD...DDDDDG___
 __GDD.DD.....DDDDDG__
 __GDD.D.......DDDDG__
 __GDD.D...B...DDDDG__
-__GDDLD.......DDDDG__
+__GDDND.......DDDDG__
 __GDDDDD.....DDDDDG__
 ___GDDDDD...DDDDDG___
 ___GDDDDDDDDDDDDDG___
@@ -289,42 +299,42 @@ ____GDDDDDDDDDDDG____
 ____GGDDDDDDDDDGG____
 ______GGDDDDDGG______
 ________GGGGG________
-_GoooooooooooooooooG_
-_o............U....o_
-_o............U.!..o_
-_o..!......!..U....o_
-_o............U....o_
-_o............U....o_
-_o............U....o_
-_o............U....o_
-_o............U..!.o_
-_o..!......!..U....o_
-_o............U....o_
-_o............U....o_
-_GoooooooooooooooooG_
+_GXXXXXXXXXXXXXXXXXG_
+_X............X....X_
+_X............X.^..X_
+_X..^......^..X....X_
+_X............X....X_
+_X............X....X_
+_X|...........X....X_
+_X%...........X....X_
+_X............X..^.X_
+_X..^......^..X....X_
+_X............X....X_
+_X............X....X_
+_GXXXXXXXXXXXXXXXXXG_
 _____________________
 
 layer 5:
 _____________________
 _____________________
-________ooooo________
-______oo.....oo______
-____oo.........oo____
-____o...........o____
-___o.....*+=.....o___
-___o2..?=...*^..2o___
-__o....~.....~....o__
-__o...<.......<...o__
-__r...>...B...>...r__
-__o...~.......~...o__
-__o....<.....<./N.o__
-___o...|=...*;./.o___
-___o..Q..*+=.....o___
-____o........DD.o____
-____oo..2......oo____
-______oo.....oo______
-________ooHoo________
-_GGGGGGGGGLGGGGGGGGG_
+________ttttt________
+______tt.....tt______
+____tt.........tt____
+____t...........t____
+___t.....;,{.....t___
+___t!..}{...;(..!t___
+__t....).....)....t__
+__t...-.......-...t__
+__y...α...B...α...y__
+__t...).......)...t__
+__t....-.....-.βQ.t__
+___t...γ{...;δ.β.t___
+___t..J..;,{.....t___
+____t........DD.t____
+____tt..!......tt____
+______tt..N..tt______
+________ttGtt________
+_GGGGGGGGGGGGGGGGGGG_
 _GDDDDDDDDDDDDDDDDDG_
 _GDDDDDDDDDDDDDDDDDG_
 _GDDDDDDDDDDDDDDDDDG_
@@ -342,210 +352,210 @@ _____________________
 layer 6:
 _____________________
 _____________________
-________ooooo________
-______oo.....oo______
-____oo.........oo____
-____o...........o____
-___o.............o___
-___o.............o___
-__o...............o__
-__o...............o__
-__r......,B{......r__
-__o...............o__
-__o............1..o__
-___o.............o___
-___o.............o___
-____o.........w.o____
-____oo.........oo____
-______oo.....oo______
-________oonoo________
-_Goooooooo.ooooooooG_
-_oQ...............Qo_
-_oQ...............Qo_
-_oUUUUUHUUUUHUUUUUUo_
-_oh......U.........o_
-_o.......U.........o_
-Zo..}}}.QU...(((...o_
-Zo..}}}.QU...()(...ob
-_o..}}}.QU...(((...ob
-_oR......U........Ro_
-_o-α..β..Uγ..δ...εζo_
-_o...ηηθ.UQ..ιι....o_
-_GoooooooooooooooooG_
-_____κκ______κκ______
+________ttttt________
+______tt.....tt______
+____tt.........tt____
+____t...........t____
+___t.............t___
+___t.............t___
+__t...............t__
+__t...............t__
+__y......εBζ......y__
+__t...............t__
+__t............3..t__
+___t.............t___
+___t.............t___
+____t.........0.t____
+____tt.........tt____
+______tt.....tt______
+________ttHtt________
+_GXXXXXXXX.XXXXXXXXG_
+_XJ...............JX_
+_XJ...............JX_
+_XXXXXXHXXXXHXXXXXXX_
+_Xn......X.........X_
+_X.......X.........X_
+dX..ηηη.JX...θθθ...X_
+dX..ηηη.JX...θιθ...Xh
+_X..ηηη.JX...θθθ...Xh
+_XO......X........OX_
+_Xκλ..μ..Xν..ξ...πρX_
+_X...σστ.XJ..υυ....X_
+_GXXXXXXXXXXXXXXXXXG_
+_____φφ______φφ______
 
 layer 7:
 _____________________
-________λλλλλ________
-______λλGGGGGλλ______
-____λλGG.....GGλλ____
-___λGG.........GGλ___
-___λG...........Gλ___
-__λG.............Gλ__
-__λG.............Gλ__
-_λG...............Gλ_
-_λG...............Gλ_
-_λG......μ.μ......Gλ_
-_λG.......ν.......Gλ_
-_λG.......ξ.......Gλ_
-__λG.............Gλ__
-__λG.............Gλ__
-___λG...........Gλ___
-___λGG.........GGλ___
-____λλGG.....GGλλ____
-______λλGG.GGλλ______
-_Gouuooooo.ooooouuoG_
-_oQ...............Qo_
-_oQ...............Qo_
-_oUUUUUnUUUUnUUUUUUo_
-_oh......Uπ...ρ..σ.o_
-_o.......U........τo_
-_r......QU.........o_
-_r......QU.........r_
-_o......QUυ........r_
-_oφ......U........χo_
-_o.......U.........o_
-_o.....1.U.ψ.1ω..Γ.o_
-_GooouuoooooouuooooG_
+________χχχχχ________
+______χχGGGGGχχ______
+____χχGG.....GGχχ____
+___χGG.........GGχ___
+___χG...........Gχ___
+__χG.............Gχ__
+__χG.............Gχ__
+_χG...............Gχ_
+_χG...............Gχ_
+_χG......ψ.ψ......Gχ_
+_χG.......ω.......Gχ_
+_χG.......Γ.......Gχ_
+__χG.............Gχ__
+__χG.............Gχ__
+___χG...........Gχ___
+___χGG.........GGχ___
+____χχGG.....GGχχ____
+______χχGGsGGχχ______
+_GX22XXXXX.XXXXX22XG_
+_XJ...............JX_
+_XJ...............JX_
+_XXXXXXsXXXXsXXXXXXX_
+_Xn......XΔ...Θ..Λ.X_
+_X.......X........ΞX_
+_y......JX.........X_
+_y......JX.........y_
+_X......JXΠ........y_
+_XΣ......X........ΦX_
+_X.......X.........X_
+_X.....3.X.Ψ.3Ω..Б.X_
+_GXXX22XXXXXX22XXXXG_
 _____________________
 
 layer 8:
 _____________________
 _____________________
-________ξ...ξ________
-______ΔΔ.....ΔΘ______
-____ΔΔ.........ΔΘ____
-____Δ...........Θ____
-___Δ.............Δ___
-___Δ.............Δ___
-__Δ...............Δ__
-__Δ...............Δ__
-__Δ......,ν{......Δ__
-__Δ.......Λ.......Δ__
-__Θ.......Λ.......Θ__
-___Θ.............Δ___
-___Δ.............Δ___
-____Δ...........Δ____
-____ΘΘ.........ΔΔ____
-______ΔΔ.....ΔΔ______
-________ΔΔΔΔΔ________
-_Gouuooooo.ooooouuoG_
-_o...!.........!...o_
-_o.................o_
-_oUUUUUUUUUUUUUUUUUo_
-_o.......U.........o_
-_o.......U.........o_
-_r.......U..!......o_
-_r...!...U.........r_
-_o.......U.........r_
-_o.......U......!..o_
-_o.......U.........o_
-_o.......U.........o_
-_GooouuoooooouuooooG_
+________Γ...Γ________
+______ГГ.....ГД______
+____ГГ.........ГД____
+____Г...........Д____
+___Г.............Г___
+___Г.............Г___
+__Г...............Г__
+__Г...............Г__
+__Г......εωζ......Г__
+__Г.......Ж.......Г__
+__Д.......Ж.......Д__
+___Д.............Г___
+___Г.............Г___
+____Г...........Г____
+____ДД.........ГГ____
+______ГГ.....ГГ______
+________ГГГГГ________
+_GX22XXXXX.XXXXX22XG_
+_X...^.........^...X_
+_X.................X_
+_XXXXXXXXXXXXXXXXXXX_
+_X.......X.........X_
+_X.......X.........X_
+_y.......X..^......X_
+_y...^...X.........y_
+_X.......X.........y_
+_X.......X......^..X_
+_X.......X.........X_
+_X.......X.........X_
+_GXXX22XXXXXX22XXXXG_
 _____________________
 
 layer 9:
 _____________________
 _____________________
-________ξ...ξ________
-______ΔΔ.....ΔΘ______
-_____Δ.........Δ_____
-____Δ...........Θ____
-___Δ.............Δ___
-___Δ.............Δ___
-__Δ...............Δ__
-__Δ.......ν.......Δ__
-__Δ.......Λ.......Δ__
-__Δ...............Δ__
-__Θ...............Θ__
-___Θ.............Δ___
-___Δ.............Δ___
-____Δ...........Δ____
-_____Θ.........Δ_____
-______ΔΔ.....ΔΔ______
-________ΔΔΔΔΔ________
-ΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞ
-ΠDDDDDDDDDDDDDDDDDDDΣ
-ΠDDDDDDDDDDDDDDDDDDDΣ
-ΠDDDDDDDDDDDDDDDDDDDΣ
-ΠDDDDDDDDDDDDDDDDDDDΣ
-ΠDDDDDDDDDDDDDDDDDDDΣ
-ΠDDDDDDDDDDDDDDDDDDDΣ
-ΠDDDDDDDDDDDDDDDDDDDΣ
-ΠDDDDDDDDDDDDDDDDDDDΣ
-ΠDDDDDDDDDDDDDDDDDDDΣ
-ΠDDDDDDDDDDDDDDDDDDDΣ
-ΠDDDDDDDDDDDDDDDDDDDΣ
-ΠDDDDDDDDDDDDDDDDDDDΣ
-ΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦ
+________Γ...Γ________
+______ГГ.....ГД______
+_____Г.........Г_____
+____Г...........Д____
+___Г.............Г___
+___Г.............Г___
+__Г...............Г__
+__Г.......ω.......Г__
+__Г.......Ж.......Г__
+__Г...............Г__
+__Д...............Д__
+___Д.............Г___
+___Г.............Г___
+____Г...........Г____
+_____Д.........Г_____
+______ГГ.....ГГ______
+________ГГГГГ________
+ЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗ
+ИDDDDDDDDDDDDDDDDDDDЙ
+ИDDDDDDDDDDDDDDDDDDDЙ
+ИDDDDDDDDDDDDDDDDDDDЙ
+ИDDDDDDDDDDDDDDDDDDDЙ
+ИDDDDDDDDDDDDDDDDDDDЙ
+ИDDDDDDDDDDDDDDDDDDDЙ
+ИDDDDDDDDDDDDDDDDDDDЙ
+ИDDDDDDDDDDDDDDDDDDDЙ
+ИDDDDDDDDDDDDDDDDDDDЙ
+ИDDDDDDDDDDDDDDDDDDDЙ
+ИDDDDDDDDDDDDDDDDDDDЙ
+ИDDDDDDDDDDDDDDDDDDDЙ
+ЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛ
 
 layer 10:
 _____________________
 _____________________
 _________..._________
-______ΔΔξ...ξΔΔ______
-_____ΔΔ.......ΔΔ_____
-____Δ...........Δ____
-___ΘΔ...........ΔΔ___
-___Θ......ν......Δ___
-___Δ......ν......Δ___
-__Δ.......Λ.......Θ__
-__Θ...............Θ__
-__Θ...............Θ__
-___Θ.............Δ___
-___Θ.............Δ___
-___ΔΔ...........ΔΔ___
-____Δ...........Δ____
-_____ΔΔ.......ΔΔ_____
-______ΔΔΔ...ΔΔΔ______
-_________ΔΔΔ_________
+______ГГΓ...ΓГГ______
+_____ГГ.......ГГ_____
+____Г...........Г____
+___ДГ...........ГГ___
+___Д......ω......Г___
+___Г......ω......Г___
+__Г.......Ж.......Д__
+__Д...............Д__
+__Д...............Д__
+___Д.............Г___
+___Д.............Г___
+___ГГ...........ГГ___
+____Г...........Г____
+_____ГГ.......ГГ_____
+______ГГГ...ГГГ______
+_________ГГГ_________
 _____________________
-_ΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞ_
-_ΠDDDDDDDDDDDDDDDDDΣ_
-_ΠDDDDDDDDDDDDDDDDDΣ_
-_ΠDDDDDDDDDDDDDDDDDΣ_
-_ΠDDDDDDDDDDDDDDDDDΣ_
-_ΠDDDDDDDDDDDDDDDDDΣ_
-_ΠDDDDDDDDDDDDDDDDDΣ_
-_ΠDDDDDDDDDDDDDDDDDΣ_
-_ΠDDDDDDDDDDDDDDDDDΣ_
-_ΠDDDDDDDDDDDDDDDDDΣ_
-_ΠDDDDDDDDDDDDDDDDDΣ_
-_ΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦ_
+_ЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗ_
+_ИDDDDDDDDDDDDDDDDDЙ_
+_ИDDDDDDDDDDDDDDDDDЙ_
+_ИDDDDDDDDDDDDDDDDDЙ_
+_ИDDDDDDDDDDDDDDDDDЙ_
+_ИDDDDDDDDDDDDDDDDDЙ_
+_ИDDDDDDDDDDDDDDDDDЙ_
+_ИDDDDDDDDDDDDDDDDDЙ_
+_ИDDDDDDDDDDDDDDDDDЙ_
+_ИDDDDDDDDDDDDDDDDDЙ_
+_ИDDDDDDDDDDDDDDDDDЙ_
+_ЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛ_
 _____________________
 
 layer 11:
 _____________________
 _____________________
 _____________________
-_______Δξ...ξΔ_______
-______Δ.......Δ______
-_____Δ.........Δ_____
-____Δ.....ν.....Δ____
-___Θ......Λ......Δ___
-___Δ......Λ......Δ___
-___Δ.............Δ___
-___Θ.............Δ___
-___Θ.............Δ___
-___Θ.............Δ___
-___Θ.............Δ___
-____Δ...........Δ____
-_____Δ.........Δ_____
-______Δ.......Δ______
-_______ΔΔΔΔΔΔΔ_______
+_______ГΓ...ΓГ_______
+______Г.......Г______
+_____Г.........Г_____
+____Г.....ω.....Г____
+___Д......Ж......Г___
+___Г......Ж......Г___
+___Г.............Г___
+___Д.............Г___
+___Д.............Г___
+___Д.............Г___
+___Д.............Г___
+____Г...........Г____
+_____Г.........Г_____
+______Г.......Г______
+_______ГГГГГГГ_______
 _____________________
 _____________________
 _____________________
-__ΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞΞ__
-__ΠDDDDDDDDDDDDDDDΣ__
-__ΠDDDDDDDDDDDDDDDΣ__
-__ΠDDDDDDDDDDDDDDDΣ__
-__ΠDDDDDDDDDDDDDDDΣ__
-__ΠDDDDDDDDDDDDDDDΣ__
-__ΠDDDDDDDDDDDDDDDΣ__
-__ΠDDDDDDDDDDDDDDDΣ__
-__ΠDDDDDDDDDDDDDDDΣ__
-__ΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦΦ__
+__ЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗЗ__
+__ИDDDDDDDDDDDDDDDЙ__
+__ИDDDDDDDDDDDDDDDЙ__
+__ИDDDDDDDDDDDDDDDЙ__
+__ИDDDDDDDDDDDDDDDЙ__
+__ИDDDDDDDDDDDDDDDЙ__
+__ИDDDDDDDDDDDDDDDЙ__
+__ИDDDDDDDDDDDDDDDЙ__
+__ИDDDDDDDDDDDDDDDЙ__
+__ЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛЛ__
 _____________________
 _____________________
 
@@ -554,32 +564,32 @@ _____________________
 _____________________
 _____________________
 _________..._________
-______ΔΔξ...ξΔΔ______
-_____ΔΔ...ξ...ΔΔ_____
-____ΔΔ....ξ....ΔΔ____
-____Δ...........Δ____
-____Δ...........Θ____
-___Δ.............Θ___
-___Δ.............Δ___
-___Δ.............Δ___
-____Θ...........Δ____
-____Θ...........Δ____
-____ΔΔ.........ΔΔ____
-_____ΔΔ.......ΔΔ_____
-______ΔΔΘ...ΔΔΔ______
-_________ΘΔΔ_________
+______ГГΓ...ΓГГ______
+_____ГГ...Γ...ГГ_____
+____ГГ....Γ....ГГ____
+____Г...........Г____
+____Г...........Д____
+___Г.............Д___
+___Г.............Г___
+___Г.............Г___
+____Д...........Г____
+____Д...........Г____
+____ГГ.........ГГ____
+_____ГГ.......ГГ_____
+______ГГД...ГГГ______
+_________ДГГ_________
 _____________________
 _____________________
 _____________________
 _____________________
-___ΨΨΨΨΨΨΨΨΨΨΨΨΨΨΨ___
-___ΨΩΨΨΨΨΨΨΨΨΨΨΨΨΨ___
-___ΨΨΨΨΨΨΨΨΨΨΨΨΨΨΨ___
-___ΨΨΨΨΨΨΨΨΨΨΨΨΨΨΨ___
-___ΨΨΨΨΨΨΨΨΨΨΨΨΨΨΨ___
-___ΨΨΨΨΨΨΨΨΨΨΨΨΨΨΨ___
-___ΨΨΨΨΨΨΨΨΨΨΨΨΨΨΨ___
-___ΨΨΨΨΨΨΨΨΨΨΨΨΨΨΨ___
+___ППППППППППППППП___
+___ПУППППППППППППП___
+___ППППППППППППППП___
+___ППППППППППППППП___
+___ППППППППППППППП___
+___ППППППППППППППП___
+___ППППППППППППППП___
+___ППППППППППППППП___
 _____________________
 _____________________
 _____________________
@@ -589,26 +599,26 @@ _____________________
 _____________________
 _____________________
 _____________________
-________ξ...ξ________
-______ΔΔξ.ξ.ξΔΔ______
-_____ΔΔ.......ΔΔ_____
-_____Δ.........Δ_____
-____ΔΔ.........ΔΘ____
-____Δ...........Θ____
-____Θ...........Δ____
-____Θ...........Δ____
-____ΘΘ.........ΔΔ____
-_____Θ.........Δ_____
-_____ΔΔ.......ΔΔ_____
-______ΔΔΔ...ΔΔΔ______
-________ΘΘΔΔΔ________
+________Γ...Γ________
+______ГГΓ.Γ.ΓГГ______
+_____ГГ.......ГГ_____
+_____Г.........Г_____
+____ГГ.........ГД____
+____Г...........Д____
+____Д...........Г____
+____Д...........Г____
+____ДД.........ГГ____
+_____Д.........Г_____
+_____ГГ.......ГГ_____
+______ГГГ...ГГГ______
+________ДДГГГ________
 _____________________
 _____________________
 _____________________
 _____________________
 _____________________
 _____________________
-____Ω________________
+____У________________
 _____________________
 _____________________
 _____________________
@@ -625,17 +635,17 @@ _____________________
 _____________________
 _____________________
 _____________________
-________ξ...ξ________
-_______Θξ...ξΔ_______
-______ΘΘ.....ΔΔ______
-_____ΔΔ.......ΔΔ_____
-_____ΔΔ.......ΔΔ_____
-_____ΔΔ.......ΔΔ_____
-_____ΔΔ.......ΔΔ_____
-_____ΔΘ.......ΘΘ_____
-______ΘΘ.....ΔΘ______
-_______ΔΘΘΔΔΔΔ_______
-________ΘΘΔΔΔ________
+________Γ...Γ________
+_______ДΓ...ΓГ_______
+______ДД.....ГГ______
+_____ГГ.......ГГ_____
+_____ГГ.......ГГ_____
+_____ГГ.......ГГ_____
+_____ГГ.......ГГ_____
+_____ГД.......ДД_____
+______ДД.....ГД______
+_______ГДДГГГГ_______
+________ДДГГГ________
 _____________________
 _____________________
 _____________________
@@ -643,7 +653,7 @@ _____________________
 _____________________
 _____________________
 _____________________
-____Ω________________
+____У________________
 _____________________
 _____________________
 _____________________
@@ -662,14 +672,14 @@ _____________________
 _____________________
 _____________________
 __________.__________
-________ξ...ξ________
-_______Δξ...ξΔ_______
-_______Δξ...ξΔ_______
-______ΔΔξ...ξΔΔ______
-_______Δξ...ξΔ_______
-_______ΘΔΔΔΔΔΔ_______
-________ΔΔΔΔΔ________
-__________Δ__________
+________Γ...Γ________
+_______ГΓ...ΓГ_______
+_______ГΓ...ΓГ_______
+______ГГΓ...ΓГГ______
+_______ГΓ...ΓГ_______
+_______ДГГГГГГ_______
+________ГГГГГ________
+__________Г__________
 _____________________
 _____________________
 _____________________
@@ -678,7 +688,7 @@ _____________________
 _____________________
 _____________________
 _____________________
-____Б________________
+____Ф________________
 _____________________
 _____________________
 _____________________
@@ -702,9 +712,9 @@ _____________________
 _____________________
 __________.__________
 _____________________
-__________Ψ__________
-_________ΨBΨ_________
-__________Ψ__________
+__________П__________
+_________ПBП_________
+__________П__________
 _____________________
 _____________________
 _____________________
@@ -737,9 +747,9 @@ _____________________
 _____________________
 _____________________
 _____________________
-__________Г__________
-_________ДЖЗ_________
-__________И__________
+__________Ц__________
+_________ЧШЩ_________
+__________Ъ__________
 _____________________
 _____________________
 _____________________
@@ -772,9 +782,9 @@ _____________________
 _____________________
 _____________________
 _____________________
-__________Ψ__________
-_________ΨЙΨ_________
-__________Ψ__________
+__________П__________
+_________ПЫП_________
+__________П__________
 _____________________
 _____________________
 _____________________

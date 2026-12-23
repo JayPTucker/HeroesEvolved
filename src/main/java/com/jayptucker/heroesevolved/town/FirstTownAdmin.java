@@ -29,8 +29,8 @@ import java.util.List;
 public final class FirstTownAdmin {
     public static final String ROW = "firsttown";
     public static final String[] STARTS = {"Go to the town", "Go to the barn", "Open what is under the lab", "Hide it again",
-            "Break the kitchen wall", "Patch the kitchen wall", "Make the kitchen wall whole", "Selected hasn't been there yet"};
-    private static final String[] WORDS = {"go", "barn", "open", "hide", "break", "patch", "mend", "forget"};
+            "Break the kitchen wall", "Patch the kitchen wall", "Make the kitchen wall whole", "Selected hasn't been there yet", "Unlock the general store", "Lock the general store"};
+    private static final String[] WORDS = {"go", "barn", "open", "hide", "break", "patch", "mend", "forget", "unlock", "lock"};
 
     private FirstTownAdmin() {}
 
@@ -41,7 +41,7 @@ public final class FirstTownAdmin {
         if (plan == null) return FirstTown.wanted(world) ? "Not chosen yet: it is while the first players are on their way."
                 : "This world has none: somebody had landed, or Guynorman had a home, before there was one.";
         FirstTown.Data d = FirstTown.Data.of(world);
-        return "Its bell is at " + FirstTown.bell(world).toShortString() + "; " + d.arrived.size() + " player(s) have been there. Under the lab: " + (d.found ? "open" : "hidden and sealed") + ". Barn: "
+        return "Its bell is at " + FirstTown.bell(world).toShortString() + "; " + d.arrived.size() + " player(s) have been there. Under the lab: " + (d.found ? "open" : "hidden and sealed") + ". General store: " + (d.shopOpen ? "open" : "locked") + ". Barn: "
                 + (d.barn == null ? "no fit place for one" : "at " + d.barn.door().toShortString() + (d.barnUp ? "" : ", not up yet (it is once players are in the new world)")) + ".";
     }
     public static boolean chosen(MinecraftServer server) { ServerLevel world = NewWorld.world(server); return world != null && FirstTown.plan(world) != null; }
@@ -64,6 +64,10 @@ public final class FirstTownAdmin {
             }
             case 4, 5, 6 -> LabWall.set(world, variant == 4 ? LabWall.State.HOLE : variant == 5 ? LabWall.State.PATCHED : LabWall.State.WHOLE)
                     ? "The kitchen wall is " + (variant == 4 ? "broken open." : variant == 5 ? "patched, with the sheet over it." : "whole.") : "Nobody is near the lab, so it isn't loaded: go there first.";
+            case 8, 9 -> {
+                FirstTown.openShop(world, variant == 8);
+                yield variant == 8 ? "The general store's doors open now. (Nobody is behind the counter until the story puts somebody there.)" : "The general store is locked.";
+            }
             default -> {
                 FirstTown.Data d = FirstTown.Data.of(world);
                 boolean had = d.arrived.remove(p.getUUID());

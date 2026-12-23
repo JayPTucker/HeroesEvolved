@@ -61,12 +61,25 @@ final class LampArt {
         if (town.hidden()) boards(c, town, lit);
     }
 
-    /** Thin and warm, up out of the seams on two sides of the map table. */
+    /** Thin and warm, in the seams of the floor round the map table and a little way up its sides. */
     private static void boards(Canvas c, TownAheadPayload.Place town, float lit) {
         Vec3 table = Vec3.atBottomCenterOf(town.boards());
         double off = table.distanceTo(c.camera());
         if (off > 20) return;
-        float a = lit * .5F * (float) Mth.clamp((20 - off) / 8, 0, 1) * (.85F + .15F * Mth.sin(c.time() * .06F));
+        float a = lit * .9F * (float) Mth.clamp((20 - off) / 8, 0, 1) * (.85F + .15F * Mth.sin(c.time() * .06F));
+        // Planks are laid along the world's x, four to a block: a thread of light in some of the seams round the table's foot.
+        for (float z : new float[] {-1.25F, -.75F, .75F, 1, 1.25F}) {
+            int n = 8;
+            Vec3[] line = new Vec3[n + 1];
+            float[] w = new float[n + 1], bright = new float[n + 1];
+            for (int i = 0; i <= n; i++) {
+                float k = i / (float) n, x = Mth.lerp(k, -1.4F, 1.4F);
+                line[i] = table.add(x, .012, z);
+                w[i] = .022F;
+                bright[i] = a * Mth.sin(k * Mth.PI) * (.6F + .4F * Mth.sin(x * 5 + z * 9));
+            }
+            Radiance.column(c, line, w, bright, WARM, .6F, 60 + z);
+        }
         for (int i = 0; i < 4; i++) {
             Vec3 out = new Vec3(i == 0 ? 1 : i == 1 ? -1 : 0, 0, i == 2 ? 1 : i == 3 ? -1 : 0), along = new Vec3(out.z, 0, out.x);
             Vec3 foot = table.add(out.scale(.52)).add(0, .01, 0);

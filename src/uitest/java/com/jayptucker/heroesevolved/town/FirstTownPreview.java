@@ -121,15 +121,15 @@ public final class FirstTownPreview {
         if (wants("town")) {
             shot("b-town-1-air", 260, w -> town(w, 70, 70, 60), w -> town(w, 0, 0, -6));
             shot("b-town-2-above", 60, w -> town(w, 1, 150, 0), w -> town(w, 0, 0, 0));
-            shot("b-town-3-green", 60, w -> town(w, 12, 5, 8), w -> town(w, 0, 7, -30));
-            shot("b-town-4-lab-from-street", 80, w -> lab(w, 16, 5, -16), w -> lab(w, 10, 8, 12));
+            shot("b-town-3-green", 60, w -> town(w, 15, 9, 1), w -> town(w, 0, 6, -24));
+            shot("b-town-4-lab-from-street", 80, w -> lab(w, 10, 8, -34), w -> lab(w, 10, 9, 12));
             shot("b-town-5-lab-front", 40, w -> lab(w, 10, 2, -13), w -> lab(w, 10, 7, 6));
-            shot("b-town-6-lab-back", 40, w -> lab(w, -9, 12, 48), w -> lab(w, 10, 7, 22));
-            shot("b-town-7-lab-side", 40, w -> lab(w, 46, 13, 20), w -> lab(w, 10, 7, 18));
+            shot("b-town-6-lab-back", 40, w -> lab(w, 0, 13, 58), w -> lab(w, 10, 7, 22));
+            shot("b-town-7-lab-side", 40, w -> lab(w, 44, 22, 34), w -> lab(w, 10, 6, 18));
             shot("b-town-8-way-out", 60, FirstTownPreview::start, FirstTownPreview::out);
             shot("b-town-9-last-lamp", 60, w -> out(w).add(back(w).scale(13)).add(0, 1, 0), w -> out(w).add(0, 2, 0));
-            shot("b-town-a-back-from-lamp", 60, w -> out(w).add(back(w).scale(-14)).add(0, 3, 0), w -> start(w).add(0, 1, 0));
-            shot("b-town-b-hall", 60, w -> town(w, 22, 11, 18), w -> town(w, -2, 5, -22));
+            shot("b-town-a-back-from-lamp", 60, w -> out(w).add(back(w).scale(-12)).add(0, 4, 0), w -> start(w).add(0, 1, 0));
+            shot("b-town-b-hall", 60, w -> town(w, -16, 12, 1), w -> town(w, 2, 7, -26));
         }
         if (wants("lab")) {
             shot("c-lab-1-map-room", 60, w -> lab(w, 7, 3.2, 12.5), w -> lab(w, 14.5, 1, 4.5));
@@ -139,7 +139,7 @@ public final class FirstTownPreview {
             shot("c-lab-5-kitchen-back", 30, w -> lab(w, 12.4, 3.4, 29.6), w -> lab(w, 4, 1, 22));
             shot("c-lab-6-kitchen-his-wall", 30, w -> lab(w, 7, 2.6, 20.6), w -> lab(w, 7, 2, 31));
             shot("c-lab-7-scullery", 30, w -> lab(w, 15.3, 3.4, 20.6), w -> lab(w, 16.7, 1, 29));
-            shot("c-lab-8-his-room", 30, w -> lab(w, 8.2, 8, 23.4), w -> lab(w, 3.6, 6, 29));
+            shot("c-lab-8-his-room", 30, w -> lab(w, 6.4, 8.2, 23), w -> lab(w, 4, 6, 29));
             shot("c-lab-9-lilys-room", 30, w -> lab(w, 10.3, 8, 29.4), w -> lab(w, 17, 6.8, 24));
             shot("c-lab-a-lilys-room-back", 30, w -> lab(w, 13.4, 8, 23.4), w -> lab(w, 15, 6.6, 30));
             shot("c-lab-b-lilys-room-bed", 30, w -> lab(w, 10.4, 8, 23.6), w -> lab(w, 18, 6.4, 29));
@@ -169,7 +169,7 @@ public final class FirstTownPreview {
             shot("e-store-2-door-bench", 30, w -> store(w, 15, 2.6, -4.5), w -> store(w, 9, 1.4, 1));
             shot("e-store-3-counter", 30, w -> store(w, 12.4, 3.3, 4), w -> store(w, 3, 1.2, 7));
             shot("e-store-4-shelves", 30, w -> store(w, 2.4, 3.2, 4.2), w -> store(w, 12, 1.4, 7));
-            shot("e-store-5-fallen-shelf", 30, w -> store(w, 9, 2.6, 7), w -> store(w, 9, 2, 2.6));
+            shot("e-store-5-fallen-shelf", 30, w -> store(w, 9, 3, 7), w -> store(w, 9, 2, 2.6));
             shot("e-store-6-back-room", 30, w -> store(w, 9.4, 3.3, 10.3), w -> store(w, 2, 1, 13.6));
             shot("e-store-7-sitting-room", 30, w -> store(w, 2, 8, 3.4), w -> store(w, 11, 6.4, 7));
             shot("e-store-8-bedroom", 30, w -> store(w, 6.2, 8, 10.4), w -> store(w, 1.8, 6.4, 13.6));
@@ -177,27 +177,33 @@ public final class FirstTownPreview {
             shot("e-store-a-lot-and-shop", 40, w -> site(w).add(back(w).scale(-22)).add(0, 6, 0).add(street(w).scale(16)), w -> store(w, 9, 2, 1));
         }
         if (wants("barn")) {
+            // Going there is what makes its land; it goes up once all of that is there.
+            step(p -> { ServerLevel w = NewWorld.world(p.getServer()); return FirstTown.barn(w) == null || FirstTown.Data.of(w).barnUp; });
             shot("f-barn-1-from-the-wheat", 200, w -> barn(w, 22, 6, -26), w -> barn(w, 7, 4, 8));
             shot("f-barn-2-town-from-the-door", 60, w -> barn(w, 7.5, 2.4, 1), w -> lamp(w));
-            shot("f-barn-3-look-back", 60, w -> Vec3.atCenterOf(FirstTown.barn(w).lookBack()).add(0, 1.4, 0), w -> lamp(w));
+            shot("f-barn-3-look-back", 60, w -> barn(w, 7, 1, -25).add(0, 1.4, 0), w -> lamp(w));
             shot("f-barn-4-drawings", 40, w -> barn(w, 11.6, 3, 9.5), w -> barn(w, 2, 2.4, 10.5));
             shot("f-barn-5-table", 30, w -> barn(w, 4, 3.4, 12.5), w -> barn(w, 10, 1, 7));
             shot("f-barn-6-beds", 30, w -> barn(w, 7.5, 2.8, 9), w -> barn(w, 7.5, 1.4, 19));
             shot("f-barn-7-loft", 30, w -> barn(w, 3, 8, 12.6), w -> barn(w, 9, 5, 19));
-            shot("f-barn-8-the-way", 80, w -> Vec3.atCenterOf(FirstTown.barn(w).lamp()).add(0, 7, 0), w -> barn(w, 7, 2, 0));
+            shot("f-barn-8-the-way", 100, w -> out(w).add(back(w).scale(6)).add(0, 3, 0), w -> bend(w));
+            shot("f-barn-9-on-the-way", 80, w -> bend(w).add(0, 2, 0), w -> barn(w, 7, 2, 0));
+            shot("f-barn-a-air", 160, w -> barn(w, 60, 46, -60), w -> barn(w, 7, 0, -14));
         }
         if (wants("night")) {
             time(18000);
             shot("g-night-1-town", 160, w -> town(w, 70, 60, 60), w -> town(w, 0, 6, -6));
-            shot("g-night-2-lab", 60, w -> lab(w, 22, 6, -20), w -> lab(w, 10, 13, 12));
+            shot("g-night-2-lab", 60, w -> lab(w, 10, 5, -30), w -> lab(w, 10, 13, 12));
             for (int i = 0; i < 3; i++) { SCRIPT.add(70); SCRIPT.add(new Shot("g-night-3-lab-turn-" + i)); }
-            shot("g-night-4-boards", 60, w -> lab(w, 9.6, 2.4, 8.2), w -> lab(w, 14, .8, 5.8));
-            shot("g-night-5-cat", 40, w -> lab(w, 14.6, 1.6, 8.4), w -> lab(w, 12, .9, 5));
+            step(p -> { p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities(); return true; });   // the cat comes for no spectator
+            shot("g-night-4-boards", 60, w -> lab(w, 10.4, 3.4, 9.4), w -> lab(w, 14, .4, 5.8));
+            shot("g-night-5-cat", 40, w -> lab(w, 12.4, 2.4, 8.4), w -> lab(w, 12.6, .9, 5));
+            step(p -> { p.setGameMode(GameType.SPECTATOR); return true; });
             shot("g-night-6-bench-sky", 40, w -> store(w, 9, 1.4, 1.2), w -> store(w, 16, 9, -10));
-            shot("g-night-7-from-180", 200, w -> afar(w, 180, 2.2, 3), w -> lamp(w));
+            shot("g-night-7-from-180", 200, w -> afar(w, 180, 2.2, 9), w -> lamp(w));
             shot("g-night-8-from-550", 260, w -> afar(w, 550, 2.6, 3), w -> lamp(w));
             for (int i = 0; i < 3; i++) { SCRIPT.add(70); SCRIPT.add(new Shot("g-night-8-from-550-" + i)); }
-            shot("g-night-9-from-1300", 260, w -> afar(w, 1300, .7, 3), w -> lamp(w));
+            shot("g-night-9-from-1300", 260, w -> afar(w, 1300, .7, 26), w -> lamp(w));
             if (wants("barn")) shot("g-night-a-barn", 160, w -> barn(w, 7.5, 2.4, 1), w -> lamp(w));
         }
     }
@@ -210,6 +216,14 @@ public final class FirstTownPreview {
     private static Vec3 barn(ServerLevel w, double x, double y, double z) {
         Barn.Spot s = FirstTown.barn(w);
         return s == null ? lamp(w) : in(s.origin(), s.turn(), x, y, z);
+    }
+    /** Where the way to the barn turns for it, past the last lamp. */
+    private static Vec3 bend(ServerLevel w) {
+        Barn.Spot s = FirstTown.barn(w);
+        if (s == null) return out(w).add(back(w).scale(-18));
+        int x = s.bend().getX(), z = s.bend().getZ();
+        w.getChunk(x >> 4, z >> 4);
+        return new Vec3(x + .5, w.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1.6, z + .5);
     }
     /** The middle of the lot kept for the building site. */
     private static Vec3 site(ServerLevel w) {
@@ -273,6 +287,7 @@ public final class FirstTownPreview {
         if (age == 110) {
             server.execute(() -> PreviewQuiet.guard("start", () -> {
                 CryoChamberService.release(server.getPlayerList().getPlayer(id));
+                com.jayptucker.heroesevolved.guidance.GuidanceService.apply(server.getPlayerList().getPlayer(id), 1, 0);   // no field notes over the tracker
                 server.overworld().setDayTime(3_000);
                 server.overworld().setWeatherParameters(240000, 0, false, false);
             }));

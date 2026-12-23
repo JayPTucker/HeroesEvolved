@@ -49,8 +49,9 @@ too, that's where they'll go. Somebody there might know a way home."* The direct
 - **It is a town like the others** ([below](#towns)), with everything one can have: the hall and its green, the
   grocer, the bookshop, the post office, the diner, the hotel, the police station, and the observatory with the white dome.
   That is where **Guynorman** lives, with the map room, the telescope, a kitchen with a big table, and rooms upstairs.
-- **One shop is shut,** near the edge of town, with a bench outside it and a bare lot next door.
-- **A barn** stands alone in a wheat field a few minutes' walk past the last street lamp, where there is open ground for one.
+- **One shop is shut,** near the edge of town, with a bench outside it and a bare lot next door. Its doors are locked for now.
+- **A barn** stands alone in a wheat field a short walk past the last street lamp, with a trodden way to it, where there is
+  open ground for one. A few worlds have none.
 
 **In a world you already play,** where somebody had landed before this was added, nothing moves: there is no first town, new
 players land a kilometre or two from the others as before, and Guynorman stays where he lived, or lives in the first town

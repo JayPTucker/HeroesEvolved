@@ -31,6 +31,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -206,6 +207,8 @@ public final class FirstTownGameTests {
             theWayThere(h, world, plan);
             downstairs(h, world, plan);
             wall(h, world, plan);
+            kept(h, world, plan);
+            barn(h, world, held);
             for (String marker : List.of("table_middle", "table_guynorman", "table_peter", "beam_wall", "photograph", "lily_waits", "shop_counter", "shop_doorway", "shop_note", "shop_lily",
                     "downstairs_chair", "downstairs_dish")) h.assertTrue(FirstTown.marked(world, marker).size() == 1, "One place marked " + marker + ": " + FirstTown.marked(world, marker));
             h.assertTrue(FirstTown.marked(world, "table_player").size() == 7 && FirstTown.marked(world, "shop_player").size() == 7, "Room for seven at the table and in the shop");
@@ -257,6 +260,79 @@ public final class FirstTownGameTests {
         h.assertTrue(FirstTown.near(world, bell, 0) && FirstTown.near(world, bell.offset(0, 0, 0), 20) && !FirstTown.near(world, bell.offset(0, 0, 3000), 60), "No build from the old world comes down on the town");
         Barn.Spot barn = FirstTown.barn(world);
         if (barn != null) h.assertTrue(FirstTown.near(world, barn.door(), 0) && FirstTown.near(world, barn.lamp(), 4), "nor on the barn");
+    }
+
+    /** Nobody in town sleeps or works in the lab or the shop, the shop is locked until it is opened, and no tree stands behind the kitchen. */
+    private static void kept(GameTestHelper h, ServerLevel world, TownPlan plan) {
+        Kept.keep(world, plan);
+        for (TownPlan.Design d : List.of(TownPlan.LAB, TownPlan.STORE)) {
+            BoundingBox box = Kept.box(plan, plan.lot(d));
+            var all = world.getPoiManager().getInRange(t -> true, box.getCenter(), 40, net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY).filter(r -> box.isInside(r.getPos())).toList();
+            h.assertTrue(!all.isEmpty() && all.stream().noneMatch(net.minecraft.world.entity.ai.village.poi.PoiRecord::hasSpace), "Nobody can have a bed or a job in " + d.id() + ": " + all.size());
+        }
+        BlockPos shop = null;
+        for (BlockPos at : BlockPos.withinManhattan(FirstTown.marked(world, "shop_doorway").getFirst(), 1, 0, 1)) if (world.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.DoorBlock) shop = at.immutable();
+        h.assertTrue(shop != null && Kept.shut(world, shop) && Kept.shut(world, shop.above()), "The shop's door is locked: " + shop);
+        FirstTown.openShop(world, true);
+        h.assertTrue(!Kept.shut(world, shop), "until it is opened");
+        FirstTown.openShop(world, false);
+        h.assertTrue(Kept.yard(world, plan), "Its yard is there to be cleared");
+        BlockPos wall = FirstTown.marked(world, "beam_wall").getFirst(), middle = FirstTown.marked(world, "table_middle").getFirst();
+        var out = net.minecraft.core.Direction.getNearest(wall.getX() - middle.getX(), 0, wall.getZ() - middle.getZ());
+        for (int i = 3; i < Kept.YARD; i++) for (int side = -3; side <= 3; side++) {
+            BlockPos at = wall.relative(out, i).relative(out.getClockWise(), side);
+            BlockPos top = world.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, at).below();
+            h.assertTrue(!world.getBlockState(top).is(net.minecraft.tags.BlockTags.LEAVES) && !world.getBlockState(top).is(net.minecraft.tags.BlockTags.LOGS), "No tree behind the kitchen at " + top.toShortString());
+        }
+    }
+
+    /** The barn in its wheat, and a way to it from the last lamp that nobody has to jump on. */
+    private static void barn(GameTestHelper h, ServerLevel world, List<ChunkPos> held) {
+        Barn.Spot s = FirstTown.barn(world);
+        if (s == null) { System.out.println("FIRST TOWN no barn in the test world: not checked"); return; }
+        List<ChunkPos> more = new ArrayList<>();
+        BlockPos field = s.door().relative(s.facing(), 16);
+        ChunkPos.rangeClosed(new ChunkPos(field), 7).forEach(more::add);
+        for (long c : Barn.round(s)) more.add(new ChunkPos(c));
+        more.removeAll(held);
+        more = List.copyOf(new HashSet<>(more));
+        held.addAll(more);
+        more.forEach(c -> world.getChunkSource().addRegionTicket(TicketType.FORCED, c, 0, c));
+        more.forEach(c -> world.getChunk(c.x, c.z));
+        Barn.raise(world, s);
+        int wheat = 0;
+        for (BlockPos at : BlockPos.betweenClosed(s.door().offset(-90, -12, -90), s.door().offset(90, 12, 90))) if (world.hasChunkAt(at) && world.getBlockState(at).is(Blocks.WHEAT)) wheat++;
+        h.assertTrue(wheat > 1500, "It stands in wheat: " + wheat);
+        h.assertTrue(FirstTown.marked(world, "barn_arrive").size() == 8 && FirstTown.marked(world, "wheat_look_back").size() == 1, "with a place for eight outside it");
+        for (String marker : List.of("barn_arrive", "barn_peter")) for (BlockPos at : FirstTown.marked(world, marker))
+            h.assertTrue(world.getBlockState(at).getCollisionShape(world, at).isEmpty() && world.getBlockState(at.above()).getCollisionShape(world, at.above()).isEmpty(), "Room to stand at " + marker + " " + at.toShortString());
+        // From the last of the road to its door, a step at a time, none of them higher than anyone walks up.
+        Map<BlockPos, Double> seen = new HashMap<>();
+        java.util.ArrayDeque<BlockPos> next = new java.util.ArrayDeque<>();
+        BlockPos start = s.lamp().atY(0), end = s.door().relative(s.facing(), 3).atY(0);
+        seen.put(start, floor(world, start)); next.add(start);
+        double nearest = 1000;
+        BlockPos stuck = start;
+        while (!next.isEmpty() && !seen.containsKey(end)) {
+            BlockPos at = next.poll();
+            double d = flat(at, end);
+            if (d < nearest) { nearest = d; stuck = at; }
+            for (var way : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                BlockPos to = at.relative(way);
+                if (seen.containsKey(to) || s.off(to.getX(), to.getZ()) > 4) continue;
+                double up = floor(world, to);
+                if (up - seen.get(at) > .6 || seen.get(at) - up > 1.1) continue;
+                seen.put(to, up); next.add(to);
+            }
+        }
+        h.assertTrue(seen.containsKey(end), "Everyone can run to it from the last lamp without a jump: stuck at " + stuck.toShortString() + ", " + (int) nearest + " blocks off it");
+        System.out.println("FIRST TOWN barn at " + s.door().toShortString() + ", " + wheat + " wheat, " + (int) flat(s.lamp(), s.door()) + " past the lamp at " + s.lamp().toShortString());
+    }
+    /** How high somebody stands in the column of {@code at}. */
+    private static double floor(ServerLevel world, BlockPos at) {
+        BlockPos.MutableBlockPos y = world.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, at).mutable();
+        while (world.getBlockState(y).getCollisionShape(world, y).isEmpty()) y.move(0, -1, 0);
+        return y.getY() + world.getBlockState(y).getCollisionShape(world, y).max(net.minecraft.core.Direction.Axis.Y);
     }
 
     private static void downstairs(GameTestHelper h, ServerLevel world, TownPlan plan) {

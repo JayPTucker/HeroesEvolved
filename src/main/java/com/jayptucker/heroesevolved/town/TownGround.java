@@ -375,7 +375,9 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
         // A street that stops goes to gravel, then to a track.
         if (road && end < 5) {
             BlockState track = (Math.floorMod(hash(u, v), 5) < end ? Blocks.GRAVEL : Blocks.COARSE_DIRT).defaultBlockState();
-            return new Paving(Math.floorDiv(h, 2) - 1, track, null, DIRT);
+            // On the way out of the first town its last row is half a step up to the grass, so nobody trips on it.
+            boolean lip = end == 0 && s.main() && plan.wayOut(s, along);
+            return new Paving(Math.floorDiv(h, 2) - 1, track, lip ? (hash(u, v) % 3 == 0 ? Blocks.ANDESITE_SLAB : Blocks.COBBLESTONE_SLAB).defaultBlockState() : null, DIRT);
         }
         int walked = road ? h : h + 1, full = Math.floorDiv(walked, 2) - 1;
         BlockState under, half;

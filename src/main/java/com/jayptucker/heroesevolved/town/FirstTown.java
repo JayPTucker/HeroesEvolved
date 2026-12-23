@@ -86,6 +86,10 @@ public final class FirstTown {
         boolean barnUp;
         /** The rooms under the lab have been found: nothing hides them any more. */
         boolean found;
+        /** The general store has been opened: until then its doors are locked ({@link Kept}). */
+        boolean shopOpen;
+        /** The trees behind the lab's kitchen have been felled. */
+        boolean yard;
         /** Whoever has reached the town. */
         final Set<UUID> arrived = new HashSet<>();
 
@@ -97,6 +101,8 @@ public final class FirstTown {
             if (t.contains("barn")) d.barn = Barn.Spot.load(t.getCompound("barn"));
             d.barnUp = t.getBoolean("barn_up");
             d.found = t.getBoolean("found");
+            d.shopOpen = t.getBoolean("shop_open");
+            d.yard = t.getBoolean("yard");
             for (Tag id : t.getList("arrived", Tag.TAG_INT_ARRAY)) d.arrived.add(NbtUtils.loadUUID(id));
             return d;
         }
@@ -105,6 +111,8 @@ public final class FirstTown {
             if (barn != null) t.put("barn", barn.save());
             t.putBoolean("barn_up", barnUp);
             t.putBoolean("found", found);
+            t.putBoolean("shop_open", shopOpen);
+            t.putBoolean("yard", yard);
             ListTag ids = new ListTag();
             arrived.forEach(id -> ids.add(NbtUtils.createUUID(id)));
             t.put("arrived", ids);
@@ -187,6 +195,10 @@ public final class FirstTown {
         if (under != null) Downstairs.resend(world, under);
         TownAhead.tellAll(world.getServer());
     }
+
+    public static boolean shopOpen(ServerLevel world) { return Data.of(world).shopOpen; }
+    /** Unlocks the general store, once somebody is there to serve in it, or locks it again. */
+    public static void openShop(ServerLevel world, boolean open) { Data d = Data.of(world); d.shopOpen = open; d.setDirty(); }
 
     public static boolean arrived(ServerLevel world, UUID id) { return Data.of(world).arrived.contains(id); }
     static void arrive(ServerLevel world, UUID id) { Data d = Data.of(world); if (d.arrived.add(id)) d.setDirty(); }
@@ -286,7 +298,7 @@ public final class FirstTown {
         d.chunk = found.chunk;
         d.plan = found.plan;
         d.barn = found.barn;
-        d.barnUp = d.found = false;
+        d.barnUp = d.found = d.shopOpen = d.yard = false;
         publish(world, d);
         // Its start is made now, so nothing can come to this chunk before the plan does.
         Structure town = world.registryAccess().registryOrThrow(Registries.STRUCTURE).get(TownStructure.TOWN);
@@ -324,7 +336,7 @@ public final class FirstTown {
     static void forget(ServerLevel world) {
         stop();
         Data d = Data.of(world);
-        d.chunk = null; d.plan = null; d.barn = null; d.barnUp = d.found = false; d.arrived.clear();
+        d.chunk = null; d.plan = null; d.barn = null; d.barnUp = d.found = d.shopOpen = d.yard = false; d.arrived.clear();
         d.setDirty();
         publish(world, d);
         Dungeons.reseal(world.getServer());

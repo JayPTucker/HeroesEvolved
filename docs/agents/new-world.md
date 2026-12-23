@@ -362,7 +362,8 @@ Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `
 | The lab: lamp, map table, cat, night light, every place in one class | `town/LabGeometry`; drawing `town/landmarks/lab` |
 | The sealed rooms under it | `town/Downstairs`, drawing `town/below/lab`, `VeiledChunkMixin`, `VeiledUpdateMixin`, `VeiledEntityMixin`, `dungeon/Sealed.Area` |
 | The kitchen wall whole, broken and patched | `town/LabWall`, drawings `lab_hole`, `lab_hole_patched` |
-| Peter's barn and its wheat | `town/Barn`, drawing `town/outside/barn` |
+| What is kept for the story: nobody lives or works in the lab or the shop, the shop's lock, the yard behind the kitchen | `town/Kept` |
+| Peter's barn, its wheat and the way to it | `town/Barn`, drawing `town/outside/barn` |
 | The way there: the line, the tracker, who has arrived; the lamp's beam and the light between the boards; the cat | `town/TownAhead`, `TownAheadPayload`, `client/town/FirstTownClient`, `client/effects/setpiece/LampArt`, `town/LabCat` |
 | Admin | `town/FirstTownAdmin` (the "First town" row and `/heroesevolved firsttown`) |
 
@@ -383,9 +384,17 @@ Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `
   moves people needs nothing: it is checked every tick. `FirstTown.found(world, true)` opens all three (Chapter Two).
 - **The wall is the one part of the lab a later step changes.** `LabWall.set(world, HOLE | PATCHED | WHOLE)` re-places the
   stretch from the lab's own drawing first, so any state can follow any other; the rooms below stay sealed in all three.
+- **A bed or a workplace in a building kept empty is somebody's by nightfall.** Barrels, a grindstone and a composter are
+  places of work to a villager: a smith had moved into Peter's shop within a minute. `Kept` takes every one of them in the lab
+  and the shop, and makes whoever had one forget it. The shop's doors stay locked until `FirstTown.openShop(world, true)`,
+  which the step that puts Peter in it must call.
+- **Behind the kitchen wall is sky:** the plan puts no lot there, and `Kept.yard` fells the trees 40 blocks out, once.
 - **The barn is separate** (`Barn.spot` returning null leaves it out): the user hadn't confirmed it. It is put up by its
   own step on finished land, on the first side past the last lamp that is dry, gentle and in sight of the dome; it never
-  flattens a hill, so some worlds have none.
+  flattens a hill, so a few worlds have none, and whatever is filmed there must do without it (`FirstTown.barn` null).
+- **The way out can be run without a jump:** the road's last row is a half step, and `Barn.way` goes on from the lamp, 18
+  blocks straight and then for the barn (`Spot.bend`), felled, banked where the land drops, a slab wherever it climbs. Where
+  there is no barn it ends at the lamp.
 - **Nothing crashes on it:** `FirstTown.near` keeps old builds (`BuildFalls`) off the town, the barn and the way between.
 - **A lighthouse is seen past the edge of the drawn world** by drawing it nearer and as much smaller
   (`LampArt`, as `NoonArt` does), and wider the farther off it is, or it would be thinner than a dot.

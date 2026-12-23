@@ -7,13 +7,13 @@ palette:
   B = cobbled_deepslate
   C = blackstone
   D = spruce_fence[east=false,north=true,south=false,west=false]
-  E = tuff_bricks
-  F = tuff_brick_stairs[facing=west]
-  G = tuff_brick_stairs[facing=east]
+  E = white_terracotta
+  F = dark_oak_stairs[facing=west]
+  G = dark_oak_stairs[facing=east]
   H = green_wool
   I = green_terracotta
-  J = tuff_brick_stairs[facing=west,half=top]
-  K = tuff_brick_stairs[facing=east,half=top]
+  J = dark_oak_stairs[facing=west,half=top]
+  K = dark_oak_stairs[facing=east,half=top]
   L = polished_tuff
   M = spruce_planks
 
