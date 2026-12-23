@@ -649,7 +649,7 @@ public final class EndBattle {
         /** How long Peter and Claire face him between the last cut and his last words (0 with neither here). */
         int talk(){return cut==null?0:cut.talk();}
         /** From his last hit until he gets up to open the hole: the victory's clock starts at minus this. */
-        int before(){return LastCutGeometry.CUT_TICKS+talk()+EndGeometry.WORDS_TICKS;}
+        int before(){return cut==null?LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS:cut.before();}
         /** Where he was when the hole opened, and so where it pulls him from. */
         Vec3 pulledFrom;
         /**

@@ -635,6 +635,9 @@ a block at a sprint), the client drew it standing stiff with arms down, and it t
   both), half a minute long. `PoseTape.ago(entity, back, partial)` interpolates between ticks; a gap of more than three
   ticks is a cut and returns null. `PoseTape.pose` and `orient` pose a `PlayerModel` and turn the body (crouch drop,
   swim and glide tip) as the player renderer does.
+- **The marker stands in films too, unless the film says no.** It trails its owner by fifteen seconds and only they see
+  it, so in Sylar's death it stood beside him, see-through, where they had run him through. `showMarker` asks
+  `LastCut.watching`; a new film of a Space-Time owner longer than fifteen seconds needs the same line.
 - **`TimeGhostPayload` carries `back`** (ticks ago; network 192). The marker replays the tape at `back` every frame,
   easing toward a new depth (`TimeGhosts.EASE`) so the dial's ghost slides along the path, and refuses a frame more than
   3 blocks from the server's spot; without a tape (just logged in) it glides between the server's spots. Rewind's echoes

@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.village;
 
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.radio.BandChatter;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.mojang.authlib.GameProfile;
@@ -287,21 +288,6 @@ public final class PopulationGameTests {
             for (int z = (center.getZ() - R) >> 4; z <= (center.getZ() + R) >> 4; z++) level.setChunkForced(x, z, on);
     }
 
-    /**
-     * Pumps chunk work until every one of {@code at} is entity-ticking (or 30 s pass), without moving the test's clock:
-     * under the full suite forced chunks can take seconds of wall-clock time (ProjectileRangeGameTests' pattern).
-     */
-    private static boolean ticking(ServerLevel level, BlockPos... at) {
-        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(30);
-        java.util.function.BooleanSupplier all = () -> java.util.Arrays.stream(at).allMatch(level::isPositionEntityTicking);
-        level.getServer().managedBlock(() -> {
-            if (all.getAsBoolean() || System.nanoTime() >= deadline) return true;
-            level.getChunkSource().pollTask();
-            return false;
-        });
-        return all.getAsBoolean();
-    }
-
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "population.migrate")
     public static void aCrowdedTownSendsSomeoneToHelpAnEmptierOneGrow(GameTestHelper h) {
         ServerLevel level = h.getLevel();
@@ -314,9 +300,12 @@ public final class PopulationGameTests {
         // Forced chunks take a moment to start ticking; people come once they have.
         h.runAfterDelay(2, () -> {
             try {
-                h.assertTrue(ticking(level, a, b), "Both towns are loaded and ticking");
-                for (int i = 0; i < 8; i++) crowd.add(villager(level, a.offset(-3 + i % 4 * 2, 0, i < 4 ? -2 : 2)));
-                crowd.add(villager(level, b.offset(2, 0, -2)));
+                List<BlockPos> stand = new ArrayList<>();
+                for (int i = 0; i < 8; i++) stand.add(a.offset(-3 + i % 4 * 2, 0, i < 4 ? -2 : 2));
+                stand.add(b.offset(2, 0, -2));
+                // Where each of them stands too: someone two blocks from the bell can be in the next chunk.
+                h.assertTrue(LoadedGround.ticking(level, a, b) && LoadedGround.ticking(level, stand.toArray(BlockPos[]::new)), "Both towns are loaded and ticking");
+                for (BlockPos at : stand) crowd.add(villager(level, at));
             } catch (RuntimeException | AssertionError e) { force(level, middle(h), false); clear(h); throw e; }
         });
         h.runAfterDelay(5, () -> {
@@ -415,7 +404,7 @@ public final class PopulationGameTests {
         List<Villager> folk = new ArrayList<>();
         h.runAfterDelay(2, () -> {
             try {
-                h.assertTrue(ticking(level, bell, far), "The whole town is loaded and ticking");
+                h.assertTrue(LoadedGround.ticking(level, bell, far, bell.offset(2, 0, 2), bell.offset(-1, 0, 2), bell.offset(3, 0, -2)), "The whole town is loaded and ticking");
                 folk.add(villager(level, bell.offset(2, 0, 2)));
                 folk.add(villager(level, bell.offset(-1, 0, 2)));
                 folk.add(villager(level, bell.offset(3, 0, -2)));

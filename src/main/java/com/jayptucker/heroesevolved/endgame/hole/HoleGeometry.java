@@ -127,9 +127,17 @@ public final class HoleGeometry {
      * to eat the End as the first goes.
      */
     public static final int INRUSH_FROM = 64, SWEEP_FROM = 164, SWEEP_GAP = 8, SWEEP_SPREAD = 40, SWEEP_TICKS = 34;
+    /** With someone here who could have stopped time, they go first, on every screen, and the rest this long after them. */
+    public static final int LEAD = 26;
     /** While they fight it, it yanks them back toward it every {@link #JOLT_EVERY} ticks, this hard (blocks a tick). */
     public static final int JOLT_EVERY = 11;
     public static final double JOLT = .36;
+    /** How far apart its first pull scatters everyone standing round the wounded one, in blocks. */
+    public static final double SCATTER = 3.8;
+    /** How near the line from Peter to whoever he shouts at nobody is thrown, in blocks. */
+    public static final double IN_THE_WAY = 2.4;
+    /** A step the wounded limps away from it, and is dragged back by the next, while it is busy with Peter and Claire. */
+    public static final double LIMPED = .16;
     /** No nearer than this, across, to the spot under it: the End's exit portal opens there as he dies. */
     public static final double JOLT_NEAREST = 5;
     /** The most things it tears out of one pack while they fight it (each pack loses none to this many, at random). */
@@ -140,6 +148,9 @@ public final class HoleGeometry {
         int gap = n <= 1 ? 0 : Math.min(SWEEP_GAP, SWEEP_SPREAD / (n - 1));
         return SWEEP_FROM + i * gap;
     }
+
+    /** The same with the first of them {@code led}: seen off on their own ({@link #LEAD}), and then the others. */
+    public static int swept(int i, int n, boolean led) { return !led || i == 0 ? swept(i, n) : swept(i - 1, n - 1) + LEAD; }
 
     /** Where someone swept from {@code from} is, {@code k} (0 to 1) of the way into its heart: as a block torn loose is. */
     public static Vec3 sweep(Vec3 from, Vec3 core, float k, int turn) { return flying(from, core, k * k, turn); }

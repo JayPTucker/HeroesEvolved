@@ -369,7 +369,7 @@ public final class EndBattleGameTests {
         while(e.stageAge+cut<=LastCutGeometry.BLAST)e.tick();
         h.assertTrue(com.jayptucker.heroesevolved.time.TimeCrack.cracked(server),"It bursts: time cracks");
         h.assertTrue(p.getInventory().countItem(ModItems.HIRO_SWORD.get())==0&&p.getMainHandItem().is(ModItems.HIRO_SWORD_SHARDS.get()),"Hiro's sword is left a hilt in their hand");
-        while(e.stageAge+cut<=LastCutGeometry.LANDED+5)e.tick();
+        while(e.stageAge+cut<=LastCutGeometry.STOPPED+4)e.tick();
         h.assertTrue(p.position().distanceTo(LastCutGeometry.front(e.cut.ground,e.cut.facing))>2,"The burst throws them back: "+p.position());
         h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.CRACKING,"Then he cracks");
         while(e.stageAge+cut<=LastCutGeometry.KNELT)e.tick();

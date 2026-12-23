@@ -36,7 +36,8 @@ public final class LastCutClient {
 
     /** The server's word. */
     public static void accept(LastCutPayload payload) {
-        if (payload.start() < 0) { LastCutFilm.stop(); forget(); return; }
+        // (Not by its start: the console can move it to before the world began.)
+        if (payload.sylar() < 0) { LastCutFilm.stop(); forget(); return; }
         boolean fresh = cut == null || cut.start() != payload.start() && Math.abs(cut.start() - payload.start()) > 200;
         cut = payload;
         if (EndClientState.view().stage() != 0) floor = EndClientState.view().floor();
@@ -52,6 +53,9 @@ public final class LastCutClient {
         if (cut == null || mc.level == null) return -1;
         return mc.level.getGameTime() + (mc.isPaused() ? 0 : partial) - cut.start();
     }
+
+    /** The cut's own clock at {@code t} on the film's: his beats stand still while the others see to the one he threw (LastCutGeometry.cut). */
+    public static float beats(float t) { return cut == null ? t : cut.cut(t); }
 
     /** Ticks into the hole's hold on Peter and Claire (ReckoningGeometry's {@code h}), or far below 0 with no film. */
     static float h(float partial) { return cut == null ? -10_000 : t(partial) - cut.inrush(); }
@@ -107,6 +111,22 @@ public final class LastCutClient {
 
     public static @Nullable Entity stabber() { return entity(cut == null ? -1 : cut.stabber()); }
 
+    /** Who tries to stop time in the hole's pull (endgame/HaltGeometry), or null with nobody here who can. */
+    public static @Nullable Entity holder() { return entity(cut == null ? -1 : cut.holder()); }
+
+    /**
+     * Whether {@code body} is the one the burst threw with the lens on the side of their off hand: they lie skewed, and
+     * bend, the other way round then, or the film sees the back of their head. (The ground decides the lens's side.)
+     */
+    public static boolean mirrored(Entity body) {
+        if (cut == null || body.getId() != cut.stabber() || !(body instanceof net.minecraft.world.entity.LivingEntity living) || t(0) < LastCutGeometry.BLAST) return false;
+        boolean right = cut.facing().reverse().cross(new Vec3(0, 1, 0)).dot(LastCutFilm.lensSide(cut)) > 0;
+        return right != (living.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT);
+    }
+
+    /** Whether the film looks at him from his right (the ground decides): that arm of his keeps clear of the blade. */
+    public static boolean seenFromHisRight() { return cut != null && cut.facing().cross(new Vec3(0, 1, 0)).dot(LastCutFilm.lensSide(cut)) > 0; }
+
     public static @Nullable Entity sylar() { return entity(cut == null ? -1 : cut.sylar()); }
 
     /** Peter's or Claire's stand-in in his death (endgame/Reckoning), if they came. */
@@ -120,7 +140,7 @@ public final class LastCutClient {
     /** How far his face is lifted to Peter and Claire as they talk to him, 0 to 1: up when she tells him to look, down again after. */
     public static float faceUp(float partial) {
         if (cut == null || cut.talk() == 0) return 0;
-        float u = t(partial) - LastCutGeometry.CUT_TICKS;
+        float u = t(partial) - cut.over();
         float up = Mth.clamp((u - ReckoningGeometry.lines(cut.company().cast())[0].at() - ReckoningGeometry.LOOKS_UP) / 14, 0, 1);
         float down = Mth.clamp((u - cut.talk() + 16) / 16, 0, 1);
         return up * up * (3 - 2 * up) * (1 - down * down * (3 - 2 * down));
@@ -169,6 +189,16 @@ public final class LastCutClient {
     /** Whether {@code stack} in {@code holder}'s hand is the blade drawn running him through (the hand's own is hidden). */
     public static boolean hides(Entity holder, ItemStack stack) {
         return holder != null && bladeDrawn(holder) && ItemStack.isSameItemSameComponents(stack, cut.blade());
+    }
+
+    /**
+     * Where the stabber's fists belong on the blade in him ({@code LastCutArt} draws it there): the leading one, the other,
+     * and a point ahead of the first along the blade. Null for anyone else, and before and after it.
+     */
+    public static Vec3 @Nullable [] fists(Entity e, float partial) {
+        if (!bladeDrawn(e)) return null;
+        Vec3 grip = LastCutGeometry.grip(cut.ground(), cut.facing(), t(partial)), lead = LastCutGeometry.fist(grip, cut.facing(), true);
+        return new Vec3[]{lead, LastCutGeometry.fist(grip, cut.facing(), false), lead.add(LastCutGeometry.along(cut.facing()))};
     }
 
     /** Whom the server says the pieces are in (endgame/BladeWounds), by player: since when, and since when no longer (or -1). */
