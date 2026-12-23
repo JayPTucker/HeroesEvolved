@@ -50,6 +50,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -258,7 +259,7 @@ public final class TrueBlue {
     private static boolean room(Pair pair) {
         Run run = new Run(pair);
         for (ServerPlayer p : run.players())
-            if (!run.level.noCollision(p, p.getDimensions(Pose.STANDING).makeBoundingBox(run.place(p, JOIN, run.stands).add(0, .05, 0)).deflate(.05))) return false;
+            if (run.place(p, JOIN, run.stands).y > p.getY() + .6 || !run.level.noCollision(p, p.getDimensions(Pose.STANDING).makeBoundingBox(run.place(p, JOIN, run.stands).add(0, .05, 0)).deflate(.05))) return false;
         return true;
     }
 
@@ -292,7 +293,7 @@ public final class TrueBlue {
             // The Aurora on the right reaches in with the left hand, and the other way round.
             HumanoidArm inside = (p == run.aurora) == (run.side == 1) ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
             ArmPosePayload.show(p, p.getMainArm() == inside ? ArmPose.BLUE_CLASP : ArmPose.BLUE_CLASP_OFF, SPENT + 2);
-            p.displayClientMessage(Component.translatable("combo.heroesevolved." + ID).withStyle(ChatFormatting.BLUE, ChatFormatting.BOLD), true);
+            p.displayClientMessage(Component.translatable("combo.heroesevolved." + ID).withStyle(ChatFormatting.BOLD).withColor(0x7FC4FF), true);
             tell(p);
         }
         PowerSounds.play(run.aurora, "aurora", PowerCue.CHARGE, 1, false);
@@ -345,8 +346,9 @@ public final class TrueBlue {
         run.age++;
         aim(run);
         for (ServerPlayer p : run.players()) {
-            Vec3 now = run.place(p, run.age, run.stands), next = run.place(p, run.age + 1, run.stands);
-            if (run.age < FIRE || p.position().distanceToSqr(now) > .02) PowerCombos.glide(p, now, next);
+            // A real player's own client walks them in and holds them there (client/ComboClient.stand): told where to be a
+            // tick at a time, one drawing few frames ran past it and then further past it back.
+            if (p instanceof FakePlayer) p.setPos(run.place(p, run.age, run.stands));
         }
         if (run.age == FIRE) goes(run);
         if (run.fires()) {
@@ -529,7 +531,7 @@ public final class TrueBlue {
     /** Everyone near sees where they are with it this tick. */
     private static void send(Run run, boolean over) {
         Vec3 from = run.from(), end = from.add(run.way().scale(run.reach));
-        TrueBluePayload payload = new TrueBluePayload(run.id, run.aurora.getId(), run.sunborn.getId(), over ? -1 : run.age, run.spent, from, run.stands, run.yaw, run.pitch, (float) run.reach, run.stopped);
+        TrueBluePayload payload = new TrueBluePayload(run.id, run.aurora.getId(), run.sunborn.getId(), over ? -1 : run.age, run.spent, run.side, from, run.stands, run.yaw, run.pitch, (float) run.reach, run.stopped);
         for (ServerPlayer viewer : run.level.players())
             if ((viewer.position().distanceToSqr(from) < 160 * 160 || viewer.position().distanceToSqr(end) < 160 * 160) && !TimeVeil.masks(viewer, from))
                 PacketDistributor.sendToPlayer(viewer, payload);

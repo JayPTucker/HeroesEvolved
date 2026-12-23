@@ -142,6 +142,8 @@ another. Locked skills stay unnamed, as in every tree. Photograph it with `tools
   give it AI and remove its goals.
 - **A foe that forgets is not a foe that stops.** A blinded or bound mob picked its target again on the next tick;
   `Captives.hunt` refuses the new target while it is held.
+- **Aurora and Sunborn never react with each other,** by the user's word; their one move together is True Blue, which both
+  choose ([power-combos.md](power-combos.md), "True Blue").
 - **The server's copy of a real player trails a glide.** `PowerCombos.glide` moves the client; the server's body follows a
   tick or two behind. Whatever is chained after a glide starts from where the path ended (`redshift/Pass.here`), never from
   `p.position()`, or the body is jerked back. A fake player is moved at once, so no game test shows it: photograph it.

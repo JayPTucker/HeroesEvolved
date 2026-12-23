@@ -180,7 +180,7 @@ same branch opens the next; True North also needs Magnetize. The tree is drawn a
 | 10 | **Grounding** | Passive | Blasts and lightning that strike your dome are drawn down into the ground and do less |
 | 10 | **Lift** | Active | Magnetic lift for the party: friends near you float when they jump and glide down slowly |
 | 14 | **Mirror / Haven** | Evolution | See above |
-| 14 | **Field Lens** | Active | Hold a ring of ribbons in the air: light and shots passing through bend toward where you aim (the base of the combo with Sunborn) |
+| 14 | **Field Lens** | Active | Hold a ring of ribbons in the air: shots passing through bend toward where you aim |
 | 18 | **Shelter of the World** | Capstone | Friends under your dome can't be knocked about |
 
 ### Storm (opens at Level 20)
@@ -225,7 +225,6 @@ Mirage's and Duplication's, which arrive with those powers.
 
 | With | What happens |
 | --- | --- |
-| Sunborn (light) | Light through a Field Lens or Curtain bends and splits, and comes out wider |
 | Entropy (decay) | Rusted iron flakes into twice as many Lodes when torn; rust spreads across a magnetized foe |
 | Redshift (speed) | A Rail Line stays up 3 seconds longer with a Redshift near. Running into it takes them along and launches them off its far end |
 | Heavyweight (strength) | A thrown iron block or anvil that Aurora has magnetized homes in |
@@ -234,6 +233,10 @@ Mirage's and Duplication's, which arrive with those powers.
 | Duplication (copies) | A field round one of them is round all of them: each carries a smaller one |
 | Overgrowth (growth) | Burrs ride on your Lodes. Every foe a Lode cuts is planted |
 | Mirage (illusion) | Your lights throw shadows every way at once, so until they fade nobody can tell which thing has none of its own |
+
+**Sunborn isn't one of them.** Light goes through your Lens and Curtain as if they weren't there, and nothing either of you
+does sets anything off in the other, unless you both choose it: then you take hands and fire
+[True Blue](power-combos.md#true-blue), a beam that goes through walls.
 
 ## The flare (planned)
 
@@ -244,8 +247,8 @@ These wait for the crossing and the flare's story.
   it breaks: a crown of curtains opens overhead, a ring of them runs out across the ground, and the iron flies home to
   your waist.
 - **Awakening:** the story's, not built yet ([How it wakes](#how-it-wakes)).
-- **At the observatory (around Level 10):** Aurora and Sunborn learn their two-player combo: Sunborn's beam through
-  Aurora's Field Lens bends and splits to charge the array.
+- **At the observatory (around Level 10):** Aurora and Sunborn learn their two-player combo, [True Blue](power-combos.md#true-blue)
+  (built; it opens at Level 10 anywhere until the story teaches it).
 - **At the turning (around Level 15):** Aurora raises Magnetosphere over the sky while Sunborn takes in what gets
   through.
 - **What the scientist says:** he explains the planet's field and how compass needles swing near you. He thinks Lodes

@@ -23,6 +23,8 @@ public final class ClientTrueBlue {
         public int aurora() { return now.aurora(); }
         public int sunborn() { return now.sunborn(); }
         public int spent() { return now.spent(); }
+        /** Which side of the middle this one of the two stands on: 1 the right. */
+        public int side(int entity) { return entity == now.aurora() ? now.side() : -now.side(); }
         public boolean stopped() { return now.stopped(); }
         /** Its age runs on by this client's own ticks, so a late word never holds it still. */
         public float age(float partial) { return now.age() + quiet - 1 + partial; }

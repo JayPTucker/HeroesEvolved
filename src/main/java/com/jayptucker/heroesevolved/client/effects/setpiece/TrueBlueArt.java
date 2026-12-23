@@ -29,7 +29,7 @@ import static com.jayptucker.heroesevolved.combo.TrueBlueGeometry.*;
  */
 final class TrueBlueArt {
     /** What the two make together. */
-    static final float[] BLUE_LIGHT = {.16F, .5F, 1}, PALE_BLUE = {.45F, .78F, 1};
+    static final float[] BLUE_LIGHT = {.16F, .5F, 1}, PALE_BLUE = {.45F, .78F, 1}, DEEP_BLUE = {.07F, .34F, 1};
 
     private TrueBlueArt() {}
 
@@ -74,16 +74,18 @@ final class TrueBlueArt {
         float k = c.partial(), t = live.age(k), spent = live.spent();
         Entity aurora = c.level.getEntity(live.aurora()), sunborn = c.level.getEntity(live.sunborn());
         Vec3 told = live.hands(k), way = live.way(k);
-        // Which arm each has in it is whichever reaches the nearer to where the hands meet.
-        Vec3 right = right(live.stands(k)), middle = told.subtract(way(live.stands(k), 0).scale(AHEAD));
-        int side = aurora != null && aurora.getPosition(k).subtract(middle).dot(right) >= 0 ? 1 : 0;
+        // Whoever is on the right has their left hand in it.
+        int side = live.side(live.aurora()) > 0 ? 1 : 0;
         Vec3 hands = meet(aurora, sunborn, side, told, t);
+        Entity me = net.minecraft.client.Minecraft.getInstance().player;
+        boolean mine = me != null && live.has(me.getId()) && me instanceof LivingEntity body && ConjureArt.self(body);
+        if (mine) hands = mine(c, me, live.side(me.getId()), told, way);
         float out = 1 - smooth(spent, spent + 7, t);
         arm(c, aurora, side, hands, false, t, out);
         arm(c, sunborn, 1 - side, hands, true, t, out);
         knot(c, hands, t, spent, out);
         if (t < FIRE) line(c, hands, told, way, live.reach(k), t);
-        else beam(c, live, hands, told, way, live.reach(k), t);
+        else beam(c, live, hands, told, way, live.reach(k), t, mine);
     }
 
     /** Where their hands are, as drawn; where they should be if either isn't, or they are not there yet. */
@@ -92,6 +94,13 @@ final class TrueBlueArt {
         if (a == null || b == null || t < JOIN - 2) return told;
         Vec3 mid = a.hand[side].lerp(b.hand[1 - side], .5);
         return mid.distanceToSqr(told) > .36 ? told : mid;
+    }
+
+    /** In your own view the hands are where you see your own, low to the side the other stands on, while you look along it. */
+    private static Vec3 mine(Canvas c, Entity me, int side, Vec3 told, Vec3 way) {
+        Vec3 look = me.getViewVector(c.partial()), right = right(me.getViewYRot(c.partial())), up = right.cross(look);
+        Vec3 seen = c.camera().add(look.scale(1.05)).add(right.scale(-.44 * side)).subtract(up.scale(.42));
+        return told.lerp(seen, smooth(.35F, .75F, (float) look.dot(way)));
     }
 
     // =====================================================================================================
@@ -184,7 +193,7 @@ final class TrueBlueArt {
         Radiance.halo(c, end.subtract(way.scale(.08)), way, r, .12F, -Mth.HALF_PI, -Mth.HALF_PI + Mth.TWO_PI * near, PALE_BLUE, .9F * k, 0, .2F, 1.8F);
     }
 
-    private static void beam(Canvas c, ClientTrueBlue.Live live, Vec3 hands, Vec3 told, Vec3 way, float reach, float t) {
+    private static void beam(Canvas c, ClientTrueBlue.Live live, Vec3 hands, Vec3 told, Vec3 way, float reach, float t, boolean mine) {
         float power = power(t, live.spent()), clock = clock(c), thin = .3F + .7F * power, since = t - FIRE;
         if (power <= .01F || reach < .4F) return;
         // It is out to its end within three ticks.
@@ -195,15 +204,18 @@ final class TrueBlueArt {
         for (int i = 0; i <= n; i++) {
             // Short pieces near the hands and long ones far off, so it is smooth from wherever it is seen.
             double d = front * Math.pow(i / (double) n, 1.9);
-            line[i] = told.add(way.scale(d)).add(hands.subtract(told).scale(Math.max(0, 1 - d / 2)));
+            line[i] = told.add(way.scale(d)).add(hands.subtract(told).scale(joins(d)));
             float swell = 1 + .1F * Mth.sin((float) d * .5F - clock * 2.6F) + .06F * Mth.sin((float) d * 1.6F - clock * 4.3F), w = (float) wide(d) * thin * swell * unit((float) d * 1.2F + .35F);
             float far = live.stopped() || reach < RANGE - 1 ? 1 : 1 - smooth((float) front * .8F, (float) front, (float) d);
-            body[i] = w * .82F; a[i] = .95F * power * far;
-            heart[i] = w * .36F; ha[i] = power * far;
-            haze[i] = w * 1.75F; za[i] = .4F * power * far;
+            // A column fades toward its edge, so one that looks as wide as the hole it makes is drawn wider than that. In
+            // your own view, which is inside it, it is held to a shaft beside you that you can see past.
+            if (mine) w *= Mth.lerp(smooth(3, 20, (float) d), .42F, 1);
+            body[i] = w * 1.5F; a[i] = .72F * power * far;
+            heart[i] = w * .6F; ha[i] = .62F * power * far;
+            haze[i] = w * 2.7F; za[i] = .4F * power * far;
         }
         Radiance.column(c, line, haze, za, BLUE_LIGHT, .9F, .7F);
-        Radiance.column(c, line, body, a, BLUE_LIGHT, 1, .2F);
+        Radiance.column(c, line, body, a, DEEP_BLUE, 1, .2F);
         Radiance.column(c, line, heart, ha, PALE_BLUE, .6F, .5F);
         winds(c, hands, told, way, front, power, thin, clock);
         // Rings of it run out along it.
@@ -227,23 +239,26 @@ final class TrueBlueArt {
         if (live.stopped() && since > 1.5F) splash(c, told.add(way.scale(front)), way, (float) wide(front), power, clock);
     }
 
+    /** How much of the way from where it truly runs to the hands as seen, {@code d} blocks out. */
+    private static double joins(double d) { double k = Math.max(0, 1 - d / 3.5); return k * k * (3 - 2 * k); }
+
     /** Green and gold still wind round it for the first stretch, before it is one thing. */
     private static void winds(Canvas c, Vec3 hands, Vec3 told, Vec3 way, double front, float power, float thin, float clock) {
         double close = Math.min(front, 14);
         Vec3[] basis = across(way);
         for (int s = 0; s < 4; s++) {
-            int m = 38;
+            int m = 64;
             Vec3[] coil = new Vec3[m + 1];
             float[] cw = new float[m + 1], ca = new float[m + 1];
             for (int i = 0; i <= m; i++) {
                 float u = i / (float) m;
                 double d = close * u;
-                Vec3 mid = told.add(way.scale(d)).add(hands.subtract(told).scale(Math.max(0, 1 - d / 2)));
-                coil[i] = on(mid, basis, d * .95 - clock * .95F + s * Math.PI / 2, wide(d) * .98 * thin * unit((float) d * .9F + .1F));
-                cw[i] = (s < 2 ? .15F : .08F) * (1 - .4F * u);
-                ca[i] = .95F * power * (1 - u) * unit((float) d * 2);
+                Vec3 mid = told.add(way.scale(d)).add(hands.subtract(told).scale(joins(d)));
+                coil[i] = on(mid, basis, d * .95 - clock * .95F + s * Math.PI / 2, wide(d) * .96 * thin * unit((float) d * .9F + .1F));
+                cw[i] = (s < 2 ? .26F : .15F) * (1 - .4F * u) * unit((float) d * .5F + .3F);
+                ca[i] = .85F * power * (1 - u) * unit((float) d * 2);
             }
-            Radiance.plasma(c, coil, cw, ca, s % 2 == 0 ? CAST : SUN, .45F, .5F, s * 2.3F);
+            Radiance.plasma(c, coil, cw, ca, s % 2 == 0 ? GREEN : SUN, .45F, .22F, s * 2.3F);
         }
     }
 

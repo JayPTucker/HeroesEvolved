@@ -7,13 +7,17 @@ import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
+import com.jayptucker.heroesevolved.network.HandsPayload;
+import com.jayptucker.heroesevolved.network.TrueBluePayload;
 import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
+import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Pillager;
@@ -21,6 +25,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -242,5 +247,25 @@ public final class TrueBlueGameTests {
             ComboCommands.stopAll();
             two.aurora.ok(!two.running(), "and so does cancelling everything");
         });
+    }
+
+    /** What the clients are told survives the wire (single-player never encodes a packet). */
+    @GameTest(template = "rewind_empty", batch = "true_blue")
+    public static void whatTheClientsAreToldSurvivesTheWire(GameTestHelper h) {
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
+        for (int side : new int[] {1, -1}) {
+            var live = new TrueBluePayload(7, 12, 9001, 0, SPENT, side, new Vec3(-30000000.25, 71.3, 5.5), -170, 33.5F, -12, 47.25F, side > 0);
+            TrueBluePayload.STREAM_CODEC.encode(buf, live);
+            h.assertTrue(TrueBluePayload.STREAM_CODEC.decode(buf).equals(live), "One tick of it");
+        }
+        var over = new TrueBluePayload(7, 12, 9001, -1, SPENT, 1, Vec3.ZERO, 0, 0, 0, 0, false);
+        TrueBluePayload.STREAM_CODEC.encode(buf, over);
+        h.assertTrue(TrueBluePayload.STREAM_CODEC.decode(buf).equals(over), "The end of it");
+        for (var hands : new HandsPayload[] {HandsPayload.NONE, new HandsPayload(4, HandsPayload.THEIRS, TrueBlue.OFFERED)}) {
+            HandsPayload.STREAM_CODEC.encode(buf, hands);
+            h.assertTrue(HandsPayload.STREAM_CODEC.decode(buf).equals(hands), "Whose hand: " + hands);
+        }
+        h.assertTrue(buf.readableBytes() == 0, "Nothing is left over");
+        h.succeed();
     }
 }

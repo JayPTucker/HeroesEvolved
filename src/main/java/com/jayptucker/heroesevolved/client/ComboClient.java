@@ -207,6 +207,19 @@ public final class ComboClient {
         input.leftImpulse = 0;
         input.jumping = false;
         input.shiftKeyDown = false;
+        walkIn(me);
+    }
+
+    /** True Blue: in to this player's place beside the other, and kept there as the two of them turn. Down is left to gravity. */
+    private static void walkIn(net.minecraft.client.player.LocalPlayer me) {
+        ClientTrueBlue.Live live = ClientTrueBlue.of(me.getId());
+        if (live == null || live.age(1) >= live.spent()) return;
+        float stands = live.stands(1);
+        Vec3 middle = live.hands(1).subtract(TrueBlueGeometry.hands(Vec3.ZERO, stands));
+        Vec3 gap = TrueBlueGeometry.spot(middle, stands, live.side(me.getId())).subtract(me.position()).multiply(1, 0, 1);
+        double most = live.age(1) < TrueBlueGeometry.JOIN ? .16 : .4;
+        if (gap.length() > most) gap = gap.normalize().scale(most);
+        me.setDeltaMovement(gap.x, me.getDeltaMovement().y, gap.z);
     }
 
     /**

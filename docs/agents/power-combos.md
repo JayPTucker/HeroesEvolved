@@ -103,6 +103,33 @@ in [power-combos.md](../power-combos.md); a pair has one combo at most.
 - **The camera** (`ComboClient.frame`) frames all three bodies from one side (the player's own unless the other has
   clearly more room, `CameraClearance`), pulled back by how far apart they stand (see the pattern below).
 
+## True Blue (Aurora and Sunborn)
+
+The user, December 23, 2026: "Aurora and Sunborn cannot have interactions unless they want a very powerful destructive beam
+(Can destroy blocks)". So **the two powers have no reaction of any kind**: `sunborn/Light` once bent through an Aurora's
+Field Lens and Curtain, and that is gone (`SunbornGameTests.lightGoesStraightThroughAnAurorasLensAndCurtain`). Never add
+one back. Their combo is `combo/TrueBlue`:
+
+- **It isn't a `PowerCombos.Combo`,** because those are played on a foe. It shares the key (`ComboPayload.HANDS`, sent only
+  when no foe is under it), Shift + C, `PowerCombos.partners`, `ready`, `running` and the cooldown (`PowerCombos.rest`).
+  `PowerCombos.all()` doesn't list it: the Guide, the console and `PowerBalanceGameTests` each ask for it by name.
+- **Consent is two presses,** an `Offer` and a `take`. Nothing else starts it but the console.
+- **`TrueBlueGeometry` holds the beats, the aim, the width and the strength,** read by the server (`bore`, `burn`), the
+  bodies (`TrueBlueMotion`, `client/TrueBluePoses`) and the art (`TrueBlueArt`, drawn live from `ClientTrueBlue`, no
+  `Piece`). Chapter One's own beam scene is the story's and separate.
+- **What it may break is `TrueBlue.may`:** never `WITHER_IMMUNE`, a block entity, protected or story ground, or a stranger's
+  block (`entropy/Surfaces.theirs`); `WorldMutationPolicy.canEdit` is asked last, at the real break. A refused cell is
+  remembered for the run, so a claim mod is asked once. `BORES` caps a tick's work.
+- **A body held in place for seconds is held by its own client** (`ComboClient.walkIn`, a velocity each client tick).
+  `PowerCombos.glide` sends the gap as a velocity; a client running several ticks to a frame spends it on each of them,
+  overshoots, and is then sent back further. A combo's few ticks hide it. Three seconds of it walked the Aurora out of the
+  picture at 8 frames a second.
+- **A `Radiance.column` looks about half as wide as it is told,** since it fades to its edge. One that has to match a hole
+  is drawn at one and a half times the hole's radius. In your own view, which is inside it, it is narrowed to a shaft at
+  your side, or the Aurora couldn't see what they aim at.
+- **A console test that stops every combo sits in a batch of its own,** or it breaks the ones its neighbours are playing.
+- Photograph it: `tools/new-powers-preview.init.gradle -Ppower=together "-Pscenes=k.*"`.
+
 ## Reusable patterns
 
 - **Big bodies are answered in one place** (December 2026, the user asked for the Warden, the Wither and the Ender
