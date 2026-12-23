@@ -124,7 +124,7 @@ public final class NoonTower {
             }
         }
         /** The button on the inside of the wall: waiting, or pushed in. */
-        void button(boolean pushed) { set(TowerGeometry.BUTTON, NoonIronworkBlock.part(Direction.WEST, pushed ? NoonIronworkBlock.PRESSED : NoonIronworkBlock.BUTTON)); }
+        void button(boolean pushed) { set(TowerGeometry.BUTTON, NoonIronworkBlock.part(Direction.SOUTH, pushed ? NoonIronworkBlock.PRESSED : NoonIronworkBlock.BUTTON)); }
         /** Every needle in the room: at rest, or past the red. */
         void gauges(boolean red) {
             for (int x = TowerGeometry.GAUGE_X0; x <= TowerGeometry.GAUGE_X1; x++) for (int y = TowerGeometry.GAUGE_Y0; y <= TowerGeometry.GAUGE_Y1; y++)
@@ -239,6 +239,8 @@ public final class NoonTower {
             if (!(world.getBlockState(site.cell(14, 33, 52)).getBlock() instanceof NoonIronworkBlock)) b.whole();
             d.flag(HEADED, true);
         }
+        // (Built while its button was still beside the door.)
+        if (world.getBlockState(site.cell(14, 34, 56)).getBlock() instanceof NoonIronworkBlock) b.whole();
         boolean on = Reborn.on(server), after = Reborn.from(server, Beat.AFTER), run = on && Reborn.at(server, Beat.RUN);
         if (on && d.flag(BURNT) != after) {
             b.burnt(after);
@@ -329,7 +331,7 @@ public final class NoonTower {
         // (Until they have been told what her father's note says, the door is still hot.)
         if (site != null && Reborn.at(server, Beat.AFTER)) return new NoonLightPayload(NoonLightPayload.COOLS, site.origin(), (byte) site.turn().ordinal());
         if (site == null || !holds(server) || !Reborn.from(server, Beat.NOONDAY)) return NoonLightPayload.NONE;
-        byte stage = !Reborn.at(server, Beat.RUN) ? NoonLightPayload.SHINES : LastRun.past() ? NoonLightPayload.PAST : NoonLightPayload.RUNS;
+        byte stage = !Reborn.at(server, Beat.RUN) ? NoonLightPayload.SHINES : NoonLightPayload.RUNS;
         return new NoonLightPayload(stage, site.origin(), (byte) site.turn().ordinal());
     }
     static void tell(ServerLevel world, @Nullable Site site) {

@@ -62,8 +62,8 @@ import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
 
 /**
  * The end of Volume Two, Chapter One (docs/volume-two-chapter-one.md, "The ending", 3): the iron door at the top of Noonday's
- * tower that only shuts from the inside. They get Lily out of the glass and out of the room, she reads the dials, and without a
- * word she runs back in and hits the button. Whoever has Redshift holds the light back to get to her, and the reactor's puts it
+ * tower that only shuts from the inside. They get Lily out of the glass, and that sets it off, as she tells them: the Endborn rigged it so.
+ * They get her out of the room, she reads the dials, and without a word she runs back in, to the far end of it, and hits the button. Whoever has Redshift holds the light back to get to her, and the reactor's puts it
  * out, and all their hand shuts on is her scarf. They hammer on the door and shout to her, and Sunborn throws the whole sun at it, and
  * all that does is mark it. What she has to say, she says through the window in the shut door; and then
  * all of it goes up in there with her, and the room and the door hold it. One film for everybody, on {@link TowerGeometry}'s beats; {@link LastRun} begins it once they are all
@@ -241,7 +241,7 @@ public final class IronDoor {
 
     /** What each of them does with their hands, on the same clock as where they are. */
     private static void gestures(Scene s, int t) {
-        if (t == HANDS - 6) s.parts.forEach((part, p) -> s.pose(part, ArmPose.RB_GLASS, part == RUNS_IN || part == BOTH ? FALLS - 6 : OPENS + 4));
+        if (t == HANDS - 6) s.parts.forEach((part, p) -> { if (TowerGeometry.opens(part)) s.pose(part, ArmPose.RB_GLASS, FALLS - 6); });
         if (t == FALLS - 5) { s.pose(RUNS_IN, ArmPose.RS_CRADLE, RUNS + 2); s.pose(BOTH, ArmPose.RS_CRADLE, RUNS + 2); }
         if (t == NO_BUTTON + 8) s.pose(s.other(), ArmPose.RB_GLASS, DIALS - 8);
         // The runner throws their light out, as they would anywhere, and everything goes red. (Whoever has no such light only runs for it.)
@@ -277,7 +277,10 @@ public final class IronDoor {
         Pose pose = t < SEES + 10 ? Pose.SEALED : t < FALLS ? Pose.HAND_ON_GLASS : t < CAUGHT - 4 ? Pose.STAGGER : t < RUNS ? Pose.CARRIED : t < OUT - 4 ? Pose.RUN : t < BACK_IN ? Pose.IDLE
                 : t < SLAMS - PRESSES ? Pose.RUN : t < THROWS - 2 ? Pose.PRESS : t < SHAKES - 2 ? Pose.THROW : t < WINDOW_AT - 6 ? Pose.IDLE : Pose.AT_WINDOW;
         if (s.lily.pose() != pose) s.lily.pose(pose);
-        // It is shut before she says a word of it.
+        // What her leaving has done, as soon as she has the breath for it.
+        if (t == RIGGED) say(s, "They rigged this place to explode the second I left that pod!");
+        if (t == HURRY) say(s, "We don't have much time. We have to go!");
+        // And the rest of it, once the door is shut.
         if (t == SORRY) say(s, "I'm so sorry...");
         if (t == SAYS_1) say(s, "That won't stop at this room. That's everything you can see from here.");
         if (t == SAYS_2) say(s, "It told me what's coming, the tall one. It said nobody could stop it. And it only ever sounded frightened when it said your names.");
@@ -299,10 +302,12 @@ public final class IronDoor {
     /** The room, the door, the noise, and what is left of it. */
     private static void things(Scene s, int t) {
         // (Behind the iron it is a long way off, and what she says is not.)
-        if (t < WHITE && t % 62 == 4 && (t < SLOW - 30 || t > SHUT)) s.sound(HEART, ModSounds.NUCLEAR_SIREN.get(), t > SHUT && t < DRAGGED ? .3F : .55F, .8F);
+        // (Nothing in there is wrong until her glass is open.)
+        if (t > OPENS && t < WHITE && (t - OPENS) % 62 == 5 && (t < SLOW - 30 || t > SHUT)) s.sound(HEART, ModSounds.NUCLEAR_SIREN.get(), t > SHUT && t < DRAGGED ? .3F : .55F, .8F);
         // (In the red it is the same siren, twice as slow.)
         if (t == SLOW + 5) s.sound(HEART, ModSounds.NUCLEAR_SIREN.get(), .6F, .5F);
-        if (t == GAUGES + 6) { s.brush.gauges(true); s.sound(new Vec3(20, 35, 59), SoundEvents.COPPER_BULB_BREAK, 1.4F, .6F); }
+        if (t == OPENS + 4) { s.sound(HEART, ModSounds.NUCLEAR_CHARGE.get(), 1, .7F); shake(s, .5F, 40); }
+        if (t == NEEDLES) { s.brush.gauges(true); s.sound(new Vec3(20, 35, 59), SoundEvents.COPPER_BULB_BREAK, 1.4F, .6F); shake(s, .4F, 24); }
         if (t >= HANDS && t < CLEARS && t % 9 == 0) s.sound(new Vec3(18, 34, 54.5), SoundEvents.GLASS_HIT, .9F, .7F + .5F * (t - HANDS) / (CLEARS - HANDS));
         if (t == CLEARS) { s.brush.pod(true, false, Condition.SOUND); s.sound(new Vec3(18, 34, 54.5), SoundEvents.POWDER_SNOW_BREAK, 1.4F, .7F); }
         if (t == OPENS) {
@@ -318,6 +323,8 @@ public final class IronDoor {
             s.sound(PUSH, SoundEvents.IRON_TRAPDOOR_CLOSE, 1.8F, .7F);
             s.sound(PUSH, SoundEvents.STONE_BUTTON_CLICK_ON, 2, .5F);
         }
+        // The bolts that hold it open let go, and then it goes.
+        if (t == MOVES - 5) s.sound(new Vec3(14.5, 34, 51), SoundEvents.IRON_TRAPDOOR_OPEN, 2, .5F);
         if (t == MOVES) {
             s.brush.leaf(NoonTower.Leaf.NONE);
             s.sound(new Vec3(14.5, 34, 53), SoundEvents.PISTON_EXTEND, 2, .55F);

@@ -2,7 +2,10 @@ package com.jayptucker.heroesevolved.render;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.newworld.LandfallClient;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
@@ -69,11 +72,13 @@ public final class FreefallPoseRenderer {
     public static @Nullable Stance stance(Player player, float partial) {
         LandfallClient.Faller fall = LandfallClient.faller(player.getId());
         if (fall == null || player.onGround() || !player.isAlive()) return null;
-        float age = fall.age(partial);
-        double height = height(player, fall, partial);
-        // How far out of the tumble (0 tumbling, 1 settled) and into the brace (0 falling, 1 braced).
+        return shape(fall.age(partial), smooth(0, 1, (float) ((BRACE_FROM - height(player, fall, partial)) / (BRACE_FROM - BRACED))));
+    }
+
+    /** The body {@code age} ticks out of the hole, {@code brace} (0 falling, 1 braced) of the way into bracing: anybody's (client/effects/setpiece/SkyRiftArt has one who is no player). */
+    public static Stance shape(float age, float brace) {
+        // How far out of the tumble (0 tumbling, 1 settled).
         float settled = smooth(TUMBLE * .55F, TUMBLE, age);
-        float brace = smooth(0, 1, (float) ((BRACE_FROM - height) / (BRACE_FROM - BRACED)));
 
         // The tumble: head over heels, out of the flip a tenth past flat, back to flat.
         float flip = ease(Mth.clamp(age / TUMBLE, 0, 1));
@@ -116,6 +121,31 @@ public final class FreefallPoseRenderer {
         return new Stance(pitch, roll, rax, brace * bRAY, raz, lax, brace * bLAY, laz, rlx, rlz, llx, llz, head);
     }
 
+    /** The limbs and the head of it, on whatever model has them. */
+    public static void limbs(PlayerModel<?> model, Stance s) {
+        set(model.rightArm, s.rightArmX(), s.rightArmY(), s.rightArmZ());
+        set(model.leftArm, s.leftArmX(), s.leftArmY(), s.leftArmZ());
+        set(model.rightLeg, s.rightLegX(), 0, s.rightLegZ());
+        set(model.leftLeg, s.leftLegX(), 0, s.leftLegZ());
+        set(model.head, s.headX(), 0, 0);
+        model.hat.copyFrom(model.head);
+        model.rightSleeve.copyFrom(model.rightArm);
+        model.leftSleeve.copyFrom(model.leftArm);
+        model.rightPants.copyFrom(model.rightLeg);
+        model.leftPants.copyFrom(model.leftLeg);
+    }
+    private static void set(ModelPart part, float x, float y, float z) { part.xRot = x; part.yRot = y; part.zRot = z; }
+
+    /** The whole body of it, about its middle, in the frame of a body facing {@code yaw}: forward is the way it faces, and the turns are undone before vanilla's own yaw. */
+    public static void turn(PoseStack pose, Stance s, float yaw) {
+        pose.translate(0, MIDDLE, 0);
+        pose.mulPose(Axis.YP.rotationDegrees(-yaw));
+        pose.mulPose(Axis.ZP.rotationDegrees(s.roll()));
+        pose.mulPose(Axis.XP.rotationDegrees(s.pitch()));
+        pose.mulPose(Axis.YP.rotationDegrees(yaw));
+        pose.translate(0, -MIDDLE, 0);
+    }
+
     private static float smooth(float from, float to, float v) {
         float k = Mth.clamp((v - from) / (to - from), 0, 1);
         return k * k * (3 - 2 * k);
@@ -134,13 +164,7 @@ public final class FreefallPoseRenderer {
         float yaw = Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot);
         var pose = event.getPoseStack();
         PoseBracket.open(pose, player, PoseBracket.Kind.PLAYER);
-        // Turned in the body's own frame: forward is the way it faces, and the turns are undone before vanilla's yaw.
-        pose.translate(0, MIDDLE, 0);
-        pose.mulPose(Axis.YP.rotationDegrees(-yaw));
-        pose.mulPose(Axis.ZP.rotationDegrees(s.roll()));
-        pose.mulPose(Axis.XP.rotationDegrees(s.pitch()));
-        pose.mulPose(Axis.YP.rotationDegrees(yaw));
-        pose.translate(0, -MIDDLE, 0);
+        turn(pose, s, yaw);
     }
 
     @SubscribeEvent public static void post(RenderPlayerEvent.Post event) {
