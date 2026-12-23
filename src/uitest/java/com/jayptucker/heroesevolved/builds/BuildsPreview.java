@@ -224,7 +224,7 @@ public final class BuildsPreview {
         if (view >= views.length) {
             int c = s - views.length * 14;
             if (c == 0) {
-                PreviewQuiet.check("BUILDS_CHESTS", fall.stores.size() >= 9 && fall.wreck.inside.ash() == Math.round(fall.wreck.inside.stacks() * .8), fall.stores.size() + " chests and the like came down: " + fall.wreck.inside);
+                PreviewQuiet.check("BUILDS_CHESTS", fall.stores.size() >= 9 && fall.wreck.inside.ash() == (int) (fall.wreck.inside.stacks() * Stores.share()), fall.stores.size() + " chests and the like came down: " + fall.wreck.inside);
                 chest = fall.stores.stream().filter(q -> mc.level.getBlockState(q).is(Blocks.CHEST) && mc.level.getBlockState(q.above()).isAir()).min(java.util.Comparator.comparingDouble(q -> q.distToCenterSqr(land))).orElse(null);
                 if (chest == null) { PreviewQuiet.report("BUILDS FAIL no chest stands open to the air"); end(); return; }
                 Vec3 front = Vec3.atLowerCornerOf(mc.level.getBlockState(chest).getValue(net.minecraft.world.level.block.ChestBlock.FACING).getNormal());

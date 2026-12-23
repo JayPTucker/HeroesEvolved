@@ -162,8 +162,18 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
 - **Sylar catches the swept bullet before TaCZ's damage callback.** `story/sylar/SylarProjectiles` checks the full
   next-tick segment, ordinary projectile impacts and `TaczLink`'s guarded damage hook, because a fast TaCZ round can
   cross his catch volume in one tick. Hold the actual projectile for 12 ticks with `TemporalProjectilePayload`, then
-  return it with Sylar as owner. Dampening, staggering, transitions or death release it on its original course;
-  test the whole swept segment against cover before catching.
+  return it with Sylar as owner. A field, a power that silences him, staggering or death release it on its original
+  course; test the whole swept segment against cover before catching.
+- **No bullet reaches Sylar in any fight, a Nullifier's included** (the user, December 23, 2026). The sweep alone let some by:
+  `AABB.clip` finds nothing for a round fired from inside the box, 32 is the most he holds, and TaCZ tests a moving
+  target's box five steps behind where it is (`HitboxHelper.getFixedBoundingBox`). So `TaczLink` also asks
+  `SylarProjectiles.stops` when a round is about to land, whatever the geometry said. TaCZ throws a round away after a
+  hit even when `EntityHurtByGunEvent.Pre` is cancelled, so there it is knocked aside, never held; and its `Post` fires on
+  a body that took no damage, so being invulnerable never kept a dampener round out: only cancelling `Pre` does.
+- **"Dampened, but not by a gun" is `Dampening.dampenedPastRounds`.** Ask it for a power no round may switch off. If the
+  catch asked `dampened`, one round landing in an opening would let in every round after it.
+- **A game test that fires real bullets at a body it has just moved** calls `setOldPosAndRot()` on it first, or TaCZ looks for it
+  five teleports away and the round flies through (`InheritanceGameTests.bullet`).
 
 ## Reusable patterns from machine power: Helixite and Corona Cells (Trello #248/#249/#250, December 2026)
 

@@ -19,7 +19,23 @@ once he has been beaten at the End.
 brass: parts float apart and slide together, and the move lands as the last part seats. What you see is exactly when and
 where it lands.
 
-Sylar catches incoming TaCZ rounds in a telekinetic grip just before they reach him. The bullets hang for a little over half a second, then fly back at their shooter. Solid cover blocks the catch; staggering or suppressing him breaks his control and lets a held round continue on its original course.
+**No gun gets past his hand.** In every fight of his (the duel, his Collection, the frozen city, the End) Sylar stops
+bullets, a Nullifier's and a Longshot's dampener rounds too, from any distance and however many come at once. Outside the
+End he takes each one in a telekinetic grip just before it reaches him: it hangs for a little over half a second, then
+flies back at whoever fired it (past 32 at once he knocks the rest out of the air). In the End he claws them aside, or
+catches a handful and sends them all back ([the-living-seal.md](the-living-seal.md)). The first time he stops one of
+yours in a fight you are told: *He stops every bullet. Use your power, or a blade.*
+
+| When a bullet does reach him | |
+| --- | --- |
+| The duel, the frozen city | Never by an opening: not even with his guard broken |
+| The Collection | While he reels, or lies beaten before Claire's gift draws him back up |
+| The End | While he reels, is on his knees with his guard broken, is falling out of the air, or is laughing over a suit he drained |
+| Any of them | Inside an Ability Dampener's **field** or the quiet round the Haitian's necklace, or while a **power** has silenced him (Power Absorption, Power Amplification's Burnout) |
+
+A dampener round that lands in one of those openings still switches his gifts off for its 8 seconds, but never this: he
+stops the next one, so rounds can't be chained. Losing his grip (a stagger, a field) lets go of the rounds he is holding,
+and they carry on the way they were going. Powers, blades, arrows, thrown things and explosions all still hurt him.
 
 ## How you meet him: the prisoner and the list
 
@@ -416,8 +432,9 @@ its echo is out (and the echo goes too).
   half again from every hit.
 - **Room: break the case.** The case he draws from backfires into him (above). Breaking the case that holds your power
   gives it back.
-- **Power: switch him off.** An Ability Dampener round or field leaves him only his hands: no case moves until it wears
-  off.
+- **Power: switch him off.** An Ability Dampener's field leaves him only his hands: no case moves while he stands in it.
+  A dampener round does the same for 8 seconds, but he stops every one except while he reels: make the opening
+  first, then shoot.
 - **Power combos hit him hard, not past his rules.** Two fighters whose powers fit can play a combo on him (see
   [power-combos.md](power-combos.md)). He is not held still for it: he keeps fighting, and the combo's blow goes
   through his caps like any other heavy hit. There are no finishing windows at his thresholds any more.
@@ -677,7 +694,7 @@ the attempt.
 | Bring him down off a roof | reach him (flight, jets, speed, Skywalk) or aim a power that brings fliers down | he falls and crashes |
 | The hanging wreckage | lure him under it and bring it down: hit him under it with a power that can (a gilt glint shows on the slab if yours can), or aim at the slab | it shatters on him: a crash |
 | Throw him into a wall | knock him hard into one | a crash |
-| An Ability Dampener round | switches his gifts off for 5 s | only the sword and his telekinesis |
+| An Ability Dampener's field | get him inside it (its rounds he stops, like every bullet) | only the sword and his telekinesis while he is in it, and bullets reach him |
 | Read Mind (Telepathy) | read him | the move he means next |
 
 **A crash** puts him down for 2.75 s and takes a tenth of his health, past the caps. **Every stagger and crash gives the
@@ -731,6 +748,9 @@ Hour, the light, Claire's case, his death and the drop, into `build/sylar-previe
 caps, the phases moving up the city and one hit left sending everyone to Peter, a friend kneeling and being lifted by a
 held hand or Trade Places, everyone down, someone thrown through a building that is whole again after, and every opening (a stagger, the wreckage, the shell, the line) refunding
 the holder, and the Reach wrenching the grip. `tools/way-back-preview.init.gradle` photographs it.
+
+`py -3 tools/test.py SylarBulletGameTests` fires a real Nullifier, Longshot and rifles at him in the duel, from point
+blank too, and puts more rounds in the air than he can hold there, and their rounds in his Collection and the frozen city.
 
 `./gradlew runGameTestServer --init-script tools/sylar-gametest.init.gradle` runs `SylarCollectionGameTests`: the hall's
 markers against its geometry; the ticket taking its holder and friends in and everyone home; a killing blow in the

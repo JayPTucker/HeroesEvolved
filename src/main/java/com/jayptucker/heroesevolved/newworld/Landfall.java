@@ -372,6 +372,8 @@ public final class Landfall {
         if (since == NewWorldGeometry.SAID_STRUCK) say(p, f.quiet ? "newworld.heroesevolved.struck.quiet" : "newworld.heroesevolved.struck");
         if (since == NewWorldGeometry.SAID_BURNT && f.burning != null && (f.burning.armor || f.burning.stacks > 0))
             say(p, "newworld.heroesevolved.burnt" + (!f.burning.armor ? ".pack" : (f.burning.worn ? ".some" : "") + (f.burning.stacks == 0 ? ".armor" : "")));
+        // (Hands full of ash are the radio's too.)
+        if (since == NewWorldGeometry.SAID_BURNT && f.burning != null && f.burning.radio && f.burning.stacks == 0) say(p, "newworld.heroesevolved.burnt.radio");
         if (since == NewWorldGeometry.SAID_LOST) say(p, f.lost ? "newworld.heroesevolved.lost" : "newworld.heroesevolved.nothing");
         Component town = since == NewWorldGeometry.SAID_WHERE || since == NewWorldGeometry.SAID_TOWN
                 ? com.jayptucker.heroesevolved.town.TownAhead.remembered(p, f.world, p.position()) : null;

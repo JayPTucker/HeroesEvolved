@@ -20,7 +20,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | The landing picked and its land made while the films play | `newworld/LandingAhead` |
 | The fall, the strike, the lines, the pieces of the End | `newworld/Landfall`; client `client/newworld/LandfallClient` (camera, held still, letterbox), art `client/effects/setpiece/LandfallArt` |
 | The volume's title after the strike (VOLUME TWO on the ground, over you in the crater, CHAPTER ONE before the flaring sun) | `newworld/VolumeGeometry` (every time and place, shared), `client/newworld/VolumeTitle` (camera, lettering, the film's own sky), the pictures `tools/generate-volume-title.py`; a showing's crater `meteor/ShownCrater` |
-| What the fall burns (half their armor piece by piece, the rest worn down, then the share of their stacks) | `newworld/Burning` (heights in `NewWorldGeometry.BURN_AT`), art `client/effects/setpiece/BurnArt` (`Piece.LANDFALL_BURN`); kept in `NewWorldData.Crossed.burnt` for `NewWorldAdmin.undo`; config `newWorldBurnsArmor`, `newWorldArmorPercent`, `newWorldArmorLeft`, `newWorldAshPercent` |
+| What the fall burns (half their armor piece by piece, the rest worn down, any radio, and a share of their stacks where the server sets one) | `newworld/Burning` (heights in `NewWorldGeometry.BURN_AT`), art `client/effects/setpiece/BurnArt` (`Piece.LANDFALL_BURN`); kept in `NewWorldData.Crossed.burnt` for `NewWorldAdmin.undo`; config `newWorldBurnsArmor`, `newWorldArmorPercent`, `newWorldArmorLeft`, `newWorldAshPercent` (0), and for a fallen build's chests `newWorldChestAshPercent` (50) |
 | Peter and Claire going in (before the players; nothing brings them out yet) | `endgame/Reckoning`, saved as `PeterData.crossed` and `ClaireData.crossed`; `PeterHome.comeBack` and `ClaireHome.comeBack` undo it |
 | The hole letting go | `endgame/hole/BlackHole.ready/cross/crossReady`, `client/hole/HeldClient`, `network/CrossReadyPayload` |
 | Pieces of the End | `Meteors.endChunk` (a `Meteor.Kind.END`, which falls straight and only speeds up: `MeteorGeometry.position`'s `end`), `Impact.Seat.END` and `Impact.endHeap`; drawn by `MeteorArt` in the End's tint (`Piece.END_CHUNK_IMPACT`) |
@@ -421,6 +421,14 @@ Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `
   "leave a shore alone" rule took lava for water. `NewWorldGen.clearOfTowns` refuses any `LakeFeature` that could reach a
   town, the barn, its field or the way there (`TownStructure.lakeReaches`, asked from `NewWorldFeaturesMixin`), and
   `TownGround.column` fills in lava it still finds (another mod's). `TownAudit` flags any within nine blocks.
+- **A share that must be kept is measured on what stands, not on the plan.** "A third comes" (`builds/Wreck`) was a third of what
+  *could* come, capped at 11,000 blocks: real falls left 33% of a house, 23% of a keep and 16% of a house with a leaf roof. Now that at
+  least half must survive (the user, December 23, 2026), `Wreck.coming` counts against every block built, no cap cuts the big
+  piece, and `BuildGameTests.atLeastHalfOfEveryBuildStandsAfterTheFall` drops five builds for real and counts them where they lie. The
+  big piece is grown outward from its heart; taking the nearest N blocks and keeping the joined ones lost whole houses out of a
+  box with several.
+- **A config default that changes needs a new key.** `ashPercent` became `packAshPercent` and `chestAshPercent`: every config
+  file already written says 80 and would have kept it.
 - **Nothing crashes on it:** `FirstTown.near` keeps old builds (`BuildFalls`) off the town, the barn and the way between.
 - **A lighthouse is seen past the edge of the drawn world** by drawing it nearer and as much smaller
   (`LampArt`, as `NoonArt` does), and wider the farther off it is, or it would be thinner than a dot. The street lamps are
@@ -483,7 +491,8 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   with it (`HeroesMixinPlugin.NEEDS`), do the same there. It lays a second ten hearts over the first, so past ten the
   steel is drawn without the dead heart round it (`steel_shard_*`). Check both: `steel-hearts-preview`.
 - **What a story scene takes from someone's pack** (the user, December 21, 2026: "their armor will burn off, all 80% of
-  inventory will be ash instead of items including baubles"). `Burning` is the class to copy. It takes whole stacks, a
+  inventory will be ash instead of items including baubles"; since December 23, 2026 only the armor and any radio burn, and the
+  share is a server's choice, 0 by default). `Burning` is the class to copy. It takes whole stacks, a
   share of them picked at random over the pack, the off hand and the baubles (`WornGear.take` / `give`) together, so the
   share is exact and no slot is safer than another. What may be taken is one question, `Inrush.tearable` (the story's
   one-of-a-kind things and vanishing gear say no). Every stack taken is written to the crossing's saved record **with
