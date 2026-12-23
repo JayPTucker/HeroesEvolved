@@ -51,7 +51,8 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
   plate), shared with `ShapeTrickArt`. New moves reuse pieces where they can: Hybrid is `SHIFT_TOUCH` on yourself,
   Chimera `SHIFT_STUDY`, Apex Form's growth a `SHIFT_DECOY_BURST`.
 
-- **A power still being built.** Put it in `ModAbilities.IN_DEVELOPMENT` (empty now). `ModAbilities.rollable` keeps it
+- **A power still being built.** Put it in `ModAbilities.IN_DEVELOPMENT` (empty now; the new world's powers are kept out
+  of these picks by their own rule, [new-powers.md](../new-powers.md)). `ModAbilities.rollable` keeps it
   out of every random pick (the Eclipse, the Formula, gifted villagers, retired-power swaps) while admins can still give
   it, and `ClassAbilityGameTests` and `SkillTreeGameTests` don't expect a tree or classes from it yet. It still needs a
   `power_balance.json` entry for every action, an intro `Spec` in `PowerIntroService`, a `MimicColors` colour and a

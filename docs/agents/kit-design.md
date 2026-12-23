@@ -37,7 +37,7 @@ and its Overcharge, captives, the compass tree) is already built.
 | A fighting style, if physical | `FightingStyles.STYLES`, `FightingStyleClient.STYLED` | [fighting-styles.md](fighting-styles.md) |
 | How it moves, and a gesture for each action | the [animation skill](../../.claude/skills/minecraft-animation/SKILL.md), starting with a row in its `power-movement.md` | leave every action that poses itself out of `effects/ArmPoseActions` |
 | Its own art class and palette | `client/effects/setpiece/<Power>Art` | "Drawing it" below |
-| Leaving development | remove from `IN_DEVELOPMENT`; add to `SkillTreeGameTests.POWERS` and `verify-skill-content.py`'s expected set | [powers/shapeshifting.md](powers/shapeshifting.md), "Leaving the in-development list" |
+| Leaving development | remove from `IN_DEVELOPMENT` (one of the new world's: add to `NewPowers.DRAWN`, [new-powers.md](new-powers.md)); add to `SkillTreeGameTests.POWERS` and `verify-skill-content.py`'s expected set | [powers/shapeshifting.md](powers/shapeshifting.md), "Leaving the in-development list" |
 | Docs and photographs | `docs/<power>.md` (what the player sees), `docs/agents/powers/<power>.md`, a row in AGENTS.md, a preview script | [previews.md](previews.md) |
 
 ## Moves and keys

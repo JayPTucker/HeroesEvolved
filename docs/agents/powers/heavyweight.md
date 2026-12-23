@@ -134,4 +134,3 @@ buckles; a dent raises a rim of real-looking ground and digs nothing; every line
   Overgrowth and Entropy are built: [new-powers.md](../new-powers.md), "Where the reactions between the five live". In
   `Throws` are three more: Aurora (magnetized iron homes in), Sunborn (a throw through a Sunspot lands white-hot) and
   Worldwalking (out of a seam twice as hard).
-- The awakening is written (`HeavyweightService.awaken`) but nothing in play starts it until the crossing does.

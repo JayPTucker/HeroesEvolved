@@ -8,6 +8,8 @@ Sylar has been stealing its light for years and keeping it in the End Dragon's s
 time, that light bursts inside the black hole he opens, and a sun beyond it flares: [solar-flare.md](solar-flare.md).
 This world never gets the flare.
 
+This page is the old world's. [The new world](the-new-world.md#the-eclipse-here) has a sun and an Eclipse of its own.
+
 ## Calendar and moon
 
 **The first Eclipse follows the first night after the story.** The first time anyone climbs out of the
@@ -94,7 +96,8 @@ After that, every power is random. At the start of totality every online player 
 gets one roll (`dormantAbilityChance`, default 40%) for a random unclaimed power, and the first
 power's owner never rolls again because they already have one. A player who joins during totality
 rolls on login. Each Eclipse allows one roll per player, even across reconnects. Each power still
-has exactly one owner. The chosen are told only that "something in your blood answers the dark."
+has exactly one owner. None of 2.0's new powers can come from this Eclipse, and the new world's gives only those
+([the-new-world.md](the-new-world.md#a-new-power)). The chosen are told only that "something in your blood answers the dark."
 Their advancement gives nothing away either: **Feels different…** ("Your body tingles from the
 inside… Strange."), a plain hidden advancement with a glowstone-dust icon that only they see. It is
 never announced in chat, so nobody else learns who was chosen, and nothing in it names the power.
@@ -181,6 +184,7 @@ His village calls for help on 101.10 FM. See [The emergency band](emergency-band
 /heroesevolved eclipse meltdown [seconds]   # the nearest grown villager starts to glow
 /heroesevolved eclipse blackout             # a blackout wave comes for you now, totality or not
 /heroesevolved eclipse blackout stop        # call this totality's blackout off; the dark's things go
+/heroesevolved newworld eclipse start|totality|stop|tomorrow|status   # the new world's own
 ```
 
 The [admin menu](admin-menu.md)'s World & Events tab has Start, Totality and Stop buttons; Start begins a full Eclipse.

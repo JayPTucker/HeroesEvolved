@@ -53,6 +53,10 @@ talks), the narration when a field tech sets a pylon (hit him; break it by hand,
 line when your file opens (quiet days close it), a renegade's falter (a full swing at the crimson line takes its head),
 the Journal's Objectives and pages, item tooltips and JEI's information pages (Eclipsed Helixite has one).
 
+**In the new world** the Journal says it for whoever has no power there: what they are waiting for, and when that world's sun
+next goes dark ([the-new-world.md](the-new-world.md#a-new-power)). Someone with a power asleep in them is told nothing:
+finding out is the point. A Formula used there on someone with nothing to wake says why, and keeps its dose.
+
 ## The Gifts
 
 The book's second part has a chapter for each of the twenty-one powers, in Chandra's own voice: how the gift first

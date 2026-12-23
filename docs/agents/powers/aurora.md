@@ -86,5 +86,4 @@ aside).
 - The reactions with Mirage and Duplication, which aren't built. Shade's is in [shade.md](shade.md): an Aurora's own glow throws everybody's shadow away from her by night.
 - `intro/Danger`, `MeteorStrikes` and `NuclearShields` treat Aurora like any power with no answer of its
   own.
-- The awakening is written (`AURORA_WAKE`, begun and cut short by `AuroraService.waking`) but nothing in play starts it
-  until the crossing does.
+- **Its waking** is `AuroraWakes` (the drawing is `AURORA_WAKE`, begun and cut short by `AuroraService.waking`): [new-powers.md](../new-powers.md), "How they wake".

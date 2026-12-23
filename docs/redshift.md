@@ -1,9 +1,18 @@
 # Redshift
 
 The fourth of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5), after [Aurora](aurora.md),
-[Sunborn](sunborn.md) and [Worldwalking](worldwalking.md). Built December 22, 2026. The crossing's awakening doesn't exist
-yet, so for now only an admin can give it. The user asked for its colours to stay clear of red, white and blue, and for a
-slowed time of its own: that is Slow Light.
+[Sunborn](sunborn.md) and [Worldwalking](worldwalking.md). Built December 22, 2026. It wakes in its owner in [the new
+world](the-new-world.md#a-new-power): how is under [How it wakes](#how-it-wakes). The user asked for its colours to
+stay clear of red, white and blue, and for a slowed time of its own: that is Slow Light.
+
+## How it wakes
+
+The first time its owner is about to lose a fight or be caught in a blast (never for a friend); or by itself, at the first
+dawn after a whole night.
+
+A blow they can't get away from. They flinch, and they are forty blocks off, looking back at themselves still standing
+there as the blow goes through. Then their light sets off after them, by way of whoever swung: it takes down anything weak
+in its path, and hits the rest for 6. In a closed room they go as far as there is to go.
 
 ## The idea: your light runs late
 
@@ -338,8 +347,7 @@ These wait for the crossing and the story of 2.0.
 
 - **Who gets it:** it's one of the sets handed out at random, but never to someone who had Superspeed. The plan says
   nobody gets something close to what they had.
-- **Awakening:** a blow is coming that they can't get away from. They flinch. They're forty blocks off, looking back at
-  themselves, still standing there, as the blow goes through. Then their light catches up.
+- **Awakening:** built ([How it wakes](#how-it-wakes)).
 - **What the scientist says:** he explains why a cart's bell drops in pitch as it goes by, and that light does the same
   (right), and that a clock seen in red light runs slow (right). He thinks you could outrun the flare (wrong: it is light).
 - **At the turning** (suggested): Redshift's open roads carry Aurora, Sunborn and the townspeople between the stations of

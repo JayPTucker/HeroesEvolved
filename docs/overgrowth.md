@@ -1,9 +1,18 @@
 # Overgrowth
 
 The fourth of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5), after [Aurora](aurora.md),
-[Sunborn](sunborn.md) and [Worldwalking](worldwalking.md). Built December 22, 2026. The crossing's awakening doesn't exist
-yet, so for now only an admin can give it. What was chosen for the user, and can still change, is under "Waiting for the
-user".
+[Sunborn](sunborn.md) and [Worldwalking](worldwalking.md). Built December 22, 2026. It wakes in its owner in [the new
+world](the-new-world.md#a-new-power): how is under [How it wakes](#how-it-wakes). What was chosen for the user, and
+can still change, is under "Waiting for the user".
+
+## How it wakes
+
+The first time its owner, or a friend or pet of theirs within 16 blocks, is about to lose a fight or be caught in a blast,
+with **solid ground** under them (not in water); or by itself, at the first dawn after a whole night.
+
+They are down in the ash with something standing over them. Between the fingers of one hand a single shoot comes up, and
+curls round one of them. Then all of it goes green at once: everything after them is thrown back, and roots have hold of it
+for five seconds.
 
 ## The idea: it goes on growing
 
@@ -325,8 +334,7 @@ These wait for the crossing and the story of 2.0.
 
 - **Who gets it:** it's one of the sets handed out at random, but not to someone who had Geokinesis or Regeneration. The
   plan says nobody gets something close to what they had.
-- **Awakening:** they're down, in the ash of a crater, with something standing over them. Between the fingers of one hand
-  a single shoot has come up. It curls round a finger. Then the whole crater goes green at once.
+- **Awakening:** built ([How it wakes](#how-it-wakes)).
 - **What the scientist says:** he explains that nearly all of a tree is made out of air and light (right, and he loves
   saying it). He thinks you feed the plants yourself, so you ought to eat more (half right: bark), and that they need the
   sun to grow at all (wrong: they only like it).

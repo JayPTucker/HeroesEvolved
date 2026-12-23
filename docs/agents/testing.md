@@ -82,6 +82,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Perception and projectiles, with real TaCZ entity ticks | `PerceptionProjectileGameTests` |
 | Long range, obstruction and projectile lifetimes | `ProjectileRangeGameTests` |
 | Radiation, the first awakening, crater recovery | `radiation` |
+| How the new world's powers wake: who gets which, the dawn, its Eclipse, each scene | `SleepersGameTests NewWorldEclipseGameTests NewAwakeningGameTests` |
 | Telepathy | `telepathy` |
 | Voice and shared-time rules, time flow, the veil | `TemporalSharingGameTests FrozenProjectileGameTests TimeFlowGameTests TimeVeilGameTests` |
 | Vibe and the grid | `vibe grid` |

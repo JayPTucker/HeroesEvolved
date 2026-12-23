@@ -1,8 +1,18 @@
 # Heavyweight
 
 The fourth of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5), after [Aurora](aurora.md),
-[Sunborn](sunborn.md) and [Worldwalking](worldwalking.md). Built December 22, 2026. The crossing's awakening doesn't exist
-yet, so for now only an admin can give it.
+[Sunborn](sunborn.md) and [Worldwalking](worldwalking.md). Built December 22, 2026. It wakes in its owner in [the new
+world](the-new-world.md#a-new-power): how is under [How it wakes](#how-it-wakes).
+
+## How it wakes
+
+The first time its owner, or a friend or pet of theirs within 10 blocks, is about to lose a fight or be caught in a blast;
+or by itself, at the first dawn after a whole night.
+
+Something far too big is coming down on them: a piece of the End out of the open sky, a slab of whatever roof is over
+them (the roof itself stays whole), or, when what is attacking them is itself far too big, the attacker. They put their
+hands up, because that's what people do, and it stops. They look up, and they're holding it. Then they turn round and throw
+it at whoever was after them. For a friend, they get in under it with them.
 
 ## The idea: what you lift, you weigh
 
@@ -345,10 +355,9 @@ The five newest powers' are described in full in
 
 These wait for the crossing and the story of 2.0.
 
-- **Who gets it:** it's one of the sets handed out at random, but not to someone who had Geokinesis. The plan says nobody
+- **Who gets it:** it's one of the sets handed out at random, but never to someone who had Geokinesis (built so): nobody
   gets something close to what they had.
-- **Awakening:** something far too big is coming down, on them or on somebody next to them. They put their hands up,
-  because that's what people do. It stops. They look up, and they're holding it.
+- **Awakening:** built ([How it wakes](#how-it-wakes)).
 - **What the scientist says:** he puts you on a scale, and it's fine until he hands you a cup of tea. He works out that you
   don't get stronger, you get heavier (right). He thinks your bones must have changed (wrong), and spends a week trying
   to weigh them.

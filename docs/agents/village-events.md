@@ -62,6 +62,10 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
   `DEPARTURE` it rolls a config chance and schedules the awakening for a random moment later. If no village is near
   a player, it retries every ten seconds, up to twelve times. Give every rare event an admin command too
   (`/heroesevolved eclipse meltdown [seconds]`).
+- **There are two suns** (`data/EclipseSky`: `OLD`, `NEW`), each with its own saved timeline, calendar and moon. The new
+  world's gives new powers and silences them there, and nothing else: the blackout, the meltdowns, the Company and the
+  raids ask the old one. A call that names no sky means the old world's. `EclipseSky.over(level)` is the sun you can see
+  from there (none in a Nether or End); `EclipseSky.of(level)` the calendar a level goes by.
 - **The calendar has an anchor; ask it, never do the arithmetic.** The first walk out of the bunker
   (`BunkerService.music`, beside "What happened...?") calls `EclipseService.storyEnded`, which anchors the world's
   first Eclipse on the noon after that player's first night (`EclipseSavedData.anchorDay`, once, and only while

@@ -1,9 +1,19 @@
 # Entropy
 
 One of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5), built December 22, 2026 on the kit
-[Aurora](aurora.md), [Sunborn](sunborn.md) and [Worldwalking](worldwalking.md) share. The crossing's awakening doesn't
-exist yet, so for now only an admin can give it. The names, numbers and lines are first choices, waiting for the user
-("Still to decide").
+[Aurora](aurora.md), [Sunborn](sunborn.md) and [Worldwalking](worldwalking.md) share. It wakes in its owner in [the
+new world](the-new-world.md#a-new-power): how is under [How it wakes](#how-it-wakes). The names, numbers and lines are
+first choices, waiting for the user ("Still to decide").
+
+## How it wakes
+
+The first time its owner is about to lose a fight or be caught in a blast (never for a friend); or by itself, at the first
+dawn after a whole night.
+
+Someone swings at them with nothing between but two raised hands. When they look, the blade is brown and full of holes, and
+still going, down the handle; whoever has hold of it lets go, backs away, and runs. Nobody dies of it. The first thing they
+do is try to wipe it off their hands. An arrow gets there as dust, and a creeper or lit TNT only coughs. With nobody there,
+it is the ground under their feet that goes, in a ring, and comes back.
 
 ## The idea: everything you touch gets old
 
@@ -342,9 +352,7 @@ Waiting for the other half to be built:
 These wait for the crossing and the story of 2.0.
 
 - **Who gets it:** it's one of the sets handed out at random.
-- **Awakening:** someone swings at them with nothing between but two raised hands. They shut their eyes. When they look,
-  the blade is brown and full of holes, and it's still going, down the handle, and the other person is backing away. No
-  blood and nobody dies of it. The first thing they do is try to wipe it off their hands.
+- **Awakening:** built ([How it wakes](#how-it-wakes)).
 - **What the scientist says:** rust never stops, it only waits (right). You make time go faster (wrong: a clock in your
   hand keeps perfect time until it falls to bits). Gold is safe for ever (wrong, from Level 30).
 - **At the turning** (suggested): the array has stood for years and its bearings are rusted solid. No one else can turn

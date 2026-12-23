@@ -300,7 +300,7 @@ placed town), `TownLawGameTests`, `McaCompatGameTests`. Photographs: `town-previ
   `TownTalk.meant`.
 - **A menu opened by a reply opens in `onEnd`,** once the box has shut, or the close packet shuts the menu.
 - **What someone says is a pick from their UUID and the day** (`Chat.pick`), never `level.random`: asking twice in a
-  day gives the same answer. Nobody there may know of Sylar, the explosion, the Company or the Eclipse.
+  day gives the same answer. Nobody there may know of Sylar, the explosion, the Company or what an Eclipse gives.
 - **A keeper is a tag, not saved data** (`Shops.TAG` + trade): MCA's swap copies tags, name, job and trades to a new
   body, and loses the UUID and persistent data. Their goods are the villager's own offers, so any way of trading shows
   them; the client's `MerchantMenu` also needs a real entity behind it. Ask `Shops.trade(villager)` before giving a
@@ -369,7 +369,8 @@ placed town), `TownLawGameTests`, `McaCompatGameTests`. Photographs: `town-previ
   dimension for the sky and for silencing powers, but announced itself to everyone online and handed dormant powers to
   everyone online, so an old-world Eclipse gave an *old* power (the first of all, Space-Time) to a powerless player in the
   new world. Use the level's players, or a filter such as `EclipseService.witnesses`, never `getPlayerList()`, for an
-  event with a place. The same went for things that follow a player (`CompanyOps.Op.subjectGone`) and for HUD rings
+  event with a place. (The new world has [an Eclipse of its own](new-powers.md#how-they-wake) since December 22, 2026:
+  `WorldEvent.ECLIPSE` is on there, and means that one.) The same went for things that follow a player (`CompanyOps.Op.subjectGone`) and for HUD rings
   (`CompanyAttention.sync`), and `Salvage.landed` would have sent a Company team to a piece of the End.
 
 - **One question for "does the new world keep this?"** (the user, December 21, 2026: a config file for the new world's

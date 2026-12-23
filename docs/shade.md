@@ -1,9 +1,19 @@
 # Shade
 
-The fourth of 2.0's ten new power sets to be built ([2.0-plan.md](2.0-plan.md), section 5), on the kit [Aurora](aurora.md),
-[Sunborn](sunborn.md) and [Worldwalking](worldwalking.md) share. Built December 22, 2026. The crossing's awakening doesn't
-exist yet, so for now only an admin can give it. Its names, numbers and lines wait for the user ("Waiting for the user"
-at the end).
+The fourth of 2.0's ten new power sets to be built ([2.0-plan.md](2.0-plan.md), section 5), on the kit
+[Aurora](aurora.md), [Sunborn](sunborn.md) and [Worldwalking](worldwalking.md) share. Built December 22, 2026. It
+wakes in its owner in [the new world](the-new-world.md#a-new-power): how is under [How it wakes](#how-it-wakes). Its
+names, numbers and lines wait for the user ("Waiting for the user" at the end).
+
+## How it wakes
+
+The first time its owner is about to lose a fight or be caught in a blast (never for a friend); or by itself, at the first
+dawn after a whole night.
+
+They drop into their own shadow, and the blow lands on bare ground. For a moment they look up at whoever threw it through a
+hole in the shape of themselves. Then its own shadow puts its hands round its ankles, and it looks down. Everything that was
+after them is held where it stands for five and a half seconds. A creeper or lit TNT goes down into its own shadow instead,
+and is heard going off a long way under. With nobody there, they fall in, see the sky from beneath the ground, and come back.
 
 ## The idea: what your shadow touches, you touch
 
@@ -322,9 +332,7 @@ These wait for the crossing and the story of 2.0.
 
 - **Who gets it:** it's one of the sets handed out at random, but never to someone who had Invisibility. The plan says
   nobody gets something close to what they had.
-- **Awakening:** a blow comes down on them, and lands on bare ground. For a moment they're looking up at the attacker
-  through a hole in the shape of themselves. Then the attacker's own shadow puts its hands round its ankles, and the
-  attacker looks down.
+- **Awakening:** built ([How it wakes](#how-it-wakes)).
 - **What the scientist says:** he explains that a shadow isn't a thing at all, only a place the light can't get to, and that
   its length tells you the hour (right). So it can't touch anything (wrong). He's sure you'll be helpless at noon (wrong:
   you'll only be close). He has noticed that you cast two, and has decided not to mention it.
@@ -346,7 +354,7 @@ change.
 6. **Hand Shadows:** the Crocodile, the Owl, the Stag, the Tortoise and the Heron.
 7. **The names:** Underhand, Go Under, Stay Put, Lights Out, Hand Shadows; Turnabout, Shadowless; Shadowboxing, Duck; the
    branches Knife, Hush, Dusk and Midnight.
-8. **Whoever had Invisibility never draws this one,** once the crossing hands the sets out.
+8. **Whoever had Invisibility never draws this one** (built so: `newpower/Draw`).
 9. Chosen while building: every damage number and cost ([stamina-balance.md](stamina-balance.md)), all the lines of text
    and all the sounds.
 

@@ -1,7 +1,18 @@
 # Sunborn
 
 The second of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5), made alongside [Aurora](aurora.md).
-Built December 21, 2026. The crossing's awakening doesn't exist yet, so for now only an admin can give it.
+Built December 21, 2026. It wakes in its owner in [the new world](the-new-world.md#a-new-power): how is under [How it
+wakes](#how-it-wakes).
+
+## How it wakes
+
+The first time its owner, or a friend or pet of theirs within 24 blocks, is about to lose a fight or be caught in a blast,
+**under open sky** ([what counts](power-intros.md#what-wakes-each-power)). Under a roof they feel it strain toward the day,
+and nothing happens. Or by itself at the first dawn after a whole night, waiting up to two minutes for them to step outside.
+
+Somebody has them on the open ground. A sun comes up at their back, a moon crosses it, and the whole of the day goes into
+them until one bead of it is left. The swing is on its way down when the bead breaks: a flash full in the face, everyone who
+came at them blinded and thrown.
 
 ## The idea
 
@@ -232,8 +243,7 @@ These wait for the crossing and the flare's story.
 - **How the awakening looks:** a sun comes up at your back and a moon crosses it. The day goes out of the place and
   into you, until only a thread of light and one bright bead are left. Then the bead breaks and the whole sun is yours:
   its corona streams out, everyone near throws a long shadow, and it sinks into your chest.
-- **Awakening:** in danger in the open, the light of the sun pours into the veins all at once and bursts out as a
-  flash that throws the attacker back.
+- **Awakening:** built ([How it wakes](#how-it-wakes)).
 - **At the observatory (around Level 10):** Sunborn and Aurora learn their combo: Burning Glass through Aurora's Field
   Lens bends and splits to charge the array.
 - **At the turning (around Level 15):** Aurora raises Magnetosphere over the sky; Sunborn holds Second Dawn under it,

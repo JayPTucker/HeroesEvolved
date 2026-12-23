@@ -146,7 +146,7 @@ while it still listens, with a warning two seconds before; covered lights are ke
 
 ## Not done
 
-- The awakening is written but nothing in play starts it until the crossing does.
+- **Its waking** is `ShadeWakes` ([new-powers.md](../new-powers.md), "How they wake").
 - "The flare's last days" (every shadow black and sharp, and holding twice as long) from the design page: no place in the
   code says "the last days of the flare" for a power to ask yet.
 - A team can't switch Lights Out off for its own base; the page leaves that question to the user.

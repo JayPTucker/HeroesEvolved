@@ -143,6 +143,6 @@ The design page's eight questions were built as it suggested; they are listed on
 
 ## Not done
 
-- The awakening is written but nothing in play starts it until the crossing does; the story parts of the page wait for 2.0's
+- Its waking is built (`OvergrowthWakes`; [new-powers.md](../new-powers.md), "How they wake"); the story parts of the page wait for 2.0's
   story.
 - The two reactions above, with Duplication and Mirage.

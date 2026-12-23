@@ -59,7 +59,7 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
   change; the client drops a bender whose state comes back empty.
 - **Watching awakenings live:** `tools/awakening-preview.init.gradle` (`uitest/AwakeningPreview`, flag
   `heroes.preview.awakening`) plays every power's awakening and every danger in one run and closes itself.
-  `-Ponly=cryokinesis,quake` keeps some; `-Psound` keeps the sound on (every other preview is silent).
+  `-Ponly=cryokinesis,quake` keeps some, `-Pdanger=fight,blast` some dangers; `-Psound` keeps the sound on (every other preview is silent).
 - **Every awakening flies the Ultimate camera, from one class** (December 2026: "similar to a super; 3rd person").
   `intro/AwakeningCamera` has the shots: `charge` (over the shoulder, round to the side, low in front), then a release
   that starts on the charge's last key in the same frame (`Session.frame`, `Session.facing`, taken as the charge
@@ -76,14 +76,18 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
   lap, Hydrokinesis's wave, Quake's crush and Electrokinesis's chain all use it; a new "cuts down the weak" release
   must too, not a number of its own (Superspeed's 50 was the old second copy).
 - **Who a power may wake for, and what it needs, are answered in `AwakeningService.answers`.** Solo-only powers
-  (`Danger.SOLO_ONLY`: Radiation, Shapeshifting, Worldwalking) never answer an ally; Flight needs `Danger.openSky`, Hydrokinesis
+  (`Danger.SOLO_ONLY`: Radiation, Shapeshifting, Worldwalking, Redshift, Shade, Entropy) never answer an ally; Flight needs `Danger.openSky`, Hydrokinesis
   `Danger.nearWater` (in water or rain, or water within 48 blocks: a cached heightmap scan plus a small box below,
   `Danger.forgetWater` clears the cache), and Worldwalking `Waking.can` (a foe near for its shards, and ground). A grant far from what it needs waits in `PowerIntroService.waiting`, and
   `AwakeningService.hint` says why in the action bar. Add a new requirement in those three places.
+  A power with a scene of its own says both itself (`AwakeningScene.can`, `needs`).
+- **A power can stage its own waking** (`intro/AwakeningScene`, December 22, 2026; the seven of the new world do). The session,
+  shield, second wind, camera and music stay `PowerIntroService`'s; the scene has each tick. Prefer it to another branch in
+  that class's switches: [new-powers.md](new-powers.md), "How they wake".
 - **Film a falling owner from where they really are.** The client goes on falling for a tick or two after the server
   stops them, so a shot framed on `player.position()` shows them sunk out of it. Pin them first (`Waking.settle`:
   `PowerCombos.face` sends the position, `PowerCombos.hover` holds it).
-- **An awakening that isn't a danger's** (Worldwalking's, at a dawn): `AwakeningService.heartStops`, which wakes the power
+- **An awakening that isn't a danger's** (at a dawn): `AwakeningService.wakes`, and for Worldwalking `heartStops`, which wakes the power
   with no peril and gives the same grace as a danger's. Its scene hangs off the same session as every other: a `Spec`,
   then `Waking.begin`, `charge`, `release`, `after` and `cancel` from `PowerIntroService`'s own switches. The shared charge
   (music, tint, quickening heartbeat, shaking ground) is skipped for it in `begin`, `beginActs` and `seize`, because its

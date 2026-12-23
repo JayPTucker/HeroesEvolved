@@ -10,7 +10,7 @@ wound and charged under an Eclipse, it becomes what every Heroes Evolved machine
 | **Helixite Shard** | Mined from Helixite ore; split back out of a block (one block → nine shards) | Everything below; Helixite Glass and Lamps |
 | **Block of Helixite** | 9 shards | A faint glow, a beacon base, and the block the Eclipse charges |
 | **Helix Coil** | A Block of Helixite in the middle, 6 copper ingots round it, redstone above and below | The part every machine and the cuffs are built round |
-| **Eclipsed Helixite** | A Block of Helixite left **under open sky** through **30 seconds of an Eclipse's totality**, within 32 blocks of a player. Made no other way | Corona Cells and Overcharged Coils |
+| **Eclipsed Helixite** | A Block of Helixite left **under open sky** through **30 seconds of an Eclipse's totality**, within 32 blocks of a player. Made no other way. The [new world's own Eclipse](the-new-world.md#the-eclipse-here) does it too | Corona Cells and Overcharged Coils |
 | **Corona Cell** | Eclipsed Helixite in the middle, lead ingots either side, leaded glass above and below, copper in the corners | What every machine burns beside its RF. Holds 100 Corona |
 | **Corona Cell (refill)** | An empty or part-used cell + Eclipsed Helixite | A full cell again |
 | **Overcharged Coil** | Eclipsed Helixite between two Helix Coils, gold above and below | The best machines' part (the Meteor Deflector) |

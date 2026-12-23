@@ -145,6 +145,7 @@ it draws up into a **Formula Syringe** (which keeps the vial's donor and purity)
 | Your body took a dose less than a day ago | Nothing happens and **you keep the loaded syringe**: *"Your blood is still fighting the last dose."* |
 | You already have an awakened power | Your body rejects it: up to 4 damage plus sickness, and the dose is spent. Powers don't stack. |
 | Shared powers are off and every power is held | Nothing happens, and **you keep the loaded syringe**. |
+| You are in the new world with no power | Nothing happens, and the vial is kept: *"The needle finds nothing to wake. What was in your blood stayed in the old world. In this one, powers come when the sun goes dark."* A new power already asleep in you can be woken by it, as above. In the old world the Formula never gives one of the new world's powers. |
 | During an Eclipse's totality | Nothing happens: *"The Formula is inert under the black sun."* The partial phases before and after do not stop it. |
 
 **Success chance:** 85% for donated blood or 60% for forced, plus 2% for each level the donor had

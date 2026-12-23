@@ -2,7 +2,7 @@
 
 Sylar's black hole doesn't end anything: it leads somewhere. Everyone it takes falls out of the sky of a **new world**,
 with their power torn out of them, and pieces of the swallowed End come down after them. This page is what players
-see. What is still planned for it (most of the new powers, more relics, finding Claire and Peter) is in [2.0-plan.md](2.0-plan.md).
+see. What is still planned for it (the last two new powers, more relics, finding Claire and Peter) is in [2.0-plan.md](2.0-plan.md).
 
 ## Through the hole
 
@@ -20,7 +20,7 @@ black hole"). Once the island is gone too, you are adrift in space, in your own 
 | **Coming round** | Black, then you're lying on your back in the crater, out cold. Twice your eyes almost open on a slit of light and fall shut again; then they open slowly, blinking up at the sky over the crater's rim, everything swimming out of focus and your head lolling. After about nine seconds you get to your feet, facing the way the first piece of the End will come in. You can't move while you're down, but nothing can hurt you, and the narrator's lines show over your closed eyes. Anyone near sees you lying there. Then you're **dazed** (slowed) for 5 more seconds and **weak** for about 12 |
 | **The sun** | It is still the struck sun: every day in the new world it hangs there golden and swollen, the flare's wave spreading from both its sides. Nothing comes of it yet: no countdown, no storm, no heat |
 | **The sword in you** | Whoever Hiro's blade burst into in the last cut ([the-living-seal.md](the-living-seal.md)) has its pieces standing out of their chest and arm, and the blood, the whole way: on their own hand as they float in space, on their body as they fall and as they lie in the crater under the title. As they get up they pull out what they can reach, and a line in chat says so. The rest stays: **two of their ten hearts are steel for good** ([worldwalking.md](worldwalking.md)) |
-| **What you lost** | A line in chat tells you your power is gone. You can't be given any of the old twenty again |
+| **What you lost** | A line in chat tells you your power is gone. You can't be given any of the old twenty again; [a new one](#a-new-power) is coming |
 | **What burns** | Falling, **half the armor you wear burns off you**: two pieces of four, picked at random, the lower first, each charring, glowing at its edges and tearing away in flakes. **The pieces that stay on are nearly finished:** 5% of their durability, and of their charge if they run on any. As you strike, **80% of the stacks you carry turn to ash**, picked at random over your whole pack, your off hand, your baubles and a worn backpack: a stack burns whole and leaves as much Ash. Anything you throw out on the way down burns too. A line in chat tells you what went |
 | **What you kept** | The other stacks, two worn-out pieces of armor, your levels of experience, and the story's one-of-a-kind things (Hiro's sword or its hilt, the Haitian's necklace), which never burn. Your ender chest is empty here: what was in it stayed in the old world |
 | **Pieces of the End** | A few seconds later the sky splits again and three pieces of the End come down 140 to 420 blocks away, each with its own boom. Each leaves a heap of End stone with **Aerolite** ore in its heart ([aerolite.md](aerolite.md)). Leave before they have all come down and the rest come the next time you're here |
@@ -49,9 +49,57 @@ picks up where it was.
   where the old world had villages; there are **no villages** and none of the
   old world's ruins are here.
 - **Sleeping** moves the day on for everyone, as in the old world.
-- **No powers for now, except one.** Everyone lands without one. New powers come in a later update, but whoever had
-  **Space-Time** has [Worldwalking](worldwalking.md#how-it-wakes) asleep in them soon after they land, and it wakes in its own
-  way.
+- **You land with no power,** and [a new one](#a-new-power) wakes in you when you need it.
+
+## A new power
+
+Everyone lands with no power. What happens next depends on what you had.
+
+| You... | You get |
+| --- | --- |
+| crossed **with a power** | One of the new ones, asleep in you soon after you're on your feet. Nothing tells you which, or that it's there |
+| crossed **with Space-Time** | [Worldwalking](worldwalking.md#how-it-wakes), which wakes its own way |
+| crossed **with none**, or joined for the first time here | Nothing, until this world's sun goes dark. [Its Eclipse](#the-eclipse-here) puts one of the new ones to sleep in you |
+
+**Which one.** [Aurora](aurora.md) and [Sunborn](sunborn.md) go out first, to two different people. After that it's chance
+between those two, [Redshift](redshift.md), [Heavyweight](heavyweight.md), [Shade](shade.md),
+[Overgrowth](overgrowth.md) and [Entropy](entropy.md), and nobody gets one somebody else has until all seven are
+taken. You're never given one too close to what you had:
+
+| You had | You never draw |
+| --- | --- |
+| Superspeed | Redshift |
+| Geokinesis | Heavyweight, Overgrowth |
+| Regeneration | Overgrowth |
+| Invisibility | Shade |
+
+**When it wakes.**
+
+- **In danger.** The first time you're about to lose a fight here, or a creeper or TNT is about to finish you, it wakes and
+  ends the danger its own way. Each has [a scene of its own](power-intros.md#the-new-worlds-powers). Four of the seven also
+  wake for a friend beside you.
+- **By itself.** If nothing has woken it by the first dawn after a whole night here, it wakes as the sun comes up, once
+  you're standing still. Sunborn waits a little for you to step out from under a roof.
+
+It's yours for good. Nobody has to have been there at the time: people who crossed before this was built get theirs the next
+time they come in, and leaving, dying or a restart never loses it or changes it.
+
+**No power yet?** The Journal (**J**) says what you're waiting for, and when the sun next goes dark.
+
+## The Eclipse here
+
+This world's struck sun goes dark too, on a calendar of its own: first at **noon two days after the first of you lands**,
+then every ten days (`eclipse.intervalDays`). An Eclipse in one world is never seen in the other.
+
+- **The moon crosses the struck sun.** As it covers it the gold and the flare's wave go out from the middle, until only the
+  wave's far ends stand out past a black square.
+- **Totality gives a new power to everyone here who has none,** without fail. It's asleep, like the others: danger wakes it,
+  or the first dawn after a whole night. Come in while the sun is still dark and you get yours too.
+- **Powers go silent** while it's dark, for anyone in the new world itself. Its Nether and End aren't under that sun.
+- **None of the old world's trouble comes with it:** no bells, nothing out of the ground, no villager melting down, no
+  Company.
+- A Block of Helixite under the open sky turns into **Eclipsed Helixite**, as in the old world ([helixite.md](helixite.md)).
+- It stays away while the Director is being fought on Noonday's roof, and comes the next day instead.
 
 ## Towns
 
@@ -127,7 +175,7 @@ out. Each has a **pistol in a holster on their hip**, and it stays there until i
 
 A town begins with about thirty-five people and is a village in every other way: it grows, holds markets, takes people
 in, chooses a mayor, calls for help on the radio and remembers what you did ([Villages that grow](village-growth.md)).
-The Eclipse, Starfall and the Company stay in the old world, so its radio never talks of them
+Starfall and the Company stay in the old world, so its radio never talks of them
 ([below](#what-stays-in-the-old-world)).
 
 `/locate structure heroesevolved:town` finds the nearest. The config file below can leave towns out like any other
@@ -141,7 +189,7 @@ The new world has events of its own, so the old world's never start there by the
 | --- | --- |
 | The Company (attention, agents, convoys, raids, camps, prisoners) | Never. Nobody there has heard of it. Whoever it was after is lost to it once they cross, and its ring leaves their screen |
 | Starfall and great meteors, Company recovery teams | Never |
-| The Eclipse, its blackout and villager meltdowns | Never yet. An Eclipse in the old world says nothing to people in the new one and gives them no power |
+| The Eclipse's blackout and villager meltdowns | Never. The new world has [an Eclipse of its own](#the-eclipse-here), without them; the old world's says nothing to people here and gives them no power |
 | Isaac's paintings, monsters touched by the Wither, Sylar's visits | Never |
 | Villagers born gifted, gifts waking (renegades, guardians, overload storms) | Off; an admin can switch it on |
 | Raiders and pillagers who carry a power | Off; an admin can switch it on |
@@ -151,8 +199,8 @@ The old world keeps all of them for whoever stays there, and an admin can switch
 ([The admin console](admin-menu.md#switching-the-old-worlds-events-off)).
 
 **Helixite** is in the ground here as in the old world: deep, from Y -64 to 0, about three ore to a chunk. It takes an
-iron pickaxe or better. With no falling stars there are no meteorites to dig up. **Eclipsed Helixite** still needs an
-Eclipse, so bring any you have, with the Corona Cells made from it.
+iron pickaxe or better. With no falling stars there are no meteorites to dig up. **Eclipsed Helixite** is made
+under [this world's own Eclipse](#the-eclipse-here).
 
 ## Towns
 
@@ -228,7 +276,7 @@ out. Each has a **pistol in a holster on their hip**, and it stays there until i
 
 A town begins with about thirty-five people and is a village in every other way: it grows, holds markets, takes people
 in, chooses a mayor, calls for help on the radio and remembers what you did ([Villages that grow](village-growth.md)).
-The Eclipse, Starfall and the Company stay in the old world, so its radio never talks of them.
+Starfall and the Company stay in the old world, so its radio never talks of them.
 
 `/locate structure heroesevolved:town` finds the nearest. The config file below can leave towns out like any other
 structure (`excludedStructures`: `"heroesevolved:towns"`).

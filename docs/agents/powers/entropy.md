@@ -141,4 +141,4 @@ through `Ruin`, which only ever breaks what the Entropy who aged it could have. 
 
 ## Not done
 
-- The awakening is written but nothing in play starts it until the crossing does.
+- **Its waking** is `EntropyWakes` ([new-powers.md](../new-powers.md), "How they wake").

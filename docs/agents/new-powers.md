@@ -17,11 +17,40 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   body has grown (`growth`: 0 to 3 at Levels 1, 10, 20, 30) and how much its moves have (`grown`).
 - **They climb to Level 30** (`PowerLevels.NEW_MAX`, `PowerLevels.top(power)`); the old twenty stop at 20. A point a
   level past 20 makes 33 in all, against about 54 for the whole tree. The stage from 25 is **Ascendant**.
-- **They can't be rolled** (`ModAbilities.IN_DEVELOPMENT`) until the crossing's awakening hands them out. Only the admin
-  console and `/heroesevolved` give them. Take a power out of that set when its awakening is built, unless it belongs to
-  one player: **Worldwalking stays in it for good**, because it only ever goes to the bearer
-  ([worldwalking.md](powers/worldwalking.md), "How it wakes"), who is given it dormant with `reclaimForAdmin`.
+- **They are a pool of their own.** `ModAbilities.rollable` says no to every one of them, so nothing of the old world's
+  (its Eclipse, the Formula, gifted villagers, retired-power swaps) can hand one out, and nothing of the new world's hands
+  out an old one (`NewWorld.barred`). The new world draws from `NewPowers.DRAWN`: the seven, without Worldwalking, which
+  only ever goes to its bearer ([worldwalking.md](powers/worldwalking.md), "How it wakes"). `IN_DEVELOPMENT` is empty.
 - The Guide's Gifts pages leave them out: its writer never knew the new world.
+
+## How they wake
+
+The player's page is [the-new-world.md](../the-new-world.md#a-new-power). Four classes in `newpower/`, and a scene for each:
+
+| Class | What it answers |
+| --- | --- |
+| `Draw` | Who gets which: the first two sets, the rules about old powers (`NEVER`), no repeats while one is free. Nothing but the rules, so a test can deal it three hundred hands |
+| `SleeperData` | What was drawn for each player, when it was put in them, whether it has woken. Saved with the world |
+| `Sleepers` | The one place that asks: who is `owed` one (crossed with a power, whenever that was), who is `without` (an Eclipse's), when it wakes by itself, and the console's sleep, wake and forget |
+| `NewPowerWokeEvent` | Posted once for each player ever, when their first new power's scene is over. **Anything that should follow someone's first waking listens to this** and asks nothing else |
+| `intro/AwakeningScene` | A power's own waking, on the ordinary session: `begin`, `charge`, `release`, `after`, `over`, its shots, and `can`/`needs`. `Who.danger()` is false when nothing was wrong |
+
+**Adding Mirage or Duplication:** one line in `NewPowers.DRAWN`, one in `intro/AwakeningScenes`, an intro
+`Spec`, and `Danger.SOLO_ONLY` or its reach (`Danger.reach`) for whom it answers. The rules about who never draws them are already in `Draw.NEVER`. The tests that go round the powers
+pick them up from `DRAWN`.
+
+- **Draw for everyone at once.** Whoever lands first would otherwise pick from more than the rest, and somebody with a rule
+  could be left with nothing. `Sleepers.drawTogether` includes those still in the hole; what is drawn is kept for them.
+- **A rule must never cost anyone a set while there is one for them.** Dealing one by one can hand the last person the one
+  thing they mustn't have, so `Draw.match` lets an earlier one swap.
+- **Ask who still has it, not who owned it.** A power taken from someone goes round again: `PowerOwnershipSavedData.holds`
+  looks at the player, or at their save when they are away.
+- **The scene is one, the danger is part of it.** Write it with the blow (`intro/Assailant`: it steps up and swings on the
+  tick you say; an archer's arrow arrives then), then see what is left of it with nobody there.
+- **What a scene does to them mustn't be undone by the power's own rules.** Every move asks whether it may go on; a cast
+  begun by an awakening answers yes for itself (`Casts.Cast.loose`, `Pass.loose`).
+- **Which sun?** `data/EclipseSky`. Every question about an Eclipse takes one, or a level; the old world's answers are
+  what you get if you don't say.
 
 ## The shared kit (`newpower/`)
 
@@ -110,6 +139,8 @@ another. Locked skills stay unnamed, as in every tree. Photograph it with `tools
 
 ## Checking
 
+- `py -3 tools/test.py NewAwakeningGameTests SleepersGameTests NewWorldEclipseGameTests` for how they wake: every scene with a sword, a creeper
+  and nobody. `tools/awakening-preview.init.gradle -Pphotos -Ponly=shade -Pdanger=fight,dawn` photographs one as a strip.
 - `py -3 tools/test.py newpower aurora sunborn worldwalking redshift heavyweight shade overgrowth entropy` (a few minutes). `NewPowerSweepGameTests` presses every move of every
   new power in every way there is and fails on any error, so a new power is covered as soon as it is on the list.
 - `./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora` photographs every move;

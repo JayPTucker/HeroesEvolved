@@ -365,6 +365,9 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
 - **Switches for 1.0's world events** (December 21, 2026; `events/WorldEventSettings`): two settings rows, one per
   world. A single event's own row says SWITCHED OFF in front of its status (`marked`), so an admin who looks there first
   finds out why nothing comes.
+- **The new world's own rows** (December 22, 2026): `new_eclipse` and `newpowers`. An action on a player that must name one of
+  a list (which power to put to sleep) is a variant past the row's fixed ones (`NEW_POWERS_ACTS` + its place in
+  `NewPowers.DRAWN`), so the list grows by itself.
 - **Journal objectives** (events page): complete the player's next objective or all of them, pay every waiting
   reward, hide or show their tracker; cancel forgets every objective. The same as
   `/heroesevolved objectives list|complete|claim|track|reset`.
