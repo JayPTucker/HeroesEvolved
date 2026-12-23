@@ -535,6 +535,7 @@ crouch in the refuge's breach.
 | Everyone leaves the island, or is gone more than a minute, during the Dragon | The Dragon attempt resets | A fresh Dragon attempt |
 | The same after the fall | The Sylar checkpoint remains | A fresh Sylar attempt: he is waiting for you, the Dragon's light coming back to him from the altars |
 | Restart | Temporary scenery is restored, powers and belongings are preserved, checkpoint state survives | Resume the correct stage with a fresh boss attempt |
+| Restart, or quitting the world, while he dies | He stays beaten | The rest of his death plays when someone who can fight comes back to the island, and everyone who fought is paid. The last cut starts over if Hiro's sword hadn't burst yet |
 
 When the Dragon falls, every fighter is credited with killing the Ender Dragon, for vanilla's Free the End and for
 other mods' goals such as Apothic World Tiers' "Slay the Ender Dragon" for the Pinnacle tier, whoever landed the last blow.

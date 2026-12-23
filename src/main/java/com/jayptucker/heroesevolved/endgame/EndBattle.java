@@ -188,7 +188,7 @@ public final class EndBattle {
             // (Not whoever the portal is still bringing in: it begins the fight for them, endportal/Plunge.)
             List<ServerPlayer> people=level.players().stream().filter(p->eligible(p)&&inArena(p)&&!com.jayptucker.heroesevolved.endportal.Plunge.crossing(p)).toList();
             if(people.isEmpty())return;
-            if(data.checkpoint==SYLAR&&!data.completed){current=new Encounter(level,data,null);for(ServerPlayer p:people)current.join(p);current.waiting();}
+            if(data.checkpoint==SYLAR&&!data.completed)resume(level,data,people);
             else if(level.getGameTime()%10==0&&level.getDragonFight()!=null){
                 Entity e=level.getDragonFight().getDragonUUID()==null?null:level.getEntity(level.getDragonFight().getDragonUUID());
                 if(e instanceof EnderDragon dragon&&dragon.isAlive())begin(dragon,people);
@@ -196,12 +196,24 @@ public final class EndBattle {
         }
         if(current!=null){for(ServerPlayer p:level.players())if(eligible(p)&&inArena(p)&&!com.jayptucker.heroesevolved.endportal.Plunge.crossing(p))current.join(p);current.tick();}
     }
+    /**
+     * {@code people} come back to a saved checkpoint: Sylar waiting to be fought, or, if he had already taken his last hit
+     * when the world was closed, the rest of his death ({@link Encounter#dieAgain}). Beaten once, he is never fought again.
+     */
+    static Encounter resume(ServerLevel level,EndData data,List<ServerPlayer> people){
+        // (Asked first: a new encounter writes its own stage over the saved one.)
+        boolean beaten=data.stage==VICTORY;
+        current=new Encounter(level,data,null);for(ServerPlayer p:people)current.join(p);
+        if(beaten)current.dieAgain();else current.waiting();
+        return current;
+    }
     // ---------------------------------------------------------------- the admin console (admin/AdminEvents)
 
     /** One line for the admin menu: what stage the End is at and what the Living Seal is doing. */
     public static String status(MinecraftServer server){
         EndData data=EndData.get(server);
-        if(current==null)return data.checkpoint==SYLAR&&!data.completed?"Sylar checkpoint saved: the next eligible arrival starts a fresh Inheritance attempt."
+        if(current==null)return data.checkpoint==SYLAR&&!data.completed?data.stage==VICTORY?"Sylar is beaten, his death cut short: the next eligible arrival sees the rest of it, and the win is paid."
+                :"Sylar checkpoint saved: the next eligible arrival starts a fresh Inheritance attempt."
                 :data.completed?"The End is complete. Start summons a fresh Dragon fight on the main island.":"No End fight. Start brings the selected player to the main island and wakes the Dragon.";
         var e=current;
         String who=e.fighters().size()+" fighter(s)";
@@ -491,6 +503,22 @@ public final class EndBattle {
             Vec3 at=EndGeometry.center(data.floor);lay=new Vec3(at.x,EndGeometry.waveHeight(level,at.x,at.z,data.floor),at.z+6);layYaw=180;
             standUp();change(sylar,lay.add(0,1.3,0),1);updateBar();broadcast();
         }
+        /** He is dying for the second time ({@link #dieAgain}): the win is already on everyone's rematch count. */
+        boolean counted;
+        /**
+         * The world was closed while he died, so what is left of his death plays, with no second fight. Before the blade
+         * burst, the last cut starts over; after it (time is cracked, the sword a hilt, its shards given), he gets up and
+         * opens the hole; and with the hole already open there is only the win to pay, for it goes on by itself.
+         */
+        void dieAgain(){
+            Vec3 at=EndGeometry.center(data.floor);lay=new Vec3(at.x,EndGeometry.waveHeight(level,at.x,at.z,data.floor),at.z+6);layYaw=180;
+            phase=3;counted=true;
+            if(com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(level.getServer())){complete();closeIn=1;return;}
+            standUp();if(sylar==null){waiting();return;}
+            sylar.setHealth(1);sylar.inheritancePose(phase,SylarEntity.Pose.NONE,false,false);
+            if(!com.jayptucker.heroesevolved.time.TimeCrack.cracked(level.getServer())){startVictory();return;}
+            stage=VICTORY;stageAge=-1;data.stage=VICTORY;data.changed();updateBar();broadcast();
+        }
         /** He stands where the Dragon lay, facing the nearest of them. */
         void standUp(){
             if(sylar!=null&&!sylar.isRemoved())return;
@@ -609,7 +637,7 @@ public final class EndBattle {
             if(stage==VICTORY||stage==COMPLETE)return;
             // Peter and Claire, still on their way or mending, are here for it.
             com.jayptucker.heroesevolved.story.companion.EndArrival.lastMoment(this);
-            settle();for(ServerPlayer p:live())com.jayptucker.heroesevolved.combat.BossRematch.won(p,com.jayptucker.heroesevolved.combat.BossRematch.Boss.END);cancelCast();clearHazards();if(duel!=null){duel.end();duel=null;}stage=VICTORY;stageAge=-(LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS);data.stage=VICTORY;data.changed();
+            settle();if(!counted)for(ServerPlayer p:live())com.jayptucker.heroesevolved.combat.BossRematch.won(p,com.jayptucker.heroesevolved.combat.BossRematch.Boss.END);cancelCast();clearHazards();if(duel!=null){duel.end();duel=null;}stage=VICTORY;stageAge=-(LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS);data.stage=VICTORY;data.changed();
             // MUSIC HOOK (the user's own cue): the last cut (the fight's music gives way to the victory's here).
             sylar.setDeltaMovement(Vec3.ZERO);
             cut=LastCut.begin(level,sylar,audience(),killingBlow==null?null:killingBlow.getEntity(),data.floor);

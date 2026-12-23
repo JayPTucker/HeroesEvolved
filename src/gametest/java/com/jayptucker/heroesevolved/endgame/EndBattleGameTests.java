@@ -402,6 +402,32 @@ public final class EndBattleGameTests {
         h.assertTrue(!LastCut.watching(p)&&LastCut.scene().isEmpty(),"Called off, nobody is left watching it");
         p.invulnerableTime=0;h.assertTrue(p.hurt(p.damageSources().magic(),2),"and they can be hurt again");
     }finally{clean(h);}h.succeed();}
+    /** The world closed while he dies: whoever comes back sees the rest of it and is paid, and never fights him again. */
+    @GameTest(template="rewind_empty",batch="endgame_quit_death",timeoutTicks=400)
+    public static void quittingWhileHeDiesKeepsTheWin(GameTestHelper h){clean(h);try{
+        var server=h.getLevel().getServer();var p=player(h,16);var e=fight(h,p);toSylar(e);e.transition=0;e.phase=3;e.sylar.setHealth(1);
+        EndBattle.sylarHit(e.sylar,e.sylar.damageSources().playerAttack(p),20);for(int i=0;i<10;i++)e.tick();
+        int wins=com.jayptucker.heroesevolved.combat.BossRematch.wins(p,com.jayptucker.heroesevolved.combat.BossRematch.Boss.END);
+        h.assertTrue(e.stage==EndBattle.VICTORY&&!com.jayptucker.heroesevolved.time.TimeCrack.cracked(server)&&wins==1,"He has had his last hit, and the blade is still whole");
+        EndBattle.reset(server,true);
+        var data=EndData.load(EndData.get(server).save(new CompoundTag(),e.level.registryAccess()),e.level.registryAccess());
+        h.assertTrue(data.stage==EndBattle.VICTORY&&data.checkpoint==EndBattle.SYLAR&&EndBattle.status(server).contains("beaten"),"That he is beaten is saved: "+EndBattle.status(server));
+        // Closed before the blade burst: the last cut starts over, and the win isn't counted twice.
+        e=EndBattle.resume(e.level,EndData.get(server),List.of(p));
+        h.assertTrue(e.stage==EndBattle.VICTORY&&e.cut!=null&&e.duel==null&&e.stageAge==-e.before(),"The last cut starts over: stage "+e.stage+", "+e.stageAge);
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossRematch.wins(p,com.jayptucker.heroesevolved.combat.BossRematch.Boss.END)==wins,"One win, counted once");
+        while(e.stageAge<=-EndGeometry.WORDS_TICKS)e.tick();
+        h.assertTrue(com.jayptucker.heroesevolved.time.TimeCrack.cracked(server),"Now it has burst");
+        // Closed during his last words: he gets up and opens the hole.
+        EndBattle.reset(server,true);e=EndBattle.resume(e.level,EndData.get(server),List.of(p));
+        h.assertTrue(e.stage==EndBattle.VICTORY&&e.cut==null&&e.stageAge==-1&&e.sylar!=null,"No second cut: he gets up");
+        while(e.stageAge<=EndGeometry.HOLE_OPEN)e.tick();
+        h.assertTrue(com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server)&&!e.data.completed,"and opens the hole");
+        // Closed with it open: only the win is left to pay.
+        EndBattle.reset(server,true);e=EndBattle.resume(e.level,EndData.get(server),List.of(p));
+        h.assertTrue(e.stage==EndBattle.COMPLETE&&e.data.completed&&e.data.paid&&e.sylar==null,"The win is paid at once, and he isn't there to fight");
+        h.assertTrue(p.getInventory().countItem(ModItems.INHERITANCE_CORE.get())==1,"with what it gives, once");
+    }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_22",timeoutTicks=400)
     public static void ordinaryJumpClearsTerrainFollowingPressureWave(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);landed(e,.5,.5,0);double ground=EndGeometry.waveHeight(e.level,12,.5,64);p.setPos(12,ground+1.15,.5);e.seal.start(SealGeometry.Move.BUFFET);for(int i=0;i<e.seal.castTotal+14;i++)e.tick();
