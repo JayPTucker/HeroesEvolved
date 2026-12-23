@@ -186,7 +186,14 @@ Aurora and Sunborn for the other three. Every scene can count on them.
 - **If somebody stops playing,** you take them off that list in the admin menu, and can give their power to someone else (decided). They see
   what they missed if they come back.
 - People who join later can watch, but it never waits for them.
-- **If a power has been taken out of the story** in the admin menu, whoever stands nearest plays that part without it. No scene ever stops for it.
+- **A main quest needs the people whose powers it uses, and only them (decided, 2026-12-23).** Until they are all there, awake where
+  the quest needs them awake, nobody can start it or get near its place, and it says: *You need a team of Evolved people for this.*
+  If they are there, it can be just them: the beam from the tracker takes Aurora and Sunborn, whoever else is away. The others are
+  asked to come, and it waits half a minute for them. Nobody stands in for a missing power any more.
+- **Which quests take whom:** the girders, Redshift. The tracker, the ship and Noonday, Aurora and Sunborn. The other scenes (the kitchen
+  table, Peter's shop, the barn) take no powers, so they still wait for everyone who fell together.
+- **If a power is missing for good,** give it to someone else in the admin menu, or turn on *Let anyone past without the team* (off
+  unless you turn it on). Then whoever stands nearest plays that part without it.
 
 ### The kitchen table
 
@@ -910,6 +917,8 @@ Endborn with a power, still rolls dice between whatever happens to be in range a
 | **One way to defend itself for every power** | Ice throws up a wall, a speedster steps out of the way. Today they have only attacks: two each, and a third for the strongest |
 | **Arms that cast** | Zombies and skeletons raise their hands for a power, as illagers and the Endborn do |
 | **Endborn hunt together** | The one with the power holds you while the Striders come round the sides |
+
+**Built (2026-12-23):** all six, as [gifted-mobs.md](gifted-mobs.md#how-they-fight) says.
 
 The first three are one shared change that every powered creature gets, in both worlds. The defences are the big part: one
 move for each of the twenty old powers. Start with the ones your group lost.

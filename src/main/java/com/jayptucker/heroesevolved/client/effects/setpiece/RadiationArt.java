@@ -31,7 +31,7 @@ import static net.minecraft.util.Mth.sin;
  * flash, a hot shock ring racing over the ground, a green ring following it, smoke and grit thrown up.
  */
 final class RadiationArt {
-    private static final float[] EMBER = rgb(0xFF4A0C), HEAT = rgb(0xFF9330), WHITE_HOT = rgb(0xFFF2D2),
+    static final float[] EMBER = rgb(0xFF4A0C), HEAT = rgb(0xFF9330), WHITE_HOT = rgb(0xFFF2D2),
             TOXIC = rgb(0xC4F23C), TOXIC_DEEP = rgb(0x5FAE1E), EMP = rgb(0x9ADCFF), EMP_PALE = rgb(0xE6F6FF),
             SMOKE = {0.33F, 0.3F, 0.27F}, DUST = {0.62F, 0.56F, 0.48F};
     private static final float[][] DEBRIS = {{0.42F, 0.3F, 0.2F}, {0.5F, 0.5F, 0.5F}, {0.36F, 0.36F, 0.34F}, {0.2F, 0.18F, 0.16F}};

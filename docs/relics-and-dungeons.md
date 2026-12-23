@@ -88,7 +88,10 @@ What they took from the enderman and what they took from the person both matter:
 - **Look one in the eye** and it comes for you first. In a group, one person can hold its attention.
 - **They only fold inside rooms that are open,** so a gate holds them too.
 
-**Planned:** Endborn outside the dungeons (a few in the new world at night, and some that aren't enemies at all).
+**Outside the dungeons** they come at night, and not all of them are enemies: [the new world after dark](the-new-world.md#after-dark).
+
+**They hunt together.** With one that has a power on you, the Striders don't walk up the middle: each goes round to a side of its own and
+comes in as that one casts.
 
 ### Keepers: one per dungeon
 

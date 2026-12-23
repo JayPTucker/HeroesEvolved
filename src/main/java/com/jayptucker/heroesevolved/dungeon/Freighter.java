@@ -375,6 +375,7 @@ public final class Freighter extends Dungeon {
             item.setDeltaMovement(0, .25, 0);
             level.addFreshEntity(item);
         }
+        level.addFreshEntity(com.jayptucker.heroesevolved.nights.FallenLight.piece(level, at.add(0, 1, 0)));
         ExperienceOrb.award(level, at.add(0, 1, 0), 240);
         for (ServerPlayer p : fighters) {
             p.sendSystemMessage(Component.translatable(compass != null ? "dungeon.heroesevolved.navigator.beaten" : "dungeon.heroesevolved.navigator.beaten_again").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));

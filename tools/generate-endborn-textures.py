@@ -4,7 +4,7 @@
 
 Reads where every box lies from EndbornModel.java itself, so the model and its paint can't drift apart, and stops if two
 boxes of one body share a texel. Writes textures/entity/endborn/: four Striders and two Haulers (whose clothes they
-are), the Navigator, and a glow for each body (the one violet eye, and the light in the seams where the halves join).
+are), the Navigator, Tomas in his baker's coat, and a glow for each body (the one violet eye, and the light in the seams where the halves join).
 
 How it is painted: enderman hide is near black with a cold violet lift, never flat; a person's skin and clothes are
 ordinary and worn. The two meet on a ragged line down the face, never a straight one. Every face of every box is lit by the way
@@ -281,6 +281,55 @@ def striders(box):
     yield "strider_hiker", strider(box, 129, "olive", (90, 86, 84), 5, parka, cloth(red, 32, weave=plaid), cloth((72, 84, 56), 33), cloth((112, 94, 66), 34), lambda s: None, hem=2)
 
 
+def tomas(box):
+    """The one in whom the person won: more of him is his own than of any other, and he is still dressed for work."""
+    s, seed = Skin(box), 401
+    white, flour, tone, hair = (226, 218, 200), (246, 242, 232), SKINS["tan"], (58, 40, 30)
+    skin = flesh(tone, seed)
+    face_of(s, "s_head", "s_jaw", tone, hair, seed)
+    # His side of the face runs well past the middle of it; only the one eye and the edge round it are the other's.
+    for y in range(6):
+        for x in range(2 + (hashed(seed, y) > .5), 5):
+            if not (y == 3 and x < 3):
+                s.dot("s_head", "front", x, y, shade(skin("front", x, y, 8, 6), .9 if x < 4 else 1))
+    s.dot("s_head", "front", 3, 3, shade(tone, .7))
+    # Flour, where he wiped his cheek.
+    for x, y in ((6, 5), (7, 4), (5, 5)):
+        s.dot("s_head", "front", x, y, mix(tone, flour, .6))
+    hair_on(s, "s_hair", hair, seed, 4)
+    # A double-breasted baker's coat, cloth buttons in two rows, and a long apron tied over it.
+    s.paint("s_torso", cloth(shade(white, .92), 402))
+    coat = cloth(white, 403, .05)
+    s.paint("s_coat", coat)
+    for y in (2, 4, 6):
+        for x in (2, 5):
+            s.dot("s_coat", "front", x, y, (120, 100, 84))
+    for x in range(8):
+        s.dot("s_coat", "front", x, 8, shade(flour, .74))
+        s.dot("s_coat", "back", x, 8, shade(flour, .74))
+        for y in range(9, box["s_coat"][3]):
+            s.dot("s_coat", "front", x, y, shade(flour, .94 + .08 * hashed(seed, x // 2, y)))
+    # The collar, and a name stitched in it in red.
+    for x in range(8):
+        s.dot("s_coat", "front", x, 0, shade(white, 1.1))
+        s.dot("s_coat", "back", x, 0, shade(white, 1.1))
+    for x in (2, 3, 5):
+        s.dot("s_coat", "back", x, 1, (168, 40, 44))
+    # Both sleeves whole and turned up; his left hand and arm are his, dusted white. The right is all the other's.
+    s.paint("s_sleeve_r", torn(cloth(white, 404, .05), hide(405), 405, 2, 2))
+    s.paint("s_sleeve_l", cloth(white, 406, .05))
+    s.paint("s_fore", torn(cloth(shade(white, .96), 407), hide(407), 407, 10, 2))
+    dusted = lambda f, x, y, w, h: mix(skin(f, x, y, w, h), flour, max(0, (y - h * .45) / h) * 1.3 * (.6 + .4 * hashed(seed, x, y)))
+    s.paint("s_fore_l", dusted)
+    limb_hands(s, "s_hand")
+    check = cloth((92, 98, 108), 408, weave=lambda f, x, y, w, h: (150, 154, 160) if (x + y) % 2 else None)
+    s.paint("s_thigh_r", check)
+    s.paint("s_thigh_l", check)
+    s.paint("s_shin_r", torn(check, hide(409), 409, 5, 4))
+    s.paint("s_shin_l", torn(check, cloth((60, 44, 34), 410), 410, 3, 1))
+    return s
+
+
 # ------------------------------------------------------------------------------------------------ the Haulers
 def hauler(box, seed, tone, hair, vest, shirt, trouser, cap, details):
     s = Skin(box)
@@ -384,6 +433,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     made = dict(list(striders(box)) + list(haulers(box)))
     made["navigator"] = navigator(box)
+    made["tomas"] = tomas(box)
 
     def ribs(s):
         for x, y in ((1, 9), (2, 10), (2, 11), (1, 12), (3, 12)):
@@ -403,7 +453,7 @@ def main():
     print("painted", ", ".join(made))
     if "--sheet" in sys.argv:
         k = 3
-        sheet = Image.new("RGB", (SIZE * k * 5, SIZE * k * 2), (96, 104, 112))
+        sheet = Image.new("RGB", (SIZE * k * 5, SIZE * k * 3), (96, 104, 112))
         for i, skin in enumerate(made.values()):
             im = skin.img.resize((SIZE * k, SIZE * k), Image.NEAREST)
             sheet.paste(im, (i % 5 * SIZE * k, i // 5 * SIZE * k), im)

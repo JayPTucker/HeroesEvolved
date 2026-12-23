@@ -1055,7 +1055,15 @@ public enum Piece {
     END_SEAL_SWEEP(150), END_SEAL_UNDER(46), END_SEAL_CURTAIN(380), END_SEAL_FISSURE(80),
     // Volume Two, Chapter One (reborn/Stirring): Aurora or Sunborn stirring under the skin of whoever it sleeps in, bound to
     // them. Seed: which of the two (0 Aurora, 1 Sunborn) | when (Stirring.When) << 1.
-    REBORN_STIR(com.jayptucker.heroesevolved.reborn.Stirring.LONGEST);
+    REBORN_STIR(com.jayptucker.heroesevolved.reborn.Stirring.LONGEST),
+    // The new world's nights (nights/Nights). NIGHT_SEAM: a seam opening among the trees at origin, seed how many ticks until one
+    // of them steps out of it. FALLEN_LIGHT_TAKEN: a piece of fallen light used, bound to whoever used it, seed the colour of
+    // the power it fills (MimicColors) << 1 | which hand (0 main, 1 off).
+    NIGHT_SEAM(160), FALLEN_LIGHT_TAKEN(34),
+    // What a gifted mob does about a blow (gifted/Guards, GuardGeometry; GuardArt). All of them bound to the mob, scale its
+    // power's colour (MimicColors), target the way it faces. GUARD_UP: a wall or a shield, seed how long it stands | the block it
+    // stands on << 8. GUARD_HIT, GUARD_BROKEN: a blow on it, and the last one: seed which kind | that block << 8.
+    GUARD_UP(96), GUARD_HIT(14), GUARD_BROKEN(30);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

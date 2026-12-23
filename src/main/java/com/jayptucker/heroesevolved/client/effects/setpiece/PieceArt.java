@@ -66,6 +66,8 @@ final class PieceArt {
             case END_HOLE, END_HOLE_TAKE, END_DYING_STRIKE, END_SWORD_SHATTER, END_HOLE_BIT, END_HOLE_ITEM -> HoleArt.draw(c, a, t);
             case END_HOLE_POWER -> TornPowerArt.draw(c, a, t);
             case REBORN_STIR -> StirArt.draw(c, a, t);
+            case NIGHT_SEAM, FALLEN_LIGHT_TAKEN -> NightArt.draw(c, a, t);
+            case GUARD_UP, GUARD_HIT, GUARD_BROKEN -> GuardArt.draw(c, a, t);
             case LANDFALL_BURN -> BurnArt.draw(c, a, t);
             case NOON_RING_MARK, NOON_LANE_MARK, NOON_RING, NOON_LANE, NOON_SWEEP, NOON_FLASH_MARK, NOON_FLASH, NOON_BURST_MARK, NOON_BURST,
                     NOON_WICK, NOON_CRACK, NOON_BACKFIRE, NOON_FALL, NOON_FEED, NOON_TURN -> NoonArt.draw(c, a, t);

@@ -2,10 +2,13 @@ package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
+import com.jayptucker.heroesevolved.events.WorldEvent;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.nights.Nights;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.village.Days;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -24,6 +27,8 @@ import java.util.List;
 public final class RadioCalls {
     /** The mornings (days since the girders) the shop opens again and the call comes. */
     static final int OPENS = 2, CALLS = 4;
+    /** How many more days the call waits for the Endborn's first visit. */
+    static final int PATIENCE = 4;
     /** From this hour a morning has begun for him, and until this one he doesn't ring anybody up for nothing. */
     static final int UP = 1_500, LATE = 14_000;
     /** How long the first night is quiet before he tries it, and how long after a call for help he calls again (ticks). */
@@ -46,9 +51,20 @@ public final class RadioCalls {
     private RadioCalls() {}
 
     /** Days since the girders fell, by the calendar: 0 that day and that night, 1 the next morning. -1: they haven't. */
-    static int day(MinecraftServer server) {
+    public static int day(MinecraftServer server) {
         long fell = RebornData.get(server).fell;
         return fell < 0 ? -1 : (int) Math.max(0, Math.floorDiv(Days.clock(server.overworld()), Days.DAY) - Math.floorDiv(fell, Days.DAY));
+    }
+
+    /**
+     * The day he calls: the fourth, or the second after the Endborn's first visit if rain or an empty world put that off, so
+     * there is always a day between to tell Peter. Not for ever.
+     */
+    static int calls(MinecraftServer server) {
+        ServerLevel world = NewWorld.world(server);
+        if (world == null || !WorldEvent.NIGHTS.on(world)) return CALLS;
+        long came = Nights.firstNight(server);
+        return came < 0 ? CALLS + PATIENCE : (int) Math.clamp(came - 1 - Math.floorDiv(RebornData.get(server).fell, Days.DAY) + 2, CALLS, CALLS + PATIENCE);
     }
 
     @SubscribeEvent
@@ -64,7 +80,9 @@ public final class RadioCalls {
         long hour = server.overworld().getDayTime() % 24_000;
         boolean morning = hour >= UP && hour < LATE;
         if (beat == Beat.LOW && (day > OPENS || day == OPENS && morning)) Reborn.go(server, beat = Beat.SHOP);
-        if (beat.from(Beat.SHOP) && beat.before(Beat.CALL) && (day > CALLS || day == CALLS && morning) && Beat.CALL.before(Beat.BUILT.step(1)) && Reborn.missing(server).isEmpty()) {
+        if (beat == Beat.SHOP && RebornData.get(server).flag(Reborn.VISITED)) Reborn.go(server, beat = Beat.VISITED);
+        int calls = calls(server);
+        if (beat.from(Beat.SHOP) && beat.before(Beat.CALL) && (day > calls || day == calls && morning) && Beat.CALL.before(Beat.BUILT.step(1)) && Reborn.missing(server).isEmpty()) {
             Reborn.go(server, beat = Beat.CALL);
             called = -1;
             times = 0;

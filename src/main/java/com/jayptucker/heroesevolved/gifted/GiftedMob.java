@@ -48,7 +48,7 @@ import java.util.UUID;
 public final class GiftedMob {
     /** Flags the client draws from. */
     public static final int EVIL = 1, CASTING = 2, UNBOUND = 4, SPENT = 8, BOSS = 16, STAGGERED = 32,
-            DAMPENED = 64, WARDED = 128, BREAKING = 256, OPEN = 512;
+            DAMPENED = 64, WARDED = 128, BREAKING = 256, OPEN = 512, FALLEN = 1024, GUARDED = 2048;
 
     final Mob mob;
     Gift gift;
@@ -85,8 +85,12 @@ public final class GiftedMob {
     ResourceLocation reaching;
     /** A renegade's fight: phases, ward, caps and leash ({@link RenegadeFight}); null for every other gift. */
     final RenegadeFight fight;
-    /** How a renegade moves: into range for every move, round its foe, out of a stall, a sword when nullified; or null. */
+    /** How a hostile one moves: into range for the move it wants, round its foe, out of a stall (a renegade, a sword when nullified); or null. */
     final RenegadeWits wits;
+    /** What a hostile one that isn't a renegade does about a blow ({@link Guards}); null for the rest. */
+    final @org.jetbrains.annotations.Nullable Guards guard;
+    /** The move it did last. */
+    String lastMove = "";
     private boolean wasDampened;
 
     private record Later(int at, Runnable run) {}
@@ -96,8 +100,18 @@ public final class GiftedMob {
         this.gift = gift;
         this.readyAt = mob.tickCount + 40;
         this.fight = RenegadeFight.applies(gift) ? new RenegadeFight(this) : null;
-        this.wits = fight != null ? new RenegadeWits(this) : null;
+        this.wits = fight != null || fights(mob, gift) ? new RenegadeWits(this) : null;
+        this.guard = wits != null && fight == null ? new Guards(this) : null;
+        if (guard != null) mob.goalSelector.addGoal(-1, new RenegadeWits.Holding(this));
     }
+
+    /** Whether it stands and fights with its power: a monster or a raider with a hostile one. Villagers, companions and Sylar have their own ways. */
+    private static boolean fights(Mob mob, Gift gift) {
+        return gift.evil() && gift.origin() != Gift.Origin.COLLECTOR && !(mob instanceof AbstractVillager)
+                && !(mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity) && !(mob instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity);
+    }
+    /** Whether its power has the body now, so its own kind's habits wait: casting, reeling, guarding, or getting into place for a move. */
+    public boolean holding() { return casting != null || staggered() || wits != null && wits.holding || guard != null && guard.stands(); }
 
     /** Its renegade fight, or null. */
     public RenegadeFight fight() { return fight; }
@@ -152,6 +166,7 @@ public final class GiftedMob {
     public void falter(int ticks) {
         if (casting != null) cancelCast(true);
         if (wits != null) wits.sheathe();
+        if (guard != null) guard.drop();
         staggerUntil = Math.max(staggerUntil, now() + ticks);
         standStill();
         sync();
@@ -162,7 +177,7 @@ public final class GiftedMob {
      * sideways out of a crouching player's reach (RenegadeWits sets the move control's strafe, and vanilla only lets the
      * sideways input decay by 2% a tick), so a faltering renegade or a dazed Company asset could never be reached.
      */
-    private void standStill() {
+    void standStill() {
         mob.getNavigation().stop();
         mob.getMoveControl().strafe(0, 0);
         mob.setXxa(0);
@@ -198,6 +213,7 @@ public final class GiftedMob {
 
     private void tickInTime() {
         int now = now();
+        if (wits != null && fight == null) wits.letGo();
         // Dampened (a Nullifier round, a field, a Suppressor's quiet): all of its power stops at once, not only its next
         // cast (Trello, December 2026: a renegade's hold, flurry and a move's later steps went on through a round).
         boolean dampened = com.jayptucker.heroesevolved.dampener.Dampening.dampened(mob);
@@ -221,7 +237,7 @@ public final class GiftedMob {
         if (dampened) {
             if (fight != null) fight.tick(now, null, true);
             // Nullified, a renegade isn't helpless: a sword, or its heels (Trello #290).
-            if (wits != null && !GuardianDown.down(mob) && !com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(mob)
+            if (fight != null && !GuardianDown.down(mob) && !com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(mob)
                     && !com.jayptucker.heroesevolved.time.TimeStopService.isStopped(mob) && !staggered() && !Mercy.returning(mob)) wits.nullified(target());
             return;
         }
@@ -231,6 +247,7 @@ public final class GiftedMob {
         if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity && mob.isSleeping()) return;
         if (com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(mob) || com.jayptucker.heroesevolved.time.TimeStopService.isStopped(mob)) return;
         if (staggered()) { standStill(); return; }
+        if (guard != null) guard.tick(now);
         if (fight == null && gift.rarity().boss() && !unbound && !directed && mob.getHealth() <= mob.getMaxHealth() / 2) unbind();
         // A courier in the air (or away over the horizon) has the post to deliver, not a fight.
         LivingEntity target = mob.getTags().contains(com.jayptucker.heroesevolved.village.GiftedWork.COURIER_TAG) ? null : target();
@@ -245,11 +262,11 @@ public final class GiftedMob {
         if (target == null) { idle(now); return; }
         lastCombat = now;
         if (gift.power().equals(ModAbilities.MIMICRY_ID)) copy(target);
-        if (directed) return;
+        if (directed || guard != null && guard.stands()) return;
         // Bound in Aurora's Ribbons with Short Circuit, its gift doesn't answer it yet.
         if (now >= readyAt && !com.jayptucker.heroesevolved.aurora.Ribbons.shorted(mob)) choose(target);
         // A renegade has no weapon (Renegades.disarm): it walks to where its gift reaches.
-        if (casting == null && wits != null) wits.position(target);
+        if (casting == null && wits != null) { if (fight != null || wits.wants(target)) wits.position(target); }
         else if (casting == null && (gift.origin() == Gift.Origin.RENEGADE || gift.origin() == Gift.Origin.ASSET)) close(target);
     }
 
@@ -420,13 +437,10 @@ public final class GiftedMob {
         double distance = Math.sqrt(mob.distanceToSqr(target));
         boolean sight = mob.hasLineOfSight(target);
         List<MobMoves.Move> options = new ArrayList<>();
-        List<Integer> weights = new ArrayList<>();
-        int total = 0;
         for (MobMoves.Move move : MobMoves.known(movePower(), gift.rarity(), unbound)) {
             if (cooldowns.getOrDefault(move.id(), 0) > now() || distance < move.minRange() || distance > move.maxRange()
                     || move.needsSight() && !sight) continue;
-            int weight = move.signature() ? 3 : 2;
-            options.add(move); weights.add(weight); total += weight;
+            options.add(move);
         }
         if (options.isEmpty()) return;
         if (fight != null) { start(rotation(options), target); return; }
@@ -435,10 +449,8 @@ public final class GiftedMob {
             start(com.jayptucker.heroesevolved.story.companion.PeterPick.move(c, options, target), target);
             return;
         }
-        int roll = mob.getRandom().nextInt(total);
-        MobMoves.Move move = options.getLast();
-        for (int i = 0; i < options.size(); i++) { roll -= weights.get(i); if (roll < 0) { move = options.get(i); break; } }
-        start(move, target);
+        MobMoves.Move move = wits != null ? wits.now(options, target) : FightRead.pick(this, options, target);
+        if (move != null) start(move, target);
     }
 
     /**
@@ -491,6 +503,8 @@ public final class GiftedMob {
     public void start(MobMoves.Move move, LivingEntity target) {
         if (directed) reaching = move.power();
         casting = move; castTicks = 0; castTarget = target.getUUID();
+        lastMove = move.id();
+        if (wits != null) wits.done();
         castWindup = windupOf(move);
         mob.getNavigation().stop();
         face(target);
@@ -610,6 +624,7 @@ public final class GiftedMob {
     private void quiet() {
         if (casting != null) cancelCast(true);
         later.clear();
+        if (guard != null) guard.drop();
         pinned = null;
         held = null;
         flurryLeft = 0;
@@ -679,7 +694,7 @@ public final class GiftedMob {
     @SuppressWarnings("unchecked")
     private void follower(int i) {
         ServerLevel level = level();
-        EntityType<? extends Mob> type = gift.origin() == Gift.Origin.TOUCHED || mob instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity ? (EntityType<? extends Mob>) mob.getType()
+        EntityType<? extends Mob> type = gift.origin() == Gift.Origin.TOUCHED || gift.origin() == Gift.Origin.FALLEN || mob instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity ? (EntityType<? extends Mob>) mob.getType()
                 : i % 2 == 0 ? EntityType.VINDICATOR : EntityType.PILLAGER;
         Mob follower = type.create(level);
         if (follower == null) return;
@@ -738,13 +753,15 @@ public final class GiftedMob {
         if (fight != null && fight.phase() >= 3) f |= BREAKING;
         // A renegade with Regeneration, worn down: its neck is open to a blade (Beheading; GiftArt draws the cut line).
         if (Beheading.open(this)) f |= OPEN;
+        if (gift.origin() == Gift.Origin.FALLEN) f |= FALLEN;
+        if (guard != null && guard.up()) f |= GUARDED;
         return f;
     }
 
     /** Sends what the client draws, if it changed. */
     void sync() {
         int flags = flags(), pose = casting != null ? casting.pose().ordinal() : 0, power = MimicColors.index(movePower().getPath());
-        int ward = fight != null ? fight.wardPercent() / 5 : 0;
+        int ward = fight != null ? fight.wardPercent() / 5 : guard != null ? guard.percent() / 5 : 0;
         if (flags == sentFlags && pose == sentPose && power == sentPower && ward == sentWard) return;
         sentFlags = flags; sentPose = pose; sentPower = power; sentWard = ward;
         PacketDistributor.sendToPlayersTrackingEntity(mob, payload());
@@ -754,7 +771,7 @@ public final class GiftedMob {
         return new GiftedMobPayload(mob.getId(), MimicColors.index(movePower().getPath()), gift.rarity().ordinal(), flags(),
                 casting != null ? casting.pose().ordinal() : 0, casting != null ? castWindup : 0,
                 casting != null ? (float) GiftGeometry.around(casting.id()) : 0,
-                fight != null ? fight.wardPercent() : 0, fight != null ? fight.phase() : 0);
+                fight != null ? fight.wardPercent() : guard != null ? guard.percent() : 0, fight != null ? fight.phase() : 0);
     }
 
     /** It is gone (dead, unloaded, cleansed): the bar comes down and the client forgets it. */

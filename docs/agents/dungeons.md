@@ -76,6 +76,11 @@ way through, and the fights are the Endborn's.
 - **Their story:** they fell out of the same hole years before the players did, remember them, and want revenge for the
   End. Lines about them keep to that (`dungeon.heroesevolved.*`, and the ship's log in `tools/generate-freighter-loot.py`).
 
+- **They come at night too** (`nights/`): see [reborn.md](reborn.md#the-nights). One out there is `nightly()`: it may only go for someone
+  `Nights.open`, and goes away by itself once no visit knows it. `still()` only looks; `Kind.TOMAS` only talks; `harmless()` is either.
+- **They hunt together** (`flanks`): with one of them that has a power on the same foe, each Strider takes a place at a side of its own (100° from
+  that one's line, then 135°), waits there, and comes in as it casts or after `FLANK_WAITS`. Test: `GuardsGameTests.endbornComeRoundTheSides`.
+
 ## Generators
 
 | Script | Writes |

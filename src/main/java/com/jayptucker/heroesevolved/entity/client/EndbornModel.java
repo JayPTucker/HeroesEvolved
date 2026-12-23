@@ -180,7 +180,10 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
             HELM = p(-.1, 0, 0, -.12, 0, -.75, 0, 1.15, -.25, -.75, 0, -1.15, -.25, .06, 0, -.06, 0, .15, 0, .05),
             NORTH_FALLS = p(.7, 0, 0, -.2, 0, -.45, 0, .6, -.1, -.45, 0, -.6, -.1, -.8, 1.05, -.6, .85, .9, 5, .14),
             SPENT = p(.95, 0, 0, .35, 0, -.75, 0, .12, -.3, -.75, 0, -.12, -.3, -.5, .85, -.4, .75, .35, 3.8, .12),
-            KNEEL = p(.42, 0, 0, .3, 0, -.85, -.35, .1, -1.15, -.85, .35, -.1, -1.15, -.35, 1.75, -.35, 1.75, .25, 15, .1);
+            KNEEL = p(.42, 0, 0, .3, 0, -.85, -.35, .1, -1.15, -.85, .35, -.1, -1.15, -.35, 1.75, -.35, 1.75, .25, 15, .1),
+            // Tall, arms straight down, its head a little to one side. And both hands up by the shoulders, open, elbows in.
+            TALL = p(-.05, 0, 0, .12, .2, .02, 0, .04, -.04, .02, 0, -.04, -.04, 0, 0, 0, 0, 0, 0, .01),
+            HANDS_UP = p(.06, .05, 0, .1, .07, -.7, .2, .32, -1.95, -.66, -.24, -.34, -2.0, .04, .06, -.04, .1, 0, .6, .04);
 
     /** The pose {@code t} ticks into a list of (tick, pose): eased between each. */
     private static float[] keys(float t, Object... row) {
@@ -219,6 +222,15 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
                 yield m;
             }
             case SPENT -> { float[] m = keys(t, 0, NORTH_FALLS, 10, SPENT, 300, SPENT); m[TX] += Mth.sin(age * .22F) * .05F; yield m; }
+            case WATCH -> { float[] m = keys(t, 0, HANG, 9, TALL, 400, TALL); m[HZ] += Mth.sin(age * .023F) * .1F; yield m; }
+            case HANDS -> {
+                // They aren't quite steady; he never lets them down.
+                float[] m = HANDS_UP.clone();
+                m[RF] += Mth.sin(age * .13F) * .05F; m[LF] += Mth.sin(age * .11F + 1.4F) * .05F;
+                m[RX] += Mth.sin(age * .05F) * .04F; m[LX] += Mth.sin(age * .047F + 2) * .04F;
+                m[TX] += Mth.sin(age * .06F) * .02F;
+                yield m;
+            }
             case DYING -> { float[] m = keys(t, 0, REEL_A, 10, REEL_B, 24, KNEEL, 400, KNEEL); m[TZ] += Mth.sin(age * 1.7F) * .02F * Mth.clamp(t / 60, 0, 1); yield m; }
         };
     }
@@ -282,6 +294,7 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
         if (a != null) {
             float legs = switch (act) { case HOLD, BEARING -> 1 - amount; default -> 1; };
             float in = act == Act.SPENT || act == Act.THROW || act == Act.HOLD ? 1 : smooth(held / 2.5F);
+            if (act == Act.WATCH || act == Act.HANDS) legs = 1 - amount;
             for (int i = 0; i < SIZE; i++) m[i] = Mth.lerp(i >= RL && i <= LK || i == DROP ? in * legs : in, m[i], a[i]);
         } else if (e.isAggressive() || e.getTarget() != null) m[JAW] += .15F;
         if (a == null) gifted(e, m, age);

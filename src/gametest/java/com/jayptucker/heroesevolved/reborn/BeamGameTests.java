@@ -82,7 +82,10 @@ public final class BeamGameTests {
         lab.cells().forEach(c -> cells.put(c.offset().immutable(), c.state()));
         java.util.function.Predicate<Vec3> empty = at -> {
             var s = cells.get(BlockPos.containing(at));
-            return s == null || s.isAir() || s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+            if (s == null || s.isAir()) return true;
+            var shape = s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+            // (A carpet is under a foot, not in its way.)
+            return shape.isEmpty() || shape.max(net.minecraft.core.Direction.Axis.Y) <= at.y - Math.floor(at.y);
         };
         h.assertTrue(!empty.test(TRACKER.add(0, -.6, 0)) || !empty.test(TRACKER.add(0, -.2, 0)), "The tracker lies on the table");
         h.assertTrue(LEFT.distanceTo(RIGHT) > .9 && LEFT.distanceTo(HANDS.multiply(1, 0, 1).add(0, LEFT.y, 0)) < 1.3, "Two of them, side by side, in reach of it");
@@ -144,6 +147,17 @@ public final class BeamGameTests {
             s.day(server, 2, 2_000);
             RadioCalls.look(server);
             h.assertTrue(Reborn.at(server, Beat.SHOP), "The second morning it has blown over: " + Reborn.beat(server));
+            // The Endborn came last night: Peter hears of it, and the call is where it always was.
+            com.jayptucker.heroesevolved.nights.Nights.first(server, false);
+            h.assertTrue(RadioCalls.calls(server) == RadioCalls.CALLS + RadioCalls.PATIENCE, "Rained off every night, the call waits a while and no longer");
+            com.jayptucker.heroesevolved.nights.Nights.first(server, true);
+            h.assertTrue(RadioCalls.calls(server) == RadioCalls.CALLS, "They came on the second night: the fourth morning, " + RadioCalls.calls(server));
+            Reborn.visited(server);
+            h.assertTrue(Reborn.at(server, Beat.VISITED) && Reborn.lead(s.left).contains("Peter"), "There is something to tell him");
+            data.flag(Reborn.TOLD_PETER, true);
+            h.assertTrue(Reborn.lead(s.left).contains("Peter has gone up to the lab"), "and once he knows, he is at the lab");
+            Reborn.set(server, Beat.SHOP);
+            data.flag(Reborn.VISITED, false);
             s.day(server, 4, 2_000);
             RadioCalls.look(server);
             h.assertTrue(Reborn.at(server, Beat.SHOP), "On the fourth he waits while somebody has never been to the town: " + Reborn.missing(server));
@@ -155,6 +169,39 @@ public final class BeamGameTests {
             h.assertTrue(TrackerItem.lost(s.left), "With the tracker gone he has another");
             TrackerItem.give(s.left);
             h.assertTrue(TrackerItem.has(s.left) && !TrackerItem.lost(s.left), "and one is enough");
+        } finally { EndBattleGameTests.clean(h); }
+        h.succeed();
+    }
+
+    /** A main quest doesn't begin without the people it takes, and says so; an admin can give the power to somebody else, or let them past. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.team", timeoutTicks = 400)
+    public static void aQuestWaitsForItsTeam(GameTestHelper h) {
+        try (Told s = new Told(h, true)) {
+            for (ServerPlayer p : s.both()) s.into(p, s.town.plan.bell());
+            Reborn.set(s.server, Beat.CALL);
+            h.assertTrue(Team.lacks(s.both(), Team.Quest.TABLE).isEmpty() && Team.may(s.server, s.both(), Team.Quest.TABLE), "Both of them, asleep in two of them, are a team");
+            h.assertTrue(Team.missing(s.server).isEmpty() && !Reborn.lead(s.left).contains("team of Evolved"), "Nothing holds it up: " + Reborn.lead(s.left));
+            h.assertTrue(Team.lacks(s.both(), Team.Quest.GIRDERS).equals(List.of(NewPowers.REDSHIFT)), "Nobody has Redshift");
+            // Sunborn is gone, and nobody stands in for it.
+            s.right.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
+            h.assertTrue(!Team.may(s.server, s.both(), Team.Quest.TABLE), "One of the two isn't enough");
+            h.assertTrue(EndBattleGameTests.heard(s.left, "team of Evolved people") > 0 && EndBattleGameTests.heard(s.left, "Sunborn") == 0, "It says why, and names nothing nobody knows of yet");
+            h.assertTrue(Team.missing(s.server).equals(List.of(NewPowers.SUNBORN)) && Reborn.lead(s.left).contains("team of Evolved people") && RebornAdmin.status(s.server).contains("HELD UP: nobody here has Sunborn"),
+                    "The Journal and the console say what holds it up: " + RebornAdmin.status(s.server));
+            // Two of them are enough, whoever else came down with them and isn't on.
+            RebornData.get(s.server).cast.put(java.util.UUID.randomUUID(), "Away");
+            net.minecraft.server.level.ServerLevel world = NewWorld.world(s.server);
+            Vec3 table = KitchenTable.at(world, "table_middle", 0).subtract(0, 1, 0);
+            for (ServerPlayer p : s.both()) p.setPos(table);
+            h.assertTrue(!Gathering.here(world, "test", Team.Quest.TABLE, table, 6, List.of(), net.minecraft.network.chat.Component.literal("G"), 0, "Come?"), "One of the two is there, and it isn't enough");
+            PlayerAbilityService.assignShared(s.right, NewPowers.SUNBORN);
+            h.assertTrue(Team.lacks(s.both(), Team.Quest.TABLE).isEmpty() && Gathering.here(world, "test", Team.Quest.TABLE, table, 6, List.of(), net.minecraft.network.chat.Component.literal("G"), 0, "Come?"),
+                    "Both are there, and nobody waits for who is away: " + s.left.position() + s.right.position() + table);
+            h.assertTrue(!Gathering.here(world, "test", table, 6, List.of(), net.minecraft.network.chat.Component.literal("G"), 0, "Come?"), "A scene that takes no powers still waits for everyone");
+            s.right.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
+            int past = RebornAdmin.STARTS.length - 1;
+            h.assertTrue(RebornAdmin.start(s.server, null, past).contains("go on without") && Team.may(s.server, List.of(s.left), Team.Quest.TABLE) && Team.missing(s.server).isEmpty(), "Unless an admin lets them past");
+            h.assertTrue(RebornAdmin.start(s.server, null, past).contains("need the people") && !Team.may(s.server, s.both(), Team.Quest.TABLE), "and no longer");
         } finally { EndBattleGameTests.clean(h); }
         h.succeed();
     }
@@ -200,11 +247,14 @@ public final class BeamGameTests {
         Barn.Spot barn = FirstTown.barn(s.world);
         try {
             h.assertTrue(barn != null, "There is a barn");
+            h.assertTrue(!com.jayptucker.heroesevolved.nights.Nights.sheltered(s.world, barn.door()) && com.jayptucker.heroesevolved.nights.Nights.sheltered(s.world, Reborn.place(s.world, Beat.Spot.SHOP)),
+                    "The town's lamps keep the Endborn off, and the barn is past the last of them");
             s.hold(barn.door(), 3);
             Vec3 in = BarnNight.middle(barn);
-            for (ServerPlayer p : s.both()) s.into(p, BlockPos.containing(in));
-            s.data.beat = Beat.BARN;
+            // (The day first: what is put in them counts its mornings from it.)
             s.server.overworld().setDayTime(30 * Days.DAY + 12_600);
+            for (ServerPlayer p : s.both()) s.into(p, BlockPos.containing(in));
+            Reborn.set(s.server, Beat.BARN);
         } catch (RuntimeException | Error broken) { s.close(); EndBattleGameTests.clean(h); throw broken; }
         s.play(h, List.of(
                 () -> { h.assertTrue(!BarnNight.due(s.server), "Not before dark"); s.server.overworld().setDayTime(30 * Days.DAY + 13_400); return true; },
@@ -320,7 +370,8 @@ public final class BeamGameTests {
             town.arrive(p.getUUID());
             // (Crossing took whatever they had: it lies down in them afterwards.)
             p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
-            PlayerAbilityService.assignDormantAbility(p, p == left ? NewPowers.AURORA : NewPowers.SUNBORN);
+            // (Shared: a player of an earlier test may still have the claim to it.)
+            if (!PlayerAbilityService.assignShared(p, p == left ? NewPowers.AURORA : NewPowers.SUNBORN)) throw new AssertionError("Nothing lies down in " + p.getUUID());
         }
         /** Nobody ticks a test's players: they stay where they were put. */
         void keep(Vec3 at) { for (ServerPlayer p : both()) if (p.position().distanceTo(at) > 6) p.moveTo(at.x, at.y, at.z); }
@@ -329,9 +380,16 @@ public final class BeamGameTests {
         void hold(BlockPos round, int reach) {
             ChunkPos.rangeClosed(new ChunkPos(round), reach).filter(c -> !held.contains(c)).toList().forEach(c -> {
                 held.add(c);
-                world.getChunkSource().addRegionTicket(TicketType.FORCED, c, 0, c);
+                world.getChunkSource().addRegionTicket(TicketType.FORCED, c, 2, c);
                 world.getChunk(c.x, c.z);
             });
+        }
+
+        private String why() {
+            var home = TurningData.get(server).home;
+            BlockPos day = home == null ? null : home.cell(13, 1, 7);
+            return "Guynorman " + Neighbour.guynorman() + " of " + day + (day != null && world.isPositionEntityTicking(day) ? ", ticking" : ", asleep") + ", " + world.players().size() + " in the world, frames "
+                    + world.getEntitiesOfClass(ItemFrame.class, left.getBoundingBox().inflate(24)).size();
         }
 
         /** Each of {@code steps} until it says yes, answering whatever is asked on the way; then all of it is put back. */
@@ -343,7 +401,7 @@ public final class BeamGameTests {
                     Dialogue.Talk talk = Dialogue.of(left) != null ? Dialogue.of(left) : Dialogue.of(right);
                     if (talk != null && h.getTick() % 2 == 0) for (ServerPlayer p : both()) if (Dialogue.of(p) == talk) { if (talk.asking()) Dialogue.choose(p, 0); else Dialogue.advance(p); }
                     at[1]++;
-                    h.assertTrue(at[1] < 3_000, "Step " + at[0] + " never came: " + Reborn.beat(server) + ", " + TrackerScene.ticks() + ", " + OldPeter.actor() + ", " + left.position() + ", " + Reborn.missing(server));
+                    h.assertTrue(at[1] < 3_000, "Step " + at[0] + " never came: " + Reborn.beat(server) + ", " + TrackerScene.ticks() + ", " + OldPeter.actor() + ", " + why() + ", " + left.position() + ", " + Reborn.missing(server));
                     if (steps.get(at[0]).getAsBoolean()) { at[0]++; at[1] = 0; }
                     if (at[0] == steps.size()) { close(); EndBattleGameTests.clean(h); h.succeed(); }
                 } catch (RuntimeException | Error broken) { close(); EndBattleGameTests.clean(h); throw broken; }
@@ -355,7 +413,7 @@ public final class BeamGameTests {
             closed = true;
             TrackerScene.stop();
             BarnNight.stop();
-            held.forEach(c -> world.getChunkSource().removeRegionTicket(TicketType.FORCED, c, 0, c));
+            held.forEach(c -> world.getChunkSource().removeRegionTicket(TicketType.FORCED, c, 2, c));
             RebornData old = RebornData.load(before, server.registryAccess());
             data.restart();
             data.beat = old.beat; data.off = old.off; data.owed.clear(); data.without.clear();

@@ -128,11 +128,52 @@ quicker the nearer you are.** There is one between you. If nobody has it any mor
 
 His kitchen wall has a hole in it from then on, and later a tarpaulin.
 
+### Quests that take a team
+
+Some of the story **needs the people whose powers it uses, and only them.** Until they are there it doesn't start, and it tells you: *you need
+a team of Evolved people for this.* It can be just them. The others are asked to come, and it waits half a minute for them.
+
+| Quest | Whom it takes |
+| --- | --- |
+| The girders at the picture house | whoever Redshift sleeps in |
+| Guynorman's table, and the tracker | Aurora and Sunborn |
+
+Everything else in the story takes no power, and waits for everyone who fell together. If one of you has stopped playing, whoever runs the
+world can give what they had to somebody else, or let you past without it (the console's Reborn row, *Let anyone past without the team*).
+
 ### The tall ones
 
 Everybody in the towns has heard of them, and nobody has seen one and come back to say so. Ask, and each person tells you something
 different. Some of it is useful. **They fold:** they stand there, and then they stand beside you. **Water stops it.** While they are wet they can't
 step away, and it hurts them, so throw a bucket, stand in a stream, or wait for rain.
+
+## After dark
+
+### They come for you
+
+From the second night after the girders, the **Endborn** come for whoever is out of town after dark. **The first visit always comes.** After that
+it is about one dry night in three, never two in a row.
+
+- **Somebody comes to warn you first,** once: very tall, in a baker's coat, with both hands up. Let him speak. He leaves something behind, and Peter would know it.
+- **It goes quiet.** Not a cricket. A few seconds later violet seams open along the trees, and they step out.
+- **Two of them for one of you,** and one more for each friend with you, up to six. From about Power Level 4 one is a Hauler. From about 6 one has an old power.
+- **Shut the door.** They can only step to what they can see. Behind a shut door you're safe, and they stand outside and look in. Leave it open, or a
+  hole in the wall, and one of them will find it.
+- **They don't come into a town,** or in the rain, and they leave at dawn. You can't sleep while they are out there.
+- **They hunt together.** The one with a power keeps you busy while the others come round your sides. Put your back to something, or go for that one first.
+
+On other nights one of them may only stand a long way off and look at you. Walk toward it and it's gone.
+
+### Old powers in monsters
+
+What the hole tore out of you came down here too. After dark, about once a night near each group, one zombie, skeleton or witch is **lit in the
+colour of an old power**, so you can see it from far off, and it uses that power well. **The powers your own group lost come back first.** In
+the town's story there are none before the tracker. How they fight and defend themselves is in [gifted-mobs.md](gifted-mobs.md#how-they-fight).
+
+**Each drops a piece of fallen light.** Use it, and your new power is full to the brim at once. Or keep it: they will be worth something later. But
+**three or more carried between you bring the Endborn on any dry night.**
+
+Both can be switched off for a world (`/heroesevolved events`, or the console: the Endborn's nights, and fallen light).
 
 ## Living there
 

@@ -57,6 +57,9 @@ public final class Reborn {
     private static final Map<Beat.Spot, BlockPos> PLACES = new EnumMap<>(Beat.Spot.class);
     private static @Nullable TownPlan placed;
 
+    /** The flags of {@link RebornData}: the Endborn's first visit is over, and Peter has been told about it. */
+    static final String VISITED = "visited", TOLD_PETER = "peter:told";
+
     private Reborn() {}
 
     // ------------------------------------------------------------------
@@ -85,6 +88,12 @@ public final class Reborn {
         if (!on(server) || !beat(server).before(to)) return false;
         set(server, to);
         return true;
+    }
+
+    /** The Endborn have been here once ({@code nights/Nights}): there is something to tell Peter, as soon as his shop is open again. */
+    public static void visited(MinecraftServer server) {
+        RebornData.get(server).flag(VISITED, true);
+        if (at(server, Beat.SHOP)) go(server, Beat.VISITED);
     }
 
     /** The story is at {@code to}, wherever it was (the console's; a scene uses {@link #go}). */
@@ -234,7 +243,10 @@ public final class Reborn {
     public static @Nullable String lead(ServerPlayer p) {
         MinecraftServer server = p.getServer();
         if (server == null || !NewWorld.crossed(p)) return null;
-        String story = !running(server) ? null : beat(server) == Beat.TOWN ? town(server, p) : beat(server) == Beat.TOUR ? Tour.lead(server) : beat(server).lead;
+        String story = !running(server) ? null : !Team.missing(server).isEmpty()
+                ? "What comes next takes a team of Evolved people, and not all of them are with you. If one of you has stopped playing, whoever runs this world can give what they had to somebody else."
+                : beat(server) == Beat.TOWN ? town(server, p) : beat(server) == Beat.TOUR ? Tour.lead(server)
+                : at(server, Beat.VISITED) && RebornData.get(server).flag(TOLD_PETER) ? "Peter has gone up to the lab, to talk to Lily. Stay near the town, and be indoors after dark." : beat(server).lead;
         return story != null ? story : elsewhere(p);
     }
 
@@ -322,6 +334,8 @@ public final class Reborn {
             if (!away.isEmpty()) line = "Wait for " + names(away);
         }
         if (beat == Beat.TOUR) line = Tour.track(server);
+        // (He has been told: there is nowhere to send them until Guynorman calls.)
+        if (beat == Beat.VISITED && RebornData.get(server).flag(TOLD_PETER)) return new RebornLeadPayload("Be indoors after dark", Optional.empty());
         if (line.isEmpty()) return RebornLeadPayload.NOTHING;
         return new RebornLeadPayload(line.length() > 120 ? line.substring(0, 119) + "…" : line, Optional.ofNullable(place(world, beat.to)));
     }

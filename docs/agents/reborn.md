@@ -12,6 +12,8 @@ is in [new-world.md](new-world.md#the-first-town).
 | The town's rumours of the tall ones | `town/TownTalk` (`TALL_TALES`, `TALL_CHILD`, `TALL_POLICE`) |
 | Lily's map of the town (the tour's reward) | `reborn/TownMap` |
 | Getting everybody to a scene | `reborn/Gathering` (`here`, `round`, `put`) |
+| Whom a main quest can't be done without | `reborn/Team` (`Quest`, `may`, `enough`, `missing`) |
+| The nights: visits, watchers, Tomas, fallen light | `nights/`; [below](#the-nights) |
 | Guynorman's kitchen table, his radios | `reborn/KitchenTable`, `reborn/Radios` (096.30: the radio mod wants three figures and two, and clears any other as it is carried; `Radios.call` is how he talks to them from here on), `turning/Neighbour` |
 | Lily, and her tour | `reborn/Lily`, `reborn/Tour`; the way through any town on foot is `town/TownWay` |
 | Old Peter: the scene, where he is, what he sells | `reborn/PeterScene`, `reborn/OldPeter`, `reborn/PeterShop` |
@@ -43,6 +45,10 @@ is in [new-world.md](new-world.md#the-first-town).
   End's portal and is still to come. Newcomers and those who came late are never waited for. It is worked out fresh
   until the kitchen table, where `settle` fixes it. A scene that needs everybody asks `Reborn.missing(server)` (their names, for
   the line that says who) and starts when it is empty; an admin can take someone off for good.
+- **A main quest takes the people whose powers it uses, and only them** (decided, 2026-12-23). A scene that uses a power is a row of `Team.Quest`
+  and passes it to `Gathering.here`: it is ready when those people are there, asks the others, and holds on `GRACE` ticks for
+  them. Nobody stands in for a missing power. A quest's place keeps people out by the same question (`Team.enough`). An admin's switch
+  (`Team.ANYONE`, off) lets a group past without a power **nobody on the server has**; one somebody has is still waited for.
 - **What a player did is a `Deed`**, given with `Reborn.credit(player, deed)`: once each, whoever asks again. It marks its
   objective and teaches its Mastery. Nobody has a power for most of the chapter, so the Mastery is **owed** until their new power
   wakes, and paid then. (Without that the first evening of the story would have taught nothing.)
@@ -77,6 +83,20 @@ is in [new-world.md](new-world.md#the-first-town).
 - **The console shows it harmlessly** (`Cutscene`, a `Rehearsal` in `Showing`): one player plays every part, and the wall is only gone on their screen
   (`LabWall.show`).
 - **Anyone with no part of their own** stands where `watcher(i)` says. `BeamGameTests` checks that nobody stands in anybody, or in its way.
+
+## The nights
+
+`nights/` belongs to the new world, not to the story: it asks `Reborn` when there is one, and has a clock of its own when there isn't.
+
+- **`Nights` decides once per night,** for the whole world, and `NightsData` saves it: `HUNT`, `WATCHER` or `NOTHING`. Groups are `PlayerGroups` 48 blocks
+  apart. Three pieces of fallen light in one group (`pieces`) count as a visit on any dry night.
+- **`NightHunt` is one visit:** quiet, a seam each (`SEAM` ticks, shared with `NightArt`), then the pack. Whoever has a foe fights; whoever hasn't takes a
+  `post` round the last place they knew. One at a time looks for a `gap` it can see somebody through. **They step only to what they can see** (`EndbornEntity.sees`), which is
+  the whole of "shut the door", so never give them a second way in.
+- **`NightGround.at` is where one of them can stand** outside: solid top, room for three blocks, not in a town or a dungeon. `side` picks several along the trees.
+- **Everything out there is forgotten with the server** (`Nights.stopped`), and an Endborn whose visit is gone folds away by itself.
+- **`FallenLight.wake` makes a lit monster:** a gifted mob of origin `FALLEN`, marked rolled and touched so nothing else gives it a power, scaled by `MobScaling.keepPace`.
+- Tests: `nights/NightsGameTests` (one batch each). Photographs: `-Ponly=nights`, `-Ponly=guards` (`nights/NightStage`, `gifted/GuardStage`).
 
 ## Rules for its words
 

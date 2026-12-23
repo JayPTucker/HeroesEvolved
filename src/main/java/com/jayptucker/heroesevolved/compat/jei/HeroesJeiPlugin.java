@@ -75,6 +75,8 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, ModItems.HAITIAN_NECKLACE.get(), "haitian_necklace");
             info(registration, ModItems.SHIPS_COMPASS.get(), "ships_compass");
             info(registration, ModItems.LILYS_TRACKER.get(), "lilys_tracker");
+            info(registration, ModItems.FALLEN_LIGHT.get(), "fallen_light");
+            info(registration, ModItems.DRIFT_BUTTON.get(), "drift_button");
             info(registration, ModItems.ACTIVATING_EVOLUTION.get(), "activating_evolution");
             info(registration, ModItems.FORMULA_VIAL.get(), "formula_vial");
             info(registration, ModItems.FORMULA_SYRINGE.get(), "formula_syringe");

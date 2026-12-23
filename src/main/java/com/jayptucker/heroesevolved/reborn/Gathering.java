@@ -15,6 +15,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,6 +30,9 @@ import java.util.UUID;
  * scene that is ready asks {@link #here} each second until it says yes. Whoever the story waits for ({@link Reborn#cast}) and
  * is somewhere else in the new world gets one question in the box, "be there?", and <b>nobody is moved without saying yes</b>.
  * Somebody who is away altogether holds the scene up, as the Journal says, until an admin takes them off the list.
+ *
+ * <p><b>A scene that takes particular powers ({@link Team.Quest}) waits only for the people who have them</b> (decided,
+ * 2026-12-23). The others are asked too, and it holds on {@link #GRACE} ticks for whoever could still come, no longer.</p>
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Gathering {
@@ -36,11 +41,17 @@ public final class Gathering {
     /** Somebody this near is on their way in: they are asked only if they still aren't there after {@link #WALK_IN} ticks. */
     private static final double NEARLY = 48;
     private static final int WALK_IN = 20 * 15;
+    /** How long a scene whose own people are there waits for the rest of them. */
+    static final int GRACE = 20 * 25;
+    /** How long those there are left to wait before they are told whom it takes. */
+    private static final int TELLS = 20 * 5;
     /** Someone hurt this lately is busy: they are asked once it is over. */
     private static final int FIGHTING = 100;
 
     private static final Map<UUID, Long> ASKED = new HashMap<>();
-    private static final Set<UUID> COMING = new HashSet<>();
+    private static final Set<UUID> COMING = new HashSet<>(), LATER = new HashSet<>();
+    /** Since when a scene has had its own people, or has had somebody there and not them; or -1. */
+    private static long ready = -1, lacking = -1;
     /** When each of those nearly there was first seen. */
     private static final Map<UUID, Long> NEAR = new HashMap<>();
     private static String scene = "";
@@ -52,26 +63,45 @@ public final class Gathering {
      * {@code name}'s words, and brings whoever says yes to one of {@code spots}, facing {@code at}. {@code id} names the scene.
      */
     static boolean here(ServerLevel world, String id, Vec3 at, double reach, List<BlockPos> spots, Component name, int voice, String question) {
-        if (!scene.equals(id)) { scene = id; ASKED.clear(); COMING.clear(); NEAR.clear(); }
+        return here(world, id, null, at, reach, spots, name, voice, question);
+    }
+    /** The same, for a scene that takes the people of {@code quest} and nobody else: it is ready when they are there. */
+    static boolean here(ServerLevel world, String id, @Nullable Team.Quest quest, Vec3 at, double reach, List<BlockPos> spots, Component name, int voice, String question) {
+        if (!scene.equals(id)) { clear(); scene = id; }
         MinecraftServer server = world.getServer();
-        boolean all = true;
+        boolean all = true, coming = false;
         for (UUID who : Reborn.cast(server).keySet()) {
             ServerPlayer p = Bearer.online(server, who);
-            if (p != null && near(p, world, at, reach)) { ASKED.remove(who); COMING.remove(who); NEAR.remove(who); continue; }
+            if (p != null && near(p, world, at, reach)) { ASKED.remove(who); COMING.remove(who); NEAR.remove(who); LATER.remove(who); continue; }
             all = false;
             if (p == null || !p.isAlive() || p.isSpectator() || p.level() != world || CutsceneGuard.watching(p)) continue;
+            if (!LATER.contains(who)) coming = true;
             if (COMING.remove(who)) { bring(p, world, at, reach, spots); continue; }
             long now = server.getTickCount();
             if (Dialogue.of(p) != null || now - ASKED.getOrDefault(who, -100_000L) < AGAIN || p.tickCount - p.getLastHurtByMobTimestamp() < FIGHTING && p.getLastHurtByMob() != null) continue;
             if (p.position().distanceToSqr(at) > NEARLY * NEARLY) NEAR.remove(who);
             else if (now - NEAR.computeIfAbsent(who, k -> now) < WALK_IN) continue;
             ASKED.put(who, now);
+            LATER.remove(who);
             Dialogue.start(p, p, Speech.NO_FACE, name, voice, new Dialogue.Script().ask(question, null,
                     Dialogue.option("Yes. Take me there.", then -> then.then(() -> COMING.add(who))),
-                    Dialogue.option("Not yet.", then -> {})), null);
+                    Dialogue.option("Not yet.", then -> then.then(() -> LATER.add(who)))), null);
         }
-        return all && !Reborn.cast(server).isEmpty();
+        if (quest == null) return all && !Reborn.cast(server).isEmpty();
+        List<ServerPlayer> there = round(world, at, reach);
+        long now = server.getTickCount();
+        if (!Team.enough(server, there, quest)) {
+            ready = -1;
+            if (there.isEmpty()) lacking = -1;
+            else if (lacking < 0) lacking = now;
+            else if (now - lacking > TELLS) Team.may(server, there, quest);
+            return false;
+        }
+        lacking = -1;
+        if (ready < 0) ready = now;
+        return all || !coming || now - ready > GRACE;
     }
+    private static void clear() { ASKED.clear(); COMING.clear(); NEAR.clear(); LATER.clear(); ready = lacking = -1; scene = ""; }
 
     static boolean near(ServerPlayer p, ServerLevel world, Vec3 at, double reach) {
         return p.isAlive() && !p.isSpectator() && p.level() == world && Math.abs(p.getY() - at.y) < 5 && p.position().distanceToSqr(at) <= reach * reach;
@@ -102,5 +132,5 @@ public final class Gathering {
         p.resetFallDistance();
     }
 
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { ASKED.clear(); COMING.clear(); NEAR.clear(); scene = ""; }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { clear(); }
 }

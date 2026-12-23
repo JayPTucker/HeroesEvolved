@@ -19,6 +19,7 @@ runs them with the village and radiation tests).
 | A **raid's champion** | Each wave's leader (the one with the banner) has a 30% chance (`villages.giftedRaidChampionChance`), more in later waves. **The last wave's leader always is.** | Rare or better from the second half; the last wave Epic or better |
 | A **patrol leader** | 35% of pillager patrol leaders (`villages.giftedPatrolLeaderChance`): a named mini-boss crossing the land, perhaps past your home. | Rare or better |
 | A **wild one** | 1% of illagers that spawn on their own, outside a raid or patrol (`villages.giftedWildChance`); vanilla rarely spawns them that way. | any |
+| A **monster with fallen light** (the new world) | After dark, about one a night near each group of players: [the new world after dark](the-new-world.md#old-powers-in-monsters) | Mostly Uncommon and Rare; a mini-boss only from about Power Level 8 |
 | A **touched monster** (hard mode) | Once the Wither has been beaten in the world, 5% of the Overworld's zombies, husks, drowned, zombie villagers, skeletons, strays, bogged and witches that spawn on their own (`villages.witherTouchedChance`; the `heroesevolved:wither_touchable` tag). The Wither's scattered light woke a power in them ([wither.md](wither.md#its-death)). An Epic one calls its own kind to its side, not raiders. | 70% Uncommon, 25% Rare, 5% Epic |
 
 ## A gift wakes: guardian or renegade
@@ -163,8 +164,27 @@ effects: Pyrokinesis's fire, Electrokinesis's forks, Quake's rings):
 | Shapeshifting | beast lunge, terrify | Apex Form (grows half again its size) |
 | Empathic Mimicry | none of its own: it **copies the power of whoever it fights** (yours, or a guardian's) | |
 
+**They read the fight.** Everything hostile with a power goes for the move that suits the moment: an area blow when two of you
+stand together, a reaching one when you're in the air, and nothing that would do no good. It walks to where that move works from,
+so a fire zombie keeps its distance and a quake one closes in. **While a power is ready it leaves its bow and its claws alone.** While
+everything cools down it is a zombie or a skeleton again.
+
+**And each has one answer to a blow** (renegades have their ward instead). It uses it when you hit it, then has to rest about eleven seconds
+(less for the stronger ones), so a second blow gets through:
+
+| Powers | What it does | How to beat it |
+| --- | --- | --- |
+| Cryokinesis, Geokinesis, Matter Assembly | A **wall** of ice, stone or plates stands up in front of it | Walk round it, or break it |
+| Invisibility, Hydrokinesis, Induced Radioactivity, Shapeshifting | A **shell** closes all round it: a force field, water, light, scales | Break it. It holds about a quarter of the mob's health |
+| Superspeed, Space-Time, Flight, Telepathy, Vibe | It **isn't there any more**: a step aside, a fold, a leap | Hit it again |
+| Electrokinesis, Pyrokinesis, Quake, Sonic Resonance, Power Amplification | It takes half the blow and winds up a **burst** that throws off everyone near | Step out of the ring, or break the windup |
+| Telekinesis | It **catches** the blow, and throws it back | Step aside, or break the windup |
+| Regeneration | Most of the wound **closes** again after two and a half seconds | Hit it once more before it does |
+
+Breaking a wall or a shell makes it reel, wide open, for two seconds. It has no answer while it casts or reels, or with its power switched off.
+
 **Every move can be read before it lands.** A ring fills at the mob's feet in its power's colour while it winds up
-(full when the move lands), its hands glow where the move will leave them, an illager raises its arms (both for a cast,
+(full when the move lands), its hands glow where the move will leave them, an illager, a zombie or a skeleton raises its arms (both for a cast,
 one aimed at you for a pointed move, both overhead for a slam), and each move has its own sound. Marked moves show where
 they will land (a ring of fire, a telegraph bolt, a geyser's mark, a frequency ring): step out of it.
 

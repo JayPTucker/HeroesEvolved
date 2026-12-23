@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.combat;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
+import com.jayptucker.heroesevolved.asylum.Asylum;
 import com.jayptucker.heroesevolved.company.CompanyAttention;
 import com.jayptucker.heroesevolved.company.CompanyOps;
 import com.jayptucker.heroesevolved.company.Investigation;
@@ -11,6 +12,7 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.intro.Danger;
 import com.jayptucker.heroesevolved.network.AdminStatePayload.EventEntry;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModEntities;
@@ -71,8 +73,8 @@ public final class MobScalingGameTests {
     }
 
     /** A skeleton (always 20 health, no random bonus) that appeared this way; null leaves it with no spawn reason. */
-    private static Skeleton skeleton(GameTestHelper h, MobSpawnType type) {
-        ServerLevel level = h.getLevel();
+    private static Skeleton skeleton(GameTestHelper h, MobSpawnType type) { return skeleton(h, h.getLevel(), type); }
+    private static Skeleton skeleton(GameTestHelper h, ServerLevel level, MobSpawnType type) {
         Skeleton mob = EntityType.SKELETON.create(level);
         mob.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 2, 4))));
         if (type != null) mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), type, null);
@@ -183,6 +185,13 @@ public final class MobScalingGameTests {
                 && !MobScaling.eligible(appeared(h, EntityType.VILLAGER, MobSpawnType.NATURAL)), "Animals and villagers never");
         h.assertTrue(!MobScaling.eligible(appeared(h, EntityType.WITHER, MobSpawnType.NATURAL))
                 && !MobScaling.eligible(appeared(h, EntityType.WARDEN, MobSpawnType.NATURAL)), "Bosses never: they scale by their party");
+
+        // The new world is a world, not one of our places: its wild monsters keep up too (they never did, by accident).
+        for (var there : List.of(NewWorld.WORLD, NewWorld.NETHER, NewWorld.END)) {
+            h.assertTrue(MobScaling.eligible(skeleton(h, h.getLevel().getServer().getLevel(there), MobSpawnType.NATURAL)), "A wild monster in " + there.location() + " scales");
+        }
+        h.assertTrue(!MobScaling.eligible(skeleton(h, h.getLevel().getServer().getLevel(Asylum.DIMENSION), MobSpawnType.NATURAL)),
+                "One in a place of ours doesn't");
 
         // Appearing in a world with nobody near: decided, at no level, its kind's own health.
         Skeleton lone = skeleton(h, MobSpawnType.NATURAL);

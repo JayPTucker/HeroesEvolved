@@ -69,6 +69,9 @@ public final class OldPeter {
     private static @Nullable Shop shop;
     private static final List<Prop.Thing> SHELF = new ArrayList<>();
     private static long shelved = -1;
+    /** How long he is up at the lab with Lily, once they have told him what came for them (ticks); and until when. */
+    private static final int AT_THE_LAB = 20 * 60 * 6;
+    private static int outUntil = -1;
 
     private OldPeter() {}
 
@@ -106,9 +109,13 @@ public final class OldPeter {
         if (!Reborn.on(server) || RebornData.get(server).beat.from(Beat.SHOP)) return true;
         return Reborn.at(server, Beat.TOUR) && Tour.past(server, Tour.Stop.SHOP);
     }
+    /** Whether he has shut the till and gone up to the lab. */
+    static boolean out(MinecraftServer server) { return server.getTickCount() < outUntil; }
+
     /** Where he should be, or null for nowhere anybody can find him. */
     private static @Nullable BlockPos post(ServerLevel world, Shop shop) {
         if (!keeps(world.getServer())) return null;
+        if (out(world.getServer())) return null;
         long time = world.getDayTime() % 24_000;
         return time >= OPENS && time < BENCH ? shop.counter : time >= BENCH && time < IN ? shop.bench.get(shop.bench.size() / 2) : null;
     }
@@ -155,8 +162,9 @@ public final class OldPeter {
             if (bench) return;
             him.stopRiding();
         }
-        // In for the night: through the shop, and gone once he is in the back.
-        Vec3 at = Vec3.atBottomCenterOf(post == null ? shop.back : bench ? post.relative(shop.out) : post);
+        // In for the night: through the shop, and gone once he is in the back. Or up the street to the lab.
+        BlockPos lab = out(world.getServer()) ? Reborn.place(world, Beat.Spot.LAB) : null;
+        Vec3 at = Vec3.atBottomCenterOf(post == null ? lab != null ? lab : shop.back : bench ? post.relative(shop.out) : post);
         double d = him.position().distanceToSqr(at);
         if (d < 1.2) {
             held = 0;
@@ -166,8 +174,8 @@ public final class OldPeter {
             else him.face(Vec3.atBottomCenterOf(shop.doorway));
             return;
         }
-        if (him.arrived() || him.getNavigation().isDone()) him.walkTo(at, .6);
-        if (++held > 20) { him.place(at, 0); held = 0; }
+        if (him.arrived() || him.getNavigation().isDone()) him.walkTo(at, lab != null ? .85 : .6);
+        if (++held > (lab != null ? 60 : 20)) { him.place(at, 0); held = 0; }
     }
 
     private static void leave() {
@@ -176,7 +184,7 @@ public final class OldPeter {
         clear();
     }
 
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { peter = null; lent = false; held = 0; shop = null; SHELF.clear(); shelved = -1; PeterShop.close(); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { peter = null; lent = false; held = 0; shop = null; SHELF.clear(); shelved = -1; outUntil = -1; PeterShop.close(); }
 
     // ------------------------------------------------------------------
     // The shop
@@ -258,8 +266,26 @@ public final class OldPeter {
         if (Reborn.at(server, Beat.TOUR) && Tour.going()) { s.say("Go on, catch her up. She'll wait, but she'll make a face about it."); return s; }
         if (d.flag("peter:met:" + p.getUUID(), true) && !Reborn.waitsFor(server, p.getUUID())) s.say("You too? You fell as well? ...Then it isn't finished letting people out. That's the best news I've had in years. I'm Peter.");
         if (Reborn.from(server, Beat.SHOP) && d.flag("peter:lamp", true)) s.say("Lily was in. Lamp oil, string, a compass. For her drawings, she said.");
+        // What came in the night can't wait behind the nails.
+        if (Reborn.at(server, Beat.VISITED) && !d.flag(Reborn.TOLD_PETER)) {
+            s.ask("Morning. You look like I did, my first year.", null, Dialogue.option("They came last night. They knew our names.", then -> told(then, server, him)),
+                    Dialogue.option("Not now.", then -> menu(then, p, him, "What do you need?", new HashSet<>())));
+            return s;
+        }
         menu(s, p, him, him.isPassenger() ? "Sit down, if you like. You can see where it isn't, from here. It's just past the water tower." : "What do you need? Don't say nothing. Everybody needs string.", new HashSet<>());
         return s;
+    }
+
+    /** The night, the button and the needles. He goes straight up to the lab with it. */
+    private static void told(Dialogue.Script s, MinecraftServer server, StoryActorEntity him) {
+        s.say("They knew your names? ...I've heard about the tall ones for forty years. I never thought to ask who they used to be.", () -> him.pose(him.isPassenger() ? Pose.IDLE : Pose.STARTLE));
+        s.ask("Did they say anything else?", () -> him.pose(Pose.IDLE), Dialogue.option("One of them left a button. The Halcyon Drift.", then -> then
+                .say("That's a ship's name. ...So that's somebody's coat. Somebody sewed that on, the night before they sailed.")
+                .ask("And that's all?", null, Dialogue.option("The first one only warned us. He said nobody who goes after the needles comes home.", last -> last
+                        .say("The needles?", () -> him.pose(him.isPassenger() ? Pose.IDLE : Pose.STARTLE))
+                        .say("...I sold her a compass.")
+                        .say("I'm going up to the lab. Shut your doors tonight. All of you.", () -> him.pose(Pose.IDLE))
+                        .then(() -> { if (RebornData.get(server).flag(Reborn.TOLD_PETER, true)) { outUntil = server.getTickCount() + AT_THE_LAB; server.getPlayerList().getPlayers().forEach(Reborn::tell); } })))));
     }
 
     private static void menu(Dialogue.Script s, ServerPlayer p, StoryActorEntity him, String prompt, Set<String> asked) {
@@ -270,6 +296,8 @@ public final class OldPeter {
             if (PeterShop.owed(p)) options.add(Dialogue.option("[The shelf by the window]", then -> window(then, p, him, asked)));
         }
         Consumer<Dialogue.Script> back = then -> menu(then, p, him, "What else?", asked);
+        if (RebornData.get(server).flag(Reborn.TOLD_PETER) && Reborn.at(server, Beat.VISITED)) topic(options, asked, back, "What did Lily say?", then ->
+                then.say("She promised me she won't go. She looked me in the eye and promised. ...I used to look at people like that."));
         topic(options, asked, back, "Where do you think Claire is?", then -> {
             then.say("She went in a second ahead of me, and she wasn't here when I landed. So it doesn't let you out in the order you went in. I came out early. You came out today.");
             then.say("I've done it on paper a hundred times, and it keeps saying the same thing. She's not lost. She's late.");

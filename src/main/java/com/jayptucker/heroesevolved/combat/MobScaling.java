@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.combat;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.progression.PowerLevels;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -52,7 +53,7 @@ import java.util.List;
  *     <li><b>Which.</b> Hostile mobs ({@link Enemy}) that came naturally, with the land, from a structure, a patrol, a
  *     spawner or trial spawner, as reinforcements or jockeys, or in a raid. Never a boss (the bosses' own party
  *     scaling, {@link BossScaling}), never one of this mod's own creatures (story actors, Company agents, civilians),
- *     never inside this mod's own dimensions, never anything converted, bred, hatched or commanded, and never a type in
+ *     never inside this mod's own dimensions (the new world and its Nether and End aside: those are worlds), never anything converted, bred, hatched or commanded, and never a type in
  *     {@code #heroesevolved:no_level_scaling}. A summon takes its summoner's scale ({@link #inherit}: an evoker's vexes,
  *     a gifted mob's followers), and the mod's own open-world fighters are sent through the same rule where they are
  *     made ({@link #keepPace}: the Company's operations, a caravan's ambush).</li>
@@ -163,7 +164,8 @@ public final class MobScaling {
         if (!(mob instanceof Enemy) || com.jayptucker.heroesevolved.expansion.Signatures.boss(mob)) return false;
         if (mob.getType().is(UNSCALED)) return false;
         if (HeroesEvolved.MOD_ID.equals(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace())) return false;
-        if (HeroesEvolved.MOD_ID.equals(mob.level().dimension().location().getNamespace())) return false;
+        // Our own places (the Ossuary, the past) keep their numbers; the new world is a world, and its wild monsters keep up in it.
+        if (HeroesEvolved.MOD_ID.equals(mob.level().dimension().location().getNamespace()) && !NewWorld.is(mob.level())) return false;
         MobSpawnType type = spawnType(mob);
         if (type == null) return false;
         return switch (type) {

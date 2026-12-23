@@ -43,7 +43,8 @@ POSERS = [JAVA / "client" / name for name in
            "HeavyweightPoses.java",
            "ShadePoses.java",
            "OvergrowthPoses.java",
-           "EntropyPoses.java")]
+           "EntropyPoses.java",
+           "RebornPoses.java")]
 # Files that only read or draw a gesture: naming one there does not show it to anybody.
 READERS = {ENUM, GESTURES, BODY, FIRST, *POSERS, JAVA / "events/FirstPersonArmEvents.java",
            JAVA / "client/HandMotion.java", JAVA / "network/ArmPosePayload.java"}
@@ -136,6 +137,11 @@ def audit():
     # Heavyweight's are scores: poses on a timeline, each begun with score(GESTURE, ...).
     for name in re.findall(r"(?:\bscore\(|pose == )(HEAVY_[A-Z_]+)", code(JAVA / "client/HeavyweightPoses.java")):
         info[name].update(arms=True, legs=True)
+
+    # Chapter One's three are one reach, with the other hand, or with both: told apart by ifs, not cases.
+    for name in names:
+        if name.startswith("RB_TOUCH"):
+            info[name].update(arms=True)
 
     for found, _ in cases(code(BODY), known):
         for name in found:

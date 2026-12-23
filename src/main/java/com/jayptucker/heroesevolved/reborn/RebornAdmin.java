@@ -38,9 +38,10 @@ public final class RebornAdmin {
             "Stop waiting for whoever is away", "Switch the story off or on",
             "Get past the kitchen table", "On to the tour's next stop", "Give selected a radio of his",
             "The girders fall, or are down at once", "Run for the barn, or be there at once",
-            "Peter has been to the barn", "Guynorman calls for help", "They reach for the tracker, or it goes off", "Give selected Lily's tracker"};
+            "Peter has been to the barn", "Guynorman calls for help", "They reach for the tracker, or it goes off", "Give selected Lily's tracker",
+            "Let anyone past without the team, or not"};
     /** The buttons that are about somebody. */
-    private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15;
+    private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, ANYONE = 16;
     /** Whether button {@code variant} needs somebody selected. */
     public static boolean about(int variant) { return variant == WITHOUT || variant == WITH || variant == RADIO || variant == TRACKER; }
 
@@ -59,7 +60,9 @@ public final class RebornAdmin {
                 + (Beat.BUILT.before(d.beat) ? ", which isn't built yet" : "") + ", for " + String.format(Locale.ROOT, "%.1f", Reborn.days(server)) + " days."
                 + (next == null ? "" : " Lily's tour: stop " + (next.ordinal() + 1) + " of " + Tour.Stop.values().length + " (" + next.name + ")" + (Tour.going() ? "." : ", waiting for somebody to ask her on."))
                 + " Peter " + (OldPeter.here(server) ? OldPeter.keeps(server) ? "keeps his shop." : "is in this world, and his shop is shut for now." : "isn't in this world: his shop is an ordinary one.")
-                + " It waits for " + (waits.isEmpty() ? "nobody" : String.join(", ", waits)) + "." + (off.isEmpty() ? "" : " Taken off the list: " + String.join(", ", off) + ".");
+                + " It waits for " + (waits.isEmpty() ? "nobody" : String.join(", ", waits)) + "." + (off.isEmpty() ? "" : " Taken off the list: " + String.join(", ", off) + ".")
+                + (Team.anyone(server) ? " ANYONE MAY PASS without the team its quests take." : Team.missing(server).isEmpty() ? ""
+                        : " HELD UP: nobody here has " + Reborn.names(Team.missing(server).stream().map(com.jayptucker.heroesevolved.newpower.Choices::label).toList()) + ". Give it to somebody, or let anyone past.");
     }
     public static boolean on(MinecraftServer server) { return Reborn.on(server); }
     /** Whether the row's buttons do anything here. */
@@ -99,6 +102,12 @@ public final class RebornAdmin {
             case 13 -> { to(server, Beat.CALL); yield "He is calling, over the radio, until they come to his kitchen."; }
             case 14 -> TrackerScene.skip(server);
             case TRACKER -> { if (p == null) yield "Select a player."; TrackerItem.give(p); yield p.getGameProfile().getName() + " has Lily's tracker."; }
+            case ANYONE -> {
+                boolean now = !d.flag(Team.ANYONE);
+                d.flag(Team.ANYONE, now);
+                yield now ? "The story's quests go on without the people they take: whoever stands nearest plays their part."
+                        : "The story's quests need the people they take again. Without them they don't begin.";
+            }
             default -> {
                 d.off = !d.off;
                 d.setDirty();
@@ -116,6 +125,10 @@ public final class RebornAdmin {
         BarnNight.stop();
         TrackerScene.stop();
         RadioCalls.again();
+        // The Endborn's first visit is between the barn and Peter's shop: on this side of it or on that.
+        com.jayptucker.heroesevolved.nights.Nights.first(server, beat.from(Beat.VISITED));
+        RebornData.get(server).flag(Reborn.VISITED, beat.from(Beat.VISITED));
+        if (!beat.from(Beat.CALL)) RebornData.get(server).flag(Reborn.TOLD_PETER, false);
         ServerLevel world = NewWorld.world(server);
         if (world != null) {
             PictureHouse.fall(world, beat.from(Beat.GIRDERS));
@@ -150,7 +163,7 @@ public final class RebornAdmin {
                             MinecraftServer server = c.getSource().getServer();
                             return reply(c.getSource(), !can(server) ? status(server) : !Beat.byId(id).id().equals(id) ? "No beat called " + id + "." : to(server, Beat.byId(id)));
                         })));
-        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null};
+        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone"};
         for (int i = 0; i < words.length; i++) {
             int variant = i;
             if (words[i] != null) row.then(Commands.literal(words[i]).executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, ROW, variant))));

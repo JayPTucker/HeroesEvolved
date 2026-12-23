@@ -62,8 +62,8 @@ import static com.jayptucker.heroesevolved.reborn.BeamGeometry.*;
  * two of them reach for it at once, and what has been under their skin since the crater goes off through his wall
  * ({@link BeamGeometry}). Then he holds it out to them.
  * <ul>
- *   <li>The two are whoever Aurora and Sunborn sleep in, or have woken in. If one has been taken out of the story, whoever
- *   stands nearest takes that part, and nothing wakes in them.</li>
+ *   <li>The two are whoever Aurora and Sunborn sleep in, or have woken in. Without both it doesn't begin ({@link Team}). Only if
+ *   an admin lets them through, or starts it, whoever stands nearest takes the other part, and nothing wakes in them.</li>
  *   <li>Broken off before it goes off, nothing has happened, and it is told again once they are all back. After that it has.</li>
  *   <li>The wall stays blown out until they have gone, and then a tarpaulin hangs over it ({@code town/LabWall}).</li>
  * </ul>
@@ -197,10 +197,11 @@ public final class TrackerScene {
             if (server.getTickCount() - since > 20 * 15) guy.place(his, 0);
         } else guy.face(table);
         peter(world);
-        if (!Gathering.here(world, "tracker", table.subtract(0, 1, 0), REACH_IN, FirstTown.marked(world, "table_player"), guy.speakerName(), guy.voice(),
+        if (!Gathering.here(world, "tracker", Team.Quest.TABLE, table.subtract(0, 1, 0), REACH_IN, FirstTown.marked(world, "table_player"), guy.speakerName(), guy.voice(),
                 "It's Guynorman. The others are here, at the table. Will you come? Please?")) return;
         List<ServerPlayer> round = Gathering.round(world, table.subtract(0, 1, 0), REACH_IN + 2);
-        if (round.isEmpty() || guy.position().distanceToSqr(his) > 1.2 || round.stream().anyMatch(p -> Dialogue.of(p) != null)) return;
+        if (round.isEmpty() || guy.position().distanceToSqr(his) > 1.2 || round.stream().anyMatch(p -> Dialogue.of(p) != null)
+                || !Team.may(server, round, Team.Quest.TABLE)) return;
         doing = Doing.TALKING;
         ServerPlayer lead = two(round)[0];
         talk = Dialogue.group(lead, round, guy, guy.speakerName(), guy.voice(), before(world, guy, lead), null);
@@ -209,7 +210,10 @@ public final class TrackerScene {
         Tour.ended(server, now, () -> {
             talk = null;
             if (now.abandoned() || !Reborn.at(server, Beat.CALL)) { away(); doing = Doing.WAITING; since = server.getTickCount(); return; }
-            play(world, Gathering.round(world, table.subtract(0, 1, 0), REACH_IN + 3));
+            List<ServerPlayer> still = Gathering.round(world, table.subtract(0, 1, 0), REACH_IN + 3);
+            // (One of the two walked out while he was talking.)
+            if (!Team.may(server, still, Team.Quest.TABLE)) { away(); doing = Doing.WAITING; since = server.getTickCount(); return; }
+            play(world, still);
         });
     }
 

@@ -193,6 +193,9 @@ public final class FirstTown {
         return plan.lots().stream().anyMatch(l -> l.rect().away(c.getX(), c.getZ()) <= r) || plan.streets().stream().anyMatch(s -> s.rect().away(c.getX(), c.getZ()) <= r);
     }
 
+    /** Whether {@code at} is under the town's lamps: on its lots or streets, or a few steps past them. The barn in the wheat isn't. */
+    public static boolean inTown(ServerLevel world, BlockPos at) { TownPlan plan = plan(world); return plan != null && in(plan, at, 8); }
+
     private static volatile Downstairs.@Nullable Rooms rooms;
     /** The rooms under the lab while nobody may find them, or null. */
     public static Downstairs.@Nullable Rooms sealed(ServerLevel world) { return rooms; }

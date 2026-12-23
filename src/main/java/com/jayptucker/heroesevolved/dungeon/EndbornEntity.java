@@ -43,19 +43,20 @@ import java.util.List;
  * An Endborn (docs/relics-and-dungeons.md, "Who is in them"): an enderman and a person run together in the dark between
  * the worlds. The body is the enderman's, long and thin or broad; what it wears, and one eye, are somebody's. It folds
  * through space, always by a seam that shows first where it will step out; water burns it and pins it; look it in the eye
- * and it comes. One given a power ({@link GiftedMobs#bestow}) casts it as any gifted mob does.
+ * and it comes. One given a power ({@link GiftedMobs#bestow}) casts it as any gifted mob does. It folds only to where it can
+ * see, so a shut door keeps it out. Out at night ({@link #nightly}) it belongs to {@code nights/Nights}, which sends it.
  *
  * <p>What it is doing is one synced {@link Act}, so the model poses it and the art draws from it on the same clock.</p>
  */
 public class EndbornEntity extends Monster {
-    /** Strider: thin and quick. Hauler: broad, slow, throws cargo. Navigator: the freighter's keeper. */
-    public enum Kind { STRIDER, HAULER, NAVIGATOR }
+    /** Strider: thin and quick. Hauler: broad, slow, throws cargo. Navigator: the freighter's keeper. Tomas: the one who never fights. */
+    public enum Kind { STRIDER, HAULER, NAVIGATOR, TOMAS }
     /**
      * What its body is doing. LURK: hunched and still until someone comes. RAKE: long arms back, then through. FOLD:
-     * drawing in before it folds. REEL: off balance. LIFT, HOLD, THROW: a Hauler's cargo. SLAM: both fists down. The rest
-     * are the Navigator's.
+     * drawing in before it folds. REEL: off balance. LIFT, HOLD, THROW: a Hauler's cargo. SLAM: both fists down. BEARING
+     * to DYING are the Navigator's. WATCH: upright and still, looking at somebody. HANDS: both hands up, and empty (Tomas).
      */
-    public enum Act { NONE, LURK, RAKE, FOLD, REEL, LIFT, HOLD, THROW, SLAM, BEARING, DEADFALL, NORTH, SPENT, DYING }
+    public enum Act { NONE, LURK, RAKE, FOLD, REEL, LIFT, HOLD, THROW, SLAM, BEARING, DEADFALL, NORTH, SPENT, DYING, WATCH, HANDS }
 
     /** Ticks into a RAKE its arms come through; into a FOLD it is gone; into a THROW the cargo leaves; into a SLAM it lands. */
     public static final int RAKE_LANDS = 10, FOLD_AT = 12, THROW_LEAVES = 10, SLAM_LANDS = 15;
@@ -63,6 +64,8 @@ public class EndbornEntity extends Monster {
     public static final int CARGO_FLIGHT = 16;
     public static final double CARGO_RADIUS = 2.2, SLAM_RADIUS = 3.2, RAKE_REACH = 3.2;
     public static final int REEL_TICKS = 30;
+    /** How long one that has just stepped out at night stands and looks before it comes. */
+    public static final int LOOKS = 30;
     /** What a blow does to one off balance, and what gets through cargo held in front. */
     static final float REELING = 1.5F, SHIELDED = .3F;
 
@@ -73,10 +76,18 @@ public class EndbornEntity extends Monster {
     protected int actTicks;
     protected int foldRests, dodgeRests, blowRests, throwRests = 40;
     private Vec3 foldTo, cargoAt;
+    /** Hunting with one that has a power: which, its own place at the foe's side, how long it has stood there, and how long it still goes in. */
+    private EndbornEntity lead;
+    private Vec3 flank;
+    private int waited, goesIn;
     private int cargoFalls = -1;
     /** The dungeon it belongs to, if a room made it: it goes when that room is over. */
     private String dungeon = "";
     private int stray;
+    /** Out at night, where it has been told to stand and whom to look at, and whether it is on its way out of here for good. */
+    private boolean night, still, leaving;
+    private Vec3 post;
+    private LivingEntity looksAt;
 
     public EndbornEntity(EntityType<? extends EndbornEntity> type, Level level) {
         super(type, level);
@@ -98,7 +109,7 @@ public class EndbornEntity extends Monster {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, EndbornEntity.class));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 5, true, false, e -> act() != Act.LURK));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 5, true, false, e -> act() != Act.LURK && may(e)));
     }
 
     // ------------------------------------------------------------------ what it is and what it is doing
@@ -142,6 +153,29 @@ public class EndbornEntity extends Monster {
     /** Whether a dungeon's room made it, and so whether it is that fight's to keep. */
     public boolean kept() { return !dungeon.isEmpty(); }
 
+    /** Out at night: {@code nights/Nights} sent it, and it goes when that has forgotten it. */
+    public EndbornEntity nightly() { night = true; return this; }
+    /** It only stands and looks ({@code nights/Watcher}). */
+    public EndbornEntity still() { still = true; act(Act.WATCH); return this; }
+    /** Where to stand while it has nobody to go for, and whom to look at from there; or nowhere. */
+    public void post(Vec3 at, LivingEntity look) { post = at; looksAt = look; }
+    public boolean posted() { return post != null; }
+    public Vec3 postAt() { return post; }
+    /** Whether it only looks, or only talks: it never goes for anyone, and it is gone if anyone strikes it. */
+    public boolean harmless() { return kind() == Kind.TOMAS || still; }
+    /** Whether it may go for {@code e}. */
+    private boolean may(LivingEntity e) { return !leaving && !harmless() && (!night || !(e instanceof Player p) || com.jayptucker.heroesevolved.nights.Nights.open(p)); }
+    @Override public void setTarget(LivingEntity target) { super.setTarget(target == null || may(target) ? target : null); }
+    /** It draws in, folds, and is gone from here for good. */
+    public void away() {
+        if (leaving) return;
+        setTarget(null);
+        leaving = true;
+        act(Act.FOLD);
+        level().playSound(null, getX(), getY(), getZ(), SoundEvents.PORTAL_TRIGGER, SoundSource.HOSTILE, .35F, 1.7F);
+    }
+    public boolean leaving() { return leaving; }
+
     // ------------------------------------------------------------------ every tick
 
     @Override public void aiStep() {
@@ -152,6 +186,9 @@ public class EndbornEntity extends Monster {
             Run run = Dungeons.run(dungeon);
             stray = run == null || run.fight() == null ? stray + 1 : 0;
             if (stray > 40) { discard(); return; }
+        } else if (night) {
+            stray = com.jayptucker.heroesevolved.nights.Nights.knows(this) || leaving ? 0 : stray + 1;
+            if (stray > 40) { away(); return; }
         }
         if (foldRests > 0) foldRests--;
         if (dodgeRests > 0) dodgeRests--;
@@ -165,9 +202,19 @@ public class EndbornEntity extends Monster {
         super.customServerAiStep();
         if (kind() == Kind.NAVIGATOR) return;
         Act act = act();
+        if (leaving) {
+            getNavigation().stop();
+            if (actTicks < FOLD_AT) return;
+            SetPiecePayload.sendSeeded((ServerLevel) level(), Piece.ENDBORN_GONE, position(), position().add(0, 6, 0), getBbHeight(), null, 0, 0);
+            level().playSound(null, getX(), getY(), getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1, .7F);
+            discard();
+            return;
+        }
         if (act == Act.LURK) { lurk(); return; }
+        if (harmless()) { getNavigation().stop(); if (looksAt != null && looksAt.isAlive()) face(looksAt); return; }
         stared();
         LivingEntity target = getTarget();
+        if (target != null && !may(target)) { setTarget(null); target = null; }
         GiftedMob gift = GiftedMobs.of(this);
         switch (act) {
             case REEL -> { getNavigation().stop(); if (actTicks >= REEL_TICKS) act(Act.NONE); return; }
@@ -178,7 +225,8 @@ public class EndbornEntity extends Monster {
                 if (actTicks >= RAKE_LANDS + 8) { act(Act.NONE); blowRests = 14; }
                 return;
             }
-            case FOLD -> { getNavigation().stop(); if (actTicks >= FOLD_AT) step(true); return; }
+            case WATCH -> { getNavigation().stop(); if (looksAt != null) face(looksAt); if (actTicks >= LOOKS) act(Act.NONE); return; }
+            case FOLD -> { getNavigation().stop(); if (actTicks >= FOLD_AT) step(target != null); return; }
             case SLAM -> { getNavigation().stop(); if (actTicks == SLAM_LANDS) slam(); if (actTicks >= SLAM_LANDS + 12) { act(Act.NONE); blowRests = 22; } return; }
             case LIFT -> { getNavigation().stop(); if (actTicks >= 18) act(Act.HOLD); return; }
             case HOLD -> {
@@ -199,8 +247,8 @@ public class EndbornEntity extends Monster {
             }
             default -> { }
         }
-        if (target == null || !target.isAlive()) { getNavigation().stop(); return; }
-        if (gift != null && (gift.casting() || gift.staggered())) return;
+        if (target == null || !target.isAlive()) { if (post != null) stand(); else getNavigation().stop(); return; }
+        if (gift != null && gift.holding()) return;
         double d = distanceTo(target);
         boolean sight = hasLineOfSight(target);
         if (kind() == Kind.HAULER) {
@@ -212,10 +260,64 @@ public class EndbornEntity extends Monster {
             }
         } else {
             if (d < 2.7 && blowRests == 0 && sight) { act(Act.RAKE); playSound(SoundEvents.ENDERMAN_HURT, .7F, .6F); return; }
-            if (d > 4 && d < 20 && foldRests == 0 && !wet() && random.nextInt(8) == 0 && foldBeside(target)) return;
+            boolean round = flanks(target);
+            if (round) return;
+            if (d > 4 && d < 20 && foldRests == 0 && !wet() && random.nextInt(goesIn > 0 ? 2 : 8) == 0 && foldBeside(target)) return;
         }
         getNavigation().moveTo(target, 1.1);
         getLookControl().setLookAt(target, 40, 40);
+    }
+
+    /**
+     * With one of them that has a power on the same foe, a Strider doesn't walk up the middle: it goes round to a side of its
+     * own, out of the way of what is thrown, and comes in as that one casts, or when it has stood there long enough. True while
+     * it is going round or waiting.
+     */
+    private boolean flanks(LivingEntity target) {
+        if (goesIn > 0) { goesIn--; return false; }
+        if (tickCount % 10 == 0 || flank == null) flank = flank(target);
+        if (flank == null) { waited = 0; return false; }
+        GiftedMob holds = GiftedMobs.of(lead);
+        if (holds == null || holds.casting() && position().distanceToSqr(flank) < 9 || waited > FLANK_WAITS) {
+            waited = 0;
+            goesIn = 40;
+            return false;
+        }
+        if (position().distanceToSqr(flank) > 2.2) getNavigation().moveTo(flank.x, flank.y, flank.z, 1.25);
+        else { getNavigation().stop(); face(target); waited++; }
+        return true;
+    }
+    /** Its place at {@code target}'s side, across from the next one's, seen from the one that has the power; null without one. */
+    private Vec3 flank(LivingEntity target) {
+        lead = null;
+        List<EndbornEntity> with = new java.util.ArrayList<>();
+        for (EndbornEntity e : level().getEntitiesOfClass(EndbornEntity.class, target.getBoundingBox().inflate(24), e -> e.isAlive() && e.getTarget() == target && e.kind() == Kind.STRIDER)) {
+            GiftedMob g = GiftedMobs.of(e);
+            if (g == null) with.add(e);
+            else if (e != this && !g.staggered() && !com.jayptucker.heroesevolved.dampener.Dampening.dampened(e)) lead = e;
+        }
+        if (lead == null || !with.contains(this)) return null;
+        with.sort(java.util.Comparator.comparingInt(Entity::getId));
+        int i = with.indexOf(this);
+        Vec3 line = lead.position().subtract(target.position());
+        double a = Math.atan2(line.z, line.x) + (i % 2 == 0 ? 1 : -1) * Math.toRadians(100 + 35 * (i / 2 % 3));
+        for (double d = FLANK; d >= 3; d -= 1.5) {
+            Vec3 at = stand(target.position().add(Math.cos(a) * d, 0, Math.sin(a) * d));
+            if (at != null) return at;
+        }
+        return null;
+    }
+    /** How far to a foe's side it waits, and for how long at the most. */
+    private static final double FLANK = 6;
+    private static final int FLANK_WAITS = 50;
+
+    /** To its place, on foot or folding to it if it can see it, and there it stands and looks. */
+    private void stand() {
+        double far = position().distanceTo(post);
+        if (far > 7 && foldRests == 0 && !wet() && sees(post)) { Vec3 to = stand(post); if (to != null) { fold(to, FOLD_AT); return; } }
+        if (far > 1.6) { getNavigation().moveTo(post.x, post.y, post.z, 1); return; }
+        getNavigation().stop();
+        if (looksAt != null && looksAt.isAlive()) face(looksAt);
     }
 
     /** Standing in the dark until someone comes near, or strikes it. */
@@ -256,7 +358,9 @@ public class EndbornEntity extends Monster {
     /** Draws in and opens a seam at {@code target}'s side; it steps out of it {@link #FOLD_AT} ticks later. */
     private boolean foldBeside(LivingEntity target) {
         Vec3 to = beside(target, 1.9);
-        if (to == null) return false;
+        // Nothing to see at its sides (it is looking in through a doorway): in front of it, then.
+        if (to == null || !sees(to)) to = stand(target.position().add(position().subtract(target.position()).multiply(1, 0, 1).normalize().scale(1.9)));
+        if (to == null || !sees(to)) return false;
         fold(to, FOLD_AT);
         return true;
     }
@@ -277,12 +381,18 @@ public class EndbornEntity extends Monster {
         }
         return null;
     }
+    /** Whether it can see all the way to where it would stand at {@code to}: it can't step through what it can't see through. */
+    protected boolean sees(Vec3 to) {
+        return level().clip(new net.minecraft.world.level.ClipContext(getEyePosition(), to.add(0, 1.2, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, this)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+    }
     /** {@code at}, dropped onto the floor under it, if this body has room there and may be there; or null. */
     protected Vec3 stand(Vec3 at) {
         for (int dy = 1; dy >= -3; dy--) {
             BlockPos under = BlockPos.containing(at.x, at.y + dy - 1, at.z);
-            if (!level().getBlockState(under).isFaceSturdy(level(), under, net.minecraft.core.Direction.UP)) continue;
-            Vec3 to = new Vec3(at.x, under.getY() + 1, at.z);
+            double top = com.jayptucker.heroesevolved.nights.NightGround.top((ServerLevel) level(), under);
+            if (top < 0) continue;
+            Vec3 to = new Vec3(at.x, under.getY() + top, at.z);
             if (level().noCollision(this, getDimensions(getPose()).makeBoundingBox(to)) && Dungeons.mayReach((ServerLevel) level(), position(), to)) return to;
         }
         return null;
@@ -372,6 +482,8 @@ public class EndbornEntity extends Monster {
     @Override public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide || kind() == Kind.NAVIGATOR) return super.hurt(source, amount);
         if (com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)) return super.hurt(source, amount);
+        if (leaving) return false;
+        if (harmless()) { if (source.getEntity() != null) away(); return false; }
         // Its own kind's feet leave the ground too when a hold turns over.
         if (source.is(DamageTypeTags.IS_FALL)) return false;
         if (act() == Act.LURK && source.getEntity() instanceof LivingEntity by) wake(by);
@@ -394,7 +506,7 @@ public class EndbornEntity extends Monster {
         for (int i = 0; i < 10; i++) {
             double a = random.nextDouble() * Math.PI * 2, d = 4 + random.nextDouble() * 4;
             Vec3 to = stand(position().add(Math.cos(a) * d, 0, Math.sin(a) * d));
-            if (to == null) continue;
+            if (to == null || !sees(to)) continue;
             go(to);
             dodgeRests = 100;
             act(Act.REEL);
@@ -423,7 +535,7 @@ public class EndbornEntity extends Monster {
     @Override protected boolean isSunBurnTick() { return false; }
     @Override public int getMaxFallDistance() { return 12; }
     @Override public boolean causeFallDamage(float distance, float factor, DamageSource source) { return false; }
-    @Override protected SoundEvent getAmbientSound() { return act() == Act.LURK ? null : SoundEvents.ENDERMAN_AMBIENT; }
+    @Override protected SoundEvent getAmbientSound() { return act() == Act.LURK || harmless() ? null : SoundEvents.ENDERMAN_AMBIENT; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENDERMAN_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.ENDERMAN_DEATH; }
     @Override public float getVoicePitch() { return kind() == Kind.HAULER ? .5F : .75F; }
@@ -433,11 +545,13 @@ public class EndbornEntity extends Monster {
         tag.putByte("Kind", entityData.get(KIND));
         tag.putString("Dungeon", dungeon);
         tag.putBoolean("Lurking", act() == Act.LURK);
+        tag.putBoolean("Night", night);
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         entityData.set(KIND, tag.getByte("Kind"));
         dungeon = tag.getString("Dungeon");
+        night = tag.getBoolean("Night");
         if (tag.getBoolean("Lurking")) act(Act.LURK);
         refreshDimensions();
     }

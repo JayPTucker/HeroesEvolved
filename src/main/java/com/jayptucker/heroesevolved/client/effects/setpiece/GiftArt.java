@@ -67,8 +67,10 @@ final class GiftArt {
             Entity entity = c.level.getEntity(e.getKey());
             if (!(entity instanceof LivingEntity body) || !body.isAlive() || body.isInvisible()) continue;
             Vec3 feet = body.getPosition(c.partial);
-            if (feet.distanceToSqr(c.cx, c.cy, c.cz) > RANGE * RANGE) continue;
             ClientGifted.State s = e.getValue();
+            // The old powers light up whoever they woke in: that is how one is found.
+            if (s.fallen() && !s.dampened()) NightArt.lit(c, body, feet, power(s.power()), s.boss());
+            if (feet.distanceToSqr(c.cx, c.cy, c.cz) > RANGE * RANGE) continue;
             clock = (float) com.jayptucker.heroesevolved.client.ClientMobTime.elapsed(entity.getId(), 0, c.partial) % 24000;
             // Dampened (a Nullifier round, a field): the crown greys and stops turning, and its flames go out.
             boolean quiet = s.dampened();

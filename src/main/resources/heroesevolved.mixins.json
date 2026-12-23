@@ -160,6 +160,7 @@
     "TitleButtonMixin",
     "TitleIconButtonMixin",
     "IllagerCastPoseMixin",
+    "GiftedArmsMixin",
     "SoundEngineDuckMixin",
     "SoundEngineTimeMixin",
     "SonicDazeBodyMixin",

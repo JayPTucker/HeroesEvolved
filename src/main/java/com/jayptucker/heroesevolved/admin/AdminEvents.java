@@ -376,6 +376,12 @@ public final class AdminEvents {
                         + " Someone who has stopped playing can be taken off the list even while they are away: /heroesevolved reborn without <name>."
                         + " /heroesevolved reborn beat <beat> goes straight to any beat.",
                 com.jayptucker.heroesevolved.reborn.RebornAdmin.on(server), com.jayptucker.heroesevolved.reborn.RebornAdmin.can(server), com.jayptucker.heroesevolved.reborn.RebornAdmin.STARTS));
+        // The new world's nights (2.0: nights/Nights).
+        out.add(entry(com.jayptucker.heroesevolved.nights.NightsAdmin.ROW, "Nights in the new world (2.0)", true, (player ? target.getName().getString() + " and whoever is near them" : "Select an online player")
+                        + " / the last button: the whole world / cancel: everything out there goes",
+                com.jayptucker.heroesevolved.nights.NightsAdmin.status(server)
+                        + " Rain and towns keep the Endborn away, and a shut door keeps them out. Which nights they come, and monsters with old powers, can be switched off under World events.",
+                com.jayptucker.heroesevolved.nights.NightsAdmin.out(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null, com.jayptucker.heroesevolved.nights.NightsAdmin.STARTS));
         // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
         out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Go, Build and the Endborn / the rest: the whole world / cancel: send everyone inside out to the door",
@@ -792,6 +798,7 @@ public final class AdminEvents {
             };
             case com.jayptucker.heroesevolved.town.FirstTownAdmin.ROW -> com.jayptucker.heroesevolved.town.FirstTownAdmin.start(server, target, variant);
             case com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW -> com.jayptucker.heroesevolved.reborn.RebornAdmin.start(server, target, variant);
+            case com.jayptucker.heroesevolved.nights.NightsAdmin.ROW -> com.jayptucker.heroesevolved.nights.NightsAdmin.start(server, target, variant);
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
             case "shade" -> com.jayptucker.heroesevolved.shade.ShadeAdmin.act(target, variant);
             case "garden" -> target == null ? "Select an online player." : com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.start(target, variant);
@@ -962,6 +969,7 @@ public final class AdminEvents {
             case "hole" -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
             case "builds" -> "Called off " + com.jayptucker.heroesevolved.builds.BuildFalls.cancel() + " build(s) still in the sky; they come later. Any that had struck is finished.";
             case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();
+            case com.jayptucker.heroesevolved.nights.NightsAdmin.ROW -> com.jayptucker.heroesevolved.nights.NightsAdmin.stop(server);
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.sendOut(server);
             case "houses" -> com.jayptucker.heroesevolved.heavyweight.WholeHouse.putBack(server, null) + " home(s) are back where they stood.";
             case "garden" -> com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.cancel(server);

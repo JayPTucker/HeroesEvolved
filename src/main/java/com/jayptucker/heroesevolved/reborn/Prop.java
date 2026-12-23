@@ -33,7 +33,7 @@ public final class Prop {
     }
 
     /** {@code stack} lying flat at {@code at}, {@code scale} its size as it lies on the ground, turned {@code yaw}. */
-    static @Nullable Thing lay(ServerLevel world, Vec3 at, ItemStack stack, float scale, float yaw) { return put(world, at, stack, scale, yaw, new Quaternionf().rotationX((float) Math.PI / 2)); }
+    public static @Nullable Thing lay(ServerLevel world, Vec3 at, ItemStack stack, float scale, float yaw) { return put(world, at, stack, scale, yaw, new Quaternionf().rotationX((float) Math.PI / 2)); }
     /** The same upright, as it hung on a wall whose face looks {@code yaw}: whoever put it there moves it ({@code setPos}), and its game eases between. */
     static @Nullable Thing hang(ServerLevel world, Vec3 at, ItemStack stack, float scale, float yaw) { return put(world, at, stack, scale, yaw, new Quaternionf()); }
 

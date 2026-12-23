@@ -48,8 +48,10 @@ public final class DungeonData extends SavedData {
         DungeonData data = get(player.getServer());
         if (data.lost.add(power.toString())) data.setDirty();
     }
+    /** The old powers the players of this world lost to the hole. */
+    public java.util.List<net.minecraft.resources.ResourceLocation> lost() { return lost.stream().map(net.minecraft.resources.ResourceLocation::parse).toList(); }
     /** One of the powers lost here, or any of the old ones if nobody here lost any. */
-    net.minecraft.resources.ResourceLocation lost(net.minecraft.util.RandomSource random) {
+    public net.minecraft.resources.ResourceLocation lost(net.minecraft.util.RandomSource random) {
         if (lost.isEmpty()) return com.jayptucker.heroesevolved.gifted.GiftedMobs.randomPower(random);
         return net.minecraft.resources.ResourceLocation.parse(java.util.List.copyOf(lost).get(random.nextInt(lost.size())));
     }

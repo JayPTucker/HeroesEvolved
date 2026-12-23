@@ -194,6 +194,14 @@ public final class ModItems {
     public static final DeferredItem<com.jayptucker.heroesevolved.reborn.TrackerItem> LILYS_TRACKER = ITEMS.register("lilys_tracker",
             com.jayptucker.heroesevolved.reborn.TrackerItem::new);
 
+    /** What the hole tore out of people, come down in pieces (nights/FallenLight): fills a new power to the brim. */
+    public static final DeferredItem<com.jayptucker.heroesevolved.nights.FallenLightItem> FALLEN_LIGHT = ITEMS.register("fallen_light",
+            com.jayptucker.heroesevolved.nights.FallenLightItem::new);
+
+    /** A coat button off the Halcyon Drift, left behind on the first night the Endborn come (nights/NightHunt). */
+    public static final DeferredItem<com.jayptucker.heroesevolved.nights.DriftButtonItem> DRIFT_BUTTON = ITEMS.register("drift_button",
+            com.jayptucker.heroesevolved.nights.DriftButtonItem::new);
+
     /** Gray &amp; Sons' repair ticket: "Ready for collection." Read it to be taken into Sylar's Collection (story/sylar). */
     public static final DeferredItem<com.jayptucker.heroesevolved.story.sylar.RepairTicketItem> REPAIR_TICKET = ITEMS.register("repair_ticket",
             () -> new com.jayptucker.heroesevolved.story.sylar.RepairTicketItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
@@ -258,6 +266,8 @@ public final class ModItems {
                         output.accept(HAITIAN_NECKLACE.get());
                         output.accept(SHIPS_COMPASS.get());
                         output.accept(LILYS_TRACKER.get());
+                        output.accept(FALLEN_LIGHT.get());
+                        output.accept(DRIFT_BUTTON.get());
                         output.accept(EMP_GRENADE.get());
                         output.accept(ABILITY_DAMPENER.get());
                         output.accept(DAMPENER_RANGE_UPGRADE.get());

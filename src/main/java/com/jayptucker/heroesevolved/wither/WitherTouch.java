@@ -105,7 +105,7 @@ public final class WitherTouch {
     }
 
     /** Most are Uncommon, a quarter Rare, one in twenty an Epic mini-boss; never Mythic. */
-    static Rarity rarity(RandomSource random) {
+    public static Rarity rarity(RandomSource random) {
         int r = random.nextInt(100);
         return r < 70 ? Rarity.UNCOMMON : r < 95 ? Rarity.RARE : Rarity.EPIC;
     }

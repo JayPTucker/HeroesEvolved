@@ -11,8 +11,8 @@ public enum Deed {
     TABLE("", Beat.TOWN, 100, true),
     TOUR("reborn_tour", Beat.PATCHED, 0, true),
     GIRDERS("", Beat.TOUR, 200, true),
-    NIGHT("reborn_night", Beat.LOW, 300, false),
-    LIGHT("reborn_light", Beat.LOW, 300, false),
+    NIGHT("reborn_night", Beat.LOW, 300, true),
+    LIGHT("reborn_light", Beat.TRACKER, 300, true),
     CALL("reborn_call", Beat.CALL, 0, true),
     NAME("reborn_name", Beat.SHIP, 300, false),
     /** (Its fight pays 160 more each time it is beaten, dungeon/Freighter: 600 the first.) */

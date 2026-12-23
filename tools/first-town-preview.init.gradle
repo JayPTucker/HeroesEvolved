@@ -1,5 +1,5 @@
 // A real crossing into a real new world and its first town, photographed by town/FirstTownPreview into
-// build/first-town-preview/screenshots/. -Ponly=fall,town,lab,below,store,barn,night (or story: the tracker, Journal and console; or people: Lily, the kitchen table, the tour, Peter) -Pseed=<world seed> -Pdistance=<chunks>.
+// build/first-town-preview/screenshots/. -Ponly=fall,town,lab,below,store,barn,night (or story: the tracker, Journal and console; or people: Lily, the kitchen table, the tour, Peter; girders: "NO!" and the run; beam: the barn, the call, the tracker; nights; guards: what a gifted creature does to stay alive) -Pseed=<world seed> -Pdistance=<chunks>.
 // Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {

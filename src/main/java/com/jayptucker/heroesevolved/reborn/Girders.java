@@ -61,7 +61,8 @@ import static com.jayptucker.heroesevolved.reborn.GirdersGeometry.*;
  * <ul>
  *   <li>It starts when everyone the story waits for is there, by day. Broken off before the iron lands (the runner's game
  *   stopped, the server did), nothing has happened: the load hangs there again, and it starts over once they are all back.</li>
- *   <li>With nobody here who has Redshift, whoever stands nearest runs, on their own two feet, and nothing wakes.</li>
+ *   <li>With nobody here who has Redshift it doesn't begin ({@link Team}). Only if an admin lets them through, or starts it,
+ *   whoever stands nearest runs, on their own two feet, and nothing wakes.</li>
  *   <li>With the film switched off, or skipped by everyone, all of it has happened at once.</li>
  * </ul>
  */
@@ -175,14 +176,14 @@ public final class Girders {
             if (world.getServer().getTickCount() - since > 20 * 15) lily.place(stands, 0);
         }
         List<BlockPos> marks = FirstTown.marked(world, "girders_player");
-        if (!Gathering.here(world, "girders", middle, REACH, marks, lily.speakerName(), lily.voice(), "I'm by the picture house, and I haven't finished. Are you coming?")) {
+        if (!Gathering.here(world, "girders", Team.Quest.GIRDERS, middle, REACH, marks, lily.speakerName(), lily.voice(), "I'm by the picture house, and I haven't finished. Are you coming?")) {
             if (lily.arrived()) Tour.with(world, lily).stream().findFirst().ifPresent(p -> lily.face(p.position()));
             // Dark, and still not all here: she goes home, and it waits for the morning.
             if (!day(world)) over();
             return;
         }
         List<ServerPlayer> round = Gathering.round(world, middle, REACH + 2);
-        if (round.isEmpty() || round.stream().anyMatch(p -> Dialogue.of(p) != null)) return;
+        if (round.isEmpty() || round.stream().anyMatch(p -> Dialogue.of(p) != null) || !Team.may(world.getServer(), round, Team.Quest.GIRDERS)) return;
         play(world, spot, lily, round);
     }
     private static Vec3 at(PictureHouse.Spot spot, Vec3 in) { return spot.at(in.x, in.y, in.z); }
