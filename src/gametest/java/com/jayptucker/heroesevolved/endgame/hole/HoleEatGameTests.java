@@ -41,6 +41,12 @@ public final class HoleEatGameTests {
         EndBattleGameTests.clean(h);
     }
 
+    /**
+     * For a test that lets a real hole run on the world's own ticks: it eats nothing, or it takes a bite out of the island
+     * the other End tests stand on, for the rest of the run. Off again in the test's clean-up.
+     */
+    public static void spareTheIsland(boolean spare) { HoleEater.only = spare ? new BoundingBox(0, 300, 0, 0, 300, 0) : null; }
+
     /** Its schedule: steady, within its limits, and the drawing's inverse of the server's. */
     @GameTest(template = "rewind_empty", batch = "hole_schedule", timeoutTicks = 100)
     public static void itsScheduleKeepsASteadyPace(GameTestHelper h) {

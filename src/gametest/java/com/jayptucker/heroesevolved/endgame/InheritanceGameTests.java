@@ -46,6 +46,10 @@ public final class InheritanceGameTests {
             f.echoAt = 1_000_000;
             put(e, 14.5, 9.5);
             EndBattleGameTests.stand(e, p, 14.5, 17.5);
+            h.assertTrue(e.sylar.getY() > e.data.floor - 8 && p.getY() > e.data.floor - 8,
+                    "The island is whole where they stand: another test dug or ate it (" + e.sylar.position() + ", " + p.position() + ")");
+            // Nothing an earlier fight dropped is still lying about to be counted.
+            for (var left : e.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, e.sylar.getBoundingBox().inflate(60))) left.discard();
             for (int next = 2; next <= phase; next++) {
                 e.sylar.setHealth(e.sylar.getMaxHealth() * (next == 2 ? 0.6F : 0.3F));
                 e.phaseChange();
@@ -70,6 +74,8 @@ public final class InheritanceGameTests {
     }
     private static void heal(ServerPlayer p) { p.setHealth(p.getMaxHealth()); p.invulnerableTime = 0; p.setDeltaMovement(Vec3.ZERO); }
     private static void tick(EndBattle.Encounter e, int ticks) { for (int i = 0; i < ticks; i++) e.tick(); }
+    /** The same, and he chooses nothing for himself: a move that ends leaves him ready for his next, and he may take to the air. */
+    private static void quietly(EndBattle.Encounter e, int ticks) { for (int i = 0; i < ticks; i++) { e.duel.rest = 1_000_000; e.tick(); } }
     private static void begin(GameTestHelper h, Inheritance f, ServerPlayer at, String id) {
         h.assertTrue(InheritanceMoves.begin(f, at, InheritanceMoves.byId(id)), "He begins " + id);
     }
@@ -271,8 +277,15 @@ public final class InheritanceGameTests {
         fight(h, 1, (e, f, p) -> {
             p.setPos(14.5, e.sylar.getY() + 14, 14.5);
             f.ticks += 300;
-            InheritanceMoves.choose(f, e.fighters());
-            h.assertTrue(f.casting != null && f.casting.id().equals("haul"), "Someone in the air is hauled down (" + f.casting + ")");
+            // (He draws lots, and from here a rock is worth throwing too: only that one is held back.)
+            f.ready.put("hurl", f.ticks + 1000);
+            for (int i = 0; i < 40 && (f.casting == null || !f.casting.id().equals("haul")); i++) {
+                f.cancel();
+                f.last = "";
+                f.spells = 0;
+                InheritanceMoves.choose(f, e.fighters());
+            }
+            h.assertTrue(f.casting != null && f.casting.id().equals("haul"), "Someone in the air is hauled down (" + (f.casting == null ? null : f.casting.id()) + ")");
             tick(e, HAUL + HAUL_PULL + 1);
             h.assertTrue(p.getY() < e.sylar.getY() + 3 && p.distanceTo(e.sylar) < 6, "to where he stands (" + p.position() + ")");
             h.assertTrue(f.casting == InheritanceMoves.TALONS, "with his claws already moving");
@@ -391,11 +404,11 @@ public final class InheritanceGameTests {
             h.assertTrue(stone.to.distanceTo(p.position()) < 1.5 && EndBattle.current() == e, "The first is for where they stand");
             EndBattleGameTests.stand(e, p, 26.5, 2.5);
             for (var s : List.copyOf(f.stones)) if (s != stone && s.to.distanceTo(p.position()) < 8) f.stones.remove(s);
-            tick(e, stone.lands + 1);
+            quietly(e, stone.lands + 1);
             h.assertTrue(p.getHealth() == p.getMaxHealth() && !f.piles.isEmpty(), "It falls where it was marked, and stands there");
             var cell = f.piles.getFirst().cells().getFirst();
             h.assertTrue(!e.level.getBlockState(cell).isAir(), "as real stone");
-            tick(e, 70);
+            quietly(e, 70);
             f.recover = 0;
             begin(h, f, p, "towerfall");
             var back = f.stones.getLast();
