@@ -105,6 +105,8 @@ public final class VibeVisionGameTests {
 
     private static void clean(ServerPlayer... players) {
         for (ServerPlayer player : players) {
+            List<ChunkPos> held = HELD.remove(player.getUUID());
+            if (held != null) held.forEach(c -> player.serverLevel().setChunkForced(c.x, c.z, false));
             VibeService.forget(player);
             VibeBreaches.close(player);
             if (player.serverLevel().getPlayerByUUID(player.getUUID()) != null)
@@ -214,10 +216,17 @@ public final class VibeVisionGameTests {
 
     // --- Visions ---
 
-    /** An ally fifty blocks off, down to two hearts. */
+    /** The land round an ally far from the test's own ground, held loaded until {@link #clean} lets it go. */
+    private static final Map<UUID, List<ChunkPos>> HELD = new ConcurrentHashMap<>();
+
+    /**
+     * An ally fifty blocks off, down to two hearts. The land round them is held: in about one plot in four it is a chunk past what
+     * the plot itself keeps loaded, and it was gone again before the watcher's footing was looked at two ticks later.
+     */
     private static ServerPlayer endangered(GameTestHelper h) {
         ServerPlayer ally = player(h, "vibe-ally", 0, 5, 51);
         ally.setHealth(4);
+        HELD.put(ally.getUUID(), ChunkPos.rangeClosed(ally.chunkPosition(), 1).filter(c -> h.getLevel().setChunkForced(c.x, c.z, true)).toList());
         return ally;
     }
 
