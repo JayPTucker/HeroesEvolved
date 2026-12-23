@@ -387,7 +387,12 @@ public final class ReckoningGameTests {
             e = dying(h, p, Cast.NONE);
             h.assertTrue(Reckoning.current() == null && e.cut.talk() == 0 && Reckoning.pairing() == 0
                     && e.stageAge == -(LastCutGeometry.CUT_TICKS + EndGeometry.WORDS_TICKS), "With neither there nobody has anything to say to him");
-            while (e.stageAge < EndGeometry.WAVE) { e.tick(); h.assertTrue(e.sylar.getY() < e.cut.ground.y + .4, "Nobody lifts him"); }
+            // (From when he cracks: he comes down out of the air onto his feet as the cut begins.)
+            while (e.stageAge < LastCutGeometry.CRACK - e.before()) e.tick();
+            while (e.stageAge < EndGeometry.WAVE) {
+                e.tick();
+                h.assertTrue(e.sylar.getY() < e.cut.ground.y + .4, "Nobody lifts him: " + (e.sylar.getY() - e.cut.ground.y) + " up at " + e.stageAge);
+            }
             while (e.stageAge < EndGeometry.HOLE_OPEN - 1) e.tick();
             h.assertTrue(e.sylar.getY() > e.cut.ground.y + 2.9, "And he goes up into the sky by himself: " + (e.sylar.getY() - e.cut.ground.y));
         } finally { tidy(h); }
