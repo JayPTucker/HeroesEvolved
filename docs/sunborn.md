@@ -74,8 +74,7 @@ brighter glow, and it stays with you through [True Blue](power-combos.md#true-bl
 
 ## Movement and fighting: Sunshot style
 
-Sunborn fights at range, on the shared fighting-style engine, the way Pyrokinesis fights up close. Pyrokinesis is the
-bar for how it moves.
+Sunborn fights at range, on the shared fighting-style engine: a gunslinger, hand after hand from the hip.
 
 - **Quick draw:** Sunshot from the hip, alternating hands, then a two-handed finisher that goes through the first foe.
 - **Flash step:** the dodge. You become light for an instant and reappear up to 6 blocks along your way, with an

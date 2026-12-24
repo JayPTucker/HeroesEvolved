@@ -155,8 +155,8 @@ Each changes with how you press it.
 
 ## Movement and fighting: Grappler style
 
-Heavyweight fights on the shared fighting-style engine, with Pyrokinesis as the bar for how it moves. Where Pyrokinesis
-has jets, this has holds: **every strike ends with your hands on somebody.**
+Heavyweight fights on the shared fighting-style engine. It is all holds: **every strike ends with your hands on
+somebody.**
 
 - **Three blows with empty hands:** a forearm across the chest; a shoulder in under the ribs; both arms round, up, over
   and down in front of you. The third leaves the foe on its back at your feet, ready to be picked up.

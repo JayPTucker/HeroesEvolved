@@ -1,5 +1,8 @@
 # Empathic Mimicry (Peter Petrelli)
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 An empath feels the powers of the people around them and borrows them. Copying never takes anything from
 anyone, never claims a player's power, and a mimic can't copy Mimicry itself.
 
@@ -149,7 +152,7 @@ them glow. Admins can gift the nearest villager with `/heroesevolved mimic gift 
 
 ## Look and sound
 
-The empath's look is a heartbeat made visible, in gold (`E8C27A` thread, `FFF6E0` core, `6B4422` halo), with each
+The empath's look is a heartbeat made visible, in gold, with each
 borrowed power shown in its own colour:
 
 - **Attuning:** three gold threads sag between you and them, drawing tighter as it builds, with a bead of light

@@ -1,25 +1,30 @@
 # Designing or reworking a power: notes for agents
 
-Every power's rework solved problems the next one will meet. This page is the way into them: a checklist for wiring a
-new power, then tables of "I need to..." with the pattern that already does it and the file that explains it. Read the
-linked section before writing anything new; reuse beats a second copy.
+Every power solved problems the next one will meet. This page is the way into them: a checklist for wiring a new power,
+then tables of "I need to..." with the pattern that already does it and the file that explains it. Read the linked
+section before writing anything new; reuse beats a second copy.
+
+**2.0's powers are the model** for how a power is designed, looks and moves. Some rows below lead to a 1.0 power's notes,
+because the code they describe is still the one everything uses: take the code pattern, never the old look or motion
+([1.0-powers.md](1.0-powers.md)).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## Before you start
 
+- Read [new-powers.md](new-powers.md): 2.0's shared kit (presses, casts, the resource and its Overcharge, captives, the
+  compass tree) is already built, and what each of the eight learned is there.
+- **Design it on paper first.** [tools/effect-sketches/README.md](../../tools/effect-sketches/README.md) is how all of
+  2.0's sets were made: one rule nobody else has, every move that rule used again, moving sketches the user reviews, then
+  Java. The user has asked for every new set, and every rework of an old one, to be made this way.
 - Read the power's player doc (`docs/<power>.md`) and its agent notes (`docs/agents/powers/<power>.md`).
 - Read [animation-guide.md](../animation-guide.md) before any effect, set piece or camera, and the
   [animation skill](../../.claude/skills/minecraft-animation/SKILL.md) before anything that moves the body.
-- **Should it move like Pyrokinesis?** If the power is physical, start from firebending and the shared fighting-style
-  engine ([fighting-styles.md](fighting-styles.md)). A telepath or a healer has no business doing backflips.
-- Design at least one interaction between the kit's own moves and one with another power. A tree is eighteen
-  interactions, not stat bonuses ([powers/radiation.md](powers/radiation.md), "A skill tree of interactions").
+- **If it fights hand to hand, its style is its own rule done with the hands** ([fighting-styles.md](fighting-styles.md)).
+- Design at least one interaction between the kit's own moves and one with another power (2.0's reactions are in
+  [new-powers.md](new-powers.md), "Where the reactions between the five live"). A tree is interactions, not stat bonuses.
 
 ## Checklist: wiring a new power
-
-**One of the new world's powers (2.0)?** Read [new-powers.md](new-powers.md) first: its kit (presses, casts, the resource
-and its Overcharge, captives, the compass tree) is already built.
 
 | Step | Where | Notes |
 | --- | --- | --- |
@@ -62,71 +67,19 @@ and its Overcharge, captives, the compass tree) is already built.
 | A power to act through a player for a while | `intro/Surge` | [awakenings.md](awakenings.md) |
 | A signature that plays out over seconds (windup, beats, a free second press) | a `Signatures.Run` keyed by mechanic and caster; the node routed in `Signatures.ROUTES` | below, "Signatures that play out" |
 
-### More actives: rank rewards and new tree actives (December 2026)
+### More actives
 
-The user wanted "maybe 15" moves per power and passives that come from using a move. For every power but Empathic
-Mimicry, each branch's cheap passive that only made **one** move bigger (a reach, a radius, a count, a duration) left
-the tree and became that move's **Rank III reward**; its slot holds a **new active**. That is 5 core moves plus 10 tree
-actives (9 plus the Signature). No active was removed. Space-Time was the first: Held Volley, Long Edge and Wider Era
-became rewards, and Stopped Clock, Shortcut and Take It Back took their places. To do another power:
-
-1. **Pick the three passives, one per branch:** a plain passive (not a capstone, Signature, innate node or row-0 opener)
-   that only enlarges one active, a tree active or a core move. One that changes several moves or adds a behaviour stays.
-2. **Write `tools/rank-rewards/<power>.json` and run `python3 tools/rank-reward.py` on it.** It moves the passive into
-   the tree's `"rank_perks"` (keeping its id, name, description and icon), puts the new active in the same slot (so every
-   other node keeps its row, Level and positional id), re-points whatever required the passive, and writes the lang
-   entries beside the move they came from. It refuses a name already used anywhere. **Never give a tree active a
-   `"role"`:** on a node that marks a class Super, and `balance.py` prices it by the Super meter.
-3. **Nothing in the power's code changes for the reward.** `SkillTreeService.has(player, id)` answers a reward id from
-   `skills/RankPerks.earned`: the power is theirs (or an empath channels its set), the move is held (a tree move must be
-   learned) and its uses reach the Rank. An old save that bought the passive is stripped and refunded in
-   `SkillCatalog.withoutInnate`. The card shows the reward (`SkillCatalog.perkText`), chat says when it comes
-   (`AbilityRanks.used`), and `/heroesevolved rank set <move> <1-3>` (`skills/RankCommands`) jumps a move's Rank.
-4. **Route the new mechanic** where the power's other tree actives go (`ExpansionSkills.canUse`/`activate` then
-   `AdvancedTechniques`, or the power's own skill class), with its free second press in the power's `followUp`. Give a
-   move of more than a few dozen lines its own class (`time/StoppedClock`, `Shortcut`, `TakeItBack`): numbers in the
-   power's geometry class, held state keeping its `ServerPlayer`, a `forget` hooked into the power's own forget/drop,
-   and a clear on `ServerStoppingEvent`. A move that leaves you unable to act adds its question to
-   `PowerRules.canActHeldInTime` and lets its own key end it in `AbilityUseService` before the refusal (Stopped Clock).
-5. **Draw it** with new `Piece`s beside the power's own (enum order is the wire format; add, never reorder), routed in
-   `PieceArt`, drawn in `<Power>Art` to the Matter Assembly bar, with a pose from the animation skill.
-6. **Review its damage in `tools/balance.py`** beside the power's other reviews (`reviewed` or `utility_reviews`), then
-   run `BalanceDumpGameTests` and `balance.py`: the band (late: 14 to 32 stamina) sets its price and the review must sit
-   within 30% of the damage that price implies.
-7. **Test each new active** in `<power>/...ActivesGameTests` (copy `time/SpaceTimeActivesGameTests`). A fake player
-   keeps the three seconds of spawn protection a real one ticks away, so clear `spawnInvulnerableTime` by reflection or
-   no blow lands on it (and a "nothing hurt you" check passes for the wrong reason: hurt it once first as a control).
-   Keep foes within about 9 blocks of `rewind_empty`'s player; one at 10 sat outside the aim. A test that bought a moved
-   passive now learns the move and sets `PowerJourney.withUses(power, move, AbilityRanks.RANK_THREE)`.
-8. **Docs:** the power's player page gets a "Rank rewards" table (reward, the move that earns it, what it does) and the
-   new actives' rows in place of the old passives'; its agent notes say what the new classes are.
-
-Lessons from doing 17 powers at once (the other three, Hydrokinesis, Power Amplification and Power Absorption, were dropped on December 20, 2026, for 2.0):
-
-- `rewind_empty` has barrier walls about 10 blocks ahead and a lid overhead (a foe at y=6 was hurt by it); keep test
-  foes close and low. Zombies burn in the daytime test world and spoil damage counts and "any hurt wakes it" checks:
-  use pillagers.
-- `rank-reward.py` now copies the slot's `level`/`power_level` onto the new active. Before that the game refused to
-  load the tree ("Invalid skill tree": the new node defaulted to a later tier than a node below it), and `balance.py`
-  could not run without a game-test dump to fix it.
-- `configured-text.py` reads `rank_perks` too, so a reward keeps its `ConfiguredText.fill` numbers
-  (`SkillCatalog.Perk.description()` fills them like a node's).
-- Pick honestly: several branches had no passive that enlarged only one move. The builders took the closest fit
-  (Sterile Ice, Safe Harbor, Shared Senses, Recall Angle, Wider Shatter); two rewards on one move is fine (Morph earns
-  Apex and Long Con).
-- Powers built in parallel collide in the same few lines: `ExpansionSkills.canUse`/`activate` case lists, the
-  follow-up chain in `SkillCatalog.Node.action()` (add a power's branch just before the telepathy line that ends it),
-  `PieceArt`'s case lists, `balance.py`'s `USES`, and the "Checked N tree actives" line of `docs/stamina-balance.md`
-  (re-run `balance.py` after merging rather than resolving it by hand). Keep both sides' lines; where both extended
-  the same existing case, merge the labels into one line or the switch has a duplicate label.
+The recipe that turned the old powers' cheap passives into Rank rewards and gave each three more actives is with them, in
+[1.0-powers.md](1.0-powers.md), "More actives".
 
 ### Signatures that play out
 
-Thirteen signatures (Epicenter, Microburst, Puppeteer, Fission Star, Standing Wave, Lightning Round, Bastion, Mountain
-Armor, Chorus, Ballista, Leviathan, Overdrive, Heartstrings) share one runner, `expansion/Signatures`. Copy it for the next one:
+Every signature shares one runner, `expansion/Signatures`: 2.0's sixteen (two a power, such as `aurora/Scrapstorm`,
+`redshift/LongWayRound`, `overgrowth/FourSeasons` and `entropy/TakenApart`) and thirteen of the old world's. Copy it for the
+next one:
 
-- **One class per signature in its power's package** (`quake/Epicenter`, `hydro/Leviathan`): public timing constants that
-  the art reads (`HEAVE`, `SLAM`, `Ballista.lands(part)`, `Leviathan.strikeAt(i)`), `canUse`, `activate`, and a nested
+- **One class per signature in its power's package** (`shade/LowSun`, `entropy/TakenApart`), with its timing in
+  the power's geometry class, which the art reads too, `canUse`, `activate`, and a nested
   `Run extends Signatures.Run` with `tick()` (false when done), `press()` (the free second press) and `cancel()` (death,
   logout, a dampened power: undo attribute modifiers, give back spent Matter). Add one line to `Signatures.ROUTES`.
 - **`SkillCatalog` sends any signature node whose mechanic is routed there,** before the power's own skill class, so
@@ -135,9 +88,8 @@ Armor, Chorus, Ballista, Leviathan, Overdrive, Heartstrings) share one runner, `
   casts every one through its key and checks it at the ticks its class names). `Signatures.foes`, `hit` (resets
   `invulnerableTime` so each beat lands) and `fling` (never throws a boss) are the shared helpers.
 - **Long drawings are re-sent each second rather than sent once,** so ending early never leaves a drawing running:
-  a short piece per beat (`SONIC_STANDING`, `FORCE_BASTION`, `MATTER_TURRET`) or per phase (`HYDRO_LEVIATHAN_RISE`,
-  `STRIKE`, `DIVE`, drawn from one serpent shape so they chain), with seed 0 marking the first sending that plays the
-  arrival.
+  a short piece per beat or per phase, drawn from one shape so they chain, with seed 0 marking the first sending that
+  plays the arrival. A long piece that is sent once must be ended by `Piece.CAST_OVER` in `cancel()` (`LowSun`).
 - **Check a new class name and a new player-facing name before writing.** A signature first written as
   `flight/Downburst` overwrote Flight's existing finisher of that name (restored from git; the signature is
   `Microburst`), and "Critical Mass" and "Blitz" were already Radiation and Superspeed actions (now Fission Star and
@@ -391,40 +343,46 @@ real milliseconds a tick or frame until it was fixed; copy the fix.
 
 ## Drawing it
 
-Read [animation-guide.md](../animation-guide.md) first; these are the code patterns behind it.
+Read [animation-guide.md](../animation-guide.md) first: it is the bar, and its section 5 says which layer to use. These are
+the code patterns behind it, 2.0's first.
 
 | I need... | Pattern | Read |
 | --- | --- | --- |
-| A hand of light that reads at noon, curled, spread, posed | `KineticArt.hand` (filled palm, glass fingers) and `claw` | [powers/telekinesis.md](powers/telekinesis.md) |
-| A construct the player watches assemble | blueprint, fragments from the hand, snap, sheen; the server builds on the drawing's schedule (`Job.paced`, `AssemblyGeometry.panelArrival`) | [powers/matter-assembly.md](powers/matter-assembly.md) |
-| A spendable resource orbiting the body that flies home when returned | a pool + state payload, eased client mirror, `drawLive` orbit, a return piece | [powers/matter-assembly.md](powers/matter-assembly.md) (`Matter`) |
-| A projectile that reads at speed | one short piece per server step (crystal crosses the step in a tick, tail fades), a flash piece per ricochet | [powers/matter-assembly.md](powers/matter-assembly.md) (`MATTER_SHARD`) |
-| A coherent look for a whole kit | one art class, a few primitives, one palette | [powers/flight.md](powers/flight.md) (`FlightArt`), [powers/electrokinesis.md](powers/electrokinesis.md), [powers/sonic.md](powers/sonic.md), [powers/invisibility.md](powers/invisibility.md) |
-| A variant without a new piece | a flag added to the piece's `scale` (clamped 0.05 to 64 on the client) | [powers/pyrokinesis.md](powers/pyrokinesis.md) (`BLUE_SCALE`), [powers/mimicry.md](powers/mimicry.md), [powers/shapeshifting.md](powers/shapeshifting.md) |
-| A held effect | short pieces re-sent with fades | [powers/radiation.md](powers/radiation.md), [powers/electrokinesis.md](powers/electrokinesis.md) |
+| A coherent look for a whole kit | a short list of rules for the look, then one art class with a few primitives and one palette (`<Power>Shapes` for the shapes, `<Power>Body` for what sits on the player, `<Power>GreatArt` for the biggest moves) | "The look" in [powers/shade.md](powers/shade.md), [powers/entropy.md](powers/entropy.md), [powers/heavyweight.md](powers/heavyweight.md), [powers/overgrowth.md](powers/overgrowth.md) |
+| A spendable resource on the body, with an Overcharge | a `newpower/Reserve`, drawn by `client/ClientReserves` | [new-powers.md](new-powers.md), "The shared kit" |
+| A drawing that ends when its cast does | `Cast.stands(piece, at, life)`; `Piece.CAST_OVER` fades it | [new-powers.md](new-powers.md), "Reusable patterns" |
+| A star, plasma, glass, caustics, cast light, an aurora curtain, a mark on the ground, polished metal | `Radiance`, one per-pixel shader with every look in it, and baked tiles under a shader pack | [shaders.md](shaders.md), "Light worked out per pixel"; `SunbornArt`, `AuroraArt` |
+| Light that reads at noon | a deeper body in SOFT scaled by daylight, the light in GLOW, every bright edge faded | [new-powers.md](new-powers.md), "Reusable patterns" |
+| A real thing changed (aged, rusted, cracked), not a picture over it | repaint its own texture: `client/aged` (`AgedSkin`, `AgedTiles`) | [powers/entropy.md](powers/entropy.md), "How the ageing is painted" |
+| A body's true shadow or silhouette | `ShadeOutline`, `ShadeShapes`; where light and shade are is one question, `Shadows` | [powers/shade.md](powers/shade.md) |
+| Something big and still (a tree, a hedge, a wall of parts) | `Canvas.Recording`, bent by a `Warp` for wind or walking | [powers/overgrowth.md](powers/overgrowth.md), `OvergrowthPlants` |
+| The player where they were, or are about to be | the real player model, posed: `BodyCopies`; light that arrives late, `redshift/Arrival` | [powers/redshift.md](powers/redshift.md), "The look" |
+| The whole view bent or tinted for a state | `client/effects/RedshiftView`, after the level | [powers/redshift.md](powers/redshift.md), "The bent view" |
+| A load carried, thrown and dropped, with weight | the thing itself, on the body's own path | [powers/heavyweight.md](powers/heavyweight.md) |
+| A blade or tool the power makes, held in the hand | drawn on the hand's bone in both views | [powers/worldwalking.md](powers/worldwalking.md), "The blade in the hand" |
+| A glow round the body while a power is used | drawn from the posed body | [powers/sunborn.md](powers/sunborn.md), "The glow while they use it" |
+| Hits that land as the drawing reaches them, or a thing built part by part | one timing function in the power's geometry class, read by the server and the art | [animation-guide.md](../animation-guide.md), "Principles" |
+| A variant without a new piece | a flag added to the piece's `scale` (clamped 0.05 to 64 on the client) | [animation-guide.md](../animation-guide.md), "Set pieces and Canvas" |
+| A held effect | short pieces re-sent with fades | [animation-guide.md](../animation-guide.md), "Set pieces and Canvas" |
 | A held piece that stops the moment it ends | `SetPieceClient.superseded` | [powers/invisibility.md](powers/invisibility.md) |
-| An effect that lasts as long as a state | live drawing, no packet per frame | [powers/flight.md](powers/flight.md), [powers/pyrokinesis.md](powers/pyrokinesis.md) |
-| Effects from the visible hand | a reach from `motion/BodyAnchors`' shoulder, in geometry shared by server and art | [powers/pyrokinesis.md](powers/pyrokinesis.md) (`PyroGeometry`), [powers/electrokinesis.md](powers/electrokinesis.md) |
-| First person that doesn't fill the screen | gestures at the view's edge; fade near the camera | [powers/superspeed.md](powers/superspeed.md), [powers/mimicry.md](powers/mimicry.md), [powers/shapeshifting.md](powers/shapeshifting.md) |
-| A pose per maneuver | phase flags and `phaseAge` | [powers/flight.md](powers/flight.md) |
-| A held pose that doesn't droop | the held list, `Gestures.HELD` (package `motion`) | [powers/hydrokinesis.md](powers/hydrokinesis.md), [powers/sonic.md](powers/sonic.md) |
-| A move to keep its own gesture | leave it out of `effects/ArmPoseActions`, which runs last | [powers/radiation.md](powers/radiation.md) |
+| An effect that lasts as long as a state | live drawing from a client mirror, no packet per frame | [new-powers.md](new-powers.md) (`ClientReserves`) |
+| Effects from the visible hand | a reach from `motion/BodyAnchors`' shoulder, in geometry shared by server and art | [animation-guide.md](../animation-guide.md), "Anchoring to the body" |
+| First person that doesn't fill the screen | gestures at the view's edge (`client/FirstHand`); your own ornaments lowered, widened and faded near the camera | [new-powers.md](new-powers.md), "Reusable patterns" |
+| A held pose that doesn't droop | the held list, `Gestures.HELD` (package `motion`) | the animation skill |
+| A move to keep its own gesture | leave it out of `effects/ArmPoseActions`, which runs last | the animation skill |
 | The body to move with a gesture: weight, waist, head, planted feet | the [animation skill](../../.claude/skills/minecraft-animation/SKILL.md) and `motion/Gestures.body` | its [rig.md](../../.claude/skills/minecraft-animation/references/rig.md) |
 | The whole model to spin, flip or lean as one piece | `FightingStylePoseRenderer` | [fighting-styles.md](fighting-styles.md) |
-| Water, blood or colour that reads at noon | the coloured body in SOFT, rims in GLOW | [powers/hydrokinesis.md](powers/hydrokinesis.md), [powers/regeneration.md](powers/regeneration.md) |
-| An aura that follows the body | a render layer that draws the model again a size larger (`client/SuperchargeField`); with arcs from the posed parts and its own first-person shell, `client/ElectroChargeField` | [powers/amplification.md](powers/amplification.md), [powers/electrokinesis.md](powers/electrokinesis.md) |
-| Afterimages, ghosts and copies of bodies | `SpeedAfterimages`, `ElectricalAfterimages`, `VibeEchoes`, `BodyCopies`; **a copy wears and holds what its body did**: snapshot `Likeness.gear` with the pose (and `Likeness.hold` before `setupAnim`), then `Likeness.draw` **before** the body's skin, in the same tint and fade: each faded type flushes in the order asked, so the gear's depth hides the skin under it (skin drawn first showed a face through a glass helmet). Its armour goes through the NeoForge armour hooks (a suit's own model and dye) and its items through `ItemInHandRenderer`; glints are left off. Restore a shared renderer model's arm poses afterwards. **Redrawing gear in one look (`Likeness.as`) takes only what is written the way that look is** (`Likeness.redrawable`: the same vertex format and mode); anything else is left off. A coat's glow (position and colour only) once went into Arc Step's entity-format field and crashed the game at the next flush, blaming whatever item was held (December 2026) | [powers/superspeed.md](powers/superspeed.md), [fighting-styles.md](fighting-styles.md), [powers/vibe.md](powers/vibe.md), [power-combos.md](power-combos.md) |
+| Afterimages, ghosts and copies of bodies | `BodyCopies`; **a copy wears and holds what its body did**: snapshot `Likeness.gear` with the pose (and `Likeness.hold` before `setupAnim`), then `Likeness.draw` **before** the body's skin, in the same tint and fade: each faded type flushes in the order asked, so the gear's depth hides the skin under it (skin drawn first showed a face through a glass helmet). Its armour goes through the NeoForge armour hooks (a suit's own model and dye) and its items through `ItemInHandRenderer`; glints are left off. Restore a shared renderer model's arm poses afterwards. **Redrawing gear in one look (`Likeness.as`) takes only what is written the way that look is** (`Likeness.redrawable`: the same vertex format and mode); anything else is left off. A coat's glow (position and colour only) once went into an entity-format field and crashed the game at the next flush, blaming whatever item was held (December 2026) | [powers/redshift.md](powers/redshift.md), [power-combos.md](power-combos.md) |
+| A copy of a body drawn away from it (a lifted or falling stand-in, a door's double) | widen the real body's culling to cover its copies (`BodyCopyBoundsMixin` asks `BodyCopies.bounds`); a vertex wrapper finishes a quad on its format's elements, never on a normal (text has none, and a held glyph was written into an ended batch); never draw a whole entity inside a set-piece pass: queue it, draw it after the mesh and restore the pass's shader, depth and cull (`BodyCopies.figures`) | `client/effects/setpiece/BodyCopies` |
 | A player drawn as something else | a client-only stand-in | [powers/shapeshifting.md](powers/shapeshifting.md) |
 | A changed skin | repaint a copy of the skin | [hazards-and-suits.md](hazards-and-suits.md) (`BurnClient`) |
 | A screen effect | a post chain | [powers/vibe.md](powers/vibe.md) |
 | Air, heat or space that bends what is behind it (shock waves, heat haze, warped space) | `Refraction.band`/`halo`/`streak` queued in SOFT, flushed through the `heroes_refract` shader between SOFT and GLOW; off under Iris, scaled by Distortion Effects | [powers/sonic.md](powers/sonic.md), "The voice as force" |
-| A star, plasma, glass, caustics, cast light, an aurora curtain, a mark on the ground, polished metal | `Radiance`, one per-pixel shader with every look in it, and baked tiles under a shader pack | [shaders.md](shaders.md), "Light worked out per pixel"; `SunbornArt`, `AuroraArt` |
 | A camera that watches a big effect | `TempestCamera`; never `setCameraEntity` | [powers/flight.md](powers/flight.md) |
 | A soft glow texture (halo, corona, flare) in the world | draw it with `GameRenderer.getPositionTexShader` and tint it with `RenderSystem.setShaderColor` (reset after): vanilla's `position_tex_color` shader throws away every pixel under 0.1 alpha and cut the Eclipse's corona into hard-edged blobs | `render/EclipseSkyRenderer.sprite` |
 | Something in the sky that rides with the sun | draw at `AFTER_SKY` in the sun's frame (`YP -90`, then `XP` by `getTimeOfDay`); hide vanilla's moon while it stands in for it (`EclipseOneMoonMixin`), and turn clouds off in previews, which draw in front of the sky | `render/EclipseSkyRenderer`, `uitest/EclipsePreview` |
 | Something seen from very far off | live drawing, scaled near the camera | [village-events.md](village-events.md) (flares), [story-and-scenes.md](story-and-scenes.md) (the sky fight) |
 | A fast mover that doesn't vanish | widen culling along its travel | [powers/flight.md](powers/flight.md) |
-| A copy of a body drawn away from it (a lifted or falling stand-in, a door's double) | widen the real body's culling to cover its copies (`BodyCopyBoundsMixin` asks `BodyCopies.bounds`); a vertex wrapper finishes a quad on its format's elements, never on a normal (text has none, and a held glyph was written into an ended batch); never draw a whole entity inside a set-piece pass: queue it, draw it after the mesh and restore the pass's shader, depth and cull (`BodyCopies.figures`) | `client/effects/setpiece/BodyCopies` |
 | A readout on the HUD | a ring gauge in `HudGauges` | [hazards-and-suits.md](hazards-and-suits.md) |
 | Quieter effects for players who ask | `minimal()` / `detail()` | [powers/flight.md](powers/flight.md) |
 

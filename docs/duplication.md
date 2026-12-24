@@ -168,8 +168,9 @@ Each changes with how you press it. All of them work with nobody out: one of you
 
 ## Movement and fighting: Tag style
 
-Duplication fights on the shared fighting-style engine, with Pyrokinesis as the bar for how it moves. **Every blow is
-handed on.** You never throw two in a row: another of you is already throwing the next.
+Duplication fights on the shared fighting-style engine, to the bar 2.0's eight built styles set
+([agents/fighting-styles.md](agents/fighting-styles.md)). **Every blow is handed on.** You never throw two in a row:
+another of you is already throwing the next.
 
 - **Three blows, three of you:** you jab; one of you steps out through your shoulder with a hook; you go over its bent
   back with a heel. Then there's only one of you again, standing where the last blow landed.

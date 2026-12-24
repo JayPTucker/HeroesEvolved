@@ -5,31 +5,9 @@ One art class (`client/effects/setpiece/CryoArt`), terrain freezing (`cryo/Terra
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How her body moves (December 3, 2026, on the shared rig)
-
-- **`cryo/CryoMotion`** bends all 18 of her gestures. She moves like a skater: a slow turn away, one long line
-  through, then **perfectly still on the last shape**. Her holds never breathe (no `Beats.wave` on a hold); only the
-  awakening shivers, and Ice Loom's shoulders turn with its weaving hands. Three families: the edge (jab, cross,
-  uppercut, a palm on the ice, the spin, the skate), forging in the hands (lance, sculpt, loom, weave, whiteout) and
-  closing the cold round something (prison, snap, shatter, guard, shelter, stars).
-- **Her fighting style's poses are her own:** `STYLE_UPPERCUT` and `STYLE_SPIN` were only hers and were renamed in
-  place to `CRYO_UPPERCUT` and `CRYO_SPIN` (arm code still in `PowerArmPoses.fighting`; the spin keeps its 360° turn
-  in `FightingStylePoseRenderer`). The shared jab and cross became `CRYO_JAB` / `CRYO_CROSS` (shared arms, her body);
-  the frost ring's palm on the ground became `CRYO_GROUND` with its own arms, since Force and Vibe still show
-  `STYLE_GROUND`. Hard Freeze, her counter (named Cold Snap until December 2026, when the Winterbinder skill kept that name), now shows `CRYO_PRISON` instead of nothing.
-- **Timings come from the server:** the uppercut's spike and the shatter grow on the press, so their arms arrive on it
-  (`move(age, -.8F, …, SNAP)`; the uppercut used to dip first and rise 3.5 ticks late). The lance is thrown on
-  `CryoCombatSkills.LANCE_FORGED` (12), which `CryoMotion.THROWN` reads; the arm used to throw over ticks 11 to 15.
-- **Her awakening is `CRYO_AWAKEN`:** hunched and hugging herself, shivering harder until `CryoMotion.AWAKENED` (60,
-  the intro's charge), then thrown open with the arms flung low and wide, and frozen there. The intro's release shows
-  the same held gesture so it carries on.
-- **Read wrong first (before photos):** Whiteout, Star Field, Shatter and Sculpt spread arms raised to the front with
-  `zRot`, which only spins them; they now open with `yRot` (shapes.md's "flung wide, raised to the front").
-- **Read wrong in the photos:** with the body folded 62° and turned 30°, an off arm that belongs to the torso ("thrown
-  back", `xRot` .6, or hanging, 0) is carried round and up behind her back; at −.45 it rose by her head. Both palms
-  now go on the ice, both arms `aim`ed (`aim(1, 1)`), so the turn doesn't carry them. The awakening's first-person
-  fling crossed the view as a sliver at the edges for a frame even with its height eased; the hands now stay at
-  `height` −1.05, pitch −65 the whole way out and only spread.
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`cryo/CryoMotion`,
+`CryoArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
 
 ## The awakening's dome and the camera (December 2026)
 
@@ -143,24 +121,15 @@ The card said "so bad, redo it and make it ten times cooler". The ribbon itself 
 - Tests: `cryo/GlacierRideGameTests` (momentum, coast and brake; the leap lands on ice at take-off height; a ram;
   the launch), plus the older ride tests in `CryoReworkGameTests` and `bugs/TrelloRegressionGameTests`.
 
-## One look (November 2026)
+## How it is drawn
 
-The power had four palettes and three ways of drawing: particle streaks and vanilla snowflakes (`CryoEffects`), set
-pieces in `CryoBlastArt` and `StyleArt`, and a construct renderer, each in its own blues. It is now:
-
-- **`CryoArt` draws all cold**, in one palette (the table in [animation-guide.md](../../animation-guide.md)): the Ice
-  Blast stream and quench, terrain frost, frost-construct cells (`CryoConstructArt` only keeps the client's cell cache),
-  the Ice Skater's strip, Thermal Shock, and Absolute Zero.
-- **The old `CRYO_*` effect kinds are shapes now.** `client/effects/CryoEffects` starts one `CRYO_FX` piece with the
-  kind's ordinal in the seed's high bits (`kind << 16 | hash`); `CryoArt.fx` draws each from four primitives: `hexRing`
-  (ice's own ring), `feather` (veins with barbs on a plane), `chips` (translucent, in the soft pass: opaque solid chips
-  read as blue gravel) and `snowfall`. Gifted cryokinetics and the Ice Skater get the new look with no server change.
+- **`CryoArt` draws all cold:** the Ice Blast stream and quench, terrain frost, frost-construct cells
+  (`CryoConstructArt` only keeps the client's cell cache), the Ice Skater's strip, Thermal Shock, and Absolute Zero.
+- **The old `CRYO_*` effect kinds are pieces now.** `client/effects/CryoEffects` starts one `CRYO_FX` piece with the
+  kind's ordinal in the seed's high bits (`kind << 16 | hash`), and `CryoArt.fx` draws each, so gifted cryokinetics and
+  the Ice Skater needed no server change.
 - **Solid ice keeps the ice texture** (`CryoSkillVisuals`, `CryoMeshVisuals`, `FrozenVisuals`), so a construct and a
-  real ice block match. Don't recolour it to the palette.
-- **No particle bursts.** The shatter's 50 blue-ice block particles and 25 snowflakes were removed from
-  `CryoService.thaw`'s shatter path; a couple of snowflakes on a frozen body remain as seasoning.
-- **A warm accent means heat leaving.** `WARM` is used only where heat is drawn out (Last Warmth, a siphoned reactor,
-  Absolute Zero's embers), so the player reads it as "the cold is taking something".
+  real ice block match.
 
 ## Absolute Zero (the signature)
 
@@ -174,7 +143,7 @@ Photographs: `tools/cryoart-preview.init.gradle` (`uitest/CryoArtPreview`, flag 
 ## Three actives in place of three passives (December 2026)
 
 Double Weave, Sterile Ice and Long Winter are the Rank III rewards of Rime Loom, Stillheart and Brittle Constellation
-(the recipe is [kit-design.md](../kit-design.md), "More actives"; data in `tools/rank-rewards/cryokinesis.json`). The
+(the recipe is [1.0-powers.md](../1.0-powers.md), "More actives"; data in `tools/rank-rewards/cryokinesis.json`). The
 code that reads them (`CryoTechniqueService`, `CryoRideService.platform`) did not change: `SkillTreeService.has` answers
 from `RankPerks`. Double Weave also widens Glacier Ride's ribbon, so that now needs Rime Loom at Rank III. Their slots
 hold three actives, each its own class with its numbers, routed through `ExpansionSkills.canUse`/`activate` and

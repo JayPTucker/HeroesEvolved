@@ -6,6 +6,10 @@ the player sees: [power-absorption.md](../../power-absorption.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`absorption/AbsorbMotion`,
+`AbsorbArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
+
 ## Where it stands
 
 **Built and rollable** (finished December 8, 2026, Trello #239; `ModAbilities.IN_DEVELOPMENT` is empty). It has the
