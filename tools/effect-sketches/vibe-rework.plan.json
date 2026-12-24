@@ -1,0 +1,90 @@
+{
+  "name": "Vibe",
+  "start": "## The idea",
+  "lead": "A rework, to the standard of 2.0's powers.",
+  "hero": "Everything shakes at a beat of its own. Find it, hit it in time, and it opens: the air into a doorway, or whoever is standing in front of you.",
+  "search": "The design plan for a rework of Vibe, a vibration and doorway power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, doors, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, what stays and what changes, and open questions. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone hits a monster three times, each time as a ring closes on it. On the third it turns the colour of an open door, and the next blow sends it through one.",
+  "play": {
+    "id": "beat",
+    "from": 8,
+    "still": 92
+  },
+  "colours": {
+    "main": "#7ff0e6",
+    "mark": "#ffb377",
+    "edge": "#20508a",
+    "deep": "#0a1c4e"
+  },
+  "sketch": {
+    "The idea: match the beat, and it opens": "beat",
+    "One beat": "step",
+    "Feedback (the overcharge)": "feedback",
+    "A body that grows": "bands",
+    "Movement and fighting: Breach Boxing": "boxing",
+    "Getting around": "stride",
+    "Move evolutions": "evolve",
+    "Signatures": "note",
+    "Classes and Supers": "supers",
+    "Everywhere (opens at Level 20)": "knock",
+    "Vibe Blast": "blast",
+    "Breach": "breach",
+    "Read the Vibe": "read",
+    "Breach Guard": "guard",
+    "Rift Fall": "rift"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-match-the-beat-and-it-opens"
+    ],
+    [
+      "One beat",
+      "one-beat"
+    ],
+    [
+      "Doors",
+      "doors"
+    ],
+    [
+      "Feedback",
+      "feedback-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-breach-boxing"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-four-branches"
+    ],
+    [
+      "Signatures",
+      "signatures"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Reactions",
+      "reactions"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "Who has it",
+      "who-has-it-in-2-0"
+    ],
+    [
+      "Questions",
+      "open-for-the-user"
+    ]
+  ]
+}

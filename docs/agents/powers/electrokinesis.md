@@ -4,6 +4,8 @@ Current as a player power (`electro/`, `ElectroArt`). The lightning fighting sty
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+**A rework is designed and not built** (December 24, 2026): [electrokinesis-rework.md](../../electrokinesis-rework.md). It waits for the user's review.
+
 ## The lightning language (December 10, 2026 rework)
 
 Every effect in the kit is drawn as real lightning behaves, and the server lands every hit on the drawing's clock (the

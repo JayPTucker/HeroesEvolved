@@ -1,0 +1,94 @@
+{
+  "name": "Electrokinesis",
+  "start": "## The idea",
+  "lead": "A rework, to the standard of 2.0's powers.",
+  "hero": "Current only flows in a ring. Everyone you strike joins your line, and when you put a palm to the ground the line comes home to you, through every one of them at once.",
+  "search": "The design plan for a rework of Electrokinesis, a lightning power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, taking and giving Forge Energy, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, what stays and what changes, and open questions. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone strikes three monsters one after another, and a line of lightning joins each to the last. They put a palm to the ground and the whole ring closes at once, white.",
+  "play": {
+    "id": "circuit",
+    "from": 10,
+    "still": 67
+  },
+  "colours": {
+    "main": "#84d5ff",
+    "mark": "#7d92ff",
+    "edge": "#2b3c80",
+    "deep": "#10172d"
+  },
+  "sketch": {
+    "The idea: close the circuit": "circuit",
+    "One circuit": "metal",
+    "The rungs: what you carry": "rungs",
+    "Off the mains": "mains",
+    "Arc Flash (the overcharge)": "flash",
+    "Movement and fighting: the lightning style": "style",
+    "Getting around": "wire",
+    "Move evolutions": "evolve",
+    "Signatures": "count",
+    "Classes and Supers": "supers",
+    "Chain Lightning": "chain",
+    "Ball Lightning": "ball",
+    "Dead Short": "short",
+    "Ride the Lightning": "ride",
+    "Thunderstrike": "strike"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-close-the-circuit"
+    ],
+    [
+      "One circuit",
+      "one-circuit"
+    ],
+    [
+      "The rungs",
+      "the-rungs-what-you-carry"
+    ],
+    [
+      "Off the mains",
+      "off-the-mains"
+    ],
+    [
+      "Arc Flash",
+      "arc-flash-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-the-lightning-style"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-four-branches"
+    ],
+    [
+      "Signatures",
+      "signatures"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Reactions",
+      "reactions"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "Who has it",
+      "who-has-it-in-2-0"
+    ],
+    [
+      "Questions",
+      "open-for-the-user"
+    ]
+  ]
+}

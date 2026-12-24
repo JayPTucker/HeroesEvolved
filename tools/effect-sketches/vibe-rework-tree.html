@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibe rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Vibe, a vibration and doorway power in a Minecraft mod: four strings swinging between still points on a struck steel plate, sand walking into figures, tuning forks between two evolutions, and a ring that closes once a second on a drum in the middle that opens as a door when it is clicked three times in time">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07101f;--panel:#0c1729;--line:#20365a;--ink:#eef2fb;--dim:#a3b4cc;--hi:#7ff0e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#060d1a}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#09121f;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#ffc48c}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#12213a;border:1px solid #2a4570;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Vibe's skill tree</h1>
+<p>The same compass in the power's own art: a steel plate with sand on it, and four strings that start to swing as you learn. Hover a node to read it, click to learn it, move the Level to see what opens. The ring in the middle is the whole power: click it three times, each time just as the ring closes. <a href="vibe-rework.html">Vibe's effect sketches</a> · <a href="vibe-rework-plan.html">The whole plan</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Vibe's skill tree drawn as four strings on a steel plate covered in sand, swinging between still points as skills are learned, with a drum in the middle"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="30" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Strike the plate</button></div>
+<div id="count"></div>
+<h2>Vibe's theme</h2>
+<ul>
+<li><b>Try the beat.</b> Click the drum in the middle as the ring lands and turns apricot. Three in time and it opens, as a foe would. Early or late costs nothing. It just doesn't count.</li>
+<li><b>Sand on a struck plate</b> walks away from whatever shakes and lies down where it's still. Every strike leaves another figure.</li>
+<li><b>Four strings.</b> Each swings between still points, and the still points are what you know. A string you haven't learned hangs straight.</li>
+<li><b>Cobalt, aqua, apricot</b> mean what they mean in a fight: found, shaking, now.</li>
+<li><b>Rest a finger on the plate</b> and that spot goes still, so the sand comes to you.</li>
+<li><b>Everywhere,</b> to the north, is slack until Level 20.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a ring round a still point</span>
+<b>Active</b><span>a door</span>
+<b>Signature</b><span>a sand figure with six lobes</span>
+<b>Evolution</b><span>the two prongs of one tuning fork ("or"): only one of them hums</span>
+<b>Capstone</b><span>three rings, one in another</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two until 30, three at 30.</p>
+</aside>
+</main>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'everywhere', name: 'Everywhere', ang: -Math.PI / 2, opens: 20, tiers: [20, 21, 23, 25, 27, 30], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'concussion', name: 'Concussion', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'breaching', name: 'Breaching', ang: Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'insight', name: 'Insight', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = 'everywhere';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('everywhere', 20, 'Falls Through', 'Passive', 'Hit an open foe in time once more, and it drops through the floor and lands on its back in front of you.'),
+    N('everywhere', 21, 'Knock Knock', 'Active', 'Knock on any real door, and then on any other. For a minute one opens onto the other, however far apart they are.'),
+    N('everywhere', 23, 'Higher', 'Evolution', 'Rift Fall evolves: the sky door opens twice as far up. It\'s a long way down.', 'riftfall'),
+    N('everywhere', 23, 'Somewhere Else', 'Evolution', 'Rift Fall evolves: they come out at a place on your wheel, and stay there. Never players, and never bosses.', 'riftfall'),
+    N('everywhere', 25, 'One Long Note', 'Signature', 'You hold one note, and every other sound stops. Over 24 blocks the dust runs together into one enormous figure. It beats once, then twice. On the third the ground opens, there\'s sky down there, and every foe on it falls in. Then they come out of the real sky.'),
+    N('everywhere', 27, 'From Both Sides', 'Passive', 'While a door of yours stands open near a foe, your punches come out of that end too.'),
+    N('everywhere', 27, 'Passing It On', 'Passive', 'When something opens, the nearest foe to it has its first beat counted.'),
+    N('everywhere', 30, 'Everything Opens', 'Capstone', 'Two in time is enough. Four, for a boss.'),
+    N('concussion', 1, 'Sand on a Plate', 'Passive', 'Strike the ground and its figure stands there for 3 seconds. Every foe on it shares one beat.'),
+    N('concussion', 3, 'Through the Seam', 'Passive', 'You have this now. A blast that goes into one of your doors comes out of the other, still in time.'),
+    N('concussion', 6, 'Kickback', 'Active', 'You have this now. A blast at point-blank range that throws them one way and you the other.'),
+    N('concussion', 10, 'Left Humming', 'Evolution', 'Vibe Blast evolves: the held blast leaves a wave standing in the air for 5 seconds. Whoever crosses it is shaken.', 'vibeblast'),
+    N('concussion', 10, 'Off the Wall', 'Evolution', 'Vibe Blast evolves: rings bounce, twice, and keep time.', 'vibeblast'),
+    N('concussion', 14, 'Prism Lock', 'Active', 'You have this now. On the beat: a patch of floor that shakes everyone on it, three times, and opens whoever\'s left.'),
+    N('concussion', 18, 'All in Time', 'Capstone', 'Open one foe, and every other foe keeping that beat opens with it.'),
+    N('breaching', 1, 'Slingshot', 'Passive', 'You have this now. Your first blow after stepping through a door is always in time.'),
+    N('breaching', 3, 'Safe Horizon', 'Passive', 'You have this now. Whoever comes through your door comes out unburnt, and harder to hurt.'),
+    N('breaching', 6, 'Wrong Door', 'Active', 'You have this now. A tear closes round one foe, and it drops out wherever you look.'),
+    N('breaching', 10, 'Third Door', 'Evolution', 'Breach evolves: you hold open three. What goes in one comes out of the next.', 'breach'),
+    N('breaching', 10, 'Hold the Door', 'Evolution', 'Breach evolves: they stay for a minute, and close when you say.', 'breach'),
+    N('breaching', 10, 'Rift Beast', 'Signature', 'You have this now, and it stays: you reach into a worse world and pull something out of it, and for 45 seconds it\'s yours. What is new is that it keeps your beat. Strike in time and it strikes with you, on the same tick, from the other side.'),
+    N('breaching', 14, 'Swallow Whole', 'Evolution', 'Breach Guard evolves: it takes blasts too, and anyone who charges it.', 'breachguard'),
+    N('breaching', 14, 'Give It Back Twice', 'Evolution', 'Breach Guard evolves: whatever goes in comes out two times.', 'breachguard'),
+    N('breaching', 14, 'World Frequency', 'Passive', 'You have this now. The wheel reaches other worlds, and holds two more places.'),
+    N('breaching', 18, 'Wide Load', 'Capstone', 'Your doors can open seven blocks across. Horses, boats, carts and the whole party go through.'),
+    N('insight', 1, 'Residual Sense', 'Passive', 'You have this now. Whoever hurts you, you have their beat.'),
+    N('insight', 3, 'Perfect Pitch', 'Passive', 'The moment to strike lasts half as long again.'),
+    N('insight', 6, 'Glimpse', 'Active', 'You have this now. A window onto a saved place. You can look, and nothing crosses.'),
+    N('insight', 10, 'Same Wavelength', 'Active', 'You have this now. Two foes on one string. What one takes, the other takes half of.'),
+    N('insight', 14, 'Say When', 'Evolution', 'Read the Vibe evolves: your friends see the rings, and their blows in time count.', 'readthevibe'),
+    N('insight', 14, 'Second Sight', 'Evolution', 'Read the Vibe evolves: you always see the next blow of anyone whose beat you have.', 'readthevibe'),
+    N('insight', 18, 'Friends on the Dial', 'Capstone', 'Anyone on your team is a place on the wheel. Hold Breach and step out beside them, wherever they are.'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0, acted = -20;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap; n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(H / 2 + 2); R = Math.max(120, Math.min(W / 2 - 40, H / 2 - 30)); SX = Math.max(1, Math.min(1.45, (W / 2 - 62) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 30 ? 3 : lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? 'Everywhere opens at Level 20, when a door no longer has to be anywhere near you.' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : (lim === 2 ? 'You hold two capstones, the most until Level 30.' : 'You hold three capstones, the most there are.');
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Vibe</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Vibe Blast and Breach at 1, Read the Vibe at 3, Breach Guard at 6, Rift Fall at 10. So does the punch into a door.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // cobalt is a beat you've found, aqua is shaking, apricot is now: the colours of the power itself, and grey sand
+  const DEEP = [10, 28, 78], COBALT = [58, 114, 255], AQUA = [159, 242, 238], APRICOT = [255, 165, 82], EMBER = [122, 58, 16], SAND = [176, 186, 206], STEEL = [74, 88, 112], NIGHT = [6, 11, 24];
+  const SIZE = { Passive: 7.5, Active: 8.5, Evolution: 7.5, Signature: 11, Capstone: 11 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  function gleam(x, y, r, a, c = AQUA) { if (a <= 0.01) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, css(c, a)); g.addColorStop(0.45, css(c, a * 0.3)); g.addColorStop(1, css(c, 0)); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.globalCompositeOperation = 'source-over'; }
+  const ring = (x, y, r, c, w) => { if (r <= 0) return; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); };
+
+  // ---- the plate, and the sand on it. Sand can't lie where a plate shakes, so it walks till it finds a line that's still.
+  const FIGURES = [[1, 2], [2, 3], [1, 4], [3, 4], [2, 5], [1, 3], [3, 5]];
+  let fig = 1, PLATE = null, half = 1; const SANDS = 5200, gx = new Float32Array(SANDS), gy = new Float32Array(SANDS), vx = new Float32Array(SANDS), vy = new Float32Array(SANDS), hot = new Float32Array(SANDS);
+  const shake = (u, v, n, m) => Math.cos(n * Math.PI * u) * Math.cos(m * Math.PI * v) - Math.cos(m * Math.PI * u) * Math.cos(n * Math.PI * v);
+  function art() {
+    const was = half; half = Math.max(W, H) / 2;
+    PLATE = document.createElement('canvas'); PLATE.width = Math.round(W * dpr); PLATE.height = Math.round(H * dpr);
+    const g = PLATE.getContext('2d'); g.scale(dpr, dpr); const bg = g.createRadialGradient(cx, cy - H * 0.1, R * 0.1, cx, cy, half * 1.25); bg.addColorStop(0, '#10203a'); bg.addColorStop(0.55, '#0a1528'); bg.addColorStop(1, '#060d1a'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // brushed steel, and the edge of the plate
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(160,190,230,${0.006 + 0.012 * hash(i, 1)})`; g.fillRect(W * hash(i, 2) - 60, H * hash(i, 3), 80 + 260 * hash(i, 4), 1); }
+    g.strokeStyle = 'rgba(159,242,238,0.12)'; g.lineWidth = 1.5; g.strokeRect(8.5, 8.5, W - 17, H - 17);
+    if (!SANDS || art.done) { for (let i = 0; i < SANDS; i++) { gx[i] *= 1; gy[i] *= 1; } return; }
+    art.done = true;
+    // the first figure has already settled
+    const [n, m] = FIGURES[fig]; for (let i = 0, q = 0; i < SANDS; q++) { const u = hash(q, 11) * 2 - 1, v = hash(q, 12) * 2 - 1; if (Math.abs(shake(u, v, n, m)) < 0.03 + 0.12 * hash(q, 13) ** 3 || q > SANDS * 60) { gx[i] = u; gy[i] = v; i++; } }
+  }
+  function sand(t, dt) {
+    const [n, m] = FIGURES[fig], e = now - acted, front = e * 1.5, mu = (mouse.x - cx) / half, mv = (mouse.y - cy) / half, finger = mouse.in && !hover, reach = 70 / half, s = Math.max(1, Math.min(1.5, half / 420)), count = W < 500 ? 2400 : SANDS;
+    ctx.fillStyle = css(SAND, 0.42);
+    const lively = [];
+    for (let i = 0; i < count; i++) {
+      let x = gx[i], y = gy[i];
+      // the blow goes out through the plate and throws the sand up
+      if (e < 1.4) { const d = Math.hypot(x, y); if (d < front && d > front - 1.5 * dt - 0.02 && hot[i] < 0.5) { const a = Math.random() * TAU, k = 0.25 + 0.55 * Math.random(); vx[i] = Math.cos(a) * k; vy[i] = Math.sin(a) * k; hot[i] = 1; } }
+      const nu = n * Math.PI, mu2 = m * Math.PI, cnx = Math.cos(nu * x), cmy = Math.cos(mu2 * y), cmx = Math.cos(mu2 * x), cny = Math.cos(nu * y), f = cnx * cmy - cmx * cny;
+      const fx = -nu * Math.sin(nu * x) * cmy + mu2 * Math.sin(mu2 * x) * cny, fy = -mu2 * cnx * Math.sin(mu2 * y) + nu * cmx * Math.sin(nu * y), L = Math.hypot(fx, fy) + 1.5, A = Math.min(1, Math.abs(f)), go = reduce ? 0 : 0.32 * dt * Math.min(1, A * 3) * Math.sign(f) / L;
+      x -= fx * go; y -= fy * go; if (!reduce && A > 0.05) { x += (Math.random() - 0.5) * 0.05 * A * dt * 12; y += (Math.random() - 0.5) * 0.05 * A * dt * 12; }
+      if (hot[i] > 0.01) { x += vx[i] * dt; y += vy[i] * dt; vx[i] *= 1 - 3.2 * dt; vy[i] *= 1 - 3.2 * dt; hot[i] *= 1 - 1.7 * dt; }
+      // a finger on the plate holds it still, so sand gathers there
+      if (finger) { const dx = mu - x, dy = mv - y, d = Math.hypot(dx, dy); if (d < reach * 2.2 && d > 0.001) { const k = (d > reach * 0.42 ? 0.5 : -0.3) * dt * (1 - d / (reach * 2.2)); x += dx / d * k; y += dy / d * k; hot[i] = Math.max(hot[i], 0.25 * (1 - d / (reach * 2.2))); } }
+      if (x < -1 || x > 1) { x = Math.max(-1, Math.min(1, -x * 0.98)); } if (y < -1 || y > 1) y = Math.max(-1, Math.min(1, -y * 0.98));
+      gx[i] = x; gy[i] = y; const px = cx + x * half, py = cy + y * half; if (px < 10 || py < 10 || px > W - 10 || py > H - 10) continue;
+      if (hot[i] > 0.08) lively.push(px, py - 26 * hot[i] * (hot[i] > 0.3 ? 1 : 0), hot[i]); else ctx.fillRect(px, py, s, s);
+    }
+    for (let i = 0; i < lively.length; i += 3) { const h = lively[i + 2]; ctx.fillStyle = css(mix(SAND, AQUA, Math.min(1, h * 1.6)), 0.42 + 0.5 * h); ctx.fillRect(lively[i], lively[i + 1], s * (1 + 0.5 * h), s * (1 + 0.5 * h)); }
+  }
+
+  // ---- a branch is a string: it swings between still points, and the still points are what you know
+  function wave(b, i, amp, t, live, bright) {
+    const r0 = i ? out(b, b.k[i - 1]) : R * 0.13, r1 = out(b, b.k[i]), ca = Math.cos(b.ang), sa = Math.sin(b.ang), at = (s, w) => { const r = r0 + (r1 - r0) * s, o = Math.sin(s * Math.PI) * amp * w; return [cx + ca * r - sa * o, cy + sa * r + ca * o]; };
+    const line = w => { ctx.beginPath(); for (let j = 0; j <= 14; j++) { const p = at(j / 14, w); ctx[j ? 'lineTo' : 'moveTo'](p[0], p[1]); } };
+    if (live > 0.01) {
+      // the blur of a string that's swinging, then the string itself
+      ctx.beginPath(); for (let j = 0; j <= 14; j++) { const p = at(j / 14, 1); ctx[j ? 'lineTo' : 'moveTo'](p[0], p[1]); } for (let j = 14; j >= 0; j--) { const p = at(j / 14, -1); ctx.lineTo(p[0], p[1]); } ctx.closePath();
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = css(mix(COBALT, AQUA, 0.3), (0.13 + 0.14 * bright) * live); ctx.fill(); ctx.lineJoin = 'round';
+      for (const [w, a] of [[1, 0.5], [0.62, 0.26], [0.2, 0.18], [-0.2, 0.18], [-0.62, 0.26], [-1, 0.5]]) { ctx.strokeStyle = css(mix(COBALT, AQUA, 0.25 + 0.6 * Math.abs(w)), a * live); ctx.lineWidth = 1.1; line(w); ctx.stroke(); }
+      const w = reduce ? 0.8 : Math.cos(t * 7 + i * Math.PI); ctx.strokeStyle = css(AQUA, 0.3 * live); ctx.lineWidth = 5; line(w); ctx.stroke(); ctx.strokeStyle = css(mix(AQUA, [255, 255, 255], 0.4), 0.95 * live); ctx.lineWidth = 1.7; line(w); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+    }
+    if (live < 0.99) { ctx.strokeStyle = css(lv < b.opens ? STEEL : COBALT, (lv < b.opens ? 0.45 : 0.6) * (1 - live)); ctx.lineWidth = 1.5; ctx.beginPath(); const a = at(0, 0), z = at(1, 0); ctx.moveTo(a[0], a[1]); ctx.lineTo(z[0], z[1]); ctx.stroke(); }
+  }
+  /** Two evolutions are one tuning fork: only one prong of it hums. */
+  function fork(n, t, z) {
+    const twin = twinOf(n); if (!twin || twin.o < n.o) return;
+    const b = BR[n.b], ca = Math.cos(b.ang), sa = Math.sin(b.ang), mid = (n.o + twin.o) / 2, h = Math.abs(twin.o - n.o) / 2, at = (r, o) => [cx + ca * r - sa * o, cy + sa * r + ca * o], r = n.r, back = R * 0.075, on = has(n) || has(twin), can = !why(n) || !why(twin) || on, col = on ? mix(STEEL, AQUA, 0.55) : can ? mix(STEEL, [255, 255, 255], 0.35) : STEEL;
+    for (const m of [n, twin]) {
+      const L = lit(m), sgn = Math.sign(m.o - mid), hum = L * 2.6 * z, w = reduce ? 0 : Math.sin(t * 60) * hum;
+      for (const [o, a, lw] of L > 0.05 ? [[-hum, 0.35, 1.6], [hum, 0.35, 1.6], [w, 1, 3]] : [[0, 1, 3]]) { ctx.lineCap = 'round'; const p0 = at(r - back, mid), p1 = at(r - back, mid + sgn * h * 0.9), p2 = at(r - back * 0.3, mid + sgn * h + o * 0.5), p3 = at(r, mid + sgn * h + o); for (const [c, x] of [[css(NIGHT, 0.85), lw + 3], [css(L > 0.05 ? mix(AQUA, [255, 255, 255], 0.3) : col, a * (can ? 1 : 0.7)), lw]]) { ctx.strokeStyle = c; ctx.lineWidth = x * z; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.stroke(); } }
+    }
+    const s = at(r - back, mid); disc(s[0], s[1], 3.4 * z, css(col, can ? 1 : 0.8));
+  }
+
+  // ---- the beat: a ring closes on the middle once a second. Three clicks in time, and it opens.
+  let beats = 0, lastBeat = -9, opened = -20, said = '', saidAt = -9;
+  const sinceBeat = () => { const k = now % 1; return k > 0.5 ? k - 1 : k; };
+  function strike() { acted = now; opened = now; beats = 0; fig = (fig + 1) % FIGURES.length; }
+  function tap() {
+    if (Math.abs(sinceBeat()) <= 0.25) { if (Math.round(now) === lastBeat) return; beats = Math.round(now) - lastBeat < 7 ? beats + 1 : 1; lastBeat = Math.round(now); said = beats >= 3 ? 'open' : beats === 2 ? 'two' : 'one'; saidAt = now; if (beats >= 3) strike(); }
+    else { said = sinceBeat() < 0 ? 'early' : 'late'; saidAt = now; }
+  }
+  document.getElementById('act').addEventListener('click', strike);
+  function door(x, y, w, h, k, t) {
+    // a doorway: the frayed edge of the air, and another sky inside it
+    const edge = j => 1 + 0.07 * Math.sin(j * 5 + t * 5) + 0.05 * Math.sin(j * 9 - t * 7); ctx.save(); ctx.beginPath(); for (let j = 0; j <= 40; j++) { const a = j / 40 * TAU, q = edge(a) * k; ctx[j ? 'lineTo' : 'moveTo'](x + Math.cos(a) * w * q, y + Math.sin(a) * h * (0.75 + 0.25 * k) * edge(a)); } ctx.closePath();
+    const g = ctx.createLinearGradient(x, y - h, x, y + h); g.addColorStop(0, '#1b4fb0'); g.addColorStop(0.55, '#8fd8f2'); g.addColorStop(0.72, '#ffd9a8'); g.addColorStop(0.73, '#274a5e'); g.addColorStop(1, '#0d2233'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = css(APRICOT, 0.35); ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = css(mix(APRICOT, [255, 255, 255], 0.35)); ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+  }
+  function middle(t, z) {
+    const r = R * 0.108, e = now - opened, k = e < 4 ? smooth(0, 0.25, e) * (1 - smooth(3.5, 4, e)) : 0, since = now - lastBeat < 7 ? beats : 0, on = sinceBeat(), near = Math.max(0, 1 - Math.abs(on) / 0.25);
+    gleam(cx, cy, r * 2.5, 0.28 + 0.3 * near + 0.2 * k, k > 0.3 || near > 0.4 ? APRICOT : COBALT); disc(cx, cy, r, 'rgba(6,14,32,0.94)');
+    // the figure in the drum: one lobe more for every blow in time
+    const lobes = 3 + since * 2, col = mix(COBALT, AQUA, since / 2), wob = 0.1 + 0.1 * since; ctx.strokeStyle = css(col, 0.95); ctx.lineWidth = 2 * z; for (const q of [0.62, 0.34]) { ctx.beginPath(); for (let j = 0; j <= 72; j++) { const a = j / 72 * TAU, p = r * q * (1 + wob * Math.cos(lobes * a) * (reduce ? 1 : Math.cos(t * 9 + q * 9))); ctx[j ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * p, cy + Math.sin(a) * p); } ctx.stroke(); }
+    if (k > 0.02) door(cx, cy, r * 0.5, r * 0.86, k, t);
+    ring(cx, cy, r, css(mix(STEEL, APRICOT, Math.max(near, k)), 0.95), 2.4);
+    // the ring that closes
+    const c = 1 - (now % 1); if (!reduce) { const q = r * (1 + 1.5 * c); ring(cx, cy, q, css(mix(APRICOT, AQUA, Math.min(1, c * 2.4)), 0.25 + 0.75 * (1 - c) ** 1.2), 1.4 + 1.6 * (1 - c)); }
+    if (now - saidAt < 0.9) { const a = 1 - smooth(0.5, 0.9, now - saidAt); ctx.font = '600 14px Outfit, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.globalAlpha = a; ctx.fillStyle = said === 'early' || said === 'late' ? '#b9c6dc' : '#ffc48c'; word(said, cx + r * 1.15, cy - r * 1.15); ctx.globalAlpha = 1; }
+  }
+
+  function paint(t, dt) {
+    ctx.drawImage(PLATE, 0, 0, W, H);
+    sand(t, dt);
+    const z = Math.max(0.7, Math.min(1.25, R / 340)), e = now - acted, hit = r => { const d = e * 1.5 * half - r; return d > 0 ? Math.exp(-d / (half * 0.55)) : 0; };
+    // the blow, going out
+    if (e < 1.4) { const r = e * 1.5 * half; for (const [d, a] of [[0, 0.8], [16, 0.35], [34, 0.18]]) ring(cx, cy, r - d, css(mix(APRICOT, AQUA, smooth(0, 0.35, e)), a * (1 - e / 1.4)), 3 - d / 16); }
+    for (const b of BRS) b.k.forEach((k, i) => { const r0 = i ? out(b, b.k[i - 1]) : R * 0.13, r1 = out(b, k), live = clamp01((topAt[b.id] - r0) / (r1 - r0)), h = hit((r0 + r1) / 2); if (topAt[b.id] <= R * 0.125) { wave(b, i, 0, t, 0, 0); return; } wave(b, i, R * (0.026 + 0.03 * h) * (0.4 + 0.6 * live), t, live, h); });
+    for (const n of NODES) if (n.of > 1 && n.kind !== 'Evolution' && Math.abs(n.o) > 1) spur(n, t);
+    for (const n of NODES) fork(n, t, z);
+    for (const n of NODES) nodeArt(n, t, z, hit(Math.hypot(n.x - cx, n.y - cy)));
+    middle(t, z);
+  }
+  function spur(n, t) { const b = BR[n.b], L = lit(n), r = n.r - R * 0.05, x = cx + Math.cos(b.ang) * r, y = cy + Math.sin(b.ang) * r, d = Math.hypot(n.x - x, n.y - y), nx = -(n.y - y) / d, ny = (n.x - x) / d, A = 3.2 * L * (reduce ? 0.8 : Math.cos(t * 7 + 1)); for (const [c, w] of [[css(NIGHT, 0.8), 5], [css(mix(lv < b.opens ? STEEL : COBALT, AQUA, L), 0.6 + 0.4 * L), 1.6]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (let j = 0; j <= 12; j++) { const s = j / 12, o = Math.sin(s * Math.PI) * A; ctx[j ? 'lineTo' : 'moveTo'](x + (n.x - x) * s + nx * o, y + (n.y - y) * s + ny * o); } ctx.stroke(); } }
+
+  function nodeArt(n, t, z, h) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, s = sizeOf(n) * (1 + 0.22 * h * L), e = has(n) ? now - learned.get(n) : 9;
+    const body = mix(open ? mix(COBALT, AQUA, 0.35) : far ? STEEL : mix(STEEL, COBALT, 0.5), AQUA, L), dim = far && L < 0.1 ? 0.75 : 1, core = mix(DEEP, mix(APRICOT, [255, 255, 255], 0.55 * h), L);
+    if (hover === n) gleam(n.x, n.y, s * 4, 0.5, AQUA);
+    if (L > 0) gleam(n.x, n.y, s * 3, (0.34 + 0.4 * h) * L, mix(AQUA, APRICOT, 0.35));
+    disc(n.x, n.y, s * 1.6, css(NIGHT, 0.86));
+    if (n.kind === 'Active') { // a door on its feet
+      ctx.beginPath(); ctx.ellipse(n.x, n.y, s * 0.86, s * 1.4, 0, 0, TAU); ctx.fillStyle = css(core); ctx.fill(); ctx.strokeStyle = css(body, dim); ctx.lineWidth = 2.6 * z; ctx.stroke(); if (L > 0) { ctx.strokeStyle = css([255, 255, 255], 0.55 * L); ctx.lineWidth = 1.1 * z; ctx.beginPath(); ctx.moveTo(n.x, n.y - s * 0.8); ctx.lineTo(n.x, n.y + s * 0.8); ctx.stroke(); }
+    } else if (n.kind === 'Signature') { // a figure of its own
+      const turn = reduce ? 0 : t * 0.5 * L; ctx.strokeStyle = css(body, dim); ctx.fillStyle = css(core, 0.95); ctx.lineWidth = 2 * z; ctx.beginPath(); for (let j = 0; j <= 84; j++) { const a = j / 84 * TAU, q = s * (1.12 + 0.36 * Math.cos(6 * a) * (L > 0.05 && !reduce ? 0.75 + 0.25 * Math.cos(t * 6) : 1)); ctx[j ? 'lineTo' : 'moveTo'](n.x + Math.cos(a + turn) * q, n.y + Math.sin(a + turn) * q); } ctx.closePath(); ctx.fill(); ctx.stroke(); ring(n.x, n.y, s * 0.42, css(L > 0.3 ? [255, 255, 255] : body, dim), 1.6 * z);
+    } else if (n.kind === 'Capstone') { for (const [q, a] of [[1.5, 0.95], [1.05, 0.8], [0.6, 0.95]]) ring(n.x, n.y, s * q, css(body, a * dim), 2.4 * z); disc(n.x, n.y, s * 0.34, css(L > 0 ? core : body, dim)); }
+    else { disc(n.x, n.y, s * 1.04, css(core)); ring(n.x, n.y, s * 1.04, css(body, dim), 2.6 * z); if (L < 0.5) disc(n.x, n.y, s * 0.28, css(body, dim)); }
+    // you could learn it now: its beat is closing on it, like a foe's
+    if (open) { const c = reduce ? 0.3 : 1 - (t + n.k * 0.13) % 1; ring(n.x, n.y, s * (1.65 + 1.3 * c), css(mix(APRICOT, AQUA, Math.min(1, c * 2)), 0.2 + 0.75 * (1 - c)), 1.6); }
+    if (e >= 0 && e < 0.7) for (let i = 0; i < 3; i++) ring(n.x, n.y, R * (0.03 + 0.16 * Math.max(0, e - i * 0.08)), css(i ? AQUA : APRICOT, (1 - e / 0.7) * 0.9), 2.2 - i * 0.5);
+  }
+
+
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(5,10,22,0.92)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  function labels() {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const F = `${R < 260 ? 10.5 : 12.5}px Outfit, system-ui, sans-serif`, arm = R * 0.03;
+    ctx.font = F;
+    for (const n of NODES) {
+      // on a phone there's no room for every name: only the one you're on
+      if (R < 200 && n !== hover && n !== picked) continue;
+      const L = has(n), w = why(n), z = sizeOf(n) * 1.5;
+      ctx.fillStyle = L ? '#e6fffb' : !w ? '#ffc48c' : lv < n.lv ? 'rgba(146,162,190,0.9)' : 'rgba(172,188,212,0.95)';
+      const side = sideways(BR[n.b]), end = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
+      if (R < 200) { ctx.textAlign = n.x > W * 0.72 ? 'right' : n.x < W * 0.28 ? 'left' : 'center'; ctx.textBaseline = 'bottom'; word(n.name, n.x, n.y - z - 5); ctx.textAlign = 'center'; }
+      else if (!side) {
+        // on a north or south branch every name goes beside its node: outward for a pair, and turn about for a single
+        const left = end ? n.x < cx : n.of > 1 ? false : n.k % 2 === 1;
+        if (n.of === 3 && n.i === 1) { ctx.textBaseline = 'bottom'; word(n.name, n.x, n.y - z - 5); }
+        else { ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle'; word(n.name, n.x + (left ? -1 : 1) * (z + 9), n.y); ctx.textAlign = 'center'; }
+      } else {
+        // a stack on an east or west branch is named outward; singles stand clear of the line, above and below in turn
+        const above = end ? n.y < cy : n.k % 2 === 0, clear = Math.max(z, arm) + 6;
+        ctx.textBaseline = above ? 'bottom' : 'top';
+        word(n.name, n.x, n.y + (above ? -clear : clear));
+      }
+      ctx.textBaseline = 'middle';
+      const twin = twinOf(n);
+      if (twin && twin.o > n.o && R >= 200) { ctx.fillStyle = '#cfe0f0'; ctx.font = `italic ${R < 260 ? 10 : 12}px Outfit, system-ui, sans-serif`; word('or', (n.x + twin.x) / 2 + (side ? Math.sign(n.x - cx) * (R * 0.05 + 13) : 0), (n.y + twin.y) / 2 - (side ? 0 : 12)); ctx.font = F; }
+    }
+    for (const b of BRS) {
+      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(has).length, side = sideways(b);
+      ctx.font = '600 17px Outfit, system-ui, sans-serif';
+      const half = Math.max(ctx.measureText(b.name).width / 2, 54) + 8, xx = Math.max(half, Math.min(W - half, side ? cx + Math.cos(b.ang) * out(b, 4.5) : cx + R * (R < 200 ? 0.62 : 0.5))), y = side ? cy - R * 0.38 : cy + Math.sin(b.ang) * ringR(4.9);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = lv < b.opens ? 'rgba(146,162,190,0.9)' : '#ffffff'; word(b.name, xx, y - 9);
+      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(172,188,212,0.95)'; word(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 11);
+      if (R < 200) continue;
+      ctx.font = '11px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(172,188,212,0.95)';
+      b.tiers.forEach((l, i) => { const at = nodes.filter(n => n.lv === l); if (at.length !== 1) return; const r = out(b, b.k[i]), z = sizeOf(at[0]) * 1.5 + 12; if (side) word(l, cx + Math.cos(b.ang) * r, cy + (i % 2 === 0 ? -1 : 1) * (Math.max(z - 12, R * 0.03) + 26)); else word(l, cx + (i % 2 === 1 ? 1 : -1) * z, cy + Math.sin(b.ang) * r); });
+    }
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) tap(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('act').onclick = () => { acted = now; };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Sand on a Plate', 'Through the Seam', 'Left Humming', 'Slingshot', 'Safe Horizon', 'Rift Beast', 'Residual Sense', 'Glimpse']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="powers.js"></script>
+</body>
+</html>
