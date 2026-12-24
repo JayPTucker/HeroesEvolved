@@ -279,7 +279,7 @@ public final class ElectroChargeField {
             AbstractClientPlayer player = event.getPlayer();
             if (drawing || player.isInvisible()) return;
             float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-            if (share(player, partial) <= 0 && !SunVeins.shows(player) && !ShardBlade.shows(player)
+            if (share(player, partial) <= 0 && !SunVeins.shows(player) && !VibeBands.shows(player) && !ShardBlade.shows(player)
                     && !ChalkArms.shows(player)
                     && !BarkSkin.shows(player)
                     && !com.jayptucker.heroesevolved.render.LastDayGrimeLayer.shows(player)
@@ -298,6 +298,7 @@ public final class ElectroChargeField {
                         right ? renderer.getModel().rightSleeve : renderer.getModel().leftSleeve, partial);
                 firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), player, event.getArm(), arm, partial);
                 SunVeins.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), player, event.getArm(), arm, partial);
+                VibeBands.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), player, event.getArm(), arm, partial);
                 ShardBlade.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);
                 ChalkArms.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);
                 BarkSkin.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);

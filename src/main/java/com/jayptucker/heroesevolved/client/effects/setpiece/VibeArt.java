@@ -36,8 +36,8 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.smooth
 public final class VibeArt {
     static final float[] VOID = rgb(0x07162F);
     static final float[] DEPTH = rgb(0x183B80);
-    static final float[] BLUE = rgb(0x3096FF);
-    static final float[] ICE = rgb(0x90E6FF);
+    static final float[] BLUE = rgb(0x3A72FF);
+    static final float[] ICE = rgb(0x9FF2EE);
     static final float[] WHITE = rgb(0xEDFAFF);
     static final float[] GHOST = rgb(0x837CE8);
     private static final Set<Piece> SHUT = Set.of(Piece.VIBE_BREACH_CLOSE);
@@ -60,22 +60,27 @@ public final class VibeArt {
             case VIBE_BREACH_SEED -> seed(c, a, t);
             case VIBE_BREACH_OPEN -> {
                 if (!SetPieceClient.superseded(a, SHUT, a.start() + (long) t))
-                    iris(c, a.origin(), facing(a), VibeGeometry.PORTAL_WIDTH, VibeGeometry.PORTAL_HEIGHT,
+                    iris(c, a.origin(), facing(a), VibeGeometry.PORTAL_WIDTH * Math.max(1, a.scale()), tall(a.scale()),
                             1, fade(t, 12, 2, 2), clock(a, t), false, 0, window(a));
             }
             case VIBE_BREACH_ARRIVE -> {
-                // A channelled mouth (scale 2) is already open when it arrives: it only flares.
-                float open = a.scale() >= 1.5F ? 1 : smooth(0, 6, t);
+                // A channelled mouth (scale 2) is already open when it arrives: it only flares. A wide one carries a flag too.
+                boolean wide = a.scale() >= VibeGeometry.WIDE_FLAG;
+                float open = a.scale() - (wide ? VibeGeometry.WIDE_FLAG : 0) >= 1.5F ? 1 : smooth(0, 6, t);
                 float alpha = fade(t, 16, 2, 7);
-                iris(c, a.origin(), facing(a), VibeGeometry.PORTAL_WIDTH, VibeGeometry.PORTAL_HEIGHT,
+                double width = VibeGeometry.PORTAL_WIDTH * (wide ? VibeGeometry.WIDE : 1), height = tall(wide ? 2 : 1);
+                iris(c, a.origin(), facing(a), width, height,
                         open, alpha, clock(a, t), false, 0, window(a));
+                // It has just been opened: the lip is hot, and goes back to blue.
+                if (c.glow()) mode(c, a.origin(), facing(a), width * (1.02 + .22 * smooth(0, 12, t)) * open, height * (1.02 + .16 * smooth(0, 12, t)) * open,
+                        VibeGeometry.LIP_LOBES, .05F, clock(a, t), .034F, alpha * (1 - smooth(2, 13, t)), BeatArt.APRICOT);
                 fragments(c, a, a.origin(), facing(a), t, 16, 1.25F);
             }
             case VIBE_BREACH_CLOSE, VIBE_GUARD_CLOSE -> {
                 boolean guard = a.piece() == Piece.VIBE_GUARD_CLOSE;
                 float open = 1 - smooth(0, 7, t);
-                iris(c, a.origin(), facing(a), guard ? a.scale() : VibeGeometry.PORTAL_WIDTH,
-                        VibeGeometry.PORTAL_HEIGHT, open, fade(t, 10, 0, 4), clock(a, t), guard, 0);
+                iris(c, a.origin(), facing(a), guard ? a.scale() : VibeGeometry.PORTAL_WIDTH * Math.max(1, a.scale()),
+                        guard ? VibeGeometry.PORTAL_HEIGHT : tall(a.scale()), open, fade(t, 10, 0, 4), clock(a, t), guard, 0);
                 if (c.glow() && t > 5)
                     c.glow(a.origin(), .63F * (1 - (t - 5) / 5), ICE, .7F * fade(t, 10, 1, 4));
             }
@@ -187,7 +192,7 @@ public final class VibeArt {
      * noon, a hairline over it in {@code tint}, broken into slowly turning dashes. {@code thick} widens it for a viewer
      * far off, so a marker 200 blocks away is still a shape and not a speck.
      */
-    private static void outline(Canvas c, Vec3 at, Vec3 normal, float size, float alpha, float clock, float thick, float[] tint) {
+    static void outline(Canvas c, Vec3 at, Vec3 normal, float size, float alpha, float clock, float thick, float[] tint) {
         outline(c, at, normal, VibeGeometry.PORTAL_WIDTH * size, VibeGeometry.PORTAL_HEIGHT * size, alpha, clock, thick, tint);
     }
 
@@ -460,7 +465,8 @@ public final class VibeArt {
     /** One body's plunge out of the sky breach: a streak of fronts and light above it, and a flash where it lands. */
     private static void riftFall(Canvas c, SetPieceClient.Active a, float t) {
         if (!c.glow()) return;
-        int fall = com.jayptucker.heroesevolved.vibe.RiftFall.FALL;
+        // How long this fall takes: the seed, since a floor held open drops them quicker than the great one.
+        int fall = a.seed() > 0 && a.seed() < 60 ? a.seed() : com.jayptucker.heroesevolved.vibe.RiftFall.FALL;
         float h = Math.max(.6F, a.scale());
         Vec3 top = a.origin(), ground = a.target();
         Vec3 body;
@@ -617,6 +623,9 @@ public final class VibeArt {
         float alpha = fade(t, 10, 2, 2);
         iris(c, center, normal, width, VibeGeometry.PORTAL_HEIGHT, 1, alpha, clock(a, t), true, stored);
     }
+
+    /** A mouth's half-height: a wide one (its {@code scale}, how many times as wide as a door) stands taller, for a rider. */
+    private static double tall(float scale) { return VibeGeometry.PORTAL_HEIGHT * (scale > 1 ? VibeGeometry.WIDE_TALL : 1); }
 
     static void iris(Canvas c, Vec3 at, Vec3 normal, double width, double height, float open, float alpha,
                      float time, boolean guard, int stored) {
@@ -912,6 +921,9 @@ public final class VibeArt {
         if (!c.glow()) return;
         float progress = released ? smooth(0, 12, t) : Mth.clamp(t / VibeGeometry.LOCK_WARNING_TICKS, 0, 1);
         float time = clock(a, t);
+        // Prism Lock rings three times, each a pitch higher (its seed says which): the last one opens whoever it holds.
+        int rung = released && a.seed() >= 1 && a.seed() <= 3 ? a.seed() : 0;
+        float[] first = rung == 3 ? BeatArt.APRICOT : ICE;
         if (!released) {
             int third = Math.min(2, (int) (progress * 3));
             mode(c, at, VibeGeometry.UP, r, r, 6 + 3 * third, .025F, time, .065F, alpha * .85F, BLUE);
@@ -919,15 +931,15 @@ public final class VibeArt {
             figure(c, at, VibeGeometry.UP, r * .93F, third * 3, alpha * (.45F + .5F * progress), ICE, .04F);
             return;
         }
-        figure(c, at.add(0, progress * .8, 0), VibeGeometry.UP, r * (.93F + .08F * progress), t < 4 ? 6 : t < 10 ? 3 : 0,
-                alpha * (t < 4 ? 1 : .8F), t < 4 ? WHITE : ICE, .05F);
+        figure(c, at.add(0, progress * .8, 0), VibeGeometry.UP, r * (.93F + .08F * progress), t < 4 ? 6 : t < 10 ? Math.min(6, 3 + rung) : rung * 2,
+                alpha * (t < 4 ? 1 : .8F), t < 4 ? WHITE : first, .05F);
         mode(c, at, VibeGeometry.UP, r, r, t < 4 ? 12 : t < 10 ? 9 : 6, .03F + .05F * (1 - progress), time, .075F, alpha * .85F, t < 4 ? WHITE : BLUE);
         for (int k = 0; k < (minimal() ? 1 : 3); k++) {
             float lift = .3F + (.6F + .7F * k) * progress * 1.4F, shrink = 1 - (.2F + .22F * k) * progress;
             mode(c, at.add(0, lift, 0), VibeGeometry.UP, r * shrink, r * shrink, 6 - k, .06F + .1F * (1 - progress), time + k * 1.7F, .05F,
-                    alpha * (.8F - .2F * k), k == 0 ? ICE : BLUE);
+                    alpha * (.8F - .2F * k), k == 0 ? first : BLUE);
         }
-        c.glow(at.add(0, 1, 0), r * (.32F + progress * .17F), ICE, alpha * .52F);
+        c.glow(at.add(0, 1, 0), r * (.32F + progress * .17F), first, alpha * .52F);
     }
 
     private static void awaken(Canvas c, SetPieceClient.Active a, float t) {
@@ -1375,7 +1387,7 @@ public final class VibeArt {
     private static final Map<Integer, float[]> FIGURES = new HashMap<>();
 
     /** A figure's lines as x0, y0, x1, y1 in a disc of radius 1, found once by walking a grid for where the sign turns. */
-    private static float[] nodal(int step) {
+    static float[] nodal(int step) {
         return FIGURES.computeIfAbsent(step, key -> {
             int[] pair = LADDER[key];
             int m = pair[0], n = pair[1], sign = pair[2], grid = 28;

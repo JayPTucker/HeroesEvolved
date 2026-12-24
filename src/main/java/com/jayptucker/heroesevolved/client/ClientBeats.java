@@ -63,6 +63,8 @@ public final class ClientBeats {
         /** How far through the wait for the next landing, 0 just after one and 1 as it lands. */
         public float phase(double t) { double off = off(t); return (float) Mth.clamp((off < 0 ? off + period : off) / period, 0, 1); }
         public boolean open(double t) { return t < openUntil; }
+        /** Ticks it will stay open. */
+        public double left(double t) { return openUntil - t; }
         /** A blow thrown now would count. */
         public boolean now(double t) { return Math.abs(off(t)) <= window * (ClientVisualSettings.BEAT_WIDER.get() ? 1.5 : 1); }
         public double period() { return period; }
