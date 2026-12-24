@@ -271,6 +271,7 @@ public final class SealMovesGameTests {
                 if (move == Move.UNMAKING) toPhase(e, phase = 3);
                 p.setHealth(HEARTS);
                 stand(e, p, new Vec3(13.5, 0, 13.5), 0);
+                if (move == Move.SWOOP) p.setPos(e.data.crowns.getFirst().add(5, 0, 0));
                 String said = com.jayptucker.heroesevolved.admin.AdminEvents.start(p.getServer(), p, "dragon_moves", i);
                 h.assertTrue(e.seal.casting == move && said.contains("begins"), move + " from the console: " + said);
                 for (int t = 0; t < 5; t++) e.tick();

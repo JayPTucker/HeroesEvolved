@@ -45,6 +45,9 @@ battery is a buffer, not a tank, so plan on feeding it continuously from generat
 A Company raid's pylon is the Company's own kit: it runs on the charge it is set down with, at a far lower rate, and
 needs no Corona Cell. It holds none, turns away a cell or a Range Upgrade you use on it, and breaks into an empty pylon.
 
+The same dead air fills the domes over two of the pillars in the End ([the-living-seal.md](the-living-seal.md#the-crystals)),
+where there is no pylon to break: those come down when the Sealbound inside them are dead.
+
 Craft it at a crafting table:
 
 ```

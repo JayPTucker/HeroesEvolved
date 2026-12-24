@@ -61,8 +61,8 @@ public final class SealPreview {
     private record Cam(double side, double up, double along, double lift, View of) {
         Cam(double side, double up, double along, double lift) { this(side, up, along, lift, View.LINE); }
     }
-    /** Beside the line between them; far enough to the side to see them both, one of them up in the air; on the Dragon's own flank; beside the nearest Riftwing; or a place on the island. */
-    private enum View { LINE, BOTH, FLANK, WING, ISLAND, ALTAR }
+    /** Beside the line between them; far enough to the side to see them both, one of them up in the air; on the Dragon's own flank; beside the nearest Riftwing; a place on the island; or the first linked pillar's flat top, {@code along} turns round from the island's side of it. */
+    private enum View { LINE, BOTH, FLANK, WING, ISLAND, ALTAR, SPIRE }
     private interface Act { void run(EndBattle.Encounter e, ServerPlayer p); }
     private record Shot(String id, int phase, Cam cam, boolean follows, Act start, int... at) {}
     private static final Cam NEAR = new Cam(17, 4, .55, 3), WIDE = new Cam(26, 9, .5, 4), SKY = new Cam(20, 2, 0, 0, View.BOTH);
@@ -91,6 +91,32 @@ public final class SealPreview {
         PreviewQuiet.report("SEAL_shackles " + e.seal.shackles.begin() + " chains: " + e.seal.shackles.status());
     }
     private static final Act NOTHING = (e, p) -> {};
+    /** On the first linked pillar, {@code far} from its crystal on the side the way up comes in by, looking at it. */
+    private static void up(EndBattle.Encounter e, ServerPlayer p, double far) {
+        SealSpires.Spire s = e.seal.spires.spires.getFirst();
+        Vec3 way = s.foot.subtract(s.top).multiply(1, 0, 1).normalize(), at = s.top.add(way.scale(far));
+        p.teleportTo(p.serverLevel(), at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(way.x, -way.z)), 4);
+        p.setDeltaMovement(Vec3.ZERO);
+    }
+    /** An arrow from the island's side, into the dome. */
+    private static void arrow(EndBattle.Encounter e, ServerPlayer p) {
+        SealSpires.Spire s = e.seal.spires.spires.getFirst();
+        var arrow = new net.minecraft.world.entity.projectile.Arrow(EntityType.ARROW, p.serverLevel());
+        Vec3 way = s.foot.subtract(s.top).multiply(1, 0, 1).normalize();
+        arrow.setOwner(p);
+        arrow.setPos(s.top.add(way.scale(17)).add(0, 3, 0));
+        arrow.setDeltaMovement(way.scale(-1.6));
+        p.serverLevel().addFreshEntity(arrow);
+    }
+    private static void hand(EndBattle.Encounter e, ServerPlayer p, int i) {
+        SealSpires.Spire s = e.seal.spires.spires.get(i);
+        p.teleportTo(p.serverLevel(), s.top.x + 2.5, s.top.y, s.top.z, 90, 0);
+        s.crystal.hurt(p.damageSources().playerAttack(p), 1);
+        // (As a party has it: someone alone has longer.)
+        e.seal.spires.window = SpireGeometry.TOGETHER;
+        e.seal.spires.formsAt = e.now() + SpireGeometry.TOGETHER;
+        e.broadcast();
+    }
     private static final List<Shot> SHOTS = new ArrayList<>(List.of(
             new Shot("perch", 1, new Cam(20, 3, 0, 0, View.FLANK), true, NOTHING, 20, 40),
             new Shot("island", 1, new Cam(62, 34, 0, 14, View.ISLAND), false, NOTHING, 20),
@@ -107,6 +133,18 @@ public final class SealPreview {
             move("harpoon", 1, Move.HARPOON, SKY, 8, 14, 18, 28),
             move("riftdive", 1, Move.RIFTDIVE, SKY, 16, 26, 33, 38, 46),
             move("starfall", 1, Move.STARFALL, SKY, 14, 26, 32, 38, 46),
+            // The tower crystals (endgame/SealSpires), in the order they have to go: the domes are up until spire_falls.
+            new Shot("spires", 1, new Cam(70, 46, 0, 14, View.ISLAND), false, NOTHING, 30, 70),
+            new Shot("spire_dome", 1, new Cam(24, 9, .12, 1, View.SPIRE), false, NOTHING, 40, 70),
+            new Shot("spire_lift", 1, new Cam(30, 6, .06, -8, View.SPIRE), false, (e, p) -> { Vec3 foot = e.seal.spires.spires.getFirst().foot; p.teleportTo(p.serverLevel(), foot.x, foot.y, foot.z, 0, 0); }, 20),
+            new Shot("spire_guards", 1, new Cam(11, 5, .1, 1, View.SPIRE), false, (e, p) -> up(e, p, 5.5), 20, 30, 40, 50),
+            new Shot("spire_shot", 1, new Cam(16, 5, .15, 2, View.SPIRE), false, SealPreview::arrow, 5, 7, 9, 12),
+            new Shot("spire_swoop", 1, new Cam(26, 12, .2, 1, View.SPIRE), false, (e, p) -> { up(e, p, 5); PreviewQuiet.report("SEAL_swoop " + e.seal.operator(SealFight.OPERATOR.indexOf(Move.SWOOP), p)); }, 8, 18, 28, 34, 40, 44, 48, 54),
+            new Shot("spire_bar", 1, new Cam(20, 7, .1, 6, View.SPIRE), false, (e, p) -> up(e, p, 6), 30, 45),
+            new Shot("spire_falls", 1, new Cam(20, 8, .12, 1, View.SPIRE), false, (e, p) -> { up(e, p, 6); e.seal.spires.operatorOpen(); }, 4, 8, 12, 16, 24),
+            new Shot("spire_one", 1, new Cam(18, 6, .12, 2, View.SPIRE), false, (e, p) -> hand(e, p, 0), 2, 5, 9, 16),
+            new Shot("spire_fuse", 1, new Cam(74, 40, 0, 18, View.ISLAND), false, (e, p) -> { if (e.seal.spires.formsAt < 0) hand(e, p, 0); }, 10, 60, 120, 150),
+            new Shot("spire_again", 1, new Cam(18, 6, .12, 2, View.SPIRE), false, (e, p) -> { if (e.seal.spires.formsAt < 0) hand(e, p, 0); e.seal.spires.formsAt = e.now() + 12; }, 6, 11, 14, 18, 30),
             new Shot("knot", 1, new Cam(20, 5, 0, 2, View.FLANK), true, (e, p) -> { for (SealKnot k : e.seal.knots) if (k != null && k.state() == SealView.WARDING) { k.take(k.getHealth() + 1, p); break; } }, 3, 9, 20, 40),
             new Shot("shatter", 1, new Cam(40, 14, .5, 10), false, (e, p) -> e.seal.operatorBreak(), 4, 14, 24, 32, 50),
             new Shot("change2", 2, new Cam(28, 8, 0, 4, View.FLANK), true, null, 10, 24, 34, 46, 70),
@@ -188,6 +226,11 @@ public final class SealPreview {
                 see(best.position().add(0, c.lift, 0), new Vec3(-ahead.z, 0, ahead.x).add(ahead.scale(.4)).normalize(), c.side, c.up);
             }
             case ISLAND -> see(new Vec3(.5, me.y + c.lift, .5), new Vec3(1, 0, -1).normalize(), c.side, c.up);
+            case SPIRE -> {
+                Vec3 top = EndClientState.view().spires().tops().getFirst(), in = new Vec3(.5 - top.x, 0, .5 - top.z).normalize();
+                double turn = Math.atan2(in.z, in.x) + c.along * Math.PI * 2;
+                see(top.add(0, c.lift, 0), new Vec3(Math.cos(turn), 0, Math.sin(turn)), c.side, c.up);
+            }
             case ALTAR -> see(EndClientState.view().anchors().getFirst().add(0, c.lift, 0), new Vec3(.5, 0, 1).normalize(), c.side, c.up);
         }
     }
@@ -246,6 +289,7 @@ public final class SealPreview {
             else { e.boss().setHealth(e.boss().getMaxHealth() * (s.phase == 2 ? .6F : .25F)); e.phaseChange(); }
         });
         if (clock == 7 || clock == 13 || s.follows) look(s.cam);
+        if (clock == 7) Minecraft.getInstance().options.hideGui = !s.id.equals("spire_bar");
         if (s.id.equals("shackles") && clock == 8 + APART) server(p -> {
             var e = EndBattle.current();
             for (var c : e.seal.shackles.chains) if (!c.holds(p)) { Vec3 to = c.a.position().add(c.a.position().subtract(c.b.position()).multiply(1, 0, 1).normalize().scale(SealGeometry.SHACKLE_SNAPS)); c.a.setPos(to.x, e.seal.ground(to.x, to.z), to.z); }

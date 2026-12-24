@@ -47,7 +47,8 @@ public final class SealShackles {
 
     /** The nearest two of them are chained together, then the nearest two of the rest: how many chains. */
     int begin() {
-        List<ServerPlayer> free = new ArrayList<>(f.fighters());
+        // (Nobody who is up on a linked pillar: the chain would drag them, or whoever is below, out of their own half of the fight.)
+        List<ServerPlayer> free = new ArrayList<>(f.fighters().stream().filter(p -> !f.spires.on(p)).toList());
         int most = SealGeometry.shackles(free.size());
         while (chains.size() < most) {
             ServerPlayer a = null, b = null;

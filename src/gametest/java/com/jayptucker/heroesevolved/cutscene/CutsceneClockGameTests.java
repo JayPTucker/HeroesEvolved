@@ -118,6 +118,6 @@ public final class CutsceneClockGameTests {
 
     private static EndView view(int age) {
         EndView e = EndView.EMPTY;
-        return new EndView(EndBattle.CHANGE, 1, 0, age, -1, -1, -1, 0, 0, 0, 64, e.refuge(), e.feed(), e.anchors(), e.seal(), e.duel());
+        return new EndView(EndBattle.CHANGE, 1, 0, age, -1, -1, -1, 0, 0, 0, 64, e.refuge(), e.spires(), e.anchors(), e.seal(), e.duel());
     }
 }

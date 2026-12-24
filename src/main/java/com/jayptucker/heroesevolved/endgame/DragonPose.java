@@ -82,7 +82,7 @@ public final class DragonPose {
             case LEAP -> p().crouch(1).pitch(-6).head(.2F).wings(-.3F, 0, .5F).tail(0, .9F);
             case TAKEOFF -> p().crouch(.8F).wings(1, .4F, 0).head(-.2F);
             case DESCENT -> p().front(1).wings(.4F, 1, 0).pitch(12).head(-.2F);
-            case RIFTDIVE -> p().wings(.1F, 0, .9F).neck(-3).pitch(10).head(-.2F).tail(0, .5F);
+            case RIFTDIVE, SWOOP -> p().wings(.1F, 0, .9F).neck(-3).pitch(10).head(-.2F).tail(0, .5F);
             case BREATH -> p().neck(-3).head(-.4F).jaw(.6F).wings(.2F, .6F, 0);
             case STARFALL -> p().pitch(22).wings(.7F, 1, 0).head(-.6F).jaw(.5F).neck(-3);
             case HARPOON -> p().head(0).neck(1).jaw(1);
@@ -114,6 +114,8 @@ public final class DragonPose {
             case LEAP -> p().front(.8F).wings(.6F, .8F, 0).pitch(4).tail(0, .25F);
             case TAKEOFF -> p().wings(-1, .5F, 0).pitch(15).crouch(0);
             case DESCENT -> p().wings(.8F, .2F, 0).crouch(.7F).front(.2F).head(.3F);
+            // Flat out over the top of a pillar, talons down and raking.
+            case SWOOP -> p().pitch(-7).front(1).wings(.15F, .5F, .5F).jaw(.7F).head(.3F).neck(1).tail(0, .25F);
             case RIFTDIVE -> p().pitch(-25).wings(0, 0, 1).jaw(.6F).head(.2F);
             case BREATH -> p().head(.25F).jaw(1).neck(-1).wings(.1F, .6F, .2F);
             case STARFALL -> p().pitch(20).wings(.8F, 1, 0).head(-.4F).jaw(.8F).neck(-3);
