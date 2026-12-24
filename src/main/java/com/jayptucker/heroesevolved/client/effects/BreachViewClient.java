@@ -170,6 +170,72 @@ public final class BreachViewClient {
         view.building = CompletableFuture.supplyAsync(() -> build(payload, getter), Util.backgroundExecutor());
         VIEWS.put(payload.id(), view);
         com.jayptucker.heroesevolved.client.sound.BreachHum.start(payload.id(), payload.center());
+        // From here on this client carries its own player through it, and the server only follows (vibe/Passage).
+        if (payload.route() == BreachViewPayload.ROUTE_SAME_WORLD)
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(com.jayptucker.heroesevolved.network.BreachWalkPayload.IS_READY);
+    }
+
+    /** Every open mouth here that a body can walk through: not a window, not a floor, and not in its last ticks. */
+    public static List<BreachViewPayload> doors() {
+        Minecraft mc = Minecraft.getInstance();
+        if (VIEWS.isEmpty() || mc.level == null || mc.level != world) return List.of();
+        long now = mc.level.getGameTime();
+        List<BreachViewPayload> out = new ArrayList<>();
+        for (View view : VIEWS.values()) {
+            var info = view.info;
+            if (info.route() != BreachViewPayload.ROUTE_NONE && Math.abs(info.normal().y) < .99
+                    && now - view.born <= info.ticks() - VibeGeometry.VIEW_LINGER_TICKS) out.add(info);
+        }
+        return out;
+    }
+    public static @Nullable BreachViewPayload door(int id) { View view = VIEWS.get(id); return view == null ? null : view.info; }
+
+    /** Just walked through this one: what it showed of the far side stands in there for whatever of the land isn't drawn yet. */
+    private static @Nullable View carried;
+    private static boolean carriedFront;
+    private static long carriedAt;
+    public static void carry(int id, boolean front) {
+        carried = VIEWS.get(id); carriedFront = front; carriedAt = world == null ? 0 : world.getGameTime();
+    }
+
+    private static void drawCarried(Minecraft mc, Vec3 camera) {
+        View view = carried;
+        Half half = view == null ? null : carriedFront ? view.front : view.back;
+        long age = mc.level.getGameTime() - carriedAt;
+        BlockPos here = BlockPos.containing(camera);
+        if (half == null || age < 0 || age > 200 || age > 8 && mc.level.hasChunkAt(here) && mc.levelRenderer.isSectionCompiled(here)) {
+            carried = null;
+            return;
+        }
+        var info = view.info;
+        // It was built turned to suit the near mouth: turn it back to stand where the land really is, and a hair behind it.
+        Quaternionf turn = VibeGeometry.rotation(info.farNormal(), info.farYaw(), info.normal(), info.yaw());
+        Matrix4f matrix = new Matrix4f(RenderSystem.getModelViewMatrix()).rotate(new Quaternionf(turn).conjugate());
+        Vector3f offset = turn.transform(info.farCenter().subtract(camera).toVector3f());
+        RenderSystem.enablePolygonOffset();
+        RenderSystem.polygonOffset(2, 16);
+        for (RenderType type : RenderType.chunkBufferLayers()) {
+            VertexBuffer buffer = half.layers().get(type);
+            if (buffer == null) continue;
+            type.setupRenderState();
+            RenderSystem.enablePolygonOffset();
+            RenderSystem.polygonOffset(2, 16);
+            mc.getMainRenderTarget().bindWrite(false);
+            ShaderInstance shader = RenderSystem.getShader();
+            if (shader != null) {
+                shader.setDefaultUniforms(VertexFormat.Mode.QUADS, matrix, RenderSystem.getProjectionMatrix(), mc.getWindow());
+                shader.apply();
+                if (shader.CHUNK_OFFSET != null) { shader.CHUNK_OFFSET.set(offset.x, offset.y, offset.z); shader.CHUNK_OFFSET.upload(); }
+                buffer.bind();
+                buffer.draw();
+                if (shader.CHUNK_OFFSET != null) shader.CHUNK_OFFSET.set(0F, 0F, 0F);
+                shader.clear();
+            }
+            type.clearRenderState();
+        }
+        RenderSystem.polygonOffset(0, 0);
+        RenderSystem.disablePolygonOffset();
+        VertexBuffer.unbind();
     }
 
     /** Where mouth {@code id} stands while it is open, or null once it shuts (its view's last ticks) or is gone. */
@@ -209,8 +275,7 @@ public final class BreachViewClient {
         for (View view : VIEWS.values()) {
             var info = view.info;
             if (info.route() == BreachViewPayload.ROUTE_NONE || now - view.born > info.ticks() - VibeGeometry.VIEW_LINGER_TICKS) continue;
-            Vec3 hit = VibeGeometry.crossing(from, to, info.center(), info.normal(), VibeGeometry.PORTAL_WIDTH,
-                    VibeGeometry.PORTAL_HEIGHT);
+            Vec3 hit = VibeGeometry.crossing(from, to, info.center(), info.normal(), info.width(), info.height());
             if (hit == null || hit.distanceToSqr(from) >= distance) continue;
             nearest = new ShotRoute(info, hit);
             distance = hit.distanceToSqr(from);
@@ -226,6 +291,7 @@ public final class BreachViewClient {
     }
 
     private static void clear() {
+        carried = null;
         VIEWS.values().forEach(View::close);
         VIEWS.clear();
     }
@@ -438,13 +504,14 @@ public final class BreachViewClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.level != world || !mc.getMainRenderTarget().isStencilEnabled()) return;
         Vec3 camera = event.getCamera().getPosition();
+        if (carried != null) drawCarried(mc, camera);
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         long now = mc.level.getGameTime();
         List<View> order = new ArrayList<>(VIEWS.values());
         order.removeIf(view -> {
             Vec3 center = view.info.center();
             return view.front == null || center.distanceToSqr(camera) > DRAW_RANGE * DRAW_RANGE
-                    || !event.getFrustum().isVisible(new AABB(center, center).inflate(VibeGeometry.PORTAL_HEIGHT));
+                    || !event.getFrustum().isVisible(new AABB(center, center).inflate(Math.max(view.info.width(), view.info.height())));
         });
         if (order.isEmpty()) return;
         order.sort(Comparator.comparingDouble((View view) -> -view.info.center().distanceToSqr(camera)));
@@ -483,8 +550,8 @@ public final class BreachViewClient {
         Opening scripted = OPENINGS.get(view.info.id());
         float open = scripted != null ? Mth.clamp(scripted.at(partial), 0, 1) : smooth((now - view.born + partial) / 6F);
         if (open < .002F) return;
-        double rx = VibeGeometry.PORTAL_WIDTH * (.025 + .975 * open * open) * INSET;
-        double ry = VibeGeometry.PORTAL_HEIGHT * (.38 + .62 * open) * INSET;
+        double rx = view.info.width() * (.025 + .975 * open * open) * INSET;
+        double ry = view.info.height() * (.38 + .62 * open) * INSET;
         if (rx < .05) return;
         float phase = now % 24000 + partial;
 

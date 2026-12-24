@@ -486,7 +486,7 @@ public final class VibeVisions {
             vision.lastInside = player.position();
         }
         if ((vision.sight.kind() == Kind.ALLY || vision.sight.kind() == Kind.TOUCH) && vision.sight.focus() != null && age % 20 == 0)
-            for (LivingEntity threat : Danger.threats(player, vision.sight.focus(), 12)) VibeSight.mark(player, threat, SPOT_TICKS);
+            for (LivingEntity threat : Danger.threats(player, vision.sight.focus(), 12)) VibeSight.mark(player, threat);
         if (vision.hologram && age % 2 == 0) show(vision, true);
         if (age >= FLICKER + LENGTH) end(vision);
     }

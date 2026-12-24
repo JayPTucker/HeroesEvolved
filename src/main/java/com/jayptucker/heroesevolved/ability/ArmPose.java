@@ -359,6 +359,15 @@ public enum ArmPose {
      *  through and stopped dead where the air cracks into a breach. Return: the palm out catching what the guard banked,
      *  rocked back, then throwing it. Mark: a flick of the lead hand at a spot. */
     VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK,
+    /** Vibe's six presses (vibe/VibeMotion, client/VibePoses). The strike: a palm driven at the floor from the air (Slam), the
+     *  shoulder put through it at a run (Shoulder), both palms swept low and wide (Wide), and one laid on them point blank
+     *  (Point). The door: pulled open under their own feet (Leap), hauled apart in front of a fist (Fist), planted and left
+     *  (Plant), scooped under them as they fall (Scoop, held). The step: straight through without breaking stride (Stride), a
+     *  knock, a reach through (Reach), a fall out of the sky (Dive, held). The feel: a hand to the ear, eyes shut (Listen, held),
+     *  a hand in the wind (Wind), one trailed past somebody (Brush), and two fingers stopping a blow in the air (Hang). Rift
+     *  Fall: the ground turned over (Upturn) and doors flung down either side (Scatter). Feedback, and the silence after it. */
+    VIBE_SLAM, VIBE_SHOULDER, VIBE_WIDE, VIBE_POINT, VIBE_LEAP, VIBE_FIST, VIBE_PLANT, VIBE_SCOOP, VIBE_STRIDE, VIBE_KNOCK, VIBE_REACH,
+    VIBE_DIVE, VIBE_LISTEN, VIBE_WIND, VIBE_BRUSH, VIBE_HANG, VIBE_UPTURN, VIBE_SCATTER, VIBE_FEEDBACK, VIBE_DEAF,
     /** Space-Time's hold in the way back (time/TimeMotion, time/wayback/WayBackHold). Kneel: Peter's hold breaks onto
      *  them, and they drop onto one knee by the breach, the sword fist drawn in to the chest and the other hand slapped
      *  onto the forward knee. Knelt: held there, dead still (held). Slip: the grip slips: pitched forward and down, the

@@ -189,7 +189,7 @@ public final class WrongDoor {
         SetPiecePayload.send(hold.level, Piece.VIBE_DOOR_OUT, at, at, 0, hold.foe);
     }
 
-    private static void place(LivingEntity foe, Vec3 at) {
+    static void place(LivingEntity foe, Vec3 at) {
         if (foe instanceof ServerPlayer player) {
             player.teleportTo(player.serverLevel(), at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot());
         } else {

@@ -37,14 +37,12 @@ import java.util.UUID;
  */
 public final class VibeSight {
     private static final int MEMORY = 20 * 25, MAX_TRACES = 384;
-    private static final int MARK_TICKS = 120;
     /**
      * How far round the touched spot a scene read reaches: a blow counts if either fighter stood this close to it. It was
      * 5 blocks round where the victim stood, so a tester had to touch nearly the exact spot to replay a fight (December
      * 2026).
      */
     static final double SCENE_RADIUS = 12;
-    static final int RESIDUE_TICKS = 120;
     private record Trace(ServerLevel world, UUID attacker, UUID victim, Vec3 from, Vec3 to,
                          Component attackerName, Component victimName, long tick,
                          EntityType<?> attackerType, EntityType<?> victimType, Look attackerLook, Look victimLook) {}
@@ -78,7 +76,6 @@ public final class VibeSight {
             net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
             net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET,
             net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.entity.EquipmentSlot.OFFHAND};
-    private record Mark(ServerLevel world, long until) {}
     /** A power used: who, where they stood (body centre), the way they aimed, which power and move, and when. */
     private record Use(ServerLevel world, UUID user, Component userName, Vec3 at, Vec3 look, String power, Component action,
                        long tick, EntityType<?> userType, Look userLook) {}
@@ -88,7 +85,6 @@ public final class VibeSight {
     private static final Map<UUID, Integer> USES_REPLAYED = new HashMap<>();
     /** A use's echo carries its power in the piece's scale: this plus the power's {@code MimicColors} index. */
     public static final float USE_SCALE = 2;
-    private static final Map<UUID, Map<UUID, Mark>> MARKS = new HashMap<>();
     /** How many blows each viber's last read replayed (tests). */
     private static final Map<UUID, Integer> REPLAYED = new HashMap<>();
     /** How many block changes each viber's last read replayed (tests). */
@@ -163,7 +159,7 @@ public final class VibeSight {
                 if (trace.from().distanceToSqr(player.position()) > 48 * 48
                         || trace.to().distanceToSqr(player.position()) > 48 * 48) continue;
                 scene.add(trace);
-                if (scene.size() == (SkillTreeService.has(player, "vibe_deep_read") ? 6 : 3)) break;
+                if (scene.size() == (shows(player))) break;
             }
         }
         REPLAYED.put(player.getUUID(), scene.size());
@@ -174,15 +170,15 @@ public final class VibeSight {
                     || use.user().equals(player.getUUID()) || use.at().distanceToSqr(player.position()) > 48 * 48) continue;
             if (witness == null ? use.at().distanceToSqr(touch) <= radius * radius : use.user().equals(witness.getUUID())) {
                 uses.add(use);
-                if (uses.size() == (SkillTreeService.has(player, "vibe_deep_read") ? 6 : 3)) break;
+                if (uses.size() == (shows(player))) break;
             }
         }
         USES_REPLAYED.put(player.getUUID(), uses.size());
         // What was done to the touched blocks, for days (vibe/BlockMemory): never the reader's own, never a witness's.
         List<BlockMemory.Change> changes = witness != null ? List.of()
                 : BlockMemory.near(player.serverLevel(), touch, BlockMemory.TOUCH_RADIUS, player.getUUID());
-        if (changes.size() > (SkillTreeService.has(player, "vibe_deep_read") ? 6 : 3))
-            changes = changes.subList(0, SkillTreeService.has(player, "vibe_deep_read") ? 6 : 3);
+        if (changes.size() > (shows(player)))
+            changes = changes.subList(0, shows(player));
         CHANGES_REPLAYED.put(player.getUUID(), changes.size());
         // A shapeshifter's vibration is their own, whatever shape they wear: reading one sees through it.
         if (witness != null) com.jayptucker.heroesevolved.shapeshift.ShapeshiftSuspicion.read(player, witness);
@@ -306,50 +302,31 @@ public final class VibeSight {
         return n;
     }
 
-    public static boolean marked(ServerPlayer player, LivingEntity target) {
-        var marks = MARKS.get(player.getUUID());
-        var mark = marks == null ? null : marks.get(target.getUUID());
-        return mark != null && mark.world() == target.level() && mark.until() > target.level().getGameTime();
-    }
+    /** How many of each a read replays: more once the sense has grown. */
+    private static int shows(ServerPlayer player) { return VibeMoves.level(player) >= 10 ? 6 : 3; }
 
-    static void mark(ServerPlayer player, LivingEntity target) {
-        mark(player, target, SkillTreeService.has(player, "vibe_deep_read") ? 220 : MARK_TICKS);
-    }
+    /** A read tells whose beat is whose: they have it from here on ({@link Beats}). */
+    public static boolean marked(ServerPlayer player, LivingEntity target) { return Beats.owner(target) == player; }
+    static void mark(ServerPlayer player, LivingEntity target) { Beats.feel(player, target); }
 
-    /** Marks never shorten: a longer mark already on the target stays. */
-    static void mark(ServerPlayer player, LivingEntity target, int duration) {
-        Map<UUID, Mark> marks = MARKS.computeIfAbsent(player.getUUID(), id -> new HashMap<>());
-        if (marks.size() >= 32 && !marks.containsKey(target.getUUID())) return;
-        long until = player.serverLevel().getGameTime() + duration;
-        Mark old = marks.get(target.getUUID());
-        if (old != null && old.world() == player.serverLevel() && old.until() >= until) return;
-        marks.put(target.getUUID(), new Mark(player.serverLevel(), until));
-    }
-
-    /** Residual Sense: whoever hurts a viber is marked for a short while, as if they had been read. */
+    /** Residual Sense: whoever hurts a viber has given them their beat. */
     public static void wounded(LivingEntity victim, LivingEntity attacker) {
         if (!(victim instanceof ServerPlayer viber) || !SkillTreeService.has(viber, "vibe_2_0")
                 || !VibeService.active(viber) || !VibeService.hostile(viber, attacker)) return;
-        mark(viber, attacker, RESIDUE_TICKS);
+        Beats.feel(viber, attacker);
     }
 
     static void tick(MinecraftServer server) {
         TRACES.removeIf(trace -> trace.world().getGameTime() - trace.tick() > MEMORY);
-        MARKS.values().removeIf(marks -> {
-            marks.values().removeIf(mark -> mark.world().getServer() != server || mark.world().getGameTime() >= mark.until());
-            return marks.isEmpty();
-        });
     }
 
     static void forget(ServerPlayer player) {
-        MARKS.remove(player.getUUID());
         REPLAYED.remove(player.getUUID());
         CHANGES_REPLAYED.remove(player.getUUID());
     }
 
     static void clear() {
         TRACES.clear();
-        MARKS.clear();
         REPLAYED.clear();
         CHANGES_REPLAYED.clear();
     }

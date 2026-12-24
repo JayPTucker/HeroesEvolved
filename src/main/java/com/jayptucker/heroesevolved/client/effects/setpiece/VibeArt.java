@@ -34,12 +34,12 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.smooth
  * A breach is the same: its rim is a standing wave the cutout shares ({@code VibeGeometry.lipScale}).
  */
 public final class VibeArt {
-    private static final float[] VOID = rgb(0x07162F);
-    private static final float[] DEPTH = rgb(0x183B80);
-    private static final float[] BLUE = rgb(0x3096FF);
-    private static final float[] ICE = rgb(0x90E6FF);
-    private static final float[] WHITE = rgb(0xEDFAFF);
-    private static final float[] GHOST = rgb(0x837CE8);
+    static final float[] VOID = rgb(0x07162F);
+    static final float[] DEPTH = rgb(0x183B80);
+    static final float[] BLUE = rgb(0x3096FF);
+    static final float[] ICE = rgb(0x90E6FF);
+    static final float[] WHITE = rgb(0xEDFAFF);
+    static final float[] GHOST = rgb(0x837CE8);
     private static final Set<Piece> SHUT = Set.of(Piece.VIBE_BREACH_CLOSE);
     private static final Set<Piece> GUARD_SHUT = Set.of(Piece.VIBE_GUARD_CLOSE);
     private static final Set<Piece> CHANNEL = Set.of(Piece.VIBE_BREACH_CHANNEL);
@@ -618,8 +618,8 @@ public final class VibeArt {
         iris(c, center, normal, width, VibeGeometry.PORTAL_HEIGHT, 1, alpha, clock(a, t), true, stored);
     }
 
-    private static void iris(Canvas c, Vec3 at, Vec3 normal, double width, double height, float open, float alpha,
-                             float time, boolean guard, int stored) {
+    static void iris(Canvas c, Vec3 at, Vec3 normal, double width, double height, float open, float alpha,
+                     float time, boolean guard, int stored) {
         iris(c, at, normal, width, height, open, alpha, time, guard, stored, false);
     }
 
@@ -715,7 +715,7 @@ public final class VibeArt {
      * A front: the kit's standing ring, three lobes, deeper the more it is {@code split}. Every piece that throws a
      * front (a crossing, a touch, a kick, a fall) throws this one.
      */
-    private static void front(Canvas c, Vec3 at, Vec3 normal, float x, float y, float phase, float alpha, float split) {
+    static void front(Canvas c, Vec3 at, Vec3 normal, float x, float y, float phase, float alpha, float split) {
         mode(c, at, normal, x, y, 3, .08F + .2F * split, phase * 5, .042F, alpha, ICE);
     }
 
@@ -1020,7 +1020,7 @@ public final class VibeArt {
         }
     }
 
-    private static void fragments(Canvas c, SetPieceClient.Active a, Vec3 at, Vec3 normal, float t, int life, float reach) {
+    static void fragments(Canvas c, SetPieceClient.Active a, Vec3 at, Vec3 normal, float t, int life, float reach) {
         if (!c.glow() || minimal()) return;
         float p = t / life, alpha = fade(t, life, 2, life / 2F);
         Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
@@ -1034,7 +1034,7 @@ public final class VibeArt {
     }
 
     /** A thread between two points: the kit's standing wave, its still points most of a block apart. */
-    private static void filament(Canvas c, Vec3 from, Vec3 to, float drift, float t, float alpha, float[] color) {
+    static void filament(Canvas c, Vec3 from, Vec3 to, float drift, float t, float alpha, float[] color) {
         string(c, from, to, Math.max(2, (int) Math.round(from.distanceTo(to) / .8)), drift * .7F, t, .027F, alpha, color, 1);
     }
 
@@ -1271,7 +1271,7 @@ public final class VibeArt {
     /** How fast a standing wave beats, in radians a tick: one full swing in five ticks. */
     private static final float BEAT = 1.25F;
 
-    private static float near(Canvas c, Vec3 at) { return smooth(.12F, .65F, (float) at.distanceTo(c.camera())); }
+    static float near(Canvas c, Vec3 at) { return smooth(.12F, .65F, (float) at.distanceTo(c.camera())); }
 
     /**
      * A standing wave on a line from {@code from} to {@code to}: {@code lobes} spindles swinging between points that
@@ -1279,7 +1279,7 @@ public final class VibeArt {
      * The ends of its swing hang round the live string as ghosts, and the still points glint. Only the first
      * {@code reach} of the line is drawn, so a wave can be shown as far as its front has got. Glow pass only.
      */
-    private static void string(Canvas c, Vec3 from, Vec3 to, int lobes, float amp, float time, float width, float alpha,
+    static void string(Canvas c, Vec3 from, Vec3 to, int lobes, float amp, float time, float width, float alpha,
                                float[] tint, float reach) {
         Vec3 line = to.subtract(from);
         if (alpha <= .005F || reach <= .01F || line.lengthSqr() < .0025) return;
@@ -1317,7 +1317,7 @@ public final class VibeArt {
      * two ends of that swing hang beside it as ghosts (what a ringing thing looks like to the eye), and the still points
      * glint. In the soft pass it lays a dark seam under itself so it reads against a bright sky.
      */
-    private static void mode(Canvas c, Vec3 at, Vec3 normal, double rx, double ry, int lobes, float depth, float time,
+    static void mode(Canvas c, Vec3 at, Vec3 normal, double rx, double ry, int lobes, float depth, float time,
                              float width, float alpha, float[] tint) {
         if (alpha <= .005F || Math.max(rx, ry) < .01) return;
         Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
@@ -1340,7 +1340,7 @@ public final class VibeArt {
     }
 
     /** A closed ring of points round {@code at}, its radius swung in and out {@code lobes} times by {@code depth}. */
-    private static Vec3[] loop(Vec3 at, Vec3 side, Vec3 up, double rx, double ry, int lobes, float depth, int steps) {
+    static Vec3[] loop(Vec3 at, Vec3 side, Vec3 up, double rx, double ry, int lobes, float depth, int steps) {
         Vec3[] points = new Vec3[steps + 1];
         for (int i = 0; i <= steps; i++) {
             float angle = Mth.TWO_PI * i / steps;
@@ -1351,7 +1351,7 @@ public final class VibeArt {
     }
 
     /** {@link #stroke}'s three layers at one width all the way round: for a closed ring, which has no ends to taper. */
-    private static void band(Canvas c, Vec3[] points, float width, float alpha, float[] tint) {
+    static void band(Canvas c, Vec3[] points, float width, float alpha, float[] tint) {
         if (alpha <= .005F) return;
         float[] widths = new float[points.length], opacity = new float[points.length];
         for (int i = 0; i < points.length; i++) {
@@ -1415,7 +1415,7 @@ public final class VibeArt {
      * A struck plate's figure on the plane through {@code at} facing {@code normal}, {@code size} in radius: rung
      * {@code step} of the ladder (0 coarse, 6 fine), fading to nothing at its rim. Glow pass only.
      */
-    private static void figure(Canvas c, Vec3 at, Vec3 normal, float size, int step, float alpha, float[] tint, float width) {
+    static void figure(Canvas c, Vec3 at, Vec3 normal, float size, int step, float alpha, float[] tint, float width) {
         if (!c.glow() || alpha <= .005F) return;
         float[] lines = nodal(Mth.clamp(step, 0, LADDER.length - 1));
         Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
@@ -1429,7 +1429,7 @@ public final class VibeArt {
         }
     }
 
-    private static void stroke(Canvas c, Vec3[] points, float width, float alpha, float[] tint) {
+    static void stroke(Canvas c, Vec3[] points, float width, float alpha, float[] tint) {
         if (alpha <= .005F) return;
         float[] widths = new float[points.length], opacity = new float[points.length];
         for (int i = 0; i < points.length; i++) {
@@ -1445,7 +1445,7 @@ public final class VibeArt {
         c.ribbon(points, widths, WHITE, opacity);
     }
 
-    private static Vec3 hand(Canvas c, SetPieceClient.Active a, boolean offHand) { return hand(c, a, offHand, false); }
+    static Vec3 hand(Canvas c, SetPieceClient.Active a, boolean offHand) { return hand(c, a, offHand, false); }
 
     /**
      * The palm the effect leaves: the visible hand in first person (camera space), the model's otherwise. A piece
@@ -1470,17 +1470,17 @@ public final class VibeArt {
         return c.camera().add(look.scale(-palm.z)).add(side.scale(palm.x)).add(side.cross(look).scale(palm.y));
     }
 
-    private static Vec3 facing(SetPieceClient.Active a) {
+    static Vec3 facing(SetPieceClient.Active a) {
         Vec3 direction = a.target().subtract(a.origin()).normalize();
         return direction.lengthSqr() < .01 ? a.facing() : direction;
     }
-    private static float clock(SetPieceClient.Active a, float age) { return (float) (a.start() % 24000) + age; }
-    private static boolean minimal() {
+    static float clock(SetPieceClient.Active a, float age) { return (float) (a.start() % 24000) + age; }
+    static boolean minimal() {
         Minecraft mc = Minecraft.getInstance();
         return mc != null && mc.options.particles().get() == ParticleStatus.MINIMAL;
     }
 
-    private static float fade(float age, float life, float in, float out) {
+    static float fade(float age, float life, float in, float out) {
         if (age < 0 || age >= life) return 0;
         return (in > 0 ? smooth(0, in, age) : 1) * (out > 0 ? 1 - smooth(life - out, life, age) : 1);
     }
