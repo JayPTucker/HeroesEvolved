@@ -23,7 +23,7 @@ NEW = {"aurora", "sunborn", "worldwalking", "redshift",
        "shade",
        "overgrowth", "entropy"}
 # Old powers made again on the same kit (newpower/Remade): three branches, and evolutions too.
-REMADE = {"electrokinesis"}
+REMADE = {"electrokinesis", "vibe"}
 assert {t["power"] for t in trees} == expected and len(trees) == len(expected)
 nodes = 0
 actives = 0
@@ -109,7 +109,7 @@ for java in source.rglob("*.java"):
               "shade": "shade_",
               "overgrowth": "overgrowth_",
               "entropy": "entropy_",
-              "electro": "electrokinesis_"}.get(java.parent.name, "")
+              "electro": "electrokinesis_", "vibe": "vibe_"}.get(java.parent.name, "")
     for match in re.finditer(r'\bhas\(\s*[\w.()]+\s*,\s*"([a-z0-9_]+)"\s*\)', text):
         key = match.group(1)
         full = key if key.startswith(prefix) else prefix + key

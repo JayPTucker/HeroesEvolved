@@ -147,11 +147,13 @@ act("electro_storm_surge", "electrokinesis", 2, "quick", "Dead Short: the line c
 act("electro_ride_the_lightning", "electrokinesis", 3, "skill", "along the line, 2.5 to what is passed; held, nothing can touch you (10 a second)", fixed=18, cd=5, drain=10)
 act("electro_thunderstrike", "electrokinesis", 4, "heavy", "7.2 where it was called, and the line closes half as hard again; held, one strike a second (5 a second)", fixed=30, cd=8, drain=5)
 # --- Vibe
-act("vibe_blast", "vibe", 1, "basic", "held blast: 1.2 + 0.35/tier every 6 ticks while it drains", fixed=4, cd=.5, drain=9)
-act("vibe_breach", "vibe", 2, "skill", "two-way portals", util=20)
-act("vibe_read", "vibe", 3, "skill", "replays a scene's fights", util=12)
-act("vibe_breach_guard", "vibe", 4, "skill", "a moving breach that swallows shots", util=22)
-act("vibe_frequency_lock", "vibe", 5, "ultimate", "Rift Fall: everyone in the ring drops out of a sky breach, 6 + 2/tier and a slow", dmg=9 * .75, n=4, ctrl=2, ult=True)
+# Made again on the new powers' kit in December 2026 (docs/vibe.md): every blow asks the foe's beat. In time it lands a quarter
+# harder and counts; three open it, and an open foe takes half as much again. The prices are for blows out of time.
+act("vibe_blast", "vibe", 1, "basic", "one ring, 4 + tier; held, 1.2 + 0.35/tier every 6 ticks while it drains", dmg=5, cd=.6, drain=9)
+act("vibe_breach", "vibe", 1, "skill", "two-way portals; quick ones under your feet, ahead of you or under a blow", util=20, cd=6)
+act("vibe_read", "vibe", 2, "skill", "replays a scene's fights; held, every beat within 32 blocks (5 a second)", util=12, drain=5)
+act("vibe_breach_guard", "vibe", 3, "skill", "a round door that swallows shots and gives them back; held, as wide as a doorway (6 a second)", util=22, drain=6)
+act("vibe_frequency_lock", "vibe", 4, "heavy", "Rift Fall: everyone in the ring drops out of a sky breach, 6 + 2/tier. Warned for a second, so they can walk out of it", fixed=42, cd=17)
 # --- Matter Assembly
 act("matter_assembly_barricade", "matter_assembly", 1, "basic", "a 3x2 crystal panel, floor or mirror (6 Matter)", util=8, cd=1.5)
 act("matter_assembly_shard_lance", "matter_assembly", 1, "basic", "a shard up to 64 blocks; ricochets twice off your own matter", dmg=6)
@@ -654,13 +656,11 @@ reviewed("matter_assembly_round_trip", "assembly/RoundTrip#cut", "3+tier/2 a pas
          0, 9, n=3, factor=.75, note="Both passes need the foe to stay on the line; the airborne bonus is a conditional reward for setup. Its 2 Matter come home.")
 reviewed("matter_assembly_breakaway", "assembly/Breakaway#struck", "2+tier/2 at the striker within 6 as a plate bursts; up to four plates",
          0, 3.5, util=16, note="Twelve seconds of four plates that each halve a blow is the utility; each burst needs a foe to strike first.")
-reviewed("vibe_0_1", "vibe/VibeService#release", "7+1.5*tier; travelling narrow wave", 10, factor=.75, util=2)
-reviewed("vibe_reverb", "vibe/VibeService#release", "7+1.5*tier; both palms SHARE the UUID hit set", 13, n=2, factor=.75)
-reviewed("vibe_prism_lock", "vibe/VibeService#tickLock", "4+tier; one Rift Fall; previously Read adds 4", 8, n=3, factor=.75, ctrl=1,
-         note="Prism Lock's delay/slow has a control reserve; Read bonus needs a separate cast.")
+reviewed("vibe_prism_lock", "vibe/VibeService#ringLock", "4+tier -> three rings of 1.5+.5*tier, each in time; whoever stays for the third is opened", 8, 3*3.5*1.25, n=3, factor=.6, ctrl=1,
+         note="Three warned rings 20 ticks apart, so few foes stay for all of them; opening is the reward for holding them there.")
 reviewed("vibe_rift_beast", "vibe/VibeBeast#summon; vanilla HoglinBase#hurtAndThrowTarget", "45 s / 2 s attack interval; attack attribute 6+tier -> 1.8+.1*tier; random roll f/2+nextInt(int(f))", 22*9.5, 22*1.6, factor=.6, util=10,
-         note="Unlock tier 4: 900 ticks, 22 complete 40-tick attack cycles; one continuously reachable foe, no baby bonus. Pet also tanks and commands.")
-utility_reviews("vibe/VibeBreaches; vibe/VibeSight", [("vibe_1_1", "Glimpse leaves the body to scout"), ("vibe_flashstep", "Flashstep travels through a breach"), ("vibe_2_1", "Co-Vibe shares a read")])
+         note="Unlock tier 4: 900 ticks, 22 complete 40-tick attack cycles; one continuously reachable foe, no baby bonus. Pet also tanks and commands. The 2.5 it lands beside a blow in time is paid by that blow.")
+utility_reviews("vibe/VibeBreaches", [("vibe_1_1", "Glimpse is a window onto a saved place; nothing crosses")])
 reviewed("vibe_kickback", "vibe/Kickback#release; vibe/VibeService#shortWave", "3+tier in a 4-block heavy wave (one strike list); recoil throws the viber ~7 blocks, a free air kick ~5 more", 0, 6,
          n=2, factor=.85, blocks=12, note="The free second kick moves only; it deals nothing. Falls after either are cushioned.")
 reviewed("vibe_wrong_door", "vibe/WrongDoor#open,send,tick", "0: holds a foe up to 2 s, then drops it out where you look (or 10 blocks away); slowed 1.2 s", 0, 0, ctrl=2,
@@ -1195,7 +1195,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis",)
+REMADE = ("electrokinesis", "vibe")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1224,7 +1224,6 @@ DESCRIPTION_EDITS = {
     "pyrokinesis_blue_lance": [("(8 + level) x 1.5", "(3 + 0.5 per level) x 1.5"), ("2.5 damage every four ticks", "0.5 damage every four ticks")],
     "invisibility_cloak_field": [("One press of Crush closes them all.", "One press of Crush closes them all, each dealing 12% of a single Bubble's crush damage.")],
     "phasing_phase_carry": [("for 5 + level", "for 0.8 + 0.2 per level")],
-    "vibe_rift_beast": [("half a minute", "45 seconds")],
     "amp_1_1": [("everyone within five blocks takes 6 + level (more with Charge), double where you're closed in", "everyone within five blocks is stunned for five seconds. It spends up to 30 Charge for damage equal to Charge spent / 30, doubled where you're closed in"), ("foes left at half a heart are stunned for five seconds", "damage leaves at least half a heart")],
 }
 DESCRIPTION_DETAILS = {
@@ -1382,7 +1381,6 @@ ALIASES = {
     "hydrokinesis": {"Ice Daggers": "gate:style_finisher", "Flow Step": "gate:style_dodge"},
     "invisibility": {"Force Push": "invisibility_silent_step"},
     "phasing": {"tunnel": "phasing_2_1"},
-    "vibe": {"Return Fire": "vibe_breach_guard"},
 }
 # (Power Level, where the code says so). The fighting-style finisher, low strike and back-dodge special open at tier 2
 # (ComboStyle.FINISHER_LEVEL and each style's KICK/CLAP/DAGGER_LEVEL); an empath keeps a second set at Level 6.
@@ -1410,10 +1408,6 @@ OPENS_LATE = {
     "sonic_resonance_1_0": (3, "Resonant Note (3)"),
     "sonic_resonance_2_0": (3, "Resonant Guard (3, under it) or Wall of Sound"),
     "empathic_mimicry_2_0": (3, "Calm (3)"),
-    "vibe_0_0": (3, "Breach (3)"),
-    "vibe_0_2": (10, "Breach Guard (10)"),
-    "vibe_kickback": (10, "Return Address, which waits for Breach Guard (10)"),
-    "vibe_1_0": (3, "Breach (3)"),
     "shapeshifting_1_0": (3, "Instinct (3)"),
     "amp_2_0": (3, "Shock Therapy (3)"),
 }

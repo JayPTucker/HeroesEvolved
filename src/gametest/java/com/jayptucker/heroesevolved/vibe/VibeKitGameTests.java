@@ -199,16 +199,18 @@ public final class VibeKitGameTests {
             p.setXRot(0);
             behind[0] = target(h, p, 0, -3);
             cleanup.add(behind[0]);
+            // Its own ring lands half a beat from now: only Slingshot can make this one count.
+            Beats.feel(p, behind[0]).tempo = new Beats.Tempo(h.getLevel().getGameTime() + 10, 20);
             h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, false) == AbilityUseResult.SUCCESS,
                     "Vibe Blast fires");
             h.assertFalse(VibeService.primed(p), "The blast spends the prime");
         }));
-        // A normal blast gathers for three ticks; a slung one's first ring leaves the palm at once and lands 30% harder
-        // as it arrives (a tick's flight at three blocks), well before a gathered one could have left.
-        h.runAfterDelay(14 + VibeGeometry.pulseTicks(3) + 1, () -> finish(h, cleanup, () -> {
-            float hit = VibeService.streamDamage(com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(p));
-            h.assertTrue(behind[0].getHealth() <= 24 - hit * 1.29F,
-                    "Slingshot's blast leaves at once and lands 30% harder: " + behind[0].getHealth());
+        // A normal ring is found on the palm first; a slung one leaves a tick later, and is in time whatever the foe's beat says.
+        h.runAfterDelay(14 + VibeGeometry.GATHER_SLUNG + (int) VibeGeometry.waveTravel(3) + 2, () -> finish(h, cleanup, () -> {
+            float hit = Rings.damage(com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(p));
+            h.assertTrue(behind[0].getHealth() <= 24 - hit * 1.24F,
+                    "Slingshot's blast leaves at once and lands in time: " + behind[0].getHealth());
+            h.assertTrue(Beats.count(behind[0]) == 1, "and it counts: " + Beats.count(behind[0]));
         }));
     }
 
