@@ -830,9 +830,9 @@ public final class MultiplayerCheckClient {
             movedAt = age;
             PreviewQuiet.report("MULTIPLAYER_CHECK hole-loaded PASS the new world was loaded and they began to fall " + (age - fallAt) + " ticks after they crossed");
         }
-        // Their eyes open, on the sky, then the land.
-        if (movedAt >= 0 && age == movedAt + 90) capture = "multiplayer-hole-falling.png";
-        if (movedAt >= 0 && age == movedAt + 145) capture = "multiplayer-hole-land-below.png";
+        // They see clearly: the sky, then the land.
+        if (movedAt >= 0 && age == movedAt + 25) capture = "multiplayer-hole-falling.png";
+        if (movedAt >= 0 && age == movedAt + 76) capture = "multiplayer-hole-land-below.png";
         if (fallAt >= 0 && strikeAt < 0 && !com.jayptucker.heroesevolved.client.newworld.LandfallClient.falling()) {
             strikeAt = age;
             PreviewQuiet.report("MULTIPLAYER_CHECK hole-strike PASS the strike reached this client in " + mc.level.dimension().location());

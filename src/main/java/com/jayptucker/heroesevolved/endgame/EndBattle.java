@@ -135,6 +135,8 @@ public final class EndBattle {
     public static Inheritance duelIn(ServerLevel level){return current!=null&&current.level==level&&current.stage==SYLAR?current.duel:null;}
     /** The hand-to-hand fight {@code body} is in: his, or one of his copies'. */
     public static com.jayptucker.heroesevolved.combat.duel.Duel duelOf(SylarEntity body){InheritanceCopies.Copy copy=copy(body);return copy!=null?copy:sylarDuel(body);}
+    /** His island, for getting loose on it (story/sylar/Unbound): only while he is the one fighting on it. */
+    public static com.jayptucker.heroesevolved.story.sylar.Unbound.Ring ringOf(SylarEntity body){return current!=null&&current.stage==SYLAR&&current.sylar==body&&current.duel!=null?current.duel.ring:null;}
     public static Inheritance sylarDuel(SylarEntity sylar){return current!=null&&(current.sylar==sylar||current.duel!=null&&InheritanceCopies.place(current.duel,sylar))?current.duel:null;}
     /** The stones he has torn off the towers and not yet dropped: a power can turn one round (combat/BossLocks). */
     public static List<com.jayptucker.heroesevolved.combat.BossLocks.Lockable> lockables(ServerLevel level,AABB box){

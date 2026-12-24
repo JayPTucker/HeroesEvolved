@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.dungeon;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Rarity;
+import com.jayptucker.heroesevolved.landfalls.Landfalls;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -35,6 +36,9 @@ public final class DungeonCommands {
                         .then(named("open", (c, d) -> DungeonAdmin.open(d)))
                         .then(named("reset", (c, d) -> DungeonAdmin.reset(d)))
                         .then(named("remove", (c, d) -> DungeonAdmin.remove(c.getSource().getServer(), d)))
+                        .then(Commands.literal("landfalls").executes(c -> reply(c, Landfalls.status(c.getSource().getServer())))
+                                .then(Commands.literal("go").executes(c -> reply(c, DungeonAdmin.chart(c.getSource().getPlayerOrException()))))
+                                .then(Commands.literal("book").executes(c -> reply(c, Landfalls.give(c.getSource().getPlayerOrException())))))
                         .then(Commands.literal("sendout").executes(c -> reply(c, DungeonAdmin.sendOut(c.getSource().getServer())))))
                 .then(Commands.literal("endborn").then(Commands.literal("spawn")
                         .then(kind(EndbornEntity.Kind.STRIDER)).then(kind(EndbornEntity.Kind.HAULER)))));

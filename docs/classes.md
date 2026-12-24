@@ -47,6 +47,8 @@ What each kind does:
 | **Defense** | Opens with a short hero shot, then lasts 10 to 15 seconds while you fight on: a shell, a stance or a trick that turns aside shots and blows, or keeps you alive. |
 | **Support** | Opens with a short hero shot, then lasts up to 15 seconds for everyone near you: healing, shelter, speed or strength. |
 
+**A boss takes the damage but isn't held or thrown, except Sylar:** an Offense Super stops him where he stands for 2 seconds, and the next can do it again 8 seconds later. It is the only thing that holds him long ([What can hold him](sylar.md#what-can-hold-him)).
+
 An Offense Super needs a foe in front of you, in sight; with nobody there, it is refused and your meter stays full. **A meteor in your sights** within 64 blocks counts too, and comes first: fourteen powers' Offense Supers have a version made for one (Rising Sun jets up over it and axe-kicks it, Glacier Fall drives a lance of ice into it), which holds the rock still while it plays and takes 35% of a great meteor at Rank I, or breaks a falling star ([Starfall](meteor-shower.md#supers-on-a-meteor)). Nothing else can be cast while a Super plays. Dying, logging out, changing dimension or having your power dampened ends it at once: a held foe is let go and gets its mind back, and you are never left inside a wall.
 
 You can turn the cinematic camera off under **Settings** in the hero menu (**Ultimate camera: Your own eyes**); the scene still plays, seen from your own eyes. The same setting covers Superspeed's awakening, which is filmed the way its Rescue Run is ([power-intros.md](power-intros.md#rescues)).

@@ -135,6 +135,9 @@ public final class SpaceTimeSkills {
     }
 
     static void hold(ServerPlayer owner, LivingEntity target, int ticks) {
+        // Sylar keeps his own time: a second of this at most, and nothing at all straight after the last one.
+        ticks = OwnClock.hold(target, ticks);
+        if (ticks <= 0) { OwnClock.slips(target); return; }
         long until = now(owner) + ticks;
         HELD.merge(target.getUUID(), new Hold(owner.getUUID(), until),
                 (old, fresh) -> old.owner.equals(fresh.owner) && old.until > fresh.until ? old : fresh);

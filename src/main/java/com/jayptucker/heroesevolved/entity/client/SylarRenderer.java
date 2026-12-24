@@ -246,7 +246,8 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
         if (away) return;
         // (Before the fight he has only one thing of these to do: taking the charge out of their suits, endgame/FreeEnergy.)
         boolean reveal = entity.inheritance() && EndClientState.view().stage() == EndBattle.CHANGE;
-        sword = entity.frozenCity() || end || reveal ? SwordMotion.blend(entity.lastSwing(), entity.lastSwingAge(partial), entity.swing(), entity.swingAge(partial)) : null;
+        // (And anywhere, getting out of a trap: story/sylar/Unbound. With nothing of ours to play it answers null.)
+        sword = entity.frozenCity() || end || reveal || !entity.inheritance() ? SwordMotion.blend(entity.lastSwing(), entity.lastSwingAge(partial), entity.swing(), entity.swingAge(partial)) : null;
         float[] death = sword == null ? death(entity, partial) : null;
         dying = death != null;
         if (dying) sword = death;

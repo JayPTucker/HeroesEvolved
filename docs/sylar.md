@@ -497,6 +497,28 @@ health, and her case is empty.
 every case still standing shatters, the schematic that was always round him comes undone and falls, the lights come
 back, and the music ends on his last chord. Then silence, and he falls.
 
+## What can hold him
+
+**Only a power can, and mostly a Super.** This is the same in every one of his fights: the duel, the frozen city, the
+End and his Collection.
+
+| What you try | What happens |
+| --- | --- |
+| **An item from another mod** (a jar, a net, a soul gem, a stasis chamber, a lead, a root, a boat) | It never takes. He sees everything as machinery, and a brass cage closes round him, comes apart in his hand, and he steps out of it to **somebody else**, and leaves whoever tried it alone for 8 seconds. Alone with him, he steps out well away from you |
+| **Walling him in** with blocks, or digging him a hole | A second or two, then the same. Your blocks stay where you put them |
+| **Trying it again** | He throws you. A ring closes under your feet first (0.9 s): walk off it and nothing happens. He may do it the first time too, and always does the second. The throw itself does no damage; how you land is up to you |
+| **Stopped time** (Freeze, Selective Stasis, a Stasis Seal) | It has him for **one second**. Then the clock round him cracks and he walks in your stopped time, straight at you. After that nothing of time's catches him for 8 seconds |
+| **Slowed time** (Between Seconds, Slow Light, a speedster's perception) | The same: one second, then he moves at his own pace in it |
+| **An Offense Super**, any power's | It **stops him where he stands for 2 seconds**, his whole fight with him. The next one only hurts him until 8 seconds after that |
+| **A power's own walls** (ice, stone, a force field) | They hold until he breaks them or they end |
+| **The Ability Dampener, a Nullifier round in an opening, the Haitian's necklace** | With his gifts quiet he is like anyone: stopped time holds him for as long as you can |
+
+- Friends your stopped time holds can't step out of his marks, so he leaves them be: he goes for whoever is moving, and
+  can't hurt anyone who is frozen.
+- In the frozen city the stopped moment is his already, and nothing of time's holds him there at all but a Super.
+- Poison, fire and anything else of another mod's that only hurts him still does, under his caps.
+- He can't be picked up, renamed into nothing, sent to another dimension, or let out of a jar as a copy.
+
 ## Rewards
 
 - **The first time you beat him here: Gray's Ledger**, the catalogue of his collection, **and Sylar's Watch** (its
@@ -730,6 +752,11 @@ where keeping him from the light or from Pod 14 changed his Collection as above,
 that played them keep what they changed. He no longer turns up at the Last Signal's relay.
 
 ## Photographs and tests
+
+`./gradlew runClient --init-script tools/sylar-unbound-preview.init.gradle` photographs what holds him and what doesn't,
+in the duel with a second player: shut in a glass cage and stepping out of it, the ring and the throw, him walking in
+stopped time, and a Super stopping him, into `build/sylar-unbound-preview/screenshots/`. `UnboundGameTests` and
+`InheritanceUnboundGameTests` try each of another mod's ways to hold him (`src/gametest/java/othermod/Traps`).
 
 `./gradlew runClient --init-script tools/level5-preview.init.gradle` photographs how you meet him: the hatch in Cell 3,
 Level 5's corridor, the prisoner behind his glass and his talk, the watch list, the release lever, the glass falling

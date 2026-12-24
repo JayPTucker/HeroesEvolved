@@ -245,6 +245,8 @@ for i, cx in enumerate(cabins):
         if cx > X0:
             box(cx - 1, 3, lo, cx - 1, 6, hi, lambda x, y, zz: "dark_oak_planks")
         door = 8 if side < 0 else 14
+        if i == 3 and side < 0:                         # the last on the port side is the Navigator's (below)
+            continue
         dx = cx + 2
         box(dx, 3, door, dx, 5, door, ".")              # a doorway with its door gone
         far = lo if side < 0 else hi
@@ -269,6 +271,24 @@ for x in (49, 55, 61, 67):                              # the passage's lamps st
 for z in (8, 14):
     for x in (56, 68):
         put(x, 5, z, "redstone_lamp[lit=false]")
+# The chart room: her wall of photographs and string, seen from the passage through a doorway cut wide (landfalls/ChartBlock, ChartLayout).
+box(67, 3, 8, 69, 5, 8, ".")
+for part in range(15):
+    put(66 + part % 5, 6 - part // 5, 2, f"heroesevolved:landing_chart[facing=south,part={part}]" + (" @landfalls:chart" if part == 7 else ""))
+for x in range(66, 71):                                 # her shelf under it
+    put(x, 3, 2, "barrel[facing=south]" if x in (66, 70) else "chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_1_occupied=%s,slot_2_occupied=true,slot_3_occupied=%s,slot_4_occupied=true,slot_5_occupied=%s]"
+        % tuple("true" if h(x, k, 3) % 3 else "false" for k in range(3)))
+put(65, 3, 4, "lectern[facing=east,has_book=true] @landfalls:book")
+put(71, 3, 3, "cartography_table")
+put(71, 4, 3, "candle[candles=3,lit=true]")
+put(71, 3, 4, "barrel[facing=up]")
+put(71, 3, 7, "barrel[facing=up]")
+put(65, 3, 7, "barrel[facing=up]")
+put(65, 4, 7, "candle[candles=2,lit=true]")
+for x in (65, 71):
+    put(x, 6, 4, "lantern[hanging=true]")
+put(68, 6, 4, "light[level=15]")                        # the lamps' light, gathered on the wall she reads by
+box(67, 3, 4, 69, 3, 6, "brown_carpet")
 
 # ------------------------------------------------------------------------------------------------ 3 the engine room
 X0, Y0, Z0, X1, Y1, Z1 = ROOMS["engine"]

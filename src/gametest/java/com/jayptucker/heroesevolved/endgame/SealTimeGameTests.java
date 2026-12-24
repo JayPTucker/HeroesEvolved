@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.endgame;
 
 import com.jayptucker.heroesevolved.endgame.SealGeometry.Move;
+import com.jayptucker.heroesevolved.time.OwnClock;
+import com.jayptucker.heroesevolved.time.TemporalMobTime;
 import com.jayptucker.heroesevolved.time.TimeGeometry;
 import com.jayptucker.heroesevolved.time.TimeSlowService;
 import com.jayptucker.heroesevolved.time.TimeStopService;
@@ -16,8 +18,8 @@ import java.util.List;
 
 /**
  * What the user met playing the End (December 21, 2026): stopped time held the picture of the Dragon and not its fight,
- * and it went on healing with every pylon broken. Stopped and slowed time hold the whole fight, the Dragon's and
- * Sylar's, and nothing mends the Dragon once its crystals, or its knots, are all gone.
+ * and it went on healing with every pylon broken. Stopped and slowed time hold the Dragon's whole fight, and have Sylar
+ * for a second, until he steps into it ({@code time/OwnClock}); and nothing mends the Dragon once its crystals, or its knots, are all gone.
  */
 @GameTestHolder("heroesevolved") @PrefixGameTestTemplate(false)
 public final class SealTimeGameTests {
@@ -56,12 +58,12 @@ public final class SealTimeGameTests {
         h.succeed();
     }
 
+    /** The user, December 24, 2026: "stopping time and slowing it won't work well" on him. It has him for a second. */
     @GameTest(template = "rewind_empty", batch = "endgame_59", timeoutTicks = 400)
-    public static void stoppedTimeHoldsInheritanceSylar(GameTestHelper h) {
+    public static void stoppedTimeHasInheritanceSylarForASecondThenHeStepsIntoIt(GameTestHelper h) {
         clean(h, null);
-        ServerPlayer p = null;
+        ServerPlayer p = EndBattleGameTests.player(h, 16);
         try {
-            p = EndBattleGameTests.player(h, 16);
             var e = EndBattleGameTests.fight(h, p);
             EndBattleGameTests.toSylar(e);
             EndBattleGameTests.stand(e, p, 20.5, .5);
@@ -75,16 +77,26 @@ public final class SealTimeGameTests {
             Vec3 at = e.sylar.position();
             int winding = e.duel.castAge;
             float hp = p.getHealth();
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES,
+                    com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().replaceWithUnlockedPower(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID));
             TimeStopService.start(p, 5);
             h.assertTrue(TimeStopService.isStopped(e.sylar), "Sylar is in the stopped field");
             for (int i = 0; i < 80; i++) e.tick();
             h.assertTrue(e.duel.casting == InheritanceMoves.TALONS && e.duel.castAge == winding && e.sylar.position().equals(at) && p.getHealth() == hp,
-                    "He neither moves nor lands it (" + e.duel.castAge + " of " + winding + ", " + e.sylar.position() + ")");
-            TimeStopService.stop(p);
-            for (int i = 0; i < e.duel.castWindup + 2; i++) e.tick();
-            h.assertTrue(e.duel.casting == null, "Let go, it lands");
-        } finally { clean(h, p); }
-        h.succeed();
+                    "While it has him he neither moves nor lands it (" + e.duel.castAge + " of " + winding + ", " + e.sylar.position() + ")");
+            h.runAfterDelay(OwnClock.CATCH + 2, () -> {
+                try {
+                    h.assertTrue(TimeStopService.hasActiveField(p), "It is still stopped for everybody else");
+                    h.assertTrue(!TimeStopService.isStopped(e.sylar) && TemporalMobTime.advances(e.sylar), "A second later he steps into it");
+                    for (int i = 0; i < e.duel.castWindup + 2; i++) e.tick();
+                    h.assertTrue(e.duel.casting == null, "and what he was winding up lands");
+                    TimeStopService.stop(p);
+                    TimeStopService.start(p, 5);
+                    h.assertTrue(TimeStopService.hasActiveField(p) && !TimeStopService.isStopped(e.sylar), "Another straight after doesn't catch him at all");
+                    h.succeed();
+                } finally { clean(h, p); }
+            });
+        } catch (RuntimeException | AssertionError error) { clean(h, p); throw error; }
     }
 
     @GameTest(template = "rewind_empty", batch = "endgame_60", timeoutTicks = 200)

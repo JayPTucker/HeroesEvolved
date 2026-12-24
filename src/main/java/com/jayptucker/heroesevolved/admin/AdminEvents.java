@@ -441,6 +441,11 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.story.sylar.SylarDrain.running(),
                 player && !com.jayptucker.heroesevolved.story.sylar.SylarDrain.running(),
                 "Drain now", "Due now", "Forget record"));
+        out.add(entry("sylarunbound", "Sylar: what holds him", true, near + " / cancel: every one of him fighting now",
+                com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.status() + " Other mods' items and cages never hold him: he steps out"
+                        + " beside somebody else. Stopped or slowed time has him for a second; an Offense Super stops him for two.",
+                com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.any(), player && com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.any(),
+                com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.STARTS));
         out.add(entry("sylar", "Sylar's Collection", true, near + " / cancel: all fighters", SylarCommands.status(server),
                 CollectionArena.open(), player && !CollectionArena.open(), "Start fight"));
         out.add(entry("prologue", "The Last Day", true, player ? target.getName().getString() + " / pods: all participants" : near,
@@ -721,6 +726,7 @@ public final class AdminEvents {
                 case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarDrain.dueNow(target);
                 default -> { com.jayptucker.heroesevolved.story.sylar.SylarDrain.forget(target); yield "Forgot " + target.getName().getString() + "'s drain; he may come again once they pass the Level."; }
             };
+            case "sylarunbound" -> com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.start(target, variant);
             case "sylar" -> {
                 var refused = CollectionArena.operatorRefusal(target);
                 yield refused != null ? refused.getString() : CollectionArena.open(target, true) != null
@@ -962,6 +968,7 @@ public final class AdminEvents {
                 String was = com.jayptucker.heroesevolved.story.sylar.SylarDrain.cancel(server);
                 yield was == null ? "He isn't draining anyone." : "Called off " + was + "; nothing was taken.";
             }
+            case "sylarunbound" -> com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.letGo();
             case "sylar" -> { CollectionArena.end(server, CollectionArena.Outcome.ABANDONED); yield "Closed the Collection; everyone returns home."; }
             case "prologue" -> {
                 if (target == null || !PrologueService.isMember(target) && !PrologueService.isWaiting(target)) yield "That player is not in the Last Day.";
