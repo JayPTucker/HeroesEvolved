@@ -19,6 +19,14 @@ downloaded: every library must already be in the CurseForge install, which it is
 Options: --install <CurseForge minecraft/Install folder>, --game-dir <folder>, --xmx <size> (default 10G),
 --no-drill (title, world, one power and the menus only), --ragdoll-time (a superflat world, a Space-Time player and only
 the ragdoll-in-stopped-and-slowed-time steps: minutes, not a normal world's generation), --timeout <minutes> (default 45).
+
+How smoothly the cutscenes play in the pack (cutscene/FilmPerf; every frame is written down, and tools/film-perf.py
+puts two runs side by side): --films <ids, or "all"> (chapterthree*4 puts four in it), with --label <name> (its numbers
+land in build/film-perf/<name>), --jar <file> (another build of the check jar, for a "before"), --shaders on|off (Iris, in
+the copy only), --world-age <ticks> (default 26112551, a world played for a year), --stall <ms a tick>/<ms>/<every s>
+(a server that can't keep up), --shots <ticks> (photographs to compare the look), --gl-errors (who makes each one),
+--rain (other mods draw a good deal for it) and --no-recording (no Java recording, whose own
+bookkeeping stops the game for about 100 ms every 10 seconds).
 """
 import argparse
 import json
@@ -182,9 +190,19 @@ def main():
     parser.add_argument("--no-drill", action="store_true")
     parser.add_argument("--ragdoll-time", action="store_true")
     parser.add_argument("--timeout", type=float, default=45)
+    parser.add_argument("--films")
+    parser.add_argument("--label", default="run")
+    parser.add_argument("--jar", type=pathlib.Path, default=BUILT / "heroesevolved-check.jar")
+    parser.add_argument("--shaders", choices=("on", "off"))
+    parser.add_argument("--world-age", type=int, default=26112551)
+    parser.add_argument("--stall", default="0/0/0")
+    parser.add_argument("--shots", type=int, default=0)
+    parser.add_argument("--gl-errors", action="store_true")
+    parser.add_argument("--rain", action="store_true")
+    parser.add_argument("--no-recording", action="store_true")
     args = parser.parse_args()
 
-    ours = BUILT / "heroesevolved-check.jar"
+    ours = args.jar
     if not ours.is_file():
         sys.exit(f"No {ours}: run ./gradlew modpackCheckJar --init-script tools/modpack-check.init.gradle first")
     meta = json.loads((args.instance / "minecraftinstance.json").read_text(encoding="utf-8"))
@@ -219,6 +237,14 @@ def main():
     game = args.game_dir.resolve()
     print(f"Preparing {game} from {args.instance}")
     prepare(args.instance, game, extra)
+    if args.shaders:
+        # In the copy only: the player's own pack keeps its setting.
+        iris = game / "config/iris.properties"
+        text = re.sub(r"(?m)^enableShaders=.*$", f"enableShaders={'true' if args.shaders == 'on' else 'false'}", iris.read_text(encoding="utf-8"))
+        iris.write_text(text, encoding="utf-8")
+    if args.films:
+        shutil.rmtree(game / "film-perf", ignore_errors=True)
+        shutil.rmtree(game / "screenshots", ignore_errors=True)
     natives = game / "natives"
     natives.mkdir(exist_ok=True)
     values = {
@@ -238,6 +264,11 @@ def main():
              "heroes.check.everypower": "false" if args.no_drill or args.ragdoll_time else "true",
              "heroes.check.ragdolltime": "true" if args.ragdoll_time else "false",
              "heroes.check.mods": "heroesevolved,voicechat,simpleradio,lexiconfig,tacz"}
+    if args.films:
+        flags = {"heroes.preview.filmperf": "true", "heroes.check.films": "" if args.films == "all" else args.films,
+                 "heroes.check.worldage": args.world_age, "heroes.check.stall": args.stall, "heroes.check.shots": args.shots,
+                 "heroes.check.gldebug": "true" if args.gl_errors else "false", "heroes.check.rain": "true" if args.rain else "false",
+                 "heroes.check.nojfr": "true" if args.no_recording else "false"}
     command = ([str(java), f"-Xmx{args.xmx}", f"-Xms{args.xmx}"]
                + [f"-D{k}={v}" for k, v in flags.items()]
                + expand(profile["arguments"]["jvm"], values)
@@ -254,6 +285,13 @@ def main():
             print(f"Timed out after {args.timeout} minutes")
     print(f"The game ran {int(time.time() - started)} s and exited with {process.returncode}")
 
+    if args.films:
+        out = ROOT / "build/film-perf" / args.label
+        shutil.rmtree(out, ignore_errors=True)
+        for made in ("film-perf", "screenshots"):
+            if (game / made).is_dir():
+                shutil.copytree(game / made, out if made == "film-perf" else out / made, dirs_exist_ok=True)
+        subprocess.run([sys.executable, str(ROOT / "tools/film-perf.py"), args.label])
     failed = False
     result = game / "preview-result.txt"
     if result.is_file():

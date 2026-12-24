@@ -625,7 +625,7 @@ final class SealArt {
 
     /** The altar whose chain is in its mouth now, and when that was last so. */
     private static int torn = -1;
-    private static float tornAt = -1000;
+    private static double tornAt = -1000;
 
     /**
      * The chain it swings. While it winds up, it takes the chain in its jaws and leans back until the altar's end tears out;
@@ -637,7 +637,7 @@ final class SealArt {
         Vec3 body = a.origin(), knot = a.target();
         float after = t - windup;
         if (after > SealGeometry.SWEEP_ALL + 8) return;
-        torn = altar; tornAt = c.time();
+        torn = altar; tornAt = c.now();
         float[] tint = light();
         double start = Math.atan2(knot.z - body.z, knot.x - body.x);
         Vec3 mouth = point(c, a, Point.MOUTH, body.add(Math.cos(start) * 5, 1.5, Math.sin(start) * 5));
@@ -915,7 +915,7 @@ final class SealArt {
      */
     static void body(Canvas c, EnderDragon dragon, EndView v, float alpha) {
         SealView s = v.seal();
-        float time = c.time();
+        float time = c.time(), sinceTorn = (float) (c.now() - tornAt);
         float[] tint = light();
         Vec3 chest = SealGeometry.chest(dragon);
         var power = localPower();
@@ -923,10 +923,10 @@ final class SealArt {
         for (int i = 0; i < s.knots().size() && i < 4; i++) {
             Vec3 at = s.at().get(i).add(0, .6, 0), holds = SealBody.point(Point.values()[i]);
             float since = SealBody.since(i);
-            if (i == torn && time - tornAt < 1.5F) continue;
+            if (i == torn && sinceTorn < 1.5F) continue;
             if (s.knots().get(i) == SealView.WARDING && holds != null) {
                 // Made fast again: it comes out of the altar and closes on the plate.
-                float out = Beats.ease(Beats.Ease.DRIVE, clamp(Math.min(since, i == torn ? time - tornAt : 1000) / 14, 0, 1));
+                float out = Beats.ease(Beats.Ease.DRIVE, clamp(Math.min(since, i == torn ? sinceTorn : 1000) / 14, 0, 1));
                 Vec3 end = at.lerp(holds, out);
                 double far = at.distanceTo(end), sag = clamp(8.5 - far * .13, .8, 7) * out;
                 chain(c, hang(c, at, end, sag, .25), CHAIN_SIZE, .55F * alpha, positiveModulo(time * .012F + i * .25F, 1), tint);

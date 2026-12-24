@@ -58,7 +58,7 @@ public final class WitherSky {
 
         @Override public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f modelViewMatrix, Camera camera,
                                            Matrix4f projectionMatrix, boolean isFoggy, Runnable setupFog) {
-            draw(level, level.getGameTime() + partialTick, modelViewMatrix);
+            draw(level, level.getGameTime() % 72000 + partialTick, modelViewMatrix);
             return true;
         }
     }

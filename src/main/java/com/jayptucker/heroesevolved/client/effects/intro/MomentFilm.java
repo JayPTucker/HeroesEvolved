@@ -121,7 +121,7 @@ public final class MomentFilm {
     static float clock(Reel film, float partial) {
         if (reel != film || !film.there()) return -1;
         if (waits) return 0;
-        float t = IntroScene.now(Minecraft.getInstance().isPaused() ? 0 : partial) - startedAt;
+        float t = IntroScene.since(startedAt, Minecraft.getInstance().isPaused() ? 0 : partial);
         // This level's clock may run a little behind the server's: a film a few ticks off is about to begin, not over. (It was
         // dropped for good on its first tick, and the fight waited out a title nobody saw.)
         if (t < 0 && t > -SOON) return 0;

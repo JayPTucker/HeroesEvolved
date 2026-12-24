@@ -29,7 +29,7 @@ import java.util.List;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class HoleEatClient {
     /** A block flying in: where it was, what it was (and its colour from afar), the game time it left, its flight. */
-    public record Flyer(Vec3 from, BlockState state, float[] color, float left, float flight, int turn, int seed) {}
+    public record Flyer(Vec3 from, BlockState state, float[] color, double left, float flight, int turn, int seed) {}
 
     /** How many ticks ahead of the schedule it reads blocks (so they are read before the server's change arrives). */
     private static final int AHEAD = 3;
@@ -99,7 +99,7 @@ public final class HoleEatClient {
             int seed = c.pos().hashCode();
             int color = c.state().getMapColor(level, c.pos()).col;
             FLYING.add(new Flyer(from, c.state(), com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.rgb(color == 0 ? 0x6E6A5A : color),
-                    start + HoleGeometry.leaves(schedule, c.distance()), HoleGeometry.flight(c.distance()), (seed & 1) == 0 ? 1 : -1, seed));
+                    start + (double) HoleGeometry.leaves(schedule, c.distance()), HoleGeometry.flight(c.distance()), (seed & 1) == 0 ? 1 : -1, seed));
         }
     }
 

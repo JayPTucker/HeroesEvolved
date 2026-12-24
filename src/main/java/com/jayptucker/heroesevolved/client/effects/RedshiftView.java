@@ -152,7 +152,7 @@ public final class RedshiftView {
         if (film(eye, partial, places, own, rim)) return;
         List<TimeFlowPayload.Field> light = ClientTimeFlow.light();
         if (light.isEmpty()) { HELD.clear(); return; }
-        double now = level.getGameTime() + partial;
+        double now = level.getGameTime() + (double) partial;
         for (TimeFlowPayload.Field f : light) {
             Place place = HELD.computeIfAbsent(f.owner(), id -> new Place());
             if (place.from < 0) place.from = now;

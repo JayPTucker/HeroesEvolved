@@ -72,7 +72,7 @@ public final class GuideArt {
     public static void drawLive(Canvas c) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || !live()) return;
-        float age = mc.level.getGameTime() + c.partial() - changed;
+        float age = mc.level.getGameTime() - changed + c.partial();
         float in = Mth.clamp(age / 12, 0, 1), out = 1 - Mth.clamp(age / 10, 0, 1);
         Vec3 me = mc.player.getPosition(c.partial());
         if (!fading.isEmpty() && out > 0) thread(c, fading, me, out, age);
@@ -111,7 +111,7 @@ public final class GuideArt {
         }
         if (line.size() < 2) return;
         boolean ends = nearest + 1 >= pts.size() || walked < REACH + START;
-        float now = (Minecraft.getInstance().level.getGameTime() + c.partial()) * 0.35F;
+        float now = (Minecraft.getInstance().level.getGameTime() % 24000 + c.partial()) * 0.35F;
         int n = line.size();
         Vec3[] points = line.toArray(new Vec3[0]);
         float[] halo = new float[n], body = new float[n], core = new float[n];

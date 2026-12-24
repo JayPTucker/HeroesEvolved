@@ -52,15 +52,15 @@ public final class VibeVisionClient {
     }
 
     /** 0 outside a vision, rising through the flicker to 1 in it, falling through the wake. */
-    private static float depth(float now) {
+    private static float depth(double now) {
         if (start == Long.MIN_VALUE || now < start || now >= wake + WAKE) return 0;
-        if (now < start + flicker) return Mth.clamp((now - start) / flicker, 0, 1);
+        if (now < start + flicker) return Mth.clamp((float) (now - start) / flicker, 0, 1);
         if (now < wake) return 1;
-        return 1 - Mth.clamp((now - wake) / WAKE, 0, 1);
+        return 1 - Mth.clamp((float) (now - wake) / WAKE, 0, 1);
     }
 
     /** Whether this moment is a stutter frame: dense while flickering in and out, rare in the vision. */
-    private static boolean stutter(float now) {
+    private static boolean stutter(double now) {
         int tick = (int) now;
         float noise = hash(tick);
         if (now < start + flicker) return noise < .18F + .3F * (now - start) / flicker;
@@ -93,12 +93,12 @@ public final class VibeVisionClient {
     public static void draw(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || start == Long.MIN_VALUE) return;
-        float now = mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(true);
+        double now = mc.level.getGameTime() + (double) event.getPartialTick().getGameTimeDeltaPartialTick(true);
         float depth = depth(now);
         if (depth <= 0) return;
         if (chain != null && mc.gameRenderer.currentEffect() == chain) {
             // The blur breathes, and swims harder in a stutter.
-            float radius = 1.5F + 2.2F * depth + .8F * Mth.sin(now * .21F) + (stutter(now) ? 3 : 0);
+            float radius = 1.5F + 2.2F * depth + .8F * Mth.sin((float) (now % 24000) * .21F) + (stutter(now) ? 3 : 0);
             try {
                 chain.setUniform("Radius", radius);
             } catch (RuntimeException ignored) {
@@ -126,7 +126,7 @@ public final class VibeVisionClient {
         int lines = argb(depth * .05F, 0x0A2C66);
         for (int y = (int) (now * 1.3F) % 3; y < h; y += 3) g.fill(0, y, w, y + 1, lines);
         for (int k = 0; k < 3; k++) {
-            float y = ((now * (.9F + k * .37F) + k * 97) % (h + 40)) - 20;
+            float y = (float) ((now * (.9 + k * .37) + k * 97) % (h + 40)) - 20;
             int alpha = (int) (depth * (60 + 40 * hash((int) (now / 3) + k * 17)));
             g.fill(0, (int) y, w, (int) y + 1 + k % 2, alpha << 24 | 0xE6F6FF);
         }

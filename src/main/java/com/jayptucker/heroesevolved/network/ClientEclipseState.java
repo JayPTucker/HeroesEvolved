@@ -46,13 +46,13 @@ public final class ClientEclipseState {
     public static double now(float partialTick) {
         ClientLevel level = Minecraft.getInstance().level;
         if (!timeline(level).scheduled()) return -1;
-        return level.getGameTime() + partialTick;
+        return level.getGameTime() + (double) partialTick;
     }
 
     /** Strength of the Eclipse shadow over this level right now, 0 to 1. Only a sky with a sun in it has one. */
     public static float darkness(ClientLevel level, float partialTick) {
         EclipseTimeline timeline = timeline(level);
-        return timeline.scheduled() ? timeline.darkness(level.getGameTime() + partialTick) : 0;
+        return timeline.scheduled() ? timeline.darkness(level.getGameTime() + (double) partialTick) : 0;
     }
 
     /** True while the moon is in front of the sun, so the sky draws no second moon opposite it. */

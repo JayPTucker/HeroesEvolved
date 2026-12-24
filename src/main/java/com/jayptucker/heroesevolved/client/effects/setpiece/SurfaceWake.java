@@ -220,7 +220,7 @@ public final class SurfaceWake {
 
     /** Once a frame: what each flyer is over now, kept as a sample when they have moved on far enough. */
     static void sample(Canvas c) {
-        double now = c.tick() + c.tickPartial();
+        double now = c.now();
         if (now == sampled) return;
         sampled = now;
         if (world != c.level) { TRAILS.clear(); SPLASHES.clear(); world = c.level; }
@@ -406,7 +406,7 @@ public final class SurfaceWake {
 
     private static void draw(Canvas c) {
         if (c.solid() || SPLASHES.isEmpty() && TRAILS.isEmpty()) return;
-        double now = c.tick() + c.tickPartial();
+        double now = c.now();
         float time = (float) (now % 2400);
         boolean minimal = minimal(), detail = detail();
         for (Splash s : SPLASHES) crown(c, s.at, s.size, (float) (now - s.time), s.seed, minimal, detail);

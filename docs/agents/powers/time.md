@@ -931,7 +931,9 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   until the section under the player is compiled, and only what the lens sees is compiled: a lens gone off down the street
   left that screen over the whole title. `MomentFilm.standBy` holds the film on its first black frame with the player's own
   view, `ChapterFilm` says when the screen is gone, and the clock starts then (`ChapterTitles.ready`). The console's showing
-  hid this, because it lets the place load first: check a film by a real trip (`chapter-title-preview`).
+  hid this, because it lets the place load first: check a film by a real trip (`chapter-title-preview`). Loaded is not
+  settled: in a pack of 300 mods the first two or three seconds after a trip stutter, so `ChapterFilm` says it is ready only
+  after 15 frames in a row within 60 ms each, or three seconds of trying.
 - **Sylar's second fight (step 5) is a fight class beside the moment, not a mode of his hall** (`story/sylar/
   FrozenCityFight`, `FrozenCityMoves`, `FrozenCityGeometry`). `WayBackPast` begins it at `STABBED` (after the hold
   starts; since December 21, 2026 through `WayBackWake`, his film: [story-and-scenes.md](../story-and-scenes.md), "Sylar wakes"), ticks it after `WayBackHold.tick`, and ends it before the hold ends. Sylar is the same entity in a

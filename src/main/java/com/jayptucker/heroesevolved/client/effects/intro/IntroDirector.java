@@ -370,6 +370,7 @@ public final class IntroDirector {
         RewindSigil.reset();
         CrowdRewind.reset();
         IntroScene.reset();
+        BlastRenderer.forget();
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {

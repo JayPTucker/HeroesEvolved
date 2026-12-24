@@ -1399,7 +1399,7 @@ final class InheritanceArt {
 
     /** What he has caught, hanging off his palm: the air dented round each of them, and a thread from each to a finger. */
     private static void caught(Canvas c, Active a, float t) {
-        for (Active go : SetPieceClient.running(Piece.INHERIT_SEND)) if (go.entity() == a.entity() && go.start() > a.start() && c.time() - go.start() > InheritanceGeometry.AIMS + 3) return;
+        for (Active go : SetPieceClient.running(Piece.INHERIT_SEND)) if (go.entity() == a.entity() && go.start() > a.start() && c.now() - go.start() > InheritanceGeometry.AIMS + 3) return;
         Entity body = a.bound(c);
         if (body == null) return;
         Vec3 claw = Dragonskin.drawn(body.getId(), Point.RIGHT_CLAW), palm = Dragonskin.drawn(body.getId(), Point.RIGHT_WRIST);

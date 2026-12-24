@@ -265,7 +265,9 @@ public final class ConjuredArmorLayer extends RenderLayer<AbstractClientPlayer, 
                 || player.isInvisible() || player.isSpectator()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        float now = mc.level.getGameTime() + partial;
+        long now = mc.level.getGameTime();
+        // The slow breathing of its glow, in a float that still holds a part of a tick in an old world.
+        float breath = now % 24000 + partial;
         boolean stone = state.armor() == Element.STONE;
         ResourceLocation texture = stone ? BEDROCK : RIME;
         ConjurePalette palette = ConjurePalette.of(state.armor());
@@ -275,7 +277,7 @@ public final class ConjuredArmorLayer extends RenderLayer<AbstractClientPlayer, 
             HumanoidArmorModel<AbstractClientPlayer> model = slot == EquipmentSlot.LEGS ? (stone ? bedrockInner : rimeInner) : (stone ? bedrockOuter : rimeOuter);
             getParentModel().copyPropertiesTo(model);
             show(model, slot);
-            float since = now - state.formed()[i];
+            float since = now - state.formed()[i] + partial;
             if (since < 0) {
                 // Not landed yet: the plan, faint and glowing.
                 float plan = Mth.clamp((since + ConjureGeometry.arrive(i)) / 4F, 0, 1) * .16F;
@@ -294,12 +296,12 @@ public final class ConjuredArmorLayer extends RenderLayer<AbstractClientPlayer, 
             // The eyes, gems (and Bedrock's seams) breathe slowly, and dim as the piece wears. Roused by Mountain Armor,
             // Bedrock's jade blazes: full and drawn twice, pulsing fast.
             boolean roused = stone && state.roused() >= 0 && now >= state.roused();
-            float glow = roused ? .85F + .15F * Mth.sin(now * .3F)
-                    : (.72F + .28F * Mth.sin(now * (stone ? .06F : .09F))) * (.45F + .55F * state.left()[i]);
+            float glow = roused ? .85F + .15F * Mth.sin(breath * .3F)
+                    : (.72F + .28F * Mth.sin(breath * (stone ? .06F : .09F))) * (.45F + .55F * state.left()[i]);
             for (int pass = roused ? 2 : 1; pass > 0; pass--)
                 model.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(stone ? BEDROCK_GLOW : RIME_GLOW)), 0xF000F0, OverlayTexture.NO_OVERLAY,
                         argb(1, new float[] {glow, glow, glow}));
-            float sinceRoused = now - state.roused();
+            float sinceRoused = now - state.roused() + partial;
             if (roused && sinceRoused < ConjureGeometry.FLASH)
                 model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), 0xF000F0, OverlayTexture.NO_OVERLAY,
                         argb((1 - sinceRoused / ConjureGeometry.FLASH) * .7F, palette.core()));

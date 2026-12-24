@@ -55,6 +55,9 @@ public final class FirstTownTestSupport implements AutoCloseable {
         return () -> d.barn = was;
     }
 
+    /** The picture house as the console's showing draws it ({@code STANDING}, {@code FALLING}, {@code FALLEN}): what differs, by its place in the drawing. */
+    public static java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState> looks(String seen) { return PictureHouse.looks(PictureHouse.Seen.valueOf(seen)); }
+
     /** {@code id} has been in the town. */
     public void arrive(UUID id) { FirstTown.arrive(world, id); }
 
