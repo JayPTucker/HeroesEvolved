@@ -122,9 +122,26 @@ first person to come down in the new world, and it stops once the Navigator is b
 | --- | --- |
 | **The Forepeak** | The torn bow, where you walk in. Nobody is here. The first mate's log is, in a chest |
 | **Number One Hold** | Striders. The deck plates hum, their lights run up the walls, and **the hold turns over**: everything in it falls to the ceiling, and a while later falls back. Three breakers cut the gate's power. Two are up on the ceiling's gantry, so ride the turn up to them (or climb, fly, or reach them your own way). The turning itself never hurts you. While you stand on the ceiling your view turns over with you, so it is simply the floor: move, look and jump as usual. (With **Camera shake** at 0 in the settings, the view stays as it was) |
-| **The Crew Deck** | Dark cabins on a narrow passage. They wait in them. A Gifted one among them carries a power one of you lost |
+| **The Crew Deck** | Dark cabins on a narrow passage. They wait in them. A Gifted one among them carries a power one of you lost. The last cabin on the left is lit, and has no door: [the chart room](#the-chart-room) |
 | **The Engine Room** | Haulers, with cargo to throw, and another Gifted. Steam bursts from the pipes on marked lines |
 | **The After Hold** | The bridge has fallen in here, and the compass with it. **The Navigator** is holding it |
+
+### The chart room
+
+The last cabin on the left of the Crew Deck. One whole wall of it is a survey sheet of the new world, and it is about you.
+
+- **Everyone who has landed is on it:** a photograph of each of you, in your own skin and with your own name, on a red thread to a numbered pin
+  where you struck the ground. The land behind is the new world's own, with its real shores, woods and mountains, and coordinates along its edges.
+- **It keeps up.** Somebody who lands next month is on it the next time anyone comes in, and the sheet is drawn wider if they fell off its edge.
+  It has room for 24 photographs; the book has no such limit.
+- **Black thread** joins the landings, the ship, the town and everything they have been looking at. What is pinned up besides you is the Navigator's:
+  clippings, notes, and a photograph with no name on it.
+- **Right-click the wall** to look at it closely: scroll to come closer, drag to move along it.
+- **On the stand is her book, *Landfalls*:** a page for each of you, with your number, your exact coordinates, what you came down in, how far that is
+  from the town's dome, and what she has noticed about you. Take it if you like. There is another there the next time you look.
+
+The Navigator made it. The sheet was the Bureau of Meridian Survey's: it came aboard with the three survey men behind her glass, and she has crossed
+the Bureau's name out.
 
 **The Navigator** steered the ship and wouldn't let go of the wheel. Everything she does is a compass:
 
@@ -179,6 +196,9 @@ Dayglass takes the place of the meteor showers, as what the sky brings.
 | `dungeon build <name>` | Builds it where you stand |
 | `dungeon open <name>` | Wins the room its party is in |
 | `dungeon reset <name>` | Starts it again from the first room, whole |
+| `dungeon landfalls` | Who is on the Navigator's wall, where each came down, and how many have found it |
+| `dungeon landfalls go` | Stands you in front of the wall, winning each room still shut on the way |
+| `dungeon landfalls book` | Gives you her book as it is now |
 | `dungeon sendout` | Puts everyone inside any dungeon outside its door; the room they were in starts again |
 | `dungeon remove <name>` | Unseals it and forgets it, so the blocks can be broken and it can be placed again |
 | `endborn spawn <strider\|hauler> [power] [rarity]` | Puts one in front of you, gifted if you name a power |
