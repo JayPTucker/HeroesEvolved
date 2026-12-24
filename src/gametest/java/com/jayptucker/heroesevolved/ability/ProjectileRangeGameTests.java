@@ -5,7 +5,10 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.cryo.CryoCombatSkills;
 import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
-import com.jayptucker.heroesevolved.electro.ElectroService;
+import com.jayptucker.heroesevolved.electro.ElectroMoves;
+import com.jayptucker.heroesevolved.electro.Knots;
+import com.jayptucker.heroesevolved.newpower.Casts;
+import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.invisibility.ForceFieldService;
 import com.jayptucker.heroesevolved.hydro.HydroService;
@@ -116,7 +119,7 @@ public final class ProjectileRangeGameTests {
         }
         @Override public void close() {
             PyroService.forget(player); CryoCombatSkills.forget(player); CryoService.stopAll(player);
-            ElectroService.forget(player); QuakeService.stopAll(player); VibeService.forget(player);
+            ElectroMoves.forget(player); QuakeService.stopAll(player); VibeService.forget(player);
             ForceFieldService.forget(player); RadiationService.stopAll(player);
             HydroService.forget(player);
             targets.forEach(LivingEntity::discard);
@@ -185,7 +188,7 @@ public final class ProjectileRangeGameTests {
         Lane lane = new Lane(h, ModAbilities.ELECTROKINESIS_ID);
         lane.ready(() -> { try {
             LivingEntity target = lane.target(62);
-            ElectroService.chainLightning(lane.player, 1);
+            ElectroMoves.press(lane.player, ElectroMoves.Move.CHAIN, Press.SPRINT);
             // The leader reaches it on LEADER_TICKS; the hit lands with the return stroke.
             lane.later(com.jayptucker.heroesevolved.electro.ElectroGeometry.LEADER_TICKS + 1, () ->
                     h.assertTrue(target.getHealth() < target.getMaxHealth(), "Chain Lightning can acquire its first target at 62 blocks"));
@@ -197,10 +200,10 @@ public final class ProjectileRangeGameTests {
         Lane lane = new Lane(h, ModAbilities.ELECTROKINESIS_ID);
         LivingEntity target = lane.target(61);
         lane.ready(() -> { try {
-            h.assertTrue(ElectroService.ballLightning(lane.player, 1), "Ball Lightning launches");
-            lane.later(122, () -> {
-                h.assertTrue(target.getHealth() < target.getMaxHealth(), "The orb reaches and hurts the distant enemy");
-                h.assertTrue(!ElectroService.hasOrb(lane.player), "The orb ends after impact or its distance budget");
+            h.assertTrue(ElectroMoves.press(lane.player, ElectroMoves.Move.BALL, Press.TAP), "Ball Lightning launches");
+            lane.later(132, () -> {
+                h.assertTrue(target.getHealth() < target.getMaxHealth(), "The knot reaches and stings the distant enemy");
+                h.assertTrue(Casts.running(lane.player, Knots.Knot.class) == null, "The knot ends with its distance budget");
             });
         } catch (RuntimeException e) { lane.close(); throw e; } });
     }

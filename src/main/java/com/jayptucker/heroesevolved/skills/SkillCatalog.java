@@ -47,6 +47,7 @@ public final class SkillCatalog {
             if (power.equals("shade")) return com.jayptucker.heroesevolved.shade.ShadeSkills.action(this);
             if (power.equals("overgrowth")) return com.jayptucker.heroesevolved.overgrowth.OvergrowthSkills.action(this);
             if (power.equals("entropy")) return com.jayptucker.heroesevolved.entropy.EntropySkills.action(this);
+            if (power.equals("electrokinesis")) return com.jayptucker.heroesevolved.electro.ElectroSkills.action(this);
             if (power.equals("vibe")) return com.jayptucker.heroesevolved.vibe.VibeSkills.action(this);
             if (power.equals("hydrokinesis")) return com.jayptucker.heroesevolved.hydro.HydroSkills.action(this);
             if (power.equals("power_amplification")) return com.jayptucker.heroesevolved.amplify.AmpSkills.action(this);
@@ -68,8 +69,6 @@ public final class SkillCatalog {
                     .followUp(c -> power.equals("cryokinesis") ? (mechanic.isEmpty()
                             ? com.jayptucker.heroesevolved.cryo.CryoCombatSkills.followUp(c, branch)
                             : com.jayptucker.heroesevolved.cryo.CryoTechniqueService.followUp(c, mechanic))
-                            : power.equals("electrokinesis") && !mechanic.isEmpty()
-                            ? com.jayptucker.heroesevolved.electro.ElectroActives.followUp(c, mechanic)
                             : power.equals("regeneration") && mechanic.equals("last_one_standing")
                             ? com.jayptucker.heroesevolved.regeneration.LastOneStanding.followUp(c.player())
                             : power.equals("regeneration") && mechanic.isEmpty()
@@ -279,7 +278,7 @@ public final class SkillCatalog {
     }
     /**
      * Whether a build has learned what {@code node} grows from. The older trees: its parent. A new-world tree has no lines
-     * between its nodes (the user chose the compass tree, December 2026): anything learned earlier in the same branch will
+     * between its nodes (the user chose the compass tree, December 2026; the old powers made again have it too): anything learned earlier in the same branch will
      * do, and {@code requires} names a skill only where the node does nothing without it.
      */
     public static boolean reached(Node node, Set<String> learned) {
@@ -288,8 +287,8 @@ public final class SkillCatalog {
         List<Node> branch = nodes(node.power).stream().filter(n -> n.branch == node.branch).toList();
         return branch.stream().noneMatch(n -> n.opensAt < node.opensAt) || branch.stream().anyMatch(n -> n.opensAt < node.opensAt && learned.contains(n.id));
     }
-    /** Whether a power's tree is a compass of four branches ({@code gui/screen/CompassTree}) instead of columns. */
-    public static boolean compass(String power) { return com.jayptucker.heroesevolved.newpower.NewPowers.is(power); }
+    /** Whether a power's tree is drawn in its own art with no lines between nodes ({@code gui/CompassTree}) instead of columns. */
+    public static boolean compass(String power) { return com.jayptucker.heroesevolved.newpower.Remade.kit(power); }
     /** What a node still waits for, in words, or "" when nothing is in its way but its Level and points. */
     public static String waitsFor(Node node, Set<String> learned) {
         if (reached(node, learned)) return "";
@@ -304,6 +303,29 @@ public final class SkillCatalog {
         if (find(power, prerequisite).filter(n -> locked(n, learned)).isPresent()) return true;
         return find(power, prerequisite).filter(Node::innate)
                 .map(parent -> satisfied(power, learned, parent.prerequisite)).orElse(false);
+    }
+    /**
+     * A save from before a power was made again ({@code newpower/Remade}): when anything it learned is no longer in the
+     * tree, every skill comes off (which refunds every point, once) and off the keys. The class stays. Returns the same
+     * build when there is nothing to change.
+     */
+    public static SkillTreeData.Build withoutGone(String power, SkillTreeData.Build build) {
+        // Asked on every build read, so the usual answer allocates nothing.
+        if (build.learned().isEmpty() || !com.jayptucker.heroesevolved.newpower.Remade.is(power)) return build;
+        boolean gone = false;
+        for (String id : build.learned()) if (!known(power, id)) { gone = true; break; }
+        if (!gone) return build;
+        Set<String> styles = new HashSet<>(), off = new HashSet<>(build.learned());
+        for (Node style : styles(power)) styles.add(style.id());
+        off.removeAll(styles);
+        Set<String> kept = new HashSet<>(build.learned());
+        kept.retainAll(styles);
+        return new SkillTreeData.Build(build.highestLevel(), kept, Loadout.without(build.slots(), off), build.training());
+    }
+    private static boolean known(String power, String id) {
+        for (Node n : nodes(power)) if (n.id.equals(id)) return true;
+        for (Node n : styles(power)) if (n.id.equals(id)) return true;
+        return false;
     }
     /**
      * A save from before a skill became innate: its purchase comes off, which refunds the points, and it leaves the

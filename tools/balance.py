@@ -138,11 +138,14 @@ act("flight_dive_bomb", "flight", 2, "skill", "6 + tier + Momentum on landing, a
 act("flight_skyward_grab", "flight", 3, "skill", "a foe is carried 48 blocks up, spun and thrown (a fall most mobs die of; priced at 10, since water, slow fallers and big mobs live and it takes 2 s); a friend is carried", ctrl=3, dmg=10, util=2)
 act("flight_cyclone", "flight", 5, "ultimate", "Tempest: lifts and bursts everything round its eye; 12/s while the storm runs", dmg=8, n=4, ctrl=3, ult=True, drain=12)
 # --- Electrokinesis
-act("electro_chain_lightning", "electrokinesis", 1, "basic", "4 + 1.5/tier, chaining at 75%", dmg=5.5, n=2)
-act("electro_ball_lightning", "electrokinesis", 2, "skill", "an orb that lashes (3 + tier) and bursts (5 + tier)", dmg=12 * .75, n=2)
-act("electro_thunderstrike", "electrokinesis", 3, "skill", "4 + 2/tier where you marked", dmg=10 * .75, n=3)
-act("electro_ride_the_lightning", "electrokinesis", 4, "skill", "a bolt's dash; 4 + tier to what you pass", dmg=8, n=2, blocks=16)
-act("electro_storm_surge", "electrokinesis", 5, "ultimate", "8 + tier + Charge to everything round you", dmg=13, n=4, ult=True)
+# Made again on the new powers' kit in December 2026 (docs/electrokinesis.md): a strike is about two thirds of what it was and
+# joins its foe to one line; Dead Short then strikes everything on it, 1.2 x (2 + the turns on the line) each. The strikes
+# are paid for here and with a rung, so the closing itself is cheap.
+act("electro_chain_lightning", "electrokinesis", 1, "basic", "a bolt of 3.6 and a turn on the line. Also a rung; held, Live Current (15 a second)", dmg=4, cd=.7, drain=15)
+act("electro_ball_lightning", "electrokinesis", 1, "quick", "a drifting knot: 2.4 to each foe it passes, and each is on the line. Also a rung for each", fixed=12, cd=3)
+act("electro_storm_surge", "electrokinesis", 2, "quick", "Dead Short: the line closes, 1.2 x (2 + its turns) to everyone on it (its price is the strikes that laid it); held, 6 a second", fixed=12, cd=3, drain=6)
+act("electro_ride_the_lightning", "electrokinesis", 3, "skill", "along the line, 2.5 to what is passed; held, nothing can touch you (10 a second)", fixed=18, cd=5, drain=10)
+act("electro_thunderstrike", "electrokinesis", 4, "heavy", "7.2 where it was called, and the line closes half as hard again; held, one strike a second (5 a second)", fixed=30, cd=8, drain=5)
 # --- Vibe
 act("vibe_blast", "vibe", 1, "basic", "held blast: 1.2 + 0.35/tier every 6 ticks while it drains", fixed=4, cd=.5, drain=9)
 act("vibe_breach", "vibe", 2, "skill", "two-way portals", util=20)
@@ -486,23 +489,15 @@ reviewed("power_absorption_heartstrings", "absorption/Heartstrings#beads,tearAll
          n=3, factor=.75, ctrl=1.5, util=6, note="Only a foe that stays strung takes every bead (16 blocks or a wall snaps it); slowed and quieted while strung is soft control, and up to 15 healing over the hold is the utility.")
 reviewed("cryokinesis_absolute_zero", "cryo/AbsoluteZero#release", "4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; 3 s solid freeze", 0, 8,
          n=4, ctrl=3, note="Returns 4 stamina per foe drained (capped 24); a frozen foe shatters for more when struck, as Crystal Prison's do.")
-reviewed("electrokinesis_0_1", "skills/SkillActionService#activate", "8+tier on primary, two hops of 4", 10, n=1, extra=3.2, util=0,
-         note="Two weaker hops count at +40% each: 2*4*.4. Slow is soft control, not a root.")
-reviewed("electrokinesis_circuit_thread", "expansion/ExpansionSkills#activate", "5+tier, one hit per UUID across all conductors", 8, n=2)
-reviewed("electrokinesis_ground_sink", "expansion/ExpansionSkills#activate", "2+min(16,charge) -> 4+.5*min(16,charge)", 2, 4, n=3, util=20, cost=40,
-         note="Plant AND discharge each pay 20; 20 of that buys projectile absorption. Charge is absorbed incoming damage.")
-reviewed("electrokinesis_arc_lattice", "expansion/ExpansionSkills#tick", "6 once per UUID (10 with Storm Geometry)", 6, n=2, util=8, cost=28,
-         note="At least two paid anchors (14 each) are needed for a damaging wire; adding anchors resets its hit set and pays again.")
 reviewed("electrokinesis_blackout", "electro/BlackoutService#release", "5+tier; one release after windup", 9, n=3, factor=.75, util=20,
-         note="Machines are shut down and Charge is gathered; darkness/slow are utility, not hard control.")
-utility_reviews("skills/SkillActionService#activate", [("electrokinesis_1_1", "Static Screen reflects shots"), ("electrokinesis_2_1", "Overcharge fills Charge and grants speed/haste")])
-# December 2026: the three actives that took the places of Live Wire, Insulated Roots and Closed Circuit (now Rank III rewards).
+         note="Machines are shut down and every rung comes home; darkness/slow are utility, not hard control.")
+utility_reviews("electro/ElectroNodes", [("electrokinesis_kill_switch", "Kill Switch stops one machine for 5 s"),
+    ("electrokinesis_lightning_rod", "Lightning Rod takes every shot and bolt within 16 blocks for 8 s"),
+    ("electrokinesis_jump_start", "Jump Start raises a downed friend, a blown fuse or a dead machine")])
 reviewed("electrokinesis_opposites_attract", "electro/OppositesAttract#meet", "3+tier to each of two charged foes when the pull brings them together; 1 s Slowness IV",
-         0, 3 + 4, n=2, ctrl=1, note="The second charge is a free press; on a block, one foe is dragged and shocked. A boss is shocked but never moved.")
+         0, 3 + 3, n=2, ctrl=1, util=3, note="The second charge is a free press; on a block, one foe is dragged and shocked. Both are on the line (the utility). A boss is shocked but never moved.")
 reviewed("electrokinesis_circuit_breaker", "electro/CircuitBreaker#trip", "4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II",
-         0, 4 + 4, ctrl=.5, util=6, note="Only if a blow comes within 1.5 s. Grounding that blow (any size) for you or a friend, and the Charge it gives, are the utility.")
-reviewed("electrokinesis_blue_jet", "electro/BlueJet#land", "4+tier within 3 of a dive spot fixed at the press and stepped down to over 6 ticks",
-         0, 4 + 4, n=3, factor=.75, blocks=10, note="The jet up (8 blocks) and the dive (up to 20) are the movement; the throw outward is not counted as control.")
+         0, 4 + 3, ctrl=.5, util=8, note="Only if a blow comes within 1.5 s. Grounding that blow (any size) for you or a friend, and the rungs it brings home, are the utility.")
 reviewed("telekinesis_0_1", "telekinesis/TelekinesisSkillService#land", "Vector Lance 10 -> Pin: 6 (+.5 per tier over 2) against the wall, then 3 s held", 10, 6, ctrl=3,
          note="A foe that meets no wall is held 1.5 s and takes nothing; at Rank III (Pinned Together) it carries two more foes along for the same blow.")
 reviewed("telekinesis_kinetic_volley", "telekinesis/TelekinesisSkillService#tickJuggle", "Kinetic Volley 3 shards*4 -> Juggle: 3 pops*2 on each of up to 3 foes", 12, 6,
@@ -871,8 +866,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("matter_assembly_mending_lattice", "Field Hospital: 14 s of mending, cleansing and a layer of hearts under a roof that stops shots"),
     ("cryokinesis_crystal_bastion", "Winter Citadel: walls stop shots, freeze and repel; blows a third lighter; shards as it ends"),
     ("cryokinesis_aurora_veil", "Hibernation: frost armour, a mending cocoon once, chill on foes"),
-    ("electrokinesis_faraday_cage", "Storm Shell: shots struck down, strikers shocked and jammed, banked charge poured into the nearest (conditional)"),
-    ("electrokinesis_jumpstart", "Restart: three beats, then health, cleansing, stamina and a 12 s boost for friends within 16"),
+    ("electrokinesis_faraday_cage", "Storm Shell: shots struck down, strikers shocked, jammed and put on the line, banked charge poured into the nearest (conditional)"),
+    ("electrokinesis_jumpstart", "Restart: three beats, then health, cleansing, stamina, full suits and a 12 s boost for friends within 16; the downed get up"),
     ("flight_gale_wall", "Eye of the Storm: shots flung away, foes thrown out, blows lighter; 4 to those near when it breaks (conditional)"),
     ("flight_formation_flight", "Airlift: friends lifted out of reach, mending, shots halved"),
     ("hydro_tidal_dome", "Undertow Dome: shots sink, foes swept out and soaked, a third less harm inside; 4 to those near as it falls (conditional)"),
@@ -1199,11 +1194,14 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "shade",
               "overgrowth", "entropy")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
+# Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
+REMADE = ("electrokinesis",)
+OWN_LEVELS = NEW_POWERS + REMADE
 
 
 def opening(power, n, level):
     """The Power Level a node opens at before anything it needs is asked: a new power's node keeps its own."""
-    if power in NEW_POWERS:
+    if power in OWN_LEVELS:
         return n.get("power_level", LEVELS[level])
     return CAPSTONE_POWER_LEVEL if n.get("capstone") else LEVELS[level]
 
@@ -1220,7 +1218,6 @@ SKILL_FIXED = {"flight_1_1": (4, 0), "superspeed_perception": (14, 60), "sunborn
 # Player-facing formulas belong beside the reviewed damage, so regeneration cannot restore old numbers.
 DESCRIPTION_EDITS = {
     "quake_0_1": [("7 + level damage", "10 + level damage")],
-    "electrokinesis_ground_sink": [("discharge up to 16 stored damage nearby", "discharge nearby for 4 + half the stored damage, using up to 16 stored damage")],
     "time_manipulation_shared_blink": [("6 + level", "2 + level")],
     "radiation_0_1": [("8 + level damage", "4 + 0.5 per level damage")],
     "radiation_1_1": [("anything that hits you in melee meanwhile is dosed", "melee attackers without Radiation Sickness receive a first-stage dose; further hits do not stack or refresh it")],
@@ -1289,7 +1286,7 @@ def normalize_skills(trees):
         for b, lane in enumerate(tree["branches"]):
             for tier, n in enumerate(lane):
                 nid = n.get("id", f"{power}_{b}_{tier}")
-                if power in NEW_POWERS:
+                if power in OWN_LEVELS:
                     at = opening(power, n, n["level"])
                     level = max(t for t, first in LEVELS.items() if first <= at)
                 else:
@@ -1304,7 +1301,7 @@ def normalize_skills(trees):
                 active = n.get("active", tier == 1)
                 if not active:
                     continue
-                early = level <= 2 if power in NEW_POWERS else tier <= 1
+                early = level <= 2 if power in OWN_LEVELS else tier <= 1
                 band = "signature" if n.get("signature") else "early" if early else "late"
                 lo, hi, centre = SKILL_BANDS[band]
                 # The designed numbers are kept beside the balanced ones, so a re-run starts from them again.
@@ -1361,7 +1358,6 @@ USES = {
     "shapeshifting_0_2": ["~shapeshift_reflection"],
     "empathic_mimicry_2_0": ["empathic_mimicry_2_1"],
     # The openers redesigned in 1.3 so every branch opens by Level 3: each now works from an early move as well.
-    "electrokinesis_2_0": ["~electro_ride_the_lightning"],
     "time_manipulation_0_0": ["time_slow|time_stop"],
     "quake_0_0": ["~quake_fault_line", "~quake_resonate"],
     "cryokinesis_1_0": ["~cryo_ice_wall"],

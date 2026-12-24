@@ -22,12 +22,14 @@ NEW = {"aurora", "sunborn", "worldwalking", "redshift",
        "heavyweight",
        "shade",
        "overgrowth", "entropy"}
+# Old powers made again on the same kit (newpower/Remade): three branches, and evolutions too.
+REMADE = {"electrokinesis"}
 assert {t["power"] for t in trees} == expected and len(trees) == len(expected)
 nodes = 0
 actives = 0
 for tree in trees:
     assert len(tree["branches"]) == (4 if tree["power"] in NEW else 3)
-    if tree["power"] in NEW:
+    if tree["power"] in NEW | REMADE:
         forks = {node["id"]: node["rival"] for lane in tree["branches"] for node in lane if "rival" in node}
         assert len(forks) == 10 and all(forks.get(rival) == one for one, rival in forks.items()), tree["power"]
     for branch, lane in enumerate(tree["branches"]):
@@ -106,7 +108,8 @@ for java in source.rglob("*.java"):
               "heavyweight": "heavyweight_",
               "shade": "shade_",
               "overgrowth": "overgrowth_",
-              "entropy": "entropy_"}.get(java.parent.name, "")
+              "entropy": "entropy_",
+              "electro": "electrokinesis_"}.get(java.parent.name, "")
     for match in re.finditer(r'\bhas\(\s*[\w.()]+\s*,\s*"([a-z0-9_]+)"\s*\)', text):
         key = match.group(1)
         full = key if key.startswith(prefix) else prefix + key

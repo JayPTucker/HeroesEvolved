@@ -93,7 +93,7 @@ public final class ModPayloads {
             .playToClient(UltimateCameraPayload.TYPE, UltimateCameraPayload.STREAM_CODEC, UltimateCameraPayload::handle)
             .playToClient(HydroStatePayload.TYPE, HydroStatePayload.STREAM_CODEC, HydroStatePayload::handle)
             .playToClient(MatterStatePayload.TYPE, MatterStatePayload.STREAM_CODEC, MatterStatePayload::handle)
-            .playToClient(ChargeStatePayload.TYPE, ChargeStatePayload.STREAM_CODEC, ChargeStatePayload::handle)
+            .playToClient(CircuitPayload.TYPE, CircuitPayload.STREAM_CODEC, CircuitPayload::handle)
             .playToClient(QuietPayload.TYPE, QuietPayload.STREAM_CODEC, QuietPayload::handle)
             .playToClient(EchoLookPayload.TYPE, EchoLookPayload.STREAM_CODEC, EchoLookPayload::handle)
             .playToClient(IllusionPayload.TYPE, IllusionPayload.STREAM_CODEC, IllusionPayload::handle)

@@ -90,7 +90,7 @@ public enum ArmPose {
      *  forming orb, then pushed out (Ball Lightning); a braced, straight-armed lance (Arc Lance); a palm laid on
      *  metal (Circuit Thread); fists clenched at the sides as current floods the body (Overcharge); a palm driven
      *  down into the ground (Ground Sink); a two-finger point that plants an anchor (Arc Lattice). */
-    ELECTRO_RIDE, ELECTRO_CUP, ELECTRO_LANCE, ELECTRO_TOUCH, ELECTRO_OVERCHARGE, ELECTRO_GROUND, ELECTRO_POINT,
+    ELECTRO_RIDE, ELECTRO_CUP, ELECTRO_LANCE, ELECTRO_OVERCHARGE, ELECTRO_GROUND, ELECTRO_POINT,
     /** Superspeed's skills: a boxer's guard (Reflex Focus), arms flung low and flickering (Speed Mirage), a fist
      *  driven through (Momentum Strike), a javelin throw (Lightning Throw), an arm round someone's shoulders
      *  (Slipstream Rescue) and open hands held perfectly still (Perception). */
@@ -174,6 +174,10 @@ public enum ArmPose {
      *  (Thunderclap); dropped to one knee with the palm driven into the floor (Grounding Strike); the body flicked
      *  sideways, both arms trailing (Arc Step); arms swept back and the body thrown backward (Flashback). */
     ELECTRO_JAB, ELECTRO_CROSS, ELECTRO_CLAP, ELECTRO_SLAM, ELECTRO_STEP, ELECTRO_FLASH,
+    /** Electrokinesis's line (electro/ElectroMotion, client/ElectroPoses): the palm flat on the floor that closes it, leaning
+     *  back against both ends of it, drinking it home hand over hand, both palms feeding a machine, the arc dragged open
+     *  between them, setting somebody's heart going, walking it, and dragging one along the floor behind. */
+    ELECTRO_SHORT, ELECTRO_KEEP, ELECTRO_DRINK, ELECTRO_FEED, ELECTRO_FLASH_ON, ELECTRO_JUMP, ELECTRO_WIRE, ELECTRO_TRAIL,
     /** Hydrokinesis's kit, all flowing arcs from the shoulder rather than straight thrusts. The main arm drawn high and
      *  back and cracked down along the aim (Water Whip); the arm flung out, then hauled back to the chest (snare); both
      *  arms swept low and heaved up and forward together (Crashing Wave); arms held out and circling slowly, palms open,

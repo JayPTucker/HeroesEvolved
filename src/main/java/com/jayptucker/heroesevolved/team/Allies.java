@@ -85,8 +85,14 @@ public final class Allies {
                 && !spares(caster, target);
     }
 
+    private static final String TAKEN = "heroesevolved_side";
+    /** Brings a wild creature over to {@code owner}'s side for good (Electrokinesis's Bad Idea): every power's friend question follows. */
+    public static void take(Entity creature, ServerPlayer owner) { creature.getPersistentData().putUUID(TAKEN, owner.getUUID()); }
+    public static boolean taken(Entity creature) { return creature.getPersistentData().hasUUID(TAKEN); }
+
     /** Whose side a creature is on: its owner's, if it has one, otherwise its own. */
     static UUID side(Entity entity) {
+        if (entity instanceof net.minecraft.world.entity.Mob && taken(entity)) return entity.getPersistentData().getUUID(TAKEN);
         if (entity instanceof OwnableEntity pet && pet.getOwnerUUID() != null) return pet.getOwnerUUID();
         return entity.getUUID();
     }

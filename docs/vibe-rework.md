@@ -102,7 +102,7 @@ All five keep their names. Each changes with how you press it.
 
 ## Movement and fighting: Breach Boxing
 
-Breach Boxing stays, on the shared engine, with Pyrokinesis as the bar for how it moves. It gains the beat: **don't mash. Hit,
+Breach Boxing stays, on the shared engine, and its body motion is held to 2.0's standard. It gains the beat: **don't mash. Hit,
 hit, hit.**
 
 - **Three strikes:** a palm that finds the beat; the other palm, wrists uncrossing; then the **Breach Kick**, through a tear at

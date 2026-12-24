@@ -165,7 +165,7 @@ public final class Conduction {
 
     /**
      * As {@link #network(ServerLevel, BlockPos)}; with {@code gaps}, current also leaps a single empty block between two
-     * conductors (Circuit Thread's Copper Choir).
+     * conductors (Copper Choir, retired with Circuit Thread).
      */
     public static Network network(ServerLevel level, BlockPos start, boolean gaps) {
         List<BlockPos> blocks = new ArrayList<>();
@@ -384,6 +384,43 @@ public final class Conduction {
             hits++;
         }
         return hits;
+    }
+
+    // ---- What the circuit asks (electro/Circuit): who else is on the same metal, or in the same water
+
+    /** Runs {@code what} with nothing it strikes starting a surge: a closing has already counted everyone on the metal. */
+    static void quietly(Runnable what) { surging++; try { what.run(); } finally { surging--; } }
+
+    /** Foes standing on (or in) whatever {@code body} is standing on, nearest first, {@link ElectroGeometry#SURGE_MOST_HITS} at most. */
+    static List<LivingEntity> sharing(ServerPlayer owner, LivingEntity body) {
+        if (!(body.level() instanceof ServerLevel level)) return List.of();
+        BlockPos metal = touching(body), water = inWater(body);
+        return metal == null && water == null ? List.of() : sharing(owner, level, metal, water, body);
+    }
+    /** Foes touching the metal or the water that the block at {@code pos} is part of. */
+    static List<LivingEntity> sharing(ServerPlayer owner, ServerLevel level, BlockPos pos) {
+        if (!level.hasChunkAt(pos)) return List.of();
+        BlockState state = level.getBlockState(pos);
+        return sharing(owner, level, conductive(state) ? pos : null, wet(state) ? pos : null, null);
+    }
+    private static List<LivingEntity> sharing(ServerPlayer owner, ServerLevel level, BlockPos metal, BlockPos water, LivingEntity except) {
+        if (metal == null && water == null) return List.of();
+        Network network = metal == null ? null : network(level, metal);
+        var pond = water == null ? null : water(level, water);
+        AABB reach = new AABB(metal != null ? metal : water);
+        if (network != null) for (BlockPos pos : network.blocks()) reach = reach.minmax(new AABB(pos));
+        if (pond != null) reach = reach.minmax(new AABB(water).inflate(ElectroGeometry.WATER_REACH));
+        Vec3 from = except != null ? except.position() : Vec3.atCenterOf(metal != null ? metal : water);
+        return level.getEntitiesOfClass(LivingEntity.class, reach.inflate(1.5), t -> t != owner && t != except && t.isAlive() && !t.isSpectator()
+                        && ElectroService.hostile(owner, t) && !insulated(level, t)
+                        && (network != null && contact(level, network, t) != null || pond != null && wetContact(level, t, pond) != null))
+                .stream().sorted(Comparator.comparingDouble(t -> t.position().distanceToSqr(from))).limit(ElectroGeometry.SURGE_MOST_HITS).toList();
+    }
+    /** Wool, honey and slime underfoot: nothing comes up through the floor at them. */
+    static boolean insulated(ServerLevel level, LivingEntity t) {
+        BlockState under = level.getBlockState(t.getOnPos());
+        return t.onGround() && (under.is(net.minecraft.tags.BlockTags.WOOL) || under.is(net.minecraft.tags.BlockTags.WOOL_CARPETS)
+                || under.is(net.minecraft.world.level.block.Blocks.HONEY_BLOCK) || under.is(net.minecraft.world.level.block.Blocks.SLIME_BLOCK));
     }
 
     /** The metal of {@code network} this body touches, nearest the entry; null if none. */

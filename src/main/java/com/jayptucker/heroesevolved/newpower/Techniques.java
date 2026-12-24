@@ -26,6 +26,8 @@ public final class Techniques {
             NewPowers.HEAVYWEIGHT, List.of("toss_the_caber", "human_tower", "moving_day", "sea_floor", "arm_wrestle", "high_striker", "chalk_cloud"),
             NewPowers.SHADE, List.of("shadow_tag", "dead_fuse", "black_on_black", "puppet_show", "cats_eyes", "eyes_shut", "new_moon"),
             NewPowers.OVERGROWTH, List.of("talk_to_them", "busy_bees", "born_of_fire", "scarecrow", "mistletoe", "reed", "cactus"),
+            // The two old powers made again on this kit (Remade).
+            com.jayptucker.heroesevolved.ability.registry.ModAbilities.ELECTROKINESIS_ID, List.of("kite_day", "carpet_shock", "bad_idea", "fulgurite", "party_line", "tightrope", "merry_go_round"),
             NewPowers.ENTROPY, List.of("weathering", "gather_dust", "dud", "act_your_age", "old_bones", "seized_up", "rust_out"));
 
     private Techniques() {}
