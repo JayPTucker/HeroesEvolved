@@ -61,7 +61,9 @@ public final class CutsceneClockGameTests {
             Seen slow = play(pace, 0, 40);
             h.assertTrue(slow.least > 0, "A server at " + pace + " of its pace never takes a film back: " + slow);
             h.assertTrue(slow.most < frame * 1.8, "nor makes it leap: " + slow);
-            h.assertTrue(slow.off < 14, "and the film keeps near its time: " + slow);
+            // At half speed the server's first word comes two seconds in, 20 ticks late already, and only the second tells its pace.
+            h.assertTrue(slow.off < (pace < .8 ? 35 : 14), "and the film keeps near its time: " + slow);
+            h.assertTrue(Math.abs(slow.end) < 3, "and is on it by the end: " + slow);
         }
         Seen stopped = play(1, 2, 40);
         h.assertTrue(stopped.least > 0 && stopped.most < frame * 1.8, "Nor does a server that stops for two seconds: " + stopped);

@@ -88,6 +88,7 @@ public final class FilmPerf {
     private static final List<Integer> PEOPLE = new ArrayList<>();
     private static int clock, titleAt = -1, age, at = -1, since, shot;
     private static int waited;
+    private static volatile boolean waking = true;
     private static boolean made, crowded, seen;
     private static volatile int ticks = -1;
     private static volatile boolean showing;
@@ -204,7 +205,9 @@ public final class FilmPerf {
             if (age > 6_000) { PreviewQuiet.report("FILM_PERF FAIL the new world was never ready (step " + landing + ")"); PreviewQuiet.quit(); age = -1_000_000; }
             if (at < 0) { waited = age; return; }
         }
-        if (at < 0 && age == Math.max(400, waited + 200)) next(mc);
+        // (Nothing is shown to anyone still waking in the bunker.)
+        if (at < 0 && age % 10 == 0) server(p -> waking = com.jayptucker.heroesevolved.story.bunker.BunkerService.isAwakening(p));
+        if (at == -1 && age < 900_000 && age >= Math.max(400, waited + 200) && (!waking || age > waited + 2_000)) next(mc);
         if (at < 0) return;
         if (age % 2 == 0) server(p -> { ticks = Cutscenes.ticks(p); showing = Cutscenes.showing(p); });
         since++;
