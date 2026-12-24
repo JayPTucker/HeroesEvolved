@@ -242,7 +242,7 @@ public final class AdminLayout {
                     line("call_lily", 6, "The call and the tracker", "It's Lily. Two hands meet over his table, and there is a hole in his wall.", List.of(film(Cutscene.TRACKER)), just("tracker", "", "", RebornAdmin.ROW, 13, 14, 15)).at(
                             begins("Guynorman calls", "They have a radio each, by the town's bell, and he calls for help."),
                             stop("tracker", "The tracker", "They are round his kitchen table as two hands meet over it.")),
-                    line("ship", 7, "The ship", "The Halcyon Drift, and the one outside who won't fight.", List.of(), just("ship", "", "", RebornAdmin.ROW, 17), some("go_ship", "The freighter", "dungeon", 0, 1)).at(
+                    line("ship", 7, "The ship", "The Halcyon Drift, and the one outside who won't fight.", List.of(), just("ship", "", "", RebornAdmin.ROW, 17), some("go_ship", "The freighter", "dungeon", 0, 1, 8, 9)).at(
                             begins("At her door", "They are at the ship's door, with Tomas sitting outside."),
                             stop("open", "She is open", "They are at the ship's door, and Tomas has opened it.")),
                     line("navigator", 8, "The Navigator", "The last room, and who is behind the glass.", List.of(film(Cutscene.GLASS)), just("navigator", "", "", RebornAdmin.ROW, 18), some("ship_rooms", "The ship's rooms", "dungeon", 2, 3)).at(

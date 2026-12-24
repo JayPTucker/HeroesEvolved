@@ -137,6 +137,8 @@ She is the *Halcyon Drift*, and she is a dungeon of her own ([relics-and-dungeon
 - **You need Aurora and Sunborn there** to come near her. Whoever is inside stays inside if the other one has to go. Once the chapter has moved on, anybody may go in, as before.
 - **Somebody sits outside by day,** in a baker's coat. He is the one who came to warn you. He can open her and doesn't know it: he has forgotten who he is.
   Talk to him, and find out his name for him. He is gone from dusk until morning.
+- **One cabin has a light on:** the last on the left, before the engine room. Everyone who has fallen is on its wall, and there is a book
+  ([the chart room](relics-and-dungeons.md#the-chart-room)). It is worth reading before you go on.
 - **Her last hold is colder than the others.** There are people behind glass there. Wait for each other at its door: what happens inside, you should all see.
 - **The Navigator is afraid of one thing,** and only the two of you can do it. In that hold Aurora and Sunborn can do **True Blue** at any Power Level
   ([power-combos.md](power-combos.md#true-blue)): **C**, and the other presses **C**. It bursts every coil she has and throws her off her feet. It is not what finishes her. If you beat
