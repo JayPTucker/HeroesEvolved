@@ -998,6 +998,16 @@
           "requires": ""
         },
         {
+          "id": "electrokinesis_return_to_sender",
+          "name": "Return to Sender",
+          "description": "An arrow or a bullet that crosses your line is caught, and goes back to whoever sent it.",
+          "icon": "minecraft:arrow",
+          "level": 2,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
           "id": "electrokinesis_circuit_breaker",
           "name": "Circuit Breaker",
           "description": "For a second and a half you are a breaker. The first blow or shot to land on you, or on a friend within 4 blocks, does nothing, and runs back into whoever dealt it. Up to three rungs come home.",
@@ -1011,6 +1021,22 @@
           "cooldown": 240,
           "design_energy": 22,
           "design_cooldown": 240,
+          "role": "defense"
+        },
+        {
+          "id": "electrokinesis_lightning_rod",
+          "name": "Lightning Rod",
+          "description": "Throw a rod and plant it. For 8 seconds every arrow, bullet and bolt that comes within 16 blocks goes to the rod.",
+          "icon": "minecraft:lightning_rod",
+          "level": 3,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "lightning_rod",
+          "energy": 24,
+          "cooldown": 300,
+          "design_energy": 24,
+          "design_cooldown": 300,
           "role": "defense"
         },
         {
@@ -1053,56 +1079,28 @@
           "signature": true
         },
         {
-          "id": "electrokinesis_lightning_rod",
-          "name": "Lightning Rod",
-          "description": "Throw a rod and plant it. For 8 seconds every arrow, bullet and bolt that comes within 16 blocks goes to the rod.",
-          "icon": "minecraft:lightning_rod",
-          "level": 4,
-          "cost": 2,
-          "active": true,
-          "requires": "",
-          "mechanic": "lightning_rod",
-          "energy": 24,
-          "cooldown": 300,
-          "design_energy": 24,
-          "design_cooldown": 300,
-          "role": "defense",
-          "power_level": 12
-        },
-        {
-          "id": "electrokinesis_return_to_sender",
-          "name": "Return to Sender",
-          "description": "An arrow or a bullet that crosses your line is caught, and goes back to whoever sent it.",
-          "icon": "minecraft:arrow",
-          "level": 4,
-          "cost": 1,
-          "active": false,
-          "requires": "",
-          "power_level": 14
-        },
-        {
           "id": "electrokinesis_strikes_twice",
           "name": "Strikes Twice",
           "description": "Thunderstrike evolves. The same spot again a second later, for nothing.",
           "icon": "minecraft:trident",
-          "level": 5,
+          "level": 4,
           "cost": 1,
           "active": false,
           "requires": "",
           "rival": "electrokinesis_bring_the_weather",
-          "power_level": 16
+          "power_level": 14
         },
         {
           "id": "electrokinesis_bring_the_weather",
           "name": "Bring the Weather",
           "description": "Thunderstrike evolves. A real storm follows for a minute, and your rungs come home three times as fast.",
           "icon": "minecraft:water_bucket",
-          "level": 5,
+          "level": 4,
           "cost": 1,
           "active": false,
           "requires": "",
           "rival": "electrokinesis_strikes_twice",
-          "power_level": 16
+          "power_level": 14
         },
         {
           "id": "electrokinesis_spare_fuse",
@@ -1171,6 +1169,16 @@
           "role": "support"
         },
         {
+          "id": "electrokinesis_extension_lead",
+          "name": "Extension Lead",
+          "description": "A machine, a rod or a block of metal on your line costs no rung.",
+          "icon": "minecraft:copper_ingot",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
           "id": "electrokinesis_take_one_along",
           "name": "Take One Along",
           "description": "Ride the Lightning evolves. The first foe you pass comes with you, and is thrown into the last.",
@@ -1192,17 +1200,6 @@
           "active": false,
           "requires": "",
           "rival": "electrokinesis_take_one_along",
-          "power_level": 14
-        },
-        {
-          "id": "electrokinesis_extension_lead",
-          "name": "Extension Lead",
-          "description": "A machine, a rod or a block of metal on your line costs no rung.",
-          "icon": "minecraft:copper_ingot",
-          "level": 4,
-          "cost": 1,
-          "active": false,
-          "requires": "",
           "power_level": 14
         },
         {

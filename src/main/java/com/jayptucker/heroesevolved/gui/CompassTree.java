@@ -59,7 +59,8 @@ public final class CompassTree {
         HEAVYWEIGHT(0xFFFFFAF0, 0xFFE6DCC6, 0xFFBEBAB2, 0xF0070809, -HALF_PI),
         SHADE(0xFFFFF8E4, 0xFFF4EBCF, 0xFFAAB4DC, 0xF8080B18, -HALF_PI),
         OVERGROWTH(0xFFFFF1F3, 0xFFCFE6A4, 0xFFC0B9A4, 0xF80B0F09, -HALF_PI / 2),
-        ENTROPY(0xFFFFE9CF, 0xFFC6EFDC, 0xFFC4BAAD, 0xF0140F0C, -HALF_PI);
+        ENTROPY(0xFFFFE9CF, 0xFFC6EFDC, 0xFFC4BAAD, 0xF0140F0C, -HALF_PI),
+        ELECTRO(0xFFF4F9FF, 0xFFBFD2FF, 0xFF9AA8CC, 0xF8060A14, -HALF_PI);
         final int bright, ready, dim, dark; final float rest;
         Look(int bright, int ready, int dim, int dark, float rest) { this.bright = bright; this.ready = ready; this.dim = dim; this.dark = dark; this.rest = rest; }
         static Look of(String power) {
@@ -71,6 +72,7 @@ public final class CompassTree {
                 case "shade" -> SHADE;
                 case "overgrowth" -> OVERGROWTH;
                 case "entropy" -> ENTROPY;
+                case "electrokinesis" -> ELECTRO;
                 default -> AURORA;
             };
         }
@@ -186,6 +188,7 @@ public final class CompassTree {
             case SHADE -> new float[] {.85F, 1.15F, .75F, .9F};
             case OVERGROWTH -> new float[] {1.25F, 1.5F, 1.35F, 1.75F};
             case ENTROPY -> new float[] {1.25F, 1.5F, 1.35F, 1.55F};
+            case ELECTRO -> new float[] {1.3F, 1.42F, 1.22F, 1.42F};
         };
         return unit() * size(n) * of[n.capstone() ? 3 : n.signature() ? 2 : n.active() ? 1 : 0];
     }
@@ -198,6 +201,7 @@ public final class CompassTree {
             case HEAVYWEIGHT -> branch == 3 ? .085F : .06F;
             case SHADE, OVERGROWTH -> .045F;
             case ENTROPY -> .065F;
+            case ELECTRO -> .035F;
         };
     }
     /** The room the middle takes. */
@@ -228,8 +232,11 @@ public final class CompassTree {
         return best;
     }
 
-    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it). */
-    public Runnable middle(double mouseX, double mouseY) { return look == Look.ENTROPY && EntropyCompass.onPlate(this, mouseX, mouseY) ? EntropyCompass::knock : null; }
+    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it; Electrokinesis's globe: the circuit closes). */
+    public Runnable middle(double mouseX, double mouseY) { 
+        if (look == Look.ENTROPY && EntropyCompass.onPlate(this, mouseX, mouseY)) return EntropyCompass::knock;
+        return look == Look.ELECTRO && ElectroCompass.onGlobe(this, mouseX, mouseY) ? ElectroCompass::close : null;
+    }
 
     float px(float angle, float radius) { return cx + (float) Math.cos(angle) * radius * rx; }
     float py(float angle, float radius) { return cy + (float) Math.sin(angle) * radius * ry; }
@@ -283,6 +290,7 @@ public final class CompassTree {
         else if (look == Look.SHADE) LampCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.OVERGROWTH) BoughCompass.draw(this, g, state, learned, level, over, selected, now);
         else if (look == Look.ENTROPY) EntropyCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.ELECTRO) ElectroCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else field(g, state, learned, level, selected, over, t, now, sun, inside, mouseX, mouseY);
         names(g, font, state, learned, level, over);
         g.flush();
@@ -632,11 +640,16 @@ public final class CompassTree {
 
     /** Coloured triangles in one batch, added as light or laid over. */
     static final class Light {
-        private final BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        /** The game's own builder takes one batch at a time, so a second one that is filled beside it has its own room. */
+        private static final com.mojang.blaze3d.vertex.ByteBufferBuilder SECOND = new com.mojang.blaze3d.vertex.ByteBufferBuilder(1 << 19);
+        private final BufferBuilder out;
         private final Matrix4f pose;
         private float red = 1, green = 1, blue = 1;
 
-        Light(Matrix4f pose) { this.pose = pose; }
+        Light(Matrix4f pose) { this.pose = pose; out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR); }
+        /** A batch to fill at the same time as another: finish both. */
+        static Light beside(Matrix4f pose) { return new Light(pose, new BufferBuilder(SECOND, VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR)); }
+        private Light(Matrix4f pose, BufferBuilder out) { this.pose = pose; this.out = out; }
 
         void color(int rgb) { red = ((rgb >> 16) & 255) / 255F; green = ((rgb >> 8) & 255) / 255F; blue = (rgb & 255) / 255F; }
 

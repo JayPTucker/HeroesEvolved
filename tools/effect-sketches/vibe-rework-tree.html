@@ -71,6 +71,7 @@ li{margin:4px 0;font-size:15px}
 <p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
 </aside>
 </main>
+<script src="tree-words.js"></script>
 <script>
 (() => {
   const TAU = Math.PI * 2;
@@ -337,43 +338,13 @@ li{margin:4px 0;font-size:15px}
 
   /** A label with a dark edge, so it reads over the picture too. */
   function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(5,10,22,0.92)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
   function labels() {
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const F = `${R < 260 ? 10.5 : 12.5}px Outfit, system-ui, sans-serif`, arm = R * 0.03;
-    ctx.font = F;
-    for (const n of NODES) {
-      // on a phone there's no room for every name: only the one you're on
-      if (R < 200 && n !== hover && n !== picked) continue;
-      const L = has(n), w = why(n), z = sizeOf(n) * 1.5;
-      ctx.fillStyle = L ? '#e6fffb' : !w ? '#ffc48c' : lv < n.lv ? 'rgba(146,162,190,0.9)' : 'rgba(172,188,212,0.95)';
-      const side = sideways(BR[n.b]), end = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
-      if (R < 200) { ctx.textAlign = n.x > W * 0.72 ? 'right' : n.x < W * 0.28 ? 'left' : 'center'; ctx.textBaseline = 'bottom'; word(n.name, n.x, n.y - z - 5); ctx.textAlign = 'center'; }
-      else if (!side) {
-        // on a north or south branch every name goes beside its node: outward for a pair, and turn about for a single
-        const left = end ? n.x < cx : n.of > 1 ? false : n.k % 2 === 1;
-        if (n.of === 3 && n.i === 1) { ctx.textBaseline = 'bottom'; word(n.name, n.x, n.y - z - 5); }
-        else { ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle'; word(n.name, n.x + (left ? -1 : 1) * (z + 9), n.y); ctx.textAlign = 'center'; }
-      } else {
-        // a stack on an east or west branch is named outward; singles stand clear of the line, above and below in turn
-        const above = end ? n.y < cy : n.k % 2 === 0, clear = Math.max(z, arm) + 6;
-        ctx.textBaseline = above ? 'bottom' : 'top';
-        word(n.name, n.x, n.y + (above ? -clear : clear));
-      }
-      ctx.textBaseline = 'middle';
-      const twin = twinOf(n);
-      if (twin && twin.o > n.o && R >= 200) { ctx.fillStyle = '#cfe0f0'; ctx.font = `italic ${R < 260 ? 10 : 12}px Outfit, system-ui, sans-serif`; word('or', (n.x + twin.x) / 2 + (side ? Math.sign(n.x - cx) * (R * 0.05 + 13) : 0), (n.y + twin.y) / 2 - (side ? 0 : 12)); ctx.font = F; }
-    }
-    for (const b of BRS) {
-      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(has).length, side = sideways(b);
-      ctx.font = '600 17px Outfit, system-ui, sans-serif';
-      const half = Math.max(ctx.measureText(b.name).width / 2, 54) + 8, xx = Math.max(half, Math.min(W - half, side ? cx + Math.cos(b.ang) * out(b, 4.5) : cx + R * (R < 200 ? 0.62 : 0.5))), y = side ? cy - R * 0.38 : cy + Math.sin(b.ang) * ringR(4.9);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = lv < b.opens ? 'rgba(146,162,190,0.9)' : '#ffffff'; word(b.name, xx, y - 9);
-      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(172,188,212,0.95)'; word(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 11);
-      if (R < 200) continue;
-      ctx.font = '11px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(172,188,212,0.95)';
-      b.tiers.forEach((l, i) => { const at = nodes.filter(n => n.lv === l); if (at.length !== 1) return; const r = out(b, b.k[i]), z = sizeOf(at[0]) * 1.5 + 12; if (side) word(l, cx + Math.cos(b.ang) * r, cy + (i % 2 === 0 ? -1 : 1) * (Math.max(z - 12, R * 0.03) + 26)); else word(l, cx + (i % 2 === 1 ? 1 : -1) * z, cy + Math.sin(b.ang) * r); });
-    }
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(5,10,22,0.92)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * 1.5,
+      colour: n => (has(n) ? '#e6fffb' : !why(n) ? '#ffc48c' : lv < n.lv ? 'rgba(146,162,190,0.9)' : 'rgba(172,188,212,0.95)'),
+      title: b => (lv < b.opens ? 'rgba(146,162,190,0.9)' : '#ffffff'), dim: 'rgba(172,188,212,0.95)', steps: 'rgba(172,188,212,0.95)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
   }
 
   function frame(ms) {

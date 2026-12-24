@@ -3,7 +3,7 @@ package com.jayptucker.heroesevolved.uitest;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
-import com.jayptucker.heroesevolved.electro.ElectroService;
+import com.jayptucker.heroesevolved.electro.Rungs;
 import com.jayptucker.heroesevolved.gui.AbilitySlotHudOverlay;
 import com.jayptucker.heroesevolved.gui.HudGauges;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
@@ -40,13 +40,13 @@ import java.util.stream.Collectors;
 
 /**
  * Photographs and checks the rings at the top left for an empath (flag {@code heroes.preview.mimicgauges}), driven
- * through the real server: Electrokinesis carried shows its Charge; two and then three resource powers carried show
- * every ring, in neat rows that never overlap; letting Electrokinesis go hides its ring; an electrokinetic's own Charge
- * is as it was. Shots go to {@code build/mimic-gauge-preview/screenshots/}.
+ * through the real server: Electrokinesis carried shows its rungs; two and then three resource powers carried show
+ * every ring, in neat rows that never overlap; letting Electrokinesis go hides its ring; an electrokinetic's own rungs
+ * are as they were. Shots go to {@code build/mimic-gauge-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class MimicGaugePreview {
-    private static final Set<String> CHARGE = Set.of("CHARGE", "CHARGED", "OVERCHARGED"), HEAT = Set.of("HEAT", "BLUE HEAT");
+    private static final Set<String> CHARGE = Set.of("RUNGS", "ARC FLASH"), HEAT = Set.of("HEAT", "BLUE HEAT");
     private static boolean started;
     private static int startup, age;
     private static String capture;
@@ -89,7 +89,7 @@ public final class MimicGaugePreview {
         String seen = String.join(", ", labels);
         boolean hasCharge = labels.stream().anyMatch(CHARGE::contains), hasHeat = labels.stream().anyMatch(HEAT::contains),
                 hasStrain = labels.contains("STRAIN");
-        if (hasCharge != charge) PreviewQuiet.report("MIMIC_GAUGES FAIL " + shot + ": Charge ring " + (charge ? "missing" : "shown") + " [" + seen + "]");
+        if (hasCharge != charge) PreviewQuiet.report("MIMIC_GAUGES FAIL " + shot + ": the rungs' ring " + (charge ? "missing" : "shown") + " [" + seen + "]");
         if (hasHeat != heat) PreviewQuiet.report("MIMIC_GAUGES FAIL " + shot + ": Heat ring " + (heat ? "missing" : "shown") + " [" + seen + "]");
         if (hasStrain != strain) PreviewQuiet.report("MIMIC_GAUGES FAIL " + shot + ": Strain ring " + (strain ? "missing" : "shown") + " [" + seen + "]");
         int right = mc.getWindow().getGuiScaledWidth() - 8;
@@ -156,15 +156,15 @@ public final class MimicGaugePreview {
         int t = age - 170;
         switch (t) {
             case 5 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); mc.options.hideGui = false; }
-            // An empath carrying Electrokinesis: its Charge, built by a borrowed bolt.
-            case 10 -> server(mc, p -> { keep(p, ModAbilities.ELECTROKINESIS_ID); ElectroService.addCharge(p, 64); });
-            case 40 -> check("1-mimic-electro-charge", true, false, false);
+            // An empath carrying Electrokinesis: its rungs.
+            case 10 -> server(mc, p -> { keep(p, ModAbilities.ELECTROKINESIS_ID); Rungs.RUNGS.glow(p, .6); });
+            case 40 -> check("1-mimic-electro-rungs", true, false, false);
             // Pyrokinesis too: both rings.
-            case 50 -> server(mc, p -> { keep(p, ModAbilities.PYROKINESIS_ID); PyroService.addHeat(p, 45); ElectroService.addCharge(p, 4); });
+            case 50 -> server(mc, p -> { keep(p, ModAbilities.PYROKINESIS_ID); PyroService.addHeat(p, 45); Rungs.RUNGS.glow(p, .05); });
             case 80 -> check("2-mimic-two-powers", true, true, false);
-            // And Quake, with Electrokinesis full: three rings, OVERCHARGED the widest label.
-            case 90 -> server(mc, p -> { keep(p, ModAbilities.QUAKE_ID); QuakeKit.setStrain(p, 55); ElectroService.fillCharge(p); PyroService.addHeat(p, 4); });
-            case 120 -> check("3-mimic-three-overcharged", true, true, true);
+            // And Quake, with Electrokinesis full: three rings, its arc flash ready the widest label.
+            case 90 -> server(mc, p -> { keep(p, ModAbilities.QUAKE_ID); QuakeKit.setStrain(p, 55); Rungs.RUNGS.glow(p, 1); PyroService.addHeat(p, 4); });
+            case 120 -> check("3-mimic-three-flash", true, true, true);
             // Let Electrokinesis go: its ring hides, the others stay.
             case 130 -> server(mc, p -> {
                 int slot = MimicryService.memory(p).powers().indexOf(ModAbilities.ELECTROKINESIS_ID);
@@ -173,8 +173,8 @@ public final class MimicGaugePreview {
                 PyroService.addHeat(p, 2);
             });
             case 150 -> check("4-electro-let-go", false, true, true);
-            // An electrokinetic of her own: her Charge ring as before, and no empath's rings.
-            case 160 -> server(mc, p -> { become(p, ModAbilities.ELECTROKINESIS_ID); ElectroService.addCharge(p, 64); });
+            // An electrokinetic of her own: her rungs as before, and no empath's rings.
+            case 160 -> server(mc, p -> { become(p, ModAbilities.ELECTROKINESIS_ID); Rungs.RUNGS.glow(p, .6); });
             case 190 -> check("5-electrokinetic-own", true, false, false);
             case 205 -> PreviewQuiet.quit();
             default -> { }
