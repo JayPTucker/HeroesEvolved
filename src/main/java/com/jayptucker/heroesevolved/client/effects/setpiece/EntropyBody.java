@@ -46,7 +46,8 @@ final class EntropyBody {
         if (!b.coming() || b.worn) return;
         Vec3 at = body.getPosition(c.partial);
         double tall = body.getBbHeight(), wide = body.getBbWidth() * .5;
-        float k = light(c, at), now = c.level.getGameTime() + c.partial;
+        float k = light(c, at);
+        double now = c.level.getGameTime() + (double) c.partial;
         for (int i = 0; i < 4; i++) {
             if (b.state[i] != Places.GOING && b.state[i] != Places.OLD) continue;
             float done = b.done(i, now);

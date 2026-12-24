@@ -96,7 +96,7 @@ public final class EnergyHudOverlay {
         float trail = ClientStamina.known() ? Math.max(ClientStamina.trail(), now) : now;
         float exact = ClientStamina.known() ? ClientStamina.stamina() : now;
         long time = mc.level == null ? 0 : mc.level.getGameTime();
-        float clock = time + partial;
+        float clock = time % 24000 + partial;
 
         int x = g.guiWidth() / 2 + 10;
         // The first row above the hunger bar is ours: NeoForge's shared stack (gui/HudRoom) moves air bubbles, a mount's
@@ -229,7 +229,7 @@ public final class EnergyHudOverlay {
         int width = guiGraphics.guiWidth();
         int height = guiGraphics.guiHeight();
         Minecraft mc = Minecraft.getInstance();
-        float time = mc.level.getGameTime();
+        float time = mc.level.getGameTime() % 24000;
         // The red closes in the lower health is: a ninth of the screen at full health, nearly half of it at one heart,
         // and darker, with the pulse quickening like a heartbeat.
         float hurt = mc.player == null ? 0 : 1 - Mth.clamp(mc.player.getHealth() / Math.max(1, mc.player.getMaxHealth()), 0, 1);

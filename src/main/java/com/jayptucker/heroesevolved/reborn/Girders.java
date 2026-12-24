@@ -501,6 +501,8 @@ public final class Girders {
             PictureHouse.Spot spot = PictureHouse.spot(world);
             StoryActorEntity her = StoryActorEntity.spawn(world, Role.LILY, Girders.at(spot, STARTS), 0, HeroesEvolved.MOD_ID + "_shown");
             if (her == null) return;
+            // (The iron may be lying in the street already: they see it as it was.)
+            PictureHouse.show(p, PictureHouse.Seen.STANDING);
             s = new Scene(world, spot, her, List.of(p), p, true);
             s.watching.put(p.getUUID(), p);
             send(s);

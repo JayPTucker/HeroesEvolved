@@ -122,7 +122,7 @@ public final class PoseTape {
     /** Where {@code entity} was {@code back} ticks before now (this frame's partial tick included). */
     public static Frame ago(int entity, double back, float partial) {
         if (world == null) return null;
-        return at(entity, world.getGameTime() - 1 + partial - back);
+        return at(entity, world.getGameTime() - 1 - back + partial);
     }
 
     /** Poses {@code model} as {@code frame} has {@code player}: stride, head, crouch, swing and swim. */

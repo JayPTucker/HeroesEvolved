@@ -103,6 +103,7 @@ public final class DoorFilm {
 
     static void begin(GirdersPayload p, ClientLevel level) {
         told = p;
+        com.jayptucker.heroesevolved.client.Warmup.picture(TITLE);
         site = TowerGeometry.site(p.origin(), p.turn());
         where = level;
         // (As far as the balcony's own air: the tower itself is what it looks at.)
@@ -143,7 +144,7 @@ public final class DoorFilm {
 
     private static boolean here() { return where != null && Minecraft.getInstance().level == where; }
     /** Ticks into it by the level's own clock, whether or not this screen still shows it; -1 with none. */
-    public static float clock(float partial) { return told == null || where == null ? -1 : where.getGameTime() + (Minecraft.getInstance().isPaused() ? 0 : partial) - told.start(); }
+    public static float clock(float partial) { return told == null || where == null ? -1 : com.jayptucker.heroesevolved.client.FilmClock.since(told.start(), Minecraft.getInstance().isPaused() ? 0 : partial); }
     public static float t(float partial) { return told == null ? -1 : MomentFilm.t(REEL, partial); }
     public static boolean playing() { return t(0) >= 0; }
     /** Where it plays, while there is one. */

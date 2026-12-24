@@ -435,7 +435,13 @@ public final class BeamGameTests {
                     return true;
                 },
                 () -> !PictureHouse.fallen(s.world),
-                () -> { h.assertTrue(!s.world.getBlockState(load).isAir(), "Hung again"); barn[0] = s.town.barnless(); s.data.beat = Beat.GIRDERS; return true; },
+                () -> {
+                    h.assertTrue(!s.world.getBlockState(load).isAir(), "Hung again");
+                    for (BlockPos left : List.of(new BlockPos(3, 2, 2), new BlockPos(13, 2, 2), new BlockPos(6, 1, 1), new BlockPos(6, 2, 1), new BlockPos(3, 1, 2)))
+                        h.assertTrue(s.world.getBlockState(spot.cell(left.getX(), left.getY(), left.getZ())).isAir(), "Nothing of it is left in the street at " + left + ": " + s.world.getBlockState(spot.cell(left.getX(), left.getY(), left.getZ())));
+                    barn[0] = s.town.barnless(); s.data.beat = Beat.GIRDERS;
+                    return true;
+                },
                 // A town whose land had no room for the barn, and nobody ran.
                 () -> Reborn.at(s.server, Beat.SHOP)));
     }

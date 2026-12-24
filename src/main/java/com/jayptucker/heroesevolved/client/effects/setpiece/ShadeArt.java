@@ -48,7 +48,7 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.ShadeShapes.*
 final class ShadeArt {
     static final int LOW = 0, HIGH = 1;
     private static final int VEIL = 2, OVER = 3;
-    private record Laid(int layer, double far, float time, double lag, Runnable draw) {}
+    private record Laid(int layer, double far, double time, double lag, Runnable draw) {}
     private static final List<Laid> QUEUE = new ArrayList<>();
     /** What a piece was found to be about when it was first drawn: whose feet it starts from, which wall it is on. */
     private static final Map<Active, Object> KNOWN = new WeakHashMap<>();
@@ -61,8 +61,7 @@ final class ShadeArt {
     /** Draws what the pieces of this frame have left: the {@code ground} things, or everything over them. */
     static void flush(Canvas c, boolean ground) {
         if (!c.soft() || QUEUE.isEmpty()) return;
-        float time = c.effectTime;
-        double lag = c.lag;
+        double time = c.effectTime, lag = c.lag;
         List<Laid> now = new ArrayList<>();
         for (Laid l : QUEUE) if ((l.layer == LOW) == ground) now.add(l);
         if (!ground) now.sort(Comparator.comparingInt(Laid::layer).thenComparing(Laid::far, Comparator.reverseOrder()));

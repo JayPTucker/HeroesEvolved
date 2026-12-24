@@ -161,10 +161,10 @@ final class HoleArt {
     private static void eaten(Canvas c, Vec3 core) {
         var flying = com.jayptucker.heroesevolved.client.hole.HoleEatClient.flying();
         if (flying.isEmpty()) return;
-        float now = c.level.getGameTime() + c.partial();
+        double now = com.jayptucker.heroesevolved.client.FilmClock.now(c.partial());
         Vec3 eye = c.camera();
         for (var f : flying) {
-            float k = (now - f.left()) / f.flight();
+            float k = (float) (now - f.left()) / f.flight();
             if (k < 0 || k > 1) continue;
             block(c, f.from(), core, f.state(), f.color(), k, f.turn(), f.seed(), eye);
         }

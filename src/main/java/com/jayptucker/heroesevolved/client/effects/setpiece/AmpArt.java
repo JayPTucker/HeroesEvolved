@@ -300,14 +300,14 @@ final class AmpArt {
     static void drawLive(Canvas c) {
         if (c.level == null) return;
         Minecraft mc = Minecraft.getInstance();
-        float now = c.tick() + c.tickPartial();
+        double now = c.now();
         for (Map.Entry<Integer, ClientAmp.Charged> e : ClientAmp.charged().entrySet()) {
             Entity body = c.level.getEntity(e.getKey());
             if (body == null || body.isInvisible() || body == mc.getCameraEntity() && firstPerson()) continue;
             ClientAmp.Charged charged = e.getValue();
             boolean over = charged.level() >= 2;
             // Eased in from the start; a Surge fades out over its last 12 ticks (an Overcharge hands back to a Surge).
-            float strength = clamp((now - charged.start()) / 8, 0, 1) * (over ? 1 : clamp((charged.until() - now) / 12, 0, 1));
+            float strength = clamp((float) (now - charged.start()) / 8, 0, 1) * (over ? 1 : clamp((float) (charged.until() - now) / 12, 0, 1));
             if (strength > .01F) crackle(c, body, over, strength, e.getKey());
         }
         for (Map.Entry<Integer, ClientAmp.State> e : ClientAmp.states().entrySet()) {
@@ -371,7 +371,7 @@ final class AmpArt {
     private static void crackle(Canvas c, Entity body, boolean over, float strength, int seed) {
         Vec3 feet = body.getPosition(c.partial);
         float h = body.getBbHeight(), r = Math.max(.3F, body.getBbWidth() * .62F);
-        float now = c.tick() + c.tickPartial();
+        float now = c.tick() % 24000 + c.tickPartial();
         int flick = (int) (now / 2);
         float flash = 1 - (now / 2 - flick) * .45F;
         int count = minimal() ? 2 : over ? 7 : 4;

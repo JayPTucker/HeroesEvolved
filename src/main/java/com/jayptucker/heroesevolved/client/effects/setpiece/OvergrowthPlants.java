@@ -546,7 +546,7 @@ final class OvergrowthPlants {
         boolean asleep = g.is(GrowthGeometry.ASLEEP);
         float a = aged(g, p), lived = g.lived(p), dead = dead(g, p), bloom = bloom(g, p);
         Entity on = g.on();
-        float since = asleep ? 0 : SPRUNG.computeIfAbsent(g.id, id -> c.level.getGameTime()) == null ? 0 : c.level.getGameTime() + p - SPRUNG.get(g.id);
+        float since = asleep ? 0 : SPRUNG.computeIfAbsent(g.id, id -> c.level.getGameTime()) == null ? 0 : c.level.getGameTime() - SPRUNG.get(g.id) + p;
         if (asleep) SPRUNG.remove(g.id);
         if (SPRUNG.size() > 64) SPRUNG.clear();
         // It overshoots, and shivers to a stop.

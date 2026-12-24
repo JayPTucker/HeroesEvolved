@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects;
 
+import com.jayptucker.heroesevolved.client.Warmup;
 import com.jayptucker.heroesevolved.newworld.VolumeGeometry;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
@@ -53,6 +54,7 @@ public final class GroundLetters {
         this.middle = middle;
         this.yaw = yaw;
         this.eye = eye;
+        Warmup.picture(picture);
         clear = CLEAR;
         lay(level);
     }
@@ -68,6 +70,7 @@ public final class GroundLetters {
         this.middle = middle;
         this.yaw = yaw;
         eye = middle.add(0, VolumeGeometry.UP * size, 0);
+        Warmup.picture(picture);
         even = true;
         clear = .12;
         laid = Long.MAX_VALUE;
@@ -234,7 +237,7 @@ public final class GroundLetters {
      * everything else goes into.
      */
     public void draw(RenderLevelStageEvent event) {
-        if (mesh.length == 0) return;
+        if (mesh.length == 0 || !Warmup.ready(picture)) return;
         Vec3 from = middle.subtract(event.getCamera().getPosition());
         // Drawn smaller and as much nearer: the same picture, over what stands on the land.
         float near = (float) (1 - clear / Math.max(clear * 2, eye.y - middle.y));
@@ -267,8 +270,10 @@ public final class GroundLetters {
     /**
      * A title hung in the air, its middle {@code at} from the lens, {@code right} and {@code up} half its width and height:
      * call it at {@code AFTER_LEVEL}, over the finished picture, so that nothing hides it and no cloud or shader pack dims it.
+     * Name its picture as the film begins ({@link Warmup#picture}), or the first frame it shows on waits for it.
      */
     public static void hang(RenderLevelStageEvent event, ResourceLocation picture, Vec3 at, Vec3 right, Vec3 up, float alpha) {
+        if (!Warmup.ready(picture)) return;
         var view = RenderSystem.getModelViewStack();
         view.pushMatrix();
         view.set(event.getModelViewMatrix());

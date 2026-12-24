@@ -83,7 +83,7 @@ public final class BeamFilm {
         return t < REACH ? null : lab;
     }
     /** Ticks into it by the level's own clock. */
-    public static float clock(float partial) { return told == null || where == null ? -1 : where.getGameTime() + (Minecraft.getInstance().isPaused() ? 0 : partial) - told.start(); }
+    public static float clock(float partial) { return told == null || where == null ? -1 : com.jayptucker.heroesevolved.client.FilmClock.since(told.start(), Minecraft.getInstance().isPaused() ? 0 : partial); }
     /** Aurora's hand's owner (0), or Sunborn's (1): the same twice, for somebody alone. */
     public static @Nullable Entity hand(int i) { return told == null || where == null || told.people().size() <= i ? null : where.getEntity(told.people().get(i)); }
     public static List<BlockState> wall() { return WALLS; }

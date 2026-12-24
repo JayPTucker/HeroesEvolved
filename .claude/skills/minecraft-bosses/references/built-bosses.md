@@ -101,6 +101,8 @@ numbers a sword could tank.
   PlayerModel layers (cracks on the base alone were hidden by the coat); they glow until the black hole swallows him
   (`EndGeometry.SWALLOWED`).
 - **Keep victory art and music on the encounter clock** (`EndClientState.age`), so a slowed fight doesn't pull them apart.
+  A view comes every five ticks, a tick early or late, and the clock works that off over the next few ticks (`slip`) instead of
+  taking it at once: his reveal and his death hopped with every packet. A leap of three ticks or more is still taken at once.
 - **Unloaded is not defeated.** The encounter checks `getRemovalReason().shouldDestroy()` before treating a removed
   Inheritance actor as dead. Unloading abandons the attempt and retains its checkpoint, without rewards. The focused
   tests also complete native progression and use the crafted Worldline Sigil against the real four-crystal respawn.

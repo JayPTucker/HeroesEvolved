@@ -53,7 +53,7 @@ public final class ClientCameraShakeState {
             return 0.0F;
         }
 
-        double now = gameTime + partialTick;
+        double now = gameTime + (double) partialTick;
         if (now >= endGameTime) {
             return 0.0F;
         }

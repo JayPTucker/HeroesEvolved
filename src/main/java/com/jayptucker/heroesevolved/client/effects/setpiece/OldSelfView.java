@@ -56,11 +56,11 @@ final class OldSelfView {
         Active hit = null;
         for (Active a : SetPieceClient.running(Piece.WW_SELF_HIT)) if (a.seed() >> 5 == land && a.scale() > .9F && (hit == null || a.start() > hit.start())) hit = a;
         if (hit != null && hit.start() != k.hit) {
-            k.from = where(k, now + partial); k.hit = hit.start(); k.since = hit.start();
+            k.from = where(k, now + (double) partial); k.hit = hit.start(); k.since = hit.start();
             k.to = floor(land, stand(c.camera(), hit.origin(), hit.at(c))); k.aim = hit.at(c);
         }
-        float h = hit != null && hit.start() == k.hit ? hit.age(partial) : 100, moving = now + partial - k.since;
-        Vec3 at = where(k, now + partial), goes = k.to.subtract(k.from).multiply(1, 0, 1);
+        float h = hit != null && hit.start() == k.hit ? hit.age(partial) : 100, moving = now - k.since + partial;
+        Vec3 at = where(k, now + (double) partial), goes = k.to.subtract(k.from).multiply(1, 0, 1);
         float run = goes.length() < .3 ? 0 : 1 - smooth(ARRIVES - 1.5F, ARRIVES + 1, moving);
         float wind = smooth(4, SELF_HITS - 3.5F, h) * (1 - smooth(SELF_HITS + 9, SELF_HITS + 14, h)), thrown = smooth(SELF_HITS - 3.4F, SELF_HITS - 1.6F, h), wave = smooth(OLD_SELF_TICKS - 27, OLD_SELF_TICKS - 21, t);
         if (h >= 100) { wind = 0; thrown = 0; }
@@ -102,8 +102,8 @@ final class OldSelfView {
         return best;
     }
 
-    private static Vec3 where(Track k, float now) {
-        float u = smooth(0, ARRIVES, now - k.since);
+    private static Vec3 where(Track k, double now) {
+        float u = smooth(0, ARRIVES, (float) (now - k.since));
         return k.from.lerp(k.to, u);
     }
 
