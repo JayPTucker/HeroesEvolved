@@ -300,6 +300,9 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
     in it (`DeepHall.tick`: the iron opened again behind them). **Whoever the scene before brought** isn't there after a jump
     (Peter and Lily in the street: `Stages.leave`). And **put a set back as its scene begins**, not only in a once-a-second look
     that leaves playing scenes alone (`IronDoor.play`). So try places **of one line, one straight after another, in both directions**.
+    **A stop that needs something of the player** (armor that runs on power) is refused before anything changes, and says so in
+    the box first (`AdminJump.charge`); and what a scene takes from them is given back by the jump, or it can't be gone back to
+    (`EndBattle.recharge`). Look at every stop's photograph for **whether they can see it**: he stood 30 blocks off for that one.
     Try a stop in a **brand new world**, not only after the one before it, and let the scene run on from there by itself
     (`goeson` in the preview's `-Pjumps`, `ends` for the last film of Chapter One; `eaten` has the hole eat the End first).
   - **A button that can't be undone:** its warning in `AdminLayout.warning`. That alone makes it red and makes it ask.

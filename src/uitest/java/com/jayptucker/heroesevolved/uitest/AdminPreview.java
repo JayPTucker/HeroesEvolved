@@ -405,6 +405,8 @@ public final class AdminPreview {
             if (cut) server(p -> PreviewQuiet.report("ADMIN_JUMP " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.broken(p, id -> MC.level.getEntity(id))));
             if (i > 0 && to.get(i - 1).equals("dies")) test("ADMIN_JUMP", "back from the dead, and in the game", () -> MC.screen == null && MC.player.isAlive());
         }
+        // (What was asked of the server about the last place is answered before the game closes.)
+        pause(20);
     }
 
     /** What the buttons ask the server for, and that their rows show it. */

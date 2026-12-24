@@ -624,6 +624,20 @@ public final class AdminJump {
     private static double ground(ServerLevel end, double turn, double r, double side) {
         return EndGeometry.waveHeight(end, Math.cos(turn) * r - Math.sin(turn) * side, Math.sin(turn) * r + Math.cos(turn) * side, 65);
     }
+    /** A few steps in front of Sylar, on the side they were: from where the island's fights begin, what he does standing still is too small to see. */
+    private static void before(Jump j) {
+        ServerLevel end = j.server.getLevel(Level.END);
+        var him = EndBattle.current() == null ? null : EndBattle.current().sylar;
+        if (end == null || him == null) return;
+        List<ServerPlayer> who = j.who();
+        Vec3 out = who.getFirst().position().subtract(him.position()).multiply(1, 0, 1);
+        out = out.lengthSqr() < 1 ? new Vec3(0, 0, 1) : out.normalize();
+        for (int i = 0; i < who.size(); i++) {
+            double r = 8 + i / 3 * 2, side = new double[] {0, 2.5, -2.5}[i % 3];
+            Vec3 at = him.position().add(out.x * r - out.z * side, 0, out.z * r + out.x * side), look = him.position().subtract(at);
+            EndBattle.place(who.get(i), end, new Vec3(at.x, EndGeometry.waveHeight(end, at.x, at.z, 65), at.z), (float) Math.toDegrees(Math.atan2(-look.x, look.z)), 0);
+        }
+    }
     private static int endStage() { return EndBattle.current() == null ? -1 : EndBattle.current().stage; }
     private static int endPhase() { return EndBattle.current() == null ? 0 : EndBattle.current().phase; }
 
@@ -640,7 +654,11 @@ public final class AdminJump {
             return;
         }
         to.add(comes("He is there", 60, () -> endStage() >= EndBattle.CHANGE, "nobody has met him on the island yet."));
-        if (stop.equals("charge")) { to.add(until(j.stop.title(), 60, EndBattle::drainsArmor, () -> EndBattle.operatorStart(j.lead(), EndBattle.FREE_ENERGY))); return; }
+        if (stop.equals("charge")) {
+            to.add(now("In front of him", () -> before(j)));
+            to.add(until(j.stop.title(), 60, EndBattle::drainsArmor, () -> EndBattle.drainArmor(j.lead())));
+            return;
+        }
         to.add(until("Sylar's fight", 60, EndBattle::sylarFights, () -> EndBattle.operatorStart(j.lead(), 7)));
         if (phase > 1) to.add(until(j.stop.title(), 60, () -> endPhase() >= phase, on));
         if (!stop.equals("cut") && !stop.equals("rises")) return;
