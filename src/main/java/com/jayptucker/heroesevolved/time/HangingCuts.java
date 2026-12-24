@@ -46,15 +46,16 @@ public final class HangingCuts {
     public static final double AFTER = .25;
     /** How far a cut reaches past the blade drawn, from the shoulder: a sword's own blow lands well past its point. */
     private static final double REACH = 1.35;
-    private static final int SAMPLES = 10, STILL = 12, LANDS = (int) Math.ceil(KatanaMotion.HOME);
+    private static final int SAMPLES = 10, STILL = 12;
+    public static final int LANDS = (int) Math.ceil(KatanaMotion.HOME);
     /** Up the blade from the fist, in model pixels: where a cut's line starts, and its point. */
     private static final float INNER = 9, TIP = 20;
 
     /** Where a cut came from, for how it is drawn: a swing, the way of a fold, a ring, the spot left in a trade. */
     public enum Kind { SWING, FOLD, ROUND, STAND }
 
-    /** One cut in the air: its near and far edges, point by point along the way the blade went. */
-    public record Cut(int id, Kind kind, List<Vec3> inner, List<Vec3> tip, ServerLevel level, float damage, long made) {}
+    /** One cut in the air: its near and far edges, point by point along the way the blade went. {@code paid}: a second went into it, which comes home if it lands. */
+    public record Cut(int id, Kind kind, List<Vec3> inner, List<Vec3> tip, ServerLevel level, float damage, boolean paid, long made) {}
     private record Landed(Cut cut, long at) {}
 
     private static final class Sword {
@@ -107,17 +108,18 @@ public final class HangingCuts {
         other.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         List<Vec3> in = new ArrayList<>(), out = new ArrayList<>();
         sweep(other.position(), yaw, 0, pose, p.getMainArm() == HumanoidArm.RIGHT ? 1 : -1, true, in, out);
-        hang(p, Kind.SWING, in, out);
+        hang(p, Kind.SWING, in, out, false, weight(p));
     }
 
     /** Leaves a cut if there is a second to pay for it. */
     private static boolean leave(ServerPlayer p, Kind kind, List<Vec3> inner, List<Vec3> tip) {
         if (inner.size() < 2 || of(p).cuts.size() >= MOST || !Dial.DIAL.one(p)) return false;
-        hang(p, kind, inner, tip);
+        hang(p, kind, inner, tip, true, weight(p));
         return true;
     }
-    private static void hang(ServerPlayer p, Kind kind, List<Vec3> inner, List<Vec3> tip) {
-        hang(p, new Cut(++ids, kind, List.copyOf(inner), List.copyOf(tip), p.serverLevel(), (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE), now(p)));
+    private static float weight(ServerPlayer p) { return (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE); }
+    private static void hang(ServerPlayer p, Kind kind, List<Vec3> inner, List<Vec3> tip, boolean paid, float damage) {
+        hang(p, new Cut(++ids, kind, List.copyOf(inner), List.copyOf(tip), p.serverLevel(), damage, paid, now(p)));
     }
     private static void hang(ServerPlayer p, Cut cut) {
         of(p).cuts.add(cut);
@@ -164,11 +166,11 @@ public final class HangingCuts {
         leave(p, Kind.STAND, inner, tip);
     }
 
-    /** A cut of somebody else's making at a place of its own (Ten Past Ten): free, and lands with the rest. */
+    /** A cut at a place of its own (Ten Past Ten, which says itself what it does to whom): hangs and lands with the rest, and weighs nothing. */
     static void given(ServerPlayer p, Vec3 feet, float yaw, ArmPose pose) {
         List<Vec3> inner = new ArrayList<>(), tip = new ArrayList<>();
         sweep(feet, yaw, 0, pose, p.getMainArm() == HumanoidArm.RIGHT ? 1 : -1, true, inner, tip);
-        hang(p, Kind.SWING, inner, tip);
+        hang(p, Kind.SWING, inner, tip, false, 0);
     }
 
     /**
@@ -183,7 +185,7 @@ public final class HangingCuts {
         for (Landed l : List.copyOf(s.landed)) {
             if (l.at < since || l.cut.level != p.level()) continue;
             s.landed.remove(l);
-            hang(p, new Cut(++ids, l.cut.kind, l.cut.inner, l.cut.tip, l.cut.level, l.cut.damage, now(p)));
+            hang(p, new Cut(++ids, l.cut.kind, l.cut.inner, l.cut.tip, l.cut.level, l.cut.damage, false, now(p)));
             n++;
         }
         if (n > 0) TimeMoves.say(p, "time.heroesevolved.never_happened", n);
@@ -282,6 +284,7 @@ public final class HangingCuts {
         told(p, HangingCutsPayload.LAND, cuts);
         Map<LivingEntity, List<Cut>> struck = new java.util.LinkedHashMap<>();
         for (Cut cut : cuts) {
+            if (cut.damage <= 0) continue;
             s.landed.add(new Landed(cut, now));
             AABB reach = new AABB(cut.tip.getFirst(), cut.tip.getFirst());
             for (Vec3 at : cut.tip) reach = reach.minmax(new AABB(at, at));
@@ -289,7 +292,7 @@ public final class HangingCuts {
             List<LivingEntity> found = cut.level.getEntitiesOfClass(LivingEntity.class, reach.inflate(.5), t -> StyleHits.hostile(p, t) && in(cut, t));
             for (LivingEntity t : found) struck.computeIfAbsent(t, k -> new ArrayList<>()).add(cut);
             // It found somebody: its second comes home.
-            if (!found.isEmpty()) Seconds.gain(p, found.getFirst().getBoundingBox().getCenter());
+            if (cut.paid && !found.isEmpty()) Seconds.gain(p, found.getFirst().getBoundingBox().getCenter());
         }
         Seconds.quietly(() -> struck.forEach((t, by) -> {
             double sum = 0;

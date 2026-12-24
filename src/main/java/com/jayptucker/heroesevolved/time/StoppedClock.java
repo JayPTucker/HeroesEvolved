@@ -171,7 +171,8 @@ public final class StoppedClock {
         event.setCanceled(true);
         if (event.getSource().getDirectEntity() instanceof LivingEntity striker && striker != p
                 && SpaceTimeSkills.hostileTo(p, striker) && SpaceTimeService.holder(striker) == null) {
-            SpaceTimeSkills.holdFor(p, striker, TimeGeometry.CLOCK_HOLD);
+            int ticks = OwnClock.hold(striker, TimeGeometry.CLOCK_HOLD);
+            if (ticks > 0) SpaceTimeSkills.holdFor(p, striker, ticks);
             clock.level.playSound(null, striker.blockPosition(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, .9F, .5F);
         }
     }

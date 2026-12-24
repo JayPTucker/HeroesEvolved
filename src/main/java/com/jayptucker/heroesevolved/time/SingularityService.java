@@ -45,7 +45,8 @@ import java.util.UUID;
  * Singularity (Time Manipulation, Wayfinder signature). Space folds to a point.
  *
  * <p>Aim and a black point opens where you look. For five seconds it pulls every enemy within ten blocks
- * into a spiralling orbit, faster the closer they fall; anything at the core is torn at. Hostile arrows
+ * into a spiralling orbit, faster the closer they fall, and time runs slower near it; anything that reaches the core is torn at
+ * and loses its next second to whoever opened it ({@link Seconds}). Hostile arrows
  * and fireballs bend into it and vanish, and loose items drift in. Then it collapses: the fold snaps
  * back as a shockwave that throws everything outward, and whatever it swallowed is set at your feet.
  *
@@ -55,7 +56,7 @@ import java.util.UUID;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class SingularityService {
     public static final int LIFETIME = 100, FORMING = 10, MAX_ACTIVE = 16;
-    public static final double PULL_RADIUS = 10, CORE_RADIUS = 1.6, COLLAPSE_RADIUS = 8;
+    public static final double PULL_RADIUS = 10, CORE_RADIUS = 1.6, COLLAPSE_RADIUS = 8, SLOW_RADIUS = 7;
     /** The accretion disk leans a little, so it reads as a disk from the side and from above. */
     public static final Vec3 DISK_NORMAL = new Vec3(0.28, 1, 0.16).normalize();
 
@@ -66,6 +67,8 @@ public final class SingularityService {
         final long born;
         final int powerLevel;
         int swallowed;
+        /** Whoever has already lost their second to it: one each. */
+        final java.util.Set<UUID> robbed = new java.util.HashSet<>();
         Hole(ServerPlayer owner, Vec3 center, int powerLevel) {
             this.owner = owner; this.level = owner.serverLevel(); this.center = center;
             this.born = level.getGameTime(); this.powerLevel = powerLevel;
@@ -158,8 +161,12 @@ public final class SingularityService {
                         : living.getDeltaMovement().scale(0.82).add(in.scale(inward * scale)).add(swirl.scale(0.07 * scale));
                 move(living, velocity);
                 living.resetFallDistance();
+                // Time runs slower the nearer the middle; whoever gets there has spent a second they won't have back.
+                if (hole.age() % 5 == 0 && distance < SLOW_RADIUS)
+                    living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12, (int) Math.min(4, (1 - distance / SLOW_RADIUS) * 5), true, false));
+                if (distance <= CORE_RADIUS && hole.robbed.add(living.getUUID())) Seconds.take(hole.owner, living, true);
                 if (tear && distance <= CORE_RADIUS) {
-                    living.hurt(hole.owner.damageSources().playerAttack(hole.owner), .6F + hole.powerLevel * .1F);
+                    Seconds.quietly(() -> living.hurt(hole.owner.damageSources().playerAttack(hole.owner), .6F + hole.powerLevel * .1F));
                     living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 2));
                 }
             } else if (entity instanceof Projectile projectile) {
@@ -197,7 +204,7 @@ public final class SingularityService {
             Vec3 out = target.getBoundingBox().getCenter().subtract(center);
             double falloff = 1 - out.length() / COLLAPSE_RADIUS;
             out = out.lengthSqr() < 1.0E-4 ? new Vec3(0, 1, 0) : out.normalize();
-            target.hurt(owner.damageSources().playerAttack(owner), (float) (damage * (0.5 + 0.5 * falloff)));
+            Seconds.quietly(() -> target.hurt(owner.damageSources().playerAttack(owner), (float) (damage * (0.5 + 0.5 * falloff))));
             move(target, out.scale(0.6 + 1.1 * falloff).add(0, 0.45, 0));
         }
         // What it swallowed comes out at your feet.

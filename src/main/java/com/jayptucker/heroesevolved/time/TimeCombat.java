@@ -43,7 +43,7 @@ public final class TimeCombat extends ComboStyle {
 
     @Override
     protected void throwMove(ServerPlayer p, Fighter f, Move move, int level, boolean loaded) {
-        double damage = move == Move.FINISHER ? 2.2 + .5 * level : move == Move.LOW ? 1.4 + .25 * level : 1.2 + .22 * level;
+        double damage = move == Move.FINISHER ? 1.25 + .2 * level : move == Move.LOW ? .9 + .15 * level : .75 + .1 * level;
         LivingEntity marked = loaded ? f.marked() : null;
         LivingEntity foe = marked != null && marked.distanceToSqr(p) < 36 ? marked : StyleHits.aimed(p, REACH, 1);
         if (loaded) damage += SLIPPED.getOrDefault(p.getUUID(), 0F);

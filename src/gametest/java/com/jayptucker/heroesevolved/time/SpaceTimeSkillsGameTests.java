@@ -88,15 +88,15 @@ public final class SpaceTimeSkillsGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "time.skills.stasis")
-    public static void selectiveStasisStoresBlowsAndASnapLandsThemCompounded(GameTestHelper h) {
+    public static void blowsOnAHeldFoeWaitAndGrowAsTheyPileUp(GameTestHelper h) {
         var p = player(h, SpaceTimeSkills.COMPOUND);
         var target = mob(h, EntityType.PILLAGER, p.position().add(0, 0, 3));
         try {
             float before = target.getHealth();
-            h.assertTrue(SpaceTimeService.suspend(p, target, 100), "Selective Stasis holds its target");
+            h.assertTrue(SpaceTimeService.suspend(p, target, 100), "An open hand holds its target");
             hit(p, target, 4); hit(p, target, 4);
-            h.assertTrue(target.getHealth() == before, "Blows on a creature in stasis wait");
-            h.assertTrue(SpaceTimeService.releaseStasis(p), "A second press lets it go");
+            h.assertTrue(target.getHealth() == before, "Blows on a creature in stopped time wait");
+            h.assertTrue(SpaceTimeService.releaseTarget(p, target), "Closing it lets them go");
             // Two stored blows of 4, grown by Compound Interest (+10% each).
             h.assertTrue(near(before - target.getHealth(), 8 * 1.2F), "Stored blows land together, compounded: " + (before - target.getHealth()));
             h.assertTrue(!TimeStopService.isStopped(target), "Released creatures move again");
@@ -133,8 +133,9 @@ public final class SpaceTimeSkillsGameTests {
         var target = mob(h, EntityType.PILLAGER, p.position().add(0, 0, 5));
         target.setYRot(180); target.setYHeadRot(180); target.yBodyRot = 180;
         try {
-            Vec3 spot = SpaceTimeSkills.behind(p, 10);
+            Vec3 spot = SpaceTimeSkills.behindSpot(p, SpaceTimeSkills.behindAimed(p, 10));
             h.assertTrue(spot != null && spot.z > target.getZ() + 1, "Fold Space lands behind the creature it is aimed at: " + spot);
+            SpaceTimeSkills.cameOutBehind(p, target);
             float before = target.getHealth();
             hit(p, target, 4);
             h.assertTrue(near(before - target.getHealth(), 6), "The next hit lands 50% harder: " + (before - target.getHealth()));
@@ -147,7 +148,7 @@ public final class SpaceTimeSkillsGameTests {
 
     @GameTest(template = "rewind_empty", batch = "time.skills.snap")
     public static void snapShutDragsEnemiesIntoTheHoleYouLeft(GameTestHelper h) {
-        var p = player(h, SpaceTimeSkills.SNAP_SHUT);
+        var p = player(h, TimeNodes.id("snap_shut"));
         Vec3 from = p.position();
         var near = mob(h, EntityType.PILLAGER, from.add(2, 0, 0));
         var far = mob(h, EntityType.PILLAGER, from.add(-5, 0, 3));
@@ -159,32 +160,6 @@ public final class SpaceTimeSkillsGameTests {
             h.assertTrue(far.getHealth() == far.getMaxHealth(), "Enemies out of reach are untouched");
             h.succeed();
         } finally { done(p, near, far); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "time.skills.edge", timeoutTicks = 60)
-    public static void momentsEdgeCutsEachEnemyAndTheyFeelEveryCutAtOnce(GameTestHelper h) {
-        var p = player(h);
-        var first = mob(h, EntityType.PILLAGER, p.position().add(1, 0, 3));
-        var second = mob(h, EntityType.PILLAGER, p.position().add(-1, 0, 6));
-        float full = first.getHealth();
-        try {
-            h.assertTrue(SpaceTimeSkills.canEdge(p) && SpaceTimeSkills.edge(p, 5), "Moment's Edge starts with enemies in reach");
-            h.assertTrue(TimeStopService.isStopped(first) && TimeStopService.isStopped(second), "Time stops for everyone it will cut");
-        } catch (RuntimeException e) { done(p, first, second); throw e; }
-        h.runAfterDelay(3, () -> {
-            try {
-                h.assertTrue(first.getHealth() == full, "Cuts wait while time is stopped");
-            } catch (RuntimeException e) { done(p, first, second); throw e; }
-        });
-        h.runAfterDelay(14, () -> {
-            try {
-                h.assertTrue(!SpaceTimeSkills.cutting(p), "The edge has finished");
-                h.assertTrue(near(full - first.getHealth(), 7) && near(full - second.getHealth(), 7),
-                        "Each enemy feels its cut (2 + tier) when time resumes: " + (full - first.getHealth()) + ", " + (full - second.getHealth()) + ";" + " first: age " + first.tickCount + " ticking " + h.getLevel().isPositionEntityTicking(first.blockPosition()) + " stopped " + TimeStopService.isStopped(first) + " " + com.jayptucker.heroesevolved.time.TimeFlow.status(h.getLevel().getServer()));
-                h.assertTrue(p.position().distanceTo(second.position()) < 2.5, "You land by the last one");
-                h.succeed();
-            } finally { done(p, first, second); }
-        });
     }
 
     @GameTest(template = "rewind_empty", batch = "time.skills.forward")
@@ -233,7 +208,7 @@ public final class SpaceTimeSkillsGameTests {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, false,
                 net.neoforged.neoforge.event.level.BlockEvent.BreakEvent.class, count);
         try {
-            SpaceTimeSkills.fastForward(p, 1);
+            SpaceTimeSkills.fastForward(p);
             long grown = crops.stream().filter(c -> h.getLevel().getBlockState(c).getValue(net.minecraft.world.level.block.CropBlock.AGE) > 0).count();
             h.assertTrue(grown > 0, "Fast Forward with nothing aimed grows the crops round you");
             h.assertTrue(breaks[0] == 0, "without a break event for any block it ticked: " + breaks[0]);

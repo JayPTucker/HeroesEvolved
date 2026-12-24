@@ -47,16 +47,17 @@ public final class NewPowerSweepGameTests {
             NewPowers.SHADE, List.of("shade_underhand", "shade_go_under", "shade_stay_put", "shade_lights_out", "shade_hand_shadows"),
             NewPowers.OVERGROWTH, List.of("overgrowth_burr", "overgrowth_tendril", "overgrowth_spring", "overgrowth_hedge", "overgrowth_tree"),
             NewPowers.ENTROPY, List.of("entropy_handprint", "entropy_bare_hand", "entropy_give_way", "entropy_hand_it_on", "entropy_old_ground"));
-    /** The old world's two that were made again on the same kit ({@link Remade}): the same sweeps, a smaller tree. */
+    /** The old world's that were made again on the same kit ({@link Remade}): the same sweeps, a smaller tree. */
     private static final Map<ResourceLocation, List<String>> REMADE = Map.of(
-            ModAbilities.ELECTROKINESIS_ID, List.of("electro_chain_lightning", "electro_ball_lightning", "electro_storm_surge", "electro_ride_the_lightning", "electro_thunderstrike"));
+            ModAbilities.ELECTROKINESIS_ID, List.of("electro_chain_lightning", "electro_ball_lightning", "electro_storm_surge", "electro_ride_the_lightning", "electro_thunderstrike"),
+            ModAbilities.TIME_MANIPULATION_ID, List.of("time_blink", "time_slow", "time_trade_places", "time_rewind", "time_second_self"));
     /** How many skills each tree has. */
     private static final Map<ResourceLocation, Integer> SKILLS = Map.of(NewPowers.AURORA, 37, NewPowers.SUNBORN, 37, NewPowers.WORLDWALKING, 33, NewPowers.REDSHIFT, 34,
             NewPowers.HEAVYWEIGHT, 34,
             NewPowers.SHADE, 32,
             NewPowers.OVERGROWTH, 36,
             NewPowers.ENTROPY, 32,
-            ModAbilities.ELECTROKINESIS_ID, 27);
+            ModAbilities.ELECTROKINESIS_ID, 27, ModAbilities.TIME_MANIPULATION_ID, 26);
 
     private static Map<ResourceLocation, List<String>> all() { Map<ResourceLocation, List<String>> all = new java.util.LinkedHashMap<>(MOVES); all.putAll(REMADE); return all; }
 
@@ -97,6 +98,8 @@ public final class NewPowerSweepGameTests {
         // Hooked fingers want something old, and so does what is taken back; a hand on a wall wants the wall.
         if (power.equals(NewPowers.ENTROPY)) hero.check(() -> com.jayptucker.heroesevolved.entropy.EntropyFixtures.stage(hero, foe, move, how));
         // A palm on the floor closes a line: there has to be one.
+        // A Rewrite wants a past to take back, and a trade with a thing wants the thing.
+        if (power.equals(ModAbilities.TIME_MANIPULATION_ID)) hero.check(() -> com.jayptucker.heroesevolved.time.TimeFixtures.stage(hero, move, how));
         if (move.equals("electro_storm_surge")) hero.check(() -> com.jayptucker.heroesevolved.electro.Circuit.link(hero.p, foe, 1, false));
         Runnable cast = () -> {
             if (seam) hero.look(hung);
@@ -169,7 +172,8 @@ public final class NewPowerSweepGameTests {
         var foe = hero.foe(0, 4, false);
         foe.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         NewHero friend = node.equals("sunborn_share_the_sun") || node.equals("worldwalking_take_a_hand")
-                || node.equals("heavyweight_up_you_get") || node.equals("redshift_there_and_back") || node.equals("shade_under_my_shadow") ? new NewHero(h, power, 5, true) : null;
+                || node.equals("heavyweight_up_you_get") || node.equals("redshift_there_and_back") || node.equals("shade_under_my_shadow")
+                || node.equals("time_manipulation_hold_that_thought") ? new NewHero(h, power, 5, true) : null;
         hero.check(() -> {
             switch (node) {
                 case "aurora_hang" -> Captives.hold(hero.p, foe, Captives.How.ROOTED, 60);
@@ -177,7 +181,7 @@ public final class NewPowerSweepGameTests {
                 case "worldwalking_take_a_hand" -> { friend.p.setPos(hero.p.position().add(-2, 0, 2)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "redshift_there_and_back" -> { friend.p.setPos(hero.p.position().add(-3, 0, 6)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "redshift_take_the_speed" -> hero.look(hero.arrow(foe, new Vec3(0, 1.4, 2.2), new Vec3(0, 0, -.2)).position());
-                case "shade_under_my_shadow" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
+                case "shade_under_my_shadow", "time_manipulation_hold_that_thought" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "sunborn_share_the_sun" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "sunborn_sun_walk", "aurora_solar_wind" -> h.assertTrue(Soaring.toggle(hero.p), "Fixture: it takes off");
                 case "heavyweight_up_you_get" -> { friend.p.setPos(hero.p.position().add(-2, 0, 2)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
@@ -257,7 +261,7 @@ public final class NewPowerSweepGameTests {
         h.succeed();
     }
 
-    /** The old world's two: three branches, the top at 20, a pair of evolutions each side of it, and an end to every branch. */
+    /** The old world's remade trees: three branches, the top at 20, a pair of evolutions each side of it, and an end to every branch. */
     @GameTest(template = "rewind_empty", batch = "newpower.tree")
     public static void aRemadeTreeKeepsTheOldWorldsMeasure(GameTestHelper h) {
         for (ResourceLocation power : REMADE.keySet()) {
