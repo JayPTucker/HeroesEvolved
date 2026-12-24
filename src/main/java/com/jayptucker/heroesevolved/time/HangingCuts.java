@@ -46,7 +46,9 @@ public final class HangingCuts {
     public static final double AFTER = .25;
     /** How far a cut reaches past the blade drawn, from the shoulder: a sword's own blow lands well past its point. */
     private static final double REACH = 1.35;
-    private static final int SAMPLES = 10, STILL = 12;
+    private static final int SAMPLES = 14, FINE = 48, STILL = 12;
+    /** How far in front of the shoulder the edge is before it is cutting anything. */
+    private static final double FRONT = .15;
     public static final int LANDS = (int) Math.ceil(KatanaMotion.HOME);
     /** Up the blade from the fist, in model pixels: where a cut's line starts, and its point. */
     private static final float INNER = 9, TIP = 20;
@@ -201,8 +203,10 @@ public final class HangingCuts {
         double turn = Math.toRadians(yaw), down = Math.toRadians(pitch);
         Vec3 ahead = new Vec3(-Math.sin(turn), 0, Math.cos(turn)), right = new Vec3(-Math.cos(turn), 0, -Math.sin(turn));
         Vec3 shoulder = feet.add(right.scale(main * KatanaMotion.SHOULDER_X * BodyRig.PIXEL)).add(0, 22 * BodyRig.PIXEL, 0);
-        for (int i = 0; i < SAMPLES; i++) {
-            float age = from + (to - from) * i / (SAMPLES - 1);
+        // The arm brings it round from behind the head: only what goes past in front of them is the cut.
+        List<Vec3> near = new ArrayList<>(), far = new ArrayList<>();
+        for (int i = 0; i < FINE; i++) {
+            float age = from + (to - from) * i / (FINE - 1);
             BodyPose body = KatanaMotion.body(pose, age);
             KatanaMotion.Frame frame = KatanaMotion.frame(pose, age, main, free);
             Quaternionf torso = BodyRig.torso(body, main);
@@ -214,8 +218,14 @@ public final class HangingCuts {
             for (float up : new float[] {INNER, TIP}) {
                 Vector3f m = new Vector3f(hand).fma(up, blade);
                 Vec3 world = feet.add(right.scale(-m.x * BodyRig.PIXEL)).add(ahead.scale(-m.z * BodyRig.PIXEL)).add(0, (24 - m.y) * BodyRig.PIXEL, 0);
-                (up == TIP ? tip : inner).add(shoulder.add(world.subtract(shoulder).scale(REACH)));
+                (up == TIP ? far : near).add(shoulder.add(world.subtract(shoulder).scale(REACH)));
             }
+        }
+        int first = 0;
+        while (first < FINE - SAMPLES && far.get(first).subtract(shoulder).dot(ahead) < FRONT) first++;
+        for (int i = 0; i < SAMPLES; i++) {
+            int at = Math.round(first + (FINE - 1 - first) * i / (float) (SAMPLES - 1));
+            inner.add(near.get(at)); tip.add(far.get(at));
         }
     }
 

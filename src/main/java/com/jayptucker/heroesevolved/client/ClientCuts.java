@@ -27,9 +27,27 @@ public final class ClientCuts {
         /** When it was left, and when it landed or went (or -1), in game time. */
         public final long made;
         public long landed = -1, gone = -1;
-        private Cut(int owner, HangingCutsPayload.Line line, long made) { this.owner = owner; id = line.id(); kind = line.kind(); inner = line.inner(); tip = line.tip(); this.made = made; }
+        private Cut(int owner, HangingCutsPayload.Line line, long made) { this.owner = owner; id = line.id(); kind = line.kind(); inner = curved(line.inner()); tip = curved(line.tip()); this.made = made; }
     }
     private static final Map<Integer, Cut> CUTS = new LinkedHashMap<>();
+    /** Points between each two the server sent, on the curve through them all: an edge has no corners. */
+    private static final int BETWEEN = 3;
+
+    private static List<Vec3> curved(List<Vec3> at) {
+        int n = at.size();
+        if (n < 4 || n > 40) return at;
+        List<Vec3> out = new java.util.ArrayList<>(n * BETWEEN);
+        for (int i = 0; i < n - 1; i++) {
+            Vec3 a = at.get(Math.max(0, i - 1)), b = at.get(i), c = at.get(i + 1), d = at.get(Math.min(n - 1, i + 2));
+            for (int j = 0; j < BETWEEN; j++) {
+                double t = j / (double) BETWEEN, t2 = t * t, t3 = t2 * t;
+                out.add(b.scale(2).add(c.subtract(a).scale(t)).add(a.scale(2).subtract(b.scale(5)).add(c.scale(4)).subtract(d).scale(t2))
+                        .add(b.scale(3).subtract(a).subtract(c.scale(3)).add(d).scale(t3)).scale(.5));
+            }
+        }
+        out.add(at.getLast());
+        return List.copyOf(out);
+    }
 
     private ClientCuts() {}
 

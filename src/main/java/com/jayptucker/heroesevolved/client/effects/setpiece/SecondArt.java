@@ -308,47 +308,57 @@ final class SecondArt {
      */
     private static void hang(Canvas c, ClientCuts.Cut cut) {
         int n = Math.min(cut.inner.size(), cut.tip.size());
-        if (c.solid() || n < 2 || cut.tip.get(n / 2).distanceToSqr(c.camera()) > 96 * 96) return;
+        if (n < 2 || cut.tip.get(n / 2).distanceToSqr(c.camera()) > 96 * 96) return;
         float now = (float) (c.level.getGameTime() - cut.made) + c.partial;
         float land = cut.landed < 0 ? -1 : (float) (c.level.getGameTime() - cut.landed) + c.partial, gone = cut.gone < 0 ? -1 : (float) (c.level.getGameTime() - cut.gone) + c.partial;
         float drawn = out((now + 1) / 3), a = land >= 0 ? 1 - smooth(1, ClientCuts.LANDING, land) : gone >= 0 ? 1 - unit(gone / ClientCuts.GOING) : 1;
-        float wide = land >= 0 ? 1 + 2.4F * (1 - unit(land / 5)) : now < 4 ? 1 + 1.2F * (1 - now / 4) : 1, close = .35F + .65F * clear(c, cut.tip.get(n / 2), .6F, 2.4F);
-        a *= close;
+        // When it happens it opens, once, and is over; till then it is as thin as the edge that made it.
+        float open = land < 0 ? 0 : 1 - unit(land / 6), fresh = land < 0 && now < 5 ? 1 - now / 5 : 0, close = .35F + .65F * clear(c, cut.tip.get(n / 2), .6F, 2.4F);
         int upto = Math.max(2, Math.round(n * drawn));
-        Vec3[] tip = new Vec3[upto];
-        float[] body = new float[upto], thin = new float[upto], fall = new float[upto];
         // A second that ran out: it comes apart from the ends, going violet.
         float shut = gone >= 0 ? .5F * unit(gone / ClientCuts.GOING) : 0;
+        Vec3[] tip = new Vec3[upto], back = new Vec3[upto];
+        float[] bell = new float[upto], fall = new float[upto];
+        double grow = 1 + .1 * open;
         for (int i = 0; i < upto; i++) {
-            float u = i / (n - 1F), bell = sin(PI * clamp(u * .94F + .03F, 0, 1)), kept = u < shut || u > 1 - shut ? 0 : 1;
-            tip[i] = cut.tip.get(i);
-            body[i] = (.025F + .06F * bell) * wide; thin[i] = (.008F + .02F * bell) * wide; fall[i] = a * kept * (.55F + .45F * bell);
+            float u = i / (n - 1F);
+            bell[i] = cut.kind == ROUND ? 1 : (float) Math.pow(sin(PI * clamp(u * .96F + .02F, 0, 1)), .7);
+            fall[i] = a * close * (u < shut || u > 1 - shut ? 0 : 1);
+            Vec3 in = cut.inner.get(i);
+            tip[i] = in.add(cut.tip.get(i).subtract(in).scale(grow));
+            // The steel itself: a sliver as wide as a hand is thick, tapering to nothing at both ends.
+            back[i] = tip[i].add(in.subtract(tip[i]).normalize().scale((.085 + .1 * open) * bell[i]));
         }
-        float[] sheen = gone >= 0 ? VIOLET : STEEL;
-        for (int i = 1; i < upto; i++) {
-            Vec3 p = cut.inner.get(i - 1), q = cut.inner.get(i);
-            float e0 = fall[i - 1] * (c.soft() ? .34F : .2F) * Math.min(1.7F, wide), e1 = fall[i] * (c.soft() ? .34F : .2F) * Math.min(1.7F, wide);
-            quad(c, p, tip[i - 1], tip[i], q, c.soft() ? DUSK : land >= 0 ? EDGE : sheen, 0, e0, e1, 0);
-        }
-        if (c.soft()) {
-            float[] dark = new float[upto], under = new float[upto];
-            for (int i = 0; i < upto; i++) { dark[i] = body[i] * 1.7F; under[i] = unit(fall[i] * .6F * day(c)); }
-            c.ribbon(tip, dark, DUSK, under);
-            c.ribbon(tip, body, STEEL, scale(fall, .8F));
+        if (c.solid()) {
+            if (land > 2 || gone > 3) return;
+            for (int i = 1; i < upto; i++) {
+                if (fall[i] <= 0 || fall[i - 1] <= 0) continue;
+                Vec3 flat = norm(tip[i].subtract(tip[i - 1]).cross(back[i].subtract(tip[i])), UP), see = norm(c.camera().subtract(tip[i]), UP);
+                // Polished: it holds the light where it faces you, and goes dark where it turns away.
+                float shine = (float) Math.pow(Math.abs(flat.dot(see)), 1.6), run = .5F + .5F * sin(i * .55F + cut.id * 1.7F);
+                float[] steel = mix(mix(STEEL, DUSK, .42F), EDGE, unit(.2F + .55F * shine + .2F * run));
+                quad(c, back[i - 1], tip[i - 1], tip[i], back[i], steel, 1, 1, 1, 1);
+            }
             return;
         }
-        c.ribbon(tip, scale(body, 1.8F), land >= 0 ? ICE : DEEP, scale(fall, .5F));
-        c.ribbon(tip, body, sheen, scale(fall, .8F));
-        c.ribbon(tip, thin, EDGE, fall);
+        // Behind it, the way the blade came: a sheen that is gone before it reaches the hand.
+        float sheet = c.soft() ? .26F + .3F * open + .2F * fresh : .07F + .3F * open + .25F * fresh;
+        float[] sheen = c.soft() ? DUSK : gone >= 0 ? VIOLET : open > 0 ? EDGE : STEEL;
+        for (int i = 1; i < upto; i++) quad(c, cut.inner.get(i - 1), back[i - 1], back[i], cut.inner.get(i), sheen, 0, fall[i - 1] * bell[i - 1] * sheet, fall[i] * bell[i] * sheet, 0);
+        float[] wide = new float[upto], thin = new float[upto];
+        for (int i = 0; i < upto; i++) { wide[i] = (.05F + .22F * open + .06F * fresh) * bell[i] + .004F; thin[i] = (.011F + .05F * open + .012F * fresh) * bell[i] + .002F; }
+        if (c.soft()) { c.ribbon(tip, wide, DUSK, scale(fall, unit(.3F * day(c)))); return; }
+        c.ribbon(tip, wide, land >= 0 ? ICE : DEEP, scale(fall, .3F + .5F * open));
+        c.ribbon(tip, thin, gone >= 0 ? VIOLET : EDGE, scale(fall, .8F));
         // The glint: each its own time, so a room of them never blinks together.
         float beat = ((float) (c.now() % 6000) + cut.id * 17) % 46 / 11;
         if (land < 0 && gone < 0 && beat < 1) {
             float at = beat * (n - 1);
             int i = Math.min(upto - 2, (int) at);
-            if (i >= 0) c.glow(tip[i].lerp(tip[i + 1], unit(at - i)), .2F, EDGE, a * sin(PI * beat));
+            if (i >= 0) c.glow(tip[i].lerp(tip[i + 1], unit(at - i)), .16F, EDGE, a * close * sin(PI * beat));
         }
-        if (land >= 0 && land < 4) c.glow(tip[upto / 2], .9F * (1 - land / 4), EDGE, .7F * a);
     }
+    private static final int ROUND = com.jayptucker.heroesevolved.time.HangingCuts.Kind.ROUND.ordinal();
     private static float[] scale(float[] of, float k) { float[] out = new float[of.length]; for (int i = 0; i < of.length; i++) out[i] = of[i] * k; return out; }
 
     /** Every cut that was hanging happens to this one: {@code scale} of them, in the same instant, from every way they came. */

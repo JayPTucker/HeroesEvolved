@@ -1088,11 +1088,11 @@ public final class NewPowersPreview {
         s.add(new Scene("d04-with-me", Lens.along(-6, 3, 1, 0, 1, 1)).set(p -> { foe(p, 1.5, 6, false); foe(p, -2, 11, false); }).at(0, p -> TimePreviewLink.hold(p, Press.SPRINT)).walk(2, 40).shoot(3, 8, 16, 26, 40));
         s.add(new Scene("d06-fist", near).set(p -> foe(p, 0, 2, false)).at(0, p -> { TimePreviewLink.evaded(p, (LivingEntity) ACTORS.getFirst()); TimePreviewLink.hold(p, Press.DODGE); }).shoot(2, 5, 10, 24, 48, 54));
         s.add(new Scene("d07-freeze-first", FIRST).hud().with(12).set(p -> { foe(p, 0, 6, false); arrow(p, 1.4, 9); }).at(2, TimePreviewLink::freeze).at(40, TimePreviewLink::go).shoot(4, 8, 14, 38, 42));
-        s.add(new Scene("e01-rewind", long_).set(p -> foe(p, 0, 6, false)).walk(-12, 0).tap(8, rewind).shoot(10, 14, 20, 28, 36, 46, 60));
-        s.add(new Scene("e02-dial", face).set(p -> foe(p, 0, 6, false)).hold(rewind, 40).shoot(8, 14, 24, 38, 44, 52));
-        s.add(new Scene("e02-dial-first", FIRST).hud().set(p -> foe(p, 0, 6, false)).hold(rewind, 40).shoot(10, 24, 38, 46));
+        s.add(new Scene("e01-rewind", long_).set(p -> foe(p, 0, 6, false)).walk(0, 50).tap(70, rewind).shoot(68, 72, 76, 82, 90, 98, 108, 122));
+        s.add(new Scene("e02-dial", face).set(p -> foe(p, 0, 6, false)).at(110, p -> press(p, "dial", rewind)).at(150, p -> release(p, rewind)).shoot(114, 120, 134, 148, 154, 162));
+        s.add(new Scene("e02-dial-first", FIRST).hud().set(p -> foe(p, 0, 6, false)).at(110, p -> press(p, "dial", rewind)).at(150, p -> release(p, rewind)).shoot(116, 134, 148, 156));
         s.add(new Scene("e03-road", Lens.still(-12, 5, 4, 0, 1, 4)).set(p -> foe(p, 0, -2, false)).walk(-12, 34).at(36, p -> pressed("road", TimePreviewLink.rewrite(p, "ROAD"), p)).shoot(34, 38, 42, 46, 50, 54, 60));
-        s.add(new Scene("e04-self", near).walk(-12, 6).at(12, p -> { p.setRemainingFireTicks(60); pressed("self", TimePreviewLink.rewrite(p, "SELF"), p); }).shoot(13, 16, 20, 26, 34));
+        s.add(new Scene("e04-self", Lens.still(-6, 2.6, 3, 0, 1, 3)).walk(80, 104).at(110, p -> { p.setRemainingFireTicks(60); pressed("self", TimePreviewLink.rewrite(p, "SELF"), p); }).shoot(108, 111, 114, 118, 124, 132));
         s.add(new Scene("e05-them", Lens.still(-7, 3, 5, 0, 1, 5)).set(p -> foe(p, 0, 8, false)).each(-12, 8, p -> ACTORS.getFirst().setPos(ACTORS.getFirst().position().add(0, 0, -.28))).at(12, p -> { look(p, 0, 1.2, 2.4); TimePreviewLink.evaded(p, (LivingEntity) ACTORS.getFirst()); pressed("them", TimePreviewLink.rewrite(p, "THEM"), p); }).shoot(12, 14, 18, 24, 32));
         s.add(new Scene("f01-trade", long_).set(p -> { foe(p, 1, 8, false); look(p, 1, 1.2, 8); }).tap(trade).shoot(1, 3, 5, 8, 12, 18));
         s.add(new Scene("f02-trade-two", long_).set(p -> { foe(p, 2, 8, false); foe(p, -2, 6, true); look(p, 2, 1.2, 8); }).at(0, p -> press(p, "two", trade)).at(14, p -> look(p, -2, 1.2, 6)).at(24, p -> release(p, trade)).shoot(4, 10, 18, 26, 29, 34));
