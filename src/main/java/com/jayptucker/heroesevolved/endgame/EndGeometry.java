@@ -98,9 +98,10 @@ public final class EndGeometry {
     public static double stripDistance(Vec3 a,Vec3 b,Vec3 p){return segmentDistance(a.multiply(1,0,1),b.multiply(1,0,1),p.multiply(1,0,1));}
     public static final List<Vec3> ALTAR_OFFSETS=List.of(new Vec3(30,0,0),new Vec3(0,0,30),new Vec3(-30,0,0),new Vec3(0,0,-30));
     public static Vec3 center(double floor){return new Vec3(.5,floor,.5);}
+    /** The top of the ground at a column. (A client is only ever sent {@code MOTION_BLOCKING}: the one without leaves reads as empty there.) */
     public static double waveHeight(net.minecraft.world.level.Level level,double x,double z,double fallback){
         var at=new net.minecraft.core.BlockPos((int)Math.floor(x),64,(int)Math.floor(z));if(!level.hasChunkAt(at))return fallback;
-        int height=level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,at.getX(),at.getZ());
+        int height=level.getHeight(level.isClientSide?net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING:net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,at.getX(),at.getZ());
         return height<40||height>100?fallback:height+.1;
     }
     public static double segmentDistance(Vec3 a,Vec3 b,Vec3 p){

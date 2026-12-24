@@ -148,7 +148,9 @@ final class InheritanceCrowd {
                 SetPiecePayload.sendSeeded(f.level, Piece.INHERIT_HUNGER, t.getEyePosition(), f.body.position().add(0, 1.4, 0), 1, f.sylar, 0, t.getId() << 6 | MimicColors.index(power) + 1 & 63);
                 f.sound(t.position(), SoundEvents.SOUL_ESCAPE.value(), 2, 0.6F);
                 f.sound(f.body.position(), SoundEvents.WARDEN_HEARTBEAT, 1.8F, 0.8F);
-                if (f.tell("warn.hunger")) for (ServerPlayer p : f.party()) SylarVoice.warn(p, "endgame.heroesevolved.sylar.warn." + (p == t ? "hunger_you" : "hunger"));
+                // Whoever it is gets told every time; the others what to do about it, once.
+                SylarVoice.warn(t, "endgame.heroesevolved.sylar.warn.hunger_you");
+                if (f.tell("warn.hunger")) for (ServerPlayer p : f.party()) if (p != t) SylarVoice.warn(p, "endgame.heroesevolved.sylar.warn.hunger");
                 return true;
             },
             f -> { f.still(); f.turn(f.focus, 14); },

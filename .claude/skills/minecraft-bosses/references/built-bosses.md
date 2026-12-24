@@ -568,6 +568,9 @@ up, and the wave and the rise are the same. What it taught:
 - **Lift somebody, and every shot made for him kneeling is wrong.** Over his shoulder he became a wall in front of whoever was
   talking, his own head cut off by the bars. Go through every shot of the talk again when a body's height changes, and give
   the number (`held`) to the shot, not a second set of shots.
+- **The client never gets `MOTION_BLOCKING_NO_LEAVES`:** it reads as empty there, so `EndGeometry.waveHeight` quietly gave back
+  the height it was asked with, and slabs, dust and chains sank into every step of the island. It asks for `MOTION_BLOCKING`
+  on a client now. In art use `EndBattleArt.ground`, which also stays at the foot of a pillar instead of jumping to its top.
 - **A client shows a pose about two ticks after the server sends it.** Where an effect leaves a hand, send the pose that much
   early (`SEIZE - WINDUP - 2`), or the light comes out of a hand still hanging at his side.
 
