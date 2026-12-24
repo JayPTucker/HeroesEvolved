@@ -41,6 +41,8 @@
     "OldLandCollisionMixin",
     "OldLandStepMixin",
     "PlantCollisionMixin",
+    "PaperCollisionMixin",
+    "EnchantmentMenuAccessor",
     "PlantClimbMixin",
     "SpeedWaterAttackMixin",
     "SpeedStairsMixin",

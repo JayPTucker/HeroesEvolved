@@ -32,7 +32,8 @@ import java.util.UUID;
  * <p>Superspeed borrows it twice: a Speed Mirage's running copies ({@link #setupSpeed}), and Between Heartbeats'
  * illusions ({@link #setupIllusion}), which the Ultimate's run drives every tick and which take a few blows before they
  * break. Space-Time borrows it for The Other You ({@link #setupSelf}, {@code time/SecondSelf}): a whole second body with
- * its own health, driven by its jobs, that can be killed.</p>
+ * its own health, driven by its jobs, that can be killed. Duplication's other bodies are second selves too
+ * ({@link #setupCopy}, {@code duplication/One}).</p>
  */
 public final class ShapeDecoy extends PathfinderMob implements IEntityWithComplexSpawn, OwnableEntity {
     public static final int LIFE = 120;
@@ -59,7 +60,10 @@ public final class ShapeDecoy extends PathfinderMob implements IEntityWithComple
     private boolean self;
     private @Nullable java.util.function.BiPredicate<DamageSource, Float> selfHit;
     public boolean speedster() { return speedster; }
+    /** One of a Duplication's bodies ({@code duplication/One}): a second self that nobody can tell from its maker. */
+    private boolean copy;
     public boolean secondSelf() { return self; }
+    public boolean copy() { return copy; }
     public boolean driven() { return driven; }
     public int ownerId() { return ownerId; }
     /** The same targetable double, running as a speed mirage instead of standing as a shed shell. */
@@ -94,6 +98,18 @@ public final class ShapeDecoy extends PathfinderMob implements IEntityWithComple
         var health = getAttribute(Attributes.MAX_HEALTH);
         if (health != null) health.setBaseValue(player.getMaxHealth());
         setHealth(player.getHealth());
+    }
+
+    /**
+     * One of a Duplication's bodies: a second self, except that its health is its service's to keep ({@code stand} is only
+     * so that vanilla never thinks it dead). Clients pose it like the player its maker is, and never name it.
+     */
+    public void setupCopy(Player player, java.util.function.BiPredicate<DamageSource, Float> hit, float stand) {
+        setupSelf(player, hit);
+        copy = true;
+        var health = getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) health.setBaseValue(stand);
+        setHealth(stand);
     }
 
     /** A hurt as an ordinary body takes it (armour, the flash, death), for {@link #setupSelf}'s hook to pass on. */
@@ -255,6 +271,7 @@ public final class ShapeDecoy extends PathfinderMob implements IEntityWithComple
         buffer.writeBoolean(speedster);
         buffer.writeBoolean(driven);
         buffer.writeBoolean(self);
+        buffer.writeBoolean(copy);
         buffer.writeVarInt(ownerId + 1);
     }
 
@@ -264,6 +281,7 @@ public final class ShapeDecoy extends PathfinderMob implements IEntityWithComple
         speedster = buffer.readBoolean();
         driven = buffer.readBoolean();
         self = buffer.readBoolean();
+        copy = buffer.readBoolean();
         ownerId = buffer.readVarInt() - 1;
         refreshDimensions();
     }
