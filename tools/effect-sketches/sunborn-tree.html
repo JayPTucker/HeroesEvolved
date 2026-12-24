@@ -70,6 +70,7 @@ li{margin:4px 0;font-size:15px}
 <p style="color:var(--dim);font-size:13px;margin-top:18px">The rings are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as Aurora's tree: one capstone until Level 20, two until 30, three at 30.</p>
 </aside>
 </main>
+<script src="tree-words.js"></script>
 <script>
 (() => {
   const TAU = Math.PI * 2;
@@ -321,50 +322,13 @@ li{margin:4px 0;font-size:15px}
     else { const a = soon ? 0.55 : 0.32; g.addColorStop(0, `rgba(150,136,118,${a})`); g.addColorStop(1, `rgba(96,86,74,${a})`); }
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, TAU); ctx.fill();
   }
+  const words = TreeWords(ctx, NODES, BRS);
   function labels() {
-    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const F = `${R < 260 ? 10.5 : 11.5}px Outfit, system-ui, sans-serif`;
-    ctx.font = F;
-    for (const n of NODES) {
-      const L = learned.has(n), w = why(n);
-      ctx.fillStyle = L ? '#fff6e2' : !w ? '#ffd98a' : lv < n.lv ? 'rgba(191,174,152,0.75)' : 'rgba(191,174,152,0.45)';
-      const sz = { Signature: 15, Capstone: 12 }[n.kind] || 10, side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5;
-      const edge = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
-      if (edge && !side) {
-        // two or three side by side on a north or south branch: the outer ones are labelled outward, beside them
-        const left = n.x < cx;
-        ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle';
-        ctx.fillText(n.name, n.x + (left ? -1 : 1) * (sz + 5), n.y);
-        ctx.textAlign = 'center';
-      } else {
-        // a stack on an east or west branch is labelled outward (top one above, bottom one below); singles alternate
-        // (and odd rings sit one line further out, so neighbouring rings never print on top of each other)
-        const above = edge ? n.y < cy : side ? n.k % 2 === 0 : n.b === 'corona', dy = edge && side ? (n.k % 2) * 13 : 0;
-        ctx.textBaseline = above ? 'bottom' : 'top';
-        ctx.fillText(n.name, n.x, above ? n.y - sz - 5 - dy : n.y + sz + 5 + dy);
-      }
-      ctx.textBaseline = 'top';
-      const twin = twinOf(n);
-      if (twin && twin.a > n.a) {
-        ctx.fillStyle = 'rgba(191,174,152,0.75)'; ctx.font = `italic ${R < 260 ? 10 : 11}px Outfit, system-ui, sans-serif`;
-        ctx.fillText('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2 - 6);
-        ctx.font = F;
-      }
-    }
-    for (const b of BRS) {
-      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length;
-      const side = Math.abs(Math.cos(b.ang)) > 0.5;
-      const xx = side ? cx + Math.cos(b.ang) * (ringR(5) - 4) : cx + R * 0.42, y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(5);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '600 16px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? 'rgba(235,160,140,0.85)' : '#fff6e2';
-      ctx.fillText(b.name, xx, y - 9);
-      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(191,174,152,0.9)';
-      ctx.fillText(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 10);
-      ctx.font = '10.5px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(191,174,152,0.55)';
-      b.tiers.forEach((l, k) => { const a = b.ang - 0.74; ctx.fillText(`${l}`, cx + Math.cos(a) * ringR(k), cy + Math.sin(a) * ringR(k)); });
-    }
-    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    words.draw({ W, H, cx, cy, R, lv, font: R < 260 ? 10.5 : 11.5, edge: 'rgba(12,8,3,0.85)', arm: R * 0.02, heart: R * 0.16,
+      size: n => ({ Signature: 16, Capstone: 14 }[n.kind] || 11),
+      colour: n => (learned.has(n) ? '#fff6e2' : !why(n) ? '#ffd98a' : lv < n.lv ? 'rgba(191,174,152,0.8)' : 'rgba(191,174,152,0.6)'),
+      title: b => (lv < b.opens ? 'rgba(235,160,140,0.85)' : '#fff6e2'), dim: 'rgba(191,174,152,0.9)', steps: 'rgba(191,174,152,0.55)',
+      ring: (b, i) => ringR(i), learned: n => learned.has(n), only: R < 200 ? [hover, picked] : null });
   }
   /** The sun in the middle: it grows with Level (more corona rays, a halo at 20, an aureole at 30), its rays leaning toward the lens. */
   function sun(t) {

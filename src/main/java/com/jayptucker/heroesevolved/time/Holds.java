@@ -70,7 +70,7 @@ public final class Holds {
     private static void fist(ServerPlayer p, LivingEntity by) {
         TimeMoves.pose(p, ArmPose.TIME_SLIPPED, 16);
         int ticks = OwnClock.hold(by, by instanceof ServerPlayer || Signatures.boss(by) ? FIST_SHORT : FIST);
-        if (ticks <= 0) { TimeMoves.show(p, Piece.SECOND_SPENT, by.getBoundingBox().getCenter(), p.getEyePosition(), 1, by); return; }
+        if (ticks <= 0) { OwnClock.slips(by); return; }
         SpaceTimeSkills.holdFor(p, by, ticks);
         TimeMoves.sound(p, by.getEyePosition(), ModSounds.TIME_SLOW_STOP.get(), .7F, 1.5F);
     }
@@ -111,12 +111,9 @@ public final class Holds {
     public static boolean grip(ServerPlayer p, LivingEntity t) {
         TimeSlowService.stop(p);
         Casts.stop(p, Hang.class);
-        int ticks = OwnClock.hold(t, GRIP_MOST);
-        if (ticks <= 0 || !SpaceTimeService.suspend(p, t, ticks + 5)) {
-            TimeMoves.show(p, Piece.SECOND_SPENT, t.getBoundingBox().getCenter(), p.getEyePosition(), 1, t);
-            return false;
-        }
-        Casts.start(new Grip(p, t, ticks));
+        // It asks how long time may have them (OwnClock), and says so when it won't; the hand closes when that is over.
+        if (!SpaceTimeService.suspend(p, t, GRIP_MOST + 5)) return false;
+        Casts.start(new Grip(p, t, GRIP_MOST));
         return true;
     }
 

@@ -749,6 +749,7 @@ final class InheritanceMoves {
      */
     private static List<ServerPlayer> targets(Inheritance f, List<ServerPlayer> fighters) {
         var scores = new java.util.HashMap<ServerPlayer, Double>();
+        fighters = f.sylar.unbound().prefers(fighters);
         for (ServerPlayer p : fighters)
             scores.put(p, p == f.greedy ? -1000 : p.getHealth() / Math.max(1, p.getMaxHealth()) * 10 + Math.min(30, p.distanceTo(f.body)) + (p == f.focus ? 7 : 0)
                     - Math.min(NEGLECTED_MOST, f.neglected(p) / 20.0 * NEGLECTED) + f.level.random.nextDouble() * 6);

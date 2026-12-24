@@ -15,7 +15,7 @@ Read first: [docs/agents/new-powers.md](../../docs/agents/new-powers.md), sectio
 | `docs/<power>.md` | The design, in the same sections as `docs/redshift.md`, ending in "Open for the user" and "For agents (when building)" |
 | `<power>.js` | 14 to 18 moving scenes, on `kit.js` |
 | `<power>.html` | The page that plays them (copy `redshift.html`, change the words and colours) |
-| `<power>-tree.html` | The skill tree as a compass in the power's own art, working: hover, learn, Level slider |
+| `<power>-tree.html` | The skill tree as a compass in the power's own art, working: hover, learn, Level slider. It writes no names: `tree-words.js` places them all, so none overlap (copy the `words.draw` call in `redshift-tree.html` and say how big your nodes, branches and middle are) |
 | `<power>.plan.json` | What the written plan needs besides its words (see `plan-page.py`) |
 | `<power>-plan.html` | Made by `py -3 tools/effect-sketches/plan-page.py <power>`; never edited by hand |
 
@@ -79,7 +79,7 @@ Read first: [docs/agents/new-powers.md](../../docs/agents/new-powers.md), sectio
 ## One set, one session
 
 Several sets are designed at once in this same folder. **Write only your own files** (the six above). Don't edit
-`kit.js`, `app.js`, `sheet.html`, the template, `plan-page.py`, `names.py`, another power's files or `docs/2.0-plan.md`,
+`kit.js`, `tree-words.js`, `app.js`, `sheet.html`, the template, `plan-page.py`, `names.py`, another power's files or `docs/2.0-plan.md`,
 and don't commit. A helper the kit lacks goes in your own `<power>.js`. If something shared really must change, say so in
 your last message instead. The one shared file you touch is `powers.js`: add your one line, at the end, once all your
 pages are ready.
@@ -91,7 +91,8 @@ pages are ready.
 - `sheet.html?p=<power>&r=scene|options|night|ticks;...` shows up to four scenes at four ticks each. Look at **every**
   scene and every option, by day and by night, and fix what reads wrong. `sheet.html` always loads fresh files; the
   pages don't, so `fetch(file, { cache: 'reload' })` them after an edit.
-- Then the real pages at 1440 wide and at 390: no errors, nothing cut off, no sideways scroll.
+- Then the real pages at 1440 wide, 1100 and 390: no errors, nothing cut off, no sideways scroll. On a tree,
+  `TreeWords.last.clean` in the console is false if any word had to lie over something.
 - `node --check <power>.js`.
 
 ## Scenes with two powers in them

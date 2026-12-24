@@ -272,7 +272,8 @@ public final class AdvancedTechniques {
             if (!field.reaches(entity.level(), entity.position())
                     || entity == p || entity.getRootVehicle() == p
                     || com.jayptucker.heroesevolved.time.TemporalSharing.movesWith(p.getUUID(), entity)
-                    || entity instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwner() == p || !active(field)) continue;
+                    || entity instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwner() == p || !active(field)
+                    || com.jayptucker.heroesevolved.time.OwnClock.loose(entity, field, p.getUUID())) continue;
             interval = Math.max(interval, field.interval);
         }
         return interval;

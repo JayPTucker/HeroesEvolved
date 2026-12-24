@@ -343,7 +343,7 @@ public final class Folds {
             if (Seconds.take(p, t)) {
                 held.add(t);
                 // Kept until the last of them, so they all feel it together.
-                if (!Signatures.boss(t) && !(t instanceof ServerPlayer)) for (LivingEntity h : held) SpaceTimeSkills.holdFor(p, h, ((thousand ? RUN_MOST : RUN) - index + 1) * RUN_STEP + 4);
+                for (LivingEntity h : held) if (!Signatures.boss(h) && !(h instanceof ServerPlayer)) SpaceTimeSkills.holdFor(p, h, ((thousand ? RUN_MOST : RUN) - index + 1) * RUN_STEP + 4);
             }
             Seconds.quietly(() -> StyleHits.hurt(p, t, TimeMoves.damage(p, 2 + tier)));
             Vec3 chest = t.getBoundingBox().getCenter();

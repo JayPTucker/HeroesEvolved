@@ -22,9 +22,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * What this client knows of the first town (town/TownAheadPayload): which way it is, for the gap in the clouds
- * ({@code client/newworld/CloudFall}); how far, for the tracker until they get there; and the lamp on its dome, for
- * {@code client/effects/setpiece/LampArt}.
+ * What this client knows of the first town (town/TownAheadPayload): which way it is and how far, for the
+ * tracker until they get there; and the lamp on its dome, for {@code client/effects/setpiece/LampArt}.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class FirstTownClient {

@@ -121,7 +121,11 @@ it either.
 Stopped time holds the whole fight, not only the picture of it: the Dragon, its windup, the mark filling under you, its
 brood, the breath pools and its cooldowns all wait where they are and hit nobody, and go on from there when time does.
 Slowed time runs all of it at the slowed pace. Blows you land on it in stopped time still arrive together when time runs
-again. The same is true of Sylar's Inheritance. The fall, the change and his death can't be stopped.
+again. The fall, the change and his death can't be stopped.
+
+**Not once he is himself.** Stopped or slowed time has Sylar for a second, then he steps into it and comes for you; an
+Offense Super stops him for two ([What can hold him](sylar.md#what-can-hold-him)). Items from other mods hold neither of
+them: no jar, net or stasis field takes the Dragon, and he steps out of any cage you build him.
 
 ### Phases
 

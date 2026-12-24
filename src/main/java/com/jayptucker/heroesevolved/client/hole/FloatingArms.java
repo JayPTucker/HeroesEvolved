@@ -1,11 +1,9 @@
 package com.jayptucker.heroesevolved.client.hole;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.client.newworld.CloudFall;
 import com.jayptucker.heroesevolved.client.newworld.LandfallClient;
 import com.jayptucker.heroesevolved.endgame.hole.DriftGeometry;
 import com.jayptucker.heroesevolved.endportal.PlungeGeometry;
-import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexSorting;
@@ -39,7 +37,8 @@ public final class FloatingArms {
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        float drift = DriftFilm.t(partial), eyes = LandfallClient.eyes(partial), space = PlungeFilm.space(partial), pulled = PlungeFilm.pulled(partial);
+        float drift = DriftFilm.t(partial), space = PlungeFilm.space(partial), pulled = PlungeFilm.pulled(partial);
+        float[] arms = LandfallClient.arms(partial);
         if (pulled >= PlungeGeometry.HELD - 8) draw(event, dragged(pulled, 1), dragged(pulled, -1), LightTexture.pack(12, 6));
         else if (space >= 0) draw(event, plunging(space, 1), plunging(space, -1), LightTexture.pack(Math.round(11 + 4 * PlungeGeometry.torn(space)), 0));
         else if (drift >= 0) {
@@ -49,12 +48,7 @@ public final class FloatingArms {
             draw(event, adrift(drift, 1), adrift(drift, -1), LightTexture.pack(Math.round(Mth.clamp(12 + 3 * DriftGeometry.smooth(DriftGeometry.TURN, DriftGeometry.TURNED, drift), 0, 15)), 0));
             RenderSystem.setShaderColor(1, 1, 1, 1);
         }
-        // Through the clouds: thrown up ahead at once, and held there by the wind.
-        else if (CloudFall.on()) {
-            float e = NewWorldGeometry.EYES_OPEN + 18 + CloudFall.age(partial);
-            draw(event, falling(e, 1), falling(e, -1), LightTexture.FULL_BRIGHT);
-        }
-        else if (eyes >= 0) draw(event, falling(eyes, 1), falling(eyes, -1), LightTexture.FULL_BRIGHT);
+        else if (arms != null) draw(event, falling(arms[0], arms[1], 1), falling(arms[0], arms[1], -1), LightTexture.FULL_BRIGHT);
     }
 
     /** The light on them: the sun's as they turn to it, every power's in turn as they go by, the sun struck, then the rift's. */
@@ -102,11 +96,9 @@ public final class FloatingArms {
                 12 * Mth.sin(t * .045F + beat * .6F), 14 * Mth.sin(t * .052F + beat * 1.3F) + 16 * guard);
     }
 
-    /** On your back in the wind: both flung up and out in front of you, shaking; spread wide as you roll over. */
-    private static Hand falling(float e, int side) {
+    /** On your back in the wind: both flung up and out in front of you, as far as {@code up}, shaking. */
+    private static Hand falling(float e, float up, int side) {
         float beat = side > 0 ? 0 : 1.7F, shake = .013F * Mth.sin(e * 1.9F + beat) + .008F * Mth.sin(e * 3.1F + beat);
-        float up = Mth.clamp((e - NewWorldGeometry.EYES_OPEN - 18) / 24, 0, 1);
-        up = up * up * (3 - 2 * up);
         return new Hand(.16F + .05F * Mth.sin(e * .11F + beat), -.35F + .62F * up + .05F * Mth.sin(e * .13F + beat) + shake, -.12F * up,
                 8 * Mth.sin(e * .1F + beat) + 60 * shake, 6 * Mth.sin(e * .09F + beat), 10 + 9 * Mth.sin(e * .12F + beat));
     }

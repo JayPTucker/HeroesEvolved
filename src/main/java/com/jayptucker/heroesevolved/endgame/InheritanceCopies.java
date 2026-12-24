@@ -70,6 +70,7 @@ final class InheritanceCopies {
         }
 
         @Override public List<ServerPlayer> fighters() { return f.fighters(); }
+        @Override protected List<ServerPlayer> prefers(List<ServerPlayer> fighters) { return self.unbound().prefers(fighters); }
         @Override public List<LivingEntity> foes(Vec3 at, double radius) { return f.foes(at, radius); }
         @Override protected void swing(Swing swing, int windup) { shown = swing; self.swing(swing, windup); }
         private void pose(Swing swing) { if (shown != swing) swing(swing, 0); }

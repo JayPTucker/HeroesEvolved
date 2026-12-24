@@ -59,6 +59,9 @@ public final class HeldClient {
     /** How white what covers the screen is: 1 the rift's light, 0 black (and before the drift, or without one, black). */
     public static float light() { return lit ? 1 - Math.clamp((waited - LIT) / (float) LIT, 0, 1) : 0; }
 
+    /** How far LOADING is on the screen: once the films are over and the light has gone, while the server gets the new world ready. */
+    public static float word() { return held && told || cover > 0 ? Math.min(1 - light(), waited / 12F) : 0; }
+
     /** What covers the screen now (0xAARRGGBB). */
     private static int color() {
         float light = light();
@@ -84,12 +87,15 @@ public final class HeldClient {
     @SubscribeEvent public static void over(RenderGuiEvent.Post event) {
         if (!held && cover <= 0 || filming()) return;
         event.getGuiGraphics().fill(0, 0, event.getGuiGraphics().guiWidth(), event.getGuiGraphics().guiHeight(), color());
+        com.jayptucker.heroesevolved.client.newworld.LoadingWord.draw(event.getGuiGraphics(), word());
     }
 
     /** And over the screen the game loads the new world behind. */
     @SubscribeEvent public static void loading(net.neoforged.neoforge.client.event.ScreenEvent.Render.Post event) {
-        if (cover > 0 && event.getScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)
+        if (cover > 0 && event.getScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) {
             event.getGuiGraphics().fill(0, 0, event.getScreen().width, event.getScreen().height, color());
+            com.jayptucker.heroesevolved.client.newworld.LoadingWord.draw(event.getGuiGraphics(), word());
+        }
     }
 
     @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event) { if (held && !filming()) event.setCanceled(true); }

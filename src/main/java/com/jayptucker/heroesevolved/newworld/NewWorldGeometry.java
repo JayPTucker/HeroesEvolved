@@ -56,6 +56,12 @@ public final class NewWorldGeometry {
     /** And that is counted from when they first move: until then their game is loading the new world, at most this long. */
     public static final int HANG_MOST = 60 * 20;
     /**
+     * They have slipped a little by then: the throw reaches their game a tick before the hang does, which is a block and a
+     * half. Counted as falling from that (it was, at one block), whoever took more than {@link #FALL_MOST} to load struck
+     * the air they hung in.
+     */
+    public static final double HANG_SLIP = 4;
+    /**
      * How high over the ground each thing you wear catches (boots, leggings, chest, helmet) and then what you carry: all
      * of it seen from outside, and over before the camera goes down to the ground ({@link #STRIKE_SHOT}).
      */

@@ -71,8 +71,8 @@ public final class Landfall {
         int title;
         /** The console's showing of the title alone. */
         boolean alone;
-        /** The console's showing of the clouds alone: over once they are through them. */
-        boolean clouds;
+        /** The console's showing of the loading fall: over once they have blinked, seen clearly and rolled over to the land. */
+        boolean loading;
         /** The crater a showing dug, to be put back. */
         @Nullable com.jayptucker.heroesevolved.meteor.ShownCrater crater;
 
@@ -93,15 +93,15 @@ public final class Landfall {
 
     /** {@code p} has just come out of the sky over {@code landing}: the fall begins. */
     static void begin(ServerPlayer p, ServerLevel world, BlockPos landing, boolean debris) {
-        begin(p, world, landing, debris, false, com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.CLOUDS));
+        begin(p, world, landing, debris, false, com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.LOADING));
     }
 
-    private static void begin(ServerPlayer p, ServerLevel world, BlockPos landing, boolean debris, boolean show, boolean clouds) {
+    private static void begin(ServerPlayer p, ServerLevel world, BlockPos landing, boolean debris, boolean show, boolean loading) {
         Fall fall = fall(p, world, landing, debris, show);
         // MUSIC HOOK (the user's own cue): the fall into the new world.
-        // Through the clouds first, while their own game loads the land; a showing of the fall has it loaded already.
-        fall.clouds = show && clouds;
-        LandfallPayload.send(p, clouds ? LandfallPayload.CLOUDED : LandfallPayload.FALLING, fall.aim);
+        // The loading fall first, while their own game loads the land; a showing of the fall has it loaded already.
+        fall.loading = show && loading;
+        LandfallPayload.send(p, loading ? LandfallPayload.LOADING : LandfallPayload.FALLING, fall.aim);
         world.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 2, .6F);
     }
 
@@ -179,12 +179,12 @@ public final class Landfall {
                 com.jayptucker.heroesevolved.cutscene.Cutscenes.sunny(p);
                 if (alone) { title(p, world, landing); return; }
                 Crossing.drop(p, world, landing, p.gameMode.getGameModeForPlayer());
-                Landfall.begin(p, world, landing, false, true, scene == com.jayptucker.heroesevolved.cutscene.Cutscene.CLOUDS);
+                Landfall.begin(p, world, landing, false, true, scene == com.jayptucker.heroesevolved.cutscene.Cutscene.LOADING);
             }
             @Override public boolean tick(ServerPlayer p, int t) {
                 com.jayptucker.heroesevolved.cutscene.Cutscenes.sunny(p);
                 Fall f = FALLS.get(p.getUUID());
-                return f == null || f.clouds && f.ticks - f.hung > 4;
+                return f == null || f.loading && f.ticks - f.hung > NewWorldGeometry.EYES - LoadingGeometry.EYES_FROM - 6;
             }
             @Override public void end(ServerPlayer p) { Landfall.end(p); }
         };
@@ -238,7 +238,7 @@ public final class Landfall {
             f.ticks++;
             p.fallDistance = 0;
             if (f.struck < 0) {
-                if (f.hung == f.ticks - 1 && f.hung < NewWorldGeometry.HANG_MOST && p.getY() > f.from - 1) f.hung++;
+                if (f.hung == f.ticks - 1 && f.hung < NewWorldGeometry.HANG_MOST && p.getY() > f.from - NewWorldGeometry.HANG_SLIP) f.hung++;
                 // Down: on the ground (the client's word), in water, at the ground the fall was aimed at, or out of time.
                 boolean down = p.onGround() || p.isInWater() || p.isInLava() || p.getY() <= f.aim.y + .6 || f.ticks - f.hung >= NewWorldGeometry.FALL_MOST;
                 if (f.burning != null) f.burning.tick(p.getY() - f.aim.y);

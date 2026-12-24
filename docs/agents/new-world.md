@@ -13,7 +13,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Saved records (who crossed, how, the power and Mastery left, the ender chest's contents, the landing, the pieces of the End still to come down) | `newworld/NewWorldData` |
 | Every number (landing spacing, fall height, shots, lines, pieces of the End) | `newworld/NewWorldGeometry` |
 | Picking a landing: round the first town (`round`), or in a world without one 1 to 2 km from the others | `newworld/LandingSpots` |
-| Falling through the clouds while their game loads the land | `newworld/CloudGeometry` (its clock, and when it may end), `client/newworld/CloudFall`, `shaders/core/heroes_cloudfall.fsh` ([below](#falling-through-the-clouds)) |
+| The loading fall: on their back in the sky, seeing nothing clearly, while their game loads the land | `newworld/LoadingGeometry` (its clock, and when it may end), `client/newworld/LoadingFall`, `client/newworld/LoadingWord` (its picture `tools/generate-loading-word.py`), `LandBehindMixin` ([below](#the-loading-fall)) |
 | The first town, its lab and the rooms under it, Peter's shop and barn, the way there | `town/FirstTown` and the classes in [its own section](#the-first-town) |
 | The crossing itself (strip, stash, drop) | `newworld/Crossing` |
 | Adrift in space, the sun struck, the rift | `endgame/hole/DriftGeometry` (every beat and place, shared with the server's timings), `client/hole/DriftFilm` (clock, look, sounds, light), `client/effects/setpiece/DriftArt` (stars, pieces of the End, the rift), `DriftSunArt` (the sun, the beam, the wound, Earth), `SpaceStage` (the stage itself), `client/hole/FloatingArms` (your two hands) |
@@ -27,7 +27,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | The player's strike | `Meteors.landing` (`Impact.Seat.NONE`, sparing the player; `Piece.LANDFALL_IMPACT`) |
 | The pieces of Hiro's blade in its bearer | `endgame/BladeWounds` (standing out of them, until they are up), `worldwalking/SteelHearts` (two hearts, for good), `client/hole/WoundLayer`, `client/SteelHeartsHud`, `tools/generate-steel-hearts.py` |
 | The dirt and blood of the fall, for a day | `newworld/Grime` (who, since when, and how much is left), `network/GrimePayload`, `client/newworld/GrimeClient`, drawn by the Last Day's `render/LastDayGrimeLayer`, pictures `tools/generate-grime.py`; `grime-preview.init.gradle` |
-| Mixins | `SteelHeartsMixin`, `ColorfulHeartsMaxMixin`, `ColorfulHeartsDrawMixin` (client: the bearer's health bar), `LaidFlatBoundsMixin` (client: a body lying flat drawn from as far as a standing one), `NewWorldSeedMixin` (salted seed, or the config file's), `NewWorldPortalFireMixin`, `NewWorldNetherPortalMixin`, `NewWorldEndPortalMixin`, `NewWorldStructuresMixin` (structure sets tagged `heroesevolved:left_out_of_new_world`, and those the config file leaves out), `NewWorldStructureMixin` (one structure of a set that keeps others), `NewWorldTerrainMixin`, `NewWorldFeaturesMixin`, `NewWorldLootMixin`, `MultiNoiseBiomeSourceAccessor`, `LandBelowMixin`, `LandBelowSodiumMixin`, `LandBelowIrisMixin` (client: the land drawn from the top of the fall) |
+| Mixins | `SteelHeartsMixin`, `ColorfulHeartsMaxMixin`, `ColorfulHeartsDrawMixin` (client: the bearer's health bar), `LaidFlatBoundsMixin` (client: a body lying flat drawn from as far as a standing one), `NewWorldSeedMixin` (salted seed, or the config file's), `NewWorldPortalFireMixin`, `NewWorldNetherPortalMixin`, `NewWorldEndPortalMixin`, `NewWorldStructuresMixin` (structure sets tagged `heroesevolved:left_out_of_new_world`, and those the config file leaves out), `NewWorldStructureMixin` (one structure of a set that keeps others), `NewWorldTerrainMixin`, `NewWorldFeaturesMixin`, `NewWorldLootMixin`, `MultiNoiseBiomeSourceAccessor`, `LandBelowMixin`, `LandBelowSodiumMixin`, `LandBelowIrisMixin` (client: the land drawn from the top of the fall), `LandBehindMixin` (client: and built while they look up at the sky) |
 | The config file (`config/heroesevolved-new-world.toml`: terrain, seed, what generation leaves out) | `newworld/NewWorldSettings` (the file), `newworld/NewWorldGen` (every "does the new world keep this?" answer, the generator swap, spawns, loot, `newworld generation`) |
 | Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` |
 | Which of 1.0's events may start in which world | `events/WorldEvent` (the question, `on(level)`), `events/WorldEventSettings` (console rows, `/heroesevolved events`) |
@@ -96,29 +96,38 @@ the limbs shaking in the wind), the brace (from `BRACE_FROM` blocks over the gro
 the face). Everyone who sees them sees it: `LandfallPayload` carries the player's id and goes to them and whoever tracks
 them, and `LandfallClient.faller(id)` keeps each fall's start and aim. The shape itself (`shape`, `turn`, `limbs`) is for any body: `client/effects/setpiece/SkyRiftArt` has a story actor fall by it.
 
-## Falling through the clouds
+## The loading fall
 
-The user (December 22, 2026) wanted the wait between the rift's white and the fall to be a fall through clouds, by day,
-with the town small and far below for a moment and its dome flashing in the sun. `LandfallPayload.CLOUDED` starts it (plain
-`FALLING` with its switch off); `LandfallClient` holds its own clock at 0 while `CloudFall.on()`, then goes on out of white
-exactly as it would have out of the rift's.
+The user (December 24, 2026): "how it looks when a player enters the 2.0 world, (after loading) how they are facing the sky,
+falling, seeing their arms in front of them, then they twist around to see the ground… lets have that be the loading screen.
+So they would, blink, open their eyes, but they'd be blurry, hearing the wind as they fell. THAT is the new loading screen.
+What we have now is bad. Then when the loading is done, it'll be another blink with clear vision, and continue like normal."
+What it replaced was a fall through marched clouds with a painted town in a gap ("really high quality clouds then a bad
+preview of the city"): **don't bring either back.** `LandfallPayload.LOADING` starts it (plain `FALLING` with its switch off);
+`LandfallClient` holds its own clock at 0 while `LoadingFall.on()`, then goes on from `LoadingGeometry.EYES_FROM`.
 
-- **It is a picture of its own over a world that is already there.** The new world is drawn under it all the while, or
-  its chunks would never compile: `CloudFall.land` asks `LevelRenderer.isSectionCompiled` for each chunk in sight, at the
-  height of its surface. Never wait for a chunk that is out of sight (vanilla compiles only what the camera sees), so the
-  share is taken over the lens's own rectangle.
-- **When it ends is one pure rule** (`CloudGeometry.over`): never before `LEAST` (the gap has opened and shut), at `ENOUGH`
-  of what `round(age)` asks for (less and less as time goes by), and always at `MOST`, which with `OUT` must stay under
-  the server's own `HANG_MOST` or they drop unseen. `FirstTownGameTests.theCloudsAlwaysLetGo` holds all of that.
-- **The clouds are marched into a small target and laid over the whole picture** (400 dots high at most, about 1 ms);
-  the land, the town and your own hands' light are drawn at full size, or the town's roofs smear.
-- **No dither.** Shaking the march's first step by a pattern of dots hides its rings, and showed as a dot pattern
-  itself once stretched over the whole screen. Enough fine noise in the cloud hides them better.
-- **Trails need torn, moving bright pieces in a faint haze.** Five smooth lines from each hand read as strings.
-- **Tune a full-screen shader off screen**: a hidden LWJGL window that compiles the real `.fsh` and writes a sheet of
-  frames takes a second and no game run.
-- **The town in it is drawn on the side it really is** (`TownAheadPayload`, sent as they start to fall): looking straight
-  down with south at the top, east is on the left.
+- **A loading screen that is the scene itself needs no join.** It is the real sky, sun, arms and air, drawn by the game (the
+  level is there from the first packet; only its land isn't), with a blur, lids and a word laid over. Taking the blur off
+  behind one blink is all the second blink does. A picture of its own has to be matched to every shader pack and hour.
+- **One clock for everything that moves,** `LandfallClient.sway`, from the loading fall's first tick to the camera leaving
+  their eyes: the look's swaying, the arms' shaking and the air going by. On the eyes' own count, which stands at 0 while it
+  loads, the scraps of cloud hung still and nobody seemed to fall.
+- **The game builds only the land in view, and they look at the sky.** `LandBehindMixin` gives `LevelRenderer.setupRender` a
+  frustum straight down and 110 degrees wide until they roll over (`LoadingFall.down`). It wraps the call, not the method,
+  because Sodium replaces the method. If another mod takes the call away nobody asks `down`, and then only the chunks
+  themselves are waited for, not their drawing: otherwise everyone would lie there the full minute.
+- **When it ends is one pure rule** (`LoadingGeometry.over`): never before `LEAST`, at `ENOUGH` of what `round(age)` asks for
+  (less and less as time goes by), and always at `MOST`, which with the blink must stay under the server's own `HANG_MOST`
+  or they drop unseen. `FirstTownGameTests.theLoadingFallAlwaysLetsGo` holds all of that.
+- **A shut blink means one thing: the land is there.** On a long wait the lids droop (`HEAVY`) but never close.
+- **The server's hang had never counted.** The throw reaches the client a tick before the hang does, so they slip a block and
+  a half, past the one block `Landfall` allowed: whoever took over 30 seconds to load struck the air they hung in.
+  `HANG_SLIP` is 4.
+- **They leave their eyes as low as ever:** with less time in them after loading, they fall faster in it (`LoadingGeometry.FALL`).
+- **The eclipse is the title's own** (`TitleEclipse.letter`); the letters are a picture with a gap for it. White letters are lost
+  on a bright sky: they have a shadow, and stand where the lids' corner is dark.
+- **To film it:** `drift-preview` with `-Pframes=1` photographs every tick from the rift's white to the camera leaving them, and
+  `cutscene-preview -Pscenes=loading -Pframes=1` the scene alone (the server's ticks fall behind; those are the client's).
 
 ## The volume's title
 

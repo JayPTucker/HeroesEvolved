@@ -48,6 +48,8 @@ public final class Seconds {
     public static final int SECOND = 20, HALF = 10;
     /** How long before the same one can be robbed again: anyone, anyone at dawn or dusk, and a boss or a player. */
     public static final int AGAIN = 80, AGAIN_TWILIGHT = 40, AGAIN_LONG = 160;
+    /** How long before a hand on somebody it slipped off is worth trying again. */
+    private static final int SLIPS = 40;
     /** How long an unspent second keeps, and the stamina one makes up for. */
     public static final int KEEPS = 600, WORTH = 10;
     /** How near a friend has to be to be given one. */
@@ -95,8 +97,14 @@ public final class Seconds {
 
     public static boolean take(ServerPlayer p, LivingEntity t, boolean anyway) {
         int ticks = could(p, t, anyway);
-        if (ticks > 0) ticks = OwnClock.hold(t, ticks);
         if (ticks <= 0) return false;
+        ticks = OwnClock.hold(t, ticks);
+        if (ticks <= 0) {
+            // Sylar, still wary of the last time somebody stopped him: he has it back before it is out of him.
+            ROBBED.put(t.getUUID(), now(p) + SLIPS);
+            OwnClock.slips(t);
+            return false;
+        }
         boolean slow = t instanceof ServerPlayer || Signatures.boss(t);
         ROBBED.put(t.getUUID(), now(p) + ticks + (slow ? AGAIN_LONG : twilight(p) ? AGAIN_TWILIGHT : AGAIN));
         if (t instanceof Creeper creeper && creeper.getSwelling(1) > 0) TimeTricks.cutFuse(p, creeper);

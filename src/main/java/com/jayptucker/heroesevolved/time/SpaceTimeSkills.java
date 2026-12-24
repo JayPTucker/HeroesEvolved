@@ -110,6 +110,7 @@ public final class SpaceTimeSkills {
         return hold == null ? null : hold.owner;
     }
 
+    /** For exactly {@code ticks}: whoever calls it has asked {@link OwnClock#hold} (or, for a Super, {@code superHold}) how long it may be. */
     static void hold(ServerPlayer owner, LivingEntity target, int ticks) {
         long until = now(owner) + ticks;
         HELD.merge(target.getUUID(), new Hold(owner.getUUID(), until, ticks),
@@ -238,7 +239,7 @@ public final class SpaceTimeSkills {
                 t -> hostile(p, t) && t.getBoundingBox().getCenter().distanceToSqr(seal.center) <= r2)) {
             if (seal.touched.add(creature.getUUID())) {
                 int ticks = OwnClock.hold(creature, TimeGeometry.SEAL_HOLD);
-                if (ticks <= 0) continue;
+                if (ticks <= 0) { OwnClock.slips(creature); continue; }
                 hold(p, creature, ticks);
                 seal.level.playSound(null, creature.blockPosition(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, .8F, .5F);
             }

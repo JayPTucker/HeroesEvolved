@@ -327,7 +327,8 @@ public final class TimeSlowService {
                 continue;
             }
 
-            if (field.crosses(entity.level(), entity.position(), end)) {
+            // Whoever keeps their own time (Sylar) is asked last: a second after it reaches them they step into it.
+            if (field.crosses(entity.level(), entity.position(), end) && !OwnClock.loose(entity, field, field.ownerId())) {
                 if (strongestField == null
                         || field.tickInterval()
                         > strongestField.tickInterval()) {

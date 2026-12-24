@@ -3,7 +3,7 @@ package com.jayptucker.heroesevolved.client.newworld;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.network.LandfallPayload;
-import com.jayptucker.heroesevolved.newworld.CloudGeometry;
+import com.jayptucker.heroesevolved.newworld.LoadingGeometry;
 import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -23,7 +23,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Landfall on this client (network/LandfallPayload; newworld/Landfall): you open your eyes falling through a sunny sky,
- * the wind rising in your ears, roll over and see the land ({@link #eyes}); then you fall out of that sky wrapped in the
+ * the wind rising in your ears (blurred, for as long as the land takes to load: {@link LoadingFall}), roll over and see the
+ * land ({@link #eyes}); then you fall out of that sky wrapped in the
  * hole's light ({@code client/effects/setpiece/LandfallArt}), filmed from over your shoulder with the land rushing up,
  * then from the ground as you come down on it; the strike's flash; the crater from where the camera stands, you sprawled
  * in it; the volume's title, from above ({@link VolumeTitle}); then black, and you come round in your own eyes, lying there ({@code client/DazeView}: out cold, two tries at
@@ -40,11 +41,11 @@ public final class LandfallClient {
     private static int ticks, since = -1;
     /** Ticks since you began to come to in your own eyes, or -1 once the camera has left them (then {@link #ticks} counts). */
     private static int eyes = -1;
+    /** Where that count began: 0, or {@link LoadingGeometry#EYES_FROM} after the loading fall; and how long that had lasted. */
+    private static int from, hung;
     /** Whether this fall began in your own eyes, and how white the screen was then (the rift's light: HeldClient). */
     private static boolean woke;
     private static float light;
-    /** What shut eyes see with the sun on them. */
-    private static final int LIDS = 0x2A0B06;
     private static @Nullable CameraType before;
     /** Whether the volume's title comes between the strike's film and the daze; and whether it is all there is (a showing of it). */
     private static boolean titled, alone;
@@ -79,10 +80,25 @@ public final class LandfallClient {
         return stage != Stage.FALLING || eyes < 0 ? -1 : eyes + (Minecraft.getInstance().isPaused() ? 0 : partial);
     }
 
+    /** Whether they lie looking up at the sky, in their own eyes, the land behind their back ({@link LoadingFall#down}). */
+    static boolean skyward() { return stage == Stage.FALLING && eyes >= 0 && (LoadingFall.on() || eyes < NewWorldGeometry.EYES_TURN); }
+
+    /** The clock their swaying, their shaking arms and the air going by run on: one from the moment the loading fall began. */
+    public static float sway(float partial) { return LoadingFall.on() ? LoadingFall.age(partial) : hung + Math.max(0, eyes(partial)) - from; }
+
+    /** How far their arms have come up in front of them, 0 to 1. */
+    private static float raised(float partial) {
+        if (LoadingFall.on()) return LoadingFall.raised(LoadingFall.age(partial));
+        return from > 0 ? 1 : smooth(NewWorldGeometry.EYES_OPEN + 18, NewWorldGeometry.EYES_OPEN + 42, eyes(partial));
+    }
+
+    /** Their arms in their own eyes: the clock they shake by and how far up they are; or null when it isn't their own eyes. */
+    public static float @Nullable [] arms(float partial) { return eyes(partial) < 0 ? null : new float[]{sway(partial), raised(partial)}; }
+
     /** The server's word about player {@code who}. */
     public static void heard(int who, int what, Vec3 at) {
         Minecraft mc = Minecraft.getInstance();
-        boolean falls = what == LandfallPayload.FALLING || what == LandfallPayload.CLOUDED;
+        boolean falls = what == LandfallPayload.FALLING || what == LandfallPayload.LOADING;
         if (falls && mc.level != null) FALLERS.put(who, new Faller(com.jayptucker.heroesevolved.client.FilmClock.tick(), at));
         else FALLERS.remove(who);
         if (mc.player == null || who != mc.player.getId()) return;
@@ -97,8 +113,9 @@ public final class LandfallClient {
             // In your own eyes first, if there is sky enough under you for it.
             eyes = mc.player.getY() - at.y >= NewWorldGeometry.EYES_LEAST ? 0 : -1;
             woke = eyes >= 0;
-            CloudFall.stop();
-            if (woke && what == LandfallPayload.CLOUDED) CloudFall.begin(light);
+            from = hung = 0;
+            LoadingFall.stop();
+            if (woke && what == LandfallPayload.LOADING) LoadingFall.begin(light, com.jayptucker.heroesevolved.client.hole.HeldClient.word());
             if (before == null) before = mc.options.getCameraType();
             mc.getSoundManager().play(new Wind());
             HeroesEvolved.LOGGER.info("Falling into the new world toward {}", at);
@@ -164,7 +181,7 @@ public final class LandfallClient {
         else if (stage == Stage.STRUCK && mc.player != null && mc.player.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING && !com.jayptucker.heroesevolved.client.DazeView.active()) mc.player.setForcedPose(null);
         cameRound = titled = alone = false;
         VolumeTitle.end();
-        CloudFall.stop();
+        LoadingFall.stop();
         stage = Stage.NONE;
         since = eyes = -1;
         woke = false;
@@ -180,15 +197,20 @@ public final class LandfallClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) { stop(); return; }
         if (mc.isPaused()) return;
-        // Through the clouds first, hung in the sky: until the land under them is drawn (CloudFall).
-        if (stage == Stage.FALLING && CloudFall.on()) {
+        // Hung in the sky first, seeing nothing clearly, until the land under them is drawn (LoadingFall).
+        if (stage == Stage.FALLING && LoadingFall.on()) {
             ticks = eyes = 0;
             mc.getToasts().clear();
             mc.player.setDeltaMovement(Vec3.ZERO);
             if (mc.options.getCameraType() != CameraType.FIRST_PERSON) mc.options.setCameraType(CameraType.FIRST_PERSON);
             FALLERS.computeIfPresent(mc.player.getId(), (id, f) -> new Faller(com.jayptucker.heroesevolved.client.FilmClock.tick(), f.aim()));
-            // Your eyes open out of the last cloud's white, as they would out of the rift's.
-            if (CloudFall.tick(mc, aim)) light = 1;
+            if (LoadingFall.tick(mc, aim)) {
+                // Your eyes are shut on it: they open on the same sky, and everything goes on from there.
+                hung = Math.round(LoadingFall.age(0));
+                LoadingFall.stop();
+                eyes = from = LoadingGeometry.EYES_FROM;
+                light = 0;
+            }
             return;
         }
         // Not falling yet while the new world loads round them (the client moves its own player): the clock waits too, so
@@ -205,7 +227,7 @@ public final class LandfallClient {
             if (mc.options.getCameraType() != CameraType.FIRST_PERSON) mc.options.setCameraType(CameraType.FIRST_PERSON);
             // This client moves its own body: slower while they come to, then thrown down as before.
             boolean over = ++eyes >= NewWorldGeometry.EYES || mc.player.getY() - aim.y < NewWorldGeometry.EYES_LEAST - NewWorldGeometry.EYES_DROP;
-            mc.player.setDeltaMovement(0, -(over ? NewWorldGeometry.THROWN : NewWorldGeometry.EYES_FALL), 0);
+            mc.player.setDeltaMovement(0, -(over ? NewWorldGeometry.THROWN : from > 0 ? LoadingGeometry.FALL : NewWorldGeometry.EYES_FALL), 0);
             if (over) {
                 eyes = -1;
                 ticks = 0;
@@ -298,9 +320,6 @@ public final class LandfallClient {
      * up into the dark if it isn't up); then over, past the horizon, down at the land.
      */
     private static float[] look(Minecraft mc, float e, float partial) {
-        // Nothing shows through shut lids: straight down meanwhile, for the game builds only the land the camera faces, and
-        // begun when they roll over it came in by patches.
-        if (e < NewWorldGeometry.EYES_OPEN - 1) return new float[]{0, 90, 0};
         float angle = mc.level.getSunAngle(partial);
         double east = -Math.sin(angle), up = Math.cos(angle);
         // Never square at the sun: it sits up and to one side.
@@ -309,16 +328,16 @@ public final class LandfallClient {
         pitch = Mth.clamp(pitch, -78, -30);
         float turn = Mth.clamp((e - NewWorldGeometry.EYES_TURN) / 30, 0, 1);
         turn = turn * turn * (3 - 2 * turn);
-        float shake = com.jayptucker.heroesevolved.client.VisualComfort.shakeScale() * Mth.clamp((e - 30) / 40, 0, 1);
-        return new float[]{yaw + 3 * Mth.sin(e * .05F) + 46 * turn + shake * .5F * Mth.sin(e * 1.9F),
-                Mth.lerp(turn, pitch + 3 * Mth.sin(e * .06F), 58) + shake * .5F * Mth.sin(e * 2.3F + 1),
-                -9 + 4 * Mth.sin(e * .07F) + 9 * turn + 26 * Mth.sin(turn * Mth.PI) + shake * .4F * Mth.sin(e * 1.3F)};
+        float t = sway(partial), shake = com.jayptucker.heroesevolved.client.VisualComfort.shakeScale() * Mth.clamp((t - 30) / 40, 0, 1);
+        return new float[]{yaw + 3 * Mth.sin(t * .05F) + 46 * turn + shake * .5F * Mth.sin(t * 1.9F),
+                Mth.lerp(turn, pitch + 3 * Mth.sin(t * .06F), 58) + shake * .5F * Mth.sin(t * 2.3F + 1),
+                -9 + 4 * Mth.sin(t * .07F) + 9 * turn + 26 * Mth.sin(turn * Mth.PI) + shake * .4F * Mth.sin(t * 1.3F)};
     }
 
     @SubscribeEvent public static void roll(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles event) {
         Minecraft mc = Minecraft.getInstance();
         float partial = (float) event.getPartialTick(), e = eyes(partial);
-        if (e >= 0 && mc.level != null && !CloudFall.on()) event.setRoll(look(mc, e, partial)[2]);
+        if (e >= 0 && mc.level != null) event.setRoll(look(mc, e, partial)[2]);
     }
 
     /** How far off the edge of the land under you is, {@code round} blocks out from where you fall; {@code round} itself when not falling. */
@@ -359,8 +378,7 @@ public final class LandfallClient {
 
         @Override public void tick() {
             if (!falling()) { stop(); return; }
-            // It roars in the clouds, until the last of them.
-            float e = eyes(0), k = CloudFall.on() ? CloudGeometry.smooth(0, 16, CloudFall.age(0)) * (1 - CloudFall.leaving()) : e < 0 ? 1 : Mth.clamp((e - 6) / 60, 0, 1);
+            float e = eyes(0), k = LoadingFall.on() ? LoadingFall.wind() : e < 0 ? 1 : from > 0 ? Mth.clamp(.82F + (e - from) / 60, 0, 1) : Mth.clamp((e - 6) / 60, 0, 1);
             volume = .06F + .74F * k * k;
             pitch = .6F + .35F * k;
         }
@@ -371,19 +389,27 @@ public final class LandfallClient {
     /** Your eyes, out of focus until they get used to the light. */
     @SubscribeEvent public static void focus(RenderGuiEvent.Pre event) {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true), e = eyes(partial);
-        if (e >= NewWorldGeometry.EYES_OPEN && e < NewWorldGeometry.EYES_OPEN + 58) com.jayptucker.heroesevolved.client.DazeView.swim(Math.round(9 * (1 - smooth(NewWorldGeometry.EYES_OPEN + 14, NewWorldGeometry.EYES_OPEN + 56, e))), partial);
+        if (LoadingFall.on()) LoadingFall.focus(partial);
+        else if (from == 0 && e >= NewWorldGeometry.EYES_OPEN && e < NewWorldGeometry.EYES_OPEN + 58) com.jayptucker.heroesevolved.client.DazeView.swim(Math.round(9 * (1 - smooth(NewWorldGeometry.EYES_OPEN + 14, NewWorldGeometry.EYES_OPEN + 56, e))), partial);
     }
 
     /** What your own eyes put over the view: the rift's light sinking to shut lids with the sun on them, then opening. */
     private static void waking(net.minecraft.client.gui.GuiGraphics g, float e) {
         int w = g.guiWidth(), h = g.guiHeight();
+        // After the loading fall: one blink, and they see clearly.
+        if (from > 0) {
+            float clear = smooth(0, LoadingGeometry.CLEAR, e - from);
+            LoadingFall.glare(g, .3F * (1 - smooth(2, 18, e - from)));
+            if (clear < 1) com.jayptucker.heroesevolved.client.DazeView.eyelids(g, clear, 1 - smooth(.8F, 1, clear), 6, LoadingFall.LIDS);
+            return;
+        }
         float open = .42F * smooth(NewWorldGeometry.EYES_OPEN, NewWorldGeometry.EYES_OPEN + 12, e);
         open *= 1 - smooth(NewWorldGeometry.EYES_OPEN + 15, NewWorldGeometry.EYES_OPEN + 19, e);
         open = Math.max(open, smooth(NewWorldGeometry.EYES_OPEN + 22, NewWorldGeometry.EYES_OPEN + 42, e));
         // Too bright at first.
         int glare = Math.round(215 * (1 - smooth(NewWorldGeometry.EYES_OPEN + 8, NewWorldGeometry.EYES_OPEN + 62, e)));
         if (glare > 0) g.fill(0, 0, w, h, glare << 24 | com.jayptucker.heroesevolved.client.hole.HeldClient.LIGHT);
-        if (open < 1) com.jayptucker.heroesevolved.client.DazeView.eyelids(g, open, 1 - smooth(.8F, 1, open), 6, LIDS);
+        if (open < 1) com.jayptucker.heroesevolved.client.DazeView.eyelids(g, open, 1 - smooth(.8F, 1, open), 6, LoadingFall.LIDS);
         float white = light * (1 - smooth(0, 16, e));
         if (white > 0) g.fill(0, 0, w, h, Math.round(255 * white) << 24 | com.jayptucker.heroesevolved.client.hole.HeldClient.LIGHT);
     }
@@ -395,8 +421,8 @@ public final class LandfallClient {
 
     /** The new world loads behind what covered the screen in the hole, or behind shut eyes. */
     @SubscribeEvent public static void loading(net.neoforged.neoforge.client.event.ScreenEvent.Render.Post event) {
-        if (eyes(0) < 0 || !(event.getScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)) return;
-        event.getGuiGraphics().fill(0, 0, event.getScreen().width, event.getScreen().height, 0xFF000000 | LIDS);
+        if (eyes(0) < 0 || LoadingFall.on() || !(event.getScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)) return;
+        event.getGuiGraphics().fill(0, 0, event.getScreen().width, event.getScreen().height, 0xFF000000 | LoadingFall.LIDS);
         if (light > 0) event.getGuiGraphics().fill(0, 0, event.getScreen().width, event.getScreen().height,
                 Math.round(255 * light) << 24 | com.jayptucker.heroesevolved.client.hole.HeldClient.LIGHT);
     }
@@ -429,11 +455,7 @@ public final class LandfallClient {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         var g = event.getGuiGraphics();
         float e = eyes(partial);
-        if (CloudFall.on()) {
-            float white = CloudFall.seen() ? CloudFall.white(partial) : 1;
-            if (white > 0) g.fill(0, 0, g.guiWidth(), g.guiHeight(), Math.round(255 * white) << 24 | CloudFall.whiteness());
-            return;
-        }
+        if (LoadingFall.on()) { LoadingFall.over(g, partial); return; }
         if (e >= 0) { waking(g, e); return; }
         // The bars close in as the camera leaves your eyes.
         int w = g.guiWidth(), h = g.guiHeight(), bar = Math.round(h * .11F * (woke && stage == Stage.FALLING ? smooth(0, 10, ticks + partial) : 1));

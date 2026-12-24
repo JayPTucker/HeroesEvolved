@@ -246,6 +246,12 @@ public final class TimeFlow {
         return kept != null ? kept : com.jayptucker.heroesevolved.redshift.SlowLight.owner(field.owner());
     }
 
+    /** Who holds a field, by id: online, or (a game test's, another mod's fake player) kept by the service that began it. Null if neither. */
+    static ServerPlayer ownerOf(MinecraftServer server, UUID id) {
+        for (Field field : fields(server)) if (field.owner().equals(id)) return owner(server, field);
+        return server.getPlayerList().getPlayer(id);
+    }
+
     /** A speedster, or a Mimic channeling one. */
     public static boolean speedster(ServerPlayer player) {
         if (SpeedService.awakened(player)) return true;

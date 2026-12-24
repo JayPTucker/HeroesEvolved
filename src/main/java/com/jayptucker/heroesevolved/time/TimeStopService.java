@@ -503,7 +503,9 @@ public final class TimeStopService {
                     && !com.jayptucker.heroesevolved.speed.SpeedService.outrunsTime(entity)
                     && !field.hasEnded() && !field.paused
                     && !(field.cracked && TimeGeometry.lapsing(field.age))
-                    && field.crosses(level, entity.position(), end)) {
+                    && field.crosses(level, entity.position(), end)
+                    // Asked last, as it begins the moment it has them: Sylar steps into it a second after it reaches him.
+                    && !OwnClock.loose(entity, field, field.ownerId())) {
                 return field;
             }
         }

@@ -951,6 +951,10 @@ public enum Piece {
     // radius, seed its windup). CLASH: steel or a dodge meeting a blow (origin where, target where it came from; seed 0 a
     // shield's sparks, 1 a dodge's ring, 2 his guard broken).
     SYLAR_THRUST_MARK(60), SYLAR_THRUST(12), SYLAR_SLAM_MARK(60), SYLAR_CLASH(14),
+    // Nothing but a power holds him (story/sylar/Unbound; SylarArt). UNBOUND: what held him, as he sees it, closes round where
+    // he stood and comes apart (origin his feet, target his eyes, scale his height). FLING_MARK: the ring under whoever did it,
+    // its parts pointing up, before they are thrown (origin the ring, target his eyes, scale its radius, seed its colour).
+    SYLAR_UNBOUND(30), SYLAR_FLING_MARK(18),
     // Aurora (aurora/*, drawn by AuroraArt). A piece's seed is said where it is sent; those that say how long they stand
     // carry their ticks in the seed and are only ever cut short by these lifetimes.
     AURORA_PULL(26), AURORA_REEL(90), AURORA_PUSH(16), AURORA_SCRAP(24), AURORA_HOME(20), AURORA_HIT(12), AURORA_STORM(24),
