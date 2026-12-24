@@ -1079,10 +1079,12 @@ public enum Piece {
     // flies home and the second ends. SIGNAL_THREAD: from whoever held that second (bound to them) to its middle, seed its age.
     SIGNAL_CRACK(16), SIGNAL_BREAK(com.jayptucker.heroesevolved.story.claire.SignalGeometry.OPEN + 14), SIGNAL_BREACH(16),
     SIGNAL_SHUT(com.jayptucker.heroesevolved.story.claire.SignalGeometry.GONE + 16), SIGNAL_THREAD(14),
-    // Sylar in the End, more than one of him (endgame/InheritanceCopies, drawn by InheritanceArt), seed what it is: 0 the place one
-    // is about to step out to (bound to him, scale how long until it does), 1 it comes out of him, from origin to target (bound to it),
-    // 2 it is broken, and what that costs him runs home (origin its chest, target his), 3 it goes back into him, from origin to target (neither bound).
-    INHERIT_COPY(60),
+    // Sylar in the End, more than one of him (endgame/InheritanceCopies, drawn by InheritanceArt), seed & 15 what it is: 0 the
+    // Space-Time clock in one of the places he flickers between (bound to him, target his own), which | how many << 4 | << 8, and
+    // << 12 whether he goes straight on without stopping to mock anyone; 1 the butterfly one of them puts a heel on (bound to it,
+    // target where it stands); 2 it is broken, and what that costs him runs home (origin its chest, target his); 3 it goes back into
+    // him, from origin to target (neither bound).
+    INHERIT_COPY(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.SPLIT + com.jayptucker.heroesevolved.endgame.InheritanceGeometry.MOCKS),
     // The charge in their suits, at the end of his reveal (endgame/FreeEnergy, EndGeometry's FREE_ beats; FreeEnergyArt). INHERIT_FREE:
     // one suit, bound to its wearer, seed his id. INHERIT_SUPER: him, bound to him, seed how many suits. INHERIT_GROUNDED: his guard
     // breaks and it all goes into the ground (origin where he stands, target his chest, bound to him).

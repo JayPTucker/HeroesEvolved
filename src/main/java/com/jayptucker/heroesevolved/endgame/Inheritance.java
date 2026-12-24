@@ -155,9 +155,11 @@ public final class Inheritance extends Duel {
     int otherHandAt = 160, handful;
     /** More of him, while they are out, and how many of this splitting have gone back into him whole (InheritanceCopies). */
     final List<InheritanceCopies.Copy> copies = new ArrayList<>();
-    /** Where each will step out and whom it is for, as marked when he began to split. */
+    /** Where each stands and whom it is for, as marked when he began to split. */
     List<InheritanceCopies.Way> ways = List.of();
     int cameHome;
+    /** How much longer all of him stands there mocking you, and when to say what to do about them. */
+    int mocking, tellCopiesAt;
     /** When the last bullet broke on him (InheritanceGifts.turnsAside), so a stream of them draws one spray at a time. */
     int turnedAt = -1000;
     int stoneSeed;
@@ -193,7 +195,7 @@ public final class Inheritance extends Duel {
     /** The power he studied before this (story/sylar/SylarStalk), until its first blow shows him he had it wrong. */
     @Nullable ResourceLocation studied;
     /** Lines he has already said and things he has already been seen to do. */
-    private final Set<String> told = new HashSet<>();
+    final Set<String> told = new HashSet<>();
 
     Inheritance(EndBattle.Encounter e, SylarEntity sylar) {
         super(e.level, sylar);
@@ -440,6 +442,7 @@ public final class Inheritance extends Duel {
 
     /** The first time {@code what} happens. */
     boolean tell(String what) { return told.add(what); }
+    boolean told(String what) { return told.contains(what); }
 
     /** A line of what to do, the first time only. */
     void warnOnce(String what) {
@@ -490,6 +493,7 @@ public final class Inheritance extends Duel {
         if (held != null) { InheritanceMoves.tickHeld(this); return; }
         if (haulAge >= 0) { InheritanceMoves.tickHaul(this); return; }
         if (laughing > 0) { InheritanceGifts.tickLaugh(this); return; }
+        if (mocking > 0) { InheritanceCopies.tickMock(this); return; }
         if (cocoon >= 0) { InheritanceMoves.tickCocoon(this); return; }
         if (aloft >= 0) { InheritanceMoves.tickAloft(this); return; }
         if (breathAge >= 0) { InheritanceMoves.tickBreath(this); return; }
@@ -562,7 +566,7 @@ public final class Inheritance extends Duel {
     private float open() {
         if (changing >= 0) return 0;
         if (cocoon >= 0) return 0.15F;
-        return broken > 0 ? 1.5F : undoing >= 0 ? 1 : reeling > 0 || laughing > 0 ? 1.25F : recover > 0 ? 1.15F : 1;
+        return broken > 0 ? 1.5F : undoing >= 0 ? 1 : reeling > 0 || laughing > 0 || mocking > 0 ? 1.25F : recover > 0 ? 1.15F : 1;
     }
 
     /** A blow of {@code dealt} landed on him. */
@@ -1038,11 +1042,12 @@ public final class Inheritance extends Duel {
         casting = null;
         castAge = 0;
         boolean dropped = rocks.removeIf(r -> r.returning < 0 && r.age < r.leaves);
-        if (move != null || cut != null || dropped || breathAge >= 0 || ending >= 0 && ending < ENDINGS) SetPiecePayload.send(level, Piece.INHERIT_CANCEL, body.position(), body.position(), 1, sylar);
+        if (move == InheritanceCopies.SPLIT_MOVE) InheritanceCopies.unsplit(this);
+        if (move != null || cut != null || dropped || mocking > 0 || breathAge >= 0 || ending >= 0 && ending < ENDINGS) SetPiecePayload.send(level, Piece.INHERIT_CANCEL, body.position(), body.position(), 1, sylar);
         clearCuts();
         InheritanceGifts.drop(this);
         siphons.clear();
-        laughing = 0;
+        laughing = mocking = 0;
         if (held != null) InheritanceMoves.letGo(this, false);
         hauled = null;
         haulAge = -1;
@@ -1145,9 +1150,10 @@ public final class Inheritance extends Duel {
         String doing = changing >= 0 ? "changing" : undoing >= 0 ? "undoing his guard breaking" : broken > 0 ? "down (" + broken + " ticks)" : reeling > 0 ? "staggered"
                 : held != null ? "holding " + held.getScoreboardName() : cocoon >= 0 ? String.format(java.util.Locale.ROOT, "in his wings (%.0f%% broken)", shell * 100)
                 : aloft >= 0 ? String.format(java.util.Locale.ROOT, "in the air (%.0f%% dragged down)", drag * 100) : ending >= 0 ? "All the Endings (" + ending + " / " + ENDINGS + ")"
+                : casting == InheritanceCopies.SPLIT_MOVE ? "splitting: in " + (copies.size() + 1) + " places by turns" : mocking > 0 ? "mocking you, all of him"
                 : casting != null ? casting.id() : recover > 0 ? "out of breath" : "circling";
         if (supercharge > 1) doing += "; supercharged";
-        if (!copies.isEmpty()) doing += "; " + copies.size() + (copies.size() == 1 ? " copy" : " copies") + " of him out (" + InheritanceCopies.status(this) + ")";
+        if (InheritanceCopies.whole(this)) doing += "; " + copies.size() + (copies.size() == 1 ? " copy" : " copies") + " of him out (" + InheritanceCopies.status(this) + ")";
         return doing + String.format(java.util.Locale.ROOT, "; guard %.0f%% worn, broken %d times; %d fallen stones; his blows x%.2f", stance * 100, breaks, piles.size(), strength());
     }
 

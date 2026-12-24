@@ -194,6 +194,19 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
     /** Whether that frame is his death's instead (story/actor/RuptureMotion): nothing of a swing's own turns. */
     private static boolean dying;
 
+    /** Whether he is splitting himself (endgame/InheritanceCopies), and in another of the places than the one being drawn. */
+    private static boolean away;
+    /**
+     * Read off the clocks on the ground, which all of the places share: each body's own swing begins when its own packet
+     * comes, a tick apart from the next one's, and there would be two of him for that tick, or none.
+     */
+    private static boolean elsewhere(SylarEntity entity, float partial) {
+        if (entity.places() == 0) return false;
+        for (var clock : com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.running(com.jayptucker.heroesevolved.styles.Piece.INHERIT_COPY))
+            if ((clock.seed() & 255) == entity.place() << 4) return !InheritanceGeometry.there(clock.age(partial), entity.place(), entity.places());
+        return !InheritanceGeometry.there(entity.swingAge(partial), entity.place(), entity.places());
+    }
+
     /** Whether what is being drawn is a second of him made again, not him. */
     private static boolean echo;
 
@@ -201,6 +214,8 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
     @Override public boolean shouldRender(SylarEntity entity, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
         return entity.inheritance() && EndClientState.view().stage() == EndBattle.SYLAR || super.shouldRender(entity, frustum, x, y, z);
     }
+    /** (Nor does he leave his shadow behind in a place he is not in: it is drawn right after {@link #render}.) */
+    @Override protected float getShadowRadius(SylarEntity entity) { return away ? 0 : super.getShadowRadius(entity); }
     @Override protected RenderType getRenderType(SylarEntity entity, boolean visible, boolean translucent, boolean glowing) {
         return visible && entity.again() ? RenderType.entityTranslucent(SKIN) : super.getRenderType(entity, visible, translucent, glowing);
     }
@@ -227,6 +242,8 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
             InheritanceView duel = EndClientState.view().duel();
             if (GhostDragon.here(duel)) GhostDragon.draw(entity, duel, partial, pose, buffers); else GhostDragon.gone();
         }
+        away = elsewhere(entity, partial);
+        if (away) return;
         // (Before the fight he has only one thing of these to do: taking the charge out of their suits, endgame/FreeEnergy.)
         boolean reveal = entity.inheritance() && EndClientState.view().stage() == EndBattle.CHANGE;
         sword = entity.frozenCity() || end || reveal ? SwordMotion.blend(entity.lastSwing(), entity.lastSwingAge(partial), entity.swing(), entity.swingAge(partial)) : null;

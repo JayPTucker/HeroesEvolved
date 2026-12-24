@@ -1157,6 +1157,8 @@ Sylar has always had Space-Time and never knew it could travel; the holder's lat
   photographs. While `MomentFilm.playing()`, `DialogueScreen` draws only a name plate and the line along the bottom bar, no
   portrait (the speaker is on screen), and the skip hint moved to the top bar. End a passing talk when its speaker leaves
   (`Dialogue.end`), or their words stay up after them.
+  The End's Sylar gets it too while he is being fought (`DialogueScreen`, `small`): what he does as he speaks is the point. It
+  stands above the player's hearts however many rows they have, since they are drawn over it.
 - **Keep a glow away from the lens.** `SYLAR_INSIGHT` filled the screen from 0.7 blocks off; it reads from three.
 
 ## Sylar takes Claire: the theft (December 19, 2026)

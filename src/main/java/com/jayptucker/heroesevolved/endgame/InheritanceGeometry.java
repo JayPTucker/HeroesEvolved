@@ -361,18 +361,51 @@ public final class InheritanceGeometry {
     public static final float UNDO_LEAVES = 0.45F;
 
     // ------------------------------------------------------------------
-    // More of him (the user, December 23, 2026: he "should be able to clone himself and have multiple clones")
+    // More of him (the user, December 23, 2026: he "should be able to clone himself and have multiple clones", and does it with
+    // Space-Time: he "would flicker back and forth between multiple different positions depending on how many clones are being made")
     // ------------------------------------------------------------------
 
-    /** He splits: how long that takes to see coming (each place one will step out to is marked), and how long a copy takes to come out of him. */
-    public static final int SPLIT = 34, STEPS_OUT = 12;
+    /** He splits: how long all of it takes, and from when in it he is in every one of the places at once. */
+    public static final int SPLIT = 46, EVERYWHERE = 38;
+    /** How long he stands in a place before he is in the next: less each time. */
+    private static final int[] STANDS = {6, 5, 4, 4, 3, 3, 3};
+    private static final int STANDS_LAST = 2;
+    /** When in the splitting he comes to his {@code step}th place (0: where he stood when he began). */
+    public static int comes(int step) {
+        int at = 0;
+        for (int i = 0; i < step; i++) at += i < STANDS.length ? STANDS[i] : STANDS_LAST;
+        return at;
+    }
+    /** How many times he has moved, {@code age} ticks into it. */
+    public static int moves(float age) {
+        int step = 0;
+        while (comes(step + 1) <= age) step++;
+        return step;
+    }
+    /**
+     * Whether he is in place {@code place} of {@code places} (0: where he began, then one for each copy), {@code age} ticks into
+     * splitting: round them all in turn, and at the last in all of them.
+     */
+    public static boolean there(float age, int place, int places) { return age >= EVERYWHERE || moves(Math.max(0, age)) % places == place; }
+    /** Where he was this many ticks ago he can still be hit: a blow aimed at him there has already left. */
+    public static final int STILL_THERE = 4;
+    public static boolean caught(int age, int place, int places) {
+        for (int back = 0; back <= STILL_THERE; back++) if (there(Math.max(0, age - back), place, places)) return true;
+        return false;
+    }
+    /** The first time, all of him stop to laugh at you: how long, and when in it each brings his heel down (as his line has typed out). */
+    public static final int MOCKS = 62, HEEL = 38;
+    /** Where that is: in front of his right foot. */
+    public static Vec3 underfoot(Vec3 feet, Vec3 facing) { return feet.add(facing.scale(0.62)).add(new Vec3(-facing.z, 0, facing.x).scale(0.14)); }
+    /** How long they stand there before they come at you, any other time. */
+    public static final int COPIES_WAIT = 16;
     /** Not before this many ticks of the fight, and this long after the last of them is gone. */
     public static final int COPIES_FROM = 260, COPIES_AGAIN = 560;
     /** How long they stay if nobody breaks them, and how long going back into him takes. */
     public static final int COPIES_STAY = 380, FOLDS = 14;
     /** One for each of the others, never more than this in a phase; and one even for somebody who came alone. */
     public static int copies(int phase, int fighters) { return Math.clamp(fighters - 1, 1, phase == 1 ? 2 : phase == 2 ? 3 : 4); }
-    /** How far from him they come out, spread round him with the first toward whoever it is for. */
+    /** How far from him they stand, spread round him with the first toward whoever it is for. */
     public static final double COPY_OUT = 3.4;
     public static Vec3 stepsOut(Vec3 me, Vec3 toward) { return me.add(new Vec3(toward.x - me.x, 0, toward.z - me.z).normalize().scale(COPY_OUT)); }
     /** What a copy's blows are worth beside his; what it takes to break one, as a share of all his health; the most one blow takes of that. */

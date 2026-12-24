@@ -86,7 +86,7 @@ final class InheritanceArt {
     // More of him (endgame/InheritanceCopies)
     // =====================================================================================================
 
-    /** A person cut out of paper, from the left foot round to the right: across (blocks) and up. */
+    /** A person's outline, from the left foot round to the right: across (blocks) and up. */
     private static final float[][] FIGURE = {{-.04F, 0}, {-.24F, 0}, {-.24F, .74F}, {-.46F, .74F}, {-.5F, 1.44F}, {-.24F, 1.46F}, {-.24F, 1.94F}, {.24F, 1.94F}, {.24F, 1.46F}, {.5F, 1.44F}, {.46F, .74F}, {.24F, .74F},
             {.24F, 0}, {.04F, 0}, {.04F, .7F}, {-.04F, .7F}, {-.04F, 0}};
 
@@ -104,61 +104,34 @@ final class InheritanceArt {
     }
 
     /**
-     * 0: where one is about to step out to, its outline drawing itself on the air over a ring. 1: it comes out of him like a
-     * chain of cut paper opening, each of the chain folding shut behind it. 2: it breaks into the paper it was, and what that
-     * costs runs to him. 3: it folds back along the way to him.
+     * 0: the Space-Time clock on the ground in one of the places he flickers between, and what he leaves on the air there each
+     * time he goes. 1: a butterfly of light comes down where a heel is about to. 2: one of him breaks, and what that costs runs
+     * to him. 3: it folds back along the way to him.
      */
     private static void copy(Canvas c, Active a, float t) {
         Vec3 from = a.origin(), to = a.target(), way = flatWay(to.subtract(from)), side = new Vec3(-way.z, 0, way.x);
-        // Cut paper seen edge on is nothing at all: it turns enough to the eye to be read.
+        // An outline seen edge on is nothing at all: it turns enough to the eye to be read.
         Vec3 eye = flatWay(c.camera().subtract(from)), across = new Vec3(-eye.z, 0, eye.x);
         side = norm(side.add(across.scale(side.dot(across) >= 0 ? 1.2 : -1.2)));
-        switch (a.seed()) {
-            case 0 -> {
-                float whole = a.scale() * 20, on = smooth(0, 4, t) * (1 - smooth(whole, whole + 4, t)), k = clamp(t / whole, 0, 1);
-                if (on <= .01F) return;
-                figure(c, from, side, k * 1.05F, 1, .85F * on, VIOLET);
-                if (c.glow()) {
-                    c.ring(from.add(0, .06, 0), .95F, .05F, VIOLET, .55F * on);
-                    c.ring(from.add(0, .07, 0), .95F * k, .09F, HOT, .8F * on * k);
-                    // Which of them it comes out of.
-                    c.line(from.add(0, .07, 0), from.lerp(to, k).add(0, .07, 0), .05F, VIOLET, .7F * on, .1F * on);
-                }
-            }
-            case 1 -> {
-                float out = InheritanceGeometry.STEPS_OUT, k = easeOut(Math.min(1, t / out));
-                int n = minimal() ? 3 : 6;
-                for (int i = 0; i < n; i++) {
-                    float u = (i + .5F) / n, born = u * out * .6F, folds = smooth(born + 7, born + 15, t);
-                    if (t < born || folds >= 1) continue;
-                    figure(c, from.lerp(to, u), side, 1, 1 - folds, (1 - folds) * .8F, VIOLET);
-                }
-                if (c.glow() && t < 10) {
-                    // The seam down him that it came out of.
-                    float open = smooth(0, 2, t) * (1 - smooth(4, 10, t));
-                    c.line(from.add(0, .05, 0), from.add(0, 2.1, 0), .3F * open, VIOLET, .5F * open, .5F * open);
-                    c.line(from.add(0, .05, 0), from.add(0, 2.1, 0), .07F * open, HOT, open, open);
-                }
-                if (t > out - 2) {
-                    float lands = t - out + 2;
-                    if (c.glow() && lands < 10) c.ring(to.add(0, .07, 0), .5F + 1.3F * easeOut(lands / 10), .1F * (1 - lands / 10), HOT, .8F * (1 - lands / 10));
-                    dust(c, to, .3F, 1.5F, lands, 16, 6, .4F, .3F, DUST, (int) (seedOf(to) * 99));
-                }
-                if (c.glow() && k < 1) c.line(from.add(0, .07, 0), from.lerp(to, k).add(0, .07, 0), .06F, VIOLET, 0, .7F);
-            }
+        switch (a.seed() & 15) {
+            case 0 -> flickers(c, from, side, a.seed() >> 4 & 15, Math.max(1, a.seed() >> 8 & 15), a.seed() >> 12 != 0, t);
+            case 1 -> butterfly(c, from, way.scale(-1), t);
             case 2 -> {
                 int seed = (int) (seedOf(from) * 997);
                 Vec3 feet = from.subtract(0, 1.2, 0);
                 float life = 22, shut = 1 - smooth(0, 5, t);
                 figure(c, feet, side, 1, 1 + .5F * easeOut(t / 5), shut, HOT);
-                sparks(c, from, UP, t, 14, 18, .16F, VIOLET, seed);
-                // Its paper: flat pieces, turning as they fall.
+                sparks(c, from, UP, t, 14, 18, .16F, TimeArt.GOLD, seed);
+                // The second it was made of: its clock bursts off the front of it, stopped.
+                float burst = smooth(0, 9, t);
+                TimeArt.face(c, from, norm(c.camera().subtract(from)), .35F + .9F * easeOut(burst), 10 / 12F, 10 / 60F, TimeArt.GOLD, .95F * (1 - burst));
+                // And its glass: flat pieces, turning as they fall.
                 if (c.soft() && t < life) for (int i = 0; i < (minimal() ? 10 : 22); i++) {
                     float g = TWO_PI * hash(seed, i * 6), up = hash(seed, i * 6 + 1), fast = .05F + .13F * hash(seed, i * 6 + 2), size = .1F + .13F * hash(seed, i * 6 + 3), fade = 1 - smooth(life * .5F, life, t);
                     Vec3 v = new Vec3(cos(g) * fast, .05 + .1 * hash(seed, i * 6 + 4), sin(g) * fast), p = feet.add(cos(g) * .25, .2 + up * 1.7, sin(g) * .25).add(v.scale(t * (1 - t * .016))).add(0, -.006 * t * t, 0);
                     float turn = g + t * (.25F + .3F * hash(seed, i * 6 + 5));
                     Vec3 u = new Vec3(cos(turn), sin(turn * .8F), sin(turn)).scale(size), w = new Vec3(-sin(turn), cos(turn * 1.3F), cos(turn)).scale(size * .7);
-                    float[] tint = mix(HIDE, BONE, hash(seed, i + 300));
+                    float[] tint = i % 3 == 0 ? TimeArt.GOLD : mix(HIDE, TimeArt.VIOLET, hash(seed, i + 300));
                     c.tri(p.subtract(u).subtract(w), p.add(u).subtract(w), p.add(u).add(w), tint, fade, fade, fade);
                     c.tri(p.subtract(u).subtract(w), p.add(u).add(w), p.subtract(u).add(w), tint, fade, fade, fade);
                 }
@@ -188,6 +161,90 @@ final class InheritanceArt {
                 if (c.glow() && t > folds - 2 && t < folds + 8) { float k = (t - folds + 2) / 10; c.ring(to.add(0, 1.2, 0), way, .9F * (1 - k) + .1F, .08F, 0, TWO_PI, VIOLET, 1 - k); }
             }
         }
+    }
+
+    /** Place {@code place} of {@code places}: its clock is drawn round before he first comes to it, and flares each time he does. */
+    private static void flickers(Canvas c, Vec3 at, Vec3 side, int place, int places, boolean quick, float t) {
+        float split = InheritanceGeometry.SPLIT, all = InheritanceGeometry.EVERYWHERE, stays = quick ? InheritanceGeometry.COPIES_WAIT : InheritanceGeometry.MOCKS;
+        float alpha = 1 - smooth(split + stays - 12, split + stays, t);
+        if (alpha <= .003F) return;
+        // When he last came here, and when he last left.
+        float came = -1, left = -1;
+        if (t >= all) came = all;
+        else for (int step = place; InheritanceGeometry.comes(step) <= t; step += places) {
+            came = InheritanceGeometry.comes(step);
+            float next = InheritanceGeometry.comes(step + 1);
+            left = next <= t ? next : -1;
+        }
+        float lit = came < 0 ? 0 : left >= 0 ? 1 - smooth(0, 6, t - left) : t < split ? 1 : lerp(smooth(split, split + 14, t), 1, .45F);
+        // Its hands run back, faster and faster, and all of them stand at twelve as he stays; then they go on.
+        float run = (float) Math.pow(clamp(t / split, 0, 1), 1.7), on = Math.max(0, t - split) / 40;
+        Vec3 dial = at.add(0, .07, 0);
+        TimeArt.mark(c, dial, 1.12F, clamp((t - place * 1.5F) / 8, 0, 1), -run + on / 12, -3 * run + on, lit, alpha);
+        if (!c.glow()) return;
+        if (came >= 0 && t - came < 7) {
+            float k = (t - came) / 7;
+            c.ring(dial, 1.1F + .75F * easeOut(k), .09F * (1 - k), TimeArt.GOLD, .9F * (1 - k));
+            // The seam he comes in by.
+            if (k < .5F) c.line(at.add(0, .05, 0), at.add(0, 2.2, 0), .22F * (1 - 2 * k), TimeArt.GOLD, .7F * (1 - 2 * k), .7F * (1 - 2 * k));
+        }
+        // What he leaves on the air.
+        if (left >= 0 && t - left < 7) figure(c, at, side, 1, 1 - .35F * (t - left) / 7, .9F * (1 - (t - left) / 7), TimeArt.VIOLET);
+        if (t > split && t < split + 12) {
+            float k = (t - split) / 12;
+            c.ring(dial, 1.34F + 1.1F * easeOut(k), .12F * (1 - k), TimeArt.VIOLET, 1 - k);
+        }
+    }
+
+    /** It flutters down in front of the foot he has up, sits there opening and shutting its wings, and the heel comes down on it. */
+    private static void butterfly(Canvas c, Vec3 at, Vec3 ahead, float t) {
+        float heel = InheritanceGeometry.HEEL, lands = heel - 14;
+        Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
+        if (t < heel + .5F) {
+            float down = smooth(2, lands, t), up = 1 - down, in = smooth(0, 5, t);
+            Vec3 p = at.add(ahead.scale(.9 * up + .18 * Math.sin(t * .31) * up)).add(side.scale(.55 * Math.sin(t * .23) * up)).add(0, .1 + 1.75 * up + .12 * Math.sin(t * .9) * up, 0);
+            float flap = t < lands ? .1F + 1.05F * Math.abs(sin(t * .95F)) : .75F + .45F * sin((t - lands) * .5F);
+            Vec3 nose = norm(ahead.scale(-1).add(side.scale(.5 * Math.sin(t * .19) * up)));
+            flutter(c, p, nose, flap, in);
+            if (c.glow()) c.glow(p, .32F, TimeArt.GOLD, .35F * in);
+            return;
+        }
+        float k = (t - heel) / 16;
+        if (k >= 1) return;
+        Vec3 g = at.add(0, .06, 0);
+        if (c.glow()) {
+            c.ring(g, .2F + 1.5F * easeOut(k), .12F * (1 - k), TimeArt.GOLD, 1 - k);
+            c.ring(g, .1F + .8F * easeOut(k), .07F * (1 - k), TimeArt.VIOLET, 1 - k);
+            c.glow(g, .7F * (1 - k), TimeArt.GOLD, .8F * (1 - k) * (1 - k));
+        }
+        sparks(c, g, UP, t - heel, 16, minimal() ? 8 : 20, .17F, TimeArt.GOLD, (int) (seedOf(at) * 991));
+    }
+
+    /** A butterfly's fore and hind wing, round from the shoulder: along its body, and out from it. */
+    private static final float[][] FORE = {{.05F, 0}, {.3F, .14F}, {.44F, .36F}, {.36F, .52F}, {.12F, .5F}, {0, .3F}, {0, .04F}},
+            HIND = {{-.02F, .02F}, {-.02F, .32F}, {-.14F, .42F}, {-.32F, .36F}, {-.4F, .2F}, {-.3F, .08F}, {-.08F, 0}};
+
+    /** A butterfly at {@code p} heading along {@code nose}, its wings {@code flap} radians up off flat. */
+    private static void flutter(Canvas c, Vec3 p, Vec3 nose, float flap, float alpha) {
+        if (!c.glow() && !c.soft() || alpha <= .01F) return;
+        Vec3 side = new Vec3(-nose.z, 0, nose.x);
+        for (int s = -1; s <= 1; s += 2) {
+            Vec3 out = side.scale(s * cos(flap)).add(0, sin(flap), 0);
+            wing(c, p, nose, out, FORE, TimeArt.GOLD, alpha);
+            wing(c, p, nose, out, HIND, TimeArt.VIOLET, alpha);
+        }
+        if (c.soft()) c.line(p.add(nose.scale(.2)), p.subtract(nose.scale(.2)), .07F, HIDE, alpha, alpha);
+        else for (int s = -1; s <= 1; s += 2) c.line(p.add(nose.scale(.18)), p.add(nose.scale(.36)).add(side.scale(s * .09)).add(0, .1, 0), .018F, HOT, .9F * alpha, .5F * alpha);
+    }
+    private static void wing(Canvas c, Vec3 p, Vec3 nose, Vec3 out, float[][] shape, float[] tint, float alpha) {
+        Vec3[] at = new Vec3[shape.length];
+        for (int i = 0; i < at.length; i++) at[i] = p.add(nose.scale(shape[i][0])).add(out.scale(shape[i][1]));
+        for (int i = 1; i + 1 < at.length; i++) {
+            // Its colour laid down plain, dark by the body, then a little light over it.
+            if (c.soft()) { c.tri(at[0], at[i], at[i + 1], HIDE, .5F * alpha, .5F * alpha, .5F * alpha); c.tri(at[0], at[i], at[i + 1], tint, .35F * alpha, .95F * alpha, .95F * alpha); }
+            else c.tri(at[0], at[i], at[i + 1], tint, .1F * alpha, .4F * alpha, .4F * alpha);
+        }
+        if (c.glow()) for (int i = 0; i + 1 < at.length; i++) c.line(at[i], at[i + 1], .026F, tint, .9F * alpha, .9F * alpha);
     }
 
     // =====================================================================================================

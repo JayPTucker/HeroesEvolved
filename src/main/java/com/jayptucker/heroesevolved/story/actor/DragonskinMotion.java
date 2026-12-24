@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.story.actor;
 
+import com.jayptucker.heroesevolved.endgame.InheritanceGeometry;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.motion.BodyPose;
 import com.jayptucker.heroesevolved.story.actor.ActorMotion.Shape;
@@ -212,6 +213,40 @@ final class DragonskinMotion {
                 .to(1, shape().arms(-.55F, .1F, 1.4F, -.55F, -.1F, -1.4F).body(BodyPose.torso(-28, 0, 0).hips(0, -3).stand(3, 5, 3, -5).head(-30, 0)), Ease.DRIVE)
                 .to(after(8), shape().arms(-.5F, .1F, 1.2F, -.5F, -.1F, -1.2F).body(BodyPose.torso(-22, 0, 0).hips(0, -2.5).stand(3, 5, 3, -5).head(-20, 0)), Ease.SMOOTH)
                 .to(after(34), shape().arms(-.3F, .1F, .62F, -.3F, -.1F, -.62F).body(BodyPose.torso(-8, 0, 0).hips(0, -1).stand(2.5, 4, 2.5, -4).head(-4, 0)), Ease.SMOOTH));
+
+        // In one place and then another: a different second of him in each, and nothing between them. Then all of them at once,
+        // every arm of him thrown open.
+        Shape[] seconds = {
+                shape().arms(-.75F, 0, .75F, -.75F, 0, -.75F).body(BodyPose.torso(20, 0, 0).hips(0, -1).stand(3, 4, 3, -4).head(18, 0)),
+                shape().arms(-1.55F, .5F, .5F, .5F, 0, -.95F).body(BodyPose.torso(-10, -42, 8).hips(1, 2).stand(3, 5.5, 3, -5).head(-4, .3)),
+                shape().arms(-2.95F, .1F, -.4F, -2.95F, -.1F, .4F).body(BodyPose.torso(-20, 0, 0).hips(0, -2.5).stand(2, 3, 2, -4).head(-18, 0)),
+                shape().arms(-.95F, .1F, .35F, -2.1F, .3F, -1.0F).body(BodyPose.torso(46, 22, 0).hips(0, -2).stand(5.5, 5.5, 5.5, -5).head(-34, 0)),
+                shape().arms(.45F, .1F, .95F, -1.6F, -.5F, -.45F).body(BodyPose.torso(-6, 40, -8).hips(-1, 2).stand(3, -5, 3, 5.5).head(-6, -.35))};
+        Shape everywhere = shape().arms(-.7F, .1F, 1.4F, -.7F, -.1F, -1.4F).body(BodyPose.torso(-18, 0, 0).hips(0, -2).stand(3, 4.5, 3, -4.5).head(10, 0));
+        Track flicker = new Track(seconds[0]);
+        for (int step = 1, all = InheritanceGeometry.EVERYWHERE; InheritanceGeometry.comes(step) <= all; step++) {
+            float at = InheritanceGeometry.comes(step) / (float) all;
+            boolean last = InheritanceGeometry.comes(step) == all;
+            // (Never the same two together, however many places there are.)
+            flicker.to(at - .001F, seconds[(step - 1 + (step - 1) / 5) % 5], Ease.SMOOTH).to(at, last ? everywhere : seconds[(step + step / 5) % 5], Ease.SNAP);
+        }
+        tracks.put(Swing.FLICKER, flicker);
+        // "Remember?": a claw at his temple, and his head on one side. "Don't step on a butterfly...": up on his toes with that foot
+        // held high over it, wagging the claw at you, arms out like a man on a wire. And down goes the heel. Then he laughs.
+        Shape tap = shape().arms(-2.5F, -.12F, .34F, -.35F, .1F, -.5F).body(BodyPose.torso(12, 14, 13).hips(-1, 1).stand(1.5, 2.5, 1.5, -2).head(-8, .2));
+        Shape wire = shape().arms(-2.75F, .05F, -.28F, -.35F, 0, -1.4F).legs(-1.45F, .1F, .06F, -.04F).knees(1.55F, 0).body(BodyPose.torso(-9, -8, -9).head(12, .1));
+        tracks.put(Swing.MOCK, new Track(everywhere)
+                .to(.13F, tap, Ease.SMOOTH)
+                .to(.2F, tap.copy().add(BODY, -.12F).add(RIGHT_ARM, .25F), Ease.SMOOTH)
+                .to(.26F, tap, Ease.SNAP)
+                .to(.36F, tap.copy().add(BODY, -.05F), Ease.SMOOTH)
+                .to(.52F, wire, Ease.SMOOTH)
+                .to(.93F, wire.copy().add(BODY, -.1F).add(RIGHT_LEG, -.14F), Ease.SMOOTH)
+                .to(1, shape().arms(.55F, 0, .55F, .65F, 0, -.7F).legs(-.55F, .06F, .3F, -.05F).knees(.12F, .2F).body(BodyPose.torso(26, 0, 0).head(16, 0)), Ease.DRIVE)
+                .to(after(9), shape().arms(.35F, 0, .5F, .4F, 0, -.6F).legs(-.5F, .06F, .28F, -.05F).knees(.12F, .2F).body(BodyPose.torso(20, 0, 0).head(12, 0)), Ease.SMOOTH)
+                .to(after(13), shape().arms(-.65F, .15F, 1.15F, -.65F, -.15F, -1.15F).body(BodyPose.torso(-26, 0, 0).hips(0, -3).stand(3, 4, 3, -5).head(-24, 0)), Ease.SNAP)
+                .to(after(20), shape().arms(-.5F, .15F, .95F, -.5F, -.15F, -.95F).body(BodyPose.torso(-20, 0, 0).hips(0, -2).stand(3, 4, 3, -5).head(-18, 0)), Ease.SMOOTH)
+                .to(after(26), prowl, Ease.SMOOTH));
 
         // Gone: an arm across his eyes, and he folds up into it.
         tracks.put(Swing.VANISH, new Track(prowl)

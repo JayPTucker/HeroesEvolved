@@ -117,7 +117,7 @@ public final class InheritanceGifts {
     /** Whether his hands are free: between his moves, on his feet, and nobody has put his gifts out. */
     private static boolean free(Inheritance f) {
         return !f.dampened() && !f.e.still && f.broken <= 0 && f.reeling <= 0 && f.recover <= 0 && f.changing < 0 && f.undoing < 0 && f.falling < 0
-                && f.held == null && f.haulAge < 0 && f.aloft < 0 && f.cocoon < 0 && f.breathAge < 0 && f.ending < 0 && f.laughing <= 0;
+                && f.held == null && f.haulAge < 0 && f.aloft < 0 && f.cocoon < 0 && f.breathAge < 0 && f.ending < 0 && f.laughing <= 0 && f.mocking <= 0;
     }
 
     /** Whether he could take {@code shot} at all: something shot or thrown by one of the people he is fighting. */
@@ -522,7 +522,7 @@ public final class InheritanceGifts {
 
     private static boolean handFree(Inheritance f) {
         return !f.dampened() && !f.e.still && f.broken <= 0 && f.reeling <= 0 && f.recover <= 0 && f.changing < 0 && f.undoing < 0 && f.falling < 0
-                && f.held == null && f.haulAge < 0 && f.aloft < 0 && f.cocoon < 0 && f.ending < 0 && f.laughing <= 0 && !f.airborne
+                && f.held == null && f.haulAge < 0 && f.aloft < 0 && f.cocoon < 0 && f.ending < 0 && f.laughing <= 0 && f.mocking <= 0 && !f.airborne
                 && (f.casting == null || !f.casting.gift());
     }
 

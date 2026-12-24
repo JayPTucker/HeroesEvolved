@@ -2,16 +2,19 @@ package com.jayptucker.heroesevolved.endgame;
 
 import com.jayptucker.heroesevolved.combat.BossGear;
 import com.jayptucker.heroesevolved.combat.BossLocks;
-import com.jayptucker.heroesevolved.combat.Telegraphs;
 import com.jayptucker.heroesevolved.combat.duel.Duel;
 import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.registry.ModEntities;
+import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing;
+import com.jayptucker.heroesevolved.story.dialogue.Speech;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
+import com.jayptucker.heroesevolved.story.sylar.SylarVoice;
 import com.jayptucker.heroesevolved.styles.Piece;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -30,14 +33,18 @@ import static com.jayptucker.heroesevolved.combat.duel.Duel.flat;
 import static com.jayptucker.heroesevolved.endgame.InheritanceGeometry.*;
 
 /**
- * More of Him (the user, December 23, 2026: Sylar "should be able to clone himself and have multiple clones"): a gift he took
- * from somebody. He splits, and one of him steps out for each of the others, so nobody stands off while a friend fights him.
+ * More of Him (the user, December 23, 2026: Sylar "should be able to clone himself and have multiple clones", "with the
+ * Space-Time ability now that he figured out how it works"): since the way back he knows that a second can be gone back to
+ * (time/wayback/WayBackButterfly), so he fights in several at once. He flickers between the places he means to stand in,
+ * faster and faster, a clock turning on the ground in each, until he is in all of them; and one of him is for each of the
+ * others, so nobody stands off while a friend fights him. The first time, all of them stop to laugh at you together.
  * <p>
- * Each copy is a small {@link Duel} of its own on a body of its own: the same marks, the same shields and dodges, shorter
- * strings, half the harm. It is solid and looks like him, with one thing missing: the Dragon's light, along his claws and tail and in his chest. What happens to one
+ * While he flickers his copies' bodies are only places: he is in one or another of them ({@link InheritanceGeometry#there}),
+ * and whatever reaches the one he is in reaches him ({@link #whole}). Once he is in all of them each copy is a small
+ * {@link Duel} of its own on a body of its own: the same marks, the same shields and dodges, shorter strings, half the harm. It is solid and looks like him, with one thing missing: the Dragon's light, along his claws and tail and in his chest. What happens to one
  * happens to him, as the Duplication kit has it (docs/duplication.md): a broken copy costs him health and guard, and breaking
  * the last of a splitting that nobody let home staggers him; one that is left alone goes back into him and mends his guard.
- * He can be stopped at it (a charged blow as he splits, an Ability Dampener), and they are gone when his guard breaks.
+ * He can be stopped at it (a charged blow where he is as he flickers, an Ability Dampener), and they are gone when his guard breaks.
  */
 final class InheritanceCopies {
     private InheritanceCopies() {}
@@ -46,17 +53,20 @@ final class InheritanceCopies {
     static final class Copy extends Duel {
         final Inheritance f;
         final SylarEntity self;
-        final Vec3 from, to;
+        final Vec3 to;
         @Nullable ServerPlayer prey;
-        /** Ticks since it began to step out; into going home, or -1; how many strings it has made; its rest between them. */
-        int age, home = -1, turn, rest = 6;
+        /** Whether it is a copy yet, or still only one of the places he flickers between, and which (0 is his own). */
+        boolean whole;
+        final int place;
+        /** Ticks since it was one; into going home, or -1; how many strings it has made; its rest between them. */
+        int age, home = -1, turn, rest = COPIES_WAIT;
         /** Who struck it last. */
         @Nullable ServerPlayer by;
         private Swing shown = Swing.NONE;
 
-        Copy(Inheritance f, SylarEntity self, Vec3 from, Vec3 to, @Nullable ServerPlayer prey) {
+        Copy(Inheritance f, SylarEntity self, Way way, int place) {
             super(f.level, self);
-            this.f = f; this.self = self; this.from = from; this.to = to; this.prey = prey;
+            this.f = f; this.self = self; this.to = way.to; this.prey = way.prey; this.place = place;
         }
 
         @Override public List<ServerPlayer> fighters() { return f.fighters(); }
@@ -89,7 +99,7 @@ final class InheritanceCopies {
         @Override protected boolean steady() { return home >= 0; }
         @Override protected void breakOpen() { shatter(this, true); }
 
-        /** Whoever it stepped out for while they can fight; then whoever has fewest of him on them. */
+        /** Whoever it is for while they can fight; then whoever has fewest of him on them. */
         private @Nullable ServerPlayer prey() {
             List<ServerPlayer> fighters = fighters();
             if (prey != null && prey.isAlive() && fighters.contains(prey)) return prey;
@@ -98,15 +108,11 @@ final class InheritanceCopies {
 
         void tick() {
             ticks++;
+            // (Only somewhere he is, now and then: it turns to whoever it is for, and nothing moves it off its clock.)
+            if (!whole) { place(to); turn(prey, 14); return; }
             if (home >= 0) { goHome(); return; }
-            if (++age <= STEPS_OUT) {
-                // Out of him, already turned to whoever it is for.
-                float k = Beats.ease(Beats.Ease.SMOOTH, age / (float) STEPS_OUT);
-                Vec3 at = from.lerp(to, k);
-                place(new Vec3(at.x, Math.max(at.y, stand(at.x, at.y + 0.6, at.z) - 0.01), at.z));
-                face(flat((prey == null ? to : prey.position()).subtract(from)));
-                return;
-            }
+            age++;
+            if (f.mocking > 0) { still(); return; }
             if (body.getY() < anchor().y - 9) { home(); return; }
             if (!cuts.isEmpty()) {
                 body.getNavigation().stop();
@@ -166,26 +172,54 @@ final class InheritanceCopies {
     // The move
     // ------------------------------------------------------------------
 
-    /** He plants himself and splits: where each will step out is marked on the ground, and a charged blow stops all of it. */
+    /** He plants himself and splits: a clock on the ground marks each place, he flickers round them, and a charged blow where he is stops all of it. */
     static final InheritanceMoves.Move SPLIT_MOVE = new InheritanceMoves.Move("copies", 1, SPLIT, COPIES_AGAIN, true, false, true,
             (f, t, d) -> !f.copies.isEmpty() || f.ticks < COPIES_FROM || f.ending >= 0 ? 0 : 24,
             (f, t) -> {
                 if (!f.copies.isEmpty()) return false;
-                f.swing(Swing.COMMAND, SPLIT);
                 f.mark = f.body.position();
                 f.ways = ways(f);
+                int places = f.ways.size() + 1;
+                f.swing(Swing.FLICKER, EVERYWHERE);
+                f.sylar.flickers(0, places);
+                clock(f, f.mark, 0, places);
                 for (Way way : f.ways) {
-                    Vec3 at = way.to;
-                    SetPiecePayload.sendSeeded(f.level, Piece.INHERIT_COPY, at, f.mark, SPLIT / 20F, f.sylar, 0, 0);
-                    Telegraphs.circle(f.level, at, 1, SPLIT);
+                    SylarEntity body = ModEntities.SYLAR.get().create(f.level);
+                    if (body == null) continue;
+                    Copy copy = new Copy(f, body, way, f.copies.size() + 1);
+                    body.moveTo(way.to.x, way.to.y, way.to.z, f.body.getYRot(), 0);
+                    body.beginCopy(f.e.phase);
+                    body.flickers(copy.place, places);
+                    copy.face(flat((way.prey == null ? way.to : way.prey.position()).subtract(way.prey == null ? f.mark : way.to)));
+                    copy.swing(Swing.FLICKER, EVERYWHERE);
+                    if (!f.level.addFreshEntity(body)) continue;
+                    f.copies.add(copy);
+                    clock(f, way.to, copy.place, places);
                 }
-                f.sound(f.mark, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1.8F, 0.6F);
+                if (f.copies.isEmpty()) { f.sylar.flickers(0, 0); return false; }
+                f.sound(f.mark, ModSounds.TIME_SLOW_STOP.get(), 1.6F, 0.7F);
                 f.sound(f.mark, SoundEvents.BELL_RESONATE, 1.3F, 0.7F);
                 f.warnOnce("copies");
                 return true;
             },
-            f -> { f.still(); f.turn(f.focus, 10); },
+            f -> {
+                f.still();
+                f.turn(f.focus, 10);
+                // Each time he is somewhere else: a clock's tick there, higher as they come faster.
+                int moves = moves(f.castAge), places = f.copies.size() + 1;
+                if (f.castAge == EVERYWHERE) for (int i = 0; i < places; i++) f.sound(spot(f, i), ModSounds.TIME_BLINK.get(), 0.9F, 0.8F + 0.06F * i);
+                else if (f.castAge < EVERYWHERE && f.castAge == comes(moves)) {
+                    f.sound(spot(f, moves % places), SoundEvents.UI_BUTTON_CLICK.value(), 1.1F, 1 + 0.07F * moves);
+                    f.sound(spot(f, moves % places), SoundEvents.AMETHYST_BLOCK_HIT, 1.3F, 0.6F + 0.06F * moves);
+                }
+            },
             InheritanceCopies::split);
+
+    /** The Space-Time clock on the ground at place {@code place}: it turns until he has split, and runs down after. */
+    private static void clock(Inheritance f, Vec3 at, int place, int places) {
+        SetPiecePayload.sendSeeded(f.level, Piece.INHERIT_COPY, at, f.mark, 1, f.sylar, 0, place << 4 | places << 8 | (f.told("say.copies") ? 1 << 12 : 0));
+    }
+    private static Vec3 spot(Inheritance f, int place) { return place == 0 ? f.body.position() : f.copies.get(place - 1).to; }
 
     /** Whom each of them is for: everybody but the one he is on himself, whoever he has left alone longest first; then round again. */
     private static List<ServerPlayer> preys(Inheritance f) {
@@ -195,10 +229,10 @@ final class InheritanceCopies {
         return out;
     }
 
-    /** Where one of them steps out, and whom it is for. */
+    /** Where one of them stands, and whom it is for. */
     record Way(Vec3 to, @Nullable ServerPlayer prey) {}
 
-    /** Each toward whoever it is for, and never two on one spot. Asked as he begins: they step out where that was marked, wherever anyone has run to since. */
+    /** Each toward whoever it is for, and never two on one spot. Asked as he begins: that is where their clocks are, wherever anyone has run to since. */
     private static List<Way> ways(Inheritance f) {
         List<ServerPlayer> preys = preys(f);
         List<Way> out = new ArrayList<>();
@@ -217,26 +251,61 @@ final class InheritanceCopies {
         return out;
     }
 
+    /** He is in all of them at once, and stays in all of them. */
     private static void split(Inheritance f) {
         f.cameHome = 0;
-        Vec3 me = f.body.position();
-        for (Way way : f.ways) {
-            SylarEntity body = ModEntities.SYLAR.get().create(f.level);
-            if (body == null) continue;
-            body.moveTo(me.x, me.y, me.z, f.body.getYRot(), 0);
-            body.beginCopy(f.e.phase);
-            if (!f.level.addFreshEntity(body)) continue;
-            Copy copy = new Copy(f, body, me, way.to, way.prey);
-            f.copies.add(copy);
-            copy.swing(Swing.PROWL, 0);
-            SetPiecePayload.sendSeeded(f.level, Piece.INHERIT_COPY, me, copy.to, 1, body, 0, 1);
+        f.sylar.flickers(0, 0);
+        // The first time, all of him stop to laugh at you, in one voice. After that they only come.
+        boolean mocks = f.tell("say.copies");
+        for (Copy c : f.copies) {
+            c.whole = true;
+            c.self.flickers(0, 0);
+            c.fresh();
+            if (!mocks) c.swing(Swing.PROWL, 0);
         }
-        f.sound(me, SoundEvents.GLASS_BREAK, 1.4F, 0.6F);
-        f.sound(me, SoundEvents.ENDER_DRAGON_FLAP, 1.4F, 1.5F);
-        f.sayOnce("copies");
-        f.warnOnce("copies_out");
-        // He lets them go first.
-        f.rest = Math.max(f.rest, STEPS_OUT + 10);
+        f.sound(f.body.position(), SoundEvents.GLASS_BREAK, 1.4F, 0.6F);
+        f.sound(f.body.position(), SoundEvents.ENDER_DRAGON_FLAP, 1.4F, 1.5F);
+        // (What to do about them comes once his line has had its time in the box, which would be over it.)
+        f.tellCopiesAt = f.ticks + (mocks ? MOCKS + 30 : 0);
+        if (mocks) mock(f); else f.rest = Math.max(f.rest, COPIES_WAIT + 6);
+    }
+
+    /**
+     * "Remember? Don't step on a butterfly..." (the user's line: he "would mock himself, all three of them at once saying"
+     * it): his own words over the way back's last second (WayBackButterfly: "the butterfly effect... you idiot"), thrown at
+     * whoever was there. One box with all of his names over it, one gesture on every body, and a heel brought down on one.
+     */
+    private static void mock(Inheritance f) {
+        f.mocking = MOCKS;
+        f.holdSwing = f.ticks + MOCKS + 4;
+        int all = f.copies.size() + 1;
+        f.swing(Swing.MOCK, HEEL);
+        butterfly(f, f.sylar);
+        for (Copy c : f.copies) { c.swing(Swing.MOCK, HEEL); butterfly(f, c.self); }
+        Component name = Component.translatable("endgame.heroesevolved.sylar.all_of_him", all).withStyle(net.minecraft.ChatFormatting.DARK_RED);
+        // (The word on how to stop him has had its use, and lies over the box.)
+        for (ServerPlayer p : f.party()) p.displayClientMessage(Component.empty(), true);
+        for (ServerPlayer p : f.party()) Speech.say(p, f.sylar, name, SylarVoice.VOICE, Component.translatable("endgame.heroesevolved.sylar.say.copies"), false, 96);
+    }
+    /** One of light comes down in front of {@code body}, under the foot it is about to put down. */
+    private static void butterfly(Inheritance f, SylarEntity body) {
+        Vec3 to = underfoot(body.position(), Vec3.directionFromRotation(0, body.getYHeadRot()));
+        SetPiecePayload.sendSeeded(f.level, Piece.INHERIT_COPY, new Vec3(to.x, f.stand(to.x, to.y + 0.5, to.z), to.z), body.position(), 1, body, 0, 1);
+    }
+
+    /** All of them stand there laughing, him too: wide open, if anyone has the nerve. */
+    static void tickMock(Inheritance f) {
+        f.still();
+        int age = MOCKS - --f.mocking;
+        List<Vec3> mouths = new ArrayList<>(List.of(f.body.getEyePosition()));
+        for (Copy c : f.copies) mouths.add(c.body.getEyePosition());
+        // They laugh on the same beat, none of them quite in tune with the next.
+        if (age == HEEL + 5 || age == HEEL + 10 || age == HEEL + 15) for (int i = 0; i < mouths.size(); i++) f.sound(mouths.get(i), SoundEvents.WITCH_CELEBRATE, 1.2F, 0.5F + 0.05F * i);
+        if (age == HEEL) for (Vec3 at : mouths) {
+            f.sound(at, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.2F, 1.5F);
+            f.sound(at, SoundEvents.DEEPSLATE_BREAK, 1, 0.7F);
+        }
+        if (f.mocking <= 0) f.rest = 8;
     }
 
     // ------------------------------------------------------------------
@@ -247,16 +316,44 @@ final class InheritanceCopies {
         if (f.copies.isEmpty()) return;
         // An Ability Dampener takes the gift; a change, a fall or his last word takes all of him.
         if (f.dampened() || f.changing >= 0 || f.ending >= 0) { gone(f); return; }
+        if (f.ticks >= f.tellCopiesAt && whole(f)) f.warnOnce("copies_out");
         for (Copy c : List.copyOf(f.copies)) {
             if (c.self.isRemoved()) { over(c); continue; }
-            if (Dampening.dampened(c.self)) { shatter(c, false); continue; }
+            if (Dampening.dampened(c.self)) {
+                // (A round for the place he was in is a round for him: none of them is ever made.)
+                if (!c.whole) { f.cancel(); f.rest = 10; return; }
+                shatter(c, false);
+                continue;
+            }
             if (com.jayptucker.heroesevolved.time.TemporalMobTime.advances(c.self)) c.tick();
         }
     }
 
+    /** The copy that stands in {@code body}, or null: for him, and for a place he only flickers through. */
     static @Nullable Copy of(Inheritance f, Entity body) {
-        for (Copy c : f.copies) if (c.self == body) return c;
+        for (Copy c : f.copies) if (c.self == body && c.whole) return c;
         return null;
+    }
+    /** Whether {@code body} is one of the places he flickers through, other than his own. */
+    static boolean place(Inheritance f, Entity body) {
+        for (Copy c : f.copies) if (c.self == body) return !c.whole;
+        return false;
+    }
+    /** Whether they are copies of him yet, and not only places. */
+    static boolean whole(Inheritance f) { return !f.copies.isEmpty() && f.copies.getFirst().whole; }
+    /** While he flickers: whether a blow at {@code body} finds him in it. */
+    static boolean reaches(Inheritance f, SylarEntity body) {
+        return f.casting != SPLIT_MOVE || caught(f.castAge, body.place(), body.places());
+    }
+
+    /** Stopped before he was done: he is in one place again, and there never were any others. */
+    static void unsplit(Inheritance f) {
+        f.sylar.flickers(0, 0);
+        for (Copy c : List.copyOf(f.copies)) if (!c.whole) {
+            SetPiecePayload.sendSeeded(f.level, Piece.INHERIT_COPY, c.to, f.body.position(), 1, null, 0, 3);
+            over(c);
+        }
+        f.sound(f.body.position(), SoundEvents.BEACON_DEACTIVATE, 1.2F, 1.5F);
     }
 
     /** Whoever has fewest of them on them, him included. */
@@ -329,7 +426,10 @@ final class InheritanceCopies {
     }
 
     /** All of them at once, and it costs him nothing: his guard broke, he changes, or it is over. */
-    static void gone(Inheritance f) { for (Copy c : List.copyOf(f.copies)) shatter(c, false); }
+    static void gone(Inheritance f) {
+        if (!whole(f) && !f.copies.isEmpty()) f.cancel();
+        for (Copy c : List.copyOf(f.copies)) shatter(c, false);
+    }
 
     /** For the console: how worn each is, and whom it is on. */
     static String status(Inheritance f) {

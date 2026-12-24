@@ -84,9 +84,12 @@ public final class InheritancePreview {
             move("hurl", 1, 11, MID, 5, 12, 20, 25, 28, 32, 36, 45, 63, 70),
             new Shot("hurled", 1, 11, MID, (e, f, p) -> InheritanceMoves.begin(f, p, InheritanceMoves.byId("hurl")), 24, 27, 31, 34, 38),
             new Shot("siphon", 1, 6, MID, (e, f, p) -> { charge = 100_000; InheritanceMoves.begin(f, p, InheritanceMoves.byId("siphon")); }, 8, 18, 28, 31, 33, 38, 46, 52, 58, 66, 90),
-            // Three friends in the fight with the player: he splits, they step out, they fight, one is broken, and the rest go home.
+            // Three friends in the fight with the player: he flickers between three places, all of him mock them, they fight, one is broken, and the rest go home.
             new Shot("copies", 1, 7, new Cam(12.5, 4.6, 2.4, 1.2), (e, f, p) -> { friends(e, p); e.still(false); f.ticks = Math.max(f.ticks, InheritanceGeometry.COPIES_FROM); InheritanceMoves.begin(f, p, InheritanceMoves.byId("copies")); },
-                    8, 20, 32, 36, 40, 46, 54, 70, 82, 90, 100, 121, 124, 130, 136, 151, 154, 158, 164),
+                    4, 8, 13, 17, 21, 24, 27, 30, 33, 36, 40, 45, 48, 54, 60, 66, 72, 78, 83, 85, 88, 93, 99, 104, 112, 124, 140, 150, 171, 174, 180, 201, 204, 208),
+            // From in front of him, a little above: the clocks on the ground, and what every one of them does.
+            new Shot("mock", 1, 7, new Cam(7.2, 2.9, 2.2, .9), (e, f, p) -> { friends(e, p); f.told.remove("say.copies"); p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(20); p.setHealth(20); f.otherHandAt = f.ticks + 400; e.still(false); f.ticks = Math.max(f.ticks, InheritanceGeometry.COPIES_FROM); InheritanceMoves.begin(f, p, InheritanceMoves.byId("copies")); },
+                    7, 12, 16, 20, 25, 28, 31, 34, 37, 41, 46, 50, 55, 58, 62, 68, 74, 80, 84, 86, 90, 97, 103, 108),
             new Shot("hand", 1, 5, new Cam(12.5, 4.6, 2.4, 1.2), (e, f, p) -> { friends(e, p); e.still(false); f.otherHandAt = 0; f.ready.put("copies", f.ticks + 9999); InheritanceMoves.begin(f, p, InheritanceMoves.TALONS); }, 8, 20, 30, 34, 38, 44, 60, 80),
             // The end of his reveal: two of the three friends and the player wear a charge, and Cam doesn't.
             new Shot("free", 1, 7, new Cam(12.5, 4.6, 2.4, 1.2), InheritancePreview::free, 6, 12, 18, 40, 47, 50, 53, 56, 66, 80, 96, 103, 107, 111, 114, 116, 119, 126, 150, 182, 192, 204),
@@ -96,7 +99,7 @@ public final class InheritancePreview {
             new Shot("altar", 1, 5, WIDE, (e, f, p) -> e.overloaded(0, p), 6, 16, 40),
             new Shot("change2", 2, 7, NEAR, null, 14, 26, 31, 35, 44, 60),
             new Shot("wings", 2, 5, MID, (e, f, p) -> {}, 20),
-            new Shot("copies2", 2, 7, new Cam(13.5, 5.2, 2.4, 1.2), (e, f, p) -> { friends(e, p); e.still(false); f.ticks = Math.max(f.ticks, InheritanceGeometry.COPIES_FROM); InheritanceMoves.begin(f, p, InheritanceMoves.byId("copies")); }, 24, 34, 38, 44, 52, 66, 80, 95),
+            new Shot("copies2", 2, 7, new Cam(13.5, 5.2, 2.4, 1.2), (e, f, p) -> { friends(e, p); e.still(false); f.ticks = Math.max(f.ticks, InheritanceGeometry.COPIES_FROM); InheritanceMoves.begin(f, p, InheritanceMoves.byId("copies")); }, 12, 20, 28, 36, 40, 47, 60, 75, 84, 98, 115, 130),
             move("scissors", 2, 5.5, MID, 12, 22, 25, 28, 38, 42),
             move("stoop", 2, 9, WIDE, 8, 20, 34, 48, 61, 64, 68, 74),
             move("breath", 2, 8, MID, 14, 26, 34, 48, 62, 76, 110),
@@ -194,11 +197,11 @@ public final class InheritancePreview {
             if (s.start != null) s.start.run(e, e.duel, p);
             else { e.sylar.setHealth(e.sylar.getMaxHealth() * (s.phase == 2 ? .6F : .3F)); e.phaseChange(); }
         });
-        if (s.id.equals("copies") && clock == 6 + 120) server(p -> { var e = EndBattle.current(); if (!e.duel.copies.isEmpty()) InheritanceCopies.shatter(e.duel.copies.getFirst(), true); });
-        if (s.id.equals("copies") && clock == 6 + 150) server(p -> { for (var c : List.copyOf(EndBattle.current().duel.copies)) c.home(); });
+        if (s.id.equals("copies") && clock == 6 + 170) server(p -> { var e = EndBattle.current(); if (!e.duel.copies.isEmpty()) InheritanceCopies.shatter(e.duel.copies.getFirst(), true); });
+        if (s.id.equals("copies") && clock == 6 + 200) server(p -> { for (var c : List.copyOf(EndBattle.current().duel.copies)) c.home(); });
         if (s.id.equals("grounded") && clock == 6 + 30) server(p -> EndBattle.current().duel.wear(1));
         if (s.id.startsWith("free") && clock == last + 5) server(p -> PreviewQuiet.report("INHERIT_" + s.id + " " + CELLS.values() + " " + EndBattle.status(p.getServer())));
-        if ((s.id.startsWith("copies") || s.id.startsWith("free") || s.id.equals("hand")) && clock > 6) server(p -> keep(EndBattle.current()));
+        if ((s.id.startsWith("copies") || s.id.equals("mock") || s.id.startsWith("free") || s.id.equals("hand")) && clock > 6) server(p -> keep(EndBattle.current()));
         if (s.id.equals("returned") && clock == 6 + 26) server(p -> { var f = EndBattle.current().duel; for (var stone : List.copyOf(f.stones)) f.turnStone(stone, p, 1); });
         if (s.id.equals("hurled") && clock == 6 + 26) server(p -> { var f = EndBattle.current().duel; for (var rock : List.copyOf(f.rocks)) InheritanceGifts.turn(f, rock, p, 1); });
         if ((s.id.equals("catch") || s.id.equals("bullets") || s.id.equals("siphon")) && clock == last + 5) server(p -> PreviewQuiet.report("INHERIT_" + s.id + " health " + p.getHealth() + " charge " + charge + " " + EndBattle.sylarStatus()));

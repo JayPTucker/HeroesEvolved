@@ -236,6 +236,15 @@ right. Kept: the stages, the knots and locks, the fall, the reveal, and everythi
   (bullets, tooltips, music, credit) must be asked of a copy too. Each outlives nothing: his guard breaking, a phase, a
   dampener and the end of the fight all take them (`hisCopiesNeverOutliveWhatHoldsThem`). The real one must be told apart
   at a glance: only he carries light.
+- **A boss who is in several places by turns is several bodies on one clock.** He splits by flickering between the places his
+  copies will stand in (`InheritanceGeometry.there(age, place, places)`, read by the server, the clocks on the ground and the
+  renderer). The copies' bodies stand there from the start, flagged with their place (`SylarEntity.flickers`), and the client
+  draws only the one he is in; teleporting one body instead smears it across the arena. Three things this needs: until the
+  split lands every question about those bodies is about **him** (`EndBattle.sylarDuel`), a blow counts only where he is or was
+  four ticks ago (`caught`, for lag; if every place counted, four players at arm's length would always stop it), and the client
+  reads the age off one shared set piece, because each body's own synced data arrives a tick apart and showed two of him, or none.
+- **A line said by all of them at once is one box with all their names** ("Sylar x3"), one swing begun on every body on the same
+  tick, and each body's own laugh a little out of tune. Say it once a fight; the next splitting goes straight on.
 - **Draining armor from any mod is one question:** `Burning.discharge` through Forge Energy, a share of what the piece can
   hold for each point of damage, then keep it empty for a while (`SuitDrain`). Without that hold, a MekaSuit or an energy
   cube in the bag fills it again before the next blow. Test with the real mods in the run (`-PpackMods`): they differ in

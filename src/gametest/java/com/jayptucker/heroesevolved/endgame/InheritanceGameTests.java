@@ -133,6 +133,7 @@ public final class InheritanceGameTests {
             for (String warn : List.of("broken", "undo", "echo", "ghost", "wings", "ghosted", "throat", "throat_you", "second", "stoop", "cocoon", "towerfall", "endings", "catch", "hurl", "siphon", "other_hand",
                     "copies", "copies_out", "supercharged", "grounded"))
                 h.assertTrue(texts.has("endgame.heroesevolved.sylar.warn." + warn), "Players are told about " + warn);
+            h.assertTrue(texts.has("endgame.heroesevolved.sylar.all_of_him"), "His box has a name for all of him");
         } catch (java.io.IOException error) { throw new AssertionError(error); }
         h.succeed();
     }
@@ -685,7 +686,7 @@ public final class InheritanceGameTests {
         fight(h, 1, (e, f, p) -> {
             f.ticks = Math.max(f.ticks, COPIES_FROM);
             begin(h, f, p, "copies");
-            quietly(e, SPLIT + STEPS_OUT + 1);
+            quietly(e, SPLIT + 1);
             h.assertTrue(f.copies.size() == 1, "One of him is out");
             var copy = f.copies.getFirst();
             for (var gun : List.of(com.jayptucker.heroesevolved.weapons.PowerWeapons.DAMPENER_GUN, com.jayptucker.heroesevolved.weapons.PowerWeapons.AGENT_RIFLE)) {

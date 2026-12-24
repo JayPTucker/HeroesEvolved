@@ -331,11 +331,19 @@ He doesn't fight one of you while the rest watch.
 - **His copies.** He splits himself: see below.
 - **His blows drain powered armor,** as the Dragon's do ("Powered armor, and everyone else", above).
 
-**His copies.** *"So many of you, and only one of me. Let's fix that."* Outlines of him, like cut paper, draw themselves on the
-ground round him, and copies of him step out into them: one for each of you he isn't fighting himself, up to two in the first
-phase, three in the second and four in the last. Each goes after somebody of its own.
+**His copies.** The way back taught him that a second can be gone back to, and he uses it. The gold and violet clock of
+Space-Time opens on the ground under him, and another in each place he means to stand. He flickers between them, one after
+another and faster each time, an outline of him left on the air where he was, until he is in all of them at once. There is one
+for each of you he isn't fighting himself, up to two in the first phase, three in the second and four in the last, and each goes
+after somebody of its own.
 
-- **Hit him hard as he splits** (a charged blow) and none of them get out.
+The first time, all of him stop to laugh at you before they come, in one voice: *"Remember? Don't step on a butterfly..."* Each
+taps his temple, holds one foot up over a butterfly of light, and brings his heel down on it. Nobody is hurt by it, and all of
+them are open while they laugh (he takes a quarter more). After that he only says it with his claws.
+
+- **Hit him hard where he is as he flickers** (a charged blow) and there is only one of him again. A blow at a clock he isn't
+  standing on finds nothing; one just after he has left it still counts. It takes about two seconds in all. A dampener's round
+  at any of them stops it too.
 - **Tell them apart by the light.** The Dragon's light burns in him, along his claws and his wings and tail. His copies are dark.
 - They hit half as hard as he does, drain suits as he does, and stop bullets as he does.
 - **Break one and he feels it:** it costs him some of his health and some of his guard, and breaking the last of them
@@ -381,7 +389,7 @@ Damage is before armour, for a party of the right level, and grows by 8% a phase
 | **The Catch** | 1 | See below | Leave the lane, or hit him hard while he holds them |
 | **Torn Ground** | 1 | He pulls rocks out of the island, hangs them over his shoulders and throws them one at a time, the last one late (8 each) | Step off each mark; a power that turns shots sends one back |
 | **The Siphon** | 1 | See below | Get off the mark |
-| **His copies** | 1 | See "All of you at once" | A charged blow as he splits; then break them before they go back into him |
+| **His copies** | 1 | See "All of you at once" | A charged blow where he is as he flickers; then break them before they go back into him |
 | **The Stoop** | 2 | He goes up out of reach and dives three times down long lanes (13 each) | Off the lanes; drag him down with a power, or cut him as he passes |
 | **The Breath** | 2 | The Dragon's fire, out of a man: it sweeps half round him and leaves the ground burning (7, then 2) | Go round with it, or get behind him |
 | **The Cocoon** | 2 | He shuts himself in his wings and his guard mends; then they burst open (14) | Break them open and he can't fly for a while; or be somewhere else |

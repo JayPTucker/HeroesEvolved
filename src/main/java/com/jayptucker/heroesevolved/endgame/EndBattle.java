@@ -135,7 +135,7 @@ public final class EndBattle {
     public static Inheritance duelIn(ServerLevel level){return current!=null&&current.level==level&&current.stage==SYLAR?current.duel:null;}
     /** The hand-to-hand fight {@code body} is in: his, or one of his copies'. */
     public static com.jayptucker.heroesevolved.combat.duel.Duel duelOf(SylarEntity body){InheritanceCopies.Copy copy=copy(body);return copy!=null?copy:sylarDuel(body);}
-    public static Inheritance sylarDuel(SylarEntity sylar){return current!=null&&current.sylar==sylar?current.duel:null;}
+    public static Inheritance sylarDuel(SylarEntity sylar){return current!=null&&(current.sylar==sylar||current.duel!=null&&InheritanceCopies.place(current.duel,sylar))?current.duel:null;}
     /** The stones he has torn off the towers and not yet dropped: a power can turn one round (combat/BossLocks). */
     public static List<com.jayptucker.heroesevolved.combat.BossLocks.Lockable> lockables(ServerLevel level,AABB box){
         if(current==null||current.duel==null||current.level!=level)return List.of();
@@ -150,6 +150,14 @@ public final class EndBattle {
     }
     public static boolean sylarHit(SylarEntity sylar,DamageSource source,float incoming){
         InheritanceCopies.Copy copy=copy(sylar);if(copy!=null)return InheritanceCopies.hit(copy,source,incoming);
+        Inheritance duel=sylarDuel(sylar);
+        if(duel!=null&&sylar.places()>0){
+            // He is splitting, and in one place after another: a blow finds him only in the one he is in (or was a moment ago).
+            if(!InheritanceCopies.reaches(duel,sylar)&&!com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source))return false;
+            if(!current.hit(current.sylar,source,incoming,false))return false;
+            if(sylar!=current.sylar&&!sylar.isRemoved())sylar.level().broadcastDamageEvent(sylar,source);
+            return true;
+        }
         return current!=null&&current.sylar==sylar&&current.hit(sylar,source,incoming,false);
     }
     /** The copy of him that stands in {@code body} (InheritanceCopies), or null for him himself. */
