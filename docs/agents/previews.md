@@ -18,6 +18,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   Add `-Pagain=12` to run each scene twelve times when a fault comes only now and then. A foe there has no goals, so
   push it (`Scene.each`); `getNavigation().moveTo` does nothing.
 - **The compass tree** (`tools/compass-tree-preview.init.gradle`): a new power's Build page empty, half learned and full.
+  **`-Pevery`** photographs the Build page of all 28 powers, old and new (`-Ppower=a,b` for some), at 1920x1080 with GUI
+  scales 2, 3 and 4 and at 1280x720 with 3, and prints `TREE_PAGE PASS` or `FAIL` for each: it fails if any name overlaps
+  something or is cut short. Run it after renaming a skill, changing a tree's shape or touching `CompassTree`,
+  `CompassLabels` or `PowersScreen`. All 28 take about three minutes in a cloud container.
 - **Electrokinesis's Charge** (`tools/charge-preview.init.gradle`, `uitest/ChargeAuraPreview`, flag
   `heroes.preview.charge`, `-Ptag=<name>` for before/after sets): the field and arcs from the side, the front and two
   poses, first person and cupped palms at 20, 55 and 100 Charge with husks present, at dusk, then the HUD meter empty,
