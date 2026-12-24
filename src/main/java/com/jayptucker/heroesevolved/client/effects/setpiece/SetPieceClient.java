@@ -344,7 +344,7 @@ public final class SetPieceClient {
                 && !ShadeBody.live()
                 && !OvergrowthBody.live()
                 && !EntropyBody.live()
-                && !CircuitArt.live()
+                && !CircuitArt.live() && !SecondArt.live() && !TimeFieldArt.live()
                 && !GirdersArt.live()
                 && !BeamArt.live() && !ShipArt.live() && !TowerArt.live()
                 && !TrueBlueArt.live()
@@ -534,6 +534,8 @@ public final class SetPieceClient {
             OvergrowthBody.drawLive(c);
             EntropyBody.drawLive(c);
             CircuitArt.drawLive(c);
+            TimeFieldArt.drawLive(c);
+            SecondArt.drawLive(c);
             TrueBlueArt.drawLive(c);
             CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);

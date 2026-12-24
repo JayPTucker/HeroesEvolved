@@ -1,128 +1,110 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
-import com.jayptucker.heroesevolved.combat.PowerCombos;
+import com.jayptucker.heroesevolved.client.ClientTimeFlow;
+import com.jayptucker.heroesevolved.client.effects.GuestClocks;
+import com.jayptucker.heroesevolved.client.effects.TimeGhosts;
+import com.jayptucker.heroesevolved.client.effects.TimeVeilClient;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
+import com.jayptucker.heroesevolved.combo.Elsewhen;
+import com.jayptucker.heroesevolved.combo.IceAge;
+import com.jayptucker.heroesevolved.combo.ThousandThunders;
 import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.time.SecondSelf;
 import com.jayptucker.heroesevolved.time.TimeGeometry;
+import com.jayptucker.heroesevolved.time.TimeUltimates;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.ParticleStatus;
-import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Set;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
+import static com.jayptucker.heroesevolved.client.effects.setpiece.TimeShapes.*;
+import static net.minecraft.util.Mth.*;
 
 /**
- * Space-Time's skill tree, in the power's grammar: clockwork made of light. Every piece is built from three primitives:
- * a clock {@link #face} (two rings, twelve marks with every third longer, and two hands), a {@link #seam} (a three-layer
- * line of folded space) and hanging {@link #motes}. Colour and the hands carry the meaning:
- * <ul>
- *   <li>stopped time is cold violet and ice, hands held at ten past ten, motes perfectly still;</li>
- *   <li>hurried time is amber and gold, hands racing forward, sand pouring;</li>
- *   <li>undone time is violet, hands spinning backward;</li>
- *   <li>space is a gold seam and a hole that pinches shut.</li>
- * </ul>
+ * What Space-Time does to the world, in {@link TimeShapes}'s clockwork: whatever has stopped is violet, with its hands at ten past ten;
+ * whatever is running, hurried or yours is gold; a road through space is a hole that pinches shut, a seam, and a clock that opens
+ * where somebody is now. The seconds themselves, the dial and the sword's cuts are {@link SecondArt}'s; the ground a field covers is
+ * {@link TimeFieldArt}'s.
  */
 final class TimeArt {
-    static final float[] GOLD = rgb(0xFFD27A), VIOLET = rgb(0x9A7CFF);
-    private static final float[] AMBER = rgb(0xE8A43C), DEEP = rgb(0x5B3FD1),
-            PALE = rgb(0xF4EBFF), ICE = rgb(0xC9C2FF);
-    /** Dark outlines drawn with normal blending behind the light, so the colours hold against a bright sky. */
-    private static final float[] DUSK = rgb(0x2E1F6B), BRONZE = rgb(0x6B4310);
-    /** Ten past ten, the hands of a stopped clock: hour and minute as fractions of a turn. */
-    private static final float STOP_HOUR = 10 / 12F + 1 / 72F, STOP_MINUTE = 10 / 60F;
-    private static final Set<Piece> RELEASED = Set.of(Piece.TIME_RELEASE);
-    /** A Stopped Clock's shell gives way to the next sending of itself, or to time catching up. */
+    static final float[] GOLD = TimeShapes.GOLD, VIOLET = TimeShapes.VIOLET;
+    /** Somebody stopped is let go, or stopped again. */
+    private static final Set<Piece> STILL_ENDS = Set.of(Piece.TIME_STASIS, Piece.TIME_RELEASE);
+    /** A Stopped Clock's hour gives way to the next sending of itself, or to time catching up. */
     private static final Set<Piece> CLOCK_ENDS = Set.of(Piece.TIME_CLOCK, Piece.TIME_CLOCK_BREAK);
 
     private TimeArt() {}
 
     static void draw(Canvas c, Active a, float t) {
-        if (c.solid()) return;
         switch (a.piece()) {
             case TIME_STASIS -> stasis(c, a, t);
             case TIME_RELEASE -> release(c, a, t);
             case TIME_ANCHOR -> anchor(c, a, t);
-            case TIME_SECOND -> second(c, a, t);
+            case TIME_SECOND -> wayBack(c, a, t);
             case TIME_SEAL -> seal(c, a, t);
             case TIME_SEAL_BREAK -> sealBreak(c, a, t);
             case TIME_CUT -> cut(c, a, t);
             case TIME_SNAP -> snap(c, a, t);
-            case TIME_MARK -> mark(c, a, t);
+            case TIME_MARK -> known(c, a, t);
             case TIME_FORWARD -> forward(c, a, t);
             case TIME_SPLIT -> split(c, a, t);
             case TIME_OTHER -> other(c, a, t);
             case TIME_CLOCK -> clock(c, a, t);
             case TIME_CLOCK_BREAK -> clockBreak(c, a, t);
-            case TIME_FOLD -> fold(c, a, t);
+            case TIME_FOLD -> reach(c, a, t);
             case TIME_BACK -> back(c, a, t);
+            case TIME_HOLE -> hole(c, a.origin(), a.target(), t, clamp(a.scale(), .5F, 1.6F), 1);
+            case TIME_TAKES -> takes(c, a, t);
+            case TIME_BURST -> burst(c, a, t);
+            case TIME_ROAD -> road(c, a, t);
+            case TIME_ARRIVE -> arrive(c, a, t);
+            case TIME_PULSE -> pulse(c, a, t);
             default -> { }
         }
     }
 
-    // ------------------------------------------------------------------
-    // Guests: the clock under the feet of whoever moves in a traveller's time
-    // ------------------------------------------------------------------
+    /** As {@link TimeShapes#face}, for others who draw with this power's clock: warm colours run, cold ones have stopped. */
+    static void face(Canvas c, Vec3 at, Vec3 axis, float r, float hour, float minute, float[] body, float alpha) {
+        TimeShapes.face(c, at, axis, r, hour, minute, body[0] > body[2], alpha);
+    }
 
-    static boolean guestsLive() { return com.jayptucker.heroesevolved.client.effects.GuestClocks.live(); }
+    // ---- Guests: the clock under the feet of whoever moves in a traveller's time
+
+    static boolean guestsLive() { return GuestClocks.live() || TimeGhosts.mark(1) != null; }
 
     /**
-     * Every guest's clock ({@code GuestClocks}): a face flat on the ground under their feet, its hands running while the
-     * world round them crawls (amber and gold in slowed time) or stands still (violet in stopped time), inside a thin ring
-     * drawn like the field's own edge. It builds in as Matter Assembly's pieces do: the rim is drawn round first (the
-     * plan), then the marks and hands snap in with a bright ring thrown out across the ground; it shrinks away when
-     * they leave. Hidden from anyone for whom the guest is hidden (frozen viewers of stopped time).
+     * Every guest's clock ({@link GuestClocks}): a face flat under their feet, its hands running, because theirs do. Its marks go down one
+     * at a time as they join and the rim closes through them; it shrinks away when they leave. Hidden from anyone for whom the guest is.
      */
     static void guests(Canvas c) {
         if (c.solid() || c.level == null) return;
         long now = c.level.getGameTime();
-        for (var clock : com.jayptucker.heroesevolved.client.effects.GuestClocks.clocks()) {
-            net.minecraft.world.entity.Entity guest = c.level.getEntity(clock.entity);
-            if (guest != null && (guest.isInvisible() || com.jayptucker.heroesevolved.client.effects.TimeVeilClient.hidden(guest))) continue;
+        Vec3 back = TimeGhosts.mark(c.partial);
+        if (back != null) {
+            // Yours alone: where letting go would put you, and its hands run the way you'd be going.
+            float run = -(float) (c.now() % 1200) / 10;
+            TimeShapes.face(c, back.add(0, .05, 0), UP, .72F, run / 12, run, true, .9F);
+            marks(c, back.add(0, .05, 0), UP, .8F, .08F, .03F, 0, true, .6F);
+        }
+        for (var clock : GuestClocks.clocks()) {
+            Entity guest = c.level.getEntity(clock.entity);
+            if (guest != null && (guest.isInvisible() || TimeVeilClient.hidden(guest))) continue;
             Vec3 feet = clock.gone >= 0 || guest == null ? clock.last : guest.getPosition(c.partial);
             if (feet == null || feet.distanceToSqr(c.camera()) > 96 * 96) continue;
-            float age = now - clock.since + c.partial;
-            float going = clock.gone < 0 ? 0 : Math.min(1, (now - clock.gone + c.partial) / com.jayptucker.heroesevolved.client.effects.GuestClocks.GONE);
-            guestClock(c, new Vec3(feet.x, clock.ground + .04, feet.z), age, going, clock.stopped);
-        }
-    }
-
-    private static void guestClock(Canvas c, Vec3 at, float age, float going, boolean stopped) {
-        float build = com.jayptucker.heroesevolved.client.effects.GuestClocks.BUILD;
-        float[] body = stopped ? VIOLET : AMBER, trim = stopped ? ICE : GOLD;
-        float leave = 1 - going * going;
-        float r = .82F * (1 - .35F * going), alpha = leave;
-        if (alpha <= .003F) return;
-        // The plan: the rim drawn round from twelve o'clock.
-        float sweep = Mth.TWO_PI * smooth(0, build * .6F, age);
-        if (sweep < Mth.TWO_PI - 1e-3F) {
-            if (c.soft()) c.ring(at, UP, r, .08F, 0, sweep, shade(body), .3F * alpha);
-            if (c.glow()) {
-                c.ring(at, UP, r, .16F, 0, sweep, DEEP, .3F * alpha);
-                c.ring(at, UP, r, .045F, 0, sweep, body, .85F * alpha);
-                c.ring(at, UP, r, .015F, 0, sweep, PALE, .8F * alpha);
-            }
-        }
-        // Then the face snaps in, its hands running: a turn of the minute hand every two seconds.
-        float in = smooth(build * .55F, build, age);
-        if (in > 0) {
-            float minute = age / 40F, hour = minute / 12F;
-            face(c, at, UP, r, hour, minute, body, alpha * in);
-            // The thin ring round it, drawn like the field's edge along the ground.
-            if (c.soft()) c.ring(at, UP, r * 1.2F, .05F, 0, Mth.TWO_PI, shade(body), .25F * alpha * in);
-            if (c.glow()) {
-                c.ring(at, UP, r * 1.2F, .1F, 0, Mth.TWO_PI, body, .22F * alpha * in);
-                c.ring(at, UP, r * 1.2F, .022F, 0, Mth.TWO_PI, trim, .7F * alpha * in);
-            }
-            if (c.soft()) c.disc(at.add(0, -.01, 0), UP, r * 1.05F, shade(body), .12F * alpha * in, 0);
-        }
-        // The seam as it lands: a bright ring thrown out across the ground, and a flash at the hub.
-        if (c.glow() && age >= build * .55F && age < build * 1.8F) {
-            float k = smooth(build * .55F, build * 1.8F, age);
-            c.ring(at, UP, r * (1 + .7F * k), .05F * (1 - k) + .01F, 0, Mth.TWO_PI, trim, .9F * (1 - k) * alpha);
-            c.glow(at.add(0, .02, 0), .25F + .3F * (1 - k), PALE, .6F * (1 - k) * alpha);
+            float age = now - clock.since + c.partial, going = clock.gone < 0 ? 0 : Math.min(1, (now - clock.gone + c.partial) / GuestClocks.GONE), alpha = 1 - going * going, r = .82F * (1 - .35F * going);
+            if (alpha <= .01F) continue;
+            Vec3 at = new Vec3(feet.x, clock.ground + .04, feet.z);
+            float build = GuestClocks.BUILD, in = smooth(build * .55F, build, age), minute = (float) (c.now() % 480) / 40F;
+            if (in < 1) arc(c, at, UP, r, .06F, smooth(0, build * .8F, age), true, alpha * (1 - in));
+            TimeShapes.face(c, at, UP, r, minute / 12, minute, true, alpha * in);
+            // They are the only thing here that isn't what the rest is: a stopped rim outside the running one.
+            if (clock.stopped) marks(c, at, UP, r * 1.12F, .07F, .03F, 0, false, alpha * in);
+            if (age >= build * .7F && age < build * 2) tick(c, at, UP, (age - build * .7F) * 1.4F, true, r * 1.1F, alpha);
         }
     }
 
@@ -133,973 +115,623 @@ final class TimeArt {
      */
     static void mark(Canvas c, Vec3 at, float r, float drawn, float hour, float minute, float lit, float alpha) {
         if (alpha <= .003F || drawn <= 0) return;
-        float in = smooth(.55F, 1, drawn), sweep = Mth.TWO_PI * Math.min(1, drawn * 1.4F), glow = alpha * (.5F + .5F * lit);
-        float turn = minute * Mth.TWO_PI * .5F;
+        float in = smooth(.55F, 1, drawn), sweep = Math.min(1, drawn * 1.4F), glow = alpha * (.5F + .5F * lit), turn = minute * PI;
         if (c.soft()) {
             // Its colours laid down plain first, on something dark: on pale ground the light alone comes out white.
             c.disc(at.add(0, -.015, 0), UP, r * 1.4F, DUSK, .72F * alpha * in, .3F * alpha * in);
-            c.ring(at, UP, r, .075F, 0, sweep, AMBER, .9F * alpha);
-            c.ring(at, UP, r * 1.2F, .035F, 0, sweep, AMBER, .75F * alpha * in);
-            for (int i = 0; i < 3; i++) c.ring(at, UP, r * 1.34F, .06F, turn + i * Mth.TWO_PI / 3, turn + i * Mth.TWO_PI / 3 + 1.35F, VIOLET, .9F * alpha * in);
+            c.ring(at, UP, r, .075F, 0, TWO_PI * sweep, AMBER, .9F * alpha);
+            for (int i = 0; i < 3; i++) c.ring(at, UP, r * 1.34F, .06F, turn + i * TWO_PI / 3, turn + i * TWO_PI / 3 + 1.35F, VIOLET, .9F * alpha * in);
         }
-        if (in < 1 && c.glow()) {
-            c.ring(at, UP, r, .16F, 0, sweep, DEEP, .3F * alpha);
-            c.ring(at, UP, r, .05F, 0, sweep, GOLD, .9F * alpha);
-            c.ring(at, UP, r, .016F, 0, sweep, PALE, .8F * alpha);
-        }
-        face(c, at, UP, r, hour, minute, AMBER, glow * in * .8F);
+        if (in < 1) arc(c, at, UP, r, .09F, sweep, true, alpha * (1 - in));
+        TimeShapes.face(c, at, UP, r, hour, minute, true, glow * in);
+        marks(c, at, UP, r * 1.12F, .06F * r, .03F, 0, true, glow * in * .7F);
         if (!c.glow() || in <= 0) return;
-        c.ring(at, UP, r * 1.2F, .022F, 0, Mth.TWO_PI, GOLD, .5F * glow * in);
-        // Three arcs of the outer wheel, against the hands.
         for (int i = 0; i < 3; i++) {
-            float from = turn + i * Mth.TWO_PI / 3;
+            float from = turn + i * TWO_PI / 3;
             c.ring(at, UP, r * 1.34F, .12F, from, from + 1.35F, DEEP, .35F * glow * in);
             c.ring(at, UP, r * 1.34F, .045F, from, from + 1.35F, VIOLET, .6F * glow * in);
         }
         if (lit > .01F) {
             c.disc(at, UP, r * 1.05F, AMBER, .42F * lit * alpha, .08F * lit * alpha);
-            c.ring(at, UP, r * 1.06F, .07F, 0, Mth.TWO_PI, GOLD, .75F * lit * alpha);
+            c.ring(at, UP, r * 1.06F, .07F, 0, TWO_PI, GOLD, .75F * lit * alpha);
         }
     }
 
-    // ------------------------------------------------------------------
-    // Primitives
-    // ------------------------------------------------------------------
+    // ---- Stopped
 
     /**
-     * A clock face across {@code axis}: hands at {@code hour} and {@code minute} (fractions of a turn). The rim is a
-     * halo, a body and a core; the marks and hands take the body's colour with pale cores.
-     */
-    static void face(Canvas c, Vec3 at, Vec3 axis, float r, float hour, float minute, float[] body, float alpha) {
-        if (alpha <= .003F || r <= .02F) return;
-        float k = Math.min(1, r / 1.5F) * .6F + .4F;
-        float h = -hour * Mth.TWO_PI, m = -minute * Mth.TWO_PI;
-        if (c.soft()) {
-            // A dark rim and hands behind the light: in daylight the glow alone washes out to white.
-            float[] dark = shade(body);
-            c.ring(at, axis, r, .11F * k, 0, Mth.TWO_PI, dark, .32F * alpha);
-            c.ring(at, axis, r * .86F, .05F * k, 0, Mth.TWO_PI, dark, .2F * alpha);
-            c.spoke(at, axis, h, 0, r * .5F, .1F * k, dark, .3F * alpha);
-            c.spoke(at, axis, m, 0, r * .78F, .08F * k, dark, .3F * alpha);
-            return;
-        }
-        if (!c.glow()) return;
-        c.ring(at, axis, r, .2F * k, 0, Mth.TWO_PI, DEEP, .35F * alpha);
-        c.ring(at, axis, r, .055F * k, 0, Mth.TWO_PI, body, .85F * alpha);
-        c.ring(at, axis, r, .018F * k, 0, Mth.TWO_PI, PALE, .75F * alpha);
-        c.ring(at, axis, r * .86F, .03F * k, 0, Mth.TWO_PI, body, .55F * alpha);
-        boolean fine = !minimal();
-        for (int i = 0; i < 12; i++) {
-            if (!fine && i % 3 != 0) continue;
-            boolean major = i % 3 == 0;
-            float ang = i * Mth.TWO_PI / 12;
-            c.spoke(at, axis, ang, r * (major ? .66F : .74F), r * .84F, (major ? .05F : .03F) * k, major ? PALE : body, .9F * alpha);
-        }
-        c.spoke(at, axis, h, 0, r * .5F, .07F * k, body, .9F * alpha);
-        c.spoke(at, axis, h, 0, r * .5F, .022F * k, PALE, alpha);
-        c.spoke(at, axis, m, 0, r * .78F, .05F * k, body, .9F * alpha);
-        c.spoke(at, axis, m, 0, r * .78F, .018F * k, PALE, alpha);
-        c.glow(at, .16F * k + .04F, PALE, .8F * alpha);
-    }
-
-    private static float[] shade(float[] body) { return body == GOLD || body == AMBER ? BRONZE : DUSK; }
-
-    /** A line of folded space: deep halo, violet body, pale core. */
-    private static void seam(Canvas c, Vec3 a, Vec3 b, float width, float[] body, float alpha) {
-        if (alpha <= .003F) return;
-        if (c.soft()) { c.line(a, b, width * 1.8F, shade(body), .3F * alpha, .3F * alpha); return; }
-        if (!c.glow()) return;
-        c.line(a, b, width * 3.2F, DEEP, .4F * alpha, .4F * alpha);
-        c.line(a, b, width, body, .85F * alpha, .85F * alpha);
-        c.line(a, b, width * .35F, PALE, alpha, alpha);
-    }
-
-    /**
-     * Motes round a point: {@code fall} 0 hangs them still (stopped time), more lets them drift down at that many blocks a
-     * tick (hurried sand). Deterministic from the seed.
-     */
-    private static void motes(Canvas c, Vec3 at, float r, float h, int seed, int n, float fall, float time, float[] col, float alpha) {
-        if (!c.glow() || alpha <= .003F) return;
-        if (minimal()) n = Math.max(2, n / 3);
-        for (int i = 0; i < n; i++) {
-            float ang = hash(seed, i) * Mth.TWO_PI, rr = r * Mth.sqrt(hash(seed, i + 40));
-            float y = hash(seed, i + 80) * h;
-            if (fall != 0) y = ((y - fall * time) % h + h) % h;
-            c.glow(at.add(Mth.cos(ang) * rr, y, Mth.sin(ang) * rr), .07F + hash(seed, i + 120) * .05F, col, alpha * (.5F + hash(seed, i + 160) * .5F));
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // Stillness
-    // ------------------------------------------------------------------
-
-    /**
-     * Selective Stasis (and anything a seal or Moment's Edge holds): a cold clock under the creature with its hands
-     * stopped at ten past ten, a crown face over its head, and a cage of three ice rings that do not turn. Motes hang
-     * round it, perfectly still. Stops drawing the moment the release arrives.
+     * Somebody who has stopped: the clock at their feet, and round them the arc of what is left of it, when that is known (the seed is
+     * how long is left and how long it was, {@link TimeGeometry#stopped}; 0 when a hand is holding them and might not let go).
      */
     private static void stasis(Canvas c, Active a, float t) {
-        if (SetPieceClient.superseded(a, RELEASED, a.start() + (long) t)) return;
-        float h = Math.max(.6F, a.scale()), r = Math.max(.6F, h * .45F);
-        Vec3 o = a.at(c);
-        // Dimmed when it is right by the camera: Moment's Edge lands you a step behind a caged creature.
-        float f = fade(t, a.piece().ticks, 2, 2) * near(c, o.add(0, h * .5, 0), 1, 3);
-        face(c, o.add(0, .04, 0), UP, r * 1.35F, STOP_HOUR, STOP_MINUTE, VIOLET, .8F * f);
-        face(c, o.add(0, h + .25, 0), UP, r * .55F, STOP_HOUR, STOP_MINUTE, ICE, .7F * f);
-        for (int k = 0; k < 3; k++) {
-            float tilt = k * Mth.PI / 3;
-            Vec3 axis = new Vec3(Mth.cos(tilt), .35, Mth.sin(tilt)).normalize();
-            Vec3 mid = o.add(0, h * .5, 0);
-            if (c.soft()) c.ring(mid, axis, h * .62F, .07F, 0, Mth.TWO_PI, DUSK, .3F * f);
-            else if (c.glow()) {
-                c.ring(mid, axis, h * .62F, .12F, 0, Mth.TWO_PI, DEEP, .22F * f);
-                c.ring(mid, axis, h * .62F, .035F, 0, Mth.TWO_PI, VIOLET, .7F * f);
-                c.ring(mid, axis, h * .62F, .012F, 0, Mth.TWO_PI, ICE, .7F * f);
-            }
-        }
-        motes(c, o, r * 1.2F, h * 1.1F, a.entity() * 31 + 7, 10, 0, t, ICE, .6F * f);
-        if (c.soft()) c.disc(o.add(0, .03, 0), UP, r * 1.35F, DEEP, .16F * f, 0);
+        if (c.solid() || SetPieceClient.superseded(a, STILL_ENDS, a.start() + (long) t)) return;
+        int held = a.seed() >> 8, left = a.seed() & 255;
+        float all = held > 0 ? left : 16;
+        if (t >= all) return;
+        Entity body = a.bound(c);
+        float tall = Math.max(.6F, a.scale()), wide = body == null ? tall * .35F : body.getBbWidth();
+        Vec3 feet = a.at(c);
+        float f = (held > left ? 1 : unit((t + 1) / 2)) * unit((all - t) / 3) * (.25F + .75F * clear(c, feet.add(0, tall * .5, 0), 1, 2.6F));
+        cage(c, feet, tall, wide, held > left ? 9 : held > 0 ? t : 9, held > 0 ? (left - t) / held : -1, f);
+        motes(c, feet, wide * .8F + .4F, tall * 1.1F, 9, a.entity() * 31 + 7, 0, 0, false, .85F * f);
     }
 
-    /**
-     * Stopped time lets go: the clock under them cracks outward, its hands race on, and a gold slash for each stored
-     * blow bursts from them at once.
-     */
+    /** Stopped time lets go: their clock flies to pieces, and whatever was done to them meanwhile happens, all of it, at once. */
     private static void release(Canvas c, Active a, float t) {
-        float life = a.piece().ticks, f = fade(t, life, 0, 9);
-        Vec3 o = a.at(c);
-        int hits = Mth.clamp((int) a.scale(), 1, 8);
-        float burst = 1 - (float) Math.pow(1 - smooth(0, 6, t), 3);
-        face(c, o.add(0, .04, 0), UP, .8F + 1.6F * burst, STOP_HOUR + t * .06F, STOP_MINUTE + t * .7F, GOLD, f * (1 - burst * .5F));
-        if (!c.glow()) return;
-        Vec3 mid = o.add(0, 1, 0);
+        if (c.solid()) return;
+        Entity body = a.bound(c);
+        Vec3 feet = a.at(c);
+        float tall = body == null ? 1.8F : body.getBbHeight(), wide = body == null ? .6F : body.getBbWidth(), k = out(t / 7), f = 1 - smooth(5, a.piece().ticks, t);
+        int hits = clamp((int) a.scale(), 0, 8);
+        letGo(c, feet, .6F + wide * .5F, t, true, a.seed(), 1);
+        TimeShapes.face(c, feet.add(0, .05, 0), UP, .7F + wide * .4F + .5F * k, HOUR + t * .05F, MINUTE + t * .6F, true, f * (1 - .6F * k));
+        Vec3 look = toward(c, feet);
         for (int i = 0; i < hits; i++) {
-            float ang = hash(a.seed(), i) * Mth.TWO_PI, rise = (hash(a.seed(), i + 9) - .5F) * 1.2F;
-            Vec3 dir = new Vec3(Mth.cos(ang), rise, Mth.sin(ang)).normalize();
-            Vec3 tip = mid.add(dir.scale(.4 + 1.5 * burst));
-            c.line(mid.add(dir.scale(.25 * burst)), tip, .1F, AMBER, .5F * f, 0);
-            c.line(mid.add(dir.scale(.25 * burst)), tip, .03F, PALE, f, 0);
+            float g = hash(a.seed(), i) * TWO_PI;
+            Vec3 way = norm(new Vec3(cos(g), hash(a.seed(), i + 9) - .5, sin(g)).add(look.scale(.6)), look), at = feet.add(0, tall * (.3 + .5 * hash(a.seed(), i + 18)), 0).add(way.scale(wide * .5 + .06));
+            tick(c, at, way, t - i * .4F, true, .7F, clear(c, at, .5F, 2));
         }
-        c.glow(mid, 1.3F * (1 - smooth(0, 5, t)) + .2F, PALE, .9F * f);
-        c.ring(mid, UP, .5F + 2.4F * burst, .08F, 0, Mth.TWO_PI, GOLD, .7F * f * (1 - burst));
+        if (c.glow() && t < 6) c.glow(feet.add(0, tall * .55, 0), (1 + .15F * hits) * (1 - t / 6) + .2F, PALE, .7F * clear(c, feet.add(0, tall * .5, 0), .5F, 2));
     }
 
     /**
-     * Stasis Seal: a sphere of stopped time, faint as glass, with a clock face round its equator whose hands are stopped
-     * and motes hanging inside. Stops drawing as soon as it is thrown.
+     * A globe of stopped time: its hours are marked round the middle and up over the top both ways, and the clock across it says ten past
+     * ten. Gone the moment it is thrown.
      */
     private static void seal(Canvas c, Active a, float t) {
+        if (c.solid()) return;
         for (Vec3 at : SetPieceClient.where(Piece.TIME_SEAL_BREAK)) if (at.equals(a.origin())) return;
         float f = fade(t, a.piece().ticks, 2, 2), r = a.scale();
         Vec3 o = a.origin();
-        face(c, o, UP, r, STOP_HOUR, STOP_MINUTE, VIOLET, .9F * f);
-        if (c.glow()) {
-            c.shell(o, r, r, r, Mth.PI, ICE, .1F * f, .35F, PLAIN, 0);
-            c.ring(o, new Vec3(1, 0, 0), r, .03F, 0, Mth.TWO_PI, ICE, .4F * f);
-            c.ring(o, new Vec3(0, 0, 1), r, .03F, 0, Mth.TWO_PI, ICE, .4F * f);
+        TimeShapes.face(c, o, UP, r, HOUR, MINUTE, false, .9F * f);
+        for (int i = 0; i < 3; i++) {
+            Vec3 axis = new Vec3(cos(i * PI / 3), 0, sin(i * PI / 3));
+            marks(c, o, axis, r * .97F, .05F * r, .05F, 0, false, .85F * f);
+            c.ring(o, axis, r, c.soft() ? .09F : .035F, 0, TWO_PI, c.soft() ? DUSK : VIOLET, (c.soft() ? .4F : .4F) * f);
         }
-        motes(c, o.add(0, -r * .8, 0), r * .75F, r * 1.6F, (int) (o.x * 13 + o.z * 7), 14, 0, t, ICE, .7F * f);
-        if (c.soft()) c.disc(o, UP, r, DEEP, .12F * f, 0);
+        if (c.soft()) c.shell(o, r, r, r, PI, DUSK, .2F * f, .3F, PLAIN, 0);
+        else c.shell(o, r, r, r, PI, ICE, .08F * f, .1F, PLAIN, 0);
+        motes(c, o.add(0, -r * .8, 0), r * .75F, r * 1.6F, 18, (int) (o.x * 13 + o.z * 7), 0, 0, false, .9F * f);
     }
 
-    /** The seal thrown: the sphere bursts along your aim, and three rings fly out after what it held. */
+    /** The globe thrown: it turns over, flat side to the front, and goes down its aim, shedding its hours as it does. */
     private static void sealBreak(Canvas c, Active a, float t) {
-        float life = a.piece().ticks, f = fade(t, life, 0, 8), r = a.scale();
-        Vec3 o = a.origin(), aim = a.target().subtract(o).normalize();
-        float burst = 1 - (float) Math.pow(1 - smooth(0, 7, t), 3);
-        face(c, o, UP, r * (1 + .3F * burst), STOP_HOUR + t * .05F, STOP_MINUTE + t * .6F, GOLD, f * (1 - burst * .6F));
-        seam(c, o, o.add(aim.scale(1 + 7 * burst)), .05F, GOLD, .8F * f * (1 - burst * .7F));
-        if (!c.glow()) return;
-        c.shell(o, r * (1 + .5F * burst), r * (1 + .5F * burst), r * (1 + .5F * burst), Mth.PI, ICE, .14F * f * (1 - burst), .5F, PLAIN, 0);
-        for (int k = 0; k < 3; k++) {
-            float go = smooth(k * 2, k * 2 + 9, t);
+        if (c.solid()) return;
+        float life = a.piece().ticks, f = 1 - smooth(life - 7, life, t), r = a.scale(), k = out(t / 11);
+        Vec3 o = a.origin(), aim = norm(a.target().subtract(o), UP), at = o.add(aim.scale(7 * k));
+        seam(c, o, at, .07F, true, f * (1 - k * .5F));
+        for (int i = 0; i < 3; i++) {
+            float go = out((t - i * 1.6F) / 11);
             if (go <= 0) continue;
-            Vec3 at = o.add(aim.scale(go * 7));
-            float rr = r * (.8F - .2F * k) * (1 - go * .5F);
-            c.ring(at, aim, rr, .14F, 0, Mth.TWO_PI, DEEP, .3F * f * (1 - go));
-            c.ring(at, aim, rr, .05F, 0, Mth.TWO_PI, VIOLET, .8F * f * (1 - go));
-            c.ring(at, aim, rr, .016F, 0, Mth.TWO_PI, PALE, f * (1 - go));
+            Vec3 on = o.add(aim.scale(7 * go));
+            loop(c, on, aim, r * (.95F - .5F * go), .1F * (1 - .5F * go), true, f * (1 - go * .6F));
+            if (i == 0) marks(c, on, aim, r * (.97F - .5F * go), .14F, .06F, t * .05F, true, f * (1 - go * .5F));
         }
-        c.glow(o, r * .7F * (1 - smooth(0, 5, t)), PALE, .8F * f);
-    }
-
-    // ------------------------------------------------------------------
-    // Wayfinder
-    // ------------------------------------------------------------------
-
-    /**
-     * One cut of Moment's Edge, or a Behind You strike: a crescent of gold light opens across the target, ticked like a
-     * clock's rim, with a pale core. A second cut crosses the first. A replayed blow (Era's End) is a violet ghost of one.
-     */
-    private static void cut(Canvas c, Active a, float t) {
-        if (!c.glow() && !c.soft()) return;
-        boolean ghost = a.scale() > TimeGeometry.REPLAY;
-        int cuts = Mth.clamp((int) (ghost ? a.scale() - TimeGeometry.REPLAY : a.scale()), 1, 2);
-        Vec3 o = a.target(), from = a.origin();
-        // Dimmed near the camera, or the cut you just made fills your own view.
-        float close = near(c, o, 1.2F, 3.5F);
-        float life = a.piece().ticks, f = fade(t, life, 0, 7) * (ghost ? .7F : 1) * close * close;
-        Vec3 dir = o.subtract(from);
-        dir = dir.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : dir.normalize();
-        Vec3 side = dir.cross(UP);
-        side = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize();
-        Vec3 up = side.cross(dir).normalize();
-        float open = 1 - (float) Math.pow(1 - smooth(0, 3, t), 3);
-        float[] body = ghost ? VIOLET : GOLD, halo = ghost ? DEEP : AMBER;
-        for (int k = 0; k < cuts; k++) {
-            float tilt = (k == 0 ? .55F : -.6F) + hash(a.seed(), k) * .2F;
-            Vec3 u = up.scale(Mth.cos(tilt)).add(side.scale(Mth.sin(tilt)));
-            Vec3 v = u.cross(dir).normalize();
-            int n = 14;
-            Vec3[] pts = new Vec3[n];
-            float[] w = new float[n], al = new float[n], wc = new float[n];
-            for (int i = 0; i < n; i++) {
-                float q = i / (float) (n - 1), ang = (-1.2F + 2.4F * q) * open;
-                pts[i] = o.add(v.scale(Mth.sin(ang) * 1.05)).add(u.scale(Mth.cos(ang) * .35 - .1)).add(dir.scale(-Mth.cos(ang) * .3));
-                float taper = Mth.sin(q * Mth.PI);
-                w[i] = .16F * taper; wc[i] = .04F * taper; al[i] = f * taper;
-            }
-            if (c.soft()) {
-                c.ribbon(pts, scaled(w, 1.5F), ghost ? DUSK : BRONZE, scaled(al, .35F));
-                continue;
-            }
-            c.ribbon(pts, scaled(w, 2.2F), halo, scaled(al, .35F));
-            c.ribbon(pts, w, body, al);
-            c.ribbon(pts, wc, PALE, al);
-            if (!minimal()) for (int i = 2; i < n - 2; i += 3) {
-                Vec3 p = pts[i], out = p.subtract(o).normalize();
-                c.line(p, p.add(out.scale(.14)), .025F, PALE, .8F * f, 0);
-            }
-        }
-        if (c.glow()) c.glow(o, .5F * (1 - smooth(0, 4, t)) + .1F, PALE, .7F * f);
-    }
-
-    /** 0.3 at {@code close} blocks from the camera or nearer, rising to 1 at {@code clear}. */
-    private static float near(Canvas c, Vec3 at, float close, float clear) {
-        double dx = at.x - c.cx, dy = at.y - c.cy, dz = at.z - c.cz;
-        return .3F + .7F * Mth.clamp(((float) Math.sqrt(dx * dx + dy * dy + dz * dz) - close) / (clear - close), 0, 1);
-    }
-
-    private static float[] scaled(float[] v, float k) {
-        float[] out = new float[v.length];
-        for (int i = 0; i < v.length; i++) out[i] = v[i] * k;
-        return out;
+        letGo(c, o, r * .8F, t, true, a.seed(), 1);
+        if (c.glow() && t < 6) c.glow(o, r * (1 - t / 6), PALE, .8F);
     }
 
     /**
-     * Snap Shut: the hole you left pinches closed. Violet rings fall in on it, three arms of a spiral wind into the
-     * middle, and it closes in a flash with a last ripple; a dark core shows where space is missing.
+     * Stopped Clock: you, outside it. The hour you left lies under your feet with its hands at ten past ten, and its marks stand round
+     * you where they were when you stepped off, not one of them moving. Re-sent every second.
      */
+    private static void clock(Canvas c, Active a, float t) {
+        if (c.solid() || SetPieceClient.superseded(a, CLOCK_ENDS, a.start() + (long) t)) return;
+        boolean first = a.scale() > TimeGeometry.CLOCK_FIRST;
+        float r = Math.max(.8F, first ? a.scale() - TimeGeometry.CLOCK_FIRST : a.scale()), f = fade(t, a.piece().ticks, first ? 0 : 2, 6);
+        Vec3 feet = a.at(c), mid = feet.add(0, .95, 0);
+        float near = .25F + .75F * clear(c, mid, .8F, 3), in = first ? smooth(3, 7, t) : 1;
+        f *= near;
+        if (in < 1) arc(c, feet.add(0, .05, 0), UP, r * 1.15F, .1F, unit(t / 5), false, f);
+        TimeShapes.face(c, feet.add(0, .05, 0), UP, r * 1.15F, HOUR, MINUTE, false, f * in);
+        for (int i = 0; i < 12; i++) {
+            // Upright, like stones: each stood up out of the rim as the clock stopped.
+            float g = i * TWO_PI / 12, tall = (i % 3 == 0 ? 1.5F : .8F) * (first ? out((t - 2 - i * .25F) / 4) : 1);
+            Vec3 at = feet.add(cos(g) * r * 1.15, .05, sin(g) * r * 1.15);
+            if (tall > .02F) seam(c, at, at.add(0, tall, 0), i % 3 == 0 ? .05F : .032F, false, f * .8F);
+        }
+        arc(c, mid, UP, r, .045F, 1, false, f * in * .7F);
+        motes(c, feet, r * .95F, 2.1F, 16, a.entity() * 17 + 3, 0, 0, false, .9F * f * in);
+        if (first && t >= 3) tick(c, mid, toward(c, mid), t - 3, false, 1.6F, near);
+    }
+
+    /** Time catches up: the hours fall over outward, the hands race to where they should be, and every shot it kept goes home. */
+    private static void clockBreak(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        float life = a.piece().ticks, r = (float) TimeGeometry.CLOCK_RADIUS, k = out(t / 7);
+        Vec3 feet = a.at(c), mid = feet.add(0, .95, 0);
+        float f = (1 - smooth(life - 9, life, t)) * (.3F + .7F * clear(c, mid, .8F, 3));
+        TimeShapes.face(c, feet.add(0, .05, 0), UP, r * (1.15F + .4F * k), HOUR + t * .08F, MINUTE + t * .9F, true, f * (1 - .5F * k));
+        for (int i = 0; i < 12; i++) {
+            float g = i * TWO_PI / 12, fall = in(t / 7) * HALF_PI, tall = i % 3 == 0 ? 1.5F : .8F;
+            Vec3 way = new Vec3(cos(g), 0, sin(g)), at = feet.add(way.scale(r * 1.15 + .3 * k)).add(0, .05, 0);
+            seam(c, at, at.add(way.scale(tall * sin(fall))).add(0, tall * cos(fall), 0), i % 3 == 0 ? .05F : .032F, true, f * (1 - smooth(6, 12, t)));
+        }
+        loop(c, feet.add(0, .06, 0), UP, r * (1.2F + 1.6F * k), .1F * (1 - .6F * k), true, f * (1 - k));
+        int given = clamp((int) a.scale(), 0, 8);
+        for (int i = 0; i < given; i++) {
+            float g = hash(a.seed(), i + 40) * TWO_PI;
+            Vec3 way = new Vec3(cos(g), .1, sin(g));
+            seam(c, mid.add(way.scale(r + 2.2 * in(t / 6))), mid.add(way.scale(r + .6 + 3.6 * k)), .04F, true, f * (1 - smooth(4, 10, t)));
+        }
+        if (c.glow() && t < 6) c.glow(mid, 1.4F * (1 - t / 6), PALE, .7F * f);
+    }
+
+    // ---- Roads
+
+    /** A clock pressed into the ground where you mean to come back to, showing the hour it was: scale is 1 and the hour of the day. */
+    private static void anchor(Canvas c, Active a, float t) {
+        float life = a.piece().ticks, f = fade(t, life, 1, 9), hour = Math.max(0, a.scale() - 1) % 12, down = in(t / 5);
+        Vec3 o = a.origin();
+        TimeShapes.face(c, o.add(0, .05 + (1 - down) * 1.1, 0), UP, 1.1F, hour / 12, hour % 1, true, f);
+        if (t < 5) return;
+        float since = t - 5;
+        // Pinned: the pin goes in through the middle, and the marks it knocked up settle back.
+        seam(c, o.add(0, .05, 0), o.add(0, .05 + 1.3 * (1 - out(since / 10)), 0), .07F, true, f * (1 - smooth(7, 12, since)));
+        marks(c, o.add(0, .06, 0), UP, 1.18F + .35F * out(since / 6), .14F, .05F, 0, true, f * (1 - smooth(8, 18, since)));
+        if (c.glow() && since < 5) c.glow(o.add(0, .1, 0), .7F * (1 - since / 5), PALE, .8F);
+    }
+
+    /** Back to the last place it was good to stand: the hole, and a clock there whose hands have come backward the whole way. */
+    private static void wayBack(Canvas c, Active a, float t) {
+        Vec3 now = a.at(c);
+        hole(c, a.target(), now, t, 1, 1);
+        float back = 1 - in(unit(t / 9));
+        TimeShapes.face(c, now.add(0, .06, 0), UP, 1.15F, HOUR + back * .5F, MINUTE + back * 3, false, fade(t, a.piece().ticks, 2, 7));
+        marks(c, now.add(0, .06, 0), UP, 1.25F + 1.4F * back, .16F, .05F, back, false, fade(t, a.piece().ticks, 1, 9));
+    }
+
+    /** A hole snapping shut on whatever was near it: twelve hours fall into the middle, and it closes with nothing in it. */
     private static void snap(Canvas c, Active a, float t) {
-        float life = a.piece().ticks, f = fade(t, life, 1, 4), r = a.scale();
+        if (c.solid()) return;
+        float r = a.scale(), k = in(t / 7);
         Vec3 o = a.origin().add(0, .9, 0);
-        float close = smooth(0, 8, t);
-        if (c.soft()) {
-            c.glow(o, .55F * (1 - close) + .05F, DEEP, .55F * f * (1 - smooth(7, 9, t)));
+        float f = .3F + .7F * clear(c, o, .8F, 3);
+        if (t < 8) {
+            marks(c, o, UP, r * (1 - k), .12F * r + .2F * r * k * (1 - k) * 4, .05F, t * .012F, false, f);
+            loop(c, o, UP, Math.max(.05F, r * (1 - k)), .1F, false, f * .8F);
+            if (c.soft()) c.disc(o, UP, r * (1 - k), DUSK, .5F * f, .1F * f);
+            for (int i = 0; i < 6; i++) {
+                float g = i * TWO_PI / 6 + .26F;
+                Vec3 way = new Vec3(cos(g), .5 * (hash(a.seed(), i) - .5), sin(g));
+                seam(c, o.add(way.scale(r * (1 - k))), o.add(way.scale(r * (1 - k) + .5F * k * r)), .035F, false, f * k);
+            }
             return;
         }
-        if (!c.glow()) return;
-        for (int k = 0; k < 3; k++) {
-            float q = smooth(k * 1.5F, 7 + k * 1.5F, t);
-            if (q <= 0 || q >= 1) continue;
-            c.ring(o, UP, r * (1 - q), .05F, 0, Mth.TWO_PI, VIOLET, .8F * f * Mth.sin(q * Mth.PI));
-            c.ring(o, UP, r * (1 - q), .14F, 0, Mth.TWO_PI, DEEP, .25F * f);
-        }
-        int steps = 24;
-        for (int arm = 0; arm < (minimal() ? 1 : 3); arm++) {
-            Vec3[] pts = new Vec3[steps];
-            for (int i = 0; i < steps; i++) {
-                float q = i / (float) (steps - 1), ang = arm * Mth.TWO_PI / 3 + q * 4 + t * .5F;
-                float rr = r * (1 - q) * (1 - close * .9F);
-                pts[i] = o.add(Mth.cos(ang) * rr, (q - .5F) * .3F * (1 - close), Mth.sin(ang) * rr);
-            }
-            c.ribbon(pts, .05F, VIOLET, .1F * f, .8F * f);
-        }
-        float flash = smooth(7, 8, t) * (1 - smooth(8, 12, t));
-        if (flash > 0) {
-            c.glow(o, 1.1F, PALE, flash * f);
-            c.ring(o, UP, .3F + 2 * smooth(8, 13, t), .06F, 0, Mth.TWO_PI, GOLD, .7F * f * (1 - smooth(8, 13, t)));
-        }
+        float since = t - 7;
+        if (c.glow()) c.glow(o, .9F * (1 - unit(since / 6)), PALE, .9F * f * (1 - unit(since / 6)));
+        tick(c, o, toward(c, o), since, true, 1.3F, f);
     }
 
-    /**
-     * Spatial Anchor: a gold clock face presses down into the ground and settles, its hands showing the hour of the day
-     * (in the piece's scale), with a ring pulsing outward as it lands.
-     */
-    private static void anchor(Canvas c, Active a, float t) {
-        float life = a.piece().ticks, f = fade(t, life, 2, 10);
-        float hour = Math.max(0, a.scale() - 1) % 12, settle = smooth(0, 6, t);
-        Vec3 o = a.origin().add(0, .04 + (1 - settle) * .8, 0);
-        float r = 1.2F + (1 - settle) * .5F;
-        face(c, o, UP, r, hour / 12F, hour % 1, GOLD, f);
-        if (!c.glow()) return;
-        float pulse = smooth(5, 16, t);
-        if (pulse > 0 && pulse < 1) c.ring(a.origin().add(0, .05, 0), UP, 1.2F + 2.2F * pulse, .07F, 0, Mth.TWO_PI, AMBER, .7F * f * (1 - pulse));
-        c.line(o, o.add(0, 1.6 * (1 - smooth(4, 14, t)), 0), .06F, GOLD, .7F * f, 0);
+    /** The hole two hands' width across that a fist goes into, and the one it comes out of. */
+    private static void reach(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        boolean last = a.scale() > 10;
+        Entity foe = a.bound(c);
+        Vec3 exit = a.target(), struck = foe != null ? foe.getBoundingBox().getCenter() : exit, drive = norm(struck.subtract(exit), new Vec3(0, -1, 0)), hand = a.origin();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.position().distanceToSqr(hand) < 9 && mc.options.getCameraType().isFirstPerson()) hand = palm(c, mc.player, exit);
+        Vec3 look = norm(exit.subtract(hand), UP);
+        float open = out(t / 2) * (1 - smooth(5, 10, t)), f = 1 - smooth(8, 14, t);
+        for (int i = 0; i < 2; i++) {
+            Vec3 at = i == 0 ? hand : exit, axis = i == 0 ? look : drive;
+            float r = (i == 0 ? .3F : .46F) * open;
+            if (r < .03F) continue;
+            if (c.soft()) c.disc(at, axis, r, DUSK, .8F, .35F);
+            loop(c, at, axis, r, .06F, false, f);
+            marks(c, at, axis, r * 1.08F, .06F, .028F, 0, false, f);
+        }
+        // What comes out of the far one stops dead against them.
+        float go = in(unit(t / 2)), back = smooth(3, 7, t);
+        Vec3 face = struck.subtract(drive.scale(foe != null ? foe.getBbWidth() * .5 : .3)), head = exit.lerp(face, go);
+        if (back < 1) seam(c, exit.lerp(head, back), head, .1F, true, f * (1 - back));
+        if (t >= 2) tick(c, face.subtract(drive.scale(.05)), drive, t - 2, true, 1, clear(c, face, .5F, 2));
+        if (!last || foe == null) return;
+        // The last one shuts on them and brings them along.
+        cage(c, foe.getPosition(c.partial), foe.getBbHeight(), foe.getBbWidth(), t, -1, f * smooth(1, 4, t));
+        if (t >= 2 && t < 10) seam(c, struck, struck.lerp(hand, smooth(2, 6, t)), .05F, false, f * (1 - smooth(7, 10, t)));
     }
 
-    // ------------------------------------------------------------------
-    // The Other You (time/SecondSelf)
-    // ------------------------------------------------------------------
+    // ---- Cuts and blows
+
+    /** A blow off somebody's own beat: across them once ({@code scale} 1) or twice. Over {@code REPLAY} it is one that already happened. */
+    private static void cut(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        boolean ghost = a.scale() > TimeGeometry.REPLAY;
+        int cuts = clamp(Math.round(ghost ? a.scale() - TimeGeometry.REPLAY : a.scale()), 1, 2);
+        Vec3 o = a.target(), dir = norm(o.subtract(a.origin()), new Vec3(0, 0, 1)), across = side(dir), up = norm(across.cross(dir), UP);
+        float near = clear(c, o, .9F, 3) * (ghost ? .6F : 1);
+        for (int k = 0; k < cuts; k++) {
+            float tilt = (k == 0 ? .6F : 2.4F) + hash(a.seed(), k) * .25F;
+            slash(c, o.subtract(dir.scale(.25)), across.scale(cos(tilt)).add(up.scale(sin(tilt))), t - k * 1.2F, 1.1F, near);
+        }
+        tick(c, o.subtract(dir.scale(.3)), dir, t, !ghost, .8F, near);
+    }
+
+    // ---- The Other You (time/SecondSelf)
 
     /**
-     * The split: while the hand presses in, a gold seam runs down your middle, flickering as the body shudders, a small
-     * clock over the heart racing forward. On the tear the seam opens sideways: one edge stays with you, the other slides
-     * out with the other self to where it stands, the space between them a thin violet sheet, and it snaps shut there
-     * with a flash and a ring on the ground under each of you, two faces held at ten past ten as it fades. Origin your
-     * feet, target its feet.
+     * You come apart down the middle: a gold seam from the crown to the ground, and when it tears one edge of it stays and the other goes with
+     * the other you, the moment between the two of you stretched violet from one to the other until it can't.
      */
     private static void split(Canvas c, Active a, float t) {
-        float life = a.piece().ticks, f = fade(t, life, 1, 8);
-        Vec3 home = a.origin(), there = a.target();
-        Vec3 across = there.subtract(home).multiply(1, 0, 1);
-        if (across.lengthSqr() < 1e-4) across = new Vec3(1, 0, 0);
-        Vec3 way = across.normalize();
-        float torn = com.jayptucker.heroesevolved.time.SecondSelf.TORN, solid = com.jayptucker.heroesevolved.time.SecondSelf.SOLID;
-        float open = smooth(torn, solid, t), shut = smooth(solid, solid + 3, t);
-        Vec3 edge = home.lerp(there, 1 - (1 - open) * (1 - open));
-        float shudder = t < torn ? Mth.sin(t * 2.7F) * .03F : 0;
-        Vec3 jitter = way.scale(shudder);
-        float h = 1.9F;
-        // The seam down your middle (and, once torn, down the other self's).
-        float seam = f * (t < torn ? .55F + .45F * smooth(0, 3, t) : 1 - shut * .7F);
-        seam(c, home.add(jitter).add(0, .05, 0), home.add(jitter).add(0, h, 0), .05F, GOLD, seam);
-        if (t >= torn) {
-            seam(c, edge.add(0, .05, 0), edge.add(0, h, 0), .05F, GOLD, seam);
-            // The sheet of folded space between the two edges, thinning as it shuts.
-            if (c.glow() && shut < 1) {
-                for (int k = 0; k <= 4; k++) {
-                    float y = .1F + k * (h - .2F) / 4;
-                    c.line(home.add(0, y, 0), edge.add(0, y, 0), .03F, VIOLET, .45F * f * (1 - shut), .45F * f * (1 - shut));
-                }
+        if (c.solid()) return;
+        float life = a.piece().ticks, f = fade(t, life, 1, 8), torn = SecondSelf.TORN, solid = SecondSelf.SOLID;
+        Vec3 home = a.origin(), there = a.target(), way = norm(there.subtract(home).multiply(1, 0, 1), new Vec3(1, 0, 0));
+        float open = out((t - torn) / (solid - torn)), shut = smooth(solid - 1, solid + 4, t), h = 1.95F, near = .3F + .7F * clear(c, home.add(0, 1, 0), .6F, 2.5F);
+        Vec3 edge = home.lerp(there, t < torn ? 0 : open);
+        f *= near;
+        float down = t < torn ? out(t / torn) : 1, line = f * (1 - shut);
+        seam(c, home.add(0, h * (1 - down), 0), home.add(0, h, 0), .06F, true, line);
+        if (t >= torn && shut < 1) {
+            seam(c, edge.add(0, .02, 0), edge.add(0, h, 0), .06F, true, line);
+            float sheet = (c.soft() ? .5F : .3F) * line * (1 - open * .5F);
+            for (int i = 0; i < 6; i++) {
+                Vec3 p = home.lerp(edge, i / 6F), q = home.lerp(edge, (i + 1) / 6F);
+                quad(c, p, p.add(0, h, 0), q.add(0, h, 0), q, c.soft() ? DUSK : VIOLET, sheet, sheet, sheet, sheet);
             }
+            for (int i = 1; i < 6; i++) { Vec3 at = home.lerp(edge, i / 6F); seam(c, at.add(0, .2 + .1 * i, 0), at.add(0, h - .2, 0), .02F, false, line * .7F); }
         }
-        // A small clock over the heart, racing while the hand presses in.
-        if (t < solid) {
-            Vec3 heart = home.add(jitter).add(0, 1.35, 0).add(way.scale(.32));
-            float run = t * t * .01F + t * .06F;
-            face(c, heart, way, .28F, run / 12F, run, AMBER, f * (1 - open));
-        }
-        if (t >= solid && c.glow()) {
-            float pulse = smooth(solid, solid + 9, t);
-            c.glow(there.add(0, 1, 0), 1.1F, PALE, (1 - smooth(solid, solid + 4, t)) * f);
-            for (Vec3 feet : List.of(home, there)) {
-                c.ring(feet.add(0, .05, 0), UP, .3F + 1.2F * pulse, .06F, 0, Mth.TWO_PI, GOLD, .7F * f * (1 - pulse));
-                face(c, feet.add(0, .05, 0), UP, .75F, STOP_HOUR, STOP_MINUTE, GOLD, .7F * f * (1 - pulse * .5F));
-            }
-        }
+        if (t < torn) return;
+        for (Vec3 feet : List.of(home, there)) TimeShapes.face(c, feet.add(0, .05, 0), UP, .85F * open, HOUR, MINUTE + (feet == there ? 0 : t * .02F), true, f * (1 - smooth(solid + 6, life, t)));
+        if (t >= solid) { tick(c, there.add(0, 1.1, 0), way, t - solid, true, 1.5F, f); if (c.glow() && t < solid + 5) c.glow(there.add(0, 1, 0), 1.1F * (1 - (t - solid) / 5), PALE, .7F * f); }
     }
 
-    /**
-     * The other self's clock, seen only by you: a small gold face over its head, turned toward you, its rim burnt down to
-     * the share of the minute it has left (the piece's scale), the minute hand sweeping. Violet when ten seconds are left.
-     */
+    /** What your other self has left, over its head, for you alone: {@code scale} of the minute. */
     private static void other(Canvas c, Active a, float t) {
-        if (!c.glow() && !c.soft()) return;
-        float f = fade(t, a.piece().ticks, 2, 2);
-        Vec3 o = a.at(c), top = o.add(0, 2.35, 0);
-        Vec3 toward = new Vec3(c.cx - top.x, 0, c.cz - top.z);
-        toward = toward.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : toward.normalize();
-        float share = Math.clamp(a.scale(), 0, 1);
-        float[] body = share < .17F ? VIOLET : GOLD;
-        face(c, top, toward, .26F, share, c.time() * .02F, body, .8F * f);
-        if (c.glow()) c.ring(top, toward, .34F, .035F, 0, Mth.TWO_PI * share, body, .85F * f);
+        float f = fade(t, a.piece().ticks, 2, 2), share = unit(a.scale());
+        Vec3 top = a.at(c).add(0, 2.35, 0), axis = toward(c, top);
+        boolean short_ = share < .17F;
+        marks(c, top, axis, .2F, .05F, .024F, 0, !short_, .8F * f);
+        arc(c, top, axis, .33F, .06F, share, !short_, f);
+        if (c.glow()) c.glow(top, .12F, PALE, .8F * f);
     }
 
-    // ------------------------------------------------------------------
-    // Historian
-    // ------------------------------------------------------------------
+    // ---- What was, and what will be
 
-    /** Second Chance: violet rings close in on you from wide to tight, over a clock whose hands spin backward. */
-    private static void second(Canvas c, Active a, float t) {
-        float life = a.piece().ticks, f = fade(t, life, 1, 7);
-        Vec3 o = a.at(c);
-        face(c, o.add(0, .04, 0), UP, 1.1F, .4F - t * .08F, .2F - t * .9F, VIOLET, f);
-        if (!c.glow()) return;
-        for (int k = 0; k < 3; k++) {
-            float q = smooth(k * 2, k * 2 + 9, t);
-            if (q <= 0 || q >= 1) continue;
-            float rr = 2.6F * (1 - q) + .35F;
-            Vec3 at = o.add(0, .3 + k * .55, 0);
-            c.ring(at, UP, rr, .16F, 0, Mth.TWO_PI, DEEP, .3F * f);
-            c.ring(at, UP, rr, .05F, 0, Mth.TWO_PI, VIOLET, .85F * f * Mth.sin(q * Mth.PI));
-            c.ring(at, UP, rr, .016F, 0, Mth.TWO_PI, PALE, f * Mth.sin(q * Mth.PI));
-        }
-        float flash = smooth(8, 11, t) * (1 - smooth(11, 18, t));
-        if (flash > 0) c.glow(o.add(0, 1, 0), .9F, PALE, flash * f);
-    }
-
-    /**
-     * Foreknowledge's mark, seen only by you: a small violet clock over their head, turned toward you, its hands spinning
-     * backward, and a thin ring at their feet.
-     */
-    private static void mark(Canvas c, Active a, float t) {
-        if (!c.glow() && !c.soft()) return;
-        float f = fade(t, a.piece().ticks, 2, 2);
+    /** Somebody whose next move you have already seen: a small clock over them, for you alone, its hands going backward. */
+    private static void known(Canvas c, Active a, float t) {
+        float f = fade(t, a.piece().ticks, 2, 2), back = -(float) (c.now() % 240) / 20;
         Vec3 o = a.at(c), top = o.add(0, a.scale() + .55, 0);
-        Vec3 toward = new Vec3(c.cx - top.x, 0, c.cz - top.z);
-        toward = toward.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : toward.normalize();
-        float spin = (c.time()) * .05F;
-        face(c, top, toward, .3F, -spin * .1F, -spin, VIOLET, .9F * f);
-        if (c.glow()) c.ring(o.add(0, .05, 0), UP, .6F, .03F, 0, Mth.TWO_PI, VIOLET, .5F * f);
+        TimeShapes.face(c, top, toward(c, top), .27F, back / 12, back, true, .95F * f);
+        for (int i = 0; i < 4; i++) {
+            float from = i * HALF_PI + .5F;
+            c.ring(o.add(0, .05, 0), UP, .66F, c.soft() ? .09F : .05F, from, from + .6F, c.soft() ? BRONZE : GOLD, c.solid() ? 0 : (c.soft() ? .4F : .7F) * f);
+        }
     }
 
-    /**
-     * Fast Forward. On an enemy: an amber clock round them whose hands race forward, ring after ring of years climbing
-     * up their body, and sand pouring. On a friend the same in gold, gentler. With nothing aimed: a wide gold face on the
-     * ground with racing hands, and rings of growth spreading over it.
-     */
+    /** Years, quickly: on a foe, on a friend (over {@code FRIEND}), or on the ground all round (over {@code GROWTH}, the rest its radius). */
     private static void forward(Canvas c, Active a, float t) {
+        if (c.solid()) return;
         float life = a.piece().ticks, f = fade(t, life, 2, 8), s = a.scale();
         Vec3 o = a.at(c);
         if (s >= TimeGeometry.GROWTH && s < TimeGeometry.FRIEND) {
-            float r = s - TimeGeometry.GROWTH;
-            face(c, o.add(0, .05, 0), UP, r, t * .08F, t * .9F, GOLD, f);
-            if (c.glow()) for (int k = 0; k < 3; k++) {
-                float q = smooth(k * 4, k * 4 + 12, t);
-                if (q > 0 && q < 1) c.ring(o.add(0, .06, 0), UP, r * q, .07F, 0, Mth.TWO_PI, AMBER, .7F * f * (1 - q));
+            float r = s - TimeGeometry.GROWTH, race = t * t * .02F;
+            TimeShapes.face(c, o.add(0, .06, 0), UP, r * out(t / 5), race / 12, race, true, f);
+            for (int k = 0; k < 3; k++) {
+                float q = unit((t - k * 5) / 12);
+                if (q > 0 && q < 1) marks(c, o.add(0, .07, 0), UP, r * q, .1F * r, .08F, 0, true, f * (1 - q));
             }
-            motes(c, o.add(0, .2, 0), r, 1.6F, a.seed(), 18, -.08F, t, GOLD, .6F * f);
+            motes(c, o.add(0, .1, 0), r, 1.6F, 22, a.seed(), -.07F, t, true, .8F * f);
             return;
         }
         boolean friend = s >= TimeGeometry.FRIEND;
-        float[] body = friend ? GOLD : AMBER;
-        float race = friend ? .5F : 1.1F;
-        face(c, o.add(0, .04, 0), UP, 1.1F, t * .09F * race, t * race, body, f);
-        if (c.glow()) for (int k = 0; k < 5; k++) {
-            float q = ((t * .09F * race + k / 5F) % 1);
-            Vec3 at = o.add(0, .2 + q * 2, 0);
-            float a0 = f * Mth.sin(q * Mth.PI);
-            c.ring(at, UP, .75F - q * .35F, .045F, 0, Mth.TWO_PI, body, .8F * a0);
-            c.ring(at, UP, .75F - q * .35F, .015F, 0, Mth.TWO_PI, PALE, a0);
+        Entity body = a.bound(c);
+        float tall = body == null ? 1.8F : body.getBbHeight(), wide = (body == null ? .6F : body.getBbWidth()) * .6F + .35F, race = t * t * (friend ? .012F : .03F);
+        f *= .3F + .7F * clear(c, o.add(0, tall * .5, 0), .7F, 2.2F);
+        TimeShapes.face(c, o.add(0, .05, 0), UP, wide + .35F, race / 12, race, true, f);
+        // Year after year goes up them and off the top.
+        for (int k = 0; k < 4; k++) {
+            float q = frac(t * (friend ? .05F : .09F) + k / 4F);
+            marks(c, o.add(0, .1 + tall * 1.1 * q, 0), UP, wide * (1 - .25F * q), .1F, .035F, q * .5F, true, f * sin(PI * q));
         }
-        motes(c, o, .7F, 2.2F, a.seed(), 14, friend ? .03F : .12F, t, friend ? PALE : GOLD, .7F * f);
     }
-
-    private static boolean minimal() {
-        Minecraft mc = Minecraft.getInstance();
-        return mc != null && mc.options.particles().get() == ParticleStatus.MINIMAL;
-    }
-
-    private static float fade(float age, float life, float in, float out) {
-        if (age < 0 || age >= life) return 0;
-        return (in > 0 ? smooth(0, in, age) : 1) * (out > 0 ? 1 - smooth(life - out, life, age) : 1);
-    }
-
-    // ------------------------------------------------------------------
-    // Ultimates (time/TimeUltimates)
-    // ------------------------------------------------------------------
 
     /**
-     * Ten Past Ten ({@code TimeUltimates.TenPastTen}): stopped time round the foe (motes hanging perfectly still, a cold
-     * clock under it with its hands at ten past ten, a cage of still rings), a cut of light left hanging across the foe
-     * at every step, all of them flashing at once on the snap, and the clock shattering into its hour marks.
+     * Wound back: the hours of where it was run off along the way it came, backward, and go down one after another round where it is, and
+     * the last one stops it.
+     */
+    private static void back(Canvas c, Active a, float t) {
+        float life = a.piece().ticks, f = fade(t, life, 0, 8), tall = Math.max(.8F, a.scale());
+        Vec3 then = a.at(c), was = a.target(), mid = was.add(0, tall * .5, 0), to = then.add(0, tall * .5, 0);
+        float left = 1 - in(unit(t / 8)), minute = left * 3;
+        TimeShapes.face(c, mid, toward(c, mid), .8F * left, HOUR - minute / 12, MINUTE - minute, false, f * left);
+        if (was.distanceToSqr(then) > .04 && t < 12) for (int i = 0; i < 12; i++) {
+            float k = unit((t - i * .45F) / 5);
+            if (k <= 0 || k >= 1) continue;
+            Vec3 at = mid.lerp(to, k), way = norm(to.subtract(mid), UP);
+            marksOne(c, at, side(way), way, k * 6 + i, f);
+        }
+        float land = smooth(4, 8, t);
+        TimeShapes.face(c, then.add(0, .05, 0), UP, 1, HOUR - minute / 12, MINUTE - minute, false, f * land);
+        if (t >= 8) tick(c, to, toward(c, to), t - 8, false, 1.3F, f);
+    }
+    private static void marksOne(Canvas c, Vec3 at, Vec3 across, Vec3 way, float turn, float alpha) {
+        Vec3 out = way.scale(cos(turn)).add(across.scale(sin(turn))).scale(.12);
+        seam(c, at.subtract(out), at.add(out), .04F, false, alpha);
+    }
+
+    // ---- What everything else in this power says with
+
+    /** Something takes hold: the marks go down round it, one, two, three, and the clock is there. */
+    private static void takes(Canvas c, Active a, float t) {
+        float life = a.piece().ticks, f = fade(t, life, 0, 8), r = clamp(a.scale(), .9F, 5);
+        Vec3 at = a.origin().add(0, .06, 0);
+        arc(c, at, UP, r, .08F, unit(t / 6), true, f * (1 - smooth(6, 8, t)));
+        TimeShapes.face(c, at, UP, r, t * .012F, t * .14F, true, f * smooth(4, 7, t));
+        marks(c, at, UP, r * (1.06F + .5F * out((t - 6) / 8)), .1F * r, .06F, 0, true, t < 6 ? 0 : f * (1 - smooth(7, 15, t)));
+        if (c.glow() && t < 6) c.glow(a.origin().add(0, 1, 0), .8F * (1 - t / 6), PALE, .6F * clear(c, a.origin().add(0, 1, 0), .6F, 2));
+    }
+
+    /** A moment breaking open. */
+    private static void burst(Canvas c, Active a, float t) {
+        float s = clamp(a.scale(), .4F, 5);
+        Vec3 at = a.origin().add(0, .95, 0);
+        float near = .2F + .8F * clear(c, at, .7F, 2.6F);
+        tick(c, at, toward(c, at), t, true, .9F + s * .45F, near);
+        letGo(c, a.origin(), .4F + .2F * s, t, true, a.seed(), near);
+        if (c.glow() && t < 6) c.glow(at, (.7F + .3F * s) * (1 - t / 6), PALE, .7F * near);
+    }
+
+    /** One stretch of the road back, laid newest first: {@code scale} (0 to 20) is how far back it is. */
+    private static void road(Canvas c, Active a, float t) {
+        float since = t - clamp(a.scale() * .5F, 0, 12);
+        if (since < 0 || since > 12) return;
+        Vec3 from = a.origin().add(0, .9, 0), to = a.target().add(0, .9, 0);
+        float f = (1 - since / 12) * clear(c, from, .7F, 2.5F);
+        seam(c, from.lerp(to, 0), from.lerp(to, out((since + 1) / 3)), .06F, false, f);
+        Vec3 way = norm(to.subtract(from), UP);
+        if (((int) a.scale()) % 3 == 0) marks(c, from.lerp(to, .5), way, .3F, .08F, .03F, -since * .02F, false, f);
+    }
+
+    /** The end of a road back: every hour that was undone falls in on you, backward, and the last one starts the clock. */
+    private static void arrive(Canvas c, Active a, float t) {
+        float s = clamp(a.scale(), .6F, 3), r = 1 + .35F * s, f = fade(t, a.piece().ticks, 0, 9), left = 1 - in(unit(t / 9));
+        Vec3 feet = a.origin(), at = feet.add(0, .06, 0);
+        boolean on = t >= 9;
+        TimeShapes.face(c, at, UP, r, on ? HOUR + (t - 9) * .02F : HOUR + left * .7F, on ? MINUTE + (t - 9) * .1F : MINUTE + left * 5, on, f);
+        for (int i = 0; i < 3; i++) {
+            float k = in(unit((t - i * 1.5F) / 7));
+            if (k < 1) marks(c, feet.add(0, .1 + .8 * i, 0), UP, r * (1.9F - 1.5F * k), .2F, .05F, (1 - k) * .4F, false, f * unit(t / 2));
+        }
+        if (on) tick(c, feet.add(0, 1, 0), UP, t - 9, true, 1.5F, .3F + .7F * clear(c, feet.add(0, 1, 0), .6F, 2.4F));
+    }
+
+    /** A place where time has changed, told again: {@code seed} 1 stopped, 0 slowed. {@link TimeFieldArt} draws the field itself. */
+    private static void pulse(Canvas c, Active a, float t) {
+        boolean stopped = a.seed() == 1;
+        float f = fade(t, a.piece().ticks, 3, 3), r = clamp(a.scale() * .3F, .9F, 2.6F), run = (float) (c.now() % 24000);
+        TimeShapes.face(c, a.origin().add(0, .07, 0), UP, r, stopped ? HOUR : run / 19200, stopped ? MINUTE : run / 1600, !stopped, .85F * f);
+        if (ClientTimeFlow.radiusAt(a.origin(), -1) <= 0) {
+            // No field anyone keeps: only this spot, so its edge is drawn here.
+            float wide = clamp(a.scale(), 1, 6);
+            marks(c, a.origin().add(0, .07, 0), UP, wide, .22F, .07F, 0, !stopped, f);
+            motes(c, a.origin(), wide, 2, 12, (int) (a.origin().x * 7 + a.origin().z * 13), stopped ? 0 : .012F, run, !stopped, .8F * f);
+        }
+    }
+
+    // ---- Supers (time/TimeUltimates)
+
+    /**
+     * Ten Past Ten: the world stopped round one foe, on a clock as wide as the walk round it. Each step leaves its hour lit on the rim and a
+     * cut in the air (with Hiro's sword, its own: {@link SecondArt}); on the snap the hands go round once and all of it happens.
      */
     static void tenPastTen(Canvas c, Active a, float t) {
-        if (UltArt.cut(c, a)) return;
-        net.minecraft.world.entity.Entity foe = UltArt.foe(c, a);
-        Vec3 base = a.target(), facing = a.facing();
-        float h = Math.max(.8F, a.scale());
-        int seed = a.seed() * 7 + 2;
-        int stop = com.jayptucker.heroesevolved.time.TimeUltimates.TenPastTen.STOP,
-                cut = com.jayptucker.heroesevolved.time.TimeUltimates.TenPastTen.CUT,
-                cuts = com.jayptucker.heroesevolved.time.TimeUltimates.TenPastTen.CUTS,
-                every = com.jayptucker.heroesevolved.time.TimeUltimates.TenPastTen.EVERY,
-                snap = com.jayptucker.heroesevolved.time.TimeUltimates.TenPastTen.SNAP;
-        Vec3 feet = foe != null ? foe.getPosition(c.partial) : base;
-        Vec3 mid = feet.add(0, h * .55, 0);
-        float still = UltArt.window(t, stop, snap + 1, 3, 1);
+        if (c.solid() || UltArt.cut(c, a)) return;
+        Entity foe = UltArt.foe(c, a);
+        Vec3 base = a.target(), facing = a.facing(), feet = foe != null ? foe.getPosition(c.partial) : base;
+        float h = Math.max(.8F, a.scale()), r = (float) TimeUltimates.TenPastTen.RADIUS + .5F;
+        int seed = a.seed() * 7 + 2, stop = TimeUltimates.TenPastTen.STOP, first = TimeUltimates.TenPastTen.CUT, cuts = TimeUltimates.TenPastTen.CUTS, every = TimeUltimates.TenPastTen.EVERY, snap = TimeUltimates.TenPastTen.SNAP;
+        Vec3 mid = feet.add(0, h * .55, 0), floor = base.add(0, .06, 0);
+        float still = UltArt.window(t, stop, snap + 1, 3, 1), age = t - snap;
         if (still > 0) {
-            face(c, base.add(0, .06, 0), UP, 2.4F, 10 / 12F, 10 / 60F, VIOLET, still);
-            motes(c, base, 3.2F, 3, seed, 26, 0, 0, ICE, still * .9F);
-            for (int i = 0; i < 3; i++) {
-                Vec3 axis = new Vec3(Math.cos(i * 2.1), .5, Math.sin(i * 2.1)).normalize();
-                if (c.glow()) c.ring(mid, axis, .9F + .1F * i, .025F, 0, Mth.TWO_PI, ICE, still * .6F);
-            }
-            if (c.soft()) c.shell(mid, 3, 2.4F, 3, Mth.PI, DUSK, still * .12F, .3F, Canvas.PLAIN, 0);
+            if (c.soft()) c.disc(base.add(0, .045, 0), UP, r * 1.02F, DUSK, .5F * still, .28F * still);
+            TimeShapes.face(c, floor, UP, r, HOUR, MINUTE, false, still);
+            marks(c, floor, UP, r * 1.05F, .22F, .07F, 0, false, still);
+            cage(c, feet, h, foe == null ? .6F : foe.getBbWidth(), 9, -1, still);
+            motes(c, base, r + 1.6F, 3.4F, 40, seed, 0, 0, false, still);
+            if (t < stop + 9) loop(c, floor, UP, r * (1 + 5 * out((t - stop) / 9)), .3F * (1 - (t - stop) / 9), false, still * (1 - (t - stop) / 9));
         }
-        // The cuts: a seam of light across the foe from each step, hanging there until the snap.
+        boolean sword = a.bound(c) instanceof net.minecraft.world.entity.player.Player p && com.jayptucker.heroesevolved.sword.Katana.is(p.getMainHandItem());
         for (int i = 0; i < cuts; i++) {
-            float at = cut + i * every + 1;
+            float at = first + i * every + 1;
             if (t < at) break;
-            float flash = t >= snap ? 1 - smooth(snap, snap + 8, t) : 1;
-            if (flash <= 0) continue;
-            Vec3 from = com.jayptucker.heroesevolved.time.TimeUltimates.TenPastTen.step(base, facing, i).add(0, 1.2, 0);
-            Vec3 dir = mid.subtract(from).normalize();
-            Vec3 a0 = mid.subtract(dir.scale(1.3)).add(0, (i % 2 == 0 ? .5 : -.4), 0), a1 = mid.add(dir.scale(1.3)).add(0, (i % 2 == 0 ? -.5 : .4), 0);
-            float grow = smooth(at, at + 2, t);
-            float boost = t >= snap ? 1 + 2 * (1 - smooth(snap, snap + 4, t)) : 1;
-            seam(c, a0, a0.lerp(a1, grow), .05F * boost, t >= snap ? PALE : GOLD, flash * .9F);
+            float f = t >= snap ? 1 - smooth(snap, snap + 8, t) : 1, boost = t >= snap ? 1 + 2 * (1 - smooth(snap, snap + 4, t)) : 1;
+            if (f <= 0) continue;
+            Vec3 spot = TimeUltimates.TenPastTen.step(base, facing, i), dir = norm(mid.subtract(spot.add(0, 1.2, 0)), UP), up = norm(side(dir).cross(dir), UP);
+            // The hour they stood on to do it.
+            Vec3 out = norm(spot.subtract(base).multiply(1, 0, 1), new Vec3(0, 0, 1));
+            seam(c, floor.add(out.scale(r * .84)), floor.add(out.scale(r * 1.12)), .12F, true, f);
+            if (sword) continue;
+            float tilt = i % 2 == 0 ? .7F : 2.3F;
+            Vec3 along = side(dir).scale(cos(tilt)).add(up.scale(sin(tilt))), from = mid.subtract(along.scale(1.5)).add(out.scale(.4));
+            seam(c, from, from.add(along.scale(3 * out((t - at + 1) / 3))), .06F * boost, true, f);
         }
-        // The snap: every cut lands, the clock breaks into its hour marks, a ring runs out.
-        if (t >= snap) {
-            float age = t - snap, f = 1 - smooth(6, 30, age);
-            if (c.glow() && age < 6) c.glow(mid, 2.2F * (1 - age / 6), PALE, 1 - age / 6);
-            for (int i = 0; i < 12; i++) {
-                float ang = i * Mth.TWO_PI / 12;
-                Vec3 dir = new Vec3(Mth.cos(ang), .3 + .2 * hash(seed, i), Mth.sin(ang));
-                Vec3 p = base.add(Mth.cos(ang) * 2.2, .1, Mth.sin(ang) * 2.2).add(dir.scale(age * .25)).add(0, -.01 * age * age, 0);
-                seam(c, p, p.add(dir.scale(.3)), .03F, i % 3 == 0 ? PALE : VIOLET, f);
-            }
-            if (c.glow()) c.ring(base.add(0, .08, 0), UP, .5F + 6 * smooth(0, 12, age), .06F, 0, Mth.TWO_PI, VIOLET, f * (1 - smooth(0, 14, age)));
-        }
+        if (age < 0) return;
+        for (int i = 0; i < cuts; i++) slash(c, mid, side(toward(c, mid)).scale(cos(i * PI / cuts)).add(0, sin(i * PI / cuts), 0), age - i * .3F, 1.2F * Math.max(1, h * .55F), 1);
+        float f = 1 - smooth(6, 26, age), k = out(age / 8);
+        TimeShapes.face(c, floor, UP, r, HOUR + k, MINUTE + k, true, f * (1 - .5F * k));
+        letGo(c, base, r, age, true, seed, 1);
+        if (age < 16) loop(c, floor, UP, r + 6 * out(age / 14), .35F * (1 - age / 16), true, 1 - age / 16);
+        if (c.glow() && age < 7) c.glow(mid, 2.4F * (1 - age / 7), PALE, 1 - age / 7);
     }
 
-    /** Second Chance's mark (re-sent each second; the second in the seed): a gold clock on the ground, its hands turning backward. */
+    /** Lifeline's mark, told again each second (which one is the seed): the hour they mean to come back to, and how much of it is left. */
     static void markUlt(Canvas c, Active a, float t) {
-        int second = a.seed();
-        boolean last = second >= com.jayptucker.heroesevolved.time.TimeUltimates.SecondChance.TICKS / 20 - 1;
-        float f = Math.clamp(t / 2 + (second > 0 ? .5F : 0), 0, 1) * (last ? 1 - smooth(10, 22, t) : Math.clamp((a.piece().ticks - t) / 2 + .3F, 0, 1));
-        float now = c.tick() % 24000 + c.tickPartial();
-        face(c, a.origin().add(0, .06, 0), UP, 1.3F, -(now / 2400F) % 1, -(now / 120F) % 1, GOLD, f * .8F);
-        motes(c, a.origin(), 1.2F, 2.2F, 41, 10, -.01F, now, AMBER, f * .6F);
+        int second = a.seed(), all = TimeUltimates.SecondChance.TICKS / 20;
+        float f = Math.clamp(t / 2 + (second > 0 ? .5F : 0), 0, 1) * (second >= all - 1 ? 1 - smooth(10, 22, t) : Math.clamp((a.piece().ticks - t) / 2 + .3F, 0, 1)), run = (float) (c.now() % 24000);
+        Vec3 at = a.origin().add(0, .06, 0);
+        TimeShapes.face(c, at, UP, 1.3F, -(run / 2400F) % 1, -(run / 120F) % 1, true, f * .9F);
+        arc(c, at, UP, 1.52F, .09F, 1 - (second + t / 20) / all, true, f);
+        // What they came in with stands where they stood.
+        if (second == 0 && t < 14) tick(c, a.origin().add(0, 1, 0), UP, t, true, 1.7F, f);
+        for (int i = 0; i < 4; i++) { Vec3 p = a.origin().add(cos(i * HALF_PI) * 1.3, .06, sin(i * HALF_PI) * 1.3); seam(c, p, p.add(0, .55, 0), .035F, true, f * .8F); }
     }
 
-    /**
-     * A rewind (seed 0): a violet trail drawn from where they were back to the mark, ghosts along it newest first, and
-     * the mark's clock spinning back; or (seed 1) the hours given back, a gold pulse where they stand.
-     */
+    /** Back to it (seed 0): the road runs backward under them and every hour falls in; or (seed 1) only what they had, given back. */
     static void rewindUlt(Canvas c, Active a, float t) {
         float life = a.piece().ticks, f = fade(t, life, 0, 12);
         if (a.seed() == 1) {
-            face(c, a.origin().add(0, .06, 0), UP, .5F + 1.5F * smooth(0, 10, t), -t / 20F, -t / 6F, GOLD, f);
-            if (c.glow()) c.glow(a.origin().add(0, 1, 0), 1.2F * (1 - smooth(0, 10, t)), PALE, f);
+            TimeShapes.face(c, a.origin().add(0, .06, 0), UP, .5F + 1.2F * out(t / 10), -t / 20F, -t / 6F, true, f);
+            tick(c, a.origin().add(0, 1, 0), UP, t, true, 1.4F, .3F + .7F * clear(c, a.origin().add(0, 1, 0), .6F, 2));
             return;
         }
-        Vec3 from = a.origin().add(0, 1, 0), to = a.target().add(0, 1, 0);
-        float k = smooth(0, 8, t);
-        seam(c, from.lerp(to, k), from, .06F, VIOLET, f);
-        face(c, a.target().add(0, .06, 0), UP, 1.4F, -t / 8F, -t / 2F, VIOLET, f);
-        if (c.glow() && t < 8) c.glow(to, 1.2F * (1 - t / 8), PALE, 1 - t / 8);
+        Vec3 from = a.origin(), to = a.target(), way = norm(to.subtract(from), UP);
+        hole(c, from, to, t, 1.2F, 1);
+        double far = from.distanceTo(to);
+        for (int i = 0; i < Math.min(12, (int) (far / 1.5) + 1); i++) {
+            float since = t - i * .5F;
+            if (since > 0 && since < 12) marks(c, from.add(0, 1, 0).lerp(to.add(0, 1, 0), (i + .5) / (far / 1.5 + 1)), way, .5F, .14F, .04F, -since * .03F, false, 1 - since / 12);
+        }
+        float left = 1 - in(unit(t / 10));
+        TimeShapes.face(c, to.add(0, .06, 0), UP, 1.5F, HOUR + left, MINUTE + left * 6, false, f);
+        if (t >= 10) { tick(c, to.add(0, 1, 0), UP, t - 10, true, 2, f); loop(c, to.add(0, .07, 0), UP, 1.5F + 5 * out((t - 10) / 12), .2F * (1 - unit((t - 10) / 12)), false, 1 - unit((t - 10) / 12)); }
     }
 
-    /**
-     * Borrowed Hours on a body (bound; re-sent every three seconds): seed 0, a friend, a gold clock under their feet with
-     * its hands racing; seed 1, a foe, a violet clock over its head with its hands barely crawling.
-     */
+    /** Borrowed Hours, told again every three seconds: a friend's clock racing under them (seed 0), a foe's all but stopped over its head. */
     static void hours(Canvas c, Active a, float t) {
-        net.minecraft.world.entity.Entity body = a.bound(c);
-        if (body == null) return;
-        float h = Math.max(.6F, a.scale()), f = fade(t, a.piece().ticks, 3, 6), now = c.tick() % 24000 + c.tickPartial();
+        Entity body = a.bound(c);
+        if (body == null || c.solid()) return;
+        float h = Math.max(.6F, a.scale()), f = fade(t, a.piece().ticks, 3, 6), run = (float) (c.now() % 24000);
+        Vec3 feet = body.getPosition(c.partial);
         if (a.seed() == 0) {
-            face(c, body.getPosition(c.partial).add(0, .06, 0), UP, .7F, (now / 40F) % 1, (now / 6F) % 1, GOLD, f);
-            motes(c, body.getPosition(c.partial), .6F, h, body.getId(), 6, .08F, now, AMBER, f * .7F);
+            TimeShapes.face(c, feet.add(0, .06, 0), UP, .7F, (run / 40F) % 1, (run / 6F) % 1, true, f);
+            for (int i = 0; i < 2; i++) { float q = frac(run * .05F + i * .5F); marks(c, feet.add(0, .1 + h * q, 0), UP, .55F, .07F, .025F, q, true, f * sin(PI * q) * (SecondArt.first(body) ? .3F : 1)); }
         } else {
-            face(c, body.getPosition(c.partial).add(0, h + .5, 0), UP, .4F, (now / 9600F) % 1, (now / 1600F) % 1, VIOLET, f);
+            Vec3 top = feet.add(0, h + .5, 0);
+            TimeShapes.face(c, top, toward(c, top), .34F, (run / 9600F) % 1, (run / 1600F) % 1, false, f);
+            marks(c, feet.add(0, .05, 0), UP, .55F + body.getBbWidth() * .4F, .1F, .04F, 0, false, f);
         }
     }
 
-    // ------------------------------------------------------------------
-    // Power combos (combo/ThousandThunders)
-    // ------------------------------------------------------------------
-
-    /**
-     * Thousand Thunders, the time-bender's half: space folds open round the foe, one seam after another, each tearing
-     * into a lens of gold with violet folded space inside it as a copy of the electrokinetic steps out of it; a clock
-     * under the foe counts the moment down to the strike, motes hang dead still round it, and at the strike the clock
-     * snaps and a ring of gold runs out. After it each fold pinches shut behind its copy. Origin the foe's feet, target
-     * the electrokinetic's feet, scale the foe's height.
-     */
-    static void thunderFold(Canvas c, Active a, float t) {
-        if (c.solid()) return;
-        float life = a.piece().ticks, f = fade(t, life, 1, 6);
-        Vec3 foe = a.origin(), electro = a.target();
-        float h = Math.max(.8F, a.scale());
-        int copies = com.jayptucker.heroesevolved.combo.ThousandThunders.COPIES,
-                step = com.jayptucker.heroesevolved.combo.ThousandThunders.STEP,
-                charge = com.jayptucker.heroesevolved.combo.ThousandThunders.CHARGE,
-                land = com.jayptucker.heroesevolved.combo.ThousandThunders.LAND;
-        float radius = (float) com.jayptucker.heroesevolved.combo.ThousandThunders.RADIUS;
-        for (int i = 0; i < copies; i++) {
-            int open = com.jayptucker.heroesevolved.combo.ThousandThunders.opens(i),
-                    leave = com.jayptucker.heroesevolved.combo.ThousandThunders.leaves(i);
-            if (t < open - 2) continue;
-            Vec3 spot = com.jayptucker.heroesevolved.combo.ThousandThunders.spot(foe, electro, i);
-            Vec3 in = foe.subtract(spot).multiply(1, 0, 1);
-            in = in.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : in.normalize();
-            Vec3 across = new Vec3(-in.z, 0, in.x);
-            // The seam: a line of gold down where the fold will open, two ticks before it does.
-            float seamIn = smooth(open - 2, open, t), shut = smooth(leave, leave + 4, t);
-            float wide = smooth(open, open + step, t) * (1 - shut);
-            float lens = .5F * wide, height = 2.15F, alpha = f * seamIn * (1 - shut * .9F);
-            if (alpha <= .01F) continue;
-            int rows = minimal() ? 4 : 8;
-            Vec3 prevL = null, prevR = null;
-            for (int k = 0; k <= rows; k++) {
-                float u = k / (float) rows;
-                double bow = Mth.sin(Mth.PI * u) * lens;
-                Vec3 mid = spot.add(0, .02 + height * u, 0);
-                Vec3 l = mid.add(across.scale(-bow)), r = mid.add(across.scale(bow));
-                if (prevL != null) {
-                    seam(c, prevL, l, .045F, GOLD, alpha);
-                    if (lens > .02F) seam(c, prevR, r, .045F, GOLD, alpha);
-                }
-                // Folded space inside: violet threads across the lens.
-                if (lens > .05F && c.glow() && k > 0 && k < rows) c.line(l, r, .03F, VIOLET, .4F * alpha, .4F * alpha);
-                prevL = l;
-                prevR = r;
-            }
-            // The flash as it tears, and a face held at ten past ten under the copy while it stands there.
-            if (c.glow() && t >= open && t < open + 5) c.glow(spot.add(0, 1.1, 0), 1.2F, PALE, f * (1 - smooth(open, open + 5, t)));
-            float stand = smooth(open + 2, open + step + 2, t) * (1 - smooth(leave - 2, leave + 2, t));
-            face(c, spot.add(0, .04, 0), UP, .62F, STOP_HOUR, STOP_MINUTE, GOLD, .7F * f * stand);
-            if (c.glow() && t >= leave && t < leave + 4) c.glow(spot.add(0, 1, 0), .8F, GOLD, f * (1 - smooth(leave, leave + 4, t)));
-        }
-        // The ring the folds stand on, drawn round as each opens.
-        float laid = smooth(com.jayptucker.heroesevolved.combo.ThousandThunders.FOLD, charge, t);
-        if (c.glow() && laid > 0) {
-            float ringF = f * (1 - smooth(land, land + 10, t));
-            Vec3 ground = foe.add(0, .05, 0);
-            c.ring(ground, UP, radius, .05F, 0, Mth.TWO_PI * laid, GOLD, .55F * ringF);
-            c.ring(ground, UP, radius, .016F, 0, Mth.TWO_PI * laid, PALE, .7F * ringF);
-        }
-        // The clock under the foe counting the moment down: its minute hand sweeps round to twelve at the strike.
-        float count = smooth(charge - 8, charge, t) * (1 - smooth(land, land + 3, t));
-        float minute = Math.clamp((t - (charge - 8)) / (land - (charge - 8)), 0, 1);
-        face(c, foe.add(0, .06, 0), UP, 1.15F, STOP_HOUR, minute, minute > .8F ? PALE : AMBER, .9F * f * count);
-        motes(c, foe, 1.2F, h + .6F, a.seed(), 14, 0, t, PALE, .7F * f * smooth(charge - 6, charge, t) * (1 - smooth(land, land + 2, t)));
-        // The snap: the moment lets go and a ring of gold runs out from the foe.
-        if (t >= land && t < land + 10 && c.glow()) {
-            float k = smooth(land, land + 10, t), g = f * (1 - k);
-            c.ring(foe.add(0, .08, 0), UP, .6F + radius * 1.6F * k, .09F, 0, Mth.TWO_PI, GOLD, .8F * g);
-            c.ring(foe.add(0, h * .55, 0), UP, .4F + radius * k, .05F, 0, Mth.TWO_PI, PALE, .6F * g);
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // Power combos (combo/IceAge, combo/Elsewhen)
-    // ------------------------------------------------------------------
+    // ---- The three combos: combo/ThousandThunders, combo/IceAge, combo/Elsewhen
 
     /** The time-bender's casting hand toward {@code toward}: the visible hand in first person, the model's otherwise. */
-    private static Vec3 palm(Canvas c, net.minecraft.world.entity.Entity owner, Vec3 toward) {
+    private static Vec3 palm(Canvas c, Entity owner, Vec3 toward) {
         Minecraft mc = Minecraft.getInstance();
         if (owner == mc.player && mc.options.getCameraType().isFirstPerson()) {
             Vec3 aim = owner.getViewVector(c.partial), right = Vec3.directionFromRotation(0, owner.getViewYRot(c.partial) + 90);
             return c.camera().add(aim.scale(.7)).add(right.scale(.38)).subtract(right.cross(aim).scale(.35));
         }
-        Vec3 dir = toward.subtract(owner.getEyePosition(c.partial));
-        dir = dir.lengthSqr() < 1e-4 ? owner.getViewVector(c.partial) : dir.normalize();
-        return owner instanceof net.minecraft.world.entity.LivingEntity body ? TimeGeometry.hand(body, dir, c.partial) : owner.getEyePosition(c.partial);
+        Vec3 dir = norm(toward.subtract(owner.getEyePosition(c.partial)), owner.getViewVector(c.partial));
+        return owner instanceof LivingEntity body ? TimeGeometry.hand(body, dir, c.partial) : owner.getEyePosition(c.partial);
     }
 
-    /** The clock's hands thrown out as twelve hour marks when a moment breaks, and a ring running out. */
-    private static void breakClock(Canvas c, Vec3 base, float r, float age, float f, int seed, float[] body) {
-        float g = f * (1 - smooth(6, 26, age));
-        for (int i = 0; i < 12; i++) {
-            float ang = i * Mth.TWO_PI / 12;
-            Vec3 dir = new Vec3(Mth.cos(ang), .3 + .25 * hash(seed, i), Mth.sin(ang));
-            Vec3 p = base.add(Mth.cos(ang) * r, .1, Mth.sin(ang) * r).add(dir.scale(age * .22)).add(0, -.01 * age * age, 0);
-            seam(c, p, p.add(dir.scale(.3)), .03F, i % 3 == 0 ? PALE : body, g);
-        }
-        if (c.glow() && age < 12) {
-            float k = smooth(0, 12, age);
-            c.ring(base.add(0, .02, 0), UP, r + 4.5F * k, .08F, 0, Mth.TWO_PI, GOLD, .8F * f * (1 - k));
-            c.ring(base.add(0, .02, 0), UP, r + 4.5F * k, .025F, 0, Mth.TWO_PI, PALE, .8F * f * (1 - k));
-        }
+    /** A moment letting go on the ground: its hours thrown off, and a ring that runs out from them. */
+    private static void breakClock(Canvas c, Vec3 base, float r, float age, float f, int seed) {
+        letGo(c, base, r, age, true, seed, f);
+        if (age < 12) loop(c, base.add(0, .02, 0), UP, r + 4.5F * out(age / 12), .16F * (1 - .5F * age / 12), true, f * (1 - age / 12));
     }
 
     /**
-     * Ice Age, the time-bender's half: a crown flicked forward sends a seam of gold to the foe; a clock is drawn round
-     * under it and snaps in with its hands racing, faster and faster, while amber rings climb a column of hurried time
-     * round the glacier and sand pours through it; at the snap the hands race backward, violet rings fall in on the ice
-     * from all round and the moment flashes; at the blow the clock breaks into its hour marks. Origin the foe's feet,
-     * target the cryokinetic's, scale the foe's height, seed its id; the size is {@code IceAge}'s.
+     * Thousand Thunders, the time-bender's half: a seam comes down where each fold will be and tears open into a lens with the dark of folded
+     * space in it, and somebody steps out onto a stopped clock. A great clock counts them round the foe, and goes at the strike. Origin
+     * the foe's feet, target the electrokinetic's, scale the foe's height.
+     */
+    static void thunderFold(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        float life = a.piece().ticks, f = fade(t, life, 1, 6), h = Math.max(.8F, a.scale()), radius = (float) ThousandThunders.RADIUS;
+        Vec3 foe = a.origin(), electro = a.target();
+        int step = ThousandThunders.STEP, charge = ThousandThunders.CHARGE, land = ThousandThunders.LAND;
+        for (int i = 0; i < ThousandThunders.COPIES; i++) {
+            int open = ThousandThunders.opens(i), leave = ThousandThunders.leaves(i);
+            if (t < open - 2) continue;
+            Vec3 spot = ThousandThunders.spot(foe, electro, i), in = norm(foe.subtract(spot).multiply(1, 0, 1), new Vec3(1, 0, 0)), across = new Vec3(-in.z, 0, in.x);
+            float down = smooth(open - 2, open, t), shut = smooth(leave, leave + 4, t), lens = .55F * smooth(open, open + step, t) * (1 - shut), alpha = f * down * (1 - shut * .9F), tall = 2.2F;
+            if (alpha <= .01F) continue;
+            int rows = minimal() ? 5 : 9;
+            Vec3 lastL = null, lastR = null;
+            for (int k = 0; k <= rows; k++) {
+                float u = k / (float) rows;
+                double bow = sin(PI * u) * lens;
+                Vec3 at = spot.add(0, .02 + tall * u, 0), l = at.subtract(across.scale(bow)), r = at.add(across.scale(bow));
+                if (lastL != null) {
+                    if (c.soft() && lens > .02F) quad(c, lastL, l, r, lastR, DUSK, .75F * alpha, .75F * alpha, .75F * alpha, .75F * alpha);
+                    seam(c, lastL, l, .05F, true, alpha);
+                    if (lens > .02F) seam(c, lastR, r, .05F, true, alpha);
+                }
+                lastL = l; lastR = r;
+            }
+            float stand = smooth(open + 2, open + step + 2, t) * (1 - smooth(leave - 2, leave + 2, t));
+            TimeShapes.face(c, spot.add(0, .05, 0), UP, .66F, HOUR, MINUTE, false, f * stand);
+            // Its hour on the great clock.
+            if (t >= open) tick(c, spot.add(0, 1.1, 0), in, t - open, true, 1.4F, f);
+        }
+        float laid = smooth(ThousandThunders.FOLD, charge, t);
+        arc(c, foe.add(0, .05, 0), UP, radius, .1F, laid, true, f * (1 - smooth(land, land + 10, t)));
+        float count = smooth(charge - 8, charge, t) * (1 - smooth(land, land + 3, t)), minute = Math.clamp((t - (charge - 8)) / (land - (charge - 8)), 0, 1);
+        TimeShapes.face(c, foe.add(0, .06, 0), UP, 1.25F, HOUR, minute, true, f * count);
+        motes(c, foe, 1.4F, h + .8F, 18, a.seed(), 0, 0, false, f * smooth(charge - 6, charge, t) * (1 - smooth(land, land + 2, t)));
+        if (t >= land) breakClock(c, foe.add(0, .06, 0), 1.25F, t - land, f, a.seed());
+    }
+
+    /**
+     * Ice Age, the time-bender's half: a seam flicked out to the foe, a clock laid round it, and an age of the world goes by in a second or
+     * two, its years climbing the ice as rings of hours faster and faster; then all of it back, at once. Origin the foe's feet, target the
+     * cryokinetic's, scale the foe's height, seed its id; the size is {@link IceAge}'s.
      */
     static void iceAgeClock(Canvas c, Active a, float t) {
         if (c.solid()) return;
-        var owner = a.bound(c);
-        var foe = c.level.getEntity(a.seed());
+        Entity owner = a.bound(c), foe = c.level.getEntity(a.seed());
         Vec3 feet = foe != null ? PowerCombos.feet(foe, c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), width = foe != null ? PowerCombos.width(foe) : .6F;
-        float life = a.piece().ticks, f = fade(t, life, 1, 8);
-        int hurried = com.jayptucker.heroesevolved.combo.IceAge.HURRIED, snap = com.jayptucker.heroesevolved.combo.IceAge.SNAP,
-                land = com.jayptucker.heroesevolved.combo.IceAge.LAND;
-        float R = com.jayptucker.heroesevolved.combo.IceAge.radius(width) + .35F, H = com.jayptucker.heroesevolved.combo.IceAge.height(h);
-        int seed = a.seed() * 7 + 4;
+        float h = Math.max(.6F, a.scale()), width = foe != null ? PowerCombos.width(foe) : .6F, life = a.piece().ticks, f = fade(t, life, 1, 8);
+        int hurried = IceAge.HURRIED, snap = IceAge.SNAP, land = IceAge.LAND, seed = a.seed() * 7 + 4;
+        float r = IceAge.radius(width) + .35F, tall = IceAge.height(h), live = f * (1 - smooth(land, land + 2, t));
         Vec3 base = feet.add(0, .06, 0), mid = feet.add(0, h * .55, 0);
-        // The flick: a seam of gold from the hand to the foe.
         if (owner != null && t < hurried + 4) {
             Vec3 hand = palm(c, owner, mid);
-            float k = smooth(1, 5, t), g = f * (1 - smooth(hurried, hurried + 4, t));
-            seam(c, hand, hand.lerp(mid, k), .04F, GOLD, g);
-            if (c.glow()) c.glow(hand, .18F, PALE, g);
-        }
-        // The clock: its rim drawn round first (the plan), then the face snaps in with its hands running.
-        float live = f * (1 - smooth(land, land + 2, t));
-        float sweep = Mth.TWO_PI * smooth(2, hurried - 2, t);
-        if (sweep > 0 && sweep < Mth.TWO_PI - 1e-3F) {
-            if (c.soft()) c.ring(base, UP, R, .1F, 0, sweep, BRONZE, .3F * live);
-            if (c.glow()) {
-                c.ring(base, UP, R, .2F, 0, sweep, DEEP, .3F * live);
-                c.ring(base, UP, R, .055F, 0, sweep, AMBER, .85F * live);
-                c.ring(base, UP, R, .018F, 0, sweep, PALE, .8F * live);
-            }
+            seam(c, hand, hand.lerp(mid, smooth(1, 5, t)), .05F, true, f * (1 - smooth(hurried, hurried + 4, t)));
         }
         float in = smooth(hurried - 3, hurried, t);
-        if (in > 0) {
-            // Faster and faster while time is hurried; at the snap they race back to where they began and stop.
-            float since = Math.max(0, Math.min(t, snap) - (hurried - 3)), turns = since * .05F + since * since * .012F;
-            float minute = t < snap ? turns : turns * (1 - smooth(snap, land, t));
-            face(c, base, UP, R, minute / 12, minute, t < snap ? AMBER : VIOLET, live * in);
-            if (c.soft()) c.disc(base.add(0, -.01, 0), UP, R * 1.02F, BRONZE, .12F * live * in, 0);
-            if (c.glow() && t < hurried + 6) {
-                float k = smooth(hurried - 3, hurried + 6, t);
-                c.ring(base, UP, R * (1 + .6F * k), .05F * (1 - k) + .01F, 0, Mth.TWO_PI, GOLD, .9F * (1 - k) * f);
-                c.glow(base.add(0, .1, 0), .3F + .4F * (1 - k), PALE, .6F * (1 - k) * f);
-            }
-        }
-        // The hurried time: amber rings climbing a column round the glacier, quicker as it goes, and sand pouring through.
+        if (in < 1) arc(c, base, UP, r, .12F, smooth(2, hurried - 2, t), true, live * (1 - in));
+        float since = Math.max(0, Math.min(t, snap) - (hurried - 3)), turns = since * .05F + since * since * .012F, minute = t < snap ? turns : turns * (1 - smooth(snap, land, t));
+        TimeShapes.face(c, base, UP, r, minute / 12, minute, t < snap, live * in);
         float hurry = f * smooth(hurried - 2, hurried + 2, t) * (1 - smooth(snap, snap + 2, t));
-        if (hurry > .01F) {
-            int rings = minimal() ? 2 : 4;
-            float since = Math.max(0, t - (hurried - 2)), climbed = since * .05F + since * since * .003F;
-            for (int i = 0; i < rings; i++) {
-                float u = (climbed + i / (float) rings) % 1, a0 = hurry * Mth.sin(u * Mth.PI);
-                Vec3 at = feet.add(0, .1 + H * u, 0);
-                float r = R * (1 - .35F * u);
-                if (c.soft()) c.ring(at, UP, r, .07F, 0, Mth.TWO_PI, BRONZE, .22F * a0);
-                if (c.glow()) {
-                    c.ring(at, UP, r, .14F, 0, Mth.TWO_PI, AMBER, .3F * a0);
-                    c.ring(at, UP, r, .04F, 0, Mth.TWO_PI, GOLD, .8F * a0);
-                    c.ring(at, UP, r, .013F, 0, Mth.TWO_PI, PALE, .8F * a0);
-                }
-            }
-            motes(c, feet, R * .9F, H + .5F, seed, 18, .3F, t, GOLD, hurry * .8F);
+        if (hurry > .01F) for (int i = 0; i < (minimal() ? 2 : 4); i++) {
+            float past = Math.max(0, t - (hurried - 2)), u = frac(past * .05F + past * past * .003F + i / 4F);
+            marks(c, feet.add(0, .1 + tall * u, 0), UP, r * (1 - .35F * u), .26F, .075F, u * .6F, true, hurry * sin(PI * u));
         }
-        // The snap back: violet rings falling in on the ice from all round, and a flash.
         if (t >= snap && t < land + 3) {
-            float k = smooth(snap, land, t), g = f * (1 - smooth(land, land + 3, t));
-            for (int i = 0; i < 3; i++) {
-                Vec3 at = feet.add(0, H * (.2 + .3 * i), 0);
-                float r = (R + 2.2F) * (1 - k) + R * .55F * k;
-                if (c.soft()) c.ring(at, UP, r, .08F, 0, Mth.TWO_PI, DUSK, .3F * g);
-                if (c.glow()) {
-                    c.ring(at, UP, r, .16F, 0, Mth.TWO_PI, DEEP, .4F * g);
-                    c.ring(at, UP, r, .05F, 0, Mth.TWO_PI, VIOLET, .9F * g);
-                    c.ring(at, UP, r, .016F, 0, Mth.TWO_PI, PALE, g);
-                }
-            }
-            if (c.glow() && t < snap + 4) c.glow(mid, 2.2F, PALE, f * (1 - smooth(snap, snap + 4, t)));
+            // And every one of them back down.
+            float k = in(unit((t - snap) / (float) (land - snap))), g = f * (1 - smooth(land, land + 3, t));
+            for (int i = 0; i < 3; i++) marks(c, feet.add(0, tall * (.2 + .3 * i), 0), UP, (r + 2.4F) * (1 - k) + r * .55F * k, .4F, .09F, (1 - k) * .5F, false, g);
         }
-        if (t >= land) breakClock(c, base, R, t - land, fade(t - land, life - land, 0, 12), seed, VIOLET);
+        if (t >= land) breakClock(c, base, r, t - land, fade(t - land, life - land, 0, 12), seed);
     }
 
     /**
-     * Elsewhen, the time-bender's half: as each breach opens a clock appears in its mouth, facing the foe, its hands
-     * spinning backward and slowing until each stops at its own hour; a seam runs from the hand to each as it is set. As
-     * the past selves step out the clocks flash away; each self walks in over a small stopped clock, a violet seam behind
-     * it, while motes hang still round the foe; at the blow every moment lands at once and the hour marks are thrown out.
-     * Origin the foe's feet, target where Vibe stood, scale the foe's height, seed its id; places are {@code Elsewhen}'s.
+     * Elsewhen, the time-bender's half: a clock in the mouth of each breach, its hands run back to an hour of its own; out of each walks
+     * somebody who was here then, over that hour stopped on the ground, and all of those hours are now. Origin the foe's feet, target where
+     * Vibe stood, scale the foe's height, seed its id; places are {@link Elsewhen}'s.
      */
     static void elsewhenClocks(Canvas c, Active a, float t) {
         if (c.solid()) return;
-        var owner = a.bound(c);
-        var foe = c.level.getEntity(a.seed());
+        Entity owner = a.bound(c), foe = c.level.getEntity(a.seed());
         Vec3 origin = a.origin(), vibe = a.target();
-        float h = Math.max(.6F, a.scale()), width = foe != null ? PowerCombos.width(foe) : .6F;
-        float life = a.piece().ticks, f = fade(t, life, 1, 8);
-        int set = com.jayptucker.heroesevolved.combo.Elsewhen.SET, step = com.jayptucker.heroesevolved.combo.Elsewhen.STEP,
-                rush = com.jayptucker.heroesevolved.combo.Elsewhen.RUSH, land = com.jayptucker.heroesevolved.combo.Elsewhen.LAND;
-        int seed = a.seed() * 5 + 9;
-        float r = com.jayptucker.heroesevolved.combo.Elsewhen.mouthHalfWidth(width) * .8F;
-        for (int i = 0; i < com.jayptucker.heroesevolved.combo.Elsewhen.BREACHES; i++) {
-            int open = com.jayptucker.heroesevolved.combo.Elsewhen.opens(i);
+        float h = Math.max(.6F, a.scale()), life = a.piece().ticks, f = fade(t, life, 1, 8), r = Elsewhen.mouthHalfWidth(foe != null ? PowerCombos.width(foe) : .6F) * .8F;
+        int set = Elsewhen.SET, step = Elsewhen.STEP, rush = Elsewhen.RUSH, land = Elsewhen.LAND, seed = a.seed() * 5 + 9;
+        for (int i = 0; i < Elsewhen.BREACHES; i++) {
+            int open = Elsewhen.opens(i);
             if (t < open + 1) continue;
-            Vec3 spot = com.jayptucker.heroesevolved.combo.Elsewhen.spot(origin, vibe, i);
-            Vec3 n = origin.subtract(spot).multiply(1, 0, 1).normalize();
-            Vec3 mouth = com.jayptucker.heroesevolved.combo.Elsewhen.mouth(spot, h).add(n.scale(-.05));
-            // Each its own moment: hands spinning backward, slowing, stopped at its hour by the time the clocks are set.
+            Vec3 spot = Elsewhen.spot(origin, vibe, i), n = norm(origin.subtract(spot).multiply(1, 0, 1), new Vec3(0, 0, 1)), mouth = Elsewhen.mouth(spot, h).subtract(n.scale(.05));
             float hour = ((11 - i * 3) % 12) / 12F, left = Math.max(0, set - t), minute = .018F * left * left;
-            float in = smooth(open + 1, open + 4, t), out = smooth(step - 1, step + 3, t);
-            face(c, mouth, n, r, hour + minute / 12, minute, VIOLET, f * in * (1 - out));
-            // The seam from the hand while it is set.
-            if (owner != null && t >= open + 1 && t < open + 9) {
-                float g = f * smooth(open + 1, open + 3, t) * (1 - smooth(open + 6, open + 9, t));
+            TimeShapes.face(c, mouth, n, r, hour + minute / 12, minute, false, f * smooth(open + 1, open + 4, t) * (1 - smooth(step - 1, step + 3, t)));
+            if (owner != null && t < open + 9) {
                 Vec3 hand = palm(c, owner, mouth);
-                seam(c, hand, hand.lerp(mouth, smooth(open + 1, open + 3, t)), .03F, VIOLET, g * .8F);
+                seam(c, hand, hand.lerp(mouth, smooth(open + 1, open + 3, t)), .04F, false, f * smooth(open + 1, open + 3, t) * (1 - smooth(open + 6, open + 9, t)));
             }
-            if (c.glow() && t >= step && t < step + 5) c.glow(mouth, r * 1.6F, PALE, f * (1 - smooth(step, step + 5, t)));
-            // The trail each past self leaves, and the stopped clock it walks over.
-            if (t >= step && t < land + 6) {
-                Vec3 self = com.jayptucker.heroesevolved.combo.Elsewhen.self(origin, vibe, i, Math.min(t, land));
-                float g = f * smooth(step, step + 2, t) * (1 - smooth(land, land + 6, t));
-                seam(c, spot.add(0, .05, 0), self.add(0, .05, 0), .03F, VIOLET, g * .7F);
-                face(c, self.add(0, .05, 0), UP, .45F, hour, 0, VIOLET, g * .7F * (1 - smooth(rush, land, t)));
-            }
+            if (t >= step) tick(c, mouth, n, t - step, true, r * 1.6F, f);
+            if (t < step || t >= land + 6) continue;
+            Vec3 self = Elsewhen.self(origin, vibe, i, Math.min(t, land));
+            float g = f * smooth(step, step + 2, t) * (1 - smooth(land, land + 6, t));
+            // The hours it has come through, laid behind it like footprints.
+            double gone = self.distanceTo(spot);
+            for (int k = 1; k * .9 < gone; k++) { Vec3 at = spot.lerp(self, k * .9 / gone).add(0, .05, 0), across = side(n).scale(k % 3 == 0 ? .3 : .17); seam(c, at.subtract(across), at.add(across), .04F, false, g * .8F); }
+            TimeShapes.face(c, self.add(0, .05, 0), UP, .5F, hour, 0, false, g * (1 - smooth(rush, land, t)));
         }
-        // Stillness round the foe while its past walks in.
-        motes(c, origin, 2.4F, h + .6F, seed, 16, 0, t, PALE, .7F * f * smooth(step, step + 4, t) * (1 - smooth(land, land + 3, t)));
-        // The blow: every moment at once.
-        if (t >= land) {
-            float age = t - land;
-            if (c.glow() && age < 6) c.glow(origin.add(0, h * .55, 0), 2.4F * (1 - age / 6), PALE, f * (1 - age / 6));
-            breakClock(c, origin.add(0, .06, 0), 1.2F, age, fade(age, life - land, 0, 12), seed, VIOLET);
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // The actives added in December 2026: Stopped Clock, Shortcut, Take It Back
-    // ------------------------------------------------------------------
-
-    /**
-     * Stopped Clock: you outside time. A shell of glass round the body, three clock faces turned on tilted axes like a
-     * gyroscope that has stopped dead (their hands at ten past ten), a face flat under the feet and motes hanging still.
-     * The plan first, as every build of this kit: the rims are drawn round, then the marks and hands snap in with a ring
-     * thrown out along the ground. Re-sent every second; the newer sending, or time catching up, takes its place.
-     */
-    private static void clock(Canvas c, Active a, float t) {
-        if (SetPieceClient.superseded(a, CLOCK_ENDS, a.start() + (long) t)) return;
-        boolean first = a.scale() > TimeGeometry.CLOCK_FIRST;
-        float r = Math.max(.8F, first ? a.scale() - TimeGeometry.CLOCK_FIRST : a.scale()), f = fade(t, a.piece().ticks, first ? 0 : 2, 6);
-        Vec3 feet = a.at(c), mid = feet.add(0, .95, 0);
-        // Dimmed when it is round the camera: in first person you stand inside it.
-        float close = near(c, mid, .8F, 3);
-        f *= close;
-        float build = first ? 6 : 0, sweep = build <= 0 ? Mth.TWO_PI : Mth.TWO_PI * smooth(0, build * .7F, t);
-        float in = build <= 0 ? 1 : smooth(build * .6F, build, t);
-        for (int k = 0; k < 3; k++) {
-            float tilt = k * Mth.PI / 3 + .4F;
-            Vec3 axis = new Vec3(Mth.cos(tilt), .55 - .35 * k, Mth.sin(tilt)).normalize();
-            if (sweep < Mth.TWO_PI - 1e-3F && c.glow()) {
-                c.ring(mid, axis, r, .05F, 0, sweep, VIOLET, .8F * f);
-                c.ring(mid, axis, r, .016F, 0, sweep, PALE, .8F * f);
-            }
-            face(c, mid, axis, r * (.92F - .06F * k), STOP_HOUR, STOP_MINUTE, k == 1 ? ICE : VIOLET, .75F * f * in);
-        }
-        face(c, feet.add(0, .04, 0), UP, r * 1.15F, STOP_HOUR, STOP_MINUTE, VIOLET, .8F * f * in);
-        if (c.glow()) c.shell(mid, r, r * 1.08F, r, Mth.PI, ICE, .09F * f * in, .35F, PLAIN, 0);
-        motes(c, feet, r * .95F, 2.1F, a.entity() * 17 + 3, 14, 0, t, ICE, .65F * f * in);
-        // The faces landing: a bright ring thrown out across the ground and a flash at the chest.
-        if (build > 0 && c.glow() && t >= build * .6F && t < build * 2) {
-            float k = smooth(build * .6F, build * 2, t);
-            c.ring(feet.add(0, .03, 0), UP, r * (1.1F + .9F * k), .05F * (1 - k) + .01F, 0, Mth.TWO_PI, ICE, .9F * (1 - k) * f);
-            c.glow(mid, .4F + .5F * (1 - k), PALE, .6F * (1 - k) * f);
-        }
-        if (c.soft()) c.disc(feet.add(0, .03, 0), UP, r * 1.15F, DEEP, .14F * f * in, 0);
-    }
-
-    /**
-     * Time catches up: the shell bursts outward in shards, the faces' hands race forward in gold, and a ring is thrown
-     * along the ground. The more shots it gives back (its scale), the more gold streaks leave it.
-     */
-    private static void clockBreak(Canvas c, Active a, float t) {
-        float life = a.piece().ticks, f = fade(t, life, 0, 8), r = (float) TimeGeometry.CLOCK_RADIUS;
-        Vec3 feet = a.at(c), mid = feet.add(0, .95, 0);
-        float burst = 1 - (float) Math.pow(1 - smooth(0, 6, t), 3);
-        f *= near(c, mid, .8F, 3);
-        face(c, feet.add(0, .04, 0), UP, r * (1.1F + .5F * burst), STOP_HOUR + t * .08F, STOP_MINUTE + t * .9F, GOLD, f * (1 - burst * .5F));
-        breakClock(c, feet, r, t, f, a.seed(), ICE);
-        if (!c.glow()) return;
-        // The shell in pieces: twelve shards thrown off its surface.
-        for (int i = 0; i < 12; i++) {
-            float ang = hash(a.seed(), i) * Mth.TWO_PI, rise = (hash(a.seed(), i + 20) - .4F) * 1.4F;
-            Vec3 dir = new Vec3(Mth.cos(ang), rise, Mth.sin(ang)).normalize();
-            Vec3 at = mid.add(dir.scale(r * (1 + 1.6 * burst))).add(0, -.02 * t * t, 0);
-            c.line(at, at.add(dir.scale(.28)), .05F, ICE, .8F * f * (1 - burst * .4F), 0);
-            c.line(at, at.add(dir.scale(.28)), .016F, PALE, f, 0);
-        }
-        int given = Mth.clamp((int) a.scale(), 0, 8);
-        for (int i = 0; i < given; i++) {
-            float ang = hash(a.seed(), i + 40) * Mth.TWO_PI;
-            Vec3 dir = new Vec3(Mth.cos(ang), .1, Mth.sin(ang)).normalize();
-            c.line(mid.add(dir.scale(r)), mid.add(dir.scale(r + 3 * burst)), .06F, AMBER, .6F * f, 0);
-            c.line(mid.add(dir.scale(r)), mid.add(dir.scale(r + 3 * burst)), .02F, PALE, f, 0);
-        }
-        c.glow(mid, 1.4F * (1 - smooth(0, 5, t)) + .1F, PALE, .8F * f);
-    }
-
-    /**
-     * One Shortcut strike. A small violet ring opens in front of the visible hand and swallows the fist; at the same
-     * instant a ring opens beside the foe ({@link TimeGeometry#foldSide}, the target) and a fist of gold light drives out
-     * of it into the foe. The hit answers: a flash on the struck side, a ring on its plane, chips thrown off it. The last
-     * strike (scale over 10) closes a clock round the foe and a seam pulls it to you.
-     */
-    private static void fold(Canvas c, Active a, float t) {
-        float life = a.piece().ticks, f = fade(t, life, 0, 6);
-        boolean last = a.scale() > 10;
-        net.minecraft.world.entity.Entity foe = a.bound(c);
-        Vec3 exit = a.target();
-        Vec3 struck = foe != null ? foe.getBoundingBox().getCenter() : exit;
-        Vec3 drive = struck.subtract(exit);
-        drive = drive.lengthSqr() < 1e-4 ? new Vec3(0, -1, 0) : drive.normalize();
-        // The hand's ring: from the caster's visible hand toward where they struck.
-        Vec3 hand = a.origin();
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.player.position().distanceToSqr(hand) < 9 && mc.options.getCameraType().isFirstPerson())
-            hand = palm(c, mc.player, exit);
-        Vec3 look = exit.subtract(hand);
-        look = look.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : look.normalize();
-        float open = 1 - (float) Math.pow(1 - smooth(0, 2, t), 3), shut = smooth(5, 10, t);
-        float rr = .32F * open * (1 - shut);
-        if (rr > .02F) {
-            if (c.soft()) { c.ring(hand, look, rr, .06F, 0, Mth.TWO_PI, DUSK, .35F * f); c.ring(exit, drive, rr * 1.5F, .08F, 0, Mth.TWO_PI, DUSK, .35F * f); }
-            if (c.glow()) {
-                c.ring(hand, look, rr, .07F, 0, Mth.TWO_PI, DEEP, .35F * f);
-                c.ring(hand, look, rr, .025F, 0, Mth.TWO_PI, VIOLET, .9F * f);
-                c.ring(hand, look, rr, .01F, 0, Mth.TWO_PI, PALE, f);
-                c.ring(exit, drive, rr * 1.5F, .1F, 0, Mth.TWO_PI, DEEP, .35F * f);
-                c.ring(exit, drive, rr * 1.5F, .035F, 0, Mth.TWO_PI, VIOLET, .9F * f);
-                c.ring(exit, drive, rr * 1.5F, .012F, 0, Mth.TWO_PI, PALE, f);
-                for (int i = 0; i < 12; i += 3) c.spoke(exit, drive, i * Mth.TWO_PI / 12, rr * 1.2F, rr * 1.5F, .03F, PALE, .9F * f);
-            }
-        }
-        // The fist of light: out of the far ring and into the foe in two ticks.
-        float reach = smooth(0, 2, t), back = smooth(3, 7, t);
-        if (reach > 0 && back < 1) {
-            Vec3 head = exit.lerp(struck, Math.min(1, reach) * .92), tail = exit.lerp(head, back);
-            seam(c, tail, head, .09F, GOLD, f * (1 - back));
-            if (c.glow()) c.glow(head, .28F, PALE, .9F * f * (1 - back));
-        }
-        // The hit answers on the struck side.
-        if (t >= 2 && c.glow()) {
-            float age = t - 2, k = smooth(0, 6, age);
-            Vec3 face = struck.subtract(drive.scale(foe != null ? foe.getBbWidth() * .5 : .3));
-            c.glow(face, .6F * (1 - k) + .05F, PALE, .9F * f * (1 - k));
-            c.ring(face, drive, .2F + .7F * k, .05F * (1 - k) + .01F, 0, Mth.TWO_PI, GOLD, .9F * f * (1 - k));
-            if (!minimal()) for (int i = 0; i < 6; i++) {
-                float ang = hash(a.seed(), i) * Mth.TWO_PI;
-                Vec3 side = drive.cross(UP);
-                side = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize();
-                Vec3 up = side.cross(drive).normalize();
-                Vec3 out = side.scale(Mth.cos(ang)).add(up.scale(Mth.sin(ang))).add(drive.scale(-.6)).normalize();
-                Vec3 at = face.add(out.scale(.15 + age * .16)).add(0, -.012 * age * age, 0);
-                c.line(at, at.add(out.scale(.12)), .025F, i % 2 == 0 ? PALE : AMBER, f * (1 - k), 0);
-            }
-        }
-        if (!last || foe == null) return;
-        // The last: a clock closes round the foe, and a seam pulls it to you.
-        Vec3 feet = foe.getPosition(c.partial);
-        float g = f * smooth(1, 4, t);
-        face(c, feet.add(0, .05, 0), UP, .9F * (1 - .4F * smooth(4, 12, t)), STOP_HOUR, STOP_MINUTE + t * .05F, VIOLET, g);
-        if (t >= 2 && t < 10) seam(c, struck, struck.lerp(hand, smooth(2, 6, t)), .04F, VIOLET, g * (1 - smooth(7, 10, t)));
-    }
-
-    /**
-     * Take It Back: the foe wound back four seconds. Where it was (target) a violet clock spins backward and shrinks
-     * away; a seam runs back along to where it stands now (origin, its feet then), and a second clock there spins back
-     * and stops dead as it arrives. Motes fall upward: time running the wrong way.
-     */
-    private static void back(Canvas c, Active a, float t) {
-        float life = a.piece().ticks, f = fade(t, life, 0, 8), h = Math.max(.8F, a.scale());
-        Vec3 then = a.at(c), was = a.target();
-        float spin = Math.max(0, 1 - t / 10F);
-        float minute = -(1 - spin * spin) * 2.5F;
-        // Where it was: a clock spinning back, shrinking away.
-        float leave = smooth(2, 10, t);
-        face(c, was.add(0, h * .55, 0), c.camera().subtract(was).normalize(), .7F * (1 - leave) + .05F, STOP_HOUR + minute / 12, minute, VIOLET, f * (1 - leave));
-        // The way back.
-        if (was.distanceToSqr(then) > .04 && t < 10) {
-            float k = smooth(0, 6, t);
-            seam(c, was.add(0, h * .5, 0), was.lerp(then, k).add(0, h * .5, 0), .05F, VIOLET, f * (1 - smooth(6, 10, t)));
-        }
-        // Where it is now: a clock that spins back and stops at ten past ten as it lands.
-        float land = smooth(3, 7, t);
-        face(c, then.add(0, .05, 0), UP, .95F, STOP_HOUR + minute / 12, STOP_MINUTE + minute, VIOLET, f * land);
-        if (c.glow() && t >= 5 && t < 12) {
-            float k = smooth(5, 12, t);
-            c.ring(then.add(0, .04, 0), UP, .95F + 1.4F * k, .05F * (1 - k) + .01F, 0, Mth.TWO_PI, ICE, .8F * f * (1 - k));
-            c.glow(then.add(0, h * .55, 0), .6F * (1 - k), PALE, .7F * f * (1 - k));
-        }
-        motes(c, then, .7F, h + .4F, a.seed(), 10, -.05F, t, ICE, .6F * f);
+        motes(c, origin, 2.4F, h + .6F, 20, seed, 0, 0, false, f * smooth(step, step + 4, t) * (1 - smooth(land, land + 3, t)));
+        if (t < land) return;
+        if (c.glow() && t < land + 7) c.glow(origin.add(0, h * .55, 0), 2.4F * (1 - (t - land) / 7), PALE, f * (1 - (t - land) / 7));
+        breakClock(c, origin.add(0, .06, 0), 1.3F, t - land, fade(t - land, life - land, 0, 12), seed);
     }
 }

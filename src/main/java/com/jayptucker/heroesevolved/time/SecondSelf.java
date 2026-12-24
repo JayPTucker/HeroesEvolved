@@ -296,7 +296,7 @@ public final class SecondSelf {
         if (split == null || split.left() >= FED_MOST || !Dial.DIAL.one(player)) return false;
         split.lasts += FEEDS;
         Vec3 to = split.standing() ? split.body.getBoundingBox().getCenter() : split.side.add(0, 1, 0);
-        TimeMoves.show(player, Piece.SECOND_GIVEN, player.position().add(0, 1.3, 0), to, 20, split.body);
+        TimeMoves.show(player, Piece.SECOND_GIVEN, player.position().add(0, 1.3, 0), to, 0, split.body);
         TimeMoves.sound(player, to, SoundEvents.AMETHYST_BLOCK_CHIME, .8F, 1.5F);
         TimeMoves.say(player, "time.heroesevolved.fed", (split.left() + 19) / 20);
         return true;

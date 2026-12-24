@@ -146,7 +146,7 @@ public final class TimeTricks {
         work.run();
         Vec3 at = Vec3.atCenterOf(pos);
         TimeMoves.pose(p, ArmPose.TIME_WIND, 14);
-        TimeMoves.show(p, Piece.SECOND_GIVEN, p.position().add(0, 1.3, 0), at, 20, null);
+        TimeMoves.show(p, Piece.SECOND_GIVEN, p.position().add(0, 1.3, 0), at, 0, null);
         TimeMoves.sound(p, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.8F);
         return true;
     }

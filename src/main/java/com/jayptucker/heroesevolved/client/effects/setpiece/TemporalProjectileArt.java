@@ -6,8 +6,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Gives even non-tracer rounds a readable shape while they hang in slowed time. */
 final class TemporalProjectileArt {
-    private static final float[] COPPER = Canvas.rgb(0xDC9C56), AMBER = Canvas.rgb(0xFFCC75),
-            VIOLET = Canvas.rgb(0xAA8CFF), PALE = Canvas.rgb(0xF6EBFF);
+    private static final float[] COPPER = Canvas.rgb(0xDC9C56), AMBER = TimeShapes.GOLD, VIOLET = TimeShapes.VIOLET, PALE = Canvas.rgb(0xF6EBFF);
 
     private TemporalProjectileArt() {}
 

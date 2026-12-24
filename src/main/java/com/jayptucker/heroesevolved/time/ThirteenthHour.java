@@ -94,7 +94,7 @@ public final class ThirteenthHour {
         if (friend == owing || !owing(owing) || !Allies.allied(friend, owing)) return false;
         SpaceTimeSkills.letGo(owing.getServer(), owing);
         Dial.DIAL.woken(owing);
-        TimeMoves.show(friend, Piece.SECOND_GIVEN, friend.position().add(0, 1.3, 0), owing.position().add(0, 1.2, 0), 20, owing);
+        TimeMoves.show(friend, Piece.SECOND_GIVEN, friend.position().add(0, 1.3, 0), owing.position().add(0, 1.2, 0), 0, owing);
         TimeMoves.sound(friend, owing.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.4F);
         TimeMoves.say(owing, "time.heroesevolved.woken", friend.getDisplayName());
         return true;

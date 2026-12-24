@@ -185,7 +185,7 @@ public final class TimeUltimates {
                 StyleOps.effect(t, MobEffects.WEAKNESS, HOLD, 4);
                 int ticks = OwnClock.superHold(t, HOLD);
                 if (ticks > 0) SpaceTimeSkills.holdFor(player, t, ticks);
-                piece(Piece.TIME_STASIS, t.position(), t.getEyePosition(), t.getBbHeight(), t, 0);
+                TimeGeometry.stopped(level, t, HOLD);
             }
             sound(mark, ModSounds.TIME_UNSLOW.get(), 1.6F, .6F);
             sound(mark, SoundEvents.BELL_BLOCK, 1.4F, 1.4F);

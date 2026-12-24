@@ -35,6 +35,7 @@ public final class Gestures {
             ArmPose.AMP_CUP, ArmPose.AMP_RAISE, ArmPose.AMP_AWAKEN, ArmPose.FIRE_AWAKEN, ArmPose.SHIFT_AWAKEN, ArmPose.MATTER_AWAKEN, ArmPose.AMP_SHOW, ArmPose.PORTAL_CHANNEL, ArmPose.KINETIC_PIN,
             ArmPose.KINETIC_CATCH, ArmPose.KINETIC_STORM, ArmPose.KINETIC_LEVITATE, ArmPose.KINETIC_SKYFALL,
             ArmPose.KINETIC_JUGGLE, ArmPose.ABSORB_SENSE, ArmPose.ABSORB_DRAW, ArmPose.ABSORB_AWAKEN, ArmPose.TIME_KNELT,
+            ArmPose.TIME_GRIP, ArmPose.TIME_HANG, ArmPose.TIME_FAINT, ArmPose.TIME_REACH, ArmPose.TIME_FEED, ArmPose.TIME_RIDE, ArmPose.TIME_FACE_OFF,
             ArmPose.END_WOUNDED, ArmPose.END_RESIST, ArmPose.END_SWEPT, ArmPose.END_RUSH, ArmPose.END_TEND, ArmPose.END_STEADY, ArmPose.END_STAND_BY,
             ArmPose.END_LIMP, ArmPose.END_CLING, ArmPose.END_DIG_IN,
             ArmPose.AURORA_REEL, ArmPose.AURORA_AIM, ArmPose.AURORA_HOVER, ArmPose.AURORA_FIELD,
@@ -116,7 +117,9 @@ public final class Gestures {
                     TELE_HIVE, TELE_PUPPET, TELE_WEAVE,
                     TELE_AWAKEN -> com.jayptucker.heroesevolved.telepathy.TeleMotion.body(pose, age);
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-                    TIME_CRUSH, TIME_BLINK,
+                    TIME_CRUSH, TIME_BLINK, TIME_TAKE, TIME_PALM, TIME_LOW, TIME_SLIPPED, TIME_COUNTER, TIME_GIVE,
+                    TIME_THIRTEENTH, TIME_ROUND_CUT, TIME_FAINT, TIME_GRIP, TIME_HANG, TIME_BACKFALL, TIME_BACKPEDAL,
+                    TIME_SWAP, TIME_REACH, TIME_FEED, TIME_RIDE, TIME_FACE_OFF, TIME_THOUGHT,
                     TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP, TIME_EXECUTE -> com.jayptucker.heroesevolved.time.TimeMotion.body(pose, age);
             case EARTH_STANCE, EARTH_LIFT, EARTH_STRIKE, EARTH_STOMP, EARTH_RAISE, EARTH_WALL, EARTH_SHOVE, EARTH_HEAVE,
                     EARTH_SLAM, EARTH_CLAW, EARTH_GAUNTLET, EARTH_SURF, EARTH_LISTEN, EARTH_CRUSH, EARTH_TENT, EARTH_SLIDE_LEFT,

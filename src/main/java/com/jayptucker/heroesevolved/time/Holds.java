@@ -61,7 +61,10 @@ public final class Holds {
     }
 
     /** Time has stopped altogether (a Freeze): what goes with it. */
-    public static void frozen(ServerPlayer p) { HangingCuts.round(p); }
+    public static void frozen(ServerPlayer p) {
+        TimeMoves.pose(p, ArmPose.TIME_STILL, 30);
+        HangingCuts.round(p);
+    }
 
     /** Only the fist: whoever threw it hangs off the end of it. */
     private static void fist(ServerPlayer p, LivingEntity by) {

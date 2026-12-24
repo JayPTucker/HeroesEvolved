@@ -140,7 +140,7 @@ public final class Seconds {
     /** The same without paying for it (Borrowed Hours, whose seconds are its own). */
     static void hand(ServerPlayer p, LivingEntity friend) {
         GIFTS.put(friend.getUUID(), new Gift(p, friend, now(p) + KEEPS));
-        TimeGeometry.show(p.serverLevel(), Piece.SECOND_GIVEN, p.position().add(0, 1.3, 0), friend.position().add(0, friend.getBbHeight() * .7, 0), KEEPS, friend);
+        TimeGeometry.show(p.serverLevel(), Piece.SECOND_GIVEN, p.position().add(0, 1.3, 0), friend.position().add(0, friend.getBbHeight() * .7, 0), KEEPS / 20F, friend);
         p.serverLevel().playSound(null, friend.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, net.minecraft.sounds.SoundSource.PLAYERS, .9F, 1.3F);
         if (friend instanceof ServerPlayer other) TimeMoves.say(other, "time.heroesevolved.second_given", p.getDisplayName());
     }

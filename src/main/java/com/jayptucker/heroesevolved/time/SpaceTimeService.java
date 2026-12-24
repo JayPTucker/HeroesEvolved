@@ -114,7 +114,7 @@ public final class SpaceTimeService {
         Stasis old = STASIS.put(p.getUUID(), new Stasis(p, target, target.position(), now(p) + Math.clamp(ticks, 1, 120)));
         if (old != null && old.target != target) TimeStopService.release(p.getServer(), p.getUUID(), old.target);
         // A cold violet clock closes round them with its hands stopped; the palm that stopped it closes into a fist.
-        TimeGeometry.show(p.serverLevel(), com.jayptucker.heroesevolved.styles.Piece.TIME_STASIS, target.position(), target.getEyePosition(), target.getBbHeight(), target);
+        TimeGeometry.stopped(p.serverLevel(), target, 0);
         p.serverLevel().playSound(null, target.blockPosition(), ModSounds.TIME_SLOW_STOP.get(), SoundSource.PLAYERS, .6F, 1.5F);
         cue(p);
         return true;
@@ -432,8 +432,7 @@ public final class SpaceTimeService {
         // Time resumes for each, and every blow it was dealt while stopped lands together (after the loop: a blow can kill).
         for (Stasis s : ended) TimeStopService.release(server, s.owner.getUUID(), s.target);
         if (tick % 10 == 0) for (Stasis s : STASIS.values())
-            TimeGeometry.show(s.owner.serverLevel(), com.jayptucker.heroesevolved.styles.Piece.TIME_STASIS, s.target.position(),
-                    s.target.getEyePosition(), s.target.getBbHeight(), s.target);
+            TimeGeometry.stopped(s.owner.serverLevel(), s.target, 0);
     }
     public static void forget(ServerPlayer p) {
         HISTORY.remove(p.getUUID());

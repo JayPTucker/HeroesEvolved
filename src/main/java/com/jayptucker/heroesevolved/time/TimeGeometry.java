@@ -178,6 +178,17 @@ public final class TimeGeometry {
         SetPiecePayload.send(level, piece, at, to, scale, bound, delay);
     }
 
+    /**
+     * Somebody stopped, for as long as that is known ({@code ticks}: the clock at their feet runs down with it) or for as long as a hand is
+     * on them (0: say it again every ten ticks).
+     */
+    public static void stopped(ServerLevel level, LivingEntity t, int ticks) { stopped(level, t, ticks, ticks); }
+    /** The same, told again when {@code left} of its {@code ticks} are still to go. The seed carries both: {@code left | ticks << 8}. */
+    public static void stopped(ServerLevel level, LivingEntity t, int left, int ticks) {
+        int all = Math.clamp(ticks, 0, Piece.TIME_STASIS.ticks - 1);
+        SetPiecePayload.sendSeeded(level, Piece.TIME_STASIS, t.position(), t.getEyePosition(), t.getBbHeight(), t, 0, Math.clamp(left, 0, all) | all << 8);
+    }
+
     /** A piece only one player sees (Foreknowledge's marks). */
     public static void showTo(ServerPlayer viewer, Piece piece, Vec3 at, Vec3 to, float scale, Entity bound) {
         PacketDistributor.sendToPlayer(viewer, new SetPiecePayload(piece.ordinal(), at, to, scale,

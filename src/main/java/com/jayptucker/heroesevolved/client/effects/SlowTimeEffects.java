@@ -139,7 +139,6 @@ public final class SlowTimeEffects {
             for (TimeMote mote : MOTES) if (ClientTimeFlow.rate(mote.getPos()) >= 1) mote.settle();
         }
         bent = true;
-        TimeEffects.edges(world);
         TimeEffects.blasts(world);
         int detail = switch (mc.options.particles().get()) { case ALL -> 2; case DECREASED -> 1; default -> 0; };
         Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();

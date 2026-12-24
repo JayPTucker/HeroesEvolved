@@ -56,7 +56,7 @@ public final class SpaceTimeSkills {
     /** Free folds Still Point gives each Still World. */
     public static final int FREE_FOLDS = 3;
 
-    private record Hold(UUID owner, long until) {}
+    private record Hold(UUID owner, long until, int ticks) {}
     private record Seal(ServerPlayer owner, ServerLevel level, Vec3 center, double radius, long until,
                         Map<Projectile, Vec3> shots, Set<UUID> touched) {}
     private record Homing(ServerPlayer owner, Projectile shot, LivingEntity target, long until) {}
@@ -112,10 +112,10 @@ public final class SpaceTimeSkills {
 
     static void hold(ServerPlayer owner, LivingEntity target, int ticks) {
         long until = now(owner) + ticks;
-        HELD.merge(target.getUUID(), new Hold(owner.getUUID(), until),
+        HELD.merge(target.getUUID(), new Hold(owner.getUUID(), until, ticks),
                 (old, fresh) -> old.owner.equals(fresh.owner) && old.until > fresh.until ? old : fresh);
         target.setDeltaMovement(Vec3.ZERO); target.hurtMarked = true;
-        TimeGeometry.show(owner.serverLevel(), Piece.TIME_STASIS, target.position(), target.getEyePosition(), target.getBbHeight(), target);
+        TimeGeometry.stopped(owner.serverLevel(), target, ticks);
     }
 
     /** Lets a held creature go: the blows its holder stored land at once. */
@@ -489,9 +489,9 @@ public final class SpaceTimeSkills {
         for (var entry : expired) freeOne(server, entry.getValue().owner, entry.getKey());
         if (now % 10 == 0 && !HELD.isEmpty())
             for (ServerLevel level : server.getAllLevels())
-                for (UUID id : HELD.keySet())
-                    if (level.getEntity(id) instanceof LivingEntity t)
-                        TimeGeometry.show(level, Piece.TIME_STASIS, t.position(), t.getEyePosition(), t.getBbHeight(), t);
+                for (var entry : HELD.entrySet())
+                    if (level.getEntity(entry.getKey()) instanceof LivingEntity t)
+                        TimeGeometry.stopped(level, t, (int) (entry.getValue().until - now), entry.getValue().ticks);
         FOLDS.keySet().removeIf(id -> {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
             return p == null || !holdingTime(p);

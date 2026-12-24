@@ -538,8 +538,8 @@ public enum ArmPose {
     /** The five moves': a second put in a friend's hand, the thirteenth hour struck, a turn with the blade out, standing somewhere
      *  faintly (held), one of them held still (held), caught in the air (held), back up a fall, back down a road, sent back where
      *  they came from, trading places, a hand on one and an eye on another (held), and a second fed to the other you (held). */
-    TIME_GIVE, TIME_THIRTEENTH, TIME_ROUND_CUT, TIME_FAINT, TIME_GRIP, TIME_HANG, TIME_BACKFALL, TIME_BACKPEDAL, TIME_LOB, TIME_SWAP,
+    TIME_GIVE, TIME_THIRTEENTH, TIME_ROUND_CUT, TIME_FAINT, TIME_GRIP, TIME_HANG, TIME_BACKFALL, TIME_BACKPEDAL, TIME_SWAP,
     TIME_REACH, TIME_FEED,
     /** Up the rain (held), hanging off a shot (held), a hand on the hilt that isn't there (held), and a friend's hurt put off. */
-    TIME_CLIMB, TIME_RIDE, TIME_FACE_OFF, TIME_THOUGHT
+    TIME_RIDE, TIME_FACE_OFF, TIME_THOUGHT
 }
