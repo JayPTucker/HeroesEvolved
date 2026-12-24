@@ -152,7 +152,7 @@ Five times, you pick one of two versions of a core move, for good until a respec
 | 10 | Ball Lightning | **Marbles:** three small ones, and each goes looking for a different foe | **Beach Ball:** one, as tall as you are. It rolls, it can't be stopped, and it eats arrows |
 | 14 | Dead Short | **Slow Blow:** it closes by itself two seconds after you touch the floor, twice as hard. You can be gone by then | **Hair Trigger:** every fourth foe on the line closes it, without a press |
 | 14 | Ride the Lightning | **Take One Along:** the first foe you pass comes with you, and is thrown into the last | **Leave It On:** the way you went stays live for 4 seconds |
-| 16 | Thunderstrike | **Strikes Twice:** the same spot again, a second later, for nothing | **Bring the Weather:** a real storm follows for a minute, and your rungs come back three times as fast |
+| 14 | Thunderstrike | **Strikes Twice:** the same spot again, a second later, for nothing | **Bring the Weather:** a real storm follows for a minute, and your rungs come back three times as fast |
 
 ## The skill tree: three branches
 
@@ -176,12 +176,12 @@ bonus. Skills marked "now" are ones the power has today, fitted to the rule. Any
 | --- | --- | --- | --- |
 | 1 | **Insulated** | Passive | Water stops turning your own current on you |
 | 3 | **Dead Trigger** | Passive | Now: guns in the hands of anyone on your line are jammed |
+| 3 | **Return to Sender** | Passive | Arrows and bullets that cross your line are caught, and go back to whoever sent them. (It needs Static Screen today) |
 | 6 | **Circuit Breaker** | Active | Now: the first blow to land on you, or a friend beside you, trips it, and runs back into whoever dealt it |
+| 6 | **Lightning Rod** | Active | Throw a rod and plant it. For 8 seconds every shot anyone looses, and every bolt, goes to the rod |
 | 10 | **Marbles / Beach Ball** | Evolution | See above |
 | 10 | **Blackout** | Signature | See "Signatures" |
-| 12 | **Lightning Rod** | Active | Throw a rod and plant it. For 8 seconds every shot anyone looses, and every bolt, goes to the rod |
-| 14 | **Return to Sender** | Passive | Arrows and bullets that cross your line are caught, and go back to whoever sent them. (It needs Static Screen today) |
-| 16 | **Strikes Twice / Bring the Weather** | Evolution | See above |
+| 14 | **Strikes Twice / Bring the Weather** | Evolution | See above |
 | 18 | **Spare Fuse** | Capstone | A blow that would kill you blows the fuse instead. Everything goes dark, and two seconds later your heart starts again. Once in 5 minutes |
 
 ### Grid (metal, machines and getting about)
@@ -192,8 +192,8 @@ bonus. Skills marked "now" are ones the power has today, fitted to the rule. Any
 | 3 | **Trickle Charge** | Passive | Powered suits, tools and jetpacks of friends within 8 blocks fill up slowly while your line is open |
 | 6 | **Kill Switch** | Active | Now: any machine shuts off for 5 seconds. An Ability Dampener's projector too |
 | 10 | **Jump Start** | Active | Both hands on a friend who's down, or a dead machine. It gets up |
+| 10 | **Extension Lead** | Passive | A machine, a rod or a metal block on the line costs no rung |
 | 14 | **Take One Along / Leave It On** | Evolution | See above |
-| 14 | **Extension Lead** | Passive | A machine, a rod or a metal block on the line costs no rung |
 | 18 | **Substation** | Capstone | One battery you've touched stays on your circuit from up to 200 blocks off. Every closing can draw on it |
 
 ## Signature

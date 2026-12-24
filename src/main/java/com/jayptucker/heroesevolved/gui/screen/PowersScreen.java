@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.ability.AbilitySlot;
 import com.jayptucker.heroesevolved.ability.registry.AbilityRegistry;
 import com.jayptucker.heroesevolved.ability.service.AbilityRanks;
 import com.jayptucker.heroesevolved.combat.SuperMeter;
+import com.jayptucker.heroesevolved.gui.CompassTree;
 import com.jayptucker.heroesevolved.gui.AbilityIcons;
 import com.jayptucker.heroesevolved.gui.PowerUiColors;
 import com.jayptucker.heroesevolved.gui.RankBadge;
@@ -60,6 +61,9 @@ public final class PowersScreen extends HeroScreen {
 
     /** Opened from the inventory's eclipse button; closing returns there. */
     public PowersScreen(Screen parent) { super(Component.translatable("screen.heroesevolved.powers"), parent); }
+
+    /** A tree has more to show than a list has: Build takes most of a wide window, so its names stand apart. */
+    @Override protected int contentWidth() { return page == Tab.BUILD ? Math.min(width - 12, 860) : super.contentWidth(); }
 
     private static ResourceLocation hex(String name) { return ResourceLocation.fromNamespaceAndPath("heroesevolved", "hex/" + name); }
 
@@ -529,7 +533,7 @@ public final class PowersScreen extends HeroScreen {
         // holds one.
         boolean capstoneTaken = set != null || nodes.stream().filter(n -> n.capstone() && learned.contains(n.id())).count() >= SkillCatalog.capstones(level);
         int x = contentLeft(), top = contentTop() + stripH, bottom = contentBottom() - 4, w = contentWidth();
-        int cardW = Mth.clamp(w * 3 / 10, 112, 168), cardX = x + w - cardW, treeRight = cardX - 6;
+        int cardW = Mth.clamp(w * 3 / 10, 112, 190), cardX = x + w - cardW, treeRight = cardX - 6;
         int headerH = Mth.clamp((bottom - top) / 8, 28, 36);
         renderClassHeader(g, mouseX, mouseY, styles, chosen, awake, level, x, top, treeRight - x, headerH);
         if (SkillCatalog.compass(path)) renderCompass(g, mouseX, mouseY, path, learned, awake, level, points, capstoneTaken, x, top + headerH + 5, treeRight, bottom);
@@ -602,7 +606,7 @@ public final class PowersScreen extends HeroScreen {
 
         // The classes, as buttons on the right.
         int count = Math.max(1, styles.size()), gap = 3;
-        int bw = Mth.clamp((w - h - 8) * 11 / 20 / count - gap, 40, 92), bx0 = x + w - count * bw - (count - 1) * gap;
+        int bw = Mth.clamp((w - h - 8) * 13 / 20 / count - gap, 40, 110), bx0 = x + w - count * bw - (count - 1) * gap;
         boolean open = awake && styles.stream().allMatch(s -> opens(s, level));
         for (int i = 0; i < styles.size(); i++) {
             SkillCatalog.Node s = styles.get(i);
@@ -615,11 +619,12 @@ public final class PowersScreen extends HeroScreen {
             g.renderOutline(bx, top, bw, h, mine || picked || over || beckon ? color : (color & 0x00FFFFFF) | 0x77000000);
             if (picked) g.renderOutline(bx - 1, top - 1, bw + 2, h + 2, theme.accent());
             int ly = top + (h - 18) / 2;
-            centered(g, roleLabel(s.role()) + (mine ? " ✔" : ""), bx + bw / 2, ly, bw - 4, color, true);
+            boolean tick = mine && font.width(Component.literal(roleLabel(s.role()) + " ✔").withStyle(ChatFormatting.BOLD)) * .75F <= bw - 4;
+            centered(g, roleLabel(s.role()) + (tick ? " ✔" : ""), bx + bw / 2, ly, bw - 4, color, true);
             boolean shown = revealed(s, awake, level, learned());
             // A Super stays a mystery until it opens; the class (and its perk) is chosen long before.
             String under = !awake ? "Not awake" : !shown || !open && !mine ? "Level " + s.opensAt() : superOpen() ? s.name() : "Super: Lv " + SuperMeter.UNLOCK;
-            centered(g, under, bx + bw / 2, ly + 10, bw - 4, open || mine ? theme.text() : theme.dim(), false);
+            inBox(g, under, bx + 2, ly + 10, bw - 4, top + h - 2 - (ly + 10), open || mine ? theme.text() : theme.dim());
             String id = s.id();
             boolean choosable = !mine && open && !pending;
             hits.add(new Hit(bx, top, bw, h, () -> {
@@ -641,17 +646,17 @@ public final class PowersScreen extends HeroScreen {
             fitted(g, superOpen() ? chosen.name() : MYSTERY, ix, iy, room, superOpen() ? theme.text() : theme.dim(), true);
             g.fill(ix, iy + 11, ix + room, iy + 14, 0x66000000);
             if (ClientSuper.rank() > 0 && superOpen()) g.fill(ix, iy + 11, ix + Math.round(room * (full ? 1 : fill)), iy + 14, classColor);
-            g.drawString(font, ellipsis("Super " + meter(), room), ix, iy + 18, full ? classColor : theme.muted(), false);
+            fitted(g, "Super " + meter(), ix, iy + 18, room, full ? classColor : theme.muted(), false);
         } else {
             fitted(g, "CHOOSE A CLASS", ix, iy + 2, room, theme.accent(), true);
             String why = open ? "Free. Skills open after." : !awake ? "Once your power wakes." : "Free, from Level "
                     + styles.getFirst().opensAt() + ".";
-            g.drawString(font, ellipsis(why, room), ix, iy + 15, theme.muted(), false);
+            fitted(g, why, ix, iy + 15, room, theme.muted(), false);
         }
     }
 
     /** The compass last laid out, kept while the page keeps its size. */
-    private com.jayptucker.heroesevolved.gui.CompassTree compass;
+    private CompassTree compass;
     private String compassKey = "";
 
     /**
@@ -662,15 +667,15 @@ public final class PowersScreen extends HeroScreen {
                                int points, boolean capstoneTaken, int x, int top, int right, int bottom) {
         String key = path + x + "," + top + "," + right + "," + bottom + "," + minecraft.getWindow().getGuiScale();
         if (compass == null || !key.equals(compassKey)) {
-            compass = new com.jayptucker.heroesevolved.gui.CompassTree(path, x, top, right - x, bottom - top);
+            compass = new CompassTree(path, x, top, right - x, bottom - top);
             compassKey = key;
         }
         compass.draw(g, font, n -> {
             boolean shown = revealed(n, awake, level, learned), has = shown && learned.contains(n.id());
-            return has ? com.jayptucker.heroesevolved.gui.CompassTree.State.LEARNED
-                    : !shown ? com.jayptucker.heroesevolved.gui.CompassTree.State.LOCKED
-                    : canLearn(n, awake, false, level, learned, points, capstoneTaken) ? com.jayptucker.heroesevolved.gui.CompassTree.State.READY
-                    : com.jayptucker.heroesevolved.gui.CompassTree.State.WAITING;
+            return has ? CompassTree.State.LEARNED
+                    : !shown ? CompassTree.State.LOCKED
+                    : canLearn(n, awake, false, level, learned, points, capstoneTaken) ? CompassTree.State.READY
+                    : CompassTree.State.WAITING;
         }, learned, level, selectedNode, mouseX, mouseY);
         g.renderOutline(x, top, right - x, bottom - top, theme.line());
         if (mouseX < x || mouseX >= right || mouseY < top || mouseY >= bottom) return;
@@ -708,21 +713,34 @@ public final class PowersScreen extends HeroScreen {
             rowLevel[d] = Math.min(rowLevel[d], n.opensAt());
             rowMost[d] = Math.max(rowMost[d], n.opensAt());
         }
-        int railW = font.width("Lv 20") + 4, colX = x + railW, colW = (right - colX) / 3;
+        int railW = font.width("Lv 20") + 4, allX = x + railW, allW = right - allX;
         int headH = 15, rowsTop = top + headH, rowH = Math.max(12, (bottom - rowsTop) / depths);
         int[] lanes = new int[3];
         for (int b = 0; b < 3; b++) {
             int fb = b;
             lanes[b] = 1 + (int) nodes.stream().filter(n -> n.branch() == fb).mapToDouble(n -> place.get(n.id())[0]).max().orElse(0);
         }
-        int maxLanes = Math.max(lanes[0], Math.max(lanes[1], lanes[2]));
-        // One hex size everywhere, so the rows line up: as large as the narrowest lane and the row's height allow,
-        // leaving the row room for a name under it.
-        float scale = Mth.clamp(Math.min((colW / (float) maxLanes - 4) / HEX_W, (rowH - 13F) / HEX_H), .45F, 1F);
+        // One hex size and one size of letters everywhere, so the rows line up. Names go under the hexes, or beside them
+        // where the rows are too low for that (a tree of six rows in a small window).
+        // A branch that forks gets a wider column when three even ones leave its names no room.
+        String key = path + allW + "," + rowH + "," + minecraft.getWindow().getGuiScale();
+        if (columns == null || !key.equals(columnsKey)) {
+            columns = columns(nodes, place, lanes, new int[] {allW / 3, allW / 3, allW / 3}, rowH);
+            if (!columns.whole()) {
+                float parts = lanes[0] + lanes[1] + lanes[2] + 1.5F;
+                Columns uneven = columns(nodes, place, lanes, new int[] {(int) (allW * (lanes[0] + .5F) / parts), (int) (allW * (lanes[1] + .5F) / parts), (int) (allW * (lanes[2] + .5F) / parts)}, rowH);
+                if (uneven.whole()) columns = uneven;
+            }
+            columnsKey = key;
+        }
+        Columns fit = columns;
+        int[] colW = fit.wide(), colX = {allX, allX + colW[0], allX + colW[0] + colW[1]};
+        float scale = fit.hex();
+        int hw = Math.round(HEX_W * scale), hh = Math.round(HEX_H * scale);
+        float lineH = 9 * fit.text();
         // Under each hex: its name, then a gap for the line that crosses over the next row's hexes (a fork's line once
         // struck through "World Frequency" in Vibe's six rows at GUI scale 3).
-        int hw = Math.round(HEX_W * scale), hh = Math.round(HEX_H * scale), labelRoom = rowH - hh - 6;
-        int block = hh + 1 + Math.min(labelRoom, 14), offset = Math.max(0, (rowH - block) / 2);
+        int block = fit.beside() ? hh : hh + 1 + Math.min(rowH - hh - 6, Mth.ceil(fit.lines() * lineH)), offset = Math.max(0, (rowH - block) / 2);
 
         // The rows: every other one shaded, each labelled with its Level (both, one over the other, when its skills
         // open at two, and the room allows).
@@ -735,23 +753,24 @@ public final class PowersScreen extends HeroScreen {
             g.drawString(font, "Lv " + rowLevel[d], x + 1, two ? labelY - 5 : labelY, level >= rowLevel[d] ? theme.muted() : theme.dim(), false);
             if (two) g.drawString(font, "Lv " + rowMost[d], x + 1, labelY + 5, level >= rowMost[d] ? theme.muted() : theme.dim(), false);
         }
-        // Where every hex sits: its top left, and the width of its lane.
+        // Where every hex sits: its top left, the width of its lane, where its lane starts, and the room for its name.
         Map<String, int[]> at = new HashMap<>();
         for (SkillCatalog.Node n : nodes) {
             double[] p = place.get(n.id());
-            float laneW = colW / (float) lanes[n.branch()];
-            int centre = colX + n.branch() * colW + Math.round((float) (p[0] + .5) * laneW);
-            at.put(n.id(), new int[] {centre - hw / 2, rowsTop + (int) p[1] * rowH + offset, Math.round(laneW)});
+            float laneW = colW[n.branch()] / (float) lanes[n.branch()];
+            int centre = colX[n.branch()] + Math.round((float) (p[0] + .5) * laneW);
+            int start = centre - Math.round(laneW / 2), hexX = centre - hw / 2 - (fit.beside() ? fit.shift()[n.branch()] : 0);
+            at.put(n.id(), new int[] {hexX, rowsTop + (int) p[1] * rowH + offset, Math.round(laneW), start});
         }
         // The branch heads: a name, a bar of what's learned, and a stem down into the root.
         for (int b = 0; b < 3; b++) {
-            int fb = b, cx = colX + b * colW + colW / 2;
-            if (b > 0) g.fill(colX + b * colW, top, colX + b * colW + 1, bottom, 0x14FFFFFF);
+            int fb = b, cx = colX[b] + colW[b] / 2;
+            if (b > 0) g.fill(colX[b], top, colX[b] + 1, bottom, 0x14FFFFFF);
             long total = nodes.stream().filter(n -> n.branch() == fb).count();
             long owned = nodes.stream().filter(n -> n.branch() == fb && (n.innate() && opens(n, level) || learned.contains(n.id()))).count();
             String name = SkillCatalog.branchName(path, b).toUpperCase();
-            centered(g, name, cx, top + 1, colW - 4, theme.text(), false);
-            int barW = Math.min(colW - 12, 56), barX = cx - barW / 2;
+            centered(g, name, cx, top + 1, colW[b] - 4, theme.text(), false);
+            int barW = Math.min(colW[b] - 12, 56), barX = cx - barW / 2;
             g.fill(barX, top + 11, barX + barW, top + 13, 0x66000000);
             g.fill(barX, top + 11, barX + (int) (barW * owned / Math.max(1, total)), top + 13, owned == total ? theme.accent() : theme.wire());
             boolean lit = nodes.stream().anyMatch(n -> n.branch() == fb && !n.innate() && learned.contains(n.id()));
@@ -760,7 +779,7 @@ public final class PowersScreen extends HeroScreen {
                 int rx = r[0] + hw / 2;
                 if (r[1] > top + 13) g.fill(rx - 1, top + 13, rx + 1, r[1], lit ? theme.wire() : theme.line());
             });
-            if (mouseX >= colX + b * colW && mouseX < colX + (b + 1) * colW && mouseY >= top && mouseY < top + 14)
+            if (mouseX >= colX[b] && mouseX < colX[b] + colW[b] && mouseY >= top && mouseY < top + 14)
                 hover = Component.literal(SkillCatalog.branchName(path, b) + ": " + owned + " of " + total + " learned");
         }
         // Lines from each parent down to its children: down from the hex, across just over the child, into it.
@@ -776,7 +795,7 @@ public final class PowersScreen extends HeroScreen {
         }
         for (SkillCatalog.Node n : nodes) {
             int[] c = at.get(n.id());
-            int cellX = c[0] + hw / 2 - c[2] / 2, cellY = c[1] - offset;
+            int cellX = c[3], cellY = c[1] - offset;
             boolean shown = revealed(n, awake, level, learned);
             boolean has = shown && (n.innate() || learned.contains(n.id()));
             boolean canLearn = canLearn(n, awake, has, level, learned, points, capstoneTaken);
@@ -800,21 +819,20 @@ public final class PowersScreen extends HeroScreen {
             if (n.id().equals(selectedNode) || over) inked(g, HEX_SELECTED, 0, 0);
             g.pose().popPose();
             if (over) hover = shown ? badged(n) : Component.literal("Locked").append(Component.literal("\n" + unlocks(n, awake, level, learned) + ".").withColor(0xFFAAAAAA));
-            // The name under its hex, in whole words, as large as the lane and the row allow; "???" while locked.
-            Label label = underHex(shown ? n.name() : MYSTERY, Math.max(16, c[2] - 3), labelRoom);
-            if (label != null) {
-                int lineH = Math.round(9 * label.scale());
-                for (int line = 0; line < label.lines().size(); line++) {
-                    String text = label.lines().get(line);
-                    float textW = font.width(text) * label.scale();
-                    g.pose().pushPose();
-                    g.pose().translate(c[0] + hw / 2F - textW / 2, c[1] + hh + 1 + line * lineH, 0);
-                    g.pose().scale(label.scale(), label.scale(), 1);
-                    // A dark backing, so a line past the name never strikes through it.
-                    g.fill(-1, -1, font.width(text) + 1, 8, 0xB0000000);
-                    g.drawString(font, text, 0, 0, has ? theme.accent() : canLearn ? theme.text() : theme.dim(), false);
-                    g.pose().popPose();
-                }
+            // Its name in whole words, under its hex or beside it; "???" while locked.
+            int room = fit.beside() ? besideRoom(n, nodes, place, lanes, colW[n.branch()], hw, fit.shift()[n.branch()]) : Math.max(16, c[2] - 3);
+            Label label = label(shown ? n.name() : MYSTERY, room, fit.lines(), fit.text());
+            float high = label.lines().size() * 9 * label.scale() - label.scale();
+            for (int line = 0; line < label.lines().size(); line++) {
+                String text = label.lines().get(line);
+                g.pose().pushPose();
+                if (fit.beside()) g.pose().translate(c[0] + hw + 3, c[1] + (hh - high) / 2 + line * 9 * label.scale(), 0);
+                else g.pose().translate(c[0] + hw / 2F - font.width(text) * label.scale() / 2, c[1] + hh + 1 + line * lineH, 0);
+                g.pose().scale(label.scale(), label.scale(), 1);
+                // A dark backing, so a line past the name never strikes through it.
+                g.fill(-1, -1, font.width(text) + 1, 8, 0xB0000000);
+                g.drawString(font, text, 0, 0, has ? theme.accent() : canLearn ? theme.text() : theme.dim(), false);
+                g.pose().popPose();
             }
             String id = n.id();
             boolean buyable = canLearn && !has;
@@ -826,20 +844,94 @@ public final class PowersScreen extends HeroScreen {
     }
 
     /**
-     * A name under a hex: whole words in {@code room} pixels, in at most two lines that fit {@code height}, at the
-     * largest size that does. Null when not even one small line fits; a name too long for two ends in "…".
+     * How a power's columns are drawn: how large its hexes are, the size of every name and the most lines one takes, and
+     * whether names stand beside the hexes; then {@code shift} is how far left each branch's hexes move to make room.
+     * {@code wide} is how wide each branch's column is. {@code whole} is false when the page is too small to write every name out.
      */
-    private Label underHex(String name, int room, int height) {
-        String[] words = name.trim().split(" +");
-        for (float scale : LABEL_SCALES) {
-            int lines = Math.min(2, height / Math.round(9 * scale));
-            if (lines < 1) continue;
-            List<String> fit = byWords(words, (int) (room / scale), false);
-            if (fit != null && fit.size() <= lines) return new Label(fit, scale);
+    private record Columns(float hex, float text, int lines, boolean beside, int[] shift, int[] wide, boolean whole) {}
+    /** The columns last laid out, kept while the page keeps its size. */
+    private Columns columns;
+    private String columnsKey = "";
+
+    /**
+     * The largest hexes and letters with which every name of the tree is written whole, in whole words. Names go under
+     * the hexes where the rows are high enough, else beside them; a page too small for either has them under, the longest
+     * cut short.
+     */
+    private Columns columns(List<SkillCatalog.Node> nodes, Map<String, double[]> place, int[] lanes, int[] colW, int rowH) {
+        float narrow = Math.min(colW[0] / (float) lanes[0], Math.min(colW[1] / (float) lanes[1], colW[2] / (float) lanes[2]));
+        Columns best = null;
+        for (float text : CompassTree.letterSizes()) for (int lines = 1; lines <= 3; lines++) {
+            int most = lines;
+            float under = Math.min(1, Math.min((narrow - 4) / HEX_W, (rowH - 6F - Mth.ceil(lines * 9 * text)) / HEX_H));
+            if (lines < 3 && under >= SMALLEST_HEX && (best == null || worth(under, text, false) > worth(best))
+                    && nodes.stream().allMatch(n -> fits(n.name(), Math.max(16, Math.round(colW[n.branch()] / (float) lanes[n.branch()]) - 3), most, text)))
+                best = new Columns(under, text, lines, false, new int[3], colW, true);
+            if (lines * 9 * text > rowH - 4) continue;
+            // Beside them, the hexes give way to the names a little at a time.
+            for (float hex = Math.min(1, (rowH - 5F) / HEX_H); hex >= SMALLEST_HEX; hex -= .05F) {
+                if (best != null && worth(hex, text, true) <= worth(best)) break;
+                int hw = Math.round(HEX_W * hex);
+                int[] shift = new int[3];
+                for (SkillCatalog.Node n : nodes) {
+                    // Hex and name together stand in the middle of the lane, as far as the lane lets them.
+                    Label label = label(n.name(), Math.round(colW[n.branch()] / (float) lanes[n.branch()]) - hw - 6, most, text);
+                    for (String line : label.lines()) shift[n.branch()] = Math.max(shift[n.branch()], Math.round((font.width(line) * text + 3) / 2));
+                }
+                if (nodes.stream().allMatch(n -> fits(n.name(), besideRoom(n, nodes, place, lanes, colW[n.branch()], hw, shift[n.branch()]), most, text)))
+                    best = new Columns(hex, text, lines, true, shift, colW, true);
+            }
         }
-        float smallest = LABEL_SCALES[LABEL_SCALES.length - 1];
-        int lines = Math.min(2, height / Math.round(9 * smallest));
-        return lines < 1 ? null : label(name, room, lines);
+        if (best != null) return best;
+        float text = CompassTree.letterSizes().getLast();
+        int lines = rowH - SMALLEST_HEX * HEX_H - 6 >= Mth.ceil(18 * text) ? 2 : 1;
+        return new Columns(Mth.clamp(Math.min((narrow - 4) / HEX_W, (rowH - 6F - Mth.ceil(lines * 9 * text)) / HEX_H), SMALLEST_HEX, 1F), text, lines, false, new int[3], colW, false);
+    }
+    private static final float SMALLEST_HEX = .45F;
+    /** What a layout is worth: big hexes, letters that are easy to read (past three quarters it hardly matters), names under rather than beside. */
+    private static float worth(float hex, float text, boolean beside) { return Math.min(hex, .85F) + Math.min(text, .75F) * 1.2F + Math.max(0, text - .75F) * .4F - (beside ? .1F : 0); }
+    private static float worth(Columns c) { return worth(c.hex, c.text, c.beside); }
+    private boolean fits(String name, int room, int lines, float scale) {
+        List<String> whole = byWords(name.trim().split(" +"), (int) (room / scale), false);
+        return whole != null && whole.size() <= lines;
+    }
+    /** The pixels from beside a hex to the next lane, or to the end of its column when it is alone in its row. */
+    private static int besideRoom(SkillCatalog.Node n, List<SkillCatalog.Node> nodes, Map<String, double[]> place, int[] lanes, int colW, int hexW, int shift) {
+        double[] p = place.get(n.id());
+        float laneW = colW / (float) lanes[n.branch()], centre = (float) (p[0] + .5) * laneW;
+        boolean alone = nodes.stream().filter(o -> o.branch() == n.branch() && place.get(o.id())[1] == p[1]).count() == 1;
+        return Math.round((alone ? colW : centre + laneW / 2) - (centre - shift + hexW / 2F) - 6);
+    }
+
+    /** A fact's value, ending at {@code end}: smaller if it must be, and only then cut short (true when it was). */
+    private boolean right(GuiGraphics g, String text, int end, int y, int room) {
+        float scale = Mth.clamp(room / (float) Math.max(1, font.width(text)), 2 / 3F, 1);
+        String shown = ellipsis(text, (int) (room / scale));
+        g.pose().pushPose();
+        g.pose().translate(end - font.width(shown) * scale, y + 4 * (1 - scale), 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawString(font, shown, 0, 0, theme.text(), false);
+        g.pose().popPose();
+        return !shown.equals(text);
+    }
+
+    /** A name in a small box, centred: on one line if it fits at a readable size, or on two, or smaller. */
+    private void inBox(GuiGraphics g, String text, int x, int y, int w, int h, int color) {
+        // Two lines only once one would have to be small.
+        for (float scale : new float[] {1, .85F, .75F, 2 / 3F, .6F, small()}) for (int most = 1; most <= (scale > .75F ? 1 : 2); most++) {
+            if (!fits(text, w, most, scale) || (9 * most - 1) * scale > h) continue;
+            List<String> lines = byWords(text.trim().split(" +"), (int) (w / scale), false);
+            float top = y + (h - (9 * lines.size() - 1) * scale) / 2;
+            for (int i = 0; i < lines.size(); i++) {
+                g.pose().pushPose();
+                g.pose().translate(x + (w - font.width(lines.get(i)) * scale) / 2, top + i * 9 * scale, 0);
+                g.pose().scale(scale, scale, 1);
+                g.drawString(font, lines.get(i), 0, 0, color, false);
+                g.pose().popPose();
+            }
+            return;
+        }
+        centered(g, text, x + w / 2, y + (h - 8) / 2, w, color, false);
     }
 
     /** One line centred on {@code cx} in {@code room}: full size if it fits, a little smaller, or shortened. */
@@ -847,7 +939,7 @@ public final class PowersScreen extends HeroScreen {
         Component full = bold ? Component.literal(text).withStyle(ChatFormatting.BOLD) : Component.literal(text);
         int width = font.width(full);
         if (width <= room) { g.drawString(font, full, cx - width / 2, y, color, false); return; }
-        float scale = Math.max(.75F, room / (float) width);
+        float scale = Math.max(.6F, room / (float) width);
         String shown = width * scale <= room ? text : ellipsis(text, (int) (room / scale) - (bold ? 6 : 0));
         Component line = bold ? Component.literal(shown).withStyle(ChatFormatting.BOLD) : Component.literal(shown);
         g.pose().pushPose();
@@ -862,7 +954,7 @@ public final class PowersScreen extends HeroScreen {
      * that is cut ends in "…". Returns true when it was cut (the caller shows the whole text on hover).
      */
     private boolean block(GuiGraphics g, String text, int x, int y, int w, int h, int color) {
-        float[] scales = {1F, .85F, .75F};
+        float[] scales = {1F, .85F, .75F, small()};
         for (float scale : scales) {
             List<FormattedCharSequence> lines = font.split(Component.literal(text), (int) (w / scale));
             boolean last = scale == scales[scales.length - 1];
@@ -956,9 +1048,8 @@ public final class PowersScreen extends HeroScreen {
         for (String[] row : rows) {
             g.drawString(font, row[0], ix, ry, theme.muted(), false);
             int labelW = font.width(row[0]) + 6;
-            String value = ellipsis(row[1], iw - labelW);
-            g.drawString(font, value, ix + iw - font.width(value), ry, theme.text(), false);
-            if (!value.equals(row[1]) && mouseX >= ix && mouseX < ix + iw && mouseY >= ry - 1 && mouseY < ry + 9) hover = Component.literal(row[1]);
+            boolean cut = right(g, row[1], ix + iw, ry, iw - labelW);
+            if (cut && mouseX >= ix && mouseX < ix + iw && mouseY >= ry - 1 && mouseY < ry + 9) hover = Component.literal(row[1]);
             ry += 10;
         }
         g.fill(ix, ry + 1, ix + iw, ry + 2, theme.line());
@@ -1069,8 +1160,7 @@ public final class PowersScreen extends HeroScreen {
         int ry = y + pad + 26;
         for (String[] row : rows) {
             g.drawString(font, row[0], ix, ry, theme.muted(), false);
-            String value = ellipsis(row[1], iw - font.width(row[0]) - 6);
-            g.drawString(font, value, ix + iw - font.width(value), ry, theme.text(), false);
+            right(g, row[1], ix + iw, ry, iw - font.width(row[0]) - 6);
             ry += 10;
         }
         g.fill(ix, ry + 1, ix + iw, ry + 2, theme.line());
@@ -1104,22 +1194,18 @@ public final class PowersScreen extends HeroScreen {
         return text;
     }
 
-    /** Space kept under the deepest row for one or two lines of names. */
-    private static final float[] LABEL_SCALES = {0.75F, 0.7F, 0.65F, 0.6F};
+    /** The smallest letters the menu writes. */
+    private static float small() { return CompassTree.letterSizes().getLast(); }
 
     /** A skill's name under its hex: its lines and the size they are drawn at. */
     private record Label(List<String> lines, float scale) {}
 
     /**
      * Lays {@code name} out in {@code room} screen pixels on at most {@code maxLines} lines, breaking only between
-     * words: at the usual size if every word fits, otherwise a little smaller. Only a name that cannot fit even at
-     * the smallest size ends in "…", and then at a word.
+     * words. A name that cannot fit ends in "…", and then at a word.
      */
-    private Label label(String name, int room, int maxLines) {
-        Label whole = fit(name, room, maxLines);
-        if (whole != null) return whole;
+    private Label label(String name, int room, int maxLines, float scale) {
         String[] words = name.trim().split(" +");
-        float scale = LABEL_SCALES[LABEL_SCALES.length - 1];
         int fit = (int) (room / scale);
         List<String> lines = new ArrayList<>(byWords(words, fit, true));
         if (lines.size() > maxLines) {
@@ -1128,16 +1214,6 @@ public final class PowersScreen extends HeroScreen {
             lines.add(ellipsis(rest, fit));
         }
         return new Label(lines, scale);
-    }
-
-    /** {@code name} in whole words at the largest size that fits {@code room} on {@code maxLines}, or null. */
-    private Label fit(String name, int room, int maxLines) {
-        String[] words = name.trim().split(" +");
-        for (float scale : LABEL_SCALES) {
-            List<String> lines = byWords(words, (int) (room / scale), false);
-            if (lines != null && lines.size() <= maxLines) return new Label(lines, scale);
-        }
-        return null;
     }
 
     /**

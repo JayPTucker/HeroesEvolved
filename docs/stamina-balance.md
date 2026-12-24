@@ -780,8 +780,8 @@ power's Offense Super deals less than its Signature or any of its skills.
 | cryokinesis | Hibernation | super:support | free | a full Super meter |
 | electrokinesis | Opposites Attract | skill | 24 | 12s |
 | electrokinesis | Circuit Breaker | skill | 23 (was 22) | 12s |
-| electrokinesis | Blackout | skill | 47 (was 45) | 30s |
 | electrokinesis | Lightning Rod | skill | 24 | 15s |
+| electrokinesis | Blackout | skill | 47 (was 45) | 30s |
 | electrokinesis | Kill Switch | skill | 17 (was 14) | 10s |
 | electrokinesis | Jump Start | skill | 25 (was 26) | 20s (was 22s) |
 | electrokinesis | Thunderhead | super:offense | free | a full Super meter |
@@ -1147,7 +1147,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `cryokinesis_absolute_zero` | 4 | 52 | 4 | 3 | 0 / 0 blocks | 8 / 7.32 | changed | 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; 3 s solid freeze. Returns 4 stamina per foe drained (capped 24); a frozen foe shatters for more when struck, as Crystal Prison's do. (`cryo/AbsoluteZero#release`) |
 | `electrokinesis_blackout` | 4 | 47 | 3 | 0 | 20 / 0 blocks | 6.75 / 7.5 | within 30% | 5+tier; one release after windup. Machines are shut down and every rung comes home; darkness/slow are utility, not hard control. (`electro/BlackoutService#release`) |
 | `electrokinesis_kill_switch` | 3 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Kill Switch stops one machine for 5 s (`electro/ElectroNodes`) |
-| `electrokinesis_lightning_rod` | 4 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lightning Rod takes every shot and bolt within 16 blocks for 8 s (`electro/ElectroNodes`) |
+| `electrokinesis_lightning_rod` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lightning Rod takes every shot and bolt within 16 blocks for 8 s (`electro/ElectroNodes`) |
 | `electrokinesis_jump_start` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Jump Start raises a downed friend, a blown fuse or a dead machine (`electro/ElectroNodes`) |
 | `electrokinesis_opposites_attract` | 3 | 24 | 2 | 1 | 3 / 0 blocks | 6 / 6 | changed | 3+tier to each of two charged foes when the pull brings them together; 1 s Slowness IV. The second charge is a free press; on a block, one foe is dragged and shocked. Both are on the line (the utility). A boss is shocked but never moved. (`electro/OppositesAttract#meet`) |
 | `electrokinesis_circuit_breaker` | 3 | 23 | 1 | 0.5 | 8 / 0 blocks | 7 / 6.75 | changed | 4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II. Only if a blow comes within 1.5 s. Grounding that blow (any size) for you or a friend, and the rungs it brings home, are the utility. (`electro/CircuitBreaker#trip`) |

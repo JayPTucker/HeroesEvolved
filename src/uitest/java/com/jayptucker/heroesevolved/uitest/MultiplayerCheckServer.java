@@ -487,8 +487,8 @@ public final class MultiplayerCheckServer {
     }
 
     /**
-     * Electrokinesis's Charge over the network ({@code ChargeStatePayload}): set, refused, filled and emptied with the
-     * operator commands, each a sync the client must decode, and a disconnect fails the check.
+     * Electrokinesis's rungs over the network: set, filled, the arc flash lit, the fuse blown and mended with the operator
+     * commands, each a sync the client must decode, and a disconnect fails the check.
      */
     private static void newPowers(ServerPlayer p, int t) {
         for (ResourceLocation power : List.of(com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN,
@@ -673,24 +673,21 @@ public final class MultiplayerCheckServer {
             EveryPowerDrill.command(p, "heroesevolved power replace " + name + " electrokinesis");
             EveryPowerDrill.command(p, "heroesevolved power level " + name + " 10");
         });
-        at(t + 10, "charge set", () -> EveryPowerDrill.command(p, "heroesevolved charge set 40 " + name));
-        at(t + 20, "charge refuse", () -> {
-            if (com.jayptucker.heroesevolved.electro.ElectroService.syncedCharge(p) != 40)
-                fail("a Charge of 40 never went out (last sent " + com.jayptucker.heroesevolved.electro.ElectroService.syncedCharge(p) + ")");
-            EveryPowerDrill.command(p, "heroesevolved charge refuse " + name);
+        at(t + 10, "charge set", () -> EveryPowerDrill.command(p, "heroesevolved charge set 2 " + name));
+        at(t + 20, "charge flash", () -> {
+            double held = com.jayptucker.heroesevolved.electro.Rungs.RUNGS.pool(p).amount;
+            if (held < 2 || held > 3) fail("two rungs were set and " + held + " are held");
+            EveryPowerDrill.command(p, "heroesevolved charge flash " + name);
         });
-        at(t + 30, "charge fill", () -> EveryPowerDrill.command(p, "heroesevolved charge fill " + name));
-        at(t + 50, "charge clear", () -> {
-            if (com.jayptucker.heroesevolved.electro.ElectroService.syncedCharge(p) != 100) fail("the full Charge never went out");
-            EveryPowerDrill.command(p, "heroesevolved charge clear " + name);
+        at(t + 30, "charge fuse", () -> EveryPowerDrill.command(p, "heroesevolved charge fuse " + name));
+        at(t + 50, "charge mend", () -> {
+            if (!com.jayptucker.heroesevolved.electro.Rungs.RUNGS.spent(p)) fail("the fuse never blew");
+            EveryPowerDrill.command(p, "heroesevolved charge mend " + name);
+            EveryPowerDrill.command(p, "heroesevolved charge fill " + name);
         });
         at(t + 70, "charge done", () -> {
-            // What the client was last told must be the server's Charge, emptied (a zombie's blow on the stage can add a
-            // little back, so not necessarily 0).
-            int sent = com.jayptucker.heroesevolved.electro.ElectroService.syncedCharge(p);
-            int held = com.jayptucker.heroesevolved.electro.ElectroService.charge(p);
-            if (sent != held || sent >= com.jayptucker.heroesevolved.electro.ElectroGeometry.MAX_CHARGE) fail("the emptied Charge never went out (sent " + sent + ", held " + held + ")");
-            else line("MULTIPLAYER_CHECK charge sent 40, a refusal, 100 and " + sent + " to the client");
+            if (com.jayptucker.heroesevolved.electro.Rungs.RUNGS.spent(p)) fail("the fuse was never mended");
+            else line("MULTIPLAYER_CHECK charge sent two rungs, an arc flash, a blown fuse and a mended one to the client");
         });
     }
 

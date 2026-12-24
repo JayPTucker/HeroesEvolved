@@ -51,10 +51,6 @@ public final class CompassTree {
     /** Where a node stands: its ring (0 the innermost), its place among those on it, and its middle on the screen. */
     public record Place(SkillCatalog.Node node, int ring, int index, int of, float x, float y, float radius) {}
 
-    private record Box(float x, float y, float w, float h) {
-        boolean hits(Box o) { return x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h; }
-    }
-
     /** Each power's look: the colours of its names, the dark behind it, and where its pointer rests. */
     private enum Look {
         AURORA(0xFFEAFFF7, 0xFF9CF5CF, 0xFF9FB3B0, 0xF003060B, -HALF_PI), SUNBORN(0xFFFFF6E2, 0xFFFFD98A, 0xFFBFAE98, 0xF0070504, -HALF_PI),
@@ -63,7 +59,8 @@ public final class CompassTree {
         HEAVYWEIGHT(0xFFFFFAF0, 0xFFE6DCC6, 0xFFBEBAB2, 0xF0070809, -HALF_PI),
         SHADE(0xFFFFF8E4, 0xFFF4EBCF, 0xFFAAB4DC, 0xF8080B18, -HALF_PI),
         OVERGROWTH(0xFFFFF1F3, 0xFFCFE6A4, 0xFFC0B9A4, 0xF80B0F09, -HALF_PI / 2),
-        ENTROPY(0xFFFFE9CF, 0xFFC6EFDC, 0xFFC4BAAD, 0xF0140F0C, -HALF_PI);
+        ENTROPY(0xFFFFE9CF, 0xFFC6EFDC, 0xFFC4BAAD, 0xF0140F0C, -HALF_PI),
+        ELECTRO(0xFFF4F9FF, 0xFFBFD2FF, 0xFF9AA8CC, 0xF8060A14, -HALF_PI);
         final int bright, ready, dim, dark; final float rest;
         Look(int bright, int ready, int dim, int dark, float rest) { this.bright = bright; this.ready = ready; this.dim = dim; this.dark = dark; this.rest = rest; }
         static Look of(String power) {
@@ -75,11 +72,14 @@ public final class CompassTree {
                 case "shade" -> SHADE;
                 case "overgrowth" -> OVERGROWTH;
                 case "entropy" -> ENTROPY;
+                case "electrokinesis" -> ELECTRO;
                 default -> AURORA;
             };
         }
     }
 
+    /** More of the page than this under words, and it looks crowded even with none of them touching. */
+    private static final float CROWDED = .13F;
     static final float TAU = (float) (Math.PI * 2), HALF_PI = (float) (Math.PI / 2);
     /** Each branch's bearing, by its place in the tree: south, east, west and, for the late one, north. */
     static final float[] BEARING = {HALF_PI, 0, (float) Math.PI, -HALF_PI};
@@ -87,52 +87,139 @@ public final class CompassTree {
     /** Half the arc a branch's art covers. */
     private static final float SPAN = .64F;
 
-    static float ring(int k) { return .2F + .152F * k; }
+    /** How far out a ring is: the first clear of the middle, the sixth just inside the rim. */
+    static float ring(int k) { return .235F + .145F * k; }
 
     private final String power;
     private final Look look;
     final float cx, cy, rx, ry, r;
     final int left, top, width, height;
-    private final List<Place> places = new ArrayList<>();
-    private final float textScale;
+    private List<Place> places = List.of();
+    private final int branches;
+    private CompassLabels labels;
 
     /** Lays {@code power}'s tree out in the box. */
     public CompassTree(String power, int left, int top, int width, int height) {
         this.power = power;
         look = Look.of(power);
         this.left = left; this.top = top; this.width = width; this.height = height;
-        cx = left + width / 2F; cy = top + height / 2F;
-        rx = width / 2F - 8; ry = height / 2F - 8;
+        branches = SkillCatalog.branches(power);
+        // With no branch to the north the middle moves up, and the one to the south has the room.
+        float north = branches > 3 ? height / 2F : height * .4F;
+        cx = left + width / 2F; cy = top + north;
+        rx = width / 2F - 11; ry = height - north - 8;
         r = Math.min(rx, ry);
-        // Whole screen pixels to each pixel of a letter wherever the menu's scale allows, so small names stay crisp.
-        double gui = Minecraft.getInstance().getWindow().getGuiScale();
-        textScale = gui >= 4 ? .5F : gui >= 3 ? 2 / 3F : gui >= 2 ? .75F : 1;
-        List<SkillCatalog.Node> nodes = SkillCatalog.nodes(power);
-        for (int b = 0; b < BEARING.length; b++) {
-            int branch = b;
-            List<Integer> levels = nodes.stream().filter(n -> n.branch() == branch).map(SkillCatalog.Node::opensAt).distinct().sorted().toList();
-            for (int k = 0; k < levels.size(); k++) {
-                int level = levels.get(k);
-                List<SkillCatalog.Node> here = nodes.stream().filter(n -> n.branch() == branch && n.opensAt() == level).toList();
-                for (int i = 0; i < here.size(); i++) places.add(place(here.get(i), k, i, here.size()));
-            }
+        Font font = Minecraft.getInstance().font;
+        List<String> names = new ArrayList<>(), under = new ArrayList<>();
+        for (int b = 0; b < branches; b++) {
+            // In capitals, as the columns' heads are, so a branch is never read as a skill.
+            names.add(SkillCatalog.branchName(power, b).toUpperCase());
+            String shut = opensAt(b), open = "00 of 00";
+            under.add(font.width(shut) > font.width(open) ? shut : open);
+        }
+        // The largest letters that leave every name a place of its own and the page some air.
+        for (float scale : letterSizes()) {
+            places = lay(font, scale);
+            labels = new CompassLabels(this, font, places, names, under, scale);
+            if (labels.clean && labels.share < CROWDED) break;
         }
     }
 
-    private Place place(SkillCatalog.Node n, int k, int i, int of) {
-        float bearing = BEARING[n.branch()], ring = ring(k), off = i - (of - 1) / 2F;
-        boolean side = side(n.branch());
-        // Across the branch: as far apart as names need on a north or south branch, and a name's height on the others.
-        float across = off * (side ? Math.max(17, ry * .27F) : Math.max(34, rx * .23F));
-        float along = ring * (side ? rx : ry), bow = side ? across * across / (2.6F * ry) * rx / ry * .35F : across * across / (2.6F * rx) * ry / rx;
-        float x = side ? cx + Math.signum((float) Math.cos(bearing)) * (along - bow) : cx + across;
-        float y = side ? cy + across : cy + Math.signum((float) Math.sin(bearing)) * (along - bow);
-        return new Place(n, k, i, of, x, y, ring);
+    /**
+     * The sizes a skill's name may be written in, on any tree, largest first. A letter's pixels are whole screen pixels
+     * at each of them (or a pixel and a half where the menu's scale has nothing between), so small names stay crisp.
+     */
+    public static List<Float> letterSizes() {
+        int gui = (int) Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
+        List<Float> out = new ArrayList<>();
+        for (int k = gui; k >= 1; k--) if (k / (float) gui >= .5F) out.add(k / (float) gui);
+        if (gui < 3) out.add(out.size() - (gui == 2 ? 1 : 0), .75F);
+        if (out.getLast() > .5F) out.add(.5F);
+        return out;
     }
 
-    private static boolean side(int branch) { return branch == 1 || branch == 2; }
+    /**
+     * Every node's place for names of this size. Along a north or south branch those on one ring stand side by side;
+     * along an east or west one they stand over each other, far enough apart for the name of the one inside.
+     */
+    private List<Place> lay(Font font, float scale) {
+        List<Place> out = new ArrayList<>();
+        List<SkillCatalog.Node> nodes = SkillCatalog.nodes(power);
+        for (int b = 0; b < branches; b++) {
+            int branch = b;
+            boolean side = side(b);
+            List<Integer> levels = nodes.stream().filter(n -> n.branch() == branch).map(SkillCatalog.Node::opensAt).distinct().sorted().toList();
+            for (int k = 0; k < levels.size(); k++) {
+                int level = levels.get(k), of;
+                List<SkillCatalog.Node> here = nodes.stream().filter(n -> n.branch() == branch && n.opensAt() == level).toList();
+                of = here.size();
+                float reach = 0, apart, name = CompassLabels.tall(2, scale);
+                for (SkillCatalog.Node n : here) reach = Math.max(reach, extent(n));
+                if (side) {
+                    float need = 2 * reach + name + 5, room = Math.min(cy - top, top + height - cy) - reach - name - 6;
+                    apart = Math.max(need, ry * .27F);
+                    // Two of them stand clear of the names on the rings beside them; more share out what room there is.
+                    apart = of == 2 ? 2 * Math.min(room, Math.max(apart / 2, need * .8F)) : Math.min(apart, 2 * room / Math.max(1, of - 1));
+                } else {
+                    apart = Math.max(34, Math.min(rx * .23F, 64));
+                    if (of > 2) for (int i = 1; i < of - 1; i++) apart = Math.max(apart, Math.min(rx * .5F, 2 * reach + font.width(here.get(i).name()) * scale + 7));
+                }
+                for (int i = 0; i < of; i++) {
+                    float across = (i - (of - 1) / 2F) * apart, ring = ring(k), along = ring * (side ? rx : ry);
+                    // A ring bends a little toward the middle at its ends, as a ring does.
+                    float bow = side ? across * across / (7.4F * ry) * rx / ry : Math.min(3, across * across / (7.4F * rx) * ry / rx);
+                    float way = b == 1 || b == 0 ? along - bow : bow - along;
+                    out.add(new Place(here.get(i), k, i, of, side ? cx + way : cx + across, side ? cy + across : cy + way, ring));
+                }
+            }
+        }
+        return out;
+    }
+
+    /** How far a node's picture reaches from its middle, the ring round it included: names keep clear of that. */
+    float extent(SkillCatalog.Node n) {
+        float[] of = switch (look) {
+            // A plain one, an active, a Signature, a capstone: in lengths of the node itself.
+            case AURORA -> new float[] {1, 1.75F, 1.75F, 1.05F};
+            case SUNBORN -> new float[] {1.3F, 1.5F, 1.75F, 1.7F};
+            case WORLDWALKING -> new float[] {1.45F, 1.75F, 1.5F, 1.5F};
+            case REDSHIFT -> new float[] {1.1F, 1.8F, 1.45F, 1.75F};
+            case HEAVYWEIGHT -> new float[] {1, 1.2F, 1, 1.2F};
+            case SHADE -> new float[] {.85F, 1.15F, .75F, .9F};
+            case OVERGROWTH -> new float[] {1.25F, 1.5F, 1.35F, 1.75F};
+            case ENTROPY -> new float[] {1.25F, 1.5F, 1.35F, 1.55F};
+            case ELECTRO -> new float[] {1.3F, 1.42F, 1.22F, 1.42F};
+        };
+        return unit() * size(n) * of[n.capstone() ? 3 : n.signature() ? 2 : n.active() ? 1 : 0];
+    }
+    /** Half the width of a branch's own art, which a name beside it keeps clear of. */
+    float clear(int branch) {
+        return r * switch (look) {
+            case AURORA, SUNBORN -> .02F;
+            case WORLDWALKING -> .1F;
+            case REDSHIFT -> branch == 0 ? .1F : .075F;
+            case HEAVYWEIGHT -> branch == 3 ? .085F : .06F;
+            case SHADE, OVERGROWTH -> .045F;
+            case ENTROPY -> .065F;
+            case ELECTRO -> .035F;
+        };
+    }
+    /** The room the middle takes. */
+    CompassLabels.Box heart() {
+        float wide = look == Look.HEAVYWEIGHT ? .14F : .165F, up = look == Look.HEAVYWEIGHT ? .27F : look == Look.SHADE ? .23F : wide, down = look == Look.HEAVYWEIGHT ? .1F : look == Look.SHADE ? .2F : wide;
+        return new CompassLabels.Box(cx - wide * r, cy - up * r, 2 * wide * r, (up + down) * r);
+    }
+
+    private String opensAt(int branch) {
+        return "opens at Level " + SkillCatalog.nodes(power).stream().filter(n -> n.branch() == branch).mapToInt(SkillCatalog.Node::opensAt).min().orElse(1);
+    }
+
+    static boolean side(int branch) { return branch == 1 || branch == 2; }
 
     public List<Place> places() { return places; }
+    /** The size its names are written in, below 0 if some had to lie over something (the preview checks that none do). */
+    public float lettering() { return labels.clean ? labels.scale : -labels.scale; }
+    public float share() { return labels.share; }
 
     /** The node under the mouse (the nearest one within reach of it), or null. */
     public Place at(double mouseX, double mouseY) {
@@ -145,8 +232,11 @@ public final class CompassTree {
         return best;
     }
 
-    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it). */
-    public Runnable middle(double mouseX, double mouseY) { return look == Look.ENTROPY && EntropyCompass.onPlate(this, mouseX, mouseY) ? EntropyCompass::knock : null; }
+    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it; Electrokinesis's globe: the circuit closes). */
+    public Runnable middle(double mouseX, double mouseY) { 
+        if (look == Look.ENTROPY && EntropyCompass.onPlate(this, mouseX, mouseY)) return EntropyCompass::knock;
+        return look == Look.ELECTRO && ElectroCompass.onGlobe(this, mouseX, mouseY) ? ElectroCompass::close : null;
+    }
 
     float px(float angle, float radius) { return cx + (float) Math.cos(angle) * radius * rx; }
     float py(float angle, float radius) { return cy + (float) Math.sin(angle) * radius * ry; }
@@ -200,6 +290,7 @@ public final class CompassTree {
         else if (look == Look.SHADE) LampCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.OVERGROWTH) BoughCompass.draw(this, g, state, learned, level, over, selected, now);
         else if (look == Look.ENTROPY) EntropyCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.ELECTRO) ElectroCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else field(g, state, learned, level, selected, over, t, now, sun, inside, mouseX, mouseY);
         names(g, font, state, learned, level, over);
         g.flush();
@@ -211,7 +302,7 @@ public final class CompassTree {
         Light light = new Light(g.pose().last().pose());
         dust(light, t, sun);
         light.blob(cx, cy, rx * 1.1F, ry * 1.1F, sun ? 0x3C220C : 0x14283C, .5F);
-        for (int b = 0; b < BEARING.length; b++) {
+        for (int b = 0; b < branches; b++) {
             if (sun) beams(light, b, t, now, learned, level);
             else curtain(light, b, t, now, learned, level, inside ? mouseX : cx, inside ? mouseY : cy);
         }
@@ -446,7 +537,8 @@ public final class CompassTree {
         if (n.evolution()) for (Place o : places) if (o.node.id().equals(n.rival()) && o.index > p.index && is != State.LOCKED) {
             float mx = (p.x + o.x) / 2, my = (p.y + o.y) / 2, half = (float) Math.hypot(o.x - p.x, o.y - p.y) / 2 + size * 2.4F;
             boolean flat = Math.abs(o.x - p.x) > Math.abs(o.y - p.y);
-            light.hoop(mx, my, flat ? half : half * .42F, flat ? half * .42F : half, .16F, 0xFFEDB8, .3F);
+            float thin = Math.min(half * .42F, size * 4.5F);
+            light.hoop(mx, my, flat ? half : thin, flat ? thin : half, .16F, 0xFFEDB8, .3F);
         }
         if (has) light.blob(p.x, p.y, size * 3.4F, size * 3.4F, tint, .45F);
         if (ready) light.blob(p.x, p.y, size * 2.8F, size * 2.8F, 0xFFC757, .24F * pulse);
@@ -495,121 +587,69 @@ public final class CompassTree {
 
     // -- names
 
-    /** The names: a branch's at its rim, a node's wherever there is room beside it, and the Level each ring opens at. */
+    /**
+     * The words: each branch's name at its end with how much of it is learned, and each skill's name in the place
+     * {@link CompassLabels} found for it. What a locked skill is stays hidden, as in every tree: the Level it opens at is
+     * written there instead.
+     */
     private void names(GuiGraphics g, Font font, Function<SkillCatalog.Node, State> state, Set<String> learned, int level, Place over) {
         int bright = look.bright, ready = look.ready, dim = look.dim;
-        List<Box> taken = new ArrayList<>();
-        for (Place p : places) {
-            float s = unit() * size(p.node) * (look == Look.SUNBORN ? .9F : .85F);
-            taken.add(new Box(p.x - s * .75F, p.y - s * .75F, s * 1.5F, s * 1.5F));
-        }
-        for (int b = 0; b < BEARING.length; b++) {
-            int branch = b;
-            String name = SkillCatalog.branchName(power, b);
-            List<Place> mine = places.stream().filter(p -> p.node.branch() == branch).toList();
+        float scale = labels.scale;
+        for (CompassLabels.Title one : labels.titles) {
+            List<Place> mine = places.stream().filter(p -> p.node.branch() == one.branch()).toList();
             int first = mine.stream().mapToInt(p -> p.node.opensAt()).min().orElse(1);
             long have = mine.stream().filter(p -> learned.contains(p.node.id())).count();
-            String under = level < first ? "opens at Level " + first : have + " of " + mine.size();
-            // North and south beside their branch, east and west above it: the four corners the branches leave free.
-            float w = Math.max(font.width(name), font.width(under) * textScale) + 2, h = 9 + 9 * textScale;
-            float x = side(b) ? cx + Math.signum((float) Math.cos(BEARING[b])) * rx * .7F : cx + (b == 0 ? 1 : -1) * rx * .5F;
-            float y = side(b) ? cy - ry * .62F : b == 3 ? top + 3 : top + height - h - 3;
-            x = Math.clamp(x, left + w / 2 + 2, left + width - w / 2 - 2);
-            taken.add(new Box(x - w / 2, y, w, h));
-            text(g, font, name, x, y, 1, level < first ? 0xFFDC96A0 : bright);
-            text(g, font, under, x, y + 9, textScale, dim);
+            CompassLabels.Box box = one.box();
+            // Set against the side of the page or the branch it stands at.
+            float at = side(one.branch()) ? one.branch() == 1 ? 1 : 0 : box.x() + box.w() / 2 < cx ? 1 : 0;
+            text(g, font, one.name(), box, at, 0, labels.titleScale, level < first ? 0xFFDC96A0 : bright);
+            text(g, font, level < first ? opensAt(one.branch()) : have + " of " + mine.size(), box, at, 9 * labels.titleScale, scale, dim);
         }
-        // The most worth naming first: the one looked at, then what is learned or can be, then what waits.
-        List<Place> order = new ArrayList<>(places);
-        order.sort(java.util.Comparator.comparingInt(p -> p == over ? 0 : switch (state.apply(p.node)) { case LEARNED -> 1; case READY -> 2; case WAITING -> 3; case LOCKED -> 4; }));
-        for (Place p : order) {
-            State is = state.apply(p.node);
-            // What a locked skill is stays hidden, as in every tree: its pin says only that something is there.
-            if (is == State.LOCKED) continue;
-            int color = is == State.LEARNED ? bright : is == State.READY ? ready : dim;
-            name(g, font, p, taken, color, p == over);
-        }
-        for (int b = 0; b < BEARING.length; b++) {
-            float a = BEARING[b] - SPAN - .06F;
-            int branch = b;
-            List<Integer> levels = places.stream().filter(p -> p.node.branch() == branch).map(p -> p.node.opensAt()).distinct().sorted().toList();
-            for (int k = 0; k < levels.size(); k++) {
-                String text = String.valueOf(levels.get(k));
-                float w = font.width(text) * textScale, x = px(a, ring(k)), y = py(a, ring(k)) - 4 * textScale;
-                Box box = new Box(x - w / 2, y, w, 8 * textScale);
-                if (taken.stream().anyMatch(box::hits)) continue;
-                taken.add(box);
-                text(g, font, text, x, y, textScale, level >= levels.get(k) ? (dim & 0xFFFFFF) | 0xC0000000 : (dim & 0xFFFFFF) | 0x70000000);
+        for (CompassLabels.Label one : labels.labels) {
+            State is = state.apply(one.place().node);
+            float at = switch (one.side()) { case RIGHT -> 0; case LEFT -> 1; default -> .5F; };
+            CompassLabels.Box box = one.box();
+            if (is == State.LOCKED) {
+                String opens = "Lv " + one.place().node.opensAt();
+                float w = font.width(opens) * scale, h = 8 * scale;
+                // As near the node as the name would have been.
+                CompassLabels.Box small = switch (one.side()) {
+                    case RIGHT -> new CompassLabels.Box(box.x(), box.y() + (box.h() - h) / 2, w, h);
+                    case LEFT -> new CompassLabels.Box(box.x() + box.w() - w, box.y() + (box.h() - h) / 2, w, h);
+                    case ABOVE -> new CompassLabels.Box(Math.clamp(one.place().x - w / 2, box.x(), Math.max(box.x(), box.x() + box.w() - w)), box.y() + box.h() - h, w, h);
+                    case BELOW -> new CompassLabels.Box(Math.clamp(one.place().x - w / 2, box.x(), Math.max(box.x(), box.x() + box.w() - w)), box.y(), w, h);
+                };
+                text(g, font, opens, small, 0, 0, scale, (dim & 0xFFFFFF) | 0x90000000);
+                continue;
             }
+            int color = one.place() == over ? 0xFFFFFFFF : is == State.LEARNED ? bright : is == State.READY ? ready : dim;
+            for (int i = 0; i < one.lines().size(); i++) text(g, font, one.lines().get(i), box, at, i * 9 * scale, scale, color);
         }
     }
 
-    /** One node's name in the first place it fits round it: one line, then two, then one line smaller. */
-    private void name(GuiGraphics g, Font font, Place p, List<Box> taken, int color, boolean always) {
-        String whole = p.node.name();
-        List<String> split = halves(font, whole);
-        float gap = unit() * size(p.node) * .85F + 1.5F;
-        boolean side = side(p.node.branch());
-        float[] scales = {textScale, textScale * .8F};
-        for (float scale : scales) for (List<String> lines : split.size() > 1 && side ? List.of(split, List.of(whole)) : split.size() > 1 ? List.of(List.of(whole), split) : List.of(List.of(whole))) {
-            float w = 0, h = 9 * scale * lines.size() - scale;
-            for (String line : lines) w = Math.max(w, font.width(line) * scale);
-            // Beside it on a north or south branch (outward first), above or below it on an east or west one.
-            float right = p.x + gap + w / 2, west = p.x - gap - w / 2, above = p.y - gap - h, below = p.y + gap, level = p.y - h / 2;
-            float[][] spots = side
-                    ? p.y < cy - 1 || p.of == 1 && p.ring % 2 == 0 ? new float[][] {{p.x, above}, {p.x, below}, {right, level}, {west, level}, {p.x + w * .3F, above}, {p.x - w * .3F, above}, {p.x + w * .3F, below}, {p.x - w * .3F, below}}
-                    : new float[][] {{p.x, below}, {p.x, above}, {right, level}, {west, level}, {p.x + w * .3F, below}, {p.x - w * .3F, below}, {p.x + w * .3F, above}, {p.x - w * .3F, above}}
-                    : p.x < cx - 1 ? new float[][] {{west, level}, {p.x, below}, {p.x, above}, {right, level}}
-                    : p.x > cx + 1 ? new float[][] {{right, level}, {p.x, below}, {p.x, above}, {west, level}}
-                    : p.of == 1 ? new float[][] {{right, level}, {west, level}, {p.x, below}, {p.x, above}}
-                    : new float[][] {{p.x, p.y < cy ? above : below}, {p.x, p.y < cy ? below : above}, {right, level}, {west, level}};
-            for (float[] at : spots) {
-                Box box = new Box(at[0] - w / 2 - .5F, at[1] - .5F, w + 1, h + 1);
-                if (box.x < left + 1 || box.x + box.w > left + width - 1 || box.y < top + 1 || box.y + box.h > top + height - 1) continue;
-                if (taken.stream().anyMatch(box::hits)) continue;
-                write(g, font, lines, at[0], at[1], scale, color, taken, box);
-                return;
-            }
-        }
-        if (always) {
-            float w = font.width(whole) * textScale, h = 8 * textScale, x = Math.clamp(p.x, left + w / 2 + 2, left + width - w / 2 - 2), y = Math.max(top + 2, p.y - gap - h);
-            write(g, font, List.of(whole), x, y, textScale, color, taken, new Box(x - w / 2, y, w, h));
-        }
-    }
-
-    private void write(GuiGraphics g, Font font, List<String> lines, float x, float y, float scale, int color, List<Box> taken, Box box) {
-        taken.add(box);
-        for (int i = 0; i < lines.size(); i++) text(g, font, lines.get(i), x, y + i * 9 * scale, scale, color);
-    }
-
-    /** A name cut between two words into the two most even halves, or left whole. */
-    private static List<String> halves(Font font, String name) {
-        int best = -1, narrowest = font.width(name);
-        for (int i = name.indexOf(' '); i > 0; i = name.indexOf(' ', i + 1)) {
-            int w = Math.max(font.width(name.substring(0, i)), font.width(name.substring(i + 1)));
-            if (w < narrowest) { narrowest = w; best = i; }
-        }
-        return best < 0 ? List.of(name) : List.of(name.substring(0, best), name.substring(best + 1));
-    }
-
-    /** One line centred on x, on a soft dark backing so it reads over the light. */
-    private static void text(GuiGraphics g, Font font, String text, float x, float y, float scale, int color) {
+    /** One line in a box, against its left (0), its right (1) or down its middle, on a soft dark backing so it reads over the light. */
+    private static void text(GuiGraphics g, Font font, String text, CompassLabels.Box box, float at, float down, float scale, int color) {
         int w = font.width(text);
         g.pose().pushPose();
-        g.pose().translate(x - w * scale / 2, y, 0);
+        g.pose().translate(box.x() + (box.w() - w * scale) * at, box.y() + down, 0);
         g.pose().scale(scale, scale, 1);
-        g.fill(-1, -1, w + 1, 8, 0x78000000);
+        g.fill(-1, -1, w, 8, 0x60000000);
         g.drawString(font, text, 0, 0, color, true);
         g.pose().popPose();
     }
 
     /** Coloured triangles in one batch, added as light or laid over. */
     static final class Light {
-        private final BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        /** The game's own builder takes one batch at a time, so a second one that is filled beside it has its own room. */
+        private static final com.mojang.blaze3d.vertex.ByteBufferBuilder SECOND = new com.mojang.blaze3d.vertex.ByteBufferBuilder(1 << 19);
+        private final BufferBuilder out;
         private final Matrix4f pose;
         private float red = 1, green = 1, blue = 1;
 
-        Light(Matrix4f pose) { this.pose = pose; }
+        Light(Matrix4f pose) { this.pose = pose; out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR); }
+        /** A batch to fill at the same time as another: finish both. */
+        static Light beside(Matrix4f pose) { return new Light(pose, new BufferBuilder(SECOND, VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR)); }
+        private Light(Matrix4f pose, BufferBuilder out) { this.pose = pose; this.out = out; }
 
         void color(int rgb) { red = ((rgb >> 16) & 255) / 255F; green = ((rgb >> 8) & 255) / 255F; blue = (rgb & 255) / 255F; }
 

@@ -9,7 +9,7 @@ import com.jayptucker.heroesevolved.combat.FightingStyles.Dodge;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.electro.ElectroCombat;
-import com.jayptucker.heroesevolved.electro.ElectroService;
+import com.jayptucker.heroesevolved.electro.ElectroMoves;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.hydro.HydroCombat;
 import com.jayptucker.heroesevolved.hydro.HydroGeometry;
@@ -104,7 +104,7 @@ public final class HydroPreview {
         int slot = (scene / 20) % 9;
         double x = STAGE + (slot % 3) * SPOT + .5, z = STAGE + (slot / 3) * SPOT + .5;
         HydroService.forget(player);
-        ElectroService.forget(player);
+        ElectroMoves.forget(player);
         FightingStyles.forget(player);
         CooldownService.clearAll(player);
         PlayerEnergyService.restore(player, 999);

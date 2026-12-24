@@ -123,6 +123,21 @@ It only lays out and draws; what a click does and what the card says stay in `Po
 follows the sketch: any earlier node in the branch is enough (`requires` is empty), except where a node builds on
 another. Locked skills stay unnamed, as in every tree. Photograph it with `tools/compass-tree-preview.init.gradle`.
 
+**Words never overlap, and no theme places its own** (the user, December 24, 2026: pages were "over-crowded" with "text
+overlapping each other"). `gui/CompassLabels` places every skill's name and branch's title together, for the page's size:
+each has a list of places it could go, and they move until none is on another word, a node or the middle. `CompassTree`
+tries the largest letters first (`letterSizes()`, whole screen pixels) and goes down a size when they can't all fit or
+cover more than `CROWDED` of the page. So a new power:
+
+- **says how big its art is.** Its `Look` needs a case in `extent()` (how far a node's picture reaches from its middle),
+  in `clear()` (half the width of a branch's art, which names stand clear of) and, if its middle isn't round, `heart()`.
+- **never writes words itself,** and draws from `places()`, `ring(k)`, `rx` and `ry`, never from fixed distances: nodes
+  on one ring move apart for bigger names, and rings sit at `.235 + .145k`.
+- **may have three branches or four.** With three (south, east, west) the middle moves up.
+- **passes the check:** `-Pevery -Ppower=<power>` photographs the page at four window sizes and fails on any word that
+  touches something ([previews.md](previews.md)). Then look at the photographs: a name can be clear of everything and
+  still sit beside the wrong node.
+
 ## Reusable patterns
 
 - **A drawing must end with its cast.** Pools, prisms and curtains are drawn as one long piece, so one that ended early
