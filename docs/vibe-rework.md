@@ -1,9 +1,11 @@
 # Vibe: the rework (a design)
 
-A new design for [Vibe](vibe.md), to the standard of 2.0's powers ([2.0-plan.md](2.0-plan.md), section 5). Designed
-December 24, 2026, because the user asked for it. **Nothing here is built.** What the power does today is in
-[vibe.md](vibe.md). Its moving sketches are `tools/effect-sketches/vibe-rework.html`.
-[Electrokinesis's rework](electrokinesis-rework.md) was designed beside it.
+A new design for [Vibe](vibe.md), one of the old world's powers ([1.0-powers.md](1.0-powers.md)), built with the care 2.0's
+powers get. Designed December 24, 2026, because the user asked for it. Its moving sketches are
+`tools/effect-sketches/vibe-rework.html`. [Electrokinesis's rework](electrokinesis-rework.md) was designed beside it.
+
+**It belongs to the old world only** (the user, December 24, 2026). It climbs to
+Level 20, and nobody has it or draws it in the new world.
 
 ## The idea: match the beat, and it opens
 
@@ -19,7 +21,7 @@ shows you what happened there.
   nearer to opening, the paler. **Apricot** is now: the instant to strike, and whatever has just come open.
 - **Its shapes** are what a vibration looks like: rings with lobes, a string that swings between still points, and the figures
   sand makes on a struck plate. That look is Vibe's already. Here it turns into the rules.
-- **Element:** the beat. See "Reactions".
+- **Element:** the beat.
 - **Never** a jagged line. Bolts are Electrokinesis's.
 
 ## One beat
@@ -48,8 +50,8 @@ window is a quarter of a second either side, and Settings can widen it, show the
 3. **Open.** Then put it where you want it: off a cliff, on its friends, or a mile away.
 
 **The bands are your gauge.** Each blow in time puts a **band** of humming light round your forearms, from the wrists up. They
-make everything you do bigger: rings throw further, doors open faster and wider. You can wear three at Level 1, five at 10,
-seven at 20 and nine at 30. Six seconds without a blow in time and they slip off again, one by one. You always see them: they're
+make everything you do bigger: rings throw further, doors open faster and wider. You can wear three at Level 1, five at 10 and
+seven at 20. Six seconds without a blow in time and they slip off again, one by one. You always see them: they're
 on your own arms.
 
 ## Doors
@@ -82,7 +84,6 @@ you does the same. Press Vibe Blast and Breach together to let it.
 | 1 | Three bands, round your wrists. Dust by your feet moves when you do |
 | 10 | Five. Stand still, and the dust under you settles into a figure |
 | 20 | Seven, up past the elbows. Your hands won't quite hold still |
-| 30 | Nine, up to the shoulders. Pebbles hang round your knees and bob on the beat |
 
 ## The five core moves
 
@@ -124,8 +125,8 @@ hit, hit.**
 Outside the tree, for everyone with Vibe.
 
 - **Stride (Level 1).** Your own footsteps are a beat. Sprint, and a ring closes round your feet every few steps. Jump as it lands
-  and a door opens ahead of you: you come out 6 blocks on without slowing. Keep time and each is longer, up to 24 blocks at Level
-  30. Miss, and you've only jumped. It costs 2 stamina a door.
+  and a door opens ahead of you: you come out 6 blocks on without slowing. Keep time and each is longer, up to 18 blocks at Level
+  20. Miss, and you've only jumped. It costs 2 stamina a door.
 - **Any way you look (Level 6).** Across a gap, up onto a roof, straight down.
 - **Home at a run (Level 20).** Hold Breach while you run and the door to your picked place opens ahead of you, anywhere you've saved.
 
@@ -139,16 +140,12 @@ Five times, you pick one of two versions of a core move, for good until a respec
 | 10 | Breach | **Third Door:** you hold open three. What goes in one comes out of the next | **Hold the Door:** they stay for a minute, and close when you say |
 | 14 | Breach Guard | **Swallow Whole:** it takes blasts too, and anyone who charges it | **Give It Back Twice:** whatever goes in comes out two times |
 | 14 | Read the Vibe | **Say When:** your friends see the rings, and their blows in time count | **Second Sight:** you always see the next blow of anyone whose beat you have |
-| 23 | Rift Fall | **Higher:** the sky door opens twice as far up. It's a long way down | **Somewhere Else:** they come out at a place on your wheel, and stay there. Never players, and never bosses |
+| 16 | Rift Fall | **Higher:** the sky door opens twice as far up. It's a long way down | **Somewhere Else:** they come out at a place on your wheel, and stay there. Never players, and never bosses |
 
-## The skill tree: four branches
+## The skill tree: three branches
 
-Three branches open from Level 1 and the fourth, **Everywhere**, from Level 20. Capstones open at 18; Evolving at 20 holds a
-second; Level 30 holds a third. Every node is an interaction, not a stat bonus. Skills marked "now" are ones the power has
-today, fitted to the rule.
-
-You get 33 skill points by Level 30 and the whole tree costs about 50, so a build is a choice. Any earlier skill in the same
-branch opens the next.
+All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat
+bonus. Skills marked "now" are ones the power has today, fitted to the rule. Any earlier skill in the same branch opens the next.
 
 ### Concussion (striking)
 
@@ -172,6 +169,7 @@ branch opens the next.
 | 10 | **Rift Beast** | Signature | See "Signatures" |
 | 14 | **Swallow Whole / Give It Back Twice** | Evolution | See above |
 | 14 | **World Frequency** | Passive | Now: the wheel reaches other worlds, and holds two more places |
+| 16 | **Higher / Somewhere Else** | Evolution | See above |
 | 18 | **Wide Load** | Capstone | Your doors can open seven blocks across. Horses, boats, carts and the whole party go through |
 
 ### Insight (seeing)
@@ -185,27 +183,11 @@ branch opens the next.
 | 14 | **Say When / Second Sight** | Evolution | See above |
 | 18 | **Friends on the Dial** | Capstone | Anyone on your team is a place on the wheel. Hold Breach and step out beside them, wherever they are |
 
-### Everywhere (opens at Level 20)
-
-| Level | Node | Kind | What it does |
-| --- | --- | --- | --- |
-| 20 | **Falls Through** | Passive | Hit an open foe in time once more, and it drops through the floor and lands on its back in front of you |
-| 21 | **Knock Knock** | Active | Knock on any real door, and then on any other. For a minute one opens onto the other, however far apart they are |
-| 23 | **Higher / Somewhere Else** | Evolution | See above |
-| 25 | **One Long Note** | Signature | See "Signatures" |
-| 27 | **From Both Sides** | Passive | While a door of yours stands open near a foe, your punches come out of that end too |
-| 27 | **Passing It On** | Passive | When something opens, the nearest foe to it has its first beat counted |
-| 30 | **Everything Opens** | Capstone | Two in time is enough. Four, for a boss |
-
-## Signatures
+## Signature
 
 - **Rift Beast (Level 10, Breaching).** You have this one now, and it stays: you reach into a worse world and pull something out
   of it, and for 45 seconds it's yours. **What's new:** it keeps your beat. Strike in time and it strikes with you, on the
   same tick, from the other side.
-- **One Long Note (Level 25, Everywhere).** You put out one hand and hold a note. Every other sound in the place stops. Grass,
-  gravel and rain begin to lift, and over 24 blocks of ground the dust runs together into one enormous figure. It beats: once,
-  twice. On the third the ground itself opens, all of it at once, and there's sky down there. Every foe falls into it. Then
-  they come out of the real one. *Three beats is three seconds to get off the figure, and the still lines in it are safe.*
 
 ## Classes and Supers
 
@@ -231,23 +213,11 @@ Found by experimenting, not bought. Found once, they're yours for good.
 | **Handshake** | Two people with Vibe knock on the same door from both sides | That door stays open between you for as long as you're both here |
 | **Sleepwalk** | Leave a marker, and go to bed | You wake up where the marker was |
 
-## Reactions
+## With other powers
 
-Vibe's element is the beat. Reactions happen on their own. All of these are proposed.
+Its five combos with friends stay as they are, and so does everything the old powers already do to each other. One is new:
 
-| With | What happens |
-| --- | --- |
-| Aurora (iron) | A foe in iron that she's holding rings like a bell. Everyone near it falls into its beat |
-| Sunborn (light) | A beam into one door comes out of all of them |
-| Worldwalking (the between) | Your door and their seam, side by side, join up: walk in yours, and come out of any of theirs |
-| Redshift (speed) | Their footsteps are a beat. Every foe they run past keeps it, and you can hear it |
-| Heavyweight (strength) | Each footfall is a blow in time, on everyone it shakes |
-| Shade (shadow) | Their shadow goes through your doors by itself, and comes out long |
-| Duplication (copies) | They all clap at once. One press, and it counts for each of them |
-| Overgrowth (growth) | Plants do grow to music. A blast in time brings them on a stage, and vines find their way through doors |
-| Mirage (illusion) | Two doors, one of them a lie. Nobody runs through either |
-| Entropy (decay) | Old things have lost their beat. The first blow in time opens them |
-| Electrokinesis (current) | **Mains Hum.** Anyone on their line keeps one steady beat, and you can't miss it |
+- **Mains Hum, with Electrokinesis.** Anyone on their line keeps one steady beat, and you can't miss it.
 
 ## The world feeds it (never switches it off)
 
@@ -256,20 +226,17 @@ Vibe's element is the beat. Reactions happen on their own. All of these are prop
 | Caves, halls and big rooms: a beat carries, and foes fall into step from twice as far | Wool, snow and moss: they soak it up, and the ring is harder to see |
 | Bells, note blocks and jukeboxes: everything near keeps their time | Crowds of different things: a dozen beats at once, until you make them share |
 | Glass, ice and amethyst: they go on shaking for you | Under water beats are slow, and carry a long way |
-| The flare's last days: every beat runs a little fast | Storms and radio noise throw it off |
+| | Storms and radio noise throw it off |
 
 ## What makes it its own power
 
 | Not... | Because |
 | --- | --- |
 | **The Vibe there is now** | That one looks like a vibration and plays like a gun and a door. This one plays like a vibration |
-| **Worldwalking** | A seam is a cut, onto one place that's always the same. A door joins two places in this world, and you choose both. A Worldwalker plays with what's between. You play with when |
 | **Sonic Resonance** | Its Ringing is a mark that the next hit shatters, whenever that hit comes. Here there's no mark: there's a right moment. It uses the voice, and this uses the hands |
 | **Quake** | Quake shakes a thing until it breaks. This stops at open |
 | **Electrokinesis's rework** | It adds foes together and strikes once. This takes one foe, or one crowd, and strikes three times |
 | **Space-Time** | No clocks, and nothing slows. A foe that's out of step is only late |
-| **Redshift's Slow Light** | The same: nobody else's time changes. You learn theirs |
-| **Aurora's dome, Entropy's Bare Hand** | Those bend a shot or spoil it. A door takes it, counts it, and gives it back |
 
 ## What stays, what changes, what goes
 
@@ -281,34 +248,29 @@ Vibe's element is the beat. Reactions happen on their own. All of these are prop
 | **Goes** | Vibe Lance and Fixed Point. Points spent on them come back |
 | **For whoever has it now** | They keep the power, their Level, their keys and every saved place, and get every skill point back to spend again |
 
-## Who has it in 2.0
+## Who has it
 
-**What this design assumes.** The same as [Electrokinesis's](electrokinesis-rework.md#who-has-it-in-20):
+**The old world, and nobody else,** as [Electrokinesis's](electrokinesis-rework.md#who-has-it). Everyone with Vibe today keeps it
+and gets this. It climbs to Level 20. The crossing takes it like every old power, it's never in the new world's draw, and no quest
+there needs it.
 
-- **In the new world** it's in the draw with the others, as the twelfth set, after the main four have gone out. It climbs to
-  Level 30. It's never given to whoever had it in the old world, nor to the player with Worldwalking, who has doors enough.
-- **In the old world** it replaces the power there is now, up to Level 20. Everywhere and Level 30 are for the new world.
-- **Nothing in 2.0 needs it.** No quest, no lock and no line of story asks for somebody with Vibe.
-- **Saved places in the old world can't be reached from the new one.** The way home is Worldwalking's, in the later update.
+A fourth branch, Everywhere, and a second signature were drawn for Levels 20 to 30 of the new world. They're gone, except Rift
+Fall's two versions, which moved to Breaching.
 
-This is the first question below. If the answer is different, only this section and the fourth branch change.
+## Chosen for the user
 
-## Open for the user
+These were chosen without waiting for a review. Each is easy to change:
 
-1. **Who has it in 2.0?** The design assumes the new world's draw, as above. It could be for the old world only. Or it could be
-   given back to whoever had it.
-2. **Is a beat the right rule?** It's the first power that asks for timing. Out of time still does today's damage, and holding
-   does it for you. Would your group enjoy it, or fight it?
-3. **How wide is the moment to strike?** A quarter of a second either side is suggested. That's generous on purpose.
-4. **Their own fist:** a door that opens under a blow so it lands on whoever threw it. Against players too?
-5. **Knock Knock** joins any two real doors for a minute, however far apart. Too much?
-6. **Two skills go:** Vibe Lance and Fixed Point. Would you miss either?
-7. **Somewhere Else** sends monsters away for good. Should they leave their drops behind?
-8. **The names:** the beat, bands, Feedback, Out of Tune, Stride, One Long Note, Knock Knock, and the branches Concussion,
-   Breaching, Insight and Everywhere.
+1. **A beat is the rule.** Out of time still does the old damage, and holding does the timing for you.
+2. **The moment to strike is a quarter of a second either side.** Settings can widen it.
+3. **Their own fist:** a door that opens under a blow lands it on whoever threw it. Against players too, where PvP is on.
+4. **Two skills go:** Vibe Lance and Fixed Point. Points come back.
+5. **Somewhere Else** sends monsters away for good, and they leave their drops behind.
+6. **The names:** the beat, bands, Feedback, Out of Tune, Stride, and the branches Concussion, Breaching and Insight.
 
 ## For agents (when building)
 
+- It isn't one of the new world's powers: `NewPowers.is` says no to it, and `newpower/Remade` says which two old powers use the kit.
 - Read [powers/vibe.md](agents/powers/vibe.md) and [new-powers.md](agents/new-powers.md) first. `VibeArt`'s primitives (`string`,
   `mode`, `figure`, `band`), `VibeGeometry`, every sound, `VibeBreaches`, `VibeFrequencies`, `VibeVisions`, `VibeSight` and
   `BreachViewClient` stay. This design adds one thing under them: the beat.
@@ -325,5 +287,3 @@ This is the first question below. If the answer is different, only this section 
 - **Keep the ids** of the five actions and of every skill marked "now", so loadouts and balance still match.
 - **Their own fist** cancels the blow as a dodge does and deals its damage back through `StyleOps`, so bosses, friends and PvP are
   asked in the one usual place.
-- Drawing it in the new world is one line in `NewPowers.DRAWN` and one in `Draw.NEVER`, a waking scene (the present awakening's
-  art fits), and `ModAbilities.rollable` must go on saying yes to it in the old world.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Electrokinesis rework skill tree sketch</title>
-<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Electrokinesis, a lightning power in a Minecraft mod: four lightning figures burnt into a block of dark glass round a globe, lighting up as skills are learned, with brass terminals for nodes, a knife switch between two evolutions, and an arc that follows the mouse">
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Electrokinesis, a lightning power in a Minecraft mod: three lightning figures burnt into a block of dark glass round a globe, lighting up as skills are learned, with brass terminals for nodes, a knife switch between two evolutions, and an arc that follows the mouse">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -43,23 +43,22 @@ li{margin:4px 0;font-size:15px}
 <body>
 <header>
 <h1>Electrokinesis's skill tree</h1>
-<p>The same compass in the power's own art: four lightning strikes burnt into a block of glass, and what you learn makes them live again. Rest the mouse anywhere and an arc reaches for it. Hover a node to read it, click to learn it, move the Level to see what opens. <a href="electrokinesis-rework.html">Electrokinesis's effect sketches</a> · <a href="electrokinesis-rework-plan.html">The whole plan</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
+<p>The same compass in the power's own art: three lightning strikes burnt into a block of glass, and what you learn makes them live again. Rest the mouse anywhere and an arc reaches for it. Hover a node to read it, click to learn it, move the Level to see what opens. <a href="electrokinesis-rework.html">Electrokinesis's effect sketches</a> · <a href="electrokinesis-rework-plan.html">The whole plan</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
 </header>
 <main>
-<section class="stage"><canvas id="tree" aria-label="Electrokinesis's skill tree drawn as four lightning figures burnt into dark glass round a globe, with brass terminals for nodes, lighting up as skills are learned"></canvas></section>
+<section class="stage"><canvas id="tree" aria-label="Electrokinesis's skill tree drawn as three lightning figures burnt into dark glass round a globe, with brass terminals for nodes, lighting up as skills are learned"></canvas></section>
 <aside>
 <div id="info"></div>
-<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="30" value="12"><span id="lvl"></span></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
 <div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Close it</button></div>
 <div id="count"></div>
 <h2>Electrokinesis's theme</h2>
 <ul>
-<li><b>Four strikes in glass.</b> That's what real lightning leaves when it's caught in a block: a fern of fine cracks. Unlearned, that's all it is. Learned, it's live.</li>
+<li><b>Three strikes in glass.</b> That's what real lightning leaves when it's caught in a block: a fern of fine cracks. Unlearned, that's all it is. Learned, it's live.</li>
 <li><b>Current only goes as far as you've learned.</b> It runs out from you along a branch and stops at the last thing on it.</li>
 <li><b>Indigo, blue, white</b> mean what they mean in a fight: waiting, live, now.</li>
-<li><b>The globe in the middle is you,</b> with your rungs in it: three, then five at Level 10, seven at 20 and nine at 30.</li>
+<li><b>The globe in the middle is you,</b> with your rungs in it: three, then five at Level 10 and seven at 20.</li>
 <li><b>Close it.</b> Click the globe (or the button). Everything you've learned is struck at once, end to end, and home again.</li>
-<li><b>Thunder,</b> to the north, has a cloud over it from Level 20.</li>
 </ul>
 <h2>Kinds of node</h2>
 <div class="legend">
@@ -69,7 +68,7 @@ li{margin:4px 0;font-size:15px}
 <b>Evolution</b><span>two screws, and a knife switch that is thrown to one of them ("or")</span>
 <b>Capstone</b><span>a stacked insulator</span>
 </div>
-<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two until 30, three at 30.</p>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
 </aside>
 </main>
 <script>
@@ -77,22 +76,13 @@ li{margin:4px 0;font-size:15px}
   const TAU = Math.PI * 2;
   // k: how far out each step stands, 0 (nearest) to 5
   const BRS = [
-    { id: 'thunder', name: 'Thunder', ang: -Math.PI / 2, opens: 20, tiers: [20, 21, 23, 25, 27, 30], k: [0, 1, 2, 3, 4, 5] },
     { id: 'conductor', name: 'Conductor', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.1, 5.1] },
-    { id: 'grid', name: 'Grid', ang: Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
-    { id: 'ground', name: 'Groundkeeper', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'grid', name: 'Grid', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'ground', name: 'Groundkeeper', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 12, 14, 16, 18], k: [0, 0.75, 1.5, 2.25, 3, 3.65, 4.35, 5.1] },
   ];
-  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = 'thunder';
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
   const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
   const NODES = [
-    N('thunder', 20, 'Weather Eye', 'Passive', 'Rain or thunder overhead: every rung comes home at once. Clear sky: every tenth closing makes a cloud of its own.'),
-    N('thunder', 21, 'Lightning Rod', 'Active', 'Throw a rod and plant it. For 8 seconds every shot anyone looses, and every bolt, goes to the rod.'),
-    N('thunder', 23, 'Strikes Twice', 'Evolution', 'Thunderstrike evolves: the same spot again, a second later, for nothing.', 'thunderstrike'),
-    N('thunder', 23, 'Bring the Weather', 'Evolution', 'Thunderstrike evolves: a real storm follows for a minute, and your rungs come back three times as fast.', 'thunderstrike'),
-    N('thunder', 25, 'Count the Seconds', 'Signature', 'The whole sky goes white, without a sound, and throws every foe\'s shadow flat on the ground. You turn round and walk away. Three seconds later the thunder gets here, a wall of it rolling in from the horizon, and everyone the flash caught goes down in front of it.'),
-    N('thunder', 27, 'Thunder Follows', 'Passive', 'A second after each closing the clap arrives, and knocks down whoever stands beside the line.'),
-    N('thunder', 27, 'High Ground', 'Passive', 'The further you\'re standing above a foe, the harder the stroke, up to half as much again.'),
-    N('thunder', 30, 'Always On', 'Capstone', 'Closing the circuit no longer uses it up. The line is still there afterwards, open, with everyone on it.'),
     N('conductor', 1, 'Static Cling', 'Passive', 'A foe on the line that brushes against another brings it on too.'),
     N('conductor', 3, 'Twitch', 'Passive', 'Each foe on the line fumbles its first blow: a swing goes wide, an arrow drops.'),
     N('conductor', 6, 'Opposites Attract', 'Active', 'You have this now. A plus on one foe, a minus on another, and they\'re dragged together. They\'re linked, too.'),
@@ -115,7 +105,10 @@ li{margin:4px 0;font-size:15px}
     N('ground', 10, 'Marbles', 'Evolution', 'Ball Lightning evolves: three small ones, and each goes looking for a different foe.', 'balllightning'),
     N('ground', 10, 'Beach Ball', 'Evolution', 'Ball Lightning evolves: one, as tall as you are. It rolls, it can\'t be stopped, and it eats arrows.', 'balllightning'),
     N('ground', 10, 'Blackout', 'Signature', 'You have this now, and it stays: you drink every machine, lamp and wire within reach into your chest, and the lights go out over 20 blocks. What is new is what is left to see by: your own line, and everyone on it.'),
+    N('ground', 12, 'Lightning Rod', 'Active', 'Throw a rod and plant it. For 8 seconds every shot anyone looses, and every bolt, goes to the rod.'),
     N('ground', 14, 'Return to Sender', 'Passive', 'Arrows and bullets that cross your line are caught, and go back to whoever sent them. (It needs Static Screen today).'),
+    N('ground', 16, 'Strikes Twice', 'Evolution', 'Thunderstrike evolves: the same spot again, a second later, for nothing.', 'thunderstrike'),
+    N('ground', 16, 'Bring the Weather', 'Evolution', 'Thunderstrike evolves: a real storm follows for a minute, and your rungs come back three times as fast.', 'thunderstrike'),
     N('ground', 18, 'Spare Fuse', 'Capstone', 'A blow that would kill you blows the fuse instead. Everything goes dark, and two seconds later your heart starts again. Once in 5 minutes.'),
   ];
 
@@ -149,22 +142,22 @@ li{margin:4px 0;font-size:15px}
     const r = cv.getBoundingClientRect();
     dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    cx = Math.round(W / 2); cy = Math.round(H / 2 + 2); R = Math.max(120, Math.min(W / 2 - 40, H / 2 - 30)); SX = Math.max(1, Math.min(1.45, (W / 2 - 62) / ringR(5.2)));
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.66 : H * 0.78); R = Math.max(120, Math.min(W / 2 - 40, H * 0.76 - 30)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
     layout();
   }
 
   // ---- the rules (the same as the other trees)
-  const capLimit = () => (lv >= 30 ? 3 : lv >= 20 ? 2 : 1);
+  const capLimit = () => (lv >= 20 ? 2 : 1);
   const has = n => learned.has(n), all = () => [...learned.keys()];
   const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
   const first = b => BR[b].tiers[0];
   function why(n) {
-    if (lv < n.lv) return n.b === LATE && lv < 20 ? 'Thunder opens at Level 20, when the weather starts to take an interest in you.' : `Opens at Level ${n.lv}.`;
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
     const twin = twinOf(n);
     if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
     if (n.kind === 'Capstone') {
       const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
-      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : (lim === 2 ? 'You hold two capstones, the most until Level 30.' : 'You hold three capstones, the most there are.');
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
     }
     if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
     return null;
@@ -196,7 +189,7 @@ li{margin:4px 0;font-size:15px}
   // ---- the panel
   function show(n) {
     if (!n) {
-      info.innerHTML = `<h3>Electrokinesis</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Chain Lightning and Ball Lightning at 1, Dead Short at 3, Ride the Lightning at 6, Thunderstrike at 10. So does High Wire.</p>`;
+      info.innerHTML = `<h3>Electrokinesis</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Chain Lightning and Ball Lightning at 1, Dead Short at 3, Ride the Lightning at 6, Thunderstrike at 10. So does High Wire.</p>`;
       return;
     }
     const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
@@ -405,6 +398,6 @@ li{margin:4px 0;font-size:15px}
   requestAnimationFrame(frame);
 })();
 </script>
-<script src="powers.js"></script>
+<script src="old-powers.js"></script>
 </body>
 </html>

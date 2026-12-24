@@ -4,7 +4,7 @@ Cisco Ramon's power: blasts, two-way breaches you can see through, visions, holo
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-**A rework is designed and not built** (December 24, 2026): [vibe-rework.md](../../vibe-rework.md). It waits for the user's review.
+**A rework is being built** (December 24, 2026): [vibe-rework.md](../../vibe-rework.md). It belongs to the old world only ([1.0-powers.md](../../1.0-powers.md)).
 
 ## The vibration language (the rework of December 11, 2026)
 

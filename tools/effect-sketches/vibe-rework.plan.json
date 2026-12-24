@@ -1,9 +1,9 @@
 {
   "name": "Vibe",
   "start": "## The idea",
-  "lead": "A rework, to the standard of 2.0's powers.",
+  "lead": "An old-world power, reworked. It climbs to Level 20 and isn't part of 2.0.",
   "hero": "Everything shakes at a beat of its own. Find it, hit it in time, and it opens: the air into a doorway, or whoever is standing in front of you.",
-  "search": "The design plan for a rework of Vibe, a vibration and doorway power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, doors, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, what stays and what changes, and open questions. A dark page with a moving sketch of the power at the top.",
+  "search": "The design plan for a rework of Vibe, a vibration and doorway power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, doors, evolutions, three skill branches, a signature, supers, hidden techniques, what stays and what changes, and what was chosen. A dark page with a moving sketch of the power at the top.",
   "scene": "Someone hits a monster three times, each time as a ring closes on it. On the third it turns the colour of an open door, and the next blow sends it through one.",
   "play": {
     "id": "beat",
@@ -24,9 +24,8 @@
     "Movement and fighting: Breach Boxing": "boxing",
     "Getting around": "stride",
     "Move evolutions": "evolve",
-    "Signatures": "note",
+    "Signature": "beast",
     "Classes and Supers": "supers",
-    "Everywhere (opens at Level 20)": "knock",
     "Vibe Blast": "blast",
     "Breach": "breach",
     "Read the Vibe": "read",
@@ -60,19 +59,19 @@
     ],
     [
       "Branches",
-      "the-skill-tree-four-branches"
+      "the-skill-tree-three-branches"
     ],
     [
-      "Signatures",
-      "signatures"
+      "Signature",
+      "signature"
     ],
     [
       "Supers",
       "classes-and-supers"
     ],
     [
-      "Reactions",
-      "reactions"
+      "Other powers",
+      "with-other-powers"
     ],
     [
       "What stays",
@@ -80,11 +79,17 @@
     ],
     [
       "Who has it",
-      "who-has-it-in-2-0"
+      "who-has-it"
     ],
     [
-      "Questions",
-      "open-for-the-user"
+      "Choices",
+      "chosen-for-the-user"
     ]
-  ]
+  ],
+  "state": "You had to leave before reviewing it, so it's being built as it stands here. What was chosen for you is at the end, and any of it is easy to change.",
+  "ask": [
+    "chosen-for-the-user",
+    "See what was chosen for you"
+  ],
+  "list": "old-powers.js"
 }

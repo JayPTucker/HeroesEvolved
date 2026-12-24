@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Electrokinesis plan</title>
-<meta name="claude:search" content="The design plan for a rework of Electrokinesis, a lightning power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, taking and giving Forge Energy, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, what stays and what changes, and open questions. A dark page with a moving sketch of the power at the top.">
+<meta name="claude:search" content="The design plan for a rework of Electrokinesis, a lightning power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, taking and giving Forge Energy, evolutions, three skill branches, a signature, supers, hidden techniques, what stays and what changes, and what was chosen. A dark page with a moving sketch of the power at the top.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -57,14 +57,14 @@ dd{margin:2px 0 0;font-size:16px;line-height:1.45}
 <p>Current only flows in a ring. Everyone you strike joins your line, and when you put a palm to the ground the line comes home to you, through every one of them at once.</p>
 </div>
 </div>
-<div class="lead"><p>A rework, to the standard of 2.0's powers. Nothing is built: every name, number and line is a suggestion until you've looked at it. <a href="electrokinesis-rework.html">Watch the effect sketches</a> · <a href="electrokinesis-rework-tree.html">Try the skill tree</a> · <a href="#open-for-the-user">Go to the questions for you</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
-<nav aria-label="Sections"><a href="#the-idea-close-the-circuit">The idea</a><a href="#one-circuit">One circuit</a><a href="#the-rungs-what-you-carry">The rungs</a><a href="#off-the-mains">Off the mains</a><a href="#arc-flash-the-overcharge">Arc Flash</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-the-lightning-style">Fighting</a><a href="#the-skill-tree-four-branches">Branches</a><a href="#signatures">Signatures</a><a href="#classes-and-supers">Supers</a><a href="#reactions">Reactions</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#who-has-it-in-2-0">Who has it</a><a href="#open-for-the-user">Questions</a></nav>
+<div class="lead"><p>An old-world power, reworked. It climbs to Level 20 and isn't part of 2.0. You had to leave before reviewing it, so it's being built as it stands here. What was chosen for you is at the end, and any of it is easy to change. <a href="electrokinesis-rework.html">Watch the effect sketches</a> · <a href="electrokinesis-rework-tree.html">Try the skill tree</a> · <a href="#chosen-for-the-user">See what was chosen for you</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-close-the-circuit">The idea</a><a href="#one-circuit">One circuit</a><a href="#the-rungs-what-you-carry">The rungs</a><a href="#off-the-mains">Off the mains</a><a href="#arc-flash-the-overcharge">Arc Flash</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-the-lightning-style">Fighting</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#with-other-powers">Other powers</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#who-has-it">Who has it</a><a href="#chosen-for-the-user">Choices</a></nav>
 <main>
 <section class="part" id="the-idea-close-the-circuit">
 <h2>The idea: close the circuit <a class="watch" href="electrokinesis-rework.html#circuit">Watch it</a></h2>
 <p>Electricity does nothing until it has a way round. Then it does everything at once.</p>
 <p>So your bolts don't only hurt. Each one leaves a <b>line</b> behind it, from the last thing you struck to this one: a dim blue thread, humming, doing no harm. You link up a whole fight that way. Then you put your hand to the floor and close the circuit, and every foe on it is struck in the same instant.</p>
-<ul><li><b>What it is for:</b> crowds, and anything made of metal. You win by who you link, and by when you close it.</li><li><b>Palette:</b> three blues that always mean the same thing. <b>Indigo</b> is waiting: a line that's open. <b>Electric blue</b> is live: current moving somewhere. <b>White</b> is now: the circuit has closed. They are the blues Sylar's lightning has in the End, on purpose ("Sylar and you").</li><li><b>Its shapes</b> are real lightning's: a leader that feels its way, then the stroke that burns the whole path at once.</li><li><b>Element:</b> current. See "Reactions".</li><li><b>Never</b> gold (Superspeed's), and never a plain glowing line. Even an open line crackles and sags.</li></ul>
+<ul><li><b>What it is for:</b> crowds, and anything made of metal. You win by who you link, and by when you close it.</li><li><b>Palette:</b> three blues that always mean the same thing. <b>Indigo</b> is waiting: a line that's open. <b>Electric blue</b> is live: current moving somewhere. <b>White</b> is now: the circuit has closed. They are the blues Sylar's lightning has in the End, on purpose ("Sylar and you").</li><li><b>Its shapes</b> are real lightning's: a leader that feels its way, then the stroke that burns the whole path at once.</li><li><b>Element:</b> current.</li><li><b>Never</b> gold (Superspeed's), and never a plain glowing line. Even an open line crackles and sags.</li></ul>
 </section>
 <section class="part" id="one-circuit">
 <h2>One circuit <a class="watch" href="electrokinesis-rework.html#metal">Watch it</a></h2>
@@ -78,7 +78,7 @@ dd{margin:2px 0 0;font-size:16px;line-height:1.45}
 <section class="part" id="the-rungs-what-you-carry">
 <h2>The rungs: what you carry <a class="watch" href="electrokinesis-rework.html#rungs">Watch it</a></h2>
 <p>Current climbs your back like the arcs between two rods in an old laboratory: short bright <b>rungs</b>, one above another, from the belt to the shoulders. <b>Each line you lay takes one rung off your back. When the circuit closes they all fly home along it.</b> That's the only gauge there is, and everyone can read it.</p>
-<ul><li><b>Three rungs at Level 1,</b> five at 10, seven at 20, nine at 30.</li><li><b>A line that snaps</b> gives its rung back after 3 seconds. Nothing is ever lost.</li><li><b>Lightning feeds you,</b> as it does now: a real strike fills every rung, and mends you.</li><li>In first person the arcs run between your hands, one for each rung.</li></ul>
+<ul><li><b>Three rungs at Level 1,</b> five at 10, seven at 20.</li><li><b>A line that snaps</b> gives its rung back after 3 seconds. Nothing is ever lost.</li><li><b>Lightning feeds you,</b> as it does now: a real strike fills every rung, and mends you.</li><li>In first person the arcs run between your hands, one for each rung.</li></ul>
 </section>
 <section class="part" id="off-the-mains">
 <h2>Off the mains <a class="watch" href="electrokinesis-rework.html#mains">Watch it</a></h2>
@@ -98,7 +98,6 @@ dd{margin:2px 0 0;font-size:16px;line-height:1.45}
 <tr><td>1</td><td>Three rungs, low on your back. Your hair won't lie flat</td></tr>
 <tr><td>10</td><td>Five. Lamps brighten as you walk past them</td></tr>
 <tr><td>20</td><td>Seven. Your footsteps leave sparks on metal and in the wet, and your eyes light when a line is open</td></tr>
-<tr><td>30</td><td>Nine, and the top ones stand clear of your shoulders. Standing still, you don't quite touch the ground</td></tr>
 </tbody></table>
 </section>
 <section class="part" id="the-five-core-moves">
@@ -126,7 +125,7 @@ dd{margin:2px 0 0;font-size:16px;line-height:1.45}
 <section class="part" id="getting-around">
 <h2>Getting around <a class="watch" href="electrokinesis-rework.html#wire">Watch it</a></h2>
 <p>Outside the tree, for every Electrokinetic.</p>
-<ul><li><b>High Wire (Level 1).</b> Double-tap Jump and a line snaps from your hand to the block you look at, 24 blocks off at Level 1 and 64 at Level 30. You land on it with both feet and slide. Twice as fast as a sprint, up or down, for 3 stamina a second. Jump off when you like, or throw the next one before this one ends.</li><li><b>Real metal is better.</b> Rails, iron bars, chains, gutters and power cables pull you along at three times a sprint, for nothing. From Level 6 that goes for walls and ceilings too.</li><li><b>Rod to Rod (Level 20).</b> Any lightning rod you've touched is a station. Stand at one, hold Ride the Lightning, and pick another up to 500 blocks away. Friends can hold on.</li></ul>
+<ul><li><b>High Wire (Level 1).</b> Double-tap Jump and a line snaps from your hand to the block you look at, 24 blocks off at Level 1 and 48 at Level 20. You land on it with both feet and slide. Twice as fast as a sprint, up or down, for 3 stamina a second. Jump off when you like, or throw the next one before this one ends.</li><li><b>Real metal is better.</b> Rails, iron bars, chains, gutters and power cables pull you along at three times a sprint, for nothing. From Level 6 that goes for walls and ceilings too.</li><li><b>Rod to Rod (Level 20).</b> Any lightning rod you've touched is a station. Stand at one, hold Ride the Lightning, and pick another up to 500 blocks away. Friends can hold on.</li></ul>
 </section>
 <section class="part" id="move-evolutions">
 <h2>Move evolutions <a class="watch" href="electrokinesis-rework.html#evolve">Watch it</a></h2>
@@ -136,13 +135,12 @@ dd{margin:2px 0 0;font-size:16px;line-height:1.45}
 <tr><td>10</td><td>Ball Lightning</td><td><b>Marbles:</b> three small ones, and each goes looking for a different foe</td><td><b>Beach Ball:</b> one, as tall as you are. It rolls, it can't be stopped, and it eats arrows</td></tr>
 <tr><td>14</td><td>Dead Short</td><td><b>Slow Blow:</b> it closes by itself two seconds after you touch the floor, twice as hard. You can be gone by then</td><td><b>Hair Trigger:</b> every fourth foe on the line closes it, without a press</td></tr>
 <tr><td>14</td><td>Ride the Lightning</td><td><b>Take One Along:</b> the first foe you pass comes with you, and is thrown into the last</td><td><b>Leave It On:</b> the way you went stays live for 4 seconds</td></tr>
-<tr><td>23</td><td>Thunderstrike</td><td><b>Strikes Twice:</b> the same spot again, a second later, for nothing</td><td><b>Bring the Weather:</b> a real storm follows for a minute, and your rungs come back three times as fast</td></tr>
+<tr><td>16</td><td>Thunderstrike</td><td><b>Strikes Twice:</b> the same spot again, a second later, for nothing</td><td><b>Bring the Weather:</b> a real storm follows for a minute, and your rungs come back three times as fast</td></tr>
 </tbody></table>
 </section>
-<section class="part" id="the-skill-tree-four-branches">
-<h2>The skill tree: four branches</h2>
-<p>Three branches open from Level 1 and the fourth, <b>Thunder</b>, from Level 20. Capstones open at 18; Evolving at 20 holds a second; Level 30 holds a third. Every node is an interaction, not a stat bonus. Skills marked "now" are ones the power has today, fitted to the rule.</p>
-<p>You get 33 skill points by Level 30 and the whole tree costs about 50, so a build is a choice. Any earlier skill in the same branch opens the next.</p>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches</h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones the power has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
 <h3>Conductor (who is on the line)</h3>
 <table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
 <tr><td>1</td><td><b>Static Cling</b></td><td>Passive</td><td>A foe on the line that brushes against another brings it on too</td></tr>
@@ -159,7 +157,9 @@ dd{margin:2px 0 0;font-size:16px;line-height:1.45}
 <tr><td>6</td><td><b>Circuit Breaker</b></td><td>Active</td><td>Now: the first blow to land on you, or a friend beside you, trips it, and runs back into whoever dealt it</td></tr>
 <tr><td>10</td><td><b>Marbles / Beach Ball</b></td><td>Evolution</td><td>See above</td></tr>
 <tr><td>10</td><td><b>Blackout</b></td><td>Signature</td><td>See "Signatures"</td></tr>
+<tr><td>12</td><td><b>Lightning Rod</b></td><td>Active</td><td>Throw a rod and plant it. For 8 seconds every shot anyone looses, and every bolt, goes to the rod</td></tr>
 <tr><td>14</td><td><b>Return to Sender</b></td><td>Passive</td><td>Arrows and bullets that cross your line are caught, and go back to whoever sent them. (It needs Static Screen today)</td></tr>
+<tr><td>16</td><td><b>Strikes Twice / Bring the Weather</b></td><td>Evolution</td><td>See above</td></tr>
 <tr><td>18</td><td><b>Spare Fuse</b></td><td>Capstone</td><td>A blow that would kill you blows the fuse instead. Everything goes dark, and two seconds later your heart starts again. Once in 5 minutes</td></tr>
 </tbody></table>
 <h3>Grid (metal, machines and getting about)</h3>
@@ -172,20 +172,10 @@ dd{margin:2px 0 0;font-size:16px;line-height:1.45}
 <tr><td>14</td><td><b>Extension Lead</b></td><td>Passive</td><td>A machine, a rod or a metal block on the line costs no rung</td></tr>
 <tr><td>18</td><td><b>Substation</b></td><td>Capstone</td><td>One battery you've touched stays on your circuit from up to 200 blocks off. Every closing can draw on it</td></tr>
 </tbody></table>
-<h3>Thunder (opens at Level 20)</h3>
-<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
-<tr><td>20</td><td><b>Weather Eye</b></td><td>Passive</td><td>Rain or thunder overhead: every rung comes home at once. Clear sky: every tenth closing makes a cloud of its own</td></tr>
-<tr><td>21</td><td><b>Lightning Rod</b></td><td>Active</td><td>Throw a rod and plant it. For 8 seconds every shot anyone looses, and every bolt, goes to the rod</td></tr>
-<tr><td>23</td><td><b>Strikes Twice / Bring the Weather</b></td><td>Evolution</td><td>See above</td></tr>
-<tr><td>25</td><td><b>Count the Seconds</b></td><td>Signature</td><td>See "Signatures"</td></tr>
-<tr><td>27</td><td><b>Thunder Follows</b></td><td>Passive</td><td>A second after each closing the clap arrives, and knocks down whoever stands beside the line</td></tr>
-<tr><td>27</td><td><b>High Ground</b></td><td>Passive</td><td>The further you're standing above a foe, the harder the stroke, up to half as much again</td></tr>
-<tr><td>30</td><td><b>Always On</b></td><td>Capstone</td><td>Closing the circuit no longer uses it up. The line is still there afterwards, open, with everyone on it</td></tr>
-</tbody></table>
 </section>
-<section class="part" id="signatures">
-<h2>Signatures <a class="watch" href="electrokinesis-rework.html#count">Watch it</a></h2>
-<ul><li><b>Blackout (Level 10, Groundkeeper).</b> You have this one now, and it stays: you drink every machine, lamp and wire within reach into your chest, and the lights go out over 20 blocks. <b>What's new is what's left to see by:</b> your line. In the dark it's the only light there is, and foes who can't see you can still be seen by it. You have 12 seconds, and then you close it.</li><li><b>Count the Seconds (Level 25, Thunder).</b> The flash comes first. The whole sky goes white, without a sound, and throws every foe's shadow flat and black on the ground. You turn round and walk away. <i>One. Two. Three.</i> The light was only the light. Then the thunder gets here: a wall of it rolling in over the grass from the horizon, and every foe the flash caught goes down in front of it. The longest warning the power has. Stand behind something solid and it goes by.</li></ul>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="electrokinesis-rework.html#blackout">Watch it</a></h2>
+<ul><li><b>Blackout (Level 10, Groundkeeper).</b> You have this one now, and it stays: you drink every machine, lamp and wire within reach into your chest, and the lights go out over 20 blocks. <b>What's new is what's left to see by:</b> your line. In the dark it's the only light there is, and foes who can't see you can still be seen by it. You have 12 seconds, and then you close it.</li></ul>
 </section>
 <section class="part" id="classes-and-supers">
 <h2>Classes and Supers <a class="watch" href="electrokinesis-rework.html#supers">Watch it</a></h2>
@@ -209,22 +199,10 @@ dd{margin:2px 0 0;font-size:16px;line-height:1.45}
 <tr><td><b>Merry-Go-Round</b></td><td>Make the last foe on the line the first one too</td><td>It's a true loop. When it closes, it goes round twice</td></tr>
 </tbody></table>
 </section>
-<section class="part" id="reactions">
-<h2>Reactions</h2>
-<p>Electrokinesis's element is current. Reactions happen on their own. All of these are proposed.</p>
-<table class="stack"><thead><tr><th>With</th><th>What happens</th></tr></thead><tbody>
-<tr><td>Aurora (iron)</td><td>Any iron she's holding is wire. Her Lodes and ribbons join your line for free, and whoever she's bound is on it</td></tr>
-<tr><td>Sunborn (light)</td><td>You're a solar panel. By day, a friend's sunlight on your back gives rungs instead of hurting</td></tr>
-<tr><td>Worldwalking (the between)</td><td>Lines go through seams. Two crowds in two places, one circuit</td></tr>
-<tr><td>Redshift (speed)</td><td>Their late images are posts. The line hangs along the whole road, and whoever stands on it is linked</td></tr>
-<tr><td>Heavyweight (strength)</td><td>What they carry is live. A foe thrown while it's on your line drags its neighbours after it</td></tr>
-<tr><td>Shade (shadow)</td><td>Each closing is a camera flash. For an instant every shadow in the place is sharp and black, and they can step to any of them</td></tr>
-<tr><td>Duplication (copies)</td><td>Every copy is a post, and none of them is hurt</td></tr>
-<tr><td>Overgrowth (growth)</td><td>Things grow after a storm. Plants near a closing come up a stage, but a tree on the line splits</td></tr>
-<tr><td>Mirage (illusion)</td><td>A lie with a real bolt running into it is believed at once</td></tr>
-<tr><td>Entropy (decay)</td><td>Rust doesn't carry current. Friends will want to mind where they put their hands</td></tr>
-<tr><td>Vibe (the beat)</td><td><b>Mains Hum.</b> Current hums at one steady beat. Anyone on your line keeps it, so a Vibe beside you can't miss</td></tr>
-</tbody></table>
+<section class="part" id="with-other-powers">
+<h2>With other powers</h2>
+<p>Its six combos with friends stay as they are, and so does everything the old powers already do to each other. One is new:</p>
+<ul><li><b>Mains Hum, with Vibe.</b> Current hums at one steady beat. Anyone on your line keeps it, so a Vibe beside you can't miss.</li></ul>
 </section>
 <section class="part" id="the-world-feeds-it-never-switches-it-off">
 <h2>The world feeds it (never switches it off)</h2>
@@ -232,7 +210,6 @@ dd{margin:2px 0 0;font-size:16px;line-height:1.45}
 <tr><td>Rain and thunder: rungs come home faster, and lines reach half as far again</td><td>Wool, honey and slime underfoot: a foe standing on them can't be reached through the floor</td></tr>
 <tr><td>Metal floors, rails, ships, towns with power</td><td>Deep underground there's no sky. Thunderstrike comes off the ceiling, and smaller</td></tr>
 <tr><td>Water, if you aren't in it</td><td>Water, if you are, until Insulated</td></tr>
-<tr><td>The flare's last days: every wire hums, and rods spit by themselves</td><td>After the flare's first flashes, machines are dead and there's nothing to draw on</td></tr>
 </tbody></table>
 </section>
 <section class="part" id="what-makes-it-its-own-power">
@@ -240,11 +217,8 @@ dd{margin:2px 0 0;font-size:16px;line-height:1.45}
 <table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
 <tr><td><b>The Electrokinesis there is now</b></td><td>That one is five good bolts that don't know about each other. This is one circuit, and all five do something to it: lay it, stretch it, close it, ride it, or let the sky in</td></tr>
 <tr><td><b>Sylar's lightning</b></td><td>His is this power without the patience. He drains whoever he's looking at. You choose who's joined to whom</td></tr>
-<tr><td><b>Aurora</b></td><td>It moves iron and holds foes in place. The line holds nobody. It only waits</td></tr>
-<tr><td><b>Redshift</b></td><td>Its light runs one road, one image after another. The circuit has no order: everyone is struck at the same instant</td></tr>
 <tr><td><b>Superspeed's lightning</b></td><td>Gold, and only for show</td></tr>
 <tr><td><b>Vibe's Same Wavelength</b></td><td>That shares a blow between two foes. This adds up a whole line and gives all of it to everyone</td></tr>
-<tr><td><b>Overgrowth</b></td><td>A plant gets stronger with time. A line gets stronger with company</td></tr>
 </tbody></table>
 </section>
 <section class="part" id="what-stays-what-changes-what-goes">
@@ -257,15 +231,15 @@ dd{margin:2px 0 0;font-size:16px;line-height:1.45}
 <tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level and their keys, and get every skill point back to spend again</td></tr>
 </tbody></table>
 </section>
-<section class="part" id="who-has-it-in-2-0">
-<h2>Who has it in 2.0</h2>
-<p><b>What this design assumes.</b> On December 23, 2026 the user said there would be no Electrokinesis in 2.0, and that other mods would do that work. Asking for this rework is newer, so the design assumes it comes back:</p>
-<ul><li><b>In the new world</b> it's in the draw with the others, as the eleventh set, after the main four have gone out. It climbs to Level 30. It's never given to whoever had it in the old world, by the same rule that keeps Redshift from Superspeed's player.</li><li><b>In the old world</b> it replaces the power there is now, up to Level 20. Thunder and Level 30 are for the new world.</li><li><b>Nothing in 2.0 will ever need it.</b> No quest, no lock and no line of story asks for an electrokinetic. The relay masts take their 400,000 RF from any machine, as they do now. An electrokinetic can fill one by hand, slowly.</li></ul>
-<p>This is the first question below. If the answer is different, only this section and the fourth branch change.</p>
+<section class="part" id="who-has-it">
+<h2>Who has it</h2>
+<p><b>The old world, and nobody else.</b> Everyone with Electrokinesis today keeps it and gets this. It climbs to Level 20, as every old power does. The crossing takes it like the others, it's never in the new world's draw, and no quest there needs it. The relay masts take their 400,000 RF from any machine.</p>
+<p>A fourth branch, Thunder, and a second signature were drawn for Levels 20 to 30 of the new world. They're gone, except Lightning Rod and Thunderstrike's two versions, which moved to Groundkeeper.</p>
 </section>
-<section class="part" id="open-for-the-user">
-<h2>Questions for you</h2>
-<ol><li><b>Who has it in 2.0?</b> The design assumes the new world's draw, as above. It could be for the old world only. Or it could be given back to whoever had it.</li><li><b>Is the circuit the right rule?</b> It asks for more thought than throwing bolts does. The bolts still hurt by themselves, about two thirds of what they do now, and the rest is in the closing.</li><li><b>Losing the 0 to 100 Charge</b> for rungs you can count on somebody's back.</li><li><b>Three skills go:</b> Arc Lance, Static Screen and Overcharge. Would you miss any of them?</li><li><b>Everyone who has the power now gets their points back</b> and picks again.</li><li><b>Rod to Rod</b> makes lightning rods a way to travel 500 blocks. Too much?</li><li><b>Players' powered armour</b> is emptied by Drink it, where PvP is on. It isn't harmed, and it can be charged again.</li><li><b>The names:</b> Dead Short, rungs, Arc Flash, High Wire, Rod to Rod, Count the Seconds, and the branches Conductor, Groundkeeper, Grid and Thunder.</li></ol>
+<section class="part" id="chosen-for-the-user">
+<h2>Chosen for you</h2>
+<p>These were chosen without waiting for a review. Each is easy to change:</p>
+<ol><li><b>The circuit is the rule.</b> The bolts still hurt by themselves, about two thirds of what they did, and the rest is in the closing.</li><li><b>Rungs you can count on somebody's back</b> replace the 0 to 100 Charge.</li><li><b>Three skills go:</b> Arc Lance, Static Screen and Overcharge.</li><li><b>Everyone who has the power gets their points back</b> and picks again.</li><li><b>Rod to Rod</b> makes lightning rods a way to travel up to 500 blocks.</li><li><b>Players' powered armour</b> is emptied by Drink it, where PvP is on. It isn't harmed, and it can be charged again.</li><li><b>The names:</b> Dead Short, rungs, Arc Flash, High Wire, Rod to Rod, and the branches Conductor, Groundkeeper and Grid.</li></ol>
 </section>
 </main>
 <script>
@@ -273,7 +247,7 @@ for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0
 </script>
 <script src="kit.js"></script>
 <script src="electrokinesis-rework.js"></script>
-<script src="powers.js"></script>
+<script src="old-powers.js"></script>
 <script>
 {
   // the picture at the top is one of the sketches, playing on a loop

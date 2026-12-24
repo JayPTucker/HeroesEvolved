@@ -109,3 +109,9 @@ The user's private page is https://claude.ai/artifact/DsYMVKw6RNZJQpf71d7xtK (sl
 served files (`<power>.js`, `<power>.html`, `<power>-tree.html`, `<power>-plan.html`) and `powers.js`, in the default
 mode, with no title. If the version has moved, another set was added first: read the version again, make sure
 `powers.js` still has everyone's lines, and retry. Never send another power's files or the shared ones.
+
+## The old world's powers
+
+A rework of an old power ([docs/1.0-powers.md](../../docs/1.0-powers.md)) is designed the same way, but it isn't part of 2.0 and
+goes on a page of its own: `old-powers.html` is that page's front (`index.html` once it's up), its links are in `old-powers.js`,
+and its plan's `<power>.plan.json` says so with `"list": "old-powers.js"`. Its tree has three branches and stops at Level 20.

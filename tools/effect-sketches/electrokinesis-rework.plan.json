@@ -1,9 +1,9 @@
 {
   "name": "Electrokinesis",
   "start": "## The idea",
-  "lead": "A rework, to the standard of 2.0's powers.",
+  "lead": "An old-world power, reworked. It climbs to Level 20 and isn't part of 2.0.",
   "hero": "Current only flows in a ring. Everyone you strike joins your line, and when you put a palm to the ground the line comes home to you, through every one of them at once.",
-  "search": "The design plan for a rework of Electrokinesis, a lightning power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, taking and giving Forge Energy, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, what stays and what changes, and open questions. A dark page with a moving sketch of the power at the top.",
+  "search": "The design plan for a rework of Electrokinesis, a lightning power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, taking and giving Forge Energy, evolutions, three skill branches, a signature, supers, hidden techniques, what stays and what changes, and what was chosen. A dark page with a moving sketch of the power at the top.",
   "scene": "Someone strikes three monsters one after another, and a line of lightning joins each to the last. They put a palm to the ground and the whole ring closes at once, white.",
   "play": {
     "id": "circuit",
@@ -25,7 +25,7 @@
     "Movement and fighting: the lightning style": "style",
     "Getting around": "wire",
     "Move evolutions": "evolve",
-    "Signatures": "count",
+    "Signature": "blackout",
     "Classes and Supers": "supers",
     "Chain Lightning": "chain",
     "Ball Lightning": "ball",
@@ -64,19 +64,19 @@
     ],
     [
       "Branches",
-      "the-skill-tree-four-branches"
+      "the-skill-tree-three-branches"
     ],
     [
-      "Signatures",
-      "signatures"
+      "Signature",
+      "signature"
     ],
     [
       "Supers",
       "classes-and-supers"
     ],
     [
-      "Reactions",
-      "reactions"
+      "Other powers",
+      "with-other-powers"
     ],
     [
       "What stays",
@@ -84,11 +84,17 @@
     ],
     [
       "Who has it",
-      "who-has-it-in-2-0"
+      "who-has-it"
     ],
     [
-      "Questions",
-      "open-for-the-user"
+      "Choices",
+      "chosen-for-the-user"
     ]
-  ]
+  ],
+  "state": "You had to leave before reviewing it, so it's being built as it stands here. What was chosen for you is at the end, and any of it is easy to change.",
+  "ask": [
+    "chosen-for-the-user",
+    "See what was chosen for you"
+  ],
+  "list": "old-powers.js"
 }

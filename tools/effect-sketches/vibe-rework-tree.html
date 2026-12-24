@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vibe rework skill tree sketch</title>
-<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Vibe, a vibration and doorway power in a Minecraft mod: four strings swinging between still points on a struck steel plate, sand walking into figures, tuning forks between two evolutions, and a ring that closes once a second on a drum in the middle that opens as a door when it is clicked three times in time">
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Vibe, a vibration and doorway power in a Minecraft mod: three strings swinging between still points on a struck steel plate, sand walking into figures, tuning forks between two evolutions, and a ring that closes once a second on a drum in the middle that opens as a door when it is clicked three times in time">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -43,23 +43,22 @@ li{margin:4px 0;font-size:15px}
 <body>
 <header>
 <h1>Vibe's skill tree</h1>
-<p>The same compass in the power's own art: a steel plate with sand on it, and four strings that start to swing as you learn. Hover a node to read it, click to learn it, move the Level to see what opens. The ring in the middle is the whole power: click it three times, each time just as the ring closes. <a href="vibe-rework.html">Vibe's effect sketches</a> · <a href="vibe-rework-plan.html">The whole plan</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
+<p>The same compass in the power's own art: a steel plate with sand on it, and three strings that start to swing as you learn. Hover a node to read it, click to learn it, move the Level to see what opens. The ring in the middle is the whole power: click it three times, each time just as the ring closes. <a href="vibe-rework.html">Vibe's effect sketches</a> · <a href="vibe-rework-plan.html">The whole plan</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
 </header>
 <main>
-<section class="stage"><canvas id="tree" aria-label="Vibe's skill tree drawn as four strings on a steel plate covered in sand, swinging between still points as skills are learned, with a drum in the middle"></canvas></section>
+<section class="stage"><canvas id="tree" aria-label="Vibe's skill tree drawn as three strings on a steel plate covered in sand, swinging between still points as skills are learned, with a drum in the middle"></canvas></section>
 <aside>
 <div id="info"></div>
-<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="30" value="12"><span id="lvl"></span></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
 <div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Strike the plate</button></div>
 <div id="count"></div>
 <h2>Vibe's theme</h2>
 <ul>
 <li><b>Try the beat.</b> Click the drum in the middle as the ring lands and turns apricot. Three in time and it opens, as a foe would. Early or late costs nothing. It just doesn't count.</li>
 <li><b>Sand on a struck plate</b> walks away from whatever shakes and lies down where it's still. Every strike leaves another figure.</li>
-<li><b>Four strings.</b> Each swings between still points, and the still points are what you know. A string you haven't learned hangs straight.</li>
+<li><b>Three strings.</b> Each swings between still points, and the still points are what you know. A string you haven't learned hangs straight.</li>
 <li><b>Cobalt, aqua, apricot</b> mean what they mean in a fight: found, shaking, now.</li>
 <li><b>Rest a finger on the plate</b> and that spot goes still, so the sand comes to you.</li>
-<li><b>Everywhere,</b> to the north, is slack until Level 20.</li>
 </ul>
 <h2>Kinds of node</h2>
 <div class="legend">
@@ -69,7 +68,7 @@ li{margin:4px 0;font-size:15px}
 <b>Evolution</b><span>the two prongs of one tuning fork ("or"): only one of them hums</span>
 <b>Capstone</b><span>three rings, one in another</span>
 </div>
-<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two until 30, three at 30.</p>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
 </aside>
 </main>
 <script>
@@ -77,22 +76,13 @@ li{margin:4px 0;font-size:15px}
   const TAU = Math.PI * 2;
   // k: how far out each step stands, 0 (nearest) to 5
   const BRS = [
-    { id: 'everywhere', name: 'Everywhere', ang: -Math.PI / 2, opens: 20, tiers: [20, 21, 23, 25, 27, 30], k: [0, 1, 2, 3, 4, 5] },
     { id: 'concussion', name: 'Concussion', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
-    { id: 'breaching', name: 'Breaching', ang: Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'breaching', name: 'Breaching', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 16, 18], k: [0, 0.9, 1.75, 2.6, 3.45, 4.25, 5.1] },
     { id: 'insight', name: 'Insight', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
   ];
-  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = 'everywhere';
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
   const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
   const NODES = [
-    N('everywhere', 20, 'Falls Through', 'Passive', 'Hit an open foe in time once more, and it drops through the floor and lands on its back in front of you.'),
-    N('everywhere', 21, 'Knock Knock', 'Active', 'Knock on any real door, and then on any other. For a minute one opens onto the other, however far apart they are.'),
-    N('everywhere', 23, 'Higher', 'Evolution', 'Rift Fall evolves: the sky door opens twice as far up. It\'s a long way down.', 'riftfall'),
-    N('everywhere', 23, 'Somewhere Else', 'Evolution', 'Rift Fall evolves: they come out at a place on your wheel, and stay there. Never players, and never bosses.', 'riftfall'),
-    N('everywhere', 25, 'One Long Note', 'Signature', 'You hold one note, and every other sound stops. Over 24 blocks the dust runs together into one enormous figure. It beats once, then twice. On the third the ground opens, there\'s sky down there, and every foe on it falls in. Then they come out of the real sky.'),
-    N('everywhere', 27, 'From Both Sides', 'Passive', 'While a door of yours stands open near a foe, your punches come out of that end too.'),
-    N('everywhere', 27, 'Passing It On', 'Passive', 'When something opens, the nearest foe to it has its first beat counted.'),
-    N('everywhere', 30, 'Everything Opens', 'Capstone', 'Two in time is enough. Four, for a boss.'),
     N('concussion', 1, 'Sand on a Plate', 'Passive', 'Strike the ground and its figure stands there for 3 seconds. Every foe on it shares one beat.'),
     N('concussion', 3, 'Through the Seam', 'Passive', 'You have this now. A blast that goes into one of your doors comes out of the other, still in time.'),
     N('concussion', 6, 'Kickback', 'Active', 'You have this now. A blast at point-blank range that throws them one way and you the other.'),
@@ -109,6 +99,8 @@ li{margin:4px 0;font-size:15px}
     N('breaching', 14, 'Swallow Whole', 'Evolution', 'Breach Guard evolves: it takes blasts too, and anyone who charges it.', 'breachguard'),
     N('breaching', 14, 'Give It Back Twice', 'Evolution', 'Breach Guard evolves: whatever goes in comes out two times.', 'breachguard'),
     N('breaching', 14, 'World Frequency', 'Passive', 'You have this now. The wheel reaches other worlds, and holds two more places.'),
+    N('breaching', 16, 'Higher', 'Evolution', 'Rift Fall evolves: the sky door opens twice as far up. It\'s a long way down.', 'riftfall'),
+    N('breaching', 16, 'Somewhere Else', 'Evolution', 'Rift Fall evolves: they come out at a place on your wheel, and stay there. Never players, and never bosses.', 'riftfall'),
     N('breaching', 18, 'Wide Load', 'Capstone', 'Your doors can open seven blocks across. Horses, boats, carts and the whole party go through.'),
     N('insight', 1, 'Residual Sense', 'Passive', 'You have this now. Whoever hurts you, you have their beat.'),
     N('insight', 3, 'Perfect Pitch', 'Passive', 'The moment to strike lasts half as long again.'),
@@ -149,22 +141,22 @@ li{margin:4px 0;font-size:15px}
     const r = cv.getBoundingClientRect();
     dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    cx = Math.round(W / 2); cy = Math.round(H / 2 + 2); R = Math.max(120, Math.min(W / 2 - 40, H / 2 - 30)); SX = Math.max(1, Math.min(1.45, (W / 2 - 62) / ringR(5.2)));
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.66 : H * 0.78); R = Math.max(120, Math.min(W / 2 - 40, H * 0.76 - 30)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
     layout();
   }
 
   // ---- the rules (the same as the other trees)
-  const capLimit = () => (lv >= 30 ? 3 : lv >= 20 ? 2 : 1);
+  const capLimit = () => (lv >= 20 ? 2 : 1);
   const has = n => learned.has(n), all = () => [...learned.keys()];
   const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
   const first = b => BR[b].tiers[0];
   function why(n) {
-    if (lv < n.lv) return n.b === LATE && lv < 20 ? 'Everywhere opens at Level 20, when a door no longer has to be anywhere near you.' : `Opens at Level ${n.lv}.`;
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
     const twin = twinOf(n);
     if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
     if (n.kind === 'Capstone') {
       const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
-      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : (lim === 2 ? 'You hold two capstones, the most until Level 30.' : 'You hold three capstones, the most there are.');
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
     }
     if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
     return null;
@@ -196,7 +188,7 @@ li{margin:4px 0;font-size:15px}
   // ---- the panel
   function show(n) {
     if (!n) {
-      info.innerHTML = `<h3>Vibe</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Vibe Blast and Breach at 1, Read the Vibe at 3, Breach Guard at 6, Rift Fall at 10. So does the punch into a door.</p>`;
+      info.innerHTML = `<h3>Vibe</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Vibe Blast and Breach at 1, Read the Vibe at 3, Breach Guard at 6, Rift Fall at 10. So does the punch into a door.</p>`;
       return;
     }
     const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
@@ -427,6 +419,6 @@ li{margin:4px 0;font-size:15px}
   requestAnimationFrame(frame);
 })();
 </script>
-<script src="powers.js"></script>
+<script src="old-powers.js"></script>
 </body>
 </html>

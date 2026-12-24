@@ -45,12 +45,10 @@ Waking the new powers went to `main` on December 22, 2026 ([the-new-world.md](th
 ([2.0-plan.md](2.0-plan.md), "Open questions" 5)? And are the four waking scenes (Heavyweight, Shade, Overgrowth, Entropy)
 right? Their details are Claude's.
 
-### Waiting for the user: Electrokinesis and Vibe
+### Being built: Electrokinesis and Vibe (not part of 2.0)
 
-Both were designed again to 2.0's standard on December 24, 2026, because the user asked: the plans are
-[electrokinesis-rework.md](electrokinesis-rework.md) and [vibe-rework.md](vibe-rework.md), and their sketches, skill trees
-and plan pages are in `tools/effect-sketches/`. **Build nothing until the user has reviewed them.** The first question in each
-is who has the power in 2.0.
+Both are old-world powers and stay there ([1.0-powers.md](1.0-powers.md)). They were designed again on December 24, 2026,
+because the user asked, and the user said to finish them.
 
 ### Where 2.0 stands
 

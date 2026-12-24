@@ -379,10 +379,10 @@
 
   scene({
     id: 'bands', name: 'The bands, and a body that grows', kind: 'The resource', length: 90, night: true, sway: 0.3, cam: CAM(0.1, 0.95, 4.1, -2.25, 0.2),
-    options: [{ key: 'lv', label: 'Level', values: [[1, '1'], [10, '10'], [20, '20'], [30, '30']], start: 3 }],
+    options: [{ key: 'lv', label: 'Level', values: [[1, '1'], [10, '10'], [20, '20']], start: 2 }],
     about: 'Each blow in time puts one band on your forearms, from the wrists up. Every one makes your rings throw further and your doors open faster. Six seconds without one and they slip off again.',
     beats: [[0, 'On they go, one for each in time'], [56, 'All of them'], [70, 'And off, if you stop']],
-    build: ['Drawn on the forearms, so you see your own in first person', 'The dust under you settles into a figure from Level 10; pebbles bob on the beat at Level 30'],
+    build: ['Drawn on the forearms, so you see your own in first person', 'The dust under you settles into a figure from Level 10'],
     cast(c, t) {
       const lv = this.opt.lv, n = { 1: 3, 10: 5, 20: 7, 30: 9 }[lv], p = [0, 0, 0], j = lv >= 20 ? 0.03 * Math.sin(t * 2.4) : 0, pose = { raiseR: 0.75 + j + 0.04 * Math.sin(t * 0.1), raiseL: 0.85 - j, spreadR: 0.35, spreadL: 0.35, lean: -0.04, legR: 0.1, legL: -0.1, headPitch: 0.1 }, lit = t < 60 ? n * step(t, 4, 50) : n * (1 - step(t, 68, 20)); hero(c, p, 0, pose); bands(c, p, 0, pose, lit, t);
       if (lv >= 10) plate(c, p, 1.9, 0.25 + 0.75 * smooth(0, 40, t), t, { count: 520, grain: 0.028, hop: 0.03, fig: lv >= 20 ? [3, 5] : [1, 4] }); else plate(c, p, 1.1, 0, t, { count: 90, grain: 0.028, hop: 0.05 });
@@ -432,7 +432,7 @@
       id: 'stride', name: 'Stride', kind: 'Getting around', length: 100, night: false, cam: CAM(0, 1.5, 9.5, -1.4, 0.17),
       about: 'Your own footsteps are a beat. A ring closes round your feet as you run; jump as it lands and there\'s a door in front of you, and you\'re out of the other one, still running. Keep time and each is longer than the last.',
       beats: [[0, 'Run. The ring is round your feet'], [34, 'Apricot: jump'], [39, 'In, and out further on, without slowing'], [74, 'Again, in time'], [79, 'Longer, this time']],
-      build: ['Server: the same swept move as Breach Hop, asked for by the jump, never through a claim', '6 blocks at Level 1, up to 24 at Level 30'],
+      build: ['Server: the same swept move as Breach Hop, asked for by the jump, never through a claim', '6 blocks at Level 1, up to 18 at Level 20'],
       stage(c) { for (const [x, z, h] of [[-13, -5, 3], [-8, -4, 2], [-3, -5, 4], [3, -4, 2], [8, -5, 5], [13, -4, 3]]) wall(c, x, x + 1, z, z + 1, h); },
       follow(t) { let x = X0 + V * t; for (const [a, d] of J) x += d * smooth(a + 1, a + 11, t); return [Math.min(x, 13) + 0.8, 0, 0]; },
       cast(c, t) {
@@ -451,7 +451,7 @@
       camFor(o) { return o.v === 'wall' ? CAM(0.6, 0.8, 9.6, -1.35, 0.55) : o.v === 'third' ? CAM(0.9, 1.1, 8.8, -1.45, 0.26) : o.v === 'twice' ? CAM(0.9, 1.15, 7.6, -0.9, 0.2) : CAM(0.6, 1.2, 8.6, -1.2, 0.26); },
       about: 'Four of the ten. A wave left standing in the air for whoever walks into it. Rings that bounce, and keep time. Three doors, each leading to the next. And a guard that gives back more than it got.',
       beatsFor: o => ({ hum: [[8, 'Held'], [28, 'Let go. It stays'], [46, 'And anyone who crosses it is shaken']], wall: [[8, 'One ring'], [16, 'Off one wall'], [26, 'Off the other'], [36, 'Into somebody\'s back']], third: [[10, 'In at the first'], [24, 'Out of the second'], [40, 'In at the second, out of the third']], twice: [[18, 'One arrow in'], [44, 'Two arrows out']] })[o.v],
-      build: ['Pairs of nodes with rival naming each other, as in every 2.0 tree'],
+      build: ['Pairs of nodes with rival naming each other, as in the 2.0 trees'],
       stage(c, o) { if (o.v === 'wall') { wall(c, -2, 5, -4, -4, 3); wall(c, -4, 4, 3, 3, 1); } },
       cast(c, t) {
         const v = this.opt.v;
@@ -488,42 +488,6 @@
     landSky: () => [[0.16, 0.05, 0.2], [0.75, 0.3, 0.35], 1], landTint: () => [1, 0.8, 1], inLand(c, t) { if (t < 25) beast(c, lerp([-1, 0, -7], [-0.4, 0, -2.4], easeIn(step(t, 8, 16))), 1.4, t, 0.3, 1); },
     doors(c, t) { door(c, [-0.4, 0.95, -2.3], norm([0.25, 0, 1]), 1.05, 1.1, gate(t, 9, 34, 10), t, { off: [0, 0, 0], hot: 0.25 }); },
   });
-
-  {
-    const P = [[1.6, 0, -1.4], [3.2, 0, 1.2], [-1.4, 0, 2.6], [0.6, 0, 3.4], [3.6, 0, -2.6], [-1.8, 0, -2.9], [0.4, 0, 0.7]], HI = 13, T = 92;
-    scene({
-      id: 'note', name: 'One Long Note', kind: 'Signature, Level 25', length: 170, night: true, cam: CAM(-0.4, 1.6, 13.4, -1.35, 0.4),
-      about: 'One hand out, and everything goes quiet. The dust of the whole field runs together into one enormous figure. It beats, once, twice. On the third the ground isn\'t there, and there\'s sky underneath.',
-      beats: [[0, 'One hand, one note. Nothing else makes a sound'], [16, 'Grass and gravel begin to lift'], [52, 'One'], [72, 'Two'], [92, 'Three. The ground opens, all of it'], [102, 'And they come out of the real one'], [117, 'Down']],
-      build: ['24 blocks across at full size: the hole is a drawing and a teleport, no block is touched', 'Three beats of warning, and the still lines of the figure are safe to stand on', 'A boss is dropped to its knees instead'],
-      cast(c, t) {
-        const p = [-6, 0, 0.4], pose = act(t, [[0, EASY], [10, { ...FEEL, raiseL: 0.1, raiseR: 1.5, lean: 0 }, 8], [88, { ...FEEL, raiseL: 0.1, raiseR: 1.5, lean: 0 }], [92, { ...FEEL, raiseL: 0.1, raiseR: 0.7, lean: 0.12 }, 3], [130, EASY, 16]]), H = hero(c, p, 0, pose), B = [52, 72, 92], pul = Math.max(0, ...B.map(x => fade(t - x, 14, 1, 12))), a = smooth(8, 20, t) * (1 - smooth(140, 165, t)); bands(c, p, 0, pose, 7, t);
-        plate(c, [0.6, 0, 0], 5.2, smooth(16, 54, t), t, { a, count: 2600, fig: [4, 9], grain: 0.055, hop: 0.12 * (1 - smooth(20, 50, t)) + 0.45 * pul * (t < T ? 1 : 0.4), col: c.glow() && pul > 0.1 ? mixc(AQUA, APRICOT, pul) : undefined });
-        if (c.solid()) for (let i = 0; i < 40; i++) { const k = fade(t - 18, 78, 30, 5), x = 0.6 + 10 * (hash(i, 1) - 0.5), z = 10 * (hash(i, 2) - 0.5), y = k * (0.4 + 1.4 * hash(i, 3)) + 0.05 * Math.sin(t * 0.2 + i); if (k > 0.02) c.box([x, y, z], 0.06 + 0.06 * hash(i, 4), 0.06, 0.06, i, t * 0.02 * i % 6, i, i % 3 ? DIRT : rgb(0x5e9a3c), 1); }
-        for (let i = 0; i < 5; i++) { const w = (t + i * 8) % 40; if (t > 8 && t < 92) ring(c, H, [1, 0, 0], 0.15 + 0.05 * w, t, { lobes: 6, a: 0.8 * (1 - w / 40), col: COBALT, w: 0.025, still: false }); } B.forEach((x, j) => { const e = t - x; if (e > 0 && e < 18) ring(c, [0.6, 0.08, 0], UP, 6.6 * easeOut(e / 12), t, { lobes: 6, a: 1 - e / 18, col: j === 2 ? APRICOT : AQUA, w: 0.1, amp: 0.04 }); });
-        P.forEach((q, i) => { const k = i % 3 === 1 ? S : Z, e = t - T - i % 3, fall = { raiseR: 2.5, raiseL: 2.3, spreadR: 0.7, spreadL: 0.7, legR: 0.4, legL: -0.3 }; if (e < 0) { foe(c, k, q, yawTo(q, p), t, { shake: Math.max(pul, 0.25 * smooth(30, 52, t)), hits: [52, 72] }); return; } const y = -0.02 * e * e; if (y > -6) foe(c, k, [q[0], y, q[2]], yawTo(q, p), t, { pose: fall }); if (y < (c.inLand ? 0.4 : -1.2)) { const Y = Math.max(0.14, HI + y), dn = Y <= 0.15; foe(c, k, [q[0], Y, q[2]], yawTo(q, p), t, { pose: dn ? { tumble: -1.45, raiseR: 2, raiseL: 1.8, spreadR: 0.8 } : { ...fall, tumble: -0.03 * e } }); const D = Math.sqrt((HI - 0.14) / 0.02); knock(c, [q[0], 0.07, q[2]], UP, e - D, 2, APRICOT, i); K.chips(c, [q[0], 0.1, q[2]], UP, D, e, DIRT, 10, i, 18, 0.24); } });
-      },
-      doors(c, t) { const o = gate(t, T - 2, 108, 5); door(c, [0.6, 0.03, 0], UP, 5.4, 5.4, o, t, { off: [0, -HI, 0], hot: 1 - step(t, T, 14) }); },
-    });
-  }
-
-  {
-    const A = [-2.6, 0, -1], B = [3, 0, -1], frame = (c, [x, , z]) => { if (!c.solid()) return; for (const dx of [-1, 1]) for (let y = 0; y < 3; y++) c.box([x + dx, y + 0.5, z], 0.5, 0.5, 0.5, 0, 0, 0, mul(STONE, 0.9 + 0.2 * hash(x + dx + 9, y)), 1); c.box([x, 2.5, z], 0.5, 0.5, 0.5, 0, 0, 0, STONE, 1); for (const dx of [-1, 0, 1]) c.box([x + dx, 3.15, z], 0.55, 0.15, 0.7, 0, 0, 0, WOOD_D, 1); };
-    scene({
-      id: 'knock', name: 'Knock Knock', kind: 'Everywhere, Level 21', length: 124, night: false, cam: CAM(0.2, 1.4, 7.6, -1.45, 0.16),
-      about: 'Knock on a real door, then on any other in the world, and for a minute one opens onto the other. Any wooden door in any village. The two here stand side by side only so you can see both.',
-      beats: [[8, 'Knock, knock'], [18, 'Its frame takes up the beat. So does the other one\'s'], [34, 'Open it'], [44, 'That isn\'t the back garden'], [64, 'Out of the other one']],
-      build: ['A pair saved in Vibe\'s own data; the door\'s interact opens a Breach the size of its frame', 'Never through a door in a claim you can\'t open'],
-      stage(c) { frame(c, A); frame(c, B); if (c.solid()) for (let i = 0; i < 5; i++) c.box([3 + 1.2 * Math.cos(i), 0.1 + 0.05 * i, 0.6 + 0.2 * i], 0.08, 0.1, 0.08, i, 0, 0, i % 2 ? rgb(0xe3b43a) : rgb(0xc8483a), 1); },
-      cast(c, t) {
-        const op = smooth(34, 42, t) * (1 - smooth(92, 100, t)); for (const D of [A, B]) if (c.solid()) { const g = -1.45 * op, w = 0.48; c.box([D[0] - 0.48 + w * Math.cos(g), 1, D[2] + 0.42 - w * Math.sin(g) * (D === B ? 1 : 1)], w, 0.98, 0.08, g, 0, 0, WOOD, 1); }
-        const s = t < 46 ? -2.2 : -2.2 + 0.17 * (t - 46), wait = t < 46, y = -Math.PI / 2, kn = Math.max(fade(t - 7, 5, 2, 2), fade(t - 13, 5, 2, 2)), z0 = A[2] + 0.42; if (s < 0.75) { const q = [A[0] + (wait ? 0.15 : 0.15 * (1 - step(t, 46, 8))), 0, wait ? N(z0 + 0.95, z0 + 1.6, smooth(28, 36, t)) : z0 - Math.max(-1.6, s + 0.6)], po = wait ? act(t, [[0, { ...EASY, raiseR: 1.4 }], [20, { ...EASY, raiseR: 1.4 + 0 }], [30, { ...EASY, raiseR: 1.2 }], [38, EASY]]) : stride(t * 0.6, 0.8); if (wait && t < 20) po.raiseR = 1.25 + 0.35 * kn; hero(c, q, y, po); bands(c, q, y, po, 3, t); }
-        if (s > -0.3) { const o = Math.min(2.4, s + 0.3), q = [B[0], 0, B[2] + 0.42 + o - 0.6], po = o < 2.4 ? stride(t * 0.6, 0.8) : EASY; hero(c, q, -y, po); bands(c, q, -y, po, 3, t); } [8, 14].forEach((k, i) => { for (const D of [A, B]) knock(c, [D[0] + 0.15, 1.35, D[2] + 0.52], [0, 0, 1], t - k - (D === B ? 6 : 0), D === A ? 0.8 : 0.6, D === A ? AQUA : COBALT, i); });
-        if (t > 14 && t < 104) for (const D of [A, B]) { const a = smooth(16, 26, t) * (1 - smooth(96, 104, t)), pts = [], R = [[-0.5, 0], [-0.5, 2], [0.5, 2], [0.5, 0]]; for (let i = 0; i < 3; i++) for (let j = 0; j < 14; j++) { const k = j / 14, u = R[i], v = R[i + 1], x = N(u[0], v[0], k), Y = N(u[1], v[1], k), m = 0.05 * Math.sin(k * Math.PI * 3) * Math.sin(t * 0.9); pts.push([D[0] + x + (i === 1 ? 0 : (i ? 1 : -1) * m), Y + (i === 1 ? m : 0), D[2] + 0.53]); } line(c, pts, 0.05, a, op > 0.1 ? APRICOT : COBALT); }
-      },
-      doors(c, t) { const op = smooth(34, 40, t) * (1 - smooth(94, 100, t)); if (op > 0.05 && c.solid() && c.hasLand) for (const [D, O] of [[A, B], [B, A]]) { const z = D[2] + 0.51, a = [D[0], 1, z], k = [[-0.49, 0.02], [0.49, 0.02], [0.49, 1.98], [-0.49, 1.98]].map(q => [D[0] + q[0], q[1], z]), off = sub(D, O); c.windows.push({ at: a, n: [0, 0, 1], fan: [a, ...k], up: [], dn: [], off: [off[0], 0, 3.2] }); } },
-    });
-  }
 
   {
     const DR = [[3.6, 1.5, -0.6], [-2.6, 2.2, -1.2], [2.6, 3.0, 0.6], [-3.2, 1.6, 0.4], [3.4, 2.4, -1.4], [-0.2, 5.4, 0]], TT = [14, 24, 33, 41, 48, 55];

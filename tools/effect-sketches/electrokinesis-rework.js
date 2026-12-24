@@ -417,7 +417,7 @@
     options: [{ key: 'v', label: 'What', values: [['hit', 'A battery on the line'], ['give', 'Charge a friend\'s suit']] }],
     about: 'Anything that stores RF can go on the circuit. A battery empties itself into the stroke: every 10,000 RF hits like one more foe on the line. The other way round, you fill a friend\'s suit by hand.',
     beatsFor: o => (o.v === 'hit' ? [[0, 'A full battery, two foes'], [10, 'The battery joins like anyone else'], [58, 'Closed: 40,000 RF goes with it'], [64, 'The battery is flat']] : [[0, 'A friend\'s suit has run dry'], [10, 'Live Current, gently'], [56, 'Full']]),
-    build: ['Forge Energy through the same energize and discharge calls as today', 'No quest in 2.0 needs this: masts and machines take RF from any source'],
+    build: ['Forge Energy through the same energize and discharge calls as today', 'An old-world power: it\'s gone once you cross'],
     draw(c, t) {
       const p = [-4.4, 0, 0];
       if (this.opt.v === 'hit') {
@@ -448,10 +448,10 @@
 
   scene({
     id: 'rungs', name: 'The rungs, and a body that grows', kind: 'The resource', length: 80, night: true, sway: 0.3, cam: CAM(0, 1.1, 3.7, 0.5, 0.1),
-    options: [{ key: 'lv', label: 'Level', values: [[1, '1'], [10, '10'], [20, '20'], [30, '30']], start: 3 }],
-    about: 'Each line you lay takes a rung off your back, and closing the circuit brings them all home. That is the only gauge there is, and everyone can read it. Three at Level 1, nine at Level 30.',
+    options: [{ key: 'lv', label: 'Level', values: [[1, '1'], [10, '10'], [20, '20']], start: 2 }],
+    about: 'Each line you lay takes a rung off your back, and closing the circuit brings them all home. That is the only gauge there is, and everyone can read it. Three at Level 1, seven at Level 20.',
     beats: [[0, 'All home'], [20, 'One goes out for every line you lay'], [52, 'Closed: home again']],
-    build: ['A Reserve like Lodes and Shards, drawn on the back; in first person the arcs run between the hands', 'Lamps near a Level 10 brighten; a Level 30 standing still floats a hand\'s width'],
+    build: ['A Reserve like Lodes and Shards, drawn on the back; in first person the arcs run between the hands', 'Lamps near a Level 10 brighten'],
     draw(c, t) {
       const lv = this.opt.lv, n = { 1: 3, 10: 5, 20: 7, 30: 9 }[lv], p = [0, lv === 30 ? 0.14 + 0.03 * Math.sin(t * 0.12) : 0, 0], pose = { ...EASY, raiseR: 0.12 + 0.03 * Math.sin(t * 0.1), spreadR: 0.2 + 0.04 * Math.sin(t * 0.08), spreadL: 0.2 }, H = hero(c, p, 0, pose), H2 = hand(p, 0, pose, -1), out = n * smooth(20, 44, t) * (1 - smooth(52, 60, t));
       rungs(c, p, 0, pose, n, n - out, t); lamp(c, [2.4, 0, -1.8], lv >= 10 ? 0.8 + 0.2 * Math.sin(t * 0.9) : 0.3, 2.1); lamp(c, [2.4, 0, 1.9], lv >= 10 ? 0.8 + 0.2 * Math.cos(t * 0.8) : 0.3, 2.1);
@@ -530,7 +530,7 @@
     options: [{ key: 'v', label: 'Show', values: [['fork', 'Fork'], ['beach', 'Beach Ball'], ['slow', 'Slow Blow'], ['leave', 'Leave It On']] }],
     about: 'Four of the ten. Fork branches the line like a tree. Beach Ball is as tall as you are and cannot be stopped. Slow Blow closes by itself after you have gone. Leave It On keeps the way you rode live.',
     beatsFor: o => ({ fork: [[10, 'One bolt, two foes'], [30, 'Another two, off each of those'], [62, 'Closed']], beach: [[14, 'Pushed off with both hands'], [30, 'Arrows go in and do not come out'], [40, 'It rolls through all of them']], slow: [[12, 'A palm on the floor, and nothing happens'], [18, 'Up, and away'], [52, 'Two seconds later, twice as hard']], leave: [[14, 'Ridden'], [26, 'And still live behind you, for 4 seconds']] })[o.v],
-    build: ['Pairs of nodes with rival naming each other, as in every 2.0 tree'],
+    build: ['Pairs of nodes with rival naming each other, as in the 2.0 trees'],
     draw(c, t) {
       const v = this.opt.v, p = [-4.8, 0, 0];
       if (v === 'fork') {
@@ -565,20 +565,6 @@
       crawl(c, p, 7.5, t - 46, { seed: 9, n: 18, run: 9, life: 40 }); if (c.soft() && t > 44) c.disc([0, 0.035, 0], UP, 60, [0.005, 0.008, 0.02], 0.72 * smooth(44, 50, t), 0.72 * smooth(44, 50, t));
       const P = [[1.6, 0, 1.4], [3.6, 0, -0.4], [1.4, 0, -1.8]], hit = P.map((q, i) => foe(c, i === 1 ? S : Z, q, yawTo(q, p) + (t > 54 ? 0.7 * Math.sin(t * 0.06 + i * 2) : 0), t, { on: 0, hits: [46, 98], down: 99, dir: [1, 0, q[2] * 0.4], push: 2 }));
       circuit(c, H, hit, t, { laid: [-9, -9, -9], close: 98, w: 0.07, live: 0.55 * smooth(50, 60, t) }); if (c.glow() && t > 50 && t < 98) hit.forEach(b => c.glowAt(b, 1, BLUE, 0.35)); shut(c, H, t - 98, 3); rungs(c, p, 0, pose, 5, t < 46 ? 2 : t < 98 ? 2 : 5 * smooth(106, 116, t), t);
-    },
-  });
-
-  scene({
-    id: 'count', name: 'Count the Seconds', kind: 'Signature, Level 25', length: 170, night: true, cam: CAM(0.9, 1.7, 12.6, -1.38, 0.15),
-    about: 'The flash comes first: the whole sky goes white, without a sound, and throws every foe\'s shadow flat on the ground. You turn round and walk away, counting. The light was only the light. Then the thunder gets here.',
-    beats: [[0, 'One finger up'], [20, 'The flash. No sound at all'], [34, 'Turn round'], [50, 'One'], [70, 'Two'], [90, 'Three'], [96, 'The thunder comes in over the grass'], [116, 'And everyone the flash caught goes down in front of it']],
-    build: ['Three seconds of warning, the longest in the kit; anything solid between you and the front stops it', 'The shadows are the foes\' own outlines, laid down on the tick of the flash and left there', 'White sky: an overlay under the hand, held to a third for players with flashing turned down'],
-    draw(c, t) {
-      const fl = t < 20 ? 0 : t < 24 ? 1 : Math.max(0, 1 - (t - 24) / 14), x = -2.6 - 0.05 * clamp(t - 44, 0, 70), walk = t > 44 && t < 114, yaw = Math.PI * smooth(34, 44, t);
-      const pose = walk ? { ...stride((t - 44) * 0.157, 0.5), lean: 0.02, headPitch: 0.05 } : act(t, [[0, EASY], [14, { ...CALL, raiseR: 2.9, headPitch: -0.2 }, 8], [28, { ...CALL, raiseR: 2.9, headPitch: -0.2 }], [40, EASY, 8]]); hero(c, [x, 0, 0], yaw, pose); const P = [[1.6, 0, -1.7], [3, 0, 1.4], [5, 0, -0.6], [6.4, 0, 2]], D = [0.9, 0.5], fr = 34 - 1.25 * (t - 92);
-      if (c.soft() && fl > 0) { const W = 21, w = mixc(CORE, ION, 0.12), a = 0.96 * fl; for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const f = (s, y) => [x * W + z * s * W, y, z * W + x * s * W]; c.quad(f(-1, 0), f(1, 0), f(1, 20), f(-1, 20), w, a, a, a, a); } c.quad([-W, 20, -W], [W, 20, -W], [W, 20, W], [-W, 20, W], w, a, a, a, a); c.disc([0, 0.025, 0], UP, 46, CORE, 0.6 * fl, 0.6 * fl); }
-      P.forEach((q, i) => { const T = 92 + (34 - q[0]) / 1.25, kind = i === 1 ? S : Z, st = kind === S ? { raiseR: 0.5, raiseL: 1.35, spreadL: 0.1, legR: -0.1, legL: 0.1 } : { raiseR: 1.35, raiseL: 1.4, lean: 0.05, legR: 0.08, legL: -0.08 }; if (t >= 20) shade(c, kind, q, Math.PI, st, D, 0.92 * (1 - smooth(130, 165, t))); foe(c, kind, q, Math.PI, t, { hits: [T], down: T + 0.3, dir: [-1, 0, 0.1 * (i - 1.5)], push: 2.6, high: 1 }); });
-      if (t > 92 && fr > -16) { const a = smooth(92, 97, t) * smooth(-16, -8, fr); for (let i = 0; i < 42; i++) { const z = (i - 21) * 0.62 + 0.4 * hash(i, 3), xx = fr + 0.05 * z * z * 0.35 + 0.5 * hash(i, 4), h = 1.5 + 1.8 * hash(i, 5 + Math.floor(t / 4)); if (c.soft()) { c.glowAt([xx + 0.6, h * 0.5, z], 1.6 + hash(i, 6), [0.55, 0.6, 0.72], 0.34 * a); c.glowAt([xx + 1.8, h * 0.8, z], 2.0, [0.3, 0.34, 0.45], 0.3 * a); } if (c.glow()) { c.glowAt([xx, 0.5, z], 1.1, BLUE, 0.3 * a); if (i % 2) stroke(c, channel([xx, 0.1, z], [xx + 0.3, h + 0.6, z + 0.5], i * 7 + Math.floor(t), 0.3), 0.035, 0.7 * a, 0.7); } if (c.solid()) { const y = 0.12 + 0.5 * hash(i, 8) * Math.abs(Math.sin(t * 0.7 + i)); c.box([xx + 0.3, y, z], 0.22, 0.22, 0.22, i, t * 0.2, 0, i % 3 ? DIRT : [0.36, 0.6, 0.24], 1); } } }
     },
   });
 

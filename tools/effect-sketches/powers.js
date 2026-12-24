@@ -14,8 +14,6 @@
     ['Shade', 'shade.html', 'shade-tree.html', 'shade-plan.html'],
     ['Heavyweight', 'heavyweight.html', 'heavyweight-tree.html', 'heavyweight-plan.html'],
     ['Entropy', 'entropy.html', 'entropy-tree.html', 'entropy-plan.html'],
-    ['Electrokinesis', 'electrokinesis-rework.html', 'electrokinesis-rework-tree.html', 'electrokinesis-rework-plan.html'],
-    ['Vibe', 'vibe-rework.html', 'vibe-rework-tree.html', 'vibe-rework-plan.html'],
   ];
   const own = [...document.querySelectorAll('header a, .lead a')].map(a => a.getAttribute('href').split('#')[0]);
   for (const span of document.querySelectorAll('[data-powers]')) {

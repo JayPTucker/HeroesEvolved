@@ -4,7 +4,7 @@ Current as a player power (`electro/`, `ElectroArt`). The lightning fighting sty
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-**A rework is designed and not built** (December 24, 2026): [electrokinesis-rework.md](../../electrokinesis-rework.md). It waits for the user's review.
+**A rework is being built** (December 24, 2026): [electrokinesis-rework.md](../../electrokinesis-rework.md). It belongs to the old world only ([1.0-powers.md](../../1.0-powers.md)).
 
 ## The lightning language (December 10, 2026 rework)
 
