@@ -222,6 +222,7 @@ public final class FilmPerf {
             int count = PEOPLE.get(at);
             server(p -> CutscenePreview.crowd(p, now, count));
         }
+        if (on) bodies(mc, now);
         if (SHOTS > 0 && ticks >= 0 && ticks / SHOTS >= shot) {
             capture = String.format(Locale.ROOT, "%s-%04d.png", now.id, ticks / SHOTS * SHOTS);
             shot = ticks / SHOTS + 1;
@@ -231,6 +232,25 @@ public final class FilmPerf {
             if (!seen) PreviewQuiet.report("FILM_PERF FAIL " + now.id + " was never on the screen");
             at = -2 - at;
             since = 0;
+        }
+    }
+
+    private static final Map<Integer, net.minecraft.world.entity.Pose> BODIES = new java.util.HashMap<>();
+    /** Says whenever somebody in the film goes down on all fours, or gets up again: a body with no room to stand is put in the swimming pose by the game itself. */
+    private static void bodies(Minecraft mc, Cutscene now) {
+        for (var who : mc.level.players()) {
+            var pose = who.getPose();
+            var was = BODIES.put(who.getId(), pose);
+            if (pose == was || was == null && pose == net.minecraft.world.entity.Pose.STANDING) continue;
+            var room = who.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(who.position()).deflate(1e-7);
+            var blocks = new java.util.TreeSet<String>();
+            for (var at : net.minecraft.core.BlockPos.betweenClosed(net.minecraft.core.BlockPos.containing(room.minX, room.minY, room.minZ), net.minecraft.core.BlockPos.containing(room.maxX, room.maxY, room.maxZ))) {
+                var state = mc.level.getBlockState(at);
+                for (var box : state.getCollisionShape(mc.level, at).toAabbs()) if (box.move(at).intersects(room)) blocks.add(at.toShortString() + " " + state.getBlock());
+            }
+            var entities = mc.level.getEntities(who, room, e -> e.canBeCollidedWith()).stream().map(e -> e.getType().toShortString()).toList();
+            System.out.println("FILM_PERF_BODY " + now.id + " tick " + ticks + " " + who.getScoreboardName() + (who == mc.player ? " (self)" : "") + " " + was + " -> " + pose + " at " + who.position()
+                    + " forced " + who.getForcedPose() + " in the way: " + blocks + " " + entities);
         }
     }
 

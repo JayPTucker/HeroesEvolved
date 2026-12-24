@@ -286,6 +286,14 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Something put right "when somebody is near" has to go on being asked.** The console moved the story back while the admin stood
   elsewhere, and the street under the picture house, or the wall of the lab, stayed as it was. `Girders.tick` and `TrackerScene.patch` compare
   what stands there with where the story is, each time it is loaded.
+- **A body with no room to stand is put on all fours by the game itself** (`Player.updatePlayerPose`: the swimming pose, wherever lying down fits
+  and standing doesn't). Jay saw Redshift crawl off to save Lily (December 23, 2026), and nothing was wrong with the run: the lantern of the barrier
+  round the fallen iron hung at the runner's head. When somebody crawls in a film look for the block, not the pose: `cutscene/FilmPerf` prints
+  `FILM_PERF_BODY` with whatever is in the way, for everybody in the film. The test is `GirdersGameTests.nobodyGoesToSaveHerOnAllFours`.
+- **Two drawings of one place say nothing about each other's extra blocks.** A cell a blueprint leaves alone (`_`) isn't air, so going from the fallen
+  drawing back to the standing one left the iron and both lanterns in the street, in the console's showing and, once the story had been taken back,
+  in the real scene. Ask `PictureHouse.states`, which counts what only the other drawing has as air. And a showing sets the place as it was
+  from its first tick (`Seen.STANDING`): whoever watches it may be past that part of the story.
 - **A chunk loaded while another one's creatures are put away takes the server down** (seen once, leaving Noonday: `processUnloads`, "Exception ticking world"): the game is walking
   the very set that the loading changes. `mixin/EntityUnloadMixin` walks a copy, and names whoever did it in the log, once ("were being put away"). If you see that line,
   fix the caller it names: `Entity.remove`, `stopRiding` and `onRemovedFromLevel` must not read blocks where `hasChunkAt` is false.

@@ -379,6 +379,8 @@ All the Mods 10 + Aeronautics (ATM10A, about 450 mods, December 2026) found two 
   camera changes place ten times a second, which is what a player calls lag. When another game runs on the computer the
   frame rates mean little: compare `work`, the render thread's own processor time a frame. `<film>.stalls.txt` says what each
   frame over 45 ms was in the middle of, by stack; the `.jfr` beside it says what the rest went on (`film-perf.py <label> --stacks`).
+  Films are named with commas between them. `--shots 4` photographs every fourth tick, and `FILM_PERF_BODY` lines in `logs/latest.log` say who
+  went down on all fours and which block took their room to stand.
   Take the numbers you report with `--no-recording`: Java's recorder stops the game for 100 ms every 10 s or so by itself.
 - **What the tester's pack taught about films (December 2026, 293 mods, a world of 26 million ticks):** the lag was the clock
   ([story-and-scenes.md](story-and-scenes.md), `FilmClock`), a mesh built on one core and files read mid-film
