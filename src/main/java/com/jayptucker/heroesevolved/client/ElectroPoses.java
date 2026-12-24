@@ -178,6 +178,18 @@ public final class ElectroPoses {
                 set(leg, Mth.lerp(round, .5F * dive, -.55F), 0, in * .05F * round);
                 set(stand, Mth.lerp(round, .42F * dive, .35F), 0, -in * .1F * round);
             }
+            case ELECTRO_BECOME -> {
+                // Both drawn in to the chest as it takes them; then the main hand gone ahead after the light, the other trailing.
+                float coil = move(age, 0, 3.2F, Ease.SMOOTH), go = move(age, 3.4F, DRAWN + .6F, Ease.DRIVE), jitter = Mth.sin(time * 3.1F) * .05F;
+                set(main, Mth.lerp(go, -1.15F * coil, aimX) + jitter, Mth.lerp(go, -in * .55F * coil, aimY), 0);
+                set(off, Mth.lerp(go, -1.25F * coil, .75F) - jitter, Mth.lerp(go, in * .5F * coil, 0), in * .35F * go);
+            }
+            case ELECTRO_REFORM -> {
+                // The front hand to the ground, the other flung up behind to balance the slide; then the front one shaken out.
+                float down = move(age, -.8F, 2, Ease.SNAP), up = move(age, 8, 14, Ease.SMOOTH), shake = Beats.jolt(age, 13, 7) * move(age, 12, 13, Ease.SNAP) * Mth.sin(age * 2.4F);
+                set(main, Mth.lerp(up, Mth.lerp(down, -.9F, -.55F), -.55F) + .35F * shake, Mth.lerp(up, 0, -in * .25F), -in * Mth.lerp(up, .28F, .12F));
+                set(off, Mth.lerp(up, .55F * down, .05F), 0, in * Mth.lerp(up, .5F + 1.15F * down, .1F));
+            }
             case ELECTRO_WIRE -> {
                 // Arms straight out: the low side dips, the high side goes up after it. One foot sliding before the other.
                 float out = move(age, 0, 4, Ease.SMOOTH), tip = teeter(age), flap = wave(age, 5.5F, .05F) * Math.abs(tip);
@@ -276,6 +288,9 @@ public final class ElectroPoses {
             case ELECTRO_REEL -> main ? FirstHand.AHEAD.to(FirstHand.HIP.by(0, 0, .04), move(age, -.4F, 3, Ease.DRIVE)).to(FirstHand.LOW, move(age, 6, 11, Ease.SMOOTH)) : FirstHand.LOW.to(FirstHand.AHEAD.by(.1, -.08, .04), move(age, -.4F, 3, Ease.DRIVE) * (1 - move(age, 6, 11, Ease.SMOOTH)));
 
             case ELECTRO_RIDE -> FirstHand.AHEAD.by(-.06, .02, -.06).to(main ? FirstHand.GONE : FirstHand.LOW.by(-.02, .06, -.04), move(age, THIN, SLID, Ease.SMOOTH));
+            case ELECTRO_BECOME -> FirstHand.LOW.to(FirstHand.CHEST.by(3 * hum, 3 * hum, 0), move(age, 0, 3.2F, Ease.SMOOTH)).to(main ? FirstHand.AHEAD : FirstHand.GONE, move(age, 3.4F, DRAWN + .6F, Ease.DRIVE));
+            case ELECTRO_REFORM -> main ? FLOOR.to(FirstHand.LOW.by(.02 * Math.sin(age * 2.4) * (1 - move(age, 14, 19, Ease.SMOOTH)), .05, 0), move(age, 8, 14, Ease.SMOOTH)).to(FirstHand.LOW, move(age, 15, 20, Ease.SMOOTH))
+                    : FirstHand.WIDE.to(FirstHand.LOW, move(age, 7, 13, Ease.SMOOTH));
             case ELECTRO_WIRE -> SPREAD.by(.02, .07 * (main ? -teeter(age) : teeter(age)) - .06, 0).turned(8, -8);
             case ELECTRO_TRAIL -> main ? FirstHand.LOW.to(FirstHand.GONE, move(age, -.6F, 1.6F, Ease.SNAP)).to(FirstHand.LOW, move(age, 7, 12, Ease.SMOOTH)) : FirstHand.LOW.to(FirstHand.AHEAD.by(.12, -.08, .02), move(age, -.6F, 2, Ease.SNAP) * (1 - move(age, 7, 12, Ease.SMOOTH)));
             case ELECTRO_STEP, ELECTRO_FLASH -> {

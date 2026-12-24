@@ -1126,7 +1126,10 @@ public enum Piece {
     // The Dragon's shackles (endgame/SealShackles, drawn by SealArt): END_SHACKLE a chain between two of them (bound to one, seed the
     // other's id), standing until END_SHACKLE_ENDS: origin and target where each end was, bound to the same one, scale 1 pulled
     // apart, 2 shut on them.
-    END_SHACKLE(com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE + com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE_HOLDS + 2), END_SHACKLE_ENDS(30);
+    END_SHACKLE(com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE + com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE_HOLDS + 2), END_SHACKLE_ENDS(30),
+    // Electrokinesis, held Ride the Lightning (electro/LivingBolt), drawn by CircuitArt and bound to the rider: ELECTRO_BECOME they come
+    // apart, target a step along the look; ELECTRO_REFORM they are somebody again, target back along the way they came.
+    ELECTRO_BECOME(26), ELECTRO_REFORM(20);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

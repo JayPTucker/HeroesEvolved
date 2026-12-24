@@ -227,12 +227,13 @@ final class CircuitArt {
             Vec3 along = body.getViewVector(c.partial).add(0, .12, 0).normalize();
             glass(c, palm.subtract(along.scale(.6)), palm.add(along.scale(mine ? .8 : 1.1)), 1, body.getId());
         }
+        // There is no body for the rest of it to be on.
+        if (held.flag(ElectroMoves.RIDING)) { ridden(c, held, body, mine); return; }
         if (unseen) return;
         if (!mine) back(c, held, body, t);
         palms(c, held, body, t, mine);
         if (held.surging()) flash(c, held, body, t, mine);
         if (held.spent()) smoke(c, body, t);
-        if (held.flag(ElectroMoves.RIDING)) ridden(c, held, body);
         if (held.flag(ElectroMoves.WIRE)) slid(c, body, t);
         if (held.growth >= 2) grown(c, held, body, t, mine);
     }
@@ -356,18 +357,107 @@ final class CircuitArt {
         if (hash(s, 1) < .3F && frac(t / 5) < .4F) fork(c, right.lerp(left, hash(s, 2)), right.lerp(left, hash(s, 3)).add(0, -.4, 0), .015F, .6F, s, 0);
     }
 
-    /** In the line: the body is a bolt, and what follows it is where it has been. */
-    private static void ridden(Canvas c, Held held, Player body) {
-        Vec3 head = body.getPosition(c.partial).add(0, .9, 0), last = head;
-        int i = 0;
+    /** How many ticks of the way behind them are still lit, and how thick the bolt is where they are. */
+    private static final int TAIL = 9;
+    private static final float THICK = .4F;
+
+    /**
+     * Ride the Lightning held: there is nobody, only a bolt as thick as one. The channel stays where it was struck, as real
+     * ones do, so what runs up behind them is the way they came, going out from the far end; two thinner strands wind round it
+     * and it throws branches at whatever it passes. In their own eyes, what it is like inside one.
+     */
+    private static void ridden(Canvas c, Held held, Player body, boolean mine) {
+        if (mine) { inside(c, body); return; }
+        Vec3 up = new Vec3(0, body.getBbHeight() * .5, 0), head = body.getPosition(c.partial).add(up);
+        List<Vec3> way = new ArrayList<>();
+        way.add(head);
+        int n = 0;
         for (Vec3 was : held.trail) {
-            if (++i > 7) break;
-            Vec3 at = was.add(0, .9, 0);
-            if (at.distanceToSqr(last) > 900) break;
-            stroke(c, channel(last, at, body.getId() + (int) c.tick() * 3 + i, .8F), .11F * (1 - i / 9F), 1 - i / 8F);
-            last = at;
+            // The newest is where this tick ends: ahead of what is drawn.
+            if (n++ == 0) continue;
+            Vec3 at = was.add(up);
+            if (n > TAIL + 1 || at.distanceToSqr(way.getLast()) > 36) break;
+            way.add(at);
         }
-        knot(c, head, .34F, c.time() * .6F, .9F, body.getId());
+        long tick = c.level.getGameTime() % 100000;
+        float flicker = .86F + .14F * hash(body.getId(), (int) (tick / 2));
+        List<Vec3> path = new ArrayList<>();
+        path.add(head);
+        for (int i = 1; i < way.size(); i++) {
+            Vec3[] bit = channel(way.get(i - 1), way.get(i), body.getId() * 7 + (int) (tick - i), 2.1F);
+            for (int j = 1; j < bit.length; j++) path.add(bit[j]);
+        }
+        Vec3 aim = body.getViewVector(c.partial);
+        if (path.size() > 1) {
+            int m = path.size();
+            float[] wide = new float[m], lit = new float[m];
+            Vec3[] line = path.toArray(Vec3[]::new);
+            for (int i = 0; i < m; i++) { float u = i / (float) (m - 1); wide[i] = THICK * (float) Math.pow(1 - u, .7) + .015F; lit[i] = flicker * (1 - u * u); }
+            thick(c, line, wide, lit);
+            for (int k = 0; k < (minimal() ? 1 : 2); k++) {
+                Vec3[] strand = new Vec3[m];
+                float[] thin = new float[m];
+                for (int i = 0; i < m; i++) {
+                    Vec3 axis = line[Math.max(0, i - 1)].subtract(line[Math.min(m - 1, i + 1)]);
+                    axis = axis.lengthSqr() < 1e-6 ? aim : axis.normalize();
+                    Vec3 right = side(axis), over = axis.cross(right);
+                    float turn = i * .8F + k * PI - c.time() * .5F, u = i / (float) (m - 1), out = (.46F - .3F * u) * (.75F + .5F * hash((int) tick / 2 + k, i));
+                    strand[i] = line[i].add(right.scale(cos(turn) * out)).add(over.scale(sin(turn) * out));
+                    thin[i] = .07F * (1 - u) + .01F;
+                }
+                thick(c, strand, thin, lit);
+            }
+        }
+        // Branches: thrown off as it goes by, at the ground if that is near, and gone in five ticks.
+        for (int i = 1; i < Math.min(6, way.size()); i++) for (int k = 0; k < (minimal() ? 1 : 2); k++) {
+            int s = body.getId() + (int) (tick - i) * 31 + k * 7;
+            if (hash(s, 1) > .75F) continue;
+            Vec3 from = way.get(i), low = new Vec3(from.x, floor(c, from), from.z), out = new Vec3(hash(s, 2) - .5, hash(s, 3) - .35, hash(s, 4) - .5).normalize().scale(1 + 1.7 * hash(s, 5));
+            boolean down = k == 0 && from.y - low.y < 3.4 && low.y < from.y - .3;
+            Vec3 tip = down ? low.add(out.x * .7, 0, out.z * .7) : from.add(out);
+            float a = 1 - i / 6F;
+            fork(c, from, tip, .06F * a + .015F, a, s, 2);
+            if (down) scorch(c, tip, .5F, .8F * a, s);
+        }
+        // The head of it: feeling its way ahead, and what lights everything round it.
+        for (int i = 0; i < 4; i++) {
+            int s = body.getId() * 3 + (int) tick * 13 + i;
+            Vec3 tip = head.add(aim.scale(1.1 + 1.3 * hash(s, 1))).add((hash(s, 2) - .5) * 1.3, (hash(s, 3) - .5) * 1.3, (hash(s, 4) - .5) * 1.3);
+            fork(c, head, tip, .06F, .9F, s, 1);
+        }
+        knot(c, head, .42F, c.time() * .6F, 1, body.getId());
+        if (c.glow()) {
+            c.glow(head, 2.6F, BLUE, .4F * flicker);
+            double low = floor(c, body.getPosition(c.partial));
+            if (head.y - low < 4) c.glow(new Vec3(head.x, low + .06, head.z), 3.2F, BLUE, .4F * (float) (1 - (head.y - low) / 4), low);
+        }
+    }
+
+    /** A stroke whose width and light change along it. */
+    private static void thick(Canvas c, Vec3[] path, float[] width, float[] alpha) {
+        if (c.soft()) c.ribbon(path, by(width, 2.7F), INDIGO, by(alpha, .6F));
+        if (!c.glow()) return;
+        c.ribbon(path, by(width, 1.9F), BLUE, by(alpha, .5F));
+        c.ribbon(path, width, ION, by(alpha, .8F));
+        c.ribbon(path, by(width, .42F), CORE, alpha);
+    }
+    private static float[] by(float[] of, float k) { float[] out = new float[of.length]; for (int i = 0; i < out.length; i++) out[i] = of[i] * k; return out; }
+
+    /** From inside: strands of it running back past the eyes, all round and never across the middle. */
+    private static void inside(Canvas c, Player body) {
+        Vec3 aim = body.getViewVector(c.partial), right = Vec3.directionFromRotation(0, body.getViewYRot(c.partial) + 90), over = right.cross(aim).normalize();
+        long tick = c.level.getGameTime() % 100000;
+        int count = minimal() ? 4 : 9;
+        for (int i = 0; i < count; i++) {
+            float clock = tick / 3F + c.partial / 3F + i * .29F, in = frac(clock);
+            int s = body.getId() + (int) clock * 17 + i * 101;
+            float turn = (i + .7F * hash(s, 1)) * TWO_PI / count;
+            Vec3 round = right.scale(cos(turn) * 1.25).add(over.scale(sin(turn) * .85));
+            double far = 11 - 9 * in;
+            Vec3 a = c.camera().add(aim.scale(far)).add(round.scale(1.25 + .1 * far)), b = c.camera().add(aim.scale(Math.max(.5, far - 5))).add(round);
+            stroke(c, channel(a, b, s, .8F), .022F + .012F * hash(s, 2), .8F * sin(PI * Math.min(1, in * 1.15F)));
+        }
+        if (c.glow()) c.glow(c.camera().subtract(over.scale(1.6)).add(aim.scale(1.1)), 1.3F, BLUE, .22F);
     }
 
     /** On the wire: sparks thrown back off both soles. */
@@ -497,7 +587,80 @@ final class CircuitArt {
                     c.glow(b0, .4F, ION, .6F * in);
                 }
             }
+            case ELECTRO_BECOME -> { if (!c.solid() && t < 10 && body instanceof Player p) become(c, p, end.subtract(at), t, seed); }
+            case ELECTRO_REFORM -> { if (!c.solid()) reform(c, body instanceof Player p ? p : null, feet, end.subtract(at), t, seed); }
             default -> { }
+        }
+    }
+
+    /** Where a body is held together: the neck, both fists by way of the shoulders, both feet by way of the hips. */
+    private static Vec3[][] frame(Canvas c, Player p) {
+        Vec3 feet = p.getPosition(c.partial), right = BodyAnchors.shoulder(p, c.partial, true), left = BodyAnchors.shoulder(p, c.partial, false);
+        Vec3 across = right.subtract(left).normalize(), neck = right.lerp(left, .5), hips = feet.add(0, .75, 0).add(neck.subtract(feet).multiply(.3, 0, .3)), chest = neck.lerp(hips, .4);
+        return new Vec3[][]{
+                {chest, neck, neck.add(BodyAnchors.neck(p, c.partial)).add(0, .42, 0)},
+                {chest, right, ElectroGeometry.fist(p, c.partial, true)}, {chest, left, ElectroGeometry.fist(p, c.partial, false)},
+                {chest, hips.add(across.scale(.12)), feet.add(across.scale(.16)).add(0, .05, 0)}, {chest, hips.subtract(across.scale(.12)), feet.subtract(across.scale(.16)).add(0, .05, 0)}};
+    }
+
+    /** Coming apart: it runs in from the ends of them to the chest, thicker each tick, and what is there strains ahead. */
+    private static void become(Canvas c, Player p, Vec3 aim, float t, int seed) {
+        float k = smooth(0, 7, t), out = 1 - smooth(7, 10, t);
+        int s = seed + (int) c.tick();
+        if (first(p)) {
+            Vec3 palm = hand(c, p, .7);
+            for (int i = 0; i < 3; i++) fork(c, palm, palm.add(aim.scale(1.2 + 2 * k * hash(s, i))).add((hash(s, i + 5) - .5) * .7, (hash(s, i + 9) - .5) * .5, (hash(s, i + 14) - .5) * .7), .012F + .02F * k, .85F * out, s + i, 1);
+            if (c.glow()) c.glow(palm, .15F + .3F * k, ION, .6F * out);
+            return;
+        }
+        Vec3[][] frame = frame(c, p);
+        for (int i = 0; i < frame.length; i++) {
+            Vec3[] limb = frame[i];
+            float in = clamp(t / 4 - i * .12F, 0, 1);
+            if (in <= 0) continue;
+            for (int j = limb.length - 1; j > 0; j--) fork(c, limb[j], limb[j - 1], .02F + .085F * k, in * out, s + i * 11 + j, 1);
+        }
+        Vec3 chest = frame[0][0];
+        for (int i = 0; i < 3; i++) fork(c, chest, chest.add(aim.scale(.4 + 1.8 * k * (.5 + hash(s, i)))).add((hash(s, i + 5) - .5) * .8 * k, (hash(s, i + 9) - .5) * .8 * k, (hash(s, i + 14) - .5) * .8 * k), .03F + .05F * k, .9F * k * out, s + i * 5, 1);
+        if (c.glow()) { c.glow(chest, .3F + 1.1F * k, ION, .7F * k * out); c.glow(chest, .8F + 1.8F * k, BLUE, .4F * k * out); }
+    }
+
+    /** Somebody again: the last of the bolt runs in at the chest and out along every limb, and goes down into the ground. */
+    private static void reform(Canvas c, Player p, Vec3 feet, Vec3 back, float t, int seed) {
+        double low = floor(c, feet);
+        boolean landed = feet.y - low < 1.2;
+        Vec3 ground = new Vec3(feet.x, low, feet.z);
+        if (landed && t < 9) {
+            int arms = minimal() ? 4 : 8;
+            for (int i = 0; i < arms; i++) {
+                float turn = (i + .6F * hash(seed, i)) * TWO_PI / arms, out = 1.1F + 1.2F * hash(seed, i + 20);
+                fork(c, ground.add(0, .05, 0), ground.add(cos(turn) * out * smooth(0, 3, t), .05, sin(turn) * out * smooth(0, 3, t)), .035F, 1 - t / 9, seed + i * 7 + (int) (c.tick() / 2), 2);
+            }
+        }
+        if (landed) scorch(c, ground.add(0, .02, 0), 1.4F, .75F * fade(t, 20, 1, 12), seed);
+        if (p != null && first(p)) return;
+        Vec3[][] frame = p == null ? new Vec3[][]{{feet.add(0, 1.1, 0), feet.add(0, 1.4, 0), feet.add(0, 1.8, 0)}} : frame(c, p);
+        Vec3 chest = frame[0][0];
+        float gone = 1 - smooth(4, 13, t), run = smooth(0, 3.5F, t), tail = smooth(0, 5, t);
+        if (tail < 1) {
+            Vec3[] path = channel(chest, chest.add(back.scale(1 - tail)), seed, 1.4F);
+            float[] wide = new float[path.length], lit = new float[path.length];
+            for (int i = 0; i < path.length; i++) { float u = i / (path.length - 1F); wide[i] = THICK * (1 - .8F * u) * (1 - .5F * tail); lit[i] = 1 - .6F * u; }
+            thick(c, path, wide, lit);
+        }
+        int s = seed + (int) c.tick() * 3;
+        if (gone > .01F) for (int i = 0; i < frame.length; i++) {
+            Vec3[] limb = frame[i];
+            float reach = run * (limb.length - 1);
+            for (int j = 1; j < limb.length; j++) {
+                float k = clamp(reach - (j - 1), 0, 1);
+                if (k > .02F) fork(c, limb[j - 1], limb[j - 1].lerp(limb[j], k), .02F + .13F * gone * gone, gone, s + i * 11 + j, 1);
+            }
+        }
+        if (c.glow()) {
+            if (t < 4) c.glow(chest, 1.5F + .5F * t, CORE, .85F * (1 - t / 4));
+            c.glow(chest, 2.4F, BLUE, .5F * gone);
+            if (landed) c.glow(ground.add(0, .06, 0), 2.2F, BLUE, .45F * gone, low);
         }
     }
 

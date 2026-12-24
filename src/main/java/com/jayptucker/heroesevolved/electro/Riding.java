@@ -38,35 +38,49 @@ import static com.jayptucker.heroesevolved.electro.ElectroGeometry.*;
 
 /**
  * Ride the Lightning: the wielder becomes the bolt and runs their own line, foe to foe, to step out behind the last. With no
- * line to run it is a streak straight ahead. Held, they stay in it, going round, and nothing can touch them.
+ * line to run it is a streak straight ahead. Held, they stay the bolt and go where they look ({@link LivingBolt}).
  */
 final class Riding {
-    private static final int ROUND = 60;
     private static final double AHEAD = 12, METAL = 64;
 
     private Riding() {}
 
     static boolean press(ServerPlayer p, Press how) {
         return switch (how) {
-            case TAP -> {
-                if (RodToRod.atRod(p) || Circuit.foes(p).size() > 0) { ElectroMoves.pose(p, ArmPose.ELECTRO_RIDE, 14); Casts.start(new Gather(p)); yield true; }
-                yield ahead(p, AHEAD, false);
-            }
-            case AIR -> BlueJet.launch(p, 3);
-            case SPRINT -> ahead(p, 14, true);
+            case TAP, AIR, SPRINT -> { Casts.start(new Gather(p, how)); yield true; }
             case SNEAK -> metal(p) || line(p) || ahead(p, AHEAD, false);
             case DODGE -> { LivingEntity foe = ElectroMoves.attacker(p, 16); yield foe == null ? line(p) || ahead(p, AHEAD, false) : round(p, foe); }
         };
     }
 
-    /** A breath before it goes: a tap runs the line; held, they stay in it, or from a lightning rod go looking for another. */
+    /**
+     * A breath while they come apart, the same however it was pressed: let go, and it is that press's quick one; still held, they
+     * are the bolt for as long as they hold it, or at a lightning rod go looking for another.
+     */
     static final class Gather extends ElectroMoves.Busy {
-        Gather(ServerPlayer p) { super(p); }
+        private final Press how;
+        Gather(ServerPlayer p, Press how) {
+            super(p);
+            this.how = how;
+            ElectroMoves.pose(p, ArmPose.ELECTRO_BECOME, Press.HOLD + 3);
+            ElectroMoves.show(p, Piece.ELECTRO_BECOME, p.position(), p.position().add(p.getLookAngle()), 1, p);
+            ElectroMoves.sound(p, p.position(), ModSounds.ELECTRO_POWER_UP.get(), .45F, 1.7F);
+            stands(Piece.ELECTRO_BECOME, p.position(), Piece.ELECTRO_BECOME.ticks);
+        }
         @Override protected boolean tick() {
-            if (!Press.held(p, Move.RIDE.key)) { if (!line(p)) ahead(p, AHEAD, false); return false; }
+            if (!Press.held(p, Move.RIDE.key)) { quick(p, how); return false; }
+            // They hang on the spot while it takes them: nobody drops out of the air before they are gone.
+            if (how == Press.AIR && p.getDeltaMovement().y < 0) StyleMotion.push(p, p.getDeltaMovement().multiply(.9, .35, .9));
             if (age < Press.HOLD) return true;
-            if (RodToRod.atRod(p)) Casts.start(new RodToRod(p)); else Casts.start(new Going(p));
+            if (RodToRod.atRod(p) && how == Press.TAP) Casts.start(new RodToRod(p)); else Casts.start(new LivingBolt(p));
             return false;
+        }
+    }
+    private static void quick(ServerPlayer p, Press how) {
+        switch (how) {
+            case AIR -> { if (!BlueJet.launch(p, 3)) ElectroMoves.say(p, "electro.heroesevolved.no_room"); }
+            case SPRINT -> ahead(p, 14, true);
+            default -> { if (!line(p)) ahead(p, AHEAD, false); }
         }
     }
 
@@ -146,53 +160,6 @@ final class Riding {
         ElectroService.shock(p, foe, ElectroMoves.damage(p, BOLT));
         if (Circuit.link(p, foe, 1, false)) Circuit.link(p, foe, 1, true);
         return true;
-    }
-
-    /** In the line and going round it. Nothing can touch them; let go, they step out where they look. */
-    static final class Going extends ElectroMoves.Busy {
-        private int next, stuck, laps;
-        private Vec3 was;
-        Going(ServerPlayer p) {
-            super(p);
-            was = p.position();
-            ElectroMoves.flag(p, ElectroMoves.RIDING, true);
-            p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, ROUND + 5, 0, false, false, false));
-            ElectroMoves.sound(p, p.position(), SoundEvents.TRIDENT_RIPTIDE_2.value(), .7F, 1.6F);
-            ElectroMoves.pose(p, ArmPose.ELECTRO_RIDE, ROUND + 8);
-        }
-
-        @Override protected boolean tick() {
-            List<LivingEntity> foes = Circuit.foes(p);
-            if (foes.isEmpty() || !Press.held(p, Move.RIDE.key) || age > ROUND || !OverexertionService.drain(p, .5)) return false;
-            StyleMotion.evade(p, 3);
-            p.resetFallDistance();
-            if (next >= foes.size()) { next = 0; laps++; }
-            LivingEntity t = foes.get(next);
-            Vec3 goal = t.position().add(0, .3, 0), gap = goal.subtract(p.position());
-            stuck = p.position().distanceToSqr(was) < .04 ? stuck + 1 : 0;
-            was = p.position();
-            if (gap.lengthSqr() < 2.6 || stuck > 5) {
-                if (stuck > 5) { Vec3 out = behind(p, t, StyleHits.level(p)); if (out != null) StyleHits.blink(p, out); stuck = 0; }
-                ElectroService.shock(p, t, ElectroMoves.damage(p, BOLT * .35), true);
-                ElectroMoves.show(p, Piece.ELECTRO_PULSE, Casts.centre(t), Casts.centre(t), .8, null);
-                next++;
-                return true;
-            }
-            StyleMotion.push(p, gap.normalize().scale(Math.min(1.5, gap.length() * .7)));
-            if (age % 3 == 0) ElectroMoves.sound(p, p.position(), ModSounds.ELECTRO_ZAP.get(), .35F, 1.2F);
-            return true;
-        }
-
-        @Override protected void end() {
-            ElectroMoves.flag(p, ElectroMoves.RIDING, false);
-            p.removeEffect(MobEffects.INVISIBILITY);
-            StyleMotion.cushion(p, 60);
-            if (!p.isAlive()) return;
-            StyleMotion.push(p, p.getLookAngle().scale(1.1).add(0, .25, 0));
-            ElectroMoves.pose(p, ArmPose.ELECTRO_RELEASE, 10);
-            ElectroMoves.sound(p, p.position(), ModSounds.ELECTRO_BOLT.get(), .7F, 1.15F);
-            ElectroService.flashLight(level, p.position().add(0, 1, 0), 4);
-        }
     }
 
     // ---- Straight ahead, along the ground

@@ -15,8 +15,8 @@ import com.jayptucker.heroesevolved.motion.BodyPose;
  * The stroke lands as the arm gets there. <b>The close</b> ({@code SHORT}, {@code GROUND}, {@code SLAM}, {@code CLAP}):
  * straight down, palm flat, head still up and watching. <b>The hold</b> ({@code KEEP}, {@code DRINK}, {@code FEED},
  * {@code FLASH_ON}, {@code COIL}, {@code RELEASE}, {@code JUMP}): arms wide, leaning back against it like somebody with a big
- * dog on each hand, pulled now by one and now by the other. <b>The ride</b> ({@code RIDE}, {@code WIRE}, {@code TRAIL},
- * {@code STEP}, {@code FLASH}): thin and straight along the line, then feet first and side-on, still sliding.
+ * dog on each hand, pulled now by one and now by the other. <b>The ride</b> ({@code RIDE}, {@code BECOME}, {@code REFORM}, {@code WIRE},
+ * {@code TRAIL}, {@code STEP}, {@code FLASH}): thin and straight along the line, then feet first and side-on, still sliding.
  *
  * <p>The beats below are the ones the server and the drawing keep too. Arms: {@code client/ElectroPoses}.
  */
@@ -233,6 +233,20 @@ public final class ElectroMotion {
             .hold(THIN)
             .to(SLID, BodyPose.torso(-15, -46, -12).hips(0, -1.4).stand(2.2, -7, 1.6, 4).head(2, 0), Ease.SNAP);
 
+    /** Coming apart: down and in round the chest while it takes them, then up onto the toes and long, already going after it. */
+    private static final Beats BECOME = Beats
+            .from(EASY)
+            .to(3.2F, BodyPose.torso(30, -30, -9).hips(.7, -1.2).stand(1.6, -4.8, 3, 4.6).head(-16, .1), Ease.SMOOTH)
+            .to(DRAWN + .6F, BodyPose.torso(26, 18, 4).hips(0, 1.8).lift(1.3).stand(.4, -5.4, .6, 7.4).head(-22, .05).aim(1, 0), Ease.DRIVE);
+
+    /** Out of it feet first, down low and side-on with a hand to the ground, still sliding; then up, back on a hip, shaking the hand out. */
+    private static final Beats REFORM = Beats
+            .from(BodyPose.torso(10, -50, -14).hips(0, -1.8).stand(1.6, -7.6, 2.6, 5).head(-6, 0))
+            .to(2, BodyPose.torso(44, -40, -16).hips(.4, -.8).stand(1.8, -8, 3, 7.4).head(-30, .05), Ease.SNAP)
+            .hold(ElectroGeometry.REFORMED - 1)
+            .to(15, BodyPose.torso(-9, -8, -5).hips(1.4, -.6).stand(1.5, -4.2, 2.2, 3.6).head(0, .2), Ease.SMOOTH)
+            .to(20, OFF, Ease.SMOOTH);
+
     /** One foot before the other on a wire no wider than a finger, knees loose, everything above it going from side to side. */
     private static final Beats WIRE = Beats
             .from(BodyPose.torso(10, -20, 0).lift(1).head(4, .1))
@@ -329,6 +343,8 @@ public final class ElectroMotion {
 
             // Carving a little, once they are round.
             case ELECTRO_RIDE -> RIDE.at(age).sway(0, Beats.wave(age, 19, 5) * Beats.settled(age, SLID), Beats.wave(age, 19, 4) * Beats.settled(age, SLID), 0, 0);
+            case ELECTRO_BECOME -> BECOME.at(age).sway(Beats.wave(age, 1.3F, .4 + 1.6 * Beats.between(age, 0, DRAWN)), 0, 0, 0, 0);
+            case ELECTRO_REFORM -> REFORM.at(age);
             case ELECTRO_WIRE -> WIRE.at(age).sway(2 * Math.abs(teeter(age)), 5 * teeter(age), 11 * teeter(age), -1.2 * teeter(age), 0);
             case ELECTRO_TRAIL -> TRAIL.at(age);
             case ELECTRO_STEP -> STEP.at(age);

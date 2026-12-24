@@ -39,7 +39,7 @@ import org.joml.Vector3f;
  * over the limbs and round their corners, and jump from hand to hand.
  *
  * <ul>
- *   <li><b>How much:</b> only in Arc Flash ({@link ClientReserves}): it comes in as the arc is dragged open and pulses for as
+ *   <li><b>How much:</b> going into the bolt and out of it ({@code electro/LivingBolt}), and in Arc Flash ({@link ClientReserves}): it comes in as the arc is dragged open and pulses for as
  *   long as it lasts, wilder once it has turned on them. What they carry the rest of the time is the rungs on their back
  *   ({@code client/effects/setpiece/CircuitArt}).</li>
  *   <li><b>Where:</b> drawn from the parts of the model as posed this frame (vanilla, the body rig's bends and the
@@ -113,7 +113,11 @@ public final class ElectroChargeField {
     /** How far into Arc Flash this body is, 0 to 1. */
     private static float share(AbstractClientPlayer player, float partial) {
         ClientReserves.Held held = ClientReserves.get(player.getId(), "electrokinesis");
-        return held == null || !held.surging() ? 0 : Math.clamp(held.lit(partial), .05F, 1);
+        if (held == null) return 0;
+        // Coming apart into a bolt, and the current still on them for a moment after they are back.
+        float apart = com.jayptucker.heroesevolved.network.ClientArmPoseState.get(player.getId()) == com.jayptucker.heroesevolved.ability.ArmPose.ELECTRO_BECOME
+                ? Math.clamp(com.jayptucker.heroesevolved.network.ClientArmPoseState.ageTicks(player.getId()) / 6F, 0, 1) : held.eased(com.jayptucker.heroesevolved.electro.ElectroMoves.RIDING, partial);
+        return Math.max(apart, held.surging() ? Math.clamp(held.lit(partial), .05F, 1) : 0);
     }
 
     /** The field's brightness this frame (the vertex colour of an added-light pass), or 0 for none. */
