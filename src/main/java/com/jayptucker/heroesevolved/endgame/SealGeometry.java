@@ -95,6 +95,23 @@ public final class SealGeometry {
     /** Starfall: shards thrown from its rings to a ring round each fighter, landing {@code SHARD_FLIGHT} after the windup. */
     public static final float SHARD_RADIUS = 3.2F;
     public static final int SHARD_FLIGHT = 20;
+    /**
+     * Loose shards: while a move of its goes for one fighter, each of the others has a shard thrown at them from its chest
+     * (the user, December 23, 2026: it should "handle multiple targets at once"), landing {@code LOOSE_FLIGHT} after its mark
+     * goes down, no sooner than {@link #looseEvery} after the last thing that went for them, at {@code LOOSE_SHARE} of a
+     * Starfall shard's damage. There are many more of them, so one sent back is worth {@code LOOSE_RETURNED} of its health.
+     */
+    public static final int LOOSE_FLIGHT = 26;
+    public static final float LOOSE_SHARE = .7F, LOOSE_RETURNED = .01F;
+    public static int looseEvery(int phase) { return phase <= 1 ? 90 : phase == 2 ? 75 : 60; }
+    /** How far round its body a move reaches everyone by itself, so nobody in there has a shard as well (0: it is for one fighter). */
+    public static double reaches(Move move) {
+        return switch (move) { case TAIL -> TAIL_RADIUS; case BUFFET -> BUFFET_REACH; case ROAR -> ROAR_RADIUS; case GALE -> GALE_RADIUS; case SWEEP -> SWEEP_REACH; default -> 0; };
+    }
+    /** Whether shards go with {@code move}: not with what already comes down on everybody, nor as it leaves the ground. */
+    public static boolean scatters(Move move) {
+        return move != Move.STARFALL && move != Move.MAELSTROM && move != Move.UNMAKING && move != Move.BROOD && move != Move.TAKEOFF;
+    }
     /** Sky Harpoon: a thread from its head; whoever it catches is hauled down. */
     public static final float HARPOON_RADIUS = 1.4F;
     public static final double HARPOON_REACH = 48;

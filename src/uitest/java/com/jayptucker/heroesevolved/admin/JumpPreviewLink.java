@@ -43,6 +43,42 @@ public final class JumpPreviewLink {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         return server == null ? -1 : server.getLevel(net.minecraft.world.level.Level.END).getDragons().size();
     }
+    /** Every Sylar in the End, him and the copies he splits into, and whether any of them has a stolen charge in him: "1 Sylar, 0 copies". */
+    public static String sylars() {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        int him = 0, copies = 0, charged = 0;
+        for (var e : server.getLevel(net.minecraft.world.level.Level.END).getAllEntities()) if (e instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity s && !s.isRemoved()) {
+            if (s.copy()) copies++; else him++;
+            if (s.supercharged()) charged++;
+        }
+        return him + " Sylar, " + copies + (copies == 1 ? " copy" : " copies") + (charged > 0 ? ", with a stolen charge" : "");
+    }
+    /** He splits into copies, with a stolen charge in him, at {@code p}. */
+    public static void split(ServerPlayer p) {
+        var moves = AdminEvents.describe(p.getServer(), p).stream().filter(e -> e.id().equals("inheritance")).findFirst().orElseThrow().starts();
+        for (String move : java.util.List.of("Supercharge him", "Split into copies")) com.jayptucker.heroesevolved.endgame.EndBattle.operatorMove(p, moves.indexOf(move));
+    }
+    /** Everyone online wears a chestplate that holds a charge (this preview's: {@link Suits}). */
+    public static void suits(ServerPlayer p) {
+        for (ServerPlayer q : p.getServer().getPlayerList().getPlayers()) q.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+    }
+    /** What a suit in a mod like Mekanism would answer with, for the iron chestplate. */
+    @net.neoforged.fml.common.EventBusSubscriber(modid = "heroesevolved", bus = net.neoforged.fml.common.EventBusSubscriber.Bus.MOD)
+    public static final class Suits {
+        private static final java.util.Map<net.minecraft.world.item.ItemStack, Integer> CELLS = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+        @net.neoforged.bus.api.SubscribeEvent public static void on(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
+            if (!Boolean.getBoolean("heroes.preview.admin")) return;
+            event.registerItem(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM, (stack, none) -> new net.neoforged.neoforge.energy.EnergyStorage(100_000, 100_000, 100_000, CELLS.getOrDefault(stack, 0)) {
+                @Override public int extractEnergy(int most, boolean pretend) { int took = super.extractEnergy(most, pretend); if (!pretend) CELLS.put(stack, energy); return took; }
+                @Override public int receiveEnergy(int most, boolean pretend) { int took = super.receiveEnergy(most, pretend); if (!pretend) CELLS.put(stack, energy); return took; }
+            }, net.minecraft.world.item.Items.IRON_CHESTPLATE);
+        }
+        /** What each of them has left of it. */
+        static String left(ServerPlayer p) {
+            return p.getServer().getPlayerList().getPlayers().stream().map(q -> q.getGameProfile().getName() + " " + CELLS.getOrDefault(q.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST), 0) / 1000 + "%").toList().toString();
+        }
+    }
+    public static String left(ServerPlayer p) { return Suits.left(p); }
     /** {@code p} has Space-Time, awake, and the sword (or its shards) whoever had it carried. */
     public static void mine(ServerPlayer p) {
         com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.giveShared(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID, true);

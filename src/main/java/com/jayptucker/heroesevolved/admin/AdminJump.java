@@ -171,6 +171,8 @@ public final class AdminJump {
         }
         return null;
     }
+    /** Sylar takes the charge out of their armor: only for somebody who wears any. */
+    private static boolean charge(Line line, Stop stop) { return line.id().equals("reveal") && stop.id().equals("charge"); }
     static boolean old(Line line) { return AdminLayout.lines(Side.OLD).contains(line); }
 
     /** What happens to whoever goes, for the menu to read out before it is done. The story's own changes are {@link AdminStory}'s. */
@@ -202,7 +204,8 @@ public final class AdminJump {
                     out.add("Nobody here has " + Reborn.names(lacks.stream().map(Choices::label).toList()) + ", which this part takes. If that is still so, \"Let anyone past without the team\" is switched on, and stays on.");
             }
         }
-        out.add("They are healed, fed and rested, in Survival, with every life back. Whoever is dead comes back first. Their things stay with them.");
+        if (charge(line, stop) && !EndBattle.wearsPower(lead)) out.add("Somebody going has to wear armor that runs on power, and " + name + " wears none.");
+        out.add("They are healed, fed and rested, in Survival, with every life back and their powered armor charged. Whoever is dead comes back first. Their things stay with them.");
         return out;
     }
 
@@ -210,6 +213,7 @@ public final class AdminJump {
     static String begin(MinecraftServer server, @Nullable ServerPlayer admin, List<ServerPlayer> who, Line line, Stop stop) {
         String no = refuses(server, who.isEmpty() ? null : who.getFirst(), line);
         if (no != null) return no;
+        if (charge(line, stop) && who.stream().noneMatch(EndBattle::wearsPower)) return "Nobody going wears armor that runs on power, so he has nothing to take: put some on first.";
         Jump j = new Jump(server, admin == null ? null : admin.getUUID(), line, stop, who);
         plan(j);
         jump = j;
@@ -398,6 +402,7 @@ public final class AdminJump {
         p.removeAllEffects();
         BossLives.restore(p);
         AdminService.refill(p);
+        EndBattle.recharge(p);
     }
 
     // ------------------------------------------------------------------
@@ -635,6 +640,7 @@ public final class AdminJump {
             return;
         }
         to.add(comes("He is there", 60, () -> endStage() >= EndBattle.CHANGE, "nobody has met him on the island yet."));
+        if (stop.equals("charge")) { to.add(until(j.stop.title(), 60, EndBattle::drainsArmor, () -> EndBattle.operatorStart(j.lead(), EndBattle.FREE_ENERGY))); return; }
         to.add(until("Sylar's fight", 60, EndBattle::sylarFights, () -> EndBattle.operatorStart(j.lead(), 7)));
         if (phase > 1) to.add(until(j.stop.title(), 60, () -> endPhase() >= phase, on));
         if (!stop.equals("cut") && !stop.equals("rises")) return;

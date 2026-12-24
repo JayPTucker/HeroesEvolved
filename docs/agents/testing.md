@@ -73,6 +73,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Power traces, travellers, growing villages, projects, tiers, homes, markets, building crews | `trace travel VillageGrowthGameTests VillageProjectGameTests VillageUpgradeGameTests VillageLifeGameTests VillageWorkGameTests` |
 | World events in multiplayer and singleplayer | `WorldEventBalanceGameTests` |
 | Villagers with the real Minecraft Comes Alive ([mca.md](mca.md)); without `-Pmca`, the same tests on vanilla spawning | `compat TravellerBodiesGameTests -- -Pmca` |
+| Four players against the Dragon and Sylar: everyone gone after, his copies, powered armor drained, the charge he takes at the reveal. One of them tries every piece of real powered armor whose mod is loaded (Mekanism, AdvancedAE, Iron Jetpacks): put their jars and the libraries they need in one folder; without them it logs what it didn't test | `EndPartyGameTests -- -Pterralith=<folder of jars>` |
 | The Company: agents, attention, investigators, convoys, raids, drones | `company` |
 | What villages remember, scars, rebuilding | `ConsequenceGameTests` |
 | Overloads (the storms) | `village/overload` |
@@ -463,6 +464,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     pull request. Name every spot a test uses past its arena, where people stand included, with `harness/LoadedGround.hold`.
     The runner lets go of forced chunks after each batch; a test's own listener that does it runs after the next batch
     has started, and takes that one's ground (the run hangs).
+    It lets go in the test's own level only. In the End, don't force ground under a running fight: the fight holds the
+    island and drops the same tickets as it ends, and a chunk left on the forced list with no ticket can never be held
+    again, so a later test waits for it until it times out. Wait for the fight's own hold (`EndPartyGameTests.ground`).
   - *Measuring a foe long after the move.* Its own mind walks it off: a pulled Pillager landed 3.7 blocks out at tick 19 and
     had strolled past 5.8 by tick 40. Note where it is on the tick it lands (`AuroraGameTests.pullTearsAnArmouredFoeLooseOnItsBeat`).
   - *A move that waits for far ground itself.* A breach finishes opening only once its far mouth's chunk is ticking, some 60

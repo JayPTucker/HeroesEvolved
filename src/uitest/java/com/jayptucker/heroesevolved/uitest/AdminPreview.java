@@ -336,6 +336,16 @@ public final class AdminPreview {
                 pause(10);
                 continue;
             }
+            if (at.equals("suits")) { server(com.jayptucker.heroesevolved.admin.JumpPreviewLink::suits); continue; }
+            // He splits into copies in the middle of his fight, so the next place is gone to with them out and a stolen charge in him.
+            if (at.equals("clones")) {
+                server(com.jayptucker.heroesevolved.admin.JumpPreviewLink::split);
+                pause(70);
+                photo(name);
+                server(p -> { String now = com.jayptucker.heroesevolved.admin.JumpPreviewLink.sylars();
+                    PreviewQuiet.report("ADMIN_JUMP " + (now.contains(" 0 cop") || !now.contains("charge") ? "FAIL" : "PASS") + ": before the next jump, " + now); });
+                continue;
+            }
             // The same at the end of Chapter One: its last film, right through to the title and past it.
             if (at.equals("ends")) {
                 then(() -> {
@@ -361,6 +371,10 @@ public final class AdminPreview {
             until(at, () -> pressed >= n && !com.jayptucker.heroesevolved.admin.JumpPreviewLink.busy() && !com.jayptucker.heroesevolved.admin.JumpPreviewLink.last().isEmpty());
             server(p -> PreviewQuiet.report("ADMIN_JUMP " + (com.jayptucker.heroesevolved.admin.JumpPreviewLink.arrived(at) ? "PASS" : "FAIL") + ": " + at + " | "
                     + com.jayptucker.heroesevolved.admin.JumpPreviewLink.last() + " | " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.around(p)));
+            // (He splits, and he takes a charge: neither goes along to the next place, nor waits in the End for whoever comes back.)
+            server(p -> { String now = com.jayptucker.heroesevolved.admin.JumpPreviewLink.sylars();
+                boolean his = at.startsWith("reveal");
+                PreviewQuiet.report("ADMIN_JUMP " + (now.endsWith(" 0 copies") && (his || now.startsWith("0 ")) ? "PASS" : "FAIL") + ": in the End at " + at + ": " + now + " | armor " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.left(p)); });
             pause(30);
             // (Which film is on this screen, and how far in: one place's film once went on over the next place's.)
             if (at.equals("run") || at.startsWith("run:")) then(() -> {
@@ -382,6 +396,8 @@ public final class AdminPreview {
             if (cut) { pause(66); photo(name + "-burst"); }
             pause(cut ? 64 : 130);
             photo(name + "-b");
+            if (at.equals("reveal:charge")) server(p -> { String now = com.jayptucker.heroesevolved.admin.JumpPreviewLink.sylars(), left = com.jayptucker.heroesevolved.admin.JumpPreviewLink.left(p);
+                PreviewQuiet.report("ADMIN_JUMP " + (now.contains("charge") && left.contains(" 0%") ? "PASS" : "FAIL") + ": he has taken it: " + now + " | armor " + left); });
             // (A Dragon where it is to be fought, and none anywhere after it: one flew over Sylar's last cut once.)
             boolean seal = List.of("seal", "seal:two", "seal:three").contains(at);
             if (seal || at.startsWith("reveal:") || at.equals("hole")) server(p -> PreviewQuiet.report("ADMIN_JUMP "

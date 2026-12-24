@@ -68,6 +68,21 @@ public final class AdminJumpGameTests {
         h.succeed();
     }
 
+    /** He can only take a charge from somebody who wears one: refused before anything is changed, and said in the box first. */
+    @GameTest(template = "rewind_empty", batch = "admin.jump.charge")
+    public static void nothingToTakeIsSaidFirst(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        ServerPlayer p = OfflineAdminGameTests.online(h, new GameProfile(UUID.randomUUID(), "JumpBare"));
+        try {
+            Line line = AdminLayout.line("reveal");
+            h.assertTrue(AdminJump.says(server, p, line, line.stop("charge")).stream().anyMatch(s -> s.contains("wears none")), "The box says somebody has to wear powered armor");
+            h.assertTrue(AdminJump.says(server, p, line, line.stop("fight")).stream().noneMatch(s -> s.contains("wears none")), "and only there");
+            String said = AdminJump.begin(server, null, List.of(p), line, line.stop("charge"));
+            h.assertTrue(said.startsWith("Nobody going wears") && !AdminJump.busy(), "Nobody is taken anywhere: " + said);
+        } finally { AdminJump.stop(); OfflineAdminGameTests.cleanUp(server, new GameProfile(UUID.randomUUID(), "none"), p); }
+        h.succeed();
+    }
+
     /** The last cut breaks Hiro's sword, so whoever is taken back to before it has one to break: theirs, or this world's own, once. */
     @GameTest(template = "rewind_empty", batch = "admin.jump.sword")
     public static void thereIsASwordToBreak(GameTestHelper h) {

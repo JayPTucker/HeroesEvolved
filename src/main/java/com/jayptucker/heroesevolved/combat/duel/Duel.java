@@ -129,6 +129,12 @@ public abstract class Duel {
     protected abstract void drawCut(Cut cut);
     /** He leaves the ground in a leap. */
     protected void drawLeap() {}
+    /** Whom {@code cut} is for, asked as its windup starts ({@code first}: of its string): whoever the string is for while they stand, else the nearest. */
+    protected @Nullable ServerPlayer aim(Cut cut, boolean first) {
+        return focus != null && focus.isAlive() && !spared(focus) && focus.level() == level ? focus : nearest();
+    }
+    /** How far he turns for a blow after the first ({@code other}: it is for somebody else than the last one was). */
+    protected double turns(boolean other) { return TURN; }
     /** A blow of {@code damage} on {@code foe}, by this fight's numbers. */
     public abstract void harm(LivingEntity foe, float damage, boolean heavy);
     /** Throws {@code foe}. */
@@ -159,11 +165,11 @@ public abstract class Duel {
     /** Its windup starts: he picks where it lands now, and nothing moves it after. */
     public void begin(Cut cut, boolean first) {
         this.cut = cut;
-        ServerPlayer t = focus != null && focus.isAlive() && !spared(focus) && focus.level() == level ? focus : nearest();
+        ServerPlayer was = focus, t = aim(cut, first);
         Vec3 feet = body.position();
         if (t != null) {
             focus = t;
-            facing = first ? flat(t.position().subtract(feet)) : toward(facing, flat(t.position().subtract(feet)), TURN);
+            facing = first ? flat(t.position().subtract(feet)) : toward(facing, flat(t.position().subtract(feet)), turns(t != was));
         }
         double off = t == null ? 3 : Math.hypot(t.getX() - feet.x, t.getZ() - feet.z);
         cutFrom = feet;

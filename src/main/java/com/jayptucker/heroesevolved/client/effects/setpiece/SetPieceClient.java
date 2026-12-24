@@ -109,7 +109,7 @@ public final class SetPieceClient {
 
     /** What of Sylar's ends when his blow is broken off: his marks, and what he holds while he winds up. */
     private static final java.util.Set<Piece> BROKEN_OFF = java.util.EnumSet.of(Piece.INHERIT_MARK, Piece.INHERIT_HAUL, Piece.INHERIT_BREATH, Piece.INHERIT_ENDINGS,
-            Piece.INHERIT_CATCH, Piece.INHERIT_SEND, Piece.INHERIT_ROCK, Piece.INHERIT_SIPHON);
+            Piece.INHERIT_CATCH, Piece.INHERIT_SEND, Piece.INHERIT_ROCK, Piece.INHERIT_SIPHON, Piece.INHERIT_COPY);
 
     /**
      * The pace bent time lets {@code a} run at this tick: 0 stopped, 1/n slowed, 1 its own. A piece on a mob follows the

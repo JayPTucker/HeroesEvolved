@@ -126,6 +126,26 @@ public final class InheritanceGeometry {
         return out;
     }
 
+    // ------------------------------------------------------------------
+    // Several of them at once
+    // ------------------------------------------------------------------
+
+    /**
+     * With more than one of them in reach he doesn't stay on the one he began with: the next blow of a string that winds up at
+     * least this long goes for somebody it hasn't gone for yet, and for that one he turns as far as it takes. Whoever he is
+     * already on still gets round him ({@link Duel#TURN}).
+     */
+    public static final int TURNS_TO = 11;
+    /** Whoever he has left alone draws him: this much nearer (blocks) for each second of it, up to a most. */
+    public static final double NEGLECTED = 1.6, NEGLECTED_MOST = 26;
+    /** His other hand: while he fights one of them, how long between the rocks it throws at the rest, for each of the rest and at the least. */
+    public static int otherHand(int phase, int others) { return Math.max(24, (phase == 1 ? 120 : phase == 2 ? 102 : 84) / Math.max(1, others)); }
+    /** How far it reaches, and how long it leaves anyone he has just gone for. */
+    public static final double OTHER_HAND_REACH = 44;
+    public static final int OTHER_HAND_SPARES = 40;
+    /** What one of those does to him turned round, of what one of Torn Ground's does (there are many more of them). */
+    public static final float OTHER_HAND_RETURNED = 0.5F;
+
     /** How long a string runs, its last blow's landing. */
     public static int length(List<Cut> cuts) { return cuts.getLast().lands(); }
 
@@ -166,7 +186,9 @@ public final class InheritanceGeometry {
 
     /** The Stoop: how high he goes, how long he takes to get there, how often he dives, and one dive's windup, passing and shape. */
     public static final double ALOFT = 11, DIVE_BEFORE = 13, DIVE_AFTER = 10, DIVE_HALF = 1.9;
-    public static final int RISES = 16, DIVES = 3, DIVE_EVERY = 46, DIVE = 24, DIVE_PASS = 9;
+    public static final int RISES = 16, DIVES = 3, DIVES_MOST = 5, DIVE_EVERY = 46, DIVE = 24, DIVE_PASS = 9;
+    /** One dive for each of them, three at the least. */
+    public static int dives(int fighters) { return Math.clamp(fighters, DIVES, DIVES_MOST); }
     public static final float DIVE_DAMAGE = 13;
     /** How much of his health, by a lock's counting, drags him down; and how long he falls. */
     public static final float DRAG_SHARE = 0.042F;
@@ -203,7 +225,7 @@ public final class InheritanceGeometry {
     // ------------------------------------------------------------------
 
     /** How long he takes to tear them loose, how far apart they land, and how far they crush. */
-    public static final int TEARS = 40, STONES_APART = 15;
+    public static final int TEARS = 40, STONES_APART = 15, STONES_MOST = 6;
     public static final double STONE = 3.5;
     public static final float STONE_DAMAGE = 14;
     /** What an answered stone does to him when it comes back: of his health, and of his guard; and how long it takes to get there. */
@@ -254,6 +276,8 @@ public final class InheritanceGeometry {
     public static final double ROCK = 1.9;
     public static final float ROCK_DAMAGE = 8, ROCK_RETURNED = 0.012F, ROCK_WEARS = 0.13F;
     public static int rocks(int phase) { return 2 + phase; }
+    /** One for each of them, up to five. */
+    public static int rocks(int phase, int fighters) { return Math.max(rocks(phase), Math.min(5, fighters)); }
     /** When rock {@code i} of {@code n} leaves his hand: evenly, and the last one late. */
     public static int hurled(int i, int n) { return HURL + i * HURL_APART + (i == n - 1 ? HURL_LATE : 0); }
     /** Where rock {@code i} hangs before he throws it: in an arc over his shoulders. */
@@ -269,9 +293,17 @@ public final class InheritanceGeometry {
     }
 
     /** The Siphon: how long he takes, how far he reaches for it, how near the mark you must be, what it does, and how long he keeps the charge. */
-    public static final int SIPHON = 30, SIPHON_KEEPS = 170, SIPHON_RUNS = 16;
+    public static final int SIPHON = 30, SIPHON_KEEPS = 170, SIPHON_RUNS = 16, SIPHON_EVERY = 400, SIPHONS_AT_ONCE = 8;
     public static final double SIPHON_REACH = 30, SIPHON_MARK = 2.3;
     public static final float SIPHON_DAMAGE = 5, SIPHON_CHARGED = 1.15F;
+
+    /**
+     * What he took out of their suits before the fight (endgame/FreeEnergy) is in him until his guard is broken: his blows are
+     * worth more, by how many suits it came out of, and he waits a third less between them. Breaking his guard knocks it out
+     * of him, and leaves him down {@link #GROUNDED} ticks longer than it would have.
+     */
+    public static final int GROUNDED = 40;
+    public static float supercharged(int suits) { return suits <= 0 ? 1 : Math.min(1.3F, 1.1F + 0.05F * suits); }
 
     // ------------------------------------------------------------------
     // The Dragon behind him (the last phase)
@@ -288,6 +320,8 @@ public final class InheritanceGeometry {
     }
     /** How long its blow is held after it lands, how long it takes to come out of him, and its size. */
     public static final int GHOST_HOLDS = 14, GHOST_COMES = 60;
+    /** How far off somebody else may be for it to go for them. */
+    public static final double GHOST_REACH = 40;
     public static final float GHOST_SIZE = 1.35F;
     public static final double CLAW = 5.6, TAIL_IN = 4.5, TAIL_OUT = 17, JAWS_LONG = 25, JAWS_HALF = 3.1;
     public static final double TAIL_HALF = Math.toRadians(100);
@@ -325,6 +359,35 @@ public final class InheritanceGeometry {
     public static final double UNDO_CATCH = 4.2;
     /** What that leaves worn if nobody does. */
     public static final float UNDO_LEAVES = 0.45F;
+
+    // ------------------------------------------------------------------
+    // More of him (the user, December 23, 2026: he "should be able to clone himself and have multiple clones")
+    // ------------------------------------------------------------------
+
+    /** He splits: how long that takes to see coming (each place one will step out to is marked), and how long a copy takes to come out of him. */
+    public static final int SPLIT = 34, STEPS_OUT = 12;
+    /** Not before this many ticks of the fight, and this long after the last of them is gone. */
+    public static final int COPIES_FROM = 260, COPIES_AGAIN = 560;
+    /** How long they stay if nobody breaks them, and how long going back into him takes. */
+    public static final int COPIES_STAY = 380, FOLDS = 14;
+    /** One for each of the others, never more than this in a phase; and one even for somebody who came alone. */
+    public static int copies(int phase, int fighters) { return Math.clamp(fighters - 1, 1, phase == 1 ? 2 : phase == 2 ? 3 : 4); }
+    /** How far from him they come out, spread round him with the first toward whoever it is for. */
+    public static final double COPY_OUT = 3.4;
+    public static Vec3 stepsOut(Vec3 me, Vec3 toward) { return me.add(new Vec3(toward.x - me.x, 0, toward.z - me.z).normalize().scale(COPY_OUT)); }
+    /** What a copy's blows are worth beside his; what it takes to break one, as a share of all his health; the most one blow takes of that. */
+    public static final float COPY_DAMAGE = 0.5F, COPY_SHARE = 0.022F, COPY_CAP = 0.4F;
+    /** What each one broken costs him (of his health, and of his guard), what each that comes home mends of his guard, and how long he reels if nobody let one home. */
+    public static final float COPY_COSTS = 0.008F, COPY_WEARS = 0.12F, COPY_MENDS = 0.15F;
+    public static final int COPIES_REEL = 46;
+    /** Its breath between strings, how near it comes, and past what it comes running. */
+    public static int copyRests(RandomSource random) { return 26 + random.nextInt(16); }
+    public static final double COPY_KEEPS = 4.4, COPY_RUNS = 9;
+    /** Its strings: shorter than his, and always from the claws. {@code far}: whoever it is for keeps off, so it leaps. */
+    public static List<Cut> copyString(int turn, boolean far) {
+        if (far) return List.of(pounce(0, 30));
+        return turn % 2 == 0 ? List.of(right(0, 16), left(20, 14)) : List.of(quickLeft(0, 15), quickRight(17, 12), right(31, 20));
+    }
 
     // ------------------------------------------------------------------
     // The changes of phase
