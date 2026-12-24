@@ -262,7 +262,7 @@ public final class SealMovesGameTests {
             h.assertTrue(EndBattle.operatorDragon(p, 0).contains("isn't fighting"), "With no Dragon the row says so");
             var e = fight(h, p);
             var entry = com.jayptucker.heroesevolved.admin.AdminEvents.describe(p.getServer(), p).stream().filter(x -> x.id().equals("dragon_moves")).findFirst().orElseThrow();
-            h.assertTrue(entry.starts().size() == SealFight.OPERATOR.size(), "One button for each move (" + entry.starts().size() + " of " + SealFight.OPERATOR.size() + ")");
+            h.assertTrue(entry.starts().size() == SealFight.OPERATOR.size() + 1, "One button for each move, and one for its shackles (" + entry.starts().size() + " of " + (SealFight.OPERATOR.size() + 1) + ")");
             level(e, 13.5, 13.5, 32);
             int phase = 1;
             for (int i = 0; i < SealFight.OPERATOR.size(); i++) {

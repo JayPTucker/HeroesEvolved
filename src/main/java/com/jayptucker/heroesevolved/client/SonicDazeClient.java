@@ -115,7 +115,7 @@ public final class SonicDazeClient {
         if (s == null) return;
         float level = level(body, partial), jolt = jolt(body, partial);
         if (level <= 0 && jolt <= 0) return;
-        float t = body.level().getGameTime() + partial + body.getId() * 7.3F;
+        float t = body.level().getGameTime() % 24000 + partial + body.getId() * 7.3F;
         if (jolt > 0) {
             float h = body.getBbHeight();
             pose.translate(Mth.sin(t * 9.7F) * .06F * jolt, Mth.sin(t * 13.1F) * .025F * jolt * h, Mth.cos(t * 8.3F) * .05F * jolt);
@@ -173,7 +173,7 @@ public final class SonicDazeClient {
         float partial = (float) event.getPartialTick();
         float level = own(partial), jolt = jolt(mc.player, partial);
         if (level <= 0 && jolt <= 0) return;
-        float t = mc.player.level().getGameTime() + partial, comfort = VisualComfort.shakeScale();
+        float t = mc.player.level().getGameTime() % 24000 + partial, comfort = VisualComfort.shakeScale();
         float k = Mth.clamp(level * 1.3F, 0, 1);
         event.setRoll(event.getRoll() + (Mth.sin(t * .11F) * 4.5F * k + Mth.sin(t * 2.9F) * 1.6F * jolt) * comfort);
     }
@@ -189,7 +189,7 @@ public final class SonicDazeClient {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         float level = own(partial), jolt = jolt(mc.player, partial);
         if (level <= 0 && jolt <= 0) return;
-        float t = mc.player.level().getGameTime() + partial;
+        float t = mc.player.level().getGameTime() % 24000 + partial;
         // Near its worst, the view softens a little (never more than a light blur: dazed, not blind).
         int blur = Math.round(2 * Mth.clamp((level - .55F) / .45F, 0, 1));
         if (blur > 0) {

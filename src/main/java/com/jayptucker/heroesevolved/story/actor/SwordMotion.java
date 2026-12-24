@@ -60,7 +60,11 @@ public final class SwordMotion {
         /** A palm up at what you shot; sending it back; a claw up for the charge in your suit, and a laugh. */
         CATCH, SEND, SIPHON, LAUGH,
         /** The end of his reveal (endgame/FreeEnergy): a hand out, and what they brought pouring into it; and all of it bursting out of him. */
-        DRINK, SURGE
+        DRINK, SURGE,
+        /** Splitting himself (endgame/InheritanceCopies): another shape in every place he flickers through; and all of him mocking you, a heel brought down as it lands. */
+        FLICKER, MOCK,
+        /** One finger put out at all of you, and drawn across as its lines land (endgame/InheritanceCrowd). */
+        FINGER
     }
 
     private static final Swing[] ALL = Swing.values();
@@ -241,6 +245,19 @@ public final class SwordMotion {
             f[BODY] += strain * .35F;
             f[HEAD] -= strain * .3F;
         }
+        if (swing == Swing.MOCK) {
+            // The claw wags, and he sways on the one foot; then the heel is ground round on whatever is under it; then he laughs.
+            float wire = Beats.between(age, windup * .5F, windup * .6F) * (1 - Beats.between(age, windup - 2, windup)), grind = Beats.between(age, windup, windup + 2) * (1 - Beats.between(age, windup + 8, windup + 11));
+            f[RIGHT_ARM + 2] += (float) Beats.wave(age, 7, .3) * wire;
+            f[BODY + 2] += (float) Beats.wave(age, 17, .07) * wire;
+            f[LEFT_ARM + 2] += (float) Beats.wave(age, 17, .16) * wire;
+            f[BODY + 1] += (float) Beats.wave(age, 5, .3) * grind;
+            if (age > windup + 11) {
+                float shake = (float) (Math.sin(age * 1.5) * .1 * (1 - Beats.between(age, windup + 14, windup + 26)));
+                f[BODY] += shake;
+                f[HEAD] -= shake * 1.4F;
+            }
+        }
         if (swing == Swing.LAUGH && age > 4) {
             // Three goes at it, each shorter: his shoulders, then his head after them.
             float shake = (float) (Math.sin(age * 1.5) * .11 * (1 - Beats.between(age, 14, 40)));
@@ -263,6 +280,8 @@ public final class SwordMotion {
             case GUARD, RECOVER, KNEEL, PROWL, SPENT, HOVER -> 5;
             case LAUGH -> 4;
             case DRINK -> 7;
+            case FLICKER -> .5F;
+            case MOCK -> 4;
             default -> 2.5F;
         };
     }
@@ -287,7 +306,7 @@ public final class SwordMotion {
     /** How close a blow is: 0 as it winds up to 1 as it lands, and out again soon after. Between blows, 0. */
     public static float near(Swing swing, int windup, float age) {
         return switch (swing) {
-            case NONE, GUARD, PROWL, RECOVER, SPENT, KNEEL, REEL, FLINCH, TUMBLE, HOVER, HOLD, COCOON, BACKSTEP, VANISH, CATCH, LAUGH, DRINK, SURGE -> 0;
+            case NONE, GUARD, PROWL, RECOVER, SPENT, KNEEL, REEL, FLINCH, TUMBLE, HOVER, HOLD, COCOON, BACKSTEP, VANISH, CATCH, LAUGH, DRINK, SURGE, FLICKER, MOCK -> 0;
             case BREATHES -> 1;
             default -> age < windup ? (float) Math.pow(Beats.between(age, windup * .15F, windup), 1.6) : 1 - Beats.between(age, windup + 2, windup + 9);
         };

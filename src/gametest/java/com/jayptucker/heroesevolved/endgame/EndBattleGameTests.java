@@ -108,7 +108,7 @@ public final class EndBattleGameTests {
     @GameTest(template="rewind_empty",batch="endgame_02",timeoutTicks=400)
     public static void lateJoinPreservesHealthFractionAboveVanillaAttributeCeiling(GameTestHelper h){clean(h);try{
         var e=fight(h,player(h,16));e.seal.shattered=true;e.dragon.setHealth(450);float share=e.dragon.getHealth()/e.dragon.getMaxHealth();ServerPlayer q=player(h,17);e.join(q);
-        float weight=1+com.jayptucker.heroesevolved.combat.BossScaling.strength(true,17,16),wanted=SealGeometry.BASE_HEALTH*com.jayptucker.heroesevolved.combat.BossScaling.healthScale(weight);
+        float weight=1+com.jayptucker.heroesevolved.combat.BossScaling.strength(true,17,16),wanted=SealGeometry.BASE_HEALTH*Crowd.health(weight);
         h.assertTrue(e.dragon.getMaxHealth()==1000&&Math.abs(e.dragon.getHealth()/e.dragon.getMaxHealth()-share)<.001,"Party health past the attribute ceiling keeps its fraction");
         h.assertTrue(Math.abs(e.damage.effective()-wanted)<.01,"Virtual health follows the party's strength ("+e.damage.effective()+" vs "+wanted+")");
         e.grounded=200;q.setPos(e.dragon.position().add(0,0,10));float hp=e.dragon.getHealth();
@@ -247,15 +247,17 @@ public final class EndBattleGameTests {
         int[] reveal=EndGeometry.REVEAL_AT;
         h.assertTrue(reveal[0]>EndGeometry.SYLAR_AT,"He speaks once he stands in the shell");
         for(int i=0;i<reveal.length;i++){
-            int next=i+1<reveal.length?reveal[i+1]:EndGeometry.ARRIVAL_AT;
-            int needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.reveal."+i));
+            // (What he watched of each of them comes after his fourth line, and the last is typed out as his fight begins.)
+            boolean last=i+1==reveal.length;int next=last?EndGeometry.CHANGE_TICKS:reveal[i]<EndGeometry.ARRIVAL_AT&&reveal[i+1]>EndGeometry.ARRIVAL_AT?EndGeometry.ARRIVAL_AT:reveal[i+1];
+            int needs=last?com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(text.apply("endgame.heroesevolved.reveal."+i)):com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.reveal."+i));
             h.assertTrue(next-reveal[i]>=needs,"Reveal line "+i+" needs "+needs+" ticks in the box before his next line, and has "+(next-reveal[i]));
         }
         // What he watched of them, with numbers as long as a real stalk's: typed out before his fight begins.
         String watched=String.format(text.apply("endgame.heroesevolved.arrival.watched"),"12","3");
         for(String arrival:new String[]{watched,text.apply("endgame.heroesevolved.arrival.new"),text.apply("endgame.heroesevolved.arrival.remembered")}){
-            int typed=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(arrival);
-            h.assertTrue(EndGeometry.CHANGE_TICKS-EndGeometry.ARRIVAL_AT>=typed,"His arrival line is typed out before his fight ("+typed+" ticks): "+arrival);
+            int typed=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(arrival),needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(arrival);
+            int next=java.util.Arrays.stream(reveal).filter(t->t>EndGeometry.ARRIVAL_AT).min().orElse(EndGeometry.CHANGE_TICKS);
+            h.assertTrue(next-EndGeometry.ARRIVAL_AT>=needs,"His arrival line has its time in the box before his next ("+needs+" ticks): "+arrival);
             h.assertTrue(EndGeometry.RETURN_TICKS-EndGeometry.RETURN_LINE>=typed,"And before it begins again for a party that comes back");
         }
         // What he says when they walk in wearing a charge (FreeEnergy), the first time and when they come back.
@@ -672,7 +674,7 @@ public final class EndBattleGameTests {
     @GameTest(template="rewind_empty",batch="endgame_43",timeoutTicks=400)
     public static void itScalesToThePartysStrengthAndNeverWeakens(GameTestHelper h){clean(h);try{
         var p=player(h,20);var e=fight(h,p);float strong=e.damage.effective();
-        h.assertTrue(Math.abs(strong-SealGeometry.BASE_HEALTH*com.jayptucker.heroesevolved.combat.BossScaling.healthScale(com.jayptucker.heroesevolved.combat.BossScaling.strength(true,20,16)))<.01,"An Evolved fighter faces a tougher Seal");
+        h.assertTrue(Math.abs(strong-SealGeometry.BASE_HEALTH*Crowd.health(com.jayptucker.heroesevolved.combat.BossScaling.strength(true,20,16)))<.01,"An Evolved fighter faces a tougher Seal");
         var q=player(h,16);e.join(q);h.assertTrue(e.damage.effective()>strong,"A second fighter raises its health");float two=e.damage.effective();
         q.discard();e.join(p);h.assertTrue(e.damage.effective()==two,"Leaving never weakens it");
         h.assertTrue(e.seal.fracture().is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR),"The Seal's fracture goes through armour");

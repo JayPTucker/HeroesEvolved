@@ -49,7 +49,7 @@ final class FlightEffects {
 
     private static void charge(ClientLevel level, Vec3 center, Vec3 axis, float progress,
                                boolean detail, boolean dive) {
-        float phase = level.getGameTime() * (dive ? -.32F : .24F);
+        float phase = level.getGameTime() % 24000 * (dive ? -.32F : .24F);
         // Air visibly gathers in toward the flier while the wind coils.
         WindParticles.gather(level, center, 2.4 - progress, detail ? 3 : 1);
         int coils = detail ? 4 : 2;
@@ -104,7 +104,7 @@ final class FlightEffects {
         ring(level, floor, UP, radius, radius * .94F, 12, 0, WIND, .35F);
         int strands = detail ? 6 : 3;
         for (int i = 0; i < strands; i++) {
-            float phase = level.getGameTime() * .16F + i * Mth.TWO_PI / strands;
+            float phase = level.getGameTime() % 24000 * .16F + i * Mth.TWO_PI / strands;
             add(new PowerParticle(level, ARC, floor.add(0, i * .12, 0), UP,
                     radius * .92F, radius * .25F, 14, 0, i % 2 == 0 ? CORE : WIND, .5F)
                     .arc(phase, .19F, 1.7F, i % 2 == 0 ? .17F : .25F).moving(new Vec3(0, .045, 0)));
@@ -127,7 +127,7 @@ final class FlightEffects {
             float t = i / (float) (layers - 1);
             float y = .35F + t * height;
             float r = radius * (.2F + .72F * t);
-            float phase = level.getGameTime() * .27F - t * 7;
+            float phase = level.getGameTime() % 24000 * .27F - t * 7;
             // Leaning alternating layers avoid the look of stacked horizontal hoops.
             Vec3 normal = new Vec3(Math.sin(phase) * .07, 1, Math.cos(phase) * .07);
             for (int side = 0; side < (detail ? 2 : 1); side++)
@@ -140,7 +140,7 @@ final class FlightEffects {
         if (detail) {
             // Short flecks spiral up with the wind; they are cosmetic, never terrain debris.
             for (int i = 0; i < 6; i++) {
-                double angle = level.getGameTime() * .25 + i * Math.PI / 3;
+                double angle = level.getGameTime() % 24000 * .25 + i * Math.PI / 3;
                 double r = radius * (.35 + i * .07);
                 Vec3 at = center.add(Math.cos(angle) * r, .3 + i * .35, Math.sin(angle) * r);
                 mote(level, at, new Vec3(-Math.sin(angle) * .2, .16, Math.cos(angle) * .2),
@@ -161,7 +161,7 @@ final class FlightEffects {
         }
         add(new PowerParticle(level, ARC, origin.subtract(axis.scale(.45)), axis,
                 .35F, .85F + strength * .15F, 10, 0, WIND, .45F)
-                .arc(level.getGameTime() * -.4F, -.18F, detail ? 4.5F : 2.8F, .12F));
+                .arc(level.getGameTime() % 24000 * -.4F, -.18F, detail ? 4.5F : 2.8F, .12F));
     }
 
     static void diveImpact(ClientLevel level, Vec3 origin, float size, boolean detail) {

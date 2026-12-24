@@ -52,7 +52,7 @@ public final class RedshiftLayer extends RenderLayer<AbstractClientPlayer, Playe
         ClientReserves.Held held = ClientReserves.get(player.getId(), "redshift");
         if (held == null && late <= 0) return;
         PlayerModel<AbstractClientPlayer> m = getParentModel();
-        double now = player.level().getGameTime() + partial;
+        double now = player.level().getGameTime() + (double) partial;
         // Ahead and behind are along the way they go, in the model's own frame (it looks down -z).
         float fast = RedshiftGlow.fast(player.getId(), partial);
         boolean slow = held != null && held.flag(RedshiftService.SLOW_LIGHT);

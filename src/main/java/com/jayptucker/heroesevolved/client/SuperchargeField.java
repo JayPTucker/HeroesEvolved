@@ -65,7 +65,7 @@ public final class SuperchargeField {
     /** Red made from the creeper's swirl: 0 not tried, 1 made, -1 failed (the creeper's own texture is used, tinted). */
     private static int made;
     /** How strongly each body's field is shown right now, eased toward the boost's level frame by frame. */
-    private static final Map<Integer, float[]> SHOWN = new HashMap<>();
+    private static final Map<Integer, double[]> SHOWN = new HashMap<>();
 
     private SuperchargeField() {}
 
@@ -105,21 +105,21 @@ public final class SuperchargeField {
         int level = ClientAmp.level(id);
         var level0 = Minecraft.getInstance().level;
         if (level0 == null) return 0;
-        float now = level0.getGameTime() + partial;
+        double now = level0.getGameTime() + (double) partial;
         float target = 0;
         ClientAmp.Charged charged = ClientAmp.charged().get(id);
         // An Overcharge always hands back to a Surge, so only a Surge's end fades the field out; an Overcharge's end eases
         // it down from full to a Surge's strength.
         if (level >= 2 && charged != null) target = 1;
-        else if (level > 0 && charged != null) target = SURGE * Math.clamp((charged.until() - now) / EASE_OUT, 0, 1);
+        else if (level > 0 && charged != null) target = SURGE * Math.clamp((float) (charged.until() - now) / EASE_OUT, 0, 1);
         if (target <= 0 && !SHOWN.containsKey(id)) return 0;
-        float[] shown = SHOWN.computeIfAbsent(id, k -> new float[] {0, now});
-        float step = Math.clamp((now - shown[1]) / EASE_IN, 0, 1);
+        double[] shown = SHOWN.computeIfAbsent(id, k -> new double[] {0, now});
+        float step = Math.clamp((float) (now - shown[1]) / EASE_IN, 0, 1);
         shown[0] += (target - shown[0]) * (target < shown[0] ? Math.min(1, step * 2) : step);
         shown[1] = now;
         if (target <= 0 && shown[0] < .02F) { SHOWN.remove(id); return 0; }
         // A sheen under AmpArt's red lightning now, not the whole show: well under full brightness.
-        int v = Math.round(255 * SHEEN * Math.clamp(shown[0], 0, 1));
+        int v = Math.round(255 * SHEEN * (float) Math.clamp(shown[0], 0, 1));
         return 0xFF000000 | v << 16 | v << 8 | v;
     }
 

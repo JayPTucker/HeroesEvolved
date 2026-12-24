@@ -101,6 +101,8 @@ numbers a sword could tank.
   PlayerModel layers (cracks on the base alone were hidden by the coat); they glow until the black hole swallows him
   (`EndGeometry.SWALLOWED`).
 - **Keep victory art and music on the encounter clock** (`EndClientState.age`), so a slowed fight doesn't pull them apart.
+  A view comes every five ticks, a tick early or late, and the clock works that off over the next few ticks (`slip`) instead of
+  taking it at once: his reveal and his death hopped with every packet. A leap of three ticks or more is still taken at once.
 - **Unloaded is not defeated.** The encounter checks `getRemovalReason().shouldDestroy()` before treating a removed
   Inheritance actor as dead. Unloading abandons the attempt and retains its checkpoint, without rewards. The focused
   tests also complete native progression and use the crafted Worldline Sigil against the real four-crystal respawn.
@@ -204,6 +206,7 @@ right. Kept: the stages, the knots and locks, the fall, the reveal, and everythi
 | The Dragon's fight and look | `endgame/SealFight`, `SealGeometry`; `entity/client/SealBody` (hide, plates, horns), `setpiece/SealArt` |
 | Sylar's fight | `endgame/Inheritance` on the shared `combat/duel/Duel`; `InheritanceMoves`, `InheritanceGifts`, `InheritanceGeometry`, `InheritanceView` |
 | Draining powered armor, his copies, the charge he takes at the reveal | `endgame/SuitDrain`, `InheritanceCopies`, `FreeEnergy`; `setpiece/FreeEnergyArt` |
+| What a crowd meets | `endgame/Crowd` (every number that grows with it), `InheritanceCrowd` (One Finger, The Hunger), `SealShackles` |
 | Sylar's look | `entity/client/Dragonskin` (claws, wings, tail), `GhostDragon`, `setpiece/InheritanceArt`, `DragonWing` |
 | The sky | `client/effects/EndSky` |
 | The Dragon's words before the fight | `EndBattle.GREETING`, `endgame/Greeting` ([power-interactions.md](../../../../docs/agents/power-interactions.md)) |
@@ -231,11 +234,38 @@ right. Kept: the stages, the knots and locks, the fall, the reveal, and everythi
   still) before and after. What fixed it: a string swings round part way to whoever has been left alone longest
   (`Inheritance.aim`), the hand that isn't fighting throws at the rest (`tickOtherHand`), the Dragon drops a loose shard on
   everyone it isn't biting (`SealFight.scatter`), and one-target gifts take everyone who fits (the Siphon).
+- **A boss for six is a different fight, not a longer one** (the user, December 23, 2026: "we may have 6 people fighting him...
+  the way back Sylar fight and wither fight was a piece of cake for all 6 of us"). Six people bring six times the damage, always
+  have somebody free, and never stand where a mark went down. More health alone gives six people the same easy fight for
+  longer. `Crowd.press` (0 at two fighters, 1 at six) drives everything that grows, in one class: health, the caps, his guard,
+  rests, blows. What each fixed, measured with bots:
+  - *Every slow move was broken off.* One charged blow stopped it, and one of six is always ready with one, so his best moves
+    never happened. Now two thirds of them must land one in the same windup (`Crowd.together`), and blows that did no damage
+    because a friend's landed first still count (`EndBattle.jolt`), or hitting him together would look like it did nothing.
+  - *Everybody who kept moving was safe.* Marks fixed where a runner stood miss them. Leaps, dives, rocks and One Finger aim
+    where they will be (`Inheritance.ahead`); the mark is still fixed at the windup, so changing direction beats it.
+  - *Whoever stood at bow's length was forgotten.* A move that takes everyone at once (One Finger) and a hand that never rests.
+  - *Nobody needed anybody.* Give a crowd something one player can't solve: a thief only friends can stop (The Hunger), a chain
+    two must break together (the shackles).
+- **Measure a fight before calling it hard.** A throwaway game test with six bots who circle, swing, shoot, dodge half of what
+  comes, eat when low and run apart when chained gives, in a minute, how long he lasts, hearts lost per player per minute, deaths,
+  the longest anybody went untouched, and which code landed each blow. Aim, for six in full Protection IV netherite: four to
+  five minutes, about 15 hearts a player a minute, about one death each. Before this the same six lost 5 hearts a minute, never
+  died, and won in 2:20. Check four and one as well: they must not be crushed by what was done for six.
 - **Copies of a boss are small `Duel`s on his own figure** (`InheritanceCopies`): they borrow his strings and art at half
   damage, take one opponent each, and are entities with a flag (`SylarEntity.COPY`), so every "is this Sylar" question
   (bullets, tooltips, music, credit) must be asked of a copy too. Each outlives nothing: his guard breaking, a phase, a
   dampener and the end of the fight all take them (`hisCopiesNeverOutliveWhatHoldsThem`). The real one must be told apart
   at a glance: only he carries light.
+- **A boss who is in several places by turns is several bodies on one clock.** He splits by flickering between the places his
+  copies will stand in (`InheritanceGeometry.there(age, place, places)`, read by the server, the clocks on the ground and the
+  renderer). The copies' bodies stand there from the start, flagged with their place (`SylarEntity.flickers`), and the client
+  draws only the one he is in; teleporting one body instead smears it across the arena. Three things this needs: until the
+  split lands every question about those bodies is about **him** (`EndBattle.sylarDuel`), a blow counts only where he is or was
+  four ticks ago (`caught`, for lag; if every place counted, four players at arm's length would always stop it), and the client
+  reads the age off one shared set piece, because each body's own synced data arrives a tick apart and showed two of him, or none.
+- **A line said by all of them at once is one box with all their names** ("Sylar x3"), one swing begun on every body on the same
+  tick, and each body's own laugh a little out of tune. Say it once a fight; the next splitting goes straight on.
 - **Draining armor from any mod is one question:** `Burning.discharge` through Forge Energy, a share of what the piece can
   hold for each point of damage, then keep it empty for a while (`SuitDrain`). Without that hold, a MekaSuit or an energy
   cube in the bag fills it again before the next blow. Test with the real mods in the run (`-PpackMods`): they differ in
@@ -541,6 +571,9 @@ up, and the wave and the rise are the same. What it taught:
 - **Lift somebody, and every shot made for him kneeling is wrong.** Over his shoulder he became a wall in front of whoever was
   talking, his own head cut off by the bars. Go through every shot of the talk again when a body's height changes, and give
   the number (`held`) to the shot, not a second set of shots.
+- **The client never gets `MOTION_BLOCKING_NO_LEAVES`:** it reads as empty there, so `EndGeometry.waveHeight` quietly gave back
+  the height it was asked with, and slabs, dust and chains sank into every step of the island. It asks for `MOTION_BLOCKING`
+  on a client now. In art use `EndBattleArt.ground`, which also stays at the foot of a pillar instead of jumping to its top.
 - **A client shows a pose about two ticks after the server sends it.** Where an effect leaves a hand, send the pose that much
   early (`SEIZE - WINDUP - 2`), or the light comes out of a hand still hanging at his side.
 

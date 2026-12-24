@@ -60,7 +60,8 @@ public final class AgedItems {
         ClientAged.Body b = ClientAged.get(holder.getId());
         if (b == null && !AshBodies.busy() || b != null && b.state[0] == Places.FRESH) return buffers;
         if (!Minecraft.getInstance().getItemRenderer().getModel(stack, holder.level(), holder, 0).isCustomRenderer()) return buffers;
-        float now = holder.level().getGameTime(), k = b == null ? 1 : b.done(0, now) * (1 - b.clean(now));
+        long now = holder.level().getGameTime();
+        float k = b == null ? 1 : b.done(0, now) * (1 - b.clean(now));
         return type -> new Browned(buffers.getBuffer(type), Mth.lerp(k, 1, .62F), Mth.lerp(k, 1, .42F), Mth.lerp(k, 1, .30F));
     }
 
@@ -70,7 +71,7 @@ public final class AgedItems {
         AshBodies.Turn ash = AshBodies.drawing();
         if (ash == null && (b == null || b.state[0] == Places.FRESH)) return;
         Minecraft mc = Minecraft.getInstance();
-        float now = holder.level().getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false);
+        double now = holder.level().getGameTime() + (double) mc.getTimer().getGameTimeDeltaPartialTick(false);
         ItemStack plain = stack.copy();
         plain.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
         Faces faces = new Faces();
@@ -86,7 +87,7 @@ public final class AgedItems {
         }
     }
 
-    private static ResourceLocation paint(Key key, ClientAged.Body b, Stuff of, float now, AshBodies.Turn ash) {
+    private static ResourceLocation paint(Key key, ClientAged.Body b, Stuff of, double now, AshBodies.Turn ash) {
         int w = key.sprite.contents().width(), h = key.sprite.contents().height();
         if (w > 128 || h > 128) return null;
         Paint p = PAINTS.computeIfAbsent(key, k -> {

@@ -67,7 +67,7 @@ public final class CutscenePreview {
     private static int filmed;
 
     /** Whether the film of {@code c} is on this client's screen. */
-    private static boolean filming(Cutscene c) {
+    static boolean filming(Cutscene c) {
         return switch (c) {
             case LAST_DAY -> com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing();
             case WAKE, BUTTERFLY, THEFT -> com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
@@ -102,7 +102,7 @@ public final class CutscenePreview {
     }
 
     /** The others of a party of {@code count}, standing in {@code c}'s title with {@code p}, and the title filmed past them all. */
-    private static void crowd(ServerPlayer p, Cutscene c, int count) {
+    static void crowd(ServerPlayer p, Cutscene c, int count) {
         var chapter = c == Cutscene.CHAPTER_THREE ? ChapterTitles.Chapter.THREE : ChapterTitles.Chapter.FOUR;
         var kit = List.of(Items.DIAMOND_CHESTPLATE, Items.LEATHER_CHESTPLATE, Items.GOLDEN_CHESTPLATE, Items.CHAINMAIL_CHESTPLATE);
         for (int i = 1; i < count; i++) {

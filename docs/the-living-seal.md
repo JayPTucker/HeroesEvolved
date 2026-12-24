@@ -250,10 +250,10 @@ every committed move and turns its lanes so no dive or run passes through a towe
 
 It is tuned for Power Level 16 and scales to who is fighting it, not just how many: each fighter counts 1 with an
 awakened power at level 16, 0.06 more or less for each level above or below (never under 0.6), and 0.5 without one.
-Its health is 1,100 × (1 + 0.5 × (strength − 1)), from 70% to three times, raised as people join or level up and never
+Its health is 1,100 × (1 + 0.8 × (strength − 1)), from 70% to eight times, raised as people join or level up and never
 lowered. Its blows run from a fifth softer against weaker parties to a tenth harder against stronger ones, and its
 warnings run up to 15% longer against weaker ones. No blow takes more than 4% of its health and no second more than
-2%, so even a flawless fight lasts about fifty seconds whatever the weapon. Its blows run 7 to 26 before armour,
+2% (less against a crowd, below), so even a flawless fight lasts about fifty seconds whatever the weapon. Its blows run 7 to 26 before armour,
 20% harder each phase; 30% of every blow is the Seal's fracture, which no armour stops, and its heavy blows also take
 5% of your maximum health.
 
@@ -264,6 +264,31 @@ run far past its per-second cap tighten its caps on weapons, down to half, for t
 seconds of the brand's drink at once, through armour, and the Seal mends by as much. Sylar's blows in the Inheritance
 send 30% past armour too (his own gift, as in the Collection), and The Every Possible Ending and his charge are heavy
 blows that also take 5% of your maximum health. The admin console's live line says when either has happened.
+
+### The more of you, the harder they are
+
+One or two of you meet the Dragon and Sylar as this page describes them. From the third fighter on both of them change, more
+with each, up to six:
+
+| With | 1 or 2 | 4 | 6 |
+| --- | --- | --- | --- |
+| **Health** (everyone at Power Level 16) | as listed, 1.8 times for two | 3.4 times | 5 times |
+| **Most one blow takes / one second takes** (the Dragon) | 4% / 2% | 3% / 1.6% | 2% / 1.25% |
+| **Most one blow takes / one second takes** (Sylar) | 6% / 4% | 4% / 2.6% | 2% / 1.25% |
+| **The Dragon's blows** | as listed | an eighth harder | a quarter harder |
+| **Sylar's blows** | as listed | half as hard again | twice as hard |
+| **Rests between moves** | as listed | about a fifth shorter | 45% shorter |
+| **Sylar's guard** | as listed | a third stronger | 1.7 times |
+| **To break off a move of Sylar's** | one of you | three together | four together |
+
+They also get moves only a crowd meets: the Dragon's shackles (below), and Sylar's One Finger and The Hunger
+("What he does about a crowd").
+
+**The shackles.** Four chains held it here. With three or more of you there, it throws lengths of its own: the two of you
+nearest each other are chained together, then the next two, up to three pairs. The chain closes in just over a second and
+stands for seven and a half. While it does, a blow on one of you is half a blow on the other. **Run opposite ways:** 17 blocks
+apart it breaks, and costs you nothing. Left on, it shuts, hurts you both (13) and drags you together. It does this while it goes on
+fighting, about every 20 seconds with four of you and sooner in later phases.
 
 ### Powered armor, and everyone else
 
@@ -287,8 +312,8 @@ until it falls.
 | **The fall** (0 s) | At zero health there is no vanilla death and no light show. The Dragon crashes onto the island and lies still. The victory chord starts, then breaks off |
 | **The laugh** (about 3 s) | One line in the dialogue box, in italics: *The Dragon begins laughing... almost... human-like.* (the one line of narration that goes in the box, not chat), and a low laugh from its head |
 | **The change** (8.5 s) | Shapeshifting's change, scaled up and in its own hide: black scales close over the coiled body from the head down, everything that burns in it showing between them. The wings draw in, the neck shortens and the bulk pulls inward. The island lights up under it; the light in its cracks lifts off its back in nine ropes, winds round the shrinking shell and is drawn into his chest, the ground going dark from the edge in as it goes. When the shell opens, Sylar stands where it lay, with that light beating slowly in his chest until he starts to fight |
-| **The reveal** (from about 15 s; the change and the reveal take about 32 s in all) | His lines in the dialogue box, each given its time to be read: he killed the Dragon long ago, on this island, and has worn its shape since; the Eclipse light he was said to feed it went into him; you took off his mask. Then the Inheritance begins |
-| **Free energy** (after the reveal, 9 s; only if somebody is wearing armor with a charge in it) | *"Hold on. I can hear your armor humming."* A thin blue ring runs out from him over the ground, and every charged suit it crosses lights up. He puts a hand out, and a bolt of lightning stands between it and each of those suits at once until all of them are empty. He folds over what he has, and it bursts out of him. *"You idiots. You came all this way to bring me free energy."* Then the Inheritance begins, and he is supercharged (below) |
+| **The reveal** (from about 15 s; the change and the reveal take about 47 s in all) | His lines in the dialogue box, each given its time to be read: he killed the Dragon long ago, on this island, and has worn its shape since; the Eclipse light he was said to feed it went into him; you took off his mask. He has watched all of you for years, and tells each of you how often you caught him at it. *"You've had your powers for a few short years. I learned to go back. I've had centuries to perfect mine."* Last time he took you on one by one: *"I won't make the same mistake again."* Then the Inheritance begins |
+| **Free energy** (after the reveal, about 10 s; only if somebody is wearing armor with a charge in it) | *"I can hear the power in your armor. I'm going to drain it all."* A thin blue ring runs out from him over the ground, and every charged suit it crosses lights up. He puts a hand out, and a bolt of lightning stands between it and each of those suits at once until all of them are empty. He folds over what he has, and it bursts out of him. *"You idiots. You came all this way to bring me free energy."* Then the Inheritance begins, and he is supercharged (below) |
 
 The free energy beat hurts nobody. It takes the charge out of anything worn that stores RF (Forge Energy), any mod's: armor, a
 jetpack, a charged bauble. Someone flying on it comes down unhurt. A party with no charge on them never sees it, and one that
@@ -331,18 +356,40 @@ He doesn't fight one of you while the rest watch.
 - **His copies.** He splits himself: see below.
 - **His blows drain powered armor,** as the Dragon's do ("Powered armor, and everyone else", above).
 
-**His copies.** *"So many of you, and only one of me. Let's fix that."* Outlines of him, like cut paper, draw themselves on the
-ground round him, and copies of him step out into them: one for each of you he isn't fighting himself, up to two in the first
-phase, three in the second and four in the last. Each goes after somebody of its own.
+**His copies.** The way back taught him that a second can be gone back to, and he uses it. The gold and violet clock of
+Space-Time opens on the ground under him, and another in each place he means to stand. He flickers between them, one after
+another and faster each time, an outline of him left on the air where he was, until he is in all of them at once. There is one
+for each of you he isn't fighting himself, up to two in the first phase, three in the second and four in the last (one more
+each time against five or six of you), and each goes after somebody of its own.
 
-- **Hit him hard as he splits** (a charged blow) and none of them get out.
+The first time, all of him stop to laugh at you before they come, in one voice: *"Remember? Don't step on a butterfly..."* Each
+taps his temple, holds one foot up over a butterfly of light, and brings his heel down on it. Nobody is hurt by it, and all of
+them are open while they laugh (he takes a quarter more). After that he only says it with his claws.
+
+- **Hit him hard where he is as he flickers** (a charged blow; with three or more of you it takes several of you) and there is only one of him again. A blow at a clock he isn't
+  standing on finds nothing; one just after he has left it still counts. It takes about two seconds in all. A dampener's round
+  at any of them stops it too.
 - **Tell them apart by the light.** The Dragon's light burns in him, along his claws and his wings and tail. His copies are dark.
-- They hit half as hard as he does, drain suits as he does, and stop bullets as he does.
+- They hit half as hard as he does (up to 70% against six of you), drain suits as he does, and stop bullets as he does.
 - **Break one and he feels it:** it costs him some of his health and some of his guard, and breaking the last of them
   staggers him. A power that answers a guard breaks one in about three uses.
 - **Leave one alone and it goes back into him** after about nineteen seconds, and mends his guard.
 - They are gone the moment his guard breaks, his phase changes or a dampener quiets him. His other hand rests while they
-  are out, and he can't split again for a while.
+  are out, unless there are more of you than of him, and he can't split again for a while.
+
+**What he does about a crowd.** With more of you than he has hands for, he has two moves more.
+
+- **One Finger** (two or more of you). He lifts one finger, and a thin line runs out from it through every one of you at once. A
+  little over a second later all of them cut (11), and the next set is already drawn: two sets in the first phase, three, then four.
+  Each line goes where you are *running to*, so change what you are doing: stop, turn, step aside. Something solid between you
+  and him stops yours.
+- **The Hunger** (three or more). He holds out a hand and a thread runs from it to one of you. For four seconds he draws your
+  power out along it, and his guard mends as he does. If he gets all of it you have **no powers for twelve seconds** and he hits
+  harder with yours in him. You can't cut it yourself, but your friends can: enough of them on him at once, or about
+  1.2% of his health. That staggers him and costs him a quarter of his guard. Getting out of his sight stops it as well.
+  Break his guard and what he took comes straight back to you.
+
+**He leads you.** Against three or more his leaps, dives and rocks come down where you are running to, not where you were.
 
 **Supercharged.** If he took a charge out of your suits before the fight ("Free energy", above), it is in him now: lightning
 crawls over him and jumps to the ground. His blows are 15% harder for one suit and 5% more for each other, up to 30%, and he
@@ -365,7 +412,8 @@ taking half as much again. That is when he is really hurt.
 
 ### His moves
 
-Damage is before armour, for a party of the right level, and grows by 8% a phase.
+Damage is before armour, for one or two of you at the right level, and grows by 8% a phase (and with how many of you there are:
+"The more of you, the harder they are").
 
 | Move | From | What he does | Answer |
 | --- | --- | --- | --- |
@@ -381,7 +429,9 @@ Damage is before armour, for a party of the right level, and grows by 8% a phase
 | **The Catch** | 1 | See below | Leave the lane, or hit him hard while he holds them |
 | **Torn Ground** | 1 | He pulls rocks out of the island, hangs them over his shoulders and throws them one at a time, the last one late (8 each) | Step off each mark; a power that turns shots sends one back |
 | **The Siphon** | 1 | See below | Get off the mark |
-| **His copies** | 1 | See "All of you at once" | A charged blow as he splits; then break them before they go back into him |
+| **His copies** | 1 | See "All of you at once" | Charged blows where he is as he flickers; then break them before they go back into him |
+| **One Finger** | 1 | See "What he does about a crowd" | Change direction once the lines are drawn; or get something between you |
+| **The Hunger** | 1 | See "What he does about a crowd" | Friends hit him together; or get out of his sight |
 | **The Stoop** | 2 | He goes up out of reach and dives three times down long lanes (13 each) | Off the lanes; drag him down with a power, or cut him as he passes |
 | **The Breath** | 2 | The Dragon's fire, out of a man: it sweeps half round him and leaves the ground burning (7, then 2) | Go round with it, or get behind him |
 | **The Cocoon** | 2 | He shuts himself in his wings and his guard mends; then they burst open (14) | Break them open and he can't fly for a while; or be somewhere else |
@@ -408,8 +458,9 @@ at once, and lightning feels its way from his hand to each of them. Off the mark
 laughs at them: *"You wore a battery. To a fight with me."* For eight seconds his own blows are a little harder, but he
 stands laughing for a moment first, and he can be hit hard while he does. Another electrokinetic can't be drained: he gets a shock instead.
 
-Charged blows (a full swing, a critical arrow, any blow of 8 or more) break off his splitting, Rend, The Hand, The Breath, Towerfall, Torn Ground and The Catch as he winds up,
-and he staggers. An Ability Dampener's field takes away what he stole from other people (his telekinesis, his lightning, his time) and lets
+Charged blows (a full swing, a critical arrow, any blow of 8 or more) break off his splitting, Rend, The Hand, The Breath, Towerfall, Torn Ground, One Finger and The Catch as he winds up,
+and he staggers. One is enough from one or two of you; with more, two thirds of you have to land one on him during the same
+windup (blows that land on top of each other all count, and he is seen to rock at each). An Ability Dampener's field takes away what he stole from other people (his telekinesis, his lightning, his time) and lets
 bullets reach him, but it doesn't touch the Dragon.
 
 A studied power (below) is the one he has read up on. The first blow it lands on him shows him he had it wrong,
@@ -430,7 +481,7 @@ What happened on the Overworld follows the party in (`SylarStalk`, read once whe
 - **The page he studied.** The last sighting someone in the party never caught left him that person's power (the
   most recent one counts). He has read up on it. The first blow it lands on him proves him wrong (he says so) and costs him
   half his guard.
-- **His first line** names how long he has watched (`endgame.heroesevolved.arrival.watched`), or, for someone he never
+- **One line of his reveal** names how often he came to look at you (`endgame.heroesevolved.arrival.watched`), or, for someone he never
   met, the old "remembered" and "new" lines.
 
 Power combos hit him through his caps; he isn't held still for them.
@@ -583,10 +634,10 @@ light marks what yours can answer. In plain words:
 Each time a fighter has beaten the End before, both the Dragon and Inheritance Sylar come back with a fifth more health
 and a tenth harder blows, up to five wins ([Bosses come back harder](progression.md#bosses-come-back-harder)).
 The Dragon's numbers are under "Numbers" above (1,100 for one fighter of strength 1, scaled by the party's strength, caps of
-4% a blow and 2% a second). Inheritance Sylar has 1,000 for one fighter of strength 1, scaled by the party's strength the same way (70% to three
+4% a blow and 2% a second). Inheritance Sylar has 1,000 for one fighter of strength 1, scaled by the party's strength the same way (70% to eight
 times). For both, late joins preserve the health fraction and leaving never lowers the pool, and effective
 health stays correct beyond the vanilla maximum-health attribute limit. Sylar's ordinary damage has a 6% per-hit and 4%
-rolling second cap; the first hit in an empty window may use its per-hit cap. Backfires, returned shards and
+rolling second cap (lower against a crowd: "The more of you, the harder they are"); the first hit in an empty window may use its per-hit cap. Backfires, returned shards and
 stones, and an altar's chains are exempt.
 Full ranged damage reaches 96 blocks and fades by 160. Non-player blows chip at most 3 effective health. Native
 terrain explosions, falls, drowning, suffocation and portal exploits cannot bypass the fight. Idle bosses recover
@@ -620,8 +671,8 @@ the main island and summoning a fresh Dragon if the last one died), advance a ph
 feeding knot's backfire), ground it, finish the Dragon (its fall), skip to the change, skip to him draining their armor (somebody has to be wearing a charge),
 skip to Sylar's fight, finish Sylar, skip the last cut and his words, skip to the hole, bring Peter and Claire in now (`/heroesevolved end allies now`; its
 status says where each of them is), or cancel the attempt (`/heroesevolved end beat fall|change|sylar|finish|strike|hole`
-does the same). Two rows below it play one move at a time: **End: the Dragon's moves** (seventeen) and **End: Sylar's moves**
-(all of them, his echo, splitting into copies, being supercharged and breaking his guard), each aimed at the selected player, each moving the fight to a phase that has
+does the same). Two rows below it play one move at a time: **End: the Dragon's moves** (seventeen, and its shackles) and **End: Sylar's moves**
+(all of them, One Finger and The Hunger too, his echo, splitting into copies, being supercharged and breaking his guard), each aimed at the selected player, each moving the fight to a phase that has
 it. A **Black hole** entry lists who is held and since when, lets one player or everyone go (back where
 they came into the End from, as they were; someone offline at their next login), sends a player in (film and screen,
 to test it), opens a hole over the island (it eats nothing), starts the eating (**Eat the End**, which asks twice
@@ -647,7 +698,7 @@ crystals that feed them, aimed bring-downs, the feeding knot's backfire, Riftbra
 The Unmaking with each of their answers, feints and every windup's floor, strength scaling and armour-piercing blows; every
 move of Sylar's with its answers, his guard, his echo, his undo, the Catch with arrows and TaCZ bullets, the Siphon, the ribs,
 the ghost Dragon; four players at once, with nobody left alone, powered armor drained by both of them, his copies and the charge
-he takes at the reveal (`EndPartyGameTests`); the admin controls, stopped and slowed time, what may heal the Dragon, dying in either fight, checkpoint
+he takes at the reveal (`EndPartyGameTests`); what six fighters meet, One Finger, The Hunger and the shackles (`EndCrowdGameTests`); the admin controls, stopped and slowed time, what may heal the Dragon, dying in either fight, checkpoint
 recovery, preserved player blocks, vanilla progression and reward duplication; and the portal's pull, the landing and the Dragon's
 words, with someone leaving at every step. Four previews photograph them:
 `tools/plunge-preview.init.gradle` (the portal opened by two powers, to the first moments of the fight),

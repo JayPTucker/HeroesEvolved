@@ -172,7 +172,9 @@
     "SoundEngineTimeMixin",
     "SonicDazeBodyMixin",
     "PlantHangMixin",
-    "OnboardingDingMixin"
+    "OnboardingDingMixin",
+    "DepthCopyMixin",
+    "FilmClockMixin"
   ],
   "injectors": {
     "defaultRequire": 1

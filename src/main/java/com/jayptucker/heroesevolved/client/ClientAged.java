@@ -50,19 +50,19 @@ public final class ClientAged {
         Body(int id, int seed) { this.id = id; this.seed = seed; }
 
         /** How much of the place the edge has been over, 0 to 1. */
-        public float done(int i, float now) {
+        public float done(int i, double now) {
             return switch (state[i]) {
                 case Places.FRESH -> 0;
-                case Places.GOING -> Mth.clamp(ticks[i] <= 0 ? 1 : done[i] + (1 - done[i]) * (now - at) / ticks[i], 0, 1);
+                case Places.GOING -> Mth.clamp(ticks[i] <= 0 ? 1 : done[i] + (1 - done[i]) * (float) (now - at) / ticks[i], 0, 1);
                 default -> 1;
             };
         }
         /** Ticks since the place gave way (large if it hasn't). */
-        public float gone(int i, float now) { return state[i] == Places.GONE ? ticks[i] + now - at : -1; }
+        public float gone(int i, double now) { return state[i] == Places.GONE ? (float) (ticks[i] + now - at) : -1; }
         /** How grey the edge itself is: it has run out of anything new. */
-        public float dying(float now) { return worn ? 1 : dead ? Mth.clamp((now - deadAt) / 16, 0, 1) : 0; }
+        public float dying(double now) { return worn ? 1 : dead ? Mth.clamp((float) (now - deadAt) / 16, 0, 1) : 0; }
         /** How much of it has dropped off again, 0 to 1. */
-        public float clean(float now) { return cleanAt < 0 ? 0 : Mth.clamp((now - cleanAt) / CLEANS, 0, 1); }
+        public float clean(double now) { return cleanAt < 0 ? 0 : Mth.clamp((float) (now - cleanAt) / CLEANS, 0, 1); }
         public boolean coming() { return cleanAt < 0; }
     }
 

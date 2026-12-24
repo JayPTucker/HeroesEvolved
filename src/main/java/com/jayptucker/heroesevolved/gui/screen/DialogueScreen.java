@@ -399,6 +399,14 @@ public final class DialogueScreen extends Screen {
         g.fillGradient(0, height - 150, width, height, 0x00000000, 0x55000000);
     }
 
+    /** How far up the screen the player's hearts and armor stand: a box one line high would have its words under them. */
+    private int hearts() {
+        if (minecraft == null || minecraft.player == null) return 0;
+        int rows = net.minecraft.util.Mth.ceil((minecraft.player.getMaxHealth() + minecraft.player.getAbsorptionAmount()) / 20);
+        // (As vanilla stacks them: ten apart, and closer the more there are.)
+        return Math.min(110, 39 + (rows - 1) * Math.max(3, 12 - rows) + 10 + (minecraft.player.getArmorValue() > 0 ? 10 : 0));
+    }
+
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         if (!overlay) {
             face(partial);
@@ -413,8 +421,11 @@ public final class DialogueScreen extends Screen {
         // (December 2026).
         boolean film = overlay && (com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing()
                 || com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing() || com.jayptucker.heroesevolved.client.hole.PlungeFilm.greeting());
-        boolean portrait = !narration && !film;
-        int boxW = Math.min(width - 16, film ? 330 : 460);
+        // The same mid-fight in the End, where he and every copy of him are on the screen, and so is what they do next.
+        boolean small = film || overlay && speaker instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity him && him.inheritance()
+                && com.jayptucker.heroesevolved.endgame.EndClientState.view().stage() == com.jayptucker.heroesevolved.endgame.EndBattle.SYLAR;
+        boolean portrait = !narration && !small;
+        int boxW = Math.min(width - 16, small ? 330 : 460);
         int panel = portrait ? PORTRAIT + 12 : 0;
         int textW = boxW - PAD * 2 - panel;
         Style style = Style.EMPTY.withBold(shout).withItalic(narration);
@@ -436,10 +447,10 @@ public final class DialogueScreen extends Screen {
         }
         int optionsH = typedOut && !options.isEmpty() ? 6 + optionTops[options.size()] : 0;
         int foot = group != null || votes != null ? FOOT : 0;
-        int boxH = film ? PAD * 2 + lines.size() * LINE - 4 : Math.max(portrait ? PORTRAIT + 18 + 16 : 44, PAD + lines.size() * LINE + optionsH + 16 + foot);
+        int boxH = small ? PAD * 2 + lines.size() * LINE - 4 : Math.max(portrait ? PORTRAIT + 18 + 16 : 44, PAD + lines.size() * LINE + optionsH + 16 + foot);
         float jolt = shake * 5;
         int boxX = (width - boxW) / 2 + Math.round((float) Math.sin(age * 2.7) * jolt);
-        int boxY = height - (film ? 5 : 8) - boxH - (overlay && !film ? ABOVE_HOTBAR : 0) + Math.round((float) Math.cos(age * 3.3) * jolt * .6F);
+        int boxY = height - (film ? 5 : 8) - boxH - (film || !overlay ? 0 : small ? Math.max(ABOVE_HOTBAR, hearts()) : ABOVE_HOTBAR) + Math.round((float) Math.cos(age * 3.3) * jolt * .6F);
 
         // The frame: a dark rim, a bevel, the parchment with a lighter top edge.
         // Each drawn as a ring round the next, so the see-through layers never stack into a solid block.
@@ -449,7 +460,7 @@ public final class DialogueScreen extends Screen {
         g.fill(boxX, boxY + boxH - 3, boxX + boxW, boxY + boxH, PAPER_SHADE);
         g.fill(boxX, boxY, boxX + boxW, boxY + 1, 0xE6FBF5E8);
 
-        if (film && !narration) {
+        if (small && !narration) {
             int plate = font.width(page.name()) + 12;
             ring(g, boxX + 5, boxY - 15, boxX + 7 + plate, boxY - 1, 1, BEVEL);
             g.fill(boxX + 6, boxY - 14, boxX + 6 + plate, boxY - 2, PLATE);

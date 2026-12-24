@@ -220,7 +220,7 @@ final class ShapeTrickArt {
         float w = body.getBbWidth(), h = body.getBbHeight();
         Vec3 feet = body.getPosition(c.partial);
         float yaw = yawOf(body, c.partial);
-        float glint = ((body.level().getGameTime() + c.partial) % 30) / 30F;
+        float glint = (body.level().getGameTime() % 30 + c.partial) / 30F;
         hull(feet, yaw, w + .08F, h + .04F, body.getId(), s -> {
             if (s.fy() < .34F || s.fy() > .8F) return;
             float near = 1 - Math.min(1, Math.abs(s.fy() - (.34F + .46F * glint)) * 10);

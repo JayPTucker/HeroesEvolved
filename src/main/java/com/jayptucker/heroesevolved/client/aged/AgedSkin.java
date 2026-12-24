@@ -113,7 +113,7 @@ public final class AgedSkin {
         ClientAged.Body b = ClientAged.get(e.getId());
         ClientReserves.Held held = slot == null && e instanceof Player ? ClientReserves.get(e.getId(), "entropy") : null;
         if (b == null && held == null && ash == null) return null;
-        float now = e.level().getGameTime() + partial;
+        double now = e.level().getGameTime() + (double) partial;
         Look look = new Look();
         look.left = e.getMainArm() == HumanoidArm.LEFT;
         if (ash != null) { look.ash = ash.ash(); look.fallen = ash.fallen(); }

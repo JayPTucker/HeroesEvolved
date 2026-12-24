@@ -244,8 +244,11 @@ hips or blending between moves, and Pyrokinesis's casts mostly move only the arm
    Textured art goes through `sprite` (SOFT or GLOW only): a card from a generated sheet, standing along an axis and
    turned to the camera, drawn full bright after the pass's triangles with vanilla's `position_tex_color`
    (Pyrokinesis's pixel flames, `PyroArt.flame`). Make the sheet with a generator in `tools/`, never by hand.
-6. Time inside a piece: use `t` for its own story and `c.level.getGameTime() + c.partial` for anything that
-   must stay continuous across re-sent copies (a spin).
+6. Time inside a piece: use `t` for its own story and `c.now()` for anything that must stay continuous across re-sent
+   copies (a spin). **Never `level.getGameTime() + partial`:** a `long` plus a `float` is a `float`, which in a world a year
+   old (26 million ticks) only holds every second tick, so it moved ten times a second however fast the game ran. A clock
+   that only turns: `level.getGameTime() % 24000 + partial`. The time since a start tick: take the start off first,
+   `(level.getGameTime() - start) + partial`. A film: `FilmClock`. `py -3 tools/clock-check.py` finds the bad ones.
 
 ### Sound
 

@@ -333,11 +333,9 @@ public final class BunkerAndPowersGameTests {
             for (int z = min.z; z <= max.z; z++)
                 if (overworld.setChunkForced(x, z, true)) forced.add(new ChunkPos(x, z));
         h.startSequence()
-                .thenWaitUntil(() -> {
-                    for (int x = min.x; x <= max.x; x++)
-                        for (int z = min.z; z <= max.z; z++)
-                            h.assertTrue(overworld.isPositionEntityTicking(new BlockPos(x << 4, origin.getY(), z << 4)), "Waiting for the older bunker's chunks");
-                })
+                // (Chunks load in real time: on a busy machine all 400 ticks went by first.)
+                .thenExecute(() -> h.assertTrue(com.jayptucker.heroesevolved.harness.LoadedGround.ticking(overworld, ChunkPos.rangeClosed(min, max)
+                        .map(c -> new BlockPos(c.getMinBlockX(), origin.getY(), c.getMinBlockZ())).toArray(BlockPos[]::new)), "The older bunker's chunks are loaded"))
                 .thenExecute(() -> upgradeAnOlderBunker(h, overworld, legacyBunker(overworld, origin), forced));
     }
 
