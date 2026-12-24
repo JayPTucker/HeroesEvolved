@@ -108,7 +108,7 @@ public final class EndBattleGameTests {
     @GameTest(template="rewind_empty",batch="endgame_02",timeoutTicks=400)
     public static void lateJoinPreservesHealthFractionAboveVanillaAttributeCeiling(GameTestHelper h){clean(h);try{
         var e=fight(h,player(h,16));e.seal.shattered=true;e.dragon.setHealth(450);float share=e.dragon.getHealth()/e.dragon.getMaxHealth();ServerPlayer q=player(h,17);e.join(q);
-        float weight=1+com.jayptucker.heroesevolved.combat.BossScaling.strength(true,17,16),wanted=SealGeometry.BASE_HEALTH*com.jayptucker.heroesevolved.combat.BossScaling.healthScale(weight);
+        float weight=1+com.jayptucker.heroesevolved.combat.BossScaling.strength(true,17,16),wanted=SealGeometry.BASE_HEALTH*Crowd.health(weight);
         h.assertTrue(e.dragon.getMaxHealth()==1000&&Math.abs(e.dragon.getHealth()/e.dragon.getMaxHealth()-share)<.001,"Party health past the attribute ceiling keeps its fraction");
         h.assertTrue(Math.abs(e.damage.effective()-wanted)<.01,"Virtual health follows the party's strength ("+e.damage.effective()+" vs "+wanted+")");
         e.grounded=200;q.setPos(e.dragon.position().add(0,0,10));float hp=e.dragon.getHealth();
@@ -674,7 +674,7 @@ public final class EndBattleGameTests {
     @GameTest(template="rewind_empty",batch="endgame_43",timeoutTicks=400)
     public static void itScalesToThePartysStrengthAndNeverWeakens(GameTestHelper h){clean(h);try{
         var p=player(h,20);var e=fight(h,p);float strong=e.damage.effective();
-        h.assertTrue(Math.abs(strong-SealGeometry.BASE_HEALTH*com.jayptucker.heroesevolved.combat.BossScaling.healthScale(com.jayptucker.heroesevolved.combat.BossScaling.strength(true,20,16)))<.01,"An Evolved fighter faces a tougher Seal");
+        h.assertTrue(Math.abs(strong-SealGeometry.BASE_HEALTH*Crowd.health(com.jayptucker.heroesevolved.combat.BossScaling.strength(true,20,16)))<.01,"An Evolved fighter faces a tougher Seal");
         var q=player(h,16);e.join(q);h.assertTrue(e.damage.effective()>strong,"A second fighter raises its health");float two=e.damage.effective();
         q.discard();e.join(p);h.assertTrue(e.damage.effective()==two,"Leaving never weakens it");
         h.assertTrue(e.seal.fracture().is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR),"The Seal's fracture goes through armour");

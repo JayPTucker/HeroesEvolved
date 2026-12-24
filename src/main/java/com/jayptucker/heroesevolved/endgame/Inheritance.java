@@ -619,10 +619,21 @@ public final class Inheritance extends Duel {
         struck(dealt * (key > 1 ? 1 + (key - 1) * GUARD_KEYS : key), charged, recover > 0);
     }
 
+    /**
+     * A charged blow of {@code by}'s that took nothing off him, because it landed on top of a friend's or he had already lost as
+     * much as he can at a time. A crowd breaks his moves off by being on him together, so it counts towards that and no more.
+     */
+    void jolt(ServerPlayer by) {
+        if (Crowd.together(fighters().size()) < 2) return;
+        if (prey != null) { if (by != prey) InheritanceCrowd.struck(this, by, 0, true); }
+        else if (casting != null && casting.breakable() && ticks >= steadyUntil && cocoon < 0 && aloft < 0 && undoing < 0 && together(by)) stagger(REELS);
+    }
+
     /** A charged blow of {@code by}'s on what he is winding up: whether that is as many of them as it takes ({@link Crowd#together}). */
     boolean together(@Nullable ServerPlayer by) {
-        heavies.add(by == null ? sylar.getUUID() : by.getUUID());
+        boolean first = heavies.add(by == null ? sylar.getUUID() : by.getUUID());
         if (heavies.size() >= Crowd.together(fighters().size())) return true;
+        if (!first) return false;
         // It rocks him, and he goes on: one more of them.
         Vec3 chest = body.position().add(0, 1.3, 0);
         SetPiecePayload.sendSeeded(level, Piece.INHERIT_CLASH, chest, chest.add(facing), 0.7F, sylar, 0, 2);

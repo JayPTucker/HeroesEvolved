@@ -28,7 +28,7 @@ import static com.jayptucker.heroesevolved.endgame.InheritanceGeometry.*;
  * What Sylar does about a crowd (the user, December 23, 2026: "we may have 6 people fighting him... if you need to come up with
  * more things feel free"). Six people who keep running are never where a mark went down, and six people always have somebody
  * free to hit him, so he has one thing for each. One Finger: he lifts it, and a line runs out from it through every one of them
- * at once; the next set goes where they are running to. The Hunger: he picks out one of them and draws the power out of them on
+ * at once, to where they are running. The Hunger: he picks out one of them and draws the power out of them on
  * a thread, and only the others can stop it.
  */
 final class InheritanceCrowd {
@@ -46,9 +46,9 @@ final class InheritanceCrowd {
     static int lands(int i) { return drawn(i) + FINGER; }
 
     /**
-     * One Finger: a line for every one of them, all landing together, and then again. The first set is where they stand, the
-     * next where they are running to, and so on, so neither standing still nor running on beats both; stepping aside does.
-     * Whatever stands between him and one of them stops that line, and a charged blow stops all of it.
+     * One Finger: a line for every one of them, all landing together, and then again. Each goes where they are running to, or
+     * where they stand if they aren't, so the answer is to do something else once it is drawn: stop, turn, step aside.
+     * Whatever stands between him and one of them stops that line, and enough charged blows ({@link Crowd#together}) stop it all.
      */
     static final Move FINGER_MOVE = new Move("finger", 1, FINGER, 300, true, false, true,
             (f, t, d) -> d > FINGER_REACH || f.fighters().size() < 2 ? 0 : 3 + 2 * Math.min(6, f.fighters().size()),
@@ -134,11 +134,12 @@ final class InheritanceCrowd {
     private static boolean feeds(Inheritance f, ServerPlayer p) { return BossLocks.gifted(p) && !EndBattle.interference(p); }
 
     /**
-     * The Hunger: a hand held out, and a thread from one of them to it. It takes nothing until it has drawn all of it, and then
+     * The Hunger: a hand held out, and a thread from one of them to it. Nothing stops the thread reaching them (with six people
+     * hitting him it never once did), but it takes nothing until it has drawn all of it, and then
      * their power is his for a while and he hits harder for it. Their friends' blows cut it, charged ones soonest; or they
      * get something between them and him. It gives back what it took as soon as his guard breaks.
      */
-    static final Move HUNGER_MOVE = new Move("hunger", 1, HUNGER, 640, true, false, true,
+    static final Move HUNGER_MOVE = new Move("hunger", 1, HUNGER, 640, false, false, true,
             (f, t, d) -> f.fighters().size() < 3 || f.ticks < 300 || !feeds(f, t) || !sees(f, t) ? 0 : 8,
             (f, t) -> {
                 f.facing = flat(t.position().subtract(f.body.position()));

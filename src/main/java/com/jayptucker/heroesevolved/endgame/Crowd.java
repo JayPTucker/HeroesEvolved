@@ -36,9 +36,9 @@ public final class Crowd {
 
     /**
      * How many different people must land a charged blow on him to break one move off: any one of six is always ready with one,
-     * so none of his slower moves ever happened. Alone or in two, one is enough; three or four need two, five or more three.
+     * so none of his slower moves ever happened. Alone or in two, one is enough; more than that need two thirds of them on him.
      */
-    public static int together(int fighters) { return fighters <= FEW ? 1 : fighters <= 4 ? 2 : 3; }
+    public static int together(int fighters) { return fighters <= FEW ? 1 : (fighters * 2 + 2) / 3; }
     /** What his guard is worth, over what it is to one or two: they all wear it at once, and he was on his knees every half minute. */
     public static float guard(int fighters) { return 1 + 0.7F * press(fighters); }
 

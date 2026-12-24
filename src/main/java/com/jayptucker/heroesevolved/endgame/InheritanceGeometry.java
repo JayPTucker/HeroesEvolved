@@ -429,7 +429,7 @@ public final class InheritanceGeometry {
     // ------------------------------------------------------------------
 
     /** How much of the way they are going he leads somebody who keeps running, and the fastest (blocks a tick) he takes them to be going. */
-    public static final double LEADS = 0.9, LEADS_MOST = 0.42;
+    public static final double LEADS = 1, LEADS_MOST = 0.42;
     /** One Finger: how long a set of lines takes to land, how soon the next is drawn, and how many sets in a phase. */
     public static final int FINGER = 24, FINGER_AGAIN = 17;
     public static int fingers(int phase) { return 1 + Math.clamp(phase, 1, 3); }

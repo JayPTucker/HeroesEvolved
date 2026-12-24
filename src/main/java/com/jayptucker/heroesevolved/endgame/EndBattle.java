@@ -612,16 +612,20 @@ public final class EndBattle {
             float bonus=bypass?1:duel.open(source);
             float amount=damage.amount(boss,source,incoming,now(),bonus,bypass,Crowd.hitCap(EndGeometry.HIT_CAP,fighters().size()),Crowd.secondCap(EndGeometry.SECOND_CAP,fighters().size()));
             if(com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source))amount=incoming;
-            if(amount<=0)return false;
+            if(amount<=0){jolt(boss,source,heavy);return false;}
             boolean lethal=amount>=boss.getHealth();float actual=Math.min(amount,Math.max(0,boss.getHealth()-1));
             boolean landed=actual<=0||((SylarEntity)boss).inheritanceDamage(source,actual);
-            if(!landed)return false;
+            if(!landed){jolt(boss,source,heavy);return false;}
             if(!bypass)damage.paid(now(),amount);lastHurt=now();
             if(source.getEntity() instanceof Player p)killer=p.getUUID();
             if(lethal){killingBlow=source;startVictory();return true;}
             phaseChange();
             if(!bypass&&stage==SYLAR&&duel!=null&&duel.changing<0)duel.struckBy(source,amount,heavy);
             return true;
+        }
+        /** A charged blow that took nothing off him, landing on top of a friend's: it still counts towards breaking off what he is doing. */
+        private void jolt(LivingEntity boss,DamageSource source,boolean heavy){
+            if(!bypass&&heavy&&duel!=null&&source.getEntity() instanceof ServerPlayer p&&p.distanceTo(boss)<EndGeometry.FALLOFF_NONE)duel.jolt(p);
         }
         void phaseChange(){
             if(boss()==null)return;float fraction=boss().getHealth()/boss().getMaxHealth();int next=fraction>2/3F?1:fraction>1/3F?2:3;

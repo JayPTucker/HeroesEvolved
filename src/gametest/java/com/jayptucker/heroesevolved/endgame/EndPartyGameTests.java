@@ -36,8 +36,8 @@ import java.util.UUID;
 @GameTestHolder("heroesevolved") @PrefixGameTestTemplate(false)
 public final class EndPartyGameTests {
     private static final int FULL = 100_000;
-    /** Where the four of them stand: a few strides from him to right across the island. */
-    private static final double[][] SPOTS = {{14.5, 17.5}, {9.5, 12.5}, {22.5, 14.5}, {30.5, 8.5}};
+    /** Where up to six of them stand: a few strides from him to right across the island. */
+    static final double[][] SPOTS = {{14.5, 17.5}, {9.5, 12.5}, {22.5, 14.5}, {30.5, 8.5}, {4.5, 4.5}, {20.5, 1.5}};
 
     /** Suits that swallow a whole blow for charge, as MekaSuit does: the blow is cancelled and paid for out of the cell. */
     private static final Map<UUID, EnergyStorage> SWALLOWS = new HashMap<>();
@@ -52,10 +52,10 @@ public final class EndPartyGameTests {
         }
     }
 
-    private interface Body { void run(EndBattle.Encounter e, List<ServerPlayer> party); }
+    interface Body { void run(EndBattle.Encounter e, List<ServerPlayer> party); }
 
-    /** Four fighters who can take a whole fight's blows, really in the level (or no shard could find them), on ground that is loaded. */
-    private static void party(GameTestHelper h, int size, boolean sylar, int phase, Body body) {
+    /** Up to six fighters who can take a whole fight's blows, really in the level (or no shard could find them), on ground that is loaded. */
+    static void party(GameTestHelper h, int size, boolean sylar, int phase, Body body) {
         EndBattleGameTests.clean(h);
         List<ServerPlayer> party = new ArrayList<>();
         try {
@@ -103,9 +103,9 @@ public final class EndPartyGameTests {
         h.assertTrue(LoadedGround.ticking(end, middles.toArray(BlockPos[]::new)), "The island they fight on is loaded");
     }
     /** He chooses nothing for himself, and nothing of his is on its way to anyone. */
-    private static void hush(EndBattle.Encounter e) { e.duel.rest = 1_000_000; e.duel.echoAt = 1_000_000; e.duel.otherHandAt = 1_000_000; }
-    private static void quietly(EndBattle.Encounter e, int ticks) { for (int i = 0; i < ticks; i++) { hush(e); e.tick(); } }
-    private static void heal(ServerPlayer p) { p.setHealth(p.getMaxHealth()); p.invulnerableTime = 0; p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO); }
+    static void hush(EndBattle.Encounter e) { e.duel.rest = 1_000_000; e.duel.echoAt = 1_000_000; e.duel.otherHandAt = 1_000_000; }
+    static void quietly(EndBattle.Encounter e, int ticks) { for (int i = 0; i < ticks; i++) { hush(e); e.tick(); } }
+    static void heal(ServerPlayer p) { p.setHealth(p.getMaxHealth()); p.invulnerableTime = 0; p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO); }
     /** A full charged suit on {@code p}: anything with a Forge Energy store in an armor slot. */
     private static EnergyStorage suit(ServerPlayer p) {
         p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.COMPASS));
@@ -427,6 +427,9 @@ public final class EndPartyGameTests {
                 for (var body : new com.jayptucker.heroesevolved.story.sylar.SylarEntity[] {e.sylar, e.duel.copies.get(0).self, e.duel.copies.get(1).self})
                     if (!InheritanceGeometry.caught(e.duel.castAge, body.place(), 3)) h.assertTrue(!blow(e, party.getFirst(), body) && e.sylar.getHealth() == health && e.duel.casting != null, "A blow at a place he isn't in finds nothing");
                 h.assertTrue(blow(e, party.getFirst(), there) && e.sylar.getHealth() < health, "One where he is finds him, whichever that is");
+                blow(e, party.getFirst(), there);
+                h.assertTrue(e.duel.casting != null, "One of the four isn't enough to stop him, however often they hit him");
+                for (int i = 1; i < Crowd.together(4); i++) blow(e, party.get(i), there);
                 h.assertTrue(e.duel.casting == null && e.duel.reeling > 0, "and it is broken off");
                 h.assertTrue(e.duel.copies.isEmpty() && bodies(e).isEmpty() && e.sylar.places() == 0, "There is one of him again");
                 quietly(e, InheritanceGeometry.SPLIT + 20);
@@ -490,7 +493,7 @@ public final class EndPartyGameTests {
                 if (i == 0) e.duel.harm(party.get(1), 12, false); else e.duel.copies.getFirst().harm(party.get(1), 12, false);
                 lost[i] = party.get(1).getMaxHealth() - party.get(1).getHealth();
             }
-            h.assertTrue(lost[1] > 0 && Math.abs(lost[1] / lost[0] - InheritanceGeometry.COPY_DAMAGE) < 0.06, "A copy's blow is worth half of his (" + lost[0] + ", " + lost[1] + ")");
+            h.assertTrue(lost[1] > 0 && Math.abs(lost[1] / lost[0] - InheritanceGeometry.copyDamage(4)) < 0.06, "Against four a copy's blow is worth three fifths of his (" + lost[0] + ", " + lost[1] + ")");
             Set<Integer> hit = new HashSet<>();
             for (int t = 0; t < 300; t++) {
                 hold(e, party);
