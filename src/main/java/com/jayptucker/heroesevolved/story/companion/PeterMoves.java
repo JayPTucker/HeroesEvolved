@@ -191,7 +191,7 @@ public final class PeterMoves {
             Map.entry("radiant_heat", ArmPose.RAD_PALMS), Map.entry("gamma_lance", ArmPose.RAD_POINT), Map.entry("meltdown_pulse", ArmPose.RAD_FLARE),
             Map.entry("ground_pound", ArmPose.QUAKE_PUNCH_DOWN), Map.entry("shockwave", ArmPose.QUAKE_PALM), Map.entry("fault_line", ArmPose.QUAKE_UPHEAVAL),
             Map.entry("blitz", ArmPose.SPEED_FLURRY), Map.entry("lightning_throw", ArmPose.SPEED_THROW), Map.entry("whirlwind", ArmPose.SPEED_FLURRY),
-            Map.entry("time_fold", ArmPose.TIME_SNAP), Map.entry("slow_time", ArmPose.TIME_HALT), Map.entry("still_moment", ArmPose.TIME_STILL),
+            Map.entry("time_fold", ArmPose.TIME_TAKE), Map.entry("slow_time", ArmPose.TIME_HALT), Map.entry("still_moment", ArmPose.TIME_STILL),
             Map.entry("scream", ArmPose.SONIC_SCREAM), Map.entry("sonic_burst", ArmPose.SONIC_CRY), Map.entry("crescendo", ArmPose.SONIC_HOWL),
             Map.entry("dive", ArmPose.FLIGHT_CAST), Map.entry("gale", ArmPose.FLIGHT_CLAP), Map.entry("skyburst", ArmPose.FLIGHT_COIL),
             Map.entry("dominate", ArmPose.TELE_COMMAND), Map.entry("mind_spike", ArmPose.TELE_NIGHTMARE), Map.entry("mind_crush", ArmPose.TELE_HIVE),

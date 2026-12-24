@@ -61,6 +61,7 @@ final class SecondArt {
             case TIME_OWED -> owed(c, a, t);
             case TIME_CUTS_LAND -> landed(c, a, t);
             case TIME_THOUGHT -> thought(c, a, t);
+            case TIME_DIAL -> theirs(c, a, t);
             default -> { }
         }
     }
@@ -100,6 +101,23 @@ final class SecondArt {
         float part = held.shown - now, faint = 1 - .7F * held.eased(TimeMoves.FAINT, c.partial);
         if (mine) { if (held.lit(c.partial) > .05F) wrist(c, body, held, of, held.lit(c.partial)); return; }
         dial(c, back(body, c.partial), held, of, now, part, faint);
+    }
+
+    /** The same dial behind Sylar, Peter or anyone else with this power: what they have taken from people, and where it went. */
+    private static void theirs(Canvas c, Active a, float t) {
+        if (SetPieceClient.superseded(a, Piece.TIME_DIAL, 0) || !(a.bound(c) instanceof LivingEntity body) || !body.isAlive() || body.isInvisible()) return;
+        float life = a.piece().ticks, f = fade(t, a.scale() < .5F ? 16 : life, a.scale() > 1.5F || a.scale() < .5F ? 0 : 5, a.scale() < .5F ? 14 : 24);
+        if (f <= .02F) return;
+        Back back = back(body, c.partial);
+        int now = Math.round(a.scale()), of = 12;
+        for (int i = 0; i < of; i++) {
+            boolean big = i % 3 == 0;
+            Vec3 out = back.out(turn(i, of)), at = back.at.add(out.scale(DIAL));
+            // The newest gets there when the mark that was thrown does.
+            float k = i < now - 1 ? 1 : i == now - 1 ? smooth(9, 13, t) : 0;
+            if (k > .02F) bar(c, at, out, k * f, big, 1, false);
+            else if (f > .5F) empty(c, at, out, big ? 1.25F : 1, mix(BRONZE, AMBER, .45F));
+        }
     }
 
     /** The marks of a clock behind their shoulders, lit for as many seconds as they have. */

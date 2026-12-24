@@ -473,15 +473,21 @@ final class TimeArt {
         if (c.glow() && t < 6) c.glow(at, (.7F + .3F * s) * (1 - t / 6), PALE, .7F * near);
     }
 
-    /** One stretch of the road back, laid newest first: {@code scale} (0 to 20) is how far back it is. */
+    /**
+     * One stretch of the road back, laid newest first: {@code scale} (0 to 20) is how far back it is. It is the edge of a clock lying
+     * along the ground they walked, minute by minute, and each stretch is gone as soon as it has been undone.
+     */
     private static void road(Canvas c, Active a, float t) {
         float since = t - clamp(a.scale() * .5F, 0, 12);
-        if (since < 0 || since > 12) return;
-        Vec3 from = a.origin().add(0, .9, 0), to = a.target().add(0, .9, 0);
-        float f = (1 - since / 12) * clear(c, from, .7F, 2.5F);
-        seam(c, from.lerp(to, 0), from.lerp(to, out((since + 1) / 3)), .06F, false, f);
-        Vec3 way = norm(to.subtract(from), UP);
-        if (((int) a.scale()) % 3 == 0) marks(c, from.lerp(to, .5), way, .3F, .08F, .03F, -since * .02F, false, f);
+        if (since < 0 || since > 14 || c.solid()) return;
+        Vec3 from = a.origin().add(0, .07, 0), to = a.target().add(0, .07, 0);
+        float f = (1 - smooth(4, 14, since)) * clear(c, from, .7F, 2.5F);
+        Vec3 end = from.lerp(to, out((since + 1) / 3));
+        int n = Math.clamp((int) Math.round(from.distanceTo(end) / 1.3), 1, 14);
+        Vec3[] road = new Vec3[n + 1];
+        float[] lit = new float[n + 1];
+        for (int i = 0; i <= n; i++) { road[i] = from.lerp(end, i / (double) n); lit[i] = f; }
+        rails(c, road, lit, false, (int) a.scale());
     }
 
     /** The end of a road back: every hour that was undone falls in on you, backward, and the last one starts the clock. */

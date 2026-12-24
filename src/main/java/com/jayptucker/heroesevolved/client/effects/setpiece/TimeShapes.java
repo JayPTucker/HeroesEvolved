@@ -192,13 +192,50 @@ final class TimeShapes {
         if (c.glow()) c.glow(tail.add(0, .1, 0), .45F * size, PALE, .6F * f * clear(c, tail, .5F, 2.5F), tail.y - .05);
     }
 
+    /**
+     * The edge of a clock lying along {@code road}, minute by minute: two rails and the marks between them, every fifth a long one.
+     * {@code lit}: how bright at each point; {@code first}: how many minutes came before, so its long ones stay where they are.
+     */
+    static void rails(Canvas c, Vec3[] road, float[] lit, boolean hot, int first) {
+        int n = road.length;
+        if (n < 2 || c.solid()) return;
+        float day = day(c);
+        float[] col = hot ? GOLD : VIOLET, bright = hot ? PALE : ICE, halo = hot ? AMBER : DEEP, dark = hot ? BRONZE : DUSK;
+        Vec3[] over = new Vec3[n];
+        for (int i = 0; i < n; i++) {
+            Vec3 way = road[Math.min(n - 1, i + 1)].subtract(road[Math.max(0, i - 1)]).multiply(1, 0, 1);
+            over[i] = way.lengthSqr() < 1e-4 ? i > 0 ? over[i - 1] : new Vec3(.24, 0, 0) : side(way.normalize()).scale(.24);
+        }
+        float[] under = new float[n], wide = new float[n], core = new float[n];
+        for (int i = 0; i < n; i++) { under[i] = c.soft() ? unit(.5F * lit[i] * day) : .4F * lit[i]; wide[i] = c.soft() ? .09F : .12F; core[i] = .035F; }
+        for (int e = -1; e <= 1; e += 2) {
+            Vec3[] rail = new Vec3[n];
+            for (int i = 0; i < n; i++) rail[i] = road[i].add(over[i].scale(e));
+            c.ribbon(rail, wide, c.soft() ? dark : halo, under);
+            if (c.glow()) c.ribbon(rail, core, col, lit);
+        }
+        int each = 3;
+        for (int i = 0; i < n - 1; i++) for (int k = 0; k < each; k++) {
+            float u = k / (float) each, f = lerp(u, lit[i], lit[i + 1]);
+            boolean big = ((first + i) * each + k) % 5 == 0;
+            if (f <= .01F || !big && minimal()) continue;
+            Vec3 at = road[i].lerp(road[i + 1], u), l = over[i].lerp(over[i + 1], u).scale(big ? 1.7 : 1);
+            if (c.soft()) c.line(at.subtract(l), at.add(l), big ? .1F : .07F, dark, unit(.5F * f * day), unit(.5F * f * day));
+            else c.line(at.subtract(l), at.add(l), big ? .055F : .032F, big ? bright : col, f, f);
+        }
+    }
+
     // ---- Seconds
 
     /** One second: a small baton of solid gold, as marks the hours on a good watch, standing out along {@code out}. {@code k}: how much of it is there. */
     static void bar(Canvas c, Vec3 at, Vec3 out, float k, boolean big, float size, boolean bright) {
+        bar(c, at, out, k, big, size, bright, mix(GOLD, PALE, bright ? .75F : .2F));
+    }
+    /** As above, solid in a colour of its own: a second that is slowing down. */
+    static void bar(Canvas c, Vec3 at, Vec3 out, float k, boolean big, float size, boolean bright, float[] col) {
         if (k <= .02F) return;
         float len = (big ? .125F : .085F) * (.45F + .55F * k) * size, half = (big ? .026F : .02F) * size;
-        if (c.solid()) { baton(c, at, out, len, half, mix(GOLD, PALE, bright ? .75F : .2F)); return; }
+        if (c.solid()) { baton(c, at, out, len, half, col); return; }
         // By day a dark breath behind it, so gold still shows against grass and sky; then its own light.
         if (c.soft()) { c.glow(at, len * 1.7F, BRONZE, unit(.34F * k * (day(c) - 1))); return; }
         c.glow(at, len * 2.1F, AMBER, .42F * k);

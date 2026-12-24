@@ -552,7 +552,7 @@ final class SylarMoves {
                     if (Math.hypot(dx, dz) >= 2 && spared(hourOf(dx, dz), s.safeHour)) continue;
                     s.hurtFoe(hit, 8 * power(s), true);
                     s.stopped.put(hit.getUUID(), new SylarEntity.Stopped(hit.position(), s.tickCount + STOPPED_TICKS));
-                    AbilityEffects.send(l, Kind.TIME_STOP_PULSE, hit.position(), hit.getEyePosition(), 1.0);
+                    com.jayptucker.heroesevolved.time.MobSeconds.show(s, hit, STOPPED_TICKS);
                     if (hit instanceof ServerPlayer p) ScreenTintPayload.send(p, 0x605B3FD1, STOPPED_TICKS, ScreenTintPayload.Style.EDGE);
                 }
                 s.sound(c, SoundEvents.BELL_RESONATE, 2.0F, 0.5F);

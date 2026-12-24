@@ -67,6 +67,9 @@ public final class Seconds {
 
     private static long now(Entity e) { return e.getServer().overworld().getGameTime(); }
 
+    /** Somebody else took one ({@link MobSeconds}): there isn't another to be had yet. */
+    static void robbed(LivingEntity t, int ticks) { ROBBED.put(t.getUUID(), now(t) + ticks + AGAIN_LONG); }
+
     /** Whether this body has seconds of its own at all. */
     public static boolean lives(LivingEntity t) { return !(t instanceof ShapeDecoy) && !t.getType().is(NO_SECOND) && !com.jayptucker.heroesevolved.endgame.SylarCopies.is(t); }
 

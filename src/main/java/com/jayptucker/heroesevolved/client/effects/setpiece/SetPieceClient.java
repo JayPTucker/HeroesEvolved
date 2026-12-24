@@ -535,6 +535,7 @@ public final class SetPieceClient {
             EntropyBody.drawLive(c);
             CircuitArt.drawLive(c);
             TimeFieldArt.drawLive(c);
+            TimeWellArt.drawLive(c);
             SecondArt.drawLive(c);
             TrueBlueArt.drawLive(c);
             CompanyArt.drawLive(c);

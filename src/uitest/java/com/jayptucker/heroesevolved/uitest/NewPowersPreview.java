@@ -1088,7 +1088,7 @@ public final class NewPowersPreview {
         s.add(new Scene("d04-with-me", Lens.along(-6, 3, 1, 0, 1, 1)).set(p -> { foe(p, 1.5, 6, false); foe(p, -2, 11, false); }).at(0, p -> TimePreviewLink.hold(p, Press.SPRINT)).walk(2, 40).shoot(3, 8, 16, 26, 40));
         s.add(new Scene("d06-fist", near).set(p -> foe(p, 0, 2, false)).at(0, p -> { TimePreviewLink.evaded(p, (LivingEntity) ACTORS.getFirst()); TimePreviewLink.hold(p, Press.DODGE); }).shoot(2, 5, 10, 24, 48, 54));
         s.add(new Scene("d07-freeze-first", FIRST).hud().with(12).set(p -> { foe(p, 0, 6, false); arrow(p, 1.4, 9); }).at(2, TimePreviewLink::freeze).at(40, TimePreviewLink::go).shoot(4, 8, 14, 38, 42));
-        s.add(new Scene("e01-rewind", long_).set(p -> foe(p, 0, 6, false)).walk(0, 50).tap(70, rewind).shoot(68, 72, 76, 82, 90, 98, 108, 122));
+        s.add(new Scene("e01-rewind", long_).set(p -> foe(p, 0, 6, false)).walk(8, 88).tap(96, rewind).shoot(94, 98, 102, 107, 112, 118, 124, 136));
         s.add(new Scene("e02-dial", face).set(p -> foe(p, 0, 6, false)).at(110, p -> press(p, "dial", rewind)).at(150, p -> release(p, rewind)).shoot(114, 120, 134, 148, 154, 162));
         s.add(new Scene("e02-dial-first", FIRST).hud().set(p -> foe(p, 0, 6, false)).at(110, p -> press(p, "dial", rewind)).at(150, p -> release(p, rewind)).shoot(116, 134, 148, 156));
         s.add(new Scene("e03-road", Lens.still(-12, 5, 4, 0, 1, 4)).set(p -> foe(p, 0, -2, false)).walk(-12, 34).at(36, p -> pressed("road", TimePreviewLink.rewrite(p, "ROAD"), p)).shoot(34, 38, 42, 46, 50, 54, 60));
@@ -1112,18 +1112,26 @@ public final class NewPowersPreview {
         String seal = "time_manipulation_stasis_seal", clock = "time_manipulation_stopped_clock", mark = "time_manipulation_spatial_anchor", shortcut = "time_manipulation_shortcut", forward = "time_manipulation_fast_forward", thought = "time_manipulation_hold_that_thought", hole = "time_manipulation_singularity";
         s.add(new Scene("i01-seal", long_).with(20, seal).set(p -> foe(p, 0, 10, false)).tap(seal).at(14, p -> { arrow(p, 0, 10); arrow(p, .5, 11); arrow(p, -.5, 12); }).at(44, p -> { CooldownService.clearAll(p); press(p, "throw", seal); }).shoot(3, 8, 14, 24, 40, 46, 49, 54));
         s.add(new Scene("i02-stopped-clock", face).with(20, clock).set(p -> foe(p, 0, 4, false)).tap(clock).at(16, p -> arrow(p, 0, 7)).shoot(3, 8, 14, 22, 36, 54, 60, 64, 70));
-        s.add(new Scene("i03-anchor", near).with(20, mark).tap(mark).at(30, p -> { CooldownService.clearAll(p); p.teleportTo(p.serverLevel(), anchor.x, anchor.y, anchor.z + 8, 180, 0); }).at(40, p -> { press(p, "back", mark); }).shoot(3, 8, 16, 28, 42, 46, 52));
+        s.add(new Scene("i03-anchor", near).with(20, mark).at(0, p -> { if (AbilityUseService.activateAction(p, key(p, mark), true) != AbilityUseResult.SUCCESS) PreviewQuiet.report("NEW_POWERS FAIL anchor: not laid"); }).at(30, p -> { CooldownService.clearAll(p); p.teleportTo(p.serverLevel(), anchor.x, anchor.y, anchor.z + 8, 180, 0); }).at(40, p -> { press(p, "back", mark); }).shoot(3, 8, 16, 28, 42, 46, 52));
         s.add(new Scene("i04-shortcut", long_).with(20, shortcut).set(p -> { foe(p, 0, 9, false); look(p, 0, 1.2, 9); }).tap(shortcut).at(10, p -> { CooldownService.clearAll(p); press(p, "again", shortcut); }).at(22, p -> { CooldownService.clearAll(p); press(p, "again", shortcut); }).shoot(2, 4, 7, 12, 14, 18, 24, 28));
         s.add(new Scene("i05-forward", near).with(20, forward).set(p -> { foe(p, 0, 5, false); look(p, 0, 1.2, 5); }).tap(forward).shoot(3, 7, 12, 18, 26));
-        s.add(new Scene("i06-thought", near).with(20, thought).set(p -> { foe(p, 0, 5, false); look(p, 0, 1.2, 5); }).tap(thought).shoot(3, 8, 14, 24, 40, 60));
+        s.add(new Scene("i06-thought", near).with(20, thought).set(p -> { wolf(p, 0, 4); foe(p, 0, 7, false); look(p, 0, .5, 4); }).tap(thought).shoot(3, 8, 14, 24, 40, 60));
+        s.add(new Scene("i09-singularity-close", Lens.still(-8, 4, 5, 0, 3, 9)).with(20, hole).set(p -> { foe(p, 0, 8, false); foe(p, 3, 10, false); look(p, 0, 3, 9); }).tap(hole).shoot(5, 14, 30, 50, 80, 101, 104, 108, 114));
+        s.add(new Scene("i10-singularity-night", Lens.still(-8, 4, 5, 0, 3, 9)).time(NIGHT).with(20, hole).set(p -> { foe(p, 0, 8, false); look(p, 0, 3, 9); }).tap(hole).shoot(14, 50, 104, 108));
         s.add(new Scene("i07-singularity", FAR).with(20, hole).set(p -> { foe(p, 0, 8, false); foe(p, 4, 10, false); look(p, 0, .5, 9); }).tap(hole).shoot(4, 12, 24, 40, 60, 80, 100));
         s.add(new Scene("i08-thousand", Lens.still(-14, 7, 8, 0, 1, 8)).with(20, "time_manipulation_thousand_cuts").set(p -> { TimePreviewLink.sword(p); TimePreviewLink.seconds(p, 12); for (int i = 0; i < 7; i++) foe(p, i % 2 == 0 ? 2.4 : -2, 4 + i * 1.7, false); look(p, 2.4, 1.2, 4); }).at(0, p -> pressed("thousand", TimePreviewLink.fold(p, Press.SPRINT), p)).shoot(2, 6, 10, 14, 18, 22, 26, 32, 38));
-        s.add(new Scene("j01-ten-past-ten", FAR).with(20).set(p -> { foe(p, 0, 8, false); foe(p, 1.4, 8.6, false); look(p, 0, 1.2, 8); }).at(0, p -> ultimate(p, "time_manipulation_hour_hand")).shoot(4, 10, 16, 24, 34, 46, 58, 66, 70, 73, 78, 90));
-        s.add(new Scene("j02-ten-past-ten-sword", FAR).time(DUSK).with(20).set(p -> { TimePreviewLink.sword(p); foe(p, 0, 8, false); foe(p, 1.4, 8.6, false); look(p, 0, 1.2, 8); }).at(0, p -> ultimate(p, "time_manipulation_hour_hand")).shoot(10, 16, 24, 34, 46, 58, 66, 70, 73, 78));
-        s.add(new Scene("j03-lifeline", FAR).with(20).set(p -> { wolf(p, 2, 1); foe(p, 0, 6, false); }).at(0, p -> ultimate(p, "time_manipulation_time_loop")).shoot(6, 14, 22, 40, 90));
-        s.add(new Scene("j04-borrowed", FAR).with(20).set(p -> { wolf(p, 2, 1); foe(p, 0, 6, false); }).at(0, p -> ultimate(p, "time_manipulation_borrowed_time")).shoot(6, 14, 22, 40, 90));
+        s.add(new Scene("j01-ten-past-ten", FAR).with(20).set(p -> { foe(p, 0, 8, false); foe(p, 1.4, 8.6, false); look(p, 0, 1.2, 8); }).at(0, p -> ultimate(p, "hour_hand")).shoot(4, 10, 16, 24, 34, 46, 58, 66, 70, 73, 78, 90));
+        s.add(new Scene("j02-ten-past-ten-sword", FAR).time(DUSK).with(20).set(p -> { TimePreviewLink.sword(p); foe(p, 0, 8, false); foe(p, 1.4, 8.6, false); look(p, 0, 1.2, 8); }).at(0, p -> ultimate(p, "hour_hand")).shoot(10, 16, 24, 34, 46, 58, 66, 70, 73, 78));
+        s.add(new Scene("j03-lifeline", FAR).with(20).set(p -> { wolf(p, 2, 1); foe(p, 0, 6, false); }).at(0, p -> ultimate(p, "time_loop")).shoot(6, 14, 22, 40, 90));
+        s.add(new Scene("j04-borrowed", FAR).with(20).set(p -> { wolf(p, 2, 1); foe(p, 0, 6, false); }).at(0, p -> ultimate(p, "borrowed_time")).shoot(6, 14, 22, 40, 90));
         s.add(new Scene("k01-style", near).with(20).set(p -> foe(p, 0, 2.4, true)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).shoot(1, 3, 6, 11, 14, 20, 23, 29, 32));
         s.add(new Scene("k02-dodge", near).with(20).set(p -> foe(p, 0, 2.6, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.LEFT)).shoot(1, 3, 6, 10, 16));
+        // A blast in time that has stopped, and in time that has slowed; then the same after dark
+        for (boolean night : new boolean[]{false, true}) {
+            Lens off = Lens.still(-11, 4, 2, 0, 2, 9);
+            s.add(new Scene(night ? "m03-blast-held-night" : "m01-blast-held", off).time(night ? NIGHT : NOON).with(20).set(p -> foe(p, 0, 9, false)).at(0, TimePreviewLink::freeze).at(12, p -> boom(p, 9)).at(60, TimePreviewLink::go).shoot(16, 40, 61, 64, 70));
+            s.add(new Scene(night ? "m04-blast-slow-night" : "m02-blast-slow", off).time(night ? NIGHT : NOON).with(20).set(p -> foe(p, 0, 9, false)).at(0, TimePreviewLink::slow).at(12, p -> boom(p, 9)).at(90, TimePreviewLink::go).shoot(14, 18, 24, 32, 42, 56));
+        }
         s.add(new Scene("l01-hour", long_).time(DUSK).with(20).set(p -> { TimePreviewLink.sword(p); foe(p, 0, 5, false); foe(p, 2, 9, false); arrow(p, 1, 10); }).at(0, TimePreviewLink::hour).walk(8, 40).at(70, TimePreviewLink::owe).shoot(2, 6, 12, 20, 34, 50, 64, 74, 90, 110));
         s.add(new Scene("l02-hour-back", BACK).time(DUSK).hud().with(20).set(p -> { TimePreviewLink.sword(p); foe(p, 0, 7, false); }).at(0, TimePreviewLink::hour).walk(8, 40).shoot(6, 20, 50));
         return s;
@@ -1251,6 +1259,7 @@ public final class NewPowersPreview {
         var result = AbilityUseService.activateAction(p, key(p, move), false);
         if (result != AbilityUseResult.SUCCESS) PreviewQuiet.report("NEW_POWERS FAIL " + scene + ": " + move + " refused: " + result);
     }
+    private static void boom(ServerPlayer p, double ahead) { p.serverLevel().explode(null, anchor.x, anchor.y + 2, anchor.z + ahead, 4, net.minecraft.world.level.Level.ExplosionInteraction.NONE); }
     private static void release(ServerPlayer p, String move) { AbilityUseService.releaseAction(p, key(p, move)); }
     /** The first of the two may have nothing to do by itself, so a refusal here is no fault. */
     private static void both(ServerPlayer p, String a, String b) { for (String k : new String[] {a, b}) AbilityUseService.activateAction(p, key(p, k), false); release(p, a); release(p, b); }

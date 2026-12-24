@@ -1122,7 +1122,12 @@ public enum Piece {
     // What the rest of the power says with (TimeEffects turns its old cues into these). TIME_HOLE: somebody went from origin to target.
     // TIME_TAKES: something takes hold, scale how wide. TIME_BURST: a moment breaks open. TIME_ROAD: one stretch of a road back, scale how
     // far back (0 to 20). TIME_ARRIVE: the end of one. TIME_PULSE: the clock where time is changed, scale its reach, seed 1 if it stopped.
-    TIME_HOLE(16), TIME_TAKES(24), TIME_BURST(20), TIME_ROAD(26), TIME_ARRIVE(26), TIME_PULSE(16);
+    TIME_HOLE(16), TIME_TAKES(24), TIME_BURST(20), TIME_ROAD(26), TIME_ARRIVE(26), TIME_PULSE(16),
+    // A Singularity (time/SingularityService, drawn by TimeWellArt), origin where it is, target a block along the way it leans. TIME_WELL
+    // until TIME_WELL_SHUT, the same two places: scale how far it throws, or under 1 if it only goes out.
+    TIME_WELL(com.jayptucker.heroesevolved.time.SingularityService.LIFETIME + 4), TIME_WELL_SHUT(26),
+    // TIME_DIAL: the marks behind somebody who has this power and isn't a player (time/MobSeconds), scale how many, told again at each change.
+    TIME_DIAL(260);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

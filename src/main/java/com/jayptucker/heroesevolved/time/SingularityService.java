@@ -3,9 +3,9 @@ package com.jayptucker.heroesevolved.time;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
-import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
-import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
+import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
@@ -94,6 +94,7 @@ public final class SingularityService {
         Hole hole = new Hole(player, center, powerLevel);
         HOLES.put(player.getUUID(), hole);
         ServerLevel level = hole.level;
+        SetPiecePayload.send(level, Piece.TIME_WELL, center, center.add(DISK_NORMAL), 1, null);
         level.playSound(null, center.x, center.y, center.z, SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.9F, 0.5F);
         level.playSound(null, center.x, center.y, center.z, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.PLAYERS, 1.2F, 0.5F);
         ArmPosePayload.show(player, ArmPose.TIME_CRUSH, 20);
@@ -120,17 +121,13 @@ public final class SingularityService {
             if (owner.isRemoved() || !owner.isAlive() || owner.serverLevel() != hole.level || !PowerRules.canAct(owner)) {
                 HOLES.remove(owner.getUUID());
                 release(hole);
-                AbilityEffects.send(hole.level, Kind.TIME_SINGULARITY_COLLAPSE, hole.center, hole.center.add(DISK_NORMAL), 0.4);
+                SetPiecePayload.send(hole.level, Piece.TIME_WELL_SHUT, hole.center, hole.center.add(DISK_NORMAL), .4F, null);
                 continue;
             }
             int age = hole.age();
             if (age >= LIFETIME) { HOLES.remove(owner.getUUID()); collapse(hole); continue; }
             float strength = Math.min(1, age / (float) FORMING);
             pull(hole, strength);
-            if (age % 2 == 0) {
-                float size = strength * (1 - Math.max(0, age - (LIFETIME - 8)) / 12F);
-                AbilityEffects.send(hole.level, Kind.TIME_SINGULARITY, hole.center, hole.center.add(DISK_NORMAL), Math.max(0.15, size));
-            }
             if (age % 20 == 10) hole.level.playSound(null, hole.center.x, hole.center.y, hole.center.z, SoundEvents.BEACON_AMBIENT,
                     SoundSource.PLAYERS, 1.5F, 0.5F);
         }
@@ -196,7 +193,7 @@ public final class SingularityService {
         ServerLevel level = hole.level;
         Vec3 center = hole.center;
         ServerPlayer owner = hole.owner;
-        AbilityEffects.send(level, Kind.TIME_SINGULARITY_COLLAPSE, center, center.add(DISK_NORMAL), COLLAPSE_RADIUS);
+        SetPiecePayload.send(level, Piece.TIME_WELL_SHUT, center, center.add(DISK_NORMAL), (float) COLLAPSE_RADIUS, null);
         float damage = 3 + .5F * hole.powerLevel;
         // Whoever is still in the middle of the second it took from them has it cut short: they go with the rest.
         for (LivingEntity held : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(COLLAPSE_RADIUS), t -> owner.getUUID().equals(SpaceTimeService.holder(t))))

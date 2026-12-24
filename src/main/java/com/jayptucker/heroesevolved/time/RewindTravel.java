@@ -165,7 +165,7 @@ public final class RewindTravel {
             if (player == null || !player.isAlive()) { land(server, trip); continue; }
             trip.age++;
             if (trip.age >= trip.stops.size() - 1) { land(server, trip); continue; }
-            Stop previous = trip.stops.get(trip.age - 1), stop = trip.stops.get(trip.age);
+            Stop stop = trip.stops.get(trip.age);
             ServerLevel level = server.getLevel(stop.dimension);
             if (level == null) { land(server, trip); continue; }
             boolean crossing = level != player.serverLevel();
@@ -173,8 +173,6 @@ public final class RewindTravel {
             player.setDeltaMovement(Vec3.ZERO);
             player.resetFallDistance();
             if (crossing || !stop.dimension.equals(trip.shown)) show(trip, player);
-            else if (trip.age % 2 == 0 && previous.dimension.equals(stop.dimension) && previous.at.distanceToSqr(stop.at) > 0.01)
-                AbilityEffects.send(level, Kind.TEMPORAL_REWIND, previous.at, stop.at, 1 - trip.age / (double) trip.stops.size());
         }
     }
 
