@@ -91,8 +91,16 @@ public final class InheritancePreview {
             new Shot("mock", 1, 7, new Cam(7.2, 2.9, 2.2, .9), (e, f, p) -> { friends(e, p); f.told.remove("say.copies"); p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(20); p.setHealth(20); f.otherHandAt = f.ticks + 400; e.still(false); f.ticks = Math.max(f.ticks, InheritanceGeometry.COPIES_FROM); InheritanceMoves.begin(f, p, InheritanceMoves.byId("copies")); },
                     7, 12, 16, 20, 25, 28, 31, 34, 37, 41, 46, 50, 55, 58, 62, 68, 74, 80, 84, 86, 90, 97, 103, 108),
             new Shot("hand", 1, 5, new Cam(12.5, 4.6, 2.4, 1.2), (e, f, p) -> { friends(e, p); e.still(false); f.otherHandAt = 0; f.ready.put("copies", f.ticks + 9999); InheritanceMoves.begin(f, p, InheritanceMoves.TALONS); }, 8, 20, 30, 34, 38, 44, 60, 80),
+            // What he does about a crowd: a line through each of them at once, and the power drawn out of one of them (from the side, and as they see it).
+            new Shot("finger", 1, 7, new Cam(13.5, 6.4, 2, .8), (e, f, p) -> { friends(e, p); e.still(false); f.otherHandAt = f.ticks + 400; InheritanceMoves.begin(f, p, InheritanceMoves.byId("finger")); }, 4, 10, 17, 22, 24, 26, 30, 38, 41, 43),
+            new Shot("finger_near", 1, 7, new Cam(4.6, 1.9, 1.2, 1.3), (e, f, p) -> { friends(e, p); e.still(false); f.otherHandAt = f.ticks + 400; InheritanceMoves.begin(f, p, InheritanceMoves.byId("finger")); }, 6, 14, 22, 24, 25, 40, 42),
+            new Shot("hunger", 1, 7, new Cam(10.5, 3.6, 3, 1.3), (e, f, p) -> hunger(e, f, p), 6, 14, 22, 28, 44, 62, 84, 102, 106, 109, 114, 124),
+            new Shot("hunger_eyes", 1, 7, new Cam(0, 0, 0, 0), (e, f, p) -> hunger(e, f, p), 14, 28, 62, 102, 107, 112, 130),
+            new Shot("hunger_cut", 1, 7, new Cam(10.5, 3.6, 3, 1.3), (e, f, p) -> hunger(e, f, p), 58, 62, 64, 68, 76),
             // The end of his reveal: two of the three friends and the player wear a charge, and Cam doesn't.
             new Shot("free", 1, 7, new Cam(12.5, 4.6, 2.4, 1.2), InheritancePreview::free, 6, 12, 18, 40, 47, 50, 53, 56, 66, 80, 96, 103, 107, 111, 114, 116, 119, 126, 150, 182, 192, 204),
+            // All he says when he shows himself, line by line, and then what he does about their suits: real MekaSuits, with Mekanism's jar in the run.
+            new Shot("reveal", 1, 7, new Cam(6.4, 2.7, 3.2, 1.35), InheritancePreview::reveal, spoken()),
             new Shot("free_near", 1, 7, new Cam(4.2, 1.9, 1.4, 1.2), InheritancePreview::free, 30, 42, 50, 54, 60, 84, 104, 109, 113, 115, 117, 122, 135, 165),
             new Shot("free_eyes", 1, 7, new Cam(0, 0, 0, 0), InheritancePreview::free, 6, 12, 47, 53, 58, 80, 103, 115, 126),
             new Shot("grounded", 1, 5, NEAR, (e, f, p) -> { e.still(true); f.supercharge(InheritanceGeometry.supercharged(4)); }, 6, 20, 32, 34, 36, 40, 46, 56),
@@ -185,7 +193,7 @@ public final class InheritancePreview {
             for (int at : s.at) last = Math.max(last, at);
             Vec3 him = at(STAGE.x, STAGE.z);
             if (s.id.equals("cover")) him = him.add(0, 0, 0);
-            if (s.id.equals("free_eyes")) { TempestCamera.fix(null, null); Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON); }
+            if (s.id.endsWith("_eyes")) { TempestCamera.fix(null, null); Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON); }
             else look(s.cam.side == 0 ? new Cam(17, 6, 0, 2) : s.cam, s.phase == 3 && (s.id.equals("endings") || s.id.equals("ribs") || s.id.equals("cover")) ? at(.5, 6.5) : him);
             server(p -> { var e = EndBattle.current(); prepare(e, p, s); });
             return;
@@ -199,15 +207,26 @@ public final class InheritancePreview {
         });
         if (s.id.equals("copies") && clock == 6 + 170) server(p -> { var e = EndBattle.current(); if (!e.duel.copies.isEmpty()) InheritanceCopies.shatter(e.duel.copies.getFirst(), true); });
         if (s.id.equals("copies") && clock == 6 + 200) server(p -> { for (var c : List.copyOf(EndBattle.current().duel.copies)) c.home(); });
+        if (s.id.equals("reveal") && clock == last + 5) server(p -> { for (ServerPlayer q : EndBattle.current().fighters()) PreviewQuiet.report("INHERIT_reveal after: " + left(q)); });
+        if (s.id.equals("hunger_cut") && clock == 6 + 60) server(p -> { var e = EndBattle.current(); for (var q : List.copyOf(FRIENDS)) { e.sylar.invulnerableTime = 0; e.sylar.hurt(q.damageSources().playerAttack(q), 20); } });
         if (s.id.equals("grounded") && clock == 6 + 30) server(p -> EndBattle.current().duel.wear(1));
         if (s.id.startsWith("free") && clock == last + 5) server(p -> PreviewQuiet.report("INHERIT_" + s.id + " " + CELLS.values() + " " + EndBattle.status(p.getServer())));
-        if ((s.id.startsWith("copies") || s.id.equals("mock") || s.id.startsWith("free") || s.id.equals("hand")) && clock > 6) server(p -> keep(EndBattle.current()));
+        if ((s.id.startsWith("copies") || s.id.equals("mock") || s.id.startsWith("free") || s.id.equals("reveal") || s.id.equals("hand") || crowd(s)) && clock > 6) server(p -> keep(EndBattle.current()));
         if (s.id.equals("returned") && clock == 6 + 26) server(p -> { var f = EndBattle.current().duel; for (var stone : List.copyOf(f.stones)) f.turnStone(stone, p, 1); });
         if (s.id.equals("hurled") && clock == 6 + 26) server(p -> { var f = EndBattle.current().duel; for (var rock : List.copyOf(f.rocks)) InheritanceGifts.turn(f, rock, p, 1); });
         if ((s.id.equals("catch") || s.id.equals("bullets") || s.id.equals("siphon")) && clock == last + 5) server(p -> PreviewQuiet.report("INHERIT_" + s.id + " health " + p.getHealth() + " charge " + charge + " " + EndBattle.sylarStatus()));
         if (s.id.equals("stance") && clock == 6) server(p -> EndBattle.current().duel.wear(.5F));
         for (int at : s.at) if (clock == 6 + at) capture = String.format("%02d-%s-p%d-%03d.png", shot, s.id, s.phase, at);
         if (clock % 5 == 0) server(p -> { if (clock < 8 || !s.id.equals("catch") && !s.id.equals("bullets")) p.setHealth(p.getMaxHealth()); p.clearFire(); aside(p); });
+    }
+
+    private static boolean crowd(Shot s) { return s.id.startsWith("finger") || s.id.startsWith("hunger"); }
+    private static void hunger(EndBattle.Encounter e, Inheritance f, ServerPlayer p) {
+        friends(e, p);
+        e.still(false);
+        e.suppressed.clear();
+        f.otherHandAt = f.ticks + 400;
+        InheritanceMoves.begin(f, p, InheritanceMoves.byId("hunger"));
     }
 
     /** Three others in the fight, wherever a photograph wants a party; they stand where they are put. */
@@ -241,8 +260,50 @@ public final class InheritancePreview {
         charge = 100_000;
         return FRIENDS;
     }
+    /** From just after he steps out of the shell: when each line has been said, and then through the bolts, the charge and the last line. */
+    private static int[] spoken() {
+        List<Integer> at = new ArrayList<>();
+        int from = EndGeometry.SYLAR_AT + 1;
+        for (int i = 0; i < EndGeometry.REVEAL_AT.length; i++) at.add((i + 1 < EndGeometry.REVEAL_AT.length ? i == 3 ? EndGeometry.ARRIVAL_AT : EndGeometry.REVEAL_AT[i + 1] : EndGeometry.CHANGE_TICKS) - 6 - from);
+        at.add(EndGeometry.REVEAL_AT[4] - 6 - from);
+        int free = EndGeometry.CHANGE_TICKS - from;
+        for (int t : new int[]{EndGeometry.FREE_REACH - 4, EndGeometry.FREE_BOLT + 4, 85, EndGeometry.FREE_DRY - 3, EndGeometry.FREE_BURST + 3, EndGeometry.FREE_LINE + 50}) at.add(free + t);
+        return at.stream().sorted().mapToInt(i -> i).toArray();
+    }
+    /** A whole MekaSuit, full, as its own charger would fill it; false where Mekanism isn't in the run. */
+    private static boolean mekasuit(ServerPlayer p) {
+        for (var piece : java.util.Map.of(net.minecraft.world.entity.EquipmentSlot.HEAD, "helmet", net.minecraft.world.entity.EquipmentSlot.CHEST, "bodyarmor",
+                net.minecraft.world.entity.EquipmentSlot.LEGS, "pants", net.minecraft.world.entity.EquipmentSlot.FEET, "boots").entrySet()) {
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.ResourceLocation.parse("mekanism:mekasuit_" + piece.getValue())).orElse(null);
+            if (item == null) return false;
+            var stack = new ItemStack(item);
+            var cell = stack.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM);
+            for (int i = 0; i < 20_000 && cell.receiveEnergy(Integer.MAX_VALUE, false) > 0; i++) ;
+            p.setItemSlot(piece.getKey(), stack);
+        }
+        return true;
+    }
+    /** What is left in everything {@code p} wears, of what it holds. */
+    private static String left(ServerPlayer p) {
+        StringBuilder out = new StringBuilder(p.getScoreboardName());
+        for (ItemStack worn : p.getArmorSlots()) {
+            var cell = worn.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM);
+            if (cell != null) out.append(' ').append(worn.getItem()).append(' ').append(cell.getEnergyStored()).append('/').append(cell.getMaxEnergyStored());
+        }
+        return out.toString();
+    }
+    private static void reveal(EndBattle.Encounter e, Inheritance f, ServerPlayer p) {
+        change(e, p);
+        for (ServerPlayer q : List.of(p, FRIENDS.get(0), FRIENDS.get(1))) if (!mekasuit(q)) PreviewQuiet.report("INHERIT_reveal: no Mekanism in this run (-Pterralith=<a folder with its jar>)");
+        for (ServerPlayer q : e.fighters()) PreviewQuiet.report("INHERIT_reveal before: " + left(q));
+    }
     /** Back to the last moment of what he says when he shows himself, with charged suits in front of him. */
     private static void free(EndBattle.Encounter e, Inheritance f, ServerPlayer p) {
+        change(e, p);
+        if (!e.toFreeEnergy()) PreviewQuiet.report("INHERIT_free: nobody is wearing a charge");
+    }
+    /** He has just stepped out of the shell, and hasn't said a word. */
+    private static void change(EndBattle.Encounter e, ServerPlayer p) {
         friends(e, p);
         CELLS.clear();
         e.suits.clear();
@@ -259,7 +320,6 @@ public final class InheritancePreview {
         e.lay = e.sylar.position();
         e.stageAge = EndGeometry.SYLAR_AT + 1;
         e.updateBar();
-        if (!e.toFreeEnergy()) PreviewQuiet.report("INHERIT_free: nobody is wearing a charge");
     }
     private static void keep(EndBattle.Encounter e) {
         for (int i = 0; i < FRIENDS.size(); i++) {

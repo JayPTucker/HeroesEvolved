@@ -37,7 +37,7 @@ import java.util.UUID;
 public final class EndPartyGameTests {
     private static final int FULL = 100_000;
     /** Where up to six of them stand: a few strides from him to right across the island. */
-    static final double[][] SPOTS = {{14.5, 17.5}, {9.5, 12.5}, {22.5, 14.5}, {30.5, 8.5}, {4.5, 4.5}, {20.5, 1.5}};
+    static final double[][] SPOTS = {{14.5, 17.5}, {9.5, 12.5}, {22.5, 14.5}, {30.5, 8.5}, {18.5, 5.5}, {6.5, 16.5}};
 
     /** Suits that swallow a whole blow for charge, as MekaSuit does: the blow is cancelled and paid for out of the cell. */
     private static final Map<UUID, EnergyStorage> SWALLOWS = new HashMap<>();

@@ -204,6 +204,7 @@ right. Kept: the stages, the knots and locks, the fall, the reveal, and everythi
 | The Dragon's fight and look | `endgame/SealFight`, `SealGeometry`; `entity/client/SealBody` (hide, plates, horns), `setpiece/SealArt` |
 | Sylar's fight | `endgame/Inheritance` on the shared `combat/duel/Duel`; `InheritanceMoves`, `InheritanceGifts`, `InheritanceGeometry`, `InheritanceView` |
 | Draining powered armor, his copies, the charge he takes at the reveal | `endgame/SuitDrain`, `InheritanceCopies`, `FreeEnergy`; `setpiece/FreeEnergyArt` |
+| What a crowd meets | `endgame/Crowd` (every number that grows with it), `InheritanceCrowd` (One Finger, The Hunger), `SealShackles` |
 | Sylar's look | `entity/client/Dragonskin` (claws, wings, tail), `GhostDragon`, `setpiece/InheritanceArt`, `DragonWing` |
 | The sky | `client/effects/EndSky` |
 | The Dragon's words before the fight | `EndBattle.GREETING`, `endgame/Greeting` ([power-interactions.md](../../../../docs/agents/power-interactions.md)) |
@@ -231,6 +232,24 @@ right. Kept: the stages, the knots and locks, the fall, the reveal, and everythi
   still) before and after. What fixed it: a string swings round part way to whoever has been left alone longest
   (`Inheritance.aim`), the hand that isn't fighting throws at the rest (`tickOtherHand`), the Dragon drops a loose shard on
   everyone it isn't biting (`SealFight.scatter`), and one-target gifts take everyone who fits (the Siphon).
+- **A boss for six is a different fight, not a longer one** (the user, December 23, 2026: "we may have 6 people fighting him...
+  the way back Sylar fight and wither fight was a piece of cake for all 6 of us"). Six people bring six times the damage, always
+  have somebody free, and never stand where a mark went down. More health alone gives six people the same easy fight for
+  longer. `Crowd.press` (0 at two fighters, 1 at six) drives everything that grows, in one class: health, the caps, his guard,
+  rests, blows. What each fixed, measured with bots:
+  - *Every slow move was broken off.* One charged blow stopped it, and one of six is always ready with one, so his best moves
+    never happened. Now two thirds of them must land one in the same windup (`Crowd.together`), and blows that did no damage
+    because a friend's landed first still count (`EndBattle.jolt`), or hitting him together would look like it did nothing.
+  - *Everybody who kept moving was safe.* Marks fixed where a runner stood miss them. Leaps, dives, rocks and One Finger aim
+    where they will be (`Inheritance.ahead`); the mark is still fixed at the windup, so changing direction beats it.
+  - *Whoever stood at bow's length was forgotten.* A move that takes everyone at once (One Finger) and a hand that never rests.
+  - *Nobody needed anybody.* Give a crowd something one player can't solve: a thief only friends can stop (The Hunger), a chain
+    two must break together (the shackles).
+- **Measure a fight before calling it hard.** A throwaway game test with six bots who circle, swing, shoot, dodge half of what
+  comes, eat when low and run apart when chained gives, in a minute, how long he lasts, hearts lost per player per minute, deaths,
+  the longest anybody went untouched, and which code landed each blow. Aim, for six in full Protection IV netherite: four to
+  five minutes, about 15 hearts a player a minute, about one death each. Before this the same six lost 5 hearts a minute, never
+  died, and won in 2:20. Check four and one as well: they must not be crushed by what was done for six.
 - **Copies of a boss are small `Duel`s on his own figure** (`InheritanceCopies`): they borrow his strings and art at half
   damage, take one opponent each, and are entities with a flag (`SylarEntity.COPY`), so every "is this Sylar" question
   (bullets, tooltips, music, credit) must be asked of a copy too. Each outlives nothing: his guard breaking, a phase, a

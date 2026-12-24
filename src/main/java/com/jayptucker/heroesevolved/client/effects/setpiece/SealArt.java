@@ -274,7 +274,9 @@ final class SealArt {
         for (int i = 0; i < line.length; i++) {
             float k = i / (line.length - 1F), belly = 4 * k * (1 - k);
             Vec3 p = from.lerp(to, k).add(0, -sag * belly, 0).add(side.scale(sway * belly * sin(c.time() * .11F + k * 4)));
-            double floor = ground(c, p).y + LIES;
+            // (Over the edge of a step, not through it.)
+            Vec3 on = flat(to.subtract(from)).scale(.45);
+            double floor = Math.max(ground(c, p).y, Math.max(ground(c, p.add(on)).y, ground(c, p.subtract(on)).y)) + LIES;
             line[i] = p.y < floor && floor < from.y + 4 && k > .02F ? new Vec3(p.x, floor, p.z) : p;
         }
         return line;

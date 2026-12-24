@@ -638,7 +638,6 @@ public final class Inheritance extends Duel {
         Vec3 chest = body.position().add(0, 1.3, 0);
         SetPiecePayload.sendSeeded(level, Piece.INHERIT_CLASH, chest, chest.add(facing), 0.7F, sylar, 0, 2);
         sound(chest, SoundEvents.RAVAGER_HURT, 0.8F, 1.2F);
-        warnOnce("together");
         return false;
     }
 

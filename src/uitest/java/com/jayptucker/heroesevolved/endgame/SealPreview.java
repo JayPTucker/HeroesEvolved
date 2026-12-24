@@ -80,6 +80,16 @@ public final class SealPreview {
         InheritancePreview.friends(e, p, places);
         PreviewQuiet.report("SEAL_loose " + e.seal.operator(SealFight.OPERATOR.indexOf(Move.BITE), p));
     }
+    /** Four of them, chained two by two: one pair pulls apart (at {@code APART}), and the other's chain shuts. */
+    private static final int APART = 60;
+    private static void shackles(EndBattle.Encounter e, ServerPlayer p) {
+        List<Vec3> places = new ArrayList<>();
+        for (double[] off : new double[][]{{5, -4}, {-8, 6}, {-3, 10}}) places.add(new Vec3(STAGE.x + off[0], e.seal.ground(STAGE.x + off[0], STAGE.z + off[1]), STAGE.z + off[1]));
+        InheritancePreview.friends(e, p, places);
+        at(e, p, 17);
+        e.seal.shackles.clear();
+        PreviewQuiet.report("SEAL_shackles " + e.seal.shackles.begin() + " chains: " + e.seal.shackles.status());
+    }
     private static final Act NOTHING = (e, p) -> {};
     private static final List<Shot> SHOTS = new ArrayList<>(List.of(
             new Shot("perch", 1, new Cam(20, 3, 0, 0, View.FLANK), true, NOTHING, 20, 40),
@@ -89,6 +99,8 @@ public final class SealPreview {
             move("bite", 1, Move.BITE, NEAR, 6, 10, 13),
             move("tail", 1, Move.TAIL, NEAR, 10, 16, 19, 24),
             new Shot("loose", 1, new Cam(24, 11, .45, 2), false, SealPreview::loose, 3, 8, 12, 16, 22, 26, 30, 36),
+            new Shot("shackles", 1, new Cam(15, 6.5, .2, 1), false, SealPreview::shackles, 3, 8, 14, 20, 24, 28, 40, APART + 2, APART + 5, APART + 9, 120, 160, 172, 175, 178, 184),
+            new Shot("shackles_near", 1, new Cam(7, 2.6, .05, 1), false, SealPreview::shackles, 6, 16, 26, 40, 100),
             move("buffet", 1, Move.BUFFET, NEAR, 12, 18, 22, 28, 34),
             move("scorch", 1, Move.SCORCH, NEAR, 14, 22, 27, 34),
             move("rush", 1, Move.RUSH, WIDE, 14, 21, 27, 33),
@@ -234,6 +246,10 @@ public final class SealPreview {
             else { e.boss().setHealth(e.boss().getMaxHealth() * (s.phase == 2 ? .6F : .25F)); e.phaseChange(); }
         });
         if (clock == 7 || clock == 13 || s.follows) look(s.cam);
+        if (s.id.equals("shackles") && clock == 8 + APART) server(p -> {
+            var e = EndBattle.current();
+            for (var c : e.seal.shackles.chains) if (!c.holds(p)) { Vec3 to = c.a.position().add(c.a.position().subtract(c.b.position()).multiply(1, 0, 1).normalize().scale(SealGeometry.SHACKLE_SNAPS)); c.a.setPos(to.x, e.seal.ground(to.x, to.z), to.z); }
+        });
         for (int at : s.at) if (clock == 8 + at) capture = String.format("%02d-%s-p%d-%03d.png", shot, s.id, s.phase, at);
         if (clock % 5 == 0) server(p -> { p.setHealth(p.getMaxHealth()); p.clearFire(); aside(p); });
     }

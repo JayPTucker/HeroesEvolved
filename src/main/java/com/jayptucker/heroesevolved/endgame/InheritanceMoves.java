@@ -787,6 +787,8 @@ final class InheritanceMoves {
         move.pulse().run(f);
         if (f.casting != move || f.castAge < f.castWindup) return;
         f.casting = null;
+        // Somebody tried to stop it, and there weren't enough of them on him.
+        if (move.breakable() && !f.heavies.isEmpty()) f.warnOnce("together");
         f.rest = f.chained ? 3 : Crowd.rest(rest(f.e.phase, f.level.random), f.fighters().size());
         f.holdSwing = Math.max(f.holdSwing, f.ticks + 9);
         f.fresh();

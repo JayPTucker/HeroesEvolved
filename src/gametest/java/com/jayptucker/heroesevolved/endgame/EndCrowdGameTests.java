@@ -81,8 +81,10 @@ public final class EndCrowdGameTests {
     @GameTest(template = "rewind_empty", batch = "endcrowd_03", timeoutTicks = 200)
     public static void oneFingerCutsEverybodyAtOnce(GameTestHelper h) {
         for (int phase = 1; phase <= 3; phase++) party(h, 6, true, phase, (e, party) -> {
+            // (The stones he brings down as the last phase begins would shelter some of them.)
+            e.duel.clearPiles();
             begin(h, e, party.getFirst(), "finger");
-            h.assertTrue(e.duel.lines.size() == 6, "A line for each of the six (" + e.duel.lines.size() + ")");
+            h.assertTrue(e.duel.lines.size() == 6, "A line for each of the six (" + e.duel.lines.size() + "; hidden from him: " + hidden(e, party) + ")");
             int sets = InheritanceGeometry.fingers(e.phase);
             for (int i = 0; i < sets; i++) {
                 int lands = InheritanceCrowd.lands(i);
@@ -95,6 +97,16 @@ public final class EndCrowdGameTests {
             }
             h.assertTrue(e.duel.casting == null && e.duel.lines.isEmpty() && e.duel.recover > 0, "and then he is out of breath, after " + sets);
         });
+    }
+    /** Whom he can't see from where he stands, and what is in the way. */
+    private static List<String> hidden(EndBattle.Encounter e, List<ServerPlayer> party) {
+        List<String> out = new ArrayList<>();
+        for (ServerPlayer p : party) {
+            var hit = e.level.clip(new net.minecraft.world.level.ClipContext(e.sylar.getEyePosition(), p.getEyePosition(), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+            if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) out.add(party.indexOf(p) + " behind " + e.level.getBlockState(hit.getBlockPos()) + " at " + hit.getBlockPos());
+        }
+        return out;
     }
     private static void stay(EndBattle.Encounter e, List<ServerPlayer> party) {
         for (int i = 0; i < party.size(); i++) { EndBattleGameTests.stand(e, party.get(i), SPOTS[i][0], SPOTS[i][1]); party.get(i).setKnownMovement(Vec3.ZERO); }
@@ -136,7 +148,7 @@ public final class EndCrowdGameTests {
         for (int size : new int[]{2, 4, 6}) party(h, size, true, 1, (e, party) -> {
             begin(h, e, party.getFirst(), "finger");
             quietly(e, 4);
-            int needs = Crowd.together(size);
+            int needs = size == 2 ? 1 : size == 4 ? 3 : 4;
             for (int i = 0; i < needs - 1; i++) {
                 strike(e, party.get(i), 20);
                 strike(e, party.get(i), 20);
@@ -146,6 +158,34 @@ public final class EndCrowdGameTests {
             h.assertTrue(e.duel.casting == null && e.duel.reeling > 0 && e.duel.lines.isEmpty(), size + " of them: " + needs + " together stagger him out of it");
             quietly(e, InheritanceGeometry.FINGER * 2);
             for (ServerPlayer p : party) h.assertTrue(!hurt(p), "and no line lands");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endcrowd_15", timeoutTicks = 200)
+    public static void blowsOnTopOfEachOtherAllCountAndEachMoveStartsAgain(GameTestHelper h) {
+        party(h, 6, true, 1, (e, party) -> {
+            int needs = Crowd.together(6);
+            begin(h, e, party.getFirst(), "finger");
+            quietly(e, 4);
+            for (int i = 0; i < needs - 1; i++) strike(e, party.get(i), 8);
+            e.duel.cancel();
+            begin(h, e, party.getFirst(), "finger");
+            quietly(e, 4);
+            strike(e, party.get(needs - 1), 8);
+            h.assertTrue(e.duel.casting != null, "Who hit him during the last move doesn't count towards this one");
+            e.duel.cancel();
+            begin(h, e, party.getFirst(), "finger");
+            quietly(e, 4);
+            // All in one tick: only the first of them takes anything off him.
+            e.sylar.invulnerableTime = 0;
+            float full = e.sylar.getHealth(), first = 0;
+            for (int i = 0; i < needs; i++) {
+                h.assertTrue(e.duel.casting != null, "Number " + i + " finds him still at it");
+                e.sylar.hurt(party.get(i).damageSources().playerAttack(party.get(i)), 8);
+                if (i == 0) first = full - e.sylar.getHealth();
+            }
+            h.assertTrue(first > 0 && Math.abs(full - e.sylar.getHealth() - first) < 0.001, "The rest did him no harm (" + first + ")");
+            h.assertTrue(e.duel.casting == null && e.duel.reeling > 0, "and still, together, they stop him");
         });
     }
 
