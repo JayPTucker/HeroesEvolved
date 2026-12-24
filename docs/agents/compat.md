@@ -109,7 +109,8 @@ handing it out (December 2026). A prop a rework stops using goes in the hidden t
   a body this client can't see (`UnseenClient.concealed`: Fade, Vanishing Touch, the time veil) is looked through to
   the block behind it; a veiled player's still stand-in (`TimeVeilClient.standOn`) is named as them; a shapeshifter, a
   creature wearing a Borrowed Face and a Decoy are named as the body drawn for them (`MorphClient.seenAs`), with
-  `serverConnected(false)` so no server data about the real body is asked for. Any other mod that names what you look at
+  `serverConnected(false)` so no server data about the real body is asked for. One of a Duplicator's bodies shows its
+  owner's own hearts, or the bar would say which one they are in. Any other mod that names what you look at
   should ask the same two questions, not copy them. Nothing is named over a scene: no tooltip while a film plays (the
   Last Day's ending, the eruption, the theft), nor over a player's double (`StoryActorEntity.doubleOf`: your past
   selves on the way back, a vision's figures), over which Jade once showed "Dev" and a row of hearts.

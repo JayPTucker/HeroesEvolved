@@ -437,8 +437,11 @@ public final class MorphClient {
             if (face != null) standIn = facing(living, face);
         }
         if (standIn == null) return null;
-        if (who instanceof LivingEntity living && living.getMaxHealth() > 0)
-            standIn.setHealth(standIn.getMaxHealth() * Mth.clamp(living.getHealth() / living.getMaxHealth(), 0, 1));
+        // One of a Duplicator's bodies has the hearts they have, so the bar over it doesn't say which of them they are in.
+        LivingEntity hearts = who instanceof com.jayptucker.heroesevolved.shapeshift.ShapeDecoy one && one.copy()
+                && one.level().getEntity(one.ownerId()) instanceof Player maker ? maker : who instanceof LivingEntity living ? living : null;
+        if (hearts != null && hearts.getMaxHealth() > 0)
+            standIn.setHealth(standIn.getMaxHealth() * Mth.clamp(hearts.getHealth() / hearts.getMaxHealth(), 0, 1));
         return standIn;
     }
 
