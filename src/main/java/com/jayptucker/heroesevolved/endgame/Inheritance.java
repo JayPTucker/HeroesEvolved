@@ -493,6 +493,23 @@ public final class Inheritance extends Duel {
 
     boolean dampened() { return Dampening.dampened(sylar); }
 
+    @Override protected List<ServerPlayer> prefers(List<ServerPlayer> fighters) { return sylar.unbound().prefers(fighters); }
+
+    /** Between moves with his feet his own: nothing in hand, nothing still going on, nobody by the throat. */
+    private boolean idle() {
+        return !e.still && changing < 0 && undoing < 0 && falling < 0 && broken <= 0 && reeling <= 0 && held == null && haulAge < 0 && prey == null && laughing <= 0
+                && mocking <= 0 && cocoon < 0 && aloft < 0 && breathAge < 0 && ending < 0 && casting == null && recover <= 0;
+    }
+
+    /** This island, for getting loose on it (story/sylar/Unbound). */
+    final com.jayptucker.heroesevolved.story.sylar.Unbound.Ring ring = new com.jayptucker.heroesevolved.story.sylar.Unbound.Ring() {
+        @Override public List<ServerPlayer> fighters() { return Inheritance.this.fighters(); }
+        @Override public boolean idle() { return Inheritance.this.idle(); }
+        @Override public boolean within(Vec3 at) { return Inheritance.this.within(at, 1.5); }
+        @Override public Vec3 floor(Vec3 at) { return Inheritance.this.floor(at); }
+        @Override public Vec3 middle() { return Inheritance.this.floor(anchor().add(0, 12, 0)); }
+    };
+
     // ------------------------------------------------------------------
     // Every tick of his own time
     // ------------------------------------------------------------------

@@ -290,7 +290,7 @@ public final class SylarDuel {
         if (f.over) { sylar.setDeltaMovement(0, .22, 0); sylar.getNavigation().stop(); return; }
         List<ServerPlayer> standing = standing(f);
         ServerPlayer target = null;
-        for (ServerPlayer p : standing) if (target == null || p.distanceToSqr(sylar) < target.distanceToSqr(sylar)) target = p;
+        for (ServerPlayer p : sylar.unbound().prefers(standing)) if (target == null || p.distanceToSqr(sylar) < target.distanceToSqr(sylar)) target = p;
         if (target == null) { sylar.getNavigation().stop(); return; }
         sylar.getLookControl().setLookAt(target, 30, 30);
         if (f.talking) { sylar.getNavigation().stop(); return; }
@@ -309,6 +309,19 @@ public final class SylarDuel {
         if (f.rest > 0) f.rest--;
         else if (f.gift.ready() && choose(f, target)) return;
         if (f.hover <= 0) walk(sylar, target);
+    }
+
+    /** This ground, for getting loose on it ({@link Unbound}); null while he talks, or has yielded. */
+    static Unbound.Ring ring(SylarEntity sylar) {
+        Fight f = fight;
+        if (f == null || f.sylar != sylar || f.talking || f.over) return null;
+        return new Unbound.Ring() {
+            @Override public List<ServerPlayer> fighters() { return standing(f); }
+            @Override public boolean idle() { return !f.gift.casting() && f.hover <= 0; }
+            @Override public boolean within(Vec3 at) { return horizontal(at, f.middle) <= RING - 1.5; }
+            @Override public Vec3 floor(Vec3 at) { return SylarSightings.stand(f.level, Mth.floor(at.x), Mth.floor(at.z), Mth.floor(at.y) + 5, Mth.floor(at.y) - 7); }
+            @Override public Vec3 middle() { return ground(f.level, f.middle, f.middle); }
+        };
     }
 
     private static boolean choose(Fight f, ServerPlayer target) {
@@ -771,6 +784,8 @@ public final class SylarDuel {
 
     /** Tests and previews: the talk is over. */
     public static void skipTalk() { if (fight != null) open(fight); }
+    /** For tests and previews: he picks no move for this long. */
+    public static void holdOff(int ticks) { if (fight != null) fight.rest = ticks; }
 
     /** The config's rematch days, read in one place. */
     private static final class HeroesEvolvedConfigBridge {

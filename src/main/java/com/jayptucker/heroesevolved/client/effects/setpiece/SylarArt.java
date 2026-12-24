@@ -97,6 +97,8 @@ final class SylarArt {
             case SYLAR_THRUST -> thrust(c, a, t);
             case SYLAR_SLAM_MARK -> slamMark(c, a, t);
             case SYLAR_CLASH -> clash(c, a, t);
+            case SYLAR_UNBOUND -> unbound(c, a, t);
+            case SYLAR_FLING_MARK -> flingMark(c, a, t);
             case GIFT_LANDING_MARK -> ringMark(c, a, t);
             case GIFT_LANE_MARK -> lineMark(c, a, t, a.scale());
             default -> {}
@@ -1000,6 +1002,73 @@ final class SylarArt {
         Entity e = a.bound(c);
         Vec3 ground = e instanceof SylarEntity s && s.frozenCity() ? a.target() : SylarGeometry.center();
         c.ring(ground.add(0, 0.05, 0), UP, (float) SylarGeometry.FLOOR_R * k, 0.4F, 0, TWO_PI, col, f * 0.5F);
+    }
+
+    /** How long what held him stands shut in his eyes, and when its last part has let go. */
+    private static final float SHUT = 5, UNSEATED = 13;
+
+    /**
+     * What tried to hold him, as he sees it: a cage of brass closes round where he stood, a hand sweeps round it, and each
+     * bar it passes lets go and flies. In the middle the second he stepped out of shuts behind him, a slit of violet light.
+     */
+    private static void unbound(Canvas c, Active a, float t) {
+        float life = a.piece().ticks, tall = Math.max(1.4F, a.scale()) + 0.35F, r = 0.85F, f = fade(t, life, 1, 9);
+        Vec3 feet = a.origin().add(0, 0.05, 0);
+        float in = smooth(0, SHUT * 0.8F, t), sweep = Mth.clamp((t - SHUT) / (UNSEATED - SHUT), 0, 1);
+        int bars = minimal() ? 6 : 10;
+        for (int i = 0; i < bars; i++) {
+            double g = i * TWO_PI / bars;
+            float gone = Math.max(0, t - Mth.lerp(i / (float) bars, SHUT, UNSEATED)), spin = 14 + 20 * hash(a.seed(), i);
+            double out = r + (1 - in) * 1.1 + gone * (0.13 + 0.09 * hash(a.seed(), 30 + i));
+            Vec3 mid = at(feet, g + gone * 0.02, out).add(0, tall / 2 + (1 - in) * 0.6 + gone * 0.16 - gone * gone * 0.012, 0);
+            if (mid.y < feet.y) continue;
+            float roll = gone * spin * (i % 2 == 0 ? 1 : -1);
+            if (c.solid()) c.box(mid, 0.055F, tall * 0.96F, 0.055F, (float) -Math.toDegrees(g), roll * 0.6F, roll, BRASS, 1);
+            if (c.glow()) {
+                if (gone <= 0) c.line(mid.add(0, -tall * 0.48, 0), mid.add(0, tall * 0.48, 0), 0.03F, GILT, f * 0.5F * in, f * in);
+                // Where it let go: a click of light, at its foot and its head.
+                if (gone > 0 && gone < 4) for (int end = 0; end < 2; end++) c.glow(at(feet, g, r).add(0, end * tall, 0), 0.22F, GILT, (1 - gone / 4) * f);
+            }
+        }
+        if (!c.glow()) return;
+        // Its two hoops: shut while it stands, then the top one lifts off tilting and the bottom one drops and spreads.
+        float loose = Math.max(0, t - UNSEATED + 3);
+        for (int end = 0; end < 2; end++) {
+            float up = end == 1 ? tall + loose * 0.12F : 0, wide = r + (1 - in) * 0.8F + loose * (end == 1 ? 0.03F : 0.12F);
+            Vec3 axis = end == 1 ? new Vec3(Mth.sin(loose * 0.09F) * 0.9, 1, 0.25 * Mth.sin(loose * 0.07F)).normalize() : UP;
+            float shown = f * in * (1 - smooth(4, 14, loose));
+            c.ring(feet.add(0, up, 0), axis, wide, 0.09F, 0, TWO_PI, BRASS, shown);
+            c.ring(feet.add(0, up, 0), axis, wide, 0.03F, 0, TWO_PI, GILT, shown);
+        }
+        // The hand that goes round it.
+        if (t >= SHUT && sweep < 1) for (int end = 0; end < 2; end++) {
+            Vec3 hub = feet.add(0, end * tall, 0);
+            beam(c, hub, at(hub, sweep * TWO_PI, r), 0.045F, DEEP, BRASS, GILT, f);
+        }
+        // The second he stepped out of, shutting.
+        float slit = Mth.clamp(1 - t / 9, 0, 1);
+        if (slit > 0) {
+            Vec3 foot = feet.add(0, 0.1, 0), head = feet.add(0, tall - 0.2, 0);
+            c.line(foot, head, 0.42F * slit * slit, STOP_DEEP, 0.35F * slit, 0.35F * slit);
+            c.line(foot, head, 0.16F * slit, STOP, 0.8F * slit, 0.8F * slit);
+            c.line(foot, head, 0.05F, STOP_PALE, slit, slit);
+        }
+    }
+
+    /** The ring he throws you out of: it seats under you as any mark of his does, and its arrows climb, faster as it closes. */
+    private static void flingMark(Canvas c, Active a, float t) {
+        float life = a.piece().ticks, k = Mth.clamp(t / life, 0, 1), f = fade(t, life, 1, 2), r = a.scale();
+        assembleRing(c, a.origin(), r, k, colour(a.seed()), f);
+        if (!c.glow()) return;
+        for (int i = 0; i < 3; i++) {
+            float climb = Mth.frac(k * k * 2.4F + i / 3F), y = 0.2F + climb * 2.3F, shown = f * k * Mth.sin(climb * PI);
+            for (int j = 0; j < 4; j++) {
+                double g = j * PI / 2 + PI / 4;
+                Vec3 tip = at(a.origin(), g, r * 0.82).add(0, y + 0.34, 0);
+                c.line(at(a.origin(), g - 0.26, r * 0.82).add(0, y, 0), tip, 0.05F, TK, shown, shown);
+                c.line(at(a.origin(), g + 0.26, r * 0.82).add(0, y, 0), tip, 0.05F, TK, shown, shown);
+            }
+        }
     }
 
     /** The pillars rise: a brass outline on the floor first, then a frame climbing with the stone. */
