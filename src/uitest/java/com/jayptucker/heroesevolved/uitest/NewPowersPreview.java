@@ -12,6 +12,7 @@ import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
+import com.jayptucker.heroesevolved.duplication.DuplicationPreviewLink;
 import com.jayptucker.heroesevolved.redshift.RedshiftPreviewLink;
 import com.jayptucker.heroesevolved.heavyweight.HeavyweightPreviewLink;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -943,6 +944,101 @@ public final class NewPowersPreview {
         return s;
     }
 
+    private static List<Scene> duplication() {
+        String step = "duplication_step_out", all = "duplication_all_together", change = "duplication_change_places", fold = "duplication_fold_in", scatter = "duplication_scatter";
+        Lens behind = Lens.still(-1.9, 1.75, -2.5, .15, 1.15, 0), beside = Lens.still(-5.4, 2.1, 2.2, 0, 1.1, 1.6), high = Lens.still(-7.5, 5.2, -1.5, 0, .8, 4), low = Lens.still(-6.5, 1.5, 1.2, 0, 1, 1.2);
+        List<Scene> s = new ArrayList<>();
+        // How they look: those still folded in, at each growth, by day and by night, and in their own view.
+        for (int level : new int[]{1, 10, 20, 30}) s.add(new Scene("a01-pages-" + level, behind).with(level).shoot(10));
+        s.add(new Scene("a02-pages-front", CLOSE).with(30).shoot(10));
+        s.add(new Scene("a03-pages-night", behind).time(NIGHT).with(30).shoot(10));
+        s.add(new Scene("a04-pages-turn", behind).with(30).at(0, p -> look(p, 6, 1.6, 0)).at(4, p -> look(p, 0, 1.6, -6)).shoot(1, 3, 5, 7, 9, 14));
+        s.add(new Scene("a05-pages-reach", CLOSE).with(30).at(0, DuplicationPreviewLink::swing).shoot(1, 2, 3, 4, 5));
+        s.add(new Scene("a06-hud", BACK).time(DUSK).hud().with(30).set(p -> { foe(p, 1, 6, false); DuplicationPreviewLink.out(p, 2); }).shoot(16, 30));
+        s.add(new Scene("a07-hud-first", FIRST).hud().with(30).set(p -> { foe(p, 0, 4, false); DuplicationPreviewLink.out(p, 3); }).shoot(16, 30));
+        s.add(new Scene("a08-armed", beside).with(30).set(p -> { p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD)); p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE)); DuplicationPreviewLink.out(p, 2); }).shoot(3, 6, 20));
+        for (boolean night : new boolean[]{false, true}) s.add(new Scene(night ? "a10-awakens-night" : "a09-awakens", Lens.still(-3.4, 1.9, 5.2, 0, 1.2, 0)).time(night ? NIGHT : NOON).set(p -> { foe(p, 1.5, 5, false); foe(p, -3, 3, false); }).at(0, NewPowersPreview::awakens)
+                .shoot(4, 10, 16, 22, 27, 30, 32, 34, 37, 41, 46, 52, 58, 64, 70, 78));
+        // Step Out
+        s.add(new Scene("b01-step", low).tap(step).shoot(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 20));
+        s.add(new Scene("b02-step-night", low).time(NIGHT).tap(step).shoot(2, 4, 6, 9));
+        s.add(new Scene("b03-step-first", FIRST).hud().tap(step).shoot(2, 4, 6, 9, 16));
+        s.add(new Scene("b04-send", high).set(p -> { foe(p, 0, 8, false); look(p, 0, 1.2, 8); }).hold(step, 16).shoot(8, 14, 18, 20, 23, 26, 32, 50));
+        s.add(new Scene("b05-send-first", FIRST).hud().set(p -> { foe(p, 0, 8, false); look(p, 0, 1.2, 8); }).hold(step, 16).shoot(8, 14, 18, 22, 28));
+        s.add(new Scene("b06-off-shoulders", low).tap(-1, step).at(-3, p -> Casts.launch(p, new Vec3(0, .5, 0))).shoot(0, 1, 2, 4, 7, 12, 20));
+        s.add(new Scene("b07-shoulder-first", SIDE).set(p -> foe(p, 0, 6, false)).at(-1, p -> p.setSprinting(true)).tap(step).shoot(1, 3, 5, 7, 10, 14, 20));
+        s.add(new Scene("b08-sit", low).at(-1, p -> p.setShiftKeyDown(true)).tap(step).at(3, p -> p.setShiftKeyDown(false)).shoot(3, 6, 10, 20, 40));
+        // All Together
+        s.add(new Scene("c01-together", beside).with(20).set(p -> { foe(p, 0, 2.6, false); DuplicationPreviewLink.out(p, 3); }).tap(24, all).shoot(20, 26, 28, 30, 32, 33, 34, 35, 36, 38, 41, 46, 52));
+        s.add(new Scene("c02-together-high", high).time(DUSK).with(30).set(p -> { foe(p, 0, 3, false); DuplicationPreviewLink.out(p, 4); }).tap(24, all).shoot(28, 33, 35, 37, 42));
+        s.add(new Scene("c03-together-first", FIRST).hud().with(20).set(p -> { foe(p, 0, 2.6, false); DuplicationPreviewLink.out(p, 3); }).tap(24, all).shoot(20, 27, 31, 34, 36, 40));
+        s.add(new Scene("c04-alone", beside).set(p -> foe(p, 0, 2.6, false)).tap(all).shoot(2, 5, 8, 10, 11, 13, 16, 20));
+        s.add(new Scene("c05-lift", beside).with(20).set(p -> { foe(p, 0, 2.4, false); DuplicationPreviewLink.out(p, 3); }).at(20, p -> press(p, "lift", all)).at(64, p -> release(p, all)).shoot(24, 28, 31, 34, 44, 60, 66, 70, 76));
+        s.add(new Scene("c06-stairs", SIDE).with(20).set(p -> foe(p, 0, 5, false)).at(-2, p -> Casts.launch(p, new Vec3(0, .5, 0))).tap(all).shoot(1, 3, 5, 8, 11, 14, 18, 24));
+        s.add(new Scene("c07-shoulders", SIDE).with(20).set(p -> { foe(p, 0, 5, false); foe(p, 1.5, 6, false); }).at(-1, p -> p.setSprinting(true)).tap(all).shoot(2, 4, 6, 8, 11, 15, 20));
+        s.add(new Scene("c08-trip", beside).with(20).set(p -> foe(p, 0, 2.4, false)).at(-1, p -> p.setShiftKeyDown(true)).tap(all).at(3, p -> p.setShiftKeyDown(false)).shoot(2, 4, 6, 9, 12, 16, 22));
+        // Change Places
+        s.add(new Scene("d01-change", SIDE).with(20).set(p -> { DuplicationPreviewLink.post(p, anchor.add(0, 0, 6)); look(p, 0, 1.2, 6); }).tap(20, change).shoot(19, 21, 23, 25, 28, 34));
+        s.add(new Scene("d02-change-first", FIRST).hud().with(20).set(p -> { DuplicationPreviewLink.post(p, anchor.add(0, 0, 6)); look(p, 0, 1.2, 6); }).tap(20, change).shoot(19, 20, 21, 22, 23, 24, 25, 26, 30));
+        s.add(new Scene("d03-eyes", FIRST).hud().with(20).set(p -> { DuplicationPreviewLink.post(p, anchor.add(0, 0, 9)); look(p, 0, 1.2, 9); }).at(20, p -> press(p, "eyes", change)).at(60, p -> release(p, change)).shoot(26, 29, 31, 34, 50, 61, 63, 66));
+        s.add(new Scene("d04-both-ways", high).with(20).at(-1, p -> p.setSprinting(true)).tap(change).at(24, p -> { CooldownService.clearAll(p); press(p, "both", change); release(p, change); }).walk(0, 24).shoot(3, 8, 14, 22, 26, 30));
+        s.add(new Scene("d05-shuffle", high).with(30).set(p -> { foe(p, 0, 5, false); DuplicationPreviewLink.out(p, 4); }).at(22, p -> p.setShiftKeyDown(true)).tap(23, change).at(26, p -> p.setShiftKeyDown(false)).shoot(24, 26, 28, 30, 33, 38));
+        // Fold In
+        s.add(new Scene("e01-fold", low).with(30).set(p -> DuplicationPreviewLink.out(p, 3)).tap(20, fold).shoot(20, 21, 22, 23, 24, 26, 28, 30, 34));
+        s.add(new Scene("e02-through", beside).with(20).set(p -> { foe(p, 0, 3, false); DuplicationPreviewLink.post(p, anchor.add(0, 0, 6)); }).tap(20, fold).shoot(20, 22, 24, 26, 29, 34));
+        s.add(new Scene("e03-fold-first", FIRST).hud().with(20).set(p -> { DuplicationPreviewLink.post(p, anchor.add(0, 0, 4)); }).tap(20, fold).shoot(20, 22, 24, 26, 29, 34));
+        // Scatter
+        s.add(new Scene("f01-scatter", FAR).with(10).set(p -> { foe(p, 1, 9, false); foe(p, -2, 10, false); DuplicationPreviewLink.post(p, anchor.add(0, 0, 8)); look(p, 0, 1.2, 8); }).tap(20, scatter).shoot(20, 21, 22, 23, 24, 26, 28, 32, 40, 43, 46, 50));
+        s.add(new Scene("f02-scatter-near", Lens.still(-5, 3, 2.5, 0, .9, 8)).time(DUSK).with(10).set(p -> { foe(p, 1, 9, false); DuplicationPreviewLink.post(p, anchor.add(0, 0, 8)); look(p, 0, 1.2, 8); }).tap(20, scatter).shoot(22, 24, 27, 32, 42, 46));
+        s.add(new Scene("f03-net", low).with(10).at(-3, p -> Casts.launch(p, new Vec3(0, .9, 0))).tap(scatter).shoot(1, 3, 6, 10, 16, 30, 60, 84, 88));
+        s.add(new Scene("f04-row", WIDE).with(10).set(p -> foe(p, 0, 7, false)).at(-1, p -> p.setSprinting(true)).tap(scatter).shoot(1, 3, 6, 9, 12, 15, 18, 22));
+        s.add(new Scene("f05-scatter-first", FIRST).hud().with(10).set(p -> { foe(p, 0, 8, false); DuplicationPreviewLink.post(p, anchor.add(0, 0, 6)); look(p, 0, 1.2, 6); }).tap(20, scatter).shoot(21, 24, 28, 36, 44));
+        // A Full House, and the price of it
+        Consumer<ServerPlayer> crowded = p -> { charge(p); foe(p, 0, 6, false); foe(p, 3, 7, false); DuplicationPreviewLink.out(p, 1); };
+        s.add(new Scene("g01-house", FAR).with(20).set(crowded).at(14, p -> both(p, step, all)).at(80, DuplicationPreviewLink::home).shoot(16, 20, 26, 32, 40, 60, 78, 81, 84, 88, 94, 104, 130));
+        s.add(new Scene("g02-house-near", Lens.still(-6, 3.4, -5, 0, 1, 1)).time(NIGHT).with(20).set(crowded).at(14, p -> both(p, step, all)).at(50, p -> { CooldownService.clearAll(p); press(p, "house-blow", all); release(p, all); }).shoot(30, 48, 58, 61, 64));
+        s.add(new Scene("g03-house-first", FIRST).hud().with(20).set(crowded).at(14, p -> both(p, step, all)).at(80, DuplicationPreviewLink::home).shoot(18, 30, 60, 84, 90, 110));
+        s.add(new Scene("g04-beside", CLOSE).with(20).set(crowded).at(14, p -> both(p, step, all)).at(30, DuplicationPreviewLink::home).walk(50, 70).shoot(40, 46, 52, 60));
+        // Hurt
+        s.add(new Scene("h01-struck", low).with(20).set(p -> { foe(p, 0, 5, false); DuplicationPreviewLink.out(p, 2); }).at(20, p -> DuplicationPreviewLink.hurt(p, 0, (LivingEntity) ACTORS.getFirst(), 3)).at(34, p -> DuplicationPreviewLink.hurt(p, 0, (LivingEntity) ACTORS.getFirst(), 60)).shoot(21, 24, 28, 35, 37, 40, 44, 50, 56));
+        // The style
+        s.add(new Scene("k01-style", beside).with(20).set(p -> { foe(p, 0, 2.6, false); DuplicationPreviewLink.out(p, 2); }).at(20, NewPowersPreview::strike).at(29, NewPowersPreview::strike).at(38, NewPowersPreview::strike).at(47, NewPowersPreview::strike).at(56, NewPowersPreview::strike).shoot(21, 23, 26, 30, 32, 39, 41, 44, 48, 50, 53, 57, 59, 62, 66));
+        s.add(new Scene("k02-style-first", FIRST).hud().with(20).set(p -> foe(p, 0, 2.6, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).at(36, NewPowersPreview::strike).shoot(1, 3, 10, 12, 19, 21, 28, 30, 37, 39, 42));
+        s.add(new Scene("k03-dodge", beside).with(10).set(p -> foe(p, 0, 3, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.LEFT)).at(20, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).shoot(1, 3, 6, 10, 21, 23, 26, 30));
+        // Getting around
+        s.add(new Scene("m01-leg-up", low).at(0, Soaring::toggle).shoot(1, 3, 5, 7, 10, 16));
+        s.add(new Scene("m02-ladder", Lens.still(-5, 4, 1.5, 0, 3.4, 1.2)).with(10).set(p -> { for (int x = -2; x <= 2; x++) for (int y = 0; y < 12; y++) block(p, x, y, 1, net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState()); }).walk(0, 70).shoot(6, 14, 18, 22, 26, 30, 34, 40, 50, 60, 70));
+        s.add(new Scene("m03-bridge", Lens.still(-9, 7, 6, 0, 3.4, 6)).with(20).set(p -> { for (int x = -1; x <= 1; x++) for (int z = -2; z <= 1; z++) block(p, x, 3, z, net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState()); for (int x = -1; x <= 1; x++) for (int z = 10; z <= 13; z++) block(p, x, 3, z, net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState()); p.teleportTo(p.serverLevel(), anchor.x, anchor.y + 4, anchor.z - 1, 0, 0); }).run(0, 60).shoot(6, 10, 14, 18, 24, 30, 40, 60, 90, 100, 106));
+        s.add(new Scene("m04-leapfrog", Lens.still(-14, 5, 10, 0, 1, 10)).with(20).run(0, 60).jump(22).shoot(20, 23, 25, 28, 32, 36, 42));
+        // The skills
+        s.add(new Scene("n01-shield-wall", FRONT).with(20, "duplication_shield_wall").set(p -> { DuplicationPreviewLink.out(p, 3); foe(p, 0, 8, false); }).tap(20, "duplication_shield_wall").shoot(22, 25, 30, 60, 140, 144, 148));
+        s.add(new Scene("n02-heave", beside).with(20, "duplication_heave").set(p -> { DuplicationPreviewLink.out(p, 2); foe(p, 0, 2.4, false); }).tap(20, "duplication_heave").shoot(22, 26, 30, 34, 40, 50));
+        s.add(new Scene("n03-chain", FAR).with(30, "duplication_chain_reaction").set(p -> { foe(p, 0, 7, false); foe(p, 4, 5, false); foe(p, -5, 4, false); }).tap("duplication_chain_reaction").shoot(2, 6, 10, 15, 20, 26, 32, 40, 48, 56, 62, 66, 68, 72, 78));
+        s.add(new Scene("n04-chain-top", Lens.still(-9, 14, -9, 0, 0, 0)).time(NIGHT).with(30, "duplication_chain_reaction").tap("duplication_chain_reaction").shoot(14, 28, 40, 52, 64, 70));
+        s.add(new Scene("n05-chain-first", FIRST).hud().with(30, "duplication_chain_reaction").set(p -> foe(p, 0, 7, false)).tap("duplication_chain_reaction").shoot(6, 16, 30, 46, 60, 70));
+        s.add(new Scene("n06-as-one", beside).with(30, "duplication_as_one").set(p -> { foe(p, 0, 2.6, false); DuplicationPreviewLink.out(p, 4); }).tap(24, all).shoot(33, 36, 39, 42, 46, 52, 60));
+        s.add(new Scene("n07-doubling", Lens.still(-15, 9, -7, 0, 0, 9)).with(30, "duplication_doubling").set(p -> { foe(p, 0, 12, false); foe(p, 4, 14, false); foe(p, -5, 16, false); }).tap("duplication_doubling").shoot(2, 5, 8, 14, 20, 26, 32, 37, 42, 48, 54, 60, 66, 72, 80, 90, 98));
+        s.add(new Scene("n08-doubling-front", Lens.still(-7, 3, 26, 0, 1, 6)).time(DUSK).with(30, "duplication_doubling").set(p -> foe(p, 0, 12, false)).tap("duplication_doubling").shoot(20, 34, 40, 46, 52));
+        s.add(new Scene("n09-doubling-first", FIRST).hud().with(30, "duplication_doubling").set(p -> foe(p, 0, 12, false)).tap("duplication_doubling").shoot(6, 20, 34, 46, 60, 80));
+        s.add(new Scene("n10-two-places", high).with(30, "duplication_two_places").set(p -> { foe(p, 0, 6, false); foe(p, 3, 7, false); DuplicationPreviewLink.out(p, 1); look(p, 0, 1.2, 6); }).tap(16, "duplication_two_places").shoot(18, 24, 36, 60));
+        s.add(new Scene("n11-everybody-now", high).with(30, "duplication_everybody_now").set(p -> { wolf(p, 2, 3); wolf(p, -2, 3); foe(p, 0, 4, false); }).tap("duplication_everybody_now").shoot(3, 8, 14, 20, 28));
+        s.add(new Scene("n12-take-it", low).with(20, "duplication_take_it").set(p -> { wolf(p, 0, 3); look(p, 0, .5, 3); }).tap("duplication_take_it").shoot(3, 8, 14, 30));
+        s.add(new Scene("n13-clap", beside).with(20, "duplication_clap").set(p -> { foe(p, 0, 3, false); foe(p, 1, 4, false); DuplicationPreviewLink.out(p, 1); }).tap(16, "duplication_clap").shoot(18, 22, 26, 30, 34));
+        s.add(new Scene("n14-even-shares", low).with(20, "duplication_even_shares").set(p -> { foe(p, 0, 6, false); DuplicationPreviewLink.out(p, 2); }).at(16, p -> DuplicationPreviewLink.hurt(p, 0, (LivingEntity) ACTORS.getFirst(), 4)).tap(20, "duplication_even_shares").shoot(18, 22, 26, 30, 36));
+        s.add(new Scene("n15-homecoming", FAR).with(20, "duplication_homecoming").set(p -> { DuplicationPreviewLink.post(p, anchor.add(4, 0, 9)); }).at(18, p -> DuplicationPreviewLink.out(p, 1)).tap(30, "duplication_homecoming").shoot(32, 36, 40, 46, 54));
+        s.add(new Scene("n16-mind-elsewhere", beside).with(20, "duplication_mind_elsewhere").set(p -> foe(p, 0, 2.6, false)).tap("duplication_mind_elsewhere").shoot(4, 10, 20, 40));
+        s.add(new Scene("n17-facing-wrong", beside).with(20, "duplication_facing_wrong").set(p -> { foe(p, 0, 2.6, false); DuplicationPreviewLink.out(p, 1); }).tap(16, "duplication_facing_wrong").shoot(18, 22, 26, 32));
+        s.add(new Scene("n18-eyes-back", FIRST).hud().with(20, "duplication_eyes_in_the_back").set(p -> { DuplicationPreviewLink.out(p, 1); foe(p, 1, -4, false); foe(p, -5, -2, false); }).shoot(20, 30));
+        // The Supers
+        s.add(new Scene("u01-pile-on", Lens.still(-8, 4.5, 1.5, 0, 1, 7)).with(20).set(p -> foe(p, 0, 7, false)).at(0, p -> ultimate(p, "duplication_pile_on")).shoot(6, 12, 16, 20, 26, 34, 42, 50, 58, 62, 66, 70, 76, 80, 84, 88, 94, 100));
+        s.add(new Scene("u02-pile-first", FIRST).hud().with(20).set(p -> foe(p, 0, 7, false)).at(0, p -> ultimate(p, "duplication_pile_on")).shoot(10, 24, 40, 60, 66, 80, 90));
+        s.add(new Scene("u03-pile-night", Lens.still(-8, 4.5, 1.5, 0, 1, 7)).time(NIGHT).with(20).set(p -> foe(p, 0, 7, false)).at(0, p -> ultimate(p, "duplication_pile_on")).shoot(30, 60, 80));
+        s.add(new Scene("u04-arm-in-arm", Lens.still(-9, 6, -3, 0, 1, 0)).with(20).set(p -> { wolf(p, 1.2, 1); foe(p, 0, 9, false); }).at(0, p -> ultimate(p, "duplication_arm_in_arm")).at(40, p -> arrow(p, 0, 9)).shoot(3, 6, 9, 12, 16, 30, 43, 45, 48, 52, 100, 174, 178));
+        s.add(new Scene("u05-arm-first", FIRST).hud().time(DUSK).with(20).set(p -> { wolf(p, 1.2, 1); foe(p, 0, 9, false); }).at(0, p -> ultimate(p, "duplication_arm_in_arm")).shoot(6, 14, 40));
+        s.add(new Scene("u06-plus-one", beside).with(20).set(p -> wolf(p, 1.5, 3)).at(0, p -> ultimate(p, "duplication_plus_one")).shoot(3, 6, 10, 20, 60, 236, 241, 246));
+        return s;
+    }
+
     private static List<Scene> entropy() {
         String print = "entropy_handprint", hand = "entropy_bare_hand", give = "entropy_give_way", pass = "entropy_hand_it_on", ground = "entropy_old_ground";
         // Close enough to see the age itself, on the foe and on the hands.
@@ -1190,6 +1286,7 @@ public final class NewPowersPreview {
         else if (power().equals(NewPowers.SHADE)) ShadePreviewLink.swell(p);
         else if (power().equals(NewPowers.OVERGROWTH)) OvergrowthPreviewLink.bloom(p);
         else if (power().equals(NewPowers.ENTROPY)) com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.streaks(p, 99);
+        else if (power().equals(NewPowers.DUPLICATION)) DuplicationPreviewLink.full(p);
         else WorldwalkingPreviewLink.crack(p);
     }
     private static void look(ServerPlayer p, double x, double y, double z) {
@@ -1416,6 +1513,7 @@ public final class NewPowersPreview {
         else if (power().equals(NewPowers.SHADE)) ShadePreviewLink.reset(p);
         else if (power().equals(NewPowers.OVERGROWTH)) OvergrowthPreviewLink.reset(p);
         else if (power().equals(NewPowers.ENTROPY)) com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.reset(p);
+        else if (power().equals(NewPowers.DUPLICATION)) DuplicationPreviewLink.reset(p);
         else WorldwalkingPreviewLink.reset(p);
         com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
         scene.build.accept(p);
@@ -1464,7 +1562,7 @@ public final class NewPowersPreview {
             Pattern only = Pattern.compile(System.getProperty("heroes.newpowers.scenes", ".*"));
             int again = Integer.getInteger("heroes.newpowers.again", 1);
             List<Scene> all = TOGETHER ? together() : power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn()
-                    : power().equals(NewPowers.ENTROPY) ? entropy() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : power().equals(NewPowers.SHADE) ? shade() : power().equals(NewPowers.OVERGROWTH) ? overgrowth() : worldwalking();
+                    : power().equals(NewPowers.ENTROPY) ? entropy() : power().equals(NewPowers.DUPLICATION) ? duplication() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : power().equals(NewPowers.SHADE) ? shade() : power().equals(NewPowers.OVERGROWTH) ? overgrowth() : worldwalking();
             if (power().equals(NewPowers.AURORA) || power().equals(NewPowers.SUNBORN)) all.add(crowd());
             scenes = all.stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();
         }
