@@ -3,8 +3,11 @@ package com.jayptucker.heroesevolved.endgame;
 import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.endgame.SealGeometry.Move;
 import com.jayptucker.heroesevolved.grid.TestMachines;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -51,14 +54,14 @@ public final class EndPartyGameTests {
 
     private interface Body { void run(EndBattle.Encounter e, List<ServerPlayer> party); }
 
-    /** Four fighters who can take a whole fight's blows, really in the level (or no shard could find them), its chunks held. */
+    /** Four fighters who can take a whole fight's blows, really in the level (or no shard could find them), on ground that is loaded. */
     private static void party(GameTestHelper h, int size, boolean sylar, int phase, Body body) {
         EndBattleGameTests.clean(h);
         List<ServerPlayer> party = new ArrayList<>();
         try {
             for (int i = 0; i < size; i++) party.add(EndBattleGameTests.player(h, 16));
             var e = EndBattleGameTests.fight(h, party.getFirst());
-            for (int x = -2; x <= 3; x++) for (int z = -2; z <= 3; z++) { e.level.setChunkForced(x, z, true); e.level.getChunk(x, z); }
+            ground(h, e.level);
             for (int i = 0; i < size; i++) {
                 ServerPlayer p = party.get(i);
                 e.join(p);
@@ -88,6 +91,16 @@ public final class EndPartyGameTests {
             EndBattleGameTests.clean(h);
         }
         h.succeed();
+    }
+    /**
+     * Waits for the ground they fight on: whoever stands in a chunk that isn't ticking yet is found by no shard and no copy.
+     * The fight holds it already. Never force it as well: the fight drops those tickets when it ends, and a chunk left on
+     * the level's forced list with no ticket can't be held again, so a later test waits for it for ever.
+     */
+    private static void ground(GameTestHelper h, ServerLevel end) {
+        List<BlockPos> middles = new ArrayList<>();
+        for (int x = -2; x <= 3; x++) for (int z = -2; z <= 3; z++) middles.add(new BlockPos(x * 16 + 8, 64, z * 16 + 8));
+        h.assertTrue(LoadedGround.ticking(end, middles.toArray(BlockPos[]::new)), "The island they fight on is loaded");
     }
     /** He chooses nothing for himself, and nothing of his is on its way to anyone. */
     private static void hush(EndBattle.Encounter e) { e.duel.rest = 1_000_000; e.duel.echoAt = 1_000_000; e.duel.otherHandAt = 1_000_000; }

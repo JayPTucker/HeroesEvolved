@@ -15,12 +15,16 @@ public final class CutsceneStages {
         // The mobs are looked for around them: in a busy run that ground wasn't loaded for looking yet, and none were found.
         var end = h.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
         var at = net.minecraft.core.BlockPos.containing(EndGeometry.center(0).add(14.5, 0, 17.5));
-        var chunk = new net.minecraft.world.level.ChunkPos(at);
-        end.setChunkForced(chunk.x, chunk.z, true);
-        h.startSequence().thenWaitUntil(() -> h.assertTrue(end.isPositionEntityTicking(at) && end.areEntitiesLoaded(chunk.toLong()), "The island is loading"))
+        // (They stand two blocks to the side of the player, which is the next chunk.)
+        var beside = at.east(3);
+        for (var spot : java.util.List.of(at, beside)) end.setChunkForced(spot.getX() >> 4, spot.getZ() >> 4, true);
+        h.startSequence().thenWaitUntil(() -> {
+                    for (var spot : java.util.List.of(at, beside)) h.assertTrue(end.isPositionEntityTicking(spot)
+                            && end.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(spot)), "The island is loading");
+                })
                 .thenExecute(() -> {
                     try { play(h, body); }
-                    finally { end.setChunkForced(chunk.x, chunk.z, false); }
+                    finally { for (var spot : java.util.List.of(at, beside)) end.setChunkForced(spot.getX() >> 4, spot.getZ() >> 4, false); }
                 }).thenSucceed();
     }
     private static void play(GameTestHelper h, BiConsumer<ServerPlayer, CutsceneStages> body) {
