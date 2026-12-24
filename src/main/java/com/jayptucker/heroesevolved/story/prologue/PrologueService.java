@@ -1700,6 +1700,31 @@ public final class PrologueService {
         return true;
     }
 
+    /**
+     * The admin menu's jump to a moment of the light ({@link #skipTo}'s "wave", "fight" and "breach"): the day is moved on to it,
+     * and every member out of wherever they were (their apartment, at first) to where it is seen from: the road by the market,
+     * looking up it, or beside Guynorman.
+     */
+    public static boolean showMoment(MinecraftServer server, String phase) {
+        if (!skipTo(server, phase, 0)) return false;
+        Run current = run;
+        ServerLevel city = city(server);
+        boolean him = phase.equals("breach") && current.family != null;
+        Vec3 from = him ? current.family.pleaStage() : new Vec3(4.5, CityGrid.STREET_Y + 1, 52.5);
+        Vec3 at = him ? current.family.pinned : phase.equals("fight") ? LastDayFight.CRATER_AT.add(0, 18, 0) : new Vec3(4.5, from.y + 2, -77.5);
+        int[] n = {0};
+        forEach(server, current, (player, member) -> {
+            int i = n[0]++;
+            double side = (i % 4) * 1.5 * (him ? -0.6 : i % 2 == 0 ? 1 : -1);
+            Vec3 to = new Vec3(from.x + side, from.y, from.z + i / 4 * 1.5);
+            player.stopRiding();
+            Vec3 look = at.subtract(to.add(0, player.getEyeHeight(), 0));
+            player.teleportTo(city, to.x, to.y, to.z, (float) Math.toDegrees(Math.atan2(-look.x, look.z)),
+                    (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
+        });
+        return true;
+    }
+
     /** What {@link #toPods} did. */
     public enum PodJump { JUMPED, QUEUED, ALREADY, NONE }
 

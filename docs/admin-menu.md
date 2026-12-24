@@ -50,14 +50,59 @@ Click a line to open it. In it are what happens there, the buttons of that part 
   still happens; **Show** still plays one that is off. The switches are together on the Server page too, with their reset.
 - **The kitchen table** is played live and not filmed, so it has **Get past it** instead.
 - **A part of the story that can run** has its start buttons and a gold one that stops it, and says what is happening in it now.
-- **Go to here** moves the story to the start of that line, to test it, on from an earlier line or back from a later one.
-  It first lists everything it will change, and does it only when you say yes. Nothing is changed if it can't be done, and
-  it says why: somebody is in a scene or a fight, nobody online is selected, or the line has nothing to stand at.
-  - In the old world some of the story is the world's (the Last Day, the way back, Peter, Claire, the End) and some is one
-    player's (the Last Day they lived, Sylar's sightings, his drain, the duel). The second is changed for the selected
-    player only.
-  - It never undoes a crossing into the new world, and never gives back an Eclipse that has been.
-  - In Chapter One it moves the whole world's story, and nobody is paid twice for a part they have done.
+- **Go to here** takes you to that point of the story, to play on from there. See [below](#go-to-any-part-of-the-story).
+
+### Go to any part of the story
+
+**Go to here** works from anywhere to anywhere: from a brand new world to Sylar's last cut, or from the new world back to
+the evening before the blast. Under it, **Or start from** has the later parts of the same line: a boss's second and last
+phase, his last cut, the films in between. At the end of Chapter One, for one: the iron door and its whole film, the same
+film from the title and the breach in the sky, the note on Guynorman's door, and telling Peter.
+
+It asks first, and the question lists what will happen to the players and what changes in the story. Then choose:
+
+| Button | What it does |
+| --- | --- |
+| **Take (player) there** | The selected player is taken there and it begins |
+| **Take everyone online** | The same, for everyone who is on. Test the new world this way, with four or more |
+| **Only change the story** | The story's record is changed; nobody is moved and nothing starts |
+| **Back** | Nothing |
+
+The menu closes, a line above the hotbar says what is being done, and chat says when you are there, or how far it got and
+why it went no further. Most take a few seconds. Odessa takes a minute or two to build, and so does finding the new
+world's first town. **Stop going there**, at the top of the Story page, stops it on the way.
+
+Whoever is taken there:
+
+- comes back first if they are dead, looking at the death screen: test a boss, die to it, and go again. Out of the Asylum,
+  the Company's cuffs or their pod too. Nobody is hurt on the way;
+- is healed, fed and rested, in Survival, with every life back for the great fights and any armor that runs on power charged
+  again. Whatever was running (a scene, a fight, an Eclipse) is called off first;
+- is raised to the Power Level that part needs, if they are under it. They are never lowered;
+- gets a power if they have none: Space-Time where the story is about whoever has it and nobody does, one of the new
+  powers in the new world, or one nobody else has. A sleeping one wakes, without its scene;
+- has Hiro's sword to break, on the way back and from the End portal to the last cut: whole again if theirs is in shards,
+  or, for whoever has Space-Time, this world's own if nobody has found it. There is still only one: if it is with somebody
+  who isn't here, the question says so before, and another sword breaks in the last cut, or none;
+- keeps what they carry. Set down in the new world this way there is no fall, so nothing burns; their old power, its
+  Mastery and their ender chest stay behind as always. (**The crossing**'s own **Go to here** is the real fall.)
+
+What it does to the story:
+
+- Going back undoes what has happened since, crossings too: whoever is taken back gets the power, Mastery and ender chest
+  they left behind.
+- Going back to before the last cut mends time, makes Hiro's sword whole for whoever here has its shards, and gives whoever
+  the blade broke in their two hearts back.
+- Going to the new world in a world whose old story isn't over puts that story at its end, with nobody shown or paid for it.
+- In the new world the story stops waiting for whoever isn't online. If nobody has the powers a part takes, **Let anyone
+  past without the team** is switched on, and stays on; the question says so before.
+- Going back to the End after the black hole has eaten it makes its island whole again, as the world first made it, pillars
+  and crystals too. What players built there went into the hole and stays gone; the question says so before.
+- The first Eclipse can't be taken back. Going to that line in a world that has had it begins another one.
+- Some of the old story is the world's (the way back, Peter, Claire, the End) and some is one player's (the Last Day they
+  lived, Sylar's sightings, his drain, the duel). The second changes for whoever goes. **Only change the story** changes it
+  for the selected player.
+- Nobody is paid for a part that was passed over, or twice for one they have done.
 
 ### The old world's story
 
@@ -96,7 +141,7 @@ What the buttons on those lines do:
 | **Wither: Containment Failure** | Open a breach near the selected player, enter an eligible player, and move the fight on ([wither.md](wither.md)). **Cancel event** ends it and returns every fighter. |
 | **End portal: who it takes** | How many offerings the ring asks for, whether one must come from somebody with Space-Time, and who has opened it. **Four players**, **Three**, **Two** or **One**, and **With** or **Without Space-Time**. **Reset to defaults** goes back to four, one of them with Space-Time. It is asked at the ring only: an open portal lets anyone through. |
 | **End: The Living Seal** | The whole fight. **Start fight**, **Advance phase**, **Break its locks**, **Ground it**, **Finish Dragon**, **Spew brood**, the skips to each beat (**Skip to the change**, **Skip to him draining their armor**, which needs somebody in charged armor, **Skip to Sylar's fight**, **Finish Sylar**, whose death's film starts then, **Skip the last cut and his words**, and **Skip to the hole**), **Bring Peter and Claire** (they step into the running fight now, as if for the first time), and **Drag in everyone near them** (the portal's scene, for the selected player and those around them). **Stop it and start the End over** ends the attempt and restores the island, and forgets its checkpoint and that this world ever won (it asks first); fighters keep their belongings. **Cancel all events**, on the Server page, stops a fight and keeps both. From chat: `/heroesevolved end beat fall, change, sylar, finish, strike, hole` and `/heroesevolved end allies [now]`. |
-| **Black hole** | Who the hole holds and since when, and whether time is cracked. **Release selected** and **Release everyone** send people home with everything they had (someone offline goes at their next login). **Take selected in** sends them adrift in space now, then into the new world (not for someone who has already crossed: undo that first, so what they left behind isn't lost). **Open over the island** (a hole that eats nothing), **Reset the hole** (everyone let go, Peter and Claire home again if it took them, the hole closed and its eating stopped; what it ate stays gone), **Mend time** and **Crack time** (shatters every carried Hiro's sword), and **Eat the End (can't be undone)**: pressed twice within 10 s, the open hole eats the End as Sylar's death makes it, everyone there held round it until nothing is left. The status line says how far it has eaten. From chat: `/heroesevolved hole status, release <name>, releaseall, open, reset, mend, crack, eat, take [player]`. |
+| **Black hole** | Who the hole holds and since when, and whether time is cracked. **Release selected** and **Release everyone** send people home with everything they had (someone offline goes at their next login). **Take selected in** sends them adrift in space now, then into the new world (not for someone who has already crossed: undo that first, so what they left behind isn't lost). **Open over the island** (a hole that eats nothing), **Reset the hole** (everyone let go, Peter and Claire home again if it took them, the hole closed and its eating stopped; what it ate stays gone until the island is brought back), **Mend time** and **Crack time** (shatters every carried Hiro's sword), and **Eat the End (builds are lost)**: pressed twice within 10 s, the open hole eats the End as Sylar's death makes it, everyone there held round it until nothing is left. **Bring the island back** makes the End's main island whole again as the world first made it, in a few seconds: the ground, the pillars with their crystals and the way out, only where nothing stands now. What players built there stays gone. The status line says how far it has eaten. From chat: `/heroesevolved hole status, release <name>, releaseall, open, reset, mend, crack, eat, island, take [player]`. |
 | **Sylar's Collection** | Start a fight for the selected player and nearby companions; **Close the Collection** sends every fighter home. **Advance story** (on line 3) moves the prisoner and list story one step. **Give Repair Ticket** gives the rematch item. |
 
 ### The new world's story

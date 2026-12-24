@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.reborn;
 
+import com.jayptucker.heroesevolved.admin.AdminJump;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.cutscene.Cutscene;
 import com.jayptucker.heroesevolved.cutscene.Cutscenes;
@@ -131,6 +132,8 @@ public final class DeepHall {
         if (world == null) return;
         if (scene != null) { if (!scene.show && step(scene)) played(scene); return; }
         if (slides >= 0) slide(world);
+        // (The console is taking them out of there: the iron would open again for whoever is still inside.)
+        if (AdminJump.leaving()) return;
         if (server.getTickCount() % 10 != 2 || !Reborn.on(server) || Reborn.beat(server).before(Beat.FAR) || !Reborn.beat(server).before(Beat.RUN)) return;
         Site site = Noonday.site(server);
         if (site == null) return;

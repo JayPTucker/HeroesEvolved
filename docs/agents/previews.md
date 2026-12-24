@@ -219,7 +219,10 @@ pointed at the floor) before the frames were read out of vanilla. They are fixed
   (see `uitest/ContainmentPreview`). Game tests that hurt a `FakePlayer` must also zero its
   `spawnInvulnerableTime`, or it ignores damage for its first three seconds. **A `FakePlayer` ignores `teleportTo`**
   (its connection's `teleport` does nothing): move it with `moveTo`, and set it down by hand after anything that
-  folds a party somewhere (`uitest/SylarStalkPreview.stand`).
+  folds a party somewhere (`uitest/SylarStalkPreview.stand`). **It never ticks either, so nobody is told when what it
+  holds changes:** Hiro's sword was in shards on the server and still whole in the stand-in's hand on screen (the user:
+  *"Hiro's sword doesn't break like it should"*). Give it a `tick` that sends `ClientboundSetEquipmentPacket` for the
+  slots that changed (`uitest/AdminPreview.friend`), and check what the client's own copy of it holds, not only the server's.
 - **Granting a power plays its awakening.** Granting Pyrokinesis in a preview rang the ground with fire that burned
   through every later shot, and Quake carved a crater under the player. Add the power to
   `ModDataAttachments.POWER_INTRO_HISTORY` before granting it (as `EveryPowerDrill` and `SylarStalkPreview` do).

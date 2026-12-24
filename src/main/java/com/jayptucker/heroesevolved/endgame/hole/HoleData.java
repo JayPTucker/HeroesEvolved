@@ -47,6 +47,8 @@ public final class HoleData extends SavedData {
     /** Eating the End (HoleEater): when it begins (game time, -1 for never), its schedule once begun, when it finished, and how many blocks it has eaten. */
     private long eatFrom = -1, eatDone = -1, eaten;
     private float @Nullable [] schedule;
+    /** Some of the End's island has gone into it, and hasn't been made whole since ({@link EndIsland}). */
+    private boolean bitten;
 
     public static HoleData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(HoleData::new, HoleData::load), NAME);
@@ -79,6 +81,8 @@ public final class HoleData extends SavedData {
     /** Game time its last block went, or -1 while it is still eating (or never began). */
     public long eatDone() { return eatDone; }
     public long eaten() { return eaten; }
+    public boolean bitten() { return bitten; }
+    void bitten(boolean value) { if (bitten != value) { bitten = value; setDirty(); } }
 
     void openAt(Vec3 where, long now, boolean byUpdate) {
         open = true; at = where; openedAt = now; old = byUpdate; seen = !byUpdate; setDirty();
@@ -108,6 +112,7 @@ public final class HoleData extends SavedData {
         d.eatFrom = t.contains("eat_from") ? t.getLong("eat_from") : -1;
         d.eatDone = t.contains("eat_done") ? t.getLong("eat_done") : -1;
         d.eaten = t.getLong("eaten");
+        d.bitten = t.getBoolean("bitten") || d.eaten > 0;
         if (t.contains("schedule", Tag.TAG_INT_ARRAY)) {
             int[] bits = t.getIntArray("schedule");
             d.schedule = new float[bits.length];
@@ -143,7 +148,7 @@ public final class HoleData extends SavedData {
     @Override public CompoundTag save(CompoundTag t, HolderLookup.Provider access) {
         t.putBoolean("open", open); t.putBoolean("old", old); t.putBoolean("seen", seen); t.putBoolean("flare_cleared", flareCleared); t.putBoolean("updated", updated);
         t.put("at", EndData.vector(at)); t.putLong("opened_at", openedAt); t.putLong("drawn_at", drawnAt);
-        t.putLong("eat_from", eatFrom); t.putLong("eat_done", eatDone); t.putLong("eaten", eaten);
+        t.putLong("eat_from", eatFrom); t.putLong("eat_done", eatDone); t.putLong("eaten", eaten); t.putBoolean("bitten", bitten);
         if (schedule != null) {
             int[] bits = new int[schedule.length];
             for (int i = 0; i < bits.length; i++) bits[i] = Float.floatToIntBits(schedule[i]);

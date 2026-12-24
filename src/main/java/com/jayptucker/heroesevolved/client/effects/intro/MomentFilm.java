@@ -83,8 +83,8 @@ public final class MomentFilm {
     /** A film that begins within this many ticks shows its first frame until it does. */
     private static final int SOON = 40;
     private static @Nullable Reel reel;
-    /** The level tick it began on, or -1 with none. */
-    private static long startedAt = -1;
+    /** The level tick it began on. (Below nothing for one begun late in a new world: {@link #reel} alone says whether there is one.) */
+    private static long startedAt;
     private static boolean skipped;
     /** Skipped with a key that is still down: it isn't theirs again until they let go of it, or the others watching see them sneak through the rest. */
     private static boolean heldOver;
@@ -119,7 +119,7 @@ public final class MomentFilm {
 
     /** Ticks into {@code film}, skipped or not, or -1 when it isn't the one running. */
     static float clock(Reel film, float partial) {
-        if (startedAt < 0 || reel != film || !film.there()) return -1;
+        if (reel != film || !film.there()) return -1;
         if (waits) return 0;
         float t = IntroScene.now(Minecraft.getInstance().isPaused() ? 0 : partial) - startedAt;
         // This level's clock may run a little behind the server's: a film a few ticks off is about to begin, not over. (It was
@@ -168,12 +168,12 @@ public final class MomentFilm {
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (startedAt < 0) return;
+        if (reel == null) return;
         float t = t(0);
         if (t < 0) {
             ownView(mc);
             FilmBodies.let(reel);
-            if (clock(reel, 0) < 0) { startedAt = -1; reel = null; }
+            if (clock(reel, 0) < 0) reel = null;
             return;
         }
         // Seen from where the camera is: you are drawn where you stand, if the shot finds you.
@@ -187,7 +187,7 @@ public final class MomentFilm {
         if (!mc.isPaused()) FilmBodies.hold(reel, (int) t);
     }
 
-    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { stop(); startedAt = -1; reel = null; }
+    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { stop(); reel = null; }
 
     /** A film's own sound, at the listener wherever they stand (the stage is often too far for the server's). */
     public static void play(SoundEvent sound, float volume, float pitch) {

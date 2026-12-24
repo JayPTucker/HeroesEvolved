@@ -104,6 +104,8 @@ public final class IronDoor {
                 .sorted(java.util.Comparator.comparingDouble(c -> Vec3.atCenterOf(c).distanceToSqr(HEART))).toList();
         int t = -1;
         boolean shut, gone;
+        /** What their screens are told, by the level tick it began on. */
+        @Nullable java.util.function.LongFunction<GirdersPayload> film;
 
         Scene(ServerLevel world, Site site, StoryActorEntity lily, Map<Integer, ServerPlayer> parts, boolean show) {
             this.world = world;
@@ -126,6 +128,12 @@ public final class IronDoor {
         }
         void pose(int part, ArmPose pose, int until) { ServerPlayer p = parts.get(part); if (p != null && watching.containsKey(p.getUUID())) ArmPosePayload.show(p, pose, until - t); }
         boolean watched(ServerPlayer p) { return watching.containsKey(p.getUUID()); }
+        /** It goes on from after {@code t}, on every screen and here. */
+        void send(int t) {
+            this.t = t;
+            GirdersPayload now = film.apply(world.getGameTime() - t);
+            for (ServerPlayer p : watching.values()) PacketDistributor.sendToPlayer(p, now);
+        }
         /** Whoever turns to the door, starts after her, and drags the runner off it. */
         int other() { return !alone ? REST : LENDS; }
     }
@@ -175,6 +183,11 @@ public final class IronDoor {
         her.pose(Pose.SEALED);
         her.role(Role.LILY);
         Scene s = scene = new Scene(world, site, her, parts(all), show);
+        // (Taken back to it in the second after it ended, NoonTower.keep hasn't put the room back yet, and leaves it alone from here on.)
+        if (!show && RebornData.get(world.getServer()).flag(NoonTower.BURNT)) {
+            s.brush.burnt(false);
+            RebornData.get(world.getServer()).flag(NoonTower.BURNT, false);
+        }
         s.brush.leaf(NoonTower.Leaf.OPEN);
         s.brush.button(false);
         s.brush.gauges(false);
@@ -191,8 +204,8 @@ public final class IronDoor {
         List<Integer> ids = new ArrayList<>();
         for (int part : new int[] {RUNS_IN, SHIELDS, LENDS}) { ServerPlayer p = s.parts.get(part); ids.add(part == RUNS_IN ? s.runner.getId() : p == null ? part == LENDS && s.parts.containsKey(BOTH) ? s.runner.getId() : -1 : p.getId()); }
         s.parts.forEach((part, p) -> { if (part >= REST && part < BOTH && ids.size() < 16) ids.add(p.getId()); });
-        GirdersPayload film = GirdersPayload.door(world.getGameTime() + 1, site, her.getId(), ids, s.light);
-        for (ServerPlayer p : s.watching.values()) PacketDistributor.sendToPlayer(p, film);
+        s.film = start -> GirdersPayload.door(start, site, her.getId(), ids, s.light);
+        s.send(-1);
     }
 
     /** One tick of it. True once it has played out, or nobody is left watching. */
@@ -492,6 +505,30 @@ public final class IronDoor {
         played(s);
         return "It is over: the door is shut, and the reactor room is burnt out behind it.";
     }
+    /**
+     * The console: everything up to the shut door has happened, and the film goes on from all of them standing in front of it: her name,
+     * the title, and the sky. (A film told of late plays every sound it is behind with at once; there is a cut to silence in it after
+     * the last loud one, so none of that is heard.)
+     */
+    static String late(MinecraftServer server) {
+        Scene s = scene;
+        if (s == null || s.show) return "Nothing is playing at the iron door.";
+        if (s.t >= TOGETHER) return LATE;
+        s.shut = s.gone = true;
+        RebornData.get(server).flag(NoonTower.BURNT, true);
+        if (s.scarf != null) { s.scarf.discard(); s.scarf = null; }
+        s.lily.discard();
+        FirstRun.stop(s.runner);
+        s.brush.button(true);
+        s.brush.burnt(true);
+        s.brush.leaf(NoonTower.Leaf.BOWED);
+        for (ServerPlayer p : s.watching.values()) { PowerCombos.still(p); ArmPosePayload.clear(p); }
+        s.parts.forEach((part, p) -> { if (s.watched(p)) Gathering.put(p, s.world, s.mark(part, TOGETHER), s.at(WINDOW)); });
+        s.send(TOGETHER - 1);
+        return LATE;
+    }
+    static final String LATE = "The door is shut, and they stand in front of it.";
+
     static void stop() {
         Scene s = scene;
         if (s == null || s.show) return;

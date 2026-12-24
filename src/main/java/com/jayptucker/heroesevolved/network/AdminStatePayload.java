@@ -103,17 +103,19 @@ public record AdminStatePayload(
      * @param ask   what "Go to here" would change, when that was just asked
      * @param there players in the new world now, or who crossed into it and are offline: the menu opens on their world
      */
-    public record Story(List<Mark> marks, List<Member> cast, Ask ask, List<UUID> there) {
-        public static final Story NONE = new Story(List.of(), List.of(), Ask.NONE, List.of());
+    public record Story(List<Mark> marks, List<Member> cast, Ask ask, List<UUID> there, String going) {
+        public static final Story NONE = new Story(List.of(), List.of(), Ask.NONE, List.of(), "");
+        public Story { going = EventEntry.clip(going, 256); }
 
         public static final StreamCodec<RegistryFriendlyByteBuf, Story> STREAM_CODEC = StreamCodec.of((b, s) -> {
             b.writeCollection(s.marks(), (buf, m) -> { buf.writeUtf(m.line(), 64); buf.writeVarInt(m.state()); buf.writeUtf(m.now(), 256); });
             b.writeCollection(s.cast(), (buf, m) -> { buf.writeUUID(m.id()); buf.writeUtf(m.name(), 64); buf.writeBoolean(m.waited()); buf.writeUtf(m.where(), 64); });
             b.writeUtf(s.ask().line(), 64); b.writeCollection(s.ask().changes(), (buf, c) -> buf.writeUtf(c, 256)); b.writeUtf(s.ask().refused(), 512);
-            b.writeCollection(s.there(), (buf, id) -> buf.writeUUID(id));
+            b.writeCollection(s.ask().people(), (buf, c) -> buf.writeUtf(c, 256)); b.writeUtf(s.ask().stuck(), 512);
+            b.writeCollection(s.there(), (buf, id) -> buf.writeUUID(id)); b.writeUtf(s.going(), 256);
         }, b -> new Story(b.readList(buf -> new Mark(buf.readUtf(64), buf.readVarInt(), buf.readUtf(256))),
                 b.readList(buf -> new Member(buf.readUUID(), buf.readUtf(64), buf.readBoolean(), buf.readUtf(64))),
-                new Ask(b.readUtf(64), b.readList(buf -> buf.readUtf(256)), b.readUtf(512)), b.readList(buf -> buf.readUUID())));
+                new Ask(b.readUtf(64), b.readList(buf -> buf.readUtf(256)), b.readUtf(512), b.readList(buf -> buf.readUtf(256)), b.readUtf(512)), b.readList(buf -> buf.readUUID()), b.readUtf(256)));
     }
     /** One line of the story: {@code state} 0 not yet, 1 the story is here, 2 it has happened; and how it stands, in a sentence. */
     public record Mark(String line, int state, String now) {
@@ -121,10 +123,17 @@ public record AdminStatePayload(
     }
     /** Someone who fell with the others: whether Chapter One waits for them, and where they are. */
     public record Member(UUID id, String name, boolean waited, String where) {}
-    /** What going to {@code line} would change, in order; or why it can't be done ({@code refused}, "" if it can). */
-    public record Ask(String line, List<String> changes, String refused) {
-        public static final Ask NONE = new Ask("", List.of(), "");
-        public Ask { changes = changes.stream().map(c -> EventEntry.clip(c, 256)).toList(); refused = EventEntry.clip(refused, 512); }
+    /**
+     * What going to {@code line} (and its stop, after a colon) would do: what it would change of the story, in order, or why
+     * there is nothing of it to change ({@code refused}, "" if there is); and what would happen to whoever is taken there, or
+     * why nobody can be ({@code stuck}).
+     */
+    public record Ask(String line, List<String> changes, String refused, List<String> people, String stuck) {
+        public static final Ask NONE = new Ask("", List.of(), "", List.of(), "");
+        public Ask {
+            changes = changes.stream().map(c -> EventEntry.clip(c, 256)).toList(); refused = EventEntry.clip(refused, 512);
+            people = people.stream().map(c -> EventEntry.clip(c, 256)).toList(); stuck = EventEntry.clip(stuck, 512);
+        }
     }
 
     public record PlayerEntry(

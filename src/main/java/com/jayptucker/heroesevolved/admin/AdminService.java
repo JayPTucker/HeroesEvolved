@@ -87,6 +87,9 @@ public final class AdminService {
         }
 
         String result = request(server, admin, admin.getName().getString(), request);
+        // (The menu closes to take them there, so why it didn't is said where they can see it.)
+        if (action == AdminActionPayload.Action.STORY_GO && (request.value() == AdminStory.TAKE || request.value() == AdminStory.TAKE_ALL) && !AdminJump.busy())
+            admin.sendSystemMessage(net.minecraft.network.chat.Component.literal(result).withStyle(net.minecraft.ChatFormatting.RED));
         sendState(admin, false, request.target(), result);
     }
 
@@ -312,7 +315,7 @@ public final class AdminService {
             case ABSORPTION_RETURN -> "Give back a taken power";
             case RESET_RELICS -> "Let the relics be found again";
             case NEW_POWER_SET -> "Set " + powerName(argument) + " for the new world";
-            case STORY_GO -> "Go to " + (AdminLayout.line(argument) == null ? argument : AdminLayout.line(argument).title());
+            case STORY_GO -> "Go to " + (AdminStory.line(argument) == null ? argument : AdminStory.line(argument).title());
             case NEW_POWER_MARK -> value == 2 ? "Unmark as a priority player" : "Mark as a priority player";
             default -> action.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
         };
@@ -346,7 +349,7 @@ public final class AdminService {
             // (Asked before this, whoever is here: see request.)
             case NEW_POWER_SET, NEW_POWER_MARK, NEW_POWER_CLEAR, NEW_POWER_CLEAR_ALL -> choose(server, request);
             case MOVE_POWER -> PowerMove.move(server, request.target(), OfflinePlayers.uuid(request.argument()));
-            case STORY_GO -> AdminStory.go(server, target, request.argument());
+            case STORY_GO -> AdminStory.go(server, admin, target, request.argument(), request.value());
             case STORY_WAIT -> AdminStory.waitFor(server, request.argument(), request.value() == 1);
             case EVENT_START -> AdminEvents.start(server, target, request.argument(), request.value());
             // (With nobody selected who is here, a cancel about one player would fall on everybody.)
@@ -743,7 +746,7 @@ public final class AdminService {
         return "Set " + target.getName().getString() + " to Level " + level + ".";
     }
 
-    private static void refill(ServerPlayer target) {
+    static void refill(ServerPlayer target) {
         PlayerEnergyService.restore(
                 target, PlayerEnergyService.getMaximumEnergy(target)
         );

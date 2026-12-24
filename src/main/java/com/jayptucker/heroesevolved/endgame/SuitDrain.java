@@ -81,6 +81,19 @@ final class SuitDrain {
         return out;
     }
 
+    /** Whether {@code p} wears anything he could take a charge out of. */
+    static boolean wears(ServerPlayer p) { return !running(p).isEmpty(); }
+    /** Fills every worn piece that lets itself be charged (the console: what a boss took out of it, to be taken again). */
+    static void recharge(ServerPlayer p) {
+        for (ItemStack stack : running(p)) {
+            try {
+                IEnergyStorage energy = energy(stack);
+                // (Many let only so much in at a time.)
+                for (int i = 0; energy != null && i < 4096; i++) if (energy.receiveEnergy(Integer.MAX_VALUE, false) <= 0) break;
+            } catch (RuntimeException broken) { HeroesEvolved.LOGGER.error("Couldn't charge {}", stack, broken); }
+        }
+    }
+
     /** The same, and only what has any left. */
     static List<ItemStack> powered(ServerPlayer p) {
         List<ItemStack> out = running(p);

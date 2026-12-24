@@ -553,7 +553,8 @@ comes into the End, draws everyone there up round it, and eats the End the same 
 
 **What it eats never comes back:** everything within 192 blocks of the island's heart, at every height, so the
 outer islands can only be reached through the gateways it eats. Builds there are gone (a chest's items go in with it).
-A tamed or named creature is spat out at the world's spawn instead of going in.
+A tamed or named creature is spat out at the world's spawn instead of going in. (An admin can bring the island itself back
+as the world first made it, to play the End again: going back to it from the admin menu's Story page does. Builds stay gone.)
 
 **No flare here.** His death no longer starts the solar flare in this world; a countdown already running when the
 world updates is cleared, and players are told once ([solar-flare.md](solar-flare.md)).
@@ -624,7 +625,7 @@ does the same). Two rows below it play one move at a time: **End: the Dragon's m
 it. A **Black hole** entry lists who is held and since when, lets one player or everyone go (back where
 they came into the End from, as they were; someone offline at their next login), sends a player in (film and screen,
 to test it), opens a hole over the island (it eats nothing), starts the eating (**Eat the End**, which asks twice
-because it can't be undone), resets it (it stops eating; what it ate stays gone), and cracks or mends time
+because builds are lost), resets it (it stops eating), brings the island back as the world first made it, and cracks or mends time
 (`/heroesevolved hole …`).
 
 Every participant earns an **Inheritance Core**, which crafts a **Worldline Sigil** for a re-fight. First-time winners

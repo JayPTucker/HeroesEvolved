@@ -83,7 +83,10 @@ public final class AdminLayoutGameTests {
             for (Line line : AdminLayout.lines(side)) {
                 h.assertTrue(ids.add(line.id()) && line.id().length() <= 64, "One line called " + line.id());
                 if (line.number() > 0) h.assertTrue(line.number() == next++, line.title() + " is number " + line.number());
-                h.assertTrue(line.goes() == line.number() > 0, "A step of the story can be gone to, and only a step: " + line.title());
+                // (The crossing is no step of the chapter, and can be fallen through again.)
+                h.assertTrue(line.goes() == (line.number() > 0 || line.id().equals("crossing")), "A step of the story can be gone to, and only a step: " + line.title());
+                h.assertTrue(line.goes() != line.stops().isEmpty() && (line.stops().isEmpty() || line.stops().getFirst().id().isEmpty()), "It begins somewhere: " + line.title());
+                h.assertTrue(line.stops().stream().map(AdminLayout.Stop::id).distinct().count() == line.stops().size() && line.stops().stream().noneMatch(s -> s.title().isEmpty() || s.tip().isEmpty()), "Each place to start " + line.title() + " from is one of its own");
                 for (Scene scene : line.scenes()) if (scene.cutscene() != null) {
                     h.assertTrue(where.put(scene.cutscene(), line.id()) == null, scene.title() + " is in the story twice");
                     h.assertTrue(rows.get(AdminEvents.SHOW).starts().get(scene.index()).equals(scene.cutscene().title) && rows.get(AdminEvents.CUTSCENES).starts().get(scene.index()).startsWith(scene.cutscene().title),
