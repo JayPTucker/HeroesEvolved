@@ -88,7 +88,7 @@ final class SylarMoves {
 
     /** The fighter he aims at: whoever he can see, nearest first, and whoever hasn't been aimed at for a while. */
     private static ServerPlayer aim(SylarEntity s) {
-        List<ServerPlayer> fighters = s.fighters();
+        List<ServerPlayer> fighters = s.unbound().prefers(s.fighters());
         ServerPlayer best = null;
         double score = Double.MAX_VALUE;
         for (ServerPlayer p : fighters) {

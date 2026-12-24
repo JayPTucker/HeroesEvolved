@@ -297,7 +297,7 @@ public final class AdminLayout {
 
     private static final List<Group> OLD_FIGHTS = List.of(
             new Group("BOSSES", List.of(row("fight_wither", "wither"), row("fight_dragon", "dragon"), row("dragon_moves", "dragon_moves"), row("inheritance", "inheritance"),
-                    some("sword_fight", "The way back: Sylar's sword", "wayback", 6, 7, 12, 8, 9, 10), some("fight_duel", "Sylar: the duel", "sylarstalk", 1), row("fight_collection", "sylar"))),
+                    some("sword_fight", "The way back: Sylar's sword", "wayback", 6, 7, 12, 8, 9, 10), some("fight_duel", "Sylar: the duel", "sylarstalk", 1), row("fight_collection", "sylar"), row("unbound", "sylarunbound"))),
             new Group("RE-FIGHTS", List.of(row("rematch", AdminEvents.REMATCH))));
     private static final List<Group> NEW_FIGHTS = List.of(
             new Group("BOSSES", List.of(some("fight_ship", "The Navigator and the ship", "dungeon", 0, 1, 2, 3, 4), some("fight_director", "The Director", "turning", 4, 5, 6, 7),
@@ -443,7 +443,7 @@ public final class AdminLayout {
     private static final Map<String, String> CANCELS = Map.ofEntries(
             Map.entry("prologue", "Wake them in the bunker"), Map.entry("vision", "End the vision"), Map.entry("wayback", "Bring everyone home"), Map.entry("peter", "Send him home"), Map.entry("claire", "Send her home"),
             Map.entry("dragon", "Stop it and start the End over"), Map.entry("dragon_moves", "Stop it and start the End over"), Map.entry("inheritance", "Stop it and start the End over"), Map.entry("hole", ""),
-            Map.entry("sylarstalk", "Call him off"), Map.entry("sylardrain", "Call him off"), Map.entry("sylarultimatum", "Call off the Ultimatum"), Map.entry("sylar", "Close the Collection"),
+            Map.entry("sylarstalk", "Call him off"), Map.entry("sylardrain", "Call him off"), Map.entry("sylarultimatum", "Call off the Ultimatum"), Map.entry("sylar", "Close the Collection"), Map.entry("sylarunbound", "Let him go"),
             Map.entry("newworld", "End every fall"), Map.entry("builds", "Call off what is falling"), Map.entry(FirstTownAdmin.ROW, ""), Map.entry(NightsAdmin.ROW, "Send them all away"), Map.entry("dungeon", "Send everyone out"),
             Map.entry("meridian", "Stop the countdown"), Map.entry("turning", "Forget the masts and the plan"), Map.entry("flare", ""),
             Map.entry("objectives", "Forget every objective"), Map.entry("lives", "Let them out of the Asylum"), Map.entry("eclipse_armour", "Drain their armour"), Map.entry("capture", ""),

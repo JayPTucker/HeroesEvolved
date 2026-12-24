@@ -49,7 +49,8 @@ import java.util.function.Consumer;
  * <ul>
  *   <li><b>A held foe.</b> An Offense Ultimate takes the foe in front of you and holds it for the sequence (its mind
  *       switched off, as a combo does), moving it where the beats say ({@link Run#place}, {@link Run#lift}),
- *       always swept, never into a wall. A boss takes the blows but is never held, moved or thrown.</li>
+ *       always swept, never into a wall. A boss takes the blows but is never held, moved or thrown,
+ *       except Sylar, whom it stops where he stands for a moment ({@code time/OwnClock.pin}).</li>
  *   <li><b>A camera.</b> {@link Cam} is a few keyframes in the Ultimate's own frame (its start and facing); your client
  *       glides between them with letterbox bars and your feet still ({@code client/UltimateCamera}).</li>
  *   <li><b>The caster's body.</b> Glided along a path ({@link PowerCombos#glide}), held up, hidden and shown again.</li>
@@ -305,7 +306,8 @@ public final class Ultimates {
             foe = target;
             anchor = target.position();
             base = anchor;
-            if (Signatures.boss(target)) return;
+            // Sylar alone among the bosses is stopped where he stands for a moment: a Super is what can trap him.
+            if (Signatures.boss(target)) { com.jayptucker.heroesevolved.time.OwnClock.pin(target); return; }
             held = true;
             if (target instanceof Mob mob && !mob.isNoAi()) {
                 mob.setNoAi(true);
@@ -314,7 +316,7 @@ public final class Ultimates {
             }
         }
 
-        /** Whether the foe is held (a boss never is). */
+        /** Whether the foe is held (a boss never is; Sylar is only stopped, by {@code OwnClock.pin}). */
         public boolean held() { return held; }
 
         /** Lets the foe go now (it falls, walks and fights again). */

@@ -575,6 +575,63 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         if (near != null && !near.isSpectator()) getLookControl().setLookAt(near, 30, 30);
     }
 
+    // ------------------------------------------------------------------
+    // Nothing but a power holds him (Unbound, Meddling)
+    // ------------------------------------------------------------------
+
+    private final Unbound unbound = new Unbound(this);
+    /** What he does about whatever tries to hold him, and whom he would rather have for it. */
+    public Unbound unbound() { return unbound; }
+
+    /** What getting loose has to know of the fight he is in now, or null: a scene, a sighting, a copy of him, a talk. */
+    @javax.annotation.Nullable Unbound.Ring ring() {
+        if (level().isClientSide || actor() || stalking() && !dueling || decoy() || copy() || again()) return null;
+        if (inheritance()) return com.jayptucker.heroesevolved.endgame.EndBattle.ringOf(this);
+        if (frozenCity()) return FrozenCityFight.ring(this);
+        if (dueling) return SylarDuel.ring(this);
+        return fighting() && dying < 0 ? hall : null;
+    }
+
+    /** His hall, for getting loose in it. */
+    private final Unbound.Ring hall = new Unbound.Ring() {
+        @Override public List<ServerPlayer> fighters() { return SylarEntity.this.fighters(); }
+        @Override public boolean idle() {
+            return !still && casting == null && held == null && transition <= 0 && downed < 0 && stagger <= 0 && spent <= 0
+                    && chunkAge < 0 && blurLeg < 0 && reelAge < 0 && Double.isNaN(hoverY);
+        }
+        @Override public boolean within(Vec3 at) { return Math.hypot(at.x - SylarGeometry.center().x, at.z - SylarGeometry.center().z) <= SylarGeometry.FLOOR_R - 1.5; }
+        @Override public Vec3 floor(Vec3 at) { return new Vec3(at.x, SylarGeometry.floorY(), at.z); }
+        @Override public Vec3 middle() { return SylarGeometry.center(); }
+    };
+
+    /** Nothing but this mod or the game takes him out of the world: caught in an item, he is still standing there. */
+    private boolean kept(RemovalReason reason) {
+        return !level().isClientSide && isAlive() && !isRemoved() && (reason == RemovalReason.DISCARDED || reason == RemovalReason.KILLED) && unbound.refuses(false);
+    }
+    @Override public boolean startRiding(Entity vehicle, boolean force) { return (level().isClientSide || unbound.rides(vehicle)) && super.startRiding(vehicle, force); }
+    @Override public void setLeashedTo(Entity holder, boolean broadcast) { if (level().isClientSide || !unbound.refuses(true)) super.setLeashedTo(holder, broadcast); }
+    @Override public boolean addEffect(MobEffectInstance effect, @javax.annotation.Nullable Entity source) {
+        return (level().isClientSide || !unbound.shrugs(effect, source)) && super.addEffect(effect, source);
+    }
+    @Override public void forceAddEffect(MobEffectInstance effect, @javax.annotation.Nullable Entity source) {
+        if (level().isClientSide || !unbound.shrugs(effect, source)) super.forceAddEffect(effect, source);
+    }
+    /** Whether this mod switched his mind off (a scene, a test), so nobody switches it back on for him. */
+    boolean quieted;
+    @Override public void setNoAi(boolean off) {
+        if (off && !level().isClientSide) { if (unbound.refuses(false)) return; quieted = true; }
+        super.setNoAi(off);
+    }
+    @Override public Entity changeDimension(net.minecraft.world.level.portal.DimensionTransition to) { return level().isClientSide || !unbound.refuses(true) ? super.changeDimension(to) : null; }
+    @Override public boolean teleportTo(ServerLevel to, double x, double y, double z, Set<net.minecraft.world.entity.RelativeMovement> relative, float yaw, float pitch) {
+        return (to == level() || !unbound.refuses(true)) && super.teleportTo(to, x, y, z, relative, yaw, pitch);
+    }
+    @Override public boolean canUsePortal(boolean passengers) { return false; }
+    /** Webs, thorns and powder snow close on nothing; mud and honey don't drag at him. */
+    @Override public void makeStuckInBlock(net.minecraft.world.level.block.state.BlockState state, Vec3 motion) {}
+    @Override protected float getBlockSpeedFactor() { return 1; }
+    @Override protected float getBlockJumpFactor() { return 1; }
+
     /** He folds away like a watch case closing: gone. */
     public void foldAway() {
         if (level() instanceof ServerLevel level) {
@@ -627,7 +684,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         if (casting != null) { tickCast(level); return; }
         if (chunkAge >= 0 || blurLeg >= 0 || reelAge >= 0) { getNavigation().stop(); return; }
         if (shoveIn > 0) shoveIn--;
-        LivingEntity near = nearest(fighters);
+        LivingEntity near = nearest(unbound.prefers(fighters));
         if (near != null && !still && shoveIn == 0 && distanceTo(near) <= SylarGeometry.SHOVE_REACH) { SylarMoves.shove(this, level, near); shoveIn = SylarGeometry.SHOVE_EVERY; }
         // A dampener round or field: his cases go quiet, and only his hands are left.
         boolean dampened = com.jayptucker.heroesevolved.dampener.Dampening.dampened(this);
@@ -1219,6 +1276,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     @Override public boolean isPushable() { return !fighting() && !dueling && !stalking() && super.isPushable(); }
     @Override public boolean causeFallDamage(float distance, float multiplier, DamageSource source) { return !fighting() && !dueling && !stalking() && super.causeFallDamage(distance, multiplier, source); }
     @Override public void remove(RemovalReason reason) {
+        if (kept(reason)) return;
         bar.removeAllPlayers();
         for (var echo : List.copyOf(echoes.keySet())) if (!echo.isRemoved()) echo.discard();
         echoes.clear();

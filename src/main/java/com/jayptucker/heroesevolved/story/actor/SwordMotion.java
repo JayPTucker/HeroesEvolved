@@ -42,6 +42,8 @@ public final class SwordMotion {
         FLINCH, REEL,
         /** His gifts, by how he shapes them: a hand out, both, both raised, low. */
         CAST_ONE, CAST_TWO, CAST_RAISED, CAST_LOW,
+        /** Out of somebody's trap, in every one of his fights (story/sylar/Unbound): his hands pull the cage apart; whoever built it, thrown. */
+        SHED, HOIST,
         /** Beaten. */
         KNEEL,
         // The End's Sylar, with the Dragon in him (endgame/Inheritance; the tracks are DragonskinMotion's).
@@ -209,6 +211,20 @@ public final class SwordMotion {
                 .to(1, shape().arms(.3F, 0, .9F, -1.1F, 0, -.1F).body(BodyPose.torso(40, -26, 0).hips(0, 3).stand(5, -4, 5, 6).head(-28, 0)), Ease.DRIVE)
                 .to(after(12), guard, Ease.SMOOTH));
 
+        // The bars in both fists, and then nowhere: he comes out of the pull with his arms still wide and lets them hang there.
+        TRACKS.put(Swing.SHED, new Track(guard)
+                .to(.55F, shape().arms(-1.3F, -.75F, .15F, -1.3F, .75F, -.15F).body(BodyPose.torso(24, 0, 0).hips(0, -2).stand(5, 3, 5, -3).head(12, 0)), Ease.SNAP)
+                .to(1, shape().arms(-.7F, .25F, 1.35F, -.7F, -.25F, -1.35F).body(BodyPose.torso(-16, 0, 0).hips(0, 2).stand(3, 4, 3, -5).head(-14, 0)), Ease.DRIVE)
+                .to(after(8), shape().arms(-.4F, .2F, 1.1F, -.4F, -.2F, -1.1F).body(BodyPose.torso(-10, 0, 0).hips(0, 1).stand(2, 3, 2, -4).head(-8, 0)), Ease.SMOOTH)
+                .to(after(17), guard, Ease.SMOOTH));
+        // His weight goes down and back and an open hand goes in under you; then all of him comes up with it, and you do too.
+        TRACKS.put(Swing.HOIST, new Track(guard)
+                .to(.35F, shape().arms(.35F, 0, .5F, -.6F, .15F, -.35F).body(BodyPose.torso(28, 24, -4).hips(0, -2).stand(5, 3, 5, -4).head(-20, 0)), Ease.SNAP)
+                .to(.87F, shape().arms(.45F, 0, .6F, -.35F, .1F, -.45F).body(BodyPose.torso(36, 32, -6).hips(0, -3).stand(6.5, 3, 6.5, -4).head(-28, 0)), Ease.SMOOTH)
+                .to(1, shape().arms(.6F, 0, .5F, -2.25F, -.15F, -.5F).body(BodyPose.torso(-14, -26, 6).hips(0, 3).stand(2, -4, 2, 5).head(-14, 0)), Ease.DRIVE)
+                .to(after(6), shape().arms(.5F, 0, .5F, -2.45F, -.2F, -.6F).body(BodyPose.torso(-20, -30, 6).hips(0, 3).stand(2, -4, 2, 5).head(-22, 0)), Ease.SMOOTH)
+                .to(after(17), guard, Ease.SMOOTH));
+
         TRACKS.put(Swing.KNEEL, new Track(guard).to(.35F, down, Ease.DRIVE));
         DragonskinMotion.into(TRACKS);
     }
@@ -277,7 +293,7 @@ public final class SwordMotion {
     private static float blendTicks(Swing swing) {
         return switch (swing) {
             case FLINCH, REEL, TUMBLE -> 1.5F;
-            case GUARD, RECOVER, KNEEL, PROWL, SPENT, HOVER -> 5;
+            case NONE, GUARD, RECOVER, KNEEL, PROWL, SPENT, HOVER -> 5;
             case LAUGH -> 4;
             case DRINK -> 7;
             case FLICKER -> .5F;

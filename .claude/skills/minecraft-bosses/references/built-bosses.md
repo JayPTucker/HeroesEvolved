@@ -1141,6 +1141,42 @@ second fight"; build notes in [time.md](../../../../docs/agents/powers/time.md),
   toward the holder he is within the Reach and can see them; the breach's frame hides the holder from some spots two
   blocks away, which a plain "teleport beside them" test would have taken for a broken move.
 
+## Nothing but a power holds Sylar: reusable patterns (December 24, 2026)
+
+The user: "some items from other mods may trap Sylar - the only thing that can trap Sylar is our powers such as when a
+super is used ... he can teleport out and get away from the player trying to use it to fight another one. He might launch
+the player trying to use the item against him. Also note stopping time and slowing it won't work well." What the player
+sees: [sylar.md](../../../../docs/sylar.md), "What can hold him". Code: `story/sylar/Meddling`, `story/sylar/Unbound`,
+`time/OwnClock`; tests: `UnboundGameTests`, `InheritanceUnboundGameTests`.
+
+- **Ask who is asking, not which item it is.** There are hundreds of capture items and no list of them stays true. They
+  all end in the same few vanilla calls: `remove`, `startRiding`, `setLeashedTo`, `addEffect`, `setNoAi`,
+  `changeDimension`, a cancelled `EntityTickEvent.Pre`, an attribute modifier. `SylarEntity` overrides each door and
+  `Meddling.asker()` walks the stack (`StackWalker`) to the first frame that is neither the game nor a library: ours, the
+  game's own, or another mod's. Only the last is refused. A new door is one override that asks `unbound.refuses(...)`.
+  The walk costs microseconds and runs only at those doors, never per tick.
+- **Two cheap nets under the doors.** The `c:capturing_not_supported` and `c:teleporting_not_supported` entity tags,
+  which well-behaved mods read; and `EntityInteract` at `HIGHEST`, where another mod's item used on him never runs its
+  code. An item's own code can do anything before it reaches a door (one test jar copied him first), so stop it there.
+- **Then ask whether he can move, whatever stopped him** (`Unbound.watch`): his ticks missing for `MISSED`, his feet going
+  nowhere for `NOWHERE` while his fight says he is between moves, or a flood fill from his feet finding no way
+  `PEN` blocks out. This is what catches the mod nobody thought of. Give it our own holds first (`Meddling.held`, a
+  Super, `TemporaryBlocks` walls, our own `setNoAi`, noted in `SylarEntity.quieted`), or he frees himself from us.
+- **A boss that is a list of fights needs one question about the fight he is in:** `Unbound.Ring` (who is fighting, is he
+  between moves, may he stand here, where is the floor). The duel, the hall, the frozen city and the End each hand one
+  to `SylarEntity.ring()`, and everything else is written once. Every target choice passes through `Unbound.prefers`.
+- **The answer is a move like any other.** It plays only between moves (`Ring.idle`) unless his ticks are really gone,
+  it is telegraphed, and its spot is fixed when the ring starts. It costs the trapper their place, never their health.
+- **Time has him, for a second** (`OwnClock`): long enough to see him stop, so it reads as him stepping into it and not
+  as the power being broken. `OwnClock.loose` is asked last in every "is this held" question, so it never runs for
+  anybody else. A field remembers when it caught him; a refractory (`LOOSE`) keeps six travellers from taking turns.
+- **What he can do in stopped time, others can't answer.** So he ignores and can't hurt players a friend's field holds
+  (`OwnClock.spares`, `prefers`): a fight stays fair only if everybody hit could have moved.
+- **A Super's hold stops his fight, not his picture.** Every fight's tick asks `OwnClock.superHeld` or
+  `TemporalMobTime.advances` once at the top. `OwnClock.superHold` is the way for a Super to ask for longer.
+- **A test for "another mod" has to stand outside our package.** `src/gametest/java/othermod/Traps` does: code in
+  `com.jayptucker` counts as ours however it behaves.
+
 ## Lives, the last light and the Asylum: reusable patterns (December 2026, Trello #257)
 
 Each player has three lives against the Wither and three in the finale, ever (`combat/BossLives`, a `Lost` attachment
