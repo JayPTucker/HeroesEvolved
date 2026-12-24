@@ -131,13 +131,13 @@ public final class VibeGameTests {
             Vec3 end = p.position().add(0, 1.23, 0);
             Vec3 start = end.add(0, 0, 6);
             arrow.setOwner(p);
-            h.assertFalse(VibeService.intercept(h.getLevel(), arrow, start, end), "The caster's own shot can pass");
+            h.assertFalse(Guards.intercept(h.getLevel(), arrow, start, end), "The caster's own shot can pass");
             arrow.setOwner(attacker);
-            h.assertFalse(VibeService.intercept(h.getLevel(), arrow, start.add(3, 0, 0), end.add(3, 0, 0)),
+            h.assertFalse(Guards.intercept(h.getLevel(), arrow, start.add(3, 0, 0), end.add(3, 0, 0)),
                     "The shot must cross the visible aperture");
-            h.assertTrue(VibeService.intercept(h.getLevel(), arrow, start, end) && arrow.isRemoved(),
+            h.assertTrue(Guards.intercept(h.getLevel(), arrow, start, end) && arrow.isRemoved(),
                     "The guard catches the arrow on a swept crossing");
-            h.assertTrue(VibeService.intercept(h.getLevel(), bullet, start, end) && bullet.isRemoved(),
+            h.assertTrue(Guards.intercept(h.getLevel(), bullet, start, end) && bullet.isRemoved(),
                     "The guard catches a TaCZ round even if neither endpoint is inside");
             h.assertTrue(EvolutionTrials.progress(p, "vibe") == 2, "Each hostile interception advances the Evolved trial");
             int energy = PlayerEnergyService.getEnergy(p);

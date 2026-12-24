@@ -262,26 +262,56 @@ public final class ElectroGameTests {
             one.setPos(ground.add(4, 0, 6)); two.setPos(ground.add(4, 0, 7));
             reset(hero, ground); hero.p.setYRot(0); hero.p.setXRot(12);
         });
-        hero.finish(12, () -> {
-            tap(hero, RIDE);
+        hero.after(12, () -> tap(hero, RIDE));
+        hero.finish(16, () -> {
             hero.ok(hero.p.position().distanceTo(ground) > 5 && near(hero.p.getY(), ground.y, .1), "With no line, straight ahead along the ground: " + hero.p.position().subtract(ground));
         });
     }
 
-    /** Held, they stay in it and nothing can touch them. */
-    @GameTest(template = "rewind_empty", batch = "electro.going", timeoutTicks = 100)
-    public static void heldTheyStayInTheLineAndNothingTouchesThem(GameTestHelper h) {
+    /**
+     * Held, they are the bolt and go where they look: a foe they pass through is struck and on the line, nothing touches them,
+     * and looking up takes them over a cliff's lip, to land on top of it unhurt. The mover here stands in for the client.
+     */
+    @GameTest(template = "rewind_empty", batch = "electro.bolt", timeoutTicks = 120, skyAccess = true)
+    public static void heldTheyAreTheBoltAndGoWhereTheyLook(GameTestHelper h) {
         NewHero hero = hero(h, 12);
-        Pillager one = hero.foe(-2, 4, true), two = hero.foe(2, 6, true);
-        hero.check(() -> { line(hero, one, two); hold(hero, RIDE); });
-        hero.after(Press.HOLD + 14, () -> {
-            hero.ok(ElectroMoves.flagged(hero.p, ElectroMoves.RIDING), "In the line");
-            hero.p.invulnerableTime = 0;
-            hero.p.hurt(hero.p.damageSources().mobAttack(one), 6);
-            hero.ok(hero.p.getHealth() == hero.p.getMaxHealth(), "and out of reach: " + hero.p.getHealth());
-            hero.release(RIDE);
+        var p = hero.p;
+        Pillager through = hero.foe(0, 2.5, true);
+        Vec3 from = p.position();
+        // A cliff five blocks high, from five blocks ahead.
+        for (int x = 3; x <= 7; x++) for (int y = 2; y < 7; y++) for (int z = 7; z <= 11; z++) h.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+        for (int t = 1; t < 80; t++) hero.after(t, () -> {
+            p.move(net.minecraft.world.entity.MoverType.SELF, p.getDeltaMovement());
+            if (!ElectroMoves.flagged(p, ElectroMoves.RIDING)) p.setDeltaMovement(p.onGround() ? Vec3.ZERO : p.getDeltaMovement().multiply(.91, .98, .91).subtract(0, .08, 0));
         });
-        hero.finish(Press.HOLD + 20, () -> hero.ok(!ElectroMoves.flagged(hero.p, ElectroMoves.RIDING) && hero.p.isAlive() && h.getLevel().noCollision(hero.p), "Out again, on two feet"));
+        hero.check(() -> { p.setYRot(0); p.setXRot(0); hold(hero, RIDE); });
+        hero.after(Press.HOLD - 2, () -> hero.ok(!ElectroMoves.flagged(p, ElectroMoves.RIDING) && p.position().distanceTo(from) < .5, "Coming apart first, on the spot"));
+        hero.after(Press.HOLD + 3, () -> {
+            hero.ok(ElectroMoves.flagged(p, ElectroMoves.RIDING) && p.getZ() - from.z > 1.8, "The bolt, and away: " + (p.getZ() - from.z));
+            p.invulnerableTime = 0;
+            p.hurt(p.damageSources().mobAttack(through), 6);
+            hero.ok(p.getHealth() == p.getMaxHealth(), "Nothing touches a bolt: " + p.getHealth());
+            p.setXRot(-72);
+        });
+        hero.after(Press.HOLD + 9, () -> {
+            hero.ok(hurt(through) > 1 && Circuit.on(p, through), "Whoever it went through is struck and on the line: " + hurt(through));
+            hero.ok(p.getY() - from.y > 6, "Looking up, it climbs: " + (p.getY() - from.y));
+            p.setXRot(15); hero.release(RIDE);
+        });
+        hero.after(Press.HOLD + 12, () -> hero.ok(!ElectroMoves.flagged(p, ElectroMoves.RIDING) && !p.isInvisible() && h.getLevel().noCollision(p), "Themselves again"));
+        hero.finish(79, () -> {
+            hero.ok(p.onGround() && p.getY() - from.y > 4.5, "On top of it: " + p.position().subtract(from));
+            hero.ok(p.getHealth() == p.getMaxHealth(), "and coming down costs nothing: " + p.getHealth());
+        });
+    }
+
+    /** A bolt that can go nowhere re-forms where it is, and one held too long runs out by itself. */
+    @GameTest(template = "rewind_empty", batch = "electro.bolt_ends", timeoutTicks = 140)
+    public static void aBoltAgainstAWallGivesUp(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        hero.check(() -> { hero.p.setXRot(90); hold(hero, RIDE); });
+        hero.after(Press.HOLD + 2, () -> hero.ok(ElectroMoves.flagged(hero.p, ElectroMoves.RIDING), "The bolt, held into the floor"));
+        hero.finish(Press.HOLD + 10, () -> { hero.ok(!ElectroMoves.flagged(hero.p, ElectroMoves.RIDING) && hero.p.isAlive(), "gives up"); hero.release(RIDE); });
     }
 
     /** The sky warns, then strikes, and closes the line half as hard again as a palm would. */
