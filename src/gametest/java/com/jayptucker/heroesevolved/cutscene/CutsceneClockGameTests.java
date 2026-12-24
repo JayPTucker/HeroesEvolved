@@ -1,5 +1,8 @@
 package com.jayptucker.heroesevolved.cutscene;
 
+import com.jayptucker.heroesevolved.endgame.EndBattle;
+import com.jayptucker.heroesevolved.endgame.EndClientState;
+import com.jayptucker.heroesevolved.endgame.EndView;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -82,5 +85,38 @@ public final class CutsceneClockGameTests {
         clock.frame(7);
         h.assertTrue(clock.offset() == 0, "and a new level starts afresh");
         h.succeed();
+    }
+
+    /** The End fight tells everyone how far its scripted beats are four times a second (Sylar's reveal, his death): early or late, they never hop. */
+    @GameTest(template = "rewind_empty", batch = "cutscene.clock", timeoutTicks = 40)
+    public static void sylarsRevealNeverHopsAsTheServersWordArrives(GameTestHelper h) {
+        EndClientState.clear();
+        // When each word of the server's (at 5, 10, 15...) reaches a client that has counted so many ticks by then.
+        int[] late = {0, 1, 0, -1, 0, 1, 1, 0, -1, 0, 0, 1, 0, -1, -1, 0, 0, 0, 0};
+        EndClientState.accept(view(0));
+        float before = 0, least = 9, most = 0;
+        for (int tick = 0; tick < 5 * late.length; tick++) {
+            for (int f = 0; f < 5; f++) {
+                float partial = f / 5F, age = EndClientState.age(partial);
+                if (tick + f > 0) { least = Math.min(least, age - before); most = Math.max(most, age - before); }
+                before = age;
+                for (int w = 1; w < late.length; w++) if (f == 2 && 5 * w + late[w] == tick) EndClientState.accept(view(5 * w));
+            }
+            EndClientState.tick(1);
+        }
+        float end = EndClientState.age(0);
+        // A word of another beat, or one far from what is drawn, is taken as it is.
+        EndClientState.accept(view(300));
+        float leapt = EndClientState.age(0);
+        EndClientState.clear();
+        h.assertTrue(least > .1F && most < .32F, "A frame is a fifth of a tick, and never far from it: " + least + " to " + most);
+        h.assertTrue(Math.abs(end - 5 * late.length) < 1, "and it keeps the server's time: " + end + " at " + 5 * late.length);
+        h.assertTrue(leapt == 300, "A leap is a leap: " + leapt);
+        h.succeed();
+    }
+
+    private static EndView view(int age) {
+        EndView e = EndView.EMPTY;
+        return new EndView(EndBattle.CHANGE, 1, 0, age, -1, -1, -1, 0, 0, 0, 64, e.refuge(), e.feed(), e.anchors(), e.seal(), e.duel());
     }
 }
