@@ -1,11 +1,17 @@
 # Fighting styles
 
-Nineteen powers fight hand to hand on the same controls. Pyrokinesis (firebending), Electrokinesis (the lightning style) and
-Hydrokinesis (waterbending) have their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
-[electrokinesis.md](electrokinesis.md) and [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style). This page
-covers Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and Telekinesis, and the new world's
-Aurora, Sunborn, Worldwalking, Redshift, Heavyweight, Shade, Overgrowth and Entropy. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
-[Stamina and balance](stamina-balance.md#every-damage-review), including repeated hits and burning.
+Nineteen powers fight hand to hand on the same controls.
+
+- **The new world's (2.0):** Redshift, Aurora, Sunborn, Worldwalking, Heavyweight, Shade, Overgrowth and Entropy, first on
+  this page.
+- **The old world's (1.0):** Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and Telekinesis, after
+  them. Pyrokinesis (firebending), Electrokinesis (the lightning style), Hydrokinesis (waterbending) and Vibe have theirs on
+  their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
+  [electrokinesis.md](electrokinesis.md), [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style) and
+  [vibe.md](vibe.md).
+
+Every strike and counter is reviewed in [Stamina and balance](stamina-balance.md#every-damage-review), including repeated
+hits and burning.
 
 ## The controls
 
@@ -37,6 +43,123 @@ Aurora, Sunborn, Worldwalking, Redshift, Heavyweight, Shade, Overgrowth and Entr
   swings, the wait before your next strike, the combo window, a dodge's dash and its cooldown and evasion all take n
   times as long (seven at Level 1). The field's holder, their guests and anyone who joined it fight at full pace
   ([Space-Time Manipulation](space-time-manipulation.md#how-slowed-time-holds-what-it-catches)).
+
+## Passing style (Redshift)
+
+Every strike goes past: you never stand in front of a foe trading blows.
+
+| Move | What happens |
+| --- | --- |
+| **Palm** (lead) | An open hand to the ribs as you go by, and you're behind them. |
+| **Elbow** (rear) | The heel turned, and an elbow on the way back. |
+| **Shoulder** (finisher) | Straight through, and dead still. The first two late images arrive right behind it. |
+| **Sweep** (low) | One hand down and round: everyone within 3 blocks loses their feet. |
+| **Late** (any direction) | You were already up to 5 blocks away. The blow lands on your light. |
+| **Counter** | The image they hit turns teal and runs through them to you. |
+
+## Lodestone (Aurora)
+
+Fists and kicks with the field behind them: the hands draw foes in and the feet send them away.
+
+| Move | What happens |
+| --- | --- |
+| **Attract Jab** (lead, rear) | A blow whose pull draws the foe onto your next strike, 5 blocks. |
+| **Repel Kick** (finisher) | A turning kick that throws them, further if they wear iron, and hurts them again if they hit something. |
+| **Field Sweep** (low) | A low spin that takes the feet from everyone within 4 blocks. |
+| **Mag-slide** (side, forward) | A low slide along the ground's field. |
+| **Field Flip** (back) | Up and backward off the ground, landing soft. |
+| **Counter** | The field lets go at arm's length: the attacker is thrown back and Lodes come home through them. |
+
+## Sunshot (Sunborn)
+
+A gunslinger's style, at range: the strikes are quick draws from the hip.
+
+| Move | What happens |
+| --- | --- |
+| **Hip shot** (lead, rear) | A quick shot of light from alternating hands, 18 blocks. |
+| **Both hands** (finisher) | A heavier shot that goes through the first foe it strikes. |
+| **Crescent Kick** (low) | A rising kick that leaves an arc of light; if it lands, you flash step back out of reach. |
+| **Flash Step** (any direction) | You are light for an instant and 5 blocks away. Your afterimage hangs where you were for a moment. |
+| **Counter** | A blow aimed at your afterimage: it turns and fires back at whoever struck it. |
+
+## Shard style (Worldwalking)
+
+A swordsman's footwork with the pieces of Hiro's blade as the sword: slides, turns and a low draw, and no backflips.
+
+| Move | What happens |
+| --- | --- |
+| **Rising Cut** (lead) | Up from the hip to the far shoulder. |
+| **Falling Cut** (rear) | Down from the near shoulder. |
+| **Across** (finisher) | A full turn behind the edge; it leaves a small seam where the blade passed. |
+| **Low Cut** (low) | A turning cut near the ground that takes the feet from everyone round you. |
+| **Step Aside** (any direction) | You break apart and come back together: the blow goes between the pieces. |
+| **Counter** | The pieces you left behind cut whoever struck, on their way back to you. |
+
+Every shard out in the world is missing from the blade, so the more seams you hold open, the shorter your reach and the
+lighter your cuts. With the [whole sword](worldwalking.md#the-whole-sword-from-level-20) drawn you can't come apart, so
+there is no dodge.
+
+## Grappler style (Heavyweight)
+
+Holds where Pyrokinesis has jets: every strike ends with your hands on somebody. With something on your shoulder you fight
+with that instead: across, back across, and a boot. A log is a club. A zombie is a club too.
+
+| Move | What happens |
+| --- | --- |
+| **Forearm** (lead) | Across the chest, from the back foot. |
+| **Ribs** (rear) | A shoulder in under the ribs, and up. |
+| **Up and Over** (finisher) | Both arms round, up, over and down in front of you. It leaves them on their back at your feet, ready to be picked up. |
+| **Boot** (low) | A flat boot in the middle that sends them, and whoever stands beside them, back out of reach. |
+| **Slip Under** (any direction) | Down beneath the blow and up behind whoever threw it, as far as 4 blocks; with nobody near, a roll over one shoulder. |
+| **Counter: Over We Go** | You come up behind them with your arms round their waist, and you both go over backwards. You land on your shoulders. They land on their head. |
+
+The more you hold the shorter the dodge, and past four weights you don't dodge at all: you lean in and take half the blow.
+
+## Shadowboxing (Shade)
+
+You box with their shadow. Your fist stops a hand's width short, or goes into the ground, and the foe's head snaps round
+all the same.
+
+| Move | What happens |
+| --- | --- |
+| **Jab** (lead) | A jab at the air; your shadow's fist lands on theirs. |
+| **Cross** (rear) | Thrown low, at the shadow lying at their feet. |
+| **Behind You** (finisher) | Your open hand lifts, and their own shadow gets up behind them and hits them with it. |
+| **Low** (low) | Your shadow sweeps the feet from under everyone it crosses. |
+| **Duck** (any direction) | You drop flat into your own shadow, the blow goes over, and you come up to one side of it. |
+| **Counter** | Whoever struck is leaning over your shadow, looking for you. A hand comes up out of it, under the chin. |
+
+While you and your shadow have changed places (Turnabout), every blow reaches twice as far.
+
+## Willow style (Overgrowth)
+
+It bends, and comes back. Your feet stay where they were put, and everything above them whips.
+
+| Move | What happens |
+| --- | --- |
+| **Whip** (lead) | A green cane out of your sleeve, backhand. It is longer than an arm, and cuts everyone it goes through. |
+| **Whip Back** (rear) | Back again the other way, lower. |
+| **Heave** (finisher) | Both hands sweep down and up, and a root heaves out of the ground: the foe leaves its feet with a burr on it. |
+| **Brush** (low) | A crouching turn with the cane along the grass. Everyone round you loses their footing. |
+| **Sway** (any direction) | You go over like a branch, flat to the ground, and spring upright further along. Your hand brushed the ground on the way, and a burr is growing there now. |
+| **Counter: Snap Back** | The bend is still in your back: the next blow comes out of it twice as hard, and throws. |
+
+Right after a Sway, every [core move](overgrowth.md#the-five-core-moves) is aimed at whoever you dodged.
+
+## Open Hand (Entropy)
+
+Every strike is a touch, and never a fist. It steps toward a blade, not away from it.
+
+| Move | What happens |
+| --- | --- |
+| **Heel** (lead) | The heel of the palm to the chest. |
+| **Back of the Hand** (rear) | Across the jaw, as you turn. |
+| **Both Palms** (finisher) | Low, with your whole weight behind them. It throws the foe back and leaves a print for nothing. |
+| **The Knee** (low) | A low push at the knee, which hurries whatever is already going there. |
+| **Inside** (any direction but back) | Up to 4 blocks toward whoever is in front of you, under the arm and out behind them. |
+| **Counter** | Your hand runs all the way down the arm that swung: what it holds is ready to break. Within a quarter of a second of the blow, it counts as a full print. |
+
+With a blade of [scrap](entropy.md#rust-iron-the-duel) in your hand you reach further, hit harder, and every cut is a print.
 
 ## Blur Boxing (Superspeed)
 
@@ -135,129 +258,7 @@ A telekinetic never lays a hand on anyone.
 | **Float Back** (back) | You float up and back. |
 | **Grip** (counter) | The attacker hangs helpless in the air for a second and a half, and the next swat throws them twice as hard. |
 
-## Lodestone (Aurora)
-
-Fists and kicks with the field behind them: the hands draw foes in and the feet send them away.
-
-| Move | What happens |
-| --- | --- |
-| **Attract Jab** (lead, rear) | A blow whose pull draws the foe onto your next strike, 5 blocks. |
-| **Repel Kick** (finisher) | A turning kick that throws them, further if they wear iron, and hurts them again if they hit something. |
-| **Field Sweep** (low) | A low spin that takes the feet from everyone within 4 blocks. |
-| **Mag-slide** (side, forward) | A low slide along the ground's field. |
-| **Field Flip** (back) | Up and backward off the ground, landing soft. |
-| **Counter** | The field lets go at arm's length: the attacker is thrown back and Lodes come home through them. |
-
-## Sunshot (Sunborn)
-
-A gunslinger's style, at range: the strikes are quick draws from the hip.
-
-| Move | What happens |
-| --- | --- |
-| **Hip shot** (lead, rear) | A quick shot of light from alternating hands, 18 blocks. |
-| **Both hands** (finisher) | A heavier shot that goes through the first foe it strikes. |
-| **Crescent Kick** (low) | A rising kick that leaves an arc of light; if it lands, you flash step back out of reach. |
-| **Flash Step** (any direction) | You are light for an instant and 5 blocks away. Your afterimage hangs where you were for a moment. |
-| **Counter** | A blow aimed at your afterimage: it turns and fires back at whoever struck it. |
-
-## Shard style (Worldwalking)
-
-A swordsman's footwork with the pieces of Hiro's blade as the sword: slides, turns and a low draw, and no backflips.
-
-| Move | What happens |
-| --- | --- |
-| **Rising Cut** (lead) | Up from the hip to the far shoulder. |
-| **Falling Cut** (rear) | Down from the near shoulder. |
-| **Across** (finisher) | A full turn behind the edge; it leaves a small seam where the blade passed. |
-| **Low Cut** (low) | A turning cut near the ground that takes the feet from everyone round you. |
-| **Step Aside** (any direction) | You break apart and come back together: the blow goes between the pieces. |
-| **Counter** | The pieces you left behind cut whoever struck, on their way back to you. |
-
-Every shard out in the world is missing from the blade, so the more seams you hold open, the shorter your reach and the
-lighter your cuts. With the [whole sword](worldwalking.md#the-whole-sword-from-level-20) drawn you can't come apart, so
-there is no dodge.
-
-## Passing style (Redshift)
-
-Every strike goes past: you never stand in front of a foe trading blows.
-
-| Move | What happens |
-| --- | --- |
-| **Palm** (lead) | An open hand to the ribs as you go by, and you're behind them. |
-| **Elbow** (rear) | The heel turned, and an elbow on the way back. |
-| **Shoulder** (finisher) | Straight through, and dead still. The first two late images arrive right behind it. |
-| **Sweep** (low) | One hand down and round: everyone within 3 blocks loses their feet. |
-| **Late** (any direction) | You were already up to 5 blocks away. The blow lands on your light. |
-| **Counter** | The image they hit turns teal and runs through them to you. |
-
-## Grappler style (Heavyweight)
-
-Holds where Pyrokinesis has jets: every strike ends with your hands on somebody. With something on your shoulder you fight
-with that instead: across, back across, and a boot. A log is a club. A zombie is a club too.
-
-| Move | What happens |
-| --- | --- |
-| **Forearm** (lead) | Across the chest, from the back foot. |
-| **Ribs** (rear) | A shoulder in under the ribs, and up. |
-| **Up and Over** (finisher) | Both arms round, up, over and down in front of you. It leaves them on their back at your feet, ready to be picked up. |
-| **Boot** (low) | A flat boot in the middle that sends them, and whoever stands beside them, back out of reach. |
-| **Slip Under** (any direction) | Down beneath the blow and up behind whoever threw it, as far as 4 blocks; with nobody near, a roll over one shoulder. |
-| **Counter: Over We Go** | You come up behind them with your arms round their waist, and you both go over backwards. You land on your shoulders. They land on their head. |
-
-The more you hold the shorter the dodge, and past four weights you don't dodge at all: you lean in and take half the blow.
-
-## Shadowboxing (Shade)
-
-You box with their shadow. Your fist stops a hand's width short, or goes into the ground, and the foe's head snaps round
-all the same.
-
-| Move | What happens |
-| --- | --- |
-| **Jab** (lead) | A jab at the air; your shadow's fist lands on theirs. |
-| **Cross** (rear) | Thrown low, at the shadow lying at their feet. |
-| **Behind You** (finisher) | Your open hand lifts, and their own shadow gets up behind them and hits them with it. |
-| **Low** (low) | Your shadow sweeps the feet from under everyone it crosses. |
-| **Duck** (any direction) | You drop flat into your own shadow, the blow goes over, and you come up to one side of it. |
-| **Counter** | Whoever struck is leaning over your shadow, looking for you. A hand comes up out of it, under the chin. |
-
-While you and your shadow have changed places (Turnabout), every blow reaches twice as far.
-
-## Willow style (Overgrowth)
-
-It bends, and comes back. Your feet stay where they were put, and everything above them whips.
-
-| Move | What happens |
-| --- | --- |
-| **Whip** (lead) | A green cane out of your sleeve, backhand. It is longer than an arm, and cuts everyone it goes through. |
-| **Whip Back** (rear) | Back again the other way, lower. |
-| **Heave** (finisher) | Both hands sweep down and up, and a root heaves out of the ground: the foe leaves its feet with a burr on it. |
-| **Brush** (low) | A crouching turn with the cane along the grass. Everyone round you loses their footing. |
-| **Sway** (any direction) | You go over like a branch, flat to the ground, and spring upright further along. Your hand brushed the ground on the way, and a burr is growing there now. |
-| **Counter: Snap Back** | The bend is still in your back: the next blow comes out of it twice as hard, and throws. |
-
-Right after a Sway, every [core move](overgrowth.md#the-five-core-moves) is aimed at whoever you dodged.
-
-## Open Hand (Entropy)
-
-Every strike is a touch, and never a fist. It steps toward a blade, not away from it.
-
-| Move | What happens |
-| --- | --- |
-| **Heel** (lead) | The heel of the palm to the chest. |
-| **Back of the Hand** (rear) | Across the jaw, as you turn. |
-| **Both Palms** (finisher) | Low, with your whole weight behind them. It throws the foe back and leaves a print for nothing. |
-| **The Knee** (low) | A low push at the knee, which hurries whatever is already going there. |
-| **Inside** (any direction but back) | Up to 4 blocks toward whoever is in front of you, under the arm and out behind them. |
-| **Counter** | Your hand runs all the way down the arm that swung: what it holds is ready to break. Within a quarter of a second of the blow, it counts as a full print. |
-
-With a blade of [scrap](entropy.md#rust-iron-the-duel) in your hand you reach further, hit harder, and every cut is a print.
-
 ## For developers
 
-- Each style is one class on `combat/ComboStyle`, which holds the combo, the dodge, the counter and the costs; a style
-  writes only its moves (`throwMove`, `dodgeMove`, `onCounter`, optionally `tickFighter`, `evadeTicks` and `braced`).
-  `combat/StyleHits` has the shared aiming, hurting and shoving. See AGENTS.md, "Reusable patterns from the shared
-  fighting styles".
-- Tests: `combat/FightingStylesGameTests`. Photographs: `tools/fighting-preview.init.gradle` (flag
-  `heroes.preview.fighting`) shoots every style into `build/fighting-preview/screenshots/`. With `-Pinput` it instead presses the real keys for all ten
-  styles (three clicks, Movement + right and Movement + back) and prints a PASS or FAIL for each.
+How the engine works, what makes a good style and how to test and photograph one:
+[agents/fighting-styles.md](agents/fighting-styles.md).

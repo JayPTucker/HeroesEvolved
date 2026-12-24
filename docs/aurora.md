@@ -78,8 +78,8 @@ Aurora works everywhere, by day, by night and in the dark. Some things make it s
 
 ## Movement and fighting: Lodestone style
 
-Aurora should move like Pyrokinesis, on the shared fighting-style engine: fists and kicks with Lodes as knuckles, and
-the field doing what jets do for firebending.
+Aurora fights on the shared fighting-style engine: fists and kicks with Lodes as knuckles, and the field doing the
+moving.
 
 - **Attract jab:** a hit pulls the foe into your next strike. **Repel kick:** sends it flying, harder into iron.
 - **Mag-slide:** the dodge is a low slide along the ground's field, with an evasion window. A blow you slide through

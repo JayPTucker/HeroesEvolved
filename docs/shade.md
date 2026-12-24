@@ -143,8 +143,8 @@ Each changes with how you press it.
 
 ## Movement and fighting: Shadowboxing
 
-Shade fights on the shared fighting-style engine, with Pyrokinesis as the bar for how it moves. **You box with their
-shadow.** Your fist stops a hand's width short, or goes into the ground, and the foe's head snaps round all the same.
+Shade fights on the shared fighting-style engine. **You box with their shadow.** Your fist stops a hand's width short,
+or goes into the ground, and the foe's head snaps round all the same.
 
 - **Three blows:** a jab at the air; a cross thrown low, at the shadow lying at their feet; then your open hand lifts, and
   *their* shadow gets up behind them and hits them with it. The third blow always comes from behind.

@@ -1,5 +1,8 @@
 # Geokinesis (earthbending)
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 Geokinesis is earthbending: tearing rock out of the ground, throwing it, raising it and standing on it. It was called
 **Density** until December 2026; only the name changed, so a player who had Density has Geokinesis, with the same
 keys, skills and class. The power's id is still `heroesevolved:phasing`, and its keys keep their action ids, so worlds,

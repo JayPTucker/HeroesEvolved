@@ -145,8 +145,8 @@ Each changes with how you press it. **Hold is always the same: feed it.** So is 
 
 ## Movement and fighting: Willow style
 
-Overgrowth fights on the shared fighting-style engine, with Pyrokinesis as the bar for how it moves. **It bends, and comes
-back.** Feet stay where they were put; everything above them whips.
+Overgrowth fights on the shared fighting-style engine. **It bends, and comes back.** Feet stay where they were put;
+everything above them whips.
 
 - **Three strikes:** a green cane whips out of the sleeve, backhand; back again the other way, lower; then both hands
   sweep down and up, a root heaves out of the ground, and the foe leaves its feet with a burr on it.

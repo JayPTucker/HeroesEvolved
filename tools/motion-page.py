@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A power's old and new motion strips on one page, ready to publish as an artifact (the animation skill's fast path).
+"""A power's old and new motion strips on one page, ready to publish as an artifact (the animation skill).
 
     py -3 tools/motion-page.py SPEC.json OUT_DIR
 

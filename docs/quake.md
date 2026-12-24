@@ -1,5 +1,8 @@
 # Quake (Daisy Johnson)
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 See [ranged attack distances](projectile-ranges.md) for the current projectile and beam ranges.
 
 Quake is based on Daisy "Quake" Johnson from *Agents of S.H.I.E.L.D.*: vibration, and what it costs
@@ -196,13 +199,6 @@ hands on screen:
   brighter the more is stored. **Pressure Step:** rings left hanging along the path. **Fault Script:** a hot seam in
   the ground that brightens until it answers. **Surgical Fracture:** a ring on the wall and cracks branching out
   from the palm.
-
-The new pieces are drawn by `client/effects/setpiece/QuakeArt` from three primitives (`pressure`, `crack`, `grit`)
-in the blasts' own palette, so they match the existing `QuakeEffects` rings.
-
-Dark strokes (cracks, soot) used to be invisible, because the ribbon renderer adds light and black
-adds nothing. They are now drawn in a second, normally blended pass, which also brings back
-Geokinesis's dark cracks.
 
 ## Sylar
 

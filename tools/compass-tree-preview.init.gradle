@@ -15,6 +15,7 @@ allprojects {
                         gameDirectory = project.file('build/compass-tree-preview')
                         systemProperty('heroes.preview.compass', 'true')
                         systemProperty('heroes.preview.compass.only', project.findProperty('power') ?: '')
+                        if (project.hasProperty('every')) systemProperty('heroes.preview.compass.every', 'true')
                         programArguments.addAll('--width', '1600', '--height', '900')
                     }
                 }

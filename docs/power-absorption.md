@@ -1,5 +1,8 @@
 # Power Absorption
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 Arthur Petrelli's gift. You put a hand on someone's heart and draw their power out of them. It is yours: you use it as
 they did, at your own level, until you let it go, take another, or they kill you for it.
 

@@ -1,5 +1,8 @@
 # Induced Radioactivity
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 See [ranged attack distances](projectile-ranges.md) for the current projectile and beam ranges.
 
 A reactor you run hot. Induced Radioactivity is heat, a radiation sickness that spreads through a crowd,
@@ -302,7 +305,7 @@ conflicting player receives an unclaimed dormant role on login if one remains.
 The awakening also tells its owner that the heat that burned Odessa has found
 a new body, and tells nearby witnesses who have progressed the Telepathy/city storyline.
 Worlds that already kept Gabriel Gray from the light in the earlier Avenue episode retain that
-outcome. Sylar cannot copy Induced Radioactivity in those worlds. See [Sylar](sylar.md#taking-your-power).
+outcome. Sylar cannot copy Induced Radioactivity in those worlds. See [Sylar](sylar.md).
 
 ## Verification
 

@@ -2,7 +2,7 @@
 
 A preview is a real game client that stages scenes, takes screenshots and quits. It is the only way to see what an
 effect, pose, build or HUD really looks like, so **photograph every visual change and look at every shot** before
-calling it done (the quality bar is in [animation-guide.md](../animation-guide.md)). Show the user the shots: they judge
+calling it done (the quality bar is 2.0's: [animation-guide.md](../animation-guide.md)). Show the user the shots: they judge
 the look.
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
@@ -18,6 +18,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   Add `-Pagain=12` to run each scene twelve times when a fault comes only now and then. A foe there has no goals, so
   push it (`Scene.each`); `getNavigation().moveTo` does nothing.
 - **The compass tree** (`tools/compass-tree-preview.init.gradle`): a new power's Build page empty, half learned and full.
+  **`-Pevery`** photographs the Build page of all 28 powers, old and new (`-Ppower=a,b` for some), at 1920x1080 with GUI
+  scales 2, 3 and 4 and at 1280x720 with 3, and prints `TREE_PAGE PASS` or `FAIL` for each: it fails if any name overlaps
+  something or is cut short. Run it after renaming a skill, changing a tree's shape or touching `CompassTree`,
+  `CompassLabels` or `PowersScreen`. All 28 take about three minutes in a cloud container.
 - **Electrokinesis's Charge** (`tools/charge-preview.init.gradle`, `uitest/ChargeAuraPreview`, flag
   `heroes.preview.charge`, `-Ptag=<name>` for before/after sets): the field and arcs from the side, the front and two
   poses, first person and cupped palms at 20, 55 and 100 Charge with husks present, at dusk, then the HUD meter empty,
@@ -292,7 +296,7 @@ makes.
 
 ## Filming the trailer
 
-The trailer ([storyboard](../trailer/storyboard.md)) is filmed in the game and cut in Blender, never generated. **How
+A trailer ([storyboard](../trailer/storyboard.md)) is filmed in the game and cut in Blender, never generated. **How
 to add and cut a shot is the trailer skill** ([SKILL.md](../../.claude/skills/minecraft-trailer/SKILL.md)); this section
 keeps why it works the way it does. In short:
 
@@ -465,7 +469,7 @@ Lessons:
   lands on screen; `py -3 tools/motion-page.py SPEC.json OUT` builds the old-and-new page and its `files` map for
   publishing (`before_names` maps a renamed move to the name it was photographed under); `tools/patchkit.py` makes a
   rework's edits across many files all or nothing; and `py -3 tools/pose-audit.py --done <power>` says whether a power
-  is finished. The animation skill's fast path uses them in order.
+  is finished. The animation skill's "How a power gets its body" uses them in order.
 - **`-Ptrace=GESTURE`** prints every frame's jump as a gesture starts and ends, with the limb that moved. Read the
   "bigger with blending" line as (unblended start > blended start, unblended end > blended end) before chasing it.
 - **Keep the window's shape in first-person cells.** They were squashed to 400 by 232 from a 1100 by 800 window, which

@@ -4,34 +4,16 @@ Follow-ups, wave deflection and the interaction tree (`quake/`, `QuakeArt`, `Qua
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How her body moves (the pilot for the rig, November 2026)
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`quake/QuakeMotion`,
+`QuakeArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
 
-Quake was the first power reworked on the shared rig (the animation skill), so her gestures are the example to copy.
-Since December 3, 2026 every move she makes uses her own body: Double Palm is her `QUAKE_RELEASE` push, the Recoil
-dodge has `QUAKE_RECOIL`, Rebound throws `QUAKE_PALM`, and her awakening is `QUAKE_AWAKEN`, a held gesture whose
-release lands on `QuakeMotion.AWAKENED`, the awakening's charge. The shared `STYLE_DOUBLE_PALM` only she used is gone.
-
-- **An awakening resends its pose every 10 ticks,** so a power's own awakening gesture must be on `Gestures.HELD` and
-  read the charge length from the same constant as `PowerIntroService`'s `Spec`, or it restarts every half second.
-
-- **`quake/QuakeMotion`** holds each body as `motion/Beats` and names the beats both sides share (`THRUST`, `KNOCKED`,
-  `SLAM`, `COILED`, `STRUCK`, `STOMPED`...). `PowerArmPoses` and `FirstPersonArmGeometry` time her arms from the same
-  constants, and the ones that are server timings come from them (`QuakeGeometry.LANCE_DELAY`), so changing a delay moves the body with it.
-- **Only the Seismic Lance winds up,** because only it lands later than the key press. Everything else snaps past its
-  pose on the press, and the drama is in the knock-back and the brace.
 - **Where effects leave:** `QuakeGeometry.palm` (one palm) and `palms` (between both, for the beam) start at
-  `BodyAnchors`, and every server path shows the gesture *before* it sends the effect, so the anchor reads the new
-  bend. `QuakeKit.hand` (Strain lines) uses `palm`, and the fracture cracks follow the drawn arms
-  (`client/effects/QuakeFractures`).
-- **Who else shows her gestures:** her Ultimates (`QuakeUltimates`: `QUAKE_CLENCH`). Telekinesis's Crush used to borrow `QUAKE_CLENCH` and has its own
-  `KINETIC_CLENCH` now, so it doesn't fold like her.
-- **Tremor Sense's palm on the ground** (`QUAKE_FEEL`) is only ever shown crouching, and its fold is set for that;
-  `QuakeKit.tickStillness` clears it the moment she stands or moves.
-- **First person aims with pitch and yaw only** (the animation skill's rig.md, "First-person hands"): her palms and
-  beam used to lie across the view because a roll swung the arm 50° to 62° out to the side. Punches and blasts drive
-  straight out about 10° inward, the slams end with the fist at the bottom edge, and the other hand braces low.
-- **Strips:** `./gradlew runClient --init-script tools/motion-preview.init.gradle -Pgestures=QUAKE_PALM,...`, with
-  `-Plook=crouch` for the three ground moves (Fault Line, the aftershock, Tremor Sense) and `-Plook=first` for her hands.
+  `BodyAnchors`, and every server path shows the gesture *before* it sends the effect, so the anchor reads the new bend.
+  The fracture cracks follow the drawn arms (`client/effects/QuakeFractures`).
+- **The gestures share the server's delays** (`QuakeGeometry.LANCE_DELAY`), so changing a delay moves the body with it.
+  `QUAKE_FEEL`, Tremor Sense's palm on the ground, is only ever shown crouching; `QuakeKit.tickStillness` clears it on
+  standing up or moving.
 
 ## Reusable patterns from the Quake rework
 
@@ -71,7 +53,7 @@ and 23 poses. What the player sees is in [docs/quake.md](../../../docs/quake.md)
 ## Three actives in place of three passives (December 2026)
 
 Short Fuse, Counter Balance and Wider Incision are the Rank III rewards of Fault Script, Counterforce and Surgical
-Fracture (the recipe is [kit-design.md](../kit-design.md), "More actives"); `ExpansionSkills` still asks for them by id
+Fracture (the recipe is [1.0-powers.md](../1.0-powers.md), "More actives"); `ExpansionSkills` still asks for them by id
 and `skills/RankPerks` answers. Their slots hold three new actives, each its own class reading `QuakeGeometry`'s
 `LIQUEFY_*`, `LOOSE_*` and `SKIP_*`, all routed through `QuakeSkills.technique` (from `AdvancedTechniques`),
 `QuakeSkills.canTechnique` (from `ExpansionSkills.canUse`) and `QuakeSkills.followUp` (a Quake branch added to

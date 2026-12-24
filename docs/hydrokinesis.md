@@ -1,5 +1,8 @@
 # Hydrokinesis
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 See [ranged attack distances](projectile-ranges.md) for the current projectile and beam ranges.
 
 Water bent the way the sea's own children bend it in the old myths, and fought with the flowing forms of the Water
@@ -90,15 +93,6 @@ the other fighting styles). Every number is under `hydrokinesis` in the common c
 Hydrokinesis has one visual idea: **living water**. Everything is glassy, sun-lit water, deep sea-blue in its body and
 teal where it thins, with a white foam lip wherever it curls or breaks and spray thrown in arcs that fall. It is drawn as
 water, not light: only thin glints sparkle.
-
-| Colour | Role |
-| --- | --- |
-| `0B3A5C` deep | depths, the whirlpool's eye, shadow |
-| `1F78B4` sea | the body of the water |
-| `3CC2D6` teal | thin water, ripples |
-| `9EE8F2` shallow | glints, healing glow |
-| `F2FBFF` foam | foam lips, spray, mist |
-| `CDEFFF` ice | Ice Daggers |
 
 - **Water Whip** unrolls from the hand in an arc, a pulse of water running ahead to the tip, straightens as it cracks
   (a flash and a little crown of splash at the tip), then snaps back into the hand. A snare cinches a coil round its
