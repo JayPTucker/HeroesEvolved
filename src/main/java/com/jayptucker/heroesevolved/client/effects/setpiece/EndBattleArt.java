@@ -50,6 +50,7 @@ final class EndBattleArt {
         EndView v = EndClientState.view();
         if (!v.active() || v.stage() == EndBattle.VICTORY) return;
         if (a.bound(c) instanceof EnderDragon dragon) SealArt.body(c, dragon, v, alpha);
+        if (a.bound(c) instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity him && him.supercharged()) FreeEnergyArt.held(c, him, 1);
         for (int i = 0; i < v.anchors().size(); i++) {
             Vec3 focus = v.anchors().get(i);
             if (v.inheritance()) altar(c, focus, clamp(v.charge() / EndTuning.CHANNEL_TICKS, 0, 1), alpha, i);

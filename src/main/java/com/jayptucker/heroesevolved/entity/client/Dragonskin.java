@@ -103,19 +103,22 @@ public final class Dragonskin extends RenderLayer<SylarEntity, PlayerModel<Sylar
     @Override public void render(PoseStack poses, MultiBufferSource buffers, int light, SylarEntity body, float swing, float amount, float partial, float age, float yaw, float pitch) {
         boolean echo = body.again();
         var view = EndClientState.view();
+        if (body.inheritance() && view.stage() == EndBattle.CHANGE && SwordMotion.swing(body.swing()) != Swing.NONE) { bare(poses, body, partial); return; }
         if (!body.inheritance() || !echo && view.stage() != EndBattle.SYLAR && view.stage() != EndBattle.VICTORY) return;
         // His last hit: all of it burns off him as the film of it begins (endgame/LastCut).
         float gone = !echo && view.stage() == EndBattle.VICTORY ? Mth.clamp(EndClientState.age(partial) / 9, 0, 1) : 0;
         if (gone >= 1) { WORN.remove(body.getId()); return; }
-        InheritanceView duel = echo ? InheritanceView.EMPTY : view.duel();
+        // (A copy of him has all of it but the light: that is how he is told from them.)
+        boolean copy = body.copy();
+        InheritanceView duel = echo || copy ? InheritanceView.EMPTY : view.duel();
         int phase = body.phase();
         Worn w = WORN.computeIfAbsent(body.getId(), id -> new Worn());
         float now = body.tickCount + partial, dt = w.last < 0 ? 0 : Mth.clamp(now - w.last, 0, 5);
         w.last = now;
-        boolean winged = echo ? phase >= 2 : duel.has(InheritanceView.WINGED);
+        boolean winged = echo || copy ? phase >= 2 : duel.has(InheritanceView.WINGED);
         if (w.fresh) {
             // Someone arriving late, or his echo, finds it already grown; the first of him grows it as he starts.
-            boolean late = echo || EndClientState.age(partial) > 40;
+            boolean late = echo || copy || EndClientState.age(partial) > 40;
             w.fresh = false;
             w.claws = late ? 1 : 0; w.wings = late && winged ? 1 : 0; w.horns = late && phase >= 2 ? phase - 1 : 0; w.hide = late ? phase - 1 : 0;
             w.yaw = body.yBodyRot;
@@ -135,7 +138,7 @@ public final class Dragonskin extends RenderLayer<SylarEntity, PlayerModel<Sylar
         float near = SwordMotion.near(doing, windup, t);
         // What his light is doing: a slow pulse, brighter as a blow comes, almost out when he is down.
         boolean down = duel.has(InheritanceView.DOWN);
-        float beat = .5F + .5F * Mth.sin(now * (phase == 3 ? .24F : .15F)), lit = (down ? .22F : .52F + .16F * phase + .16F * beat + .6F * near) * (1 - gone);
+        float beat = .5F + .5F * Mth.sin(now * (phase == 3 ? .24F : .15F)), lit = (down ? .22F : .52F + .16F * phase + .16F * beat + .6F * near + (body.supercharged() ? .3F + .2F * Mth.sin(now * 1.9F) : 0)) * (1 - gone) * (copy ? 0 : 1);
 
         MultiBufferSource out = echo ? Likeness.faded(buffers, ECHO, ECHO_TINT) : buffers;
         int overlay = echo ? OverlayTexture.NO_OVERLAY : LivingEntityRenderer.getOverlayCoords(body, 0);
@@ -161,6 +164,28 @@ public final class Dragonskin extends RenderLayer<SylarEntity, PlayerModel<Sylar
             while (w.trail.size() > KEPT) w.trail.removeFirst();
         } else w.trail.set(w.trail.size() - 1, new Frame(w.trail.getLast().time, at, body.getPosition(partial)));
         if (WORN.size() > 8) WORN.keySet().removeIf(id -> body.level().getEntity(id) == null);
+    }
+
+    /** Before any of it shows on him (his reveal): only where his bare hands and his chest are, for what is drawn from them. */
+    private void bare(PoseStack poses, SylarEntity body, float partial) {
+        Vec3[] at = new Vec3[POINTS];
+        Pen pen = new Pen(poses, null, 0, 0, 0, false, at, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
+        for (int s = 0; s < 2; s++) {
+            poses.pushPose();
+            (s == 0 ? getParentModel().rightArm : getParentModel().leftArm).translateAndRotate(poses);
+            poses.translate(s == 0 ? -1 / 16F : 1 / 16F, 0, 0);
+            pen.mark(s == 0 ? Point.RIGHT_CLAW : Point.LEFT_CLAW, v(0, 11.5F, 0));
+            pen.mark(s == 0 ? Point.RIGHT_WRIST : Point.LEFT_WRIST, v(0, 7, 0));
+            poses.popPose();
+        }
+        poses.pushPose();
+        getParentModel().body.translateAndRotate(poses);
+        pen.mark(Point.CHEST, v(0, 4, -2.2F));
+        poses.popPose();
+        for (int i = 0; i < POINTS; i++) if (at[i] == null) at[i] = body.getPosition(partial).add(0, 1.2, 0);
+        Worn w = WORN.computeIfAbsent(body.getId(), id -> new Worn());
+        w.trail.clear();
+        w.trail.add(new Frame(body.tickCount + partial, at, body.getPosition(partial)));
     }
 
     private static float toward(float v, float to, float by) { return v < to ? Math.min(to, v + by) : Math.max(to, v - by); }

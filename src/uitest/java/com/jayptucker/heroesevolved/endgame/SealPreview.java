@@ -73,6 +73,13 @@ public final class SealPreview {
             PreviewQuiet.report("SEAL_" + id + " " + said + " windup " + e.seal.windup);
         }, at);
     }
+    /** Four of them in charged suits: it bites one and drinks from the suit, and a loose piece of its hide comes down on each of the others. */
+    private static void loose(EndBattle.Encounter e, ServerPlayer p) {
+        List<Vec3> places = new ArrayList<>();
+        for (double[] off : new double[][]{{7, -8}, {-8, 7}, {6, 6}}) places.add(new Vec3(STAGE.x + off[0], e.seal.ground(STAGE.x + off[0], STAGE.z + off[1]), STAGE.z + off[1]));
+        InheritancePreview.friends(e, p, places);
+        PreviewQuiet.report("SEAL_loose " + e.seal.operator(SealFight.OPERATOR.indexOf(Move.BITE), p));
+    }
     private static final Act NOTHING = (e, p) -> {};
     private static final List<Shot> SHOTS = new ArrayList<>(List.of(
             new Shot("perch", 1, new Cam(20, 3, 0, 0, View.FLANK), true, NOTHING, 20, 40),
@@ -81,6 +88,7 @@ public final class SealPreview {
             move("sweep", 1, Move.SWEEP, new Cam(27, 13, .8, 1), 14, 27, 34, 42, 50, 64, 74, 82, 90, 100),
             move("bite", 1, Move.BITE, NEAR, 6, 10, 13),
             move("tail", 1, Move.TAIL, NEAR, 10, 16, 19, 24),
+            new Shot("loose", 1, new Cam(24, 11, .45, 2), false, SealPreview::loose, 3, 8, 12, 16, 22, 26, 30, 36),
             move("buffet", 1, Move.BUFFET, NEAR, 12, 18, 22, 28, 34),
             move("scorch", 1, Move.SCORCH, NEAR, 14, 22, 27, 34),
             move("rush", 1, Move.RUSH, WIDE, 14, 21, 27, 33),

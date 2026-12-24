@@ -128,9 +128,10 @@ public final class InheritanceGameTests {
             h.assertTrue(in != null && code != null, "The texts and his class are on the path");
             var texts = com.google.gson.JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
             for (String say : List.of("turned", "studied", "broken", "undo", "caught", "echo", "let_go", "dragged", "torn", "returned", "endings", "phase2", "phase3",
-                    "catch", "caught_back", "siphon1", "siphon2", "siphon3", "shorted"))
+                    "catch", "caught_back", "siphon1", "siphon2", "siphon3", "shorted", "copies", "copies_broken"))
                 h.assertTrue(texts.has("endgame.heroesevolved.sylar.say." + say), "He has a line for " + say);
-            for (String warn : List.of("broken", "undo", "echo", "ghost", "wings", "ghosted", "throat", "throat_you", "second", "stoop", "cocoon", "towerfall", "endings", "catch", "hurl", "siphon"))
+            for (String warn : List.of("broken", "undo", "echo", "ghost", "wings", "ghosted", "throat", "throat_you", "second", "stoop", "cocoon", "towerfall", "endings", "catch", "hurl", "siphon", "other_hand",
+                    "copies", "copies_out", "supercharged", "grounded"))
                 h.assertTrue(texts.has("endgame.heroesevolved.sylar.warn." + warn), "Players are told about " + warn);
         } catch (java.io.IOException error) { throw new AssertionError(error); }
         h.succeed();
@@ -678,6 +679,23 @@ public final class InheritanceGameTests {
             e.sylar.removeEffect(com.jayptucker.heroesevolved.registry.ModItems.DAMPENED);
         });
     }
+    /** The user's rule holds for all of him: no bullet lands on a copy either, a Nullifier's included. */
+    @GameTest(template = "rewind_empty", batch = "inherit_29", timeoutTicks = 200)
+    public static void hisCopiesStopBulletsToo(GameTestHelper h) {
+        fight(h, 1, (e, f, p) -> {
+            f.ticks = Math.max(f.ticks, COPIES_FROM);
+            begin(h, f, p, "copies");
+            quietly(e, SPLIT + STEPS_OUT + 1);
+            h.assertTrue(f.copies.size() == 1, "One of him is out");
+            var copy = f.copies.getFirst();
+            for (var gun : List.of(com.jayptucker.heroesevolved.weapons.PowerWeapons.DAMPENER_GUN, com.jayptucker.heroesevolved.weapons.PowerWeapons.AGENT_RIFLE)) {
+                var shot = bullet(e, p, gun);
+                h.assertTrue(InheritanceGifts.turnsAside(e.level, shot, copy.self) && shot.isRemoved(), "A round of " + gun + " breaks on it");
+                h.assertTrue(copy.stance == 0 && !Dampening.struck(copy.self), "and does nothing to it");
+            }
+        });
+    }
+
     /** A round of {@code gun}'s a few blocks from him, on its way and there within the tick. */
     private static net.minecraft.world.entity.projectile.Projectile bullet(EndBattle.Encounter e, ServerPlayer p, ResourceLocation gun) {
         // (TaCZ moves the box it tests by five of the target's last steps, and put() was one very long step.)
@@ -748,6 +766,11 @@ public final class InheritanceGameTests {
             h.assertTrue(f.laughing > 0 && f.strength() > blows, "He laughs, and hits harder for what he took");
             for (int i = 0; i < 80 && f.laughing > 0; i++) { h.assertTrue(f.casting == null, "He laughs wide open"); e.tick(); }
             h.assertTrue(f.laughing == 0, "and gets over it");
+            cell.receiveEnergy(50_000, false);
+            tick(e, 1);
+            h.assertTrue(cell.getEnergyStored() == 0, "Nothing fills it again straight away (" + cell.getEnergyStored() + ")");
+            f.rest = 1_000_000;
+            for (int i = 0; i < SIPHON_KEEPS; i++) { EndBattleGameTests.stand(e, p, 14.5, 17.5); quietly(e, 1); }
             // Current is an electrokinetic's before it is his.
             power(p, ModAbilities.ELECTROKINESIS_ID);
             cell.receiveEnergy(50_000, false);

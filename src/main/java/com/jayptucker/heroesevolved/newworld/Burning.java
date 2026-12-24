@@ -151,7 +151,7 @@ public final class Burning {
         return !ItemStack.matches(was, stack);
     }
 
-    /** Runs down the energy {@code stack} stores to {@code left} of what it can hold, by whatever way in its mod leaves. (Sylar's Siphon asks this too.) */
+    /** Runs down the energy {@code stack} stores to {@code left} of what it can hold, by whatever way in its mod leaves. (The End's bosses ask this too: endgame/SuitDrain.) */
     public static void discharge(ItemStack stack, double left) {
         IEnergyStorage energy = stack.getCapability(Capabilities.EnergyStorage.ITEM);
         if (energy == null) return;
