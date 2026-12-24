@@ -1109,9 +1109,9 @@ power's Offense Super deals less than its Signature or any of its skills.
 | entropy | Everything Goes | super:offense | free | a full Super meter |
 | entropy | Nothing Lands | super:defense | free | a full Super meter |
 | entropy | Good as New | super:support | free | a full Super meter |
+| duplication | Errand | skill | 16 (was 12) | 10s |
 | duplication | Shield Wall | skill | 24 | 16s |
 | duplication | Chain Reaction | skill | 48 (was 46) | 45s |
-| duplication | Errand | skill | 16 (was 12) | 10s |
 | duplication | Even Shares | skill | 14 (was 10) | 8s |
 | duplication | Take It for You | skill | 24 | 19.25s (was 20s) |
 | duplication | Everybody Now | skill | 28 (was 30) | 22.5s (was 25s) |
@@ -1451,7 +1451,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `entropy_nothing_lands` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Nothing Lands: 10 s, within 12, of shots rotting, bombs coughing and blows of up to 30 folding on a sleeve; the blade that struck breaks (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `entropy_good_as_new` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Good as New: friends within 16 healed by 40%+2%*tier, cleansed, 60 stamina, a quarter of their armour's wear mended, the downed got up; then 4+tier and at most 12 more, and four old places, to whoever is in front (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `duplication_arm_in_arm` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Arm in Arm: 8 s of a ring 4.6 across nothing walks into or shoots into; a blow that finds it is a twelfth (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `duplication_plus_one` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Plus One: 12 s of friends within 24 missed by one blow in two, their own worth half again, and 6+tier mended as it ends (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `duplication_plus_one` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Plus One: 12 s of friends within 24 missed by one blow in two, their own worth half again, and 6+tier mended, 2 of it as the other steps out and the rest as it folds in (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `absorb_drink` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `absorb_transfusion` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration (`combat/Ultimates (Defense and Support)`) |
 | `amp_lights_back_on` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional) (`combat/Ultimates (Defense and Support)`) |
