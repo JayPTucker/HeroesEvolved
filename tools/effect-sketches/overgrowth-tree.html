@@ -70,6 +70,7 @@ li{margin:4px 0;font-size:15px}
 <p style="color:var(--dim);font-size:13px;margin-top:18px">A shut brown bud opens at a later Level, a green one swelling is yours to learn now, and an open blossom is learned. The rules are the same as the other trees: one capstone until Level 20, two until 30, three at 30. Each branch prints its own Levels along its edge.</p>
 </aside>
 </main>
+<script src="tree-words.js"></script>
 <script>
 (() => {
   const TAU = Math.PI * 2;
@@ -352,32 +353,13 @@ li{margin:4px 0;font-size:15px}
   }
 
   // ---- words
-  function word(text, x, y) { ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(8,12,6,0.88)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
   function labels() {
-    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const F = `${R < 260 ? 10.5 : 12}px Outfit, system-ui, sans-serif`; ctx.font = F;
-    for (const n of NODES) {
-      // on a phone there's no room for every name: only the one you're on
-      if (R < 200 && n !== hover && n !== picked) continue;
-      const L = learned.has(n), w = why(n); ctx.fillStyle = L ? '#fff1f3' : !w ? '#cfe6a4' : lv < n.lv ? 'rgba(202,192,176,0.92)' : 'rgba(184,180,160,0.8)';
-      const sz = { Signature: 21, Capstone: 22 }[n.kind] || 13, side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5, edge = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
-      if (edge && !side && R >= 200) { const left = n.x < cx; ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle'; word(n.name, n.x + (left ? -1 : 1) * (sz + 6), n.y); ctx.textAlign = 'center'; }
-      else {
-        const above = edge ? n.y < cy : side ? n.k % 2 === 0 : n.b === 'old', dy = edge && side ? (n.k % 2) * 13 : 0; ctx.textBaseline = above ? 'bottom' : 'top';
-        const hw = ctx.measureText(n.name).width / 2 + 5, x = Math.max(hw, Math.min(W - hw, n.x)); word(n.name, x, above ? n.y - sz - 5 - dy : n.y + sz + 5 + dy);
-      }
-      ctx.textBaseline = 'top';
-      const twin = twinOf(n);
-      if (twin && twin.a > n.a && R >= 200) { ctx.fillStyle = 'rgba(214,206,184,0.85)'; ctx.font = `italic ${R < 260 ? 10 : 11}px Outfit, system-ui, sans-serif`; word('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2 - 6); ctx.font = F; }
-    }
-    for (const b of BRS) {
-      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length, side = Math.abs(Math.cos(b.ang)) > 0.5;
-      const xx = side ? cx + Math.cos(b.ang) * (ringR(5) - 4) : cx + (R < 200 ? 88 : R * 0.42), y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(5);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '600 16px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? '#d3bb98' : '#f4f6ea'; ctx.fillText(b.name, xx, y - 9);
-      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(190,198,172,0.95)'; ctx.fillText(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 10);
-      ctx.font = '10.5px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(190,198,172,0.6)'; if (R >= 200) b.tiers.forEach((l, k) => { const a = b.ang - 0.74; ctx.fillText(`${l}`, cx + Math.cos(a) * ringR(k), cy + Math.sin(a) * ringR(k)); });
-    }
-    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    words.draw({ W, H, cx, cy, R, lv, font: R < 260 ? 10.5 : 12, edge: 'rgba(8,12,6,0.88)', arm: R * 0.03, heart: R * 0.17,
+      size: n => ({ Signature: 21, Capstone: 22 }[n.kind] || 13),
+      colour: n => (learned.has(n) ? '#fff1f3' : !why(n) ? '#cfe6a4' : lv < n.lv ? 'rgba(202,192,176,0.92)' : 'rgba(184,180,160,0.8)'),
+      title: b => (lv < b.opens ? '#d3bb98' : '#f4f6ea'), dim: 'rgba(190,198,172,0.95)', steps: 'rgba(190,198,172,0.6)',
+      ring: (b, i) => ringR(i), learned: n => learned.has(n), only: R < 200 ? [hover, picked] : null });
   }
 
   function frame(ms) {
