@@ -170,6 +170,25 @@ public final class ClientLies {
         }
         return best;
     }
+    private static final Map<Boolean, net.minecraft.world.entity.LivingEntity> NAMED = new HashMap<>();
+    private static net.minecraft.world.entity.LivingEntity whole;
+    /** Something to read a name off, for what the look rests on: a wolf or a cow to a stranger, "A lie" to its own side. Never in the world. Null for what has no name. */
+    public static net.minecraft.world.entity.LivingEntity named(Vec3 eye, Vec3 look, double range) {
+        Told l = looked(eye, look, range);
+        var level = Minecraft.getInstance().level;
+        if (l == null || level == null) return null;
+        boolean cattle = l.shape == Shape.CATTLE;
+        if (!l.ours() && !cattle && l.shape != Shape.WOLF) return null;
+        if (whole != null && whole.level() != level || !NAMED.isEmpty() && NAMED.values().iterator().next().level() != level) { NAMED.clear(); whole = null; }
+        if (l.ours()) {
+            if (whole == null && (whole = net.minecraft.world.entity.EntityType.WOLF.create(level)) != null) whole.setCustomName(net.minecraft.network.chat.Component.translatable("mirage.heroesevolved.a_lie"));
+            if (whole != null) whole.setPos(l.at(1));
+            return whole;
+        }
+        var beast = NAMED.computeIfAbsent(cattle, cow -> cow ? net.minecraft.world.entity.EntityType.COW.create(level) : net.minecraft.world.entity.EntityType.WOLF.create(level));
+        if (beast != null) beast.setPos(l.at(1));
+        return beast;
+    }
     /** The false block at a place, or null. */
     public static BlockState shown(BlockPos at) {
         for (Told l : LIES.values()) if (!l.gone()) for (int i = 0; i < l.blocks.places().size(); i++) if (l.blocks.corner().offset(l.blocks.places().get(i)).equals(at)) return l.blocks.states().get(i);

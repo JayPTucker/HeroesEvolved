@@ -9950,12 +9950,112 @@
   {
     "power": "mirage",
     "branch_names": [
+      "Doubt",
       "Alarms",
       "Places",
-      "Doubt",
       "Truth"
     ],
     "branches": [
+      [
+        {
+          "id": "mirage_own_goal",
+          "name": "Own Goal",
+          "description": "A shot that goes through a lie and hits one of their own is blamed on whoever shot it.",
+          "icon": "minecraft:arrow",
+          "level": 1,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "mirage_once_bitten",
+          "name": "Once Bitten",
+          "description": "A foe that has caught a lie out takes the next real thing for one too. For 2 seconds it will not strike at you.",
+          "icon": "minecraft:sweet_berries",
+          "level": 2,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "mirage_red_handed",
+          "name": "Red-Handed",
+          "description": "Hit a foe while it is off balance, and the shimmer it cost you comes home.",
+          "icon": "minecraft:red_dye",
+          "level": 3,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "mirage_further_than_you_look",
+          "name": "Further Than You Look",
+          "description": "For 6 seconds you look one step nearer than you are. Blows fall short.",
+          "icon": "minecraft:spyglass",
+          "level": 3,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "further_than_you_look",
+          "energy": 20,
+          "cooldown": 280,
+          "design_energy": 18,
+          "design_cooldown": 280,
+          "role": "defense"
+        },
+        {
+          "id": "mirage_straight_face",
+          "name": "Straight Face",
+          "description": "Hold it, and stand your ground for up to 2 seconds. A blow that comes goes through you as if you were the lie, and whoever struck falls past you.",
+          "icon": "minecraft:carved_pumpkin",
+          "level": 4,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "straight_face",
+          "energy": 18,
+          "cooldown": 240,
+          "design_energy": 16,
+          "design_cooldown": 240,
+          "role": "defense"
+        },
+        {
+          "id": "mirage_long_story",
+          "name": "Long Story",
+          "description": "Tall Tale evolves. There is always more of it: twenty blocks, if they will go on listening.",
+          "icon": "minecraft:writable_book",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "mirage_short_story",
+          "power_level": 14
+        },
+        {
+          "id": "mirage_short_story",
+          "name": "Short Story",
+          "description": "Tall Tale evolves. All of it at once, one stamp, the end.",
+          "icon": "minecraft:paper",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "mirage_long_story",
+          "power_level": 14
+        },
+        {
+          "id": "mirage_three_times_fooled",
+          "name": "Three Times Fooled",
+          "description": "Fool the same foe three times and it gives up. It stands there for 4 seconds, believing nothing. A boss loses its next blow instead.",
+          "icon": "minecraft:jack_o_lantern",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "requires": "",
+          "capstone": true,
+          "power_level": 18
+        }
+      ],
       [
         {
           "id": "mirage_first_impression",
@@ -10160,106 +10260,6 @@
           "name": "Good Enough for Us",
           "description": "Your False Fronts are real to your friends. They stop shots, and they hold anyone who climbs on them.",
           "icon": "minecraft:scaffolding",
-          "level": 5,
-          "cost": 3,
-          "active": false,
-          "requires": "",
-          "capstone": true,
-          "power_level": 18
-        }
-      ],
-      [
-        {
-          "id": "mirage_own_goal",
-          "name": "Own Goal",
-          "description": "A shot that goes through a lie and hits one of their own is blamed on whoever shot it.",
-          "icon": "minecraft:arrow",
-          "level": 1,
-          "cost": 1,
-          "active": false,
-          "requires": ""
-        },
-        {
-          "id": "mirage_once_bitten",
-          "name": "Once Bitten",
-          "description": "A foe that has caught a lie out takes the next real thing for one too. For 2 seconds it will not strike at you.",
-          "icon": "minecraft:sweet_berries",
-          "level": 2,
-          "cost": 1,
-          "active": false,
-          "requires": ""
-        },
-        {
-          "id": "mirage_red_handed",
-          "name": "Red-Handed",
-          "description": "Hit a foe while it is off balance, and the shimmer it cost you comes home.",
-          "icon": "minecraft:red_dye",
-          "level": 3,
-          "cost": 1,
-          "active": false,
-          "requires": ""
-        },
-        {
-          "id": "mirage_further_than_you_look",
-          "name": "Further Than You Look",
-          "description": "For 6 seconds you look one step nearer than you are. Blows fall short.",
-          "icon": "minecraft:spyglass",
-          "level": 3,
-          "cost": 2,
-          "active": true,
-          "requires": "",
-          "mechanic": "further_than_you_look",
-          "energy": 20,
-          "cooldown": 280,
-          "design_energy": 18,
-          "design_cooldown": 280,
-          "role": "defense"
-        },
-        {
-          "id": "mirage_straight_face",
-          "name": "Straight Face",
-          "description": "Hold it, and stand your ground for up to 2 seconds. A blow that comes goes through you as if you were the lie, and whoever struck falls past you.",
-          "icon": "minecraft:carved_pumpkin",
-          "level": 4,
-          "cost": 2,
-          "active": true,
-          "requires": "",
-          "mechanic": "straight_face",
-          "energy": 18,
-          "cooldown": 240,
-          "design_energy": 16,
-          "design_cooldown": 240,
-          "role": "defense"
-        },
-        {
-          "id": "mirage_long_story",
-          "name": "Long Story",
-          "description": "Tall Tale evolves. There is always more of it: twenty blocks, if they will go on listening.",
-          "icon": "minecraft:writable_book",
-          "level": 4,
-          "cost": 1,
-          "active": false,
-          "requires": "",
-          "rival": "mirage_short_story",
-          "power_level": 14
-        },
-        {
-          "id": "mirage_short_story",
-          "name": "Short Story",
-          "description": "Tall Tale evolves. All of it at once, one stamp, the end.",
-          "icon": "minecraft:paper",
-          "level": 4,
-          "cost": 1,
-          "active": false,
-          "requires": "",
-          "rival": "mirage_long_story",
-          "power_level": 14
-        },
-        {
-          "id": "mirage_three_times_fooled",
-          "name": "Three Times Fooled",
-          "description": "Fool the same foe three times and it gives up. It stands there for 4 seconds, believing nothing. A boss loses its next blow instead.",
-          "icon": "minecraft:jack_o_lantern",
           "level": 5,
           "cost": 3,
           "active": false,

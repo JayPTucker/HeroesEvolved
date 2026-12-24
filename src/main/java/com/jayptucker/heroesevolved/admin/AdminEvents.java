@@ -408,6 +408,10 @@ public final class AdminEvents {
                         + " / cancel: everything old, whole server",
                 com.jayptucker.heroesevolved.entropy.EntropyAdmin.status(), com.jayptucker.heroesevolved.entropy.EntropyAdmin.active(), player,
                 "Fill selected's arms", "Age every foe within 10 blocks of selected"));
+        // Mirage's lies, and the buildings it has hidden (mirage/MirageAdmin).
+        out.add(entry("mirage", "Lies (Mirage)", false, (player ? target.getName().getString() : "Select an online player") + " / cancel: every lie and hidden building (whole server)",
+                com.jayptucker.heroesevolved.mirage.MirageAdmin.status(server, target), com.jayptucker.heroesevolved.mirage.MirageAdmin.active(server), player,
+                "Selected: shimmers home, Heatstroke ready", "Selected: Only Light", "Selected: touched, and there again"));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: the sighting or duel running (whole server)",
                 (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
@@ -692,6 +696,7 @@ public final class AdminEvents {
                 default -> com.jayptucker.heroesevolved.capture.CaptureCommands.releaseFor(target);
             };
             case "entropy" -> com.jayptucker.heroesevolved.entropy.EntropyAdmin.start(target, variant);
+            case "mirage" -> com.jayptucker.heroesevolved.mirage.MirageAdmin.act(target, variant);
             case "sylarstalk" -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.next(target);
                 case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.duel(target);
@@ -946,6 +951,7 @@ public final class AdminEvents {
                 raid.stop(); yield "Cancelled the village raid. Surviving raiders remain.";
             }
             case "entropy" -> com.jayptucker.heroesevolved.entropy.EntropyAdmin.reset(server);
+            case "mirage" -> com.jayptucker.heroesevolved.mirage.MirageAdmin.cancel(server);
             case "sylarstalk" -> "Called off " + com.jayptucker.heroesevolved.story.sylar.SylarStalk.cancel(server) + "; everyone is home and nothing counted.";
             case "sylarultimatum" -> {
                 String was = com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.describe();
