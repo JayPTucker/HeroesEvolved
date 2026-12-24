@@ -255,6 +255,17 @@ public final class FirstTownGameTests {
             TownAheadPayload told = TownAhead.of(world, p);
             h.assertTrue(!told.arrived() && told.town().isPresent() && told.town().get().bell().equals(bell) && told.town().get().hidden(), "Their game knows where it is: " + told);
             BlockPos lamp = told.town().get().lamp();
+            // Its buildings are drawn from far off where they really stand: their own walls are there.
+            int blocks = 0, there = 0;
+            for (TownAheadPayload.House house : told.houses()) for (var cell : com.jayptucker.heroesevolved.structure.Blueprint.load(house.drawing()).cells()) {
+                var drawing = com.jayptucker.heroesevolved.structure.Blueprint.load(house.drawing());
+                BlockPos at = house.at().offset(cell.offset().offset(drawing.anchorX, drawing.anchorY, drawing.anchorZ).rotate(house.turn()));
+                if (!cell.state().isSolidRender(world, at) || !world.hasChunkAt(at)) continue;
+                blocks++;
+                if (world.getBlockState(at).is(cell.state().getBlock())) there++;
+            }
+            h.assertTrue(told.houses().size() == plan.lots().stream().filter(l -> l.design() != null).count() && told.houses().stream().anyMatch(x -> x.drawing().equals("town/" + TownPlan.LAB.id())), "Every building, the lab among them: " + told.houses().size());
+            h.assertTrue(blocks > 2000 && there > blocks * .9, "They stand where the drawing puts them: " + there + " of " + blocks + " blocks");
             // Its street lamps are where their lights are drawn from far off.
         List<BlockPos> lamps = TownGround.lamps(plan);
         List<BlockPos> dark = lamps.stream().filter(at -> !world.getBlockState(at).is(Blocks.LANTERN)).toList();

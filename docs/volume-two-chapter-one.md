@@ -59,7 +59,7 @@ Chapter One's are built as they stand here (which steps, and when: [the build or
 
 You lost everything, and you wake up as somebody else.
 
-You climb out of a crater with no power and no idea where you are, but you saw a town on the way down. Everyone
+You climb out of a crater with no power and no idea where you are, but you saw a town a long way off, a light turning on its dome. Everyone
 who fell saw it, so everyone goes there. Under its white dome is a man you know. He's **Guynorman**, and he has never met you.
 
 He gets one piece of the sword out of your friend's chest and says the rest are there for good. He asks what happened. Sylar could be
@@ -131,7 +131,7 @@ this chapter and fight it in Chapter Two.
 
 | # | Beat | What happens | State |
 | --- | --- | --- | --- |
-| 1 | **The crater** | The fall, the title, coming round. Something flickers over two of you. You remember a town, that way | Built |
+| 1 | **The crater** | The fall, the title, which ends on a town far off at dusk, coming round. Something flickers over two of you | Built |
 | 2 | **The door** | Under the white dome, Guynorman opens up. He's alive, he's delighted, and he doesn't know you. Lily counted you as you fell, and waits until you're all there | Built |
 | 3 | **The kitchen table** | He patches up the Space-Time player, asks what happened, and you lie. A radio for each of you | Built |
 | 4 | **Lily's tour** | The market, the post office, the notice board. At the diner she tells you all the rumours about the tall ones | Built |
@@ -794,8 +794,9 @@ ears and LOADING at the bottom right, its O the title screen's eclipse.
   others land on different sides of it, still a kilometre or two from each other.
 - **His lab is always in it.** Today only about one town in three has an observatory, and he takes the first one somebody happens
   to walk into.
-- As you get up: *"There was a town on the way down. A white dome, off to the north-east. If the others saw it too, that's where they'll
-  go. Somebody there might know a way home."* It gives your own real direction.
+- **The chapter's title hangs over it** (decided, December 24): the title's camera ends on the town at dusk, the dome's light going round,
+  and no longer on the flaring sun. Nobody has to say there is a town. (Only with that title switched off: *"There was a town on the way down. A white
+  dome, off to the north-east..."*)
 - **The dome has a lamp** that sweeps the sky at night, so you can see it from a long way off.
 - The tracker on screen shows how far it is until you get there.
 

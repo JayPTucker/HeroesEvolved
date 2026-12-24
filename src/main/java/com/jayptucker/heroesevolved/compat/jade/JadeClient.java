@@ -103,7 +103,7 @@ final class JadeClient {
         if (com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing()
                 || com.jayptucker.heroesevolved.client.hole.PlungeFilm.playing()
                 || com.jayptucker.heroesevolved.client.hole.DriftFilm.playing()
-                || com.jayptucker.heroesevolved.client.newworld.LandfallClient.falling()
+                || com.jayptucker.heroesevolved.client.newworld.LandfallClient.on()
                 || com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing()
                 || com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing()) return null;
         try {

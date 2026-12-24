@@ -108,7 +108,7 @@ final class SpaceStage {
         }
     }
 
-    private static void pass(Canvas c, Canvas.Pass pass, java.util.function.Consumer<Canvas> set) {
+    static void pass(Canvas c, Canvas.Pass pass, java.util.function.Consumer<Canvas> set) {
         c.pass = pass;
         c.out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         try {

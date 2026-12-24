@@ -375,10 +375,11 @@ public final class Landfall {
         // (Hands full of ash are the radio's too.)
         if (since == NewWorldGeometry.SAID_BURNT && f.burning != null && f.burning.radio && f.burning.stacks == 0) say(p, "newworld.heroesevolved.burnt.radio");
         if (since == NewWorldGeometry.SAID_LOST) say(p, f.lost ? "newworld.heroesevolved.lost" : "newworld.heroesevolved.nothing");
+        // (The volume's title has shown them the town: they are told of it only where that is off.)
         Component town = since == NewWorldGeometry.SAID_WHERE || since == NewWorldGeometry.SAID_TOWN
                 ? com.jayptucker.heroesevolved.town.TownAhead.remembered(p, f.world, p.position()) : null;
         if (since == NewWorldGeometry.SAID_WHERE) say(p, "newworld.heroesevolved.where" + (town == null ? "" : ".town"));
-        if (since == NewWorldGeometry.SAID_TOWN && town != null) p.sendSystemMessage(town.copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        if (since == NewWorldGeometry.SAID_TOWN && town != null && f.title == 0) p.sendSystemMessage(town.copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         for (int i = 0; i < f.pieces.size(); i++) {
             if (since != NewWorldGeometry.DEBRIS_FROM + (long) i * NewWorldGeometry.DEBRIS_GAP) continue;
             Vec3 piece = f.pieces.get(i);

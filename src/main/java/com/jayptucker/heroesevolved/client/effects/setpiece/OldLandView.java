@@ -188,10 +188,13 @@ public final class OldLandView {
     }
 
     /** Any blocks as the game draws a chunk's, lit as by day, their origin at 0, 0, 0 ({@link BuildArt}): being built, then {@link #upload}ed. */
-    static Piece model(BreachSnapshot blocks, ClientLevel level) {
+    static Piece model(BreachSnapshot blocks, ClientLevel level) { return model(blocks, level, 1); }
+
+    /** The same, with only {@code day} of the sky's light on it (1: noon). */
+    static Piece model(BreachSnapshot blocks, ClientLevel level, float day) {
         Piece piece = new Piece(new OldLandPayload(0, 0, BlockPos.ZERO, BlockPos.ZERO, blocks));
         piece.real = true;
-        Evening getter = new Evening(blocks, level.getLightEngine(), blocks.biome() < 0 ? null : level.registryAccess().registryOrThrow(Registries.BIOME).byId(blocks.biome()), 1);
+        Evening getter = new Evening(blocks, level.getLightEngine(), blocks.biome() < 0 ? null : level.registryAccess().registryOrThrow(Registries.BIOME).byId(blocks.biome()), day);
         piece.building = CompletableFuture.supplyAsync(() -> build(piece, getter), Util.backgroundExecutor());
         return piece;
     }

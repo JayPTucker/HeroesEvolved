@@ -20,7 +20,7 @@ import java.util.Optional;
 
 /**
  * The way to the first town ({@link FirstTown}) for everyone who hasn't been there: each player's game is told where it is
- * (the clouds they fall through, the tracker's distance, the lamp on the dome: {@code client/town/FirstTownClient}), and
+ * (the tracker's distance, the lamp on the dome, what the volume's title shows of it: {@code client/town/FirstTownClient}), and
  * they have arrived once they stand in it.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -45,7 +45,8 @@ public final class TownAhead {
         int[] lamp = LabGeometry.LAMP, table = LabGeometry.TABLE;
         return new TownAheadPayload(Optional.of(new TownAheadPayload.Place(FirstTown.bell(world), dome.cell(lamp[0], lamp[1], lamp[2]), dome.cell(table[0], table[1], table[2]), !FirstTown.found(world), com.jayptucker.heroesevolved.reborn.Aftermath.dark(world.getServer()),
                 TownGround.lamps(plan).stream().limit(TownAheadPayload.Place.MOST_LIGHTS).toList())),
-                FirstTown.arrived(world, p.getUUID()));
+                FirstTown.arrived(world, p.getUUID()), plan.lots().stream().filter(l -> l.design() != null)
+                        .map(l -> new TownAheadPayload.House("town/" + l.design().id(), plan.origin(l), plan.turn(l))).toList());
     }
 
     /** What {@code p} remembers of the town as they get up at {@code from}, with the way to it, or null: there is none, or they know it already. */

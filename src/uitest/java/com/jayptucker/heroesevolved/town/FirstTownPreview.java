@@ -65,6 +65,10 @@ public final class FirstTownPreview {
     private static final Set<String> ONLY = Set.of(System.getProperty("heroes.preview.only", "fall,town,lab,below,store,barn,night").split(","));
     /** Ticks into the loading fall that are photographed. */
     private static final int[] LOADING = {2, 8, 14, 20, 26, 34, 40, 48, 56, 64, 80, 95};
+    /** Ticks into the volume's title that are photographed: over the lettering, over them, then up to the town. */
+    private static final int[] TITLED = {160, 259, 300, 330, 350, 365, 380, 395, 410, 425, 440, 455, 470, 485, 500, 515, 530, 545, 560, 574, 590};
+    /** Every tick of the title from here on too, for a clip ({@code -Pframes=280}). */
+    private static final int FRAMES = Integer.getInteger("heroes.preview.frames", 0);
 
     private interface Step { boolean run(Minecraft mc, ServerPlayer p); }
     private record Shot(String name) {}
@@ -72,7 +76,7 @@ public final class FirstTownPreview {
     private static final List<Object> SCRIPT = new ArrayList<>();
     private static final AtomicInteger STATE = new AtomicInteger();   // 0 idle, 1 running, 2 done, 3 not yet
     private static boolean started, built, fell;
-    private static int ticks, age, index, waitUntil, retries, loading, falling, girders, leaving, beams, colds, halls, doors;
+    private static int ticks, age, index, waitUntil, retries, loading, titled, framed, falling, girders, leaving, beams, colds, halls, doors;
     /** Ticks into "NO!" and into the run out of town that are photographed. */
     private static final int[] GIRDERS = {3, 20, 60, 98, 106, 112, 119, 128, 140, 152, 164, 178, 187, 190, 197, 210, 215, 222, 230, 238, 246, 256, 266, 274, 281, 285, 288, 290, 294, 302, 314, 328, 350},
             LEAVING = {8, 24, 50, 74, 94, 112, 146, 170, 188, 205, 220, 246, 262, 280, 300, 318, 364, 385, 415},
@@ -1237,6 +1241,14 @@ public final class FirstTownPreview {
         if (LoadingFall.on() && loading < LOADING.length && LoadingFall.age(partial) >= LOADING[loading]) {
             take(String.format(Locale.ROOT, "a-loading-%02d.png", LOADING[loading]));
             if (++loading == LOADING.length) PreviewQuiet.report("FIRST_TOWN loading fall: " + LoadingFall.frames() + " frames");
+        }
+        float title = com.jayptucker.heroesevolved.client.newworld.VolumeTitle.t(partial);
+        if (title >= 0 && wants("fall")) {
+            if (titled < TITLED.length && title >= TITLED[titled]) {
+                take(String.format(Locale.ROOT, "a-title-%03d.png", TITLED[titled]));
+                if (++titled == TITLED.length) PreviewQuiet.report("FIRST_TOWN title: " + (com.jayptucker.heroesevolved.client.newworld.VolumeTitle.town() ? "at the town" : "FAIL not at the town"));
+            }
+            if (FRAMES > 0 && title >= FRAMES && (int) title > framed) take(String.format(Locale.ROOT, "frames/%05d.png", framed = (int) title));
         } else if (!LoadingFall.on() && loading > 0 && falling >= 0 && falling % 20 == 0 && index <= 1) {
             take(String.format(Locale.ROOT, "a-fall-%04d.png", falling));
             falling++;

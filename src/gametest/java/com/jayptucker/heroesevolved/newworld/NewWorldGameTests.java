@@ -542,6 +542,27 @@ public final class NewWorldGameTests {
                 .thenSucceed();
     }
 
+    /** With a town to look at: day over the lettering and over them, dusk with the dome's lamp lit once it is in sight, the lens up before it has turned, and always going in. */
+    private static void theTownIsSeenAtDusk(GameTestHelper h) {
+        float there = VolumeGeometry.LOOK + VolumeGeometry.TILT;
+        h.assertTrue(VolumeGeometry.hour(0) == VolumeGeometry.DAY && VolumeGeometry.hour(VolumeGeometry.OVER_BODY) == VolumeGeometry.DAY, "Day over the lettering and over whoever lies there");
+        h.assertTrue(com.jayptucker.heroesevolved.town.LabGeometry.lit(Math.round(VolumeGeometry.hour(there))) == 1 && com.jayptucker.heroesevolved.town.LabGeometry.lit(Math.round(VolumeGeometry.hour(VolumeGeometry.TITLE))) == 1,
+                "The dome's lamp burns full by the time the lens has turned to it: " + VolumeGeometry.hour(there));
+        h.assertTrue(VolumeGeometry.risen(VolumeGeometry.LOOK - 40) == 0 && VolumeGeometry.risen(there - 40) == 1, "It is as high as it goes before the town comes into the picture");
+        h.assertTrue(VolumeGeometry.FACES > there + 20 && VolumeGeometry.FACES < VolumeGeometry.TITLE - VolumeGeometry.OUT, "The lamp comes round to them while the title is read");
+        for (double off : new double[]{NewWorldGeometry.TOWN_FIRST_LEAST, NewWorldGeometry.TOWN_FIRST_MOST, NewWorldGeometry.TOWN_MOST}) {
+            double hour = VolumeGeometry.DAY;
+            float lens = VolumeGeometry.LENS;
+            for (int t = 0; t <= VolumeGeometry.TITLE; t++) {
+                h.assertTrue(VolumeGeometry.hour(t) >= hour && VolumeGeometry.lens(t, off) <= lens + 1.0E-4F, "Later and nearer all the way at " + t);
+                hour = VolumeGeometry.hour(t);
+                lens = VolumeGeometry.lens(t, off);
+            }
+            h.assertTrue(Math.abs(lens - VolumeGeometry.townLens(off)) < 1.0E-3F && VolumeGeometry.lens(0, off) == VolumeGeometry.LENS, "The same lens as ever over the lettering, and at rest on the town: " + lens);
+        }
+        h.assertTrue(VolumeGeometry.TOWN_FAR < NewWorldGeometry.TOWN_FIRST_LEAST, "Every town they fall round is far enough off to look at");
+    }
+
     /**
      * The volume's title (VolumeGeometry): the camera opens on bare ground and goes over the lettering, whoever lies there
      * and past them at one steady pace, never stopping or going back, then looks up and has time left to read; the lettering's place keeps the pictures' shape and reads the
@@ -576,6 +597,7 @@ public final class NewWorldGameTests {
         h.assertTrue(VolumeGeometry.flare(0) == VolumeGeometry.FLARE_FROM && VolumeGeometry.flare(VolumeGeometry.TITLE) <= VolumeGeometry.FLARE_TO + 1.0E-4F
                 && com.jayptucker.heroesevolved.flare.FlareGeometry.heat(VolumeGeometry.FLARE_TO) == 0, "The sun as the flare sets out: golden, not yet white with heat");
         h.assertTrue(Math.abs(VolumeGeometry.WIDTH / VolumeGeometry.HEIGHT - 2048.0 / 768) < 1.0E-6, "The pictures' own shape");
+        theTownIsSeenAtDusk(h);
         for (float yaw : new float[]{0, 90, 202.5F}) {
             Vec3 at = new Vec3(100, 70, -40), f = VolumeGeometry.forward(yaw), right = new Vec3(-f.z, 0, f.x);
             Vec3 eye = at.add(f.scale(-VolumeGeometry.FROM)).add(0, VolumeGeometry.UP, 0), middle = at.add(f.scale(-VolumeGeometry.SHORT));

@@ -1,12 +1,15 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.VisualComfort;
+import com.jayptucker.heroesevolved.client.newworld.VolumeTitle;
 import com.jayptucker.heroesevolved.client.town.FirstTownClient;
 import com.jayptucker.heroesevolved.town.LabGeometry;
 import com.jayptucker.heroesevolved.town.TownAheadPayload;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.rgb;
 
@@ -23,30 +26,36 @@ final class LampArt {
 
     private LampArt() {}
 
-    static boolean live() { return FirstTownClient.town() != null && lit() > 0; }
+    /** (The volume's title draws it itself, over the finished picture: {@link TownArt}.) */
+    static boolean live() { return FirstTownClient.town() != null && lit(Minecraft.getInstance().level) > 0 && !VolumeTitle.town(); }
 
-    private static float lit() {
-        var level = Minecraft.getInstance().level;
-        return level == null ? 0 : LabGeometry.lit(level.getDayTime());
-    }
+    /** How bright they all burn now. */
+    static float lit(@Nullable ClientLevel level) { return level == null ? 0 : LabGeometry.lit(level.getDayTime()); }
+
+    /** What is this far off is drawn this many times nearer and smaller, to be inside what the game draws. */
+    static double near(Minecraft mc, double far) { return Math.min(1, mc.gameRenderer.getRenderDistance() * 2.4 / (far + LabGeometry.BEAM)); }
 
     static void drawLive(Canvas c) {
         TownAheadPayload.Place town = FirstTownClient.town();
-        if (town == null || c.solid()) return;
+        if (town == null || c.solid() || VolumeTitle.town()) return;
         Minecraft mc = Minecraft.getInstance();
-        float lit = lit() * (1 - .55F * mc.level.getRainLevel(c.partial()));
+        float lit = lit(mc.level) * (1 - .55F * mc.level.getRainLevel(c.partial()));
         if (lit <= .01F) return;
         if (town.hidden()) boards(c, town, lit);
-        if (!c.soft()) return;
-        streets(c, town, lit);
-        if (town.dark()) return;   // he is out, and so is his lamp (reborn/Aftermath)
+        draw(c, town, lit, LabGeometry.angle(mc.level.getGameTime(), c.partial()), 1);
+    }
+
+    /** The street lamps and the one on the dome, which points {@code turn} (radians) round and is {@code strong} times as bright as ever. */
+    static void draw(Canvas c, TownAheadPayload.Place town, float lit, double turn, float strong) {
+        if (!c.soft() || lit <= .01F) return;
         Vec3 lamp = Vec3.atCenterOf(town.lamp()), eye = c.camera();
         double far = lamp.distanceTo(eye);
         // Past what the game draws, all of it is drawn nearer and as much smaller, so that it looks the same.
-        double most = mc.gameRenderer.getRenderDistance() * 2.4, near = Math.min(1, most / (far + LabGeometry.BEAM));
+        double near = near(Minecraft.getInstance(), far);
+        streets(c, town, lit, near);
+        if (town.dark()) return;   // he is out, and so is his lamp (reborn/Aftermath)
         Vec3 at = eye.add(lamp.subtract(eye).scale(near));
-        float s = (float) near, faint = lit * (float) Mth.clamp(1.15 - far / SEEN, 0, 1);
-        double turn = LabGeometry.angle(mc.level.getGameTime(), c.partial());
+        float s = (float) near, faint = lit * strong * (float) Mth.clamp(1.15 - far / SEEN, 0, 1);
         Vec3 way = new Vec3(Math.cos(turn), .2, Math.sin(turn)).normalize(), to = eye.subtract(lamp).normalize();
         // Thicker the farther off it is seen from, or it would be a hair.
         float wide = (float) (1 + far / 420);
@@ -57,16 +66,16 @@ final class LampArt {
             float k = i / (float) n;
             line[i] = at.add(way.scale((1.2 + (LabGeometry.BEAM - 1.2) * k) * near));
             w[i] = s * wide * (.55F + 7.5F * k);
-            a[i] = faint * .62F * (1 - k) * (1 - k * .4F);
+            a[i] = Math.min(1, faint * .62F * (1 - k) * (1 - k * .4F));
         }
         Radiance.column(c, line, w, a, BEAM, .25F, 41);
         // The lamp itself, brighter for the moment the beam comes round to you.
         float square = (float) Math.pow(Math.max(0, way.dot(to)), 60), flash = VisualComfort.reduceFlashing() ? .15F : 1;
-        Radiance.glow(c, at, s * wide * (1.5F + 2.2F * square * flash), BEAM, faint * (.55F + .4F * square * flash), .5F, .12F, 42);
+        Radiance.glow(c, at, s * wide * (1.5F + 2.2F * strong * strong * strong * square * flash), BEAM, Math.min(1, faint * (.55F + .4F * square * flash)), .5F, .12F, 42);
     }
 
     /** The town's street lamps past what the game draws of it: each fades in as the lantern itself is lost to sight. */
-    private static void streets(Canvas c, TownAheadPayload.Place town, float lit) {
+    private static void streets(Canvas c, TownAheadPayload.Place town, float lit, double near) {
         Vec3 eye = c.camera();
         double drawn = Minecraft.getInstance().gameRenderer.getRenderDistance();
         for (int i = 0; i < town.lights().size(); i++) {
@@ -74,7 +83,6 @@ final class LampArt {
             double far = at.distanceTo(eye);
             float a = lit * (float) (Mth.clamp((far - drawn * .75) / (drawn * .2), 0, 1) * Mth.clamp(1.1 - far / 1400, 0, 1));
             if (a <= .01F) continue;
-            double near = Math.min(1, drawn * 2.4 / far);
             Radiance.glow(c, eye.add(at.subtract(eye).scale(near)), (float) ((.7 + far / 260) * near), WARM, a * .7F, .5F, .1F, 70 + i);
         }
     }

@@ -19,7 +19,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Adrift in space, the sun struck, the rift | `endgame/hole/DriftGeometry` (every beat and place, shared with the server's timings), `client/hole/DriftFilm` (clock, look, sounds, light), `client/effects/setpiece/DriftArt` (stars, pieces of the End, the rift), `DriftSunArt` (the sun, the beam, the wound, Earth), `SpaceStage` (the stage itself), `client/hole/FloatingArms` (your two hands) |
 | The landing picked and its land made while the films play | `newworld/LandingAhead` |
 | The fall, the strike, the lines, the pieces of the End | `newworld/Landfall`; client `client/newworld/LandfallClient` (camera, held still, letterbox), art `client/effects/setpiece/LandfallArt` |
-| The volume's title after the strike (VOLUME TWO on the ground, over you in the crater, CHAPTER ONE before the flaring sun) | `newworld/VolumeGeometry` (every time and place, shared), `client/newworld/VolumeTitle` (camera, lettering, the film's own sky), the pictures `tools/generate-volume-title.py`; a showing's crater `meteor/ShownCrater` |
+| The volume's title after the strike (VOLUME TWO on the ground, over you in the crater, CHAPTER ONE over the first town at dusk) | `newworld/VolumeGeometry` (every time and place, shared), `client/newworld/VolumeTitle` (camera, lettering, the film's own sky), the pictures `tools/generate-volume-title.py`; a showing's crater `meteor/ShownCrater` |
 | What the fall burns (half their armor piece by piece, the rest worn down, any radio, and a share of their stacks where the server sets one) | `newworld/Burning` (heights in `NewWorldGeometry.BURN_AT`), art `client/effects/setpiece/BurnArt` (`Piece.LANDFALL_BURN`); kept in `NewWorldData.Crossed.burnt` for `NewWorldAdmin.undo`; config `newWorldBurnsArmor`, `newWorldArmorPercent`, `newWorldArmorLeft`, `newWorldAshPercent` (0), and for a fallen build's chests `newWorldChestAshPercent` (50) |
 | Peter and Claire going in (before the players; nothing brings them out yet) | `endgame/Reckoning`, saved as `PeterData.crossed` and `ClaireData.crossed`; `PeterHome.comeBack` and `ClaireHome.comeBack` undo it |
 | The hole letting go | `endgame/hole/BlackHole.ready/cross/crossReady`, `client/hole/HeldClient`, `network/CrossReadyPayload` |
@@ -135,7 +135,26 @@ The user (December 21 and 22, 2026): "once the player hits the ground after the 
 down, looking at the player laying in the crater they caused. The camera would pan forward slowly, showing 2D flat text on
 the ground"; then "the camera will pan to the crater AFTER the title card is shown", "It will pan past the crater, then
 look to the sky, reading: CHAPTER ONE / REBORN", and "the chapter text should actually have the solar flared sun in the
-background". Everything after the strike waits `VolumeGeometry.TITLE` longer (`Fall.title`; 0 with its switch off).
+background". On December 24: "once our chapter title is shown, instead of looking at the [solar flare], point it at the town.
+Where we should see the lighthouse light that goes around from the lab". So it ends on the first town; the sun is only what it
+looks at in a world with no town (`VolumeTitle.town` null). Everything after the strike waits `VolumeGeometry.TITLE` longer (`Fall.title`; 0 with its switch off).
+
+- **The town is 400 to 1,500 blocks off, past what anyone's game has loaded, so it is drawn from what it is made of**
+  (`client/effects/setpiece/TownArt`): `TownAheadPayload.House` sends each building's drawing, place and turn, the client reads
+  the drawing from the mod's own jar (`Blueprint.load`), lights it from its own lamps, bakes it (`OldLandView.model`) and draws it where
+  it stands, nearer and as much smaller, as `LampArt` does. Never a painted view of it: the user threw one out ("a bad preview of the
+  city"). Only the land and the trees are likely ones, since nobody has generated them yet.
+- **The likely land is a fan from the lens, not a patch round the town** (`TownArt.lay`). A patch looked like an island in the sky:
+  between the real land's edge and it there was only sky. The fan begins a little inside the render distance, under the real land and as
+  low as that is at its edge, and climbs to the town, never over the line of sight; it is laid again just before the lens looks up, once
+  the chunks have come. What is past the render distance is drawn closer the farther it is (`nearer`), so it still sorts behind what is
+  real. The terrain's own fog is off meanwhile (`VolumeTitle.fog`), or its last chunk stands before the town as a band of plain sky colour.
+- **Drawn at AFTER_LEVEL, over the finished picture but behind the world's own depth,** so a shader pack's fog, which ends at the
+  render distance, doesn't swallow it. The dome's lamp is drawn there too, and `LampArt.live` stands down meanwhile.
+- **The hour runs from day to dusk as the lens rises** (`VolumeGeometry.hour`), because the lamp only burns by night and the lettering
+  before it was made for day. The lamp's turning is timed so that it looks straight at the lens at `FACES`.
+- **It rises to see over the land** (`VolumeTitle.rise`): the highest line of sight over every column loaded between it and the town,
+  and `RISE_OVER` over the town's own ground, or a town on a hill is seen from under its floor.
 
 - **Slower than feels right while building it.** At 17 seconds the user said: "Make the camera panning and the black-to-white
   transitions a bit slower. Feels rushed". It is 27 now, opening on bare ground ("start on the blank ground, then move up
@@ -155,9 +174,9 @@ background". Everything after the strike waits `VolumeGeometry.TITLE` longer (`F
 - **A sleeping player with no bed always lies with the head to the west,** whatever way they face:
   `getBedOrientation` says `UP`, which vanilla turns into no turn at all. Setting the body's yaw did nothing; turn the
   render (`VolumeTitle.turn`, with `PoseBracket`).
-- **The film has its own sky** (`VolumeTitle.sky`): each frame the client's hour is set so the sun stands half way up, east
-  or west, whichever is nearer the way the camera is going, and the rain is held off; the server's own hour and weather are
-  put back after. The way it faces is the most level, open, snowless ground within a third of a turn of that sun
+- **The film has its own sky** (`VolumeTitle.sky`): each frame the client's hour is set (with no town to look at, so that the sun stands half way up, east
+  or west, whichever is nearer the way the camera is going), and the rain is held off; the server's own hour and weather are
+  put back after. The way it faces is the most level, open, snowless ground within a third of a turn of the town, or that sun
   (white letters are lost on snow). The struck sun is over the whole film, from the
   eyes opening (`LandfallClient.flare`: the user saw a calm sun as they fell and said so). A
   cloud hole (`ClientCloudHoles.local`) keeps the clouds off the sun, and the sun's place comes from
