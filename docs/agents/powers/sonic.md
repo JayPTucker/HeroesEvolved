@@ -4,31 +4,12 @@ The kit, follow-ups and the interaction tree (`sonic/`, `SonicArt`, `SonicSkills
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How her body moves (December 2026, on the shared rig)
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`sonic/SonicMotion`,
+`SonicArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
 
-- **Her awakening is `SONIC_AWAKEN`** (December 3, 2026): hunched with her hands over her ears as the world gets too
-  loud, shaking harder as it builds, then thrown open, head back, by her first scream on `SonicMotion.AWAKENED`, the
-  intro's charge. Every move she makes is now on the rig.
-
-The second power reworked on the rig, after Quake (the animation skill's fast path).
-
-- **`sonic/SonicMotion`** holds her 18 bodies as `motion/Beats`, in four families that share a shape and differ in
-  degree: the loud voice (Cry, Scream, Howl, Crescendo's gather and release, Sing), the quiet head (Cup, Listen, Hum,
-  Hush), the hand (Pluck, Snap, Clench, Conduct) and the whole body (Wall, Shove, Vault, Dive). `PowerArmPoses.sonic`
-  and `FirstPersonArmGeometry` time her arms from the same constants (`VOICE`, `THROWN`, `FLICKED`, `DRIVEN`,
-  `downbeat`), and `BUILT` is `SonicService.CRESCENDO_TICKS`.
-- **She is not Quake.** She stands tall on a narrow singer's stance and leads with the chest and head; Quake lunges
-  low on a wide one and leads from the feet. Nothing of Quake's shapes was reused, only the timing of a move that acts
-  on the press (out at once, thrown back by it, steadied).
-- **Every move acts on the press**, so nothing winds up. Shatter Note's old gesture raised the hand for three ticks
-  and snapped after the hit had landed; it now snaps on the press.
-- **The voice leaves the mouth the body carries.** `SonicGeometry.mouth` adds `BodyAnchors.neck`, the first anchor
-  that isn't a shoulder, and every server path shows the gesture before sending the effect.
-- **Held:** Sing joined Scream, Gather, Dive, Hum and Hush on `Gestures.HELD`, because Standing Wave re-sends it.
-- **Crescendo's arms never spread before:** raised to the front, they were "spread" with `zRot`, which only spins an
-  arm about its own length. They open with `yRot` now (the rig.md trap Quake's shell hit first). The first-person Wall,
-  Shove, Clench, Cup and Sing lost rolls that swung their arms 30° to 52° sideways.
-- **Strips:** the held moves need `-Pticks=60 -Pages=-1,2,5,8,12,16,20,30,45,59.75,63` to show the whole build.
+- **The voice leaves the mouth the body carries.** `SonicGeometry.mouth` adds `BodyAnchors.neck`, and every server path
+  shows the gesture before sending the effect.
 
 ## Reusable patterns from the Sonic Resonance rework
 
@@ -52,9 +33,6 @@ interactions (`sonic/SonicSkills`). What the player sees is in [docs/sonic-reson
   the server and `SonicArt` both call `SonicGeometry.pushed(start, normal, age)`, so a single `SONIC_WALL_PUSH`
   piece draws the whole roll. The standing wall's re-sent piece is bound to the owner, so `superseded` stops it the
   moment the push starts.
-- **An opposite is the same shapes inverted.** Silence (Quiet Zone, Silence Dome) reuses `SonicArt.front` in slate
-  colours with rings that close inward. Four primitives (`front`, `trace`, `staff`, `glyph`) and one palette
-  (`tone(k)` blends rose, amber, mint, azure and violet) draw all twenty-one pieces.
 - **Re-sent poses must be continuous.** The scream, Crescendo's gather, the dive, Resonant Guard's hum and the Quiet
   Zone's hush are refreshed while they last, so they are on the held list, `Gestures.HELD`; otherwise each
   refresh restarts the gesture from frame one.
@@ -115,11 +93,10 @@ ringing ears and slightly dazed sight that depends on how long they were in the 
   `theRingingHoldsThenDrainsAndSparesCreativePlayers`. The preview's `d1`..`d4` shots photograph a foe in the scream,
   reeling, and your own dazed view, and check `Refraction.framesBent()`.
 
-
 ## Three actives in place of three passives (December 2026)
 
 Wider Shatter, Siren Song and Long Silence are the Rank III rewards of Shatter Note, the Resonant Note (`sonic_note`)
-and Quiet Zone (the recipe is [kit-design.md](../kit-design.md), "More actives"). Their ids are unchanged, so
+and Quiet Zone (the recipe is [1.0-powers.md](../1.0-powers.md), "More actives"). Their ids are unchanged, so
 `SonicService.has(p, id)` still asks for them and `skills/RankPerks` answers. Their slots hold three new actives, each
 its own class reading `SonicGeometry`'s `SUPERSONIC_*`, `SLAPBACK_*` and `COUNTER_*`, routed by
 `SonicSkills.technique(AbilityUseContext, mechanic)` (the overload passes the cast's tier; the old `technique(player,

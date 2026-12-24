@@ -159,8 +159,8 @@ Each changes with how you press it.
 
 ## Movement and fighting: Misdirection
 
-Mirage fights on the shared fighting-style engine, with Pyrokinesis as the bar for how it moves. **Every blow comes with
-something that isn't there.**
+Mirage fights on the shared fighting-style engine, to the bar 2.0's eight built styles set
+([agents/fighting-styles.md](agents/fighting-styles.md)). **Every blow comes with something that isn't there.**
 
 - **Three blows:** a left that's false and a right that isn't. Then you point at something over their shoulder, they look,
   and you hit them. Then both your hands come down together round nothing at all, as if they held a great hammer; its

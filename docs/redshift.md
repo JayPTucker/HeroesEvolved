@@ -165,8 +165,8 @@ Each changes with how you press it.
 
 ## Movement and fighting: Passing style
 
-Redshift fights on the shared fighting-style engine, with Pyrokinesis as the bar for how it moves. **Every strike goes
-past.** You never stand in front of a foe trading blows.
+Redshift fights on the shared fighting-style engine. **Every strike goes past.** You never stand in front of a foe
+trading blows.
 
 - **Three passes:** a palm to the ribs as you go by; the heel turned, and an elbow on the way back; a shoulder straight
   through, and dead still. The third pass stops you, so the first two images arrive right behind it.

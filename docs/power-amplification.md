@@ -1,5 +1,8 @@
 # Power Amplification
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 Power Amplification is "sidekick juice": red lightning that makes other people's powers far stronger. It is based on
 Ando Masahashi from *Heroes*, whose power the [Heroes Wiki](https://heroes.fandom.com/wiki/Supercharging) calls
 Supercharging, or red lightning. The kit builds new ideas from what he does in the show; it is not a copy. The code is in
@@ -193,10 +196,6 @@ backlash. Take it down first.
 
 ## Look and feel
 
-- **Palette:** shadow `2A0A10`, deep `8E1424`, red `E0263A`, hot `FF6A5A`, core `FFE6DE`. The red body of every stroke is
-  drawn in the SOFT pass (normal blending, so it stays red at noon); only the hot rim and pale core glow.
-- **One primitive:** a forked bolt (`AmpArt.fork`), used by every piece, plus a crackle that climbs a body, a ring and a
-  ball. The ball grows live between an amplifier's cupped hands.
 - **A supercharged body wears a red energy field,** like a charged creeper's blue one (`client/SuperchargeField`): the
   creeper's swirling texture, turned deep red on the client, scrolls over a copy of the body's model drawn a pixel
   larger. A Surge glows at a little over half strength; an Overcharge glows full and swirls twice as fast, with a ring at

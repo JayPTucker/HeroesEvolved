@@ -2,7 +2,7 @@
 
 Research for the body-motion work, done on November 28, 2026. The user asked for body motion that is more expressive,
 pointing to **Essential's emotes** and **Fresh Animations**. These are lessons about motion, not moves to copy: see
-"Originality" in [SKILL.md](../SKILL.md).
+"Originality" in [SKILL.md](../SKILL.md). What 2.0's own powers added since is at the end, and where the two differ, 2.0 wins.
 
 **How it was measured.** Frames were sampled from public videos with the built-in browser onto contact sheets, 0.1 to
 0.2 seconds apart, so every time below is good to about 2 ticks. Angles are estimates by eye from a low-resolution
@@ -10,8 +10,8 @@ video. Use them for proportion, and never as numbers to match.
 
 ## Essential's elemental emotes
 
-Several of its emotes are performances of power: fire, ice, lightning underfoot, blood and flight. They are the closest
-thing to what our casts should be. Each is one idea with a beginning, a snap and an ending.
+Several of its emotes are performances of power: fire, ice, lightning underfoot, blood and flight. Each is one idea with a
+beginning, a snap and an ending.
 
 **Fire** (a wind-up, a deep lunge and a long breath of fire):
 
@@ -49,8 +49,7 @@ needs Entity Model Features and Entity Texture Features. The frames below are fr
 labels each pack.
 
 - **Crouching is a real fold at the waist.** The torso leans well forward over planted legs that step underneath it. The
-  head stays level and looking ahead, and the arms hang from the moved shoulders and swing opposite each other. This is
-  the fold our casts are missing.
+  head stays level and looking ahead, and the arms hang from the moved shoulders and swing opposite each other.
 - **Wading turns the whole upper body.** With each step the torso turns and tips against the legs, and the arms lift out
   from raised shoulders. The head stays steady in the middle of it.
 - **A level head makes everything else look alive.** The body moves round it.
@@ -96,21 +95,30 @@ None of these articles covers blocky characters with no elbows or knees. For us,
 shoulder's timing, the torso's turn and the hand's distance from the body, and the bend in the knee comes from lowering
 the hips and opening the stance.
 
-## What we learned from our own moves
+## What 2.0's own moves taught
 
-- **Firebending is our best because its body turns,** its punch snaps out in 1.5 ticks, holds, and takes four to come
-  back, and a dodge leans away from its jet. It lacks a fold at the waist, lowered hips and blending.
-- **Telekinesis's and Matter Assembly's hands are clear and distinct.** Their gestures are good designs that stop at the
-  shoulder. Rework the body under them and keep the hands.
+The eight new powers and Chapter One's scenes are the first of ours built on the rig from the start, and the standard now.
+What made them work:
+
+- **A sentence before a shape.** Each began as somebody (*a skater who has already gone past*), and every gesture was
+  checked against that person. The powers whose sentence said what the body **never** does were the easiest to keep apart.
+- **The turn is big and the feet are far apart.** A shot turns the shoulders 30 degrees, a throw goes from 40 one way to
+  34 the other, a landing folds 60. Shapes a third of that size read as a player shuffling.
+- **An instant move gets its weight after the press, not before it.** It opens on the strike, holds it 1 to 1.5 ticks, is
+  knocked back in two and has settled by 8. The recoil is the force; nothing had to wait for a wind-up. One that goes
+  straight from standing into its strike reads as a cut: hold the first shape for half a tick to a tick.
+- **Something heavy carries the body on past the strike,** and lets go of it last. The follow-through is the weight.
+- **The one thing that is slow sells the rest.** A print that stays three ticks after it has done its work, a willow that
+  waits at the bottom of its bend, a shot whose body is dead still behind it.
+- **Order is character.** Redshift's body stops and her light arrives after; Shade's shadow goes first and the body follows
+  it; Heavyweight's hips go under before the hands close.
+- **A runner folded at the waist is a sneak.** Vanilla draws holding Shift exactly so. Tip the whole body, keep the fold
+  small, keep the arms swinging opposite the legs and in front of the back.
+- **Straining is giving way and coming back,** once or twice, slower each time, not trembling (`RebornMotion.SHIELD`).
+- **Hands on a real thing need one shared place** with it (`motion/Grip`), or a bent torso carries one fist off it.
 - **A pose that repeats without keeping its age** snaps back to its first frame each time it's sent: use the held list,
   `Gestures.HELD`. **A held pose that lowers itself** droops partway through a long hold.
-- **An instant move gets its weight after the press, not before it.** Quake's palm opens already driven out (held 1.2
-  ticks), is knocked back in under 2 and braces by 6.5. The recoil reads as the force of the blast, so nothing had to
-  wait for a wind-up. A move that goes straight from standing into its strike reads as a cut instead: hold the first
-  shape for half a tick so the eye sees where it came from.
-- **Something that runs after a move can replace its gesture.** `effects/ArmPoseActions` hid three of radiation's
-  (Radiant Touch, the EMP and the Meltdown Beam, whose arms dropped after 15 ticks). `RadiationGameTests`
-  (`movesKeepTheirOwnGestures`) presses the real keys to catch it.
+- **Something that runs after a move can replace its gesture** (`effects/ArmPoseActions`): press the real key in a test.
 
 ## Sources
 

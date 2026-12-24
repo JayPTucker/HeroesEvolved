@@ -1,5 +1,8 @@
 # Matter Assembly
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 Matter Assembly is **the engineer**: it folds amber crystal out of thin air and builds things that work for you.
 Its constructs are real blocks you can stand on, hide behind and bounce shots off, and they all come apart again
 without leaving anything behind. It never takes a block from your inventory.

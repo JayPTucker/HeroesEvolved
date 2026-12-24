@@ -1,5 +1,8 @@
 # Regeneration
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 Character source: [Claire Bennet](https://heroes.fandom.com/wiki/Claire_Bennet) and
 [Rapid Cellular Regeneration](https://heroes.fandom.com/wiki/Rapid_Cellular_Regeneration). The
 cheerleader who jumps off buildings, pulls the glass out of her own hand, and keeps getting back up.
@@ -165,21 +168,17 @@ shares are in [power-combos.md](power-combos.md).
 
 ## Look and sound
 
-Every Regeneration effect is drawn by one art class, `RegenArt`, in one palette: clot `3A060C`, blood `B0101C`, bright
-`FF4050`, life gold `FFD9A0`, bone `EDE3D0` and a warm core `FFF4F0`. Blood moves the wrong way: drops are drawn back into
-the body as wounds close, a gold seam climbs the body during Rapid Mending while bone chips click home, a sagging
-strand of blood arcs to whoever you heal, a Blood Bond is a pair of rings on the ground, a heartbeat pulses out of
-someone given a Second Life, and coming back from death throws heartbeat rings across the ground. Reckless punches
-ring the struck body and spray blood back off the fist; an ejected arrow or bullet is pushed out with a spray.
-Regrowth itself shows as glowing veins (above). Sounds are vanilla: the bone-block snap for broken hands, the
-Warden's heartbeat for a Second Life and Last One Standing.
+Blood moves the wrong way: drops are drawn back into the body as wounds close, a gold seam climbs the body during Rapid
+Mending while bone chips click home, a sagging strand of blood arcs to whoever you heal, a Blood Bond is a pair of rings
+on the ground, a heartbeat pulses out of someone given a Second Life, and coming back from death throws heartbeat rings
+across the ground. Reckless punches ring the struck body and spray blood back off the fist; an ejected arrow or bullet
+is pushed out with a spray. Regrowth itself shows as glowing veins (above). Sounds are vanilla: the bone-block snap for
+broken hands, the Warden's heartbeat for a Second Life and Last One Standing.
 
-The rework's pieces are drawn by `client/effects/setpiece/RegenArt` in the same palette, from four primitives:
-a sagging **strand** of blood (Blood Stream), **drops** sliding along it, a lub-dub **beat** ring (Pay It Back, a Freefall
-landing, Revive) and an **ecg** heart-monitor line (above a body playing dead, flat at first then beating again over a
-friend being revived). Blood is drawn with normal blending so it reads as blood, not light; its wet highlight glows. The
-stream fades where it passes the camera. Bloodletting flings a fan of drops that splash where they land; a Freefall
-landing cracks the ground dark red.
+A sagging **strand** of blood (Blood Stream), **drops** sliding along it, a lub-dub **beat** ring (Pay It Back, a
+Freefall landing, Revive) and an **ecg** heart-monitor line (above a body playing dead, flat at first then beating again
+over a friend being revived) go with them. The stream fades where it passes the camera. Bloodletting flings a fan of
+drops that splash where they land; a Freefall landing cracks the ground dark red.
 
 ## For developers
 

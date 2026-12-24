@@ -1,5 +1,8 @@
 # Telepathy — inside another mind
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 Telepathy now builds **Mind Threads** by holding Read Mind. Each target's Focus grows to 100;
 60 permits a Puppet attempt. Up to four threads last thirty seconds after reading stops.
 Illusions and shared sight build Mental Strain (Puppet is paid in stamina instead); quiet time lets it fall. At 100, the telepath overloads

@@ -20,7 +20,8 @@ and Build):
     [Classes](classes.md).
   - Under it the three branches stand side by side as **columns**, each with its name and a bar of
     how much of it you have learned. Read a column top to bottom: the root, then each skill that
-    builds on it, a fork's two paths side by side, with each name under its hex. Each **row** is
+    builds on it, a fork's two paths side by side, with each name written out under its hex (or beside it, when a small
+    window leaves the rows too low). Each **row** is
     labelled on the left with the Level its skills open at (**Lv 1** up to **Lv 18** for the capstones);
     a row whose skills open at two Levels, such as capstones beside the Signature, shows both, one over
     the other (**Lv 10** over **Lv 18**). Lines light up as you learn.
@@ -39,7 +40,9 @@ and Build):
     [Worldwalking](worldwalking.md), [Redshift](redshift.md), [Heavyweight](heavyweight.md), [Shade](shade.md),
     [Overgrowth](overgrowth.md) and [Entropy](entropy.md)
     show a **compass** in place of the columns: four branches at its points, the fourth (north) dark until Level 20,
-    with each ring outward a later Level. A branch fills with aurora or sunlight, opens onto the old land, or bends into
+    with each ring outward a later Level. Every skill's name stands beside its own node and every branch's name at its
+    outer end, in capitals with how much of it you have learned; a skill you can't use yet shows its Level (**Lv 23**)
+    where its name will go. No name lies on another, on a node or on the middle, whatever your GUI scale. A branch fills with aurora or sunlight, opens onto the old land, or bends into
     teal and red light, as you learn it, and the needle (the lens, the shard, or the runner's own light) in the middle
     follows your mouse. Four are built differently:
     - **Heavyweight's** is a floor of stone: skills drop onto it as weights, it sinks and tips under them, and whoever
