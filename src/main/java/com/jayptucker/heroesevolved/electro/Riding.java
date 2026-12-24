@@ -140,7 +140,7 @@ final class Riding {
         p.resetFallDistance();
         StyleMotion.cushion(p, 40);
         ElectroMoves.sound(p, at, ModSounds.ELECTRO_BOLT.get(), .7F, 1.1F);
-        ScreenTintPayload.send(p, 0x40AACCFF, 6, ScreenTintPayload.Style.FLASH);
+        ScreenTintPayload.send(p, 0x24AACCFF, 6, ScreenTintPayload.Style.FLASH);
         ElectroService.flashLight(p.serverLevel(), at.add(0, 1, 0), 4);
     }
 

@@ -60,7 +60,8 @@ public final class CompassTree {
         SHADE(0xFFFFF8E4, 0xFFF4EBCF, 0xFFAAB4DC, 0xF8080B18, -HALF_PI),
         OVERGROWTH(0xFFFFF1F3, 0xFFCFE6A4, 0xFFC0B9A4, 0xF80B0F09, -HALF_PI / 2),
         ENTROPY(0xFFFFE9CF, 0xFFC6EFDC, 0xFFC4BAAD, 0xF0140F0C, -HALF_PI),
-        ELECTRO(0xFFF4F9FF, 0xFFBFD2FF, 0xFF9AA8CC, 0xF8060A14, -HALF_PI);
+        ELECTRO(0xFFF4F9FF, 0xFFBFD2FF, 0xFF9AA8CC, 0xF8060A14, -HALF_PI),
+        VIBE(0xFFE6FFFB, 0xFFFFC48C, 0xFFA2B2CE, 0xF8070F1E, -HALF_PI);
         final int bright, ready, dim, dark; final float rest;
         Look(int bright, int ready, int dim, int dark, float rest) { this.bright = bright; this.ready = ready; this.dim = dim; this.dark = dark; this.rest = rest; }
         static Look of(String power) {
@@ -73,6 +74,7 @@ public final class CompassTree {
                 case "overgrowth" -> OVERGROWTH;
                 case "entropy" -> ENTROPY;
                 case "electrokinesis" -> ELECTRO;
+                case "vibe" -> VIBE;
                 default -> AURORA;
             };
         }
@@ -189,6 +191,7 @@ public final class CompassTree {
             case OVERGROWTH -> new float[] {1.25F, 1.5F, 1.35F, 1.75F};
             case ENTROPY -> new float[] {1.25F, 1.5F, 1.35F, 1.55F};
             case ELECTRO -> new float[] {1.3F, 1.42F, 1.22F, 1.42F};
+            case VIBE -> new float[] {1.4F, 1.4F, 1.35F, 1.55F};
         };
         return unit() * size(n) * of[n.capstone() ? 3 : n.signature() ? 2 : n.active() ? 1 : 0];
     }
@@ -202,6 +205,7 @@ public final class CompassTree {
             case SHADE, OVERGROWTH -> .045F;
             case ENTROPY -> .065F;
             case ELECTRO -> .035F;
+            case VIBE -> .04F;
         };
     }
     /** The room the middle takes. */
@@ -220,6 +224,8 @@ public final class CompassTree {
     /** The size its names are written in, below 0 if some had to lie over something (the preview checks that none do). */
     public float lettering() { return labels.clean ? labels.scale : -labels.scale; }
     public float share() { return labels.share; }
+    /** Where each skill's name is written, for art that keeps quiet behind them. */
+    List<CompassLabels.Label> names() { return labels.labels; }
 
     /** The node under the mouse (the nearest one within reach of it), or null. */
     public Place at(double mouseX, double mouseY) {
@@ -232,9 +238,10 @@ public final class CompassTree {
         return best;
     }
 
-    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it; Electrokinesis's globe: the circuit closes). */
-    public Runnable middle(double mouseX, double mouseY) { 
+    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it; Electrokinesis's globe: the circuit closes; Vibe's drum: a blow on it). */
+    public Runnable middle(double mouseX, double mouseY) {
         if (look == Look.ENTROPY && EntropyCompass.onPlate(this, mouseX, mouseY)) return EntropyCompass::knock;
+        if (look == Look.VIBE && VibeCompass.onDrum(this, mouseX, mouseY)) return VibeCompass::tap;
         return look == Look.ELECTRO && ElectroCompass.onGlobe(this, mouseX, mouseY) ? ElectroCompass::close : null;
     }
 
@@ -291,6 +298,7 @@ public final class CompassTree {
         else if (look == Look.OVERGROWTH) BoughCompass.draw(this, g, state, learned, level, over, selected, now);
         else if (look == Look.ENTROPY) EntropyCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.ELECTRO) ElectroCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.VIBE) VibeCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else field(g, state, learned, level, selected, over, t, now, sun, inside, mouseX, mouseY);
         names(g, font, state, learned, level, over);
         g.flush();

@@ -1,5 +1,5 @@
 // Photographs a power of the new world in the real client: every move, skill, Super and flight, at the ticks that matter.
-//   ./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora|sunborn|worldwalking|redshift|heavyweight|shade|overgrowth|entropy|together [-Pscenes=regex] [-Ptag=name]
+//   ./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora|sunborn|worldwalking|redshift|heavyweight|shade|overgrowth|entropy|electrokinesis|vibe|together [-Pscenes=regex] [-Ptag=name]
 // "together" is the ten reactions between the last five, two players at a time (uitest/Mates).
 // Shots land in build/new-powers-preview-<power>/screenshots/ (uitest/NewPowersPreview); with a tag, in
 // build/new-powers-preview-<power>-<tag>/, so two runs of one power can go side by side. Never in the released mod.

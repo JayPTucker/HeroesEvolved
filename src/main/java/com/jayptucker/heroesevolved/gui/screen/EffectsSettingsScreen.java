@@ -1,8 +1,10 @@
 package com.jayptucker.heroesevolved.gui.screen;
 
+import com.jayptucker.heroesevolved.ability.PowerResources.Resource;
 import com.jayptucker.heroesevolved.client.VisualComfort;
 import com.jayptucker.heroesevolved.config.ClientVisualSettings;
 import com.jayptucker.heroesevolved.gui.MenuTheme;
+import com.jayptucker.heroesevolved.network.ClientPowerState;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -111,6 +113,17 @@ public final class EffectsSettingsScreen extends Screen {
                 "Redshift: how much the world bends toward where you run. Turn it down if it makes you feel sick. Off, the"
                         + " view stays straight and only its edges redden, so you can still read your speed.")));
         addRenderableWidget(speed);
+        // Vibe's beat: only for whoever has one to keep.
+        if (ClientPowerState.holds(Resource.BANDS)) {
+            addRenderableWidget(toggle(x, top + 298, buttonWidth, "Beat window", ClientVisualSettings.BEAT_WIDER, "Wider", "Normal",
+                    "Vibe: how long you have to strike as the ring lands. Wider gives you half as long again."));
+            addRenderableWidget(toggle(x, top + 322, buttonWidth, "Beat ring", ClientVisualSettings.BEAT_LARGER, "Larger", "Normal",
+                    "Vibe: draws the ring that closes on a foe larger and bolder."));
+            addRenderableWidget(toggle(x, top + 346, buttonWidth, "Beat tick", ClientVisualSettings.BEAT_TICK, "On", "Off",
+                    "Vibe: a soft tick you can hear as the ring lands."));
+            addRenderableWidget(toggle(x, top + 370, buttonWidth, "Door on a jump", ClientVisualSettings.STRIDE, "On", "Off",
+                    "Vibe: while you sprint, a ring closes round your feet, and a jump as it lands opens a door ahead of you. Off, a jump is only a jump."));
+        }
         layOut();
     }
 
@@ -168,6 +181,19 @@ public final class EffectsSettingsScreen extends Screen {
 
     private static Component limbsLabel() {
         return Component.literal("Severed limbs: " + (ClientVisualSettings.SEVERED_LIMBS.get() ? "Bone and flesh" : "Fade only"));
+    }
+
+    /** A button for a setting that is one thing or the other. */
+    private static Button toggle(int x, int y, int width, String name, ModConfigSpec.BooleanValue value, String on, String off, String help) {
+        java.util.function.Supplier<Component> label = () -> Component.literal(name + ": " + (value.get() ? on : off));
+        return Button.builder(label.get(), button -> {
+                    value.set(!value.get());
+                    ClientVisualSettings.SPEC.save();
+                    button.setMessage(label.get());
+                })
+                .bounds(x, y, width, 20)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(help)))
+                .build();
     }
 
     /** A button that steps a 0-100% setting down through fixed values. */

@@ -61,7 +61,8 @@ final class LivingBolt extends ElectroMoves.Busy {
     @Override protected boolean tick() {
         Vec3 now = p.position(), way = p.getLookAngle();
         pass(was, now);
-        blocked = now.distanceToSqr(was) < .09 ? blocked + 1 : 0;
+        // Standing still with nothing in the way is only their client's word running late, and never ends it.
+        blocked = now.distanceToSqr(was) < .09 && !level.noCollision(p, p.getBoundingBox().move(way.scale(.7))) ? blocked + 1 : 0;
         was = now;
         if (!Press.held(p, Move.RIDE.key) || age > most || blocked > BLOCKED || p.isPassenger() || p.isInWater() && !ElectroMoves.has(p, "insulated")
                 || !EntityCarryService.canTravelTo(p, now.add(way.scale(BOLT_SPEED))) || !OverexertionService.drain(p, DRAIN)) return false;
@@ -95,7 +96,7 @@ final class LivingBolt extends ElectroMoves.Busy {
         if (!p.isAlive()) return;
         Vec3 way = p.getLookAngle();
         // Fast enough to clear the lip of whatever they were climbing, slow enough to land on it.
-        StyleMotion.push(p, new Vec3(way.x * .55, Math.clamp(way.y * .7, -.3, .42), way.z * .55));
+        StyleMotion.push(p, new Vec3(way.x * .42, Math.clamp(way.y * .7, -.3, .42), way.z * .42));
         StyleMotion.evade(p, REFORMED);
         StyleMotion.cushion(p, 140);
         p.resetFallDistance();
