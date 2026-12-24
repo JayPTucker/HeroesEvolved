@@ -85,6 +85,8 @@ public final class Shortcut {
         level.playSound(null, fold.x, fold.y, fold.z, ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .45F, 1.6F + .1F * index);
         if (!last) return;
         RUNS.remove(p.getUUID());
+        // The first strike took its second: it ends here, with all three in it.
+        if (p.getUUID().equals(SpaceTimeSkills.holder(t))) SpaceTimeSkills.letGo(level.getServer(), t);
         if (!t.isAlive() || Signatures.boss(t) || SpaceTimeService.holder(t) != null) return;
         Vec3 look = p.getLookAngle().multiply(1, 0, 1);
         look = look.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : look.normalize();

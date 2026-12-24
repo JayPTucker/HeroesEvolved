@@ -1014,7 +1014,7 @@
     "base_cooldown": 120,
     "per_block": 0.3,
     "role": "quick",
-    "note": "Fold Space: 4 to start, 0.3 for every block folded; 3 s cooldown at Levels 1-2, 2 s, 1 s, 0.5 s, then 0.25 s from Level 15"
+    "note": "Fold Space: 4 to start, 0.3 for every block folded; 3 s cooldown at Levels 1-2, 2 s, 1 s, 0.5 s, then 0.25 s from Level 15. Behind a foe, it takes its second"
   },
   {
     "power": "time_manipulation",
@@ -1026,7 +1026,7 @@
     "base_cooldown": 900,
     "drain": 5,
     "role": "skill",
-    "note": "Between Seconds: held at Slow, Slower or Slowest for 3, 4 or 5 a second (the drain here is the Slowest's; recovery stops); Shift + H from Level 6 is Freeze, the time_stop row (Trello #271)"
+    "note": "Between Seconds: held at Slow, Slower or Slowest for 3, 4 or 5 a second (the drain here is the Slowest's; recovery stops); Shift + press from Level 6 is Freeze, the time_stop row (Trello #271)"
   },
   {
     "power": "time_manipulation",
@@ -1038,7 +1038,7 @@
     "base_cooldown": 1800,
     "drain": 12,
     "role": "heavy",
-    "note": "Freeze (Still World), Shift + H since Trello #271: held, 12/10/8 a second by tier (recovery stops); always takes one companion touching you"
+    "note": "Freeze (Still World), Shift + Between Seconds: held, 12/10/8 a second by tier (recovery stops); always takes one companion touching you"
   },
   {
     "power": "time_manipulation",
@@ -1049,12 +1049,12 @@
     "base_energy": 12,
     "base_cooldown": 120,
     "role": "quick",
-    "note": "Trade Places (Z, Trello #271): swap places with a creature or player you see within 32 blocks; a foe arrives lost for 1.5 s"
+    "note": "Trade Places: swap places with a creature or player you see within 32 blocks; a foe arrives without its second and has to find you again"
   },
   {
     "power": "time_manipulation",
     "action": "time_rewind",
-    "unlock": 4,
+    "unlock": 2,
     "energy": 120,
     "cooldown": 4800,
     "base_energy": 130,
@@ -1064,14 +1064,25 @@
   },
   {
     "power": "time_manipulation",
+    "action": "time_rewind_self",
+    "unlock": 2,
+    "energy": 26,
+    "cooldown": 400,
+    "base_energy": 26,
+    "base_cooldown": 400,
+    "role": "heavy",
+    "note": "Rewrite the Moment, only a part of it: the fall, the road, you (5 s), or them (4 s)"
+  },
+  {
+    "power": "time_manipulation",
     "action": "time_second_self",
-    "unlock": 5,
+    "unlock": 4,
     "energy": 70,
     "cooldown": 2400,
     "base_energy": 90,
     "base_cooldown": 2400,
     "role": "ultimate",
-    "note": "The Other You: a second body for a minute that fights, mines and takes your place (swaps and orders are free; Trello #200, replacing Walk the Past)"
+    "note": "The Other You: a second body for half a minute (a minute from Level 15) that fights, mines and takes your place (swaps and orders are free; Trello #200, replacing Walk the Past)"
   },
   {
     "power": "sonic_resonance",
@@ -2408,6 +2419,46 @@
     "role": "style"
   },
   {
+    "power": "time_manipulation",
+    "action": "style_time_manipulation_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "time_manipulation",
+    "action": "style_time_manipulation_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "time_manipulation",
+    "action": "style_time_manipulation_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "time_manipulation",
+    "action": "style_time_manipulation_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "time_manipulation",
+    "action": "style_time_manipulation_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
     "power": "cryokinesis",
     "action": "cryo_imbue",
     "unlock": 2,
@@ -2487,6 +2538,15 @@
     "drain": 3.0,
     "role": "held",
     "note": "running flat out; anything slower is free"
+  },
+  {
+    "power": "time_manipulation",
+    "action": "time_grip",
+    "energy": 0,
+    "base_energy": 0,
+    "drain": 6.0,
+    "role": "held",
+    "note": "Between Seconds, held on one foe: only that one stops, 5 s at most"
   },
   {
     "power": "time_manipulation",

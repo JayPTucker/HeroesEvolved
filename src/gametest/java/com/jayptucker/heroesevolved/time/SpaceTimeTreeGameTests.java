@@ -83,7 +83,7 @@ public final class SpaceTimeTreeGameTests {
         NewHero plain = hero(h, 10), hop = hero(h, 10, "short_hop");
         double[] cost = new double[2];
         for (NewHero hero : new NewHero[] {plain, hop}) hero.check(() -> {
-            hero.look(hero.at(5, 3.6, 7)); hero.ready();
+            hero.look(hero.at(5, 2, 7)); hero.ready();
             double had = com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(hero.p);
             hero.ok(hero.press(FOLD) == com.jayptucker.heroesevolved.ability.AbilityUseResult.SUCCESS, "Folds: " + hero.told); hero.release(FOLD);
             cost[hero == plain ? 0 : 1] = had - com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(hero.p);
@@ -112,8 +112,8 @@ public final class SpaceTimeTreeGameTests {
     public static void singularityKeepsTheSecondOfWhoeverReachesTheMiddle(GameTestHelper h) {
         NewHero hero = hero(h, 10, "singularity");
         Pillager foe = hero.foe(0, 6, true);
-        hero.check(() -> hero.ok(SingularityService.open(hero.p, foe.getBoundingBox().getCenter(), 4), "It opens on them"));
-        hero.finish(20, () -> hero.ok(seconds(hero) == 1 && foe.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN) || seconds(hero) == 1, "One second, once: " + seconds(hero)));
+        hero.check(() -> hero.ok(SingularityService.open(hero.p, foe.getBoundingBox().getCenter().add(0, .4, .5), 4), "It opens on them"));
+        hero.finish(20, () -> hero.ok(seconds(hero) == 1 && foe.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "One second, once: " + seconds(hero)));
     }
 
     // ---- Hidden techniques
@@ -186,8 +186,8 @@ public final class SpaceTimeTreeGameTests {
         Vec3 ground = hero.p.position();
         Pillager foe = hero.foe(1, 1, true);
         hero.check(() -> {
-            hero.p.setPos(ground.add(0, 5, 0)); hero.p.setOnGround(false); hero.p.fallDistance = 20; hero.p.setDeltaMovement(0, -1.4, 0);
-            hero.look(hero.p.getEyePosition().add(0, 0, 5));
+            hero.p.setPos(ground.add(0, 3, 0)); hero.p.setOnGround(false); hero.p.fallDistance = 20; hero.p.setDeltaMovement(0, -1.4, 0);
+            hero.look(ground.add(0, 0, 6));
             Press.forget(hero.p);
             tap(hero, FOLD);
             hero.ok(hero.p.fallDistance == 0, "The fall is folded away");
@@ -198,7 +198,8 @@ public final class SpaceTimeTreeGameTests {
     /** Catch a Lift: a hand on a stopped shot, and where it goes, they go. */
     @GameTest(template = "rewind_empty", batch = "time.lift", timeoutTicks = 100)
     public static void aHandOnAStoppedShotIsALift(GameTestHelper h) {
-        NewHero hero = hero(h, 10);
+        // A real player: a stand-in can't ride anything.
+        NewHero hero = new NewHero(h, ModAbilities.TIME_MANIPULATION_ID, 10, true);
         Pillager foe = hero.foe(4, 9, true);
         Vec3 stood = hero.p.position();
         Arrow arrow = hero.arrow(foe, new Vec3(0, 3.2, .5), new Vec3(0, 0, .5));
@@ -208,6 +209,6 @@ public final class SpaceTimeTreeGameTests {
             hero.ok(HangingShots.touch(hero.p, arrow) && TimeMoves.flagged(hero.p, TimeMoves.LIFT), "They take hold of it");
         });
         hero.after(8, () -> TimeStopService.stop(hero.p));
-        hero.finish(16, () -> hero.ok(hero.p.getZ() > stood.z + 1.2, "and go where it goes: " + hero.p.position().subtract(stood)));
+        hero.finish(16, () -> hero.ok(hero.p.getZ() > stood.z + 1.2, "and go where it goes: " + hero.p.position().subtract(stood) + ", it " + arrow.position().subtract(stood) + " " + arrow.getDeltaMovement() + " " + hero.p.getVehicle()));
     }
 }

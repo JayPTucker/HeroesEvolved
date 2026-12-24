@@ -152,7 +152,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 | Whispered Orders (`telepathy_0_0`) | telepathy | 3 | Suggestion (3) |
 | Shared Burden (`telepathy_2_0`) | telepathy | 3 | Suggestion (3), where Strain starts |
 | Strings Attached (`telepathy_0_2`) | telepathy | 10 | Puppet's release (10) |
-| Foreknowledge (`time_manipulation_2_0`) | time_manipulation | 3 | Second Chance (3) or Rewrite the Moment |
 | Through the Seam (`vibe_0_0`) | vibe | 3 | Breach (3) |
 | Slingshot (`vibe_1_0`) | vibe | 3 | Breach (3) |
 | Return Address (`vibe_0_2`) | vibe | 10 | Breach Guard (10) |
@@ -199,9 +198,8 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **telekinesis_hand_over_hand**: moves the caster up to 24 blocks; 2+tier to a foe hauled to. Weighted damage at unlock: 0 -> 6; budget 5.3 from 21 stamina. Code: `telekinesis/HandOverHand#strike`.
 - **telepathy_own_worst_enemy**: three self-blows of 2+tier/2 within 3 s, each 10 Focus deeper; the last leaves it slowed 2 s. Weighted damage at unlock: 0 -> 12; budget 11.2 from 24 stamina. Code: `telepathy/OwnWorstEnemy#land`.
 - **regeneration_no_holding_back**: 8+tier to one foe in front within 4; thrown back (a boss is not); her arm breaks for 2 s. Weighted damage at unlock: 0 -> 12; budget 11.8 from 25 stamina. Code: `regeneration/NoHoldingBack#strike`.
-- **time_manipulation_shared_blink**: 6+tier -> 2+tier, one cut per target. Weighted damage at unlock: 9 -> 5; budget 4.58 from 27 stamina. Code: `time/SpaceTimeSkills#edge`.
 - **time_manipulation_singularity**: 9*(3+.5*tier) + (8+tier) collapse -> 9*(.6+.1*tier) + (3+.5*tier). Weighted damage at unlock: 36 -> 9.15; budget 10.5 from 51 stamina. Code: `time/SingularityService#pull,collapse`.
-- **time_manipulation_shortcut**: three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet. Weighted damage at unlock: 0 -> 12; budget 11.2 from 24 stamina. Code: `time/Shortcut#strike`.
+- **time_manipulation_shortcut**: three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet. Weighted damage at unlock: 0 -> 10.5; budget 11.2 from 24 stamina. Code: `time/Shortcut#strike`.
 - **radiation_0_1**: 8+tier -> 4+.5*tier; 7 s stage-I sickness adds 3.5. Weighted damage at unlock: 12.1 -> 7.1; budget 6.79 from 19 stamina. Code: `radiation/RadiationSkills#lance`.
 - **radiation_heat_vent**: 3+vented/5 -> 1.5+vented/30; 4 s burning. Weighted damage at unlock: 5.4 -> 3.9; budget 3.93 from 14 stamina. Code: `radiation/RadiationSkills#heatVent`.
 - **radiation_blowback**: 2+tier to each foe within 6 in front; 3 s burning; the caster is thrown ~9 blocks back. Weighted damage at unlock: 1.8 -> 6.8; budget 6 from 24 stamina. Code: `radiation/Blowback#activate`.
@@ -287,7 +285,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **superspeed_lightning_flurry**: 3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5. Weighted damage at unlock: 0 -> 32.3; budget 34.2 from 88 stamina. Code: `combat/Ultimates; SpeedUltimates.AroundTheWorld`.
 - **telekinesis_implosion**: four swings into rock of 2.5, 12 from the spike; 6 within 5 as the ball bursts. Weighted damage at unlock: 0 -> 29; budget 35.8 from 88 stamina. Code: `combat/Ultimates; KineticUltimates.WreckingHand`.
 - **telepathy_psychic_storm**: three fears of 2, 16 from the spike, then a stun; 4 to minds near, which turn on one another. Weighted damage at unlock: 0 -> 27.4; budget 35.8 from 88 stamina. Code: `combat/Ultimates; TelepathyUltimates.Mindbreak`.
-- **time_manipulation_hour_hand**: eight cuts in stopped time, all landing at once for 22; 6 within 4. Weighted damage at unlock: 0 -> 29; budget 36.5 from 88 stamina. Code: `combat/Ultimates; TimeUltimates.TenPastTen`.
+- **time_manipulation_hour_hand**: eight cuts in stopped time, all landing at once for 22; 6 within 4. With Hiro's sword, on everyone in the circle. Weighted damage at unlock: 0 -> 29; budget 36.5 from 88 stamina. Code: `combat/Ultimates; TimeUltimates.TenPastTen`.
 - **vibe_crosswave**: five blasts of 2.5 between breaches, 12 from the fall; 5 within 4. Weighted damage at unlock: 0 -> 31; budget 35.8 from 88 stamina. Code: `combat/Ultimates; VibeUltimates.DimensionDrop`.
 - **absorb_hollow**: five pulls of 2, 14 from the last tear; 4 within 4. Weighted damage at unlock: 0 -> 29.6; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AbsorptionUltimates.HollowOut`.
 - **aurora_iron_tide**: 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Weighted damage at unlock: 0 -> 23.9; budget 21.4 from 88 stamina. Code: `aurora/AuroraUltimates.IronTide`.
@@ -396,6 +394,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_entropy_flourish**: both palms 1.2+.2*tier, and a free print. Weighted damage at unlock: 0 -> 1.4; budget 2 from 5 stamina. Code: `entropy/OpenHandStyle`.
 - **style_entropy_low**: palm to the knee 1.2+.2*tier, and old legs get older. Weighted damage at unlock: 0 -> 1.4; budget 2 from 5 stamina. Code: `entropy/OpenHandStyle`.
 - **style_entropy_counter**: a hand down the arm that swung (what it holds breaks on its next blow), then a palm at 1.8x. Weighted damage at unlock: 0 -> 2.66; budget 2.12 from 8 stamina. Code: `entropy/OpenHandStyle`.
+- **style_time_manipulation_lead**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
+- **style_time_manipulation_rear**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
+- **style_time_manipulation_flourish**: a snap of the fingers 1.25+.2*tier, and every second held ends at once. Weighted damage at unlock: 0 -> 1.45; budget 2 from 5 stamina. Code: `time/TimeCombat`.
+- **style_time_manipulation_low**: two fingers behind the knee 1.2+.2*tier, off its feet. Weighted damage at unlock: 0 -> 1.4; budget 2 from 5 stamina. Code: `time/TimeCombat`.
+- **style_time_manipulation_counter**: Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that. Weighted damage at unlock: 0 -> 2.35; budget 2.12 from 8 stamina. Code: `time/TimeCombat`.
 
 ## Core moves
 
@@ -585,12 +588,13 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `time_blink` | 1 | 4 + 0.3/block | 3s | 25 / 6s, Level 1 | Fold Space: 4 to start, 0.3 for every block folded; 3 s cooldown at Levels 1-2, 2 s, 1 s, 0.5 s, then 0.25 s from Level 15 |
-| 2 | `time_slow` | 1 | 10 + 5/s | 2s | 56 / 27s, Level 1 | Between Seconds: held at Slow, Slower or Slowest for 3, 4 or 5 a second (the drain here is the Slowest's; recovery stops); Shift + H from Level 6 is Freeze, the time_stop row (Trello #271) |
-| 2 | `time_stop` | 6 | 20 + 12/s | 10s | 60 / 31.5s, Level 6 | Freeze (Still World), Shift + H since Trello #271: held, 12/10/8 a second by tier (recovery stops); always takes one companion touching you |
-| 3 | `time_trade_places` | 6 | 14 | 6s |  | Trade Places (Z, Trello #271): swap places with a creature or player you see within 32 blocks; a foe arrives lost for 1.5 s |
-| 4 | `time_rewind` | 10 | 120 | 240s | 130 / 240s, Level 10 | Rewrite the Moment: most of a tank and a long recovery for the tap's 15 s; held, the dial winds 5 to 30 s and both scale by 0.6 + 0.4 x seconds/15 (73% at 5 s, 140% at 30 s; Trello #200) |
-| 5 | `time_second_self` | 15 | 70 | 120s |  | The Other You: a second body for a minute that fights, mines and takes your place (swaps and orders are free; Trello #200, replacing Walk the Past) |
+| 1 | `time_blink` | 1 | 4 + 0.3/block | 3s | 25 / 6s, Level 1 | Fold Space: 4 to start, 0.3 for every block folded; 3 s cooldown at Levels 1-2, 2 s, 1 s, 0.5 s, then 0.25 s from Level 15. Behind a foe, it takes its second |
+| 2 | `time_slow` | 1 | 10 + 5/s | 2s | 56 / 27s, Level 1 | Between Seconds: held at Slow, Slower or Slowest for 3, 4 or 5 a second (the drain here is the Slowest's; recovery stops); Shift + press from Level 6 is Freeze, the time_stop row (Trello #271) |
+| 2 | `time_stop` | 6 | 20 + 12/s | 10s | 60 / 31.5s, Level 6 | Freeze (Still World), Shift + Between Seconds: held, 12/10/8 a second by tier (recovery stops); always takes one companion touching you |
+| 3 | `time_trade_places` | 6 | 14 | 6s |  | Trade Places: swap places with a creature or player you see within 32 blocks; a foe arrives without its second and has to find you again |
+| 4 | `time_rewind` | 3 | 120 | 240s | 130 / 240s, Level 10 | Rewrite the Moment: most of a tank and a long recovery for the tap's 15 s; held, the dial winds 5 to 30 s and both scale by 0.6 + 0.4 x seconds/15 (73% at 5 s, 140% at 30 s; Trello #200) |
+| 4 | `time_rewind_self` | 3 | 26 | 20s |  | Rewrite the Moment, only a part of it: the fall, the road, you (5 s), or them (4 s) |
+| 5 | `time_second_self` | 10 | 70 | 120s |  | The Other You: a second body for half a minute (a minute from Level 15) that fights, mines and takes your place (swaps and orders are free; Trello #200, replacing Walk the Past) |
 
 ### Sonic Resonance
 
@@ -826,16 +830,13 @@ power's Offense Super deals less than its Signature or any of its skills.
 | regeneration | Can't Stop Me | super:offense | free | a full Super meter |
 | regeneration | Unkillable | super:defense | free | a full Super meter |
 | regeneration | Lifeblood | super:support | free | a full Super meter |
-| time_manipulation | Selective Stasis | skill | 21 (was 22) | 8s |
 | time_manipulation | Stasis Seal | skill | 24 | 10s |
 | time_manipulation | Stopped Clock | skill | 23 (was 22) | 18s |
 | time_manipulation | Spatial Anchor | skill | 16 (was 15) | 3.25s (was 3s) |
-| time_manipulation | Moment's Edge | skill | 27 (was 28) | 12s |
 | time_manipulation | Shortcut | skill | 24 | 10s |
 | time_manipulation | Singularity | skill | 51 (was 50) | 35s |
-| time_manipulation | Second Chance | skill | 26 (was 30) | 20s |
 | time_manipulation | Fast Forward | skill | 21 (was 20) | 12s |
-| time_manipulation | Take It Back | skill | 21 (was 20) | 14s |
+| time_manipulation | Hold That Thought | skill | 25 (was 26) | 20s |
 | time_manipulation | Ten Past Ten | super:offense | free | a full Super meter |
 | time_manipulation | Lifeline | super:defense | free | a full Super meter |
 | time_manipulation | Borrowed Hours | super:support | free | a full Super meter |
@@ -1088,7 +1089,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 346 tree actives, signatures and Ultimates, and 133 fighting-style moves across all 20 powers.
+Checked 343 tree actives, signatures and Ultimates, and 140 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1179,16 +1180,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `regeneration_in_harms_way` | 4 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: In Harm's Way: a lunge to a friend, then 4 s of taking every blow meant for them (she is hurt, not the foe) (`regeneration/InHarmsWay; regeneration/PassItOn`) |
 | `regeneration_pass_it_on` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Pass It On: heals up to four friends 3+tier each in a chain and brings 2 Regrowth home for each; costs 2 health (`regeneration/InHarmsWay; regeneration/PassItOn`) |
 | `regeneration_no_holding_back` | 4 | 25 | 1 | 0.5 | 0 / 0 blocks | 12 / 11.8 | changed | 8+tier to one foe in front within 4; thrown back (a boss is not); her arm breaks for 2 s. Her own punch (playerAttack), so Reckless and the Play Dead ambush add to it when they are earned; the throw is a short knockback. The broken arm is its price: two seconds with no swing and nothing held in that hand. (`regeneration/NoHoldingBack#strike`) |
-| `time_manipulation_shared_blink` | 3 | 27 | 3 | 0.8 | 0 / 12 blocks | 5 / 4.58 | changed | 6+tier -> 2+tier, one cut per target. EDGE_STEP=4; three targets are held for 16 ticks. Thousand Cuts adds a cut and linger after buying its upgrade. (`time/SpaceTimeSkills#edge`) |
 | `time_manipulation_singularity` | 4 | 51 | 3 | 1.5 | 5 / 0 blocks | 9.15 / 10.5 | changed | 9*(3+.5*tier) + (8+tier) collapse -> 9*(.6+.1*tier) + (3+.5*tier). Ticks 10..90: nine tears; tick 100 collapses. Pull is partial control (1.5 s equivalent), not a 5 s root; core falloff tops at 1. (`time/SingularityService#pull,collapse`) |
-| `time_manipulation_0_1` | 2 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Selective Stasis holds one body (`time/SpaceTimeSkills`) |
-| `time_manipulation_stasis_seal` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stasis Seal holds/throws stopped time (`time/SpaceTimeSkills`) |
-| `time_manipulation_1_1` | 2 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Spatial Anchor saves a return point (`time/SpaceTimeSkills`) |
-| `time_manipulation_2_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Second Chance rewinds health/position (`time/SpaceTimeSkills`) |
-| `time_manipulation_accelerate` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Fast Forward accelerates existing burns/poison; those were paid by their source, heals friends and ages mobs (`time/SpaceTimeSkills`) |
+| `time_manipulation_stasis_seal` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stasis Seal holds and throws stopped shots (`time/TimeNodes`) |
+| `time_manipulation_spatial_anchor` | 2 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Spatial Anchor saves a return point (`time/TimeNodes`) |
+| `time_manipulation_fast_forward` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Fast Forward brings burns and poison forward; those were paid by their source. It ends friends' and ages mobs (`time/TimeNodes`) |
+| `time_manipulation_hold_that_thought` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hold That Thought: a friend's next 6 s of blows wait, then land at half, never as the last (`time/TimeNodes`) |
 | `time_manipulation_stopped_clock` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stopped Clock: three seconds untouchable and unable to act; caught shots fly back, a striker is held 1 s (`time/StoppedClock`) |
-| `time_manipulation_shortcut` | 4 | 24 | 1 | 0.5 | 0 / 0 blocks | 12 / 11.2 | changed | three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet. Each strike is a free press after the first; a boss is struck but not moved. (`time/Shortcut#strike`) |
-| `time_manipulation_take_it_back` | 4 | 21 | 1 | 2 | 0 / 0 blocks | — | utility / conditional | 0: winds one foe back 4 s (place, healing, buffs); 2 s lost: no target, no blows. Healing undone is only what it won back; losing its place is soft control (half as long on a boss). (`time/TakeItBack#cast`) |
+| `time_manipulation_shortcut` | 3 | 24 | 1 | 0.5 | 0 / 0 blocks | 10.5 / 11.2 | changed | three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet. Each strike is a free press after the first; a boss is struck but not moved. The first touch takes its second. (`time/Shortcut#strike`) |
 | `radiation_0_1` | 2 | 19 | 2 | 0 | 0 / 0 blocks | 7.1 / 6.79 | changed | 8+tier -> 4+.5*tier; 7 s stage-I sickness adds 3.5. Venting 15 Core doubles the lance and adds another sickness stage; Core and existing sickness are conditional resources. (`radiation/RadiationSkills#lance`) |
 | `radiation_heat_vent` | 3 | 14 | 2 | 0 | 3 / 0 blocks | 3.9 / 3.93 | changed | 3+vented/5 -> 1.5+vented/30; 4 s burning. Core vented is additional payment; Chain Vent detonates a previously dosed foe. (`radiation/RadiationSkills#heatVent`) |
 | `radiation_reactor_core` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Reactor Core toggles heat gain (`radiation/RadiationSkills`) |
@@ -1377,7 +1375,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `superspeed_lightning_flurry` | 1 | 88 | 1 | 6.5 | 0 / 0 blocks | 32.3 / 34.2 | changed | 3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; SpeedUltimates.AroundTheWorld`) |
 | `telekinesis_implosion` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29 / 35.8 | changed | four swings into rock of 2.5, 12 from the spike; 6 within 5 as the ball bursts. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; KineticUltimates.WreckingHand`) |
 | `telepathy_psychic_storm` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 27.4 / 35.8 | changed | three fears of 2, 16 from the spike, then a stun; 4 to minds near, which turn on one another. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; TelepathyUltimates.Mindbreak`) |
-| `time_manipulation_hour_hand` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 29 / 36.5 | changed | eight cuts in stopped time, all landing at once for 22; 6 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; TimeUltimates.TenPastTen`) |
+| `time_manipulation_hour_hand` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 29 / 36.5 | changed | eight cuts in stopped time, all landing at once for 22; 6 within 4. With Hiro's sword, on everyone in the circle. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; TimeUltimates.TenPastTen`) |
 | `vibe_crosswave` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 31 / 35.8 | changed | five blasts of 2.5 between breaches, 12 from the fall; 5 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; VibeUltimates.DimensionDrop`) |
 | `absorb_hollow` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.6 / 35.8 | changed | five pulls of 2, 14 from the last tear; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AbsorptionUltimates.HollowOut`) |
 | `aurora_iron_tide` | 1 | 88 | 3 | 2 | 0 / 0 blocks | 23.9 / 21.4 | changed | 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Only foes in iron ride it all the way; anyone else is bowled aside before the crash. (`aurora/AuroraUltimates.IronTide`) |
@@ -1442,8 +1440,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `telekinesis_gathering_hand` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cradle: friends gathered under two hands that stop shots, swat foes back for 2 and halve harm (`combat/Ultimates (Defense and Support)`) |
 | `telepathy_blind_spot` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Not Here: hunters within 24 lose you and follow three copies (`combat/Ultimates (Defense and Support)`) |
 | `telepathy_hive_mind` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: One Mind: up to eight friends share wounds, voices, sight of foes, haste, strength and mending (`combat/Ultimates (Defense and Support)`) |
-| `time_manipulation_time_loop` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lifeline: a killing blow sends you back to the marked moment and freezes your attackers (`combat/Ultimates (Defense and Support)`) |
-| `time_manipulation_borrowed_time` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Borrowed Hours: friends quickened, 20 stamina back and cooldowns halved; foes slowed (`combat/Ultimates (Defense and Support)`) |
+| `time_manipulation_time_loop` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lifeline: a killing blow sends you back to the marked moment, stops your attackers and fills your dial (`combat/Ultimates (Defense and Support)`) |
+| `time_manipulation_borrowed_time` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Borrowed Hours: friends quickened, 20 stamina back, cooldowns halved, a second each; foes slowed (`combat/Ultimates (Defense and Support)`) |
 | `vibe_mirror` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Between Worlds: blows pass through you, shots go back out beside the shooter (`combat/Ultimates (Defense and Support)`) |
 | `vibe_sanctuary` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Safe Harbor: friends brought through breaches to your side and hidden from hunters while they mend (`combat/Ultimates (Defense and Support)`) |
 | `style_pyrokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains (`pyro/PyroCombat`) |
@@ -1582,6 +1580,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_entropy_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`entropy/OpenHandStyle`) |
 | `style_entropy_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`entropy/OpenHandStyle`) |
 | `style_entropy_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.66 / 2.12 | changed | a hand down the arm that swung (what it holds breaks on its next blow), then a palm at 1.8x. Earned by a blow slipped; its price is the dodge's. (`entropy/OpenHandStyle`) |
+| `style_time_manipulation_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
+| `style_time_manipulation_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
+| `style_time_manipulation_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.45 / 2 | changed | a snap of the fingers 1.25+.2*tier, and every second held ends at once (`time/TimeCombat`) |
+| `style_time_manipulation_low` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.4 / 2 | changed | two fingers behind the knee 1.2+.2*tier, off its feet (`time/TimeCombat`) |
+| `style_time_manipulation_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`time/TimeCombat`) |
+| `style_time_manipulation_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`time/TimeCombat`) |
+| `style_time_manipulation_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.35 / 2.12 | changed | Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that. Earned by a blow slipped; its price is the dodge's. (`time/TimeCombat`) |
 
 ## End portal offerings
 

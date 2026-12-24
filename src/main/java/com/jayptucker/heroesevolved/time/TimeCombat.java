@@ -34,7 +34,7 @@ public final class TimeCombat extends ComboStyle {
     public static final TimeCombat STYLE = new TimeCombat();
     private static final double REACH = 4, ENDS = 12, STEP = 4;
     /** The most a slipped blow can add to the strike that turns it round. */
-    private static final float TURNED = 10;
+    private static final float TURNED = 8;
     private static final Map<UUID, Float> SLIPPED = new HashMap<>();
 
     private TimeCombat() { super(ModAbilities.TIME_MANIPULATION_ID, "time.heroesevolved.too_tired"); }
@@ -43,7 +43,7 @@ public final class TimeCombat extends ComboStyle {
 
     @Override
     protected void throwMove(ServerPlayer p, Fighter f, Move move, int level, boolean loaded) {
-        double damage = move == Move.FINISHER ? 1.25 + .2 * level : move == Move.LOW ? .9 + .15 * level : .75 + .1 * level;
+        double damage = move == Move.FINISHER ? 1.25 + .2 * level : move == Move.LOW ? 1.2 + .2 * level : .75 + .1 * level;
         LivingEntity marked = loaded ? f.marked() : null;
         LivingEntity foe = marked != null && marked.distanceToSqr(p) < 36 ? marked : StyleHits.aimed(p, REACH, 1);
         if (loaded) damage += SLIPPED.getOrDefault(p.getUUID(), 0F);
@@ -133,7 +133,7 @@ public final class TimeCombat extends ComboStyle {
         LivingEntity foe = f.marked();
         Press.dodge(p, foe);
         var swing = source.getEntity() instanceof LivingEntity by ? by.getAttribute(Attributes.ATTACK_DAMAGE) : null;
-        SLIPPED.put(p.getUUID(), source.getDirectEntity() instanceof Projectile ? 6F : (float) Math.clamp(swing == null ? 3 : swing.getValue(), 2, TURNED));
+        SLIPPED.put(p.getUUID(), source.getDirectEntity() instanceof Projectile ? 6F : (float) Math.clamp(swing == null ? 3 : swing.getValue(), 1.5, TURNED));
         Vec3 at = p.position().add(0, 1.4, 0), from = foe == null ? at.add(StyleHits.level(p)) : foe.getEyePosition();
         TimeMoves.show(p, Piece.SECOND_SPENT, at, from, 1.3, p);
         TimeMoves.pose(p, ArmPose.TIME_COUNTER, 12);

@@ -27,7 +27,13 @@ public final class TimeFixtures {
     /** The same with Hiro's sword drawn. */
     static NewHero swordsman(GameTestHelper h, int level, String... nodes) {
         NewHero hero = hero(h, level, nodes);
-        hero.p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HIRO_SWORD.get()));
+        ItemStack sword = new ItemStack(ModItems.HIRO_SWORD.get());
+        hero.p.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        // Nobody ticks a test's player, so what it holds is put on it here.
+        sword.forEachModifier(net.minecraft.world.entity.EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+            var on = hero.p.getAttribute(attribute);
+            if (on != null) on.addOrUpdateTransientModifier(modifier);
+        });
         hero.rest();
         return hero;
     }

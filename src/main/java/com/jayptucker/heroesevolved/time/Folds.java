@@ -61,7 +61,9 @@ public final class Folds {
     static final double LATE_RADIUS = 3.5;
 
     /** What a press is going to do, worked out once as it is asked for, so what it costs is what it does. */
-    private record Plan(ServerPlayer p, long at, Press how, Vec3 to, LivingEntity behind, List<LivingEntity> run, boolean hop, boolean free) {}
+    private record Plan(ServerPlayer p, long at, Press how, Vec3 to, LivingEntity behind, List<LivingEntity> run, boolean hop, boolean free, boolean[] used) {
+        Plan(ServerPlayer p, long at, Press how, Vec3 to, LivingEntity behind, List<LivingEntity> run, boolean hop, boolean free) { this(p, at, how, to, behind, run, hop, free, new boolean[1]); }
+    }
     private static final Map<UUID, Plan> PLANS = new HashMap<>();
 
     private Folds() {}
@@ -168,8 +170,8 @@ public final class Folds {
 
     public static boolean press(AbilityUseContext c) {
         Plan plan = current(c.player());
-        // Kept for the rest of the tick: what it costs is asked for before this, and its recovery after.
-        if (plan == null) plan = plan(c);
+        // Kept for the rest of the tick: what it costs is asked for before this, and its recovery after. One already used is over.
+        if (plan == null || plan.used[0]) plan = plan(c);
         return plan != null && go(plan, c.abilityLevel(), c.modifierHeld() && com.jayptucker.heroesevolved.ability.types.TimeManipulationAbility.openedTier(c) >= 2);
     }
 
@@ -182,6 +184,7 @@ public final class Folds {
     private static boolean go(Plan plan, int tier, boolean together) {
         ServerPlayer p = plan.p;
         boolean free = plan.free;
+        plan.used[0] = true;
         TimeMoves.used(p, plan.how);
         if (!plan.run.isEmpty()) {
             Casts.start(new Run(p, plan.run, tier));

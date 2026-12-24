@@ -42,6 +42,14 @@ public final class TimeSpeedGameTests {
         return AbilityUseService.activateAssignedAction(p, slot, shift);
     }
 
+    /** Pressed and let go at once: the move that waits to see whether a key is being held happens now. */
+    private static AbilityUseResult tap(ServerPlayer p, AbilitySlot slot) {
+        AbilityUseResult result = press(p, slot, false);
+        AbilityUseService.releaseAssignedAction(p, slot);
+        com.jayptucker.heroesevolved.newpower.Casts.tick(p.getServer());
+        return result;
+    }
+
     private static int interval(ServerPlayer owner) {
         for (TimeFlow.Field field : TimeFlow.fields(owner.getServer()))
             if (field.owner().equals(owner.getUUID())) return field.interval();
@@ -185,7 +193,7 @@ public final class TimeSpeedGameTests {
             husk.setTarget(p);
             p.setYRot(0); p.setXRot(0); p.setYHeadRot(0);
             Vec3 mine = p.position(), theirs = husk.position();
-            h.assertTrue(press(p, AbilitySlot.TERTIARY, false) == AbilityUseResult.SUCCESS, "Z trades places with the husk you look at");
+            h.assertTrue(tap(p, AbilitySlot.TERTIARY) == AbilityUseResult.SUCCESS, "Z trades places with the husk you look at");
             h.assertTrue(p.position().distanceTo(theirs) < 1e-6 && husk.position().distanceTo(mine) < 1e-6,
                     "You stand where it stood and it where you stood: " + p.position() + " / " + husk.position());
             h.assertTrue(husk.getTarget() == null && husk.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "A foe arrives lost and staggering");
@@ -195,7 +203,7 @@ public final class TimeSpeedGameTests {
             warden.setNoAi(true);
             q.setYRot(0); q.setXRot(0); q.setYHeadRot(0);
             Vec3 stood = q.position();
-            h.assertTrue(press(q, AbilitySlot.TERTIARY, false) != AbilityUseResult.SUCCESS && q.position().distanceTo(stood) < 1e-6,
+            h.assertTrue(tap(q, AbilitySlot.TERTIARY) != AbilityUseResult.SUCCESS && q.position().distanceTo(stood) < 1e-6,
                     "A boss is too heavy in time to move");
 
             // Someone who is no foe (a villager here: game-test players are not in the level for a look to find) is
@@ -205,7 +213,7 @@ public final class TimeSpeedGameTests {
             villager.setNoAi(true);
             r.setYRot(0); r.setXRot(0); r.setYHeadRot(0);
             Vec3 villagerAt = villager.position(), rAt = r.position();
-            h.assertTrue(press(r, AbilitySlot.TERTIARY, false) == AbilityUseResult.SUCCESS
+            h.assertTrue(tap(r, AbilitySlot.TERTIARY) == AbilityUseResult.SUCCESS
                     && villager.position().distanceTo(rAt) < 1e-6 && r.position().distanceTo(villagerAt) < 1e-6,
                     "A villager is traded out of danger");
             h.assertTrue(!villager.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "and arrives steady");
@@ -216,7 +224,7 @@ public final class TimeSpeedGameTests {
             zombie.setNoAi(true);
             s.setYRot(0); s.setXRot(0); s.setYHeadRot(0);
             Vec3 burning = s.position();
-            h.assertTrue(press(s, AbilitySlot.TERTIARY, false) == AbilityUseResult.SUCCESS && zombie.position().distanceTo(burning) < 1e-6,
+            h.assertTrue(tap(s, AbilitySlot.TERTIARY) == AbilityUseResult.SUCCESS && zombie.position().distanceTo(burning) < 1e-6,
                     "A foe can be put in the fire you stood in");
             h.succeed();
         }

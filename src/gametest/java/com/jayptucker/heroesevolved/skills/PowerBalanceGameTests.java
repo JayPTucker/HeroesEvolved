@@ -62,8 +62,9 @@ public final class PowerBalanceGameTests {
             if (name.startsWith("style_")) continue;
             // An empath switching sets on the memory wheel: a cost that is not an action (MimicryService.choose).
             if (name.equals(com.jayptucker.heroesevolved.mimicry.MimicryService.SWITCH)) continue;
-            // Redshift running flat out: a drain with no key of its own (redshift/Run, HELD in tools/balance.py).
-            if (name.equals("redshift_run")) continue;
+            // Redshift running flat out (redshift/Run), and one foe kept still (time/Holds): drains with no key of their own (HELD in
+            // tools/balance.py).
+            if (name.equals("redshift_run") || name.equals("time_grip")) continue;
             // A combo's entry must belong to a combo that is built.
             if (name.startsWith("combo_") && !name.equals(com.jayptucker.heroesevolved.combo.TrueBlue.ACTION)) {
                 h.assertTrue(com.jayptucker.heroesevolved.combat.PowerCombos.all().stream()

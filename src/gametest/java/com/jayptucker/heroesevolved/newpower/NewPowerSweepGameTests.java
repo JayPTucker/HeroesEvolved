@@ -47,10 +47,13 @@ public final class NewPowerSweepGameTests {
             NewPowers.SHADE, List.of("shade_underhand", "shade_go_under", "shade_stay_put", "shade_lights_out", "shade_hand_shadows"),
             NewPowers.OVERGROWTH, List.of("overgrowth_burr", "overgrowth_tendril", "overgrowth_spring", "overgrowth_hedge", "overgrowth_tree"),
             NewPowers.ENTROPY, List.of("entropy_handprint", "entropy_bare_hand", "entropy_give_way", "entropy_hand_it_on", "entropy_old_ground"));
-    /** The old world's that were made again on the same kit ({@link Remade}): the same sweeps, a smaller tree. */
+    /**
+     * The old world's that were made again on the same kit ({@link Remade}): the same sweeps, a smaller tree. Rewrite the Moment is left
+     * out: pressed here it would take every other test back with it ({@code time/SecondsGameTests} has its six).
+     */
     private static final Map<ResourceLocation, List<String>> REMADE = Map.of(
             ModAbilities.ELECTROKINESIS_ID, List.of("electro_chain_lightning", "electro_ball_lightning", "electro_storm_surge", "electro_ride_the_lightning", "electro_thunderstrike"),
-            ModAbilities.TIME_MANIPULATION_ID, List.of("time_blink", "time_slow", "time_trade_places", "time_rewind", "time_second_self"));
+            ModAbilities.TIME_MANIPULATION_ID, List.of("time_blink", "time_slow", "time_trade_places", "time_second_self"));
     /** How many skills each tree has. */
     private static final Map<ResourceLocation, Integer> SKILLS = Map.of(NewPowers.AURORA, 37, NewPowers.SUNBORN, 37, NewPowers.WORLDWALKING, 33, NewPowers.REDSHIFT, 34,
             NewPowers.HEAVYWEIGHT, 34,
@@ -119,6 +122,8 @@ public final class NewPowerSweepGameTests {
             if (move.equals("worldwalking_exile")) foe.setPos(hero.p.position().add(0, 0, 2.4));
             if (move.equals("worldwalking_exile") && how == Press.AIR) hero.look(Casts.centre(foe));
             if (REMADE.containsKey(power)) hero.look(Casts.centre(foe));
+            // Friends are folded to a place, not to a foe.
+            if (move.equals("time_blink") && how == Press.SNEAK) hero.look(foe.position());
             if (power.equals(NewPowers.HEAVYWEIGHT)) com.jayptucker.heroesevolved.heavyweight.HeavyFixture.ready(hero, move, how, foe);
             // Shade looks at a body, a light, or the shade it leaves its hands in.
             if (power.equals(NewPowers.SHADE)) hero.look(Casts.centre(foe));
@@ -192,6 +197,8 @@ public final class NewPowerSweepGameTests {
                 case "overgrowth_knot" -> { plant(hero, foe); hero.ready(); }
                 case "entropy_carrier", "entropy_taken_apart" -> { foe.setPos(hero.p.position().add(0, 0, 2)); hero.look(Casts.centre(foe)); }
                 case "entropy_thin_walls", "entropy_undercut" -> com.jayptucker.heroesevolved.entropy.EntropyFixtures.post(hero, node.equals("entropy_undercut"));
+                // A plain press comes back to a clock already planted.
+                case "time_manipulation_spatial_anchor" -> { hero.p.setOnGround(true); h.assertTrue(com.jayptucker.heroesevolved.time.SpaceTimeService.remember(hero.p), "Fixture: a clock is planted"); }
                 case "electrokinesis_kill_switch", "electrokinesis_jump_start" -> {
                     var cell = new net.minecraft.core.BlockPos(5, 3, 5);
                     h.setBlock(cell, net.minecraft.world.level.block.Blocks.BARREL);

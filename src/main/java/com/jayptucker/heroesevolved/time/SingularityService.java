@@ -198,6 +198,9 @@ public final class SingularityService {
         ServerPlayer owner = hole.owner;
         AbilityEffects.send(level, Kind.TIME_SINGULARITY_COLLAPSE, center, center.add(DISK_NORMAL), COLLAPSE_RADIUS);
         float damage = 3 + .5F * hole.powerLevel;
+        // Whoever is still in the middle of the second it took from them has it cut short: they go with the rest.
+        for (LivingEntity held : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(COLLAPSE_RADIUS), t -> owner.getUUID().equals(SpaceTimeService.holder(t))))
+            SpaceTimeSkills.letGo(level.getServer(), held);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(COLLAPSE_RADIUS),
                 target -> ExpansionSkills.hostile(owner, target) && !pinned(target)
                         && target.getBoundingBox().getCenter().distanceToSqr(center) <= COLLAPSE_RADIUS * COLLAPSE_RADIUS)) {

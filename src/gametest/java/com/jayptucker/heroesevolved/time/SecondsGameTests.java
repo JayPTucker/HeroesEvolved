@@ -230,7 +230,7 @@ public final class SecondsGameTests {
     @GameTest(template = "rewind_empty", batch = "time.slow.air", timeoutTicks = 100)
     public static void inTheAirItCatchesThemToo(GameTestHelper h) {
         NewHero hero = hero(h, 5);
-        hero.check(() -> { hero.lift(5); tap(hero, SLOW); });
+        hero.check(() -> { hero.lift(3); tap(hero, SLOW); });
         hero.after(4, () -> {
             hero.ok(TimeMoves.flagged(hero.p, TimeMoves.HANG) && hero.p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.GRAVITY) == 0, "They hang there, and weigh nothing");
             hero.p.setShiftKeyDown(true);
@@ -331,11 +331,13 @@ public final class SecondsGameTests {
 
     @GameTest(template = "rewind_empty", batch = "time.rewrite.self", timeoutTicks = 140)
     public static void sneakingOnlyTheyAreTakenBack(GameTestHelper h) {
-        NewHero hero = hero(h, 3);
+        // A real player: a stand-in can't be sent anywhere.
+        NewHero hero = hero(h, 3, true);
         Vec3 then = hero.p.position();
         Pillager foe = hero.foe(0, 4, true);
-        hero.check(() -> SpaceTimeService.record(hero.p, h.getLevel().getServer().overworld().getGameTime()));
-        hero.finish(102, () -> {
+        // The server keeps where the players on its list were; this one isn't on it.
+        for (int i = 1; i <= 111; i += 5) hero.after(i, () -> SpaceTimeService.record(hero.p, h.getLevel().getServer().overworld().getGameTime()));
+        hero.finish(112, () -> {
             hero.p.setPos(then.add(2, 0, 3)); hero.p.setHealth(5); hit(hero, foe, 8);
             hero.p.setShiftKeyDown(true);
             tap(hero, REWIND);

@@ -252,8 +252,6 @@ act("time_blink", "time_manipulation", 1, "quick", "Fold Space: 4 to start, 0.3 
 act("time_slow", "time_manipulation", 1, "skill", "Between Seconds: held at Slow, Slower or Slowest for 3, 4 or 5 a second "
     "(the drain here is the Slowest's; recovery stops); Shift + press from Level 6 is Freeze, the time_stop row (Trello #271)",
     fixed=10, cd=2, drain=5)
-act("time_grip", "time_manipulation", 1, "skill", "Between Seconds, held on one foe: only that one stops, 6 a second, 5 s at most",
-    fixed=0, cd=0, drain=6)
 act("time_stop", "time_manipulation", 3, "heavy", "Freeze (Still World), Shift + Between Seconds: held, 12/10/8 a second by "
     "tier (recovery stops); always takes one companion touching you", fixed=20, cd=10, drain=12)
 act("time_trade_places", "time_manipulation", 3, "quick", "Trade Places: swap places with a creature or player you see within "
@@ -397,7 +395,8 @@ KIT = {
 }
 
 # Drains that belong to no key: (power, stamina a second, what it pays for).
-HELD = {"redshift_run": ("redshift", 3.0, "running flat out; anything slower is free")}
+HELD = {"redshift_run": ("redshift", 3.0, "running flat out; anything slower is free"),
+        "time_grip": ("time_manipulation", 6.0, "Between Seconds, held on one foe: only that one stops, 5 s at most")}
 
 # Damage that moved to match its stamina (the code carries each change; this list documents them).
 DAMAGE_CHANGES = [
@@ -1051,8 +1050,8 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
     ("entropy", .83, 1.4, 1, 1.4, 1, 1 + .83 * 2, ("open hand .7+.1*tier (heel) or .75+.12*tier (back of it)", "both palms 1.2+.2*tier, and a free print",
         "palm to the knee 1.2+.2*tier, and old legs get older", "a hand down the arm that swung (what it holds breaks on its next blow), then a palm at 1.8x")),
     # Space-Time's, remade with the rest of it. Each touch also takes a second (one a foe every 4 s), which is its own reward.
-    ("time_manipulation", .85, 1.45, 1, 1.05, 1, .85 + 3, ("two fingers or a palm .75+.1*tier; takes its second", "a snap of the fingers 1.25+.2*tier, and every second held ends at once",
-        "a heel behind the knee .9+.15*tier, off its feet", "Not There: the blow it threw, turned round (2 to 10), on the next strike")),
+    ("time_manipulation", .85, 1.45, 1, 1.4, 1, .85 + 1.5, ("two fingers or a palm .75+.1*tier; takes its second", "a snap of the fingers 1.25+.2*tier, and every second held ends at once",
+        "two fingers behind the knee 1.2+.2*tier, off its feet", "Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that")),
 ]:
     source = STYLE_FILES[power]
     for hand in ("lead", "rear"):
@@ -1363,6 +1362,7 @@ USES = {
     "empathic_mimicry_2_0": ["empathic_mimicry_2_1"],
     # The openers redesigned in 1.3 so every branch opens by Level 3: each now works from an early move as well.
     "time_manipulation_still_point": ["time_slow|time_stop"],
+    "time_manipulation_return_to_sender": ["~time_manipulation_stopped_clock"],
     "quake_0_0": ["~quake_fault_line", "~quake_resonate"],
     "cryokinesis_1_0": ["~cryo_ice_wall"],
     "regeneration_1_0": ["regeneration_rapid_mending|regeneration_indestructible"],

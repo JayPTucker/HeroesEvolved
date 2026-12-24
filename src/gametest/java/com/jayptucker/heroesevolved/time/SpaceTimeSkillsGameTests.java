@@ -141,7 +141,9 @@ public final class SpaceTimeSkillsGameTests {
             h.assertTrue(near(before - target.getHealth(), 6), "The next hit lands 50% harder: " + (before - target.getHealth()));
             before = target.getHealth();
             hit(p, target, 4);
-            h.assertTrue(near(before - target.getHealth(), 4), "Only the first hit");
+            h.assertTrue(near(before, target.getHealth()), "The first took its second, so the next waits for the end of it");
+            SpaceTimeSkills.letGo(h.getLevel().getServer(), target);
+            h.assertTrue(near(before - target.getHealth(), 4), "and only the first was harder: " + (before - target.getHealth()));
             h.succeed();
         } finally { done(p, target); }
     }
@@ -172,8 +174,9 @@ public final class SpaceTimeSkillsGameTests {
             hit(p, enemy, 4); hit(p, enemy, 4);
             float before = enemy.getHealth();
             SpaceTimeSkills.forwardEnemy(p, enemy);
-            // Poison II hurts every 12 ticks: 100 / 12 for the five seconds, plus half the 8 dealt (Era's End).
-            float expected = 100 / 12F + 4;
+            // Poison II hurts every 12 ticks: 100 / 12 for the five seconds, the 4 that waited in the second the first blow took,
+            // and half the 8 dealt (Era's End).
+            float expected = 100 / 12F + 4 + 4;
             h.assertTrue(Math.abs(before - enemy.getHealth() - expected) < .1F, "Five seconds of poison and the replayed blows land at once: " + (before - enemy.getHealth()));
             h.assertTrue(enemy.getEffect(MobEffects.POISON).getDuration() <= 100, "Its poison has run five seconds closer to ending");
             h.assertTrue(enemy.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && enemy.hasEffect(MobEffects.WEAKNESS), "It is left weary");

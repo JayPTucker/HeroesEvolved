@@ -25,7 +25,7 @@ import static com.jayptucker.heroesevolved.time.TimeFixtures.*;
 @PrefixGameTestTemplate(false)
 public final class HangingCutsGameTests {
     /** A cut with nobody's dial asked twice: swings are kept apart by {@link Katana#SOONEST} ticks. */
-    private static void swing(NewHero hero, ArmPose cut) { Katana.show(hero.p, cut); }
+    private static void swing(NewHero hero, ArmPose cut) { hero.p.tickCount += Katana.SOONEST; Katana.show(hero.p, cut); }
 
     @GameTest(template = "rewind_empty", batch = "time.cuts.hang", timeoutTicks = 120)
     public static void aCutHangsWhereItWasMadeAndLandsWhenTheSwordIsPutAway(GameTestHelper h) {
@@ -93,7 +93,8 @@ public final class HangingCutsGameTests {
         hero.after(11, () -> hero.ok(HangingCuts.hanging(hero.p).size() == 3 && HangingCuts.hanging(hero.p).getLast().kind() == HangingCuts.Kind.STAND, "and one through the spot they traded away: "
                 + HangingCuts.hanging(hero.p).size()));
         hero.after(12, () -> HangingCuts.putAway(hero.p));
-        hero.finish(12 + HangingCuts.LANDS + 3, () -> hero.ok(hurt(foe) > 4, "Whoever they put there feels it: " + hurt(foe)));
+        // It lost a second as it arrived: what lands in it waits for the end of it.
+        hero.finish(40, () -> hero.ok(hurt(foe) > 4, "Whoever they put there feels it: " + hurt(foe)));
     }
 
     /** Never Happened: what landed in the time taken back is hanging there again, once. */
