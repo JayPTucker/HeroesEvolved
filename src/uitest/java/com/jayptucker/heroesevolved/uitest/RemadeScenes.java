@@ -150,17 +150,25 @@ final class RemadeScenes {
         s.add(vibe("c10-off-the-wall", field, blast, Press.TAP, 1).with(20, "vibe_off_the_wall").set(p -> { for (int x = -4; x <= 4; x++) for (int y = 0; y < 4; y++) block(p, x, y, 11, Blocks.STONE_BRICKS.defaultBlockState()); foe(p, 2.5, 8, false); look(p, -1, 1.4, 11); }).shoot(2, 5, 8, 11, 15));
         // Breach.
         s.add(new Scene("d01-mark", SIDE).with(20).tap(breach.key).shoot(2, 6, 12, 20));
-        s.add(new Scene("d02-open", WIDE).with(20).set(p -> look(p, 5, 1, 10)).tap(breach.key).at(12, p -> look(p, 0, 1.6, 5)).at(14, p -> press(p, "d02", breach.key)).at(26, p -> release(p, breach.key)).shoot(16, 19, 22, 25, 29, 36, 50));
-        s.add(new Scene("d03-open-night", WIDE).time(NIGHT).with(20).set(p -> look(p, 5, 1, 10)).tap(breach.key).at(12, p -> look(p, 0, 1.6, 5)).at(14, p -> press(p, "d03", breach.key)).at(26, p -> release(p, breach.key)).shoot(22, 36));
+        s.add(new Scene("d02-open", Lens.still(-10, 3.4, 1, 0, 1.6, 5)).with(20).set(p -> look(p, 5, 1, 10)).tap(breach.key).at(12, p -> look(p, 0, 1.6, 5)).at(14, p -> press(p, "d02", breach.key)).at(26, p -> release(p, breach.key)).shoot(16, 19, 22, 25, 29, 36, 50));
+        s.add(new Scene("d03-open-night", Lens.still(-10, 3.4, 1, 0, 1.6, 5)).time(NIGHT).with(20).set(p -> look(p, 5, 1, 10)).tap(breach.key).at(12, p -> look(p, 0, 1.6, 5)).at(14, p -> press(p, "d03", breach.key)).at(26, p -> release(p, breach.key)).shoot(22, 36));
         s.add(new Scene("d04-open-wide", FAR).with(20, "vibe_wide_load").set(p -> look(p, 9, 1, 12)).tap(breach.key).at(12, p -> look(p, 0, 2, 8)).at(14, p -> press(p, "d04", breach.key)).at(30, p -> release(p, breach.key)).shoot(20, 26, 34, 50));
         s.add(new Scene("d05-walk-through", Lens.still(-8, 3.4, 2, 0, 1, 5)).with(20).set(p -> look(p, 5, 1, 10)).tap(breach.key).at(12, p -> look(p, 0, 1.6, 5)).at(14, p -> press(p, "d05", breach.key)).at(26, p -> release(p, breach.key)).walk(30, 70).shoot(32, 38, 42, 45, 48, 52, 58));
         s.add(new Scene("d06-walk-first", FIRST).with(20).set(p -> look(p, 5, 1, 10)).tap(breach.key).at(12, p -> look(p, 0, 1.6, 5)).at(14, p -> press(p, "d06", breach.key)).at(26, p -> release(p, breach.key)).walk(30, 70).shoot(30, 36, 40, 42, 44, 46, 48, 50, 54));
         s.add(vibe("d07-run-door", Lens.still(-10, 3, 8, 0, 1, 8), breach, Press.SPRINT, 1).run(-8, 24).shoot(0, 2, 4, 6, 8, 11, 16));
-        s.add(vibe("d08-leap-door", FAR, breach, Press.AIR, 1).set(p -> look(p, 0, 3, 12)).at(-6, p -> Casts.launch(p, new Vec3(0, 1, 0))).shoot(1, 3, 5, 7, 10, 16));
+        s.add(vibe("d08-leap-door", Lens.still(-16, 6, 10, 0, 4, 9), breach, Press.AIR, 1).set(p -> { for (int x = -2; x <= 2; x++) for (int z = 0; z < 4; z++) block(p, x, 4, 13 + z, Blocks.STONE_BRICKS.defaultBlockState()); look(p, 0, 5, 14); }).at(-6, p -> Casts.launch(p, new Vec3(0, 1, 0))).shoot(1, 3, 5, 7, 10, 16));
         s.add(vibe("d09-own-fist", SIDE, breach, Press.DODGE, 1).set(p -> foe(p, 0, 2.6, false)).shoot(2, 5, 10));
         s.add(new Scene("d10-stride", Lens.along(-6, 2.6, 3, 0, 1, 4)).with(20).run(-8, 44).at(20, VibePreviewLink::stride).shoot(6, 10, 14, 18, 21, 23, 26, 32));
         s.add(new Scene("d11-stride-first", FIRST).with(20).hud().run(-8, 44).at(20, VibePreviewLink::stride).shoot(8, 12, 16, 20, 22, 25));
         s.add(new Scene("d12-floor-door", WIDE).with(20).set(p -> look(p, 5, 1, 10)).tap(breach.key).at(12, p -> look(p, 0, -1, 1.2)).at(14, p -> press(p, "d12", breach.key)).at(28, p -> release(p, breach.key)).shoot(20, 26, 30, 34, 40, 48));
+        // One fast punch (Level 14), and the door that opens under a fall.
+        s.add(new Scene("d13-jab", Lens.still(-5, 2.2, 1.4, 0, 1.2, 1.6)).with(20).at(0, p -> press(p, "d13", breach.key)).at(10, p -> release(p, breach.key)).shoot(1, 2, 3, 4, 5, 6, 8, 12, 20));
+        s.add(new Scene("d14-jab-first", FIRST).with(20).hud().at(0, p -> press(p, "d14", breach.key)).at(10, p -> release(p, breach.key)).shoot(1, 2, 3, 4, 5, 6, 8, 12));
+        Lens drop = Lens.still(-13, 9, 6, 0, 7.5, 0), slope = Lens.still(-4.6, 2, 4.4, 0, 1.2, .8);
+        for (boolean night : new boolean[] {false, true}) s.add(falls(new Scene(night ? "d16-fall-night" : "d15-fall", drop).time(night ? NIGHT : NOON)).shoot(14, 15, 16, 17, 18, 19, 21, 24, 30));
+        s.add(falls(new Scene("d17-fall-first", FIRST).at(0, p -> look(p, 0, -30, 14))).shoot(13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 26, 32));
+        s.add(falls(new Scene("d18-fall-out", slope)).shoot(15, 16, 17, 18, 19, 20, 22, 25, 30));
+        s.add(falls(new Scene("d19-fall-ledge", Lens.still(-16, 12, 2, 0, 9, 5)).at(0, p -> look(p, 0, -11.3, 9.5))).set(p -> { for (int x = -2; x <= 2; x++) for (int z = 0; z < 4; z++) block(p, x, 5, 8 + z, Blocks.STONE_BRICKS.defaultBlockState()); }).shoot(14, 15, 16, 17, 18, 20, 24, 30));
         // Read the Vibe.
         s.add(vibe("e01-listen", CLOSE, read, Press.TAP, 30).set(heard(0, 7, 4, 9)).shoot(3, 8, 16, 26));
         s.add(vibe("e02-listen-first", FIRST, read, Press.TAP, 40).hud().set(p -> { foe(p, 0, 9, false); foe(p, 5, 12, false); foe(p, -6, 10, false); for (int x = -5; x <= 5; x++) for (int y = 0; y < 3; y++) block(p, x, y, 6, Blocks.STONE_BRICKS.defaultBlockState()); }).shoot(8, 18, 34));
@@ -228,4 +236,9 @@ final class RemadeScenes {
         Vec3 stand = anchor.add(feet), way = anchor.add(at).subtract(stand.add(0, p.getEyeHeight(), 0));
         p.teleportTo(p.serverLevel(), stand.x, stand.y, stand.z, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
     }
+
+    /** Dropped from high up, and Breach pressed on the way down. */
+    private static Scene falls(Scene s) { return s.with(20).at(0, p -> drop(p, 24)).at(14, p -> press(p, s.name, "vibe_breach")).at(16, p -> release(p, "vibe_breach")); }
+    /** Put up in the air over where they stand, to fall. */
+    private static void drop(ServerPlayer p, double high) { p.teleportTo(p.serverLevel(), p.getX(), p.getY() + high, p.getZ(), p.getYRot(), p.getXRot()); }
 }

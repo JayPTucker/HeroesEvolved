@@ -183,18 +183,19 @@ public final class VibeMoves {
         Pace was = PACES.get(p.getUUID());
         Vec3 step = was == null || was.p != p || was.at.distanceToSqr(p.position()) > 16 ? Vec3.ZERO : p.position().subtract(was.at);
         PACES.put(p.getUUID(), new Pace(p, p.position(), step));
+        Falls.walk(p);
     }
 
     static void forget(ServerPlayer p) {
         Casts.forget(p, ModAbilities.VIBE_ID);
         FLAGS.remove(p.getUUID()); PACES.remove(p.getUUID());
-        Late.forget(p); Doors.forget(p); Guards.forget(p); Plates.forget(p); Tunes.forget(p); Beats.forget(p); Listening.forget(p);
+        Late.forget(p); Doors.forget(p); Guards.forget(p); Plates.forget(p); Tunes.forget(p); Falls.forget(p); Beats.forget(p); Listening.forget(p);
         Bands.BANDS.forget(p);
     }
 
     static void clear() {
         FLAGS.clear(); PACES.clear();
-        Late.clear(); Doors.clear(); Guards.clear(); Plates.clear(); Tunes.clear(); Beats.clear(); Listening.clear();
+        Late.clear(); Doors.clear(); Guards.clear(); Plates.clear(); Tunes.clear(); Falls.clear(); Beats.clear(); Listening.clear();
         Bands.BANDS.clear();
     }
 }

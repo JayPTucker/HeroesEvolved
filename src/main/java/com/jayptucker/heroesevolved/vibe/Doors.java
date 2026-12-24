@@ -42,7 +42,7 @@ import java.util.UUID;
 
 /**
  * What a door does in a fight and on the move. {@link VibeBreaches} keeps the ones that stand open; these are the quick ones:
- * under the viber's own feet as they fall, ahead of them as they run ({@link #stride}), under the fist that just missed them
+ * under the viber's own feet as they leap ({@link Falls} has the one that saves them), ahead of them as they run ({@link #stride}), under the fist that just missed them
  * ({@link #fist}), and the one an open foe goes through ({@link #away}). Also what happens in a doorway: a foe caught in it as
  * it shuts, a friend's knock on the other side, and room for a wide one.
  */
@@ -81,6 +81,7 @@ public final class Doors {
     static boolean followUp(AbilityUseContext c) {
         ServerPlayer p = c.player();
         if (VibeFrequencies.picked(p, false) != null) return false;
+        if (Falls.save(p)) return true;
         Press how = how(p);
         if (!c.modifierHeld() && (how == Press.AIR || how == Press.SPRINT || how == Press.DODGE)) return false;
         return VibeBreaches.breachFollowUp(c);
@@ -107,14 +108,16 @@ public final class Doors {
         VibeMoves.pose(p, ArmPose.VIBE_LEAP, 16);
         quick(p, from, new Vec3(0, -1, 0), at.add(0, p.getBbHeight() * .5, 0), look);
         VibeBreaches.slip(p, at, look.scale(pace), 4);
-        StyleMotion.cushion(p, 50);
+        StyleMotion.cushion(p, 100);
         return true;
     }
 
     /** A pair of tears that open for one body and shut behind it. */
-    static void quick(ServerPlayer p, Vec3 in, Vec3 inWay, Vec3 out, Vec3 outWay) {
+    static void quick(ServerPlayer p, Vec3 in, Vec3 inWay, Vec3 out, Vec3 outWay) { quick(p, in, inWay, out, outWay, 1); }
+    /** {@code wide}: how much bigger than a plain one the first is. */
+    static void quick(ServerPlayer p, Vec3 in, Vec3 inWay, Vec3 out, Vec3 outWay, double wide) {
         ServerLevel level = p.serverLevel();
-        VibeMoves.show(p, Piece.VIBE_QUICK, in, in.add(inWay), 1, null);
+        VibeMoves.show(p, Piece.VIBE_QUICK, in, in.add(inWay), wide, null);
         VibeMoves.show(p, Piece.VIBE_QUICK, out, out.add(outWay), 1, null);
         level.playSound(null, in.x, in.y, in.z, ModSounds.VIBE_BREACH.get(), net.minecraft.sounds.SoundSource.PLAYERS, .55F, 1.75F);
         level.playSound(null, out.x, out.y, out.z, ModSounds.VIBE_SHUT.get(), net.minecraft.sounds.SoundSource.PLAYERS, .55F, 1.5F);

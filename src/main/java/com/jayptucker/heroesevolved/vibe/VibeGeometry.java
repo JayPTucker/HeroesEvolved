@@ -59,9 +59,17 @@ public final class VibeGeometry {
 
     public static boolean punches(int level) { return level >= PUNCH_LEVEL; }
 
-    /** How long a punched breach takes to crack open: 8 ticks at Level 10, one fewer every two Levels, 3 at Level 20. */
+    /**
+     * From this Power Level there is nothing left to wait for (the user, December 2026: "higher level vibe players can instantly
+     * open a breach with a punch that's very fast"): the fist goes out as the key goes down, and the door is open as it lands.
+     */
+    public static final int INSTANT_LEVEL = 14;
+    /** Ticks from the key going down to an instant door standing open: as long as a jab takes, and enough to tell a hold from a tap. */
+    public static final int JAB_TICKS = 4;
+
+    /** How long a punched breach takes to crack open: 8 ticks at Level 10, 7 from Level 12, and none from {@link #INSTANT_LEVEL}. */
     public static int punchTicks(int level) {
-        return Math.max(3, 8 - (Math.max(level, PUNCH_LEVEL) - PUNCH_LEVEL) / 2);
+        return level >= INSTANT_LEVEL ? 0 : 8 - (Math.max(level, PUNCH_LEVEL) - PUNCH_LEVEL) / 2;
     }
 
     public static Vec3 side(Vec3 direction) {

@@ -24,7 +24,7 @@ public final class VibePoses {
     public static boolean owns(ArmPose pose) {
         return switch (pose) {
             case VIBE_SLAM, VIBE_SHOULDER, VIBE_WIDE, VIBE_POINT, VIBE_LEAP, VIBE_FIST, VIBE_PLANT, VIBE_SCOOP, VIBE_STRIDE, VIBE_KNOCK, VIBE_REACH,
-                    VIBE_DIVE, VIBE_LISTEN, VIBE_WIND, VIBE_BRUSH, VIBE_HANG, VIBE_UPTURN, VIBE_SCATTER, VIBE_FEEDBACK, VIBE_DEAF -> true;
+                    VIBE_DIVE, VIBE_LISTEN, VIBE_WIND, VIBE_BRUSH, VIBE_HANG, VIBE_UPTURN, VIBE_SCATTER, VIBE_FEEDBACK, VIBE_DEAF, VIBE_LAND -> true;
             default -> false;
         };
     }
@@ -123,6 +123,12 @@ public final class VibePoses {
                 set(main, .95F * held, 0, -in * .28F * held);
                 set(leg, 1.02F * held, 0, 0);
                 set(stand, -1.12F * held, 0, 0);
+            }
+            case VIBE_LAND -> {
+                // The off hand down to the ground beside the knee that took it, the other flung wide for balance; then both swing it on into a step.
+                float down = move(age, -.6F, CAME_DOWN, Ease.SNAP), up = move(age, 3.5F, STEPPED, Ease.DRIVE), rest = move(age, STEPPED, 14, Ease.SMOOTH);
+                set(off, Mth.lerp(rest, Mth.lerp(up, Mth.lerp(down, -1.5F, -.86F), .55F), 0), 0, in * Mth.lerp(up, .3F * down, .1F) * (1 - rest));
+                set(main, Mth.lerp(rest, Mth.lerp(up, Mth.lerp(down, -1.5F, -.3F), -.7F), 0), 0, -in * Mth.lerp(up, 1.15F * down, .12F) * (1 - rest));
             }
             case VIBE_KNOCK -> {
                 // A loose fist by the ear of it, three short raps from the elbow; the other hand flat on the frame.
@@ -224,6 +230,8 @@ public final class VibePoses {
 
             case VIBE_STRIDE -> main ? FirstHand.LOW.to(FirstHand.GONE, move(age, -.6F, 2, Ease.SNAP)).to(FirstHand.LOW, move(age, 6, 12, Ease.SMOOTH))
                     : FirstHand.LOW.to(FirstHand.AHEAD.by(.06, .03, -.06), move(age, -.6F, 2.5F, Ease.SNAP) * (1 - move(age, 6, 12, Ease.SMOOTH)));
+            case VIBE_LAND -> main ? FirstHand.LOW.to(FirstHand.GONE, move(age, -.6F, 1, Ease.SNAP)).to(FirstHand.LOW, move(age, 5, 11, Ease.SMOOTH))
+                    : FirstHand.LOW.to(FLOOR.by(.1, .04, .04), move(age, -.6F, CAME_DOWN, Ease.SNAP) * (1 - move(age, 3.5F, 10, Ease.SMOOTH)));
             case VIBE_KNOCK -> main ? FirstHand.HIP.to(new FirstHand(.24F, -.3F, -.4F, -72, 14, -30).by(-.02 * rap(age), .02 * rap(age), -.12 * rap(age)), move(age, -.6F, 1, Ease.SNAP)).to(FirstHand.LOW, move(age, 7.5F, 12, Ease.SMOOTH))
                     : FirstHand.LOW.to(FirstHand.OPEN.by(.12, -.08, 0), move(age, -.6F, 1.4F, Ease.SNAP) * (1 - move(age, 7.5F, 12, Ease.SMOOTH)));
             case VIBE_REACH -> main ? FirstHand.HIP.to(FirstHand.AHEAD.by(-.04 + .02 * Math.sin(age * 1.9), .02 + .012 * Math.cos(age * 2.3), -.2), move(age, -.6F, 2, Ease.DRIVE)).to(FirstHand.HIP.by(0, .06, .06), move(age, 7, 9, Ease.SNAP)).to(FirstHand.LOW, move(age, 10, 14, Ease.SMOOTH))

@@ -55,6 +55,8 @@ public final class VibeMotion {
     public static final float TUCKED = 2, OPENING = 6, LANDED = 10;
     /** Channelling: the arm locked out at the tear by here. */
     public static final float REACHED = 4;
+    /** A landing: the weight is all on one knee by here, and stepped out of by here. */
+    public static final float CAME_DOWN = 1.5F, STEPPED = 8;
     /** The presses. Slam: the palms driven down as the recoil throws them up. Wide: gathered low until here, swept open by here (the
      *  server's ring leaves then). Point: the palm is laid on them, nothing moves, and it goes in here (the drawing's too). */
     public static final float DRIVEN = 1.6F, GATHER_LOW = 1.6F, SWEPT = 4, LAID = 2;
@@ -348,6 +350,14 @@ public final class VibeMotion {
             .hold(6)
             .to(12, BodyPose.torso(14, -6, 0).head(-10, .2), Ease.SMOOTH);
 
+    /** Down out of a door that caught a fall: all of it taken on one knee, a hand to the ground, and pushed straight on into a step. */
+    private static final Beats LAND = Beats
+            .from(BodyPose.torso(8, -8, 0).stand(2, 2, 2, -2).head(-6, .1))
+            .to(CAME_DOWN, BodyPose.torso(46, -20, -6).hips(0, .8).stand(3.2, 5.6, 3, -6.4).head(-36, .2), Ease.SNAP)
+            .hold(3.5F)
+            .to(STEPPED, BodyPose.torso(18, 12, 3).stand(2.2, -5, 2, 4.6).head(-14, .2), Ease.DRIVE)
+            .to(14, BodyPose.torso(3, 0, 0).stand(1.4, -1.4, 1.4, 1.4).head(0, .5), Ease.SMOOTH);
+
     /** A knock: in close with an ear to it, three raps from the wrist, then leaning back to see who comes. */
     private static final Beats KNOCK = Beats
             .from(BodyPose.torso(10, 22, 6).hips(.6, .6).stand(1.4, -4, 1.4, 3.6).head(4, .5))
@@ -486,6 +496,7 @@ public final class VibeMotion {
             case VIBE_UPTURN -> age < HEAVE - 1 ? strained(UPTURN.at(age), age, GRIPPED, .4 + 1.1 * Beats.between(age, GRIPPED, HEAVE)) : rung(UPTURN.at(age), age, HEAVED);
             case VIBE_SCATTER -> SCATTER.at(age);
             case VIBE_STRIDE -> STRIDE.at(age);
+            case VIBE_LAND -> LAND.at(age);
             case VIBE_KNOCK -> KNOCK.at(age).sway(1.6 * rap(age), 0, 0, 0, 0);
             case VIBE_REACH -> REACH.at(age).sway(0, Beats.wave(age, 3.4F, 3) * Beats.settled(age, 1) * (1 - Beats.move(age, 6, 7, Ease.SMOOTH)), 0, 0, 0);
             case VIBE_DIVE -> DIVE.at(age).sway(Beats.wave(age, 2.3F, .9), 0, Beats.wave(age, 3.1F, 1.2), 0, 0);

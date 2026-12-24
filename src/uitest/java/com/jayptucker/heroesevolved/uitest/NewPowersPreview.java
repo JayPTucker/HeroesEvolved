@@ -107,7 +107,7 @@ public final class NewPowersPreview {
         Consumer<ServerPlayer> build = p -> {};
         final TreeMap<Integer, Consumer<ServerPlayer>> acts = new TreeMap<>();
         final List<Integer> shots = new ArrayList<>();
-        int forwardFrom = -1, forwardTo = -1, jumps = -1;
+        int forwardFrom = Integer.MAX_VALUE, forwardTo = -1, jumps = -1;
         boolean sprints;
         Scene(String name, Lens lens) { this.name = name; this.lens = lens; }
         Scene time(int t) { time = t; return this; }
@@ -1492,7 +1492,7 @@ public final class NewPowersPreview {
         }
         waited = 0;
         ++clock;
-        boolean walking = scene.forwardFrom >= 0 && clock >= scene.forwardFrom && clock < scene.forwardTo;
+        boolean walking = clock >= scene.forwardFrom && clock < scene.forwardTo;
         mc.options.keyUp.setDown(walking);
         mc.options.keySprint.setDown(walking && scene.sprints);
         mc.options.keyJump.setDown(scene.jumps >= 0 && clock >= scene.jumps && clock < scene.jumps + 2);

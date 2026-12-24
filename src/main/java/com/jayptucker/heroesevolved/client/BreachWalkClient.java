@@ -212,6 +212,8 @@ public final class BreachWalkClient {
         in = null; eye = null;
         outAt = now(partial);
         if (l.door == null) {
+            // Dropped in at one door, stepping down out of another: only the last of it is seen on this side.
+            if (l.glide < 0) catchUp(null, 1, Vec3.directionFromRotation(0, p.getYRot()).scale(-.7).add(0, .9, 0), -l.glide, true, 0, 0, partial);
             if (l.glide > 0 && l.eye.distanceToSqr(there) < 40 * 40) catchUp(null, 1, l.eye.subtract(there), l.glide, false, 0, 0, partial);
             return;
         }

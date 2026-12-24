@@ -254,6 +254,8 @@ public final class VibeBreaches {
         /** Third Door: pressed with one already open. Let go it shuts that one, held it opens a third mouth. */
         boolean third;
         boolean fired;
+        /** Thrown the moment the key went down, from {@link VibeGeometry#INSTANT_LEVEL}: the door is open as the fist lands. */
+        boolean jab;
         /**
          * Where the viber was last tick, and how far they moved since: a player's server-side motion is not their
          * running (the client moves them), so a punched breach leads a runner by this.
@@ -267,6 +269,12 @@ public final class VibeBreaches {
             this.handled = handled;
             was = player.position();
         }
+    }
+
+    /** Whether one fast punch opens their door at once ({@link VibeGeometry#INSTANT_LEVEL}). */
+    static boolean instant(ServerPlayer player) {
+        return VibeGeometry.punchTicks(com.jayptucker.heroesevolved.mimicry.MimicryService.unlockLevel(player,
+                com.jayptucker.heroesevolved.ability.registry.ModAbilities.VIBE_ID)) == 0 && !HURRIED.contains(player.getUUID());
     }
 
     /** How long the Breach key must be held before it starts channelling a breach instead of opening the wheel. */
@@ -337,7 +345,11 @@ public final class VibeBreaches {
         if (!canOpen(player)) return false;
         boolean wheel = context.modifierHeld() && reaches(player)
                 && VibeFrequencies.wheel(player, com.jayptucker.heroesevolved.network.FrequencyListPayload.BREACH);
-        PRESSES.put(player.getUUID(), new Press(player, now, context.modifierHeld(), wheel));
+        Press press = new Press(player, now, context.modifierHeld(), wheel);
+        press.jab = !wheel && instant(player);
+        PRESSES.put(player.getUUID(), press);
+        // A tap turns the fist into a pointing hand (mark); a hold lands it.
+        if (press.jab) ArmPosePayload.show(player, ArmPose.VIBE_PUNCH, 12);
         return true;
     }
 
@@ -496,7 +508,7 @@ public final class VibeBreaches {
         Gate gate = GATES.get(player.getUUID());
         if (gate == null) return -1;
         if (gate.opened >= 0) return 1;
-        return Mth.clamp((gate.entry.level().getGameTime() - gate.started) / (float) gate.channel, 0, 1);
+        return Mth.clamp((gate.entry.level().getGameTime() - gate.started) / (float) Math.max(1, gate.channel), 0, 1);
     }
 
     /** Package-visible for tests: which way the near mouth faces. */
@@ -951,7 +963,7 @@ public final class VibeBreaches {
     /** Bands open a door sooner, and with every one of them on it opens at a touch. */
     static int quick(ServerPlayer player, int ticks) {
         double share = Bands.BANDS.share(player);
-        return share >= .999 ? 1 : Math.max(1, (int) Math.round(ticks * (1 - .6 * share)));
+        return share >= .999 ? Math.min(ticks, 1) : Math.max(Math.min(ticks, 1), (int) Math.round(ticks * (1 - .6 * share)));
     }
 
     /** What the last press of the key cost, given back, and the key ready again. */
@@ -991,12 +1003,27 @@ public final class VibeBreaches {
     private static void punch(Gate gate) {
         ServerPlayer player = gate.owner;
         Mouth mouth = gate.entry;
-        ArmPosePayload.show(player, ArmPose.VIBE_PUNCH, 12);
+        Press press = PRESSES.get(player.getUUID());
+        // A jab was thrown as the key went down, and has cracked the air already.
+        if (press == null || !press.jab) {
+            ArmPosePayload.show(player, ArmPose.VIBE_PUNCH, 12);
+            struck(player, mouth);
+        }
+        StyleOps.sound(mouth.level(), mouth.center(), ModSounds.VIBE_BREACH.get(), .85F,
+                gate.kind == Kind.GLIMPSE ? 1.7F : 1.42F);
+    }
+
+    /** Where the fist lands: a flash and a ring on the mouth's plane, chips thrown off it, and the seed of the tear. */
+    private static void struck(ServerPlayer player, Mouth mouth) {
         SetPiecePayload.send(mouth.level(), Piece.VIBE_HIT, mouth.center(), mouth.center().add(mouth.direction()), 1.3F, null);
         SetPiecePayload.send(mouth.level(), Piece.VIBE_BREACH_SEED, mouth.center().subtract(mouth.direction()), mouth.center(), 2, player);
         StyleOps.sound(mouth.level(), mouth.center(), SoundEvents.AMETHYST_CLUSTER_BREAK, .9F, .8F);
-        StyleOps.sound(mouth.level(), mouth.center(), ModSounds.VIBE_BREACH.get(), .85F,
-                gate.kind == Kind.GLIMPSE ? 1.7F : 1.42F);
+    }
+
+    /** Halfway through a jab: the air cracks where the door is about to be. */
+    private static void crack(ServerPlayer player) {
+        Mouth mouth = entry(player);
+        if (breachWorld(player.serverLevel()) && !GATES.containsKey(player.getUUID()) && entryFits(player, mouth)) struck(player, mouth);
     }
 
     /**
@@ -1252,7 +1279,9 @@ public final class VibeBreaches {
             }
             press.pace = player.position().subtract(press.was);
             press.was = player.position();
-            if (player.serverLevel().getGameTime() - press.at >= HOLD_TICKS) fire(player, press);
+            long age = player.serverLevel().getGameTime() - press.at;
+            if (press.jab && age == VibeGeometry.JAB_TICKS / 2) crack(player);
+            if (age >= (press.jab ? VibeGeometry.JAB_TICKS : HOLD_TICKS)) fire(player, press);
         }
         for (Gate gate : List.copyOf(GATES.values())) {
             if (gate.owner.server != server) continue;
@@ -1686,7 +1715,8 @@ public final class VibeBreaches {
 
     /**
      * A step of the viber's own through a door that only they use (a leap, a stride, a hop): to {@code at}, going
-     * {@code velocity}. Their client keeps its own look and glides its eye there over {@code glide} ticks, so nothing jumps.
+     * {@code velocity}. Their client keeps its own look and glides its eye there over {@code glide} ticks, so nothing jumps;
+     * less than nothing, and the eye goes in at one door and comes out of the other behind them, settling over that many.
      */
     static void slip(ServerPlayer player, Vec3 at, Vec3 velocity, int glide) {
         Passage.glide(player, at, glide);
@@ -1799,6 +1829,11 @@ public final class VibeBreaches {
         var state = level.getBlockState(floor);
         return !state.getCollisionShape(level, floor).isEmpty() && !state.is(BlockTags.FIRE)
                 && !state.is(Blocks.MAGMA_BLOCK) && !state.is(Blocks.CACTUS) && !state.is(Blocks.POWDER_SNOW);
+    }
+
+    /** Whether they could stand with their feet here: room for them, and a floor that won't burn or swallow them. */
+    static boolean standsAt(ServerPlayer player, Vec3 at) {
+        return safe(player, Mouth.upright(player.serverLevel(), at, Vec3.directionFromRotation(0, player.getYRot())), at);
     }
 
     static boolean clear(LivingEntity player, ServerLevel level, AABB box) {

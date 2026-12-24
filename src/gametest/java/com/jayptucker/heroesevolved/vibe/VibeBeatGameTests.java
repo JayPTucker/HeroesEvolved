@@ -231,14 +231,14 @@ public final class VibeBeatGameTests {
         });
     }
 
-    /** Falling, Breach opens underfoot and they leave the far side where they look, at the pace they fell. */
+    /** In the air and looking up, Breach opens underfoot and they leave the far side where they look, at the pace they fell. */
     @GameTest(template = "rewind_empty", batch = "vibe.beat.leap", timeoutTicks = 60, skyAccess = true)
     public static void fallingItOpensUnderfoot(GameTestHelper h) {
         NewHero hero = hero(h, 10);
         Vec3 start = hero.p.position();
         hero.check(() -> {
             hero.lift(4); hero.p.setDeltaMovement(0, -1.2, 0);
-            hero.p.setXRot(0);
+            hero.p.setXRot(-20);
             hold(hero, BREACH); hero.release(BREACH);
             Vec3 went = hero.p.position().subtract(start);
             hero.ok(went.z > 4 && hero.p.getDeltaMovement().z > 1, "Out ahead, still moving: " + went + ", " + hero.p.getDeltaMovement());
