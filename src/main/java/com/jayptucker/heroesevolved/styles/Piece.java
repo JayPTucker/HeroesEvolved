@@ -1089,7 +1089,16 @@ public enum Piece {
     // one suit, bound to its wearer, seed his id. INHERIT_SUPER: him, bound to him, seed how many suits. INHERIT_GROUNDED: his guard
     // breaks and it all goes into the ground (origin where he stands, target his chest, bound to him).
     INHERIT_FREE(com.jayptucker.heroesevolved.endgame.EndGeometry.FREE_BURST + 20), INHERIT_SUPER(com.jayptucker.heroesevolved.endgame.EndGeometry.FREE_TICKS + 12),
-    INHERIT_GROUNDED(26);
+    INHERIT_GROUNDED(26),
+    // What he does about a crowd (endgame/InheritanceCrowd, drawn by InheritanceArt), both bound to him. INHERIT_FINGER: one line of
+    // his finger's, from under his hand (origin) out past whoever it is for (target), seed its windup. INHERIT_HUNGER: the thread
+    // he draws somebody's power out on, seed their id << 6 | the colour of it (MimicColors) + 1.
+    INHERIT_FINGER(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.FINGER + 16),
+    INHERIT_HUNGER(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.HUNGER + com.jayptucker.heroesevolved.endgame.InheritanceGeometry.HUNGER_TAKES + 10),
+    // The Dragon's shackles (endgame/SealShackles, drawn by SealArt): END_SHACKLE a chain between two of them (bound to one, seed the
+    // other's id), standing until END_SHACKLE_ENDS: origin and target where each end was, bound to the same one, scale 1 pulled
+    // apart, 2 shut on them.
+    END_SHACKLE(com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE + com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE_HOLDS + 2), END_SHACKLE_ENDS(30);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

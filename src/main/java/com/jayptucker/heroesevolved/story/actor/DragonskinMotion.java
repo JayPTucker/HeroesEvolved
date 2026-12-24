@@ -248,6 +248,17 @@ final class DragonskinMotion {
                 .to(after(20), shape().arms(-.5F, .15F, .95F, -.5F, -.15F, -.95F).body(BodyPose.torso(-20, 0, 0).hips(0, -2).stand(3, 4, 3, -5).head(-18, 0)), Ease.SMOOTH)
                 .to(after(26), prowl, Ease.SMOOTH));
 
+        // One finger, put out at all of them at arm's length down the line of it, his other hand behind his back: he need not even
+        // step. It lifts a little as it settles, holds, and is drawn across them, level, as if he were turning a page.
+        Shape finger = shape().arms(-1.6F, -.42F, .06F, .42F, -.35F, .3F).body(BodyPose.torso(-6, -36, -3).hips(-.6, -1.5).stand(2.5, 4, 2.5, -4.5).head(-2, .1));
+        tracks.put(Swing.FINGER, new Track(prowl)
+                .to(.3F, finger.copy().add(RIGHT_ARM, -.3F).add(BODY, -.06F), Ease.SNAP)
+                .to(.55F, finger, Ease.SMOOTH)
+                .to(.86F, finger.copy().add(RIGHT_ARM + 1, -.16F).add(BODY + 1, -.12F), Ease.SMOOTH)
+                .to(1, shape().arms(-1.52F, .62F, .1F, .5F, -.3F, .3F).body(BodyPose.torso(6, 30, 4).hips(.6, 1).stand(2.5, 4, 2.5, -4.5).head(-2, -.25)), Ease.DRIVE)
+                .to(after(4), shape().arms(-1.42F, .84F, .16F, .5F, -.3F, .25F).body(BodyPose.torso(8, 38, 5).hips(.6, 1).stand(2.5, 4, 2.5, -4.5).head(-2, -.3)), Ease.SNAP)
+                .to(after(16), prowl, Ease.SMOOTH));
+
         // Gone: an arm across his eyes, and he folds up into it.
         tracks.put(Swing.VANISH, new Track(prowl)
                 .to(.5F, shape().arms(-1.9F, -.85F, 0, .3F, 0, -.3F).body(BodyPose.torso(14, 40, 0).stand(2, 3, 2, -4).head(20, .5)), Ease.SNAP)

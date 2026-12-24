@@ -317,12 +317,12 @@ public final class AdminEvents {
         out.add(entry("dragon_moves", "End: the Dragon's moves", true, near + " / each move is aimed at the selected player; cancel: ends the End fight",
                 com.jayptucker.heroesevolved.endgame.EndBattle.dragonStatus(), com.jayptucker.heroesevolved.endgame.EndBattle.dragonFights(), player,
                 "Rift Dive", "Breath run", "Starfall", "Chain harpoon", "Chain Sweep (phase 1)", "Bite", "Tail", "Wing buffet", "Scorch", "Rush", "Roar", "Leap",
-                "Undertow", "Snatch", "Maelstrom", "Gale", "The Unmaking"));
+                "Undertow", "Snatch", "Maelstrom", "Gale", "The Unmaking", "Shackles (2+ players)"));
         // Each of his moves by itself, at the selected player (endgame/InheritanceMoves).
         out.add(entry("inheritance", "End: Sylar's moves", true, near + " / each move is aimed at the selected player; cancel: ends the End fight",
                 com.jayptucker.heroesevolved.endgame.EndBattle.sylarStatus(), com.jayptucker.heroesevolved.endgame.EndBattle.sylarFights(), player,
                 "Talons", "Flay", "Pounce", "Tail", "Scissors (phase 2)", "Rend", "By the throat", "Stolen Second", "Haul down", "Stoop (phase 2)",
-                "Breath (phase 2)", "Cocoon (phase 2)", "Towerfall (phase 2)", "All the Endings (phase 3)", "Catch (your arrows)", "Torn ground", "Siphon a charged suit", "Split into copies", "Repeat his last string", "Break his guard", "Supercharge him"));
+                "Breath (phase 2)", "Cocoon (phase 2)", "Towerfall (phase 2)", "All the Endings (phase 3)", "Catch (your arrows)", "Torn ground", "Siphon a charged suit", "Split into copies", "One Finger (2+ players)", "The Hunger (takes their power)", "Repeat his last string", "Break his guard", "Supercharge him"));
         // Sylar's black hole and cracked time (2.0 part one: endgame/hole/BlackHole, time/TimeCrack).
         out.add(entry("hole", "Black hole (2.0 part one)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Release and Take / the rest: the whole world / cancel: let everyone go and close it",

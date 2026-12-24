@@ -90,7 +90,7 @@ final class InheritanceCopies {
             SetPiecePayload.send(level, Piece.INHERIT_LEAP, body.position(), cutTo, 1, self);
             sound(body.position(), SoundEvents.DEEPSLATE_BREAK, 1, 0.8F);
         }
-        @Override public void harm(LivingEntity foe, float damage, boolean heavy) { f.harm(foe, damage * COPY_DAMAGE, false); }
+        @Override public void harm(LivingEntity foe, float damage, boolean heavy) { f.harm(foe, damage * copyDamage(fighters().size()), false); }
         @Override protected void push(LivingEntity foe, Vec3 way) { Inheritance.throwOff(foe, way.scale(0.7)); }
         @Override protected void drawTurned(ServerPlayer p, Vec3 at, Vec3 from) { by = p; f.drawTurned(p, at, from); }
         @Override protected void drawSlipped(ServerPlayer p) { by = p; }
@@ -422,7 +422,7 @@ final class InheritanceCopies {
         if (!f.copies.remove(c)) return;
         SetPiecePayload.send(f.level, Piece.INHERIT_CANCEL, c.self.position(), c.self.position(), 1, c.self);
         c.self.discard();
-        if (f.copies.isEmpty()) f.ready.put(SPLIT_MOVE.id(), f.ticks + COPIES_AGAIN);
+        if (f.copies.isEmpty()) f.ready.put(SPLIT_MOVE.id(), f.ticks + Crowd.rest(COPIES_AGAIN, f.fighters().size()));
     }
 
     /** All of them at once, and it costs him nothing: his guard broke, he changes, or it is over. */

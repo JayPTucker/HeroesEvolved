@@ -36,12 +36,12 @@ public final class EndGeometry {
      * and his last words after the hole has swallowed him. {@code EndBattleGameTests.hisLinesHaveTimeToBeRead} checks
      * it, so a longer line moves its beats here.
      */
-    public static final int SHELL_TICKS=140, RINGS_FROM=30, RINGS_TO=104, ARRIVAL_AT=574, CHANGE_TICKS=648, RETURN_LINE=20, RETURN_TICKS=90;
+    public static final int SHELL_TICKS=140, RINGS_FROM=30, RINGS_TO=104, ARRIVAL_AT=570, CHANGE_TICKS=938, RETURN_LINE=20, RETURN_TICKS=90;
     /** The shell's size round the coiled Dragon (it shrinks to his, Sylar's own hitbox, through the change). */
     public static final float SHELL_WIDTH=9.5F, SHELL_HEIGHT=8.6F;
     /** The swap: the Dragon's body goes and Sylar stands in the shell. */
     public static final int SYLAR_AT=Math.round(com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry.SWAP*SHELL_TICKS);
-    public static final int[] REVEAL_AT={120,194,334,479};
+    public static final int[] REVEAL_AT={120,193,327,440,692,824};
     /** The change's shell from 0 to 1 over {@link #SHELL_TICKS} (ShapeshiftGeometry's COVERED, SWAP and SHED are fractions of it). */
     public static float shell(float age){return Math.clamp(age/SHELL_TICKS,0,1);}
     /** How far the Dragon has coiled (wings in, neck and tail wrapped round it) {@code age} ticks into the change, 0 to 1. */
@@ -60,7 +60,7 @@ public final class EndGeometry {
      * out of him at {@link #FREE_BURST}; he tells them what they are at {@link #FREE_LINE}; and the fight begins at
      * {@link #FREE_TICKS}. His lines have their time in the box as the reveal's do (the same test).
      */
-    public static final int FREE_REACH=36, FREE_BOLT=52, FREE_DRY=102, FREE_BURST=114, FREE_LINE=120, FREE_TICKS=184;
+    public static final int FREE_REACH=46, FREE_BOLT=62, FREE_DRY=112, FREE_BURST=124, FREE_LINE=130, FREE_TICKS=194;
     public static final float FREE_SWEEP=3.2F;
     /** How much of what the suits held has gone into him {@code age} ticks into it, 0 to 1. */
     public static float freeTaken(float age){return Math.clamp((age-FREE_BOLT)/(FREE_DRY-FREE_BOLT),0,1);}

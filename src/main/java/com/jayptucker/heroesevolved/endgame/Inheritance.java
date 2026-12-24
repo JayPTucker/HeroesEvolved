@@ -112,6 +112,8 @@ public final class Inheritance extends Duel {
     private float shownStance = -1;
     /** How strong the fighters are on average (combat/BossScaling). */
     float average = 1;
+    /** Who has landed a charged blow on the move he is winding up. */
+    final Set<UUID> heavies = new HashSet<>();
     /** A blow broke a move off: how long he staggers, and until when none can again. */
     int reeling, steadyUntil;
     /** A change of phase: ticks into it, or -1. */
@@ -163,6 +165,15 @@ public final class Inheritance extends Duel {
     /** When the last bullet broke on him (InheritanceGifts.turnsAside), so a stream of them draws one spray at a time. */
     int turnedAt = -1000;
     int stoneSeed;
+    /** The lines his finger has drawn that haven't landed yet (InheritanceCrowd). */
+    final List<InheritanceCrowd.Line> lines = new ArrayList<>();
+    /** Whose power he is drawing out of them, for how long, how long since he saw them, and what their friends have done to him meanwhile. */
+    @Nullable ServerPlayer prey;
+    int preyAge, preyHidden;
+    float preyHurt;
+    /** Whose he has, and until when (the fight's clock). */
+    @Nullable ServerPlayer robbed;
+    int robbedUntil;
 
     /** In the air: ticks up there, how many dives, the dive in hand, and how near being dragged down. */
     int aloft = -1, dives, diveAge = -1;
@@ -283,6 +294,20 @@ public final class Inheritance extends Duel {
         return out;
     }
 
+    /** Where {@code p} will be {@code ticks} from now if they go on as they are: what answers somebody who never stops running. */
+    Vec3 ahead(ServerPlayer p, int ticks) {
+        Vec3 step = p.getKnownMovement().multiply(1, 0, 1);
+        double fast = step.length();
+        if (fast < 0.04) return p.position();
+        Vec3 to = p.position().add(step.scale(Math.min(1, LEADS_MOST / fast) * ticks * LEADS));
+        return within(to, 0) ? to : p.position();
+    }
+
+    /** Against more than a couple of them his leaps and dashes come down where they are running to. */
+    @Override protected Vec3 leads(ServerPlayer t, Cut cut) {
+        return Crowd.press(fighters().size()) > 0 && t.distanceTo(body) > 5 ? ahead(t, cut.windup()) : t.position();
+    }
+
     /** A long blow later in a string goes for somebody in reach that string hasn't gone for yet: the nearest of them. */
     @Override protected @Nullable ServerPlayer aim(Cut cut, boolean first) {
         ServerPlayer t = super.aim(cut, first);
@@ -383,7 +408,7 @@ public final class Inheritance extends Duel {
     }
 
     /** What his blows are worth to these fighters. */
-    float strength() { return BossScaling.blowScale(average) * (1 + 0.08F * (e.phase - 1)) * Math.max(supercharge, ticks < chargedUntil ? SIPHON_CHARGED : 1); }
+    float strength() { return BossScaling.blowScale(average) * Crowd.cuts(fighters().size()) * (1 + 0.08F * (e.phase - 1)) * Math.max(supercharge, ticks < chargedUntil ? SIPHON_CHARGED : 1); }
 
     /** What he drew out of their suits before the fight (FreeEnergy), as what his blows are worth for it: 1 without any. */
     float supercharge = 1;
@@ -429,7 +454,7 @@ public final class Inheritance extends Duel {
         sound(at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 1.4F);
     }
 
-    @Override public float whole() { return sylar.getMaxHealth() * GUARD_SHARE * (float) Math.min(GUARD_MOST, Math.pow(GUARD_LEARNS, breaks)); }
+    @Override public float whole() { return sylar.getMaxHealth() * GUARD_SHARE * Crowd.guard(fighters().size()) * (float) Math.min(GUARD_MOST, Math.pow(GUARD_LEARNS, breaks)); }
     @Override protected int stanceKeeps() { return 80; }
     @Override protected float stanceBack() { return 0.006F; }
     @Override protected boolean steady() { return changing >= 0 || undoing >= 0 || falling >= 0; }
@@ -484,6 +509,7 @@ public final class Inheritance extends Duel {
         kept();
         InheritanceCopies.tick(this);
         InheritanceGifts.tickOtherHand(this);
+        InheritanceCrowd.tick(this);
         if (changing >= 0) { change(); return; }
         if (undoing >= 0) { undo(); return; }
         if (falling >= 0) { fall(); return; }
@@ -492,6 +518,7 @@ public final class Inheritance extends Duel {
         if (reeling > 0) { stay(); if (--reeling == 0) rest = Math.max(rest, 10); return; }
         if (held != null) { InheritanceMoves.tickHeld(this); return; }
         if (haulAge >= 0) { InheritanceMoves.tickHaul(this); return; }
+        if (prey != null) { InheritanceCrowd.tickHunger(this); return; }
         if (laughing > 0) { InheritanceGifts.tickLaugh(this); return; }
         if (mocking > 0) { InheritanceCopies.tickMock(this); return; }
         if (cocoon >= 0) { InheritanceMoves.tickCocoon(this); return; }
@@ -584,11 +611,24 @@ public final class Inheritance extends Duel {
             heldHurt += dealt / sylar.getMaxHealth();
             if (heldHurt >= FREED) { InheritanceMoves.letGo(this, true); return; }
         }
+        if (prey != null && by != null && by != prey) { InheritanceCrowd.struck(this, by, dealt / sylar.getMaxHealth(), charged); if (prey == null) return; }
         if (undoing >= 0) { if (undoing > UNDO / 3 && sylar.position().distanceTo(undoTo) < UNDO_CATCH + 2) caught(); return; }
-        if (charged && casting != null && casting.breakable() && ticks >= steadyUntil) { stagger(REELS); return; }
+        if (charged && casting != null && casting.breakable() && ticks >= steadyUntil && together(by)) { stagger(REELS); return; }
         // The Dragon's hide: steel wears it slowly, a power as it should, and one that opens things faster still.
         float key = BossLocks.hitFactor(source, BossLocks.Lock.SHIELD);
         struck(dealt * (key > 1 ? 1 + (key - 1) * GUARD_KEYS : key), charged, recover > 0);
+    }
+
+    /** A charged blow of {@code by}'s on what he is winding up: whether that is as many of them as it takes ({@link Crowd#together}). */
+    boolean together(@Nullable ServerPlayer by) {
+        heavies.add(by == null ? sylar.getUUID() : by.getUUID());
+        if (heavies.size() >= Crowd.together(fighters().size())) return true;
+        // It rocks him, and he goes on: one more of them.
+        Vec3 chest = body.position().add(0, 1.3, 0);
+        SetPiecePayload.sendSeeded(level, Piece.INHERIT_CLASH, chest, chest.add(facing), 0.7F, sylar, 0, 2);
+        sound(chest, SoundEvents.RAVAGER_HURT, 0.8F, 1.2F);
+        warnOnce("together");
+        return false;
     }
 
     /** What an aimed power can answer about him now, or null. */
@@ -646,6 +686,7 @@ public final class Inheritance extends Duel {
     void down(int open, int how) {
         cancel();
         InheritanceCopies.gone(this);
+        InheritanceCrowd.giveBack(this);
         clearWorks();
         if (supercharge > 1) { ground(); open += GROUNDED; }
         broken = open;
@@ -774,7 +815,7 @@ public final class Inheritance extends Duel {
         past.beginEcho(e.phase);
         if (!level.addFreshEntity(past)) return;
         echo = new Echo(past, List.copyOf(making));
-        echoAt = ticks + echoEvery(e.phase);
+        echoAt = ticks + Crowd.rest(echoEvery(e.phase), fighters().size());
         faceEcho(echo, making.getFirst().facing());
         SetPiecePayload.sendSeeded(level, Piece.INHERIT_TEAR, at, at.add(making.getFirst().facing()), 1, past, 0, ECHO_AFTER);
         sound(at, SoundEvents.BELL_RESONATE, 1.4F, 1.9F);
@@ -904,6 +945,7 @@ public final class Inheritance extends Duel {
     void nextPhase() {
         cancel();
         InheritanceCopies.gone(this);
+        InheritanceCrowd.giveBack(this);
         clearWorks();
         endEcho();
         broken = 0;
@@ -1043,10 +1085,12 @@ public final class Inheritance extends Duel {
         castAge = 0;
         boolean dropped = rocks.removeIf(r -> r.returning < 0 && r.age < r.leaves);
         if (move == InheritanceCopies.SPLIT_MOVE) InheritanceCopies.unsplit(this);
-        if (move != null || cut != null || dropped || mocking > 0 || breathAge >= 0 || ending >= 0 && ending < ENDINGS) SetPiecePayload.send(level, Piece.INHERIT_CANCEL, body.position(), body.position(), 1, sylar);
+        if (move != null || cut != null || dropped || prey != null || mocking > 0 || breathAge >= 0 || ending >= 0 && ending < ENDINGS) SetPiecePayload.send(level, Piece.INHERIT_CANCEL, body.position(), body.position(), 1, sylar);
         clearCuts();
         InheritanceGifts.drop(this);
         siphons.clear();
+        lines.clear();
+        prey = null;
         laughing = mocking = 0;
         if (held != null) InheritanceMoves.letGo(this, false);
         hauled = null;
@@ -1077,6 +1121,7 @@ public final class Inheritance extends Duel {
     void end() {
         cancel();
         InheritanceCopies.gone(this);
+        InheritanceCrowd.giveBack(this);
         clearWorks();
         endEcho();
         ghost = null;
@@ -1115,6 +1160,7 @@ public final class Inheritance extends Duel {
         if (ending >= 0) return "Every ending at once. He can only end what he can see.";
         if (undoing >= 0) return "He is going back to where he stood a moment ago. Be there first.";
         if (held != null) return "He has someone by the throat, and he isn't watching anyone else.";
+        if (prey != null) return "He wants what " + prey.getScoreboardName() + " has, and he can't think of anything else until he has it.";
         if (!copies.isEmpty()) return "One mind, in all of those bodies. Only one of them has any light in it.";
         if (e.phase == 3) return "It is all the way out of him now. It does what he does, a moment after.";
         return e.phase == 2 ? "The wings are his favourite part. He never learned what to do about someone standing close." : "He is waiting for you to flinch. The last blow always comes late.";
@@ -1148,11 +1194,12 @@ public final class Inheritance extends Duel {
     /** For the admin console. */
     String status() {
         String doing = changing >= 0 ? "changing" : undoing >= 0 ? "undoing his guard breaking" : broken > 0 ? "down (" + broken + " ticks)" : reeling > 0 ? "staggered"
-                : held != null ? "holding " + held.getScoreboardName() : cocoon >= 0 ? String.format(java.util.Locale.ROOT, "in his wings (%.0f%% broken)", shell * 100)
+                : held != null ? "holding " + held.getScoreboardName() : prey != null ? "drawing the power out of " + prey.getScoreboardName() + " (" + preyAge + " / " + HUNGER_TAKES + ")" : cocoon >= 0 ? String.format(java.util.Locale.ROOT, "in his wings (%.0f%% broken)", shell * 100)
                 : aloft >= 0 ? String.format(java.util.Locale.ROOT, "in the air (%.0f%% dragged down)", drag * 100) : ending >= 0 ? "All the Endings (" + ending + " / " + ENDINGS + ")"
                 : casting == InheritanceCopies.SPLIT_MOVE ? "splitting: in " + (copies.size() + 1) + " places by turns" : mocking > 0 ? "mocking you, all of him"
                 : casting != null ? casting.id() : recover > 0 ? "out of breath" : "circling";
         if (supercharge > 1) doing += "; supercharged";
+        if (robbed != null) doing += "; has " + robbed.getScoreboardName() + "'s power";
         if (InheritanceCopies.whole(this)) doing += "; " + copies.size() + (copies.size() == 1 ? " copy" : " copies") + " of him out (" + InheritanceCopies.status(this) + ")";
         return doing + String.format(java.util.Locale.ROOT, "; guard %.0f%% worn, broken %d times; %d fallen stones; his blows x%.2f", stance * 100, breaks, piles.size(), strength());
     }

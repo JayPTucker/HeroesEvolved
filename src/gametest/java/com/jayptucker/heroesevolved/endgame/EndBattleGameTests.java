@@ -247,15 +247,17 @@ public final class EndBattleGameTests {
         int[] reveal=EndGeometry.REVEAL_AT;
         h.assertTrue(reveal[0]>EndGeometry.SYLAR_AT,"He speaks once he stands in the shell");
         for(int i=0;i<reveal.length;i++){
-            int next=i+1<reveal.length?reveal[i+1]:EndGeometry.ARRIVAL_AT;
-            int needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.reveal."+i));
+            // (What he watched of each of them comes after his fourth line, and the last is typed out as his fight begins.)
+            boolean last=i+1==reveal.length;int next=last?EndGeometry.CHANGE_TICKS:reveal[i]<EndGeometry.ARRIVAL_AT&&reveal[i+1]>EndGeometry.ARRIVAL_AT?EndGeometry.ARRIVAL_AT:reveal[i+1];
+            int needs=last?com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(text.apply("endgame.heroesevolved.reveal."+i)):com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.reveal."+i));
             h.assertTrue(next-reveal[i]>=needs,"Reveal line "+i+" needs "+needs+" ticks in the box before his next line, and has "+(next-reveal[i]));
         }
         // What he watched of them, with numbers as long as a real stalk's: typed out before his fight begins.
         String watched=String.format(text.apply("endgame.heroesevolved.arrival.watched"),"12","3");
         for(String arrival:new String[]{watched,text.apply("endgame.heroesevolved.arrival.new"),text.apply("endgame.heroesevolved.arrival.remembered")}){
-            int typed=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(arrival);
-            h.assertTrue(EndGeometry.CHANGE_TICKS-EndGeometry.ARRIVAL_AT>=typed,"His arrival line is typed out before his fight ("+typed+" ticks): "+arrival);
+            int typed=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(arrival),needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(arrival);
+            int next=java.util.Arrays.stream(reveal).filter(t->t>EndGeometry.ARRIVAL_AT).min().orElse(EndGeometry.CHANGE_TICKS);
+            h.assertTrue(next-EndGeometry.ARRIVAL_AT>=needs,"His arrival line has its time in the box before his next ("+needs+" ticks): "+arrival);
             h.assertTrue(EndGeometry.RETURN_TICKS-EndGeometry.RETURN_LINE>=typed,"And before it begins again for a party that comes back");
         }
         // What he says when they walk in wearing a charge (FreeEnergy), the first time and when they come back.

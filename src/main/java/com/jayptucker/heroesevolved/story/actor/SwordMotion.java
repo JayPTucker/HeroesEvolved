@@ -62,7 +62,9 @@ public final class SwordMotion {
         /** The end of his reveal (endgame/FreeEnergy): a hand out, and what they brought pouring into it; and all of it bursting out of him. */
         DRINK, SURGE,
         /** Splitting himself (endgame/InheritanceCopies): another shape in every place he flickers through; and all of him mocking you, a heel brought down as it lands. */
-        FLICKER, MOCK
+        FLICKER, MOCK,
+        /** One finger put out at all of you, and drawn across as its lines land (endgame/InheritanceCrowd). */
+        FINGER
     }
 
     private static final Swing[] ALL = Swing.values();

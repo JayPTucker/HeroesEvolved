@@ -71,7 +71,7 @@ final class InheritanceMoves {
                     boolean heavy = f.cuts.getLast().heavy();
                     f.clearCuts();
                     f.spells = 0;
-                    f.recover = f.recovering = (heavy ? RECOVER_HEAVY : RECOVER) - 3 * (f.e.phase - 1);
+                    f.recover = f.recovering = Crowd.breath((heavy ? RECOVER_HEAVY : RECOVER) - 3 * (f.e.phase - 1), f.fighters().size());
                     // From the second phase on he sometimes cuts his breath short, and something else is already coming.
                     if (f.e.phase >= 2 && f.level.random.nextInt(10) < f.e.phase - 1) { f.recover = f.recovering = CUT_SHORT; f.chained = true; }
                     f.holdSwing = f.ticks + 5;
@@ -383,7 +383,9 @@ final class InheritanceMoves {
         f.went(t);
         f.diveAge = 0;
         f.diveHit.clear();
-        Vec3 way = flat(t.position().subtract(now)), mid = f.floor(t.position());
+        // (Where they are running to, once there is a crowd of them.)
+        Vec3 at = Crowd.press(f.fighters().size()) > 0 ? f.ahead(t, DIVE + DIVE_PASS / 2) : t.position();
+        Vec3 way = flat(at.subtract(now)), mid = f.floor(at);
         f.diveFrom = now;
         f.diveIn = mid.subtract(way.scale(DIVE_BEFORE * 0.7));
         Vec3 out = mid.add(way.scale(DIVE_AFTER));
@@ -701,7 +703,8 @@ final class InheritanceMoves {
     // ------------------------------------------------------------------
 
     static final List<Move> ALL = List.of(TALONS, FLAY, POUNCE, TAIL, SCISSORS, REND_MOVE, THROAT, SECOND_MOVE, HAUL_MOVE, STOOP, BREATH_MOVE, COCOON_MOVE, TOWERFALL, ENDINGS_MOVE,
-            InheritanceGifts.CATCH, InheritanceGifts.HURL_MOVE, InheritanceGifts.SIPHON_MOVE, InheritanceCopies.SPLIT_MOVE);
+            InheritanceGifts.CATCH, InheritanceGifts.HURL_MOVE, InheritanceGifts.SIPHON_MOVE, InheritanceCopies.SPLIT_MOVE,
+            InheritanceCrowd.FINGER_MOVE, InheritanceCrowd.HUNGER_MOVE);
 
     static @Nullable Move byId(String id) { for (Move m : ALL) if (m.id().equals(id)) return m; return null; }
 
@@ -756,6 +759,7 @@ final class InheritanceMoves {
     static boolean begin(Inheritance f, ServerPlayer target, Move move) {
         f.focus = target;
         f.casting = move;
+        f.heavies.clear();
         f.castWindup = move.windup();
         f.castAge = 0;
         f.recover = 0;
@@ -764,7 +768,7 @@ final class InheritanceMoves {
         if (!move.string()) f.spells++;
         f.went(target);
         f.last = move.id();
-        f.ready.put(move.id(), f.ticks + move.cooldown());
+        f.ready.put(move.id(), f.ticks + (move.string() ? move.cooldown() : Crowd.rest(move.cooldown(), f.fighters().size())));
         return true;
     }
 
@@ -783,7 +787,7 @@ final class InheritanceMoves {
         move.pulse().run(f);
         if (f.casting != move || f.castAge < f.castWindup) return;
         f.casting = null;
-        f.rest = f.chained ? 3 : rest(f.e.phase, f.level.random);
+        f.rest = f.chained ? 3 : Crowd.rest(rest(f.e.phase, f.level.random), f.fighters().size());
         f.holdSwing = Math.max(f.holdSwing, f.ticks + 9);
         f.fresh();
         move.land().run(f);

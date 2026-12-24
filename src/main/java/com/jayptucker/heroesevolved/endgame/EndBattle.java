@@ -383,7 +383,7 @@ public final class EndBattle {
             this.level=level;this.data=data;this.dragon=dragon;seal=dragon==null?null:new SealFight(this);EndScenery.hold(level);EndScenery.build(level,data);
             if(dragon!=null){
                 stage=DRAGON;data.stage=DRAGON;dragon.setNoAi(false);dragon.setSilent(false);dragon.getPhaseManager().setPhase(EnderDragonPhase.HOVERING);
-                damage.scaleTo(dragon,SealGeometry.BASE_HEALTH*com.jayptucker.heroesevolved.combat.BossScaling.healthScale(1));dragon.setHealth(dragon.getMaxHealth());dragon.setCustomName(Component.translatable("endgame.heroesevolved.dragon.1"));
+                damage.scaleTo(dragon,SealGeometry.BASE_HEALTH*Crowd.health(1));dragon.setHealth(dragon.getMaxHealth());dragon.setCustomName(Component.translatable("endgame.heroesevolved.dragon.1"));
                 discoverCrystals();seal.formKnots();
             }else{stage=CHANGE;data.stage=CHANGE;}
             updateBar();data.changed();
@@ -394,10 +394,10 @@ public final class EndBattle {
         /** The rematch tier (combat/BossRematch): the most any fighter has beaten the End, only raised during an attempt. */
         int rematch;
         public int rematch(){rematch=Math.max(rematch,com.jayptucker.heroesevolved.combat.BossRematch.tier(fighters(),com.jayptucker.heroesevolved.combat.BossRematch.Boss.END));return rematch;}
-        /** Inheritance Sylar's health for everyone who has joined, by their powers and levels as the Seal's (BossScaling), and his wins. */
+        /** Inheritance Sylar's health for everyone who has joined, by their powers and levels as the Seal's (BossScaling, Crowd), and his wins. */
         float sylarHealth(){float w=0;for(ServerPlayer p:party.values())w+=com.jayptucker.heroesevolved.combat.BossScaling.strength(p,SealGeometry.BASELINE_LEVEL);
             w+=com.jayptucker.heroesevolved.combat.BossScaling.companionWeight(party.values());
-            return EndGeometry.SYLAR_HEALTH*com.jayptucker.heroesevolved.combat.BossScaling.healthScale(party.isEmpty()?1:w)*com.jayptucker.heroesevolved.combat.BossRematch.health(rematch());}
+            return EndGeometry.SYLAR_HEALTH*Crowd.health(party.isEmpty()?1:w)*com.jayptucker.heroesevolved.combat.BossRematch.health(rematch());}
         public List<ServerPlayer> fighters(){return party.values().stream().filter(p->eligible(p)&&!p.isRemoved()&&p.level()==level&&inArena(p)&&!sheltered(p)).toList();}
         public void join(ServerPlayer p){
             if(!eligible(p)||p.level()!=level)return;
@@ -610,7 +610,7 @@ public final class EndBattle {
             }
             if(duel==null||duel.changing>=0)return false;
             float bonus=bypass?1:duel.open(source);
-            float amount=damage.amount(boss,source,incoming,now(),bonus,bypass);
+            float amount=damage.amount(boss,source,incoming,now(),bonus,bypass,Crowd.hitCap(EndGeometry.HIT_CAP,fighters().size()),Crowd.secondCap(EndGeometry.SECOND_CAP,fighters().size()));
             if(com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source))amount=incoming;
             if(amount<=0)return false;
             boolean lethal=amount>=boss.getHealth();float actual=Math.min(amount,Math.max(0,boss.getHealth()-1));

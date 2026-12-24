@@ -78,8 +78,106 @@ final class InheritanceArt {
             case INHERIT_SIPHON -> siphon(c, a, t);
             case INHERIT_CHARGED -> charged(c, a, t);
             case INHERIT_COPY -> copy(c, a, t);
+            case INHERIT_FINGER -> finger(c, a, t);
+            case INHERIT_HUNGER -> hunger(c, a, t);
             default -> { }
         }
+    }
+
+    // =====================================================================================================
+    // What he does about a crowd (endgame/InheritanceCrowd)
+    // =====================================================================================================
+
+    /**
+     * One line of his finger's: a hair of light from its tip, out through whoever it is for and past them, drawn tighter until it
+     * lands. Then everything on it is parted: a blade of light its whole length, the air dragged apart along it, and the cut it
+     * leaves in the ground closing as it cools.
+     */
+    private static void finger(Canvas c, Active a, float t) {
+        Entity body = a.bound(c);
+        Vec3 h = body == null ? null : Dragonskin.drawn(body.getId(), Point.RIGHT_CLAW), tip = h == null ? a.origin() : h, end = a.target(), way = flatWay(end.subtract(a.origin()));
+        float up = Math.max(1, a.seed()), own = t - up, seed = seedOf(end);
+        int n = 18;
+        if (own < 0) {
+            float k = clamp(t / up, 0, 1), out = Beats.ease(Beats.Ease.DRIVE, clamp(t / 7, 0, 1)), tight = smooth(up - 7, up, t);
+            Vec3[] line = line(tip, tip.lerp(end, out), n);
+            float[] w = new float[n + 1], al = new float[n + 1];
+            for (int i = 0; i <= n; i++) {
+                float u = i / (float) n;
+                // It shivers, and stops shivering as he means it.
+                line[i] = line[i].add(0, .05 * (1 - tight) * sin(u * 26 + c.time() * 1.7F) * sin(u * PI), 0);
+                w[i] = .02F + .03F * tight; al[i] = (.35F + .6F * k) * (1 - .3F * u);
+            }
+            c.ribbon(line, w, HOT, al);
+            Radiance.glow(c, tip, .1F + .16F * k, VIOLET, .5F + .5F * k, .9F, .3F, seed);
+            return;
+        }
+        if (own > 16) return;
+        float open = 1 - smooth(0, 9, own), run = clamp(own / 1.5F, 0, 1);
+        Vec3 from = a.origin();
+        Vec3[] line = line(from, from.lerp(end, run), n);
+        float[] w = new float[n + 1], al = new float[n + 1];
+        for (int i = 0; i <= n; i++) { float u = i / (float) n; w[i] = .05F + .2F * open * (.6F + .4F * u); al[i] = open; }
+        Radiance.plasma(c, line, w, al, VIOLET, .05F, .95F, seed);
+        Refraction.streak(c, line[0], line[n], .5F, .9F, .9F * open, .5F, .3F, open);
+        // The blade itself, on edge: from the ground to over their heads, gone in a few ticks.
+        if (c.glow() && own < 6) {
+            float shine = 1 - own / 6;
+            for (int i = 0; i < n; i++) {
+                Vec3 p = line[i], q = line[i + 1], low = new Vec3(0, -1.3, 0), high = new Vec3(0, .85 * shine, 0);
+                c.tri(p.add(low), q.add(low), q.add(high), VIOLET, .1F * shine, .1F * shine, .5F * shine);
+                c.tri(p.add(low), q.add(high), p.add(high), VIOLET, .1F * shine, .5F * shine, .5F * shine);
+            }
+        }
+        Vec3 g0 = from.subtract(0, 1.33, 0), g1 = end.subtract(0, 1.33, 0);
+        Radiance.rift(c, g0, g1, .3F, run < 1 ? run : 1 + own / 20, VIOLET, 1 - smooth(9, 16, own), seed);
+        if (own < 14) for (int i = 0; i < 5; i++) sparks(c, g0.lerp(g1, (i + .7) / 5.4).add(0, .15, 0), way.add(0, 1.3, 0), own - i * .3F, 9, 6, .34F, VIOLET, (int) (seed * 99) + i);
+    }
+
+    /**
+     * The thread he draws somebody's power out on: it feels its way out of his hand to their forehead, and then what they can do
+     * comes down it to him in its own colour, faster and brighter until he has all of it.
+     */
+    private static void hunger(Canvas c, Active a, float t) {
+        Entity body = a.bound(c), who = c.level.getEntity(a.seed() >> 6);
+        if (body == null || who == null || !who.isAlive()) return;
+        Vec3 h = Dragonskin.drawn(body.getId(), Point.RIGHT_CLAW), hand = h == null ? body.getPosition(c.partial()).add(0, 1.4, 0) : h;
+        // (Seen from behind their own eyes it would be all they saw.)
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        boolean mine = who == mc.player && mc.options.getCameraType().isFirstPerson();
+        Vec3 brow = who.getEyePosition(c.partial()).add(flatWay(hand.subtract(who.position())).scale(.34)).add(0, mine ? -.28 : .08, 0);
+        float up = InheritanceGeometry.HUNGER, takes = InheritanceGeometry.HUNGER_TAKES, own = t - up, over = up + takes;
+        float[] tint = rgb(com.jayptucker.heroesevolved.mimicry.MimicColors.color((a.seed() & 63) - 1));
+        float reach = Beats.ease(Beats.Ease.SMOOTH, clamp(t / (up - 4), 0, 1)), drawn = clamp(own / takes, 0, 1), fade = 1 - smooth(over, over + 8, t);
+        int n = 26;
+        double far = hand.distanceTo(brow);
+        Vec3 way = norm(brow.subtract(hand)), side = norm(way.cross(UP)), lift = side.cross(way);
+        for (int strand = 0; strand < 2; strand++) {
+            Vec3[] line = new Vec3[n + 1];
+            float[] w = new float[n + 1], al = new float[n + 1];
+            for (int i = 0; i <= n; i++) {
+                float u = i / (float) n * reach, belly = sin(u * PI), turn = u * (float) far * .8F + c.time() * (.12F + .3F * drawn) + strand * PI;
+                line[i] = hand.lerp(brow, u).add(side.scale(cos(turn) * belly * (.1 + .16 * drawn))).add(lift.scale(sin(turn) * belly * (.1 + .16 * drawn)));
+                // What is coming down it: pulses from them to him.
+                float pulse = own < 0 ? 0 : (float) Math.pow(.5 + .5 * sin(u * 16 + c.time() * (.5F + .8F * drawn) + strand * 2), 4);
+                w[i] = .035F + .05F * drawn + .14F * pulse; al[i] = fade * (own < 0 ? .5F : .55F + .45F * pulse) * (i == n && reach < 1 ? .2F : 1);
+            }
+            Radiance.plasma(c, line, w, al, strand == 0 ? tint : own < 0 ? VIOLET : tint, .12F, .35F + .3F * drawn, a.seed() * .01F + strand);
+        }
+        if (own >= 0) {
+            float beat = .5F + .5F * sin(own * (.35F + .5F * drawn));
+            Radiance.glow(c, brow, .22F + .1F * beat, tint, fade * (1 - .6F * drawn), .8F, .4F, .3F);
+            Radiance.glow(c, hand, .16F + .55F * drawn, tint, fade * (.5F + .5F * beat), .85F, .6F, .7F);
+            Radiance.lamp(c, hand, 3 + 6 * drawn, tint, fade * (.3F + .6F * drawn), false, 0, .4F);
+            // Motes of it lifting off them, all the way down.
+            Vec3 chest = who.getPosition(c.partial()).add(0, 1, 0);
+            for (int i = 0; i < (minimal() ? 4 : 10); i++) {
+                float life = positiveModulo(own * .045F + hash(a.seed(), i), 1), ang = hash(a.seed(), i + 40) * TWO_PI;
+                Vec3 p = chest.add(cos(ang) * .5 * (1 - life), -.8 + 1.6 * life, sin(ang) * .5 * (1 - life));
+                Radiance.glow(c, p, .07F, tint, fade * sin(life * PI), .9F, .2F, i * .1F);
+            }
+        }
+        if (t >= over) { float k = (t - over) / 9; c.ring(hand, way, .2F + 1.1F * easeOut(k), .1F * (1 - k), 0, TWO_PI, HOT, 1 - k); }
     }
 
     // =====================================================================================================
