@@ -66,7 +66,8 @@ final class LampArt {
             float k = i / (float) n;
             line[i] = at.add(way.scale((1.2 + (LabGeometry.BEAM - 1.2) * k) * near));
             w[i] = s * wide * (.55F + 7.5F * k);
-            a[i] = Math.min(1, faint * .62F * (1 - k) * (1 - k * .4F));
+            // Made stronger, its far end would show as an edge: it thins out sooner.
+            a[i] = Math.min(1, faint * .62F * (float) Math.pow(1 - k, strong > 1 ? 1.8 : 1) * (1 - k * .4F));
         }
         Radiance.column(c, line, w, a, BEAM, .25F, 41);
         // The lamp itself, brighter for the moment the beam comes round to you.
