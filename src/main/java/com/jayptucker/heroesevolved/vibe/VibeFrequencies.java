@@ -143,7 +143,33 @@ public final class VibeFrequencies {
     public static @Nullable Frequency get(ServerPlayer player, int slot) {
         if (slot == DEATH) return WayBack.frequency(player);
         if (slot == VISION) return VibeVisions.spot(player);
+        if (slot >= FRIENDS) { ServerPlayer friend = friend(player, slot); return friend == null ? null : beside(friend); }
         return slot < 0 || slot >= MOST ? null : all(player)[slot];
+    }
+
+    // --- Friends on the Dial ---
+
+    /** Slots from here on are teammates, each by their own number, so a pick stays theirs whoever comes and goes. */
+    public static final int FRIENDS = FrequencyListPayload.FRIENDS;
+    private static final int MOST_FRIENDS = 8;
+
+    private static int friendSlot(ServerPlayer friend) { return FRIENDS + (friend.getUUID().hashCode() & 0xFFFF); }
+    /** Teammates who are about, nearest first: only a real team counts, not everyone who can't be hurt. */
+    static List<ServerPlayer> friends(ServerPlayer player) {
+        if (!VibeMoves.has(player, "friends_on_the_dial") || player.getTeam() == null) return List.of();
+        return player.server.getPlayerList().getPlayers().stream()
+                .filter(f -> f != player && f.isAlive() && !f.isSpectator() && player.isAlliedTo(f) && VibeBreaches.travelWorld(f.serverLevel()))
+                .sorted(java.util.Comparator.comparingDouble(f -> f.level() == player.level() ? f.distanceToSqr(player) : Double.MAX_VALUE))
+                .limit(MOST_FRIENDS).toList();
+    }
+    private static @Nullable ServerPlayer friend(ServerPlayer player, int slot) {
+        for (ServerPlayer f : friends(player)) if (friendSlot(f) == slot) return f;
+        return null;
+    }
+    /** Two steps in front of them, coming out toward them. */
+    private static Frequency beside(ServerPlayer friend) {
+        Vec3 ahead = Vec3.directionFromRotation(0, friend.getYRot());
+        return new Frequency(friend.getGameProfile().getName(), "", friend.level().dimension().location(), friend.position().add(ahead.scale(2.2)), friend.getYRot() + 180);
     }
 
     private static void save(ServerPlayer player, Frequency[] slots) {
@@ -209,7 +235,8 @@ public final class VibeFrequencies {
         if (!VibeBreaches.travelWorld(player.serverLevel())) return VibeBreaches.sealedHere(player.serverLevel());
         ServerLevel world = world(player, frequency);
         if (world == null) return "restricted";
-        if (world != player.serverLevel() && !worlds(player)) return "other_world";
+        // A friend is reached wherever they are.
+        if (world != player.serverLevel() && !worlds(player) && friends(player).stream().noneMatch(f -> beside(f).equals(frequency))) return "other_world";
         BlockPos feet = BlockPos.containing(frequency.feet());
         if (!world.getWorldBorder().isWithinBounds(feet) || feet.getY() < world.getMinBuildHeight()
                 || feet.getY() + 3 >= world.getMaxBuildHeight()) return "no_exit";
@@ -249,6 +276,10 @@ public final class VibeFrequencies {
             deathNote = refused == null ? "" : "vibe.heroesevolved." + refused;
             if (death != null) entries.add(entry(player, DEATH, death, refused == null));
         }
+        for (ServerPlayer friend : friends(player)) {
+            Frequency place = beside(friend);
+            entries.add(entry(player, friendSlot(friend), place, refusal(player, place) == null));
+        }
         int level = PlayerProgressionService.getPowerLevel(player);
         int selected = mode == FrequencyListPayload.BREACH ? last(player) : -1;
         PacketDistributor.sendToPlayer(player, new FrequencyListPayload(mode, entries, slots(player),
@@ -274,7 +305,8 @@ public final class VibeFrequencies {
     public static boolean choose(ServerPlayer player, int op, int slot, String name) {
         if (com.jayptucker.heroesevolved.telepathy.PossessionService.locked(player)) return false;
         if (!VibeService.nativePower(player) || !VibeBreaches.canOpen(player)) return false;
-        boolean special = op == FrequencyChoicePayload.SELECT && (slot == -1 || slot == DEATH);
+        boolean special = op == FrequencyChoicePayload.SELECT && (slot == -1 || slot == DEATH)
+                || slot >= FRIENDS && (op == FrequencyChoicePayload.SELECT || op == FrequencyChoicePayload.GLIMPSE);
         if (!special && (slot < 0 || slot >= slots(player))) return VibeBreaches.fail(player, "slot_locked");
         int mode = MODES.getOrDefault(player.getUUID(), 0);
         return switch (op) {
@@ -387,7 +419,7 @@ public final class VibeFrequencies {
         if (VibeVisions.spot(player) != null) return VISION;
         int last = last(player);
         if (last == DEATH) return WayBack.unlocked(player) ? DEATH : -1;
-        if (last < 0 || last >= slots(player)) return -1;
+        if (last < 0 || last >= slots(player) && last < FRIENDS) return -1;
         return refusal(player, get(player, last)) == null ? last : -1;
     }
 
@@ -408,8 +440,8 @@ public final class VibeFrequencies {
             if (player.server != server) continue;
             if (player.serverLevel() != pending.origin() || !VibeBreaches.canOpen(player)) {
                 cancelPending(player);
-            } else if (pending.slot() >= slots(player) || !pending.frequency().equals(get(player, pending.slot()))
-                    || now >= pending.expires()) {
+            } else if (pending.slot() >= slots(player) && pending.slot() < FRIENDS || now >= pending.expires()
+                    || (pending.slot() >= FRIENDS ? get(player, pending.slot()) == null : !pending.frequency().equals(get(player, pending.slot())))) {
                 cancelPending(player);
                 VibeBreaches.fail(player, pending.slot() == DEATH ? "way_back.no_ground" : "no_exit");
             } else if (loaded(pending.target(), pending.frequency(), pending.slot())) {

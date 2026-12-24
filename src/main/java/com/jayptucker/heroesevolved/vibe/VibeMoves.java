@@ -188,13 +188,13 @@ public final class VibeMoves {
     static void forget(ServerPlayer p) {
         Casts.forget(p, ModAbilities.VIBE_ID);
         FLAGS.remove(p.getUUID()); PACES.remove(p.getUUID());
-        Late.forget(p); Doors.forget(p); Guards.forget(p); Plates.forget(p); Tunes.forget(p); Beats.forget(p);
+        Late.forget(p); Doors.forget(p); Guards.forget(p); Plates.forget(p); Tunes.forget(p); Beats.forget(p); Listening.forget(p);
         Bands.BANDS.forget(p);
     }
 
     static void clear() {
         FLAGS.clear(); PACES.clear();
-        Late.clear(); Doors.clear(); Guards.clear(); Plates.clear(); Tunes.clear(); Beats.clear();
+        Late.clear(); Doors.clear(); Guards.clear(); Plates.clear(); Tunes.clear(); Beats.clear(); Listening.clear();
         Bands.BANDS.clear();
     }
 }

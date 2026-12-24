@@ -336,7 +336,9 @@ public final class Beats {
     /** Whoever is open takes half as much again, from anybody. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void hurt(LivingIncomingDamageEvent event) {
-        if (BEATS.isEmpty() || event.getSource().getEntity() == null || event.getAmount() <= 0) return;
+        if (event.getAmount() <= 0) return;
+        if (event.getSource().getEntity() instanceof ServerPlayer near) Bands.friendStruck(near, event.getEntity().position());
+        if (BEATS.isEmpty() || event.getSource().getEntity() == null) return;
         LivingEntity t = event.getEntity();
         if (open(t)) event.setAmount(event.getAmount() * 1.5F);
         // Say When: a friend who sees the ring and strikes on it counts for the viber.

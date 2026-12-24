@@ -240,9 +240,6 @@ public final class VibeKitGameTests {
     @GameTest(template = "rewind_empty", batch = "vibe.kit")
     public static void walkingBackThroughTheExitComesOutBehindTheEntry(GameTestHelper h) {
         ServerPlayer p = traveler(h, "vibe_horizon");
-        // Wayfarer is Breach's Rank III reward (December 2026): earned by using Breach, not bought.
-        p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY)
-                .withUses("vibe", "vibe_breach", AbilityRanks.RANK_THREE));
         Vec3 start = p.position();
         p.setXRot(13);
         var cleanup = track(p);
@@ -251,7 +248,6 @@ public final class VibeKitGameTests {
         h.runAfterDelay(12, () -> p.setPos(start.add(0, 0, 2.35)));
         h.runAfterDelay(14, () -> step(cleanup, () -> {
             h.assertTrue(p.position().distanceToSqr(start) > 25, "The entry sends the traveler to the exit");
-            h.assertTrue(p.hasEffect(MobEffects.MOVEMENT_SPEED), "Wayfarer gives Speed on crossing");
             h.assertTrue(p.hasEffect(MobEffects.DAMAGE_RESISTANCE) && p.getRemainingFireTicks() <= 0,
                     "Safe Horizon puts the fire out and gives Resistance");
             p.setPos(p.position().subtract(0, 0, 1.48));

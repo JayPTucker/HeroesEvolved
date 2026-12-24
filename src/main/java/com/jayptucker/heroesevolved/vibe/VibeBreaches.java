@@ -683,7 +683,9 @@ public final class VibeBreaches {
     static boolean mark(ServerPlayer player) {
         if (!canOpen(player)) return false;
         if (!breachWorld(player.serverLevel())) return fail(player, "restricted");
-        Mouth exit = aimedExit(player, upright(player, 89.99F));
+        // While the wind still shows the doors that were opened here, looking at one marks that.
+        DoorMemory.Door old = Listening.looked(player);
+        Mouth exit = old != null ? Mouth.grounded(player.serverLevel(), old.feet(), Vec3.directionFromRotation(0, old.yaw()), old.yaw()) : aimedExit(player, upright(player, 89.99F));
         if (exit == null) return fail(player, "no_exit");
         unmark(player, false);
         long until = player.serverLevel().getGameTime() + VibeGeometry.MARKER_TICKS;
@@ -1695,6 +1697,8 @@ public final class VibeBreaches {
         } finally {
             CROSSING.remove(player.getUUID());
         }
+        // Nobody's client is behind a stand-in player, and its connection carries nothing.
+        if (player instanceof net.neoforged.neoforge.common.util.FakePlayer) player.setPos(at);
         player.resetFallDistance();
         StyleOps.push(player, velocity);
         VibeService.prime(player);
