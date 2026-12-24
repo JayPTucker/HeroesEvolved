@@ -12,9 +12,10 @@ allprojects {
                 runs {
                     client {
                         gameDirectory = project.file('build/cutscene-preview')
-                        programArguments.addAll('--width', '1600', '--height', '1000')
+                        def size = (project.findProperty('size') ?: '1600x1000').toString().split('x')
+                        programArguments.addAll('--width', size[0], '--height', size[1])
                         systemProperty('heroes.preview.cutscene', 'true')
-                        ['scenes', 'stop', 'every', 'from', 'to'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                        ['scenes', 'stop', 'every', 'from', 'to', 'frames'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
                     }
                 }
             }

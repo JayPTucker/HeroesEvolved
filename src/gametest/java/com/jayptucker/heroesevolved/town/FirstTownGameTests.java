@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.town;
 
 import com.jayptucker.heroesevolved.dungeon.Sealed;
-import com.jayptucker.heroesevolved.newworld.CloudGeometry;
+import com.jayptucker.heroesevolved.newworld.LoadingGeometry;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
@@ -128,23 +128,26 @@ public final class FirstTownGameTests {
     private static double flat(BlockPos a, BlockPos b) { return Math.sqrt(a.atY(0).distSqr(b.atY(0))); }
 
     /**
-     * The clouds they fall through while their game loads the land ({@link CloudGeometry}): two to three seconds and a half
-     * when it is there at once, with the gap opened and shut in that; and they let go of everybody, nothing drawn at all,
-     * before the server gives up on holding them in the sky.
+     * The loading fall, while their game loads the land ({@link LoadingGeometry}): about five seconds when it is there at
+     * once, their eyes open by then; and it lets go of everybody, nothing drawn at all, before the server gives up on
+     * holding them in the sky. Their lids never shut in between, however long it takes: that blink means it is over.
      */
-    @GameTest(template = "rewind_empty", batch = "firsttown.clouds", timeoutTicks = 40)
-    public static void theCloudsAlwaysLetGo(GameTestHelper h) {
-        int fast = 0, never = 0;
-        while (!CloudGeometry.over(fast, 1)) fast++;
-        while (!CloudGeometry.over(never, 0)) h.assertTrue(++never < 20 * 90, "They let go with nothing drawn");
-        h.assertTrue(fast >= 40 && fast + CloudGeometry.OUT <= 70, "On a fast computer they last " + (fast + CloudGeometry.OUT) / 20F + " s");
-        h.assertTrue(never >= 20 * 40 && never + CloudGeometry.OUT + 20 < NewWorldGeometry.HANG_MOST, "and at most " + (never + CloudGeometry.OUT) / 20F + " s, before the server lets them drop");
-        h.assertTrue(CloudGeometry.gap(CloudGeometry.IN) == 0 && CloudGeometry.gap(fast) == 0 && CloudGeometry.glint(fast) == 0, "The gap opens after the first white and has shut before the last");
-        float widest = 0, brightest = 0;
-        for (int t = 0; t <= fast; t++) { widest = Math.max(widest, CloudGeometry.gap(t)); brightest = Math.max(brightest, CloudGeometry.glint(t)); }
-        h.assertTrue(widest == 1 && brightest > .95F, "and the town and its dome are seen in it");
-        // The farther in, the less of the land is asked for: a slow computer isn't held for what it can hardly draw.
-        for (int t = 1; t < never; t++) h.assertTrue(CloudGeometry.round(t) <= CloudGeometry.round(t - 1) && CloudGeometry.round(t) >= 2, "Never more is asked for at " + t);
+    @GameTest(template = "rewind_empty", batch = "firsttown.loading", timeoutTicks = 40)
+    public static void theLoadingFallAlwaysLetsGo(GameTestHelper h) {
+        int fast = 0, never = 0, blink = LoadingGeometry.SHUT + LoadingGeometry.DARK;
+        while (!LoadingGeometry.over(fast, 1)) fast++;
+        while (!LoadingGeometry.over(never, 0)) h.assertTrue(++never < 20 * 90, "It let go with nothing drawn");
+        h.assertTrue(fast >= LoadingGeometry.OPENED + 20 && fast + blink <= 120, "On a fast computer it lasts " + (fast + blink) / 20F + " s");
+        h.assertTrue(never >= 20 * 40 && never + blink + 20 < NewWorldGeometry.HANG_MOST, "and at most " + (never + blink) / 20F + " s, before the server lets them drop");
+        h.assertTrue(LoadingGeometry.open(LoadingGeometry.IN) == 0 && LoadingGeometry.open(LoadingGeometry.LOST) == 0, "Their eyes open after the first light has gone, and fall shut once");
+        for (int t = LoadingGeometry.OPENED; t <= never; t++) h.assertTrue(LoadingGeometry.open(t) > .4F, "and never again until the land is there: at " + t);
+        h.assertTrue(LoadingGeometry.shutting(0) == 1 && LoadingGeometry.shutting(LoadingGeometry.SHUT) == 0, "Then they shut on it");
+        // They leave their own eyes as low as whoever had no loading fall.
+        double fallen = LoadingGeometry.FALL * (NewWorldGeometry.EYES - LoadingGeometry.EYES_FROM);
+        h.assertTrue(Math.abs(fallen - NewWorldGeometry.EYES_DROP) < .01 && LoadingGeometry.FALL <= NewWorldGeometry.THROWN, "They fall " + fallen + " in their own eyes, no faster than they are thrown after");
+        h.assertTrue(LoadingGeometry.EYES_FROM + LoadingGeometry.CLEAR + 20 <= NewWorldGeometry.EYES_TURN, "with a second of clear sky before they roll over");
+        // The longer it takes, the less of the land is asked for: a slow computer isn't held for what it can hardly draw.
+        for (int t = 1; t < never; t++) h.assertTrue(LoadingGeometry.round(t) <= LoadingGeometry.round(t - 1) && LoadingGeometry.round(t) >= 2, "Never more is asked for at " + t);
         h.succeed();
     }
 

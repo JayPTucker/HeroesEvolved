@@ -125,6 +125,7 @@
     "ColorfulHeartsMaxMixin",
     "ColorfulHeartsDrawMixin",
     "CameraSectionsMixin",
+    "LandBehindMixin",
     "LandBelowMixin",
     "LandBelowIrisMixin",
     "LandBelowSodiumMixin",
