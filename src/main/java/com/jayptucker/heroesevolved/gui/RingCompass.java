@@ -186,7 +186,7 @@ final class RingCompass {
     private float x(int b, float at, float across) { float d = CompassTree.BEARING[b]; return cx + (float) Math.cos(d) * at * c.rx - sin(d) * across; }
     private float y(int b, float at, float across) { float d = CompassTree.BEARING[b]; return cy + sin(d) * at * c.ry + (float) Math.cos(d) * across; }
     /** Curve swings from one node to the next, always round the outside of it. */
-    private float swing(int b, float at) { return b == 0 ? r * .052F * (float) Math.cos(Math.PI * (at - ring(0)) / .152F) * clamp01((at - .1F) / .1F) : 0; }
+    private float swing(int b, float at) { return b == 0 ? r * .052F * (float) Math.cos(Math.PI * (at - ring(0)) / (ring(1) - ring(0))) * clamp01((at - .1F) / .1F) : 0; }
 
     private void streak(Light light, int b, float r0, float r1, float off, float w, float[] col, float alpha, float gleam) {
         if (alpha <= .003F || r1 - r0 < .012F) return;

@@ -46,6 +46,14 @@ public final class CompassTreePreview {
             {"entropy", 30, 2, 33, "handful", 0, 0}, {"entropy", 30, 4, 33, "undercut", 0, 0}, {"entropy", 16, 4, 12, "taken_apart", 52, 70}};
     private static final String ONLY = System.getProperty("heroes.preview.compass.only", "");
     private static final int FRAMES = 70;
+    /** {@code -Pevery}: every power's Build page, old and new, at the window sizes and GUI scales players use. */
+    private static final boolean EVERY = Boolean.getBoolean("heroes.preview.compass.every");
+    /** {window width, height, GUI scale}: 960 by 540, 640 by 360, 480 by 270 and 427 by 240 to lay a menu out in. */
+    private static final int[][] SIZES = {{1920, 1080, 2}, {1920, 1080, 3}, {1920, 1080, 4}, {1280, 720, 3}};
+    private record Every(String power, int level, int spend, int[] size) {}
+    private static final List<Every> ALL = new ArrayList<>();
+    private static int each;
+    private static long since;
     private static boolean shown;
     private static int ticks, frames;
 
@@ -59,6 +67,7 @@ public final class CompassTreePreview {
     @SubscribeEvent public static void rendered(RenderFrameEvent.Post event) {
         if (!shown) return;
         Minecraft mc = Minecraft.getInstance();
+        if (EVERY) { every(mc); return; }
         int shot = frames / FRAMES, step = frames++ % FRAMES;
         if (shot >= SHOTS.length) { if (step == 2) PreviewQuiet.quit(); return; }
         Object[] s = SHOTS[shot];
@@ -67,6 +76,53 @@ public final class CompassTreePreview {
         mouse(mc, (Integer) s[5] / 100.0, (Integer) s[6] / 100.0);
         if (step == FRAMES - 2)
             Screenshot.grab(mc.gameDirectory, String.format("%02d-%s-level%d-scale%d.png", shot + 1, s[0], (Integer) s[1], (Integer) s[2]), mc.getMainRenderTarget(), m -> { });
+    }
+
+    /** One photograph of each page once its art has had time to grow and settle. */
+    private static void every(Minecraft mc) {
+        if (ALL.isEmpty()) {
+            for (String power : new java.util.TreeSet<>(SkillCatalog.powers())) {
+                if (!ONLY.isEmpty() && !List.of(ONLY.split(",")).contains(power)) continue;
+                boolean compass = SkillCatalog.compass(power);
+                for (int[] size : SIZES) ALL.add(new Every(power, compass ? 30 : 20, 99, size));
+                if (compass) for (int[] size : SIZES) ALL.add(new Every(power, 20, 18, size));
+            }
+        }
+        if (each >= ALL.size()) { PreviewQuiet.quit(); return; }
+        Every e = ALL.get(each);
+        long now = net.minecraft.Util.getMillis();
+        if (since == 0) {
+            since = now;
+            mc.getWindow().setWindowed(e.size[0], e.size[1]);
+            show(mc, e.power, e.level, e.size[2], e.spend, "");
+        }
+        mouse(mc, 0, 0);
+        // Art that grows has grown by the first size's photograph; the other sizes only need a few frames.
+        if (now - since < (SkillCatalog.compass(e.power) && e.size == SIZES[0] ? 2600 : 450)) return;
+        Screenshot.grab(mc.gameDirectory, String.format("every-%s-level%d-%dx%d-scale%d.png", e.power, e.level, e.size[0], e.size[1], e.size[2]), mc.getMainRenderTarget(), m -> { });
+        PreviewQuiet.check("TREE_PAGE", tidy(mc), e.power + " level " + e.level + " " + e.size[0] + "x" + e.size[1] + " scale " + e.size[2] + ": every name whole and on nothing else" + how);
+        since = 0;
+        each++;
+    }
+
+    private static String how = "";
+    /** Asks the open page whether every skill's name was written whole and clear of everything else. */
+    private static boolean tidy(Minecraft mc) {
+        try {
+            for (String part : List.of("compass", "columns")) {
+                var field = PowersScreen.class.getDeclaredField(part);
+                field.setAccessible(true);
+                Object laid = field.get(mc.screen);
+                if (laid instanceof com.jayptucker.heroesevolved.gui.CompassTree tree) { how = " (letters " + tree.lettering() + ", " + Math.round(tree.share() * 100) + "% words)"; return tree.lettering() > 0; }
+                if (laid == null) continue;
+                how = " (" + laid.toString().replaceAll("(shift|wide)=[^,\\]]*, ", "") + ")";
+                var whole = laid.getClass().getDeclaredMethod("whole");
+                whole.setAccessible(true);
+                return (Boolean) whole.invoke(laid);
+            }
+            how = " (no tree)";
+            return false;
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
     /** Puts the menu's mouse somewhere without moving the real one. */
