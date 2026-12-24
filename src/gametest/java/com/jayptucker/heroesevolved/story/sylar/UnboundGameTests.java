@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.story.sylar;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.admin.AdminEvents;
+import com.jayptucker.heroesevolved.network.AdminStatePayload;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.cryo.TemporaryBlocks;
 import com.jayptucker.heroesevolved.dampener.Dampening;
@@ -226,6 +228,59 @@ public final class UnboundGameTests {
         }, p));
     }
 
+    /**
+     * The real things, when the run has them ({@code -Pterralith=<folder with their jars>}, docs/agents/testing.md): Industrial
+     * Foregoing's Mob Imprisonment Tool, used as a player uses it and then by its own code past every event, and its Stasis
+     * Chamber working under him. Without the mod there is nothing to try, and {@link Traps} stands in for it above.
+     */
+    @GameTest(template = "rewind_empty", batch = "sylar.unbound_real", timeoutTicks = 700)
+    public static void industrialForegoingsOwnTrapsDontHoldHim(GameTestHelper h) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("industrialforegoing")) { h.succeed(); return; }
+        reset(h);
+        ServerPlayer p = player(h, ModAbilities.QUAKE_ID, 4, "unbound-real");
+        var tool = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("industrialforegoing:mob_imprisonment_tool"));
+        var chamber = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("industrialforegoing:stasis_chamber"));
+        SylarEntity s;
+        BlockPos[] put = new BlockPos[1];
+        int[] outs = new int[1];
+        try {
+            h.assertTrue(tool != net.minecraft.world.item.Items.AIR && chamber != Blocks.AIR, "Both are still called that");
+            s = duel(h, p, 100_000);
+            at(p, s.position().add(2, 0, 0));
+            // It takes a pig, so it works here at all.
+            var pig = EntityType.PIG.create(p.serverLevel());
+            pig.setPos(p.position().add(0, 0, 1));
+            p.serverLevel().addFreshEntity(pig);
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(tool));
+            p.interactOn(pig, InteractionHand.MAIN_HAND);
+            h.assertTrue(pig.isRemoved(), "The tool takes a pig");
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(tool));
+            p.interactOn(s, InteractionHand.MAIN_HAND);
+            h.assertTrue(!s.isRemoved(), "but not him");
+            tool.interactLivingEntity(p.getMainHandItem(), p, s, InteractionHand.MAIN_HAND);
+            h.assertTrue(!s.isRemoved() && SylarDuel.running(), "nor by its own code");
+        } catch (RuntimeException | AssertionError error) { over(h, p); throw error; }
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(s.unbound().outs() == 1, "He steps out of its reach"))
+                .thenIdle(Unbound.AGAIN + 40)
+                .thenExecute(step(h, () -> {
+                    outs[0] = s.unbound().outs();
+                    put[0] = s.blockPosition().below();
+                    s.setPos(Vec3.atBottomCenterOf(s.blockPosition()));
+                    p.serverLevel().setBlock(put[0], chamber.defaultBlockState(), Block.UPDATE_ALL);
+                    var power = p.serverLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, put[0], net.minecraft.core.Direction.DOWN);
+                    if (power != null) for (int i = 0; i < 200; i++) power.receiveEnergy(100_000, false);
+                    h.assertTrue(power != null && power.getEnergyStored() > 0, "The chamber has power");
+                }, p))
+                .thenIdle(120)
+                .thenExecute(step(h, () -> {
+                    p.serverLevel().setBlock(put[0], Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+                    h.assertTrue(!s.isNoAi() && s.unbound().outs() > outs[0], "Its field doesn't hold him: " + s.unbound().status() + ", " + s.isNoAi());
+                    over(h, p);
+                }, p))
+                .thenSucceed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "sylar.unbound_time", timeoutTicks = 700)
     public static void stoppedTimeHasHimForASecondAndASuperForItsWhole(GameTestHelper h) {
         reset(h);
@@ -282,6 +337,34 @@ public final class UnboundGameTests {
                     over(h, owner, friend);
                 }, owner, friend))
                 .thenSucceed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "sylar.unbound_admin", timeoutTicks = 200)
+    public static void theConsoleShowsWhatHoldsHimAndDoesEachOfIt(GameTestHelper h) {
+        reset(h);
+        ServerPlayer p = player(h, ModAbilities.QUAKE_ID, 4, "unbound-admin");
+        var server = p.getServer();
+        try {
+            var before = row(server, p);
+            h.assertTrue(!before.active() && !before.canStart(), "Nothing to do while he fights nobody");
+            SylarEntity s = duel(h, p, 100_000);
+            at(p, s.position().add(4, 0, 0));
+            var now = row(server, p);
+            h.assertTrue(now.active() && now.canStart() && now.status().contains("Duel: nothing has tried to hold him"), now.status());
+            h.assertTrue(AdminEvents.start(server, p, "sylarunbound", 2).contains("stands still") && OwnClock.superHeld(s), "Held as a Super holds him");
+            h.assertTrue(AdminEvents.start(server, p, "sylarunbound", 2).contains("a moment ago"), "and not twice running");
+            AdminEvents.cancel(server, p, "sylarunbound");
+            h.assertTrue(!OwnClock.superHeld(s), "Let go");
+            h.assertTrue(AdminEvents.start(server, p, "sylarunbound", 1).contains("closing") && s.unbound().flinging(), "The ring");
+            h.assertTrue(AdminEvents.start(server, p, "sylarunbound", 0).contains("stepped out") && s.unbound().outs() == 1, "Out of it");
+            h.assertTrue(row(server, p).status().contains("leaving unbound-admin alone"), row(server, p).status());
+            AdminEvents.cancel(server, p, "sylarunbound");
+            h.assertTrue(!s.unbound().flinging() && !row(server, p).status().contains("alone"), "and all of it forgotten");
+        } finally { over(h, p); }
+        h.succeed();
+    }
+    private static AdminStatePayload.EventEntry row(net.minecraft.server.MinecraftServer server, ServerPlayer p) {
+        return AdminEvents.describe(server, p).stream().filter(e -> e.id().equals("sylarunbound")).findFirst().orElseThrow();
     }
 
     @GameTest(template = "rewind_empty", batch = "sylar.unbound_hall", timeoutTicks = 900)

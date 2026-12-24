@@ -236,7 +236,7 @@ public final class Inheritance extends Duel {
     @Override protected void swing(Swing swing, int windup) { shown = swing; sylar.swing(swing, windup); }
 
     /** His body between blows: a new shape only when it changes. */
-    void body(Swing swing, int windup) { if (shown != swing) swing(swing, windup); }
+    void body(Swing swing, int windup) { if (shown != swing && !(swing == Swing.PROWL && sylar.unbound().gesturing())) swing(swing, windup); }
 
     @Override protected void showStance(float share) { if (share != shownStance) { shownStance = share; sylar.stance(share); } }
 

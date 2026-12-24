@@ -47,8 +47,10 @@ public final class OwnClock {
     /** He remarks on it at most this often. */
     private static final int SAYS_EVERY = 400;
 
-    /** From when each may be caught again; how long a Super has each; from when a Super may pin each again. */
-    private static final Map<UUID, Long> FREE = new HashMap<>(), SUPERS = new HashMap<>(), PINNABLE = new HashMap<>();
+    /** From when each may be caught again; from when a Super may pin each again; and whom a Super has. */
+    private static final Map<UUID, Long> FREE = new HashMap<>(), PINNABLE = new HashMap<>();
+    private record Hold(LivingEntity body, long from, long until) {}
+    private static final Map<UUID, Hold> SUPERS = new HashMap<>();
     /** By field (its own object, gone with it): until when it has each of them. */
     private static final Map<Object, Map<UUID, Long>> CAUGHT = new WeakHashMap<>();
     /** Who is stepping into whose field, and when: done on the server tick, never inside the question that found it. */
@@ -86,15 +88,24 @@ public final class OwnClock {
      * his whole fight with him, whatever caught him last. {@link #superLet} ends it early.
      */
     public static int superHold(LivingEntity body, int ticks) {
-        if (keeps(body) && ticks > 0) SUPERS.put(body.getUUID(), now(body) + ticks);
+        if (keeps(body) && ticks > 0) {
+            Hold hold = new Hold(body, now(body), now(body) + ticks);
+            SUPERS.put(body.getUUID(), hold);
+            draw(hold);
+        }
         return ticks;
     }
     public static void superLet(Entity body) { SUPERS.remove(body.getUUID()); }
     /** Whether a Super has {@code e} stopped now. */
     public static boolean superHeld(Entity e) {
         if (SUPERS.isEmpty()) return false;
-        Long until = SUPERS.get(e.getUUID());
-        return until != null && now(e) < until;
+        Hold hold = SUPERS.get(e.getUUID());
+        return hold != null && now(e) < hold.until;
+    }
+    /** The clock shut round him. Nobody's piece: one bound to him would stand still with his own time, before it is even drawn. */
+    private static void draw(Hold hold) {
+        LivingEntity body = hold.body;
+        if (body.level() instanceof ServerLevel level) TimeGeometry.show(level, Piece.TIME_STASIS, body.position(), body.getEyePosition(), body.getBbHeight(), null);
     }
     /** Whether a Super has anyone: the cheap question {@link TemporalMobTime#anyoneHeld} asks. */
     public static boolean anySuper() { return !SUPERS.isEmpty(); }
@@ -110,7 +121,6 @@ public final class OwnClock {
         if (now < PINNABLE.getOrDefault(s.getUUID(), Long.MIN_VALUE)) return false;
         PINNABLE.put(s.getUUID(), now + PIN + PIN_AGAIN);
         superHold(s, PIN);
-        TimeGeometry.show((ServerLevel) s.level(), Piece.TIME_STASIS, s.position(), s.getEyePosition(), s.getBbHeight(), s);
         return true;
     }
 
@@ -140,7 +150,11 @@ public final class OwnClock {
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) { tick(event.getServer()); }
 
     static void tick(MinecraftServer server) {
-        if (!SUPERS.isEmpty()) { long now = server.overworld().getGameTime(); SUPERS.values().removeIf(until -> now >= until); }
+        if (!SUPERS.isEmpty()) {
+            SUPERS.values().removeIf(hold -> now(hold.body) >= hold.until || hold.body.isRemoved());
+            // Drawn again before it fades (TIME_STASIS lasts 12 ticks), but not for a moment that is nearly over.
+            for (Hold hold : SUPERS.values()) if ((now(hold.body) - hold.from) % 10 == 0 && hold.until - now(hold.body) > 4) draw(hold);
+        }
         if (STEPS.isEmpty()) return;
         for (Step step : List.copyOf(STEPS)) {
             if (step.body.isRemoved() || !step.body.isAlive()) { STEPS.remove(step); continue; }

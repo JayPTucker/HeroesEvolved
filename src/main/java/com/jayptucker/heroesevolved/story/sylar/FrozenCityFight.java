@@ -516,6 +516,7 @@ public final class FrozenCityFight {
         else if (f.ticks < f.holdSwing || f.handAge >= 0) return;
         else if (f.spent > 0) { want = Swing.RECOVER; length = f.spent; }
         else if (f.recover > 0 && f.recovering > FrozenCityGeometry.CHAINED) { want = Swing.RECOVER; length = f.recover; }
+        else if (f.sylar.unbound().gesturing()) return;
         else want = Swing.GUARD;
         if (com.jayptucker.heroesevolved.story.actor.SwordMotion.swing(f.sylar.swing()) != want) f.sylar.swing(want, length);
     }

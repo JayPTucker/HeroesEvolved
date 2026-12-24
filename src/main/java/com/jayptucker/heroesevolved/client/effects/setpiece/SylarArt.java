@@ -1018,14 +1018,21 @@ final class SylarArt {
         int bars = minimal() ? 6 : 10;
         for (int i = 0; i < bars; i++) {
             double g = i * TWO_PI / bars;
-            float gone = Math.max(0, t - Mth.lerp(i / (float) bars, SHUT, UNSEATED)), spin = 14 + 20 * hash(a.seed(), i);
+            float gone = Math.max(0, t - Mth.lerp(i / (float) bars, SHUT, UNSEATED)), spin = 0.10F + 0.16F * hash(a.seed(), i);
             double out = r + (1 - in) * 1.1 + gone * (0.13 + 0.09 * hash(a.seed(), 30 + i));
             Vec3 mid = at(feet, g + gone * 0.02, out).add(0, tall / 2 + (1 - in) * 0.6 + gone * 0.16 - gone * gone * 0.012, 0);
             if (mid.y < feet.y) continue;
-            float roll = gone * spin * (i % 2 == 0 ? 1 : -1);
-            if (c.solid()) c.box(mid, 0.055F, tall * 0.96F, 0.055F, (float) -Math.toDegrees(g), roll * 0.6F, roll, BRASS, 1);
+            // Each a slim brass rod with a bead at either end, tumbling as it goes and drawn back to nothing: never a plank in your face.
+            float roll = gone * spin * (i % 2 == 0 ? 1 : -1), half = tall * 0.48F * (1 - 0.85F * smooth(5, 15, gone));
+            double tilt = Math.cos(roll) * Math.cos(roll * 0.6), lean = Math.cos(roll) * Math.sin(roll * 0.6);
+            Vec3 along = new Vec3(-Math.sin(roll) * Math.cos(g) - lean * Math.sin(g), tilt, -Math.sin(roll) * Math.sin(g) + lean * Math.cos(g)).scale(half);
+            if (c.solid()) {
+                c.box(mid, 0.026F, half, 0.026F, (float) g, roll * 0.6F, roll, BRASS, 1);
+                for (int end = -1; end <= 1; end += 2) c.box(mid.add(along.scale(end)), 0.05F, 0.05F, 0.05F, (float) g, roll * 0.6F, roll, GILT, 1);
+            }
             if (c.glow()) {
-                if (gone <= 0) c.line(mid.add(0, -tall * 0.48, 0), mid.add(0, tall * 0.48, 0), 0.03F, GILT, f * 0.5F * in, f * in);
+                // Hot from the hand that let it go, cooling as it flies.
+                beam(c, mid.subtract(along), mid.add(along), 0.07F, DEEP, BRASS, GILT, f * in * (gone <= 0 ? 0.75F : Math.max(0.25F, 1 - gone / 9)));
                 // Where it let go: a click of light, at its foot and its head.
                 if (gone > 0 && gone < 4) for (int end = 0; end < 2; end++) c.glow(at(feet, g, r).add(0, end * tall, 0), 0.22F, GILT, (1 - gone / 4) * f);
             }

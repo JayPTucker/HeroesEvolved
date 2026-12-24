@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.speed.SpeedService;
+import com.jayptucker.heroesevolved.story.actor.SwordMotion;
 import com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.time.OwnClock;
@@ -68,6 +69,8 @@ public final class Unbound {
     /** The throw: how long its ring takes to seat, how wide it is, and how he throws them (up, and away from him). */
     public static final int FLING = Piece.SYLAR_FLING_MARK.ticks;
     public static final double FLING_RADIUS = 1.7, FLING_REACH = 28, FLING_UP = 1.05, FLING_AWAY = 0.95;
+    /** How long after he is out he turns on whoever did it. */
+    private static final int TURNS = 9;
     /** A pen: nowhere {@link #PEN} blocks away that his feet could take him to. */
     static final double PEN = 7;
     private static final int PEN_CELLS = 220, SAYS_EVERY = 300, LINES = 4;
@@ -91,6 +94,12 @@ public final class Unbound {
     /** The throw on its way. */
     private record Fling(ServerPlayer who, Vec3 at, long lands) {}
     private @Nullable Fling fling;
+    /** Whom he is about to throw, once his arms are free again. */
+    private @Nullable ServerPlayer throwing;
+    private long throwAt;
+    /** What his body is doing about it (null: nothing), and until when. */
+    private @Nullable Swing gesture;
+    private long gestureEnds;
 
     Unbound(SylarEntity s) { this.s = s; }
 
@@ -147,7 +156,9 @@ public final class Unbound {
     void tick() {
         if (!(s.level() instanceof ServerLevel level)) return;
         if (fling != null && now() >= fling.lands) thrown(level);
+        if (throwing != null && now() >= throwAt) { ServerPlayer who = throwing; throwing = null; launch(who); }
         Ring ring = s.ring();
+        if (gesture != null && (now() >= gestureEnds || !swords() && (ring == null || !ring.idle()))) rest();
         if (ring == null || !s.isAlive()) { due = false; missed = nowhere = walled = 0; ticked = s.tickCount; return; }
         Meddling.strip(s);
         if (Meddling.held(s) || OwnClock.superHeld(s)) { missed = nowhere = walled = 0; ticked = s.tickCount; return; }
@@ -255,6 +266,7 @@ public final class Unbound {
         stood = to;
         Entity face = next != null ? next : who;
         if (face != null) face(face.position());
+        gesture(Swing.SHED, 3, 20);
         SetPiecePayload.send(level, Piece.SYLAR_ARRIVE, to, to.add(0, 1.6, 0), 1, s);
         s.sound(to, ModSounds.TIME_BLINK.get(), 1, 0.7F);
         if (next != null && next != who) after(next, AFTER);
@@ -264,7 +276,7 @@ public final class Unbound {
             shunUntil = now() + SHUNS;
             again = tries.merge(who.getUUID(), 1, Integer::sum) > 1;
             SylarVoice.warn(who, "story.heroesevolved.sylar.warn.unbound");
-            if (again || s.getRandom().nextBoolean()) launch(who);
+            if (again || s.getRandom().nextBoolean()) { throwing = who; throwAt = now() + TURNS; }
         }
         if (now() - said >= SAYS_EVERY) {
             said = now();
@@ -274,12 +286,16 @@ public final class Unbound {
         return true;
     }
 
-    /** Whom he goes for instead: whoever is farthest from {@code who}, that he can fight; {@code who} themselves if there is nobody else. */
-    private static @Nullable ServerPlayer next(Ring ring, @Nullable ServerPlayer who) {
+    /**
+     * Whom he goes for instead: whoever is farthest from {@code who} (or from where he was held, if he can't tell who did it),
+     * that he can fight; {@code who} themselves if there is nobody else.
+     */
+    private @Nullable ServerPlayer next(Ring ring, @Nullable ServerPlayer who) {
         ServerPlayer best = null;
+        Entity from = who != null ? who : s;
         for (ServerPlayer p : ring.fighters()) {
             if (p == who || OwnClock.helpless(p)) continue;
-            if (best == null || who != null && p.distanceToSqr(who) > best.distanceToSqr(who)) best = p;
+            if (best == null || p.distanceToSqr(from) > best.distanceToSqr(from)) best = p;
         }
         return best != null ? best : who != null && ring.fighters().contains(who) ? who : null;
     }
@@ -313,8 +329,10 @@ public final class Unbound {
 
     /** The ring under {@code who}: it stays where they are now, so walking off it is the answer. */
     void launch(ServerPlayer who) {
-        if (!(s.level() instanceof ServerLevel level) || who.isSpectator() || who.level() != level || who.distanceTo(s) > FLING_REACH) return;
+        if (!(s.level() instanceof ServerLevel level) || s.ring() == null || who.isRemoved() || who.isSpectator() || who.level() != level || who.distanceTo(s) > FLING_REACH) return;
         fling = new Fling(who, who.position(), now() + FLING);
+        Ring ring = s.ring();
+        if (ring != null && ring.idle()) { face(who.position()); gesture(Swing.HOIST, FLING, FLING + 18); }
         SetPiecePayload.sendSeeded(level, Piece.SYLAR_FLING_MARK, who.position(), s.getEyePosition(), (float) FLING_RADIUS, null, 0, SylarEntity.colour(null));
         com.jayptucker.heroesevolved.combat.Telegraphs.circle(level, who.position(), FLING_RADIUS, FLING);
         s.sound(who.position(), SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, 1, 0.8F);
@@ -325,7 +343,6 @@ public final class Unbound {
         Vec3 at = fling.at;
         fling = null;
         if (!s.isAlive() || s.ring() == null || Meddling.held(s)) return; // a power has him: the ring just goes out
-        reach(p.position());
         if (!p.isAlive() || p.level() != level || Math.hypot(p.getX() - at.x, p.getZ() - at.z) > FLING_RADIUS + 0.3 || Math.abs(p.getY() - at.y) > 3) return;
         Ring ring = s.ring();
         Vec3 away = SylarEntity.flat(p.position().subtract(s.position()));
@@ -339,13 +356,25 @@ public final class Unbound {
         CameraShakePayload.sendAround(level, at, 10, 0.5F, 8);
     }
 
-    /** His hand goes out toward {@code at}, if it is free. */
-    private void reach(Vec3 at) {
-        Ring ring = s.ring();
-        if (ring == null || !ring.idle()) return;
-        face(at);
-        if (s.inheritance() || s.frozenCity()) s.swing(Swing.CAST_ONE, 3);
-        else s.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+    // ------------------------------------------------------------------
+    // His body
+    // ------------------------------------------------------------------
+
+    /** Whether his fight moves his whole body itself, sword in hand or claws out: it goes on from whatever he does here. */
+    private boolean swords() { return s.inheritance() || s.frozenCity(); }
+
+    /** His whole body, for {@code ticks}: {@code windup} of them before it lets go. */
+    private void gesture(Swing swing, int windup, int ticks) {
+        s.swing(swing, windup);
+        gesture = swing;
+        gestureEnds = now() + ticks;
+    }
+    /** Whether his body is still in it: his fight leaves it alone between moves. */
+    public boolean gesturing() { return gesture != null; }
+    /** Back to how his fight has him stand, unless a move of his own has taken over. */
+    private void rest() {
+        if (SwordMotion.swing(s.swing()) == gesture) s.swing(s.frozenCity() ? Swing.GUARD : s.inheritance() ? Swing.PROWL : Swing.NONE, 1);
+        gesture = null;
     }
 
     // ------------------------------------------------------------------
@@ -380,7 +409,7 @@ public final class Unbound {
     }
 
     /** Nobody has tried anything, and nothing is on its way (the console). */
-    void forget() { due = false; fling = null; by = builder = null; shunned = after = null; tries.clear(); missed = nowhere = walled = 0; ready = 0; }
+    void forget() { due = false; fling = null; throwing = null; by = builder = null; shunned = after = null; tries.clear(); missed = nowhere = walled = 0; ready = 0; }
 
     /** For tests and the console. */
     public int outs() { return outs; }

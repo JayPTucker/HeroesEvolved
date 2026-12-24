@@ -65,7 +65,7 @@ import java.util.function.Consumer;
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class SylarUnboundPreview {
-    private static final int PHOTOS = 24;
+    private static final int PHOTOS = 28;
     private static final Vec3 HERE = new Vec3(300.5, -60, 0.5);
     private static boolean started;
     private static int ticks, age, photos, failures;
@@ -181,11 +181,17 @@ public final class SylarUnboundPreview {
             case 21 -> shot(mc, "07-out-e");
             case 27 -> server(mc, p -> side(mc, mara.position(), SylarDuel.sylar().position(), 6, 2));
             case 31 -> shot(mc, "08-beside-mara");
+            // Again, from beside him as he comes out of it: his arms.
+            case 60 -> server(mc, p -> { stand(p, cage.add(-7, 0, 0), cage); System.out.println("SYLAR_UNBOUND_PREVIEW " + UnboundAdmin.start(p, 0)); SylarEntity s = SylarDuel.sylar(); Vec3 f = s.getForward(); camera(mc, s.position().add(f.x * 3.4 - f.z * 1.6, 1.7, f.z * 3.4 + f.x * 1.6), s.position().add(0, 1.2, 0)); });
+            case 62 -> shot(mc, "08b-arms-a");
+            case 64 -> shot(mc, "08c-arms-b");
+            case 67 -> shot(mc, "08d-arms-c");
+            case 73 -> shot(mc, "08e-arms-d");
             default -> {}
         }
-        if (t == 160 + Unbound.FLING + 3) shot(mc, "12-thrown-a");
-        if (t == 160 + Unbound.FLING + 6) shot(mc, "13-thrown-b");
-        if (t == 160 + Unbound.FLING + 11) shot(mc, "14-thrown-c");
+        if (t == 210 + Unbound.FLING + 3) shot(mc, "12-thrown-a");
+        if (t == 210 + Unbound.FLING + 6) shot(mc, "13-thrown-b");
+        if (t == 210 + Unbound.FLING + 11) shot(mc, "14-thrown-c");
         switch (t) {
             case 0 -> server(mc, p -> {
                 String said = SylarStalk.duel(p);
@@ -203,10 +209,12 @@ public final class SylarUnboundPreview {
                 BlockPos feet = BlockPos.containing(cage);
                 for (BlockPos at : BlockPos.betweenClosed(feet.offset(-1, 0, -1), feet.offset(1, 2, 1)))
                     if (at.getX() != feet.getX() || at.getZ() != feet.getZ() || at.getY() == feet.getY() + 2) p.serverLevel().setBlockAndUpdate(at, Blocks.GLASS.defaultBlockState());
-                camera(mc, cage.add(3.6, 2.4, 4.4), cage.add(0, 1.1, 0));
+                // Built by this player's own hand, as far as he can tell.
+                net.neoforged.neoforge.event.EventHooks.onBlockPlace(p, net.neoforged.neoforge.common.util.BlockSnapshot.create(p.level().dimension(), p.level(), feet.east()), net.minecraft.core.Direction.UP);
+                camera(mc, cage.add(2.6, 2.2, 5.4), cage.add(.6, 1.2, 0));
             });
             case 38 -> shot(mc, "01-caged");
-            case 140 -> {
+            case 190 -> {
                 if (out < 0) fail("He never stepped out of the cage");
                 server(mc, p -> {
                     BlockPos feet = BlockPos.containing(cage);
@@ -216,56 +224,56 @@ public final class SylarUnboundPreview {
                     stand(p, cage.add(4, 0, 0), cage);
                     stand(mara, cage.add(-9, 0, 3), cage);
                     him(cage.add(-2, 0, 0), p.position());
-                    side(mc, cage.add(-2, 0, 0), p.position(), 7, 2.6);
+                    side(mc, cage.add(-2, 0, 0), p.position(), 5, 2.2);
                 });
             }
-            case 160 -> server(mc, p -> {
+            case 210 -> server(mc, p -> {
                 stand(p, cage.add(4, 0, 0), cage);
                 him(cage.add(-2, 0, 0), p.position());
                 System.out.println("SYLAR_UNBOUND_PREVIEW " + UnboundAdmin.start(p, 1));
             });
-            case 164 -> shot(mc, "09-ring-a");
-            case 171 -> shot(mc, "10-ring-b");
-            case 176 -> shot(mc, "11-ring-c");
+            case 214 -> shot(mc, "09-ring-a");
+            case 221 -> shot(mc, "10-ring-b");
+            case 226 -> shot(mc, "11-ring-c");
             // ---- Stopped time ----
-            case 240 -> server(mc, p -> {
+            case 290 -> server(mc, p -> {
                 UnboundAdmin.letGo();
                 SylarVoice.clear();
-                stand(p, cage.add(5, 0, 0), cage);
+                stand(p, cage.add(7, 0, 0), cage);
                 stand(mara, cage.add(1.5, 0, -4), cage);
-                him(cage.add(-3, 0, 0), p.position());
-                camera(mc, cage.add(1, 2.4, 8.5), cage.add(1, 1.1, -1));
+                him(cage.add(-5, 0, 0), p.position());
+                camera(mc, cage.add(0, 2.4, 7.5), cage.add(-.5, 1.1, -1));
             });
-            case 250 -> server(mc, p -> TimeStopService.start(p, 5));
-            case 262 -> shot(mc, "15-stopped");
-            case 250 + OwnClock.CATCH + 2 -> shot(mc, "16-steps-in-a");
-            case 250 + OwnClock.CATCH + 6 -> shot(mc, "17-steps-in-b");
-            case 250 + OwnClock.CATCH + 14 -> shot(mc, "18-walks-in-it");
-            case 250 + OwnClock.CATCH + 26 -> screen(mc, "19-walks-in-it-words");
-            case 300 -> server(mc, p -> TimeStopService.stop(p));
+            case 300 -> server(mc, p -> TimeStopService.start(p, 5));
+            case 312 -> shot(mc, "15-stopped");
+            case 300 + OwnClock.CATCH + 2 -> shot(mc, "16-steps-in-a");
+            case 300 + OwnClock.CATCH + 6 -> shot(mc, "17-steps-in-b");
+            case 300 + OwnClock.CATCH + 14 -> shot(mc, "18-walks-in-it");
+            case 300 + OwnClock.CATCH + 26 -> screen(mc, "19-walks-in-it-words");
+            case 350 -> server(mc, p -> TimeStopService.stop(p));
             // ---- A Super ----
-            case 330 -> server(mc, p -> {
+            case 380 -> server(mc, p -> {
                 UnboundAdmin.letGo();
                 stand(p, cage.add(4, 0, 0), cage);
                 him(cage.add(-1, 0, 0), p.position());
                 camera(mc, cage.add(1.5, 2.2, 6.5), cage.add(.5, 1.1, 0));
             });
-            case 336 -> server(mc, p -> System.out.println("SYLAR_UNBOUND_PREVIEW " + UnboundAdmin.start(p, 2)));
-            case 344 -> shot(mc, "20-super-a");
-            case 360 -> shot(mc, "21-super-b");
-            case 380 -> shot(mc, "22-super-after");
+            case 386 -> server(mc, p -> System.out.println("SYLAR_UNBOUND_PREVIEW " + UnboundAdmin.start(p, 2)));
+            case 394 -> shot(mc, "20-super-a");
+            case 410 -> shot(mc, "21-super-b");
+            case 430 -> shot(mc, "22-super-after");
             // ---- The duel's own words ----
-            case 400 -> server(mc, p -> {
+            case 450 -> server(mc, p -> {
                 UnboundAdmin.letGo();
                 SylarVoice.clear();
                 mc.execute(() -> { TempestCamera.fix(null, null); mc.options.setCameraType(CameraType.FIRST_PERSON); });
                 stand(p, cage.add(4, 0, 0), cage);
                 him(cage, p.position());
             });
-            case 410 -> server(mc, p -> System.out.println("SYLAR_UNBOUND_PREVIEW " + UnboundAdmin.start(p, 0)));
-            case 415 -> screen(mc, "23-first-person-a");
-            case 424 -> screen(mc, "24-first-person-b");
-            case 440 -> {
+            case 460 -> server(mc, p -> System.out.println("SYLAR_UNBOUND_PREVIEW " + UnboundAdmin.start(p, 0)));
+            case 465 -> screen(mc, "23-first-person-a");
+            case 474 -> screen(mc, "24-first-person-b");
+            case 490 -> {
                 if (photos < PHOTOS - 1) fail("only " + photos + " photographs");
                 System.out.println("SYLAR_UNBOUND_PREVIEW " + photos + " photos, " + failures + " failures");
                 PreviewQuiet.quit();
