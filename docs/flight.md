@@ -1,5 +1,8 @@
 # Flight — own the sky
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 Flight is an aerial momentum kit. Build airspeed in cruise, brake and redirect it with
 Skyburst, catch someone with Skyhook, or spend your speed on a Meteor Drop or Tempest.
 Double-tap Jump toggles Flight and the mouse wheel sets cruise speed. The highest setting

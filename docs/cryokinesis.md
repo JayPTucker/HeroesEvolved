@@ -1,5 +1,8 @@
 # Cryokinesis
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 See [ranged attack distances](projectile-ranges.md) for the current projectile and beam ranges.
 
 Cryokinesis draws on Killer Frost's heat absorption. Ice Blast builds **Frost** while it draws
@@ -246,14 +249,6 @@ two-millisecond allowance. Large patches melt gradually rather than restoring ev
 single expensive tick.
 
 ## Effects and controls
-
-**One look.** Every Cryokinesis effect is drawn by one art class, `CryoArt`, in one palette: deep `2E5470` (the shadow
-side of ice, seams), glacier `5AA8E8`, ice `A6D8EE`, rime `DDF1F8`, a white core `F6FCFF`, and warmth `FF9A3C` for heat
-being drawn out. Its shapes are the power's signature: **hexagonal rims** of frost (where a chill lands, round a freezing
-body, at a shatter, at the edge of Whiteout), **feathered frost veins** spreading over a struck face or the ground,
-translucent **ice chips**, and **snow** that hangs and drifts. Solid ice standing in the world (a lance, armour, a
-cocoon, spires, a frozen shell) keeps the ice block's own texture, so a construct and a real ice block match. Nothing is
-a cloud of particles any more.
 
 - Both palms brace and spray rolling frost clouds full of tumbling ice chips. The spray widens
   as it travels, then disperses into powder at impact. Amber flecks drift back toward the

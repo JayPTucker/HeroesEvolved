@@ -1,5 +1,8 @@
 # Telekinesis
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 See [ranged attack distances](projectile-ranges.md) for how far each power reaches.
 
 **The far hand.** A telekinetic's power is a hand of bent air that does at a distance whatever their own hand does.
@@ -101,8 +104,7 @@ Each class's ability is an **Ultimate** on a long wait (see [Classes](classes.md
 
 ## What you see
 
-Everything is drawn by one art class, `KineticArt`, in one palette: a plum refraction shadow (`2A1030`), deep orchid
-halo (`8A2C6E`), orchid body (`D65AA8`), blush rim (`FFB3DE`), a pale core (`FFF3FA`) and dust.
+Everything is a hand of bent air in orchid and plum, and what it does to real things.
 
 - **The far hand**: a palm, four jointed fingers and a thumb, glassy, with a forearm of bent air fading away behind the
   wrist and refraction lines sliding over the palm. Its fingers curl from open to a fist, and it is always the shape

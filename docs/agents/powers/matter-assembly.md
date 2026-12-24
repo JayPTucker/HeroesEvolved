@@ -7,6 +7,10 @@ sees: [matter-assembly.md](../../matter-assembly.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`assembly/AssemblyMotion`,
+`AssemblyArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
+
 ## The kit, and the IDs it kept
 
 | Action / node ID (kept) | Now | Notes |
@@ -18,24 +22,6 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 | `matter_assembly_cathedral` | **Sentinel Engine** | Turrets prefer airborne foes; their Shards ricochet too |
 | `matter_assembly_faultline` | **Kaleidoscope** | Mechanic `kaleidoscope`; `canonical()` maps both names. A roofless mirror ring round a foe held in the middle until it closes; the owner's Shards striking it are caught and rattle `KALEIDO_RATTLE` (3) bounces round the inner faces (`AssemblyGeometry.rattle`), then strike the foe |
 | `matter_assembly_bank_shot` | Bank Shot | Now +2 bounces and +35% a bounce (ricochets are core) |
-
-## How the body moves (December 5, 2026, on the shared rig)
-
-- **`assembly/AssemblyMotion`** bends all 9 gestures it shows: a builder judging weight and balance, with the hands and
-  the knees. A build squats to frame the shape (`FRAMING`: folded over the knees, hips back, head up on it), rises with
-  it as it goes up, and checks it (`CHECKING`: one foot back, the shoulders turned a little, the head tipped to sight
-  along it). Form, Plant and Raise squat and rise; Flick turns the shoulder in after the flat hand; Call leans out
-  after the hand and comes upright as the Matter comes home; Stride balances on air, the weight easing side to side.
-  The arms stay in `PowerArmPoses` and `FirstPersonArmGeometry` on `AssemblyMotion`'s numbers; they leave the legs
-  alone, so the `Beats` set `stand`.
-- **Borrowed poses:** `MATTER_RAISE` (it was the shared `ARMS_RAISED`, now removed: Phoenix has `FIRE_RISE`).
-  `STYLE_HAMMER` went with the finishers in December 2026 (power combos replaced them).
-- **The awakening is `MATTER_AWAKEN`** (it was the shared `TWO_HANDS`, which the flight rescue still uses): squatting
-  lower to frame a shape the hands can't yet hold, the head tipping as it judges it, until `AssemblyMotion.AWAKENED`
-  (50, which the `Spec` reads); then it rises with the shape and checks it, the main hand left out. The release shows
-  the same held gesture again, which keeps its age.
-- **`MATTER_RAISE` crossed the hands over the face** at the top with the low-arm side-swing sign; overhead the right
-  arm swings out with a negative `z` (the animation skill's references/shapes.md).
 
 ## Reusable patterns
 
@@ -52,10 +38,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   something can start (Matter, one available cell, edit rights), then cells land one or two a tick.
   `AssemblyGeometry.panelArrival(i)` / `kaleidoArrival(i)` give the same schedule to `AssemblyArt`, so each cell's
   fragments arrive and its seam flashes exactly as the block appears. Tests that count cells wait for the schedule.
-- **Blueprint, fragments, snap, sheen.** `AssemblyArt.panel` draws the shape's cell outlines first (thin seam lines
-  plus a dark soft-pass seam so they read at noon), flies fragments from the visible hand (`AssemblyArt.hand`, camera
-  space in first person) along arcs with a hot tail, flares each cell's twelve edges as it lands, then wipes a sheen
-  band across the finished pane. Reuse `edges`, `fragment` and `flight` for anything else that assembles.
+- **Where the pieces leave:** the visible hand (`AssemblyArt.hand`, camera space in first person).
 - **One short piece per projectile step.** A Shard sends `MATTER_SHARD` (4 ticks) each server step: the crystal
   crosses the step in the first tick and its tail fades over the rest, so it never draws twice and never lags the
   server. Ricochets send `MATTER_BOUNCE` with the face normal as target. This replaced per-tick particles.
@@ -63,9 +46,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   onto, so it is a server zone (`AssemblyGeometry.padZone`) drawn as a held piece (`MATTER_PAD`, re-sent every ten
   ticks with 2/2 fades). Throws use `setDeltaMovement` + `hurtMarked` (reaches players), a per-entity re-arm, and a
   fall cushion for friends in `LivingFallEvent`.
-- **Look like your idea, not someone else's.** Assembled matter had vanilla smooth stone's texture and read as
-  Geokinesis. `tools/GenerateAssemblyTextures.java` paints clear amber glass (bright rim, highlight streak, corner
-  glints; the first try, a diagonal lattice, read as wooden crates); the model uses `render_type` translucent and
+- **The block's texture** is painted by `tools/GenerateAssemblyTextures.java`; the model uses `render_type` translucent and
   the block skips faces between its own cells (`skipRendering`), so a construct reads as one piece of crystal.
 
 - **A trap tested only on dummies can't trap anything (December 2026).** Kaleidoscope was tested and photographed
@@ -86,7 +67,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 ## Three actives in place of three passives (December 2026)
 
 Buttressed Corners, Recall Angle and Clean Exit are the Rank III rewards of Panel, Shard Lance and Folded Shelter (the
-recipe is [kit-design.md](../kit-design.md), "More actives"; the spec is `tools/rank-rewards/matter_assembly.json`). The
+recipe is [1.0-powers.md](../1.0-powers.md), "More actives"; the spec is `tools/rank-rewards/matter_assembly.json`). The
 code still asks `has(p, "buttress")` and the rest, which `SkillTreeService.has` now answers from the move's uses. Recall
 Angle steers every Shard (Scattershot's, turrets', Unstable Lattice's), not only Shard Lance's: earned by Shard Lance
 because that is the move that throws Shards on purpose. Their slots hold three actives, each its own class reading

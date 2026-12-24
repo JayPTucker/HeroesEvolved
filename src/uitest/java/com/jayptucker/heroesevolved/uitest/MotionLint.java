@@ -30,7 +30,7 @@ import java.util.Locale;
  * third person at every quarter tick, and how much of each first-person arm is on screen and where. Written to
  * build/motion-preview/lint/LABEL.csv for {@code tools/motion-lint.py}, which holds the rules (a hand up behind the
  * back, a hand under the ground, arms crossed in front of the face, a sliver of arm at the edge of the view), so a rule
- * can change without running the game again. Run it with {@code -Pset=lint} (the animation skill's fast path, step 8).
+ * can change without running the game again. Run it with {@code -Pset=lint} (the animation skill).
  */
 final class MotionLint {
     private static long now = 1_000_000;

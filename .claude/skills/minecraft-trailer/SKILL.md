@@ -7,8 +7,9 @@ description: Film and cut trailers, teasers and cinematic videos of the Heroes E
 
 A trailer here is **filmed in the game, never generated**: a driver stages each shot in a real world, a moving camera
 films it while the game runs slowed down, a recorder blends the frames into 24 fps video with motion blur, and Blender
-grades and cuts them with cards, a title and an original score. The plan is the storyboard,
-[docs/trailer/storyboard.md](../../../docs/trailer/storyboard.md). The lessons behind every rule below, with the logs
+grades and cuts them with cards, a title and an original score. The plan goes in the
+storyboard, [docs/trailer/storyboard.md](../../../docs/trailer/storyboard.md), which has none for 2.0 yet: the shots and edit
+files that exist are the first trailer's, of the old world. The lessons behind every rule below, with the logs
 that proved them, are in [docs/agents/previews.md](../../../docs/agents/previews.md), "Filming the trailer": read that
 section before changing the camera, the recorder or the runner.
 
@@ -17,7 +18,7 @@ section before changing the camera, the recorder or the runner.
 | File | What it does |
 | --- | --- |
 | `src/uitest/.../trailer/TrailerPreview` | The runner: a normal world, the scouted stage, each chosen shot in turn (reset, power, clocks in step, cast, roll, cut) |
-| `trailer/Shots` | The catalog, in storyboard order. **A new shot is one entry here** |
+| `trailer/Shots` | The catalog, in the storyboard's order (now the first trailer's). **A new shot is one entry here** |
 | `trailer/Shot` | The base: `cast`, `camera`, `speed`, `act` (server ticks), `watch` (client ticks), `follow`, `near`; `slow` and `arc` helpers |
 | `trailer/SignatureShot` | A power's signature set piece, staged as `uitest/SignaturesPreview` stages it |
 | `trailer/UltimateShot` | A power's Offense Ultimate, staged as `uitest/UltimatePreview` stages it, filmed through the Ultimate's own camera |
@@ -37,7 +38,7 @@ section before changing the camera, the recorder or the runner.
 | `tools/trailer/analyze.py` | Measures a music track: tempo and every beat, bars, hits, quiet spans, key, each bar's level per stem; writes `<track>.json` for the cut to snap to |
 | `tools/trailer/stills.py` | Frames of a rendered MP4 as PNGs, to look at the cut itself |
 | `tools/trailer/contact.py` | A contact sheet: chosen raw frames of many shots tiled into one PNG (Blender's Python) |
-| `tools/trailer/*.json` | Edit files: `trailer.json` (the whole trailer), `trailer-suno.json` (the same cut to a Suno track), `powers.json` (all twenty powers), `teaser.json` (nine shots), `test-shot.json` (one shot) |
+| `tools/trailer/*.json` | The first trailer's edit files, to copy the form of: `trailer.json` (the whole trailer), `trailer-suno.json` (the same cut to a Suno track), `powers.json` (all twenty powers), `teaser.json` (nine shots), `test-shot.json` (one shot) |
 
 ## Adding a shot
 
@@ -61,7 +62,7 @@ section before changing the camera, the recorder or the runner.
    the stills, one a second, in `build/trailer-preview/screenshots/<shot>-*.png`. Is the fighter in frame, is the
    action visible, is a foe standing in front of it? Fix and film again. Then cut it (below) and look at the MP4's
    stills too.
-7. **Update the storyboard's Progress** with what is filmed and which frames to use.
+7. **Write in the storyboard** what is filmed and which frames to use.
 
 ## Camera
 
@@ -159,7 +160,7 @@ or one they made with a music service they subscribe to) is fine.
 ### A finished track instead (Suno or any other)
 
 `tools/trailer/trailer-suno.json` cuts the trailer to a Suno track; copy it for another track.
-[docs/trailer/suno-prompt.md](../../../docs/trailer/suno-prompt.md) is the prompt that made it. The user's two mixes
+The prompt that made it is in git (`git show 93d514ae:docs/trailer/suno-prompt.md`). The user's two mixes
 and their measured beats are committed in `tools/trailer/music/` (the repository is public, and the user chose to
 publish them). Their stems stay in `build/trailer/music/` on the user's PC, because the zips are over GitHub's 100 MB
 file limit. Without the stems folder, the cut plays the full mix, quieter wherever the edit asks for stems.

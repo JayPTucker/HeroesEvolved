@@ -4,27 +4,9 @@ Borrowing other powers, kept sets, Echo keys and the memory wheel (`mimicry/`, `
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How the body moves (December 4, 2026, on the shared rig)
-
-- **`mimicry/MimicMotion`** bends all 10 gestures. Feels first, then echoes: every move starts at the heart (a hand
-  there, the body drawn in over it), then opens toward the other person **half a beat late** (`LATE`, one tick held
-  after the draw before the opening starts), leaning in to them, and settles into a slightly wider stance, a hint of
-  the borrowed power. Three families: reaching for someone (`MIMIC_TOUCH`, `MIMIC_ABSORB`, `MIMIC_LASH`,
-  `MIMIC_ALL`), the heart (`MIMIC_SENSE`, `MIMIC_CALM`, `MIMIC_SHIFT`) and opening to everyone (`MIMIC_SURGE`,
-  `MIMIC_OPEN`, `MIMIC_AWAKEN`). Only Calm breathes and only Sense sways; the surge pushes out on each heartbeat
-  (`MimicMotion.heartbeat`, which the arms read too).
-- **Shared poses it borrowed became its own:** a Chorus, Mirror Soul, Shared Gift and Everything At Once's braid
-  showed `ARMS_WIDE`; they show `MIMIC_OPEN` (both hands gathered at the heart until `GATHERED`, opened wide and low by
-  `SPREAD`). A Chorus's last verse showed `TWO_HANDS`; it shows `MIMIC_ALL` (clasped at the heart, driven out at the
-  foes on `Ease.DRIVE` by `LOOSED`, back by `ALL_DONE`).
-- **The awakening is `MIMIC_AWAKEN`** (it was the shared `TEMPLE`, then `ARMS_WIDE` on the release): hunched over both
-  hands at the heart as the threads reach everyone near, shaking harder and the body turning slowly from one of them to
-  the next, until `MimicMotion.AWAKENED` (50, the intro's charge, which the `Spec` reads); then, half a beat late,
-  thrown open low and wide, and held. In first person the hands stay under the bottom edge the whole way.
-- **Calm's first-person hand stays in the view:** pressed down to height −0.7 (and still at −0.56) it left a 4% sliver at the bottom edge
-  for two ticks; it now stops at −0.46.
-- Mimicry has no fighting style of its own (it borrows the style of the power it holds), so there is no counter to
-  give a gesture.
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`mimicry/MimicMotion`,
+`MimicArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
 
 ## Reusable patterns from the Empathic Mimicry rework
 
@@ -66,9 +48,6 @@ became a three-phase kit in November 2026: the power of whoever you are near (Le
 
 ## The empath's own skills (November 2026)
 
-A review found Mimicry the thinnest kit: its own skills had no look at all (Borrowed Strike borrowed Regeneration's
-red `BLOOD_THREAD`; Empathic Surge, Calm, Sense Powers and Overcharge drew nothing) and only two poses of its own.
-
 - **One class, `mimicry/MimicSkills`,** holds Borrowed Strike, Empathic Surge and Calm (the branch actives) and Sense
   Powers, Overcharge and Absorb Pain (the techniques). `MimicryService.skill`/`technique` only delegate, so callers did
   not change. Overcharge's flag stays private to `MimicryService` (`overcharge`, `overcharged`).
@@ -82,11 +61,7 @@ red `BLOOD_THREAD`; Empathic Surge, Calm, Sense Powers and Overcharge drew nothi
   bits; the scale carries an order (start at 1: the client clamps the scale to 0.05). `MimicArt.skill` draws them all.
 - **What only the empath should see goes to them alone** (`MimicSkills.privately`): Sense Powers' rings on the people
   it found, like the `PrivateGlow` it sets.
-- **Fade the empath's own hands and heart near the camera** (`MimicArt.near`): rings at your own hand or heart filled
-  the view in first person.
-- **Poses:** `MIMIC_LASH`, `MIMIC_SURGE`, `MIMIC_CALM`, `MIMIC_ABSORB`, `MIMIC_SENSE` (appended to `ArmPose`), with
-  first-person geometry for each; Overcharge uses `MIMIC_SHIFT`. Tests: `mimicry/MimicSkillGameTests`; photos:
-  `tools/mimicry-preview.init.gradle` (the `m6`-`m11` shots).
+- **Tests:** `mimicry/MimicSkillGameTests`; photographs: `tools/mimicry-preview.init.gradle` (the `m6`-`m11` shots).
 
 ## Balance (December 2026)
 

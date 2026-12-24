@@ -4,24 +4,9 @@ The tree and the Simple Voice Chat integration (`telepathy/`, `TelepathyArt`, `M
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How the body moves (December 4, 2026, on the shared rig)
-
-- **`telepathy/TeleMotion`** bends all 12 gestures. In the head, nearly still, with very small, exact movements: the
-  chin drops and the eyes close as they reach for a mind, then the head lifts and fixes on it (`FIXED`), and after that
-  nothing moves but a slow breath (`BREATH`, 40 ticks, faded in with `Beats.settled`). Never a step: pressing on a mind
-  is a lean of an inch. Families: reaching into a mind (read, listen, memory), pressing on it (suggest, persuade,
-  command, nightmare), holding minds (link, hive, puppet, weave: the chest opens, the head stays still) and the
-  awakening.
-- **The arms read the same constants:** every `smooth(age / n)` in `PowerArmPoses.telepathy` and the TELE cases of
-  `FirstPersonArmGeometry` became `move(age, from, to, Ease)` on `TeleMotion`'s beats, so the hands and the body land
-  together.
-- **The plain temple became its own:** `TEMPLE` (shared with Space-Time and Shapeshifting) was shown by Pressure, two
-  Ultimates and Puppet's release; they now show `TELE_READ`.
-- **The awakening is `TELE_AWAKEN`** (it was the shared `TEMPLE`, then `ARMS_WIDE` on the release): fingers at both
-  temples, folding under every mind near and shaking harder until `TeleMotion.AWAKENED` (60, the intro's charge, which
-  the `Spec` reads), then the head thrown back and the arms flung open low and wide, held. `releaseTelepathy` shows the
-  same held gesture, so it keeps its age. In first person the hands rise past the top corners and are flung out of the
-  bottom (Sonic's awakening's path, no sliver).
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`telepathy/TeleMotion`,
+`TelepathyArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
 
 ## Reusable patterns from the Telepathy rework
 
@@ -203,7 +188,7 @@ server, which moved the body with `travel` and sent it back three ticks late; th
 ## Three actives in place of three passives (December 2026)
 
 Silver Tongue, Deep Read and Shared Senses are the Rank III rewards of Persuasion, Memory Walk and Hive Link (the recipe
-is [kit-design.md](../kit-design.md), "More actives"; the spec is `tools/rank-rewards/telepathy.json`). `TelepathySkills.has`
+is [1.0-powers.md](../1.0-powers.md), "More actives"; the spec is `tools/rank-rewards/telepathy.json`). `TelepathySkills.has`
 still answers them (through `SkillTreeService.has`), so their code is unchanged. Their slots hold three actives, each its
 own class reading `TelepathyGeometry`'s `SEIZE_*`, `FORESIGHT_*`/`OFF_BALANCE` and `DREAM_*`, routed through
 `TelepathySkills.technique` and `followUp(c, branch, mechanic)` (SkillCatalog now passes the mechanic for telepathy), and

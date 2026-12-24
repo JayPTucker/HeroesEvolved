@@ -4,22 +4,9 @@ Tap or hold, Play Dead, Blood Bond and the tree (`regeneration/`, `RegenArt`, `R
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How her body moves (December 3, 2026, on the shared rig)
-
-- **`regeneration/RegenMotion`** bends all 22 of her gestures: reckless, led by the wound. Four families: the wound
-  (mend, harden, draw, rise, compress: fold over it, then straighten through it), the giving hand (offer, stream,
-  inject, fling, embrace: she steps in to give), daring it (brace, defy, pump, payback: chest open, chin up) and the
-  brawler (her fighting style, the leap and the crash). Beat constants (`CLOSING`/`CLOSED`, `PULLED`/`FLUNG`,
-  `DRAWN_FROM`/`DRAWN`, `ARRIVED`) time both the body and the arms.
-- **Her fighting style's blows are her own now.** The shared style poses only she used became `REGEN_HAYMAKER`,
-  `REGEN_HEADBUTT`, `REGEN_TACKLE` and `REGEN_GUARD` (the brace she takes blows in); `STYLE_HOOK` is shared with
-  Space-Time, so her hook is `REGEN_HOOK`, which draws the shared hook's arms and adds her body. No Pain's haymaker is
-  shown two ticks before the blow lands (it used to be shown on the swing, three ticks early). Payback, her counter,
-  now throws her open (`REGEN_PAYBACK`) instead of showing nothing.
-- **Her awakening is `REGEN_AWAKEN`:** doubled over the wound and shaking as she dies, then on `RegenMotion.AWAKENED`
-  (the intro's charge) it closes and she straightens, arms flung wide.
-- **Payback's arms are raised to the front, so they open with `yRot`;** the old pose spread them with `zRot` and they
-  never opened (the trap the animation skill warns about).
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`regeneration/RegenMotion`,
+`RegenArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
 
 ## Reusable patterns from the Regeneration rework
 
@@ -46,14 +33,11 @@ What the player sees is in [docs/regeneration.md](../../../docs/regeneration.md)
 - **"Hostile" is not "not a friend".** `ExpansionSkills.hostile` is true for every creature that isn't an ally, cows
   included. A heal that should reach animals and villagers needs a friend rule (`RegenerationService.bonded`), not
   `!hostile`.
-- **Blood should be drawn as blood.** `RegenArt` draws blood in the soft (normal-blended) pass so it is red, not light, and
-  keeps only a thin wet highlight in the glow pass. `Canvas.bolt` adds a bright core, so dark cracks use plain jagged
-  lines (`RegenArt.gash`).
 - **Photographs:** `tools/regen-kit-preview.init.gradle` (`uitest/RegenKitPreview`) shoots every action, follow-up, skill and
   style into `build/regen-kit-preview/screenshots/`. A leap needs its landing shots timed to the fall; a front camera with
   someone standing in front of the player only shows their back.
 
-## Patterns from the one-look pass (November 2026)
+## How it is drawn
 
 - **Old effect kinds map onto one new piece.** `RegenerationEffects` no longer draws anything itself: each old
   `AbilityEffectPayload.Kind` is turned into a `Piece.REGEN_FX` played locally with `SetPieceClient.play`, the kind's
@@ -76,7 +60,7 @@ What the player sees is in [docs/regeneration.md](../../../docs/regeneration.md)
 ## Three actives in place of three passives (December 2026)
 
 Martyr's Grace, Thick Skin and Field Medic are the Rank III rewards of Take the Wound, Adaptation and Revive (the recipe
-is [kit-design.md](../kit-design.md), "More actives"; the `has(...)` checks in `AdvancedTechniques` still read the ids).
+is [1.0-powers.md](../1.0-powers.md), "More actives"; the `has(...)` checks in `AdvancedTechniques` still read the ids).
 Their slots hold three actives, each its own class in `regeneration/`, routed by `RegenSkills.technique` (from
 `AdvancedTechniques`) and `RegenSkills.canTechnique` (from `ExpansionSkills.canUse`), with no second press:
 

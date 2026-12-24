@@ -1,5 +1,8 @@
 # Superspeed
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 A new unique ability set (`heroesevolved:superspeed`) combining the movement and reaction theme of [Heroes' Enhanced Speed](https://heroes.fandom.com/wiki/Enhanced_Speed) with Flash-inspired golden lightning, rapid strikes, and a running whirlwind. Enhanced Speed informs the contact rescue, brief wall traversal, and resistance to slowed time while already moving. This is a bounded Minecraft adaptation, not literal intercontinental or faster-than-light travel.
 
 ## Reworked kit (Daphne Millbrook and the Flash)

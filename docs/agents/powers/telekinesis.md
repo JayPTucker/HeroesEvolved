@@ -8,6 +8,13 @@ shells) and Electrokinesis (a second Remote Hand). What the player sees: [teleki
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`telekinesis/KineticMotion`,
+`KineticArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
+
+- **Matter Assembly borrows `KINETIC_GATHER`, `KINETIC_HOLD` and `KINETIC_RELEASE`,** so a change to them changes it
+  too.
+
 ## The idea, and what it may not do
 
 - **Only real things move.** Creatures, items, shots, primed TNT, carts, boats, falling blocks. Telekinesis never conjures
@@ -46,7 +53,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 ## Three actives in place of three passives (December 2026)
 
 Pinned Together, Five at Once and Raise the Party are the Rank III rewards of Pin, Juggle and Levitate (the recipe is
-[kit-design.md](../kit-design.md), "More actives"; the data is `tools/rank-rewards/telekinesis.json`). Their ids are kept,
+[1.0-powers.md](../1.0-powers.md), "More actives"; the data is `tools/rank-rewards/telekinesis.json`). Their ids are kept,
 so every `has(player, "0_2" | "five_fragments" | "wider_bubble")` still works. Each new active is its own class with its
 own state (keeping its `ServerPlayer`), routed by node id in `TelekinesisSkillService` (`canUse`, `activate`, and
 `followUp` for the haul's spring), ticked from its `tick`, dropped in `forget`/`clear` (which `TelekinesisService.stopAll`
@@ -70,27 +77,6 @@ already reaches on death, logout, a dimension change and `release`), and listed 
   outlasts `haulTicks(distance)` lets go where it is, with Slow Falling.
 - **Tests** (`TelekinesisActivesGameTests`): fake players don't move from velocity, so the haul tests assert the motion
   sent, then `setPos` the player where the haul would bring it and let the next tick arrive.
-
-## How her body moves (December 3, 2026, on the shared rig)
-
-- **`telekinesis/KineticMotion`** bends all 21 of her gestures: the hand is light but the thing is heavy, so the body
-  is pulled toward the far weight and then sits back against it (negative fold, hips back). Four families: the grip at
-  a distance (hold, pin, clench, catch, levitate, storm, skyfall), the throw (fling, slam, release, swat, hammer: the
-  body follows the weight through), the pull (pluck, beckon, lift) and moving herself (backstep, sidestep, juggle).
-- **Her fighting style's poses are her own:** `STYLE_LIFT`, `STYLE_SWAT`, `STYLE_SWAT_OFF` and `STYLE_BACKSTEP` were
-  only hers and were renamed in place to `KINETIC_…` (their arm code stays in `PowerArmPoses.fighting`); the shared
-  sidestep became `KINETIC_SIDESTEP`, which draws the shared arms under her body.
-  Grip, her counter, now shows `KINETIC_HOLD` instead of nothing.
-- **The fling and the release land on the press now** (`KineticMotion.WHIPPED`, `ARRIVED`); they used to reach full
-  stretch 3.5 and 4.5 ticks after the throw had left.
-- **Her awakening is `KINETIC_AWAKEN`:** one hand up, shaking as things round her begin to rise; on
-  `KineticMotion.AWAKENED` (the intro's charge) both arms are thrown up into a V and everything lifts. The intro's
-  release shows the same held gesture again, so it carries on instead of restarting.
-- **Matter Assembly borrows `KINETIC_GATHER`, `KINETIC_HOLD` and `KINETIC_RELEASE`;** its row moves the same way, so
-  it shares the bodies too. `KINETIC_GATHER` is only Matter Assembly's and is left for its own rework.
-- **Read wrong first:** the awakening's raised arms crossed in front of her face (overhead, `zRot` spreads the other
-  way round, shapes.md), and Skyfall's raised arm and the shared hammer's raised fists filled the first-person view
-  with sleeves (pushed out past the top corner, shapes.md's "gone above the view").
 
 ## Reusable patterns
 
@@ -117,11 +103,6 @@ already reaches on death, logout, a dimension change and `release`), and listed 
 - **Old effect kinds speak the new language.** Gifted mobs still send `TK_*` kinds; `client/effects/TelekinesisEffects`
   starts the matching `KINETIC_*` piece on the client (`SetPieceClient.play`), so every telekinetic mob draws the far
   hand with no change to `MobMoves`.
-- **A hand that reads at noon.** The first hand was a neon outline and looked like wireframe. `KineticArt.hand` fills a
-  rounded palm with a triangle fan (plum in the soft pass, orchid brighter at the rim in the glow pass) and draws fingers
-  as glass (`finger`: a dark soft body, an orchid body, a blush line, a faint core). Reuse it for any hand of light.
-- **First person stays clear.** The cupped hands fade to 55% for their own caster in first person and drop the lens,
-  and caught shots hang in two arcs at the edges of the view.
 
 ## Tests and photographs
 

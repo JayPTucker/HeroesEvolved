@@ -1,4 +1,7 @@
-# Shapeshifting (design draft)
+# Shapeshifting
+
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
 
 > **Status: phases 1 to 6 of 7 built (November 2026).** Every part of the power is in: Morph, the look, people's
 > shapes and chat, each form's traits and Instinct, Decoy, Reflection, Nightmare, Suspicion and its clues, and (phase
@@ -401,11 +404,6 @@ shares are in [power-combos.md](power-combos.md).
 
 ## Look and feel
 
-Follow [the animation guide](animation-guide.md). There is one art class, `ShapeArt`, with three primitives
-and one palette.
-
-**Built in phase 2:**
-
 - **The change.** The shell follows the body's outline: legs, hips, shoulders, neck and head for an upright body,
   a low mound for a beast. Its plates are curved, pointed scales, slate on the face and brass on the back, darker
   where they tuck under the row above and paler where they turn from your eye. They unfurl at a brass seam that
@@ -429,36 +427,6 @@ and one palette.
   you don't see the plates yourself.
 - **Particle settings.** Minimal uses fewer, larger plates; All adds a glint on each plate as it turns.
 
-The design below is the full plan; `SHIFT_EXPOSED`, the decoy, Nightmare and the class pieces come with their
-phases.
-
-- **Primitives:**
-  - `scales`: a band of small curved plates that overlap like roof tiles. Each plate flips from its dark
-    face to its bright underside as the front passes.
-  - `ripple`: a front that hugs the body's box and rolls from the feet up, or out from a touching hand. It
-    eases on `1 − (1 − p)³`.
-  - `shed`: plates peeling off a body and tumbling down as they fade.
-- **Palette** (iridescent, not neon): `1F2A3D` shadow, `3E6F86` slate-teal, `8FCFC6` sheen, `C29A5E` brass
-  underside, `F1ECE2` highlight.
-- **The morph** (18 ticks, 26 for big forms): built as above. It isn't a set piece: `MorphStatePayload` carries
-  an `animate` flag, `MorphClient` keeps a `Transition` for each change, and `ShapeArt.drawLive` draws it. The
-  timeline (`COVERED`, `SWAP`, `SHED`) is in `ShapeshiftGeometry`, so the plates and the body swap agree.
-- **Other pieces:**
-  - The revert is the same transition run from the head down.
-  - `SHIFT_EXPOSED`: a hard shed with a dark crack.
-  - `SHIFT_STUDY`: a private trace of plates around the outline, visible to the target as well (built).
-  - `SHIFT_TOUCH`: plates rippling out from a touching hand (built).
-  - `SHIFT_DECOY`: the decoy shell, and its burst.
-  - `SHIFT_NIGHTMARE`: sent to each viewer separately.
-  - `SHIFT_LUNGE`
-  - `SHIFT_PLATES`: the plates of an apex form.
-- **Poses** (third person in `PowerArmPoses`, first person in `FirstPersonArmGeometry`):
-  - `SHIFT_SWEEP`: one palm drawn down over the face, which starts the morph (built).
-  - `SHIFT_STUDY`: two fingers at the temple, the other arm folded under the elbow (built).
-  - `SHIFT_TOUCH`: palm out (built).
-  - `SHIFT_LUNGE`: the arm stretches.
-  - `SHIFT_SHED`: shoulders roll back.
-  - `SHIFT_NIGHTMARE`: arms flung wide.
 - **Drawing the form.** `client/MorphClient` cancels `RenderPlayerEvent.Pre` for a morphed player, as
   `UnseenClient` does. It draws a client-only stand-in entity of the form's type instead, copying the
   limb swing, head and body yaw, crouch and ground state each frame (a sneaking wolf, cat or parrot sits, and a
