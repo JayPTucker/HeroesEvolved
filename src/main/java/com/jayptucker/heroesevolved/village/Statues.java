@@ -146,7 +146,8 @@ public final class Statues {
             Map.entry("heavyweight", ArmPose.HEAVY_ROOF),
             Map.entry("shade", ArmPose.SHADE_LIFT),
             Map.entry("overgrowth", ArmPose.OG_RAISE),
-            Map.entry("entropy", ArmPose.ENT_PRINT));
+            Map.entry("entropy", ArmPose.ENT_PRINT),
+            Map.entry("mirage", ArmPose.MIRAGE_SHOW));
     /** The moment of each gesture the statue is frozen at, in ticks since it began (most peak at about 10). */
     private static final Map<ArmPose, Float> PEAKS = Map.of();
 

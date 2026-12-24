@@ -12,7 +12,8 @@ public final class AwakeningScenes {
             "heavyweight", new com.jayptucker.heroesevolved.heavyweight.HeavyweightWakes(),
             "shade", new com.jayptucker.heroesevolved.shade.ShadeWakes(),
             "overgrowth", new com.jayptucker.heroesevolved.overgrowth.OvergrowthWakes(),
-            "entropy", new com.jayptucker.heroesevolved.entropy.EntropyWakes());
+            "entropy", new com.jayptucker.heroesevolved.entropy.EntropyWakes(),
+            "mirage", new com.jayptucker.heroesevolved.mirage.MirageWakes());
 
     private AwakeningScenes() {}
 

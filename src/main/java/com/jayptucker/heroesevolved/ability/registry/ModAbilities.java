@@ -216,6 +216,10 @@ public final class ModAbilities {
     public static final ResourceLocation ENTROPY_ID = com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY;
     public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.EntropyAbility> ENTROPY =
             ABILITIES.register(ENTROPY_ID.getPath(), com.jayptucker.heroesevolved.ability.types.EntropyAbility::new);
+    /** Mirage (2.0): it's only real if they believe it. */
+    public static final ResourceLocation MIRAGE_ID = com.jayptucker.heroesevolved.newpower.NewPowers.MIRAGE;
+    public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.MirageAbility> MIRAGE =
+            ABILITIES.register(MIRAGE_ID.getPath(), com.jayptucker.heroesevolved.ability.types.MirageAbility::new);
 
     /**
      * Powers still being built (none now). Admins can give them, but nothing rolls them, and a power in here may still be

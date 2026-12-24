@@ -1098,7 +1098,18 @@ public enum Piece {
     // The Dragon's shackles (endgame/SealShackles, drawn by SealArt): END_SHACKLE a chain between two of them (bound to one, seed the
     // other's id), standing until END_SHACKLE_ENDS: origin and target where each end was, bound to the same one, scale 1 pulled
     // apart, 2 shut on them.
-    END_SHACKLE(com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE + com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE_HOLDS + 2), END_SHACKLE_ENDS(30);
+    END_SHACKLE(com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE + com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE_HOLDS + 2), END_SHACKLE_ENDS(30),
+    // Mirage (mirage/*, drawn by MirageArt), the same way. The lies themselves are synced on their own (LiePayload) and drawn live (MirageBody).
+    // On a body for as long as the seed says: MIR_STUMBLE, MIR_FLAT, MIR_DOWN (in a pit whose middle is the target), MIR_FALLING, MIR_DOUBTS, MIR_GIVES_UP.
+    MIR_SHAKEN(18), MIR_LANDS(16), MIR_CRIT(20), MIR_STUMBLE(60), MIR_FLAT(120), MIR_DOWN(130), MIR_FALLING(130), MIR_DOUBTS(60), MIR_GIVES_UP(100),
+    MIR_BURST(24), MIR_STAMP(44), MIR_CLAP(16), MIR_DARE(24), MIR_THROUGH(24), MIR_SHORT(18), MIR_BETWEEN(24), MIR_MENDS(30), MIR_HAY(70),
+    MIR_HEAT(34), MIR_BREAKS(40), MIR_NOSE(30), MIR_BACK(28), MIR_THROWN(60), MIR_SEEN(26), MIR_ALONG(26), MIR_PICTURE(40), MIR_VACANT(50), MIR_PAINTED(246), MIR_DAWN(206),
+    // Misdirection: MIR_FEINT from the false hand to whoever it is for, seed the move (LEAD, REAR, FINISHER, LOW); MIR_OPENS and MIR_SHUTS from where they stood to where they stand.
+    MIR_FEINT(12), MIR_HAMMER(20), MIR_OPENS(20), MIR_SHUTS(18),
+    // The Supers. MIR_KNOCK: a blow stopped at the house's wall. MIR_SLIDES: a mark sliding off somebody, seed 1 when half of it turns out to be true.
+    MIR_ULT_NOTHING(com.jayptucker.heroesevolved.mirage.MirageGeometry.NOTHING_ENDS + 24), MIR_KNOCK(18), MIR_ULT_FINE(com.jayptucker.heroesevolved.mirage.MirageGeometry.FINE_ENDS + 20), MIR_SLIDES(26),
+    // The awakening: the wall they didn't know they had told, and the hand going through it.
+    MIR_AWAKEN(60), MIR_TOUCH(40);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

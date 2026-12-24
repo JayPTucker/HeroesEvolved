@@ -24,11 +24,13 @@ public final class NewPowers {
             SHADE = id("shade");
     public static final ResourceLocation OVERGROWTH = id("overgrowth");
     public static final ResourceLocation ENTROPY = id("entropy");
+    public static final ResourceLocation MIRAGE = id("mirage");
     private static final Set<ResourceLocation> ALL = Set.of(AURORA, SUNBORN, WORLDWALKING, REDSHIFT,
             HEAVYWEIGHT,
             SHADE,
             OVERGROWTH,
-            ENTROPY);
+            ENTROPY,
+            MIRAGE);
 
     /** The main four: dealt before any other. Worldwalking goes the blade's own way; the rest are {@link #FIRST}. */
     public static final List<ResourceLocation> MAIN = List.of(WORLDWALKING, REDSHIFT, AURORA, SUNBORN);
@@ -39,7 +41,7 @@ public final class NewPowers {
      * bearer's. Mirage and Duplication join by being added here once they are built; what may not lead to them is already
      * in {@link Draw}.
      */
-    public static final List<ResourceLocation> DRAWN = List.of(AURORA, SUNBORN, REDSHIFT, HEAVYWEIGHT, SHADE, OVERGROWTH, ENTROPY);
+    public static final List<ResourceLocation> DRAWN = List.of(AURORA, SUNBORN, REDSHIFT, HEAVYWEIGHT, SHADE, OVERGROWTH, ENTROPY, MIRAGE);
 
     /** Every one of them, the main four first. */
     public static List<ResourceLocation> all() {
@@ -60,7 +62,8 @@ public final class NewPowers {
                 || HEAVYWEIGHT.getPath().equals(path)
                 || SHADE.getPath().equals(path)
             || OVERGROWTH.getPath().equals(path)
-            || ENTROPY.getPath().equals(path);
+            || ENTROPY.getPath().equals(path)
+            || MIRAGE.getPath().equals(path);
     }
 
     /** Whether {@code p} wields {@code power} now: their own, awakened and not silenced, or borrowed. */

@@ -62,6 +62,7 @@ public final class ClientReserves {
                     || pose.name().startsWith("SHADE_")
                     || pose.name().startsWith("OG_")
                     || pose.name().startsWith("ENT_")
+                    || pose.name().startsWith("MIRAGE_")
                     || pose.name().startsWith("BLUE_"));
             // A Sunborn lights up faster than a field gathers, and cools slowly: shot after shot is one glow, not a flicker.
             litBefore = lit; lit += ((busy ? 1 : 0) - lit) * (!power.equals("sunborn") ? .2F : busy ? .35F : .09F);

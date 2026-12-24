@@ -246,6 +246,13 @@ public final class AuroraNodes {
         return true;
     }
 
+    /** Whether an Aurora's lights are over a place: a Curtain, or herself in full Storm. They throw a shadow every way at once ({@code mirage/MirageReactions}). */
+    public static boolean lights(net.minecraft.world.level.Level level, Vec3 at) {
+        for (Curtain c : Casts.all(Curtain.class)) if (c.level == level && c.p.position().distanceToSqr(at) < 20 * 20) return true;
+        for (var pool : Lodes.LODES.pools()) if (pool.surging && pool.player.level() == level && pool.player.position().distanceToSqr(at) < 16 * 16) return true;
+        return false;
+    }
+
     /** A ring of ribbons held in the air: what flies through it goes where its maker looks. */
     static final class Lens extends Casts.Cast {
         final Vec3 at, facing;

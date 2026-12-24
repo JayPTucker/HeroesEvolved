@@ -130,6 +130,10 @@ final class UltimateTable {
         m.put("entropy_everything_goes", com.jayptucker.heroesevolved.entropy.EntropyUltimates.OFFENSE);
         m.put("entropy_nothing_lands", com.jayptucker.heroesevolved.entropy.EntropyUltimates.DEFENSE);
         m.put("entropy_good_as_new", com.jayptucker.heroesevolved.entropy.EntropyUltimates.SUPPORT);
+        // Mirage
+        m.put("mirage_nothing_under_them", com.jayptucker.heroesevolved.mirage.MirageUltimates.OFFENSE);
+        m.put("mirage_safe_as_houses", com.jayptucker.heroesevolved.mirage.MirageUltimates.DEFENSE);
+        m.put("mirage_youre_fine", com.jayptucker.heroesevolved.mirage.MirageUltimates.SUPPORT);
         return Map.copyOf(m);
     }
 }
