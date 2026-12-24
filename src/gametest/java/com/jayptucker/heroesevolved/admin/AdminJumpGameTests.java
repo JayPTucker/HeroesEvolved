@@ -137,11 +137,12 @@ public final class AdminJumpGameTests {
         lead.setHealth(4);
 
         String said = AdminJump.begin(server, null, four, AdminLayout.line("barn"), AdminLayout.line("barn").stop("night"));
+        h.assertTrue(AdminJump.leaving(), "Nothing of the chapter begins round them before they are there");
         int[] at = {0};
         h.onEachTick(() -> {
             if (at[0] == 2 || AdminJump.busy()) return;
             try {
-                h.assertTrue(AdminJump.last().startsWith("There: "), said + " " + AdminJump.last());
+                h.assertTrue(AdminJump.last().startsWith("There: ") && !AdminJump.leaving(), said + " " + AdminJump.last());
                 if (at[0]++ == 0) {
                     ServerLevel world = NewWorld.world(server);
                     for (ServerPlayer p : four) {

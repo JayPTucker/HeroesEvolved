@@ -548,6 +548,14 @@ public final class NoonGameTests {
                 () -> {
                     h.assertTrue(Reborn.at(s.server, Beat.AFTER) && s.leaf(55) == 12 && s.bowed() == 12 && s.wreckage() == 0, "It has all happened: " + Reborn.beat(s.server));
                     h.assertTrue(s.all.stream().mapToInt(p -> p.getInventory().countItem(ModItems.LILY_SCARF.get())).sum() == 1 && s.all.stream().allMatch(p -> s.data.did(Deed.REACH, p.getUUID())), "One of them has her scarf, and it counts for all of them");
+                    // Taken straight back to it, before anything has had a second to put the tower right.
+                    s.data.beat = Beat.RUN;
+                    IronDoor.play(s.world, s.site, s.all, false);
+                    h.assertTrue(IronDoor.playing() && !s.data.flag(NoonTower.BURNT) && s.wreckage() > 20 && s.leaf(52) == 12 && s.leaf(55) == 0 && s.bowed() == 0,
+                            "The room stands again as it begins, and its door is open: " + s.wreckage() + ", " + s.leaf(52) + ", " + s.leaf(55) + ", " + s.bowed());
+                    // Off to another place of the same beat: nothing of it goes on there.
+                    Stages.still(s.world.getServer());
+                    h.assertTrue(!IronDoor.playing() && !LastRun.running() && Reborn.at(s.world.getServer(), Beat.RUN), "It is called off, and the story is where it was");
                     return true;
                 }));
     }

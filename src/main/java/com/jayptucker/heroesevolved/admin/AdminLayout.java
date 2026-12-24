@@ -224,7 +224,7 @@ public final class AdminLayout {
                             List.of(live("The kitchen table", RebornAdmin.ROW, 7, "Get past it", "It is played live, not a film: this goes past it, whoever is there.")),
                             some("town", "", FirstTownAdmin.ROW, 0, 7, 2, 3, 4, 5, 6)).at(
                             begins("The town", "They stand by the town's bell, met by nobody yet."),
-                            stop("table", "The kitchen table", "They stand round Guynorman's table in the lab.")),
+                            stop("table", "The kitchen table", "They stand round Guynorman's table in the lab, and he comes to look at them.")),
                     line("tour", 2, "Lily's tour and Peter's shop", "Round the town with her, to PETRELLI & BENNET, and what comes down outside it.", List.of(film(Cutscene.GIRDERS), film(Cutscene.LEAVING)),
                             just("tour", "", "", RebornAdmin.ROW, 8, 10, 11), some("store", "The general store", FirstTownAdmin.ROW, 8, 9)).at(
                             begins("Lily's tour", "They stand outside the lab, by day, with Lily waiting to show them round."),

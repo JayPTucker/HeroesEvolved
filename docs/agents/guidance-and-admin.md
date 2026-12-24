@@ -292,6 +292,14 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
     below zero, which the player of films took for no film at all: every stop "passed" and only the photographs showed it.
     **A film can be switched off,** and then it is over
     in the tick it begins: ask whether it plays **or has** (`Stages.cold`, `Stages.door`), or the jump waits for it in vain.
+    **Break off what plays even when the story's record doesn't move** (`Stages.still`, in `callOff`): two places of one beat are
+    a jump apart, so nothing told the first one's film to stop. It went on over the second place, and the second film's step took
+    it for its own. **Once is not enough:** a scene that begins by itself when they are all in its place begins again before they are
+    moved out of it, so nothing of the chapter begins until a jump has stood them somewhere (`AdminJump.leaving`, asked in
+    `Gathering.here`, which every such scene goes through: a new one has to as well), and nothing moves a set for whoever is still
+    in it (`DeepHall.tick`: the iron opened again behind them). **Whoever the scene before brought** isn't there after a jump
+    (Peter and Lily in the street: `Stages.leave`). And **put a set back as its scene begins**, not only in a once-a-second look
+    that leaves playing scenes alone (`IronDoor.play`). So try places **of one line, one straight after another, in both directions**.
     Try a stop in a **brand new world**, not only after the one before it, and let the scene run on from there by itself
     (`goeson` in the preview's `-Pjumps`, `ends` for the last film of Chapter One; `eaten` has the hole eat the End first).
   - **A button that can't be undone:** its warning in `AdminLayout.warning`. That alone makes it red and makes it ask.

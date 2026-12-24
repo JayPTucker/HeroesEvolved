@@ -10,6 +10,13 @@ public final class JumpPreviewLink {
 
     public static boolean busy() { return AdminJump.busy(); }
     public static String last() { return AdminJump.last(); }
+    /** Whether the last jump that ended is the one to {@code at} ("line" or "line:stop"), and got there. (A place that doesn't exist leaves the one before it there.) */
+    public static boolean arrived(String at) {
+        String[] parts = at.split(":", 2);
+        AdminLayout.Line line = AdminLayout.line(parts[0]);
+        AdminLayout.Stop stop = line == null || parts.length < 2 ? null : line.stop(parts[1]);
+        return line != null && (parts.length < 2 || stop != null) && last().equals("There: " + line.title() + (stop == null ? "" : ": " + stop.title()) + ".");
+    }
     /** The black hole opens over the End's island and eats it, with nobody there. */
     public static void eat(ServerPlayer p) {
         BlackHole.reset(p.getServer());

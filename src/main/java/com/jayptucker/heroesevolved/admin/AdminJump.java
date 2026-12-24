@@ -127,6 +127,8 @@ public final class AdminJump {
         final List<ServerPlayer> kept;
         final Deque<Step> steps = new ArrayDeque<>();
         int age;
+        /** They are out of wherever they were ({@link #stand}). */
+        boolean stood;
         String last = "";
 
         Jump(MinecraftServer server, @Nullable UUID admin, Line line, Stop stop, List<ServerPlayer> who) { this.server = server; this.admin = admin; this.line = line; this.stop = stop; this.kept = new ArrayList<>(who); }
@@ -220,6 +222,12 @@ public final class AdminJump {
         jump = null;
         return j == null ? "Nobody is being taken anywhere." : "Stopped on the way to " + j.where() + ". What was done already stays done.";
     }
+
+    /**
+     * Whether people are being taken out of wherever they are, and stand nowhere else yet. The chapter's scenes begin by themselves
+     * once everyone is in their place, and what has just been called off would only begin again ({@code reborn/Gathering}).
+     */
+    public static boolean leaving() { return jump != null && !jump.stood; }
 
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { jump = null; }
 
@@ -366,6 +374,7 @@ public final class AdminJump {
         List<ServerPlayer> who = j.who();
         for (int i = 0; i < who.size(); i++) if (who.get(i).level().dimension() == Level.END) outside(who.get(i), i);
         TurningCommands.stop();
+        Stages.still(server);
         Landfall.endAll();
         if (EclipseService.end(server)) HeroesEvolved.LOGGER.info("[Admin] An Eclipse was ended to go to {}", j.where());
     }
@@ -699,7 +708,10 @@ public final class AdminJump {
         }));
         to.add(now("Getting them ready", () -> { newPowers(j); j.who().forEach(AdminJump::fit); }));
         switch (id) {
-            case "town" -> to.add(stand(j, stop.isEmpty() ? "By the bell" : "Round his table", () -> stop.isEmpty() ? Stages.town(world(j), j.who()) : Stages.table(world(j), j.who())));
+            case "town" -> {
+                to.add(stand(j, stop.isEmpty() ? "By the bell" : "Round his table", () -> stop.isEmpty() ? Stages.town(world(j), j.who()) : Stages.table(world(j), j.who())));
+                if (!stop.isEmpty()) to.add(new Step("Guynorman", 60, () -> Stages.sit(server)));
+            }
             case "tour" -> {
                 to.add(day(j));
                 to.add(stand(j, "Outside the lab", () -> Stages.lab(world(j), j.who())));
@@ -715,6 +727,7 @@ public final class AdminJump {
             }
             case "barn" -> {
                 if (stop.isEmpty()) {
+                    to.add(day(j));
                     to.add(stand(j, "By the picture house", () -> Stages.street(world(j), j.who())));
                     to.add(new Step("The run", 60, () -> Stages.leave(server)));
                 } else {
@@ -770,7 +783,13 @@ public final class AdminJump {
                 int phase = stop.equals("two") ? 2 : stop.equals("three") ? 3 : 1;
                 if (phase > 1) to.add(until(j.stop.title(), 60, () -> NoonFight.now() != null && NoonFight.now().phase() >= phase, NoonFight::next));
             }
-            case "noonday" -> to.add(stand(j, stop.isEmpty() ? "To the iron" : "Into the locked room", () -> stop.isEmpty() ? Stages.iron(server, j.who()) : Stages.hall(server, j.who())));
+            case "noonday" -> {
+                if (stop.isEmpty()) { to.add(stand(j, "To the iron", () -> Stages.iron(server, j.who()))); break; }
+                // (Its film begins as soon as they are all in there: their screens have the place by then, and no holes in its walls.)
+                to.add(stand(j, "To Noonday", () -> Stages.yard(server, j.who())));
+                to.add(pause("To Noonday", 3));
+                to.add(stand(j, "Into the locked room", () -> Stages.hall(server, j.who())));
+            }
             case "run" -> {
                 to.add(stand(j, "Into the locked room", () -> Stages.hall(server, j.who())));
                 to.add(new Step("The run", 60, Stages::running));
@@ -797,5 +816,11 @@ public final class AdminJump {
         }
     }
     /** Everyone stood somewhere: as soon as there is somewhere to stand them. */
-    private static Step stand(Jump j, String says, Supplier<@Nullable String> put) { return new Step(says, 60, put); }
+    private static Step stand(Jump j, String says, Supplier<@Nullable String> put) {
+        return new Step(says, 60, () -> {
+            String no = put.get();
+            if (no == null) j.stood = true;
+            return no;
+        });
+    }
 }

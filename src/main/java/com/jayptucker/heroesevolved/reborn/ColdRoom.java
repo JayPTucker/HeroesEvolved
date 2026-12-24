@@ -140,6 +140,8 @@ public final class ColdRoom {
         NavigatorEntity by = keeper;
         if (by == null) return;
         if (scene != null) { if (step(scene)) played(scene); return; }
+        // (The console has put the story somewhere else: there is nothing to wait for, nor to ask anybody to, wherever they are.)
+        if (!due(run)) { keeper = null; by.waits(false); return; }
         if (run.level.getServer().getTickCount() % 10 != 0) return;
         List<BlockPos> spots = new ArrayList<>();
         for (int i = 0; i < 8; i++) spots.add(BlockPos.containing(at(run, mark(i))));

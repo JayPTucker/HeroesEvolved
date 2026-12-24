@@ -358,10 +358,22 @@ public final class AdminPreview {
             // (The server may be busy for longer than any pause: asked for is asked for only once it has answered.)
             if (i > 0) server(p -> { AdminService.handle(p, new AdminActionPayload(AdminActionPayload.Action.STORY_GO, p.getUUID(), at, 3)); pressed = n; });
             pause(5);
-            until(at, () -> pressed >= n && !com.jayptucker.heroesevolved.admin.JumpPreviewLink.busy());
-            server(p -> PreviewQuiet.report("ADMIN_JUMP " + (com.jayptucker.heroesevolved.admin.JumpPreviewLink.last().startsWith("There: ") ? "PASS" : "FAIL") + ": " + at + " | "
+            until(at, () -> pressed >= n && !com.jayptucker.heroesevolved.admin.JumpPreviewLink.busy() && !com.jayptucker.heroesevolved.admin.JumpPreviewLink.last().isEmpty());
+            server(p -> PreviewQuiet.report("ADMIN_JUMP " + (com.jayptucker.heroesevolved.admin.JumpPreviewLink.arrived(at) ? "PASS" : "FAIL") + ": " + at + " | "
                     + com.jayptucker.heroesevolved.admin.JumpPreviewLink.last() + " | " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.around(p)));
             pause(30);
+            // (Which film is on this screen, and how far in: one place's film once went on over the next place's.)
+            if (at.equals("run") || at.startsWith("run:")) then(() -> {
+                float t = com.jayptucker.heroesevolved.client.reborn.DoorFilm.t(0);
+                boolean right = switch (at) { case "run:door" -> t >= 0 && t < 200; case "run:sky" -> t > 400; default -> t < 0; };
+                PreviewQuiet.report("ADMIN_JUMP " + (right ? "PASS" : "FAIL") + ": the last film at " + at + " is " + (t < 0 ? "not on this screen" : (int) t + " ticks in"));
+            });
+            // (The two who stand in that street in the story, whoever is let go to it and from wherever.)
+            if (at.equals("barn")) then(() -> {
+                String who = java.util.stream.StreamSupport.stream(MC.level.entitiesForRendering().spliterator(), false)
+                        .filter(e -> e instanceof com.jayptucker.heroesevolved.story.actor.StoryActorEntity).map(e -> ((com.jayptucker.heroesevolved.story.actor.StoryActorEntity) e).role().name()).sorted().toList().toString();
+                PreviewQuiet.report("ADMIN_JUMP " + (who.contains("LILY") && who.contains("PETER_OLD") ? "PASS" : "FAIL") + ": in the street at barn: " + who);
+            });
             photo(name + "-a");
             // (It is their second look at it that shows the scene, so nothing may kill them before that.)
             server(p -> GodModeService.set(p, true));

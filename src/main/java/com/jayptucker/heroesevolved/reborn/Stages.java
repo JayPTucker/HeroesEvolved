@@ -9,10 +9,13 @@ import com.jayptucker.heroesevolved.dungeon.Run;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure.Site;
 import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.town.PictureHouse;
 import com.jayptucker.heroesevolved.town.TownPlan;
+import com.jayptucker.heroesevolved.turning.Neighbour;
 import com.jayptucker.heroesevolved.turning.NoonGeometry;
 import com.jayptucker.heroesevolved.turning.Turning;
 import net.minecraft.core.BlockPos;
@@ -55,6 +58,12 @@ public final class Stages {
     public static boolean anyone(MinecraftServer server) { return Team.anyone(server); }
     public static void letAnyone(MinecraftServer server) { RebornData.get(server).flag(Team.ANYONE, true); }
 
+    /**
+     * Whatever plays or is said of the chapter is broken off, on everybody's screen, and the story stays at the beat it is at.
+     * (Two places of one beat are a jump apart, and that moves no record: the first one's film went on over the second.)
+     */
+    public static void still(MinecraftServer server) { if (Reborn.on(server)) RebornAdmin.to(server, Reborn.beat(server)); }
+
     // ------------------------------------------------------------------
     // The town
     // ------------------------------------------------------------------
@@ -89,6 +98,13 @@ public final class Stages {
     }
     /** Round Guynorman's kitchen table. */
     public static @Nullable String table(ServerLevel world, List<ServerPlayer> who) { return marked(world, who, "table_player", "table_middle", "There is no kitchen table in this world's town."); }
+    /** He has been told they are all here, and comes to it. */
+    public static @Nullable String sit(MinecraftServer server) {
+        if (KitchenTable.playing()) return null;
+        if (Neighbour.guynorman() == null) return "Guynorman isn't in the lab yet";
+        KitchenTable.call(server);
+        return KitchenTable.playing() ? null : "Guynorman is still waiting for somebody";
+    }
     /** In the street by the picture house once its girders are down: by the shop next door, where nothing lies on the footpath. */
     public static @Nullable String street(ServerLevel world, List<ServerPlayer> who) { return PictureHouse.fallen(world) ? shop(world, who) : girders(world, who); }
     /** Outside the barn, looking out into the wheat: whoever comes in the night comes from there. */
@@ -144,7 +160,21 @@ public final class Stages {
     /** "NO!" begins, or has. */
     public static @Nullable String falls(MinecraftServer server) { return Girders.ticks() >= 0 ? null : over(Girders.skip(server), "\"NO!\" begins."); }
     /** They are running for the barn. */
-    public static @Nullable String leave(MinecraftServer server) { return Leaving.playing() ? null : over(Leaving.skip(server), "They run for the barn."); }
+    public static @Nullable String leave(MinecraftServer server) {
+        if (Leaving.playing()) return null;
+        ServerLevel world = NewWorld.world(server);
+        PictureHouse.Spot spot = world == null ? null : PictureHouse.spot(world);
+        if (spot != null) {
+            // (The two of them stand in that street already in the story: the girders' own scene brought them, and it hasn't been played.)
+            Vec3 at = spot.at(GirdersGeometry.SAFE.x, GirdersGeometry.SAFE.y, GirdersGeometry.SAFE.z);
+            if (Lily.actor() == null && StoryActorEntity.spawn(world, Role.LILY, at, 0, Lily.TAG) instanceof StoryActorEntity her) Lily.lend(her);
+            if (OldPeter.here(server) && OldPeter.actor() == null) { OldPeter.lend(true); OldPeter.bring(world, BlockPos.containing(at)); }
+            // (Nobody's screen has them until that street is awake: they were heard and not seen.)
+            if (Lily.actor() == null || Lily.actor().tickCount < 10) return "Lily isn't in the street yet";
+            if (OldPeter.here(server) && (OldPeter.actor() == null || OldPeter.actor().tickCount < 10)) return "Peter isn't in the street yet";
+        }
+        return over(Leaving.skip(server), "They run for the barn.");
+    }
     /** The two of them reach for the tracker. */
     public static @Nullable String tracker(MinecraftServer server) { return over(TrackerScene.skip(server), "The two of them reach for it."); }
     private static @Nullable String over(String said, String done) { return said.equals(done) ? null : said; }

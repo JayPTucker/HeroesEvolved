@@ -183,6 +183,11 @@ public final class IronDoor {
         her.pose(Pose.SEALED);
         her.role(Role.LILY);
         Scene s = scene = new Scene(world, site, her, parts(all), show);
+        // (Taken back to it in the second after it ended, NoonTower.keep hasn't put the room back yet, and leaves it alone from here on.)
+        if (!show && RebornData.get(world.getServer()).flag(NoonTower.BURNT)) {
+            s.brush.burnt(false);
+            RebornData.get(world.getServer()).flag(NoonTower.BURNT, false);
+        }
         s.brush.leaf(NoonTower.Leaf.OPEN);
         s.brush.button(false);
         s.brush.gauges(false);
