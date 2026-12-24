@@ -5,7 +5,7 @@ import com.jayptucker.heroesevolved.gifted.GuardStage;
 import com.jayptucker.heroesevolved.nights.NightStage;
 import net.minecraft.world.entity.EntityType;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
-import com.jayptucker.heroesevolved.client.newworld.CloudFall;
+import com.jayptucker.heroesevolved.client.newworld.LoadingFall;
 import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
@@ -47,7 +47,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
 /**
- * A real crossing into a real new world: the clouds, the gap and the town in it, the fall, what they are told as they get
+ * A real crossing into a real new world: the loading fall, the fall, what they are told as they get
  * up and the tracker; then the first town itself: from the air, its streets and its way out, the lab room by room, the
  * rooms under it (opened for the photographs, and shut again), the kitchen wall broken and patched, Peter's shop, the
  * barn, and the lamp by night from near and far. {@code -Ponly=fall,town,lab,below,store,barn,night} takes only those, and
@@ -63,8 +63,8 @@ import java.util.function.Function;
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class FirstTownPreview {
     private static final Set<String> ONLY = Set.of(System.getProperty("heroes.preview.only", "fall,town,lab,below,store,barn,night").split(","));
-    /** Ticks into the clouds that are photographed. */
-    private static final int[] CLOUDS = {2, 7, 13, 18, 22, 26, 29, 32, 36, 41, 46, 51, 57, 63};
+    /** Ticks into the loading fall that are photographed. */
+    private static final int[] LOADING = {2, 8, 14, 20, 26, 34, 40, 48, 56, 64, 80, 95};
 
     private interface Step { boolean run(Minecraft mc, ServerPlayer p); }
     private record Shot(String name) {}
@@ -72,7 +72,7 @@ public final class FirstTownPreview {
     private static final List<Object> SCRIPT = new ArrayList<>();
     private static final AtomicInteger STATE = new AtomicInteger();   // 0 idle, 1 running, 2 done, 3 not yet
     private static boolean started, built, fell;
-    private static int ticks, age, index, waitUntil, retries, clouds, falling, girders, leaving, beams, colds, halls, doors;
+    private static int ticks, age, index, waitUntil, retries, loading, falling, girders, leaving, beams, colds, halls, doors;
     /** Ticks into "NO!" and into the run out of town that are photographed. */
     private static final int[] GIRDERS = {3, 20, 60, 98, 106, 112, 119, 128, 140, 152, 164, 178, 187, 190, 197, 210, 215, 222, 230, 238, 246, 256, 266, 274, 281, 285, 288, 290, 294, 302, 314, 328, 350},
             LEAVING = {8, 24, 50, 74, 94, 112, 146, 170, 188, 205, 220, 246, 262, 280, 300, 318, 364, 385, 415},
@@ -1233,11 +1233,11 @@ public final class FirstTownPreview {
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {
         if (!on()) return;
         float partial = e.getPartialTick().getGameTimeDeltaPartialTick(true);
-        // The clouds and the fall go by on their own clock.
-        if (CloudFall.on() && clouds < CLOUDS.length && CloudFall.age(partial) >= CLOUDS[clouds]) {
-            take(String.format(Locale.ROOT, "a-clouds-%02d.png", CLOUDS[clouds]));
-            if (++clouds == CLOUDS.length) PreviewQuiet.report("FIRST_TOWN clouds: " + CloudFall.frames() + " frames");
-        } else if (!CloudFall.on() && clouds > 0 && falling >= 0 && falling % 20 == 0 && index <= 1) {
+        // The loading fall and the fall go by on their own clock.
+        if (LoadingFall.on() && loading < LOADING.length && LoadingFall.age(partial) >= LOADING[loading]) {
+            take(String.format(Locale.ROOT, "a-loading-%02d.png", LOADING[loading]));
+            if (++loading == LOADING.length) PreviewQuiet.report("FIRST_TOWN loading fall: " + LoadingFall.frames() + " frames");
+        } else if (!LoadingFall.on() && loading > 0 && falling >= 0 && falling % 20 == 0 && index <= 1) {
             take(String.format(Locale.ROOT, "a-fall-%04d.png", falling));
             falling++;
         }

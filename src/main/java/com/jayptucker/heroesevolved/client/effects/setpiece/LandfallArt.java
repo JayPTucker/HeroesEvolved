@@ -52,8 +52,7 @@ final class LandfallArt {
         if (!LandfallClient.falling()) return;
         LocalPlayer p = Minecraft.getInstance().player;
         if (p == null) return;
-        float eyes = LandfallClient.eyes(c.partial());
-        if (eyes >= 0) { air(c, p.getEyePosition(c.partial()), eyes); return; }
+        if (LandfallClient.eyes(c.partial()) >= 0) { air(c, p.getEyePosition(c.partial()), LandfallClient.sway(c.partial())); return; }
         float partial = c.partial(), t = LandfallClient.ticks(partial), time = c.time();
         Vec3 feet = p.getPosition(partial), mid = feet.add(0, .9, 0);
         double vy = p.getDeltaMovement().y;
@@ -118,7 +117,7 @@ final class LandfallArt {
     /** Cloud seen from under, too, is white in this light: brighter than white, for the shading of its under side. */
     private static final float[] CLOUD = {1.7F, 1.72F, 1.78F};
 
-    /** The air going up past {@code eye} as they fall, {@code e} ticks into their opening their eyes. */
+    /** The air going up past {@code eye} as they fall, {@code e} ticks into it by the fall's own clock ({@link LandfallClient#sway}). */
     private static void air(Canvas c, Vec3 eye, float e) {
         int seed = 5303;
         if (c.soft()) for (int i = 0; i < 15; i++) {

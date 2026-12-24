@@ -15,7 +15,7 @@ import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
 /** The cube's shadow and silhouette share the same projected corners as its lit faces. */
-final class TitleEclipse {
+public final class TitleEclipse {
     static final float DOCK_START = 3.65F;
     private static final float DOCK_END = 5.5F;
     private static final float TOTALITY = 3.25F;
@@ -63,6 +63,18 @@ final class TitleEclipse {
             glow(graphics, CORONA, 0, 0, 1);
             logoGlare(graphics, lightTime, 1);
         }
+        pose.popPose();
+    }
+
+    /** The O it ends as, alone, for another word ({@code client/newworld/LoadingWord}): its square {@code size} wide about {@code x, y}. */
+    public static void letter(GuiGraphics graphics, float x, float y, float size, float time, float strength) {
+        var pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(x, y, 0);
+        pose.scale(size / (2 * HALF), size / (2 * HALF), 1);
+        logoHalo(graphics, time, strength);
+        glow(graphics, CORONA, 0, 0, strength);
+        logoGlare(graphics, time, strength);
         pose.popPose();
     }
 

@@ -774,21 +774,16 @@ comes through cracked but standing, and so does the tower, burned black round th
 **The problem now:** after landing, the Journal can still send you to the old world's stronghold, the objectives are all from
 the old world, and nothing points to a town.
 
-### Falling through the clouds
+### The loading fall
 
 **Decided:** a loading screen between the black hole and the fall, where you are falling through the sky while everything loads.
 
-**Now:** the land under you is made while the films play, so on a fast computer there's hardly a wait. On a slow one the screen is
-plain white or black until the world is there, which can be up to a minute.
+**Changed** (Jay, December 24, 2026): first built as a fall through clouds with the town seen in a gap, which is gone. Now it is the
+fall itself: you blink, open your eyes on the sky with your arms in front of you, and everything is a blur, with the wind in your
+ears and LOADING at the bottom right, its O the title screen's eclipse.
 
-**New,** how it looks and works:
-
-- After the rift's white, your eyes open **inside the clouds**. They tear past you, violet light trails off your hands, and the wind
-  roars. It's drawn on its own, so it needs nothing from the new world.
-- **It lasts as long as it has to.** The clouds only break once the land below is really there, so you never see holes in it. On a
-  fast computer it's two or three seconds and simply part of the fall.
-- **The town** shows through a gap in the clouds for a moment, with its white dome flashing in the sun. That is what you remember when you wake up. (It
-  has to be by day: the film after it opens on a sunny sky.)
+- **It lasts as long as it has to.** Once the land below is really there you blink again, see clearly, and roll over to it, so you
+  never see holes in it. On a fast computer that is about five seconds and simply part of the fall.
 - Late joiners who fall in get it too. After a minute it lets you through whatever happens, so nobody is ever stuck in it.
 
 ### Getting to the first town
@@ -1159,7 +1154,7 @@ built on December 22, 2026.
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | 1 | **Waking powers,** and the first Eclipse | Large | Built December 22, 2026 (4b5059de) |
-| 2 | **The town and the lab** (built December 22, 2026, 4c801577): his town chosen first and everyone landing round it, the clouds while the world loads, the lights, the lab with its sealed downstairs | Large | Nothing |
+| 2 | **The town and the lab** (built December 22, 2026, 4c801577): his town chosen first and everyone landing round it, the fall while the world loads, the lights, the lab with its sealed downstairs | Large | Nothing |
 | 3 | **Directions** (built December 23, 2026, b2360ce2): the chapter's own record of where you are and who has to be there, the Journal, objectives, rumours, an admin row | Medium | 2 |
 | 4 | **Lily, Guynorman and Peter** (built December 23, 2026): the kitchen table, the radios and his calls, the tour, Peter, his shop and his talks, Theresa in her own town | Large | 3 |
 | 5 | **"NO!"** (built December 23, 2026)**:** the building site, the cutscene and the run out of town, the barn that night, every power kept asleep for it, the flickers in the crater and at the barn, the tracker and the hole in his wall | Large | 1 and 4 |
@@ -1192,7 +1187,7 @@ for the run, and for the door and the title after it.
 
 | Step | Sounds |
 | --- | --- |
-| The clouds, the town | Wind tearing past you, his clocks, the shop bell, the lamp turning on the dome |
+| The loading fall, the town | Wind tearing past you, his clocks, the shop bell, the lamp turning on the dome |
 | "NO!" | The rope going, everything dropping to a hum, a heartbeat, time coming back, iron hitting the street |
 | The radio | Static, his voice breaking up in it, the call |
 | The nights | The world going quiet, a seam opening, something tall breathing outside a shut door |
@@ -1216,11 +1211,7 @@ for the run, and for the door and the title after it.
   everything loose in it, so the sleepers must be fixed.
 - **A freed person becomes a real townsperson** through `Villagers.enter`, never `EntityType.VILLAGER.create`. Lily, Guynorman and
   Theresa are story actors (`StoryActorEntity`), so nothing can hurt or trade with them.
-- **The clouds while it loads.** `LandingAhead` already makes ten chunks each way round a landing during the films, and `Landfall` hangs
-  the player in the sky (`HANG_MOST`, 60 s) until their game moves them. Only the picture is missing: `LandfallClient.loading` and
-  `HeldClient.loading` fill the `ReceivingLevelScreen` with one flat colour. That screen closes when the player's own chunk is
-  in, long before the land is drawn, so hold the clouds (and the hang) until the sections below are compiled. Use
-  `VisualComfort` for the flashes.
+- **The loading fall.** Built: `client/newworld/LoadingFall` ([new-world.md](agents/new-world.md), "The loading fall").
 - **His town.** `LandingSpots.pick` takes its first candidate round the world's origin, and `Neighbour.settle` gives him the first
   town with an observatory that anyone comes near. Choose the town first, keep it as `TurningData.home`, and pick the landings
   round it. `TownPlan` draws one of three `LANDMARKS` by chance: his town must always draw the observatory. `Observatory.nearest`

@@ -44,13 +44,15 @@ import java.util.function.Consumer;
  * those; {@code -Pstop=<ticks>} stops each by hand that far in. A chapter's title ({@code chapterthree}, {@code chapterfour})
  * may say how many stand in it: {@code chapterfour*4} puts three others beside you, and films it past all four. Run:
  * {@code ./gradlew runClient --init-script tools/cutscene-preview.init.gradle}; photographs in
- * {@code build/cutscene-preview/screenshots/}.
+ * {@code build/cutscene-preview/screenshots/}. {@code -Pframes=<n>} also photographs every {@code n}th tick of each film by
+ * this client's own clock, into {@code frames/<scene>/} there: a strip of it, or a clip at 20 a second with {@code n} 1 (a slow
+ * computer needs {@code heroes.preview.tickrate} too, or it skips some).
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class CutscenePreview {
     /** Ticks between photographs of a scene (only from FROM to TO), and how long one may take before it is called stuck. */
     private static final int EVERY = Integer.getInteger("heroes.preview.every", 60), STUCK = 20 * 200,
-            FROM = Integer.getInteger("heroes.preview.from", 0), TO = Integer.getInteger("heroes.preview.to", 1_000_000);
+            FRAMES = Integer.getInteger("heroes.preview.frames", 0), FROM = Integer.getInteger("heroes.preview.from", 0), TO = Integer.getInteger("heroes.preview.to", 1_000_000);
 
     private static List<Cutscene> scenes;
     /** How many stand in each. */
@@ -62,7 +64,7 @@ public final class CutscenePreview {
     private static volatile boolean showing, asked;
     private static boolean crowded;
     private static Vec3 home;
-    private static String capture, pack;
+    private static String capture, frame, pack;
     /** Ticks this client really drew the scene's own film: the server playing one that nobody sees is no showing. */
     private static int filmed;
 
@@ -73,7 +75,7 @@ public final class CutscenePreview {
             case WAKE, BUTTERFLY, THEFT -> com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
             case DEATH -> com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing();
             case SPACE -> com.jayptucker.heroesevolved.client.hole.DriftFilm.playing();
-            case CLOUDS -> com.jayptucker.heroesevolved.client.newworld.CloudFall.on();
+            case LOADING -> com.jayptucker.heroesevolved.client.newworld.LandfallClient.eyes(0) >= 0;
             case FALL -> com.jayptucker.heroesevolved.client.newworld.LandfallClient.on();
             case PLUNGE, GREETING -> com.jayptucker.heroesevolved.client.hole.PlungeFilm.playing();
             case VOLUME -> com.jayptucker.heroesevolved.client.newworld.VolumeTitle.on();
@@ -158,7 +160,7 @@ public final class CutscenePreview {
         if (age % 2 == 0) server(p -> { ticks = Cutscenes.ticks(p); showing = Cutscenes.showing(p); });
         since++;
         Cutscene now = scenes.get(at);
-        if (filming(now)) filmed++;
+        if (filming(now) && ++filmed > 0 && FRAMES > 0 && filmed % FRAMES == 0) frame = String.format(Locale.ROOT, "frames/%s/%05d.png", now.id, filmed);
         if (ticks >= 0 && people.get(at) > 1 && !crowded) { crowded = true; int count = people.get(at); server(p -> crowd(p, now, count)); }
         if (ticks >= 0 && ticks / EVERY >= shots) {
             if (ticks >= FROM && ticks <= TO) capture = String.format(Locale.ROOT, "%d-%s-%04d.png", at + 1, now.id, ticks);
@@ -221,15 +223,18 @@ public final class CutscenePreview {
 
     @SubscribeEvent
     public static void frame(RenderFrameEvent.Post event) {
-        if (capture == null) return;
+        if (frame != null) { shoot(frame); frame = null; }
+        if (capture != null) { shoot(capture); capture = null; }
+    }
+
+    private static void shoot(String name) {
         var mc = Minecraft.getInstance();
         try (var shot = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
-            var f = mc.gameDirectory.toPath().resolve("screenshots").resolve(capture);
+            var f = mc.gameDirectory.toPath().resolve("screenshots").resolve(name);
             Files.createDirectories(f.getParent());
             shot.writeToFile(f);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-        capture = null;
     }
 }

@@ -152,7 +152,7 @@ away** and **Let anyone past without the team**.
 
 | # | Line | Cutscenes on it |
 | --- | --- | --- |
-| | **Getting there:** the fall to the new world | Adrift in space; Falling through the clouds; The fall to the new world; Volume Two: "Powerless" |
+| | **Getting there:** the fall to the new world | Adrift in space; The loading fall; The fall to the new world; Volume Two: "Powerless" |
 | | **Chapter One, "Reborn":** the whole chapter | |
 | 1 | The town and the lab | The kitchen table (live) |
 | 2 | Lily's tour and Peter's shop | "NO!"; Out of town |

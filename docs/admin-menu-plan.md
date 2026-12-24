@@ -77,7 +77,7 @@ At the top of this page is **who has to be there:** everyone who crossed togethe
 | --- | --- | --- |
 | | **Getting there** | |
 | | ▶ Adrift in space | Built |
-| | ▶ Falling through the clouds (while it loads) | Coming with the town and the lab |
+| | ▶ The loading fall (while it loads) | Coming with the town and the lab |
 | | ▶ The fall to the new world | Built |
 | | ▶ Volume Two: "Powerless" | Built |
 | | **Chapter One: "Reborn"** | |
