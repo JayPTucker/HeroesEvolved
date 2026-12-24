@@ -4,16 +4,31 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.dungeon.DungeonAdmin;
+import com.jayptucker.heroesevolved.dungeon.Dungeons;
+import com.jayptucker.heroesevolved.dungeon.Freighter;
+import com.jayptucker.heroesevolved.endgame.BladeWounds;
 import com.jayptucker.heroesevolved.network.ClientScreenTintState;
+import com.jayptucker.heroesevolved.newworld.Landfall;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
+import com.jayptucker.heroesevolved.reborn.Beat;
+import com.jayptucker.heroesevolved.reborn.Reborn;
+import com.jayptucker.heroesevolved.reborn.RebornAdmin;
+import com.jayptucker.heroesevolved.reborn.RebornCheck;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
+import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -72,6 +87,7 @@ public final class FilmPerf {
     private static final List<Cutscene> SCENES = new ArrayList<>();
     private static final List<Integer> PEOPLE = new ArrayList<>();
     private static int clock, titleAt = -1, age, at = -1, since, shot;
+    private static int waited;
     private static boolean made, crowded, seen;
     private static volatile int ticks = -1;
     private static volatile boolean showing;
@@ -107,8 +123,41 @@ public final class FilmPerf {
         rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
         mc.createWorldOpenFlows().createFreshLevel("FilmPerf-" + System.currentTimeMillis(),
                 new LevelSettings("Film Perf", GameType.SURVIVAL, false, Difficulty.NORMAL, true, rules, WorldDataConfiguration.DEFAULT),
-                new WorldOptions(73, false, false),
+                // (Volume Two's own scenes are played in its first town, the freighter and Noonday, which want a world with buildings in it.)
+                new WorldOptions(reborn() ? 20261222L : 73, reborn(), false),
                 a -> a.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
+    }
+
+    private static boolean reborn() { return SCENES.stream().anyMatch(RebornCheck.FILMS::contains); }
+
+    private static int landing;
+    private static volatile boolean landed;
+    /** Across to the new world, down, and past the freighter once, as {@code reborn/RebornCheck} goes: then its scenes have somewhere to play. */
+    private static void land(ServerPlayer p) {
+        var server = p.getServer();
+        ServerLevel world = NewWorld.world(server);
+        switch (landing) {
+            case 0 -> {
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 1_000_000, 4, false, false, false));
+                System.out.println("FILM_PERF_LAND " + NewWorldAdmin.crossNow(p));
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "heroesevolved newworld land");
+                landing++;
+            }
+            case 1 -> { if (!Landfall.falling(p) && p.level() == world && Reborn.on(server) && FirstTown.plan(world) != null) landing++; }
+            case 2 -> {
+                BladeWounds.over(p);
+                RebornAdmin.to(server, Beat.TRACKER);
+                System.out.println("FILM_PERF_LAND " + DungeonAdmin.go(p, Dungeons.ALL.getFirst()));
+                landing++;
+            }
+            case 3 -> { if (Dungeons.run(Freighter.NAME) != null) landing++; }
+            default -> {
+                if (landing++ < 8) return;
+                RebornAdmin.to(server, Beat.FAR);
+                p.teleportTo(server.overworld(), 200.5, -60, 200.5, 30, 5);
+                landed = true;
+            }
+        }
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -150,7 +199,12 @@ public final class FilmPerf {
         // The first recording rewrites a few of Java's own classes, and what was compiled with them runs slowly again for seconds: not in a film.
         if (age == 160 && !Boolean.getBoolean("heroes.check.nojfr")) try (var first = new jdk.jfr.Recording(jdk.jfr.Configuration.getConfiguration("profile"))) { first.start(); }
         catch (Exception e) { System.out.println("FILM_PERF no recording: " + e); }
-        if (age == 400) next(mc);
+        if (reborn() && !landed) {
+            if (age >= 200 && age % 20 == 0) server(FilmPerf::land);
+            if (age > 6_000) { PreviewQuiet.report("FILM_PERF FAIL the new world was never ready (step " + landing + ")"); PreviewQuiet.quit(); age = -1_000_000; }
+            if (at < 0) { waited = age; return; }
+        }
+        if (at < 0 && age == Math.max(400, waited + 200)) next(mc);
         if (at < 0) return;
         if (age % 2 == 0) server(p -> { ticks = Cutscenes.ticks(p); showing = Cutscenes.showing(p); });
         since++;
