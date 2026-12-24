@@ -111,6 +111,10 @@ public final class FirstPersonArmGeometry {
             ElectroPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (VibePoses.owns(pose)) {
+            VibePoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (EntropyPoses.owns(pose)) {
             EntropyPoses.first(stack, arm, side, pose, time, poseAge);
             return;
@@ -132,7 +136,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN,
+            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN,
                     VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK -> true;
             default -> false;
         }) {
@@ -284,7 +288,8 @@ public final class FirstPersonArmGeometry {
     public static Vec3 vibePalm(HumanoidArm arm, ArmPose pose, float age) {
         float side = arm == HumanoidArm.RIGHT ? 1 : -1;
         PoseStack stack = new PoseStack();
-        vibe(stack, arm, side, pose, age);
+        if (VibePoses.owns(pose)) VibePoses.first(stack, arm, side, pose, net.minecraft.client.Minecraft.getInstance().player == null ? 0 : net.minecraft.client.Minecraft.getInstance().player.tickCount, age);
+        else vibe(stack, arm, side, pose, age);
         var palm = stack.last().pose().transformPosition(-side / 16F, .55F, 0, new org.joml.Vector3f());
         return new Vec3(palm.x, palm.y, palm.z);
     }
@@ -312,16 +317,6 @@ public final class FirstPersonArmGeometry {
                 z += main ? .06F * (1 - go) - .09F * go + .08F * settle + .14F * kick : .14F;
                 y -= main ? .02F - .07F * kick - tune - shiver : .16F + .7F * go;
                 pitch += main ? 8 * (1 - go) + 16 * settle + 18 * kick : 40 - 20 * go;
-            }
-            case VIBE_LANCE -> {
-                // The lead hand steady on the line, kicked as it lets go; the other draws back out under the view.
-                float found = VibeMotion.FOUND_HEAVY, draw = Beats.move(age, 0, found - 2, Ease.SMOOTH), calm = Beats.move(age, found + 8, found + 14, Ease.SMOOTH);
-                float kick = VibeMotion.ringing(age, found), shiver = .012F * VibeMotion.shiver(age, found), tune = .008F * VibeMotion.tremor(age, found);
-                x -= main ? .05F : .12F;
-                y -= main ? .01F - .07F * kick - tune - shiver : .13F + .55F * draw;
-                z += main ? -.13F + .14F * kick + .08F * calm : .06F + .2F * draw;
-                yaw = main ? 0 : -24;
-                pitch += main ? 18 * kick + 14 * calm : 21;
             }
             case VIBE_CROSS -> {
                 float apart = Beats.move(age, .5F, 2.5F, Ease.SNAP);

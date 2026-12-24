@@ -174,7 +174,7 @@ public final class RiftFall {
         Cast cast = new Cast(p, Mode.LOOSE, over, over.add(0, headroom(p.serverLevel(), over, VibeMoves.has(p, "higher") ? HIGHER : SKY), 0), 0, tier);
         cast.drops = new ArrayList<>(List.of(new Drop(foe, 0, cast.start + 3, over)));
         CASTS.add(cast);
-        VibeMoves.pose(p, ArmPose.VIBE_UPTURN, 14);
+        VibeMoves.pose(p, ArmPose.VIBE_SCATTER, 14);
         VibeMoves.show(p, Piece.VIBE_QUICK, foe.position().add(0, .06, 0), foe.position().add(0, 1, 0), Math.max(.7, foe.getBbWidth()), null);
         VibeMoves.show(p, Piece.VIBE_QUICK, cast.sky, cast.sky.subtract(0, 1, 0), 1.4, null);
         VibeMoves.sound(p, foe.position(), ModSounds.VIBE_BREACH.get(), 1, 1.3F);

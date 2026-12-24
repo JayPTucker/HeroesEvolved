@@ -17,17 +17,25 @@ import net.minecraft.util.Mth;
  *
  * <p>Four families. The hand in a fight (palm, cross, the punch that cracks a breach, kick, the seam on the ground, the
  * slide, the hop): thrown on the press, then ringing. Feeling it out (read, the marker's flick, the step, the guard,
- * the channel): light, searching, never braced until something pushes back. The note thrown (blast, lance, Reverb, the
+ * the channel): light, searching, never braced until something pushes back. The note thrown (blast, Reverb, the
  * held blast, Return Fire): tuned, broke and rung on the server's ticks. Tearing space (open, lock, rift, the
  * awakening). The arms are in {@code PowerArmPoses} and {@code FirstPersonArmGeometry}, on the beats below. Shapes come
  * from the animation skill's references/shapes.md.
+ *
+ * <p>The presses of the rework ({@code client/VibePoses} has their arms) are four families too, and each does one thing no other
+ * power's body does. <b>The strike</b> ({@code SLAM}, {@code SHOULDER}, {@code WIDE}, {@code POINT}, {@code FEEDBACK}): still, still,
+ * then all of it from the hips, <i>stopped dead</i>, and the body rings where it stopped. <b>The door</b> ({@code LEAP}, {@code FIST},
+ * {@code PLANT}, {@code SCOOP}, {@code UPTURN}, {@code SCATTER}): both hands in one gap, and the weight thrown away from it to get it
+ * open. <b>The step</b> ({@code STRIDE}, {@code KNOCK}, {@code REACH}, {@code DIVE}): through without breaking step, already
+ * looking for the next one. <b>The feel</b> ({@code LISTEN}, {@code WIND}, {@code BRUSH}, {@code HANG}, {@code DEAF}): a head tipped after
+ * a sound, one open hand, and the feet hardly there.
  */
 public final class VibeMotion {
     /** A fighting move made on the key press is through by here. */
     public static final float ARRIVED = 1.5F;
     /** A note rings down for this long after it breaks. */
     public static final float RING = 7;
-    /** A blast's note breaks on the server's tick: the palm's, and the lance's and Reverb's. */
+    /** A blast's note breaks on the server's tick: the palm's, and Reverb's. */
     public static final float FOUND_PALM = VibeGeometry.GATHER_PALM, FOUND_HEAVY = VibeGeometry.GATHER_HEAVY;
     /** The held blast: the arm is locked out as the first pulse leaves, and every pulse after it kicks. */
     public static final float GATHERED = VibeGeometry.STREAM_GATHER, PULSE = VibeGeometry.STREAM_PULSE;
@@ -47,6 +55,15 @@ public final class VibeMotion {
     public static final float TUCKED = 2, OPENING = 6, LANDED = 10;
     /** Channelling: the arm locked out at the tear by here. */
     public static final float REACHED = 4;
+    /** The presses. Slam: the palms driven down as the recoil throws them up. Wide: gathered low until here, swept open by here (the
+     *  server's ring leaves then). Point: the palm is laid on them, nothing moves, and it goes in here (the drawing's too). */
+    public static final float DRIVEN = 1.6F, GATHER_LOW = 1.6F, SWEPT = 4, LAID = 2;
+    /** Leap: torn open between the feet by here, and gone through it, thin, until here. Fist: hauled apart by here. */
+    public static final float RIPPED = 2.4F, THROUGH = 9, HAULED = 1.8F;
+    /** The ground turned over: the edge of it gripped by here, and heaved up over their head when the ring is full. */
+    public static final float GRIPPED = 5, HEAVE = RiftFall.WARNING, HEAVED = RiftFall.WARNING + 3;
+    /** Feedback: held in against the chest until here, then let go of. */
+    public static final float CLUTCHED = 3, LOOSED = 5;
     /** The awakening: feeling for the frequency until here (its charge, in ticks), then tearing it open. */
     public static final int AWAKENED = 28;
 
@@ -164,20 +181,6 @@ public final class VibeMotion {
             .to(SETTLED, FEEL, Ease.SMOOTH);
 
     /**
-     * The lance: the line drawn like a string, leaning back off it with the other hand drawn straight back along it;
-     * then let go, lunging down the line, and rung.
-     */
-    private static final Beats LANCE = Beats
-            .from(FEEL.aim(1, 0))
-            .to(FOUND_HEAVY - 2, BodyPose.torso(-6, 36, 2).hips(-.3, -1.2).stand(1.5, -6.5, 1.5, 4.5).head(-2, .15).aim(1, 0), Ease.SMOOTH)
-            .hold(FOUND_HEAVY - 1)
-            .to(FOUND_HEAVY + .5F, BodyPose.torso(18, 30, 4).hips(0, 1.6).stand(.5, -7, .5, 6).head(-6, 0).aim(1, 0), Ease.DRIVE)
-            .hold(FOUND_HEAVY + 2)
-            .to(FOUND_HEAVY + 5, RUNG, Ease.SNAP)
-            .hold(FOUND_HEAVY + 8)
-            .to(FOUND_HEAVY + 14, FEEL, Ease.SMOOTH);
-
-    /**
      * Reverb: wound right round the middle behind both hands, crossed at the wrists, as the pitch climbs; then both
      * pulled apart, the hips twisted open, and thrown back by it.
      */
@@ -244,7 +247,162 @@ public final class VibeMotion {
             .hold(AWAKENED)
             .to(AWAKENED + 2, BodyPose.torso(-14, 20, 4).hips(0, -1.2).stand(2.5, -7, 2.5, 4).head(-8, .1), Ease.SNAP);
 
+    // ------------------------------------------------------------------ The presses of the rework.
+
+    // The strike: still, then all of it, stopped dead.
+
+    /** From the air: arched for a blink, then folded hard over both palms, and thrown up off it with everything trailing. */
+    private static final Beats SLAM = Beats
+            .from(BodyPose.torso(-14, 0, 0).head(8, 0))
+            .to(DRIVEN, BodyPose.torso(48, 0, 0).head(-26, 0), Ease.SNAP)
+            .hold(4)
+            .to(8, BodyPose.torso(-20, 10, 4).head(26, .1), Ease.SNAP)
+            .hold(11)
+            .to(16, BodyPose.torso(4, 0, 0).head(8, .1), Ease.SMOOTH);
+
+    /** The shoulder put through it: turned right round behind the point of it, chin tucked, then opened out again in stride. */
+    private static final Beats SHOULDER = Beats
+            .from(BodyPose.torso(14, -20, -4).head(4, .1))
+            .to(ARRIVED, BodyPose.torso(26, -66, 15).hips(.6, 1.6).stand(.4, -7, .8, 6.6).head(4, .05), Ease.SNAP)
+            .hold(5)
+            .to(12, BodyPose.torso(9, 6, 2).head(-2, .2), Ease.SMOOTH);
+
+    /** Low and wide: gathered over both hands, then sunk to the floor in a stance as wide as the ring, head up. */
+    private static final Beats WIDE = Beats
+            .from(BodyPose.torso(22, 0, 0).hips(0, -.4).stand(1.5, -2.5, 1.5, 2.5).head(-4, .2))
+            .hold(GATHER_LOW)
+            .to(SWEPT, BodyPose.torso(42, 0, 0).hips(0, .3).stand(6.8, 1.2, 6.8, -1.2).head(-34, 0), Ease.SNAP)
+            .hold(10)
+            .to(18, FEEL, Ease.SMOOTH);
+
+    /** Point blank: a palm laid on them and not a thing moving, then an inch of it out of the hips, stopped dead. */
+    private static final Beats POINT = Beats
+            .from(BodyPose.torso(2, -16, -3).hips(-.3, -.7).stand(1.4, -4.5, 1.4, 4).head(0, .1).aim(1, 0))
+            .hold(LAID - .6F)
+            .to(LAID + .5F, BodyPose.torso(15, 30, 4).hips(.3, 1.9).stand(.4, -7, .8, 6.6).head(-4, .1).aim(1, 0), Ease.DRIVE)
+            .hold(LAID + 4)
+            .to(13, FEEL, Ease.SMOOTH);
+
+    /** Every band at once: hugged in and shaking, then thrown open with the chest at the sky, and left hanging heavy off it. */
+    private static final Beats FEEDBACK = Beats
+            .from(BodyPose.torso(26, 0, 0).hips(0, -.4).stand(1.4, -2, 1.4, 2).head(16, 0))
+            .hold(CLUTCHED)
+            .to(LOOSED, BodyPose.torso(-26, 0, 0).hips(0, .6).lift(1.4).stand(4.2, -1.5, 4.2, 1.5).head(-24, 0), Ease.SNAP)
+            .hold(15)
+            .to(26, BodyPose.torso(10, 0, 0).stand(3.4, -3, 3.4, 3).head(-8, 0), Ease.SMOOTH);
+
+    // The door: both hands in the gap, and the weight thrown the other way.
+
+    /** Torn open between their own feet, and straight down through it: folded over the hands, then as thin as a nail. */
+    private static final Beats LEAP = Beats
+            .from(BodyPose.torso(52, 0, 0).stand(3.2, -1, 3.2, 1).head(-6, 0))
+            .to(RIPPED, BodyPose.torso(30, 0, 0).stand(3.6, 0, 3.6, 0).head(10, 0), Ease.SNAP)
+            .to(4.5F, BodyPose.torso(-7, 0, 0).lift(1.2).head(-10, 0), Ease.DRIVE)
+            .hold(THROUGH)
+            .to(16, BodyPose.torso(16, -10, -2).stand(2.6, -4.5, 2.6, 4).head(-10, .2), Ease.SMOOTH);
+
+    /** Hauled open where the fist was going: right back off it on the rear leg, the head tipped out of its way, watching it go in. */
+    private static final Beats FIST = Beats
+            .from(BodyPose.torso(8, 0, 0).stand(1.5, -4, 1.5, 3.5))
+            .to(HAULED, BodyPose.torso(-20, -10, -12).hips(-1.8, -1.6).stand(2.6, -6, 2.6, 5).head(12, .3), Ease.SNAP)
+            .hold(8)
+            .to(15, FEEL, Ease.SMOOTH);
+
+    /** Planted: both palms set on the air and leaned on till it takes, then peeled off one after the other, stepping back to look. */
+    private static final Beats PLANT = Beats
+            .from(FEEL)
+            .to(2, BodyPose.torso(20, 0, 0).hips(0, 1).stand(1.8, -6.5, 1.8, 6).head(-8, 0).aim(1, 1), Ease.SNAP)
+            .hold(5)
+            .to(9, BodyPose.torso(-7, -20, -3).hips(-.4, -1.6).stand(1.6, -5.5, 1.6, 3).head(2, .1), Ease.SMOOTH)
+            .to(14, FEEL, Ease.SMOOTH);
+
+    /** Falling with a door under them: flat out along it, both arms down ahead scooping, the head up. */
+    private static final Beats SCOOP = Beats
+            .from(BodyPose.torso(10, 0, 0))
+            .to(4, BodyPose.torso(58, 0, 0).head(-38, 0), Ease.SMOOTH);
+
+    /** The ground turned over: down with the fingers under its edge, straining, then heaved up overhead off the thighs. */
+    private static final Beats UPTURN = Beats
+            .from(BodyPose.torso(20, 0, 0).stand(2, -3, 2, 3))
+            .to(GRIPPED, BodyPose.torso(58, 0, 0).hips(0, -1.4).stand(5.4, .6, 5.4, -.6).head(-26, 0), Ease.SMOOTH)
+            .hold(HEAVE - 1)
+            .to(HEAVED, BodyPose.torso(-24, 0, 0).hips(0, 1).lift(1.4).stand(3, -4, 3, 3.4).head(-14, 0), Ease.DRIVE)
+            .hold(HEAVED + 4)
+            .to(HEAVED + 9, BodyPose.torso(4, 0, 0).stand(2, -4, 2, 3.5), Ease.SMOOTH);
+
+    /** Doors flung down either side at a run: one shoulder dropped into it, then the other. */
+    private static final Beats SCATTER = Beats
+            .from(BodyPose.torso(16, 26, 10).head(-8, .1))
+            .to(2.5F, BodyPose.torso(26, 34, 18).head(-18, .1), Ease.SNAP)
+            .hold(4.5F)
+            .to(7, BodyPose.torso(26, -34, -18).head(-18, .1), Ease.SNAP)
+            .hold(9)
+            .to(14, BodyPose.torso(12, 0, 0).head(-6, .1), Ease.SMOOTH);
+
+    // The step: through without breaking it.
+
+    /** Off one foot through a door in mid-run: hurdling it, one long line from the hand ahead to the foot behind. */
+    private static final Beats STRIDE = Beats
+            .from(BodyPose.torso(12, -14, 0).head(-6, .1))
+            .to(2.5F, BodyPose.torso(34, 24, 4).lift(1).head(-26, .1), Ease.SNAP)
+            .hold(6)
+            .to(12, BodyPose.torso(14, -6, 0).head(-10, .2), Ease.SMOOTH);
+
+    /** A knock: in close with an ear to it, three raps from the wrist, then leaning back to see who comes. */
+    private static final Beats KNOCK = Beats
+            .from(BodyPose.torso(10, 22, 6).hips(.6, .6).stand(1.4, -4, 1.4, 3.6).head(4, .5))
+            .hold(7)
+            .to(10, BodyPose.torso(-6, 4, -5).hips(-.5, -.8).stand(1.4, -4, 1.4, 3).head(-4, .3), Ease.SMOOTH);
+
+    /** Reached through it to the shoulder, feeling about for something, then hauled back out with it. */
+    private static final Beats REACH = Beats
+            .from(FEEL)
+            .to(2, BodyPose.torso(20, 46, 10).hips(.5, 1.8).stand(.8, -6.5, 1, 6.4).head(6, .5).aim(1, 0), Ease.DRIVE)
+            .hold(7)
+            .to(9, BodyPose.torso(-13, -24, -5).hips(-.4, -1.5).stand(1.6, -6.6, 1.6, 3.6).head(6, .1), Ease.SNAP)
+            .to(14, FEEL, Ease.SMOOTH);
+
+    /** Out of the sky onto somebody: one palm down at them, one knee up, the other arm thrown straight up behind. */
+    private static final Beats DIVE = Beats
+            .from(BodyPose.torso(-8, 0, 0))
+            .to(4, BodyPose.torso(34, 30, 8).head(6, .1), Ease.DRIVE);
+
+    // The feel: a head tipped after a sound, one open hand, and the feet hardly there.
+
+    /** Listening: gone quite still, the head right over to one side after it. */
+    private static final Beats LISTEN = Beats
+            .from(BodyPose.torso(4, 0, 0).stand(1, -1.5, 1, 1.5))
+            .to(5, BodyPose.torso(12, -18, -11).hips(-1.1, -.2).stand(1, -1.8, 1, 1.8).head(16, .9), Ease.SMOOTH);
+
+    /** A hand up in the draught of a door that was here: the whole of them following it across. */
+    private static final Beats WIND = Beats
+            .from(BodyPose.torso(-4, -22, -5).hips(-.8, -.4).stand(1.4, -3.4, 1.4, 3).head(-8, .8))
+            .to(16, BodyPose.torso(-6, 28, 6).hips(.9, .1).stand(1.4, -3.4, 1.4, 3).head(-10, .8), Ease.SMOOTH)
+            .to(22, FEEL, Ease.SMOOTH);
+
+    /** Past somebody at a run with one hand let trail back over them. */
+    private static final Beats BRUSH = Beats
+            .from(BodyPose.torso(10, 0, 0))
+            .to(3, BodyPose.torso(16, 32, 12).head(-6, .1), Ease.SMOOTH);
+
+    /** Two fingers up, and the blow stops in the air in front of them: hardly bothered, up on one hip. */
+    private static final Beats HANG = Beats
+            .from(BodyPose.torso(2, 0, 0).stand(1.4, -4, 1.4, 3))
+            .to(ARRIVED, BodyPose.torso(-10, 24, -7).hips(1.7, -1).stand(1, -4.6, 2.4, 3.2).head(-6, .1).aim(1, 0), Ease.SNAP)
+            .hold(9)
+            .to(16, FEEL, Ease.SMOOTH);
+
+    /** It stops: both hands clapped to the ears, buckled over them; then the head shaken, and nothing. */
+    private static final Beats DEAF = Beats
+            .from(BodyPose.torso(-10, 8, 4).stand(2, -4, 2, 3))
+            .to(3, BodyPose.torso(38, -8, -6).hips(-.4, -1.2).stand(3.2, -2.4, 3.2, 2.4).head(24, .6), Ease.SNAP)
+            .hold(12)
+            .to(20, BodyPose.torso(16, 0, 0).stand(2, -3, 2, 3).head(12, .4), Ease.SMOOTH);
+
     private VibeMotion() {}
+
+    /** The raps of a knock, for the arm and the hand: 1 as each lands. */
+    public static float rap(float age) { return Math.max(Beats.jolt(age, 1.2F, 1.8F), Math.max(Beats.jolt(age, 3.6F, 1.8F), Beats.jolt(age, 6, 2))); }
 
     /** How hard a note that broke at {@code at} still rings: 1 as it breaks, gone {@link #RING} ticks later, 0 before. */
     public static float ringing(float age, float at) { return Beats.jolt(age, at, RING); }
@@ -303,7 +461,6 @@ public final class VibeMotion {
             case VIBE_CHANNEL -> CHANNEL.at(age).sway(
                     Beats.wave(age, 1.9F, .3 + .9 * Beats.between(age, REACHED, 30)) * Beats.settled(age, REACHED), 0, 0, 0, 0);
             case VIBE_BLAST -> rung(tuning(BLAST.at(age), age, FOUND_PALM), age, FOUND_PALM);
-            case VIBE_LANCE -> rung(tuning(LANCE.at(age), age, FOUND_HEAVY), age, FOUND_HEAVY);
             case VIBE_REVERB -> rung(tuning(REVERB.at(age), age, FOUND_HEAVY), age, FOUND_HEAVY);
             case VIBE_STREAM -> {
                 // The held note shakes all of them, and every pulse that leaves the palm rocks them back off it.
@@ -315,6 +472,29 @@ public final class VibeMotion {
             case VIBE_LOCK -> rung(tuning(LOCK.at(age), age, LOCKED - 1.5F), age, LOCKED);
             case VIBE_RIFT -> age < DRAGGING ? strained(RIFT.at(age), age, RAISED, .8) : rung(RIFT.at(age), age, DRAGGED);
             case VIBE_AWAKEN -> rung(tuning(AWAKEN.at(age), age, AWAKENED), age, AWAKENED + 1);
+
+            case VIBE_SLAM -> rung(SLAM.at(age), age, DRIVEN);
+            case VIBE_SHOULDER -> rung(SHOULDER.at(age), age, ARRIVED);
+            case VIBE_WIDE -> rung(WIDE.at(age), age, SWEPT);
+            case VIBE_POINT -> rung(POINT.at(age), age, LAID + .5F);
+            case VIBE_FEEDBACK -> age < CLUTCHED ? strained(FEEDBACK.at(age), age, -4, 2.2)
+                    : FEEDBACK.at(age).sway(Beats.wave(age, 2.1F, 1.5) * (1 - Beats.move(age, 14, 24, Ease.SMOOTH)), 0, Beats.wave(age, 2.7F, 1.8) * (1 - Beats.move(age, 14, 24, Ease.SMOOTH)), 0, 0);
+            case VIBE_LEAP -> LEAP.at(age);
+            case VIBE_FIST -> rung(FIST.at(age), age, HAULED);
+            case VIBE_PLANT -> PLANT.at(age).sway(Beats.wave(age, 1.9F, .7) * (1 - Beats.move(age, 4, 7, Ease.SMOOTH)), 0, 0, 0, 0);
+            case VIBE_SCOOP -> SCOOP.at(age).sway(Beats.wave(age, 14, 3), Beats.wave(age, 19, 5), Beats.wave(age, 11, 4), 0, 0);
+            case VIBE_UPTURN -> age < HEAVE - 1 ? strained(UPTURN.at(age), age, GRIPPED, .4 + 1.1 * Beats.between(age, GRIPPED, HEAVE)) : rung(UPTURN.at(age), age, HEAVED);
+            case VIBE_SCATTER -> SCATTER.at(age);
+            case VIBE_STRIDE -> STRIDE.at(age);
+            case VIBE_KNOCK -> KNOCK.at(age).sway(1.6 * rap(age), 0, 0, 0, 0);
+            case VIBE_REACH -> REACH.at(age).sway(0, Beats.wave(age, 3.4F, 3) * Beats.settled(age, 1) * (1 - Beats.move(age, 6, 7, Ease.SMOOTH)), 0, 0, 0);
+            case VIBE_DIVE -> DIVE.at(age).sway(Beats.wave(age, 2.3F, .9), 0, Beats.wave(age, 3.1F, 1.2), 0, 0);
+            // Dead still but for a nod, very small, to what they hear.
+            case VIBE_LISTEN -> LISTEN.at(age).sway(Math.max(0, Beats.wave(age, 20, 1.6)) * Beats.settled(age, 5), 0, 0, 0, 0);
+            case VIBE_WIND -> WIND.at(age).sway(0, 0, Beats.wave(age, 9, 1.6), 0, 0);
+            case VIBE_BRUSH -> BRUSH.at(age).sway(0, Beats.wave(age, 12, 3), 0, 0, 0);
+            case VIBE_HANG -> rung(HANG.at(age), age, ARRIVED);
+            case VIBE_DEAF -> DEAF.at(age).sway(0, Beats.wave(age - 8, 4.5F, 13) * Beats.settled(age, 7) * (1 - Beats.move(age, 14, 19, Ease.SMOOTH)), 0, 0, 0);
             default -> BodyPose.NONE;
         };
     }

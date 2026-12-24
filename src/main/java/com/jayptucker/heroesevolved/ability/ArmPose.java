@@ -138,7 +138,7 @@ public enum ArmPose {
      *  (Hive Link). */
     TELE_READ, TELE_SUGGEST, TELE_LINK, TELE_PUPPET, TELE_NIGHTMARE, TELE_COMMAND, TELE_LISTEN, TELE_WEAVE, TELE_PERSUADE,
     TELE_MEMORY, TELE_HIVE,
-    VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP,
+    VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_CROSS, VIBE_STEP,
     /** Space-Time's skills. A palm thrust out, fingers spread, that closes into a fist as the clock locks (Selective
      *  Stasis); a raised hand that snaps its fingers (the stasis released); a palm pressed down toward the ground (an
      *  anchor planted); a hand drawn to the chest and flicked open like a pocket watch (recall); a hand at the chest
