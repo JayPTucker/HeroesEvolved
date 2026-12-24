@@ -35,7 +35,7 @@ import static net.minecraft.util.Mth.*;
 final class SecondArt {
     private static final String POWER = "time_manipulation";
     /** How far behind them the dial stands, how much lower than the neck, and how wide it is. */
-    private static final double BACK = .37, LOW = .27;
+    private static final double NECK = 1.4, BACK = .37, LOW = .27;
     private static final float DIAL = .69F;
     /** The other end of a gift: the blow it was for. */
     private static final Set<Piece> SPENT = Set.of(Piece.SECOND_SPENT, Piece.SECOND_GIVEN);
@@ -76,7 +76,7 @@ final class SecondArt {
     private static Back back(LivingEntity body, float partial) {
         Vec3 ahead = Vec3.directionFromRotation(0, rotLerp(partial, body.yBodyRotO, body.yBodyRot));
         // Their right hand is on the right of whoever stands behind them, and a clock is read from there.
-        return new Back(BodyAnchors.neck(body, partial).subtract(ahead.scale(BACK)).add(0, -LOW, 0), ahead.scale(-1), new Vec3(-ahead.z, 0, ahead.x), UP);
+        return new Back(body.getPosition(partial).add(BodyAnchors.neck(body, partial)).subtract(ahead.scale(BACK)).add(0, NECK - LOW, 0), ahead.scale(-1), new Vec3(-ahead.z, 0, ahead.x), UP);
     }
     private static float turn(int slot, int of) { return HALF_PI - slot * TWO_PI / Math.max(1, of); }
     /** Where the {@code slot}th mark goes: behind them, or, through your own eyes, round your hand. */
@@ -110,17 +110,12 @@ final class SecondArt {
             boolean big = i * 4 % of == 0;
             Vec3 out = back.out(angle), at = back.at.add(out.scale(DIAL));
             if (k > .02F) bar(c, at, out, k * alpha, big, 1, surging || held.glowShown >= .99F);
-            // An empty hour is only a line: you can count what isn't there.
-            else if (!c.solid()) {
-                float a = alpha * (spent ? .55F : .3F);
-                if (c.soft()) c.line(at.subtract(out.scale(.055)), at.add(out.scale(.055)), .05F, spent ? DUSK : BRONZE, unit(a * day(c)), unit(a * day(c)));
-                else c.line(at.subtract(out.scale(.055)), at.add(out.scale(.055)), .02F, spent ? VIOLET : AMBER, a, a);
-            }
+            else empty(c, at, out, big ? 1.25F : 1, spent ? DEEP : mix(BRONZE, AMBER, .45F));
         }
         // The thirteenth, in the middle, where there isn't an hour.
         float thirteenth = surging ? 1 : smooth(.05F, 1, held.glowShown);
         if (thirteenth > .02F && !spent) {
-            bar(c, back.at, back.up, thirteenth * alpha, true, 1.25F, true);
+            bar(c, back.at, back.up, thirteenth * alpha, true, 1.4F, true);
             if (c.glow()) c.glow(back.at, .34F, PALE, .5F * thirteenth * alpha);
         }
         if (surging && !c.solid()) {

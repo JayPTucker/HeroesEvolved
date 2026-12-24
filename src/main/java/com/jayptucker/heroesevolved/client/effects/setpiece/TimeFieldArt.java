@@ -148,7 +148,7 @@ final class TimeFieldArt {
             if (field != null && !TimeFlow.within(field.center(), field.radius(), at.x, at.z)) continue;
             float f = clear(c, at, 1, 3) * (1 - smooth((float) (cell * reach * .6), (float) (cell * reach), (float) at.distanceTo(eye)));
             if (!stopped) f *= sin(PI * (float) Mth.frac(hash(seed, 2) + fall));
-            if (f > .02F) c.glow(at, .05F + .05F * hash(seed, 5), stopped ? ICE : GOLD, .75F * f);
+            if (f > .02F) c.glow(at, .05F + .05F * hash(seed, 5), stopped ? speck(c) : GOLD, .75F * f);
         }
     }
 }

@@ -135,8 +135,8 @@ final class TimeShapes {
     }
 
     /**
-     * The hole somebody went through: it pinches shut where they were (violet), a seam runs after them (gold), and a clock opens
-     * under where they are, its hands still moving. Sixteen ticks. {@code size}: 1 for a body.
+     * The hole somebody went through: it pinches shut where they were (violet), the way they went is wound in after them
+     * ({@link #track}, gold), and a clock opens under where they are, its hands still moving. Sixteen ticks. {@code size}: 1 for a body.
      */
     static void hole(Canvas c, Vec3 from, Vec3 to, float age, float size, float alpha) {
         if (c.solid() || age < 0 || age > 16) return;
@@ -152,7 +152,7 @@ final class TimeShapes {
                 if (age > 5) c.glow(a, .42F * size * (1 - (age - 5) / 4), ICE, .8F * f);
             }
         }
-        if (age < 7) seam(c, a.lerp(b, in(age / 7)), a.lerp(b, out((age + 1) / 4)), .05F * size, true, alpha * (1 - age / 7));
+        track(c, from.add(0, .06, 0), to.add(0, .06, 0), age, size, alpha);
         if (age < 13) {
             float r = (.25F + .75F * out(age / 6)) * size;
             face(c, to.add(0, .05, 0), UP, r, HOUR + age * .03F, MINUTE + age * .09F, true, alpha * (1 - smooth(6, 13, age)));
@@ -163,22 +163,75 @@ final class TimeShapes {
         }
     }
 
+    /**
+     * The way somebody went without going: the minute track off the edge of a clock, pulled out straight along the ground from
+     * where they were to where they are, and wound back in round the clock at their feet, faster and faster. Nine ticks.
+     */
+    private static void track(Canvas c, Vec3 from, Vec3 to, float age, float size, float alpha) {
+        if (age > 9 || c.solid()) return;
+        double far = from.distanceTo(to);
+        if (far < 1) return;
+        Vec3 way = to.subtract(from).scale(1 / far), over = side(way);
+        float gone = in(age / 9), wide = .24F * size, f = alpha * (1 - smooth(6, 9, age)) * smooth(-1, .6F, age), dark = unit(.5F * f * day(c));
+        // Its marks bunch up as it is wound: the track gets shorter, and there is as much of it as ever.
+        Vec3 tail = from.lerp(to, gone);
+        double left = far * (1 - gone);
+        for (int e = -1; e <= 1; e += 2) {
+            Vec3 l = over.scale(e * wide);
+            if (c.soft()) c.line(tail.add(l), to.add(l), .09F, BRONZE, dark, dark);
+            else { c.line(tail.add(l), to.add(l), .11F, AMBER, .1F * f, .45F * f); c.line(tail.add(l), to.add(l), .034F, GOLD, .5F * f, f); }
+        }
+        int n = Math.clamp((int) Math.round(far / .5), 4, minimal() ? 24 : 72);
+        for (int i = 0; i <= n; i++) {
+            boolean big = i % 5 == 0;
+            float u = i / (float) n, k = f * (.45F + .55F * u) * clear(c, tail.lerp(to, u), .4F, 1.6F);
+            Vec3 at = tail.add(way.scale(left * u)), l = over.scale(big ? wide * 1.7F : wide);
+            if (c.soft()) c.line(at.subtract(l), at.add(l), big ? .1F : .07F, BRONZE, dark * k, dark * k);
+            else { c.line(at.subtract(l), at.add(l), big ? .055F : .032F, big ? PALE : GOLD, k, k); }
+        }
+        if (c.glow()) c.glow(tail.add(0, .1, 0), .45F * size, PALE, .6F * f * clear(c, tail, .5F, 2.5F), tail.y - .05);
+    }
+
     // ---- Seconds
 
-    /** One second: a small bar of solid gold, standing out along {@code out}. {@code k}: how much of it is there. */
+    /** One second: a small baton of solid gold, as marks the hours on a good watch, standing out along {@code out}. {@code k}: how much of it is there. */
     static void bar(Canvas c, Vec3 at, Vec3 out, float k, boolean big, float size, boolean bright) {
         if (k <= .02F) return;
-        float len = (big ? .13F : .092F) * (.45F + .55F * k) * size;
-        Vec3 a = at.add(out.scale(len)), b = at.subtract(out.scale(len));
-        if (c.solid()) {
-            float[] col = mix(bright ? PALE : GOLD, PALE, .25F);
-            c.shard(at, a, (big ? .034F : .026F) * size, 4, .785F, col, 1);
-            c.shard(at, b, (big ? .034F : .026F) * size, 4, .785F, col, 1);
-            return;
+        float len = (big ? .125F : .085F) * (.45F + .55F * k) * size, half = (big ? .026F : .02F) * size;
+        if (c.solid()) { baton(c, at, out, len, half, mix(GOLD, PALE, bright ? .75F : .2F)); return; }
+        // By day a dark breath behind it, so gold still shows against grass and sky; then its own light.
+        if (c.soft()) { c.glow(at, len * 1.7F, BRONZE, unit(.34F * k * (day(c) - 1))); return; }
+        c.glow(at, len * 2.1F, AMBER, .42F * k);
+        c.glow(at, len * 1.1F, bright ? PALE : GOLD, .5F * k);
+    }
+
+    /** An hour nobody has filled: the same baton, thin and dark. You can count what isn't there. */
+    static void empty(Canvas c, Vec3 at, Vec3 out, float size, float[] col) { if (c.solid()) baton(c, at, out, .055F * size, .0085F * size, col); }
+
+    private static final float[] SHADE = new float[3];
+    /** Four long faces and a bevelled end each way, lit from over the camera's shoulder: it is its own light, so night leaves it be. */
+    private static void baton(Canvas c, Vec3 at, Vec3 out, float len, float half, float[] col) {
+        Vec3 u = side(out), v = norm(out.cross(u), UP), see = norm(c.camera().subtract(at), UP).add(UP.scale(.5)).normalize();
+        Vec3 a = out.scale(-len + half), b = out.scale(len - half);
+        for (int i = 0; i < 4; i++) {
+            float g0 = i * HALF_PI + QUARTER, g1 = g0 + HALF_PI;
+            Vec3 r0 = u.scale(cos(g0) * half * 1.414F).add(v.scale(sin(g0) * half * 1.414F)), r1 = u.scale(cos(g1) * half * 1.414F).add(v.scale(sin(g1) * half * 1.414F));
+            Vec3 n = r0.add(r1).normalize();
+            float[] face = shade(col, n, see);
+            quad(c, at.add(a).add(r0), at.add(b).add(r0), at.add(b).add(r1), at.add(a).add(r1), face, 1, 1, 1, 1);
+            for (int e = -1; e <= 1; e += 2) {
+                Vec3 from = at.add(e < 0 ? a : b), tip = at.add(out.scale(e * len));
+                face = shade(col, n.add(out.scale(e)).normalize(), see);
+                quad(c, from.add(r0), tip.add(r0.scale(.45)), tip.add(r1.scale(.45)), from.add(r1), face, 1, 1, 1, 1);
+                c.tri(tip, tip.add(r0.scale(.45)), tip.add(r1.scale(.45)), shade(col, out.scale(e), see), 1, 1, 1);
+            }
         }
-        if (c.soft()) { float d = unit(.4F * k * day(c)); c.line(a, b, .085F * size, BRONZE, d, d); return; }
-        c.line(a, b, .15F * size, AMBER, .4F * k, .4F * k);
-        c.line(a, b, .05F * size, bright ? PALE : GOLD, .9F * k, .9F * k);
+    }
+    private static final float QUARTER = HALF_PI / 2;
+    private static float[] shade(float[] col, Vec3 n, Vec3 see) {
+        float k = .5F + .62F * (float) Math.max(0, n.dot(see));
+        for (int i = 0; i < 3; i++) SHADE[i] = Math.min(1, col[i] * k);
+        return SHADE;
     }
 
     /** A second on its way from {@code a} to {@code b}: thrown up a little and over, end over end, trailing the way it came. */
@@ -225,14 +278,18 @@ final class TimeShapes {
         }
     }
 
+    /** What a stopped speck shines: by day, against a bright sky, pale would only be white. */
+    static float[] speck(Canvas c) { return mix(ICE, DEEP, .8F * smooth(.35F, .8F, c.daylight)); }
+
     /** Specks caught where they were. They hang there; in slowed time ({@code fall}) they sink like sand. */
     static void motes(Canvas c, Vec3 at, float r, float tall, int n, int seed, float fall, float time, boolean hot, float alpha) {
         if (!c.glow() || alpha <= .01F) return;
         if (minimal()) n /= 3;
+        float[] col = hot ? GOLD : speck(c);
         for (int i = 0; i < n; i++) {
             float g = hash(seed, i) * TWO_PI, far = r * sqrt(hash(seed, i + 300)), y = hash(seed, i + 600) * tall;
             if (fall != 0) y = ((y - fall * time) % tall + tall) % tall;
-            c.glow(at.add(cos(g) * far, .1 + y, sin(g) * far), .045F + .05F * hash(seed, i + 900), hot ? GOLD : ICE, alpha * (.4F + .6F * hash(seed, i + 1200)));
+            c.glow(at.add(cos(g) * far, .1 + y, sin(g) * far), .045F + .05F * hash(seed, i + 900), col, alpha * (.4F + .6F * hash(seed, i + 1200)));
         }
     }
 
