@@ -5,6 +5,9 @@ The combo engine (`combat/PowerCombos`) and one class per combo in the `combo` p
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
+**Every combo here is the old world's, except True Blue.** The engine and its lessons are live; the old combos' looks are not
+a model ([1.0-powers.md](1.0-powers.md)). True Blue is the one made to 2.0's bar.
+
 ## What it is
 
 Trello #266 (December 2026) replaced the solo finishers with two-player combos. Two players whose powers fit stand
@@ -224,13 +227,6 @@ one back. An admin can let two players have Aurora, or Sunborn: whoever presses 
   a ring: `yaw = angle + π/2` turns a block's local z inward, and a positive `pitch` leans its top in, so the rings
   close into a cone and the teeth into a jaw. Both halves read the shape from one function in the combo class
   (`Eruption.block`, `Jawbreaker.tooth`), so the fire in the seams and the cracks at the feet sit on the stone.
-- **Fire or wind made of long ribbons reads as wire.** A ribbon that ends at full brightness makes a bright crown
-  where it stops (Firewhirl's first funnel): fade the top half to nothing. A wall of fire needs body: stack
-  `PyroArt.curtain` rings up the wall, not just more spiral ribbons.
-- **Pyro fire is pixel cards now (Trello #286), 4.4 times a flame's `width` across.** A width tuned for the old
-  ribbons makes a big blast a handful of giant pixels: Eruption's column at width 1.2 drew cards five blocks wide. A
-  big fire is many narrow tongues (`jet` with a count of 12 at width .5–.6), and a `burst` radius past 2.5 starts to
-  look crude.
 - **A combo's name is never an ability's.** The Guide lists combos beside the reader's own moves, so a quaker with a
   Fault Line action and a Fault Line combo can't tell which is which. Before naming one, search `en_us.json` for
   `": "<Name>"` and `skill_trees.json` for `"name": "<Name>"` (nodes are named there, not in the lang file). Three pitched names clashed and were renamed before they shipped: Fault Line (Quake's action) became
@@ -241,7 +237,7 @@ one back. An admin can let two players have Aurora, or Sunborn: whoever presses 
   Overclock. Two shipped before the rule and were renamed after (Snowslide was Avalanche, a Geokinesis action; Glass
   Choir was Shatter Note, a Sonic technique): only the shown name changed (`combo.heroesevolved.<id>`), never the id
   (`avalanche`, `shatter_note`), which keys the balance table and cooldowns; the class was renamed with it.
-- **A construct that closes round the foe from nowhere fails the effects bar.** Containment's rings first swung up
+- **A construct that closes round the foe from nowhere reads as the foe's own.** Containment's rings first swung up
   round the foe with nothing linking them to the field-maker, so the shot read as the foe's own shield. Everything a
   player makes leaves their hand: a beam from `ForceArt.palm` that throws it, then a taut line while they hold it shut
   (shaking as the strain climbs), let go at the blow. Echo Chamber's panes and War Horn's rings fly from the hand on an
@@ -249,9 +245,6 @@ one back. An admin can let two players have Aurora, or Sunborn: whoever presses 
 - **A blast that spares bystanders strikes with no splash, and a test proves it.** Containment's blow goes up out of
   the sphere, so it calls `strike` alone; `containmentSendsTheBlastUpAndSparesTheFoeBesideIt` stands a second foe
   beside the sphere and checks it is untouched. A combo that does splash says so in the player doc's row.
-- **A shell of force needs more alpha than a ward does.** Echo Chamber's dome at the ward's .36 and its plan at .22
-  vanished against a daylight sky at combo distance; .5 for the hexes and .38 for the plan read. Photograph a glass
-  shape against open sky before settling its alpha.
 - **Two halves that draw one line are sent the same two points.** War Horn's rings (the amplifier's) and its cry (the
   sonic's) both get the foe's feet as origin and the sonic's feet as target, and both ask `WarHorn.ring` for the
   rings, so the cry flares exactly in each ring however the two players stand.

@@ -1,5 +1,8 @@
 # Invisibility — light bent and made solid
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 See [ranged attack distances](projectile-ranges.md) for the current projectile and beam ranges.
 
 Invisibility bends light. Bent round a body, it hides you, your friends and the things you touch. Bent hard enough, it turns
@@ -154,10 +157,7 @@ clear.
 
 One idea runs through every move: **a lens of bent light**. Every field is a clear, faintly blue sheet or shell
 with a bright rim where you see it edge-on and a fine triangular facet lattice that flashes where it is
-struck. All of it is drawn by `client/effects/setpiece/ForceArt` from four shared shapes: `lens` (a bowed round
-sheet), `pane` (a flat sheet with facets and lit edges), `cage` (a sphere wrapped in six great circles, the
-geodesic bubble) and `facet` (a tumbling triangle shard). Palette: `9CC8FF` field, `E8F4FF` edge, `3F6FD8` deep
-halo, `B6A2FF` violet sheen, `1E2A44` stress cracks (drawn with normal blending).
+struck.
 
 - **Fade**: the refracted silhouette peels away (the existing optical effects), and your own hands become
   faint contours. Pets beside you go with you.

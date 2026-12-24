@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pose mistakes found with arithmetic, before any photograph (the animation skill's fast path, step 8).
+"""Pose mistakes found with arithmetic, before any photograph (the animation skill, "How a power gets its body", step 6).
 
     sh tools/motion-lint.sh [POWER | GESTURE...]      dump the numbers (about 2 minutes, no photographs), then check them
     py -3 tools/motion-lint.py [--csv FILE] [--power POWER] [GESTURE...] [--all]

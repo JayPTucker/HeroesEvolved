@@ -4,26 +4,14 @@ Skyburst, Tempest, Skyhook, the innate Barrel Roll and five purchasable active s
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How her body moves (December 2026, on the shared rig)
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`flight/FlightMotion`,
+`FlightArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
 
-- **Since December 3, 2026 every move she makes is her own gesture.** The eight call sites that borrowed shared poses
-  became four kinds of move: `FLIGHT_LAND` (Dive Bomb's impact and Skyburst's ground blast: hips take the drop, one
-  hand slapped to the ground, then up), `FLIGHT_CALL` (Thermal, Sanctuary, Microburst: a hand on the spot, the other
-  raised and brought down on `FlightMotion.CALLED`, which is Microburst's slam), `FLIGHT_LIFT` (Stratosphere's grab,
-  Skyhook's spin, Airlift). Stratosphere's punch is
-  `FLIGHT_UPPERCUT`, timed to land a tick after it is shown (its launch and its first blow in the sky); its swat in
-  the sky is `FLIGHT_CAST`, its crouch before the leap and its landing `FLIGHT_LAND`, its turn over `FLIGHT_ROLL`.
-  Her awakening is `FLIGHT_AWAKEN`: crouched to spring with a
-  hand on the ground, launched on `FlightMotion.AWAKENED` (the intro's charge), after which the rescue flight's own
-  pose takes over.
-
-- **`FlightPoseRenderer` already lays the body along the flight path and banks it;** `flight/FlightMotion` bends it
-  inside that, at the waist and neck only, because in the air the legs are the flight's (the rig drops the hips and
-  feet off the ground by itself). Skyburst's coil curls tight round the gathering wind, a burst or dive streamlines
-  (chest leading, head up), the barrel roll tucks through its middle, a clap opens the chest and curls in as the hands
-  meet, and a cast swings the shoulder through with the arm.
-- **The first-person clap was backwards:** its hands turned outward as they closed, so the fists moved apart. They now
-  start wide and meet in the middle (`first-person-aim.py` caught it).
+- **The body in the air.** `FlightPoseRenderer` lays the whole body along the flight path and banks it; `FlightMotion`
+  bends it inside that, at the waist and neck only.
+- **Quieter effects.** `FlightArt.minimal()` / `detail()` read the player's particle setting: Minimal keeps one front
+  and drops the spirals, All adds mist and finer ribbons.
 
 ## Reusable patterns from the Flight rework
 
@@ -245,28 +233,9 @@ abilities will meet. Reuse these instead of starting again. What the player sees
 
 ### Drawing it
 
-- **A forming storm shows its plan.** `FlightArt.forming` draws the funnel's full outline (`plan`) from the first
-  lap and lights it ring by ring from the bottom with the server's forming progress, so the player watches the laps
-  build it (the Matter Assembly bar: plan, then build). `FlightArt.formed` runs a seam round the foot and fades the
-  plan as the real funnel rises inside it. Strands spiral from the flyer down to the ground with their top end on
-  the flyer, a strand a lap.
-- **One art class, one shape language.** Every Flight set piece is drawn by
-  `client/effects/setpiece/FlightArt`. `PieceArt` sends all twelve Flight pieces (`FLIGHT_RELEASE`,
-  `FLIGHT_SKYBURST`, `FLIGHT_IMPACT`, `FLIGHT_RESCUE`, `FLIGHT_SHELTER`, `FLIGHT_CURRENT`,
-  `FLIGHT_THERMAL_MARK`, `FLIGHT_THERMAL_RISE`, `FLIGHT_INTERCEPT`, `TEMPEST_DRILL`, `GALE_WALL`,
-  `FORMATION_FLIGHT`) to one `FlightArt.draw`.
-  - They share three primitives: `arc` (a translucent sheet with a turning lip), `crest` (a broken, tapered
-    ribbon that ripples along its length) and `spiral`.
-  - The palette is condensation, not neon: `SHADOW 535A5A`, `VAPOR D2D4CE`, `CONDENSATION DCDDD5`,
-    `CORE F6F4EC`. A new power that wants a coherent look should copy this structure: one art class, a few
-    shared primitives, one palette.
-- **Stagger the fronts.** Skyburst draws up to three pressure fronts, each 2.5 ticks behind the last. Each opens
-  on an ease-out cubic (`1 − (1 − p)³`), so it snaps open then settles, and drifts backward into the wake.
 - **Effects that follow a state draw live.** `FlightArt.live()` and `drawLive(c)`, hooked into
   `SetPieceClient`, draw the wind round every flyer who is charging, gathering a Vacuum Clap or diving, with no
   packet per frame. Copy this for anything that lasts as long as a state does.
-- **Scale with the particle setting.** `FlightArt.minimal()` / `detail()` read the player's particle option:
-  Minimal keeps one front and drops the spirals; All adds mist crests and finer ribbons.
 - **Stop fast movers vanishing at the frame edge.** `mixin/FlightRenderBoundsMixin` widens culling for a
   dashing or cruising player (and their cargo) along the last tick's travel. Without it, a 10-blocks-a-tick dash leaves
   the model culled before its drawn position catches up.
@@ -290,13 +259,6 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   (`TAKEOFF`, `BURST`, `DIVE_RELEASED`, `VACUUM`, `WIDE_VACUUM`, and others). When an animated flag changes,
   `ClientFlightVisualState` stamps the game time, and `phaseAge(id, now, partial)` tells any animation how far
   into its phase it is. One small sync per change drives smooth poses and effects on every client.
-- **Give each maneuver its own pose,** in third and first person: `FLIGHT_COIL` (hands draw in while
-  charging), `FLIGHT_BRACE` (arms forward for thrust or a plunge), `FLIGHT_ROLL` (tuck through a roll),
-  `FLIGHT_CLAP` (hands sweep together) and `FLIGHT_CAST` (one arm sweeps out).
-  - Each eases with `smooth(age / n)` or a sine over its length. `FirstPersonArmGeometry.flight(...)` mirrors
-    them in first person.
-  - Ambient poses read state too: a hover holds the arms apart with a gentle sway and staggered feet; a fast
-    flight leads with a fist; banking adds the heading error and locks at −32° while circling a Tempest.
 - **Carrying survives packet order.** `CarryAnchorEntity` syncs both endpoint IDs (`CARRIER_ID`, `CARGO_ID`).
   The client re-links the passenger chain once both entities exist, because the passenger packet can arrive
   before either entity has spawned. Seats come from `anchor.seatPosition(carrier)`; fast moves check them with
@@ -461,7 +423,7 @@ allies). `flight/CruiseStrikes` holds all four and their numbers, which `FlightA
 ## Three actives in place of three passives (December 2026)
 
 Safe Harbor, Vector Control and Rising Pressure are the Rank III rewards of Wind Sanctuary, Skyburst (`flight_launch`)
-and Thermal Lance (the recipe is [kit-design.md](../kit-design.md), "More actives"); nothing in their code changed, since
+and Thermal Lance (the recipe is [1.0-powers.md](../1.0-powers.md), "More actives"); nothing in their code changed, since
 `SkillTreeService.has` answers their ids from `RankPerks`. Their slots hold three new actives, routed through
 `FlightSkillService.canUse`/`activate(player, id, tier)`/`cancel`, with Cutback's free presses in the action's
 `followUp`. Each is its own class whose public numbers `FlightArt` reads; each keeps its `ServerPlayer`, ticks on the

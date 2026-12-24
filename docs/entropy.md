@@ -167,8 +167,7 @@ Each changes with how you press it.
 
 ## Movement and fighting: Open Hand
 
-Entropy fights on the shared fighting-style engine, with Pyrokinesis as the bar for how it moves. **Every strike is a
-touch.** You never make a fist.
+Entropy fights on the shared fighting-style engine. **Every strike is a touch.** You never make a fist.
 
 - **Three touches:** the heel of the palm to the chest; the back of the hand across the jaw as you turn; then both
   palms, low, with your whole weight behind them. The third leaves a print and costs nothing.

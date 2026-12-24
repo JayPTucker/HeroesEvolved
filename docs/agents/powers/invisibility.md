@@ -4,30 +4,9 @@ Fade and the force-field kit (`invisibility/`, `ForceArt`). What the player sees
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How the body moves (December 4, 2026, on the shared rig)
-
-- **`invisibility/ForceMotion`** bends all 15 gestures. Careful, as if the shield could break: side-on behind the
-  forearms, chin tucked, weight on the back foot (`GUARD`, which every fighting move returns to). Every strong move is
-  the same three beats: gathered in behind the arms, a low step and a push with the hips behind it (`Ease.DRIVE`),
-  then leaning into the field as if it pushes back (`strained(...)`: a fold-and-tilt tremble faded in with
-  `Beats.settled`, growing as the field closes). Three families: the lens in a fight (jab, cross, a palm to the floor,
-  the slide, the bounce), fields (shield, push, build, bubble, crush, nova, the awakening) and light (veil, split,
-  disperse), where the body draws in small to be overlooked instead.
-- **The fighting style has its own gestures now:** `FORCE_JAB`, `FORCE_CROSS` and `FORCE_SIDESTEP` throw the shared
-  `STYLE_*` arms (one `fighting(...)` hand-off in `PowerArmPoses`, a mapping at the top of
-  `FirstPersonArmGeometry.pose`) with this body; `FORCE_GROUND` (Field Slam) has its own arms, one palm on the floor
-  and the other forearm up across the chest; `FORCE_FLIP` (Bounce) is the renderer's backflip spin with
-  `FIRE_FLIP`'s arms and a tight tuck of its own. Nothing sends `STYLE_JAB` itself any more, so `pose-audit.py` now
-  counts shared arms borrowed through `fighting(...)` as shown.
-- **The counter shows a gesture:** storing Pressure raises `FORCE_SHIELD` for 8 ticks (it showed nothing before).
-- **Timings are the server's:** the push is drawn by `DRAWN` and driven out by `PUSHED`; the nova gathers by
-  `GATHERED` and is flung on `ForceFieldService.NOVA_WINDUP` (`FLUNG`), when the server lets it go.
-- **The awakening is `FORCE_AWAKEN`** (it was the shared `ARMS_WIDE`, which left a sliver at the edge of the view):
-  folded small behind crossed forearms, shaking harder until `ForceMotion.AWAKENED` (40, the intro's charge), then
-  thrown open, low and wide, and held. The intro's release shows the same held gesture. In first person the hands stay
-  under the bottom edge the whole way, as Cryokinesis's do.
-- **Crouch with the feet, never a negative `lift`:** a lowered stance is wider feet (the rig drops the hips by what the
-  stance needs); `lift(-x)` would sink the feet into the floor.
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`invisibility/ForceMotion`,
+`ForceArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
 
 ## Reusable patterns from the Invisibility rework
 
@@ -40,18 +19,8 @@ Invisibility (`invisibility/`, art in `client/effects/setpiece/ForceArt`) became
   - The moves feed each other: blocked hits store Pressure for the Push, a Push sends a held bubble rolling, the Nova
     hits held foes double and breaks your own bridges and barriers into shards.
   - Action and node IDs are unchanged from the older kits.
-- **One shape language.** `ForceArt` draws every field from four primitives:
-  - `lens`: a bowed round sheet with a facet lattice and a three-layer rim.
-  - `pane`: a flat sheet with facets and lit edges.
-  - `cage`: a shell wrapped in six great circles.
-  - `facet`: a tumbling triangle shard.
-
-  Palette: `9CC8FF` field, `E8F4FF` edge, `3F6FD8` deep, `B6A2FF` sheen, `1E2A44` stress cracks (normal blending).
-- **One palette for the whole power, in one place: `client/effects/setpiece/ForcePalette`.** A review found three looks
-  (blue fields in `ForceArt`, silver/cyan/violet optics in `InvisibilityEffects`, a cyan cloaked body in
-  `OpticalClient`). All three read `ForcePalette` now (the Fade's strokes and the cloaked body's tint, contours, hands and
-  HUD ring included), the Fade's broken loops are drawn in three layers like every field, and the awakening's colour is
-  the field blue. A new Invisibility visual takes its colours from `ForcePalette`, never its own constants.
+- **Where its colours are:** `client/effects/setpiece/ForcePalette`, read by `ForceArt`, `InvisibilityEffects` (the
+  Fade) and `OpticalClient` (the cloaked body, its hands and the HUD ring).
 - **Held fields that end at once.** Re-sent pieces (shield, bubble, disc, bridge, wall) can linger up to ten ticks
   after the server ends them. `SetPieceClient.superseded(active, pieces, now)` lets a piece stop drawing as soon as
   a later piece replaces it on the same entity (or, if unbound, at the same origin and target). For example, the
@@ -135,7 +104,7 @@ Invisibility (`invisibility/`, art in `client/effects/setpiece/ForceArt`) became
 ## Three actives in place of three passives (December 2026)
 
 Long Vanish, Steady Disc and Tight Seal are the Rank III rewards of Vanishing Squad, Force Disc and Bubble (the recipe
-is [kit-design.md](../kit-design.md), "More actives"; Tight Seal keeps `invisibility_2_2`, and `ForceFieldService.blastHold`
+is [1.0-powers.md](../1.0-powers.md), "More actives"; Tight Seal keeps `invisibility_2_2`, and `ForceFieldService.blastHold`
 still asks `has(TIGHT_SEAL)`, which `RankPerks.earned` answers). Their slots hold three new actives, each its own class
 reading `ForceGeometry`'s `BLIND_*`, `SKIP_*` and `MINE_*`, routed by `ExpansionSkills` to `InvisibilitySkills.technique`
 and, for their free second presses, `InvisibilitySkills.followUp` (one branch in `SkillCatalog.Node.action()`). All three

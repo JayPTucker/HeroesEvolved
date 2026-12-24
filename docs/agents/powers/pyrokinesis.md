@@ -1,55 +1,25 @@
 # Pyrokinesis: notes for agents
 
-The kit and its art (`pyro/`, `PyroArt`). Firebending, the melee style every physical power copies, is in [fighting-styles.md](../fighting-styles.md). What the player sees: [pyrokinesis.md](../../pyrokinesis.md).
+The kit and its art (`pyro/`, `PyroArt`). Its melee style, firebending (`pyro/PyroCombat`), runs on the shared engine in [fighting-styles.md](../fighting-styles.md). What the player sees: [pyrokinesis.md](../../pyrokinesis.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How the body moves (December 5, 2026, on the shared rig)
-
-- **`pyro/PyroMotion`** bends all 18 of its own gestures: firebending's breath and power from the hips. Every move
-  breathes in (`INHALE`: the chest lifts, the weight sits back), drives from the back foot (the hips go forward first
-  and the shoulders turn after them) and lands in a deep stance with the breath let out (`EXHALED`). Held casts
-  (Forge, Breath, Sun, the awakening) breathe: a slow fold in and out on `Beats.wave`.
-- **The fighting moves set no `stand`:** `PowerArmPoses.firebend` sets their legs. Only the punches' turn, the kick's
-  lean back, the sweep's fold and Dragon Coil's turn into the palm moved to the rig; the roundhouse's whole-body turn,
-  the sweep's spin, the jet-step's roll, the backflip and Dragon Coil's drop stay in `FightingStylePoseRenderer`
-  (the kick and flip there are shared with `VIBE_KICK` and `FORCE_FLIP`, which have their own bodies). The casts leave
-  the legs alone, so their `Beats` set `stand`.
-- **The arms run on `PyroMotion`'s numbers** in `PowerArmPoses` and `FirstPersonArmGeometry` (`move(age, from, to,
-  ease)` in place of `smooth(age / n)`), so the punch lands, the lash snaps and the release drives out on the body's
-  beat.
-- **Two shared gestures became its own.** Phoenix shows `FIRE_RISE` (thrown up with the bird; it was `ARMS_RAISED`,
-  which Matter Assembly still uses). The awakening is `FIRE_AWAKEN` (it was `TWO_HANDS_STRAIN`, now removed, then
-  `ARMS_WIDE`, which Quake still uses): breathing in deeper over the fists, shaking, until `PyroMotion.AWAKENED` (50,
-  which the `Spec` reads); then the fire breaks out, the chest thrown open and the arms wide, and the breath is let out
-  into the stance. The release shows the same held gesture again, which keeps its age.
-- **The Sun's first-person arms filled 65% of the view** halfway up (the lint's `fills`); they now spread wider as they
-  lift. **Raised overhead, the Sun's and Phoenix's fists crossed over the face** with the low-arm side-swing sign
-  (Phoenix copied `ARMS_RAISED`'s, which has the same fault): overhead, the right arm swings out with a negative `z`
-  (the animation skill's references/shapes.md).
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`pyro/PyroMotion`,
+`PyroArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
 
 ## Reusable patterns from the Pyrokinesis rework
 
 Pyrokinesis (`pyro/`, art in `client/effects/setpiece/PyroArt`) was reworked alongside Flight. What the player
 sees is in [docs/pyrokinesis.md](../../../docs/pyrokinesis.md).
 
-- **Every Pyro flame is a pixel-flame card from one sheet (Trello #286).** The look the user asked for (pixel fire
-  with crisp colour bands and white-gold hearts) can't be drawn with untextured ribbons, so `PyroArt.flame`, the one
-  primitive every tongue, fireball (`orb`), wall, jet and breath goes through, now lays 1 to 4 camera-turned cards
-  along base to tip with `Canvas.sprite`, each on its own frame of an 8-frame loop, and throws an ember or two off the
-  top; `sparks` draws pixel embers too. The art is baked by `tools/generate-pyro-flames.py` (`--check` verifies it):
-  a heat field with smooth wrapping noise rising through a tongue shape, banded into the `Fire` palette plus a white
-  heart, so it loops without a seam. Two tongue shapes a palette, ember rows on the sheet's bottom, and the same
-  frames as square particle textures for `ModParticles.PYRO_FLAME` / `PYRO_FLAME_BLUE` (`particles/PyroFlameParticle`,
-  full bright, plays its frames over its life), which `PyroEffects` spits in place of vanilla's flame. A palette is a
-  sheet row (`Fire.row`), so a new palette is two rows from the generator and one `Fire` line.
-  - **Size the near-camera fade by the card.** With the old thin ribbons a flat 0.7 to 2.4 block fade was enough;
-    cards are ~4.4 times a ribbon's width, and the comet's trail flames pointed at the camera filled the screen with
-    a dozen giant pixels. `cameraClearance(c, point, size)` fades from about half the card's size to 1.3 times it.
-  - **A card seen down its own axis turns to face the camera** (`Canvas.sprite` blends from axis-standing to
-    upright-on-screen as the view comes within ~10 degrees of the axis), or a flame thrown at the viewer is an edge.
-  - Shot `pyro-24-pixel-flame-particles` and `PYRO_CLIENT_PIXEL_FLAMES` (live `PyroFlameParticle`s counted through the
-    particle engine) check the particle side; every other Pyro shot shows the cards.
+- **Every Pyro flame is a card from one generated sheet (Trello #286).** `PyroArt.flame`, which every tongue, fireball,
+  wall, jet and breath goes through, lays 1 to 4 cards along base to tip with `Canvas.sprite`, each on its own frame of
+  an 8-frame loop. The sheet is baked by `tools/generate-pyro-flames.py` (`--check` verifies it), which also makes the
+  frames of `ModParticles.PYRO_FLAME` / `PYRO_FLAME_BLUE` (`particles/PyroFlameParticle`). A palette is a sheet row
+  (`Fire.row`): two rows from the generator and one `Fire` line. `cameraClearance(c, point, size)` fades a card from
+  about half its size to 1.3 times it, and one seen down its own axis turns to face the camera. The shot
+  `pyro-24-pixel-flame-particles` and the log line `PYRO_CLIENT_PIXEL_FLAMES` check the particles.
 
 - **Pyro's hits are their own damage type, `heroesevolved:pyrokinesis`, not `IN_FIRE` (Trello #285).** Every hit
   (`PyroService.burn`, which melee and every sub-ability go through) once used vanilla `IN_FIRE`, so everything that
@@ -73,9 +43,6 @@ sees is in [docs/pyrokinesis.md](../../../docs/pyrokinesis.md).
 - **A variant flag packed into the piece's scale.** Blue fire adds `PyroGeometry.BLUE_SCALE` (32) to the set
   piece's `scale`; `PyroArt.draw` checks `scale >= BLUE_SCALE` and subtracts it. That gives a second colour
   without a new piece or payload field. Use it for any two-colour variant whose real sizes stay well under 32.
-- **One `Fire` palette record, two palettes.** `PyroArt` keeps `Fire(edge, body, gold)` records (`EMBER`
-  red-orange-gold, `BLUE` indigo-blue-cyan) and passes one to every primitive (`billows`, `flame`, `orb`,
-  `jet`, `curtain`, `marker`), so every move switches colour together.
 - **Mark the ground before the hit.** Firestorm marks its footprint for 0.6 s (`STORM_WARNING`) before the
   wall rises, Collapse shrinks the wall over `COLLAPSE_WARNING`, Sunfall shows its impact ring while it
   charges, and Ember Mines give a public `MINE_WARNING`. A readable telegraph makes area damage fair.
@@ -87,8 +54,6 @@ sees is in [docs/pyrokinesis.md](../../../docs/pyrokinesis.md).
   to master. Design new kits with at least one.
 - **Blue fire leaves soul fire.** Blue flames place `Blocks.SOUL_FIRE` where regular fire could stay: twice
   the contact damage and no spreading, so the hotter variant is stronger but safer for builds.
-- **Live drawing for flight jets.** `PyroArt.live()` / `drawLive(c)` draw the flame streams on palms and
-  boots for every pyro flyer each frame, following the bank, the same way `FlightArt` draws wind.
 - **The jets ease from the velocity they set, not from what friction left of it.** `PyroFlightService.tick` lerps
   toward the wanted velocity, and it used to start from `getDeltaMovement()`, which vanilla's air friction trims
   between ticks (0.91 across, 0.6 up and down in creative-style flight). It settled at `k / (1 − (1 − k)·f)` of the
@@ -103,7 +68,7 @@ sees is in [docs/pyrokinesis.md](../../../docs/pyrokinesis.md).
 ## Three actives in place of three passives (December 2026)
 
 Long Fuse, Furnace and Thaw are the Rank III rewards of Ember Mine, Dragon's Breath (`pyro_flame_palm`) and Fire
-Shepherd (the recipe is [kit-design.md](../kit-design.md), "More actives"; the spec is `tools/rank-rewards/pyrokinesis.json`).
+Shepherd (the recipe is [1.0-powers.md](../1.0-powers.md), "More actives"; the spec is `tools/rank-rewards/pyrokinesis.json`).
 Code that asks `SkillTreeService.has(p, "pyrokinesis_long_fuse")` and the rest still works: the rank answers it. Their
 slots hold three new actives, each its own class in `pyro` reading `PyroGeometry`'s `FLASHOVER_*`, `GLARE_*` and
 `WING_*` (and `flashoverDamage`, `glareDamage`, `wingDamage`, `inGlare`, `facing`), routed by `ExpansionSkills`

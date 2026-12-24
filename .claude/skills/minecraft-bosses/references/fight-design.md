@@ -31,7 +31,7 @@ attack anatomy, a combat designer's boss tips, and Zelda's "the dungeon's item b
 ## 2. Powers must matter
 
 Every player in this mod has one power, and a boss is where it should prove itself. The rule: **a boss is not beaten
-with a sword and armour alone, and every one of the 20 powers can beat it its own way.** Zelda's bosses are the model and
+with a sword and armour alone, and every power its players can have beats it its own way.** Zelda's bosses are the model and
 the warning: the dungeon's item beats the boss (Phantom Ganon is knocked down by its own returned lightning; Stallord is
 fought on sand with the Spinner and then ridden up to on a pillar), but when every boss is one repeated item sequence,
 the fight becomes a lock and key. So we use locks, many keys, and skill on top.
@@ -53,7 +53,21 @@ feel, and one slow answer anyone can use. Build every phase from two or three lo
 | **A grab, a curse, a mind attack** | held, poisoned, withered, blinded, turned | Telepathy breaks a mind attack; Regeneration, Hydrokinesis's spring and Lifebloom clear poison and wither; Space-Time rewinds the moment; a friend's power frees you | milk, potions, a friend's hit | the Gauntlet's Blindness (milk clears it), Helvar's guards' Wither II, the Night Lich's slowness |
 | **Something hidden** | a weak point behind it, the next move, a disguise | Invisibility drops its aggro to reach its back; Telepathy's Read Mind already shows a target's prey: on a boss, its next move a beat early (a tell only telepaths see); Empathic Mimicry senses and copies its power to use against it; Shapeshifting passes its guards or fits where it can't | patience and learning it | the Gauntlet's eye (open only during its laser), Helvar's weak mark |
 
-Names in the table are moves that exist today (Wind Arms, Bullet Catch, Skywalk, Foldwall, Fold Space, Breach Hop,
+**In the new world the players have 2.0's powers, not the ones above.** Build its fights from what those answer, as
+`combat/BossLocks` has it (their strong answers; most have a weaker one for the rest):
+
+| Lock | 2.0's strong answers |
+| --- | --- |
+| Out of reach | **reach it**: Worldwalking, Heavyweight; **bring it down**: Aurora, Shade, Overgrowth, Entropy; **hit it there**: Sunborn |
+| Shielded | **break it**: Sunborn, Entropy |
+| Can't be blocked | **dodge it**: Redshift, Worldwalking, Shade, Sunborn; **brace**: Aurora, Heavyweight, Entropy |
+| Projectiles | **send them back**: Aurora, Worldwalking, Redshift; **wall them**: Heavyweight, Shade, Overgrowth, Entropy |
+| Too many bodies | **hold**: Aurora, Overgrowth; **clear**: Worldwalking, Redshift, Entropy |
+| The room's own weapon | **switch it off**: Aurora, Shade, Entropy |
+| A weak point | Worldwalking, Overgrowth, Sunborn |
+| A curse | none of them yet: give it another way out |
+
+Names in the first table are moves that exist today (Wind Arms, Bullet Catch, Skywalk, Foldwall, Fold Space, Breach Hop,
 Intercept, Read Mind, the `NuclearShields` kinds). The rest say what that power is for; build them as the boss's own
 answers, in the one table described below, and add them to the power's agent notes.
 
@@ -61,7 +75,7 @@ answers, in the one table described below, and add them to the power's agent not
 
 - **Every lock has at least three power answers in different roles, plus the slow answer.** A solo player with any
   power, or a party of any powers, can win. Write the lock table into the boss's brief, one row per lock and phase.
-- **Every power has a strong answer in every phase.** Fill a 20-row table (power × phase): no power sits a whole phase
+- **Every power has a strong answer in every phase.** Fill a table with a row for each power its players can have (power × phase): no power sits a whole phase
   out. If a power has nothing, add a lock it answers or give it a special answer on the boss (see "What each power does
   to them" in the brief).
 - **A power answer is the best way, never the only way,** and it pays off big: the Kraken's cannon does five times the
@@ -81,8 +95,7 @@ answers, in the one table described below, and add them to the power's agent not
   the art (who sees the glint) and the tests all read it; the Guide never lists it (it shows only what Chandra saw in Isaac's paintings). A new boss picks its locks from `BossLocks.Lock`,
   makes its lock targets `BossLocks.Lockable` entities, and adds a key to the table only where a power really does
   something new; its notes are in [built-bosses.md](built-bosses.md) ("Powers answer locks through one table").
-- **Use the fighting styles.** Our movement (Pyrokinesis's jet-step evasion, the shared `combat/FightingStyles` dodges
-  and counters) must work against bosses: time melee windups so a dodge on the mark fits, let a perfect dodge or a
+- **Use the fighting styles.** Our movement (the shared `combat/FightingStyles` dodges, lunges and counters) must work against bosses: time melee windups so a dodge on the mark fits, let a perfect dodge or a
   shield block earn a counter (Wither Reincarnated: a charge blocked by a shield stuns the Wither), and make a boss's
   heavy blows something a fighting style answers.
 - **Test it.** A game test walks every power through every lock and checks it has an answer; a preview photographs the

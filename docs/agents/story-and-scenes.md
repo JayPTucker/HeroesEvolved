@@ -7,7 +7,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 ## Reusable patterns from the future-self warning (scrapped December 19, 2026)
 
 The warning (a random omen, then the Space-Time owner's double reaching through a tear a day later) was scrapped: it
-sat outside the story's chain, its advice could not be acted on, and its flat breach fell short of the effects bar. Its
+sat outside the story's chain, its advice could not be acted on, and its flat breach looked poor. Its
 code is in git before that date (`story/future/`). Its quiet-moment check lives on as `story/QuietMoment.now`, which
 the way back's pull and its Vibe vision wait for. Its lessons still hold for any scene:
 

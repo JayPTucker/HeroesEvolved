@@ -40,7 +40,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   it on the next tick.
 - **Armour only on bare slots,** so it never stacks with real armour or hides a suit. Real armour put on over a piece
   takes the piece off. Pieces are attribute modifiers, not items, so nothing can be dropped, stored or traded.
-- **The server keeps the drawing's schedule** (the Matter Assembly bar): each plate's protection goes on at the tick
+- **The server keeps the drawing's schedule:** each plate's protection goes on at the tick
   `ConjureGeometry.arrive(i)` the drawing shows it landing, and the coat closes at `COAT` as the palm reaches the tip.
 - **One armour per power.** Geokinesis's Mountain Armor signature used to draw its own floating slabs (they ignored
   the limbs and read as a shell of cubes); it is now Bedrock Mail roused (`ConjuredArmor.rouse`, synced as `roused`):

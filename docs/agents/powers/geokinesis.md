@@ -5,29 +5,9 @@ Earthbending after Hung Gar (`phasing/`: `DensityService`, `EarthGeometry`, `Sto
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How the body moves (December 4, 2026, on the shared rig)
-
-- **`phasing/GeoMotion`** bends all 26 gestures, after Hung Gar: rooted, the power rising from the planted feet. The
-  body never steps and never leaves its wide, low footing; every strike rises from the legs through the hips and torso,
-  then settles back into the footing (`FOOTING`, `SETTLING`..`SETTLED`). The ground moves, not the bender (Quake is
-  pushed back by her own force). Families: striking (strike, cross, claw, gauntlet, shove, hammer), raising and
-  lowering the earth (lift, raise, wall, tent, heave, slam, stomp, crush, the awakening), feeling it (stance, listen,
-  surf, slide, sink) and density (brace, burst, press, close, grasp).
-- **The rig turns, the renderer only lowers.** `FightingStylePoseRenderer` used to twist and pitch the whole model,
-  legs and all, for every earth move; those turns are now the torso's on the rig, so the feet stay planted, and the
-  renderer keeps only `drop` (how low the body sits). Earth Surf's side-on twist and the slides' lean stay in the
-  renderer: they ride the ground, which the whole body should do. The legs are still `PowerArmPoses.earthbend`'s, so
-  the `Beats` set no `stand`.
-- **The arms read the same constants:** the earthbend and density arms' `smooth(age / n)` became
-  `move(age, from, to, Ease)` on `GeoMotion`'s beats (`STRUCK`, `SHOVED`, `RAISED`/`STAMPED`, `OVER`/`SLAMMED`...).
-- **Shared poses became its own:** `SINK` (the tunnel dodge and sinking), which only Geokinesis showed, was renamed
-  `EARTH_SINK`. The rear Rock Strike's `STYLE_CROSS` is `EARTH_CROSS`; it keeps the shared arms through `fighting(...)` (and maps
-  to them in first person) with the power's own body. (`EARTH_HAMMER` went with the finishers in December 2026.)
-- **The awakening is `EARTH_AWAKEN`** (it was the shared `TWO_HANDS`, then `EARTH_STANCE` on the release): sinking with
-  the palms pressed toward the ground, shaking harder until `GeoMotion.AWAKENED` (40, the intro's charge, which the
-  `Spec` reads), then the earth comes up and the body rises with it, palms thrust up, and settles into the bridge-arm
-  stance, held. `DensityService.awaken` shows the same held gesture. In first person the palms go out past the top
-  corners. The counter already raised a pillar with `EARTH_RAISE`.
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`phasing/GeoMotion`,
+`EarthArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
 
 ## Reusable patterns from the earthbending rework
 
@@ -107,9 +87,6 @@ still match (each node slot now holds its earthbending node).
   `PowerCombos.show`); `EarthArt.colour(c, seed)` reads it back and takes the construct's map colour, so chips, slabs and
   claws are the ground's own colour. Real blocks carry the textures; the art adds what blocks can't: cracks, dust, chunks
   in flight and the jade seam.
-- **One idea, a few primitives.** `EarthArt` is `chunk` (a lit, uneven lump in the SOLID pass that shrinks rather than
-  fades), `crack` (a dark jagged split in the SOFT pass, with an optional jade seam in GLOW), `dust` (a `Shades.smoke`
-  billow) and `seam` (a three-layer jade ring). Jade appears only where the bender's will is in the ground.
 - **Finish a move to a new idea everywhere it is drawn.** After the rework, phasing was still on screen in four places:
   `DensityArt`'s own violet palette, `DensityEffects`' phase ripples, the awakening's `PowerIntroService` spec, and the
   gifted mobs' moves (`MobMoves`: reach through, embed, phase ambush). `DensityArt` now aliases `EarthArt`'s constants
@@ -184,7 +161,7 @@ still match (each node slot now holds its earthbending node).
 ## Three actives in place of three passives (December 2026)
 
 Shatterpoint, Set in Stone and Uproot are the Rank III rewards of Rock Strike, Earth Shackle and Tunnel (the recipe is
-[kit-design.md](../kit-design.md), "More actives"; their ids and every `SkillTreeService.has` check are unchanged, so
+[1.0-powers.md](../1.0-powers.md), "More actives"; their ids and every `SkillTreeService.has` check are unchanged, so
 `Stones`, `DensityService` and `DensitySkills` read them as before). Their slots hold three new actives, each its own
 class reading `EarthGeometry`'s `ROCKFALL_*`, `SLIP_*`/`HEAVE_*` and `FANG_*`, routed through `DensitySkills.technique`
 (and `ExpansionSkills.activate`'s phasing case), ticked from `DensitySkills.tick`, and let go in `DensitySkills.drop`/

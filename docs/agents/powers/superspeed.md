@@ -1,40 +1,23 @@
 # Superspeed: notes for agents
 
-The reference power for "the body is the effect" (`speed/`, `SpeedEffects`, `SpeedAfterimages`, `SpeedCyclone`, `SpeedArt`). Containment runs are in [power-interactions.md](../power-interactions.md), Blur Boxing in [fighting-styles.md](../fighting-styles.md), Perception and slowed time in [time.md](time.md). What the player sees: [superspeed.md](../../superspeed.md).
+The speedster (`speed/`, `SpeedEffects`, `SpeedAfterimages`, `SpeedCyclone`, `SpeedArt`). Containment runs are in [power-interactions.md](../power-interactions.md), Blur Boxing in [fighting-styles.md](../fighting-styles.md), Perception and slowed time in [time.md](time.md). What the player sees: [superspeed.md](../../superspeed.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How her body moves (December 2026, on the shared rig)
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`speed/SpeedMotion`,
+`SpeedArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
 
-- **`speed/SpeedMotion`** bends the body for six gestures and Wind Arms: still, then already somewhere else. A strike
-  (`SPEED_LUNGE`) is already through the target on the press, stretched long behind the fist, then thrown back against
-  its own stop; the guard is one low coil that bobs on the toes with the fists; Lightning Throw is cocked and turned
-  away, then the whole body whips through under the arm (`WHIPPED`, two ticks: it used to take three and a half
-  while the bolt left on the press). `PowerArmPoses` and `FirstPersonArmGeometry` read the same constants.
-- **The four skids stay in `FightingStylePoseRenderer`:** they already lean, drop and turn the whole model and read
-  well, so they weren't moved onto the rig.
-- **Wind Arms is shared** with Flight's Ultimate and lives here; both brace and lean into the wind they make.
-- **Since December 3, 2026 every move she makes uses her own body.** The flurry and the slide were shared style poses
-  only she used, so they became `SPEED_FLURRY` and `SPEED_SLIDE` (the flurry now pumps for as long as it is shown:
-  Hundred Fists holds it for fifteen ticks, and it used to stop after seven). Too Slow, the counter, drops into the guard. Her awakening is
-  `SPEED_AWAKEN`: a sprinter's set, still, then already gone on `SpeedMotion.AWAKENED`, the awakening's charge.
-- The first-person lunge's other hand braces low instead of pointing up and out.
-- **Wall running (December 2026) is three gestures:** `SPEED_WALL_RUN` (held while she climbs: torso, legs and fists
-  pump on `SpeedMotion.wallStride`, four ticks a stride), `SPEED_WALL_VAULT` (a palm slapped on the lip at
-  `PLANTED`, the body swung over it by `THROUGH`, running again at `LANDED`) and `SPEED_WALL_FLIP` (a kick off the face,
-  tucked at `TUCKED`, round by `FLIPPED`). The lean out from the wall is the whole model's, in
-  `FightingStylePoseRenderer` (`WALL_LEAN`, 50 degrees about the waist): leaning about the waist swings the feet into
-  the wall, so the model is also moved back from it (`wallBack`: the hips `WALL_GAP` from the face), along the wall's
-  yaw (`wallYaw`), not the body's. First person never tips: the fists pump low (`FirstPersonArmGeometry`).
-  Afterimages lean too: `FightingStylePoseRenderer.turn(player)` is the whole-body turn the body was last drawn with
-  (this tick or the last), and `SpeedAfterimages` stores it on each running ghost and draws it with `Turn.apply`. Before
-  that, ghosts on the wall stood upright beside a body leaning out from it.
+- **Wall running's lean is the whole model's,** in `FightingStylePoseRenderer` (`WALL_LEAN`, about the waist). That
+  swings the feet into the wall, so the model is also moved back from it (`wallBack`, `WALL_GAP`) along the wall's yaw
+  (`wallYaw`), not the body's. `FightingStylePoseRenderer.turn(player)` is the turn the body was last drawn with, and
+  `SpeedAfterimages` stores it on each running ghost, or ghosts stand upright beside a leaning body. First person never
+  tips.
 
 ## Reusable patterns from the Superspeed rework
 
 Superspeed (`speed/`, effects in `client/effects/SpeedEffects`, `SpeedAfterimages`, `SpeedCyclone`,
-`setpiece/SpeedArt`) is the guide's reference for "the body is the effect". Its six optional skills were brought up to
-the core's standard in November 2026. What the player sees is in [docs/superspeed.md](../../../docs/superspeed.md).
+`setpiece/SpeedArt`) was reworked in November 2026. What the player sees is in [docs/superspeed.md](../../../docs/superspeed.md).
 
 - **A big step height is not a fast climb.** Vanilla's `Entity.collide` tries the step heights it finds in ascending
   order and takes the first that gets the body further, so any walker climbs one tread a tick: a speedster at two
@@ -103,15 +86,12 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   (twist, pitch, roll, drop and `back`, a shift in blocks along the axis yaw), so a pose that must keep a foot or hand
   on a surface while the body pivots (the wall run) can slide the model away from it and still blend in and out.
 
-- **Afterimages are the speedster's signature.** `SpeedAfterimages` snapshots the real skin, limb pose and gear
+- **Afterimages.** `SpeedAfterimages` snapshots the real skin, limb pose and gear
   (`Likeness.gear`: armour, held items, conjured armour) and leaves it fading for 18 ticks; `Likeness.draw` puts the
   gear on the ghost in the same tint, before its skin, so the gear's depth hides the skin it covers. Until 5 December 2026 ghosts were skin only, and a speedster in the velocity suit
   left afterimages of a bare body: the user's rule is that every copy of a player wears and holds what they did. Use `along(from, to, n)` for a burst, `ring(center, r, n, phase)` for a lap, and
   `at(near, position, yaw)` for one placed anywhere (the Mirage's crowd, a dodge's leftover stance). The runner must
   be within three blocks of `near`/`to`.
-- **Quick strokes, not set pieces.** Speed's effects are `AbilityEffects` kinds drawn with `LightningRenderer`:
-  gold `FFC23A` ribbons, an amber `FF8A1E` halo and a hot `FFF6D8` core, with `bolt(...)` through them. Staged
-  timing uses the stroke's `delay` (Lightning Throw's bolt leaves three ticks after the wind-up).
 - **A variant flag in the scale.** A Slipstream passenger and a Charged Throw hop (Rank III) send `scale + 10`, the same trick as
   Pyrokinesis's `BLUE_SCALE`: no new kind or payload field.
 - **Held states pulse.** The Mirage re-sends `SPEED_MIRAGE` every five ticks while it lasts; each pulse places a few
@@ -133,9 +113,6 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   Tests: `PerceptionHeldGameTests` (through `AbilityUseService`, so the real key path).
 - **Bursts teleport, swept.** `SpeedService.move` teleports along a `swept` path and draws the trail; build any new
   dash on it (Momentum Strike, Slipstream Rescue and the dodge all do).
-- **First-person gestures stay out of the camera.** A raised or cocked arm in `FirstPersonArmGeometry` must sit at the
-  edge of the view (Lightning Throw's starts at the top corner and whips down through the centre), and an effect's
-  origin must be in front of the eye: the first throw started behind the camera and streaked across the whole screen.
 
 - **Deflecting shots and clearing the air (Wind Arms).** `SpeedWindArms.catchShot(level, shot, from, to)` turns any
   projectile whose step this tick crosses the funnels, sampled every 0.4 blocks so a TaCZ bullet that crosses the whole
@@ -246,7 +223,7 @@ every enemy within 32 blocks for twelve seconds, and run home at `HOME` (`speed/
 ## Three actives in place of three passives (December 2026)
 
 Lingering Mirage, Charged Throw and Long Perception are the Rank III rewards of Speed Mirage, Lightning Throw and
-Perception (the recipe is [kit-design.md](../kit-design.md), "More actives"; `AdvancedTechniques` still asks
+Perception (the recipe is [1.0-powers.md](../1.0-powers.md), "More actives"; `AdvancedTechniques` still asks
 `has(p, id)` and `RankPerks` answers from the move's uses). Their slots hold three tree actives, each its own class in
 `speed/`, routed by `speed/SpeedActives` from `ExpansionSkills.canUse`, `AdvancedTechniques.activate` and a
 `superspeed` branch in `SkillCatalog.Node.action`'s follow-up chain (Superspeed had none before). `SpeedService.forget`
