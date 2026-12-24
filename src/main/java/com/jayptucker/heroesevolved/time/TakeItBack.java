@@ -41,17 +41,16 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Take It Back (Historian, December 2026): you wind one foe back {@link TimeGeometry#BACK_TICKS} ticks. It stands where
- * it stood then, the health it has won back since is lost again, the helpful effects it gained since come off, and it
- * loses its place: for {@link TimeGeometry#BACK_LOST} ticks it has no target and its blows don't land. A boss keeps its
- * footing and its health; it only loses its place, for half as long.
+ * Only them: Rewrite the Moment right after a dodge ({@link Rewrites}) winds a foe back {@link TimeGeometry#BACK_TICKS} ticks. It stands
+ * where it stood then, the health it has won back since is lost again, the helpful effects it gained since come off, and it loses its
+ * place: for {@link TimeGeometry#BACK_LOST} ticks it has no target and its blows don't land. A boss keeps its footing and its health; it
+ * only loses its place, for half as long.
  *
- * <p>Foes are remembered only round travellers who have learned it: every {@link TimeGeometry#BACK_SAMPLE} ticks, a
- * bounded deque per foe within 32 blocks of one (as {@code SpaceTimeService.record} keeps every player's last seconds).
+ * <p>Foes are remembered round everyone who can wind one back: every {@link TimeGeometry#BACK_SAMPLE} ticks, a bounded deque per foe
+ * within 32 blocks (as {@code SpaceTimeService.record} keeps every player's last seconds).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class TakeItBack {
-    public static final String NODE = "time_manipulation_take_it_back";
     private record Past(long at, Vec3 position, float yaw, float health, Set<Holder<MobEffect>> helped) {}
     private static final Map<UUID, Deque<Past>> PAST = new HashMap<>();
     /** Foes who lost their place, and until when. */
@@ -60,15 +59,8 @@ public final class TakeItBack {
 
     private TakeItBack() {}
 
-    public static LivingEntity aim(ServerPlayer p) {
-        return Targeting.livingEntityInSight(p, TimeGeometry.BACK_RANGE, t -> SpaceTimeSkills.hostileTo(p, t));
-    }
-
-    public static boolean canUse(ServerPlayer p) { return aim(p) != null; }
-
-    static boolean cast(ServerPlayer p) {
-        LivingEntity t = aim(p);
-        if (t == null) return false;
+    /** Winds {@code t} back. */
+    static void back(ServerPlayer p, LivingEntity t) {
         ServerLevel level = p.serverLevel();
         long now = now(p);
         boolean boss = Signatures.boss(t);
@@ -86,14 +78,22 @@ public final class TakeItBack {
         LOST.put(t.getUUID(), now + (boss ? TimeGeometry.BACK_LOST / 2 : TimeGeometry.BACK_LOST));
         if (t instanceof Mob mob) { mob.setTarget(null); mob.getNavigation().stop(); }
         if (!boss) t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, TimeGeometry.BACK_LOST, 1));
-        // One hand out, fingers closing, wound back to the chest: Rewind's own wind.
-        ArmPosePayload.show(p, ArmPose.TIME_WIND, 16);
         TimeGeometry.show(level, Piece.TIME_BACK, t.position(), from, t.getBbHeight(), t);
         TimeVeil.aloud(() -> {
             level.playSound(null, from.x, from.y, from.z, ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .8F, .7F);
             level.playSound(null, t.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, .6F);
         });
-        return true;
+    }
+
+    /** They were right there. For {@code ticks} this foe has no idea where: no target, facing the wrong way, and nothing it swings lands. */
+    static void lose(ServerPlayer p, LivingEntity t, int ticks) {
+        LOST.put(t.getUUID(), now(p) + ticks);
+        if (t instanceof Mob mob) { mob.setTarget(null); mob.getNavigation().stop(); }
+        if (t instanceof ServerPlayer || Signatures.boss(t)) return;
+        Vec3 away = t.position().subtract(p.position());
+        float yaw = (float) Math.toDegrees(Math.atan2(-away.x, away.z));
+        t.setYRot(yaw); t.setYHeadRot(yaw);
+        SnapBodyPayload.send(t);
     }
 
     /** The foe as it was {@code BACK_TICKS} ago, or the oldest moment remembered, or null when none is. */
@@ -147,7 +147,7 @@ public final class TakeItBack {
     }
 
     private static void remember(ServerPlayer p, long now, Set<UUID> seen) {
-        if (!SpaceTimeService.awakened(p) || !SpaceTimeSkills.has(p, NODE)) return;
+        if (!SpaceTimeService.awakened(p) || com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(p) < Rewrites.OPENS) return;
         Vec3 o = p.position();
         for (LivingEntity t : p.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(o, o).inflate(REMEMBER),
                 t -> t != p && t.isAlive() && SpaceTimeSkills.hostileTo(p, t))) {

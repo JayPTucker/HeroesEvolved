@@ -56,7 +56,7 @@ public final class TimeStopService {
             return false;
         }
 
-        // Still World, Selective Stasis, a Stasis Seal and Moment's Edge all store their holder's blows the same way.
+        // Freeze, an open hand, a seal and a taken second all store their holder's blows the same way.
         TimeStopField field = getContainingField(target, level);
         boolean held = field != null && field.ownerId().equals(attacker.getUUID())
                 || attacker.getUUID().equals(SpaceTimeService.holder(target));
@@ -82,6 +82,9 @@ public final class TimeStopService {
                 SoundSource.PLAYERS, 0.7F, 0.5F + impact.hits * 0.1F);
         return true;
     }
+
+    /** Whether stored blows are landing right now: they aren't touches of their own ({@link Seconds}). */
+    static boolean landing() { return releasingImpacts > 0; }
 
     private static void releaseImpacts(MinecraftServer server, UUID ownerId) {
         release(server, ownerId, null);
@@ -189,10 +192,10 @@ public final class TimeStopService {
     /** Every live field, for {@link TimeFlow}: stopped, and fixed where it began. */
     static void describe(MinecraftServer server, java.util.List<TimeFlow.Field> into) {
         for (TimeStopField field : ACTIVE_FIELDS.values()) {
-            if (field.hasEnded()) continue;
+            if (field.hasEnded() || field.paused) continue;
             ServerPlayer owner = owner(server, field.ownerId());
             into.add(new TimeFlow.Field(field.ownerId(), owner == null ? -1 : owner.getId(), field.dimension(), field.center(),
-                    TimeFlow.radius(), 0));
+                    field.radius(), 0, field.reach > 0 ? TimeFlow.OWN : TimeFlow.TIMES));
         }
     }
 
@@ -214,7 +217,12 @@ public final class TimeStopService {
      */
     public static void hold(ServerPlayer player, int powerLevel, boolean carryCompanion) {
         start(player, powerLevel, carryCompanion, HELD_TICKS, true);
-        com.jayptucker.heroesevolved.energy.StaminaDrain.start(player, DRAIN, drainPerSecond(powerLevel), true, () -> {
+        if (ACTIVE_FIELDS.get(player.getUUID()) != null) ACTIVE_FIELDS.get(player.getUUID()).tier = powerLevel;
+        drain(player, powerLevel, false);
+    }
+
+    private static void drain(ServerPlayer player, int powerLevel, boolean free) {
+        com.jayptucker.heroesevolved.energy.StaminaDrain.start(player, DRAIN, free ? 0 : drainPerSecond(powerLevel), true, () -> {
             if (!hasActiveField(player)) return;
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.stopped_out"), true);
             stop(player);
@@ -254,13 +262,14 @@ public final class TimeStopService {
                 )
         );
         ACTIVE_FIELDS.get(player.getUUID()).cracked = cracked;
+        if (held && TimeMoves.has(player, "held_breath")) ACTIVE_FIELDS.get(player.getUUID()).reach = Holds.HELD_BREATH;
         TimeVeil.begin(player, TimeVeil.Style.TIME, TimeVeil.STOP);
 
         playTemporalCue(level, player.position(), player);
 
         if (companion != null) TemporalStoryService.reach(player, TemporalStoryService.RESCUE);
         com.jayptucker.heroesevolved.effects.AbilityEffects.at(player,
-                com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TEMPORAL_FIELD, TimeFlow.radius());
+                com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TEMPORAL_FIELD, ACTIVE_FIELDS.get(player.getUUID()).radius());
         SpaceTimeSkills.stillWorldStarted(player);
         if (companion != null && level.getEntity(companion) instanceof ServerPlayer other) TemporalSharing.include(player, other);
         TemporalVoiceState.publish(player.getServer());
@@ -282,6 +291,49 @@ public final class TimeStopService {
                 com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TEMPORAL_FIELD, center, center.add(0, 1, 0),
                 TimeFlow.radius());
         TemporalVoiceState.publish(player.getServer());
+    }
+
+    // ---- The Thirteenth Hour: stopped for as long as its owner keeps going (time/ThirteenthHour)
+
+    /** Begins one, {@code reach} blocks round its owner wherever they go. It has no veil: everybody left out of it sees them run. */
+    static void strike(ServerPlayer player, double reach) {
+        stop(player);
+        OWNERS.put(player.getUUID(), player);
+        TimeStopField field = new TimeStopField(player.getUUID(), player.serverLevel().dimension(), player.position(), HELD_TICKS, null, false);
+        field.reach = reach;
+        field.hour = true;
+        ACTIVE_FIELDS.put(player.getUUID(), field);
+        TimeFlow.regather();
+        playTemporalCue(player.serverLevel(), player.position(), player);
+        SpaceTimeSkills.stillWorldStarted(player);
+        TemporalVoiceState.publish(player.getServer());
+    }
+
+    /** Its owner went on, or stood still: everything they hold stops with them moving, and moves (hurt) once they stop. */
+    static void keep(ServerPlayer player, boolean going) {
+        TimeStopField field = ACTIVE_FIELDS.get(player.getUUID());
+        if (field == null || !field.hour) return;
+        field.center = player.position();
+        if (field.paused == !going) return;
+        field.paused = !going;
+        TimeFlow.regather();
+        if (!going) {
+            release(player.getServer(), player.getUUID(), null);
+            ProjectileTimeService.releaseInactive();
+        }
+        TemporalVoiceState.publish(player.getServer());
+    }
+    /** Whether this player's stopped time is an Hour, and whether it is waiting for them to move. */
+    static boolean hour(ServerPlayer player) { TimeStopField f = ACTIVE_FIELDS.get(player.getUUID()); return f != null && f.hour; }
+    static boolean paused(ServerPlayer player) { TimeStopField f = ACTIVE_FIELDS.get(player.getUUID()); return f != null && f.paused; }
+
+    /** The dial pays before the body does: a second of it is a second of stopped time, or two with Held Breath. */
+    private static void paid(ServerPlayer owner, TimeStopField field) {
+        if (!field.held || field.cracked) return;
+        boolean free = field.free > 0;
+        if (free) field.free--;
+        if (field.free <= 0 && Dial.DIAL.one(owner)) field.free = TimeMoves.has(owner, "held_breath") ? 2 * Seconds.SECOND : Seconds.SECOND;
+        if (free != field.free > 0 || field.age == 0) drain(owner, field.tier, field.free > 0);
     }
 
     /** Time cracks (TimeCrack): every Freeze running gives out at once. */
@@ -323,6 +375,7 @@ public final class TimeStopService {
                     || com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(owner)
                     || EclipseService.arePowersSuppressed(owner)
                     || field.advanceTimer();
+            if (!hasEnded) paid(owner, field);
 
             if (hasEnded) {
                 iterator.remove();
@@ -336,13 +389,19 @@ public final class TimeStopService {
                     TimeVeil.end(owner, TimeVeil.STOP);
                     com.jayptucker.heroesevolved.energy.StaminaDrain.stop(owner, DRAIN);
                 }
+            } else if (field.hour) {
+                continue;
             } else if (field.cracked && level != null && field.age % TimeGeometry.CRACKED_STUTTER_EVERY == TimeGeometry.CRACKED_STUTTER_EVERY - TimeGeometry.CRACKED_STUTTER_TICKS) {
                 // A cracked Freeze stutters: for a moment everything it holds moves, with a sound like glass.
                 level.playSound(null, field.center().x, field.center().y, field.center().z, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_BREAK,
                         SoundSource.PLAYERS, 1.2F, .5F + level.random.nextFloat() * .2F);
                 TimeFlow.regather();
             } else if (level != null && level.getGameTime() % 10 == 0) {
-                if (field.held) {
+                if (field.free > 0) {
+                    int each = TimeMoves.has(owner, "held_breath") ? 2 : 1;
+                    owner.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.stopped_dial",
+                            Dial.DIAL.count(owner) * each + (field.free + 19) / 20), true);
+                } else if (field.held) {
                     // Held: what's left is however long the stamina lasts.
                     double rate = com.jayptucker.heroesevolved.energy.StaminaDrain.rate(owner);
                     int seconds = rate <= 0 ? 0 : (int) (com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(owner) / rate);
@@ -351,9 +410,9 @@ public final class TimeStopService {
                 } else owner.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.stopped", (field.remainingTicks + 19) / 20), true);
                 // The stopped field's edge stays visible while it lasts, to all who aren't frozen in it.
                 TimeVeil.showField(owner, level, com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TIME_STOP_PULSE,
-                        field.center(), TimeFlow.radius());
+                        field.center(), field.radius());
                 // Stopped time looks drained and cold to anyone inside it (server-wide, TimeVeil tints every screen).
-                if (!TimeFlow.serverWide()) TimeVeil.tint(level, field.center(), TimeFlow.radius(), 0x40506A90);
+                if (!TimeFlow.serverWide()) TimeVeil.tint(level, field.center(), field.radius(), 0x40506A90);
             }
         }
 
@@ -442,7 +501,7 @@ public final class TimeStopService {
                     && !entity.getRootVehicle().getUUID().equals(field.companion)
                     && !entity.isSpectator()
                     && !com.jayptucker.heroesevolved.speed.SpeedService.outrunsTime(entity)
-                    && !field.hasEnded()
+                    && !field.hasEnded() && !field.paused
                     && !(field.cracked && TimeGeometry.lapsing(field.age))
                     && field.crosses(level, entity.position(), end)) {
                 return field;
@@ -480,17 +539,29 @@ public final class TimeStopService {
     private static final class TimeStopField {
         private final UUID ownerId;
         private final ResourceKey<Level> dimension;
-        /** Where it began; it stays there until it ends. */
-        private final Vec3 center;
+        /** Where it began; it stays there until it ends (an Hour goes with its owner). */
+        private Vec3 center;
         private int remainingTicks;
         private final UUID companion;
 
+        /** Its own reach (Held Breath, an Hour), whatever the server's is; 0 for the server's. */
+        private double reach;
+        /** The Thirteenth Hour's, and whether its owner is standing still. */
+        private boolean hour, paused;
+        /** Ticks the last second off the dial still pays for, and the tier its drain is priced at. */
+        private int free, tier;
+
+        private double radius() { return reach > 0 ? reach : TimeFlow.radius(); }
+
         private boolean reaches(Level level, Vec3 at) {
-            return TimeFlow.reaches(dimension, center, TimeFlow.radius(), level, at);
+            if (paused) return false;
+            return reach > 0 ? level.dimension().equals(dimension) && TimeFlow.within(center, reach, at.x, at.z)
+                    : TimeFlow.reaches(dimension, center, TimeFlow.radius(), level, at);
         }
 
         private boolean crosses(Level level, Vec3 start, Vec3 end) {
-            return TimeFlow.crosses(dimension, center, TimeFlow.radius(), level, start, end);
+            if (paused) return false;
+            return reach > 0 ? reaches(level, start) || reaches(level, end) : TimeFlow.crosses(dimension, center, TimeFlow.radius(), level, start, end);
         }
         /** Started from the key: lasts while stamina is paid. */
         private final boolean held;

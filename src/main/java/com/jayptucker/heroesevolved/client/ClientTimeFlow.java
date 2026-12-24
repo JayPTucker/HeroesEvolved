@@ -174,7 +174,7 @@ public final class ClientTimeFlow {
 
     /** Whether {@code field} reaches a point: anywhere on a server set so, but held light only ever round its own road. */
     private static boolean over(ClientLevel level, TimeFlowPayload.Field field, double x, double z) {
-        return everywhere && field.kind() != TimeFlow.LIGHT || inside(level, field, x, z);
+        return everywhere && field.kind() == TimeFlow.TIMES || inside(level, field, x, z);
     }
 
     /** The live circles of held light ({@code redshift/SlowLight}) in this world. */

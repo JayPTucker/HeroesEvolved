@@ -105,6 +105,14 @@ public final class TemporalSharing {
         return true;
     }
 
+    /** Rush Hour: a friend inside {@code owner}'s slowed time moves at their pace without being touched. False past {@code most} guests. */
+    static boolean hurry(ServerPlayer owner, ServerPlayer friend, int most) {
+        var guests = GUESTS.get(owner.getUUID());
+        if (guests != null && (guests.containsKey(friend.getUUID()) || guests.size() >= most)) return false;
+        welcome(owner, friend, false, false, false);
+        return true;
+    }
+
     /** Makes {@code entity} {@code owner}'s guest (once): it moves, sees and is heard in their time until the field ends. */
     private static void welcome(ServerPlayer owner, LivingEntity entity, boolean speed, boolean spared, boolean joined) {
         var guests = GUESTS.computeIfAbsent(owner.getUUID(), id -> new HashMap<>());

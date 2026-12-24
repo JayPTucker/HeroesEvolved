@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:barrel",
+    "minecraft:tnt",
+    "minecraft:hay_block",
+    "minecraft:pumpkin",
+    "minecraft:carved_pumpkin",
+    "minecraft:jack_o_lantern",
+    "minecraft:melon",
+    "minecraft:crafting_table",
+    "minecraft:bookshelf",
+    "minecraft:chiseled_bookshelf",
+    "minecraft:composter",
+    "minecraft:cauldron",
+    "minecraft:note_block",
+    "minecraft:jukebox",
+    "minecraft:lodestone",
+    "minecraft:target",
+    "minecraft:decorated_pot",
+    "#minecraft:anvil"
+  ]
+}

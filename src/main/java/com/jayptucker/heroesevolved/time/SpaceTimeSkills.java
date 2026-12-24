@@ -2,18 +2,11 @@ package com.jayptucker.heroesevolved.time;
 
 import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.Targeting;
-import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
-import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
-import com.jayptucker.heroesevolved.network.ScreenTintPayload;
-import com.jayptucker.heroesevolved.network.TimeGhostPayload;
-import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -48,27 +41,18 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import java.util.*;
 
 /**
- * Space-Time Manipulation's skill tree, built around the kit rather than stat bonuses. Three branches:
- * <ul>
- *   <li><b>Stillness</b> (stopping things): Still Point, Selective Stasis, Compound Interest, Stasis Seal → Held Volley →
- *   Return to Sender.</li>
- *   <li><b>Wayfinder</b> (folding space): Behind You, Spatial Anchor, Snap Shut (and the Singularity under it), Moment's
- *   Edge → Long Edge → Thousand Cuts.</li>
- *   <li><b>Historian</b> (undoing and hurrying time): Foreknowledge, Second Chance, Shared Hour, Fast Forward → Wider Era
- *   → Era's End.</li>
- * </ul>
- * Stopped time is one idea throughout: a creature held by Still World, Selective Stasis, a Stasis Seal or Moment's Edge
- * stores the blows its holder lands ({@link TimeStopService#storeImpact}) and feels them all when it is let go. Node ids
- * are kept from the older tree, so purchases and prerequisites carry over.
+ * What Space-Time's tree does to the moves themselves ({@link TimeNodes} has the skills that are moves of their own): who is held in
+ * stopped time and how their blows wait, Still Point's free folds, Compound Interest, Behind You, Foreknowledge, Shared Hour, the
+ * Stasis Seal, Fast Forward and Era's End.
+ *
+ * <p>Stopped time is one idea throughout: a creature held by Freeze, by an open hand, by a Stasis Seal or because its second was just
+ * taken ({@link Seconds}) stores the blows its holder lands ({@link TimeStopService#storeImpact}) and feels them all when it is let go.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class SpaceTimeSkills {
-    public static final String STILL_POINT = "time_manipulation_0_0", COMPOUND = "time_manipulation_0_2",
-            BEHIND_YOU = "time_manipulation_1_0", SNAP_SHUT = "time_manipulation_1_2",
-            FOREKNOWLEDGE = "time_manipulation_2_0", SHARED_HOUR = "time_manipulation_2_2",
-            HELD_VOLLEY = "time_manipulation_wider_seal", RETURN_TO_SENDER = "time_manipulation_return_to_sender",
-            LONG_EDGE = "time_manipulation_far_fold", THOUSAND_CUTS = "time_manipulation_wayfinder",
-            WIDER_ERA = "time_manipulation_era_radius", ERAS_END = "time_manipulation_eras_end";
+    public static final String STILL_POINT = TimeNodes.id("still_point"), COMPOUND = TimeNodes.id("compound_interest"),
+            BEHIND_YOU = TimeNodes.id("behind_you"), FOREKNOWLEDGE = TimeNodes.id("foreknowledge"), SHARED_HOUR = TimeNodes.id("shared_hour"),
+            RETURN_TO_SENDER = TimeNodes.id("return_to_sender"), ERAS_END = TimeNodes.id("eras_end");
     /** Free folds Still Point gives each Still World. */
     public static final int FREE_FOLDS = 3;
 
@@ -76,20 +60,13 @@ public final class SpaceTimeSkills {
     private record Seal(ServerPlayer owner, ServerLevel level, Vec3 center, double radius, long until,
                         Map<Projectile, Vec3> shots, Set<UUID> touched) {}
     private record Homing(ServerPlayer owner, Projectile shot, LivingEntity target, long until) {}
-    private static final class Edge {
-        final ServerPlayer owner; final List<LivingEntity> targets; final float damage; final int cuts; final boolean linger;
-        int index; long next;
-        Edge(ServerPlayer owner, List<LivingEntity> targets, float damage, int cuts, boolean linger, long next) {
-            this.owner = owner; this.targets = targets; this.damage = damage; this.cuts = cuts; this.linger = linger; this.next = next;
-        }
-    }
     private record Blow(UUID who, long at, float amount) {}
     private record Marks(Set<UUID> targets, long until) {}
     private record Behind(UUID target, long until) {}
 
-    /** Creatures stopped by a seal or Moment's Edge (Selective Stasis keeps its own single target). */
+    /** Creatures stopped by a touch, a seal or a run of folds (an open hand keeps its own single target). */
     private static final Map<UUID, Hold> HELD = new HashMap<>();
-    /** Whether a seal or Moment's Edge holds anyone: the cheap question {@link TemporalMobTime#anyoneHeld} asks. */
+    /** Whether anyone is held this way: the cheap question {@link TemporalMobTime#anyoneHeld} asks. */
     public static boolean anyHold() { return !HELD.isEmpty(); }
     private static final Map<UUID, Integer> FOLDS = new HashMap<>();
     /** When Still Point last gave its folds: at most once every {@link #STILL_POINT_EVERY} ticks. */
@@ -98,7 +75,6 @@ public final class SpaceTimeSkills {
     public static final int STILL_POINT_EVERY = 200;
     private static final Map<UUID, Seal> SEALS = new HashMap<>();
     private static final List<Homing> HOMING = new ArrayList<>();
-    private static final Map<UUID, Edge> EDGES = new HashMap<>();
     private static final Map<UUID, Behind> BEHIND = new HashMap<>();
     /** Who hurt each traveller recently (Foreknowledge), and the blows each traveller landed (Era's End). */
     private static final Map<UUID, Deque<Blow>> HURT_BY = new HashMap<>(), DEALT = new HashMap<>();
@@ -127,7 +103,7 @@ public final class SpaceTimeSkills {
     // Held creatures: the one rule every stop shares
     // ------------------------------------------------------------------
 
-    /** Who holds this creature in a seal or Moment's Edge, or null. */
+    /** Who holds this creature by a touch, a seal or a run of folds, or null. */
     public static UUID holder(Entity entity) {
         if (HELD.isEmpty()) return null;
         Hold hold = HELD.get(entity.getUUID());
@@ -184,14 +160,14 @@ public final class SpaceTimeSkills {
     }
 
     /**
-     * Stasis Seal: a sphere of stopped time where you aim. Shots that fly in hang frozen, and creatures that walk in stop
-     * for two seconds, once each.
+     * Stasis Seal: a sphere of stopped time where you aim. Shots that fly in hang frozen, your own as well (so it can be filled and
+     * thrown all at once), and creatures that walk in stop for two seconds, once each.
      */
     static boolean seal(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
         Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
         var hit = level.clip(new ClipContext(eye, eye.add(look.scale(TimeGeometry.SEAL_REACH)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        double radius = has(p, HELD_VOLLEY) ? TimeGeometry.SEAL_WIDE : TimeGeometry.SEAL_RADIUS;
+        double radius = TimeGeometry.SEAL_WIDE;
         Vec3 center = hit.getType() == HitResult.Type.BLOCK
                 ? hit.getLocation().subtract(look.scale(Math.min(radius * .6, eye.distanceTo(hit.getLocation()) * .5)))
                 : eye.add(look.scale(12));
@@ -251,19 +227,19 @@ public final class SpaceTimeSkills {
 
     private static void tickSeal(Seal seal, long now) {
         ServerPlayer p = seal.owner;
-        boolean own = has(p, HELD_VOLLEY);
         AABB box = new AABB(seal.center, seal.center).inflate(seal.radius);
         double r2 = seal.radius * seal.radius;
         for (Projectile shot : seal.level.getEntitiesOfClass(Projectile.class, box, s -> s.position().distanceToSqr(seal.center) <= r2)) {
             if (seal.shots.size() >= TimeGeometry.SEAL_SHOTS) break;
-            if (!own && shot.getOwner() == p) continue;
             seal.shots.computeIfAbsent(shot, Projectile::getDeltaMovement);
             shot.setDeltaMovement(Vec3.ZERO); shot.setNoGravity(true); shot.hurtMarked = true;
         }
         for (LivingEntity creature : seal.level.getEntitiesOfClass(LivingEntity.class, box,
                 t -> hostile(p, t) && t.getBoundingBox().getCenter().distanceToSqr(seal.center) <= r2)) {
             if (seal.touched.add(creature.getUUID())) {
-                hold(p, creature, TimeGeometry.SEAL_HOLD);
+                int ticks = OwnClock.hold(creature, TimeGeometry.SEAL_HOLD);
+                if (ticks <= 0) continue;
+                hold(p, creature, ticks);
                 seal.level.playSound(null, creature.blockPosition(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, .8F, .5F);
             }
         }
@@ -274,28 +250,20 @@ public final class SpaceTimeSkills {
     // Wayfinder
     // ------------------------------------------------------------------
 
-    /**
-     * Behind You: where Fold Space lands when it is aimed at a creature, just behind it, or null when that spot isn't safe.
-     */
-    public static Vec3 behind(ServerPlayer p, double reach) {
-        if (!has(p, BEHIND_YOU)) return null;
-        LivingEntity target = Targeting.livingEntityInSight(p, reach, t -> hostile(p, t));
-        if (target == null) return null;
+    /** The foe a fold of {@code reach} blocks would come out behind, or null. */
+    static LivingEntity behindAimed(ServerPlayer p, double reach) { return Targeting.livingEntityInSight(p, reach, t -> hostile(p, t)); }
+
+    /** The spot just behind {@code target}, or round the far side of it when its back is to a wall; null when neither is safe. */
+    static Vec3 behindSpot(ServerPlayer p, LivingEntity target) {
         Vec3 spot = TimeGeometry.behind(target);
-        if (!SpaceTimeService.safe(p, spot)) {
-            // Its back is against a wall: come round the side away from you instead.
-            Vec3 side = target.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(TimeGeometry.BEHIND);
-            spot = target.position().add(side);
-            if (!SpaceTimeService.safe(p, spot)) return null;
-        }
-        BEHIND.put(p.getUUID(), new Behind(target.getUUID(), now(p) + TimeGeometry.BEHIND_TICKS));
-        return spot;
+        if (SpaceTimeService.safe(p, spot)) return spot;
+        spot = target.position().add(target.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(TimeGeometry.BEHIND));
+        return SpaceTimeService.safe(p, spot) ? spot : null;
     }
 
-    /** The creature Behind You just put you behind, for facing it. */
-    public static LivingEntity behindTarget(ServerPlayer p) {
-        Behind b = BEHIND.get(p.getUUID());
-        return b != null && p.serverLevel().getEntity(b.target) instanceof LivingEntity t ? t : null;
+    /** Behind You: they have just stepped out behind this one, and their next blow on it is the one it never sees. */
+    static void cameOutBehind(ServerPlayer p, LivingEntity target) {
+        if (has(p, BEHIND_YOU)) BEHIND.put(p.getUUID(), new Behind(target.getUUID(), now(p) + TimeGeometry.BEHIND_TICKS));
     }
 
     /** Everything Fold Space sets off once you've moved: Still Point's count and Snap Shut. */
@@ -305,95 +273,7 @@ public final class SpaceTimeSkills {
             FOLDS.computeIfPresent(p.getUUID(), (k, n) -> n > 1 ? n - 1 : null);
             p.displayClientMessage(Component.translatable("time.heroesevolved.still_point", FOLDS.getOrDefault(p.getUUID(), 0)), true);
         }
-        if (!has(p, SNAP_SHUT)) return;
-        ServerLevel level = p.serverLevel();
-        Vec3 hole = from.add(0, .9, 0);
-        double r = TimeGeometry.SNAP_RADIUS;
-        for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, new AABB(hole, hole).inflate(r),
-                t -> !carried.contains(t) && hostile(p, t) && t.getBoundingBox().getCenter().distanceToSqr(hole) <= r * r)) {
-            // Hurt first, then pull: the blow's own knockback would otherwise throw them away from the hole.
-            t.hurt(p.damageSources().playerAttack(p), 3);
-            Vec3 in = hole.subtract(t.getBoundingBox().getCenter());
-            push(t, in.scale(.45).add(0, .2, 0));
-            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
-        }
-        TimeGeometry.show(level, Piece.TIME_SNAP, from, to, (float) r, null);
-        level.playSound(null, from.x, from.y, from.z, SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, .8F, .55F);
-    }
-
-    private static List<LivingEntity> edgeTargets(ServerPlayer p) {
-        boolean longEdge = has(p, LONG_EDGE);
-        double range = longEdge ? TimeGeometry.EDGE_LONG_RANGE : TimeGeometry.EDGE_RANGE;
-        int count = longEdge ? TimeGeometry.EDGE_LONG_TARGETS : TimeGeometry.EDGE_TARGETS;
-        List<LivingEntity> pool = new ArrayList<>(p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range),
-                t -> hostile(p, t) && Targeting.reachSqr(t, p) <= range * range && p.hasLineOfSight(t)));
-        // A chain: the nearest to you, then the nearest to that one, and so on.
-        List<LivingEntity> chain = new ArrayList<>();
-        Vec3 at = p.position();
-        while (chain.size() < count && !pool.isEmpty()) {
-            Vec3 from = at;
-            LivingEntity next = Collections.min(pool, Comparator.comparingDouble(t -> t.position().distanceToSqr(from)));
-            pool.remove(next); chain.add(next); at = next.position();
-        }
-        return chain;
-    }
-
-    public static boolean canEdge(ServerPlayer p) { return !EDGES.containsKey(p.getUUID()) && !edgeTargets(p).isEmpty(); }
-
-    /**
-     * Moment's Edge: time stops for a heartbeat. You fold between up to three enemies, cutting each, and land behind the
-     * last; they feel every cut at once when time resumes.
-     */
-    static boolean edge(ServerPlayer p, int tier) {
-        List<LivingEntity> targets = edgeTargets(p);
-        if (targets.isEmpty() || EDGES.containsKey(p.getUUID())) return false;
-        boolean linger = has(p, THOUSAND_CUTS);
-        int span = targets.size() * TimeGeometry.EDGE_STEP + 4 + (linger ? TimeGeometry.EDGE_LINGER : 0);
-        for (LivingEntity t : targets) hold(p, t, span);
-        EDGES.put(p.getUUID(), new Edge(p, targets, 2 + tier, linger ? 2 : 1, linger, now(p) + 1));
-        ServerLevel level = p.serverLevel();
-        TimeGhostPayload.echo(p, p.position(), p.yBodyRot, 20, 0);
-        ScreenTintPayload.send(p, 0x40506A90, 10, ScreenTintPayload.Style.FLASH);
-        level.playSound(null, p.blockPosition(), ModSounds.TIME_SLOW_STOP.get(), SoundSource.PLAYERS, .8F, 1.25F);
-        ArmPosePayload.show(p, ArmPose.TIME_DRAW, 8);
-        return true;
-    }
-
-    public static boolean cutting(ServerPlayer p) { return EDGES.containsKey(p.getUUID()); }
-
-    private static boolean tickEdge(Edge edge, long now) {
-        ServerPlayer p = edge.owner;
-        if (!p.isAlive() || p.isRemoved()) return true;
-        if (now < edge.next) return false;
-        ServerLevel level = p.serverLevel();
-        if (edge.index >= edge.targets.size()) {
-            // Time resumes: unless Thousand Cuts holds them a little longer, every cut lands now.
-            if (!edge.linger) for (LivingEntity t : List.copyOf(edge.targets)) if (t.isAlive()) letGo(p.getServer(), t);
-            level.playSound(null, p.blockPosition(), ModSounds.TIME_SLOW_STOP.get(), SoundSource.PLAYERS, .7F, .8F);
-            return true;
-        }
-        LivingEntity t = edge.targets.get(edge.index++);
-        edge.next = now + TimeGeometry.EDGE_STEP;
-        if (!t.isAlive() || t.level() != level) return false;
-        Vec3 from = p.position(), spot = TimeGeometry.behind(t);
-        if (!SpaceTimeService.safe(p, spot)) {
-            spot = t.position().add(from.subtract(t.position()).multiply(1, 0, 1).normalize().scale(TimeGeometry.BEHIND));
-            if (!SpaceTimeService.safe(p, spot)) spot = from;
-        }
-        float[] face = TimeGeometry.facing(spot, t);
-        TimeGhostPayload.echo(p, from, p.yBodyRot, 14, 0);
-        p.teleportTo(level, spot.x, spot.y, spot.z, face[0], face[1]);
-        p.setDeltaMovement(Vec3.ZERO); p.resetFallDistance();
-        p.connection.send(new ClientboundSetEntityMotionPacket(p));
-        AbilityEffects.send(level, Kind.TIME_FOLD, from, spot, .7);
-        for (int i = 0; i < edge.cuts; i++) {
-            t.invulnerableTime = 0;
-            t.hurt(p.damageSources().playerAttack(p), edge.damage);
-        }
-        TimeGeometry.show(level, Piece.TIME_CUT, spot.add(0, 1.1, 0), t.getBoundingBox().getCenter(), edge.cuts, null);
-        ArmPosePayload.show(p, ArmPose.TIME_DRAW, 8);
-        level.playSound(null, t.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, .9F, 1.6F);
-        return false;
+        if (TimeMoves.has(p, "snap_shut")) Folds.snapShut(p, from, to, carried);
     }
 
     // ------------------------------------------------------------------
@@ -441,7 +321,7 @@ public final class SpaceTimeSkills {
      * Fast Forward: wind a creature's clock five seconds ahead. Aimed at nothing, the years pass for the plants and young
      * animals around you instead.
      */
-    static boolean fastForward(ServerPlayer p, int tier) {
+    static boolean fastForward(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
         LivingEntity aimed = Targeting.livingEntityInSight(p, TimeGeometry.FORWARD_RANGE,
                 t -> t != p && t.isAlive());
@@ -450,7 +330,7 @@ public final class SpaceTimeSkills {
         level.playSound(null, p.blockPosition(), ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .5F, 1.6F);
         if (aimed == null) return grow(p);
         List<LivingEntity> reached = new ArrayList<>(List.of(aimed));
-        if (has(p, WIDER_ERA)) reached.addAll(level.getEntitiesOfClass(LivingEntity.class, aimed.getBoundingBox().inflate(TimeGeometry.ERA_SPREAD),
+        reached.addAll(level.getEntitiesOfClass(LivingEntity.class, aimed.getBoundingBox().inflate(TimeGeometry.ERA_SPREAD),
                 t -> t != aimed && t != p && t.isAlive() && Targeting.reachSqr(t, aimed) <= TimeGeometry.ERA_SPREAD * TimeGeometry.ERA_SPREAD).stream().limit(12).toList());
         int done = 0;
         for (LivingEntity t : reached) {
@@ -539,10 +419,10 @@ public final class SpaceTimeSkills {
         } finally { replaying = false; }
     }
 
-    /** Fast Forward with nothing aimed: crops, saplings and young animals round you grow up (Wider Era: five blocks). */
+    /** Fast Forward with nothing aimed: crops, saplings and young animals within five blocks grow up. */
     private static boolean grow(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
-        int radius = has(p, WIDER_ERA) ? TimeGeometry.GROWTH_WIDE : TimeGeometry.GROWTH_RADIUS, calls = 0;
+        int radius = TimeGeometry.GROWTH_WIDE, calls = 0;
         BlockPos origin = p.blockPosition();
         for (int pass = 0; pass < 20 && calls < 600; pass++)
             for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-radius, -1, -radius), origin.offset(radius, 2, radius))) {
@@ -556,37 +436,6 @@ public final class SpaceTimeSkills {
         for (AgeableMob young : level.getEntitiesOfClass(AgeableMob.class, p.getBoundingBox().inflate(radius), AgeableMob::isBaby)) young.setAge(0);
         TimeGeometry.show(level, Piece.TIME_FORWARD, p.position(), p.getEyePosition(), TimeGeometry.GROWTH + radius, null);
         return true;
-    }
-
-    // ------------------------------------------------------------------
-    // Routing
-    // ------------------------------------------------------------------
-
-    /** The named techniques: the three of 2026's tree, and the three actives added in December 2026. */
-    public static boolean technique(AbilityUseContext c, String mechanic) {
-        ServerPlayer p = c.player();
-        boolean done = switch (mechanic) {
-            case "stasis_seal" -> seal(p);
-            case "shared_blink" -> edge(p, c.abilityLevel());
-            case "accelerate" -> fastForward(p, c.abilityLevel());
-            case "stopped_clock" -> StoppedClock.start(p);
-            case "shortcut" -> Shortcut.start(p, c.abilityLevel());
-            case "take_it_back" -> TakeItBack.cast(p);
-            default -> false;
-        };
-        if (done) MasteryService.markPowerUse(p, ModAbilities.TIME_MANIPULATION_ID);
-        return done;
-    }
-
-    /** Second presses, checked before cooldown and stamina: Selective Stasis lets go early; a Stasis Seal is thrown. */
-    public static boolean followUp(AbilityUseContext c, int branch, String mechanic) {
-        if (mechanic.isEmpty()) return branch == 0 && SpaceTimeService.releaseStasis(c.player());
-        return switch (mechanic) {
-            case "stasis_seal" -> throwSeal(c.player());
-            case "stopped_clock" -> StoppedClock.resume(c.player());
-            case "shortcut" -> Shortcut.next(c.player(), c.abilityLevel());
-            default -> false;
-        };
     }
 
     // ------------------------------------------------------------------
@@ -663,9 +512,6 @@ public final class SpaceTimeSkills {
             h.shot.setDeltaMovement(v.lerp(want, .35)); h.shot.hurtMarked = true;
             return false;
         });
-        // A copy: a cut that kills can end someone else's edge (drop) while this one runs.
-        for (Edge edge : List.copyOf(EDGES.values()))
-            if (tickEdge(edge, now)) EDGES.remove(edge.owner.getUUID(), edge);
         BEHIND.values().removeIf(b -> now >= b.until);
         MARKS.entrySet().removeIf(e -> now >= e.getValue().until);
         if (now % 10 == 0) for (var e : MARKS.entrySet()) {
@@ -688,7 +534,7 @@ public final class SpaceTimeSkills {
         UUID id = p.getUUID();
         Seal seal = SEALS.remove(id);
         if (seal != null) resume(seal);
-        EDGES.remove(id); FOLDS.remove(id); BEHIND.remove(id);
+        FOLDS.remove(id); BEHIND.remove(id);
         MinecraftServer server = p.getServer();
         List<UUID> freed = new ArrayList<>();
         for (var it = HELD.entrySet().iterator(); it.hasNext(); ) {
@@ -711,7 +557,7 @@ public final class SpaceTimeSkills {
 
     public static void clear() {
         SEALS.values().forEach(SpaceTimeSkills::resume);
-        SEALS.clear(); HELD.clear(); FOLDS.clear(); FOLDS_GIVEN.clear(); HOMING.clear(); EDGES.clear(); BEHIND.clear();
+        SEALS.clear(); HELD.clear(); FOLDS.clear(); FOLDS_GIVEN.clear(); HOMING.clear(); BEHIND.clear();
         HURT_BY.clear(); DEALT.clear(); MARKS.clear();
     }
 

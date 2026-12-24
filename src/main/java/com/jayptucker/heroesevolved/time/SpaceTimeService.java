@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.time;
 
 import com.jayptucker.heroesevolved.ability.AbilityRanges;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
-import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
@@ -81,7 +80,7 @@ public final class SpaceTimeService {
     private record Stasis(ServerPlayer owner, LivingEntity target, Vec3 position, long until) {}
     private static final Map<UUID, Deque<Moment>> HISTORY = new HashMap<>();
     private static final Map<UUID, Stasis> STASIS = new HashMap<>();
-    /** Whether Selective Stasis holds anyone: the cheap question {@link TemporalMobTime#anyoneHeld} asks. */
+    /** Whether an open hand holds anyone: the cheap question {@link TemporalMobTime#anyoneHeld} asks. */
     public static boolean anyStasis() { return !STASIS.isEmpty(); }
     private SpaceTimeService() {}
 
@@ -108,29 +107,7 @@ public final class SpaceTimeService {
     public static boolean wields(ServerPlayer p) {
         return awakened(p) || com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowing(p, ModAbilities.TIME_MANIPULATION_ID);
     }
-    private static LivingEntity aimed(ServerPlayer p) {
-        return Targeting.livingEntityInSight(p, 20, t -> !com.jayptucker.heroesevolved.team.Allies.shielded(p, t)
-                && (!(t instanceof ServerPlayer other) || p.getServer().isPvpAllowed() && p.canHarmPlayer(other)));
-    }
-    public static boolean canUse(AbilityUseContext c, int branch) {
-        if (c.player().isPassenger()) return false;
-        return switch (branch) {
-            case 0 -> aimed(c.player()) != null;
-            case 1 -> c.modifierHeld() || c.player().getData(ModDataAttachments.SPACE_TIME_ANCHOR).any();
-            case 2 -> personalTarget(c.player()) != null;
-            default -> false;
-        };
-    }
-    public static boolean activate(AbilityUseContext c, int branch) {
-        boolean done = switch (branch) {
-            case 0 -> suspend(c.player(), aimed(c.player()), 60 + c.abilityLevel() * 10);
-            case 1 -> c.modifierHeld() ? remember(c.player()) : recall(c.player());
-            case 2 -> secondChance(c.player());
-            default -> false;
-        };
-        if (done) com.jayptucker.heroesevolved.progression.MasteryService.markPowerUse(c.player(), ModAbilities.TIME_MANIPULATION_ID);
-        return done;
-    }
+    /** Stops one creature for as long as an open hand holds it ({@link Holds}): one to a traveller, and its blows wait. */
     public static boolean suspend(ServerPlayer p, LivingEntity target, int ticks) {
         if (target == null || !target.isAlive() || target.level() != p.level()) return false;
         // One target per traveller; replacing it immediately releases the previous target, and its stored blows land.
@@ -138,7 +115,6 @@ public final class SpaceTimeService {
         if (old != null && old.target != target) TimeStopService.release(p.getServer(), p.getUUID(), old.target);
         // A cold violet clock closes round them with its hands stopped; the palm that stopped it closes into a fist.
         TimeGeometry.show(p.serverLevel(), com.jayptucker.heroesevolved.styles.Piece.TIME_STASIS, target.position(), target.getEyePosition(), target.getBbHeight(), target);
-        com.jayptucker.heroesevolved.network.ArmPosePayload.show(p, com.jayptucker.heroesevolved.ability.ArmPose.TIME_HALT, 14);
         p.serverLevel().playSound(null, target.blockPosition(), ModSounds.TIME_SLOW_STOP.get(), SoundSource.PLAYERS, .6F, 1.5F);
         cue(p);
         return true;
@@ -146,7 +122,7 @@ public final class SpaceTimeService {
     private static boolean valid(Stasis s) {
         return s.target.level() == s.owner.level() && s.until > now(s.owner) && s.owner.isAlive() && wields(s.owner);
     }
-    /** Who holds this creature in stopped time (Selective Stasis, a Stasis Seal, Moment's Edge), or null. */
+    /** Who holds this creature in stopped time (an open hand, a touch, a seal), or null. */
     public static java.util.UUID holder(Entity entity) {
         if (!STASIS.isEmpty()) for (Stasis s : STASIS.values()) if (s.target == entity && valid(s)) return s.owner.getUUID();
         return SpaceTimeSkills.holder(entity);
@@ -154,16 +130,7 @@ public final class SpaceTimeService {
     public static boolean isSuspended(Entity entity) {
         return holder(entity) != null;
     }
-    /** Selective Stasis let go early with a snap of the fingers: its stored blows land at once. Free. */
-    public static boolean releaseStasis(ServerPlayer p) {
-        Stasis s = STASIS.remove(p.getUUID());
-        if (s == null) return false;
-        TimeStopService.release(p.getServer(), p.getUUID(), s.target);
-        com.jayptucker.heroesevolved.network.ArmPosePayload.show(p, com.jayptucker.heroesevolved.ability.ArmPose.TIME_SNAP, 10);
-        p.serverLevel().playSound(null, s.target.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, .8F, 1.3F);
-        return true;
-    }
-    /** Lets this one creature out of your Selective Stasis, if it is the one you hold. */
+    /** Lets this one creature go, if it is the one your hand holds. */
     public static boolean releaseTarget(ServerPlayer p, LivingEntity target) {
         Stasis s = STASIS.get(p.getUUID());
         if (s == null || s.target != target) return false;
@@ -418,6 +385,9 @@ public final class SpaceTimeService {
         return history.stream().filter(m -> m.tick <= cutoff && m.tick >= cutoff - 5
                 && m.place.dimension.equals(p.level().dimension().location().toString())).reduce((a, b) -> b).orElse(null);
     }
+    /** Whether they have five seconds of their own to go back through. */
+    static boolean remembers(ServerPlayer p) { return personalTarget(p) != null; }
+    /** Only you: five seconds back, with the health you had and the fire out (Rewrite the Moment, sneaking). */
     public static boolean secondChance(ServerPlayer p) {
         Moment m = personalTarget(p);
         if (m == null) return message(p, "history");

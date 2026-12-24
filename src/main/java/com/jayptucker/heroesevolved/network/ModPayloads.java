@@ -94,6 +94,7 @@ public final class ModPayloads {
             .playToClient(HydroStatePayload.TYPE, HydroStatePayload.STREAM_CODEC, HydroStatePayload::handle)
             .playToClient(MatterStatePayload.TYPE, MatterStatePayload.STREAM_CODEC, MatterStatePayload::handle)
             .playToClient(CircuitPayload.TYPE, CircuitPayload.STREAM_CODEC, CircuitPayload::handle)
+            .playToClient(HangingCutsPayload.TYPE, HangingCutsPayload.STREAM_CODEC, HangingCutsPayload::handle)
             .playToClient(QuietPayload.TYPE, QuietPayload.STREAM_CODEC, QuietPayload::handle)
             .playToClient(EchoLookPayload.TYPE, EchoLookPayload.STREAM_CODEC, EchoLookPayload::handle)
             .playToClient(IllusionPayload.TYPE, IllusionPayload.STREAM_CODEC, IllusionPayload::handle)

@@ -313,6 +313,8 @@ public final class AbilityUseService {
         com.jayptucker.heroesevolved.electro.ChargeBoost.arm(player, element);
 
         int energyCost = energyOf(player, powerId, priced, context);
+        // Space-Time: the seconds on their dial make up what their stamina can't.
+        if (powerId.equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID)) com.jayptucker.heroesevolved.time.Dial.makeUp(player, energyCost);
 
         boolean requiresOverexertion =
                 PlayerEnergyService.getEnergy(player) < energyCost;

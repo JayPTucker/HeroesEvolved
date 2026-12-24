@@ -63,7 +63,7 @@ public final class TimeSlowService {
             if (field.hasEnded()) continue;
             ServerPlayer owner = owner(server, field.ownerId);
             into.add(new TimeFlow.Field(field.ownerId, owner == null ? -1 : owner.getId(), field.dimension, field.center,
-                    TimeFlow.radius(), field.tickInterval));
+                    field.radius(), field.tickInterval, field.follows ? TimeFlow.OWN : TimeFlow.TIMES));
         }
     }
 
@@ -102,6 +102,20 @@ public final class TimeSlowService {
         SpaceTimeSkills.stillWorldStarted(player); // Still Point's free folds
         drain(player, speed);
     }
+
+    /** Slow air that goes where they go, {@code reach} blocks round them: no still of them, no price by the second, no blocks to thicken. */
+    static void carry(ServerPlayer player, int tickInterval, double reach, int ticks) {
+        stop(player);
+        OWNERS.put(player.getUUID(), player);
+        TimeSlowField field = new TimeSlowField(player.getUUID(), player.level().dimension(), player.position(), ticks, tickInterval, false);
+        field.reach = reach;
+        field.follows = true;
+        ACTIVE_FIELDS.put(player.getUUID(), field);
+        TimeFlow.regather();
+        TemporalVoiceState.publish(player.getServer());
+    }
+    /** Whether their slowed time is the kind that goes with them. */
+    public static boolean carried(ServerPlayer player) { TimeSlowField f = ACTIVE_FIELDS.get(player.getUUID()); return f != null && f.follows; }
 
     private static void drain(ServerPlayer player, int speed) {
         // Cracked time (TimeCrack) makes it dearer.
@@ -234,6 +248,8 @@ public final class TimeSlowService {
                     TimeVeil.end(owner, TimeVeil.SLOW);
                     com.jayptucker.heroesevolved.energy.StaminaDrain.stop(owner, DRAIN);
                 }
+            } else if (field.follows) {
+                if (field.center.distanceToSqr(owner.position()) > .25 || level.getGameTime() % 5 == 0) { field.center = owner.position(); TimeFlow.regather(); }
             } else {
                 // The field stays where it began: the traveller may walk out of it, and anyone may walk in.
                 if (level.getGameTime() % 10 != 0) continue;
@@ -326,8 +342,10 @@ public final class TimeSlowService {
     private static final class TimeSlowField {
         private final UUID ownerId;
         private final ResourceKey<Level> dimension;
-        /** Where it began; it stays there until it ends. */
-        private final Vec3 center;
+        /** Where it began; it stays there until it ends, unless it is slow air they carry ({@link #carry}). */
+        private Vec3 center;
+        private double reach;
+        private boolean follows;
         private int remainingTicks;
         /** One tick in this many; the mouse wheel changes it while the field is held. */
         private int tickInterval;
@@ -335,12 +353,15 @@ public final class TimeSlowService {
         /** The speed it runs at and how many the traveller may move between (Trello #271). */
         private int speed, speeds = 1;
 
+        private double radius() { return follows ? reach : TimeFlow.radius(); }
+
         private boolean reaches(Level level, Vec3 at) {
-            return TimeFlow.reaches(dimension, center, TimeFlow.radius(), level, at);
+            return follows ? level.dimension().equals(dimension) && at.distanceToSqr(center) <= reach * reach
+                    : TimeFlow.reaches(dimension, center, TimeFlow.radius(), level, at);
         }
 
         private boolean crosses(Level level, Vec3 start, Vec3 end) {
-            return TimeFlow.crosses(dimension, center, TimeFlow.radius(), level, start, end);
+            return follows ? reaches(level, start) || reaches(level, end) : TimeFlow.crosses(dimension, center, TimeFlow.radius(), level, start, end);
         }
 
         private TimeSlowField(

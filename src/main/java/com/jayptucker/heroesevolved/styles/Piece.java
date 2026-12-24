@@ -1102,7 +1102,18 @@ public enum Piece {
     // The Dragon's shackles (endgame/SealShackles, drawn by SealArt): END_SHACKLE a chain between two of them (bound to one, seed the
     // other's id), standing until END_SHACKLE_ENDS: origin and target where each end was, bound to the same one, scale 1 pulled
     // apart, 2 shut on them.
-    END_SHACKLE(com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE + com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE_HOLDS + 2), END_SHACKLE_ENDS(30);
+    END_SHACKLE(com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE + com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE_HOLDS + 2), END_SHACKLE_ENDS(30),
+    // Space-Time made again (time/Seconds and the rest, drawn by SecondArt). SECOND_TAKEN: a mark flies from who it was (origin) to who
+    // took it (target, bound to them), scale how many they have now. SECOND_GIVEN: one goes to a friend (bound to them) and turns round
+    // them for scale ticks. SECOND_SPENT: a blow stopped an inch short, at origin, facing target.
+    SECOND_TAKEN(26), SECOND_GIVEN(24), SECOND_SPENT(18),
+    // TIME_TOUCH: two fingers stopped dead on somebody (origin, pushing toward the other way from target), scale how hard.
+    // TIME_SLIP: Not There, from origin to target.
+    TIME_TOUCH(14), TIME_SLIP(14),
+    // TIME_THIRTEENTH: it strikes, bound to whoever struck it. TIME_OWED: and stands still for them after, scale the seconds.
+    TIME_THIRTEENTH(50), TIME_OWED(40),
+    // TIME_CUTS_LAND: every cut hanging happens to this one (bound), scale how many. TIME_THOUGHT: nothing that hits them (bound) has yet.
+    TIME_CUTS_LAND(20), TIME_THOUGHT(com.jayptucker.heroesevolved.time.TimeNodes.THOUGHT);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;
