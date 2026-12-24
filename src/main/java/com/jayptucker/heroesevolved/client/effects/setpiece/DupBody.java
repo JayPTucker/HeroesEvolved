@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.mix;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.DupCrowd.*;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.DupShapes.*;
 import static com.jayptucker.heroesevolved.duplication.DupGeometry.snap;
@@ -55,17 +56,31 @@ final class DupBody {
             if (!(c.level.getEntity(h.entity) instanceof AbstractClientPlayer who) || !who.isAlive() || who.isSpectator() || who.isInvisible() || who.position().distanceToSqr(c.camera()) > FAR) continue;
             if (c.solid()) {
                 pages(c, h, who, who);
-                for (ShapeDecoy d : DuplicationClient.bodies(h.entity))
+                shadows(c, h, who);
+                for (ShapeDecoy d : DuplicationClient.bodies(h.entity)) {
+                    edgeOn(c, d);
                     if (!ShapeDecoyRenderer.opening(d, c.partial) && DuplicationClient.thinned(d.getId(), c.partial) < .3F && DuplicationClient.eyes() != d.getId() && ShapeDecoyRenderer.standIn(d) instanceof AbstractClientPlayer body) {
                         ShapeDecoyRenderer.sync(d, body);
                         pages(c, h, d, body);
                     }
+                }
                 crowd(c, h, who);
                 beside(c, h, who);
                 ladder(c, h, who);
             }
+            shields(c, h, who);
             if (who == Minecraft.getInstance().player) told(c, h, who);
         }
+    }
+
+    /** One Each: an Aurora's field round one of them is round all of them, each in a small one of their own. */
+    private static void shields(Canvas c, Held h, AbstractClientPlayer who) {
+        float on = h.eased(DuplicationService.SHIELDED, c.partial);
+        if (c.solid() || on < .02F) return;
+        var over = new java.util.ArrayList<LivingEntity>(DuplicationClient.bodies(h.entity));
+        over.add(who);
+        for (LivingEntity one : over)
+            AuroraShapes.corona(c, one.getPosition(c.partial).add(0, .1, 0), 1.45F, c.time() + one.getId() * 7, AuroraShapes.dome().rise(AuroraShapes.easeOut(on)).alpha(on * (one == who && ConjureArt.self(who) ? .4F : .8F)));
     }
 
     // ---- Those still folded in
@@ -100,6 +115,30 @@ final class DupBody {
                 }
             };
             stand(c, who, at.add(side.scale((.085 * i * breathing + (looks ? .05 : 0) + .03 * reach) * show)).add(way.scale(-.17 - .05 * i)), yaw, posing).whole(.05).edge(1);
+        }
+    }
+
+    /** From the second growth they throw a shadow for each of them still folded in, fanned out on the side away from the light. */
+    private static void shadows(Canvas c, Held h, AbstractClientPlayer who) {
+        if (h.capacity < 2 || h.surging() || h.shown < .05F || !who.onGround() || ConjureArt.self(who) && Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
+        // The sun goes over from east to west, and the moon after it.
+        double sun = c.level.getSunAngle(c.partial), high = Math.abs(Math.cos(sun)), west = Math.sin(sun) * (Math.cos(sun) < 0 ? -1 : 1);
+        Vec3 at = who.getPosition(c.partial).add(0, .004, 0);
+        int n = Mth.ceil(h.shown - .05F);
+        for (int i = 0; i < n; i++) {
+            double a = (west < 0 ? Math.PI : 0) + (i - (n - 1) / 2.0) * .62 + .3, show = unit(h.shown - i);
+            DupCrowd.shade(c, at.add(0, .001 * i, 0), new Vec3(Math.cos(a), 0, Math.sin(a)).scale((1.5 + 1.1 * (1 - high)) * show), .19, .42 * show);
+        }
+    }
+    /** One of theirs who has turned edge on to the eye to be out of the way: the cream edge they were cut out with, up both sides. */
+    private static void edgeOn(Canvas c, ShapeDecoy d) {
+        float thin = DuplicationClient.thinned(d.getId(), c.partial);
+        if (thin < .3F || DuplicationClient.eyes() == d.getId()) return;
+        Vec3 at = d.getPosition(c.partial), eye = flat(c.camera().subtract(at)), side = right(eye).scale(.03), near = eye.scale(.02), up = new Vec3(0, (d.getBbHeight() + .06) * unit((thin - .3) / .5), 0);
+        float[] cream = mix(CREAM, CREAM_D, .2F + .8F * (1 - c.daylight));
+        for (int s = -1; s <= 1; s += 2) {
+            Vec3 a = at.add(near).add(side.scale(s)), b = at.add(near).add(side.scale(s * 1.7));
+            quad(c, a, b, b.add(up), a.add(up), cream, 1, 1, 1, 1);
         }
     }
 

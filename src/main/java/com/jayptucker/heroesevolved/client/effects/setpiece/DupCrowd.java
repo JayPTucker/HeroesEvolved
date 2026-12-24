@@ -7,6 +7,7 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -28,6 +29,9 @@ final class DupCrowd {
     private static final int MOST = 200;
     private static final double BARE = 28 * 28, PLAIN = 44 * 44;
     private static final List<PaperFigure.Of> ASKED = new ArrayList<>();
+    /** A shadow somebody throws who isn't standing in it: where it starts, how it lies, and how dark. */
+    private record Shade(Level level, Vec3 at, Vec3 along, double across, float strength) {}
+    private static final List<Shade> SHADES = new ArrayList<>();
     private static boolean waiting;
     private static Vec3 eye = Vec3.ZERO;
     private static float day = 1;
@@ -38,8 +42,7 @@ final class DupCrowd {
     static PaperFigure.Of stand(Canvas c, AbstractClientPlayer who, Vec3 at, double yaw, Consumer<PlayerModel<?>> posing) {
         PaperFigure.Of o = new PaperFigure.Of(who, at, yaw, posing);
         if (!c.solid() || who == null) return o;
-        if (!waiting) { ASKED.clear(); waiting = BodyCopies.figure(DupCrowd::draw); }
-        eye = c.camera();
+        ask(c);
         day = c.daylight;
         BlockPos in = BlockPos.containing(at.x, at.y + 1, at.z);
         o.light = LevelRenderer.getLightColor(c.level, in);
@@ -47,10 +50,21 @@ final class DupCrowd {
         if (waiting && ASKED.size() < MOST) ASKED.add(o);
         return o;
     }
+    private static void ask(Canvas c) {
+        if (!waiting) { ASKED.clear(); SHADES.clear(); waiting = BodyCopies.figure(DupCrowd::draw); }
+        eye = c.camera();
+    }
+    /** A soft shadow lying on the ground from {@code at}, {@code along} long. */
+    static void shade(Canvas c, Vec3 at, Vec3 along, double across, double strength) {
+        if (!c.solid() || strength < .02) return;
+        ask(c);
+        if (waiting && SHADES.size() < MOST) SHADES.add(new Shade(c.level, at.add(along.scale(.5)), along.scale(.5), across, (float) strength));
+    }
     private static void draw(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers) {
         waiting = false;
         List<PaperFigure.Of> all = List.copyOf(ASKED);
-        ASKED.clear();
+        for (Shade s : SHADES) PaperFigure.shadow(s.level, s.at, s.along, s.across, s.strength, eye, pose, buffers);
+        ASKED.clear(); SHADES.clear();
         for (PaperFigure.Of o : all) {
             if (o.at.distanceToSqr(eye) > PLAIN) o.edge = 0;
             PaperFigure.draw(o, eye, day, pose, buffers);

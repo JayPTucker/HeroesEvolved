@@ -488,6 +488,8 @@ final class DupArt {
         if (t > 3) struck(c, at.add(0, .1, 0).add(way.scale(foe ? .3 : 0)), UP3, foe ? 1.2 : .8, t - 4, JOIN, shares(0, 1, 1), LYING, foe ? 12 : 4, 4);
         rim(c, who, JOIN, shows(t - DuplicationMotion.JOINS, 14, 1, 10));
         if (who == null || !c.solid() || t > DuplicationMotion.JOINS + 1) return;
+        // (Their own shadow stays where they really are, in the middle, so it is left out and this one goes with them.)
+        if (off > .05) DupCrowd.shade(c, grounded(c, at.add(side.scale(off))).add(way.scale(-.5)), way, .5, .5);
         filled(c, who, there, yaw(way), DuplicationPoses.doing(who, ArmPose.DUP_AWAKEN, DuplicationMotion.AWAKENED + t, 0, 0, true), (t + 1.5) / 5, OUT)
                 .edge(t < 6 ? 1 - unit(t / 5) : 0).whole(t > DuplicationMotion.JOINS - 3 ? Math.max(.05, (DuplicationMotion.JOINS + 1 - t) / 4) : Math.max(.05, snap((t + 1.5) / 5)));
     }

@@ -9950,112 +9950,12 @@
   {
     "power": "duplication",
     "branch_names": [
-      "In Step",
       "Elsewhere",
+      "In Step",
       "Homeward",
       "Crowd"
     ],
     "branches": [
-      [
-        {
-          "id": "duplication_light_work",
-          "name": "Light Work",
-          "description": "They work as you work. You dig, chop, plant, fish or build, and each of them takes the next block along.",
-          "icon": "minecraft:iron_pickaxe",
-          "level": 1,
-          "cost": 1,
-          "active": false,
-          "requires": ""
-        },
-        {
-          "id": "duplication_firing_line",
-          "name": "Firing Line",
-          "description": "When you all shoot, the arrows meet: every one bends to where yours lands.",
-          "icon": "minecraft:bow",
-          "level": 2,
-          "cost": 1,
-          "active": false,
-          "requires": ""
-        },
-        {
-          "id": "duplication_shield_wall",
-          "name": "Shield Wall",
-          "description": "Everyone closes up shoulder to shoulder, arms up. For 6 seconds nothing gets past from the front, and you walk forward together.",
-          "icon": "minecraft:shield",
-          "level": 3,
-          "cost": 2,
-          "active": true,
-          "requires": "",
-          "mechanic": "shield_wall",
-          "energy": 24,
-          "cooldown": 320,
-          "design_energy": 24,
-          "design_cooldown": 320,
-          "role": "defense"
-        },
-        {
-          "id": "duplication_one_by_one",
-          "name": "One by One",
-          "description": "All Together evolves. Not at once but in a wave, round and round. While it lasts the foe can't get a blow in.",
-          "icon": "minecraft:string",
-          "level": 4,
-          "cost": 1,
-          "active": false,
-          "requires": "",
-          "rival": "duplication_heave"
-        },
-        {
-          "id": "duplication_heave",
-          "name": "Heave",
-          "description": "All Together evolves. Everyone lifts. It goes 20 blocks up, and you're all standing under it when it comes down.",
-          "icon": "minecraft:piston",
-          "level": 4,
-          "cost": 1,
-          "active": false,
-          "requires": "",
-          "rival": "duplication_one_by_one"
-        },
-        {
-          "id": "duplication_chain_reaction",
-          "name": "Chain Reaction",
-          "description": "You hold out a hand, and one of you takes it, and holds out a hand. Seven of you in a row, and the whole line comes round like a gate off its hinges, sweeping up everyone within 9 blocks. On the last turn you let go.",
-          "icon": "minecraft:chain",
-          "level": 4,
-          "cost": 3,
-          "active": true,
-          "requires": "",
-          "mechanic": "chain_reaction",
-          "energy": 48,
-          "cooldown": 900,
-          "design_energy": 46,
-          "design_cooldown": 900,
-          "role": "offense",
-          "signature": true
-        },
-        {
-          "id": "duplication_facing_wrong",
-          "name": "Facing the Wrong One",
-          "description": "A foe can only face one of you. Blows from the rest land in its back, as criticals.",
-          "icon": "minecraft:golden_sword",
-          "level": 4,
-          "cost": 1,
-          "active": false,
-          "requires": "",
-          "power_level": 14
-        },
-        {
-          "id": "duplication_as_one",
-          "name": "As One",
-          "description": "With everybody in it, the blow can't be blocked, dodged or shrugged off. It goes through armour, and a boss staggers, once every 30 seconds.",
-          "icon": "minecraft:netherite_sword",
-          "level": 5,
-          "cost": 3,
-          "active": false,
-          "requires": "",
-          "capstone": true,
-          "power_level": 18
-        }
-      ],
       [
         {
           "id": "duplication_eyes_in_the_back",
@@ -10154,6 +10054,106 @@
           "name": "Two Places at Once",
           "description": "One you've posted fights, digs and dodges as well as you would, not at half strength, however far off it is.",
           "icon": "minecraft:recovery_compass",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "requires": "",
+          "capstone": true,
+          "power_level": 18
+        }
+      ],
+      [
+        {
+          "id": "duplication_light_work",
+          "name": "Light Work",
+          "description": "They work as you work. You dig, chop, plant, fish or build, and each of them takes the next block along.",
+          "icon": "minecraft:iron_pickaxe",
+          "level": 1,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "duplication_firing_line",
+          "name": "Firing Line",
+          "description": "When you all shoot, the arrows meet: every one bends to where yours lands.",
+          "icon": "minecraft:bow",
+          "level": 2,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "duplication_shield_wall",
+          "name": "Shield Wall",
+          "description": "Everyone closes up shoulder to shoulder, arms up. For 6 seconds nothing gets past from the front, and you walk forward together.",
+          "icon": "minecraft:shield",
+          "level": 3,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "shield_wall",
+          "energy": 24,
+          "cooldown": 320,
+          "design_energy": 24,
+          "design_cooldown": 320,
+          "role": "defense"
+        },
+        {
+          "id": "duplication_one_by_one",
+          "name": "One by One",
+          "description": "All Together evolves. Not at once but in a wave, round and round. While it lasts the foe can't get a blow in.",
+          "icon": "minecraft:string",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "duplication_heave"
+        },
+        {
+          "id": "duplication_heave",
+          "name": "Heave",
+          "description": "All Together evolves. Everyone lifts. It goes 20 blocks up, and you're all standing under it when it comes down.",
+          "icon": "minecraft:piston",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "duplication_one_by_one"
+        },
+        {
+          "id": "duplication_chain_reaction",
+          "name": "Chain Reaction",
+          "description": "You hold out a hand, and one of you takes it, and holds out a hand. Seven of you in a row, and the whole line comes round like a gate off its hinges, sweeping up everyone within 9 blocks. On the last turn you let go.",
+          "icon": "minecraft:chain",
+          "level": 4,
+          "cost": 3,
+          "active": true,
+          "requires": "",
+          "mechanic": "chain_reaction",
+          "energy": 48,
+          "cooldown": 900,
+          "design_energy": 46,
+          "design_cooldown": 900,
+          "role": "offense",
+          "signature": true
+        },
+        {
+          "id": "duplication_facing_wrong",
+          "name": "Facing the Wrong One",
+          "description": "A foe can only face one of you. Blows from the rest land in its back, as criticals.",
+          "icon": "minecraft:golden_sword",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 14
+        },
+        {
+          "id": "duplication_as_one",
+          "name": "As One",
+          "description": "With everybody in it, the blow can't be blocked, dodged or shrugged off. It goes through armour, and a boss staggers, once every 30 seconds.",
+          "icon": "minecraft:netherite_sword",
           "level": 5,
           "cost": 3,
           "active": false,

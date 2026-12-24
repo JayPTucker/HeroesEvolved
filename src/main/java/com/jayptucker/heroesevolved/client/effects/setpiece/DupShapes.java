@@ -133,6 +133,8 @@ final class DupShapes {
      * there, each from and to in turns; {@code k} opens it and {@code shut} folds it away.
      */
     static void fan(Canvas c, Vec3 at, Vec3 axis, double r, double k, double shut, Ink ink, double[][] parts, Fold f) {
+        // Gone through while it stands, it is folded out of the way: from inside, a leaf of it is all there would be to see.
+        shut = 1 - (1 - shut) * Math.clamp((at.distanceTo(c.camera()) - .8) / 1.1, 0, 1);
         if (k <= 0 || shut >= 1) return;
         Vec3[] b = across(axis);
         double kk = Math.clamp(snap(k), 0, 1.12), far = r * (.35 + .65 * kk) * (1 - .25 * shut), hub = far * f.hub;

@@ -259,6 +259,11 @@ public final class ShapeDecoy extends PathfinderMob implements IEntityWithComple
         return true;
     }
 
+    /** Put somewhere else at once (a Duplicator who has changed places), it is there: it doesn't glide across to it. */
+    @Override public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
+        if (distanceToSqr(x, y, z) > 2.5 * 2.5) { moveTo(x, y, z, yaw, pitch); steps = 1; }
+        super.lerpTo(x, y, z, yaw, pitch, steps);
+    }
     @Override public boolean isPushable() { return false; }
     @Override protected void doPush(net.minecraft.world.entity.Entity entity) {}
     @Override public boolean removeWhenFarAway(double distance) { return false; }

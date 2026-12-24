@@ -28,6 +28,10 @@ public final class DuplicationPoses {
     private DuplicationPoses() {}
 
     public static boolean owns(ArmPose pose) { return pose.name().startsWith("DUP_"); }
+    /** Whether they are waking just now and drawn a step to each side of where they are. */
+    public static boolean apart(net.minecraft.world.entity.Entity who) {
+        return ClientArmPoseState.get(who.getId()) == ArmPose.DUP_AWAKEN && Math.abs(DuplicationMotion.aside(ClientArmPoseState.ageTicks(who.getId()))) > .05;
+    }
 
     public static void third(PlayerModel<?> model, ArmPose pose, int id, float time, float aimX, float aimY,
                              ModelPart main, ModelPart off, float in) {

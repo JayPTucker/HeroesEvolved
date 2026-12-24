@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.client.effects.Likeness;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.LightTexture;
@@ -11,8 +12,13 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Consumer;
@@ -24,7 +30,10 @@ import java.util.function.Consumer;
  */
 public final class PaperFigure {
     private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    private static final ResourceLocation SHADOW = ResourceLocation.withDefaultNamespace("textures/misc/shadow.png");
     private static final int CREAM = 0xFFFFF1D6;
+    /** How far under somebody the ground still has their shadow on it, in blocks. */
+    private static final double SHADOWS = 2.5;
 
     /** What is asked for: every number has a plain meaning, and one left alone is somebody standing there. */
     public static final class Of {
@@ -58,7 +67,10 @@ public final class PaperFigure {
 
     /** Draws one from {@code camera}. {@code day} is 1 at noon: the colour round them is darker then, or a bright sky takes it. */
     public static void draw(Of o, Vec3 camera, float day, PoseStack pose, MultiBufferSource buffers) {
-        if (o.wide <= .02F || o.whole <= .01F) return;
+        double near = Math.abs(o.at.y + .9 - camera.y) < 1.4 ? Math.hypot(o.at.x - camera.x, o.at.z - camera.z) : 9;
+        // One of your own coming home to your own eyes is shut before it reaches them: a face that near is all you would see.
+        float room = o.who == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson() ? (float) Mth.clamp((near - .75) / .9, 0, 1) : 1;
+        if (o.wide * room <= .02F || o.whole <= .01F) return;
         boolean narrow = o.who.getSkin().model() == PlayerSkin.Model.SLIM;
         PlayerModel<AbstractClientPlayer> m = SelfFigure.ready(o.who);
         ((LeaningModel) m).heroes$lean(null);
@@ -67,7 +79,7 @@ public final class PaperFigure {
         pose.translate(o.at.x - camera.x, o.at.y - camera.y, o.at.z - camera.z);
         if (o.tumble != 0 || o.roll != 0) RedshiftRunPose.lean(pose, o.tumble, o.roll, o.yaw);
         pose.mulPose(Axis.YP.rotationDegrees(180 - o.yaw));
-        pose.scale(-.9375F * o.wide, -.9375F, .9375F * o.whole);
+        pose.scale(-.9375F * o.wide * room, -.9375F, .9375F * o.whole);
         pose.translate(0, -1.501F, 0);
         if (!o.ghost) {
             if (!o.bare) Likeness.drawIn(m, narrow, Likeness.gear(o.who), pose, buffers, o.light);
@@ -80,15 +92,33 @@ public final class PaperFigure {
             SelfFigure.grow(m, cut);
             m.renderToBuffer(pose, new Cut(buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE))), o.light, OverlayTexture.NO_OVERLAY, CREAM);
         }
-        if (o.halo != null && o.lit > .01F) {
+        // Right beside your eyes the light round them would be all you saw: only the cut edge goes by.
+        float lit = Math.min(1, o.lit) * (float) Mth.clamp((near - .8) / .8, 0, 1);
+        if (o.halo != null && lit > .01F) {
             // (Its body, then its light: light alone is nothing at noon.)
             SelfFigure.grow(m, cut + .55F);
-            m.renderToBuffer(pose, new Cut(buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, packed(o.halo, o.deep, .35F * day, .8F * Math.min(1, o.lit)));
+            m.renderToBuffer(pose, new Cut(buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, packed(o.halo, o.deep, .35F * day, .8F * lit));
             SelfFigure.grow(m, cut + 1.1F);
-            m.renderToBuffer(pose, new Cut(buffers.getBuffer(RenderType.eyes(WHITE))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, dim(o.halo, .32F * Math.min(1, o.lit)));
+            m.renderToBuffer(pose, new Cut(buffers.getBuffer(RenderType.eyes(WHITE))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, dim(o.halo, .32F * lit));
         }
         SelfFigure.grow(m, 0);
         pose.popPose();
+        if (!o.ghost && o.whole > .2F) {
+            BlockHitResult under = o.who.level().clip(new ClipContext(o.at.add(0, .3, 0), o.at.add(0, -SHADOWS, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, o.who));
+            if (under.getType() != HitResult.Type.MISS) shadow(o.who.level(), under.getLocation(), new Vec3(0, 0, .5), .5, .5F * Math.min(1, o.whole * o.wide) * (float) (1 - Math.max(0, o.at.y - under.getLocation().y) / SHADOWS), camera, pose, buffers);
+        }
+    }
+    /** A soft shadow on the ground, {@code along} from its middle to its end and {@code across} to its side: the game draws one for a body, and these have none. */
+    public static void shadow(Level level, Vec3 at, Vec3 along, double across, float strength, Vec3 camera, PoseStack pose, MultiBufferSource buffers) {
+        float a = strength * LightTexture.getBrightness(level.dimensionType(), level.getMaxLocalRawBrightness(BlockPos.containing(at.add(0, .2, 0))));
+        if (a <= .01F || !Minecraft.getInstance().options.entityShadows().get()) return;
+        VertexConsumer out = buffers.getBuffer(RenderType.entityShadow(SHADOW));
+        Vec3 side = new Vec3(along.z, 0, -along.x).normalize().scale(across), mid = at.subtract(camera).add(0, .016, 0);
+        for (int i = 0; i < 4; i++) {
+            int u = i == 0 || i == 1 ? -1 : 1, v = i == 1 || i == 2 ? 1 : -1;
+            Vec3 p = mid.add(side.scale(u)).add(along.scale(v));
+            out.addVertex(pose.last(), (float) p.x, (float) p.y, (float) p.z).setColor(1, 1, 1, Math.min(1, a)).setUv(.5F + u * .5F, .5F + v * .5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose.last(), 0, 1, 0);
+        }
     }
 
     private static int packed(float[] c, float[] d, float k, float alpha) {

@@ -106,6 +106,8 @@ public final class ShapeDecoyRenderer extends EntityRenderer<ShapeDecoy> {
     private void copy(ShapeDecoy decoy, LivingEntity body, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         if (opening(decoy, partial) || DuplicationClient.eyes() == decoy.getId()) return;
         Minecraft mc = Minecraft.getInstance();
+        // For the tick in which they change places the other is still standing in your eyes.
+        if (mc.player != null && decoy.ownerId() == mc.player.getId() && mc.options.getCameraType().isFirstPerson() && decoy.getBoundingBox().inflate(.15).contains(mc.gameRenderer.getMainCamera().getPosition())) return;
         float thin = DuplicationClient.thinned(decoy.getId(), partial);
         pose.pushPose();
         if (thin > 0) {
