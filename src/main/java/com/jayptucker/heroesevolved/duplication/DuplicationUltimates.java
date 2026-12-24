@@ -57,15 +57,15 @@ public final class DuplicationUltimates {
             for (int i = 0; i < PILERS; i++) if (age == jumps(i) + PILE_JUMP) {
                 sound(at, SoundEvents.PLAYER_ATTACK_KNOCKBACK, .9F, .9F - i * .03F);
                 shake(at, 14, .12F + .015F * i, 4);
-                if (foe != null) hit(foe, .9F + .12F * tier);
+                if (foe != null) hit(foe, .7F + .06F * tier);
             }
             if (age == PILE_HEAVES) { sound(at, SoundEvents.RAVAGER_STUNNED, .8F, .7F); shake(at, 18, .5F, 12); }
             if (age == PILE_FLAT) {
                 sound(at, SoundEvents.BOOK_PUT, 2, .4F); sound(at, SoundEvents.PLAYER_ATTACK_CRIT, 1.6F, .5F); sound(at, SoundEvents.BOOK_PAGE_TURN, 2, .5F);
                 shake(at, 24, .9F, 10);
                 release();
-                if (foe != null) { hit(foe, 15 + 3 * tier); Hands.fan(player, foe, PILERS, PILERS, 1.8, origin); }
-                splash(at, 3.4, 6 + tier, t -> shove(t, at, .7, .3));
+                if (foe != null) { hit(foe, 10 + 2 * tier); Hands.fan(player, foe, PILERS, PILERS, 1.8, origin); }
+                splash(at, 3.4, 5 + .6F * tier, t -> shove(t, at, .7, .3));
                 FullHouse.HOUSE.gather(player, .4);
             }
         }
@@ -134,6 +134,8 @@ public final class DuplicationUltimates {
             if (!friends.contains(player)) friends.add(player);
             for (LivingEntity f : friends) { piece(Piece.DUP_PLUS, f.position(), f.position().add(f.getLookAngle().multiply(1, 0, 1)), 1, f, 0); if (f instanceof ServerPlayer friend && friend != player) friend.displayClientMessage(net.minecraft.network.chat.Component.translatable("duplication.heroesevolved.plus_one"), true); }
             sound(origin, SoundEvents.BOOK_PAGE_TURN, 2, 1);
+            // A little of it as the other steps out, and the rest when that one folds in.
+            for (LivingEntity f : friends) StyleOps.heal(f, 2);
             heroShot(30, 2.6);
         }
         @Override protected void beat(int age) {}
@@ -151,7 +153,7 @@ public final class DuplicationUltimates {
             }
         }
         @Override protected void finish() {
-            for (LivingEntity f : friends) if (f.isAlive() && f.level() == level) { StyleOps.heal(f, 6 + tier); piece(Piece.DUP_HEARTS, f.position().add(StyleHits.right(f.getLookAngle().multiply(1, 0, 1).normalize()).scale(1.1)).add(0, 1, 0), Casts.centre(f), 1, f, 3); }
+            for (LivingEntity f : friends) if (f.isAlive() && f.level() == level) { StyleOps.heal(f, 4 + tier); piece(Piece.DUP_HEARTS, f.position().add(StyleHits.right(f.getLookAngle().multiply(1, 0, 1).normalize()).scale(1.1)).add(0, 1, 0), Casts.centre(f), 1, f, 3); }
             sound(player.position(), SoundEvents.BOOK_PAGE_TURN, 1.6F, 1.4F);
         }
     }

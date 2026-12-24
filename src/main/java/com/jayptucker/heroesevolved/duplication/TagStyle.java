@@ -132,7 +132,7 @@ public final class TagStyle extends ComboStyle {
         guest(p, far, foe.position().add(way.scale(foe.getBbWidth() * .5 + .45)), 0, ArmPose.DUP_MEET, 12, 0);
         DuplicationService.after(p, 4, () -> {
             if (!foe.isAlive()) return;
-            Casts.hurt(p, foe, 2 + .35 * DuplicationService.level(p) * .5);
+            Casts.hurt(p, foe, .9 + .05 * DuplicationService.level(p));
             Hands.fan(p, foe, 2, 2, 1.1, p.position());
             Captives.hold(p, foe, Captives.How.HELD, 16);
             show(p, Piece.DUP_HOME, far, p.position(), .7, p, 0);

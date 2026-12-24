@@ -82,7 +82,7 @@ public final class ChainReaction extends Signatures.Run {
     private void blow(LivingEntity t, Vec3 along, int k) {
         if (hit.getOrDefault(t.getUUID(), -100) > age - 11) return;
         hit.put(t.getUUID(), age);
-        StyleHits.hurt(player, t, (float) damage(player, 3.4 + .7 * tier));
+        StyleHits.hurt(player, t, (float) damage(player, 2.7 + .55 * tier));
         Hands.fan(player, t, Math.min(CHAIN, 2 + k), CHAIN, 1.1, t.position().subtract(along));
         Casts.hurl(player, t, along.normalize().scale(.8 + .14 * k).add(0, .3, 0), damage(player, 3));
         sound(player, t.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1, .8F);

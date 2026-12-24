@@ -63,7 +63,7 @@ public final class Doubling extends Signatures.Run {
             if (ahead > .9 + t.getBbWidth() * .5 || ahead < -deep || Math.abs(side) > half || Math.abs(to.y) > 3.5) continue;
             if (hit.getOrDefault(t.getUUID(), -100) > age - 7) continue;
             hit.put(t.getUUID(), age);
-            StyleHits.hurt(player, t, (float) damage(player, (runs ? 5.5 : 3) + .9 * tier));
+            StyleHits.hurt(player, t, (float) damage(player, (runs ? 3.6 : 2) + .55 * tier));
             Hands.fan(player, t, 1 + (age % 4), 5, 1, t.position().subtract(way));
             Casts.move(t, way.scale(runs ? .5 : .3).add(right.scale(side > 0 ? .05 : -.05)).add(0, .16, 0));
             if (runs) com.jayptucker.heroesevolved.newpower.Captives.hold(player, t, com.jayptucker.heroesevolved.newpower.Captives.How.HELD, 14);

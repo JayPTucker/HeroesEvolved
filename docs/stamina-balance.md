@@ -127,7 +127,7 @@ capstone. Skill points: 3 at Level 1, then one every level (17 at Level 15, 21 a
 plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at
 Level 1; their Supers at Level 15.
 
-The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Heavyweight, Shade, Overgrowth, Entropy) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
+The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Heavyweight, Shade, Overgrowth, Entropy, Duplication) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
 33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at
 the Level each one names, and any earlier skill in the branch is enough to go on.
 
@@ -271,6 +271,8 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **entropy_ashfall**: 8 s of blindness within 6, and a print on whoever it settles on. Weighted damage at unlock: 0 -> 2.4; budget 3.41 from 28 stamina. Code: `entropy/EntropyNodes#ashfall`.
 - **entropy_taken_apart**: 2 as the palm lands, then 0.8 of each place it uses in 6 s (4, 6, 10, 6), then 2+(1.5+.3*tier) for each that went. Weighted damage at unlock: 0 -> 21.4; budget 19.8 from 48 stamina. Code: `entropy/TakenApart#tick`.
 - **entropy_handful**: 3+.4*tier as it sinks, then all four places (26) at .7+.04*tier as the fist closes, to whoever is under the hand and not between its fingers. Weighted damage at unlock: 0 -> 14.2; budget 15.6 from 56 stamina. Code: `entropy/Handful#sink,close`.
+- **duplication_chain_reaction**: 2.7+.55*tier to whoever the line of seven meets, again 0.55 s later at the soonest: two and a half turns, faster as it goes. Weighted damage at unlock: 0 -> 13.1; budget 12.4 from 48 stamina. Code: `duplication/ChainReaction#sweep`.
+- **duplication_doubling**: 3.6+.55*tier every 0.35 s to whoever the tide runs over, 16 abreast at its widest (about three each). Weighted damage at unlock: 0 -> 14.3; budget 13.9 from 56 stamina. Code: `duplication/Doubling#tramples`.
 - **amp_lightning_cannon**: five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. Weighted damage at unlock: 0 -> 27.7; budget 36.5 from 88 stamina. Code: `combat/Ultimates; AmpUltimates.FeedbackLoop`.
 - **matter_assembly_forge_cannon**: 2 as the cage shuts, 18 from the hammer; shards 6 within 6. Weighted damage at unlock: 0 -> 26.8; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AssemblyUltimates.GrandDesign`.
 - **cryokinesis_hailstorm**: 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. Weighted damage at unlock: 0 -> 27.9; budget 36.5 from 88 stamina. Code: `combat/Ultimates; CryoUltimates.GlacierFall`.
@@ -300,6 +302,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **sunborn_sunspear**: 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on. Weighted damage at unlock: 2.5 -> 24.5; budget 24.4 from 88 stamina. Code: `sunborn/SunbornUltimates.Sunspear`.
 - **redshift_dark_star**: .6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out. Weighted damage at unlock: 0 -> 22.9; budget 19.9 from 88 stamina. Code: `redshift/RedshiftUltimates.DarkStar`.
 - **entropy_everything_goes**: all four places (26) at .5+.04*tier as the edge comes back, and 3+.6*tier. Weighted damage at unlock: 0 -> 24.2; budget 24.4 from 88 stamina. Code: `entropy/EntropyUltimates.EverythingGoes`.
+- **duplication_pile_on**: 12 of them at .7+.06*tier as they land, then 10+2*tier as it folds; 5+.6*tier to those near. Weighted damage at unlock: 0 -> 40; budget 39.5 from 88 stamina. Code: `duplication/DuplicationUltimates.PileOn`.
 - **style_pyrokinesis_lead**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_rear**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_flourish**: 3+tier + 4 s ignition -> .4+.2*tier + 1 s ignition. Weighted damage at unlock: 7.4 -> 1.4; budget 1.39 from 5 stamina. Code: `pyro/PyroCombat`.
@@ -398,6 +401,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_entropy_flourish**: both palms 1.2+.2*tier, and a free print. Weighted damage at unlock: 0 -> 1.4; budget 2 from 5 stamina. Code: `entropy/OpenHandStyle`.
 - **style_entropy_low**: palm to the knee 1.2+.2*tier, and old legs get older. Weighted damage at unlock: 0 -> 1.4; budget 2 from 5 stamina. Code: `entropy/OpenHandStyle`.
 - **style_entropy_counter**: a hand down the arm that swung (what it holds breaks on its next blow), then a palm at 1.8x. Weighted damage at unlock: 0 -> 2.66; budget 2.12 from 8 stamina. Code: `entropy/OpenHandStyle`.
+- **style_duplication_lead**: jab .75+.11*tier, and the next one's hook .8+.13*tier (each of them in reach adds half again). Weighted damage at unlock: 0 -> 0.86; budget 1 from 2 stamina. Code: `duplication/TagStyle`.
+- **style_duplication_rear**: jab .75+.11*tier, and the next one's hook .8+.13*tier (each of them in reach adds half again). Weighted damage at unlock: 0 -> 0.86; budget 1 from 2 stamina. Code: `duplication/TagStyle`.
+- **style_duplication_flourish**: over its bent back with a heel 1.35+.24*tier. Weighted damage at unlock: 0 -> 1.6; budget 2 from 5 stamina. Code: `duplication/TagStyle`.
+- **style_duplication_low**: both go low 1.2+.2*tier, off its feet. Weighted damage at unlock: 0 -> 1.4; budget 2 from 5 stamina. Code: `duplication/TagStyle`.
+- **style_duplication_counter**: both sides of them shut with it in between .9+.05 a Power Level, then a jab at 1.8x. Weighted damage at unlock: 0 -> 2.65; budget 2.12 from 8 stamina. Code: `duplication/TagStyle`.
 
 ## Core moves
 
@@ -693,6 +701,16 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 | 3 | `entropy_give_way` | 3 | 14 + 6/s | 1.3s |  | breaks everything old on one foe (its price is the prints); nothing old: 3; held, a lean (6 a second) |
 | 4 | `entropy_hand_it_on` | 6 | 14 + 7/s | 3s |  | a print thrown 16 blocks, or a foe walked into its friends (7 a second). Also two streaks |
 | 5 | `entropy_old_ground` | 10 | 18 + 7/s | 5s |  | a fan 10 blocks long that ages whoever stands on it; held, a ring out to 8 (7 a second). Also two streaks |
+
+### Duplication
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `duplication_step_out` | 1 | 8 | 0.5s |  | another body, for a share of their hearts; held, sent to a foe, a friend, a lever or a spot |
+| 2 | `duplication_all_together` | 1 | 14 + 6/s | 1.5s |  | 7 from everyone in reach as one blow (priced as three: x2); held, the foe is up over their heads (6 a second) |
+| 3 | `duplication_change_places` | 3 | 8 + 1/s | 1s |  | they are another of them, nothing moves; held, that one's eyes (1 a second) |
+| 4 | `duplication_fold_in` | 6 | 12 | 1.5s |  | everyone home through what is between (5 each way), and what they took goes into the next blow |
+| 5 | `duplication_scatter` | 10 | 24 | 6s |  | 7 to everyone within 5 (held, 9), knocked down; that one's hearts are spent, and each foe gives one back |
 
 ## Fighting styles
 
@@ -1091,10 +1109,20 @@ power's Offense Super deals less than its Signature or any of its skills.
 | entropy | Everything Goes | super:offense | free | a full Super meter |
 | entropy | Nothing Lands | super:defense | free | a full Super meter |
 | entropy | Good as New | super:support | free | a full Super meter |
+| duplication | Shield Wall | skill | 24 | 16s |
+| duplication | Chain Reaction | skill | 48 (was 46) | 45s |
+| duplication | Errand | skill | 16 (was 12) | 10s |
+| duplication | Even Shares | skill | 14 (was 10) | 8s |
+| duplication | Take It for You | skill | 24 | 19.25s (was 20s) |
+| duplication | Everybody Now | skill | 28 (was 30) | 22.5s (was 25s) |
+| duplication | Doubling | skill | 56 (was 58) | 45s |
+| duplication | Pile On | super:offense | free | a full Super meter |
+| duplication | Arm in Arm | super:defense | free | a full Super meter |
+| duplication | Plus One | super:support | free | a full Super meter |
 
 ## Every damage review
 
-Checked 350 tree actives, signatures and Ultimates, and 133 fighting-style moves across all 20 powers.
+Checked 360 tree actives, signatures and Ultimates, and 140 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1369,6 +1397,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `entropy_thin_walls` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Thin Walls: 10 s of seeing and shooting through one wall (`entropy/EntropyNodes`) |
 | `entropy_taken_apart` | 4 | 48 | 1 | 1.5 | 4 / 0 blocks | 21.4 / 19.8 | changed | 2 as the palm lands, then 0.8 of each place it uses in 6 s (4, 6, 10, 6), then 2+(1.5+.3*tier) for each that went. Only what the foe tries breaks: one that stands quite still loses nothing. (`entropy/TakenApart#tick`) |
 | `entropy_handful` | 5 | 56 | 3 | 0 | 0 / 0 blocks | 14.2 / 15.6 | changed | 3+.4*tier as it sinks, then all four places (26) at .7+.04*tier as the fist closes, to whoever is under the hand and not between its fingers. Telegraphed for 1.7 s as it fills; between the fingers is safe. (`entropy/Handful#sink,close`) |
+| `duplication_chain_reaction` | 4 | 48 | 3 | 0.6 | 0 / 0 blocks | 13.1 / 12.4 | changed | 2.7+.55*tier to whoever the line of seven meets, again 0.55 s later at the soonest: two and a half turns, faster as it goes. It starts slowly, turns one way only, and its reach never changes; the inside of it is as bad as the end. (`duplication/ChainReaction#sweep`) |
+| `duplication_doubling` | 5 | 56 | 3 | 0.7 | 2 / 0 blocks | 14.3 / 13.9 | changed | 3.6+.55*tier every 0.35 s to whoever the tide runs over, 16 abreast at its widest (about three each). A walk for 1.8 s before it runs, dead straight: off to the side is out of it. (`duplication/Doubling#tramples`) |
+| `duplication_shield_wall` | 3 | 24 | 1 | 2.7 | 16 / 0 blocks | — | utility / conditional | 6 s of nothing getting past from the front, at a walk (`duplication/DuplicationNodes#Wall`) |
+| `duplication_errand` | 3 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Errand: a chest opened from up to 64 blocks off, once one of them has walked there (`duplication/DuplicationNodes`) |
+| `duplication_even_shares` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Even Shares: their hearts shared out again; none are made (`duplication/DuplicationNodes`) |
+| `duplication_take_it` | 4 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take It for You: 10 s of what is meant for a friend landing on a body of theirs (`duplication/DuplicationNodes`) |
+| `duplication_everybody_now` | 5 | 28 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Everybody Now: 10 s of friends' own blows landing with theirs (`duplication/DuplicationNodes`) |
 | `amp_lightning_cannon` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.7 / 36.5 | changed | five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AmpUltimates.FeedbackLoop`) |
 | `matter_assembly_forge_cannon` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.8 / 35.8 | changed | 2 as the cage shuts, 18 from the hammer; shards 6 within 6. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AssemblyUltimates.GrandDesign`) |
 | `cryokinesis_hailstorm` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
@@ -1398,6 +1433,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `sunborn_sunspear` | 1 | 88 | 3 | 0 | 0 / 0 blocks | 24.5 / 24.4 | changed | 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on (`sunborn/SunbornUltimates.Sunspear`) |
 | `redshift_dark_star` | 1 | 88 | 3 | 3 | 0 / 0 blocks | 22.9 / 19.9 | changed | .6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out. Everyone within 7 is held and drawn in for 4.3 s; bosses aren't held, only struck. (`redshift/RedshiftUltimates.DarkStar`) |
 | `entropy_everything_goes` | 1 | 88 | 3 | 0 | 0 / 0 blocks | 24.2 / 24.4 | changed | all four places (26) at .5+.04*tier as the edge comes back, and 3+.6*tier. It runs out for 1.7 s and waits for 0.8 before anything falls; whoever is past 24 blocks by then loses nothing. (`entropy/EntropyUltimates.EverythingGoes`) |
+| `duplication_pile_on` | 1 | 88 | 1 | 3 | 0 / 0 blocks | 40 / 39.5 | changed | 12 of them at .7+.06*tier as they land, then 10+2*tier as it folds; 5+.6*tier to those near. Held from the first landing to the fold. (`duplication/DuplicationUltimates.PileOn`) |
 | `redshift_too_late` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Too Late: 8 s of blows and shots at friends within 12 landing on where they were (`combat/Ultimates (Defense and Support)`) |
 | `redshift_everybody_run` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Everybody Run: 12 s of friends within 24 running, mending and leaving late light, which comes home together (`combat/Ultimates (Defense and Support)`) |
 | `aurora_magnetosphere` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Magnetosphere: 12 s of shots turned, blasts and lightning at 15%, other blows a third lighter within 12 (`combat/Ultimates (Defense and Support)`) |
@@ -1414,6 +1450,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `overgrowth_harvest_home` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Harvest Home: friends within 24 healed 10+tier, cleansed, all their stamina back, the downed raised (`combat/Ultimates (Defense and Support)`) |
 | `entropy_nothing_lands` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Nothing Lands: 10 s, within 12, of shots rotting, bombs coughing and blows of up to 30 folding on a sleeve; the blade that struck breaks (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `entropy_good_as_new` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Good as New: friends within 16 healed by 40%+2%*tier, cleansed, 60 stamina, a quarter of their armour's wear mended, the downed got up; then 4+tier and at most 12 more, and four old places, to whoever is in front (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `duplication_arm_in_arm` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Arm in Arm: 8 s of a ring 4.6 across nothing walks into or shoots into; a blow that finds it is a twelfth (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `duplication_plus_one` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Plus One: 12 s of friends within 24 missed by one blow in two, their own worth half again, and 6+tier mended as it ends (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `absorb_drink` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `absorb_transfusion` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration (`combat/Ultimates (Defense and Support)`) |
 | `amp_lights_back_on` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional) (`combat/Ultimates (Defense and Support)`) |
@@ -1592,6 +1630,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_entropy_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`entropy/OpenHandStyle`) |
 | `style_entropy_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`entropy/OpenHandStyle`) |
 | `style_entropy_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.66 / 2.12 | changed | a hand down the arm that swung (what it holds breaks on its next blow), then a palm at 1.8x. Earned by a blow slipped; its price is the dodge's. (`entropy/OpenHandStyle`) |
+| `style_duplication_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.86 / 1 | changed | jab .75+.11*tier, and the next one's hook .8+.13*tier (each of them in reach adds half again) (`duplication/TagStyle`) |
+| `style_duplication_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.86 / 1 | changed | jab .75+.11*tier, and the next one's hook .8+.13*tier (each of them in reach adds half again) (`duplication/TagStyle`) |
+| `style_duplication_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.6 / 2 | changed | over its bent back with a heel 1.35+.24*tier (`duplication/TagStyle`) |
+| `style_duplication_low` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.4 / 2 | changed | both go low 1.2+.2*tier, off its feet (`duplication/TagStyle`) |
+| `style_duplication_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`duplication/TagStyle`) |
+| `style_duplication_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`duplication/TagStyle`) |
+| `style_duplication_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.65 / 2.12 | changed | both sides of them shut with it in between .9+.05 a Power Level, then a jab at 1.8x. Earned by a blow slipped; its price is the dodge's. (`duplication/TagStyle`) |
 
 ## End portal offerings
 

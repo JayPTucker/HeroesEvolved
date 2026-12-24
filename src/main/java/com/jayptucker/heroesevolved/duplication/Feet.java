@@ -61,8 +61,10 @@ final class Feet {
                 }
                 case FOE -> {
                     if (o.mark == null || !o.mark.isAlive() || o.mark.isRemoved() || o.mark.level() != p.level()) { o.told(Job.FOLLOW, null, null); break; }
-                    // On the far side of it from them, wherever it goes.
-                    circle(p, o, o.mark, 1, 2);
+                    // On the far side of it from them, wherever it goes, and each with a side of its own.
+                    int k = 1, n = 1;
+                    for (One other : s.ones()) if (other.job == Job.FOE && other.mark == o.mark) { n++; if (other == o) k = n - 1; }
+                    circle(p, o, o.mark, k, n);
                 }
                 case FRIEND -> {
                     if (o.mark == null || !o.mark.isAlive() || o.mark.level() != p.level()) { o.told(Job.FOLLOW, null, null); break; }
