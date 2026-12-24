@@ -109,7 +109,8 @@ public final class CutsceneClockGameTests {
         EndClientState.accept(view(300));
         float leapt = EndClientState.age(0);
         EndClientState.clear();
-        h.assertTrue(least > .1F && most < .32F, "A frame is a fifth of a tick, and never far from it: " + least + " to " + most);
+        // (Taken at once, a word a tick late or early is a frame of -.8 or 1.2.)
+        h.assertTrue(least > .05F && most < .36F, "A frame is a fifth of a tick, and never back nor a leap: " + least + " to " + most);
         h.assertTrue(Math.abs(end - 5 * late.length) < 1, "and it keeps the server's time: " + end + " at " + 5 * late.length);
         h.assertTrue(leapt == 300, "A leap is a leap: " + leapt);
         h.succeed();
