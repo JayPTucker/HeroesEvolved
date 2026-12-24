@@ -7,7 +7,8 @@
  *   words.draw({ W, H, cx, cy, R, lv, font, edge, size, arm, heart, colour, title, dim, or, learned, only, ring, home, warp });
  *
  * size(n) is how far a node's picture reaches from its middle, arm half the width of a branch's art, heart the middle's
- * radius (or [across, up, down]); names keep clear of all three. ring(b, i) is how far out a branch's i-th Level is. On a
+ * radius (or [across, up, down]); names keep clear of all three. ring(b, i) is how far out a branch's i-th Level is, and
+ * reach how far the page's art runs to each side, if that isn't R. On a
  * floor that moves, home(n) is where a node rests and warp(x, y) where a resting spot is seen now.
  */
 window.TreeWords = (ctx, NODES, BRS) => {
@@ -142,7 +143,7 @@ window.TreeWords = (ctx, NODES, BRS) => {
 
   function draw(o) {
     const [across, up, down] = Array.isArray(o.heart) ? o.heart : [o.heart, o.heart, o.heart];
-    o = { ...o, mid: [across, up, down], pitch: o.ring(BRS[0], 1) - o.ring(BRS[0], 0), left: Math.max(3, o.cx - o.R - 62), right: Math.min(o.W - 3, o.cx + o.R + 62), top: 4, bottom: o.H - 4 };
+    o = { ...o, mid: [across, up, down], pitch: o.ring(BRS[0], 1) - o.ring(BRS[0], 0), left: Math.max(3, o.cx - (o.reach || o.R) - 62), right: Math.min(o.W - 3, o.cx + (o.reach || o.R) + 62), top: 4, bottom: o.H - 4 };
     ctx.save();
     ctx.shadowBlur = 0; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeStyle = o.edge;
     // Again when the window changes, and once the web font is in.
