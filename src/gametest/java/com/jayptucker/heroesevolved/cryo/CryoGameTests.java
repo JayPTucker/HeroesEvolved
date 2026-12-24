@@ -8,7 +8,7 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.types.TimeManipulationAbility;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
-import com.jayptucker.heroesevolved.electro.ElectroService;
+import com.jayptucker.heroesevolved.electro.ElectroMoves;
 import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.quake.QuakeService;
 import com.jayptucker.heroesevolved.radiation.RadiationService;
@@ -48,6 +48,13 @@ public final class CryoGameTests {
         player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, height, 2))));
         helper.getLevel().addNewPlayer(player);
         return player;
+    }
+
+    /** Lightning that has left the hand is still its owner's: they have to have the power. */
+    private static void electric(ServerPlayer player) {
+        var id = com.jayptucker.heroesevolved.ability.registry.ModAbilities.ELECTROKINESIS_ID;
+        player.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES,
+                com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().assignDormant(id).unlock(id));
     }
 
     private static <T extends LivingEntity> T target(GameTestHelper helper, EntityType<T> type, Vec3 pos) {
@@ -282,7 +289,8 @@ public final class CryoGameTests {
             cow.invulnerableTime = 0;
             cow.setPos(player.position().add(0, 0, 24));
             aim(player, cow);
-            ElectroService.chainLightning(player, 1);
+            electric(player);
+            ElectroMoves.press(player, ElectroMoves.Move.CHAIN, com.jayptucker.heroesevolved.newpower.Press.SPRINT);
             } catch (RuntimeException e) {
                 remove(player, cow);
                 for (var chunk : forced) helper.getLevel().setChunkForced(chunk.x, chunk.z, false);
@@ -345,7 +353,8 @@ public final class CryoGameTests {
         cow.setNoAi(true);
         player.setYRot(0);
         player.setXRot(0);
-        ElectroService.ballLightning(player, 1);
+        electric(player);
+        ElectroMoves.press(player, ElectroMoves.Move.BALL, com.jayptucker.heroesevolved.newpower.Press.TAP);
         helper.runAfterDelay(85, () -> {
             try {
                 helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "Lightning orb must survive its former lifetime and reach a forty-block target");

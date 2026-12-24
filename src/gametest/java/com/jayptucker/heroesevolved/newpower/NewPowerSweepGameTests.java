@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.newpower;
 
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.progression.PowerLevels;
 import com.jayptucker.heroesevolved.redshift.RedshiftFixture;
@@ -46,17 +47,23 @@ public final class NewPowerSweepGameTests {
             NewPowers.SHADE, List.of("shade_underhand", "shade_go_under", "shade_stay_put", "shade_lights_out", "shade_hand_shadows"),
             NewPowers.OVERGROWTH, List.of("overgrowth_burr", "overgrowth_tendril", "overgrowth_spring", "overgrowth_hedge", "overgrowth_tree"),
             NewPowers.ENTROPY, List.of("entropy_handprint", "entropy_bare_hand", "entropy_give_way", "entropy_hand_it_on", "entropy_old_ground"));
+    /** The old world's two that were made again on the same kit ({@link Remade}): the same sweeps, a smaller tree. */
+    private static final Map<ResourceLocation, List<String>> REMADE = Map.of(
+            ModAbilities.ELECTROKINESIS_ID, List.of("electro_chain_lightning", "electro_ball_lightning", "electro_storm_surge", "electro_ride_the_lightning", "electro_thunderstrike"));
     /** How many skills each tree has. */
     private static final Map<ResourceLocation, Integer> SKILLS = Map.of(NewPowers.AURORA, 37, NewPowers.SUNBORN, 37, NewPowers.WORLDWALKING, 33, NewPowers.REDSHIFT, 34,
             NewPowers.HEAVYWEIGHT, 34,
             NewPowers.SHADE, 32,
             NewPowers.OVERGROWTH, 36,
-            NewPowers.ENTROPY, 32);
+            NewPowers.ENTROPY, 32,
+            ModAbilities.ELECTROKINESIS_ID, 27);
+
+    private static Map<ResourceLocation, List<String>> all() { Map<ResourceLocation, List<String>> all = new java.util.LinkedHashMap<>(MOVES); all.putAll(REMADE); return all; }
 
     @GameTestGenerator
     public static List<TestFunction> everyMoveOnEveryPress() {
         List<TestFunction> tests = new ArrayList<>();
-        MOVES.forEach((power, moves) -> {
+        all().forEach((power, moves) -> {
             for (String move : moves) for (Press how : Press.values()) for (boolean held : new boolean[] {false, true}) {
                 String name = move + "." + how.name().toLowerCase() + (held ? ".held" : "");
                 tests.add(new TestFunction("newpower.sweep." + move, "newpower.sweep." + name, "heroesevolved:rewind_empty", Rotation.NONE,
@@ -89,6 +96,8 @@ public final class NewPowerSweepGameTests {
         if (move.equals("shade_lights_out")) h.setBlock(8, 3, 7, net.minecraft.world.level.block.Blocks.GLOWSTONE);
         // Hooked fingers want something old, and so does what is taken back; a hand on a wall wants the wall.
         if (power.equals(NewPowers.ENTROPY)) hero.check(() -> com.jayptucker.heroesevolved.entropy.EntropyFixtures.stage(hero, foe, move, how));
+        // A palm on the floor closes a line: there has to be one.
+        if (move.equals("electro_storm_surge")) hero.check(() -> com.jayptucker.heroesevolved.electro.Circuit.link(hero.p, foe, 1, false));
         Runnable cast = () -> {
             if (seam) hero.look(hung);
             // Redshift: they have run here, past the foe, and their light is still behind them.
@@ -106,6 +115,7 @@ public final class NewPowerSweepGameTests {
             // Exile takes hold of whoever is in reach.
             if (move.equals("worldwalking_exile")) foe.setPos(hero.p.position().add(0, 0, 2.4));
             if (move.equals("worldwalking_exile") && how == Press.AIR) hero.look(Casts.centre(foe));
+            if (REMADE.containsKey(power)) hero.look(Casts.centre(foe));
             if (power.equals(NewPowers.HEAVYWEIGHT)) com.jayptucker.heroesevolved.heavyweight.HeavyFixture.ready(hero, move, how, foe);
             // Shade looks at a body, a light, or the shade it leaves its hands in.
             if (power.equals(NewPowers.SHADE)) hero.look(Casts.centre(foe));
@@ -124,6 +134,8 @@ public final class NewPowerSweepGameTests {
         hero.finish((held ? 120 : 90) + (planted ? 20 : 0), () -> {
             h.assertTrue(hero.p.isAlive() && hero.p.getHealth() == hero.p.getMaxHealth(), name + " never hurts its own caster: " + hero.p.getHealth());
             h.assertFalse(Press.held(hero.p, move), name + " knows its key is up");
+            // One evolution brings a real storm with it: not over everybody else's tests.
+            if (List.of(nodes).contains("electrokinesis_bring_the_weather")) h.getLevel().setWeatherParameters(6000, 0, false, false);
         });
     }
 
@@ -146,14 +158,14 @@ public final class NewPowerSweepGameTests {
     @GameTestGenerator
     public static List<TestFunction> everyActiveOfBothTrees() {
         List<TestFunction> tests = new ArrayList<>();
-        for (ResourceLocation power : MOVES.keySet()) for (SkillCatalog.Node node : SkillCatalog.nodes(power.getPath())) if (node.active())
+        for (ResourceLocation power : all().keySet()) for (SkillCatalog.Node node : SkillCatalog.nodes(power.getPath())) if (node.active())
             tests.add(new TestFunction("newpower.active." + node.id(), "newpower.active." + node.id(), "heroesevolved:rewind_empty", Rotation.NONE,
                     400, 0, true, false, 1, 1, false, h -> active(h, power, node.id())));
         return tests;
     }
 
     private static void active(GameTestHelper h, ResourceLocation power, String node) {
-        NewHero hero = new NewHero(h, power, 30, node);
+        NewHero hero = new NewHero(h, power, Remade.is(power) ? 20 : 30, node);
         var foe = hero.foe(0, 4, false);
         foe.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         NewHero friend = node.equals("sunborn_share_the_sun") || node.equals("worldwalking_take_a_hand")
@@ -176,6 +188,12 @@ public final class NewPowerSweepGameTests {
                 case "overgrowth_knot" -> { plant(hero, foe); hero.ready(); }
                 case "entropy_carrier", "entropy_taken_apart" -> { foe.setPos(hero.p.position().add(0, 0, 2)); hero.look(Casts.centre(foe)); }
                 case "entropy_thin_walls", "entropy_undercut" -> com.jayptucker.heroesevolved.entropy.EntropyFixtures.post(hero, node.equals("entropy_undercut"));
+                case "electrokinesis_kill_switch", "electrokinesis_jump_start" -> {
+                    var cell = new net.minecraft.core.BlockPos(5, 3, 5);
+                    h.setBlock(cell, net.minecraft.world.level.block.Blocks.BARREL);
+                    com.jayptucker.heroesevolved.grid.TestMachines.consumer(h.getBlockEntity(cell), 10_000, 0);
+                    foe.setPos(hero.p.position().add(3, 0, 5)); hero.look(h.absolutePos(cell).getCenter());
+                }
                 default -> hero.look(Casts.centre(foe));
             }
             if (node.equals("overgrowth_knot")) return;
@@ -239,12 +257,43 @@ public final class NewPowerSweepGameTests {
         h.succeed();
     }
 
+    /** The old world's two: three branches, the top at 20, a pair of evolutions each side of it, and an end to every branch. */
+    @GameTest(template = "rewind_empty", batch = "newpower.tree")
+    public static void aRemadeTreeKeepsTheOldWorldsMeasure(GameTestHelper h) {
+        for (ResourceLocation power : REMADE.keySet()) {
+            String path = power.getPath();
+            h.assertTrue(PowerLevels.top(path) == 20 && !NewPowers.is(path) && Remade.kit(path), path + " climbs to 20, on the new kit, and is no power of the new world");
+            NewHero hero = new NewHero(h, power, 20);
+            hero.check(() -> {
+                var p = hero.p;
+                h.assertTrue(SkillTreeService.purchase(p, SkillCatalog.styles(path).getFirst().id()), "A class is chosen first");
+                h.assertTrue(SkillCatalog.nodes(path).size() == SKILLS.get(power), path + ": " + SkillCatalog.nodes(path).size() + " skills");
+                for (int branch = 0; branch < 3; branch++) {
+                    int b = branch;
+                    var line = SkillCatalog.nodes(path).stream().filter(n -> n.branch() == b).toList();
+                    h.assertTrue(line.size() >= 7 && line.stream().filter(SkillCatalog.Node::capstone).count() == 1, path + ": a full branch " + b + " with one end");
+                    h.assertTrue(line.stream().allMatch(n -> n.opensAt() <= 20) && line.stream().mapToInt(SkillCatalog.Node::opensAt).min().orElse(99) <= 3, path + ": branch " + b + " opens early and is done by 20");
+                }
+                for (SkillCatalog.Node evolved : SkillCatalog.nodes(path)) if (evolved.evolution()) {
+                    SkillCatalog.Node other = SkillCatalog.find(path, evolved.rival()).orElse(null);
+                    h.assertTrue(other != null && evolved.id().equals(other.rival()) && other.opensAt() == evolved.opensAt(), evolved.id() + " and its other half name each other");
+                }
+                int learned = 0, capstones = 0;
+                for (SkillCatalog.Node node : SkillCatalog.nodes(path).stream().sorted(java.util.Comparator.comparingInt(SkillCatalog.Node::opensAt)).toList())
+                    if (SkillTreeService.purchase(p, node.id())) { learned++; if (node.capstone()) capstones++; }
+                h.assertTrue(learned >= 10 && learned < SKILLS.get(power) && capstones <= 2, "Points buy a build, not the tree: " + learned + " skills, " + capstones + " capstones");
+            });
+            hero.clean();
+        }
+        h.succeed();
+    }
+
     /** Each pose the new powers show has a body. */
     @GameTest(template = "rewind_empty", batch = "newpower.tree")
     public static void everyGestureMovesTheWholeBody(GameTestHelper h) {
         for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_") || pose.name().startsWith("RS_")
                 || pose.name().startsWith("HEAVY_") || pose.name().startsWith("SHADE_")
-                || pose.name().startsWith("OG_")) {
+                || pose.name().startsWith("OG_") || pose.name().startsWith("ELECTRO_")) {
             boolean moves = false;
             for (float age = 0; age < 30 && !moves; age += 1) moves = !com.jayptucker.heroesevolved.motion.Gestures.body(pose, age).equals(com.jayptucker.heroesevolved.motion.BodyPose.NONE);
             h.assertTrue(moves, pose + " moves more than its arms");

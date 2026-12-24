@@ -110,7 +110,7 @@ public final class ElectroMoves {
         };
         if (cast && how == Press.DODGE) Press.spend(p);
         if (cast) {
-            ElectroService.backfireIfWet(p, level(p));
+            ElectroService.backfireIfWet(p, Math.max(1, com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, ModAbilities.ELECTROKINESIS_ID)));
             com.jayptucker.heroesevolved.progression.MasteryService.markPowerUse(p, ModAbilities.ELECTROKINESIS_ID);
         }
         return cast;

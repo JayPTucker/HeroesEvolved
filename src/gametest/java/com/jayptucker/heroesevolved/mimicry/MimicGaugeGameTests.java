@@ -6,8 +6,8 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
-import com.jayptucker.heroesevolved.electro.ElectroService;
-import com.jayptucker.heroesevolved.events.ElectroEvents;
+import com.jayptucker.heroesevolved.electro.ElectroMoves;
+import com.jayptucker.heroesevolved.electro.Rungs;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.pyro.PyroService;
 import com.jayptucker.heroesevolved.quake.QuakeKit;
@@ -22,7 +22,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -33,8 +32,8 @@ import java.util.UUID;
 
 /**
  * A power's own resource reaches whoever can use it (ability/PowerResources), the server's upkeep and the HUD's rings
- * alike: an empath carrying Electrokinesis keeps and sees its Charge, one carrying two resource powers sees both, letting
- * a copy go takes its ring and its store with it, and an electrokinetic's own Charge is as it was. The HUD asks the same
+ * alike: an empath carrying Electrokinesis sees its rungs and keeps them while it is the set they channel, one carrying two resource powers sees both, letting
+ * a copy go takes its ring and its store with it, and an electrokinetic's own rungs are their own. The HUD asks the same
  * rule through {@code ClientPowerState.holds} with what the server sends it (the power snapshot and
  * {@code MimicMemoryPayload}), which {@link #client} rebuilds here.
  */
@@ -74,11 +73,15 @@ public final class MimicGaugeGameTests {
         return PowerResources.usable(resource, owned, carried);
     }
 
-    private static void tickPlayer(ServerPlayer p) { ElectroEvents.onPlayerTick(new PlayerTickEvent.Post(p)); }
+    /** Rungs up {@code p}'s back once the server has looked at them again; -1 when they have none at all. */
+    private static double rungs(ServerPlayer p) {
+        Rungs.RUNGS.tick(p.server);
+        return Rungs.RUNGS.pools().stream().filter(pool -> pool.player == p).mapToDouble(pool -> pool.amount).findFirst().orElse(-1);
+    }
 
     private static void done(ServerPlayer... players) {
         for (ServerPlayer p : players) {
-            ElectroService.forget(p);
+            ElectroMoves.forget(p);
             QuakeKit.forget(p);
             MimicryService.forget(p);
             p.setData(ModDataAttachments.MIMIC_MEMORY, MimicryService.Memory.empty());
@@ -87,21 +90,16 @@ public final class MimicGaugeGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "mimicry.gauges", timeoutTicks = 100)
-    public static void anEmpathCarryingElectrokinesisKeepsAndSeesItsCharge(GameTestHelper h) {
+    public static void anEmpathCarryingElectrokinesisKeepsAndSeesItsRungs(GameTestHelper h) {
         ServerPlayer p = mimic(h, 1, "charge-mimic", ModAbilities.ELECTROKINESIS_ID);
-        h.assertTrue(PowerResources.holds(p, Resource.CHARGE), "Carrying Electrokinesis, the empath can use Charge");
-        h.assertTrue(client(p, Resource.CHARGE), "...and the HUD's rule, fed the memory it is sent, shows the Charge ring");
+        h.assertTrue(PowerResources.holds(p, Resource.CHARGE), "Carrying Electrokinesis, the empath can use its rungs");
+        h.assertTrue(client(p, Resource.CHARGE), "...and the HUD's rule, fed the memory it is sent, shows their ring");
         h.assertFalse(PowerResources.holds(p, Resource.HEAT) || client(p, Resource.HEAT), "Nothing carried, no Heat ring");
-        ElectroService.addCharge(p, 60);
-        tickPlayer(p);
-        h.assertTrue(ElectroService.charge(p) == 60, "The Charge an Echo builds stays while the set is carried, got " + ElectroService.charge(p));
-        h.runAfterDelay(3, () -> {
-            try {
-                h.assertTrue(ElectroService.syncedCharge(p) == 60, "The server tells the empath's HUD its Charge, sent "
-                        + ElectroService.syncedCharge(p));
-                h.succeed();
-            } finally { done(p); }
-        });
+        Rungs.RUNGS.pool(p).amount = 1;
+        double left = rungs(p);
+        h.assertTrue(left >= 1 && left < 1.1, "What an Echo leaves of the rungs stays while the set is channelled: " + left);
+        done(p);
+        h.succeed();
     }
 
     @GameTest(template = "rewind_empty", batch = "mimicry.gauges", timeoutTicks = 100)
@@ -123,7 +121,6 @@ public final class MimicGaugeGameTests {
     @GameTest(template = "rewind_empty", batch = "mimicry.gauges", timeoutTicks = 120)
     public static void lettingACopyGoHidesItsRingAndTakesItsStore(GameTestHelper h) {
         ServerPlayer p = mimic(h, 1, "swap-mimic", ModAbilities.ELECTROKINESIS_ID, ModAbilities.QUAKE_ID);
-        ElectroService.addCharge(p, 40);
         QuakeKit.strain(p, 30);
         h.runAfterDelay(5, () -> {
             h.assertTrue(QuakeKit.strain(p) > 0, "A borrowed quake's Strain is kept while Quake is carried, got " + QuakeKit.strain(p));
@@ -132,10 +129,9 @@ public final class MimicGaugeGameTests {
             int slot = MimicryService.memory(p).slots().stream().map(MimicryService.Imprint::power).toList()
                     .indexOf(ModAbilities.ELECTROKINESIS_ID);
             h.assertTrue(MimicryService.forgetSlot(p, slot), "The empath lets Electrokinesis go");
-            h.assertFalse(PowerResources.holds(p, Resource.CHARGE) || client(p, Resource.CHARGE), "Its Charge ring hides at once");
+            h.assertFalse(PowerResources.holds(p, Resource.CHARGE) || client(p, Resource.CHARGE), "Its ring hides at once");
             h.assertTrue(client(p, Resource.STRAIN), "The set still carried keeps its ring");
-            tickPlayer(p);
-            h.assertTrue(ElectroService.charge(p) == 0, "A copy let go takes its Charge with it, left " + ElectroService.charge(p));
+            h.assertTrue(rungs(p) < 0, "A copy let go takes its rungs with it");
             slot = MimicryService.memory(p).slots().stream().map(MimicryService.Imprint::power).toList().indexOf(ModAbilities.QUAKE_ID);
             h.assertTrue(MimicryService.forgetSlot(p, slot), "...then Quake");
             h.runAfterDelay(3, () -> {
@@ -148,22 +144,22 @@ public final class MimicGaugeGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "mimicry.gauges", timeoutTicks = 100)
-    public static void anElectrokineticsOwnChargeIsUnchanged(GameTestHelper h) {
+    public static void anElectrokineticsRungsAreTheirOwn(GameTestHelper h) {
         ServerPlayer sparky = player(h, ModAbilities.ELECTROKINESIS_ID, 1, "own-charge");
         ServerPlayer plain = player(h, ModAbilities.PYROKINESIS_ID, 4, "no-charge");
         try {
             h.assertTrue(PowerResources.holds(sparky, Resource.CHARGE) && !PowerResources.borrowed(sparky, Resource.CHARGE)
-                    && client(sparky, Resource.CHARGE), "An electrokinetic holds Charge as their own, and sees it");
+                    && client(sparky, Resource.CHARGE), "An electrokinetic holds the rungs as their own, and sees it");
             h.assertFalse(client(sparky, Resource.HEAT) || client(sparky, Resource.STRAIN), "...and no other power's ring");
-            ElectroService.addCharge(sparky, 70);
-            tickPlayer(sparky);
-            h.assertTrue(ElectroService.charge(sparky) == 70, "Their tick keeps their Charge, got " + ElectroService.charge(sparky));
+            Rungs.RUNGS.pool(sparky).amount = 2;
+            double left = rungs(sparky);
+            h.assertTrue(left >= 2 && left < 2.1, "They keep what they have, and it climbs back: " + left);
             // A stale memory on someone who is no empath never lends them anything.
             plain.setData(ModDataAttachments.MIMIC_MEMORY, MimicryService.Memory.empty());
             h.assertFalse(PowerResources.usable(Resource.CHARGE, Set.of(ModAbilities.PYROKINESIS_ID), List.of(ModAbilities.ELECTROKINESIS_ID)),
                     "Carried sets count only for an empath");
             h.assertFalse(PowerResources.holds(plain, Resource.CHARGE) || client(plain, Resource.CHARGE),
-                    "Someone who can't use Charge sees no ring");
+                    "Someone who can't use them sees no ring");
             h.succeed();
         } finally { done(sparky, plain); }
     }

@@ -293,7 +293,7 @@ public final class ElectroGameTests {
         hero.after(STRIKE_DELAY - 3, () -> hero.ok(hurt(under) == 0 && hurt(linked) == 0, "A leader first"));
         hero.finish(STRIKE_DELAY + CLOSE_FRONT + 4, () -> {
             hero.ok(hurt(under) > 4, "Then the sky: " + hurt(under));
-            hero.ok(near(hurt(linked), closing(1, 1) * 1.5 * NewPowers.grown(12), 1), "and it closes the line, harder: " + hurt(linked));
+            hero.ok(near(hurt(linked), closing(2, 1) * 1.5 * NewPowers.grown(12), .7), "and it closes the line with whoever it fell on, harder: " + hurt(linked));
         });
     }
 
