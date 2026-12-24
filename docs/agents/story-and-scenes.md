@@ -982,6 +982,13 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
 - **A film's clock is the client's own ticks.** The fighters are sent home from the End mid-film; a new `ClientLevel`
   starts its game time at 0 until the server's time packet lands, so a clock read from the level jumped and blanked
   the film. `DriftFilm` counts its own ticks from the server's `into`.
+- **Every other film runs on `client/FilmClock`,** never on the level's time (December 23, 2026: films were "laggy" in the
+  tester's pack at 341 frames a second). Two things were wrong with `level.getGameTime() + partial - start`. In a world 26
+  million ticks old that float only holds every second tick, so cameras moved ten times a second. And the server's time
+  packet, once a second, sets the client's clock to wherever a busy server has got to, so a film hopped back and forth.
+  `FilmClock.since(start, partial)` keeps the time in a double and works a correction off smoothly (`cutscene/SteadyClock`:
+  never backwards, at most a little faster or slower), and `FilmClock.tick()` is the tick to note as a start. Test a film in
+  an old world: a new test world hides the first fault entirely (`tools/modpack-check.py --films` starts at 26,112,551).
 - **Someone watching a film can't be hurt, by an event, not invulnerability flags.** `SolarFlare.spared` cancels
   `LivingIncomingDamageEvent` for anyone in `WATCHING` (until a server tick, kept as the `ServerPlayer`'s UUID with an
   end time, pruned now and then), except damage that bypasses invulnerability (the void, `/kill`). A skip ends the film

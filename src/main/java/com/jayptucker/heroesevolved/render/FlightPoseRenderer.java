@@ -44,7 +44,7 @@ public final class FlightPoseRenderer {
             return null;
         }
 
-        double time = player.level().getGameTime() + partialTick;
+        double time = player.level().getGameTime() + (double) partialTick;
         if (animation != null && animation.time == time) return animation.frame;
         if (animation == null) {
             animation = new FlightAnimation(time - 1, player.getXRot());

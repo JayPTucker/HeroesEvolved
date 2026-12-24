@@ -266,7 +266,7 @@ final class CrowdRewind {
         Minecraft mc = Minecraft.getInstance();
         if (!running() || !IntroScene.rewinding(partial) || mc.level == null || TRACKS.isEmpty()) return;
         float clock = clock(partial);
-        float since = IntroScene.now(partial) - IntroScene.freeze - com.jayptucker.heroesevolved.time.intro.IntroBlast.FREEZE_TICKS;
+        float since = IntroScene.since(IntroScene.freeze, partial) - com.jayptucker.heroesevolved.time.intro.IntroBlast.FREEZE_TICKS;
         // How much of everyone's time a trail covers: about a third of a second of the rewind, however fast it runs.
         float speed = Math.max(1, (IntroScene.freeze - IntroScene.arrival) / (float) Math.max(1, IntroScene.rewind));
         float span = Mth.clamp(speed * 7 * Mth.clamp(since / 8, 0.3F, 1), 6, 140);

@@ -114,9 +114,14 @@ public final class PictureHouse {
         return true;
     }
 
-    /** Every block of a drawing, air included, by its place in it. */
+    /**
+     * Every block of a drawing, air included, by its place in it. What only the other drawing puts somewhere isn't there in this
+     * one, and is air here: a drawing says nothing about the cells it leaves alone, and the lantern of the barrier round the iron
+     * was once left hanging at the runner's head, who went to save Lily on all fours (Jay, December 23, 2026).
+     */
     private static Map<BlockPos, BlockState> states(String drawing) {
         Map<BlockPos, BlockState> out = new HashMap<>();
+        for (Blueprint.Cell cell : Blueprint.load(drawing.equals(STANDING) ? FALLEN : STANDING).cells()) out.put(cell.offset().immutable(), Blocks.AIR.defaultBlockState());
         for (Blueprint.Cell cell : Blueprint.load(drawing).cells()) out.put(cell.offset().immutable(), cell.state() == null ? Blocks.AIR.defaultBlockState() : cell.state());
         return out;
     }
@@ -138,26 +143,36 @@ public final class PictureHouse {
     public static void hang(ServerLevel world, boolean hangs) {
         Spot s = spot(world);
         if (s == null || !up(world) || fallen(world)) return;
-        states(STANDING).forEach((c, state) -> { if (load(c)) set(world, s, c, hangs ? state : Blocks.AIR.defaultBlockState()); });
+        Map<BlockPos, BlockState> fallen = states(FALLEN);
+        states(STANDING).forEach((c, state) -> {
+            if (load(c)) set(world, s, c, hangs ? state : Blocks.AIR.defaultBlockState());
+            // (A story taken back to before it fell used to leave some of the iron, and the lanterns round it, in the street.)
+            else if (hangs && !state.equals(fallen.get(c)) && world.getBlockState(s.cell(c.getX(), c.getY(), c.getZ())) == fallen.get(c).rotate(s.turn)) set(world, s, c, state);
+        });
     }
 
-    public enum Seen { FALLING, FALLEN, REAL }
-    /** For {@code p}'s eyes only (the console's showing): the load gone from its rope, the iron in the street, or what is really there. */
+    public enum Seen { STANDING, FALLING, FALLEN, REAL }
+    /** What the street and the house look like in {@code seen}, wherever the two drawings differ, by its place in them. {@link Seen#REAL} is whatever the world has, and null. */
+    static Map<BlockPos, BlockState> looks(Seen seen) {
+        Map<BlockPos, BlockState> was = states(STANDING), is = states(FALLEN), out = new HashMap<>();
+        was.forEach((c, state) -> {
+            if (!state.equals(is.get(c))) out.put(c, switch (seen) {
+                case REAL -> null;
+                case STANDING -> state;
+                case FALLING -> load(c) ? Blocks.AIR.defaultBlockState() : state;
+                case FALLEN -> is.get(c);
+            });
+        });
+        return out;
+    }
+    /** For {@code p}'s eyes only (the console's showing): the load on its rope, or gone from it, the iron in the street, or what is really there. */
     public static void show(ServerPlayer p, Seen seen) {
         ServerLevel world = p.serverLevel();
         Spot s = spot(world);
         if (s == null) return;
-        Map<BlockPos, BlockState> was = states(STANDING), is = states(FALLEN);
-        for (Map.Entry<BlockPos, BlockState> e : was.entrySet()) {
-            BlockPos c = e.getKey(), at = s.cell(c.getX(), c.getY(), c.getZ());
-            boolean differs = !e.getValue().equals(is.get(c));
-            if (!differs) continue;
-            BlockState now = switch (seen) {
-                case REAL -> world.getBlockState(at);
-                case FALLEN -> is.getOrDefault(c, Blocks.AIR.defaultBlockState()).rotate(s.turn);
-                case FALLING -> (load(c) ? Blocks.AIR.defaultBlockState() : e.getValue()).rotate(s.turn);
-            };
-            p.connection.send(new ClientboundBlockUpdatePacket(at, now));
-        }
+        looks(seen).forEach((c, state) -> {
+            BlockPos at = s.cell(c.getX(), c.getY(), c.getZ());
+            p.connection.send(new ClientboundBlockUpdatePacket(at, state == null ? world.getBlockState(at) : state.rotate(s.turn)));
+        });
     }
 }

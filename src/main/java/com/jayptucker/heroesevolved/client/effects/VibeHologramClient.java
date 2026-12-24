@@ -75,9 +75,9 @@ public final class VibeHologramClient {
         ghost.seen = now;
     }
 
-    private static float progress(Ghost ghost, float now) { return Mth.clamp((now - ghost.seen) / 2F, 0, 1); }
+    private static float progress(Ghost ghost, double now) { return Mth.clamp((float) (now - ghost.seen) / 2F, 0, 1); }
 
-    private static Vec3 position(Ghost ghost, float now) { return ghost.from.lerp(ghost.to, progress(ghost, now)); }
+    private static Vec3 position(Ghost ghost, double now) { return ghost.from.lerp(ghost.to, progress(ghost, now)); }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -97,7 +97,8 @@ public final class VibeHologramClient {
                 || mc.getConnection() == null || com.jayptucker.heroesevolved.compat.iris.IrisLink.shadowPass()) return;
         if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(64 * 1024));
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
-        float now = mc.level.getGameTime() + partial;
+        double now = mc.level.getGameTime() + (double) partial;
+        float breath = mc.level.getGameTime() % 24000 + partial;
         Vec3 camera = event.getCamera().getPosition();
         for (var entry : GHOSTS.entrySet()) {
             Ghost ghost = entry.getValue();
@@ -115,15 +116,15 @@ public final class VibeHologramClient {
             // Standing, arms loose and breathing a little; the head follows their look.
             model.head.xRot = pitch * Mth.DEG_TO_RAD;
             model.hat.copyFrom(model.head);
-            float sway = Mth.sin(now * .08F) * .04F;
+            float sway = Mth.sin(breath * .08F) * .04F;
             model.rightArm.zRot = .06F + sway;
             model.leftArm.zRot = -.06F - sway;
             model.rightSleeve.copyFrom(model.rightArm);
             model.leftSleeve.copyFrom(model.leftArm);
             // A bad signal: the whole figure dims in uneven pulses, and now and then drops out for a frame.
-            float flicker = .55F + .2F * Mth.sin(now * .9F) + .12F * Mth.sin(now * 2.3F + 1);
+            float flicker = .55F + .2F * Mth.sin(breath * .9F) + .12F * Mth.sin(breath * 2.3F + 1);
             if (hash((int) now + entry.getKey().hashCode()) < .06F) flicker *= .25F;
-            float arrive = Mth.clamp((now - ghost.arrived) / 10F, 0, 1);
+            float arrive = Mth.clamp((float) (now - ghost.arrived) / 10F, 0, 1);
             int alpha = Mth.clamp((int) (flicker * arrive * 200), 0, 255);
             PoseStack pose = new PoseStack();
             pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
@@ -135,9 +136,9 @@ public final class VibeHologramClient {
             // and a second, offset copy a hair to one side, because the image doesn't quite hold together.
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light,
                     OverlayTexture.NO_OVERLAY, alpha << 24 | 0x4C9CFF);
-            model.renderToBuffer(pose, buffers.getBuffer(RenderType.energySwirl(SHEEN, now * .006F % 1, now * .021F % 1)), light,
+            model.renderToBuffer(pose, buffers.getBuffer(RenderType.energySwirl(SHEEN, (float) (now * .006 % 1), (float) (now * .021 % 1))), light,
                     OverlayTexture.NO_OVERLAY, (int) (alpha * .8F) << 24 | 0x3A8CFF);
-            pose.translate(.035 * Mth.sin(now * 1.7F), 0, 0);
+            pose.translate(.035 * Mth.sin((float) (now % 24000) * 1.7F), 0, 0);
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light,
                     OverlayTexture.NO_OVERLAY, (alpha / 3) << 24 | 0xBDE8FF);
         }

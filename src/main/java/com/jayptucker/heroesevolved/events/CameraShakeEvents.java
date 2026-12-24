@@ -45,7 +45,7 @@ public final class CameraShakeEvents {
 
         // Layered sine waves at unrelated frequencies read as a rumble,
         // where random jitter each frame would read as lag.
-        double time = (minecraft.level.getGameTime() + partialTick) * 1.7D;
+        double time = (minecraft.level.getGameTime() + (double) partialTick) * 1.7D;
         float yaw = (float) (Math.sin(time * 1.9D) + Math.sin(time * 3.7D) * 0.5D);
         float pitch = (float) (Math.cos(time * 2.3D) + Math.sin(time * 4.1D) * 0.5D);
         float roll = (float) Math.sin(time * 1.3D);

@@ -72,7 +72,7 @@ public final class ImbueCoatRenderer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         float partial = mc.getTimer().getGameTimeDeltaPartialTick(true);
-        float time = mc.level.getGameTime() + partial, since = time - state.coatSince();
+        float time = mc.level.getGameTime() % 24000 + partial, since = mc.level.getGameTime() - state.coatSince() + partial;
         float closed = Mth.clamp(since / ConjureGeometry.COAT, 0, 1), k = closed * closed * (3 - 2 * closed);
         float flash = since < ConjureGeometry.COAT ? 0 : Math.max(0, 1 - (since - ConjureGeometry.COAT) / 6F);
         if (k <= 0) return;

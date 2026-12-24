@@ -82,7 +82,7 @@ public final class BodyVisuals {
     public static float progress(Entity entity, int limb, float partialTick) {
         State state = get(entity);
         if (state == null || !state.missing(limb)) return 2;
-        float age = world.getGameTime() + partialTick - state.growStart()[limb];
+        float age = world.getGameTime() - state.growStart()[limb] + partialTick;
         return age < 0 ? -1 : Math.min(1, age / state.growTicks()[limb]);
     }
 

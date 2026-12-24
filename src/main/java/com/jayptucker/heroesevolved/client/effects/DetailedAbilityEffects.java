@@ -25,7 +25,7 @@ final class DetailedAbilityEffects {
         if (TelekinesisEffects.play(level, kind, origin, target, size, detail)) return true;
         Vec3 delta = target.subtract(origin);
         Vec3 axis = delta.lengthSqr() < 0.0001D ? UP : delta.normalize();
-        float phase = (float) (level.getGameTime() * 0.3D);
+        float phase = (float) (level.getGameTime() % 24000 * 0.3D);
         switch (kind) {
             case SPEED_TRAIL -> {
                 Vec3 from = origin.add(0, .65, 0), to = target.add(0, .65, 0);
@@ -233,7 +233,7 @@ final class DetailedAbilityEffects {
 
     static void orbit(ClientLevel level, Vec3 center, Vec3 normal, float radius,
                       int ticks, int color, float speed, Vec3 velocity) {
-        float phase = (float) (level.getGameTime() * speed);
+        float phase = (float) (level.getGameTime() % 24000 * speed);
         add(new PowerParticle(level, ARC, center, normal, radius, radius * 1.05F,
                 ticks, 0, color, 0.7F).arc(phase, speed, 3.4F, 0.035F).moving(velocity));
     }
@@ -241,7 +241,7 @@ final class DetailedAbilityEffects {
     /** Cosmetic fissures break up the perfect circular silhouette without scanning terrain. */
     static void faults(ClientLevel level, Vec3 center, float radius, int count) {
         for (int i = 0; i < count; i++) {
-            double a = i * Math.PI * 2 / count + level.getGameTime() * .013;
+            double a = i * Math.PI * 2 / count + level.getGameTime() % 24000 * .013;
             Vec3 radial = new Vec3(Math.cos(a), 0, Math.sin(a));
             Vec3 tangent = new Vec3(-radial.z, 0, radial.x);
             Vec3 elbow = center.add(radial.scale(radius * .45)).add(tangent.scale(radius * .08));

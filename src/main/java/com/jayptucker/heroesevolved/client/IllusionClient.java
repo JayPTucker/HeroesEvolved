@@ -49,7 +49,7 @@ public final class IllusionClient {
         Minecraft mc=Minecraft.getInstance();if(mc.level==null)return;
         var pose=e.getPoseStack();var buffers=mc.renderBuffers().bufferSource();Vec3 camera=e.getCamera().getPosition();
         for(Vision v:VISIONS.values()){
-            Vec3 p=position(v,mc.level.getGameTime()+e.getPartialTick().getGameTimeDeltaPartialTick(false));
+            Vec3 p=position(v,mc.level.getGameTime()+(double)e.getPartialTick().getGameTimeDeltaPartialTick(false));
             if(p.distanceToSqr(camera)>64*64)continue;
             pose.pushPose();pose.translate(p.x-camera.x,p.y-camera.y,p.z-camera.z);
             if(v.actor!=null){

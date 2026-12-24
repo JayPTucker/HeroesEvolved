@@ -62,7 +62,7 @@ final class FlightSkillEffects {
         ring(level, floor, UP, radius * .96F, radius, 22, 0, BLUE, .38F);
         int ribs = detail ? 4 : 2;
         for (int i = 0; i < ribs; i++) {
-            double angle = Math.PI * i / ribs + level.getGameTime() * .008;
+            double angle = Math.PI * i / ribs + level.getGameTime() % 24000 * .008;
             Vec3 normal = new Vec3(Math.cos(angle), 0, Math.sin(angle));
             // For a horizontal normal the arc's positive half lies above the ground.
             add(new PowerParticle(level, ARC, floor, normal, radius, radius, 22, 0,
@@ -75,7 +75,7 @@ final class FlightSkillEffects {
             float ringRadius = (float) Math.sqrt(radius * radius - height * height);
             add(new PowerParticle(level, ARC, floor.add(0, height, 0), UP,
                     ringRadius, ringRadius, 22, 0, WIND, .36F)
-                    .arc(level.getGameTime() * .1F + i * 2.3F, .1F, 3.5F, .2F));
+                    .arc(level.getGameTime() % 24000 * .1F + i * 2.3F, .1F, 3.5F, .2F));
         }
     }
 
@@ -109,7 +109,7 @@ final class FlightSkillEffects {
             if (detail && i % 2 == 0)
                 add(new PowerParticle(level, ARC, start.lerp(end, t).add(0, .4, 0), axis,
                         radius * .65F, radius * .85F, 18, 0, CORE, .32F)
-                        .arc(level.getGameTime() * .15F + i, .12F, 2.4F, .13F)
+                        .arc(level.getGameTime() % 24000 * .15F + i, .12F, 2.4F, .13F)
                         .moving(axis.scale(.18)));
         }
     }
@@ -156,7 +156,7 @@ final class FlightSkillEffects {
             Vec3 at = center.add(axis.scale(.7 + i * .7));
             add(new PowerParticle(level, ARC, at, axis, radius * (.4F + i * .12F), .3F,
                     9, 0, i % 2 == 0 ? CORE : BLUE, .5F)
-                    .arc(level.getGameTime() * -.22F + i * 1.8F, -.24F, 3.8F,
+                    .arc(level.getGameTime() % 24000 * -.22F + i * 1.8F, -.24F, 3.8F,
                             i % 2 == 0 ? .18F : .28F)
                     .moving(axis.scale(-.09)));
         }

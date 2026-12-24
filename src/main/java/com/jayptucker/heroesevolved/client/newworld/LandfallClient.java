@@ -56,12 +56,12 @@ public final class LandfallClient {
     /** Everyone this client sees falling into the new world (their bodies: render/FreefallPoseRenderer), by entity id. */
     private static final java.util.Map<Integer, Faller> FALLERS = new java.util.HashMap<>();
 
-    /** One body falling: from {@code from} (the client's game time as it began), toward the ground at {@code aim}. */
+    /** One body falling: from {@code from} (by the films' clock as it began), toward the ground at {@code aim}. */
     public record Faller(long from, Vec3 aim) {
         /** Ticks it has been falling. */
         public float age(float partial) {
             var level = Minecraft.getInstance().level;
-            return level == null ? 0 : Math.max(0, level.getGameTime() - from + partial);
+            return level == null ? 0 : Math.max(0, com.jayptucker.heroesevolved.client.FilmClock.since(from, partial));
         }
     }
 
@@ -83,7 +83,7 @@ public final class LandfallClient {
     public static void heard(int who, int what, Vec3 at) {
         Minecraft mc = Minecraft.getInstance();
         boolean falls = what == LandfallPayload.FALLING || what == LandfallPayload.CLOUDED;
-        if (falls && mc.level != null) FALLERS.put(who, new Faller(mc.level.getGameTime(), at));
+        if (falls && mc.level != null) FALLERS.put(who, new Faller(com.jayptucker.heroesevolved.client.FilmClock.tick(), at));
         else FALLERS.remove(who);
         if (mc.player == null || who != mc.player.getId()) return;
         if (falls) {
@@ -186,7 +186,7 @@ public final class LandfallClient {
             mc.getToasts().clear();
             mc.player.setDeltaMovement(Vec3.ZERO);
             if (mc.options.getCameraType() != CameraType.FIRST_PERSON) mc.options.setCameraType(CameraType.FIRST_PERSON);
-            FALLERS.computeIfPresent(mc.player.getId(), (id, f) -> new Faller(mc.level.getGameTime(), f.aim()));
+            FALLERS.computeIfPresent(mc.player.getId(), (id, f) -> new Faller(com.jayptucker.heroesevolved.client.FilmClock.tick(), f.aim()));
             // Your eyes open out of the last cloud's white, as they would out of the rift's.
             if (CloudFall.tick(mc, aim)) light = 1;
             return;
@@ -196,7 +196,7 @@ public final class LandfallClient {
         if (stage == Stage.FALLING && mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) {
             ticks = 0;
             if (eyes > 0) eyes = 0;
-            FALLERS.computeIfPresent(mc.player.getId(), (id, f) -> new Faller(mc.level.getGameTime(), f.aim()));
+            FALLERS.computeIfPresent(mc.player.getId(), (id, f) -> new Faller(com.jayptucker.heroesevolved.client.FilmClock.tick(), f.aim()));
             return;
         }
         if (!FALLERS.isEmpty()) FALLERS.keySet().removeIf(id -> mc.level.getEntity(id) == null && id != mc.player.getId());
@@ -209,7 +209,7 @@ public final class LandfallClient {
             if (over) {
                 eyes = -1;
                 ticks = 0;
-                FALLERS.computeIfPresent(mc.player.getId(), (id, f) -> new Faller(mc.level.getGameTime(), f.aim()));
+                FALLERS.computeIfPresent(mc.player.getId(), (id, f) -> new Faller(com.jayptucker.heroesevolved.client.FilmClock.tick(), f.aim()));
             }
             return;
         }

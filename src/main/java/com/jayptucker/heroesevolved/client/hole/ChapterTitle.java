@@ -38,6 +38,7 @@ final class ChapterTitle {
     /** Over the ground {@code count} of them came down on, on the way {@code in}. */
     static void begin(ClientLevel level, Vec3 at, Vec3 in, int count) {
         ChapterTitle.at = at;
+        com.jayptucker.heroesevolved.client.Warmup.picture(CHAPTER);
         ChapterTitle.in = in;
         lane = lane(count);
         // Over whatever stands under it (not the towers it goes between), and over the ground they stand on.
