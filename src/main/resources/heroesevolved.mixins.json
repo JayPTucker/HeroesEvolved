@@ -175,6 +175,8 @@
     "SoundEngineTimeMixin",
     "SonicDazeBodyMixin",
     "PlantHangMixin",
+    "MirageSwayMixin",
+    "MirageSliceMixin",
     "OnboardingDingMixin",
     "DepthCopyMixin",
     "FilmClockMixin"
