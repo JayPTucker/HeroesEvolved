@@ -1,9 +1,12 @@
 package com.jayptucker.heroesevolved.duplication;
 
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.Press;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 
 /** What some of Duplication's moves want to be there first, for the sweeps of every power's moves. */
 public final class DupFixtures {
@@ -23,8 +26,18 @@ public final class DupFixtures {
         }
         hero.look(Casts.centre(foe));
     }
-    static void out(NewHero hero, int n) {
+    /** So many more of them, close by and following. */
+    public static void out(NewHero hero, int n) {
         Selves s = Selves.of(hero.p);
         for (int i = 0; i < n; i++) hero.ok(s.stepOut(null, One.Job.FOLLOW, true) != null, "Fixture: another steps out: " + hero.told);
     }
+    /** Another of them left standing at {@code at}, with an even share of the hearts. */
+    public static LivingEntity posted(NewHero hero, Vec3 at) {
+        One o = Selves.of(hero.p).stepOut(at, One.Job.SPOT, true);
+        hero.ok(o != null, "Fixture: one of them stands there: " + hero.told);
+        o.body.setPos(at);
+        return o.body;
+    }
+    /** Whether {@code hero} has been told what the two of them do together. */
+    public static boolean knows(NewHero hero, ResourceLocation power, String id) { return hero.p.getData(ModDataAttachments.POWER_JOURNEY).uses(power.getPath(), "together_" + id) > 0; }
 }

@@ -76,6 +76,17 @@ public final class Finds {
             if (g.age % 20 < 10) show(g.p, Piece.OG_TENDED, g.heart(), g.heart().add(0, 1, 0), 1, null);
         }
     }
+    /** Another of {@code by} has been left standing beside the plants at {@code at}, and looks after them. Whose they are, or null if there was nothing to do. */
+    public static ServerPlayer lookedAfter(ServerPlayer by, Vec3 at, double radius, int ticks) {
+        ServerPlayer whose = null;
+        for (Plant g : Garden.near(by.serverLevel(), at, radius)) {
+            if (!Garden.friend(g.p, by) || !g.kind.blossoms || g.ripe()) continue;
+            g.tended(ticks);
+            if (g.age % 40 < 10) show(g.p, Piece.OG_TENDED, g.heart(), g.heart().add(0, 1, 0), 1, null);
+            whose = g.p;
+        }
+        return whose;
+    }
     static List<BlockEntity> near(ServerLevel level, Vec3 at) {
         List<BlockEntity> out = new ArrayList<>();
         BlockPos b = BlockPos.containing(at);

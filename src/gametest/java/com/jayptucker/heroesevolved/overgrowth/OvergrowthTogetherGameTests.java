@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.overgrowth;
 
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
+import com.jayptucker.heroesevolved.duplication.DupFixtures;
 import com.jayptucker.heroesevolved.entropy.EntropyFixtures;
 import com.jayptucker.heroesevolved.entropy.Place;
 import com.jayptucker.heroesevolved.entropy.Places;
@@ -254,5 +255,25 @@ public final class OvergrowthTogetherGameTests {
         hero.after(26, () -> hero.ok(only(hero, Kind.TREE).is(ROTS) && only(hero, Kind.TREE).ripe(), "Ripe at once, and rotting"));
         hero.after(70, () -> { hero.ok(Garden.of(hero.p).stream().noneMatch(g -> g.kind == Kind.TREE), "and gone, since nobody picked it"); entropy.clean(); });
         hero.finish(72, () -> {});
+    }
+
+    // ---- Green Fingers
+
+    /** One of a Duplicator left beside a young tree looks after it; one that only follows them about doesn't. */
+    @GameTest(template = "rewind_empty", batch = "together.fingers", timeoutTicks = 120)
+    public static void oneLeftStandingLooksAfterThePlants(GameTestHelper h) {
+        noon(h);
+        NewHero hero = hero(h, true), dup = new NewHero(h, NewPowers.DUPLICATION, 10, true);
+        hero.check(() -> { hero.ally(dup); dup.p.setPos(hero.at(10, 2, 10)); hero.look(hero.at(6, 2, 6)); tap(hero, TREE); DupFixtures.out(dup, 1); });
+        hero.after(20, () -> {
+            hero.ok(only(hero, Kind.TREE).tendedUntil < 0, "Nobody has touched it");
+            DupFixtures.posted(dup, only(hero, Kind.TREE).root.add(2, 0, 0));
+        });
+        hero.after(44, () -> {
+            hero.ok(only(hero, Kind.TREE).tendedUntil >= h.getLevel().getGameTime(), "It is looked after");
+            hero.ok(DupFixtures.knows(hero, NewPowers.OVERGROWTH, "green_fingers") && DupFixtures.knows(dup, NewPowers.DUPLICATION, "green_fingers"), "and both are told");
+            dup.clean();
+        });
+        hero.finish(46, () -> {});
     }
 }

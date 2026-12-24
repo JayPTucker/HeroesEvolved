@@ -33,7 +33,7 @@ import java.util.function.IntConsumer;
  */
 public final class DuplicationService {
     /** What a wielder is doing for as long as it lasts, sent with how many of them are folded in and drawn live. */
-    public static final int POINTING = 0, LOOKING = 1, CLIMBING = 2, HOUSE = 3, BESIDE_YOURSELF = 4, WALL = 5, LIFTING = 6, RUNNING = 7, NOW = 8, TOWER = 9, EYES = 10, FIGHTING = 11, STEPPING = 12, ALONE = 13;
+    public static final int POINTING = 0, LOOKING = 1, CLIMBING = 2, HOUSE = 3, BESIDE_YOURSELF = 4, WALL = 5, LIFTING = 6, RUNNING = 7, NOW = 8, TOWER = 9, EYES = 10, FIGHTING = 11, STEPPING = 12, ALONE = 13, SHIELDED = 14;
 
     public enum Move {
         STEP("step_out"), ALL("all_together"), CHANGE("change_places"), FOLD("fold_in"), SCATTER("scatter");

@@ -85,7 +85,8 @@ final class StepOut {
             }
             Look at = look(p);
             One one = s.nearest(at.spot, true);
-            if (one == null) one = s.stepOut(p.position().add(StyleHits.level(p).scale(1.1)), Job.FOLLOW, s.ones().isEmpty());
+            // (At their side, as ever: out in front it would be all they could see.)
+            if (one == null) one = s.stepOut(p.position().add(StyleHits.right(StyleHits.level(p)).scale(LINK * (s.ones().size() % 2 == 0 ? 1 : -1))), Job.FOLLOW, s.ones().isEmpty());
             if (one == null) one = s.nearest(at.spot, false);
             if (one == null) return;
             Feet.letGo(one);

@@ -151,6 +151,8 @@ final class Scatter {
     /** Opened flat underneath them: a net of joined hands that catches them and any friend. */
     static final class Net extends Casts.Cast {
         private final Vec3 at;
+        /** How often each has come down on it: thrown up once, let down gently, then stood on their feet. */
+        private final java.util.Map<UUID, Integer> caught = new java.util.HashMap<>();
         Net(ServerPlayer p) {
             super(p, NewPowers.DUPLICATION);
             Vec3 down = StepOut.ground(p, p.position());
@@ -167,9 +169,11 @@ final class Scatter {
                 if (f.position().subtract(at).horizontalDistance() > NET + .4 || f.getDeltaMovement().y > -.08) continue;
                 double over = f.getY() - at.y, next = over + f.getDeltaMovement().y * 1.6;
                 if (over < -1 || next > .5) continue;
+                int times = caught.merge(f.getUUID(), 1, Integer::sum);
                 double fell = Math.min(1, f.fallDistance / 14);
                 f.resetFallDistance();
-                StyleMotion.push(f, new Vec3(f.getDeltaMovement().x * .6, .32 + .45 * fell, f.getDeltaMovement().z * .6));
+                if (times > 2) continue;
+                StyleMotion.push(f, new Vec3(f.getDeltaMovement().x * .6, times == 1 ? .32 + .45 * fell : .24, f.getDeltaMovement().z * .6));
                 if (f instanceof ServerPlayer friend) StyleMotion.cushion(friend, 60);
                 show(p, Piece.DUP_FAN, at.add(0, .1, 0), at.add(0, 1.1, 0), 1.2, null, fan(1, 1, 3));
                 sound(p, at, SoundEvents.WOOL_FALL, 1.4F, 1.2F);

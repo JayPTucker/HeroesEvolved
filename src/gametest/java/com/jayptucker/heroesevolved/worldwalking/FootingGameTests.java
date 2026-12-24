@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.worldwalking;
 
+import com.jayptucker.heroesevolved.duplication.DupFixtures;
 import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import net.minecraft.core.BlockPos;
@@ -9,6 +10,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.level.ChunkPos;
@@ -115,6 +117,28 @@ public final class FootingGameTests {
             hero.ok(hero.p.getX() > from.x + 15, "They came out where they had walked to: " + hero.p.position().subtract(from));
             friend.clean();
         });
+    }
+
+    /** A Duplicator beside them is taken along unasked, and while another of them stands out here the walk doesn't end; folded in, it does. */
+    @GameTest(template = "rewind_empty", batch = "worldwalking.footing.held", timeoutTicks = 420)
+    public static void aDuplicatorsOtherSelfHoldsTheirPlace(GameTestHelper h) {
+        NewHero hero = hero(h), dup = new NewHero(h, NewPowers.DUPLICATION, 10);
+        BlockPos here = plain(h, 3), old = plain(h, 4);
+        stand(hero, here); stand(dup, here.north());
+        LivingEntity[] out = {null};
+        hero.check(() -> {
+            hero.ally(dup);
+            out[0] = DupFixtures.posted(dup, Vec3.atBottomCenterOf(here.north(3)));
+            OldLand.lay(hero.p, h.getLevel(), old.subtract(here));
+            hero.ok(OldLand.snapshot(hero.p, here) != null, "The old land is known");
+            hero.ok(Walk.start(hero.p, List.of()) && Walk.walking(dup.p), "They go in, and the friend with them: " + hero.told);
+        });
+        hero.after(WALK_TICKS + 60, () -> {
+            hero.ok(Walk.walking(hero.p) && Walk.walking(dup.p), "Long over, if nobody were holding on");
+            hero.ok(DupFixtures.knows(hero, NewPowers.WORLDWALKING, "hold_my_place") && DupFixtures.knows(dup, NewPowers.DUPLICATION, "hold_my_place"), "Both are told");
+            out[0].discard();
+        });
+        hero.finish(WALK_TICKS + 60 + 140, () -> { hero.ok(!Walk.walking(hero.p) && !Walk.walking(dup.p), "Nobody out here, and it ends"); dup.clean(); });
     }
 
     /** With none of it to stand on anywhere near, they don't go in: the two grounds are lined up again. With a seam open on it they can't be. */

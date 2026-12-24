@@ -139,11 +139,11 @@ public final class PlayerGuidance {
         if (ClientReserves.get(me, "entropy") != null && ClientAged.all().stream().anyMatch(b -> !b.worn && b.coming()
                 && java.util.Arrays.stream(b.state).anyMatch(s -> s == com.jayptucker.heroesevolved.entropy.Places.OLD))) due.add(Hint.OLD_THINGS);
         if (DuplicationClient.count() > 1) due.add(Hint.SELVES);
-        // Two of the five that do something together, on one side and near each other.
-        for (String mine : com.jayptucker.heroesevolved.newpower.Together.POWERS) if (ClientReserves.get(me, mine) != null)
+        // Two that do something together, on one side and near each other.
+        for (var power : com.jayptucker.heroesevolved.newpower.NewPowers.all()) if (ClientReserves.get(me, power.getPath()) != null)
             for (var other : mc.level.players()) if (other != mc.player && !other.isSpectator() && other.distanceToSqr(mc.player) < 24 * 24
                     && (ClientTeam.ally(other.getUUID()) || other.isAlliedTo(mc.player))
-                    && com.jayptucker.heroesevolved.newpower.Together.POWERS.stream().anyMatch(t -> !t.equals(mine) && ClientReserves.get(other.getId(), t) != null)) due.add(Hint.TOGETHER);
+                    && com.jayptucker.heroesevolved.newpower.NewPowers.all().stream().anyMatch(t -> com.jayptucker.heroesevolved.newpower.Together.meet(power.getPath(), t.getPath()) && ClientReserves.get(other.getId(), t.getPath()) != null)) due.add(Hint.TOGETHER);
         return due;
     }
 

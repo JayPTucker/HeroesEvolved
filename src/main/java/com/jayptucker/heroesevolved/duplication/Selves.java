@@ -382,8 +382,8 @@ public final class Selves {
         o.put(mine);
         o.body.face(myYaw);
         move(p, theirs, theirYaw);
-        // Whoever they leave takes over nothing but the place.
-        o.told(Job.FOLLOW, null, mine);
+        // Nothing moves: whoever they leave stands where they stood, if the one they are now had been standing somewhere.
+        o.told(o.job.stays() && o.job != Job.FOLDED ? Job.SPOT : Job.FOLLOW, null, mine);
         crossed = now();
         if (has(p, "fresh_legs")) freshUntil = now() + 100;
         if (has(p, "mind_elsewhere")) MindElsewhere.leave(p, this, o, motion);
@@ -430,6 +430,7 @@ public final class Selves {
             if (food <= 6) p.causeFoodExhaustion(1.2F * ones.size());
         }
         if (now % 10 == 0 && !ones.isEmpty()) tell();
+        Reactions.tick(this, now);
         flag(p, DuplicationService.EYES, !ones.isEmpty() && has(p, "eyes_in_the_back"));
     }
 
