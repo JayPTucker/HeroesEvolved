@@ -25,6 +25,8 @@ public final class EndBolt extends LargeFireball implements net.minecraft.world.
     private float damage = 9;
     public EndBolt(EntityType<? extends EndBolt> type, Level level) { super(type, level); }
     public void shard(float value) { damage = value; }
+    /** One of those thrown at whoever a move isn't for (SealGeometry.LOOSE_FLIGHT): worth less sent back. */
+    boolean loose;
     /** Turned by a player: it is theirs now, and flies at the Dragon. */
     public boolean returned() { return getOwner() instanceof ServerPlayer; }
     /** A Riftwing's glob of breath rather than a shard. */

@@ -77,11 +77,16 @@ final class InheritanceMoves {
                     f.holdSwing = f.ticks + 5;
                     // The Dragon behind him does it too.
                     ServerPlayer t = f.focus != null && f.fighters().contains(f.focus) ? f.focus : f.nearest();
-                    if (f.e.phase == 3 && t != null && f.ghost == null) again(f, id, t);
+                    if (f.e.phase == 3 && t != null && f.ghost == null) {
+                        // At somebody else, if there is anybody: it and he are two to be watched.
+                        ServerPlayer other = f.another(t, GHOST_REACH);
+                        f.went(other);
+                        again(f, id, other == null ? t : other);
+                    }
                 });
     }
 
-    /** What the Dragon makes of the string he just finished, at whoever it was for. */
+    /** What the Dragon makes of the string he just finished, at {@code t}. */
     private static void again(Inheritance f, String id, ServerPlayer t) {
         Vec3 me = f.body.position(), way = flat(t.position().subtract(me));
         switch (id) {
@@ -323,7 +328,7 @@ final class InheritanceMoves {
     // The wings: the Stoop
     // ------------------------------------------------------------------
 
-    /** The Stoop: up out of reach, and down in long lanes. Pull him out of the air, or cut him as he goes by; after the third he lands. */
+    /** The Stoop: up out of reach, and down in long lanes. Pull him out of the air, or cut him as he goes by; after the last he lands. */
     static final Move STOOP = new Move("stoop", 2, 12, 560, false, false, false, (f, t, d) -> f.ticks < f.tornUntil ? 0 : 6,
             (f, t) -> {
                 f.swing(Swing.RISE, 12);
@@ -358,11 +363,12 @@ final class InheritanceMoves {
         if (fighters.isEmpty()) { f.drop(0); return; }
         // Between dives he hangs where he came up, a little restless.
         f.place(new Vec3(now.x, f.anchor().y + ALOFT + Math.sin(f.aloft * 0.12) * 0.5, now.z));
+        // Each of them in turn: a dive for everyone.
         ServerPlayer t = fighters.get(f.dives % fighters.size());
         f.turn(t, 14);
         if (f.aloft % 14 == 0) f.sound(now, SoundEvents.ENDER_DRAGON_FLAP, 1.4F, 1.1F);
         if ((f.aloft - RISES) % 10 != 0) return;
-        if (f.dives >= DIVES) {
+        if (f.dives >= dives(fighters.size())) {
             // He comes down on somebody, and has to get his breath back.
             f.aloft = -1;
             f.body.setNoGravity(false);
@@ -374,6 +380,7 @@ final class InheritanceMoves {
         }
         // The lane: through where they stand, from this side to the far one.
         f.dives++;
+        f.went(t);
         f.diveAge = 0;
         f.diveHit.clear();
         Vec3 way = flat(t.position().subtract(now)), mid = f.floor(t.position());
@@ -554,7 +561,7 @@ final class InheritanceMoves {
             (f, t) -> {
                 f.swing(Swing.TEAR, TEARS);
                 int n = 0;
-                for (ServerPlayer p : f.others(t)) if (n < 4) tear(f, f.floor(p.position()), TEARS + STONES_APART * n++);
+                for (ServerPlayer p : f.others(t)) if (n < STONES_MOST) { tear(f, f.floor(p.position()), TEARS + STONES_APART * n++); f.went(p); }
                 // And one or two for the ground between them.
                 while (n < Math.min(5, f.fighters().size() + 1)) {
                     double a = f.level.random.nextDouble() * Math.PI * 2, r = 6 + f.level.random.nextDouble() * 5;
@@ -694,14 +701,20 @@ final class InheritanceMoves {
     // ------------------------------------------------------------------
 
     static final List<Move> ALL = List.of(TALONS, FLAY, POUNCE, TAIL, SCISSORS, REND_MOVE, THROAT, SECOND_MOVE, HAUL_MOVE, STOOP, BREATH_MOVE, COCOON_MOVE, TOWERFALL, ENDINGS_MOVE,
-            InheritanceGifts.CATCH, InheritanceGifts.HURL_MOVE, InheritanceGifts.SIPHON_MOVE);
+            InheritanceGifts.CATCH, InheritanceGifts.HURL_MOVE, InheritanceGifts.SIPHON_MOVE, InheritanceCopies.SPLIT_MOVE);
 
     static @Nullable Move byId(String id) { for (Move m : ALL) if (m.id().equals(id)) return m; return null; }
 
     /** What is next: never what he just did, never three tricks without his claws between them, and after a breath cut short never a string. */
     static void choose(Inheritance f, List<ServerPlayer> fighters) {
-        ServerPlayer target = target(f, fighters);
-        if (target == null) return;
+        // Whoever he would rather have, or the next of them if he has nothing now that reaches that one.
+        for (ServerPlayer target : targets(f, fighters)) if (choose(f, target)) return;
+        f.chained = false;
+        f.rest = 6;
+    }
+
+    /** What is next for {@code target}: false if nothing he has now would reach them. */
+    private static boolean choose(Inheritance f, ServerPlayer target) {
         double d = target.distanceTo(f.body);
         boolean dampened = f.dampened();
         int sum = 0;
@@ -715,27 +728,28 @@ final class InheritanceMoves {
             weights[i] = w;
             sum += w;
         }
+        if (sum <= 0) return false;
         f.chained = false;
-        if (sum <= 0) { f.rest = 6; return; }
         int roll = f.level.random.nextInt(sum);
         for (int i = 0; i < weights.length; i++) {
             roll -= weights[i];
             if (roll >= 0) continue;
             if (!begin(f, target, ALL.get(i))) { f.ready.put(ALL.get(i).id(), f.ticks + 40); f.rest = 5; }
-            return;
+            return true;
         }
+        return false;
     }
 
-    /** Whoever eats in front of him; then whoever is nearest and weakest, and not always the same one. */
-    private static @Nullable ServerPlayer target(Inheritance f, List<ServerPlayer> fighters) {
-        if (f.greedy != null && fighters.contains(f.greedy)) return f.greedy;
-        ServerPlayer best = null;
-        double score = Double.MAX_VALUE;
-        for (ServerPlayer p : fighters) {
-            double s = p.getHealth() / Math.max(1, p.getMaxHealth()) * 10 + Math.min(30, p.distanceTo(f.body)) + (p == f.focus ? 7 : 0) + f.level.random.nextDouble() * 6;
-            if (s < score) { score = s; best = p; }
-        }
-        return best;
+    /**
+     * Whoever eats in front of him; then whoever is nearest and weakest, and not always the same one. Anyone he has left alone
+     * draws him more the longer it lasts, so nobody stands off at a bow's length and is forgotten.
+     */
+    private static List<ServerPlayer> targets(Inheritance f, List<ServerPlayer> fighters) {
+        var scores = new java.util.HashMap<ServerPlayer, Double>();
+        for (ServerPlayer p : fighters)
+            scores.put(p, p == f.greedy ? -1000 : p.getHealth() / Math.max(1, p.getMaxHealth()) * 10 + Math.min(30, p.distanceTo(f.body)) + (p == f.focus ? 7 : 0)
+                    - Math.min(NEGLECTED_MOST, f.neglected(p) / 20.0 * NEGLECTED) + f.level.random.nextDouble() * 6);
+        return fighters.stream().sorted(java.util.Comparator.comparingDouble(scores::get)).toList();
     }
 
     /** Starts {@code move} at {@code target}: its mark goes down now. False if it couldn't. */
@@ -748,6 +762,7 @@ final class InheritanceMoves {
         f.body.getNavigation().stop();
         if (!move.start().run(f, target)) { f.casting = null; return false; }
         if (!move.string()) f.spells++;
+        f.went(target);
         f.last = move.id();
         f.ready.put(move.id(), f.ticks + move.cooldown());
         return true;

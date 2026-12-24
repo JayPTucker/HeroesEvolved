@@ -77,7 +77,116 @@ final class InheritanceArt {
             case INHERIT_ROCK_THROWN -> thrown(c, a, t);
             case INHERIT_SIPHON -> siphon(c, a, t);
             case INHERIT_CHARGED -> charged(c, a, t);
+            case INHERIT_COPY -> copy(c, a, t);
             default -> { }
+        }
+    }
+
+    // =====================================================================================================
+    // More of him (endgame/InheritanceCopies)
+    // =====================================================================================================
+
+    /** A person cut out of paper, from the left foot round to the right: across (blocks) and up. */
+    private static final float[][] FIGURE = {{-.04F, 0}, {-.24F, 0}, {-.24F, .74F}, {-.46F, .74F}, {-.5F, 1.44F}, {-.24F, 1.46F}, {-.24F, 1.94F}, {.24F, 1.94F}, {.24F, 1.46F}, {.5F, 1.44F}, {.46F, .74F}, {.24F, .74F},
+            {.24F, 0}, {.04F, 0}, {.04F, .7F}, {-.04F, .7F}, {-.04F, 0}};
+
+    /** That outline standing at {@code feet} across {@code side}, drawn as far round as {@code drawn} (0 to 1) and folded to {@code wide} of its width. */
+    private static void figure(Canvas c, Vec3 feet, Vec3 side, float drawn, float wide, float alpha, float[] tint) {
+        if (!c.glow() || alpha <= .01F || drawn <= 0) return;
+        float all = (FIGURE.length - 1) * Math.min(1, drawn);
+        for (int i = 0; i < all; i++) {
+            float k = Math.min(1, all - i);
+            Vec3 p = feet.add(side.scale(FIGURE[i][0] * wide)).add(0, FIGURE[i][1], 0), q = feet.add(side.scale(FIGURE[i + 1][0] * wide)).add(0, FIGURE[i + 1][1], 0);
+            q = p.lerp(q, k);
+            c.line(p, q, .085F, tint, alpha * .35F, alpha * .35F);
+            c.line(p, q, .028F, HOT, alpha, alpha);
+        }
+    }
+
+    /**
+     * 0: where one is about to step out to, its outline drawing itself on the air over a ring. 1: it comes out of him like a
+     * chain of cut paper opening, each of the chain folding shut behind it. 2: it breaks into the paper it was, and what that
+     * costs runs to him. 3: it folds back along the way to him.
+     */
+    private static void copy(Canvas c, Active a, float t) {
+        Vec3 from = a.origin(), to = a.target(), way = flatWay(to.subtract(from)), side = new Vec3(-way.z, 0, way.x);
+        // Cut paper seen edge on is nothing at all: it turns enough to the eye to be read.
+        Vec3 eye = flatWay(c.camera().subtract(from)), across = new Vec3(-eye.z, 0, eye.x);
+        side = norm(side.add(across.scale(side.dot(across) >= 0 ? 1.2 : -1.2)));
+        switch (a.seed()) {
+            case 0 -> {
+                float whole = a.scale() * 20, on = smooth(0, 4, t) * (1 - smooth(whole, whole + 4, t)), k = clamp(t / whole, 0, 1);
+                if (on <= .01F) return;
+                figure(c, from, side, k * 1.05F, 1, .85F * on, VIOLET);
+                if (c.glow()) {
+                    c.ring(from.add(0, .06, 0), .95F, .05F, VIOLET, .55F * on);
+                    c.ring(from.add(0, .07, 0), .95F * k, .09F, HOT, .8F * on * k);
+                    // Which of them it comes out of.
+                    c.line(from.add(0, .07, 0), from.lerp(to, k).add(0, .07, 0), .05F, VIOLET, .7F * on, .1F * on);
+                }
+            }
+            case 1 -> {
+                float out = InheritanceGeometry.STEPS_OUT, k = easeOut(Math.min(1, t / out));
+                int n = minimal() ? 3 : 6;
+                for (int i = 0; i < n; i++) {
+                    float u = (i + .5F) / n, born = u * out * .6F, folds = smooth(born + 7, born + 15, t);
+                    if (t < born || folds >= 1) continue;
+                    figure(c, from.lerp(to, u), side, 1, 1 - folds, (1 - folds) * .8F, VIOLET);
+                }
+                if (c.glow() && t < 10) {
+                    // The seam down him that it came out of.
+                    float open = smooth(0, 2, t) * (1 - smooth(4, 10, t));
+                    c.line(from.add(0, .05, 0), from.add(0, 2.1, 0), .3F * open, VIOLET, .5F * open, .5F * open);
+                    c.line(from.add(0, .05, 0), from.add(0, 2.1, 0), .07F * open, HOT, open, open);
+                }
+                if (t > out - 2) {
+                    float lands = t - out + 2;
+                    if (c.glow() && lands < 10) c.ring(to.add(0, .07, 0), .5F + 1.3F * easeOut(lands / 10), .1F * (1 - lands / 10), HOT, .8F * (1 - lands / 10));
+                    dust(c, to, .3F, 1.5F, lands, 16, 6, .4F, .3F, DUST, (int) (seedOf(to) * 99));
+                }
+                if (c.glow() && k < 1) c.line(from.add(0, .07, 0), from.lerp(to, k).add(0, .07, 0), .06F, VIOLET, 0, .7F);
+            }
+            case 2 -> {
+                int seed = (int) (seedOf(from) * 997);
+                Vec3 feet = from.subtract(0, 1.2, 0);
+                float life = 22, shut = 1 - smooth(0, 5, t);
+                figure(c, feet, side, 1, 1 + .5F * easeOut(t / 5), shut, HOT);
+                sparks(c, from, UP, t, 14, 18, .16F, VIOLET, seed);
+                // Its paper: flat pieces, turning as they fall.
+                if (c.soft() && t < life) for (int i = 0; i < (minimal() ? 10 : 22); i++) {
+                    float g = TWO_PI * hash(seed, i * 6), up = hash(seed, i * 6 + 1), fast = .05F + .13F * hash(seed, i * 6 + 2), size = .1F + .13F * hash(seed, i * 6 + 3), fade = 1 - smooth(life * .5F, life, t);
+                    Vec3 v = new Vec3(cos(g) * fast, .05 + .1 * hash(seed, i * 6 + 4), sin(g) * fast), p = feet.add(cos(g) * .25, .2 + up * 1.7, sin(g) * .25).add(v.scale(t * (1 - t * .016))).add(0, -.006 * t * t, 0);
+                    float turn = g + t * (.25F + .3F * hash(seed, i * 6 + 5));
+                    Vec3 u = new Vec3(cos(turn), sin(turn * .8F), sin(turn)).scale(size), w = new Vec3(-sin(turn), cos(turn * 1.3F), cos(turn)).scale(size * .7);
+                    float[] tint = mix(HIDE, BONE, hash(seed, i + 300));
+                    c.tri(p.subtract(u).subtract(w), p.add(u).subtract(w), p.add(u).add(w), tint, fade, fade, fade);
+                    c.tri(p.subtract(u).subtract(w), p.add(u).add(w), p.subtract(u).add(w), tint, fade, fade, fade);
+                }
+                // What it costs him, running home.
+                double far = from.distanceTo(to);
+                if (far > 1.6 && t > 2 && t < 20 && c.glow()) {
+                    float head = smooth(2, 13, t), tail = smooth(7, 18, t);
+                    int n = 10;
+                    Vec3[] line = new Vec3[n + 1];
+                    float[] w = new float[n + 1], al = new float[n + 1];
+                    for (int i = 0; i <= n; i++) {
+                        float u = lerp(i / (float) n, tail, head);
+                        line[i] = from.lerp(to, u).add(0, sin(u * PI) * Math.min(1.6, far * .14), 0);
+                        w[i] = .03F + .09F * i / n; al[i] = .9F * i / n;
+                    }
+                    c.ribbon(line, w, FLAME, al);
+                    if (t > 12) { float hit = (t - 12) / 8; c.ring(to, flatWay(from.subtract(to)), .2F + .7F * easeOut(hit), .08F * (1 - hit), 0, TWO_PI, HOT, 1 - hit); }
+                }
+            }
+            default -> {
+                float folds = InheritanceGeometry.FOLDS;
+                int n = minimal() ? 3 : 6;
+                for (int i = 0; i < n; i++) {
+                    float u = i / (float) n, shut = smooth(u * folds, u * folds + 6, t);
+                    figure(c, from.lerp(to, u), side, 1, 1 - shut, (1 - shut) * smooth(0, 2, t) * .7F, VIOLET);
+                }
+                if (c.glow() && t > folds - 2 && t < folds + 8) { float k = (t - folds + 2) / 10; c.ring(to.add(0, 1.2, 0), way, .9F * (1 - k) + .1F, .08F, 0, TWO_PI, VIOLET, 1 - k); }
+            }
         }
     }
 
@@ -1303,7 +1412,7 @@ final class InheritanceArt {
     }
 
     /** Short arcs skinning a body: each from one spot on it to another near by, struck again every tick or two. */
-    private static void crawl(Canvas c, Vec3 at, float wide, float half, int n, float alpha, int seed) {
+    static void crawl(Canvas c, Vec3 at, float wide, float half, int n, float alpha, int seed) {
         for (int i = 0; i < n; i++) {
             int s = seed * 7 + i * 13;
             float a0 = hash(s, 1) * TWO_PI, a1 = a0 + .7F + hash(s, 2), y0 = (hash(s, 3) * 2 - 1) * half, y1 = clamp(y0 + (hash(s, 4) - .5F) * .7F, -half, half);
@@ -1315,7 +1424,13 @@ final class InheritanceArt {
     private static void charged(Canvas c, Active a, float t) {
         Entity body = a.bound(c);
         if (body == null) return;
-        float left = InheritanceGeometry.SIPHON_KEEPS - t, on = smooth(0, 5, t) * smooth(0, 24, left);
+        // (With what he took from them before the fight still in him, this is lost in that: FreeEnergyArt.)
+        if (body instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity him && him.supercharged()) return;
+        spitting(c, body, smooth(0, 5, t) * smooth(0, 24, InheritanceGeometry.SIPHON_KEEPS - t), t);
+    }
+
+    /** The current on him, {@code on} of it: from his hands to his arms, his chest and the ground. */
+    static void spitting(Canvas c, Entity body, float on, float t) {
         int tick = (int) c.tick();
         Vec3 chest = Dragonskin.drawn(body.getId(), Point.CHEST);
         for (int s = 0; s < 2; s++) {

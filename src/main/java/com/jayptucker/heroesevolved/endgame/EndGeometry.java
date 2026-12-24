@@ -53,6 +53,17 @@ public final class EndGeometry {
     }
     /** How far the Seal's rings have closed on him, 0 round the Dragon's chest to 1 round his. */
     public static float ringsClosed(float age){float k=Math.clamp((age-RINGS_FROM)/(float)(RINGS_TO-RINGS_FROM),0,1);return k*k*(3-2*k);}
+    /**
+     * The end of the reveal when anyone wears a charge (endgame/FreeEnergy), in ticks from where the fight would have
+     * begun: he hears it and says so, a ring going out from him at {@link #FREE_SWEEP} blocks a tick; his hand goes out at
+     * {@link #FREE_REACH}; the bolts stand from {@link #FREE_BOLT} until every suit is empty at {@link #FREE_DRY}; it bursts
+     * out of him at {@link #FREE_BURST}; he tells them what they are at {@link #FREE_LINE}; and the fight begins at
+     * {@link #FREE_TICKS}. His lines have their time in the box as the reveal's do (the same test).
+     */
+    public static final int FREE_REACH=36, FREE_BOLT=52, FREE_DRY=102, FREE_BURST=114, FREE_LINE=120, FREE_TICKS=184;
+    public static final float FREE_SWEEP=3.2F;
+    /** How much of what the suits held has gone into him {@code age} ticks into it, 0 to 1. */
+    public static float freeTaken(float age){return Math.clamp((age-FREE_BOLT)/(FREE_DRY-FREE_BOLT),0,1);}
     /** The reveal line said {@code age} ticks into the change, or -1. */
     public static int reveal(int age){for(int i=0;i<REVEAL_AT.length;i++)if(REVEAL_AT[i]==age)return i;return -1;}
     /**

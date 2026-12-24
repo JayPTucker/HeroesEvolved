@@ -91,6 +91,10 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     public static final int BRACED = 32768;
     /** The End: a second of him, made again (endgame/Inheritance's echo): nothing touches it, and it is gone with its string. */
     public static final int AGAIN = 65536;
+    /** The End: one of the copies he splits himself into (endgame/InheritanceCopies): him to the eye, but for the Dragon's light on him. */
+    public static final int COPY = 131072;
+    /** The End: the charge out of their suits is in him (endgame/FreeEnergy), until his guard is broken. */
+    public static final int SUPERCHARGED = 262144;
 
     /** How he holds himself: drawn by {@code SylarRenderer} (arms) and readable by scenes. */
     public enum Pose {
@@ -259,11 +263,21 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         setInvulnerable(true); setSilent(true); setCustomNameVisible(false); noPhysics = true; setNoAi(true);
     }
     public boolean again() { return is(AGAIN); }
+    /** One of the copies he splits himself into, in the End: fought, and driven from outside ({@link #COPY}). */
+    public void beginCopy(int phase) {
+        beginInheritance();
+        entityData.set(PHASE, phase); entityData.set(FLAGS, 512 | COPY);
+        setNoGravity(false); setCustomNameVisible(false);
+        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.4);
+    }
+    public boolean copy() { return is(COPY); }
+    public boolean supercharged() { return is(SUPERCHARGED); }
+    public void supercharged(boolean on) { entityData.set(FLAGS, on ? entityData.get(FLAGS) | SUPERCHARGED : entityData.get(FLAGS) & ~SUPERCHARGED); }
     /** The End's phase, for his body and what of the Dragon shows on it. */
     public void inheritancePhase(int phase) { entityData.set(PHASE, phase); }
     public void inheritancePose(int phase,Pose pose,boolean casting,boolean dying) {
         entityData.set(PHASE,phase);scenePose(pose);
-        entityData.set(FLAGS,512|FIGHTING|(casting?CASTING:0)|(dying?DYING:0)|HOVERING);
+        entityData.set(FLAGS,512|FIGHTING|(casting?CASTING:0)|(dying?DYING:0)|HOVERING|(dying?0:entityData.get(FLAGS)&SUPERCHARGED));
     }
     public boolean inheritanceDamage(DamageSource source,float amount) { return super.hurt(source,amount); }
     /** In the frozen city of the way back ({@link FrozenCityFight}). */
@@ -1241,7 +1255,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     /** The hand-to-hand fight he is in now (combat/duel/Duel), or null. */
     @Override public com.jayptucker.heroesevolved.combat.duel.Duel duel() {
         if (level().isClientSide) return null;
-        if (inheritance()) return com.jayptucker.heroesevolved.endgame.EndBattle.sylarDuel(this);
+        if (inheritance()) return com.jayptucker.heroesevolved.endgame.EndBattle.duelOf(this);
         return frozenCity() && FrozenCityFight.sylar() == this ? FrozenCityFight.state() : null;
     }
     @Override public Vec3 aimPoint() { return getBoundingBox().getCenter(); }

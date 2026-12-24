@@ -196,6 +196,23 @@ final class DragonskinMotion {
                 .to(.8F, shape().arms(-.5F, .15F, .95F, -.5F, -.15F, -.95F).body(BodyPose.torso(-22, 0, 0).hips(0, -2).stand(3, 4, 3, -5).head(-22, 0)), Ease.SMOOTH)
                 .to(1, prowl, Ease.SMOOTH));
 
+        // The charge in their suits, before the fight, while he is still only a man in a coat: the hand drawn back past his hip and
+        // put out at them; the current hits it and shoves him off his front foot; he leans away and hauls on it.
+        Shape hauling = shape().arms(-1.5F, .18F, .1F, .75F, 0, -.95F).body(BodyPose.torso(-24, -30, -6).hips(-1, -3).stand(4, 6, 4, -6).head(10, .1));
+        tracks.put(Swing.DRINK, new Track(shape().arms(-.05F, 0, .08F, -.05F, 0, -.08F))
+                .to(.45F, shape().arms(.55F, .2F, .55F, -.25F, .1F, -.2F).body(BodyPose.torso(4, 34, 2).hips(.5, -1).stand(2.5, 4, 2.5, -4).head(-2, 0)), Ease.SMOOTH)
+                .to(1, shape().arms(-1.62F, .08F, .08F, .3F, 0, -.45F).body(BodyPose.torso(12, -24, -3).hips(-.5, 2).stand(3, 5.5, 3, -5).head(-8, 0)), Ease.DRIVE)
+                .to(after(3), shape().arms(-1.95F, .05F, .16F, .65F, 0, -.85F).body(BodyPose.torso(-20, -20, -4).hips(-.5, -2.5).stand(3.5, 5.5, 4, -6).head(8, 0)), Ease.SNAP)
+                .to(after(16), shape().arms(-1.62F, .12F, .1F, .6F, 0, -.8F).body(BodyPose.torso(-14, -26, -5).hips(-.8, -2).stand(4, 6, 4, -6).head(4, .1)), Ease.SMOOTH)
+                .to(after(50), hauling, Ease.SMOOTH));
+        // Then folded over it, both fists at his chest; and it throws him open, chin up. He stands there and lets them look.
+        tracks.put(Swing.SURGE, new Track(hauling)
+                .to(.55F, shape().arms(-1.2F, -.95F, 0, -1.2F, .95F, 0).body(BodyPose.torso(40, 0, 0).hips(0, 1.5).stand(5.5, 4.5, 5.5, -4.5).head(14, 0)), Ease.SNAP)
+                .to(.92F, shape().arms(-1.3F, -1.05F, 0, -1.3F, 1.05F, 0).body(BodyPose.torso(47, 0, 0).hips(0, 2).stand(6, 4.5, 6, -4.5).head(18, 0)), Ease.SMOOTH)
+                .to(1, shape().arms(-.55F, .1F, 1.4F, -.55F, -.1F, -1.4F).body(BodyPose.torso(-28, 0, 0).hips(0, -3).stand(3, 5, 3, -5).head(-30, 0)), Ease.DRIVE)
+                .to(after(8), shape().arms(-.5F, .1F, 1.2F, -.5F, -.1F, -1.2F).body(BodyPose.torso(-22, 0, 0).hips(0, -2.5).stand(3, 5, 3, -5).head(-20, 0)), Ease.SMOOTH)
+                .to(after(34), shape().arms(-.3F, .1F, .62F, -.3F, -.1F, -.62F).body(BodyPose.torso(-8, 0, 0).hips(0, -1).stand(2.5, 4, 2.5, -4).head(-4, 0)), Ease.SMOOTH));
+
         // Gone: an arm across his eyes, and he folds up into it.
         tracks.put(Swing.VANISH, new Track(prowl)
                 .to(.5F, shape().arms(-1.9F, -.85F, 0, .3F, 0, -.3F).body(BodyPose.torso(14, 40, 0).stand(2, 3, 2, -4).head(20, .5)), Ease.SNAP)

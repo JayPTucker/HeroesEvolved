@@ -203,6 +203,7 @@ right. Kept: the stages, the knots and locks, the fall, the reveal, and everythi
 | --- | --- |
 | The Dragon's fight and look | `endgame/SealFight`, `SealGeometry`; `entity/client/SealBody` (hide, plates, horns), `setpiece/SealArt` |
 | Sylar's fight | `endgame/Inheritance` on the shared `combat/duel/Duel`; `InheritanceMoves`, `InheritanceGifts`, `InheritanceGeometry`, `InheritanceView` |
+| Draining powered armor, his copies, the charge he takes at the reveal | `endgame/SuitDrain`, `InheritanceCopies`, `FreeEnergy`; `setpiece/FreeEnergyArt` |
 | Sylar's look | `entity/client/Dragonskin` (claws, wings, tail), `GhostDragon`, `setpiece/InheritanceArt`, `DragonWing` |
 | The sky | `client/effects/EndSky` |
 | The Dragon's words before the fight | `EndBattle.GREETING`, `endgame/Greeting` ([power-interactions.md](../../../../docs/agents/power-interactions.md)) |
@@ -225,6 +226,28 @@ right. Kept: the stages, the knots and locks, the fall, the reveal, and everythi
 - **What he took from people is a gift; the Dragon is not.** A move's `gift` flag is what an Ability Dampener switches off.
 - **Dying in the End costs a life and no belongings.** They wake at the refuge with everything; falling off the island is
   not a death (`EndBattle.rescue`).
+- **A boss for four has to touch four.** Standing still, one of four players used to go three minutes without a scratch: the
+  duel picks one opponent and everything follows from that. Measure it (hits per player per five seconds, everyone standing
+  still) before and after. What fixed it: a string swings round part way to whoever has been left alone longest
+  (`Inheritance.aim`), the hand that isn't fighting throws at the rest (`tickOtherHand`), the Dragon drops a loose shard on
+  everyone it isn't biting (`SealFight.scatter`), and one-target gifts take everyone who fits (the Siphon).
+- **Copies of a boss are small `Duel`s on his own figure** (`InheritanceCopies`): they borrow his strings and art at half
+  damage, take one opponent each, and are entities with a flag (`SylarEntity.COPY`), so every "is this Sylar" question
+  (bullets, tooltips, music, credit) must be asked of a copy too. Each outlives nothing: his guard breaking, a phase, a
+  dampener and the end of the fight all take them (`hisCopiesNeverOutliveWhatHoldsThem`). The real one must be told apart
+  at a glance: only he carries light.
+- **Draining armor from any mod is one question:** `Burning.discharge` through Forge Energy, a share of what the piece can
+  hold for each point of damage, then keep it empty for a while (`SuitDrain`). Without that hold, a MekaSuit or an energy
+  cube in the bag fills it again before the next blow. Test with the real mods in the run (`-PpackMods`): they differ in
+  how much they let out at once. Whoever he takes out of the air has their fall forgotten until they land.
+- **A scene beat that applies only sometimes goes at the end, as its own small class** (`FreeEnergy`): it returns null when
+  there's nothing to show, the last ordinary beat asks once, and the fight gets a number back (`worth`). The film before
+  it keeps its times, and a wearer who logs out part way can't hold it up. Skipping it gives him nothing.
+- **A boon the boss gets must have a way to be taken off him, and say so:** supercharged ends when his guard breaks, and
+  that break is worth two seconds more. Hold the warning until the line that caused it has left the dialogue box, which
+  covers the action bar.
+- **Test players a move has to find must be in the level** (`addNewPlayer`): one that is only made is never found by shards,
+  copies or anything that searches a box.
 - **Tests:** he takes his next move by himself, and the island is shared: testing.md, "Clean up, or break every later test".
 
 ### The fall, the change and the black hole (2.0 part one, December 20, 2026)
