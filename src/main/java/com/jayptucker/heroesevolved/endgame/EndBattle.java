@@ -192,8 +192,9 @@ public final class EndBattle {
         if(current==null||crystal.level()!=current.level)return null;
         if(!current.crystals.contains(crystal))return null;
         if(com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source))return null;
-        // A tower crystal feeds its altar's knot; anyone in the fight may break it (no blast).
         if(current.stage!=DRAGON||!(source.getEntity() instanceof ServerPlayer p)||!eligible(p)||sheltered(p))return false;
+        // Every tower crystal mends the Dragon; anyone in the fight may break one (no blast), the two linked ones only by hand and together.
+        Boolean linked=current.seal.spires.struck(crystal,p,source);if(linked!=null)return linked;
         current.seal.crystalBroken(crystal,p);return true;
     }
     public static void tick(MinecraftServer server){
@@ -277,6 +278,9 @@ public final class EndBattle {
             case 10->{if(e.stage!=VICTORY||e.stageAge>=EndGeometry.HOLE_OPEN)return "Only after he is beaten, before the hole opens.";e.hush();
                 if(e.cut!=null)e.cut.finish();else if(e.stageAge<0)e.crack();e.stageAge=EndGeometry.HOLE_OPEN-1;
                 if(e.cut!=null)e.cut.moveTo(e.before()+EndGeometry.HOLE_OPEN-1);return "The black hole opens.";}
+            // The two linked pillars and the tower crystals (SealSpires).
+            case 14,15,16->{if(e.stage!=DRAGON||e.seal==null)return "Only while the Dragon fights.";
+                return variant==14?e.seal.spires.operatorOpen():variant==15?e.seal.spires.operatorBreak():e.seal.spires.operatorUp(target);}
             default->{}
         }
         if(variant>=6)return "No End fight is running.";
@@ -388,6 +392,7 @@ public final class EndBattle {
         Encounter(ServerLevel level,EndData data,EnderDragon dragon){
             this.level=level;this.data=data;this.dragon=dragon;seal=dragon==null?null:new SealFight(this);EndScenery.hold(level);EndScenery.build(level,data);
             if(dragon!=null){
+                EndScenery.crowns(level,data);seal.spires.raise();
                 stage=DRAGON;data.stage=DRAGON;dragon.setNoAi(false);dragon.setSilent(false);dragon.getPhaseManager().setPhase(EnderDragonPhase.HOVERING);
                 damage.scaleTo(dragon,SealGeometry.BASE_HEALTH*Crowd.health(1));dragon.setHealth(dragon.getMaxHealth());dragon.setCustomName(Component.translatable("endgame.heroesevolved.dragon.1"));
                 discoverCrystals();seal.formKnots();
@@ -415,7 +420,7 @@ public final class EndBattle {
         /** It speaks; and once it has, the fight begins as any other does. */
         private void greetTick(){
             if(dragon==null||dragon.isRemoved()&&dragon.getRemovalReason()!=null&&!dragon.getRemovalReason().shouldDestroy()){abandon();return;}
-            if(clock%10==0){discoverCrystals();seal.assignFeeders();SetPiecePayload.send(level,Piece.END_BATTLE_REFUGE,data.refuge.add(0,1.6,-3),data.refuge.add(0,1.6,-2),1,null);}
+            if(clock%10==0){discoverCrystals();SetPiecePayload.send(level,Piece.END_BATTLE_REFUGE,data.refuge.add(0,1.6,-3),data.refuge.add(0,1.6,-2),1,null);}
             boolean over=greeting==null||greeting.tick();
             stageAge=greeting==null?0:greeting.t();grounded=greeting!=null&&greeting.grounded()?1:0;
             if(over){
@@ -429,15 +434,12 @@ public final class EndBattle {
             if(stage==DRAGON&&seal!=null)for(ServerPlayer p:fighters())seal.join(p);
             else if(stage==SYLAR&&boss()!=null){float health=sylarHealth();if(health>damage.effective())damage.scaleTo(boss(),health);}
         }
-        /** The tower crystal feeding the knot nearest the Dragon, for the view's beam (the knots are fed by SealFight). */
-        public EndCrystal feed(){
-            if(seal==null)return null;for(EndCrystal c:seal.feeders)if(c!=null&&!c.isRemoved())return c;return null;
-        }
         void discoverCrystals(){
             // A player can arrive before the pillar chunks become entity-ticking. Discover their crystals as they wake.
             for(var spike:net.minecraft.world.level.levelgen.feature.SpikeFeature.getSpikesForLevel(level))
                 for(EndCrystal crystal:level.getEntitiesOfClass(EndCrystal.class,spike.getTopBoundingBox(),c->true))
                     if(!crystals.contains(crystal)){crystals.add(crystal);if(data.crystals.stream().noneMatch(at->at.distanceToSqr(crystal.position())<1))data.crystals.add(crystal.position());}
+            if(seal!=null)seal.spires.find();
             if(crystalCursor==0)crystals.sort(Comparator.comparingDouble(c->Math.atan2(c.getZ(),c.getX())));data.changed();
         }
         /** The altars are counter-resonators against Sylar; while the Dragon lives they hold its knots instead. */
@@ -810,15 +812,15 @@ public final class EndBattle {
                 if(duel!=null)duel.lost();
                 if(stage==DRAGON){seal.cancelAll();seal.interrupt();grounded=0;}
             }
-            phaseChange();if(stage==DRAGON&&clock<=100&&clock%10==0){discoverCrystals();seal.assignFeeders();}EndMoves.lift(this);
+            phaseChange();if(stage==DRAGON&&clock<=100&&clock%10==0)discoverCrystals();EndMoves.lift(this);
             // Left alone it recovers; the Dragon only while something still feeds it (SealFight.mends).
             if(clock%20==0&&now()-lastHurt>=200&&fighters().isEmpty()&&(stage!=DRAGON||seal.mends())&&!returning())boss.heal(boss.getMaxHealth()*.05F);
             if(stage==DRAGON){seal.tick();return;}
             if(duel!=null)duel.tick();
         }
         public void broadcast(){var packet=new EndBattlePayload(view());for(ServerPlayer p:level.players())if(p.position().lengthSqr()<400*400)PacketDistributor.sendToPlayer(p,packet);for(ServerPlayer p:party.values())if(!level.players().contains(p)&&p.level()==level)PacketDistributor.sendToPlayer(p,packet);}
-        public EndView view(){EndCrystal feed=feed();return new EndView(stage,phase,clock,stageAge,boss()==null?-1:boss().getId(),dragon==null||dragon.isRemoved()?-1:dragon.getId(),active,
-                crystals.size()-(int)crystals.stream().filter(c->!c.isRemoved()).count(),grounded,charge[Math.clamp(active,0,3)],data.floor,data.refuge,feed==null?Vec3.ZERO:feed.position(),
+        public EndView view(){return new EndView(stage,phase,clock,stageAge,boss()==null?-1:boss().getId(),dragon==null||dragon.isRemoved()?-1:dragon.getId(),active,
+                crystals.size()-(int)crystals.stream().filter(c->!c.isRemoved()).count(),grounded,charge[Math.clamp(active,0,3)],data.floor,data.refuge,seal==null||stage!=DRAGON&&stage!=GREETING?SpireView.EMPTY:seal.spires.view(),
                 List.copyOf(data.anchors),seal==null||stage==SYLAR?SealView.EMPTY:greeting!=null?greeting.view(seal.view()):seal.view(),duel==null?InheritanceView.EMPTY:duel.view());}
         void updateBar(){
             // The bar goes as the Dragon falls, as if it were over, and comes back with the Inheritance.

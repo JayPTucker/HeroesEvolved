@@ -102,7 +102,17 @@ public final class EndGeometry {
     public static double waveHeight(net.minecraft.world.level.Level level,double x,double z,double fallback){
         var at=new net.minecraft.core.BlockPos((int)Math.floor(x),64,(int)Math.floor(z));if(!level.hasChunkAt(at))return fallback;
         int height=level.getHeight(level.isClientSide?net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING:net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,at.getX(),at.getZ());
+        // Under a linked pillar's flat top (SpireGeometry) it is the island's own ground, a long way below.
+        if(height>74&&height<=106)height=beneath(level,at.getX(),height,at.getZ());
         return height<40||height>100?fallback:height+.1;
+    }
+    /** The ground under a floor that hangs in the air at {@code top}, or {@code top} itself where it is solid stone all the way (a tower). */
+    private static int beneath(net.minecraft.world.level.Level level,int x,int top,int z){
+        var at=new net.minecraft.core.BlockPos.MutableBlockPos(x,top-1,z);
+        while(at.getY()>top-14&&!level.getBlockState(at).getCollisionShape(level,at).isEmpty())at.move(0,-1,0);
+        if(at.getY()<=top-14)return top;
+        while(at.getY()>40&&level.getBlockState(at).getCollisionShape(level,at).isEmpty())at.move(0,-1,0);
+        return at.getY()+1;
     }
     public static double segmentDistance(Vec3 a,Vec3 b,Vec3 p){
         Vec3 d=b.subtract(a);double t=Math.clamp(p.subtract(a).dot(d)/Math.max(1e-8,d.lengthSqr()),0,1);

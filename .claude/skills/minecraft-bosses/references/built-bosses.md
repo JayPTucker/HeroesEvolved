@@ -38,9 +38,9 @@ numbers a sword could tank.
   table showed which powers only had a strong key to the shield or the room (Mimicry, Vibe, Amplification, Telepathy):
   a phase without one of those needs a lock those powers answer.
 - **Lock targets at the room's features, fed by the vanilla habit.** The knots float at the four grounding altars (low
-  and reachable); the tower crystals beam into them (`EndCrystal.setBeamTarget`), and breaking a crystal stops its
-  knot re-forming. Vanilla players' first instinct (break the crystals) still matters, but no power is locked out by
-  crystals it can't hit: knots are creatures in `c:bosses`. From the second phase the knots sleep (blows ring off) and
+  and reachable), and any standing tower crystal lets a broken one form again. Vanilla players' first instinct (break the
+  crystals) is a job of its own ("The tower crystals", below), and no power is locked out of the knots by
+  crystals it can't hit: they are creatures in `c:bosses`. From the second phase the knots sleep (blows ring off) and
   one feeds the Dragon's big moves; breaking it backfires.
 - **Gate, don't just reduce.** While a knot stands it can't be brought below `SEAL_GATE`; a test that sets health
   below the gate directly sees every blow refused, so tests that need damage set `shattered` first.
@@ -172,7 +172,7 @@ more each phase, feints every other cast in the last phase, and `BossLocks.Lock.
   the boss is flying home, which must beat the Dragon's hunting circle.
 - **Whatever heals a boss must be something you can break, and one question decides it** (the user, same day: "the dragon
   is healing when all the pylons are broken"). A brood wing, Riftbrand and the idle recovery each healed it on their own,
-  crystals or not. All three now ask `SealFight.mends`: a tower crystal and a knot must both stand. New healing asks it too.
+  crystals or not. All of it now asks `SealFight.mends`: a tower crystal must stand (until December 24, 2026 a knot had to as well). New healing asks it too.
 - **A fight driven from the server tick keeps two clocks.** `EndEvents` ticks the encounter outside the Dragon's entity
   tick, so stopped time froze the picture and not the fight: unseen, it went on moving and hitting. `Encounter.clock` is the
   boss's own time (moves, cooldowns, marks), advancing only when `TemporalMobTime.advances(boss)`; `Encounter.now()` is the
@@ -477,6 +477,34 @@ What it taught:
   empty cast too (`-Pcast=none`).
 - **The server turns a player in one tick; the film turns them over ten** (`LastCutFilm.halt`, with the same `turn` as the
   others running in).
+
+### The tower crystals (December 24, 2026)
+
+The user: "only two of the pillars are the harder ones out of the others and everyone has to disable the crystals. They
+should heal the dragon a lot so we're forced to go break them." `SpireGeometry` (every number and shape, read by the art),
+`SealSpires` (the rules), `SealboundEntity` (the guards), `client/effects/setpiece/SpireArt`, `Move.SWOOP` in `SealFight`,
+the flat top's blueprint `end_spire_crown`. Player page: the-living-seal.md, "The crystals".
+
+- **A side job has to cost more to ignore than to do.** Healing is a share of the boss's whole health, so it is worth the
+  same to four players as to six. Measured with simulated players (four, netherite, half of all hits dodged) who deal about
+  0.4% a second: all ten crystals left alone give 1%, and after ten minutes the Dragon had never left 100%; with them
+  broken by the first minute the fight took 5 min 11 s (3 min 40 s before the rework), and six players 6 min 15 s. Mending never
+  passes `phaseTop`, or a phase could be lost again, and never runs while nobody is standing or a phase turns.
+- **One rule in the text, the exceptions in the place.** "Every crystal heals it" is all a player is told; the domes, the
+  guards, the strand and the fuse say the rest where it happens, and the refusals (`struck`) name what is missing.
+- **Splitting the party needs both halves protected from the other's fight.** `below()` is who the Dragon's own moves, its
+  brood and its Shackles choose from; whoever is on a linked pillar has the guards and Spire Swoop. A new move that picks a
+  target must pick from `below()` too.
+- **A guard's health is counted in blows, not points.** Under a dampener some have a stone sword and some a modded one:
+  `GUARD_MOST` and `GUARD_LEAST` hold every full blow between a fifth and a twelfth of it.
+- **A field that a boss carries is a question, not a block.** `Dampening.dampened` asks `SealSpires.covers`, so every power's
+  own refusal, message and HUD work under the dome with no pylon placed. Shots are met on their path (`meets`), and TaCZ's
+  bullets, too fast for that, in `TaczLink`.
+- **Anything overhead changes the ground.** `MOTION_BLOCKING` found the flat top where marks, landings and Undertow wanted the
+  island under it: `EndGeometry.waveHeight` looks beneath a linked pillar's top. Check it for any roof added to an arena.
+- **A way up must be found, and must not share its spot.** `SpireGeometry.liftWay` turns the updraft round the pillar until it
+  is clear of the altars' own (in one world of the tests they overlapped, and an altar's carries you past the top), and it
+  lifts clear of the rim's horns before it pushes in.
 
 ### Peter and Claire at his death (December 21, 2026)
 

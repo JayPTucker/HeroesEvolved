@@ -88,6 +88,8 @@ public final class SealFight {
     public final SealBrood brood = new SealBrood(this);
     /** The chains it has put between them (SealShackles). */
     public final SealShackles shackles = new SealShackles(this);
+    /** The tower crystals, and the two linked pillars among them. */
+    public final SealSpires spires = new SealSpires(this);
     private final Set<UUID> struck = new HashSet<>();
     final Map<UUID, Float> strengths = new HashMap<>();
     private double orbit;
@@ -124,7 +126,6 @@ public final class SealFight {
     // The locks.
     public final SealKnot[] knots = new SealKnot[4];
     final int[] mend = new int[4];
-    final EndCrystal[] feeders = new EndCrystal[4];
     public boolean shattered;
     public int feeding = -1, feedTicks;
     public float drag;
@@ -152,6 +153,11 @@ public final class SealFight {
     public boolean warded() { return phase() == 1 && !shattered && warding() > 0; }
     public int casts(Move move) { return casts.getOrDefault(move, 0); }
     List<ServerPlayer> fighters() { return e.fighters(); }
+    /** Whom its own moves are for: everyone who isn't up on a linked pillar, while there is anyone else. Those up there have the Sealbound, and Spire Swoop. */
+    List<ServerPlayer> below() {
+        List<ServerPlayer> all = fighters(), low = all.stream().filter(p -> !spires.on(p)).toList();
+        return low.isEmpty() ? all : low;
+    }
 
     /** Where altar {@code index}'s knot floats: just over its focus. */
     Vec3 knotAt(int index) {
@@ -201,7 +207,7 @@ public final class SealFight {
         if (e.still || !legs.isEmpty() || !airborne() || casting != null && casting.air) return null;
         Vec3 center = EndGeometry.center(e.data.floor), focus = center;
         double top = e.data.floor;
-        var people = fighters();
+        var people = below();
         if (!people.isEmpty()) {
             Vec3 sum = Vec3.ZERO;
             for (ServerPlayer p : people) { sum = sum.add(p.position()); top = Math.max(top, p.getY()); }
@@ -296,7 +302,7 @@ public final class SealFight {
     private ServerPlayer preyWithin(double reach) { ServerPlayer p = next(reach); return prey = p != null ? p : nearest(reach + 4); }
     private ServerPlayer farthest() {
         EnderDragon d = dragon(); ServerPlayer best = null; double most = -1;
-        for (ServerPlayer p : fighters()) { double s = p.distanceToSqr(d); if (s > most) { most = s; best = p; } }
+        for (ServerPlayer p : below()) { double s = p.distanceToSqr(d); if (s > most) { most = s; best = p; } }
         return best;
     }
     private double flat(ServerPlayer p) { return Math.sqrt(p.position().subtract(dragon().position()).horizontalDistanceSqr()); }
@@ -345,6 +351,7 @@ public final class SealFight {
         tickFissures();
         brood.tick();
         shackles.tick();
+        spires.tick();
         tickBrand();
         if (stance > 0 && e.clock - lastStance > 45 && e.clock % 20 == 0) stance--;
 
@@ -377,9 +384,18 @@ public final class SealFight {
     void choose() {
         var people = fighters();
         if (people.isEmpty()) return;
-        boolean high = people.stream().anyMatch(this::outOfReach);
+        boolean high = below().stream().anyMatch(this::outOfReach);
         int phase = phase();
         Move[] next;
+        // Enough of whoever is up on a pillar while nobody below troubles it: that comes before anything else it would do.
+        if (spires.swoops()) {
+            spires.swooped();
+            chain.clear();
+            if (!airborne()) chain.add(Move.TAKEOFF);
+            chain.add(Move.SWOOP);
+            chainOpen = true;
+            return;
+        }
         if (phase >= 3) {
             if (airborne()) next = new Move[]{Move.DESCENT};
             else if (Math.floorMod(turn, 4) == 3) next = new Move[]{Move.UNMAKING};
@@ -448,7 +464,7 @@ public final class SealFight {
         if (!SealGeometry.scatters(move) || fighters().size() < 2) return;
         Vec3 from = SealGeometry.chest(dragon());
         boolean any = false;
-        for (ServerPlayer p : fighters()) {
+        for (ServerPlayer p : below()) {
             if (p == prey || spared(p) < Crowd.rest(SealGeometry.looseEvery(phase()), fighters().size()) || flat(p) < SealGeometry.reaches(move)) continue;
             hunted.put(p.getUUID(), e.clock);
             // From the second phase, where they are running to (as The Unmaking's are).
@@ -480,6 +496,20 @@ public final class SealFight {
                 warning(move, spot.subtract(dir.scale(SealGeometry.DIVE_STRIP)), spot.add(dir.scale(SealGeometry.DIVE_STRIP)), 1, 0);
                 sound(d.position(), SoundEvents.ENDER_DRAGON_GROWL, 6, .75F);
             }
+            case SWOOP -> {
+                ServerPlayer p = prey = spires.climber(); if (p == null) return false;
+                Vec3 top = spires.topUnder(p);
+                spot = new Vec3(p.getX(), Math.max(top.y, p.getY() - 2.5), p.getZ());
+                dir = clear(spot, approach(spot), SpireGeometry.SWOOP_RUN, SpireGeometry.SWOOP_RISE, SpireGeometry.SWOOP_EXIT);
+                Vec3 start = spot.subtract(dir.scale(SpireGeometry.SWOOP_RUN)).add(0, SpireGeometry.SWOOP_RISE, 0);
+                Vec3[] lane = SpireGeometry.chord(top, spires.on(p) ? SpireGeometry.CROWN : 6, spot, dir);
+                runA = lane[0]; runB = lane[1];
+                legs.clear(); legs.add(toward(start, dir, windup, false));
+                e.marks.add(spot.add(0, .9, 0)); e.target = spot; e.castFrom = start;
+                warning(move, runA, runB, 1, 0);
+                sound(d.position(), SoundEvents.ENDER_DRAGON_GROWL, 7, 1.2F); sound(spot, SoundEvents.PHANTOM_SWOOP, 4, .5F);
+                tell("spire.swoop");
+            }
             case BREATH -> {
                 ServerPlayer p = pick(); if (p == null) return false;
                 Vec3 mid = groundAt(p.position());
@@ -494,7 +524,7 @@ public final class SealFight {
             case STARFALL -> {
                 // A ring under every fighter; from the second phase more fall round each of them.
                 int extra = phase - 1;
-                for (ServerPlayer p : fighters()) {
+                for (ServerPlayer p : below()) {
                     e.marks.add(under(p).add(0, .9, 0));
                     for (int i = 0; i < extra; i++) { double angle = e.clock * .37 + i * Math.PI; e.marks.add(groundAt(p.position().add(Math.cos(angle) * 5.5, 0, Math.sin(angle) * 5.5)).add(0, .9, 0)); }
                 }
@@ -506,7 +536,7 @@ public final class SealFight {
                 sound(d.position(), SoundEvents.ENDER_DRAGON_GROWL, 5, 1.25F);
             }
             case HARPOON -> {
-                ServerPlayer p = fighters().stream().filter(this::outOfReach).min(Comparator.comparingDouble(q -> q.distanceToSqr(d))).orElse(null);
+                ServerPlayer p = below().stream().filter(this::outOfReach).min(Comparator.comparingDouble(q -> q.distanceToSqr(d))).orElse(null);
                 if (p == null) p = farthest();
                 if (p == null || p.distanceTo(d) > SealGeometry.HARPOON_REACH) return false;
                 Vec3 head = d.head.getBoundingBox().getCenter(), end = p.getEyePosition().add(p.getEyePosition().subtract(head).normalize().scale(3));
@@ -708,6 +738,7 @@ public final class SealFight {
             case BREATH -> Telegraphs.lane(e.level, origin, target, SealGeometry.RUN_RADIUS, ticks);
             case RUSH -> Telegraphs.lane(e.level, origin, target, SealGeometry.RUSH_RADIUS, ticks);
             case BITE -> Telegraphs.lane(e.level, origin, target, SealGeometry.BITE_RADIUS, ticks);
+            case SWOOP -> Telegraphs.lane(e.level, origin, target, SpireGeometry.SWOOP_RADIUS, ticks);
             case SNATCH -> Telegraphs.lane(e.level, origin, target, SealGeometry.SNATCH_RADIUS, ticks);
             case HARPOON -> Telegraphs.lane(e.level, origin, target, SealGeometry.HARPOON_RADIUS, ticks);
             case TAIL -> sector(origin, SealGeometry.TAIL_RADIUS, SealGeometry.TAIL_HALF, ticks);
@@ -735,7 +766,7 @@ public final class SealFight {
     public static int seedRole(int seed) { return (seed >>> 5) & 1; }
     public static int seedFill(int seed) { return seed >>> 6; }
     private int picks;
-    private ServerPlayer pick() { var people = fighters(); return prey = people.isEmpty() ? null : people.get(Math.floorMod(picks++, people.size())); }
+    private ServerPlayer pick() { var people = below(); return prey = people.isEmpty() ? null : people.get(Math.floorMod(picks++, people.size())); }
 
     /** Lands each move: the strike, then its end pose and window. */
     private void land(Move move) {
@@ -743,6 +774,7 @@ public final class SealFight {
         int phase = phase();
         switch (move) {
             case RIFTDIVE -> dive();
+            case SWOOP -> swoop();
             case BREATH -> run();
             case STARFALL -> {
                 Vec3 from = SealGeometry.chest(d);
@@ -1178,6 +1210,25 @@ public final class SealFight {
         legs.clear(); legs.add(in); legs.add(up);
         sound(from, SoundEvents.ENDER_DRAGON_FLAP, 6, 1.3F);
     }
+    /** Spire Swoop: low along its lane over a pillar's top and out the other side. It sweeps whoever is in the lane off their feet, not off the pillar. */
+    private void swoop() {
+        EnderDragon d = dragon(); Vec3 from = d.position(), low = spot.add(0, SpireGeometry.SWOOP_LOW, 0), out = spot.add(dir.scale(SpireGeometry.SWOOP_RUN)).add(0, SpireGeometry.SWOOP_EXIT, 0);
+        Leg in = new Leg(from, from.add(dir.scale(12)).add(0, -3, 0), low.subtract(dir.scale(12)).add(0, .6, 0), low, SpireGeometry.SWOOP_APPROACH, true, true, false);
+        Leg up = new Leg(low, low.add(dir.scale(12)), out.subtract(dir.scale(10)).add(0, -4, 0), out, SpireGeometry.SWOOP_PULLOUT, true, true, false);
+        BiConsumer<Vec3, Vec3> sweep = (prev, now) -> {
+            for (ServerPlayer p : fighters()) {
+                Vec3 body = p.position().add(0, .9, 0);
+                if (struck.contains(p.getUUID()) || EndGeometry.segmentDistance(prev, now, body) > SpireGeometry.SWOOP_RADIUS + 1
+                        || EndGeometry.stripDistance(runA, runB, body) > SpireGeometry.SWOOP_RADIUS) continue;
+                struck.add(p.getUUID());
+                if (hit(p, Move.SWOOP, damage(Move.SWOOP))) push(p, dir.scale(.7).add(0, .3, 0));
+            }
+        };
+        in.step = sweep; up.step = sweep;
+        in.end = () -> { CameraShakePayload.sendAround(e.level, spot, 60, .3F, 12); sound(spot, SoundEvents.ENDER_DRAGON_FLAP, 6, .5F); };
+        legs.clear(); legs.add(in); legs.add(up);
+        sound(from, SoundEvents.PHANTOM_SWOOP, 6, .45F);
+    }
     private void run() {
         EnderDragon d = dragon(); Vec3 from = d.position(), end = runB.add(dir.scale(SealGeometry.RUN_LEAD)).add(0, SealGeometry.RUN_ALT + 4, 0);
         Leg pass = new Leg(from, from.add(dir.scale(15)), end.subtract(dir.scale(15)).add(0, -4, 0), end, SealGeometry.RUN_TICKS, true, true, false);
@@ -1325,12 +1376,17 @@ public final class SealFight {
      * {@link SealGeometry#HEAVY_SHARE} of the target's own maximum health. Scaled to the party's strength.
      */
     boolean hit(ServerPlayer p, Move move, float amount) {
+        // Under a linked pillar's dome nothing of its own reaches them but the swoop.
+        return (move == Move.SWOOP || spires.shuts(p.position().add(0, .9, 0)) == null) && blow(p, move, amount, dragon().damageSources().mobAttack(dragon()));
+    }
+    /** The same from whoever {@code source} is: a Sealbound's claws, under the dome. */
+    boolean blow(ServerPlayer p, Move move, float amount, DamageSource source) {
         if (!fighting() || !fighters().contains(p) || EndBattle.sheltered(p) || !p.isAlive() || amount <= 0) return false;
         float total = amount * blows() * com.jayptucker.heroesevolved.combat.BossGear.hearts(p)
                 + (move != null && SealGeometry.heavy(move) ? p.getMaxHealth() * SealGeometry.HEAVY_SHARE : 0);
         float fracture = total * SealGeometry.PIERCE;
         // Whatever they wear that runs on stored power pays as well, even where it swallowed the blow (SuitDrain).
-        boolean landed = e.suits.blow(p, dragon().damageSources().mobAttack(dragon()), total - fracture, fracture(), fracture, amount);
+        boolean landed = e.suits.blow(p, source, total - fracture, fracture(), fracture, amount);
         if (landed) { EndChannel.cancel(p); shackles.passOn(p, amount); }
         return landed;
     }
@@ -1362,7 +1418,7 @@ public final class SealFight {
         Vec3 head = d.head.getBoundingBox().getCenter();
         for (ServerPlayer p : fighters()) {
             if (!p.hasEffect(ModItems.RIFTBRAND)) { unseen.remove(p.getUUID()); continue; }
-            if (EndMoves.seen(e.level, head, p.getEyePosition())) {
+            if (spires.shuts(p.getEyePosition()) == null && EndMoves.seen(e.level, head, p.getEyePosition())) {
                 unseen.put(p.getUUID(), 0);
                 p.invulnerableTime = 0;
                 if (p.hurt(fracture(), SealGeometry.BRAND_DRAIN)) mendBy(d.getMaxHealth() * SealGeometry.BRAND_FEED);
@@ -1375,21 +1431,19 @@ public final class SealFight {
     /** How many tower crystals still stand. */
     int crystals() { int n = 0; for (EndCrystal c : e.crystals) if (!c.isRemoved()) n++; return n; }
     /**
-     * Whether anything can mend it: only while a tower crystal still stands and a knot is there to carry it. With either
-     * all broken nothing does, not its brood, not a Riftbrand, not being left alone (the user, December 21, 2026:
-     * "the dragon is healing when all the pylons are broken").
+     * Whether anything can mend it: only while a tower crystal still stands. With them all broken nothing does, not its
+     * brood, not a Riftbrand, not being left alone (the user, December 21, 2026: "the dragon is healing when all the
+     * pylons are broken").
      */
-    boolean mends() {
-        if (crystals() == 0) return false;
-        for (SealKnot k : knots) if (k != null && !k.isRemoved()) return true;
-        return false;
-    }
-    /** Mends if anything still feeds it ({@link #mends}), never past the top of the phase it is in. */
-    void mendBy(float amount) {
-        if (!mends()) return;
+    boolean mends() { return crystals() > 0; }
+    /** Mends if anything still feeds it ({@link #mends}), never past the top of the phase it is in. Whether it did. */
+    boolean mendBy(float amount) {
+        if (!mends() || amount <= 0) return false;
         EnderDragon d = dragon();
         float top = d.getMaxHealth() * SealGeometry.phaseTop(phase());
-        if (d.getHealth() < top) d.setHealth(Math.min(top, d.getHealth() + amount));
+        if (d.getHealth() >= top) return false;
+        d.setHealth(Math.min(top, d.getHealth() + amount));
+        return true;
     }
 
     // ---- pools and rings ----
@@ -1429,22 +1483,12 @@ public final class SealFight {
 
     // =========================================================================== the knots
 
-    /** The four knots arrive with the fight, warding; each altar's nearest tower crystal feeds its knot. */
+    /** The four knots arrive with the fight, warding. */
     void formKnots() {
         for (int i = 0; i < 4; i++) {
             if (knots[i] != null && !knots[i].isRemoved()) knots[i].discard();
             knots[i] = SealKnot.form(this, i, phase() == 1 ? SealView.WARDING : SealView.DORMANT, knotHealth(), knotAt(i));
             mend[i] = 0;
-        }
-        assignFeeders();
-    }
-    void assignFeeders() {
-        List<EndCrystal> free = new ArrayList<>(e.crystals.stream().filter(c -> !c.isRemoved()).toList());
-        for (int i = 0; i < 4; i++) {
-            Vec3 at = knotAt(i);
-            EndCrystal best = free.stream().min(Comparator.comparingDouble(c -> c.position().multiply(1, 0, 1).distanceToSqr(at.multiply(1, 0, 1)))).orElse(null);
-            feeders[i] = best;
-            if (best != null) free.remove(best);
         }
     }
     private void tickKnots() {
@@ -1453,19 +1497,13 @@ public final class SealFight {
             SealKnot knot = knots[i];
             if (knot != null && knot.isRemoved()) { knots[i] = knot = null; if (mend[i] == 0) mend[i] = SealGeometry.KNOT_MEND; }
             if (knot == null && mend[i] > 0 && --mend[i] == 0) {
-                // A ward knot re-forms only while its tower crystal still feeds it; a sleeping one always does.
-                boolean fed = feeders[i] != null && !feeders[i].isRemoved();
-                if (phase == 1 && !shattered && fed) knots[i] = SealKnot.form(this, i, SealView.WARDING, knotHealth(), knotAt(i));
+                // A ward knot re-forms only while a tower crystal still stands; a sleeping one always does.
+                if (phase == 1 && !shattered && mends()) knots[i] = SealKnot.form(this, i, SealView.WARDING, knotHealth(), knotAt(i));
                 else if (phase >= 2) knots[i] = SealKnot.form(this, i, SealView.DORMANT, knotHealth(), knotAt(i));
                 else mend[i] = phase == 1 && !shattered ? 0 : SealGeometry.KNOT_MEND;
             }
         }
         if (feeding >= 0 && --feedTicks <= 0) endFeed();
-        if (e.clock % 10 == 0) for (int i = 0; i < 4; i++) {
-            EndCrystal crystal = feeders[i];
-            if (crystal == null || crystal.isRemoved()) continue;
-            crystal.setBeamTarget(knots[i] != null && !knots[i].isRemoved() ? BlockPos.containing(knots[i].position()).below() : null);
-        }
     }
     /** A big move drinks from the knot nearest the Dragon: the room weapon, while it winds up and plays out. */
     private void feed(int ticks) {
@@ -1497,8 +1535,7 @@ public final class SealFight {
         e.level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 2.5F, .5F);
         CameraShakePayload.sendAround(e.level, at, 32, .25F, 10);
         if (state == SealView.WARDING) {
-            boolean fed = feeders[index] != null && !feeders[index].isRemoved();
-            mend[index] = fed ? SealGeometry.KNOT_MEND : 0;
+            mend[index] = mends() ? SealGeometry.KNOT_MEND : 0;
             if (warding() == 0) shatter(by);
             else tell("knot");
         } else if (state == SealView.FEEDING) {
@@ -1528,15 +1565,16 @@ public final class SealFight {
         e.bypassDragon(SealGeometry.BACKFIRE_SHARE, by);
         tell("backfire");
     }
-    /** A tower crystal broke: its altar's knot loses its beam and won't re-form in the first phase. */
+    /** An ordinary tower crystal broke: it mends the Dragon no more, and once none stand its broken knots stay broken. */
     void crystalBroken(EndCrystal crystal, ServerPlayer by) {
         Vec3 at = crystal.position();
         crystal.discard();
         e.level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 4, .6F);
         SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_CRACK, at.add(0, 1, 0), at, 3, null, 0, 16);
-        for (int i = 0; i < 4; i++) if (feeders[i] == crystal) { feeders[i] = null; if (phase() == 1 && knots[i] == null) mend[i] = 0; }
+        crystalGone();
         tell(crystals() == 0 ? "starved" : "crystal");
     }
+    void crystalGone() { if (crystals() == 0 && phase() == 1) for (int i = 0; i < 4; i++) if (knots[i] == null) mend[i] = 0; }
 
     // =========================================================================== the Dragon as a lock (out of reach)
 
@@ -1582,6 +1620,8 @@ public final class SealFight {
         EnderDragon d = dragon();
         if (e.transition > 0 || under) return false;
         ServerPlayer by = source.getEntity() instanceof ServerPlayer p ? p : null;
+        // Whatever it does to it, somebody below has its eye.
+        spires.busy(by);
         boolean returned = source.getDirectEntity() instanceof EndBolt bolt && bolt.returned();
         float back = returned && source.getDirectEntity() instanceof EndBolt bolt && bolt.loose ? SealGeometry.LOOSE_RETURNED : SealGeometry.RETURNED_SHARE;
         float factor;
@@ -1819,7 +1859,7 @@ public final class SealFight {
     }
     /** The console's row of its moves by name, in the order a fight brings them. */
     public static final List<Move> OPERATOR = List.of(Move.RIFTDIVE, Move.BREATH, Move.STARFALL, Move.HARPOON, Move.SWEEP, Move.BITE, Move.TAIL, Move.BUFFET, Move.SCORCH, Move.RUSH, Move.ROAR, Move.LEAP,
-            Move.UNDERTOW, Move.SNATCH, Move.MAELSTROM, Move.GALE, Move.UNMAKING);
+            Move.UNDERTOW, Move.SNATCH, Move.MAELSTROM, Move.GALE, Move.UNMAKING, Move.SWOOP);
     /** The console's last button on that row, after the moves: its shackles, on the target and whoever is nearest them. */
     private String operatorShackles(ServerPlayer target) {
         ServerPlayer other = fighters().stream().filter(p -> p != target).min(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(target))).orElse(null);
@@ -1835,6 +1875,7 @@ public final class SealFight {
         if (e.transition > 0) return "It is changing phase; wait for it to end.";
         if (!fighters().contains(target)) return "Select a player who is in the fight.";
         if (move == Move.SWEEP && java.util.Arrays.stream(knots).noneMatch(k -> k != null && !k.isRemoved() && k.state() == SealView.WARDING)) return "It has no chain left to tear off: that needs a knot still warding it.";
+        if (move == Move.SWOOP && spires.climber() == null) return "Nobody is on a pillar with a crystal; use Put them on a linked pillar first.";
         interrupt();
         boolean flies = move.air || move == Move.UNMAKING;
         if (flies && !airborne()) liftTo(new Vec3(.5, e.data.floor + 25, .5));
@@ -1851,7 +1892,7 @@ public final class SealFight {
                 : playing != null ? playing.name().toLowerCase(java.util.Locale.ROOT) : airborne() ? "flying" : "on the ground";
         int warding = 0;
         for (SealKnot k : knots) if (k != null && !k.isRemoved() && k.state() == SealView.WARDING) warding++;
-        return doing + "; " + warding + " of 4 chains hold it; " + shackles.status() + brood.live() + " Riftwing(s)";
+        return doing + "; " + warding + " of 4 chains hold it; " + shackles.status() + spires.status() + brood.live() + " Riftwing(s)";
     }
     /** Tests and previews: put it down on the ground facing {@code yaw}, ready to fight on foot. */
     public void landAt(Vec3 at, float yaw) {
@@ -1868,7 +1909,7 @@ public final class SealFight {
     void cleanup() {
         clear();
         for (int i = 0; i < 4; i++) { if (knots[i] != null) knots[i].discard(); knots[i] = null; }
-        for (EndCrystal c : feeders) if (c != null && !c.isRemoved()) c.setBeamTarget(null);
+        spires.cleanup();
         for (ServerPlayer p : e.party.values()) p.removeEffect(ModItems.RIFTBRAND);
     }
 }

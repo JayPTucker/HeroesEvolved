@@ -118,7 +118,7 @@ public final class SealTimeGameTests {
             EndBattleGameTests.stand(e, p, 20.5, .5);
             float max = e.dragon.getMaxHealth();
             e.dragon.setHealth(max * .8F);
-            h.assertTrue(e.seal.mends(), "While its crystals and knots stand it can mend");
+            h.assertTrue(e.seal.mends(), "While its crystals stand it can mend");
             // Left alone, it recovers.
             e.lastHurt = -1000;
             p.setPos(e.data.refuge);
@@ -128,7 +128,7 @@ public final class SealTimeGameTests {
             h.assertTrue(rested > max * .8F, "Left alone it recovers while they stand (" + rested / max + ")");
             EndBattleGameTests.stand(e, p, 20.5, .5);
             e.seal.brood.nextSpew = 0; e.seal.brood.spewNow();
-            for (EndCrystal c : List.copyOf(e.crystals)) if (!c.isRemoved()) c.hurt(c.damageSources().playerAttack(p), 1);
+            e.seal.spires.operatorBreak();
             h.assertTrue(e.seal.crystals() == 0 && !e.seal.mends(), "Every tower crystal is dark");
             float hp = max * .7F;
             e.dragon.setHealth(hp);
@@ -149,7 +149,7 @@ public final class SealTimeGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "endgame_62", timeoutTicks = 400)
-    public static void aShatteredSealMendsNothingEither(GameTestHelper h) {
+    public static void aShatteredSealStillMendsWhileACrystalStands(GameTestHelper h) {
         clean(h, null);
         try {
             ServerPlayer p = EndBattleGameTests.player(h, 16);
@@ -157,9 +157,12 @@ public final class SealTimeGameTests {
             for (SealKnot knot : e.seal.knots) while (!knot.isRemoved()) knot.hurt(knot.damageSources().playerAttack(p), 1000);
             float hp = e.dragon.getMaxHealth() * .8F;
             e.dragon.setHealth(hp);
-            h.assertTrue(e.seal.shattered && e.seal.crystals() > 0 && !e.seal.mends(), "Every knot is broken, though crystals stand");
-            e.seal.mendBy(100);
-            h.assertTrue(e.dragon.getHealth() == hp, "With no knot to carry it, nothing mends the Dragon");
+            h.assertTrue(e.seal.shattered && e.seal.crystals() > 0 && e.seal.mends(), "Every knot is broken, and crystals stand");
+            e.seal.mendBy(10);
+            h.assertTrue(e.dragon.getHealth() == hp + 10, "It is the crystals that mend it: they have to be broken");
+            e.seal.spires.operatorBreak();
+            e.seal.mendBy(10);
+            h.assertTrue(e.dragon.getHealth() == hp + 10, "And once they are, nothing does");
         } finally { clean(h, null); }
         h.succeed();
     }
