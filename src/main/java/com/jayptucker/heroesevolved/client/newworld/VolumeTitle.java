@@ -202,9 +202,9 @@ public final class VolumeTitle {
         if (at == null || mc.level == null || mc.player == null) return;
         if (letters != null) letters.tick(mc.level);
         if (town != null) {
-            TownArt.tick();
-            // By now all the land about them has come.
-            if (Mth.floor(t(0)) == VolumeGeometry.LOOK - 40) TownArt.lay(houses, mc.level);
+            TownArt.tick(houses, mc.level);
+            // By now the land about them has come.
+            if (t(0) >= VolumeGeometry.LOOK - 40 && !TownArt.laid()) TownArt.lay(houses, mc.level);
         }
         lie(mc.player);
     }

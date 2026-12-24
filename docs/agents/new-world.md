@@ -146,7 +146,7 @@ looks at in a world with no town (`VolumeTitle.town` null). Everything after the
   city"). Only the land and the trees are likely ones, since nobody has generated them yet.
 - **The likely land is a fan from the lens, not a patch round the town** (`TownArt.lay`). A patch looked like an island in the sky:
   between the real land's edge and it there was only sky. The fan begins a little inside the render distance, under the real land and as
-  low as that is at its edge, and climbs to the town, never over the line of sight; it is laid again just before the lens looks up, once
+  low as that is at its edge, and climbs to the town, never over the line of sight; it is laid just before the lens looks up, once
   the chunks have come. What is past the render distance is drawn closer the farther it is (`nearer`), so it still sorts behind what is
   real. The terrain's own fog is off meanwhile (`VolumeTitle.fog`), or its last chunk stands before the town as a band of plain sky colour.
 - **Drawn at AFTER_LEVEL, over the finished picture but behind the world's own depth,** so a shader pack's fog, which ends at the
@@ -157,7 +157,7 @@ looks at in a world with no town (`VolumeTitle.town` null). Everything after the
   and `RISE_OVER` over the town's own ground, or a town on a hill is seen from under its floor.
 
 - **Slower than feels right while building it.** At 17 seconds the user said: "Make the camera panning and the black-to-white
-  transitions a bit slower. Feels rushed". It is 27 now, opening on bare ground ("start on the blank ground, then move up
+  transitions a bit slower. Feels rushed". It is 30 now (27 before the town), opening on bare ground ("start on the blank ground, then move up
   to the volume, then the crater, etc.") in one glide that never rests on the title ("It doesnt need to stop on the volume
   name, just keep panning by slow"): fades of 1.5 seconds with a breath of black, eased at both ends (`soft`), and the tilt
   on the pan's own `glide`, whose quickest moment is far slower than a smootherstep's of the same length.

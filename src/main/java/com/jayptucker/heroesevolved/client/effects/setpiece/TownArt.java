@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.vibe.BreachSnapshot;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -30,6 +31,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.hash;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.mix;
@@ -60,6 +62,8 @@ public final class TownArt {
     /** One drawing, as a model with its first block at 0, 0, 0; and the middles of its windows. */
     private record Model(OldLandView.Piece piece, List<Vec3> windows) {}
     private static final Map<String, Model> MODELS = new HashMap<>();
+    /** Those still being read and lit, off the game's own thread. */
+    private static final Map<String, CompletableFuture<Model>> COMING = new HashMap<>();
     private static final Canvas CANVAS = new Canvas();
     /** The land's corners, a strip at a time, and how much of the last light each has; where its trees stand; and where the lens rests, which all of it is laid from. */
     private static Vec3[] land;
@@ -75,16 +79,30 @@ public final class TownArt {
     public static void prepare(TownAheadPayload.Place town, List<TownAheadPayload.House> houses, ClientLevel level, Vec3 lens) {
         end();
         of = town.bell();
-        for (TownAheadPayload.House h : houses) MODELS.computeIfAbsent(h.drawing(), name -> Blueprint.exists(name) ? building(Blueprint.load(name), level) : null);
-        for (String kind : new String[]{"oak", "birch", "spruce"}) MODELS.put(kind, tree(kind, level));
+        for (TownAheadPayload.House h : houses) if (Blueprint.exists(h.drawing()))
+            COMING.computeIfAbsent(h.drawing(), name -> CompletableFuture.supplyAsync(() -> building(Blueprint.load(name), level), Util.backgroundExecutor()));
+        for (String kind : new String[]{"oak", "birch", "spruce"}) COMING.put(kind, CompletableFuture.supplyAsync(() -> tree(kind, level), Util.backgroundExecutor()));
         from = lens;
-        lay(houses, level);
     }
 
     /** Puts what has been baked on the graphics card: every tick, until {@link #end}. */
-    public static void tick() { for (Model m : MODELS.values()) OldLandView.upload(m.piece); }
+    public static void tick(List<TownAheadPayload.House> houses, ClientLevel level) {
+        boolean more = false;
+        for (var coming = COMING.entrySet().iterator(); coming.hasNext(); ) {
+            var next = coming.next();
+            if (!next.getValue().isDone()) continue;
+            coming.remove();
+            try { MODELS.put(next.getKey(), next.getValue().join()); more = true; }
+            catch (RuntimeException broken) { HeroesEvolved.LOGGER.warn("A building of the town far off failed to build: {}", next.getKey(), broken); }
+        }
+        for (Model m : MODELS.values()) OldLandView.upload(m.piece);
+        // The land lies as its houses do.
+        if (more && land != null) lay(houses, level);
+    }
 
     public static void end() {
+        COMING.values().forEach(late -> late.thenAcceptAsync(m -> m.piece.close(), Minecraft.getInstance()));
+        COMING.clear();
         MODELS.values().forEach(m -> m.piece.close());
         MODELS.clear();
         land = null;
@@ -93,7 +111,8 @@ public final class TownArt {
         of = null;
     }
 
-    public static boolean ready() { return of != null && !MODELS.isEmpty() && MODELS.values().stream().allMatch(m -> m.piece.layers != null); }
+    /** Whether its land is laid, and so it can be drawn. */
+    public static boolean laid() { return land != null; }
 
     // ------------------------------------------------------------------
     // What it is made of
@@ -182,7 +201,7 @@ public final class TownArt {
 
     /**
      * The land: it goes on from where the game's own leaves off, as high as that is there, to the town, where it is at each house
-     * as high as that house stands, in slow slopes. Laid again when more of the game's own land has come ({@code VolumeTitle}).
+     * as high as that house stands, in slow slopes. Laid once the game's own land has come ({@code VolumeTitle}).
      */
     public static void lay(List<TownAheadPayload.House> houses, ClientLevel level) {
         if (of == null) return;
