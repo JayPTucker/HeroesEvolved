@@ -140,6 +140,8 @@ public final class ColdRoom {
         NavigatorEntity by = keeper;
         if (by == null) return;
         if (scene != null) { if (step(scene)) played(scene); return; }
+        // (The console has put the story somewhere else: there is nothing to wait for, nor to ask anybody to, wherever they are.)
+        if (!due(run)) { keeper = null; by.waits(false); return; }
         if (run.level.getServer().getTickCount() % 10 != 0) return;
         List<BlockPos> spots = new ArrayList<>();
         for (int i = 0; i < 8; i++) spots.add(BlockPos.containing(at(run, mark(i))));
@@ -268,6 +270,8 @@ public final class ColdRoom {
     }
 
     static boolean playing() { return scene != null; }
+    /** Whether she has been taken from behind it: the film is over, or was switched off. */
+    static boolean taken() { Run run = Dungeons.run(Freighter.NAME); return run != null && data(run).flag(TAKEN); }
     public static boolean watching(ServerPlayer p) { return scene != null && scene.watching.containsKey(p.getUUID()); }
     public static void skipped(ServerPlayer p) { if (scene != null) scene.watching.remove(p.getUUID()); }
 

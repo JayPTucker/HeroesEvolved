@@ -115,7 +115,10 @@ public final class TimeIntroService {
     public enum Beat { FIGHT, PETER, PETER_GOES, TED, REACH, BURN, LAST, WAVE, BLAST }
 
     /** {@code origins} holds where a gathered player was taken from, which is where the vision sends them home. */
-    private record Request(UUID owner, List<UUID> group, Map<UUID, TimeIntroVisit> origins) {}
+    /** @param asked by an operator: it is shown whether or not the owner has Space-Time, or has seen it */
+    private record Request(UUID owner, List<UUID> group, Map<UUID, TimeIntroVisit> origins, boolean asked) {
+        Request(UUID owner, List<UUID> group, Map<UUID, TimeIntroVisit> origins) { this(owner, group, origins, false); }
+    }
     private static final class Scene {
         final UUID owner;
         final Set<UUID> visitors = new LinkedHashSet<>();
@@ -748,9 +751,9 @@ public final class TimeIntroService {
         while (!QUEUE.isEmpty()) {
             Request request = QUEUE.removeFirst();
             ServerPlayer owner = server.getPlayerList().getPlayer(request.owner);
-            if (owner == null || owner.getData(ModDataAttachments.TIME_INTRO_SEEN)
+            if (owner == null || !request.asked && (owner.getData(ModDataAttachments.TIME_INTRO_SEEN)
                     || PlayerAbilityService.getData(owner).ability(POWER)
-                    .filter(progress -> progress.isUnlocked()).isEmpty()) continue;
+                    .filter(progress -> progress.isUnlocked()).isEmpty())) continue;
             Scene next = new Scene(request.owner);
             scene = next;
             forceCity(city, true);
@@ -908,11 +911,14 @@ public final class TimeIntroService {
     }
 
     /** Queues one operator-selected viewer without changing their power or fetching other players. */
-    public static boolean replay(ServerPlayer player) {
+    public static boolean replay(ServerPlayer player) { return replay(player, List.of(player)); }
+
+    /** {@link #replay(ServerPlayer)}, with {@code who} beside them in it ({@code player} among them). */
+    public static boolean replay(ServerPlayer player, List<ServerPlayer> who) {
         if (isVisiting(player) || isQueued(player) || isCity(player.level()) || TimeGather.gathering(player)
                 || PrologueService.isMember(player) || PrologueService.isWaiting(player)
                 || com.jayptucker.heroesevolved.story.RetiredEpisodes.inside(player.level())) return false;
-        QUEUE.add(new Request(player.getUUID(), List.of(player.getUUID()), Map.of()));
+        QUEUE.add(new Request(player.getUUID(), who.stream().map(ServerPlayer::getUUID).toList(), Map.of(), true));
         return true;
     }
 

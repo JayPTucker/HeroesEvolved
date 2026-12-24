@@ -304,6 +304,12 @@ public final class EndBattle {
     }
     public static boolean dragonFights(){return current!=null&&current.stage==DRAGON&&current.seal!=null&&current.dragon!=null;}
     public static String dragonStatus(){return dragonFights()?"Phase "+current.phase+"; "+current.seal.status():"The Dragon isn't fighting. Start the End fight.";}
+    /** Whether he is taking the charge out of what they wear, the end of his reveal; whether {@code p} wears any such armor; and a charge back in it. */
+    public static boolean drainsArmor(){return current!=null&&current.free!=null;}
+    /** The console, going back to that beat: as he does it the first time, not as he does to a party that has come back to him. */
+    public static String drainArmor(ServerPlayer target){if(current!=null&&current.stage==CHANGE)current.returning=false;return operatorStart(target,FREE_ENERGY);}
+    public static boolean wearsPower(ServerPlayer p){return SuitDrain.wears(p);}
+    public static void recharge(ServerPlayer p){SuitDrain.recharge(p);}
     public static boolean sylarFights(){return current!=null&&current.stage==SYLAR&&current.duel!=null;}
     public static String sylarStatus(){return sylarFights()?"Phase "+current.phase+"; "+current.duel.status():"Sylar isn't fighting. Start the End fight, then skip to his.";}
     public static void returnHome(ServerPlayer p){

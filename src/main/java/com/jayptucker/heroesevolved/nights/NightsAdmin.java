@@ -66,6 +66,9 @@ public final class NightsAdmin {
     /** Whether anything is out there. */
     public static boolean out() { return !Nights.HUNTS.isEmpty() || !Nights.WATCHERS.isEmpty() || Tomas.here(); }
 
+    /** Tomas, if he is waiting to be spoken to. */
+    public static net.minecraft.world.entity.@Nullable Entity tomas() { return Tomas.he(); }
+
     public static String start(MinecraftServer server, @Nullable ServerPlayer p, int variant) {
         ServerLevel world = NewWorld.world(server);
         if (world == null) return status(server);

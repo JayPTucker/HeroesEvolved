@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.admin.AdminLayout.Page;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Part;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Side;
 import com.jayptucker.heroesevolved.admin.AdminService;
+import com.jayptucker.heroesevolved.admin.GodModeService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.gui.screen.AdminScreen;
 import com.jayptucker.heroesevolved.intro.PowerIntroHistory;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -53,7 +55,8 @@ import java.util.function.Consumer;
  * The admin menu, pressed and photographed: every page of both worlds at the normal and the compact scale, the story and
  * "Go to here", the search, the question in red, and what its buttons ask the server for.
  * {@code ./gradlew runClient --init-script tools/admin-preview.init.gradle}; {@code -Ponly=pages,story,...}
- * runs some parts alone (pages, compact, story, tools, offline, moves, powers).
+ * runs some parts alone (pages, compact, story, tools, offline, moves, powers; and jump, never by itself: it takes the player to
+ * every stop of the story, or to {@code -Pjumps=reveal:cut,town,...}, in that order, from a brand new world).
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class AdminPreview {
@@ -127,6 +130,7 @@ public final class AdminPreview {
         if (wants("offline")) offline();
         if (wants("moves")) moves();
         if (wants("powers")) powers();
+        if (wants("jump")) jumps();
         then(PreviewQuiet::quit);
     }
 
@@ -135,6 +139,8 @@ public final class AdminPreview {
         var world = p.getServer().overworld();
         for (int cx = 92; cx <= 95; cx++) for (int cz = -2; cz <= 1; cz++) world.setChunkForced(cx, cz, true);
         p.teleportTo(world, 1500.5, -60, -8.5, 0, 10);
+        // (Out in the open: the superflat has the bunker standing on the ground at its first spawn.)
+        world.setDefaultSpawnPos(new BlockPos(1500, -60, -30), 0);
         world.setDayTime(6000);
         p.setData(ModDataAttachments.POWER_INTRO_HISTORY, PowerIntroHistory.empty().with(ModAbilities.SUPERSPEED_ID));
         p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.SUPERSPEED_ID).unlock(ModAbilities.SUPERSPEED_ID));
@@ -200,7 +206,7 @@ public final class AdminPreview {
         press("Go to here…");
         photo("story-2-go-asks");
         asks("ADMIN_STORY", "asking changes nothing", p -> com.jayptucker.heroesevolved.data.EclipseSavedData.get(p.getServer().overworld()).neverEclipsed());
-        press("Yes: go there");
+        press("Only change the story");
         fresh();
         test("ADMIN_STORY", "the story is at the duel", () -> stands(Side.OLD).equals("duel"));
         photo("story-3-gone");
@@ -236,7 +242,7 @@ public final class AdminPreview {
         test("ADMIN_CAST", "and on it again", () -> ClientAdminState.get().story().cast().stream().allMatch(m -> m.waited()));
         turn(() -> AdminScreen.showLine("navigator"));
         press("Go to here…");
-        press("Yes: go there");
+        press("Only change the story");
         asks("ADMIN_STORY", "Chapter One is aboard the ship", p -> Reborn.at(p.getServer(), Beat.ABOARD));
         fresh();
         test("ADMIN_STORY", "and the page says so", () -> stands(Side.NEW).equals("navigator"));
@@ -248,6 +254,159 @@ public final class AdminPreview {
         pause(4);
         test("ADMIN_SEARCH", "an answer in the other world is gone to", () -> has("Go to here…") && !has("Take off the list"));
         photo("story-10-found");
+    }
+
+    private static volatile int pressed;
+    /** Somebody else online, standing by {@code p}. */
+    private static void friend(ServerPlayer p, String name) {
+        var server = p.getServer();
+        var q = new net.neoforged.neoforge.common.util.FakePlayer(p.serverLevel(), new com.mojang.authlib.GameProfile(away(name), name)) {
+            // (A FakePlayer never ticks, so nobody was told of what it holds changing: Hiro's sword looked whole after it broke.)
+            private final java.util.Map<net.minecraft.world.entity.EquipmentSlot, ItemStack> shown = new java.util.EnumMap<>(net.minecraft.world.entity.EquipmentSlot.class);
+            @Override public void tick() {
+                List<com.mojang.datafixers.util.Pair<net.minecraft.world.entity.EquipmentSlot, ItemStack>> now = new ArrayList<>();
+                for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+                    ItemStack has = getItemBySlot(slot);
+                    if (ItemStack.matches(shown.getOrDefault(slot, ItemStack.EMPTY), has)) continue;
+                    shown.put(slot, has.copy());
+                    now.add(com.mojang.datafixers.util.Pair.of(slot, has.copy()));
+                }
+                if (!now.isEmpty()) serverLevel().getChunkSource().broadcast(this, new net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket(getId(), now));
+            }
+        };
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        q.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(server, connection, q,
+                net.minecraft.server.network.CommonListenerCookie.createInitial(q.getGameProfile(), false)) {
+            @Override public boolean hasChannel(net.minecraft.resources.ResourceLocation id) { return true; }
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {}
+        };
+        q.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        q.moveTo(p.getX() + 2, p.getY(), p.getZ(), 0, 0);
+        p.connection.send(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(q)));
+        p.serverLevel().addNewPlayer(q);
+        com.jayptucker.heroesevolved.admin.JumpPreviewLink.online(q);
+        GodModeService.set(q, true);
+    }
+
+    /** "Go to here" that takes them there: the first by the menu's own buttons, and then every other. */
+    private static void jumps() {
+        List<String> to = new ArrayList<>();
+        String asked = System.getProperty("heroes.preview.jumps", "all");
+        if (!asked.equals("all")) to.addAll(List.of(asked.split(",")));
+        else {
+            // The end of the old story from a world nobody has played in; then every stop as they come; then back across the worlds.
+            to.add("reveal:cut");
+            for (Side side : Side.values()) for (var line : AdminLayout.lines(side)) for (var stop : line.stops()) {
+                // (Somebody testing a boss dies to it: they are brought back on the way.)
+                if (line.id().equals("seal") && stop.id().equals("two") || line.id().equals("director") && stop.id().equals("three")) to.add("dies");
+                to.add(line.id() + (stop.id().isEmpty() ? "" : ":" + stop.id()));
+            }
+            to.addAll(List.of("duel", "director", "wither:two", "flare:push", "lastday"));
+        }
+        // (Four go to the new world, never one: three stand-ins go everywhere with them.)
+        server(p -> { for (String name : List.of("Ando", "Monica", "Micah")) friend(p, name); });
+        String first = to.getFirst();
+        int colon = first.indexOf(':');
+        var line = AdminLayout.line(colon < 0 ? first : first.substring(0, colon));
+        open(() -> AdminScreen.showLine(line.id()));
+        photo("jump-00-line");
+        press(colon < 0 ? "Go to here…" : line.stop(first.substring(colon + 1)).title() + "…");
+        photo("jump-00-asks");
+        then(() -> click(MC, "Take everyone online"));
+        test("ADMIN_JUMP", "the menu closes to take them there", () -> MC.screen == null);
+        for (int i = 0; i < to.size(); i++) {
+            String at = to.get(i), name = String.format("jump-%02d-%s", i + 1, at.replace(':', '-'));
+            if (at.equals("dies")) {
+                server(p -> { GodModeService.set(p, false); p.hurt(p.damageSources().genericKill(), Float.MAX_VALUE); });
+                pause(30);
+                test("ADMIN_JUMP", "dead, looking at the death screen", () -> MC.screen instanceof net.minecraft.client.gui.screens.DeathScreen);
+                photo(name);
+                continue;
+            }
+            // The hole eats the End to the last block, as it does once the story is over.
+            if (at.equals("eaten")) {
+                server(p -> com.jayptucker.heroesevolved.admin.JumpPreviewLink.eat(p));
+                until(at, com.jayptucker.heroesevolved.admin.JumpPreviewLink::eaten);
+                continue;
+            }
+            // Whoever is at the keyboard has Space-Time and Hiro's sword from here on, not one of the stand-ins.
+            if (at.equals("mine")) {
+                server(com.jayptucker.heroesevolved.admin.JumpPreviewLink::mine);
+                pause(10);
+                continue;
+            }
+            if (at.equals("suits")) { server(com.jayptucker.heroesevolved.admin.JumpPreviewLink::suits); continue; }
+            // He splits into copies in the middle of his fight, so the next place is gone to with them out and a stolen charge in him.
+            if (at.equals("clones")) {
+                server(com.jayptucker.heroesevolved.admin.JumpPreviewLink::split);
+                pause(70);
+                photo(name);
+                server(p -> { String now = com.jayptucker.heroesevolved.admin.JumpPreviewLink.sylars();
+                    PreviewQuiet.report("ADMIN_JUMP " + (now.contains(" 0 cop") || !now.contains("charge") ? "FAIL" : "PASS") + ": before the next jump, " + now); });
+                continue;
+            }
+            // The same at the end of Chapter One: its last film, right through to the title and past it.
+            if (at.equals("ends")) {
+                then(() -> {
+                    boolean on = com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
+                    PreviewQuiet.report("ADMIN_JUMP " + (on ? "PASS" : "FAIL") + ": the film is " + (on ? "" : "not ") + "on this screen");
+                });
+                for (int k = 0; k < 24; k++) { pause(25); photo(name + String.format("-%02d", k)); }
+                until(at, com.jayptucker.heroesevolved.admin.JumpPreviewLink::done);
+                continue;
+            }
+            // Nobody does anything more: the story goes on from there by itself, until the hole has them all.
+            if (at.equals("goeson")) {
+                until(at, () -> com.jayptucker.heroesevolved.admin.JumpPreviewLink.taken());
+                server(p -> PreviewQuiet.report("ADMIN_JUMP " + (com.jayptucker.heroesevolved.admin.JumpPreviewLink.dragons() == 0 ? "PASS" : "FAIL") + ": it went on by itself, with "
+                        + com.jayptucker.heroesevolved.admin.JumpPreviewLink.dragons() + " Dragons left | " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.around(p)));
+                photo(name);
+                continue;
+            }
+            int n = i;
+            // (The server may be busy for longer than any pause: asked for is asked for only once it has answered.)
+            if (i > 0) server(p -> { AdminService.handle(p, new AdminActionPayload(AdminActionPayload.Action.STORY_GO, p.getUUID(), at, 3)); pressed = n; });
+            pause(5);
+            until(at, () -> pressed >= n && !com.jayptucker.heroesevolved.admin.JumpPreviewLink.busy() && !com.jayptucker.heroesevolved.admin.JumpPreviewLink.last().isEmpty());
+            server(p -> PreviewQuiet.report("ADMIN_JUMP " + (com.jayptucker.heroesevolved.admin.JumpPreviewLink.arrived(at) ? "PASS" : "FAIL") + ": " + at + " | "
+                    + com.jayptucker.heroesevolved.admin.JumpPreviewLink.last() + " | " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.around(p)));
+            // (He splits, and he takes a charge: neither goes along to the next place, nor waits in the End for whoever comes back.)
+            server(p -> { String now = com.jayptucker.heroesevolved.admin.JumpPreviewLink.sylars();
+                boolean his = at.startsWith("reveal");
+                PreviewQuiet.report("ADMIN_JUMP " + (now.endsWith(" 0 copies") && (his || now.startsWith("0 ")) ? "PASS" : "FAIL") + ": in the End at " + at + ": " + now + " | armor " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.left(p)); });
+            pause(30);
+            // (Which film is on this screen, and how far in: one place's film once went on over the next place's.)
+            if (at.equals("run") || at.startsWith("run:")) then(() -> {
+                float t = com.jayptucker.heroesevolved.client.reborn.DoorFilm.t(0);
+                boolean right = switch (at) { case "run:door" -> t >= 0 && t < 200; case "run:sky" -> t > 400; default -> t < 0; };
+                PreviewQuiet.report("ADMIN_JUMP " + (right ? "PASS" : "FAIL") + ": the last film at " + at + " is " + (t < 0 ? "not on this screen" : (int) t + " ticks in"));
+            });
+            // (The two who stand in that street in the story, whoever is let go to it and from wherever.)
+            if (at.equals("barn")) then(() -> {
+                String who = java.util.stream.StreamSupport.stream(MC.level.entitiesForRendering().spliterator(), false)
+                        .filter(e -> e instanceof com.jayptucker.heroesevolved.story.actor.StoryActorEntity).map(e -> ((com.jayptucker.heroesevolved.story.actor.StoryActorEntity) e).role().name()).sorted().toList().toString();
+                PreviewQuiet.report("ADMIN_JUMP " + (who.contains("LILY") && who.contains("PETER_OLD") ? "PASS" : "FAIL") + ": in the street at barn: " + who);
+            });
+            photo(name + "-a");
+            // (It is their second look at it that shows the scene, so nothing may kill them before that.)
+            server(p -> GodModeService.set(p, true));
+            // (The last cut: once more as the blade bursts, and then whether it is broken, there and on this screen.)
+            boolean cut = at.equals("reveal:cut");
+            if (cut) { pause(66); photo(name + "-burst"); }
+            pause(cut ? 64 : 130);
+            photo(name + "-b");
+            if (at.equals("reveal:charge")) server(p -> { String now = com.jayptucker.heroesevolved.admin.JumpPreviewLink.sylars(), left = com.jayptucker.heroesevolved.admin.JumpPreviewLink.left(p);
+                PreviewQuiet.report("ADMIN_JUMP " + (now.contains("charge") && left.contains(" 0%") ? "PASS" : "FAIL") + ": he has taken it: " + now + " | armor " + left); });
+            // (A Dragon where it is to be fought, and none anywhere after it: one flew over Sylar's last cut once.)
+            boolean seal = List.of("seal", "seal:two", "seal:three").contains(at);
+            if (seal || at.startsWith("reveal:") || at.equals("hole")) server(p -> PreviewQuiet.report("ADMIN_JUMP "
+                    + (com.jayptucker.heroesevolved.admin.JumpPreviewLink.dragons() == (seal ? 1 : 0) ? "PASS" : "FAIL") + ": " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.dragons() + " Dragons at " + at));
+            if (cut) server(p -> PreviewQuiet.report("ADMIN_JUMP " + com.jayptucker.heroesevolved.admin.JumpPreviewLink.broken(p, id -> MC.level.getEntity(id))));
+            if (i > 0 && to.get(i - 1).equals("dies")) test("ADMIN_JUMP", "back from the dead, and in the game", () -> MC.screen == null && MC.player.isAlive());
+        }
+        // (What was asked of the server about the last place is answered before the game closes.)
+        pause(20);
     }
 
     /** What the buttons ask the server for, and that their rows show it. */
@@ -547,8 +706,8 @@ public final class AdminPreview {
                 if (++waiting < ticks) return;
             } else if (step instanceof Until until) {
                 if (!until.done().getAsBoolean()) {
-                    if (++waiting < 2400) return;
-                    PreviewQuiet.report("ADMIN_WAIT FAIL: waited two minutes for " + until.what());
+                    if (++waiting < 8400) return;
+                    PreviewQuiet.report("ADMIN_WAIT FAIL: waited seven minutes for " + until.what());
                 }
             } else {
                 try { ((Runnable) step).run(); }

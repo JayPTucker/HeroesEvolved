@@ -258,8 +258,53 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
     there; `just` does too, with words of its own because the row's are about other buttons (such a place has no way to stop it).
   - **A new cutscene:** `film(Cutscene.X)` on the line of the story it plays at. Show and On / Off draw themselves.
   - **A new step of the story:** a `Line`, and in `AdminStory` its mark (`done` and `now`) and what **Go to here** changes. The
-    question and the deed are **one list of changes** there: what is asked is what is done. It refuses while anything runs, never
-    undoes a crossing and never gives back an Eclipse.
+    question and the deed are **one list of changes** there: what is asked is what is done. Then the way there, below.
+  - **The way there** (`admin/AdminJump`, December 23, 2026: the user's *"I can fast forward or rewind myself to any part of the
+    story to test it out"*): each line has `Stop`s (`begins` and `stop` in `AdminLayout`), and `old` or `fresh` in `AdminJump`
+    has the steps to each. A step is a question asked every half second until it is so (`until`, `comes`, `stand`), with a
+    time after which the jump ends and **says why**. Never wait by a count of ticks for something that can be asked, never
+    write a second copy of a scene: call what the row's own button calls, and put where the new world's scenes begin in
+    `reborn/Stages`. A test fails for a stop with no way of its own. **Every new scene, phase or film of the story gets a
+    stop in the same change.** The record alone (`Only change the story`) refuses while anything runs; a jump calls it off.
+    What went wrong here: a dead player can't be moved, healed or asked, so whoever is dead is respawned first, at any step
+    (`rise`: `PlayerList.respawn`, then `connection.player`, or the connection goes on moving the body that died); a fight in the
+    End that is reset **begins again at the next tick** while anybody able stands on the island, so they are taken off it in
+    the same tick; and a moment of a scene is only reached once people stand where it is seen (`PrologueService.showMoment`).
+    Stand people with `NewWorld.round` (room to stand, and what they came for in sight): "by the marker" put them facing a wall
+    at two stops and inside each other at the ship's door. Somebody who only comes out for a player nearby (Lily) needs them
+    at her door, not across the square: one player happened to be near enough, four weren't, so **try a stop with four**.
+    What a scene has used up must be put back, not only its record: the black hole eats the End's island for good, so a jump
+    to the End after somebody has seen the ending arrived over nothing. `endgame/hole/EndIsland` works its ground out anew
+    with the world's own generator off the server's thread, and lays it only where there is air. And a scene that is **still
+    taking people** has to be reset, not only let go of: the hole takes whoever it has drawn wherever they are put
+    (`BlackHole.pulling`).
+    **What people hold is used up too:** the last cut leaves Hiro's sword in shards, so a second look at it had nobody to run
+    him through and nothing broke (the log said `Sylar's last cut: nobody rushes in with nothing`, and the jump still passed).
+    `AdminJump.sword` puts it back, and the preview now fails unless the sword is broken after `reveal:cut`. Ask that the scene
+    **did what it is for**, not only that somebody arrived.
+    The **game's own record** has to agree as well as ours: an End the story called won, in a world whose Dragon nobody had
+    killed, woke one for the next to arrive (`AdminStory.noDragon`). And **what is asleep in unloaded ground is not gone**:
+    a Dragon whose fight was called off is saved with its chunk, `getDragons()` doesn't list it, and it flew over Sylar's
+    last cut minutes later. `AdminStory.dismiss` writes its id down (`EndData.dismissed`) and it is refused as it is read back.
+    **A film can be begun late:** its screens work out where it is from the tick they are told it began on, so the server puts the
+    place as that moment leaves it and tells them an earlier tick (`IronDoor.late`, for the breach in the sky). They play every
+    sound they are behind with at once, so only do it past a cut to silence. In a new world that tick is
+    below zero, which the player of films took for no film at all: every stop "passed" and only the photographs showed it.
+    **A film can be switched off,** and then it is over
+    in the tick it begins: ask whether it plays **or has** (`Stages.cold`, `Stages.door`), or the jump waits for it in vain.
+    **Break off what plays even when the story's record doesn't move** (`Stages.still`, in `callOff`): two places of one beat are
+    a jump apart, so nothing told the first one's film to stop. It went on over the second place, and the second film's step took
+    it for its own. **Once is not enough:** a scene that begins by itself when they are all in its place begins again before they are
+    moved out of it, so nothing of the chapter begins until a jump has stood them somewhere (`AdminJump.leaving`, asked in
+    `Gathering.here`, which every such scene goes through: a new one has to as well), and nothing moves a set for whoever is still
+    in it (`DeepHall.tick`: the iron opened again behind them). **Whoever the scene before brought** isn't there after a jump
+    (Peter and Lily in the street: `Stages.leave`). And **put a set back as its scene begins**, not only in a once-a-second look
+    that leaves playing scenes alone (`IronDoor.play`). So try places **of one line, one straight after another, in both directions**.
+    **A stop that needs something of the player** (armor that runs on power) is refused before anything changes, and says so in
+    the box first (`AdminJump.charge`); and what a scene takes from them is given back by the jump, or it can't be gone back to
+    (`EndBattle.recharge`). Look at every stop's photograph for **whether they can see it**: he stood 30 blocks off for that one.
+    Try a stop in a **brand new world**, not only after the one before it, and let the scene run on from there by itself
+    (`goeson` in the preview's `-Pjumps`, `ends` for the last film of Chapter One; `eaten` has the hole eat the End first).
   - **A button that can't be undone:** its warning in `AdminLayout.warning`. That alone makes it red and makes it ask.
   - **How a row is stopped:** its name in `AdminLayout.CANCELS`, unless "Cancel event" says it. "" where one of its own buttons does
     the same. The first photographs had "Cancel event" on objectives (it forgets every one) and on fourteen more where it wasn't one.
@@ -452,7 +497,9 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   crossed players. `-Ponly=` runs parts alone: `pages` (every page and place of both worlds, every line of the story open; fails for a
   name with no room), `compact` (the same pages at GUI scale 3), `story` (Go to here, a showing, who has to be there, the search),
   `tools` (start and stop, switches, settings, commands), `offline` ("Away_Hero", found by search, edits waiting, the skill
-  tree's reset) and `powers` (who gets which). It is a list of steps (`open`, `turn`, `press`, `sure` for one that asks, `photo`):
+  tree's reset), `powers` (who gets which) and, only when it is asked for, `jump` (taken to every stop of the story from a brand
+  new world with three stand-ins, photographed there twice; `-Pjumps=reveal:cut,dies,town` for some, `dies` being a death on the
+  way; about 40 minutes for all, so ask for the lines you changed). It is a list of steps (`open`, `turn`, `press`, `sure` for one that asks, `photo`):
   add yours to the part it belongs to. `AdminScreen.showPlace`, `showLine` and `showPart` open the menu anywhere, for any preview.
   Look at every changed screenshot. Run the whole gameplay suite
   after focused tests pass, and keep [player-guidance.md](../player-guidance.md) current.

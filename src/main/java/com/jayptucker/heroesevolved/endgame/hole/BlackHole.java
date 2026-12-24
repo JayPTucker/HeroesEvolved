@@ -94,6 +94,9 @@ public final class BlackHole {
         HeroesEvolved.LOGGER.info("The black hole opens at {} and draws {} players", at, ids.size());
     }
 
+    /** Whether it is pulling anybody in who isn't held yet (they are taken wherever they go, until it is reset). */
+    public static boolean pulling(MinecraftServer server) { return !HoleData.get(server).drawn().isEmpty(); }
+
     /** Who a hole may take: a living player in survival or adventure. */
     static boolean drawable(ServerPlayer p) { return p.isAlive() && !p.isSpectator() && !p.isCreative() && !HoleData.get(p.getServer()).holds(p.getUUID()); }
 

@@ -333,7 +333,8 @@ his Inheritance runs as before; his death opens a black hole (`endgame/hole`). P
   whose chunk wasn't loaded, or anything placed after the edge passed (a traveller's platform), is swept up every second
   (`EatFront.stragglers`, shown with `END_HOLE_BIT`). The chunks stay loaded while it eats (`VillageTickets.hold`, 13
   chunks). Tests eat only a box high over the test End (`HoleEater.only`), never the island other End tests stand on,
-  and the console's Eat asks twice.
+  and the console's Eat asks twice. The console alone can bring the island back (`EndIsland`: the world's own generator,
+  off the server's thread, laid only where there is air; then the pillars and crystals).
 - **Players watch a long scene from a ring, not a cage.** While it eats, everyone it drew is sprung each tick toward a
   turning spot on a ring outside the disc (`HoleGeometry.orbit`, `BlackHole.draw`): velocity eased toward
   `(spot - them) * .14`, firmer as the draw grows; nothing hurts them (`BlackHole.drawing` in `harm`). They are hauled

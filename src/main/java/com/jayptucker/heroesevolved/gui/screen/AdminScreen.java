@@ -84,7 +84,7 @@ public final class AdminScreen extends Screen {
     private final int[][] scroll = new int[Side.values().length][Page.values().length + 1];
     private final Map<String, Integer> listScroll = new HashMap<>();
     private String commandFilter = "", search = "", lastChosen = "";
-    /** The line "Go to here" was pressed on, until the server says what that would change. */
+    /** The line (and its stop) "Go to here" was pressed on, until the server says what that would do. */
     private String asked = "";
     private @Nullable Confirm confirm;
     private int confirmScroll, confirmHidden;
@@ -101,7 +101,11 @@ public final class AdminScreen extends Screen {
     private final Map<String, Integer> anchors = new HashMap<>();
 
     /** A question in front of the menu. {@code does} null: only something to be told. */
-    private record Confirm(String title, List<String> lines, String yes, @Nullable Runnable does) {}
+    private record Confirm(String title, List<String> lines, List<Answer> answers) {
+        Confirm(String title, List<String> lines, String yes, @Nullable Runnable does) { this(title, lines, does == null ? List.of() : List.of(new Answer(yes, does, yes + "."))); }
+    }
+    /** One answer to it, besides Back. */
+    private record Answer(String text, Runnable does, String tip) {}
     /** One button of a {@link #grid}. */
     private record Cell(String text, Runnable pressed, boolean active, boolean lit, int colour, String tip) {}
 
@@ -150,13 +154,36 @@ public final class AdminScreen extends Screen {
         if (!state.feedback().isEmpty()) feedback = state.feedback();
         var ask = state.story().ask();
         if (!asked.isEmpty() && ask.line().equals(asked)) {
-            Line line = AdminLayout.line(asked);
-            String id = asked, title = line == null ? id : line.title();
+            goes(asked, ask);
             asked = ""; confirmScroll = 0;
-            confirm = !ask.refused().isEmpty() ? new Confirm("Can't go to \"" + title + "\"", List.of(ask.refused()), "", null)
-                    : new Confirm("Go to \"" + title + "\"?", ask.changes().stream().map(c -> "- " + c).toList(), "Yes: go there", () -> send(Action.STORY_GO, id, 1));
         }
         rebuild();
+    }
+
+    /** What going to {@code id} would do, and the ways to do it. */
+    private void goes(String id, AdminStatePayload.Ask ask) {
+        int colon = id.indexOf(':');
+        Line line = AdminLayout.line(colon < 0 ? id : id.substring(0, colon));
+        AdminLayout.Stop stop = line == null || colon < 0 ? null : line.stop(id.substring(colon + 1));
+        String title = (line == null ? id : line.title()) + (stop == null ? "" : ": " + stop.title());
+        List<String> lines = new ArrayList<>();
+        List<Answer> answers = new ArrayList<>();
+        if (ask.stuck().isEmpty()) {
+            lines.addAll(ask.people());
+            answers.add(new Answer("Take " + who() + " there", () -> { send(Action.STORY_GO, id, 2); onClose(); }, "Everything above, for " + who() + ". The menu closes, and you are told how it goes."));
+            if (ClientAdminState.get().players().stream().filter(PlayerEntry::online).count() > 1)
+                answers.add(new Answer("Take everyone online", () -> { send(Action.STORY_GO, id, 3); onClose(); }, "Everything above, for everyone who is online. The story is put there for " + who() + ", and each of the others' own part of it for them."));
+        } else lines.add(ask.stuck());
+        if (!ask.changes().isEmpty()) {
+            lines.add("");
+            lines.add("THE STORY CHANGES");
+            ask.changes().forEach(c -> lines.add("- " + c));
+        }
+        // (The story alone has no stops: it is put where the line begins.)
+        if (ask.refused().isEmpty()) answers.add(new Answer("Only change the story", () -> send(Action.STORY_GO, id, 1), "Only what is under THE STORY CHANGES: nobody is taken anywhere, and nothing starts."));
+        else if (ask.stuck().isEmpty() && ask.changes().isEmpty()) { lines.add(""); lines.add(ask.refused()); }
+        else if (!ask.stuck().isEmpty() && !ask.refused().equals(ask.stuck())) lines.add(ask.refused());
+        confirm = new Confirm(ask.stuck().isEmpty() ? "Go to \"" + title + "\"?" : "Can't go to \"" + title + "\"", lines, answers);
     }
 
     /** Drawn again, with what was being typed in or pressed still in hand. */
@@ -318,6 +345,10 @@ public final class AdminScreen extends Screen {
             at = wrap(x(), at, w(), showing.status(), TEAL) + 3;
             at = grid(List.of(cell("Stop the showing", Action.EVENT_CANCEL, AdminEvents.SHOW, 0, true, false, "Stop the cutscene being shown. Nothing in a showing counts.")), x(), at, w(), 1) + 5;
         }
+        if (!state.story().going().isEmpty()) {
+            at = wrap(x(), at, w(), "On the way to " + state.story().going(), TEAL) + 3;
+            at = grid(List.of(new Cell("Stop going there", () -> send(Action.STORY_GO, "", 4), true, false, TEXT, "Stop where it has got to. What was done already stays done.")), x(), at, w(), 1) + 5;
+        }
         if (side == Side.NEW) at = cast(state, at) + 6;
         String open = openLine();
         for (Chapter chapter : AdminLayout.story(side)) {
@@ -345,8 +376,17 @@ public final class AdminScreen extends Screen {
             int x = x() + 10, w = w() - 10;
             at = wrap(x, at + 1, w, line.about(), MUTED) + 2;
             if (!whole) at = wrap(x, at, w, now, TEXT) + 4;
-            if (line.goes()) at = grid(List.of(new Cell(state == 1 ? "The story is here" : "Go to here…", () -> { asked = line.id(); send(Action.STORY_GO, line.id(), 0); }, target() != null, false, TEXT,
-                    "Put the story at this point to test it" + (target() == null ? ". Select a player first." : ", for " + who() + " and this world. It says what it will change and asks first."))), x, at, w, 1) + 4;
+            if (line.goes()) {
+                List<Cell> stops = new ArrayList<>();
+                for (var stop : line.stops()) {
+                    String to = line.id() + (stop.id().isEmpty() ? "" : ":" + stop.id());
+                    stops.add(new Cell(stop.id().isEmpty() ? "Go to here…" : stop.title() + "…", () -> { asked = to; send(Action.STORY_GO, to, 0); }, target() != null, false, TEXT,
+                            stop.tip() + (target() == null ? "\nSelect a player first." : "\nFor " + who() + ", from wherever they and the story are. It says what it will do and asks first.")));
+                }
+                at = grid(stops.subList(0, 1), x, at, w, 1);
+                if (stops.size() > 1) at = grid(stops.subList(1, stops.size()), x, wrap(x, at + 1, w, "Or start from:", MUTED) + 1, w, 3);
+                at += 4;
+            }
             for (Place place : line.places()) at = place(place, x, at, w, line.places().size() > 1 || !place.title().isEmpty(), now) + 4;
         }
         if (at > from) bars.add(new int[] {x() + 2, from, at - 3, open ? TEAL : RULE});
@@ -974,8 +1014,10 @@ public final class AdminScreen extends Screen {
         setFocused(null);
         int bw = Math.min(panelWidth - 24, 380), text = bw - 24;
         List<String> lines = new ArrayList<>();
-        for (String line : c.lines()) { lines.addAll(lines(line, text)); }
-        int room = panelHeight - 24 - 62, tall = Math.min(room, lines.size() * 11), bh = tall + 62;
+        for (String line : c.lines()) { if (line.isEmpty()) lines.add(""); else lines.addAll(lines(line, text)); }
+        // (Two to a row, and Back always the last of them.)
+        int each = (bw - 28) / 2, rows = c.answers().size() / 2 + 1, foot = 37 + rows * 25;
+        int room = panelHeight - 24 - foot, tall = Math.min(room, lines.size() * 11), bh = tall + foot;
         confirmHidden = Math.max(0, lines.size() * 11 - tall);
         confirmScroll = Math.clamp(confirmScroll, 0, confirmHidden);
         int bx = left + (panelWidth - bw) / 2, by = top + (panelHeight - bh) / 2;
@@ -997,9 +1039,12 @@ public final class AdminScreen extends Screen {
                 g.fill(bx + bw - 6, sy, bx + bw - 4, sy + thumb, RED);
             }
         });
-        int each = (bw - 28) / 2, under = by + bh - 28;
-        if (c.does() != null) button(c.yes(), bx + 12, under, each, 21, () -> { confirm = null; c.does().run(); rebuildWidgets(); }, true, false, RED, c.yes() + ".");
-        button("Back", bx + bw - 12 - each, under, each, 21, () -> { confirm = null; rebuildWidgets(); }, true, false, TEXT, "Change nothing.");
+        int under = by + bh - 3 - rows * 25;
+        for (int i = 0; i < c.answers().size(); i++) {
+            Answer a = c.answers().get(i);
+            button(a.text(), i % 2 == 0 ? bx + 12 : bx + bw - 12 - each, under + i / 2 * 25, each, 21, () -> { confirm = null; a.does().run(); if (minecraft != null && minecraft.screen == this) rebuildWidgets(); }, true, false, RED, a.tip());
+        }
+        button("Back", bx + bw - 12 - each, under + (rows - 1) * 25, each, 21, () -> { confirm = null; rebuildWidgets(); }, true, false, TEXT, "Change nothing.");
     }
 
     // ------------------------------------------------------------------

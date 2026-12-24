@@ -313,4 +313,22 @@ public final class NewWorld {
         com.jayptucker.heroesevolved.data.LifelongFlags.set(p, ENDER_TOLD);
         p.sendSystemMessage(Component.translatable("newworld.heroesevolved.ender_chest").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
     }
+
+    /** Where somebody has room to stand and sees {@code middle}, on its own floor (never a roof over it), those nearest {@code r} blocks off first. */
+    public static java.util.List<BlockPos> round(ServerLevel level, BlockPos middle, double r) {
+        int far = (int) Math.ceil(r) + 2;
+        java.util.List<BlockPos> out = new java.util.ArrayList<>();
+        for (BlockPos at : BlockPos.betweenClosed(middle.offset(-far, -1, -far), middle.offset(far, 1, far)))
+            if (at.distSqr(middle) >= 4 && sees(level, at, middle)) out.add(at.immutable());
+        out.sort(java.util.Comparator.comparingDouble(at -> Math.abs(Math.sqrt(at.distSqr(middle)) - r)));
+        return out;
+    }
+    private static boolean sees(ServerLevel level, BlockPos at, BlockPos middle) {
+        BlockPos under = at.below();
+        if (!level.getBlockState(under).isFaceSturdy(level, under, net.minecraft.core.Direction.UP) || !level.getFluidState(at).isEmpty()
+                || !level.getBlockState(at).getCollisionShape(level, at).isEmpty() || !level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty()) return false;
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(Vec3.atBottomCenterOf(at).add(0, 1.6, 0), Vec3.atCenterOf(middle), net.minecraft.world.level.ClipContext.Block.VISUAL,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || hit.getBlockPos().equals(middle);
+    }
 }
