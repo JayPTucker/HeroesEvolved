@@ -47,7 +47,7 @@ public final class MirageGeometry {
         OASIS(Kind.FRONT, 0, 0, 0, 2), IMAGE(Kind.FRONT, 0, 0, 0, 0),
         BLAME(Kind.TURNCOAT, 0, 0, 0, 1), ARROW(Kind.TURNCOAT, 0, 0, 0, 1), RUDE(Kind.TURNCOAT, 0, 0, 0, 1),
         GIANT(Kind.TALE, 6, 1.2, 2, 6), HAND(Kind.TALE, 4.5, 1.6, 1.4, 5), STEPPING(Kind.TALE, 0, 0, 0, 4),
-        LAVA(Kind.TALE, 0, 0, 0, 5), TOWN(Kind.TALE, 0, 0, 0, 12);
+        LAVA(Kind.TALE, 0, 0, 0, 5), TOWN(Kind.TALE, 0, 0, 0, 8.5);
         public final Kind kind;
         public final double keep, wide, high, blow;
         Shape(Kind kind, double keep, double wide, double high, double blow) { this.kind = kind; this.keep = keep; this.wide = wide; this.high = high; this.blow = blow; }

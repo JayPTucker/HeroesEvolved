@@ -24,10 +24,12 @@ public record GuidanceData(boolean enabled, long seen) {
         LATE_LIGHT(14, null), SHADOWS(15, null), OLD_THINGS(16, null), RIPE(17, null), LOAD(18, null), ONE_MORE(19, null), TOGETHER(20, null),
         /** The new world's, each when it first comes up, power or no power: on their feet after the fall, in a town, and with
          *  one of the tall ones in sight ({@link #HERE}). */
-        LANDING(21, null), FIRST_TOWN(22, null), TALL_ONES(23, null);
+        LANDING(21, null), FIRST_TOWN(22, null), TALL_ONES(23, null),
+        /** A Mirage's: the first lie of theirs that is believed all the way. */
+        BELIEF(25, null);
 
         /** The new powers' own notes, in the order they are given. */
-        private static final java.util.List<Hint> OWN = java.util.List.of(LATE_LIGHT, SHADOWS, OLD_THINGS, RIPE, LOAD, ONE_MORE, TOGETHER);
+        private static final java.util.List<Hint> OWN = java.util.List.of(LATE_LIGHT, SHADOWS, OLD_THINGS, BELIEF, RIPE, LOAD, ONE_MORE, TOGETHER);
 
         /** The new world's notes, the pressing one first. They come before any other: whoever needs them has just lost everything else. */
         private static final java.util.List<Hint> HERE = java.util.List.of(TALL_ONES, LANDING, FIRST_TOWN);
