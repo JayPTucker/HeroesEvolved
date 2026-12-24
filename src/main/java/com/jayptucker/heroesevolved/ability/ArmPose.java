@@ -90,7 +90,7 @@ public enum ArmPose {
      *  forming orb, then pushed out (Ball Lightning); a braced, straight-armed lance (Arc Lance); a palm laid on
      *  metal (Circuit Thread); fists clenched at the sides as current floods the body (Overcharge); a palm driven
      *  down into the ground (Ground Sink); a two-finger point that plants an anchor (Arc Lattice). */
-    ELECTRO_RIDE, ELECTRO_CUP, ELECTRO_LANCE, ELECTRO_TOUCH, ELECTRO_OVERCHARGE, ELECTRO_GROUND, ELECTRO_POINT,
+    ELECTRO_RIDE, ELECTRO_CUP, ELECTRO_LANCE, ELECTRO_OVERCHARGE, ELECTRO_GROUND, ELECTRO_POINT,
     /** Superspeed's skills: a boxer's guard (Reflex Focus), arms flung low and flickering (Speed Mirage), a fist
      *  driven through (Momentum Strike), a javelin throw (Lightning Throw), an arm round someone's shoulders
      *  (Slipstream Rescue) and open hands held perfectly still (Perception). */

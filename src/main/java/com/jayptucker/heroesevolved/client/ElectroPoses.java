@@ -152,11 +152,6 @@ public final class ElectroPoses {
                 set(main, x + rub, in * Mth.lerp(press, .5F, .06F) * (1 - jolt), -in * .3F * jolt * (1 - rest));
                 set(off, x - rub, -in * Mth.lerp(press, .5F, .06F) * (1 - jolt), in * .3F * jolt * (1 - rest));
             }
-            case ELECTRO_TOUCH -> {
-                float reach = move(age, -.4F, 4, Ease.DRIVE), hum = Mth.sin(time * 3.1F) * .025F;
-                set(main, Mth.lerp(reach, -.4F, aimX + .16F) + hum, aimY, 0);
-                set(off, .4F * reach, 0, in * .6F * reach);
-            }
             case ELECTRO_OVERCHARGE -> {
                 float flood = move(age, 0, FLOODED, Ease.SMOOTH), flex = move(age, FLOODED, FLOODED + 3, Ease.SNAP);
                 float shake = Mth.sin(time * 3.7F) * (.02F + .05F * flood) * (1 - flex);
@@ -276,7 +271,6 @@ public final class ElectroPoses {
             case ELECTRO_RELEASE -> GAP.to(new FirstHand(.6F, -.28F, -.46F, -42, -20, 0), move(age, -.8F, ARRIVED, Ease.SNAP)).to(FirstHand.LOW, move(age, 5, 12, Ease.SMOOTH));
             case ELECTRO_JUMP -> GAP.by(-.02 + .03 * Beats.wave(age, 2.6F, main ? 1 : -1) * (1 - move(age, RUBBED - 1, RUBBED, Ease.SMOOTH)), 0, 0).to(FLOOR.by(-.08, .08, 0), move(age, RUBBED, JOLTED - 1, Ease.DRIVE))
                     .to(FirstHand.OPEN.by(.04, .04, .04), move(age, JOLTED, JOLTED + 1.5F, Ease.SNAP)).to(FirstHand.LOW, move(age, 13, 19, Ease.SMOOTH));
-            case ELECTRO_TOUCH -> main ? FirstHand.HIP.to(FirstHand.AHEAD.by(.03 + hum, -.02, 0), move(age, -.4F, 4, Ease.DRIVE)) : FirstHand.GONE;
             case ELECTRO_OVERCHARGE -> FirstHand.LOW.to(FirstHand.CHEST.by(3 * hum, 3 * hum, 0), move(age, 0, FLOODED, Ease.SMOOTH)).to(FirstHand.WIDE.by(-.1, .1, 0), move(age, FLOODED, FLOODED + 3, Ease.SNAP));
             case ELECTRO_HAUL -> main ? FirstHand.HIP.to(FirstHand.AHEAD.by(-.04, .02, -.06), move(age, 0, 3, Ease.DRIVE)) : FirstHand.LOW;
             case ELECTRO_REEL -> main ? FirstHand.AHEAD.to(FirstHand.HIP.by(0, 0, .04), move(age, -.4F, 3, Ease.DRIVE)).to(FirstHand.LOW, move(age, 6, 11, Ease.SMOOTH)) : FirstHand.LOW.to(FirstHand.AHEAD.by(.1, -.08, .04), move(age, -.4F, 3, Ease.DRIVE) * (1 - move(age, 6, 11, Ease.SMOOTH)));

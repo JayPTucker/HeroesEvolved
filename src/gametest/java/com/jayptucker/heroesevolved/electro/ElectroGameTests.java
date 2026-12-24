@@ -1,418 +1,412 @@
 package com.jayptucker.heroesevolved.electro;
 
-import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
+import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.data.ModDataAttachments;
-import com.jayptucker.heroesevolved.electro.ElectroGeometry;
+import com.jayptucker.heroesevolved.combat.FightingStyles;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
-import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
-import com.mojang.authlib.GameProfile;
-import io.netty.channel.embedded.EmbeddedChannel;
+import com.jayptucker.heroesevolved.newpower.Captives;
+import com.jayptucker.heroesevolved.newpower.NewHero;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.newpower.Press;
+import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.Connection;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.PlayerList;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import java.lang.reflect.Field;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import static com.jayptucker.heroesevolved.electro.ElectroGeometry.*;
+import static com.jayptucker.heroesevolved.newpower.NewHero.hurt;
 
-/** The rebuilt Electrokinesis kit: tap and hold, Charge, the delayed strike, the scar, the wind-up. */
+/**
+ * The circuit and the five moves that do something to it: a strike lays a line and takes a rung, an open line harms nobody,
+ * closing it strikes everyone on it on one tick, and what each of the six presses does. The tree is in
+ * {@link ElectroTreeGameTests}, the fighting style in {@link ElectroCombatGameTests}, metal and water in
+ * {@link ConductionGameTests}.
+ */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class ElectroGameTests {
-    private static ServerPlayer player(GameTestHelper h, int level) {
-        ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "electro-test")) {
-            @Override public boolean isInvulnerableTo(DamageSource damage) { return false; }
-            // FakePlayers ignore connection teleports; move them directly.
-            @Override public void teleportTo(double x, double y, double z) { absMoveTo(x, y, z); }
-        };
-        try {
-            Connection connection = p.connection.getConnection();
-            Field channel = Connection.class.getDeclaredField("channel"); channel.setAccessible(true);
-            if (connection.channel() == null) channel.set(connection, new EmbeddedChannel());
-            Field grace = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");
-            grace.setAccessible(true); grace.setInt(p, 0);
-        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
-        p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 3)))); p.setYRot(0); p.setXRot(0);
-        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty()
-                .assignDormant(ModAbilities.ELECTROKINESIS_ID).unlock(ModAbilities.ELECTROKINESIS_ID));
-        PlayerProgressionService.setLevel(p, level);
-        PlayerEnergyService.restore(p, PlayerEnergyService.getMaximumEnergy(p));
-        return p;
-    }
+    static final String CHAIN = "electro_chain_lightning", BALL = "electro_ball_lightning", SHORT = "electro_storm_surge", RIDE = "electro_ride_the_lightning",
+            STRIKE = "electro_thunderstrike";
 
-    /** Orbs, strikes and scars find their owner through the player list, so tests that use them register the player. */
-    @SuppressWarnings("unchecked")
-    private static void register(ServerPlayer player) {
-        PlayerList list = player.getServer().getPlayerList();
-        try {
-            Field players = PlayerList.class.getDeclaredField("players"); players.setAccessible(true);
-            Field byId = PlayerList.class.getDeclaredField("playersByUUID"); byId.setAccessible(true);
-            ((List<ServerPlayer>) players.get(list)).add(player);
-            ((Map<UUID, ServerPlayer>) byId.get(list)).put(player.getUUID(), player);
-        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    static NewHero hero(GameTestHelper h, int level, String... nodes) {
+        String[] ids = new String[nodes.length];
+        for (int i = 0; i < nodes.length; i++) ids[i] = "electrokinesis_" + nodes[i];
+        NewHero hero = new NewHero(h, ModAbilities.ELECTROKINESIS_ID, level, ids);
+        Rungs.RUNGS.fill(hero.p);
+        return hero;
     }
+    static void hold(NewHero hero, String move) { hero.ready(); AbilityUseResult r = hero.press(move); hero.ok(r == AbilityUseResult.SUCCESS, move + " casts: " + r + " (" + hero.told + ")"); }
+    static void tap(NewHero hero, String move) { hold(hero, move); hero.release(move); }
+    static void at(NewHero hero, LivingEntity foe) { hero.look(foe.getBoundingBox().getCenter()); }
+    /** A line laid without its bolts. */
+    static void line(NewHero hero, LivingEntity... foes) { for (LivingEntity t : foes) hero.ok(Circuit.link(hero.p, t, 1, false), "Fixture: " + t + " goes on the line (" + Rungs.RUNGS.home(hero.p) + " rungs home)"); }
+    static boolean near(double a, double b, double by) { return Math.abs(a - b) <= by; }
 
-    @SuppressWarnings("unchecked")
-    private static void unregister(ServerPlayer player, Entity... targets) {
-        ElectroService.forget(player);
-        PlayerList list = player.getServer().getPlayerList();
-        try {
-            Field players = PlayerList.class.getDeclaredField("players"); players.setAccessible(true);
-            Field byId = PlayerList.class.getDeclaredField("playersByUUID"); byId.setAccessible(true);
-            ((List<ServerPlayer>) players.get(list)).remove(player);
-            ((Map<UUID, ServerPlayer>) byId.get(list)).remove(player.getUUID());
-        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
-        for (Entity target : targets) target.discard();
-    }
+    // ---- The rule
 
-    private static LivingEntity target(GameTestHelper h, Vec3 at) {
-        var target = EntityType.PILLAGER.create(h.getLevel());
-        target.setNoAi(true); target.setPersistenceRequired();
-        target.moveTo(at.x, at.y, at.z, 180, 0);
-        h.getLevel().addFreshEntity(target);
-        return target;
-    }
-
-    private static boolean hurt(LivingEntity target) {
-        return target.getHealth() < target.getMaxHealth();
-    }
-
-    @GameTest(template = "rewind_empty", batch = "electro.hold", timeoutTicks = 80)
-    public static void tapFiresABoltAndHoldingBecomesLiveCurrent(GameTestHelper h) {
-        ServerPlayer p = player(h, 3);
-        LivingEntity pillager = target(h, p.position().add(0, 0, 6));
-        ElectroService.press(p, 3);
-        ElectroService.release(p);
-        h.assertTrue(ElectroService.boltInFlight(p) && !hurt(pillager), "A tap sends the leader out at once; the hit waits for the return stroke");
-        h.runAfterDelay(ElectroGeometry.LEADER_TICKS + 1, () -> {
-            h.assertTrue(hurt(pillager), "The bolt lands on LEADER_TICKS, as its return stroke is drawn");
-            h.assertTrue(!ElectroService.boltInFlight(p), "A bolt with no hop left ends when it lands");
-            pillager.setHealth(pillager.getMaxHealth());
-            pillager.invulnerableTime = 0;
-            ElectroService.press(p, 3);
+    /** Two bolts, two foes, one line that harms nobody; a palm to the floor, and both are struck on the same tick, by the sum of it. */
+    @GameTest(template = "rewind_empty", batch = "electro.line", timeoutTicks = 120)
+    public static void aBoltLeavesALineThatHarmsNobodyUntilItCloses(GameTestHelper h) {
+        NewHero hero = hero(h, 5);
+        Pillager one = hero.foe(-1.5, 5, true), two = hero.foe(2, 6, true);
+        float[] before = new float[2];
+        hero.check(() -> { at(hero, one); tap(hero, CHAIN); hero.ok(hurt(one) == 0, "The hit waits for the return stroke"); });
+        hero.after(LEADER_TICKS + 2, () -> {
+            hero.ok(near(hurt(one), BOLT * NewPowers.grown(5), .6), "The bolt lands as its stroke is drawn: " + hurt(one));
+            hero.ok(Circuit.on(hero.p, one) && Rungs.RUNGS.home(hero.p) == 2, "It is on the line, for a rung: " + Rungs.RUNGS.home(hero.p));
+            at(hero, two); tap(hero, CHAIN);
         });
-        h.runAfterDelay(30 + ElectroGeometry.LEADER_TICKS + 1, () -> {
-            try {
-                h.assertTrue(ElectroService.isHolding(p), "Holding the key keeps Live Current going");
-                h.assertTrue(hurt(pillager), "Live Current hurts its target while it holds it");
-                h.assertTrue(pillager.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Live Current locks the target's muscles");
-                ElectroService.release(p);
-                h.assertTrue(!ElectroService.isHolding(p), "Letting go ends the stream");
-                h.succeed();
-            } finally { ElectroService.forget(p); pillager.discard(); }
+        hero.after(LEADER_TICKS * 2 + 5, () -> {
+            hero.ok(Circuit.foes(hero.p).equals(java.util.List.of(one, two)), "The line runs on from the last: " + Circuit.foes(hero.p));
+            before[0] = hurt(one); before[1] = hurt(two);
+        });
+        hero.after(40, () -> {
+            hero.ok(hurt(one) == before[0] && hurt(two) == before[1], "An open line harms nobody");
+            tap(hero, SHORT);
+        });
+        hero.after(40 + PALM_DOWN, () -> hero.ok(hurt(one) == before[0] && hurt(two) == before[1], "Not before the front has run"));
+        hero.finish(40 + PALM_DOWN + CLOSE_FRONT + 2, () -> {
+            double each = closing(2, 1) * NewPowers.grown(5);
+            hero.ok(near(hurt(one) - before[0], each, .7) && near(hurt(two) - before[1], each, .7), "Both take the weight of both, " + each + ": " + (hurt(one) - before[0]) + ", " + (hurt(two) - before[1]));
+            hero.ok(!Circuit.open(hero.p) && Rungs.RUNGS.home(hero.p) == 3, "and every rung flies home: " + Rungs.RUNGS.home(hero.p));
         });
     }
 
-    @GameTest(template = "rewind_empty", batch = "electro.charge")
-    public static void chargeBuildsAndOverchargeEmpowersTheNextPower(GameTestHelper h) {
-        ServerPlayer p = player(h, 4);
-        LivingEntity pillager = target(h, p.position().add(0, 0, 6));
-        ElectroService.chainLightning(p, 4);
-        h.runAfterDelay(ElectroGeometry.LEADER_TICKS + 1, () -> {
-            try {
-                h.assertTrue(ElectroService.charge(p) > 0, "Shocking a foe builds Charge, once the bolt lands");
-                ElectroService.fillCharge(p);
-                h.assertTrue(ElectroService.charge(p) == ElectroService.MAX_CHARGE, "Charge fills to its maximum");
-                pillager.invulnerableTime = 0;
-                ElectroService.chainLightning(p, 4);
-                h.assertTrue(ElectroService.charge(p) < ElectroService.MAX_CHARGE, "An Overcharged bolt spends the full Charge on the release");
-                // An Overcharged Thunderstrike calls three strikes.
-                ElectroService.fillCharge(p);
-                p.setXRot(40);
-                h.assertTrue(ElectroService.thunderstrike(p, 4), "There is ground to strike");
-                h.assertTrue(ElectroService.pendingStrikes(p) == 3, "Overcharged Thunderstrike strikes three times, got " + ElectroService.pendingStrikes(p));
-                h.succeed();
-            } finally { ElectroService.forget(p); pillager.discard(); }
+    /** The same foe again: the line winds round it, and it takes the whole weight by itself. A rung each, and with none left a bolt is only a bolt. */
+    @GameTest(template = "rewind_empty", batch = "electro.wind", timeoutTicks = 140)
+    public static void strikingTheSameFoeWindsTheLineRoundIt(GameTestHelper h) {
+        NewHero hero = hero(h, 5);
+        Pillager foe = hero.foe(0, 5, true);
+        for (int i = 0; i < 4; i++) hero.after(1 + i * 12, () -> { at(hero, foe); tap(hero, CHAIN); });
+        hero.after(48, () -> {
+            hero.ok(Circuit.turns(hero.p, foe) == 3, "Three turns, for three rungs: " + Circuit.turns(hero.p, foe));
+            hero.ok(hurt(foe) > BOLT * 3.6, "The fourth still struck: " + hurt(foe));
+            hero.ok(hero.told.contains("rung"), "and said why it left nothing: " + hero.told);
+        });
+        float[] before = new float[1];
+        hero.after(49, () -> { before[0] = hurt(foe); tap(hero, SHORT); });
+        hero.finish(50 + PALM_DOWN + CLOSE_FRONT + 2, () -> {
+            double took = hurt(foe) - before[0], want = closing(3, 3) * NewPowers.grown(5);
+            hero.ok(near(took, want, .8) && want > closing(3, 1) * 1.4, "All of it, on one body, " + want + ": " + took);
         });
     }
 
-    /** Trello #282: past halfway, any ability that is not Electrokinesis's own drinks the Charge and hits harder. */
+    /** Before the palm that closes it opens at Level 3, the last rung going out closes the line by itself. */
+    @GameTest(template = "rewind_empty", batch = "electro.last_rung", timeoutTicks = 60)
+    public static void belowLevelThreeTheLastRungClosesIt(GameTestHelper h) {
+        NewHero hero = hero(h, 1);
+        Pillager one = hero.foe(-2, 5, true), two = hero.foe(0, 5, true), three = hero.foe(2, 5, true);
+        hero.check(() -> { line(hero, one, two); hero.ok(!Circuit.closing(hero.p), "Two of three: it stays open"); line(hero, three); hero.ok(Circuit.closing(hero.p), "The third closes it"); });
+        hero.finish(12, () -> hero.ok(hurt(one) > 4 && near(hurt(one), hurt(three), .1) && !Circuit.open(hero.p), "Everyone on it is struck: " + hurt(one)));
+    }
+
+    /** Sixteen blocks between two of them and that piece snaps; its rung finds its own way home, three seconds later. */
+    @GameTest(template = "rewind_empty", batch = "electro.snap", timeoutTicks = 120)
+    public static void aLineStretchedTooFarSnapsAndGivesItsRungBack(GameTestHelper h) {
+        NewHero hero = hero(h, 5);
+        Pillager one = hero.foe(0, 4, true), two = hero.foe(2, 4, true);
+        hero.check(() -> { line(hero, one, two); two.setNoGravity(true); two.setPos(one.position().add(0, 18, 0)); });
+        hero.after(3, () -> hero.ok(Circuit.on(hero.p, one) && !Circuit.on(hero.p, two) && hurt(two) == 0, "It snapped, and hurt nobody"));
+        hero.after(20, () -> hero.ok(Rungs.RUNGS.home(hero.p) == 1, "Not home yet: " + Rungs.RUNGS.home(hero.p)));
+        hero.finish(RUNG_HOME + 8, () -> hero.ok(Rungs.RUNGS.home(hero.p) == 2, "Home: " + Rungs.RUNGS.home(hero.p)));
+    }
+
+    /** Everyone on the same iron floor was on the line all along; a friend on it is lit up instead of hurt. */
+    @GameTest(template = "rewind_empty", batch = "electro.metal", timeoutTicks = 60)
+    public static void metalJoinsThemAndFriendsAreLitInstead(GameTestHelper h) {
+        NewHero hero = hero(h, 5), friend = new NewHero(h, ModAbilities.ELECTROKINESIS_ID, 1, true);
+        for (int x = 2; x <= 8; x++) for (int z = 5; z <= 9; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.IRON_BLOCK);
+        Pillager struck = hero.foe(-1, 5, true), beside = hero.foe(2, 5, true);
+        hero.check(() -> {
+            friend.p.setPos(hero.p.position().add(-2.5, 0, 1)); hero.ally(friend);
+            Circuit.link(hero.p, struck, 1, false); Circuit.link(hero.p, friend.p, 1, false);
+            hero.ok(Circuit.posts(hero.p).size() == 2 && Circuit.foes(hero.p).size() == 1, "A friend rides on it as a friend");
+            tap(hero, SHORT);
+        });
+        hero.after(PALM_DOWN + CLOSE_FRONT + 2, () -> {
+            hero.ok(hurt(struck) > 3 && near(hurt(beside), hurt(struck), .8), "The iron joined the other: " + hurt(struck) + ", " + hurt(beside));
+            hero.ok(friend.p.getHealth() == friend.p.getMaxHealth() && ElectroNodes.lit(friend.p), "The friend carries a spark");
+            float before = hurt(beside);
+            beside.invulnerableTime = 0;
+            beside.hurt(friend.p.damageSources().playerAttack(friend.p), 1);
+            hero.ok(hurt(beside) - before > BOLT && !ElectroNodes.lit(friend.p) && Circuit.on(hero.p, beside), "and their next blow has it in, and brings its foe on: " + (hurt(beside) - before));
+        });
+        hero.finish(PALM_DOWN + CLOSE_FRONT + 4, friend::clean);
+    }
+
+    // ---- The five moves
+
+    /** Held, the stream stays on its foe, locks it and keeps winding; it is paid for as it runs, and its key ends it. */
+    @GameTest(template = "rewind_empty", batch = "electro.stream", timeoutTicks = 100)
+    public static void liveCurrentWindsItsFoeWhileItIsHeld(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        Pillager foe = hero.foe(0, 5, true);
+        hero.check(() -> { at(hero, foe); hold(hero, CHAIN); });
+        hero.after(Press.HOLD + 26, () -> {
+            hero.ok(ElectroMoves.flagged(hero.p, ElectroMoves.STREAMING), "It runs while the key is down");
+            hero.ok(Circuit.turns(hero.p, foe) >= 2 && hurt(foe) > 5, "winding as it goes: " + Circuit.turns(hero.p, foe) + " turns, " + hurt(foe));
+            hero.ok(PlayerEnergyService.getEnergy(hero.p) < PlayerEnergyService.getMaximumEnergy(hero.p) - 15, "and is paid for: " + PlayerEnergyService.getEnergy(hero.p));
+            hero.release(CHAIN);
+        });
+        hero.finish(Press.HOLD + 30, () -> hero.ok(!ElectroMoves.flagged(hero.p, ElectroMoves.STREAMING), "It ends when the key is up"));
+    }
+
+    /** Chain Lightning's other presses: it forks in the air, jumps on in a run, puts a thing on the line, and winds twice after a dodge. */
+    @GameTest(template = "rewind_empty", batch = "electro.chain_presses", timeoutTicks = 140)
+    public static void chainLightningChangesWithHowItIsPressed(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        Pillager one = hero.foe(-1, 5, true), two = hero.foe(2, 6, true);
+        BlockPos lamp = new BlockPos(1, 2, 6);
+        h.setBlock(lamp, Blocks.REDSTONE_LAMP);
+        Vec3 ground = hero.p.position();
+        hero.check(() -> { hero.lift(1.6); at(hero, one); tap(hero, CHAIN); });
+        hero.after(10, () -> { hero.ok(Circuit.foes(hero.p).size() == 2, "In the air it forks: " + Circuit.foes(hero.p).size()); reset(hero, ground); });
+        hero.after(12, () -> { hero.p.setSprinting(true); at(hero, one); tap(hero, CHAIN); });
+        hero.after(24, () -> { hero.ok(Circuit.foes(hero.p).size() == 2, "Sprinting, it jumps on to one more: " + Circuit.foes(hero.p).size()); reset(hero, ground); });
+        hero.after(26, () -> { hero.p.setShiftKeyDown(true); hero.look(h.absolutePos(lamp).getCenter()); tap(hero, CHAIN); });
+        hero.after(36, () -> {
+            hero.ok(Circuit.posts(hero.p).size() == 1 && h.absolutePos(lamp).equals(Circuit.posts(hero.p).getFirst().block), "Sneaking, the thing itself joins: " + Circuit.posts(hero.p).size());
+            hero.p.setShiftKeyDown(false);
+            tap(hero, SHORT);
+        });
+        hero.after(48, () -> { hero.ok(h.getBlockState(lamp).getValue(net.minecraft.world.level.block.RedstoneLampBlock.LIT), "and closing the circuit works it"); reset(hero, ground); });
+        hero.after(50, () -> { Press.dodge(hero.p, one); tap(hero, CHAIN); });
+        hero.finish(62, () -> hero.ok(Circuit.turns(hero.p, one) == 2, "After a dodge, twice round whoever swung: " + Circuit.turns(hero.p, one)));
+    }
+    /** The line off, the rungs home, both feet down. */
+    static void reset(NewHero hero, Vec3 ground) {
+        Circuit c = Circuit.of(hero.p);
+        if (c != null) c.clear(true);
+        hero.p.setSprinting(false); hero.p.setShiftKeyDown(false); hero.p.setPos(ground); hero.p.setOnGround(true); hero.p.setDeltaMovement(Vec3.ZERO);
+        Rungs.RUNGS.fill(hero.p);
+    }
+
+    /** A slung ball puts whoever it passes on the line; fed in the palm it bursts into as many lines at once. */
+    @GameTest(template = "rewind_empty", batch = "electro.ball", timeoutTicks = 160)
+    public static void ballLightningJoinsWhoeverItPassesAndFedItBursts(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        Pillager one = hero.foe(-1, 4, true), two = hero.foe(1.5, 7, true);
+        Vec3 ground = hero.p.position();
+        hero.check(() -> { hero.look(hero.p.getEyePosition().add(0, -.1, 5)); tap(hero, BALL); });
+        hero.after(50, () -> {
+            hero.ok(Circuit.on(hero.p, one) && Circuit.on(hero.p, two), "It drifted past both: " + Circuit.foes(hero.p).size());
+            hero.ok(hurt(one) > 1 && hurt(one) < 8, "and barely stung them: " + hurt(one));
+            reset(hero, ground);
+        });
+        hero.after(64, () -> { hero.look(hero.p.getEyePosition().add(0, -.1, 5)); hold(hero, BALL); });
+        hero.after(90, () -> { hero.ok(ElectroMoves.flagged(hero.p, ElectroMoves.FEEDING) && Rungs.RUNGS.home(hero.p) < 5, "Held, it is fed: " + Rungs.RUNGS.home(hero.p)); hero.release(BALL); });
+        hero.finish(94, () -> {
+            int turns = Circuit.turns(hero.p, one) + Circuit.turns(hero.p, two);
+            hero.ok(Circuit.on(hero.p, one) && Circuit.on(hero.p, two) && turns >= 2, "Let go, it bursts into a line each: " + turns);
+        });
+    }
+
+    /** Left hanging it is a post of the line. */
+    @GameTest(template = "rewind_empty", batch = "electro.post", timeoutTicks = 60)
+    public static void aBallLeftHangingIsAPost(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        Pillager foe = hero.foe(0, 9, true);
+        hero.check(() -> { hero.p.setShiftKeyDown(true); tap(hero, BALL); hero.ok(Circuit.posts(hero.p).size() == 1 && Circuit.posts(hero.p).getFirst().body == null, "It is on the line itself"); });
+        hero.finish(20, () -> { hero.ok(Circuit.link(hero.p, foe, 1, false) && Circuit.posts(hero.p).size() == 2, "and the line goes on from it"); });
+    }
+
+    /** Kept closed, everyone on it is locked where they stand and struck again; drunk, it runs into its owner. With nothing on it, it is refused for nothing. */
+    @GameTest(template = "rewind_empty", batch = "electro.keep", timeoutTicks = 160)
+    public static void deadShortKeptAndDrunk(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        Pillager foe = hero.foe(0, 4, false);
+        Vec3 ground = hero.p.position();
+        float[] before = new float[1];
+        hero.check(() -> {
+            hero.ready();
+            hero.ok(hero.press(SHORT) != AbilityUseResult.SUCCESS && PlayerEnergyService.getEnergy(hero.p) == PlayerEnergyService.getMaximumEnergy(hero.p), "Nothing on the line: nothing spent");
+            line(hero, foe); hold(hero, SHORT);
+        });
+        hero.after(PALM_DOWN + CLOSE_FRONT + 3, () -> before[0] = hurt(foe));
+        hero.after(PALM_DOWN + CLOSE_FRONT + 30, () -> {
+            hero.ok(ElectroMoves.flagged(hero.p, ElectroMoves.KEEPING) && Captives.is(foe, Captives.How.HELD), "Kept down, it is locked where it stands");
+            hero.ok(hurt(foe) > before[0] + 1, "and struck again: " + before[0] + " to " + hurt(foe));
+            hero.release(SHORT);
+        });
+        hero.after(PALM_DOWN + CLOSE_FRONT + 34, () -> { hero.ok(!Circuit.open(hero.p) && Rungs.RUNGS.home(hero.p) == 5, "Lifted, the rungs come home: " + Rungs.RUNGS.home(hero.p)); reset(hero, ground); foe.setNoAi(true); });
+        int[] had = new int[1];
+        hero.after(60, () -> {
+            line(hero, foe);
+            hero.p.setShiftKeyDown(true); tap(hero, SHORT);
+            PlayerEnergyService.consumeUpTo(hero.p, 60); had[0] = PlayerEnergyService.getEnergy(hero.p);
+            before[0] = hurt(foe);
+        });
+        hero.finish(62 + PALM_DOWN + CLOSE_FRONT, () -> {
+            hero.ok(PlayerEnergyService.getEnergy(hero.p) >= had[0] + 3, "Drunk, it is stamina: " + had[0] + " to " + PlayerEnergyService.getEnergy(hero.p));
+            hero.ok(hurt(foe) - before[0] < BOLT * 1.3 && Rungs.RUNGS.home(hero.p) == 5, "and hardly a blow at all: " + (hurt(foe) - before[0]));
+        });
+    }
+
+    /** They run their own line and step out behind the last of it; with none, twelve blocks ahead along the ground. */
+    @GameTest(template = "rewind_empty", batch = "electro.ride", timeoutTicks = 100)
+    public static void rideTheLightningRunsTheLine(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        Pillager one = hero.foe(-2, 3, true), two = hero.foe(1, 6, true);
+        Vec3 ground = hero.p.position();
+        hero.check(() -> { line(hero, one, two); tap(hero, RIDE); });
+        hero.after(4, () -> {
+            hero.ok(hero.p.getZ() > two.getZ() - .5 && hero.p.distanceTo(two) < 3, "Out behind the last: " + hero.p.position().subtract(two.position()));
+            hero.ok(hurt(one) > 1 && hurt(two) > 1 && Circuit.foes(hero.p).size() == 2, "and it shocked them on the way, still on the line");
+            hero.ok(hero.p.getHealth() == hero.p.getMaxHealth(), "at no cost to its rider");
+            one.setPos(ground.add(4, 0, 6)); two.setPos(ground.add(4, 0, 7));
+            reset(hero, ground); hero.p.setYRot(0); hero.p.setXRot(12);
+        });
+        hero.finish(12, () -> {
+            tap(hero, RIDE);
+            hero.ok(hero.p.position().distanceTo(ground) > 5 && near(hero.p.getY(), ground.y, .1), "With no line, straight ahead along the ground: " + hero.p.position().subtract(ground));
+        });
+    }
+
+    /** Held, they stay in it and nothing can touch them. */
+    @GameTest(template = "rewind_empty", batch = "electro.going", timeoutTicks = 100)
+    public static void heldTheyStayInTheLineAndNothingTouchesThem(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        Pillager one = hero.foe(-2, 4, true), two = hero.foe(2, 6, true);
+        hero.check(() -> { line(hero, one, two); hold(hero, RIDE); });
+        hero.after(Press.HOLD + 14, () -> {
+            hero.ok(ElectroMoves.flagged(hero.p, ElectroMoves.RIDING), "In the line");
+            hero.p.invulnerableTime = 0;
+            hero.p.hurt(hero.p.damageSources().mobAttack(one), 6);
+            hero.ok(hero.p.getHealth() == hero.p.getMaxHealth(), "and out of reach: " + hero.p.getHealth());
+            hero.release(RIDE);
+        });
+        hero.finish(Press.HOLD + 20, () -> hero.ok(!ElectroMoves.flagged(hero.p, ElectroMoves.RIDING) && hero.p.isAlive() && h.getLevel().noCollision(hero.p), "Out again, on two feet"));
+    }
+
+    /** The sky warns, then strikes, and closes the line half as hard again as a palm would. */
+    @GameTest(template = "rewind_empty", batch = "electro.strike", timeoutTicks = 80)
+    public static void thunderstrikeWarnsThenClosesTheLineHarder(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        Pillager under = hero.foe(0, 7, true), linked = hero.foe(-4, 3, true);
+        hero.check(() -> { line(hero, linked); hero.look(under.position()); tap(hero, STRIKE); });
+        hero.after(STRIKE_DELAY - 3, () -> hero.ok(hurt(under) == 0 && hurt(linked) == 0, "A leader first"));
+        hero.finish(STRIKE_DELAY + CLOSE_FRONT + 4, () -> {
+            hero.ok(hurt(under) > 4, "Then the sky: " + hurt(under));
+            hero.ok(near(hurt(linked), closing(1, 1) * 1.5 * NewPowers.grown(12), 1), "and it closes the line, harder: " + hurt(linked));
+        });
+    }
+
+    // ---- Arc Flash, the fuse, and what else rungs do
+
+    /** The arc full, both keys together: everyone near is on the line by itself and it closes every second; then the fuse blows, and a start mends it. */
+    @GameTest(template = "rewind_empty", batch = "electro.flash", timeoutTicks = 160)
+    public static void arcFlashMakesThemTheCircuitAndBlowsTheFuse(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        Pillager foe = hero.foe(-3, 5, true), far = hero.foe(4, 6, true);
+        hero.check(() -> {
+            Rungs.RUNGS.glow(hero.p, 1); hero.ok(Rungs.RUNGS.ready(hero.p), "The arc stands between the palms");
+            hero.ready(); hero.press(CHAIN); hero.press(BALL);
+            hero.ok(Rungs.RUNGS.surging(hero.p), "Both keys let it out");
+            hero.release(CHAIN); hero.release(BALL);
+        });
+        hero.after(46, () -> hero.ok(hurt(foe) > 8 && near(hurt(foe), hurt(far), 1), "Twice closed on everyone near: " + hurt(foe) + ", " + hurt(far)));
+        hero.after(47, () -> {
+            hero.ready(); hero.press(CHAIN); hero.press(BALL); hero.release(CHAIN); hero.release(BALL);
+            hero.ok(!Rungs.RUNGS.surging(hero.p) && Rungs.RUNGS.spent(hero.p), "Again ends it, and the fuse blows");
+            hero.ok(hero.press(CHAIN) != AbilityUseResult.SUCCESS && !Circuit.link(hero.p, foe, 1, true), "Dark: no moves and no line");
+            hero.ok(Rungs.RUNGS.jumpStart(hero.p) && !Rungs.RUNGS.spent(hero.p) && Rungs.RUNGS.home(hero.p) == 5, "A start brings all of it back");
+        });
+        hero.finish(50, () -> hero.ok(hero.p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.GRAVITY) > .05, "and their weight"));
+    }
+
+    /** With half the rungs or more at home, any other power's move drinks them and lands harder (Trello #282). */
     @GameTest(template = "rewind_empty", batch = "electro.boost")
-    public static void chargePastHalfwayBoostsAnyOtherAbility(GameTestHelper h) {
-        ServerPlayer p = player(h, 4);
-        LivingEntity pillager = target(h, p.position().add(0, 0, 3));
-        try {
-            ElectroService.addCharge(p, 40);
-            h.assertTrue(ChargeBoost.cast(p, ModAbilities.PYROKINESIS_ID) == 1 && ElectroService.charge(p) == 40,
-                    "Under halfway, another power leaves the Charge alone");
-            ElectroService.addCharge(p, 60);
-            h.assertTrue(ChargeBoost.cast(p, ModAbilities.ELECTROKINESIS_ID) == 1 && ElectroService.charge(p) == 100,
-                    "Electrokinesis's own moves spend Charge their own way");
+    public static void rungsBoostAnyOtherAbility(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        var p = hero.p;
+        Pillager foe = hero.foe(0, 3, true);
+        hero.check(() -> {
+            ElectroCommands.set(p, 2);
+            hero.ok(ChargeBoost.cast(p, ModAbilities.PYROKINESIS_ID) == 1 && Rungs.RUNGS.home(p) == 2, "Under half, another power leaves them alone");
+            Rungs.RUNGS.fill(p);
+            hero.ok(ChargeBoost.cast(p, ModAbilities.ELECTROKINESIS_ID) == 1 && Rungs.RUNGS.home(p) == 5, "Electrokinesis's own moves lay them instead");
             float boost = ChargeBoost.cast(p, ModAbilities.PYROKINESIS_ID);
-            h.assertTrue(Math.abs(boost - 1.5F) < 1e-4 && ElectroService.charge(p) == 0,
-                    "A full Charge goes into another power for +50%, got " + boost + " and " + ElectroService.charge(p));
-            h.assertTrue(Math.abs(com.jayptucker.heroesevolved.amplify.Amplification.reach(p) - 1.5) < 1e-4,
-                    "...and it reaches half again as far");
-            h.assertTrue(Math.abs(ChargeBoost.multiplier(50) - 1.25F) < 1e-4, "Half a Charge is +25%");
-            float before = pillager.getHealth();
-            pillager.hurt(p.damageSources().playerAttack(p), 4);
-            h.assertTrue(before - pillager.getHealth() > 5.9F, "The boosted cast's hit lands half again as hard, took "
-                    + (before - pillager.getHealth()));
-
-            // AbilityUseService arms the boost before the press is priced and cast, so the cast's own reach and hits
-            // carry it, and spends the Charge only when the cast goes off.
-            ElectroService.addCharge(p, 100);
-            h.assertTrue(Math.abs(ChargeBoost.arm(p, ModAbilities.PYROKINESIS_ID) - 1.5F) < 1e-4 && ElectroService.charge(p) == 100
-                    && Math.abs(com.jayptucker.heroesevolved.amplify.Amplification.reach(p) - 1.5) < 1e-4,
-                    "Armed, the press's own reach is already boosted and nothing is spent yet");
+            hero.ok(near(boost, 1.5, 1e-3) && Rungs.RUNGS.home(p) == 0, "All of them go into another power for +50%: " + boost + ", " + Rungs.RUNGS.home(p));
+            float before = foe.getHealth();
+            foe.hurt(p.damageSources().playerAttack(p), 4);
+            hero.ok(before - foe.getHealth() > 5.9F, "and the hit lands half again as hard: " + (before - foe.getHealth()));
+            Rungs.RUNGS.fill(p);
+            hero.ok(near(ChargeBoost.arm(p, ModAbilities.PYROKINESIS_ID), 1.5, 1e-3) && Rungs.RUNGS.home(p) == 5, "Armed, nothing is spent yet");
             ChargeBoost.disarm(p);
-            h.assertTrue(ChargeBoost.boost(p) == 1 && ElectroService.charge(p) == 100, "A refused press spends nothing and boosts nothing");
-            ChargeBoost.arm(p, ModAbilities.PYROKINESIS_ID);
-            h.assertTrue(Math.abs(ChargeBoost.spend(p) - 1.5F) < 1e-4 && ElectroService.charge(p) == 0 && ChargeBoost.boost(p) > 1,
-                    "The press that goes off drinks the Charge and keeps the boost for its delayed hits");
-            ChargeBoost.arm(p, ModAbilities.ELECTROKINESIS_ID);
-            h.assertTrue(ChargeBoost.boost(p) == 1, "The next press (here Electrokinesis's own) ends it: nothing after the cast rides free");
-            ElectroService.addCharge(p, 100);
+            hero.ok(ChargeBoost.boost(p) == 1 && Rungs.RUNGS.home(p) == 5, "A refused press spends nothing");
             ChargeBoost.cast(p, ModAbilities.PYROKINESIS_ID);
-            com.jayptucker.heroesevolved.combat.FightingStyles.strikeInput(p, -1);
-            h.assertTrue(ChargeBoost.boost(p) == 1, "and so does a fighting-style strike of the fighter's own");
-            h.succeed();
-        } finally { ElectroService.forget(p); pillager.discard(); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "electro.strike", timeoutTicks = 60)
-    public static void thunderstrikeWarnsBeforeItLands(GameTestHelper h) {
-        ServerPlayer p = player(h, 3);
-        register(p);
-        LivingEntity pillager = target(h, p.position().add(0, 0, 5));
-        p.setXRot(18);
-        h.assertTrue(ElectroService.thunderstrike(p, 3), "There is ground to strike");
-        h.assertTrue(!hurt(pillager), "The strike is a warning first");
-        h.runAfterDelay(24, () -> {
-            try {
-                h.assertTrue(hurt(pillager), "Lightning lands on the marked spot a moment later");
-                h.succeed();
-            } finally { unregister(p, pillager); }
+            FightingStyles.strikeInput(p, -1);
+            hero.ok(ChargeBoost.boost(p) == 1, "The fighter's own next blow ends it");
         });
+        hero.finish(1, () -> {});
     }
 
-    @GameTest(template = "rewind_empty", batch = "electro.ball", timeoutTicks = 40)
-    public static void ballLightningBurstsEarlyOnShift(GameTestHelper h) {
-        ServerPlayer p = player(h, 2);
-        register(p);
-        // Off to the side, so the orb neither touches it nor curves toward it before it bursts.
-        LivingEntity pillager = target(h, p.position().add(2.3, 0, 1));
-        ElectroService.ballLightning(p, 2);
-        h.runAfterDelay(1, () -> {
-            try {
-                h.assertTrue(ElectroService.hasOrb(p), "The orb is in flight");
-                h.assertTrue(ElectroService.detonate(p), "Shift + key bursts the orb");
-                h.assertTrue(!ElectroService.hasOrb(p), "A burst orb is gone");
-                h.assertTrue(hurt(pillager), "The burst shocks what is around it");
-                h.succeed();
-            } finally { unregister(p, pillager); }
-        });
-    }
-
-    @GameTest(template = "rewind_empty", batch = "electro.orb_relay", timeoutTicks = 40)
-    public static void chainLightningPrimesABallForAWiderBurst(GameTestHelper h) {
-        ServerPlayer p = player(h, 3);
-        register(p);
-        LivingEntity atEdge = target(h, p.position().add(3.5, 0, 1));
-        atEdge.setNoGravity(true);
-        ElectroService.ballLightning(p, 3);
-        ElectroService.chainLightning(p, 3);
-        h.assertTrue(ElectroService.hasOrb(p) && !hurt(atEdge), "The orb warns before it bursts");
-        // The priming bolt lands on LEADER_TICKS, and the orb bursts ORB_PRIME ticks after that.
-        h.runAfterDelay(ElectroGeometry.LEADER_TICKS + ElectroGeometry.ORB_PRIME + 2, () -> {
-            try {
-                h.assertTrue(!ElectroService.hasOrb(p) && hurt(atEdge), "The primed burst reaches beyond a regular orb");
-                h.succeed();
-            } finally { unregister(p, atEdge); }
-        });
-    }
-
-    @GameTest(template = "rewind_empty", batch = "electro.orb_cover")
-    public static void ballLightningBurstRespectsSolidCover(GameTestHelper h) {
-        ServerPlayer p = player(h, 3);
-        LivingEntity exposed = target(h, p.position().add(-1.8, 0, 1));
-        LivingEntity sheltered = target(h, p.position().add(2, 0, 1));
-        try {
-            for (BlockPos pos : BlockPos.betweenClosed(p.blockPosition().offset(1, -1, -1), p.blockPosition().offset(1, 2, 2)))
-                h.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
-            ElectroService.ballLightning(p, 3);
-            ElectroService.detonate(p);
-            h.assertTrue(hurt(exposed) && !hurt(sheltered), "An orb hits an exposed target and leaves cover intact");
-            h.succeed();
-        } finally { ElectroService.forget(p); exposed.discard(); sheltered.discard(); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "electro.ride", timeoutTicks = 40)
-    public static void rideTheLightningLeavesALiveScar(GameTestHelper h) {
-        ServerPlayer p = player(h, 4);
-        register(p);
-        Vec3 start = p.position();
-        ElectroService.rideTheLightning(p, 4);
-        Vec3 end = p.position();
-        h.assertTrue(end.distanceTo(start) > 5, "The ride carries you down the line");
-        // A foe that walks onto the path afterwards is shocked by the scar.
-        LivingEntity pillager = target(h, start.lerp(end, 0.5));
-        h.runAfterDelay(6, () -> {
-            try {
-                h.assertTrue(hurt(pillager), "The ground the ride crossed stays live");
-                h.succeed();
-            } finally { unregister(p, pillager); }
-        });
-    }
-
-    @GameTest(template = "rewind_empty", batch = "electro.ride_down")
-    public static void rideTheLightningWorksWhileLookingDown(GameTestHelper h) {
-        ServerPlayer p = player(h, 4);
-        // Most players look slightly down; the ride used to stop at its first step into the ground.
-        p.setXRot(12);
-        Vec3 start = p.position();
-        try {
-            ElectroService.rideTheLightning(p, 4);
-            h.assertTrue(p.position().distanceTo(start) > 5, "The ride follows the ground instead of stopping, moved " + p.position().distanceTo(start));
-            h.succeed();
-        } finally { ElectroService.forget(p); }
-    }
-
-    /** The ride ran level from where you stood, so off a step or mid-jump it left you hanging in the air (Trello). */
-    @GameTest(template = "rewind_empty", batch = "electro.ride_ground")
-    public static void rideTheLightningStaysOnTheGround(GameTestHelper h) {
-        var level = h.getLevel();
-        // A ledge two blocks high (z 0 to 5), the floor below it, and a wall at z 10 to end the ride inside the plot.
-        for (BlockPos pos : BlockPos.betweenClosed(h.absolutePos(new BlockPos(0, 1, 0)), h.absolutePos(new BlockPos(11, 1, 11))))
-            level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
-        for (BlockPos pos : BlockPos.betweenClosed(h.absolutePos(new BlockPos(0, 2, 0)), h.absolutePos(new BlockPos(11, 3, 5))))
-            level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
-        for (BlockPos pos : BlockPos.betweenClosed(h.absolutePos(new BlockPos(0, 2, 10)), h.absolutePos(new BlockPos(11, 5, 10))))
-            level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
-        ServerPlayer p = player(h, 4);
-        // Mid-jump, half a block over the ledge.
-        p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 4, 3))).add(0, .5, 0));
-        double floor = h.absolutePos(new BlockPos(0, 2, 0)).getY();
-        try {
-            h.assertTrue(ElectroService.rideTheLightning(p, 4), "The ride runs off the ledge");
-            Vec3 end = p.position();
-            h.assertTrue(end.z > h.absolutePos(new BlockPos(3, 2, 8)).getZ(), "It carries on along the floor below, to " + end);
-            h.assertTrue(Math.abs(end.y - floor) < .05, "It ends standing on the floor, not in the air: y " + end.y + ", floor " + floor);
-            h.succeed();
-        } finally { ElectroService.forget(p); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "electro.ride_corridor")
-    public static void rideOnlyShocksAlongTheTravelledCorridor(GameTestHelper h) {
-        ServerPlayer p = player(h, 4);
-        p.setYRot(-45);
-        LivingEntity along = target(h, p.position().add(3, 0, 3));
-        LivingEntity beside = target(h, p.position().add(1, 0, 5));
-        try {
-            h.assertTrue(ElectroService.rideTheLightning(p, 4), "The diagonal route is open");
-            h.assertTrue(hurt(along) && !hurt(beside), "Only the target near the traveled line is shocked");
-            h.succeed();
-        } finally { ElectroService.forget(p); along.discard(); beside.discard(); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "electro.surge", timeoutTicks = 80)
-    public static void stormSurgeWindsUpThenReleases(GameTestHelper h) {
-        ServerPlayer p = player(h, 5);
-        LivingEntity pillager = target(h, p.position().add(0, 0, 5));
-        ElectroService.startSurge(p, 5);
-        h.assertTrue(ElectroService.isSurging(p) && !hurt(pillager), "Storm Surge gathers before it strikes");
-        h.runAfterDelay(36, () -> {
-            try {
-                h.assertTrue(!ElectroService.isSurging(p), "The wind-up ends in a release");
-                h.assertTrue(hurt(pillager), "The surge strikes everything around you");
-                h.succeed();
-            } finally { ElectroService.forget(p); pillager.discard(); }
-        });
-    }
-
-    @GameTest(template = "rewind_empty", batch = "electro.surge_cancel", timeoutTicks = 80)
-    public static void shiftCancelsStormSurge(GameTestHelper h) {
-        ServerPlayer p = player(h, 5);
-        LivingEntity pillager = target(h, p.position().add(0, 0, 5));
-        ElectroService.startSurge(p, 5);
-        h.assertTrue(ElectroService.cancelSurge(p) && !ElectroService.isSurging(p), "Shift + key cancels the wind-up");
-        h.runAfterDelay(36, () -> {
-            try {
-                h.assertTrue(!hurt(pillager), "A cancelled surge never releases");
-                h.succeed();
-            } finally { ElectroService.forget(p); pillager.discard(); }
-        });
-    }
-
-    /**
-     * The field a charged body wears and the HUD's meter draw the server's Charge: every change in a tick goes out once,
-     * on the next server tick, a refusal goes with it (the meter shakes), and losing the power tells the client to forget.
-     */
-    @GameTest(template = "rewind_empty", batch = "electro.charge")
-    public static void chargeReachesItsClientsOnTheNextTickWithAnyRefusal(GameTestHelper h) {
-        ServerPlayer p = player(h, 4);
-        ElectroService.addCharge(p, 30);
-        ElectroService.addCharge(p, 12);
-        h.assertTrue(ElectroService.syncedCharge(p) == -1, "Nothing goes out until the server tick");
-        h.assertTrue(ElectroService.CHARGED == ElectroGeometry.CHARGED && ElectroService.MAX_CHARGE == ElectroGeometry.MAX_CHARGE,
-                "The server's thresholds are the ones the field and the meter read");
-        h.startSequence()
-                .thenWaitUntil(() -> h.assertTrue(ElectroService.syncedCharge(p) == 42,
-                        "Both gains went out as one Charge of 42, got " + ElectroService.syncedCharge(p)))
-                .thenExecute(() -> {
-                    ElectroService.refuseCharge(p);
-                    ElectroService.addCharge(p, -2);
-                    h.assertTrue(ElectroService.chargeRefusalPending(p), "A refusal waits for the next sync");
-                })
-                .thenWaitUntil(() -> h.assertTrue(!ElectroService.chargeRefusalPending(p) && ElectroService.syncedCharge(p) == 40,
-                        "The refusal went out with the new Charge"))
-                .thenExecute(() -> {
-                    ElectroService.forget(p);
-                    h.assertTrue(ElectroService.syncedCharge(p) == -1 && ElectroService.charge(p) == 0, "Forgetting the power drops the Charge");
-                })
-                .thenSucceed();
-    }
-
-    @GameTest(template = "rewind_empty", batch = "electro.charge_command")
-    public static void operatorsSetFillClearAndShakeTheCharge(GameTestHelper h) {
-        ServerPlayer p = player(h, 4);
-        var commands = h.getLevel().getServer().getCommands();
-        var source = p.createCommandSourceStack().withPermission(2).withSuppressedOutput();
-        commands.performPrefixedCommand(source, "heroesevolved charge set 60");
-        h.assertTrue(ElectroService.charge(p) == 60, "set puts the Charge where asked, got " + ElectroService.charge(p));
-        commands.performPrefixedCommand(source, "heroesevolved charge fill");
-        h.assertTrue(ElectroService.charge(p) == ElectroGeometry.MAX_CHARGE, "fill reaches Overcharged");
-        commands.performPrefixedCommand(source, "heroesevolved charge refuse");
-        h.assertTrue(ElectroService.chargeRefusalPending(p), "refuse shakes the meter with the next sync");
-        commands.performPrefixedCommand(source, "heroesevolved charge clear");
-        h.assertTrue(ElectroService.charge(p) == 0, "clear empties it");
-        commands.performPrefixedCommand(p.createCommandSourceStack().withPermission(0).withSuppressedOutput(), "heroesevolved charge fill");
-        h.assertTrue(ElectroService.charge(p) == 0, "a player without operator rights changes nothing");
-        ElectroService.forget(p);
-        h.succeed();
-    }
-
+    /** Lightning fills them; water turns their own current back on them until they are Insulated. */
     @GameTest(template = "rewind_empty", batch = "electro.water")
-    public static void waterTurnsYourChargeOnYou(GameTestHelper h) {
-        ServerPlayer p = player(h, 3);
-        BlockPos feet = p.blockPosition();
-        try {
-            ElectroService.addCharge(p, 60);
-            h.getLevel().setBlock(feet, Blocks.WATER.defaultBlockState(), 3);
-            p.baseTick();
-            float health = p.getHealth();
-            ElectroService.playerTick(p);
-            h.assertTrue(ElectroService.charge(p) == 0, "Water drains all the Charge at once, and lightning absorption must not refill it");
-            h.assertTrue(p.getHealth() < health, "And it goes through you");
-            h.succeed();
-        } finally {
-            h.getLevel().setBlock(feet, Blocks.AIR.defaultBlockState(), 3);
-            ElectroService.forget(p);
-        }
+    public static void lightningFeedsThemAndWaterTurnsOnThem(GameTestHelper h) {
+        NewHero hero = hero(h, 12), dry = hero(h, 12, "insulated");
+        hero.check(() -> {
+            ElectroCommands.set(hero.p, 1);
+            hero.ok(ElectroService.absorbLightning(hero.p) && Rungs.RUNGS.home(hero.p) == 5, "A real strike fills every rung");
+            for (NewHero one : new NewHero[]{hero, dry}) {
+                BlockPos feet = one.p.blockPosition();
+                h.getLevel().setBlock(feet, Blocks.WATER.defaultBlockState(), 3); h.getLevel().setBlock(feet.above(), Blocks.WATER.defaultBlockState(), 3);
+                one.p.baseTick();
+                float before = one.p.getHealth();
+                ElectroService.backfireIfWet(one.p, 12);
+                boolean stung = one.p.getHealth() < before;
+                h.getLevel().setBlock(feet, Blocks.AIR.defaultBlockState(), 3); h.getLevel().setBlock(feet.above(), Blocks.AIR.defaultBlockState(), 3);
+                hero.ok(stung == (one == hero), one == hero ? "Wet, it comes back into them" : "Insulated, it doesn't");
+            }
+        });
+        hero.finish(1, dry::clean);
+    }
+
+    @GameTest(template = "rewind_empty", batch = "electro.commands")
+    public static void operatorsSetTheRungsTheArcTheFuseAndTheLine(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        var p = hero.p;
+        Pillager foe = hero.foe(0, 4, true);
+        var commands = h.getLevel().getServer().getCommands();
+        var op = p.createCommandSourceStack().withPermission(2).withSuppressedOutput();
+        hero.check(() -> {
+            commands.performPrefixedCommand(op, "heroesevolved charge set 2");
+            hero.ok(Rungs.RUNGS.home(p) == 2, "set: " + Rungs.RUNGS.home(p));
+            commands.performPrefixedCommand(op, "heroesevolved charge fill");
+            hero.ok(Rungs.RUNGS.home(p) == 5, "fill");
+            commands.performPrefixedCommand(op, "heroesevolved charge flash");
+            hero.ok(Rungs.RUNGS.ready(p), "flash");
+            commands.performPrefixedCommand(op, "heroesevolved charge fuse");
+            hero.ok(Rungs.RUNGS.spent(p), "fuse");
+            commands.performPrefixedCommand(op, "heroesevolved charge mend");
+            hero.ok(!Rungs.RUNGS.spent(p), "mend");
+            line(hero, foe);
+            commands.performPrefixedCommand(op, "heroesevolved charge unlink");
+            hero.ok(!Circuit.open(p), "unlink");
+            commands.performPrefixedCommand(op, "heroesevolved charge clear");
+            commands.performPrefixedCommand(p.createCommandSourceStack().withPermission(0).withSuppressedOutput(), "heroesevolved charge fill");
+            hero.ok(Rungs.RUNGS.home(p) == 0, "clear, and nobody but an operator puts them back");
+        });
+        hero.finish(1, () -> {});
+    }
+
+    /** Whoever had the old tree gets every point back, once, and keeps their class. */
+    @GameTest(template = "rewind_empty", batch = "electro.refund")
+    public static void anOldBuildComesBackAsPoints(GameTestHelper h) {
+        NewHero hero = new NewHero(h, ModAbilities.ELECTROKINESIS_ID, 15, "electrokinesis_0_0", "electrokinesis_circuit_thread", "electrokinesis_opposites_attract", "electrokinesis_tesla_spire");
+        hero.check(() -> {
+            var build = SkillTreeService.build(hero.p, ModAbilities.ELECTROKINESIS_ID);
+            hero.ok(build.learned().equals(java.util.Set.of("electrokinesis_tesla_spire")), "Only the class stays: " + build.learned());
+            hero.ok(com.jayptucker.heroesevolved.skills.SkillCatalog.spent("electrokinesis", build) == 0, "Every point is back");
+            hero.ok(SkillTreeService.purchase(hero.p, "electrokinesis_static_cling") && SkillTreeService.has(hero.p, "electrokinesis_static_cling"), "and buys something new");
+            hero.ok(SkillTreeService.build(hero.p, ModAbilities.ELECTROKINESIS_ID).learned().size() == 2, "which it keeps");
+        });
+        hero.finish(1, () -> {});
     }
 }

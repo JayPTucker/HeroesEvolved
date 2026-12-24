@@ -1014,7 +1014,7 @@ public final class PowersScreen extends HeroScreen {
                             : n.capstone() && shownSet != null ? "A copied set never takes a capstone: its tree has "
                             + com.jayptucker.heroesevolved.mimicry.MimicSets.MOST_POINTS + " points at most."
                             : n.capstone() && capstoneTaken ? (SkillCatalog.capstones(level) > 2 ? "You hold three capstones, the most there are."
-                            : SkillCatalog.capstones(level) > 1 ? SkillCatalog.compass(path) ? "You hold two capstones. Level 30 opens a third." : "You hold two capstones, an Evolved build's most."
+                            : SkillCatalog.capstones(level) > 1 ? com.jayptucker.heroesevolved.newpower.NewPowers.is(path) ? "You hold two capstones. Level 30 opens a third." : "You hold two capstones, an Evolved build's most."
                             : "You already chose a capstone: a build holds one until your power Evolves (Level 20), which opens a second.")
                             : "Needs " + n.cost() + " points; you have " + points + ".");
         }
@@ -1091,7 +1091,7 @@ public final class PowersScreen extends HeroScreen {
             SIGNATURE_MEANS = "Signature: this power's showpiece move.",
             EVOLUTION_MEANS = "An evolution changes a move you already have. A build takes one of its two versions, until a respec.";
     private static String capstoneMeans(SkillCatalog.Node n) {
-        return SkillCatalog.compass(n.power()) ? "Capstone: the end of a branch. A build holds one, a second once your power Evolves (Level 20) and a third at Level 30."
+        return com.jayptucker.heroesevolved.newpower.NewPowers.is(n.power()) ? "Capstone: the end of a branch. A build holds one, a second once your power Evolves (Level 20) and a third at Level 30."
                 : CAPSTONE_MEANS;
     }
 

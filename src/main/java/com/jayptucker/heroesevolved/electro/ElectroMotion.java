@@ -205,10 +205,6 @@ public final class ElectroMotion {
             .to(19, BodyPose.torso(18, 0, 0).stand(2.6, -4.6, 2.6, 4).head(10, .3), Ease.SMOOTH);
 
     /** A flat palm on the conductor, weight into it, while the current runs into the metal. */
-    private static final Beats TOUCH = Beats
-            .from(EASY)
-            .to(4, BodyPose.torso(16, 24, 4).hips(.4, 1.1).stand(1, -6.2, 1.5, 5.4).aim(1, 0), Ease.SMOOTH);
-
     /** Locked and shaking as the current floods in, then flexed out, chest up on the toes. */
     private static final Beats OVERCHARGE = Beats
             .from(BodyPose.torso(4, 0, 0).stand(2.5, -3, 2.5, 3))
@@ -323,7 +319,6 @@ public final class ElectroMotion {
             case ELECTRO_COIL -> COIL.at(age).sway(0, 0, Beats.wave(age, 1.4F, .3 + 1.2 * Beats.between(age, 0, COILED)), 0, 0);
             case ELECTRO_RELEASE -> shaken(RELEASE.at(age), age, ARRIVED);
             case ELECTRO_JUMP -> shaken(JUMP.at(age), age, JOLTED);
-            case ELECTRO_TOUCH -> TOUCH.at(age).sway(0, 0, Beats.wave(age, 1.4F, .8) * Beats.settled(age, 4), 0, 0);
             case ELECTRO_OVERCHARGE -> {
                 BodyPose shape = OVERCHARGE.at(age);
                 yield age < FLOODED ? shape.sway(Beats.wave(age, 1.2F, .4 + 1.2 * Beats.between(age, 0, FLOODED)), 0, 0, 0, 0)

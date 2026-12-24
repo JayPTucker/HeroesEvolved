@@ -107,8 +107,9 @@ public final class ElectroGeometry {
     /** Circuit Breaker: how long it stays closed, how far from you a friend it covers may stand, how far the current runs back. */
     public static final int BREAKER_TICKS = 30;
     public static final double BREAKER_REACH = 4, BREAKER_RETURN = 16;
-    /** What the current that runs back into the attacker deals: 4 + level. A blow it grounds becomes twice its damage in Charge, up to this. */
+    /** What the current that runs back into the attacker deals: 4 + level. */
     public static float breakerDamage(int tier) { return 4 + tier; }
+    /** The most rungs a grounded blow brings home. */
     public static final int BREAKER_MOST_RUNGS = 3;
 
     /** Blue Jet: how high the jet throws you (at least JET_LEAST, or there is no room), and how long you may hang there. */

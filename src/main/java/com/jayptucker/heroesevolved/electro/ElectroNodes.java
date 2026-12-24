@@ -136,6 +136,13 @@ public final class ElectroNodes {
         return at.getType() == HitResult.Type.BLOCK && GridDisruption.isMachine(p.level(), at.getBlockPos()) ? at.getBlockPos() : null;
     }
 
+    /** Gets a friend who is down back on their feet; false when they weren't down. */
+    static boolean raise(ServerPlayer p, ServerPlayer other) {
+        boolean up = BodyService.revive(other);
+        if (Downed.downed(other) && !FrozenCityFight.kneeling(other)) { Downed.revive(other, p); up = true; }
+        return up;
+    }
+
     /** Both hands on them, a breath, and the jolt. */
     private static boolean jump(ServerPlayer p) {
         ElectroMoves.pose(p, ArmPose.ELECTRO_JUMP, 20);
@@ -148,9 +155,7 @@ public final class ElectroNodes {
                 Vec3 c = Casts.centre(other);
                 ElectroMoves.show(p, Piece.ELECTRO_ARC, hand, c, 1.4, null);
                 ElectroMoves.show(p, Piece.ELECTRO_JUMP, other.position(), c, 1, other);
-                boolean up = BodyService.revive(other);
-                if (Downed.downed(other) && !FrozenCityFight.kneeling(other)) { Downed.revive(other, p); up = true; }
-                if (up) StyleOps.heal(other, 6);
+                if (raise(p, other)) StyleOps.heal(other, 6);
                 Rungs.RUNGS.jumpStart(other);
                 other.setDeltaMovement(other.getDeltaMovement().add(0, .32, 0)); other.hurtMarked = true;
                 ElectroMoves.sound(p, c, ModSounds.ELECTRO_BOLT.get(), .9F, 1.1F);

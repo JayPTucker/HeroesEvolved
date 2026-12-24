@@ -48,11 +48,11 @@ import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
  * together to throw a fan of lightning across everything in front. Crouching turns the click into a Grounding Strike, a
  * palm driven into the floor that sends a ring of current out along the ground. Movement (Left Alt) with left or right is an Arc
  * Step, a flash sideways as a bolt; back (level 2) is a Flashback, a snap backward that leaves a charge of static where
- * you stood, which bursts a moment later. A blow evaded during a dodge is a Ground Out: Charge, and the next spark arcs
+ * you stood, which bursts a moment later. A blow evaded during a dodge is a Ground Out: the next spark is free, and arcs
  * through the attacker and on to the foes beside them.</p>
  *
- * <p>Every hit feeds Charge like the rest of the kit; at full Charge a Thunderclap spends it to reach half again as
- * far and hit harder. Fighting with wet hands still sends the current back through you.</p>
+ * <p>The combo is the rule of the whole power: the jab puts its foe on the line ({@link Circuit}), the cross winds a turn
+ * round it, and the clap closes the circuit. Fighting with wet hands still sends the current back through you.</p>
  */
 public final class ElectroCombat {
     public enum Strike { JAB, CROSS, CLAP, GROUND }

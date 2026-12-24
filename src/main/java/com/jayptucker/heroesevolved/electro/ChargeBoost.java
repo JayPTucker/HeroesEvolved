@@ -30,16 +30,16 @@ import java.util.UUID;
  * on the reach of anything that asks {@code Amplification.reach}. Electrokinesis's own moves lay them on the line instead.
  * <p>
  * {@code AbilityUseService} {@link #arm arms} the boost before the press is priced and cast, so the reach it pays for,
- * the reach it travels and the hits it lands while casting all count; it {@link #spend spends} the Charge only once the
+ * the reach it travels and the hits it lands while casting all count; it {@link #spend spends} the rungs only once the
  * cast has gone off, and {@link #disarm disarms} it if the press is refused. The boost is that cast's alone: the next
  * ability press, fighting-style strike or dodge, or plain swing ends it ({@link #end}), so nothing after the cast rides
- * on a Charge it already drank.
+ * on rungs it already drank.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class ChargeBoost {
     /** How long the boosted cast's hits count as boosted: long enough for a thrown or delayed hit to land. */
     public static final int WINDOW = 40;
-    /** A boost: armed for a press still being cast, or {@code spent} once that cast went off and drank the Charge. */
+    /** A boost: armed for a press still being cast, or {@code spent} once that cast went off and drank the rungs. */
     private record Boost(Entity owner, float multiplier, long until, boolean spent) {}
     private static final Map<UUID, Boost> BOOSTS = new HashMap<>();
 
@@ -71,7 +71,7 @@ public final class ChargeBoost {
     }
 
     /**
-     * The armed press went off: it drinks the Charge, and its delayed hits keep the boost for {@link #WINDOW} ticks.
+     * The armed press went off: it drinks the rungs, and its delayed hits keep the boost for {@link #WINDOW} ticks.
      * Returns the multiplier it got (1 when nothing was armed).
      */
     public static float spend(ServerPlayer player) {
