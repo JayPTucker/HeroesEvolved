@@ -71,7 +71,7 @@ public final class Dragonskin extends RenderLayer<SylarEntity, PlayerModel<Sylar
 
     /** What a body has grown and where it has been. */
     private static final class Worn {
-        float last = -1, claws, wings, horns, hide, yaw, lag;
+        float last = -1, claws, wings, horns, hide, yaw, lag, dark;
         boolean fresh = true;
         final ArrayList<Frame> trail = new ArrayList<>();
         Vec3[] now = new Vec3[POINTS];
@@ -108,8 +108,9 @@ public final class Dragonskin extends RenderLayer<SylarEntity, PlayerModel<Sylar
         // His last hit: all of it burns off him as the film of it begins (endgame/LastCut).
         float gone = !echo && view.stage() == EndBattle.VICTORY ? Mth.clamp(EndClientState.age(partial) / 9, 0, 1) : 0;
         if (gone >= 1) { WORN.remove(body.getId()); return; }
-        // (A copy of him has all of it but the light: that is how he is told from them.)
-        boolean copy = body.copy();
+        // (A copy of him has all of it but the light: that is how he is told from them. While he still flickers through the place
+        // it will stand in, it is him.)
+        boolean copy = body.copy() && body.places() == 0;
         InheritanceView duel = echo || copy ? InheritanceView.EMPTY : view.duel();
         int phase = body.phase();
         Worn w = WORN.computeIfAbsent(body.getId(), id -> new Worn());
@@ -122,7 +123,9 @@ public final class Dragonskin extends RenderLayer<SylarEntity, PlayerModel<Sylar
             w.fresh = false;
             w.claws = late ? 1 : 0; w.wings = late && winged ? 1 : 0; w.horns = late && phase >= 2 ? phase - 1 : 0; w.hide = late ? phase - 1 : 0;
             w.yaw = body.yBodyRot;
+            w.dark = copy ? 1 : 0;
         }
+        w.dark = toward(w.dark, copy ? 1 : 0, dt / 16);
         w.claws = toward(w.claws, 1, dt / 14);
         w.wings = toward(w.wings, winged ? 1 : 0, dt / 9);
         w.horns = toward(w.horns, phase - 1, dt / 26);
@@ -138,7 +141,7 @@ public final class Dragonskin extends RenderLayer<SylarEntity, PlayerModel<Sylar
         float near = SwordMotion.near(doing, windup, t);
         // What his light is doing: a slow pulse, brighter as a blow comes, almost out when he is down.
         boolean down = duel.has(InheritanceView.DOWN);
-        float beat = .5F + .5F * Mth.sin(now * (phase == 3 ? .24F : .15F)), lit = (down ? .22F : .52F + .16F * phase + .16F * beat + .6F * near + (body.supercharged() ? .3F + .2F * Mth.sin(now * 1.9F) : 0)) * (1 - gone) * (copy ? 0 : 1);
+        float beat = .5F + .5F * Mth.sin(now * (phase == 3 ? .24F : .15F)), lit = (down ? .22F : .52F + .16F * phase + .16F * beat + .6F * near + (body.supercharged() ? .3F + .2F * Mth.sin(now * 1.9F) : 0)) * (1 - gone) * (1 - w.dark);
 
         MultiBufferSource out = echo ? Likeness.faded(buffers, ECHO, ECHO_TINT) : buffers;
         int overlay = echo ? OverlayTexture.NO_OVERLAY : LivingEntityRenderer.getOverlayCoords(body, 0);

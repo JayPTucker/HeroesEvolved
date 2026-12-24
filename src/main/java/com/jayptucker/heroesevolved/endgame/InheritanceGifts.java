@@ -117,7 +117,7 @@ public final class InheritanceGifts {
     /** Whether his hands are free: between his moves, on his feet, and nobody has put his gifts out. */
     private static boolean free(Inheritance f) {
         return !f.dampened() && !f.e.still && f.broken <= 0 && f.reeling <= 0 && f.recover <= 0 && f.changing < 0 && f.undoing < 0 && f.falling < 0
-                && f.held == null && f.haulAge < 0 && f.aloft < 0 && f.cocoon < 0 && f.breathAge < 0 && f.ending < 0 && f.laughing <= 0;
+                && f.held == null && f.prey == null && f.haulAge < 0 && f.aloft < 0 && f.cocoon < 0 && f.breathAge < 0 && f.ending < 0 && f.laughing <= 0 && f.mocking <= 0;
     }
 
     /** Whether he could take {@code shot} at all: something shot or thrown by one of the people he is fighting. */
@@ -490,7 +490,8 @@ public final class InheritanceGifts {
             t = turn.get(r.index % turn.size());
         }
         f.went(t);
-        r.to = f.floor(t.position());
+        // Every other one is thrown where they are running to; against a crowd, all of them are.
+        r.to = f.floor(r.index % 2 == 0 && Crowd.press(fighters.size()) == 0 ? t.position() : f.ahead(t, HURL_MARK));
         // Whoever is up in the air gets it thrown at them there.
         if (t.getY() - r.to.y > 3) r.to = t.position();
         SetPiecePayload.sendSeeded(f.level, Piece.INHERIT_MARK, r.to, r.to.add(ROCK, 0, 0), (float) ROCK, f.sylar, 0, Inheritance.seed(Shape.SLAM, HURL_MARK, 0, false));
@@ -505,8 +506,8 @@ public final class InheritanceGifts {
     static void tickOtherHand(Inheritance f) {
         if (f.ticks < f.otherHandAt) return;
         List<ServerPlayer> fighters = f.fighters();
-        // (While there is more of him, they see to the others.)
-        if (fighters.size() < 2 || !f.copies.isEmpty() || !handFree(f)) { f.otherHandAt = f.ticks + 5; return; }
+        // (While there is more of him, they see to the others, as long as there is one for each.)
+        if (fighters.size() < 2 || !f.copies.isEmpty() && f.copies.size() + 1 >= fighters.size() || !handFree(f)) { f.otherHandAt = f.ticks + 5; return; }
         ServerPlayer on = f.casting != null && f.focus != null ? f.focus : f.nearest(), t = null;
         for (ServerPlayer p : fighters)
             if (p != on && f.neglected(p) >= OTHER_HAND_SPARES && (t == null || f.neglected(p) > f.neglected(t)) && p.distanceTo(f.body) <= OTHER_HAND_REACH
@@ -522,7 +523,7 @@ public final class InheritanceGifts {
 
     private static boolean handFree(Inheritance f) {
         return !f.dampened() && !f.e.still && f.broken <= 0 && f.reeling <= 0 && f.recover <= 0 && f.changing < 0 && f.undoing < 0 && f.falling < 0
-                && f.held == null && f.haulAge < 0 && f.aloft < 0 && f.cocoon < 0 && f.ending < 0 && f.laughing <= 0 && !f.airborne
+                && f.held == null && f.prey == null && f.haulAge < 0 && f.aloft < 0 && f.cocoon < 0 && f.ending < 0 && f.laughing <= 0 && f.mocking <= 0 && !f.airborne
                 && (f.casting == null || !f.casting.gift());
     }
 

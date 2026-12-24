@@ -33,9 +33,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   `tools/inheritance-preview.init.gradle` (Sylar: every move with real opponents, both changes, his endings;
   `-PinheritOnly=talons,flay`). Each stages one move, holds the boss off between shots (`e.holdOff`) and photographs it from
   the side at the ticks its geometry class gives, so a changed windup moves its photographs with it. A party of four in
-  charged suits: `-PsealOnly=loose`, and `-PinheritOnly=copies,hand,free,free_near,free_eyes,grounded`
+  charged suits: `-PsealOnly=loose,shackles`, and `-PinheritOnly=copies,mock,hand,finger,hunger,hunger_eyes,free,free_near,grounded`
   (`InheritancePreview.friends`: three `FakePlayer`s in the level, their armor given an energy store for the run). A shot that
   drains them must refill them and clear `SuitDrain` first, or the next shot's armor is still being held empty.
+  `-PinheritOnly=reveal -Pterralith=<a folder with Mekanism's jar>` plays every line of his reveal and then drains three real
+  MekaSuits, and reports what each piece held before and after.
 - **Endgame:** `tools/endgame-preview.init.gradle` photographs the native End island, both temporary ruins and the whole
   encounter in order, into Sylar's death.
   Its driver is `endgame/EndgamePreview`; photos are in `build/endgame-preview/screenshots/`. Both ruin lighting audits

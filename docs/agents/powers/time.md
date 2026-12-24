@@ -198,6 +198,9 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   twelve marks (every third longer), and two hands with pale cores. Stopped clocks read ten past ten, hurried ones race
   forward, undone ones spin back; colour does the rest (violet and ice stopped, amber and gold hurried). The anchor's hands
   show the real hour, carried in the piece's scale.
+- **Someone else using this power shows its mark:** `TimeArt.mark(c, at, r, drawn, hour, minute, lit, alpha)`, the gold clock flat
+  on the ground inside a violet ring that turns the other way (Sylar splitting himself in the End). Its colours are laid
+  down in the `soft` pass first, on a dark disc: on pale ground such as end stone, light alone comes out white.
 - **Moving faster than time (`time/TimeVeil`).** While someone stops time, everyone else is sent a
   `TimeVeilPayload` and `client/effects/TimeVeilClient` hides the caster (model, name, and shadow via
   `mixin/VeiledShadowMixin`) and draws a still stand-in with their skin where they stood; the reveal is a blur

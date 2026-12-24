@@ -19,9 +19,6 @@ public final class EndDamage {
     }
     public float effective(){return effective;}
     public float units(LivingEntity boss){return effective/Math.max(1,boss.getMaxHealth());}
-    public float amount(LivingEntity boss,DamageSource source,float incoming,int clock,float bonus,boolean bypass){
-        return amount(boss,source,incoming,clock,bonus,bypass,EndGeometry.HIT_CAP,EndGeometry.SECOND_CAP);
-    }
     /** A blow after falloff, its multiplier and the caps: no hit above {@code hitCap} of its health, no second above {@code secondCap}. */
     public float amount(LivingEntity boss,DamageSource source,float incoming,int clock,float bonus,boolean bypass,float hitCap,float secondCap){
         if(!Float.isFinite(incoming)||incoming<=0)return 0;

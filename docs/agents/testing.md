@@ -475,7 +475,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     `LoadedGround.ticking` before its clock runs on (`VibeBreachAngleGameTests.aBodyIsCarriedThroughASlantedMouth`).
   - *Light read a few ticks after a block changed.* It is worked out on another thread in real time: under a fresh roof
     `canSeeSky` said open sky for up to 45 ms here, and longer than a 5-tick wait on GitHub. Call `LoadedGround.lit` with the
-    changed blocks first (`SolarFlareGameTests.theHeatBurnsOnlyThoseInTheOpenByDay`), whether it reads sky or block light.
+    changed blocks first (`SolarFlareGameTests.theHeatBurnsOnlyThoseInTheOpenByDay`), whether it reads sky or block light. Counting
+    ticks doesn't help: a test's ticks run as fast as they can, so 80 of them passed in under a second while Noonday's lamps
+    took 0.4 s on an idle machine (`OutpostGameTests.everyRoomOfTheBureausCanBeReachedAndIsLit`).
   - *A random start that a short timeout doesn't cover.* A convoy drone starts its circle at a random angle and takes
     ~350 ticks to go round; a 200-tick test failed whenever it began on the far side. Give it the whole cycle.
   - *A failed test that never cleans up* breaks the next one: `succeedWhen` that times out skips its cleanup, and the

@@ -112,6 +112,18 @@ public final class SealGeometry {
     public static boolean scatters(Move move) {
         return move != Move.STARFALL && move != Move.MAELSTROM && move != Move.UNMAKING && move != Move.BROOD && move != Move.TAKEOFF;
     }
+    /**
+     * Shackles (endgame/SealShackles): against three or more it chains pairs of them together, whoever stand nearest each
+     * other. It takes {@code SHACKLE} ticks to close and stands {@code SHACKLE_HOLDS}; a blow of its on one end is worth
+     * {@code SHACKLE_SHARE} of itself on the other. Pulled {@code SHACKLE_SNAPS} blocks apart it breaks; left alone it shuts,
+     * drags both to the middle of it and does {@code SHACKLE_DAMAGE}.
+     */
+    public static final int SHACKLE = 24, SHACKLE_HOLDS = 150;
+    public static final double SHACKLE_REACH = 13, SHACKLE_SNAPS = 17;
+    public static final float SHACKLE_SHARE = .5F, SHACKLE_DAMAGE = 13;
+    /** How long between them in a phase, and how many pairs at once: one for each two of them, three at most. */
+    public static int shackleEvery(int phase) { return phase <= 1 ? 520 : phase == 2 ? 460 : 400; }
+    public static int shackles(int fighters) { return fighters < 3 ? 0 : Math.min(3, fighters / 2); }
     /** Sky Harpoon: a thread from its head; whoever it catches is hauled down. */
     public static final float HARPOON_RADIUS = 1.4F;
     public static final double HARPOON_REACH = 48;

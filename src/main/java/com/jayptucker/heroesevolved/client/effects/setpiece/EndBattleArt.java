@@ -213,7 +213,11 @@ final class EndBattleArt {
     // ------------------------------------------------------------------ shared by the End's drawings
 
     /** {@code at} on the ground there. */
-    static Vec3 ground(Canvas c, Vec3 at) { return new Vec3(at.x, EndGeometry.waveHeight(c.level, at.x, at.z, at.y) + .02, at.z); }
+    /** The ground under (or a step or two over) {@code at}. A pillar's top isn't it: what runs past the foot of one stays at the foot. */
+    static Vec3 ground(Canvas c, Vec3 at) {
+        double top = EndGeometry.waveHeight(c.level, at.x, at.z, at.y);
+        return new Vec3(at.x, (top > at.y + 6 ? at.y : top) + .02, at.z);
+    }
     static Vec3 perpendicular(Vec3 way) { Vec3 side = way.cross(new Vec3(0, 1, 0)); return side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize(); }
     static boolean minimal() { return net.minecraft.client.Minecraft.getInstance().options.particles().get() == net.minecraft.client.ParticleStatus.MINIMAL; }
 }

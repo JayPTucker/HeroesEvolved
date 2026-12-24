@@ -26,7 +26,8 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
  * </ul>
  */
 final class TimeArt {
-    private static final float[] GOLD = rgb(0xFFD27A), AMBER = rgb(0xE8A43C), VIOLET = rgb(0x9A7CFF), DEEP = rgb(0x5B3FD1),
+    static final float[] GOLD = rgb(0xFFD27A), VIOLET = rgb(0x9A7CFF);
+    private static final float[] AMBER = rgb(0xE8A43C), DEEP = rgb(0x5B3FD1),
             PALE = rgb(0xF4EBFF), ICE = rgb(0xC9C2FF);
     /** Dark outlines drawn with normal blending behind the light, so the colours hold against a bright sky. */
     private static final float[] DUSK = rgb(0x2E1F6B), BRONZE = rgb(0x6B4310);
@@ -122,6 +123,42 @@ final class TimeArt {
             float k = smooth(build * .55F, build * 1.8F, age);
             c.ring(at, UP, r * (1 + .7F * k), .05F * (1 - k) + .01F, 0, Mth.TWO_PI, trim, .9F * (1 - k) * alpha);
             c.glow(at.add(0, .02, 0), .25F + .3F * (1 - k), PALE, .6F * (1 - k) * alpha);
+        }
+    }
+
+    /**
+     * The power's mark lying on the ground, for whoever else uses it (Sylar splitting himself, InheritanceArt#copy): the
+     * gold clock, inside a violet ring that turns the other way. {@code drawn}: how much of the rim there is yet, then the
+     * face in it; {@code lit}: 0 waiting to 1 someone stands in it.
+     */
+    static void mark(Canvas c, Vec3 at, float r, float drawn, float hour, float minute, float lit, float alpha) {
+        if (alpha <= .003F || drawn <= 0) return;
+        float in = smooth(.55F, 1, drawn), sweep = Mth.TWO_PI * Math.min(1, drawn * 1.4F), glow = alpha * (.5F + .5F * lit);
+        float turn = minute * Mth.TWO_PI * .5F;
+        if (c.soft()) {
+            // Its colours laid down plain first, on something dark: on pale ground the light alone comes out white.
+            c.disc(at.add(0, -.015, 0), UP, r * 1.4F, DUSK, .72F * alpha * in, .3F * alpha * in);
+            c.ring(at, UP, r, .075F, 0, sweep, AMBER, .9F * alpha);
+            c.ring(at, UP, r * 1.2F, .035F, 0, sweep, AMBER, .75F * alpha * in);
+            for (int i = 0; i < 3; i++) c.ring(at, UP, r * 1.34F, .06F, turn + i * Mth.TWO_PI / 3, turn + i * Mth.TWO_PI / 3 + 1.35F, VIOLET, .9F * alpha * in);
+        }
+        if (in < 1 && c.glow()) {
+            c.ring(at, UP, r, .16F, 0, sweep, DEEP, .3F * alpha);
+            c.ring(at, UP, r, .05F, 0, sweep, GOLD, .9F * alpha);
+            c.ring(at, UP, r, .016F, 0, sweep, PALE, .8F * alpha);
+        }
+        face(c, at, UP, r, hour, minute, AMBER, glow * in * .8F);
+        if (!c.glow() || in <= 0) return;
+        c.ring(at, UP, r * 1.2F, .022F, 0, Mth.TWO_PI, GOLD, .5F * glow * in);
+        // Three arcs of the outer wheel, against the hands.
+        for (int i = 0; i < 3; i++) {
+            float from = turn + i * Mth.TWO_PI / 3;
+            c.ring(at, UP, r * 1.34F, .12F, from, from + 1.35F, DEEP, .35F * glow * in);
+            c.ring(at, UP, r * 1.34F, .045F, from, from + 1.35F, VIOLET, .6F * glow * in);
+        }
+        if (lit > .01F) {
+            c.disc(at, UP, r * 1.05F, AMBER, .42F * lit * alpha, .08F * lit * alpha);
+            c.ring(at, UP, r * 1.06F, .07F, 0, Mth.TWO_PI, GOLD, .75F * lit * alpha);
         }
     }
 

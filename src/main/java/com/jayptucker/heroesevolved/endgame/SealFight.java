@@ -86,6 +86,8 @@ public final class SealFight {
     private final Map<UUID, Integer> burned = new HashMap<>();
     /** Its Riftwings (December 2026). */
     public final SealBrood brood = new SealBrood(this);
+    /** The chains it has put between them (SealShackles). */
+    public final SealShackles shackles = new SealShackles(this);
     private final Set<UUID> struck = new HashSet<>();
     final Map<UUID, Float> strengths = new HashMap<>();
     private double orbit;
@@ -176,7 +178,7 @@ public final class SealFight {
     /** Health for the party: set by the first fighter, then only raised (more join, levels rise), keeping the share left. */
     void rescale() {
         if (dragon() == null) return;
-        float wanted = SealGeometry.BASE_HEALTH * BossScaling.healthScale(partyWeight()) * com.jayptucker.heroesevolved.combat.BossRematch.health(rematch());
+        float wanted = SealGeometry.BASE_HEALTH * Crowd.health(partyWeight()) * com.jayptucker.heroesevolved.combat.BossRematch.health(rematch());
         if (scaled && wanted <= e.damage.effective() + .01F) return;
         e.damage.scaleTo(dragon(), wanted);
         scaled = true;
@@ -189,8 +191,8 @@ public final class SealFight {
     float knotHealth() { return SealGeometry.KNOT_HEALTH * BossScaling.lockScale(partyWeight()); }
     /** Its rematch tier ({@code combat/BossRematch}): the most any fighter has beaten the End, only raised in a fight. */
     int rematch() { return e.rematch(); }
-    /** Its blows against these fighters: the party's rule, then the rematch's. */
-    float blows() { return BossScaling.blowScale(fightersAverage()) * com.jayptucker.heroesevolved.combat.BossRematch.blows(rematch()); }
+    /** Its blows against these fighters: the party's rule, how many of them there are, then the rematch's. */
+    float blows() { return BossScaling.blowScale(fightersAverage()) * Crowd.blows(fighters().size()) * com.jayptucker.heroesevolved.combat.BossRematch.blows(rematch()); }
 
     // =========================================================================== flight
 
@@ -342,6 +344,7 @@ public final class SealFight {
         tickBursts();
         tickFissures();
         brood.tick();
+        shackles.tick();
         tickBrand();
         if (stance > 0 && e.clock - lastStance > 45 && e.clock % 20 == 0) stance--;
 
@@ -360,7 +363,7 @@ public final class SealFight {
             if (chainOpen) {
                 // After a chain it slumps with its guard open.
                 chainOpen = false;
-                slump = SealGeometry.slump(phase());
+                slump = Crowd.breath(SealGeometry.slump(phase()), fighters().size());
                 e.broadcast();
                 return;
             }
@@ -446,7 +449,7 @@ public final class SealFight {
         Vec3 from = SealGeometry.chest(dragon());
         boolean any = false;
         for (ServerPlayer p : fighters()) {
-            if (p == prey || spared(p) < SealGeometry.looseEvery(phase()) || flat(p) < SealGeometry.reaches(move)) continue;
+            if (p == prey || spared(p) < Crowd.rest(SealGeometry.looseEvery(phase()), fighters().size()) || flat(p) < SealGeometry.reaches(move)) continue;
             hunted.put(p.getUUID(), e.clock);
             // From the second phase, where they are running to (as The Unmaking's are).
             Vec3 step = phase() < 2 ? Vec3.ZERO : p.getKnownMovement().multiply(1, 0, 1), at = under(p);
@@ -1141,7 +1144,7 @@ public final class SealFight {
     /** Bookkeeping after a move lands. */
     private void landed(Move move) {
         feint = false;
-        rest = Math.max(rest, Math.round(move.rest * SealGeometry.restScale(phase())) + SealGeometry.hold(move));
+        rest = Math.max(rest, Crowd.rest(Math.round(move.rest * SealGeometry.restScale(phase())), fighters().size()) + SealGeometry.hold(move));
         if (feeding >= 0 && move != Move.UNMAKING && move != Move.LEAP && move != Move.BREATH && move != Move.RIFTDIVE && move != Move.MAELSTROM && move != Move.UNDERTOW) endFeed();
     }
     float damage(Move move) { return SealGeometry.damage(move, phase()); }
@@ -1328,7 +1331,7 @@ public final class SealFight {
         float fracture = total * SealGeometry.PIERCE;
         // Whatever they wear that runs on stored power pays as well, even where it swallowed the blow (SuitDrain).
         boolean landed = e.suits.blow(p, dragon().damageSources().mobAttack(dragon()), total - fracture, fracture(), fracture, amount);
-        if (landed) EndChannel.cancel(p);
+        if (landed) { EndChannel.cancel(p); shackles.passOn(p, amount); }
         return landed;
     }
     DamageSource fracture() {
@@ -1599,7 +1602,8 @@ public final class SealFight {
         if (warded()) factor *= SealGeometry.SEAL_TAKES[Math.min(4, warding())];
         float amount;
         if (returned) amount = e.damage.effective() * back / Math.max(1, e.damage.units(d));
-        else amount = e.damage.amount(d, source, incoming, e.now(), factor, false, SealGeometry.HIT_CAP, SealGeometry.SECOND_CAP);
+        else amount = e.damage.amount(d, source, incoming, e.now(), factor, false,
+                Crowd.hitCap(SealGeometry.HIT_CAP, fighters().size()), Crowd.secondCap(SealGeometry.SECOND_CAP, fighters().size()));
         if (warded()) {
             float room = d.getHealth() - d.getMaxHealth() * SealGeometry.SEAL_GATE;
             amount = Math.min(amount, room);
@@ -1750,7 +1754,7 @@ public final class SealFight {
 
     private void sound(Vec3 at, SoundEvent sound, float volume, float pitch) { e.level.playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, volume, pitch); }
     /** A line about the fight to everyone in it, once per fight. */
-    private void tell(String key) {
+    void tell(String key) {
         if (!told.add(key)) return;
         for (ServerPlayer p : e.party.values()) SylarVoice.narrate(p, "endgame.heroesevolved.seal." + key);
     }
@@ -1816,8 +1820,17 @@ public final class SealFight {
     /** The console's row of its moves by name, in the order a fight brings them. */
     public static final List<Move> OPERATOR = List.of(Move.RIFTDIVE, Move.BREATH, Move.STARFALL, Move.HARPOON, Move.SWEEP, Move.BITE, Move.TAIL, Move.BUFFET, Move.SCORCH, Move.RUSH, Move.ROAR, Move.LEAP,
             Move.UNDERTOW, Move.SNATCH, Move.MAELSTROM, Move.GALE, Move.UNMAKING);
+    /** The console's last button on that row, after the moves: its shackles, on the target and whoever is nearest them. */
+    private String operatorShackles(ServerPlayer target) {
+        ServerPlayer other = fighters().stream().filter(p -> p != target).min(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(target))).orElse(null);
+        if (!fighters().contains(target) || other == null) return "That needs the selected player and one more in the fight.";
+        if (shackles.chains.stream().anyMatch(c -> c.holds(target) || c.holds(other))) return "One of them is chained already.";
+        shackles.chain(target, other);
+        return "It chains " + target.getScoreboardName() + " to " + other.getScoreboardName() + ".";
+    }
     /** One move now, at {@code target}: put in the air or on the ground for it first, over the middle or a run-up from them. */
     String operator(int variant, ServerPlayer target) {
+        if (variant == OPERATOR.size()) return operatorShackles(target);
         Move move = OPERATOR.get(variant);
         if (e.transition > 0) return "It is changing phase; wait for it to end.";
         if (!fighters().contains(target)) return "Select a player who is in the fight.";
@@ -1838,7 +1851,7 @@ public final class SealFight {
                 : playing != null ? playing.name().toLowerCase(java.util.Locale.ROOT) : airborne() ? "flying" : "on the ground";
         int warding = 0;
         for (SealKnot k : knots) if (k != null && !k.isRemoved() && k.state() == SealView.WARDING) warding++;
-        return doing + "; " + warding + " of 4 chains hold it; " + brood.live() + " Riftwing(s)";
+        return doing + "; " + warding + " of 4 chains hold it; " + shackles.status() + brood.live() + " Riftwing(s)";
     }
     /** Tests and previews: put it down on the ground facing {@code yaw}, ready to fight on foot. */
     public void landAt(Vec3 at, float yaw) {
@@ -1851,7 +1864,7 @@ public final class SealFight {
         cancelAll(); chain.clear(); casting = null; crash = 0; stagger = 0; slump = 0; e.grounded = 0;
         dragon().setPos(at); dragon().setDeltaMovement(Vec3.ZERO);
     }
-    void clear() { pools.clear(); rings.clear(); bursts.clear(); fissures.clear(); under = false; playing = null; chased = null; brood.clear(); snatched = null; snatchTarget = null; letGo(); flung = null; blown.clear(); cancelAll(); }
+    void clear() { pools.clear(); rings.clear(); bursts.clear(); fissures.clear(); under = false; playing = null; chased = null; brood.clear(); shackles.clear(); snatched = null; snatchTarget = null; letGo(); flung = null; blown.clear(); cancelAll(); }
     void cleanup() {
         clear();
         for (int i = 0; i < 4; i++) { if (knots[i] != null) knots[i].discard(); knots[i] = null; }

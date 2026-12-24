@@ -36,8 +36,8 @@ import java.util.UUID;
 @GameTestHolder("heroesevolved") @PrefixGameTestTemplate(false)
 public final class EndPartyGameTests {
     private static final int FULL = 100_000;
-    /** Where the four of them stand: a few strides from him to right across the island. */
-    private static final double[][] SPOTS = {{14.5, 17.5}, {9.5, 12.5}, {22.5, 14.5}, {30.5, 8.5}};
+    /** Where up to six of them stand: a few strides from him to right across the island. */
+    static final double[][] SPOTS = {{14.5, 17.5}, {9.5, 12.5}, {22.5, 14.5}, {30.5, 8.5}, {18.5, 5.5}, {6.5, 16.5}};
 
     /** Suits that swallow a whole blow for charge, as MekaSuit does: the blow is cancelled and paid for out of the cell. */
     private static final Map<UUID, EnergyStorage> SWALLOWS = new HashMap<>();
@@ -52,10 +52,10 @@ public final class EndPartyGameTests {
         }
     }
 
-    private interface Body { void run(EndBattle.Encounter e, List<ServerPlayer> party); }
+    interface Body { void run(EndBattle.Encounter e, List<ServerPlayer> party); }
 
-    /** Four fighters who can take a whole fight's blows, really in the level (or no shard could find them), on ground that is loaded. */
-    private static void party(GameTestHelper h, int size, boolean sylar, int phase, Body body) {
+    /** Up to six fighters who can take a whole fight's blows, really in the level (or no shard could find them), on ground that is loaded. */
+    static void party(GameTestHelper h, int size, boolean sylar, int phase, Body body) {
         EndBattleGameTests.clean(h);
         List<ServerPlayer> party = new ArrayList<>();
         try {
@@ -103,9 +103,9 @@ public final class EndPartyGameTests {
         h.assertTrue(LoadedGround.ticking(end, middles.toArray(BlockPos[]::new)), "The island they fight on is loaded");
     }
     /** He chooses nothing for himself, and nothing of his is on its way to anyone. */
-    private static void hush(EndBattle.Encounter e) { e.duel.rest = 1_000_000; e.duel.echoAt = 1_000_000; e.duel.otherHandAt = 1_000_000; }
-    private static void quietly(EndBattle.Encounter e, int ticks) { for (int i = 0; i < ticks; i++) { hush(e); e.tick(); } }
-    private static void heal(ServerPlayer p) { p.setHealth(p.getMaxHealth()); p.invulnerableTime = 0; p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO); }
+    static void hush(EndBattle.Encounter e) { e.duel.rest = 1_000_000; e.duel.echoAt = 1_000_000; e.duel.otherHandAt = 1_000_000; }
+    static void quietly(EndBattle.Encounter e, int ticks) { for (int i = 0; i < ticks; i++) { hush(e); e.tick(); } }
+    static void heal(ServerPlayer p) { p.setHealth(p.getMaxHealth()); p.invulnerableTime = 0; p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO); }
     /** A full charged suit on {@code p}: anything with a Forge Energy store in an armor slot. */
     private static EnergyStorage suit(ServerPlayer p) {
         p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.COMPASS));
@@ -355,21 +355,28 @@ public final class EndPartyGameTests {
         return e.level.getEntitiesOfClass(com.jayptucker.heroesevolved.story.sylar.SylarEntity.class, e.sylar.getBoundingBox().inflate(80), body -> body != e.sylar && !body.isRemoved());
     }
 
+    /** Until they are copies of him, and the first of them has done laughing. */
+    private static void apart(EndBattle.Encounter e) { quietly(e, InheritanceGeometry.SPLIT); e.duel.mocking = 0; }
+
     @GameTest(template = "rewind_empty", batch = "endparty_20", timeoutTicks = 200)
-    public static void oneOfHimStepsOutForEachOfTheOthers(GameTestHelper h) {
+    public static void oneOfHimStandsForEachOfTheOthers(GameTestHelper h) {
         for (int phase = 1; phase <= 3; phase++) party(h, 4, true, phase, (e, party) -> {
             split(h, e, party.getFirst());
-            h.assertTrue(e.duel.copies.isEmpty(), "Nobody is out before the marks have been seen");
             var marked = List.copyOf(e.duel.ways);
-            // Everybody changes places while he winds up.
+            // Everybody changes places while he flickers.
             for (int i = 0; i < party.size(); i++) EndBattleGameTests.stand(e, party.get(i), SPOTS[(i + 1) % 4][0], SPOTS[(i + 1) % 4][1]);
-            quietly(e, InheritanceGeometry.SPLIT + InheritanceGeometry.STEPS_OUT + 1);
+            quietly(e, InheritanceGeometry.SPLIT - 1);
+            for (var body : bodies(e)) h.assertTrue(EndBattle.copy(body) == null && body.duel() == e.duel, "Until he is done, each of them is only a place he is in by turns");
+            quietly(e, 1);
             int wanted = e.phase == 1 ? 2 : 3;
-            h.assertTrue(e.duel.copies.size() == wanted && bodies(e).size() == wanted, "Phase " + e.phase + ": " + wanted + " of him step out (" + e.duel.copies.size() + ")");
+            h.assertTrue(e.duel.copies.size() == wanted && bodies(e).size() == wanted, "Phase " + e.phase + ": there are " + wanted + " more of him (" + e.duel.copies.size() + ")");
             Set<ServerPlayer> preys = new HashSet<>();
-            for (var copy : e.duel.copies) { preys.add(copy.prey); h.assertTrue(copy.self.copy() && !copy.self.fighting() && copy.self.duel() == copy, "Each is a copy, with a fight of its own"); }
+            for (var copy : e.duel.copies) { preys.add(copy.prey); h.assertTrue(copy.self.copy() && copy.self.places() == 0 && !copy.self.fighting() && copy.self.duel() == copy, "Each is a copy, with a fight of its own"); }
             h.assertTrue(preys.size() == wanted && !preys.contains(party.getFirst()), "each for somebody else, and none for the one he is on himself");
-            for (int i = 0; i < wanted; i++) h.assertTrue(e.duel.copies.get(i).to.equals(marked.get(i).to()) && e.duel.copies.get(i).prey == marked.get(i).prey(), "and each steps out where that was marked, wherever they ran to");
+            for (int i = 0; i < wanted; i++) {
+                var copy = e.duel.copies.get(i);
+                h.assertTrue(copy.to.equals(marked.get(i).to()) && copy.prey == marked.get(i).prey() && copy.self.position().distanceTo(copy.to) < 0.3, "and each stands on its clock, wherever they ran to");
+            }
         });
         party(h, 1, true, 3, (e, party) -> {
             split(h, e, party.getFirst());
@@ -378,18 +385,97 @@ public final class EndPartyGameTests {
         });
     }
 
+    @GameTest(template = "rewind_empty", batch = "endparty_33", timeoutTicks = 100)
+    public static void heGoesRoundEveryPlaceAndEndsInAllOfThem(GameTestHelper h) {
+        for (int places = 2; places <= 5; places++) {
+            int[] visits = new int[places];
+            for (int t = 0, was = -1; t < InheritanceGeometry.EVERYWHERE; t++) {
+                int in = -1;
+                for (int i = 0; i < places; i++) if (InheritanceGeometry.there(t, i, places)) { h.assertTrue(in < 0, "One place at a time"); in = i; }
+                h.assertTrue(in >= 0 && (t > 0 || in == 0), "He is always somewhere, and begins where he stood");
+                if (in != was) visits[in]++;
+                was = in;
+            }
+            for (int i = 0; i < places; i++) {
+                h.assertTrue(visits[i] >= 2, "Between " + places + " places he comes back to every one (" + visits[i] + ")");
+                h.assertTrue(InheritanceGeometry.there(InheritanceGeometry.EVERYWHERE, i, places), "and then he is in all of them");
+            }
+        }
+        h.assertTrue(InheritanceGeometry.EVERYWHERE < InheritanceGeometry.SPLIT, "Everyone sees all of him before they are his copies");
+        h.succeed();
+    }
+
+    /** One hard blow at {@code body}. */
+    private static boolean blow(EndBattle.Encounter e, ServerPlayer by, com.jayptucker.heroesevolved.story.sylar.SylarEntity body) {
+        e.sylar.invulnerableTime = body.invulnerableTime = 0;
+        EndBattle.swing(by);
+        return body.hurt(body.damageSources().playerAttack(by), 12);
+    }
+
     @GameTest(template = "rewind_empty", batch = "endparty_21", timeoutTicks = 200)
-    public static void aChargedBlowStopsHimSplitting(GameTestHelper h) {
+    public static void aChargedBlowWhereHeIsStopsHimSplitting(GameTestHelper h) {
+        // Once in the first of the other places, and once back in his own.
+        for (int back = 0; back < 2; back++) {
+            boolean own = back == 1;
+            party(h, 4, true, 1, (e, party) -> {
+                e.duel.steadyUntil = 0;
+                split(h, e, party.getFirst());
+                h.assertTrue(bodies(e).size() == 2 && e.sylar.places() == 3, "He begins to flicker between three places");
+                quietly(e, InheritanceGeometry.comes(own ? 4 : 2) - 1);
+                var there = own ? e.sylar : e.duel.copies.getFirst().self;
+                float health = e.sylar.getHealth();
+                for (var body : new com.jayptucker.heroesevolved.story.sylar.SylarEntity[] {e.sylar, e.duel.copies.get(0).self, e.duel.copies.get(1).self})
+                    if (!InheritanceGeometry.caught(e.duel.castAge, body.place(), 3)) h.assertTrue(!blow(e, party.getFirst(), body) && e.sylar.getHealth() == health && e.duel.casting != null, "A blow at a place he isn't in finds nothing");
+                h.assertTrue(blow(e, party.getFirst(), there) && e.sylar.getHealth() < health, "One where he is finds him, whichever that is");
+                blow(e, party.getFirst(), there);
+                h.assertTrue(e.duel.casting != null, "One of the four isn't enough to stop him, however often they hit him");
+                for (int i = 1; i < Crowd.together(4); i++) blow(e, party.get(i), there);
+                h.assertTrue(e.duel.casting == null && e.duel.reeling > 0, "and it is broken off");
+                h.assertTrue(e.duel.copies.isEmpty() && bodies(e).isEmpty() && e.sylar.places() == 0, "There is one of him again");
+                quietly(e, InheritanceGeometry.SPLIT + 20);
+                h.assertTrue(e.duel.copies.isEmpty() && bodies(e).isEmpty(), "and none of the others ever comes");
+            });
+        }
         party(h, 4, true, 1, (e, party) -> {
-            e.duel.steadyUntil = 0;
             split(h, e, party.getFirst());
-            quietly(e, 10);
-            e.sylar.invulnerableTime = 0;
-            EndBattle.swing(party.getFirst());
-            e.sylar.hurt(e.sylar.damageSources().playerAttack(party.getFirst()), 12);
-            h.assertTrue(e.duel.casting == null && e.duel.reeling > 0, "It is broken off");
-            quietly(e, InheritanceGeometry.SPLIT + 20);
-            h.assertTrue(e.duel.copies.isEmpty() && bodies(e).isEmpty(), "and none of him ever steps out");
+            quietly(e, 9);
+            Dampening.quiet(party.getFirst(), e.duel.copies.getLast().self, 200);
+            quietly(e, 1);
+            h.assertTrue(e.duel.casting == null && e.duel.copies.isEmpty() && bodies(e).isEmpty() && e.sylar.places() == 0, "A dampener's round for any of them stops it too");
+            Dampening.clear();
+            e.duel.recover = 0;
+            split(h, e, party.getFirst());
+            quietly(e, 9);
+            e.sylar.setHealth(e.sylar.getMaxHealth() * 0.6F);
+            e.phaseChange();
+            h.assertTrue(e.phase == 2 && bodies(e).isEmpty() && e.sylar.places() == 0, "He changes, and is in one place again");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endparty_34", timeoutTicks = 300)
+    public static void theFirstTimeAllOfHimMockThemTogether(GameTestHelper h) {
+        party(h, 4, true, 1, (e, party) -> {
+            var swing = com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing.MOCK;
+            split(h, e, party.getFirst());
+            quietly(e, InheritanceGeometry.SPLIT);
+            h.assertTrue(e.duel.mocking > 0, "He stops to laugh at them");
+            for (ServerPlayer p : party) {
+                var said = com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p);
+                h.assertTrue(said != null && said.name().getString().contains("3") && said.line().contains("butterfly"), "All three of him say it, to everyone's face (" + (said == null ? "nothing" : said.name().getString()) + ")");
+            }
+            for (int t = 0; t < InheritanceGeometry.MOCKS - 2; t++) {
+                for (var body : bodies(e)) h.assertTrue(com.jayptucker.heroesevolved.story.actor.SwordMotion.swing(body.swing()) == swing, "All of them do it at once (" + t + ")");
+                h.assertTrue(com.jayptucker.heroesevolved.story.actor.SwordMotion.swing(e.sylar.swing()) == swing && e.duel.casting == null, "and he with them");
+                quietly(e, 1);
+            }
+            for (ServerPlayer p : party) h.assertTrue(p.getHealth() == p.getMaxHealth(), "Nobody is touched while they laugh");
+            quietly(e, 60);
+            h.assertTrue(e.duel.mocking == 0 && e.duel.copies.stream().anyMatch(c -> c.turn > 0), "Then they come");
+            InheritanceCopies.gone(e.duel);
+            e.duel.cancel();
+            split(h, e, party.getFirst());
+            quietly(e, InheritanceGeometry.SPLIT);
+            h.assertTrue(e.duel.copies.size() == 2 && e.duel.mocking == 0, "He only says it once");
         });
     }
 
@@ -407,7 +493,7 @@ public final class EndPartyGameTests {
                 if (i == 0) e.duel.harm(party.get(1), 12, false); else e.duel.copies.getFirst().harm(party.get(1), 12, false);
                 lost[i] = party.get(1).getMaxHealth() - party.get(1).getHealth();
             }
-            h.assertTrue(lost[1] > 0 && Math.abs(lost[1] / lost[0] - InheritanceGeometry.COPY_DAMAGE) < 0.06, "A copy's blow is worth half of his (" + lost[0] + ", " + lost[1] + ")");
+            h.assertTrue(lost[1] > 0 && Math.abs(lost[1] / lost[0] - InheritanceGeometry.copyDamage(4)) < 0.06, "Against four a copy's blow is worth three fifths of his (" + lost[0] + ", " + lost[1] + ")");
             Set<Integer> hit = new HashSet<>();
             for (int t = 0; t < 300; t++) {
                 hold(e, party);
@@ -423,7 +509,7 @@ public final class EndPartyGameTests {
     public static void aCopyWhoseOpponentFallsGoesForWhoeverHasNobodyOnThem(GameTestHelper h) {
         party(h, 4, true, 1, (e, party) -> {
             split(h, e, party.getFirst());
-            quietly(e, InheritanceGeometry.SPLIT + InheritanceGeometry.STEPS_OUT + 1);
+            apart(e);
             var copy = e.duel.copies.getFirst();
             ServerPlayer was = copy.prey, other = e.duel.copies.get(1).prey, free = null;
             for (ServerPlayer p : party) if (p != party.getFirst() && p != was && p != other) free = p;
@@ -440,7 +526,7 @@ public final class EndPartyGameTests {
         party(h, 4, true, 1, (e, party) -> {
             ServerPlayer p = party.getFirst();
             split(h, e, p);
-            quietly(e, InheritanceGeometry.SPLIT + InheritanceGeometry.STEPS_OUT + 1);
+            apart(e);
             float health = e.sylar.getHealth(), guard = e.duel.stance;
             var first = e.duel.copies.get(0);
             int blows = 0;
@@ -495,7 +581,7 @@ public final class EndPartyGameTests {
     public static void aPowerThatOpensThingsBreaksACopySooner(GameTestHelper h) {
         party(h, 4, true, 1, (e, party) -> {
             split(h, e, party.getFirst());
-            quietly(e, InheritanceGeometry.SPLIT + InheritanceGeometry.STEPS_OUT + 1);
+            apart(e);
             var copy = e.duel.copies.getFirst();
             h.assertTrue(copy.self.lock() == com.jayptucker.heroesevolved.combat.BossLocks.Lock.SHIELD, "An aimed power can answer a copy as it can him");
             var strong = com.jayptucker.heroesevolved.combat.BossLocks.key(party.getFirst(), com.jayptucker.heroesevolved.combat.BossLocks.Lock.SHIELD);

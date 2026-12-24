@@ -60,6 +60,8 @@ final class SealArt {
             case END_SEAL_UNDER -> under(c, a, t);
             case END_SEAL_CURTAIN -> curtain(c, a, t);
             case END_SEAL_FISSURE -> fissure(c, a, t);
+            case END_SHACKLE -> shackle(c, a, t);
+            case END_SHACKLE_ENDS -> shackleEnds(c, a, t);
             default -> {}
         }
     }
@@ -193,6 +195,76 @@ final class SealArt {
             Radiance.plasma(c, at, w, al, tint, .15F, .4F, size + n * .01F);
         }
     }
+    // =====================================================================================================
+    // Its shackles (endgame/SealShackles)
+    // =====================================================================================================
+
+    private static final float SHACKLE_SIZE = .42F;
+
+    /** Links shut round somebody's middle, at {@code at}: {@code on} from lying open on the ground to closed. */
+    private static void cuff(Canvas c, Vec3 at, float on, float lit, float turn, float[] tint) {
+        Vec3[] line = new Vec3[15];
+        double r = 1.3 - .82 * on;
+        for (int i = 0; i < line.length; i++) { float ang = turn + i / 14F * TWO_PI; line[i] = at.add(cos(ang) * r, -.95 * (1 - on) + .06 * sin(ang * 2), sin(ang) * r); }
+        chain(c, line, SHACKLE_SIZE * .8F, lit, -1, tint);
+    }
+
+    /**
+     * A chain between two of them: it comes up out of the ground round each, runs out from both, and shuts with a jolt. Then it
+     * hangs between them, tighter the further apart they get and red hot just before it breaks; and its light beats faster as it
+     * is about to shut on them.
+     */
+    private static void shackle(Canvas c, Active a, float t) {
+        Entity one = a.bound(c), two = c.level.getEntity(a.seed());
+        if (one == null || two == null) return;
+        Vec3 from = one.getPosition(c.partial()).add(0, .95, 0), to = two.getPosition(c.partial()).add(0, .95, 0), way = to.subtract(from);
+        float up = SealGeometry.SHACKLE, own = t - up, left = SealGeometry.SHACKLE_HOLDS - own;
+        float[] tint = light();
+        if (own < 0) {
+            float on = Beats.ease(Beats.Ease.DRIVE, clamp((t - 4) / 12, 0, 1)), out = Beats.ease(Beats.Ease.DRIVE, clamp((t - 10) / (up - 10), 0, 1)) * .5F;
+            for (Vec3 at : new Vec3[] {from, to}) {
+                cuff(c, at, on, .4F + .6F * on, t * .12F, tint);
+                Radiance.rift(c, ground(c, at), 1.5F, .6F, clamp(t / 14, 0, 1), tint, 1 - smooth(up - 6, up, t), salt(at) * .01F);
+            }
+            if (out > .02F) {
+                chain(c, hang(c, from, from.lerp(to, out), .8, .5), SHACKLE_SIZE, .8F, 1, tint);
+                chain(c, hang(c, to, to.lerp(from, out), .8, .5), SHACKLE_SIZE, .8F, 1, tint);
+            }
+            return;
+        }
+        float tight = clamp((float) (way.length() / SealGeometry.SHACKLE_SNAPS), 0, 1), strain = smooth(.6F, 1, tight), soon = smooth(50, 0, left);
+        float beat = .5F + .5F * sin(own * (.18F + .5F * soon)), jolt = own < 6 ? 1 - own / 6 : 0;
+        float[] hot = mix(tint, FLAME, strain);
+        chain(c, hang(c, from, to, 1.7 * (1 - tight) + .05, .15 + .5 * strain * sin(t * 3) * .3), SHACKLE_SIZE, .3F + .35F * Math.max(strain, soon * beat) + .35F * jolt, soon > 0 ? positiveModulo(own * .06F, 1) : -1, hot);
+        cuff(c, from, 1, .35F + .5F * Math.max(jolt, soon * beat), t * .02F, hot);
+        cuff(c, to, 1, .35F + .5F * Math.max(jolt, soon * beat), -t * .02F, hot);
+        if (jolt > 0) for (Vec3 at : new Vec3[] {from, to}) sparks(c, at, UP, own, 10, 10, .3F, tint, salt(at));
+    }
+
+    /** 1: it parts in the middle, and both halves whip back and drop. 2: it is hauled in from both ends to the middle, which goes off. */
+    private static void shackleEnds(Canvas c, Active a, float t) {
+        Vec3 from = a.origin(), to = a.target(), mid = from.lerp(to, .5);
+        float[] tint = light();
+        if (a.scale() < 1.5F) {
+            float back = Beats.ease(Beats.Ease.DRIVE, clamp(t / 9, 0, 1)), sink = smooth(16, 29, t);
+            for (int s = 0; s < 2; s++) {
+                Vec3 end = s == 0 ? from : to, floor = ground(c, end.lerp(mid, .35)).add(0, .2 - .8 * sink, 0), tip = mid.lerp(floor, back).add(0, 2.2 * back * (1 - back), 0), root = end.lerp(ground(c, end).add(0, .2 - .8 * sink, 0), Beats.ease(Beats.Ease.DRIVE, clamp((t - 2) / 8, 0, 1)));
+                chain(c, hang(c, root, tip, .6 * back, .4 * (1 - back)), SHACKLE_SIZE, .9F * (1 - smooth(0, 14, t)), -1, FLAME);
+            }
+            sparks(c, mid, UP, t, 14, 26, .5F, FLAME, 5);
+            if (t < 7) Radiance.glow(c, mid, .5F + t * .08F, FLAME, 1 - t / 7, .9F, .5F, .2F);
+            return;
+        }
+        float in = Beats.ease(Beats.Ease.DRIVE, clamp(t / 5, 0, 1));
+        if (in < 1) { chain(c, hang(c, from.lerp(mid, in), to.lerp(mid, in), .1, 0), SHACKLE_SIZE, 1, -1, HOT); return; }
+        float own = t - 5;
+        Vec3 floor = ground(c, mid);
+        Radiance.rift(c, floor, 2.6F, 0, 1 + own / 18, tint, 1 - smooth(12, 24, own), .4F);
+        if (own < 9) Radiance.glow(c, mid, 1.1F + .1F * own, tint, 1 - own / 9, .9F, .7F, .6F);
+        c.ring(floor.add(0, .12, 0), UP, .4F + 3.4F * easeOut(clamp(own / 12, 0, 1)), .3F * (1 - clamp(own / 12, 0, 1)), 0, TWO_PI, HOT, 1 - smooth(4, 12, own));
+        sparks(c, mid, UP, own, 16, 34, .55F, tint, 11);
+    }
+
     /** How far off the ground the middle of a link is when its chain lies there. */
     private static final float LIES = .4F;
     /** From {@code from} to {@code to}, hanging {@code sag} deep; what would be under the ground lies on it, a point every block so that it goes over each step. */
@@ -202,7 +274,9 @@ final class SealArt {
         for (int i = 0; i < line.length; i++) {
             float k = i / (line.length - 1F), belly = 4 * k * (1 - k);
             Vec3 p = from.lerp(to, k).add(0, -sag * belly, 0).add(side.scale(sway * belly * sin(c.time() * .11F + k * 4)));
-            double floor = ground(c, p).y + LIES;
+            // (Over the edge of a step, not through it.)
+            Vec3 on = flat(to.subtract(from)).scale(.45);
+            double floor = Math.max(ground(c, p).y, Math.max(ground(c, p.add(on)).y, ground(c, p.subtract(on)).y)) + LIES;
             line[i] = p.y < floor && floor < from.y + 4 && k > .02F ? new Vec3(p.x, floor, p.z) : p;
         }
         return line;
