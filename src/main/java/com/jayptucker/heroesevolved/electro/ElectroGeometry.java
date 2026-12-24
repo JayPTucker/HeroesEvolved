@@ -10,22 +10,40 @@ import net.minecraft.world.phys.Vec3;
 
 /** Shared sizes and body anchors for electrokinesis. */
 public final class ElectroGeometry {
-    public static final int STRIKE_DELAY = 16, SURGE_TICKS = 30, SCAR_TICKS = 60, ORB_PRIME = 6;
+    public static final int STRIKE_DELAY = 16, SURGE_TICKS = 30, SCAR_TICKS = 80, ORB_PRIME = 6;
     public static final double STRIKE_RADIUS = 3.5, RIDE_RADIUS = 1.15, SCAR_RADIUS = .9;
     /** Ride the Lightning runs along the ground: it follows a drop this deep, and stops at the edge of a deeper one. */
     public static final double RIDE_DROP = 4.5;
 
     // ------------------------------------------------------------------
-    // Charge: the static stored in her body, read by the server, the field she wears and the HUD's meter
+    // The circuit (electro/Circuit): who is on the line, and what its closing does
     // ------------------------------------------------------------------
 
-    /** Charge runs 0 to MAX_CHARGE; from CHARGED she is Charged, and at MAX_CHARGE Overcharged. */
-    public static final int MAX_CHARGE = 100, CHARGED = 50;
-    /** Charge holds this long after the last gain, then fades CHARGE_DECAY a second. */
-    public static final int CHARGE_HOLD_TICKS = 160, CHARGE_DECAY = 3;
-
-    /** How far toward full a Charge is, 0 to 1. */
-    public static float chargeShare(float charge) { return Math.clamp(charge / MAX_CHARGE, 0, 1); }
+    /** Two neighbours further apart than this snap the line between them; its wielder may stand this far from the nearest end. */
+    public static final double LINE_REACH = 16, LEASH = 40;
+    /** How long the white front takes to run the whole line after the hand goes down: everything on it is struck on this tick. */
+    public static final int CLOSE_FRONT = 2;
+    /** The most bodies and things one line runs through. */
+    public static final int MOST_POSTS = 16;
+    /** Turns wound round one foe stop counting here. */
+    public static final int MOST_TURNS = 4;
+    /** Rungs carried: three at Level 1, five at 10, seven at 20. One not on a line is home again after RUNG_HOME ticks. */
+    public static int rungs(int level) { return level >= 20 ? 7 : level >= 10 ? 5 : 3; }
+    public static final int RUNG_HOME = 60;
+    /** What one bolt does, before the wielder's Level: the rest of it is in the closing. */
+    public static final double BOLT = 3.6, KNOT = 2.4;
+    /** The Forge Energy that hits like one more foe on the line, and the most one closing takes. */
+    public static final int RF_A_FOE = 10_000, RF_MOST = 40_000;
+    /** What a closing does to a foe wound {@code turns} times, with {@code load} turns (and batteries) on the whole line. */
+    public static double closing(double load, int turns) { return 1.2 * (2 + load) * (1 + .25 * (Math.min(turns, MOST_TURNS) - 1)); }
+    /** How much of Arc Flash each foe a closing strikes fills, how far it reaches, the longest it can be held, and the fuse it blows. */
+    public static final double FLASH_FED = .08, FLASH_REACH = 12;
+    public static final int FLASH_LONGEST = 320, FUSE = 40;
+    /** Dead Short: the hand meets the floor on this tick, and how long the circuit can be kept closed. */
+    public static final int PALM_DOWN = 4, KEPT = 60;
+    /** High Wire: how far a line is thrown at Level 1 and at 20, how fast it carries you, and along real metal (a sprint is .28). */
+    public static final double WIRE_NEAR = 24, WIRE_FAR = 48, WIRE_SPEED = .56, RAIL_SPEED = .84;
+    public static double wire(int level) { return WIRE_NEAR + (WIRE_FAR - WIRE_NEAR) * Math.clamp((level - 1) / 19.0, 0, 1); }
 
     // ------------------------------------------------------------------
     // The lightning language (ElectroArt.bolt): every bolt is a stepped leader that feels its way to its mark, a return
@@ -39,8 +57,8 @@ public final class ElectroGeometry {
     public static final int HOP_GAP = 2;
     /** A channel re-strikes RESTRIKES times, RESTRIKE_GAP ticks apart, each dimmer than the last and never branched. */
     public static final int RESTRIKES = 2, RESTRIKE_GAP = 2;
-    /** An orb that lashed nothing flies home to the hand over ORB_HOME ticks and gives ORB_HOME_CHARGE Charge back. */
-    public static final int ORB_HOME = 10, ORB_HOME_CHARGE = 10;
+    /** An orb that lashed nothing flies home to the hand over ORB_HOME ticks. */
+    public static final int ORB_HOME = 10;
     /** Live Current stays on a body this far off the aim (the cosine of the angle) before it looks for another. */
     public static final double TETHER_HOLD = .55;
 
@@ -91,7 +109,7 @@ public final class ElectroGeometry {
     public static final double BREAKER_REACH = 4, BREAKER_RETURN = 16;
     /** What the current that runs back into the attacker deals: 4 + level. A blow it grounds becomes twice its damage in Charge, up to this. */
     public static float breakerDamage(int tier) { return 4 + tier; }
-    public static final int BREAKER_MOST_CHARGE = 30;
+    public static final int BREAKER_MOST_RUNGS = 3;
 
     /** Blue Jet: how high the jet throws you (at least JET_LEAST, or there is no room), and how long you may hang there. */
     public static final double JET_HEIGHT = 8, JET_LEAST = 1.5;
@@ -131,6 +149,9 @@ public final class ElectroGeometry {
     public static final float SPARK_FLIGHT = 2, CLAP_OPEN = 4;
     /** An Arc Step and a Flashback each push this long; the static a Flashback leaves bursts FLASHBACK_FUSE ticks later. */
     public static final int STEP_TICKS = 3, FLASHBACK_FUSE = 12;
+    /** The line an Arc Step leaves, at chest height: how long it hums there, and how near it a foe has to pass. */
+    public static final int TRIP_STAYS = 60;
+    public static final double TRIP_NEAR = .75;
     /** How far the static a Flashback leaves behind reaches when it bursts. */
     public static final double FLASHBACK_RADIUS = 2.5;
     /** Scale added to a spark that Ground Out loaded, so it draws as a chain. */

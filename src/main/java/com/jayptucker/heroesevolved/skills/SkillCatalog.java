@@ -47,6 +47,7 @@ public final class SkillCatalog {
             if (power.equals("shade")) return com.jayptucker.heroesevolved.shade.ShadeSkills.action(this);
             if (power.equals("overgrowth")) return com.jayptucker.heroesevolved.overgrowth.OvergrowthSkills.action(this);
             if (power.equals("entropy")) return com.jayptucker.heroesevolved.entropy.EntropySkills.action(this);
+            if (power.equals("electrokinesis")) return com.jayptucker.heroesevolved.electro.ElectroSkills.action(this);
             if (power.equals("vibe")) return com.jayptucker.heroesevolved.vibe.VibeSkills.action(this);
             if (power.equals("hydrokinesis")) return com.jayptucker.heroesevolved.hydro.HydroSkills.action(this);
             if (power.equals("power_amplification")) return com.jayptucker.heroesevolved.amplify.AmpSkills.action(this);
@@ -68,8 +69,6 @@ public final class SkillCatalog {
                     .followUp(c -> power.equals("cryokinesis") ? (mechanic.isEmpty()
                             ? com.jayptucker.heroesevolved.cryo.CryoCombatSkills.followUp(c, branch)
                             : com.jayptucker.heroesevolved.cryo.CryoTechniqueService.followUp(c, mechanic))
-                            : power.equals("electrokinesis") && !mechanic.isEmpty()
-                            ? com.jayptucker.heroesevolved.electro.ElectroActives.followUp(c, mechanic)
                             : power.equals("regeneration") && mechanic.equals("last_one_standing")
                             ? com.jayptucker.heroesevolved.regeneration.LastOneStanding.followUp(c.player())
                             : power.equals("regeneration") && mechanic.isEmpty()

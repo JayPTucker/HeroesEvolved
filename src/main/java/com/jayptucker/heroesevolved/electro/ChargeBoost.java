@@ -24,10 +24,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Charge as a modifier for every other ability (Trello #282). Past halfway, the next ability that is not one of
- * Electrokinesis's own (another power, an Echo, a skill or class move) drinks all the Charge and lands harder: +25% at
- * 50, rising to +50% at 100, on its damage for {@link #WINDOW} ticks and on the reach of anything that asks
- * {@code Amplification.reach}. Electrokinesis's own moves keep their Charged and Overcharged uses instead.
+ * The rungs as a modifier for every other ability (Trello #282, when they were a Charge of 0 to 100). With half of them or
+ * more at home, the next ability that is not one of Electrokinesis's own (another power, an Echo, a skill or class move)
+ * drinks them all and lands harder: +25% for half, rising to +50% for every one, on its damage for {@link #WINDOW} ticks and
+ * on the reach of anything that asks {@code Amplification.reach}. Electrokinesis's own moves lay them on the line instead.
  * <p>
  * {@code AbilityUseService} {@link #arm arms} the boost before the press is priced and cast, so the reach it pays for,
  * the reach it travels and the hits it lands while casting all count; it {@link #spend spends} the Charge only once the
@@ -45,14 +45,14 @@ public final class ChargeBoost {
 
     private ChargeBoost() {}
 
-    /** +25% at 50 Charge up to +50% at 100. */
+    /** +25% with half the rungs home, up to +50% with all of them. */
     public static float multiplier(int charge) {
         return charge < ElectroService.CHARGED ? 1 : 1 + charge / (float) (ElectroService.MAX_CHARGE * 2);
     }
 
     /**
      * A press is about to be priced and cast. The last cast's boost ends here, whatever this one is. If this one is not
-     * Electrokinesis's own and the user holds Charged or more, it is boosted from now on (nothing is spent yet). Returns
+     * Electrokinesis's own and the user has half their rungs home or more, it is boosted from now on (nothing is spent yet). Returns
      * the multiplier it carries (1 when none).
      */
     public static float arm(ServerPlayer player, ResourceLocation power) {

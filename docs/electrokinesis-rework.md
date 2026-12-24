@@ -110,7 +110,7 @@ Each changes with how you press it. Four of the five keep their names.
 
 ## Movement and fighting: the lightning style
 
-The lightning style stays, on the shared engine, with Pyrokinesis as the bar for how it moves. Its hits now belong to the
+The lightning style stays, on the shared engine, and its body motion is held to 2.0's standard. Its hits now belong to the
 rule: **the first links, the second winds, the third closes.**
 
 - **Three strikes:** a jab that leaves a line on the foe; a cross that pulls the line tight round it; then the
@@ -253,7 +253,8 @@ Its six combos with friends stay as they are, and so does everything the old pow
 
 | | |
 | --- | --- |
-| **Stays as it is** | How lightning is drawn. Every sound. Current through metal and water, and all its numbers. Charging and draining RF. Charged Edge. The six combos with friends. The fighting style's moves. The awakening |
+| **Stays as it is** | Every sound. Current through metal and water, and all its numbers. Charging and draining RF. Charged Edge. The six combos with friends. The fighting style's moves. The awakening |
+| **Drawn and moved again** | To 2.0's standard for effects and animation (the user, December 24, 2026): the line, the rungs, every move's set piece, and the whole body and both hands in each of the six presses. Lightning keeps its sequence (a leader, the stroke, the re-strikes, the glow) |
 | **Changes** | Charge (0 to 100) becomes the rungs. The five core moves get six presses each. Remote Hand, Kill Switch, Circuit Breaker, Dead Trigger, Return to Sender, Opposites Attract and Blackout are fitted to the line |
 | **Goes into something else** | Storm Surge is Thunderstrike held. Blue Jet is Ride the Lightning in the air. Counterweight and Winchline are High Wire. Arc Lattice and Circuit Thread are the line itself. Ground Sink is Lightning Rod |
 | **Goes** | Arc Lance, Static Screen and the Overcharge skill. Points spent on them come back |
@@ -286,7 +287,7 @@ These were chosen without waiting for a review. Each is easy to change:
 - It isn't one of the new world's powers: `NewPowers.is` says no to it, and `newpower/Remade` says which two old powers use the kit.
 - Read [powers/electrokinesis.md](agents/powers/electrokinesis.md) and [new-powers.md](agents/new-powers.md) first. Keep
   `ElectroArt`'s lightning language (`channel`, `leader`, `bolt`, `contact`, `knot`, `crawl`), `ElectroGeometry`, every sound and
-  `Conduction`. This design changes what the bolts mean, not how they are drawn.
+  `Conduction`. They are the letters; the set pieces and the body motion are new, to 2.0's standard.
 - **Move it onto the shared kit** (`newpower/`): `Press` for the six presses, `Casts` for what runs, a `Reserve` called `Rungs`,
   `Techniques`, and a `CompassTree` theme. Keep the ids of the four actions that keep their names; Storm Surge's becomes Dead
   Short's slot only if saved keybinds can be told about it.

@@ -59,8 +59,8 @@ public enum Piece {
     // (re-sent while held) and Critical Mass building
     RAD_HEAT(14), RAD_LEAP(26), RAD_SLAM(34), RAD_ZONE(12), RAD_EMP(22), RAD_BEAM(4), RAD_CHARGE(64),
     ELECTRO_DRAW(9), ELECTRO_ARC(13), ELECTRO_CURRENT(6), ELECTRO_ORB(5), ELECTRO_PRIME(8),
-    ELECTRO_WARN(16), ELECTRO_STRIKE(23), ELECTRO_PULSE(26), ELECTRO_RIDE(15), ELECTRO_SCAR(60),
-    ELECTRO_COIL(8), ELECTRO_SIPHON(9), ELECTRO_BLACKOUT(32), ELECTRO_AURA(10), ELECTRO_FIELD(30), ELECTRO_SCREEN(120),
+    ELECTRO_WARN(16), ELECTRO_STRIKE(23), ELECTRO_PULSE(26), ELECTRO_RIDE(15), ELECTRO_SCAR(com.jayptucker.heroesevolved.electro.ElectroGeometry.SCAR_TICKS),
+    ELECTRO_COIL(8), ELECTRO_SIPHON(9), ELECTRO_BLACKOUT(32), ELECTRO_FIELD(30),
     // Induced Radioactivity's Gamma Lance: a bolt of gamma light down its line
     RAD_LANCE(12),
     // Invisibility's force fields: lens shells with a bright rim and hexagonal facets. Constructs, bubbles, the shield and
@@ -119,12 +119,17 @@ public enum Piece {
     // Nullifier's shot, a round landing (bound to whoever it hit; scale is their height), a dampened body's collar
     // (re-sent, bound) and the gun drinking from a machine (bound to the player; scale is the rounds it took)
     DAMPENER_FIELD(12), DAMPENER_SHOT(10), DAMPENER_HIT(16), DAMPENER_MARK(12), DAMPENER_CHARGE(16),
-    // Electrokinesis's skills: Arc Lance's straight shot, Circuit Thread crawling block to block, current racing across
-    // water to a body in it (scale: the ticks it takes to get there; Conduction's water surge), Overcharge climbing
-    // the body, Ground Sink's rod (re-sent while it stands) and its discharge, and Arc Lattice's anchors and wires
-    // (both re-sent while the lattice stands)
-    ELECTRO_LANCE(16), ELECTRO_THREAD(16), ELECTRO_WATER(26), ELECTRO_OVERCHARGE(18), ELECTRO_SINK(12), ELECTRO_SINK_BURST(24),
-    ELECTRO_ANCHOR(12), ELECTRO_WIRE(12),
+    // Electrokinesis: Circuit Thread crawling block to block (a run of metal lighting up), and current racing across water
+    // to a body in it (scale: the ticks it takes to get there; Conduction's water surge)
+    ELECTRO_THREAD(16), ELECTRO_WATER(26),
+    // The circuit's own moments, drawn by CircuitArt (its lines, the rungs and the arc between the palms are drawn live from
+    // ClientCircuits and ClientReserves). ARC_FLASH: it lets go (bound to them; scale the reach). FUSE: it has blown (bound;
+    // scale its size). JUMP: somebody or something is started again (bound; origin the feet, target the middle). ROD: Lightning
+    // Rod, thrown from target and standing at origin. SPEAR: the glass a strike left in sand (scale 1 standing, re-sent; 2 one
+    // tick of its flight, origin to target). TRIP_LINE: what an Arc Step leaves at chest height. WIRE: High Wire, from where
+    // they jumped to where it ends (bound), for as long as they are on it.
+    ELECTRO_ARC_FLASH(26), ELECTRO_FUSE(44), ELECTRO_JUMP(18), ELECTRO_ROD(168), ELECTRO_SPEAR(44),
+    ELECTRO_TRIP_LINE(com.jayptucker.heroesevolved.electro.ElectroGeometry.TRIP_STAYS + 4), ELECTRO_WIRE(80),
     // The tree actives of December 2026: Opposites Attract's charge on a body (re-sent while it waits) and the two drawn
     // together, Circuit Breaker's shell round you and the blow it trips, and Blue Jet's climb and its dive
     ELECTRO_POLE(12), ELECTRO_ATTRACT(14), ELECTRO_BREAKER(32), ELECTRO_TRIP(14), ELECTRO_JET(14), ELECTRO_DIVE(18),
@@ -438,9 +443,8 @@ public enum Piece {
     // (origin where they stand): a seam opens high in the sky and its light falls on the land all round.
     WITHER_SCATTER(220),
     // Electrokinesis's machine nodes (electro/ElectroMachines): a device the current reached (scale 1 worked, 2 killed);
-    // a jammed gun spitting sparks (bound to its holder, re-sent while it lasts); Counterweight's taut line from the hand
-    // to the anchor (bound to the hauled player) and Winchline's from the anchor to the reeled body (bound to them).
-    ELECTRO_DEVICE(16), ELECTRO_JAM(12), ELECTRO_HAUL(12), ELECTRO_REEL(12),
+    // a jammed gun spitting sparks (bound to its holder, re-sent while it lasts).
+    ELECTRO_DEVICE(16), ELECTRO_JAM(12),
     // Matter Assembly, the engineer (assembly/MatterAssemblyService, drawn by AssemblyArt; shapes in AssemblyGeometry):
     // a panel snapping together cell by cell (origin its base cell, target base + facing, scale its shape flags, bound
     // to the builder); a Skywalk plate; a Launch Pad held (re-sent) and placed; a throw off a pad (bound to who flew);

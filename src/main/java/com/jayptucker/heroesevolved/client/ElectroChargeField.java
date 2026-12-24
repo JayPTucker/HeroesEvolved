@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.client;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.EffectShaders;
 import com.jayptucker.heroesevolved.compat.iris.IrisLink;
-import com.jayptucker.heroesevolved.electro.ElectroGeometry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -33,15 +32,16 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Electrokinesis's stored Charge, worn on the body: a thin field of current that hugs the model, the way a charged
- * creeper wears its swirl, but subtle and in Electro's own blue-white. It is our own texture (thin jagged filaments,
+ * Arc Flash, worn on the body: while an electrokinetic is the circuit, a thin field of current hugs the model, the way a
+ * charged creeper wears its swirl, but in Electro's own blue-white. It is our own texture (thin jagged filaments,
  * {@code tools/GenerateElectroTextures.java}), scrolled in two passes that drift against each other so the current
  * crawls every way rather than sliding one way, added to the body's light so it never hides the skin. Small arcs crawl
  * over the limbs and round their corners, and jump from hand to hand.
  *
  * <ul>
- *   <li><b>How much:</b> from the synced Charge ({@link ClientCharge}, eased): barely there when low, livelier and
- *   brighter toward full, pulsing at full, and a flare when a lot arrives at once (lightning drunk in, Overcharge).</li>
+ *   <li><b>How much:</b> only in Arc Flash ({@link ClientReserves}): it comes in as the arc is dragged open and pulses for as
+ *   long as it lasts, wilder once it has turned on them. What they carry the rest of the time is the rungs on their back
+ *   ({@code client/effects/setpiece/CircuitArt}).</li>
  *   <li><b>Where:</b> drawn from the parts of the model as posed this frame (vanilla, the body rig's bends and the
  *   fighting styles' whole-body turns), so field and arcs follow every pose. A part under a helmet, chestplate or boots
  *   wears the field just outside the armour instead.</li>
@@ -110,29 +110,29 @@ public final class ElectroChargeField {
     // How bright, how lively
     // ------------------------------------------------------------------
 
-    /**
-     * The field's brightness this frame (the vertex colour of an added-light pass), or 0 for none: about 0.07 at 20
-     * Charge, 0.15 at half, 0.36 pulsing at full, and up to half again for a moment after a surge.
-     */
-    static float glow(int entity, ClientCharge.Body body, float partial) {
-        float share = ElectroGeometry.chargeShare(body.shown(partial));
-        float surge = body.sinceSurge() < 14 ? 1 - (body.sinceSurge() + partial) / 14 : 0;
-        if (share < .03F && surge <= 0) return 0;
+    /** How far into Arc Flash this body is, 0 to 1. */
+    private static float share(AbstractClientPlayer player, float partial) {
+        ClientReserves.Held held = ClientReserves.get(player.getId(), "electrokinesis");
+        return held == null || !held.surging() ? 0 : Math.clamp(held.lit(partial), .05F, 1);
+    }
+
+    /** The field's brightness this frame (the vertex colour of an added-light pass), or 0 for none. */
+    static float glow(int entity, float share, float partial) {
+        if (share <= 0) return 0;
         float now = now(partial);
-        float glow = .045F + .24F * (float) Math.pow(share, 1.4);
-        if (body.full()) glow = .34F + .06F * Mth.sin(now * .32F);
+        ClientReserves.Held held = ClientReserves.get(entity);
+        float burn = held == null ? 0 : held.burn(partial);
+        float glow = share * (.34F + .06F * Mth.sin(now * .32F) + burn * .16F * Mth.sin(now * 1.1F));
         // A crackle in the brightness, re-struck every other tick: livelier the more is stored.
         glow *= 1 - share * .22F + share * .3F * hash(entity, (int) (now / 2));
         // Under a shader pack the shell is lit like a mob and washes out in daylight: the same lift the set pieces get.
-        return (glow + .45F * surge * surge) * EffectShaders.lift();
+        return glow * EffectShaders.lift();
     }
 
-    /** How many arcs to strike at once and how likely each is, by the Charge: none when low, a few at full. */
-    private static int slots(float share) { return share >= .99F ? 4 : share >= CHARGED_SHARE ? 3 : 2; }
+    /** How many arcs to strike at once and how likely each is: none as it comes in, a few at full. */
+    private static int slots(float share) { return share >= .9F ? 4 : share >= .5F ? 3 : 2; }
 
     private static float chance(float share) { return Math.clamp((share - .1F) * .95F, 0, .85F); }
-
-    private static final float CHARGED_SHARE = ElectroGeometry.chargeShare(ElectroGeometry.CHARGED);
 
     private static float now(float partial) {
         var level = Minecraft.getInstance().level;
@@ -178,11 +178,8 @@ public final class ElectroChargeField {
         public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float swing,
                            float amount, float partial, float age, float yaw, float pitch) {
             if (player.isInvisible() || IrisLink.shadowPass()) return;
-            ClientCharge.Body charge = ClientCharge.get(player.getId());
-            if (charge == null) return;
-            float glow = glow(player.getId(), charge, partial);
+            float share = share(player, partial), glow = glow(player.getId(), share, partial);
             if (glow <= 0) return;
-            float share = ElectroGeometry.chargeShare(charge.shown(partial));
             PlayerModel<AbstractClientPlayer> body = getParentModel();
             ModelPart[] drawn = parts(body);
             ModelPart[] shell = new ModelPart[drawn.length];
@@ -200,7 +197,7 @@ public final class ElectroChargeField {
                 int color = grey(glow * (pass == 0 ? 1 : .62F));
                 for (ModelPart part : shell) if (part.visible) part.render(pose, out, LIT, OverlayTexture.NO_OVERLAY, color);
             }
-            Arcs.body(pose, buffers, player, drawn, inflation, slim, share, charge.full(), partial);
+            Arcs.body(pose, buffers, player, drawn, inflation, slim, share, share >= .9F, partial);
         }
     }
 
@@ -241,12 +238,9 @@ public final class ElectroChargeField {
     public static void firstPersonArm(PoseStack pose, MultiBufferSource buffers, AbstractClientPlayer player, HumanoidArm side,
                                       ModelPart arm, float partial) {
         if (IrisLink.shadowPass()) return;
-        ClientCharge.Body charge = ClientCharge.get(player.getId());
-        if (charge == null) return;
         // Close to the camera and large on screen: dimmer than on a body seen from outside.
-        float glow = glow(player.getId(), charge, partial) * .7F;
+        float share = share(player, partial), glow = glow(player.getId(), share, partial) * .7F;
         if (glow <= 0) return;
-        float share = ElectroGeometry.chargeShare(charge.shown(partial));
         boolean slim = player.getSkin().model() == PlayerSkin.Model.SLIM;
         PlayerModel<AbstractClientPlayer> model = slim ? handSlim : handWide;
         if (model == null) return;
@@ -259,14 +253,14 @@ public final class ElectroChargeField {
         if (!IrisLink.shadersOn())
             for (int pass = 0; pass < 2; pass++)
                 shell.render(pose, buffers.getBuffer(pass(pass, age, share)), LIT, OverlayTexture.NO_OVERLAY, grey(glow * (pass == 0 ? 1 : .62F)));
-        Arcs.firstPerson(pose, buffers, player, side, shell, HAND, slim, share, charge.full(), partial);
+        Arcs.firstPerson(pose, buffers, player, side, shell, HAND, slim, share, share >= .9F, partial);
     }
 
     /** After both first-person arms are drawn: an arc between the two hands now and then. */
     public static void firstPersonHands(MultiBufferSource buffers, AbstractClientPlayer player, float partial) {
-        ClientCharge.Body charge = ClientCharge.get(player.getId());
-        if (charge == null || IrisLink.shadowPass()) return;
-        Arcs.betweenFirstPersonHands(buffers, player, ElectroGeometry.chargeShare(charge.shown(partial)), charge.full(), partial);
+        float share = share(player, partial);
+        if (share <= 0 || IrisLink.shadowPass()) return;
+        Arcs.betweenFirstPersonHands(buffers, player, share, share >= .9F, partial);
     }
 
     /** Vanilla's own first-person arm (an empty hand, no power gesture): drawn as vanilla would, then the field (or {@link SunVeins}) on it. */
@@ -280,9 +274,8 @@ public final class ElectroChargeField {
         public static void arm(RenderArmEvent event) {
             AbstractClientPlayer player = event.getPlayer();
             if (drawing || player.isInvisible()) return;
-            ClientCharge.Body charge = ClientCharge.get(player.getId());
             float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-            if ((charge == null || glow(player.getId(), charge, partial) <= 0) && !SunVeins.shows(player) && !ShardBlade.shows(player)
+            if (share(player, partial) <= 0 && !SunVeins.shows(player) && !ShardBlade.shows(player)
                     && !ChalkArms.shows(player)
                     && !BarkSkin.shows(player)
                     && !com.jayptucker.heroesevolved.render.LastDayGrimeLayer.shows(player)

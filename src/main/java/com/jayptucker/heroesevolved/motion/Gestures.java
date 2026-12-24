@@ -101,7 +101,8 @@ public final class Gestures {
             case ELECTRO_JAB, ELECTRO_CROSS, ELECTRO_CLAP, ELECTRO_SLAM, ELECTRO_STEP, ELECTRO_FLASH, ELECTRO_POINT,
                     ELECTRO_DRAW, ELECTRO_CAST, ELECTRO_STREAM, ELECTRO_LANCE, ELECTRO_CALL, ELECTRO_CUP, ELECTRO_GROUND,
                     ELECTRO_COIL, ELECTRO_RELEASE, ELECTRO_RIDE, ELECTRO_TOUCH, ELECTRO_OVERCHARGE, ELECTRO_HAUL,
-                    ELECTRO_REEL, ELECTRO_AWAKEN -> com.jayptucker.heroesevolved.electro.ElectroMotion.body(pose, age);
+                    ELECTRO_REEL, ELECTRO_SHORT, ELECTRO_KEEP, ELECTRO_DRINK, ELECTRO_FEED, ELECTRO_FLASH_ON, ELECTRO_JUMP,
+                    ELECTRO_WIRE, ELECTRO_TRAIL, ELECTRO_AWAKEN -> com.jayptucker.heroesevolved.electro.ElectroMotion.body(pose, age);
             case FORCE_JAB, FORCE_CROSS, FORCE_GROUND, FORCE_SIDESTEP, FORCE_FLIP, FORCE_SHIELD, FORCE_PUSH, FORCE_BUILD, FORCE_BUBBLE,
                     FORCE_CRUSH, FORCE_NOVA, FORCE_AWAKEN, OPTICAL_VEIL, OPTICAL_SPLIT, OPTICAL_DISPERSE ->
                     com.jayptucker.heroesevolved.invisibility.ForceMotion.body(pose, age);

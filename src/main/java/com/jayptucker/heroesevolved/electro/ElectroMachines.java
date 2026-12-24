@@ -2,14 +2,10 @@ package com.jayptucker.heroesevolved.electro;
 
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
-import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
 import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.grid.GridDisruption;
-import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.TemporalProjectilePayload;
-import com.jayptucker.heroesevolved.skills.SkillActionService;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.weapons.Jamming;
@@ -41,9 +37,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -53,22 +46,17 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 /**
- * The machine side of current, folded into Electrokinesis's tree when Technopathy was retired (25 November 2026). The
- * six nodes that used to be stat bonuses each change a move the electrokinetic already has:
+ * The machine side of current, folded into Electrokinesis's tree when Technopathy was retired (25 November 2026) and fitted to
+ * the line in December:
  *
  * <ul>
- *   <li><b>Remote Hand</b> ({@link #REMOTE_HAND}): Chain Lightning tapped at a lever, button, door, trapdoor, gate or
- *   copper bulb works it; tapped at a conductor, current runs through it to every control it touches. Shift turns
- *   things off and never closes a door on a body.</li>
- *   <li><b>Kill Switch</b> ({@link #KILL_SWITCH}): Shift + tap at a powered machine shuts it off for five seconds
- *   ({@link GridDisruption#stall}); a dead Ability Dampener drops its field.</li>
- *   <li><b>Dead Trigger</b> ({@link #DEAD_TRIGGER}): an electrokinetic shock fries a TaCZ gun in the target's hand
- *   ({@link Jamming}).</li>
- *   <li><b>Return to Sender</b> ({@link #RETURN_TO_SENDER}): Static Screen catches bullets as well as arrows and sends
- *   every shot back at whoever fired it.</li>
- *   <li><b>Counterweight</b> ({@link #COUNTERWEIGHT}): Shift + tap Chain Lightning (or Shift + Ride the Lightning) at metal
- *   hauls you to it. Chain Lightning since 1.3, so the node works from Level 1; a device or machine still answers first.</li>
- *   <li><b>Winchline</b> ({@link #WINCHLINE}): an Arc Lattice wire that catches someone reels them to its anchor.</li>
+ *   <li><b>Remote Hand</b> ({@link #REMOTE_HAND}): a bolt at a lever, button, door, trapdoor, gate or copper bulb works it; at a
+ *   conductor, current runs through it to every control it touches.</li>
+ *   <li><b>Kill Switch</b> ({@link #KILL_SWITCH}): a powered machine shuts off for five seconds ({@link GridDisruption#stall}); a
+ *   dead Ability Dampener drops its field.</li>
+ *   <li><b>Dead Trigger</b> ({@link #DEAD_TRIGGER}): a shock fries a TaCZ gun in the hand of anyone on the line ({@link Jamming}).</li>
+ *   <li><b>Return to Sender</b> ({@link #RETURN_TO_SENDER}): a shot that crosses the line is caught, and goes back to whoever
+ *   sent it.</li>
  * </ul>
  *
  * Every device is worked through the same probes a hand would pass ({@link #permitted}: build rights, then
@@ -76,31 +64,18 @@ import java.util.*;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class ElectroMachines {
-    public static final String REMOTE_HAND = "electrokinesis_0_0", KILL_SWITCH = "electrokinesis_0_2",
-            DEAD_TRIGGER = "electrokinesis_1_0", RETURN_TO_SENDER = "electrokinesis_1_2",
-            COUNTERWEIGHT = "electrokinesis_2_0", WINCHLINE = "electrokinesis_2_2";
+    public static final String REMOTE_HAND = "electrokinesis_remote_hand", KILL_SWITCH = "electrokinesis_kill_switch",
+            DEAD_TRIGGER = "electrokinesis_dead_trigger", RETURN_TO_SENDER = "electrokinesis_return_to_sender";
     /** Kill Switch's dead time, a jam's length, and how many controls a struck conductor reaches. */
     public static final int KILL_TICKS = 100, JAM_TICKS = 60, MAX_CONTROLS = 6;
-    /** Counterweight: how far you can be hauled, how fast, for how long at most, and the landing cushion after. */
-    public static final double HAUL_RANGE = 24, HAUL_SPEED = 1.15;
-    public static final int HAUL_TICKS = 40, CUSHION_TICKS = 10;
-    /** Winchline: how long a caught body is reeled, and how fast. */
-    public static final int REEL_TICKS = 20;
-    public static final double REEL_SPEED = .5;
-    /** Static Screen's reach (the same seven blocks its reflection uses). */
-    public static final double SCREEN_RADIUS = 7;
+    /** How near the line a shot has to pass to be caught. */
+    public static final double CATCH = .9;
 
-    private record Haul(ServerPlayer player, ServerLevel level, Vec3 anchor, long until) {}
-    private record Reel(ServerPlayer owner, LivingEntity target, ServerLevel level, Vec3 anchor, long until) {}
-    private static final Map<UUID, Haul> HAULS = new HashMap<>();
-    private static final Map<UUID, Long> CUSHIONS = new HashMap<>();
-    private static final List<Reel> REELS = new ArrayList<>();
     private static final Map<LivingEntity, Long> JAMS = new WeakHashMap<>();
     private static final Set<Projectile> TURNED = Collections.newSetFromMap(new WeakHashMap<>());
 
     private ElectroMachines() {}
 
-    private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
     public static boolean has(ServerPlayer p, String node) { return SkillTreeService.has(p, node); }
 
     // ------------------------------------------------------------------ Remote Hand and Kill Switch
@@ -126,37 +101,37 @@ public final class ElectroMachines {
     private static boolean conductor(BlockState s) { return Conduction.conductive(s); }
 
     /**
-     * Chain Lightning's bolt ended on a block. Remote Hand works a control, or every control the struck conductor's
-     * network touches; Kill Switch (Shift) shuts a powered machine down. True when the bolt did one of these, so the
-     * ordinary charge into the block is skipped.
+     * A bolt ended on a block. Remote Hand works a control, or every control the struck conductor's network touches: whatever
+     * most of them are, they become the other. True when it worked something, so the ordinary charge into the block is skipped.
      */
-    public static boolean struck(ServerPlayer p, BlockHitResult hit, boolean off) {
+    public static boolean struck(ServerPlayer p, BlockHitResult hit) {
         ServerLevel level = p.serverLevel();
         BlockPos pos = canonical(level, hit.getBlockPos());
-        if (!level.hasChunkAt(pos)) return false;
+        if (!level.hasChunkAt(pos) || !has(p, REMOTE_HAND)) return false;
+        return toggle(p, level, pos, hit.getLocation());
+    }
+
+    /** Works the control at {@code pos}, or those the conductor there touches. Also what a closing does to a block on the line. */
+    static boolean toggle(ServerPlayer p, ServerLevel level, BlockPos at, Vec3 from) {
+        BlockPos pos = canonical(level, at);
         BlockState state = level.getBlockState(pos);
-        // Shift means "off": a machine is never charged instead, even when it can't be shut down here.
-        if (off && has(p, KILL_SWITCH) && !isControl(state) && GridDisruption.isMachine(level, pos)) {
-            killSwitch(p, level, pos);
-            return true;
-        }
-        if (!has(p, REMOTE_HAND)) return false;
         if (isControl(state)) {
-            boolean worked = operate(p, level, pos, off ? false : !value(state));
+            boolean worked = operate(p, level, pos, !value(state));
             if (worked) device(level, pos, false);
             return worked;
         }
         if (!conductor(state)) return false;
-        // Current runs through the conductor to every control it touches: ON / OPEN, or OFF / CLOSED with Shift.
         List<BlockPos> network = Conduction.network(level, pos).blocks();
         Set<BlockPos> controls = new LinkedHashSet<>();
         for (BlockPos node : network) for (Direction d : Direction.values()) {
             BlockPos near = node.relative(d);
             if (level.hasChunkAt(near) && isControl(level.getBlockState(near))) controls.add(canonical(level, near));
         }
-        int worked = 0; Vec3 previous = hit.getLocation();
-        for (BlockPos control : controls.stream().sorted(Comparator.comparingDouble(c -> c.distSqr(pos))).limit(MAX_CONTROLS).toList()) {
-            if (!operate(p, level, control, !off)) continue;
+        List<BlockPos> near = controls.stream().sorted(Comparator.comparingDouble(c -> c.distSqr(pos))).limit(MAX_CONTROLS).toList();
+        boolean on = near.stream().filter(c -> value(level.getBlockState(c))).count() * 2 <= near.size();
+        int worked = 0; Vec3 previous = from;
+        for (BlockPos control : near) {
+            if (!operate(p, level, control, on)) continue;
             Vec3 point = Vec3.atCenterOf(control).add(0, .53, 0);
             ElectroGeometry.show(level, Piece.ELECTRO_THREAD, previous, point, .8, null, Math.min(30, 2 + worked * 2));
             device(level, control, false);
@@ -165,9 +140,11 @@ public final class ElectroMachines {
         return worked > 0;
     }
 
-    private static boolean killSwitch(ServerPlayer p, ServerLevel level, BlockPos pos) {
+    /** Kill Switch: whether the machine at {@code pos} went dark. */
+    static boolean kill(ServerPlayer p, BlockPos pos) {
+        ServerLevel level = p.serverLevel();
         // stall asks mayUse itself, so the right-click is posted once.
-        if (!p.mayBuild() || !GridDisruption.stall(p, level, pos, KILL_TICKS)) return false;
+        if (!level.hasChunkAt(pos) || !GridDisruption.isMachine(level, pos) || !p.mayBuild() || !GridDisruption.stall(p, level, pos, KILL_TICKS)) return false;
         device(level, pos, true);
         level.playSound(null, pos, ModSounds.ELECTRO_POWER_DOWN.get(), SoundSource.BLOCKS, .8F, 1.1F);
         level.playSound(null, pos, ModSounds.ELECTRO_FRY.get(), SoundSource.BLOCKS, .5F, 1.1F);
@@ -221,9 +198,9 @@ public final class ElectroMachines {
 
     // ------------------------------------------------------------------ Dead Trigger
 
-    /** An electrokinetic shock landed on {@code target}: Dead Trigger jams the gun in their hand. */
+    /** An electrokinetic shock landed on {@code target}: Dead Trigger jams the gun in the hand of anyone on the line. */
     public static void jolted(ServerPlayer p, LivingEntity target) {
-        if (!target.isAlive() || !has(p, DEAD_TRIGGER) || !ElectroService.hostile(p, target)) return;
+        if (!target.isAlive() || !has(p, DEAD_TRIGGER) || !Circuit.on(p, target) || !ElectroService.hostile(p, target)) return;
         if (!Jamming.jam(target, JAM_TICKS, p)) return;
         boolean fresh = !JAMS.containsKey(target);
         JAMS.put(target, target.level().getGameTime() + JAM_TICKS);
@@ -235,12 +212,12 @@ public final class ElectroMachines {
 
     // ------------------------------------------------------------------ Return to Sender
 
-    /** Whether this screen's owner sends shots back (Return to Sender learned, power still answering). */
+    /** Whether this line's owner sends shots back (Return to Sender learned, power still answering). */
     private static boolean returns(ServerPlayer owner) { return PowerRules.canAct(owner) && has(owner, RETURN_TO_SENDER); }
 
     /**
-     * The way a caught shot should go back: at its shooter's eyes when they are alive, in this world, not the screen's
-     * owner, and in clear sight of where it was caught; otherwise null (the screen just throws it away).
+     * The way a caught shot should go back: at its shooter's eyes when they are alive, in this world, not the line's
+     * owner, and in clear sight of where it was caught; otherwise null (the line just throws it away).
      */
     public static @Nullable Vec3 returnPath(ServerPlayer owner, @Nullable Entity shooter, Vec3 from) {
         if (!(shooter instanceof LivingEntity living) || shooter == owner || !living.isAlive() || shooter.level() != owner.level()) return null;
@@ -269,39 +246,36 @@ public final class ElectroMachines {
     }
 
     /**
-     * Fast shots cross the whole screen in a tick, so each one's step is tested against every live screen whose owner
-     * returns shots (three hooks: here, {@link #impact} and TaCZ's pre-hurt in {@code TaczLink}). True if it was caught.
+     * Fast shots cross the line between two ticks, so each one's step is tested against every open line whose owner returns
+     * shots (three hooks: here, {@link #impact} and TaCZ's pre-hurt in {@code TaczLink}). True if it was caught.
      */
     public static boolean screenCatch(ServerLevel level, Entity entity, Vec3 from, Vec3 to) {
         if (!(entity instanceof Projectile shot) || shot.isRemoved() || TURNED.contains(shot)) return false;
-        List<SkillActionService.Screen> screens = SkillActionService.screens(level);
-        if (screens.isEmpty()) return false;
-        for (SkillActionService.Screen screen : screens) {
-            ServerPlayer owner = screen.owner();
-            if (shot.getOwner() == owner || shot.getOwner() != null && shot.getOwner().isAlliedTo(owner) || !returns(owner)) continue;
-            Vec3 center = screen.center().add(0, 1, 0);
-            // Only shots coming in: one fired outward from inside the screen goes on its way.
-            if (to.subtract(from).dot(center.subtract(from)) <= 0) continue;
-            Vec3 entry = entry(from, to, center, SCREEN_RADIUS);
-            // Never through a wall: the round must reach the screen's edge this step.
-            if (entry == null || entry != from && level.clip(new ClipContext(from, entry, ClipContext.Block.COLLIDER,
-                    ClipContext.Fluid.NONE, shot)).getType() != HitResult.Type.MISS) continue;
-            turn(level, owner, shot, entry);
-            return true;
+        for (Circuit c : Circuit.all()) {
+            ServerPlayer owner = c.p;
+            if (c.level != level || shot.getOwner() == owner || shot.getOwner() != null && shot.getOwner().isAlliedTo(owner) || !returns(owner)) continue;
+            List<Vec3> line = Circuit.path(owner);
+            for (int i = 1; i < line.size(); i++) {
+                Vec3 at = crossing(from, to, line.get(i - 1), line.get(i), CATCH);
+                // Never through a wall: the shot must reach the line this step.
+                if (at == null || level.clip(new ClipContext(from, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shot)).getType() != HitResult.Type.MISS) continue;
+                turn(level, owner, shot, at);
+                return true;
+            }
         }
         return false;
     }
 
-    /** Where the segment first enters the sphere (its start, when it starts inside), or null if it misses. */
-    private static @Nullable Vec3 entry(Vec3 from, Vec3 to, Vec3 center, double radius) {
-        if (from.distanceToSqr(center) <= radius * radius) return from;
-        Vec3 d = to.subtract(from); double a = d.lengthSqr();
-        if (a < 1e-9) return null;
-        Vec3 f = from.subtract(center);
-        double b = 2 * f.dot(d), c = f.lengthSqr() - radius * radius, disc = b * b - 4 * a * c;
-        if (disc < 0) return null;
-        double u = (-b - Math.sqrt(disc)) / (2 * a);
-        return u >= 0 && u <= 1 ? from.add(d.scale(u)) : null;
+    /** Where the step {@code from}-{@code to} passes within {@code near} of the segment {@code a}-{@code b}, or null. */
+    static @Nullable Vec3 crossing(Vec3 from, Vec3 to, Vec3 a, Vec3 b, double near) {
+        Vec3 u = to.subtract(from), v = b.subtract(a), w = from.subtract(a);
+        double uu = u.lengthSqr(), uv = u.dot(v), vv = v.lengthSqr(), uw = u.dot(w), vw = v.dot(w), d = uu * vv - uv * uv;
+        if (uu < 1e-9 || vv < 1e-9) return null;
+        double s = d < 1e-9 ? 0 : Math.clamp((uv * vw - vv * uw) / d, 0, 1);
+        double t = Math.clamp((uv * s + vw) / vv, 0, 1);
+        s = Math.clamp((uv * t - uw) / uu, 0, 1);
+        Vec3 at = from.add(u.scale(s));
+        return at.distanceToSqr(a.add(v.scale(t))) <= near * near ? at : null;
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -317,96 +291,9 @@ public final class ElectroMachines {
             event.setCanceled(true);
     }
 
-    // ------------------------------------------------------------------ Counterweight
-
-    /** Something current can magnetise you to: iron, copper, chain, a rail, a lightning rod or an anvil. */
-    private static boolean magnetic(BlockState s) {
-        return conductor(s) || s.getBlock() instanceof BaseRailBlock || s.getBlock() instanceof AnvilBlock || s.is(Blocks.IRON_DOOR)
-                || s.is(Blocks.IRON_TRAPDOOR) || s.is(Blocks.HOPPER) || s.is(Blocks.CAULDRON) || s.is(Blocks.LANTERN);
-    }
-
-    /** Shift + Chain Lightning or Ride the Lightning: a magnetic line hauls you to the metal (or your own lattice anchor) you are aiming at. */
-    public static boolean counterweight(ServerPlayer p) {
-        if (!has(p, COUNTERWEIGHT) || p.isPassenger() || HAULS.containsKey(p.getUUID())) return false;
-        Vec3 anchor = haulTarget(p);
-        if (anchor == null) return false;
-        HAULS.put(p.getUUID(), new Haul(p, p.serverLevel(), anchor, now(p) + HAUL_TICKS));
-        CUSHIONS.put(p.getUUID(), now(p) + HAUL_TICKS + CUSHION_TICKS);
-        ArmPosePayload.show(p, ArmPose.ELECTRO_HAUL, 12);
-        ElectroGeometry.show(p.serverLevel(), Piece.ELECTRO_HAUL, anchor, anchor, 1, p);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, .9F, 1.6F);
-        p.serverLevel().playSound(null, p.blockPosition(), ModSounds.ELECTRO_ARC.get(), SoundSource.PLAYERS, .5F, 1.1F);
-        return true;
-    }
-
-    /** The point a haul pulls toward: the face of the aimed metal block, or a lattice anchor in line with the aim. */
-    public static @Nullable Vec3 haulTarget(ServerPlayer p) {
-        Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
-        for (Vec3 anchor : ExpansionSkills.latticeAnchors(p)) {
-            Vec3 to = anchor.subtract(eye);
-            if (to.length() <= HAUL_RANGE && to.length() > 1.5 && to.normalize().dot(look) > .985 && ElectroService.visible(p, eye, anchor)) return anchor;
-        }
-        BlockHitResult hit = p.serverLevel().clip(new ClipContext(eye, eye.add(look.scale(HAUL_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        if (hit.getType() != HitResult.Type.BLOCK || !p.serverLevel().hasChunkAt(hit.getBlockPos())
-                || !magnetic(p.serverLevel().getBlockState(hit.getBlockPos()))) return null;
-        Vec3 face = hit.getLocation().add(Vec3.atLowerCornerOf(hit.getDirection().getNormal()).scale(.6));
-        return face.distanceToSqr(eye) > 2.25 ? face : null;
-    }
-
-    private static boolean tickHaul(Haul h, long time) {
-        ServerPlayer p = h.player;
-        if (p.isRemoved() || p.level() != h.level || !PowerRules.canAct(p) || p.isPassenger() || time >= h.until) return false;
-        Vec3 body = p.getBoundingBox().getCenter(), to = h.anchor.subtract(body);
-        if (to.lengthSqr() < 1.4 * 1.4 || !ElectroService.visible(p, body, h.anchor)) {
-            // Arrived (or the line was cut): a little lift so a ledge can be caught, and the cushion still holds.
-            if (to.lengthSqr() < 1.4 * 1.4) { p.setDeltaMovement(p.getDeltaMovement().scale(.2).add(0, .42, 0)); p.hurtMarked = true; }
-            return false;
-        }
-        p.setDeltaMovement(to.normalize().scale(Math.min(HAUL_SPEED, to.length())));
-        p.hurtMarked = true; p.hasImpulse = true; p.fallDistance = 0;
-        if ((h.until - time) % 10 == 0) ElectroGeometry.show(h.level, Piece.ELECTRO_HAUL, h.anchor, h.anchor, 1, p);
-        return true;
-    }
-
-    @SubscribeEvent public static void fall(LivingFallEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer p)) return;
-        Long until = CUSHIONS.get(p.getUUID());
-        if (until != null && now(p) <= until) { event.setDistance(0); event.setDamageMultiplier(0); }
-    }
-
-    // ------------------------------------------------------------------ Winchline
-
-    /** An Arc Lattice wire caught {@code target}: Winchline reels them toward the nearest of the lattice's anchors. */
-    public static void caught(ServerPlayer owner, LivingEntity target, List<Vec3> anchors) {
-        if (!has(owner, WINCHLINE) || anchors.isEmpty() || !target.isAlive() || target.isPassenger()) return;
-        if (REELS.stream().anyMatch(r -> r.target == target)) return;
-        Vec3 anchor = anchors.stream().min(Comparator.comparingDouble(a -> a.distanceToSqr(target.position()))).orElseThrow();
-        REELS.add(new Reel(owner, target, owner.serverLevel(), anchor, now(owner) + REEL_TICKS));
-        ElectroGeometry.show(owner.serverLevel(), Piece.ELECTRO_REEL, anchor, anchor, 1, target);
-        ArmPosePayload.show(owner, ArmPose.ELECTRO_REEL, 10);
-        owner.serverLevel().playSound(null, target.blockPosition(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1, 1.4F);
-    }
-
-    private static boolean tickReel(Reel r, long time) {
-        LivingEntity t = r.target;
-        if (time >= r.until || !t.isAlive() || t.isRemoved() || t.level() != r.level || t.isPassenger()
-                || !PowerRules.canAct(r.owner) || !ElectroService.hostile(r.owner, t)) return false;
-        Vec3 body = t.getBoundingBox().getCenter(), to = r.anchor.subtract(body);
-        // Cover between the anchor and the body snaps the line.
-        if (to.lengthSqr() < 1.2 * 1.2 || !ElectroService.visible(r.owner, r.anchor, body)) return false;
-        t.setDeltaMovement(to.normalize().scale(REEL_SPEED).add(0, .04, 0));
-        t.hurtMarked = true; t.hasImpulse = true;
-        if ((r.until - time) % 10 == 0) ElectroGeometry.show(r.level, Piece.ELECTRO_REEL, r.anchor, r.anchor, 1, t);
-        return true;
-    }
-
     // ------------------------------------------------------------------ Lifecycle
 
     public static void tick(MinecraftServer server) {
-        long time = server.overworld().getGameTime();
-        for (Haul h : List.copyOf(HAULS.values())) if (!tickHaul(h, time)) HAULS.remove(h.player.getUUID());
-        CUSHIONS.values().removeIf(until -> time > until);
-        REELS.removeIf(r -> !tickReel(r, time));
         // A jammed gun keeps spitting sparks while it lasts.
         for (var entry : List.copyOf(JAMS.entrySet())) {
             LivingEntity target = entry.getKey();
@@ -418,20 +305,8 @@ public final class ElectroMachines {
         }
     }
 
-    /** Whether {@code p} is being hauled right now (tests, and Ride's refusal to start a second one). */
-    public static boolean hauling(ServerPlayer p) { return HAULS.containsKey(p.getUUID()); }
-    /** Whether {@code target} is on a Winchline right now. */
-    public static boolean reeling(LivingEntity target) { return REELS.stream().anyMatch(r -> r.target == target); }
-
-    public static void forget(ServerPlayer p) {
-        HAULS.remove(p.getUUID()); CUSHIONS.remove(p.getUUID());
-        REELS.removeIf(r -> r.owner == p || r.target == p);
-        JAMS.remove(p);
-    }
+    public static void forget(ServerPlayer p) { JAMS.remove(p); }
 
     @SubscribeEvent public static void serverTick(ServerTickEvent.Post event) { tick(event.getServer()); }
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { if (event.getEntity() instanceof ServerPlayer p) forget(p); }
-    @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) { if (event.getEntity() instanceof ServerPlayer p) forget(p); }
-    @SubscribeEvent public static void death(LivingDeathEvent event) { if (event.getEntity() instanceof ServerPlayer p) forget(p); }
-    @SubscribeEvent public static void stopping(ServerStoppingEvent event) { HAULS.clear(); CUSHIONS.clear(); REELS.clear(); JAMS.clear(); TURNED.clear(); }
+    @SubscribeEvent public static void stopping(ServerStoppingEvent event) { JAMS.clear(); TURNED.clear(); }
 }
