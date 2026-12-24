@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space-Time plan</title>
+<meta name="claude:search" content="The design plan for a rework of Space-Time Manipulation and Hiro&#x27;s sword in a Minecraft mod, to read and review beside its moving effect sketches: taking seconds and spending them, cuts that hang in the air until the sword is sheathed, five core moves with six presses each, evolutions, three skill branches, a signature, supers, hidden techniques, what stays and what changes, and seven questions. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#ffc865;--mark:#b9a4ff;--edge:#4a3c7c;--deep:#1d1838}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Someone draws a sword and makes three cuts in empty air. The cuts stay there. Three monsters walk into them, the sword goes back in its sheath, and all three are hit at once."></canvas>
+<div>
+<h1>Space-Time</h1>
+<p>Put two fingers on somebody and the next second of their life is yours. Spend it, or give it to a friend. And with Hiro's sword, every cut you make waits in the air until you put the blade away.</p>
+</div>
+</div>
+<div class="lead"><p>An old-world power, reworked, with Hiro's sword. It climbs to Level 20 and isn't part of 2.0. Nothing is built: every name, number and line is a suggestion until you've looked at it. <a href="space-time-rework.html">Watch the effect sketches</a> · <a href="space-time-rework-tree.html">Try the skill tree</a> · <a href="#open-for-the-user">Go to the questions for you</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-take-a-second-spend-a-second">The idea</a><a href="#one-second">One second</a><a href="#the-dial-what-you-carry">The dial</a><a href="#hiro-s-sword">Hiro's sword</a><a href="#the-thirteenth-hour-the-overcharge">Thirteenth Hour</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-a-second-early">Fighting</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#with-other-powers">Other powers</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#who-has-it">Who has it</a><a href="#open-for-the-user">Questions</a></nav>
+<main>
+<section class="part" id="the-idea-take-a-second-spend-a-second">
+<h2>The idea: take a second, spend a second <a class="watch" href="space-time-rework.html#second">Watch it</a></h2>
+<p>Everybody gets time the same way, one second after another. You can take one.</p>
+<p>Put two fingers on somebody, and the next second of their life isn't theirs any more. They stand there, half way through a step, while the rest of the world goes on without them. And you've got it.</p>
+<p>Then it's yours to spend. A second of stopped world. A second that never happened. A second in two places at once.</p>
+<ul><li><b>What it is for:</b> control, and looking after people. You win by whose second you take, and what you spend it on.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Gold</b> is time that's running, and it's yours. <b>Violet</b> is time that's stopped. <b>Steel</b> is Hiro's sword, and nothing else is ever that colour.</li><li><b>Its shapes</b> are a clock's: marks, hands, arcs that draw themselves round, and things caught half way through what they were doing.</li><li><b>Every effect and every body motion is new,</b> to 2.0's standard. What the power does now still works, but none of how it looks today is kept as the thing to match.</li><li><b>Element:</b> time.</li><li><b>Never</b> panes of broken glass. Those come later, to the same person.</li></ul>
+</section>
+<section class="part" id="one-second">
+<h2>One second</h2>
+<p>This is the rule the whole power is made of.</p>
+<ul><li><b>Touch a foe and you take its next second.</b> Your fist, your blade, your hand as you go past: whatever lands first. It stops exactly where it is for one second, and a mark of gold light leaves it and joins the dial on your back.</li><li><b>You can't rob the same one twice running.</b> It has to live four seconds of its own first. So you go round a crowd. You don't stand on one foe.</li><li><b>What you do to it in that second lands at the end of it,</b> all at once. That's how anything you hold works now, and it stays.</li><li><b>Then spend it.</b> Every second on your dial is a second of stopped world for nothing, and it makes up for stamina you haven't got: ten points each.</li><li><b>Or give it away.</b> Put your open hand on a friend and it's theirs. They don't have to do anything. The next blow that would have landed on them stops in the air for a second, an inch short, and they can step aside.</li><li><b>A second won't keep.</b> One you haven't spent in half a minute is gone.</li><li><b>It's fair to be robbed.</b> A player only loses half a second, can still look round, and then can't be robbed again for eight. A speedster at a run can't be robbed at all, and neither can anyone else with this power.</li><li><b>A boss</b> loses half a second too, never in the middle of a scene, and at most once every eight. You still get a whole one.</li></ul>
+</section>
+<section class="part" id="how-it-plays-take-spend-put-it-right">
+<h2>How it plays: take, spend, put it right</h2>
+<ol><li><b>Take.</b> Go through them, a touch each. Everyone you pass is standing still behind you.</li><li><b>Spend.</b> Now you've got time and they haven't.</li><li><b>Put it right.</b> If it went wrong anyway, it didn't happen.</li></ol>
+</section>
+<section class="part" id="the-dial-what-you-carry">
+<h2>The dial: what you carry <a class="watch" href="space-time-rework.html#dial">Watch it</a></h2>
+<p>The seconds you've taken stand behind your shoulders as the marks of a clock face, with nothing drawn between them. <b>A mark for every second.</b> Take one and it swings into its place. Spend one and it goes out. That's the only gauge there is, and everyone can read it.</p>
+<ul><li><b>Four marks at Level 1,</b> eight at 10, and all twelve at 20.</li><li><b>If you have Hiro's sword,</b> its sheath hangs across the middle of them, and it looks like the hand of the clock.</li><li>In first person the marks stand round the edge of your hand, like a watch without the watch.</li></ul>
+</section>
+<section class="part" id="hiro-s-sword">
+<h2>Hiro's sword <a class="watch" href="space-time-rework.html#sword">Watch it</a></h2>
+<p>He never needed a sword to stop time. He needed it to aim.</p>
+<p>In anyone else's hand it's a very good sword. In yours it does one thing no other blade does: <b>a cut stays where you made it until you put the sword away.</b></p>
+<h3>Draw, cut, put it away</h3>
+<table class="stack"><thead><tr><th></th><th>What you do</th><th>What happens</th></tr></thead><tbody>
+<tr><td><b>Draw</b></td><td>Take the sword in your hand</td><td>You reach over your shoulder, as now. The first cut out of the sheath takes a second from everyone it touches, even one you've only just robbed</td></tr>
+<tr><td><b>Cut</b></td><td>Swing it, as now</td><td>It hits like the sword it is. And it leaves the cut behind: a thin line of steel, hanging in the air exactly where the edge went. Leaving one uses a second off your dial</td></tr>
+<tr><td><b>Put it away</b></td><td>Change to anything else in your hand. Or crouch and stand still for a moment</td><td>You slide it home over your shoulder, as now. <b>At the click, every cut you've left happens again,</b> all of them together, to whoever is standing there <i>now</i></td></tr>
+</tbody></table>
+<ul><li><b>So you don't aim at where somebody is.</b> You lay cuts where they're going to be, and then you see to it that they are. Pull them. Trade places with them. Stop them there. Or just walk backwards through a door you've cut to ribbons.</li><li><b>A cut that finds somebody brings its second home.</b> One that finds nobody has wasted it. An empty dial leaves no cuts, and it's only a sword.</li><li><b>They hang for 12 seconds,</b> and everyone can see them. Nothing happens to anybody who touches one. A player will walk round it, and should.</li><li><b>One foe feels the first four in full</b> and a quarter of each after that, bosses too. Friends never feel them.</li><li><b>If you go down,</b> the cuts go with you, and nothing lands.</li></ul>
+<h3>What it adds to the five moves <a class="watch" href="space-time-rework.html#swordkeys">Watch it</a></h3>
+<p>All five keys do what they always do with the sword in your hand. It leaves a cut behind each of them as well.</p>
+<table class="stack"><thead><tr><th>Move</th><th>The cut it leaves</th></tr></thead><tbody>
+<tr><td><b>Fold Space</b></td><td><b>Folding Cut:</b> the whole way you went, from where you stood to where you are, up to 24 blocks long</td></tr>
+<tr><td><b>Between Seconds</b></td><td><b>Round Cut:</b> you turn once with the blade out as time slows or stops, and a ring of it hangs 4 blocks out from where you stood</td></tr>
+<tr><td><b>Rewrite the Moment</b></td><td><b>Never Happened:</b> your cuts aren't undone. Every one that landed in the time you take back is hanging there again. Put the sword away a second time</td></tr>
+<tr><td><b>Trade Places</b></td><td><b>Stand Here:</b> you leave a cut on the spot you're standing on. The one you trade with arrives in it</td></tr>
+<tr><td><b>The Other You</b></td><td><b>The Same Sword:</b> it has one too. It's you, a second ago. It cuts from the other side, and when you put yours away, so does it</td></tr>
+</tbody></table>
+<h3>Whose it is, and for how long</h3>
+<ul><li><b>It costs no skill points.</b> It isn't in the tree, because it's a thing you carry, and things can be lost.</li><li><b>It works for whoever owns Space-Time,</b> with the sword in their main hand. It still adds 100 to your stamina bar.</li><li><b>The way back comes first.</b> Freeze with the sword in your hand takes you into the past, just as now, until Sylar is beaten there. After that it's only Freeze again.</li><li><b>It lasts until the End.</b> The last cut you ever make with it is the one that finishes Sylar. It bursts, time cracks, and all of this goes with it. The End fight is what it's for.</li><li><b>And then it comes back.</b> The same person wakes with the pieces of the same sword in them, and one of their moves is calling every shard home at once. Your hands will already know how.</li></ul>
+<h3>Sylar and you</h3>
+<p>He carried this sword before you did, and in the End he splits himself in two, and three, and four, with your clock on the ground under every one of him. He learnt that from you. Two things here answer him:</p>
+<ul><li><b>There's no second in a copy.</b> It was never alive to have one. Put your hand on each of him, and only one stops.</li><li><b>Yours can go for his.</b> Send The Other You after a copy, and it keeps it busy.</li></ul>
+<p>Nothing else about his fight changes.</p>
+</section>
+<section class="part" id="the-thirteenth-hour-the-overcharge">
+<h2>The Thirteenth Hour (the overcharge) <a class="watch" href="space-time-rework.html#thirteenth">Watch it</a></h2>
+<p>Fill the dial, take one more, and a thirteenth mark lights in the middle, where there isn't an hour. Press Between Seconds and Rewrite the Moment together to let it strike.</p>
+<ul><li><b>For 8 seconds, nothing moves unless you've stopped.</b> Everything within 48 blocks stands still for as long as you keep going: run, climb, fold, swing. <b>Stand still, and it all comes at you.</b> Whatever you did to them lands every time you do.</li><li><b>The price is that you owe it.</b> When it's over, time stops for you. You stand exactly as you were for 2 seconds, and one more for each you stayed past 8, and everybody else carries on.</li><li><b>Somebody can bring you round.</b> A friend's hand on your shoulder is a second of theirs, and it's enough.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows</h2>
+<table class="stack"><thead><tr><th>Level</th><th>How Space-Time looks</th></tr></thead><tbody>
+<tr><td>1</td><td>Four marks, at the quarters. Any clock you walk past skips a tick</td></tr>
+<tr><td>10</td><td>Eight. Rain, snow and leaves take a moment longer to fall when they fall past you</td></tr>
+<tr><td>20</td><td>All twelve. When you stop, you stop: your hair, your sleeves, the strap of the sheath. Then you're moving, and nobody saw you start</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>All five keep their names. Each changes with how you press it. <b>What you're used to is still there:</b> tap, Shift and the wheel do exactly what they do now.</p>
+<section class="move"><h3>Fold Space <small>Level 1</small> <a class="watch" href="space-time-rework.html#fold">Watch it</a></h3><dl><div><dt>Tap</dt><dd>To where you look, as now. Look at a foe and you come out behind it, with its second in your hand</dd></div><div><dt>Hold</dt><dd>You stand there first, faintly, facing whichever way you turn. Let go, and you are there</dd></div><div><dt>In the air</dt><dd>Your fall is folded away with you, as now</dd></div><div><dt>Sprinting</dt><dd>Three short folds, foe to foe, and a second from each</dd></div><div><dt>Sneaking</dt><dd>Up to three friends come too, as now, from Level 3</dd></div><div><dt>Right after a dodge</dt><dd>Back to where you were one second ago. They're facing the wrong way</dd></div></dl></section>
+<section class="move"><h3>Between Seconds <small>Level 1</small> <a class="watch" href="space-time-rework.html#slow">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Everything slows, and Shift with the wheel changes how much, as now</dd></div><div><dt>Hold</dt><dd>Only the one you look at, and it stops altogether, for as long as you hold, up to 5 seconds</dd></div><div><dt>In the air</dt><dd>It catches you as well. You hang there for up to 3 seconds and take your time</dd></div><div><dt>Sprinting</dt><dd>It comes with you: 6 blocks of slow air that goes where you go, for 5 seconds</dd></div><div><dt>Sneaking</dt><dd><b>Freeze</b>, from Level 6, as now. The seconds on your dial are spent before your stamina is</dd></div><div><dt>Right after a dodge</dt><dd>Only the fist. It hangs where your head was, and whoever threw it hangs off the end of it</dd></div></dl></section>
+<section class="move"><h3>Rewrite the Moment <small>Level 3</small> <a class="watch" href="space-time-rework.html#rewrite">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Fifteen seconds, for everyone and everything in reach, as now</dd></div><div><dt>Hold</dt><dd>The dial, from 5 seconds to 30, as now</dd></div><div><dt>In the air</dt><dd>Only the fall. You go back up to the edge you came off</dd></div><div><dt>Sprinting</dt><dd>Only the road. You run backwards down your own path, through whoever was chasing you, and take a second from each</dd></div><div><dt>Sneaking</dt><dd>Only you: five seconds, with your health, and out go the flames</dd></div><div><dt>Right after a dodge</dt><dd>Only them: back four seconds to where they came from, with no idea why they were running</dd></div></dl></section>
+<section class="move"><h3>Trade Places <small>Level 6</small> <a class="watch" href="space-time-rework.html#trade">Watch it</a></h3><dl><div><dt>Tap</dt><dd>You and whoever you look at, as now. A foe loses its second as it arrives</dd></div><div><dt>Hold</dt><dd>Look at one, let go on another, and <i>they</i> trade</dd></div><div><dt>In the air</dt><dd>It's up here, and you're on the ground</dd></div><div><dt>Sprinting</dt><dd>It keeps your speed. It arrives running, and into a wall if there is one</dd></div><div><dt>Sneaking</dt><dd>With a thing: a boat, a barrel, lit TNT, or an arrow on its way to you. You're where the arrow was, and it's still going</dd></div><div><dt>Right after a dodge</dt><dd>You're standing where it stood, and it's standing in front of its own swing</dd></div></dl></section>
+<section class="move"><h3>The Other You <small>Level 10</small> <a class="watch" href="space-time-rework.html#other">Watch it</a></h3><dl><div><dt>Tap</dt><dd>You step out of yourself, as now. Tap again to trade bodies</dd></div><div><dt>Hold</dt><dd>Feed it. Each second off your dial keeps it here five seconds more</dd></div><div><dt>In the air</dt><dd>It's already down there. It catches you</dd></div><div><dt>Sprinting</dt><dd>It keeps running. You don't. They go after the one that's running</dd></div><div><dt>Sneaking</dt><dd>A job, by what you look at, as now</dd></div><div><dt>Right after a dodge</dt><dd>It was standing there a second ago. It takes the blow, and hits back</dd></div></dl></section>
+<ul><li><b>The Other You opens at Level 10</b> and stays for half a minute. From Level 15 it stays the whole minute, as now.</li><li><b>Rewrite the Moment opens at Level 3,</b> a level sooner than now, so every power's third move opens at the same time.</li><li><b>In a stopped world nobody has a second to take.</b> In a slowed one they have, and it's the easiest place to take it.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-a-second-early">
+<h2>Movement and fighting: A Second Early <a class="watch" href="space-time-rework.html#style">Watch it</a></h2>
+<p>Space-Time has never had a fighting style. This one goes on the shared engine, with Pyrokinesis as the bar for how it moves, and it's the quietest of them all: <b>no wind-up, no follow-through. One exact movement, stopped dead.</b> You hit people who aren't there to see it.</p>
+<ul><li><b>Three strikes, empty-handed:</b> two fingers on the breastbone, and its second is yours. Round the side of it, unhurried, and a palm put exactly where you want it. Then you <b>snap your fingers,</b> its second ends, and it finds out.</li><li><b>With the sword:</b> down, up, across, and straight down with both hands. The same order as now, moving from the hips this time.</li><li><b>The dodge is Not There.</b> You aren't, for a moment. Then you're four blocks off, and there's a faint one of you still standing where the blow went. With the sword in your hand it leaves a cut there as well.</li><li><b>The counter:</b> the blow you slipped is still hanging in the air. Your next hit turns it round.</li><li><b>At rest</b> you stand very straight with one thumb on the back of the other wrist, as if you were wearing a watch.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The take</b></td><td>A half step, an arm straight out, two fingers. It stops the moment it touches. No push in it at all</td></tr>
+<tr><td><b>The turn</b></td><td>Head bowed, one hand winding something small above the other</td></tr>
+<tr><td><b>The hold</b></td><td>Both fists drawn in, shaking, and then dead still</td></tr>
+<tr><td><b>The blade</b></td><td>The hips, then the arm, then the edge. Putting it away is slower than drawing it, and you don't look round</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="space-time-rework.html#rain">Watch it</a></h2>
+<p>Outside the tree, for everyone with Space-Time.</p>
+<ul><li><b>Walk Up the Rain (Level 6).</b> When the world has stopped, whatever hangs in the air will hold you. An arrow. A falling block. A piece of what's just blown up. And in a storm, the rain: look up, walk, and climb it.</li><li><b>Catch a Lift (Level 10).</b> Take hold of a shot, a firework or a falling block that's hanging there, and let time go. You go with it, up to 64 blocks, and get off when you like.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="space-time-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Fold Space</td><td><b>Snap Shut:</b> you have this now. The hole you leave drags in whoever's near it. New: it takes a second from the nearest</td><td><b>Short Hop:</b> a fold of 8 blocks or less costs half, and you're ready again in a quarter of a second</td></tr>
+<tr><td>10</td><td>Between Seconds</td><td><b>Held Breath:</b> a smaller Freeze, 32 blocks across. Every second on your dial is worth two in it</td><td><b>Rush Hour:</b> up to three friends inside your slowed time move at your pace, without your hand on them</td></tr>
+<tr><td>14</td><td>Rewrite the Moment</td><td><b>Except You:</b> look at somebody as you press, and they aren't taken back with the rest. A foe keeps every wound</td><td><b>Forewarned:</b> whoever hurt your team in the time you undid loses a second the moment they try it again</td></tr>
+<tr><td>14</td><td>Trade Places</td><td><b>Musical Chairs:</b> everyone within 8 blocks moves round by one, friends and foes</td><td><b>Take My Place:</b> a friend about to be hit within 24 blocks is somewhere else, and you're there instead, a second ahead of it. Once in 20 seconds</td></tr>
+<tr><td>16</td><td>The Other You</td><td><b>Later You:</b> it comes from five seconds on, not a second ago. It knows. Nothing hits it for its first 10 seconds, and it stays half as long</td><td><b>Night Shift:</b> it won't fight. It stays 5 minutes, and mines, chops, farms, and carries it all to your chest</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches</h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones the power has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Stillness (stopping things)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Still Point</b></td><td>Passive</td><td>Now: three folds for nothing whenever time slows or stops</td></tr>
+<tr><td>3</td><td><b>Compound Interest</b></td><td>Passive</td><td>Now: blows waiting on somebody you're holding grow as they pile up</td></tr>
+<tr><td>6</td><td><b>Stasis Seal</b></td><td>Active</td><td>Now: a ball of stopped time. Shots hang in it. Press again to throw the lot</td></tr>
+<tr><td>10</td><td><b>Held Breath / Rush Hour</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>12</td><td><b>Small Change</b></td><td>Passive</td><td>A shot you catch in the air is worth a second</td></tr>
+<tr><td>14</td><td><b>Stopped Clock</b></td><td>Active</td><td>Now: step out of time inside a shell of clocks. Nothing touches you, and it all goes back</td></tr>
+<tr><td>18</td><td><b>Return to Sender</b></td><td>Capstone</td><td>Now: shots you give back are yours, faster, and they bend toward whoever you look at</td></tr>
+</tbody></table>
+<h3>Wayfinder (being somewhere else)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Behind You</b></td><td>Passive</td><td>Now: your first blow after folding behind somebody hits half as hard again</td></tr>
+<tr><td>3</td><td><b>Spatial Anchor</b></td><td>Active</td><td>Now: a clock on the ground to come back to, with your friends. From Level 10, from any world</td></tr>
+<tr><td>6</td><td><b>Shortcut</b></td><td>Active</td><td>Now: fold the space in front of your fist. It comes out beside them</td></tr>
+<tr><td>10</td><td><b>Snap Shut / Short Hop</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Singularity</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>14</td><td><b>Musical Chairs / Take My Place</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>16</td><td><b>Later You / Night Shift</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Thousand Cuts</b></td><td>Capstone</td><td>Fold Space at a sprint doesn't stop at three. It goes on for as long as there's somebody new, and they all feel it together</td></tr>
+</tbody></table>
+<h3>Historian (undoing, and hurrying)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Foreknowledge</b></td><td>Passive</td><td>Now: whoever hurt you in time you've undone wears a small clock. You hit them harder</td></tr>
+<tr><td>3</td><td><b>Shared Hour</b></td><td>Passive</td><td>Now: friends beside you go back too, when it's only you going</td></tr>
+<tr><td>6</td><td><b>Fast Forward</b></td><td>Active</td><td>Now: five seconds of burning, poison or mending, all at once. Crops, too</td></tr>
+<tr><td>10</td><td><b>Hold That Thought</b></td><td>Active</td><td>One friend, for 6 seconds. Nothing that hits them happens yet. When it's up they feel half of it</td></tr>
+<tr><td>14</td><td><b>Except You / Forewarned</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Era's End</b></td><td>Capstone</td><td>Now: Fast Forward brings back every blow you landed on them in the last five seconds, at half strength</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="space-time-rework.html#signature">Watch it</a></h2>
+<ul><li><b>Singularity (Level 10, Wayfinder).</b> You have this one now, and it stays: space folds to a point, and everything near it goes round and round and in. <b>What's new:</b> time runs slower the nearer you get to it. Whoever it swallows loses their second on the way in, and it comes to you.</li></ul>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="space-time-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the dial.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Ten Past Ten</b></td><td>Now: you stop the world, walk once round the foe, and leave a cut at every step. With the sword it's everyone inside the circle, and you don't snap your fingers. You put it away</td></tr>
+<tr><td>Defense</td><td><b>Lifeline</b></td><td>Now: you mark this moment. If something kills you, you're back in it, and whoever did it is standing still. New: your dial comes back full</td></tr>
+<tr><td>Support</td><td><b>Borrowed Hours</b></td><td>Now: friends are quicker, get their breath back and wait half as long. New: each of them is carrying one of your seconds</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="space-time-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Twice a Day</b></td><td>Hold a clock when it says ten past ten, morning or night</td><td>Every mark on your dial lights</td></tr>
+<tr><td><b>Cut the Fuse</b></td><td>Take a second from a creeper as it swells, or from lit TNT</td><td>It forgets what it was about to do</td></tr>
+<tr><td><b>Turn It Round</b></td><td>Crouch and put your hand on a shot that's hanging in the air</td><td>You turn it. It goes that way when time does</td></tr>
+<tr><td><b>Rush Order</b></td><td>Put a second into a furnace, a brewing stand or a crop</td><td>It does a minute's work in one</td></tr>
+<tr><td><b>Loophole</b></td><td>Rewrite the Moment just after The Other You has folded home</td><td>It's out again, with its time back</td></tr>
+<tr><td><b>Ten Paces</b></td><td>Sword in its sheath, stand still for 2 seconds facing a foe with a blade in its hand</td><td>It stands still too. Whoever draws first takes the other's second, and it hits twice as hard</td></tr>
+<tr><td><b>Late Again</b></td><td>Fold out of a fall in its last second</td><td>You step out at a walk, and the hole you left lands instead of you</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers</h2>
+<p>Its three combos with friends stay as they are, and so does everything the old powers already do to each other. One is new:</p>
+<ul><li><b>Missed Beat, with Vibe.</b> In their rework a ring closes on a foe once a second, and a blow counts if it lands with the ring. Take that foe's second and the ring stops too, closed. Whoever has Vibe can't miss.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it-never-switches-it-off">
+<h2>The world feeds it (never switches it off)</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Beside a clock, a bell or a sundial: a second keeps for a whole minute</td><td>The Nether and the End, where clocks spin and there's no hour to be had: a second keeps for 15 seconds</td></tr>
+<tr><td>Dawn and dusk: you can take from the same foe again after 2 seconds</td><td>Copies, golems, machines and the like: they've no second to take</td></tr>
+<tr><td>Rain and snow: there's something to climb</td><td>Speedsters. You'll have to catch them standing still</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Space-Time there is now</b></td><td>That one is a set of splendid tricks and a stamina bar. This has the same tricks, and they're all paid for with something you took off somebody</td></tr>
+<tr><td><b>Electrokinesis's rework</b></td><td>It joins foes together and strikes them all. A cut here belongs to a place, not a person. There may be nobody in it yet</td></tr>
+<tr><td><b>Vibe's rework</b></td><td>It hits in time. This takes the time away</td></tr>
+<tr><td><b>Superspeed</b></td><td>It gets through the same second faster. This has more seconds</td></tr>
+<tr><td><b>Entropy</b></td><td>It makes things old. Nothing here ages</td></tr>
+<tr><td><b>Worldwalking</b></td><td>The same person and the same steel, afterwards. Its shards hold doors open onto another place. These hold one moment, in this one</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Works as it does now</b></td><td>Slowed and stopped time, all of it: the three speeds, the fields, the thick air, the blasts, the rain, the voices, the still figure you leave behind, bringing friends in, joining somebody else's. Fold Space's aim and Group Teleport. The rewind and its dial. The Other You and its jobs. Anchors. The way back. Cracked time. Every sound. The three combos. The awakening</td></tr>
+<tr><td><b>Drawn again</b></td><td>Every effect, gesture, stance and hand, in third person and first. The field's edge, the folds, the rewind, the sword's draw, cuts and sheathing. Nothing from before 2.0 is the look to match</td></tr>
+<tr><td><b>Changes</b></td><td>A touch takes a second. The dial is new. The five moves get six presses each. The sword leaves its cuts. There's a fighting style. The Other You opens at Level 10, Rewrite the Moment at 3</td></tr>
+<tr><td><b>Goes into something else</b></td><td>Selective Stasis is Between Seconds, held. Second Chance is Rewrite the Moment while sneaking, and Take It Back is the same move right after a dodge. Moment's Edge is Fold Space at a sprint. Snap Shut becomes an evolution. The three rank rewards go with the moves they belong to</td></tr>
+<tr><td><b>Goes</b></td><td>Nothing</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level, their keys, their anchors and their sword, and get every skill point back to spend again</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="who-has-it">
+<h2>Who has it</h2>
+<p><b>The old world, and nobody else.</b> Whoever has Space-Time today keeps it and gets this, up to Level 20. When the black hole takes it they wake as the Worldwalker. It's never in the new world's draw, and no quest there needs it.</p>
+</section>
+<section class="part" id="open-for-the-user">
+<h2>Questions for you</h2>
+<p>Each has the answer I'd pick, and any of it is easy to change:</p>
+<ol><li><b>Taking a second is the rule.</b> Should every touch do it, or only some moves? I'd say every touch: it's what makes this power play like no other.</li><li><b>The sword's cuts wait until you put it away.</b> They hit once as you swing and once at the click. I'd keep both, so it's never worse than an ordinary sword.</li><li><b>Only Space-Time's owner gets that.</b> Anyone else holding it has a very good sword. I'd leave it so.</li><li><b>Players can be robbed</b> of half a second where PvP is on. I'd keep it, that short.</li><li><b>Sylar's copies have no second to take,</b> so touching them tells you which one is him. It makes his copies a little easier for whoever has this power. I'd keep it: he stole the trick from them.</li><li><b>The Other You at Level 10</b> instead of 15, for half a minute.</li><li><b>The names:</b> the dial, The Thirteenth Hour, A Second Early, Not There, and the sword's five cuts.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="space-time-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "sword", "from": 2, "still": 72}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

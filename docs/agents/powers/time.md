@@ -4,6 +4,9 @@ Space-Time Manipulation (`time/`, `TimeArt`), the time veil, the mob clock and s
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+A rework of the whole power and of Hiro's sword is designed but not built, and waits for the user's review:
+[space-time-rework.md](../../space-time-rework.md) (its last section is for whoever builds it).
+
 ## How the body moves (December 4, 2026, on the shared rig)
 
 - **`time/TimeMotion`** bends all 16 gestures. A precise conductor, in the hands, exact: the body turns slowly
