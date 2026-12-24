@@ -71,6 +71,7 @@ li{margin:4px 0;font-size:15px}
 <p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two until 30, three at 30.</p>
 </aside>
 </main>
+<script src="tree-words.js"></script>
 <script>
 (() => {
   const TAU = Math.PI * 2;
@@ -373,44 +374,13 @@ li{margin:4px 0;font-size:15px}
     // the touch: a print stays on the rivet for a moment
     if (L && e > 0 && e < 1.4) { ctx.globalAlpha = 1 - smooth(0.6, 1.4, e); hand(n.x, n.y, R * 0.12, css(VERD_L), css(VERD_D)); ctx.globalAlpha = 1; }
   }
-  /** A label with a dark edge, so it reads over the metal too. */
-  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(12,9,6,0.9)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
   function labels() {
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const F = `${R < 260 ? 10.5 : 12}px Outfit, system-ui, sans-serif`;
-    ctx.font = F;
-    for (const n of NODES) {
-      // on a phone there's no room for every name: only the one you're on
-      if (R < 200 && n !== hover && n !== picked) continue;
-      const L = has(n), w = why(n);
-      ctx.fillStyle = L ? '#ffe9cf' : !w ? '#c6efdc' : lv < n.lv ? 'rgba(196,186,173,0.95)' : 'rgba(188,178,165,0.92)';
-      const z = sizeOf(n) * ({ Active: 1.75, Signature: 1.4, Capstone: 1.6 }[n.kind] || 1.5), side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5, out = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
-      if (R < 200) { ctx.textAlign = n.x > W * 0.72 ? 'right' : n.x < W * 0.28 ? 'left' : 'center'; ctx.textBaseline = 'bottom'; word(n.name, n.x, n.y - z - 5); ctx.textAlign = 'center'; }
-      else if (!side) {
-        // on a north or south branch every name goes beside its rivet: outward for a pair, and turn about for a single
-        const left = out ? n.x < cx : n.of > 1 ? false : n.k % 2 === 1;
-        if (n.of === 3 && n.i === 1) { ctx.textBaseline = 'bottom'; word(n.name, n.x, n.y - z - 5); }
-        else { ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle'; word(n.name, n.x + (left ? -1 : 1) * (n.of > 1 ? z + 9 : Math.max(z + 5, R * 0.043 + 12)), n.y); ctx.textAlign = 'center'; }
-      } else {
-        // a stack on an east or west branch is named outward; singles stand clear of the beam, above and below in turn
-        const above = out ? n.y < cy : n.k % 2 === 0, clear = n.of > 1 && !out ? z + 5 : out ? Math.max(z, R * 0.05) + 6 : Math.max(z, R * 0.043 + S) + 6;
-        ctx.textBaseline = above ? 'bottom' : 'top';
-        word(n.name, n.x, n.y + (above ? -clear : clear));
-      }
-      ctx.textBaseline = 'middle';
-      const twin = twinOf(n);
-      if (twin && twin.o > n.o && R >= 200) { ctx.fillStyle = '#e0d4c2'; ctx.font = `italic ${R < 260 ? 10 : 12}px Outfit, system-ui, sans-serif`; word('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2); ctx.font = F; }
-    }
-    for (const b of BRS) {
-      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(has).length, side = Math.abs(Math.cos(b.ang)) > 0.5;
-      const xx = side ? cx + Math.cos(b.ang) * ringR(R < 200 ? 4.4 : 4.6) : cx + R * (R < 200 ? 0.62 : 0.46), y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(4.9);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '600 17px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? '#d9a57c' : '#fff3e2'; word(b.name, xx, y - 9);
-      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(190,180,167,0.95)'; word(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 11);
-      if (R < 200) continue;
-      ctx.font = '11px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(176,166,153,0.8)';
-      b.tiers.forEach((l, i) => { const r = ringR(b.k[i]), o = side ? (i % 2 === 0 ? 1 : -1) * (R * 0.043 + S + 11) : 0; if (side) { if (nodes.filter(n => n.lv === l).length === 1) word(l, cx + Math.cos(b.ang) * r, cy + o); } else if (nodes.filter(n => n.lv === l).length === 1) word(l, cx + (i % 2 === 1 ? 1 : -1) * (R * 0.043 + S + 12), cy + Math.sin(b.ang) * r); });
-    }
+    words.draw({ W, H, cx, cy, R, lv, font: R < 260 ? 10.5 : 12, edge: 'rgba(12,9,6,0.9)', arm: R * 0.043 + S, heart: R * 0.135,
+      size: n => sizeOf(n) * ({ Active: 1.75, Signature: 1.4, Capstone: 1.6 }[n.kind] || 1.5),
+      colour: n => (has(n) ? '#ffe9cf' : !why(n) ? '#c6efdc' : lv < n.lv ? 'rgba(196,186,173,0.95)' : 'rgba(188,178,165,0.92)'),
+      title: b => (lv < b.opens ? '#d9a57c' : '#fff3e2'), dim: 'rgba(190,180,167,0.95)', steps: 'rgba(176,166,153,0.8)',
+      ring: (b, i) => ringR(b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
   }
 
   function frame(ms) {

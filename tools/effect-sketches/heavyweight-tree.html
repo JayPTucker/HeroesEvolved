@@ -71,6 +71,7 @@ li{margin:4px 0;font-size:15px}
 <p style="color:var(--dim);font-size:13px;margin-top:18px">The rings are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two until 30, three at 30.</p>
 </aside>
 </main>
+<script src="tree-words.js"></script>
 <script>
 (() => {
   const TAU = Math.PI * 2;
@@ -353,54 +354,14 @@ li{margin:4px 0;font-size:15px}
     const e = now - slam.t0 - HIT; if (e > 0 && e < 1) for (let i = 0; i < 40; i++) { const u = easeOut(e), a = i / 40 * TAU, r = R * (0.1 + 0.42 * u * (0.7 + 0.5 * hash1(i + 2))), s = (4 + 9 * u) * (0.6 + 0.7 * hash1(i * 7)); ctx.fillStyle = rgba(CHALK, 0.5 * (1 - u)); ctx.fillRect(cx + Math.cos(a) * r - s / 2, cy + R * 0.06 + Math.sin(a) * r * 0.8 - s / 2, s, s); }
   }
 
-  /** A label with a dark edge, so it reads over the stone too. */
-  function word(text, x, y) { ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(7,8,10,0.9)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
   function labels() {
-    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const F = `${R < 260 ? 10.5 : 11.5}px Outfit, system-ui, sans-serif`;
-    ctx.font = F;
-    for (const n of NODES) {
-      // on a phone there's no room for every name: only the one you're on
-      if (R < 200 && n !== hover && n !== picked) continue;
-      const L = learned.has(n), w = why(n);
-      ctx.fillStyle = L ? '#fffaf0' : !w ? '#e6dcc6' : lv < n.lv ? 'rgba(186,183,178,0.92)' : 'rgba(172,169,164,0.76)';
-      const sz = { Signature: 20, Capstone: 17, Active: 14 }[n.kind] || 14, side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5;
-      const edge = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
-      if (edge && !side) {
-        // two side by side on a north or south branch: the outer ones are labelled outward, beside them
-        const left = n.x < cx;
-        ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle';
-        word(n.name, n.x + (left ? -1 : 1) * (sz + 5), n.y);
-        ctx.textAlign = 'center';
-      } else {
-        // a stack on an east or west branch is labelled outward (top one above, bottom one below); singles alternate
-        // (and odd rings sit one line further out, so neighbouring rings never print on top of each other)
-        const above = edge ? n.y < cy : side ? n.k % 2 === 0 : n.b === 'atlas', dy = edge && side ? (n.k % 2) * 13 : 0;
-        ctx.textBaseline = above ? 'bottom' : 'top';
-        word(n.name, n.x, above ? n.y - sz - (n.kind === 'Active' ? 9 : 4) - dy : n.y + sz + 4 + dy);
-      }
-      ctx.textBaseline = 'top';
-      const twin = twinOf(n);
-      if (twin && twin.a > n.a) {
-        ctx.fillStyle = 'rgba(190,186,178,0.85)'; ctx.font = `italic ${R < 260 ? 10 : 11}px Outfit, system-ui, sans-serif`;
-        word('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2 - 6);
-        ctx.font = F;
-      }
-    }
-    for (const b of BRS) {
-      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length;
-      const side = Math.abs(Math.cos(b.ang)) > 0.5;
-      const xx = side ? cx + Math.cos(b.ang) * (ringR(5) - 4) : cx + R * 0.42, y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(5);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '600 16px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? '#d79ccd' : '#fffaf0';
-      word(b.name, xx, y - 9);
-      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(190,186,178,0.95)';
-      word(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 10);
-      ctx.font = '10.5px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(190,186,178,0.7)';
-      if (R > 240) b.tiers.forEach((l, k) => { const a = b.ang - 0.83, [x, yy] = put(Math.cos(a) * ringR(k), Math.sin(a) * ringR(k)); ctx.fillText(`${l}`, x, yy); });
-    }
-    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    words.draw({ W, H, cx, cy, R, lv, font: R < 260 ? 10.5 : 11.5, edge: 'rgba(7,8,10,0.9)', arm: R * 0.065, heart: [R * 0.11, R * 0.25, R * 0.12],
+      size: n => ({ Signature: 20, Capstone: 17 }[n.kind] || 13),
+      colour: n => (learned.has(n) ? '#fffaf0' : !why(n) ? '#e6dcc6' : lv < n.lv ? 'rgba(186,183,178,0.92)' : 'rgba(172,169,164,0.76)'),
+      title: b => (lv < b.opens ? '#d79ccd' : '#fffaf0'), dim: 'rgba(190,186,178,0.95)', steps: 'rgba(190,186,178,0.7)',
+      home: n => [cx + n.fx, cy + n.fy], warp: (x, y) => put(x - cx, y - cy),
+      ring: (b, i) => ringR(i), learned: n => learned.has(n), only: R < 200 ? [hover, picked] : null });
   }
 
   // ---- the one in the middle, holding it all up
