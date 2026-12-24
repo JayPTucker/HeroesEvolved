@@ -1,9 +1,9 @@
 # Notes for coding agents
 
 Heroes Evolved is a Minecraft 1.21.1 NeoForge mod (Java 21, mod id `heroesevolved`, package
-`com.jayptucker.heroesevolved`): twenty-one player powers (2.0: ten more, eight built) with skill trees, classes, fighting styles and combos, story
-bosses, gifted mobs, village emergencies and a playable prologue. It needs TaCZ, Simple Voice Chat and Simple Radio
-(with Lexiconfig) on both sides.
+`com.jayptucker.heroesevolved`): player powers with skill trees, classes, fighting styles and combos (2.0's ten for the new
+world, eight built, and the old world's twenty-one), story bosses, gifted mobs, village emergencies and two playable
+stories. It needs TaCZ, Simple Voice Chat and Simple Radio (with Lexiconfig) on both sides.
 
 ## How these notes are organised (read this first)
 
@@ -26,11 +26,11 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 
 | When the task involves... | Read |
 | --- | --- |
-| How a player's body moves: a gesture, cast, stance, dodge, held pose or first-person hands | **the animation skill**: [.claude/skills/minecraft-animation/SKILL.md](.claude/skills/minecraft-animation/SKILL.md). Bend bodies only with its rig (package `motion`); **never change vanilla's own motion**. Reworking a power: its "fast path" |
-| Any ability effect, set piece or camera | [docs/animation-guide.md](docs/animation-guide.md) (the quality bar, tools, body anchors, how to photograph), then "Drawing it" in [kit-design.md](docs/agents/kit-design.md). **Matter Assembly is the bar for effects** (see below) |
-| Designing, adding or reworking a power, a skill tree or a class | [kit-design.md](docs/agents/kit-design.md) (the checklist and every reusable pattern), then the power's own notes. A 2.0 power: [new-powers.md](docs/agents/new-powers.md) first |
+| How a player's body moves: a gesture, cast, stance, dodge, held pose or first-person hands | **the animation skill**: [.claude/skills/minecraft-animation/SKILL.md](.claude/skills/minecraft-animation/SKILL.md). Bend bodies only with its rig (package `motion`); **never change vanilla's own motion** |
+| Any ability effect, set piece or camera | [docs/animation-guide.md](docs/animation-guide.md) (the bar, tools, body anchors, how to photograph), then "Drawing it" in [kit-design.md](docs/agents/kit-design.md) |
+| Designing, adding or reworking a power, a skill tree or a class | [new-powers.md](docs/agents/new-powers.md) (2.0's shared kit), [tools/effect-sketches/README.md](tools/effect-sketches/README.md) (how a set is designed: sketches the user reviews before any Java), [kit-design.md](docs/agents/kit-design.md) (the checklist and every reusable pattern), then the power's own notes |
 | One power | its row in "Powers" below: its agent notes and its player doc |
-| A power that fights hand to hand | [fighting-styles.md](docs/agents/fighting-styles.md). **Pyrokinesis is the bar** (see below) |
+| A power that fights hand to hand | [fighting-styles.md](docs/agents/fighting-styles.md) |
 | Power combos (two players) | [power-combos.md](docs/agents/power-combos.md) |
 | Classes and their Ultimates | [ultimates.md](docs/agents/ultimates.md) |
 | Awakenings, intros, saving someone in danger | [awakenings.md](docs/agents/awakenings.md) |
@@ -66,37 +66,25 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 
 ### Powers
 
+**2.0's, the new world's** (shared kit: [new-powers.md](docs/agents/new-powers.md); Mirage and Duplication are designed, not
+built: [mirage.md](docs/mirage.md), [duplication.md](docs/duplication.md)):
+
 | Power | Agent notes | What the player sees |
 | --- | --- | --- |
-| Cryokinesis | [powers/cryokinesis.md](docs/agents/powers/cryokinesis.md) (terrain freezing) | [cryokinesis.md](docs/cryokinesis.md) |
-| Geokinesis (earthbending; id `phasing`) | [powers/geokinesis.md](docs/agents/powers/geokinesis.md) | [geokinesis.md](docs/geokinesis.md) |
-| Electrokinesis | [powers/electrokinesis.md](docs/agents/powers/electrokinesis.md) | [electrokinesis.md](docs/electrokinesis.md) |
-| Empathic Mimicry | [powers/mimicry.md](docs/agents/powers/mimicry.md) | [empathic-mimicry.md](docs/empathic-mimicry.md) |
-| Flight | [powers/flight.md](docs/agents/powers/flight.md) | [flight.md](docs/flight.md), [carrying.md](docs/carrying.md) |
-| Hydrokinesis | [powers/hydrokinesis.md](docs/agents/powers/hydrokinesis.md) | [hydrokinesis.md](docs/hydrokinesis.md) |
-| Induced Radioactivity | [powers/radiation.md](docs/agents/powers/radiation.md) | [induced-radioactivity.md](docs/induced-radioactivity.md) |
-| Invisibility (force fields) | [powers/invisibility.md](docs/agents/powers/invisibility.md) | [invisibility.md](docs/invisibility.md) |
-| Power Amplification | [powers/amplification.md](docs/agents/powers/amplification.md) (it changes every other power's numbers) | [power-amplification.md](docs/power-amplification.md) |
-| Pyrokinesis | [powers/pyrokinesis.md](docs/agents/powers/pyrokinesis.md) | [pyrokinesis.md](docs/pyrokinesis.md) |
-| Quake | [powers/quake.md](docs/agents/powers/quake.md) | [quake.md](docs/quake.md) |
-| Regeneration | [powers/regeneration.md](docs/agents/powers/regeneration.md) | [regeneration.md](docs/regeneration.md) |
-| Shapeshifting | [powers/shapeshifting.md](docs/agents/powers/shapeshifting.md) | [shapeshifting.md](docs/shapeshifting.md) |
-| Sonic Resonance | [powers/sonic.md](docs/agents/powers/sonic.md) | [sonic-resonance.md](docs/sonic-resonance.md) |
-| Space-Time Manipulation, slowed time, the way back (time travel) | [powers/time.md](docs/agents/powers/time.md) | [space-time-manipulation.md](docs/space-time-manipulation.md), [time-travel-plan.md](docs/time-travel-plan.md), [time-manipulation-intro.md](docs/time-manipulation-intro.md) |
-| Superspeed | [powers/superspeed.md](docs/agents/powers/superspeed.md) | [superspeed.md](docs/superspeed.md) |
-| Telepathy | [powers/telepathy.md](docs/agents/powers/telepathy.md) | [telepathy.md](docs/telepathy.md) |
-| Vibe | [powers/vibe.md](docs/agents/powers/vibe.md) | [vibe.md](docs/vibe.md) |
-| Matter Assembly | [powers/matter-assembly.md](docs/agents/powers/matter-assembly.md) (Matter, paced building, the effects bar) | [matter-assembly.md](docs/matter-assembly.md) |
-| Telekinesis | [powers/telekinesis.md](docs/agents/powers/telekinesis.md) (the far hand; hits that land as the drawing reaches them) | [telekinesis.md](docs/telekinesis.md) |
-| Power Absorption | [powers/absorption.md](docs/agents/powers/absorption.md) (taking a power; borrowed keys ask `MimicryService.channel`) | [power-absorption.md](docs/power-absorption.md) |
+| Redshift | [powers/redshift.md](docs/agents/powers/redshift.md) (light that arrives late; Slow Light; the bent view) | [redshift.md](docs/redshift.md) |
 | Aurora | [powers/aurora.md](docs/agents/powers/aurora.md) | [aurora.md](docs/aurora.md) |
 | Sunborn | [powers/sunborn.md](docs/agents/powers/sunborn.md) | [sunborn.md](docs/sunborn.md) |
 | Worldwalking | [powers/worldwalking.md](docs/agents/powers/worldwalking.md) | [worldwalking.md](docs/worldwalking.md) |
-| Redshift | [powers/redshift.md](docs/agents/powers/redshift.md) (light that arrives late; Slow Light; the bent view) | [redshift.md](docs/redshift.md) |
 | Heavyweight | [powers/heavyweight.md](docs/agents/powers/heavyweight.md) | [heavyweight.md](docs/heavyweight.md) |
 | Shade | [powers/shade.md](docs/agents/powers/shade.md) | [shade.md](docs/shade.md) |
 | Overgrowth | [powers/overgrowth.md](docs/agents/powers/overgrowth.md) | [overgrowth.md](docs/overgrowth.md) |
 | Entropy | [powers/entropy.md](docs/agents/powers/entropy.md) (ageing painted on anything) | [entropy.md](docs/entropy.md) |
+
+**The old world's twenty-one (1.0)** have a page of their own, **[1.0-powers.md](docs/agents/1.0-powers.md)**, with a row for
+each: Cryokinesis, Geokinesis (id `phasing`), Electrokinesis, Empathic Mimicry, Flight, Hydrokinesis, Induced Radioactivity,
+Invisibility, Power Amplification, Pyrokinesis, Quake, Regeneration, Shapeshifting, Sonic Resonance, Space-Time (slowed time,
+time travel: [powers/time.md](docs/agents/powers/time.md)), Superspeed, Telepathy, Vibe, Matter Assembly, Telekinesis and Power
+Absorption. Read it before touching one: their systems are live, their look and motion are not a model.
 
 Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), [power-combos.md](docs/power-combos.md),
 [classes.md](docs/classes.md) (the Ultimates), [skill-trees.md](docs/skill-trees.md), [progression.md](docs/progression.md),
@@ -119,30 +107,20 @@ Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), 
 built yet: [todo.md](docs/todo.md); take a line off when you build it. Planned for 2.0:
 [2.0-plan.md](docs/2.0-plan.md), [new-power-reactions.md](docs/new-power-reactions.md) (built).
 
-## Pyrokinesis is the bar for movement and fighting
+## 2.0 is the bar
 
-Pyrokinesis has the best movement in the mod: firebending's combo of fists and kicks, jet-step dodges with an evasion
-window, a backflip kick, a counter that rewards a dodge, whole-body turns, and Flame Flight's jets on palms and boots.
-Many other abilities should move like it, though not all (a telepath or a healer does no backflips). When a power should feel physical, start from firebending: the shared `combat/FightingStyles` engine gives
-any power the same input, dodges, evasion and counters (Electrokinesis's lightning style and Hydrokinesis's
-waterbending are each one class on it, plus art and poses), and `render/FightingStylePoseRenderer` turns the whole
-body. It is not the ceiling: the animation skill sets the bar for new motion. See [fighting-styles.md](docs/agents/fighting-styles.md) and [docs/pyrokinesis.md](docs/pyrokinesis.md).
+The user, December 24, 2026: 2.0's effects and animations are the ones to match; everything from version 1.6.2 and before is
+old and outdated. So never take a 1.0 power's look, motion or fighting style as a model, in the code or in git's old notes.
+The eight new powers are the model ([animation-guide.md](docs/animation-guide.md), the animation skill,
+[fighting-styles.md](docs/agents/fighting-styles.md)):
 
-## Matter Assembly is the bar for effects
-
-The user's favourite effects are Matter Assembly's; build new ones the same way
-([powers/matter-assembly.md](docs/agents/powers/matter-assembly.md), [animation-guide.md](docs/animation-guide.md)):
-
-- **Shapes, not particles,** in one art class with one palette, and **everything leaves the visible hand** (camera
-  space in first person).
-- **Show the plan, then the build:** a thin blueprint of the shape first, pieces flying from the hand along arcs with
-  hot tails, each part snapping in with a bright seam as it lands, a sheen to finish.
-- **The server keeps the drawing's schedule.** If the drawing shows parts arriving, the server places them at those
-  ticks (a paced job and one shared timing function), so real blocks never cover the animation.
-- **A resource you can see on the body,** eased one piece at a time, that visibly flies home when it is returned.
-- **Every hit and bounce answers:** a flash on the struck face, a ring on its plane, chips thrown off it.
-- **Photograph it from the side** (`TempestCamera.fix`) with real foes present, look at every shot, and fix what reads
-  wrong (a texture that looks like crates, a step hidden behind the head) before calling it done.
+- **One rule nobody else has,** and every move, strike, dodge and drawing is that rule used again.
+- **Designed on paper first,** with moving sketches the user reviews, then built.
+- **Drawn as shapes and matter, not particles:** real light, real shadow, the thing itself changed, in one art class and one
+  short list of rules for the look. Everything leaves the visible hand.
+- **The whole body moves,** in a way that says who this is, with its own gestures and its own first-person hands.
+- **The server and the drawing keep one schedule,** so a hit lands as it is seen to.
+- **Photographed from the side, at noon and at night, with real foes,** and every shot looked at, before it is called done.
 
 ## Where things are
 

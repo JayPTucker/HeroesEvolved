@@ -1,9 +1,13 @@
 # Animating abilities: the effects
 
 A guide for anyone (Claude, ChatGPT/Codex, or a person) making a power's **effects** in Heroes Evolved: what is drawn
-round the body and in the world. It is drawn from the sets that look best so far: **Quake**, **Superspeed**,
-**Space-Time Manipulation** and **Matter Assembly**. Read it before writing any effect, set piece or camera, and check
-your work against the list at the end before showing it.
+round the body and in the world. **The standard is 2.0:** the eight powers built for the new world (Aurora, Sunborn,
+Redshift, Worldwalking, Heavyweight, Shade, Overgrowth, Entropy) and Volume Two's filmed scenes. Read this before writing
+any effect, set piece or camera, and check your work against the list at the end before showing it.
+
+**Nothing made for 1.6.2 or earlier is a model any more** (the user, December 24, 2026). The old world's powers still
+play, and their notes are in [1.0-powers.md](agents/1.0-powers.md), but don't copy their look or their movement. Anything
+of theirs that is reworked is brought up to this page.
 
 **How the player's body moves is its own skill:** the [animation skill](../.claude/skills/minecraft-animation/SKILL.md) covers gestures, stances,
 wind-ups, held poses and first-person hands. A move needs both, because the effect starts when the body arrives.
@@ -11,330 +15,260 @@ wind-ups, held poses and first-person hands. A move needs both, because the effe
 The player judges a power by watching it. They don't read the description or the code. If it doesn't look good
 on screen it isn't finished, however correct it is.
 
-## 1. The bar: geometry, not particle spam
+## 1. The bar: one rule, drawn as shapes
 
-Powers are drawn as **shapes made of light, wind and matter**: ribbons, rings, discs, shells, funnels, cloud
-billows, shards and boxes, built in 3D around the body and the world. They are **not** clouds of vanilla
-particles.
+- **One rule per power, said in one sentence, and every effect is that rule.** Shade: every shadow is a real one and it
+  moves first. Entropy: the effect is the surface of the thing itself. Redshift: light arrives late, so she is teal coming
+  and red gone. Somebody should know the power from a single frame with no text in it. If a move needs an effect the rule
+  doesn't give, the move is wrong, not the rule.
+- **Three colours, each with one meaning, and no others** but the player's own. Look at the three side by side before
+  building anything: red, white and blue together read as a flag, whatever they were meant to be.
+- **Shapes, not particles.** Curtains, plates, slabs, silhouettes, plants, repainted pixels, light with a real source. A
+  pile of particles reads as clutter. Vanilla particles are seasoning at most (a little dust off a footfall).
+- **No thin lines and no bolts.** A bare line in the air reads as a debug drawing. Give it a surface to be on: a seam has
+  width and another place behind it, a smear has a leading face, a crack has depth.
+- **When an effect in the air looks thin, ask what surface it could be on.** The ground, the struck body, the wall and the
+  thing in the hand are nearly always better than a shape floating between them.
+- **The body matters as much as the effect, and foes answer.** What is hit bends, flashes, sags, is dragged or thrown. An
+  effect that lands on somebody who doesn't react looks like it missed.
 
-- What worked: the time-travel intro's blast (lumpy cloud meshes, shells and ribbons), Quake's ring tubes,
-  the speedster tornado, Rewrite the Moment's violet trail with ghosts.
-- What failed: the first rewind sigil used `END_ROD` particles and looked like a snowstorm. A pile of
-  particles reads as clutter; one well-shaped form reads as a power.
+## 2. How a set is made
 
-Vanilla particles are fine as **seasoning** (a little sand hanging in slowed time, a few reverse-portal motes,
-a puff of smoke when a speedster puts out their fire). They are never the main event.
+**Design it moving, before any Java.** Every 2.0 power began as a plan, 14 to 18 moving sketches in the browser and its
+skill tree, which the user reviewed. [tools/effect-sketches/README.md](../tools/effect-sketches/README.md) has the process and the
+sketch kit. A sketch settles the rule, the colours, the timing and what the foe does while changing any of them is cheap.
 
-## 2. What the three reference sets do well
+Then every move is drawn in the same three parts:
 
-### Quake: one idea, everywhere
+1. **Show the plan.** The player and the foe see what will happen and where: silver light along the line of a cut, seed
+   leaves where a hedge will rise, chalk on the ground where a slab will land, the shadow already there.
+2. **Then the build,** leaving the visible hand or foot. It travels; it never appears all at once. The server keeps the
+   drawing's schedule, so what is drawn arriving arrives on that tick.
+3. **Then the answer.** The struck side changes: a flash on the face it hit, the body going the way it was pushed, the
+   ground dented, the wall aged through. Then everything leaves in its own way (it folds, falls, withers, comes home).
 
-Daisy's power has a single visual idea: **clear, shimmering rings of pressure**, the way the air warps
-round her hands on screen. Every move is a variation on it (`client/effects/QuakeEffects.java`):
+**Telegraph every area** on the ground, and fix its spot when the wind-up starts.
 
-- **Shockwave** is a tube of rings opening out from the palm. Each ring appears a moment after the one
-  before (`delay = d / 3`), so you *see* the wave travel. Rings widen with distance
-  (`0.18 + 0.55 * sqrt(t)`), two thin wavering strands run along the tube, and a ring pops where it lands.
-- **Resonate** is one trembling line to the target, then rings shivering up and down its body.
-- **Fault Line** is a dark jagged crack across the ground with dust flicked up along it.
-- **The cost shows on the body.** Past 80 Strain her forearms shake; at the limit, red and white cracks run
-  up both arms with a red flash.
+## 3. What each 2.0 set does well
 
-Lesson: **pick one strong visual idea for the power and make every ability a variation on it.** A player
-should know which power it is from a single frame.
+Look at the one nearest your idea, in the game or its photographs, before starting. Each power's own notes hold its look
+in full and what its photographs put right.
 
-### Superspeed: the body is the effect
+| Set | The rule | What to learn from it |
+| --- | --- | --- |
+| [Aurora](agents/powers/aurora.md) | Everything is the aurora, and iron rides it | One material for the whole power: curtains woven per pixel (`AuroraShapes.sheet`, `Radiance.veil`). Iron is iron: polished, turning, with weight. An area is told by the aurora itself laid along the ground, never by a compass needle (the user hates them) |
+| [Sunborn](agents/powers/sunborn.md) | Gather the sun, then give it | Light as optics and star, not as fire: lenses, coronas, shafts, caustics on the ground, lamps that throw shadows. What is struck flashes, then cools. The beams are the user's favourite |
+| [Redshift](agents/powers/redshift.md) | Light arrives late | Colour that carries meaning: teal coming, hot magenta here, ember red leaving. A smear is a surface, never a line. Rings bunch ahead and spread behind. The body stops first and its red is still running up behind it |
+| [Worldwalking](agents/powers/worldwalking.md) | Cut the world and step through | Plan, then cut: a silver glow along the line, then the seam, then a pane of the world falling out of it. One real place behind every seam. The shards sit in the hand as a sword does |
+| [Heavyweight](agents/powers/heavyweight.md) | Slate presses, chalk plans, bruise gives way | Weight without light: one slab per weight carried, chalk marks first, ground that dents instead of ringing. The hips go first and the load goes last |
+| [Shade](agents/powers/shade.md) | Every shadow is a real one, and it moves first | Flat always, and exact: hands and people with fingers and edges (`ShadeOutline`), never blobs. The shadow goes a tick before the body. A whole power drawn dark, readable at noon |
+| [Overgrowth](agents/powers/overgrowth.md) | Grown, never scaled | A plant gets longer, puts out leaves, then flowers, always solid and lit. Seed leaves are the plan. Picking it takes the whole of it down |
+| [Entropy](agents/powers/entropy.md) | The effect is the surface | It repaints the thing's own pixels (`AgedSkin`, `AgedTiles`), out from a print with five fingers in it. A thing sags before it falls, and its dust comes home. No aura, no smoke, no glow |
 
-The Flash's lightning and Daphne's blur (`client/effects/SpeedEffects.java`,
-`client/effects/setpiece/SpeedArt.java`, `SpeedCyclone.java`, `SpeedAfterimages.java`):
+Two more to look at: **the reactions** between the five newest ([new-powers.md](agents/new-powers.md), drawn by
+`TogetherArt`), where two rules meet and both stay readable, and **the filmed scenes** ("How a filmed scene is built" in
+[reborn.md](agents/reborn.md)), where the camera, the light and four people's bodies share one clock.
 
-- **Running** leaves a gold ribbon at waist height with a jagged white-gold bolt through it. Lightning
-  crawls over the body, more of it with more Momentum.
-- **Afterimages** are the player's real skin and pose, frozen in the world and fading. They aren't sprites, and never
-  figures of light. A speedster's copies (Between Heartbeats' illusions, a Mirage's runners) are the player too, in
-  their armour and holding what they hold, and leave afterimages of themselves (`SpeedIllusions`); a body vibrating too
-  fast to hold still is two faint gold copies of it flickering to either side.
-- **Cyclone** carries the real body round the ring but draws a stand-in with the player's skin, armour and cape on
-  the same lap schedule every frame, leaning into the turn, with fading ghosts behind it. **The speed setting is
-  visible:** faster laps, a harder lean, more ghosts further round, a longer trail that fills the body's height,
-  torn-air streaks, a bow of pressed air, and at the top a hot, scorched track and lightning on the body. A step up
-  leaves a boom ring in the air; a step down, a skid of dust. Wind bands are dragged round after the runner.
-- **The tornado** is one shape (`TornadoShape`) shared by the server's physics and the drawing, so what is
-  caught rides the wall you see. It pinches to a neck, flares into a lid of storm cloud, turns faster near the
-  ground, and comes down by lifting off and thinning away from the bottom up.
-- **The stop gust** is skid dust billowing forward, streaks of air rushing on past, a bow wave of pressed air
-  and two scorched skid marks.
-- **Wind Arms** points both arms along the aim, with the hands circling too fast to see. A blurred disc sits
-  at each hand and a funnel of wind spirals off each palm.
+### Their colours
 
-Lesson: **put the power in the body and the motion, not just around it.** Use the player's own skin and
-pose (afterimages, stand-ins, arm poses), and let the shapes come out of the hands and feet.
+Name them once, as constants at the top of the power's `*Shapes` class, and read them from there everywhere, the server's
+labels included.
 
-### Space-Time: a visual grammar
+| Power | Colours (role) | Where |
+| --- | --- | --- |
+| Aurora | teal `1FC7B8`, green `33FF75`, violet `995CFF`, each with a deep twin for the soft pass; steel and iron greys; red only for harm | `AuroraShapes` |
+| Sunborn | white `FFFAED`, core `FFEDB8`, gold `FFC757`, amber `FF9433`; dawn's rose `FF8C7A`; deep `ED780F` | `SunbornShapes` |
+| Redshift | teal coming `0AD1BD` (deep `00525C`), hot magenta here `FF33A8`, red leaving `F71717` (deep `8C050D`, ember `3D0308`). Never blue | `RedshiftShapes` |
+| Worldwalking | blade silver `D6E0F2`, white `F5FAFF`, cracked violet `A86BFF` (deep `6633BF`) | `WorldwalkingShapes` |
+| Heavyweight | slate `4D586B` (dark `212833`, light `758296`), chalk `F5F2E8`, bruise `540D4D` to `9E218F`; earth. Never blue | `HeavyweightShapes` |
+| Shade | ink `030409`, midnight `1D2C70`, moonlight `F4EBCF` | `ShadeShapes` |
+| Overgrowth | leaf `2F7D3C` (light `86B04C`, dark `1A5230`), bark `6D4830` (light `B48C5E`, dark `432C1F`), quince pink `F97F98` (light `FFCAD0`, dark `B03350`) | `OvergrowthShapes` |
+| Entropy | verdigris `74C2A2` going, rust `74462C` ready, ash `7F7971` done, each light and dark | `client/aged/Ageing` |
+| Duplication (designed) | citron, coral, cream | [2.0-plan.md](2.0-plan.md) |
+| Mirage (designed) | sand, rose, lilac | [2.0-plan.md](2.0-plan.md) |
 
-Time reads as **clockwork made of light** (`client/effects/TimeEffects.java`, `setpiece/RewindArt.java`,
-`TimeGhosts.java`). It is a small grammar that every ability speaks:
+These are taken: a new set has to look different from every one of them across a field at a glance.
 
-- **Clock faces** on the ground: two rings, twelve hour marks (every third one longer), and hands.
-- **Slowed time** is warm amber and drifts: hands crawl round, and sand hangs in the air, barely falling.
-- **Stopped time** is cold violet and holds perfectly still: hands stopped at ten past ten, motes frozen.
-- **Bent time is thick air** (`SlowTimeEffects`, `SlowTimeArt`): the world's particles and rain run at the field's rate,
-  chips of the ground hang, anyone faster than the world blurs into afterimages, and fast things leave thin pale rings
-  in the air (a shot's corkscrew wake, a wading speedster's ripples). Stopped, all of it holds still and turns violet.
-- **Rewound time runs backwards.** Trails draw from now to then, the hands spin the wrong way, and ghosts appear
-  along the path *newest first*.
-- **Fold Space** stages it in steps (`ElectroEffects.later(step, ...)`): the tear behind you pinches shut, a
-  seam of light runs to where you land, and a tear opens there.
+## 4. Principles
 
-Lesson: **give the power rules, and let them carry meaning.** Colour, speed and direction tell the player
-what is happening (slow, stopped, backwards) without any text.
+Each of these was paid for in a photograph.
 
-### Matter Assembly: the build you watch happen
+**Light**
 
-The user's favourite set (November 2026), and the model for anything that builds, collects or spends.
+1. **Glow vanishes on a noon sky, and turns white where it overlaps.** Draw a deeper body in the SOFT pass under it,
+   scaled by daylight, and give two overlapping lights different jobs: one bright, one deep. Hold green back in a gold, or
+   it turns lemon.
+2. **Bright light needs a faded edge as much as dim light.** Hard cuts are found at the brightest part: a boosted sheet's
+   ends, a falling beam's sawn-off tip, a glow sliced by the ground. Fade the boost with the shape, bring a column down to
+   a point, light a hoop only at its hem, and give a glow near the ground its floor (`Canvas.glow(…, floor)`).
+3. **A cone reads as a solid.** From the side draw a soft band that widens; draw nested cones only when looking along it.
+   A sheet seen edge-on is a bright line, so turn it or fade it.
+4. **A soft ball of light on a burst is everybody's effect.** Show what burst instead: the plate, the pane, the petals.
+5. **Light inside a solid block is black.** Something drawn at a wall or the ground asks its brightest neighbour.
+6. **Glow can't draw black.** Ink, soot, cracks, blood, water and everything that is matter rather than light goes in the
+   SOFT or SOLID pass. Ink needs filling twice to be really dark.
 
-- **Matter** is a ring of amber crystal fragments orbiting the chest, two rings turning opposite ways. The count is
-  eased one fragment at a time, so spending and getting it back are visible, never a jump.
-- **A Panel shows its plan, then builds it:** thin outlines of every cell, then fragments arcing from the hand with hot
-  tails, each cell snapping solid with a flare of its seams **at the tick the server places it**, then a sheen wiping
-  across the pane. The hands frame the shape in third and first person.
-- **Shards** are crystals turning end over end with an amber tail; every ricochet flashes on the face, spreads a ring on
-  its plane and throws chips, and the Shard brightens with each bounce.
-- **A Launch Pad** is a plate of rings with chevrons running along its throw; a throw bursts a ring and a column of
-  light, and a thrown foe wears a turning reticle that says "shoot me now".
-- **Taking things apart** sends every fragment arcing home into the orbit, each with a glint.
+**Shape and place**
 
-### Pyrokinesis: the body fights
+7. **A copy of a player is the player:** their skin, armour and held things, never a figure of light or a sprite. The same
+   goes for afterimages, echoes, shadows and anyone standing in for them in a film.
+8. **Things lie on real planes and follow the ground.** Rings lie on the floor or across the blow, not facing the camera.
+   Dust and chalk never make a clean ring.
+9. **Watch what a shape reads as.** Even rows read as shelves, a box inside a crown as a crate, a smooth glowing band on
+   the ground as a decal, a tint over the whole view as a broken screen.
+10. **What strikes must not also stand there.** The slab that hit is gone from where it was.
+11. **A drawn block hands over to the real one late,** so the real one never covers its own arrival.
+12. **Fast things** need their culling widened along the way they travel (`FlightRenderBoundsMixin`), and face the way
+    the body is travelling (`FlightVisualGeometry.travel(player)`, which works for other players too).
 
-Firebending is the best movement in the mod so far, and many (not all) powers should move like it
-(`pyro/PyroCombat`, `combat/FightingStyles`, `render/FightingStylePoseRenderer`, `PowerArmPoses.firebend`):
+**Time**
 
-- **The whole body moves, not just the arms.** A jab turns the shoulders into the punch, a roundhouse twists the hips
-  round with the kick, a sweep kick drops low and spins once on the planted foot, a jet step leans away from its jet,
-  and the flip kick is a full backflip. The legs are posed too (a fighting stance, a chambered knee, a tuck), and the
-  camera never turns.
-- **Every move has a wind-up, a strike and a recovery,** each a few ticks long, eased with `smooth(age / n)`: the fist
-  snaps out in 1.5 ticks and is drawn back over four.
-- **The effect leaves the limb that threw it.** Fire leaves the fist that punched (`PyroGeometry.hand`, lead or rear),
-  the kick's crescent unrolls behind the foot along its swing, the jet step's flame blasts from the feet and the trailing
-  palm.
-- **Movement is rewarded.** Dodges have an evasion window, and the first blow dodged loads a counter you can see (the
-  rear fist burns brighter). Moving well is part of fighting well.
-- **Flight has a body.** Flame Flight streams fire from the palms and boots, follows the bank, and the arms push aft
-  beside the hips.
+13. **Nothing pops, and nothing outlives its cast.** Everything fades in and out. A long piece that can be cut short is
+    registered with `Cast.stands(piece, at, life)`, so ending the cast sends `Piece.CAST_OVER` and the drawing leaves too.
+14. **Order is the story.** Plan, build, answer; body before effect in one power, shadow before body in another. Decide it
+    in the power's rule and keep it in every move.
+15. **A set piece is a pure function of its age and seed.** Use `Canvas.hash(seed, i)`, never `Random`, so every viewer,
+    and one who arrives late, sees the same.
 
-Lesson: **when a power should feel physical, make the body the animation.** Electrokinesis (a boxer's sparks, a clap, a
-slam to one knee, flashes as a bolt) and Hydrokinesis (whips cracked overhead, a surfer's stance, a backflip off a
-geyser) follow it, each with its own character. Not every power should: how each one could move is in the animation
-skill's [power-movement.md](../.claude/skills/minecraft-animation/references/power-movement.md). Firebending still has no fold at the waist, lowered
-hips or blending between moves, and Pyrokinesis's casts mostly move only the arms. The skill sets that bar.
+**The view**
 
-## 3. Principles
+16. **Your own ornaments stay out of your own eyes.** Lower and widen them, shrink them near the camera, or draw them at a
+    quarter strength in first person. Fade a trail or a late image between about 3 blocks and 1 from the camera.
+17. **Show restraint.** Fewer, larger, better forms. Thin out on reduced particle settings, keep the main cue on Minimal,
+    and stay inside the budgets: 1200 strokes, 96 live set pieces, 768 custom particles.
+18. **Gameplay and drawing share a shape.** Reach, telegraph timing and positions live in one `<Power>Geometry` class that
+    the server and the art both read, so a warning fills as the hit lands and the picture never lies.
 
-1. **One idea per power, one palette per power.** Name three to six colours, each with a role. Hard-code them
-   as constants at the top of the art class.
-
-   | Power | Palette (role) |
-   | --- | --- |
-   | Quake | `CFE6FF` wave, `FFFFFF` core, `7FA8D8` deep strand, `A8946E` dust, `2A2622` crack, `FF5A5A` strain/heart |
-   | Superspeed | `FFC640` gold, `FFF4C8` hot core, `FF8C1E` amber, pale `DBE6F5` wind, warm dust, soot |
-   | Space-Time | `FFD27A` gold, `E8A43C` amber (slowed), `9A7CFF` violet, `5B3FD1` deep, `F4EBFF` pale core, `C9C2FF` ice (stopped) |
-   | Invisibility (force fields and Fade) | `9CC8FF` field, `E8F4FF` edge, `3F6FD8` deep halo, `B6A2FF` sheen, `1E2A44` stress cracks (defined once in `ForcePalette`; `ForceArt`, the Fade's refraction strokes in `InvisibilityEffects` and the cloaked body in `OpticalClient` all read it) |
-   | Sylar (boss) | `C9A24A` brass, `6E5220` deep brass, `FFE7A8` gilt (every schematic); `4B2F8F`, `B9A6FF`, `EDE6FF` (his telekinesis); each stolen power in its own colour (all in `SylarArt`) |
-   | Flight | `535A5A` shadow, `D2D4CE` vapor, `DCDDD5` condensation, `F6F4EC` core (all in `FlightArt`; Tempest's storm uses `DBDBD2` cloud and `EEEDE3` wind) |
-   | Vibe | `07162F` void, `183B80` depth, `3096FF` blue, `90E6FF` ice, `EDFAFF` white core, `837CE8` ghost (combat echoes) (all in `VibeArt`) |
-   | Pyrokinesis | `A32813` edge, `F76A13` body, `FFBE42` gold (ember fire); `38409E`, `447EF4`, `74CCF3` (blue fire); `493833` soot (all in `PyroArt`) |
-   | Electrokinesis | `10172D` shadow, `3D52B8` indigo, `5588FF` blue, `84D5FF` ion, `EAF5FF` core (all in `ElectroArt`, the fighting style included) |
-   | Hydrokinesis | `0B3A5C` deep, `1F78B4` sea, `3CC2D6` teal, `9EE8F2` shallow (glints, healing), `F2FBFF` foam, `CDEFFF` ice (all in `HydroArt`) |
-   | Cryokinesis | `2E5470` deep (shadow side, seams; soft pass), `5AA8E8` glacier, `A6D8EE` ice, `DDF1F8` rime, `F6FCFF` core, `FF9A3C`/`FFE0A0` warmth drawn out (all in `CryoArt`; solid ice keeps the ice texture) |
-   | Telekinesis | `2A1030` plum (refraction shadow, soft pass), `8A2C6E` deep orchid (halo), `D65AA8` orchid (body), `FFB3DE` blush (rim, glints), `FFF3FA` core, dust (all in `KineticArt`) |
-   | Regeneration | `3A060C` clot (dark veins, soft pass), `B0101C` blood, `FF4050` bright, `FFD9A0` life gold, `EDE3D0` bone, `FFF4F0` core (all in `RegenArt`; Regrowth's veins in `RegrowthLayer`) |
-   | Matter Assembly | `7A4513` deep amber (dark seams, soft pass), `F2A848` amber, `FFC766` honey, `FFE3A0` seam, `FFF1C8` core, `BFE8FF` ice glint (all in `AssemblyArt`; the block texture from `tools/GenerateAssemblyTextures.java`) |
-   | Geokinesis (earthbending) | `2B241E` crack, `4A3A2C` mud, `7A6450` soil, `A8946E` dust, `8A8580` grey stone, `2E5E3A` deep jade, `5FA36A` jade (the stamp's ring, the glow and seams), `CFEBC9` pale jade (all in `EarthArt`; `DensityArt` borrows the same constants, and the awakening and gifted mobs use them too) |
-   | Induced Radioactivity | `FF4A0C` ember, `FF9330` heat, `FFF2D2` white-hot (the core running hotter), `5FAE1E`/`C4F23C` sickness, `9ADCFF`/`E6F6FF` Cherenkov blue (the Hearth, the EMP), smoke and dust for blasts (all in `RadiationArt`; the hand is `RadiationGeometry.hand`) |
-   | Empathic Mimicry | `6B4422` halo (soft pass), `E8C27A` gold thread, `FFF6E0` core, plus the colour of whatever power or sickness is involved, used only for the ring, bead, mote or bloom that names it: a borrowed power's tint from `mimicry/MimicColors` (shared with the server), a lifted effect's own `getColor` (Calm, Absorb Pain) (all in `MimicArt`) |
-   | Power Amplification | `2A0A10` shadow, `8E1424` deep, `E0263A` red (bodies in the SOFT pass so they stay red at noon), `FF6A5A` hot rim, `FFE6DE` core; `5588FF` blue and `BFEFFF` ice only where a boosted cold or electric power braids in (all in `AmpArt`) |
-   | Shapeshifting | `1F2A3D` shadow, `3E6F86` slate-teal (plate faces), `8FCFC6` sheen, `C29A5E` brass (undersides and seams), `F1ECE2` highlight (all in `ShapeArt`; `ShapeTrickArt` and `ShapeInstinctArt` borrow the same constants) |
-   | Sonic Resonance | five tones blended along each sound by `SonicArt.tone`: `FF6F91` rose, `FFB547` amber, `7BE6C4` mint, `5DA8FF` azure, `A97CFF` violet; `FFF8EE` warm core, `FFD27A` gold accent; silence is `2B2A3D` hush with `8C8AA8` hush edge, rings closing inward; the voice as force is `DCE8F4` air (the pale body of a shock front) and `A8A090` dust mixed with the ground's own colour, with prism rims from the refraction pass (all in `SonicArt`) |
-   | Telepathy | `241638` shadow, `7A4BD6` violet, `B794FF` lilac, `E6D8FF` pale, `FFF7FF` core; `FF8FC0` rose for a mind won over, `D23A5C` fear for one hurt or in danger (all in `TelepathyArt`) |
-
-   Flight is also a good model of a whole power built from one shape language: every Flight set piece is drawn
-   by `FlightArt` from three shared primitives (a translucent `arc` sheet with a turning lip, a broken tapered
-   `crest`, and a `spiral`). See [agents/powers/flight.md](agents/powers/flight.md).
-
-2. **Layer every glowing line in three.** Draw a wide, faint halo, then the coloured body, then a thin bright
-   core. Rewind's path is exactly this: deep violet at 0.22 wide and 0.4 alpha, violet at 0.07 and 0.85, and a
-   pale core at 0.025 and 1.0. One flat line looks cheap.
-3. **Make motion tell the story.** Each move should have a wind-up, a release and an aftermath. Stagger
-   things in time so they travel (delays, `ElectroEffects.later`, or a set piece's age `t`). A wave should be
-   seen moving outward, not appear all at once.
-4. **Nothing pops.** Fade every element in and out over a few ticks. Big things leave in a way that suits
-   them: a tornado lifts and thins, a breach slams shut in a flash, a clock winds down to rest.
-5. **Start the effect from the body.** Effects come out of the hand, the feet or the chest, and the arm pose
-   must point where the effect goes. Get the anchor points right (section 5).
-6. **Make it readable in daylight, from every side.** Glows use additive blending so they show at noon. Check
-   from the side, from behind, from the front and in first person.
-7. **Dark needs its own pass.** Black adds nothing when blended additively, so cracks, soot, scorch marks and
-   shadows must use normal blending. `LightningRenderer` does this automatically for dark colours; on a
-   Canvas, draw them in the SOFT or SOLID pass, not GLOW. The same goes for anything that is matter rather than light:
-   blood (`RegenArt`) and water (`HydroArt`) are drawn lit, in the SOFT pass, with only thin glints in GLOW.
-8. **Respect the world.** Rings lie on their physical plane (the ground, or across the blast), not facing the
-   camera. Things follow the terrain (the Tempest follows the ground's height). Face the way a body is really
-   travelling, not where it looks: `FlightVisualGeometry.travel(player)` works for other players too. A body
-   moving several blocks a tick needs its culling widened along its travel (`FlightRenderBoundsMixin`), or it
-   vanishes at the frame's edge. Fade a trail where it passes
-   the camera, so a player's own view isn't striped by it (`RewindArt`'s `clear`). A glow (`c.glow`) is a
-   camera-facing sprite: centred on the floor, the ground cuts it into a hard-edged square, so lift it by its radius.
-   Lightning never makes a clean circle: a smooth glowing band on the ground reads as a cheap decal (Trello #218), so
-   `ElectroArt` breaks its rings into crackling arcs and spreads ground hits as branching crawlers.
-9. **Be deterministic.** A set piece is a pure function of its age and seed. Use `Canvas.hash(seed, i)`, never
-   `Random`, so every viewer (and a player arriving late) sees the same thing.
-10. **Show restraint.** Prefer fewer, larger, better-shaped forms. Thin out decoration when the player's
-    particle setting is reduced, and keep only the main cue on Minimal. Stay inside the budgets: 1200
-    lightning strokes, 96 live set pieces, and 768 custom particles.
-11. **Let gameplay and drawing share a shape.** When the server has a physical shape (a tornado wall, a cone,
-    a radius), put its maths in a common class both sides use, as `TornadoShape` does. Then the picture never
-    lies about what will hit you.
-
-## 4. The toolbox: which layer to use
+## 5. The toolbox: which layer to use
 
 | Need | Use | Examples |
 | --- | --- | --- |
-| A quick strike, ring, bolt or crack (under about a second) | `AbilityEffects.send(level, Kind, origin, target, scale)` → a case in the power's `*Effects.play` → `LightningRenderer.stroke` / `star` | Quake's rings, time's clock, speed trail |
-| A staged animation with a fixed length (a few seconds) | **Set piece**: `Piece` + `SetPiecePayload.send` → `PieceArt` → a method in a `*Art` class drawing on `Canvas` | stop gust, Overrun depart/arrive, Matter rise, every class Ultimate |
-| Something with no fixed length that follows state | A client state mirror (fed by its own payload) drawn every frame from `drawLive(Canvas)` | Cyclone and tornado, Overrun wake, rewind trail, Flight's wind round charging and diving flyers (`FlightArt.drawLive`) |
-| An animation timed by a state change | Bit flags in the power's visual-state payload; the client stamps the time a flag changes and animations read the phase's age | Flight's `FlightVisualStatePayload` flags and `ClientFlightVisualState.phaseAge` |
-| The player's body (design it with the [animation skill](../.claude/skills/minecraft-animation/SKILL.md)) | `ArmPose` + `PowerArmPoses` (third person) + `FirstPersonArmGeometry` (first person), sent with `ArmPosePayload.show` | Wind Arms, Flight's coil, brace, roll, clap and cast, Quake strain, cryo lance |
-| The player seen elsewhere | A stand-in or afterimage rendering the real player model | Cyclone runner, afterimages, `TimeGhosts` |
-| The view | A camera mixin (`TornadoCameraMixin` + `TempestCamera`) | the pulled-back view for every Cyclone run and Tempest, gliding out and home |
-| Air, heat or space that bends what is behind it | `Refraction.band` / `halo` / `streak` queued in the SOFT pass; `SetPieceClient` flushes them through the `heroes_refract` shader between SOFT and GLOW | Sonic's shock fronts, its dive and Crescendo gather, the ring of air round a dazed head |
-| Light and matter plain triangles can't be: a star, a corona, plasma, glass, caustics, light that throws shadows, aurora curtains, a glowing mark on real ground, polished iron | `Radiance` (`star`, `corona`, `plasma`, `shaft`, `lens`, `caustic`, `lamp`, `veil`, `field`, `lane`, `iron`…), called in any pass, drawn between SOFT and GLOW | every Sunborn and Aurora move (`SunbornArt`, `AuroraArt`) |
-| A status the struck player feels (sound, sight) | A client mirror fed on each hit, drained locally on the server's rule; a tickable sound on MASTER under `DazeView.duck`, the scene copy (`SceneCopy`) drawn over the HUD, a `ComputeCameraAngles` roll; a TAIL mixin on `setupRotations` to sway the body | Sonic's daze (`SonicDazeClient`) |
+| A staged animation with a fixed length | **Set piece**: `Piece` + `SetPiecePayload.send` → `PieceArt` → a method in the power's `*Art` class, on `Canvas` | nearly every 2.0 move |
+| Light and matter plain triangles can't be: a star, a corona, plasma, glass, caustics, light that throws shadows, aurora curtains, a mark on real ground, polished iron, a rift | **`Radiance`** (one per-pixel shader, `heroes_radiance`): `star`, `corona`, `eclipse`, `plasma`, `hoop`, `column`, `rays`, `shaft`, `panel`, `spectrum`, `halo`, `lens`, `lamp`, `caustic`, `scar`, `drain`, `veil`, `field`, `lane`, `rift`, `iron`, `glow`. Called in any pass, drawn between SOFT and GLOW | `SunbornArt`, `AuroraArt`, `BeamArt` |
+| Something large that mostly stands still (a tree, a hedge, a wall of parts) | `Canvas.Recording`: built once, replayed each frame, bent by a `Warp` for wind or walking | `OvergrowthPlants` |
+| Repainting a real thing: a mob's skin, a block's own texture | `client/aged` (`AgedSkin`, `AgedTiles`, `Ageing.tone`) | every Entropy mark |
+| A true shadow or silhouette of a body | `ShadeOutline`, `ShadeShapes` | all of Shade |
+| Air or space that bends what is behind it | `Refraction.band` / `halo` / `streak`, queued in the SOFT pass, flushed through `heroes_refract` | Chapter One's torn sky (`SkyRiftArt`), the End's last fights |
+| Something with no fixed length that follows state | A client mirror fed by its own payload, drawn each frame from `drawLive(Canvas)`; the resource on the body is a `newpower/Reserve`, with its rings in `client/ClientReserves` | Lodes, Daylight, Shards, Bark |
+| An animation timed by a state change | Bit flags in the power's visual-state payload; the client stamps when a flag changes and draws from the phase's age | held moves |
+| The player's body (with the [animation skill](../.claude/skills/minecraft-animation/SKILL.md)) | `ArmPose` + the power's `<Power>Motion` (body), `client/<Power>Poses` (arms and first-person hands), sent with `ArmPosePayload.show` | all eight |
+| The player seen elsewhere | The real player model, posed (`BodyCopies`; in a film, `client/effects/FilmBodies`) | Redshift's late image, the filmed scenes |
+| The view itself | A camera at the end of `Camera.setup` (`TempestCamera`), a view bent after the level (`client/effects/RedshiftView`), or a film's `Reel` | Slow Light, Volume Two's scenes |
+| A quick stroke under a second | `AbilityEffects.send` → `LightningRenderer.stroke` / `star`. Mostly the old world's; a 2.0 effect is a set piece | |
 
-### LightningRenderer (short strokes)
-
-- `stroke(points, startWidth, endWidth, color, alpha, life, delay)`: one tapering camera-facing ribbon along a
-  polyline. Width is the half-width in blocks; `life` and `delay` are in ticks. Pass `soft = false` for a
-  hard thin core.
-- `star(center, size, color, alpha, life, delay)`: a four-pointed glint where something lands or leaves.
-- `hold(key, draw)`: for a shape redrawn every client tick from state (a time field's edge, `TimeEffects.edges`):
-  the strokes `draw` makes are held at full strength, without fading or flicker, until the key is drawn again, and
-  vanish a tick after it stops. Strokes redrawn with a pulse fade between pulses and blink.
-- `ElectroEffects.channel(a, b, random, jitter, depth)`: a jagged lightning or crack path.
-- `ElectroEffects.later(ticks, runnable)`: stage a step of the animation later.
-
-### Set pieces and Canvas (staged 3D geometry)
+### Set pieces and Canvas
 
 1. Add the piece to `styles/Piece.java` with its length in ticks: `MY_PIECE(40)`. **Append it to the end of
    the list** (ordinals go over the network), and bump the protocol version in `network/ModPayloads.java`
    whenever an enum that goes over the network changes.
 2. Send it from the server: `SetPiecePayload.send(level, Piece.MY_PIECE, origin, target, scale, boundEntityOrNull)`.
-   With a bound entity, the piece can follow it (`a.at(c)`, `a.bound(c)`). For something held, re-send a
-   short piece every ten ticks, fading in and out over two, so the copies hand over without a seam (Wind Arms).
+   With a bound entity, the piece can follow it (`a.at(c)`, `a.bound(c)`). `scale` is clamped to 0.05 to 64 on the client.
+   For something held, re-send a short piece every ten ticks, fading in and out over two, so the copies hand over without a
+   seam.
 3. Draw it with a case in `PieceArt` → `static void myPiece(Canvas c, Active a, float t)`, where `t` is its age
    in ticks (with the partial tick).
 4. Draw by pass, because each pass has its own blending:
-   - `c.solid()`: lit, opaque things (debris boxes, shards, stone). Use `c.lit(...)` for sun shading. It ignores alpha, so
-     a glow or a faint disc drawn without checking the pass first is also painted there as a flat opaque plate.
-   - `c.soft()`: smoke, dust, wind, cloud billows (`c.cloud(..., Shades.smoke(c, DUST, 0))`), and dark strokes.
-   - `c.glow()`: additive light (lightning, hot cores, energy rings, `c.glow(at, radius, col, alpha)` halos).
-5. Primitives: `ribbon` (along points, with per-point width and alpha), `line`, `bolt`, `helix`, `ring` (on any
-   axis, with a partial arc), `disc`, `spoke`, `shell`/`sphere`, `tube`, `revolve` (a lathe profile),
-   `shard`, `box`, `cloud` (lumpy billows), `tri`. Helpers: `Canvas.hash`, `mix`, `rgb`, `hue`, `smooth`.
-   Textured art goes through `sprite` (SOFT or GLOW only): a card from a generated sheet, standing along an axis and
-   turned to the camera, drawn full bright after the pass's triangles with vanilla's `position_tex_color`
-   (Pyrokinesis's pixel flames, `PyroArt.flame`). Make the sheet with a generator in `tools/`, never by hand.
+   - `c.solid()`: lit, opaque things (slabs, plants, stone, blades). Use `c.lit(...)` for sun shading. It ignores alpha, so
+     a disc or a glow drawn without checking the pass first (`if (!c.solid())`) is also painted there as an opaque plate.
+   - `c.soft()`: dust, ink, deep bodies under light, dark strokes, wind.
+   - `c.glow()`: additive light.
+5. Primitives: `ribbon` (along points, with per-point width and alpha), `helix`, `ring` (on any axis, with a partial arc),
+   `disc`, `shell`/`sphere`, `tube`, `revolve` (a lathe profile), `shard`, `box`, `cloud`, `tri`. Helpers: `Canvas.hash`,
+   `mix`, `rgb`, `hue`, `smooth`. Textured cards go through `sprite` (SOFT or GLOW only); make the sheet with a generator in
+   `tools/`, never by hand.
 6. Time inside a piece: use `t` for its own story and `c.now()` for anything that must stay continuous across re-sent
    copies (a spin). **Never `level.getGameTime() + partial`:** a `long` plus a `float` is a `float`, which in a world a year
    old (26 million ticks) only holds every second tick, so it moved ten times a second however fast the game ran. A clock
    that only turns: `level.getGameTime() % 24000 + partial`. The time since a start tick: take the start off first,
    `(level.getGameTime() - start) + partial`. A film: `FilmClock`. `py -3 tools/clock-check.py` finds the bad ones.
+7. **Shader packs replace the light.** Read [shaders.md](agents/shaders.md) before a new shader or render type, and photograph the
+   effect with a pack too (`RadianceTiles` is what `Radiance` becomes under Iris).
+
+`LightningRenderer`, where a short stroke is really wanted: `stroke(points, startWidth, endWidth, color, alpha, life,
+delay)` (half-width in blocks, times in ticks), `star(center, size, color, alpha, life, delay)`, and `hold(key, draw)` for a
+shape redrawn from state each client tick, which keeps it from blinking.
 
 ### Sound
 
-Every set-piece moment wants a sound. Use vanilla sounds re-pitched (the gust is the breeze wind-charge burst
-at 1.35 pitch plus a sweep at 0.7). For something bespoke, [agents/audio.md](agents/audio.md)
+Every set-piece moment wants a sound. Use vanilla sounds re-pitched; for something bespoke, [agents/audio.md](agents/audio.md)
 has the user's sound brief, how OGG files are made here, and live streams (`PcmStream`, `SynthSound`).
 
-## 5. Anchoring to the body
+## 6. Anchoring to the body
 
 These numbers come from the player model. Getting them wrong is the most common reason an animation looks off.
 
 - **Start from `motion/BodyAnchors`, never your own copy of these numbers.** `mainShoulder(player, partial, main)` gives
   the main shoulder or the other one, on both sides, and moves with a body that folds or turns (0.29 blocks forward at
-  a 30° lean). It replaced 21 copies. How it works and its known small height error are in the animation skill's
+  a 30° lean). How it works and its known small height error are in the animation skill's
   [rig.md](../.claude/skills/minecraft-animation/references/rig.md), "Effects must still leave the hand".
 - **What it uses on an upright body:** 1.375 blocks above the feet standing, 1.17 crouching (`e.isCrouching()`), and
   0.3125 to each side of the body's centre.
 - **Arm length:** about 0.72 blocks. A hand pointed along `dir` is at `shoulder + dir * 0.72`.
+- **What sits on a body follows its pose, not its feet.** A print drawn at chest height floated behind a runner who leans:
+  turn it with the body's fold, tip and bank (`TogetherArt.print`).
 - **The body's yaw is not the head's.** Arms hang off the body, which turns with
   `Mth.rotLerp(partial, yBodyRotO, yBodyRot)`. Aim the effect with the look vector, but place the shoulders
   from the body's yaw.
 - **Sides:** with yaw in radians, forward is `(-sin yaw, 0, cos yaw)` and the player's right is
   `(-cos yaw, 0, -sin yaw)`.
-- **Third-person arm angles** (`PowerArmPoses`): `aimX = -PI/2 + head.xRot` points an arm straight along the
-  look, and `aimY = head.yRot`. Keep motion small and centred on the aim (Wind Arms circles ±0.3 rad round it).
-  **Never spin an arm through a full turn**: the first Wind Arms windmilled and the arms passed through the
-  body and head.
-- **First person** (`FirstPersonArmGeometry`) is a separate pose; write one for every new `ArmPose`, or it
-  falls back to a generic hold. Keep the hands in view (about ±0.36 to the sides, −0.36 down, −0.3 forward).
-  Only move and turn the arm (no scale or mirror). `HandMotion` brings the hands up, blends them and drops them away.
+- **Third-person arm angles:** `aimX = -PI/2 + head.xRot` points an arm straight along the look, and `aimY = head.yRot`.
+  **Never spin an arm through a full turn:** it passes through the body and head.
+- **First person** is a separate pose (`client/FirstHand` in the power's `*Poses`); write one for every new `ArmPose`, or it
+  falls back to a generic hold. Keep the hands in view and off the crosshair. Only move and turn the arm (no scale or
+  mirror). `HandMotion` brings the hands up, blends them and drops them away.
 - **A gesture's age (`ClientArmPoseState.ageTicks`) already runs smoothly.** Never add the partial tick to it: that
   runs it twice as fast and jumps it back a tick, twenty times a second.
 - New `ArmPose` values go **at the end** of the enum (sent by ordinal); bump the protocol in `ModPayloads` when one is
   added or removed. `py -3 tools/pose-audit.py --check` fails on one that nothing shows.
 
-## 6. Recipe for a new ability's animation
+## 7. Recipe for a new ability's animation
 
-1. **Write the beat sheet first**, in a few lines: what the player sees during the wind-up, the release and
-   the aftermath, which body part it comes from, and which of the power's colours each part uses. Check it
-   fits the power's one idea (section 2).
-2. **Pick the layer** (section 4). Most new abilities are a set piece plus a gesture.
-3. **Build the server side to match**: the same origin, direction and size as the gameplay, and the same
-   shared shape if there is one.
-4. **Draw it** following the principles: three-layer glows, staggered timing, fades, dark strokes in the
-   right pass, a deterministic seed.
+1. **Start from its sketch and its rule.** If there is no sketch, make one ([README](../tools/effect-sketches/README.md)). Write the beats in
+   a few lines: the plan, the build and the answer, which part of the body each comes from, and what each colour is doing.
+2. **Pick the layer** (section 5). Most moves are one set piece plus a gesture.
+3. **Build the server side to match** in the power's geometry class: the same origin, direction, size and ticks.
+4. **Draw it** by the principles, with the primitives the power's `*Shapes` class already has.
 5. **Move the body** with the [animation skill](../.claude/skills/minecraft-animation/SKILL.md), in third and first person, so the hand or foot
    is where the effect starts at the moment it starts.
-6. **Add the sound.**
-7. **Photograph it** (section 7), fix what looks wrong, and photograph it again.
-8. **Document it** in the power's doc under its look-and-feel section, in plain words: what the player sees.
+6. **Make the foe answer,** and the ground if it was struck.
+7. **Add the sound.**
+8. **Photograph it** (section 8), fix what looks wrong, and photograph it again.
+9. **Document it:** what the player sees in the power's page, what you learned in its agent notes.
 
-## 7. Checking your work
+## 8. Checking your work
 
 Game tests check gameplay; they can't show an animation. Every visual must be seen in a real client:
 
-- **Preview scripts** live in `tools/*-preview.init.gradle`, with drivers in `src/uitest/java/.../uitest/`
-  (copy `HydroPreview`). They make a fresh flat world, give the power, stage the scene,
-  and save screenshots to `build/<name>-preview/screenshots/`.
-  Run them with `./gradlew runClient --init-script tools/<name>-preview.init.gradle`.
-- **Stage, light and frame it by [agents/previews.md](agents/previews.md)** (in the overworld, 50 or more blocks from
-  spawn, with the dimension and the block underfoot logged, and an honest pass or fail). Copy `HydroPreview.stage`. Those
-  rules live only there, so they can't go out of date here.
-- **Shoot several angles and moments**: from the side (to judge the pose), from behind (what the player
-  sees), from the front, and at the wind-up, the peak and the aftermath. Crop and enlarge to judge the hands.
-- **Don't film a moving player through another entity.** `mc.setCameraEntity(otherEntity)` stops the local
-  player sending its position, so the server never sees them move (the first Wind Arms lift preview climbed
-  forever because of this). Film movement from the player's own third-person camera.
-- **Hide the HUD** by cancelling `RenderGuiEvent.Pre`, so the shots are clean. `mc.options.hideGui` (F1) also hides
-  the first-person hands.
-- Log numbers that matter (heights, orbit speeds) from both client and server while previewing.
+- **Preview scripts:** `./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=<name>` photographs
+  every move of a 2.0 power from the side, at noon and at night, and in first person; `"-Pscenes=(b03|c0).*"` picks scenes and
+  `-Pflashes` measures every frame for a flash. Add a new power there rather than writing a new driver. Screenshots land in
+  `build/<name>-preview/screenshots/`.
+- **Stage, light and frame it by [agents/previews.md](agents/previews.md).** Those rules live only there, so they can't go out of date
+  here.
+- **Shoot the plan, the peak and the aftermath,** from the side (to judge the body), from behind (what the player sees) and
+  in first person, **by day and by night**, and once with a shader pack (`tools/shaders.init.gradle`).
+- **Use foes that can move.** One with no AI ignores velocity, so every throw looks broken: give it AI and take its goals
+  away.
+- **Never `mc.setCameraEntity(otherEntity)`:** the local player stops sending its position. Film from the player's own
+  camera, or fix one with `TempestCamera.fix`.
+- **Hide the HUD** by cancelling `RenderGuiEvent.Pre`; `mc.options.hideGui` (F1) also hides the first-person hands.
 - Show the user the screenshots, not a description.
 
-## 8. Before you call it done
+## 9. Before you call it done
 
-- [ ] It belongs to the power's one visual idea and uses only the power's palette.
-- [ ] It is made of shapes, with particles only as seasoning.
-- [ ] Glowing lines have a halo, a body and a core.
-- [ ] It has a wind-up, a release and an aftermath; things travel instead of appearing at once.
-- [ ] Every element fades in and out; nothing pops.
+- [ ] It is the power's one rule, in the power's three colours, and could belong to no other power.
+- [ ] It is made of shapes on real surfaces: no thin lines, no bolts, particles only as seasoning.
+- [ ] It shows the plan, then the build, then the answer; it travels instead of appearing.
+- [ ] Whoever or whatever it hits reacts.
+- [ ] Every element fades in and out, and the drawing ends when its cast does.
 - [ ] The effect starts from the hand or body part the pose points with, in third and first person.
 - [ ] The body's movement passes the [animation skill's](../.claude/skills/minecraft-animation/SKILL.md) own checks.
-- [ ] Dark parts (cracks, soot) are drawn with normal blending.
-- [ ] It reads in daylight and at night, from the side, from behind, from the front and in first person.
+- [ ] Dark things and matter are drawn in the SOFT or SOLID pass; light has a deeper body under it by day.
+- [ ] It reads at noon and at night, from the side, from behind and in first person, and with a shader pack.
+- [ ] Nothing of the player's own fills their own view.
 - [ ] It is deterministic (seeded hashes), so every viewer sees the same.
 - [ ] It thins out on reduced particle settings and stays inside the budgets.
 - [ ] Network enums were appended at the end and the protocol version was bumped.
 - [ ] It has a sound.
-- [ ] It was photographed in a preview at least 50 blocks from spawn, and the screenshots looked right.
-- [ ] The power's doc describes what the player sees.
+- [ ] It was photographed, every shot was looked at, and the user was shown them.
+- [ ] The power's page describes what the player sees.

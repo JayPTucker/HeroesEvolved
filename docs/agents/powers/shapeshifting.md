@@ -4,19 +4,9 @@ Forms, the body, Instinct, tricks, Suspicion and the tree (`shapeshift/`, `Morph
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How the body moves (December 5, 2026, on the shared rig)
-
-- **`shapeshift/ShapeMotion`** bends all 10 gestures: a body that doesn't quite fit, moving from the spine. At rest it
-  is `UNEASY` (one shoulder a little high, the weight on one hip). A change curls it up (`CURLED`: folded, the near
-  shoulder hiked with a large `tilt`), then it unrolls through the new shape, and afterwards it tries the new weight
-  from foot to foot: `rocking` sways the hips side to side (period 14) for a second after Sweep, Shed and the
-  awakening, dying away. Guard curls behind the crossed forearms, Nightmare rears up crooked, Lunge throws the spine
-  after the lengthening arm. The arms stay in `PowerArmPoses` and `FirstPersonArmGeometry` on `ShapeMotion`'s numbers;
-  they leave the legs alone, so the `Beats` set `stand`.
-- **The awakening is `SHIFT_AWAKEN`** (it was the shared one-handed `TEMPLE`, now removed; `HandMotion.oneHanded` has
-  no gesture left): curled tighter round fingers at the temple, the shoulders hitching unevenly harder, until
-  `ShapeMotion.AWAKENED` (30, which the `Spec` reads); then it unrolls, both arms thrown open low and wide, and rocks
-  from foot to foot. The release in `PowerIntroService` shows the same held gesture again, which keeps its age.
+**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`shapeshift/ShapeMotion`,
+`ShapeArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
+([1.0-powers.md](../1.0-powers.md)).
 
 ## Reusable patterns from Shapeshifting
 
@@ -45,11 +35,6 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
     - `ShapeshiftChat`: speaking as someone.
     - `ShapeshiftSkills`: the 18-node tree, Apex Form and the three classes.
   - **Tests:** `ShapeshiftGameTests`, `ShapeshiftTricksGameTests` and `ShapeshiftSkillsGameTests`.
-- **One art language.** Every piece is plates that flip from slate to brass. `ShapeArt` holds the primitives (`hull`,
-  `scale`, `face`) and the palette (`SHADOW 1F2A3D`, `SLATE 3E6F86`, `SHEEN 8FCFC6`, `BRASS C29A5E`, `HIGHLIGHT F1ECE2`).
-  `ShapeInstinctArt` adds `around` (a ring of plates about any axis), `streak`, `seamRing` and `loose` (a tumbling
-  plate), shared with `ShapeTrickArt`. New moves reuse pieces where they can: Hybrid is `SHIFT_TOUCH` on yourself,
-  Chimera `SHIFT_STUDY`, Apex Form's growth a `SHIFT_DECOY_BURST`.
 
 - **A power still being built.** Put it in `ModAbilities.IN_DEVELOPMENT` (empty now; the new world's powers are kept out
   of these picks by their own rule, [new-powers.md](../new-powers.md)). `ModAbilities.rollable` keeps it
@@ -75,14 +60,6 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
   per player during a change, or the old and new bodies fight over one and are re-created every frame.
 - **Animate a state change, not a resync.** `MorphStatePayload.animate` is true only when the form really changes; a
   viewer who starts tracking you gets the state without the ripple.
-- **A hull for any body.** `ShapeArt.hull` lays rows of hinged scales on ellipses that follow a body's outline (an
-  upright profile and a beast's mound, blended by height over width). Each scale is a lit fan drawn with `Canvas.v`
-  (package-private, so per-vertex colours work): a slate front and a brass back a hair apart, so a plate flipped past
-  90° really shows its underside, darker at the hinge and paler at glancing angles. Studying, touching and the morph
-  are three ways of driving the same hull (a scan band, a distance from the hand, two fronts).
-- **Effects round your own body in first person.** Hiding them leaves the player seeing nothing; drawing them at body
-  size fills the screen. Draw a wider version (a curtain about a block out) and cull it just below the eye. Measure
-  from the current eye, which already sits at the new body's height when the hitbox changes at the start.
 - **A form's own arm in first person.** NeoForge's `RenderArmEvent` gives the empty-hand pose already transformed: cancel
   it and render the form's `HumanoidModel` arm (`resetPose()` first) with its texture. Cancel `RenderHandEvent` at HIGH
   priority to show nothing for a handless form. `FirstPersonArmEvents` asks `MorphClient.formArm` so power gestures use
@@ -247,7 +224,7 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
 ## Three actives in place of three passives (December 2026)
 
 Hollow Crowd, Apex and Long Con are the Rank III rewards of Decoy, Morph and Morph (the recipe is
-[kit-design.md](../kit-design.md), "More actives"); `ShapeshiftSkills.decoyLife`, `healthBonus`, `drainPeriod` and
+[1.0-powers.md](../1.0-powers.md), "More actives"); `ShapeshiftSkills.decoyLife`, `healthBonus`, `drainPeriod` and
 `personReach` still ask `has(player, id)` and `RankPerks` answers. Their slots hold three actives, each its own class
 reading `ShapeshiftGeometry`'s `SKIN_*`, `FERAL_*` and `PECK_*`, routed in `ShapeshiftSkills.action` (Feral Hand's
 free presses are that action's own `followUp`, so `SkillCatalog`'s chain needs no branch), forgotten in

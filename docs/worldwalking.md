@@ -160,8 +160,8 @@ Each changes with how you press it.
 
 ## Movement and fighting: Shard style
 
-Worldwalking fights up close with the shards as its sword, on the shared fighting-style engine, with Pyrokinesis as
-the bar for how it moves. It is a swordsman's footwork: slides, turns, a low draw. No backflips.
+Worldwalking fights up close with the shards as its sword, on the shared fighting-style engine. It is a swordsman's
+footwork: slides, turns, a low draw. No backflips.
 
 - **Three cuts and a draw:** rising, falling, across. The third leaves a seam.
 - **The dodge is Step Aside:** you break apart and come back together. The blow goes between the pieces.

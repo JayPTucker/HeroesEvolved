@@ -1,5 +1,8 @@
 # Sonic Resonance
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 Two singers in one power. **Emma Coolidge** lost her hearing and began to *see* sound, in colour, and
 her music drew people to it. **Black Canary**'s voice is a weapon. Sonic Resonance is both: you see
 every sound around you, you can lure with a note, and you can scream.
@@ -173,8 +176,7 @@ shares are in [power-combos.md](power-combos.md).
   December 2026 actives to their own classes: `sonic/Supersonic`, `sonic/Slapback` and `sonic/Counterpoint`;
   `sonic/SonicGeometry` holds the numbers and body anchors the server and the art share (the mouth, the
   hand, where a shoved wall is after *n* ticks).
-- Every move is drawn by `client/effects/setpiece/SonicArt` from four primitives (`front`, `trace`,
-  `staff`, `glyph`). Held things are re-sent short pieces: the scream every two ticks, the Note, Wall,
+- Every move is drawn by `client/effects/setpiece/SonicArt`. Held things are re-sent short pieces: the scream every two ticks, the Note, Wall,
   Guard and Quiet Zone every ten, a Ringing mark every ten (bound to its target). The standing wall stops
   drawing the moment its push starts (`SetPieceClient.superseded`).
 - The follow-ups use `SimpleAction.followUp`, so the second press is free and ignores the cooldown.

@@ -1,5 +1,8 @@
 # Pyrokinesis and Helixite
 
+> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
+> [animation-guide.md](animation-guide.md).
+
 See [ranged attack distances](projectile-ranges.md) for the current projectile and beam ranges.
 
 Character sources: [Meredith Gordon](https://heroes.fandom.com/wiki/Meredith_Gordon),
