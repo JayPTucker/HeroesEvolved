@@ -126,13 +126,13 @@ public final class IntroScene {
      */
     public static float creep(float partial) {
         if (!inMoment()) return 0;
-        float now = now(partial), at = crept;
+        float at = crept;
         if (slipAt >= 0) {
-            float k = now - slipAt, in = Mth.clamp(k / 4, 0, 1);
+            float k = since(slipAt, partial), in = Mth.clamp(k / 4, 0, 1);
             at = Mth.lerp(in * in * (3 - 2 * in), creptFrom, crept) + tremble(partial) * Mth.sin(k * 2.4F);
         }
         if (lostAt >= 0) {
-            float k = Math.max(0, now - lostAt);
+            float k = Math.max(0, since(lostAt, partial));
             at += IntroBlast.SPEED * 1.6F * k * k / (k + 8);
         }
         return at;
@@ -141,7 +141,7 @@ public final class IntroScene {
     /** How hard what hangs in the frozen air is shaking now, in blocks: a slip's shudder dying away, 0 otherwise. */
     public static float tremble(float partial) {
         if (!inMoment() || slipAt < 0) return 0;
-        float k = now(partial) - slipAt;
+        float k = since(slipAt, partial);
         return k < 0 || k > SHUDDER ? 0 : SHUDDER_SWING * (1 - k / SHUDDER);
     }
 
@@ -167,9 +167,9 @@ public final class IntroScene {
     static float stillAt(float partial) {
         if (!active || still < 0) return -1;
         // The way back: the frame lurches and the film runs on at its own pace to just past the thrust, and holds.
-        if (stabAt >= 0) return Math.min(com.jayptucker.heroesevolved.time.wayback.WayBackMoment.STAB_HELD, still + Math.max(0, now(partial) - stabAt));
+        if (stabAt >= 0) return Math.min(com.jayptucker.heroesevolved.time.wayback.WayBackMoment.STAB_HELD, still + Math.max(0, since(stabAt, partial)));
         if (stillSpun < 0) return still;
-        float k = Mth.clamp((now(partial) - stillSpun) / SPIN_BACK, 0, 1);
+        float k = Mth.clamp(since(stillSpun, partial) / SPIN_BACK, 0, 1);
         return Mth.lerp(k * k * (3 - 2 * k), still, com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.HOLD);
     }
 
@@ -179,16 +179,15 @@ public final class IntroScene {
      */
     static float visionClock(float partial) {
         float span = freeze - arrival;
-        float since = now(partial) - freeze;
+        float since = since(freeze, partial);
         if (since < IntroBlast.FREEZE_TICKS) return span;
         float r = Mth.clamp((since - IntroBlast.FREEZE_TICKS) / rewind, 0, 1);
         return span * (1 - r * r * (3 - 2 * r));
     }
 
-    static float now(float partial) {
-        Minecraft mc = Minecraft.getInstance();
-        return mc.level == null ? 0 : mc.level.getGameTime() + partial;
-    }
+    /** The scene's clock ({@link com.jayptucker.heroesevolved.client.FilmClock}), and ticks by it since {@code start}. */
+    static double now(float partial) { return com.jayptucker.heroesevolved.client.FilmClock.now(partial); }
+    static float since(double start, float partial) { return com.jayptucker.heroesevolved.client.FilmClock.since(start, partial); }
 
     /** Ticks from arrival to the flash when no wave has set it (the vision's light comes when Ted's wave does). */
     static int lead() { return 4 * 60 * 20; }
@@ -206,9 +205,8 @@ public final class IntroScene {
         if (still >= 0) return finale.blastTime(stillAt(partial), creep(partial));
         // It has all run back: long before the light.
         if (vision && beginning) return -10000;
-        float now = now(partial);
         if (freeze >= 0) {
-            float since = now - freeze;
+            float since = since(freeze, partial);
             if (since < IntroBlast.FREEZE_TICKS) return frozenAt;
             // The vision runs all the way back to the arrival, the blast with it (its own clock is the scene's, less
             // the ticks from arriving to the light).
@@ -217,15 +215,15 @@ public final class IntroScene {
             float eased = r * r * (3 - 2 * r);
             return Mth.lerp(eased, frozenAt, REWOUND);
         }
-        if (detonation >= 0) return now - detonation;
+        if (detonation >= 0) return since(detonation, partial);
         // At Ted's side the light comes when his wave says: steady till then, rising over the wave's last ticks.
-        if (vision) return wave >= 0 ? now - wave - waveLead : -BEFORE_WAVE;
-        if (arrival >= 0) return now - arrival - lead();
+        if (vision) return wave >= 0 ? since(wave, partial) - waveLead : -BEFORE_WAVE;
+        if (arrival >= 0) return since(arrival, partial) - lead();
         return Float.NEGATIVE_INFINITY;
     }
 
     /** Ticks since the prologue's light appeared, or -1 before it. */
-    static float sinceLight(float partial) { return prologue && light != DARK ? now(partial) - light : -1; }
+    static float sinceLight(float partial) { return prologue && light != DARK ? since(light, partial) : -1; }
 
     /**
      * How much of the Last Day's dust is on {@code body}, from 0 to 1: settling over the second after the wave reached
@@ -242,11 +240,11 @@ public final class IntroScene {
     }
 
     static boolean frozen(float partial) {
-        return freeze >= 0 && now(partial) - freeze < IntroBlast.FREEZE_TICKS;
+        return freeze >= 0 && since(freeze, partial) < IntroBlast.FREEZE_TICKS;
     }
 
     static boolean rewinding(float partial) {
-        return freeze >= 0 && now(partial) - freeze >= IntroBlast.FREEZE_TICKS;
+        return freeze >= 0 && since(freeze, partial) >= IntroBlast.FREEZE_TICKS;
     }
 
     /** Time held or running backwards. */

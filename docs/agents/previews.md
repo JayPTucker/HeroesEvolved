@@ -37,9 +37,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   `tools/inheritance-preview.init.gradle` (Sylar: every move with real opponents, both changes, his endings;
   `-PinheritOnly=talons,flay`). Each stages one move, holds the boss off between shots (`e.holdOff`) and photographs it from
   the side at the ticks its geometry class gives, so a changed windup moves its photographs with it. A party of four in
-  charged suits: `-PsealOnly=loose`, and `-PinheritOnly=copies,hand,free,free_near,free_eyes,grounded`
+  charged suits: `-PsealOnly=loose,shackles`, and `-PinheritOnly=copies,mock,hand,finger,hunger,hunger_eyes,free,free_near,grounded`
   (`InheritancePreview.friends`: three `FakePlayer`s in the level, their armor given an energy store for the run). A shot that
   drains them must refill them and clear `SuitDrain` first, or the next shot's armor is still being held empty.
+  `-PinheritOnly=reveal -Pterralith=<a folder with Mekanism's jar>` plays every line of his reveal and then drains three real
+  MekaSuits, and reports what each piece held before and after.
 - **Endgame:** `tools/endgame-preview.init.gradle` photographs the native End island, both temporary ruins and the whole
   encounter in order, into Sylar's death.
   Its driver is `endgame/EndgamePreview`; photos are in `build/endgame-preview/screenshots/`. Both ruin lighting audits
@@ -223,7 +225,10 @@ pointed at the floor) before the frames were read out of vanilla. They are fixed
   (see `uitest/ContainmentPreview`). Game tests that hurt a `FakePlayer` must also zero its
   `spawnInvulnerableTime`, or it ignores damage for its first three seconds. **A `FakePlayer` ignores `teleportTo`**
   (its connection's `teleport` does nothing): move it with `moveTo`, and set it down by hand after anything that
-  folds a party somewhere (`uitest/SylarStalkPreview.stand`).
+  folds a party somewhere (`uitest/SylarStalkPreview.stand`). **It never ticks either, so nobody is told when what it
+  holds changes:** Hiro's sword was in shards on the server and still whole in the stand-in's hand on screen (the user:
+  *"Hiro's sword doesn't break like it should"*). Give it a `tick` that sends `ClientboundSetEquipmentPacket` for the
+  slots that changed (`uitest/AdminPreview.friend`), and check what the client's own copy of it holds, not only the server's.
 - **Granting a power plays its awakening.** Granting Pyrokinesis in a preview rang the ground with fire that burned
   through every later shot, and Quake carved a crater under the player. Add the power to
   `ModDataAttachments.POWER_INTRO_HISTORY` before granting it (as `EveryPowerDrill` and `SylarStalkPreview` do).
@@ -634,7 +639,7 @@ in the road and his talk. Checks each step and fails a step that waits over 40 s
 | `mca-preview.init.gradle` | Minecraft Comes Alive: a story villager (vanilla) beside MCA's humans the mod brought in, a child and a gifted one; checks on the client what each really is ([mca.md](mca.md)) | needs `-Pmca` |
 | `mca-effects-preview.init.gradle` | Our effects on MCA's humans, each beside the same effect on a vanilla villager: frozen, a Vibe echo, stunned, gripped, carried, stopped time, supercharged, irradiated, a shapeshifter in both forms, a gift turning one renegade, a meltdown (last: it sets the floor alight) ([mca.md](mca.md)) | needs `-Pmca`; `MCA_EFFECTS PASS/FAIL` lines |
 | `client-mods-check.init.gradle` | the mod next to client mods you supply as jars (written for Essential, used for FancyMenu too): title screen, a power in use from the front, first person, the pause menu, the Powers screen ([servers.md](servers.md)) | `-PclientMods=a.jar;b.jar -PcheckMods=essential`; `-PclientConfigs=<folders>` copies config folders in (a modpack's FancyMenu layout); nothing is downloaded |
-| `modpack-check.init.gradle` with `tools/modpack-check.py` | not a moddev run: a CurseForge modpack launched in production with our mod as a jar (`ClientModsCheck` in a normal world, then every power and an Eclipse); photographs in `build/modpack-check/screenshots` ([servers.md](servers.md), "Modpacks") | `--no-drill`, `--ragdoll-time` (superflat, a Space-Time player, only ragdolls in stopped and slowed time), `--xmx`, `--game-dir`, `--install`; nothing is downloaded |
+| `modpack-check.init.gradle` with `tools/modpack-check.py` | not a moddev run: a CurseForge modpack launched in production with our mod as a jar (`ClientModsCheck` in a normal world, then every power and an Eclipse); photographs in `build/modpack-check/screenshots` ([servers.md](servers.md), "Modpacks") | `--no-drill`, `--ragdoll-time` (superflat, a Space-Time player, only ragdolls in stopped and slowed time), `--xmx`, `--game-dir`, `--install`; nothing is downloaded. `--films <ids or all>` plays cutscenes instead and writes down every frame ([servers.md](servers.md), "How smoothly a film plays") |
 | `hosted-world-check.init.gradle` | not a preview but two clients: a host that publishes its survival world as Essential does and a guest that joins it; each photographs the other flying (started by the server, and by the keys) and gesturing, and samples the other's flight pose every tick ([servers.md](servers.md)) | `-Prole=host`, then `-Prole=guest`; `-Plag=120` on the guest delays its connection |
 | `multiplayer-check.init.gradle` | not a preview but two runs: `runServer` (a dedicated server that fires every power at the player who joins) and `runClient` (a client that joins it); photographs the client ([servers.md](servers.md)) | `-PcheckPort=N`; `-PcheckOnly=breach` on the server run for the Vibe breach alone; `-PcheckPlayers=N` (server) with `-PcheckName=<name>` (each extra client) for more players; start the server first |
 | `suit-preview.init.gradle`, `body-preview.init.gradle`, `carry-preview.init.gradle` | protective suits and burnt skin (kept across a change of world, forgotten with a departed body, growing back whole); copies in the suit with a sword (`-PsuitsOnly`: speed afterimages, time ghosts, Arc Step's facade, a temporal echo, Vibe echoes of the player and an armoured zombie; the Eclipse armour dormant and charged, on stands, its totality threads, a cell, a soaked hit, its HUD ring and its Fabricator row); severed limbs and the downed body; carrying | |

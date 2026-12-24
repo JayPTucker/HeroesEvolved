@@ -99,6 +99,24 @@ public final class TurningCommands {
         return "The mast at " + foot.toShortString() + " has its Forge Energy. Any power used at its foot fills its coil.";
     }
 
+    /** Puts {@code who} at the foot of the nearest mast nobody has turned. Null, or why it can't. */
+    public static @org.jetbrains.annotations.Nullable String foot(List<ServerPlayer> who) {
+        ServerPlayer lead = who.getFirst();
+        ServerLevel world = NewWorld.world(lead.server);
+        if (world == null) return "There is no new world on this server.";
+        var site = Masts.nearest(world, lead.serverLevel() == world ? lead.blockPosition() : world.getSharedSpawnPos());
+        if (site == null) return "No relay station within reach.";
+        BlockPos foot = Masts.foot(site);
+        world.getChunk(foot);
+        // (Its legs, its cabin and its fence stand round it.)
+        List<BlockPos> spots = NewWorld.round(world, foot, 4);
+        if (spots.isEmpty()) spots.add(site.cell(12, 1, 8));
+        for (int i = 0; i < who.size(); i++) {
+            BlockPos to = spots.get(i % spots.size());
+            com.jayptucker.heroesevolved.cutscene.Cutscenes.place(who.get(i), world, Vec3.atBottomCenterOf(to), (float) Math.toDegrees(Math.atan2(to.getX() - foot.getX(), foot.getZ() - to.getZ())), 0);
+        }
+        return null;
+    }
     /** Turns the nearest mast nobody has. */
     public static String mast(ServerPlayer p) {
         ServerLevel world = NewWorld.world(p.server);

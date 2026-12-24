@@ -614,12 +614,34 @@ public final class Radiance {
     /** Loads the patterns as a texture that repeats and blurs with distance (vanilla's own loader does neither). */
     public static void patterns() {
         if (patterned && Minecraft.getInstance().getTextureManager().getTexture(PATTERNS, null) instanceof Patterns) return;
-        Minecraft.getInstance().getTextureManager().register(PATTERNS, new Patterns());
+        Minecraft.getInstance().getTextureManager().register(PATTERNS, new Patterns(null));
         patterned = true;
     }
+    /** Reads the patterns on the thread that asks and hands them to the card on the game's own, so the first light in a film doesn't wait for them. */
+    public static void ahead(Minecraft mc) {
+        try (var in = mc.getResourceManager().open(PATTERNS)) {
+            NativeImage image = NativeImage.read(in);
+            mc.execute(() -> {
+                if (patterned) { image.close(); return; }
+                mc.getTextureManager().register(PATTERNS, new Patterns(image));
+                patterned = true;
+            });
+        } catch (IOException e) {
+            com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("The light's patterns could not be read early", e);
+        }
+    }
     private static final class Patterns extends AbstractTexture {
+        /** Already read, for the first load. */
+        private NativeImage read;
+        Patterns(NativeImage read) { this.read = read; }
+        private NativeImage take(ResourceManager manager) throws IOException {
+            NativeImage mine = read;
+            read = null;
+            if (mine != null) return mine;
+            try (var in = manager.open(PATTERNS)) { return NativeImage.read(in); }
+        }
         @Override public void load(ResourceManager manager) throws IOException {
-            try (var in = manager.open(PATTERNS); NativeImage image = NativeImage.read(in)) {
+            try (NativeImage image = take(manager)) {
                 int levels = 6;
                 TextureUtil.prepareImage(NativeImage.InternalGlFormat.RGBA, getId(), levels, image.getWidth(), image.getHeight());
                 bind();

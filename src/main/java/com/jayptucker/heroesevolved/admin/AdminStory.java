@@ -1,13 +1,16 @@
 package com.jayptucker.heroesevolved.admin;
 
+import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Line;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Side;
+import com.jayptucker.heroesevolved.admin.AdminLayout.Stop;
 import com.jayptucker.heroesevolved.data.EclipseSavedData;
 import com.jayptucker.heroesevolved.data.LifelongFlags;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.EndBattle;
 import com.jayptucker.heroesevolved.endgame.EndData;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
+import com.jayptucker.heroesevolved.endgame.hole.EndIsland;
 import com.jayptucker.heroesevolved.endportal.PortalPact;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.mixin.EndFightAccess;
@@ -22,6 +25,7 @@ import com.jayptucker.heroesevolved.reborn.Beat;
 import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.reborn.RebornAdmin;
 import com.jayptucker.heroesevolved.story.claire.ClaireData;
+import com.jayptucker.heroesevolved.story.claire.ClaireHome;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.companion.PeterData;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
@@ -39,10 +43,18 @@ import com.jayptucker.heroesevolved.turning.Masts;
 import com.jayptucker.heroesevolved.turning.NoonFight;
 import com.jayptucker.heroesevolved.turning.TurningCommands;
 import com.jayptucker.heroesevolved.turning.TurningData;
+import com.jayptucker.heroesevolved.worldwalking.Bearer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.AreaEffectCloud;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.projectile.DragonFireball;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -60,14 +72,21 @@ import java.util.UUID;
  * "Go to here" is one list of {@link Change}s: the menu reads it out before anything is done, and doing it is the same list
  * run in order, so what it says and what it does can't come apart.
  */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class AdminStory {
     private AdminStory() {}
 
     /** A line's mark. */
     public static final int NOT_YET = 0, HERE = 1, DONE = 2;
 
-    /** One thing "Go to here" changes; with {@code does} null, something it leaves alone and says so. */
-    record Change(String says, @Nullable Runnable does) {}
+    /**
+     * One thing "Go to here" changes; with {@code does} null, something it leaves alone and says so. {@code own}: about the
+     * player it was asked for, and nobody else (whoever goes along has theirs changed too).
+     */
+    record Change(String says, @Nullable Runnable does, boolean own) {
+        Change(String says, @Nullable Runnable does) { this(says, does, false); }
+    }
+    private static Change own(String says, Runnable does) { return new Change(says, does, true); }
 
     // ------------------------------------------------------------------
     // What the page shows
@@ -81,7 +100,7 @@ public final class AdminStory {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (NewWorld.is(p.level())) there.add(p.getUUID());
         for (UUID crossed : NewWorldData.get(server).crossed().keySet())
             if (!there.contains(crossed) && server.getPlayerList().getPlayer(crossed) == null) there.add(crossed);
-        return new Story(marks, cast(server), ask, there);
+        return new Story(marks, cast(server), ask, there, AdminJump.going());
     }
 
     /** {@code side}'s lines: done, not yet, and here at the first one not done after the last that is. */
@@ -238,20 +257,41 @@ public final class AdminStory {
 
     /** What going to line {@code id} would change with {@code p} selected, for the menu to read out; why not, if it can't. */
     static Ask ask(MinecraftServer server, @Nullable ServerPlayer p, String id) {
-        Line line = AdminLayout.line(id);
-        if (line == null || !line.goes()) return new Ask(id, List.of(), "The story can't be put there.");
-        String no = refuses(server, p, line);
-        if (no != null) return new Ask(id, List.of(), no);
-        List<Change> changes = changes(server, p, line);
-        if (changes.stream().allMatch(c -> c.does() == null)) return new Ask(id, List.of(), "The story is there already: nothing to change.");
-        return new Ask(id, changes.stream().map(Change::says).toList(), "");
+        Line line = line(id);
+        Stop stop = stop(id);
+        if (line == null || !line.goes() || stop == null) return new Ask(id, List.of(), "The story can't be put there.", List.of(), "The story can't be put there.");
+        String no = refuses(server, p, line), stuck = AdminJump.refuses(server, p, line);
+        List<Change> changes = p == null ? List.of() : changes(server, p, line);
+        if (no == null && changes.stream().allMatch(c -> c.does() == null)) no = "The story is there already: nothing to change.";
+        // (What stands in the way of the story alone, a jump calls off or undoes first: it reads the changes out either way.)
+        return new Ask(id, changes.stream().map(Change::says).toList(), no == null ? "" : no, stuck == null ? AdminJump.says(server, p, line, stop) : List.of(), stuck == null ? "" : stuck);
+    }
+    /** "reveal:cut" is the stop "cut" of the line "reveal"; "reveal" is where it begins. */
+    static @Nullable Line line(String at) { return AdminLayout.line(at.contains(":") ? at.substring(0, at.indexOf(':')) : at); }
+    private static @Nullable Stop stop(String at) { Line line = line(at); return line == null ? null : line.stop(at.contains(":") ? at.substring(at.indexOf(':') + 1) : ""); }
+
+    /** What "Go to here" does with its answer: the story alone, the selected player taken there, everyone online, or a jump under way stopped. */
+    public static final int ASKS = 0, STORY_ONLY = 1, TAKE = 2, TAKE_ALL = 3, STOP = 4;
+
+    /** The menu's answer to "Go to here". */
+    static String go(MinecraftServer server, @Nullable ServerPlayer admin, @Nullable ServerPlayer p, String id, int how) {
+        if (how == STOP) return AdminJump.stop();
+        if (how != TAKE && how != TAKE_ALL) return go(server, p, id);
+        Line line = line(id);
+        Stop stop = stop(id);
+        if (line == null || !line.goes() || stop == null) return "The story can't be put there.";
+        List<ServerPlayer> who = new ArrayList<>();
+        if (p != null) who.add(p);
+        if (how == TAKE_ALL) for (ServerPlayer other : server.getPlayerList().getPlayers()) if (other != p) who.add(other);
+        return AdminJump.begin(server, admin, who, line, stop);
     }
 
     /** Puts the story at line {@code id}: every change of the list, in order. */
     static String go(MinecraftServer server, @Nullable ServerPlayer p, String id) {
         Ask ask = ask(server, p, id);
         if (!ask.refused().isEmpty()) return ask.refused();
-        Line line = AdminLayout.line(id);
+        if (AdminJump.busy()) return "Somebody is on the way to \"" + AdminJump.going() + "\" now. Stop that first.";
+        Line line = line(id);
         int done = 0;
         for (Change change : changes(server, p, line)) if (change.does() != null) { change.does().run(); done++; }
         return "The story is at " + line.number() + ", " + line.title() + " (" + done + (done == 1 ? " change)." : " changes).");
@@ -272,7 +312,7 @@ public final class AdminStory {
     }
 
     /** What is under way that a jump would pull the ground from under, or null. */
-    private static @Nullable String running(MinecraftServer server, ServerPlayer p) {
+    static @Nullable String running(MinecraftServer server, ServerPlayer p) {
         if (com.jayptucker.heroesevolved.cutscene.Cutscenes.any()) return "A cutscene is being shown.";
         if (PrologueService.running() || PrologueService.isWaiting(p)) return "The Last Day is being lived.";
         if (com.jayptucker.heroesevolved.time.intro.TimeIntroService.sceneRunning()) return "Somebody is in a vision of Odessa.";
@@ -287,14 +327,42 @@ public final class AdminStory {
         return null;
     }
 
-    private static List<Change> changes(MinecraftServer server, ServerPlayer p, Line line) {
+    static List<Change> changes(MinecraftServer server, ServerPlayer p, Line line) {
         List<Change> out = new ArrayList<>();
         if (AdminLayout.lines(Side.OLD).contains(line)) {
             // Back first, from the end of the story down; then on, from its start up.
             undo(server, p, line.number(), out);
             redo(server, p, line.number(), out);
-        } else reborn(server, line.number(), out);
+        } else {
+            ended(server, p, out);
+            reborn(server, Math.max(1, line.number()), out);
+        }
         return out;
+    }
+
+    /**
+     * The new world's story comes after the old one's end, and leans on it (Peter keeps a shop there because the hole took
+     * him): in a world whose old story isn't over, it is, with nobody shown any of it. Nothing where somebody lived it.
+     */
+    private static void ended(MinecraftServer server, ServerPlayer p, List<Change> out) {
+        if (EndData.get(server).completed && PeterData.get(server).crossed() && ClaireData.get(server).crossed()) return;
+        List<Change> all = new ArrayList<>();
+        redo(server, p, PAST, all);
+        out.add(new Change("The old world's story is at its end, unseen and unpaid: Sylar beaten, time cracked, Hiro's sword in shards, and Peter and Claire taken by the black hole.", () -> {
+            for (Change change : all) if (change.does() != null) change.does().run();
+            PeterHome.crossed(server);
+            ClaireHome.crossed(server);
+        }));
+    }
+    /** Past the old story's last line, for {@link #redo}: nobody is brought to anybody's side, and no hole is opened. */
+    private static final int PAST = 16;
+
+    /** Nobody has crossed any more: the new world's story hasn't begun. */
+    static void forget(MinecraftServer server) {
+        List<Change> back = new ArrayList<>();
+        reborn(server, 1, back);
+        for (Change change : back) if (change.does() != null) change.does().run();
+        RebornAdmin.start(server, null, 2);
     }
 
     /** What has happened from line {@code n} on, taken back. */
@@ -302,9 +370,23 @@ public final class AdminStory {
         String name = p.getGameProfile().getName();
         EndData end = EndData.get(server);
         if (n <= 14) {
-            if (BlackHole.open(server) || !BlackHole.heldIds(server).isEmpty()) out.add(new Change("The black hole closes, and everyone it holds is let go. What it ate of the End stays gone.", () -> BlackHole.reset(server)));
-            if (TimeCrack.cracked(server)) out.add(new Change("Time is whole again. The sword's shards stay shards.", () -> TimeCrack.mend(server)));
+            boolean gone = PeterData.get(server).crossed() || ClaireData.get(server).crossed();
+            if (BlackHole.open(server) || !BlackHole.heldIds(server).isEmpty() || gone)
+                out.add(new Change("The black hole closes, and everyone it holds is let go" + (gone ? ", Peter and Claire too" : "") + ".", () -> BlackHole.reset(server)));
+            if (EndIsland.bitten(server)) out.add(new Change("The End's island comes back as it first was. What players built there stays gone.", () -> EndIsland.mend(server)));
+            if (TimeCrack.cracked(server)) out.add(new Change("Time is whole again, and so is Hiro's sword, for whoever here has its shards.", () -> {
+                TimeCrack.mend(server);
+                server.getPlayerList().getPlayers().forEach(TimeCrack::whole);
+            }));
+            // (Whoever is still in the new world keeps what it gave them.)
+            NewWorldData world = NewWorldData.get(server);
+            if (world.bearer() != null && !world.any())
+                out.add(new Change("The blade never broke in " + world.bearerName() + ": all their hearts are their own again.", () -> { if (world.bearer() != null) Bearer.letGo(server, world.bearer()); }));
         }
+        if (n == 15 && EndIsland.bitten(server))
+            out.add(BlackHole.open(server) ? new Change("The End's island comes back as it first was, without what players built there, and the black hole opens over it anew.",
+                    () -> { BlackHole.reset(server); EndIsland.mend(server); BlackHole.openHere(server); })
+                    : new Change("The End's island comes back as it first was. What players built there stays gone.", () -> EndIsland.mend(server)));
         if (n <= 13 && (end.completed || end.checkpoint != 0 || end.stage != 0))
             out.add(new Change("The End is not won: a Dragon is there again, and no checkpoint.", () -> { EndBattle.reset(server, false); dragon(server); }));
         if (n == 14 && end.completed) out.add(new Change("The End is not won: Sylar is still to be beaten.", () -> { end.completed = false; end.changed(); }));
@@ -323,11 +405,11 @@ public final class AdminStory {
             out.add(new Change("Sylar is asleep below the bunker, and forgets everyone he has watched, not only " + name + ".", () -> { SylarStory.reset(); sylar.resetStory(); LevelFive.refresh(server); }));
         if (n > 2 && n <= 14 && sylar.stage() == SylarData.BEATEN) out.add(new Change("Sylar is alive and out, watching.", () -> { sylar.stage(SylarData.OUT); sylar.outAt(server.overworld().getGameTime()); LevelFive.refresh(server); }));
         if (n == 3 && stalk != null && (stalk.sightings > 0 || stalk.duelWon || stalk.losses > 0 || stalk.ultimatums > 0))
-            out.add(new Change("He starts again with " + name + ", from the first sighting.", () -> sylar.forgetStalk(p.getUUID())));
-        if (n <= 4 && drain != null && drain.done) out.add(new Change("He hasn't drained " + name + ", so he may come for them. The Levels he took don't come back.", () -> SylarDrain.forget(p)));
-        if ((n == 4 || n == 5) && stalk != null && stalk.ultimatums > 0) out.add(new Change("He has given " + name + " no Ultimatum.", () -> { stalk.ultimatums = stalk.saved = 0; sylar.changed(); }));
+            out.add(own("He starts again with " + name + ", from the first sighting.", () -> sylar.forgetStalk(p.getUUID())));
+        if (n <= 4 && drain != null && drain.done) out.add(own("He hasn't drained " + name + ", so he may come for them. The Levels he took don't come back.", () -> SylarDrain.forget(p)));
+        if ((n == 4 || n == 5) && stalk != null && stalk.ultimatums > 0) out.add(own("He has given " + name + " no Ultimatum.", () -> { stalk.ultimatums = stalk.saved = 0; sylar.changed(); }));
         if (n >= 4 && n <= 6 && stalk != null && (stalk.duelWon || stalk.losses > 0))
-            out.add(new Change("The duel hasn't been fought by " + name + ". (A sword already won stays theirs.)", () -> { stalk.duelWon = false; stalk.losses = 0; stalk.next = stalk.rematch = -1; sylar.changed(); }));
+            out.add(own("The duel hasn't been fought by " + name + ". (A sword already won stays theirs.)", () -> { stalk.duelWon = false; stalk.losses = 0; stalk.next = stalk.rematch = -1; sylar.changed(); }));
     }
 
     /** What hasn't happened before line {@code n}, taken as done. */
@@ -335,10 +417,10 @@ public final class AdminStory {
         String name = p.getGameProfile().getName();
         UUID id = p.getUUID();
         if (n == 1) {
-            out.add(new Change(name + " lives the Last Day again, from the evening before, and wakes in the bunker as a new player does.", () -> PrologueCommands.again(p)));
+            out.add(own(name + " lives the Last Day again, from the evening before, and wakes in the bunker as a new player does.", () -> PrologueCommands.again(p)));
             return;
         }
-        if (!lived(p) && PrologueService.lives(p)) out.add(new Change(name + " has lived the Last Day, without seeing it.", () -> { LifelongFlags.set(p, PrologueService.SLEPT); p.setData(ModDataAttachments.BUNKER_AWOKEN, true); }));
+        if (!lived(p) && PrologueService.lives(p)) out.add(own(name + " has lived the Last Day, without seeing it.", () -> { LifelongFlags.set(p, PrologueService.SLEPT); p.setData(ModDataAttachments.BUNKER_AWOKEN, true); }));
         if (n == 2) return;
         EclipseSavedData sky = EclipseSavedData.get(server.overworld());
         if (sky.neverEclipsed()) out.add(new Change("The first Eclipse has been. It wakes nobody: they wake at the next.", sky::passOver));
@@ -346,26 +428,26 @@ public final class AdminStory {
         SylarData sylar = SylarData.get(server);
         SylarData.Stalk stalk = sylar.stalkOrNull(id);
         if (sylar.stage() < SylarData.OUT || !sylar.listed().containsKey(id))
-            out.add(new Change("Sylar is out of his cell, and " + name + " is on his list.", () -> { SylarStory.out(server); sylar.list(id, name); }));
+            out.add(own("Sylar is out of his cell, and " + name + " is on his list.", () -> { if (sylar.stage() < SylarData.OUT) SylarStory.out(server); sylar.list(id, name); }));
         if (n <= 6) {
             int level = PlayerProgressionService.getPowerLevel(p), from = n == 3 ? SylarStalk.gate(1) : n == 4 ? SylarDrain.to() + 1 : SylarStalk.gate(4);
-            if (level < from) out.add(new Change("Not changed: " + name + " is Power Level " + level + ", and he waits for " + from + ". The line's own buttons don't.", null));
+            if (level < from) out.add(new Change(name + " is Power Level " + level + ", and he waits for " + from + ". Only changing the story leaves it so (the line's own buttons don't wait).", null));
         }
         if (n == 3) return;
         if (stalk == null || stalk.sightings < SylarStalk.before())
-            out.add(new Change("He has shown himself to " + name + " " + SylarStalk.before() + " times: next is the duel.", () -> { sylar.stalk(id).sightings = SylarStalk.before(); sylar.changed(); }));
+            out.add(own("He has shown himself to " + name + " " + SylarStalk.before() + " times: next is the duel.", () -> { sylar.stalk(id).sightings = SylarStalk.before(); sylar.changed(); }));
         if (n == 4) return;
         SylarData.Drain drain = sylar.drainOrNull(id);
         if (drain == null || !drain.done)
-            out.add(new Change("He has come for " + name + " already, and won't again. They keep their Levels.", () -> {
+            out.add(own("He has come for " + name + " already, and won't again. They keep their Levels.", () -> {
                 SylarData.Drain d = sylar.drain(id);
                 d.name = name; d.done = true; d.from = PlayerProgressionService.getPowerLevel(p);
                 sylar.changed();
             }));
         if (n == 5) return;
-        if (stalk == null || stalk.ultimatums == 0) out.add(new Change("He has given " + name + " an Ultimatum.", () -> { sylar.stalk(id).ultimatums = 1; sylar.changed(); }));
+        if (stalk == null || stalk.ultimatums == 0) out.add(own("He has given " + name + " an Ultimatum.", () -> { sylar.stalk(id).ultimatums = 1; sylar.changed(); }));
         if (n == 6) return;
-        if (stalk == null || !stalk.duelWon) out.add(new Change(name + " has won the duel. They aren't given Hiro's sword.", () -> { SylarData.Stalk s = sylar.stalk(id); s.duelWon = true; s.next = -1; sylar.changed(); }));
+        if (stalk == null || !stalk.duelWon) out.add(own(name + " has won the duel. They aren't given Hiro's sword.", () -> { SylarData.Stalk s = sylar.stalk(id); s.duelWon = true; s.next = -1; sylar.changed(); }));
         if (n == 7) return;
 
         WayBackData back = WayBackData.get(server);
@@ -375,7 +457,7 @@ public final class AdminStory {
             if (!ClaireStory.stolen(server) || claire.stage() != ClaireData.Stage.NONE) out.add(new Change("Sylar has taken Claire out of the Last Day. Her call waits for line 9.", () -> { if (!ClaireStory.stolen(server)) ClaireStory.stealNow(server); }));
             return;
         }
-        if (!PeterData.taken(server)) out.add(new Change("Peter is brought home, and follows " + name + ".", () -> PeterHome.summon(p)));
+        if (!PeterData.taken(server)) out.add(new Change("Peter is brought home, and follows " + name + ".", () -> { if (n == PAST) PeterHome.remember(server, List.of(id)); else PeterHome.summon(p); }));
         if (n == 9) { if (claire.onAir() < 0) out.add(new Change("Claire's call comes over the radio now, and its breach opens near " + name + ".", () -> ClaireStory.callNow(p))); return; }
         if (n == 10) { if (!claire.caged()) out.add(new Change("Claire is in the Wither's cage. A breach opened for her call stays where it is.", () -> ClaireStory.cageNow(server))); return; }
         // (It is over as soon as she stands beside them, so it can always be seen again, as her call can.)
@@ -384,7 +466,7 @@ public final class AdminStory {
                     () -> { if (claire.freed()) ClaireStory.reset(server); ClaireStory.freeNow(p); }));
             return;
         }
-        if (!claire.freed()) out.add(new Change("The Wither is beaten and Claire is free, following " + name + ".", () -> ClaireStory.freeNow(p)));
+        if (!claire.freed()) out.add(new Change("The Wither is beaten and Claire is free, following " + name + ".", () -> { if (n == PAST) claire.freedOffstage(); else ClaireStory.freeNow(p); }));
         if (n == 12) return;
 
         PortalPact pact = PortalPact.get(server);
@@ -394,21 +476,64 @@ public final class AdminStory {
         if (n == 14) {
             if (end.checkpoint != EndBattle.SYLAR || end.completed || end.stage == EndBattle.VICTORY)
                 out.add(new Change("The Living Seal is beaten: Sylar waits for whoever comes to the End next.", () -> { end.stage = EndBattle.SYLAR; end.checkpoint = EndBattle.SYLAR; end.completed = false; end.participants.add(id); end.changed(); }));
+            if (dragonLeft(server)) out.add(new Change("The world's own Dragon is gone.", () -> noDragon(server)));
             return;
         }
         if (!end.completed) out.add(new Change("Sylar is beaten and the End is won. Nobody is paid for it.", () -> { end.stage = EndBattle.COMPLETE; end.checkpoint = 0; end.completed = true; end.changed(); }));
+        if (dragonLeft(server)) out.add(new Change("The world's own Dragon is gone.", () -> noDragon(server)));
         if (!TimeCrack.cracked(server)) out.add(new Change("Time is cracked, and Hiro's sword breaks into shards for whoever carries it.", () -> TimeCrack.crack(server)));
-        if (!BlackHole.open(server)) out.add(new Change("The black hole opens over the End's island. It takes whoever comes near.", () -> BlackHole.openHere(server)));
+        if (n != PAST && !BlackHole.open(server)) out.add(new Change("The black hole opens over the End's island. It takes whoever comes near.", () -> BlackHole.openHere(server)));
     }
 
     /** A Dragon again in an End whose own was killed: made by the game's own fight as soon as somebody comes. */
     private static void dragon(MinecraftServer server) {
         ServerLevel end = server.getLevel(Level.END);
-        if (end == null || end.getDragonFight() == null || !end.getDragonFight().hasPreviouslyKilledDragon()) return;
+        if (end == null || end.getDragonFight() == null) return;
         EndFightAccess fight = (EndFightAccess) end.getDragonFight();
+        if (!fight.heroes$dragonKilled()) return;
         fight.heroes$needsScan(false);
         fight.heroes$dragonKilled(false);
         fight.heroes$dragonUUID(null);
+    }
+
+    /** The game's own fight still has its Dragon to come, in an End the story says is won: it would wake for the next to arrive. */
+    private static boolean dragonLeft(MinecraftServer server) {
+        ServerLevel end = server.getLevel(Level.END);
+        return end != null && end.getDragonFight() != null && !((EndFightAccess) end.getDragonFight()).heroes$dragonKilled();
+    }
+    static void noDragon(MinecraftServer server) {
+        ServerLevel end = server.getLevel(Level.END);
+        if (end == null || end.getDragonFight() == null) return;
+        dismiss(server);
+        EndFightAccess fight = (EndFightAccess) end.getDragonFight();
+        fight.heroes$needsScan(false);
+        fight.heroes$dragonKilled(true);
+        fight.heroes$previouslyKilled(true);
+    }
+    /**
+     * The End's Dragon goes, and what it has breathed, whether its ground is loaded or not: left asleep in it, it woke with
+     * the next fight there and flew over Sylar's last cut, spitting fire. (The game's own fight makes another if it still has one to come.)
+     */
+    static void dismiss(MinecraftServer server) {
+        ServerLevel end = server.getLevel(Level.END);
+        if (end == null || end.getDragonFight() == null) return;
+        EndFightAccess fight = (EndFightAccess) end.getDragonFight();
+        UUID id = end.getDragonFight().getDragonUUID();
+        if (id != null && !fight.heroes$dragonKilled() && !(end.getEntity(id) instanceof EnderDragon)) {
+            EndData.get(server).dismissed.add(id);
+            EndData.get(server).changed();
+        }
+        fight.heroes$dragonUUID(null);
+        List<Entity> gone = new ArrayList<>(end.getDragons());
+        for (Entity e : end.getAllEntities()) if (e instanceof DragonFireball || e instanceof AreaEffectCloud) gone.add(e);
+        gone.forEach(Entity::discard);
+    }
+    @SubscribeEvent public static void joins(EntityJoinLevelEvent event) {
+        if (!(event.getEntity() instanceof EnderDragon dragon) || !(event.getLevel() instanceof ServerLevel end)) return;
+        EndData data = EndData.get(end.getServer());
+        if (!data.dismissed.remove(dragon.getUUID())) return;
+        data.changed();
+        event.setCanceled(true);
     }
 
     private static final Beat[] STARTS = {Beat.TOWN, Beat.PATCHED, Beat.BARN, Beat.LOW, Beat.SHOP, Beat.CALL, Beat.SHIP, Beat.ABOARD, Beat.FAR, Beat.HALL, Beat.RUN, Beat.DONE};

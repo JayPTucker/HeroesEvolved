@@ -95,6 +95,11 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     public static final int COPY = 131072;
     /** The End: the charge out of their suits is in him (endgame/FreeEnergy), until his guard is broken. */
     public static final int SUPERCHARGED = 262144;
+    /**
+     * The End: he is splitting himself, and flickers between the places his copies will stand in. Three bits each: which of
+     * them this body stands in, and how many there are (0: he isn't). InheritanceGeometry#there says in which he is.
+     */
+    private static final int PLACE = 19, PLACES = 22;
 
     /** How he holds himself: drawn by {@code SylarRenderer} (arms) and readable by scenes. */
     public enum Pose {
@@ -271,6 +276,10 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.4);
     }
     public boolean copy() { return is(COPY); }
+    /** This body stands in place {@code place} of the {@code places} he flickers between; 0 of 0 when that is over. */
+    public void flickers(int place, int places) { entityData.set(FLAGS, flags() & ~(63 << PLACE) | (place & 7) << PLACE | (places & 7) << PLACES); }
+    public int place() { return flags() >> PLACE & 7; }
+    public int places() { return flags() >> PLACES & 7; }
     public boolean supercharged() { return is(SUPERCHARGED); }
     public void supercharged(boolean on) { entityData.set(FLAGS, on ? entityData.get(FLAGS) | SUPERCHARGED : entityData.get(FLAGS) & ~SUPERCHARGED); }
     /** The End's phase, for his body and what of the Dragon shows on it. */

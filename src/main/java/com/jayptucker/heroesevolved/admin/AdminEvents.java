@@ -317,12 +317,12 @@ public final class AdminEvents {
         out.add(entry("dragon_moves", "End: the Dragon's moves", true, near + " / each move is aimed at the selected player; cancel: ends the End fight",
                 com.jayptucker.heroesevolved.endgame.EndBattle.dragonStatus(), com.jayptucker.heroesevolved.endgame.EndBattle.dragonFights(), player,
                 "Rift Dive", "Breath run", "Starfall", "Chain harpoon", "Chain Sweep (phase 1)", "Bite", "Tail", "Wing buffet", "Scorch", "Rush", "Roar", "Leap",
-                "Undertow", "Snatch", "Maelstrom", "Gale", "The Unmaking"));
+                "Undertow", "Snatch", "Maelstrom", "Gale", "The Unmaking", "Shackles (2+ players)"));
         // Each of his moves by itself, at the selected player (endgame/InheritanceMoves).
         out.add(entry("inheritance", "End: Sylar's moves", true, near + " / each move is aimed at the selected player; cancel: ends the End fight",
                 com.jayptucker.heroesevolved.endgame.EndBattle.sylarStatus(), com.jayptucker.heroesevolved.endgame.EndBattle.sylarFights(), player,
                 "Talons", "Flay", "Pounce", "Tail", "Scissors (phase 2)", "Rend", "By the throat", "Stolen Second", "Haul down", "Stoop (phase 2)",
-                "Breath (phase 2)", "Cocoon (phase 2)", "Towerfall (phase 2)", "All the Endings (phase 3)", "Catch (your arrows)", "Torn ground", "Siphon a charged suit", "Split into copies", "Repeat his last string", "Break his guard", "Supercharge him"));
+                "Breath (phase 2)", "Cocoon (phase 2)", "Towerfall (phase 2)", "All the Endings (phase 3)", "Catch (your arrows)", "Torn ground", "Siphon a charged suit", "Split into copies", "One Finger (2+ players)", "The Hunger (takes their power)", "Repeat his last string", "Break his guard", "Supercharge him"));
         // Sylar's black hole and cracked time (2.0 part one: endgame/hole/BlackHole, time/TimeCrack).
         out.add(entry("hole", "Black hole (2.0 part one)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Release and Take / the rest: the whole world / cancel: let everyone go and close it",
@@ -331,10 +331,10 @@ public final class AdminEvents {
                         + " they came into the End from instead, keeping their power, items, level and Mastery."
                         + " Offline players are let go at their next login (/heroesevolved hole release <name>)."
                         + " Open over the island doesn't eat anything; Eat the End starts the eating Sylar's death starts, and what it"
-                        + " eats never comes back (Reset stops it).",
+                        + " eats is gone (Reset stops it). Bring the island back makes the End's island whole again as it first was; what players built there stays gone.",
                 com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server) || !com.jayptucker.heroesevolved.endgame.hole.BlackHole.heldIds(server).isEmpty(), true,
                 "Release selected", "Release everyone", "Take selected in (film, then the fall)", "Open over the island",
-                "Reset the hole", "Mend time", "Crack time", "Eat the End (can't be undone)"));
+                "Reset the hole", "Mend time", "Crack time", "Eat the End (builds are lost)", "Bring the island back"));
         // The old world's builds (2.0: builds/Builds, BuildKeeper, BuildFalls).
         out.add(entry("builds", "Builds from the old world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Mark, Space, Drop / Copy: whole world / cancel: nothing more comes down now",
@@ -812,6 +812,7 @@ public final class AdminEvents {
                 case 4 -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
                 case 5 -> com.jayptucker.heroesevolved.time.TimeCrack.mend(server) ? "Time is whole again: the way back, Freeze and slowed time work as before (shards stay shards)." : "Time wasn't cracked.";
                 case 7 -> com.jayptucker.heroesevolved.endgame.hole.HoleEater.beginNow(server);
+                case 8 -> com.jayptucker.heroesevolved.endgame.hole.EndIsland.mend(server);
                 default -> com.jayptucker.heroesevolved.time.TimeCrack.crack(server).size() + " player(s) online carried Hiro's sword; time is cracked.";
             };
             // The solar flare (flare/SolarFlare). In part one it never starts by itself: these test its code for 2.0.

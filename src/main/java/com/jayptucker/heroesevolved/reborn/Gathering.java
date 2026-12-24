@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.reborn;
 
+import com.jayptucker.heroesevolved.admin.AdminJump;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
 import com.jayptucker.heroesevolved.cutscene.Cutscenes;
@@ -73,6 +74,8 @@ public final class Gathering {
     }
     /** The same, for a scene that takes the people of {@code quest} and nobody else: it is ready when they are there. */
     static boolean here(ServerLevel world, String id, @Nullable Team.Quest quest, Vec3 at, double reach, List<BlockPos> spots, Component name, int voice, String question) {
+        // (The console is taking them somewhere else, and has only just called this off.)
+        if (AdminJump.leaving()) return false;
         if (!scene.equals(id)) { stop(); scene = id; }
         MinecraftServer server = world.getServer();
         boolean all = true, coming = false;

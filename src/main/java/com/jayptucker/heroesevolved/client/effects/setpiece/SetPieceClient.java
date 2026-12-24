@@ -109,7 +109,7 @@ public final class SetPieceClient {
 
     /** What of Sylar's ends when his blow is broken off: his marks, and what he holds while he winds up. */
     private static final java.util.Set<Piece> BROKEN_OFF = java.util.EnumSet.of(Piece.INHERIT_MARK, Piece.INHERIT_HAUL, Piece.INHERIT_BREATH, Piece.INHERIT_ENDINGS,
-            Piece.INHERIT_CATCH, Piece.INHERIT_SEND, Piece.INHERIT_ROCK, Piece.INHERIT_SIPHON, Piece.INHERIT_COPY);
+            Piece.INHERIT_CATCH, Piece.INHERIT_SEND, Piece.INHERIT_ROCK, Piece.INHERIT_SIPHON, Piece.INHERIT_COPY, Piece.INHERIT_FINGER, Piece.INHERIT_HUNGER);
 
     /**
      * The pace bent time lets {@code a} run at this tick: 0 stopped, 1/n slowed, 1 its own. A piece on a mob follows the
@@ -170,6 +170,8 @@ public final class SetPieceClient {
         // Sylar's blow broken off (endgame/Inheritance): what was still coming never comes.
         if (piece == Piece.INHERIT_CANCEL && payload.entity() >= 0)
             ACTIVE.removeIf(a -> a.entity == payload.entity() && BROKEN_OFF.contains(a.piece));
+        // The chain between two of them is broken, or shut (endgame/SealShackles): it stops standing there.
+        if (piece == Piece.END_SHACKLE_ENDS && payload.entity() >= 0) ACTIVE.removeIf(a -> a.entity == payload.entity() && a.piece == Piece.END_SHACKLE);
         // The Dragon's (endgame/SealFight), the same: only what has already left it still lands.
         if (piece == Piece.END_BATTLE_CANCEL && payload.entity() >= 0) {
             Entity dragon = level.getEntity(payload.entity());
@@ -489,14 +491,14 @@ public final class SetPieceClient {
             double reach = a.piece == Piece.VIBE_MARKER ? 320 : 224;
             if (a.origin.distanceToSqr(c.cx, c.cy, c.cz) > reach * reach && a.target.distanceToSqr(c.cx, c.cy, c.cz) > reach * reach) continue;
             try {
-                c.effectTime = (float) com.jayptucker.heroesevolved.client.ClientMobTime.elapsed(a.entity, 0, c.partial);
+                c.effectTime = com.jayptucker.heroesevolved.client.ClientMobTime.elapsed(a.entity, 0, c.partial);
                 c.lag = a.hold.frozen || a.hold.offset > 0 ? Math.max(0, a.clock(c.partial) - age) : 0;
                 PieceArt.draw(c, a, age);
             } catch (RuntimeException broken) {
                 // One broken piece must never take the frame with it.
                 HeroesEvolved.LOGGER.warn("Set piece {} failed to draw", a.piece, broken);
                 a = null;
-            } finally { c.effectTime = Float.NaN; c.lag = 0; }
+            } finally { c.effectTime = Double.NaN; c.lag = 0; }
         }
         // Then what has no fixed length: a speedster's cyclone or wake.
         try {

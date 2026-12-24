@@ -61,7 +61,7 @@ public final class ColdFilm {
 
     private static boolean here() { return where != null && Minecraft.getInstance().level == where; }
     /** Ticks into it by the level's own clock. */
-    private static float clock(float partial) { return told == null || where == null ? -1 : where.getGameTime() + (Minecraft.getInstance().isPaused() ? 0 : partial) - told.start(); }
+    private static float clock(float partial) { return told == null || where == null ? -1 : com.jayptucker.heroesevolved.client.FilmClock.since(told.start(), Minecraft.getInstance().isPaused() ? 0 : partial); }
     public static float t(float partial) { return told == null ? -1 : MomentFilm.t(REEL, partial); }
     public static boolean playing() { return t(0) >= 0; }
 

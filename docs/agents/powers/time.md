@@ -198,6 +198,9 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   twelve marks (every third longer), and two hands with pale cores. Stopped clocks read ten past ten, hurried ones race
   forward, undone ones spin back; colour does the rest (violet and ice stopped, amber and gold hurried). The anchor's hands
   show the real hour, carried in the piece's scale.
+- **Someone else using this power shows its mark:** `TimeArt.mark(c, at, r, drawn, hour, minute, lit, alpha)`, the gold clock flat
+  on the ground inside a violet ring that turns the other way (Sylar splitting himself in the End). Its colours are laid
+  down in the `soft` pass first, on a dark disc: on pale ground such as end stone, light alone comes out white.
 - **Moving faster than time (`time/TimeVeil`).** While someone stops time, everyone else is sent a
   `TimeVeilPayload` and `client/effects/TimeVeilClient` hides the caster (model, name, and shadow via
   `mixin/VeiledShadowMixin`) and draws a still stand-in with their skin where they stood; the reveal is a blur
@@ -928,7 +931,9 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   until the section under the player is compiled, and only what the lens sees is compiled: a lens gone off down the street
   left that screen over the whole title. `MomentFilm.standBy` holds the film on its first black frame with the player's own
   view, `ChapterFilm` says when the screen is gone, and the clock starts then (`ChapterTitles.ready`). The console's showing
-  hid this, because it lets the place load first: check a film by a real trip (`chapter-title-preview`).
+  hid this, because it lets the place load first: check a film by a real trip (`chapter-title-preview`). Loaded is not
+  settled: in a pack of 300 mods the first two or three seconds after a trip stutter, so `ChapterFilm` says it is ready only
+  after 15 frames in a row within 60 ms each, or three seconds of trying.
 - **Sylar's second fight (step 5) is a fight class beside the moment, not a mode of his hall** (`story/sylar/
   FrozenCityFight`, `FrozenCityMoves`, `FrozenCityGeometry`). `WayBackPast` begins it at `STABBED` (after the hold
   starts; since December 21, 2026 through `WayBackWake`, his film: [story-and-scenes.md](../story-and-scenes.md), "Sylar wakes"), ticks it after `WayBackHold.tick`, and ends it before the hold ends. Sylar is the same entity in a

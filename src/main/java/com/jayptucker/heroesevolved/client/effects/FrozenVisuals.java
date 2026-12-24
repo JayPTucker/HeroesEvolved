@@ -72,7 +72,7 @@ public final class FrozenVisuals {
         float rx = (float) (entity.getBoundingBox().getXsize() * 0.57 + 0.12);
         float rz = (float) (entity.getBoundingBox().getZsize() * 0.57 + 0.12);
         Frozen state = FROZEN.get(entity.getId());
-        float growth = (float)Math.clamp((entity.level().getGameTime() + event.getPartialTick() - state.born) / 8.0, .12, 1);
+        float growth = (float)Math.clamp((entity.level().getGameTime() - state.born + event.getPartialTick()) / 8.0, .12, 1);
         float fracture = com.jayptucker.heroesevolved.client.CryoShellClient.cracks(entity.getId()) / 100F;
         float height = (entity.getBbHeight() + 0.15F) * growth;
         // Separate offset shells refract around the real skin/model instead of replacing it.

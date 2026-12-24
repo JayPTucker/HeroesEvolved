@@ -139,7 +139,7 @@ public final class InheritanceGeometry {
     /** Whoever he has left alone draws him: this much nearer (blocks) for each second of it, up to a most. */
     public static final double NEGLECTED = 1.6, NEGLECTED_MOST = 26;
     /** His other hand: while he fights one of them, how long between the rocks it throws at the rest, for each of the rest and at the least. */
-    public static int otherHand(int phase, int others) { return Math.max(24, (phase == 1 ? 120 : phase == 2 ? 102 : 84) / Math.max(1, others)); }
+    public static int otherHand(int phase, int others) { return Math.max(Mth.lerpInt(Crowd.press(others + 1), 24, 14), (phase == 1 ? 120 : phase == 2 ? 102 : 84) / Math.max(1, others)); }
     /** How far it reaches, and how long it leaves anyone he has just gone for. */
     public static final double OTHER_HAND_REACH = 44;
     public static final int OTHER_HAND_SPARES = 40;
@@ -361,21 +361,56 @@ public final class InheritanceGeometry {
     public static final float UNDO_LEAVES = 0.45F;
 
     // ------------------------------------------------------------------
-    // More of him (the user, December 23, 2026: he "should be able to clone himself and have multiple clones")
+    // More of him (the user, December 23, 2026: he "should be able to clone himself and have multiple clones", and does it with
+    // Space-Time: he "would flicker back and forth between multiple different positions depending on how many clones are being made")
     // ------------------------------------------------------------------
 
-    /** He splits: how long that takes to see coming (each place one will step out to is marked), and how long a copy takes to come out of him. */
-    public static final int SPLIT = 34, STEPS_OUT = 12;
+    /** He splits: how long all of it takes, and from when in it he is in every one of the places at once. */
+    public static final int SPLIT = 46, EVERYWHERE = 38;
+    /** How long he stands in a place before he is in the next: less each time. */
+    private static final int[] STANDS = {6, 5, 4, 4, 3, 3, 3};
+    private static final int STANDS_LAST = 2;
+    /** When in the splitting he comes to his {@code step}th place (0: where he stood when he began). */
+    public static int comes(int step) {
+        int at = 0;
+        for (int i = 0; i < step; i++) at += i < STANDS.length ? STANDS[i] : STANDS_LAST;
+        return at;
+    }
+    /** How many times he has moved, {@code age} ticks into it. */
+    public static int moves(float age) {
+        int step = 0;
+        while (comes(step + 1) <= age) step++;
+        return step;
+    }
+    /**
+     * Whether he is in place {@code place} of {@code places} (0: where he began, then one for each copy), {@code age} ticks into
+     * splitting: round them all in turn, and at the last in all of them.
+     */
+    public static boolean there(float age, int place, int places) { return age >= EVERYWHERE || moves(Math.max(0, age)) % places == place; }
+    /** Where he was this many ticks ago he can still be hit: a blow aimed at him there has already left. */
+    public static final int STILL_THERE = 4;
+    public static boolean caught(int age, int place, int places) {
+        for (int back = 0; back <= STILL_THERE; back++) if (there(Math.max(0, age - back), place, places)) return true;
+        return false;
+    }
+    /** The first time, all of him stop to laugh at you: how long, and when in it each brings his heel down (as his line has typed out). */
+    public static final int MOCKS = 62, HEEL = 38;
+    /** Where that is: in front of his right foot. */
+    public static Vec3 underfoot(Vec3 feet, Vec3 facing) { return feet.add(facing.scale(0.62)).add(new Vec3(-facing.z, 0, facing.x).scale(0.14)); }
+    /** How long they stand there before they come at you, any other time. */
+    public static final int COPIES_WAIT = 16;
     /** Not before this many ticks of the fight, and this long after the last of them is gone. */
     public static final int COPIES_FROM = 260, COPIES_AGAIN = 560;
     /** How long they stay if nobody breaks them, and how long going back into him takes. */
     public static final int COPIES_STAY = 380, FOLDS = 14;
-    /** One for each of the others, never more than this in a phase; and one even for somebody who came alone. */
-    public static int copies(int phase, int fighters) { return Math.clamp(fighters - 1, 1, phase == 1 ? 2 : phase == 2 ? 3 : 4); }
-    /** How far from him they come out, spread round him with the first toward whoever it is for. */
+    /** One for each of the others, never more than this in a phase, and one more against five or more; and one even for somebody who came alone. */
+    public static int copies(int phase, int fighters) { return Math.clamp(fighters - 1, 1, (phase == 1 ? 2 : phase == 2 ? 3 : 4) + (fighters >= 5 ? 1 : 0)); }
+    /** How far from him they stand, spread round him with the first toward whoever it is for. */
     public static final double COPY_OUT = 3.4;
     public static Vec3 stepsOut(Vec3 me, Vec3 toward) { return me.add(new Vec3(toward.x - me.x, 0, toward.z - me.z).normalize().scale(COPY_OUT)); }
-    /** What a copy's blows are worth beside his; what it takes to break one, as a share of all his health; the most one blow takes of that. */
+    /** What a copy's blows are worth beside his, more of it against a crowd (Crowd). */
+    public static float copyDamage(int fighters) { return COPY_DAMAGE + 0.2F * Crowd.press(fighters); }
+    /** That, for one or two of them; what it takes to break one, as a share of all his health; the most one blow takes of that. */
     public static final float COPY_DAMAGE = 0.5F, COPY_SHARE = 0.022F, COPY_CAP = 0.4F;
     /** What each one broken costs him (of his health, and of his guard), what each that comes home mends of his guard, and how long he reels if nobody let one home. */
     public static final float COPY_COSTS = 0.008F, COPY_WEARS = 0.12F, COPY_MENDS = 0.15F;
@@ -388,6 +423,27 @@ public final class InheritanceGeometry {
         if (far) return List.of(pounce(0, 30));
         return turn % 2 == 0 ? List.of(right(0, 16), left(20, 14)) : List.of(quickLeft(0, 15), quickRight(17, 12), right(31, 20));
     }
+
+    // ------------------------------------------------------------------
+    // What he does about a crowd (endgame/InheritanceCrowd)
+    // ------------------------------------------------------------------
+
+    /** How much of the way they are going he leads somebody who keeps running, and the fastest (blocks a tick) he takes them to be going. */
+    public static final double LEADS = 1, LEADS_MOST = 0.42;
+    /** One Finger: how long a set of lines takes to land, how soon the next is drawn, and how many sets in a phase. */
+    public static final int FINGER = 24, FINGER_AGAIN = 17;
+    public static int fingers(int phase) { return 1 + Math.clamp(phase, 1, 3); }
+    /** How far a line reaches, how far past whoever it is for it goes, and half its width. */
+    public static final double FINGER_REACH = 28, FINGER_PAST = 4, FINGER_HALF = 0.8;
+    public static final float FINGER_DAMAGE = 11;
+    /**
+     * The Hunger: how long he reaches for them, how long he draws before their power is his and how long he keeps it; how far he
+     * can do it from, and how long they must be out of his sight to be rid of him.
+     */
+    public static final int HUNGER = 26, HUNGER_TAKES = 80, HUNGER_KEEPS = 240, HUNGER_BLIND = 8;
+    public static final double HUNGER_REACH = 32;
+    /** What the others must do to him to cut it (a share of his health), what that wears off his guard, what it mends of it a tick, and what it does to them if nobody does. */
+    public static final float HUNGER_CUT = 0.012F, HUNGER_WEARS = 0.25F, HUNGER_MENDS = 0.004F, HUNGER_DAMAGE = 8;
 
     // ------------------------------------------------------------------
     // The changes of phase

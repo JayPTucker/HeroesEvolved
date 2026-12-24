@@ -135,6 +135,8 @@ public abstract class Duel {
     }
     /** How far he turns for a blow after the first ({@code other}: it is for somebody else than the last one was). */
     protected double turns(boolean other) { return TURN; }
+    /** Where a leap or a dash at {@code t} is meant for: where they stand, unless he has learned better. */
+    protected Vec3 leads(ServerPlayer t, Cut cut) { return t.position(); }
     /** A blow of {@code damage} on {@code foe}, by this fight's numbers. */
     public abstract void harm(LivingEntity foe, float damage, boolean heavy);
     /** Throws {@code foe}. */
@@ -172,6 +174,8 @@ public abstract class Duel {
             facing = first ? flat(t.position().subtract(feet)) : toward(facing, flat(t.position().subtract(feet)), turns(t != was));
         }
         double off = t == null ? 3 : Math.hypot(t.getX() - feet.x, t.getZ() - feet.z);
+        Vec3 goes = t == null ? feet : leads(t, cut);
+        if (t != null && cut.shape() == Shape.DASH && first) facing = flat(goes.subtract(feet));
         cutFrom = feet;
         switch (cut.shape()) {
             case WEDGE, LANE, ROUND, SCYTHE -> {
@@ -185,8 +189,8 @@ public abstract class Duel {
                 laneEnd = mark.add(facing.scale(Math.hypot(cutTo.x - feet.x, cutTo.z - feet.z) + 1));
             }
             case SLAM -> {
-                Vec3 to = t == null ? feet : t.position();
-                if (off > cut.step()) to = feet.add(facing.scale(cut.step()));
+                Vec3 to = goes;
+                if (Math.hypot(to.x - feet.x, to.z - feet.z) > cut.step()) to = feet.add(facing.scale(cut.step()));
                 Vec3 there = safe(to);
                 cutTo = mark = floor(there);
             }

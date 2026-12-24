@@ -174,8 +174,8 @@ The user's favourite effects are Matter Assembly's; build new ones the same way
   helper lists), runs the named ones, prints only the verdict (failures with file:line), re-runs failures alone once and
   never hangs at shutdown; `--summary <log>` reads any log, CI's too. GitHub runs
   `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle`. More: [testing.md](docs/agents/testing.md).
-- **Checks:** `py -3 tools/checks.py`: blueprints, skill content and `configured-text.py --check` (no text types out a number a server can change; GitHub runs these three), `balance.py --check` and
-  `pose-audit.py --check`; `--build` adds the build.
+- **Checks:** `py -3 tools/checks.py`: blueprints, skill content and `configured-text.py --check` (no text types out a number a server can change; GitHub runs these three), `balance.py`,
+  `pose-audit.py` and `clock-check.py --check`; `--build` adds the build.
 - **Previews:** `./gradlew runClient --init-script tools/<name>-preview.init.gradle`; screenshots land in
   `build/<name>-preview/screenshots/`. A new preview script applies `tools/preview-result.gradle` so it passes or fails
   honestly. Rules and the list: [previews.md](docs/agents/previews.md). Trailers: the trailer skill.
@@ -237,8 +237,10 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
   ([village-events.md](docs/agents/village-events.md), "unloaded chunks").
 - **Small Java traps that bit:** start "last time" fields at `-1000`, not `Long.MIN_VALUE` (the subtraction overflows);
   never change a set while walking it (walk `List.copyOf`); check `brain.hasMemoryValue` before `getMemory`; a helper
-  named like a base-class method can silently call the base one (`pay` in `ComboStyle`); an `int` plus a `float` is a
-  `float`, which past 8,388,608 blocks out holds only whole numbers (cast to `double`: `CompanyDrone.beam`).
+  named like a base-class method can silently call the base one (`pay` in `ComboStyle`); an `int` or a `long` plus a
+  `float` is a `float`, too coarse past 8,388,608: far out (`CompanyDrone.beam` casts to `double`), and for **any clock in a world
+  months old** (`getGameTime() + partial` moved films ten times a second; use `FilmClock`, `Canvas.now`, or `% 24000` first:
+  `tools/clock-check.py`).
 - **No character speaks in chat:** every line goes to the dialogue box (`story/dialogue/Speech`); only background words
   (mid-fight, a crowd) stay in chat, by `Speech.aside`. Narration goes to chat, one line per beat; no captions.
 - **Original work only.** Characters adapt the Heroes series, but lines, looks, numbers, emblems, music and sound are our

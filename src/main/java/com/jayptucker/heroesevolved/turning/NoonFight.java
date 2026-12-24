@@ -760,7 +760,11 @@ public final class NoonFight {
         NoonFight f = now;
         if (f == null) return "Nothing is happening at Noonday.";
         switch (f.stage) {
-            case RISING -> f.age = Math.max(f.age, f.past() ? NoonGeometry.RISE : NoonGeometry.RISE - 1);
+            case RISING -> {
+                // (He comes out part of the way through it, and there is no fight without him.)
+                if (!f.past() && f.director == null) f.appear();
+                f.age = Math.max(f.age, f.past() ? NoonGeometry.RISE : NoonGeometry.RISE - 1);
+            }
             case FIGHT -> { if (f.change > 0) f.change = 1; else { f.director.setHealth(f.director.getMaxHealth() * (f.phase == 1 ? NoonGeometry.PHASE_TWO : f.phase == 2 ? NoonGeometry.PHASE_THREE : 0) + 1); f.lose(f.director.damageSources().generic(), 1); } }
             case DYING -> f.age = Math.max(f.age, NoonGeometry.DEATH - 1);
             case PUSH -> f.field = f.light = 1;

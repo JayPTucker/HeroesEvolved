@@ -573,7 +573,7 @@ public final class ShadeBody {
     // ---- Lamps, dusk and the aiming line
 
     private static void dusks(Canvas c) {
-        double now = c.level.getGameTime() + c.partial;
+        double now = c.level.getGameTime() + (double) c.partial;
         boolean day = c.daylight > .7;
         for (Dusk.Patch d : Dusk.all(c.level)) {
             Vec3 at = d.was.lerp(d.at, c.partial);
@@ -597,7 +597,7 @@ public final class ShadeBody {
     private static final float[] FLAME = Canvas.rgb(0xFFB45E);
 
     private static void lamps(Canvas c) {
-        double now = c.level.getGameTime() + c.partial;
+        double now = c.level.getGameTime() + (double) c.partial;
         for (Lights.Held l : Lights.all(c.level)) {
             Vec3 at = Vec3.atCenterOf(l.pos());
             if (at.distanceToSqr(c.cx, c.cy, c.cz) > 60 * 60) continue;
@@ -622,7 +622,7 @@ public final class ShadeBody {
         }
     }
     private static void glows(Canvas c) {
-        double now = c.level.getGameTime() + c.partial, t = c.time();
+        double now = c.level.getGameTime() + (double) c.partial, t = c.time();
         for (Lights.Held l : Lights.all(c.level)) {
             Vec3 at = Vec3.atCenterOf(l.pos());
             if (at.distanceToSqr(c.cx, c.cy, c.cz) > 80 * 80) continue;

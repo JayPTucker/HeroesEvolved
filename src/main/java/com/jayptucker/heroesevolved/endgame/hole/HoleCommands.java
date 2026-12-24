@@ -58,7 +58,7 @@ public final class HoleCommands {
                                         }
                                     return reply(c.getSource(), "Nobody called " + name + " is held.");
                                 })))
-                        .then(hole("releaseall", 1)).then(hole("open", 3)).then(hole("reset", 4)).then(hole("mend", 5)).then(hole("crack", 6)).then(hole("eat", 7))
+                        .then(hole("releaseall", 1)).then(hole("open", 3)).then(hole("reset", 4)).then(hole("mend", 5)).then(hole("crack", 6)).then(hole("eat", 7)).then(hole("island", 8))
                         .then(Commands.literal("take")
                                 .executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), c.getSource().getPlayerOrException(), "hole", 2)))
                                 .then(Commands.argument("target", EntityArgument.player())

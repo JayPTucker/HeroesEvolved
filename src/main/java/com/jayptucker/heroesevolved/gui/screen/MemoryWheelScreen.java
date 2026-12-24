@@ -119,7 +119,7 @@ public final class MemoryWheelScreen extends Screen {
         int cx = width / 2, cy = height / 2, n = places.size();
         int hover = pinned >= 0 ? pinned : hovered(mouseX, mouseY);
         double span = Math.PI * 2 / n;
-        float pulse = .5F + .5F * Mth.sin((minecraft.level == null ? 0 : minecraft.level.getGameTime() + partialTick) * .2F);
+        float pulse = .5F + .5F * Mth.sin((minecraft.level == null ? 0 : minecraft.level.getGameTime() % 24000 + partialTick) * .2F);
 
         Matrix4f pose = graphics.pose().last().pose();
         VertexConsumer buffer = graphics.bufferSource().getBuffer(RenderType.gui());

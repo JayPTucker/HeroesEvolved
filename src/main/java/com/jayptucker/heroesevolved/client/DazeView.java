@@ -293,7 +293,7 @@ public final class DazeView {
         // Choking: the world swims, worse in waves with the pulse.
         Minecraft mc = Minecraft.getInstance();
         if (strangled > 0 && mc.level != null && !clearSight) {
-            float pulse = 0.75F + 0.25F * Mth.sin((mc.level.getGameTime() + partial) * 0.42F);
+            float pulse = 0.75F + 0.25F * Mth.sin((mc.level.getGameTime() % 24000 + partial) * 0.42F);
             radius = Math.max(radius, Math.round(9 * strangled * pulse));
         }
         // Heavy, but never so thick the held moment can't be made out at arm's length.

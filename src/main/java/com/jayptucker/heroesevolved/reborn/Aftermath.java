@@ -112,6 +112,16 @@ public final class Aftermath {
                 && world.clip(new net.minecraft.world.level.ClipContext(eye, at, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p)).getType()
                 == net.minecraft.world.phys.HitResult.Type.MISS;
     }
+    /** Where the note hangs, or will, or null with no lab. */
+    static @Nullable BlockPos note(ServerLevel world) {
+        Observatory.Dome dome = Observatory.in(FirstTown.plan(world));
+        return dome == null ? null : cell(dome, NOTE);
+    }
+    /** So many blocks straight out from it, on the ground. */
+    static @Nullable BlockPos before(ServerLevel world, int blocks) {
+        Observatory.Dome dome = Observatory.in(FirstTown.plan(world));
+        return dome == null ? null : dome.cell(NOTE[0], 1, NOTE[2] - blocks);
+    }
     /** Read out to everyone who came with them, and the chapter is over. */
     static void read(MinecraftServer server, ServerLevel world, BlockPos note) {
         for (ServerPlayer p : world.players()) if (p.blockPosition().closerThan(note, TOGETHER)) {

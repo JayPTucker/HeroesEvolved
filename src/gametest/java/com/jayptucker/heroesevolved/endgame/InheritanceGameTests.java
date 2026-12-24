@@ -128,11 +128,12 @@ public final class InheritanceGameTests {
             h.assertTrue(in != null && code != null, "The texts and his class are on the path");
             var texts = com.google.gson.JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
             for (String say : List.of("turned", "studied", "broken", "undo", "caught", "echo", "let_go", "dragged", "torn", "returned", "endings", "phase2", "phase3",
-                    "catch", "caught_back", "siphon1", "siphon2", "siphon3", "shorted", "copies", "copies_broken"))
+                    "catch", "caught_back", "siphon1", "siphon2", "siphon3", "shorted", "copies", "copies_broken", "hunger", "hunger_taken", "hunger_cut"))
                 h.assertTrue(texts.has("endgame.heroesevolved.sylar.say." + say), "He has a line for " + say);
             for (String warn : List.of("broken", "undo", "echo", "ghost", "wings", "ghosted", "throat", "throat_you", "second", "stoop", "cocoon", "towerfall", "endings", "catch", "hurl", "siphon", "other_hand",
-                    "copies", "copies_out", "supercharged", "grounded"))
+                    "copies", "copies_out", "supercharged", "grounded", "finger", "hunger", "hunger_you", "hunger_taken", "hunger_back"))
                 h.assertTrue(texts.has("endgame.heroesevolved.sylar.warn." + warn), "Players are told about " + warn);
+            h.assertTrue(texts.has("endgame.heroesevolved.sylar.all_of_him"), "His box has a name for all of him");
         } catch (java.io.IOException error) { throw new AssertionError(error); }
         h.succeed();
     }
@@ -685,7 +686,7 @@ public final class InheritanceGameTests {
         fight(h, 1, (e, f, p) -> {
             f.ticks = Math.max(f.ticks, COPIES_FROM);
             begin(h, f, p, "copies");
-            quietly(e, SPLIT + STEPS_OUT + 1);
+            quietly(e, SPLIT + 1);
             h.assertTrue(f.copies.size() == 1, "One of him is out");
             var copy = f.copies.getFirst();
             for (var gun : List.of(com.jayptucker.heroesevolved.weapons.PowerWeapons.DAMPENER_GUN, com.jayptucker.heroesevolved.weapons.PowerWeapons.AGENT_RIFLE)) {

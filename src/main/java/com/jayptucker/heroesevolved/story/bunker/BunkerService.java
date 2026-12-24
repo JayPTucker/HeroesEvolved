@@ -264,6 +264,18 @@ public final class BunkerService {
         }
     }
 
+    /** The console takes {@code player} somewhere else while they wake: out of the pod and awake, with the alarm and its red light over for them. */
+    public static void cutShort(ServerPlayer player) {
+        if (SESSIONS.remove(player.getUUID()) == null) return;
+        FROM_LAST_DAY.remove(player.getUUID());
+        STEPPED_OUT.remove(player.getUUID());
+        CryoChamberService.release(player);
+        com.jayptucker.heroesevolved.motion.LaidFlat.getUp(player);
+        player.setData(ModDataAttachments.BUNKER_AWOKEN, true);
+        player.removeEffect(MobEffects.BLINDNESS);
+        ScreenTintPayload.send(player, ALARM_RED, 0, ScreenTintPayload.Style.PULSE);
+    }
+
     /** Whether the sleeper has left the pod they woke in (or the overworld). */
     private static boolean outOfPod(ServerPlayer player) {
         MinecraftServer server = player.getServer();

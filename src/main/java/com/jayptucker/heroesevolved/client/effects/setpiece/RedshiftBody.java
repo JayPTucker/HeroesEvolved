@@ -118,7 +118,7 @@ final class RedshiftBody {
     @SubscribeEvent public static void unload(LevelEvent.Unload event) { if (event.getLevel().isClientSide()) RUNNERS.clear(); }
 
     static void drawLive(Canvas c) {
-        double now = c.level.getGameTime() + c.partial;
+        double now = c.level.getGameTime() + (double) c.partial;
         for (Strand r : ClientRoads.all()) {
             r.frame(now, c.partial);
             if (r.empty()) continue;

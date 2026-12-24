@@ -57,6 +57,34 @@ public final class HoleEatGameTests {
         h.succeed();
     }
 
+    /**
+     * The console's way back: a chunk of the island eaten to the last block is, block for block, the ground the world made
+     * there, and what somebody has built in the gap since is left alone.
+     */
+    @GameTest(template = "rewind_empty", batch = "hole_island", timeoutTicks = 600)
+    public static void theIslandComesBackAsItWas(GameTestHelper h) {
+        ServerLevel end = end(h);
+        net.minecraft.world.level.ChunkPos at = new net.minecraft.world.level.ChunkPos(-5, 0);
+        java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> was = new java.util.HashMap<>();
+        end.getChunk(at.x, at.z);
+        for (BlockPos pos : BlockPos.betweenClosed(at.getMinBlockX(), 0, at.getMinBlockZ(), at.getMaxBlockX(), 100, at.getMaxBlockZ()))
+            if (!end.getBlockState(pos).isAir()) was.put(pos.immutable(), end.getBlockState(pos));
+        h.assertTrue(was.size() > 2000, "There is ground there: " + was.size());
+        for (BlockPos pos : was.keySet()) end.setBlock(pos, Blocks.AIR.defaultBlockState(), 18);
+        BlockPos built = was.keySet().iterator().next();
+        end.setBlock(built, Blocks.GOLD_BLOCK.defaultBlockState(), 18);
+        EndIsland.mend(end, List.of(at), false);
+        h.succeedWhen(() -> {
+            h.assertTrue(!EndIsland.busy(), "It is still coming back");
+            h.assertTrue(end.getBlockState(built).is(Blocks.GOLD_BLOCK), "What was built there stands");
+            end.setBlock(built, was.get(built), 18);
+            for (BlockPos pos : BlockPos.betweenClosed(at.getMinBlockX(), 0, at.getMinBlockZ(), at.getMaxBlockX(), 100, at.getMaxBlockZ()))
+                h.assertTrue(end.getBlockState(pos).equals(was.getOrDefault(pos, Blocks.AIR.defaultBlockState())), "As it was at " + pos.toShortString() + ": " + end.getBlockState(pos));
+            int x = built.getX(), z = built.getZ(), top = was.keySet().stream().filter(p -> p.getX() == x && p.getZ() == z).mapToInt(BlockPos::getY).max().orElseThrow();
+            h.assertTrue(end.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) == top + 1, "Whoever comes down there lands on it");
+        });
+    }
+
     /** Its schedule: steady, within its limits, and the drawing's inverse of the server's. */
     @GameTest(template = "rewind_empty", batch = "hole_schedule", timeoutTicks = 100)
     public static void itsScheduleKeepsASteadyPace(GameTestHelper h) {

@@ -1079,15 +1079,26 @@ public enum Piece {
     // flies home and the second ends. SIGNAL_THREAD: from whoever held that second (bound to them) to its middle, seed its age.
     SIGNAL_CRACK(16), SIGNAL_BREAK(com.jayptucker.heroesevolved.story.claire.SignalGeometry.OPEN + 14), SIGNAL_BREACH(16),
     SIGNAL_SHUT(com.jayptucker.heroesevolved.story.claire.SignalGeometry.GONE + 16), SIGNAL_THREAD(14),
-    // Sylar in the End, more than one of him (endgame/InheritanceCopies, drawn by InheritanceArt), seed what it is: 0 the place one
-    // is about to step out to (bound to him, scale how long until it does), 1 it comes out of him, from origin to target (bound to it),
-    // 2 it is broken, and what that costs him runs home (origin its chest, target his), 3 it goes back into him, from origin to target (neither bound).
-    INHERIT_COPY(60),
+    // Sylar in the End, more than one of him (endgame/InheritanceCopies, drawn by InheritanceArt), seed & 15 what it is: 0 the
+    // Space-Time clock in one of the places he flickers between (bound to him, target his own), which | how many << 4 | << 8, and
+    // << 12 whether he goes straight on without stopping to mock anyone; 1 the butterfly one of them puts a heel on (bound to it,
+    // target where it stands); 2 it is broken, and what that costs him runs home (origin its chest, target his); 3 it goes back into
+    // him, from origin to target (neither bound).
+    INHERIT_COPY(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.SPLIT + com.jayptucker.heroesevolved.endgame.InheritanceGeometry.MOCKS),
     // The charge in their suits, at the end of his reveal (endgame/FreeEnergy, EndGeometry's FREE_ beats; FreeEnergyArt). INHERIT_FREE:
     // one suit, bound to its wearer, seed his id. INHERIT_SUPER: him, bound to him, seed how many suits. INHERIT_GROUNDED: his guard
     // breaks and it all goes into the ground (origin where he stands, target his chest, bound to him).
     INHERIT_FREE(com.jayptucker.heroesevolved.endgame.EndGeometry.FREE_BURST + 20), INHERIT_SUPER(com.jayptucker.heroesevolved.endgame.EndGeometry.FREE_TICKS + 12),
-    INHERIT_GROUNDED(26);
+    INHERIT_GROUNDED(26),
+    // What he does about a crowd (endgame/InheritanceCrowd, drawn by InheritanceArt), both bound to him. INHERIT_FINGER: one line of
+    // his finger's, from under his hand (origin) out past whoever it is for (target), seed its windup. INHERIT_HUNGER: the thread
+    // he draws somebody's power out on, seed their id << 6 | the colour of it (MimicColors) + 1.
+    INHERIT_FINGER(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.FINGER + 16),
+    INHERIT_HUNGER(com.jayptucker.heroesevolved.endgame.InheritanceGeometry.HUNGER + com.jayptucker.heroesevolved.endgame.InheritanceGeometry.HUNGER_TAKES + 10),
+    // The Dragon's shackles (endgame/SealShackles, drawn by SealArt): END_SHACKLE a chain between two of them (bound to one, seed the
+    // other's id), standing until END_SHACKLE_ENDS: origin and target where each end was, bound to the same one, scale 1 pulled
+    // apart, 2 shut on them.
+    END_SHACKLE(com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE + com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE_HOLDS + 2), END_SHACKLE_ENDS(30);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

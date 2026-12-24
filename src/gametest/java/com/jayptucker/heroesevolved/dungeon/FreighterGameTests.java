@@ -90,6 +90,9 @@ public final class FreighterGameTests {
         LIVE.clear();
         var server = h.getLevel().getServer();
         Dungeons.remove(server, Freighter.NAME);
+        // (What the Navigator let go of lies where the next test's ship will stand.)
+        for (var e : java.util.stream.StreamSupport.stream(level(h).getAllEntities().spliterator(), false).toList())
+            if (e instanceof ItemEntity i && i.getItem().is(ModItems.SHIPS_COMPASS.get())) i.discard();
         Relics.reset(server, Relics.Relic.SHIPS_COMPASS);
         server.overworld().getDataStorage().set(DungeonData.NAME, new DungeonData());
         hold(level(h), false);

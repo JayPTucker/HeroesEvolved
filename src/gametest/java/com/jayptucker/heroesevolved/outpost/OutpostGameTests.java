@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.outpost;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.progression.StoryDiscoveries;
 import com.jayptucker.heroesevolved.registry.ModEntities;
@@ -78,6 +79,9 @@ public final class OutpostGameTests {
             stand.put(name, corner.above(ground));
         }
         h.runAfterDelay(80, () -> {
+            // (Eighty ticks can be under a second of real time, and the light of three buildings is worked out on another thread.)
+            LoadedGround.lit(h, stand.entrySet().stream().flatMap(e -> ChunkPos.rangeClosed(new ChunkPos(e.getValue().offset(-6, 0, -6)),
+                    new ChunkPos(e.getValue().offset(template(level, e.getKey()).getSize()).offset(6, 0, 6)))).map(c -> c.getMiddleBlockPosition(0)).toArray(BlockPos[]::new));
             List<String> faults = new ArrayList<>();
             // Not rooms: the top of the Director's wardrobe, and the two sealed boxes the sun's light passes through.
             Set<String> meant = Set.of("6 cells round 7, -12, 36", "10 cells round 18, 7, 45", "8 cells round 19, 20, 53");

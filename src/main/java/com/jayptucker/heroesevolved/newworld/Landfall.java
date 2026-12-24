@@ -137,6 +137,20 @@ public final class Landfall {
         strike(fall);
     }
 
+    /** {@code p} is in the new world at their landing as if they had always been there: no fall, and nothing a fall does ({@link Crossing#quietly}). */
+    static void setDown(ServerPlayer p, ServerLevel world, BlockPos landing, net.minecraft.world.level.GameType mode) {
+        world.getChunk(landing);
+        Vec3 ground = NewWorld.ground(world, landing);
+        p.stopRiding();
+        p.ejectPassengers();
+        com.jayptucker.heroesevolved.cutscene.Cutscenes.place(p, world, ground, p.getYRot(), 0);
+        if (p.gameMode.getGameModeForPlayer() != mode) p.setGameMode(mode);
+        com.jayptucker.heroesevolved.endgame.BladeWounds.up(p);
+        com.jayptucker.heroesevolved.town.TownAhead.tell(p);
+        LandingAhead.done(p.getUUID());
+        NewWorldData.get(world.getServer()).landed(p.getUUID(), BlockPos.containing(ground), world.getGameTime());
+    }
+
     /**
      * The console showing the fall, or the volume's title alone, to someone (cutscene/Cutscenes): over a landing picked for
      * it, and nothing left there.

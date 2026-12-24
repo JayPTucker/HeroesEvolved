@@ -27,21 +27,30 @@ public final class Canvas {
     /** 1 at noon, about 0.2 at midnight: how much the sun lights solid things. */
     float daylight = 1;
     float partial;
-    float effectTime = Float.NaN;
+    double effectTime = Double.NaN;
     /** The piece being drawn is held back by bent time this far (ticks): its shimmer and crackle hold with it. */
     double lag;
-    public float time() { return (float) ((Float.isNaN(effectTime) ? level.getGameTime() + partial : effectTime) - lag); }
+    /** How long a shimmer's clock runs before it starts again: a day. */
+    private static final int LAP = 24_000;
+    /**
+     * A clock for shimmer, sway and flicker, in ticks: the piece's own (its creature's, held back with it in bent time). It
+     * starts again every day, because a float can't hold a part of a tick once a world is some millions of ticks old (at 26
+     * million it moves two ticks at a time). For the ticks since something, use {@link #now} or subtract the longs first.
+     */
+    public float time() { return (float) (((Double.isNaN(effectTime) ? level.getGameTime() + (double) partial : effectTime) - lag) % LAP); }
+    /** The world's time, exactly: {@link #tick} and {@link #tickPartial} together. */
+    public double now() { return level.getGameTime() + (double) partial - lag; }
     /**
      * The world tick for a piece's flicker, crackle and spin: the world's, held back with the piece in stopped or
      * slowed time (Trello #292), so a hanging jolt stops crackling instead of re-rolling its sparks. Pair it with
      * {@link #tickPartial}, never {@code partial}. Logic that compares against start ticks keeps the real
      * {@code level.getGameTime()}.
      */
-    public long tick() { return lag == 0 ? level.getGameTime() : (long) Math.floor(level.getGameTime() + partial - lag); }
+    public long tick() { return lag == 0 ? level.getGameTime() : (long) Math.floor(now()); }
     /** The part of {@link #tick} this frame is into. */
     public float tickPartial() {
         if (lag == 0) return partial;
-        double v = level.getGameTime() + partial - lag;
+        double v = now();
         return (float) (v - Math.floor(v));
     }
     ClientLevel level;

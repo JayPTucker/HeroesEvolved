@@ -110,9 +110,26 @@ public final class AdminLayout {
      *
      * @param number its number in the list, 0 for one without
      * @param about  what happens there, in a sentence
-     * @param goes   whether "Go to here" can put the story at it
+     * @param goes   whether "Go to here" can take somebody to it
+     * @param stops  the places in it somebody can be taken to; the first is where it begins
      */
-    public record Line(String id, int number, String title, String about, boolean goes, List<Scene> scenes, List<Place> places) {}
+    public record Line(String id, int number, String title, String about, boolean goes, List<Scene> scenes, List<Place> places, List<Stop> stops) {
+        /** Its stop {@code id}, or null. */
+        public @Nullable Stop stop(String id) {
+            for (Stop stop : stops) if (stop.id().equals(id)) return stop;
+            return null;
+        }
+        Line at(Stop... stops) { return new Line(id, number, title, about, true, scenes, places, List.of(stops)); }
+    }
+
+    /**
+     * Somewhere in a line of the story that "Go to here" takes people to ({@link AdminJump} knows how).
+     *
+     * @param id    "" for where the line begins
+     * @param title its button
+     * @param tip   what they are taken to, and what starts: said before it is done
+     */
+    public record Stop(String id, String title, String tip) {}
 
     public record Chapter(String heading, List<Line> lines) {}
 
@@ -128,28 +145,71 @@ public final class AdminLayout {
     private static final List<Chapter> OLD_STORY = List.of(
             new Chapter("VOLUME ONE", List.of(
                     line("lastday", 1, "The Last Day", "The evening before, the blast, and the pods.", List.of(film(Cutscene.LAST_DAY)),
-                            row("lastday", "prologue").with(act("Jump all to pods", Action.SKIP_TO_POD, Needs.LAST_DAY, "Skip the shared Last Day to the cryopods."))),
+                            row("lastday", "prologue").with(act("Jump all to pods", Action.SKIP_TO_POD, Needs.LAST_DAY, "Skip the shared Last Day to the cryopods."))).at(
+                            begins("The evening before", "They are taken to Odessa, the evening before the blast. (The city takes a minute or two to build.)"),
+                            stop("wave", "The wave", "The Last Day, as the light has come and the wave is behind it."),
+                            stop("fight", "Peter and Sylar fight", "The Last Day, as Peter comes in and the two of them fight in the road."),
+                            stop("breach", "Peter gets Guynorman out", "The Last Day, with the fight over: Peter lifts the stone and opens the way out."),
+                            stop("finale", "The ending", "The Last Day's last film: Peter holds the blast, and Sylar's sword."),
+                            stop("pods", "The pods", "The Last Day, as everyone is sealed in: then 103 years, and the waking in the bunker."),
+                            stop("bunker", "Waking in the bunker", "They wake in their pods in the bunker, 103 years later.")),
                     line("eclipse", 2, "The first Eclipse, and the vision of Odessa", "At noon after the first night out of the bunker. It wakes what sleeps in people; Space-Time wakes to a vision.", List.of(),
-                            row("eclipse_story", "eclipse"), row("vision", "vision")),
+                            row("eclipse_story", "eclipse"), row("vision", "vision")).at(
+                            begins("The Eclipse begins", "It is made day, and an Eclipse begins over the Overworld."),
+                            stop("totality", "Totality", "The sun goes dark at once, and powers wake."),
+                            stop("vision", "The vision of Odessa", "They see the vision Space-Time wakes to, in Odessa. (If the city was just used, it is built again first.)")),
                     line("watched", 3, "Sylar watches you", "He notices a power and starts to show himself, further each time.", List.of(),
-                            some("watched", "", "sylarstalk", 0, 2).with(act("Advance story", Action.SYLAR_NEXT, Needs.PLAYER, "Advance his story one step: wake him, let him out, then this player's next sighting."))),
-                    line("drain", 4, "Sylar: too fast", "He comes once for whoever climbs fast, when they are alone.", List.of(), row("drain", "sylardrain")),
-                    line("ultimatum", 5, "The Ultimatum", "A village, a clock, and what he left there.", List.of(), row("ultimatum", "sylarultimatum")),
-                    line("duel", 6, "The duel for Hiro's sword", "He walks out to meet them on open ground. Whoever wins takes the sword.", List.of(), some("duel", "", "sylarstalk", 1)),
+                            some("watched", "", "sylarstalk", 0, 2).with(act("Advance story", Action.SYLAR_NEXT, Needs.PLAYER, "Advance his story one step: wake him, let him out, then this player's next sighting."))).at(
+                            begins("He shows himself", "They are put above ground, and his first sighting starts near the selected player.")),
+                    line("drain", 4, "Sylar: too fast", "He comes once for whoever climbs fast, when they are alone.", List.of(), row("drain", "sylardrain")).at(
+                            begins("He comes for them", "They are put above ground, and he comes for the selected player.")),
+                    line("ultimatum", 5, "The Ultimatum", "A village, a clock, and what he left there.", List.of(), row("ultimatum", "sylarultimatum")).at(
+                            begins("The Ultimatum", "He gives the selected player an Ultimatum over a village. With none in reach they are moved near one.")),
+                    line("duel", 6, "The duel for Hiro's sword", "He walks out to meet them on open ground. Whoever wins takes the sword.", List.of(), some("duel", "", "sylarstalk", 1)).at(
+                            begins("He walks out", "He walks out to the selected player, and they talk."),
+                            stop("fight", "The fight", "Past the talk: the duel itself."),
+                            stop("yields", "He yields", "The duel's end: beaten, he gives up the sword.")),
                     line("wayback", 7, "The way back", "The sword and Space-Time take them into the stopped second, to Peter and Sylar.",
                             List.of(film(Cutscene.CHAPTER_THREE), film(Cutscene.WAKE), film(Cutscene.BUTTERFLY), film(Cutscene.THEFT)),
-                            some("wayback", "", "wayback", 0, 3, 1, 4, 5, 11, 2)),
-                    line("peter", 8, "Peter, brought home", "He comes back with them, and lives with them.", List.of(), some("peter", "", "peter", 0, 2, 1)),
-                    line("call", 9, "Claire's call", "Sylar took her out of the past. Her voice comes over the radio, from a cage.", List.of(), some("call", "", "claire", 0, 5, 6, 4)),
+                            some("wayback", "", "wayback", 0, 3, 1, 4, 5, 11, 2)).at(
+                            begins("Into the stopped second", "Everyone going is gathered and taken back to Odessa, to the chapter's title."),
+                            stop("wake", "Sylar wakes", "In the stopped second, as Sylar pulls the sword out of Peter."),
+                            stop("fight", "The sword fight", "In the stopped second, at the start of Sylar's fight."),
+                            stop("two", "His second phase", "Sylar's fight, from its second phase."),
+                            stop("three", "His last phase", "Sylar's fight, from its last phase."),
+                            stop("beaten", "He is beaten", "Sylar beaten: whoever comes back to stop him, Claire taken, and then Peter in the road.")),
+                    line("peter", 8, "Peter, brought home", "He comes back with them, and lives with them.", List.of(), some("peter", "", "peter", 0, 2, 1)).at(
+                            begins("He comes home", "Peter lands beside the selected player.")),
+                    line("call", 9, "Claire's call", "Sylar took her out of the past. Her voice comes over the radio, from a cage.", List.of(), some("call", "", "claire", 0, 5, 6, 4)).at(
+                            begins("Her call", "They are put above ground. Her call comes over the radio, and its breach opens near the selected player.")),
                     line("wither", 10, "The Wither, with Claire in its cage", "Containment Failure, with her in the Ossuary.", List.of(film(Cutscene.CHAPTER_FOUR)),
-                            row("wither_story", "wither"), some("caged", "Claire's cage", "claire", 1)),
-                    line("claire", 11, "Claire comes home", "Out of the cage, and home with whoever freed her.", List.of(), some("claire", "", "claire", 2, 3, 4)),
+                            row("wither_story", "wither"), some("caged", "Claire's cage", "claire", 1)).at(
+                            begins("Inside, with Claire caged", "They are inside the Ossuary, and the Wither speaks. Claire is in its cage."),
+                            stop("two", "Its second phase", "The Wither's fight, from its second phase."),
+                            stop("three", "Its last phase", "The Wither's fight, from its last phase."),
+                            stop("death", "It dies", "The Wither beaten: its star collapses, Claire is free, and the way out opens.")),
+                    line("claire", 11, "Claire comes home", "Out of the cage, and home with whoever freed her.", List.of(), some("claire", "", "claire", 2, 3, 4)).at(
+                            begins("She comes home", "They are put above ground, and she comes home beside the selected player.")),
                     line("portal", 12, "The End portal opens", "How many it takes to open it, and what is under it.", List.of(film(Cutscene.PLUNGE), film(Cutscene.GREETING)),
-                            row("portal", "endportal"), some("arrive", "Into the End", "dragon", 12, 0, 11)),
-                    line("seal", 13, "The Living Seal", "The Dragon, its locks and its altars.", List.of(), some("seal", "", "dragon", 1, 2, 3, 5, 4)),
-                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH)), some("reveal", "", "dragon", 6, 13, 7, 8, 9, 10)),
+                            row("portal", "endportal"), some("arrive", "Into the End", "dragon", 12, 0, 11)).at(
+                            begins("It drags them in", "The portal opens in front of the selected player and takes everyone going into the End.")),
+                    line("seal", 13, "The Living Seal", "The Dragon, its locks and its altars.", List.of(), some("seal", "", "dragon", 1, 2, 3, 5, 4)).at(
+                            begins("The Dragon", "They are on the End's main island, and the Living Seal wakes."),
+                            stop("two", "Its second phase", "The Dragon's fight, from its second phase."),
+                            stop("three", "Its last phase", "The Dragon's fight, from its last phase."),
+                            stop("falls", "It falls", "The Dragon beaten: it falls, lies there, and changes.")),
+                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH)), some("reveal", "", "dragon", 6, 13, 7, 8, 9, 10)).at(
+                            begins("The Dragon changes", "On the End's island, with the Dragon down: what was wearing it stands up."),
+                            stop("charge", "He takes the charge out of their armor", "The end of his reveal, for whoever wears armor that runs on power: he takes all of it, and goes into his fight with it."),
+                            stop("fight", "Sylar's fight", "On the End's island, at the start of Sylar's last fight."),
+                            stop("two", "His second phase", "Sylar's last fight, from its second phase."),
+                            stop("three", "His last phase", "Sylar's last fight, from its last phase."),
+                            stop("cut", "The last cut", "Sylar is beaten: the last cut, his last words, and all that follows, with Peter and Claire there."),
+                            stop("rises", "He rises", "After his last words: his last line, his wave, and he rises to open the black hole.")),
                     line("hole", 15, "The black hole", "It takes Claire, then Peter, then everyone.", List.of(new Scene("The whole ending", null, AdminEvents.SHOW, WHOLE_ENDING, "Show",
-                            "Sylar's death, then space, then the fall and the volume's title, one after another. Nothing in it counts.")), row("hole", "hole")))),
+                            "Sylar's death, then space, then the fall and the volume's title, one after another. Nothing in it counts.")), row("hole", "hole")).at(
+                            begins("The hole opens", "On the End's island, as the black hole opens over it and starts to pull."),
+                            stop("taken", "It has them", "The black hole has them already: space, then the fall into the new world.")))),
             new Chapter("AFTER", List.of(
                     after("collection", "Sylar's Collection, the re-fight", "Gray & Sons, with a Repair Ticket, once he is beaten at the End.", row("collection_story", "sylar")
                             .with(act("Give Repair Ticket", Action.SYLAR_TICKET, Needs.PLAYER, "Give this player a Collection ticket (it opens once he is beaten at the End)."))))));
@@ -157,27 +217,57 @@ public final class AdminLayout {
     private static final List<Chapter> NEW_STORY = List.of(
             new Chapter("GETTING THERE", List.of(
                     after("crossing", "The fall to the new world", "The rift, the clouds, the strike, and the volume's title.",
-                            List.of(film(Cutscene.SPACE), film(Cutscene.CLOUDS), film(Cutscene.FALL), film(Cutscene.VOLUME)), some("crossing", "Crossing", "newworld", 0)))),
+                            List.of(film(Cutscene.SPACE), film(Cutscene.CLOUDS), film(Cutscene.FALL), film(Cutscene.VOLUME)), some("crossing", "Crossing", "newworld", 0)).at(
+                            begins("The fall", "They fall out of the sky into the new world, as if for the first time: their old power stays behind, and the fall burns half the armor they wear and any radio.")))),
             new Chapter("CHAPTER ONE: \"REBORN\"", List.of(
                     after("chapter", "The whole chapter", "One story for the whole world, moved on beat by beat.", some("chapter", "", RebornAdmin.ROW, 0, 1, 6, 9, 22, 2)),
                     line("town", 1, "The town and the lab", "The white dome, Guynorman, and everyone who fell together round his kitchen table.",
                             List.of(live("The kitchen table", RebornAdmin.ROW, 7, "Get past it", "It is played live, not a film: this goes past it, whoever is there.")),
-                            some("town", "", FirstTownAdmin.ROW, 0, 7, 2, 3, 4, 5, 6)),
+                            some("town", "", FirstTownAdmin.ROW, 0, 7, 2, 3, 4, 5, 6)).at(
+                            begins("The town", "They stand by the town's bell, met by nobody yet."),
+                            stop("table", "The kitchen table", "They stand round Guynorman's table in the lab, and he comes to look at them.")),
                     line("tour", 2, "Lily's tour and Peter's shop", "Round the town with her, to PETRELLI & BENNET, and what comes down outside it.", List.of(film(Cutscene.GIRDERS), film(Cutscene.LEAVING)),
-                            just("tour", "", "", RebornAdmin.ROW, 8, 10, 11), some("store", "The general store", FirstTownAdmin.ROW, 8, 9)),
-                    line("barn", 3, "Laying low at the barn", "In the wheat past the last lamp, until people stop talking.", List.of(), just("barn", "", "", RebornAdmin.ROW, 12), some("go_barn", "The barn", FirstTownAdmin.ROW, 1)),
-                    line("wake", 4, "Everyone else's new power wakes", "In danger, or at the first dawn after a whole night.", List.of(), row("wake", AdminEvents.NEW_POWERS)),
-                    line("nights", 5, "Tomas's warning and the first night they come", "One of them warns, and the rest know their names.", List.of(), some("first_night", "", NightsAdmin.ROW, 2, 1, 7, 6)),
-                    line("call_lily", 6, "The call and the tracker", "It's Lily. Two hands meet over his table, and there is a hole in his wall.", List.of(film(Cutscene.TRACKER)), just("tracker", "", "", RebornAdmin.ROW, 13, 14, 15)),
-                    line("ship", 7, "The ship", "The Halcyon Drift, and the one outside who won't fight.", List.of(), just("ship", "", "", RebornAdmin.ROW, 17), some("go_ship", "The freighter", "dungeon", 0, 1)),
-                    line("navigator", 8, "The Navigator", "The last room, and who is behind the glass.", List.of(film(Cutscene.GLASS)), just("navigator", "", "", RebornAdmin.ROW, 18), some("ship_rooms", "The ship's rooms", "dungeon", 2, 3)),
+                            just("tour", "", "", RebornAdmin.ROW, 8, 10, 11), some("store", "The general store", FirstTownAdmin.ROW, 8, 9)).at(
+                            begins("Lily's tour", "They stand outside the lab, by day, with Lily waiting to show them round."),
+                            stop("shop", "Peter's shop", "Lily has shown them the rest: they are outside PETRELLI & BENNET."),
+                            stop("girders", "\"NO!\"", "They are under the picture house as its girders give.")),
+                    line("barn", 3, "Laying low at the barn", "In the wheat past the last lamp, until people stop talking.", List.of(), just("barn", "", "", RebornAdmin.ROW, 12), some("go_barn", "The barn", FirstTownAdmin.ROW, 1)).at(
+                            begins("The run for the barn", "The girders are down, and they run for the barn."),
+                            stop("night", "The night at the barn", "They are at the barn, by night, with Peter on his way.")),
+                    line("wake", 4, "Everyone else's new power wakes", "In danger, or at the first dawn after a whole night.", List.of(), row("wake", AdminEvents.NEW_POWERS)).at(
+                            begins("Their power wakes", "By the town's bell, the new power asleep in them wakes, with its scene.")),
+                    line("nights", 5, "Tomas's warning and the first night they come", "One of them warns, and the rest know their names.", List.of(), some("first_night", "", NightsAdmin.ROW, 2, 1, 7, 6)).at(
+                            begins("Tomas", "At the barn, by night, and Tomas is waiting for them outside."),
+                            stop("first", "The first night they come", "At the barn, by night, and the Endborn come for them.")),
+                    line("call_lily", 6, "The call and the tracker", "It's Lily. Two hands meet over his table, and there is a hole in his wall.", List.of(film(Cutscene.TRACKER)), just("tracker", "", "", RebornAdmin.ROW, 13, 14, 15)).at(
+                            begins("Guynorman calls", "They have a radio each, by the town's bell, and he calls for help."),
+                            stop("tracker", "The tracker", "They are round his kitchen table as two hands meet over it.")),
+                    line("ship", 7, "The ship", "The Halcyon Drift, and the one outside who won't fight.", List.of(), just("ship", "", "", RebornAdmin.ROW, 17), some("go_ship", "The freighter", "dungeon", 0, 1)).at(
+                            begins("At her door", "They are at the ship's door, with Tomas sitting outside."),
+                            stop("open", "She is open", "They are at the ship's door, and Tomas has opened it.")),
+                    line("navigator", 8, "The Navigator", "The last room, and who is behind the glass.", List.of(film(Cutscene.GLASS)), just("navigator", "", "", RebornAdmin.ROW, 18), some("ship_rooms", "The ship's rooms", "dungeon", 2, 3)).at(
+                            begins("Behind the glass", "Every room but the last is won: they are at the glass, and its film begins."),
+                            stop("fight", "The Navigator", "Past the film: the Navigator is loose.")),
                     line("director", 9, "The Director, at Noonday's gate", "He comes out into the yard once those the quest needs stand in it, and nobody gets to the locked room until he is beaten.", List.of(),
-                            just("yard", "", "", RebornAdmin.ROW, 20), just("director", "The fight", "While he is being fought: on to his next phase, then to his end.", "turning", 5), some("go_noonday", "Relay stations and Noonday", "meridian", 1, 0, 2, 5)),
-                    line("noonday", 10, "Noonday's locked room", "Right at the bottom of it, behind the iron the pass opens. The date is in there, and the flare's countdown starts.", List.of(film(Cutscene.HALL)), just("noonday", "", "", RebornAdmin.ROW, 19, 20)),
-                    line("run", 11, "The run", "Up the tower, and the door that shuts from the inside.", List.of(film(Cutscene.DOOR)), just("run", "", "", RebornAdmin.ROW, 21)))),
+                            just("yard", "", "", RebornAdmin.ROW, 20), just("director", "The fight", "While he is being fought: on to his next phase, then to his end.", "turning", 5), some("go_noonday", "Relay stations and Noonday", "meridian", 1, 0, 2, 5)).at(
+                            begins("He comes out", "They are in Noonday's yard, and the Director comes out to them."),
+                            stop("two", "His second phase", "The Director's fight, from its second phase."),
+                            stop("three", "His last phase", "The Director's fight, from its last phase.")),
+                    line("noonday", 10, "Noonday's locked room", "Right at the bottom of it, behind the iron the pass opens. The date is in there, and the flare's countdown starts.", List.of(film(Cutscene.HALL)), just("noonday", "", "", RebornAdmin.ROW, 19, 20)).at(
+                            begins("The iron door", "They are at the bottom of Noonday, with the pass, in front of the iron."),
+                            stop("hall", "The locked room", "The iron is open and they are in the locked room, where its film begins.")),
+                    line("run", 11, "The run", "Up the tower, and the door that shuts from the inside.", List.of(film(Cutscene.DOOR)), just("run", "", "", RebornAdmin.ROW, 21)).at(
+                            begins("The run", "The lamps are out: they are at the bottom of the tower, with everything between them and the top."),
+                            stop("door", "The iron door", "They are at the top, by the door that shuts from the inside: its whole film, from Lily's glass."),
+                            stop("sky", "The breach in the sky", "The same film from its end: the door is shut, then the title, and what comes out of the sky after it."),
+                            stop("note", "The note on his door", "Back in the town, a few steps from the note on Guynorman's door. Reading it ends the chapter."),
+                            stop("peter", "Telling Peter", "The note is read, and they are at Peter's counter, to tell him.")))),
             new Chapter("CHAPTER TWO (waiting)", List.of(
-                    line("masts", 12, "The three masts", "Guynorman's plan, and the masts it takes: each wants Forge Energy first, and then powers.", List.of(), some("masts", "", "turning", 0, 1, 8, 2, 3)),
-                    line("flare", 13, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)))));
+                    line("masts", 12, "The three masts", "Guynorman's plan, and the masts it takes: each wants Forge Energy first, and then powers.", List.of(), some("masts", "", "turning", 0, 1, 8, 2, 3)).at(
+                            begins("A mast", "They stand at the nearest relay mast, and Guynorman has his plan.")),
+                    line("flare", 13, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)).at(
+                            begins("The Director first", "At Noonday, by day, with the masts turned: the dome goes up, and the Director fights them."),
+                            stop("push", "The push", "At Noonday, by day, past the Director: the flare is turned aside.")))));
 
     /** The story of {@code side}, from first to last. */
     public static List<Chapter> story(Side side) { return side == Side.OLD ? OLD_STORY : NEW_STORY; }
@@ -427,7 +517,7 @@ public final class AdminLayout {
 
     private static @Nullable String started(String row, int start, String who) {
         return switch (row + " " + start) {
-            case "hole 7" -> "The End's island is eaten, block by block, with everything built on it. What it eats never comes back.";
+            case "hole 7" -> "The End's island is eaten, block by block, with everything built on it. The island can be brought back; what was built on it can't.";
             case "towns 0" -> "Each village that was made into two towns becomes one again. It can't be split afterwards.";
             case "population 4" -> "The town nearest " + who + " stops being a town: its board and its statues come down, and what it remembers is lost.";
             case "mayor 5" -> "Every statue in the village nearest " + who + " comes down for good.";
@@ -439,7 +529,7 @@ public final class AdminLayout {
             case "objectives 1" -> "Every open objective of " + who + "'s is marked done. They can only be opened again by forgetting all of them.";
             case "lives 5" -> who + " goes home as the light sends them: their power, Levels and skills are gone. They keep their items.";
             case "builds 3" -> "A real crater and a real wreck are left near " + who + ".";
-            case "newworld 0" -> who + " crosses for real: their power is taken, and the fall burns most of what they carry. Undoing it gives back the power and the ender chest, not what burned.";
+            case "newworld 0" -> who + " crosses for real: their power is taken, and the fall burns half the armor they wear and any radio. Undoing it gives back the power and the ender chest, not what burned.";
             case "meridian 4" -> "In a minute the flare hits the new world for everyone, whatever chapter they are in. What it burns and dries stays so. Stop the countdown before then, and nothing has happened.";
             case "newpowers 2" -> "What was drawn for " + who + " is forgotten, and they begin again.";
             case "reborn 2" -> "Chapter One goes back to its start for everyone: nobody has been met, and nothing has been done.";
@@ -452,10 +542,12 @@ public final class AdminLayout {
     // Writing the lists above
     // ------------------------------------------------------------------
 
-    private static Line line(String id, int number, String title, String about, List<Scene> scenes, Place... places) { return new Line(id, number, title, about, true, scenes, List.of(places)); }
+    private static Line line(String id, int number, String title, String about, List<Scene> scenes, Place... places) { return new Line(id, number, title, about, true, scenes, List.of(places), List.of()); }
     /** A line that isn't a step on the way: it has no number and nothing to go to. */
     private static Line after(String id, String title, String about, Place... places) { return after(id, title, about, List.of(), places); }
-    private static Line after(String id, String title, String about, List<Scene> scenes, Place... places) { return new Line(id, 0, title, about, false, scenes, List.of(places)); }
+    private static Line after(String id, String title, String about, List<Scene> scenes, Place... places) { return new Line(id, 0, title, about, false, scenes, List.of(places), List.of()); }
+    private static Stop begins(String title, String tip) { return new Stop("", title, tip); }
+    private static Stop stop(String id, String title, String tip) { return new Stop(id, title, tip); }
     private static Scene film(Cutscene c) { return new Scene(c.title, c, AdminEvents.SHOW, c.ordinal(), "Show", c.shows + "."); }
     private static Scene live(String title, String row, int start, String button, String tip) { return new Scene(title, null, row, start, button, tip); }
     private static Place row(String id, String row) { return named(id, "", row); }

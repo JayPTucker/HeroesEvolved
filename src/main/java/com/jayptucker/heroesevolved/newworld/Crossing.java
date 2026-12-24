@@ -34,7 +34,16 @@ public final class Crossing {
      * in (survival if none, or if it was spectator); {@code debris}: pieces of the End come down round them after they
      * strike (everyone the hole took). False if there is no new world to cross into.
      */
-    public static boolean cross(ServerPlayer p, String how, @Nullable GameType mode, boolean debris) {
+    public static boolean cross(ServerPlayer p, String how, @Nullable GameType mode, boolean debris) { return cross(p, how, mode, debris, false); }
+
+    /**
+     * The console's jump along the story ({@code admin/AdminJump}): {@code p} has crossed and stands at their landing. What a
+     * crossing leaves behind is left behind, on record as always; but there is no fall, so nothing they carry burns and
+     * nothing comes down after them.
+     */
+    public static boolean quietly(ServerPlayer p) { return cross(p, "admin", p.gameMode.getGameModeForPlayer(), false, true); }
+
+    private static boolean cross(ServerPlayer p, String how, @Nullable GameType mode, boolean debris, boolean stands) {
         MinecraftServer server = p.getServer();
         ServerLevel world = server == null ? null : NewWorld.world(server);
         if (world == null) {
@@ -45,7 +54,7 @@ public final class Crossing {
         // (Asked while they still have the power.)
         if ("admin".equals(how)) com.jayptucker.heroesevolved.endgame.BladeWounds.sent(p);
         NewWorldData.Crossed before = data.crossed(p.getUUID());
-        if (before != null) return again(p, world, data, before, mode, debris);
+        if (before != null) return again(p, world, data, before, mode, debris, stands);
         // What stays behind: the power (on record, with its Mastery), and the ender chest.
         ResourceLocation power = PlayerAbilityService.getData(p).assignedPower().map(Map.Entry::getKey).orElse(null);
         long mastery = power == null ? 0 : p.getData(ModDataAttachments.PLAYER_PROGRESSION).mastery();
@@ -64,7 +73,7 @@ public final class Crossing {
         BlockPos landing = LandingAhead.take(p, world);
         data.cross(p.getUUID(), new NewWorldData.Crossed(p.getGameProfile().getName(), server.overworld().getGameTime(), System.currentTimeMillis(),
                 how, power, mastery, chest, landing, false, new ListTag(), false));
-        down(p, world, landing, mode, debris);
+        down(p, world, landing, mode, debris, stands);
         HeroesEvolved.LOGGER.info("{} crosses into the new world ({}{}), coming down at {} {}", p.getGameProfile().getName(), how,
                 power == null ? ", with no power" : ", leaving " + power, landing.getX(), landing.getZ());
         return true;
@@ -74,19 +83,20 @@ public final class Crossing {
      * Someone who has crossed already, taken again (an admin had put them back in the End): down they come, with all they
      * have now. The record of what they first left behind is the only copy of it, so it stays as it is.
      */
-    private static boolean again(ServerPlayer p, ServerLevel world, NewWorldData data, NewWorldData.Crossed before, @Nullable GameType mode, boolean debris) {
+    private static boolean again(ServerPlayer p, ServerLevel world, NewWorldData data, NewWorldData.Crossed before, @Nullable GameType mode, boolean debris, boolean stands) {
         NewWorld.sunny(p);
         BlockPos landing = LandingAhead.take(p, world);
         data.cross(p.getUUID(), before.again(landing));
-        down(p, world, landing, mode, debris);
+        down(p, world, landing, mode, debris, stands);
         HeroesEvolved.LOGGER.info("{} falls into the new world again, coming down at {} {}", p.getGameProfile().getName(), landing.getX(), landing.getZ());
         return true;
     }
 
-    /** Out of the sky over {@code landing}, or on the ground there at once if the fall's cutscene is off. */
-    private static void down(ServerPlayer p, ServerLevel world, BlockPos landing, @Nullable GameType mode, boolean debris) {
+    /** Out of the sky over {@code landing}, or on the ground there at once if the fall's cutscene is off ({@code stands}: with no fall at all). */
+    private static void down(ServerPlayer p, ServerLevel world, BlockPos landing, @Nullable GameType mode, boolean debris, boolean stands) {
         GameType as = mode == null || mode == GameType.SPECTATOR ? GameType.SURVIVAL : mode;
-        if (Cutscenes.on(Cutscene.FALL)) {
+        if (stands) Landfall.setDown(p, world, landing, as);
+        else if (Cutscenes.on(Cutscene.FALL)) {
             drop(p, world, landing, as);
             Landfall.begin(p, world, landing, debris);
         } else Landfall.land(p, world, landing, as, debris);

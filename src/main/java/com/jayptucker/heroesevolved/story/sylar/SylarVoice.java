@@ -70,8 +70,8 @@ public final class SylarVoice {
     }
 
     /** A warning that cannot wait: on the action bar at once, and never queued. */
-    public static void warn(ServerPlayer player, String key) {
-        player.displayClientMessage(Component.translatable(key).withStyle(ChatFormatting.RED, ChatFormatting.BOLD), true);
+    public static void warn(ServerPlayer player, String key, Object... args) {
+        player.displayClientMessage(Component.translatable(key, args).withStyle(ChatFormatting.RED, ChatFormatting.BOLD), true);
     }
 
     private static void queue(ServerPlayer player, Line line) {

@@ -135,7 +135,7 @@ public final class EndBattle {
     public static Inheritance duelIn(ServerLevel level){return current!=null&&current.level==level&&current.stage==SYLAR?current.duel:null;}
     /** The hand-to-hand fight {@code body} is in: his, or one of his copies'. */
     public static com.jayptucker.heroesevolved.combat.duel.Duel duelOf(SylarEntity body){InheritanceCopies.Copy copy=copy(body);return copy!=null?copy:sylarDuel(body);}
-    public static Inheritance sylarDuel(SylarEntity sylar){return current!=null&&current.sylar==sylar?current.duel:null;}
+    public static Inheritance sylarDuel(SylarEntity sylar){return current!=null&&(current.sylar==sylar||current.duel!=null&&InheritanceCopies.place(current.duel,sylar))?current.duel:null;}
     /** The stones he has torn off the towers and not yet dropped: a power can turn one round (combat/BossLocks). */
     public static List<com.jayptucker.heroesevolved.combat.BossLocks.Lockable> lockables(ServerLevel level,AABB box){
         if(current==null||current.duel==null||current.level!=level)return List.of();
@@ -150,6 +150,14 @@ public final class EndBattle {
     }
     public static boolean sylarHit(SylarEntity sylar,DamageSource source,float incoming){
         InheritanceCopies.Copy copy=copy(sylar);if(copy!=null)return InheritanceCopies.hit(copy,source,incoming);
+        Inheritance duel=sylarDuel(sylar);
+        if(duel!=null&&sylar.places()>0){
+            // He is splitting, and in one place after another: a blow finds him only in the one he is in (or was a moment ago).
+            if(!InheritanceCopies.reaches(duel,sylar)&&!com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source))return false;
+            if(!current.hit(current.sylar,source,incoming,false))return false;
+            if(sylar!=current.sylar&&!sylar.isRemoved())sylar.level().broadcastDamageEvent(sylar,source);
+            return true;
+        }
         return current!=null&&current.sylar==sylar&&current.hit(sylar,source,incoming,false);
     }
     /** The copy of him that stands in {@code body} (InheritanceCopies), or null for him himself. */
@@ -296,6 +304,12 @@ public final class EndBattle {
     }
     public static boolean dragonFights(){return current!=null&&current.stage==DRAGON&&current.seal!=null&&current.dragon!=null;}
     public static String dragonStatus(){return dragonFights()?"Phase "+current.phase+"; "+current.seal.status():"The Dragon isn't fighting. Start the End fight.";}
+    /** Whether he is taking the charge out of what they wear, the end of his reveal; whether {@code p} wears any such armor; and a charge back in it. */
+    public static boolean drainsArmor(){return current!=null&&current.free!=null;}
+    /** The console, going back to that beat: as he does it the first time, not as he does to a party that has come back to him. */
+    public static String drainArmor(ServerPlayer target){if(current!=null&&current.stage==CHANGE)current.returning=false;return operatorStart(target,FREE_ENERGY);}
+    public static boolean wearsPower(ServerPlayer p){return SuitDrain.wears(p);}
+    public static void recharge(ServerPlayer p){SuitDrain.recharge(p);}
     public static boolean sylarFights(){return current!=null&&current.stage==SYLAR&&current.duel!=null;}
     public static String sylarStatus(){return sylarFights()?"Phase "+current.phase+"; "+current.duel.status():"Sylar isn't fighting. Start the End fight, then skip to his.";}
     public static void returnHome(ServerPlayer p){
@@ -375,7 +389,7 @@ public final class EndBattle {
             this.level=level;this.data=data;this.dragon=dragon;seal=dragon==null?null:new SealFight(this);EndScenery.hold(level);EndScenery.build(level,data);
             if(dragon!=null){
                 stage=DRAGON;data.stage=DRAGON;dragon.setNoAi(false);dragon.setSilent(false);dragon.getPhaseManager().setPhase(EnderDragonPhase.HOVERING);
-                damage.scaleTo(dragon,SealGeometry.BASE_HEALTH*com.jayptucker.heroesevolved.combat.BossScaling.healthScale(1));dragon.setHealth(dragon.getMaxHealth());dragon.setCustomName(Component.translatable("endgame.heroesevolved.dragon.1"));
+                damage.scaleTo(dragon,SealGeometry.BASE_HEALTH*Crowd.health(1));dragon.setHealth(dragon.getMaxHealth());dragon.setCustomName(Component.translatable("endgame.heroesevolved.dragon.1"));
                 discoverCrystals();seal.formKnots();
             }else{stage=CHANGE;data.stage=CHANGE;}
             updateBar();data.changed();
@@ -386,10 +400,10 @@ public final class EndBattle {
         /** The rematch tier (combat/BossRematch): the most any fighter has beaten the End, only raised during an attempt. */
         int rematch;
         public int rematch(){rematch=Math.max(rematch,com.jayptucker.heroesevolved.combat.BossRematch.tier(fighters(),com.jayptucker.heroesevolved.combat.BossRematch.Boss.END));return rematch;}
-        /** Inheritance Sylar's health for everyone who has joined, by their powers and levels as the Seal's (BossScaling), and his wins. */
+        /** Inheritance Sylar's health for everyone who has joined, by their powers and levels as the Seal's (BossScaling, Crowd), and his wins. */
         float sylarHealth(){float w=0;for(ServerPlayer p:party.values())w+=com.jayptucker.heroesevolved.combat.BossScaling.strength(p,SealGeometry.BASELINE_LEVEL);
             w+=com.jayptucker.heroesevolved.combat.BossScaling.companionWeight(party.values());
-            return EndGeometry.SYLAR_HEALTH*com.jayptucker.heroesevolved.combat.BossScaling.healthScale(party.isEmpty()?1:w)*com.jayptucker.heroesevolved.combat.BossRematch.health(rematch());}
+            return EndGeometry.SYLAR_HEALTH*Crowd.health(party.isEmpty()?1:w)*com.jayptucker.heroesevolved.combat.BossRematch.health(rematch());}
         public List<ServerPlayer> fighters(){return party.values().stream().filter(p->eligible(p)&&!p.isRemoved()&&p.level()==level&&inArena(p)&&!sheltered(p)).toList();}
         public void join(ServerPlayer p){
             if(!eligible(p)||p.level()!=level)return;
@@ -602,18 +616,22 @@ public final class EndBattle {
             }
             if(duel==null||duel.changing>=0)return false;
             float bonus=bypass?1:duel.open(source);
-            float amount=damage.amount(boss,source,incoming,now(),bonus,bypass);
+            float amount=damage.amount(boss,source,incoming,now(),bonus,bypass,Crowd.hitCap(EndGeometry.HIT_CAP,fighters().size()),Crowd.secondCap(EndGeometry.SECOND_CAP,fighters().size()));
             if(com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source))amount=incoming;
-            if(amount<=0)return false;
+            if(amount<=0){jolt(boss,source,heavy);return false;}
             boolean lethal=amount>=boss.getHealth();float actual=Math.min(amount,Math.max(0,boss.getHealth()-1));
             boolean landed=actual<=0||((SylarEntity)boss).inheritanceDamage(source,actual);
-            if(!landed)return false;
+            if(!landed){jolt(boss,source,heavy);return false;}
             if(!bypass)damage.paid(now(),amount);lastHurt=now();
             if(source.getEntity() instanceof Player p)killer=p.getUUID();
             if(lethal){killingBlow=source;startVictory();return true;}
             phaseChange();
             if(!bypass&&stage==SYLAR&&duel!=null&&duel.changing<0)duel.struckBy(source,amount,heavy);
             return true;
+        }
+        /** A charged blow that took nothing off him, landing on top of a friend's: it still counts towards breaking off what he is doing. */
+        private void jolt(LivingEntity boss,DamageSource source,boolean heavy){
+            if(!bypass&&heavy&&duel!=null&&source.getEntity() instanceof ServerPlayer p&&p.distanceTo(boss)<EndGeometry.FALLOFF_NONE)duel.jolt(p);
         }
         void phaseChange(){
             if(boss()==null)return;float fraction=boss().getHealth()/boss().getMaxHealth();int next=fraction>2/3F?1:fraction>1/3F?2:3;

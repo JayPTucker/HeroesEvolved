@@ -91,6 +91,31 @@ public final class GirdersGameTests {
         h.succeed();
     }
 
+    /**
+     * Whoever hasn't the room to stand is put on all fours by the game itself. Until the iron lies in the street everyone in it has
+     * that room, the runner the whole way, whatever the world had there when it began; and one drawing leaves nothing in the other.
+     */
+    @GameTest(template = "rewind_empty", batch = "reborn.girders.room", timeoutTicks = 40)
+    public static void nobodyGoesToSaveHerOnAllFours(GameTestHelper h) {
+        List<Vec3> bodies = new ArrayList<>();
+        for (int i = 0; i < 9; i++) bodies.add(mark(i));
+        for (float t = RUN; t <= OUT; t += .25F) bodies.add(runner(t, mark(0)));
+        for (String world : List.of(STANDING, FALLEN)) for (String seen : List.of("STANDING", "FALLING")) {
+            var blocks = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>();
+            for (Blueprint.Cell c : Blueprint.load(world).cells()) blocks.put(c.offset().immutable(), c.state());
+            blocks.putAll(FirstTownTestSupport.looks(seen));
+            for (Vec3 at : bodies) {
+                var room = net.minecraft.world.entity.EntityType.PLAYER.getDimensions().makeBoundingBox(at).deflate(1e-7);
+                blocks.forEach((cell, state) -> {
+                    if (state != null) for (var box : state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, cell).toAabbs())
+                        h.assertTrue(!box.move(cell).intersects(room), "Room to stand at " + at + " with it " + seen + " over " + world + ": " + state + " at " + cell.toShortString());
+                });
+            }
+            for (Blueprint.Cell c : Blueprint.load(STANDING).cells()) if (seen.equals("STANDING")) h.assertTrue(blocks.getOrDefault(c.offset(), Blocks.AIR.defaultBlockState()).equals(c.state()), "As it was drawn at " + c.offset() + ": " + blocks.get(c.offset()));
+        }
+        h.succeed();
+    }
+
     /** The way out of town: one pace, the lamp and the bend where they are, dark at every cut, and whoever looks back has stopped. */
     @GameTest(template = "rewind_empty", batch = "reborn.girders.way", timeoutTicks = 40)
     public static void theWayOutOfTownIsRunAtOnePace(GameTestHelper h) {
@@ -174,7 +199,8 @@ public final class GirdersGameTests {
             hold(world, held, barn.lamp().relative(FirstTown.barn(world).facing(), 0), 4);
             for (ServerPlayer p : List.of(friend, runner)) { NewWorldTestHelp.land(p, spot.cell(3, 1, -4)); if (!world.players().contains(p)) world.addNewPlayer(p); town.arrive(p.getUUID()); }
             // (Crossing took whatever they had: it lies down in them afterwards, as it does in the game.)
-            PlayerAbilityService.assignDormantAbility(runner, NewPowers.REDSHIFT);
+            h.assertTrue(PlayerAbilityService.assignDormantAbility(runner, NewPowers.REDSHIFT), "Redshift sleeps in them (they have " + PlayerAbilityService.getData(runner).assignedPower()
+                    + "; it belongs to " + com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(server).owner(NewPowers.REDSHIFT) + ")");
             data.closed = true;
             data.cast.put(runner.getUUID(), "Runner");
             data.cast.put(friend.getUUID(), "Friend");
@@ -269,6 +295,8 @@ public final class GirdersGameTests {
             }
         } finally {
             lily.discard();
+            // (There is one Redshift in the world, and the next test wants it.)
+            com.jayptucker.heroesevolved.PowerOwnershipTestSupport.release(p);
             EndBattleGameTests.clean(h);
         }
         h.succeed();

@@ -86,7 +86,7 @@ public final class PaintedBossBar {
         float[] trail = TRAIL.computeIfAbsent(boss.getId(), k -> new float[]{progress});
         trail[0] = progress > trail[0] ? progress : Mth.lerp(.04F, trail[0], progress);
         long tick = mc.level == null ? 0 : mc.level.getGameTime();
-        float time = tick + event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), time = tick % 24000 + partial;
         int name = mc.font.width(boss.getName());
         g.drawString(mc.font, boss.getName(), g.guiWidth() / 2 - name / 2, event.getY() - 9, 0xFFFFFF);
         RenderSystem.enableBlend();
@@ -103,13 +103,13 @@ public final class PaintedBossBar {
         // Notches every tenth, as vanilla's notched bar has.
         for (int i = 1; i < 10; i++) g.fill(cx + CHANNEL_W * i / 10, cy, cx + CHANNEL_W * i / 10 + 1, cy + CHANNEL_H, 0x66000000);
         style.channel(g, x, y, look);
-        float pulse = .8F + .2F * Mth.sin(tick * .2F);
+        float pulse = .8F + .2F * Mth.sin(time * .2F);
         int glow = colour;
         if (style.seats()) {
             // A new phase (or the bar's first frame) seats: its light flashes white and settles into the colour.
             long[] seat = SEAT.computeIfAbsent(boss.getId(), k -> new long[]{colour, tick});
             if (seat[0] != colour) { seat[0] = colour; seat[1] = tick; }
-            float flash = Mth.clamp(1 - (time - seat[1]) / SEAT_TICKS, 0, 1);
+            float flash = Mth.clamp(1 - (tick - seat[1] + partial) / SEAT_TICKS, 0, 1);
             if (flash > 0) { glow = mix(colour, 0xFFFFFF, .8F * flash); pulse = Math.max(pulse, 1); }
         }
         g.setColor(((glow >> 16) & 255) / 255F * pulse, ((glow >> 8) & 255) / 255F * pulse, (glow & 255) / 255F * pulse, 1);

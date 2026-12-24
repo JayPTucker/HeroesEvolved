@@ -66,6 +66,7 @@ public final class VolumeTitle {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         at = struck;
+        com.jayptucker.heroesevolved.client.Warmup.picture(CHAPTER);
         double best = Double.MAX_VALUE;
         Vec3 east = FlareSkyRenderer.sunAt(VolumeGeometry.EAST), west = FlareSkyRenderer.sunAt(VolumeGeometry.WEST);
         for (int i = 0; i < WAYS; i++) {

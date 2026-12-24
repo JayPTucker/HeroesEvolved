@@ -120,8 +120,9 @@ public record AdminActionPayload(
         /** Nothing is set for anyone, and nobody is marked. */
         NEW_POWER_CLEAR_ALL,
         /**
-         * Puts the story at the line whose id is {@code argument} (admin/AdminLayout), for the selected player:
-         * {@code value} 0 only asks what that would change (the answer comes back in the menu's state), 1 does it.
+         * Puts the story at the line whose id is {@code argument} (admin/AdminLayout; "reveal:cut" is its stop "cut"), for the
+         * selected player: {@code value} 0 only asks what that would do (the answer comes back in the menu's state), 1 changes
+         * the story alone, 2 takes them there, 3 takes everyone online, and 4 stops whoever is on the way (admin/AdminJump).
          */
         STORY_GO,
         /**

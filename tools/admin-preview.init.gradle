@@ -16,6 +16,7 @@ allprojects {
                         programArguments.addAll('--width', '1280', '--height', '720')
                         systemProperty('heroes.preview.admin', 'true')
                         if (project.hasProperty('only')) systemProperty('heroes.preview.only', project.property('only').toString())
+                        if (project.hasProperty('jumps')) systemProperty('heroes.preview.jumps', project.property('jumps').toString())
                     }
                 }
             }

@@ -52,6 +52,9 @@ public final class Yard {
     /** Where people who are brought stand: just inside the gate. */
     private static final double[][] SPOTS = {{19.5, 3.5}, {21.5, 3.5}, {17.5, 3.5}, {20.5, 5.5}, {18.5, 5.5}, {22.5, 5.5}, {15.5, 4.5}, {13.5, 4.5}};
 
+    /** One of its spots in the yard, {@code i} counted round, in Noonday's own numbers. */
+    static double[] spot(int i) { return SPOTS[i % SPOTS.length]; }
+
     private static int rests;
 
     private Yard() {}

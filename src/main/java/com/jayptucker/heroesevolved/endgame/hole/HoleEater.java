@@ -46,7 +46,8 @@ import java.util.stream.StreamSupport;
  * flies each block in as it goes (client/hole/HoleEatClient, HoleArt); the edge itself is {@link EatFront}. Loose things
  * (mobs, items, crystals) are hauled in as the edge passes them; a tamed or named creature is spat out at the world's
  * spawn instead. Anything left behind (a chunk that wasn't loaded as the edge passed, a traveller's arrival platform) is
- * swept up as it is found, for as long as the hole is open. What it eats never comes back.
+ * swept up as it is found, for as long as the hole is open. What it eats never comes back (but the console can have the
+ * island itself made anew: {@link EndIsland}).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class HoleEater {
@@ -78,7 +79,7 @@ public final class HoleEater {
         HeroesEvolved.LOGGER.info("The black hole will eat the End from {}", at);
     }
 
-    /** When the console's Eat was first pressed (it asks twice: what it eats never comes back). */
+    /** When the console's Eat was first pressed (it asks twice: what was built there never comes back). */
     private static long armed = -1000;
     /** How long a first press of Eat waits for the second, in ticks. */
     static final int ARMED_TICKS = 200;
@@ -93,12 +94,12 @@ public final class HoleEater {
         long now = server.overworld().getGameTime();
         if (now - armed > ARMED_TICKS) {
             armed = now;
-            return "Eating the End can't be undone: the island, its pillars, portals and gateways and everything built round them"
-                    + " go into the hole for good. Press Eat again within 10 s to begin.";
+            return "The island, its pillars, portals and gateways and everything built round them go into the hole. The island can be"
+                    + " brought back; what was built there can't. Press Eat again within 10 s to begin.";
         }
         armed = -1000;
         begin(end, now);
-        return "The black hole is eating the End now. What it eats never comes back.";
+        return "The black hole is eating the End now. Bring the island back makes the island anew afterwards, not what was built on it.";
     }
 
     /** The console's reset: it stops (what it ate stays gone), and clients stop drawing it. */
@@ -159,6 +160,7 @@ public final class HoleEater {
             });
         }
         data.ate(ate[0]);
+        if (ate[0] > 0 && only == null) data.bitten(true);
         loose(end, data.at(), to);
         if (!done) {
             sound(end, data.at(), now, ate[0]);

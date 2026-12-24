@@ -526,7 +526,7 @@ final class CryoArt {
     /** Snow falling (and drifting round) in a column, deterministic so every viewer sees the same. */
     static void snowfall(Canvas c, Vec3 centre, float radius, float height, float swirl, float alpha, int seed) {
         if (!c.glow() || alpha < .01F) return;
-        float now = c.tick() + c.tickPartial();
+        float now = c.tick() % 24000 + c.tickPartial();
         int flakes = minimal() ? 10 : 30;
         for (int i = 0; i < flakes; i++) {
             float fall = (now * (.02F + .02F * hash(seed, i)) + hash(seed, i + 40)) % 1;
@@ -601,7 +601,7 @@ final class CryoArt {
             }
             case CRYO_WHITEOUT -> {
                 float life = 14, alpha = fade(t, life, 2, 2), r = Math.max(2, size);
-                float spin = (c.tick() + c.tickPartial()) * .006F;
+                float spin = (c.tick() % 24000 + c.tickPartial()) * .006F;
                 hexRing(c, o.add(0, .08, 0), UP, r, .05F, spin, alpha * .8F);
                 feather(c, o.add(0, .05, 0), UP, r, 1, alpha * .45F, seed);
                 snowfall(c, o, r, 5, .03F, alpha, 7);
@@ -637,7 +637,7 @@ final class CryoArt {
                 Vec3 dir = path.normalize(), side = (Math.abs(dir.y) > .9 ? new Vec3(1, 0, 0) : UP).cross(dir).normalize(), up = side.cross(dir);
                 Vec3 prev = o;
                 for (int i = 1; i <= 10; i++) {
-                    double u = i / 10.0, phase = (c.tick() + c.tickPartial()) * .3 + u * 10;
+                    double u = i / 10.0, phase = (c.tick() % 24000 + c.tickPartial()) * .3 + u * 10;
                     Vec3 p = o.add(path.scale(u)).add(side.scale(Math.sin(phase) * .06 * u)).add(up.scale(Math.cos(phase) * .06 * u));
                     frostLine(c, prev, p, .018F, alpha, alpha);
                     prev = p;
@@ -1502,7 +1502,7 @@ final class CryoArt {
         float present = f * grow * (1 - apart);
         if (present > .01F && c.soft()) {
             int puffs = minimal() ? 5 : 11;
-            float spin = (c.tick() + c.tickPartial()) * .02F;
+            float spin = (c.tick() % 24000 + c.tickPartial()) * .02F;
             for (int i = 0; i < puffs; i++) {
                 float ang = hash(seed, i) * TWO_PI + spin * (i % 2 == 0 ? 1 : -1), r = i == 0 ? 0 : cr * (.35F + .65F * hash(seed, i + 20)) * (.5F + .5F * grow) * (1 + apart * .5F);
                 Vec3 at = cloud.add(cos(ang) * r, (hash(seed, i + 40) - .5) * .7 - apart * 1.2, sin(ang) * r);
@@ -1567,8 +1567,8 @@ final class CryoArt {
         if (caster instanceof Player p) palmsTo(c, p, sky.add(0, -.2, 0), reach, 1.4F, thread);
         float rime = smooth(frostAt, loose, t) * f * (1 - smooth(shut, shut + 3, t));
         if (rime > .01F) {
-            hexRing(c, sky.add(0, -.1, 0), UP, mouth * 1.1F, .05F, (c.tick() + c.tickPartial()) * .01F, rime);
-            hexRing(c, sky.add(0, -.1, 0), UP, mouth * .8F, .03F, -(c.tick() + c.tickPartial()) * .015F, rime * .6F);
+            hexRing(c, sky.add(0, -.1, 0), UP, mouth * 1.1F, .05F, (c.tick() % 24000 + c.tickPartial()) * .01F, rime);
+            hexRing(c, sky.add(0, -.1, 0), UP, mouth * .8F, .03F, -(c.tick() % 24000 + c.tickPartial()) * .015F, rime * .6F);
             feather(c, sky.add(0, -.12, 0), UP, mouth * 1.2F, smooth(frostAt, loose, t), rime * .7F, seed);
         }
         if (t >= loose && t < loose + 4 && c.glow()) c.glow(sky.add(0, -.3, 0), mouth * 1.3F, CORE, f * (1 - smooth(loose, loose + 4, t)));
@@ -1579,7 +1579,7 @@ final class CryoArt {
         if (pouring > .01F) {
             double low = sky.y - drop * front;
             int billows = minimal() ? 5 : 12;
-            float flow = (c.tick() + c.tickPartial()) * .35F;
+            float flow = (c.tick() % 24000 + c.tickPartial()) * .35F;
             if (c.soft()) for (int i = 0; i < billows; i++) {
                 double y = sky.y - ((hash(seed, i) * drop + flow) % drop);
                 if (y < low - .3) continue;
