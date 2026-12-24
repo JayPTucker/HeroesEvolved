@@ -305,7 +305,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Redshift's element is speed. Reactions happen on their own. All of these work now but
-Duplication's and Mirage's, which are what those pairs will do. The five newest powers' are described in full in
+Mirage's, which is what that pair will do. The five newest powers' are described in full in
 [new-power-reactions.md](new-power-reactions.md), with what they do as enemies.
 
 | With | What happens |
@@ -315,7 +315,7 @@ Duplication's and Mirage's, which are what those pairs will do. The five newest 
 | Worldwalking (the between) | Run through a friend's seam (they need two open) and you keep your speed and are flung out of the one they'd come out of. Your road goes through with you, so your light comes out of the seam too |
 | Heavyweight (strength) | **Wait for It.** A Heavyweight carried down your open road weighs nothing on it. A second after they stop their weight comes after them, one slab at a time, through whoever is on the road |
 | Shade (shadow) | **Hold That Pose.** Shade strikes at one of your late images, and the touch runs down the whole road: every image's shadow hits whoever stands beside it |
-| Duplication (copies) | A copy on your road has late light of its own |
+| Duplication (copies) | **Fashionably Late.** One of them who stands on your road has late light of its own. For 3 seconds, what is aimed at it lands on that |
 | Mirage (illusion) | A false wolf set on your road runs it, too fast for anybody to stop and doubt. It's believed by the time it arrives |
 | Overgrowth (growth) | **Before You Know It.** Sprouts you run close by grow on, but foes go on seeing two seed leaves until your light comes home |
 | Entropy (decay) | **Stripped.** A handprint on your back is on every late image. Each one that goes through a foe on its way home takes a piece of what they wear |
