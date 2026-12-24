@@ -85,6 +85,16 @@ public final class MorphClient {
 
         public int owner() { return owner; }
 
+        /** One of a Duplicator's bodies does as {@code maker} does while {@code near}: crouches when they do, and draws the bow they are drawing. */
+        public void like(LivingEntity maker, boolean near) {
+            setPose(near && maker.isCrouching() ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
+            boolean using = near && maker.isUsingItem();
+            setLivingEntityFlag(LIVING_ENTITY_FLAG_IS_USING, using);
+            setLivingEntityFlag(LIVING_ENTITY_FLAG_OFF_HAND, using && maker.getUsedItemHand() == net.minecraft.world.InteractionHand.OFF_HAND);
+            useItem = using ? getItemInHand(maker.getUsedItemHand()) : net.minecraft.world.item.ItemStack.EMPTY;
+            useItemRemaining = using ? maker.getUseItemRemainingTicks() : 0;
+        }
+
         @Override public PlayerSkin getSkin() {
             var connection = Minecraft.getInstance().getConnection();
             var info = connection == null ? null : connection.getPlayerInfo(copied.getId());
@@ -436,6 +446,7 @@ public final class MorphClient {
     @SubscribeEvent public static void nameTag(RenderNameTagEvent event) {
         if (event.getEntity() instanceof Double copy && copy.owner() >= 0 && copy.owner() == idOf(Minecraft.getInstance().getCameraEntity()))
             event.setCanRender(TriState.FALSE);
+        com.jayptucker.heroesevolved.entity.client.ShapeDecoyRenderer.name(event);
     }
 
     private static int idOf(@Nullable Entity entity) { return entity == null ? Integer.MIN_VALUE : entity.getId(); }

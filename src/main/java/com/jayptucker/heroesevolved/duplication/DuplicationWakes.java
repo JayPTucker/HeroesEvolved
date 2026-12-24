@@ -30,7 +30,7 @@ public final class DuplicationWakes implements AwakeningScene {
     /** After the release: when the two of them are where they were going, when they look at each other, and when they are one again. */
     public static final int APART = DuplicationMotion.APART, LOOK = DuplicationMotion.LOOK, HANDS = DuplicationMotion.HANDS, JOINS = DuplicationMotion.JOINS;
     public static final int RELEASES = 54;
-    static final double SIDE = 1.45;
+    public static final double SIDE = 1.45;
     private final Map<UUID, Assailant> foes = new HashMap<>();
 
     @Override public void begin(Who who) { foes.put(who.owner().getUUID(), Assailant.of(who, 14)); }

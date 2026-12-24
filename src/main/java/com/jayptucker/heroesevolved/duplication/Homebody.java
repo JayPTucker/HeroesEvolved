@@ -86,7 +86,7 @@ public final class Homebody extends SavedData {
         if (level == null) { say(p, "duplication.heroesevolved.too_far_home"); return false; }
         Selves.of(p).foldAll(false);
         Told.screen(p);
-        show(p, Piece.DUP_FALL, p.position(), p.position().add(p.getLookAngle()), 1, null, 0);
+        show(p, Piece.DUP_FALL, p.position(), p.position().add(p.getLookAngle()), 1, p, 0);
         sound(p, p.position(), SoundEvents.BOOK_PAGE_TURN, 1.4F, .8F);
         arrive(p, home, level);
         p.heal(home.hearts);
@@ -114,7 +114,7 @@ public final class Homebody extends SavedData {
         Home home = wields(p) ? of(p) : null;
         ServerLevel level = home == null ? null : reach(p, home);
         if (level == null) return false;
-        show(p, Piece.DUP_FALL, p.position(), p.position().add(p.getLookAngle()), 1, null, 0);
+        show(p, Piece.DUP_FALL, p.position(), p.position().add(p.getLookAngle()), 1, p, 0);
         sound(p, p.position(), SoundEvents.BOOK_PAGE_TURN, 1.6F, .5F);
         if (!p.serverLevel().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) p.getInventory().dropAll();
         p.setHealth(1);

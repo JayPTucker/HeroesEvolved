@@ -437,6 +437,12 @@ public final class DuplicationMotion {
             .to(AWAKENED + JOINS + 5, BodyPose.torso(-9, 8, 5).hips(.4, 0).stand(1.2, 0, 1.2, 0).head(-10, .1), Ease.SNAP)
             .to(AWAKENED + JOINS + 13, BodyPose.torso(9, 0, 0).stand(.6, 0, .6, 0).head(22, 0), Ease.SMOOTH);
 
+    /** Waking, how far to their main side their own body has stepped, {@code age} ticks in, in blocks. */
+    public static double aside(double age) {
+        double t = age - AWAKENED;
+        return DuplicationWakes.SIDE * ease(t / APART) * (1 - ease((t - JOINS + 7) / 8));
+    }
+
     /** The body at an age: every pose this power shows. */
     public static BodyPose body(ArmPose pose, float age) {
         return switch (pose) {

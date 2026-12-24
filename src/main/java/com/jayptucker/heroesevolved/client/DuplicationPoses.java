@@ -1,14 +1,19 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.duplication.DuplicationMotion;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
+import com.jayptucker.heroesevolved.motion.BodyPose;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
+
+import java.util.function.Consumer;
 
 import static com.jayptucker.heroesevolved.duplication.DupGeometry.*;
 import static com.jayptucker.heroesevolved.duplication.DuplicationMotion.*;
@@ -26,7 +31,57 @@ public final class DuplicationPoses {
 
     public static void third(PlayerModel<?> model, ArmPose pose, int id, float time, float aimX, float aimY,
                              ModelPart main, ModelPart off, float in) {
-        float age = ClientArmPoseState.ageTicks(id);
+        third(model, pose, ClientArmPoseState.ageTicks(id), time, aimX, aimY, main, off, in);
+    }
+
+    /**
+     * One of a player drawn on a model of ours ({@link PaperFigure}), {@code age} ticks into {@code pose}, on legs that are
+     * running by {@code run} (0 to 1) at {@code stride}. {@code mirrored}: the other way round, as in a mirror.
+     */
+    public static Consumer<PlayerModel<?>> doing(AbstractClientPlayer who, ArmPose pose, float age, float stride, float run, boolean mirrored) {
+        float in = (who.getMainArm() == HumanoidArm.RIGHT ? -1 : 1) * (mirrored ? -1 : 1);
+        return m -> {
+            if (run > 0) {
+                m.rightLeg.xRot = Mth.cos(stride) * 1.15F * run;
+                m.leftLeg.xRot = -Mth.cos(stride) * 1.15F * run;
+                m.rightArm.xRot = -Mth.cos(stride) * .9F * run;
+                m.leftArm.xRot = Mth.cos(stride) * .9F * run;
+            }
+            if (pose != null && owns(pose)) {
+                third(m, pose, age, age, -Mth.HALF_PI, 0, in < 0 ? m.rightArm : m.leftArm, in < 0 ? m.leftArm : m.rightArm, in);
+                BodyMotion.bend(m, DuplicationMotion.body(pose, age).grounded(1 - run), -in);
+            } else BodyMotion.bend(m, BodyPose.torso(10 * run, 0, 0).grounded(1 - run), -in);
+        };
+    }
+
+    /** Hand in hand with the next on each side: arms out and down, by {@code spread} from hanging. */
+    public static Consumer<PlayerModel<?>> linked(float spread, float stride, float run, float fold) {
+        return m -> {
+            m.rightLeg.xRot = Mth.cos(stride) * .9F * run;
+            m.leftLeg.xRot = -Mth.cos(stride) * .9F * run;
+            m.rightArm.zRot = spread;
+            m.leftArm.zRot = -spread;
+            BodyMotion.bend(m, BodyPose.torso(fold, 0, 0).grounded(1 - run), 1);
+        };
+    }
+
+    /** Doing what they are doing this moment, as their own body is drawn doing it. */
+    public static Consumer<PlayerModel<?>> like(AbstractClientPlayer who, float partial) {
+        return m -> {
+            com.jayptucker.heroesevolved.client.effects.Likeness.hold(m, who);
+            m.crouching = who.isCrouching();
+            m.riding = who.isPassenger();
+            m.attackTime = who.getAttackAnim(partial);
+            float body = Mth.rotLerp(partial, who.yBodyRotO, who.yBodyRot), head = Mth.rotLerp(partial, who.yHeadRotO, who.yHeadRot);
+            m.prepareMobModel(cast(who), who.walkAnimation.position(partial), who.walkAnimation.speed(partial), partial);
+            posed(m, who, who.walkAnimation.position(partial), who.walkAnimation.speed(partial), who.tickCount + partial, Mth.wrapDegrees(head - body), who.getViewXRot(partial));
+        };
+    }
+    @SuppressWarnings("unchecked") private static <T extends net.minecraft.world.entity.LivingEntity> T cast(AbstractClientPlayer who) { return (T) who; }
+    @SuppressWarnings("unchecked") private static void posed(PlayerModel<?> m, AbstractClientPlayer who, float at, float speed, float age, float yaw, float pitch) { ((PlayerModel<AbstractClientPlayer>) m).setupAnim(who, at, speed, age, yaw, pitch); }
+
+    private static void third(PlayerModel<?> model, ArmPose pose, float age, float time, float aimX, float aimY,
+                              ModelPart main, ModelPart off, float in) {
         float breath = Mth.sin(time * .19F) * .02F;
         boolean right = main == model.rightArm;
         ModelPart leg = right ? model.rightLeg : model.leftLeg, stand = right ? model.leftLeg : model.rightLeg;

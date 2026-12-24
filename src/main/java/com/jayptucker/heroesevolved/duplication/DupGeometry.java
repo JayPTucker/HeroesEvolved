@@ -154,7 +154,7 @@ public final class DupGeometry {
         return new Vec3(Math.cos(a) * far, .12 + row * .46, Math.sin(a) * far);
     }
     public static final int ARMS = 12, ARMS_CLOSE = 12, ARMS_LASTS = 172;
-    public static final double ARMS_WIDE = 4.6;
+    public static final double ARMS_WIDE = 3.7;
     public static final int PLUS_LASTS = 240;
     public static final double PLUS = 24;
 }

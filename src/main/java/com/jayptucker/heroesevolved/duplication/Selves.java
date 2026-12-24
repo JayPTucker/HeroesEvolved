@@ -430,6 +430,7 @@ public final class Selves {
             if (food <= 6) p.causeFoodExhaustion(1.2F * ones.size());
         }
         if (now % 10 == 0 && !ones.isEmpty()) tell();
+        flag(p, DuplicationService.EYES, !ones.isEmpty() && has(p, "eyes_in_the_back"));
     }
 
     /** What is healed is healed in all of them alike: called before it lands, with how much will. */
