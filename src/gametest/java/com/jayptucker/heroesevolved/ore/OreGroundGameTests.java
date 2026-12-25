@@ -112,7 +112,7 @@ public final class OreGroundGameTests {
             h.assertTrue(CentrifugeBlockEntity.spin(level, new ItemStack(OreItems.DAYGLASS_SHARD.get())) == null && !machine.canPlaceItem(CentrifugeBlockEntity.INPUT, new ItemStack(Items.COBBLESTONE)),
                     "It takes no glass and no stone");
             var spins = CentrifugeBlockEntity.spins(level);
-            h.assertTrue(spins.stream().anyMatch(s -> s.in().is(Items.RAW_GOLD) && s.count() == 2), "JEI's list has the vanilla metals too: " + spins.size());
+            h.assertTrue(spins.stream().anyMatch(s -> s.in().is(Items.RAW_GOLD) && s.finds().getFirst().makes().getCount() == 2), "JEI's list has the vanilla metals too: " + spins.size());
         } finally { level.removeBlock(at, false); }
         h.succeed();
     }
