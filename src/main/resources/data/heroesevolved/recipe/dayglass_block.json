@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AAA",
+    "AAA",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "heroesevolved:dayglass_shard"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:dayglass_block",
+    "count": 1
+  }
+}

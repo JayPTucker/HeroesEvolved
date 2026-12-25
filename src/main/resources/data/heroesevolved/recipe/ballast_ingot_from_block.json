@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "heroesevolved:ballast_block"
+    }
+  ],
+  "result": {
+    "id": "heroesevolved:ballast_ingot",
+    "count": 9
+  }
+}

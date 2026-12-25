@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LDL",
+    "DHD",
+    "LDL"
+  ],
+  "key": {
+    "D": {
+      "item": "heroesevolved:dayglass_shard"
+    },
+    "L": {
+      "item": "heroesevolved:leaded_glass"
+    },
+    "H": {
+      "item": "heroesevolved:helixite_lamp"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:daylight_lamp",
+    "count": 2
+  }
+}

@@ -18,11 +18,13 @@ import java.util.List;
 
 /**
  * One piece of a protective suit. The radiation suit's lead lining is heavy: each piece slows its wearer by
- * {@link #LEAD_DRAG}. The velocity suit weighs nothing worth mentioning.
+ * {@link #LEAD_DRAG}. The velocity suit slips through the air: each piece makes anybody, speedster or not, {@link #WEAVE} faster.
  */
 public class SuitArmorItem extends ArmorItem {
     /** Movement lost to each piece of lead-lined radiation suit. */
     public static final double LEAD_DRAG = 0.03;
+    /** Movement each piece of velocity suit gives. */
+    public static final double WEAVE = 0.05;
 
     private final Suits.Kind kind;
     private ItemAttributeModifiers modifiers;
@@ -38,9 +40,10 @@ public class SuitArmorItem extends ArmorItem {
     public ItemAttributeModifiers getDefaultAttributeModifiers() {
         if (modifiers == null) {
             ItemAttributeModifiers base = super.getDefaultAttributeModifiers();
-            modifiers = kind != Suits.Kind.RADIATION ? base : base.withModifierAdded(Attributes.MOVEMENT_SPEED,
-                    new AttributeModifier(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "lead_lining_" + getType().getName()),
-                            -LEAD_DRAG, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
+            boolean lead = kind == Suits.Kind.RADIATION;
+            modifiers = base.withModifierAdded(Attributes.MOVEMENT_SPEED,
+                    new AttributeModifier(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, (lead ? "lead_lining_" : "velocity_weave_") + getType().getName()),
+                            lead ? -LEAD_DRAG : WEAVE, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
                     EquipmentSlotGroup.bySlot(getEquipmentSlot()));
         }
         return modifiers;

@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * A new-world power's resource, carried where everyone can see it (Aurora's Lodes, Sunborn's Daylight), and its
@@ -44,8 +45,17 @@ public abstract class Reserve {
 
     private final ResourceLocation power;
     private final Map<UUID, Pool> pools = new HashMap<>();
+    private static final List<Reserve> ALL = new CopyOnWriteArrayList<>();
 
-    protected Reserve(ResourceLocation power) { this.power = power; }
+    protected Reserve(ResourceLocation power) { this.power = power; ALL.add(this); }
+
+    /** Whether something from outside can put some of it back (Lodes, Daylight, Bark, Grey: what is carried, and not a count of what is out). */
+    protected boolean refills() { return false; }
+
+    /** Puts {@code share} of whatever {@code p}'s power carries back in them ({@code ore/DoseItem}). */
+    public static void refresh(ServerPlayer p, double share) {
+        for (Reserve r : ALL) if (r.refills() && r.authorized(p)) { r.give(p, r.capacity(p) * share, false); r.sync(p, true); }
+    }
 
     public final ResourceLocation power() { return power; }
 

@@ -251,6 +251,7 @@ final class PieceArt {
                  SHIFT_SKIN, SHIFT_SKIN_SLIP, SHIFT_FERAL, SHIFT_PECK -> ShapeArt.draw(c, a, t);
             case DAMPENER_FIELD, DAMPENER_SHOT, DAMPENER_HIT, DAMPENER_MARK, DAMPENER_CHARGE -> DampenerArt.draw(c, a, t);
             case HELIX_CORONA, HELIX_ECLIPSED, HELIX_BEAM, ECLIPSE_THREAD, ECLIPSE_LIT, ECLIPSE_SOAK -> HelixArt.draw(c, a, t);
+            case SKY_BUBBLE, SKY_HOLDS, PAD_THROW -> SkyArt.draw(c, a, t);
             case LAST_LIGHT -> LastLightArt.draw(c, a, t);
             case HYDRO_WHIP, HYDRO_SNARE, HYDRO_WAVE, HYDRO_TENDRIL, HYDRO_BURST, HYDRO_SPLASH, HYDRO_WHIRLPOOL,
                     HYDRO_DELUGE, HYDRO_LASH, HYDRO_DAGGER, HYDRO_WHEEL, HYDRO_FLOW, HYDRO_VAULT, HYDRO_UNDERTOW, HYDRO_LOADED,

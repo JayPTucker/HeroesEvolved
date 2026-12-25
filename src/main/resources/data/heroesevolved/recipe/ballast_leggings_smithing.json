@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "item": "minecraft:netherite_leggings"
+  },
+  "addition": {
+    "item": "heroesevolved:ballast_ingot"
+  },
+  "result": {
+    "id": "heroesevolved:ballast_leggings",
+    "count": 1
+  }
+}
