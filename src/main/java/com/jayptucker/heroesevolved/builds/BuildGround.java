@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.builds;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
 import com.jayptucker.heroesevolved.town.TownStructure;
@@ -117,7 +118,8 @@ public final class BuildGround {
             tries++;
             double a = random.nextDouble() * Math.PI * 2, off = random.nextDouble() * (far - near + tries * 4), bad = off / (across + 250);
             int gx = Math.round((float) (from.x + Math.cos(a) * (near + off)) / step), gz = Math.round((float) (from.z + Math.sin(a) * (near + off)) / step), x = gx * step, z = gz * step;
-            if (bad >= worst || Math.hypot(x - from.x, z - from.z) < near || takes(taken, town, x, z, round)) continue;
+            // (And clear of where everybody lands, round the first town.)
+            if (bad >= worst || Math.hypot(x - from.x, z - from.z) < near || takes(taken, town, x, z, round) || town != null && town.near(new BlockPos(x, 0, z), round + NewWorldGeometry.TOWN_MOST)) continue;
             // (Its corners and edges first: most places are given up on there.)
             int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE, k = 0, sunk = 0;
             for (int dx = -n; dx <= n; dx += n) for (int dz = -n; dz <= n; dz += n) {

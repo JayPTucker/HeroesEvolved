@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.meteor.Meteors;
 import com.jayptucker.heroesevolved.network.BuildFallPayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.newworld.Landfall;
+import com.jayptucker.heroesevolved.newworld.LandingAhead;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.newworld.NewWorldGen;
@@ -303,6 +304,8 @@ public final class BuildFalls {
             List<BuildGround.Taken> taken = wrecks(f.level);
             taken.addAll(f.spoilt);
             for (ServerPlayer p : f.level.players()) taken.add(new BuildGround.Taken(p.getX(), p.getZ(), f.nobody() - f.round() - BuildGround.BESIDE));
+            // (Those still falling have no other place yet than where they will be.)
+            if (NewWorld.WORLD.equals(f.level.dimension())) for (BlockPos p : LandingAhead.taken(f.level)) taken.add(new BuildGround.Taken(p.getX(), p.getZ(), f.nobody() - f.round() - BuildGround.BESIDE));
             for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null) taken.add(new BuildGround.Taken(o.spot().x, o.spot().z, o.round()));
             Vec3 from = f.owner.position();
             int near = f.near, far = f.far, across = f.copy.across(), round = f.round(), tries = f.tries;
@@ -358,6 +361,13 @@ public final class BuildFalls {
         for (Landed l : LANDED) if (l.level == level) out.add(l.on);
         if (NewWorld.WORLD.equals(level.dimension())) for (Builds.Build b : Builds.get(level.getServer()).all()) if (b.fell && b.at != null) out.add(new BuildGround.Taken(b.at.getX(), b.at.getZ(), Wreck.round(b.size)));
         return out;
+    }
+
+    /** Whether a build lies, or is about to come down, within {@code r} blocks of {@code at}: nobody lands there. */
+    public static boolean near(ServerLevel level, BlockPos at, int r) {
+        List<BuildGround.Taken> taken = wrecks(level);
+        for (Fall f : FALLS) if (f.level == level && f.spot() != null) taken.add(new BuildGround.Taken(f.spot().x, f.spot().z, f.round()));
+        return taken.stream().anyMatch(t -> Math.hypot(at.getX() - t.x(), at.getZ() - t.z()) < t.round() + r);
     }
 
     private static void again(Fall f) { f.let(); f.land = null; f.stage = Stage.LOOK; }

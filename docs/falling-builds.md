@@ -27,8 +27,10 @@ Your build in the old world is **not touched**. What falls is a copy.
 
 - It comes down **120 to 260 blocks away**, on open land: never within 80 blocks of a player, on anything a player has
   built, or on a town or other structure. **A great one comes down further off,** so that nobody is under any part of it: a
-  town 144 blocks wide 160 to 300 blocks away, one 512 wide 420 to 560, and more if there is no good ground nearer. It
-  keeps its whole width clear of every player, the first town, Noonday, the relay masts and every other build that falls.
+  town 144 blocks wide at least 160 blocks away, one 512 wide at least 420, and more if there is no good ground nearer. It
+  keeps its whole width clear of every player, the first town and the ring round it where everyone lands, Noonday, the relay
+  masts and every other build that falls.
+- **Whoever comes to the new world later** doesn't land on a build that has already come down there.
 - It comes **once**. If you have more than one, the next follows 45 seconds later or more.
 - Leave before it comes and it waits for you.
 - **A build whose owner stays in the old world** is still seen in space. It falls only if they come through.

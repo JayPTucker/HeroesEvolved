@@ -3,10 +3,12 @@ package com.jayptucker.heroesevolved.builds;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
 import com.jayptucker.heroesevolved.endgame.hole.DriftGeometry;
+import com.jayptucker.heroesevolved.newworld.LandingAhead;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldGameTests;
 import com.jayptucker.heroesevolved.newworld.NewWorldGen;
+import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.town.FirstTown;
@@ -315,7 +317,9 @@ public final class GreatBuildGameTests {
             // (What is over a bite still hangs on to the rest.)
             h.assertTrue(rests >= columns * .75, "It stands on the ground: " + rests + " of " + columns);
             // Clear of the first town, of every other town, mast and Noonday, and of who it belongs to.
-            h.assertTrue(!FirstTown.near(world, land, f.round()) && claim[0].free(), "Nowhere near anything that stands there");
+            h.assertTrue(!FirstTown.near(world, land, f.round() + NewWorldGeometry.TOWN_MOST) && claim[0].free(), "Nowhere near anything that stands there, or where people land round the first town");
+            h.assertTrue(LandingAhead.taken(world).stream().noneMatch(down -> Math.hypot(down.getX() - land.getX(), down.getZ() - land.getZ()) < f.nobody()), "Nor on where anybody came down, or will");
+            h.assertTrue(BuildFalls.near(world, land.offset(f.round() + 30, 0, 0), 40) && !BuildFalls.near(world, land.offset(0, 0, 100000), 40), "And nobody will come down on it");
             h.assertTrue(f.land.subtract(p.position()).horizontalDistance() > f.round() + 20, "Nor on top of them");
             h.assertTrue(f.setting.slowest < 60_000_000 || SIDE > 200, "The server is never held up: " + f.setting.slowest / 1_000_000 + " ms");
             BuildFalls.cancel();

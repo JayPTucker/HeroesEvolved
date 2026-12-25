@@ -77,9 +77,13 @@ public final class Freighter extends Dungeon {
     static final int SETTLED_SHORE = 1, SETTLED_INLAND = 4;
     /** What water close by is worth against flat ground, in blocks of slope: she lies by it wherever there is any to be had. */
     private static final double SHORE = 40;
+    /** No nearer than this to the first town's bell: everyone comes down round it ({@code newworld/LandingSpots}), some after she has been given her place. */
+    static final int CLEAR_OF_TOWN = 430;
 
     /** Wide enough for all of her, her bow on dry land; her sides and stern may lie in the shallows. Best of all beside water. */
     @Override public Double judge(ServerLevel level, BlockPos at) {
+        BlockPos bell = com.jayptucker.heroesevolved.town.FirstTown.bell(level);
+        if (bell != null && Math.hypot(at.getX() - bell.getX(), at.getZ() - bell.getZ()) < CLEAR_OF_TOWN) return null;
         int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE, wet = 0, sea = level.getSeaLevel();
         for (int dx = -72; dx <= 72; dx += 36) for (int dz = -14; dz <= 14; dz += 14) {
             int y = LandingSpots.height(level, at.getX() + dx, at.getZ() + dz);
