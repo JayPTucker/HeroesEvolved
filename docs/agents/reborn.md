@@ -17,6 +17,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | Guynorman's kitchen table, his radios | `reborn/KitchenTable`, `reborn/Radios` (096.30: the radio mod wants three figures and two, and clears any other as it is carried; `Radios.call` is how he talks to them from here on), `turning/Neighbour` |
 | Lily, and her tour | `reborn/Lily`, `reborn/Tour`; the way through any town on foot is `town/TownWay` |
 | Old Peter: the scene, where he is, what he sells | `reborn/PeterScene`, `reborn/OldPeter`, `reborn/PeterShop` |
+| What he tells anyone who asks about the land, the nights, the ores and what they make | `reborn/PeterLand`; `Dialogue.join` lets a friend sit in on it |
 | "NO!": the sun struck, the girders, the film of it, who runs | `reborn/Girders` (the blow itself is [new-world.md](new-world.md#the-day-the-sun-is-struck)'s), numbers in `GirdersGeometry`, film in `client/reborn/GirdersFilm`, iron and dust in `client/effects/setpiece/GirdersArt`, Redshift's first run in `redshift/FirstRun`; the building is `town/PictureHouse` (standing and fallen) |
 | The run out of town, Peter in front | `reborn/Leaving`, numbers in `LeavingGeometry`, film in `client/reborn/LeavingFilm` |
 | Peter showing them his barn, its first night and first light | `reborn/BarnNight` (`arrived`, `script`, `dawnScript`) |
@@ -87,6 +88,15 @@ is in [new-world.md](new-world.md#the-first-town).
   `BeamGameTests.nobodyIsSentToAPeterWhoIsNotThere` walks every beat in both kinds of world.
 - **A person's idle talk has to know how the story stands.** From the call until they come back without her, Guynorman and Peter have a menu of their own
   (`Neighbour.missing`, `OldPeter.gone`): the first version offered to talk about gulls while his daughter was gone. A new beat asks both what they'd say in it.
+- **A new ore, material, machine or armor of ours needs a `Topic` in `PeterLand`** (or joins one, by `held`): Jay wants Peter to be able to tell
+  players about all of it. `PeterLandGameTests.heKnowsWhatEveryOreIsFor` fails for an ore, a raw ore or an ingot he has nothing to say about. A line says
+  where, with what tool, and what it is good for, in his voice, with no number a server can change.
+- **What he knows of the land is `PeterLand.Know`,** read afresh for every menu, so a line that depends on the story asks that and nothing else. He
+  has no idea what a Sky Shield is for until the readings are out, and says nothing of the tall ones' habits until somebody has told him they came.
+- **A talk anybody can sit in on can change hands,** so what one of its replies does is for `OldPeter.leads(p, him)`, asked as the reply is picked, never
+  for the player it began with: handed on, "[See what he has]" would otherwise have opened the counter for somebody who had walked away.
+- **Menus that are never used up have no last page.** `DialogueTestSupport.lines` follows the same reply to the same question once, however it is come
+  to; without that, reading Peter's took every order of his twenty questions.
 - **Whoever a scene has still answers when they're clicked,** with one short line (`Neighbour.waiting`). Silence reads as broken.
 - **Somebody can come to the shop with a power awake already** (danger or a dawn wakes them). `PeterScene.SOME` remembers that they said so, and the barn answers it.
 - **Nobody speaks of powers in front of Lily or her father.** `RebornSceneGameTests` reads every line and where she is as it is said.
