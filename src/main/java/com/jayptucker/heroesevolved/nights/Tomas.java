@@ -102,10 +102,11 @@ public final class Tomas {
         Dialogue.group(lead, round, he, name(), 78, script(), null);
     }
 
+    /** (Why they come tonight is in it: whoever skipped the First's scene, {@link Felt}, hears it here.) */
     static Dialogue.Script script() {
         return new Dialogue.Script()
                 .say("Don't. Please. We're not with them tonight.")
-                .say("They know you're here. They have all of your names. When it goes quiet, be inside, and shut the door. We can't step through what we can't see through.")
+                .say("They know you're here. They felt one of you wake, and they have all of your names. When it goes quiet, be inside, and shut the door. We can't step through what we can't see through.")
                 .say("And the needles. Tell your people. Nobody who goes after the needles comes home.");
     }
 

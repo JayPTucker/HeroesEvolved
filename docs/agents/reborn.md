@@ -217,6 +217,11 @@ is in [new-world.md](new-world.md#the-first-town).
 
 - **`Nights` decides once per night,** for the whole world, and `NightsData` saves it: `HUNT`, `WATCHER` or `NOTHING`. Groups are `PlayerGroups` 48 blocks
   apart. Three pieces of fallen light in one group (`pieces`) count as a visit on any dry night.
+- **An awakening brings the first visit** (`Nights.due`, `Sleepers.anyWoke`; the user, December 25, 2026): the night of the first new power that wakes in anybody, in the story once the beat is `LOW`. With nothing awake it comes a day
+  later. The order that night: Peter goes home, Guynorman tries his radio (`RadioCalls.holdsTheNight` keeps the night for both), the First feels it (`Felt`), Tomas a few seconds later, thirty seconds of quiet, and then they come. All of it takes
+  a while, so past `TOO_LATE` (midnight) it is the next night's, and nobody is kept from their bed for it.
+- **`Felt` plays once for the world** (`NightsData.felt`), for everybody at once. It waits up to a minute for whoever is talking, asleep, in a dungeon or in another scene. Skipping it counts as seen; everyone leaving in the middle doesn't. Switched off
+  (`Cutscene.FELT`), they come all the same. The console's "The first visit is still to come" makes it due again.
 - **`NightHunt` is one visit:** quiet, a seam each (`SEAM` ticks, shared with `NightArt`), then the pack. Whoever has a foe fights; whoever hasn't takes a
   `post` round the last place they knew. One at a time looks for a `gap` it can see somebody through. **They step only to what they can see** (`EndbornEntity.sees`), which is
   the whole of "shut the door", so never give them a second way in.
@@ -227,7 +232,8 @@ is in [new-world.md](new-world.md#the-first-town).
 - **`NightGround.at` is where one of them can stand** outside: solid top, room for three blocks, not in a town or a dungeon. `side` picks several along the trees.
 - **Everything out there is forgotten with the server** (`Nights.stopped`), and an Endborn whose visit is gone folds away by itself.
 - **`FallenLight.wake` makes a lit monster:** a gifted mob of origin `FALLEN`, marked rolled and touched so nothing else gives it a power, scaled by `MobScaling.keepPace`.
-- Tests: `nights/NightsGameTests` (one batch each). Photographs: `-Ponly=nights`, `-Ponly=guards` (`nights/NightStage`, `gifted/GuardStage`).
+- **A nights test chooses who has woken** (`newpower/WokenTestSupport`) and has no story (`reborn/RebornTestSupport.off`): an earlier test's player may have woken, and the First feels it in the middle of yours.
+- Tests: `nights/NightsGameTests` (one batch each). Photographs: `-Ponly=nights`, `-Ponly=guards` (`nights/NightStage`, `gifted/GuardStage`); the First's two scenes and Tomas after them, for a video: `-Ponly=feltfilm`.
 
 ## Rules for its words
 

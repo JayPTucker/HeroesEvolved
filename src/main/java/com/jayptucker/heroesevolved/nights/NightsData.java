@@ -25,6 +25,8 @@ public final class NightsData extends SavedData {
     int hour = Nights.SOONEST;
     /** The last night they came for anybody, and the first (-1: they never have). */
     long lastHunt = -1, first = -1;
+    /** The night they felt the first new power wake ({@link Felt}; -1: they haven't). */
+    long felt = -1;
     /** The night Tomas said what he had to say (-1: he hasn't). */
     long warned = -1;
     /** Whoever has had tonight's visit, by id. */
@@ -45,6 +47,7 @@ public final class NightsData extends SavedData {
         d.hour = tag.getInt("hour");
         d.lastHunt = tag.getLong("last_hunt");
         d.first = tag.getLong("first");
+        d.felt = tag.contains("felt") ? tag.getLong("felt") : -1;
         d.warned = tag.getLong("warned");
         for (Tag id : tag.getList("came", Tag.TAG_STRING)) d.came.add(id.getAsString());
         for (Tag id : tag.getList("woken", Tag.TAG_STRING)) d.woken.add(id.getAsString());
@@ -59,6 +62,7 @@ public final class NightsData extends SavedData {
         tag.putInt("hour", hour);
         tag.putLong("last_hunt", lastHunt);
         tag.putLong("first", first);
+        tag.putLong("felt", felt);
         tag.putLong("warned", warned);
         tag.put("came", strings(came));
         tag.put("woken", strings(woken));

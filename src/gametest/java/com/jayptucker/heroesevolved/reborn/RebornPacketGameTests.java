@@ -36,7 +36,7 @@ public final class RebornPacketGameTests {
         there(h, GirdersPayload.STREAM_CODEC.cast(), GirdersPayload.STOP);
         there(h, SunStrikePayload.STREAM_CODEC.cast(), SunStrikePayload.OFF);
         there(h, SunStrikePayload.STREAM_CODEC.cast(), new SunStrikePayload(true, Long.MAX_VALUE));
-        for (int film = GirdersPayload.GIRDERS; film <= GirdersPayload.DOOR; film++) {
+        for (int film = GirdersPayload.GIRDERS; film <= GirdersPayload.FELT; film++) {
             there(h, GirdersPayload.STREAM_CODEC.cast(), new GirdersPayload(film, Long.MAX_VALUE, at, 3, -1, 40, two, true, false, List.of(at, at.above(), at.below())));
             there(h, GirdersPayload.STREAM_CODEC.cast(), new GirdersPayload(film, 5, at, 0, 12, -1, List.of(), false, true, List.of()));
         }

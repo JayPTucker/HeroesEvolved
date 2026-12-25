@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.dungeon.EndbornEntity.Act;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity.Kind;
 import com.jayptucker.heroesevolved.dungeon.FreighterGeometry;
 import com.jayptucker.heroesevolved.gifted.MobMoves;
+import com.jayptucker.heroesevolved.newworld.FeltGeometry;
 import com.jayptucker.heroesevolved.newworld.ThroneGeometry;
 import com.jayptucker.heroesevolved.reborn.ShipGeometry;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -211,7 +212,9 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
             HERE = p(.55, .12, 0, -.1, 0, -1.25, .27, 1.26, -1.03, -.38, .11, -.79, -2.14, .12, 1.5, -1.5, 1.5, 0, 12.6),
             // In the seat (ThroneGeometry.KING; the arms lie along its arms, solved against the ship's own drawing): at rest, and leaning out of it.
             ENTHRONED = p(-.08, 0, 0, .06, 0, -.92, -.01, .95, -.44, -.8, 0, -.95, -.64, -1.4, 1.3, -1.33, 1.02, 0, 10.9, 0, 0, .2),
-            LEANS_OUT = p(.34, .1, 0, -.05, 0, -.97, .18, 1.62, -.69, -.5, -.16, -1.55, -1.07, -1.4, 1.3, -1.33, 1.02, 0, 10.9, 0, 0, .2);
+            LEANS_OUT = p(.34, .1, 0, -.05, 0, -.97, .18, 1.62, -.69, -.5, -.16, -1.55, -1.07, -1.4, 1.3, -1.33, 1.02, 0, 10.9, 0, 0, .2),
+            // A jolt through one that stands: up on its toes, its shoulders back, its arms come away from its sides with the hands open.
+            JOLTED = p(-.16, 0, 0, .04, .16, -.2, 0, .3, -.62, -.2, 0, -.3, -.62, .05, 0, -.05, 0, .3, -.5, .02);
 
     /** The pose {@code t} ticks into a list of (tick, pose): eased between each. */
     private static float[] keys(float t, Object... row) {
@@ -277,6 +280,7 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
             }
             case RUNS_IN -> runsIn(t, age);
             case ENTHRONED -> enthroned(t, age);
+            case FEELS -> e.kind() == Kind.FIRST ? knows(t, age) : feels(t, age);
             case DYING -> { float[] m = keys(t, 0, REEL_A, 10, REEL_B, 24, KNEEL, 400, KNEEL); m[TZ] += Mth.sin(age * 1.7F) * .02F * Mth.clamp(t / 60, 0, 1); yield m; }
         };
     }
@@ -331,6 +335,25 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
         m[HX] += .09F * bump(said, 0, 9) + .07F * bump(said, 15, 27) + .1F * bump(said, 38, 54);
         m[HZ] += .1F * bump(said, 14, 40);
         m[JAW] = ThroneGeometry.mouth(ThroneGeometry.KING_LINE, said);
+        return m;
+    }
+    /** The First as it feels one of them wake ({@link FeltGeometry}): it doesn't look up for that. It looks up when it has something to say about it. */
+    private static float[] knows(float t, float age) {
+        float up = smooth((t - FeltGeometry.LOOKS) / 12), says = t - FeltGeometry.KNOWS;
+        float[] m = mix(ENTHRONED, LEANS_OUT, .45F * smooth((says + 4) / 16));
+        m[TX] += Mth.sin(age * .055F) * .014F + .1F * (1 - up);
+        // Its chin on its chest, and a small hard nod with each half of it.
+        m[HX] += .2F * (1 - up) + .1F * bump(t - FeltGeometry.SAYS, 0, 12) + .1F * bump(says, 0, 16);
+        m[HZ] += .1F * (1 - up) - .07F * up;
+        m[JAW] = Math.max(ThroneGeometry.mouth(FeltGeometry.LATE, t - FeltGeometry.SAYS), ThroneGeometry.mouth(FeltGeometry.KNOWS_LINE, says));
+        return m;
+    }
+    /** Those who stand along the hall: still as posts, and then it goes through all of them at once and never quite lets go. */
+    private static float[] feels(float t, float age) {
+        float since = t - FeltGeometry.FEELS, left = since < 0 ? 0 : smooth(since / 2.5F) * (.3F + .7F * (float) Math.exp(-Math.max(0, since - 3) / 7));
+        float[] m = mix(TALL, JOLTED, left);
+        m[HZ] += Mth.sin(age * .023F) * .06F;
+        m[RF] += Mth.sin(age * 1.9F) * .03F * left; m[LF] += Mth.sin(age * 1.7F + 1) * .03F * left;
         return m;
     }
     /** Up from 0 and back over {@code from} to {@code to}. */
@@ -394,7 +417,7 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
         float[] a = act(e, act, held, age);
         if (a != null) {
             float legs = switch (act) { case HOLD, BEARING -> 1 - amount; default -> 1; };
-            float in = act == Act.SPENT || act == Act.THROW || act == Act.HOLD || act == Act.RUNS_IN || act == Act.ENTHRONED ? 1 : smooth(held / 2.5F);
+            float in = act == Act.SPENT || act == Act.THROW || act == Act.HOLD || act == Act.RUNS_IN || act == Act.ENTHRONED || act == Act.FEELS ? 1 : smooth(held / 2.5F);
             if (act == Act.WATCH || act == Act.HANDS || act == Act.CRADLE || act == Act.PART) legs = 1 - amount;
             for (int i = 0; i < SIZE; i++) m[i] = Mth.lerp(i >= RL && i <= LK || i == DROP ? in * legs : in, m[i], a[i]);
         } else if (e.isAggressive() || e.getTarget() != null) m[JAW] += .15F;

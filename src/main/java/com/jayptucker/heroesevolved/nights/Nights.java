@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
 import com.jayptucker.heroesevolved.events.PlayerGroups;
 import com.jayptucker.heroesevolved.events.WorldEvent;
 import com.jayptucker.heroesevolved.forcefield.Fields;
+import com.jayptucker.heroesevolved.newpower.Sleepers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.progression.MasteryService;
@@ -46,8 +47,9 @@ import java.util.List;
  * row, the Endborn come for every group of players who are out there ({@link NightHunt}); on some of the others one of them
  * only stands far off and looks ({@link Watcher}).
  * <ul>
- *   <li><b>The first visit</b> always comes: the second night after the girders, or the next dry one. Tomas ({@link Tomas})
- *   comes just before it. In a world without the town's story it is about the second night anybody is there.</li>
+ *   <li><b>The first visit</b> always comes: the night of the day the first new power wakes in anybody, or the next dry one. The First
+ *   feels it ({@link Felt}), and Tomas ({@link Tomas}) comes just before them. In the town's story that is the first night at the
+ *   barn, once Peter has gone. If nothing wakes, it is about the second night anybody is there.</li>
  *   <li><b>Rain</b> keeps them away: water burns them. So does a town: its lamps and its police.</li>
  *   <li><b>Three pieces of fallen light</b> carried in one group bring them on any dry night: the pods run on it.</li>
  * </ul>
@@ -61,10 +63,12 @@ public final class Nights {
 
     /** Hours of the day: night falls; Tomas comes, on the first; the soonest and the latest they are due; the last they still set out; dawn. */
     static final int DUSK = 12_600, TOMAS = 13_000, SOONEST = 13_500, LATEST = 18_500, LAST = 20_500, DAWN = 23_000;
+    /** The latest a first visit is begun: after this there is no time left for all that comes before it, and it is the next night's. */
+    static final int TOO_LATE = 18_000;
     /** How near each other players are one group, and how many pieces of fallen light bring them. */
     static final double TOGETHER = 48;
     static final int PIECES = 3;
-    /** Without the town's story, the first visit is due once somebody has been in this world for this long (game ticks). */
+    /** Without the town's story, and with nothing awake in anybody, the first visit is due once somebody has been in this world for this long (game ticks). */
     private static final long SETTLED = 30_000;
     /** How long after Tomas has gone it goes quiet, and how long a group nobody could reach is left before it is tried again. */
     private static final int BREATH = 600, AGAIN = 200;
@@ -108,13 +112,20 @@ public final class Nights {
     /** Whether the first visit is still to come, or is tonight's. */
     static boolean first(NightsData data, long day) { return data.first < 0 || data.first == day; }
 
-    /** Whether the first visit may come now: the town's story has got that far, or there is none and they have settled in. */
+    /**
+     * Whether the first visit may come now. A power that wakes gives them away ({@link Felt}): from then on it may, and in the town's
+     * story not before they are laying low, because Lily tells them of the tall ones first. With nothing awake in anybody yet it still
+     * comes, a day later.
+     */
     static boolean due(ServerLevel world) {
         MinecraftServer server = world.getServer();
-        if (Reborn.on(server)) return Reborn.from(server, Beat.LOW) && RadioCalls.day(server) >= 1;
+        boolean woke = Sleepers.anyWoke(server);
+        if (Reborn.on(server)) return Reborn.from(server, Beat.LOW) && (woke || RadioCalls.day(server) >= 1);
         long landed = NewWorldData.get(server).firstLandfall();
-        return landed >= 0 && world.getGameTime() - landed >= SETTLED;
+        return landed >= 0 && (woke || world.getGameTime() - landed >= SETTLED);
     }
+    /** Whether there is still time tonight for the first visit, with what comes before it. */
+    static boolean time(NightsData data, long day, int hour) { return data.first == day || data.warned == day || hour < TOO_LATE; }
 
     /** Whether they come for {@code group} tonight, whatever the hour. */
     static boolean coming(ServerLevel world, NightsData data, Collection<ServerPlayer> group) {
@@ -174,6 +185,7 @@ public final class Nights {
         List<List<ServerPlayer>> groups = groups(world);
         for (List<ServerPlayer> group : groups) {
             if (group.stream().anyMatch(p -> data.came.contains(p.getStringUUID())) || !coming(world, data, group)) continue;
+            if (first && data.first < 0 && !before(world, data, day, hour)) return;
             if (first && !warned(world, data, day, hour, group)) return;
             if (hour < (first ? Math.min(SOONEST, data.hour) : data.hour)) continue;
             if (!begin(world, group, first)) tryAt = now + AGAIN;
@@ -194,6 +206,11 @@ public final class Nights {
                 : world.random.nextBoolean() ? Tonight.WATCHER : Tonight.NOTHING;
         data.hour = SOONEST + world.random.nextInt(LATEST - SOONEST);
         data.setDirty();
+    }
+
+    /** What comes before Tomas on the first night: Peter and the radio have had their say, and the First has felt it. True once all that is behind them. */
+    private static boolean before(ServerLevel world, NightsData data, long day, int hour) {
+        return time(data, day, hour) && !RadioCalls.holdsTheNight(world.getServer()) && hour >= Math.min(TOMAS, data.hour) && Felt.told(world, data);
     }
 
     /** On the first night Tomas comes first, to wherever most of them are; true once he has been and gone, and a while after. */
@@ -246,8 +263,10 @@ public final class Nights {
     public static void first(MinecraftServer server, boolean behind) {
         NightsData data = NightsData.get(server);
         long day = Days.today(server.overworld());
+        // (Still to come, and the First has felt it already: it is all still to come.)
+        if (!behind && data.felt >= 0) { data.felt = -1; data.setDirty(); }
         if (behind == data.first >= 0) return;
-        data.first = data.lastHunt = behind ? day - 1 : -1;
+        data.first = data.lastHunt = data.felt = behind ? day - 1 : -1;
         data.warned = -1;
         data.day = -1;
         data.setDirty();
@@ -278,7 +297,7 @@ public final class Nights {
         long day = Days.today(world);
         if (data.day != day) decide(world, data, day);
         boolean first = first(data, day);
-        if (!first && sheltered(world, bed) || data.came.contains(p.getStringUUID())) return null;
+        if (!first && sheltered(world, bed) || first && !time(data, day, hour) || data.came.contains(p.getStringUUID())) return null;
         List<ServerPlayer> group = groups(world).stream().filter(g -> g.contains(p)).findFirst().orElse(null);
         // (Down a mine there is nobody to come: they sleep, and it is another night's.)
         if (group == null || !coming(world, data, group) || NightGround.deep(world, p.blockPosition())) return null;
@@ -302,7 +321,7 @@ public final class Nights {
 
     /** Everything out there now goes, as if it were dawn (the console). */
     static int stop() {
-        int n = HUNTS.size() + WATCHERS.size() + (Tomas.here() ? 1 : 0);
+        int n = HUNTS.size() + WATCHERS.size() + (Tomas.here() ? 1 : 0) + (Felt.stop() ? 1 : 0);
         HUNTS.forEach(NightHunt::leave);
         WATCHERS.forEach(Watcher::leave);
         Tomas.leave();
@@ -314,6 +333,7 @@ public final class Nights {
         HUNTS.clear();
         WATCHERS.clear();
         Tomas.forget();
+        Felt.forget();
         tryAt = warnedAt = -1000;
     }
 }

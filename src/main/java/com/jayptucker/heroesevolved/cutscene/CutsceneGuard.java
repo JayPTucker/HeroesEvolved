@@ -48,7 +48,7 @@ public final class CutsceneGuard {
     /** Whether {@code p} is in a cutscene now: the console's showings, and each of the story's own. */
     public static boolean watching(ServerPlayer p) {
         return Cutscenes.showing(p) || ChapterTitles.watching(p) || com.jayptucker.heroesevolved.reborn.Girders.watching(p) || com.jayptucker.heroesevolved.reborn.Leaving.watching(p) || com.jayptucker.heroesevolved.reborn.TrackerScene.watching(p) || com.jayptucker.heroesevolved.reborn.ColdRoom.watching(p)
-                || com.jayptucker.heroesevolved.reborn.DeepHall.watching(p) || com.jayptucker.heroesevolved.reborn.IronDoor.watching(p)
+                || com.jayptucker.heroesevolved.reborn.DeepHall.watching(p) || com.jayptucker.heroesevolved.reborn.IronDoor.watching(p) || com.jayptucker.heroesevolved.nights.Felt.watching(p)
                 || EndBattle.revealing(p) || LastCut.watching(p) || BlackHole.held(p) || BlackHole.drawing(p) || Plunge.watching(p)
                 || SolarFlare.watching(p) || Landfall.falling(p)
                 || WayBack.filming(p) || TimeIntroService.isVisiting(p)

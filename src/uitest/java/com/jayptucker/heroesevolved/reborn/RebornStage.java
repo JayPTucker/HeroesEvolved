@@ -148,6 +148,12 @@ public final class RebornStage {
     public static int film() { return Math.max(TrackerScene.ticks(), Math.max(Girders.ticks(), Leaving.ticks())); }
     public static boolean filming(ServerPlayer p) { return Girders.watching(p) || Leaving.watching(p) || TrackerScene.watching(p); }
 
+    /** The night they ran, with Peter gone home: only just now, or ({@code late}) a while ago, with Guynorman's call heard too. */
+    public static void laysLow(ServerPlayer p, boolean late) {
+        RebornData data = RebornData.get(p.server);
+        if (!Reborn.at(p.server, Beat.LOW)) { RebornAdmin.to(p.server, Beat.LOW); Girders.fell(p.server, 0); }
+        data.since = p.server.overworld().getDayTime() - (late ? 1_000 : 0);
+    }
     /** The first night at the barn, and {@code p} in the middle of it. */
     public static void barn(ServerPlayer p) {
         ServerLevel w = NewWorld.world(p.server);

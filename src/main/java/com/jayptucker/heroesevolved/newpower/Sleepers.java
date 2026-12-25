@@ -389,6 +389,9 @@ public final class Sleepers {
 
     private static boolean busy(ServerPlayer p) { return PowerIntroService.isActive(p) || Surge.active(p); }
 
+    /** Whether a new power has woken in anybody in this world yet: what the Endborn feel ({@code nights/Felt}). */
+    public static boolean anyWoke(MinecraftServer server) { return SleeperData.get(server).all().values().stream().anyMatch(s -> s.woke); }
+
     /** The one place that sees a new power awake in someone for the first time: it is written down, and once its scene is over, said. */
     private static void woke(ServerPlayer p) {
         ResourceLocation power = PlayerAbilityService.getData(p).assignedPower().filter(e -> e.getValue().isUnlocked()).map(Map.Entry::getKey).orElse(null);

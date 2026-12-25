@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.effects.intro.FilmSky;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
+import com.jayptucker.heroesevolved.client.newworld.FeltFilm;
 import com.jayptucker.heroesevolved.entity.client.Carried;
 import com.jayptucker.heroesevolved.flare.StrikeGeometry;
 import com.jayptucker.heroesevolved.network.FilmSkippedPayload;
@@ -90,6 +91,7 @@ public final class GirdersFilm {
         if (p.film() == GirdersPayload.GLASS && mc.level != null) ColdFilm.begin(p, mc.level); else ColdFilm.stop();
         if (p.film() == GirdersPayload.HALL && mc.level != null) HallFilm.begin(p, mc.level); else HallFilm.stop();
         if (p.film() == GirdersPayload.DOOR && mc.level != null) DoorFilm.begin(p, mc.level); else DoorFilm.stop();
+        if (p.film() == GirdersPayload.FELT && mc.level != null) FeltFilm.begin(p, mc.level); else FeltFilm.stop();
         if (p.film() != GirdersPayload.GIRDERS || mc.level == null) {
             MomentFilm.stop(REEL);
             told = null;
