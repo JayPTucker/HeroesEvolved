@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.electro.ElectroMotion;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.quake.QuakeMotion;
@@ -112,6 +111,14 @@ public final class FirstPersonArmGeometry {
             MiragePoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (ElectroPoses.owns(pose)) {
+            ElectroPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
+        if (VibePoses.owns(pose)) {
+            VibePoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (EntropyPoses.owns(pose)) {
             EntropyPoses.first(stack, arm, side, pose, time, poseAge);
             return;
@@ -138,7 +145,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN,
+            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN,
                     VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK -> true;
             default -> false;
         }) {
@@ -161,16 +168,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case ELECTRO_DRAW, ELECTRO_CAST, ELECTRO_STREAM, ELECTRO_CALL, ELECTRO_COIL, ELECTRO_RELEASE, ELECTRO_AWAKEN -> true;
-            default -> false;
-        }) {
-            electro(stack, arm, side, pose, poseAge);
-            return;
-        }
-        if (switch (pose) {
-            case ELECTRO_RIDE, ELECTRO_CUP, ELECTRO_LANCE, ELECTRO_TOUCH, ELECTRO_OVERCHARGE, ELECTRO_GROUND, ELECTRO_POINT,
-                    ELECTRO_HAUL, ELECTRO_REEL,
-                    MATTER_FORM, MATTER_FLICK, MATTER_PLANT, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL, MATTER_AWAKEN,
+            case MATTER_FORM, MATTER_FLICK, MATTER_PLANT, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL, MATTER_AWAKEN,
                     SPEED_GUARD, SPEED_SPLIT, SPEED_LUNGE, SPEED_THROW, SPEED_ESCORT, SPEED_STILL, SPEED_AWAKEN,
                     MIMIC_TOUCH, MIMIC_SHIFT, MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE,
                     MIMIC_OPEN, MIMIC_ALL, MIMIC_AWAKEN,
@@ -233,14 +231,6 @@ public final class FirstPersonArmGeometry {
         }) {
             var player = net.minecraft.client.Minecraft.getInstance().player;
             firebend(stack, side, player == null || arm == player.getMainArm(), pose, poseAge);
-            return;
-        }
-        if (switch (pose) {
-            case ELECTRO_JAB, ELECTRO_CROSS, ELECTRO_CLAP, ELECTRO_SLAM, ELECTRO_STEP, ELECTRO_FLASH -> true;
-            default -> false;
-        }) {
-            var player = net.minecraft.client.Minecraft.getInstance().player;
-            lightningStyle(stack, side, player == null || arm == player.getMainArm(), pose, poseAge);
             return;
         }
         if (switch (pose) {
@@ -307,7 +297,8 @@ public final class FirstPersonArmGeometry {
     public static Vec3 vibePalm(HumanoidArm arm, ArmPose pose, float age) {
         float side = arm == HumanoidArm.RIGHT ? 1 : -1;
         PoseStack stack = new PoseStack();
-        vibe(stack, arm, side, pose, age);
+        if (VibePoses.owns(pose)) VibePoses.first(stack, arm, side, pose, net.minecraft.client.Minecraft.getInstance().player == null ? 0 : net.minecraft.client.Minecraft.getInstance().player.tickCount, age);
+        else vibe(stack, arm, side, pose, age);
         var palm = stack.last().pose().transformPosition(-side / 16F, .55F, 0, new org.joml.Vector3f());
         return new Vec3(palm.x, palm.y, palm.z);
     }
@@ -335,16 +326,6 @@ public final class FirstPersonArmGeometry {
                 z += main ? .06F * (1 - go) - .09F * go + .08F * settle + .14F * kick : .14F;
                 y -= main ? .02F - .07F * kick - tune - shiver : .16F + .7F * go;
                 pitch += main ? 8 * (1 - go) + 16 * settle + 18 * kick : 40 - 20 * go;
-            }
-            case VIBE_LANCE -> {
-                // The lead hand steady on the line, kicked as it lets go; the other draws back out under the view.
-                float found = VibeMotion.FOUND_HEAVY, draw = Beats.move(age, 0, found - 2, Ease.SMOOTH), calm = Beats.move(age, found + 8, found + 14, Ease.SMOOTH);
-                float kick = VibeMotion.ringing(age, found), shiver = .012F * VibeMotion.shiver(age, found), tune = .008F * VibeMotion.tremor(age, found);
-                x -= main ? .05F : .12F;
-                y -= main ? .01F - .07F * kick - tune - shiver : .13F + .55F * draw;
-                z += main ? -.13F + .14F * kick + .08F * calm : .06F + .2F * draw;
-                yaw = main ? 0 : -24;
-                pitch += main ? 18 * kick + 14 * calm : 21;
             }
             case VIBE_CROSS -> {
                 float apart = Beats.move(age, .5F, 2.5F, Ease.SNAP);
@@ -695,78 +676,7 @@ public final class FirstPersonArmGeometry {
     }
 
     /**
-     * Electrokinesis's core gestures in first person, on {@code electro/ElectroMotion}'s beats. The casting hand is
-     * drawn back low to its edge of the view and snaps in to the crosshair as the bolt goes; the other hand stays low
-     * at its edge, so the one that acts reads against the crosshair. Both hands act for the coil and the release.
-     */
-    private static void electro(PoseStack stack, HumanoidArm arm, float side, ArmPose pose, float age) {
-        var player = net.minecraft.client.Minecraft.getInstance().player;
-        boolean main = player == null || arm == player.getMainArm();
-        // Low at the edge of the view (the off hand's place), and a palm just off the crosshair.
-        float spread = .6F, height = -.64F, depth = -.43F, pitch = -50, yaw = -25;
-        switch (pose) {
-            case ELECTRO_DRAW -> {
-                // The casting hand drawn back and down to its corner, loading, the palm turning up.
-                if (main) {
-                    float draw = Beats.move(age, 0, ElectroMotion.DRAWN, Ease.SMOOTH);
-                    spread = Mth.lerp(draw, .3F, .6F); height = Mth.lerp(draw, -.4F, -.66F); depth = Mth.lerp(draw, -.45F, -.43F);
-                    pitch = Mth.lerp(draw, -90, -48); yaw = Mth.lerp(draw, 8, -25);
-                }
-            }
-            case ELECTRO_CAST -> {
-                // Snapped in from the corner to just off the crosshair as the leader leaves, then let back a little.
-                if (main) {
-                    float snap = Beats.move(age, -.8F, ElectroMotion.ARRIVED, Ease.SNAP), recover = Beats.move(age, 4, 11, Ease.SMOOTH);
-                    spread = Mth.lerp(snap, .6F, .28F); height = Mth.lerp(snap, -.66F, -.38F); depth = Mth.lerp(snap, -.43F, -.55F) + .12F * recover;
-                    pitch = Mth.lerp(snap, -48, -91) + 21 * recover; yaw = Mth.lerp(snap, -25, 9);
-                }
-            }
-            case ELECTRO_STREAM -> {
-                // The hand out on the tether, tugged by each pulse down the line.
-                if (main) {
-                    spread = .3F; height = -.4F + .016F * Mth.sin(age * 2.4F); depth = -.5F + .02F * Mth.sin(age * 1.26F); pitch = -90; yaw = 8;
-                }
-            }
-            case ELECTRO_CALL -> {
-                // Two fingers raised to the top of the view at the sky, then whipped down to the crosshair as the bolt lands.
-                if (main) {
-                    float lift = Beats.move(age, 0, ElectroMotion.RAISED, Ease.SMOOTH), whip = Beats.move(age, ElectroMotion.CALLED - 1, ElectroMotion.CALLED + 1, Ease.SNAP);
-                    float up = lift * (1 - whip);
-                    spread = Mth.lerp(up, Mth.lerp(whip, .5F, .28F), .3F); height = Mth.lerp(up, Mth.lerp(whip, -.55F, -.38F), -.4F);
-                    depth = Mth.lerp(up, -.4F, -.45F); pitch = Mth.lerp(up, Mth.lerp(whip, -70, -91), -15); yaw = Mth.lerp(up, Mth.lerp(whip, -10, 9), 5);
-                }
-            }
-            case ELECTRO_COIL -> {
-                // Both hands low and wide, then gathered just below the crosshair round the charge, shivering.
-                float gather = Beats.move(age, 0, ElectroMotion.COILED, Ease.SMOOTH), shiver = Mth.sin(age * 2.9F) * .008F * gather;
-                spread = Mth.lerp(gather, .6F, .22F) + shiver; height = Mth.lerp(gather, -.64F, -.44F) + shiver; depth = Mth.lerp(gather, -.43F, -.4F);
-                pitch = Mth.lerp(gather, -50, -62); yaw = Mth.lerp(gather, -25, 12);
-            }
-            case ELECTRO_RELEASE -> {
-                // Both hands thrown up and out through the top corners of the view as the charge goes (the fists just
-                // past the corners at the peak), then settled back inside them, wide and high, and held there.
-                float open = Beats.move(age, -.8F, ElectroMotion.ARRIVED, Ease.SNAP), settle = Beats.move(age, ElectroMotion.ARRIVED, ElectroMotion.ARRIVED + 5, Ease.SMOOTH);
-                spread = Mth.lerp(open, .22F, Mth.lerp(settle, .64F, .55F)); height = Mth.lerp(open, -.44F, Mth.lerp(settle, -.22F, -.3F));
-                depth = Mth.lerp(open, -.4F, -.45F); pitch = Mth.lerp(open, -62, Mth.lerp(settle, -35, -42)); yaw = Mth.lerp(open, 12, Mth.lerp(settle, -25, -18));
-            }
-            case ELECTRO_AWAKEN -> {
-                // Fists low in the middle of the view, jittering harder as the current climbs, then thrown up to the top
-                // corners of the view at the sky and held there, still trembling.
-                float up = Beats.move(age, ElectroMotion.AWAKENED, ElectroMotion.AWAKENED + 2, Ease.SNAP);
-                float climb = Beats.between(age, 0, ElectroMotion.AWAKENED);
-                float jitter = Mth.sin(age * 2.6F) * (.004F + .012F * climb) * (1 - up) + Mth.sin(age * 2.1F) * .006F * up;
-                spread = Mth.lerp(up, .3F, .55F) + jitter; height = Mth.lerp(up, -.5F, -.15F) + jitter; depth = Mth.lerp(up, -.43F, -.5F);
-                pitch = Mth.lerp(up, -70, -18); yaw = Mth.lerp(up, 12, -18);
-            }
-            default -> { }
-        }
-        stack.translate(side * spread, height, depth);
-        stack.mulPose(Axis.YP.rotationDegrees(side * yaw));
-        stack.mulPose(Axis.XP.rotationDegrees(pitch));
-    }
-
-    /**
-     * Electrokinesis's and Superspeed's skill gestures. One-armed gestures keep the off hand low at the edge of
+     * Superspeed's and other powers' skill gestures. One-armed gestures keep the off hand low at the edge of
      * the view, so the casting hand reads clearly against the crosshair.
      */
     private static void skills(PoseStack stack, HumanoidArm arm, float side, ArmPose pose, float time, float age) {
@@ -774,57 +684,6 @@ public final class FirstPersonArmGeometry {
         boolean main = player == null || arm == player.getMainArm();
         float spread = .4F, height = -.42F, depth = -.4F, pitch = -90, yaw = 0, roll = 0;
         switch (pose) {
-            case ELECTRO_RIDE -> {
-                // Both hands whipped down and back past the edges of the view.
-                float sweep = smooth(age / 1.5F);
-                spread += .14F * sweep; height -= .32F * sweep; depth += .1F * sweep;
-                pitch = -90 - 70 * sweep; yaw = -20 * sweep;
-            }
-            case ELECTRO_CUP -> {
-                // Slung sidearm: the casting hand cocked low in its corner, swept in across to just off the crosshair as
-                // the orb leaves, then let back; the other hand low at its edge.
-                float sling = Beats.move(age, ElectroMotion.COCKED, ElectroMotion.SLUNG, Ease.DRIVE), settle = Beats.move(age, ElectroMotion.SLUNG + 3, ElectroMotion.CUP_SETTLED, Ease.SMOOTH);
-                if (main) { spread = Mth.lerp(sling, .62F, .3F) + .1F * settle; height = Mth.lerp(sling, -.66F, -.4F) - .04F * settle; depth = Mth.lerp(sling, -.43F, -.55F) + .12F * settle;
-                    // (rolled 40 the fist swung out of the view at the middle of the sweep)
-                    pitch = Mth.lerp(sling, -50, -92) + 18 * settle; yaw = Mth.lerp(sling, -25, 8); roll = -side * 15 * Mth.sin(sling * Mth.PI); }
-                else { spread = .6F; height = -.64F; pitch = -50; yaw = -25; }
-            }
-            case ELECTRO_LANCE -> {
-                float kick = 1 - smooth(age / 6);
-                if (main) { spread = .3F; height = -.34F + .04F * kick; depth = -.5F + .06F * kick; pitch = -92 + 12 * kick; yaw = 7; }
-                else { spread = .12F; height = -.5F; depth = -.42F; pitch = -70; yaw = 36; }
-            }
-            case ELECTRO_TOUCH -> {
-                float reach = smooth(age / 4);
-                // The palm stays in view on the metal (tipped further up, only a sliver of it showed at the edge); the
-                // other hand is gone below the view.
-                if (main) { spread = .32F; height = -.42F - .06F * reach; depth = -.38F - .14F * reach;
-                    pitch = -90 - 12 * reach + Mth.sin(time * 3.1F) * 1.5F; }
-                else { spread = .55F; height = -1.05F; pitch = -65; }
-            }
-            case ELECTRO_OVERCHARGE -> {
-                // Fists low at the edges of the view, shaking, then flexed outward.
-                float flood = smooth(age / 10), flex = smooth((age - 10) / 5);
-                float shake = Mth.sin(time * 3.7F) * (.006F + .014F * flood) * (1 - flex);
-                spread = .46F + .1F * flex + shake; height = -.56F + .04F * flex + shake; depth = -.32F;
-                pitch = -62 - 14 * flex; yaw = -14 * flex;
-            }
-            case ELECTRO_GROUND -> {
-                float drive = Beats.move(age, com.jayptucker.heroesevolved.electro.ElectroMotion.DRIVE, com.jayptucker.heroesevolved.electro.ElectroMotion.DRIVEN, Ease.SNAP);
-                if (main) { spread = .3F; height = -.16F - .5F * drive; depth = -.42F; pitch = -50 - 95 * drive; }
-                else { spread = .6F; height = -.5F; pitch = -70; yaw = -25; }
-            }
-            case ELECTRO_POINT -> {
-                float flick = (float) Math.sin(Math.min(1, age / 4) * Math.PI);
-                if (main) { spread = .28F; height = -.36F; depth = -.5F - .05F * flick; pitch = -92 + 8 * flick; yaw = 6; }
-                else { spread = .56F; height = -.62F; pitch = -50; }
-            }
-            case ELECTRO_HAUL -> {
-                // The hand thrown out to the centre of the view, fingers spread at the metal.
-                float reach = smooth(age / 3);
-                if (main) { spread = .3F - .1F * reach; height = -.34F; depth = -.4F - .2F * reach; pitch = -92; yaw = 10 * reach; }
-                else { spread = .6F; height = -.7F; pitch = -40; }
-            }
             case MATTER_FORM -> {
                 // Both hands up at the edges of the view, framing the shape, then pushed out and apart.
                 float open = Beats.move(age, AssemblyMotion.FRAMED + 1, AssemblyMotion.FORMED, Ease.SMOOTH);
@@ -865,12 +724,6 @@ public final class FirstPersonArmGeometry {
                 spread = Mth.lerp(rise, .34F, .5F) + shake; height = Mth.lerp(rise, Mth.lerp(frame, -.6F, -.5F), -.3F) + shake; depth = -.42F;
                 pitch = Mth.lerp(rise, -70, -95); yaw = -side * 10 * rise; roll = side * 20;
                 if (!main) { height = Mth.lerp(check, height, -.66F); pitch = Mth.lerp(check, pitch, -45); }
-            }
-            case ELECTRO_REEL -> {
-                // The fist yanked back and down toward the edge of the view.
-                float yank = smooth(age / 3);
-                if (main) { spread = .36F + .08F * yank; height = -.38F - .12F * yank; depth = -.5F + .22F * yank; pitch = -85 + 30 * yank; roll = -side * 20 * yank; }
-                else { spread = .5F; height = -.55F; depth = -.45F; pitch = -80; }
             }
             case MIMIC_TOUCH -> {
                 // The palm pressed forward, flat, into the person in front of you.
@@ -1845,71 +1698,6 @@ public final class FirstPersonArmGeometry {
                     yaw = side * 12;
                     roll = side * 12;
                 }
-            }
-            default -> { }
-        }
-        stack.translate(side * spread, height, depth);
-        stack.mulPose(Axis.YP.rotationDegrees(yaw));
-        stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        stack.mulPose(Axis.ZP.rotationDegrees(roll));
-    }
-
-    /**
-     * Electrokinesis's style in first person. A spark jab snaps in toward the crosshair with the fingers opening, the
-     * guard held high at the edge of the view; the clap swings both hands in from the sides to meet just below the
-     * crosshair; the slam drives the main hand down out of the bottom of the view; dodges fling both arms away.
-     */
-    private static void lightningStyle(PoseStack stack, float side, boolean main, ArmPose pose, float age) {
-        float spread = .43F, height = -.4F, depth = -.25F, pitch = -82, yaw = side * 5, roll = side * 4;
-        switch (pose) {
-            case ELECTRO_JAB, ELECTRO_CROSS -> {
-                boolean striking = main == (pose == ArmPose.ELECTRO_CROSS);
-                float punch = smooth(age / 1.2F) * (1 - smooth((age - 3.5F) / 4F));
-                if (striking) {
-                    spread = .4F - .22F * punch;
-                    height = -.42F + .1F * punch;
-                    depth = -.22F - .4F * punch;
-                    pitch = -80 - 12 * punch;
-                    yaw = side * (6 + 14 * punch);
-                    roll = side * (4 - 30 * punch);
-                } else {
-                    spread = .46F;
-                    height = -.44F;
-                    depth = -.28F;
-                    pitch = -72;
-                    yaw = side * 12;
-                    roll = side * 12;
-                }
-            }
-            case ELECTRO_CLAP -> {
-                float meet = smooth((age - 1) / 1.5F), recover = smooth((age - 7) / 5F), open = 1 - smooth(age / 1.2F) * (1 - meet);
-                float k = meet * (1 - recover);
-                spread = .43F + .18F * (1 - open) * (1 - meet) - .3F * k;
-                height = -.4F + .06F * k;
-                depth = -.25F - .18F * k;
-                pitch = -82 - 6 * k;
-                yaw = side * (5 + 34 * k);
-                roll = side * (4 - 70 * k);
-            }
-            case ELECTRO_SLAM -> {
-                float drop = smooth(age / 2F) * (1 - smooth((age - 10) / 4F));
-                if (main) {
-                    height = -.4F - .32F * drop;
-                    depth = -.25F - .12F * drop;
-                    pitch = -82 - 60 * drop;
-                } else {
-                    spread = .43F + .2F * drop;
-                    height = -.4F - .3F * drop;
-                    pitch = -82 + 40 * drop;
-                }
-            }
-            case ELECTRO_STEP, ELECTRO_FLASH -> {
-                float flung = smooth(age / 1.2F) * (1 - smooth((age - 4) / 5F));
-                spread = .43F + .28F * flung;
-                height = -.4F - .12F * flung;
-                pitch = -82 + (pose == ArmPose.ELECTRO_FLASH ? -6 : 30) * flung;
-                yaw = side * (5 - 34 * flung);
-                roll = side * (4 + 26 * flung);
             }
             default -> { }
         }

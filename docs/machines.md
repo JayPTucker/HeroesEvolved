@@ -50,22 +50,24 @@ Electrokinesis's lightning pushes power *into* anything that stores FE:
 
 | Action | Charge |
 | --- | --- |
-| Chain Lightning, tapped at a block | 4,000 FE (`lightningCharge`) |
+| Chain Lightning, tapped at a machine | 4,000 FE (`lightningCharge`) |
 | Live Current held on a machine | 2,000 FE five times a second (10,000 FE/s) |
-| Ball Lightning bursting beside machines | 8,000 FE into up to four nearby |
 | Thunderstrike landing on one | 40,000 FE |
-| Storm Surge | 20,000 FE into every machine in its radius (up to 16), each with a visible arc |
 
 Lightning landing within 2½ blocks of someone in Eclipse armour (the caster, a friend or an armour stand) also tops the
 armour's Corona up to half of each piece: 3 for a bolt, 1 for each Live Current pulse, 15 for a Thunderstrike
 ([protective-suits.md](protective-suits.md), "The Eclipse armour").
 
+**The other way round:** sneak and throw Chain Lightning at a cell, a cube or a machine and it joins your line. Closing the circuit
+pours it in: every 10,000 FE hits like one more foe, up to 40,000 FE a time. Dead Short while sneaking drinks foes' powered suits
+flat as well (players' only where PvP is on). See [Electrokinesis](electrokinesis.md#off-the-mains).
+
 A machine inside an active pulse takes no charge: the field eats the current.
 
 ## Electrokinesis's Kill Switch
 
-- **Kill Switch** (Electrokinesis's tree): **Shift + tap Chain Lightning** at a powered machine (FE or Create) shuts it
-  down for five seconds, then it wakes as it was. An Ability Dampener's projector is a machine too: kill it from outside
+- **Kill Switch** (Electrokinesis's tree, a skill with a key of its own): point at a powered machine (FE or Create) up to 24
+  blocks away and it shuts down for five seconds, then wakes as it was. An Ability Dampener's projector is a machine too: kill it from outside
   its field and the field drops until it wakes.
 - **Remote Hand** works the controls a machine room is built from: tap Chain Lightning at a lever, button, door,
   trapdoor, gate or copper bulb, or at a conductor (any metal that carries current, see
@@ -94,6 +96,6 @@ Bounds: 128 machines per pulse, 32 fields at once, 64 single-machine shutdowns, 
 
 `src/gametest/java/com/jayptucker/heroesevolved/grid/GridGameTests.java` gives furnaces, barrels and
 compasses a real Forge Energy capability **in the test world only** (`TestMachines`) and checks draining,
-the per-machine cap, stalling and waking, lightning charging, Storm Surge, carried items, the Kill Switch and
+the per-machine cap, stalling and waking, lightning charging, carried items, the Kill Switch and
 redstone. Create's seizing is not covered by automated tests (Create is not a dependency); try it in a
 dev instance with Create installed.

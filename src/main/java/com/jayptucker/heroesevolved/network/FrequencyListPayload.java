@@ -24,6 +24,8 @@ public record FrequencyListPayload(int mode, List<Entry> entries, int slots, int
     /** The slot of Where You Fell's entry ({@code VibeFrequencies.DEATH}). */
     public static final int DEATH = -3;
     public static final int BREACH = 0, GLIMPSE = 1;
+    /** Slots from here on are teammates (Friends on the Dial): they can be picked, never moved, renamed or forgotten. */
+    public static final int FRIENDS = 1000;
 
     /** One saved frequency. {@code distance} is in blocks, or -1 in another dimension. */
     public record Entry(int slot, String name, String biome, String dimension, int x, int y, int z, int distance,
@@ -45,7 +47,7 @@ public record FrequencyListPayload(int mode, List<Entry> entries, int slots, int
     }
 
     public static final Type<FrequencyListPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "frequency_list"));
-    private static final StreamCodec<RegistryFriendlyByteBuf, List<Entry>> ENTRIES = Entry.STREAM_CODEC.apply(ByteBufCodecs.list(17));
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<Entry>> ENTRIES = Entry.STREAM_CODEC.apply(ByteBufCodecs.list(26));
     public static final StreamCodec<RegistryFriendlyByteBuf, FrequencyListPayload> STREAM_CODEC = StreamCodec.of(
             (buf, p) -> {
                 buf.writeVarInt(p.mode);

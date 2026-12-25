@@ -145,69 +145,25 @@ public final class VibeKitGameTests {
 
     // ------------------------------------------------------------------ Concussion
 
-    @GameTest(template = "rewind_empty", batch = "vibe.kit")
-    public static void vibeLanceHitsHarderThanThePalm(GameTestHelper h) {
-        ServerPlayer p = viber(h, "vibe_0_1");
-        Pillager far = target(h, p, 0, 8);
-        var cleanup = track(p, far);
-        step(cleanup, () -> cast(h, p, "vibe_0_1"));
-        h.runAfterDelay(18, () -> finish(h, cleanup, () -> h.assertTrue(far.getHealth() < 11,
-                "Vibe Lance lands its 14.5-damage narrow wave (a palm deals 9): " + far.getHealth())));
-    }
-
-    @GameTest(template = "rewind_empty", batch = "vibe.kit")
-    public static void reverbsTwoPalmsStrikeEachEnemyOnce(GameTestHelper h) {
-        ServerPlayer p = viber(h, "vibe_reverb");
-        Pillager ahead = target(h, p, 0, 5);
-        var cleanup = track(p, ahead);
-        step(cleanup, () -> cast(h, p, "vibe_reverb"));
-        h.runAfterDelay(16, () -> finish(h, cleanup, () -> {
-            h.assertTrue(ahead.getHealth() < 11, "Reverb's main front hits the enemy ahead: " + ahead.getHealth());
-            h.assertTrue(ahead.isAlive(), "Both palms share one strike list, so the enemy isn't hit twice");
-        }));
-    }
-
     private static Arrow shot(GameTestHelper h, Entity owner) {
         Arrow arrow = EntityType.ARROW.create(h.getLevel());
         arrow.setOwner(owner);
         return arrow;
     }
 
+    /** A caught shot gives whoever fired it away: their beat is known from then on. */
     @GameTest(template = "rewind_empty", batch = "vibe.kit")
-    public static void overflowBurstsAFullBankIntoInterferenceWhereReturnFireStops(GameTestHelper h) {
-        ServerPlayer p = viber(h, "vibe_reservoir");
-        Pillager shooter = target(h, p, -3, 5);
-        // Off Return Fire's line, but within three blocks of where it stops against the far wall.
-        Pillager bystander = target(h, p, 2.6, 8.2);
-        var cleanup = track(p, shooter, bystander);
-        step(cleanup, () -> {
-            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.QUATERNARY, false) == AbilityUseResult.SUCCESS,
-                    "Breach Guard opens");
-            Vec3 to = p.position().add(0, 1.23, 0), from = to.add(0, 0, 6);
-            for (int i = 0; i < VibeService.OVERFLOW_MIN; i++)
-                h.assertTrue(VibeService.intercept(h.getLevel(), shot(h, shooter), from, to), "Shot " + (i + 1) + " is caught");
-            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.QUATERNARY, false) == AbilityUseResult.SUCCESS,
-                    "Return Fire releases the bank");
-        });
-        h.runAfterDelay(1, () -> step(cleanup, () -> h.assertTrue(bystander.getHealth() == 24,
-                "The interference waits for the wave to arrive")));
-        h.runAfterDelay(8, () -> finish(h, cleanup, () -> h.assertTrue(
-                bystander.getHealth() < 24 && bystander.hasEffect(MobEffects.MOVEMENT_SLOWDOWN),
-                "Overflow collapses where Return Fire stops, hurting and slowing an enemy beside its line: " + bystander.getHealth())));
-    }
-
-    @GameTest(template = "rewind_empty", batch = "vibe.kit")
-    public static void returnAddressMarksWhoeverFiredACaughtShot(GameTestHelper h) {
-        ServerPlayer p = viber(h, "vibe_0_2");
+    public static void aCaughtShotGivesItsShooterAway(GameTestHelper h) {
+        ServerPlayer p = viber(h);
         Pillager shooter = target(h, p, -3, 7);
         var cleanup = track(p, shooter);
         finish(h, cleanup, () -> {
             h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.QUATERNARY, false) == AbilityUseResult.SUCCESS,
                     "Breach Guard opens");
-            h.assertFalse(VibeSight.marked(p, shooter), "Nobody is marked yet");
+            h.assertFalse(Beats.has(shooter), "Nobody's beat is known yet");
             Vec3 to = p.position().add(0, 1.23, 0);
-            h.assertTrue(VibeService.intercept(h.getLevel(), shot(h, shooter), to.add(0, 0, 6), to), "The guard catches the shot");
-            h.assertTrue(VibeSight.marked(p, shooter), "Return Address marks the shooter, for the blast and the lock to punish");
+            h.assertTrue(Guards.intercept(h.getLevel(), shot(h, shooter), to.add(0, 0, 6), to), "The guard catches the shot");
+            h.assertTrue(Beats.has(shooter) && Guards.stored(p) == 1, "The shooter's beat is known, and the shot is in the guard");
         });
     }
 
@@ -243,16 +199,18 @@ public final class VibeKitGameTests {
             p.setXRot(0);
             behind[0] = target(h, p, 0, -3);
             cleanup.add(behind[0]);
+            // Its own ring lands half a beat from now: only Slingshot can make this one count.
+            Beats.feel(p, behind[0]).tempo = new Beats.Tempo(h.getLevel().getGameTime() + 10, 20);
             h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, false) == AbilityUseResult.SUCCESS,
                     "Vibe Blast fires");
             h.assertFalse(VibeService.primed(p), "The blast spends the prime");
         }));
-        // A normal blast gathers for three ticks; a slung one's first ring leaves the palm at once and lands 30% harder
-        // as it arrives (a tick's flight at three blocks), well before a gathered one could have left.
-        h.runAfterDelay(14 + VibeGeometry.pulseTicks(3) + 1, () -> finish(h, cleanup, () -> {
-            float hit = VibeService.streamDamage(com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(p));
-            h.assertTrue(behind[0].getHealth() <= 24 - hit * 1.29F,
-                    "Slingshot's blast leaves at once and lands 30% harder: " + behind[0].getHealth());
+        // A normal ring is found on the palm first; a slung one leaves a tick later, and is in time whatever the foe's beat says.
+        h.runAfterDelay(14 + VibeGeometry.GATHER_SLUNG + (int) VibeGeometry.waveTravel(3) + 2, () -> finish(h, cleanup, () -> {
+            float hit = Rings.damage(com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(p));
+            h.assertTrue(behind[0].getHealth() <= 24 - hit * 1.24F,
+                    "Slingshot's blast leaves at once and lands in time: " + behind[0].getHealth());
+            h.assertTrue(Beats.count(behind[0]) == 1, "and it counts: " + Beats.count(behind[0]));
         }));
     }
 
@@ -284,9 +242,6 @@ public final class VibeKitGameTests {
     @GameTest(template = "rewind_empty", batch = "vibe.kit")
     public static void walkingBackThroughTheExitComesOutBehindTheEntry(GameTestHelper h) {
         ServerPlayer p = traveler(h, "vibe_horizon");
-        // Wayfarer is Breach's Rank III reward (December 2026): earned by using Breach, not bought.
-        p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY)
-                .withUses("vibe", "vibe_breach", AbilityRanks.RANK_THREE));
         Vec3 start = p.position();
         p.setXRot(13);
         var cleanup = track(p);
@@ -295,7 +250,6 @@ public final class VibeKitGameTests {
         h.runAfterDelay(12, () -> p.setPos(start.add(0, 0, 2.35)));
         h.runAfterDelay(14, () -> step(cleanup, () -> {
             h.assertTrue(p.position().distanceToSqr(start) > 25, "The entry sends the traveler to the exit");
-            h.assertTrue(p.hasEffect(MobEffects.MOVEMENT_SPEED), "Wayfarer gives Speed on crossing");
             h.assertTrue(p.hasEffect(MobEffects.DAMAGE_RESISTANCE) && p.getRemainingFireTicks() <= 0,
                     "Safe Horizon puts the fire out and gives Resistance");
             p.setPos(p.position().subtract(0, 0, 1.48));
@@ -309,71 +263,7 @@ public final class VibeKitGameTests {
                 "Backing away from the entry leaves the traveler where they are")));
     }
 
-    @GameTest(template = "rewind_empty", batch = "vibe.kit")
-    public static void flashstepFoldsToTheGroundYouAimAt(GameTestHelper h) {
-        ServerPlayer p = traveler(h, "vibe_flashstep");
-        Vec3 start = p.position();
-        p.setXRot(12);
-        var cleanup = track(p);
-        finish(h, cleanup, () -> {
-            cast(h, p, "vibe_flashstep");
-            h.assertTrue(p.getZ() - start.z > 4 && Math.abs(p.getY() - start.y) < .6,
-                    "Flashstep lands on the aimed ground ahead: " + p.position().subtract(start));
-        });
-    }
-
     // ------------------------------------------------------------------ Dimensional Sight
-
-    @GameTest(template = "rewind_empty", batch = "vibe.kit")
-    public static void coVibeReadsFartherAndMarksTheAggressor(GameTestHelper h) {
-        ServerPlayer p = viber(h, "vibe_2_1");
-        Pillager witness = target(h, p, 0, 7);
-        Pillager attacker = target(h, p, 3, 8);
-        var cleanup = track(p, witness, attacker);
-        finish(h, cleanup, () -> {
-            witness.hurt(h.getLevel().damageSources().mobAttack(attacker), 2);
-            cast(h, p, "vibe_2_1");
-            h.assertTrue(VibeSight.marked(p, witness), "Co-Vibe reaches a witness seven blocks away (a normal read: 5.5)");
-            h.assertTrue(VibeSight.marked(p, attacker), "The witness's recorded attacker is revealed and marked");
-        });
-    }
-
-    @GameTest(template = "rewind_empty", batch = "vibe.kit")
-    public static void afterimageSlowsAMarkedEnemyTheBlastHits(GameTestHelper h) {
-        ServerPlayer p = viber(h, "vibe_afterimage");
-        Pillager enemy = target(h, p, 0, 3);
-        var cleanup = track(p, enemy);
-        step(cleanup, () -> {
-            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.TERTIARY, false) == AbilityUseResult.SUCCESS
-                    && VibeSight.marked(p, enemy), "Reading a hostile witness marks it");
-            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, false) == AbilityUseResult.SUCCESS,
-                    "Vibe Blast queues");
-        });
-        h.runAfterDelay(9, () -> finish(h, cleanup, () -> {
-            h.assertTrue(enemy.getHealth() < 24, "The blast hits");
-            h.assertTrue(enemy.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Afterimage slows the marked enemy it hits");
-        }));
-    }
-
-    @GameTest(template = "rewind_empty", batch = "vibe.kit")
-    public static void fixedPointHoldsAMarkedEnemyInTheLockLonger(GameTestHelper h) {
-        ServerPlayer p = viber(h, "vibe_fixed_point");
-        Pillager enemy = target(h, p, 0, 4);
-        var cleanup = track(p, enemy);
-        step(cleanup, () -> {
-            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.TERTIARY, false) == AbilityUseResult.SUCCESS
-                    && VibeSight.marked(p, enemy), "Reading a hostile witness marks it");
-            p.setXRot(18);
-            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.QUINARY, false) == AbilityUseResult.SUCCESS,
-                    "Rift Fall casts");
-        });
-        h.runAfterDelay(RiftFall.WARNING + RiftFall.FALL + 4, () -> finish(h, cleanup, () -> {
-            var slow = enemy.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
-            h.assertTrue(slow != null && slow.getDuration() > 70,
-                    "Fixed Point slows a marked enemy for five seconds (an unmarked one: under three)");
-            h.assertTrue(enemy.getHealth() <= 24 - 13, "A marked enemy takes the read bonus from the fall: " + enemy.getHealth());
-        }));
-    }
 
     @GameTest(template = "rewind_empty", batch = "vibe.kit")
     public static void prismLockCollapsesAWiderZone(GameTestHelper h) {

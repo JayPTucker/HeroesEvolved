@@ -86,7 +86,8 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 each: Cryokinesis, Geokinesis (id `phasing`), Electrokinesis, Empathic Mimicry, Flight, Hydrokinesis, Induced Radioactivity,
 Invisibility, Power Amplification, Pyrokinesis, Quake, Regeneration, Shapeshifting, Sonic Resonance, Space-Time (slowed time,
 time travel: [powers/time.md](docs/agents/powers/time.md)), Superspeed, Telepathy, Vibe, Matter Assembly, Telekinesis and Power
-Absorption. Read it before touching one: their systems are live, their look and motion are not a model.
+Absorption. Read it before touching one: their systems are live, their look and motion are not a model
+(but Electrokinesis's and Vibe's are: both were made again on 2.0's kit).
 
 Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), [power-combos.md](docs/power-combos.md),
 [classes.md](docs/classes.md) (the Ultimates), [skill-trees.md](docs/skill-trees.md), [progression.md](docs/progression.md),

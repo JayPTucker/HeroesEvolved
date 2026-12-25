@@ -71,7 +71,7 @@ public final class CloudHoles {
         for (Piece p : new Piece[]{Piece.PYRO_SPEAR, Piece.PYRO_BREATH, Piece.RAD_BEAM, Piece.ELECTRO_ARC, Piece.ELECTRO_CURRENT,
                 Piece.SONIC_SCREAM, Piece.SONIC_SHRIEK, Piece.VIBE_STREAM, Piece.CRYO_BLAST, Piece.FORCE_PUSH})
             SHOT_PIECES.put(p, LIGHT);
-        for (Piece p : new Piece[]{Piece.PYRO_LANCE, Piece.RAD_LANCE, Piece.ELECTRO_STRIKE, Piece.ELECTRO_LANCE, Piece.FLIGHT_SKYBURST})
+        for (Piece p : new Piece[]{Piece.PYRO_LANCE, Piece.RAD_LANCE, Piece.ELECTRO_STRIKE, Piece.FLIGHT_SKYBURST})
             SHOT_PIECES.put(p, HEAVY);
     }
 

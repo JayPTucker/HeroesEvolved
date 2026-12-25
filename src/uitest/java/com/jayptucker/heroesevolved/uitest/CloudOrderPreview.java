@@ -6,7 +6,7 @@ import com.jayptucker.heroesevolved.client.ClientMeteors;
 import com.jayptucker.heroesevolved.client.effects.EffectDepth;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
-import com.jayptucker.heroesevolved.electro.ElectroService;
+import com.jayptucker.heroesevolved.electro.ElectroMoves;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.meteor.Meteor;
 import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
@@ -201,8 +201,8 @@ public final class CloudOrderPreview {
                 server(mc, p -> stage(p, 184));
             }
             case 90 -> shot("bolt-before");
-            case 92 -> server(mc, p -> ElectroService.press(p, 5));
-            case 96 -> server(mc, ElectroService::release);
+            case 92 -> server(mc, p -> ElectroMoves.press(p, ElectroMoves.Move.CHAIN, com.jayptucker.heroesevolved.newpower.Press.TAP));
+            case 96 -> server(mc, p -> ElectroMoves.release(p, ElectroMoves.Move.CHAIN));
             case 100 -> shot("bolt-in-front");
             case 103 -> shot("bolt-in-front-b");
             // ---- The same bolt cast from inside the clouds, cloud in front of it ----
@@ -210,8 +210,8 @@ public final class CloudOrderPreview {
                 hover = new Vec3(500.5, 214, 100.5);
                 server(mc, p -> stage(p, 214));
             }
-            case 160 -> server(mc, p -> ElectroService.press(p, 5));
-            case 164 -> server(mc, ElectroService::release);
+            case 160 -> server(mc, p -> ElectroMoves.press(p, ElectroMoves.Move.CHAIN, com.jayptucker.heroesevolved.newpower.Press.TAP));
+            case 164 -> server(mc, p -> ElectroMoves.release(p, ElectroMoves.Move.CHAIN));
             case 168 -> shot("bolt-behind");
             case 171 -> shot("bolt-behind-b");
             case 200 -> {

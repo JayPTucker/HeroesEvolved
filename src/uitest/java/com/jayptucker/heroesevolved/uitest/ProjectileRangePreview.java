@@ -116,7 +116,7 @@ public final class ProjectileRangePreview {
             case 338 -> pending = "04-crystal-lance-flight.png";
             case 365 -> report("crystal-lance-60");
             case 380 -> server(p -> scene(p, ModAbilities.VIBE_ID, 45));
-            case 395 -> server(p -> VibeService.blast(new AbilityUseContext(p, ModAbilities.VIBE_ID, 5, false), VibeService.Blast.PALM));
+            case 395 -> server(p -> VibeService.ring(p, 5, com.jayptucker.heroesevolved.vibe.Beats.sure(p)));
             case 407 -> pending = "05-vibe-48-side.png";
             case 425 -> report("vibe-45");
             case 440 -> PreviewQuiet.quit();

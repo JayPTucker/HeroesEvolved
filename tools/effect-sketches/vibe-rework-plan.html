@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibe plan</title>
+<meta name="claude:search" content="The design plan for a rework of Vibe, a vibration and doorway power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, doors, evolutions, three skill branches, a signature, supers, hidden techniques, what stays and what changes, and what was chosen. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#7ff0e6;--mark:#ffb377;--edge:#20508a;--deep:#0a1c4e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Someone hits a monster three times, each time as a ring closes on it. On the third it turns the colour of an open door, and the next blow sends it through one."></canvas>
+<div>
+<h1>Vibe</h1>
+<p>Everything shakes at a beat of its own. Find it, hit it in time, and it opens: the air into a doorway, or whoever is standing in front of you.</p>
+</div>
+</div>
+<div class="lead"><p>An old-world power, reworked. It climbs to Level 20 and isn't part of 2.0. It's built, and this is how it is in the game. What was chosen for you while you were away is at the end, and any of it is easy to change. <a href="vibe-rework.html">Watch the effect sketches</a> · <a href="vibe-rework-tree.html">Try the skill tree</a> · <a href="#chosen-for-the-user">See what was chosen for you</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-match-the-beat-and-it-opens">The idea</a><a href="#one-beat">One beat</a><a href="#doors">Doors</a><a href="#feedback-the-overcharge">Feedback</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-breach-boxing">Fighting</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#with-other-powers">Other powers</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#who-has-it">Who has it</a><a href="#chosen-for-the-user">Choices</a></nav>
+<main>
+<section class="part" id="the-idea-match-the-beat-and-it-opens">
+<h2>The idea: match the beat, and it opens <a class="watch" href="vibe-rework.html#beat">Watch it</a></h2>
+<p>Everything shakes a little, all the time. Rock, air, people. Each thing does it at a beat of its own, and you can feel it through your palm.</p>
+<p>Push a child on a swing at the wrong moment and nothing much happens. Push in time, and a finger will do it. That's the whole power. Find a thing's beat, hit it in time, and it opens: the air opens into a doorway, a guard opens, a place opens and shows you what happened there.</p>
+<ul><li><b>What it is for:</b> getting anywhere, and taking apart one strong foe. You win by when you strike, not by how fast.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Cobalt</b> is a beat you've found. <b>Pale aqua</b> is shaking: the nearer to opening, the paler. <b>Apricot</b> is now: the instant to strike, and whatever has just come open.</li><li><b>Its shapes</b> are what a vibration looks like: rings with lobes, a string that swings between still points, and the figures sand makes on a struck plate. That look is Vibe's already. Here it turns into the rules.</li><li><b>Element:</b> the beat.</li><li><b>Never</b> a jagged line. Bolts are Electrokinesis's.</li></ul>
+</section>
+<section class="part" id="one-beat">
+<h2>One beat <a class="watch" href="vibe-rework.html#step">Watch it</a></h2>
+<p>This is the rule the whole power is made of.</p>
+<ul><li><b>Touch a foe and you feel its beat.</b> From then on a ring closes on it, over and over: once a second for something your size, quicker for small things, slower for big ones. As the ring reaches the body it turns apricot. <i>That's when to hit it.</i></li><li><b>Three in time, and it opens.</b> The first makes it shake. The second staggers it. The third opens it: for 4 seconds it's out of step with the world. It takes half as much again, its blows come late, and your next move sends it through a door.</li><li><b>Out of time costs nothing.</b> The blow still lands and still hurts. It just doesn't count. You never have to play the beat to use this power, only to be good at it.</li><li><b>Or hold.</b> A held move finds the beat by itself by its third ring. It's slower, and it's certain.</li><li><b>Things fall into step.</b> Two clocks on one wall end up ticking together, and so do two foes: shake them while they stand within 4 blocks of each other and they share one beat. Then one blow in time counts on both.</li><li><b>It's fair to be hit by.</b> You see the ring closing on you too. Dodge exactly as it lands and you've shaken it off.</li><li><b>A boss</b> has a beat, and it changes when the boss does. It takes six to open one, for 2 seconds, and no door will hold it.</li></ul>
+<p><b>With a bad connection</b> nothing is lost: the game judges you by the ring you saw, not by when the server heard about it. The window is a quarter of a second either side, and Settings can widen it, show the ring larger, or add a tick to hear.</p>
+</section>
+<section class="part" id="how-it-plays-feel-match-open">
+<h2>How it plays: feel, match, open</h2>
+<ol><li><b>Feel.</b> The first touch finds the beat. A blast, a jab, a hand on the ground.</li><li><b>Match.</b> Wait for apricot. Hit. Wait. Hit.</li><li><b>Open.</b> Then put it where you want it: off a cliff, on its friends, or a mile away.</li></ol>
+<p><b>The bands are your gauge.</b> Each blow in time puts a <b>band</b> of humming light round your forearms, from the wrists up. They make everything you do bigger: rings throw further, doors open faster and wider. You can wear three at Level 1, five at 10 and seven at 20. Six seconds without a blow in time and they slip off again, one by one. You always see them: they're on your own arms.</p>
+</section>
+<section class="part" id="doors">
+<h2>Doors</h2>
+<p>What Vibe is loved for, and all of it stays: walk-through breaches both ways, seeing the other side, shots and voices through them, the wheel of saved places, the marker, Where You Fell. <b>Tap still marks, hold still opens, and Shift still brings up the wheel.</b> What's new is what they do in a fight.</p>
+<ul><li><b>A door keeps your speed.</b> Fall into one in the floor and you leave the other at the pace you fell.</li><li><b>A door can be opened under a blow.</b> Right after a dodge, Breach opens in front of the fist that just missed you, and the far side opens behind the head of whoever threw it.</li><li><b>Bands open them quicker.</b> With every band on, a door opens at a touch.</li><li><b>It takes a punch from Level 10,</b> as before, <b>and from Level 14 the punch opens it at once</b> (the user, December 24, 2026).</li><li><b>You walk through without a hitch.</b> The step, the look and the pace you go in with are the ones you come out with (the user).</li><li><b>A door catches you.</b> Press Breach in a fall that would hurt and one opens under your feet, and lets you out standing on the ground. Any Level, no cooldown (the user). Look up, and it's a leap instead.</li></ul>
+</section>
+<section class="part" id="feedback-the-overcharge">
+<h2>Feedback (the overcharge) <a class="watch" href="vibe-rework.html#feedback">Watch it</a></h2>
+<p>Hold a microphone too near its own speaker and it starts to scream. Get every band on, match one more, and the air round you does the same. Press Vibe Blast and Breach together to let it.</p>
+<ul><li><b>For 8 seconds everything within 16 blocks keeps <i>your</i> beat.</b> Every blow is in time. Every door opens at once and costs nothing. Loose things on the ground dance.</li><li><b>The price is silence.</b> You're <b>Out of Tune</b>: every door you have open slams, and you can't feel a beat or open anything. You hear nothing at all. It lasts 2 seconds, and one more for each you stayed past 8.</li><li><b>Somebody can bring you back.</b> Any friend who lands a blow beside you gives you the beat again.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="vibe-rework.html#bands">Watch it</a></h2>
+<table class="stack"><thead><tr><th>Level</th><th>How Vibe looks</th></tr></thead><tbody>
+<tr><td>1</td><td>Three bands, round your wrists. Dust by your feet moves when you do</td></tr>
+<tr><td>10</td><td>Five. Stand still, and the dust under you settles into a figure</td></tr>
+<tr><td>20</td><td>Seven, up past the elbows. Your hands won't quite hold still</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>All five keep their names. Each changes with how you press it.</p>
+<section class="move"><h3>Vibe Blast <small>Level 1</small> <a class="watch" href="vibe-rework.html#blast">Watch it</a></h3><dl><div><dt>Tap</dt><dd>One ring off the palm, up to 24 blocks. In time, it throws</dd></div><div><dt>Hold</dt><dd>The steady blast, as now. It finds the beat by its third ring, and after that every ring is in time</dd></div><div><dt>In the air</dt><dd>Straight down: you go up, and everyone within 4 blocks is shaken</dd></div><div><dt>Sprinting</dt><dd>A ring bursts ahead of your shoulder and you don't slow. Doors and gates fly open</dd></div><div><dt>Sneaking</dt><dd>Both palms, low and wide: everyone within 6 blocks falls into one beat</dd></div><div><dt>Right after a dodge</dt><dd>Point blank, and always in time</dd></div></dl></section>
+<section class="move"><h3>Breach <small>Level 1</small> <a class="watch" href="vibe-rework.html#breach">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A marker where you look, for 15 seconds, as now</dd></div><div><dt>Hold</dt><dd>The door opens: to your marker, your pick on the wheel, or where you look, as now</dd></div><div><dt>In the air</dt><dd>It opens under your feet, and you come out where you look at the speed you fell</dd></div><div><dt>Sprinting</dt><dd>It opens ahead of you. Run straight through</dd></div><div><dt>Sneaking</dt><dd>The wheel of saved places, as now</dd></div><div><dt>Right after a dodge</dt><dd><b>It opens under the blow.</b> Their own fist comes out behind their head</dd></div></dl></section>
+<section class="move"><h3>Read the Vibe <small>Level 3</small> <a class="watch" href="vibe-rework.html#read">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A hand on a place or a person, and you see what happened there, as now</dd></div><div><dt>Hold</dt><dd>Eyes shut: every beat within 32 blocks shows through the walls, quick or slow, and you know what each of them is</dd></div><div><dt>In the air</dt><dd>A hand in the wind: you see where doors have been opened here in the last 3 days, and Breach will open any of them again</dd></div><div><dt>Sprinting</dt><dd>Brush past a foe and you have its beat. Your first hit counts as two</dd></div><div><dt>Sneaking</dt><dd>Follow something back to its owner, as now</dd></div><div><dt>Right after a dodge</dt><dd>Their next blow hangs in the air, drawn, before they throw it</dd></div></dl></section>
+<section class="move"><h3>Breach Guard <small>Level 6</small> <a class="watch" href="vibe-rework.html#guard">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A round door in front of you eats arrows and bullets. Press again and they all come back out, as now</dd></div><div><dt>Hold</dt><dd>Keep it up while you walk, as wide as a doorway (held drain)</dd></div><div><dt>In the air</dt><dd>Under you: fall in, and step out standing</dd></div><div><dt>Sprinting</dt><dd>Run behind it. Whoever it meets comes out behind you</dd></div><div><dt>Sneaking</dt><dd>Leave it standing for 6 seconds in front of a friend</dd></div><div><dt>Right after a dodge</dt><dd>Whatever they just threw comes out behind them</dd></div></dl></section>
+<section class="move"><h3>Rift Fall <small>Level 10</small> <a class="watch" href="vibe-rework.html#rift">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A door in the sky, and one under every foe in the ring, as now. Anyone already open falls twice</dd></div><div><dt>Hold</dt><dd>The floor stays open for 5 seconds. Anything that walks in, goes</dd></div><div><dt>In the air</dt><dd>You go through as well, and come down on top of them</dd></div><div><dt>Sprinting</dt><dd>A door under each foe you run past</dd></div><div><dt>Sneaking</dt><dd>Turned over: the ground throws them up out of it</dd></div><div><dt>Right after a dodge</dt><dd>Only the attacker, dropped on its own friends</dd></div></dl></section>
+<ul><li><b>Reaching a saved place</b> opens at Level 3, as now, the punch at Level 10, and the instant punch at 14. Before Level 3, Breach goes where you look.</li><li><b>Friends</b> are never shaken. They use your doors like anyone.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-breach-boxing">
+<h2>Movement and fighting: Breach Boxing <a class="watch" href="vibe-rework.html#boxing">Watch it</a></h2>
+<p>Breach Boxing stays, on the shared engine, and its body motion is held to 2.0's standard. It gains the beat: <b>don't mash. Hit, hit, hit.</b></p>
+<ul><li><b>Three strikes:</b> a palm that finds the beat; the other palm, wrists uncrossing; then the <b>Breach Kick</b>, through a tear at your side and out of one behind them. Thrown in time, those three are all it takes to open somebody.</li><li><b>The dodge is Breach Hop,</b> in one tear and out of another six blocks along. Backwards is <b>Fold Back</b>.</li><li><b>The counter:</b> the next blow comes out of a tear at the attacker's back, and it's always in time.</li><li><b>At rest</b> you're light on your feet and nodding very slightly, to whatever's nearest.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The feel</b></td><td>Side-on, the lead hand out and open, swaying slowly. The sway speeds up as you find it</td></tr>
+<tr><td><b>The strike</b></td><td>Still, still, then all of it from the hips, stopped dead at the end. You ring for a moment afterwards</td></tr>
+<tr><td><b>The door</b></td><td>Both hands in the gap, pulling it wide, like lift doors</td></tr>
+<tr><td><b>The step</b></td><td>Straight through, without breaking stride. You land already looking for the next one</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="vibe-rework.html#stride">Watch it</a></h2>
+<p>Outside the tree, for everyone with Vibe.</p>
+<ul><li><b>Stride (Level 1).</b> Your own footsteps are a beat. Sprint, and a ring closes round your feet every few steps. Jump as it lands and a door opens ahead of you: you come out 6 blocks on without slowing. Keep time and each is longer, up to 18 blocks at Level 20. Miss, and you've only jumped. It costs 2 stamina a door.</li><li><b>Any way you look (Level 6).</b> Across a gap, up onto a roof, straight down.</li><li><b>Home at a run (Level 20).</b> Hold Breach while you run and the door to your picked place opens ahead of you, anywhere you've saved.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="vibe-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Vibe Blast</td><td><b>Left Humming:</b> the held blast leaves a wave standing in the air for 5 seconds. Whoever crosses it is shaken</td><td><b>Off the Wall:</b> rings bounce, twice, and keep time</td></tr>
+<tr><td>10</td><td>Breach</td><td><b>Third Door:</b> you hold open three. What goes in one comes out of the next</td><td><b>Hold the Door:</b> they stay for a minute, and close when you say</td></tr>
+<tr><td>14</td><td>Breach Guard</td><td><b>Swallow Whole:</b> it takes blasts too, and anyone who charges it</td><td><b>Give It Back Twice:</b> whatever goes in comes out two times</td></tr>
+<tr><td>14</td><td>Read the Vibe</td><td><b>Say When:</b> your friends see the rings, and their blows in time count</td><td><b>Second Sight:</b> you always see the next blow of anyone whose beat you have</td></tr>
+<tr><td>14</td><td>Rift Fall</td><td><b>Higher:</b> the sky door opens twice as far up. It's a long way down</td><td><b>Somewhere Else:</b> they come out at a place on your wheel, and stay there. Never players, and never bosses</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches</h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones the power has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Concussion (striking)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Sand on a Plate</b></td><td>Passive</td><td>Strike the ground and its figure stands there for 3 seconds. Every foe on it shares one beat</td></tr>
+<tr><td>3</td><td><b>Through the Seam</b></td><td>Passive</td><td>Now: a blast that goes into one of your doors comes out of the other, still in time</td></tr>
+<tr><td>6</td><td><b>Kickback</b></td><td>Active</td><td>Now: a blast at point-blank range that throws them one way and you the other</td></tr>
+<tr><td>10</td><td><b>Left Humming / Off the Wall</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Prism Lock</b></td><td>Active</td><td>Now, on the beat: a patch of floor that shakes everyone on it, three times, and opens whoever's left</td></tr>
+<tr><td>18</td><td><b>All in Time</b></td><td>Capstone</td><td>Open one foe, and every other foe keeping that beat opens with it</td></tr>
+</tbody></table>
+<h3>Breaching (doors)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Slingshot</b></td><td>Passive</td><td>Now: your first blow after stepping through a door is always in time</td></tr>
+<tr><td>3</td><td><b>Safe Horizon</b></td><td>Passive</td><td>Now: whoever comes through your door comes out unburnt, and harder to hurt</td></tr>
+<tr><td>6</td><td><b>Wrong Door</b></td><td>Active</td><td>Now: a tear closes round one foe, and it drops out wherever you look</td></tr>
+<tr><td>10</td><td><b>Third Door / Hold the Door</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Rift Beast</b></td><td>Signature</td><td>See "Signatures"</td></tr>
+<tr><td>14</td><td><b>Swallow Whole / Give It Back Twice</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>6</td><td><b>World Frequency</b></td><td>Passive</td><td>Now: the wheel reaches other worlds, and holds two more places</td></tr>
+<tr><td>14</td><td><b>Higher / Somewhere Else</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Wide Load</b></td><td>Capstone</td><td>Your doors can open seven blocks across. Horses, boats, carts and the whole party go through</td></tr>
+</tbody></table>
+<h3>Insight (seeing)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Residual Sense</b></td><td>Passive</td><td>Now: whoever hurts you, you have their beat</td></tr>
+<tr><td>3</td><td><b>Perfect Pitch</b></td><td>Passive</td><td>The moment to strike lasts half as long again</td></tr>
+<tr><td>6</td><td><b>Glimpse</b></td><td>Active</td><td>Now: a window onto a saved place. You can look, and nothing crosses</td></tr>
+<tr><td>10</td><td><b>Same Wavelength</b></td><td>Active</td><td>Now: two foes on one string. What one takes, the other takes half of</td></tr>
+<tr><td>14</td><td><b>Say When / Second Sight</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Friends on the Dial</b></td><td>Capstone</td><td>Anyone on your team is a place on the wheel. Hold Breach and step out beside them, wherever they are</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="vibe-rework.html#beast">Watch it</a></h2>
+<ul><li><b>Rift Beast (Level 10, Breaching).</b> You have this one now, and it stays: you reach into a worse world and pull something out of it, and for 45 seconds it's yours. <b>What's new:</b> it keeps your beat. Strike in time and it strikes with you, on the same tick, from the other side.</li></ul>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="vibe-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the beat.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Dimension Drop</b></td><td>The foe goes through a door, and is hit from door to door five times, each one in time and each one harder, and dropped out of the sky</td></tr>
+<tr><td>Defense</td><td><b>Between Worlds</b></td><td>For 10 seconds you're half a beat behind the world. Blows pass through where you are, and shots come out beside whoever fired</td></tr>
+<tr><td>Support</td><td><b>Safe Harbor</b></td><td>Doors open beside every friend within 20 blocks and bring them to you, under one wide door that hides you all while you mend</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques</h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>House Band</b></td><td>Fight beside a playing jukebox</td><td>Everything near falls in with the music, foes too, and it's hard to miss</td></tr>
+<tr><td><b>Opera</b></td><td>Blast a window in time</td><td>Every pane joined to it goes at once, away from you</td></tr>
+<tr><td><b>Mind the Gap</b></td><td>Shut a door while a foe is halfway through</td><td>It's stuck there, half here and half there. Both halves can be hit</td></tr>
+<tr><td><b>Faster and Faster</b></td><td>Shoot an arrow into one of two doors that face each other</td><td>Round it goes. Shut one, and it leaves</td></tr>
+<tr><td><b>Long Arm</b></td><td>Open a door beside your own chest, and reach through</td><td>You can use what's on the other side without going: chests, levers, beds</td></tr>
+<tr><td><b>Handshake</b></td><td>Two people with Vibe knock on the same door from both sides</td><td>That door stays open between you for as long as you're both here</td></tr>
+<tr><td><b>Sleepwalk</b></td><td>Leave a marker, and go to bed</td><td>You wake up where the marker was</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers</h2>
+<p>Its five combos with friends stay as they are, and so does everything the old powers already do to each other. One is new:</p>
+<ul><li><b>Mains Hum, with Electrokinesis.</b> Anyone on their line keeps one steady beat, and you can't miss it.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it-never-switches-it-off">
+<h2>The world feeds it (never switches it off)</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Caves, halls and big rooms: a beat carries, and foes fall into step from twice as far</td><td>Wool, snow and moss: they soak it up, and the ring is harder to see</td></tr>
+<tr><td>Bells, note blocks and jukeboxes: everything near keeps their time</td><td>Crowds of different things: a dozen beats at once, until you make them share</td></tr>
+<tr><td>Glass, ice and amethyst: they go on shaking for you</td><td>Under water beats are slow, and carry a long way</td></tr>
+<tr><td></td><td>Storms and radio noise throw it off</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Vibe there is now</b></td><td>That one looks like a vibration and plays like a gun and a door. This one plays like a vibration</td></tr>
+<tr><td><b>Sonic Resonance</b></td><td>Its Ringing is a mark that the next hit shatters, whenever that hit comes. Here there's no mark: there's a right moment. It uses the voice, and this uses the hands</td></tr>
+<tr><td><b>Quake</b></td><td>Quake shakes a thing until it breaks. This stops at open</td></tr>
+<tr><td><b>Electrokinesis's rework</b></td><td>It adds foes together and strikes once. This takes one foe, or one crowd, and strikes three times</td></tr>
+<tr><td><b>Space-Time</b></td><td>No clocks, and nothing slows. A foe that's out of step is only late</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Breaches: how they look and open, and seeing, shooting and talking through them. The wheel, the marker, Where You Fell. Visions, holograms, visions by touch, following a trace, block history. Sensing power traces. The standing-wave look and the sounds. The five combos with friends. The awakening</td></tr>
+<tr><td><b>Changes</b></td><td>Walking through a breach, which is smooth now. A blow's timing matters. The bands are new. The five core moves get six presses each. The skills marked "now" are fitted to the beat. Opening Breach at Level 1, for short hops</td></tr>
+<tr><td><b>Goes into something else</b></td><td>Reverb is Vibe Blast while sneaking. Flashstep is Stride. Co-Vibe is Say When, and friends see your readings from the start. Return Address comes with Breach Guard: whoever fired, you have their beat. Overflow is Give It Back Twice</td></tr>
+<tr><td><b>Goes</b></td><td>Vibe Lance and Fixed Point. Points spent on them come back</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level, their keys and every saved place, and get every skill point back to spend again</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="who-has-it">
+<h2>Who has it</h2>
+<p><b>The old world, and nobody else,</b> as Electrokinesis's. Everyone with Vibe today keeps it and gets this. It climbs to Level 20. The crossing takes it like every old power, it's never in the new world's draw, and no quest there needs it.</p>
+<p>A fourth branch, Everywhere, and a second signature were drawn for Levels 20 to 30 of the new world. They're gone, except Rift Fall's two versions, which moved to Breaching.</p>
+</section>
+<section class="part" id="chosen-for-the-user">
+<h2>Chosen for you</h2>
+<p>These were chosen without waiting for a review. Each is easy to change:</p>
+<ol><li><b>A beat is the rule.</b> Out of time still does the old damage, and holding does the timing for you.</li><li><b>The moment to strike is a quarter of a second either side.</b> Settings can widen it.</li><li><b>Their own fist:</b> a door that opens under a blow lands it on whoever threw it. Against players too, where PvP is on.</li><li><b>Two skills go:</b> Vibe Lance and Fixed Point. Points come back.</li><li><b>Somewhere Else</b> sends monsters away for good, and they leave their drops behind.</li><li><b>A fast punch at Level 14, and a door under a fall at Level 1:</b> the user asked for both; the Levels were chosen here.</li><li><b>Peter, renegades and gifted mobs</b> play by the same beat, and their doors show at both ends before anybody comes through.</li><li><b>The names:</b> the beat, bands, Feedback, Out of Tune, Stride, and the branches Concussion, Breaching and Insight.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="vibe-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "beat", "from": 8, "still": 92}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

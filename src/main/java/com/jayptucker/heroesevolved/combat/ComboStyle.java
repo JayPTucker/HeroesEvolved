@@ -88,7 +88,7 @@ public abstract class ComboStyle implements FightingStyles.Style {
         Fighter fighter = fighter(player);
         int level = PlayerProgressionService.getLevel(player);
         if (player.isCrouching() && level >= FINISHER_LEVEL) return Move.LOW;
-        int step = now(player) - fighter.lastStrike > com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, COMBO_WINDOW) ? 0 : fighter.step;
+        int step = now(player) - fighter.lastStrike > com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, comboWindow(player)) ? 0 : fighter.step;
         return step == 2 && level >= FINISHER_LEVEL ? Move.FINISHER : step == 1 ? Move.REAR : Move.LEAD;
     }
 
@@ -114,6 +114,9 @@ public abstract class ComboStyle implements FightingStyles.Style {
         return move == Move.LEAD || move == Move.REAR ? com.jayptucker.heroesevolved.ability.PowerBalance.styleEnergy(style, "strike", COMMON.styleStrikeEnergyCost.get())
                 : com.jayptucker.heroesevolved.ability.PowerBalance.styleEnergy(style, "finisher", COMMON.styleFlourishEnergyCost.get());
     }
+
+    /** How long after a strike the next still follows on from it. A style thrown to a beat leaves time to wait for it. */
+    protected int comboWindow(ServerPlayer player) { return COMBO_WINDOW; }
 
     /** Whether the style dodges at all (a brawler who braces instead overrides {@link #dodge}). */
     protected int evadeTicks(boolean special) { return EVADE_TICKS; }

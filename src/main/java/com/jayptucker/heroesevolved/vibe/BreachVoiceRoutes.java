@@ -17,6 +17,8 @@ public final class BreachVoiceRoutes {
     }
 
     private static volatile Map<UUID, List<Route>> routes = Map.of();
+    /** Voices carried by something other than a breach: along one rail (Electrokinesis's Party Line). */
+    private static volatile Map<UUID, List<Route>> wires = Map.of();
 
     private BreachVoiceRoutes() {}
 
@@ -62,7 +64,16 @@ public final class BreachVoiceRoutes {
         }
     }
 
-    public static List<Route> routes(UUID speaker) { return routes.getOrDefault(speaker, List.of()); }
+    public static void wires(Map<UUID, List<Route>> now) { if (!now.isEmpty() || !wires.isEmpty()) wires = Map.copyOf(now); }
+
+    public static List<Route> routes(UUID speaker) {
+        List<Route> through = routes.getOrDefault(speaker, List.of()), along = wires.getOrDefault(speaker, List.of());
+        if (along.isEmpty()) return through;
+        if (through.isEmpty()) return along;
+        var both = new java.util.ArrayList<>(through);
+        for (Route wire : along) if (through.stream().noneMatch(route -> route.listener().equals(wire.listener()))) both.add(wire);
+        return both;
+    }
 
     public static void clear() { routes = Map.of(); }
 }
