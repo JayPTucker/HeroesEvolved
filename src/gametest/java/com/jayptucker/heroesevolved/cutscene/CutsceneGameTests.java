@@ -203,7 +203,7 @@ public final class CutsceneGameTests {
         FakePlayer p = watcher(h, "cs-stop");
         try {
             Vec3 home = p.position();
-            for (Cutscene c : new Cutscene[]{Cutscene.DEATH, Cutscene.UNDONE, Cutscene.SPACE, Cutscene.FALL, Cutscene.VOLUME, Cutscene.THRONE, Cutscene.PLUNGE, Cutscene.GREETING, Cutscene.CAST_OFF}) for (int in : new int[]{0, 60}) {
+            for (Cutscene c : new Cutscene[]{Cutscene.DEATH, Cutscene.UNDONE, Cutscene.SPACE, Cutscene.FALL, Cutscene.VOLUME, Cutscene.THRONE, Cutscene.FELT, Cutscene.PLUNGE, Cutscene.GREETING, Cutscene.CAST_OFF}) for (int in : new int[]{0, 60}) {
                 h.assertTrue(AdminEvents.start(server, p, AdminEvents.SHOW, c.ordinal()).startsWith("Showing"), "It begins: " + c);
                 // Through the dark (as long as each place takes to load) and that far into it.
                 for (int t = 0; in > 0 && t < Cutscenes.DARK_MOST + in + 5 && Cutscenes.ticks(p) < in; t++) Cutscenes.tick(server);

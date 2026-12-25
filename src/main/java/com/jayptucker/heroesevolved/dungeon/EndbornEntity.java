@@ -59,9 +59,10 @@ public class EndbornEntity extends Monster {
      * SIT: on the ground, long arms round its knees. PART: drawing folded dark aside with both hands. CRADLE: somebody small
      * lifted against its chest. HELD: the Navigator's hands behind her, on the wheel in her back; WHEEL: the same through the
      * film of Lily being taken, to where she lets go of it (both on {@code reborn/ShipGeometry}'s ticks, as PART is). RUNS_IN and
-     * ENTHRONED: whoever brings the First the news, and the First in its seat (on {@code newworld/ThroneGeometry}'s).
+     * ENTHRONED: whoever brings the First the news, and the First in its seat (on {@code newworld/ThroneGeometry}'s). FEELS: a power
+     * has woken in one of the people they are looking for, and every one of them knows it at once (on {@code newworld/FeltGeometry}'s).
      */
-    public enum Act { NONE, LURK, RAKE, FOLD, REEL, LIFT, HOLD, THROW, SLAM, BEARING, DEADFALL, NORTH, SPENT, DYING, WATCH, HANDS, SIT, PART, CRADLE, HELD, WHEEL, RUNS_IN, ENTHRONED }
+    public enum Act { NONE, LURK, RAKE, FOLD, REEL, LIFT, HOLD, THROW, SLAM, BEARING, DEADFALL, NORTH, SPENT, DYING, WATCH, HANDS, SIT, PART, CRADLE, HELD, WHEEL, RUNS_IN, ENTHRONED, FEELS }
 
     /** Ticks into a RAKE its arms come through; into a FOLD it is gone; into a THROW the cargo leaves; into a SLAM it lands. */
     public static final int RAKE_LANDS = 10, FOLD_AT = 12, THROW_LEAVES = 10, SLAM_LANDS = 15;

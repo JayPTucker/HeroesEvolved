@@ -16,11 +16,11 @@ import java.util.List;
 /**
  * One of the first town's films begins on this screen: "NO!", the run out of town after it, or the beam at Guynorman's table
  * ({@code reborn/Girders}, {@code Leaving}, {@code TrackerScene}; drawn by {@code client/reborn/GirdersFilm}, {@code LeavingFilm}
- * and {@code BeamFilm}).
+ * and {@code BeamFilm}); or one of the chapter's others.
  *
- * @param film   which of them ({@link #GIRDERS}, {@link #LEAVING}, {@link #BEAM}, {@link #GLASS}, {@link #HALL}, {@link #DOOR}), or {@link #NONE}: whatever plays stops
+ * @param film   which of them ({@link #GIRDERS}, {@link #LEAVING}, {@link #BEAM}, {@link #GLASS}, {@link #HALL}, {@link #DOOR}, {@link #FELT}), or {@link #NONE}: whatever plays stops
  * @param start  the level's tick it begins on
- * @param origin the picture house's first block (the lab's, for the beam; the ship's, for the glass; Noonday's, for its two), and {@code turn} how it is turned ({@code town/PictureHouse.Spot})
+ * @param origin the picture house's first block (the lab's, for the beam; the ship's, for the glass; Noonday's, for its two; this player's own feet, for the one that is felt), and {@code turn} how it is turned ({@code town/PictureHouse.Spot})
  * @param lily   her entity (Guynorman's, for the beam), and {@code peter} his (-1: not there)
  * @param people the players in it: for "NO!" the faces the lens goes along, the runner last; for the run, everyone by their place in it; for the beam, Aurora's hand and Sunborn's first; for the iron door, who runs, who holds the blast back (-1: nobody) and who lends the sun, then the rest
  * @param light  the runner's own light falls behind
@@ -29,7 +29,7 @@ import java.util.List;
  */
 public record GirdersPayload(int film, long start, BlockPos origin, int turn, int lily, int peter, List<Integer> people, boolean light, boolean watch,
                              List<BlockPos> way) implements CustomPacketPayload {
-    public static final int NONE = 0, GIRDERS = 1, LEAVING = 2, BEAM = 3, GLASS = 4, HALL = 5, DOOR = 6;
+    public static final int NONE = 0, GIRDERS = 1, LEAVING = 2, BEAM = 3, GLASS = 4, HALL = 5, DOOR = 6, FELT = 7;
     /** The most people one of them can have in it: more than a packet holds drops the player from a server. */
     public static final int MOST = 64;
     public GirdersPayload { if (people.size() > MOST) people = List.copyOf(people.subList(0, MOST)); }
@@ -55,6 +55,10 @@ public record GirdersPayload(int film, long start, BlockPos origin, int turn, in
     /** The iron door at the top of its tower: {@code people} the runner, whoever holds the blast back and whoever lends the sun (-1: nobody), then the rest. */
     public static GirdersPayload door(long start, com.jayptucker.heroesevolved.outpost.OutpostStructure.Site site, int lily, List<Integer> people, boolean light) {
         return new GirdersPayload(DOOR, start, site.origin(), site.turn().ordinal(), lily, -1, List.copyOf(people), light, true, List.of());
+    }
+    /** The First feels one of them wake ({@code nights/Felt}): seen from over {@code under}, where whoever is sent it stands. */
+    public static GirdersPayload felt(long start, BlockPos under) {
+        return new GirdersPayload(FELT, start, under, 0, -1, -1, List.of(), false, true, List.of());
     }
     /** The same for somebody who is only in the street. */
     public GirdersPayload passing() { return new GirdersPayload(film, start, origin, turn, lily, peter, people, light, false, way); }

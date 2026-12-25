@@ -9,8 +9,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The scene after the volume's title, while whoever fell lies in the crater (docs/the-new-world.md; the user, December 2026: "the
  * camera opening at an Endborn running into the throne room area of the leader ... Sir! They... they've landed. They're here
- * ... Kill them. Every single one of them before they find out"): its beats, where everyone in it is, and the lens. Every place is
- * in the Halcyon Drift's own drawing ({@code tools/draft-freighter.py}, "the throne room"; {@code dungeon/FreighterGeometry}): x
+ * ... Find them. Every single one of them, before they find out what they are"): its beats, where everyone in it is, and the lens.
+ * Every place is in the Halcyon Drift's own drawing ({@code tools/draft-freighter.py}, "the throne room"; {@code dungeon/FreighterGeometry}): x
  * down her length from the bow, so the runner comes in from the first hold at low x and the seat faces them from the far end.
  * The server's clock ({@link Landfall}), the film ({@code client/newworld/ThroneFilm}) and the bodies in it
  * ({@code entity/client/EndbornModel}) all read it.
@@ -34,8 +34,11 @@ public final class ThroneGeometry {
     /** How long after somebody skips it they begin to come round. */
     public static final int SKIPPED = 8;
 
-    /** What they say (the user's words). */
-    public static final String RUNNER_LINE = "Sir! They... they've landed. They're here.", KING_LINE = "Kill them. Every single one of them before they find out...";
+    /**
+     * What they say (the user's words; the First's as the user chose it on December 25, 2026: it sends them to look, so the first
+     * nights are quiet, and what it doesn't want found out is {@link FeltGeometry}'s).
+     */
+    public static final String RUNNER_LINE = "Sir! They... they've landed. They're here.", KING_LINE = "Find them. Every single one of them, before they find out what they are.";
     /** Their voices in the box: the First's is the one it has under Noonday ({@code reborn/DeepHall}). */
     public static final int RUNNER_VOICE = 66, KING_VOICE = 34;
 

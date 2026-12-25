@@ -38,8 +38,8 @@ public final class RadioCalls {
     static final int PATIENCE = 4;
     /** From this hour a morning has begun for him, and until this one he doesn't ring anybody up for nothing. */
     static final int UP = 1_500, LATE = 14_000;
-    /** How long the first night is quiet before he tries it, and how long after a call for help he calls again (ticks). */
-    private static final int QUIET = 700, AGAIN = 20 * 150;
+    /** How long the first night is quiet before he tries it, how long that call is left to be heard, and how long after a call for help he calls again (ticks). */
+    private static final int QUIET = 700, HEARD = 200, AGAIN = 20 * 150;
 
     static final String TEST = "Testing. Testing. This is Guynorman. Pete brought Lily home. She says you had to dash. Over. ...Do I say over?";
     /** The same where there is no Pete to have brought her. */
@@ -112,6 +112,11 @@ public final class RadioCalls {
         if (beat == Beat.CALL) { help(server); return; }
         if (day == 0 && Reborn.days(server) * Days.DAY > QUIET && !BarnNight.playing()) quiet(server, "radio:test", OldPeter.here(server) ? TEST : ALONE);
         else if (day >= 1 && day <= QUIET_DAYS.size() && morning) quiet(server, "radio:" + day, QUIET_DAYS.get(day - 1));
+    }
+
+    /** Whether the first night at the barn is still Peter's and his: what comes after dark waits for them to have had their say ({@code nights/Nights}). */
+    public static boolean holdsTheNight(MinecraftServer server) {
+        return BarnNight.playing() || Reborn.at(server, Beat.LOW) && day(server) == 0 && Reborn.days(server) * Days.DAY <= QUIET + HEARD;
     }
 
     /** One of the lines nobody needs: each player who can hear it hears it once. */
