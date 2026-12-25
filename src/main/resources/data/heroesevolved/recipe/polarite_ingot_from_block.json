@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "heroesevolved:polarite_block"
+    }
+  ],
+  "result": {
+    "id": "heroesevolved:polarite_ingot",
+    "count": 9
+  }
+}

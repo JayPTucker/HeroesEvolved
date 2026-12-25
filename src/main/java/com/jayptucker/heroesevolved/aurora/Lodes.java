@@ -29,6 +29,7 @@ public final class Lodes extends Reserve {
     private Lodes() { super(NewPowers.AURORA); }
 
     /** 8 at Level 1, 20 by Level 30. */
+    @Override protected boolean refills() { return true; }
     @Override public double capacity(ServerPlayer p) { return 8 + Math.floor((NewPowers.level(p, NewPowers.AURORA) - 1) * 12 / 29.0 + 1e-6); }
 
     @Override protected int pause() { return 30; }

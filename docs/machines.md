@@ -37,8 +37,8 @@ and a few keep sparking while they are dead.
 
 ## Our own machines
 
-Heroes Evolved's machines (Centrifuge, Synthesis Station, Suit Fabricator, Ability Dampener, Meteor Radar, Meteor
-Deflector) take FE like any other and also burn a charged **Corona Cell**; the mod makes no FE of its own. Their
+Heroes Evolved's machines (Centrifuge, Synthesis Station, Suit Fabricator, Ability Dampener, Fallfinder, Sky
+Shield) take FE like any other and also burn a charged **Corona Cell**; the mod makes no FE of its own. Their
 numbers, and how to charge cells under an Eclipse: [helixite.md](helixite.md).
 
 The new world's relay masts take FE too, 400,000 each and no Corona, before they can be turned

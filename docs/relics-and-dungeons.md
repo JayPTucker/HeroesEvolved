@@ -177,10 +177,10 @@ Each does something nothing else can.
 | Ore | Where | Why you'd mine it | State |
 | --- | --- | --- | --- |
 | **Polarite** | The new world's mountains | Magnetic. Set beside machines or redstone, it holds them steady when the flare makes power falter | Next |
-| **Dayglass** | Desert sand, fused by the sun's flashes. More of it appears as the flare nears | Stored sunlight. Burns the undead, grows crops underground, drives off the dark | Planned |
-| **Nightglass** | The deepest caves. It only shows where there is no light | Hides you from the government's searches | Planned |
-| **Ballast** | The new Nether | Very heavy. Slams harder, can't be knocked back, holds things down | Planned |
-| **Aerolite** | The new End ([aerolite.md](aerolite.md)) | Lighter than air. Fused with Ballast: boots that change between heavy and light | Built (the fusing is planned) |
+| **Dayglass** | Desert sand, fused by the sun's flashes. More of it appears as the flare nears | Stored sunlight. Burns the undead, grows crops underground, drives off the dark | Built ([new-ores.md](new-ores.md)) |
+| **Nightglass** | The deepest caves. It only shows where there is no light | Hides you from the government's searches | Built ([new-ores.md](new-ores.md)) |
+| **Ballast** | The new Nether | Very heavy. Slams harder, can't be knocked back, holds things down | Built ([new-ores.md](new-ores.md)) |
+| **Aerolite** | The new End ([aerolite.md](aerolite.md)) | Lighter than air. Fused with Ballast: boots that change between heavy and light | Built |
 
 Dayglass takes the place of the meteor showers, as what the sky brings.
 
@@ -188,11 +188,11 @@ Dayglass takes the place of the meteor showers, as what the sky brings.
 
 | Item | Why there was no reason for it in 2.0 | What it becomes | State |
 | --- | --- | --- | --- |
-| **Meteor Radar** | No meteors | The **Fallfinder**: points to the dungeons and to fallen light | Planned |
-| **Meteor Deflector** | No meteors | The **Flare Shield**: a dome that keeps the flare's heat off a base. It is the Overcharged Coil's only use, so the coil keeps one too | Planned |
-| **Eclipse armour** | Aerolite armour wants the same netherite | The cuirass gets a slot for one core. Each of the new ores makes a core with a different gift | Planned |
+| **Meteor Radar** | No meteors | The **Fallfinder**: calls out fallen light, buildings on their way down and the great ship | Built |
+| **Meteor Deflector** | No meteors | The **Sky Shield**: a dome that keeps lightning and the flare's heat off a base, and shows how far it reaches | Built |
+| **Eclipse armour** | Aerolite armour wants the same netherite | The chestplate takes one core. Each of the new ores makes one with a different gift | Built |
 | **Ability Dampener** | None: it keeps its uses | Also calms a dungeon's machinery (above) | Built |
-| **Helixite Lamp** | Only decoration | Set with Dayglass, it burns as real sunlight | Planned |
+| **Helixite Lamp** | Only decoration | Set with Dayglass, it burns as real sunlight | Built (the Daylight Lamp) |
 
 ## Admin controls
 

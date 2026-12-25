@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#heroesevolved:has_polarite",
+  "features": "heroesevolved:polarite_ore",
+  "step": "underground_ores"
+}

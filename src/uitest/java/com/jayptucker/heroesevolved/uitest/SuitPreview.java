@@ -529,8 +529,8 @@ public final class SuitPreview {
             case 206 -> {
                 boolean made = mc.player.containerMenu instanceof SuitFabricatorMenu menu
                         && menu.getSlot(SuitFabricatorMenu.RESULT).getItem().is(HelixItems.ECLIPSE_CUIRASS.get());
-                log("the Fabricator plates a netherite chestplate into the Eclipse Cuirass " + (made ? "PASS" : "FAIL"));
-                if (!made) failed("the Fabricator did not offer the Eclipse Cuirass");
+                log("the Fabricator plates a netherite chestplate into the Eclipse Chestplate " + (made ? "PASS" : "FAIL"));
+                if (!made) failed("the Fabricator did not offer the Eclipse Chestplate");
             }
             case 208 -> capture = "04n-eclipse-fabricator.png";
             case 210 -> {

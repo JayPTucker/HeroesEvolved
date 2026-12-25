@@ -338,7 +338,7 @@ then every ten days (`eclipse.intervalDays`). An Eclipse in one world is never s
   or the first dawn after a whole night. Come in while the sun is still dark and you get yours too.
 - **Powers go silent** while it's dark, for anyone in the new world itself. Its Nether and End aren't under that sun.
 - **Nothing falls the night before.** No meteor shower, and nobody says the stars are falling: that never happens in this
-  world, even while it does in the old one. A [Meteor Radar](meteor-shower.md) here hears nothing of it.
+  world, even while it does in the old one. A [Fallfinder](new-ores.md) here hears nothing of it.
 - **None of the old world's trouble comes with it:** no bells, nothing out of the ground, no villager melting down, no
   Company.
 - A Block of Helixite under the open sky turns into **Eclipsed Helixite**, as in the old world ([helixite.md](helixite.md)).

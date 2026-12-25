@@ -243,6 +243,13 @@ public final class BuildFalls {
 
     public static int falling() { return FALLS.size(); }
 
+    /** One in the sky now: which, where it will land, and in how many ticks. */
+    public record Coming(int id, Vec3 land, int ticks) {}
+    public static List<Coming> coming(ServerLevel level) {
+        return FALLS.stream().filter(f -> f.level == level && f.stage == Stage.SKY && f.land != null)
+                .map(f -> new Coming(f.id, f.land, (int) Math.max(0, f.start + f.ticks - level.getGameTime()))).toList();
+    }
+
     /** The console's cancel: nothing more comes down now; one that has struck is finished. */
     public static int cancel() {
         int n = 0;

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AAA",
+    "AAA",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "heroesevolved:polarite_ingot"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:polarite_block",
+    "count": 1
+  }
+}
