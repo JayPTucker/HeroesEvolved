@@ -88,6 +88,12 @@ Real bodies are capped for the whole server (48); past that everybody's limit co
 - **Action-bar lines over about 50 letters are cut off at both sides** on a small window. Keep them shorter.
 - **Anything that lets somebody bounce must count the bounces.** Scatter's net pushed up whoever came down for as long as it
   lay there, so they hopped for four seconds; now once hard, once softly, then it is ground.
+- **Look for the ground from where something was, not from where it is.** `StepOut.ground` looks twelve blocks down. Heave
+  throws its foe twenty up, so at the top the bodies were sent to a place in the sky. It now looks from where the foe was lifted.
+- **A guard that only weakens a blow lets the arrow through.** Arm in Arm cut an arrow's damage by twelve, and players still saw
+  it fly between two linked bodies and hit the one in the middle. Meet a shot on the tick that would carry it through the ring.
+- **Test a long throw with a hole in the lid.** A game test's arena is closed six blocks up
+  (`DuplicationGameTests.whatIsHeavedUpComesDownOnThem`), and a foe made with `still` true can't be thrown at all.
 
 ## How their body moves
 

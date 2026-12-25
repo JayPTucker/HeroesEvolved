@@ -402,8 +402,8 @@ public final class DuplicationPoses {
             }
             case DUP_PILE -> {
                 float coil = move(age, 0, COILED, Ease.SMOOTH), leap = move(age, COILED, COILED + 3, Ease.SNAP), on = move(age, LANDED - 3, LANDED + 1, Ease.DRIVE);
-                set(main, Mth.lerp(on, Mth.lerp(leap, .85F * coil, -2.5F), -1.55F), in * .5F * on, -in * Mth.lerp(on, .55F * leap, .1F));
-                set(off, Mth.lerp(on, Mth.lerp(leap, .85F * coil, -2.5F), -1.45F), -in * .5F * on, in * Mth.lerp(on, .55F * leap, .1F));
+                set(main, Mth.lerp(on, Mth.lerp(leap, .45F * coil, -2.5F), -1.55F), in * .5F * on, -in * Mth.lerp(on, .55F * leap, .1F));
+                set(off, Mth.lerp(on, Mth.lerp(leap, .45F * coil, -2.5F), -1.45F), -in * .5F * on, in * Mth.lerp(on, .55F * leap, .1F));
                 if (leap > 0) {
                     set(leg, Mth.lerp(on, .55F * leap, .85F), 0, -in * .3F * leap);
                     set(stand, Mth.lerp(on, .35F * leap, .7F), 0, in * .35F * leap);
