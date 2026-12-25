@@ -87,7 +87,7 @@ public final class PeterLandGameTests {
             if (t != null && id.getPath().endsWith("_ore")) h.assertTrue(t.about() == About.GROUND && id.getPath().contains(t.asks().toLowerCase(Locale.ROOT)), id + " is asked about by its own name: " + t.asks());
         }
         h.assertTrue(none.isEmpty(), "Peter has nothing to say about " + none);
-        for (String id : List.of("helixite_shard", "corona_cell", "force_field_generator", "aerolite_boots", "helix_plate", "eclipse_calendar", "ash", "fallen_light")) {
+        for (String id : List.of("helixite_shard", "corona_cell", "force_field_generator", "aerolite_boots", "helix_plate", "eclipse_calendar", "fallen_light")) {
             Item i = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, id));
             h.assertTrue(i != Items.AIR && PeterLand.about(new ItemStack(i), k) != null, "He knows what a " + id + " is");
         }

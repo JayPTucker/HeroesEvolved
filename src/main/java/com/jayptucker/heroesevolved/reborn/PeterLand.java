@@ -172,7 +172,7 @@ final class PeterLand {
             new Topic(null, "", with("polarite_ore"), k -> k.out() ? List.of("That's a Sky Shield. Get it on your roof, and get it running. Crouch, and touch it with an empty hand, and you'll see how far it reaches. Range Upgrades push it out.")
                     : List.of("That's a Sky Shield. Crouch, and touch it with an empty hand, and it shows you how far it reaches. Range Upgrades push it out. What it's meant to keep off, I couldn't tell you."), held("meteor_deflector")),
             new Topic(null, "", with("polarite_ore"), k -> List.of("A Range Upgrade. It goes on by hand, on a Fallfinder, a Sky Shield or a Dampener, and it makes them reach further. After a few they've had enough."), held("dampener_range_upgrade")),
-            new Topic(null, "", ALWAYS, k -> List.of("That's ash. That was somebody's, on the way down. I'm sorry. ...If it was nothing you'll miss, dig it in round the beans. They don't mind where it's from."), held("ash")));
+            new Topic(null, "", with("polarite_ore"), k -> List.of("That's ash. That was somebody's, on the way down. I'm sorry. ...If it was nothing you'll miss, dig it in round the beans. They don't mind where it's from."), held("ash")));
 
     private PeterLand() {}
 
