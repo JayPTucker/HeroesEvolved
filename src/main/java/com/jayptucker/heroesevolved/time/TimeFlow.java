@@ -22,7 +22,7 @@ import java.util.UUID;
 
 /**
  * How fast time runs where, and who moves through it faster than the world. Every slowed- or stopped-time field
- * (Between Seconds, Still World, a speedster's Perception) is gathered here into one picture, which the clients get as
+ * (Between Seconds, Freeze, a speedster's Perception) is gathered here into one picture, which the clients get as
  * one small {@link TimeFlowPayload}: rain, particles, lit fuses, the dust lifted off the ground, the rings fast things
  * leave in thick air and the blur of anyone moving through it are all drawn from it.
  * <p>
@@ -40,9 +40,10 @@ public final class TimeFlow {
     public static final int NONE = 0, SPEED = 1, TIME = 2;
     /**
      * What a field is of: a time traveller's or a speedster's, or a Redshift's held light ({@code redshift/SlowLight}):
-     * small, never server-wide, one of several circles along a road, ember instead of amber, and without the blocks.
+     * small, never server-wide, one of several circles along a road, ember instead of amber, and without the blocks. Or a time
+     * traveller's with a reach of its own, whatever the server's is (Held Breath, the Thirteenth Hour, slow air that goes with them).
      */
-    public static final int TIMES = 0, LIGHT = 1;
+    public static final int TIMES = 0, LIGHT = 1, OWN = 2;
     /** A refresh, so a player who logs in, changes world or lost a packet catches up. */
     private static final int REFRESH = 20;
 
@@ -66,7 +67,7 @@ public final class TimeFlow {
     /** Fields reach every entity and player on the server, in every world, instead of an area. */
     public static boolean serverWide() { return HeroesEvolvedConfig.COMMON.timeFieldReach.get() == Reach.SERVER; }
 
-    /** How far Between Seconds and Still World reach across the ground, kept to an area. */
+    /** How far Between Seconds and Freeze reach across the ground, kept to an area. */
     public static double radius() { return HeroesEvolvedConfig.COMMON.timeFieldRadius.get(); }
 
     /** How far a speedster's Perception reaches across the ground, kept to an area. */
@@ -150,7 +151,7 @@ public final class TimeFlow {
         int interval = 1;
         for (Field field : placed) {
             if (field.kind() == LIGHT && !light) continue;
-            if (!(serverWide() && field.kind() != LIGHT || level.dimension().equals(field.dimension()) && within(field.center(), field.radius(), x, z))) continue;
+            if (!(serverWide() && field.kind() == TIMES || level.dimension().equals(field.dimension()) && within(field.center(), field.radius(), x, z))) continue;
             if (field.stopped()) return 0;
             interval = Math.max(interval, field.interval());
         }
@@ -204,7 +205,7 @@ public final class TimeFlow {
         return out.toString();
     }
 
-    /** Whether {@code player} holds any field: Between Seconds, Still World or Perception. */
+    /** Whether {@code player} holds any field: Between Seconds, Freeze or Perception. */
     public static boolean holds(ServerPlayer player) {
         return TimeSlowService.hasActiveField(player) || TimeStopService.hasActiveField(player)
                 || AdvancedTechniques.perceiving(player) || com.jayptucker.heroesevolved.redshift.SlowLight.holds(player);
@@ -293,7 +294,7 @@ public final class TimeFlow {
         Field strongest = null;
         for (Field field : fields(player.getServer())) {
             if (field.owner().equals(player.getUUID()) || TemporalSharing.movesWith(field.owner(), player)
-                    || !(field.kind() == LIGHT ? player.level().dimension().equals(field.dimension()) && within(field.center(), field.radius(), player.getX(), player.getZ())
+                    || !(field.kind() != TIMES ? player.level().dimension().equals(field.dimension()) && within(field.center(), field.radius(), player.getX(), player.getZ())
                             : reaches(field.dimension(), field.center(), field.radius(), player.level(), player.position()))
                     || field.kind() == LIGHT && owner(player.getServer(), field) instanceof ServerPlayer runner && com.jayptucker.heroesevolved.redshift.SlowLight.spares(runner, player)) continue;
             if (strongest == null || field.stopped() && !strongest.stopped()

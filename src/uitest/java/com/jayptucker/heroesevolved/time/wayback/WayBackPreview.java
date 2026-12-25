@@ -68,7 +68,7 @@ import java.util.function.Consumer;
  * stand in the held Last Day; powers rest; the owner holds Freeze and they come home together. Then the console's row,
  * its Vibe vision button, and the vision itself: the viber, the Space-Time owner and one more facing Sylar.
  * {@code -PwayBackOnly=sword} plays only Sylar's sword, his guard and the butterfly effect (two minutes, not ten), and
- * {@code -PwayBackOnly=throw} only him throwing Claire through buildings.
+ * {@code -PwayBackOnly=throw} only him throwing Claire through buildings, {@code -PwayBackOnly=second} only the Stolen Second.
  * Flag {@code heroes.preview.timetrip}; shots in {@code build/way-back-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -911,8 +911,9 @@ public final class WayBackPreview {
         return at(() -> com.jayptucker.heroesevolved.client.effects.intro.ButterflyFilm.t(0) >= t - 3, 0, "b-" + String.format("%03d", t) + "-" + name);
     }
 
-    private static List<Step> sword() {
-        List<Step> out = new ArrayList<>(List.of(
+    /** The trip begun and him found, his guard up: what every run of one part of the fight starts with. */
+    private static List<Step> found() {
+        return new ArrayList<>(List.of(
                 act(() -> staged && blocker() == null, 40, mc -> server(mc, p -> {
                     fake("Mohinder").setShiftKeyDown(true);
                     String refused = WayBack.begin(p, true);
@@ -924,6 +925,17 @@ public final class WayBackPreview {
                 }), null),
                 act(FrozenCityFight::running, 20, onServer(p -> { FrozenCityFight.pause(true); square(p, 5); }), null),
                 act(NEXT, 14, sideOn(5, 1.5), "s-guard")));
+    }
+
+    /** Only his three cuts left standing in stopped time, from in front as each hangs and lands. */
+    private static List<Step> second() {
+        List<Step> out = found();
+        out.addAll(swing("second", 5, -7.5, 4.5, 8, 20, 28, 36));
+        return out;
+    }
+
+    private static List<Step> sword() {
+        List<Step> out = found();
         out.addAll(swing("movement", 3.2, 5.0, 1.7, 11, 16, 24, 28, 42, 52, 64));
         out.addAll(swing("cadence", 3.2, 5.0, 1.7, 14, 24, 34));
         out.addAll(swing("drawn", 5.5, -6.0, 1.8, 13, 19, 25));
@@ -1018,6 +1030,7 @@ public final class WayBackPreview {
         case "sword" -> sword();
         case "throw" -> thrown();
         case "roof" -> roofs();
+        case "second" -> second();
         default -> FULL;
     };
     private static final int PHOTOS = (int) STEPS.stream().filter(s -> s.shot() != null).count();

@@ -30,6 +30,7 @@ public final class HeroesJadePlugin implements IWailaPlugin {
 
     @Override public void register(IWailaCommonRegistration registration) {
         guard("dampener data", () -> registration.registerBlockDataProvider(JadeProviders.Dampener.INSTANCE, AbilityDampenerBlockEntity.class));
+        guard("force field data", () -> registration.registerBlockDataProvider(JadeProviders.ForceField.INSTANCE, com.jayptucker.heroesevolved.forcefield.ForceFieldGeneratorBlockEntity.class));
         guard("toughened data", () -> registration.registerEntityDataProvider(JadeProviders.Toughened.INSTANCE, net.minecraft.world.entity.Mob.class));
         guard("lab progress", () -> {
             registration.registerProgress(JadeProviders.LabProgress.INSTANCE, CentrifugeBlockEntity.class);

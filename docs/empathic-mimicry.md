@@ -57,14 +57,14 @@ opens it, and pressing it says so.
 - **A copy comes with its five keys; the rest you earn.** Its owner's skill tree, class and Super are not copied:
   each set grows its own (Set Levels, below).
 - The key list and the HUD show the copied abilities' real names and icons.
-- **Borrowed moves last as their owner's do.** A borrowed run keeps running, Still World and Between Seconds hold
+- **Borrowed moves last as their owner's do.** A borrowed run keeps running, Freeze and Between Seconds hold
   until you press the key again, a borrowed Note hums and a Wall of sound stands, Backdraft's jets fly and land on a
   second press, and a form wheel you opened with an Echo lets you pick. While you carry Space-Time your last thirty
-  seconds are remembered, so a borrowed Rewind has something to fold back. A borrowed Between Seconds or Still World
+  seconds are remembered, so a borrowed Rewind has something to fold back. A borrowed Between Seconds or Freeze
   lasts while another traveller's stopped time freezes you, as its owner's would, and you can invite players into it
   with a right-click as its owner does.
 - **Joining someone else's time.** Channeling Space-Time (or a speedster's set with Perception), press your Echo of
-  Between Seconds (which holds Freeze, Still World, on Shift) or Perception without Shift while someone else's slowed or stopped time holds you, even
+  Between Seconds (which holds Freeze on Shift) or Perception without Shift while someone else's slowed or stopped time holds you, even
   frozen: you move in it with its clock under your feet, at no cost, until you press the same Echo again or the last
   field ends. Speedsters and travellers can join a field you hold through a borrowed set the same way. See
   [Joining someone else's time](space-time-manipulation.md#joining-someone-elses-time).

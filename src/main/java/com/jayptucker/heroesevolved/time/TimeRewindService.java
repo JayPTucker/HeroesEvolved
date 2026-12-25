@@ -165,7 +165,7 @@ public final class TimeRewindService {
      * is unlocked and ready and the spot is more than a couple of blocks away.
      */
     private static void showMarker(ServerPlayer player) {
-        if (!player.isAlive() || com.jayptucker.heroesevolved.mimicry.MimicryService.unlockTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID) < 4
+        if (!player.isAlive() || com.jayptucker.heroesevolved.mimicry.MimicryService.unlockTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID) < Rewrites.OPENS
                 || com.jayptucker.heroesevolved.cooldown.CooldownService.isOnCooldown(player, REWIND_ID)
                 || TimeRewindDial.dialing(player)) return;
         // (Not in Sylar's death: it stood where they ran him through, see-through, beside him in Peter's and Claire's shots.)
@@ -177,7 +177,7 @@ public final class TimeRewindService {
         com.jayptucker.heroesevolved.network.TimeGhostPayload.marker(player, spot.at, spot.yaw, REWIND_TICKS);
     }
 
-    /** Before skill-tree and balance adjustments: four minutes at Level 4, two and a half from Level 5. */
+    /** Before skill-tree and balance adjustments: four minutes until tier 5 (Power Level 15), two and a half from it. */
     public static int cooldownTicks(int level) {
         var config = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
         return 20 * (level >= 5 ? config.timeRewindCooldownLevel5Seconds.get() : config.timeRewindCooldownLevel4Seconds.get());
@@ -205,7 +205,7 @@ public final class TimeRewindService {
     /** A player died. If they could rewind right now, the death stays rewindable for fifteen seconds. */
     public static void died(ServerPlayer player) {
         if (!hasAwakenedTimeManipulation(player) || HISTORY.get(player.getUUID()) == null
-                || com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(player) < 4
+                || com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(player) < Rewrites.OPENS
                 || com.jayptucker.heroesevolved.cooldown.CooldownService.isOnCooldown(player, REWIND_ID)
                 || com.jayptucker.heroesevolved.time.intro.TimeIntroService.isVisiting(player)
                 || com.jayptucker.heroesevolved.time.intro.TimeIntroService.isCity(player.level())
@@ -312,7 +312,9 @@ public final class TimeRewindService {
         });
         TimeRewindBlocks.restore(player, blocks);
         TimeRewindContainers.restore(player, home, target.containers);
-        java.util.Set<UUID> restored = TimeRewindEntities.restore(player, home, target.entities, target.gameTime, landing);
+        // Except You: whoever they looked at as they pressed stays exactly as they are now.
+        UUID except = Rewrites.except(player);
+        java.util.Set<UUID> restored = TimeRewindEntities.restore(player, home, target.entities, target.gameTime, landing, except);
         // Anyone else who died in reach since then lives again (the rewind's own frame may not have held them).
         TimeRewindPlayers.undoDeaths(player, target.gameTime, target.dimension, target.position, restored, landing);
         if (undoingDeath) {
@@ -327,6 +329,7 @@ public final class TimeRewindService {
         TimeRewindContainers.forget(player.getUUID());
         MasteryService.markPowerUse(player, ModAbilities.TIME_MANIPULATION_ID);
         TemporalStoryService.reach(player, TemporalStoryService.REWRITE);
+        Rewrites.rewound(player, seconds * 20);
         return true;
     }
 

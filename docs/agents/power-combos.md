@@ -123,8 +123,10 @@ one back. An admin can let two players have Aurora, or Sunborn: whoever presses 
   `Piece`). Chapter One's own beam scene is the story's and separate.
 - **Something can answer it in its own way** (`TrueBlue.Struck`, asked in `burn` before the hurt): the Navigator loses every
   coil and reels. Implement it on the entity; never test for the entity here.
-- **The story teaches it early** (`reborn/ColdRoom.teaches`, asked by `wields`): in the ship's last hold at any level, and for
-  good for whoever has `Deed.NAVIGATOR`.
+- **The story teaches it early** (`reborn/ColdRoom.teaches`, asked by `wields`): in the ship's last hold at any level, at a story's
+  wall of force that has never been torn (`QuestWalls.teaches`), and for good for whoever has `Deed.NAVIGATOR`.
+- **A force field stops it, and only it breaks one** (`forcefield/Fields.met` and `burn`, asked each tick before `bore`): the beam's reach ends at the
+  wall until its last skin goes ([force-field.md](force-field.md)).
 - **What it may break is `TrueBlue.may`:** never `WITHER_IMMUNE`, a block entity, protected or story ground, or a stranger's
   block (`entropy/Surfaces.theirs`); `WorldMutationPolicy.canEdit` is asked last, at the real break. A refused cell is
   remembered for the run, so a claim mod is asked once. `BORES` caps a tick's work.
@@ -202,7 +204,7 @@ one back. An admin can let two players have Aurora, or Sunborn: whoever presses 
   `VeiledShadowMixin`, which runs just after; without it a speedster gone into a door left a shadow behind.
 - **A combo's sounds are stings: check a sound's length before using it as one.** Ice Age and Elsewhen played
   `ModSounds.TIME_STOP` on their snap, but that is stopped time's 83.6 s track (`client/sound/TimeStopSound`), so it
-  played on for a minute after the combo, and the next Still World doubled it (a play-test report, December 2026). They
+  played on for a minute after the combo, and the next Freeze doubled it (a play-test report, December 2026). They
   play `TIME_SLOW_END` and `TIME_SLOW_STOP` now. `lands` in `PowerComboGameTests` listens to every sound a combo
   broadcasts (`PlayLevelSoundEvent.AtPosition`) and fails on `TIME_STOP`; add any other long or client-only track there.
 - **Two hits on one tick:** set `target.invulnerableTime = 0` between them, or hurt immunity eats most of the second

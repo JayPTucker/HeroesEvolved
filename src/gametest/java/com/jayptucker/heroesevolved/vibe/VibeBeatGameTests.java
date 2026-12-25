@@ -6,6 +6,8 @@ import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.newpower.Techniques;
+import com.jayptucker.heroesevolved.time.Seconds;
+import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import com.jayptucker.heroesevolved.vibe.VibeMoves.Move;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -117,6 +119,25 @@ public final class VibeBeatGameTests {
         hero.after(Press.HOLD + VibeService.STREAM_GATHER + VibeService.STREAM_PULSE + 3, () -> hero.ok(Beats.count(foe) == 0, "Its first rings only feel for it: " + Beats.count(foe)));
         h.onEachTick(() -> { opened[0] |= Beats.open(foe); if (!opened[0]) hero.rest(); });
         hero.finish(110, () -> { hero.release(BLAST); hero.ok(opened[0], "Held on, it came open: " + Beats.count(foe)); });
+    }
+
+    /** Missed Beat: a friend takes its second, so its ring stops, closed; a blow at any tick of that second counts. Then it goes on from there. */
+    @GameTest(template = "rewind_empty", batch = "vibe.beat.missed", timeoutTicks = 100)
+    public static void aFoeWhoseSecondIsTakenCannotBeMissed(GameTestHelper h) {
+        NewHero hero = hero(h, 5), friend = new NewHero(h, ModAbilities.TIME_MANIPULATION_ID, 5);
+        Pillager foe = hero.foe(0, 5, true);
+        hero.check(() -> {
+            friend.p.setPos(foe.position().add(1.5, 0, 0)); hero.ally(friend);
+            beat(hero, foe, 10); at(hero, foe);
+            hero.ok(!Beats.inTime(hero.p, foe, Beats.moment(hero.p)), "Half a beat out, it isn't in time");
+            hero.ok(Seconds.take(friend.p, foe), "The friend takes its second");
+            tap(hero, BLAST);
+        });
+        hero.after(8, () -> hero.ok(Beats.count(foe) == 1, "The blow counts all the same: " + Beats.count(foe)));
+        hero.finish(34, () -> {
+            hero.ok(SpaceTimeService.holder(foe) == null, "It has its time back");
+            hero.ok(!Beats.inTime(hero.p, foe, new Beats.Moment(now(hero) + 10 - Beats.off(foe), false, 0)), "and it can be missed again");
+        });
     }
 
     /** Two foes shaken side by side end up on one beat, and then one blow counts on both. */

@@ -1,0 +1,84 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:solid",
+  "textures": {
+    "particle": "heroesevolved:block/force_field_casing",
+    "casing": "heroesevolved:block/force_field_casing",
+    "top": "heroesevolved:block/force_field_top",
+    "foot": "heroesevolved:block/force_field_foot",
+    "coil": "heroesevolved:block/force_field_coil_on",
+    "prong": "heroesevolved:block/force_field_prong",
+    "bead": "heroesevolved:block/force_field_bead_on",
+    "seam": "heroesevolved:block/force_field_seam_on"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        7.2,
+        4
+      ],
+      "to": [
+        12,
+        8.0,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            2,
+            15,
+            4
+          ],
+          "texture": "#coil"
+        },
+        "south": {
+          "uv": [
+            1,
+            2,
+            15,
+            4
+          ],
+          "texture": "#coil"
+        },
+        "west": {
+          "uv": [
+            1,
+            2,
+            15,
+            4
+          ],
+          "texture": "#coil"
+        },
+        "east": {
+          "uv": [
+            1,
+            2,
+            15,
+            4
+          ],
+          "texture": "#coil"
+        },
+        "up": {
+          "uv": [
+            1,
+            2,
+            15,
+            4
+          ],
+          "texture": "#coil"
+        },
+        "down": {
+          "uv": [
+            1,
+            2,
+            15,
+            4
+          ],
+          "texture": "#coil"
+        }
+      }
+    }
+  ]
+}

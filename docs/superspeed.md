@@ -82,7 +82,7 @@ Lightspeed spends all your Momentum.
       someone else's slowed time you are slowed like anyone until you break into a run. You wade: a ripple spreads across the ground from each footfall,
       rings of air peel off your body behind you, the air piles up ahead of your shins like a bow wave with a V of wake
       opening behind, and your feet kick the ground up into a spray that hangs along your path.
-    - **Join someone else's time.** When another speedster's Perception or a traveller's Between Seconds or Still World
+    - **Join someone else's time.** When another speedster's Perception or a traveller's Between Seconds or Freeze
       holds you (an empath's borrowed one too), press Perception without Shift: you move in it at your full pace, frozen
       or not, with its clock under your feet, at no cost. You move in every other field you walk into, keep moving when
       one of them ends, and are held again when you press Perception again or the last one ends. See
@@ -434,7 +434,7 @@ streak of lightning along the path; each strike flashes and rings on the body. *
 
 - Only one player can own Superspeed, through the existing persistent ownership system. It participates in the normal assignment pool and admin menus.
 - The awakening is the relay in [power-intros.md](power-intros.md#rescues): every ally fetched to your side and patched up, or, alone, a lap that cuts down every threat under 30 health (the kill line every awakening shares) and throws tougher ones back with a blow of 10. It records completion through the existing intro history.
-- An actively sprinting, moving speedster can move through Between Seconds and Still World. Standing still does not confer immunity. Selective Stasis remains a separate counter. Being frozen solid, suppression, death, riding, elytra flight, dimension changes, logout or power removal ends enhanced running.
+- An actively sprinting, moving speedster can move through Between Seconds and Freeze. Standing still does not confer immunity. Between Seconds held on one foe remains a separate counter. Being frozen solid, suppression, death, riding, elytra flight, dimension changes, logout or power removal ends enhanced running.
 - Sylar notices successful activations normally. Once he learns Superspeed, his copied-power attack can rush through a checked path and strike at close range.
 - **Wind puts fire out.** Running through fire fast enough (well past a sprint) blows it out with a hiss and a puff
   of smoke, along with the flames it lit on you. A Cyclone blows out fire inside its ring and on its path every

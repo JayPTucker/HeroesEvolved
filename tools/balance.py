@@ -248,19 +248,23 @@ act("phasing_sink", "phasing", 3, "quick", "Pillar (4 + tier and a throw, or a l
 act("phasing_hollow", "phasing", 5, "ultimate", "Rising Mountain: a telegraphed lift and slam, 8 + 2/tier to all on it",
     dmg=18 * .75, n=3, ctrl=3, ult=True)
 # --- Space-Time Manipulation
-act("time_blink", "time_manipulation", 1, "quick", "Fold Space: 4 to start, 0.3 for every block folded; 3 s cooldown at Levels 1-2, 2 s, 1 s, 0.5 s, then 0.25 s from Level 15", fixed=4, cd=3, per_block=0.3)
+# Made again on the new powers' kit in December 2026 (docs/space-time-manipulation.md): touching a foe takes the next second of its
+# life, and a second pays for one of stopped time, or makes up 10 stamina. Each key has six presses, all at its own price unless the row says so.
+act("time_blink", "time_manipulation", 1, "quick", "Fold Space: 4 to start, 0.3 for every block folded; 3 s cooldown at Levels 1-2, 2 s, 1 s, 0.5 s, then 0.25 s from Level 15. Behind a foe, it takes its second", fixed=4, cd=3, per_block=0.3)
 act("time_slow", "time_manipulation", 1, "skill", "Between Seconds: held at Slow, Slower or Slowest for 3, 4 or 5 a second "
-    "(the drain here is the Slowest's; recovery stops); Shift + H from Level 6 is Freeze, the time_stop row (Trello #271)",
+    "(the drain here is the Slowest's; recovery stops); Shift + press from Level 6 is Freeze, the time_stop row (Trello #271)",
     fixed=10, cd=2, drain=5)
-act("time_stop", "time_manipulation", 3, "heavy", "Freeze (Still World), Shift + H since Trello #271: held, 12/10/8 a second by "
+act("time_stop", "time_manipulation", 3, "heavy", "Freeze, Shift + Between Seconds: held, 12/10/8 a second by "
     "tier (recovery stops); always takes one companion touching you", fixed=20, cd=10, drain=12)
-act("time_trade_places", "time_manipulation", 3, "quick", "Trade Places (Z, Trello #271): swap places with a creature or "
-    "player you see within 32 blocks; a foe arrives lost for 1.5 s", fixed=14, cd=6)
-act("time_rewind", "time_manipulation", 4, "ultimate", "Rewrite the Moment: most of a tank and a long recovery for the tap's 15 s; "
+act("time_trade_places", "time_manipulation", 3, "quick", "Trade Places: swap places with a creature or player you see within "
+    "32 blocks; a foe arrives without its second and has to find you again", fixed=14, cd=6)
+act("time_rewind", "time_manipulation", 2, "ultimate", "Rewrite the Moment: most of a tank and a long recovery for the tap's 15 s; "
     "held, the dial winds 5 to 30 s and both scale by 0.6 + 0.4 x seconds/15 (73% at 5 s, 140% at 30 s; Trello #200)",
     fixed=120, cd=240)
-act("time_second_self", "time_manipulation", 5, "ultimate", "The Other You: a second body for a minute that fights, mines and "
-    "takes your place (swaps and orders are free; Trello #200, replacing Walk the Past)", fixed=70, cd=120)
+act("time_rewind_self", "time_manipulation", 2, "heavy", "Rewrite the Moment, only a part of it: the fall, the road, you (5 s), or them (4 s)",
+    fixed=26, cd=20)
+act("time_second_self", "time_manipulation", 4, "ultimate", "The Other You: a second body for half a minute (a minute from Level 15) that "
+    "fights, mines and takes your place (swaps and orders are free; Trello #200, replacing Walk the Past)", fixed=70, cd=120)
 # --- Sonic Resonance
 act("sonic_cry", "sonic_resonance", 1, "basic", "tap: 4 + 1.2/tier in a narrow cone; held: 12 a second", dmg=5.2, n=1.5)
 act("sonic_note", "sonic_resonance", 2, "skill", "a lure that plays 8 s", util=14)
@@ -355,9 +359,7 @@ STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "
                 "heavyweight",
                 "shade",
                 "overgrowth",
-                "entropy",
-                "duplication",
-                "mirage"]
+                "entropy", "duplication", "mirage", "time_manipulation"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -412,7 +414,8 @@ KIT = {
 }
 
 # Drains that belong to no key: (power, stamina a second, what it pays for).
-HELD = {"redshift_run": ("redshift", 3.0, "running flat out; anything slower is free")}
+HELD = {"redshift_run": ("redshift", 3.0, "running flat out; anything slower is free"),
+        "time_grip": ("time_manipulation", 6.0, "Between Seconds, held on one foe: only that one stops, 5 s at most")}
 
 # Damage that moved to match its stamina (the code carries each change; this list documents them).
 DAMAGE_CHANGES = [
@@ -555,21 +558,17 @@ utility_reviews("regeneration/InHarmsWay; regeneration/PassItOn", [
 reviewed("regeneration_no_holding_back", "regeneration/NoHoldingBack#strike", "8+tier to one foe in front within 4; thrown back (a boss is not); her arm breaks for 2 s",
          0, 8 + 4, ctrl=.5, note="Her own punch (playerAttack), so Reckless and the Play Dead ambush add to it when they are earned; "
          "the throw is a short knockback. The broken arm is its price: two seconds with no swing and nothing held in that hand.")
-reviewed("time_manipulation_shared_blink", "time/SpaceTimeSkills#edge", "6+tier -> 2+tier, one cut per target", 9, 5, n=3, ctrl=.8, blocks=12,
-         note="EDGE_STEP=4; three targets are held for 16 ticks. Thousand Cuts adds a cut and linger after buying its upgrade.")
 reviewed("time_manipulation_singularity", "time/SingularityService#pull,collapse", "9*(3+.5*tier) + (8+tier) collapse -> 9*(.6+.1*tier) + (3+.5*tier)",
          45, 9, n=3, factor=.6, extra=5*.75, old_extra=12*.75, ctrl=1.5, util=5,
          note="Ticks 10..90: nine tears; tick 100 collapses. Pull is partial control (1.5 s equivalent), not a 5 s root; core falloff tops at 1.")
-utility_reviews("time/SpaceTimeSkills", [("time_manipulation_0_1", "Selective Stasis holds one body"), ("time_manipulation_stasis_seal", "Stasis Seal holds/throws stopped time"),
-    ("time_manipulation_1_1", "Spatial Anchor saves a return point"), ("time_manipulation_2_1", "Second Chance rewinds health/position"),
-    ("time_manipulation_accelerate", "Fast Forward accelerates existing burns/poison; those were paid by their source, heals friends and ages mobs")])
-# December 2026: the three actives that took the places of Held Volley, Long Edge and Wider Era (now Rank III rewards).
+utility_reviews("time/TimeNodes", [("time_manipulation_stasis_seal", "Stasis Seal holds and throws stopped shots"),
+    ("time_manipulation_spatial_anchor", "Spatial Anchor saves a return point"),
+    ("time_manipulation_fast_forward", "Fast Forward brings burns and poison forward; those were paid by their source. It ends friends' and ages mobs"),
+    ("time_manipulation_hold_that_thought", "Hold That Thought: a friend's next 6 s of blows wait, then land at half, never as the last")])
 utility_reviews("time/StoppedClock", [("time_manipulation_stopped_clock",
     "Stopped Clock: three seconds untouchable and unable to act; caught shots fly back, a striker is held 1 s")])
 reviewed("time_manipulation_shortcut", "time/Shortcut#strike", "three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet",
-         0, 3 * (2 + .5 * 4), ctrl=.5, note="Each strike is a free press after the first; a boss is struck but not moved.")
-reviewed("time_manipulation_take_it_back", "time/TakeItBack#cast", "0: winds one foe back 4 s (place, healing, buffs); 2 s lost: no target, no blows",
-         0, 0, ctrl=2, note="Healing undone is only what it won back; losing its place is soft control (half as long on a boss).")
+         0, 3 * (2 + .5 * 3), ctrl=.5, note="Each strike is a free press after the first; a boss is struck but not moved. The first touch takes its second.")
 reviewed("radiation_0_1", "radiation/RadiationSkills#lance", "8+tier -> 4+.5*tier; 7 s stage-I sickness adds 3.5", 10, 5, n=2, extra=3.5*.6,
          note="Venting 15 Core doubles the lance and adds another sickness stage; Core and existing sickness are conditional resources.")
 reviewed("radiation_heat_vent", "radiation/RadiationSkills#heatVent", "3+vented/5 -> 1.5+vented/30; 4 s burning", 3, 1.5, n=2, extra=4*.6, util=3,
@@ -859,7 +858,7 @@ for action, held, splash, ctrl, formula in [
     ("superspeed_lightning_flurry", 25, 6, 6.5, "3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5 (SpeedUltimates.AroundTheWorld)"),
     ("telekinesis_implosion", 22, 6, 5.5, "four swings into rock of 2.5, 12 from the spike; 6 within 5 as the ball bursts (KineticUltimates.WreckingHand)"),
     ("telepathy_psychic_storm", 22, 4, 5.5, "three fears of 2, 16 from the spike, then a stun; 4 to minds near, which turn on one another (TelepathyUltimates.Mindbreak)"),
-    ("time_manipulation_hour_hand", 22, 6, 5, "eight cuts in stopped time, all landing at once for 22; 6 within 4 (TimeUltimates.TenPastTen)"),
+    ("time_manipulation_hour_hand", 22, 6, 5, "eight cuts in stopped time, all landing at once for 22; 6 within 4. With Hiro's sword, on everyone in the circle (TimeUltimates.TenPastTen)"),
     ("vibe_crosswave", 24.5, 5, 5.5, "five blasts of 2.5 between breaches, 12 from the fall; 5 within 4 (VibeUltimates.DimensionDrop)"),
     ("absorb_hollow", 24, 4, 5.5, "five pulls of 2, 14 from the last tear; 4 within 4 (AbsorptionUltimates.HollowOut)"),
 ]:
@@ -945,8 +944,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("telekinesis_gathering_hand", "Cradle: friends gathered under two hands that stop shots, swat foes back for 2 and halve harm"),
     ("telepathy_blind_spot", "Not Here: hunters within 24 lose you and follow three copies"),
     ("telepathy_hive_mind", "One Mind: up to eight friends share wounds, voices, sight of foes, haste, strength and mending"),
-    ("time_manipulation_time_loop", "Lifeline: a killing blow sends you back to the marked moment and freezes your attackers"),
-    ("time_manipulation_borrowed_time", "Borrowed Hours: friends quickened, 20 stamina back and cooldowns halved; foes slowed"),
+    ("time_manipulation_time_loop", "Lifeline: a killing blow sends you back to the marked moment, stops your attackers and fills your dial"),
+    ("time_manipulation_borrowed_time", "Borrowed Hours: friends quickened, 20 stamina back, cooldowns halved, a second each; foes slowed"),
     ("vibe_mirror", "Between Worlds: blows pass through you, shots go back out beside the shooter"),
     ("vibe_sanctuary", "Safe Harbor: friends brought through breaches to your side and hidden from hunters while they mend"),
 ])
@@ -964,7 +963,8 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
                "overgrowth":"overgrowth/WillowStyle",
                "entropy":"entropy/OpenHandStyle",
                "duplication":"duplication/TagStyle",
-               "mirage":"mirage/MisdirectionStyle"}
+               "mirage":"mirage/MisdirectionStyle",
+               "time_manipulation":"time/TimeCombat"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
@@ -1102,6 +1102,9 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
         "both go low 1.2+.2*tier, off its feet", "both sides of them shut with it in between .9+.05 a Power Level, then a jab at 1.8x")),
     ("mirage", .87, 1.62, 1, 1.05, 3, 1 + .87 * 2, ("a blow from the side they aren't watching .75+.12*tier (first) or .8+.13*tier (second)", "a hammer that isn't there, 1.4+.22*tier to whoever is under it",
         "their feet from under them .9+.15*tier", "just in reach .95+.05 a Power Level, then a blow at 2x")),
+    # Space-Time's, remade with the rest of it. Each touch also takes a second (one a foe every 4 s), which is its own reward.
+    ("time_manipulation", .85, 1.45, 1, 1.4, 1, .85 + 1.5, ("two fingers or a palm .75+.1*tier; takes its second", "a snap of the fingers 1.25+.2*tier, and every second held ends at once",
+        "two fingers behind the knee 1.2+.2*tier, off its feet", "Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that")),
 ]:
     source = STYLE_FILES[power]
     for hand in ("lead", "rear"):
@@ -1250,7 +1253,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe")
+REMADE = ("electrokinesis", "vibe", "time_manipulation")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1273,7 +1276,6 @@ SKILL_FIXED = {"flight_1_1": (4, 0), "superspeed_perception": (14, 60), "sunborn
 # Player-facing formulas belong beside the reviewed damage, so regeneration cannot restore old numbers.
 DESCRIPTION_EDITS = {
     "quake_0_1": [("7 + level damage", "10 + level damage")],
-    "time_manipulation_shared_blink": [("6 + level", "2 + level")],
     "radiation_0_1": [("8 + level damage", "4 + 0.5 per level damage")],
     "radiation_1_1": [("anything that hits you in melee meanwhile is dosed", "melee attackers without Radiation Sickness receive a first-stage dose; further hits do not stack or refresh it")],
     "pyrokinesis_blue_lance": [("(8 + level) x 1.5", "(3 + 0.5 per level) x 1.5"), ("2.5 damage every four ticks", "0.5 damage every four ticks")],
@@ -1400,7 +1402,6 @@ USES = {
     "telepathy_2_0": ["telepathy_suggestion|telepathy_2_1", "~telepathy_mind_link", "~telepathy_hive_link"],
     "regeneration_0_0": ["regeneration_blood_gift|regeneration_0_1|regeneration_second_life", "~regeneration_healing_aura"],
     "regeneration_0_2": ["~regeneration_take_the_wound", "~regeneration_healing_aura", "~regeneration_martyr", "~regeneration_in_harms_way"],
-    "time_manipulation_2_0": ["time_rewind|time_manipulation_2_1"],
     "radiation_1_2": ["radiation_emp|radiation_meltdown_beam"],
     "sonic_resonance_0_2": ["~sonic_crescendo"],
     "pyrokinesis_ember_mine": ["~pyrokinesis_blue_lance"],
@@ -1412,7 +1413,8 @@ USES = {
     "shapeshifting_0_2": ["~shapeshift_reflection"],
     "empathic_mimicry_2_0": ["empathic_mimicry_2_1"],
     # The openers redesigned in 1.3 so every branch opens by Level 3: each now works from an early move as well.
-    "time_manipulation_0_0": ["time_slow|time_stop"],
+    "time_manipulation_still_point": ["time_slow|time_stop"],
+    "time_manipulation_return_to_sender": ["~time_manipulation_stopped_clock"],
     "quake_0_0": ["~quake_fault_line", "~quake_resonate"],
     "cryokinesis_1_0": ["~cryo_ice_wall"],
     "regeneration_1_0": ["regeneration_rapid_mending|regeneration_indestructible"],
@@ -1458,7 +1460,6 @@ OPENS_LATE = {
     "telepathy_0_2": (10, "Puppet's release (10)"),
     "telepathy_2_0": (3, "Suggestion (3), where Strain starts"),
     "regeneration_0_0": (3, "Blood Gift (3) or Bloodletting"),
-    "time_manipulation_2_0": (3, "Second Chance (3) or Rewrite the Moment"),
     "radiation_2_0": (3, "Fission Leap (3)"),
     "sonic_resonance_1_0": (3, "Resonant Note (3)"),
     "sonic_resonance_2_0": (3, "Resonant Guard (3, under it) or Wall of Sound"),
@@ -1609,13 +1610,13 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("- **Practice:** a move costs 4% less for every Power Level since it unlocked, up to 30% off (eight levels")
     w("  later). A Level 1 move is at the cap by Level 9; an ultimate that opened at Level 15 is 16% off at Level 19.")
     w("  The table's numbers below are full price; the HUD and menus show what you actually pay. Rank III's 10% stacks")
-    w("  on top. Held drains (Still World's per-second cost, flying) aren't discounted.")
+    w("  on top. Held drains (Freeze's per-second cost, flying) aren't discounted.")
     w("- **Recovery:** 3 a second at Level 1, 0.12 more each level (5.3 at Level 20), and **double** after five seconds")
     w("  without dealing or taking damage. It runs every tick, so the bar fills smoothly.")
     w("- **The pause:** spending stamina on a move stops recovery for 1.5 seconds. A fight is paid for out of the bar; the")
     w("  quiet afterwards refills it.")
     w("- **Held powers** drain a little every tick while they last. They don't restart the pause, so recovery works against")
-    w("  a light drain (flying, Fade, Accelerate). Still World and Between Seconds hold recovery while they run: nothing")
+    w("  a light drain (flying, Fade, Accelerate). Freeze and Between Seconds hold recovery while they run: nothing")
     w("  comes back until time moves again. Past an empty bar they don't stop: they over-exert (below).")
     w("- **Overexertion** with a move: hold Shift to use a move you can't afford, and pay in health, Weakness and Nausea.")
     w("- **Server config** (`energy` section): `baseEnergy`, `staminaPerPowerLevel`, `staminaRegenerationPerSecond`,")
@@ -1627,7 +1628,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("Pushing a power past an empty stamina bar costs your body instead (December 2026).")
     w("")
     w("- **Held powers keep going.** Anything you switch on and keep up (Flight and Tempest, Flame Flight, Between Seconds,")
-    w("  Still World, Superspeed's run, Cyclone, Wind Arms and Perception, Levitate and a held meteor, Maelstrom, the")
+    w("  Freeze, Superspeed's run, Cyclone, Wind Arms and Perception, Levitate and a held meteor, Maelstrom, the")
     w("  Meltdown Beam, the lightning stream, the palm flame, Quake's blast, the sonic channel, the cold stream, the ice ride,")
     w("  Fade and a reactor bubble, Read Mind and Puppet, the Vibe stream, a large or boss form, and an absorber's draw)")
     w("  keeps running when the bar is empty. Your body pays instead.")
@@ -1666,7 +1667,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("move down below them. If another mod draws in that corner, **Effects Settings → Ability keys** moves the keys and")
     w("rings down (or set `hudKeysX` and `hudKeysY` in `heroesevolved-client.toml`).")
     w("")
-    w("![The stamina bar: full, just spent, recovering, Still World held, low, refused](artwork/stamina-bar.png)")
+    w("![The stamina bar: full, just spent, recovering, Freeze held, low, refused](artwork/stamina-bar.png)")
     w("")
     w("Photographed by `tools/stamina-preview.init.gradle` (`uitest/StaminaHudPreview`, flag `heroes.preview.stamina`).")
     w("")
@@ -1674,7 +1675,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("")
     w("| Move | Cost |")
     w("| --- | --- |")
-    w("| Still World | 20 to start (21 at Level 15 after its practice discount), then 12 a second at Level 6, 10 at")
+    w("| Freeze | 20 to start (21 at Level 15 after its practice discount), then 12 a second at Level 6, 10 at")
     w("  Level 10, 8 at Level 15. It lasts until you press the key again or your body gives out from over-exertion")
     w("  (recovery stops meanwhile); a full bar alone lasts about 8 s at Level 6, 11 at Level 10, 17 at Level 15 and 19")
     w("  at Level 20. |")

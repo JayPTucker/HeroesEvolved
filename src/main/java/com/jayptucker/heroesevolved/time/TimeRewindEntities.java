@@ -119,16 +119,22 @@ public final class TimeRewindEntities {
      * {@code landing}; returns the ids of the entities (and players) it put back.
      */
     public static java.util.Set<UUID> restore(ServerPlayer caster, ServerLevel level, Frame frame, long cutoff, Landing landing) {
+        return restore(caster, level, frame, cutoff, landing, null);
+    }
+    /** The same, leaving {@code except} (or nobody, if null) as they are now; they count as put back. */
+    static java.util.Set<UUID> restore(ServerPlayer caster, ServerLevel level, Frame frame, long cutoff, Landing landing, UUID except) {
         if (!frame.complete) throw new IllegalStateException("Entity history is incomplete");
         double radius = TimeRewindBlocks.RECORDING_RADIUS, radiusSqr = radius * radius;
         restoring = true;
         try {
             for (var birth : BIRTHS.getOrDefault(caster.getUUID(), Map.of()).entrySet()) {
-                if (birth.getValue() > cutoff && !frame.states.containsKey(birth.getKey())) unmake(level, birth.getKey());
+                if (birth.getValue() > cutoff && !frame.states.containsKey(birth.getKey()) && !birth.getKey().equals(except)) unmake(level, birth.getKey());
             }
             Map<UUID, Entity> restored = new HashMap<>();
+            UUID kept = null;
             for (State state : frame.states.values()) {
                 Entity current = state.id.equals(caster.getUUID()) ? caster : find(level, state.id);
+                if (current != null && current != caster && state.id.equals(except)) { kept = current.getUUID(); continue; }
                 // Recorded before it became part of a fight (a shot a boss reflected, a mob a scene took up): left as it is now.
                 if (current != null && FixedInTime.entity(current)) continue;
                 boolean inside = state.position.distanceToSqr(frame.center) <= radiusSqr
@@ -163,7 +169,9 @@ public final class TimeRewindEntities {
                 Entity rider = restored.get(state.id), vehicle = state.vehicle == null ? null : restored.get(state.vehicle);
                 if (rider != null && vehicle != null) rider.startRiding(vehicle, true);
             }
-            return java.util.Set.copyOf(restored.keySet());
+            java.util.Set<UUID> all = new java.util.HashSet<>(restored.keySet());
+            if (kept != null) all.add(kept);
+            return java.util.Set.copyOf(all);
         } finally { restoring = false; }
     }
     public static void restorePlayer(ServerPlayer player, ServerLevel level, CompoundTag tag) {

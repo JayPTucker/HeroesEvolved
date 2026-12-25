@@ -88,7 +88,7 @@ public final class TimeGeometry {
      * {@code SPEED_INTERVALS[i]}; the speed opens at Power Level {@code SPEED_LEVELS[i]} and drains
      * {@code SPEED_DRAINS[i]} stamina a second (before the server's cost scale; the table's {@code time_slow} drain is the
      * Slowest's, and the others scale from it). H starts at the slowest you have; the mouse wheel moves between them
-     * while the field is up. Freeze (Still World) is Shift + H from {@code time_stop}'s tier (Level 6).
+     * while the field is up. Freeze is Shift + H from {@code time_stop}'s tier (Level 6).
      */
     public static final int[] SPEED_INTERVALS = {5, 10, 20}, SPEED_LEVELS = {1, 3, 5};
 
@@ -176,6 +176,17 @@ public final class TimeGeometry {
 
     public static void show(ServerLevel level, Piece piece, Vec3 at, Vec3 to, float scale, Entity bound, int delay) {
         SetPiecePayload.send(level, piece, at, to, scale, bound, delay);
+    }
+
+    /**
+     * Somebody stopped, for as long as that is known ({@code ticks}: the clock at their feet runs down with it) or for as long as a hand is
+     * on them (0: say it again every ten ticks).
+     */
+    public static void stopped(ServerLevel level, LivingEntity t, int ticks) { stopped(level, t, ticks, ticks); }
+    /** The same, told again when {@code left} of its {@code ticks} are still to go. The seed carries both: {@code left | ticks << 8}. */
+    public static void stopped(ServerLevel level, LivingEntity t, int left, int ticks) {
+        int all = Math.clamp(ticks, 0, Piece.TIME_STASIS.ticks - 1);
+        SetPiecePayload.sendSeeded(level, Piece.TIME_STASIS, t.position(), t.getEyePosition(), t.getBbHeight(), t, 0, Math.clamp(left, 0, all) | all << 8);
     }
 
     /** A piece only one player sees (Foreknowledge's marks). */

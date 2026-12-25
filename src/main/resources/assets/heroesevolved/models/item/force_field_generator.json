@@ -1,0 +1,29 @@
+{
+  "parent": "heroesevolved:block/force_field/item_1",
+  "overrides": [
+    {
+      "predicate": {
+        "heroesevolved:field_level": 0.2
+      },
+      "model": "heroesevolved:block/force_field/item_2"
+    },
+    {
+      "predicate": {
+        "heroesevolved:field_level": 0.3
+      },
+      "model": "heroesevolved:block/force_field/item_3"
+    },
+    {
+      "predicate": {
+        "heroesevolved:field_level": 0.4
+      },
+      "model": "heroesevolved:block/force_field/item_4"
+    },
+    {
+      "predicate": {
+        "heroesevolved:field_level": 0.5
+      },
+      "model": "heroesevolved:block/force_field/item_5"
+    }
+  ]
+}

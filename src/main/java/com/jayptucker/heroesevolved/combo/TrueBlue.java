@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.entropy.Surfaces;
+import com.jayptucker.heroesevolved.forcefield.Fields;
 import com.jayptucker.heroesevolved.journal.Objectives;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
@@ -363,13 +364,18 @@ public final class TrueBlue {
         }
         if (run.age == FIRE) goes(run);
         if (run.fires()) {
-            run.reach = bore(run);
+            Fields.Met wall = Fields.met(run, RANGE);
+            run.reach = bore(run, wall == null ? RANGE : wall.reach());
+            // (A force field: nothing else in either world does anything to one.)
+            if (wall != null && !run.stopped && run.reach >= wall.reach() - .8) { run.reach = wall.reach(); run.stopped = true; Fields.burn(run, wall); }
             if ((run.age - FIRE) % BEAT == 0) burn(run);
             sounds(run);
         } else if (run.age < FIRE) {
             // The thin line of where it will go.
             Vec3 from = run.from();
             run.reach = run.level.clip(new ClipContext(from, from.add(run.way().scale(RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty())).getLocation().distanceTo(from);
+            Fields.Met wall = Fields.met(run, run.reach);
+            if (wall != null) run.reach = wall.reach();
             if (run.age >= BLUE - 8 && run.age % 6 == 0)
                 PowerCombos.sound(run.level, from, SoundEvents.AMETHYST_BLOCK_RESONATE, .9F, .7F + .9F * (run.age - BLUE + 8) / (FIRE - BLUE + 8));
         }
@@ -435,15 +441,15 @@ public final class TrueBlue {
     // What it goes through
     // ------------------------------------------------------------------
 
-    /** Burns its way out as far as it can this tick, and says how far that is. */
-    private static double bore(Run run) {
+    /** Burns its way out as far as it can this tick, {@code range} blocks at most, and says how far that is. */
+    private static double bore(Run run, double range) {
         ServerLevel level = run.level;
         Vec3 from = run.from(), way = run.way();
         boolean breaks = HeroesEvolvedConfig.COMMON.trueBlueBreaksBlocks.get() && !FixedInTime.scene(level.dimension());
         int left = BORES, shown = 0;
         run.stopped = false;
         Set<BlockPos> seen = new HashSet<>();
-        for (double d = .5; d <= RANGE; d += .75) {
+        for (double d = .5; d <= range; d += .75) {
             Vec3 at = from.add(way.scale(d));
             if (!level.hasChunkAt(BlockPos.containing(at))) return d;
             double r = wide(d) + .5;
@@ -455,7 +461,7 @@ public final class TrueBlue {
                 Vec3 off = Vec3.atCenterOf(cell).subtract(from);
                 double along = off.dot(way), aside = Math.sqrt(Math.max(0, off.lengthSqr() - along * along));
                 boolean core = aside < .6;
-                if (along < -.2 || along > RANGE || !core && aside > wide(along)) continue;
+                if (along < -.2 || along > range || !core && aside > wide(along)) continue;
                 boolean solid = !state.getCollisionShape(level, cell).isEmpty();
                 if (!solid && !state.getFluidState().isEmpty()) continue;
                 if (breaks && !run.refused.contains(cell)) {
@@ -470,7 +476,7 @@ public final class TrueBlue {
                 if (core && solid) { run.stopped = true; return Math.max(.5, along - .5); }
             }
         }
-        return RANGE;
+        return range;
     }
 
     /**

@@ -64,45 +64,97 @@ import static com.jayptucker.heroesevolved.reborn.ShipGeometry.*;
 public final class ShipGameTests {
     private ShipGameTests() {}
 
-    /** Nobody gets within reach of her without both of them; together they do; and past the ship anybody may. */
-    @GameTest(template = "rewind_empty", batch = "reborn.ship.team", timeoutTicks = 2000)
+    /**
+     * Her wall stands till the two of them tear it with True Blue, whoever is there and whatever their Level; from then on it opens
+     * for them by itself and shuts again when one of them goes, whoever is inside stays and may leave; and past the ship anybody may.
+     */
+    @GameTest(template = "rewind_empty", batch = "reborn.ship.team", timeoutTicks = 3000)
     public static void nobodyComesNearHerWithoutTheirTeam(GameTestHelper h) {
         Aboard s = new Aboard(h, Beat.TRACKER);
-        Vec3 near = s.run.world(-10, 3, 11.5);
+        QuestWalls.SHIP.torn(s.server, false);
+        for (ServerPlayer p : s.both()) PlayerProgressionService.setPowerLevel(p, 2);
+        Vec3 near = s.run.world(-10, 3, 11.5), away = s.run.world(-30.5, 3, 140.5);
         s.play(h, List.of(
                 s.wait(4),
-                () -> { s.sunborn.setPos(s.run.world(-30.5, 3, 140.5)); s.aurora.setPos(near); return true; },
+                () -> { s.sunborn.setPos(away); s.aurora.setPos(near); return true; },
                 s.wait(3),
                 () -> {
-                    h.assertTrue(Ship.off(s.run, s.aurora.position()) > Ship.KEEP, "One of the two is put back outside the line: " + Ship.off(s.run, s.aurora.position()));
-                    s.sunborn.setPos(s.run.world(-30.5, 3, 14.5));
+                    h.assertTrue(s.off() > Ship.KEEP - .1, "One of the two is put back outside the wall: " + s.off());
+                    s.sunborn.setPos(s.run.world(-30.5, 3, 12.4));
                     s.aurora.setPos(near);
                     return true;
                 },
                 s.wait(3),
                 () -> {
-                    h.assertTrue(Ship.off(s.run, s.aurora.position()) < 11, "With the other in sight of her, in they go: " + s.aurora.position());
+                    h.assertTrue(s.off() > Ship.KEEP - .1, "Untorn, both of them are too: " + s.off());
+                    h.assertTrue(TrueBlue.match(s.aurora, s.sunborn) != null, "but at a wall like this they can, at any Level");
+                    s.aurora.setPos(s.run.world(-30.5, 3, 10.6));
+                    for (ServerPlayer p : s.both()) { p.setYRot(-90); p.setYHeadRot(-90); p.setXRot(0); p.setOnGround(true); }
+                    TrueBlue.start(new TrueBlue.Pair(s.aurora, s.sunborn));
+                    return true;
+                },
+                () -> QuestWalls.SHIP.torn(s.server),
+                s.wait(20),
+                () -> { h.assertTrue(TrueBlue.match(s.aurora, s.sunborn) == null, "Torn, there is nothing to teach them it"); TrueBlue.stop(s.aurora); s.aurora.setPos(near); return true; },
+                s.wait(3),
+                () -> {
+                    h.assertTrue(s.off() < 11, "It is down, and in they go: " + s.aurora.position());
                     h.assertTrue("ship".equals(Missions.at(s.aurora)) && Missions.at(s.sunborn) == null, "There they are in the middle of a mission, and further off they aren't: " + Missions.at(s.aurora) + ", " + Missions.at(s.sunborn));
-                    s.sunborn.setPos(s.run.world(-30.5, 3, 140.5));
+                    s.sunborn.setPos(away);
+                    return true;
+                },
+                s.wait(60),
+                () -> {
+                    h.assertTrue(QuestWalls.SHIP.describe(s.server).endsWith("shut now"), "With one of them gone it shuts: " + QuestWalls.SHIP.describe(s.server));
+                    h.assertTrue(s.off() < 11, "Whoever is inside is never thrown out for being left alone");
+                    s.aurora.setPos(s.run.world(-30.5, 3, 11.5));
                     return true;
                 },
                 s.wait(3),
-                () -> {
-                    h.assertTrue(Ship.off(s.run, s.aurora.position()) < 11, "Whoever is inside is never thrown out for being left alone");
-                    s.aurora.setPos(s.run.world(-30.5, 3, 11.5));
-                    s.data.beat = Beat.FAR;
-                    return true;
-                },
+                () -> { h.assertTrue(s.off() > Ship.KEEP, "and may leave"); s.aurora.setPos(near); return true; },
+                s.wait(3),
+                () -> { h.assertTrue(s.off() > Ship.KEEP - .1, "but not come back alone"); s.sunborn.setPos(s.run.world(-30.5, 3, 14.5)); return true; },
                 s.wait(3),
                 () -> { s.aurora.setPos(near); return true; },
                 s.wait(3),
-                () -> { h.assertTrue(Ship.off(s.run, s.aurora.position()) < 11, "Past the ship she is the dungeon she was, for anybody"); return true; },
+                () -> {
+                    h.assertTrue(s.off() < 11, "Both of them there again, it opens by itself: nobody burns their way in twice");
+                    s.sunborn.setPos(away);
+                    s.aurora.setPos(s.run.world(-30.5, 3, 11.5));
+                    return true;
+                },
+                s.wait(60),
+                () -> { s.data.beat = Beat.FAR; return true; },
+                s.wait(3),
+                () -> { s.aurora.setPos(near); return true; },
+                s.wait(3),
+                () -> { h.assertTrue(s.off() < 11, "Past the ship she is the dungeon she was, for anybody"); return true; },
                 () -> {
                     h.assertTrue(Missions.at(s.aurora) == null, "Round her there is no mission any more: " + Missions.at(s.aurora));
                     s.to(s.aurora, s.run.world(15.5, 3, 11.5));
                     h.assertTrue("dungeon".equals(Missions.at(s.aurora)), "but inside her there always is: " + Missions.at(s.aurora));
                     return true;
                 }));
+    }
+
+    /** Somebody who quits holds nobody up: with an Aurora gone for good, an admin's switch opens it to whoever is there; and only then. */
+    @GameTest(template = "rewind_empty", batch = "reborn.ship.switch", timeoutTicks = 2000)
+    public static void anAdminLetsThemPastItWithoutTheTeam(GameTestHelper h) {
+        Aboard s = new Aboard(h, Beat.TRACKER);
+        QuestWalls.SHIP.torn(s.server, false);
+        boolean was = Team.anyone(s.server);
+        s.after = () -> s.data.flag(Team.ANYONE, was);
+        Vec3 near = s.run.world(-10, 3, 11.5);
+        s.play(h, List.of(
+                () -> { com.jayptucker.heroesevolved.PowerOwnershipTestSupport.release(s.aurora); s.aurora.discard(); s.data.flag(Team.ANYONE, false); return true; },
+                s.wait(4),
+                () -> { s.sunborn.setPos(near); return true; },
+                s.wait(3),
+                () -> { h.assertTrue(Ship.off(s.run, s.sunborn.position()) > Ship.KEEP - .1, "The switch is off till somebody turns it on"); s.data.flag(Team.ANYONE, true); return true; },
+                s.wait(3),
+                () -> { s.sunborn.setPos(near); return true; },
+                s.wait(3),
+                () -> { h.assertTrue(Ship.off(s.run, s.sunborn.position()) < 11, "Then the wall is open to whoever is there: " + QuestWalls.SHIP.describe(s.server)); return true; }));
     }
 
     /** Shut, the dark turns people and things round; Tomas gets his name back and draws it aside; and then it is only a way in. */
@@ -381,6 +433,8 @@ public final class ShipGameTests {
     private static BlockPos pod(Run run, int i) { BlockPos c = podCell(i); return run.world(c.getX(), c.getY(), c.getZ()); }
     private static Vec3 mark(Run run, int i) { Vec3 at = ShipGeometry.mark(i); return run.world(at.x, at.y, at.z); }
     private static int pods(Run run) { int n = 0; for (int i = 0; i < PODS; i++) if (run.level.getBlockState(pod(run, i)).getBlock() instanceof CryoChamberBlock) n++; return n; }
+    /** Whether every chunk with a pod in it has read who was in it: until then {@link ColdRoom#keep} leaves that pod for the next second. */
+    private static boolean awake(Run run) { for (int i = 0; i < PODS; i++) if (!run.level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pod(run, i)))) return false; return true; }
     private static AABB hold(Run run) { return run.box(FreighterGeometry.AFTER).inflate(2); }
     private static int lily(Run run) { return run.level.getEntitiesOfClass(StoryActorEntity.class, hold(run), a -> a.role() == Role.LILY).size(); }
     private static int men(Run run) { return run.level.getEntitiesOfClass(CivilianEntity.class, hold(run).inflate(60, 4, 4), c -> !c.isNoAi() && c.isAlive()).size(); }
@@ -415,9 +469,13 @@ public final class ShipGameTests {
             data.closed = true;
             data.cast.put(aurora.getUUID(), "Aurora");
             data.cast.put(sunborn.getUUID(), "Sunborn");
+            // (Her wall has been torn already, but where that is what is tested.)
+            QuestWalls.SHIP.torn(server, true);
             server.overworld().setDayTime(40 * Days.DAY + 3_000);
             data.beat = beat;
         }
+        /** How far from her the Aurora is. */
+        double off() { return Ship.off(run, aurora.position()); }
         private ServerPlayer one(ResourceLocation power, double z) {
             ServerPlayer p = FreighterGameTests.player(run.level, run.world(-30.5, 3, z), power);
             // (Not somebody who has only just logged in there.)
@@ -456,6 +514,8 @@ public final class ShipGameTests {
                 try {
                     if (++at[1] > 3_000) throw new net.minecraft.gametest.framework.GameTestAssertException("Step " + at[0] + " never came: " + Reborn.beat(server) + ", " + ColdRoom.describe() + ", " + ColdRoom.glass(run) + ", Tomas " + Ship.tomas() + ", "
                             + aurora.position().subtract(Vec3.atLowerCornerOf(run.corner)) + ", " + sunborn.position().subtract(Vec3.atLowerCornerOf(run.corner)) + ", " + (Dialogue.of(aurora) == null ? "silence" : Dialogue.of(aurora).line()));
+                    // (Nobody is put behind the glass in a chunk whose own people haven't been read yet, and a busy machine takes its time over that.)
+                    if (at[0] == 0 && !awake(run)) return;
                     if (steps.get(at[0]).getAsBoolean()) { at[0]++; at[1] = 0; }
                     if (at[0] == steps.size()) { close(); h.succeed(); }
                 } catch (RuntimeException | Error broken) { close(); throw broken; }

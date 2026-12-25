@@ -159,6 +159,18 @@ public final class ProjectileTimeService {
         state.movementTicks = 0;
     }
 
+    /** Somebody's hand on a shot that hangs in stopped time: it goes {@code way} when time does, as fast as it was going. */
+    static boolean turn(Projectile shot, Vec3 way) {
+        State state = SHOTS.get(shot);
+        if (state == null || state.interval != STOPPED || way.lengthSqr() < 1e-6) return false;
+        state.fullVelocity = way.normalize().scale(Math.max(.6, state.fullVelocity.length()));
+        state.movementTicks = 0;
+        float yaw = (float) Math.toDegrees(Math.atan2(state.fullVelocity.x, state.fullVelocity.z)), pitch = (float) Math.toDegrees(Math.atan2(state.fullVelocity.y, state.fullVelocity.horizontalDistance()));
+        shot.setYRot(yaw); shot.setXRot(pitch); shot.yRotO = yaw; shot.xRotO = pitch;
+        sync(shot, state);
+        return true;
+    }
+
     public static boolean isInFlight(Projectile shot) {
         State state = SHOTS.get(shot);
         return (state == null ? shot.getDeltaMovement() : state.fullVelocity).lengthSqr() > .0025;

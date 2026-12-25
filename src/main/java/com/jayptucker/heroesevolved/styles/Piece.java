@@ -233,7 +233,7 @@ public enum Piece {
     // cut of Moment's Edge or a Behind You strike (scale 1, +10 for a replayed blow), the hole Fold Space leaves snapping
     // shut (Snap Shut; scale is its reach), Foreknowledge's private mark (re-sent, bound) and Fast Forward (bound; scale 1
     // on an enemy, 33 on a friend, 16 + radius for growth)
-    TIME_STASIS(12), TIME_RELEASE(18), TIME_ANCHOR(30), TIME_SECOND(20), TIME_SEAL(12), TIME_SEAL_BREAK(16), TIME_CUT(12),
+    TIME_STASIS(130), TIME_RELEASE(20), TIME_ANCHOR(30), TIME_SECOND(20), TIME_SEAL(12), TIME_SEAL_BREAK(16), TIME_CUT(12),
     TIME_SNAP(14), TIME_MARK(12), TIME_FORWARD(24),
     // Space-Time's actives added December 2026 (time/StoppedClock, time/Shortcut, time/TakeItBack). TIME_CLOCK: the shell
     // of stopped time round you (bound to you, re-sent every second; scale is its radius). TIME_CLOCK_BREAK: time catching
@@ -1174,7 +1174,28 @@ public enum Piece {
     // Electrokinesis and Vibe in the hands of a gifted mob, Peter or Sylar (gifted/MobCircuit, MobVibe): the players' own warnings at a
     // slower pace, since what they warn of takes longer to land. GIFT_STRIKE_WARN the leader stepping down to a marked spot;
     // GIFT_RIFT_ZONE Rift Fall's ring filling.
-    GIFT_STRIKE_WARN(33), GIFT_RIFT_ZONE(29);
+    GIFT_STRIKE_WARN(33), GIFT_RIFT_ZONE(29),
+    // Space-Time made again (time/Seconds and the rest, drawn by SecondArt). SECOND_TAKEN: a mark flies from who it was (origin) to who
+    // took it (target, bound to them), scale how many they have now. SECOND_GIVEN: one goes to a friend (bound to them) and turns round
+    // them for scale seconds, or until it is spent (0: it is used as it gets there). SECOND_SPENT: a blow stopped an inch short, at
+    // origin, facing target.
+    SECOND_TAKEN(26), SECOND_GIVEN(20 * 30 + 12), SECOND_SPENT(18),
+    // TIME_TOUCH: two fingers stopped dead on somebody (origin, pushing toward the other way from target), scale how hard.
+    // TIME_SLIP: Not There, from origin to target.
+    TIME_TOUCH(14), TIME_SLIP(14),
+    // TIME_THIRTEENTH: it strikes, bound to whoever struck it. TIME_OWED: and stands still for them after, scale the seconds.
+    TIME_THIRTEENTH(50), TIME_OWED(500),
+    // TIME_CUTS_LAND: every cut hanging happens to this one (bound), scale how many. TIME_THOUGHT: nothing that hits them (bound) has yet.
+    TIME_CUTS_LAND(20), TIME_THOUGHT(com.jayptucker.heroesevolved.time.TimeNodes.THOUGHT),
+    // What the rest of the power says with (TimeEffects turns its old cues into these). TIME_HOLE: somebody went from origin to target.
+    // TIME_TAKES: something takes hold, scale how wide. TIME_BURST: a moment breaks open. TIME_ROAD: one stretch of a road back, scale how
+    // far back (0 to 20). TIME_ARRIVE: the end of one. TIME_PULSE: the clock where time is changed, scale its reach, seed 1 if it stopped.
+    TIME_HOLE(16), TIME_TAKES(24), TIME_BURST(20), TIME_ROAD(26), TIME_ARRIVE(26), TIME_PULSE(16),
+    // A Singularity (time/SingularityService, drawn by TimeWellArt), origin where it is, target a block along the way it leans. TIME_WELL
+    // until TIME_WELL_SHUT, the same two places: scale how far it throws, or under 1 if it only goes out.
+    TIME_WELL(com.jayptucker.heroesevolved.time.SingularityService.LIFETIME + 4), TIME_WELL_SHUT(26),
+    // TIME_DIAL: the marks behind somebody who has this power and isn't a player (time/MobSeconds), scale how many, told again at each change.
+    TIME_DIAL(260);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

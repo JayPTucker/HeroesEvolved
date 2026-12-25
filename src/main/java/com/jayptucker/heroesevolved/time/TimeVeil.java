@@ -28,7 +28,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Moving faster than time. While someone stops time (Still World), everyone else sees them frozen where they stood:
+ * Moving faster than time. While someone stops time (Freeze), everyone else sees them frozen where they stood:
  * their real body is hidden, and a stand-in with their skin holds still on the spot. Only those who move in time
  * themselves (Superspeed, Space-Time, or a Mimic channeling either) see them as they really are.
  * <p>
@@ -68,7 +68,7 @@ public final class TimeVeil {
         /** Who was given a hint that something odd was happening, and so is told when it is over. */
         final Set<UUID> puzzled = new HashSet<>();
         /**
-         * Kept to an area, those outside a Still World watch the caster move ({@link #seesThrough}). Whoever was watching
+         * Kept to an area, those outside a Freeze watch the caster move ({@link #seesThrough}). Whoever was watching
          * and is then frozen (they walked in) sees the caster held where they were at that moment, not on the first spot.
          */
         final Set<UUID> watching = new HashSet<>();
@@ -283,7 +283,7 @@ public final class TimeVeil {
 
     /**
      * Whether {@code viewer} sees {@code owner} as they really are while time is slowed or stopped: themselves, anyone who
-     * moves in time, and anyone stopped time doesn't hold. Kept to an area, a player outside a Still World watches the
+     * moves in time, and anyone stopped time doesn't hold. Kept to an area, a player outside a Freeze watches the
      * traveller walk among the frozen; only those frozen in it see the still stand-in. Server-wide, that is everyone else.
      */
     public static boolean seesThrough(ServerPlayer viewer, UUID owner) {

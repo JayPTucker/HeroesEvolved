@@ -111,6 +111,7 @@ public final class SecondSelfGameTests {
         h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.QUINARY, false) == AbilityUseResult.SUCCESS
                 && SecondSelf.active(p) && PlayerEnergyService.getStamina(p) >= paid,
                 "A press while it tears out is swallowed: no second cast, nothing paid");
+        AbilityUseService.releaseAssignedAction(p, AbilitySlot.QUINARY);
         h.startSequence()
                 .thenExecuteAfter(SecondSelf.SOLID + 2, () -> {
                     ShapeDecoy other = SecondSelf.other(p);
@@ -124,6 +125,8 @@ public final class SecondSelfGameTests {
                     double spent = PlayerEnergyService.getStamina(p);
                     h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.QUINARY, false) == AbilityUseResult.SUCCESS,
                             "Pressing again swaps");
+                    AbilityUseService.releaseAssignedAction(p, AbilitySlot.QUINARY);
+                    com.jayptucker.heroesevolved.newpower.Casts.tick(p.getServer());
                     h.assertTrue(p.position().distanceTo(there) < .01 && other.position().distanceTo(start) < .01,
                             "You trade places: you " + p.position() + ", it " + other.position());
                     h.assertTrue(Math.abs(p.getHealth() - 18) < .01 && Math.abs(other.getHealth() - 14) < .01,
