@@ -1,0 +1,24 @@
+// Every item in a grid, the machines at rest and working, the suits beside their icons (uitest/ItemLooksPreview). Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('itemLooksPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/item-looks-preview')
+                        programArguments.addAll('--width', '1920', '--height', '1080')
+                        systemProperty('heroes.preview.itemlooks', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('itemLooksPreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

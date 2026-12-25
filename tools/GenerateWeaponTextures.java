@@ -21,8 +21,8 @@ import java.util.zip.ZipFile;
  * resource location, never copied), so this reads that model's geometry from the TaCZ jar and paints a new texture
  * onto its UV layout: every face gets its part's colour (body, grip, barrel, magazine, detail, glow) from the gun's
  * palette, shaded by which way it faces, with a dark panel line round its edge. No pixel of TaCZ's own textures is
- * used. It also draws each gun's inventory and HUD icons as a side view of the same geometry, the ammo cells, and the
- * EMP grenade's item icon.
+ * used. It also draws each gun's inventory and HUD icons as a side view of the same geometry, and the ammo cells as they lie
+ * in the world. The ammo's own icons and the EMP grenade's are drawn by tools/generate-item-icons.py.
  *
  * <pre>java tools/GenerateWeaponTextures.java [path/to/tacz.jar]</pre>
  *
@@ -66,7 +66,6 @@ public final class GenerateWeaponTextures {
             ammo(zip, TASER, "taser_cartridge");
             ammo(zip, NULLIFIER, "dampener_round");
         }
-        write(grenade(), ROOT + "item/emp_grenade.png");
     }
 
     private static Path findJar() throws IOException {
@@ -93,7 +92,6 @@ public final class GenerateWeaponTextures {
         // A cell, not a shell: the casing is the magazine colour, the cap glows.
         Palette cell = new Palette(palette.mag(), palette.grip(), palette.glow(), palette.mag(), palette.detail(), palette.glow(), false);
         write(paint(geo, cell, 2), ROOT + "ammo/uv/" + name + ".png");
-        write(cellIcon(palette), ROOT + "ammo/slot/" + name + ".png");
     }
 
     /** The texture: each face of each cube filled in its part's colour on the model's own UV layout. */
@@ -254,40 +252,6 @@ public final class GenerateWeaponTextures {
                     }
                 if (near) image.setRGB(x, y, 0xFF141414);
             }
-    }
-
-    /** A 32x32 ammo icon: an upright cell with a glowing band and cap. */
-    private static BufferedImage cellIcon(Palette palette) {
-        BufferedImage image = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
-        for (int y = 5; y < 28; y++)
-            for (int x = 10; x < 22; x++) {
-                double round = 1 - Math.pow((x - 15.5) / 6.5, 2) * 0.45;
-                int color = y < 9 ? palette.glow() : y > 24 ? palette.grip() : (y % 5 == 1 ? palette.glow() : palette.mag());
-                image.setRGB(x, y, shadeColor(color, round * (1 + (hash(x, y, 3) - .5) * .06)));
-            }
-        outline(image);
-        return image;
-    }
-
-    /** The EMP grenade's 16x16 item icon: a dark canister, a blue coil band, a lit fuse lamp and a pin ring. */
-    private static BufferedImage grenade() {
-        BufferedImage image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
-        int body = 0x2C3138, band = 0x3D7BFF, ion = 0xA8E4FF, metal = 0x9AA3AD;
-        for (int y = 4; y < 15; y++)
-            for (int x = 4; x < 12; x++) {
-                double round = 1 - Math.pow((x - 7.5) / 4.0, 2) * 0.5;
-                int color = (y == 8 || y == 10) ? band : y == 9 ? ion : body;
-                image.setRGB(x, y, shadeColor(color, round));
-            }
-        for (int x = 6; x < 10; x++) image.setRGB(x, 3, shadeColor(metal, 1));
-        image.setRGB(7, 2, 0xFFFF4A3A);
-        image.setRGB(8, 2, 0xFFFF4A3A);
-        image.setRGB(10, 2, shadeColor(metal, 1.1));
-        image.setRGB(11, 1, shadeColor(metal, 1.1));
-        image.setRGB(12, 2, shadeColor(metal, 1.1));
-        image.setRGB(11, 3, shadeColor(metal, 1.1));
-        outline(image);
-        return image;
     }
 
     private static int shadeColor(int rgb, double s) {
