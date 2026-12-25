@@ -351,7 +351,7 @@ public final class AdminEvents {
                 "Mark corners on / off (selected)", "Copy every build now", "Show selected the builds in space", "Drop a build near selected (test)"));
         // The new world (2.0: newworld/NewWorld, Crossing, Landfall).
         out.add(entry("newworld", "New world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
-                        + " for Cross, End pieces, Visit, Undo, Carries, Dirt, the hilt and its door / the rest: whole world / cancel: everyone in the air",
+                        + " for Cross, End pieces, Visit, Undo, Dirt and the sword's / rest: whole world / cancel: all in the air",
                 com.jayptucker.heroesevolved.newworld.NewWorldAdmin.status(server)
                         + " Cross takes the power (kept on record) and the ender chest's contents and drops them out of the sky;"
                         + " Visit takes nothing; Undo gives both back and returns them to the old world."
