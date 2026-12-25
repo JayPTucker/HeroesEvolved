@@ -26,6 +26,15 @@ public final class FreighterGeometry {
             room("after", 99, 3, 2, 125, 14, 20, 126, 127),
             room("locker", 128, 3, 7, 133, 6, 15, 134, 136));
 
+    /**
+     * The throne room over the crew deck, where the one who leads the Endborn sat (newworld/ThroneGeometry), and the top of the
+     * stair up to it out of a cabin. The hatch at the stair's foot opens with the crew deck's gate. (Lower down, the stairwell is
+     * the crew deck's: on a ship built before there was a stair, that is somebody's cabin.)
+     */
+    public static final BoundingBox THRONE_ROOM = new BoundingBox(47, 9, 2, 71, 15, 20);
+    public static final List<Dungeon.Side> SIDES = List.of(new Dungeon.Side("throne", CREW,
+            List.of(THRONE_ROOM, new BoundingBox(58, 7, 19, 61, 8, 20)), new BoundingBox(62, 3, 18, 63, 5, 18)));
+
     private static Dungeon.Room room(String id, int x0, int y0, int z0, int x1, int y1, int z1, int gate0, int gate1) {
         return new Dungeon.Room(id, new BoundingBox(x0, y0, z0, x1, y1, z1), new BoundingBox(gate0, 3, 10, gate1, 6, 12));
     }
