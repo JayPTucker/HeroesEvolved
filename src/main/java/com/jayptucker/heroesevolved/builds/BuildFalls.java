@@ -78,6 +78,8 @@ public final class BuildFalls {
     private static final int LIT = 6;
     /** How long its ground may take to load before it looks for other ground, in milliseconds. */
     private static final long PATIENCE = 60_000;
+    /** How far round a place somebody has built on it looks no more, in blocks. */
+    private static final int SPOILT = 24;
     /** How far into the ground a great one's floor is driven. */
     private static final int DRIVEN = 2;
     /** How long it smokes, to be found by. */
@@ -101,6 +103,8 @@ public final class BuildFalls {
         /** Where it starts from. */
         @Nullable Vec3 from;
         int tries;
+        /** Ground it was refused, for somebody had been there: it doesn't look there again. */
+        private final List<BuildGround.Taken> spoilt = new ArrayList<>();
         private @Nullable CompletableFuture<BuildGround.@Nullable Found> looking;
         private @Nullable BuildGround.Claim claim;
         private @Nullable HeldChunks ground;
@@ -160,10 +164,13 @@ public final class BuildFalls {
 
     private record Sent(ServerPlayer to, ChunkPos chunk) {}
     private record Smoke(ServerLevel level, List<BlockPos> from, long until) {}
+    /** Where one came down since the server started, a test's too. */
+    private record Landed(ServerLevel level, BuildGround.Taken on) {}
 
     private static int sequence;
     private static final List<Fall> FALLS = new ArrayList<>();
     private static final List<Smoke> SMOKING = new ArrayList<>();
+    private static final List<Landed> LANDED = new ArrayList<>();
     /** When each player's next may come. */
     private static final Map<UUID, Long> WHEN = new HashMap<>();
     private static @Nullable Fall last;
@@ -291,7 +298,8 @@ public final class BuildFalls {
             return;
         }
         if (f.looking == null) {
-            List<BuildGround.Taken> taken = new ArrayList<>();
+            List<BuildGround.Taken> taken = wrecks(f.level);
+            taken.addAll(f.spoilt);
             for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null) taken.add(new BuildGround.Taken(o.spot().x, o.spot().z, o.round()));
             Vec3 from = f.owner.position();
             int near = f.near, far = f.far, across = f.copy.across(), round = f.round(), tries = f.tries;
@@ -328,13 +336,25 @@ public final class BuildFalls {
         for (long from = System.nanoTime(); !f.ground.over() && System.nanoTime() - from < LOOKED; ) {
             LevelChunk chunk = f.ground.next();
             if (chunk == null) { if (f.ground.waited() > PATIENCE) again(f); return; }
-            if (!BuildGround.untouched(f.level, chunk, f.great())) { again(f); return; }
+            if (!BuildGround.untouched(f.level, chunk, f.great())) {
+                f.spoilt.add(new BuildGround.Taken(chunk.getPos().getMiddleBlockX(), chunk.getPos().getMiddleBlockZ(), SPOILT));
+                again(f);
+                return;
+            }
         }
         if (!f.ground.over() || !f.picture.isDone()) return;
         BlockPos at = BlockPos.containing(f.land);
         f.land = new Vec3(f.land.x, BuildGround.middle(f.level, at.getX(), at.getZ(), f.copy.across()), f.land.z);
         if (!free(f, at) || f.tries < BuildGround.ANYWHERE && !f.level.getFluidState(BlockPos.containing(f.land).below()).isEmpty()) { again(f); return; }
         launch(f);
+    }
+
+    /** Where every build that has come down in {@code level} lies: nothing shows that before its ground is loaded, and a great one takes seconds to find other ground. */
+    private static List<BuildGround.Taken> wrecks(ServerLevel level) {
+        List<BuildGround.Taken> out = new ArrayList<>();
+        for (Landed l : LANDED) if (l.level == level) out.add(l.on);
+        if (NewWorld.WORLD.equals(level.dimension())) for (Builds.Build b : Builds.get(level.getServer()).all()) if (b.fell && b.at != null) out.add(new BuildGround.Taken(b.at.getX(), b.at.getZ(), Wreck.round(b.size)));
+        return out;
     }
 
     private static void again(Fall f) { f.let(); f.land = null; f.stage = Stage.LOOK; }
@@ -456,6 +476,7 @@ public final class BuildFalls {
         for (ServerPlayer p : f.seers) if (f.great() && !p.hasDisconnected()) PacketDistributor.sendToPlayer(p, BuildFallPayload.down(f.id));
         smoulder(f, f.set);
         BlockPos at = BlockPos.containing(f.land);
+        LANDED.add(new Landed(f.level, new BuildGround.Taken(at.getX(), at.getZ(), f.round())));
         if (f.great()) Scars.crater(f.level, at, Math.min(64, (int) f.blast()));
         if (f.build != null) {
             Builds.get(f.level.getServer()).fell(f.build, at);
@@ -516,6 +537,7 @@ public final class BuildFalls {
         for (Fall f : List.copyOf(FALLS)) if (f.stage == Stage.DIG || f.stage == Stage.SET) finish(f); else f.let();
         FALLS.clear();
         SMOKING.clear();
+        LANDED.clear();
         WHEN.clear();
         last = null;
     }

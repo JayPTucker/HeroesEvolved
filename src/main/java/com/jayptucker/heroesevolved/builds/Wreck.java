@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.longs.LongHeapPriorityQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -103,6 +104,11 @@ public final class Wreck {
         return s.great() ? Math.max(side(copy), (int) Math.ceil(Math.hypot(s.x1() - s.x0() + 1, s.z1() - s.z0() + 1) / 2) + SKIRT + 4) : side(copy);
     }
     static int side(BuildCopy copy) { return copy.across() / 2 + 24 + (copy.shape().great() ? Math.min(copy.across() / 10, 40) : 0); }
+    /** The same for one that is only known by its size: the box of what stands in it. */
+    static int round(Vec3i size) {
+        int across = Math.max(size.getX(), size.getZ());
+        return Math.max(across, size.getY()) <= BuildCopy.GREAT ? across / 2 + 24 : (int) Math.ceil(Math.hypot(size.getX(), size.getZ()) / 2) + SKIRT + 8;
+    }
 
     /**
      * The ground under a great wreck, by column from {@code (x0, z0)} on, measured from the big piece's foot: the first free

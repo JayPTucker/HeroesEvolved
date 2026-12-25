@@ -687,6 +687,9 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
 - **A torn-out town needs its underside and its ground drawn.** Flat, it was a dark plate with square corners.
   `BuildLook.hung` makes up hanging rock under it for the sky; where it lands, its whole footprint comes as ground, in
   patches, or forest stands between the houses.
+- **Ground somebody has built on only shows once it is loaded,** and the best ground near their owner is where the last build
+  went. A town was refused four times over, for wrecks nobody had told the search about. It is told every wreck that lies
+  there (`BuildFalls.wrecks`) and each place it was refused (`Fall.spoilt`).
 - **How far a square thing reaches is its corners, not half its side:** `Wreck.round` is the circle kept clear, `Wreck.side`
   the square of ground held.
 - **Where things of very different size hang in a sky is worked out from how wide each looks, not how wide it is**
