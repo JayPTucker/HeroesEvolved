@@ -186,8 +186,10 @@ public final class NightsGameTests {
         long[] over = {0};
         int[] at = {0};
         o.play(h, 800, () -> "felt " + o.data.felt + " at " + Felt.ticks() + ", Tomas " + Tomas.he() + ", " + p.position() + " " + q.position(), List.of(
-                () -> { h.assertTrue(Felt.told(o.world, o.data) && !Felt.playing() && o.data.felt < 0, "Nothing has woken in anybody: there is nothing to feel"); return true; },
                 () -> {
+                    h.assertTrue(Felt.told(o.world, o.data) && !Felt.playing() && o.data.felt < 0, "Nothing has woken in anybody: there is nothing to feel");
+                    // (In the same tick. Late in a full run the first landfall is long ago, so they are due without anything waking, and
+                    // one look at the night in between would bring Tomas: then its moment has gone by.)
                     o.woken.wake();
                     h.assertTrue(Nights.due(o.world), "and now something has: tonight");
                     CutsceneSettings.set(Cutscene.FELT, false);
