@@ -41,6 +41,8 @@ public final class TimePreviewLink {
     }
     public static boolean take(ServerPlayer p, LivingEntity t) { TimeMoves.pose(p, ArmPose.TIME_TAKE, 12); return Seconds.take(p, t, true); }
     public static void give(ServerPlayer p, LivingEntity t) { Seconds.give(p, t); }
+    /** Somebody else took its second: for a picture of a power that isn't this one. */
+    public static void held(ServerPlayer p, LivingEntity t) { SpaceTimeSkills.holdFor(p, t, Seconds.SECOND); }
     public static boolean fold(ServerPlayer p, Press how) { Casts.stop(p, Folds.Run.class); return Folds.press(p, how, 5); }
     public static void hold(ServerPlayer p, Press how) { Holds.press(p, how, 3); }
     public static boolean grip(ServerPlayer p, LivingEntity t) { return Holds.grip(p, t); }
