@@ -261,7 +261,8 @@ public final class BandChatter {
                 add(all, v, pick(r, "Stars falling over the hills tonight! Stay under a roof.",
                         "Did anyone see that one come down? Lit up the whole sky."), 3);
             if (old && com.jayptucker.heroesevolved.events.EclipseService.isActive(level.getServer()))
-                add(all, v, "The sun's going dark. Keep your gifted close.", 3);
+                add(all, v, com.jayptucker.heroesevolved.events.EclipseService.isRing(level.getServer(), com.jayptucker.heroesevolved.data.EclipseSky.OLD)
+                        ? "The sun's burning all the way round the moon! Come out and stand in it. Just don't look up." : "The sun's going dark. Keep your gifted close.", 3);
             long t = level.getDayTime() % 24_000;
             if (t >= 12_500 && t < 23_000) add(all, v, pick(r, "Doors locked, everyone. Things walk at night.",
                     "Lanterns lit. Nobody go out past the fields till morning."), 1);

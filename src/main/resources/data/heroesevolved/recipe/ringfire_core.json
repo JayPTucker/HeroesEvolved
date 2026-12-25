@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "SRS",
+    " O "
+  ],
+  "key": {
+    "R": {
+      "item": "heroesevolved:ringfire_helixite"
+    },
+    "O": {
+      "item": "heroesevolved:overcharged_coil"
+    },
+    "S": {
+      "item": "heroesevolved:helixite_shard"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:ringfire_core",
+    "count": 1
+  }
+}

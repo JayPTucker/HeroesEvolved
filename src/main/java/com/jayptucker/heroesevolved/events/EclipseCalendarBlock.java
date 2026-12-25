@@ -105,10 +105,12 @@ public final class EclipseCalendarBlock extends BaseEntityBlock {
         // Shortcut: with Eclipses switched off the page still draws the next date; draw it blank if admins ask for it.
         if (days >= 0 && !WorldEvent.ECLIPSE.on(player.level()))
             return Component.literal("Day " + (today + 1) + ". No Eclipse is coming.");
-        String text = days < 0 ? "Day " + (today + 1) + ". The Eclipse is happening now."
+        boolean ring = days < 0 ? EclipseService.isRing(server, sky) : EclipseService.nextIsRing(server, sky);
+        String text = days < 0 ? "Day " + (today + 1) + (ring ? ". The ring of fire is today, and it has begun." : ". The Eclipse is happening now.")
                 : days == 0 ? "Day " + (today + 1) + ". The Eclipse is today, at noon."
                 : "Day " + (today + 1) + ". The next Eclipse is day " + (today + days + 1) + ": in " + days
                 + (days == 1 ? " day" : " days") + ", at noon.";
+        if (ring && days >= 0) text += " It will be a ring of fire.";
         return Component.literal(text).withStyle(days <= 0 ? ChatFormatting.GOLD : ChatFormatting.WHITE);
     }
 

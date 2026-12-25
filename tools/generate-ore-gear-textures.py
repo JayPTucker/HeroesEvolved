@@ -293,6 +293,14 @@ def effects():
         "..................", "........aa........", "......a.aa.a......", ".......abba.......", "..a.....bb.....a..", "..aa....bb....aa..", "...ab...bb...ba...",
         "..aabbb.bb.bbbaa..", "......bbccbb......", "......bbccbb......", "..aabbb.bb.bbbaa..", "...ab...bb...ba...", "..aa....bb....aa..", "..a.....bb.....a..",
         ".......abba.......", "......a.aa.a......", "........aa........", ".................."], {"a": ice[0], "b": ice[1], "c": (255, 255, 255)}, (18, 62, 96))
+    # A ring of fire's light (events/Ringlight): a small black moon, the ring, and flames standing off it.
+    def ring(x, y):
+        dx, dy = x - 8.5, y - 8.5
+        r = math.hypot(dx, dy)
+        flame = 5.2 + 2.6 * max(0, math.sin(math.atan2(dy, dx) * 6 + .5)) ** .8
+        return "k" if r <= 2.3 else "w" if r <= 3.9 else "g" if r <= 4.8 else "o" if r <= 5.6 else "r" if r <= flame else "."
+    effect("ringlit", ["".join(ring(x, y) for x in range(18)) for y in range(18)],
+           {"r": (226, 74, 18), "o": (255, 140, 40), "g": (255, 200, 92), "w": (255, 246, 214), "k": (22, 12, 16)}, (66, 18, 8))
     lore = SYRINGES["practice"]
     effect("practised", [
         "..................", "........ac........", ".......abbc.......", "......abbbbc......", ".....abbbbbbc.....", "....abbbccbbbc....", "...abbbc..abbbc...",

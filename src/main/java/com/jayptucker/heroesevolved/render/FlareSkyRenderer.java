@@ -98,7 +98,7 @@ public final class FlareSkyRenderer {
         }
 
         // The sun, in its own frame (the rotation vanilla uses).
-        float visible = (1 - rain) * com.jayptucker.heroesevolved.client.newworld.VolumeTitle.sun(partial);
+        float visible = (1 - rain) * Sight.ofTheSky(mc, partial) * com.jayptucker.heroesevolved.client.newworld.VolumeTitle.sun(partial);
         boolean round = pack && com.jayptucker.heroesevolved.compat.iris.IrisLink.roundSun();
         // The Eclipse's moon in front of it: its glare and rays go with its face, the fire looping off its edge stays.
         var moon = EclipseSkyRenderer.pass(partial, round);

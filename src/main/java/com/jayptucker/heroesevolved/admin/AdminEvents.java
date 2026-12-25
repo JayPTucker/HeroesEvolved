@@ -97,16 +97,17 @@ public final class AdminEvents {
                     com.jayptucker.heroesevolved.events.WorldEventSettings.changed(newWorld), true,
                     com.jayptucker.heroesevolved.events.WorldEventSettings.buttons(newWorld)));
         out.add(entry("eclipse", "Eclipse", false, "Start / cancel: entire server", EclipseService.describe(server).getString(),
-                EclipseService.isActive(server), true, "First contact", "Totality"));
+                EclipseService.isActive(server), true, "First contact", "Totality", "Ring of fire", "Make the next one a ring"));
         out.add(entry(com.jayptucker.heroesevolved.events.WorldEventSettings.NEW_ECLIPSE, "Eclipse: new world (2.0)", false, "Start / cancel: the whole new world",
                 EclipseService.describe(server, EclipseSky.NEW).getString() + " Its totality gives one of the new powers, asleep, to everyone there who has none,"
-                        + " and silences powers under that sun. No blackout. It waits a day if the Director is being fought at Noonday.",
+                        + " and silences powers under that sun. No blackout. A ring of fire gives them too, and silences nobody. It waits a day if the Director is being fought at Noonday.",
                 EclipseService.isActive(server, EclipseSky.NEW), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
-                "First contact", "Totality", "Put the next one at noon tomorrow"));
+                "First contact", "Totality", "Put the next one at noon tomorrow", "Ring of fire", "Make the next one a ring"));
         out.add(entry("eclipse_armour", "Eclipse armour (Corona)", false, near + " / cancel: drains the selected player's set",
                 (player ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.status(target) + " " : "")
                         + "Fill and Half set every worn piece's Corona; it soaks blows before health. It fills by itself under"
                         + " open sky at totality, from a Corona Cell used while wearing it, and to half from an electrokinetic's lightning."
+                        + " A Ringfire Core in the chestplate makes it a ring of fire, which strengthens friends instead."
                         + " Totality on or off is the wearer's own key: no power within " + Math.round(com.jayptucker.heroesevolved.helix.Totality.REACH) + " blocks of them answers but theirs.",
                 player && com.jayptucker.heroesevolved.helix.EclipseArmour.charge(target) > 0, player, "Fill", "Half", "Totality on or off"));
         out.add(entry("blackout", "Blackout (totality)", false, near + " / cancel: server", com.jayptucker.heroesevolved.events.Blackout.describe()
@@ -593,7 +594,8 @@ public final class AdminEvents {
             case "eclipse_armour" -> variant == 0 ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.fill(target)
                     : variant == 2 ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.totality(target)
                     : com.jayptucker.heroesevolved.helix.EclipseArmourCommands.half(target);
-            case "eclipse" -> (variant == 0 ? EclipseService.start(server) : EclipseService.beginTotality(server))
+            case "eclipse" -> variant == 3 ? EclipseService.setNextRing(server, EclipseSky.OLD, true)
+                    : (variant == 0 ? EclipseService.start(server) : variant == 2 ? EclipseService.beginRing(server, EclipseSky.OLD) : EclipseService.beginTotality(server))
                     ? "Started " + entry.starts().get(variant) + "." : "The Eclipse is already in that phase.";
             case "meltdown" -> variant == 2 ? incident(target, Kind.MELTDOWN)
                     : VillagerMeltdown.startNear(target.serverLevel(), target.position(), (variant == 0 ? 60 : 20) * 20) != null
@@ -829,7 +831,8 @@ public final class AdminEvents {
                 };
             };
             case com.jayptucker.heroesevolved.events.WorldEventSettings.NEW_ECLIPSE -> variant == 2 ? EclipseService.tomorrow(server, EclipseSky.NEW)
-                    : (variant == 0 ? EclipseService.start(server, EclipseSky.NEW) : EclipseService.beginTotality(server, EclipseSky.NEW))
+                    : variant == 4 ? EclipseService.setNextRing(server, EclipseSky.NEW, true)
+                    : (variant == 0 ? EclipseService.start(server, EclipseSky.NEW) : variant == 3 ? EclipseService.beginRing(server, EclipseSky.NEW) : EclipseService.beginTotality(server, EclipseSky.NEW))
                     ? "Started " + entry.starts().get(variant) + " over the new world." : "The new world's Eclipse is already in that phase.";
             case NEW_POWERS -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.newpower.Sleepers.sleep(target, null);

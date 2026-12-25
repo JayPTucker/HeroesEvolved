@@ -63,6 +63,7 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, ModItems.HELIXITE_METEORITE.get(), "helixite_meteorite");
             info(registration, ModItems.ASH.get(), "ash");
             info(registration, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSED_HELIXITE_ITEM.get(), "eclipsed_helixite");
+            info(registration, com.jayptucker.heroesevolved.helix.HelixItems.RINGFIRE_HELIXITE_ITEM.get(), "ringfire_helixite", OreItems.RINGFIRE_CORE.get());
             info(registration, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_CUIRASS.get(), "eclipse_armour",
                     com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_HELM.get(), com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_GREAVES.get(),
                     com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_SABATONS.get());
@@ -76,7 +77,7 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, OreItems.NIGHTGLASS_ORE_ITEM.get(), "nightglass", OreItems.NIGHTGLASS_SHARD.get());
             info(registration, OreItems.BALLAST_ORE_ITEM.get(), "ballast", OreItems.RAW_BALLAST.get(), OreItems.BALLAST_INGOT.get(), OreItems.BALLAST_BLOCK_ITEM.get());
             info(registration, OreItems.POLARITE_CORE.get(), "eclipse_cores", OreItems.DAYGLASS_CORE.get(), OreItems.NIGHTGLASS_CORE.get(), OreItems.BALLAST_CORE.get(),
-                    ModItems.INHERITANCE_CORE.get(), com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_CUIRASS.get());
+                    OreItems.RINGFIRE_CORE.get(), ModItems.INHERITANCE_CORE.get(), com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_CUIRASS.get());
             info(registration, OreGear.LAUNCH_PAD_ITEM.get(), "launch_pad");
             info(registration, OreGear.DAYGLASS_ARROW.get(), "dayglass_shots", OreGear.DAYGLASS_ROUNDS.get());
             info(registration, OreGear.NIGHTGLASS_PANEL.get(), "nightglass_panel");

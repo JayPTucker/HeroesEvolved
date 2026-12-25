@@ -1,8 +1,11 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.compat.iris.IrisLink;
 import com.jayptucker.heroesevolved.helix.EclipseArmour;
 import com.jayptucker.heroesevolved.helix.EclipseCharging;
+import com.jayptucker.heroesevolved.helix.EclipseGlasses;
+import com.jayptucker.heroesevolved.network.ClientEclipseState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -21,11 +24,11 @@ import static net.minecraft.util.Mth.*;
  * light thrown off it.
  *
  * <p>Palette: the Eclipse's corona, {@code FFF4D6} core, {@code FFD86A} gold and {@code F3B04A} amber, over Helixite's
- * own {@code 60DED0} teal where the light meets the crystal.
+ * own {@code 60DED0} teal where the light meets the crystal. Under a ring of fire what comes down is fire: {@code FF9A3C} and {@code FF5A1E}.
  */
 final class HelixArt {
     private static final float[] CORE = rgb(0xFFF4D6), GOLD = rgb(0xFFD86A), AMBER = rgb(0xF3B04A), TEAL = rgb(0x60DED0),
-            SPARK = rgb(0xD8ECFF);
+            SPARK = rgb(0xD8ECFF), FLAME = rgb(0xFF9A3C), EMBER = rgb(0xFF5A1E);
     /** Where each piece's seams sit up a body, as a share of its height: helm, cuirass, greaves, sabatons. */
     private static final float[] SEAM_HEIGHT = {0.86F, 0.62F, 0.36F, 0.07F};
     /** How high the column starts: well above anything a player builds round it. */
@@ -53,24 +56,26 @@ final class HelixArt {
         float alpha = fade(t, 24, 3, 3) * 0.5F;
         float time = c.time();
         Vec3 sky = top.add(0, HEIGHT, 0);
+        boolean ring = ClientEclipseState.ringUp();
+        float[] gold = ring ? FLAME : GOLD, cool = ring ? EMBER : TEAL;
         if (c.soft()) {
             // A wide faint shaft, brighter near the block as it fills.
-            c.tube(top, 0.55F, HEIGHT, AMBER, alpha * (0.10F + 0.10F * soaked), 0, PLAIN, 0);
-            c.ring(top.add(0, 0.01, 0), UP, 0.62F - 0.3F * soaked, 0.06F, 0, TWO_PI, GOLD, alpha * 0.6F);
+            c.tube(top, 0.55F, HEIGHT, ring ? EMBER : AMBER, alpha * (0.10F + 0.10F * soaked), 0, PLAIN, 0);
+            c.ring(top.add(0, 0.01, 0), UP, 0.62F - 0.3F * soaked, 0.06F, 0, TWO_PI, gold, alpha * 0.6F);
             return;
         }
         c.line(sky, top, 0.05F + 0.05F * soaked, CORE, 0, alpha * 1.6F);
         // Three strands wind down round the core, tightening as the block fills.
         for (int i = 0; i < 3; i++) {
             float phase = time * 0.06F + i * TWO_PI / 3;
-            c.helix(top, 14, 0.15F, 0.9F - 0.5F * soaked, 3.5F, phase, 0.035F, i == 1 ? TEAL : GOLD, alpha * 1.2F, 40);
+            c.helix(top, 14, 0.15F, 0.9F - 0.5F * soaked, 3.5F, phase, 0.035F, i == 1 ? cool : gold, alpha * 1.2F, 40);
         }
         // Beads of light sliding down the core into the crystal.
         for (int i = 0; i < 4; i++) {
             float k = ((time * 0.035F + i * 0.25F) % 1F);
             c.glow(top.add(0, (1 - k) * 14, 0), 0.12F, CORE, alpha * (0.4F + 0.8F * k));
         }
-        c.glow(top.add(0, -0.5, 0), 0.6F + 0.5F * soaked, GOLD, alpha * (0.5F + 0.6F * soaked));
+        c.glow(top.add(0, -0.5, 0), 0.6F + 0.5F * soaked, gold, alpha * (0.5F + 0.6F * soaked));
     }
 
     /**
@@ -153,9 +158,9 @@ final class HelixArt {
             }
             case EclipseArmour.FROM_LIGHTNING -> { return seam.add(0, 3, 0); }
             default -> {
-                float angle = c.level != null ? c.level.getSunAngle(c.partial()) : 0;
-                Vec3 sun = new Vec3(-sin(angle), cos(angle), 0);
-                if (sun.y < 0.25) sun = new Vec3(sun.x, 0.25, 0).normalize();
+                // (Where this screen has it: a shader pack may lean its path.)
+                Vec3 sun = c.level != null ? EclipseGlasses.sun(c.level, IrisLink.sunPathRotation()) : UP;
+                if (sun.y < 0.25) sun = new Vec3(sun.x, 0.25, sun.z).normalize();
                 return seam.add(sun.scale(HEIGHT));
             }
         }

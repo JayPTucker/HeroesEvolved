@@ -76,6 +76,10 @@ public final class ModItems {
     public static final DeferredHolder<MobEffect, MobEffect> SUPERCHARGED = EFFECTS.register("supercharged",
             com.jayptucker.heroesevolved.amplify.Amplification.Effect::new);
 
+    /** In the light of a ring of fire: hits harder, runs faster, cheaper and quicker powers. See events/Ringlight. */
+    public static final DeferredHolder<MobEffect, MobEffect> RINGLIT = EFFECTS.register("ringlit",
+            com.jayptucker.heroesevolved.events.Ringlight.Effect::new);
+
     /** After a forced draw: weakened, and a regenerating body cannot regrow until it wears off. */
     public static final DeferredHolder<MobEffect, MobEffect> DRAINED = EFFECTS.register("drained",
             () -> new MobEffect(MobEffectCategory.HARMFUL, 0x7A1020) {});

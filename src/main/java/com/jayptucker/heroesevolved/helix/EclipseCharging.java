@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.helix;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.company.CompanyAttention;
 import com.jayptucker.heroesevolved.data.EclipseSky;
+import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -64,7 +65,7 @@ public final class EclipseCharging {
         for (EclipseSky sky : EclipseSky.values()) {
             ServerLevel level = server.getLevel(sky.dimension);
             if (level == null) continue;
-            if (!EclipseService.isTotality(server, sky)) {
+            if (!EclipseService.phase(server, sky).middle()) {
                 SOAKED.keySet().removeIf(at -> at.dimension() == sky.dimension);
                 if (sky == EclipseSky.OLD) NOTICED.clear();
                 continue;
@@ -74,7 +75,7 @@ public final class EclipseCharging {
         }
     }
 
-    /** One second of totality: every open-sky Block of Helixite near a player soaks a second more. */
+    /** One second of totality, or of a ring of fire: every open-sky Block of Helixite near a player soaks a second more. */
     public static int soak(ServerLevel level) {
         // Chunk by chunk, and only those whose blocks include Helixite at all: reading every column round every player
         // (4,225 each) in one tick of every second cost close to a millisecond a player (December 2026 performance audit).
@@ -103,12 +104,13 @@ public final class EclipseCharging {
                 }
         }
         int turned = 0;
+        Block into = (EclipseService.phaseOver(level) == EclipseTimeline.Phase.RING ? HelixItems.RINGFIRE_HELIXITE : HelixItems.ECLIPSED_HELIXITE).get();
         for (BlockPos pos : open) {
             int seconds = SOAKED.merge(GlobalPos.of(level.dimension(), pos), 1, Integer::sum);
             Vec3 face = Vec3.atBottomCenterOf(pos.above());
             if (seconds >= SECONDS) {
                 SOAKED.remove(GlobalPos.of(level.dimension(), pos));
-                level.setBlock(pos, HelixItems.ECLIPSED_HELIXITE.get().defaultBlockState(), Block.UPDATE_ALL);
+                level.setBlock(pos, into.defaultBlockState(), Block.UPDATE_ALL);
                 SetPiecePayload.send(level, Piece.HELIX_ECLIPSED, face, face, 1, null);
                 level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.4F, 0.6F);
                 level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.8F, 1.5F);

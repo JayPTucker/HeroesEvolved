@@ -60,6 +60,7 @@ finding out is the point. Three tips come up once each, power or no power: on yo
 in place of its odds, and a gifted healer's blood is refused with the reason.
 
 In either world, the first time you stand in a whole charged set of Eclipse armour a tip gives you the key its Totality is on.
+The first time you stand in the light of [a ring of fire](eclipse.md#a-ring-of-fire) a tip says what it does for you, to leave a Block of Helixite out under it, and to keep the glasses on.
 
 ## The Gifts
 

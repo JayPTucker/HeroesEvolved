@@ -116,6 +116,8 @@ public final class NewWorldCommands {
         out.then(Commands.literal("status").executes(c -> reply(c.getSource(), EclipseService.describe(c.getSource().getServer(), EclipseSky.NEW).getString())));
         out.then(Commands.literal("start").executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, row, 0))));
         out.then(Commands.literal("totality").executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, row, 1))));
+        out.then(Commands.literal("ring").executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, row, 3)))
+                .then(Commands.literal("next").executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, row, 4)))));
         out.then(Commands.literal("tomorrow").executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, row, 2))));
         out.then(Commands.literal("stop").executes(c -> reply(c.getSource(), AdminEvents.cancel(c.getSource().getServer(), null, row))));
         return out;

@@ -139,9 +139,10 @@ public final class OreItems {
     public static final DeferredItem<CounterweightBootsItem> COUNTERWEIGHT_BOOTS = ITEMS.register("counterweight_boots", () -> new CounterweightBootsItem(
             AeroliteItems.MATERIAL, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(AeroliteItems.DURABILITY)).fireResistant().rarity(Rarity.RARE)));
 
-    /** The Eclipse Chestplate's cores, one an ore. The Inheritance Core ({@code ModItems}) is the fifth. */
+    /** The Eclipse Chestplate's cores, one an ore, and the one a ring of fire makes. The Inheritance Core ({@code ModItems}) is the sixth. */
     public static final DeferredItem<CoreItem> POLARITE_CORE = core("polarite_core", Gift.POLARITE), DAYGLASS_CORE = core("dayglass_core", Gift.DAYLIGHT),
-            NIGHTGLASS_CORE = core("nightglass_core", Gift.NIGHT), BALLAST_CORE = core("ballast_core", Gift.WEIGHT);
+            NIGHTGLASS_CORE = core("nightglass_core", Gift.NIGHT), BALLAST_CORE = core("ballast_core", Gift.WEIGHT),
+            RINGFIRE_CORE = core("ringfire_core", Gift.RINGFIRE);
 
     // ------------------------------------------------------------------ found by where they stand
 
@@ -201,7 +202,7 @@ public final class OreItems {
         out.addAll(NIGHTGLASS_ARMOR);
         out.addAll(List.of(BALLAST_ORE_ITEM, RAW_BALLAST, BALLAST_INGOT, BALLAST_BLOCK_ITEM));
         out.addAll(BALLAST_ARMOR);
-        out.addAll(List.of(COUNTERWEIGHT_BOOTS, POLARITE_CORE, DAYGLASS_CORE, NIGHTGLASS_CORE, BALLAST_CORE, LEAD_BLOCK_ITEM));
+        out.addAll(List.of(COUNTERWEIGHT_BOOTS, POLARITE_CORE, DAYGLASS_CORE, NIGHTGLASS_CORE, BALLAST_CORE, RINGFIRE_CORE, LEAD_BLOCK_ITEM));
         return out;
     }
 

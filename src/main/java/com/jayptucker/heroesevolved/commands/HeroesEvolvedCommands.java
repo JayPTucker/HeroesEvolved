@@ -261,6 +261,15 @@ public final class HeroesEvolvedCommands {
                                                 context.getSource()
                                         ))
                                 )
+                                .then(Commands.literal("ring")
+                                        .executes(context -> eclipseRing(
+                                                context.getSource()
+                                        ))
+                                        .then(Commands.literal("next")
+                                                .executes(context -> nextRing(context.getSource(), true)))
+                                        .then(Commands.literal("notnext")
+                                                .executes(context -> nextRing(context.getSource(), false)))
+                                )
                                 .then(Commands.literal("stop")
                                         .executes(context -> stopEclipse(
                                                 context.getSource()
@@ -348,6 +357,27 @@ public final class HeroesEvolvedCommands {
                 () -> Component.literal("Skipped the Eclipse to totality."),
                 true
         );
+        return 1;
+    }
+
+    /** Straight to a ring of fire, as {@link #eclipseTotality} goes to totality. */
+    private static int eclipseRing(CommandSourceStack source) {
+        if (!EclipseService.beginRing(source.getServer(), com.jayptucker.heroesevolved.data.EclipseSky.OLD)) {
+            source.sendFailure(Component.literal("The ring of fire is already up."));
+            return 0;
+        }
+
+        source.sendSuccess(
+                () -> Component.literal("Skipped the Eclipse to a ring of fire."),
+                true
+        );
+        return 1;
+    }
+
+    /** Whether the calendar's next Eclipse is a ring of fire. */
+    private static int nextRing(CommandSourceStack source, boolean ring) {
+        String said = EclipseService.setNextRing(source.getServer(), com.jayptucker.heroesevolved.data.EclipseSky.OLD, ring);
+        source.sendSuccess(() -> Component.literal(said), true);
         return 1;
     }
 

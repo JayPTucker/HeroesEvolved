@@ -51,7 +51,7 @@ And a few things worth knowing:
 | The Force Field Generator | Whether its wall is up, closing, off, out of power or broken (and how long until it is back), its level, how far out it stands, its upkeep in FE a tick, its stored energy and whose it is |
 | The Ability Dampener | Whether the field is up, its radius and its upkeep in FE a tick, its stored energy, and its Range Upgrades and Corona a minute once it has any |
 | A relay station's mast, at its socket | Its Forge Energy, and what it wants next: electricity, or powers and how far its coil has come |
-| An Eclipse Calendar ([on the wall](eclipse.md#the-eclipse-calendar)) | How many days until the next Eclipse, "today, at noon", or that it is happening now |
+| An Eclipse Calendar ([on the wall](eclipse.md#the-eclipse-calendar)) | How many days until the next Eclipse, "today, at noon", or that it is happening now; and that it is a ring of fire, if it is |
 | A Block of Aerolite ([the lift](aerolite.md#the-lift)) | How many blocks it lifts, or that something above blocks it |
 | A Centrifuge or Synthesis Station | What is inside, and how far the spin or brew has got |
 | Sylar's clockwork, or his collar on a hostage ([the Ultimatum](sylar.md#the-ultimatum)) | How long it has left, how far you have undone it, or that it has stopped |

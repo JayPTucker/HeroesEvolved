@@ -4,13 +4,17 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.combat.BossLocks;
 import com.jayptucker.heroesevolved.dampener.DampenerGeometry;
 import com.jayptucker.heroesevolved.endgame.EndBattle;
+import com.jayptucker.heroesevolved.events.Ringlight;
 import com.jayptucker.heroesevolved.forcefield.Fields;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.ore.Gift;
+import com.jayptucker.heroesevolved.ore.Gifts;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.story.companion.CompanionEntity;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
 import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.team.Allies;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -45,19 +49,27 @@ import java.util.WeakHashMap;
  * <p><b>A boss shakes it off:</b> held for as long as a dampener round would hold it, then not again for {@link #SHAKEN}, whoever
  * wears the armour. A dampener has to be powered and stood somewhere, and a boss walks out of it; this one walks after him, and
  * would have won every fight by being worn.
+ *
+ * <p><b>With a Ringfire Core in the chestplate</b> ({@code ore/Gift.RINGFIRE}) its Eclipse is a ring of fire, as one in five in the sky
+ * is: nobody's power goes quiet, and the wearer and every friend in reach are ringlit ({@code events/Ringlight}). It strengthens the
+ * wearer whether anybody is there or not, so it always burns, and faster: a Corona every {@link #RING_EVERY} ticks.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Totality {
     public static final double REACH = 16;
     /** Ticks a Corona lasts while it holds somebody: a full set holds for five minutes. */
     public static final int EVERY = 60;
+    /** The same for a ring of fire, which burns for as long as it is on: a full set carries one for a minute and forty seconds. */
+    public static final int RING_EVERY = 20;
+    /** How long a ring of fire's strength stays on a friend who has walked out of it, in ticks. */
+    public static final int RING_LASTS = 60;
     /** How long it holds a boss, and how long before it can again, in ticks. */
     public static final int HOLDS = DampenerGeometry.ROUND_TICKS, SHAKEN = 600;
     /** How often its drawing is told again, for whoever has just come near. */
     private static final int TELLS = 40, LOOKS = 5;
 
     /** One wearer's, on: how many ticks it has held somebody since the last Corona, whose powers it holds now, and since when it is on. */
-    private static final class Held { int burnt; long begun; Set<LivingEntity> bodies = Set.of(); }
+    private static final class Held { int burnt; long begun; boolean ring; Set<LivingEntity> bodies = Set.of(); }
 
     private static final Map<ServerPlayer, Held> ON = new LinkedHashMap<>();
     /** When each boss was last caught in one. */
@@ -76,7 +88,10 @@ public final class Totality {
 
     public static boolean on(ServerPlayer wearer) { return ON.containsKey(wearer); }
 
-    /** How many powers {@code wearer}'s is holding now. */
+    /** Whether {@code wearer}'s Eclipse is a ring of fire: what is in their chestplate says. */
+    public static boolean ring(LivingEntity wearer) { return Gifts.core(wearer) == Gift.RINGFIRE; }
+
+    /** How many powers {@code wearer}'s is holding now; how many friends it strengthens, if it is a ring of fire. */
     public static int holding(ServerPlayer wearer) { Held held = ON.get(wearer); return held == null ? 0 : held.bodies.size(); }
 
     /** Whether {@code entity} stands in somebody else's, and it holds them. */
@@ -86,7 +101,7 @@ public final class Totality {
     public static ServerPlayer by(Entity entity) {
         if (ON.isEmpty() || entity == null || entity.level().isClientSide()) return null;
         for (ServerPlayer wearer : ON.keySet())
-            if (wearer != entity && reaches(wearer, entity) && (!(entity instanceof LivingEntity body) || !MasteryService.boss(body) || caught(body))) return wearer;
+            if (wearer != entity && !ON.get(wearer).ring && reaches(wearer, entity) && (!(entity instanceof LivingEntity body) || !MasteryService.boss(body) || caught(body))) return wearer;
         return null;
     }
 
@@ -121,19 +136,21 @@ public final class Totality {
         if (!ready(wearer)) { say(wearer, whole(wearer) ? "empty" : "pieces", ChatFormatting.GRAY); return; }
         Held held = new Held();
         held.begun = wearer.serverLevel().getGameTime();
+        held.ring = ring(wearer);
         ON.put(wearer, held);
         look(wearer, held);
-        draw(wearer, Piece.TOTALITY);
-        say(wearer, "on", ChatFormatting.GOLD);
+        draw(wearer, held.ring ? Piece.RINGFIRE : Piece.TOTALITY);
+        say(wearer, held.ring ? "ring.on" : "on", ChatFormatting.GOLD);
         sound(wearer, true);
     }
 
     /** It goes out. {@code why} is what the wearer is told, or null for nothing. */
     public static void off(ServerPlayer wearer, String why) {
-        if (ON.remove(wearer) == null) return;
-        draw(wearer, Piece.TOTALITY_ENDS);
+        Held held = ON.remove(wearer);
+        if (held == null) return;
+        draw(wearer, held.ring ? Piece.RINGFIRE_ENDS : Piece.TOTALITY_ENDS);
         sound(wearer, false);
-        if (why != null) say(wearer, why, ChatFormatting.GRAY);
+        if (why != null) say(wearer, held.ring ? "ring." + why : why, ChatFormatting.GRAY);
     }
 
     private static void say(ServerPlayer wearer, String key, ChatFormatting colour, Object... with) {
@@ -161,10 +178,12 @@ public final class Totality {
             Held held = ON.get(wearer);
             if (wearer.isRemoved() || !wearer.isAlive() || wearer.isSpectator()) { off(wearer, null); continue; }
             if (!ready(wearer)) { off(wearer, whole(wearer) ? "spent" : "pieces"); continue; }
+            // Its core was changed: the one that was on goes out, and the key brings on the other.
+            if (held.ring != ring(wearer)) { off(wearer, "off"); continue; }
             long age = wearer.serverLevel().getGameTime() - held.begun;
             if (age % LOOKS == 0) look(wearer, held);
-            if (!held.bodies.isEmpty() && ++held.burnt >= EVERY) { held.burnt = 0; EclipseArmour.drain(wearer, 1); }
-            if (age % TELLS == 0) draw(wearer, Piece.TOTALITY);
+            if ((held.ring || !held.bodies.isEmpty()) && ++held.burnt >= (held.ring ? RING_EVERY : EVERY)) { held.burnt = 0; EclipseArmour.drain(wearer, 1); }
+            if (age % TELLS == 0) draw(wearer, held.ring ? Piece.RINGFIRE : Piece.TOTALITY);
         }
     }
 
@@ -175,6 +194,17 @@ public final class Totality {
     private static void look(ServerPlayer wearer, Held held) {
         ServerLevel level = wearer.serverLevel();
         Set<LivingEntity> now = new HashSet<>();
+        if (held.ring) {
+            Ringlight.light(wearer, RING_LASTS);
+            for (ServerPlayer friend : level.players()) {
+                if (friend == wearer || !friend.isAlive() || friend.isSpectator() || !Allies.allied(wearer, friend) || wearer.distanceToSqr(friend) > REACH * REACH
+                        || Fields.parts(level, wearer.position(), friend.position())) continue;
+                Ringlight.light(friend, RING_LASTS);
+                now.add(friend);
+            }
+            held.bodies = now;
+            return;
+        }
         for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, wearer.getBoundingBox().inflate(REACH), b -> b != wearer && b.isAlive() && gifted(b))) {
             if (wearer.distanceToSqr(body) > REACH * REACH || Fields.parts(level, wearer.position(), body.position())) continue;
             if (MasteryService.boss(body)) {

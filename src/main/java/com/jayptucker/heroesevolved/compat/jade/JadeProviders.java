@@ -137,6 +137,7 @@ final class JadeProviders {
                         : days <= 0 ? Component.translatable("jade.heroesevolved.calendar.today")
                         : Component.translatable(days == 1 ? "jade.heroesevolved.calendar.day" : "jade.heroesevolved.calendar.days", days))
                         .withStyle(calendar.active() || days <= 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+                if (calendar.ring()) tooltip.add(Component.translatable("jade.heroesevolved.calendar.ring").withStyle(ChatFormatting.GOLD));
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("calendar tooltip", t);
             }

@@ -1,4 +1,4 @@
-"""Generate the Helixite ladder's textures (Trello #248): the Block of Helixite, Eclipsed Helixite, Helixite Glass,
+"""Generate the Helixite ladder's textures (Trello #248): the Block of Helixite, Eclipsed and Ringfire Helixite, Helixite Glass,
 the Helixite Lamp and the Corona Cell (charged and spent). Standard library only. The coils and the Trace Scanner are drawn by
 tools/generate-item-icons.py, the Fallfinder and the Sky Shield by tools/generate-machines.py.
 
@@ -6,7 +6,7 @@ Run: py -3 tools/generate-helix-textures.py
 Output is deterministic, so regenerating does not change committed files.
 
 One palette with the shard and the ores: Helixite teal with violet depth; the Eclipse's corona is white-gold over a
-near-black crystal, like the eclipsed sun. Light falls from the top left, as on vanilla blocks.
+near-black crystal, like the eclipsed sun; a ring of fire's is that gold gone to flame. Light falls from the top left, as on vanilla blocks.
 """
 import math
 import pathlib
@@ -20,6 +20,7 @@ textures = root / "src/main/resources/assets/heroesevolved/textures"
 TEAL = [(22, 58, 70), (34, 92, 104), (52, 156, 160), (96, 222, 208), (184, 255, 240)]
 VIOLET = [(58, 40, 112), (90, 62, 162), (120, 84, 200), (168, 136, 236)]
 CORONA = [(122, 74, 24), (243, 176, 74), (255, 216, 106), (255, 244, 214)]
+FIRE = [(92, 22, 10), (196, 58, 16), (255, 128, 34), (255, 196, 84), (255, 244, 206)]
 NIGHT = [(10, 14, 20), (18, 28, 36), (28, 44, 54), (40, 64, 74)]
 COPPER = [(110, 52, 34), (156, 74, 50), (192, 107, 79), (231, 140, 98), (255, 190, 150)]
 LEAD = [(42, 46, 56), (64, 70, 82), (92, 100, 114), (132, 140, 154), (176, 184, 196)]
@@ -136,6 +137,38 @@ def eclipsed(frame, frames):
     return px
 
 
+def ringfire(frame, frames):
+    # The ring of fire on every face: a small black moon, a whole ring of white-hot sun round it, and flames standing off the
+    # ring that lick and turn. The crystal behind has gone to embers, and its rim to flame.
+    t = 2 * math.pi * frame / frames
+    rng = random.Random(29)
+    px = blank((0, 0, 0, 255))
+    cx = cy = 7.5
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - cx, y - cy
+            r = math.hypot(dx, dy)
+            a = math.atan2(dy, dx)
+            grain = rng.uniform(-0.05, 0.05)
+            # How far each flame stands off the ring there: five that turn one way over three that turn the other.
+            tall = 1.0 + 1.5 * max(0.0, math.sin(a * 5 + t)) + 1.1 * max(0.0, math.sin(a * 3 - t + 1.1))
+            if r < 3.0:
+                c = lerp((6, 5, 8), FIRE[0], 0.55 if r > 2.4 else 0.0)
+            elif r < 4.6:
+                c = lerp(FIRE[4], FIRE[3], max(0.0, min(1.0, (r - 3.4) / 1.6 + 0.25 * math.sin(a * 4 + t))))
+            elif r < 4.6 + tall:
+                c = ramp(FIRE[1:4][::-1], (r - 4.6) / tall)
+            else:
+                c = lerp((22, 10, 12), FIRE[0], max(0.0, 0.62 - (r - 5) / 9 + grain))
+            if x in (0, 15) or y in (0, 15):
+                k = 0.5 + 0.5 * math.sin((x + y) * 0.7 - t)
+                c = lerp(FIRE[2], FIRE[3] if (x == 0 or y == 0) else FIRE[1], 0.35 + 0.5 * k)
+            px[y][x] = [*c, 255]
+    for x, y in ((0, 0), (15, 15), (0, 15), (15, 0)):
+        px[y][x][:3] = CORONA[3]
+    return px
+
+
 def glass():
     # Clear glass with Helixite dust in it: a faint teal tint, a crystal frame lit top-left, two glints and a violet pip
     # at each corner.
@@ -220,6 +253,8 @@ png(textures / "block/helixite_block.png", [helixite_block()])
 ECLIPSED_FRAMES = 12
 png(textures / "block/eclipsed_helixite.png", [eclipsed(f, ECLIPSED_FRAMES) for f in range(ECLIPSED_FRAMES)])
 animation(textures / "block/eclipsed_helixite.png.mcmeta", 5)
+png(textures / "block/ringfire_helixite.png", [ringfire(f, ECLIPSED_FRAMES) for f in range(ECLIPSED_FRAMES)])
+animation(textures / "block/ringfire_helixite.png.mcmeta", 3)
 png(textures / "block/helixite_glass.png", [glass()])
 LAMP_FRAMES = 16
 png(textures / "block/helixite_lamp.png", [lamp(f, LAMP_FRAMES) for f in range(LAMP_FRAMES)])
@@ -227,4 +262,4 @@ animation(textures / "block/helixite_lamp.png.mcmeta", 4)
 png(textures / "item/corona_cell.png", [cell(True)])
 png(textures / "item/corona_cell_spent.png", [cell(False)])
 
-print("PASS: wrote the Helixite block, eclipsed block, glass, lamp and Corona Cell textures")
+print("PASS: wrote the Helixite block, eclipsed and ringfire blocks, glass, lamp and Corona Cell textures")

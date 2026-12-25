@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "heroesevolved:ringfire_helixite"
+    }
+  ],
+  "result": {
+    "id": "heroesevolved:eclipsed_helixite",
+    "count": 2
+  }
+}
