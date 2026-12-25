@@ -106,6 +106,7 @@ public final class SoarClient {
         if (h != null && h.power.equals("overgrowth")) { bark(h, gauges); return; }
         if (h != null && h.power.equals("entropy")) { streaks(h, gauges); return; }
         if (h != null && h.power.equals("electrokinesis")) { rungs(h, gauges); return; }
+        if (h != null && h.power.equals("vibe")) { bands(h, gauges); return; }
         if (h != null && h.power.equals("time_manipulation")) { seconds(h, gauges); return; }
         if (h == null || !ClientPowerState.holds(h.power.equals("aurora") ? Resource.LODES : Resource.DAYLIGHT)) return;
         boolean aurora = h.power.equals("aurora");
@@ -236,6 +237,18 @@ public final class SoarClient {
         int tint = (h.burning() || ready) && flash ? 0xFFFFFFFF : h.burning() ? INDIGO : LIVE;
         gauges.add(Gauge.ring(h.surging() ? 1 : h.glowShown, tint).middle(h.burning() ? "!" : h.surging() ? "" : ready ? "OK" : Integer.toString(Math.round(h.glowShown * 100)), tint)
                 .label(h.burning() ? "END IT" : "ARC FLASH", ready || h.surging() ? tint : HudGauges.LABEL));
+    }
+
+    private static final int HUMMING = 0xFF9FF2EE, HOT = 0xFFFFA552;
+    /** Vibe's: a pip for every band on the forearms (the arms say the same), and with them all on, whether Feedback is ready or already turning on them. */
+    private static void bands(ClientReserves.Held h, List<Gauge> gauges) {
+        if (!ClientPowerState.holds(Resource.BANDS)) return;
+        int room = Math.max(1, Math.round(h.capacity)), on = Math.clamp((int) (h.shown + .02F), 0, room);
+        boolean flash = HudGauges.flash(), ready = h.glow >= 1 && !h.surging() && !h.spent();
+        int color = h.spent() ? SPENT : (h.burning() || ready) && flash ? 0xFFFFFFFF : h.surging() || ready ? HOT : HUMMING;
+        gauges.add(Gauge.ring(h.spent() ? 0 : h.surging() ? 1 : h.shown / room, color).middle(h.burning() ? "!" : h.surging() ? "∞" : ready ? "OK" : Integer.toString(on), h.surging() || ready ? color : 0xFFFFFFFF)
+                .pips(room, h.surging() ? room : on, h.surging() || ready ? HOT : HUMMING)
+                .label(h.spent() ? "OUT OF TUNE" : h.burning() ? "END IT" : h.surging() || ready ? "FEEDBACK" : "BANDS", h.spent() ? SPENT : h.surging() || ready ? HOT : HudGauges.LABEL));
     }
 
     private static int level() {

@@ -138,7 +138,7 @@ public enum ArmPose {
      *  (Hive Link). */
     TELE_READ, TELE_SUGGEST, TELE_LINK, TELE_PUPPET, TELE_NIGHTMARE, TELE_COMMAND, TELE_LISTEN, TELE_WEAVE, TELE_PERSUADE,
     TELE_MEMORY, TELE_HIVE,
-    VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP,
+    VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_CROSS, VIBE_STEP,
     /** Space-Time's skills. A palm thrust out, fingers spread, that closes into a fist as the clock locks (Selective
      *  Stasis); a raised hand that snaps its fingers (the stasis released); a palm pressed down toward the ground (an
      *  anchor planted); a hand drawn to the chest and flicked open like a pocket watch (recall); a hand at the chest
@@ -359,6 +359,16 @@ public enum ArmPose {
      *  through and stopped dead where the air cracks into a breach. Return: the palm out catching what the guard banked,
      *  rocked back, then throwing it. Mark: a flick of the lead hand at a spot. */
     VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK,
+    /** Vibe's six presses (vibe/VibeMotion, client/VibePoses). The strike: a palm driven at the floor from the air (Slam), the
+     *  shoulder put through it at a run (Shoulder), both palms swept low and wide (Wide), and one laid on them point blank
+     *  (Point). The door: pulled open under their own feet (Leap), hauled apart in front of a fist (Fist), planted and left
+     *  (Plant), scooped under them as they fall (Scoop, held). The step: straight through without breaking stride (Stride), a
+     *  knock, a reach through (Reach), a fall out of the sky (Dive, held),
+     *  the step down out of a door that caught one (Land). The feel: a hand to the ear, eyes shut (Listen, held),
+     *  a hand in the wind (Wind), one trailed past somebody (Brush), and two fingers stopping a blow in the air (Hang). Rift
+     *  Fall: the ground turned over (Upturn) and doors flung down either side (Scatter). Feedback, and the silence after it. */
+    VIBE_SLAM, VIBE_SHOULDER, VIBE_WIDE, VIBE_POINT, VIBE_LEAP, VIBE_FIST, VIBE_PLANT, VIBE_SCOOP, VIBE_STRIDE, VIBE_KNOCK, VIBE_REACH,
+    VIBE_DIVE, VIBE_LISTEN, VIBE_WIND, VIBE_BRUSH, VIBE_HANG, VIBE_UPTURN, VIBE_SCATTER, VIBE_FEEDBACK, VIBE_DEAF, VIBE_LAND,
     /** Space-Time's hold in the way back (time/TimeMotion, time/wayback/WayBackHold). Kneel: Peter's hold breaks onto
      *  them, and they drop onto one knee by the breach, the sword fist drawn in to the chest and the other hand slapped
      *  onto the forward knee. Knelt: held there, dead still (held). Slip: the grip slips: pitched forward and down, the
@@ -532,6 +542,9 @@ public enum ArmPose {
      *  (held); their inside hands clasped from the first step in until it is spent (held), with the main hand or the off
      *  one; and thrown apart after. */
     BLUE_OFFER, BLUE_CLASP, BLUE_CLASP_OFF, BLUE_PART, BLUE_PART_OFF,
+    /** Electrokinesis's Ride the Lightning held (electro/LivingBolt): sinking and drawing in as they come apart, up onto the
+     *  toes after the light; and down out of it again, feet first, one hand to the ground, then up and shaking out the hand. */
+    ELECTRO_BECOME, ELECTRO_REFORM,
     /** Space-Time (time/TimeMotion, client/TimePoses). A Second Early, its style: two fingers on the breastbone, a palm put exactly
      *  there, two fingers behind the knee, not being there, and the slipped blow taken out of the air. */
     TIME_TAKE, TIME_PALM, TIME_LOW, TIME_SLIPPED, TIME_COUNTER,

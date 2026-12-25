@@ -907,6 +907,30 @@ public enum Piece {
     // guard (origin) into the palm over VibeGeometry.RETURN_TICKS, when the wave leaves it (bound; scale the shots
     // banked, target where the wave ends).
     VIBE_FLARE(8), VIBE_RETURN(com.jayptucker.heroesevolved.vibe.VibeGeometry.RETURN_TICKS + 5),
+    // Vibe's beat (vibe/Beats, client/effects/setpiece/BeatArt). FOUND: a beat has been felt on a body (bound; scale its
+    // height). SHAKE: a blow in time (bound; target a step the way it was hit, scale how many have counted). OPENED: it is out
+    // of step with the world (bound; scale its height). FEEDBACK: every band let go at once (bound; scale its reach), BEAT its
+    // pulse each time the beat comes round, SILENCE what it costs (scale how many ticks).
+    VIBE_FOUND(16), VIBE_SHAKE(16), VIBE_OPENED(26), VIBE_FEEDBACK(30), VIBE_FEEDBACK_BEAT(20), VIBE_SILENCE(26),
+    // Vibe Blast's other presses. SLAM: a ring driven straight down (origin the ground it meets, target the feet it left, scale
+    // its reach). BURST: off the shoulder at a run (origin the shoulder, target as far as it goes). WIDE: both palms, low
+    // (origin the hips, scale its reach). POINT: a palm laid on them (origin the palm, target them).
+    VIBE_SLAM(20), VIBE_BURST(14), VIBE_WIDE(22), VIBE_POINT(13),
+    // Its quick doors. QUICK: a tear that opens for one body and shuts behind it (target the way through, scale its size). FIST: a
+    // blow gone in at origin and out at target, behind the head it came from (bound to them; scale 1 a fist, 2 a shot). STUCK: half
+    // a body in a shut door (bound; target the way it faced, scale 1 where it is, 2 where the other half is).
+    VIBE_QUICK(14), VIBE_FIST(18), VIBE_STUCK(60),
+    // What it reads. LATE: a blow hanging in the air (origin whoever threw it, bound, target where it lands, scale how long
+    // off). HEARD: a beat heard through a wall, for the listener only (bound; target its head, scale 40 and its period, below 40
+    // for a friend's). WIND: a door that was opened here once, for whoever felt for it (scale 1; target the way it faced). BRUSH:
+    // a hand trailed past them (bound to the viber; target them).
+    VIBE_LATE(14), VIBE_HEARD(14), VIBE_WIND(com.jayptucker.heroesevolved.vibe.VibeGeometry.MARKER_TICKS), VIBE_BRUSH(14),
+    // What stays. PLATE: the figure a struck floor holds (scale its reach, the seed how long). HUMMING: a wave left standing in
+    // the air from origin to target (the seed how long).
+    VIBE_PLATE(60), VIBE_HUMMING(100),
+    // Rift Fall. FLOOR: held open (scale its reach, target the door in the sky, the seed how long). UP: turned over, the ground
+    // throwing them out of it (scale its reach).
+    VIBE_RIFT_FLOOR(com.jayptucker.heroesevolved.vibe.RiftFall.FLOOR), VIBE_RIFT_UP(30),
     // Sylar's second fight, in the frozen city of the way back (story/sylar/FrozenCityMoves; SylarArt draws them; their
     // windups are these lifetimes). BLADE_MARK: Hiro's Blade's brass wedge (origin his feet, target the wedge's far middle,
     // scale its half angle in radians). BLADE: the slash. SMOKE: black smoke gathering where he steps out (origin its foot;
@@ -1110,6 +1134,9 @@ public enum Piece {
     // other's id), standing until END_SHACKLE_ENDS: origin and target where each end was, bound to the same one, scale 1 pulled
     // apart, 2 shut on them.
     END_SHACKLE(com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE + com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE_HOLDS + 2), END_SHACKLE_ENDS(30),
+    // Electrokinesis, held Ride the Lightning (electro/LivingBolt), drawn by CircuitArt and bound to the rider: ELECTRO_BECOME they come
+    // apart, target a step along the look; ELECTRO_REFORM they are somebody again, target back along the way they came.
+    ELECTRO_BECOME(26), ELECTRO_REFORM(20),
     // Space-Time made again (time/Seconds and the rest, drawn by SecondArt). SECOND_TAKEN: a mark flies from who it was (origin) to who
     // took it (target, bound to them), scale how many they have now. SECOND_GIVEN: one goes to a friend (bound to them) and turns round
     // them for scale seconds, or until it is spent (0: it is used as it gets there). SECOND_SPENT: a blow stopped an inch short, at

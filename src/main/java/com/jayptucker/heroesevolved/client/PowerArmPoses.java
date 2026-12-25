@@ -333,13 +333,14 @@ public final class PowerArmPoses {
         }
         if (AuroraPoses.owns(pose) || SunbornPoses.owns(pose) || WorldwalkingPoses.owns(pose) || RedshiftPoses.owns(pose)
                 || ShadePoses.owns(pose)
-                || TimePoses.owns(pose) || EntropyPoses.owns(pose) || ElectroPoses.owns(pose)) {
+                || TimePoses.owns(pose) || EntropyPoses.owns(pose) || ElectroPoses.owns(pose) || VibePoses.owns(pose)) {
             ModelPart other = rightHanded ? model.leftArm : model.rightArm;
             if (AuroraPoses.owns(pose)) AuroraPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (WorldwalkingPoses.owns(pose)) WorldwalkingPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (RedshiftPoses.owns(pose)) RedshiftPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (ShadePoses.owns(pose)) ShadePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (ElectroPoses.owns(pose)) ElectroPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else if (VibePoses.owns(pose)) VibePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (TimePoses.owns(pose)) TimePoses.third(model, pose, id, aimX, aimY, main, other, inward);
             else if (EntropyPoses.owns(pose)) EntropyPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else SunbornPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
@@ -572,7 +573,7 @@ public final class PowerArmPoses {
                     QUAKE_BRACE, QUAKE_RELEASE, QUAKE_DASH, QUAKE_TOUCH, QUAKE_ROOT, QUAKE_RECOIL, QUAKE_AWAKEN ->
                     quake(model, pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks, rightHanded);
-            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN,
+            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN,
                     VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK ->
                     vibe(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case TIME_KNEEL, TIME_KNELT, TIME_SLIP, TIME_EXECUTE ->
@@ -1546,15 +1547,6 @@ public final class PowerArmPoses {
                 float kick = VibeMotion.ringing(age, found), shiver = .08F * VibeMotion.shiver(age, found), tune = .035F * VibeMotion.tremor(age, found);
                 set(main, aimX + .1F * (1 - go) - .3F * kick + .3F * settle + tune + shiver, aimY - inward * .06F, inward * .06F);
                 set(off, Mth.lerp(go, -1.0F, .75F) * (1 - settle), -inward * .8F * (1 - go), inward * .3F * go * (1 - settle));
-            }
-            case VIBE_LANCE -> {
-                // The lead arm on the line; the other hand drawn straight back along it like a string, then let go
-                // and dropped behind.
-                float found = VibeMotion.FOUND_HEAVY, draw = move(age, 0, found - 2, Ease.SMOOTH), go = move(age, found - .5F, found + .5F, Ease.SNAP);
-                float calm = move(age, found + 8, found + 14, Ease.SMOOTH);
-                float kick = VibeMotion.ringing(age, found), shiver = .08F * VibeMotion.shiver(age, found), tune = .03F * VibeMotion.tremor(age, found);
-                set(main, aimX - .26F * kick + .3F * calm + tune + shiver, aimY, inward * .04F);
-                set(off, Mth.lerp(go, aimX + .1F, .5F) * (1 - calm), Mth.lerp(go, inward * (1.9F * draw - .1F), 0), inward * .3F * go * (1 - calm));
             }
             case VIBE_REVERB -> {
                 // Both hands out and crossed at the wrists while the pitch climbs; pulled wide apart as it breaks.

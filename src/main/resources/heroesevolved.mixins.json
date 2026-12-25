@@ -149,6 +149,7 @@
     "EclipseSkyMixin",
     "EclipseOneMoonMixin",
     "StruckSunMixin",
+    "BreachCameraMixin",
     "TornadoCameraMixin",
     "OldWalkCameraMixin",
     "PuppetDriveMixin",

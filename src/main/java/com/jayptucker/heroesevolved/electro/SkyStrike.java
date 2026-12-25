@@ -134,7 +134,7 @@ final class SkyStrike {
         Sparks.fulgurite(p, at, floor);
         ElectroService.flashLight(level, at.add(0, 1, 0), 5);
         CameraShakePayload.sendAround(level, at, 24, (float) (1.2 * size), 10);
-        ScreenTintPayload.sendAround(level, at, 24, 0x40FFFFFF, 5, ScreenTintPayload.Style.FLASH);
+        ScreenTintPayload.sendAround(level, at, 24, 0x20FFFFFF, 4, ScreenTintPayload.Style.FLASH);
     }
 
     /** On themselves: every rung comes home, and everyone near is thrown. */

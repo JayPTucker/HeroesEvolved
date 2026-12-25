@@ -109,8 +109,8 @@ public final class VibeActivesGameTests {
         }));
         h.runAfterDelay(VibeGeometry.GATHER_PALM + 10, () -> finish(h, cleanup, () -> {
             float hit = ahead.getMaxHealth() - ahead.getHealth();
-            h.assertTrue(Math.abs(hit - VibeGeometry.kickDamage(5)) < .5F,
-                    "The blast strikes the foe in its reach once, for 3 + tier: " + hit);
+            h.assertTrue(Math.abs(hit - VibeGeometry.kickDamage(5) * 1.25F) < .5F,
+                    "The blast strikes the foe in its reach once, for 3 + tier, a quarter more for finding its beat: " + hit);
             h.assertTrue(control.getHealth() == control.getMaxHealth(), "A foe beyond the short reach and off the line is untouched");
         }));
     }

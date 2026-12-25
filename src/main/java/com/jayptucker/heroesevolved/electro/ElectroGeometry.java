@@ -45,6 +45,14 @@ public final class ElectroGeometry {
     public static final double WIRE_NEAR = 24, WIRE_FAR = 48, WIRE_SPEED = .56, RAIL_SPEED = .84;
     public static double wire(int level) { return WIRE_NEAR + (WIRE_FAR - WIRE_NEAR) * Math.clamp((level - 1) / 19.0, 0, 1); }
 
+    /**
+     * Ride the Lightning held (electro/LivingBolt): how fast the bolt goes, in blocks a tick (a sprint is .28), how long it can
+     * be held at Level 6 and at 20, and how long it takes to be somebody again.
+     */
+    public static final double BOLT_SPEED = 1.9;
+    public static final int BOLT_LEAST = 30, BOLT_MOST = 60, REFORMED = 9;
+    public static int boltTicks(int level) { return (int) Math.round(BOLT_LEAST + (BOLT_MOST - BOLT_LEAST) * Math.clamp((level - 6) / 14.0, 0, 1)); }
+
     // ------------------------------------------------------------------
     // The lightning language (ElectroArt.bolt): every bolt is a stepped leader that feels its way to its mark, a return
     // stroke that lights the whole channel at once, dart leaders that re-strike it, and an afterglow. The server lands

@@ -152,10 +152,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 | Whispered Orders (`telepathy_0_0`) | telepathy | 3 | Suggestion (3) |
 | Shared Burden (`telepathy_2_0`) | telepathy | 3 | Suggestion (3), where Strain starts |
 | Strings Attached (`telepathy_0_2`) | telepathy | 10 | Puppet's release (10) |
-| Through the Seam (`vibe_0_0`) | vibe | 3 | Breach (3) |
-| Slingshot (`vibe_1_0`) | vibe | 3 | Breach (3) |
-| Return Address (`vibe_0_2`) | vibe | 10 | Breach Guard (10) |
-| Kickback (`vibe_kickback`) | vibe | 10 | Return Address, which waits for Breach Guard (10) |
 
 ## Damage that changed
 
@@ -225,6 +221,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **matter_assembly_felled_span**: 4+tier to every body on the strip it lands on, fixed at the cast and lit for 26 ticks first; knocked along the fall. Weighted damage at unlock: 0 -> 5.25; budget 5.56 from 24 stamina. Code: `assembly/FelledSpan#strike`.
 - **matter_assembly_round_trip**: 3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a Launch Pad threw. Weighted damage at unlock: 0 -> 6.75; budget 6.39 from 23 stamina. Code: `assembly/RoundTrip#cut`.
 - **matter_assembly_breakaway**: 2+tier/2 at the striker within 6 as a plate bursts; up to four plates. Weighted damage at unlock: 0 -> 3.5; budget 3.5 from 23 stamina. Code: `assembly/Breakaway#struck`.
+- **vibe_prism_lock**: 4+tier -> three rings of 1.5+.5*tier, each in time; whoever stays for the third is opened. Weighted damage at unlock: 4.8 -> 7.88; budget 7.11 from 31 stamina. Code: `vibe/VibeService#ringLock`.
 - **vibe_rift_beast**: 45 s / 2 s attack interval; attack attribute 6+tier -> 1.8+.1*tier; random roll f/2+nextInt(int(f)). Weighted damage at unlock: 125 -> 21.1; budget 21 from 52 stamina. Code: `vibe/VibeBeast#summon; vanilla HoglinBase#hurtAndThrowTarget`.
 - **vibe_kickback**: 3+tier in a 4-block heavy wave (one strike list); recoil throws the viber ~7 blocks, a free air kick ~5 more. Weighted damage at unlock: 0 -> 5.1; budget 4.93 from 20 stamina. Code: `vibe/Kickback#release; vibe/VibeService#shortWave`.
 - **vibe_same_wavelength**: pluck 3+tier to both; meanwhile half of each blow on one (cap 4) rings into the other. Weighted damage at unlock: 0 -> 6; budget 6.07 from 23 stamina. Code: `vibe/SameWavelength#pluck,land`.
@@ -456,11 +453,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `vibe_blast` | 1 | 4 + 9/s | 0.5s | 9 / 1.1s, Level 1 | held blast: 1.2 + 0.35/tier every 6 ticks while it drains |
-| 2 | `vibe_breach` | 3 | 20 | 6s | 20 / 6.5s, Level 3 | two-way portals |
-| 3 | `vibe_read` | 6 | 14 | 4.25s | 12 / 5s, Level 6 | replays a scene's fights |
-| 4 | `vibe_breach_guard` | 10 | 22 | 6.5s | 21 / 8.5s, Level 10 | a moving breach that swallows shots |
-| 5 | `vibe_frequency_lock` | 15 | 58 | 44s | 42 / 17s, Level 15 | Rift Fall: everyone in the ring drops out of a sky breach, 6 + 2/tier and a slow |
+| 1 | `vibe_blast` | 1 | 10 + 9/s | 0.6s | 9 / 1.1s, Level 1 | one ring, 4 + tier; held, 1.2 + 0.35/tier every 6 ticks while it drains |
+| 2 | `vibe_breach` | 1 | 20 | 6s | 20 / 6.5s, Level 3 | two-way portals; quick ones under your feet, ahead of you or under a blow |
+| 3 | `vibe_read` | 3 | 14 + 5/s | 4.25s | 12 / 5s, Level 6 | replays a scene's fights; held, every beat within 32 blocks (5 a second) |
+| 4 | `vibe_breach_guard` | 6 | 22 + 6/s | 6.5s | 21 / 8.5s, Level 10 | a round door that swallows shots and gives them back; held, as wide as a doorway (6 a second) |
+| 5 | `vibe_frequency_lock` | 10 | 42 | 17s | 42 / 17s, Level 15 | Rift Fall: everyone in the ring drops out of a sky breach, 6 + 2/tier. Warned for a second, so they can walk out of it |
 
 ### Matter Assembly
 
@@ -941,16 +938,12 @@ power's Offense Super deals less than its Signature or any of its skills.
 | matter_assembly | Grand Design | super:offense | free | a full Super meter |
 | matter_assembly | Shell of Twelve | super:defense | free | a full Super meter |
 | matter_assembly | Field Hospital | super:support | free | a full Super meter |
-| vibe | Vibe Lance | skill | 19 (was 18) | 4.25s |
 | vibe | Kickback | skill | 20 (was 18) | 8s |
-| vibe | Reverb | skill | 27 (was 29) | 7.25s |
-| vibe | Glimpse | skill | 12 (was 8) | 2.5s |
-| vibe | Wrong Door | skill | 21 (was 20) | 12s |
-| vibe | Flashstep | skill | 16 (was 13) | 4.25s |
-| vibe | Rift Beast | skill | 52 | 45s |
-| vibe | Co-Vibe | skill | 16 (was 14) | 5.25s |
-| vibe | Same Wavelength | skill | 23 (was 22) | 15s |
 | vibe | Prism Lock | skill | 31 (was 34) | 13s |
+| vibe | Wrong Door | skill | 21 (was 20) | 12s |
+| vibe | Rift Beast | skill | 52 | 45s |
+| vibe | Glimpse | skill | 14 (was 8) | 2.75s (was 2.5s) |
+| vibe | Same Wavelength | skill | 23 (was 22) | 15s |
 | vibe | Dimension Drop | super:offense | free | a full Super meter |
 | vibe | Between Worlds | super:defense | free | a full Super meter |
 | vibe | Safe Harbor | super:support | free | a full Super meter |
@@ -1089,7 +1082,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 343 tree actives, signatures and Ultimates, and 140 fighting-style moves across all 20 powers.
+Checked 339 tree actives, signatures and Ultimates, and 140 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1254,16 +1247,12 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `matter_assembly_felled_span` | 3 | 24 | 3 | 0 | 4 / 0 blocks | 5.25 / 5.56 | changed | 4+tier to every body on the strip it lands on, fixed at the cast and lit for 26 ticks first; knocked along the fall. The fallen wall lies 10 s as a bridge; it spends a Matter a cell, and cells it can't lay fly home. (`assembly/FelledSpan#strike`) |
 | `matter_assembly_round_trip` | 3 | 23 | 3 | 0 | 0 / 0 blocks | 6.75 / 6.39 | changed | 3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a Launch Pad threw. Both passes need the foe to stay on the line; the airborne bonus is a conditional reward for setup. Its 2 Matter come home. (`assembly/RoundTrip#cut`) |
 | `matter_assembly_breakaway` | 3 | 23 | 1 | 0 | 16 / 0 blocks | 3.5 / 3.5 | changed | 2+tier/2 at the striker within 6 as a plate bursts; up to four plates. Twelve seconds of four plates that each halve a blow is the utility; each burst needs a foe to strike first. (`assembly/Breakaway#struck`) |
-| `vibe_0_1` | 2 | 19 | 1 | 0 | 2 / 0 blocks | 7.5 / 8.5 | within 30% | 7+1.5*tier; travelling narrow wave (`vibe/VibeService#release`) |
-| `vibe_reverb` | 4 | 27 | 2 | 0 | 0 / 0 blocks | 9.75 / 9.64 | within 30% | 7+1.5*tier; both palms SHARE the UUID hit set (`vibe/VibeService#release`) |
-| `vibe_prism_lock` | 4 | 31 | 3 | 1 | 0 / 0 blocks | 6 / 7.11 | within 30% | 4+tier; one Rift Fall; previously Read adds 4. Prism Lock's delay/slow has a control reserve; Read bonus needs a separate cast. (`vibe/VibeService#tickLock`) |
-| `vibe_rift_beast` | 4 | 52 | 1 | 0 | 10 / 0 blocks | 21.1 / 21 | changed | 45 s / 2 s attack interval; attack attribute 6+tier -> 1.8+.1*tier; random roll f/2+nextInt(int(f)). Unlock tier 4: 900 ticks, 22 complete 40-tick attack cycles; one continuously reachable foe, no baby bonus. Pet also tanks and commands. (`vibe/VibeBeast#summon; vanilla HoglinBase#hurtAndThrowTarget`) |
-| `vibe_1_1` | 2 | 12 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Glimpse leaves the body to scout (`vibe/VibeBreaches; vibe/VibeSight`) |
-| `vibe_flashstep` | 4 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Flashstep travels through a breach (`vibe/VibeBreaches; vibe/VibeSight`) |
-| `vibe_2_1` | 2 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Co-Vibe shares a read (`vibe/VibeBreaches; vibe/VibeSight`) |
+| `vibe_prism_lock` | 4 | 31 | 3 | 1 | 0 / 0 blocks | 7.88 / 7.11 | changed | 4+tier -> three rings of 1.5+.5*tier, each in time; whoever stays for the third is opened. Three warned rings 20 ticks apart, so few foes stay for all of them; opening is the reward for holding them there. (`vibe/VibeService#ringLock`) |
+| `vibe_rift_beast` | 4 | 52 | 1 | 0 | 10 / 0 blocks | 21.1 / 21 | changed | 45 s / 2 s attack interval; attack attribute 6+tier -> 1.8+.1*tier; random roll f/2+nextInt(int(f)). Unlock tier 4: 900 ticks, 22 complete 40-tick attack cycles; one continuously reachable foe, no baby bonus. Pet also tanks and commands. The 2.5 it lands beside a blow in time is paid by that blow. (`vibe/VibeBeast#summon; vanilla HoglinBase#hurtAndThrowTarget`) |
+| `vibe_1_1` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Glimpse is a window onto a saved place; nothing crosses (`vibe/VibeBreaches`) |
 | `vibe_kickback` | 3 | 20 | 2 | 0 | 0 / 12 blocks | 5.1 / 4.93 | changed | 3+tier in a 4-block heavy wave (one strike list); recoil throws the viber ~7 blocks, a free air kick ~5 more. The free second kick moves only; it deals nothing. Falls after either are cushioned. (`vibe/Kickback#release; vibe/VibeService#shortWave`) |
 | `vibe_wrong_door` | 3 | 21 | 1 | 2 | 0 / 0 blocks | — | utility / conditional | 0: holds a foe up to 2 s, then drops it out where you look (or 10 blocks away); slowed 1.2 s. No damage of its own: a drop, water or friends at the exit are the payoff, paid for by what is there. Bosses are only slowed. (`vibe/WrongDoor#open,send,tick`) |
-| `vibe_same_wavelength` | 3 | 23 | 2 | 0 | 6 / 0 blocks | 6 / 6.07 | changed | pluck 3+tier to both; meanwhile half of each blow on one (cap 4) rings into the other. The shared half is paid by the blows that cause it; the 8 s marks and the link are the utility reserve. (`vibe/SameWavelength#pluck,land`) |
+| `vibe_same_wavelength` | 4 | 23 | 2 | 0 | 6 / 0 blocks | 6 / 6.07 | changed | pluck 3+tier to both; meanwhile half of each blow on one (cap 4) rings into the other. The shared half is paid by the blows that cause it; the 8 s marks and the link are the utility reserve. (`vibe/SameWavelength#pluck,land`) |
 | `shapeshifting_0_1` | 2 | 13 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Quick Change bypasses a form swap (`shapeshift/ShapeshiftSkills`) |
 | `shapeshifting_shed` | 4 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shed cleanses and drops a decoy (`shapeshift/ShapeshiftSkills`) |
 | `shapeshifting_1_1` | 2 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hybrid borrows form traits; Instinct's attacks pay their own cost (`shapeshift/ShapeshiftSkills`) |

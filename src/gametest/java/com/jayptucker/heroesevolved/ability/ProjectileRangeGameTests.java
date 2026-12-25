@@ -236,7 +236,7 @@ public final class ProjectileRangeGameTests {
         Lane lane = new Lane(h, ModAbilities.VIBE_ID);
         LivingEntity target = lane.target(45);
         lane.ready(() -> { try {
-            h.assertTrue(VibeService.blast(lane.context(), VibeService.Blast.PALM), "Vibe Blast starts");
+            h.assertTrue(VibeService.ring(lane.player, 5, com.jayptucker.heroesevolved.vibe.Beats.moment(lane.player)), "Vibe Blast starts");
             lane.later(30, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(), "The travelling palm blast reaches 45 blocks"));
         } catch (RuntimeException e) { lane.close(); throw e; } });
     }
@@ -251,7 +251,7 @@ public final class ProjectileRangeGameTests {
             h.assertTrue(com.jayptucker.heroesevolved.vibe.VibeGeometry.pulseTicks(.5) == 1
                     && com.jayptucker.heroesevolved.vibe.VibeGeometry.pulseTicks(48) == 20 && flight >= 9,
                     "A ring takes a tick at arm's length and a second at the blast's full reach");
-            h.assertTrue(VibeService.stream(lane.context()), "The held blast starts");
+            h.assertTrue(VibeService.stream(lane.player, 5), "The held blast starts");
             h.runAfterDelay(VibeService.STREAM_GATHER + flight - 3, () -> {
                 if (target.getHealth() < target.getMaxHealth()) {
                     lane.close();

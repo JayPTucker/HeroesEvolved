@@ -86,37 +86,32 @@ public final class VibeGameTests {
         witness.discard();
         double stamina = com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(p);
         h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, false) == AbilityUseResult.SUCCESS
-                && VibeService.streaming(p), "Holding Vibe Blast starts a steady blast");
+                && !VibeService.streaming(p), "A press is one ring; the key has to stay down for more");
         h.assertTrue(attacker.getHealth() == 24, "It gathers in the palm before it lands");
-        float hit = VibeService.streamDamage(com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(p));
-        h.runAfterDelay(VibeService.STREAM_GATHER + 2, () -> {
+        int tier = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(p);
+        float hit = VibeService.streamDamage(tier);
+        int held = com.jayptucker.heroesevolved.newpower.Press.HOLD, pulse = VibeService.STREAM_GATHER + VibeGeometry.pulseTicks(4);
+        float[] before = new float[1];
+        h.runAfterDelay(held + 1, () -> {
             try {
-                h.assertTrue(attacker.getHealth() <= 24 - hit * 1.29F && attacker.getHealth() > 24 - hit * 2.5F,
-                        "One hit has landed, harder for the replay mark: " + attacker.getHealth());
+                h.assertTrue(VibeService.streaming(p), "Still held, it goes on into the steady blast");
+                float health = attacker.getHealth(), ring = Rings.damage(tier);
+                h.assertTrue(health <= 24 - ring + .1F && health >= 24 - ring * 1.3F - .1F, "One ring has landed, in time or out of it: " + health);
                 h.assertTrue(covered.getHealth() == 24, "A solid wall stops the blast");
-                h.assertTrue(com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(p) < stamina,
-                        "Holding it drains stamina");
-            } catch (RuntimeException | AssertionError failure) {
-                VibeService.forget(p);
-                attacker.discard();
-                covered.discard();
-                throw failure;
-            }
+                before[0] = health;
+            } catch (RuntimeException | AssertionError failure) { done(p, attacker, covered); throw failure; }
         });
-        h.runAfterDelay(VibeService.STREAM_GATHER + VibeService.STREAM_PULSE * 2 + 2, () -> {
+        h.runAfterDelay(held + pulse + VibeService.STREAM_PULSE + 2, () -> {
             try {
-                h.assertTrue(attacker.getHealth() <= 24 - hit * 3.8F, "It keeps hitting for as long as it is held: " + attacker.getHealth());
+                h.assertTrue(attacker.getHealth() <= before[0] - hit, "It keeps hitting for as long as it is held: " + attacker.getHealth() + " from " + before[0]);
+                h.assertTrue(com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(p) < stamina, "Holding it drains stamina");
                 AbilityUseService.releaseAssignedAction(p, AbilitySlot.PRIMARY);
                 h.assertFalse(VibeService.streaming(p), "Letting go of the key ends it");
                 h.succeed();
-            } finally {
-                VibeService.forget(p);
-                attacker.discard();
-                witness.discard();
-                covered.discard();
-            }
+            } finally { done(p, attacker, covered); }
         });
     }
+    private static void done(ServerPlayer p, Pillager... foes) { VibeService.forget(p); for (Pillager foe : foes) foe.discard(); }
 
     @GameTest(template = "rewind_empty", batch = "vibe.guard")
     public static void guardCatchesArrowsAndFastBulletsAndReturnFireIsFree(GameTestHelper h) {
@@ -131,13 +126,13 @@ public final class VibeGameTests {
             Vec3 end = p.position().add(0, 1.23, 0);
             Vec3 start = end.add(0, 0, 6);
             arrow.setOwner(p);
-            h.assertFalse(VibeService.intercept(h.getLevel(), arrow, start, end), "The caster's own shot can pass");
+            h.assertFalse(Guards.intercept(h.getLevel(), arrow, start, end), "The caster's own shot can pass");
             arrow.setOwner(attacker);
-            h.assertFalse(VibeService.intercept(h.getLevel(), arrow, start.add(3, 0, 0), end.add(3, 0, 0)),
+            h.assertFalse(Guards.intercept(h.getLevel(), arrow, start.add(3, 0, 0), end.add(3, 0, 0)),
                     "The shot must cross the visible aperture");
-            h.assertTrue(VibeService.intercept(h.getLevel(), arrow, start, end) && arrow.isRemoved(),
+            h.assertTrue(Guards.intercept(h.getLevel(), arrow, start, end) && arrow.isRemoved(),
                     "The guard catches the arrow on a swept crossing");
-            h.assertTrue(VibeService.intercept(h.getLevel(), bullet, start, end) && bullet.isRemoved(),
+            h.assertTrue(Guards.intercept(h.getLevel(), bullet, start, end) && bullet.isRemoved(),
                     "The guard catches a TaCZ round even if neither endpoint is inside");
             h.assertTrue(EvolutionTrials.progress(p, "vibe") == 2, "Each hostile interception advances the Evolved trial");
             int energy = PlayerEnergyService.getEnergy(p);
@@ -345,6 +340,7 @@ public final class VibeGameTests {
 
     @GameTest(template = "rewind_empty", batch = "vibe.read")
     public static void readingTheSceneReplaysBlowsEvenAfterTheFightersAreGone(GameTestHelper h) {
+        VibeSight.clear();
         ServerPlayer p = viber(h);
         Pillager attacker = target(h, p, 1.5, 3.5);
         var victim = EntityType.VILLAGER.create(h.getLevel());

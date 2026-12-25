@@ -287,57 +287,59 @@
     "power": "vibe",
     "action": "vibe_blast",
     "unlock": 1,
-    "energy": 4,
-    "cooldown": 10,
+    "energy": 10,
+    "cooldown": 12,
     "base_energy": 4,
     "base_cooldown": 10,
     "drain": 9,
     "role": "basic",
-    "note": "held blast: 1.2 + 0.35/tier every 6 ticks while it drains"
+    "note": "one ring, 4 + tier; held, 1.2 + 0.35/tier every 6 ticks while it drains"
   },
   {
     "power": "vibe",
     "action": "vibe_breach",
-    "unlock": 2,
+    "unlock": 1,
     "energy": 20,
     "cooldown": 120,
     "base_energy": 20,
     "base_cooldown": 130,
     "role": "skill",
-    "note": "two-way portals"
+    "note": "two-way portals; quick ones under your feet, ahead of you or under a blow"
   },
   {
     "power": "vibe",
     "action": "vibe_read",
-    "unlock": 3,
+    "unlock": 2,
     "energy": 14,
     "cooldown": 85,
     "base_energy": 12,
     "base_cooldown": 100,
+    "drain": 5,
     "role": "skill",
-    "note": "replays a scene's fights"
+    "note": "replays a scene's fights; held, every beat within 32 blocks (5 a second)"
   },
   {
     "power": "vibe",
     "action": "vibe_breach_guard",
-    "unlock": 4,
+    "unlock": 3,
     "energy": 22,
     "cooldown": 130,
     "base_energy": 21,
     "base_cooldown": 170,
+    "drain": 6,
     "role": "skill",
-    "note": "a moving breach that swallows shots"
+    "note": "a round door that swallows shots and gives them back; held, as wide as a doorway (6 a second)"
   },
   {
     "power": "vibe",
     "action": "vibe_frequency_lock",
-    "unlock": 5,
-    "energy": 58,
-    "cooldown": 880,
+    "unlock": 4,
+    "energy": 42,
+    "cooldown": 340,
     "base_energy": 42,
     "base_cooldown": 340,
-    "role": "ultimate",
-    "note": "Rift Fall: everyone in the ring drops out of a sky breach, 6 + 2/tier and a slow"
+    "role": "heavy",
+    "note": "Rift Fall: everyone in the ring drops out of a sky breach, 6 + 2/tier. Warned for a second, so they can walk out of it"
   },
   {
     "power": "matter_assembly",
