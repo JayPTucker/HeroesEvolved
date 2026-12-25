@@ -45,6 +45,8 @@ public final class Masts {
     static final int GUARDS = 2, OUT = 30;
     /** How many regions out a search for one looks. */
     private static final int RINGS = 5;
+    /** Whoever is this near its foot is there for it. */
+    private static final double ROUND = 40;
 
     private static final List<MeridianGuard> SENT = new ArrayList<>();
 
@@ -108,7 +110,7 @@ public final class Masts {
         level.playSound(null, foot, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 2.5F, .6F);
         level.playSound(null, foot, SoundEvents.CONDUIT_AMBIENT, SoundSource.BLOCKS, 2, .8F);
         if (!wanted(level.getServer(), TurningData.get(level.getServer()))) return;
-        for (ServerPlayer p : level.getPlayers(p -> p.blockPosition().closerThan(foot, 40))) p.sendSystemMessage(Component.translatable("story.heroesevolved.turning.awake").withStyle(ChatFormatting.YELLOW));
+        for (ServerPlayer p : level.getPlayers(p -> p.blockPosition().closerThan(foot, ROUND))) p.sendSystemMessage(Component.translatable("story.heroesevolved.turning.awake").withStyle(ChatFormatting.YELLOW));
     }
 
     static void tick(MinecraftServer server) {
@@ -163,7 +165,7 @@ public final class Masts {
     // ------------------------------------------------------------------
 
     private static void send(ServerLevel level, BlockPos foot, List<ServerPlayer> by, boolean more) {
-        List<ServerPlayer> near = new ArrayList<>(level.getPlayers(p -> !p.isSpectator() && p.blockPosition().closerThan(foot, 40)));
+        List<ServerPlayer> near = new ArrayList<>(level.getPlayers(p -> !p.isSpectator() && p.blockPosition().closerThan(foot, ROUND)));
         for (ServerPlayer p : by) if (!near.contains(p)) near.add(p);
         int n = GUARDS + (more ? 1 : 0) + (near.size() - 1) / 2;
         double from = level.random.nextDouble() * Math.PI * 2;
@@ -190,9 +192,18 @@ public final class Masts {
         for (MeridianGuard g : SENT) {
             BlockPos foot = g.post();
             if (foot == null) continue;
-            Meridian.rouse(level, List.of(g), level.getPlayers(p -> p.blockPosition().closerThan(foot, 40)));
+            Meridian.rouse(level, List.of(g), level.getPlayers(p -> p.blockPosition().closerThan(foot, ROUND)));
         }
     }
+    /** Whether {@code p} is turning one: at a station whose mast is still to be turned, or by one the guards have come for. */
+    static boolean in(ServerPlayer p) {
+        if (SENT.stream().anyMatch(g -> g.isAlive() && g.level() == p.level() && g.post() != null && p.blockPosition().closerThan(g.post(), ROUND))) return true;
+        TurningData data = TurningData.get(p.server);
+        if (!Turning.here(p.level()) || !wanted(p.server, data)) return false;
+        var site = OutpostStructure.at(p.serverLevel(), p.blockPosition(), OutpostStructure.RELAY);
+        return site != null && !data.masts.contains(foot(site));
+    }
+
     static void stop() { SENT.clear(); }
     /** The guards on their way, for tests. */
     static List<MeridianGuard> sent() { return List.copyOf(SENT); }

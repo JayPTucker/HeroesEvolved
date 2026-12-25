@@ -21,7 +21,8 @@ way through, and the fights are the Endborn's.
    through `Relics.mint`.
 4. **A relic** is an item like `ShipsCompassItem`: a `Relics.Relic` value, `stamina(player)` for the owner of its power
    (`PlayerEnergyService` asks it), one move changed at that move's own class (`LodeVolley`), one small use for anyone.
-5. The console and `/heroesevolved dungeon` find it by its name with no more work (`DungeonAdmin`), except the row's
+5. Whoever dies anywhere inside it keeps everything, with nothing to add ([missions.md](missions.md)).
+6. The console and `/heroesevolved dungeon` find it by its name with no more work (`DungeonAdmin`), except the row's
    buttons, which act on `ALL.getFirst()` until there is a second.
 
 ## How it holds

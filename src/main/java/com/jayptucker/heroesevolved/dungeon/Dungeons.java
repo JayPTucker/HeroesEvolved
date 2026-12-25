@@ -81,6 +81,12 @@ public final class Dungeons {
         return null;
     }
 
+    /** Whether {@code p} is anywhere inside one: its rooms, and the doorways between them ({@code mission/Missions}). */
+    public static boolean in(ServerPlayer p) {
+        Sealed.Area area = Sealed.at(p.level(), p.blockPosition());
+        return area != null && RUNS.containsKey(area.name());
+    }
+
     /**
      * Whether something may be moved to {@code to} from {@code from}: inside a dungeon only into rooms that are open.
      * An Endborn's fold asks it, and so should anything else of ours that moves a body by itself.

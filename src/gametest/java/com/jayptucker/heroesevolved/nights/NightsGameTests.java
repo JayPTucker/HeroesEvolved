@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
 import com.jayptucker.heroesevolved.events.WorldEvent;
 import com.jayptucker.heroesevolved.events.WorldEventSettings;
 import com.jayptucker.heroesevolved.gifted.Gift;
+import com.jayptucker.heroesevolved.mission.Missions;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
@@ -103,8 +104,8 @@ public final class NightsGameTests {
         int[] at = {0};
         o.play(h, 2_300, () -> "pack " + Nights.HUNTS.stream().map(NightHunt::describe).toList() + ", " + p.getHealth() + " " + q.getHealth() + ", " + p.position() + ", "
                 + o.endborn().stream().map(e -> e.kind() + " " + e.act() + " at " + e.position() + " for " + e.getTarget() + " post " + e.postAt() + " sees " + e.hasLineOfSight(p) + " may " + e.canAttack(p)).toList(), List.of(
-                () -> { o.data.day = -1; h.assertTrue(Nights.begin(o.world, List.of(p, q), true), "Somewhere to come from"); return true; },
-                () -> { if (o.endborn().isEmpty()) { at[0]++; return false; } h.assertTrue(at[0] > NightHunt.QUIET, "It is quiet first: " + at[0]); return true; },
+                () -> { o.data.day = -1; h.assertTrue(Missions.at(p) == null && Nights.begin(o.world, List.of(p, q), true), "Somewhere to come from"); return true; },
+                () -> { h.assertTrue("first_night".equals(Missions.at(p)) && "first_night".equals(Missions.at(q)), "The first visit is the story's: " + Missions.at(p)); if (o.endborn().isEmpty()) { at[0]++; return false; } h.assertTrue(at[0] > NightHunt.QUIET, "It is quiet first: " + at[0]); return true; },
                 () -> o.endborn().size() == 3,
                 () -> { at[0] = 0; h.assertTrue(o.endborn().stream().allMatch(e -> e.position().distanceTo(p.position()) > 14), "They come out some way off"); return true; },
                 () -> {
@@ -123,7 +124,7 @@ public final class NightsGameTests {
                 () -> { for (ServerPlayer each : o.players) each.setHealth(20); o.night(0, Nights.DAWN + 100); return true; },
                 () -> { for (ServerPlayer each : o.players) each.setHealth(20); return Nights.HUNTS.isEmpty(); },
                 () -> {
-                    h.assertTrue(o.endborn().isEmpty(), "All of them are gone at dawn");
+                    h.assertTrue(o.endborn().isEmpty() && Missions.at(p) == null, "All of them are gone at dawn");
                     h.assertTrue(o.lying(ModItems.DRIFT_BUTTON.get()) == 1, "One button, and only one: " + o.lying(ModItems.DRIFT_BUTTON.get()));
                     h.assertTrue(o.data.first == Days.today(o.world) && o.data.came.size() == 2 && Nights.behind(o.world), "It is remembered");
                     return true;

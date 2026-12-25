@@ -79,6 +79,23 @@ stops playing, an admin can take them off the list ([the admin console](admin-me
 
 **What the story teaches waits for you.** Its Mastery is kept until your new power wakes, and then it is all yours at once.
 
+### If you die on a mission
+
+Die in the middle of a quest or story mission here and **you keep everything**: your items, your armor, your baubles and backpacks, each in its
+own slot, and your experience. You still wake where you always would. It doesn't matter what the server's keepInventory rule says, and it is
+never changed: dying anywhere else costs what it always does on your server. With a gravestone mod, a death on a mission leaves no grave.
+
+| Mission | Where it counts |
+| --- | --- |
+| Lily's tour | While she is showing you round, near her |
+| The first night in the barn | At the barn |
+| The Endborn's first visit | Near them, that night. The nights after it are the world's own, and don't count |
+| The *Halcyon Drift* | On her and round her, from the tracker until the story is past her. Inside her always counts, and so does the inside of any dungeon |
+| Noonday | In its yard, its tower and the hall under it, from the tracker's second call to the end of the run |
+| Turning the flare | At a relay station whose mast you are turning and with its guards after you; in Noonday's yard once all three are turned; and in any fight with the Director |
+
+The way there isn't part of a mission.
+
 **This chapter is being built.** So far it goes as far as the men behind the glass, who know where Lily is: after that the Journal tells you what there is to do there.
 
 ### The first day in the town
