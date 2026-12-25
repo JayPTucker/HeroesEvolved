@@ -43,7 +43,7 @@ import java.util.Map;
 public final class BurntBodies {
     private BurntBodies() {}
 
-    private record Key(int entity, ResourceLocation texture) {}
+    private record Key(int entity, ResourceLocation texture, int tint, boolean left, boolean skin) {}
     private static final class Paint {
         final BodyMap map; final int[] base; final DynamicTexture texture; final ResourceLocation id;
         int shown = -1; long used;
@@ -70,6 +70,8 @@ public final class BurntBodies {
             return held && drawing < .75F ? new Charred(inner.getBuffer(type), .06F + .94F * left) : AshBodies.NONE;
         }
     }
+    /** What {@code buffers} draws into, with nothing left out. */
+    static MultiBufferSource under(MultiBufferSource buffers) { return buffers instanceof Only only ? only.inner : buffers; }
     private record Charred(VertexConsumer inner, float left) implements VertexConsumer {
         @Override public VertexConsumer addVertex(float x, float y, float z) { inner.addVertex(x, y, z); return this; }
         @Override public VertexConsumer setColor(int r, int g, int b, int a) { inner.setColor((int) (r * left), (int) (g * left * left), (int) (b * left * left), a); return this; }
@@ -101,12 +103,20 @@ public final class BurntBodies {
     /** Its own skin, and the bones in it (from {@link AgeLayer}, on every body there is). */
     static void body(LivingEntity e, Model model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light) {
         if (!golden && model instanceof HumanoidModel<?> body && drawing > .22F) bones(body, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(BONES)));
-        worn(e, model, texture, pose, buffers, light, false);
+        worn(e, model, texture, -1, pose, buffers, light, false);
     }
 
-    /** One texture of what is over it. */
-    static void worn(LivingEntity e, Model model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light, boolean over) {
-        ResourceLocation id = drawing >= 1.02F ? null : of(e, model, texture);
+    /** One texture of what is over it, dyed {@code tint}. */
+    static void worn(LivingEntity e, Model model, ResourceLocation texture, int tint, PoseStack pose, MultiBufferSource buffers, int light, boolean over) {
+        if (drawing >= 1.02F) return;
+        // (Whoever came back goes in what the fire had left of their armour: SearedArmor.)
+        boolean seared = golden && over;
+        if (seared) SearedArmor.halves(model, left -> put(of(e, model, texture, tint, left, true, false), model, pose, buffers, light, true));
+        else put(of(e, model, texture, tint, false, false, false), model, pose, buffers, light, over);
+        // (Under a suit that hides the body in it, only what the holes in it show.)
+        if (golden && !over) SearedArmor.shown(e, model, true, () -> put(of(e, model, texture, tint, false, false, true), model, pose, buffers, light, false));
+    }
+    private static void put(@Nullable ResourceLocation id, Model model, PoseStack pose, MultiBufferSource buffers, int light, boolean over) {
         if (id != null) model.renderToBuffer(pose, buffers.getBuffer(over ? AgedSkin.over(id) : AgedSkin.type(id)), light, OverlayTexture.NO_OVERLAY, -1);
     }
 
@@ -136,13 +146,16 @@ public final class BurntBodies {
 
     // ---- The paint
 
-    private static @Nullable ResourceLocation of(LivingEntity e, Model model, ResourceLocation texture) {
-        Key key = new Key(e.getId(), texture);
+    private static @Nullable ResourceLocation of(LivingEntity e, Model model, ResourceLocation texture, int tint, boolean left, boolean seared, boolean through) {
+        Key key = new Key(e.getId(), texture, tint, left, through);
         Paint p = PAINTS.get(key);
         if (p == null) {
             int[] base = AgedSkin.read(texture), size = AgedSkin.size(texture);
             BodyMap map = base == null || size == null ? null : BodyMap.of(model, size[0], size[1]);
             if (map == null) return null;
+            base = SearedArmor.dyed(base, tint);
+            if (seared) base = SearedArmor.left(map, base, left);
+            if (through) base = SearedArmor.through(map, base);
             DynamicTexture on = new DynamicTexture(new NativeImage(size[0], size[1], true));
             ResourceLocation id = AgedSkin.name();
             Minecraft.getInstance().getTextureManager().register(id, on);
@@ -167,20 +180,42 @@ public final class BurntBodies {
             if (map.place[i] >= 0 && base >>> 24 > 25) {
                 if (golden) {
                     // From the feet up, a pixel at a time, each of them gold as it goes.
-                    float left = .1F + .74F * Mth.clamp((map.y[i] - map.foot) / map.tall, 0, 1) + .16F * map.h1[i] - burnt;
+                    float left = left((map.y[i] - map.foot) / map.tall, map.h1[i], burnt);
                     if (left > 0) px = Ageing.abgr(left < .035F ? PALE : left < .13F ? Ageing.mix(GOLD, base & 0xFFFFFF, (left - .035F) / .095F) : base & 0xFFFFFF, 255);
                     to.setPixelRGBA(i % map.w, i / map.w, px);
                     continue;
                 }
                 // The side of it that faces the fire goes first (they are turned to it), in patches, from their edges in.
-                float side = Mth.clamp(.5F + .5F * map.z[i] / Math.max(.05F, map.deep), 0, 1), order = .34F * side + .48F * map.mottle[i] + .18F * map.h1[i];
-                float x = burnt * 1.62F - order * .95F;
+                float x = gone(map.z[i] / Math.max(.05F, map.deep), map.mottle[i], map.h1[i], burnt);
                 if (x < .6F) px = Ageing.abgr(tone(base & 0xFFFFFF, x, map.h2[i], map.h3[i]), 255);
             }
             to.setPixelRGBA(i % map.w, i / map.w, px);
         }
         p.texture.upload();
     }
+    /** How much of a spot is still to go, {@code up} the body, as whoever came back goes; and how far gone one is, {@code behind} them, as the fire has them: at .6 it isn't there. */
+    private static float left(float up, float h1, float burnt) { return .1F + .74F * Mth.clamp(up, 0, 1) + .16F * h1 - burnt; }
+    private static float gone(float behind, float mottle, float h1, float burnt) { return burnt * 1.62F - (.34F * Mth.clamp(.5F + .5F * behind, 0, 1) + .48F * mottle + .18F * h1) * .95F; }
+
+    /** The same for armour with no texture to paint again ({@link BurntQuads}). */
+    static final BurntQuads.Burn BURN = new BurntQuads.Burn() {
+        @Override public void at(BurntQuads.Spot spot, BurntQuads.Now to) {
+            if (golden) {
+                float left = left(spot.y / 2, spot.h1, drawing);
+                SearedArmor.LEFT.at(spot, to);
+                if (left <= 0) to.gone = true;
+                else if (left < .13F) to.over = left < .035F ? 0xFF000000 | PALE : SearedArmor.over(to.over, GOLD, 1 - (left - .035F) / .095F);
+                return;
+            }
+            float gone = gone(spot.z / .28F, spot.mottle, spot.h1, drawing);
+            to.gone = gone >= .6F;
+            to.over = gone < 0 ? SearedArmor.over(0, SCORCH, .25F * Mth.clamp(1 + gone * 3, 0, 1)) : gone < .2F ? SearedArmor.over(SearedArmor.over(0, SCORCH, Math.min(1, .25F + gone * 2.4F)), CHAR, gone * 5)
+                    : 0xFF000000 | tone(0, gone, spot.h2, spot.h3);
+        }
+        @Override public int per(float x, float y, float z, float r) { return golden ? SearedArmor.LEFT.per(x, y, z, r) == BurntQuads.FINE ? BurntQuads.FINE : BurntQuads.PIXEL : BurntQuads.PIXEL; }
+        @Override public int inside() { return golden || drawing > .3F ? 0xFF000000 | CHAR_L : 0; }
+    };
+
     private static int tone(int base, float x, float h2, float h3) {
         if (x < 0) return Ageing.mix(base, SCORCH, .25F * Mth.clamp(1 + x * 3, 0, 1));
         if (x < .2F) return Ageing.mix(Ageing.mix(base, SCORCH, .25F + x * 2.4F), CHAR, x * 5);
