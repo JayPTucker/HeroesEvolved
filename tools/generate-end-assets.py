@@ -10,21 +10,9 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'build/title
 from PIL import Image,ImageDraw
 A=ROOT/'src/main/resources/assets/heroesevolved';D=ROOT/'src/main/resources/data/heroesevolved'
 def write(path,value):path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(value,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
+# Their pictures are drawn by tools/generate-item-icons.py; only their models are written here.
 for name in ['inheritance_core','anchor_of_return','worldline_sigil','music_disc_inheritance']:
-    im=Image.new('RGBA',(16,16));d=ImageDraw.Draw(im)
-    if name=='inheritance_core':
-        d.polygon([(8,0),(13,5),(14,10),(8,15),(2,10),(3,5)],fill='#3C225E',outline='#E6C987')
-        d.polygon([(8,3),(11,7),(8,12),(5,7)],fill='#B18AFF');d.line([(8,3),(7,7),(10,9),(8,12)],fill='#F6EEFF')
-        d.line([(1,4),(3,6),(1,9)],fill='#A7E4E8');d.line([(14,3),(12,6),(15,10)],fill='#A7E4E8')
-    elif name=='anchor_of_return':
-        d.ellipse((4,0,11,7),fill='#302B43',outline='#F0D18A',width=2);d.line((8,6,8,13),fill='#E7D7B1',width=2)
-        d.line([(2,8),(3,12),(8,15),(13,12),(14,8)],fill='#9ADEF0',width=2);d.point((8,3),fill='#D5F8FF')
-    elif name=='worldline_sigil':
-        d.polygon([(8,0),(15,7),(8,15),(0,7)],fill='#25213D',outline='#D5B878')
-        d.line([(4,4),(11,4),(11,11),(4,11),(4,4)],fill='#A7D9E9');d.line([(8,2),(8,13)],fill='#B48BFA');d.point((8,7),fill='#FBF1CE')
-    else:
-        d.ellipse((1,1,14,14),fill='#222132',outline='#5C496E');d.ellipse((4,4,11,11),fill='#A380C6');d.line((5,9,10,6),fill='#E9CD8B',width=2);d.point((8,8),fill='#201C2B')
-    im.save(A/f'textures/item/{name}.png');write(A/f'models/item/{name}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'heroesevolved:item/{name}'}})
+    write(A/f'models/item/{name}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'heroesevolved:item/{name}'}})
 # Transparent emissive layers follow the real PlayerModel UVs, including the back and both arms.
 faces=[(8,8,8,8),(20,20,8,12),(32,20,8,12),(44,20,4,12),(52,20,4,12),(36,52,4,12),(44,52,4,12),(4,20,4,12),(12,20,4,12),(20,52,4,12),(28,52,4,12)]
 faces.extend([(40,8,8,8),(20,36,8,12),(32,36,8,12),(44,36,4,12),(52,36,4,12),(52,52,4,12),(60,52,4,12),(4,36,4,12),(12,36,4,12),(4,52,4,12),(12,52,4,12)])

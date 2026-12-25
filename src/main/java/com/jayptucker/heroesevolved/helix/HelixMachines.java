@@ -29,10 +29,10 @@ public final class HelixMachines {
 
     public static final DeferredBlock<MeteorRadar.Block> METEOR_RADAR = BLOCKS.register("meteor_radar",
             () -> new MeteorRadar.Block(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4F, 6F)
-                    .requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(s -> s.getValue(CellMachine.ACTIVE) ? 5 : 0)));
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion().lightLevel(s -> s.getValue(CellMachine.ACTIVE) ? 5 : 0)));
     public static final DeferredBlock<MeteorDeflector.Block> METEOR_DEFLECTOR = BLOCKS.register("meteor_deflector",
             () -> new MeteorDeflector.Block(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(5F, 8F)
-                    .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> s.getValue(CellMachine.ACTIVE) ? 9 : 0)));
+                    .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).noOcclusion().lightLevel(s -> s.getValue(CellMachine.ACTIVE) ? 9 : 0)));
 
     public static final DeferredItem<BlockItem> METEOR_RADAR_ITEM = ITEMS.registerSimpleBlockItem(METEOR_RADAR,
             new Item.Properties().rarity(Rarity.UNCOMMON));

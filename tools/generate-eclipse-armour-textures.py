@@ -349,8 +349,6 @@ def icons():
         mask = [row.replace(" ", ".") for row in mask]
         png(tex / f"item/{name}.png", icon(mask, ICON_DORMANT))
         png(tex / f"item/{name}_lit.png", icon(mask, ICON_LIT))
-    png(tex / "item/helix_plate.png", icon(PLATE_ICON, {"p": (52, 112, 110), "l": (96, 170, 160), "d": (22, 52, 54),
-                                                        "r": (132, 140, 152), "g": (110, 200, 190)}))
 
 
 if __name__ == "__main__":
