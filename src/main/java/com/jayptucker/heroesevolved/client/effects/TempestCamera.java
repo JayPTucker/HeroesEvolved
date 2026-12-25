@@ -117,6 +117,15 @@ public final class TempestCamera {
                 || com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing();
     }
 
+    /**
+     * Whether what you see isn't yours to look round with: a film, eyes that are shut or only half open ({@code DazeView}),
+     * the dark or the light between the films and the fall. Other mods' things that draw over everything (Jade's tooltip,
+     * Camera Mod's viewfinder) stay away then: they don't draw with the HUD's own layers, which all of these hide.
+     */
+    public static boolean covered() {
+        return filming() || com.jayptucker.heroesevolved.client.DazeView.active() || com.jayptucker.heroesevolved.client.hole.HeldClient.held();
+    }
+
     /** The view for this frame, or null when there is nothing to watch. */
     public static Shot shot(float partial) {
         if (fixed != null) return fixed;

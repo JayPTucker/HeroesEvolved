@@ -28,6 +28,7 @@
     "ForceFieldBlastMixin",
     "ForceFieldPlayerMixin",
     "ForceFieldPacketMixin",
+    "PutSomewhereMixin",
     "ForceFieldPayloadMixin",
     "ForceFieldLaterMixin",
     "ForceFieldQueueMixin",

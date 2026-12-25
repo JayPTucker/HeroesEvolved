@@ -119,7 +119,12 @@ handing it out (December 2026). A prop a rework stops using goes in the hidden t
   owner's own hearts, or the bar would say which one they are in. Any other mod that names what you look at
   should ask the same two questions, not copy them. Nothing is named over a scene: no tooltip while a film plays (the
   Last Day's ending, the eruption, the theft), nor over a player's double (`StoryActorEntity.doubleOf`: your past
-  selves on the way back, a vision's figures), over which Jade once showed "Dev" and a row of hearts.
+  selves on the way back, a vision's figures), over which Jade once showed "Dev" and a row of hearts. Ask
+  `TempestCamera.covered()`: the films, eyes still opening (`DazeView`: "Dirt" stood on the closing eyelids in the crater) and
+  the dark between the films and the fall. Hiding our HUD layers does nothing to Jade, which isn't one.
+- **Two boxes that share a corner of the screen: ours stays, Jade's moves.** `addBeforeRenderCallback` may change the box's rectangle
+  just before it is drawn. The flare's countdown (`FlareHudOverlay.bottom`) and a field note (`PlayerGuidance.cardLeft`, `cardBottom`;
+  the card is 240 wide, so at a large GUI scale it covered the box) each record where they were drawn this frame.
 - **A full-screen wash in a HUD layer must not write depth.** Jade draws in `RenderGuiEvent.Post`, after every layer but
   at a lower depth. A plain `GuiGraphics.fill` writes depth, so the Eclipse's faint tint (below the hotbar) hid Jade for
   most of an Eclipse, and every power's flash hid it too (December 2026). Use `fill(RenderType.guiOverlay(), ...)`, as
@@ -156,8 +161,8 @@ handing it out (December 2026). A prop a rework stops using goes in the hidden t
 ## Camera Mod (henkelmax's, id `camera`)
 
 - **A film lowers a raised camera** (December 24, 2026; it goes in the 2.0 pack). `compat/camera/CameraLink` is the one class
-  that talks to it, by name, on the client only: while `TempestCamera.filming()` (the one list of our films, which Jade's
-  tooltip asks too) or `DazeView` has the view, it sends the mod's own "Esc" packet and takes its filter off.
+  that talks to it, by name, on the client only: while `TempestCamera.covered()` (our films, `TempestCamera.filming()`, and
+  shut eyes, which Jade's tooltip asks too) has the view, it sends the mod's own "Esc" packet and takes its filter off.
 - **What went wrong without it:** the viewfinder keeps its own zoom, and only asks whether the camera is still up in
   `RenderGuiLayerEvent.Pre`, which our films cancel. So it went on believing it was up, and a film with its own lens ran at the
   viewfinder's ("Fight or Flight" half as wide again). Lowering the item alone doesn't cure that: it never hears of it.

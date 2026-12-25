@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.compat.camera;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.client.DazeView;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponentType;
@@ -46,7 +45,7 @@ public final class CameraLink {
     public static boolean raised(boolean said) { return said && !taken() && holding(Minecraft.getInstance().player); }
 
     /** Whether the view is ours now: a film's, or eyes that are shut. */
-    private static boolean taken() { return TempestCamera.filming() || DazeView.active(); }
+    private static boolean taken() { return TempestCamera.covered(); }
 
     /** Whether {@code p} has a raised camera in either hand. */
     private static boolean holding(@Nullable Player p) {
