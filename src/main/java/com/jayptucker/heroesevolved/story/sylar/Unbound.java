@@ -73,6 +73,11 @@ public final class Unbound {
     private static final int TURNS = 9;
     /** A pen: nowhere {@link #PEN} blocks away that his feet could take him to. */
     static final double PEN = 7;
+    /** How long he stands still before he asks whether his feet can leave at all, and how near somebody has to be for him to stand and wait. */
+    private static final int ASKS = 20;
+    private static final double NEAR = 9;
+    /** More than he can jump: any less, straight up or down, and he is still where he was. */
+    private static final double HOP = 1.5;
     private static final int PEN_CELLS = 220, SAYS_EVERY = 300, LINES = 4;
 
     private final SylarEntity s;
@@ -89,8 +94,11 @@ public final class Unbound {
     private @Nullable ServerPlayer builder;
     private long built = -1000;
     // Watching himself: his last tick and how many he has missed; where he has been standing and for how long; how long walled in.
-    private int ticked, missed, nowhere, walled, outs;
+    private int ticked, missed, nowhere, standing, walled, outs;
     private Vec3 stood = Vec3.ZERO;
+    /** Open ground {@link #PEN} blocks from him, as {@link #penned} last found it; and whether he can't set out for it. */
+    private @Nullable Vec3 way;
+    private boolean rooted;
     /** The throw on its way. */
     private record Fling(ServerPlayer who, Vec3 at, long lands) {}
     private @Nullable Fling fling;
@@ -159,9 +167,9 @@ public final class Unbound {
         if (throwing != null && now() >= throwAt) { ServerPlayer who = throwing; throwing = null; launch(who); }
         Ring ring = s.ring();
         if (gesture != null && (now() >= gestureEnds || !swords() && (ring == null || !ring.idle()))) rest();
-        if (ring == null || !s.isAlive()) { due = false; missed = nowhere = walled = 0; ticked = s.tickCount; return; }
+        if (ring == null || !s.isAlive()) { due = false; missed = nowhere = standing = walled = 0; ticked = s.tickCount; return; }
         Meddling.strip(s);
-        if (Meddling.held(s) || OwnClock.superHeld(s)) { missed = nowhere = walled = 0; ticked = s.tickCount; return; }
+        if (Meddling.held(s) || OwnClock.superHeld(s)) { missed = nowhere = standing = walled = 0; ticked = s.tickCount; return; }
         watch(level, ring);
         if (!due) return;
         // (An attempt he never got the time to answer is forgotten.)
@@ -180,11 +188,19 @@ public final class Unbound {
         if (due || now() < ready) return;
         if (switchedOff || missed == MISSED) { ask(Meddling.behind(s, 32, 200), true); return; }
         if (!ring.idle()) return;
-        // His feet: he means to go somewhere, and isn't going.
-        if (s.position().distanceToSqr(stood) > 0.2) { stood = s.position(); nowhere = 0; }
-        else if (!s.getNavigation().isDone() || s.duel() != null) nowhere++;
-        if (now() % 10 == 0) walled = penned(level, s.position(), ring.fighters()) ? walled + 10 : 0;
-        if (nowhere >= NOWHERE || walled >= WALLED)
+        // His feet: he means to go somewhere, and isn't going. (Hopping where he stands, as he does in a post box, is not going.)
+        Vec3 gone = s.position().subtract(stood);
+        if (gone.horizontalDistanceSqr() > 0.2 || Math.abs(gone.y) > HOP) { stood = s.position(); nowhere = standing = 0; rooted = false; }
+        else {
+            standing++;
+            if (!s.getNavigation().isDone() || s.duel() != null) nowhere++;
+            else if (rooted) nowhere = Math.max(nowhere + 1, standing);
+        }
+        if (now() % 10 == 0) {
+            walled = penned(level, s.position(), ring.fighters()) ? walled + 10 : 0;
+            rooted = standing >= ASKS && s.getNavigation().isDone() && rooted(level, ring.fighters());
+        }
+        if (nowhere >= NOWHERE && !powers(level) || walled >= WALLED)
             ask(now() - built < 600 && builder != null ? builder : Meddling.behind(s, 32, 200), true);
     }
 
@@ -195,10 +211,32 @@ public final class Unbound {
     private record Cell(int x, double y, int z, double far) {}
 
     /**
+     * Whether he can't set out for open ground his feet could reach, with everybody too far off to wait for: he stands in
+     * something his way of walking has no start from (another mod's fence, a fluid of theirs), or something has shortened how
+     * far he looks for one. His navigation says it is done then, as it does when he stands because he means to, so it can't be
+     * asked. Not when nobody can be reached, for from there he could still walk away; nor held up in the air, which is a power's.
+     */
+    private boolean rooted(ServerLevel level, List<ServerPlayer> fighters) {
+        if (way == null || fighters.isEmpty() || !s.onGround() && !s.isInLiquid() && level.getBlockState(s.blockPosition()).isAir()) return false;
+        for (ServerPlayer p : fighters) if (p.distanceTo(s) <= NEAR) return false;
+        var path = s.getNavigation().createPath(way.x, way.y, way.z, 1);
+        return path == null || path.getEndNode() == null || path.getEndNode().asVec3().distanceTo(s.position()) < 2;
+    }
+
+    /** Whether a power's own blocks are round his feet: those may keep him. (Not a floor of them.) */
+    private boolean powers(ServerLevel level) {
+        BlockPos feet = s.blockPosition();
+        for (BlockPos at : BlockPos.betweenClosed(feet.offset(-1, -1, -1), feet.offset(1, 2, 1)))
+            if (TemporaryBlocks.isTemporary(level, at) && (at.getY() >= feet.getY() || !level.getBlockState(at).isCollisionShapeFullBlock(level, at))) return true;
+        return false;
+    }
+
+    /**
      * Whether his feet could take him nowhere {@link #PEN} blocks from {@code from}: a hole, a cage, a room with no way out.
      * Not if one of {@code fighters} is in there with him, nor if a power's own walls are what shuts him in: those may.
      */
     boolean penned(ServerLevel level, Vec3 from, List<ServerPlayer> fighters) {
+        way = null;
         PriorityQueue<Cell> open = new PriorityQueue<>(Comparator.comparingDouble((Cell c) -> -c.far));
         Set<Long> seen = new HashSet<>();
         BlockPos start = BlockPos.containing(from);
@@ -207,7 +245,8 @@ public final class Unbound {
         boolean power = false;
         for (int n = 0; !open.isEmpty(); n++) {
             Cell c = open.poll();
-            if (c.far >= PEN || n > PEN_CELLS) return false;
+            if (c.far >= PEN) { way = new Vec3(c.x + .5, c.y, c.z + .5); return false; }
+            if (n > PEN_CELLS) return false;
             for (ServerPlayer p : fighters) if (p.getBlockX() == c.x && p.getBlockZ() == c.z && Math.abs(p.getY() - c.y) < 2) return false;
             for (int i = 0; i < 4; i++) {
                 int x = c.x + (i == 0 ? 1 : i == 1 ? -1 : 0), z = c.z + (i == 2 ? 1 : i == 3 ? -1 : 0);
@@ -251,7 +290,8 @@ public final class Unbound {
         Vec3 to = spot(level, ring, next, who);
         if (to == null) { ready = now() + RETRY; return false; }
         ready = now() + (truly ? RETRY : AGAIN);
-        missed = nowhere = walled = 0;
+        missed = nowhere = standing = walled = 0;
+        rooted = false;
         outs++;
         Vec3 from = s.position();
         s.stopRiding();

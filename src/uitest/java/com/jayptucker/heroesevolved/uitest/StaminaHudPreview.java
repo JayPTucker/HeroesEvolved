@@ -37,7 +37,7 @@ import java.nio.file.Path;
 import java.util.function.Consumer;
 
 /**
- * Photographs the stamina bar in each of its states (full, just spent, recovering, Still World held, low, refused) into
+ * Photographs the stamina bar in each of its states (full, just spent, recovering, Freeze held, low, refused) into
  * {@code build/stamina-preview/screenshots/}, then the room it keeps in the HUD ({@code gui/HudRoom}): air bubbles, a
  * mount's hearts and the action bar pushed above it, the ability keys moved by the client config, and Simple Voice
  * Chat's group heads sent below the keys. Then closes. Flag {@code heroes.preview.stamina}.
@@ -107,7 +107,7 @@ public final class StaminaHudPreview {
         String stillWorld = Loadout.base(AbilitySlot.TERTIARY);
         switch (age) {
             case 195 -> {
-                if (!ClientLoadout.onKey(3).equals(stillWorld)) throw new IllegalStateException("Still World is not on key 3");
+                if (!ClientLoadout.onKey(3).equals(stillWorld)) throw new IllegalStateException("Freeze is not on key 3");
             }
             case 200 -> capture = "stamina-1-full.png";
             case 210 -> server(mc, p -> PlayerEnergyService.tryConsume(p, 45));
@@ -116,8 +116,8 @@ public final class StaminaHudPreview {
             case 290 -> ModKeyMappings.ABILITY_3.setDown(true);
             case 292 -> ModKeyMappings.ABILITY_3.setDown(false);
             case 300 -> server(mc, p -> {
-                if (!StaminaDrain.active(p, TimeStopService.DRAIN)) throw new IllegalStateException("Pressing key 3 did not cast Still World");
-                System.out.println("STAMINA_PREVIEW key 3 cast Still World");
+                if (!StaminaDrain.active(p, TimeStopService.DRAIN)) throw new IllegalStateException("Pressing key 3 did not cast Freeze");
+                System.out.println("STAMINA_PREVIEW key 3 cast Freeze");
             });
             case 330 -> capture = "stamina-4-still-world.png";
             case 332 -> { mc.options.guiScale().set(3); mc.resizeDisplay(); }

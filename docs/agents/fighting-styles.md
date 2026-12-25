@@ -23,6 +23,7 @@ from the old world's styles.
 | Open Hand (Entropy) | every strike is a touch, never a fist; it steps toward the blade | `entropy/OpenHandStyle` |
 | Tag (Duplication) | every blow is handed on: nobody throws two in a row, and there is one more of them for each | `duplication/TagStyle` |
 | Misdirection (Mirage) | every blow comes with something that isn't there; the eye goes one way and the hand the other | `mirage/MisdirectionStyle` |
+| A Second Early (Space-Time, reworked) | no wind-up and no follow-through; every strike takes a second, and the last one ends them all | `time/TimeCombat` |
 
 What they share, and a new one needs:
 

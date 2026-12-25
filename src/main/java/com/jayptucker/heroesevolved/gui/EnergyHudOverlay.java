@@ -30,7 +30,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  *   <li>While stamina recovers, a glint runs along the fill and the rate shows on the right ({@code +4.2/s}, brighter
  *       when recovering out of combat at the calm rate). Right after a move recovery pauses, and a thin timer
  *       under the bar runs out until it starts again.</li>
- *   <li>A held power (Still World, a flight, a beam) draws moving stripes at the end of the fill and shows what it
+ *   <li>A held power (Freeze, a flight, a beam) draws moving stripes at the end of the fill and shows what it
  *       is taking ({@code -12/s}), and how many seconds that leaves.</li>
  *   <li>Under a fifth the frame pulses red; a move refused for lack of stamina flashes and shakes it.</li>
  *   <li>Full and idle, the numbers fade out and only the bar stays.</li>

@@ -182,7 +182,7 @@ public final class WayBack {
     }
 
     /**
-     * A power key pressed in the past. Freeze (the Still World key, or Shift with the slow key), pressed by the Space-Time
+     * A power key pressed in the past. Freeze (its own old key, or Shift with the slow key), pressed by the Space-Time
      * owner with the sword in hand, starts the hold that takes everyone home. While the moment only plays, before the
      * stab, powers rest. Once Sylar's second fight is on, powers work for everyone (December 2026: they rested the whole
      * trip, so nobody could fight him with them), but time can't be slowed or stopped: it already is.

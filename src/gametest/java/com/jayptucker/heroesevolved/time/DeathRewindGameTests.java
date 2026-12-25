@@ -89,14 +89,14 @@ public final class DeathRewindGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "DeathRewindGameTests.onlyWithRewind")
-    public static void beforeLevelFourDeathIsFinal(GameTestHelper helper) {
-        ServerPlayer player = mortal(helper, 3);
+    public static void beforeLevelThreeDeathIsFinal(GameTestHelper helper) {
+        ServerPlayer player = mortal(helper, 1);
         try {
             long now = helper.getLevel().getServer().overworld().getGameTime();
             TimeRewindService.record(player, now - 300);
             TimeRewindService.record(player, now - 5);
             player.hurt(helper.getLevel().damageSources().generic(), 1000);
-            helper.assertTrue(!TimeRewindService.canRewindDeath(player), "Rewind unlocks at Level 4; before that a death is final");
+            helper.assertTrue(!TimeRewindService.canRewindDeath(player), "Rewind opens at Level 3; before that a death is final");
             helper.succeed();
         } finally { remove(player); }
     }

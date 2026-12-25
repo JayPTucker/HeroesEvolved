@@ -69,7 +69,7 @@ public final class StoppedClock {
         CLOCKS.put(p.getUUID(), clock);
         p.setDeltaMovement(Vec3.ZERO);
         p.hurtMarked = true;
-        // Drawn in and clenched, then locked dead still: Still World's own stillness, held for as long as it lasts.
+        // Drawn in and clenched, then locked dead still: Freeze's own stillness, held for as long as it lasts.
         ArmPosePayload.show(p, ArmPose.TIME_STILL, TimeGeometry.CLOCK_TICKS);
         TimeGeometry.show(clock.level, Piece.TIME_CLOCK, p.position(), p.position(), (float) TimeGeometry.CLOCK_RADIUS + TimeGeometry.CLOCK_FIRST, p);
         TimeVeil.aloud(() -> {
@@ -171,7 +171,8 @@ public final class StoppedClock {
         event.setCanceled(true);
         if (event.getSource().getDirectEntity() instanceof LivingEntity striker && striker != p
                 && SpaceTimeSkills.hostileTo(p, striker) && SpaceTimeService.holder(striker) == null) {
-            SpaceTimeSkills.holdFor(p, striker, TimeGeometry.CLOCK_HOLD);
+            int ticks = OwnClock.hold(striker, TimeGeometry.CLOCK_HOLD);
+            if (ticks > 0) SpaceTimeSkills.holdFor(p, striker, ticks); else OwnClock.slips(striker);
             clock.level.playSound(null, striker.blockPosition(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, .9F, .5F);
         }
     }

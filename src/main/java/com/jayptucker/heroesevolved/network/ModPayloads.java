@@ -99,6 +99,7 @@ public final class ModPayloads {
             .playToServer(BeatSeenPayload.TYPE, BeatSeenPayload.STREAM_CODEC, BeatSeenPayload::handle)
             .playToServer(BreachWalkPayload.TYPE, BreachWalkPayload.STREAM_CODEC, BreachWalkPayload::handle)
             .playToClient(BreachPassPayload.TYPE, BreachPassPayload.STREAM_CODEC, BreachPassPayload::handle)
+            .playToClient(HangingCutsPayload.TYPE, HangingCutsPayload.STREAM_CODEC, HangingCutsPayload::handle)
             .playToClient(QuietPayload.TYPE, QuietPayload.STREAM_CODEC, QuietPayload::handle)
             .playToClient(EchoLookPayload.TYPE, EchoLookPayload.STREAM_CODEC, EchoLookPayload::handle)
             .playToClient(IllusionPayload.TYPE, IllusionPayload.STREAM_CODEC, IllusionPayload::handle)

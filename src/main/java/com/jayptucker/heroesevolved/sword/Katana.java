@@ -107,6 +107,7 @@ public final class Katana {
         SHOWN.put(player, player.tickCount);
         ArmPosePayload.showOthers(player, pose, length(pose));
         player.level().playSound(player, player.getX(), player.getY() + 1, player.getZ(), sound(pose), SoundSource.PLAYERS, .8F, pitch(pose));
+        com.jayptucker.heroesevolved.time.HangingCuts.swung(player, pose);
     }
 
     /** Whether everyone has been told {@code player} has the sword. */

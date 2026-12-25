@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.network.BeatPayload;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import com.jayptucker.heroesevolved.styles.StyleOps;
 import com.jayptucker.heroesevolved.team.Allies;
 import net.minecraft.core.BlockPos;
@@ -54,6 +55,8 @@ public final class Beats {
     public static final int NEEDED = 3, BOSS_NEEDED = 6, OPEN = 80, BOSS_OPEN = 40;
     /** A beat nobody has touched for this long is lost again; how long falling into step takes; how far off a client's word may be. */
     static final int KEPT = 240, DRAWN = 20, TRUST = 6, SHAKEN_OFF = 60;
+    /** What a client is told is the wait to the next ring of a body held in stopped time. */
+    private static final float STOPPED = 1_000_000;
     /** How near two shaken bodies fall into step, and how near where a beat carries (caves, halls, under water). */
     public static final double STEP = 4, FAR_STEP = 8;
 
@@ -80,6 +83,8 @@ public final class Beats {
         private int act;
         private boolean dirty = true;
         private long sent = -1000;
+        /** Its body is held in stopped time, so its ring rests closed ({@link #stopped}). */
+        private boolean still;
         Beat(LivingEntity body, ServerPlayer owner) { this.body = body; this.owner = owner; }
 
         /** Ticks from the nearest landing, negative before it. */
@@ -167,8 +172,10 @@ public final class Beats {
         Beat b = of(t);
         // The first touch finds the beat: it starts from there.
         if (b == null) return !shook(t);
-        return hums(p, t) || Math.abs(b.off(m.at)) <= window(p, b, m.wider);
+        return hums(p, t) || stopped(t) || Math.abs(b.off(m.at)) <= window(p, b, m.wider);
     }
+    /** Missed Beat: somebody with Space-Time has taken this body's second, so its ring has stopped too, closed, and can't be missed. */
+    private static boolean stopped(LivingEntity t) { return SpaceTimeService.holder(t) != null; }
     /** Mains Hum: whoever is on the line of a friend with Electrokinesis (or of the viber's own) keeps one steady beat, and can't be missed. */
     private static boolean hums(ServerPlayer p, LivingEntity t) {
         for (ServerPlayer line : Circuit.holding(t)) if (line == p || Allies.allied(p, line)) return true;
@@ -346,7 +353,7 @@ public final class Beats {
         if (b != null && event.getSource().getEntity() instanceof ServerPlayer friend && friend != b.owner && event.getSource().getDirectEntity() == friend
                 && !b.open(now(t)) && Allies.allied(b.owner, friend) && VibeMoves.has(b.owner, "say_when")) {
             Moment m = moment(friend);
-            if (Math.abs(b.off(m.at)) <= window(b.owner, b, m.wider)) count(b.owner, t, m);
+            if (stopped(t) || Math.abs(b.off(m.at)) <= window(b.owner, b, m.wider)) count(b.owner, t, m);
         }
     }
 
@@ -363,6 +370,11 @@ public final class Beats {
             long now = now(b.body);
             if (!b.body.isAlive() || b.body.isRemoved() || now >= b.until || !b.owner.isAlive() || b.owner.isRemoved() || b.owner.level() != b.body.level()) { drop(b); continue; }
             if (b.openUntil >= 0 && now >= b.openUntil) closed(b.body);
+            if (stopped(b.body) != b.still) {
+                b.still = !b.still; b.dirty = true;
+                // It goes on from where it stopped: closed, with a whole wait to the next.
+                if (!b.still) { b.tempo = new Tempo(now, b.tempo.period); b.shift = 0; }
+            }
             int act = act(b.body);
             if (act != b.act) { b.act = act; join(b, new Tempo(now, period(b.body) * (act % 2 == 0 ? .8 : 1.15))); }
         }
@@ -400,8 +412,9 @@ public final class Beats {
         long now = now(b.body);
         b.dirty = false; b.sent = now;
         if (!(b.body.level() instanceof ServerLevel level)) return;
-        BeatPayload payload = new BeatPayload(b.body.getId(), b.tempo.base, (float) b.tempo.period, (float) b.shift, b.joined,
-                b.count, b.need(), over ? -1 : (int) Math.max(0, b.openUntil - now), over ? 0 : (int) Math.max(1, b.until - now), b.owner.getId(), (float) window(b.owner, b, 0));
+        // Stopped, it has just landed and the next is years off: the ring every client draws from that rests closed.
+        BeatPayload payload = new BeatPayload(b.body.getId(), b.still ? now : b.tempo.base, b.still ? STOPPED : (float) b.tempo.period, b.still ? 0 : (float) b.shift, b.joined,
+                b.count, b.need(), over ? -1 : (int) Math.max(0, b.openUntil - now), over ? 0 : (int) Math.max(1, b.until - now), b.owner.getId(), b.still ? STOPPED / 1000 : (float) window(b.owner, b, 0));
         List<ServerPlayer> to = new ArrayList<>(level.players());
         if (!to.contains(b.owner)) to.add(b.owner);
         boolean friends = VibeMoves.has(b.owner, "say_when");

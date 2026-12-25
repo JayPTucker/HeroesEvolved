@@ -180,11 +180,6 @@ public final class AdvancedTechniques {
             case "in_harms_way", "no_holding_back", "pass_it_on" -> {
                 return com.jayptucker.heroesevolved.regeneration.RegenSkills.technique(c, mechanic);
             }
-            // ---------------- Space-Time ----------------
-            // Space-Time's techniques live with the power.
-            case "stasis_seal", "shared_blink", "accelerate", "stopped_clock", "shortcut", "take_it_back" -> {
-                return com.jayptucker.heroesevolved.time.SpaceTimeSkills.technique(c, mechanic);
-            }
             // ---------------- Quake ----------------
             // The actives added in December 2026 live with the power (Fault Script and the rest stay in ExpansionSkills).
             case "liquefaction", "shake_loose", "skipping_stone" -> {

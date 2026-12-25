@@ -174,7 +174,7 @@ public final class ClientTimeFlow {
 
     /** Whether {@code field} reaches a point: anywhere on a server set so, but held light only ever round its own road. */
     private static boolean over(ClientLevel level, TimeFlowPayload.Field field, double x, double z) {
-        return everywhere && field.kind() != TimeFlow.LIGHT || inside(level, field, x, z);
+        return everywhere && field.kind() == TimeFlow.TIMES || inside(level, field, x, z);
     }
 
     /** The live circles of held light ({@code redshift/SlowLight}) in this world. */
@@ -211,7 +211,7 @@ public final class ClientTimeFlow {
     /** Every guest a time traveller brought into their time and their field now holds (entity id to the traveller's). */
     public static Map<Integer, Integer> guests() { return HOSTS; }
 
-    /** Whether the field the traveller with entity id {@code host} holds is stopped (Still World) rather than slowed. */
+    /** Whether the field the traveller with entity id {@code host} holds is stopped (Freeze) rather than slowed. */
     public static boolean stoppedBy(int host) {
         for (TimeFlowPayload.Field field : fields) if (field.owner() == host && field.interval() <= 0) return true;
         return false;

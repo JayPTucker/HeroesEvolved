@@ -182,7 +182,7 @@ public final class TimeJoinGameTests {
             var runner = scene.speedster(7, 1);
             var server = h.getLevel().getServer();
             TimeStopService.start(owner, 5);
-            h.assertTrue(TimeStopService.isStopped(empath) && TimeStopService.isStopped(runner), "Still World freezes them both");
+            h.assertTrue(TimeStopService.isStopped(empath) && TimeStopService.isStopped(runner), "Freeze freezes them both");
 
             h.assertTrue(press(empath, AbilitySlot.SECONDARY) == AbilityUseResult.SUCCESS && TemporalSharing.joined(empath),
                     "A frozen empath channeling Space-Time joins with their Echo of Between Seconds (H holds Freeze too)");
@@ -211,10 +211,10 @@ public final class TimeJoinGameTests {
             var traveller = scene.traveller(4, 1);
             var server = h.getLevel().getServer();
             h.assertTrue(press(empath, AbilitySlot.SECONDARY) == AbilityUseResult.SUCCESS, "The empath slows time");
-            // The traveller presses Shift + H: their own Freeze (Still World), not a join.
+            // The traveller presses Shift + H: their own Freeze, not a join.
             h.assertTrue(AbilityUseService.activateAssignedAction(traveller, AbilitySlot.SECONDARY, true) == AbilityUseResult.SUCCESS
                     && TimeStopService.hasActiveField(traveller) && !TemporalSharing.joined(traveller),
-                    "Shift and Still World stop time as ever, even inside someone else's slowed time");
+                    "Shift and Freeze stop time as ever, even inside someone else's slowed time");
             h.assertTrue(TimeStopService.isStopped(empath), "It freezes the empath");
             TimeSlowService.tick(server);
             h.assertTrue(TimeSlowService.hasActiveField(empath), "Their borrowed field lasts while they are frozen, as its owner's would");

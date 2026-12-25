@@ -44,12 +44,22 @@ public final class TimeUltimates {
      * ten. The time-bender walks round it in the stopped moment, a step at a time, and every step leaves a cut of light
      * hanging in the air across it and a frozen copy of them standing where they cut. Back where they began, they snap
      * their fingers: time runs again, every cut lands at once, and the clock shatters.
+     *
+     * <p>With Hiro's sword drawn ({@link HiroSword}) the cuts are its own, everyone inside the circle is caught in the moment and
+     * feels all of them, and there is no snap: they put it away.
      */
     public static final class TenPastTen extends Run {
         public static final int STOP = 6, CUT = 14, CUTS = 8, EVERY = 6, BACK = 64, SNAP = 70, TICKS = 110;
         public static final double RADIUS = 2.4;
+        /** Its cuts, in turn: the sword's own four. */
+        private static final ArmPose[] SWORD = {ArmPose.KATANA_KESA, ArmPose.KATANA_KIRIAGE, ArmPose.KATANA_YOKO, ArmPose.KATANA_KARATAKE};
+        private final boolean sword;
+        private final Set<LivingEntity> inside = new LinkedHashSet<>();
 
-        public TenPastTen(ServerPlayer p, int tier, LivingEntity foe) { super(p, tier, POWER, "hour_hand", foe); }
+        public TenPastTen(ServerPlayer p, int tier, LivingEntity foe) { super(p, tier, POWER, "hour_hand", foe); sword = HiroSword.aims(p); }
+
+        /** Whether the cuts are the sword's (and so everyone's in the circle). */
+        public boolean sword() { return sword; }
 
         @Override protected int length() { return TICKS; }
 
@@ -81,13 +91,22 @@ public final class TimeUltimates {
                 ScreenTintPayload.sendAround(level, base, 32, 0x704A30C0, SNAP - STOP, ScreenTintPayload.Style.VIGNETTE);
                 sound(base, ModSounds.TIME_UNSLOW.get(), 1.4F, .5F);
                 sound(base, SoundEvents.BEACON_DEACTIVATE, 1.2F, .4F);
+                if (sword) for (LivingEntity t : StyleOps.foes(player, base, RADIUS + .6)) {
+                    int ticks = t == foe ? 0 : OwnClock.superHold(t, SNAP - STOP);
+                    if (ticks > 0) SpaceTimeSkills.holdFor(player, t, ticks);
+                    if (t != foe) inside.add(t);
+                }
             }
             if (age >= CUT && age < CUT + CUTS * EVERY && (age - CUT) % EVERY == 0) {
                 int i = (age - CUT) / EVERY;
                 Vec3 at = step(base, facing, i);
                 if (SpeedService.safe(player, at)) StyleHits.blink(player, at);
                 face(foeCentre());
-                pose(i % 2 == 0 ? ArmPose.TIME_DRAW : ArmPose.TIME_THROW, 5);
+                if (sword) {
+                    ArmPose cut = SWORD[i % SWORD.length];
+                    pose(cut, EVERY + 1);
+                    HangingCuts.given(player, player.position(), player.getYRot(), cut);
+                } else pose(i % 2 == 0 ? ArmPose.TIME_DRAW : ArmPose.TIME_THROW, 5);
                 sound(at, SoundEvents.PLAYER_ATTACK_SWEEP, .9F, 1.6F + i * .05F);
             }
             if (age == BACK) {
@@ -95,10 +114,15 @@ public final class TimeUltimates {
                 StyleHits.blink(player, SpeedService.safe(player, at) ? at : origin);
                 face(foeCentre());
             }
+            if (sword && age == SNAP - HangingCuts.LANDS) HangingCuts.putAway(player);
             if (age == SNAP) {
-                pose(ArmPose.TIME_SNAP, 10);
-                hit(foe, 22);
-                splash(base, 4, 6, null);
+                if (!sword) pose(ArmPose.TIME_SNAP, 10);
+                Seconds.quietly(() -> {
+                    hit(foe, 22);
+                    // The splash is the rest of what they feel: 22, as the one in the middle does.
+                    for (LivingEntity t : inside) if (t.isAlive() && t.level() == level) { SpaceTimeSkills.letGo(player.getServer(), t); hit(t, 16); }
+                    splash(base, 4, 6, null);
+                });
                 sound(base, SoundEvents.GLASS_BREAK, 1.6F, .6F);
                 sound(base, ModSounds.TIME_UNSLOW.get(), 1.4F, 1.4F);
                 shake(base, 20, .45F, 10);
@@ -114,7 +138,7 @@ public final class TimeUltimates {
     /**
      * Mark this moment, for fifteen seconds. A blow that would kill the time-bender instead takes them back to it: where
      * they stood, the health they had, their harmful effects gone; and everyone who struck them since is caught in stopped
-     * time for two seconds. If it runs out unused, they are given back the health they have lost since.
+     * time for two seconds, and their dial is full. If it runs out unused, they are given back the health they have lost since.
      */
     public static final class SecondChance extends Run {
         public static final int TICKS = 300, INTRO = 22, HOLD = 40;
@@ -151,6 +175,7 @@ public final class TimeUltimates {
             spent = true;
             Vec3 from = player.position();
             StyleOps.cleanse(player);
+            Dial.DIAL.fill(player);
             player.setHealth(Math.max(health, 4));
             StyleHits.blink(player, SpeedService.safe(player, mark) ? mark : from);
             piece(Piece.TIME_ULT_REWIND, from, mark, 1, null, 0);
@@ -158,7 +183,9 @@ public final class TimeUltimates {
                 if (!t.isAlive() || t.level() != level) continue;
                 StyleOps.effect(t, MobEffects.MOVEMENT_SLOWDOWN, HOLD, 9);
                 StyleOps.effect(t, MobEffects.WEAKNESS, HOLD, 4);
-                piece(Piece.TIME_STASIS, t.position(), t.getEyePosition(), t.getBbHeight(), t, 0);
+                int ticks = OwnClock.superHold(t, HOLD);
+                if (ticks > 0) SpaceTimeSkills.holdFor(player, t, ticks);
+                TimeGeometry.stopped(level, t, HOLD);
             }
             sound(mark, ModSounds.TIME_UNSLOW.get(), 1.6F, .6F);
             sound(mark, SoundEvents.BELL_BLOCK, 1.4F, 1.4F);
@@ -182,7 +209,7 @@ public final class TimeUltimates {
     /**
      * The time-bender lends out hours they don't need. Every friend within twelve blocks is quickened for twelve
      * seconds (fast on their feet and at their work), given back twenty stamina, and has every cooldown they are waiting
-     * on cut in half; every foe near is slowed, its clock wound down.
+     * on cut in half, and carries one of the time-bender's seconds ({@link Seconds}); every foe near is slowed, its clock wound down.
      */
     public static final class BorrowedHours extends Run {
         public static final int TICKS = 240, INTRO = 22;
@@ -209,6 +236,7 @@ public final class TimeUltimates {
                     CooldownService.hasten(friend, .5, id -> ultimates.contains(id.getPath()));
                     com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(friend);
                 }
+                if (f != player) Seconds.hand(player, f);
                 piece(Piece.TIME_ULT_HOURS, f.position(), f.position(), f.getBbHeight(), f, 0);
             }
             for (LivingEntity t : StyleOps.foes(player, player.position(), RANGE)) {

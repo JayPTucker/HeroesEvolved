@@ -261,7 +261,7 @@ public final class Meteors {
         long now = m.level.getGameTime();
         // Telekinetics holding it steer it toward their aim (MeteorGrips).
         MeteorGrips.tick(m);
-        // Stopped time round its body holds it where it is (Still World, a stopped moment), as does a Super played on it;
+        // Stopped time round its body holds it where it is (Freeze, a stopped moment), as does a Super played on it;
         // hands on it slow it. Its fall runs on what it has come, so a slowed one lands when its drawing shows it landing.
         boolean stopped = m.body != null && !m.body.isRemoved() && TimeStopService.isStopped(m.body);
         m.pace = stopped || m.strikes > 0 ? 0 : MeteorGrips.pace(m);

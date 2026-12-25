@@ -6,6 +6,7 @@
   const POWERS = [
     ['Electrokinesis', 'electrokinesis-rework.html', 'electrokinesis-rework-tree.html', 'electrokinesis-rework-plan.html'],
     ['Vibe', 'vibe-rework.html', 'vibe-rework-tree.html', 'vibe-rework-plan.html'],
+    ['Space-Time', 'space-time-rework.html', 'space-time-rework-tree.html', 'space-time-rework-plan.html'],
   ];
   const own = [...document.querySelectorAll('header a, .lead a')].map(a => a.getAttribute('href').split('#')[0]);
   for (const span of document.querySelectorAll('[data-powers]')) {

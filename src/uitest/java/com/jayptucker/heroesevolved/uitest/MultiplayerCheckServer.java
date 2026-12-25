@@ -466,6 +466,9 @@ public final class MultiplayerCheckServer {
                     com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY, false);
             if (com.jayptucker.heroesevolved.time.TimeSlowService.speed(p) != 2) fail("H at Level 15 did not start Slowest (" + result + ")");
         });
+        // The key comes up again: kept down on somebody, it would be them it held instead.
+        at(t + 13, "time slow release", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p,
+                com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY)));
         // The client sees speed 2 of 3 and turns the wheel up once (MultiplayerCheckClient.timeWheel).
         at(t + 80, "time wheel", () -> {
             int speed = com.jayptucker.heroesevolved.time.TimeSlowService.speed(p);
@@ -483,12 +486,19 @@ public final class MultiplayerCheckServer {
             level.addFreshEntity(husk[0]);
             p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0);
         });
+        var stood = new net.minecraft.world.phys.Vec3[1];
         at(t + 100, "time trade press", () -> {
-            net.minecraft.world.phys.Vec3 stood = p.position();
+            stood[0] = p.position();
             p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, husk[0].getBoundingBox().getCenter());
             var result = com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAssignedAction(p,
                     com.jayptucker.heroesevolved.ability.AbilitySlot.TERTIARY, false);
-            if (husk[0].position().distanceTo(stood) > .01) fail("Trade Places did not swap the player and the husk (" + result + ")");
+            if (result != com.jayptucker.heroesevolved.ability.AbilityUseResult.SUCCESS) fail("Trade Places was refused (" + result + ")");
+        });
+        // A tap trades as the key comes up (kept down, it is two of them who trade).
+        at(t + 103, "time trade release", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p,
+                com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.TERTIARY)));
+        at(t + 108, "time traded", () -> {
+            if (husk[0].position().distanceTo(stood[0]) > .01) fail("Trade Places did not swap the player and the husk");
             else line("MULTIPLAYER_CHECK time: Trade Places swapped the player and the husk; the snap went to the client");
         });
         at(t + 130, "time done", () -> { if (husk[0] != null) husk[0].discard(); });
@@ -507,16 +517,19 @@ public final class MultiplayerCheckServer {
                 com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY,
                 com.jayptucker.heroesevolved.newpower.NewPowers.DUPLICATION,
                 com.jayptucker.heroesevolved.newpower.NewPowers.MIRAGE,
-                // The old world's two on the same kit.
-                com.jayptucker.heroesevolved.ability.registry.ModAbilities.ELECTROKINESIS_ID, com.jayptucker.heroesevolved.ability.registry.ModAbilities.VIBE_ID)) {
+                // The old world's three on the same kit.
+                com.jayptucker.heroesevolved.ability.registry.ModAbilities.ELECTROKINESIS_ID, com.jayptucker.heroesevolved.ability.registry.ModAbilities.VIBE_ID,
+                com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
             int top = com.jayptucker.heroesevolved.newpower.Remade.is(power) ? 20 : 30;
+            boolean time = power.equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID);
             // -PcheckPower=overgrowth: that one alone.
             if (!System.getProperty("heroes.check.power", path).equals(path)) continue;
             var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(path);
             at(t, "grant " + path, () -> {
                 p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
                         p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY).with(power));
+                if (time) p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.TIME_INTRO_SEEN, true);
                 EveryPowerDrill.command(p, "heroesevolved power replace " + name + " " + path);
                 EveryPowerDrill.command(p, "heroesevolved power level " + name + " " + top);
                 EveryPowerDrill.command(p, "heroesevolved stamina unlimited " + name + " true");
@@ -537,13 +550,16 @@ public final class MultiplayerCheckServer {
                 at(t, path + " " + move, () -> {
                     EveryPowerDrill.foes(p, FOES);
                     com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+                    // Nothing of the last move's still stopped, seconds to spend, and Hiro's sword for those that need it.
+                    if (time) { com.jayptucker.heroesevolved.time.TimePreviewLink.reset(p); com.jayptucker.heroesevolved.time.TimePreviewLink.sword(p); com.jayptucker.heroesevolved.time.TimePreviewLink.seconds(p, 6); }
                     fired++;
                     line("MULTIPLAYER_CHECK " + path + " " + move + " -> " + com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAction(p, move, false));
                 });
                 at(t + 20, path + " " + move + " release", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, move));
-                t += 32;
+                t += time ? 70 : 32;
             }
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) { t = wholeSword(p, t + 40, moves.subList(0, ability.actions().size())); continue; }
+            if (time) { t = seconds(p, t + 40); continue; }
             // A Redshift has no ride either: its passes moved the real client, which laid the road behind it.
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT)) {
                 net.minecraft.world.phys.Vec3[] stood = new net.minecraft.world.phys.Vec3[1];
@@ -702,6 +718,48 @@ public final class MultiplayerCheckServer {
             stage(p);
         });
         return t + 235;
+    }
+
+    /**
+     * Space-Time has no ride: three cuts of Hiro's sword left hanging and put away with the sword, a foe's second taken, the
+     * Thirteenth Hour, and then the client walks up stopped rain for longer than a server lets anybody float
+     * ({@code allow-flight=false} kicks after four seconds).
+     */
+    private static int seconds(ServerPlayer p, int t) {
+        at(t, "time cuts", () -> {
+            com.jayptucker.heroesevolved.time.TimePreviewLink.reset(p); stage(p);
+            // A cut stays in the air if there is a second to pay for it.
+            com.jayptucker.heroesevolved.time.TimePreviewLink.sword(p); com.jayptucker.heroesevolved.time.TimePreviewLink.seconds(p, 6);
+        });
+        int cut = 0;
+        for (var pose : List.of(com.jayptucker.heroesevolved.ability.ArmPose.KATANA_KESA, com.jayptucker.heroesevolved.ability.ArmPose.KATANA_KIRIAGE, com.jayptucker.heroesevolved.ability.ArmPose.KATANA_KESA))
+            at(t + 10 + 10 * cut++, "time cut", () -> com.jayptucker.heroesevolved.time.TimePreviewLink.cut(p, pose));
+        at(t + 45, "time sheathes", () -> com.jayptucker.heroesevolved.time.TimePreviewLink.away(p));
+        at(t + 80, "time takes a second", () -> {
+            stage(p); com.jayptucker.heroesevolved.time.TimePreviewLink.reset(p);
+            if (!com.jayptucker.heroesevolved.time.TimePreviewLink.take(p, FOES.getFirst())) fail("time never took the zombie's second");
+        });
+        at(t + 110, "time thirteenth", () -> com.jayptucker.heroesevolved.time.TimePreviewLink.hour(p));
+        at(t + 150, "time owes", () -> com.jayptucker.heroesevolved.time.TimePreviewLink.owe(p));
+        double[] y = new double[2];
+        at(t + 200, "time rain", () -> {
+            com.jayptucker.heroesevolved.time.TimePreviewLink.reset(p); stage(p);
+            p.serverLevel().setWeatherParameters(0, 6000, true, false);
+            y[0] = p.getY();
+        });
+        at(t + 330, "time rain stops", () -> { com.jayptucker.heroesevolved.time.TimePreviewLink.freeze(p); p.sendSystemMessage(Component.literal(RIDE + "time_manipulation")); });
+        int[] up = new int[1];
+        for (int i = 340; i <= 480; i++) at(t + i, "time climbs", () -> { y[1] = Math.max(y[1], p.getY() - y[0]); if (!p.onGround()) up[0]++; });
+        at(t + 481, "time climbed", () -> {
+            if (y[1] < 6 || up[0] < 100) fail("time's client never walked up the rain: " + y[1] + " blocks, off the ground for " + up[0] + " ticks"
+                    + (p.serverLevel().isRaining() ? "" : ", and it isn't raining"));
+            else line("MULTIPLAYER_CHECK time walked " + y[1] + " blocks up the stopped rain, off the ground for " + up[0] + " ticks, and was not kicked");
+            com.jayptucker.heroesevolved.time.TimePreviewLink.reset(p);
+            p.serverLevel().setWeatherParameters(6000, 0, false, false);
+            p.getInventory().clearContent();
+            stage(p);
+        });
+        return t + 520;
     }
 
     /** Nor has Entropy: every foe goes old and then clean again, and the ground with them, each list and each clearing over the network. */
@@ -1476,7 +1534,11 @@ public final class MultiplayerCheckServer {
     /** The powers the companions are given for the hole step, in turn: each torn out in its own colour. */
     private static final net.minecraft.resources.ResourceLocation[] COMPANION_POWERS = {
             com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID,
-            com.jayptucker.heroesevolved.ability.registry.ModAbilities.HYDROKINESIS_ID};
+            com.jayptucker.heroesevolved.ability.registry.ModAbilities.HYDROKINESIS_ID,
+            // (One player has a power at a time, and the End takes nobody without one.)
+            com.jayptucker.heroesevolved.ability.registry.ModAbilities.QUAKE_ID,
+            com.jayptucker.heroesevolved.ability.registry.ModAbilities.CRYOKINESIS_ID,
+            com.jayptucker.heroesevolved.ability.registry.ModAbilities.TELEKINESIS_ID};
 
     /** A companion, swept in: held as a spectator, power and level untouched, then on to their crossing. */
     private static void companionTaken(ServerPlayer c, int before, Object power, int deadline) {

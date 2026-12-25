@@ -306,7 +306,7 @@ classpath. The tester's pack `HeroesEvolved_Pack1.0` has it.
   check only asks that the link loaded; `py -3 tools/modpack-check.py "<instance>" --ragdoll-time` checks the ragdolls
   themselves on a superflat world with a Space-Time player and nothing else (about two minutes, against a normal
   world's generation; the user asked for it, December 2026). It hangs a playerless ragdoll
-  (`RagdollAPI.spawnPlayerless`) nine blocks up and fails unless it holds still in Still World, falls in Between
+  (`RagdollAPI.spawnPlayerless`) nine blocks up and fails unless it holds still in Freeze, falls in Between
   Seconds with 1/interval² of its free acceleration (1/411 measured against 1/400 at 1 in 20), and falls freely after
   (`ClientModsCheck.ragdollTime`). Measure the torso's speed (`currentVelocity`, blocks a tick), not its height: the
   body turns slowly about its centre, and the torso "rose" 0.17 blocks while the ragdoll fell. Two traps from its
@@ -383,8 +383,15 @@ All the Mods 10 + Aeronautics (ATM10A, about 450 mods, December 2026) found two 
     meanwhile throws the player out of the world.
   - He leaves when the duel's six minutes are up and brings decoys in his second phase; neither is a mod's doing.
   - The pack's copy of the jar is a hard link: never rebuild `modpackCheckJar` while the pack copy runs.
+  - Skip what is only for debugging: `--skip 'copycats:|recipebook_never|ae2:debug_'` (Applied Energistics' cube
+    generator fills the world until the game is out of memory). `--done <an earlier results.tsv>` goes on from a run that
+    died: blocks already in it aren't put down again, and those that held a husk go straight to him.
+  - A failure's last column says how he stood (what his feet are in, whether he had a way to go): read it before the code.
 - **The End fight as a crowd** (`endgame/CrowdCheck`): the multiplayer check with `-PcheckOnly=crowd -PcheckPlayers=4` and
-  three companions (`-PcheckName`), each a real game. It needs about 16 GB free, so run nothing beside it.
+  three companions (`-PcheckName`), each a real game. It needs about 16 GB free, so run nothing beside it. December 24,
+  2026, on the user's computer: 3 to 7 ms a server tick (39 at most) and no client under 39 frames a second. Every companion needs a
+  power nobody else has (`COMPANION_POWERS`), or the End turns them away. Before asking him for a move, end what he is
+  doing by himself (`CrowdCheck.waits`), and never kill a player with a blow so big that it breaks their armor.
 - **How smoothly a film plays** (`cutscene/FilmPerf`): `py -3 tools/modpack-check.py "<instance>" --films
   chapterthree*4,chapterfour*4,plunge,greeting,death --label after --shaders off`, the same with `--jar <an older check jar>
   --label before`, then `py -3 tools/film-perf.py before after`. Read `moves` first: the frame rate can be 341 while the

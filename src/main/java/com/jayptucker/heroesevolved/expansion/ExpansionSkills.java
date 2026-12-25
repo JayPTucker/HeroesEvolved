@@ -58,12 +58,7 @@ public final class ExpansionSkills {
         if (c.player().isPassenger() || !PowerRules.canAct(c.player())) return false;
         // Signature abilities: one of each at a time.
         return switch (mechanic) {
-            case "singularity" -> !com.jayptucker.heroesevolved.time.SingularityService.active(c.player());
-            case "shared_blink" -> com.jayptucker.heroesevolved.time.SpaceTimeSkills.canEdge(c.player());
-            case "stopped_clock" -> com.jayptucker.heroesevolved.time.StoppedClock.canUse(c.player());
             case "blindfold", "skipping_lens", "pressure_mine" -> com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.canUse(c.player(), mechanic);
-            case "shortcut" -> com.jayptucker.heroesevolved.time.Shortcut.canUse(c.player());
-            case "take_it_back" -> com.jayptucker.heroesevolved.time.TakeItBack.canUse(c.player());
             case "liquefaction", "shake_loose", "skipping_stone" -> com.jayptucker.heroesevolved.quake.QuakeSkills.canTechnique(c, mechanic);
             case "saw_it_coming" -> com.jayptucker.heroesevolved.telepathy.SawItComing.canUse(c.player());
             case "supersonic" -> com.jayptucker.heroesevolved.sonic.Supersonic.canUse(c.player());
@@ -95,7 +90,6 @@ public final class ExpansionSkills {
 
     public static boolean activate(AbilityUseContext c, String mechanic) {
         switch (mechanic) {
-            case "singularity" -> { return com.jayptucker.heroesevolved.time.SingularityService.activate(c.player(), c.abilityLevel()); }
             case "phoenix" -> { return com.jayptucker.heroesevolved.pyro.PhoenixService.activate(c.player(), c.abilityLevel()); }
             case "absolute_zero" -> { return com.jayptucker.heroesevolved.cryo.AbsoluteZero.activate(c.player(), c.abilityLevel()); }
             case "last_one_standing" -> { return com.jayptucker.heroesevolved.regeneration.LastOneStanding.activate(c.player(), c.abilityLevel()); }

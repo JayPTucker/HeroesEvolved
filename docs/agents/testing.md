@@ -267,6 +267,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   the meltdown crowd now wait for `isPositionEntityTicking` before their clock starts; the flight rescue measures the
   flyer while the ally is carried; the anchored tornado's far cow stands inside the arena's barrier walls; Sylar's tests wait
   for every corner of his hall to come alive.
+  The same goes for a mob that walks out of its arena: the forming Wither is dragged eight blocks, into the next chunk over
+  when the arena is the last of its row, and hung at that edge past the check (one run in two hundred, December 2026).
+  Test ticks are a millisecond long, so count only those in which the far end is awake (`WitherGameTests`' first test).
 - **Pocket dimensions hide players at first.** For a few seconds after an arena dimension is built, a player in a chunk
   that isn't entity-ticking yet is invisible to `getEntitiesOfClass`. Wait for every corner of the room
   (`SylarCollectionGameTests.ready`), not just the boss's chunk.
@@ -296,7 +299,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   `RADIUS` (50) and catches every player; `serverWide(true)`, `radius(...)` and `catches(...)` change one setting
   inside a one-test batch, and `finally` puts it back with `reset()`. A test that checks who the stand-in fools must
   start a real field (`TimeStopService.start`), since a viewer no field holds sees through it.
-- **A test that waits while a field runs** needs its owner found each tick: Between Seconds and Still World keep the
+- **A test that waits while a field runs** needs its owner found each tick: Between Seconds and Freeze keep the
   `ServerPlayer` they were cast by (`OWNERS`), so a FakePlayer that is in neither the player list nor the world keeps
   its field. Never leave a FakePlayer in the player list across a tick: the server's time sync asks its connection for
   a channel and the test server crashes. `TimeBlocksGameTests` waits on water, a hopper and blasts this way.
@@ -366,6 +369,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   is false there whatever the chunk. Teleporting into a freshly forced chunk before its entities have loaded only passed
   when it happened to be ready (it failed every time in the smaller gifted suite): wait for `hasChunk` and
   `areEntitiesLoaded(chunk)` first (`VillagerMeltdownGameTests.villagersCarriedToTheSafePointCountAndStay`).
+  A count of ticks is no substitute: the ship's tests gave her four, and one run in six found nine pods of twelve
+  (`ColdRoom.keep` leaves a chunk that is still reading for the next second). They wait for it now (`ShipGameTests.awake`).
   One added there too early isn't found by its id either (`WitherGameTests.peterGoesForTheHeartsAndCountsInTheParty`
   failed on GitHub only): force the chunk, then wait for that and `isPositionEntityTicking`.
 - **Every `FakePlayer` shares one connection,** so a test that closes its fighters' channels closes everyone's, and vanilla
@@ -452,7 +457,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   or `server.getLevel(...)` returns null there.
 <!-- from fixing main's CI, December 2026 -->
 - **Tests that fail only in CI's big run (no re-run there).** Eight failed on main at once; the causes, to check first:
-  - *A key moved and the test still presses the old one,* or a number it hard-codes changed (Still World went to
+  - *A key moved and the test still presses the old one,* or a number it hard-codes changed (Freeze went to
     Shift + H; slowed time's rate is `TimeGeometry.interval(0)`, not 7). Read the numbers from the geometry class.
   - *Neighbouring tests' players are in range.* An operation that looks for players 32 blocks round is alarmed by the
     next test's: give it its own audience (`Convoy.only`, as `CompanyDroneGameTests` and `CompanyNoticeGameTests`).

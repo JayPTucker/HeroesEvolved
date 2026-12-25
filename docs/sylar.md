@@ -384,7 +384,7 @@ moving beats it.
 | **Blur** (9 o'clock) | from phase two | 1.2 s: three dashed lines assemble, each through one of you | He runs all three: 6 damage to anyone on a line | Step off the lines |
 | **Appraisal** (his signature) | from phase two | 0.8 s: a ring under you, a lens over it | Still on the ring: you hang in the air for three seconds while a schematic of your power assembles round you. Then 6 damage, and **your power goes into an empty case** | Get off the ring. Held: sneak again and again, or have a friend land a charged hit on him |
 | **Your Own** (a stolen case) | after Appraisal | 0.8 s: a line assembles from his hand toward you, in your power's colour | A bolt of your own power: 8 damage on the line. "Recognise it? Your power. My hands." | Step off the line; break the case |
-| **Every Hour** (10 o'clock) | the Masterwork | 3 s: ten hours of the dial assemble in violet; **two opposite hours blaze gold** | Stopped time over the ten: 8 damage and held still for two seconds. He is spent after it | Stand in a gold hour |
+| **Every Hour** (10 o'clock) | the Masterwork | 3 s: ten hours of the dial assemble in violet; **two opposite hours blaze gold** | Stopped time over the ten: 8 damage and held still for two seconds, and he takes the second it cost you (a mark lights behind his shoulders). He is spent after it | Stand in a gold hour |
 | **The Light at 6:14** (6 o'clock) | the Masterwork | 3 s: he rises over the dais; brass rays assemble outward from him, stopping at the pillars, so the shadows show | Everyone he can see: 14 damage and burning. He is spent after it | Get behind a pillar (or a mound of his own rubble) |
 
 Anyone who stands within three blocks of him is shoved back (5 damage). His moves aim at each fighter, so a party can't
@@ -506,8 +506,9 @@ End and his Collection.
 | --- | --- |
 | **An item from another mod** (a jar, a net, a soul gem, a stasis chamber, a lead, a root, a boat) | It never takes. He sees everything as machinery, and a brass cage closes round him, comes apart in his hand, and he steps out of it to **somebody else**, and leaves whoever tried it alone for 8 seconds. Alone with him, he steps out well away from you |
 | **Walling him in** with blocks, or digging him a hole | A second or two, then the same. Your blocks stay where you put them |
+| **Blinding him** with another mod's item, or standing him in one of its fences or fluids | Blinded, he walks as well as ever. Where his feet can't set out, he steps out after a second or two |
 | **Trying it again** | He throws you. A ring closes under your feet first (0.9 s): walk off it and nothing happens. He may do it the first time too, and always does the second. The throw itself does no damage; how you land is up to you |
-| **Stopped time** (Freeze, Selective Stasis, a Stasis Seal) | It has him for **one second**. Then the clock round him cracks and he walks in your stopped time, straight at you. After that nothing of time's catches him for 8 seconds |
+| **Stopped time** (Freeze, a touch that takes a second, Between Seconds held on Sylar, a Stasis Seal) | It has him for **one second**. Then the clock round him cracks and he walks in your stopped time, straight at you. After that nothing of time's catches him for 8 seconds |
 | **Slowed time** (Between Seconds, Slow Light, a speedster's perception) | The same: one second, then he moves at his own pace in it |
 | **An Offense Super**, any power's | It **stops him where he stands for 2 seconds**, his whole fight with him. The next one only hurts him until 8 seconds after that |
 | **A power's own walls** (ice, stone, a force field) | They hold until he breaks them or they end |
@@ -663,7 +664,7 @@ and the rest of the string misses.
 | The Drawn Cut | a few steps off | he folds over the sword, then is past you, down a 9-block lane: 11. Cornered, he turns and comes back |
 | From Above | mid | he leaps and comes down where you stood: 14, and it throws you. Cornered, a cut all round as he lands |
 | Full Circle | close, above all with two of you there | all round him: 9. From phase 2, twice, the second wider |
-| Stolen Second | from phase 2 | he stops one second and leaves three cuts standing across the road round you in violet; they land one after another while he is already doing something else: 11 each |
+| Stolen Second | from phase 2 | he stops one second and leaves three cuts of steel hanging in the air across the road round you, the way [Hiro's sword](relics.md#hiros-sword) leaves them, a violet lane under each; they land one after another while he is already doing something else: 11 each |
 | Out of Reach | crowded | a hop back, often with something behind it |
 
 **From phase 2 he sometimes cuts his breath short** and starts another string at once: count to be sure before you commit.
