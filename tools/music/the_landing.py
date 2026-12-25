@@ -204,10 +204,10 @@ AIR = [(FALLING, LANDED, ["D4", "A4", "D5"], .55, 3, .1), (title(0) - .65, title
 CROWD = [(FALLING + 3, LANDED, ["D3", "G3", "Bb3"], "ah", .7, 4, .1), (title(4), title(6), ["D3", "G3", "Bb3"], "ah", .6, 1.4, 1.4),
          (title(6), title(7.5), ["Eb3", "G3", "Bb3"], "ah", .8, .6, 1.8), (THRONE + .5, ANSWERS, ["D3", "Eb3"], "uh", .6, 3, .4),
          (ANSWERS, ORDERED + .2, ["Db3", "D3", "Ab3"], "oh", .85, .25, .1)]
-# The man: VOLUME TWO, everyone, and CHAPTER ONE.
-CALLS = [(title(1, 1.2), [("A4", .5), ("C5", 2.2, .35), ("A4", 2.2, .9)], .3, "far"),
-         (title(4, 1), [("G4", .45), ("Bb4", 2.2, .35), ("A4", 1.8, .8)], .7, "near"),
-         (title(6) + .1, [("Bb4", .4), ("D5", 3.1, .3), ("C5", .7, .4), ("A4", 1.8, .9)], .98, "near")]
+# The men: VOLUME TWO, everyone, and CHAPTER ONE.
+CALLS = [(title(1, 1.2) + .5, ["G4", ("A4", 2.2), ("G4", .6)], None, .3, "far"),
+         (title(4, 1) + .45, ["A4", ("Bb4", 2.3), ("A4", .6)], ["F4", "G4", "F4"], .7, "near"),
+         (title(6) + .5, ["C5", ("D5", 3.0), ("C5", .6), ("A4", .8)], ["F4", "G4", "F4", "E4"], .98, "near")]
 
 
 def air():
@@ -227,7 +227,8 @@ def crowd():
 
 
 def singer():
-    parts = before.sing_calls(CALLS, [], FRAMES, seed=176)
+    import voice
+    parts = voice.sing(CALLS, FRAMES, seed=176)
     return {name: parts[name] for name in ("voice", "voice_far")}
 
 
@@ -268,7 +269,8 @@ def drums():
 def strike():
     """They hit the ground: home, from the chord the whole fall leaned on, and nobody lets go of it until the title has begun."""
     import kit
-    parts = before.sing_calls([(LANDED - .5, [("A4", .5), ("D5", 1.2, .3), ("A4", 1.2, .9)], .8, "near")], [], FRAMES, seed=190)
+    import voice
+    parts = voice.sing([(LANDED, ["C5", ("D5", 1.3), ("C5", .4), ("A4", .8)], ["G4", "A4", "G4", "F4"], .8, "near")], FRAMES, seed=190)
     out = {name: blank() for name in ("bed", "basses", "sub", "violins", "horns", "piano_hands", "voices", "drums")}
     out["voice"] = parts["voice"]
     long = title(1) - LANDED + .2
@@ -300,14 +302,14 @@ PLAYED = {"strike": strike, "piano": piano, "singer": singer, "beds": beds, "vio
 DESK = {
     "piano_lead": (0, 80, (4000, .5), .36, .20, 1.0), "piano_hands": (0, 30, (2500, -2), .30, .10, 1.2), "bed": (0, 55, (2800, -1), .40, .12, 1.15),
     "basses": (0, 28, (900, -5), .14, .0, .9), "cello_song": (0, 60, (3000, -1), .42, .12, 1.0), "motor": (0, 70, (3000, 1), .24, .05, 1.1),
-    "voice": (0, 130, (3000, -1), .60, .36, 1.0), "voice_far": (0, 150, (3000, -2), .60, .9, 1.0), "violins": (0, 150, (3200, -1.5), .48, .22, 1.1),
+    "voice": (0, 130, None, .62, .36, 1.0), "voice_far": (0, 150, None, .70, .9, 1.0), "violins": (0, 150, (3200, -1.5), .48, .22, 1.1),
     "horns": (0, 80, (2200, -1), .55, .22, 1.1), "ticking": (0, 150, (3500, 0), .30, .18, 1.2), "vibes": (0, 250, (4000, 0), .35, .8, 1.2),
     "air": (0, 140, (2500, 0), .25, .30, 1.2), "voices": (0, 130, (3000, 0), .40, .45, 1.25), "sub": (0, 24, None, 0, 0, 0),
     "drums": (0, 26, (1800, -1), .30, .16, .9), "cymbal": (0, 300, (6000, 0), .35, .15, 1.0),
 }
 GIVE_WAY = {"violins": 4, "cello_song": 3, "voices": 4, "horns": 3, "piano_lead": 2, "bed": 1.5, "piano_hands": 1}
 # What each was turned up by when the user heard it (dB); "calling" is how loud the voice was where everyone else had stepped right back.
-FIXED = {"calling": .0936509, "piano_lead": 4.39, "piano_hands": 3.05, "bed": -4.88, "basses": .66, "cello_song": .41, "motor": 2.26, "voice": .19, "voice_far": -1.49,
+FIXED = {"calling": .0999128, "piano_lead": 4.39, "piano_hands": 3.05, "bed": -4.88, "basses": .66, "cello_song": .41, "motor": 2.26, "voice": -2.72, "voice_far": 2.74,
          "violins": 1.03, "horns": -1.75, "ticking": -4.19, "vibes": 3.12, "air": -4.32, "voices": -3.82, "sub": 2.85, "drums": 3.51, "cymbal": -4.43, "master": -.81, "after": .409}
 SCORE = desk.Score("the_landing", LENGTH, PLAYED, DESK, SILENT, GIVE_WAY, FIXED)
 

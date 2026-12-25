@@ -1,4 +1,9 @@
-"""One recorded singer, singing our own line: the high wordless call the series' music is known by.
+"""Recorded men singing our own line: the high wordless call the series' music is known by.
+
+    parts = sing([(12.5, ["C5", ("D5", 2.7), ("C5", .5)], ["G4", "A4", "G4"], 1, "near"), ...], frames)     # what a song uses
+    x = echoing(x)                                    # the quarter-second echo he sings through, and the whole call coming back
+
+One singer alone:
 
     v = Voice("m3")                                   # one singer of VocalSet (build/vocalset, never committed)
     v.call(out, start, [("G4", .5), ("A4", 2.6, .35), ("F4", 3.4, .8)], dyn=[(0, .3), (2.5, .7), (6.5, .1)],
@@ -15,8 +20,12 @@ into loud, one note's recording into the next one's, without a crossfade being h
 """
 import functools
 import glob
+import hashlib
+import inspect
 import os
+import pickle
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -178,8 +187,13 @@ LOUD = {"pp": .15, "straight": .45, "messa": .5, "vibrato": .6, "forte": .9, "be
 
 @functools.lru_cache(maxsize=None)
 def takes(singer, wanted=("straight", "belt", "forte"), vowels="iea"):
-    """Every held note of one singer, in the techniques named."""
+    """Every held note of one singer, in the techniques named (kept in build/vocalset once found)."""
     import soundfile as sf
+    made = "".join(inspect.getsource(part) for part in (track, held, Take)) + repr((singer, wanted, vowels, LOUD))
+    kept = os.path.join(SOURCE, "takes-%s-%s.pkl" % (singer, hashlib.sha1(made.encode()).hexdigest()[:10]))
+    if os.path.exists(kept):
+        with open(kept, "rb") as f:
+            return pickle.load(f)
     out = []
     for path in sorted(glob.glob(os.path.join(SOURCE, "**", singer + "_*.wav"), recursive=True)):
         stem = os.path.splitext(os.path.basename(path))[0].lower()
@@ -198,6 +212,10 @@ def takes(singer, wanted=("straight", "belt", "forte"), vowels="iea"):
             out.append(Take(x[a * HOP:b * HOP + 2048], f0[a:b], stem, vowel, LOUD[how]))
     if not out:
         raise FileNotFoundError("no recordings of singer %s in %s" % (singer, SOURCE))
+    mine = "%s.%d" % (kept, os.getpid())
+    with open(mine, "wb") as f:
+        pickle.dump(out, f)
+    os.replace(mine, kept)
     return out
 
 
@@ -359,6 +377,84 @@ class Voice:
         y = (soft * (1 - k) + y * k) * env * P.db(-22 * (1 - d))
         y = y * .1 * gain
         P.put(out, start, np.stack([y, y], axis=1).astype(np.float32), pan)
+
+
+# ----------------------------------------------------------------------
+# The men, together
+# ----------------------------------------------------------------------
+
+# (singer, seconds late, semitones off, dB, side, his mouth while he holds the note)
+HIGH = [("m9", 0, 0, 0, 0, "ea"), ("m9", .034, .05, -7, -.55, "e"), ("m11", .021, -.04, -4.5, .35, "eaa")]
+LOW = [("m11", 0, 0, 0, 0, "eaa"), ("m3", .03, .05, -4, -.5, "e"), ("m7", .02, -.04, -6, .45, "a")]
+UNDER = -6.0                                   # the lower men, against the high one (dB)
+PICKUP = .32                                   # seconds on the first note, before he is up on the one he holds
+
+
+def tone(x, shelf, dip):
+    """More ring over 3,200 Hz and less round 1,500: what the takes lack against the voice of the series."""
+    x = P.highpass(x, 150)
+    x = x + (10 ** (shelf / 20) - 1) * P.highpass(x, 3200, 2)
+    return x - dip * P.highpass(P.lowpass(x, 1750, 2), 1300, 2)
+
+
+def echoing(x, back=2.5):
+    """The echo he sings through, a quarter of a second and hardly quieter each time, and the whole call again `back` seconds later."""
+    x = x + P.echoes(x, .25, .7, 5, 7000, 300) * 1.05
+    return x + P.echoes(x, back, .42, 3, 3000, 300)
+
+
+def _one(job):
+    """One man's part in one call: (where it starts, his sound)."""
+    kind, start, notes, height, man, seed = job
+    who, late, off, db, side, mouth = man
+    v = Voice(who, belted=1, near=1.2, steady=.6, drift=.03, sag=.12, seed=seed)
+    notes = [(P.midi(q[0]) + off,) + tuple(q[1:]) for q in notes]
+    end = sum(q[1] for q in notes)
+    x = np.zeros((int((end + 5) * RATE), 2), np.float32)
+    if kind == "swell":
+        v.call(x, .05 + late, notes, [(0, .1), (end * .45, height), (end, .15)], [(0, "a"), (end, "ea")], opening=[(0, .05), (end * .5, .4), (end, .05)],
+               attack=end * .3, release=3, scoop=0, pan=side, gain=P.db(db), seed=seed)
+        return start - .05, x
+    up, h = notes[0][1], height
+    # He is hardest just before he lets go of the note he holds; in a line of long ones, of the last but one.
+    top = end - notes[-1][1] if len(notes) > 3 and notes[2][1] > 1.4 else up + notes[1][1]
+    v.call(x, .05 + late, notes, [(0, .72 * h), (up + .1, .86 * h), (top - .1, h), (top + .35, .74 * h), (end, .5 * h), (end + .7, .2 * h)],
+           [(0, "e"), (up, mouth), (end + 1, mouth)], opening=[(0, .55), (up + .2, .7), (top - .1, 1), (top + .4, .6), (end + .7, .3)],
+           attack=.05, release=.75, cry={}, pan=side, gain=P.db(db), seed=seed)
+    return start - .05, x
+
+
+def sing(calls, frames, swells=(), seed=1):
+    """{"voice", "voice_far", "voice_glide"}. A call is (when he is up on the note he holds, high line, low line or None, how hard, "near" or
+    "far"); a line is [first note, (note, seconds), (note, seconds), ...], and the low men's names go under the high ones, note for note.
+    A swell is (when, note, seconds, how hard): one note from nothing and back, the other thing he does."""
+    jobs, where = [], []
+    for i, (arrives, high, low, height, place) in enumerate(calls):
+        lengths = [PICKUP] + [q[1] for q in high[1:]]
+        for group, men in (((high[0], *(q[0] for q in high[1:])), HIGH), (low, LOW)):
+            for k, man in enumerate(men if group else ()):
+                jobs.append(("cry", arrives - PICKUP, list(zip(group, lengths)), height, man, 10 * (seed + i) + k + (5 if men is LOW else 0)))
+                where.append(("voice" if place == "near" else "voice_far", men is LOW))
+    for i, (start, note, seconds, height) in enumerate(swells):
+        for side in (-1, 1):                                                    # two of him, never quite together
+            jobs.append(("swell", start + .23 * (side + 1), [(note, seconds)], height, ("m9", 0, .03 * side, 0, .45 * side, "ea"), 1000 * seed + 2 * i + side))
+            where.append(("voice_glide", False))
+    out = {}
+    for singer in sorted({j[4][0] for j in jobs}):                              # (found once, not by every worker)
+        takes(singer)
+    with ProcessPoolExecutor(6) as pool:
+        for (part, low), (start, x) in zip(where, pool.map(_one, jobs)):
+            y = out.setdefault((part, low), np.zeros((frames, 2)))
+            i = int(start * RATE)
+            x = x[max(0, -i):]
+            i = max(0, i)
+            n = min(len(x), frames - i)
+            if n > 0:
+                y[i:i + n] += x[:n]
+    parts = {name: np.zeros((frames, 2)) for name in ("voice", "voice_far", "voice_glide")}
+    for (part, low), y in out.items():
+        parts[part] += tone(y, 4, .3) * P.db(UNDER) if low else tone(y, 10, .45)
+    return {name: y.astype(np.float32) for name, y in parts.items()}
 
 
 def main():

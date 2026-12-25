@@ -21,9 +21,9 @@ and they liked everything from the fall on, which is the tune over a steady bar 
 THE CLOCK is seconds from where the film begins, with both Peter and Claire there; G(0) = 126.65 is his last line. In the game the lengths
 change: endgame/EndingScore.java has these beats too, and finds its place by them. Move one here and it moves there.
 
-The voice is What the Sky Let Go's (voice.py, the tenor m3), after the user's second example, l1-E6pZtW-4 from 3:00 to 4:50, measured: two-note
-sighs, held still for two seconds, down again over most of a second, far apart, answered lower and farther off, each coming back two and a
-half seconds later, with glides seconds long behind them. The notes are our own; nothing from it is copied, sampled or encoded here.
+The voices are What the Sky Let Go's (voice.py: one high man, and lower men under him on the near calls), after both of the user's examples,
+measured: up a step in a fifth of a second, held dead still for two seconds and more, off it at once, far apart, through a quarter-second echo,
+the whole call coming back two and a half seconds later. The notes are our own; nothing from them is copied, sampled or encoded here.
 
 Recorded instruments only (players.py); the one oscillator is a sine under the basses. VocalSet 1.2, CC BY 4.0: credit it where this ships.
 """
@@ -478,65 +478,38 @@ def crowd():
     return {"voices": out}
 
 
-# The man: (when, [(note, seconds[, how long the slide takes])], how hard he cries, how far off). Never over the D5 at the top of his voice.
+# The men (voice.py): (when he is up on the note he holds, his line, the lower men's notes under it, how hard, how far off). Never over the D5 at
+# the top of the voice in the references. The first note of a line is only the step up; it comes before the time given.
 CALLS = [
-    (A.at(2, 1), [("D4", .5), ("G4", 2.4, .35), ("E4", 2.0, .8)], .34, "far"),
-    (17.1, [("A4", .4), ("D5", 2.9, .3), ("A4", 1.5, .9)], .92, "near"),                         # the fire takes them
-    (22.3, [("A4", .4), ("C5", 3.0, .35), ("A4", 3.6, 1.3)], .86, "near"),                       # time stops while he holds it, and he comes down off it alone
-    (BURST + .3, [("Bb4", .4), ("D5", 2.4, .3), ("C5", .6, .35), ("A4", 2.6, .9)], .85, "near"),  # the blade
-    (D.at(2, 2), [("D4", .5), ("F4", 2.4, .35), ("D4", 2.2, .9)], .3, "far"),
-    (E.at(4, 1.2), [("A4", .45), ("C5", 2.2, .35), ("A4", 2.2, .9)], .28, "far"),
-    (E.at(9, .5), [("G4", .45), ("C5", 2.1, .35), ("Bb4", 2.0, .8)], .5, "far"),
-    (E.at(12) - .1, [("Bb4", .4), ("D5", 2.8, .3), ("C5", .6, .35), ("A4", 2.8, .9)], .92, "near"),  # it stops here
-    (F.at(1, 1), [("D4", .5), ("F4", 2.4, .4), ("D4", 2.2, 1.0)], .28, "far"),
-    (F.at(3, 1), [("D4", .5), ("Eb4", 2.6, .4), ("D4", 2.2, 1.1)], .28, "far"),
-    (SLIP + .35, [("A4", .45), ("D5", 2.4, .35), ("A4", 2.4, 1.0)], .92, "near"),                # she slips
-    (LEAP + .25, [("A4", .4), ("D5", 2.9, .3), ("C5", .6, .35), ("A4", 2.4, .9)], 1, "near"),    # he goes after her
-    (M.at(2, .8), [("A4", .45), ("C5", 2.2, .35), ("G4", 2.4, .9)], .62, "near"),                # and from here the island: sighs, far apart
-    (M.at(4, .6), [("D4", .5), ("F4", 2.1, .35), ("D4", 2.2, .9)], .4, "far"),
-    (M.at(5, 1), [("G4", .5), ("Bb4", 2.2, .35), ("A4", 2.2, .8)], .56, "near"),
-    (M.at(6, 2.4), [("D4", .5), ("F4", 2.0, .35), ("E4", 2.0, .9)], .46, "far"),
-    (M.at(7, 1), [("G4", .45), ("Bb4", 1.9, .35), ("C5", 2.3, .3), ("A4", 1.4, .9)], .84, "near"),
-    (M.at(9) - .15, [("Bb4", .4), ("D5", 3.3, .3), ("C5", .7, .4), ("A4", 2.4, 1.0)], 1, "near"),
-    (M.at(10, 2.6), [("A4", .5), ("C5", 2.0, .4), ("A4", 2.8, 1.1)], .4, "far"),
-    (N.at(2, .4), [("F4", .5), ("A4", 2.0, .4), ("G4", 2.4, 1.1)], .28, "far"),
-    (N.at(3, 2), [("D4", .5), ("F4", 2.2, .4), ("D4", 2.6, 1.2)], .22, "far"),
+    (A.at(2, 1) + .5, ["F4", ("G4", 2.3), ("F4", .6)], None, .34, "far"),
+    (17.5, ["C5", ("D5", 2.7), ("C5", .6)], ["G4", "A4", "G4"], .92, "near"),                    # the fire takes them
+    (22.7, ["Bb4", ("C5", 3.0), ("A4", 1.6)], ["F4", "G4", "F4"], .86, "near"),                  # time stops while he holds it, and he comes down off it alone
+    (BURST + .7, ["C5", ("D5", 2.5), ("C5", .6), ("A4", 1.0)], ["F4", "G4", "F4", "E4"], .85, "near"),  # the blade
+    (D.at(2, 2) + .5, ["D4", ("E4", 2.3), ("D4", .6)], None, .3, "far"),
+    (E.at(4, 1.2) + .45, ["G4", ("A4", 2.2), ("G4", .6)], None, .28, "far"),
+    (E.at(9, .5) + .45, ["G4", ("A4", 2.1), ("G4", .6)], None, .5, "far"),
+    (E.at(12) + .3, ["C5", ("D5", 2.9), ("C5", .6), ("A4", 1.0)], ["F4", "G4", "F4", "E4"], .92, "near"),  # it stops here
+    (F.at(1, 1) + .5, ["C4", ("D4", 2.3), ("C4", .6)], None, .28, "far"),
+    (F.at(3, 1) + .5, ["D4", ("Eb4", 2.5), ("D4", .6)], None, .28, "far"),
+    (SLIP + .8, ["C5", ("D5", 2.4), ("C5", .6)], ["G4", "A4", "G4"], .92, "near"),               # she slips
+    # From here to the end of the island as it stood in the sample the user chose (December 25, 2026).
+    (166.87, ["C5", ("D5", 2.7), ("C5", .5)], ["G4", "A4", "G4"], 1, "near"),                    # he goes after her
+    (175.42, ["G4", ("A4", 2.3), ("G4", .6)], ["D4", "E4", "D4"], .72, "near"),                  # and from here the island: far apart
+    (183.32, ["D4", ("E4", 2.2), ("D4", .6)], None, .6, "far"),
+    (187.72, ["F4", ("G4", 2.2), ("F4", .6)], ["C4", "D4", "C4"], .7, "near"),
+    (195.72, ["Bb4", ("C5", 2.8), ("Bb4", .5)], ["F4", "G4", "F4"], .88, "near"),
+    (202.67, ["C5", ("D5", 3.2), ("C5", .6), ("Bb4", .5)], ["G4", "A4", "G4", "F4"], 1, "near"),
+    (M.at(10, 2.6) + .5, ["G4", ("A4", 2.0), ("G4", .6)], None, .4, "far"),
+    (N.at(2, .4) + .5, ["F4", ("G4", 2.0), ("F4", .6)], None, .28, "far"),
+    (N.at(3, 2) + .5, ["C4", ("D4", 2.2), ("C4", .6)], None, .22, "far"),
 ]
-# Behind the sighs, so slow that nobody hears a note begin: (when, notes, how hard).
-GLIDES = [(M.at(3, 1), [("A4", 1.6), ("D5", 4.2, 3.4), ("A4", 4.6, 3.6)], .5), (M.at(5, 2), [("D4", 1.6), ("A4", 4.4, 3.4), ("F4", 4.0, 3.2)], .55), (STOP - .6, [("C5", 1.0), ("A4", 3.4, 2.8), ("G4", 3.0, 2.6)], .5)]
-
-
-def sing_calls(calls, glides, frames, seed=160):
-    """The man's calls, near, far, and the glides behind them (the_landing.py sings through this too)."""
-    import voice
-    v = voice.Voice(sky.SINGER, belted=.75)
-    parts = {name: np.zeros((frames, 2), np.float32) for name in ("voice", "voice_far", "voice_glide")}
-    for i, (start, notes, height, where) in enumerate(calls):
-        sung = [(P.midi(q[0]), *q[1:]) for q in notes]
-        total, up = sum(q[1] for q in sung), sung[0][1]
-        last = total - sung[-1][1]
-        climbs = sung[-1][0] >= sung[-2][0]
-        peak = total - .4 if climbs else last - .15
-        end, cry = .95 if climbs else .22, .35 + .65 * height
-        opening = [(0, .12), (up + .1, .2), ((up + peak) / 2, .55 * cry), (peak, cry), (max(last + .9, peak + .1), cry if climbs else .6 * cry), (total, .9 * cry if climbs else .08)]
-        dyn = [(0, .6 * height), (up + .2, .85 * height), (peak, height), (max(last + 1, peak + .1), .85 * height), (total, end * height)]
-        if height > .7:
-            mouth = [(0, "i"), (up + .3, "i"), ((up + max(last, up + 1)) / 2 + .2, "e"), (max(last, up + 1.2), "e"), (max(last, up + 1.2) + .9, "e" if climbs else "ea"), (total + 1, "e" if climbs else "a")]
-        else:
-            mouth = [(0, "i"), (up + .15, "i"), (up + 1.1, "ea"), (last + .6, "eaa"), (total + .5, "a")]
-        v.call(parts["voice" if where == "near" else "voice_far"], start, sung, dyn, mouth, opening=opening, gain=P.db(6 * (1 - height)),
-               attack=.3 if where == "far" else .16, release=1.4, scoop=1.2, seed=seed + i)
-    for i, (start, notes, height) in enumerate(glides):
-        sung = [(P.midi(q[0]), *q[1:]) for q in notes]
-        total = sum(q[1] for q in sung)
-        for side in (-1, 1):                                                   # two of him, never quite together
-            v.call(parts["voice_glide"], start + .23 * (side + 1), sung, [(0, .1), (total * .45, height), (total, .15)], [(0, "a"), (total, "ea")],
-                   opening=[(0, .05), (total * .5, .35), (total, .05)], gain=1, attack=2.2, release=3, scoop=0, seed=seed + 60 + 2 * i + side, pan=.45 * side)
-    return parts
+# Behind them, one note from nothing and back, so slow that nobody hears it begin: (when, note, seconds, how hard).
+SWELLS = [(M.at(3, 1), "A4", 8.5, .5), (M.at(5, 2), "F4", 8.0, .55), (STOP - .6, "A4", 6.5, .5)]
 
 
 def singer():
-    return sing_calls(CALLS, GLIDES, SCORE_FRAMES)
+    import voice
+    return voice.sing(CALLS, SCORE_FRAMES, SWELLS, seed=160)
 
 
 # ----------------------------------------------------------------------
@@ -638,8 +611,8 @@ DESK = {
     "basses": (-21.0, 28, (900, -5), .14, .0, .9),
     "cello_song": (-22.5, 60, (3000, -1), .44, .14, 1.0),
     "motor": (-25.0, 70, (3000, 0), .28, .06, 1.1),
-    "voice": (-18.2, 130, (3000, -1), .60, .36, 1.0),
-    "voice_far": (-28.5, 150, (3000, -2), .60, .9, 1.0),
+    "voice": (-17.8, 130, None, .62, .36, 1.0),
+    "voice_far": (-27.0, 150, None, .70, .9, 1.0),
     "voice_glide": (-30.0, 180, (3000, -2), .5, 1.0, 1.3),
     "violins": (-19.6, 150, (3200, -1.5), .50, .24, 1.1),
     "horns": (-23.5, 80, (2200, -1), .55, .22, 1.1),

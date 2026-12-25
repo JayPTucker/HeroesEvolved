@@ -179,7 +179,19 @@ is Shenkar (L. Shankar), trained in Indian classical singing:
 - **Looked at and left:** ten solo aalaps on Freesound by `sankalp` (CC BY 4.0): the Carnatic singer holds nothing above G#4, the Hindustani one nothing above D#4.
 
 Two samples were sent on December 25, 2026, the same 49 s of the ending: high like the clips (`m9` and `m11`), and a fourth lower with three men (`m11`, `m3`,
-`m7`). **No verdict yet;** `how_it_ends`, `the_landing` and `what_the_sky_let_go` still have the old voice, and going into main waits for it.
+`m7`). The verdict: **"High was my favorite, lower was good, I feel like it can be mixed into high."** So a track of ours has both:
+
+- **Write a call for `voice.sing`,** which every track uses: when he is up on the note he holds, the high line, the lower men's notes, how hard, near or far.
+  `HIGH` and `LOW` say who sings, `UNDER` how far the low men stand under him (-6 dB before their duller tone, about 8 dB as heard). The bus then goes through
+  `voice.echoing` (`desk.Score` does it).
+- **Give the low men their own notes of the chord,** a third to a fifth under and never closer, and only on near calls. A far call is the high man alone.
+- **Mostly steps:** pickup (.32 s, always before the time given, so the held note lands on the beat), a step up, the hold, off it in .6 s. The slow slides that stood behind
+  the calls are one swelling note each now (`SWELLS`).
+- **Clicks and beating look alike** in the level per 10 ms (two lines a fourth apart ripple by 4 to 6 dB). Look at 9 to 16 kHz in 3 ms windows instead: a click stands
+  far over the 60 ms round it there, and these stay within 4 dB.
+
+All three tracks (`how_it_ends`, `the_landing`, `what_the_sky_let_go`) were sung again like this the same day, with no beat moved, and sent. **No verdict on that yet.** The OGGs
+in the mod still have the old voice: when it is passed, run `ship.py`, change the singers named in `credits.txt` (male 9 and male 11 above, male 11, male 3 and male 7 below), and only then merge into main.
 
 **The whole ending** (`how_it_ends.py`, then `the_landing.py`; December 25, 2026; **in the mod**, as `how_it_ends.ogg`; the verdict on the
 second version: "I like that", and "pretty solid" once the crash was filled).

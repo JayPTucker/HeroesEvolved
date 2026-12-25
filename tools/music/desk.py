@@ -17,6 +17,7 @@ sys.path.insert(0, HERE)
 import players as P  # noqa: E402  (first: it puts build/audio-tools on the path)
 import numpy as np  # noqa: E402
 
+import voice  # noqa: E402
 import what_the_sky_let_go as sky  # noqa: E402
 
 RATE = P.RATE
@@ -103,9 +104,8 @@ class Score:
             x = x + (10 ** (high[1] / 20) - 1) * P.highpass(x, high[0], 1)
         mid, side = x.mean(axis=1), (x[:, 0] - x[:, 1]) / 2 * width
         x = np.stack([mid + side, mid - side], axis=1)
-        if name in ("voice", "voice_far"):                                    # sung twice, once from each side, and the whole call comes back
-            x = sky.doubled(x)
-            x = x + self.apart(x, lambda y: P.echoes(y, 2.5, .4, 3, 2600))
+        if name in ("voice", "voice_far"):
+            x = self.apart(x, voice.echoing)
         if name in ("piano_lead", "vibes"):
             x = x + self.apart(x, lambda y: P.echoes(y, 1.45, .28, 4, 1800)) * .7
         x = x * P.db(self.fixed[name] if self.fixed else loud - sky.loudest(x))

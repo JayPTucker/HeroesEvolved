@@ -15,9 +15,9 @@ a pedal held for a minute while everything over it changes) and something wooden
 turns out to have been in A flat major all along, and everyone plays it. Then the piano is alone again and stops on the
 second-last note.
 
-Over it one man's voice calls without words (CALLS), as in the series: a slide up into a note, held without a shake while it
-opens, then a glide down onto a lower one, and the whole call coming back out of the distance. He is far off in the crater,
-near from bar 13, hardest at bar 31, where everything stops and leaves him hanging, and far off again at the end.
+Over it men call without words (CALLS), as in the series: up a step into a note, dead still on it while it opens, off it at once,
+and the echo has the rest; one high, and from bar 13 lower ones under him. They are far off in the crater, near from bar 13,
+hardest at bar 31, where everything stops and leaves them hanging, and far off again at the end.
 
 The form (bars counted from 0; the title's film begins at 0 and its lettering comes under the lens as the tune starts):
    0-1   what is left of the strike, a long way off; the air over the crater.
@@ -50,7 +50,6 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 PARTS = os.path.join(ROOT, "build", "music-parts", NAME)
 PREVIEW = os.path.join(ROOT, "build", "music-preview")
 BARS, TAIL = 42, 9.0
-SINGER = "m3"      # voice.py: a tenor of VocalSet, the nearest of its eleven men in tone to the voice in the references
 KEY = -3            # written in F minor, sounding in D minor: a minor third lower the tune sits in the piano's warm octave
 
 
@@ -440,51 +439,34 @@ def drums():
     return {"drums": out, "cymbal": metal}
 
 
-# The voice: one man, no words, calling. In both of the user's references he does the same few things: slides up a step into a
-# note, stands on it without the least shake, lets go and glides down onto a lower one, and stays there while the
-# room carries it off. (bar, beat, [(note, beats[, seconds the slide takes])], how hard he cries at the top, how far off)
-# He starts where a man speaks and never goes over the D5 (F5 as written) that is the top of the voice in Peter's theme:
-# any higher and a man's voice is heard as a woman's.
-CALLS = [(0, 1, [("Bb4", .5), ("C5", 2.2, .3), ("Ab4", 3.4, .8)], .45, "far"),
-         (9, 1, [("G4", .5), ("Bb4", 2.6, .35), ("G4", 3.6, .8)], .45, "far"),
-         (13, 1, [("G4", .5), ("Bb4", 2.4, .35), ("Ab4", 3.6, .7)], .6, "near"),
-         (15, 1, [("C5", .5), ("Eb5", 2.6, .35), ("Db5", 3.8, .8)], .68, "near"),
-         (19, 1, [("Bb4", .5), ("Eb5", 3, .4), ("C5", 3.3, .7)], .72, "near"),
-         (21, 1, [("C5", .5), ("F5", 3, .4), ("Eb5", 3.3, .7)], .8, "near"),
-         (23, 1, [("Bb4", .5), ("Eb5", 3, .4), ("F5", 3.5, .3), ("E5", 4, .5)], .95, "near"),
-         (27, 1, [("C5", .5), ("Eb5", 2.8, .35), ("C5", 3.5, .7)], .85, "near"),
-         (29, 1, [("C5", .5), ("F5", 3, .4), ("Db5", 3.3, .8)], .92, "near"),
-         (31, 1, [("C5", .5), ("Eb5", 3, .35), ("F5", 3.8, .3), ("C5", 5, 1.1)], 1, "near"),
-         (39, 2, [("Bb4", .5), ("C5", 2.6, .35), ("Ab4", 3.8, .9)], .42, "far")]
+# The voices: men, no words, calling, as the voice of the series does (docs/agents/audio.md, "The wail"): up a step into a note,
+# dead still on it, off it at once, and the echo has the rest. (bar, beat he is up on it, first note, [(note, beats)], the lower men's
+# notes, how hard, how far off)
+# He never goes over the D5 (F5 as written) that is the top of the voice in Peter's theme: any higher and a man is heard as a woman.
+CALLS = [(0, 1.5, "Bb4", [("C5", 2.2), ("Bb4", .8)], None, .45, "far"),
+         (9, 1.5, "F4", [("G4", 2.5), ("F4", 1)], None, .45, "far"),
+         (13, 1.5, "Ab4", [("Bb4", 2.4), ("Ab4", 1)], ["F4", "G4", "F4"], .6, "near"),
+         (15, 1.5, "Db5", [("Eb5", 2.6), ("Db5", 1)], ["Ab4", "Bb4", "Ab4"], .68, "near"),
+         (19, 1.5, "Db5", [("Eb5", 3), ("C5", 1.2)], ["Ab4", "Bb4", "G4"], .72, "near"),
+         (21, 1.5, "Eb5", [("F5", 3), ("Eb5", 1.2)], ["Bb4", "C5", "Ab4"], .8, "near"),
+         (23, 1.5, "Db5", [("Eb5", 3), ("F5", 3.5), ("E5", 3)], ["Ab4", "Bb4", "C5", "Bb4"], .95, "near"),
+         (27, 1.5, "Db5", [("Eb5", 2.8), ("C5", 1.2)], ["Ab4", "Bb4", "Ab4"], .85, "near"),
+         (29, 1.5, "Eb5", [("F5", 3), ("Db5", 1.2)], ["Bb4", "C5", "Bb4"], .92, "near"),
+         (31, 1.5, "Db5", [("Eb5", 3), ("F5", 3.8), ("Eb5", .6), ("C5", 2)], ["Bb4", "C5", "Db5", "Bb4", "G4"], 1, "near"),
+         (39, 2.5, "Bb4", [("C5", 2.6), ("Ab4", 1)], None, .42, "far")]
 
 
 def singer():
     import voice
-    v = voice.Voice(SINGER, belted=.75)
-    parts = {"voice": blank(), "voice_far": blank()}
-    for i, (bar, beat, notes, height, where) in enumerate(CALLS):
-        sung, b = [], beat
-        for note, length, *slide in notes:
-            sung.append((pitch(note), span(bar, b, length), *slide))
+    calls = []
+    for bar, beat, first, notes, low, height, where in CALLS:
+        high, b = [pitch(first)], beat
+        for note, length in notes:
+            high.append((pitch(note), span(bar, b, length)))
             b += length
-        total = sum(q[1] for q in sung)
-        up = sung[0][1]
-        last = total - sung[-1][1]                                                # where he lets go of the last-but-one note
-        climbs = sung[-1][0] >= sung[-2][0] - 1                                    # it only leans: the cry goes on to the end
-        peak = total - .5 if climbs else last - .15
-        end = .9 if climbs else .22
-        cry = .35 + .65 * height                                                  # how bright and belted the top is
-        # The tone opens through the whole of the long note: closed at first, wide just before he lets go.
-        opening = [(0, .12), (up + .1, .2), ((up + peak) / 2, .55 * cry), (peak, cry), (max(last + .9, peak + .1), .6 * cry if not climbs else cry),
-                   (total, .8 * cry if climbs else .08)]
-        dyn = [(0, .6 * height), (up + .2, .85 * height), (peak, height), (max(last + 1, peak + .1), .85 * height), (total, end * height)]
-        if height > .7:
-            mouth = [(0, "i"), (up + .4, "i"), ((up + last) / 2 + .2, "e"), (max(last, up + 1.5), "e"), (max(last, up + 1.5) + .9, "ea" if not climbs else "e"), (total, "a" if not climbs else "e")]
-        else:
-            mouth = [(0, "i"), (up + .15, "i"), (up + 1.1, "ea"), (last + .4, "eaa"), (total, "a")]
-        v.call(parts["voice" if where == "near" else "voice_far"], at(bar, beat), sung, dyn, mouth, opening=opening,
-               gain=P.db(6 * (1 - height)), attack=.3 if where == "far" else .16, release=1.6, scoop=1.2, seed=60 + i)
-    return parts
+        calls.append((at(bar, beat), high, low and [pitch(n) for n in low], height, where))
+    parts = voice.sing(calls, FRAMES, seed=60)
+    return {name: parts[name] for name in ("voice", "voice_far")}
 
 
 PLAYED = {"piano": piano, "voice": singer, "beds": beds, "cello_song": cello_song, "violins": violins, "horns": horns, "ticking": ticking,
@@ -501,8 +483,8 @@ DESK = {
     "bed": (-22.0, 55, (2800, -1), .40, .12, 1.15),
     "basses": (-20.0, 28, (900, -5), .14, .0, .9),
     "cello_song": (-22.5, 80, (3000, -1), .45, .14, 1.0),
-    "voice": (-18.2, 130, (3000, -1), .60, .34, 1.0),
-    "voice_far": (-27.0, 150, (3000, -2), .60, .9, 1.0),
+    "voice": (-17.8, 130, None, .62, .34, 1.0),
+    "voice_far": (-26.0, 150, None, .70, .9, 1.0),
     "violins": (-20.6, 150, (3200, -1.5), .48, .22, 1.1),
     "horns": (-25.0, 80, (2200, -2), .55, .22, 1.1),
     "ticking": (-28.5, 150, (3500, 0), .30, .22, 1.2),
@@ -550,16 +532,6 @@ def limit(x, ceiling, reach=.006):
     return x * gain[:, None], gain
 
 
-def doubled(x):
-    """The one voice, with itself a few hundredths of a second and a few cents away at either side, quieter."""
-    n = np.arange(len(x))
-    y = x.astype(np.float64)
-    for side, (late, depth, rate) in enumerate(((.021, .0016, .31), (.031, .0019, .23))):
-        when = n - (late + depth * np.sin(2 * np.pi * rate * n / RATE + side)) * RATE
-        y[:, side] += .42 * np.interp(when, n, x[:, side], left=0)
-    return y
-
-
 def treat(item):
     name, setting = item
     loud, low, high, hall, far, width = setting
@@ -571,12 +543,11 @@ def treat(item):
     x = np.stack([mid + side, mid - side], axis=1)
     if name == "ticking":
         x = x + P.echoes(x, .72, .5)
-    if name.startswith("voice"):                                              # sung twice, once from each side
-        x = doubled(x)
     if name in ("piano_lead", "vibes"):
         x = x + P.echoes(x, 1.45, .28, 4, 1800) * .7
-    if name.startswith("voice"):                                              # the whole call comes back, three beats on
-        x = x + P.echoes(x, 2.86, .4, 3, 2600)
+    if name in ("voice", "voice_far"):                                        # the whole call comes back three beats on
+        import voice
+        x = voice.echoing(x, 2.86)
     x = x * P.db(loud - loudest(x))
     if name in GIVE_WAY:
         x = x * P.db(-GIVE_WAY[name] * calling())[:, None]
