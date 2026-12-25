@@ -1,4 +1,4 @@
-// The new world's own Eclipse over its struck sun (uitest/NewEclipsePreview): every stage, with the flare on its way, and the real one. Never bundled into the mod JAR.
+// The new world's own Eclipse over its struck sun (uitest/NewEclipsePreview): every stage, with the flare on its way, and the real one (-Ponly=<parts of shots' names, commas between> for some). Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -14,6 +14,7 @@ allprojects {
                         gameDirectory = project.file('build/new-eclipse-preview')
                         programArguments.addAll('--width', '1100', '--height', '800')
                         systemProperty('heroes.preview.new_eclipse', 'true')
+                        systemProperty('heroes.preview.only', (findProperty('only') ?: '').toString())
                     }
                 }
             }

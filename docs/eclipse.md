@@ -1,7 +1,7 @@
 # The Eclipse
 
-The Eclipse is how powers enter the world. It is a total solar eclipse that falls on every tenth
-Minecraft day (`eclipse.intervalDays`, default 10), with totality centred on noon. The first comes
+The Eclipse is how powers enter the world. It is a total solar eclipse that falls on every twentieth
+Minecraft day (`eclipse.daysApart`, default 20: every six hours and forty minutes of play), with totality centred on noon. The first comes
 the noon after the first night anyone spends out of the bunker.
 
 Sylar has been stealing its light for years and keeping it in the End Dragon's shape he wore. When he dies for the last
@@ -17,10 +17,14 @@ stasis bunker into the world (and earns "What happened...?"), the calendar is se
 they spend outside is a starfall night and the world's first Eclipse, the one that always brings
 Space-Time, comes at the noon after it. If they come out with less than a quarter of the night left
 (or after dawn), a whole night still comes first: the Eclipse is the day after next. From then on an
-Eclipse falls every tenth day. Only the first player out sets it; nobody after moves it, and a world
+Eclipse falls every twentieth day. Only the first player out sets it; nobody after moves it, and a world
 that has already had an Eclipse keeps its calendar. With the bunker switched off, or until someone
-comes out, Eclipse day is the tenth day of the world (days 10, 20, 30..., counting the first day as
+comes out, Eclipse day is the twentieth day of the world (days 20, 40, 60..., counting the first day as
 day 1).
+
+**A world already under way** keeps the Eclipse it was waiting for: until December 2026 they came every tenth day, so in such a world the next
+one still comes on the day its calendar says, and the ones after it are twenty days apart. The same goes for a server that changes
+`eclipse.daysApart`. (The setting has a new name, so a config file from before, which said ten, doesn't hold on to it.)
 
 A solar eclipse can only happen at a new moon, so the Overworld's lunar month is stretched to the
 Eclipse interval. Eclipse day is always a new moon. The moon waxes afterwards, is full halfway between Eclipses, and wanes back to new. The moon
@@ -30,14 +34,15 @@ are unchanged.
 
 There is only ever one moon. While an Eclipse is under way the moon is the one in front of the sun,
 so the usual moon opposite the sun is not drawn; an Eclipse started by hand in the evening no longer
-shows a second, full moon rising in the east.
+shows a second, full moon rising in the east. The moon in front of the sun is only drawn there: the clock, the nights and
+the moon's phases run on as they would without it.
 
 The schedule follows the day clock, not a tick counter. Sleeping skips nights but not Eclipse days.
 A server that starts mid-Eclipse joins it in progress, so the peak still lands at noon. Winding
 time back with `/time set` lets an earlier Eclipse day fire again; a day never hosts two.
 Skipping time forward past an Eclipse (`/time add 2d`, or `/time set` to a later day) never loses it or the powers it
 hands out: the missed Eclipse comes at the next noon instead (today's, if its first contact is still ahead), and the
-ten-day cycle counts on from there. Before the story has set the first Eclipse, the story still sets it.
+twenty-day cycle counts on from there. Before the story has set the first Eclipse, the story still sets it.
 It never crosses the sun while the first of you falls into [the new world](the-new-world.md): an Eclipse due that day, or
 already on its way, comes the day after instead, with the powers it hands out.
 
@@ -52,11 +57,11 @@ wall; it won't go on a floor or a ceiling, and it falls if its wall goes.
 
 | | |
 | --- | --- |
-| Header | The day (**DAY 23**) and tonight's moon, as it will rise |
+| Header | The day (**DAY 33**) and tonight's moon, as it will rise |
 | Grid | This cycle's days, five to a row: the days gone crossed out in red, today ringed, and the last, the Eclipse's day, a black sun in a gold ring |
 | Foot | How long until it: **IN 3 DAYS**, **TODAY · NOON** on Eclipse day, **ECLIPSE NOW** while it happens |
-| Use it | Reads the same in words: "Day 23. The next Eclipse is day 30: in 7 days, at noon." |
-| Comparator | 15 while an Eclipse is under way, 14 on its day, one less for each day before (so 5 nine days out) |
+| Use it | Reads the same in words: "Day 33. The next Eclipse is day 40: in 7 days, at noon." |
+| Comparator | 15 while an Eclipse is under way, 14 on its day, one less for each day before (so 5 nine days out, and nothing from two weeks out) |
 
 It keeps the server's own calendar, so a skipped day or a moved Eclipse shows at once; Jade shows the countdown too.
 A cycle longer than thirty days (a server setting) shows only the countdown.
@@ -65,9 +70,12 @@ A cycle longer than thirty days (a server setting) shows only the countdown.
 
 | Phase | Default length | What happens |
 | --- | --- | --- |
-| Approach | 3 min (`approachTicks`) | A dark square moon slides steadily onto the square sun, darkening to the title screen's blue-black as it covers it. Daylight barely changes until the last sliver; then a pale rim and a soft corona appear, and the last light blazes on the moon's upper corner as a warm bead with a long level streak. |
-| Totality | 3.5 min (`totalityTicks`) | The umbra sweeps over everyone outside, the sky goes near-night and the stars come out. The black square looks as it does on the title screen: a thin pale rim, warm on the side the light left, a soft blue-white corona and faint green and violet light around it, and a held glow on the hot corner that moves to the opposite corner, where the sun will return. **Dormant powers are handed out, and every power is suppressed.** |
-| Departure | 3 min (`departureTicks`) | The first light flares on the moon's lower corner, the moon slides off the other side and daylight returns. Powers work again. |
+| Approach | 3 min (`approachTicks`) | Nothing slides up to the sun: the moon's dark side can't be seen in a day sky, as in life. A bite is missing from the sun's western side, showing the very sky behind it, and it grows. Daylight barely changes until only a thin crescent is left; then the corona starts to show and the last of the light breaks into beads in the valleys along the moon's edge. |
+| Totality | 3.5 min (`totalityTicks`) | One last bead blazes on the edge, a ring with a diamond on it, and goes out as the shadow sweeps over everyone outside. The sun's red skin shows for a few seconds. Then the corona streams out round a black moon, with pink flames standing on the sun's edge and the moon's own face just to be seen by the light of the ground. The stars come out, with the two brightest planets either side of the sun, and there is a sunset all the way round the horizon: lowest in the west as the shadow arrives, and brightest there as it goes. **Dormant powers are handed out, and every power is suppressed.** |
+| Departure | 3 min (`departureTicks`) | The first bead blazes on the other side, daylight sweeps back, and the crescent grows into the whole sun as the moon leaves by the east. Powers work again. |
+
+The sun and the moon are square, as the game's are, with the game's own moon for a face. Under a shader pack with a round
+sun they are round, with hills and valleys along the moon's edge.
 
 **Looking at it.** In the partial phases (Approach and Departure), staring at the sun from under open sky for more than
 a second and a half burns a spot in your eyes: blind a few seconds and reeling. **Eclipse Glasses** (worn on the head)
@@ -81,7 +89,8 @@ each block that turns near you draws a little of its attention.
 The shadow works through the lightmap: anything lit by the sky darkens, while torch-lit
 interiors keep their light. Players with open sky above them also get a screen-space shadow
 whose edge visibly sweeps across the view as totality arrives and leaves. Fog dims with the sky
-so the horizon does not glow. Rain hides the moon along with the sun, as vanilla hides the sun.
+so the horizon does not glow of itself: what light there is comes from past the shadow's edge.
+Under a shader pack, whose own sunlight knows nothing of an Eclipse, the land and the sky are darkened with it all the same. Rain hides the moon along with the sun, as vanilla hides the sun.
 
 ## Who gets a power
 

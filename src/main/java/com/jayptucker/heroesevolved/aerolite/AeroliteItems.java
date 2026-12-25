@@ -34,8 +34,9 @@ import java.util.List;
  * Aerolite's gear, a tier past netherite, and what registers with it: the armour material and its equip sound, the
  * tool tier, and the ore's placement filter. The ore, the raw piece, the ingot and the block are in
  * {@code registry/ModBlocks} and {@code ModItems} ({@code AEROLITE_ORE}, {@code AEROLITE_BLOCK}, {@code RAW_AEROLITE},
- * {@code AEROLITE_INGOT}). Netherite gear plus an Aerolite Ingot at a smithing table makes each piece, with no template
- * ({@code data/heroesevolved/recipe/aerolite_*_smithing.json}). See docs/aerolite.md.
+ * {@code AEROLITE_INGOT}). Netherite and an Aerolite Ingot make each piece: tools at a smithing table, with no template
+ * ({@code data/heroesevolved/recipe/aerolite_*_smithing.json}), armour at the Suit Fabricator ({@code hazard/SuitPatterns}). See
+ * docs/aerolite.md.
  */
 public final class AeroliteItems {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(HeroesEvolved.MOD_ID);

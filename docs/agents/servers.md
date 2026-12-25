@@ -406,6 +406,35 @@ All the Mods 10 + Aeronautics (ATM10A, about 450 mods, December 2026) found two 
   ([kit-design.md](kit-design.md), "Keeping it cheap"). Not ours, but in every number: spark's background profiler
   (`config/spark/config.json`, `backgroundProfiler`, on by default) stops the whole game a hundred times a second to look at
   every thread, 2 to 4% of the time and more when the computer is busy.
+- **What a pack weighs, and whose weight it is** (`uitest/PackPerf`): `py -3 tools/modpack-check.py "<instance>" --perf <save>` opens
+  a world in the copy's `saves` (put a copy of the user's there first, never the real one), stands in it, flies over new land and opens
+  the inventory. Frames, server ticks and memory go to `pack-perf/report.txt`; `java tools/PackWeight.java <part>.jfr --apart src/uitest/java`
+  says which mod the time and the garbage are, on each thread; `--heap` with `tools/HeapOwners.java <dump> <classes.txt>` whose the memory is.
+  - **Leave a suspect out before you name it** (`--without '^diorama'`, `--set 'file::pattern::new'`: the copy only). A profile said a map mod
+    took 5% of the frame, and without it the town went from 88 to 122 frames a second: what it does to the caches and the graphics card is
+    in nobody's samples. A web server that kept a whole core busy cost no frames at all.
+  - Two runs of the same thing differ by 3%. Turn backups off (`simplebackups-common.toml`), and compare runs from a fresh copy of the world.
+  - **`System.gc()` skips a collection while native code holds an array,** and says nothing: 7.5 GB "kept" was 5.2. Take the least of several.
+  - A handler wrapped round the game's own call isn't what that call costs: charge the innermost frame that isn't such a wrapper.
+  - December 25, 2026, 293 mods, 8 GB: 5.2 GB kept in a town, 4.0 of it at the title screen (block states and models), 20 ms a server
+    tick. 10 GB instead of 8 changed nothing.
+- **Before a mod leaves a pack:** `py -3 tools/pack-needs.py "<instance>/mods" <ids>` says who requires it (types are written in
+  capitals too: a check that missed that said Moonlight could go, and the game stopped while loading), then start the copy with
+  `--without '<files>'`. Its error screen waits for ever: the run only ends when you stop that game, and Crash Assistant's window with it.
+- **The force field against a pack** (`forcefield/FieldPackCheck`): `--field items,spells,scrolls,amulets,shots,guns,bombs,machines,arm,beside,put,planes,quiet`
+  tries everything the pack has at somebody's wall, one line each in `field-pack/trials.tsv`. `--wall none` is the same with no wall and
+  `--wall far` with one a hundred blocks off: a thing counts as stopped only if it does something with `none`, and `far` has to come out as `none`.
+  - **What a player does must be that player's turn** (`Act.by`), as a packet's is. Called straight from the end of the server's tick it is
+    nobody's, and four things that the wall stops seemed to get through.
+  - Give things time (`--least 240`): a spell's debris was still digging inside when the next thing was tried, which was blamed for it.
+  - A spell given by command may do nothing where its scroll, learned and used by packet, does (`scrolls`).
+  - The game runs faster than normal between trials. A mod that digs for so many real milliseconds a tick, or kills from a thread of
+    its own (Industrial Foregoing's infinity nuke: 37 seconds), is cut short by that and looks harmless: such a trial runs `real`.
+  - The one who tries it all must live and stay. Killed by that nuke, or taken away by a recall spell, the player leaves no one to keep
+    the land loaded: the wall is "down", the cows "gone", and every trial after it is worth nothing.
+  - Before a machine works, somebody outside has just used that mod (`Act.going`): the wall then takes the mod's own clock for theirs,
+    and what it does inside for those who live there must still be what it does with no wall.
+  - Project Explosive's nukes last, in a run of their own (`--only projectexplosive`).
 - **Another mod may copy the frame's depth into its own target,** which fails, with a line in the log each time, once ours has
   a stencil (`RenderTarget.enableStencil`, which a breach's window needs, and it stays). Weather Glass does it four times a
   frame whenever it rains: 84,000 "Depth formats do not match" in one evening. `mixin/DepthCopyMixin` gives the copy a

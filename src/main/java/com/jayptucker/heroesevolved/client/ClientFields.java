@@ -6,6 +6,8 @@ import com.jayptucker.heroesevolved.network.FieldsPayload.Field;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -13,11 +15,13 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * The force fields round this player as the server last told them, for {@code client/effects/setpiece/FieldArt} to draw, and what
@@ -36,6 +40,8 @@ public final class ClientFields {
     /** Which side of each the player was last on: outside it, or in it. */
     private static final Map<Integer, Boolean> OUTSIDE = new HashMap<>();
     private static ClientLevel world;
+    /** Where whatever is having its turn in this player's own game has it, as {@code forcefield/Act} notes on the server; or null. */
+    private static @Nullable Vec3 turn;
 
     private ClientFields() {}
 
@@ -51,6 +57,45 @@ public final class ClientFields {
 
     /** Whether nothing crosses {@code f} yet or any more: it shuts for a moment first, and stops nobody until it has. */
     private static boolean shut(Field f, long now) { return f.standing() && now - f.since() >= FieldGeometry.SHUTS; }
+
+    // ------------------------------------------------------------------
+    // What this player's own game does to them
+    // ------------------------------------------------------------------
+    // Everybody's own game moves them: a fan blows and an arm shoves them on their own screen, and the server is only told where
+    // they are now. So here too, nothing on the other side of a wall reaches them.
+
+    /** Whether a wall this player knows of stands between {@code a} and {@code b}. (A mod's little world on a page has none.) */
+    public static boolean parts(Level level, Vec3 a, Vec3 b) {
+        if (fields.isEmpty() || level != Minecraft.getInstance().level) return false;
+        for (Field f : fields) if (shut(f, level.getGameTime()) && f.shape().holds(a) != f.shape().holds(b)) return true;
+        return false;
+    }
+
+    /** {@code work} is done from {@code from}: by a machine there, or somebody. */
+    public static void during(Vec3 from, Runnable work) {
+        if (fields.isEmpty() || !Minecraft.getInstance().isSameThread()) { work.run(); return; }
+        Vec3 before = turn;
+        turn = from;
+        try { work.run(); } finally { turn = before; }
+    }
+
+    /** What somebody looking for {@code wanted} can find here: not this player, or what they ride, through a wall. */
+    public static <T extends Entity> Predicate<? super T> within(Level level, Predicate<? super T> wanted) {
+        Vec3 from = turn;
+        LocalPlayer you = Minecraft.getInstance().player;
+        if (from == null || you == null || !Minecraft.getInstance().isSameThread() || !parts(level, from, you.position())) return wanted;
+        Entity yours = you.getRootVehicle();
+        return e -> e.getRootVehicle() != yours && wanted.test(e);
+    }
+
+    /**
+     * The server has put this player somewhere, and it knows who may be where: a scene sets them down inside, from close by, and
+     * their own game must not throw them out again as if they had walked in.
+     */
+    public static void placed() {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p != null) for (Field f : fields) OUTSIDE.put(f.id(), f.shape().off(p.position()) >= 0);
+    }
 
     @SubscribeEvent
     public static void moved(PlayerTickEvent.Post event) {

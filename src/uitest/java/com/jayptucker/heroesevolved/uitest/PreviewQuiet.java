@@ -238,7 +238,7 @@ public final class PreviewQuiet {
      */
     private static final java.util.Set<String> KEEP_HUD = java.util.Set.of(
             "heroes.preview.guidance", "heroes.preview.objectives", "heroes.preview.gauges", "heroes.preview.stamina", "heroes.preview.flightroll",
-            "heroes.preview.remoteevents", "heroes.preview.awakening", "heroes.preview.compat", "heroes.preview.clientmods",
+            "heroes.preview.remoteevents", "heroes.preview.awakening", "heroes.preview.compat", "heroes.preview.machines", "heroes.preview.clientmods",
             "heroes.preview.telepathy", "heroes.preview.assembly", "heroes.preview.conjure",
             "heroes.preview.earth", "heroes.preview.firebending", "heroes.preview.hydro", "heroes.preview.motion",
             "heroes.preview.telekinesis", "heroes.preview.timeskills", "heroes.preview.steelhearts");

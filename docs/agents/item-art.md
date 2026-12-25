@@ -8,6 +8,7 @@ armor skill; schematics have [create-schematics.md](create-schematics.md).
 | --- | --- |
 | Item icons redrawn in December 2026 (vials, syringes, plates, metals, coils, the protective suits' icons, relics, records) and the four ammunition slot icons | `tools/generate-item-icons.py` (`--sheet out.png` writes them all enlarged) |
 | The six machines, textures and models: Centrifuge, Synthesis Station, Suit Fabricator, Ability Dampener, `meteor_radar`, `meteor_deflector`; the cryochamber's item | `tools/generate-machines.py` |
+| The machines' screens (one sheet each) | `tools/generate-machine-screens.py` (`--sheet out.png`) |
 | Guns and their icons | `tools/GenerateWeaponTextures.java` |
 | What each suit looks like worn | `tools/generate-suit-textures.py` |
 

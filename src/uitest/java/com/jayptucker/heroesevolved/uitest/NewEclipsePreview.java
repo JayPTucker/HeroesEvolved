@@ -54,6 +54,8 @@ public final class NewEclipsePreview {
         SHOTS.add(new Shot("land-before", NONE, 80, -1, true));
         SHOTS.add(new Shot("land-partial", APPROACH * 8 / 10, 80, -1, true));
         SHOTS.add(new Shot("land-totality", APPROACH + TOTALITY / 2, 80, -1, true));
+        String only = System.getProperty("heroes.preview.only", "");
+        if (!only.isEmpty()) SHOTS.removeIf(s -> java.util.Arrays.stream(only.split(",")).noneMatch(s.name::contains));
     }
     private static void stages(String sun, float flare) {
         SHOTS.add(new Shot(sun + "-0-none", NONE, 50, flare, false));
@@ -68,7 +70,9 @@ public final class NewEclipsePreview {
         SHOTS.add(new Shot(sun + "-9-departure", APPROACH + TOTALITY + DEPARTURE / 3, 50, flare, false));
     }
 
-    private static final int FROM = 330, EACH = 44;
+    private static final int FROM = 330;
+    /** Ticks a shot: half under a shader pack, where the game is run slowly ({@link PreviewQuiet}). */
+    private static int each = 44;
     private static int ticks, world, real = -1;
     private static boolean started;
     private static String pending;
@@ -107,6 +111,9 @@ public final class NewEclipsePreview {
             // (Or putting the flare halfway here plays the film of it being struck, over the sky being photographed.)
             com.jayptucker.heroesevolved.cutscene.CutsceneSettings.set(com.jayptucker.heroesevolved.cutscene.Cutscene.SPACE, false);
             NewWorldAdmin.visit(p);
+            // (It is whole there until Lily's tour.)
+            com.jayptucker.heroesevolved.flare.FlareWatch.strike(p.getServer());
+            com.jayptucker.heroesevolved.flare.SunStrike.done(p.getServer());
         });
         if (world == 220) server(p -> {
             p.getAbilities().flying = true;
@@ -119,8 +126,9 @@ public final class NewEclipsePreview {
             mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
             mc.options.renderDistance().set(12);
         }
+        if (world == FROM && com.jayptucker.heroesevolved.compat.iris.IrisLink.shadersOn()) each = 22;
         if (world < FROM) return;
-        int shot = (world - FROM) / EACH, step = (world - FROM) % EACH;
+        int shot = (world - FROM) / each, step = (world - FROM) % each;
         if (shot < SHOTS.size()) {
             Shot s = SHOTS.get(shot);
             aim(mc, s.ground);
@@ -131,10 +139,10 @@ public final class NewEclipsePreview {
                 mc.getToasts().clear();
                 server(p -> { if (s.flare < 0) { if (SolarFlare.begun(p.getServer())) SolarFlare.clear(p.getServer()); } else SolarFlare.jump(p.getServer(), s.flare); });
             }
-            if (step >= 14 && s.since != NONE && step % 4 == 2)
+            if (step >= each / 3 && s.since != NONE && step % 4 == 2)
                 ClientEclipseState.set(EclipseSky.NEW, new EclipseTimeline(mc.level.getGameTime() - s.since, APPROACH, TOTALITY, DEPARTURE), EclipseCalendar.intervalDays(), 0);
-            if (step == 36) pending = s.name + ".png";
-            if (step == 38 && s.name.equals("struck-0-none"))
+            if (step == each - 8) pending = s.name + ".png";
+            if (step == each - 6 && s.name.equals("struck-0-none"))
                 PreviewQuiet.check("NEW_ECLIPSE", NewWorld.is(mc.level) && FlareClient.shown(0) > .1F, "in the new world, under its struck sun (" + FlareClient.shown(0) + ")");
             return;
         }

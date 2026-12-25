@@ -86,6 +86,11 @@ final class JadeClient {
                 com.jayptucker.heroesevolved.story.companion.CompanionEntity.class));
         HeroesJadePlugin.guard("toughened", () -> registration.registerEntityComponent(JadeProviders.Toughened.INSTANCE, net.minecraft.world.entity.Mob.class));
         HeroesJadePlugin.guard("dampener", () -> registration.registerBlockComponent(JadeProviders.Dampener.INSTANCE, AbilityDampenerBlock.class));
+        HeroesJadePlugin.guard("corona cell", () -> {
+            for (var block : java.util.List.of(com.jayptucker.heroesevolved.hazard.SuitFabricatorBlock.class, com.jayptucker.heroesevolved.formula.LabBlock.class,
+                    com.jayptucker.heroesevolved.helix.CellMachine.Block.class, AbilityDampenerBlock.class, com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock.class))
+                registration.registerBlockComponent(JadeProviders.Cell.INSTANCE, block);
+        });
         HeroesJadePlugin.guard("force field", () -> registration.registerBlockComponent(JadeProviders.ForceField.INSTANCE, com.jayptucker.heroesevolved.forcefield.ForceFieldGeneratorBlock.class));
         HeroesJadePlugin.guard("eclipse calendar", () -> registration.registerBlockComponent(JadeProviders.Calendar.INSTANCE,
                 com.jayptucker.heroesevolved.events.EclipseCalendarBlock.class));

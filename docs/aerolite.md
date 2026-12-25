@@ -25,7 +25,8 @@ It drops **Raw Aerolite** (Fortune gives more, Silk Touch gives the ore) and a l
 | **Raw Aerolite** | Mined from Aerolite ore | Smelted into ingots |
 | **Aerolite Ingot** | Raw Aerolite or the ore, in a furnace or (twice as fast) a blast furnace | Gear and the block; a beacon payment |
 | **Block of Aerolite** | 9 ingots (and back to 9) | The lift (below); a beacon base |
-| **Aerolite gear** | A netherite piece and an Aerolite Ingot at a **smithing table**. **No template:** leave the template slot empty | Armour and tools past netherite. Enchantments and names carry over |
+| **Aerolite armour** | A netherite piece and an Aerolite Ingot at the **Suit Fabricator** ([protective-suits.md](protective-suits.md#the-suit-fabricator)) | Armour past netherite. Enchantments and names carry over |
+| **Aerolite tools** | A netherite tool and an Aerolite Ingot at a **smithing table**. **No template:** leave the template slot empty | Tools past netherite. Enchantments and names carry over |
 
 Raw Aerolite, ingots and the block **float when dropped**: they rise to about a block and a half over the ground (or
 over water) and bob there, rather than lying on the floor. Walk under one to pick it up as usual. A piece dropped high

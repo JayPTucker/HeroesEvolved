@@ -40,7 +40,8 @@ import java.util.WeakHashMap;
  * key, sustained power and passive that respects the gate goes quiet), Sylar asks it before he casts, and
  * Empathic Mimicry finds nothing to copy in a dampened body.
  *
- * <p>The field reaches through walls, as a Suppressor's quiet does: it is a field, not a beam.
+ * <p>The field reaches through walls, as a Suppressor's quiet does: it is a field, not a beam. Only a force field stops it, and
+ * every other quiet with a reach of its own ({@code forcefield/Fields.parts}, asked by whatever keeps the list).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Dampening {

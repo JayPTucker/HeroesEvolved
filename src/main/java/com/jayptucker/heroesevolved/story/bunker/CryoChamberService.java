@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -34,7 +33,8 @@ import java.util.UUID;
 /**
  * Stasis inside a Cryochamber. A sealed sleeper takes no ordinary damage, does not hunger,
  * slowly heals, and cannot attack or use powers. Sneaking steps out, unless the bunker's
- * revival protocol still holds the pod shut. A supercharged pod heals faster and purges effects.
+ * revival protocol still holds the pod shut. A supercharged pod heals faster and purges effects; one with RF and a Corona
+ * Cell heals everything in five seconds ({@link CryoChamberBlockEntity#treat}).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class CryoChamberService {
@@ -84,7 +84,9 @@ public final class CryoChamberService {
         if (player.distanceToSqr(CryoChamberBlock.standing(base)) > 9) return false;
         enter(player, base, 0);
         player.setRespawnPosition(level.dimension(), base, CryoChamberBlock.yaw(state.getValue(CryoChamberBlock.FACING)), false, false);
-        player.displayClientMessage(Component.translatable("cryochamber.heroesevolved.entered").withStyle(ChatFormatting.AQUA), true);
+        CryoChamberBlockEntity pod = CryoChamberBlock.pod(level, state, base);
+        boolean slow = CryoChamberBlockEntity.ails(player) && (pod == null || pod.waiting() != null);
+        player.displayClientMessage(Component.translatable("cryochamber.heroesevolved.entered" + (slow ? "_slow" : "")).withStyle(ChatFormatting.AQUA), true);
         return true;
     }
 
@@ -162,6 +164,7 @@ public final class CryoChamberService {
         ServerLevel level = occupant.player.getServer().getLevel(occupant.dimension);
         if (level == null) return;
         CryoChamberBlock.setOpen(level, occupant.base, true);
+        glow(level, occupant.base, false);
         hiss(level, occupant.base, true);
         var state = level.getBlockState(occupant.base);
         if (step && state.getBlock() instanceof CryoChamberBlock && occupant.player.level() == level) {
@@ -178,6 +181,13 @@ public final class CryoChamberService {
         level.playSound(null, base, SoundEvents.PLAYER_HURT_FREEZE, SoundSource.BLOCKS, 1, 0.7F);
         player.displayClientMessage(Component.translatable("cryochamber.heroesevolved.charged").withStyle(ChatFormatting.AQUA), true);
         return true;
+    }
+
+    /** Lights the pod while it works, or while a Cryokinetic's charge lasts. */
+    private static void glow(ServerLevel level, BlockPos base, boolean working) {
+        boolean on = working || CHARGES.getOrDefault(key(level, base), 0L) > now(level.getServer());
+        var state = level.getBlockState(base);
+        if (state.getBlock() instanceof CryoChamberBlock && state.getValue(CryoChamberBlock.CHARGED) != on) CryoChamberBlock.setCharged(level, base, on);
     }
 
     private static String key(ServerLevel level, BlockPos base) { return level.dimension().location() + "@" + base.asLong(); }
@@ -198,18 +208,31 @@ public final class CryoChamberService {
             if (!intact || !player.isAlive() || player.isRemoved() || player.level() != level
                     || player.position().distanceToSqr(CryoChamberBlock.standing(occupant.base)) > 1) {
                 OCCUPANTS.remove(player.getUUID());
-                if (intact) CryoChamberBlock.setOpen(level, occupant.base, true);
+                if (intact) {
+                    CryoChamberBlock.setOpen(level, occupant.base, true);
+                    glow(level, occupant.base, false);
+                }
                 continue;
             }
             if (player.isShiftKeyDown() && now >= occupant.lockedUntil) { release(occupant, true); continue; }
             player.getFoodData().setExhaustion(0);
             boolean charged = CHARGES.getOrDefault(key(level, occupant.base), 0L) > now;
-            if (now % (charged ? 10 : 40) == 0 && player.getHealth() < player.getMaxHealth()) player.heal(1);
-            if (charged && now % 20 == 0) {
-                for (MobEffectInstance effect : List.copyOf(player.getActiveEffects()))
-                    if (!effect.getEffect().value().isBeneficial()) player.removeEffect(effect.getEffect());
-                player.clearFire();
+            CryoChamberBlockEntity pod = CryoChamberBlock.pod(level, level.getBlockState(occupant.base), occupant.base);
+            if (pod != null) {
+                boolean ailed = CryoChamberBlockEntity.ails(player), works = pod.treat(player);
+                glow(level, occupant.base, works);
+                if (works) {
+                    if (now % 2 == 0) level.sendParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 1, player.getZ(), 2, .25, .6, .25, .01);
+                    if (now % 20 == 0) level.playSound(null, occupant.base, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.7F, 1.7F);
+                    if (ailed && !CryoChamberBlockEntity.ails(player)) {
+                        level.playSound(null, occupant.base, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.7F, 1.6F);
+                        player.displayClientMessage(Component.translatable("cryochamber.heroesevolved.healed").withStyle(ChatFormatting.AQUA), true);
+                    }
+                    continue;
+                }
             }
+            if (now % (charged ? 10 : 40) == 0 && player.getHealth() < player.getMaxHealth()) player.heal(1);
+            if (charged && now % 20 == 0) CryoChamberBlockEntity.cleanse(player);
             if (now % 40 == 0) level.sendParticles(charged ? ParticleTypes.SNOWFLAKE : ParticleTypes.WHITE_ASH,
                     player.getX(), player.getY() + 1, player.getZ(), 4, .2, .5, .2, 0);
         }

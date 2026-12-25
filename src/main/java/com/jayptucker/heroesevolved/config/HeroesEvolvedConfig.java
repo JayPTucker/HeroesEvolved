@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.config;
 
+import com.jayptucker.heroesevolved.data.EclipseCalendar;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class HeroesEvolvedConfig {
@@ -605,11 +606,12 @@ public final class HeroesEvolvedConfig {
                 builder.push("eclipse");
 
                 eclipseIntervalDays = builder
-                        .comment("An Eclipse falls on every Nth Minecraft day, peaking at noon. The moon is new on Eclipse day. 10 days is about three and a half real hours.")
-                        .defineInRange("intervalDays", 10, 1, 1_000);
+                        // Was "intervalDays", 10: under that name every config file already written would have kept its ten days.
+                        .comment("An Eclipse falls on every Nth Minecraft day, peaking at noon. The moon is new on Eclipse day. 20 days is about six and a half real hours. A world keeps the Eclipse it is already waiting for, and counts by this from there.")
+                        .defineInRange("daysApart", EclipseCalendar.DEFAULT_INTERVAL_DAYS, 1, 1_000);
 
                 eclipseApproachTicks = builder
-                        .comment("Partial phase before totality, while the moon slides across the sun. 3600 ticks is three real minutes.")
+                        .comment("Partial phase before totality, while the moon crosses the sun. 3600 ticks is three real minutes.")
                         .defineInRange("approachTicks", 3_600, 20, 12_000);
 
                 eclipseTotalityTicks = builder
@@ -617,7 +619,7 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("totalityTicks", 4_200, 20, 12_000);
 
                 eclipseDepartureTicks = builder
-                        .comment("Partial phase after totality, while the moon slides off the sun.")
+                        .comment("Partial phase after totality, while the moon leaves the sun.")
                         .defineInRange("departureTicks", 3_600, 20, 12_000);
 
                 eclipseDormantAbilityChance = builder

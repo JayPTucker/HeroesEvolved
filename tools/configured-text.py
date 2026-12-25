@@ -47,7 +47,7 @@ SUBJECTS = {
     "time.perceptionRadius": ["perception", "speedster"],
     "time.secondSelfSeconds": ["other you", "second you", "second_self"],
     "sylar.noticePowerLevel": ["watched", "sylar"],
-    "eclipse.intervalDays": ["eclipse"],
+    "eclipse.daysApart": ["eclipse"],
     "meteors.greatTicks": ["great", "meteor"],
     "formula.doseWaitDays": ["dose", "formula"],
     "shanti.immunityDays": ["shanti", "strain", "cure"],

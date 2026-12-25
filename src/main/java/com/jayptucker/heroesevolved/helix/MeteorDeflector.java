@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.meteor.Meteor;
 import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
 import com.jayptucker.heroesevolved.meteor.Meteors;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.registry.ModMenus;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -30,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 /**
  * The Sky Shield (id {@code meteor_deflector}; Trello #250, December 2026): an Overcharged Coil under a Helixite lens. Whatever
@@ -123,6 +126,17 @@ public final class MeteorDeflector {
             double up = Math.max(0, d.y);
             return d.x * d.x + d.z * d.z + up * up <= (double) reach() * reach();
         }
+
+        @Override protected Supplier<MenuType<GuardMenu>> menu() { return ModMenus.SKY_SHIELD; }
+        @Override protected String stopped() {
+            return CoronaCellItem.is(cell()) && CoronaCellItem.charge(cell()) < STAR_CORONA ? "cell_spent" : !CoronaCellItem.is(cell()) ? "no_cell"
+                    : battery.getEnergyStored() < STAR_RF ? "no_power" : null;
+        }
+        /** On its screen: whether it is keeping the heat off, how far up it can shoot, and how many more it could shoot down on what it holds. */
+        @Override protected int own(int index) { return index == 0 ? holds ? 1 : 0 : index == 1 ? reachUp(upgrades()) : index == 2 ? left() : 0; }
+
+        /** The shots its battery and its cell still have in them, whichever runs out first. */
+        public int left() { return Math.min(battery.getEnergyStored() / STAR_RF, CoronaCellItem.charge(cell()) / STAR_CORONA); }
 
         @Override protected String statusKey() { return "block.heroesevolved.meteor_deflector.status"; }
 

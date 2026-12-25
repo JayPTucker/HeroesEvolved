@@ -16,7 +16,7 @@ Aerolite (December 21, 2026) is 2.0's End ore: matter that falls up, and the tie
 | Sword and axe throwing foes up | `aerolite/AeroliteWeapons` (`Sword`, `Axe`, `knockUp`, `liftable`) |
 | Motes off the ore and up a lift | `aerolite/AeroliteMotes` (called from `AeroliteOreBlock` and `AeroliteBlock.animateTick`) |
 | Worldgen: only in `heroesevolved:new_end` | `aerolite/InDimensionFilter`; `worldgen/configured_feature/aerolite_ore.json`, `placed_feature/aerolite_ore.json`, `neoforge/biome_modifier/aerolite_ore.json` |
-| Upgrade recipes | `recipe/aerolite_<piece>_smithing.json` (`"template": []`) |
+| Upgrade recipes | Tools: `recipe/aerolite_<tool>_smithing.json` (`"template": []`). Armour: the Suit Fabricator (`hazard/SuitPatterns`) |
 | Textures | `tools/GenerateAeroliteTextures.java` (run `java tools/GenerateAeroliteTextures.java [sheet.png]` from the root) |
 | JEI and Jade | `HeroesJeiPlugin` info pages `aerolite`, `aerolite_block`, `aerolite_gear`; `JadeProviders.AeroliteLift` (registered in `JadeClient`) |
 | Tests | `aerolite/AeroliteGameTests` (`python3 tools/test.py aerolite`) |
@@ -42,7 +42,7 @@ Every number is a constant in its class, and the tooltips take the lift's as arg
 
 - **A smithing upgrade needs no template item.** `SmithingTransformRecipe` reads its template with `Ingredient.CODEC`,
   which allows `[]`; `Ingredient.EMPTY.test(ItemStack.EMPTY)` is true, so the recipe matches an empty template slot,
-  and a template in the slot then stops it. `AeroliteGameTests.netheriteGearUpgradesWithAnIngotAndNoTemplate` proves
+  and a template in the slot then stops it. `AeroliteGameTests.netheriteToolsUpgradeWithAnIngotAndNoTemplate` proves
   it through the `RecipeManager` and a real `SmithingMenu` (enchantments and the name carry over). The recipe reports
   `isIncomplete()`, which JEI 19's validator does not check; how JEI draws the empty slot has not been seen in a client.
 - **A lift moves the local player on the client;** the server only forgives. Player motion is the client's, so
