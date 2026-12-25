@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.dungeon.FreighterGeometry;
 import com.jayptucker.heroesevolved.dungeon.NavigatorEntity;
 import com.jayptucker.heroesevolved.dungeon.Run;
 import com.jayptucker.heroesevolved.dungeon.Sealed;
+import com.jayptucker.heroesevolved.mission.Missions;
 import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
@@ -96,7 +97,12 @@ public final class ShipGameTests {
                 s.wait(20),
                 () -> { h.assertTrue(TrueBlue.match(s.aurora, s.sunborn) == null, "Torn, there is nothing to teach them it"); TrueBlue.stop(s.aurora); s.aurora.setPos(near); return true; },
                 s.wait(3),
-                () -> { h.assertTrue(s.off() < 11, "It is down, and in they go: " + s.aurora.position()); s.sunborn.setPos(away); return true; },
+                () -> {
+                    h.assertTrue(s.off() < 11, "It is down, and in they go: " + s.aurora.position());
+                    h.assertTrue("ship".equals(Missions.at(s.aurora)) && Missions.at(s.sunborn) == null, "There they are in the middle of a mission, and further off they aren't: " + Missions.at(s.aurora) + ", " + Missions.at(s.sunborn));
+                    s.sunborn.setPos(away);
+                    return true;
+                },
                 s.wait(60),
                 () -> {
                     h.assertTrue(QuestWalls.SHIP.describe(s.server).endsWith("shut now"), "With one of them gone it shuts: " + QuestWalls.SHIP.describe(s.server));
@@ -122,7 +128,13 @@ public final class ShipGameTests {
                 s.wait(3),
                 () -> { s.aurora.setPos(near); return true; },
                 s.wait(3),
-                () -> { h.assertTrue(s.off() < 11, "Past the ship she is the dungeon she was, for anybody"); return true; }));
+                () -> { h.assertTrue(s.off() < 11, "Past the ship she is the dungeon she was, for anybody"); return true; },
+                () -> {
+                    h.assertTrue(Missions.at(s.aurora) == null, "Round her there is no mission any more: " + Missions.at(s.aurora));
+                    s.to(s.aurora, s.run.world(15.5, 3, 11.5));
+                    h.assertTrue("dungeon".equals(Missions.at(s.aurora)), "but inside her there always is: " + Missions.at(s.aurora));
+                    return true;
+                }));
     }
 
     /** Somebody who quits holds nobody up: with an Aurora gone for good, an admin's switch opens it to whoever is there; and only then. */

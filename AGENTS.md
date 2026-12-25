@@ -40,6 +40,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | The native End Dragon, Inheritance Sylar, grounding altars, End checkpoints or the rupture finale | The bosses skill, its [built-bosses.md](.claude/skills/minecraft-bosses/references/built-bosses.md), "The Living Seal", and [the-living-seal.md](docs/the-living-seal.md) |
 | The new world (crossing, landfall, old builds falling in, its Nether, End, towns and their people, relay stations, Noonday, Guynorman, the Director, the flare), Aerolite | [new-world.md](docs/agents/new-world.md), [aerolite.md](docs/agents/aerolite.md) |
 | Volume Two's story ("Reborn"): its beats, leads, objectives, scenes | [reborn.md](docs/agents/reborn.md), then the plan it names |
+| A new quest or story mission in the new world, and what whoever dies in one keeps (**each needs a line in `Missions.ALL`**) | [missions.md](docs/agents/missions.md) |
 | Relics and their sealed dungeons in the new world (the freighter), the map of everyone's landings aboard her, the Endborn, ground nothing can break | [dungeons.md](docs/agents/dungeons.md), [relics-and-dungeons.md](docs/relics-and-dungeons.md) |
 | Any mob that fights with a power, a mini-boss, a boss or a world event | **the bosses skill**: [.claude/skills/minecraft-bosses/SKILL.md](.claude/skills/minecraft-bosses/SKILL.md). **First its [fight-design.md](.claude/skills/minecraft-bosses/references/fight-design.md)**: how to make the best fights (powers must be needed: locks every power can open; five-phase animation; Souls-like numbers), from seven boss mods ([boss-mods.md](.claude/skills/minecraft-bosses/references/boss-mods.md)) |
 | Any structure, room, city block, arena, or Java that places scenery block by block | **the building skill**: [.claude/skills/minecraft-building/SKILL.md](.claude/skills/minecraft-building/SKILL.md) |
@@ -136,7 +137,7 @@ The new powers are the model ([animation-guide.md](docs/animation-guide.md), the
   is `client/effects/setpiece/<Power>Art`), `network`, `story` (prologue, bunker, Sylar and his Collection, actors), `gifted`,
   `village` (with `village/overload`, the storms), `meteor` (Starfall), `company` (Company agents, attention and its operations), `trace` (power traces), `travel` (travellers on the road), `radio`, `weapons`, `dampener`, `forcefield`, `hazard`, `structure` (blueprints),
   `mixin`, `compat` (the optional JEI and Jade plugins). Also: `admin` (the console), `guidance` (the Guide, tips),
-  `gui`, `team`, `conjure`, `dungeon`, `landfalls` (the Navigator's map), `sky` (cloud holes), `wither`, `endgame` and `endportal` (the End), `expansion` (Signatures,
+  `gui`, `team`, `conjure`, `dungeon`, `mission`, `landfalls` (the Navigator's map), `sky` (cloud holes), `wither`, `endgame` and `endportal` (the End), `expansion` (Signatures,
   power reactions), `foretold` (Isaac's paintings), `formula`, `grid`, `events` (awakenings, the blackout), `input`
   (keys), `data` (saved data, the Eclipse's calendar).
 - `src/main/resources/data/heroesevolved/`: `blueprints/`, `power_balance.json`, `skill_trees.json`, tags, damage types.

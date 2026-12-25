@@ -130,6 +130,11 @@ public final class Nights {
         for (NightHunt h : HUNTS) if (h.has(p)) return h;
         return null;
     }
+    /** Whether {@code p} is in the middle of the first visit, which is the story's ({@code mission/Missions}): whoever died in it and came back to it is, too. */
+    public static boolean inFirst(ServerPlayer p) {
+        for (NightHunt h : HUNTS) if (h.first && h.near(p)) return true;
+        return false;
+    }
     /** Whether {@code e} belongs to a visit, a watcher or Tomas now: one that doesn't was left behind by a restart, and goes. */
     public static boolean knows(EndbornEntity e) {
         return e == Tomas.he() || HUNTS.stream().anyMatch(h -> h.has(e)) || WATCHERS.stream().anyMatch(w -> w.it == e);

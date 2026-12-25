@@ -1,16 +1,18 @@
 package com.jayptucker.heroesevolved.mixin;
 
-import com.jayptucker.heroesevolved.endgame.FallenFighter;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.sugar.Local;
+import com.jayptucker.heroesevolved.mission.KeptBelongings;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
+import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
 
 /** The other half of {@link KeepsBelongingsMixin}: the body they wake in has everything the one that fell was carrying. */
-@Mixin(ServerPlayer.class)
+@Mixin(PlayerList.class)
 public abstract class WakesWithBelongingsMixin {
-    @ModifyExpressionValue(method = "restoreFrom", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
-    private boolean heroesEvolved$wakes(boolean rule, @Local(argsOnly = true) ServerPlayer fallen) { return rule || FallenFighter.keeps(fallen); }
+    @WrapMethod(method = "respawn")
+    private ServerPlayer heroesEvolved$wakes(ServerPlayer fallen, boolean won, Entity.RemovalReason reason, Operation<ServerPlayer> original) {
+        return KeptBelongings.waking(fallen, () -> original.call(fallen, won, reason));
+    }
 }

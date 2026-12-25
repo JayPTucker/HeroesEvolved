@@ -227,6 +227,10 @@ public final class ModDataAttachments {
             ATTACHMENTS.register("boss_lives", () -> AttachmentType.builder(() -> com.jayptucker.heroesevolved.combat.BossLives.Lost.NONE)
                     .serialize(com.jayptucker.heroesevolved.combat.BossLives.Lost.CODEC).copyOnDeath().build());
 
+    /** On a dead player's body: the mission they died in the middle of, so they keep what they carry (mission/KeptBelongings). Never on the body they wake in. */
+    public static final Supplier<AttachmentType<String>> KEPT_BELONGINGS =
+            ATTACHMENTS.register("kept_belongings", () -> AttachmentType.<String>builder(() -> "").serialize(Codec.STRING).build());
+
     /** The Journal's Objectives: what is done, what is claimed, what the tracker follows (Trello #295). Never wiped. */
     public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.journal.Objectives.Progress>> OBJECTIVES =
             ATTACHMENTS.register("objectives", () -> AttachmentType.builder(() -> com.jayptucker.heroesevolved.journal.Objectives.Progress.EMPTY)

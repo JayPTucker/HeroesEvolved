@@ -6,6 +6,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "EntityUnloadMixin",
+    "KeepInventoryRuleMixin",
     "KeepsBelongingsMixin",
     "WakesWithBelongingsMixin",
     "SpellcasterDampenMixin",

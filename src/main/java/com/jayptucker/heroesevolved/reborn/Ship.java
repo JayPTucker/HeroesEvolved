@@ -110,6 +110,12 @@ public final class Ship {
     /** Everybody near enough to her to be there together, whoever is aboard too. */
     static List<ServerPlayer> round(Run run) { return KeepOut.round(run.level, hull(run), 30, 70, ROUND); }
 
+    /** Whether {@code p} is in the middle of the story's mission at her, inside her or round her ({@code mission/Missions}): once they have the tracker, until they are past her. */
+    public static boolean in(ServerPlayer p) {
+        Run run = Dungeons.run(Freighter.NAME);
+        return run != null && run.level == p.level() && kept(p.server) && Reborn.from(p.server, Beat.TRACKER) && off(run, p.position()) <= KEEP;
+    }
+
     /** What her dungeon asks about each person near her, every tick ({@code dungeon/Dungeon.bars}). */
     public static @Nullable Vec3 bars(Run run, ServerPlayer p, @Nullable Vec3 good) {
         MinecraftServer server = run.level.getServer();

@@ -223,6 +223,13 @@ public final class NoonTower {
     static boolean shut(MinecraftServer server) { return Reborn.on(server) && Reborn.beat(server).before(Beat.RUN) && !RebornData.get(server).flag(OPEN); }
     private static boolean holds(MinecraftServer server) { return Reborn.from(server, Beat.FAR) && Reborn.beat(server).before(Beat.AFTER); }
 
+    /** Whether {@code p} is in the middle of the story's mission there: its yard, its tower or the hall under it ({@code mission/Missions}). */
+    public static boolean in(ServerPlayer p) {
+        if (!holds(p.server) || p.level() != NewWorld.world(p.server)) return false;
+        Site site = Noonday.site(p.server);
+        return site != null && off(site, p.position()) <= TowerGeometry.KEEP;
+    }
+
     /**
      * One look at it: each part of it that isn't as the story has it is put right. Left alone while a film plays there, which
      * moves the same blocks.
