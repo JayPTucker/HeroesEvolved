@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.client.ClientFields;
 import com.jayptucker.heroesevolved.combat.BossGear;
 import com.jayptucker.heroesevolved.combo.TrueBlue;
 import com.jayptucker.heroesevolved.cutscene.Cutscenes;
+import com.jayptucker.heroesevolved.dungeon.Sealed;
 import com.jayptucker.heroesevolved.mixin.ArrowAccess;
 import com.jayptucker.heroesevolved.network.FieldsPayload;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
@@ -70,6 +71,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 
 /**
@@ -94,7 +96,8 @@ import java.util.function.Predicate;
 public final class Fields {
     /** How far off anybody is told of one. */
     private static final double TOLD_WITHIN = 420;
-    private static final List<ForceField> ALL = new ArrayList<>();
+    /** (Read from other threads too: some mods do their harm from one of their own.) */
+    static final List<ForceField> ALL = new CopyOnWriteArrayList<>();
     private static final Map<UUID, List<FieldsPayload.Field>> TOLD = new HashMap<>();
     /** When each person was last told what they have come up against. */
     private static final Map<UUID, Integer> SPOKEN = new HashMap<>();
@@ -176,8 +179,13 @@ public final class Fields {
      */
     public static <T extends Entity> Predicate<? super T> within(Level level, AABB area, Predicate<? super T> wanted) {
         if (Act.own(level)) return ClientFields.within(level, wanted);
-        Act now = ALL.isEmpty() ? null : Act.now();
-        if (now == null) return wanted;
+        if (ALL.isEmpty()) return wanted;
+        Act now = Act.now();
+        if (now == null) {
+            Predicate<? super T> found = wanted;
+            for (ForceField f : ALL) if (f instanceof GeneratorField && f.level == level && f.shut() && f.shape().touches(area) && Act.looks(f)) found = notIn(f, found);
+            return found;
+        }
         for (Act act = now; act != null; act = act.outer) for (int i = 0; i < ALL.size(); i++) {
             ForceField f = ALL.get(i);
             if (act.level != level || f.level != level || !f.shut() || !f.shape().touches(area) || f.inside(act) && f.shape().holds(area)) continue;
@@ -185,6 +193,7 @@ public final class Fields {
         }
         return wanted;
     }
+    private static <T extends Entity> Predicate<? super T> notIn(ForceField f, Predicate<? super T> wanted) { return e -> !f.shape().holds(e.position()) && wanted.test(e); }
     private static boolean ours(Entity e) { return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals(HeroesEvolved.MOD_ID); }
 
     /**
@@ -220,6 +229,15 @@ public final class Fields {
         if (ALL.isEmpty() || !(chunk.getLevel() instanceof ServerLevel level)) return false;
         if (next.isAir() && !chunk.getBlockState(at).canBeReplaced()) Act.digs();
         return refuses(level, at, next);
+    }
+    /**
+     * The same for what is written straight into a section of {@code chunk}, {@code x y z} in the section whose lowest layer is
+     * {@code bottom}: another bomb's way of digging. (Neither may it dig in a dungeon's sealed ground.)
+     */
+    public static boolean stays(LevelChunk chunk, int bottom, int x, int y, int z, BlockState next) {
+        if (ALL.isEmpty() && Sealed.none()) return false;
+        BlockPos at = chunk.getPos().getBlockAt(x, bottom + y, z);
+        return refuses(chunk.getLevel(), at, next) || Sealed.refuses(chunk.getLevel(), at, next);
     }
     /** Whether {@code act} is taken from behind some shut wall. */
     static boolean sheltered(Act act) {
@@ -441,9 +459,9 @@ public final class Fields {
         if (ALL.isEmpty() || level.isClientSide) return false;
         Vec3 at = who.position(), from = source.getSourcePosition();
         if (across(level, at, who, !(who instanceof Player) && !BossGear.unstoppable(source))) return true;
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         Entity by = source.getEntity(), what = source.getDirectEntity();
         if (from == null && by == null && what == null && setGoing(level, at)) return true;
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         return from != null && parts(level, from, at) || what != null && what.level() == level && parts(level, what.position(), at) || by != null && by.level() == level && parts(level, by.position(), at);
     }
 
@@ -484,7 +502,7 @@ public final class Fields {
             }
             if (event.loadedFromDisk() || f instanceof StoryField && ours(e) || f.passes(e)) continue;
             Entity by = e instanceof TraceableEntity made ? made.getOwner() : null;
-            if (reachesInto(f, Act.now()) || Act.setGoing(f) || by != null && by.level() == level && !f.shape().holds(by.position()) && !f.passes(by)) { event.setCanceled(true); return; }
+            if (reachesInto(f, Act.now()) || (by == null ? Act.setGoing(f) : by.level() == level && !f.shape().holds(by.position()) && !f.passes(by))) { event.setCanceled(true); return; }
         }
     }
     /** Nobody picks up what lies on the other side, wherever it has been drawn to since. */

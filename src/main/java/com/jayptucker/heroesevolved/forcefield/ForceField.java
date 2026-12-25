@@ -21,6 +21,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * One force field as the server keeps it: its shape, whether it stands, how much of it the beam has burnt, and who is rightly
@@ -55,6 +56,10 @@ public abstract class ForceField {
     final Map<UUID, Vec3> lying = new HashMap<>();
     /** What it can't stop but has seen come in (another mod's moving machinery, say): that still acts from outside. */
     final Set<UUID> foreign = new HashSet<>();
+    /** The mods whose things have lately been used outside it, and until which of the level's ticks what their own clocks do in here is put down to that ({@link Act#setGoing}). */
+    final Map<String, Long> going = new ConcurrentHashMap<>();
+    /** Those of them that somebody has used, not only left standing there ({@link Act#looks}). */
+    final Map<String, Long> used = new ConcurrentHashMap<>();
 
     ForceField(ServerLevel level, Shape shape) { this.level = level; this.shape = shape; }
 
@@ -150,6 +155,10 @@ public abstract class ForceField {
     /** Every tick, before anything asks it anything. */
     void tick() {
         long now = now();
+        if (!going.isEmpty()) {
+            going.values().removeIf(until -> until < now);
+            used.values().removeIf(until -> until < now);
+        }
         if (state == State.SHUTTING && now - since >= FieldGeometry.SHUTS) {
             state = State.SHUT;
             settle();

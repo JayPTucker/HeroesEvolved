@@ -364,15 +364,23 @@ public final class FieldGameTests {
                 s.wait(3),
                 () -> {
                     h.assertTrue(digs.getAsBoolean(), "What nobody has set going is let be");
-                    Act.uses(guest, HeroesEvolved.MOD_ID);
+                    Act.going(guest, HeroesEvolved.MOD_ID);
                     h.assertTrue(digs.getAsBoolean(), "and so is what somebody inside has");
+                    h.assertTrue(s.world.getEntitiesOfClass(Mob.class, in.getBoundingBox().inflate(30)).contains(in), "which finds whoever is there");
                     for (BlockPos p : List.of(inside, outside)) s.world.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
-                    Act.uses(swings, HeroesEvolved.MOD_ID);
+                    Act.going(swings, HeroesEvolved.MOD_ID);
                     s.world.setBlockAndUpdate(outside, Blocks.AIR.defaultBlockState());
                     s.world.setBlockAndUpdate(inside, Blocks.AIR.defaultBlockState());
                     h.assertTrue(s.world.getBlockState(outside).isAir() && s.world.getBlockState(inside).is(Blocks.STONE), "What somebody outside has set going digs up to the wall and no further");
                     h.assertTrue(!in.hurt(s.world.damageSources().magic(), 2) && !in.addEffect(new MobEffectInstance(MobEffects.POISON, 100)), "and does nobody behind it any harm");
-                    Act.stopped();
+                    h.assertTrue(!s.world.getEntitiesOfClass(Mob.class, in.getBoundingBox().inflate(30)).contains(in), "nor finds them, to hold them up in the air");
+                    // A bomb that writes its crater past the level and the chunk, and kills from a thread of its own with what kills anybody.
+                    var chunk = s.world.getChunkAt(inside);
+                    chunk.getSection(chunk.getSectionIndex(inside.getY())).setBlockState(inside.getX() & 15, inside.getY() & 15, inside.getZ() & 15, Blocks.AIR.defaultBlockState());
+                    h.assertTrue(s.world.getBlockState(inside).is(Blocks.STONE), "nor digs it past the chunk");
+                    h.assertTrue(!CompletableFuture.supplyAsync(() -> in.hurt(s.world.damageSources().genericKill(), 10_000)).join() && in.isAlive(), "nor kills from a thread of its own");
+                    s.generator.field().going.clear();
+                    s.generator.field().used.clear();
                     h.assertTrue(digs.getAsBoolean() && in.hurt(s.world.damageSources().magic(), 2), "When that is over, so is this");
                     // Another mod's thing, swung as a player's own game asks for it. (A made-up player's connection does nothing with what it is sent.)
                     var gun = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("tacz:modern_kinetic_gun"));
@@ -380,8 +388,7 @@ public final class FieldGameTests {
                     CompletableFuture.runAsync(() -> PacketUtils.ensureRunningOnSameThread(new ServerboundSwingPacket(InteractionHand.MAIN_HAND), swings.connection, s.world));
                     return true;
                 },
-                () -> Act.used(swings, "tacz") && !Act.used(guest, "tacz"),
-                () -> { Act.stopped(); return true; }));
+                () -> s.generator.field().going.containsKey("tacz")));
     }
 
     /** Nobody's magnet draws anything through it, and nothing thrown at it goes through. */
