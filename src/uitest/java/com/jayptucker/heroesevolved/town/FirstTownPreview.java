@@ -55,6 +55,7 @@ import java.util.function.Function;
  * {@code -Ponly=story} (never by itself) what tells a player where the story is: the tracker in the wild and in the town,
  * the Journal's page of it and its objectives, and the console's row; {@code -Ponly=people} (never by itself either) Lily at the
  * door, the kitchen table, her tour walked from stop to stop, Peter, his shop and his bench ({@code reborn/RebornStage});
+ * {@code -Ponly=peter} what he says of the land, the nights, the ground and the sun, a friend coming in on it, and the box each is read in;
  * {@code -Ponly=girders} and {@code -Ponly=beam} the story's films, {@code -Ponly=nights} the Endborn's nights and the fallen
  * light ({@code nights/NightStage}), {@code -Ponly=guards} how gifted creatures guard themselves ({@code gifted/GuardStage}), {@code -Ponly=ship} the story at the ship ({@code reborn/ShipStage}), {@code -Ponly=noonday} the ending, {@code -Ponly=door} only the last scene of it, and with {@code ,home} what comes after ({@code reborn/NoonStage});
  * {@code -Pseed=...} makes another world; {@code -Pdistance=N} sees N chunks. Run:
@@ -168,6 +169,7 @@ public final class FirstTownPreview {
         time(3000);
         if (wants("story")) story();
         if (wants("people")) people();
+        if (wants("peter")) peter();
         if (wants("girders")) girders();
         if (wants("girdersfilm")) girdersFilm();
         if (wants("beam")) beam();
@@ -445,6 +447,42 @@ public final class FirstTownPreview {
         see("i-people-24-his-bench-side", 10, w -> store(w, 13.6, 1.5, -.2), w -> store(w, 9, 1, 1));
         step(p -> { p.stopRiding(); p.setGameMode(GameType.SPECTATOR); Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.hideGui = true); return true; });
         time(3_000);
+    }
+    /** Peter asked about the land, over his counter: every menu, and an answer or two from each, before and after they know about the sun. */
+    private static void peter() {
+        landed();
+        step(p -> { PreviewQuiet.report("FIRST_TOWN " + com.jayptucker.heroesevolved.reborn.RebornAdmin.to(p.getServer(), com.jayptucker.heroesevolved.reborn.Beat.VISITED)); RebornStage.toldPeter(p); return true; });
+        step(p -> { RebornStage.stand(p, "shop_player", 0, marked(p.serverLevel(), "shop_counter", 0)); return RebornStage.peter() != null; });
+        SCRIPT.add(100);
+        step(p -> { RebornStage.faces(p); RebornStage.toPeter(p); return RebornStage.until(p, "And ask me things"); });
+        SCRIPT.add(150);
+        SCRIPT.add(new Shot("p-peter-01-ask-me-things"));
+        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.advance(p); return true; });
+        SCRIPT.add(60);
+        SCRIPT.add(new Shot("p-peter-02-the-counter"));
+        picks("p-peter-03-four-questions", "Tell me about this place.");
+        picks("p-peter-04-out-there", "What's out there?");
+        picks("p-peter-05-the-sky", "What comes down out of the sky?");
+        picks("p-peter-06-what-else", "");
+        picks("p-peter-07-what-to-know", "Something else.", "What do I need to know?");
+        picks("p-peter-08-a-night", "How do I get through a night here?");
+        picks("p-peter-09-the-sun", "", "", "What's wrong with the sun?");
+        picks("p-peter-10-the-ground", "", "", "Something else.", "What's in the ground?");
+        picks("p-peter-11-aerolite", "Aerolite");
+        picks("p-peter-12-what-to-make", "", "", "Something else.", "What can I make here?");
+        picks("p-peter-13-to-wear", "Something to wear");
+        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); RebornStage.holds(p, "raw_aerolite"); return true; });
+        SCRIPT.add(20);
+        step(p -> { RebornStage.toPeter(p); return RebornStage.until(p, "What do you need"); });
+        picks("p-peter-14-show-him", "Tell me about this place.");
+        picks("p-peter-15-shown", "[Show him");
+        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); return true; });
+    }
+    /** Picks each of these in turn ("" clicks on), and photographs what comes of the last once it has typed out. */
+    private static void picks(String name, String... what) {
+        step(p -> { for (String w : what) RebornStage.pick(p, w); return true; });
+        step(RebornStage::typed);
+        SCRIPT.add(new Shot(name));
     }
     /** "NO!" and the way out of town, with three friends stood in it. */
     private static void girders() {

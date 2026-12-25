@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "heroesevolved:ballast_ore"
+  },
+  "result": {
+    "id": "heroesevolved:ballast_ingot"
+  },
+  "experience": 1.5,
+  "cookingtime": 100
+}

@@ -198,7 +198,7 @@ Players: [helixite.md](../helixite.md). Every machine runs on RF **and** a charg
   ask those two methods.
 - **A redstone output is read with `getBestNeighborSignal(neighbour)`,** not `getSignal(neighbour, dir)` (which asks the
   neighbour's own block): `HelixMachinesGameTests`.
-- **Save what a machine has already done, not only its battery and cell.** The Meteor Radar kept its sweep count, the
+- **Save what a machine has already done, not only its battery and cell.** The Fallfinder (`MeteorRadar`) kept its sweep count, the
   meteors it had called out and its great-meteor warning in fields it never saved, so every chunk reload paid a fresh
   Corona and sounded every alarm again. `MeteorRadar.Entity` saves them; meteor numbers start again after a restart, so
   a saved id counts only if a meteor with that id still lands at the saved spot, and the warning is keyed by the time

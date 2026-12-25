@@ -362,8 +362,9 @@ public final class SolarFlare {
         Level level = p.level();
         // The moon is in front of it: totality is shade for everyone.
         if (level instanceof ServerLevel under && com.jayptucker.heroesevolved.events.EclipseService.silencesPowersIn(under)) return false;
-        // Under the dome at Noonday the flare breaks on the aurora (turning/NoonFight).
-        if (!level.isDay() || p.isCreative() || com.jayptucker.heroesevolved.turning.NoonFight.sheltered(p)) return false;
+        // Under the dome at Noonday the flare breaks on the aurora (turning/NoonFight), and under a Sky Shield on its dome; a Cooling Syringe keeps it out of one body.
+        if (!level.isDay() || p.isCreative() || com.jayptucker.heroesevolved.turning.NoonFight.sheltered(p)
+                || com.jayptucker.heroesevolved.helix.MeteorDeflector.sheltered(p) || com.jayptucker.heroesevolved.ore.DoseItem.cooled(p)) return false;
         // Water keeps it off until it boils; then open water is no shelter.
         if (p.isInWaterOrBubble()) return FlareGeometry.boiling(swelter) && FlareLand.openWater(level, p.blockPosition());
         // A friend's hedge or tree is shade too, for whoever grew it to be (Cool Shade).
@@ -383,7 +384,8 @@ public final class SolarFlare {
      * hit, the undead burn outright, rain or no rain. A helmet keeps it off, as it keeps the sun off the undead.
      */
     private static void burnMobs(ServerLevel level, AABB around, float heat, boolean hot) {
-        for (Mob mob : level.getEntitiesOfClass(Mob.class, around, m -> m.isAlive() && !m.fireImmune() && !spares(m))) {
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, around, m -> m.isAlive() && !m.fireImmune() && !spares(m)
+                && !com.jayptucker.heroesevolved.helix.MeteorDeflector.sheltered(m))) {
             if (mob.isInWaterOrBubble() || !level.canSeeSky(BlockPos.containing(mob.getEyePosition())) || !mob.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) continue;
             boolean rain = level.isRainingAt(mob.blockPosition());
             if (hot && mob.getType().is(EntityTypeTags.UNDEAD)) {
@@ -399,7 +401,8 @@ public final class SolarFlare {
     /** Anything in boiling open water is scalded, now and then: a sealed suit keeps it off as it keeps the sun. */
     private static void scald(ServerLevel level, AABB around) {
         for (net.minecraft.world.entity.LivingEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, around,
-                e -> e.isAlive() && e.isInWater() && !spares(e))) {
+                e -> e.isAlive() && e.isInWater() && !spares(e)
+                && !com.jayptucker.heroesevolved.helix.MeteorDeflector.sheltered(e) && !com.jayptucker.heroesevolved.ore.DoseItem.cooled(e))) {
             if (e instanceof ServerPlayer sp && (sp.isCreative() || sp.isSpectator() || watching(sp))) continue;
             if (!FlareLand.openWater(level, BlockPos.containing(e.getX(), e.getY() + .2, e.getZ())) || level.getRandom().nextFloat() >= BOIL_CHANCE) continue;
             float shield = e instanceof ServerPlayer sp ? Suits.radiation(sp) : 0;
@@ -409,7 +412,8 @@ public final class SolarFlare {
 
     /** Villagers in the open by day head home to a roofed bed while the sun burns (village/Shouts, as for a storm). */
     private static void shelterVillagers(ServerLevel level, AABB around) {
-        for (net.minecraft.world.entity.npc.Villager v : level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, around, v -> v.isAlive() && !v.isNoAi() && !spares(v)))
+        for (net.minecraft.world.entity.npc.Villager v : level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, around, v -> v.isAlive() && !v.isNoAi() && !spares(v)
+                && !com.jayptucker.heroesevolved.helix.MeteorDeflector.sheltered(v)))
             if (level.canSeeSky(BlockPos.containing(v.getEyePosition()))) com.jayptucker.heroesevolved.village.Shouts.shelter(v);
     }
 

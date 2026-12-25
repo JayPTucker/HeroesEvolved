@@ -798,8 +798,10 @@ to test it), opens a hole over the island (it eats nothing), starts the eating (
 because builds are lost), resets it (it stops eating), brings the island back as the world first made it, and cracks or mends time
 (`/heroesevolved hole …`).
 
-Every participant earns an **Inheritance Core**, which crafts a **Worldline Sigil** for a re-fight. First-time winners
-also earn an **Anchor of Return**: hold it in either hand to survive one fall into the End void and return to safety.
+Every participant earns an **Inheritance Core**, which crafts a **Worldline Sigil** for a re-fight, or goes into an
+Eclipse Chestplate to stop one killing blow every ten minutes. First-time winners
+also earn an **Anchor of Return**: hold it in either hand to survive one fall into the void, in either world, and return to safety. In the new world
+a Sigil takes you back to where you last died ([new-ores.md](new-ores.md)).
 That protection opens safer exploration beyond the main island. Repeat wins can drop a record of the finale's theme.
 The vanilla four-crystal Dragon respawn remains supported.
 

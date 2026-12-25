@@ -39,8 +39,8 @@ public final class FallenLightItem extends Item {
 
     /** What {@code p}'s new power runs on, or null while none is awake in them. */
     static @Nullable Reserve reserve(ServerPlayer p) {
-        for (Reserve r : List.of(Lodes.LODES, Daylight.DAYLIGHT, Shards.SHARDS, LateImages.IMAGES, Weights.WEIGHTS, Umbra.UMBRA, Bark.BARK, Grey.GREY)) if (r.authorized(p)) return r;
-        return null;
+        Reserve own = Reserve.awake(p);
+        return own != null && com.jayptucker.heroesevolved.newpower.NewPowers.is(own.power()) ? own : null;
     }
 
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {

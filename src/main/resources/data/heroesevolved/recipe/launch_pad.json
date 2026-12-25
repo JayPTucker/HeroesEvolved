@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PRP",
+    "PCP",
+    "III"
+  ],
+  "key": {
+    "P": {
+      "item": "heroesevolved:polarite_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "heroesevolved:helix_coil"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:launch_pad",
+    "count": 4
+  }
+}

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "heroesevolved:aerolite_pickaxe"
+    "heroesevolved:aerolite_pickaxe",
+    "heroesevolved:ballast_hammer"
   ]
 }

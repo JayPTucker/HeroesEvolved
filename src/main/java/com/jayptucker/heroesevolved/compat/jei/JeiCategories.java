@@ -40,25 +40,17 @@ final class JeiCategories {
     /** A Centrifuge spin: a blood sample, RF and a Corona Cell's charge make the isolated catalyst. */
     record Spin(ItemStack sample, ItemStack fuel, ItemStack result, int ticks) {
         static List<Spin> all() {
-            return List.of(new Spin(new ItemStack(ModItems.BLOOD_SAMPLE.get()), com.jayptucker.heroesevolved.helix.CoronaCellItem.full(),
-                    new ItemStack(ModItems.ISOLATED_CATALYST.get()), CentrifugeBlockEntity.SPIN_TICKS));
+            return CentrifugeBlockEntity.spins(java.util.Objects.requireNonNull(net.minecraft.client.Minecraft.getInstance().level)).stream()
+                    .map(s -> new Spin(s.in(), com.jayptucker.heroesevolved.helix.CoronaCellItem.full(), s.makes().copyWithCount(s.count()), s.ticks())).toList();
         }
     }
 
     /** A Synthesis Station brew: up to three bottles and one ingredient, on RF and a Corona Cell. */
     record Brew(ItemStack bottle, ItemStack ingredient, ItemStack result) {
         static List<Brew> all() {
-            ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
             List<Brew> brews = new ArrayList<>();
-            for (ItemStack[] pair : new ItemStack[][] {
-                    {water, new ItemStack(Items.BONE_MEAL)},
-                    {new ItemStack(ModItems.BUFFERED_SALINE.get()), new ItemStack(ModItems.HELIXITE_SHARD.get())},
-                    {new ItemStack(ModItems.UNSTABLE_COMPOUND.get()), new ItemStack(ModItems.ISOLATED_CATALYST.get())},
-                    {new ItemStack(ModItems.UNSTABLE_COMPOUND.get()), new ItemStack(Items.FERMENTED_SPIDER_EYE)},
-                    {new ItemStack(ModItems.BUFFERED_SALINE.get()), new ItemStack(ModItems.ISOLATED_CATALYST.get())}}) {
-                ItemStack result = SynthesisStationBlockEntity.result(pair[0], pair[1]);
-                if (!result.isEmpty()) brews.add(new Brew(pair[0], pair[1], result));
-            }
+            for (com.jayptucker.heroesevolved.ore.Brews.Brew brew : com.jayptucker.heroesevolved.ore.Brews.all())
+                for (ItemStack bottle : brew.bottle().getItems()) for (ItemStack with : brew.with().getItems()) brews.add(new Brew(bottle, with, brew.of(bottle, with)));
             return brews;
         }
     }
@@ -130,12 +122,12 @@ final class JeiCategories {
         @Override public void createRecipeExtras(IRecipeExtrasBuilder builder, Spin spin, IFocusGroup focuses) {
             builder.addAnimatedRecipeFlameWidget(spin.ticks()).setPosition(1, 20);
             builder.addAnimatedRecipeArrowWidget(spin.ticks()).setPosition(26, 18);
-            builder.addText(List.of(seconds(spin.ticks()), cost(com.jayptucker.heroesevolved.helix.MachinePower.CENTRIFUGE, spin.ticks())), 72, 20)
+            builder.addText(List.of(seconds(spin.ticks()), cost(spin.ticks() == CentrifugeBlockEntity.SPIN_TICKS ? com.jayptucker.heroesevolved.helix.MachinePower.CENTRIFUGE : com.jayptucker.heroesevolved.helix.MachinePower.METALS, spin.ticks())), 72, 20)
                     .setPosition(24, 36);
         }
 
         @Override public ResourceLocation getRegistryName(Spin spin) {
-            return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "centrifuge/isolated_catalyst");
+            return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "centrifuge/" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(spin.sample().getItem()).toString().replace(':', '_'));
         }
     }
 

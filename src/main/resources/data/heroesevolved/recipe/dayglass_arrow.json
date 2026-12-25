@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "D",
+    "S",
+    "F"
+  ],
+  "key": {
+    "D": {
+      "item": "heroesevolved:dayglass_shard"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    },
+    "F": {
+      "tag": "c:feathers"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:dayglass_arrow",
+    "count": 8
+  }
+}

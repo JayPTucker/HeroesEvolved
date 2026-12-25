@@ -124,6 +124,20 @@ the sign, so she'd know which door. **Lily doesn't know who he is**, and he'd li
 - **At dusk** he sits on the bench outside until late. Use the bench to sit down beside him, and use him to talk.
 - He is in for the night after that, and nobody can hurt him.
 
+**He knows this world, so ask him.** Pick **Tell me about this place.** at his counter or on his bench, as often as you like:
+
+| Ask | What he can tell you |
+| --- | --- |
+| **What's out there?** | The other towns, whether there is a way home, the masts on the hills, why the compasses lean, what comes down out of the sky |
+| **What do I need to know?** | Where to start, how to get through a night, when the sun goes dark, and more as it happens to you: getting a power back, the glowing things, the sun |
+| **What's in the ground?** | Every ore of this world: where it is, what digs it, and what it is for |
+| **What can I make here?** | What to wear, what guards a house, what finds things, and what the machines run on |
+
+- **Show him something:** ask with one of our ores, materials, machines or pieces of armor in your hand, and the first thing you can pick is to show it to him.
+- **What he says changes** with what has happened. He only knows what you have told him, what is on the radio and what he has seen for himself.
+- **Sit in on it:** use him while a friend is talking to him, and you see the same box and hear the rest of it. Whoever began it picks what to
+  ask, and can hand that to you.
+
 If your Peter never went into the hole, the shop is an ordinary general store with somebody else behind the counter. The story goes the same way without
 him: Lily tells you about the barn herself, and nobody sends you to see him.
 
@@ -324,7 +338,7 @@ then every twenty days (`eclipse.daysApart`). An Eclipse in one world is never s
   or the first dawn after a whole night. Come in while the sun is still dark and you get yours too.
 - **Powers go silent** while it's dark, for anyone in the new world itself. Its Nether and End aren't under that sun.
 - **Nothing falls the night before.** No meteor shower, and nobody says the stars are falling: that never happens in this
-  world, even while it does in the old one. A [Meteor Radar](meteor-shower.md) here hears nothing of it.
+  world, even while it does in the old one. A [Fallfinder](new-ores.md) here hears nothing of it.
 - **None of the old world's trouble comes with it:** no bells, nothing out of the ground, no villager melting down, no
   Company.
 - A Block of Helixite under the open sky turns into **Eclipsed Helixite**, as in the old world ([helixite.md](helixite.md)).
