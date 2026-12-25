@@ -283,7 +283,7 @@ public final class OldPeter {
         if (Reborn.from(server, Beat.SHOP) && Reborn.beat(server).before(Beat.CALL) && d.flag("peter:lamp", true)) s.say("Lily was in. Lamp oil, string, a compass. For her drawings, she said.");
         // What came in the night can't wait behind the nails.
         if (Reborn.at(server, Beat.VISITED) && !d.flag(Reborn.TOLD_PETER)) {
-            s.ask("Morning. You look like I did, my first year.", null, Dialogue.option("They came last night. They knew our names.", then -> told(then, server, him)),
+            s.ask("Morning. You look like I did, my first year.", null, Dialogue.option("They came in the night. They knew our names.", then -> told(then, server, him)),
                     Dialogue.option("Not now.", then -> menu(then, p, him, "What do you need?", new HashSet<>())));
             return s;
         }

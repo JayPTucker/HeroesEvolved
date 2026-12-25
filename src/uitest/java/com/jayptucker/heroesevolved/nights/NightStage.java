@@ -62,6 +62,7 @@ public final class NightStage {
     private static List<Vec3> doors = List.of();
     public static EndbornEntity one(int i) { var all = Nights.HUNTS.isEmpty() ? List.<EndbornEntity>of() : Nights.HUNTS.getFirst().alive(); return all.isEmpty() ? null : all.get(i % all.size()); }
     public static Vec3 at(int i) { EndbornEntity e = one(i); return e == null ? ground : e.position(); }
+    public static boolean here() { return Tomas.here(); }
     public static Vec3 tomas() { return Tomas.he() == null ? ground : Tomas.he().position(); }
     public static boolean spoken(ServerPlayer p) { return com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p) != null; }
     public static Vec3 watcher() { return Nights.WATCHERS.isEmpty() ? ground : Nights.WATCHERS.getFirst().it.position(); }

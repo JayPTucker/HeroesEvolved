@@ -150,7 +150,7 @@ public final class BeamGameTests {
     /** The calendar of the quiet days: his shop opens on the second morning, and the call comes on the fourth, if they are all there to hear it. */
     @GameTest(template = "rewind_empty", batch = "reborn.beam.radio", timeoutTicks = 1200)
     public static void hisCallComesOnTheFourthMorning(GameTestHelper h) {
-        try (Told s = new Told(h, true)) {
+        try (Told s = new Told(h, true); var woken = new com.jayptucker.heroesevolved.newpower.WokenTestSupport(h.getLevel().getServer())) {
             MinecraftServer server = s.server;
             RebornData data = s.data;
             for (ServerPlayer p : s.both()) { NewWorldTestHelp.land(p, s.town.plan.bell().offset(500, 0, 0)); if (!s.world.players().contains(p)) s.world.addNewPlayer(p); }
@@ -159,6 +159,22 @@ public final class BeamGameTests {
             data.beat = Beat.LOW;
             Girders.fell(server, 0);
             h.assertTrue(RadioCalls.day(server) == 0, "That night");
+            // Peter is hardly out of the door, and Guynorman tries his radio: nobody else comes until that has been heard.
+            data.since = server.overworld().getDayTime();
+            h.assertTrue(RadioCalls.holdsTheNight(server), "The first of the night is theirs");
+            server.overworld().setDayTime(data.since + 1_000);
+            h.assertTrue(!RadioCalls.holdsTheNight(server), "and then it isn't");
+            server.overworld().setDayTime(data.since);
+            // The Endborn's first visit: the night of the first awakening, once they are at the barn; and with none, the next.
+            h.assertTrue(!com.jayptucker.heroesevolved.nights.NightsTestSupport.due(s.world), "Nothing has woken in anybody: not tonight");
+            s.day(server, 1, 12_600);
+            h.assertTrue(com.jayptucker.heroesevolved.nights.NightsTestSupport.due(s.world), "but tomorrow all the same");
+            s.day(server, 0, 12_600);
+            woken.wake();
+            h.assertTrue(com.jayptucker.heroesevolved.nights.NightsTestSupport.due(s.world), "One of them has woken: tonight");
+            data.beat = Beat.BARN;
+            h.assertTrue(!com.jayptucker.heroesevolved.nights.NightsTestSupport.due(s.world), "and never before Peter has been to the barn");
+            data.beat = Beat.LOW;
             s.day(server, 1, 3_000);
             RadioCalls.look(server);
             h.assertTrue(RadioCalls.day(server) == 1 && Reborn.at(server, Beat.LOW), "The next day they keep out of sight");
@@ -246,7 +262,11 @@ public final class BeamGameTests {
                 h.assertTrue(told.stream().noneMatch(l -> l.contains("none of you had any")), "He was told that some of them had something: " + told);
                 all.add(told);
             }
-            all.add(DialogueTestSupport.lines(BarnNight.dawnScript(peter, p)));
+            for (boolean came : new boolean[] {false, true}) {
+                List<String> dawn = DialogueTestSupport.lines(BarnNight.dawnScript(peter, p, came));
+                h.assertTrue(dawn.stream().anyMatch(l -> l.contains("Is anybody hurt")) == came, "He asks after the night only if there was one: " + dawn);
+                all.add(dawn);
+            }
             List<String> place = DialogueTestSupport.lines(BarnNight.placeScript(peter, p));
             h.assertTrue(place.stream().anyMatch(l -> l.contains("This is my place")) && place.stream().anyMatch(l -> l.contains("lay low")), "He tells them whose barn it is, and to lay low: " + place);
             all.add(place);

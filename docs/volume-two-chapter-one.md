@@ -109,12 +109,18 @@ power has woken, because it is made of the same light.
 **New: where they learned to build pods.** Some of the people Sylar killed worked for the Company. The pods look like the one you
 woke up in.
 
-**New: who leads them.** The one who fell first and has been here longest. They call it **the First**. You see it twice in this
-chapter, in the scene as you land and under Noonday at the end, and fight it in Chapter Two.
+**New: who leads them.** The one who fell first and has been here longest. They call it **the First**. You see it three times in this
+chapter, in the scene as you land, in the one on the night your first power wakes, and under Noonday at the end.
 
 **Built December 24, 2026: the news reaches it.** The user asked for this scene and wrote both lines. As you lie in the crater, after the title, a runner reaches the First in its throne room on
-the *Halcyon Drift*. *"Sir! They... they've landed. They're here."* *"Kill them. Every single one of them before they find out..."* Nobody says what you mustn't find out, there or anywhere else yet:
-**it is an open question for the chapters after this one,** and nothing in the game may answer it by accident. By the time you reach the ship, the seat is empty.
+the *Halcyon Drift*. *"Sir! They... they've landed. They're here."* *"Find them. Every single one of them, before they find out what they are."* By the time you reach the ship, the seat is empty.
+
+**Decided December 25, 2026: what they don't want you to find out** is that you have powers, and how to wake them. In the user's words: "The endborn are very wise and they know that their DNA was mutated
+when going through. They assumed the new people wouldn't come through completely unpowered." So the First has them *found*, not killed, and nobody comes until one of you gives you all away.
+The line is a hint and no more. Nobody in the game explains it.
+
+**Built December 25, 2026: an awakening gives you away.** The first new power that wakes in any of you is felt on the *Halcyon Drift*. That night, before Tomas comes, everyone in the new world sees the hall again
+for ten seconds. Nobody moves. Then every head in it turns at once, to you. *"Too late."* The First looks up. *"One of them knows."* And they come, that same night. It plays once for the world, not once for each of you.
 
 | Side | What they want done with the flare |
 | --- | --- |
@@ -142,7 +148,7 @@ the *Halcyon Drift*. *"Sir! They... they've landed. They're here."* *"Kill them.
 | 5 | **Petrelli & Bennet** | The last shop on the street is Peter's. He asks what powers you have, and you have none | Built |
 | 6 | **"NO!"** | You say goodbye and walk on. The girders fall. Redshift wakes, and saves her. **The first power any of you has had since the fall.** Peter tells you to get out, and you all run | Built |
 | 7 | **Lay low** | A barn in the wheat, outside the town. Peter comes after dark, once Lily is safely home | Built |
-| 8 | **A few quiet days** | Everyone else's power wakes, in danger or at the next dawn, except Aurora and Sunborn, which only flicker. When it has blown over you can go back in, and Peter has more to tell you. Guynorman calls now and then. The first Eclipse comes. One night **Tomas warns you,** and then the others come, and they know your name | Built |
+| 8 | **A few quiet days** | Everyone else's power wakes, in danger or at the next dawn, except Aurora and Sunborn, which only flicker. When it has blown over you can go back in, and Peter has more to tell you. Guynorman calls now and then. The first Eclipse comes. **The night after Redshift wakes the First feels it, Tomas warns you,** and then the others come, and they know your name | Built |
 | 9 | **The call** | Lily can't be found | Built |
 | 10 | **The tracker** | Back at the lab he owns up to it. Two of you reach for it, and **Aurora and Sunborn wake together,** through his wall. It points out to the shore, at an old wreck | Built |
 | 11 | **The ship opens** | Tomas is sitting outside, the one who warned you. Only his kind can open her, and he does | Built |
@@ -361,7 +367,7 @@ silver watch, and a canvas shop apron with a pencil in the pocket.
 >
 > **"Is Sylar dead?"** "I never saw him come out. I look at people's hands. He never could leave a watch alone."
 
-- **After the first night visit** the Journal sends you to him, and you tell him about the needles ([Tomas](#tomas)). *"They knew your names? ...I've heard about the tall ones for forty years. I never
+- **Once his shop is open again** the Journal sends you to him, and you tell him about the needles ([Tomas](#tomas)). *"They knew your names? ...I've heard about the tall ones for forty years. I never
   thought to ask who they used to be."* He's the one who works out where they came from.
 - **He might be wrong about Guynorman,** and he says so. Guynorman does nothing bad in this chapter, and when Lily goes missing he's only a
   father. So you don't know whom to believe, and by Chapter Two Peter was right, partly because of what you all kept from him.
@@ -614,19 +620,20 @@ the Navigator's. She says your names at the wheel because she has you all on her
 **Decided:** he's the one who warns you, he may be the first Endborn you ever meet, and he's the one who opens the ship. **New,** the rest. He is an
 Endborn in whom the person won, and the reason not every one of them is an enemy.
 
-**The warning.** On the second night after you run, just after dark, somebody very tall is standing in the wheat outside the barn, in a baker's coat. He
+**The warning.** On the night you run, once Peter has gone home and the First has [felt one of you wake](#endborn-at-night-new), somebody very tall is standing in the wheat outside the barn, in a baker's coat. He
 has both hands up, and they're empty. It's a little while before the others come, so **he's the first one you see:**
 
 > "Don't. Please. We're not with them tonight."
 >
-> "They know you're here. They have all of your names. When it goes quiet, be inside, and shut the door. We can't step through what we can't see through."
+> "They know you're here. They felt one of you wake, and they have all of your names. When it goes quiet, be inside, and shut the door. We can't step through what we can't see through."
 >
 > "And the needles. Tell your people. Nobody who goes after the needles comes home."
 
 He folds away before you can ask him anything. There's a little flour on the ground where he stood. Then it goes quiet.
 
 - **Everything he says is true and useful:** a shut door does keep them out.
-- **You tell Peter in the morning** (the third day), and it lands on him. *"The needles? ...I sold her a compass."* He goes straight up to the lab. She promises him she won't
+- **At first light at the barn** Peter can see that none of you slept, and asks whether anybody is hurt.
+- **You tell him the rest at his shop** (the third day), and it lands on him. *"The needles? ...I sold her a compass."* He goes straight up to the lab. She promises him she won't
   go. She goes that night.
 - He comes to wherever most of you are. If you're in the town, he waits past the last lamp.
 
@@ -924,7 +931,7 @@ to them. Nobody links them to you.
 
 | Rule | Draft |
 | --- | --- |
-| **When they start** | The second night after you run, so Lily has always told you about them first. That first visit always comes, on the next dry night if it rains, and Tomas always comes just before it. Never before the girders |
+| **When they start** | The night after the first new power wakes in any of you: in this story, Redshift's, so the night you run, at the barn, once Peter has gone. Lily has always told you about them first. It always comes, on the next dry night if it rains (or if it is past midnight already), and the First's short scene and Tomas always come just before it. Never before the girders. If nothing has woken in anybody, it comes a night later, with no scene |
 | **How often** | About one night in three, never two in a row |
 | **Rain** | They don't come. Water burns them |
 | **How many** | Two for somebody out alone, one more for each friend with them, six at most |

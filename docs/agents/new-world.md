@@ -21,7 +21,8 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | The town's land made, kept and sent for the title's flight | `newworld/TitleLand` (on `story/prologue/FilmChunks`) |
 | The fall, the strike, the lines, the pieces of the End | `newworld/Landfall`; client `client/newworld/LandfallClient` (camera, held still, letterbox), art `client/effects/setpiece/LandfallArt` |
 | The volume's title after the strike (VOLUME TWO on the ground, over you in the crater, CHAPTER ONE over the first town at dusk) | `newworld/VolumeGeometry` (every time and place, shared), `client/newworld/VolumeTitle` (camera, lettering, the film's own sky), the pictures `tools/generate-volume-title.py`; a showing's crater `meteor/ShownCrater` |
-| What the Endborn make of it, after the title: the runner and the First in the ship's throne room | `newworld/ThroneGeometry` (beats, places, lens, lines, shared), `client/newworld/ThroneFilm` (the reel, its Endborn, its sounds), `client/newworld/ThroneSet` (the room), poses `RUNS_IN` and `ENTHRONED` in `EndbornModel`; tests `newworld/ThroneGameTests` ([below](#the-throne-room-scene)) |
+| What the Endborn make of it, after the title: the runner and the First in the ship's throne room | `newworld/ThroneGeometry` (beats, places, lens, lines, shared), `client/newworld/ThroneFilm` (the reel, its Endborn, its sounds), `client/newworld/ThroneSet` (the room), `client/newworld/ThroneStage` (the room, its cast, its black and what is said in it: both scenes' stage), poses `RUNS_IN` and `ENTHRONED` in `EndbornModel`; tests `newworld/ThroneGameTests` ([below](#the-throne-room-scene)) |
+| "Too late. One of them knows.": the First feels the first power that wakes | `nights/Felt` (when, for whom, once), `newworld/FeltGeometry` (beats, places, lens, lines, shared), `client/newworld/FeltFilm` (the reel), pose `FEELS` ([below](#the-second-scene-there)) |
 | What the fall burns (half their armor piece by piece, the rest worn down, any radio, and a share of their stacks where the server sets one) | `newworld/Burning` (heights in `NewWorldGeometry.BURN_AT`), art `client/effects/setpiece/BurnArt` (`Piece.LANDFALL_BURN`); kept in `NewWorldData.Crossed.burnt` for `NewWorldAdmin.undo`; config `newWorldBurnsArmor`, `newWorldArmorPercent`, `newWorldArmorLeft`, `newWorldAshPercent` (0), and for a fallen build's chests `newWorldChestAshPercent` (50) |
 | Peter and Claire going in (before the players; nothing brings them out yet) | `endgame/Reckoning`, saved as `PeterData.crossed` and `ClaireData.crossed`; `PeterHome.comeBack` and `ClaireHome.comeBack` undo it |
 | The hole letting go | `endgame/hole/BlackHole.ready/cross/crossReady`, `client/hole/HeldClient`, `network/CrossReadyPayload` |
@@ -205,7 +206,8 @@ looks at where there is none by where they struck (`VolumeTitle.town` null: an o
 
 The user (December 24, 2026): "after the city is shown and the chapter title, it should fade to black and pan over to inside the ship with the Endborn, the camera opening at an Endborn running into the
 throne room area of the leader ... (different camera angle) ... The camera would switch to the king". The lines are the user's, word for word (`ThroneGeometry.RUNNER_LINE`, `KING_LINE`). The leader is the
-First. **What "before they find out" means is not decided: nothing may say it.**
+First. The First's line was changed on December 25, 2026, when the user said what mustn't be found out ("that they have powers and awaken them"): *"Find them. Every single one of them, before they find out what
+they are."* **Find, not kill:** it is why nobody comes for the first nights. It is a hint, so nobody in the game explains it.
 
 - **It is one player's own film, on their own clock,** so nobody waits for anybody. `LandfallClient` plays it when the title's last black is up (or the strike's, with the title off) and the server
   (`Landfall`) keeps them down for `Fall.throne` longer, exactly as it does for `Fall.title`. The length goes with the strike (`LandfallPayload.throne`), so a switch changed in between can't split the two.
@@ -217,12 +219,23 @@ First. **What "before they find out" means is not decided: nothing may say it.**
   block of each chunk every tick and puts back what is gone; the picture stays black until all of it stands (`stands`).
 - **The Endborn in it are real entities of this client's,** with ids below nothing, moved by the film's clock after the level has ticked: old place first, then the new one, or they jump. Their own tick turns
   the body after the head, so it is set each time. They speak through `DialogueScreen.receive`, with a `STAND_INS` entry so the box finds the face.
+- **Both scenes stand on `ThroneStage`:** it puts the room up, keeps the cast (`add`, `put`), the black (`black`), and what is said and heard (`first`, `here`). A third scene there is a list of beats and a lens on it.
 - **A run is drawn from how far it has come, not from time** (`runsIn` reads `ThroneGeometry.run`): the feet stay where they land, at any speed, and the steps are heard as they do.
 - **Ask the blueprint what the lens and the actors go through.** The first runner began on the far side of the gantry's rail, in the air over the hold, and the photographs didn't show it. The test walks the lens
   and the runner through the drawing, tick by tick, and checks that each shot sees who it is of. It found it at once.
 - **A dark figure needs something light behind it.** The First, in black on a black seat before a black wall, was two eyes. The wall behind the seat became a disc of pearlescent froglight, and the seat's horns and
   the First are cut out of it. It is the ship's wall, so the hall reads the same when they walk in.
 - **Over a shoulder, the shoulder is most of the picture.** With the lens at the height of the head, the head and an arm hid the runner. A little above it, looking down past it, shows both.
+
+### The second scene there
+
+The user (December 25, 2026) said yes to it: when a power wakes, the Endborn feel it, *"Too late. One of them knows,"* and the first attack comes that night ([reborn.md](reborn.md#the-nights) has the night's order).
+
+- **It plays over wherever they stand,** so nobody is moved: this player's own eyes go dark (`CLOSES`), the hall is put up in the black, and they come back at the end (`OPENS`). The server keeps the clock (`Felt`, `GirdersPayload.FELT`)
+  and lets nothing hurt them.
+- **One gesture carries it:** nobody moves for two and a half seconds, then every head comes round to the lens in the same tick, arms flung out by it. All but the First's, which looks up only to say the last of it. A head goes at most 70 degrees
+  round, so everybody stands side-on to the lens, and nobody has to turn a body.
+- **Whoever stands nearest the lens leaves the picture first.** The arms go wide with the turn, and at the edge of a narrow screen only a sleeve was left. `ThroneGameTests` asks for each of them at each tick, on a screen half again as wide as it is high.
 
 ## How they come round
 

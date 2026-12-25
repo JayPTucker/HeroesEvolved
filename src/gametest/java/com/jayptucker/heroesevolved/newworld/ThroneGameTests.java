@@ -42,8 +42,8 @@ public final class ThroneGameTests {
         Vec3 in = at.subtract(Vec3.atLowerCornerOf(c));
         return s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).toAabbs().stream().anyMatch(b -> b.contains(in));
     }
-    private static void sees(GameTestHelper h, Blueprint ship, int t, Vec3 who, String name) {
-        double[] l = lens(t);
+    private static void sees(GameTestHelper h, Blueprint ship, int t, Vec3 who, String name) { sees(h, ship, t, lens(t), who, name); }
+    private static void sees(GameTestHelper h, Blueprint ship, int t, double[] l, Vec3 who, String name) {
         Vec3 eye = new Vec3(l[0], l[1], l[2]), to = who.subtract(eye), look = new Vec3(l[3], l[4], l[5]).subtract(eye);
         for (double d = 0; d < to.length() - .4; d += .1) h.assertTrue(!solid(ship, eye.add(to.normalize().scale(d))), "Nothing stands between the lens and the " + name + " at " + t);
         // Inside the letterbox, and inside a screen half again as wide as it is high.
@@ -89,6 +89,36 @@ public final class ThroneGameTests {
         h.succeed();
     }
 
+    /**
+     * The second scene there ({@link FeltGeometry}): in the same hall, with everybody on its floor and the lens in open air and on who it
+     * is of; every head but the First's round to the lens at once, and the First's when it has something to say; and both halves of
+     * what it says there to be read.
+     */
+    @GameTest(template = "rewind_empty", batch = "throne_felt_plan", timeoutTicks = 100)
+    public static void theSecondSceneFitsTheSameHall(GameTestHelper h) {
+        Blueprint ship = Blueprint.load("the_freighter");
+        for (double[] g : FeltGeometry.STAND) for (double side : new double[] {-.4, .4}) for (double up = .1; up < 2.9; up += .4)
+            h.assertTrue(solid(ship, new Vec3(g[0], FLOOR - .5, g[1])) && !solid(ship, new Vec3(g[0] + side, FLOOR + up, g[1])) && !solid(ship, new Vec3(g[0], FLOOR + up, g[1] + side)), "Somebody stands on the floor, clear of the pillars, at " + g[0] + ", " + g[1]);
+        for (int t = FeltGeometry.BLACK; t < FeltGeometry.CUT; t++) {
+            double[] l = FeltGeometry.lens(t);
+            for (Vec3 off : new Vec3[] {Vec3.ZERO, new Vec3(.12, 0, 0), new Vec3(-.12, 0, 0), new Vec3(0, .12, 0), new Vec3(0, -.12, 0), new Vec3(0, 0, .12), new Vec3(0, 0, -.12)})
+                h.assertTrue(!solid(ship, new Vec3(l[0], l[1], l[2]).add(off)), "The lens is in open air at " + t);
+            sees(h, ship, t, l, KING.add(0, 2.2, 0), "First");
+            if (t < FeltGeometry.SHOT_B) for (double[] g : FeltGeometry.STAND) sees(h, ship, t, l, new Vec3(g[0], FLOOR + 2.4, g[1]), "one at " + g[0] + ", " + g[1]);
+        }
+        for (int i = 0; i < FeltGeometry.STAND.length; i++) {
+            h.assertTrue(FeltGeometry.turned(i, FeltGeometry.FEELS - 1) == 0 && Math.abs(FeltGeometry.turned(i, FeltGeometry.FEELS)) > 45, "Across the hall, and then at the lens: " + i + " by " + FeltGeometry.turned(i, FeltGeometry.FEELS));
+            // Toward the doors, where the lens is, and never round the back.
+            h.assertTrue(Math.signum(FeltGeometry.turned(i, FeltGeometry.FEELS)) == (FeltGeometry.faces(i) == 0 ? 1 : -1), "The short way round: " + i);
+        }
+        float[] down = FeltGeometry.looks(FeltGeometry.FEELS + 5), up = FeltGeometry.looks(FeltGeometry.KNOWS);
+        h.assertTrue(down[0] == 0 && down[1] > 15 && up[1] < 15 && Math.abs(up[0]) > 20 && Math.abs(up[0]) < 70, "The First doesn't look up for it; it looks up to say so, at the lens: " + up[0] + ", " + up[1]);
+        h.assertTrue(DialogueTiming.shown(FeltGeometry.LATE, FeltGeometry.KNOWS - 20 - FeltGeometry.SAYS) == FeltGeometry.LATE.length()
+                && DialogueTiming.shown(FeltGeometry.KNOWS_LINE, FeltGeometry.CUT - 24 - FeltGeometry.KNOWS) == FeltGeometry.KNOWS_LINE.length(), "Both can be read, each for a second or more");
+        h.assertTrue(FeltGeometry.END > FeltGeometry.CUT && FeltGeometry.LENGTH <= 20 * 11, "A short scene: " + FeltGeometry.LENGTH);
+        h.succeed();
+    }
+
     /** The user's lines, each there to be read whole for more than a second before the picture leaves whoever says it. */
     @GameTest(template = "rewind_empty", batch = "throne_lines", timeoutTicks = 20)
     public static void bothLinesCanBeRead(GameTestHelper h) {
@@ -97,6 +127,7 @@ public final class ThroneGameTests {
         h.assertTrue(mouth(RUNNER_LINE, 0) < .5F && mouth(RUNNER_LINE, 300) == 0 && mouth(KING_LINE, -1) == 0, "Mouths are shut before and after");
         boolean opens = false;
         for (int t = 0; t < 70; t++) opens |= mouth(KING_LINE, t) > .5F;
+        h.assertTrue(KING_LINE.startsWith("Find them.") && KING_LINE.endsWith("what they are."), "They are sent to look, not to kill: the first night is quiet");
         h.assertTrue(opens && SAYS > KNEELS && LENGTH > END && END > CUT, "And open while they speak");
         // What a real server says of it arrives as it was sent (single-player never encodes it).
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());

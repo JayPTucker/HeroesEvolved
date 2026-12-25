@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.events.WorldEvent;
 import com.jayptucker.heroesevolved.gifted.Gift;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
+import com.jayptucker.heroesevolved.newpower.Sleepers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.village.Days;
@@ -47,10 +48,12 @@ public final class NightsAdmin {
         List<String> now = new ArrayList<>();
         Nights.HUNTS.forEach(h -> now.add(h.describe()));
         if (!Nights.WATCHERS.isEmpty()) now.add(Nights.WATCHERS.size() + " watching from far off");
+        if (Felt.playing()) now.add("The First feels one of them wake");
         if (Tomas.here()) now.add("Tomas is waiting to be spoken to");
         long lit = GiftedMobs.all().stream().filter(g -> g.gift().origin() == Gift.Origin.FALLEN).count();
         if (lit > 0) now.add(lit + " monster(s) with an old power");
-        String first = d.first < 0 ? "The first visit is still to come (" + (Nights.due(world) ? "the next dry night" : "not before the story, or the world, is far enough") + ")."
+        String first = d.first < 0 ? "The first visit is still to come (" + (Nights.due(world) ? "the next dry night" : "not before the story, or the world, is far enough") + ")." + (d.felt >= 0 ? " The First has felt one of them wake."
+                : Sleepers.anyWoke(server) ? " Before it the First feels that a power has woken." : " No new power has woken in anybody yet, which is what brings them.")
                 : "They first came on day " + d.first + ", and last on day " + d.lastHunt + ".";
         String tonight = d.first < 0 || d.day != day ? "" : " Tonight: " + switch (d.tonight) {
             case HUNT -> "they come at about " + at(d.hour);
@@ -64,7 +67,7 @@ public final class NightsAdmin {
     private static String at(int hour) { int m = (hour + 6_000) % 24_000 * 60 / 1_000; return String.format(java.util.Locale.ROOT, "%d:%02d", m / 60, m % 60); }
 
     /** Whether anything is out there. */
-    public static boolean out() { return !Nights.HUNTS.isEmpty() || !Nights.WATCHERS.isEmpty() || Tomas.here(); }
+    public static boolean out() { return !Nights.HUNTS.isEmpty() || !Nights.WATCHERS.isEmpty() || Tomas.here() || Felt.playing(); }
 
     /** Tomas, if he is waiting to be spoken to. */
     public static net.minecraft.world.entity.@Nullable Entity tomas() { return Tomas.he(); }
@@ -75,7 +78,7 @@ public final class NightsAdmin {
         if (variant == AGAIN) {
             boolean behind = NightsData.get(server).first < 0;
             Nights.first(server, behind);
-            return behind ? "They have been here once: from now on it is about one dry night in three." : "The first visit is still to come, with Tomas before it.";
+            return behind ? "They have been here once: from now on it is about one dry night in three." : "The first visit is still to come, with the First's scene (if a new power has woken) and Tomas before it.";
         }
         if (p == null) return "Select a player.";
         String who = p.getGameProfile().getName();

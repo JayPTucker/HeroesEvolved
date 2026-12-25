@@ -237,7 +237,7 @@ public final class AdminLayout {
                             stop("night", "The night at the barn", "They are at the barn, by night, with Peter on his way.")),
                     line("wake", 4, "Everyone else's new power wakes", "In danger, or at the first dawn after a whole night.", List.of(), row("wake", AdminEvents.NEW_POWERS)).at(
                             begins("Their power wakes", "By the town's bell, the new power asleep in them wakes, with its scene.")),
-                    line("nights", 5, "Tomas's warning and the first night they come", "One of them warns, and the rest know their names.", List.of(), some("first_night", "", NightsAdmin.ROW, 2, 1, 7, 6)).at(
+                    line("nights", 5, "Tomas's warning and the first night they come", "The First feels a power wake. One of them warns, and the rest know their names.", List.of(film(Cutscene.FELT)), some("first_night", "", NightsAdmin.ROW, 2, 1, 7, 6)).at(
                             begins("Tomas", "At the barn, by night, and Tomas is waiting for them outside."),
                             stop("first", "The first night they come", "At the barn, by night, and the Endborn come for them.")),
                     line("call_lily", 6, "The call and the tracker", "It's Lily. Two hands meet over his table, and there is a hole in his wall.", List.of(film(Cutscene.TRACKER)), just("tracker", "", "", RebornAdmin.ROW, 13, 14, 15)).at(
