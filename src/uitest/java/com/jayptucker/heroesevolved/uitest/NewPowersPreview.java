@@ -1132,6 +1132,15 @@ public final class NewPowersPreview {
             s.add(new Scene(night ? "m03-blast-held-night" : "m01-blast-held", off).time(night ? NIGHT : NOON).with(20).set(p -> foe(p, 0, 9, false)).at(0, TimePreviewLink::freeze).at(12, p -> boom(p, 9)).at(60, TimePreviewLink::go).shoot(16, 40, 61, 64, 70));
             s.add(new Scene(night ? "m04-blast-slow-night" : "m02-blast-slow", off).time(night ? NIGHT : NOON).with(20).set(p -> foe(p, 0, 9, false)).at(0, TimePreviewLink::slow).at(12, p -> boom(p, 9)).at(90, TimePreviewLink::go).shoot(14, 18, 24, 32, 42, 56));
         }
+        // The same power in somebody else's hands
+        for (String move : new String[]{"time_fold", "slow_time", "still_moment"})
+            s.add(new Scene("n-" + move, Lens.still(-7, 3, 2.4, 0, 1.2, 2.4)).set(p -> { p.setInvulnerable(true); com.jayptucker.heroesevolved.gifted.TimeMobStage.gift((net.minecraft.world.entity.Mob) foe(p, 0, 5, false), p); })
+                    .at(4, p -> com.jayptucker.heroesevolved.gifted.TimeMobStage.use((net.minecraft.world.entity.Mob) ACTORS.getFirst(), move, p)).at(110, p -> p.setInvulnerable(false)).shoot(6, 12, 15, 17, 20, 24, 30, 36, 42, 50, 56, 70, 74, 80, 90));
+        s.add(new Scene("n-robbed", Lens.still(-5, 2.6, 2.4, 0, 1.2, 3.4)).set(p -> { foe(p, 0, 2, false); var thief = (net.minecraft.world.entity.Mob) foe(p, 0, 6, false); com.jayptucker.heroesevolved.gifted.TimeMobStage.gift(thief, ACTORS.getFirst()); })
+                .at(4, p -> com.jayptucker.heroesevolved.gifted.TimeMobStage.use((net.minecraft.world.entity.Mob) ACTORS.get(1), "time_fold", (LivingEntity) ACTORS.getFirst()))
+                .at(60, p -> com.jayptucker.heroesevolved.gifted.TimeMobStage.use((net.minecraft.world.entity.Mob) ACTORS.get(1), "still_moment", (LivingEntity) ACTORS.getFirst())).shoot(17, 20, 24, 30, 36, 50, 84, 90, 98, 112, 124, 130));
+        s.add(new Scene("n-taken-first", FIRST).hud().set(p -> { p.setInvulnerable(true); com.jayptucker.heroesevolved.gifted.TimeMobStage.gift((net.minecraft.world.entity.Mob) foe(p, 0, 5, false), p); })
+                .at(4, p -> com.jayptucker.heroesevolved.gifted.TimeMobStage.use((net.minecraft.world.entity.Mob) ACTORS.getFirst(), "still_moment", p)).at(110, p -> p.setInvulnerable(false)).shoot(20, 32, 44, 56, 74));
         s.add(new Scene("l01-hour", long_).time(DUSK).with(20).set(p -> { TimePreviewLink.sword(p); foe(p, 0, 5, false); foe(p, 2, 9, false); arrow(p, 1, 10); }).at(0, TimePreviewLink::hour).walk(8, 40).at(70, TimePreviewLink::owe).shoot(2, 6, 12, 20, 34, 50, 64, 74, 90, 110));
         s.add(new Scene("l02-hour-back", BACK).time(DUSK).hud().with(20).set(p -> { TimePreviewLink.sword(p); foe(p, 0, 7, false); }).at(0, TimePreviewLink::hour).walk(8, 40).shoot(6, 20, 50));
         return s;
