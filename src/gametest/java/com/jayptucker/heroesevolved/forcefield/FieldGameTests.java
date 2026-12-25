@@ -204,9 +204,10 @@ public final class FieldGameTests {
         s.generator.fill(-battery(1));
         int[] had = {0};
         s.play(List.of(
-                s.wait(4),
+                // (Its chunk may take a while to run at all when many tests share the server.)
+                () -> s.generator.doing() == Doing.UNPOWERED,
                 () -> {
-                    h.assertTrue(s.generator.doing() == Doing.UNPOWERED && !s.generator.field().standing(), "Empty, there is no wall: " + s.generator.doing());
+                    h.assertTrue(!s.generator.field().standing(), "Empty, there is no wall");
                     var side = s.world.getCapability(Capabilities.EnergyStorage.BLOCK, s.at, Direction.NORTH);
                     h.assertTrue(side != null && side.receiveEnergy(120_000, false) == 120_000 && side.extractEnergy(1_000, false) == 0 && !side.canExtract(), "Any side takes Forge Energy, and gives none back");
                     return true;

@@ -132,11 +132,13 @@ final class FieldTiles {
 
     static void draw(Canvas c, List<Skin> skins) {
         if (skins.isEmpty()) return;
-        float lift = EffectShaders.lift(), day = .30F + .55F * SunbornShapes.under(c);
+        float lift = EffectShaders.lift(), sun = SunbornShapes.under(c), day = .30F + .55F * sun, strong = 1 - .3F * sun;
         for (Skin s : skins) {
             Key key = new Key(Math.round(s.tint()[0] * 255) << 16 | Math.round(s.tint()[1] * 255) << 8 | Math.round(s.tint()[2] * 255), left(s));
             Tile tile = TILES.computeIfAbsent(key, k -> { Tile t = new Tile(); t.tint = s.tint(); return t; });
             tile.used = System.currentTimeMillis();
+            // (The one it wore until a skin went, for the frame its new one takes: or all of it blinks.)
+            for (int n = key.skins + 1; !tile.baked && n <= s.skins(); n++) { Tile old = TILES.get(new Key(key.tint, n)); if (old != null && old.baked) tile = old; }
             if (!tile.baked) continue;
             measure(c, s);
             if (CORNERS.n == 0) continue;
@@ -150,14 +152,14 @@ final class FieldTiles {
             RenderSystem.setShaderColor(lift, lift, lift, 1);
             RenderSystem.setShaderTexture(0, tile.light.getColorTextureId());
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-            net(c, s, false, 1);
+            net(c, s, false, strong);
             RenderSystem.setShader(EffectShaders::positionColor);
             BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             float[] v = CORNERS.v;
             for (int i = 0; i < CORNERS.n; i += 32) {
                 if (v[i + 7] + v[i + 15] + v[i + 23] + v[i + 31] < .01F) continue;
                 for (int k = 0; k < 32; k += 8) {
-                    float a = Math.min(1, v[i + k + 7]), white = Math.max(0, v[i + k + 7] - .55F) * .9F;
+                    float a = Math.min(1, v[i + k + 7]) * strong, white = Math.max(0, v[i + k + 7] - .55F) * .9F;
                     out.addVertex(v[i + k], v[i + k + 1], v[i + k + 2]).setColor(Math.min(1, s.tint()[0] + white), Math.min(1, s.tint()[1] + white), Math.min(1, s.tint()[2] + white), a);
                 }
             }

@@ -60,6 +60,7 @@ powers:** only those two can break it, so it would shut out the people the quest
 - **A half-covering warm colour over a blue sky is brown.** Amber light laid over day at half strength took blue out of the sky and gave
   back too little. By day a pixel gives back at least its own colour for what it covers (`own` in `skin()`). Violet and teal hid the fault, so look
   at a warm one before calling a sky effect done.
-- **Under a shader pack** Iris skips the shader, so `FieldTiles` bakes a tile that repeats and lays it on from three sides.
+- **Under a shader pack** (what the user plays with) Iris skips the shader, so `FieldTiles` bakes a tile that repeats and lays it on from three sides. The pack's bloom does the glowing: lines as wide and
+  a haze as strong as without one made the dome solid white by day. When a skin goes, the wall wears its old tile until the new one is baked, or all of it blinks.
 - **A page that a late packet can open opens itself again after you close it.** Every button's answer carried the whole page, and the one that came after
   Escape reopened it. Only `FieldScreenPayload.OPENS` opens; the rest refresh a page that is still up.
