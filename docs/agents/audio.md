@@ -198,7 +198,23 @@ All three tracks (`how_it_ends`, `the_landing`, `what_the_sky_let_go`) were sung
 - **What does blend is the same line an octave down:** the same pitch to the cent (the same seed), no swing of its own, faded in under the held note, only its first two harmonics
   (two low-passes at 0.8 of his note) about 8 dB under him, in the middle, and no quarter-second echo. The second line is gone from the mix then (2 to 4 dB, what the music alone gives).
 
-Two samples of the same 49 s were sent on December 25, 2026: that ("one voice"), and the low men answering alone, never with him ("taking turns"). **No verdict yet;** the three tracks'
+Two samples of the same 49 s were sent on December 25, 2026: that ("one voice"), and the low men answering alone, never with him ("taking turns"). The verdict: **"I like new-voice-3-one-voice.mp3, but I still feel like we're missing the mark just
+by a bit. These vocals are just not there 100% compared to the notes"**, with a third example, "a good theme I want to stick around with": "Kirby Plaza" (Ry8XzXbZMxU, from 2:18). So the
+sound was right and the **notes** were wrong. All three cues were read again, each sung note against the chord under it:
+
+- **He aches, then comes home.** The note he holds is outside the chord; he falls a step from it into the chord, and stays there. "Kirby Plaza" at 2:25, over D: G (.95 s), A (.55), G (.25), F sharp
+  (over a second), which is 4 5 4 3, and the F sharp is the note the strings are holding. "Nathan Says Goodbye to Peter": B over F, down to A (raised 4 to 3). Peter's theme: C over E minor, down to B (6 to 5).
+  Often the chord changes just as he falls. Ours had it backwards: it held a chord note and fell off it, and five of version 3's six calls ended outside the chord.
+- **So write a call from the chord:** pick a chord note to end on, hold the note a step above it for 2 s and more, fall, and give the last note 1.2 to 2.3 s with a long fade. When the chord changes, the last note belongs to the
+  new one. Check each note against the chord **and** the tune over it (`build/voice-study/degrees.py` did: outside at the start, inside at the end, no half step with the tune for over a moment).
+- **The calls of a scene are one melody:** B, C, D, then down again in Peter's theme, minutes apart. Ours all went to the same D.
+- **His bends** (`Voice.cry`): he scoops in from two or three semitones under without passing the note (`swing=(2.6, .15)` where the first note is a long one), creeps up .3 before a jump (`lean`), lands .3 past it (`over`), and
+  gives a short top note one slow swing of a quarter tone (`wave`). A long note stays straight.
+- **The strings take his last note,** very quietly, and hold it on, never past the chord it belongs to.
+- **The harmony of "Kirby Plaza"** is a slow loop in A minor, about four seconds a chord: Am F C G Dm, Am F G, Am F G Em, ending on A major and then D; a string tune in long notes over it does the same thing, a leaning note on the
+  chord, then a step down. Its loop is anybody's; its tune is not ours to use.
+
+A sample written this way was sent on December 25, 2026 (the same 49 s, "ache then home", version 3's singers and low octave). **No verdict yet;** the three tracks'
 scripts still have the version that was turned down (`voice.LOW` in `voice.sing`), and the OGGs in the mod the one before it. When a version is passed: put it through all three, run `ship.py`, change the
 singers named in `credits.txt`, and only then merge into main.
 

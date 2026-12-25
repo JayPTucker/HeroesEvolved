@@ -273,11 +273,12 @@ class Voice:
             at += s
         return t, p
 
-    def cry(self, notes, swing=(3.0, 1.3), climb=.17, fall=.13, seed=0):
+    def cry(self, notes, swing=(3.0, 1.3), climb=.17, fall=.13, lean=0.0, over=0.0, wave=0.0, seed=0):
         """The pitch of the series' own cry, as measured in two of its cues (MIDI, every 5 ms): he swings up into the first
         note from below (`swing`: from how far under, and how far past it), is on it for a moment, is up on the next within
         `climb` seconds, stands dead still, and drops off it (`fall`: two thirds of the way in that many seconds). Nothing in it slides
-        slowly: a slide of a second is a whine."""
+        slowly: a slide of a second is a whine. From "Kirby Plaza", in semitones: `lean`, how far he creeps up in the last moment before a
+        step up; `over`, how far past the new note he lands; `wave`, the one slow swing he gives a short top note."""
         rng = np.random.default_rng(seed + 11)
         n = int(sum(q[1] for q in notes) * RATE / HOP) + 1
         t = np.arange(n) * HOP / RATE
@@ -292,6 +293,12 @@ class Voice:
             if step > 0:
                 z = np.clip((t - at + climb * .5) / climb, 0, 1)
                 p += step * z * z * (3 - 2 * z)
+                if a[1] > .6:
+                    p += lean * np.clip((t - at + .3) / .25, 0, 1) ** 2 * (t < at)
+                past = np.maximum(0, t - at)
+                p += over * np.clip(past / .04, 0, 1) * np.exp(-past / .07)
+                if .4 < b[1] < 1.0:
+                    p -= wave * np.sin(2 * np.pi * np.clip((past - .06) / (b[1] - .12), 0, 1))
             else:
                 p += step * (1 - np.exp(-np.maximum(0, t - at) / fall))
         p = gaussian_filter1d(p, 2.5, mode="nearest")
