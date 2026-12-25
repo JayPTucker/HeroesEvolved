@@ -334,6 +334,10 @@ public final class UndoneGameTests {
             // The front burns everyone but the one who stops it.
             h.assertTrue(UndoneGeometry.burnt(scene, parts.get(1), him, UndoneGeometry.STOP) >= 1 && UndoneGeometry.burnt(scene, parts.get(1), him, UndoneGeometry.BLAST) == 0, "It has the others down to the bone: " + UndoneGeometry.burnt(scene, parts.get(1), him, UndoneGeometry.STOP));
             double far = UndoneGeometry.far(scene, him);
+            // What they wear burns, but not until it has had the others, and it has all it will by the time they stop it.
+            h.assertTrue(UndoneGeometry.seared(UndoneGeometry.BLAST) == 0 && UndoneGeometry.seared(UndoneGeometry.STOP) == 1 && UndoneGeometry.SEARED - UndoneGeometry.SEARS >= 30, "Their armour burns before they stop it, slowly enough to see");
+            for (float u = UndoneGeometry.STOP; u <= UndoneGeometry.LEAVES; u++) h.assertTrue(UndoneGeometry.scene(u) < UndoneGeometry.STOP - 1 || UndoneGeometry.seared(UndoneGeometry.scene(u)) == 1, "and stays burnt until they go, at " + u);
+            h.assertTrue(UndoneGeometry.seared(UndoneGeometry.scene(UndoneGeometry.RETURN)) == 0, "and whoever they were then never had it happen");
             h.assertTrue(UndoneGeometry.burnt(scene, parts.get(0), him, UndoneGeometry.STOP) == 0 && UndoneGeometry.front(UndoneGeometry.STOP, far) < far && UndoneGeometry.front(UndoneGeometry.STOP, far) > far - 6, "and stops just short of the one who stops it: " + UndoneGeometry.front(UndoneGeometry.STOP, far) + " of " + far);
         }
         // However many of them there are, nobody is held where somebody else is.

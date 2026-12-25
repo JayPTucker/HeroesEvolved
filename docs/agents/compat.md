@@ -160,6 +160,23 @@ handing it out (December 2026). A prop a rework stops using goes in the hidden t
   player a camera with `camera:active` set in code (the component can't be typed in a command), play a scene with
   `/heroesevolved cutscene play`, and log `ViewportEvent.ComputeFov` at `LOWEST`: it must read the film's lens, not the camera's.
 
+## Armour another mod draws itself (Mekanism's MekaSuit)
+
+- **It has no texture of its own and never goes through `HumanoidArmorLayer.renderModel`,** so anything that paints a piece of armour again
+  (`SearedArmor`, `BurntBodies`) misses it. Mekanism swaps in its own layer, a subclass that overrides `render` and puts baked quads
+  (blocks' textures, its own shader, which ignores the vertex colour on most pixels) straight into a buffer.
+- **`client/aged/BurntQuads` takes the quads on their way to the buffer** (`mixin/BurntLayerMixin`, round every armour layer of a body that burns): puts each corner back
+  where it is on a body at rest with the inverse of its limb's pose, cuts the face into pixel-sized squares, and leaves out or
+  covers each as a `Burn` says. It names no mod, so any other mod's own armour layer gets the same. A `Burn` is the way to do
+  something else to such armour; don't write a second one.
+- **Keep what goes over them until the layer is done.** Asking a `MultiBufferSource` for a second kind of buffer ends the first, and the mod still holds it.
+- **Their models have no backs.** Cut a hole and the far side of the shell is gone; `inside` draws it, charred.
+- **A suit is thousands of small faces.** Worked out afresh each frame, one took 15 ms; now 2 to 4: everything about a spot that never changes is kept
+  for each baked face (`Spot`), a row of squares is drawn as one piece between holes, and nothing is laid over the side turned away.
+- **Mekanism hides the body under the suit** (`RenderLivingEvent.Pre`), so a hole showed nothing at all: `SearedArmor.shown` draws the hidden parts, only
+  where the holes are, since a skin's second layer pokes out of a whole suit.
+- **To see it:** `tools/ending-film.init.gradle -Pworn=mekasuit -Pterralith=<a folder with Mekanism's jar>`; [previews.md](previews.md).
+
 ## Keys
 
 - **Our keys are in-game only** (`ModKeyMappings.PLAY`, an `IKeyConflictContext` active with no screen open or in

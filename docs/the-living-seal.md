@@ -554,7 +554,7 @@ floats in it: flight, levitation and slow falling end as it starts.
 ### The ending that is undone
 
 What you see first is **how it would have ended**, and none of it is done to anybody: nobody is hurt or moved, and nothing is lost.
-It lasts 36 seconds.
+It lasts 37 seconds.
 
 | Beat | When (from his last hit) | What players see |
 | --- | --- | --- |
@@ -565,12 +565,13 @@ It lasts 36 seconds.
 | **It comes off him** | 12.8 s | Five waves of it, one after another, out along the ground over everyone lying there |
 | **He goes off** | 16.1 s | The size of a city's end, in slow motion: a ball of fire, its shell of pressed air, a cloud that climbs over the towers, and a wall of fire coming out along the island |
 | **It has them** | 18.5 to 22.7 s | Peter and Claire, and then the others, each with an arm up against it: their clothes and skin char and go, down to the bone, and what is left stands there a moment longer. The one with Space-Time sees all of it |
-| **They stop time** | 24.3 s | At the last second, both hands out, the fire three steps away. A clock opens under their feet and everything stands still, every spark of it. There is the sound of time stopping, and then quiet until they go |
-| **"No…"** | 25.4 s | They look at it. Then Hiro's sword comes out, and they cut the second open |
-| **Back** | 28.8 to 31.2 s | All of it runs backwards, the fire into him, everyone up off the ground and back through the air, to when he had hold of them all |
-| **From behind** | 31.8 s | This time a seam opens at his back. **The one with Space-Time steps out of it and runs him through,** and his hold on everybody breaks |
-| **"FINISH IT!"** | 33.5 s | They look past him, at the one they were, on a knee among the others, and shout it |
-| **Never there** | 35 to 36.2 s | They come apart into gold from the feet up, their sword with them. The one it was shouted to gets up, and draws the same sword for the first time |
+| **It gets to them** | 22.4 to 24.4 s | The heat of it, on the one with Space-Time: **their armor glows red hot and part of it burns away,** holes with their edges alight opening in the helmet, the chest, a shoulder and the legs, and flakes of it blown off behind them. (Only what you see: the armor you wear is never touched) |
+| **They stop time** | 25.1 s | At the last second, both hands out, the fire three steps away. A clock opens under their feet and everything stands still, every spark of it. There is the sound of time stopping, and then quiet until they go |
+| **"No…"** | 26.2 s | They look at it. Then Hiro's sword comes out, and they cut the second open |
+| **Back** | 29.6 to 32 s | All of it runs backwards, the fire into him, everyone up off the ground and back through the air, to when he had hold of them all |
+| **From behind** | 32.6 s | This time a seam opens at his back. **The one with Space-Time steps out of it and runs him through,** in what is left of that armor, its edges still smouldering, and his hold on everybody breaks |
+| **"FINISH IT!"** | 34.3 s | They look past him, at the one they were, on a knee among the others, and shout it |
+| **Never there** | 35.8 to 37 s | They come apart into gold from the feet up, their sword with them. The one it was shouted to gets up, their armor whole, and draws the same sword for the first time |
 
 Then the last cut, as below. With nobody in the End who has Space-Time (an admin let them do without), it begins with the last cut.
 

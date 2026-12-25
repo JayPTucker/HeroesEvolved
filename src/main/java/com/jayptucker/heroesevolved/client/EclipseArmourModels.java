@@ -192,7 +192,8 @@ public final class EclipseArmourModels {
         @SuppressWarnings("unchecked")
         public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity, float swing, float amount,
                            float partial, float age, float yaw, float pitch) {
-            if (entity.isInvisible()) return;
+            // (Burnt through, it is out: client/aged/SearedArmor.)
+            if (entity.isInvisible() || com.jayptucker.heroesevolved.client.hole.UndoneFilm.seared(entity, partial) > .25F) return;
             for (EquipmentSlot slot : EclipseArmour.ORDER) {
                 ItemStack stack = entity.getItemBySlot(slot);
                 float glow = EclipseArmour.glow(stack);

@@ -501,6 +501,15 @@ and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/U
   falls away.
 - **Down to the bone is three bodies in one place:** the skin burning away by a noise threshold, a char under it, and the vanilla skeleton in the same
   pose under that. Ash leaves along the front's way.
+- **Armour burns by painting it again, not by a layer over it** (the user: "Have the heat of the explosion sear off part of the space-time users armor before
+  they go back in time to stop it"). `client/aged/SearedArmor` takes the place of `HumanoidArmorLayer.renderModel` and `renderTrim` for the one who watches
+  (`UndoneGeometry.SEARS` to `SEARED`) and for the one they come back as, who keeps it: each texture is painted with the holes cut out, its embers go over it
+  full bright, and `AgeLayer` puts soot on the skin behind them. Holes are places on the **body** in blocks (`HOLES`, by `BodyMap`), so helmet, plate, trim
+  and any mod's suit burn through at the same spots; glint follows by itself, since it only draws where the armour did. Vanilla's two arms
+  (and legs) share one texture: `halves` draws the left ones apart, or both sleeves burn alike. Painted at twice a small texture's size, an ember edge reads
+  as an edge; at its own size it was a chequerboard. Real items are never touched. Try others with `-Pworn=trim|leather|aerolite|radiation`.
+  What another mod draws itself (the user: "Can we test with the Mekasuit from Mekanism for the seared armor?") has no texture to paint: `client/aged/BurntQuads` cuts the same
+  holes out of its quads, for the one who watches and for everyone the fire takes; see [compat.md](../../../../docs/agents/compat.md), "Armour another mod draws itself".
 - **An NPC in a film is a `FakePlayer` in the level** (`Understudy`): the client draws it as any player, with the skin its profile carries, once
   `ClientboundPlayerInfoUpdatePacket` has gone out before the entity does. It is not in the player list, the party or `eligible`, never
   saved, and whatever should come to it goes to the player it stands in for (`Bearer.decide` with no stabber, `BlackHole.take`). Equipment sent before
