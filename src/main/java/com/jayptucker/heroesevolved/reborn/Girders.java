@@ -316,7 +316,7 @@ public final class Girders {
         // He looks where he runs, and at the two of them once he is there.
         Vec3 now = peter(s, (float) t), next = peter(s, t + 1F), to = t < HERE - 5 && t >= COMES ? next : s.at(SAFE.add(.7, 0, 0));
         s.peter.hang(now, yaw(to.subtract(now)), 0);
-        if (t > COMES && t < HERE - 2 && t % 5 == 0) step(s, now);
+        if (t > COMES && t < HERE - 2 && t % 5 == 0) step(s, now, 1.4F - .8F * (t - COMES) / (HERE - COMES));
         Pose pose = t < COMES - 2 ? Pose.STARTLE : t < HERE - 3 ? Pose.RUN : Pose.TALK;
         if (s.peter.pose() != pose) s.peter.pose(pose);
         if (t == LEAVE) say(s, s.peter, LEAVE_LINE, true);
@@ -329,13 +329,14 @@ public final class Girders {
         }, 0, PETER_RUNS, s.at(PETER_AT).y, -2.5, 2.5, 0).lane(s.world, 0, s.at(PETER_AT).y);
         return s.his.at(PETER_RUNS - peterRan(t), -1);
     }
-    /** His feet, on whatever is under them. */
-    private static void step(Scene s, Vec3 at) {
+    /** His feet, on whatever is under them: loud enough to carry the length of the footpath while he is far off. */
+    private static void step(Scene s, Vec3 at, float volume) {
         SoundEvent step = s.world.getBlockState(BlockPos.containing(at.x, at.y - .1, at.z)).getSoundType().getStepSound();
-        if (s.show) s.runner.playNotifySound(step, SoundSource.NEUTRAL, .5F, 1);
-        else s.world.playSound(null, at.x, at.y, at.z, step, SoundSource.NEUTRAL, .5F, 1);
+        if (s.show) s.runner.playNotifySound(step, SoundSource.NEUTRAL, volume, 1);
+        else s.world.playSound(null, at.x, at.y, at.z, step, SoundSource.NEUTRAL, volume, 1);
     }
-    /** He throws his door open; and it is shut again behind him, if it was. */
+    /** He throws his door open, and everyone on the footpath hears it (a door's own sound carries 16 blocks, and they stand
+     *  further off than that); and it is shut again behind him, if it was. */
     private static void open(Scene s) {
         for (int up : new int[] {0, 1, -1}) {
             BlockPos at = s.spot.cell(DOOR.getX(), DOOR.getY() + up, DOOR.getZ());
@@ -343,6 +344,7 @@ public final class Girders {
             if (!(state.getBlock() instanceof DoorBlock door) || state.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER) continue;
             if (door.isOpen(state)) return;
             door.setOpen(null, s.world, state, at, true);
+            s.sound(Vec3.atCenterOf(DOOR), SoundEvents.WOODEN_DOOR_OPEN, 2.5F, .8F);
             s.door = at;
             return;
         }
