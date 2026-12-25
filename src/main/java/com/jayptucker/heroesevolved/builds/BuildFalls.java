@@ -144,6 +144,8 @@ public final class BuildFalls {
         boolean great() { return copy.shape().great(); }
         /** How far round its middle its wreck may lie. */
         int round() { return Wreck.round(copy); }
+        /** How near its middle nobody may be. */
+        int nobody() { return great() ? Math.max(NOBODY_WITHIN, round() + 24) : Math.min(NOBODY_WITHIN, near); }
         /** How far from its middle it reaches as it comes down. */
         double reach() { return copy.across() / 2.0; }
         /** How much of a great meteor's crater it digs. */
@@ -300,6 +302,7 @@ public final class BuildFalls {
         if (f.looking == null) {
             List<BuildGround.Taken> taken = wrecks(f.level);
             taken.addAll(f.spoilt);
+            for (ServerPlayer p : f.level.players()) taken.add(new BuildGround.Taken(p.getX(), p.getZ(), f.nobody() - f.round() - BuildGround.BESIDE));
             for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null) taken.add(new BuildGround.Taken(o.spot().x, o.spot().z, o.round()));
             Vec3 from = f.owner.position();
             int near = f.near, far = f.far, across = f.copy.across(), round = f.round(), tries = f.tries;
@@ -364,9 +367,9 @@ public final class BuildFalls {
 
     /** Whether nobody, no other build on its way, and nothing of the first town's is where {@code f} would come down. */
     private static boolean free(Fall f, BlockPos at) {
-        int r = f.round(), nobody = f.great() ? Math.max(NOBODY_WITHIN, r + 24) : Math.min(NOBODY_WITHIN, f.near);
+        int r = f.round(), nobody = f.nobody();
         for (ServerPlayer p : f.level.players()) if (Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ()) < nobody) return false;
-        for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null && Math.hypot(o.spot().x - at.getX(), o.spot().z - at.getZ()) < r + o.round() + 8) return false;
+        for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null && Math.hypot(o.spot().x - at.getX(), o.spot().z - at.getZ()) < r + o.round() + BuildGround.BESIDE) return false;
         return !FirstTown.near(f.level, at, r) && !Sealed.near(f.level, at, r);
     }
 

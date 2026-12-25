@@ -58,6 +58,8 @@ public final class BuildGround {
     /** How many are looked at for a great one before the best of them is taken, unless one is as good as anybody could want. */
     private static final int LOOKS = 40;
     private static final double GOOD = .7;
+    /** How far there is at least between it and what it must keep clear of. */
+    static final int BESIDE = 8;
     /** The furthest the ground is filled up under one column. */
     private static final int DEEPEST = 56;
 
@@ -90,7 +92,7 @@ public final class BuildGround {
     }
 
     private static boolean takes(List<Taken> taken, FirstTown.@Nullable Stands town, int x, int z, int round) {
-        return taken.stream().anyMatch(t -> Math.hypot(x - t.x, z - t.z) < round + t.round + 8) || town != null && town.near(new BlockPos(x, 0, z), round);
+        return taken.stream().anyMatch(t -> Math.hypot(x - t.x, z - t.z) < round + t.round + BESIDE) || town != null && town.near(new BlockPos(x, 0, z), round);
     }
 
     /** Level enough for a house. */
