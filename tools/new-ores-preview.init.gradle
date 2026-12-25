@@ -1,5 +1,5 @@
 // The client photographs the new world's ores and what is made of them (uitest/NewOresPreview).
-// -Ponly=wall,sets,lamp,shield,pads,flasks,cache,icons takes only those.
+// -Ponly=wall,sets,lamp,shield,pads,flasks,cache,icons,totality takes only those.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {

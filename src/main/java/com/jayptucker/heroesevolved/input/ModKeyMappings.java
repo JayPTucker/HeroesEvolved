@@ -164,10 +164,19 @@ public final class ModKeyMappings {
             "key.categories.heroesevolved"
     );
 
+    /** The Eclipse armour's Totality, on and off ({@code helix/Totality}). U is unbound in vanilla. */
+    public static final KeyMapping TOTALITY = new KeyMapping(
+            "key.heroesevolved.totality",
+            PLAY,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_U,
+            "key.categories.heroesevolved"
+    );
+
     /** Every key we register, for the clash check ({@link KeyConflicts}). */
     public static KeyMapping[] all() {
         return new KeyMapping[]{OPEN_POWERS, OPEN_ADMIN, OPEN_JOURNAL, ABILITY_1, ABILITY_2, ABILITY_3, ABILITY_4,
-                ABILITY_5, ABILITY_6, ABILITY_7, ABILITY_8, MEMORY_WHEEL, COMBO, SUPER, MOVEMENT};
+                ABILITY_5, ABILITY_6, ABILITY_7, ABILITY_8, MEMORY_WHEEL, COMBO, SUPER, MOVEMENT, TOTALITY};
     }
 
     private ModKeyMappings() {
@@ -195,5 +204,6 @@ public final class ModKeyMappings {
         event.register(COMBO);
         event.register(SUPER);
         event.register(MOVEMENT);
+        event.register(TOTALITY);
     }
 }

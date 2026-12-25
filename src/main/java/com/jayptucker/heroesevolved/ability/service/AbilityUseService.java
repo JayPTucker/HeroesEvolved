@@ -180,6 +180,9 @@ public final class AbilityUseService {
                             ? "The Haitian's necklace keeps your power quiet. Take it off to use it."
                             : com.jayptucker.heroesevolved.dampener.NecklaceField.covers(player)
                             ? "Someone near you wears the Haitian's necklace: no power answers within sixteen blocks of it."
+                            : com.jayptucker.heroesevolved.helix.Totality.covers(player)
+                            ? com.jayptucker.heroesevolved.helix.Totality.by(player).getName().getString()
+                                + "'s Eclipse armor has every power near it switched off. Get sixteen blocks away, or ask them to stop."
                             : com.jayptucker.heroesevolved.absorption.AbsorptionService.taken(player)
                             ? com.jayptucker.heroesevolved.absorption.AbsorptionService.takenBy(player)
                                 + " holds your power. It comes back if they let it go, or if you kill them for it."

@@ -13,8 +13,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import java.util.function.Function;
 
 /**
- * {@code /heroesevolved eclipse armour status|fill|half|drain [player]}: the Eclipse armour's Corona by hand (testing a
- * charged set without waiting ten days for an Eclipse). Shared with the operator menu ({@code AdminEvents}).
+ * {@code /heroesevolved eclipse armour status|fill|half|drain|totality [player]}: the Eclipse armour's Corona by hand
+ * (testing a charged set without waiting for an Eclipse), and its Totality on or off. Shared with the operator menu ({@code AdminEvents}).
  */
 public final class EclipseArmourCommands {
     private EclipseArmourCommands() {}
@@ -24,7 +24,8 @@ public final class EclipseArmourCommands {
                 .then(verb("status", EclipseArmourCommands::status))
                 .then(verb("fill", EclipseArmourCommands::fill))
                 .then(verb("half", EclipseArmourCommands::half))
-                .then(verb("drain", EclipseArmourCommands::drain));
+                .then(verb("drain", EclipseArmourCommands::drain))
+                .then(verb("totality", EclipseArmourCommands::totality));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> verb(String name, Function<ServerPlayer, String> action) {
@@ -55,8 +56,9 @@ public final class EclipseArmourCommands {
             out.append(slot.getName()).append(" ").append(EclipseArmour.charge(stack)).append("/").append(EclipseArmour.capacity(stack));
             first = false;
         }
+        out.append("). Totality: ").append(!Totality.on(p) ? "off" : "on, holding " + Totality.holding(p) + (Totality.holding(p) == 1 ? " power" : " powers"));
         float share = EclipseArmour.share(p);
-        out.append("). Gifts: ");
+        out.append(". Gifts: ");
         if (share <= 0) return out.append("none (the cuirass is not charged).").toString();
         return out.append(String.format(java.util.Locale.ROOT, "stamina x%.2f (max %d), power hits x%.2f.",
                 EclipseArmour.stamina(p), com.jayptucker.heroesevolved.energy.PlayerEnergyService.getMaximumEnergy(p), EclipseArmour.power(p))).toString();
@@ -67,6 +69,13 @@ public final class EclipseArmourCommands {
     public static String half(ServerPlayer p) { return set(p, 0.5F); }
 
     public static String drain(ServerPlayer p) { return set(p, 0); }
+
+    /** The same as the player's own key, and why not if it won't come on. */
+    public static String totality(ServerPlayer p) {
+        boolean was = Totality.on(p);
+        Totality.toggle(p);
+        return !was && !Totality.on(p) ? "Totality needs the whole set worn and Corona in the chestplate. " + status(p) : status(p);
+    }
 
     private static String set(ServerPlayer p, float share) {
         if (!EclipseArmour.wearing(p)) return name(p) + " wears no Eclipse armour.";

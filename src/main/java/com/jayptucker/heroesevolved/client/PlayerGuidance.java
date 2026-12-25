@@ -134,6 +134,7 @@ public final class PlayerGuidance {
             for (var e : mc.level.entitiesForRendering()) if (e instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity tall && tall.isAlive()
                     && tall.distanceToSqr(mc.player) < 40 * 40 && mc.player.hasLineOfSight(tall)) { due.add(Hint.TALL_ONES); break; }
         }
+        if (com.jayptucker.heroesevolved.helix.Totality.ready(mc.player)) due.add(Hint.TOTALITY);
         int me = mc.player.getId();
         if (ClientReserves.get(me, "redshift") instanceof ClientReserves.Held light && light.amount >= 2) due.add(Hint.LATE_LIGHT);
         if (ClientReserves.get(me, "heavyweight") instanceof ClientReserves.Held load && load.away >= 1) {
@@ -177,7 +178,9 @@ public final class PlayerGuidance {
     public static void draw(GuiGraphics g, Hint hint, float left) {
         Minecraft mc = Minecraft.getInstance();
         int width = Math.min(240, g.guiWidth() - 16), x = g.guiWidth() - width - 8, y = 8;
-        var lines = mc.font.split(GuideScreen.text(hint.key()), width - 18);
+        // (Its key is nobody else's, so it is no part of the Guide's own words.)
+        var lines = mc.font.split(hint == Hint.TOTALITY ? net.minecraft.network.chat.Component.translatable(hint.key(), GuideScreen.key(com.jayptucker.heroesevolved.input.ModKeyMappings.TOTALITY))
+                : GuideScreen.text(hint.key()), width - 18);
         // A note with no chapter can't promise "more in the book"; it only says where tips are turned off.
         var footer = mc.font.split(GuideScreen.text(hint.topic == null ? "guide.heroesevolved.more_off" : "guide.heroesevolved.more"), width - 18);
         int height = 34 + (lines.size() + footer.size()) * 10;
