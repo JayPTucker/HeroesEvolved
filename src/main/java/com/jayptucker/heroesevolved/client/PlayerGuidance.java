@@ -45,7 +45,7 @@ public final class PlayerGuidance {
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e) {
-        data = GuidanceData.empty(); known = false; needsRest = false; quietTicks = 0; remaining = 0; current = null;
+        data = GuidanceData.empty(); known = false; needsRest = false; quietTicks = 0; remaining = 0; current = null; fell = false; dropping = 0;
     }
 
     /** When a new note may come: calm, on the ground, out of water, fire, danger and a hard fight, and {@link #shown}. */
@@ -66,7 +66,7 @@ public final class PlayerGuidance {
                 && !com.jayptucker.heroesevolved.gui.TimeIntroCaption.recent()
                 && !ClientScreenTintState.blackedOut() && TempestCamera.shot(1) == null
                 // A note that time holds you takes the top of the screen; a field note waits, its time with it.
-                && !TimeHeldClient.showing();
+                && !TimeHeldClient.showing() && !com.jayptucker.heroesevolved.client.SpentClient.showing();
     }
 
     /** Whether a note is on screen now (for previews). */
@@ -75,8 +75,15 @@ public final class PlayerGuidance {
     /** How much of the note's time is left, 1 to 0 (0 with none up). */
     public static float left() { return current == null ? 0 : remaining / (float) NOTE_TICKS; }
 
+    /** Whether this player has come down hard since they joined; and, on a long way down, the ticks left in which its blow would come. */
+    private static boolean fell;
+    private static int dropping;
+
     @SubscribeEvent public static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
+        // The blow comes a moment after the ground does.
+        if (mc.player != null && mc.player.fallDistance > 5) dropping = 10;
+        else if (dropping > 0 && mc.player != null && mc.player.onGround()) { dropping--; fell |= mc.player.hurtTime > 0; }
         if (known && ClientStamina.known() && ClientStamina.maximum() > 0
                 && ClientStamina.stamina() < ClientStamina.maximum() * .2F) needsRest = true;
         if (!known || !data.enabled()) return;
@@ -140,6 +147,15 @@ public final class PlayerGuidance {
         if (ClientReserves.get(me, "entropy") != null && ClientAged.all().stream().anyMatch(b -> !b.worn && b.coming()
                 && java.util.Arrays.stream(b.state).anyMatch(s -> s == com.jayptucker.heroesevolved.entropy.Places.OLD))) due.add(Hint.OLD_THINGS);
         if (DuplicationClient.count() > 1) due.add(Hint.SELVES);
+        // An electrokinetic with a foe on their line, and anybody on a foe's; a Vibe with somebody's ring in front of them, or just down from a fall.
+        for (ClientCircuits.Line line : ClientCircuits.lines()) {
+            if (line.owner == me) { if (!line.posts.isEmpty()) due.add(Hint.CIRCUIT); }
+            else if (line.posts.stream().anyMatch(post -> post.entity == me && !post.friend)) due.add(Hint.THEIR_LINE);
+        }
+        if (ClientReserves.get(me, "vibe") != null) {
+            if (ClientBeats.all().stream().anyMatch(b -> b.entity != me)) due.add(Hint.BEAT);
+            if (fell) due.add(Hint.FELL);
+        }
         // Two that do something together, on one side and near each other.
         for (var power : com.jayptucker.heroesevolved.newpower.NewPowers.all()) if (ClientReserves.get(me, power.getPath()) != null)
             for (var other : mc.level.players()) if (other != mc.player && !other.isSpectator() && other.distanceToSqr(mc.player) < 24 * 24

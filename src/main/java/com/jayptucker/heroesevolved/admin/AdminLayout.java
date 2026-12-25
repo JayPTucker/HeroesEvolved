@@ -193,12 +193,12 @@ public final class AdminLayout {
                     line("portal", 12, "The End portal opens", "How many it takes to open it, and what is under it.", List.of(film(Cutscene.PLUNGE), film(Cutscene.GREETING)),
                             row("portal", "endportal"), some("arrive", "Into the End", "dragon", 12, 0, 11)).at(
                             begins("It drags them in", "The portal opens in front of the selected player and takes everyone going into the End.")),
-                    line("seal", 13, "The Living Seal", "The Dragon, its locks and its altars.", List.of(), some("seal", "", "dragon", 1, 2, 3, 5, 4, 14, 15, 16)).at(
+                    line("seal", 13, "The Living Seal", "The Dragon, its locks and its altars.", List.of(film(Cutscene.CAST_OFF)), some("seal", "", "dragon", 1, 2, 3, 5, 4, 14, 15, 16, 17, 18)).at(
                             begins("The Dragon", "They are on the End's main island, and the Living Seal wakes."),
                             stop("two", "Its second phase", "The Dragon's fight, from its second phase."),
                             stop("three", "Its last phase", "The Dragon's fight, from its last phase."),
                             stop("falls", "It falls", "The Dragon beaten: it falls, lies there, and changes.")),
-                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH)), some("reveal", "", "dragon", 6, 13, 7, 8, 9, 10)).at(
+                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH), film(Cutscene.GRASP)), some("reveal", "", "dragon", 6, 13, 7, 17, 18, 8, 9, 10)).at(
                             begins("The Dragon changes", "On the End's island, with the Dragon down: what was wearing it stands up."),
                             stop("charge", "He takes the charge out of their armor", "The end of his reveal, for whoever wears armor that runs on power: he takes all of it, and goes into his fight with it."),
                             stop("fight", "Sylar's fight", "On the End's island, at the start of Sylar's last fight."),
@@ -324,7 +324,8 @@ public final class AdminLayout {
         return List.of(row(before + "ultimate", "ultimate"), row(before + "combo", "combo"), row(before + "timefields", "timefields"), row(before + "otherself", "otherself"),
                 own(before + "taken", "Taken powers").with(TAKEN), own(before + "relics", "Relics").with(RELICS));
     }
-    private static final List<Group> OLD_POWERS = List.of(new Group("FIGHTING", anywhere("").subList(0, 2)), new Group("SINGLE POWERS", anywhere("").subList(2, 6)));
+    private static final List<Group> OLD_POWERS = List.of(new Group("FIGHTING", anywhere("").subList(0, 2)), new Group("SINGLE POWERS",
+            java.util.stream.Stream.concat(java.util.stream.Stream.of(row("circuits", "circuits"), row("beats", "beats")), anywhere("").subList(2, 6).stream()).toList()));
     private static final List<Group> NEW_POWERS = List.of(
             new Group("THE NEW POWERS", List.of(own(CHOICES, "Who gets which"), row("asleep", AdminEvents.NEW_POWERS), just("old_powers", "Old powers in the new world", "Nobody who has crossed can be given one of the old powers. Allow lifts that for this world, for testing; Bar brings it back. The story's line about the fall says when it is lifted.", "newworld", 3, 4))),
             new Group("FIGHTING", anywhere("new_").subList(0, 2)),
@@ -448,7 +449,7 @@ public final class AdminLayout {
             Map.entry("meridian", "Stop the countdown"), Map.entry("turning", "Forget the masts and the plan"), Map.entry("flare", ""),
             Map.entry("objectives", "Forget every objective"), Map.entry("lives", "Let them out of the Asylum"), Map.entry("eclipse_armour", "Drain their armour"), Map.entry("capture", ""),
             Map.entry("ultimate", "Stop their Super"), Map.entry("combo", "Stop their combo"), Map.entry("timefields", "End their fields"), Map.entry("otherself", "Fold them back into one"),
-            Map.entry("houses", ""), Map.entry("shade", "Give every light back"), Map.entry("garden", "Clear every garden"), Map.entry("entropy", "Take the age off everything"), Map.entry("selves", "Fold everybody home"), Map.entry("mirage", "Take every lie back"),
+            Map.entry("houses", ""), Map.entry("shade", "Give every light back"), Map.entry("garden", "Clear every garden"), Map.entry("entropy", "Take the age off everything"), Map.entry("selves", "Fold everybody home"), Map.entry("mirage", "Take every lie back"), Map.entry("circuits", "Let go of every line"), Map.entry("beats", "Shut every door, forget every beat"),
             Map.entry("clouds", "Fill every hole"), Map.entry("foretold", "Forget every painting"), Map.entry("travellers", "Send every party on"), Map.entry("population", "Turn back everyone on the road"),
             Map.entry("town", "Forgive everyone"), Map.entry("mayor", "Close open thanks"));
     /** The names above, for the test that reads them. */

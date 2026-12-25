@@ -38,7 +38,7 @@ public final class VibeUltimates {
 
     /**
      * A breach opens under the foe and it falls through. Breaches open in the air all round: it comes out of one and a
-     * blast of his palm knocks it into the next, out of another, into the next, five times; the last breach opens high in
+     * blast of his palm knocks it into the next, out of another, into the next, five times on the beat, each harder; the last breach opens high in
      * the sky, and the foe falls out of it into the ground.
      */
     public static final class DimensionDrop extends Run {
@@ -85,7 +85,7 @@ public final class VibeUltimates {
                     sound(at, SoundEvents.ENDERMAN_TELEPORT, .9F, 1.2F + i * .08F);
                 }
                 if (age == out + 4) {
-                    hit(foe, 2.5F);
+                    hit(foe, 1.5F + .5F * i);
                     PowerCombos.flinch(foe);
                     sound(foeCentre(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, 1.2F);
                 }

@@ -1,0 +1,95 @@
+{
+  "name": "Vibe",
+  "start": "## The idea",
+  "lead": "An old-world power, reworked. It climbs to Level 20 and isn't part of 2.0.",
+  "hero": "Everything shakes at a beat of its own. Find it, hit it in time, and it opens: the air into a doorway, or whoever is standing in front of you.",
+  "search": "The design plan for a rework of Vibe, a vibration and doorway power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, doors, evolutions, three skill branches, a signature, supers, hidden techniques, what stays and what changes, and what was chosen. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone hits a monster three times, each time as a ring closes on it. On the third it turns the colour of an open door, and the next blow sends it through one.",
+  "play": {
+    "id": "beat",
+    "from": 8,
+    "still": 92
+  },
+  "colours": {
+    "main": "#7ff0e6",
+    "mark": "#ffb377",
+    "edge": "#20508a",
+    "deep": "#0a1c4e"
+  },
+  "sketch": {
+    "The idea: match the beat, and it opens": "beat",
+    "One beat": "step",
+    "Feedback (the overcharge)": "feedback",
+    "A body that grows": "bands",
+    "Movement and fighting: Breach Boxing": "boxing",
+    "Getting around": "stride",
+    "Move evolutions": "evolve",
+    "Signature": "beast",
+    "Classes and Supers": "supers",
+    "Vibe Blast": "blast",
+    "Breach": "breach",
+    "Read the Vibe": "read",
+    "Breach Guard": "guard",
+    "Rift Fall": "rift"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-match-the-beat-and-it-opens"
+    ],
+    [
+      "One beat",
+      "one-beat"
+    ],
+    [
+      "Doors",
+      "doors"
+    ],
+    [
+      "Feedback",
+      "feedback-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-breach-boxing"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Other powers",
+      "with-other-powers"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "Who has it",
+      "who-has-it"
+    ],
+    [
+      "Choices",
+      "chosen-for-the-user"
+    ]
+  ],
+  "state": "It's built, and this is how it is in the game. What was chosen for you while you were away is at the end, and any of it is easy to change.",
+  "ask": [
+    "chosen-for-the-user",
+    "See what was chosen for you"
+  ],
+  "list": "old-powers.js"
+}

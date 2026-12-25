@@ -125,6 +125,7 @@ public final class ElectroUltimates {
                 for (int i = 0; i < Math.min(4, arced.size()); i++) {
                     LivingEntity t = arced.get(i);
                     ElectroService.shock(player, t, 4);
+                    Circuit.link(player, t, 1, true);
                     Jamming.jam(t, 60, player);
                     piece(Piece.ELECTRO_ULT_ARC, spot.add(0, .2, 0), t.getBoundingBox().getCenter(), 1, null, i);
                 }
@@ -189,6 +190,7 @@ public final class ElectroUltimates {
             struck.put(attacker.getUUID(), age);
             ElectroService.shock(player, attacker, 2);
             Jamming.jam(attacker, 80, player);
+            Circuit.link(player, attacker, 1, true);
             shove(attacker, player.position(), 1.2, .4);
             charge = Math.min(MAX_CHARGE, charge + 2);
             piece(Piece.ELECTRO_ULT_ARC, player.getBoundingBox().getCenter(), attacker.getBoundingBox().getCenter(), 1, null, age);
@@ -218,7 +220,8 @@ public final class ElectroUltimates {
     /**
      * A clap of the hands sends a line of current racing out through every friend within sixteen blocks, beating like a
      * heart: three beats, and on the third everyone it touches is jolted back to strength. A big share of their health,
-     * their harmful effects gone, stamina back, quick on their feet and hard-hitting for twelve seconds.
+     * their harmful effects gone, stamina back, their suits filled, quick on their feet and hard-hitting for twelve seconds.
+     * Whoever is down gets up.
      */
     public static final class Restart extends Run {
         public static final int BEAT = 10, EVERY = 15, BEATS = 3, TICKS = 60;
@@ -255,7 +258,12 @@ public final class ElectroUltimates {
                 StyleOps.effect(f, MobEffects.MOVEMENT_SPEED, 240, 1);
                 StyleOps.effect(f, MobEffects.DIG_SPEED, 240, 1);
                 StyleOps.effect(f, MobEffects.DAMAGE_BOOST, 240, 0);
-                if (f instanceof ServerPlayer friend) PlayerEnergyService.restore(friend, 25);
+                ElectroNodes.fillSuit(f, 1);
+                if (f instanceof ServerPlayer friend) {
+                    ElectroNodes.raise(player, friend);
+                    Rungs.RUNGS.jumpStart(friend);
+                    PlayerEnergyService.restore(friend, 25);
+                }
             }
             shake(player.position(), 16, .25F, 6);
         }

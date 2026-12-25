@@ -181,6 +181,8 @@ public final class NewHero {
         com.jayptucker.heroesevolved.combat.Ultimates.stop(p);
         com.jayptucker.heroesevolved.combo.TrueBlue.stop(p);
         com.jayptucker.heroesevolved.combat.PowerCombos.resetCooldown(p);
+        com.jayptucker.heroesevolved.electro.ElectroMoves.forget(p);
+        com.jayptucker.heroesevolved.vibe.VibeService.forget(p);
         AuroraService.forget(p);
         SunbornService.forget(p);
         WorldwalkingService.forget(p);

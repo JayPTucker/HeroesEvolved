@@ -219,13 +219,14 @@ public final class PowerCompatibilityGameTests {
         ServerPlayer p = player(h, ModAbilities.MIMICRY_ID);
         LivingEntity enemy = target(h, p.position().add(0, 0, 5), false);
         MimicryService.remember(p, ModAbilities.ELECTROKINESIS_ID, 5);
-        AbilityAction action = echo(AbilitySlot.PRIMARY); cast(h, p, action);
+        AbilityAction action = echo(AbilitySlot.PRIMARY);
+        p.setOnGround(true); action.followUp(context(p)); cast(h, p, action);
         h.runAfterDelay(12, () -> {
             try {
-                h.assertTrue(ElectroService.isHolding(p), "The borrowed lightning key is an actual held channel");
+                h.assertTrue(com.jayptucker.heroesevolved.electro.ElectroMoves.flagged(p, com.jayptucker.heroesevolved.electro.ElectroMoves.STREAMING), "The borrowed lightning key is an actual held channel");
                 MimicryService.remember(p, ModAbilities.PYROKINESIS_ID, 5);
                 action.release(context(p));
-                h.assertTrue(!ElectroService.isHolding(p), "The release must target the original lightning action instead of the newly selected Flare");
+                h.assertTrue(!com.jayptucker.heroesevolved.newpower.Press.held(p, "electro_chain_lightning"), "The release must target the original lightning action instead of the newly selected Flare");
                 h.succeed();
             } finally { cleanup(p, enemy); }
         });

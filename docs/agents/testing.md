@@ -177,6 +177,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   - **Saved entities come back.** A night agent saved by an autosave loaded a few ticks after `start()` swept the
     dimension, so a second Suppressor kept Gray quiet. The fix was to turn away scene entities
     `loadedFromDisk` in the scene's `EntityJoinLevelEvent` handler. Any scene that sweeps stale entities needs the same.
+  - **A player left in the player list is "somebody online" for the rest of the run.** The way-back team test took its
+    owner out of the world and never off the list, so once new batches moved it earlier, the flare's countdown found
+    company and a crossing found a clock it may not turn (two failures, neither naming it, December 2026). Take a player
+    off the list wherever you take them out of the world (`WayBackGameTests.remove`). To find who was left: log the names
+    in `getPlayerList()` from a `ServerTickEvent.Post` each time they change, and look for one that stays.
   Vanilla also tells every listed player when a test passes. A listener that checks "nothing is said in chat" must
   ignore `ReportGameListener` (`DialogueGameTests.Listener`). Still open: Sylar Collection tests share his saved cases,
   so `theTicketTakesItsHolderAndFriendsInAndEveryoneHome` fails when only the story classes run together (not in full runs).

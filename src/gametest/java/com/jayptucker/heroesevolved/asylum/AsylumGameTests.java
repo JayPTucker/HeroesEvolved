@@ -308,7 +308,7 @@ public final class AsylumGameTests {
     public static void theAdminCanLetSomeoneOutWhole(GameTestHelper h) {
         fresh(h);
         ServerPlayer p = player(h);
-        BossLives.lastLight(p, BossLives.Fight.FINALE);
+        BossLives.lastLight(p, BossLives.Fight.WITHER);
         // A second blow in the same tick, before they wake there: nothing more is taken, and they aren't left at no health.
         p.setHealth(0);
         LivingDeathEvent again = new LivingDeathEvent(p, p.damageSources().genericKill());
@@ -332,7 +332,7 @@ public final class AsylumGameTests {
             h.assertTrue(Asylum.release(p, false), "Let out as they were");
             h.assertFalse(Asylum.inside(p), "Home");
             h.assertTrue(PlayerAbilityService.getData(p).assignedPower().isPresent(), "Their power is kept on an admin's release");
-            h.assertTrue(BossLives.left(p, BossLives.Fight.FINALE) == BossLives.MAX, "Lives restored");
+            h.assertTrue(BossLives.left(p, BossLives.Fight.WITHER) == BossLives.MAX, "Lives restored");
             p.discard();
             h.succeed();
         });

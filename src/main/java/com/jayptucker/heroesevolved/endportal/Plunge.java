@@ -124,7 +124,7 @@ public final class Plunge {
     public static boolean crossing(ServerPlayer p) { return of(p.getUUID()) != null; }
     /** As above, and as the Dragon goes up once it has: no mob touches them (cutscene/CutsceneGuard). */
     public static boolean watching(ServerPlayer p) {
-        return crossing(p) || EndBattle.greeting() && EndBattle.current().party.containsKey(p.getUUID()) && p.level().dimension().equals(Level.END);
+        return crossing(p) || com.jayptucker.heroesevolved.endgame.CastOff.watching(p) || EndBattle.greeting() && EndBattle.current().party.containsKey(p.getUUID()) && p.level().dimension().equals(Level.END);
     }
     /** (Tests, previews, the console's line.) */
     public static boolean running() { return !VOYAGES.isEmpty(); }
@@ -402,7 +402,7 @@ public final class Plunge {
 
     /** {@code p}'s client has played the fall to its end, or had enough of it, or of the Dragon. */
     public static void seen(ServerPlayer p) {
-        if (GreetingRehearsal.seen(p) || PlungeRehearsal.seen(p)) return;
+        if (com.jayptucker.heroesevolved.endgame.CastOff.seen(p) || GreetingRehearsal.seen(p) || PlungeRehearsal.seen(p)) return;
         Rider r = rider(p.getUUID());
         if (r != null && r.through) r.seen = true;
     }

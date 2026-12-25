@@ -145,7 +145,7 @@ public final class CutsceneGameTests {
         FakePlayer p = watcher(h, "cs-plunge");
         try {
             Vec3 home = p.position();
-            for (Cutscene c : new Cutscene[]{Cutscene.PLUNGE, Cutscene.GREETING}) {
+            for (Cutscene c : new Cutscene[]{Cutscene.PLUNGE, Cutscene.GREETING, Cutscene.CAST_OFF}) {
                 String said = AdminEvents.start(server, p, AdminEvents.SHOW, c.ordinal());
                 h.assertTrue(said.startsWith("Showing") && Cutscenes.now(p) == c, "It begins: " + said);
                 boolean stood = false;
@@ -156,8 +156,8 @@ public final class CutsceneGameTests {
                     for (var d : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.boss.enderdragon.EnderDragon.class, p.getBoundingBox().inflate(60)))
                         stood |= d.getY() < p.getY() + 6;
                 }
-                h.assertTrue(ticks > (c == Cutscene.PLUNGE ? 200 : 600) && ticks < 3000, "All of it: " + ticks + " ticks");
-                h.assertTrue(stood == (c == Cutscene.GREETING), "The Dragon comes down before them in its own scene");
+                h.assertTrue(ticks > (c == Cutscene.GREETING ? 600 : 200) && ticks < 3000, "All of it: " + ticks + " ticks");
+                h.assertTrue(stood == (c != Cutscene.PLUNGE), "The Dragon comes down before them in its own scenes");
                 untouched(h, p, home, c.title);
                 h.assertTrue(com.jayptucker.heroesevolved.endgame.EndBattle.current() == null && !com.jayptucker.heroesevolved.endportal.Plunge.running(), "No fight, and nobody taken");
                 h.assertTrue(EndData.get(server).home(p.getUUID()) == null, "Nor a way home from the End");
@@ -203,7 +203,7 @@ public final class CutsceneGameTests {
         FakePlayer p = watcher(h, "cs-stop");
         try {
             Vec3 home = p.position();
-            for (Cutscene c : new Cutscene[]{Cutscene.DEATH, Cutscene.SPACE, Cutscene.FALL, Cutscene.VOLUME, Cutscene.THRONE, Cutscene.PLUNGE, Cutscene.GREETING}) for (int in : new int[]{0, 60}) {
+            for (Cutscene c : new Cutscene[]{Cutscene.DEATH, Cutscene.GRASP, Cutscene.SPACE, Cutscene.FALL, Cutscene.VOLUME, Cutscene.THRONE, Cutscene.PLUNGE, Cutscene.GREETING, Cutscene.CAST_OFF}) for (int in : new int[]{0, 60}) {
                 h.assertTrue(AdminEvents.start(server, p, AdminEvents.SHOW, c.ordinal()).startsWith("Showing"), "It begins: " + c);
                 // Through the dark (as long as each place takes to load) and that far into it.
                 for (int t = 0; in > 0 && t < Cutscenes.DARK_MOST + in + 5 && Cutscenes.ticks(p) < in; t++) Cutscenes.tick(server);

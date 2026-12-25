@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.story.sylar;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.network.AdminStatePayload;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.cryo.TemporaryBlocks;
@@ -58,7 +59,13 @@ public final class UnboundGameTests {
         SylarStory.out(lead.getServer());
         com.jayptucker.heroesevolved.progression.PlayerProgressionService.setPowerLevel(lead, HeroesEvolvedConfig.COMMON.sylarDuelPowerLevel.get());
         data.stalk(lead.getUUID()).sightings = SylarStalk.before();
-        h.assertTrue(SylarDuel.begin(lead, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 2, 12)))), "The duel starts");
+        // He steps out of things to anywhere eleven blocks round whoever he is after, well past the arena: ground that isn't
+        // ticking yet there held him still for half a test once (his own ticks: 17 of 30).
+        BlockPos at = h.absolutePos(new BlockPos(4, 2, 12));
+        List<BlockPos> ground = new ArrayList<>();
+        for (int x = -24; x <= 24; x += 16) for (int z = -24; z <= 24; z += 16) ground.add(at.offset(x, 0, z));
+        LoadedGround.hold(h, ground.toArray(BlockPos[]::new));
+        h.assertTrue(SylarDuel.begin(lead, Vec3.atBottomCenterOf(at)), "The duel starts");
         SylarDuel.skipTalk();
         SylarDuel.holdOff(rest);
         return SylarDuel.sylar();

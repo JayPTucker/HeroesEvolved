@@ -20,7 +20,7 @@ public final class BreachProjectiles {
     private BreachProjectiles() {}
 
     public static boolean beforeTick(ServerLevel level, Projectile shot) {
-        if (!VibeBreaches.hasGates() && !VibeService.hasGuard()) return false;
+        if (!VibeBreaches.hasGates() && !Guards.hasGuard()) return false;
         Vec3 from = shot.position(), motion = shot.getDeltaMovement(), end = from.add(motion);
         if (motion.lengthSqr() < 1e-8 || shot instanceof AbstractArrow && ((ArrowAccess) shot).heroes$inGround()) return false;
         var crossing = VibeBreaches.shotCrossing(shot, from, end);
@@ -29,7 +29,7 @@ public final class BreachProjectiles {
 
         // A guard on this side can intercept the incoming segment. A projectile emerging on the other side is
         // checked by that side's normal defenses and hit logic on its next tick.
-        if (VibeService.hasGuard() && VibeService.intercept(level, shot, from, crossing == null ? end : crossing.hit())) return true;
+        if (Guards.hasGuard() && Guards.intercept(level, shot, from, crossing == null ? end : crossing.hit())) return true;
         if (crossing == null) return false;
 
         var entry = crossing.from();
@@ -58,6 +58,7 @@ public final class BreachProjectiles {
         }
         if (moved == null) return false;
         ProjectileTimeService.throughBreach(shot, moved, crossing::rotate);
+        Tunes.looped(moved, crossing.gate());
         // The incoming step ends at the seam. Continuing on the next tick preserves the full speed used by
         // vanilla arrow damage and lets TaCZ trace every hit from the exit, including piercing and explosive ammo.
         return true;

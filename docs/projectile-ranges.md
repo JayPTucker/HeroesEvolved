@@ -17,10 +17,7 @@ Damage, stamina, cooldowns, melee reach and explosion radii keep their own balan
 | Chain Lightning's first target | 64 |
 | Live Current | 24 |
 | Ball Lightning | 64 travelled |
-| Arc Lance | 80 |
-| Vibe Blast / Return Fire | 48 |
-| Vibe Lance | 72 |
-| Reverb | 40 |
+| Vibe Blast | 24, farther with bands on |
 | Waterbending's Ice Daggers | 40 |
 | Crashing Wave | 32 from the wave's leading starting position |
 | Force Push / Hard Push | 24 / 32 |

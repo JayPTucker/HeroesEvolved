@@ -328,6 +328,10 @@ public final class RenegadeFight implements BossLocks.Lockable {
             if (level.noCollision(mob, mob.getType().getDimensions().makeBoundingBox(v))) to = v;
         }
         if (to == null) return;
+        if (com.jayptucker.heroesevolved.ability.registry.ModAbilities.VIBE_ID.equals(g.movePower())) {
+            if (MobVibe.step(g, to)) leashed = false;
+            return;
+        }
         AbilityEffects.send(level, Kind.TEMPORAL_BURST, from, from.add(0, 1, 0), 1.2);
         mob.teleportTo(to.x, to.y, to.z);
         mob.getNavigation().stop();
