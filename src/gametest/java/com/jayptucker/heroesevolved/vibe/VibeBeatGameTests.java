@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.vibe;
 
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.newpower.Techniques;
@@ -50,6 +51,25 @@ public final class VibeBeatGameTests {
     // ---- The rule
 
     /** Three rings, each as the foe's own lands, and it opens: half as much again from anybody. The next goes through a door with it. */
+    /** The console's row: bands on, Feedback, a foe opened, and every beat forgotten again. */
+    @GameTest(template = "rewind_empty", batch = "vibe.admin", timeoutTicks = 60)
+    public static void theConsoleOpensThemAndForgets(GameTestHelper h) {
+        NewHero hero = hero(h, 5);
+        Pillager foe = hero.foe(0, 4, true);
+        var server = h.getLevel().getServer();
+        hero.finish(2, () -> {
+            var row = AdminEvents.describe(server, hero.p).stream().filter(e -> e.id().equals("beats")).findFirst().orElseThrow();
+            hero.ok(row.starts().size() == VibeAdmin.STARTS.length && row.scope().length() <= 128, "Its row, with every control");
+            hero.ok(AdminEvents.start(server, hero.p, "beats", 0).contains("every band") && Bands.BANDS.worn(hero.p) == 3, "Every band on: " + Bands.BANDS.worn(hero.p));
+            hero.ok(AdminEvents.start(server, hero.p, "beats", 1).contains("ready") && Bands.BANDS.ready(hero.p), "Feedback is ready");
+            hero.ok(AdminEvents.start(server, hero.p, "beats", 2).contains("1 foe") && Beats.open(foe), "It comes open");
+            hero.ok(AdminEvents.describe(server, hero.p).stream().anyMatch(e -> e.id().equals("beats") && e.active()), "Active now");
+            hero.ok(AdminEvents.start(server, null, "beats", 2).contains("elect an online player"), "It needs a player");
+            AdminEvents.cancel(server, hero.p, "beats");
+            hero.ok(!Beats.has(foe), "Cancel forgets its beat");
+        });
+    }
+
     @GameTest(template = "rewind_empty", batch = "vibe.beat.three", timeoutTicks = 160, skyAccess = true)
     public static void threeInTimeOpenItAndTheNextSendsItThroughADoor(GameTestHelper h) {
         NewHero hero = hero(h, 5);

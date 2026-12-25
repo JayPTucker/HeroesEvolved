@@ -409,6 +409,19 @@ public final class AdminEvents {
                         + " / cancel: everything old, whole server",
                 com.jayptucker.heroesevolved.entropy.EntropyAdmin.status(), com.jayptucker.heroesevolved.entropy.EntropyAdmin.active(), player,
                 "Fill selected's arms", "Age every foe within 10 blocks of selected"));
+        out.add(entry("selves", "In several places (Duplication)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: everybody folded home, whole server",
+                com.jayptucker.heroesevolved.duplication.DuplicationAdmin.status(), com.jayptucker.heroesevolved.duplication.DuplicationAdmin.active(), player,
+                "Everyone of selected steps out", "Selected: Full House ready"));
+        // The old world's two made again on the new powers' kit (newpower/Remade).
+        out.add(entry("circuits", "Lines and rungs (Electrokinesis)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every line let go, whole server",
+                com.jayptucker.heroesevolved.electro.ElectroAdmin.status(server), com.jayptucker.heroesevolved.electro.ElectroAdmin.active(), player,
+                com.jayptucker.heroesevolved.electro.ElectroAdmin.STARTS));
+        out.add(entry("beats", "Beats and doors (Vibe)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every door shut and every beat forgotten, whole server",
+                com.jayptucker.heroesevolved.vibe.VibeAdmin.status(), com.jayptucker.heroesevolved.vibe.VibeAdmin.active(), player,
+                com.jayptucker.heroesevolved.vibe.VibeAdmin.STARTS));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: the sighting or duel running (whole server)",
                 (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
@@ -698,6 +711,9 @@ public final class AdminEvents {
                 default -> com.jayptucker.heroesevolved.capture.CaptureCommands.releaseFor(target);
             };
             case "entropy" -> com.jayptucker.heroesevolved.entropy.EntropyAdmin.start(target, variant);
+            case "selves" -> com.jayptucker.heroesevolved.duplication.DuplicationAdmin.start(target, variant);
+            case "circuits" -> com.jayptucker.heroesevolved.electro.ElectroAdmin.start(target, variant);
+            case "beats" -> com.jayptucker.heroesevolved.vibe.VibeAdmin.start(target, variant);
             case "sylarstalk" -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.next(target);
                 case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.duel(target);
@@ -953,6 +969,9 @@ public final class AdminEvents {
                 raid.stop(); yield "Cancelled the village raid. Surviving raiders remain.";
             }
             case "entropy" -> com.jayptucker.heroesevolved.entropy.EntropyAdmin.reset(server);
+            case "selves" -> com.jayptucker.heroesevolved.duplication.DuplicationAdmin.reset(server);
+            case "circuits" -> com.jayptucker.heroesevolved.electro.ElectroAdmin.reset();
+            case "beats" -> com.jayptucker.heroesevolved.vibe.VibeAdmin.reset();
             case "sylarstalk" -> "Called off " + com.jayptucker.heroesevolved.story.sylar.SylarStalk.cancel(server) + "; everyone is home and nothing counted.";
             case "sylarultimatum" -> {
                 String was = com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.describe();

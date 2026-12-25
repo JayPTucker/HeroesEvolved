@@ -14,7 +14,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record SoarPayload(int kind, float forward, float strafe, boolean rise, boolean descend) implements CustomPacketPayload {
     public static final int INPUT = 0, TOGGLE = 1, FASTER = 2, SLOWER = 3,
             /** Jump held as they fall ({@code overgrowth/Runner}: Dandelion), or let go. */
-            DRIFT = 4;
+            DRIFT = 4,
+            /** Against a wall and pushing up it ({@code duplication/GettingAround}: a ladder of themselves), or off it. */
+            CLIMB = 5;
     public static final Type<SoarPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "soar"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SoarPayload> STREAM_CODEC = StreamCodec.of(
             (b, p) -> { b.writeByte(p.kind); b.writeFloat(p.forward); b.writeFloat(p.strafe); b.writeBoolean(p.rise); b.writeBoolean(p.descend); },
@@ -35,6 +37,7 @@ public record SoarPayload(int kind, float forward, float strafe, boolean rise, b
                 case FASTER -> Soaring.changeSpeed(actor, 1);
                 case SLOWER -> Soaring.changeSpeed(actor, -1);
                 case DRIFT -> com.jayptucker.heroesevolved.overgrowth.Runner.drift(actor, p.rise);
+                case CLIMB -> com.jayptucker.heroesevolved.duplication.GettingAround.climb(actor, p.rise);
                 default -> {}
             }
         });

@@ -62,6 +62,7 @@ public final class ClientReserves {
                     || pose.name().startsWith("SHADE_")
                     || pose.name().startsWith("OG_")
                     || pose.name().startsWith("ENT_")
+                    || pose.name().startsWith("DUP_")
                     || pose.name().startsWith("ELECTRO_")
                     || pose.name().startsWith("VIBE_")
                     || pose.name().startsWith("BLUE_"));

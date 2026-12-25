@@ -171,6 +171,12 @@ public final class Fields {
 
     /** Whose field covers {@code e} now, or null. */
     static ServerPlayer covering(Entity e) {
+        ServerPlayer by = over(e);
+        // A field round one of a Duplicator is round all of them.
+        return by != null ? by : com.jayptucker.heroesevolved.duplication.Reactions.field(e, Fields::over);
+    }
+    /** Whose field {@code e} is standing in, or null. */
+    public static ServerPlayer over(Entity e) {
         for (Dome d : Casts.all(Dome.class)) if (d.covers(e) && !(e instanceof LivingEntity t && Casts.foe(d.p, t))) return d.p;
         for (AuroraUltimates.Magnetosphere m : AuroraUltimates.domes()) if (m.covers(e) && !(e instanceof LivingEntity t && Casts.foe(m.player, t))) return m.player;
         return null;

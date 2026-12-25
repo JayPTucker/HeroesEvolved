@@ -116,8 +116,8 @@ public final class Soaring {
     public static boolean toggle(ServerPlayer p) {
         if (ride(p) != null) { stop(p, true); return true; }
         Kind kind = kind(p);
-        // An electrokinetic's double tap throws a line to slide along: never flight, so it is all its own.
-        if (kind == null) return com.jayptucker.heroesevolved.electro.HighWire.toggle(p);
+        // No wings: a Duplication's others throw them up, and an electrokinetic's double tap throws a line to slide along.
+        if (kind == null) return NewPowers.wields(p, NewPowers.DUPLICATION) ? com.jayptucker.heroesevolved.duplication.GettingAround.legUp(p) : com.jayptucker.heroesevolved.electro.HighWire.toggle(p);
         if (!allowed(p, kind)) return false;
         if (kind == Kind.SURF && Lodes.LODES.of(p) < BOARD_LODES) { say(p, "aurora.heroesevolved.no_board"); return false; }
         if (kind == Kind.SUN && Daylight.DAYLIGHT.of(p) < 3) { say(p, "sunborn.heroesevolved.too_dim"); return false; }

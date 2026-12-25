@@ -542,6 +542,27 @@ public enum ArmPose {
      *  (held); their inside hands clasped from the first step in until it is spent (held), with the main hand or the off
      *  one; and thrown apart after. */
     BLUE_OFFER, BLUE_CLASP, BLUE_CLASP_OFF, BLUE_PART, BLUE_PART_OFF,
+    /** Duplication (duplication/DuplicationMotion, client/DuplicationPoses). Step Out: the shoulder that leaves the other, the
+     *  finger that says where (held), a hand on their own back and off it, one left behind, the wrist let go, up off their own
+     *  shoulders; under it, and hanging there (held). All Together: come on, the blow, the blow that lands late, the lift
+     *  (held) and the drop, the shoulders to it, heels first, arms linked; the low sweep, and catching whoever fell. Change
+     *  Places: through, looking through the other's eyes (held), both ways, the shuffle. */
+    DUP_STEP_OUT, DUP_POINT, DUP_SEND, DUP_LEAVE, DUP_LET_GO, DUP_STEP_UP, DUP_UNDER, DUP_UNDER_HELD, DUP_CHARGE, DUP_TOGETHER,
+    DUP_TOGETHER_LATE, DUP_LIFT, DUP_THROW, DUP_HEAVE, DUP_HEELS, DUP_LINE, DUP_SWEEP, DUP_MEET, DUP_CHANGE, DUP_LOOK, DUP_TWO_WAYS,
+    DUP_SHUFFLE,
+    /** Fold In: arms open for them, folding shut and folded (held), up the backs of the others, bent for them, pushed, the
+     *  shove. Scatter: the ring's middle (held), walking (held), the net. Told to: sat (held), asleep (held), keeping
+     *  somebody (held). */
+    DUP_HOME, DUP_FOLDING, DUP_FOLDED, DUP_STAIR, DUP_BENT, DUP_PUSHED, DUP_SHOVE, DUP_RING, DUP_WALKING, DUP_NET, DUP_SIT, DUP_ASLEEP, DUP_KEEP,
+    /** Tag: jab, hook, the hand laid on (tag!), heel, the low one, a side step either way. Getting about: hands cupped and the
+     *  vault out of them, the ladder of themselves (held). The nodes: shoulder to shoulder (held), a hand on each side, both
+     *  arms round it (held), the catch, everybody at once. A Full House and Beside Themselves (held); a high five; stood on
+     *  their own shoulders (held). */
+    DUP_JAB, DUP_HOOK, DUP_HAND_ON, DUP_HEEL, DUP_LOW, DUP_SIDE_LEFT, DUP_SIDE_RIGHT, DUP_LEG_UP, DUP_VAULT, DUP_LADDER, DUP_WALL, DUP_SHARES,
+    DUP_TAKE, DUP_CATCH, DUP_NOW, DUP_HOUSE, DUP_BESIDE, DUP_FIVE, DUP_TALL,
+    /** The hinge of Chain Reaction (held), the leap of Pile On, elbows linked (held), Plus One's hand held out, and the
+     *  awakening (held). */
+    DUP_CHAIN, DUP_PILE, DUP_ARMS, DUP_PLUS, DUP_AWAKEN,
     /** Electrokinesis's Ride the Lightning held (electro/LivingBolt): sinking and drawing in as they come apart, up onto the
      *  toes after the light; and down out of it again, feet first, one hand to the ground, then up and shaking out the hand. */
     ELECTRO_BECOME, ELECTRO_REFORM

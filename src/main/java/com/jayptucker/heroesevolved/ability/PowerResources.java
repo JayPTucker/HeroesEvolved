@@ -62,6 +62,8 @@ public final class PowerResources {
         BARK(ModAbilities.OVERGROWTH_ID, true),
         /** Entropy: the Grey, streaks of age on the arms ({@code entropy/Grey}, the same). */
         GREY(ModAbilities.ENTROPY_ID, true),
+        /** Duplication: the others, how many of them could still step out ({@code duplication/FullHouse}, the same). */
+        OTHERS(ModAbilities.DUPLICATION_ID, true),
         /** Vibe: the bands of humming light round the forearms, one for every blow in time ({@code vibe/Bands}, the same). */
         BANDS(ModAbilities.VIBE_ID, true),
         /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */

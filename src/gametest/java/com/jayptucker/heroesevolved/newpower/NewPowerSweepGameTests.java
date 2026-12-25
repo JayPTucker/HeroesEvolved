@@ -46,7 +46,8 @@ public final class NewPowerSweepGameTests {
             NewPowers.HEAVYWEIGHT, List.of("heavyweight_take_hold", "heavyweight_hurl", "heavyweight_come_down", "heavyweight_barge", "heavyweight_got_it"),
             NewPowers.SHADE, List.of("shade_underhand", "shade_go_under", "shade_stay_put", "shade_lights_out", "shade_hand_shadows"),
             NewPowers.OVERGROWTH, List.of("overgrowth_burr", "overgrowth_tendril", "overgrowth_spring", "overgrowth_hedge", "overgrowth_tree"),
-            NewPowers.ENTROPY, List.of("entropy_handprint", "entropy_bare_hand", "entropy_give_way", "entropy_hand_it_on", "entropy_old_ground"));
+            NewPowers.ENTROPY, List.of("entropy_handprint", "entropy_bare_hand", "entropy_give_way", "entropy_hand_it_on", "entropy_old_ground"),
+            NewPowers.DUPLICATION, List.of("duplication_step_out", "duplication_all_together", "duplication_change_places", "duplication_fold_in", "duplication_scatter"));
     /** The old world's two that were made again on the same kit ({@link Remade}): the same sweeps, a smaller tree. */
     private static final Map<ResourceLocation, List<String>> REMADE = Map.of(
             ModAbilities.ELECTROKINESIS_ID, List.of("electro_chain_lightning", "electro_ball_lightning", "electro_storm_surge", "electro_ride_the_lightning", "electro_thunderstrike"));
@@ -56,6 +57,7 @@ public final class NewPowerSweepGameTests {
             NewPowers.SHADE, 32,
             NewPowers.OVERGROWTH, 36,
             NewPowers.ENTROPY, 32,
+            NewPowers.DUPLICATION, 33,
             ModAbilities.ELECTROKINESIS_ID, 27);
 
     private static Map<ResourceLocation, List<String>> all() { Map<ResourceLocation, List<String>> all = new java.util.LinkedHashMap<>(MOVES); all.putAll(REMADE); return all; }
@@ -96,6 +98,8 @@ public final class NewPowerSweepGameTests {
         if (move.equals("shade_lights_out")) h.setBlock(8, 3, 7, net.minecraft.world.level.block.Blocks.GLOWSTONE);
         // Hooked fingers want something old, and so does what is taken back; a hand on a wall wants the wall.
         if (power.equals(NewPowers.ENTROPY)) hero.check(() -> com.jayptucker.heroesevolved.entropy.EntropyFixtures.stage(hero, foe, move, how));
+        // And only one that is already out can be changed with, folded in, or pop.
+        if (power.equals(NewPowers.DUPLICATION)) hero.check(() -> com.jayptucker.heroesevolved.duplication.DupFixtures.stage(hero, foe, move, how));
         // A palm on the floor closes a line: there has to be one.
         if (move.equals("electro_storm_surge")) hero.check(() -> com.jayptucker.heroesevolved.electro.Circuit.link(hero.p, foe, 1, false));
         Runnable cast = () -> {
@@ -132,7 +136,9 @@ public final class NewPowerSweepGameTests {
         else hero.check(cast);
         if (held) hero.after(planted ? 56 : 40, () -> hero.release(move));
         hero.finish((held ? 120 : 90) + (planted ? 20 : 0), () -> {
-            h.assertTrue(hero.p.isAlive() && hero.p.getHealth() == hero.p.getMaxHealth(), name + " never hurts its own caster: " + hero.p.getHealth());
+            // Scatter is paid for in hearts: those the one that pops had, and no more.
+            float spent = move.equals("duplication_scatter") ? hero.p.getMaxHealth() / 2 : 0;
+            h.assertTrue(hero.p.isAlive() && hero.p.getHealth() >= hero.p.getMaxHealth() - spent, name + " never hurts its own caster: " + hero.p.getHealth());
             h.assertFalse(Press.held(hero.p, move), name + " knows its key is up");
             // One evolution brings a real storm with it: not over everybody else's tests.
             if (List.of(nodes).contains("electrokinesis_bring_the_weather")) h.getLevel().setWeatherParameters(6000, 0, false, false);
@@ -169,7 +175,7 @@ public final class NewPowerSweepGameTests {
         var foe = hero.foe(0, 4, false);
         foe.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         NewHero friend = node.equals("sunborn_share_the_sun") || node.equals("worldwalking_take_a_hand")
-                || node.equals("heavyweight_up_you_get") || node.equals("redshift_there_and_back") || node.equals("shade_under_my_shadow") ? new NewHero(h, power, 5, true) : null;
+                || node.equals("heavyweight_up_you_get") || node.equals("redshift_there_and_back") || node.equals("shade_under_my_shadow") || node.equals("duplication_take_it") ? new NewHero(h, power, 5, true) : null;
         hero.check(() -> {
             switch (node) {
                 case "aurora_hang" -> Captives.hold(hero.p, foe, Captives.How.ROOTED, 60);
@@ -188,6 +194,8 @@ public final class NewPowerSweepGameTests {
                 case "overgrowth_knot" -> { plant(hero, foe); hero.ready(); }
                 case "entropy_carrier", "entropy_taken_apart" -> { foe.setPos(hero.p.position().add(0, 0, 2)); hero.look(Casts.centre(foe)); }
                 case "entropy_thin_walls", "entropy_undercut" -> com.jayptucker.heroesevolved.entropy.EntropyFixtures.post(hero, node.equals("entropy_undercut"));
+                case "duplication_take_it" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
+                case "duplication_errand", "duplication_even_shares" -> com.jayptucker.heroesevolved.duplication.DupFixtures.node(hero, foe, node);
                 case "electrokinesis_kill_switch", "electrokinesis_jump_start" -> {
                     var cell = new net.minecraft.core.BlockPos(5, 3, 5);
                     h.setBlock(cell, net.minecraft.world.level.block.Blocks.BARREL);
@@ -293,7 +301,7 @@ public final class NewPowerSweepGameTests {
     public static void everyGestureMovesTheWholeBody(GameTestHelper h) {
         for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_") || pose.name().startsWith("RS_")
                 || pose.name().startsWith("HEAVY_") || pose.name().startsWith("SHADE_")
-                || pose.name().startsWith("OG_") || pose.name().startsWith("ELECTRO_")) {
+                || pose.name().startsWith("OG_") || pose.name().startsWith("DUP_") || pose.name().startsWith("ELECTRO_")) {
             boolean moves = false;
             for (float age = 0; age < 30 && !moves; age += 1) moves = !com.jayptucker.heroesevolved.motion.Gestures.body(pose, age).equals(com.jayptucker.heroesevolved.motion.BodyPose.NONE);
             h.assertTrue(moves, pose + " moves more than its arms");

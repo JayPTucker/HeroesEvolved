@@ -136,8 +136,8 @@ Redshift, Heavyweight, Overgrowth and Entropy too: [new-powers.md](../new-powers
 live". What is dark because of another power (a grown tree, something held overhead) is a `Shadows.Patch`: add a new one in
 `Shadows.patches`, and every move of Shade's can use it.
 
-**Waiting for powers that aren't built:** Duplication (every body is a way in) and Mirage (what isn't there casts no
-shadow; lend one to a false one).
+**With Duplication** nothing had to be added: its bodies are living things, so their shadows are doors already, and `Go`
+only tells both players. **Waiting for Mirage,** which isn't built: what isn't there casts no shadow; lend one to a false one.
 
 ## Defaults waiting for the user
 

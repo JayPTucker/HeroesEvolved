@@ -43,7 +43,9 @@ POSERS = [JAVA / "client" / name for name in
            "HeavyweightPoses.java",
            "ShadePoses.java",
            "OvergrowthPoses.java",
-           "EntropyPoses.java", "ElectroPoses.java", "VibePoses.java",
+           "EntropyPoses.java",
+           "DuplicationPoses.java",
+           "ElectroPoses.java", "VibePoses.java",
            "RebornPoses.java",
            "TrueBluePoses.java")]
 # Files that only read or draw a gesture: naming one there does not show it to anybody.
@@ -237,6 +239,7 @@ POWERS = {
     "shade": ("Shade", ["shade"]),
     "overgrowth": ("Overgrowth", ["overgrowth"]),
     "entropy": ("Entropy", ["entropy"]),
+    "duplication": ("Duplication", ["duplication"]),
 }
 # The old table of poses for actions that send none (effects/ArmPoseActions), by the start of the action's id.
 ACTION_PREFIXES = {"time_": "space_time_manipulation", "temporal_": "space_time_manipulation", "telepathy_": "telepathy"}

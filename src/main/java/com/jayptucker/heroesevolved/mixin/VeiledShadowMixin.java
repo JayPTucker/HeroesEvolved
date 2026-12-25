@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * A caster moving faster than time leaves no shadow where they really are; only their stand-in is seen. Nor does a
  * body a set piece has hidden (client/effects/setpiece/BodyCopies): a speedster gone into a breach, a flier drawn on
- * their dive. Nor does a Redshift past red.
+ * their dive. Nor does a Redshift past red. A Duplicator who is
+ * waking up is drawn in two places, and neither is where they stand.
  */
 @Mixin(EntityRenderDispatcher.class)
 public abstract class VeiledShadowMixin {
@@ -23,6 +24,7 @@ public abstract class VeiledShadowMixin {
                                               LevelReader level, float size, CallbackInfo ci) {
         if (TimeVeilClient.hidden(entity) || com.jayptucker.heroesevolved.client.effects.setpiece.BodyCopies.hidden(entity)
                 || com.jayptucker.heroesevolved.client.RedshiftLayer.unseen(entity)
-                || com.jayptucker.heroesevolved.client.effects.setpiece.ShadeBody.throwsItsOwn(entity)) ci.cancel();
+                || com.jayptucker.heroesevolved.client.effects.setpiece.ShadeBody.throwsItsOwn(entity)
+                || com.jayptucker.heroesevolved.client.DuplicationPoses.apart(entity)) ci.cancel();
     }
 }
