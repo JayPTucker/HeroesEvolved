@@ -44,6 +44,9 @@ import java.util.UUID;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class NewWorldGameTests {
+    /** What plays while they lie where they struck: the volume's title, then what the Endborn make of it. */
+    static final int FILMS = VolumeGeometry.TITLE + ThroneGeometry.LENGTH;
+
     private NewWorldGameTests() {}
 
     /** Every crossing and fall forgotten, old powers barred again. */
@@ -412,7 +415,7 @@ public final class NewWorldGameTests {
     }
 
     /** They strike like a falling star, untouched by it, and lie in the crater coming round; the record marks them down. */
-    @GameTest(template = "rewind_empty", batch = "newworld_strike", timeoutTicks = 420 + VolumeGeometry.TITLE)
+    @GameTest(template = "rewind_empty", batch = "newworld_strike", timeoutTicks = 420 + FILMS)
     public static void theyStrikeTheGroundAndLiveThroughIt(GameTestHelper h) {
         clean(h);
         var server = h.getLevel().getServer();
@@ -434,8 +437,8 @@ public final class NewWorldGameTests {
                     BlockPos down = NewWorldData.get(server).crossed(p.getUUID()).landing();
                     h.assertTrue(Vec3.atBottomCenterOf(down).distanceTo(aim) < 2, "Where they were aimed: " + down + " for " + aim);
                 })
-                // Still down, and still untouchable, through the volume's title and while they come round; then up.
-                .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - 30 + VolumeGeometry.TITLE, () -> {
+                // Still down, and still untouchable, through the volume's title, the scene after it and while they come round; then up.
+                .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - 30 + FILMS, () -> {
                     p.invulnerableTime = 0;
                     h.assertTrue(Landfall.down(p) && !p.hurt(p.damageSources().fall(), 6), "Nothing hurts them lying there");
                 })
@@ -449,7 +452,7 @@ public final class NewWorldGameTests {
      * The blade's pieces and the blood stay on the one it burst into (endgame/BladeWounds) through the fall, the strike, the
      * title and the coming round, whatever is saved and loaded meanwhile, and are gone once they are up. Nobody else's.
      */
-    @GameTest(template = "rewind_empty", batch = "newworld_wounds", timeoutTicks = 420 + VolumeGeometry.TITLE)
+    @GameTest(template = "rewind_empty", batch = "newworld_wounds", timeoutTicks = 420 + FILMS)
     public static void theBladesPiecesStayInThemUntilTheyAreOnTheirFeet(GameTestHelper h) {
         clean(h);
         var server = h.getLevel().getServer();
@@ -474,7 +477,7 @@ public final class NewWorldGameTests {
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(Landfall.struck(p), "They strike"))
                 .thenExecuteAfter(NewWorldGeometry.AFTER + VolumeGeometry.OVER_BODY, () -> h.assertTrue(com.jayptucker.heroesevolved.endgame.BladeWounds.on(p), "Still in them as the title's camera passes over"))
-                .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - NewWorldGeometry.AFTER - 20 + VolumeGeometry.TITLE - VolumeGeometry.OVER_BODY,
+                .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - NewWorldGeometry.AFTER - 20 + FILMS - VolumeGeometry.OVER_BODY,
                         () -> h.assertTrue(Landfall.down(p) && com.jayptucker.heroesevolved.endgame.BladeWounds.on(p), "And as they come round"))
                 .thenExecuteAfter(40, () -> {
                     h.assertTrue(!Landfall.down(p) && !com.jayptucker.heroesevolved.endgame.BladeWounds.on(p) && data.wounded() == null, "Up, and they are gone");
@@ -518,21 +521,24 @@ public final class NewWorldGameTests {
         h.succeed();
     }
 
-    /** The volume's title switched off: nothing waits for it, and they are up as soon as they were before there was one. */
+    /** The volume's title and the scene after it switched off: nothing waits for them, and they are up as soon as they were before there was either. */
     @GameTest(template = "rewind_empty", batch = "newworld_untitled", timeoutTicks = 420)
     public static void withTheTitleOffTheyComeRoundStraightAfterTheStrike(GameTestHelper h) {
         clean(h);
         var server = h.getLevel().getServer();
         ServerPlayer p = EndBattleGameTests.player(h, 12);
-        var title = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.VOLUME);
+        var scenes = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes;
+        var title = scenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.VOLUME);
+        var throne = scenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.THRONE);
         title.set(false);
-        h.runAtTickTime(418, () -> title.set(true));
+        throne.set(false);
+        h.runAtTickTime(418, () -> { title.set(true); throne.set(true); });
         h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross");
         Vec3 aim = NewWorld.ground(world(h), NewWorldData.get(server).crossed(p.getUUID()).landing());
         p.absMoveTo(aim.x, aim.y, aim.z);
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(Landfall.struck(p), "They strike"))
-                .thenExecute(() -> title.set(true))
+                .thenExecute(() -> { title.set(true); throne.set(true); })
                 .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - 20, () -> h.assertTrue(Landfall.down(p), "Down as they come round"))
                 .thenExecuteAfter(30, () -> {
                     h.assertTrue(!Landfall.down(p) && p.getForcedPose() == null, "And up, with no title to wait for");
@@ -596,7 +602,7 @@ public final class NewWorldGameTests {
      * The fall burns two of their four pieces of armor off them, one at a time, lowest first, and all but wears out the
      * others. Nothing else they carry burns but a radio, which never comes through; the console's undo gives it all back.
      */
-    @GameTest(template = "rewind_empty", batch = "newworld_burn", timeoutTicks = 420 + VolumeGeometry.TITLE)
+    @GameTest(template = "rewind_empty", batch = "newworld_burn", timeoutTicks = 420 + FILMS)
     public static void theFallBurnsHalfTheirArmorAndNothingElseButARadio(GameTestHelper h) {
         clean(h);
         var server = h.getLevel().getServer();

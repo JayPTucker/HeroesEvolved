@@ -52,6 +52,7 @@ public final class Freighter extends Dungeon {
     @Override public String blueprint() { return "the_freighter"; }
     @Override public ResourceKey<Level> dimension() { return NewWorld.WORLD; }
     @Override public List<Room> rooms() { return ROOMS; }
+    @Override public List<Side> sides() { return SIDES; }
     @Override public Vec3 doorstep() { return new Vec3(-4, FLOOR + 1, WIDTH / 2.0); }
     @Override public Component title() { return Component.translatable("dungeon.heroesevolved.freighter.crew_name"); }
     @Override public Vec3 bars(Run run, ServerPlayer p, Vec3 good) { return com.jayptucker.heroesevolved.reborn.Ship.bars(run, p, good); }
