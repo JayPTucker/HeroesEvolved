@@ -118,7 +118,7 @@ public final class ConfiguredTextGameTests {
             config.timeSecondSelfSeconds.set(90);
             config.mobLevelScalingStrength.set(0.5D);
             config.staminaCostScale.set(2D);
-            h.assertTrue(read("action.heroesevolved.time_second_self.desc").contains("for 90 seconds"), "The Other You's time");
+            h.assertTrue(read("action.heroesevolved.time_second_self.desc").contains("for 45 seconds, or 90 seconds from Level 15"), "The Other You's time, half of it until Level 15");
             String growth = read("guide.heroesevolved.growth.9", guideKeys());
             h.assertTrue(growth.contains("at Level 10 it has 25% more health and hits 12.5% harder, at Level 20 50% more health and hits 25% harder"),
                     "Mob scaling at half strength: " + growth);
