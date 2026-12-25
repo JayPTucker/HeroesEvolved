@@ -99,9 +99,9 @@ public final class FlareSkyRenderer {
 
         // The sun, in its own frame (the rotation vanilla uses).
         float visible = (1 - rain) * com.jayptucker.heroesevolved.client.newworld.VolumeTitle.sun(partial);
-        // With the moon in front of it only its edge is left: the glare and rays go, the fire looping off it stays.
-        float dark = com.jayptucker.heroesevolved.network.ClientEclipseState.darkness(partial);
         boolean round = pack && com.jayptucker.heroesevolved.compat.iris.IrisLink.roundSun();
+        // The Eclipse's moon in front of it: its glare and rays go with its face, the fire looping off its edge stays.
+        var moon = EclipseSkyRenderer.pass(partial, round);
         if (visible > .01F) {
             PoseStack sun = new PoseStack();
             if (!pack) sun.mulPose(event.getModelViewMatrix());
@@ -127,7 +127,7 @@ public final class FlareSkyRenderer {
             RenderSystem.setShaderColor(1, 1, 1, 1);
             boolean struck = FlareClient.scarred() || com.jayptucker.heroesevolved.client.StrikeClient.on();
             // (Still whole, it is the game's own that is up there.)
-            if (progress >= 0) sun(sun.last().pose(), progress, seconds, visible, FlareClient.flash(partial), round, pack, 1 - .82F * dark, struck ? (1 - thrown) * com.jayptucker.heroesevolved.client.StrikeClient.open(partial) : 0);
+            if (progress >= 0) sun(sun.last().pose(), progress, seconds, visible, FlareClient.flash(partial), round, pack, moon, struck ? (1 - thrown) * com.jayptucker.heroesevolved.client.StrikeClient.open(partial) : 0);
             if (com.jayptucker.heroesevolved.flare.StrikeGeometry.flies(strike)) {
                 float[] in = StruckSun.wound(round);
                 float half = SUN_HALF * FlareGeometry.sunScale(progress);
@@ -161,11 +161,11 @@ public final class FlareSkyRenderer {
     }
 
     /** {@code open}: how far the wound Sylar's light left stands open (0: the old world's sun, or it has closed). */
-    private static void sun(Matrix4f m, float progress, float seconds, float visible, float flash, boolean round, boolean pack, float glare, float open) {
+    private static void sun(Matrix4f m, float progress, float seconds, float visible, float flash, boolean round, boolean pack, com.jayptucker.heroesevolved.data.EclipsePass moon, float open) {
         // A deep gold in the storm, whitening as its heat builds on its last day; as it hits it swells over the flash.
-        float heat = FlareClient.hit(progress, flash);
+        float heat = FlareClient.hit(progress, flash), glare = .16F + .84F * (float) Math.pow(moon.shows(), .8);
         float size = SUN_HALF * Mth.lerp(FlareClient.swell(progress, flash), FlareGeometry.sunScale(Math.min(progress, .999F)), FlareGeometry.sunScale(progress));
-        if (!StruckSun.draw(m, size, visible, new StruckSun.Look(heat, Mth.clamp(progress, 0, 1), open, round, glare, seconds), pack, PACK_SUN))
+        if (!StruckSun.draw(m, size, visible, new StruckSun.Look(heat, Mth.clamp(progress, 0, 1), open, round, glare, seconds, moon), pack, PACK_SUN))
             plain(m, size, heat, visible, round, pack, glare);
         // Its start and its hit: a bloom over the whole sun.
         if (flash > .01F) {

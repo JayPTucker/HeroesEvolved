@@ -28,44 +28,61 @@ import java.util.Map;
 public final class EclipsePreview {
     static final int APPROACH = 3600, TOTALITY = 4200, DEPARTURE = 3600;
     static final int NO_ECLIPSE = -1;
+    /** A shot's pitch for wherever the sun stands. */
+    static final float AT_THE_SUN = -42;
     static final long MORNING = 2000, SUNSET = 11500, DUSK = 14000, MIDNIGHT = 18000;
 
     /**
-     * Day and time on the server, ticks since first contact (or none), where the camera looks, field of view, and file
-     * name. A day of -1 keeps the first day.
+     * Day (or {@link #night}) and time on the server, ticks since first contact (or none), where the camera looks, field of
+     * view, and file name.
      */
     record Shot(long day, long time, int sinceFirstContact, float yaw, float pitch, int fov, String name) {
     }
 
-    /** Days whose night moon shows each of the eight phases with the default ten-day calendar. */
-    static final long[] PHASE_DAYS = {4, 5, 6, 8, 9, 0, 1, 3};
+    /** A shot's day for "the first day whose night moon is this phase", which the calendar is asked for once it is set. */
+    static long night(int phase) { return -1 - phase; }
+
     static final Shot[] SHOTS;
 
     static {
+        int gone = APPROACH + TOTALITY;
         var shots = new java.util.ArrayList<Shot>(java.util.List.of(
-                new Shot(0, MORNING, APPROACH / 2, -90, -42, 70, "eclipse-partial-wide.png"),
-                new Shot(0, MORNING, APPROACH / 2, -90, -42, 30, "eclipse-partial.png"),
-                new Shot(0, MORNING, APPROACH * 93 / 100, -90, -42, 30, "eclipse-crescent.png"),
-                new Shot(0, MORNING, APPROACH * 99 / 100, -90, -42, 30, "eclipse-last-light.png"),
-                new Shot(0, MORNING, APPROACH + 8, -90, -42, 30, "eclipse-diamond-ring.png"),
-                new Shot(0, MORNING, APPROACH + TOTALITY / 2, -90, -42, 30, "eclipse-totality.png"),
-                new Shot(0, MORNING, APPROACH + TOTALITY / 2, -90, -42, 70, "eclipse-totality-wide.png"),
-                new Shot(0, MORNING, APPROACH + TOTALITY - 8, -90, -42, 30, "eclipse-return.png"),
-                new Shot(0, MORNING, APPROACH + TOTALITY + DEPARTURE / 3, -90, -42, 30, "eclipse-departure.png"),
+                new Shot(0, MORNING, 60, -90, AT_THE_SUN, 30, "eclipse-first-contact.png"),
+                new Shot(0, MORNING, APPROACH / 4, -90, AT_THE_SUN, 30, "eclipse-bite.png"),
+                new Shot(0, MORNING, APPROACH / 2, -90, AT_THE_SUN, 70, "eclipse-partial-wide.png"),
+                new Shot(0, MORNING, APPROACH / 2, -90, AT_THE_SUN, 30, "eclipse-partial.png"),
+                new Shot(0, MORNING, APPROACH * 90 / 100, -90, AT_THE_SUN, 30, "eclipse-crescent.png"),
+                new Shot(0, MORNING, APPROACH - 60, -90, AT_THE_SUN, 30, "eclipse-last-light.png"),
+                new Shot(0, MORNING, APPROACH - 14, -90, AT_THE_SUN, 30, "eclipse-beads.png"),
+                new Shot(0, MORNING, APPROACH + 8, -90, AT_THE_SUN, 30, "eclipse-diamond-ring.png"),
+                new Shot(0, MORNING, APPROACH + 8, -90, -30, 70, "eclipse-diamond-ring-wide.png"),
+                new Shot(0, MORNING, APPROACH + 40, -90, AT_THE_SUN, 30, "eclipse-red-skin.png"),
+                new Shot(0, MORNING, APPROACH + TOTALITY / 2, -90, AT_THE_SUN, 30, "eclipse-totality.png"),
+                new Shot(0, MORNING, APPROACH + TOTALITY / 2, -90, AT_THE_SUN, 70, "eclipse-totality-wide.png"),
+                new Shot(0, MORNING, APPROACH + TOTALITY / 2, -90, -10, 70, "eclipse-totality-land.png"),
+                new Shot(0, MORNING, APPROACH + 200, 90, -8, 70, "eclipse-sunset-west-early.png"),
+                new Shot(0, MORNING, gone - 200, 90, -8, 70, "eclipse-sunset-west-late.png"),
+                new Shot(0, MORNING, gone - 8, -90, AT_THE_SUN, 30, "eclipse-return.png"),
+                new Shot(0, MORNING, gone + DEPARTURE / 3, -90, AT_THE_SUN, 30, "eclipse-departure.png"),
                 // An admin's Eclipse in the evening of a full-moon day: the sun sets eclipsed in the west...
-                new Shot(4, SUNSET, APPROACH + TOTALITY / 2, 90, -20, 70, "sunset-eclipse-west.png"),
+                new Shot(night(0), SUNSET, APPROACH + TOTALITY / 2, 90, -20, 70, "sunset-eclipse-west.png"),
                 // ...and the full moon that would rise in the east is not drawn beside it.
-                new Shot(4, DUSK, 200, -90, -20, 40, "dusk-east-during-eclipse.png"),
-                new Shot(4, DUSK, NO_ECLIPSE, -90, -20, 40, "dusk-east-no-eclipse.png")));
-        for (long day : PHASE_DAYS) {
-            int phase = EclipseCalendar.moonPhase(day * EclipseCalendar.TICKS_PER_DAY);
-            shots.add(new Shot(day, MIDNIGHT, NO_ECLIPSE, -90, -90, 30, "moon-phase-" + phase + "-day-" + day + ".png"));
-        }
+                new Shot(night(0), DUSK, 200, -90, -20, 40, "dusk-east-during-eclipse.png"),
+                new Shot(night(0), DUSK, NO_ECLIPSE, -90, -20, 40, "dusk-east-no-eclipse.png")));
+        for (int phase = 0; phase < 8; phase++)
+            shots.add(new Shot(night(phase), MIDNIGHT, NO_ECLIPSE, -90, -90, 30, "moon-phase-" + phase + ".png"));
         // Last, as the wall would stand in the dusk shots: totality behind a wall further off than the sky's 100 blocks,
         // its edge through the middle of the view. Half the moon must be hidden, with shaders on as without.
-        shots.add(new Shot(0, MORNING, APPROACH + TOTALITY / 2, -90, -42, 70, "eclipse-behind-far-wall-wide.png"));
-        shots.add(new Shot(0, MORNING, APPROACH + TOTALITY / 2, -90, -42, 30, "eclipse-behind-far-wall.png"));
-        SHOTS = shots.toArray(Shot[]::new);
+        shots.add(new Shot(0, MORNING, APPROACH + TOTALITY / 2, -90, AT_THE_SUN, 70, "eclipse-behind-far-wall-wide.png"));
+        shots.add(new Shot(0, MORNING, APPROACH + TOTALITY / 2, -90, AT_THE_SUN, 30, "eclipse-behind-far-wall.png"));
+        String only = System.getProperty("heroes.preview.only", "");
+        SHOTS = shots.stream().filter(s -> only.isEmpty() || java.util.Arrays.stream(only.split(",")).anyMatch(s.name()::contains)).toArray(Shot[]::new);
+    }
+
+    static long day(Shot s) {
+        long day = s.day();
+        if (day < 0) for (day = 0; EclipseCalendar.moonPhase(day * EclipseCalendar.TICKS_PER_DAY) != -1 - s.day(); day++) ;
+        return day;
     }
 
     /** The far wall: this many blocks east of the camera, from its line of sight southward. */
@@ -109,6 +126,7 @@ public final class EclipsePreview {
             p.onUpdateAbilities();
             p.connection.teleport(200.5, -58, 200.5, -90, -42);
             p.serverLevel().setWeatherParameters(12000, 0, false, false);
+            server.overworld().setDayTime(MORNING);
         });
         if (world == 200) {
             mc.setScreen(null);
@@ -120,35 +138,46 @@ public final class EclipsePreview {
             mc.gui.getChat().clearMessages(true);
             mc.getToasts().clear();
         }
-        int shot = (world - 220) / 40, step = (world - 220) % 40;
+        // (Under a shader pack the game is run slowly, PreviewQuiet, so that a tick has frames enough.)
+        int span = com.jayptucker.heroesevolved.compat.iris.IrisLink.shadersOn() ? 20 : 40;
+        int shot = (world - 220) / span, step = (world - 220) % span;
         if (world >= 220 && shot < SHOTS.length) {
             Shot s = SHOTS[shot];
-            mc.player.setYRot(s.yaw());
-            mc.player.setXRot(s.pitch());
-            mc.player.yRotO = s.yaw();
-            mc.player.xRotO = s.pitch();
+            float yaw = s.yaw(), pitch = s.pitch();
+            if (pitch == AT_THE_SUN) {
+                // A pack tilts the sun's path.
+                var sun = new org.joml.Vector3f(0, 1, 0).rotateX(mc.level.getTimeOfDay(1) * net.minecraft.util.Mth.TWO_PI)
+                        .rotateZ(com.jayptucker.heroesevolved.compat.iris.IrisLink.sunPathRotation() * net.minecraft.util.Mth.DEG_TO_RAD).rotateY(-net.minecraft.util.Mth.HALF_PI);
+                yaw = (float) Math.toDegrees(Math.atan2(-sun.x, sun.z));
+                pitch = (float) -Math.toDegrees(Math.asin(sun.y));
+            }
+            mc.player.setYRot(yaw);
+            mc.player.setXRot(pitch);
+            mc.player.yRotO = yaw;
+            mc.player.xRotO = pitch;
             if (step == 0 && s.name().equals("eclipse-behind-far-wall-wide.png")) server.execute(() -> farWall(server.overworld()));
             if (step == 0) {
                 mc.options.fov().set(s.fov());
-                long dayTime = s.day() * EclipseCalendar.TICKS_PER_DAY + s.time();
+                // At noon, as every Eclipse is, where a pack's tilt keeps the horizon in the picture with the sun (its haze is another at each hour).
+                long dayTime = day(s) * EclipseCalendar.TICKS_PER_DAY + (span == 20 && s.time() == MORNING ? EclipseCalendar.PEAK_TIME_OF_DAY : s.time());
                 server.execute(() -> server.overworld().setDayTime(dayTime));
                 ClientEclipseState.clear();
             }
             // The day time reaches the client a tick or two later; the Eclipse is timed from the client's own clock.
-            if (step == 10 && s.sinceFirstContact() != NO_ECLIPSE) {
-                ClientEclipseState.set(new EclipseTimeline(mc.level.getGameTime() - s.sinceFirstContact() + 20,
+            if (step == span / 4 && s.sinceFirstContact() != NO_ECLIPSE) {
+                ClientEclipseState.set(new EclipseTimeline(mc.level.getGameTime() - s.sinceFirstContact() + span / 2,
                         APPROACH, TOTALITY, DEPARTURE), EclipseCalendar.intervalDays());
             }
-            if (step == 25 && s.name().startsWith("moon-phase-")) {
+            if (step == span * 5 / 8 && s.name().startsWith("moon-phase-")) {
                 int expected = Integer.parseInt(s.name().substring("moon-phase-".length(), "moon-phase-".length() + 1));
                 PreviewQuiet.check("ECLIPSE_PREVIEW", mc.level.getMoonPhase() == expected,
-                        "day " + s.day() + " night moon is phase " + mc.level.getMoonPhase() + " (calendar " + expected + ")");
+                        "day " + day(s) + " night moon is phase " + mc.level.getMoonPhase() + " (calendar " + expected + ")");
             }
-            if (step == 30) pending = s.name();
+            if (step == span * 3 / 4) pending = s.name();
         }
-        if (world == 220 + 40 * SHOTS.length) {
+        if (world == 220 + span * SHOTS.length) {
             ClientEclipseState.clear();
-            judge();
+            if (System.getProperty("heroes.preview.only", "").isEmpty()) judge();
             PreviewQuiet.quit();
         }
     }
@@ -174,15 +203,12 @@ public final class EclipsePreview {
                     + during + " during, " + without + " without)");
         else PreviewQuiet.check("ECLIPSE_PREVIEW", without > during + 60,
                 "the rising full moon is hidden during an Eclipse (brightest " + during + ") and shown otherwise (" + without + ")");
-        int full = light(4), newMoon = light(9), crescent = light(5);
+        int full = light(0), newMoon = light(4), crescent = light(1);
         PreviewQuiet.check("ECLIPSE_PREVIEW", full > newMoon + 60 && crescent > newMoon + 20,
                 "night moons: full " + full + ", waning gibbous " + crescent + ", new " + newMoon);
     }
 
-    static int light(long day) {
-        return CENTRE_LIGHT.entrySet().stream().filter(e -> e.getKey().endsWith("-day-" + day + ".png"))
-                .mapToInt(Map.Entry::getValue).findFirst().orElse(-1);
-    }
+    static int light(int phase) { return CENTRE_LIGHT.getOrDefault("moon-phase-" + phase + ".png", -1); }
 
     @SubscribeEvent
     public static void render(RenderFrameEvent.Post e) {

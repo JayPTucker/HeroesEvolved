@@ -14,6 +14,7 @@ uniform vec2 Whitest; // the green and blue its hottest may reach: less under a 
 uniform float Deepen;  // the power its colours are raised to (a shader pack takes them for light itself)
 uniform float Clock;  // seconds
 uniform float Seen;
+uniform vec4 Moon;    // the Eclipse's moon over it: its middle (x, y), its half-width, and how surely it is there (0, 1)
 
 in vec2 at;
 
@@ -226,6 +227,9 @@ void main() {
         // Its light on everything round it.
         glow(sum, vec3(1.0, 0.74, 0.36), 0.42 * open * exp(-pow(away / max(hole, 0.05) * 1.25, 2.0)));
     }
+
+    // The moon in front of it: nothing of it is seen there, only the sky.
+    if (Moon.w > 0.0) sum *= 1.0 - Moon.w * (1.0 - smoothstep(-0.7 * px, 0.7 * px, outward(p - Moon.xy) - Moon.z));
 
     // Broken up by less than a step of colour, so the long faint fades never show rings.
     float dither = (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;

@@ -14,7 +14,7 @@ import java.util.function.Function;
 
 /**
  * {@code /heroesevolved eclipse armour status|fill|half|drain [player]}: the Eclipse armour's Corona by hand (testing a
- * charged set without waiting ten days for an Eclipse). Shared with the operator menu ({@code AdminEvents}).
+ * charged set without waiting for an Eclipse). Shared with the operator menu ({@code AdminEvents}).
  */
 public final class EclipseArmourCommands {
     private EclipseArmourCommands() {}

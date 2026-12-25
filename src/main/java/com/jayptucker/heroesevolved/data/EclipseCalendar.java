@@ -6,18 +6,19 @@ package com.jayptucker.heroesevolved.data;
  * the moon is new on Eclipse day and full halfway between.
  *
  * <p>The calendar counts from an anchor, the world's first Eclipse day. Until the story sets it, that
- * is the last day of the first cycle ({@code intervalDays - 1}, day 10 to the player). When the first
+ * is the last day of the first cycle ({@code intervalDays - 1}, day 20 to the player). When the first
  * player climbs out of the stasis bunker it moves to the next day, so they spend one night outside and the
  * first Eclipse comes at the noon after it ({@code EclipseService.storyEnded}).
  *
- * <p>The interval is a server config value and the anchor is saved with the Eclipse; the client
+ * <p>The interval is a server config value and the anchor is saved with the Eclipse (with the interval it was counted by:
+ * a world whose interval changes keeps the Eclipse it was waiting for, {@code EclipseService.keepNext}); the client
  * receives both with the Eclipse state, so both sides render the same moon.
  *
  * <p>The new world's sun ({@link EclipseSky#NEW}) has an anchor of its own, set by the first landfall; what names no sky
  * asks about the old world's.
  */
 public final class EclipseCalendar {
-    public static final int DEFAULT_INTERVAL_DAYS = 10;
+    public static final int DEFAULT_INTERVAL_DAYS = 20;
     public static final long TICKS_PER_DAY = 24_000L;
     /** Mid-totality lands at noon, when the sun is highest. */
     public static final long PEAK_TIME_OF_DAY = 6_000L;
@@ -71,7 +72,7 @@ public final class EclipseCalendar {
         return Math.floorMod(dayTime, TICKS_PER_DAY);
     }
 
-    /** The first Eclipse day and every Nth day after it: 9, 19, 29... for ten days and no anchor. */
+    /** The first Eclipse day and every Nth day after it: 19, 39, 59... for twenty days and no anchor. */
     public static boolean isEclipseDay(long day) {
         return isEclipseDay(EclipseSky.OLD, day);
     }

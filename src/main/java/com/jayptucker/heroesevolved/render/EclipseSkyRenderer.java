@@ -1,8 +1,13 @@
 package com.jayptucker.heroesevolved.render;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.data.EclipseTimeline;
-import com.jayptucker.heroesevolved.data.EclipseTimeline.Phase;
+import com.jayptucker.heroesevolved.client.FlareClient;
+import com.jayptucker.heroesevolved.client.effects.EffectShaders;
+import com.jayptucker.heroesevolved.client.effects.setpiece.Radiance;
+import com.jayptucker.heroesevolved.client.newworld.LandfallClient;
+import com.jayptucker.heroesevolved.compat.iris.IrisLink;
+import com.jayptucker.heroesevolved.data.EclipsePass;
+import com.jayptucker.heroesevolved.flare.FlareGeometry;
 import com.jayptucker.heroesevolved.network.ClientEclipseState;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -14,74 +19,163 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.material.FogType;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
 
+import java.io.IOException;
+
 import static org.lwjgl.opengl.GL11.GL_LEQUAL;
 
 /**
- * Draws the new moon crossing the vanilla Overworld sun, in the title screen's look: a square of deep blue-black with a
- * thin pale rim that warms towards the last light, the title's own soft corona and aurora halo around it, and the
- * title's first-light glare (a warm bead with a long level streak) on the corner where the sun vanishes and returns.
- * Everything is placed in the sun's own frame (the rotation vanilla uses), so the moon tracks the sun across the sky.
- * In that frame +x is level (north-south) and +z points along the sun's path, so the moon's diagonal crossing puts the
- * last light on its upper corner, where the title shows it. Vanilla's own moon is not drawn meanwhile
- * ({@code EclipseOneMoonMixin}).
+ * The Eclipse in the sky, as a real one looks (the user, December 25, 2026: until then a black square or disc slid up to the
+ * sun and over it).
+ * <ul>
+ *   <li><b>The moon can't be seen until it is in front of the sun.</b> Its dark side faces us and the lit day sky is in
+ *   front of it, so nothing slides across the sky: a bite is missing from the sun, and grows. Nothing of the world's clock
+ *   or its night moon moves for it. The night before, and the night after, the moon is new (the calendar's month), which
+ *   is where it has been.</li>
+ *   <li><b>The last light</b> breaks into beads in the valleys along the moon's edge; one blazes, and goes out.</li>
+ *   <li><b>Totality</b>: the sun's red skin and the flames on it, the corona, and in the middle the moon's own face, by the
+ *   light of the ground. The brightest planets come out with the stars, and there is a sunset all the way round the
+ *   horizon, where the shadow ends: darkest to the west as it comes, and lit there first as it goes.</li>
+ * </ul>
+ * All of it but the horizon and the planets is one shader of ours ({@code shaders/core/heroes_eclipse}), read from one
+ * {@link EclipsePass}. Without a shader pack it draws the sun too, from the game's own picture of it, so a bite out of it shows
+ * the very sky behind ({@link #drawsSun}: vanilla's is left out by {@code StruckSunMixin}). Under one it goes by way of a
+ * picture ({@link SkyPicture}), the moon laid over the pack's sun in the colour of the sky round it ({@link SkyRing}).
+ * {@link EclipseDusk} takes the daylight away.
  *
- * <p>Over the new world it crosses the struck, flaring sun ({@code FlareSkyRenderer}, drawn first): the moon and all its
- * light are as much bigger as that sun is, its light is that sun's own ember and gold instead of the title's teal, and the
- * fire looping off the sun's edge shows all round it, as it does in a real totality.
+ * <p>Everything is placed in the sun's own frame (the rotation vanilla uses), so it goes with the sun across the sky. In that
+ * frame +x is level (north-south) and +z is ahead, along the sun's path. Vanilla's own moon is not drawn meanwhile ({@code
+ * EclipseOneMoonMixin}).
+ *
+ * <p>Over the new world the moon crosses the struck, flaring sun ({@link StruckSun}, drawn first, which leaves out what the
+ * moon hides): as much bigger as that sun is, its corona that sun's own ember and gold.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class EclipseSkyRenderer {
-    /** Vanilla's sun quad sits 100 blocks out with a bright core 7.5 units from centre to edge. */
-    private static final float SKY_DISTANCE = 100.0F;
-    private static final float SUN_CORE_HALF_SIZE = 7.5F;
-    /** A little larger than the sun's square core, so it hides all of it: a total, not annular, eclipse. */
-    private static final float MOON_HALF_SIZE = 9.0F;
-    /** The moon's path across the sun, a shallow diagonal. */
-    private static final float PATH_X = 0.8F;
-    private static final float PATH_Z = 0.6F;
-    /** Centre-to-centre distance at first and last contact, when the leading edges of the two squares meet. */
-    private static final float CONTACT_DISTANCE = (MOON_HALF_SIZE + SUN_CORE_HALF_SIZE) / Math.max(PATH_X, PATH_Z);
-    /** How far the moon drifts either side of the sun during totality. */
-    private static final float TOTALITY_SWING = EclipseTimeline.TOTALITY_DRIFT * CONTACT_DISTANCE * PATH_X;
-    /**
-     * The title's light textures are 224 units across with the eclipse square 36 from centre to edge
-     * ({@code create-title-assets.py}), so this many sky units from centre to edge puts their square on the moon.
-     */
-    private static final float TITLE_LIGHT_HALF = MOON_HALF_SIZE * 112.0F / 36.0F;
-    /** The title's sun-side warmth on its rim falls off over sqrt(850) of its 36 units; scaled to the moon. */
-    private static final float RIM_HEAT_SPREAD = 850.0F * (MOON_HALF_SIZE / 36.0F) * (MOON_HALF_SIZE / 36.0F);
-    /** The title's deep blue-black (2, 6, 11). */
-    private static final float NIGHT_RED = 2 / 255.0F, NIGHT_GREEN = 6 / 255.0F, NIGHT_BLUE = 11 / 255.0F;
-    private static final float FOG_AT_TOTALITY = 0.12F;
-    private static final ResourceLocation CORONA = titleTexture("corona");
-    /** The same light round a disc, for a round moon ({@code tools/generate-eclipse-corona-round.py}). */
-    private static final ResourceLocation CORONA_ROUND = titleTexture("corona_round");
-    private static final ResourceLocation HALO = titleTexture("eclipse_halo");
-    private static final ResourceLocation FIRST_LIGHT = titleTexture("first_light");
-    /** Corners of a square of half-size 1, counter-clockwise from the lower left. */
-    private static final float[][] CORNERS = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+    private static final float SKY_DISTANCE = FlareSkyRenderer.SKY_DISTANCE;
+    private static final float FOG_AT_TOTALITY = 0.12F, SKY_AT_TOTALITY = .15F;
+    /** How far out the drawing goes, in halves of the sun, and how far its middle part does, which gets most of the picture. */
+    private static final float REACH = 5F;
+    private static final SkyPicture PICTURE = new SkyPicture(1024, REACH, 1.9F, .72F, true);
+    /** Under a pack: the colours of its sky round the sun, for the moon to be the colour of. */
+    private static final SkyRing RING = new SkyRing();
+    private static final ResourceLocation SUN = ResourceLocation.withDefaultNamespace("textures/environment/sun.png");
+    private static final ResourceLocation MOONS = ResourceLocation.withDefaultNamespace("textures/environment/moon_phases.png");
+    /** The planets that come out beside the sun: how far ahead of it (degrees), how far aside, half their size, and how white (Venus, Jupiter). */
+    private static final float[][] PLANETS = {{27, -5, .40F, 1}, {-41, 9, .31F, .84F}};
+    /** Round the horizon: how high each band of the sunset stands (degrees), and its colour and strength. */
+    private static final float[][] SUNSET = {{-7, 1, .47F, .16F, .30F}, {1.5F, 1, .52F, .20F, .62F}, {6, .95F, .40F, .27F, .34F}, {12, .62F, .31F, .42F, .13F}, {21, .30F, .26F, .48F, 0}};
+
+    /** What is drawn of one frame. {@code own}: the sun's face is ours to draw. {@code ember}: over the struck sun. */
+    private record Look(EclipsePass pass, boolean round, boolean own, boolean ember, float seen, float seconds, float[] behind) {}
+
+    private static ShaderInstance shader;
+    private static boolean broken;
+    private static Look wanted;
+    /** How much open sky is over the camera, 0 to 1, eased, so walking under a tree doesn't make the light jump. */
+    private static float outside;
+    private static long outsideAt;
 
     private EclipseSkyRenderer() {
     }
 
-    private static ResourceLocation titleTexture(String name) {
-        return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/gui/title/" + name + ".png");
+    @SubscribeEvent
+    public static void shaders(RegisterShadersEvent event) {
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "heroes_eclipse"),
+                    DefaultVertexFormat.POSITION_TEX), s -> { shader = s; broken = false; });
+        } catch (IOException | RuntimeException failed) {
+            broken = true;
+            HeroesEvolved.LOGGER.warn("The Eclipse is drawn plainly: its shader did not load", failed);
+        }
+    }
+
+    /** Where the moon is over this client's sun now; {@link EclipsePass#NONE} with no Eclipse on, or in a sky of a film's own. */
+    static EclipsePass pass(float partialTick, boolean round) {
+        // The fall into the new world and its title have a sky of their own.
+        if (LandfallClient.filming()) return EclipsePass.NONE;
+        double now = ClientEclipseState.now(partialTick);
+        return now < 0 ? EclipsePass.NONE : EclipsePass.at(ClientEclipseState.timeline(), now, round);
+    }
+
+    /**
+     * Whether the sun itself is drawn here now, with the bite out of it, so vanilla's is not: not under a shader pack, which
+     * has a sun of its own, nor over the struck sun, nor from under water.
+     */
+    public static boolean drawsSun() {
+        return !broken && shader != null && !EffectShaders.pack() && pass(0, false) != EclipsePass.NONE && FlareClient.shown(0) < 0
+                && Minecraft.getInstance().gameRenderer.getMainCamera().getFluidInCamera() == FogType.NONE;
+    }
+
+    /** How much open sky is over the camera, 0 to 1. */
+    public static float outside() { return outside; }
+
+    /**
+     * The daylight going ({@link EclipseDusk}), and under a shader pack the colours of its sky: before the flare's sky is drawn,
+     * whose sun would go down with it and get into the moon's colour. Without a pack last of all, so the clouds go dark too.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void dusk(RenderLevelStageEvent event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean pack = EffectShaders.pack();
+        if (minecraft.level == null || event.getStage() != (pack ? RenderLevelStageEvent.Stage.AFTER_PARTICLES : RenderLevelStageEvent.Stage.AFTER_WEATHER)) return;
+        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        EclipsePass pass = pass(partialTick, false);
+        if (pass == EclipsePass.NONE) {
+            outsideAt = 0;
+            RING.forget();
+            return;
+        }
+        look(minecraft, event);
+        if (event.getCamera().getFluidInCamera() != FogType.NONE) return;
+        if (pass.dark() > 0) EclipseDusk.fall(pass.dark(), outside, pack);
+        if (pack) {
+            PoseStack poseStack = new PoseStack();
+            outAtTheSky(poseStack, minecraft, true);
+            toTheSun(poseStack, minecraft, partialTick, true);
+            RING.take(poseStack.last().pose(), half(partialTick, true));
+        }
+    }
+
+    /** Round the camera, as far out as the sky is drawn. */
+    private static void outAtTheSky(PoseStack poseStack, Minecraft minecraft, boolean pack) {
+        float scale = pack ? beyondTerrain(minecraft) / SKY_DISTANCE : 1;
+        poseStack.scale(scale, scale, scale);
+    }
+
+    /** To the frame the sun stands in: straight ahead along +y, wherever that is in the sky. */
+    private static void toTheSun(PoseStack poseStack, Minecraft minecraft, float partialTick, boolean pack) {
+        poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+        if (pack) poseStack.mulPose(Axis.ZP.rotationDegrees(IrisLink.sunPathRotation()));
+        poseStack.mulPose(Axis.XP.rotationDegrees(minecraft.level.getTimeOfDay(partialTick) * 360.0F));
+    }
+
+    /** Half the sun's width. The flaring one is bigger than the plain one, and so is what covers it. */
+    private static float half(float partialTick, boolean pack) {
+        float flare = FlareClient.shown(partialTick);
+        return FlareSkyRenderer.SUN_HALF * (flare >= 0 ? FlareGeometry.sunScale(Math.min(flare, .999F)) : pack ? IrisLink.sunSize() : 1);
     }
 
     /** After the flare's sky, whose sun it covers. */
-    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void onRenderLevel(RenderLevelStageEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
 
@@ -89,126 +183,69 @@ public final class EclipseSkyRenderer {
         // its clouds), and the pack draws its own sun on a tilted path. So the Eclipse is drawn after the scene instead,
         // on the pack's path, with full-bright shaders (EffectShaders), and pushed out past every block (beyondTerrain)
         // so the depth test lets everything in front of it cover it.
-        boolean pack = com.jayptucker.heroesevolved.client.effects.EffectShaders.pack();
+        boolean pack = EffectShaders.pack();
         RenderLevelStageEvent.Stage stage = pack ? RenderLevelStageEvent.Stage.AFTER_PARTICLES : RenderLevelStageEvent.Stage.AFTER_SKY;
         if (event.getStage() != stage || minecraft.level == null) {
             return;
         }
 
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        // The fall into the new world and its title have a sky of their own.
-        double now = com.jayptucker.heroesevolved.client.newworld.LandfallClient.filming() ? -1 : ClientEclipseState.now(partialTick);
-        EclipseTimeline timeline = ClientEclipseState.timeline();
-        Phase phase = now < 0 ? Phase.NONE : timeline.phaseAt(now);
-        // Rain hides the sun in vanilla; it hides the moon in front of it too.
-        float visibility = 1.0F - minecraft.level.getRainLevel(partialTick);
-
-        if (phase == Phase.NONE || visibility <= 0.0F
-                || event.getCamera().getFluidInCamera() != FogType.NONE) {
+        // A pack that draws a round sun (Complementary Unbound) gets a round moon and corona.
+        boolean round = pack && IrisLink.roundSun();
+        EclipsePass pass = pass(partialTick, round);
+        if (pass == EclipsePass.NONE || event.getCamera().getFluidInCamera() != FogType.NONE) {
             return;
         }
-
-        PoseStack poseStack = new PoseStack();
-        // The sky is drawn before vanilla turns the render system's model-view to the camera; after the sky it already
-        // is, so the camera's turn is added here only at AFTER_SKY.
-        if (!pack) poseStack.mulPose(event.getModelViewMatrix());
-        poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
-        if (pack) poseStack.mulPose(Axis.ZP.rotationDegrees(com.jayptucker.heroesevolved.compat.iris.IrisLink.sunPathRotation()));
-        poseStack.mulPose(Axis.XP.rotationDegrees(minecraft.level.getTimeOfDay(partialTick) * 360.0F));
-        if (pack) {
-            float scale = beyondTerrain(minecraft) / SKY_DISTANCE;
-            poseStack.scale(scale, scale, scale);
-        }
-        // The flaring sun is bigger than the plain one, and so is what covers it.
-        float flare = com.jayptucker.heroesevolved.client.FlareClient.shown(partialTick);
-        ember = flare >= 0;
-        if (ember) {
-            float bigger = com.jayptucker.heroesevolved.flare.FlareGeometry.sunScale(Math.min(flare, .999F));
-            poseStack.scale(bigger, 1, bigger);
-        }
-        Matrix4f matrix = poseStack.last().pose();
-
-        float travel = timeline.moonTravel(now) * CONTACT_DISTANCE;
-        float moonX = PATH_X * travel;
-        float moonZ = PATH_Z * travel;
-        float coverage = timeline.coverage(now);
-        boolean totality = phase == Phase.TOTALITY;
-        float seconds = (float) (now / 20.0);
-        // The light belongs to the side the sun is leaving through, then to the side it returns on.
-        float leaving = Mth.clamp(0.5F - moonX / (2.0F * TOTALITY_SWING), 0.0F, 1.0F);
-
-        // A pack that draws a round sun (Complementary Unbound) gets a round moon, rim and corona to cover it.
-        boolean round = pack && com.jayptucker.heroesevolved.compat.iris.IrisLink.roundSun();
-        ResourceLocation coronaTexture = round ? CORONA_ROUND : CORONA;
 
         RenderSystem.enableBlend();
         RenderSystem.disableCull();
         RenderSystem.depthMask(false);
-        // Under a pack it is drawn over a finished scene: only the depth test keeps it behind the hills and walls.
         RenderSystem.enableDepthTest();
+        // How far totality itself has come, past the dimming of the last crescent.
+        float total = smooth((pass.dark() - .45F) / .55F);
+
+        // Under a pack it is drawn over a finished scene: only the depth test keeps it behind the hills and walls.
         RenderSystem.depthFunc(GL_LEQUAL);
-
-        // The corona only shows once the sun is nearly gone, as on the title once the sun slips behind the square.
-        float corona = (totality ? 1.0F : (float) Math.pow(coverage, 16) * 0.5F) * visibility;
-        if (corona > 0.01F) {
+        // Rain hides the sun in vanilla; it hides the moon in front of it too.
+        float visibility = 1.0F - minecraft.level.getRainLevel(partialTick);
+        PoseStack poseStack = new PoseStack();
+        // The sky is drawn before vanilla turns the render system's model-view to the camera; after the sky it already
+        // is, so the camera's turn is added here only at AFTER_SKY.
+        if (!pack) poseStack.mulPose(event.getModelViewMatrix());
+        outAtTheSky(poseStack, minecraft, pack);
+        if (total > 0) {
             additive();
-            float halo = (0.59F + 0.14F * Mth.cos(seconds * 0.45F)) * 0.75F * corona;
-            // It is a swirl of green and violet, and no tint of it makes fire: the flaring sun has its own glow.
-            if (!ember) sprite(matrix, HALO, moonX, moonZ, TITLE_LIGHT_HALF * 1.35F, TITLE_LIGHT_HALF * 1.35F,
-                    0.16F * Mth.sin(seconds * 0.34F), 1, 1, 1, halo);
-            // The corona's hot corner is baked at the texture's upper right; turned half a turn for the far side.
-            sprite(matrix, coronaTexture, moonX, moonZ, TITLE_LIGHT_HALF, TITLE_LIGHT_HALF, 0, 1, ember ? .74F : 1, ember ? .42F : 1, corona * leaving);
-            sprite(matrix, coronaTexture, moonX, moonZ, TITLE_LIGHT_HALF, TITLE_LIGHT_HALF, Mth.PI, 1, ember ? .74F : 1, ember ? .42F : 1,
-                    corona * (1 - leaving));
+            sunset(poseStack.last().pose(), total * (1 - .6F * (1 - visibility)), Mth.clamp(ClientEclipseState.through(partialTick), 0, 1), pack);
         }
 
-        // Its beads sit on the round edge where the moon's path leaves and meets it.
-        float leavingBeadX = moonX + MOON_HALF_SIZE, returningBeadX = moonX - MOON_HALF_SIZE;
-        float leavingBeadZ = Mth.clamp(SUN_CORE_HALF_SIZE, moonZ - MOON_HALF_SIZE, moonZ + MOON_HALF_SIZE);
-        float returningBeadZ = Mth.clamp(-SUN_CORE_HALF_SIZE, moonZ - MOON_HALF_SIZE, moonZ + MOON_HALF_SIZE);
-        if (round) {
-            leavingBeadX = moonX + MOON_HALF_SIZE * PATH_X;
-            leavingBeadZ = moonZ + MOON_HALF_SIZE * PATH_Z;
-            returningBeadX = moonX - MOON_HALF_SIZE * PATH_X;
-            returningBeadZ = moonZ - MOON_HALF_SIZE * PATH_Z;
-        }
-        // The first light: a held glow on the hot corner all through totality, blazing as the sun goes and returns.
-        // It shines from behind the moon, so its streak and haze go down before the moon's face covers them.
-        float near = totality ? timeline.diamondRing(now) : smooth((coverage - 0.9F) / 0.1F);
-        float glare = Math.max(near, 0.35F * corona) * visibility;
-        float pulse = 0.80F + 0.17F * Mth.cos(seconds * 0.89F) + 0.03F * Mth.sin(seconds * 1.41F);
-        if (glare > 0.01F) {
-            additive();
-            firstLight(matrix, leavingBeadX, leavingBeadZ, seconds, pulse, glare * leaving);
-            firstLight(matrix, returningBeadX, returningBeadZ, seconds, pulse, glare * (1 - leaving));
-        }
-
-        // The moon itself, solid so no sun shows through it: slate while far off, the title's blue-black at totality.
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
-        float shade = 1.0F - coverage;
-        Face face = round ? EclipseSkyRenderer::disc : EclipseSkyRenderer::square;
-        face.draw(matrix, moonX, moonZ, MOON_HALF_SIZE,
-                Mth.lerp(shade, NIGHT_RED, 0.1F), Mth.lerp(shade, NIGHT_GREEN, 0.12F),
-                Mth.lerp(shade, NIGHT_BLUE, 0.16F), visibility);
-
-        if (corona > 0.01F) {
-            additive();
-            rim(matrix, round, moonX, moonZ, leavingBeadX, leavingBeadZ, returningBeadX, returningBeadZ, leaving,
-                    corona * (0.2F + 0.8F * (totality ? 1.0F : coverage)));
-        }
-
-        if (glare > 0.01F) {
-            // The bead itself sits on the rim, in front of the moon's edge.
-            additive();
-            bead(matrix, leavingBeadX, leavingBeadZ, pulse, glare * leaving);
-            bead(matrix, returningBeadX, returningBeadZ, pulse, glare * (1 - leaving));
+        if (visibility > 0.0F) {
+            toTheSun(poseStack, minecraft, partialTick, pack);
+            if (total > 0) {
+                additive();
+                planets(poseStack.last().pose(), total * visibility);
+            }
+            boolean ember = FlareClient.shown(partialTick) >= 0;
+            // Round again every hour: past that a float no longer holds a frame's share of a second.
+            float seconds = (minecraft.level.getGameTime() % 72000 + partialTick) / 20F;
+            draw(poseStack.last().pose(), half(partialTick, pack), new Look(pass, round, !pack && !ember, ember, visibility, seconds,
+                    behind(minecraft, partialTick, pack, pass)), pack);
         }
 
         RenderSystem.defaultBlendFunc();
+        RenderSystem.depthFunc(GL_LEQUAL);
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
+    }
+
+    /** Eases {@link #outside} toward the sky's light where the camera is. */
+    private static void look(Minecraft minecraft, RenderLevelStageEvent event) {
+        BlockPos eyes = BlockPos.containing(event.getCamera().getPosition());
+        float sky = minecraft.level.getBrightness(LightLayer.SKY, eyes) / 15.0F;
+        long now = net.minecraft.Util.getMillis();
+        // (A third of a second to go most of the way.)
+        outside = outsideAt == 0 ? sky : Mth.lerp(1 - (float) Math.exp(-Math.min(1000, now - outsideAt) / 330.0), outside, sky);
+        outsideAt = now;
     }
 
     /**
@@ -222,8 +259,126 @@ public final class EclipseSkyRenderer {
         return Math.max(SKY_DISTANCE, minecraft.gameRenderer.getRenderDistance() * 2.0F);
     }
 
+    // ------------------------------------------------------------------
+    // The sun and the moon
+    // ------------------------------------------------------------------
+
+    private static void draw(Matrix4f m, float half, Look look, boolean pack) {
+        // Light laid on what is behind it, and the moon over it: both already multiplied by how much they cover.
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        if (broken || shader == null) {
+            RenderSystem.defaultBlendFunc();
+            plain(m, half, look);
+        } else if (pack) {
+            wanted = look;
+            PICTURE.lay(m, half, 1, 1, 1);
+        } else {
+            uniforms(look, false);
+            BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+            for (int i = 0; i < 4; i++) {
+                float x = i == 0 || i == 3 ? -REACH : REACH, z = i < 2 ? -REACH : REACH;
+                out.addVertex(m, x * half, SKY_DISTANCE, z * half).setUv(x, z);
+            }
+            BufferUploader.drawWithShader(out.buildOrThrow());
+        }
+    }
+
+    /** Sets our shader, its numbers and its textures. */
+    private static void uniforms(Look look, boolean pack) {
+        EclipsePass p = look.pass;
+        shader.safeGetUniform("Moon").set(p.x(), p.z(), EclipsePass.MOON, look.round ? 1F : 0F);
+        shader.safeGetUniform("Stage").set(p.shows(), p.dark(), p.corona(), p.blaze());
+        shader.safeGetUniform("Kind").set(look.own ? 1F : 0F, pack ? 1F : 0F, look.ember ? 1F : 0F, look.seen);
+        shader.safeGetUniform("Behind").set(look.behind[0], look.behind[1], look.behind[2]);
+        shader.safeGetUniform("Ring").set(pack ? (float) RING.taken() : 0);
+        shader.safeGetUniform("Clock").set(look.seconds);
+        Radiance.patterns();
+        RenderSystem.setShader(() -> shader);
+        RenderSystem.setShaderTexture(0, Radiance.PATTERNS);
+        RenderSystem.setShaderTexture(1, SUN);
+        RenderSystem.setShaderTexture(2, MOONS);
+        if (pack && RING.taken() != 0) {
+            RenderSystem.setShaderTexture(3, RING.colours());
+            RenderSystem.setShaderTexture(4, RING.depths());
+        }
+    }
+
+    /** Under a pack: its picture, while an Eclipse is on, before anything of the world is drawn. */
+    @SubscribeEvent
+    public static void picture(RenderFrameEvent.Pre event) {
+        if (wanted == null || broken || shader == null || !PICTURE.wanted()) return;
+        broken = !PICTURE.paint("The Eclipse", () -> uniforms(wanted, true));
+    }
+
+    /** With no shader of ours to draw it: the moon alone, in the colour of the sky. */
+    private static void plain(Matrix4f m, float half, Look look) {
+        RenderSystem.setShader(EffectShaders::positionColor);
+        BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        float size = EclipsePass.MOON * half, x = look.pass.x() * half, z = look.pass.z() * half;
+        int steps = look.round ? 64 : 8;
+        for (int i = 0; i < steps; i++) for (int k = 0; k < 3; k++) {
+            float a = Mth.TWO_PI * (i + k - 1) / steps, c = Mth.cos(a), s = Mth.sin(a), far = k == 0 ? 0 : look.round ? 1 : 1 / Math.max(Math.abs(c), Math.abs(s));
+            out.addVertex(m, x + c * far * size, SKY_DISTANCE, z + s * far * size).setColor(look.behind[0], look.behind[1], look.behind[2], look.seen);
+        }
+        BufferUploader.drawWithShader(out.buildOrThrow());
+    }
+
+    /** The sky's colour behind the moon, for the moon to be seen against (or not to be). Under a pack a guess, till {@link SkyRing} knows. */
+    private static float[] behind(Minecraft minecraft, float partialTick, boolean pack, EclipsePass pass) {
+        ClientLevel level = minecraft.level;
+        Vec3 sky = level.getSkyColor(minecraft.gameRenderer.getMainCamera().getPosition(), partialTick);
+        float[] out = {(float) sky.x, (float) sky.y, (float) sky.z};
+        // A pack makes a deeper sky of vanilla's colour, in light rather than in paint.
+        if (pack) for (int i = 0; i < 3; i++) out[i] = .62F * (float) Math.pow(out[i], 1.45) * Mth.lerp(pass.dark(), 1, SKY_AT_TOTALITY);
+        return out;
+    }
+
+    // ------------------------------------------------------------------
+    // The rest of the sky
+    // ------------------------------------------------------------------
+
+    /**
+     * The sunset all the way round: the moon's shadow is only so wide, and past its edge it is still day. {@code through}: how
+     * far through totality it is, 0 to 1. The shadow comes out of the west and goes off to the east, so the light is lowest in
+     * the west as it comes, and comes back there first.
+     */
+    private static void sunset(Matrix4f m, float strength, float through, boolean pack) {
+        RenderSystem.setShader(EffectShaders::positionColor);
+        BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        int steps = 48;
+        for (int i = 0; i < steps; i++) for (int band = 0; band + 1 < SUNSET.length; band++) {
+            sunset(out, m, i, steps, band, strength, through, pack);
+            sunset(out, m, i + 1, steps, band, strength, through, pack);
+            sunset(out, m, i + 1, steps, band + 1, strength, through, pack);
+            sunset(out, m, i, steps, band + 1, strength, through, pack);
+        }
+        BufferUploader.drawWithShader(out.buildOrThrow());
+    }
+
+    private static void sunset(BufferBuilder out, Matrix4f m, int at, int steps, int band, float strength, float through, boolean pack) {
+        float turn = Mth.TWO_PI * at / steps, east = Mth.cos(turn), up = SUNSET[band][0] * Mth.DEG_TO_RAD;
+        // Uneven, as any sky is, and the same each time round.
+        float lit = .84F + .16F * Mth.sin(turn * 3 + 1) * Mth.sin(turn * 5 + 2.4F) + .42F * east * (1 - 2 * through);
+        out.addVertex(m, east * Mth.cos(up) * SKY_DISTANCE, Mth.sin(up) * SKY_DISTANCE, Mth.sin(turn) * Mth.cos(up) * SKY_DISTANCE)
+                .setColor(SUNSET[band][1], SUNSET[band][2], SUNSET[band][3], Mth.clamp(SUNSET[band][4] * lit * strength * 1.05F, 0, 1));
+    }
+
+    /** The two brightest planets, out in the day beside the sun: seen at no other time by day. */
+    private static void planets(Matrix4f m, float strength) {
+        RenderSystem.setShader(EffectShaders::positionColor);
+        BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        for (float[] planet : PLANETS) {
+            float ahead = planet[0] * Mth.DEG_TO_RAD, y = Mth.cos(ahead) * SKY_DISTANCE, z = Mth.sin(ahead) * SKY_DISTANCE, x = planet[1];
+            for (int i = 0; i < 4; i++) {
+                float a = i == 0 || i == 3 ? -planet[2] : planet[2], b = i < 2 ? -planet[2] : planet[2];
+                out.addVertex(m, x + a, y - b * Mth.sin(ahead), z + b * Mth.cos(ahead)).setColor(1, .55F + .45F * planet[3], .15F + .85F * planet[3], strength);
+            }
+        }
+        BufferUploader.drawWithShader(out.buildOrThrow());
+    }
+
     /** Fog fades with the sky so the horizon does not glow while the stars are out. */
-    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void onFogColor(ViewportEvent.ComputeFogColor event) {
         float darkness = ClientEclipseState.darkness((float) event.getPartialTick());
 
@@ -249,130 +404,5 @@ public final class EclipseSkyRenderer {
     private static float smooth(float value) {
         float t = Mth.clamp(value, 0.0F, 1.0F);
         return t * t * (3 - 2 * t);
-    }
-
-    /** The moon's face: a square, or a disc under a pack with a round sun. */
-    private interface Face {
-        void draw(Matrix4f matrix, float x, float z, float halfSize, float red, float green, float blue, float alpha);
-    }
-
-    /** Whether the sun being covered now is a flaring one, so its light is fire (set for each draw). */
-    private static boolean ember;
-
-    /** Points round a round moon's edge: enough that its outline reads as a circle even close up. */
-    private static final int ROUND_STEPS = 64;
-
-    /** A flat disc of radius {@code radius}, as triangles from its centre. */
-    private static void disc(Matrix4f matrix, float x, float z, float radius,
-                             float red, float green, float blue, float alpha) {
-        BufferBuilder buffer = Tesselator.getInstance().begin(
-                VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-        for (int i = 0; i < ROUND_STEPS; i++) {
-            float a = Mth.TWO_PI * i / ROUND_STEPS, b = Mth.TWO_PI * (i + 1) / ROUND_STEPS;
-            buffer.addVertex(matrix, x, SKY_DISTANCE, z).setColor(red, green, blue, alpha);
-            buffer.addVertex(matrix, x + Mth.cos(a) * radius, SKY_DISTANCE, z + Mth.sin(a) * radius).setColor(red, green, blue, alpha);
-            buffer.addVertex(matrix, x + Mth.cos(b) * radius, SKY_DISTANCE, z + Mth.sin(b) * radius).setColor(red, green, blue, alpha);
-        }
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-    }
-
-    /** A flat square, axis-aligned with the sun's own square. */
-    private static void square(Matrix4f matrix, float x, float z, float halfSize,
-                               float red, float green, float blue, float alpha) {
-        BufferBuilder buffer = Tesselator.getInstance().begin(
-                VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        for (float[] corner : CORNERS) {
-            buffer.addVertex(matrix, x + corner[0] * halfSize, SKY_DISTANCE, z + corner[1] * halfSize)
-                    .setColor(red, green, blue, alpha);
-        }
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-    }
-
-    /**
-     * One of the title's light textures laid on the sky, turned by {@code angle}. The image's right is +x and its top
-     * is +z, so a texture reads as it does on the title when the sun rises in front of you. Drawn with the title's own
-     * shader (position and texture, tinted by the shader colour): vanilla's position-texture-colour shader throws away
-     * every pixel under a tenth opaque, which cut these soft glows into hard-edged blobs.
-     */
-    private static void sprite(Matrix4f matrix, ResourceLocation texture, float x, float z, float halfX, float halfZ,
-                               float angle, float red, float green, float blue, float alpha) {
-        if (alpha <= 0.002F) return;
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, texture);
-        RenderSystem.setShaderColor(red, green, blue, Math.min(1.0F, alpha));
-        float cos = Mth.cos(angle), sin = Mth.sin(angle);
-        BufferBuilder buffer = Tesselator.getInstance().begin(
-                VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        for (float[] corner : CORNERS) {
-            float dx = corner[0] * halfX, dz = corner[1] * halfZ;
-            buffer.addVertex(matrix, x + dx * cos - dz * sin, SKY_DISTANCE, z + dx * sin + dz * cos)
-                    .setUv((corner[0] + 1) / 2, (1 - corner[1]) / 2);
-        }
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-    }
-
-    /**
-     * The title's rim (TitleEclipse.drawRim): a thin pale band hugging the square's edge in three steps, cool teal
-     * away from the light and warm cream beside it.
-     */
-    private static void rim(Matrix4f matrix, boolean round, float x, float z, float leavingX, float leavingZ,
-                            float returningX, float returningZ, float leaving, float strength) {
-        RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
-        BufferBuilder buffer = Tesselator.getInstance().begin(
-                VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        float[][] bands = {{1.19F, 0.0F}, {1.04F, 0.30F}, {1.04F, 0.30F}, {0.995F, 1.0F}};
-        // A square's rim runs corner to corner; a round one steps round the circle (points on it, not corners).
-        float[][] edge = CORNERS;
-        if (round) {
-            edge = new float[ROUND_STEPS][];
-            for (int i = 0; i < ROUND_STEPS; i++) {
-                float a = Mth.TWO_PI * i / ROUND_STEPS;
-                edge[i] = new float[] {Mth.cos(a), Mth.sin(a)};
-            }
-        }
-        for (int side = 0; side < edge.length; side++) {
-            float[] first = edge[side];
-            float[] next = edge[(side + 1) % edge.length];
-            for (int band = 0; band < bands.length; band += 2) {
-                float[] outer = bands[band], inner = bands[band + 1];
-                rimVertex(buffer, matrix, x, z, first, outer, leavingX, leavingZ, returningX, returningZ, leaving, strength);
-                rimVertex(buffer, matrix, x, z, next, outer, leavingX, leavingZ, returningX, returningZ, leaving, strength);
-                rimVertex(buffer, matrix, x, z, next, inner, leavingX, leavingZ, returningX, returningZ, leaving, strength);
-                rimVertex(buffer, matrix, x, z, first, inner, leavingX, leavingZ, returningX, returningZ, leaving, strength);
-            }
-        }
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-    }
-
-    private static void rimVertex(BufferBuilder buffer, Matrix4f matrix, float x, float z, float[] corner, float[] band,
-                                  float leavingX, float leavingZ, float returningX, float returningZ,
-                                  float leaving, float strength) {
-        float px = x + corner[0] * MOON_HALF_SIZE, pz = z + corner[1] * MOON_HALF_SIZE;
-        float heat = leaving * heat(px - leavingX, pz - leavingZ)
-                + (1 - leaving) * heat(px - returningX, pz - returningZ);
-        buffer.addVertex(matrix, x + corner[0] * MOON_HALF_SIZE * band[0], SKY_DISTANCE,
-                        z + corner[1] * MOON_HALF_SIZE * band[0])
-                .setColor(ember ? 1 : 0.43F + 0.56F * heat, ember ? 0.46F + 0.47F * heat : 0.69F + 0.24F * heat, ember ? 0.14F + 0.6F * heat : 0.81F,
-                        strength * band[1] * (0.55F + 0.45F * heat));
-    }
-
-    private static float heat(float dx, float dz) {
-        return 1 / (1 + (dx * dx + dz * dz) / RIM_HEAT_SPREAD);
-    }
-
-    /** A small, hot copy of the first light: the bead on the moon's edge. */
-    private static void bead(Matrix4f matrix, float x, float z, float pulse, float strength) {
-        sprite(matrix, FIRST_LIGHT, x, z, TITLE_LIGHT_HALF * 0.3F, TITLE_LIGHT_HALF * 0.3F, 0, 1, 1, 1,
-                Math.min(1, pulse * strength));
-    }
-
-    /** The title's glare (TitleEclipse.logoGlare): a wide, flattened copy for the level streak, then its glow. */
-    private static void firstLight(Matrix4f matrix, float x, float z, float seconds, float pulse, float strength) {
-        if (strength <= 0.002F) return;
-        float stretch = 2.45F + 0.28F * Mth.sin(seconds * 0.58F);
-        sprite(matrix, FIRST_LIGHT, x, z, TITLE_LIGHT_HALF * stretch, TITLE_LIGHT_HALF * 1.65F, 0, 1, 1, 1,
-                (0.22F + 0.36F * pulse) * strength);
-        sprite(matrix, FIRST_LIGHT, x, z, TITLE_LIGHT_HALF, TITLE_LIGHT_HALF, 0, 1, 1, 1, Math.min(1, pulse * strength));
     }
 }

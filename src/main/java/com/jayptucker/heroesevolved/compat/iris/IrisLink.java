@@ -38,6 +38,7 @@ public final class IrisLink {
 
     /** {@link #roundSun}'s last answer, and when it was read (it is read again every few seconds, so a change shows). */
     private static boolean round = true;
+    private static float size = 1;
     private static long roundReadAt = -1000_000;
     private static final long REREAD_MS = 5000;
 
@@ -95,6 +96,7 @@ public final class IrisLink {
         long now = System.currentTimeMillis();
         if (now - roundReadAt < REREAD_MS) return round;
         roundReadAt = now;
+        size = 1;
         try {
             java.nio.file.Path game = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get();
             String pack = properties(game.resolve("config").resolve("iris.properties")).getProperty("shaderPack", "");
@@ -107,11 +109,18 @@ public final class IrisLink {
                 case "2", "3" -> true;
                 default -> !name.contains("reimagined");
             };
+            if (round) size = style.equals("3") ? .78F : .945F;
         } catch (Exception e) {
             round = true;
         }
         return round;
     }
+
+    /**
+     * How big the pack's round sun is, as a share of vanilla's square one across (1 where it can't be told): Complementary's disc
+     * stops where the cosine from its middle is 0.9975 ("Unbound"), or 0.9983 ("Unbound - Smaller").
+     */
+    public static float sunSize() { return roundSun() ? size : 1; }
 
     private static java.util.Properties properties(java.nio.file.Path file) throws java.io.IOException {
         java.util.Properties p = new java.util.Properties();
