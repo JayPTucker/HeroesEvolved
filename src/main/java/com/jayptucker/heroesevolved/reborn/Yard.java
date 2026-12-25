@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -62,6 +63,17 @@ public final class Yard {
     /** Whether he stands between them and the locked room. */
     static boolean bars(MinecraftServer server) {
         return Reborn.from(server, Beat.FAR) && Reborn.beat(server).before(Beat.HALL) && TurningData.get(server).beaten == 0 && !FlareWatch.turned(server);
+    }
+
+    /**
+     * Whether nobody at Noonday stops {@code p} any more: he is beaten, and it is the locked room and the tower now. "The yard is empty", they are
+     * told, and the guards at their posts shot one of them dead five seconds later (December 25, 2026). Once the chapter is over they mind their ground again.
+     */
+    public static boolean empty(Player p) {
+        MinecraftServer server = p.getServer();
+        if (server == null || !Reborn.from(server, Beat.HALL) || !Reborn.beat(server).before(Beat.AFTER) || p.level() != NewWorld.world(server)) return false;
+        Site site = Noonday.site(server);
+        return site != null && NoonTower.off(site, p.position()) < TowerGeometry.ROUND;
     }
 
     @SubscribeEvent

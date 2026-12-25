@@ -30,6 +30,7 @@ import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Sleepers;
 import com.jayptucker.heroesevolved.newworld.Crossing;
 import com.jayptucker.heroesevolved.newworld.Landfall;
+import com.jayptucker.heroesevolved.newworld.LandingAhead;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
@@ -274,6 +275,8 @@ public final class AdminJump {
     private static void over(Jump j, String said, boolean well) {
         jump = null;
         last = said;
+        // (Land made for somebody who isn't coming down on it after all.)
+        if (!well) for (ServerPlayer p : j.kept) if (!NewWorld.crossed(p)) LandingAhead.done(p.getUUID());
         HeroesEvolved.LOGGER.info("[Admin] {}", said);
         ServerPlayer to = admin(j);
         if (to != null) to.sendSystemMessage(Component.literal(said).withStyle(well ? ChatFormatting.GREEN : ChatFormatting.RED));
@@ -706,6 +709,14 @@ public final class AdminJump {
         if (!Stages.lacks(j.server, n).isEmpty() && !Stages.anyone(j.server)) Stages.letAnyone(j.server);
     }
 
+    /** The land everybody comes down on, made while the server goes on: made as they are put there, it held everyone up. */
+    private static Step land(Jump j) {
+        return new Step("The land they come down on", 180, () -> {
+            for (ServerPlayer p : j.who()) if (!NewWorld.crossed(p) && !LandingAhead.made(p)) return "it is still being made.";
+            return null;
+        });
+    }
+
     private static void fresh(Jump j, List<Step> to) {
         MinecraftServer server = j.server;
         String id = j.line.id(), stop = j.stop.id();
@@ -717,10 +728,12 @@ public final class AdminJump {
         }));
         if (id.equals("crossing")) {
             to.add(now("Putting the story there", () -> { for (ServerPlayer p : j.who()) if (NewWorld.crossed(p)) NewWorldAdmin.undo(p); record(j, j.line); j.who().forEach(AdminJump::fit); }));
+            to.add(land(j));
             to.add(now("The fall", () -> j.who().forEach(NewWorldAdmin::crossNow)));
             to.add(comes("The fall", 30, () -> j.who().stream().allMatch(NewWorld::crossed), "they haven't all fallen."));
             return;
         }
+        to.add(land(j));
         to.add(new Step("Into the new world", 60, () -> {
             for (ServerPlayer p : j.who()) if (!NewWorld.crossed(p) && !Crossing.quietly(p)) return "the new world didn't take " + p.getGameProfile().getName() + ".";
             return null;

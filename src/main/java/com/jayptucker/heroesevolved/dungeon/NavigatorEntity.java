@@ -29,6 +29,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static com.jayptucker.heroesevolved.dungeon.FreighterGeometry.*;
 
@@ -145,6 +146,19 @@ public final class NavigatorEntity extends EndbornEntity implements com.jayptuck
         setHealth(getMaxHealth() * share);
     }
     private List<ServerPlayer> fighters() { return run == null ? List.of() : run.fighters(AFTER); }
+
+    /** How near whoever fought her has to be as she goes, to have beaten her with the rest: the length of the ship. */
+    private static final double NEAR = 128;
+    /**
+     * Who has beaten her: everyone in the hold as she goes, and whoever fought her and is about. One of four who had been thrown back into her
+     * doorway for the last second of it had no deed, no reward and no True Blue of it (December 25, 2026).
+     */
+    private List<ServerPlayer> winners(List<ServerPlayer> fighters) {
+        List<ServerPlayer> out = new ArrayList<>(fighters);
+        for (UUID id : run.fought())
+            if (run.level.getEntity(id) instanceof ServerPlayer p && !out.contains(p) && p.isAlive() && !p.isSpectator() && p.distanceToSqr(this) < NEAR * NEAR) out.add(p);
+        return out;
+    }
     boolean over() { return dead; }
     public int coilsLit() { int n = 0; for (CoilEntity c : coils) if (c.lit()) n++; return n; }
     public List<CoilEntity> coils() { return coils; }
@@ -448,7 +462,7 @@ public final class NavigatorEntity extends EndbornEntity implements com.jayptuck
         if (actTicks < DIES_FOR) return;
         dead = true;
         bar.removeAllPlayers();
-        Freighter.beaten(run, position(), fighters);
+        Freighter.beaten(run, position(), winners(fighters));
         discard();
     }
     @Override public void remove(RemovalReason reason) {

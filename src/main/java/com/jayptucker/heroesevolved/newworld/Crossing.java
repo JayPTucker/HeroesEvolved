@@ -16,9 +16,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * The crossing (docs/the-new-world.md): the black hole lets someone go into the new world. Their power is torn out of
@@ -26,8 +31,17 @@ import java.util.Map;
  * the old world, the bed or anchor they woke at there is forgotten, and they come out of the sky over a spot of their
  * own, round the first town and well apart ({@link LandingSpots}), and fall ({@link Landfall}). Only what they carry comes with them.
  */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Crossing {
     private Crossing() {}
+
+    /**
+     * Whoever goes from one world to another stands on nothing yet. Minecraft remembers the block somebody stood on by its place alone, and asks the
+     * world they are in now for the block at that place before they first move: land nobody is near, made while the whole server waits. (It waited
+     * a minute behind everything four landings were having made, and all four were timed out.)
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void changedWorld(PlayerEvent.PlayerChangedDimensionEvent event) { event.getEntity().mainSupportingBlockPos = Optional.empty(); }
 
     /**
      * {@code p} crosses now. {@code how}: "sylar", "walked", "late", "newcomer" or "admin"; {@code mode} the game mode to come down

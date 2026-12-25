@@ -1018,8 +1018,11 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
   ticks (zero `spawnInvulnerableTime`); `FakePlayer.teleportTo` goes through its dead connection and moves nothing (use
   `setPos`); `canSeeSky` reads sky light, which settles a tick or more after `setBlock`, so a roof needs a few ticks before
   it shades; a test that needs open sky needs `skyAccess = true`.
-- **A talk after a fight gathers its listeners first.** `Dialogue` ends a talk for anyone more than `REACH` (10 blocks)
-  from the speaker and for anyone lying flat, so a talk opened while the killer stood across the Ossuary closed the same
+- **Whoever a talk begins with hears it from where they stand** (`Dialogue`'s `Talk.reach`: 10 blocks, or as far as they were at its start and
+  4 more). It used to drop anyone past ten at once, and scenes kept inviting people from further: after the girders' film three players of four stood
+  eleven blocks from Lily and never heard her (the Chapter One check, December 2026). Anyone lying flat is still out of it.
+- **A talk after a fight gathers its listeners first,** so nobody has to listen across a hall. `Dialogue` ended a talk for anyone more than `REACH` (10 blocks)
+  from the speaker, and ends it for anyone lying flat, so a talk opened while the killer stood across the Ossuary closed the same
   tick it opened (the multiplayer check caught it; the game test had stood its player six blocks off). `ClaireCage.talk`
   now waits while anyone is still flat from the death blast, then draws anyone past `GATHER` into a half ring in front
   of her (`ClaireCage.gather`, after Peter's `WayBackPeter`). Copy it for any scene that talks after a fight.

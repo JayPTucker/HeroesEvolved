@@ -185,6 +185,19 @@ public final class MultiplayerCheckServer {
             });
             return;
         }
+        if ("chapter".equals(only)) {
+            if (com.jayptucker.heroesevolved.reborn.ChapterCheck.FROM.isEmpty()) {
+                at(40, "stage the player", () -> stage(p));
+                for (ServerPlayer c : COMPANIONS) at(40, "stage " + c.getGameProfile().getName(), () -> stage(c));
+            }
+            List<String> who = new ArrayList<>(List.of(p.getGameProfile().getName()));
+            COMPANIONS.forEach(c -> who.add(c.getGameProfile().getName()));
+            MinecraftServer server = p.server;
+            for (int i = 0; i < 100_000; i++) at(300 + i, "the chapter", () -> {
+                if (!PLAN.isEmpty() && com.jayptucker.heroesevolved.reborn.ChapterCheck.tick(server, who, said -> line("MULTIPLAYER_CHECK chapter " + said), MultiplayerCheckServer::fail)) PLAN.clear();
+            });
+            return;
+        }
         if ("crowd".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             for (ServerPlayer c : COMPANIONS) at(40, "stage " + c.getGameProfile().getName(), () -> stage(c));
@@ -217,7 +230,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds, titles, reborn, heads, crowd or story)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds, titles, reborn, heads, chapter, crowd or story)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));

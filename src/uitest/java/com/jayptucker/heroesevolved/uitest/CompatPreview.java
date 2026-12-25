@@ -401,8 +401,10 @@ public final class CompatPreview {
             // Eyes opening in the crater: no tooltip over the eyelids, and it is back once they are open.
             case 950 -> com.jayptucker.heroesevolved.client.DazeView.comeRound(60, 20);
             case 985 -> { shot("eyes-opening"); if (jade()) check("Jade names nothing while the eyes open (" + CompatPreviewJade.target() + ")", CompatPreviewJade.target().equals("none")); }
-            case 1040 -> { shot("eyes-open"); drawn = "once the eyes are open"; }
-            case 1060 -> {
+            // (The eyes open by the server's clock: on a slow machine that is later than this one.)
+            case 1040 -> { if (com.jayptucker.heroesevolved.client.DazeView.active()) worldTicks--; }
+            case 1050 -> { shot("eyes-open"); drawn = "once the eyes are open"; }
+            case 1070 -> {
                 PreviewQuiet.report("COMPAT_PREVIEW_RESULT " + (failed == 0 ? "PASS" : "FAIL") + ": " + passed + " checks passed, "
                         + failed + " failed, " + photos + " photos, jei=" + jei() + " jade=" + jade());
                 PreviewQuiet.quit();

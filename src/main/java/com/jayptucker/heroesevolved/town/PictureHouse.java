@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.town;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.structure.Blueprint;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -92,7 +93,7 @@ public final class PictureHouse {
     }
 
     private static boolean loaded(ServerLevel world, Spot s) {
-        return world.hasChunksAt(s.origin, s.cell(TownPlan.SITE_WIDE - 1, 1, TownPlan.SITE_DEEP - 1));
+        return VillageTickets.there(world, s.origin, s.cell(TownPlan.SITE_WIDE - 1, 1, TownPlan.SITE_DEEP - 1));
     }
 
     /**

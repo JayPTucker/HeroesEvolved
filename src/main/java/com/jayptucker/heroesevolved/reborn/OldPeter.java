@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.town.TownPlan;
 import com.jayptucker.heroesevolved.town.TownWay;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -115,6 +116,13 @@ public final class OldPeter {
         var building = shop == null ? null : FirstTown.shop(world);
         return building == null ? null : new Front(world, shop.doorway.relative(shop.out.getOpposite()), shop.out, building);
     }
+    /** Whether its street is there to be read ({@link #shop} looks for the paving): while the town is being made, that would hold up the whole server. */
+    private static boolean made(ServerLevel world) {
+        TownPlan plan = FirstTown.plan(world);
+        if (plan == null || shop != null && shop.plan == plan) return plan != null;
+        BlockPos front = TownWay.front(plan, Tour.Stop.SHOP.building);
+        return front != null && VillageTickets.there(world, front.getX() >> 4, front.getZ() >> 4);
+    }
     private static @Nullable BlockPos one(ServerLevel world, String marker) { return FirstTown.marked(world, marker).stream().findFirst().orElse(null); }
 
     // ------------------------------------------------------------------
@@ -148,7 +156,7 @@ public final class OldPeter {
         if (talk != null && !lent) who.face(talk.player.position());
         if (server.getTickCount() % 20 != 7) return;
         ServerLevel world = NewWorld.world(server);
-        Shop shop = world == null ? null : shop(world);
+        Shop shop = world == null || !made(world) ? null : shop(world);
         double far = who == null ? NEAR : FAR;
         if (shop == null || !world.isPositionEntityTicking(shop.counter) || world.players().stream().noneMatch(p -> p.blockPosition().closerThan(shop.counter, far)) && !com.jayptucker.heroesevolved.worldwalking.ShopDoor.any(server)) {
             if (!lent) leave();

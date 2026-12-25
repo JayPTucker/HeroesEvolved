@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.gui.screen.DialogueScreen;
 import com.jayptucker.heroesevolved.gui.screen.GuideScreen;
 import com.jayptucker.heroesevolved.input.ModKeyMappings;
 import com.jayptucker.heroesevolved.journal.Objectives;
@@ -139,6 +140,8 @@ public final class ClientObjectives {
     @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
     public static final class Tracker {
         static final int WIDTH = 150;
+        /** How far down it reaches, as a rule. */
+        private static final int ROOM = 64;
 
         @SubscribeEvent public static void register(RegisterGuiLayersEvent event) {
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "objective_tracker"), (g, delta) -> draw(g));
@@ -155,6 +158,8 @@ public final class ClientObjectives {
             int waiting = claimable(), above = 0, x = g.guiWidth() - WIDTH - 4;
             // (Under a field note, not behind it: at 1080p a long one reaches a third of the way down.)
             int top = Math.max(Math.max(54, g.guiHeight() / 3), PlayerGuidance.cardBottom() + 3);
+            // (On a small screen a line said in passing reaches as high as this: it is there for a few seconds, and is read first.)
+            if (DialogueScreen.passingTop() < top + ROOM) return;
             // The town they saw from the sky, until they get there: before anything the Journal picks, and over what they picked themselves.
             if (!hidden() && com.jayptucker.heroesevolved.client.town.FirstTownClient.ahead()) {
                 above = com.jayptucker.heroesevolved.client.town.FirstTownClient.track(g, x, top, WIDTH) + 3;

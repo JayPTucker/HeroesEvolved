@@ -86,6 +86,8 @@ public final class DialogueScreen extends Screen {
     private static DialogueScreen passing;
     /** How far a box said in passing sits above the bottom of the screen: clear of the hotbar, hearts and food. */
     private static final int ABOVE_HOTBAR = 58;
+    /** Where its top was when it was last drawn. */
+    private static int passingTop;
 
     private DialoguePayload page;
     private String text = "";
@@ -451,6 +453,7 @@ public final class DialogueScreen extends Screen {
         float jolt = shake * 5;
         int boxX = (width - boxW) / 2 + Math.round((float) Math.sin(age * 2.7) * jolt);
         int boxY = height - (film ? 5 : 8) - boxH - (film || !overlay ? 0 : small ? Math.max(ABOVE_HOTBAR, hearts()) : ABOVE_HOTBAR) + Math.round((float) Math.cos(age * 3.3) * jolt * .6F);
+        if (overlay) passingTop = boxY;
 
         // The frame: a dark rim, a bevel, the parchment with a lighter top edge.
         // Each drawn as a ring round the next, so the see-through layers never stack into a solid block.
@@ -735,6 +738,8 @@ public final class DialogueScreen extends Screen {
     }
     /** Whether a line said in passing is up over the HUD: the goals on the right make way for it. */
     public static boolean passingUp() { return passing != null; }
+    /** Where the box of a line said in passing begins, down the screen; far below it with none up. What else is on the right of the screen keeps clear of it. */
+    public static int passingTop() { return passing == null ? Integer.MAX_VALUE : passingTop; }
     public static boolean typed() { return Minecraft.getInstance().screen instanceof DialogueScreen box && box.typedOut; }
     public static void press() { if (Minecraft.getInstance().screen instanceof DialogueScreen box) box.act(); }
     public static void pick(int k) { if (Minecraft.getInstance().screen instanceof DialogueScreen box && box.typedOut) box.selected = k; }

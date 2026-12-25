@@ -87,8 +87,9 @@ public final class ShopDoor {
 
     /** Turns it: opens the door, or shuts the one that stands. False (and why, to the player) if it does neither. */
     public static boolean turn(ServerPlayer p) {
-        OldPeter.Front shop = NewWorld.is(p.level()) ? OldPeter.front(p.getServer()) : null;
-        return turn(p, shop != null && FirstTown.shopOpen(shop.world()) ? shop : null);
+        // (Asked in this order: a shop that has opened stands. Looking for one in a town still being made would hold up the whole server.)
+        ServerLevel world = NewWorld.is(p.level()) ? NewWorld.world(p.getServer()) : null;
+        return turn(p, world != null && FirstTown.shopOpen(world) ? OldPeter.front(p.getServer()) : null);
     }
     /** ...the door of {@code shop}: null if there is none, or none yet. */
     static boolean turn(ServerPlayer p, @Nullable OldPeter.Front shop) {

@@ -62,6 +62,24 @@ public final class VillageTickets {
         for (String key : List.copyOf(HELD.keySet())) if (key.startsWith(prefix)) release(key);
     }
 
+    /**
+     * Whether the chunk {@code x, z} is really there, to wait on after {@link #hold}. ({@code hasChunk} and {@code hasChunkAt} say yes from the tick it
+     * is held, though it hasn't been made: whoever then reads a block there stops the whole server until it is.)
+     */
+    public static boolean there(ServerLevel level, int x, int z) { return level.getChunkSource().getChunkNow(x, z) != null; }
+    /** The same for every chunk within {@code reach} chunks of {@code middle}. */
+    public static boolean there(ServerLevel level, ChunkPos middle, int reach) {
+        for (int x = -reach; x <= reach; x++) for (int z = -reach; z <= reach; z++) if (!there(level, middle.x + x, middle.z + z)) return false;
+        return true;
+    }
+
+    /** The same for every chunk any of the box from {@code a} to {@code b} is in. */
+    public static boolean there(ServerLevel level, BlockPos a, BlockPos b) {
+        for (int x = Math.min(a.getX(), b.getX()) >> 4; x <= Math.max(a.getX(), b.getX()) >> 4; x++)
+            for (int z = Math.min(a.getZ(), b.getZ()) >> 4; z <= Math.max(a.getZ(), b.getZ()) >> 4; z++) if (!there(level, x, z)) return false;
+        return true;
+    }
+
     public static boolean held(String key) { return HELD.containsKey(key); }
 
     /** The chunk a key is holding round, or null (tests). */

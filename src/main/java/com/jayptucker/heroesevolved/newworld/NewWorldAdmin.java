@@ -17,16 +17,23 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * The new world for admins (the console's "New world" row; {@code /heroesevolved newworld ...}): who has crossed, send
  * someone across now, bring pieces of the End down round them, visit the new world without crossing, let old powers be
  * given to those who crossed (testing), and undo someone's crossing.
  */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class NewWorldAdmin {
     private NewWorldAdmin() {}
 
@@ -55,6 +62,33 @@ public final class NewWorldAdmin {
                 c.power() == null ? "no power" : "left " + c.power().getPath(), c.landing().getX(), c.landing().getZ(), c.landed() ? "" : ", not down yet")));
         return out;
     }
+
+    /** Whoever the console sends across once the land they come down on is there, and for how many ticks they have waited; and the longest anybody does. */
+    private static final Map<ServerPlayer, Integer> SENT = new LinkedHashMap<>();
+    private static final int LONGEST = 1_200;
+
+    /** As {@link #crossNow}, but the land under them is made first, while the server goes on: the console's button. */
+    public static String cross(ServerPlayer p) {
+        if (NewWorld.world(p.getServer()) == null || NewWorld.crossed(p) || BlackHole.held(p) || LandingAhead.made(p)) return crossNow(p);
+        SENT.putIfAbsent(p, 0);
+        return p.getGameProfile().getName() + " falls as soon as the land they come down on is made (up to a minute in a new world).";
+    }
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) {
+        for (ServerPlayer sent : List.copyOf(SENT.keySet())) {
+            // (Whoever has died since is somebody else to the game; a fake player is in no list.)
+            ServerPlayer now = event.getServer().getPlayerList().getPlayer(sent.getUUID()), p = now != null ? now : sent;
+            boolean here = !p.hasDisconnected() && !p.isRemoved(), crossed = NewWorld.crossed(p);
+            if (here && !crossed && !LandingAhead.made(p) && SENT.merge(sent, 1, Integer::sum) < LONGEST) continue;
+            SENT.remove(sent);
+            if (!here) LandingAhead.done(p.getUUID());
+            else if (!crossed) HeroesEvolved.LOGGER.info("[Admin] {}", crossNow(p));
+        }
+    }
+
+    @SubscribeEvent
+    public static void stop(ServerStoppingEvent event) { SENT.clear(); }
 
     /** Sends {@code p} across now, as the hole would (their power torn out, the fall), from wherever they are. */
     public static String crossNow(ServerPlayer p) {

@@ -172,7 +172,7 @@ public final class Landfall {
                 BlockPos at = LandingAhead.spot(p.getUUID());
                 if (world == null || at == null) return true;
                 if (there >= 0) return ++there >= LOADS;
-                for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) if (!world.hasChunk((at.getX() >> 4) + x, (at.getZ() >> 4) + z)) return false;
+                if (!com.jayptucker.heroesevolved.village.VillageTickets.there(world, new net.minecraft.world.level.ChunkPos(at), 3)) return false;
                 if (!alone) return true;
                 there = 0;
                 com.jayptucker.heroesevolved.cutscene.Cutscenes.place(p, world, NewWorld.ground(world, at), p.getYRot(), 0);

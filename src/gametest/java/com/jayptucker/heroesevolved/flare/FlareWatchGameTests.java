@@ -1,7 +1,9 @@
 package com.jayptucker.heroesevolved.flare;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
+import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.network.FlareWatchPayload;
 import com.jayptucker.heroesevolved.progression.StoryDiscoveries;
 import com.jayptucker.heroesevolved.story.StoryLead;
@@ -53,6 +55,22 @@ public final class FlareWatchGameTests {
         ItemStack s = new ItemStack(Items.WRITTEN_BOOK);
         s.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title), author, 3, List.of(Filterable.passThrough(Component.literal("..."))), true));
         return s;
+    }
+
+    /** The new sun is a whole one until Lily's tour, and no Eclipse before it says otherwise. */
+    @GameTest(template = "rewind_empty", batch = "flare.sun_whole")
+    public static void anEclipseCallsTheSunWoundedOnlyOnceItIs(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        try {
+            FlareWatch.clear(server);
+            FlareWatch.whole(server);
+            h.assertTrue(!FlareWatch.struck(server) && EclipseService.bite(server, EclipseSky.NEW, false).equals("The moon takes its first bite out of the sun..."),
+                    "A whole sun is only the sun: " + EclipseService.bite(server, EclipseSky.NEW, false));
+            FlareWatch.strike(server);
+            h.assertTrue(EclipseService.bite(server, EclipseSky.NEW, true).startsWith("The moon takes its first bite out of the wounded sun. It looks small"), "Once it is struck they see that it is");
+            h.assertTrue(!EclipseService.bite(server, EclipseSky.OLD, false).contains("wounded"), "The old world's never was");
+        } finally { FlareWatch.whole(server); }
+        h.succeed();
     }
 
     @GameTest(template = "rewind_empty", batch = "flare.watch", timeoutTicks = 100)
