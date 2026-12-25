@@ -32,8 +32,10 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -281,10 +283,9 @@ public final class GreatBuildGameTests {
             BuildFalls.Fall f = fall[0];
             Wreck w = f.wreck;
             BlockPos land = BlockPos.containing(f.land);
-            int stands = 0, burnt = 0, signs = 0, iron = 0, ash = 0, held = 0, rests = 0, columns = 0;
+            int stands = 0, burnt = 0, signs = 0, iron = 0, ash = 0, held = 0, rests = 0;
             Set<Block> its = new HashSet<>();
             for (BlockState s : copy[0].palette) its.add(s.getBlock());
-            Set<Long> seen = new HashSet<>();
             double furthest = 0;
             for (BlockPos q : f.set) {
                 BlockState is = world.getBlockState(q);
@@ -295,9 +296,10 @@ public final class GreatBuildGameTests {
                 if (is.is(Blocks.OAK_SIGN)) signs++;
                 if (is.is(Blocks.BARREL) && world.getBlockEntity(q) instanceof Container c) { held++; for (int k = 0; k < c.getContainerSize(); k++) if (c.getItem(k).is(ModItems.ASH.get())) ash++; else if (!c.getItem(k).isEmpty()) iron++; }
             }
-            for (Wreck.Cell c : w.big) if (seen.add(BlockPos.asLong(c.at().getX(), 0, c.at().getZ()))) { columns++; if (!world.getBlockState(land.below(2).offset(c.at()).below()).isAir()) rests++; }
-            HeroesEvolved.LOGGER.info("BUILDS GREAT down at {}, {} blocks off, {} tries: {} of {} blocks stand ({}%), {} charred; {} signs of {}; {} barrels of {}, {} stacks whole and {} ash; {} of {} columns rest on something; reaches {} (looked over {}); set down with {} changes, {} ms at most in a tick; {} MB at most", land.toShortString(),
-                    Math.round(f.land.subtract(p.position()).horizontalDistance()), f.tries, stands, copy[0].blocks(), Math.round(stands * 1000F / copy[0].blocks()) / 10F, burnt, signs, had[1], held, had[0], iron, ash, rests, columns, Math.round(furthest), f.round(),
+            List<BlockPos> feet = feet(w), stood = feet.stream().filter(foot -> onItsGround(w, foot)).toList();
+            for (BlockPos foot : stood) if (!world.getBlockState(land.below(2).offset(foot).below()).isAir()) rests++;
+            HeroesEvolved.LOGGER.info("BUILDS GREAT down at {}, {} blocks off, {} tries: {} of {} blocks stand ({}%), {} charred; {} signs of {}; {} barrels of {}, {} stacks whole and {} ash; {} of {} columns stand on its own ground, and {} of those on something; reaches {} (looked over {}); set down with {} changes, {} ms at most in a tick; {} MB at most", land.toShortString(),
+                    Math.round(f.land.subtract(p.position()).horizontalDistance()), f.tries, stands, copy[0].blocks(), Math.round(stands * 1000F / copy[0].blocks()) / 10F, burnt, signs, had[1], held, had[0], iron, ash, stood.size(), feet.size(), rests, Math.round(furthest), f.round(),
                     f.setting.changed, f.setting.slowest / 1_000_000, most[0] - before);
             h.assertTrue(stands - burnt >= copy[0].blocks() * .5, "At least half of it stands as it was: " + (stands - burnt) + " of " + copy[0].blocks());
             h.assertTrue(held == had[0] && iron + ash == had[0] * 4 && Math.abs(ash - iron) <= 1, "Every barrel, with half of what was in them: " + held + ", " + iron + " whole and " + ash + " ash");
@@ -306,8 +308,8 @@ public final class GreatBuildGameTests {
             HeroesEvolved.LOGGER.info("BUILDS GREAT of each ninth of it is left: {}", left(copy[0], w));
             tornAllOver(h, copy[0]);
             claim[0].let();
-            // (What is over a bite still hangs on to the rest.)
-            h.assertTrue(rests >= columns * .75, "It stands on the ground: " + rests + " of " + columns);
+            // The ground it stood on came with it: whatever reached that has it under it here too, but for where a cave of the new land's opens.
+            h.assertTrue(rests >= stood.size() * .85, "It stands on the ground: " + rests + " of " + stood.size());
             // Clear of the first town, of every other town, mast and Noonday, and of who it belongs to.
             h.assertTrue(!FirstTown.near(world, land, f.round() + NewWorldGeometry.TOWN_MOST) && claim[0].free(), "Nowhere near anything that stands there, or where people land round the first town");
             h.assertTrue(LandingAhead.taken(world).stream().noneMatch(down -> Math.hypot(down.getX() - land.getX(), down.getZ() - land.getZ()) < f.nobody()), "Nor on where anybody came down, or will");
@@ -324,21 +326,39 @@ public final class GreatBuildGameTests {
     /**
      * Torn all over, and nowhere gone: some of every ninth of it is left. Where the bites fall is chance, and about one fall in
      * twenty leaves less than a fifth of one ninth. So it is asked of twenty falls, always the same ones, and not of the one
-     * that has just come down.
+     * that has just come down. And most of what is left stands on its own ground: a bite low down leaves what is over it hanging
+     * on to the rest, an eighth to a quarter of it, by the same chance.
      */
     private static void tornAllOver(GameTestHelper h, BuildCopy copy) {
         int falls = 20, bare = 0;
         double[] mean = new double[9];
+        double stands = 0;
         for (int seed = 1; seed <= falls; seed++) {
-            List<Integer> left = left(copy, Wreck.of(copy, NewWorldGen.rules(), seed, 1));
+            Wreck w = Wreck.of(copy, NewWorldGen.rules(), seed, 1);
+            List<BlockPos> feet = feet(w);
+            double on = feet.stream().filter(at -> onItsGround(w, at)).count() / (double) feet.size();
+            stands += on / falls;
+            h.assertTrue(on > .7, "Fall " + seed + " leaves most of it on its feet: " + Math.round(on * 100) + "%");
+            List<Integer> left = left(copy, w);
             for (int k = 0; k < 9; k++) mean[k] += (double) left.get(k) / falls;
             if (left.stream().anyMatch(n -> n < 20)) bare++;
             h.assertTrue(left.stream().allMatch(n -> n > 0 && n < 97), "Fall " + seed + " takes some of every part of it, and all of none: " + left);
         }
-        String said = bare + " of " + falls + " falls leave a ninth of it nearly bare; what is left of each on the whole: " + java.util.Arrays.stream(mean).mapToObj(m -> Math.round(m) + "%").toList();
+        String said = bare + " of " + falls + " falls leave a ninth of it nearly bare; what is left of each on the whole: " + java.util.Arrays.stream(mean).mapToObj(m -> Math.round(m) + "%").toList()
+                + "; " + Math.round(stands * 100) + "% of its columns on its own ground";
         HeroesEvolved.LOGGER.info("BUILDS GREAT {}", said);
         h.assertTrue(bare <= 3 && java.util.Arrays.stream(mean).allMatch(m -> m > 35 && m < 75), "Some of every street is left: " + said);
+        h.assertTrue(stands > .78, "It stands, and doesn't hang: " + said);
     }
+
+    /** The lowest block of each column of {@code w}, from its foot. */
+    private static List<BlockPos> feet(Wreck w) {
+        Map<Long, BlockPos> lowest = new HashMap<>();
+        for (Wreck.Cell c : w.big) lowest.merge(BlockPos.asLong(c.at().getX(), 0, c.at().getZ()), c.at(), (a, b) -> b.getY() < a.getY() ? b : a);
+        return List.copyOf(lowest.values());
+    }
+    /** Whether the column whose lowest block is {@code at} came down to the ground it stood on, and isn't over a bite. */
+    private static boolean onItsGround(Wreck w, BlockPos at) { return at.getY() <= w.land.free()[w.land.column(at.getX(), at.getZ())]; }
 
     /** How much of each ninth of {@code copy} is left standing in {@code w}, in percent. */
     private static List<Integer> left(BuildCopy copy, Wreck w) {

@@ -151,7 +151,9 @@ public final class ClientObjectives {
             if (mc.player == null || mc.options.hideGui || mc.screen != null || mc.getDebugOverlay().showDebugScreen() || !known()) return;
             if (ClientBossLives.fighting()) return;
             Objectives.Objective next = current();
-            int waiting = claimable(), above = 0, x = g.guiWidth() - WIDTH - 4, top = Math.max(54, g.guiHeight() / 3);
+            int waiting = claimable(), above = 0, x = g.guiWidth() - WIDTH - 4;
+            // (Under a field note, not behind it: at 1080p a long one reaches a third of the way down.)
+            int top = Math.max(Math.max(54, g.guiHeight() / 3), PlayerGuidance.cardBottom() + 3);
             // The town they saw from the sky, until they get there: before anything the Journal picks, and over what they picked themselves.
             if (!hidden() && com.jayptucker.heroesevolved.client.town.FirstTownClient.ahead()) {
                 above = com.jayptucker.heroesevolved.client.town.FirstTownClient.track(g, x, top, WIDTH) + 3;

@@ -98,7 +98,8 @@ import java.util.regex.Pattern;
  * {@code field-pack/trials.tsv}: what it did behind the wall, and what it did on its own side, so that a thing that did nothing at
  * all isn't taken for one that was stopped.
  */
-@EventBusSubscriber(modid = "heroesevolved")
+// (Both its sides run in a client's game: on a real server, which compiles this in for the multiplayer check, its class can't even be loaded.)
+@EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class FieldPackCheck {
     private FieldPackCheck() {}
 

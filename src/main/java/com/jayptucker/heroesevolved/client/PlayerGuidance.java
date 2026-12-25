@@ -72,6 +72,11 @@ public final class PlayerGuidance {
     /** Whether a note is on screen now (for previews). */
     public static boolean showing() { return known && data.enabled() && current != null && shown(Minecraft.getInstance()); }
 
+    /** The left edge and the foot of the card drawn this frame (0 with none up): Jade's box moves out from under it (compat/jade). */
+    private static int cardLeft, cardBottom;
+    public static int cardLeft() { return cardLeft; }
+    public static int cardBottom() { return cardBottom; }
+
     /** How much of the note's time is left, 1 to 0 (0 with none up). */
     public static float left() { return current == null ? 0 : remaining / (float) NOTE_TICKS; }
 
@@ -186,6 +191,7 @@ public final class PlayerGuidance {
         // A note with no chapter can't promise "more in the book"; it only says where tips are turned off.
         var footer = mc.font.split(GuideScreen.text(hint.topic == null ? "guide.heroesevolved.more_off" : "guide.heroesevolved.more"), width - 18);
         int height = 34 + (lines.size() + footer.size()) * 10;
+        cardLeft = x; cardBottom = y + height;
         g.fill(x, y, x + width, y + height, 0xF018100C);
         g.fill(x, y, x + 2, y + height, 0xFFF2D27A);
         Component title = Component.translatable("guide.heroesevolved.note");
@@ -204,6 +210,7 @@ public final class PlayerGuidance {
     public static final class Layers {
         @SubscribeEvent public static void register(RegisterGuiLayersEvent e) {
             e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "field_notes"), (g, delta) -> {
+                cardLeft = cardBottom = 0;
                 if (known && data.enabled() && current != null && shown(Minecraft.getInstance())) {
                     draw(g, current, (remaining - delta.getGameTimeDeltaPartialTick(false)) / NOTE_TICKS);
                     // Only a rendered note is a receipt; menus, hidden HUDs and canceled layers cannot consume it.

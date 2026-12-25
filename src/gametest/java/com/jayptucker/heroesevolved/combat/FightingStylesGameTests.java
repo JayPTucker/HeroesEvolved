@@ -12,6 +12,7 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.hydro.HydroService;
 import com.jayptucker.heroesevolved.invisibility.ForceStyle;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
+import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.phasing.EarthStyle;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.pyro.PyroCombat;
@@ -506,6 +507,25 @@ public final class FightingStylesGameTests {
             try {
                 h.assertTrue(!RagdollLink.held(flip) && !RagdollLink.held(skid), "Once settled, the player is the ragdoll mod's again");
             } finally { both.run(); }
+            h.succeed();
+        });
+    }
+
+    /** Being put somewhere is no crash either: Ragdoll Reactions threw players off the spot a scene or a command had put them on, about one time in six. */
+    @GameTest(template = "rewind_empty", batch = "styles.ragdoll_put", timeoutTicks = 80)
+    public static void beingPutSomewhereHoldsRagdollReactionsOff(GameTestHelper h) {
+        // (Two with a real connection: a FakePlayer's is never told to go anywhere.)
+        NewHero put = new NewHero(h, ModAbilities.QUAKE_ID, 2, true), turned = new NewHero(h, ModAbilities.QUAKE_ID, 2, true);
+        Runnable both = () -> { put.clean(); turned.clean(); };
+        try {
+            Vec3 at = put.p.position();
+            put.p.teleportTo(h.getLevel(), at.x + 4, at.y, at.z, 90, 0);
+            turned.p.connection.teleport(turned.p.getX(), turned.p.getY(), turned.p.getZ(), 90, 0);
+            h.assertTrue(RagdollLink.held(put.p), "Four blocks in one tick, by the server, is nobody's crash");
+            h.assertFalse(RagdollLink.held(turned.p), "Turning somebody round on the spot holds nothing off");
+        } catch (RuntimeException | AssertionError e) { both.run(); throw e; }
+        h.runAfterDelay(RagdollLink.PUT + 2, () -> {
+            try { h.assertFalse(RagdollLink.held(put.p), "A second later they are the ragdoll mod's again"); } finally { both.run(); }
             h.succeed();
         });
     }
