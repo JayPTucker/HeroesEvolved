@@ -135,7 +135,7 @@ final class PeterLand {
             }, held()),
             new Topic(About.NEED, "How do I go out in that sun?", Know::out, k -> List.of(
                     "In the yellow suit. Lead and rubber, all four pieces, and nothing gets in. You'll look like a pot of mustard. Look like one.",
-                    "Or have a Suit Fabricator stitch lead into whatever you've got on. It does the same, and nobody laughs.",
+                    "Or have a Suit Fabricator stitch lead into what you've got on, all four pieces. It does the same, and nobody laughs.",
                     "And there's a syringe that takes the heat off for a few minutes. Watch the clock, if it's that."), held(SUITS)),
             new Topic(About.NEED, "How's the sun?", k -> k.sun == Stage.TURNED, k -> List.of(
                     "It's only the sun. I stood out in it for an hour, the day after, and I burnt my nose. I've never been so pleased with a nose."), held()),
@@ -186,7 +186,7 @@ final class PeterLand {
                         "Start small. The coils make it bigger, one at a time. You and yours walk straight through, and whoever's inside can always leave. I asked about that first."));
                 says.add(k.came ? "An Alarm Beacon by the door goes off when the tall ones come close, which is just when you'd want to know. And hang a panel of nightglass over your chest, and it's a wall. Remember which wall. I'm still looking for one."
                         : "An Alarm Beacon by the door goes off when something worse than a zombie comes close. And hang a panel of nightglass over your chest, and it's a wall. Remember which wall. I'm still looking for one.");
-                if (k.out()) says.add("And a Sky Shield, for the sun. It's a dome you can't see, and what comes down on it stays off you. Touch it with an empty hand, and it shows you how far it reaches. If your bed's outside the bubble, fit it a Range Upgrade.");
+                if (k.out()) says.add("And a Sky Shield, for the sun. It's a dome you can't see, and what comes down on it stays off you. Touch it with an empty hand, and there's a button that shows you how far it reaches. If your bed's outside the bubble, fit it a Range Upgrade.");
                 return says;
             }, held("force_field_generator", "field_coil", "alarm_beacon", "nightglass_panel")),
             new Topic(About.MAKE, "Something that finds things", ALWAYS, k -> List.of(
@@ -207,8 +207,8 @@ final class PeterLand {
                     held("centrifuge", "synthesis_station")),
 
             // ---------------------------------------------------------- only if he is shown it
-            new Topic(null, "", ALWAYS, k -> k.out() ? List.of("That's a Sky Shield. Get it on your roof, and get it running. Touch it with an empty hand, and you'll see how far it reaches. Range Upgrades push it out.")
-                    : List.of("That's a Sky Shield. It catches lightning, and runs off what it's caught. Touch it with an empty hand, and it shows you how far it reaches. Range Upgrades push it out. What else it's meant to keep off, I couldn't tell you."), held("meteor_deflector")),
+            new Topic(null, "", ALWAYS, k -> k.out() ? List.of("That's a Sky Shield. Get it on your roof, and get it running. Touch it with an empty hand, and there's a button that shows you how far it reaches. Range Upgrades push it out.")
+                    : List.of("That's a Sky Shield. It catches lightning, and runs off what it's caught. Touch it with an empty hand, and there's a button that shows you how far it reaches. Range Upgrades push it out. What else it's meant to keep off, I couldn't tell you."), held("meteor_deflector")),
             new Topic(null, "", ALWAYS, k -> List.of("A Range Upgrade. It goes on by hand, on a Fallfinder, a Sky Shield or a Dampener, and it makes them reach further. After a few they've had enough."), held("dampener_range_upgrade")),
             new Topic(null, "", ALWAYS, k -> List.of("That's ash. That was somebody's, on the way down. I'm sorry. ...If it was nothing you'll miss, dig it in round the beans. They don't mind where it's from."), held("ash")),
             new Topic(null, "", ALWAYS, k -> List.of("That's for the kind of heat you can't see. One of us gives it off, on a bad day. All four pieces, or don't bother. The yellow one's lead and rubber. The other's a runner's, with lead in it as well, and you can dye that."), held(SUITS)),
