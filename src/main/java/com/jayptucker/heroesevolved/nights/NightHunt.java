@@ -87,6 +87,11 @@ final class NightHunt {
 
     boolean has(ServerPlayer p) { return !leaving && group.contains(p); }
     boolean has(Entity e) { return e instanceof EndbornEntity one && pack.contains(one); }
+    /** Whether {@code p} is where it is: any of them near, or, before they are out, one it came for. */
+    boolean near(ServerPlayer p) {
+        if (p.level() != world) return false;
+        return pack.isEmpty() ? group.stream().anyMatch(g -> g.getUUID().equals(p.getUUID())) : alive().stream().anyMatch(e -> e.distanceToSqr(p) < AWAY * AWAY);
+    }
     List<EndbornEntity> alive() { return pack.stream().filter(e -> e.isAlive() && !e.isRemoved()).toList(); }
     /** Whoever it came for and is still on their feet out there. */
     List<ServerPlayer> standing() { return group.stream().filter(p -> p.isAlive() && !p.isRemoved() && !p.isSpectator() && p.level() == world).toList(); }
