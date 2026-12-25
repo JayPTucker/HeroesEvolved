@@ -6,8 +6,8 @@ description: Design and build expressive body motion for the Heroes Evolved mod 
 # Body motion for Heroes Evolved
 
 A power should be readable from the player's body alone, with every effect switched off. **The bar is 2.0's powers:** Aurora,
-Sunborn, Redshift, Worldwalking, Heavyweight, Shade, Overgrowth and Entropy, each with its own way of standing, going and
-striking, and the people in Volume Two's scenes. The user calls their animations great (December 24, 2026). Nothing made
+Sunborn, Redshift, Worldwalking, Heavyweight, Shade, Overgrowth, Entropy, Duplication and Mirage, each with its own way of standing,
+going and striking, and the people in Volume Two's scenes. The user calls their animations great (December 24, 2026). Nothing made
 for 1.6.2 or earlier is a model any more: not its gestures, not its fighting styles, not its numbers.
 
 This skill is the body. The light, matter and shapes round it are

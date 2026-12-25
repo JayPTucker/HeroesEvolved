@@ -291,8 +291,8 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Overgrowth's element is growth. Reactions happen on their own. All of these work now
-but Mirage's, which is what that pair will do. The five newest powers' are described in full in
+Overgrowth's element is growth. Reactions happen on their own. All of these work now.
+The ones between the five from Redshift to Entropy are described in full in
 [new-power-reactions.md](new-power-reactions.md), with what they do as enemies.
 
 | With | What happens |

@@ -229,7 +229,7 @@ public final class PreviewQuiet {
      * fullscreen): the trailer films at exactly 1920 by 1080, and the body-motion sheet crops its first-person cells from
      * an 1100 by 800 window, the shape {@link MotionLint} and {@code tools/first-person-aim.py} assume.
      */
-    private static final java.util.Set<String> KEEP_SIZE = java.util.Set.of("heroes.preview.trailer", "heroes.preview.motion");
+    private static final java.util.Set<String> KEEP_SIZE = java.util.Set.of("heroes.preview.trailer", "heroes.preview.motion", "heroes.preview.sylarpacktraps");
     /**
      * Previews that start with the HUD showing. Every other preview starts as if F1 were pressed, so its photographs show
      * the world rather than the hotbar, and a driver turns {@code hideGui} off for a shot that needs it. These keep it

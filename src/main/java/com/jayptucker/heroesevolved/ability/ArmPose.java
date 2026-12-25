@@ -549,6 +549,18 @@ public enum ArmPose {
     /** The hinge of Chain Reaction (held), the leap of Pile On, elbows linked (held), Plus One's hand held out, and the
      *  awakening (held). */
     DUP_CHAIN, DUP_PILE, DUP_ARMS, DUP_PLUS, DUP_AWAKEN,
+    /** Mirage (mirage/MirageMotion, client/MiragePoses). The show: the arm goes wide and they are meant to watch it (the wolf, driven
+     *  (held), out of the sky, the herd, the giant, leading it (held)). The look: the head goes where the thing isn't (hush, a point
+     *  over the shoulder, both ways at once, stirring them up (held)). The mime: hands on something that isn't there (a wall put up,
+     *  a house folded round them (held), a door painted, a pit, a lie taken back). The clap: it, on the run, and kept shut (held). */
+    MIRAGE_SHOW, MIRAGE_DRIVE, MIRAGE_SKY, MIRAGE_HERD, MIRAGE_TALL, MIRAGE_LEAD, MIRAGE_HUSH, MIRAGE_POINT, MIRAGE_BOTH, MIRAGE_STIR,
+    MIRAGE_FRONT, MIRAGE_HOUSE, MIRAGE_PAINT, MIRAGE_PIT, MIRAGE_TAKE, MIRAGE_CLAP, MIRAGE_CLAP_RUN, MIRAGE_PRESS,
+    /** Misdirection: the false left, look over there, the hammer that isn't there, the foot from under them, just out of reach,
+     *  just in reach, and standing easy. */
+    MIRAGE_JAB, MIRAGE_LOOK, MIRAGE_HAMMER, MIRAGE_LOW, MIRAGE_DODGE, MIRAGE_COUNTER, MIRAGE_IDLE,
+    /** Mirage's tree and its price: come on then, a straight face (held), the heat, Only Light; the ground is lava, a town lifted
+     *  over them (held), the three Supers, and the awakening (held). */
+    MIRAGE_DARE, MIRAGE_FACE, MIRAGE_HEAT, MIRAGE_LIGHT, MIRAGE_LAVA, MIRAGE_FATA, MIRAGE_NOTHING, MIRAGE_SAFE, MIRAGE_FINE, MIRAGE_AWAKEN,
     /** Out of lives in the End (endgame/SpentMotion, client/CutPoses): down on one knee, a fist on the ground, catching their
      *  breath (held); up off it again; and hung in the air in Sylar's hold (held). */
     END_SPENT, END_SPENT_UP, END_HUNG

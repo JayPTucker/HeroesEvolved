@@ -103,6 +103,7 @@ final class AmpTuned {
             case "overgrowth" -> com.jayptucker.heroesevolved.overgrowth.Bark.BARK.fill(p);
             case "entropy" -> com.jayptucker.heroesevolved.entropy.Grey.GREY.fill(p);
             case "duplication" -> com.jayptucker.heroesevolved.duplication.FullHouse.boost(p);
+            case "mirage" -> com.jayptucker.heroesevolved.mirage.Shimmers.SHIMMERS.fill(p);
             case "telekinesis" -> lift(p);
             case "phasing", "invisibility" -> b.at = p.position();
             case "shapeshifting" -> apex(p, true);
@@ -146,6 +147,8 @@ final class AmpTuned {
             case "entropy" -> { if (now % 20 == 0) com.jayptucker.heroesevolved.entropy.Grey.GREY.give(p, 1, false); }
             // One more of them is always on the way.
             case "duplication" -> { if (now % 20 == 0) com.jayptucker.heroesevolved.duplication.FullHouse.HOUSE.gather(p, .08); }
+            // A shimmer that was found out is home again in a second.
+            case "mirage" -> { if (now % 20 == 0) com.jayptucker.heroesevolved.mirage.Shimmers.SHIMMERS.fetch(p); }
             case "telekinesis" -> {
                 // A nosebleed while it holds (not when the Overcharge was given safe: A Thousand Times, the awakening).
                 if (!b.safe && (now - b.overStart) % 20 == 10) { p.invulnerableTime = 0; p.hurt(p.damageSources().magic(), b.backlash); }
@@ -231,6 +234,7 @@ final class AmpTuned {
             case "overgrowth" -> com.jayptucker.heroesevolved.overgrowth.Bark.BARK.strain(p, Math.max(1, Math.round(3 * scale)));
             case "entropy" -> com.jayptucker.heroesevolved.entropy.Grey.GREY.tire(p, 3 * ticks);
             case "duplication" -> com.jayptucker.heroesevolved.duplication.FullHouse.HOUSE.beside(p, 2 * ticks);
+            case "mirage" -> com.jayptucker.heroesevolved.mirage.Shimmers.SHIMMERS.burn(p, Math.max(1, (int) Math.round(3 * scale)));
             case "matter_assembly" -> p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 6 * ticks, 0));
             case "empathic_mimicry" -> Amplification.lock(p, b.power, 8 * ticks);
             case "shapeshifting", "power_absorption" -> Amplification.lock(p, b.power, 6 * ticks);

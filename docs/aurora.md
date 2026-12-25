@@ -221,8 +221,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Aurora's element is iron. Reactions happen on their own. All of them work now but
-Mirage's, which arrives with that power.
+Aurora's element is iron. Reactions happen on their own. All of them work now.
 
 | With | What happens |
 | --- | --- |

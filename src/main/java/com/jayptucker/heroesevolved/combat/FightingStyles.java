@@ -103,7 +103,8 @@ public final class FightingStyles {
             com.jayptucker.heroesevolved.shade.ShadowboxingStyle.STYLE,
             com.jayptucker.heroesevolved.overgrowth.WillowStyle.STYLE,
             com.jayptucker.heroesevolved.entropy.OpenHandStyle.STYLE,
-            com.jayptucker.heroesevolved.duplication.TagStyle.STYLE);
+            com.jayptucker.heroesevolved.duplication.TagStyle.STYLE,
+            com.jayptucker.heroesevolved.mirage.MisdirectionStyle.STYLE);
 
     private FightingStyles() {}
 

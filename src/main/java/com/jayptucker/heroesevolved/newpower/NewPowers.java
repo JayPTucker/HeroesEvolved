@@ -25,12 +25,14 @@ public final class NewPowers {
     public static final ResourceLocation OVERGROWTH = id("overgrowth");
     public static final ResourceLocation ENTROPY = id("entropy");
     public static final ResourceLocation DUPLICATION = id("duplication");
+    public static final ResourceLocation MIRAGE = id("mirage");
     private static final Set<ResourceLocation> ALL = Set.of(AURORA, SUNBORN, WORLDWALKING, REDSHIFT,
             HEAVYWEIGHT,
             SHADE,
             OVERGROWTH,
             ENTROPY,
-            DUPLICATION);
+            DUPLICATION,
+            MIRAGE);
 
     /** The main four: dealt before any other. Worldwalking goes the blade's own way; the rest are {@link #FIRST}. */
     public static final List<ResourceLocation> MAIN = List.of(WORLDWALKING, REDSHIFT, AURORA, SUNBORN);
@@ -38,10 +40,9 @@ public final class NewPowers {
     public static final List<ResourceLocation> FIRST = List.of(REDSHIFT, AURORA, SUNBORN);
     /**
      * The powers the new world gives out ({@link Sleepers}): everyone's comes from here. Worldwalking is only ever its
-     * bearer's. Mirage joins by being added here once it is built; what may not lead to it is already
-     * in {@link Draw}.
+     * bearer's. What may not lead to which is in {@link Draw}.
      */
-    public static final List<ResourceLocation> DRAWN = List.of(AURORA, SUNBORN, REDSHIFT, HEAVYWEIGHT, SHADE, OVERGROWTH, ENTROPY, DUPLICATION);
+    public static final List<ResourceLocation> DRAWN = List.of(AURORA, SUNBORN, REDSHIFT, HEAVYWEIGHT, SHADE, OVERGROWTH, ENTROPY, DUPLICATION, MIRAGE);
 
     /** Every one of them, the main four first. */
     public static List<ResourceLocation> all() {
@@ -63,7 +64,8 @@ public final class NewPowers {
                 || SHADE.getPath().equals(path)
             || OVERGROWTH.getPath().equals(path)
             || ENTROPY.getPath().equals(path)
-            || DUPLICATION.getPath().equals(path);
+            || DUPLICATION.getPath().equals(path)
+            || MIRAGE.getPath().equals(path);
     }
 
     /** Whether {@code p} wields {@code power} now: their own, awakened and not silenced, or borrowed. */

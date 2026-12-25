@@ -1,13 +1,19 @@
-# Mirage (design draft)
+# Mirage
 
-**Status:** designed December 22, 2026; **not built.** One of 2.0's ten new power sets
-([2.0-plan.md](2.0-plan.md), section 5), on the kit Aurora, Sunborn and [Worldwalking](worldwalking.md) share. Its
-moving effect sketches and its skill tree are drawn (see "For agents"). It waits for the user's review; every name,
-number and line of text here is a suggestion.
+One of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5), built December 24, 2026 on the kit
+[Aurora](aurora.md), [Sunborn](sunborn.md) and [Worldwalking](worldwalking.md) share. It wakes in its owner in [the
+new world](the-new-world.md#a-new-power): how is under [How it wakes](#how-it-wakes). It was built as it was designed;
+what was chosen on the way is under [Still to decide](#still-to-decide).
 
-**Changed the same day.** The first draft put false copies of you on the field, and so does
-[Duplication](duplication.md). The user said the two felt too similar, and they were right. Now every copy of a person
-belongs to Duplication, and Mirage lies about everything else.
+## How it wakes
+
+The first time its owner is about to lose a fight, be shot or be caught in a blast (never for a friend); or by itself, at
+the first dawn after a whole night.
+
+Something has them cornered. They throw up their arms and shut their eyes, and nothing comes. When they look there is a
+wall there, made of the ground they are standing on, and whatever swung at them is walking along it, feeling for the end.
+They put out a hand to touch it, and it goes straight through, and the wall falls to pieces. With nobody there, it is
+still a wall where there wasn't one.
 
 ## The idea: it's only real if they believe it
 
@@ -214,6 +220,18 @@ second; Level 30 holds a third. Every node is an interaction, not a stat bonus.
 You get 33 skill points by Level 30 and the whole tree costs about 50, so a build is a choice. Any earlier skill in the
 same branch opens the next.
 
+### Doubt (what they do once they've been fooled)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Own Goal** | Passive | A shot that goes through a lie and hits one of their own is blamed on whoever shot it |
+| 3 | **Once Bitten** | Passive | A foe that has caught a lie out takes the next real thing for one too. For 2 seconds it won't strike at you |
+| 6 | **Red-Handed** | Passive | Hit a foe while it's off balance and the shimmer it cost you comes home |
+| 6 | **Further Than You Look** | Active | For 6 seconds you look one step nearer than you are. Blows fall short |
+| 10 | **Straight Face** | Active | Stand your ground for up to 2 seconds. A blow that comes goes through you as if you were the lie, and the striker falls past you |
+| 14 | **Long Story / Short Story** | Evolution | See above |
+| 18 | **Three Times Fooled** | Capstone | Fool the same foe three times and it gives up. It stands there for 4 seconds, believing nothing. A boss loses its next blow instead |
+
 ### Alarms (lies about what's coming, and who did it)
 
 | Level | Node | Kind | What it does |
@@ -230,25 +248,13 @@ same branch opens the next.
 
 | Level | Node | Kind | What it does |
 | --- | --- | --- | --- |
-| 1 | **Out of Nowhere** | Passive | Your first shot or blow from behind a False Front is a critical one |
-| 3 | **Haystack** | Passive | You or a friend, falling to your death within 24 blocks, land in a heap of hay that wasn't there. Once every 20 seconds |
+| 1 | **Haystack** | Passive | You or a friend, falling to your death within 24 blocks, land in a heap of hay that wasn't there. Once every 20 seconds |
+| 3 | **Out of Nowhere** | Passive | Your first shot or blow from behind a False Front is a critical one |
 | 6 | **Spitting Image** | Active | A picture of any building up to 16 blocks a side, stood up somewhere else for ten minutes. Good for a false village, or for seeing how your next house will look |
 | 10 | **Long Front / Moving Picture** | Evolution | See above |
 | 10 | **Vacant Lot** | Active | Touch a building. For a minute there's nothing there but grass, and raiders and monsters walk on by |
 | 14 | **Long Way Down** | Passive | When a pit of yours comes true it's a deep one. They need 5 seconds to climb out, not 2 |
 | 18 | **Good Enough for Us** | Capstone | Your False Fronts are real to your friends: they stop shots, and hold anyone who climbs on them |
-
-### Doubt (what they do once they've been fooled)
-
-| Level | Node | Kind | What it does |
-| --- | --- | --- | --- |
-| 1 | **Own Goal** | Passive | A shot that goes through a lie and hits one of their own is blamed on whoever shot it |
-| 3 | **Once Bitten** | Passive | A foe that has caught a lie out takes the next real thing for one too. For 2 seconds it won't strike at you |
-| 6 | **Red-Handed** | Passive | Hit a foe while it's off balance and the shimmer it cost you comes home |
-| 6 | **Further Than You Look** | Active | For 6 seconds you look one step nearer than you are. Blows fall short |
-| 10 | **Straight Face** | Active | Stand your ground for up to 2 seconds. A blow that comes goes through you as if you were the lie, and the striker falls past you |
-| 14 | **Long Story / Short Story** | Evolution | See above |
-| 18 | **Three Times Fooled** | Capstone | Fool the same foe three times and it gives up. It stands there for 4 seconds, believing nothing. A boss loses its next blow instead |
 
 ### Truth (opens at Level 20)
 
@@ -294,24 +300,24 @@ Found by experimenting, not bought. Found once, they're yours for good.
 | **Eyes Up** | Look straight up in the half second before you hit the ground | You never believed in the fall. The one way to land unhurt |
 | **Cock Crow** | Cry Wolf at night, with an egg in your hand | A cock crows, the sky goes pale in the east, and everything that burns by day runs for the shade. For 10 seconds, anyway |
 | **Two Liars** | Two Mirages look at the same lie | It's believed at once. They've each been told about it |
-| **Make Yourself at Home** | Sit down in your own false house for 5 seconds | Every shimmer you have comes home |
+| **Make Yourself at Home** | Sit still in your own false house for 5 seconds | Every shimmer you have comes home |
 
 ## Reactions
 
-Mirage's element is light that lies. Reactions happen on their own. Sunborn's, Worldwalking's, Redshift's and Shade's
-pages already promise theirs; the others arrive with the powers they need.
+Mirage's element is light that lies. Reactions happen on their own, and nobody presses
+anything. All of these work now.
 
 | With | What happens |
 | --- | --- |
-| Aurora (iron) | Her lights throw shadows every way at once. Until they fade, nobody can tell which thing has none of its own |
-| Sunborn (light) | Your lies are made of light: Sunborn's beam passes straight through them, and Sun Shield drinks them |
-| Worldwalking (the between) | Seams show what is real: a lie seen through one isn't there |
-| Redshift (speed) | A wolf set on Redshift's road runs it, too fast for anybody to stop and doubt. It's believed by the time it arrives |
-| Shade (shadow) | What isn't there casts no shadow, so Shade always knows what's real. Shade can lend a lie a shadow, and then nobody else knows |
-| Duplication (copies) | One of their bodies leans on your false wall, or scratches your false wolf behind the ears. That's all the proof anybody needs: it's believed at once |
-| Heavyweight (strength) | A thrown thing leaves with two false ones beside it, and nobody can tell which has the weight |
-| Overgrowth (growth) | A false hedge with a real one hidden in it. Foes who've learned to walk through walk into thorns |
-| Entropy (decay) | Nothing false ever ages. Rot a street, and the wall that stays fresh is the lie. But a foe worn out by Entropy believes twice as fast |
+| Aurora (iron) | **Too Many Shadows.** Her lights throw shadows every way at once. Until they fade, nobody can tell which thing has none of its own |
+| Sunborn (light) | **Drink It In.** Your lies are made of light: Sunborn's beam passes straight through them, and Sun Shield drinks them |
+| Worldwalking (the between) | **Not There.** Seams show what is real: a lie seen through one isn't there |
+| Redshift (speed) | **Run With It.** A wolf set on Redshift's road runs it, too fast for anybody to stop and doubt. It's believed by the time it arrives |
+| Shade (shadow) | **Borrowed Shadow.** What isn't there casts no shadow, so Shade always knows what's real. Shade can lend a lie a shadow, and then nobody else knows |
+| Duplication (copies) | **Ask Anybody.** One of their bodies leans on your false wall, or scratches your false wolf behind the ears. That's all the proof anybody needs: it's believed at once |
+| Heavyweight (strength) | **Find the Lady.** A thrown thing leaves with two false ones beside it, and nobody can tell which has the weight |
+| Overgrowth (growth) | **Mind the Thorns.** A false hedge with a real one hidden in it. Foes who've learned to walk through walk into thorns |
+| Entropy (decay) | **Too Tired to Doubt.** Nothing false ever ages. Rot a street, and the wall that stays fresh is the lie. But a foe worn out by Entropy believes twice as fast |
 
 ## The world feeds it (never switches it off)
 
@@ -345,107 +351,27 @@ These wait for the crossing and the story of 2.0.
 
 - **Who gets it:** it's one of the sets handed out at random, but never to someone who had Invisibility, Telepathy or
   Shapeshifting. The plan says nobody gets something close to what they had.
-- **Awakening:** something has them cornered. They throw up their hands and shut their eyes. Nothing comes. When they look,
-  there's a wall there, and the monster is walking along it, feeling for the end. They put out a hand to touch it, and it
-  goes straight through.
+- **Awakening:** built ([How it wakes](#how-it-wakes)).
 - **What the scientist says:** he explains why a hot road looks wet: air bends light, and your eye believes it (right). He
   thinks a camera wouldn't be fooled (wrong: the light is really there). And he thinks your wall only held because
   monsters are stupid (wrong: it held because it was believed, and he walks round it himself).
 - **At the turning** (suggested): on the last day a Mirage can hang a calm blue sky over the town, so people stop running
   and start walking.
 
-## Open for the user
+## Still to decide
 
-1. **May a lie hurt?** The plan had Mirage as decoys and distraction, with nothing that hurts. I let lies **come true for
-   one blow, if they're believed**, so it can win a fight alone. Is that the power you want?
+Each was built the way the design suggested. Say the word and it changes.
+
+1. **A lie may hurt.** Believed, it comes true for one blow, so a Mirage can win a fight alone.
 2. **The split.** Duplication has every copy of a person. Mirage has wolves, walls, a giant and a floor of lava, and never
-   shows anybody twice. Is that far enough apart?
+   shows anybody twice.
 3. **Players: looking is believing.** A lie gets stronger while an enemy player looks at it, and they beat it by looking
-   away or looking for a shadow. Nothing is ever done to their controls. Fair?
-4. **Only Light.** Is it the right price, needing somebody to touch you?
-5. **Don't Look Down.** It's a joke that's also how you travel. Do you like it, or should Mirage travel some other way?
-6. **Vacant Lot and Spitting Image** hide a building or show one somewhere else. *Suggested: keep both, and on servers
-   let only the land's owners use them there.*
-7. **Who never draws it.** *Suggested: anyone who had Invisibility, Telepathy or Shapeshifting.*
-8. **The colours:** sand, rose and pale lilac. I checked them side by side and they don't read as a flag to me. Do they
-   to you?
+   away or looking for a shadow. Nothing is ever done to their controls.
+4. **Only Light's price:** somebody has to touch you. Nobody near, and it lasts its time.
+5. **Don't Look Down** is a way to walk on air that anybody can break by looking.
+6. **Spitting Image and Vacant Lot** are kept. On a server only somebody who may build there can use them on a building.
+7. **Who gets it:** never someone who had Invisibility, Telepathy or Shapeshifting.
+8. **The colours:** sand, rose and pale lilac.
 9. **The names:** Cry Wolf, Come True, False Front, Turncoat, Tall Tale; Heatstroke, Only Light; Misdirection.
-10. Anything to cut, or any move you want that isn't here.
-
-## For agents (when building)
-
-- Read [new-powers.md](agents/new-powers.md) first, then [worldwalking.md](agents/powers/worldwalking.md) (the closest
-  model), [shapeshifting.md](agents/powers/shapeshifting.md), [invisibility.md](agents/powers/invisibility.md),
-  [kit-design.md](agents/kit-design.md), [fighting-styles.md](agents/fighting-styles.md) and the animation skill. The
-  power id is `mirage`.
-- **What it takes from the shared kit:** `Press`, `Casts`, `Reserve` (shimmers; Heatstroke is its surge), `Techniques`,
-  the compass tree's `Theme`, and `Cast.stands` so a lie never outlives its cast.
-- **One lie, one class.** A `Lie` holds its kind, place, owner, belief (0 to 3, a float), age and state (told, true,
-  found out, taken back). `MirageGeometry` holds the ticks both sides read: 8 from shadow to blow, 6 to fold. The four
-  kinds are styles of it, not four systems.
-- **Never draw a person.** No lie uses `Likeness`, `ShapeDecoy` or a player's or mob's own model as a double. That is
-  Duplication's look, and keeping it out is the whole point of this draft. Turncoat's false blow is one arm, for a
-  second, on the body it belongs to.
-- **The frights are one entity,** unsaved, with no drops, no hitbox and no AI. The wolf and the cattle use vanilla's own
-  models and coats, so they look like the real ones. The thing with wings, the snake and the giant are ours. The server
-  steers them.
-- **Belief is asked in one place** (`Belief.believes(entity, lie)`), so bosses, wolves, rain, dark, "fool me once" and the
-  asylum's rules are branches there and nowhere else.
-- **Giving ground is one goal,** `GiveGround`, added to believers only and above their attack goal. It adds up a push away
-  from every lie that foe believes and asks the path finder for somewhere to stand. No path means it's cornered: 30 ticks
-  later it drops the goal and strikes the nearest lie. Never move a mob by hand.
-- **Mobs and walls:** a False Front needs two hooks, both for believers only: its cells count as blocked in the path
-  evaluator, and as opaque in `Sensing.hasLineOfSight`. Wrap them with MixinExtras; never `@Redirect`. Re-path only when a
-  front goes up or comes down.
-- **Turncoat** hands the blamed foe to its side as a target the way `Captives.hunt` does for held foes. The false arm is
-  one more pose drawn over the real model, on clients only.
-- **Sounds are lies too.** The hiss, the rude word and the footsteps are ordinary sounds sent from a place, plus one step
-  of belief for whoever could hear them. A mob with no ears (`Sensing` has a tag for it) doesn't turn round.
-- **Players:** belief from looking is worked out on the server from their view ray, a few times a second. Never send the
-  viewer's client anything that says it's a lie.
-- **Who sees what is decided by the server.** Only the owner and `Allies.allied` get the lie flag; everyone else gets an
-  ordinary-looking entity or picture. A modified client must find nothing to read. During Heatstroke the owner stops
-  getting the flag too.
-- **False blocks are drawn, never placed.** A `Front` is a list of states and offsets, meshed once per client. Placing
-  through one just works, because nothing's there. Refuse positions on the "can't cover" list on the server, and drop a
-  front if one of those turns up under it.
-- **The shadow is the telegraph.** Vanilla's round entity shadow is off for a lie (shadow radius 0) and comes on at the
-  clap, shrinking to size as the blow arrives. With shaders on, a lie must be left out of the shadow pass too. Fronts
-  and Fata Morgana lay their own flat shadow.
-- **A pit never moves anybody below ground.** Foes in one are held on the spot and drawn lower, like Nothing Under Them,
-  so nobody suffocates, falls out of the world or is lost on a reload.
-- **The giant is a picture as high as belief has climbed.** Cut the model at the belief height and draw heat above it. It
-  never pushes anything, and it stops at a ceiling. `MirageGeometry` gives the boot's place, so the shadow and the stamp
-  agree.
-- **Just Out of Reach moves you, not the ground.** It's a real step back of up to 3 blocks, checked for walls and edges
-  like any dodge. The ground sliding open is only drawn.
-- **The Floor Is Lava** never touches the fluid. It's drawn over the top of each block, and believers get a goal to stand
-  on anything higher. It leaves doors, chests and beds showing.
-- **Come True is real damage from the owner,** so PvP rules, claims, teams, bosses' locks and `Dampening` all apply.
-  A blow is one hit multiplied by the steps, never three hits: the hurt timer would eat two.
-- **Walking on air** copies Superspeed's water surface: checked on both sides, only for the walker. Looking down is a
-  pitch past 50 degrees with 10 ticks of grace. Fall distance is never reset, except by Eyes Up. Tell the server's fly check.
-- **Jade and JEI:** Jade must name a lie as what it pretends to be, to foes, and as "a lie" to its own side. The false
-  blocks give no plate at all. See [compat.md](agents/compat.md).
-- **It has to sound like nothing.** A wolf that isn't there makes no footsteps. Telling one is a soft breath of air; belief is a low steady
-  tone that settles; the clap is dry and close; being found out is paper sliding off a table. The way
-  [audio.md](agents/audio.md) says.
-- **Numbers to check first in play:** the second a step takes, the second and a half a cornered foe waits, and the 10
-  seconds of "fool me once". Between them they set how fast the power is.
-- **Effect sketches** (December 22, 2026): `tools/effect-sketches/mirage.html` (`mirage.js`, on the same `kit.js` and
-  `app.js`), the themed tree `mirage-tree.html`, and this page as `mirage-plan.html` (made from this file by
-  `plan-page.py mirage`: change this file and run it again), on the same private page as the others
-  (https://claude.ai/artifact/DsYMVKw6RNZJQpf71d7xtK). Its five rules are the power's look:
-  1. **Sand is a lie nobody believes yet, rose is belief, lilac is nothing at all.** Whatever is in the lie keeps its own
-     colours. Only the cuts glow.
-  2. **Level slices.** They slide in to make a lie, stop sliding from the feet up as it's believed, and part when it's
-     found out. Never fade a lie in or out.
-  3. **A pool of sky under every lie,** with the lie upside down in it. Only its own side sees it, until it comes apart.
-  4. **No shadow, until it's true.** Then the shadow lands first and the blow second.
-  5. **The body points the wrong way.** Big open hands and a look to one side; the thing itself happens on the other.
-- **Most scenes have a "Seen by" switch,** because half the design is in the difference. Photograph both when it's built.
-- **Slicing works on any model:** the sketch clips every box between two heights and moves the piece sideways
-  (`mirage.js`, `cut`). In the mod, wrap the vertex consumer and split quads at the slice heights, or do it in the shader
-  from the height above the feet.
-- **Don't let the three colours sit together as three even stripes.** Pink, white and pale blue, or orange, white and
-  pink, are flags. Sand turns into rose along a rim; the lilac is only ever inside a pool.
+10. **Changed from the design:** Haystack is a Level 1 skill and Out of Nowhere a Level 3 one. The design had them the
+    other way round, but Out of Nowhere needs a False Front to strike from, and that opens at Level 3.

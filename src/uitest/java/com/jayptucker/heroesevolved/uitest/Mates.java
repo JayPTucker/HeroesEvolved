@@ -68,6 +68,7 @@ final class Mates {
             com.jayptucker.heroesevolved.shade.ShadePreviewLink.reset(mate);
             com.jayptucker.heroesevolved.overgrowth.OvergrowthPreviewLink.reset(mate);
             com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.reset(mate);
+            com.jayptucker.heroesevolved.mirage.MiragePreviewLink.reset(mate);
         }
         HERE.clear();
         WorldwalkingPreviewLink.alone();
@@ -77,5 +78,6 @@ final class Mates {
         com.jayptucker.heroesevolved.heavyweight.HeavyweightPreviewLink.reset(p);
         com.jayptucker.heroesevolved.shade.ShadePreviewLink.reset(p);
         com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.reset(p);
+        com.jayptucker.heroesevolved.mirage.MiragePreviewLink.reset(p);
     }
 }
