@@ -210,6 +210,8 @@ final class SetDown {
         if (s.isAir() || s.getProperties().isEmpty() && s.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) return;
         BlockState joined = Block.updateFromNeighbourShapes(s, level, p);
         if (!joined.isAir() && !joined.canSurvive(level, p)) joined = Blocks.AIR.defaultBlockState();
+        // A store stands whatever is round it now, or what is in it would go with it (a freezer that wants nothing on top).
+        if (joined.isAir() && stores.contains(p)) return;
         if (joined != s) level.setBlock(p, joined, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 

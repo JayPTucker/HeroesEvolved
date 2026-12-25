@@ -713,10 +713,15 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
 - **What a block holds is burned in its saved data** (`Stores`), wherever in it a compound has an item's `id` and a `count`.
   That handles any mod's chest without a class of its own, and never counts a stack twice, as item handlers do (a drawer
   controller or a vault shows its neighbours' contents). Which blocks: `Container`s, and the tag
-  `fall_brings_with_contents` for the rest. `fall_turns_to_ash` wins over both: ender chests and our own machines are there.
+  `fall_brings_with_contents` for the rest (Every Compat's copies of Functional Storage's drawers by their name: no list could
+  hold them all). `fall_turns_to_ash` wins over both: ender chests and our own machines are there. **A store that isn't in
+  the tag is lost with everything in it**, without a word, so try a new mod's: `StoresGameTests` fills every store that is
+  installed, breaks the hall and looks in each afterwards. What needed code of its own in `Stores`: a storage cell writes its
+  count as `#`, a compacting drawer writes one lot three times, a barrel writes a picture of its front, and a QIO drive
+  writes numbers only Mekanism can read (`QioDrives`). Refined Storage's disks only name a storage both worlds share.
 - **A copied block's data can point at the block it was copied from.** Create's vaults save their controller's position, so a
   landed vault opened the old one's contents, unburnt. `Stores.read` makes each a single new block that finds its
-  neighbours again. And **set every block down first, then load what is in them:** vaults join up as they are placed, and
+  neighbours again, and takes a QIO array off its frequency. And **set every block down first, then load what is in them:** vaults join up as they are placed, and
   loading each at once took them apart, half joined.
 - **Trying real mods without adding them to the build:** put their jars in the `mods` folder of a test run's game directory
   (a copy of `tools/test.init.gradle` with another folder and one more `srcDir` for a throwaway test). Jars inside jars load

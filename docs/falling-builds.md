@@ -42,7 +42,7 @@ Your build in the old world is **not touched**. What falls is a copy.
 | What | What happens to it |
 | --- | --- |
 | Blocks of a mod left out of the new world ([the config's](the-new-world.md) `excludedMods`; `alwaysKeep` wins), or no longer installed | Always destroyed |
-| Chests, barrels, shulker boxes, furnaces, hoppers and whatever else keeps things in it (Create's vaults and toolboxes, drawers, cabinets and other mods' chests too) | **Every one comes through,** and **half of the stacks inside are ash**, picked at random over all of them together |
+| Chests, barrels, shulker boxes, furnaces, hoppers and whatever else keeps things in it (Create's vaults and toolboxes, drawers, cabinets, fridges, bins, shipping containers, gun racks, storage drives and other mods' chests too) | **Every one comes through,** and **half of the stacks inside are ash**, picked at random over all of them together |
 | Blocks that do something: machines, spawners, beacons, enchanting tables. Ender chests too: what is in them isn't in the build | Destroyed |
 | Valuable blocks: ores, blocks of metal or gems, netherite and the like (tag `heroesevolved:fall_turns_to_ash`) | Always ash |
 | Leaves, plants, water, fire | Burnt away |
@@ -60,6 +60,14 @@ that will be.
 - A stack burns whole and leaves as much Ash in its slot. The share is the server's to set
   (`chestAshPercent`, [the-new-world.md](the-new-world.md)).
 - A shulker box or bundle inside a chest comes through, and what is in it burns like the rest.
+- A drawer that shows one thing in several sizes (blocks, ingots, nuggets) is one stack: all of it comes or all of it burns.
+- **Storage networks:** the drives come, their cables and controllers don't, so take the cells and disks out by hand.
+  - An **AE2** cell always comes, and half of the kinds of item in it are ash.
+  - A **QIO** drive always comes too, and half of the kinds in it are gone. Its drive array is on no frequency any more.
+  - A **Refined Storage** disk is one stack: it burns whole, or comes with everything on it. It is the same storage as the old
+    one, so what you take out in the new world is gone from the old one too.
+- Gem cases and enchantment libraries (Apotheosis) keep all they had: those aren't stacks.
+- A store stands even where it couldn't be placed (a freezer with something on top).
 - Items of a mod left out of the new world are always ash, and so are old radios. They count toward the half.
 - The story's one-of-a-kind things (Hiro's sword, the Haitian's necklace and the like) are never copied: the real one is
   still in the chest in the old world. **Carry those yourself.**
