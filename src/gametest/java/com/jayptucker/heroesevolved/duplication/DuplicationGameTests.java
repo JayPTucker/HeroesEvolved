@@ -550,8 +550,9 @@ public final class DuplicationGameTests {
         Pillager foe = hero.foe(0, 2.4, false);
         double[] top = {0}, far = {0}, had = {0};
         boolean[] again = {false};
-        // The arena has a lid six blocks up: there is a hole in it over the foe for as long as this takes.
-        List<BlockPos> lid = BlockPos.betweenClosedStream(foe.blockPosition().offset(-1, 0, -1), foe.blockPosition().offset(1, 9, 1)).map(BlockPos::immutable)
+        // The arena has a lid six blocks up: there is a hole in it over the foe for as long as this takes, wide enough for wherever it
+        // strolls to first (it has a mind of its own, and now and then it was heaved into the edge of a small one).
+        List<BlockPos> lid = BlockPos.betweenClosedStream(foe.blockPosition().offset(-3, 3, -3), foe.blockPosition().offset(3, 9, 3)).map(BlockPos::immutable)
                 .filter(at -> h.getLevel().getBlockState(at).is(Blocks.BARRIER)).toList();
         lid.forEach(at -> h.getLevel().setBlock(at, Blocks.AIR.defaultBlockState(), 2));
         hero.check(() -> { DupFixtures.out(hero, 2); foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400); foe.setHealth(400); });
