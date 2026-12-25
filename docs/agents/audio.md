@@ -121,6 +121,28 @@ minute.
 - **A limiter that always reports the same reduction is reporting itself:** `np.convolve(..., "same")` pads with zeros, so
   the gain halved at both ends of the file. Pad with the edge value.
 
+**The wail.** The user's verdict on the first version (December 25, 2026): "really good", and "the one thing that was
+really missing was the vocals", the high wordless "Heeeea" that is "a signature in most Heroes music". So a track of ours
+that wants to sound like the series needs one, on a line of our own. `tools/music/voice.py` sings it: single periods of a
+real singer's held notes laid down again at our pitch and pace, never formants or an oscillator. The singers are VocalSet
+1.2 (zenodo.org/records/1442513, **CC BY 4.0**: Wilkins, Seetharaman, Wahl and Pardo, "VocalSet: A Singing Voice Dataset",
+2018), in `build/vocalset/FULL`, never committed. **A track that ships with this voice needs that credit in its sound
+folder's `credits.txt`.** Only the nine women's straight, forte, soft and belted notes on ee, eh and ah are there (250 MB,
+fetched out of the 2.1 GB archive by byte range).
+
+- **Choose the singer by measuring, not by name.** The voice in Peter's theme on C5 has its second and fourth harmonics
+  4 to 8 dB under the first and a hole of 22 dB between them: that is "eh", not "ee" or "ah". Soprano `f7` comes within 6 dB
+  of it with about half of her belted take under the straight one (`Voice(..., belted=.55)`); all belt is 12 dB off, too hard.
+- **The cry is in how it opens, not in the pitch.** In the reference the first harmonic holds level for four seconds
+  while everything over 1.8 kHz rises 25 dB, then falls away. `call(opening=...)` does that: dark "ee" at first, widest at
+  the step up in the middle, "ah" on the way down. With loudness alone driving it the rise was only 14 dB.
+- **Carry a belted note up, not a soft one.** Above F5 the set has only quiet head voice, dull and flute-like, so
+  `Voice.pick` weighs how hard a note was sung over how near its pitch is.
+- **Stay off the ends of a recorded note:** the last periods before a singer lets go crackle, and each time the reader reached
+  one a burst of roughness stood in the spectrogram.
+- **Everyone else steps back while it calls** (`GIVE_WAY` in the song: 1 to 4 dB). Measure how far the voice's harmonics
+  stand over the rest from 400 to 6,000 Hz: -1 to +6 dB in Peter's theme, 0 to +10 here.
+
 ### Reusable patterns from the first recorded track
 
 - **Even levels on a sample's loudest stretch, not its start.** The bowed glass and vibraphone swell in slowly, so

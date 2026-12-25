@@ -1,6 +1,6 @@
 """One recorded singer, singing our own line: the high wordless call the series' music is known by.
 
-    v = Voice("f?")                                   # one singer of VocalSet (build/vocalset, never committed)
+    v = Voice("f7")                                   # one singer of VocalSet (build/vocalset, never committed)
     v.call(out, start, [("C5", .9), ("F5", 2.6), ("Eb5", .4), ("C5", 2)], dyn=[(0, .3), (2, .7), (5, .1)],
            vowels=[(0, "i"), (2.5, "i"), (4, "a")])
 
@@ -148,8 +148,13 @@ class Reader:
 
     def __init__(self, take, rng):
         self.take, self.rng = take, rng
+        # Only the settled middle: the last periods before a singer lets go of a note crackle and droop.
         last = len(take.marks) - 6
-        self.lo, self.hi = int(.08 * last) + 3, last
+        lo, hi = int(.08 * last) + 3, int(.93 * last)
+        rough = np.flatnonzero(np.abs(np.diff(take.wobble)) > .08)
+        lo = max([lo] + [k + 8 for k in rough if k < last * .35])
+        hi = min([hi] + [k - 8 for k in rough if k > last * .65])
+        self.lo, self.hi = lo, max(hi, lo + 20)
         self.at = float(self.lo + rng.uniform(0, .15) * (self.hi - self.lo))
         self.way = 1
 
@@ -172,7 +177,7 @@ LOUD = {"pp": .15, "straight": .45, "messa": .5, "vibrato": .6, "forte": .9, "be
 
 
 @functools.lru_cache(maxsize=None)
-def takes(singer, wanted=("straight", "forte", "pp"), vowels="iea"):
+def takes(singer, wanted=("straight", "belt"), vowels="iea"):
     """Every held note of one singer, in the techniques named."""
     import soundfile as sf
     out = []
@@ -197,14 +202,17 @@ def takes(singer, wanted=("straight", "forte", "pp"), vowels="iea"):
 
 
 class Voice:
-    def __init__(self, singer=None, sources=None, seed=5):
+    def __init__(self, singer=None, sources=None, seed=5, belted=.6):
+        """`belted`: how much of the loudest moment is the singer's belted take, the rest being the plain straight one."""
         self.takes = sources or takes(singer)
+        self.belted = belted
         self.rng = np.random.default_rng(seed)
 
     def pick(self, note, vowel, loud):
-        """The take that has to be bent least: pitch first, then how hard it was sung."""
+        """The take to read: the right vowel, then how hard it was sung, then the one bent least. (A cry is hard to fake
+        from a soft note, but easy to carry up half an octave: the mouth stays as it was.)"""
         def cost(t):
-            return abs(t.note - note) + 5 * (t.vowel != vowel) + 2.5 * abs(t.loud - loud) + (1.0 if t.seconds < 1.2 else 0)
+            return .45 * abs(t.note - note) + 5 * (t.vowel != vowel) + 8 * abs(t.loud - loud) + (.4 if t.seconds < 1.2 else 0)
         return min(self.takes, key=cost)
 
     def contour(self, notes, slide=.13, scoop=2.0, seed=0):
@@ -237,9 +245,10 @@ class Voice:
         return t, p
 
     def call(self, out, start, notes, dyn, vowels=((0, "i"),), pan=0.0, gain=1.0, attack=.16, release=.9, slide=.13, scoop=2.0,
-             seed=1):
+             seed=1, opening=None):
         """One breath. `notes` [(note, seconds)], `dyn` [(seconds from the start, 0..1)], `vowels` [(seconds, vowel)]: the
-        mouth moves from each to the next."""
+        mouth moves from each to the next. `opening` [(seconds, 0..1)]: how open and how belted the tone is, from a closed
+        dark one to the full cry; left out, it follows the loudness."""
         rng = np.random.default_rng(seed)
         notes = list(notes)
         total = sum(s for _, s in notes) + release
@@ -249,6 +258,7 @@ class Voice:
         y = np.zeros(n + 4096)
         weight = np.zeros(n + 4096)
         dt, dv = [p[0] for p in dyn], [p[1] for p in dyn]
+        ot, ov = zip(*(opening or [(t, min(1, max(0, (d - .3) / .6))) for t, d in dyn]))
         names = [v for _, v in vowels]
         vt = [v[0] for v in vowels]
         edges = np.concatenate([[0], np.cumsum([s for _, s in notes])])
@@ -263,7 +273,6 @@ class Voice:
         at = 0.002
         while at < total - .01:
             m = float(np.interp(at, t, pitch))
-            d = float(np.interp(at, dt, dv))
             # Which recordings this moment is made of, and how much of each.
             i = min(int(np.searchsorted(edges, at, "right")) - 1, len(notes) - 1)
             near = [(P.midi(notes[i][0]), 1.0)]
@@ -273,11 +282,11 @@ class Voice:
             pos = float(np.interp(at, vt, range(len(vt))))
             v0, vz = int(pos), pos - int(pos)
             mouth = [(names[v0], 1 - vz)] + ([(names[v0 + 1], vz)] if vz > 0 else [])
-            hard = np.clip((d - .3) / .5, 0, 1)
+            hard = self.belted * float(np.interp(at, ot, ov))
             parts = {}
             for note, a in near:
                 for vowel, b in mouth:
-                    for loud, c in ((.3, 1 - hard), (.9, hard)):
+                    for loud, c in ((.4, 1 - hard), (1.0, hard)):
                         if a * b * c > .01:
                             r = reader(note, vowel, loud)
                             parts[id(r)] = (r, parts.get(id(r), (r, 0))[1] + a * b * c)
@@ -301,9 +310,9 @@ class Voice:
         s = np.arange(n) / RATE
         d = np.interp(s, dt, dv)
         env = np.sin(np.clip(s / attack, 0, 1) * np.pi / 2) ** 2 * np.cos(np.clip((s - total + release) / release, 0, 1) * np.pi / 2) ** 2
-        # Harder is brighter, on top of what the takes themselves do.
-        soft = P.lowpass(y, 1500, 1)
-        k = np.clip(d * 1.25, 0, 1)
+        # Open is brighter, on top of what the takes themselves do: the top half of the tone comes in as the note goes on.
+        soft = P.lowpass(y, 1500, 2)
+        k = np.interp(s, ot, ov)
         y = (soft * (1 - k) + y * k) * env * P.db(-22 * (1 - d))
         y = y * .1 * gain
         P.put(out, start, np.stack([y, y], axis=1).astype(np.float32), pan)

@@ -15,6 +15,9 @@ a pedal held for a minute while everything over it changes) and something wooden
 turns out to have been in A flat major all along, and everyone plays it. Then the piano is alone again and stops on the
 second-last note.
 
+Over it one woman's voice calls without words (CALLS), as in the series: a slide up, a long note that opens, a fall. She is far
+off in the crater, near from bar 13, highest at bar 31, where everything stops and leaves her hanging, and far off again at the end.
+
 The form (bars counted from 0; the title's film begins at 0 and its lettering comes under the lens as the tune starts):
    0-1   what is left of the strike, a long way off; the air over the crater.
    2-9   the tune, piano alone, in the low octave.
@@ -28,7 +31,8 @@ Provenance: designed to the user's references of December 25, 2026, measured (no
 sampled or encoded here): Heroes, Peter's theme (fm7PQha9BPE and the user's own copy of it: one 113-second build from -31 to
 -15 LUFS, a pedal under changing chords, energy even from 40 to 500 Hz and falling about 5 dB an octave above, side
 signal 3 to 5 dB under the middle) and "Nathan Says Goodbye to Peter" (l1-E6pZtW-4: quiet, slow, single notes over
-held chords, one swell). Played on recorded instruments (players.py); the only oscillator is a sine under the basses.
+held chords, one swell). Played on recorded instruments (players.py); the only oscillator is a sine under the basses. The voice is a real singer's
+held notes (voice.py; VocalSet 1.2, CC BY 4.0: credit it where this ships).
 """
 import os
 import sys
@@ -45,7 +49,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 PARTS = os.path.join(ROOT, "build", "music-parts", NAME)
 PREVIEW = os.path.join(ROOT, "build", "music-preview")
 BARS, TAIL = 42, 9.0
-SINGER = "f1"      # voice.py: one of VocalSet's singers
+SINGER = "f7"      # voice.py: a soprano of VocalSet, the nearest of its nine women in tone to the voice in Peter's theme
 KEY = -3            # written in F minor, sounding in D minor: a minor third lower the tune sits in the piano's warm octave
 
 
@@ -454,7 +458,7 @@ CALLS = [(0, 1, [("C5", .9), ("F5", 2.6), ("Eb5", .4), ("C5", 1.6)], (.25, .5, .
 
 def singer():
     import voice
-    v = voice.Voice(SINGER)
+    v = voice.Voice(SINGER, belted=.55)
     parts = {"voice": blank(), "voice_far": blank()}
     for i, (bar, beat, notes, (first, height, last), where) in enumerate(CALLS):
         sung, b = [], beat
@@ -462,11 +466,15 @@ def singer():
             sung.append((pitch(note), span(bar, b, length)))
             b += length
         total = sum(s for _, s in sung)
-        top = sung[0][1] + .62 * max(s for _, s in sung[1:])              # it swells on through the long note
+        # It swells on through the long note, and is widest open just after the step up in the middle of the call.
+        long = [s for _, s in sung[1:] if s > 1.5]
+        top = sung[0][1] + (long[0] + .15 * long[1] if len(long) > 1 and notes[2][1] > 1 else .7 * long[0])
         fall = total - sung[-1][1]
         v.call(parts["voice" if where == "near" else "voice_far"], at(bar, beat), sung,
-               [(0, first), (sung[0][1], (first + height) / 2), (top, height), (max(fall, top + .2), (height + last) / 1.9), (total, last)],
-               [(0, "i"), (top, "i"), (max(fall, top + .4), "a")], attack=.3 if where == "far" else .14, release=1.3, seed=60 + i)
+               [(0, first), (sung[0][1], (first + height) / 2), (top, height), (max(fall, top + .2), .82 * height), (total, last)],
+               [(0, "i"), (sung[0][1] + .3, "i"), (top, "e"), (max(fall, top + .3), "e"), (total, "a")],
+               opening=[(0, .12), (sung[0][1], .18), (top, .7 + .3 * height), (max(fall, top + .3), max(.55, .85 * last)), (total, last ** 2)],
+               gain=P.db(8 * (1 - height)), attack=.3 if where == "far" else .14, release=1.3, seed=60 + i)
     return parts
 
 
@@ -484,7 +492,7 @@ DESK = {
     "bed": (-22.0, 55, (2800, -1), .40, .12, 1.15),
     "basses": (-20.0, 28, (900, -5), .14, .0, .9),
     "cello_song": (-22.5, 80, (3000, -1), .45, .14, 1.0),
-    "voice": (-20.5, 160, (3500, -1), .50, .26, 1.0),
+    "voice": (-18.2, 160, (3000, -2), .50, .26, 1.0),
     "voice_far": (-28.0, 200, (3000, -2), .55, .9, 1.0),
     "violins": (-20.6, 150, (3200, -1.5), .48, .22, 1.1),
     "horns": (-25.0, 80, (2200, -2), .55, .22, 1.1),
@@ -497,6 +505,21 @@ DESK = {
     "drums": (-25.0, 26, (1800, -2), .28, .16, .9),
     "cymbal": (-29.5, 300, (6000, 0), .35, .15, 1.0),
 }
+
+
+# While the voice calls, whoever else has a tune steps back this far (dB).
+GIVE_WAY = {"violins": 3.5, "cello_song": 3.5, "voices": 4, "horns": 2.5, "piano_lead": 2, "bed": 1.5, "piano_hands": 1}
+
+
+def calling():
+    """0 to 1: how much the voice is singing, at every sample."""
+    from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+    x = np.load(os.path.join(PARTS, "voice.npy")).mean(axis=1).astype(np.float64)
+    hop = 441
+    level = np.sqrt(np.mean(x[:len(x) // hop * hop].reshape(-1, hop) ** 2, axis=1))
+    level = np.clip(level / (np.percentile(level, 90) + 1e-12), 0, 1) ** .7
+    level = gaussian_filter1d(maximum_filter1d(level, 25), 18)
+    return np.interp(np.arange(len(x)), np.arange(len(level)) * hop, level)
 
 
 def loudest(x, seconds=10.0):
@@ -544,6 +567,8 @@ def treat(item):
     if name in ("piano_lead", "vibes", "voice"):
         x = x + P.echoes(x, 1.45, .28, 4, 1800) * .7
     x = x * P.db(loud - loudest(x))
+    if name in GIVE_WAY:
+        x = x * P.db(-GIVE_WAY[name] * calling())[:, None]
     if name in ("piano_lead", "piano_hands", "drums"):
         x = limit(x, .36, .02)[0]                                             # the few hardest blows, before the glue hears them
     np.save(os.path.join(PARTS, "_" + name + ".npy"), x.astype(np.float32))
