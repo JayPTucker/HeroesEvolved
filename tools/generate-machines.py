@@ -134,11 +134,18 @@ def box(lo, hi, tex, uv=None, lit=False, skip=(), tilt=None):
     return out
 
 
+def tidy(data):
+    """A model as text, one line for each box: written out in full, the twelve of them come to seventeen thousand lines."""
+    boxes = ",\n".join("    " + json.dumps(e) for e in data["elements"])
+    rest = json.dumps({**data, "elements": "@"}, indent=2)
+    return rest.replace('"elements": "@"', '"elements": [\n' + boxes + "\n  ]") + "\n"
+
+
 def model(name, textures, elements, particle):
     used = sorted({f["texture"][1:] for e in elements for f in e["faces"].values()})
     data = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
             "textures": {"particle": f"heroesevolved:block/{particle}", **{k: f"heroesevolved:block/{textures.get(k, k)}" for k in used}}, "elements": elements}
-    (MODELS / f"{name}.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (MODELS / f"{name}.json").write_text(tidy(data), encoding="utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------- the Centrifuge
