@@ -203,7 +203,7 @@ public final class FlareWatchGameTests {
             h.assertTrue(!FlareWatch.struck(server) && FlareWatch.sky(server).equals(FlareSky.NONE) && FlareNews.stage(server) == FlareNews.Stage.QUIET && FlareWatch.status(server).startsWith("The sun is whole"), "Whole: " + FlareWatch.status(server));
             h.assertTrue(!SunStruck.INSTANCE.test(loot(h)), "nor does any chest know of it");
             FlareWatch.strike(server);
-            h.assertTrue(FlareWatch.struck(server) && !FlareWatch.revealed(server) && FlareWatch.remaining(server) == -1 && FlareWatch.sky(server).progress() == FlareGeometry.WAITING && FlareNews.stage(server) == FlareNews.Stage.SIGNS, "Struck, and nobody knows what that means yet: " + FlareWatch.status(server));
+            h.assertTrue(FlareWatch.struck(server) && !FlareWatch.revealed(server) && FlareWatch.remaining(server) == -1 && FlareWatch.sky(server).kind() == FlareSky.Kind.SIGNS && FlareWatch.sky(server).heat() == 0 && FlareNews.stage(server) == FlareNews.Stage.SIGNS, "Struck, and nobody knows what that means yet: " + FlareWatch.status(server));
             h.assertTrue(SunStruck.INSTANCE.test(loot(h)) && FlareWatch.load(FlareWatch.get(server).save(new CompoundTag(), server.registryAccess()), server.registryAccess()).save(new CompoundTag(), server.registryAccess()).getBoolean("struck"), "and it is kept with the world");
             FlareWatch.turn(server);
             h.assertTrue(SunStrike.now(server).length() > 10 && FlareWatch.sky(server).equals(FlareSky.NONE), "Turned, it is a quiet sun again");

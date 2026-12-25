@@ -202,6 +202,9 @@ public final class GirdersGameTests {
         try {
             h.assertTrue(spot != null && barn != null, "A lot for the picture house, and a barn");
             data.restart();
+            // (Whatever another test left in the sky.)
+            com.jayptucker.heroesevolved.flare.FlareWatch.clear(server);
+            com.jayptucker.heroesevolved.flare.SunStrike.undo(server);
             server.overworld().setDayTime(3_000);
             // The street, the way out, and the barn.
             hold(world, held, spot.cell(8, 0, 8), 3);

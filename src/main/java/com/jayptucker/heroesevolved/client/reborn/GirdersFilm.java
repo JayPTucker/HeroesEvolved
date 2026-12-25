@@ -161,10 +161,10 @@ public final class GirdersFilm {
             return shot(at(her.x - 1.3 + .7 * in, 2.35, -3.9 + .9 * in), at(her.x - 1.75 + .5 * in, 2.3, 2.3));
         }
         if (t < GOD) {
-            // Down among them, with the sky over their heads.
+            // Down among them, with the sky over their heads; in on the sun as it is struck; and out again before what comes out of it.
             Up at = up();
-            Vec3 on = at.to.subtract(at.from).normalize();
-            return shot(at.from.add(on.multiply(1, 0, 1).scale(.45 * k(t, SKY, GOD))), at.from.add(on.scale(20)));
+            Vec3 on = at.to.subtract(at.from).normalize(), sun = sun(), under = sun.add(0, -.05, 0).normalize();
+            return shot(at.from.add(on.multiply(1, 0, 1).scale(.3 * k(t, SKY, GOD))), at.from.add(on.lerp(under, close(t)).normalize().scale(20)));
         }
         if (t < QUAKE) return hers(t);
         if (t < ROPE - 2) {
@@ -206,13 +206,17 @@ public final class GirdersFilm {
         }
         if (t < COMES - 2 || !comes()) {
             // The two of them, and her finding out that she is one of them.
-            float in = k(t, CLEAR - 12, comes() ? COMES : END);
-            return shot(at(13.0 + .5 * in, 2.4, -1.5 + .35 * in), at(14.95 + .5 * in, 2.42, 2.6));
+            // (Between the scaffold's two posts, or one of them stands before whoever is on that side.)
+            float in = k(t, CLEAR - 12, COMES);
+            return shot(at(14.65 + .15 * in, 2.4, -1.35 + .3 * in), at(15.05 + .15 * in, 2.42, 2.6));
         }
-        // Wider, for whoever that is, coming up the footpath behind her.
-        float in = k(t, COMES - 2, HERE + 10);
-        return shot(at(12.7 + .55 * in, 2.45, -2.1 + .45 * in), at(16.2 - .1 * in, 2.35, 1.9));
+        // Round, for whoever that is, coming up the footpath behind her; and back with him to the three of them.
+        double in = k(t, COMES + 2, HERE + 12), way = Math.toRadians(45 - 20 * in), x = 13.8, z = -2.1 + .3 * in;
+        return shot(at(x, 2.5, z), at(x + 5 * Math.sin(way), 2.38, z + 5 * Math.cos(way)));
     }
+
+    /** How far in on the sun the lens has gone, 0 among them to 1. */
+    private static float close(float t) { return k(t, SKY + 12, STRUCK + 3) * (1 - .3F * k(t, STRUCK + 14, GOD)); }
 
     /** Whether anybody has come running: a world whose Peter never came through has nobody to. */
     private static boolean comes() { return !where.getEntitiesOfClass(StoryActorEntity.class, net.minecraft.world.phys.AABB.ofSize(at(PETER_AT.x + 4, 2, PETER_AT.z), 24, 8, 24), a -> a.role() == StoryActorEntity.Role.PETER_OLD).isEmpty(); }
@@ -251,7 +255,9 @@ public final class GirdersFilm {
                 if (!open(eye) || !clear(eye, eye.add(sun.scale(90)))) continue;
                 double score = hourly - Math.abs(across) * .04;
                 // Room round it for what comes out of it, and for what goes in.
-                for (Vec3 off : new Vec3[] {side.scale(.13), side.scale(-.13), new Vec3(0, .16, 0), side.scale(.26), side.scale(-.26), new Vec3(0, .3, 0)}) if (!clear(eye, eye.add(sun.add(off).normalize().scale(90)))) score -= .22;
+                for (Vec3 off : new Vec3[] {side.scale(.08), side.scale(-.08), new Vec3(0, .08, 0), new Vec3(0, -.08, 0)}) if (!clear(eye, eye.add(sun.add(off).normalize().scale(90)))) score -= 1.6;
+                for (Vec3 off : new Vec3[] {side.scale(.17), side.scale(-.17), new Vec3(0, .2, 0)}) if (!clear(eye, eye.add(sun.add(off).normalize().scale(90)))) score -= .6;
+                for (Vec3 off : new Vec3[] {side.scale(.32), side.scale(-.32), new Vec3(0, .4, 0)}) if (!clear(eye, eye.add(sun.add(off).normalize().scale(90)))) score -= .25;
                 double low = 90;
                 for (int i = 0; i < heads.length; i++) {
                     Vec3 to = heads[i].subtract(eye);
@@ -371,7 +377,7 @@ public final class GirdersFilm {
         if (!event.usedConfiguredFov()) return;
         float t = t((float) event.getPartialTick());
         if (t < 0) return;
-        event.setFOV(t < SKY ? 58 : t < GOD ? up().wide - 5 * k(t, SKY + 10, GOD) : t < QUAKE ? 40 : t < ROPE - 2 ? 70 : t < LOOK - 2 ? 46 : t < FACES ? 64 : t < SLOW ? 50 - 6 * k(t, NO - 1, NO + 3) : t < RUN ? 74 : t < OUT + 7 ? 60 : t < CLEAR - 12 ? 64 : t < COMES - 2 || !comes() ? 46 : 56);
+        event.setFOV(t < SKY ? 58 : t < GOD ? Mth.lerp(close(t), up().wide, 34) : t < QUAKE ? 40 : t < ROPE - 2 ? 70 : t < LOOK - 2 ? 46 : t < FACES ? 64 : t < SLOW ? 50 - 6 * k(t, NO - 1, NO + 3) : t < RUN ? 74 : t < OUT + 7 ? 60 : t < CLEAR - 12 ? 64 : t < COMES - 2 || !comes() ? 46 : 56);
     }
 
     // ------------------------------------------------------------------ what they look at

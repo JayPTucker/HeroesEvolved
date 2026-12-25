@@ -87,6 +87,9 @@ way through, and the fights are the Endborn's.
   taken and is there again.
 - **Her book says only what may be known by then** ([reborn.md](reborn.md)): a test holds it to a list of words. A page is 14 lines, and the test
   counts them with a sixteen-letter name.
+- **They saw the sun struck before they fell, and came down years ahead of it** (the user, December 24, 2026: "the Endborn knew it was coming from seeing it in space as they have the chart in their ship. They just
+  landed years prior"). So the `SUN` paper has the light going into the sun from the start, `LandfallBook.SEEN` says where they saw it from, and only its last sentence asks
+  `FlareWatch.struck`. Whose light it was she doesn't know, and doesn't guess.
 
 ## The Endborn
 

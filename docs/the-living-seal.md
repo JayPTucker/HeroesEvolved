@@ -627,7 +627,7 @@ is left; then it takes them at its heart. Nothing can hurt them there. Leaving t
 
 **Inside the hole.** Once the island is gone, each player taken floats in space, in their own eyes. They look over to
 the sun as the power Sylar held goes by them in one beam and strikes it, and before they can do anything a rift breaks
-open behind them and drags them into its light. They open their eyes falling through the sunny sky of **a new world**,
+open behind them and drags them into its light. They open their eyes falling through the sunny sky of **a new world**, a little before that light reaches its sun,
 with their power torn out of them, strike the ground, and pieces of the End come down after them
 ([the-new-world.md](the-new-world.md), "Through the hole").
 

@@ -34,7 +34,7 @@ public final class LeavingGeometry {
     /** Whoever looks back runs this many ticks first, and turns round in this many. */
     public static final int RUNS_ON = 24, TURNS = 12;
     /** Where Lily is on the street as somebody looks back; how long into that she stands looking after them, and how fast she walks home then. */
-    public static final double SHE_STANDS = -9, SHE_WALKS = .055;
+    public static final double SHE_STANDS = -5, SHE_WALKS = .055;
     public static final int SHE_TURNS = 56;
     /** How far in front of the first of them Peter runs, and how far across the way. */
     public static final double LEADS = 2.5, HIS_LANE = -.45;

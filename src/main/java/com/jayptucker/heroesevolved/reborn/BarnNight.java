@@ -217,8 +217,9 @@ public final class BarnNight {
         List<ServerPlayer> round = Gathering.round(world, Vec3.atBottomCenterOf(barn.door()), REACH);
         // (Nobody to say it to, or nobody who will listen: they will find it out at night.)
         if (round.isEmpty() || tries > 2) { leaves(server); return; }
-        peter.face(round.getFirst().position());
-        Dialogue.Talk talk = Dialogue.group(round.getFirst(), round, peter, peter.speakerName(), peter.voice(), placeScript(peter, round.getFirst()), null);
+        ServerPlayer lead = round.stream().filter(p -> NewPowers.wields(p, NewPowers.REDSHIFT)).findFirst().orElse(round.getFirst());
+        peter.face(lead.position());
+        Dialogue.Talk talk = Dialogue.group(lead, round, peter, peter.speakerName(), peter.voice(), placeScript(peter, lead), null);
         talk.again(() -> doing == Doing.SHOWING);
         Tour.ended(server, talk, () -> {
             if (doing != Doing.SHOWING) return;
@@ -229,7 +230,7 @@ public final class BarnNight {
     /** Whose it is, and what they are to do in it. */
     static Dialogue.Script placeScript(StoryActorEntity peter, ServerPlayer lead) {
         Dialogue.Script s = new Dialogue.Script();
-        s.say("...Here. This is my place. Nobody comes out here but me.", () -> { peter.pose(Pose.POINT); peter.face(lead.position()); });
+        s.say("...Here. This is my place. Nobody comes out here but me.", () -> { peter.pose(Pose.TALK); peter.face(lead.position()); });
         s.ask("You need to lay low for a while. All of you. Stay inside, and stay off that road.", () -> peter.pose(Pose.TALK),
                 Dialogue.option("What hit the sun?", then -> then.say("I don't know. I've seen things come out of a sky before. I never saw one go in.", () -> peter.pose(Pose.IDLE))),
                 Dialogue.option("How long is a while?", then -> then.say("Until they've got something else to talk about. After today, that might not be long.", () -> peter.pose(Pose.IDLE))));

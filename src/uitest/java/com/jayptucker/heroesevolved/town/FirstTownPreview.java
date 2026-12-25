@@ -78,7 +78,7 @@ public final class FirstTownPreview {
     private static boolean started, built, fell;
     private static int ticks, age, index, waitUntil, retries, loading, titled, framed, falling, girders, leaving, beams, colds, halls, doors;
     /** Ticks into "NO!" and into the run out of town that are photographed. */
-    private static final int[] GIRDERS = {3, 20, 60, 98, 106, 112, 119, 128, 140, 152, 164, 178, 187, 190, 197, 210, 215, 222, 230, 238, 246, 256, 266, 274, 281, 285, 288, 290, 294, 302, 314, 328, 350},
+    private static final int[] GIRDERS = {30, 100, 140, 147, 152, 158, 164, 172, 180, 188, 194, 200, 203, 206, 212, 220, 230, 240, 250, 254, 266, 280, 290, 298, 310, 322, 346, 398, 412, 440, 470, 490, 500, 530, 552, 566, 580, 588, 594, 600, 606, 612, 622, 636, 650},
             LEAVING = {8, 24, 50, 74, 94, 112, 146, 170, 188, 205, 220, 246, 262, 280, 300, 318, 364, 385, 415},
             BEAM = {4, 18, 30, 40, 46, 54, 62, 72, 80, 88, 96, 104, 107, 109, 112, 116, 124, 134, 146, 153, 160, 172, 190, 198, 203, 207, 212, 220, 230, 250};
     /** Ticks into Noonday's locked hall, and into its iron door and the title, that are photographed. */
@@ -468,7 +468,7 @@ public final class FirstTownPreview {
         SCRIPT.add(70);
         SCRIPT.add(new Shot("j-girders-90-after"));
         see("j-girders-91-lily", 10, before(RebornStage::lily, 2.3, .8), face(RebornStage::lily));
-        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return RebornStage.until(p, "We have to leave"); });
+        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return RebornStage.until(p, "They don't know what they saw"); });
         SCRIPT.add(60);
         see("j-girders-92-peter", 10, before(RebornStage::peter, 2.4, .9), face(RebornStage::peter));
         see("j-girders-93-iron", 10, w -> house(w, 14.5, 4, -6), w -> house(w, 8.5, 1.5, 2));
@@ -477,6 +477,10 @@ public final class FirstTownPreview {
         step(p -> !RebornStage.filming(p));
         SCRIPT.add(40);
         SCRIPT.add(new Shot("k-leaving-90-at-the-barn"));
+        see("k-leaving-90b-peter", 10, before(RebornStage::peter, 2.6, .5), face(RebornStage::peter));
+        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return RebornStage.until(p, "You need to lay low"); });
+        SCRIPT.add(50);
+        SCRIPT.add(new Shot("k-leaving-90c-lay-low"));
         see("k-leaving-91-the-barn", 10, w -> barn(w, 14, 5, -16), w -> barn(w, 7, 3, 3));
         see("k-leaving-92-the-way-back", 10, w -> barn(w, 7.5, 3.4, -1), w -> lamp(w));
         step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return true; });

@@ -17,9 +17,9 @@ is in [new-world.md](new-world.md#the-first-town).
 | Guynorman's kitchen table, his radios | `reborn/KitchenTable`, `reborn/Radios` (096.30: the radio mod wants three figures and two, and clears any other as it is carried; `Radios.call` is how he talks to them from here on), `turning/Neighbour` |
 | Lily, and her tour | `reborn/Lily`, `reborn/Tour`; the way through any town on foot is `town/TownWay` |
 | Old Peter: the scene, where he is, what he sells | `reborn/PeterScene`, `reborn/OldPeter`, `reborn/PeterShop` |
-| "NO!": the girders, the film of it, who runs | `reborn/Girders`, numbers in `GirdersGeometry`, film in `client/reborn/GirdersFilm`, iron and dust in `client/effects/setpiece/GirdersArt`, Redshift's first run in `redshift/FirstRun`; the building is `town/PictureHouse` (standing and fallen) |
-| The run out of town | `reborn/Leaving`, numbers in `LeavingGeometry`, film in `client/reborn/LeavingFilm` |
-| The barn's first night and first light | `reborn/BarnNight` |
+| "NO!": the sun struck, the girders, the film of it, who runs | `reborn/Girders` (the blow itself is [new-world.md](new-world.md#the-day-the-sun-is-struck)'s), numbers in `GirdersGeometry`, film in `client/reborn/GirdersFilm`, iron and dust in `client/effects/setpiece/GirdersArt`, Redshift's first run in `redshift/FirstRun`; the building is `town/PictureHouse` (standing and fallen) |
+| The run out of town, Peter in front | `reborn/Leaving`, numbers in `LeavingGeometry`, film in `client/reborn/LeavingFilm` |
+| Peter showing them his barn, its first night and first light | `reborn/BarnNight` (`arrived`, `script`, `dawnScript`) |
 | Which powers are kept asleep for the story | `reborn/Holding`: the one question, asked by `AwakeningService.answers`, `Sleepers.wake` and the Journal's "Something Else" |
 | Aurora and Sunborn stirring (crater, first light, his call) | `reborn/Stirring`, drawn by `client/effects/setpiece/StirArt` |
 | The quiet days on the radio, and the call for help | `reborn/RadioCalls`, which counts days from `RebornData.fell` (the girders) |
@@ -115,6 +115,11 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Put a player down with `Gathering.put` or `Cutscenes.place`, never a bare `teleportTo`:** a teleport turns the eyes and leaves the head and body as they were, and those are what the others see. A preview's
   stand-ins (`FakePlayer`) never tick, so theirs stayed that way for a whole film.
 - **Anyone with no part of their own** stands where `watcher(i)` says. `BeamGameTests` checks that nobody stands in anybody, or in its way.
+
+- **A film that looks at the sky brings its own hour** (`client/effects/intro/FilmSky`, as the volume's title does): the server's clock is anything the tour left it at, and a shader pack tilts the sun's path. `GirdersFilm.find`
+  tries every hour and place in the street for one with an open line to the sun and faces under it, on each screen by itself, and logs what it chose. So which way the sun is isn't the server's to know:
+  whoever looks at it is turned there by the client (`Reel.looks`, and `GirdersFilm.her` for Lily).
+- **Whoever says something in a film says it to those who skipped it too.** `Girders.said` remembers whether they heard Lily and Peter in the film; if not, the talk after it opens with the same lines.
 
 ## The ship
 

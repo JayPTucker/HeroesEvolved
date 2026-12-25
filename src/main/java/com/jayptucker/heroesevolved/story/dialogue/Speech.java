@@ -101,6 +101,15 @@ public final class Speech {
         p.sendSystemMessage(Component.literal("<").append(name.copy()).append(Component.literal("> ")).append(line.copy()));
     }
 
+    /** Whoever is speaking to {@code listeners} in passing is cut off where they are: the box goes, mid-word or not. (A conversation is left alone.) */
+    public static void cut(Collection<ServerPlayer> listeners) {
+        for (ServerPlayer p : java.util.List.copyOf(listeners)) {
+            WAITING_LINES.remove(p);
+            Dialogue.Talk talk = Dialogue.of(p);
+            if (talk != null && talk.passing()) Dialogue.end(talk);
+        }
+    }
+
     /** How long a line said in passing stays up: its typing, then {@link #LINGER} to read it. */
     public static int ticks(String line) { return DialogueTiming.ticks(line) + LINGER; }
     public static int ticks(Component line) { return ticks(line.getString()); }

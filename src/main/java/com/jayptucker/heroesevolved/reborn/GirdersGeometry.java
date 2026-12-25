@@ -14,10 +14,12 @@ import net.minecraft.world.phys.Vec3;
  * {@code picture_house}): change both.
  */
 public final class GirdersGeometry {
-    /** She has walked backwards under the load by here, talking. */
-    public static final int WALKED = 96;
-    /** The bang, half way through what she is saying: everything of the strike is counted from it ({@link StrikeGeometry}). */
-    public static final int BANG = 104;
+    /** She walks backwards under the load between these, talking. */
+    public static final int WALKS = 22, WALKED = 136;
+    /** What she says there, and what she never gets to the end of: there is time to read the one before the other is up. */
+    public static final int CRY = 6, ONES = 108;
+    /** The bang, before the last word of it: everything of the strike is counted from it ({@link StrikeGeometry}). */
+    public static final int BANG = 146;
     /** The lens goes up to the sky with them; the light goes into the sun; it comes down again to her face, and she has something to say. */
     public static final int SKY = BANG + 16, STRUCK = BANG + StrikeGeometry.HIT, GOD = BANG + 106, SAYS = GOD + 7;
     /** The ground shakes. */
@@ -45,6 +47,8 @@ public final class GirdersGeometry {
     public static final int CLEAR = ROPE + 230, REELS = CLEAR - 10, HOW = CLEAR - 2;
     /** An old man comes running along the footpath, and is with them; what he says; and the film is over. */
     public static final int COMES = CLEAR + 40, HERE = COMES + 26, LEAVE = HERE - 4, END = HERE + 46;
+    /** He is out there by now, where no lens looks: a screen may take a moment to hear of him. */
+    public static final int THERE = COMES - 16;
 
     /** Where she starts talking, where she is when it falls, and where she is set down. */
     public static final Vec3 STARTS = new Vec3(4.9, 1, 2.5), UNDER = new Vec3(8.5, 1, 2.5), SAFE = new Vec3(14.5, 1, 2.6);
@@ -105,7 +109,7 @@ public final class GirdersGeometry {
 
     /** Where she is at {@code t} until somebody has hold of her: backwards along the footpath, then stopped. */
     public static Vec3 lily(float t) {
-        float k = Mth.clamp(t / WALKED, 0, 1);
+        float k = Mth.clamp((t - WALKS) / (WALKED - WALKS), 0, 1);
         return STARTS.lerp(UNDER, k * (1 + .5F * k * (1 - k)));
     }
 

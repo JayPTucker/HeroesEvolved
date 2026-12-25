@@ -283,15 +283,16 @@ public final class Girders {
         Pose pose = t < BANG + 1 ? Pose.TALK : t < BANG + 15 ? Pose.STARTLE : t < QUAKE + 1 ? Pose.AWED : t < ROPE + 2 ? Pose.UNSTEADY : t < grab ? Pose.STARTLE : t < OUT - 5 ? Pose.CARRIED : t < IRON - 2 ? Pose.IDLE
                 : t < REELS ? Pose.STARTLE : t < HERE ? Pose.REELS : Pose.IDLE;
         if (s.lily.pose() != pose) s.lily.pose(pose);
-        if (t == 6) say(s, s.lily, "There'll be a new one every week. You sit in the dark with everybody, and nobody minds if you cry.", false);
-        if (t == 86) say(s, s.lily, (OldPeter.here(s.world.getServer()) ? "Pete" : "Dad") + " says there used to be ones with", false);
+        if (t == CRY) say(s, s.lily, "There'll be a new one every week. You sit in the dark with everybody, and nobody minds if you cry.", false);
+        if (t == ONES) say(s, s.lily, (OldPeter.here(s.world.getServer()) ? "Pete" : "Dad") + " says there used to be ones with", false);
+        if (t == BANG + 2) Speech.cut(s.watching.values());
         if (t == SAYS) say(s, s.lily, GOD_LINE, false);
         if (t == HOW) say(s, s.lily, HOW_LINE, false);
     }
 
     /** He comes along the footpath at a run as she finds her feet, and has something to say before anybody else does. */
     private static void peter(Scene s, int t) {
-        if (t == COMES && s.peter == null) {
+        if (t == THERE && s.peter == null) {
             Vec3 from = grounded(s, GirdersGeometry.peter(t));
             if (s.show) s.peter = StoryActorEntity.spawn(s.world, Role.PETER_OLD, from, 0, HeroesEvolved.MOD_ID + "_shown");
             else if (OldPeter.here(s.world.getServer())) {
@@ -300,13 +301,13 @@ public final class Girders {
                 // (He may have been behind his counter.)
                 if (s.peter != null) s.peter.place(from, 0);
             }
-            if (s.peter != null) { s.peter.stopRiding(); s.peter.pose(Pose.RUN); }
+            if (s.peter != null) s.peter.stopRiding();
         }
         if (t == LEAVE) s.spoke = true;
-        if (s.peter == null || t < COMES) return;
+        if (s.peter == null || t < THERE) return;
         Vec3 now = GirdersGeometry.peter(t), to = t < HERE ? PETER_AT.add(-.5, 0, 0) : UNDER.add(0, 0, -.8);
         s.peter.hang(grounded(s, now), yaw(s.at(to).subtract(s.at(now))), 0);
-        Pose pose = t < HERE - 3 ? Pose.RUN : Pose.TALK;
+        Pose pose = t < COMES - 2 ? Pose.STARTLE : t < HERE - 3 ? Pose.RUN : Pose.TALK;
         if (s.peter.pose() != pose) s.peter.pose(pose);
         if (t == LEAVE) say(s, s.peter, LEAVE_LINE, true);
     }

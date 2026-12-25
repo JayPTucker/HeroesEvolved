@@ -188,19 +188,16 @@ looks at where there is none by where they struck (`VolumeTitle.town` null: an o
 - **The film has its own sky** (`VolumeTitle.sky`): each frame the client's hour is set (with no town to look at, so that the sun stands half way up, east
   or west, whichever is nearer the way the camera is going), and the rain is held off; the server's own hour and weather are
   put back after. The way it faces is the most level, open, snowless ground within a third of a turn of the town, or that sun
-  (white letters are lost on snow). The struck sun is over the whole film, from the
-  eyes opening (`LandfallClient.flare`: the user saw a calm sun as they fell and said so). A
+  (white letters are lost on snow). The sun is whole over the whole film, from the
+  eyes opening ([below](#the-day-the-sun-is-struck)). A
   cloud hole (`ClientCloudHoles.local`) keeps the clouds off the sun, and the sun's place comes from
   `FlareSkyRenderer.sunAt`, which knows a shader pack's tilted path.
 - **A body lying flat is a fifth of a block to the game,** so it isn't drawn past 13 to 20 blocks (less with a short render
   distance), nor once its feet are out of view: whoever lay in the crater was gone from the shot, and from anyone watching
   across a field. `LaidFlatBoundsMixin` counts a body we laid flat as its whole length.
-- **The struck sun stays.** One question says what the sky shows, `FlareClient.shown`: the film's, a flare that is on, or in
-  the new world `FlareGeometry.WAITING`, always (the user, December 22, 2026: "The sun needs to be eclipsed upon waking up in
-  2.0 - its just the countdown doesnt start yet. I noticed when we were waking up from the crater that the sun was normal").
-  Its light only: the storm and the heat still ask for a countdown. Its wound (`FlareClient.scarred`, `render/StruckSun`) is on it
-  before the readings are found too, and its cracks spread as the countdown runs. Only turning the flare calms it: the server then says
-  `FlarePayload.Sun.TURNED`, because without it no flare looks the same as a flare nobody has found yet.
+- **What the sky shows is one question,** `FlareClient.shown`: a flare that is on, or once the sun is struck `FlareGeometry.WAITING`, always, or nothing.
+  WAITING is its light only: the storm and the heat still ask for a countdown. Its wound (`FlareClient.scarred`, `render/StruckSun`) is on it
+  before the readings are found too, and its cracks spread as the countdown runs. The server says which with `FlarePayload.Sun`: `QUIET` (whole: not struck yet, or `TURNED`), `SIGNS`, `NEW`.
 - **A showing digs a real crater and puts it back block for block** (`ShownCrater`), quietly: no drops, no neighbours told.
 
 ## How they come round
@@ -221,6 +218,30 @@ The hole preview photographs every beat: `19` and `19a` in their own eyes, `19b`
 sees them (`DazeView.clearSight` turns off the lids, the blur and the steered lens for that one shot), `19c` on their
 feet, `20` the first piece coming down over their shoulder, then `21` and `21a` at the piece's heap (the preview walks
 them over to it, since it lands 140 to 420 blocks off, past what the client has loaded).
+
+## The day the sun is struck
+
+The user (December 24, 2026): "When we fall, we will see the sun normally. The whole premise is that the black hole took us back in time just a little bit
+when we came out ... When Lily is giving us the tour ... we hear a very loud explosion. Everyone looks to the sky and sees the sun getting hit by that energy
+wave from us as the players", and then "the earth shakes". (This takes back the struck sun over the fall, the title and the first day, which the same user had asked for on December 22.) The film
+in space stays as it was.
+
+| What | Where |
+| --- | --- |
+| Has it been struck? | `FlareWatch.struck(server)`: the story's (`Reborn.from(GIRDERS)`, or the scene past its blow), a flag of its own where there is no story, or a countdown. Everything that has a word or a light about the sun asks it: `FlareSky`, `FlareNews.Stage.QUIET`, the Navigator's book, and chests (`heroesevolved:sun_struck`, `flare/SunStruck`) |
+| The blow: when, for whom, what is left | `flare/SunStrike` (server) and `SunStrikePayload`; every tick and length in `StrikeGeometry`, counted from the bang |
+| How it looks | `render/StrikeSky` (the light going over, the dimming, the flash), `render/FlareSkyRenderer` and `StruckSun` with how far it is torn, `client/StrikeClient` (clock, sounds, shaking) |
+| The scene it is part of | `reborn/Girders`, in the first town ([reborn.md](reborn.md)); its film finds its own hour with `client/FilmSky` |
+| Its sounds | `sun.bang`, `sun.struck`, `sun.quake`: `tools/generate-sun-strike-audio.py` |
+| The console | "Strike the sun", "Make the sun whole"; `/heroesevolved meridian sun strike\|whole` |
+
+- **Nobody may know of it before it happens.** Anything new that anybody says, writes or hides in a chest about the sun goes under `struck`. A chest is filled as it is first opened, so
+  a relay station found on the first day has only a quiet log in it. `TurningGameTests.nobodySaysMoreThanTheyKnow` and `OutpostGameTests` read every line both ways.
+- **Nobody ever says that the light was the players'** (the user's answer). The Endborn saw it from space, came down years before it and have it on their chart; whose it was the Navigator doesn't know.
+- **It is a line in the sky, not a thing in the world.** The light is as far off as the sun, so it is drawn in the sky pass, in heights along one straight line past the eye: nothing in the world is ever behind it, and
+  no render distance or shader pack's fog cuts it off.
+- **In the story it hasn't happened until the iron is down.** `Girders.struck` says so while the scene plays; broken off, `SunStrike.stop` gives everybody a whole sun back, and it starts over. `SunStrike.begin(..., byItself)`
+  is only for worlds with no story, and the console.
 
 ## Relay stations, Noonday and the countdown
 
@@ -283,7 +304,7 @@ faltering), `FlareNews` (what anyone says at each stage), `town/LastDays`. Tests
 `town/TownPeople.lastDays`. Photographs: `noon-preview.init.gradle`. What the fight taught is in the bosses skill's
 [built-bosses.md](../../.claude/skills/minecraft-bosses/references/built-bosses.md), "The Director at Noonday".
 
-- **One table says what people know.** `FlareNews.stage` (SIGNS, WEEKS, WEEK, DAYS, LAST_DAY, HIT, TURNED) is asked by the radio, the
+- **One table says what people know.** `FlareNews.stage` (QUIET, before the sun is struck; SIGNS, WEEKS, WEEK, DAYS, LAST_DAY, HIT, TURNED) is asked by the radio, the
   street, the shops, Guynorman and `LastDays`. `TurningGameTests.nobodySaysMoreThanTheyKnow` reads every line of every
   stage: no "flare" before the readings are found, and nothing of the old world ever.
 - **Aurora and Sunborn are asked for by id,** never by class: the push must work in a world without
