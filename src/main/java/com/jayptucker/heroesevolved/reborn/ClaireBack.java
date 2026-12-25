@@ -9,6 +9,8 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.village.VillageTickets;
+import com.jayptucker.heroesevolved.worldwalking.Hilt;
+import com.jayptucker.heroesevolved.worldwalking.ShopDoor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -295,6 +297,8 @@ public final class ClaireBack {
     @SubscribeEvent
     public static void interact(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getTarget() instanceof StoryActorEntity who) || !who.getTags().contains(TAG)) return;
+        // (She walks at their elbow: whoever has the hilt in their hand is turning it in the air in front of her, not talking to her.)
+        if (Hilt.is(event.getEntity().getItemInHand(event.getHand())) && event.getEntity() instanceof ServerPlayer p && Reborn.at(p.server, Beat.CLAIRE) && ShopDoor.knows(p)) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer p) || p.isSpectator() || lent || Dialogue.of(p) != null || Reborn.at(p.server, Beat.FALL)) return;

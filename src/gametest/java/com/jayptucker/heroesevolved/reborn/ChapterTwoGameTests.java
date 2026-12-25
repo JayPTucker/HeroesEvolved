@@ -168,6 +168,11 @@ public final class ChapterTwoGameTests {
                     hold(s, BlockPos.containing(Reunion.spot(s.world).at(ROOM.x, 1, ROOM.z)), 3);
                     Hilt.hand(walker);
                     ShopDoor.teach(walker, true);
+                    // She walks at their elbow: the hilt in their hand is for the door, not for talking to her.
+                    walker.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, walker.getInventory().items.stream().filter(Hilt::is).findFirst().orElseThrow());
+                    var used = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract(walker, net.minecraft.world.InteractionHand.MAIN_HAND, ClaireBack.actor());
+                    ClaireBack.interact(used);
+                    h.assertTrue(!used.isCanceled() && Dialogue.of(walker) == null, "The hilt comes before a talk with her");
                     com.jayptucker.heroesevolved.worldwalking.Shards.SHARDS.fill(walker);
                     com.jayptucker.heroesevolved.energy.PlayerEnergyService.restore(walker, com.jayptucker.heroesevolved.energy.PlayerEnergyService.getMaximumEnergy(walker));
                     return ShopDoor.turn(walker);
