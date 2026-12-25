@@ -185,6 +185,14 @@ public final class MultiplayerCheckServer {
             });
             return;
         }
+        if ("crowd".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            for (ServerPlayer c : COMPANIONS) at(40, "stage " + c.getGameProfile().getName(), () -> stage(c));
+            for (int i = 0; i < 14_000; i++) at(300 + i, "crowd", () -> {
+                if (!PLAN.isEmpty() && com.jayptucker.heroesevolved.endgame.CrowdCheck.tick(p, COMPANIONS, said -> line("MULTIPLAYER_CHECK crowd " + said), MultiplayerCheckServer::fail)) PLAN.clear();
+            });
+            return;
+        }
         if ("story".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200).
@@ -209,7 +217,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds, titles, reborn, heads or story)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds, titles, reborn, heads, crowd or story)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));

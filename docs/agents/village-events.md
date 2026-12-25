@@ -48,6 +48,11 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
     then throws on `getTransmissionPower`. Until December 2026 that switched the whole link off at the first call, so
     no distress call ever reached a real radio. `RadioLink.typed` gives it `SimpleRadioFrequencing.TRANSMITTER` when it
     is opened and checks again before each `push`.
+  - **A handset can crash the game by itself.** Simple Radio's `TransceiverItem.begin` and `end` use
+    `frequencies().get(...)` without a null check. A radio new in the hand, or just retuned, has its id on the player's
+    game one tick before that game knows the frequency, and a right click or a release in that tick closed the game
+    (seen in the pack, December 2026). `RadioHands` asks `RadioLink.known` to make the frequency first, on either side.
+    Test: `aHandsetUsedBeforeItsFrequencyIsKnownDoesNothingWorse`.
 - **A call is one line.** `EmergencyBand.call(level, at, trouble, words, ticks)` puts a call on 101.10 FM and returns
   a `Call`. Use `call.say(words)` to update it (a countdown) and `EmergencyBand.end(call)` to stop it. A new kind of
   trouble is a new `Trouble` (append it) and a colour in `VillageArt.FLARE`.
