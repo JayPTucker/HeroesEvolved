@@ -60,7 +60,7 @@ public final class LastCut {
     final ServerLevel level;
     final SylarEntity sylar;
     /** Who runs him through, or null with nobody here carrying a sword (he cracks on his own). */
-    final @Nullable ServerPlayer stabber;
+    @Nullable ServerPlayer stabber;
     /** They blink in (a Space-Time owner); anyone else rushes in. */
     final boolean blink;
     /** The blade is Hiro's sword (left a hilt), not one of their own (gone). */
@@ -530,6 +530,7 @@ public final class LastCut {
      * it, or nobody); and what they really hold again. Nobody is given anything.
      */
     private void lend(boolean on) {
+        if (stabber instanceof Understudy u) { u.holds(on); return; }
         if (stabber == null || on == lent || on && (blade.isEmpty() || ItemStack.isSameItemSameComponents(stabber.getMainHandItem(), blade))) return;
         lent = on;
         ItemStack held = on ? blade.copy() : stabber.getMainHandItem().copy();
@@ -760,10 +761,11 @@ public final class LastCut {
             }
             // Time cracks: Hiro's sword is left a hilt wherever it is, this one in their hand.
             // Its pieces are in them from here on: whoever this is carries them for good (Worldwalking). Never from a showing.
-            com.jayptucker.heroesevolved.worldwalking.Bearer.decide(level.getServer(), stabber, hiro, com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(), scene(), stabber));
+            // (Someone plays the part of a player who isn't here: they are that player's, wherever they are.)
+            com.jayptucker.heroesevolved.worldwalking.Bearer.decide(level.getServer(), stabber instanceof Understudy ? null : stabber, hiro, com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(), scene(), stabber));
             stabber.inventoryMenu.broadcastChanges();
         }
-        BladeWounds.burst(stabber, show);
+        BladeWounds.burst(stabber, show || stabber instanceof Understudy);
         if (stabber.level() == level && stabber.isAlive()) {
             stabber.fallDistance = 0;
             // (Until they get up, however far a slow game is behind.)
@@ -808,7 +810,36 @@ public final class LastCut {
         if (event.getEntity() instanceof ServerPlayer p && watching(p)) event.setCanceled(true);
     }
 
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { leave(event.getEntity().getUUID()); }
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p && last != null && last.goesOn(p)) return;
+        leave(event.getEntity().getUUID());
+    }
+
+    /**
+     * {@code gone} has just crashed or lost their connection. If it is whoever can stop time, somebody plays the rest of
+     * their part ({@link Understudy}), from where they are, until the hole opens. False: nobody needs to, or it is too late to.
+     */
+    boolean goesOn(ServerPlayer gone) {
+        if (show || gone instanceof Understudy || gone != holder || !watching(gone) || SCENE.size() < 2 || com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(level.getServer())) return false;
+        Understudy u = Understudy.enter(level, Understudy.Look.of(gone), gone.position(), gone.getYRot());
+        if (undone != null) undone.recast(gone.getId(), u.getId());
+        List<ServerPlayer> all = List.copyOf(SCENE.values());
+        SCENE.clear();
+        for (ServerPlayer p : all) SCENE.put((p == gone ? u : p).getUUID(), p == gone ? u : p);
+        holder = u;
+        if (stabber == gone) {
+            stabber = u;
+            u.holds(!burst);
+            if (burst) BladeWounds.burst(u, true);
+            // What they were in the middle of.
+            int t = (int) (level.getGameTime() - start), rises = LastCutGeometry.rises(tend());
+            if (t >= LastCutGeometry.BLINK_IN && t < LastCutGeometry.BLAST) ArmPosePayload.show(u, ArmPose.END_STAB, LastCutGeometry.BLAST - t + 2);
+            else if (t >= LastCutGeometry.BLAST && t < rises) ArmPosePayload.show(u, ArmPose.END_THROWN, rises - t + 4);
+            else if (t >= rises) ArmPosePayload.show(u, ArmPose.END_WOUNDED, held(t));
+        }
+        send();
+        return true;
+    }
 
     @SubscribeEvent public static void moved(PlayerEvent.PlayerChangedDimensionEvent event) { leave(event.getEntity().getUUID()); }
 

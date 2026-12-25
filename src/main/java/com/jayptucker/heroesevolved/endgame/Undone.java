@@ -30,7 +30,7 @@ final class Undone {
     private static final double EDGE = 4.5;
 
     private final LastCut cut;
-    final Scene scene;
+    Scene scene;
 
     /** Somebody in it: an entity's id, and the ground they will be held over. */
     record Body(int who, Vec3 mark) {}
@@ -60,6 +60,11 @@ final class Undone {
         }
         scene = new Scene(List.copyOf(parts), down);
         HeroesEvolved.LOGGER.info("Sylar throws all {} of them; {} comes down {} blocks away", parts.size(), cut.stabber == null ? "nobody" : cut.stabber.getGameProfile().getName(), Math.round(far));
+    }
+
+    /** {@code was} is played by {@code now} from here on (entity ids). */
+    void recast(int was, int now) {
+        scene = new Scene(scene.parts().stream().map(p -> p.who() == was ? new Part(now, p.spot(), p.mark(), p.land(), p.rest()) : p).toList(), scene.down());
     }
 
     /**

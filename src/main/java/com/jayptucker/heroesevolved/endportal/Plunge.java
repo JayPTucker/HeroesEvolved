@@ -314,7 +314,8 @@ public final class Plunge {
         if (fight == null || fight.getDragonUUID() == null || data.checkpoint == EndBattle.SYLAR && !data.completed) return;
         if (!(v.end.getEntity(fight.getDragonUUID()) instanceof EnderDragon dragon) || !dragon.isAlive()) return;
         List<ServerPlayer> fighters = v.people().stream().filter(EndBattle::eligible).toList();
-        if (!fighters.isEmpty()) v.greeting = EndBattle.greet(dragon, fighters, v::people, v.at, v.in);
+        // (With nobody who bends time among them it has nothing to say to them, and doesn't fight: endgame/TimeNeeded.)
+        if (!fighters.isEmpty() && com.jayptucker.heroesevolved.endgame.TimeNeeded.enough(v.end)) v.greeting = EndBattle.greet(dragon, fighters, v::people, v.at, v.in);
     }
 
     /** All of them have fallen far enough: a breach opens over the island. */

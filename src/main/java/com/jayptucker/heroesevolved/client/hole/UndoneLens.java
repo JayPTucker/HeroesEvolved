@@ -72,10 +72,18 @@ final class UndoneLens {
 
         if (u < CLOSER) {
             // Round all of them, on him from every side.
+            Vec3 eye = round(him, side, f, u, 0);
+            if (scene.down()) {
+                // (They come at him from further out than it is: from the side fewest of them pass it on.)
+                double most = -1;
+                for (int i = -8; i <= 8; i++) {
+                    double near = 3 - .02 * Math.abs(i);
+                    for (float at = 2; at < CLOSER; at += 6) for (Part p : scene.parts()) near = Math.min(near, UndoneFilm.at(cut, p, at).distanceTo(round(him, side, f, at, i * .13)) - .02 * Math.abs(i));
+                    if (near > most) { most = near; eye = round(him, side, f, u, i * .13); }
+                }
+            }
             float in = u / CLOSER;
-            double angle = -.75 + .8 * in, far = 6.4 - 1.7 * in;
-            Vec3 from = side.scale(Math.cos(angle) * far).add(f.scale(Math.sin(angle) * far));
-            return clear(face, him.add(from).add(0, scene.down() ? 1.1 + .5 * in : 2.1 - .5 * in, 0), him.add(0, .95 + .1 * in, 0));
+            return clear(face, eye.add(0, scene.down() ? 1.1 + .5 * in : 2.1 - .5 * in, 0), him.add(0, .95 + .1 * in, 0));
         }
         if (u < GRAB + 2) {
             // In among them, low, on what is left of him behind his own arms; until he looks up.
@@ -211,6 +219,12 @@ final class UndoneLens {
         // The same sword, out of the same sheath.
         float in = k(u, READY, LEAD + LastCutGeometry.BLINK_OUT);
         return clear(mark.add(0, 1.2, 0), mark.add(at.scale(2.6 - .4 * in)).add(by.scale(1.0)).add(0, 1.15, 0), mark.add(0, 1.3, 0));
+    }
+
+    /** On the ring the opening goes round him on, at {@code u}, turned {@code more} along it. */
+    private static Vec3 round(Vec3 him, Vec3 side, Vec3 f, float u, double more) {
+        double angle = -.75 + .8 * u / CLOSER + more, far = 6.4 - 1.7 * u / CLOSER;
+        return him.add(side.scale(Math.cos(angle) * far)).add(f.scale(Math.sin(angle) * far));
     }
 
     /** Past his shoulder, all of them in the air before him, {@code in} of the way in to it; {@code goes}, they are on their way out of it. */

@@ -46,17 +46,18 @@ import java.util.function.Consumer;
  * <p>Run: {@code ./gradlew runClient --init-script tools/ending-film.init.gradle}. {@code -Pat=64,110,330} takes only those moments
  * (named by {@code u}), {@code -Pfrom=0 -Pto=900} every frame between, {@code -Pfps=30}. {@code -Pfriends=3} is how many others there are
  * (stand-ins the server doesn't tick, as ReckoningPreview's are), {@code -Pcast=both|none}, {@code -Pdown=true} has everyone out of lives
- * instead of him beaten, and {@code -Pseen=friend} has one of the others be who can stop time. {@code -Plive=true -Psound=true -Pwave=<file>} records its
+ * instead of him beaten, and {@code -Pseen=friend} has one of the others be who can stop time; {@code -Pgone=before}, and they lose their
+ * connection before it begins, {@code -Pgone=150} that far into it (endgame/Understudy plays the rest of their part). {@code -Plive=true -Psound=true -Pwave=<file>} records its
  * sound, as ArrivalFilm's does. The frames are in {@code build/ending-film/film/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class EndingFilm {
-    private static final boolean DOWN = Boolean.getBoolean("heroes.preview.down"), SEEN = "friend".equals(System.getProperty("heroes.preview.seen")), COMPANY = !"none".equals(System.getProperty("heroes.preview.cast"));
+    private static final boolean DOWN = Boolean.getBoolean("heroes.preview.down"), GONE = !System.getProperty("heroes.preview.gone", "").isBlank(), SEEN = GONE || "friend".equals(System.getProperty("heroes.preview.seen")), COMPANY = !"none".equals(System.getProperty("heroes.preview.cast"));
     private static final float FROM = Float.parseFloat(System.getProperty("heroes.preview.from", "0")), TO = Float.parseFloat(System.getProperty("heroes.preview.to", "1000"));
     private static final TreeSet<Float> AT = new TreeSet<>();
     private static final ResourceLocation[] POWERS = {ModAbilities.PYROKINESIS_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.SUPERSPEED_ID, ModAbilities.FLIGHT_ID, ModAbilities.TELEKINESIS_ID};
     private static final StringBuilder MARKS = new StringBuilder();
-    private static boolean started, seen, done;
+    private static boolean started, seen, done, left;
     private static int startup, age, filmed;
     private static long looked;
 
@@ -99,6 +100,7 @@ public final class EndingFilm {
         if (age == 170 && COMPANY) server(p -> PreviewQuiet.report("ENDING_CAST " + PeterHome.summon(p) + " " + ClaireHome.summon(p)));
         if (age == 190) server(p -> ArrivalFilm.level(p.getServer()));
         if (age == 200 && !ArrivalFilm.LIVE) ArrivalFilm.clock();
+        if (age == 215 && "before".equals(System.getProperty("heroes.preview.gone"))) server(p -> lost());
         if (age == 226) mc.gui.getChat().clearMessages(true);
         if (age == 230) server(EndingFilm::begin);
         if (!seen && age > 900) { PreviewQuiet.report("ENDING FAIL it never began"); PreviewQuiet.quit(); done = true; }
@@ -128,6 +130,15 @@ public final class EndingFilm {
         }
     }
 
+    /** The one with Space-Time loses their connection. */
+    private static void lost() {
+        ServerPlayer q = FRIENDS.removeFirst();
+        q.disconnect();
+        net.neoforged.neoforge.event.EventHooks.firePlayerLoggedOut(q);
+        q.serverLevel().removePlayerImmediately(q, net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_WITH_PLAYER);
+        PreviewQuiet.report("ENDING_LOST " + q.getGameProfile().getName() + " is gone");
+    }
+
     /** He is down to the last of his strength; or they are all out of lives. */
     private static void begin(ServerPlayer p) {
         var e = EndBattle.current();
@@ -152,6 +163,7 @@ public final class EndingFilm {
             seen = true;
             PreviewQuiet.check("ENDING_UNDONE", UndoneFilm.on(), "it begins with how it would have ended");
         }
+        if (GONE && !FRIENDS.isEmpty() && !"before".equals(System.getProperty("heroes.preview.gone")) && u >= Float.parseFloat(System.getProperty("heroes.preview.gone")) && !left) { left = true; server(p -> lost()); }
         if (ArrivalFilm.LIVE) {
             if (u >= FROM && MARKS.isEmpty()) mark(u);
             if (System.nanoTime() - looked > 500_000_000L && u >= FROM) { looked = System.nanoTime(); ArrivalFilm.shoot(mc, String.format(Locale.ROOT, "live-%04d.jpg", Math.round(u)), "live.png"); }
