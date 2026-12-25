@@ -678,8 +678,12 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   whoever got one meanwhile (`BuildFalls.sent` and `light`).
 - **Kept whole at one end, a town isn't a ruin but half a town.** The big piece used to be what is nearest its heart. A great
   one is torn by a score of smooth noise (`Wreck.Breaking.torn`): bites as wide as a house, and only a little more for
-  height or distance from the heart. Height without an upper limit took a 200-tall keep to the ground and left the low
-  streets whole. `GreatBuildGameTests` counts what is left in each ninth of it.
+  height or distance from the heart. Noise alone isn't fair: a town is only a few bites wide, so one side kept 15% and
+  another 90%, and height took a tall keep to the ground and left the low streets whole. `evenly` takes most of the
+  difference between one 40-block part and the next out again. `GreatBuildGameTests` counts each ninth of it.
+- **The game's background threads are the ones that make the land.** Two long jobs on them (drawing a town up, looking for
+  ground) on a machine with three, and a tick waited 5.5 s for a chunk. Long work goes to threads of its own
+  (`BuildWork`), and few chunks are asked for ahead (`HeldChunks.AHEAD`), for whoever else needs one waits behind them.
 - **A torn-out town needs its underside and its ground drawn.** Flat, it was a dark plate with square corners.
   `BuildLook.hung` makes up hanging rock under it for the sky; where it lands, its whole footprint comes as ground, in
   patches, or forest stands between the houses.

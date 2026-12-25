@@ -69,8 +69,8 @@ build without one. If the box holds several houses that don't touch, the next on
 the air comes down to the ground. Broken edges are charred. At most about 3,000 blocks lie round the big piece: a bigger
 build keeps more of itself in one piece instead.
 
-**A great build is torn all over instead of at one end.** Bites as wide as a house are gone out of every part of it, so
-something of every street still stands, and most of what was torn off lies near where it stood. At most about 12,000 blocks
+**A great build is torn all over instead of at one end.** Bites as wide as a house are gone out of every part of it, about as
+much out of one as out of another, so something of every street still stands, and most of what was torn off lies near where it stood. At most about 12,000 blocks
 lie loose. The ground it stood on comes with it, partly burnt, and the new world's land is raised or dug to meet it.
 
 What is left counts as built by a player, so towns leave it alone.
@@ -123,22 +123,22 @@ There is no limit to set, and nothing is cut off. Everything about a build is do
 running meanwhile, and only the blocks in it take up room, not the air in its box. What a bigger one costs is time and
 memory. The biggest tried, on a test server with four processor cores:
 
-| | A town 144 by 144, 73 tall | A town 512 by 512, 217 tall |
+| | A town 144 by 144, 110 tall | A town 512 by 512, 217 tall |
 | --- | --- | --- |
 | Blocks | 123,024 | 1,874,159 |
-| Copied in | @A | @a |
-| Sent to each player, for space and for the fall | @B | 76 KB and 181 KB |
-| Finding and making the ground for it in the new world | @C | @c |
-| Setting the wreck down, after it strikes | @D | @d |
-| Longest any one tick was held up by it | @E | @e |
-| Memory in use at the most, the whole game's | @F | 1.7 GB |
+| Copied in | 1 s | 8 to 19 s |
+| Sent to each player, for space and for the fall | 45 KB each | 76 KB and 181 KB |
+| Finding and making the ground for it in the new world | 16 to 20 s | 65 to 75 s |
+| Setting the wreck down after it strikes, and lighting it | 2 to 3 s | 18 to 26 s |
+| Longest any one tick was held up by it | 0.04 s | 0.16 s |
+| Memory in use at the most, the whole server's | 0.8 GB | 1.7 GB |
 | Still stands | 60%, with every chest and sign | 60%, with all 3,451 chests and all 1,104 signs |
 
 - **It comes only when its ground is ready,** so a very big one can keep its owner waiting a minute or two longer.
 - **The new world's land is what takes longest,** and a server with players spread about already makes a lot of it. Give it
   about 2 GB of memory more than it needs without them.
-- From far off, a build over about 100 blocks wide is drawn in cubes of two or three blocks, in space and as it falls. What
-  lands is always the real blocks.
+- In space and as it falls, a build several hundred blocks wide is drawn in cubes of two or three blocks. What lands is
+  always the real blocks.
 - Something the size of a whole world (over two thousand million blocks in the box) can't be marked.
 
 ## Later: the game finds them itself
