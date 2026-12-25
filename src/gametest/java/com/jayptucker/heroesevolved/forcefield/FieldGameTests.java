@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.combo.TrueBlue;
 import com.jayptucker.heroesevolved.dungeon.FreighterGameTests;
 import com.jayptucker.heroesevolved.forcefield.FieldGeometry.Shape;
 import com.jayptucker.heroesevolved.forcefield.ForceFieldGeneratorBlockEntity.Doing;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.network.FieldActionPayload;
 import com.jayptucker.heroesevolved.network.FieldScreenPayload;
 import com.jayptucker.heroesevolved.network.FieldTouchPayload;
@@ -204,7 +205,6 @@ public final class FieldGameTests {
         s.generator.fill(-battery(1));
         int[] had = {0};
         s.play(List.of(
-                // (Its chunk may take a while to run at all when many tests share the server.)
                 () -> s.generator.doing() == Doing.UNPOWERED,
                 () -> {
                     h.assertTrue(!s.generator.field().standing(), "Empty, there is no wall");
@@ -420,6 +420,8 @@ public final class FieldGameTests {
             this.h = h;
             world = NewWorld.world(h.getLevel().getServer());
             chunks().forEach(c -> { world.getChunkSource().addRegionTicket(TicketType.FORCED, c, 2, c); world.getChunk(c.x, c.z); });
+            // (In real time: a busy run got through 700 ticks in under a second, before any of it ran.)
+            h.assertTrue(LoadedGround.ticking(world, chunks().stream().map(c -> c.getMiddleBlockPosition(at.getY())).toArray(BlockPos[]::new)), "The ground is loaded and ticking");
             floor();
             world.setBlockAndUpdate(at, ModBlocks.FORCE_FIELD_GENERATOR.get().defaultBlockState());
             generator = (ForceFieldGeneratorBlockEntity) world.getBlockEntity(at);
