@@ -29,10 +29,11 @@ The Formula in one hand + an Empty Syringe in the other ──(use)──► For
 | --- | --- |
 | **Empty Syringe** ×2 | Glass pane, glass bottle and iron nugget in a diagonal |
 | **Centrifuge** | Iron, a **Helix Coil**, iron / a Helixite Shard, a comparator, a Helixite Shard / 3 smooth stone |
-| **Synthesis Station** | Glass, a **Helix Coil**, glass / copper, a brewing stand, copper / copper, a **Nether Star**, copper. The star is the Wither's ([wither.md](wither.md)): until someone has beaten it, the only station is the one in the bunker's lab |
+| **Synthesis Station** | Glass, a **Helix Coil**, glass / copper, a brewing stand, copper / copper, a **Nether Star**, copper. The star is the Wither's ([wither.md](wither.md)): until someone has beaten it, the only station is the one in the bunker's lab. A Block of Dayglass will do in the star's place |
 
 Both run on **RF and a charged Corona Cell** ([helixite.md](helixite.md)): a Helix Coil is a Block of Helixite wound in
-copper, and the cells are charged under an Eclipse. Every three Formulas cost one more Helixite Shard (see below).
+copper, and the cells are charged under an Eclipse. Both do a great deal more than the Formula now: the Centrifuge spins raw metal into two
+ingots, and the Station brews flasks, doses and more ore ([new-ores.md](new-ores.md)). Every three Formulas cost one more Helixite Shard (see below).
 Helixite is about a quarter as common as diamonds; see [Pyrokinesis and Helixite](pyrokinesis.md#helixite). Starfall
 nights bring more down from the sky ([Starfall](meteor-shower.md)).
 
@@ -93,17 +94,18 @@ That spends it, though.
 
 ## The lab
 
-**Centrifuge:** the blood sample goes in the top-left slot (a test-tube outline marks it), a **Corona Cell** in the
-slot below it (a cell outline), and it needs **RF** from a cable.
+**Centrifuge:** the blood sample goes in the upper slot on the left, a **Corona Cell** in the slot on the right (a cell
+outline), and it needs **RF** from a cable. (The slot under the sample is for a Book, when it is pulling enchantments:
+[machines.md](machines.md#the-centrifuge).)
 
 - A 20-second spin takes 5 Corona when it starts and 40 RF a tick while it turns (16,000 RF). The gauges show the
   battery and the cell, a line under them says why it's waiting (no cell, cell empty, no power), the rotor in the
-  middle of the screen turns while it spins, and the pipe out to the catalyst fills as the spin goes on. The block's
+  middle of the screen turns while it spins, and the lamps round it light one by one as the spin goes on. The block's
   own rotor spins and glows teal while it works.
 - Out comes an **Isolated Catalyst** that remembers whose blood it is and how it was taken.
 
-**Synthesis Station:** a **Corona Cell** at the top left (a cell outline; the gauges show the cell and the battery),
-the reagent at the top (a crystal outline), and three vials on the manifold below. It needs **RF** from a cable.
+**Synthesis Station:** the reagent at the top, three vials on the manifold below it, and a **Corona Cell** in the slot on
+the right (a cell outline; the gauges beside it show the battery and the cell). It needs **RF** from a cable.
 
 - A stage takes 5 Corona when it starts and 30 RF a tick while it brews (12,000 RF). While a stage brews, the pipes
   glow and the reaction column on the right fills and bubbles; it is full when the stage is done. The block's own
@@ -127,7 +129,7 @@ The same station brews the [Shanti strain](#the-shanti-strain) and its cure:
 
 | Block | Top | Sides | Bottom (outputs) |
 | --- | --- | --- | --- |
-| Centrifuge | Sample | Corona Cell | Catalyst, and a cell too empty to spin |
+| Centrifuge | Whatever is to be spun | Corona Cell, and Books | What came out, and a cell too empty to spin |
 | Synthesis Station | Ingredient | Bottles and Corona Cell | Finished bottles, and a cell too empty to brew |
 
 Every completed catalyst or Formula draws Sylar's attention to any powered player within 16 blocks.
@@ -249,5 +251,6 @@ Section `shanti`:
 
 ## Not yet included
 
-Regenerate the item, block and effect textures with `py -3 tools/generate-formula-textures.py`, and the two lab
-screens with `py -3 tools/generate-lab-screens.py`.
+Regenerate the items' icons with `py -3 tools/generate-item-icons.py`, the two machines with
+`py -3 tools/generate-machines.py`, the effect textures with `py -3 tools/generate-formula-textures.py`, and the
+machines' screens with `py -3 tools/generate-machine-screens.py`.

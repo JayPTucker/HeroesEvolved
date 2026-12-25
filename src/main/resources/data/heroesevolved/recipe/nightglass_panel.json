@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NN",
+    "NN"
+  ],
+  "key": {
+    "N": {
+      "item": "heroesevolved:nightglass_shard"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:nightglass_panel",
+    "count": 2
+  }
+}

@@ -4,6 +4,10 @@
     "heroesevolved:radiation_hood",
     "heroesevolved:velocity_cowl",
     "heroesevolved:eclipse_helm",
-    "heroesevolved:aerolite_helmet"
+    "heroesevolved:aerolite_helmet",
+    "heroesevolved:polarite_helmet",
+    "heroesevolved:dayglass_helmet",
+    "heroesevolved:nightglass_helmet",
+    "heroesevolved:ballast_helmet"
   ]
 }

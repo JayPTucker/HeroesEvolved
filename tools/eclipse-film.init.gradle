@@ -1,0 +1,29 @@
+// A whole Eclipse filmed over a village (uitest/EclipseFilm), as frames for a video in build/eclipse-film/film: with a shader pack too, by adding
+// tools/shaders.init.gradle. -Ponly=<parts of shots' names, commas between> -Pnew=true (the new world's struck sun) -Pseed=<world seed>
+// -Pdistance=<chunks> -Pup=<blocks above the ground> -Pback=<blocks from the village> -Psize=1280x720 -Pinto=<another folder, for two runs at once> -Pfps and -Pevery as in uitest/FilmRoll. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('eclipseFilm') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file((project.findProperty('into') ?: 'build/eclipse-film').toString())
+                        def size = (project.findProperty('size') ?: '1280x720').toString().split('x')
+                        programArguments.addAll('--width', size[0], '--height', size[1])
+                        systemProperty('heroes.preview.eclipse_film', 'true')
+                        ['only', 'new', 'seed', 'distance', 'fps', 'every', 'settle', 'up', 'back'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('eclipseFilmClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

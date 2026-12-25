@@ -86,6 +86,10 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
 - **The player sees any quiet the same way:** the top-left keys grey out (Trello #274). `dampener/NecklaceField.quiet`
   asks `Dampening.dampened` plus the Eclipse and sends a `QuietPayload` on change, so a new branch in `dampened` greys
   the keys with no client work.
+- **A quiet that somebody wears must let bosses go.** The Eclipse armour's Totality (`helix/Totality`, one more branch in `hushed`)
+  walks after a boss where a projector stands still, so it would have won every fight by being worn. It holds one for
+  `DampenerGeometry.ROUND_TICKS`, then not again for `SHAKEN`, counted on the boss and not on the wearer (two wearers don't
+  take turns, and off and on again doesn't start afresh). In the End's last fight his copies are all him (`EndBattle.himself`).
 - **Every system that runs a power must ask it, and stop all of it.** A villager's meltdown never asked, so a Nullifier
   round did nothing to him, and a gifted mob only stopped its next cast while its holds, flurries, a move's later steps
   and Regeneration's healing went on (Trello, December 2026). `VillagerMeltdown.tick` now defuses on `dampened`
@@ -188,17 +192,23 @@ Players: [helixite.md](../helixite.md). Every machine runs on RF **and** a charg
   the intake (the centrifuge test failed this way): use `Battery.set(...)`.
 - **Structures stock their machines:** `MachinePower.Stocked`; `structure/Blueprint` calls `stock()` on every placed
   one, so the bunker's lab works the first time.
-- **Live animations are animated textures** (a strip PNG plus `.mcmeta`) on an `ACTIVE`/`LIT` block state, drawn by the
-  generators (`generate-formula-textures.py`, `GenerateDampenerTextures.java`, `generate-suit-textures.py`,
-  `generate-helix-textures.py`). The state flips only while the machine really works.
+- **Live animations are animated textures** (a strip PNG plus `.mcmeta`) on an `ACTIVE`/`LIT` block state, drawn by
+  `tools/generate-machines.py` with the model that carries them ([item-art.md](item-art.md)). The state flips only while the machine really works.
 - **A menu built from `ContainerLevelAccess.evaluate` must not return null from the lambda:** `evaluate` wraps the
-  answer in `Optional.of` and throws. Return an `Optional` and `flatMap` (`SuitFabricatorMenu`).
-- **The Fabricator's patterns sit in rows of `BUTTONS_A_ROW`** (`SuitFabricatorMenu.buttonX/buttonY`): the suits on the
-  first, the Eclipse armour on the second. A new family takes the next row; the screen, its clicks and tooltips all
-  ask those two methods.
+  answer in `Optional.of` and throws. Return an `Optional` and `flatMap`.
+- **Every machine's screen is one console** (`client/screen/MachineScreen` over `formula/MachineMenu`): the name plate, the
+  machine's own window, one line that says what it is doing or the one thing it still needs, the inventory, and the power bay (RF
+  gauge, Corona gauge, cell slot) always in the same place. A new machine extends both, answers `says()`, `burns()` and
+  `window(...)`, and gets a 512 x 512 sheet from `tools/generate-machine-screens.py`, whose numbers match the menu's slots.
+  The three that guard a place (dampener, Fallfinder, Sky Shield) share `helix/GuardMenu` and `GuardScreens`; each tells its screen
+  up to a few numbers of its own through `own(index)`, and a number over 32,767 must be scaled, because container data travels as
+  a short.
+- **A gauge's number must be the number its words claim.** The Sky Shield's "Power for %s more shots" was fed the shots already
+  fired and read 0 on a full battery. The photograph showed it; no test had read the sentence.
+- **Photographs of all of it:** `tools/machines-preview.init.gradle` ([previews.md](previews.md)).
 - **A redstone output is read with `getBestNeighborSignal(neighbour)`,** not `getSignal(neighbour, dir)` (which asks the
   neighbour's own block): `HelixMachinesGameTests`.
-- **Save what a machine has already done, not only its battery and cell.** The Meteor Radar kept its sweep count, the
+- **Save what a machine has already done, not only its battery and cell.** The Fallfinder (`MeteorRadar`) kept its sweep count, the
   meteors it had called out and its great-meteor warning in fields it never saved, so every chunk reload paid a fresh
   Corona and sounded every alarm again. `MeteorRadar.Entity` saves them; meteor numbers start again after a restart, so
   a saved id counts only if a meteor with that id still lands at the saved spot, and the warning is keyed by the time

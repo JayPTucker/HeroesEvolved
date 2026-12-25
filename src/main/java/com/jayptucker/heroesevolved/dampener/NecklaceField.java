@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.dampener;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.forcefield.Fields;
 import com.jayptucker.heroesevolved.item.HaitianNecklaceItem;
 import com.jayptucker.heroesevolved.network.QuietPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -50,7 +51,8 @@ public final class NecklaceField {
         if (WEARERS.isEmpty() || entity == null || entity.level().isClientSide()) return false;
         for (ServerPlayer wearer : WEARERS)
             if (wearer.level() == entity.level() && wearer.isAlive() && !wearer.isRemoved()
-                    && wearer.distanceToSqr(entity) <= RADIUS * RADIUS && HaitianNecklaceItem.worn(wearer)) return true;
+                    && wearer.distanceToSqr(entity) <= RADIUS * RADIUS && HaitianNecklaceItem.worn(wearer)
+                    && !Fields.parts(wearer.level(), wearer.position(), entity.position())) return true;
         return false;
     }
 

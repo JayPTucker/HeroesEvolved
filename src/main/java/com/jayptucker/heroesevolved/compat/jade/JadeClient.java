@@ -86,6 +86,11 @@ final class JadeClient {
                 com.jayptucker.heroesevolved.story.companion.CompanionEntity.class));
         HeroesJadePlugin.guard("toughened", () -> registration.registerEntityComponent(JadeProviders.Toughened.INSTANCE, net.minecraft.world.entity.Mob.class));
         HeroesJadePlugin.guard("dampener", () -> registration.registerBlockComponent(JadeProviders.Dampener.INSTANCE, AbilityDampenerBlock.class));
+        HeroesJadePlugin.guard("corona cell", () -> {
+            for (var block : java.util.List.of(com.jayptucker.heroesevolved.hazard.SuitFabricatorBlock.class, com.jayptucker.heroesevolved.formula.LabBlock.class,
+                    com.jayptucker.heroesevolved.helix.CellMachine.Block.class, AbilityDampenerBlock.class, com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock.class))
+                registration.registerBlockComponent(JadeProviders.Cell.INSTANCE, block);
+        });
         HeroesJadePlugin.guard("force field", () -> registration.registerBlockComponent(JadeProviders.ForceField.INSTANCE, com.jayptucker.heroesevolved.forcefield.ForceFieldGeneratorBlock.class));
         HeroesJadePlugin.guard("eclipse calendar", () -> registration.registerBlockComponent(JadeProviders.Calendar.INSTANCE,
                 com.jayptucker.heroesevolved.events.EclipseCalendarBlock.class));
@@ -121,6 +126,13 @@ final class JadeClient {
                 net.minecraft.world.level.block.state.BlockState wall = com.jayptucker.heroesevolved.client.ClientAgedBlocks.thin(at.getPosition());
                 if (wall != null) return client.blockAccessor().from(at).blockState(wall).build();
             }
+            // Nightglass with light on it is deepslate, to look at.
+            if (accessor instanceof BlockAccessor at && at.getBlock() == com.jayptucker.heroesevolved.ore.OreItems.NIGHTGLASS_ORE.get()
+                    && com.jayptucker.heroesevolved.client.ore.NightglassModel.lit(mc.level, at.getPosition(), at.getSide()))
+                return client.blockAccessor().from(at).blockState(net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState()).build();
+            // A chest behind a Nightglass Panel is the wall it is in, to anybody who looks.
+            if (accessor instanceof BlockAccessor at && at.getBlockEntity() instanceof com.jayptucker.heroesevolved.ore.HiddenCacheBlock.Entity cache)
+                return client.blockAccessor().from(at).blockEntity(() -> null).blockState(cache.mimic()).build();
             // A Mirage's lie is what it says it is to anybody it was told to, and "a lie" to its own side; a wall that isn't there names nothing.
             if (com.jayptucker.heroesevolved.client.ClientLies.any()) {
                 if (accessor instanceof BlockAccessor at && com.jayptucker.heroesevolved.client.ClientLies.shown(at.getPosition()) != null) return null;

@@ -123,6 +123,13 @@ fins, angled cartridges and a trefoil's blades are all thin boxes turned this wa
 - **Seams are thin lines, at most two rings a limb,** and plates are shaded softly: a bright top row and a near-black
   foot on every plate turned the Eclipse armour into stripes.
 
+**For a new set, write its boxes with `client/ArmourBoxes`** (the Eclipse armour's and the four ores' sets do:
+`client/EclipseArmourModels`, `client/ore/OreArmourModels`). One line a box, on `one`, `twin` or `pair`, and the texture
+generator reads those same lines (`tools/armour_boxes.py`), so a box is never written down twice. Three things their
+photographs taught: a thin blade or disc must *cut into* the plate under it (0.1 of a pixel), because one that only touches it
+flickers and one that misses it floats; two boxes must never share a plane; and a big shape behind the shoulders (a ring, a fan of
+rays) says who it is from further off than any emblem.
+
 ## 4. Textures
 
 Use a **128x64 texture** (`LayerDefinition.create(mesh, 128, 64)`) with vanilla's 64x32 layout in its top-left corner
@@ -142,7 +149,8 @@ darkens side faces further: paint a white detail on a side brighter than the sam
 Draw every texture with a Python script (standard library only, deterministic). Run it with
 `py -3 tools/generate-suit-textures.py` on Windows (`python3` elsewhere); it writes the worn layers to
 `assets/heroesevolved/textures/models/armor/<name>_layer_1.png` (head, chest, boots), `_layer_2.png` (leggings) and
-their `_overlay` versions, and the item icons beside the other item textures. Never edit those PNGs by hand.
+their `_overlay` versions. The two suits' item icons are in `tools/generate-item-icons.py`: draw them last, from a photograph of the
+suit worn ([item-art.md](../../../docs/agents/item-art.md)). Never edit those PNGs by hand.
 For a dyeable set, register two `ArmorMaterial.Layer`s (`""` dyeable, `"_overlay"` not), give the
 items a default `DataComponents.DYED_COLOR`, tag them `minecraft:dyeable`, register an item color
 handler for layer 0, and paint the base in light grey with the trim and under-layer in the overlay. The overlay must be
@@ -166,8 +174,9 @@ Show the worn piece's own details, and check the icon at its real size: a small 
 - Armor values, durability and repair live in an `ArmorMaterial` (`hazard/SuitMaterials`); add the
   items to the `minecraft:{head,chest,leg,foot}_armor` and `enchantable/*` tags.
 - The rest of a new set: the items (`hazard/SuitItems`, `SuitArmorItem`), item models and icons, `en_us.json` names, and
-  a recipe (the Suit Fabricator's `SuitPatterns`, matched by tag so other mods' materials work, or a normal recipe).
-  JEI's Suit Fabricator page reads `SuitPatterns`, so a new pattern shows there by itself; anything else goes through
+  how it is made: always the Suit Fabricator, never a crafting or smithing recipe (the user, December 25, 2026: "our armor
+  should be made with that machine"). Add a line to `SuitPatterns.suits()`, materials matched by tag so other mods' work.
+  The Fabricator's tabs and JEI's page both read it, so a new piece shows in both by itself; anything else goes through
   the checklist in [compat.md](../../../docs/agents/compat.md).
 - If the set protects against something, add a `Suits.Kind` and answer through `Suits` (a quarter a piece); never add a
   special case in the hazard's own code.

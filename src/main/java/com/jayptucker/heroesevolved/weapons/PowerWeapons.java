@@ -268,9 +268,9 @@ public final class PowerWeapons {
 
     // ------------------------------------------------------------------
 
-    /** Player-caused effects reach other players only where PvP is on, and nobody stuns themselves. */
+    /** Player-caused effects reach other players only where PvP is on, and nobody stuns themselves; and none reaches through a force field. */
     private static boolean allowed(@Nullable LivingEntity attacker, LivingEntity target) {
-        if (attacker == target) return false;
+        if (attacker == target || attacker != null && com.jayptucker.heroesevolved.forcefield.Fields.parts(target.level(), attacker.position(), target.position())) return false;
         if (attacker instanceof ServerPlayer player && target instanceof ServerPlayer other)
             return player.getServer() != null && player.getServer().isPvpAllowed() && player.canHarmPlayer(other);
         return true;

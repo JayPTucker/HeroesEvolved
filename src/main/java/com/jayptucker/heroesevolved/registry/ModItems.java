@@ -60,6 +60,12 @@ public final class ModItems {
             COMPONENTS.registerComponentType("waxed", builder -> builder
                     .persistent(com.mojang.serialization.Codec.intRange(0, 64)).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
+    /** Lead sewn into a piece of armour at a Suit Fabricator: it counts as a piece of a protective suit. See hazard/Suits. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.util.Unit>> LEAD_LINED =
+            COMPONENTS.registerComponentType("lead_lined", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.unit(net.minecraft.util.Unit.INSTANCE))
+                    .networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(net.minecraft.util.Unit.INSTANCE)));
+
     /** A dampener round's hold: no power answers until it wears off. See dampener/Dampening. */
     public static final DeferredHolder<MobEffect, MobEffect> DAMPENED = EFFECTS.register("dampened",
             com.jayptucker.heroesevolved.dampener.Dampening.Effect::new);
@@ -103,9 +109,23 @@ public final class ModItems {
     public static final DeferredItem<?> HELIXITE_METEORITE = ITEMS.registerSimpleBlockItem(ModBlocks.HELIXITE_METEORITE);
     public static final DeferredItem<?> GIRDER = ITEMS.registerSimpleBlockItem(ModBlocks.GIRDER);
 
-    /** What a stack that burned on the way into the new world leaves (newworld/Burning). */
+    /** What a stack that burned on the way into the new world leaves (newworld/Burning). It feeds the ground: half as well as bone meal. */
     public static final DeferredItem<Item> ASH = ITEMS.register("ash", () -> new Item(new Item.Properties().fireResistant()) {
+        @Override public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+            net.minecraft.world.level.Level level = context.getLevel();
+            net.minecraft.core.BlockPos pos = context.getClickedPos();
+            if (!(level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock plant)
+                    || !plant.isValidBonemealTarget(level, pos, level.getBlockState(pos))) return net.minecraft.world.InteractionResult.PASS;
+            if (!level.isClientSide) {
+                if (level.getRandom().nextBoolean() && net.minecraft.world.item.BoneMealItem.applyBonemeal(context.getItemInHand(), level, pos, context.getPlayer())) level.levelEvent(1505, pos, 15);
+                else context.getItemInHand().consume(1, context.getPlayer());
+                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.SAND_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, .7F, 1.3F);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
         @Override public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+            lines.add(Component.translatable("item.heroesevolved.ash.does").withStyle(net.minecraft.ChatFormatting.GRAY));
             lines.add(Component.translatable("item.heroesevolved.ash.lore").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
         }
     });
@@ -252,6 +272,8 @@ public final class ModItems {
                         com.jayptucker.heroesevolved.helix.HelixItems.tab(output);
                         com.jayptucker.heroesevolved.helix.HelixMachines.tab(output);
                         com.jayptucker.heroesevolved.aerolite.AeroliteItems.tab(output);
+                        com.jayptucker.heroesevolved.ore.OreItems.tab(output);
+                        com.jayptucker.heroesevolved.ore.OreGear.all().forEach(output::accept);
                         com.jayptucker.heroesevolved.capture.CaptureItems.tab(output);
                         output.accept(CENTRIFUGE.get());
                         output.accept(SYNTHESIS_STATION.get());
@@ -321,8 +343,16 @@ public final class ModItems {
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(net.minecraft.resources.ResourceKey.create(
                     net.minecraft.core.registries.Registries.JUKEBOX_SONG,
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "containment"))));
-    public static final DeferredItem<Item> INHERITANCE_CORE = ITEMS.registerSimpleItem("inheritance_core", new Item.Properties().rarity(Rarity.EPIC).fireResistant());
-    public static final DeferredItem<Item> ANCHOR_OF_RETURN = ITEMS.registerSimpleItem("anchor_of_return", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<Item> INHERITANCE_CORE = ITEMS.register("inheritance_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()) {
+        @Override public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+            com.jayptucker.heroesevolved.ore.CoreItem.tell(com.jayptucker.heroesevolved.ore.Gift.INHERITANCE, lines);
+        }
+    });
+    public static final DeferredItem<Item> ANCHOR_OF_RETURN = ITEMS.register("anchor_of_return", () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()) {
+        @Override public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+            lines.add(Component.translatable("item.heroesevolved.anchor_of_return.does").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    });
     /** What the Director leaves: a lens on a staff that catches the sun and throws it (turning/NoonGlassItem). One each, for good. */
     public static final DeferredItem<com.jayptucker.heroesevolved.turning.NoonGlassItem> NOON_GLASS = ITEMS.register("noon_glass",
             () -> new com.jayptucker.heroesevolved.turning.NoonGlassItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
@@ -340,6 +370,8 @@ public final class ModItems {
         com.jayptucker.heroesevolved.hazard.SuitItems.register(modEventBus);
         com.jayptucker.heroesevolved.helix.HelixItems.register(modEventBus);
         com.jayptucker.heroesevolved.aerolite.AeroliteItems.register(modEventBus);
+        com.jayptucker.heroesevolved.ore.OreItems.register(modEventBus);
+        com.jayptucker.heroesevolved.ore.OreGear.register(modEventBus);
         com.jayptucker.heroesevolved.helix.HelixMachines.register(modEventBus);
         com.jayptucker.heroesevolved.capture.CaptureItems.register(modEventBus);
         TABS.register(modEventBus);

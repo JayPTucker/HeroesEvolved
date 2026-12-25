@@ -226,6 +226,10 @@ public final class FreighterGameTests {
                 h.assertFalse(p.gameMode.destroyBlock(at), "A hand doesn't break " + s);
                 h.assertFalse(level.destroyBlock(at, true, p), "Nor does destroyBlock");
                 h.assertFalse(level.setBlock(at, Blocks.AIR.defaultBlockState(), 3) || level.removeBlock(at, false), "Nor setBlock");
+                // (Another mod's great bomb digs past the level, straight out of the chunk or its sections.)
+                var chunk = level.getChunkAt(at);
+                chunk.setBlockState(at, Blocks.AIR.defaultBlockState(), false);
+                chunk.getSection(chunk.getSectionIndex(at.getY())).setBlockState(at.getX() & 15, at.getY() & 15, at.getZ() & 15, Blocks.AIR.defaultBlockState());
                 h.assertTrue(level.getBlockState(at) == s, "It is as it was");
             }
             p.setGameMode(GameType.CREATIVE);

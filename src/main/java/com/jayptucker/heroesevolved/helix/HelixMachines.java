@@ -19,7 +19,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * The machines the Helixite ladder unlocks against Starfall (Trello #250): the Meteor Radar and the Meteor Deflector.
+ * The machines the Helixite ladder unlocks against Starfall (Trello #250): the Fallfinder ({@link MeteorRadar}) and the Sky Shield ({@link MeteorDeflector}).
  * Both are {@link CellMachine}s: RF from any mod, a Corona Cell seated by hand, a live animation while they work.
  */
 public final class HelixMachines {
@@ -29,10 +29,10 @@ public final class HelixMachines {
 
     public static final DeferredBlock<MeteorRadar.Block> METEOR_RADAR = BLOCKS.register("meteor_radar",
             () -> new MeteorRadar.Block(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4F, 6F)
-                    .requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(s -> s.getValue(CellMachine.ACTIVE) ? 5 : 0)));
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion().lightLevel(s -> s.getValue(CellMachine.ACTIVE) ? 5 : 0)));
     public static final DeferredBlock<MeteorDeflector.Block> METEOR_DEFLECTOR = BLOCKS.register("meteor_deflector",
             () -> new MeteorDeflector.Block(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(5F, 8F)
-                    .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> s.getValue(CellMachine.ACTIVE) ? 9 : 0)));
+                    .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).noOcclusion().lightLevel(s -> s.getValue(CellMachine.ACTIVE) ? 9 : 0)));
 
     public static final DeferredItem<BlockItem> METEOR_RADAR_ITEM = ITEMS.registerSimpleBlockItem(METEOR_RADAR,
             new Item.Properties().rarity(Rarity.UNCOMMON));

@@ -10,7 +10,7 @@ an 8-block field: a Dampener needs a real supply.
 
 A slate-grey pylon. While it has power it holds a sphere round itself in which **no power works**: abilities,
 sustained powers (flight, a held stream) and passives that follow the usual rules all stop the moment someone steps in,
-and start again when they step out. It reaches through walls, like the Company's Suppressor. It affects everyone,
+and start again when they step out. It reaches through walls, like the Company's Suppressor (but not through a [force field](force-field.md)). It affects everyone,
 including whoever built it.
 
 | | |
@@ -23,7 +23,8 @@ including whoever built it.
 
 - **Use** with a Corona Cell: put it in (the old cell comes back to you).
 - **Use** with a Range Upgrade: fit it (up to three).
-- **Use** (empty hand): read its charge and its cell, and step the radius.
+- **Use** (empty hand): open its screen. **-** and **+** set the radius, **ON/OFF** switches it, the cell and the upgrades have
+  slots, and it shows the field, what it costs and what it is waiting for.
 - **Sneak and use** (empty hand): switch it off or on.
 - **A redstone signal** switches it off while it lasts (wire it to a lever, a door, a daylight sensor...).
 - **A comparator** reads how full its battery is.
@@ -58,7 +59,7 @@ I B I     B = block of copper
 
 ### Range Upgrades
 
-A Dampener reaches 16 blocks on its own. Each **Dampener Range Upgrade** you use on it opens one more step on its
+A Dampener reaches 16 blocks on its own. Each **Range Upgrade** (the same one a Fallfinder and a Sky Shield take) you use on it opens one more step on its
 radius and adds 20,000,000 FE to its battery; it takes three. The big fields need a big reactor behind them:
 
 | Upgrades fitted | Opens | Upkeep | Corona | Battery | A full battery lasts |
@@ -172,8 +173,9 @@ Helix Coil.
   `data/heroesevolved/data/guns/dampener_gun_data.json` and `dampener_sniper_data.json` (the Longshot's built-in scope
   is its `builtin_attachments`; its reach, speed times lifetime less a tick, must match `SNIPER_RANGE`).
 - `DampenerArt` draws the field, the shot, the hit, a dampened body's collar and the gun charging.
-- Textures: `java tools/GenerateDampenerTextures.java` (block and effect icon) and
-  `java tools/GenerateWeaponTextures.java` (the gun and its round).
+- Textures: `py -3 tools/generate-machines.py` (the machine), `py -3 tools/generate-item-icons.py` (its round, the cuffs and the
+  range upgrade), `java tools/GenerateDampenerTextures.java` (the effect's icon) and `java tools/GenerateWeaponTextures.java`
+  (the guns).
 - Tests: `DampenerGameTests` (a real shot dampens a pig and cools a villager in a meltdown; a real scoped Longshot shot
   dampens a pig 64 blocks away where the pistol's rounds fall short) and
   `GiftedMobGameTests.aDampenedRenegadesPowerStopsAllAtOnce`. Photographs (`uitest/DampenerPreview`, saved to

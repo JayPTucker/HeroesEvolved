@@ -53,7 +53,7 @@ public final class ClaireJournals {
                     "There are people. A whole village down in the valley: fields, a bell, a blacksmith. They've never heard of "
                             + "Odessa or the Company. They trade in green stones.",
                     "On Day 10 the sun went black at noon. Everybody just went inside and shut their shutters, like it was weather. "
-                            + "An old woman told me it happens every ten days. Since before her grandmother.",
+                            + "An old woman told me it happens every twenty days. Since before her grandmother.",
                     "She said that when the sun goes dark, sometimes someone in the village gets a gift. She said it the way you'd "
                             + "say someone caught a cold. I didn't tell her about me."),
             new Day(40,
@@ -83,7 +83,7 @@ public final class ClaireJournals {
                             + "with their wrist by my ear. I wake up and there's nobody there.",
                     "I think it's a memory, from the pod. I don't remember anything from the pod. I'd like to keep it that way."),
             new Day(904,
-                    "The night before the sun goes dark, the stars fall. I'd only ever seen it from far off. Last night one came "
+                    "Some nights here the stars fall. Nobody can say which. I'd only ever seen it from far off. Last night one came "
                             + "down a mile from where I was sleeping, and I went to look.",
                     "A crater, still smoking, and a lump of crystal at the bottom, the same blue-green as the samples in the lab "
                             + "under Primatech. Helixite. The sky is throwing the Formula at us.",

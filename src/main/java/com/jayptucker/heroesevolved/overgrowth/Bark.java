@@ -18,6 +18,7 @@ public final class Bark extends Reserve {
 
     private Bark() { super(NewPowers.OVERGROWTH); }
 
+    @Override protected boolean refills() { return true; }
     @Override public double capacity(ServerPlayer p) { return rings(NewPowers.level(p, NewPowers.OVERGROWTH)); }
 
     @Override protected double income(ServerPlayer p, Pool pool) {

@@ -74,7 +74,7 @@ Every client render path, checked against the facts above. "Fixed" is this chang
 | Effects against clouds | `client/effects/EffectDepth.java`, `setpiece/SetPieceClient.java` | soft and glow passes wrote no depth, and clouds drawn after them (Create: Sky on top of the pack's finished picture, Fabulous's cloud layer, vanilla's clouds) covered meteors and bolts in front of them (Barry, December 2026) | fixed: the parts at least a quarter opaque are drawn again into depth only, colour masked off, at the end of `AFTER_PARTICLES`; Iris honours the mask (photographed with Complementary + Euphoria) |
 | HUD, screens, title | `client/Title*.java`, gauges | drawn after the world | fine |
 | Breach views | `client/effects/BreachViewClient.java:223,410-575` | the far side's terrain drawn with the chunk-layer shaders inside a stencil at `AFTER_ENTITIES` | fine: the terrain programs bind the pack's own buffers, which share the main depth-stencil texture (Iris attaches it as depth and stencil), so the stencil holds and the pack lights the far side. fixed: the opening's sky fill went through `position_color`, the pack's `gbuffers_basic`, which lit it like a sunlit wall: a flat white wash (December 2026). It draws through `EffectShaders` now, the far biome's own sky colour as without a pack |
-| Eclipse sky | `render/EclipseSkyRenderer.java:82,149,224,245`, `mixin/EclipseSkyMixin.java`, `EclipseOneMoonMixin.java` | drawn at `AFTER_SKY`, where the pack's sky programs repainted the moon grey behind its clouds, on vanilla's sun path while the pack draws its own sun on a tilted one | fixed: under a pack it draws at `AFTER_PARTICLES` on the pack's path (`IrisLink.sunPathRotation`), the moon and rim through `EffectShaders`; see "Known limits". fixed: drawn there 100 blocks out, it showed through every block further away than that (hills, the horizon; December 2026): under a pack it is scaled out to twice the render distance (`EclipseSkyRenderer.beyondTerrain`) and depth-tested (the preview's far wall, `eclipse-behind-far-wall*.png`, checks it). Round under a pack with a round sun (`IrisLink.roundSun`): moon, rim and corona (`corona_round.png`) |
+| Eclipse sky | `render/EclipseSkyRenderer.java`, `EclipseDusk.java`, `SkyRing.java`, `SkyPicture.java`, `shaders/core/heroes_eclipse`, `mixin/EclipseSkyMixin.java`, `EclipseOneMoonMixin.java` | the sun with the moon in front of it, the corona, and the daylight going | made again December 25, 2026; see "The Eclipse, with and without a pack" under "Reusable patterns". Photographed with Complementary Unbound r5.10.1. The preview's far wall (`eclipse-behind-far-wall*.png`) checks that what is nearer hides it |
 | The struck sun | `render/StruckSun.java`, `shaders/core/heroes_sun` | our own shader, which Iris skips in the world | fine: drawn into a picture before the frame and laid with the glint shader (see "Reusable patterns"). Photographed with Complementary Unbound r5.10.1; Euphoria Patches not tried |
 | The light that strikes the sun | `render/StrikeSky.java`, `client/StrikeClient.java` | drawn with the sun, where `FlareSkyRenderer` draws: at `AFTER_SKY`, or under a pack at `AFTER_PARTICLES`. The day's dimming is the sky and fog colours, which a pack may or may not read | through `EffectShaders.positionColor`, as every effect: not photographed under a pack yet |
 | The End's sky in its two fights | `client/effects/EndSky.java`, `shaders/core/heroes_endsky` | a whole-sky shader at `AFTER_SKY`: a pack paints over it | fine as it is: under a pack only the fog's colour changes with the phase, so nothing the fight needs to be read is in the sky alone |
@@ -82,12 +82,11 @@ Every client render path, checked against the facts above. "Fixed" is this chang
 
 ## Known limits
 
-- **The Eclipse's sky** is the pack's: it dims only as far as the pack reads vanilla's sky and fog colours (the Eclipse
-  darkens both), the pack's sun glare stays round our moon (it reads as the diamond ring), the corona and rim are
-  fainter, the moon's square turns with the pack's tilted path (under a pack with a round sun it is round: see below), and the pack's own moon still rises at dusk during an
-  Eclipse (`EclipseOneMoonMixin` hides only vanilla's; the Eclipse preview skips that check under a pack). The
-  preview's close shots aim at vanilla's sun, so under a pack the moon sits off-centre in them. The blackout itself
-  (villages, meltdowns) is unchanged.
+- **The Eclipse under a pack:** the pack lays its own light haze (Complementary's volumetric light) after everything of ours, and
+  nothing here can dim it. At noon, when every Eclipse is total, it is hardly there; early or late in the day (`/time set` with an Eclipse
+  called by an admin) it greys the horizon. The pack's own moon still rises at dusk during such an Eclipse (`EclipseOneMoonMixin` hides
+  only vanilla's; the Eclipse preview skips that check under a pack). Shadows on the ground stay as sharp as the pack makes
+  them until the land is too dark to see them.
 - **A breach's opening** shows the far biome's flat sky colour, not the pack's sky: no clouds or sun glow inside, and a deeper blue than the pack's pale horizon (the opening's depth is put back for what draws later, so the pack's `deferred1` takes it for a surface, not sky). Water on the far side draws nearly clear, with no reflection: the view's chunk buffers are built in vanilla's vertex format, without the block ids the pack's water program reads.
 - **A translucent block item in hand** (glass, ice) draws our first-person arm in both of Iris's hand passes, so an
   additive glow on it doubles. Rare and harmless.
@@ -100,7 +99,7 @@ Every client render path, checked against the facts above. "Fixed" is this chang
 - **Nothing we draw at `AFTER_SKY` survives a pack.** The pack's sky programs repaint it in their own colours and draw
   their clouds over it, and the pack's sun and moon are its own, on a path tilted by `sunPathRotation` (Iris turns the
   sky Y -90, then Z by the tilt, then X by the time of day). Something that must show in the sky draws at
-  `AFTER_PARTICLES` under a pack, through `EffectShaders`, turned the same way (`EclipseSkyRenderer`). There it leaves
+  `AFTER_PARTICLES` under a pack, through `EffectShaders`, turned the same way (`EclipseSkyRenderer.toTheSun`). There it leaves
   out the event's model-view matrix: after the sky, vanilla has already put the camera's turn in the render system's
   model-view, and multiplying by it again drew the Eclipse's moon nowhere on screen. **Push it out past the terrain:**
   drawn after the scene at the sky's usual 100 blocks, anything further than that is behind it in depth, so the
@@ -112,9 +111,8 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   no pack options, so it reads what Iris keeps on disk (the pack's name in `config/iris.properties`, the player's option
   changes in `shaderpacks/<pack>.txt`), every few seconds. Complementary's `SUN_MOON_STYLE_DEFINE`: 1 (Reimagined)
   keeps vanilla's square, 2 and 3 (Unbound) are round, -1 follows the edition (Reimagined square, Unbound round). Any
-  other pack is taken as round. The round moon's light needs its own texture: the title's `corona.png` has the square
-  moon and its cream edge painted in, and showed as a square outline round the disc
-  (`tools/generate-eclipse-corona-round.py` makes `corona_round.png`).
+  other pack is taken as round. `IrisLink.sunSize()` says how big it is: Complementary's round suns are smaller than vanilla's
+  (.945 of it for style 2, .78 for 3), and a moon made to vanilla's measure hid the sun long before its edge was there.
 - **A pack's haze turns white sky art grey-blue.** Under a pack the sky art is drawn with depth after particles, and the
   pack lays its own haze over it in its colour, not ours: the flare's white-hot sun at the hit came out a pale grey-blue
   disc under Complementary while its gold stages read right. Keep sky art warm under a pack (`StruckSun`'s `Whitest`
@@ -181,6 +179,29 @@ Every client render path, checked against the facts above. "Fixed" is this chang
 
   The pack's sun is some twenty times brighter than white, so any gap in what covers it shows. The pack also takes our colours
   for light, not for a picture of it, which washes gold out to lemon: raise them to a power (`DEEPEN`, 1.4) in the picture.
+  - **Iris throws away every pixel with an alpha under 0.0001 in that program** (its `NON_ZERO_ALPHA` test), and light laid on what is
+    behind it (`ONE, ONE_MINUS_SRC_ALPHA`) has an alpha of nothing: the Eclipse's whole corona was missing under a pack and there
+    without one. Give such light an alpha of .004 (`heroes_eclipse.fsh`, the end).
+- **The Eclipse, with and without a pack (December 25, 2026).** `data/EclipsePass` says where the moon is and how dark it is, for the
+  picture, the preview and the test alike. The moon can't be seen before it touches the sun: in life the lit sky is in front of its dark
+  side. So nothing is drawn sliding up to the sun; a bite is missing from it.
+  - **Without a pack we draw the sun too** (`EclipseSkyRenderer.drawsSun`; `StruckSunMixin` leaves vanilla's out), from the game's own
+    picture, because only then does the bite show the very sky behind it, whatever a mod or a resource pack makes of it.
+  - **Under a pack the sun is there already, so the moon has to be the colour of the pack's sky,** which can't be worked out: a guess showed
+    as a dark or an orange lens. `SkyRing` copies the finished picture and its depth, and the shader reads eight points in a ring round the sun and mixes
+    them, leaving out any with something in front. Take it before our own sun is drawn (event priority `HIGH`), or the ring picks up its glow.
+  - **Whatever comes out of the sun is behind the moon too.** The flare's wave is drawn apart from the struck sun, and was seen through a moon that
+    hid only the sun's face. Over that sun the moon covers its whole outline in the ring's colours, without a pack as well
+    (`EclipseSkyRenderer.beforeTheWave`), and shows its own face from the first: in the plain colour of the sky it was a blank ball.
+  - **A point of the ring that goes off the screen is let go,** unless all of them do: zoomed in close, points kept from a wider look left the moon
+    in broad daylight all through totality.
+  - **A pack knows nothing of an Eclipse:** the sky went dark by vanilla's colours and the land under it stayed in full sun.
+    `EclipseDusk` multiplies the finished scene down at `AFTER_PARTICLES`, the land evenly and the sky by how high it stands, so what is
+    left is dark blue overhead and orange at the horizon. What is there then is Complementary's `colortex0`, kept at about the power 1/2.2
+    of light: it takes the power 2.2 of it afterwards, so a multiply of .2 comes out at about .03.
+  - **A tint over the whole screen greys the light in it.** Dim the land in the world, by depth, and leave the corona alone.
+  - `SkyPicture` paints one of our shaders into a picture before the frame and lays it with the glint shader: the struck sun's way,
+    made general, with most of the picture given to its middle.
 - **Vanilla's own sun is still there behind ours without a pack,** its soft square glow showing as a grid round a drawing
   that fades out. `mixin/StruckSunMixin` leaves it out while ours stands alone (`StruckSun.standsAlone`).
 - **Never put a choice inside a sum: `x * (a < b ? c : d)`.** Veil (it comes inside Sable) reads every core shader and writes it

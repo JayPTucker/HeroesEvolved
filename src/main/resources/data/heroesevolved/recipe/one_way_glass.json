@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GNG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:glass_blocks/colorless"
+    },
+    "N": {
+      "item": "heroesevolved:nightglass_shard"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:one_way_glass",
+    "count": 8
+  }
+}

@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "#c:ores/lead",
-    "#c:ores/aerolite"
+    "#c:ores/aerolite",
+    "#c:ores/polarite",
+    "#c:ores/dayglass",
+    "#c:ores/nightglass",
+    "#c:ores/ballast"
   ]
 }

@@ -8,6 +8,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 /** What is saved of one sun's Eclipses ({@link EclipseSky}). */
 public final class EclipseSavedData extends SavedData {
     private static final long NONE = -1L;
+    /** Every world saved until December 25, 2026 had an Eclipse each tenth day. */
+    private static final int BEFORE_IT_WAS_SAVED = 10;
 
     private long eclipseId;
     private EclipseTimeline timeline = EclipseTimeline.NONE;
@@ -17,6 +19,8 @@ public final class EclipseSavedData extends SavedData {
     private EclipseTimeline.Phase announced = EclipseTimeline.Phase.NONE;
     /** The world's first Eclipse day, once the story has set it ({@link EclipseCalendar#anchorDay()}). */
     private long anchorDay = EclipseCalendar.UNANCHORED;
+    /** The days between Eclipses that this calendar has been counted by, or 0 before the first tick. */
+    private int intervalDays;
 
     /** The old world's. */
     public static EclipseSavedData get(ServerLevel level) {
@@ -50,6 +54,7 @@ public final class EclipseSavedData extends SavedData {
         data.announced = EclipseTimeline.Phase.values()[Math.floorMod(
                 tag.getInt("announced_phase"), EclipseTimeline.Phase.values().length)];
         data.anchorDay = tag.contains("anchor_day") ? tag.getLong("anchor_day") : EclipseCalendar.UNANCHORED;
+        data.intervalDays = tag.contains("interval_days") ? tag.getInt("interval_days") : BEFORE_IT_WAS_SAVED;
         return data;
     }
 
@@ -68,11 +73,23 @@ public final class EclipseSavedData extends SavedData {
         tag.putLong("last_eclipse_day", lastEclipseDay);
         tag.putInt("announced_phase", announced.ordinal());
         tag.putLong("anchor_day", anchorDay);
+        tag.putInt("interval_days", intervalDays);
         return tag;
     }
 
     public long anchorDay() {
         return anchorDay;
+    }
+
+    public int intervalDays() {
+        return intervalDays;
+    }
+
+    public void countBy(int days) {
+        if (intervalDays != days) {
+            intervalDays = days;
+            setDirty();
+        }
     }
 
     /** True until any Eclipse has begun here, by the calendar or by hand. */

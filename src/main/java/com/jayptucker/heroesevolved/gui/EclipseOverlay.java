@@ -4,14 +4,13 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import com.jayptucker.heroesevolved.data.EclipseTimeline.Phase;
 import com.jayptucker.heroesevolved.network.ClientEclipseState;
+import com.jayptucker.heroesevolved.render.EclipseSkyRenderer;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.LightLayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -33,13 +32,10 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 )
 public final class EclipseOverlay {
     private static final int SHADOW_RGB = 0x030A1A;
-    private static final float MAX_ALPHA = 0.32F;
+    private static final float MAX_ALPHA = 0.13F;
     /** Width of the soft umbra edge as a fraction of the screen. */
     private static final float EDGE = 0.35F;
     private static final int EDGE_STRIPS = 24;
-
-    /** Smoothed sky exposure, so walking under a tree does not flicker the shadow. */
-    private static float exposure;
 
     private EclipseOverlay() {
     }
@@ -62,16 +58,12 @@ public final class EclipseOverlay {
         double now = ClientEclipseState.now(partialTick);
 
         if (now < 0 || minecraft.player == null || minecraft.level == null) {
-            exposure = 0;
             return;
         }
 
-        BlockPos eyes = BlockPos.containing(minecraft.player.getEyePosition(partialTick));
-        float sky = minecraft.level.getBrightness(LightLayer.SKY, eyes) / 15.0F;
-        exposure = Mth.lerp(0.05F, exposure, sky);
-
         EclipseTimeline timeline = ClientEclipseState.timeline();
-        float alpha = timeline.darkness(now) * exposure * MAX_ALPHA;
+        // Faint: the light itself is taken away in the world (EclipseSkyRenderer.dusk), and this is only the shadow's edge going by.
+        float alpha = timeline.darkness(now) * EclipseSkyRenderer.outside() * MAX_ALPHA;
 
         if (alpha <= 0.004F) {
             return;

@@ -12,7 +12,6 @@ import com.jayptucker.heroesevolved.formula.SynthesisStationBlockEntity;
 import com.jayptucker.heroesevolved.gifted.Gift;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Rarity;
-import com.jayptucker.heroesevolved.hazard.SuitFabricatorMenu;
 import com.jayptucker.heroesevolved.hazard.SuitItems;
 import com.jayptucker.heroesevolved.input.ModKeyMappings;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
@@ -26,17 +25,14 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
@@ -331,8 +327,8 @@ public final class CompatPreview {
             case 625 -> shot("jei-6-info");
             case 630 -> {
                 mc.setScreen(null);
-                onServer(mc, p -> p.openMenu(new SimpleMenuProvider((id, inventory, player) -> new SuitFabricatorMenu(id, inventory,
-                        ContainerLevelAccess.create(p.level(), spot(28))), Component.translatable("block.heroesevolved.suit_fabricator"))));
+                face(mc, spot(28), 2.5, 0.5);
+                onServer(mc, p -> p.openMenu(p.level().getBlockState(spot(28)).getMenuProvider(p.level(), spot(28))));
             }
             case 650 -> shot("jei-7-fabricator-screen");
             // The lab machines' own screens, each part of the way through its work (a machine's menu closes at once

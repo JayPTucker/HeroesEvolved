@@ -49,6 +49,13 @@ public final class ClientEclipseState {
         return level.getGameTime() + (double) partialTick;
     }
 
+    /** How far through totality the sun over this client is, 0 to 1 (0 before it, 1 after). */
+    public static float through(float partialTick) {
+        EclipseTimeline timeline = timeline();
+        return timeline.scheduled() && timeline.totalityTicks() > 0
+                ? (float) Math.clamp((now(partialTick) - timeline.totalityStart()) / timeline.totalityTicks(), 0, 1) : 0;
+    }
+
     /** Strength of the Eclipse shadow over this level right now, 0 to 1. Only a sky with a sun in it has one. */
     public static float darkness(ClientLevel level, float partialTick) {
         EclipseTimeline timeline = timeline(level);

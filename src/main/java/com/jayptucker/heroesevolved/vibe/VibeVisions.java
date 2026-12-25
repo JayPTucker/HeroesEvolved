@@ -107,7 +107,8 @@ public final class VibeVisions {
 
     private static final class Vision {
         final ServerPlayer player;
-        final Sight sight;
+        /** Changed once, as they arrive, for a village about to be in trouble: its bell ({@link #village}). */
+        Sight sight;
         final long started;
         final ServerLevel home;
         final Vec3 at;
@@ -234,8 +235,11 @@ public final class VibeVisions {
                 return new Sight(Kind.VILLAGE, level, center, null, Component.translatable("vibe.heroesevolved.vision.raid", bearing(me, center)));
         }
         for (Foreseen coming : FORESEEN) {
-            Vec3 center = Vec3.atBottomCenterOf(coming.at());
-            if (coming.level() != level || far(me, center) || near(me, center)) continue;
+            if (coming.level() != level) continue;
+            // Not loaded yet: its height isn't known, so it is judged as if level with the viber.
+            Vec3 center = level.hasChunkAt(coming.at()) ? village(level, coming.at())
+                    : Vec3.atBottomCenterOf(coming.at().atY(player.getBlockY()));
+            if (far(me, center) || near(me, center)) continue;
             String what = switch (coming.kind()) {
                 case MELTDOWN -> "meltdown";
                 case RENEGADE -> "renegade";
@@ -258,6 +262,18 @@ public final class VibeVisions {
                     || threat instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == player) return true;
         }
         return false;
+    }
+
+    /**
+     * Where the village at {@code found} is seen: its bell, or the ground there while it has none. The game's search gives
+     * a village at height 0 (the incident itself stands it on the ground once it has loaded, {@code VillageIncidents}), so
+     * a vision of a gift about to wake used to put the viber in whatever cave was nearest height 0 under it. Loads the
+     * chunk it is asked about.
+     */
+    static Vec3 village(ServerLevel level, BlockPos found) {
+        level.getChunk(found);
+        BlockPos ground = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, found);
+        return Vec3.atBottomCenterOf(com.jayptucker.heroesevolved.village.Villages.bell(level, ground));
     }
 
     private static boolean far(Vec3 me, Vec3 at) { return me.distanceToSqr(at) > (double) RANGE * RANGE; }
@@ -515,6 +531,11 @@ public final class VibeVisions {
         // Untouchable while away: nothing hurts them and no mob takes them for a target (Player.canBeSeenAsEnemy).
         player.getAbilities().invulnerable = true;
         player.onUpdateAbilities();
+        // (A staged vision's place is chosen, and stands as given.)
+        if (vision.sight.kind() == Kind.FUTURE && vision.feet == null) {
+            Sight told = vision.sight;
+            vision.sight = new Sight(told.kind(), told.level(), village(told.level(), BlockPos.containing(told.at())), null, told.what());
+        }
         Vec3 center = vision.sight.center();
         Vec3 from = vision.at.subtract(center).multiply(1, 0, 1);
         from = from.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : from.normalize();
@@ -569,7 +590,8 @@ public final class VibeVisions {
      * toward the viber's side, on a solid floor with room for a body, seeing it. Spots nearer the scene's own height come
      * first, so they stand on the same ground as what they watch. When the scene is under the open sky, a spot under the
      * surface (a cave pocket in the hill beside it) never counts: testers were put in random spots underground. If no
-     * spot sees it, the first one that stands; if none stands, on the surface beside it. The ground it looks over is
+     * spot sees it, the first one that stands, on the surface before under it (a scene indoors can have a cave below); if
+     * none stands, on the surface beside it. The ground it looks over is
      * loaded first: an unloaded place has no floor and no surface, so the watcher was put down in the bedrock.
      */
     static Vec3 stand(ServerLevel level, Vec3 center, Vec3 from, boolean person) {
@@ -578,7 +600,7 @@ public final class VibeVisions {
         for (int cx = (int) Math.floor(center.x - reach) >> 4; cx <= (int) Math.floor(center.x + reach) >> 4; cx++)
             for (int cz = (int) Math.floor(center.z - reach) >> 4; cz <= (int) Math.floor(center.z + reach) >> 4; cz++) level.getChunk(cx, cz);
         Vec3 target = center.add(0, 1, 0), firstStand = null;
-        boolean outdoors = outdoors(level, center);
+        boolean outdoors = outdoors(level, center), firstUnder = false;
         int[] rises = {0, 1, -1, 2, -2, 3, -3, 4, -4};
         for (double back : backs)
             for (int turn = 0; turn < 8; turn++) {
@@ -590,8 +612,9 @@ public final class VibeVisions {
                     BlockPos feet = BlockPos.containing(column.x, Math.floor(center.y) + rise, column.z);
                     if (!BreachGround.standable(level, feet)) continue;
                     Vec3 spot = Vec3.atBottomCenterOf(feet);
-                    if (outdoors && underground(level, spot.add(0, 1.62, 0))) continue;
-                    if (firstStand == null) firstStand = spot;
+                    boolean under = underground(level, spot.add(0, 1.62, 0));
+                    if (outdoors && under) continue;
+                    if (firstStand == null || firstUnder && !under) { firstStand = spot; firstUnder = under; }
                     if (level.clip(new ClipContext(spot.add(0, 1.62, 0), target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE,
                             net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() == HitResult.Type.MISS) return spot;
                 }

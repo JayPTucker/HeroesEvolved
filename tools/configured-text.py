@@ -47,7 +47,7 @@ SUBJECTS = {
     "time.perceptionRadius": ["perception", "speedster"],
     "time.secondSelfSeconds": ["other you", "second you", "second_self"],
     "sylar.noticePowerLevel": ["watched", "sylar"],
-    "eclipse.intervalDays": ["eclipse"],
+    "eclipse.daysApart": ["eclipse"],
     "meteors.greatTicks": ["great", "meteor"],
     "formula.doseWaitDays": ["dose", "formula"],
     "shanti.immunityDays": ["shanti", "strain", "cure"],
@@ -57,6 +57,8 @@ SUBJECTS = {
 # (text key or skill node id, config key): why the number there is not that option. Each was read in full. A skill
 # node id stands for its action.heroesevolved.<id>.desc too.
 ALLOWED = {
+    ("jei.heroesevolved.info.eclipse_cores", "sylar.fightMinutes"): "how long an Inheritance Core rests (ore/Inheritance.RESTS), a constant",
+    ("jei.heroesevolved.info.eclipse_cores", "progression.mobKillWindowTicks"): "the same rest",
     ("guide.heroesevolved.growth.9", "time.fieldRadius"): "MobScaling.REACH, a constant: the players a monster counts",
     ("guide.heroesevolved.growth.9", "time.perceptionRadius"): "MobScaling.REACH, a constant",
     ("guide.heroesevolved.combat.5", "awakening.combatWindowSeconds"): "switching class out of combat, a constant",

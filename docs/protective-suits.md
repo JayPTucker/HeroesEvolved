@@ -79,11 +79,11 @@ player who is merely hot needs no suit.
 | | Radiation suit | Velocity suit |
 | --- | --- | --- |
 | What it is | Lead-lined, sealed with rubber (slime), with a leaded-glass visor and a charcoal respirator: a hazmat suit | A speedster's suit: aramid weave (Kevlar) over fired ceramic plates, lead-lined, open at the mouth, pale lenses, white trim |
-| Pieces | Radiation Hood, Coat, Trousers, Boots | Velocity Cowl, Suit, Leggings, Boots |
+| Pieces | Radiation Helmet, Chestplate, Leggings, Boots | Velocity Helmet, Chestplate, Leggings, Boots |
 | Radiation kept off | a quarter a piece; four seal you in | a quarter a piece; four seal you in (pieces of both suits add up) |
 | Friction kept off | none | a quarter a piece |
 | Armor | about leather's | a little better than leather's |
-| Other | Heavy: each piece slows you 3%, and steadies you against shock waves | Dyeable (red by default); the white trim stays white |
+| Other | Heavy: each piece slows you 3%, and steadies you against shock waves | Each piece makes anybody 5% faster, power or no power. Dyeable (red by default); the white trim stays white |
 | Repair | Lead ingots, at an anvil | Aramid fiber, at an anvil |
 
 Both have their own armor model (`client/SuitModels`) that inflates each box only just past the player's own outer skin
@@ -126,58 +126,102 @@ Real radiation suits are lead-lined with leaded-glass visors and charcoal respir
 
 ## The Suit Fabricator
 
-A sewing-and-pressing bench: lead ingot, shears, lead ingot over wool, a crafting table and wool over iron, a Helix
-Coil and iron. It runs on **RF and a charged Corona Cell** ([helixite.md](helixite.md)): each piece takes 12,000 RF and
-3 Corona as you take it, and its press comes down while it works. Its screen shows the battery, the cell (in the slot
-with the cell outline) and why it can't make a piece (no cell, cell empty, no power). Pick a piece from the patterns along the top (the radiation suit, then the velocity suit, head to foot, and the
-Eclipse armour on a second row under them), put its
-materials in the six slots in any order, and take the piece. A pattern whose materials are all in shows a green corner;
-the selected pattern's materials are shown under the slots, greyed until there are enough.
+A sewing-and-pressing bench, and **the only place our armour is made**: lead ingot, shears, lead ingot over wool, a crafting
+table and wool over iron, a Helix Coil and iron. It lines and repairs other armour too.
+
+1. **Pick a tab:** Polarite, Dayglass, Nightglass, Ballast, Aerolite, Eclipse, Velocity, Radiation, Lead Lining or Repair. You
+   stand in the window wearing the whole set.
+2. **Pick a piece.** Point at one to see what it takes. What is missing shows faintly in the six slots with how many.
+3. **Lay the materials in,** in any order. The green arrow beside the slots does it for you from your inventory.
+4. **Press PRESS.** Three seconds later the piece is in the tray. What was on a netherite or diamond piece (enchantments,
+   its name, its wear) stays on what is made from it.
+
+Everything takes **12,000 RF**. The Eclipse, velocity and radiation suits also take **3 Corona** from a charged Corona Cell
+([helixite.md](helixite.md)); everything else runs on RF alone.
+
+It can run by itself: hoppers put the picked piece's materials in from the top and sides and take pieces out below, and a
+redstone signal presses whenever everything is in.
 
 | Piece | Materials |
 | --- | --- |
-| Radiation Hood | leather cap, 2 lead, leaded glass, respirator filter, slime ball |
-| Radiation Coat | leather tunic, 4 lead, 2 slime balls |
-| Radiation Trousers | leather pants, 3 lead, slime ball |
+| Radiation Helmet | leather cap, 2 lead, leaded glass, respirator filter, slime ball |
+| Radiation Chestplate | leather tunic, 4 lead, 2 slime balls |
+| Radiation Leggings | leather pants, 3 lead, slime ball |
 | Radiation Boots | leather boots, 2 lead, slime ball |
-| Velocity Cowl | 3 aramid fiber, leaded glass, lead |
-| Velocity Suit | 6 aramid fiber, 2 ceramic plates, 2 lead |
+| Velocity Helmet | 3 aramid fiber, leaded glass, lead |
+| Velocity Chestplate | 6 aramid fiber, 2 ceramic plates, 2 lead |
 | Velocity Leggings | 5 aramid fiber, 2 ceramic plates, lead |
 | Velocity Boots | 2 aramid fiber, 2 ceramic plates, lead, slime ball |
-| Eclipse Helm | a netherite helmet, 2 Helix Plates |
-| Eclipse Cuirass | a netherite chestplate, 4 Helix Plates, a Nether Star |
-| Eclipse Greaves | netherite leggings, 4 Helix Plates |
-| Eclipse Sabatons | netherite boots, 2 Helix Plates |
+| Eclipse Helmet | a netherite helmet, 2 Helix Plates |
+| Eclipse Chestplate | a netherite chestplate, 4 Helix Plates, a Nether Star |
+| Eclipse Leggings | netherite leggings, 4 Helix Plates |
+| Eclipse Boots | netherite boots, 2 Helix Plates |
+| Polarite Helmet, Chestplate, Leggings, Boots | 5, 8, 7 and 4 Polarite Ingots |
+| Dayglass set | the diamond piece, a Block of Dayglass |
+| Nightglass set | the diamond piece, a Block of Nightglass |
+| Ballast set | the netherite piece, a Ballast Ingot |
+| Aerolite set | the netherite piece, an Aerolite Ingot |
+| Counterweight Boots | Aerolite Boots, Ballast |
+
+### Lead lining
+
+Any armour, ours or another mod's, can have lead sewn in: the piece, lead ingots (2 for a helmet or boots, 4 for a
+chestplate, 3 for leggings) and a string. A lined piece says **Lined with lead**, keeps radiation and heat off as a radiation
+suit's does, and makes you 3% slower. Four lined pieces, or lined and suit pieces together, keep all of it off.
+
+### Repair
+
+Anything worn, with **one** of what it is made of (an ingot, a gem or a shard), comes out whole. No experience, and nothing it
+costs goes up the next time, as it would at an anvil.
 
 ## The Eclipse armour
 
 Not a suit against a hazard but armour above netherite, charged by the Eclipse (Trello #247). A **Helix Plate** is a
 Block of Helixite between four lead ingots on a crafting table; at the Fabricator the plates are laid over a netherite
-piece, which keeps its enchantments, its name and its wear (a trim doesn't fit the plates and comes off). The cuirass
+piece, which keeps its enchantments, its name and its wear (a trim doesn't fit the plates and comes off). The chestplate
 also sets a **Nether Star** behind its emblem, so a set needs the Wither beaten once. A whole set is a netherite set,
 twelve Blocks of Helixite (108 shards), 48 lead and a Nether Star.
 
 | | |
 | --- | --- |
-| **Dormant** | No Corona: it guards exactly like netherite (armour, toughness, knockback resistance, it doesn't burn), and its seams are dark |
-| **Charging at the Eclipse** | Worn, or on an armour stand, under open sky through an Eclipse's totality (near a player): threads of light run from the eclipsed sun into its seams, which light one piece at a time, helm first, 2 Corona a second. A whole set fills in 50 seconds |
-| **A Corona Cell** | Used while you wear the armour, a cell pours its charge in, helm first, and keeps what is left. A full cell fills a full set |
+| **As armour** | Helmet 5, **chestplate 12**, leggings 9, boots 4: 30 for a set, half as much again as netherite's 20 and the most the game counts. Toughness 4 a piece (netherite: 3), a little more knockback resistance, and it doesn't burn. It tells most against heavy blows: one of 60 gets 12 through, where netherite lets 41 through. (The game's own armor bar stops at 20, so it looks full either way) |
+| **Dormant** | No Corona: it still guards as above, and its seams are dark |
+| **Charging at the Eclipse** | Worn, or on an armour stand, under open sky through an Eclipse's totality (near a player): threads of light run from the eclipsed sun into its seams, which light one piece at a time, helmet first, 2 Corona a second. A whole set fills in 50 seconds |
+| **A Corona Cell** | Used while you wear the armour, a cell pours its charge in, helmet first, and keeps what is left. A full cell fills a full set |
 | **Lightning** | An electrokinetic's lightning landing within 2½ blocks of you (theirs, a friend's, an armour stand's) tops each piece up to half: a Chain Lightning bolt 3, a held Live Current pulse 1, a Thunderstrike 15. A foe's armour drinks none |
-| **Charged** | It holds Corona: helm 20, cuirass 30, greaves 30, sabatons 20 (100 for a set). Every blow spends a point for each point of damage before your health takes any, from the fullest piece first; each soaked blow flashes on the plate it hit. Drowning, hunger, the void, over-exertion (your own body paying for a held power) and the heat a protective suit is for (meltdowns, friction) go straight through |
-| **Its gifts** | While the cuirass is charged, its star feeds the wearer: each charged piece adds its share (by what it holds: helm and sabatons a fifth each, cuirass and greaves three tenths) of **a quarter more stamina** (the bar itself grows) and of **powers hitting 15% harder**. A whole charged set gives both in full. Plain weapons (swords, axes, bows, guns) are not powers and gain nothing; a fighting style's fists are. Without the cuirass charged, the other pieces only soak. A piece that runs dry stops giving its share at once |
-| **Readout** | The CORONA ring in the top-left row while you wear any piece (DORMANT when it is empty); the tooltip gives each piece's charge, and a charged piece's icon shows its seams lit |
-| **Repair** | Helix Plates, at an anvil |
+| **Charged** | It holds Corona: helmet 20, chestplate 30, leggings 30, boots 20 (100 for a set). Every blow spends a point for each point of damage before your health takes any, from the fullest piece first; each soaked blow flashes on the plate it hit. Drowning, hunger, the void, over-exertion (your own body paying for a held power) and the heat a protective suit is for (meltdowns, friction) go straight through |
+| **Its gifts** | While the chestplate is charged, its star feeds the wearer: each charged piece adds its share (by what it holds: helmet and boots a fifth each, chestplate and leggings three tenths) of **a quarter more stamina** (the bar itself grows) and of **powers hitting 15% harder**. A whole charged set gives both in full. Plain weapons (swords, axes, bows, guns) are not powers and gain nothing; a fighting style's fists are. Without the chestplate charged, the other pieces only soak. A piece that runs dry stops giving its share at once |
+| **Totality** | A key (**U**) that switches off every power near you but your own: see below |
+| **Readout** | The CORONA ring in the top-left row while you wear any piece (DORMANT when it is empty, TOTALITY while that is on); the tooltip gives each piece's charge, and a charged piece's icon shows its seams lit |
+| **Its core** | The chestplate has room for one core, which works while it is charged: Polarite, Dayglass, Nightglass, Ballast or Inheritance ([new-ores.md](new-ores.md), "Cores"). Hold one over the chestplate in your inventory and right-click; the old one comes back out |
+| **Repair** | Helix Plates, at an anvil, or one at the Suit Fabricator |
 
-**How it looks:** deep teal-black Helix Plates over the netherite underneath, which shows dark at the sides, the collar,
-the shoulders and behind the knees. The helm has a low crest along its top and a visor band with one slit across it; the
-cuirass a raised breastplate with the emblem standing off it (the eclipsed sun: a black disc inside its corona ring), a
-backplate of three lames, two-lame pauldrons and vambraces; the greaves a tasset round each thigh and a plate on each
-knee; the sabatons a cuff, a toe cap and a thick sole. Every seam where plate meets plate is the charge you can see:
-dark when it is dormant, white-gold as each piece fills, dimming as it is spent. Its own model is
-`client/EclipseArmourModels`, its textures `tools/generate-eclipse-armour-textures.py`.
+### Totality
 
-Admin: `/heroesevolved eclipse armour status|fill|half|drain [player]` (status also gives the gifts: the stamina and
-power multipliers and the bar's maximum), and the operator menu's Eclipse armour row (Fill, Half; cancel drains).
+With the whole set on and Corona in the chestplate, press **U** ("Totality" under Heroes Evolved in Key bindings). Until you press it
+again, **no power answers within 16 blocks of you but your own**: players and gifted creatures, foes and friends alike.
+
+| | |
+| --- | --- |
+| **What it stops** | Everything an [Ability Dampener's field](ability-dampener.md) stops, in the same way: no ability answers, what was held or flying ends, a gifted mob is only a mob, a villager's meltdown goes out. Whoever walks into it is told whose it is, and their ability keys grey out |
+| **What it costs** | A Corona every 3 seconds, and only while there is somebody's power there for it to hold. A full set holds for about 5 minutes; every blow it soaks takes from the same store. It goes out by itself with the last of the chestplate's Corona, or when a piece comes off |
+| **Friends** | Theirs go quiet too. Warn them, or stand 16 blocks off |
+| **Bosses** | Sylar, and any gifted boss, is held for **8 seconds**, as long as a Nullifier round would hold him. Then he shakes it off, and no Eclipse armour can hold him again for **30 seconds** |
+| **Two wearers** | Each switches the other's power off |
+| **What still reaches you** | An Ability Dampener, the Haitian's necklace, cuffs and the rest still quiet your own power |
+| **How it looks** | You carry the moon's shadow. Everything within its reach stands in twilight, with thin ripples of shadow running over the ground; what is left of the sun falls near the edge as crescents, thinner the further in, and the edge itself is a sunset all the way round. The ring behind your shoulders turns to the eclipsed sun, a black face with the corona streaming off it. So the edge of the dusk is exactly where powers come back |
+
+**How it looks** (made again for 2.0): midnight-blue Helix Plate edged in gold, and one idea everywhere, the eclipse. The
+helmet is a deep hood with a crescent moon standing on the brow, a slit of light under it and dark where the face should
+be. The chestplate has the eclipsed sun on the breast, a black disc in a ring of fire with a glint at each corner, and
+behind the shoulders a **great ring of light**, the corona itself, seen from every side; broad pauldrons and vambraces with
+a crescent blade on each arm. The leggings hang a starry cloth behind, hemmed in gold, and the boots have a tall sunray
+standing on each shin. Dormant, all of it is dull bronze. Charged, it burns white-gold a piece at a time, and dims as it is
+spent. Its model is `client/EclipseArmourModels`, its textures `tools/generate-eclipse-armour-textures.py`.
+
+Admin: `/heroesevolved eclipse armour status|fill|half|drain|totality [player]` (status also gives the gifts, the stamina and
+power multipliers and the bar's maximum, and whose powers its Totality holds; `totality` is the wearer's key), and the operator
+menu's Eclipse armour row (Fill, Half, Totality on or off; cancel drains).
 
 ## Tests and textures
 
@@ -186,7 +230,12 @@ telling radiation deaths apart, the Fabricator), `speed/SpeedFrictionGameTests` 
 `village/VillagerMeltdownGameTests` (a speedster without a suit burns away and the blast goes on; late-comers count;
 the unloaded aren't counted dead), and `helix/EclipseArmourGameTests` (plating a netherite piece keeps its enchantments;
 the charge soaks blows but not hunger or hazards; the eclipsed sun fills it under open sky only, a piece at a time; a
-cell pours in; lightning fills to half, for friends only; the cuirass needs its Nether Star; a charged set lengthens the
-stamina bar and strengthens powers but not plain weapons, and only with the cuirass charged). Every texture here is drawn by `py -3 tools/generate-suit-textures.py`.
+cell pours in; lightning fills to half, for friends only; the chestplate needs its Nether Star; a charged set lengthens the
+stamina bar and strengthens powers but not plain weapons, and only with the chestplate charged) and `helix/TotalityGameTests` (what the armour is worth; whom Totality quiets and
+what it takes; what it costs; a boss shaking it off).
+
+The suits as worn are drawn by `py -3 tools/generate-suit-textures.py`, their icons by `tools/generate-item-icons.py` and the
+Fabricator by `tools/generate-machines.py`.
+
 `uitest/SuitPreview` photographs both suits up close from the front, back, side and at the head, the velocity suit in
 four dyes, and pieces worn alone and mixed (`-PsuitsOnly` stops after those).

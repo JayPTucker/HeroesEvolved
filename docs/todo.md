@@ -37,11 +37,10 @@ Waking the new powers went to `main` on December 22, 2026 ([the-new-world.md](th
    longer by the walk of somebody 200 to 350 blocks away (`EmergencyBand.grace`). To find who, log every `ServerPlayer`
    joining and leaving a level through one full run. Also check that the End fight's own fix holds
    (`InheritanceGameTests`).
-3. **Small ones:** two books of the old world still say the stars fall the night before an Eclipse, which stopped being true
-   (`story/bunker/ClaireJournals`, `loot_table/chests/ruin_tales.json`); [the-new-world.md](the-new-world.md) has two
+3. **Small ones:** [the-new-world.md](the-new-world.md) has two
    sections called "Towns"; a blood sample that survives the fall can still be brewed into a Formula that does nothing there.
 
-**For the user to say:** may someone who joins just after an Eclipse wait up to ten days for a power
+**For the user to say:** may someone who joins just after an Eclipse wait up to twenty days for a power
 ([2.0-plan.md](2.0-plan.md), "Open questions" 5)? And are the four waking scenes (Heavyweight, Shade, Overgrowth, Entropy)
 right? Their details are Claude's.
 

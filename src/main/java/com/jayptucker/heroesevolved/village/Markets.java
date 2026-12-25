@@ -195,6 +195,8 @@ public final class Markets {
             t.setDespawnDelay(24_000);
             t.addTag(TAG);
             stock(level, t, k, kind, mood);
+            // Ore from the new world's ground, at this place's own price.
+            if (k == Kind.BUILDER) t.getOffers().addAll(com.jayptucker.heroesevolved.ore.OreTrade.offers(level, v.bell));
             LIVE.add(t.getUUID());
             level.addFreshEntity(t);
             m.stalls.add(at);

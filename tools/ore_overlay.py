@@ -27,8 +27,8 @@ SHAPES = {
     "tick": ["#", "#"],
 }
 
-# The crevice grey round a lump, per host (vanilla stone runs about 105 to 145, deepslate about 45 to 90).
-CREVICE = {"stone": (88, 88, 90), "deepslate": (34, 34, 40)}
+# The crevice round a lump, per host (vanilla stone runs about 105 to 145, deepslate about 45 to 90).
+CREVICE = {"stone": (88, 88, 90), "deepslate": (34, 34, 40), "sand": (186, 170, 122), "netherrack": (66, 24, 24)}
 
 
 def overlay(lumps, palette, host, seed, accent=None, accent_chance=0.0):

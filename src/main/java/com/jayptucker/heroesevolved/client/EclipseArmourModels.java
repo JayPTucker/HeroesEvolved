@@ -3,14 +3,13 @@ package com.jayptucker.heroesevolved.client;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.helix.EclipseArmour;
 import com.jayptucker.heroesevolved.helix.HelixItems;
+import com.jayptucker.heroesevolved.ore.Gift;
+import com.jayptucker.heroesevolved.ore.OreItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidArmorModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
@@ -36,24 +35,29 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
+import static com.jayptucker.heroesevolved.client.ArmourBoxes.ARMS;
+import static com.jayptucker.heroesevolved.client.ArmourBoxes.LEGS;
+import static com.jayptucker.heroesevolved.client.ArmourBoxes.at;
+import static com.jayptucker.heroesevolved.client.ArmourBoxes.limbs;
+import static com.jayptucker.heroesevolved.client.ArmourBoxes.mesh;
+import static com.jayptucker.heroesevolved.client.ArmourBoxes.one;
+import static com.jayptucker.heroesevolved.client.ArmourBoxes.pair;
+import static com.jayptucker.heroesevolved.client.ArmourBoxes.twin;
+
 /**
- * The Eclipse armour's own model (Trello #247), built by the armor skill's rules: Helix Plates (deep teal-black steel
- * with a lit top edge and a shadowed foot) over the netherite piece underneath, which shows dark between them as the
- * under-layer, and the seams where plate meets plate are the armour's resource made visible: dark while it is dormant,
- * lit white-gold by {@link SeamLayer} as each piece fills.
+ * The Eclipse armour's own model (Trello #247; made again December 25, 2026, for 2.0). Its one idea is totality: black plate
+ * is the moon, and light only ever comes from behind it. The seams, the edges and the great ring are the armour's resource
+ * made visible: dull gilt while it is dormant, lit white-gold by {@link SeamLayer} as each piece fills.
  * <ul>
- *   <li><b>Helm:</b> a low crest from brow to nape (it rises less than a pixel past the crown, so from behind it is a
- *   ridge, not a horn) and a visor band standing off the face with one lit slit across it (one opening, not two: two
- *   read as a face).</li>
- *   <li><b>Cuirass:</b> a raised breastplate with the emblem standing off it, the eclipsed sun (a dark disc whose seam
- *   ring is the corona), a backplate down the spine, a two-lame pauldron on each shoulder and a vambrace on each
- *   forearm.</li>
- *   <li><b>Greaves:</b> a tasset round each thigh and a plate on each knee.</li>
- *   <li><b>Sabatons:</b> a cuff, a toe cap and a thick sole.</li>
+ *   <li><b>Helmet:</b> a gilt crescent on the brow, a sweep down each side of the head and one lit slit (one opening, not
+ *   two: two read as a face).</li>
+ *   <li><b>Chestplate:</b> the eclipsed sun, a black disc standing off its own ring, and behind the shoulders the
+ *   <b>corona</b>: a thin ring of rays, as wide as the wearer. The disc takes the colour of the core fitted in it
+ *   ({@code ore/Gifts}). Layered pauldrons, and a crescent blade off each forearm.</li>
+ *   <li><b>Leggings:</b> a tasset round each thigh, a crescent on each knee, a split tail behind.</li>
+ *   <li><b>Boots:</b> a cuff, a lit ridge down the shin and a pointed toe.</li>
  * </ul>
- * The texture is 128x64 with vanilla's layout in the corner; every detail box below is listed again, with the same
- * texture offset and size, in {@code tools/generate-eclipse-armour-textures.py} ({@code OUTER}, {@code INNER}), which
- * checks that the two agree and that no two boxes share texture. Change both together.
+ * The boxes are written with {@link ArmourBoxes}, and {@code tools/generate-eclipse-armour-textures.py} reads them from here.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class EclipseArmourModels {
@@ -61,84 +65,57 @@ public final class EclipseArmourModels {
             INNER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "eclipse_armour"), "inner");
     /** The seams alone, drawn full bright over the armour as it holds Corona. */
     static final ResourceLocation SEAMS_OUTER = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/models/armor/eclipse_seams_layer_1.png"),
-            SEAMS_INNER = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/models/armor/eclipse_seams_layer_2.png");
+            SEAMS_INNER = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/models/armor/eclipse_seams_layer_2.png"),
+            /** The disc on the chest, in white: drawn in the colour of the core that is in it. */
+            CORE = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/models/armor/eclipse_core_layer_1.png");
 
     private static HumanoidArmorModel<LivingEntity> outer, inner;
 
     private EclipseArmourModels() {}
 
-    /** Vanilla's armour mesh with each part at its own inflation and no hat box (its texture is the details' room). */
-    private static MeshDefinition mesh(float head, float body, float arms, float legs) {
-        MeshDefinition mesh = HumanoidArmorModel.createBodyLayer(new CubeDeformation(body));
-        PartDefinition root = mesh.getRoot();
-        root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-4, -8, -4, 8, 8, 8, new CubeDeformation(head)), PartPose.ZERO);
-        root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
-        root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(16, 16)
-                .addBox(-4, 0, -2, 8, 12, 4, new CubeDeformation(body)), PartPose.ZERO);
-        root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(40, 16)
-                .addBox(-3, -2, -2, 4, 12, 4, new CubeDeformation(arms)), PartPose.offset(-5, 2, 0));
-        root.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(40, 16).mirror()
-                .addBox(-1, -2, -2, 4, 12, 4, new CubeDeformation(arms)), PartPose.offset(5, 2, 0));
-        root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(0, 16)
-                .addBox(-2, 0, -2, 4, 12, 4, new CubeDeformation(legs)), PartPose.offset(-1.9F, 12, 0));
-        root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(0, 16).mirror()
-                .addBox(-2, 0, -2, 4, 12, 4, new CubeDeformation(legs)), PartPose.offset(1.9F, 12, 0));
-        return mesh;
-    }
-
-    private static CubeListBuilder mirrored(CubeListBuilder builder, boolean mirror) { return mirror ? builder.mirror() : builder; }
-
-    private static float armX(int side) { return side < 0 ? -3 : -1; }
-
-    /** The helm, the cuirass and the sabatons. */
-    static LayerDefinition outer() {
-        MeshDefinition mesh = mesh(.75F, .6F, .55F, .5F);
+    /** The helmet, the chestplate and the boots. */
+    static LayerDefinition eclipseOuter() {
+        MeshDefinition mesh = mesh(.65F, .45F, .42F, .4F);
         PartDefinition root = mesh.getRoot(), head = root.getChild("head"), body = root.getChild("body");
-        head.addOrReplaceChild("crest", CubeListBuilder.create().texOffs(32, 0)
-                .addBox(-.5F, -9.4F, -3.5F, 1, 1, 7), PartPose.ZERO);
-        head.addOrReplaceChild("visor", CubeListBuilder.create().texOffs(32, 8)
-                .addBox(-4, -5.4F, -5.05F, 8, 2, 1, new CubeDeformation(.55F, 0, 0)), PartPose.ZERO);
-        body.addOrReplaceChild("breastplate", CubeListBuilder.create().texOffs(64, 0)
-                .addBox(-3, 1, -3.15F, 6, 6, 1), PartPose.ZERO);
-        body.addOrReplaceChild("emblem", CubeListBuilder.create().texOffs(80, 0)
-                .addBox(-2, 2, -3.75F, 4, 4, 1, new CubeDeformation(0, 0, -.3F)), PartPose.ZERO);
-        body.addOrReplaceChild("backplate", CubeListBuilder.create().texOffs(96, 0)
-                .addBox(-3, 1, 2.15F, 6, 7, 1), PartPose.ZERO);
-        for (int side = -1; side <= 1; side += 2) {
-            PartDefinition arm = root.getChild(side < 0 ? "right_arm" : "left_arm");
-            arm.addOrReplaceChild("pauldron", mirrored(CubeListBuilder.create().texOffs(64, 8), side > 0)
-                    .addBox(armX(side), -2.6F, -2, 4, 2, 4, new CubeDeformation(.62F, .12F, .62F)), PartPose.ZERO);
-            arm.addOrReplaceChild("lame", mirrored(CubeListBuilder.create().texOffs(80, 8), side > 0)
-                    .addBox(armX(side), -.5F, -2, 4, 1, 4, new CubeDeformation(.59F, .08F, .59F)), PartPose.ZERO);
-            arm.addOrReplaceChild("vambrace", mirrored(CubeListBuilder.create().texOffs(96, 8), side > 0)
-                    .addBox(armX(side), 5, -2, 4, 3, 4, new CubeDeformation(.6F, .06F, .6F)), PartPose.ZERO);
-            root.getChild(side < 0 ? "right_leg" : "left_leg").addOrReplaceChild("sabaton", mirrored(CubeListBuilder.create(), side > 0)
-                    .texOffs(64, 16).addBox(-2, 6.5F, -2, 4, 1, 4, new CubeDeformation(.66F, .15F, .66F))
-                    .texOffs(80, 16).addBox(-2, 11, -2, 4, 1, 4, new CubeDeformation(.62F, .25F, .62F))
-                    .texOffs(96, 16).addBox(-2, 10, -3, 4, 2, 1, new CubeDeformation(.22F)), PartPose.ZERO);
-        }
+        PartDefinition[] arms = limbs(root, ARMS), legs = limbs(root, LEGS);
+        one(head, "crescent", 32, 11, -3.5F, -10.6F, -5, 7, 4, 1, 0, 0, -.2F);
+        one(head, "visor", 100, 24, -4, -5.4F, -5.1F, 8, 2, 1, .5F, 0, 0);
+        twin(head, "cheek", 107, 17, -5, -4, -5, 3, 4, 3, .1F, .3F, 0);
+        twin(head, "sweep", 90, 0, -.5F, -1, 0, 1, 2, 8, 0, 0, 0, at(-4.8F, -6.4F, -4.2F, 14, 0, 0));
+        one(body, "breast", 56, 19, -4, .8F, -3.2F, 8, 5, 1, .1F, 0, 0);
+        one(body, "ring", 110, 10, -3, .8F, -3.9F, 6, 6, 1, .1F, .1F, -.2F);
+        one(body, "moon", 118, 23, -2, 1.8F, -4, 4, 4, 1, .15F, .15F, 0);
+        one(body, "fauld", 86, 24, -3, 7.2F, -3, 6, 4, 1, .4F, 0, 0);
+        one(body, "corona", 52, 0, -9, -8.5F, 4.7F, 18, 18, 1, .3F, .3F, -.35F);
+        one(body, "spine", 32, 0, -2, .4F, 2.2F, 4, 9, 2, .2F, 0, .2F);
+        one(body, "mount", 0, 0, -1, 4, 4, 2, 5, 1, 0, 0, .1F);
+        pair(arms, "pauldron", 90, 10, -4, -3, -2.5F, 5, 3, 5, .35F, .1F, .35F, at(0, 0, 0, 0, 0, -10));
+        pair(arms, "rim", 85, 18, -4, 0, -2.5F, 5, 1, 5, .15F, .2F, .15F, at(0, 0, 0, 0, 0, -10));
+        pair(arms, "vambrace", 108, 0, -3, 4, -2, 4, 6, 4, .6F, 0, .6F);
+        pair(arms, "blade", 44, 0, -4.3F, 3.4F, -1.5F, 1, 6, 3, -.2F, 0, 0);
+        pair(legs, "cuff", 70, 21, -2, 6.4F, -2, 4, 2, 4, .65F, .1F, .65F);
+        pair(legs, "ridge", 24, 0, -1, 5.4F, -3.2F, 2, 5, 1, 0, .1F, 0);
+        pair(legs, "toe", 100, 0, -2, 10, -3.7F, 4, 2, 2, .3F, 0, 0);
         return LayerDefinition.create(mesh, 128, 64);
     }
 
-    /** The greaves: a tasset round each thigh and a plate on each knee. */
-    static LayerDefinition inner() {
-        MeshDefinition mesh = mesh(.45F, .45F, .45F, .42F);
-        PartDefinition root = mesh.getRoot();
-        for (int side = -1; side <= 1; side += 2) {
-            PartDefinition leg = root.getChild(side < 0 ? "right_leg" : "left_leg");
-            leg.addOrReplaceChild("tasset", mirrored(CubeListBuilder.create().texOffs(32, 0), side > 0)
-                    .addBox(-2, 0, -2, 4, 4, 4, new CubeDeformation(.56F, .1F, .56F)), PartPose.ZERO);
-            leg.addOrReplaceChild("knee", mirrored(CubeListBuilder.create().texOffs(48, 0), side > 0)
-                    .addBox(-1.5F, 5, -2.95F, 3, 3, 1), PartPose.ZERO);
-        }
+    /** The leggings: a belt, a tasset round each thigh, a crescent on each knee and a long split tail behind. */
+    static LayerDefinition eclipseInner() {
+        MeshDefinition mesh = mesh(.4F, .36F, .4F, .3F);
+        PartDefinition root = mesh.getRoot(), body = root.getChild("body");
+        PartDefinition[] legs = limbs(root, LEGS);
+        one(body, "belt", 58, 0, -4, 9.6F, -2, 8, 2, 4, .55F, .1F, .55F);
+        one(body, "clasp", 24, 0, -1, 9.4F, -3.4F, 2, 2, 1, .2F, .2F, 0);
+        pair(legs, "tasset", 42, 0, -2, 0, -2, 4, 5, 4, .6F, .1F, .6F);
+        pair(legs, "tail", 32, 0, -2, 0, 0, 4, 9, 1, .2F, 0, -.3F, at(0, .2F, 2.4F, 5, 0, 0));
+        pair(legs, "knee", 0, 0, -1.5F, 5, -3.1F, 3, 3, 1, .1F, 0, 0);
         return LayerDefinition.create(mesh, 128, 64);
     }
 
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(OUTER, EclipseArmourModels::outer);
-        event.registerLayerDefinition(INNER, EclipseArmourModels::inner);
+        event.registerLayerDefinition(OUTER, EclipseArmourModels::eclipseOuter);
+        event.registerLayerDefinition(INNER, EclipseArmourModels::eclipseInner);
     }
 
     @SubscribeEvent
@@ -178,6 +155,9 @@ public final class EclipseArmourModels {
         });
     }
 
+    /** What glows on worn armour, any of it ({@link Seams}). */
+    public static RenderType seams(ResourceLocation texture) { return Seams.of(texture); }
+
     /** How many lit pieces' seams have been drawn (the suit preview checks the glow really draws). */
     public static int seamsDrawn;
 
@@ -202,17 +182,13 @@ public final class EclipseArmourModels {
                 boolean legs = slot == EquipmentSlot.LEGS;
                 HumanoidArmorModel<LivingEntity> model = model(legs);
                 ((HumanoidModel<LivingEntity>) (HumanoidModel<?>) getParentModel()).copyPropertiesTo(model);
-                model.setAllVisible(false);
-                switch (slot) {
-                    case HEAD -> model.head.visible = true;
-                    case CHEST -> { model.body.visible = true; model.rightArm.visible = true; model.leftArm.visible = true; }
-                    case LEGS -> { model.body.visible = true; model.rightLeg.visible = true; model.leftLeg.visible = true; }
-                    default -> { model.rightLeg.visible = true; model.leftLeg.visible = true; }
-                }
+                ArmourBoxes.show(model, slot);
                 int c = Mth.clamp(Math.round(255 * glow), 0, 255);
                 seamsDrawn++;
                 model.renderToBuffer(pose, buffers.getBuffer(Seams.of(legs ? SEAMS_INNER : SEAMS_OUTER)), 0xF000F0,
                         OverlayTexture.NO_OVERLAY, 0xFF000000 | c << 16 | c << 8 | c);
+                Gift core = slot == EquipmentSlot.CHEST ? stack.get(OreItems.CORE.get()) : null;
+                if (core != null) model.renderToBuffer(pose, buffers.getBuffer(Seams.of(CORE)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | core.color);
             }
         }
     }

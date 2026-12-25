@@ -37,7 +37,7 @@ import java.nio.file.Path;
 import java.util.function.Consumer;
 
 /**
- * Dampener Range Upgrades (Trello #226): three fitted by hand (the action bar and Jade say so), then the same field from
+ * Range Upgrades in a Dampener (Trello #226): three fitted by hand (the action bar and Jade say so), then the same field from
  * high up at 16 blocks and at 48, wool posts standing at 16, 24, 32 and 48 blocks for scale, and from inside its new
  * edge. Run with {@code ./gradlew runClient --init-script tools/dampener-range-preview.init.gradle}; shots land in
  * {@code build/dampener-range-preview/screenshots/}.

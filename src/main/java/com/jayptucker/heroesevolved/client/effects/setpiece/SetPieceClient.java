@@ -177,6 +177,25 @@ public final class SetPieceClient {
             Entity dragon = level.getEntity(payload.entity());
             ACTIVE.removeIf(a -> a.entity == payload.entity() && SealArt.calledOff(a, dragon));
         }
+        // Eclipse armour's Totality, told again while it is on: it stands on without falling afresh.
+        if ((piece == Piece.TOTALITY || piece == Piece.TOTALITY_ENDS) && payload.entity() >= 0) {
+            Active was = null;
+            for (Active a : ACTIVE) if (a.piece == Piece.TOTALITY && a.entity == payload.entity()) was = a;
+            ACTIVE.removeIf(a -> (a.piece == Piece.TOTALITY || a.piece == Piece.TOTALITY_ENDS) && a.entity == payload.entity());
+            if (piece == Piece.TOTALITY && was != null && was.scale == payload.scale()) {
+                ACTIVE.add(new Active(piece, payload.origin(), payload.target(), payload.scale(), payload.entity(), payload.seed(), Math.max(was.start, level.getGameTime() - TotalityArt.STANDS)));
+                return;
+            }
+        }
+        // A shield shows one bubble: a wider one takes the old one's place, and the same again stands on without growing afresh.
+        if (piece == Piece.SKY_BUBBLE) {
+            boolean same = ACTIVE.stream().anyMatch(a -> a.piece == piece && a.origin.equals(payload.origin()) && a.target.equals(payload.target()));
+            ACTIVE.removeIf(a -> a.piece == piece && a.origin.equals(payload.origin()));
+            if (same) {
+                ACTIVE.add(new Active(piece, payload.origin(), payload.target(), payload.scale(), payload.entity(), payload.seed(), level.getGameTime() - SkyArt.STANDS));
+                return;
+            }
+        }
         if (ACTIVE.size() >= 96) ACTIVE.removeFirst();
         ACTIVE.add(new Active(piece, payload.origin(), payload.target(), Math.clamp(payload.scale(), 0.05F, 64), payload.entity(), payload.seed(),
                 level.getGameTime() + Math.min(payload.delay(), 200)));
@@ -194,6 +213,13 @@ public final class SetPieceClient {
     /** Plays a piece here only, for previews and for pieces the client starts itself. */
     public static void play(Piece piece, Vec3 origin, Vec3 target, float scale, int entity, int seed) {
         add(new SetPiecePayload(piece.ordinal(), origin, target, scale, entity, seed, 0));
+    }
+
+    /** Whether {@code piece} is playing on the body with this id. */
+    public static boolean on(Piece piece, int entity) {
+        if (!playing(piece)) return false;
+        for (Active a : ACTIVE) if (a.piece == piece && a.entity == entity) return true;
+        return false;
     }
 
     /** Nothing playing: per-frame drawers that only follow pieces ask this before building lists. */

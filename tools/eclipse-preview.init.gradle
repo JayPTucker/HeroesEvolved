@@ -1,4 +1,4 @@
-// The square Eclipse moon at every stage, photographed in a flat world. Never bundled into the mod JAR.
+// The Eclipse at every stage, photographed in a flat world (-Ponly=<parts of shots' names, commas between> for some). Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -14,6 +14,7 @@ allprojects {
                         gameDirectory = project.file('build/eclipse-preview')
                         programArguments.addAll('--width', '1100', '--height', '800')
                         systemProperty('heroes.preview.eclipse', 'true')
+                        systemProperty('heroes.preview.only', (findProperty('only') ?: '').toString())
                     }
                 }
             }

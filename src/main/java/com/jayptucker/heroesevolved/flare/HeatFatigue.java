@@ -42,7 +42,7 @@ public final class HeatFatigue {
     /** Whether {@code mob} can be laid down now. */
     static boolean tires(Mob mob) {
         return mob.isAlive() && !mob.isNoAi() && !lying(mob) && mob.onGround() && !mob.isInWaterOrBubble()
-                && !mob.isVehicle() && !mob.isPassenger() && !SolarFlare.spares(mob)
+                && !mob.isVehicle() && !mob.isPassenger() && !SolarFlare.spares(mob) && !com.jayptucker.heroesevolved.helix.MeteorDeflector.sheltered(mob)
                 && !com.jayptucker.heroesevolved.gifted.GuardianDown.down(mob)
                 && !com.jayptucker.heroesevolved.entity.EntityCarryService.isBeingCarried(mob);
     }
@@ -82,7 +82,8 @@ public final class HeatFatigue {
 
     /** Whether a lying mob stays down: by day, while the flare's land has gone past its turn. */
     static boolean staysDown(Mob mob, float after) {
-        return mob.isAlive() && mob.level().isDay() && FlareSky.sunlit(mob.level().dimension()) && share(mob) < after;
+        return mob.isAlive() && mob.level().isDay() && FlareSky.sunlit(mob.level().dimension()) && share(mob) < after
+                && !com.jayptucker.heroesevolved.helix.MeteorDeflector.sheltered(mob);
     }
 
     @SubscribeEvent

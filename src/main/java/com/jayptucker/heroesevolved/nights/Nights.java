@@ -10,6 +10,8 @@ import com.jayptucker.heroesevolved.forcefield.Fields;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.progression.MasteryService;
+import com.jayptucker.heroesevolved.ore.Sunglass;
+import com.jayptucker.heroesevolved.ore.Unlit;
 import com.jayptucker.heroesevolved.reborn.Beat;
 import com.jayptucker.heroesevolved.reborn.Deed;
 import com.jayptucker.heroesevolved.reborn.RadioCalls;
@@ -80,13 +82,15 @@ public final class Nights {
     public static int hour(ServerLevel world) { return (int) Math.floorMod(Days.clock(world), Days.DAY); }
     public static boolean dark(int hour) { return hour >= DUSK && hour < DAWN; }
 
-    /** Whether {@code at} is where they don't come: a town, its lamps and its police, or inside a good force field. The barn past the last lamp isn't one. */
-    public static boolean sheltered(ServerLevel world, BlockPos at) { return FirstTown.inTown(world, at) || Villages.inVillage(world, at) || Fields.shelters(world, at); }
+    /** Whether {@code at} is where they don't come: a town, its lamps and its police, near a Daylight Lamp, or inside a good force field. The barn past the last lamp isn't one. */
+    public static boolean sheltered(ServerLevel world, BlockPos at) { return FirstTown.inTown(world, at) || Villages.inVillage(world, at) || Fields.shelters(world, at) || Sunglass.near(world, at, Sunglass.KEEPS_OFF); }
 
     /** Whether they could come for {@code p}: out there, playing, and not in the middle of something else. */
     static boolean fair(ServerPlayer p) {
         if (!p.isAlive() || p.isSpectator() || p.isCreative() || CutsceneGuard.watching(p) || Dialogue.of(p) != null) return false;
         if (Dungeons.at(p.serverLevel(), p.position()) != null) return false;
+        // They can't find who the dark hides (Nightglass); only the first time they come, they come to be seen.
+        if (NightsData.get(p.server).first >= 0 && Unlit.hidden(p)) return false;
         // Somebody who only came later and has no power to answer with is let be.
         var crossed = NewWorldData.get(p.server).crossed(p.getUUID());
         return crossed == null || !"newcomer".equals(crossed.how()) || MasteryService.hasAwakenedPower(p);

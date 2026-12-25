@@ -1,5 +1,6 @@
-"""Generate the original textures for lead, the protective suits, the Suit Fabricator and the ember body under a burning
-player's skin (standard library only).
+"""Generate the original textures for lead ore, leaded glass, the protective suits as worn, and the ember body under a
+burning player's skin (standard library only). Their icons, and lead, aramid, ceramic and the filter, are drawn by
+tools/generate-item-icons.py; the Suit Fabricator by tools/generate-machines.py.
 
 Run: py -3 tools/generate-suit-textures.py
 Output is deterministic, so regenerating does not change committed files.
@@ -16,7 +17,6 @@ Palettes:
                   5E6066..FFFFFF (fins, chest plate with the V cut through it, spine plate, shoulder caps, forearm and
                   knee guards, belt, boots) and the charcoal under-suit 121316..383B43 (sides, elbows, hands, soles),
                   pale lenses
-  aramid fibre    Kevlar gold              (214,170,58)
   ember body      charred muscle (92,20,14), charcoal bones (30,8,6), glowing cracks (255,120,30)
 """
 import pathlib
@@ -41,13 +41,6 @@ def png(path, pixels):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
                      + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
-
-
-def png_strip(path, frames, frametime):
-    """An animated block texture (frames stacked top to bottom) and its .mcmeta."""
-    png(path, [row for frame in frames for row in frame])
-    with open(str(path) + ".mcmeta", "w", encoding="utf-8", newline="\n") as meta:
-        meta.write('{\n  "animation": {\n    "frametime": %d\n  }\n}\n' % frametime)
 
 
 def canvas(w, h, fill=T):
@@ -102,367 +95,8 @@ def leaded_glass():
     png(tex / "block/leaded_glass.png", px)
 
 
-STEEL = [(54, 58, 64), (92, 98, 106), (132, 138, 146), (170, 176, 184)]
+# ---------------------------------------------------------------- helpers
 
-
-def bench_side(seed, top=False, front=False, bottom=False, press=None):
-    rng = random.Random(seed)
-    px = canvas(16, 16)
-    for y in range(16):
-        for x in range(16):
-            edge = x in (0, 15) or y in (0, 15)
-            px[y][x] = rgba(STEEL[0] if edge else STEEL[1 + (rng.random() < 0.25)])
-    if bottom:
-        return px
-    if top:
-        # A green cutting mat with a grid, a bolt of ember-red cloth and a sheet of lead.
-        for y in range(2, 14):
-            for x in range(2, 14):
-                px[y][x] = [46, 104, 70, 255] if (x % 4 and y % 4) else [80, 150, 104, 255]
-        for y in range(3, 7):
-            for x in range(3, 10):
-                px[y][x] = rgba(shade((176, 46, 32), 0.85 + 0.15 * (y % 2)))
-        for y in range(9, 13):
-            for x in range(8, 13):
-                px[y][x] = rgba(GALENA[2 + (x + y) % 2])
-        px[11][3] = px[11][4] = [210, 210, 214, 255]  # shears
-        px[10][5] = px[12][5] = [210, 210, 214, 255]
-        return px
-    if front:
-        # A press with a hazard stripe, a lit gauge and a drawer.
-        for x in range(1, 15):
-            for y in (2, 3):
-                px[y][x] = [214, 170, 40, 255] if (x + y) % 4 < 2 else [30, 30, 32, 255]
-        if press is None:
-            for y in range(5, 10):
-                for x in range(3, 13):
-                    px[y][x] = rgba(STEEL[2] if y == 5 else STEEL[0])
-            px[7][7] = px[7][8] = [255, 140, 50, 255]
-        else:
-            # Pressing: the platen drops onto the bed and lifts again, the gauge burns and sparks fly at the bite.
-            drop = (0, 1, 2, 3, 4, 3, 2, 1)[press]
-            for y in range(5, 11):
-                for x in range(3, 13):
-                    px[y][x] = [26, 26, 30, 255]
-            for x in range(3, 13):
-                px[10][x] = [255, 196, 96, 255] if drop == 4 else rgba(STEEL[3])
-            for y in range(5 + drop, 7 + drop):
-                for x in range(3, 13):
-                    px[y][x] = rgba(STEEL[2] if y == 5 + drop else STEEL[0])
-            px[4][7] = px[4][8] = rgba(STEEL[3])
-            px[7 + drop if drop < 3 else 6][1] = [255, 200, 80, 255]
-            px[3][13] = [255, 140 + 20 * drop, 50, 255]
-            if drop >= 3:
-                px[9][2] = px[9][13] = [255, 230, 150, 255]
-                px[8][1] = px[8][14] = [255, 170, 60, 255]
-        for x in range(4, 12):
-            px[12][x] = rgba(STEEL[3])
-        px[13][7] = px[13][8] = rgba(STEEL[0])
-        return px
-    # Sides: rolls of lead sheet and aramid cloth on rails.
-    for y in range(4, 7):
-        for x in range(2, 14):
-            px[y][x] = rgba(GALENA[1 + (y == 4) + (x % 5 == 0)])
-    for y in range(9, 12):
-        for x in range(2, 14):
-            px[y][x] = rgba(shade((214, 170, 58), 0.8 + 0.2 * (y == 9)))
-    return px
-
-
-def fabricator():
-    png(tex / "block/suit_fabricator_top.png", bench_side(3, top=True))
-    png(tex / "block/suit_fabricator_front.png", bench_side(4, front=True))
-    png_strip(tex / "block/suit_fabricator_front_on.png", [bench_side(4, front=True, press=f) for f in range(8)], 2)
-    png(tex / "block/suit_fabricator_side.png", bench_side(5))
-    png(tex / "block/suit_fabricator_bottom.png", bench_side(6, bottom=True))
-
-
-# ---------------------------------------------------------------- material items
-
-def sprite(mask, colors):
-    """A 16x16 icon from a mask of characters, each mapped to a colour; '.' is clear. Edges are shaded."""
-    px = canvas(16, 16)
-    for y, row in enumerate(mask):
-        for x, ch in enumerate(row):
-            if ch == ".":
-                continue
-            c = list(colors[ch]) + [255]
-            up = y == 0 or mask[y - 1][x] == "."
-            left = x == 0 or row[x - 1] == "."
-            down = y == 15 or mask[y + 1][x] == "."
-            right = x == 15 or row[x + 1] == "."
-            if ch == "#":
-                if up or left:
-                    c = shade(c, 1.18)
-                if down or right:
-                    c = shade(c, 0.62)
-            px[y][x] = c
-    return px
-
-
-INGOT = [
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    ".......####.....",
-    ".....########...",
-    "...###########..",
-    "..############..",
-    "..###########...",
-    "..#########.....",
-    "...######.......",
-    "................",
-    "................",
-    "................",
-    "................",
-]
-RAW = [
-    "................",
-    "................",
-    "................",
-    "......###.......",
-    "....######......",
-    "...########.....",
-    "..##########....",
-    "..###########...",
-    "...##########...",
-    "...#########....",
-    "....#######.....",
-    ".....####.......",
-    "................",
-    "................",
-    "................",
-    "................",
-]
-SKEIN = [
-    "................",
-    "................",
-    "....######......",
-    "...#lllll##.....",
-    "..##l###ll##....",
-    "..#l##.##l##....",
-    "..#l#...#l##....",
-    "..#l##.##l##....",
-    "..##l###l##.....",
-    "...##lll##......",
-    "....######......",
-    ".......##.......",
-    "........##......",
-    ".........##.....",
-    "..........#.....",
-    "................",
-]
-TILE = [
-    "................",
-    "................",
-    "................",
-    "...##########...",
-    "...#llllllll#...",
-    "...#l######d#...",
-    "...#l######d#...",
-    "...#l######d#...",
-    "...#l######d#...",
-    "...#l######d#...",
-    "...#dddddddd#...",
-    "...##########...",
-    "................",
-    "................",
-    "................",
-    "................",
-]
-FILTER = [
-    "................",
-    "................",
-    ".....######.....",
-    "....#llllll#....",
-    "....########....",
-    "....#yyyyyy#....",
-    "....########....",
-    "....#dddddd#....",
-    "....#d#d#d##....",
-    "....#dddddd#....",
-    "....#d#d#d##....",
-    "....########....",
-    ".....######.....",
-    "................",
-    "................",
-    "................",
-]
-
-
-def materials():
-    lead = {"#": (130, 138, 150)}
-    png(tex / "item/lead_ingot.png", sprite(INGOT, lead))
-    png(tex / "item/raw_lead.png", sprite(RAW, {"#": (112, 116, 126)}))
-    png(tex / "item/aramid_fiber.png", sprite(SKEIN, {"#": (190, 146, 44), "l": (238, 204, 104)}))
-    png(tex / "item/unfired_ceramic_plate.png", sprite(TILE, {"#": (166, 150, 132), "l": (196, 182, 164), "d": (128, 114, 98)}))
-    png(tex / "item/ceramic_plate.png", sprite(TILE, {"#": (232, 228, 216), "l": (252, 250, 244), "d": (60, 58, 56)}))
-    png(tex / "item/respirator_filter.png", sprite(FILTER, {"#": (60, 62, 66), "l": (120, 124, 130), "y": (214, 170, 40), "d": (34, 34, 36)}))
-
-
-# ---------------------------------------------------------------- suit icons
-#
-# Redrawn with the suits (5 December 2026) so each icon shows what the worn piece is: the hood's framed visor and
-# cartridges, the coat's label, gauntlets and belt, the trousers' pockets, the over-boots' taped cuffs; the velocity
-# suit's fins and slanted lenses, white plates and charcoal under-suit. Every opaque pixel is shaded by the item's
-# outline (lit where the pixel above or to the left is clear, dark where the one below or to the right is).
-
-# The radiation suit: # cloth, k rubber, v amber glass, w its glint, g steel grille, s steel cartridge, y yellow band,
-# L and K the label's caution stripes, p a pocket, t tape. (A trefoil in six pixels read as a smiling face.)
-RAD_HOOD = [
-    "................",
-    "................",
-    ".....######.....",
-    "....########....",
-    "...##########...",
-    "...#kkkkkkkk#...",
-    "...#kvvvwvvk#...",
-    "...#kvvwvvvk#...",
-    "...#kkkkkkkk#...",
-    "...###kkkk###...",
-    "..ssy#kggk#yss..",
-    "..ssy#kkkk#yss..",
-    "....kkkkkkkk....",
-    "................",
-    "................",
-    "................",
-]
-RAD_COAT = [
-    "................",
-    "..###......###..",
-    ".####......####.",
-    ".#####....#####.",
-    ".##############.",
-    ".kk##KKLLKK##kk.",
-    "..k##KLLKKL##k..",
-    "...##LLKKLL##...",
-    "...##LKKLLK##...",
-    "...##KKLLKK##...",
-    "...kkkkggkkkk...",
-    "...##########...",
-    "...##########...",
-    "...##########...",
-    "....########....",
-    "................",
-]
-RAD_TROUSERS = [
-    "................",
-    "...kkkkkkkkkk...",
-    "...##########...",
-    "...####..####...",
-    "...###....###...",
-    "...pp#....#pp...",
-    "...pp#....#pp...",
-    "...###....###...",
-    "...###....###...",
-    "...###....###...",
-    "...###....###...",
-    "...###....###...",
-    "...###....###...",
-    "...###....###...",
-    "................",
-    "................",
-]
-RAD_BOOTS = [
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "..ttt......ttt..",
-    "..kkk......kkk..",
-    "..kkk......kkk..",
-    "..kkk......kkk..",
-    ".kkkk.....kkkk..",
-    ".rrrrr...rrrrr..",
-    ".rrrrr...rrrrr..",
-    "................",
-]
-RAD_ICON = {"#": (201, 162, 39), "k": (40, 40, 44), "v": (196, 128, 40), "w": (250, 214, 140), "g": (150, 156, 164),
-            "s": (140, 146, 156), "y": (226, 186, 60), "L": (240, 206, 88), "K": (22, 22, 24), "p": (168, 132, 28),
-            "t": (196, 200, 206), "r": (24, 24, 26)}
-
-# The velocity suit: # the dye (the base layer, light grey), v the dye showing through the V cut; w white ceramic,
-# c charcoal and e lenses (the undyed overlay).
-VEL_COWL = [
-    "................",
-    "................",
-    "....########....",
-    "..w##########w..",
-    ".ww##########ww.",
-    "..w##########w..",
-    "...#ee####ee#...",
-    "...##e####e##...",
-    "...##########...",
-    "...###....###...",
-    "...###....###...",
-    "....##....##....",
-    "................",
-    "................",
-    "................",
-    "................",
-]
-VEL_SUIT = [
-    "................",
-    "..www......www..",
-    ".wwww......wwww.",
-    ".#####....#####.",
-    ".c##wvwwwwvw##c.",
-    ".cc#wwvwwvww#cc.",
-    "..c#wwwvvwww#c..",
-    "...cwwwwwwwwc...",
-    "...c########c...",
-    "...c########c...",
-    "...c########c...",
-    "...wwww##wwww...",
-    "...c########c...",
-    "...c########c...",
-    "....########....",
-    "................",
-]
-VEL_LEGGINGS = [
-    "................",
-    "...##########...",
-    "...##########...",
-    "...####..####...",
-    "...c##....##c...",
-    "...c##....##c...",
-    "...cww....wwc...",
-    "...cww....wwc...",
-    "...c##....##c...",
-    "...c##....##c...",
-    "...c##....##c...",
-    "...c##....##c...",
-    "...c##....##c...",
-    "...c##....##c...",
-    "................",
-    "................",
-]
-VEL_BOOTS = [
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "..www......www..",
-    "..www......www..",
-    "..www......www..",
-    "..www......www..",
-    ".wwww.....wwww..",
-    ".wwwww...wwwww..",
-    ".ccccc...ccccc..",
-    "................",
-]
-VEL_BASE = {"#": (210, 210, 210), "v": (186, 186, 186)}
-VEL_TRIM = {"w": (240, 240, 242), "c": (40, 42, 48), "e": (206, 226, 240)}
 # The velocity suit's chest mark: a bold V (for velocity) cut through a white plate, so the suit's own colour shows in
 # it. 1 marks a cut.
 CHEVRONS = [
@@ -491,16 +125,6 @@ def icon(mask, colours):
                 c = shade(c, .7)
             px[y][x] = c
     return px
-
-
-def suit_icons():
-    for name, mask in (("radiation_hood", RAD_HOOD), ("radiation_coat", RAD_COAT), ("radiation_trousers", RAD_TROUSERS),
-                       ("radiation_boots", RAD_BOOTS)):
-        png(tex / f"item/{name}.png", icon(mask, RAD_ICON))
-    for name, mask in (("velocity_cowl", VEL_COWL), ("velocity_suit", VEL_SUIT), ("velocity_leggings", VEL_LEGGINGS),
-                       ("velocity_boots", VEL_BOOTS)):
-        png(tex / f"item/{name}.png", icon(mask, VEL_BASE))
-        png(tex / f"item/{name}_overlay.png", icon(mask, VEL_TRIM))
 
 
 # ---------------------------------------------------------------- worn armour (128x64: vanilla's layout in the corner)
@@ -1038,9 +662,6 @@ def ember_body():
 if __name__ == "__main__":
     lead_ores()
     leaded_glass()
-    fabricator()
-    materials()
-    suit_icons()
     radiation_outer()
     radiation_inner()
     velocity_outer()

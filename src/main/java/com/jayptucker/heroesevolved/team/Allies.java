@@ -82,6 +82,8 @@ public final class Allies {
                 && !com.jayptucker.heroesevolved.entity.EntityCarryService.isBeingCarried(target)
                 // On a Heavyweight's shoulder anyone else can still hit it, but its holder's own blows go past it.
                 && !com.jayptucker.heroesevolved.heavyweight.Load.holds(caster, target)
+                // Nor is anybody on the other side of a force field: what a power does besides harm (a shove, a hold) has no other question to stop it.
+                && !com.jayptucker.heroesevolved.forcefield.Fields.parts(target.level(), caster.position(), target.position())
                 && !spares(caster, target);
     }
 

@@ -40,7 +40,8 @@ import java.util.WeakHashMap;
  * key, sustained power and passive that respects the gate goes quiet), Sylar asks it before he casts, and
  * Empathic Mimicry finds nothing to copy in a dampened body.
  *
- * <p>The field reaches through walls, as a Suppressor's quiet does: it is a field, not a beam.
+ * <p>The field reaches through walls, as a Suppressor's quiet does: it is a field, not a beam. Only a force field stops it, and
+ * every other quiet with a reach of its own ({@code forcefield/Fields.parts}, asked by whatever keeps the list).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Dampening {
@@ -60,7 +61,7 @@ public final class Dampening {
     // The question
     // ------------------------------------------------------------------
 
-    /** True if {@code entity}'s power is dampened: by a field, a round, a Suppressor, the Shanti strain, an absorber's hand or the Haitian's necklace. Server side for fields. */
+    /** True if {@code entity}'s power is dampened: by a field, a round, a Suppressor, the Shanti strain, an absorber's hand, the Haitian's necklace or another's Eclipse armour. Server side for fields. */
     public static boolean dampened(Entity entity) { return dampened(entity, null); }
 
     /**
@@ -91,6 +92,8 @@ public final class Dampening {
         if (com.jayptucker.heroesevolved.absorption.AbsorptionService.taken(entity)) return true;
         // The Haitian's necklace, worn: a quiet sixteen blocks round the wearer, the wearer's own power included.
         if (com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(entity) || NecklaceField.covers(entity)) return true;
+        // Eclipse armour's Totality: every power round the wearer but the wearer's own.
+        if (com.jayptucker.heroesevolved.helix.Totality.covers(entity)) return true;
         // Dampener Cuffs, and a body downed by the Company: no power answers.
         if (com.jayptucker.heroesevolved.capture.Cuffs.cuffed(entity) || com.jayptucker.heroesevolved.capture.Downed.downed(entity)) return true;
         // The Asylum (Trello #257): a fallen fighter's power has gone out of them, and no power answers there.

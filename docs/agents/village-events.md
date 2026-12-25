@@ -76,12 +76,15 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
   first Eclipse on the noon after that player's first night (`EclipseSavedData.anchorDay`, once, and only while
   `neverEclipsed`). Everything that schedules by Eclipse (the moon, admin status) asks
   `EclipseCalendar.isEclipseDay` / `nextEclipseDay` / `firstEclipseDay`; a test that assumes day 9 must clear the
-  anchor (`setAnchorDay(UNANCHORED)`) and restore it. The anchor rides in `EclipseStatePayload` so the client's moon
+  anchor (`setAnchorDay(UNANCHORED)`) and restore it. The days between are `eclipse.daysApart` (20; `intervalDays`, 10, until
+  December 25, 2026: a default changed under the same name does nothing for a config file already written, so the setting was
+  renamed), and the count a world was last run by is saved with the anchor: when it changes, `EclipseService.keepNext` anchors the
+  calendar on the Eclipse everyone is already waiting for. The anchor rides in `EclipseStatePayload` so the client's moon
   matches, and a test that walks a player out of the bunker puts the saved anchor back in the same tick
   (`BunkerAndPowersGameTests.theWakingMusicPlaysUntilTheyLeaveTheBunker`), or every calendar suite after it shifts.
 - **A day jumped over is not a day lived (Trello #288).** The calendar reads `getDayTime`, which `/time add` moves; an
   Eclipse only begins on a tick whose day time falls inside its window, so a jump past noon skipped it and its powers
-  for ten days. `EclipseService.tick` remembers last tick's day time and calls `catchUp(data, from, to)` on a jump of more
+  for a whole cycle. `EclipseService.tick` remembers last tick's day time and calls `catchUp(data, from, to)` on a jump of more
   than `JUMP` (a minute): any Eclipse day whose totality lay between the two and never ran re-anchors the calendar on
   the next noon. A sleep is a jump too, but never past noon, so it never moves anything. Test:
   `EclipseGameTests.skippingTimePastAnEclipseBringsItAtTheNextNoon`.
@@ -233,7 +236,7 @@ players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity
   its dead, as meltdowns and overloads do.
 - **Ask which world's sky.** `Meteors.all()` holds every world's, and another world has the same coordinates: match
   `m.level()` before a place, and ask `Starfall.active(level)`, not the server's, for anything that stands in one world. The
-  Meteor Radar asked neither until December 2026, so one built in the new world would have sounded for the old one's stars
+  Fallfinder (`MeteorRadar`) asked neither until December 2026, so one built in the new world would have sounded for the old one's stars
   (`HelixMachinesGameTests.aRadarHearsOnlyItsOwnWorldsSky`).
 - **A great meteor lands anywhere** (December 2026, step 5; the user: "random landings", "no home protection").
   `Starfall.great(server, Target)` rolls a village (`VillageIncidents`), the sea (`Starfall.sea`: water `SEA_DEPTH` deep

@@ -20,6 +20,8 @@ allprojects {
                         if (project.hasProperty('angles')) systemProperty('heroes.preview.angles', 'true')
                         // -Pcramped: only a vision from a nook, its last line, and the breach turning to the open side.
                         if (project.hasProperty('cramped')) systemProperty('heroes.preview.cramped', 'true')
+                        // -Pvillage: only a vision of a gift about to wake in a real generated village (a normal world).
+                        if (project.hasProperty('village')) systemProperty('heroes.preview.village', 'true')
                     }
                 }
             }

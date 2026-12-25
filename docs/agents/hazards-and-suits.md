@@ -94,10 +94,16 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
   - **Photograph close.** `SuitPreview`'s close-ups (front, back, side, head, low quarter for each suit; four dyes;
     pieces alone and mixed) are what showed every problem above. `-PsuitsOnly` on the preview stops after them for quick
     rounds.
-- **A bench without a block entity.** The Suit Fabricator is a stonecutter-style menu over a `SimpleContainer`
-  (`hazard/SuitFabricatorMenu`): patterns are picked with `clickMenuButton`, materials are matched in any order
-  (`SuitPatterns`, ingredients by tag so `c:ingots/lead` from other mods works), and the screen is drawn with fills, so
-  there is no GUI texture to maintain.
+- **All our armour is made at the Suit Fabricator, and only there.** A new armour piece is a line in `SuitPatterns.suits()`
+  (its set's tab, the base it is laid over, its materials by item or tag), never a crafting or smithing recipe:
+  `MachineGameTests.everyPieceOfArmorIsMadeInTheFabricatorAndNowhereElse` fails for any armour of ours that has none, or that a
+  recipe also makes. The picked pattern lives in `SuitFabricatorBlockEntity`, so hoppers and redstone can work it. The Eclipse,
+  velocity and radiation suits cost `MachinePower.FABRICATOR` (RF and Corona); everything else is `MachinePower.PRESS` (RF alone),
+  because ore armour has to be within reach before the first Eclipse.
+- **A lining is a data component** (`ModItems.LEAD_LINED`), asked in one place, `Suits.shields`; its 3% weight is added by
+  `ItemAttributeModifierEvent`, so it works on any mod's armour and nothing about the item is copied.
+- **`List.of(...).contains(null)` throws.** `SuitPatterns.suit(null)` crashed the client the first time anyone opened an untouched
+  Fabricator; every game test picked a piece first, and only the photographs found it. Open a new screen with nothing in it.
 - **Pin what's left behind.** A runner who burns away keeps the ring's middle from the moment they broke
   (`SpeedContainment.Run.pinned`), so if the target is carried off or blows up, the burning body stays put. Anything
   that plays out over a target that can move should decide whether it follows or stays, and store the point if it stays.
@@ -139,6 +145,14 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
   - **A pattern laid over a piece keeps the piece.** `SuitPatterns.Need.base` marks the netherite piece; `Pattern.make(input)`
     is `transmuteCopy` of it (enchantments, name, wear), minus the trim, which vanilla draws in the 64x32 layout and
     would land wrong on a 128x64 model. `make()` with no input stays the plain piece for buttons and JEI.
+  - **Its Totality** (`helix/Totality`, key U, `TotalityPayload`): server state only, by `ServerPlayer`, never on the item. The
+    drawing (`TotalityArt`, `Radiance.dusk`) is a piece bound to the wearer and told again every 2 seconds; `SetPieceClient.add`
+    swaps the old one for it with its age kept, so it never falls twice, and `SetPieceClient.on(piece, entity)` is how the HUD
+    knows. The dusk is measured as a ball from the feet, as the server measures it, so its rim is where powers come back.
+    The black face on the ring is a plain `Canvas.disc`: `Radiance.eclipse` fades within half a block of what is behind it, so
+    laid on somebody's back it wasn't there at all.
+  - **The most armor the game counts is 30, and toughness 20** (the attributes' own limits): past that a number on an item is a
+    lie. The set is exactly 30.
   - **The resource is the seams.** The charge lives on each piece (`HelixItems.CORONA`, the cells' component; absent
     means dormant), so it travels with the piece and every viewer's game already has it through vanilla's equipment
     sync. `EclipseArmourModels.SeamLayer` draws the same model again, full bright and added on top, with a seams-only
@@ -162,15 +176,15 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
     (`EclipseArmour.stamina`); stronger powers is `EclipseArmour.strength` on `LivingIncomingDamageEvent`, counting a
     hit as a power's unless `BossLocks.plain` calls it a plain weapon (the same test the bosses' locks use), and only
     for a gifted player. Both scale with `EclipseArmour.share`: the charged pieces' share of the set, zero unless the
-    cuirass (which takes the Nether Star at the Fabricator) is charged, so the star can't be skipped.
+    chestplate (which takes the Nether Star at the Fabricator) is charged, so the star can't be skipped.
   - **Soak after armour, in `LivingDamageEvent.Pre` at LOW.** The blow still lands (knockback, the hurt flash); only
     health is spared. Hazards a suit answers are excluded so the armour never makes the radiation and velocity suits
     pointless.
   - **A generator can borrow another's helpers.** `generate-eclipse-armour-textures.py` loads `generate-suit-textures.py`
     with `importlib` and points its `SUITS_JAVA` at `EclipseArmourModels.java`, so `check_layout` checks the new model
     with no copy of the code.
-- **Textures:** `py -3 tools/generate-suit-textures.py` draws lead, the bench, the materials, both suits (worn at
-  128x64, and their 16x16 icons from character masks shaded by the outline) and the ember body.
+- **Textures:** `py -3 tools/generate-suit-textures.py` draws the lead ore, leaded glass, both suits as worn (128x64) and the ember body;
+  the bench, the materials and the suits' icons are in [item-art.md](item-art.md).
 
 - **Overexertion is a bound face effect, not a spray of blood.** `OverexertionArt` follows the living eye and view
   direction in the SOFT pass, with a small nose streak, sparse drops and eased ends; it hides in the owner's first
