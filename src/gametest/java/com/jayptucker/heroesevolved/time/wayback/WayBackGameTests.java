@@ -121,8 +121,12 @@ public final class WayBackGameTests {
         }
     }
 
+    /** Out of the world and off the server's list: one left listed is "somebody online" for every test after it. */
     private static void remove(FakePlayer... players) {
-        for (FakePlayer p : players) p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
+        for (FakePlayer p : players) {
+            p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
+            unlist(p);
+        }
     }
 
     private static void guarded(Runnable work, FakePlayer... players) {
