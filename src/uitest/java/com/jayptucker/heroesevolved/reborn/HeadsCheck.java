@@ -108,7 +108,7 @@ public final class HeadsCheck {
 
     private static int counted, off, last = -1;
     private static float worstHead, worstNeck, worstPitch;
-    private static double worstAway;
+    private static double worstAway, worstMark;
     private static Vec3 spot, from;
     private static int clock;
 
@@ -127,6 +127,7 @@ public final class HeadsCheck {
         // (A slow machine may skip a tick.)
         if (spot == null && t >= 30 && t < 60) { spot = other.position(); from = mc.player.position(); }
         var street = GirdersFilm.falling(0);
+        if (street != null && t < GirdersGeometry.RUN) worstMark = Math.max(worstMark, Marks.off(mc, other, street, companion, t));
         // (The runner looks away from it before the others do, and then runs.)
         if (street != null && spot != null && t >= LOOKED && t < (companion ? GirdersGeometry.NO - 6 : GirdersGeometry.IRON)) {
             Vec3 iron = GirdersGeometry.LOAD.add(0, -GirdersGeometry.drop(t), 0), way = street.at(iron.x, iron.y, iron.z).subtract(other.getEyePosition());
@@ -143,6 +144,17 @@ public final class HeadsCheck {
         }
         for (int at : companion ? new int[] {30, 42} : new int[] {30, 42, 66, 102, 132}) if (t == GirdersGeometry.ROPE + at) return "multiplayer-heads-rope" + at + ".png";
         return null;
+    }
+
+    /** (Apart from the rest, which the server loads too: it has no player of its own.) */
+    private static final class Marks {
+        /** How far the two of them are off the marks the film gives them, on this screen: the worse of the two. */
+        static double off(Minecraft mc, Player other, PictureHouse.Spot street, boolean companion, int t) {
+            Vec3 mine = mc.player.position(), theirs = other.position(), one = GirdersGeometry.mark(0), two = GirdersGeometry.mark(1);
+            double first = street.at(one.x, one.y, one.z).subtract(companion ? theirs : mine).horizontalDistance(), second = street.at(two.x, two.y, two.z).subtract(companion ? mine : theirs).horizontalDistance();
+            if (t % 10 == 0) System.out.printf("HEADS t=%d marks: the runner %.2f off, the one beside them %.2f%n", t, first, second);
+            return Math.max(first, second);
+        }
     }
 
     /** The companion's hands: on the mouse, then on Sneak, and then off it goes. */
@@ -169,7 +181,7 @@ public final class HeadsCheck {
     }
 
     public static void verdict() {
-        PreviewQuiet.check("MULTIPLAYER_CHECK heads", counted > 20 && off * 20 < counted, String.format("the other one looked where the film has them look, on their mark, on this screen: %d of %d ticks off it; head at most %.0f, eyes %.0f, neck %.0f degrees, %.2f blocks away (last seen at %d)",
-                off, counted, worstHead, worstPitch, worstNeck, worstAway, clock));
+        PreviewQuiet.check("MULTIPLAYER_CHECK heads", counted > 20 && off * 20 < counted && worstMark < .4, String.format("the other one looked where the film has them look, on their mark, on this screen: %d of %d ticks off it; head at most %.0f, eyes %.0f, neck %.0f degrees, %.2f blocks away; either at most %.2f off the film's own mark (last seen at %d)",
+                off, counted, worstHead, worstPitch, worstNeck, worstAway, worstMark, clock));
     }
 }
