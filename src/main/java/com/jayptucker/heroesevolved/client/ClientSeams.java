@@ -46,11 +46,11 @@ public final class ClientSeams {
         }
         public boolean flat() { return (flags & SeamPayload.FLAT) != 0; }
         public boolean door() { return (flags & SeamPayload.DOOR) != 0; }
-        /** Held along the whole sword across its bearer, where they look. */
+        /** Held along the blade across its bearer, where they look. */
         public boolean guard() { return (flags & SeamPayload.GUARD) != 0; }
         /** Going round its bearer, whole ring and all. */
         public boolean ring() { return (flags & SeamPayload.RING) != 0; }
-        public boolean whole() { return (flags & SeamPayload.WHOLE) != 0; }
+        public boolean shardless() { return (flags & SeamPayload.SHARDLESS) != 0; }
         public boolean shut() { return shutAt != Long.MAX_VALUE; }
         public float age(float partial) { return now() - born + partial; }
         /** Ticks since it went, or below 0. */

@@ -558,7 +558,7 @@ public final class MultiplayerCheckServer {
                 at(t + 20, path + " " + move + " release", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, move));
                 t += time ? 70 : 32;
             }
-            if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) { t = wholeSword(p, t + 40, moves.subList(0, ability.actions().size())); continue; }
+            if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) { t = brokenBlade(p, t + 40, moves.subList(0, ability.actions().size())); continue; }
             if (time) { t = seconds(p, t + 40); continue; }
             // A Redshift has no ride either: its passes moved the real client, which laid the road behind it.
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT)) {
@@ -776,10 +776,10 @@ public final class MultiplayerCheckServer {
 
     /**
      * Worldwalking has no ride. In its place: whether a held Step Aside walked them in the old land (the snapshot, the walk
-     * and the client's own collision), then the whole sword drawn with the hilt, its five keys (a waymark and a door among
+     * and the client's own collision), then the pieces drawn onto the hilt, its five keys (a waymark and a door among
      * them, each its own payload), and put back.
      */
-    private static int wholeSword(ServerPlayer p, int t, List<String> moves) {
+    private static int brokenBlade(ServerPlayer p, int t, List<String> moves) {
         boolean[] walked = {false};
         at(t, "worldwalking walk", () -> {
             stage(p);
@@ -795,7 +795,7 @@ public final class MultiplayerCheckServer {
         at(t + 170, "worldwalking draws", () -> {
             stage(p);
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()));
-            if (!com.jayptucker.heroesevolved.worldwalking.WholeSword.use(p)) fail("the hilt didn't answer");
+            if (!com.jayptucker.heroesevolved.worldwalking.BrokenBlade.use(p)) fail("the hilt didn't answer");
         });
         t += 210;
         List<String> order = new ArrayList<>(moves);
@@ -805,7 +805,7 @@ public final class MultiplayerCheckServer {
         order.remove(ground); order.addFirst(ground);
         for (String move : order) {
             at(t, "worldwalking whole " + move, () -> {
-                if (!com.jayptucker.heroesevolved.worldwalking.WholeSword.drawn(p)) fail("the whole sword is gone before " + move);
+                if (!com.jayptucker.heroesevolved.worldwalking.BrokenBlade.drawn(p)) fail("the broken blade is gone before " + move);
                 EveryPowerDrill.foes(p, FOES);
                 com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
                 fired++;
@@ -824,7 +824,7 @@ public final class MultiplayerCheckServer {
             t += 50;
         }
         at(t + 10, "worldwalking sheathes the sword", () -> {
-            com.jayptucker.heroesevolved.worldwalking.WholeSword.use(p);
+            com.jayptucker.heroesevolved.worldwalking.BrokenBlade.use(p);
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
             com.jayptucker.heroesevolved.worldwalking.WalkerData.get(p.getServer()).forget(p.getUUID());
         });

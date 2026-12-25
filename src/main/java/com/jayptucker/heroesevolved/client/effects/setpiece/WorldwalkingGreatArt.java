@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.client.BodyTrace;
+import com.jayptucker.heroesevolved.client.ClientReserves;
 import com.jayptucker.heroesevolved.client.ClientSeams;
 import com.jayptucker.heroesevolved.client.SelfFigure;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
@@ -24,7 +25,7 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.WorldwalkingS
 import static com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.*;
 import static net.minecraft.util.Mth.*;
 
-/** Worldwalking's great moves: the whole sword, the cage, the Old Self and the three Supers, on {@link WorldwalkingShapes}. */
+/** Worldwalking's great moves: the broken blade on its hilt, the cage, the Old Self and the three Supers, on {@link WorldwalkingShapes}. */
 final class WorldwalkingGreatArt {
     private WorldwalkingGreatArt() {}
 
@@ -287,7 +288,7 @@ final class WorldwalkingGreatArt {
         }
     }
 
-    // ---- The whole sword
+    // ---- The broken blade on its hilt
 
     private static Vec3 ahead(Canvas c, LivingEntity body) { return Vec3.directionFromRotation(0, body.yBodyRotO + wrapDegrees(body.yBodyRot - body.yBodyRotO) * c.partial); }
     /** The middle of the chest, as the body is bent. */
@@ -308,7 +309,7 @@ final class WorldwalkingGreatArt {
         if (c.glow()) { c.glow(at, .75F, VIOLET, .7F * open); c.glow(at, .32F, WHITE, .8F * open); }
     }
 
-    /** It comes out of them: a seam opens on the heart, the steel follows the hilt, and one great stroke clears it. */
+    /** It comes out of them: a seam opens on the heart, the pieces follow the hilt, and one great stroke clears them. */
     private static void drawnOut(Canvas c, Active a, float t) {
         float open = smooth(4, 8, t) * (1 - smooth(DRAW_OUT - 5, DRAW_OUT + 1, t));
         wound(c, a, open, clock(c));
@@ -364,7 +365,40 @@ final class WorldwalkingGreatArt {
         else { c.ribbon(tip, scaled(wide, 1.5F), VIOLET, scaled(al, .8F)); c.ribbon(tip, scaled(wide, .55F), WHITE, al); }
     }
 
-    /** Heavy Cut: the plan of its seam while the blade is up, one broad falling stroke, and the ground rings with it. */
+    /**
+     * The path of a great stroke with the broken blade: a cut for every piece of it, side by side, and clear air between them
+     * where no steel went. The angles, the plane and the reach are {@link #sheet}'s. {@code shards}: how many are in it.
+     */
+    static void strokes(Canvas c, int shards, Vec3 mid, Vec3 x, Vec3 y, double from, double to, double in, double out, float a) {
+        if (c.solid() || a <= .01F || Math.abs(to - from) < .01) return;
+        int n = Math.max(4, (int) Math.ceil(Math.abs(to - from) / .05));
+        Vec3[] way = new Vec3[n + 1];
+        for (int i = 0; i <= n; i++) { double ang = from + (to - from) * i / n; way[i] = x.scale(Math.cos(ang)).add(y.scale(Math.sin(ang))); }
+        float[] col = c.soft() ? PALE : VIOLET;
+        Vec3[] edge = new Vec3[n + 1];
+        float[] wide = new float[n + 1], al = new float[n + 1];
+        for (int j = 0; j < PLACES; j++) {
+            if (missing(j, shards)) continue;
+            // Each a little behind or ahead of the next, as they fly.
+            double r0 = in + (out - in) * (j + .1) / PLACES, r1 = in + (out - in) * (j + .8) / PLACES;
+            float far = .5F + .5F * j / (PLACES - 1), last = 1 - .1F * hash(83, j);
+            for (int i = 0; i <= n; i++) {
+                float k = i / (float) n, lead = k > last ? 0 : k * k / (last * last);
+                edge[i] = mid.add(way[i].scale(r1)); wide[i] = (.012F + .045F * lead) * (.6F + .6F * far); al[i] = lead * a * far;
+                if (i > 0) quad(c, mid.add(way[i - 1].scale(r0)), edge[i - 1], edge[i], mid.add(way[i].scale(r0)), col, .1F * al[i - 1], .85F * al[i - 1], .85F * al[i], .1F * al[i]);
+            }
+            if (c.soft()) c.ribbon(edge, scaled(wide, 1.3F), VIOLET_D, scaled(al, .6F));
+            else { c.ribbon(edge, scaled(wide, 1.5F), VIOLET, scaled(al, .7F)); c.ribbon(edge, scaled(wide, .55F), WHITE, al); }
+        }
+    }
+    /** How many pieces hang on the hilt of whoever {@code a} is drawn on. */
+    private static int shards(Canvas c, Active a) {
+        Entity body = a.bound(c);
+        var held = body == null ? null : ClientReserves.get(body.getId(), "worldwalking");
+        return held == null ? PLACES : Math.round(held.capacity);
+    }
+
+    /** Long Cut: the plan of its seam while the blade is up, every piece falling side by side, and the ground rings with it. */
     private static void heavy(Canvas c, Active a, float t) {
         Vec3 at = a.origin(), along = way(a);
         plan(c, at, along, a.scale(), smooth(0, HEAVY_AT - 1, t) * (1 - smooth(HEAVY_AT, HEAVY_AT + 3, t)), clock(c));
@@ -375,7 +409,7 @@ final class WorldwalkingGreatArt {
         Vec3 down = along.y > 0 ? along.scale(-1) : along;
         float k = unit((t - HEAVY_AT + 1.8F) / 2.6F), fa = 1 - smooth(HEAVY_AT + 1, HEAVY_AT + 8, t);
         boolean self = body instanceof LivingEntity l && ConjureArt.self(l);
-        if (k > 0) sheet(c, eye, look, down, -1.35, -1.35 + 2.5 * k, self ? 1.5 : .8, HEAVY_REACH * .62, fa * (self ? .7F : 1));
+        if (k > 0) strokes(c, shards(c, a), eye, look, down, -1.35, -1.35 + 2.5 * k, self ? 1.5 : .8, HEAVY_REACH * .62, fa * (self ? .7F : 1));
         float hit = t - HEAVY_AT;
         if (!c.glow() || hit < 0) return;
         c.glow(at, 1.9F, WHITE, .55F * (1 - hit / 5)); c.glow(at, 2.6F, VIOLET, .55F * (1 - hit / 10));
@@ -383,7 +417,7 @@ final class WorldwalkingGreatArt {
         c.ring(low, UP, .4F + easeOut(hit / 10) * 2.4F, .3F, 0, TWO_PI, PALE, .7F * (1 - smooth(2, 11, hit)));
     }
 
-    /** Rend: a ring on the ground shows how far it goes; the whole length of it passes over once, as {@link WorldwalkingGeometry#rend} turns it. */
+    /** Rend: a ring on the ground shows how far it goes; the pieces pass over it once, as {@link WorldwalkingGeometry#rend} turns it. */
     private static void rent(Canvas c, Active a, float t) {
         Entity body = a.bound(c);
         Vec3 feet = body == null ? a.origin() : body.getPosition(c.partial), look = way(a);
@@ -396,7 +430,7 @@ final class WorldwalkingGreatArt {
         if (now > 3.2F) {
             double lead = Math.toRadians(rend(now)), tail = Math.toRadians(Math.min(rend(3.2F), rend(now) + 215));
             boolean self = body instanceof LivingEntity l && ConjureArt.self(l);
-            sheet(c, feet.add(0, 1.15, 0), look, right, tail, lead, self ? 1.7 : .9, r * .93, fa * (self ? .6F : 1));
+            strokes(c, shards(c, a), feet.add(0, 1.15, 0), look, right, tail, lead, self ? 1.7 : .9, r * .93, fa * (self ? .6F : 1));
         }
         float hit = t - REND_AT;
         if (hit < 0) return;
@@ -415,7 +449,7 @@ final class WorldwalkingGreatArt {
         Vec3 eye = body == null ? at : body.getEyePosition(c.partial).add(0, -.2, 0), look = at.subtract(eye).multiply(1, 0, 1).normalize();
         boolean self = body instanceof LivingEntity l && ConjureArt.self(l);
         float k = unit((hit + 1.6F) / 2.2F);
-        if (k > 0) sheet(c, eye, look, new Vec3(0, -1, 0), -1.5, -1.5 + 2.4 * k, self ? 1.6 : .8, 3, (1 - smooth(1, 8, hit)) * (self ? .6F : 1));
+        if (k > 0) strokes(c, shards(c, a), eye, look, new Vec3(0, -1, 0), -1.5, -1.5 + 2.4 * k, self ? 1.6 : .8, 3, (1 - smooth(1, 8, hit)) * (self ? .6F : 1));
         if (hit < 0) return;
         for (int i = 0; i < 5; i++) shatter(c, at.add(0, (i - 2) * a.scale() * .2, 0), toEye(c, at).add(new Vec3(hash(i, 3) - .5, hash(i, 4) - .5, hash(i, 5) - .5).scale(.7)), .5F, hit, i * 13 + 5, BREAKING);
         float la = smooth(0, 5, hit) * (1 - smooth(14, 20, hit));

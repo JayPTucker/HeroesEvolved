@@ -28,7 +28,7 @@ final class Shatter {
     static void shatter(ServerPlayer p, boolean hurts) {
         if (hurts && WorldwalkingNodes.unbroken(p)) return;
         Casts.stop(p, DrawingCut.Cut.class);
-        WholeSword.burst(p);
+        BrokenBlade.burst(p);
         sheathed(p);
         for (Seams.Seam s : Seams.of(p)) Seams.shut(s, true);
         pose(p, ArmPose.WW_BROKEN, 24);

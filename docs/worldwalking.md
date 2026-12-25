@@ -34,6 +34,9 @@ can cut the air open and find the old world behind it.
 - **Palette:** blade silver, the violet of cracked time in every gap, and the old world's warm evening light through
   every seam. Its shapes are a broken blade's: shards, openings, panes of broken glass. No thin lines.
 - **Element:** the between. See "Reactions".
+- **Hiro's sword is never whole again** (the user, December 25, 2026: "ruins the purpose of Worldwalking's powers"). Its
+  pieces come together over the hilt, but they never join. A whole blade would only cut what is in front of it; the light
+  in the gaps between the pieces is what opens the air.
 
 ## How it wakes
 
@@ -56,8 +59,9 @@ most open way round them first, so there is something to see:
 | | When | What happens |
 | --- | --- | --- |
 | **The last beat** | 0 s | One heartbeat, then no sound at all. Everything within 24 blocks stops where it is: monsters, arrows, a lit fuse, a dropped apple in the air. Panes of glass hang round whatever has stopped. The bearer hangs too, even in the middle of a jump |
-| **The pieces** | 0.6 to 2.5 s | The thin outline of Hiro's blade stands in the air before them. Nine pieces come out of their chest one at a time and snap into it from the hilt end up, each ringing a step higher than the last |
-| **The cut** | 2.9 s | For the first time since it broke the sword is whole. It lifts over their head, comes down in front of them and goes once round them, edge first |
+| **The pieces** | 0.6 to 2.3 s | Nine thin outlines stand in the air before them, where the blade would be. Nine pieces come out of their chest one at a time, from the hilt end up. Each flies right up to the one before, is thrown back from it and hangs there, ringing a step higher than the last |
+| **They can't join** | 2.3 to 2.7 s | All nine pull together. They shake, the light between them grows, and it throws them apart. The sword is broken for good |
+| **The cut** | 2.9 s | Still apart, they lift over their head, come down in front of them and go once round them, edge first: nine cuts side by side |
 | **Home** | 3 to 3.7 s | Three or four steps ahead, where it came down, the air stands open, taller than a person, on **the last bed they slept in** in the old world, with the room round it as they left it. The pieces hang round the opening. *"That's home. That's my home, right there."* |
 | **They go to it** | 3.7 to 5 s | One hand out, a step and then another, faster the nearer it is. Behind them the pieces round the opening begin to shiver |
 | **It shuts** | 5 s | Their hand is a little short of it when the opening slams, throws them back and drags all nine pieces together. The pieces split on each other. *"No. No, wait!"* |
@@ -135,7 +139,7 @@ The skin where the steel went in never healed: it mended in silver, like a broke
 | --- | --- |
 | 1 | Three shards where the wounds were: two in the sword arm, one over the heart. Silver seams in the skin between them |
 | 10 | Five: the silver climbs the arm to the collarbone |
-| 20 | Seven: across the chest and down the other arm. You can draw the whole sword out of your own body |
+| 20 | Seven: across the chest and down the other arm. You can draw the pieces out of your own body onto Hiro's hilt |
 | 30 | Nine: the last two between the shoulders. The seams glow as your heart beats |
 
 ## The five core moves
@@ -186,30 +190,30 @@ Outside the tree, for every Worldwalker:
     nothing to stand on there, and it works once they are shut.
   - **It ends early if you run out of ground.** Step off the old land's edge, or down a hole to the bottom of it, and it
     lets go of you after a short fall and puts you back by the edge. You always land softly.
-- **Worldcut** (Level 20). Doors to places far away, with the whole sword (below).
+- **Worldcut** (Level 20). Doors to places far away, with the pieces on Hiro's hilt (below).
 
-## The whole sword (from Level 20)
+## The broken blade (from Level 20)
 
-From Level 20 the bearer can put Hiro's sword back together, and the hilt is
-what makes a cut last.
+From Level 20 the pieces answer Hiro's hilt. They hang over it in the places they had in his blade, a little askew, with
+clear air and violet light between them. They never join. The hilt is what makes a cut last.
 
-- **Drawing it out of yourself.** Use the hilt: you press it to your heart and pull. A seam opens there, and the blade
-  comes out of your chest piece by piece, the last pieces flying up from your arm and shoulders. At Level 20 seven of
-  nine places are steel and two are violet light; at 30 all nine are steel, whole but for the glowing cracks. Use the
-  hilt again to put it back.
-- **Two stances.** Whole, the five keys become the same five ideas, heavier and lasting. You can't break
-  apart while the sword holds your shards, so there is no dodge. **Your heart doesn't skip** while they rest in the
-  blade.
+- **Drawing them out of yourself.** Use the hilt: you press it to your heart and pull. A seam opens there, and the pieces
+  come out of your chest one by one, the last flying up from your arm and shoulders. Each stops short of the one before.
+  At Level 20 there are seven, and the two places without one are gaps with a point of light in them; at 30 there are
+  nine. Use the hilt again to put them back.
+- **Two stances.** On the hilt, the five keys become the same five ideas, longer and lasting. As you swing, the pieces fly
+  further apart along the blade, which is how it reaches so far, and each leaves a cut of its own. You can't break apart
+  while the hilt holds your shards, so there is no dodge. **Your heart doesn't skip** while they hang there.
 - **Cracks show on the steel.** Doors cost the most: the farther, the more. If the blade cracks through, it
   bursts back into you and you break.
 
-| Key | Loose | Whole |
+| Key | Loose | On the hilt |
 | --- | --- | --- |
-| Drawing Cut | A quick cut and its seam | **Heavy Cut:** slower, twice the reach; its seam lasts a minute and needs no shard |
+| Drawing Cut | A quick cut and its seam | **Long Cut:** slower, twice the reach; its seam lasts a minute and needs no shard |
 | Step Aside | Out of a seam you can see | **Worldcut:** hold to choose, release to cut a door to a waymark in any dimension, or to the new world's Nether or End once you have been there. The place you went to last hangs straight ahead. It stays open 10 seconds for anyone. If there is nowhere left to stand on the other side, the door doesn't open |
 | Sheathe | Every shard comes home | **Rend:** one great turning cut all round you; every seam you've left shuts with it |
-| Exile | A foe or a shot sent in | **Turn Aside:** hold the blade across you; blows stop on it, and shots go in and come out of a seam you look at |
-| Borrowed Ground | A piece of the old land | **Waymark:** drive the sword into the ground and leave its point standing there to mark the place. One at Level 20, two at 25, three at 30 |
+| Exile | A foe or a shot sent in | **Turn Aside:** hold the pieces across you; blows stop on the steel, and shots go in between them and come out of a seam you look at |
+| Borrowed Ground | A piece of the old land | **Waymark:** drive the point into the ground and leave it standing there to mark the place. One at Level 20, two at 25, three at 30 |
 
 ## Move evolutions
 
@@ -345,4 +349,5 @@ The rest of these wait for the story of 2.0, except where they say otherwise.
 - **Level 20:** the hilt starts to hum in the pack, and the shards answer it.
 - **What the scientist says:** at the observatory they measure the skipped beats and call it the planet's field acting
   on iron in the blood (wrong: it is cracked time).
-- **The way back, the Seam,** is what the whole sword will cut in a later update.
+- **The way back, the Seam,** is what the broken blade will cut in a later update, because it is broken: its pieces are in
+  both worlds.

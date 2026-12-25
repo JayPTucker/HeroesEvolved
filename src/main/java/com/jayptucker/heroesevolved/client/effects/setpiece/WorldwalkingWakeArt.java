@@ -18,18 +18,21 @@ import static com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.*;
 import static net.minecraft.util.Mth.*;
 
 /**
- * How Worldwalking wakes, drawn on the ticks of {@link Waking}: everything stops; the plan of the blade hangs before the
- * bearer; its nine pieces leave the heart one at a time and take their places in it, hilt to point; whole for the first
- * time since it broke, it comes down before them and goes once round; then its pieces hang about the seam it made, as
- * still as everything else. As the bearer gets to it the seam shuts and drags them together, and they split on each other:
+ * How Worldwalking wakes, drawn on the ticks of {@link Waking}: everything stops; the plan of nine pieces hangs before the
+ * bearer where a blade would be; they leave the heart one at a time and come to their places, hilt to point, each stopped
+ * short of the one before. All nine there, they pull together and can't join (the sword is never whole again: the user,
+ * December 25, 2026). They are thrown apart, and like that they come down before them and go once round, nine cuts side by
+ * side; then they hang about the seam they made, as still as everything else. As the bearer gets to it the seam shuts and drags them together, and they split on each other:
  * one splinter for every monster in reach ({@link Waking#falls}), through it and stopped there, and the rest of them out
  * to where they hang all round, till the heart goes on and calls all of it home. The edge leads every stroke, and the blade
  * bows toward its edge, as Hiro's does.
  */
 final class WorldwalkingWakeArt {
-    private static final int PIECES = 9;
-    /** How long it stands, and how broad; how much it bows; and how long it is as it goes round. */
-    private static final double LONG = 2.15, BROAD = .15, BOWS = .05, SWUNG = 2.9;
+    private static final int PIECES = PLACES;
+    /** How long the nine of them stand, and how long each is and how broad; how much their line bows; and how long it is as it goes round. */
+    private static final double LONG = 2.5, PIECE = .17, BROAD = .16, BOWS = .05, SWUNG = 3.6;
+    /** As near to each other as they can be pulled: a finger short of touching. */
+    private static final double NEAREST = .025;
     /** From the cut: it is raised before it, down after it, and has been round. */
     private static final float RAISED = -5, FALLS = -1, DOWN = 2, ROUND = 11;
     private static final float[] SHADE = {.42F, .47F, .58F};
@@ -69,16 +72,16 @@ final class WorldwalkingWakeArt {
         WorldwalkingGreatArt.wound(c, a, wound * (.62F + .38F * tug), clock(c));
         if (on >= 8.5F) { goesOn(c, heart, feet, on); return; }
 
-        Pose at = pose(a.origin().add(0, -1.25, 0), way, cut);
+        Pose at = pose(a.origin().add(0, -1.25, 0), way, cut, near(t));
         if (cut < ROUND) {
             plan(c, at, t);
             for (int i = 0; i < PIECES; i++) {
                 float s = t - WAKE_OUT - i * WAKE_EACH;
                 if (s < -3) continue;
-                if (s < WAKE_FLY) { leaves(c, heart, ahead(c, a), at.on((i + .5) / PIECES), i, s); continue; }
-                piece(c, at, i, s - WAKE_FLY);
+                if (s < WAKE_FLY) { leaves(c, heart, ahead(c, a), at.place(i), i, s); continue; }
+                piece(c, at, i, s - WAKE_FLY, t);
             }
-            whole(c, at, t);
+            pulled(c, at, t);
             stroke(c, a, way, cut);
         }
         if (cut >= ROUND) {
@@ -109,65 +112,74 @@ final class WorldwalkingWakeArt {
         stutter(c, feet, 5.4, .55F * there, 40, 23, 15, 3.4);
     }
 
-    /** Where the blade is: its foot, the way it points and the way its edge faces, and its length. */
-    private record Pose(Vec3 foot, Vec3 point, Vec3 edge, double length) {
+    /** Where the pieces are: the foot of their line, the way it points and the way their edge faces, its length, and how near they are drawn to each other, 0 to 1. */
+    private record Pose(Vec3 foot, Vec3 point, Vec3 edge, double length, double near) {
         Vec3 on(double s) { return foot.add(point.scale(s * length)).add(edge.scale(BOWS * length * 4 * s * (1 - s))); }
+        /** The middle of the {@code i}th place, out of true with its neighbours by a little. */
+        Vec3 place(int i) {
+            double s = (i + .5) / PIECES, close = (PIECE + NEAREST) * PIECES / length;
+            return on(.5 + (s - .5) * (1 - near * (1 - close))).add(edge.scale(.05 * (hash(41, i) - .5) * (1 - near))).add(point.cross(edge).scale(.07 * (hash(42, i) - .5) * (1 - near)));
+        }
     }
-    private static Pose pose(Vec3 feet, Vec3 way, float cut) {
-        Vec3 stands = feet.add(way.scale(1.15)).add(0, .55, 0), chest = feet.add(0, 1.3, 0);
-        if (cut < RAISED) return new Pose(stands, UP, way, LONG);
+    /** Drawn together for a moment once they are nearly all there; and then not. */
+    private static double near(float t) { return smooth(WAKE_PULLS, WAKE_PARTS - 1.5F, t) * (1 - easeOut(unit(t, WAKE_PARTS, WAKE_PARTS + 2))); }
+    private static Pose pose(Vec3 feet, Vec3 way, float cut, double near) {
+        Vec3 stands = feet.add(way.scale(1.15)).add(0, .45, 0), chest = feet.add(0, 1.3, 0);
+        if (cut < RAISED) return new Pose(stands, UP, way, LONG, near);
         // Up over them, and down in front with the edge first.
         double up = Math.toRadians(90), high = Math.toRadians(128), low = Math.toRadians(-18);
         if (cut < DOWN) {
             float rise = smooth(RAISED, FALLS, cut), fall = unit(cut, FALLS, DOWN);
             double ang = lerp(fall * fall * (3 - 2 * fall), lerp(rise, up, high), low), length = lerp(rise, LONG, SWUNG);
             Vec3 d = way.scale(Math.cos(ang)).add(0, Math.sin(ang), 0), e = way.scale(Math.sin(ang)).add(0, -Math.cos(ang), 0);
-            return new Pose(stands.lerp(chest.add(d.scale(.75)), rise), d, e, length);
+            return new Pose(stands.lerp(chest.add(d.scale(.75)), rise), d, e, length, near);
         }
         float k = easeOut(unit(cut, DOWN, ROUND));
         double turn = k * Math.PI * 2, slope = lerp(k, low, .06) + .12 * Math.sin(turn);
         Vec3 side = UP.cross(way).normalize(), flat = way.scale(Math.cos(turn)).add(side.scale(Math.sin(turn))), d = flat.scale(Math.cos(slope)).add(0, Math.sin(slope), 0);
-        return new Pose(chest.add(d.scale(.75)), d, way.scale(-Math.sin(turn)).add(side.scale(Math.cos(turn))), SWUNG);
+        return new Pose(chest.add(d.scale(.75)), d, way.scale(-Math.sin(turn)).add(side.scale(Math.cos(turn))), SWUNG, 0);
     }
 
-    /** The light a stroke leaves behind it. */
+    /** The light they leave behind them: nine cuts, side by side. */
     private static void stroke(Canvas c, Active a, Vec3 way, float cut) {
         Vec3 chest = a.origin().add(0, .05, 0);
         float fade = 1 - smooth(ROUND - 3, ROUND + 2, cut);
         if (cut > FALLS && cut < DOWN + 4) {
             float k = unit(cut, FALLS, DOWN);
-            WorldwalkingGreatArt.sheet(c, chest, way, UP, Math.toRadians(128), lerp(k * k * (3 - 2 * k), Math.toRadians(128), Math.toRadians(-18)), .9, .75 + SWUNG, 1 - smooth(DOWN, DOWN + 4, cut));
+            WorldwalkingGreatArt.strokes(c, PIECES, chest, way, UP, Math.toRadians(128), lerp(k * k * (3 - 2 * k), Math.toRadians(128), Math.toRadians(-18)), .75, .75 + SWUNG, 1 - smooth(DOWN, DOWN + 4, cut));
         }
         if (cut > DOWN && fade > 0) {
             double to = easeOut(unit(cut, DOWN, ROUND)) * Math.PI * 2;
-            WorldwalkingGreatArt.sheet(c, chest.add(0, .05, 0), way, UP.cross(way).normalize(), Math.max(0, to - 4.4), to, .9, .75 + SWUNG, fade);
+            WorldwalkingGreatArt.strokes(c, PIECES, chest.add(0, .05, 0), way, UP.cross(way).normalize(), Math.max(0, to - 4.4), to, .75, .75 + SWUNG, fade);
         }
     }
 
-    /** The plan of it, in thin light: its outline, growing from the hilt, and where each piece of it goes. */
+    /** The plan of them, in thin light: where each is to go, from the hilt up, and nothing between one and the next. */
     private static void plan(Canvas c, Pose at, float t) {
-        float grown = smooth(5, WAKE_OUT + 2, t), gone = 1 - smooth(WAKE_OUT + 8 * WAKE_EACH + WAKE_FLY, WAKE_OUT + 8 * WAKE_EACH + WAKE_FLY + 6, t);
-        if (c.solid() || grown <= .01F || gone <= .01F) return;
-        int n = 12;
-        for (int side = -1; side <= 1; side += 2) {
-            Vec3[] line = new Vec3[n + 1];
-            float[] w = new float[n + 1], al = new float[n + 1];
-            for (int i = 0; i <= n; i++) {
-                double s = i / (double) n * grown;
-                line[i] = at.on(s).add(at.edge.scale(side * broad(s)));
-                w[i] = c.soft() ? .02F : .035F; al[i] = (c.soft() ? .5F : .6F) * gone * (.8F + .2F * sin(i * 1.3F));
-            }
-            c.ribbon(line, w, c.soft() ? VIOLET_D : PALE, al);
+        if (c.solid()) return;
+        for (int i = 0; i < PIECES; i++) {
+            float there = smooth(4 + i * .9F, 8 + i * .9F, t) * (1 - smooth(WAKE_OUT + i * WAKE_EACH + WAKE_FLY - 1, WAKE_OUT + i * WAKE_EACH + WAKE_FLY + 1, t));
+            if (there <= .01F) continue;
+            Shape p = shape(at, i, at.place(i));
+            float al = there * (.8F + .2F * sin(i * 1.3F + t * .2F));
+            c.ribbon(new Vec3[]{p.back0, p.back1, p.edge1, p.edge0, p.back0}, c.soft() ? .018F : .028F, c.soft() ? VIOLET_D : PALE, .6F * al, .6F * al);
+            if (c.soft()) quad(c, p.back0, p.back1, p.edge1, p.edge0, VIOLET_D, .1F * al, .1F * al, .1F * al, .1F * al);
+            else c.glow(p.mid, .3F, VIOLET, .16F * al);
         }
-        for (int i = 1; i < PIECES; i++) {
-            double s = i / (double) PIECES;
-            if (s > grown || t > WAKE_OUT + i * WAKE_EACH + WAKE_FLY) continue;
-            c.ribbon(new Vec3[]{at.on(s).add(at.edge.scale(broad(s))), at.on(s + .02).subtract(at.edge.scale(broad(s)))}, c.soft() ? .016F : .025F, c.soft() ? VIOLET_D : PALE, .35F * gone, .35F * gone);
-        }
-        if (c.glow()) c.glow(at.on(.5 * grown), 1.1F, VIOLET, .16F * grown * gone);
     }
-    /** Half its breadth at {@code s} of its length: even, and drawn in to the point over its last piece. */
-    private static double broad(double s) { double end = 1 - 1.0 / PIECES; return BROAD * .5 * (s < end ? 1 - .15 * s : (1 - .15 * s) * Math.sqrt(Math.max(0, (1 - s) / (1 - end)))); }
+
+    /** A piece where it is: its four corners, back and edge, its middle, and the way its flat faces. Its ends are broken as its neighbours' are, and it hangs a little askew. */
+    private record Shape(Vec3 mid, Vec3 back0, Vec3 back1, Vec3 edge0, Vec3 edge1, Vec3 flat) {}
+    private static Shape shape(Pose at, int i, Vec3 mid) {
+        double turn = .3 * (hash(43, i) - .5) * (1 - .6 * at.near), cs = Math.cos(turn), sn = Math.sin(turn);
+        Vec3 u = at.point.scale(cs).add(at.edge.scale(sn)), v = at.edge.scale(cs).subtract(at.point.scale(sn)), flat = norm(at.point.cross(at.edge));
+        flat = norm(flat.add(u.scale(.3 * (hash(44, i) - .5))).add(v.scale(.35 * (hash(45, i) - .5))));
+        double s = (i + .5) / PIECES, half = BROAD * .5 * (1 - .25 * s), low = .09 * (hash(46, i) - .5), high = .09 * (hash(46, i + 1) - .5);
+        boolean tip = i == PIECES - 1;
+        Vec3 foot = mid.subtract(u.scale(PIECE / 2)), head = mid.add(u.scale(PIECE / 2 + (tip ? .05 : 0)));
+        return new Shape(mid, foot.subtract(v.scale(half)).subtract(u.scale(low)), tip ? head.subtract(v.scale(half * .3)) : head.subtract(v.scale(half)).subtract(u.scale(high)),
+                foot.add(v.scale(half)).add(u.scale(low)), tip ? head.subtract(v.scale(half * .12)) : head.add(v.scale(half)).add(u.scale(high)), flat);
+    }
 
     /** One of them comes out of the heart and goes to its place. */
     private static void leaves(Canvas c, Vec3 heart, Vec3 ahead, Vec3 to, int i, float s) {
@@ -184,36 +196,41 @@ final class WorldwalkingWakeArt {
         if (c.glow()) { c.glow(heart, .6F, WHITE, .7F * (1 - s / 3)); c.glow(heart, .9F, VIOLET, .55F * (1 - s / 5)); }
     }
 
-    /** One piece in its place, {@code s} ticks after it got there: steel, dark at the back and white at the edge, and the light in the crack below it. */
-    private static void piece(Canvas c, Pose at, int i, float s) {
-        double from = i / (double) PIECES, to = (i + 1.0) / PIECES;
-        Vec3 flat = at.point.cross(at.edge).normalize();
-        int parts = i == PIECES - 1 ? 4 : 1;
-        // It overshoots a hair, and settles.
-        double jar = s < 4 ? .035 * Math.cos(s * 1.6) * (1 - s / 4) : 0;
-        Vec3 off = at.edge.scale(jar);
-        if (c.solid()) for (int j = 0; j < parts; j++) {
-            double s0 = from + (to - from) * j / parts + (j == 0 && i > 0 ? .004 : 0), s1 = from + (to - from) * (j + 1) / parts;
-            Vec3 p0 = at.on(s0).add(off), p1 = at.on(s1).add(off);
-            for (int side = -1; side <= 1; side += 2) {
-                Vec3 th = flat.scale(side * .02);
-                Vec3 back0 = p0.subtract(at.edge.scale(broad(s0))), back1 = p1.subtract(at.edge.scale(broad(s1))), edge0 = p0.add(at.edge.scale(broad(s0))), edge1 = p1.add(at.edge.scale(broad(s1)));
-                Vec3 r0 = p0.subtract(at.edge.scale(broad(s0) * .35)).add(th), r1 = p1.subtract(at.edge.scale(broad(s1) * .35)).add(th), h0 = p0.add(at.edge.scale(broad(s0) * .45)).add(th.scale(.55)), h1 = p1.add(at.edge.scale(broad(s1) * .45)).add(th.scale(.55));
-                facet(c, side, back0, back1, r1, r0, SHADE); facet(c, side, r0, r1, h1, h0, STEEL); facet(c, side, h0, h1, edge1, edge0, WHITE);
-            }
+    /**
+     * One piece in its place, {@code s} ticks after it got there: dark at the back and white at the edge, violet where it broke.
+     * It came all the way to the one before and was thrown back from it, and what is between them is light.
+     */
+    private static void piece(Canvas c, Pose at, int i, float s, float t) {
+        double gap = at.length / PIECES - PIECE, shy = i == 0 ? 0 : (gap - NEAREST) * (s < .5F ? 1 : Math.exp(-(s - .5) * 1.1) * Math.cos((s - .5) * 1.7)) * (1 - at.near);
+        // Held together against their will, they shake.
+        double shake = .012 * at.near;
+        Vec3 mid = at.place(i).subtract(at.point.scale(shy)).add(new Vec3(sin(t * 5.3F + i), sin(t * 6.1F + 2 * i), sin(t * 4.9F + 3 * i)).scale(shake));
+        Shape p = shape(at, i, mid);
+        if (c.solid()) for (int side = -1; side <= 1; side += 2) {
+            Vec3 th = p.flat.scale(side * .02);
+            Vec3 r0 = p.back0.lerp(p.edge0, .32).add(th), r1 = p.back1.lerp(p.edge1, .32).add(th), h0 = p.back0.lerp(p.edge0, .74).add(th.scale(.55)), h1 = p.back1.lerp(p.edge1, .74).add(th.scale(.55));
+            facet(c, side, p.back0, p.back1, r1, r0, SHADE); facet(c, side, r0, r1, h1, h0, STEEL); facet(c, side, h0, h1, p.edge1, p.edge0, WHITE);
         }
-        Vec3 joint = at.on(from).add(off), mid = at.on((from + to) / 2).add(off);
         float flash = Math.max(0, 1 - s / 5);
-        if (c.soft()) c.ribbon(new Vec3[]{joint.add(at.edge.scale(broad(from))), joint.subtract(at.edge.scale(broad(from)))}, .018F + .03F * flash, VIOLET, .8F, .8F);
+        if (c.glow()) {
+            // Each keeps its own edge, and its own light.
+            float lit = smooth(0, 4, s);
+            c.ribbon(new Vec3[]{p.edge0, p.edge1}, .045F, PALE, .7F * lit, .7F * lit); c.ribbon(new Vec3[]{p.edge0, p.edge1}, .016F, WHITE, .8F * lit, .8F * lit);
+            c.glow(mid, .3F + .35F * flash, VIOLET, .14F + .5F * flash); c.glow(mid, .3F, WHITE, .6F * flash);
+        }
+        if (i == 0) return;
+        // The gap below it.
+        Vec3 joint = p.back0.lerp(p.edge0, .5).subtract(at.point.scale(Math.max(.01, gap * (1 - at.near) - shy) / 2));
+        float held = (float) at.near;
+        if (c.soft()) c.glow(joint, .1F + .05F * held, VIOLET_D, .55F);
         if (!c.glow()) return;
-        c.ribbon(new Vec3[]{joint.add(at.edge.scale(broad(from) * 1.15)), joint.subtract(at.edge.scale(broad(from) * 1.15))}, .035F + .09F * flash, flash > .3F ? WHITE : VIOLET, .7F, .7F);
-        c.glow(mid, .3F + .35F * flash, VIOLET, .16F + .5F * flash); c.glow(mid, .3F, WHITE, .6F * flash);
+        c.glow(joint, .13F + .16F * flash + .14F * held, VIOLET, .7F + .3F * held); c.glow(joint, .045F + .06F * flash + .05F * held, WHITE, .8F);
         shatterless(c, joint, at.edge, s);
     }
     private static void facet(Canvas c, int side, Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, float[] col) { if (side > 0) face(c, p0, p1, p2, p3, col); else face(c, p3, p2, p1, p0, col); }
-    /** Sparks off the seam as it shuts. */
+    /** Sparks out of the gap as they are thrown back from each other. */
     private static void shatterless(Canvas c, Vec3 at, Vec3 edge, float s) {
-        if (s > 6) return;
+        if (s < 0 || s > 6) return;
         for (int i = 0; i < 5; i++) {
             Vec3 out = new Vec3(hash(i, 3) - .5, .7 * hash(i, 5) - .1, hash(i, 7) - .5).add(edge.scale(.4 * (hash(i, 9) - .5))).normalize();
             Vec3 p = at.add(out.scale(.08 + .11 * s)).add(0, -.008 * s * s, 0);
@@ -221,30 +238,32 @@ final class WorldwalkingWakeArt {
         }
     }
 
-    /** All of it there: a sheen runs up it from the hilt, and it is drawn by its own light as it swings. */
-    private static void whole(Canvas c, Pose at, float t) {
-        float run = t - (WAKE_OUT + 8 * WAKE_EACH + WAKE_FLY);
-        if (run < 0 || !c.glow()) return;
-        float s = run / 4;
-        if (s < 1.1F) { Vec3 p = at.on(Math.min(1, s)); c.glow(p, .5F, WHITE, .9F * (1 - .5F * s)); c.ribbon(new Vec3[]{p.add(at.edge.scale(.2)), p.subtract(at.edge.scale(.2))}, .1F, WHITE, .8F, .8F); }
-        int n = 9;
-        Vec3[] edge = new Vec3[n + 1];
-        float[] w = new float[n + 1], al = new float[n + 1];
-        float k = smooth(0, 5, run);
-        for (int i = 0; i <= n; i++) { double q = i / (double) n; edge[i] = at.on(q).add(at.edge.scale(broad(q))); w[i] = .05F; al[i] = .75F * k; }
-        c.ribbon(edge, w, PALE, al); c.ribbon(edge, scaled(w, .35F), WHITE, al);
-        c.glow(at.on(.95), .35F, WHITE, .5F * k);
+    /** All nine there, and pulling: the light between them grows as they close, and then it throws every one of them off the rest. */
+    private static void pulled(Canvas c, Pose at, float t) {
+        float s = t - WAKE_PARTS;
+        if (!c.glow() || t < WAKE_PULLS || s > 8) return;
+        Vec3 mid = at.on(.5);
+        float held = (float) at.near;
+        for (int i = 0; i < 5; i++) c.glow(at.on(.14 + .18 * i), .42F, VIOLET, .3F * held);
+        if (s < 0) return;
+        float k = s / 8;
+        for (int i = 1; i < PIECES; i++) {
+            Vec3 joint = at.place(i - 1).lerp(at.place(i), .5);
+            c.glow(joint, .22F + .2F * k, WHITE, .75F * (1 - s / 3)); c.glow(joint, .4F + .3F * k, VIOLET, .5F * (1 - k));
+            if (i % 2 == 0) shatterless(c, joint, at.edge, s);
+        }
+        c.ring(mid, at.edge, .25F + 1.5F * easeOut(k), .16F * (1 - k), 0, TWO_PI, VIOLET, .55F * (1 - k));
     }
 
-    /** It comes apart again: its pieces hang round the seam they cut, points out, dead still; they shiver as it begins to draw in, and it drags them together as it shuts. */
+    /** They go to hang round the seam they cut, points out, dead still; they shiver as it begins to draw in, and it drags them together as it shuts. */
     private static void apart(Canvas c, Active a, Vec3 way, Vec3 mid, Vec3 side, float cut) {
-        Pose last = pose(a.origin().add(0, -1.25, 0), way, ROUND);
+        Pose last = pose(a.origin().add(0, -1.25, 0), way, ROUND, 0);
         float shiver = smooth(WAKE_SHUTS - 6, WAKE_SHUTS, cut), shut = unit(cut, WAKE_SHUTS, WAKE_SHUTS + WAKE_SPLITS);
         shut *= shut;
         for (int i = 0; i < PIECES; i++) {
             double turn = (i + .5) / PIECES * Math.PI * 2;
             Vec3 out = side.scale(Math.cos(turn) * .62).add(0, Math.sin(turn), 0), place = mid.add(side.scale(Math.cos(turn) * 1.55)).add(0, Math.sin(turn) * 2.35, 0).add(way.scale(-.12 * (i % 3)));
-            Vec3 from = last.on((i + .5) / PIECES);
+            Vec3 from = last.place(i);
             float k = unit(cut, ROUND + i * .35F, ROUND + 6 + i * .35F), e = 1 - (1 - k) * (1 - k);
             if (k < 1) { fly(c, q -> arc(from, place, .5, q), Math.clamp(e, .001F, .999F), 1.9F); continue; }
             Vec3 at = place.lerp(meets(mid, side, i), shut).add(new Vec3(sin(cut * 5.1F + i), cos(cut * 6.3F + 2 * i), sin(cut * 4.7F + 3 * i)).scale(.045 * shiver)), d = norm(out.lerp(lean(side), shut));
