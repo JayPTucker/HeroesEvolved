@@ -409,6 +409,7 @@ public final class SylarPackTraps {
                 path = path * .93 + moved;
                 still = going && path < .12 ? still + 1 : 0;
                 worst = Math.max(worst, still);
+                if (still == 25) stands = stands();
             }
             ticked = it.tickCount;
             was = it.position();
@@ -417,6 +418,17 @@ public final class SylarPackTraps {
                 for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (holds(p.getInventory().getItem(i), name)) seen.add("in the item");
                 if (holds(p.containerMenu.getCarried(), name)) seen.add("in the item");
             }
+        }
+        String stands = "";
+        /** Why he may not be going: what his feet are in, and what his way of walking makes of it. */
+        private String stands() {
+            BlockPos feet = it.blockPosition();
+            Vec3 in = it.position().subtract(Vec3.atBottomCenterOf(feet));
+            var path = it.getNavigation().createPath(it.getX(), it.getY(), it.getZ() + 9, 1);
+            return String.format(Locale.ROOT, "stands %.2f %.2f %.2f in %s over %s, %s, %s, way %s, looks %.0f, falls %.2f", in.x, in.y, in.z,
+                    BuiltInRegistries.BLOCK.getKey(it.level().getBlockState(feet).getBlock()), BuiltInRegistries.BLOCK.getKey(it.level().getBlockState(feet.below()).getBlock()),
+                    it.onGround() ? "on ground" : it.isInLiquid() ? "in a liquid" : "on nothing", it.getNavigation().isDone() ? "going nowhere" : "on his way",
+                    path == null ? "none" : path.getNodeCount() + " long, ends " + (int) path.getEndNode().asVec3().distanceTo(it.position()) + " off", value(it, Attributes.FOLLOW_RANGE), it.getDeltaMovement().y);
         }
         private static boolean holds(ItemStack stack, String name) {
             if (stack.isEmpty() || stack.getComponentsPatch().isEmpty()) return false;
@@ -967,7 +979,7 @@ public final class SylarPackTraps {
             if (it.isNoGravity()) wrong.add("he has no weight");
             for (String seen : watch.seen) if (seen.equals("other world") || seen.startsWith("size")) wrong.add(seen);
             if (watch.worst > PATIENCE) wrong.add("he stood still for " + watch.worst + " ticks");
-            line(wrong.isEmpty() ? "ok" : "FAIL", id(), String.join("; ", wrong), watch.words(), "stepped out " + (s == null ? "?" : s.unbound().outs() - outs), "still " + watch.worst);
+            line(wrong.isEmpty() ? "ok" : "FAIL", id(), String.join("; ", wrong), watch.words(), "stepped out " + (s == null ? "?" : s.unbound().outs() - outs), "still " + watch.worst, watch.stands);
             if (!wrong.isEmpty()) { failed++; capture = "FAIL " + doing.id(); PreviewQuiet.report("PACK_TRAPS FAIL " + doing.id() + ": " + String.join("; ", wrong)); }
             it.removeAllEffects();
             clear(p, at);

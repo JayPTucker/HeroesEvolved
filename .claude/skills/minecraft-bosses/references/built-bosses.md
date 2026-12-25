@@ -1190,6 +1190,11 @@ sees: [sylar.md](../../../../docs/sylar.md), "What can hold him". Code: `story/s
   nowhere for `NOWHERE` while his fight says he is between moves, or a flood fill from his feet finding no way
   `PEN` blocks out. This is what catches the mod nobody thought of. Give it our own holds first (`Meddling.held`, a
   Super, `TemporaryBlocks` walls, our own `setNoAi`, noted in `SylarEntity.quieted`), or he frees himself from us.
+- **"His navigation is done" doesn't mean he wants to stand still.** It is also done when he has no way to go. In the
+  user's pack he stood for good in another mod's fence (his path is one node long), in its fluid (no path at all, for he is
+  neither on the ground nor in water) and blinded (Apothic Attributes hangs a cut in `FOLLOW_RANGE` on Blindness, so his
+  pathfinder reaches nowhere). `Unbound.rooted` asks for a path to open ground he could walk to instead. Count hopping on
+  the spot as standing (measure along the ground), and take cuts in follow range off him like any other (`Meddling.strip`).
 - **A boss that is a list of fights needs one question about the fight he is in:** `Unbound.Ring` (who is fighting, is he
   between moves, may he stand here, where is the floor). The duel, the hall, the frozen city and the End each hand one
   to `SylarEntity.ring()`, and everything else is written once. Every target choice passes through `Unbound.prefers`.

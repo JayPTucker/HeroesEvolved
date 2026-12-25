@@ -208,6 +208,78 @@ public final class UnboundGameTests {
                 .thenSucceed();
     }
 
+    /** December 24, 2026, in the user's pack: blinded, or in another mod's fence or post box, he stood there for good. */
+    @GameTest(template = "rewind_empty", batch = "sylar.unbound_feet", timeoutTicks = 900)
+    public static void whereHisFeetCannotSetOutHeStepsOutUnlessItIsAPowers(GameTestHelper h) {
+        reset(h);
+        ServerPlayer p = player(h, ModAbilities.QUAKE_ID, 4, "unbound-feet");
+        SylarEntity s;
+        BlockPos feet;
+        List<BlockPos> ground = new ArrayList<>();
+        try {
+            s = duel(h, p, 100_000);
+            feet = BlockPos.containing(s.ring().middle());
+            // The test's own floor is a few blocks wide and stands in the air: room enough to walk.
+            for (BlockPos at : BlockPos.betweenClosed(feet.offset(-10, -1, -10), feet.offset(16, -1, 10)))
+                if (p.serverLevel().getBlockState(at).isAir()) { ground.add(at.immutable()); p.serverLevel().setBlock(at, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS); }
+            at(p, Vec3.atBottomCenterOf(feet).add(14, 0, 0));
+            s.setPos(Vec3.atBottomCenterOf(feet));
+            Traps.blinds(s);
+        } catch (RuntimeException | AssertionError error) { over(h, p); throw error; }
+        ServerLevel level = p.serverLevel();
+        BlockPos beside = feet.offset(-1, 0, 0);
+        Vec3 stands = Vec3.atBottomCenterOf(feet);
+        int[] outs = {0};
+        Runnable back = () -> { s.setPos(stands); s.setDeltaMovement(Vec3.ZERO); s.getNavigation().stop(); outs[0] = s.unbound().outs(); };
+        Runnable clear = () -> {
+            TemporaryBlocks.restoreBlock(level, beside);
+            for (BlockPos at : ground) level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        };
+        java.util.function.Consumer<Runnable> checks = check -> { try { check.run(); } catch (RuntimeException | AssertionError error) { clear.run(); throw error; } };
+        h.startSequence()
+                .thenIdle(35)
+                .thenExecute(step(h, () -> checks.accept(() -> {
+                    h.assertTrue(s.getAttributeValue(Attributes.FOLLOW_RANGE) > 32, "Blinded by another mod, he sees as far as ever (" + s.getAttributeValue(Attributes.FOLLOW_RANGE) + ")");
+                    h.assertTrue(s.unbound().outs() == 0 && s.position().distanceTo(stands) > 1, "and walks (" + s.position().subtract(stands) + ")");
+                    // Nowhere to set out from, and a power's block at his side.
+                    back.run();
+                    Traps.walks(s, false);
+                    h.assertTrue(TemporaryBlocks.place(level, beside, Blocks.PACKED_ICE.defaultBlockState(), 400, p), "A power's own goes up");
+                }), p))
+                .thenIdle(90)
+                .thenExecute(step(h, () -> checks.accept(() -> {
+                    h.assertTrue(s.unbound().outs() == outs[0] && s.position().distanceTo(stands) < 1, "A power's block may keep him (" + s.unbound().status() + ", " + s.position().subtract(stands) + ")");
+                    TemporaryBlocks.restoreBlock(level, beside);
+                    back.run();
+                }), p))
+                .thenIdle(70)
+                .thenExecute(step(h, () -> checks.accept(() -> {
+                    h.assertTrue(s.unbound().outs() > outs[0] && s.position().distanceTo(stands) > 1, "Nothing else does (" + s.unbound().status() + ", " + s.position().subtract(stands) + ")");
+                    // Near enough for him to wait where he is: no reason to go.
+                    at(p, stands.add(7, 0, 0));
+                    back.run();
+                }), p))
+                .thenIdle(90)
+                .thenExecute(step(h, () -> checks.accept(() -> {
+                    h.assertTrue(s.unbound().outs() == outs[0], "With somebody near he only waits (" + s.unbound().status() + ")");
+                    Traps.walks(s, true);
+                    at(p, stands.add(14, 0, 0));
+                    back.run();
+                }), p))
+                // On his way, and hopping in place in what holds him.
+                .thenExecuteFor(70, step(h, () -> {
+                    if (s.unbound().outs() > outs[0]) return;
+                    s.setPos(stands.x, s.getY(), stands.z);
+                    if (s.onGround()) s.setDeltaMovement(0, 0.42, 0);
+                }, p))
+                .thenExecute(step(h, () -> {
+                    clear.run();
+                    h.assertTrue(s.unbound().outs() > outs[0], "Hopping where he stands isn't walking (" + s.unbound().status() + ", " + s.position().subtract(stands) + ")");
+                    over(h, p);
+                }, p))
+                .thenSucceed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "sylar.unbound_stasis", timeoutTicks = 300)
     public static void aStasisFieldOfTheirsNeverStopsHisTime(GameTestHelper h) {
         reset(h);
