@@ -101,7 +101,8 @@ public final class NewOresPreview {
         });
     }
     private static void shoot(int after, String name) { step(after, () -> capture = name + ".png"); step(1, () -> { }); }
-    private static void hour(int time) { act(1, p -> p.server.overworld().setDayTime(time)); }
+    /** (The clock reaches the client once a second.) */
+    private static void hour(int time) { act(1, p -> p.server.overworld().setDayTime(time)); step(24, () -> { }); }
 
     /** A new stage {@code n}, clean grass, the player off to one side of it. */
     private static void stage(int n) {
@@ -179,6 +180,16 @@ public final class NewOresPreview {
         hour(18000);
         look(.5, 2.4, -4, .5, 1.2, 5);
         shoot(40, "a4-ores-midnight");
+        // Where no light falls at all: only the Nightglass shows, until there is a torch.
+        act(1, p -> {
+            for (int x = -4; x <= 4; x++) for (int y = -1; y <= 4; y++) for (int z = -16; z <= -8; z++)
+                put(p, x, y, z, Math.abs(x) < 4 && y >= 0 && y < 4 && z > -16 && z < -8 ? Blocks.AIR : (x * 5 + y * 3 + z) % 7 == 0 ? OreItems.NIGHTGLASS_ORE.get() : Blocks.DEEPSLATE);
+            p.teleportTo(world(p), stage.x + 2, Y, stage.z - 10, 180, 0);
+        });
+        look(-1.5, 2.2, -8.6, .5, 1.4, -16);
+        shoot(60, "a5-nightglass-in-the-dark");
+        act(1, p -> put(p, -2, 0, -14, Blocks.TORCH));
+        shoot(40, "a6-nightglass-by-a-torch");
     }
 
     private static void sets() {

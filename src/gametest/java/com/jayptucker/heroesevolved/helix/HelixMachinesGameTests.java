@@ -14,8 +14,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.UUID;
 
 /**
- * The Helixite ladder's own machines and tools (Trello #250): the Meteor Radar hears a meteor and signals, the Meteor
- * Deflector bursts a falling star in the sky and pays for it, and nothing runs without RF and a Corona Cell. Also the
+ * The Helixite ladder's own machines and tools (Trello #250): the Fallfinder hears a meteor and signals, the Sky
+ * Shield bursts a falling star in the sky and pays for it, and nothing runs without RF and a Corona Cell. Also the
  * Trace Scanner (what and where, never whose) and the Eclipse Glasses' look at the Sun.
  */
 @GameTestHolder("heroesevolved")

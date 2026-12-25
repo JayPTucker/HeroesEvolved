@@ -40,6 +40,8 @@ final class SkyArt {
         return lens.add(sin(down) * cos(turn) * r, cos(down) * r, sin(down) * sin(turn) * r);
     }
 
+    /** How many ticks a bubble takes to stand whole. */
+    static final int STANDS = 28;
     private static void bubble(Canvas c, Vec3 lens, float r, float t, int life) {
         float grown = smooth(0, 18, t), alpha = fade(t, life, 4, 26), reach = r * grown, width = .05F + r * .0012F;
         if (c.soft()) {

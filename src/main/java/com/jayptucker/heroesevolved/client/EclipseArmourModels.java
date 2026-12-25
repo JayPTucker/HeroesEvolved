@@ -92,7 +92,7 @@ public final class EclipseArmourModels {
         pair(arms, "pauldron", 90, 10, -4, -3, -2.5F, 5, 3, 5, .35F, .1F, .35F, at(0, 0, 0, 0, 0, -10));
         pair(arms, "rim", 85, 18, -4, 0, -2.5F, 5, 1, 5, .15F, .2F, .15F, at(0, 0, 0, 0, 0, -10));
         pair(arms, "vambrace", 108, 0, -3, 4, -2, 4, 6, 4, .6F, 0, .6F);
-        pair(arms, "blade", 44, 0, -4.4F, 3.4F, -1.5F, 1, 6, 3, -.2F, 0, 0);
+        pair(arms, "blade", 44, 0, -4.3F, 3.4F, -1.5F, 1, 6, 3, -.2F, 0, 0);
         pair(legs, "cuff", 70, 21, -2, 6.4F, -2, 4, 2, 4, .65F, .1F, .65F);
         pair(legs, "ridge", 24, 0, -1, 5.4F, -3.2F, 2, 5, 1, 0, .1F, 0);
         pair(legs, "toe", 100, 0, -2, 10, -3.7F, 4, 2, 2, .3F, 0, 0);
