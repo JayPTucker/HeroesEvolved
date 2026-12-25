@@ -433,6 +433,50 @@ vec4 drain() {
     return vec4(lit, max(dark, lit.r * 0.5)) * tint.a;
 }
 
+// One size of crescents: what is left of the sun, through every gap there is, all lying the same way. `gone` is how much of it is
+// covered, px how wide a pixel is here.
+float crescents(vec2 q, float size, float gone, float px, float seed) {
+    vec2 at = q / size + seed, cell = floor(at), f = fract(at) - 0.5;
+    vec4 h = fract(sin(vec4(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)), dot(cell, vec2(113.5, 271.9)), dot(cell, vec2(246.1, 124.6)))) * 43758.5453);
+    f -= (h.xy - 0.5) * 0.44;
+    float r = 0.17 + 0.11 * h.z, soft = max(0.16 * r, px / size), sun = smoothstep(r + soft, r - soft, length(f));
+    vec2 way = vec2(0.83, 0.56) * r * 2.1 * (1.0 - gone);
+    // Wider than the sun by its own soft edge, so that what is left thins to nothing and never to a hoop.
+    float cover = r * 1.05 + soft * 2.0 * gone, moon = smoothstep(cover + soft, cover - soft, length(f - way));
+    return sun * (1.0 - moon) * step(0.38, h.w) * (0.55 + 0.45 * sin(Clock * 0.045 + h.w * 40.0));
+}
+
+// The moon's shadow round somebody whose feet are at the middle: twilight on everything near them. In the middle the sun is all gone;
+// toward the rim what is left of it falls as crescents, thinner the further in; and past the rim it is day, so the rim is a sunset, all
+// the way round. how: how dark, how bright the rim, seed, 0
+vec4 dusk() {
+    vec3 p, n;
+    if (!ground(p, n)) discard;
+    vec3 q = p - middle();
+    // (Baked, its floor is 4 across, and it is laid 16 across: what is so many blocks wide has to be worked out at that size.)
+    float broad = wide() * (Flat == 1 ? 4.0 : 1.0);
+    if (Flat == 1) q *= 4.0;
+    float r = length(q) / broad, px = Flat == 1 ? 0.07 : length(p) * 1.6 / ScreenSize.y;
+    if (r >= 1.0) discard;
+    float gone = smoothstep(1.0, 0.66, r), up = max(0.0, n.y);
+    float dark = how.x * (0.10 + 0.90 * gone) * smoothstep(1.0, 0.97, r);
+    // Whoever carries it stands in their own light.
+    if (Flat == 0) dark *= 1.0 - 0.85 * smoothstep(0.95, 0.6, length(q.xz)) * smoothstep(0.02, 0.2, q.y) * smoothstep(2.6, 2.2, q.y);
+    float left = band(0.50, 0.68, r) * smoothstep(1.0, 0.95, r) * up * up;
+    float light = (crescents(q.xz, 1.25, gone, px, how.z) + crescents(q.zx + 7.3, 0.72, gone, px, how.z + 3.1) * 0.7) * left;
+    // Shadow bands: thin ripples that run over the ground just before the sun goes.
+    float ripple = sin((q.x * 0.83 + q.z * 0.56) * 3.4 + (swell(q.xz * 0.02 + how.z) - 0.5) * 16.0 - Clock * 0.11);
+    dark *= 1.0 + 0.16 * ripple * band(0.05, 0.3, r) * up;
+    float edge = (1.0 - r) * broad, thread = exp(-pow((edge - 0.10) / max(0.055, px), 2.0)), haze = exp(-edge * 0.85) * smoothstep(0.0, 0.10, edge);
+    float uneven = 0.55 + 0.9 * swell(vec2(atan(q.z, q.x) / PI + how.z, Clock * 0.0011));
+    vec3 sunset = mix(vec3(0.78, 0.20, 0.34), tint.rgb, exp(-edge * 0.55));
+    vec3 lit = expose(sunset, how.y * (haze * 0.75 * uneven + thread * 2.6)) + expose(tint.rgb, light * 1.7 * min(1.0, how.x * 2.0));
+    // The dark is blue, as twilight is.
+    lit += vec3(0.035, 0.050, 0.120) * dark * bare(gl_FragCoord.xy / ScreenSize);
+    float most = max(lit.r, max(lit.g, lit.b));
+    return vec4(lit, clamp(max(dark, most * (0.35 + 0.45 * Day)), 0.0, 1.0)) * tint.a;
+}
+
 // ---- aurora
 
 const vec3 GREEN = vec3(0.13, 1.0, 0.36), TEAL = vec3(0.06, 0.70, 0.58), VIOLET = vec3(0.42, 0.20, 1.0), CRIMSON = vec3(1.0, 0.10, 0.22), PINK = vec3(1.0, 0.24, 0.58);
@@ -798,7 +842,8 @@ void main() {
     else if (Cloth == 15) c = field();
     else if (Cloth == 16) c = iron();
     else if (Cloth == 17) c = rift();
-    else c = skin();
+    else if (Cloth == 18) c = skin();
+    else c = dusk();
     if (Flat == 0 && max(max(c.r, c.g), max(c.b, c.a)) < 0.002) discard;
     // Baked: light in the lower half, how much it covers in the upper (Radiance.bake).
     // (A field's light has its strength in its alpha: a pack lays its fog over the whole of a tile, and would add that between the lines.)

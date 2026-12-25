@@ -147,6 +147,7 @@ public final class ModPayloads {
             .playToServer(ActionInputPayload.TYPE, ActionInputPayload.STREAM_CODEC, ActionInputPayload::handle)
             .playToServer(BindKeyPayload.TYPE, BindKeyPayload.STREAM_CODEC, BindKeyPayload::handle)
             .playToServer(GiveUpPayload.TYPE, GiveUpPayload.STREAM_CODEC, GiveUpPayload::handle)
+            .playToServer(TotalityPayload.TYPE, TotalityPayload.STREAM_CODEC, TotalityPayload::handle)
             .playToClient(CuffsPayload.TYPE, CuffsPayload.STREAM_CODEC, CuffsPayload::handle)
             .playToServer(StrugglePayload.TYPE, StrugglePayload.STREAM_CODEC, StrugglePayload::handle)
             .playToClient(DownedPayload.TYPE, DownedPayload.STREAM_CODEC, DownedPayload::handle)

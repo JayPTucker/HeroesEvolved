@@ -145,6 +145,14 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
   - **A pattern laid over a piece keeps the piece.** `SuitPatterns.Need.base` marks the netherite piece; `Pattern.make(input)`
     is `transmuteCopy` of it (enchantments, name, wear), minus the trim, which vanilla draws in the 64x32 layout and
     would land wrong on a 128x64 model. `make()` with no input stays the plain piece for buttons and JEI.
+  - **Its Totality** (`helix/Totality`, key U, `TotalityPayload`): server state only, by `ServerPlayer`, never on the item. The
+    drawing (`TotalityArt`, `Radiance.dusk`) is a piece bound to the wearer and told again every 2 seconds; `SetPieceClient.add`
+    swaps the old one for it with its age kept, so it never falls twice, and `SetPieceClient.on(piece, entity)` is how the HUD
+    knows. The dusk is measured as a ball from the feet, as the server measures it, so its rim is where powers come back.
+    The black face on the ring is a plain `Canvas.disc`: `Radiance.eclipse` fades within half a block of what is behind it, so
+    laid on somebody's back it wasn't there at all.
+  - **The most armor the game counts is 30, and toughness 20** (the attributes' own limits): past that a number on an item is a
+    lie. The set is exactly 30.
   - **The resource is the seams.** The charge lives on each piece (`HelixItems.CORONA`, the cells' component; absent
     means dormant), so it travels with the piece and every viewer's game already has it through vanilla's equipment
     sync. `EclipseArmourModels.SeamLayer` draws the same model again, full bright and added on top, with a seams-only

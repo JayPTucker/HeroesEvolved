@@ -196,7 +196,8 @@ public final class HudGauges {
         int charge = com.jayptucker.heroesevolved.helix.EclipseArmour.charge(player);
         float fill = charge / (float) cap;
         int color = charge <= 0 ? 0xFF5A5A60 : fill < 0.2F && flash() ? PALE : 0xFFFFD86A;
-        gauges.add(Gauge.ring(fill, color).middle(charge <= 0 ? "-" : Integer.toString(charge)).label(charge <= 0 ? "DORMANT" : "CORONA", color));
+        gauges.add(Gauge.ring(fill, color).middle(charge <= 0 ? "-" : Integer.toString(charge)).label(charge <= 0 ? "DORMANT"
+                : com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.on(com.jayptucker.heroesevolved.styles.Piece.TOTALITY, player.getId()) ? "TOTALITY" : "CORONA", color));
     }
 
     // ------------------------------------------------------------------

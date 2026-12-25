@@ -86,6 +86,10 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
 - **The player sees any quiet the same way:** the top-left keys grey out (Trello #274). `dampener/NecklaceField.quiet`
   asks `Dampening.dampened` plus the Eclipse and sends a `QuietPayload` on change, so a new branch in `dampened` greys
   the keys with no client work.
+- **A quiet that somebody wears must let bosses go.** The Eclipse armour's Totality (`helix/Totality`, one more branch in `hushed`)
+  walks after a boss where a projector stands still, so it would have won every fight by being worn. It holds one for
+  `DampenerGeometry.ROUND_TICKS`, then not again for `SHAKEN`, counted on the boss and not on the wearer (two wearers don't
+  take turns, and off and on again doesn't start afresh). In the End's last fight his copies are all him (`EndBattle.himself`).
 - **Every system that runs a power must ask it, and stop all of it.** A villager's meltdown never asked, so a Nullifier
   round did nothing to him, and a gifted mob only stopped its next cast while its holds, flurries, a move's later steps
   and Regeneration's healing went on (Trello, December 2026). `VillagerMeltdown.tick` now defuses on `dampened`
