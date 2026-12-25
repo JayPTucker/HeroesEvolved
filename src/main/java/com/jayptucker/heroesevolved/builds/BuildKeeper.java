@@ -126,7 +126,7 @@ public final class BuildKeeper {
                 return;
             }
             NewWorldGen.Rules rules = NewWorldGen.rules();
-            now.copy = CompletableFuture.supplyAsync(() -> { BuildCopy copy = now.reader.finish(); Salvage.count(copy, rules); return copy; }, Util.backgroundExecutor());
+            now.copy = CompletableFuture.supplyAsync(() -> { BuildCopy copy = now.reader.finish(); Salvage.count(copy, rules); return copy; }, BuildWork.AWAY);
         }
         if (!now.copy.isDone()) return;
         Came came = Came.BROKEN;
@@ -167,7 +167,7 @@ public final class BuildKeeper {
         Drawn drawn = DRAWN.get(name);
         if (drawn != null && drawn.among >= among) return drawn.picture;
         RegistryAccess registries = server.registryAccess();
-        CompletableFuture<BuildSky.Picture> picture = later(server, name).thenApplyAsync(copy -> copy == null ? null : BuildSky.Picture.of(BuildLook.adrift(copy, registries, among)), Util.backgroundExecutor());
+        CompletableFuture<BuildSky.Picture> picture = later(server, name).thenApplyAsync(copy -> copy == null ? null : BuildSky.Picture.of(BuildLook.adrift(copy, registries, among)), BuildWork.AWAY);
         DRAWN.put(name, new Drawn(among, picture));
         return picture;
     }

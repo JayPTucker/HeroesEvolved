@@ -20,8 +20,8 @@ import java.util.stream.LongStream;
 final class HeldChunks {
     private record Key(int holder, long chunk) {}
     private static final TicketType<Key> BUILD = TicketType.create(HeroesEvolved.MOD_ID + ":build", Comparator.comparingInt(Key::holder).thenComparingLong(Key::chunk));
-    /** How many may be on their way at once. */
-    private static final int AHEAD = 40;
+    /** How many may be on their way at once. Enough to keep every thread that makes land busy, and few, for whoever else needs a chunk waits behind them. */
+    private static final int AHEAD = 16;
     private static int holders;
 
     final ServerLevel level;

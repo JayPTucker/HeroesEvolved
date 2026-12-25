@@ -4,24 +4,31 @@ When the black hole takes everyone to the [new world](the-new-world.md), their b
 them adrift in space, and later yours comes down out of the sky and crashes near you, broken open. **At least half of it
 survives.** Nobody keeps a finished base, and nobody's base is simply gone.
 
+**A build can be any size,** a hut or a whole walled town ([how big](#how-big)).
+
 For now an **admin marks the builds**. Later the game will find them by itself, from your bed ([below](#later-the-game-finds-them-itself)).
 
 ## What players see
 
 1. **In space.** Everyone's builds hang round you, each torn out with the ground under it, turning slowly, blocks
    drifting off them. **Yours is the first thing you see.** Up to 24 are there: yours, then everyone's, then the
-   biggest. The rift drags them in after you.
+   biggest. Each has the room its own size needs: a hut hangs close by, a town far off behind it, and none of them touch
+   or hide another. The rift drags them in after you.
 2. **The crash.** A little over a minute after you are on your feet in the new world, a line in chat tells you to look
    up. Your build comes over your head, burning and shedding blocks, and about nine seconds later strikes the ground ahead
-   of you. A ring on the ground fills as it falls: stay out of it.
+   of you. A ring on the ground fills as it falls: stay out of it. A great one (over 64 blocks wide or tall) comes down
+   whole, on a slab of the rock it stood on, over rather longer, and its ring is as wide as it is.
 3. **The wreck.** Once the dust clears (15 seconds) there is a crater with one big piece you can still recognise, smaller
    pieces and loose blocks strewn round it. It smokes for about seven minutes, and a line tells you which way it is and
-   how far. It is yours to pick through or build on.
+   how far. It is yours to pick through or build on. A great one leaves no crater: it is driven into the ground where it
+   lands and stands there as a ruin, with streets, lawns and yards under what is left of it.
 
 Your build in the old world is **not touched**. What falls is a copy.
 
 - It comes down **120 to 260 blocks away**, on open land: never within 80 blocks of a player, on anything a player has
-  built, or on a town or other structure.
+  built, or on a town or other structure. **A great one comes down further off,** so that nobody is under any part of it: a
+  town 144 blocks wide 160 to 300 blocks away, one 512 wide 420 to 560, and more if there is no good ground nearer. It
+  keeps its whole width clear of every player, the first town, Noonday, the relay masts and every other build that falls.
 - It comes **once**. If you have more than one, the next follows 45 seconds later or more.
 - Leave before it comes and it waits for you.
 - **A build whose owner stays in the old world** is still seen in space. It falls only if they come through.
@@ -37,7 +44,7 @@ Your build in the old world is **not touched**. What falls is a copy.
 | Blocks that do something: machines, spawners, beacons, enchanting tables. Ender chests too: what is in them isn't in the build | Destroyed |
 | Valuable blocks: ores, blocks of metal or gems, netherite and the like (tag `heroesevolved:fall_turns_to_ash`) | Always ash |
 | Leaves, plants, water, fire | Burnt away |
-| Signs, beds, banners, heads | **Always come through,** with their writing and patterns (up to 24 outside the big piece) |
+| Signs, beds, banners, heads | **Always come through,** with their writing and patterns (up to 24 outside the big piece, and up to 400 of a great build) |
 | Everything else | As much of it as makes **about 60% of the whole build**: most in the big piece, the rest scattered. A few blocks at the broken edges are charred |
 
 **How the half is counted.** Against every block you built, those that never come too, so a wall of leaves or a room of
@@ -62,6 +69,10 @@ build without one. If the box holds several houses that don't touch, the next on
 the air comes down to the ground. Broken edges are charred. At most about 3,000 blocks lie round the big piece: a bigger
 build keeps more of itself in one piece instead.
 
+**A great build is torn all over instead of at one end.** Bites as wide as a house are gone out of every part of it, so
+something of every street still stands, and most of what was torn off lies near where it stood. At most about 12,000 blocks
+lie loose. The ground it stood on comes with it, partly burnt, and the new world's land is raised or dug to meet it.
+
 What is left counts as built by a player, so towns leave it alone.
 
 ## For admins: marking the builds
@@ -69,8 +80,10 @@ What is left counts as built by a player, so towns leave it alone.
 Everything is under `/heroesevolved builds` (permission level 2), and the admin menu's World page (New world) has **Old builds, falling**.
 
 1. `/heroesevolved builds mark`, then with an **empty hand** left-click one corner and right-click the opposite one. Only
-   you see the box. Nothing is broken or opened while you mark.
-2. `/heroesevolved builds save <name> <player>`. It says how big it is and how much of it would come through.
+   you see the box. Nothing is broken or opened while you mark. The corners can be as far apart as you like: go from one to
+   the other, or stand at each and use `pos1` and `pos2`.
+2. `/heroesevolved builds save <name> <player>`. It says how big it is and how much of it would come through. A great one is
+   copied over the next seconds, wherever you go, and you are told when it is saved.
 3. `/heroesevolved builds mark` again to stop.
 
 | Command | What it does |
@@ -89,12 +102,12 @@ Everything is under `/heroesevolved builds` (permission level 2), and the admin 
 | `builds drop <name> [player]` | A test: brings it down near them now, in whatever world they are in. **It leaves a real crater and a real wreck**, and doesn't count as having come down |
 | `builds again <name>` | One that has come down may come again |
 
-- **The largest box is 64 blocks a side.** Mark a bigger base by its best part, or as several builds.
+- **There is no largest box.** Mark the whole base ([how big](#how-big)).
 - **Take a few blocks of ground under the floor.** The ground hangs under the build in space, its underside rounded off,
   and never comes through as part of the wreck.
 - **Every build is copied again whenever anyone goes to the End,** even one player, by portal or command. Nothing needs to
-  be loaded or online. They are done one after another, so nobody feels it. If nothing is left of a build by then, its
-  last copy stands.
+  be loaded or online. They are done one after another, a little each tick, so nobody feels it. If nothing is left of a
+  build by then, its last copy stands.
 - **Don't let two boxes overlap:** what is in both, chests too, would come down twice. `save` warns you.
 - The copies are in the world's folder, `heroesevolved_builds/<name>.nbt`, with the one before it beside it as
   `<name>.before.nbt`.
@@ -103,6 +116,30 @@ Everything is under `/heroesevolved builds` (permission level 2), and the admin 
 **What a copy leaves out:** anything that isn't a block (item frames, paintings, armor stands, animals), and ships or
 machines moving under Create: land them or take them apart first. Beds, chests, signs, banners and heads are copied, but
 the game draws them separately, so they aren't seen on a build while it is in space or falling.
+
+### How big
+
+There is no limit to set, and nothing is cut off. Everything about a build is done a little at a time, so the server goes on
+running meanwhile, and only the blocks in it take up room, not the air in its box. What a bigger one costs is time and
+memory. The biggest tried, on a test server with four processor cores:
+
+| | A town 144 by 144, 73 tall | A town 512 by 512, 217 tall |
+| --- | --- | --- |
+| Blocks | 123,024 | 1,874,159 |
+| Copied in | @A | @a |
+| Sent to each player, for space and for the fall | @B | 76 KB and 181 KB |
+| Finding and making the ground for it in the new world | @C | @c |
+| Setting the wreck down, after it strikes | @D | @d |
+| Longest any one tick was held up by it | @E | @e |
+| Memory in use at the most, the whole game's | @F | 1.7 GB |
+| Still stands | 60%, with every chest and sign | 60%, with all 3,451 chests and all 1,104 signs |
+
+- **It comes only when its ground is ready,** so a very big one can keep its owner waiting a minute or two longer.
+- **The new world's land is what takes longest,** and a server with players spread about already makes a lot of it. Give it
+  about 2 GB of memory more than it needs without them.
+- From far off, a build over about 100 blocks wide is drawn in cubes of two or three blocks, in space and as it falls. What
+  lands is always the real blocks.
+- Something the size of a whole world (over two thousand million blocks in the box) can't be marked.
 
 ## Later: the game finds them itself
 

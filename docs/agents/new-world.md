@@ -32,7 +32,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` |
 | Which of 1.0's events may start in which world | `events/WorldEvent` (the question, `on(level)`), `events/WorldEventSettings` (console rows, `/heroesevolved events`) |
 | Volume Two's story: how far it is, who it waits for, what each player does next | `reborn/Reborn` ([reborn.md](reborn.md)) |
-| Builds from the old world ([falling-builds.md](../falling-builds.md)) | `builds/`: `BuildMarking` (corners), `Builds` (saved list), `BuildCopy` (one copy), `BuildKeeper` (files; copies all again when anyone enters the End), `Salvage` (what may come through), `Wreck` (pure: the pieces), `BuildFalls` (when, where, the strike), `BuildGeometry` (its way down, shared with the art), `BuildSky` (sends them for space); client `client/effects/setpiece/BuildArt`, `client/BuildBoxClient`; tests `builds/BuildGameTests`, `builds/BuildsPreview`, `-PcheckOnly=builds` |
+| Builds from the old world, of any size ([falling-builds.md](../falling-builds.md)) | `builds/`: `BuildMarking` (corners), `Builds` (saved list), `BuildCopy` (one copy, its blocks in `Cells`), `BuildReader` with `HeldChunks` (reads one a little each tick), `BuildKeeper` (files; copies all again when anyone enters the End), `Salvage` (what may come through), `Wreck` (pure: the pieces), `BuildFalls` (its stages, the strike), `BuildGround` (where, the claim on it, its shape), `SetDown` (the blocks, a little each tick), `BuildGeometry` (its way down, shared with the art), `BuildLook` (what is seen of it, at a grain), `BuildSpread` (where each hangs in space), `BuildSky` (sends them); client `client/effects/setpiece/BuildArt` and `BuildModel`, `client/BuildBoxClient`; tests `builds/BuildGameTests`, `GreatBuildGameTests` (`-Dheroesevolved.build=512x200` in `_JAVA_OPTIONS` for another size), `builds/BuildsPreview`, `-PcheckOnly=builds` |
 | Relay stations and Noonday (the Bureau of Meridian Survey), the countdown | `outpost/OutpostStructure`, `OutpostGround`, `MeridianGuard`, `Meridian`, `flare/FlareWatch`; the drawings, papers and art are `tools/generate-outposts.py`, `generate-outpost-papers.py`, `generate-outpost-art.py` ([below](#relay-stations-noonday-and-the-countdown)) |
 | Guynorman, the masts, the Director, the push; the signs; towns at the end | `turning/`, `flare/FlareSky`, `PowerDip`, `FlareNews`, `town/LastDays`, `town/Observatory` ([below](#turning-the-flare-guynorman-the-masts-the-director-the-push)) |
 | Admin | `newworld/NewWorldAdmin`, `NewWorldCommands`, the "newworld" row in `admin/AdminEvents` |
@@ -640,10 +640,9 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
 
 ## Builds from the old world: what was learned
 
-- **Whole blocks, drawn as the game draws a chunk:** `OldLandView.model(BreachSnapshot, level)` bakes any box of blocks into
-  the chunk layers off-thread, and `OldLandView.model(mc, piece, pose, tint)` draws it anywhere at any angle. It changes the
-  shader, blending, culling and depth writes, so inside a set piece's pass put them back (`BuildArt.adrift`). Block
-  entities (beds, chests, signs) aren't in those layers.
+- **Whole blocks, drawn as the game draws a chunk:** `BuildModel` bakes any number of blocks into the chunk layers off-thread
+  and draws them anywhere at any angle. That changes the shader, blending, culling and depth writes, so inside a set piece's
+  pass put them back (`BuildArt.adrift`). Block entities (beds, chests, signs) aren't in those layers.
 - **Something falling must be looked at from where the player stands.** The first way down (a meteor's, from beyond the
   landing toward them) made a house 200 blocks off the size of a thumbnail in a ball of fire. It now starts behind its owner
   and passes about 60 blocks over them, off to one side. Glow and smoke start behind the model, never over it.
@@ -653,7 +652,6 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   with the tick rate turned up while waiting.
 - **A test that waits for the new world's ground needs a very long limit in ticks:** the test server runs thousands of
   ticks in the seconds a chunk takes to make.
-- **The biggest build is an 827 KB packet** (64 a side, no two neighbours alike); a house is about 2 KB.
 - **What a block holds is burned in its saved data** (`Stores`), wherever in it a compound has an item's `id` and a `count`.
   That handles any mod's chest without a class of its own, and never counts a stack twice, as item handlers do (a drawer
   controller or a vault shows its neighbours' contents). Which blocks: `Container`s, and the tag
@@ -666,5 +664,30 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   (a copy of `tools/test.init.gradle` with another folder and one more `srcDir` for a throwaway test). Jars inside jars load
   too. That is how the vault fault was found: Create, Farmer's Delight, Storage Drawers, Functional Storage, Iron Chests and
   Sophisticated Storage, about 80 s.
+- **No size limit, because nothing holds a whole box or does a whole job in a tick.** `Cells` keeps only sections with blocks in
+  them; reading, looking for ground, loading it, sending, setting down and lighting each have a budget of a few
+  milliseconds a tick; breaking up, packing and drawing are off-thread. Small builds (`Shape.great()` is false: up to 64
+  blocks each way) keep the look and the crater the user approved; only great ones follow the rules below.
+- **Never wait on the main thread for a chunk's status.** Asking whether a town may stand near by (`getChunk(...,
+  STRUCTURE_STARTS)`) stopped the server for a second. `BuildGround.Claim` holds the chunks by a ticket of its own and
+  asks again each tick; what must not be built there meanwhile asks `CLAIMED`.
+- **A chunk sent while its light is still being worked out stays black on that client for good:** vanilla sends the rest
+  only to the light engine there, which can't know what is missing. So after a great change, wait for
+  `ThreadedLevelLightEngine.waitForPendingTasks` of every chunk changed, then send `ClientboundLightUpdatePacket` to
+  whoever got one meanwhile (`BuildFalls.sent` and `light`).
+- **Kept whole at one end, a town isn't a ruin but half a town.** The big piece used to be what is nearest its heart. A great
+  one is torn by a score of smooth noise (`Wreck.Breaking.torn`): bites as wide as a house, and only a little more for
+  height or distance from the heart. Height without an upper limit took a 200-tall keep to the ground and left the low
+  streets whole. `GreatBuildGameTests` counts what is left in each ninth of it.
+- **A torn-out town needs its underside and its ground drawn.** Flat, it was a dark plate with square corners.
+  `BuildLook.hung` makes up hanging rock under it for the sky; where it lands, its whole footprint comes as ground, in
+  patches, or forest stands between the houses.
+- **How far a square thing reaches is its corners, not half its side:** `Wreck.round` is the circle kept clear, `Wreck.side`
+  the square of ground held.
+- **Where things of very different size hang in a sky is worked out from how wide each looks, not how wide it is**
+  (`BuildSpread`): each gets the distance its size needs, then the direction with the most room. `GreatBuildGameTests` measures
+  the angles between them on made-up skies.
+- **A small and a great one take different roads through the same class:** the check that broke small ones (no land in a
+  `Wreck` that has none) only showed in `BuildGameTests`. Run both classes after any change here.
 - **Measure lag without the camera:** saving a photograph costs its own frame, and `getFps()` after six in a second read 9.
   `BuildsPreview` times frames with those left out (20 to 25 ms at worst at the strike) and prints `BUILDS_LAG`.

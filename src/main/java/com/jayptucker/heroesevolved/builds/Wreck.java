@@ -61,6 +61,9 @@ public final class Wreck {
     static final int MOST_KEEPSAKES = 24, GREAT_KEEPSAKES = 400;
     /** How far apart a great build's cracks are, about; how far round it the ground is made to meet it; and how wide a gap in it is still its own ground, a street or a yard. */
     static final int CRACKS = 30, SKIRT = 18, YARD = 26;
+    /** A great one is torn about as much in each part this wide as in any other: this much of the difference is made up. */
+    private static final int PART = 40;
+    private static final double EVEN = .8;
 
     /** A block of a piece: where, from the piece's middle at its foot. */
     public record Cell(BlockPos at, BlockState state, @Nullable CompoundTag data) {}
@@ -133,6 +136,8 @@ public final class Wreck {
         /** What is in every chest that came. */
         final List<CompoundTag> stores = new ArrayList<>();
         int hx, hy, hz;
+        /** Of a great one: the highest of the ground it stands on in each column, or -1. */
+        int[] tops;
         /** The big piece's middle, of a great build. */
         int mx, mz;
 
@@ -154,7 +159,7 @@ public final class Wreck {
             heart();
             int coming = coming(copy.blocks(), wreck.could);
             int most = Math.max(1, coming - Math.min(great ? GREAT_ROUND : MOST_ROUND, Math.round(coming * (1 - WHOLE))));
-            if (great) tear(most); else choose(most);
+            if (great) { tops = tops(); tear(most); } else choose(most);
             if (great) stand(); else settle();
             int round = Math.max(0, coming - big.cardinality());
             keepsakes();
@@ -215,22 +220,54 @@ public final class Wreck {
         /** How soon a great one loses what is there: bites as wide as a house and as deep as it is high, anywhere, a few more of them toward its edge; what stands high a little sooner (of a lone tower, the top first); and what is round the heart last. */
         double torn(int x, int y, int z) {
             BuildCopy.Shape s = copy.shape();
-            double off = Math.hypot(x - hx, z - hz), up = Math.max(0, y - s.floor()), lone = Mth.clamp((double) s.tall() / Math.max(1, copy.across()) - 1, 0, 1);
+            double off = Math.hypot(x - hx, z - hz), up = Math.max(0, y - Math.max(s.floor(), tops[x * copy.sz + z] + 1)), lone = Mth.clamp((double) s.tall() / Math.max(1, copy.across()) - 1, 0, 1);
             return 50 * Salvage.noise(x / 19.0, y / 110.0, z / 19.0, seed) + 12 * Salvage.noise(x / 7.0, y / 18.0, z / 7.0, seed + 5) + 5 * Salvage.noise(x / 2.5, y / 2.5, z / 2.5, seed + 7)
-                    + 6 * off / Math.max(16, copy.across() * .5) + Mth.lerp(lone, 22 * up / (24 + up), .6 * up) + 100 - 5 * Math.max(0, 20 - Math.hypot(off, y - hy));
+                    + 6 * off / Math.max(16, copy.across() * .5) + Mth.lerp(lone, 10 * up / (12 + up), .6 * up) + 100 - 5 * Math.max(0, 20 - Math.hypot(off, y - hy));
+        }
+
+        /**
+         * Everything that could come, what is torn first last. Left to chance alone one side of a town was all but gone and another
+         * hardly touched: so what stands in one part of it is counted against what else stands there, more than against the rest.
+         */
+        long[] evenly() {
+            long[] order = new long[wreck.could];
+            int n = 0, wide = copy.sx / PART + 2;
+            for (int i = left.nextSetBit(0); i >= 0; i = left.nextSetBit(i + 1)) order[n++] = i;
+            double[] soon = new double[n];
+            Arrays.parallelSetAll(soon, k -> { int i = (int) order[k]; return torn(copy.x(i), copy.y(i), copy.z(i)); });
+            // How soon on the whole round each corner of a grid; between them, a mean of the nearest four.
+            double[] sum = new double[wide * (copy.sz / PART + 2)], many = new double[sum.length];
+            double all = 0;
+            for (int k = 0; k < n; k++) {
+                all += soon[k];
+                for (int c = 0; c < 4; c++) { double w = near((int) order[k], c); int at = corner((int) order[k], c, wide); sum[at] += w * soon[k]; many[at] += w; }
+            }
+            double mean = all / Math.max(1, n);
+            for (int k = 0; k < sum.length; k++) sum[k] = many[k] > 0 ? sum[k] / many[k] - mean : 0;
+            Arrays.parallelSetAll(order, k -> {
+                int i = (int) order[k];
+                double here = 0;
+                for (int c = 0; c < 4; c++) here += near(i, c) * sum[corner(i, c, wide)];
+                return Math.round((soon[k] - EVEN * here) * 1000) << 32 | i;
+            });
+            Arrays.parallelSort(order);
+            return order;
+        }
+
+        /** One of the four corners round {@code i} of a grid {@link #PART} wide, and how near it is to it, 0 to 1. */
+        int corner(int i, int c, int wide) { return copy.x(i) / PART + (c & 1) + wide * (copy.z(i) / PART + (c >> 1)); }
+        double near(int i, int c) {
+            double x = copy.x(i) % PART / (double) PART, z = copy.z(i) % PART / (double) PART;
+            return ((c & 1) == 0 ? 1 - x : x) * (c >> 1 == 0 ? 1 - z : z);
         }
 
         /** The big piece of a great build: all of it but what is torn first, in however many parts that leaves. Crumbs in the air are no part of it. */
         void tear(int most) {
-            long[] order = new long[wreck.could];
-            int n = 0;
-            for (int i = left.nextSetBit(0); i >= 0; i = left.nextSetBit(i + 1)) order[n++] = key(i);
-            Arrays.parallelSort(order);
+            long[] order = evenly();
             BitSet stays = new BitSet();
             for (int k = 0; k < most; k++) stays.set((int) order[k]);
             // (Things that stand on each other come together: both halves of a door or a bed.)
             for (int k = 0; k < most; k++) { int other = other((int) order[k]); if (other >= 0 && left.get(other)) stays.set(other); }
-            int[] tops = tops();
             for (int k = 0; k < most; k++) {
                 int first = (int) order[k];
                 if (!stays.get(first)) continue;
@@ -400,7 +437,7 @@ public final class Wreck {
             mx = (x0 + x1) / 2;
             mz = (z0 + z1) / 2;
             wreck.reach = Math.max(1, Math.max(x1 - x0, z1 - z0) / 2 + 1);
-            int[] tops = shape.stands() ? tops() : none(), hung = hang(tops);
+            int[] tops = shape.stands() ? this.tops : none(), hung = hang(tops);
             // Everything it stood on or walled in, whole, and a step round it; and the lowest block left of it in each column.
             int lx = Math.max(0, x0 - 1), lz = Math.max(0, z0 - 1), wide = Math.min(sx - 1, x1 + 1) - lx + 1, deep = Math.min(sz - 1, z1 + 1) - lz + 1;
             boolean[] in = new boolean[wide * deep];

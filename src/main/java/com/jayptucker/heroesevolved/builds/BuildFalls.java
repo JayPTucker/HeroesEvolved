@@ -133,7 +133,7 @@ public final class BuildFalls {
             copy = read;
             if (great()) { near = Math.max(near, round() + 40); far = Math.max(far, near + 140); }
             var registries = level.registryAccess();
-            picture = CompletableFuture.supplyAsync(() -> BuildSky.Picture.of(BuildLook.falling(read, registries)), Util.backgroundExecutor());
+            picture = CompletableFuture.supplyAsync(() -> BuildSky.Picture.of(BuildLook.falling(read, registries)), BuildWork.AWAY);
             stage = Stage.LOOK;
         }
 
@@ -297,7 +297,7 @@ public final class BuildFalls {
             int near = f.near, far = f.far, across = f.copy.across(), round = f.round(), tries = f.tries;
             long seed = f.level.random.nextLong();
             FirstTown.Stands town = FirstTown.stands(f.level);
-            f.looking = CompletableFuture.supplyAsync(() -> BuildGround.find(f.level, from, near, far, across, round, taken, town, seed, tries), Util.backgroundExecutor());
+            f.looking = CompletableFuture.supplyAsync(() -> BuildGround.find(f.level, from, near, far, across, round, taken, town, seed, tries), BuildWork.AWAY);
         }
         if (!f.looking.isDone()) return;
         BuildGround.Found found = f.looking.join();
@@ -368,7 +368,7 @@ public final class BuildFalls {
         double heading = Math.atan2(f.land.z - f.from.z, f.land.x - f.from.x);
         long seed = f.level.random.nextLong();
         BlockPos foot = BlockPos.containing(f.land).below(DRIVEN);
-        f.breaking = CompletableFuture.supplyAsync(() -> SetDown.Sorted.of(Wreck.of(f.copy, rules, seed, heading), foot), Util.backgroundExecutor());
+        f.breaking = CompletableFuture.supplyAsync(() -> SetDown.Sorted.of(Wreck.of(f.copy, rules, seed, heading), foot), BuildWork.AWAY);
         if (f.build != null) say(f.owner, Component.translatable("newworld.heroesevolved.build.coming"));
         HeroesEvolved.LOGGER.info("{} comes down at {}: {} blocks, drawn in {} ({} KB, each {} blocks a side)", f.build == null ? "A build (a test)" : "The build " + f.build.name, BlockPos.containing(f.land).toShortString(),
                 f.copy.blocks(), picture.blocks(), picture.bytes() / 1024, picture.grain());

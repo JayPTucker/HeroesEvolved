@@ -341,7 +341,7 @@ public final class AdminEvents {
                         + " for Mark, Space, Drop / Copy: whole world / cancel: nothing more comes down now",
                 com.jayptucker.heroesevolved.builds.BuildAdmin.status(server)
                         + " Mark lets the selected admin's empty hand set a box's corners (left click, right click); save it with"
-                        + " /heroesevolved builds save <name> <player>. Every build is copied again whenever anyone goes to the End."
+                        + " /heroesevolved builds save <name> <player>. Any size will do; a big one is copied over some seconds. Every build is copied again whenever anyone goes to the End."
                         + " Drop is a test: a real crater and a real wreck near them.",
                 com.jayptucker.heroesevolved.builds.BuildFalls.falling() > 0, true,
                 "Mark corners on / off (selected)", "Copy every build now", "Show selected the builds in space", "Drop a build near selected (test)"));
