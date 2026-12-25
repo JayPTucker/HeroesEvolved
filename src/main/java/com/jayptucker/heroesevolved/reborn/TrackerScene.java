@@ -505,6 +505,7 @@ public final class TrackerScene {
             ServerLevel world = NewWorld.world(p.server);
             return world == null || lab(world) == null ? "this world has no first town" : playing() ? "it is happening now" : null;
         }
+        @Override public BlockPos where(ServerPlayer p) { return BlockPos.containing(at(NewWorld.world(p.server), HANDS)); }
         @Override public void set(ServerPlayer p) {
             ServerLevel world = NewWorld.world(p.server);
             Vec3 at = at(world, new Vec3(HANDS.x, LEFT.y, LEFT.z));

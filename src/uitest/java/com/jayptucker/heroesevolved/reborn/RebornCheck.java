@@ -73,11 +73,11 @@ public final class RebornCheck {
             case 5 -> {
                 String said = Cutscenes.play(p, List.of(FILMS.get(film)));
                 line.accept(said);
-                if (!said.startsWith("Showing")) { fail.accept(said); return true; }
+                if (!said.startsWith("Showing") && !LandFirst.waiting(p)) { fail.accept(said); return true; }
                 next();
             }
             case 6 -> {
-                if (Cutscenes.showing(p)) return false;
+                if (Cutscenes.showing(p) || LandFirst.waiting(p)) return false;
                 if (++film < FILMS.size()) { next(); step = 5; return false; }
                 line.accept("every film shown, home in " + p.level().dimension().location() + ", the story at " + Reborn.beat(p.server));
                 // The Director, in the yard: one player is no team, so the console lets them past.

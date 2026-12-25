@@ -44,7 +44,8 @@ One list, read downward. Each numbered line says where this world has got to:
 
 Click a line to open it. In it are what happens there, the buttons of that part of the story, and **Go to here**.
 
-- **▶ marks a cutscene,** on the line it belongs to. **Show** plays it for the selected player, wherever they are. It is
+- **▶ marks a cutscene,** on the line it belongs to. **Show** plays it for the selected player, wherever they are. (In a place
+  of the new world nobody has been in, once the land there is made: up to a minute, and everyone plays on.) It is
   only a showing: nothing in it counts, nothing is lost or taken, and they are put back where they stood when it ends or
   is stopped. **On / Off** switches it for the whole server. Off, the story goes on without showing it, and what it tells
   still happens; **Show** still plays one that is off. The switches are together on the Server page too, with their reset.

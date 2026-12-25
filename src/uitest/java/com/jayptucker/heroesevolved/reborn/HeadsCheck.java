@@ -124,7 +124,8 @@ public final class HeadsCheck {
         Player other = mc.level.players().stream().filter(p -> p != mc.player && !p.isSpectator()).findFirst().orElse(null);
         if (!plays || other == null || t == last) return null;
         last = t;
-        if (t == 30) { spot = other.position(); from = mc.player.position(); }
+        // (A slow machine may skip a tick.)
+        if (spot == null && t >= 30 && t < 60) { spot = other.position(); from = mc.player.position(); }
         var street = GirdersFilm.falling(0);
         // (The runner looks away from it before the others do, and then runs.)
         if (street != null && spot != null && t >= LOOKED && t < (companion ? GirdersGeometry.NO - 6 : GirdersGeometry.IRON)) {

@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -29,7 +30,7 @@ public final class LandFirst {
     private static final int LONGEST = 2_400, KEPT = 200;
 
     /** @param since the server's tick they asked at */
-    private record Trip(ServerPlayer p, ServerLevel level, BlockPos a, BlockPos b, Supplier<String> go, int since) {}
+    private record Trip(ServerPlayer p, BooleanSupplier made, Supplier<String> go, int since) {}
     private static final Map<UUID, Trip> TRIPS = new LinkedHashMap<>();
     /** Land being made, and when somebody last asked after it. */
     private static final Map<String, Integer> ASKED = new HashMap<>();
@@ -60,10 +61,12 @@ public final class LandFirst {
     public static String go(ServerPlayer p, ServerLevel level, BlockPos a, BlockPos b, Supplier<String> go) { return go(p, level, a, b, p.getGameProfile().getName() + " goes", go); }
     public static String go(ServerPlayer p, ServerLevel level, BlockPos to, Supplier<String> go) { return go(p, level, to, to, go); }
     /** @param what what is done once it is made, as a sentence begins with it. One thing at a time is waited for per player: the last they asked for. */
-    public static String go(ServerPlayer p, ServerLevel level, BlockPos a, BlockPos b, String what, Supplier<String> go) {
+    public static String go(ServerPlayer p, ServerLevel level, BlockPos a, BlockPos b, String what, Supplier<String> go) { return go(p, () -> made(level, a, b), what, go); }
+    /** The same for more than one place at once: {@code made} asks after each of them, every time. */
+    public static String go(ServerPlayer p, BooleanSupplier made, String what, Supplier<String> go) {
         TRIPS.remove(p.getUUID());
-        if (made(level, a, b)) return go.get();
-        TRIPS.put(p.getUUID(), new Trip(p, level, a, b, go, level.getServer().getTickCount()));
+        if (made.getAsBoolean()) return go.get();
+        TRIPS.put(p.getUUID(), new Trip(p, made, go, p.getServer().getTickCount()));
         return what + " as soon as the land there is made (up to a minute where nobody has been).";
     }
     /** Whether {@code p} is waiting to go somewhere (tests, previews). */
@@ -74,7 +77,7 @@ public final class LandFirst {
         int now = event.getServer().getTickCount();
         for (Trip t : List.copyOf(TRIPS.values())) {
             boolean here = !t.p.hasDisconnected() && !t.p.isRemoved();
-            if (here && now - t.since < LONGEST && !made(t.level, t.a, t.b)) continue;
+            if (here && now - t.since < LONGEST && !t.made.getAsBoolean()) continue;
             TRIPS.remove(t.p.getUUID());
             if (here) HeroesEvolved.LOGGER.info("[Admin] {}", t.go.get());
         }

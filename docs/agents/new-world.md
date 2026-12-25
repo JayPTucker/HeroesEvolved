@@ -85,7 +85,8 @@ eyes, slower and from `EYES_DROP` higher, so the outside fall that follows is ex
 - **A trip to land nobody has seen goes through `LandFirst`.** Every "Go to" button and jump of the console put people down first and let the server
   make the ground under them: 35 seconds for the freighter's 137 blocks and 48 for the town's street, and everyone on the server was timed out.
   `LandFirst.go(player, level, from, to, action)` does the action at once if the land is made, and otherwise answers that it will and does it once it
-  is; a step that is asked again and again (`Stages`) returns `LandFirst.MAKING` until `LandFirst.made`. The freighter herself is only built once
+  is; a step that is asked again and again (`Stages`) returns `LandFirst.MAKING` until `LandFirst.made`. A film the console
+  shows says where it is put on (`Rehearsal.where`), and `Cutscenes.play` waits for that. The freighter herself is only built once
   `made` says so, and has her land made from 220 blocks off. Previews with one player call the `...Now` versions, which stop and wait.
 - **Whoever changes worlds stands on nothing** (`Crossing.changedWorld`). Minecraft keeps the place of the block somebody stood on
   (`mainSupportingBlockPos`) and asks the *new* world for it before they first move, which made land at the old world's coordinates, behind everything
