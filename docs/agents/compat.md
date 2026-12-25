@@ -1,4 +1,4 @@
-# JEI and Jade: notes for agents
+# JEI and Jade (and other optional mods): notes for agents
 
 How Heroes Evolved works with the two optional "what is this" mods the modpack ships: JEI (recipes and items) and
 Jade (the overlay naming what you look at). What the player sees: [jei-and-jade.md](../jei-and-jade.md).
@@ -146,6 +146,19 @@ handing it out (December 2026). A prop a rework stops using goes in the hidden t
   FTB moves them into its `quests/lang` files the first time someone edits the chapter in game.
 - **To see it:** `-PftbQuests=<a mods folder>` adds FTB Quests, FTB Library, FTB Teams and Architectury from that
   folder to dev runs (a modpack's own mods folder works); `objectives-preview` opens FTB's book on the chapter.
+
+## Camera Mod (henkelmax's, id `camera`)
+
+- **A film lowers a raised camera** (December 24, 2026; it goes in the 2.0 pack). `compat/camera/CameraLink` is the one class
+  that talks to it, by name, on the client only: while `TempestCamera.filming()` (the one list of our films, which Jade's
+  tooltip asks too) or `DazeView` has the view, it sends the mod's own "Esc" packet and takes its filter off.
+- **What went wrong without it:** the viewfinder keeps its own zoom, and only asks whether the camera is still up in
+  `RenderGuiLayerEvent.Pre`, which our films cancel. So it went on believing it was up, and a film with its own lens ran at the
+  viewfinder's ("Fight or Flight" half as wide again). Lowering the item alone doesn't cure that: it never hears of it.
+  `CameraViewfinderMixin` (applied only with the mod, `HeroesMixinPlugin.NEEDS`) answers wherever it reads that memory.
+- **To check it** (it isn't on our classpath): put its jar in the `mods` folder of any preview's run directory, give the
+  player a camera with `camera:active` set in code (the component can't be typed in a command), play a scene with
+  `/heroesevolved cutscene play`, and log `ViewportEvent.ComputeFov` at `LOWEST`: it must read the film's lens, not the camera's.
 
 ## Keys
 

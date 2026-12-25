@@ -90,6 +90,8 @@ public final class CompassTree {
 
     /** How far out a ring is: the first clear of the middle, the sixth just inside the rim. */
     static float ring(int k) { return .235F + .145F * k; }
+    /** The same for a branch of {@code of} rings: past six they stand closer, so the last is still just inside the rim. */
+    private static float ring(int k, int of) { return of <= 6 ? ring(k) : ring(0) + (ring(5) - ring(0)) * k / (of - 1); }
 
     private final String power;
     private final Look look;
@@ -166,7 +168,7 @@ public final class CompassTree {
                     if (of > 2) for (int i = 1; i < of - 1; i++) apart = Math.max(apart, Math.min(rx * .5F, 2 * reach + font.width(here.get(i).name()) * scale + 7));
                 }
                 for (int i = 0; i < of; i++) {
-                    float across = (i - (of - 1) / 2F) * apart, ring = ring(k), along = ring * (side ? rx : ry);
+                    float across = (i - (of - 1) / 2F) * apart, ring = ring(k, levels.size()), along = ring * (side ? rx : ry);
                     // A ring bends a little toward the middle at its ends, as a ring does.
                     float bow = side ? across * across / (7.4F * ry) * rx / ry : Math.min(3, across * across / (7.4F * rx) * ry / rx);
                     float way = b == 1 || b == 0 ? along - bow : bow - along;

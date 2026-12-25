@@ -104,6 +104,19 @@ public final class TempestCamera {
     /** True while the view is pulled back from you for a Cyclone or Tempest of your own (for previews and tests). */
     public static boolean watching() { return spot != null && homing < 0; }
 
+    /**
+     * Whether a cutscene is on this screen: the one place that knows all of them, for anything that must keep out of one
+     * (Jade's tooltip, a raised camera). A new film that doesn't run on {@code MomentFilm} adds its line here and in {@link #shot}.
+     */
+    public static boolean filming() {
+        return com.jayptucker.heroesevolved.client.hole.PlungeFilm.playing()
+                || com.jayptucker.heroesevolved.client.hole.DriftFilm.playing()
+                || com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing()
+                || com.jayptucker.heroesevolved.client.newworld.LandfallClient.filming()
+                || com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing()
+                || com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing();
+    }
+
     /** The view for this frame, or null when there is nothing to watch. */
     public static Shot shot(float partial) {
         if (fixed != null) return fixed;
