@@ -253,18 +253,7 @@ for x in range(124, 133):
 bar.save(assets / 'textures/gui/wither_bar.png')
 eyes.save(assets / 'textures/gui/wither_bar_eyes.png')
 
-for name in ['fractured_star', 'breach_seed', 'music_disc_containment']:
-    icon = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(icon)
-    if name == 'fractured_star':
-        d.polygon([(8, 1), (10, 5), (14, 6), (11, 9), (12, 14), (8, 11), (3, 14), (4, 9), (1, 6), (6, 5)], fill='#B9F9E7', outline='#315A63')
-        d.line([(8, 2), (7, 7), (10, 9), (7, 13)], fill='#152535', width=1)
-    elif name == 'breach_seed':
-        d.ellipse((2, 1, 13, 14), fill='#172033', outline='#8FE8DE', width=2)
-        d.ellipse((5, 4, 10, 11), fill='#9C80C5'); d.line((8, 4, 7, 12), fill='#E9FFF6')
-    else:
-        d.ellipse((1, 1, 14, 14), fill='#1D242B', outline='#3C4C52'); d.ellipse((5, 5, 10, 10), fill='#8AE3D7'); d.point((8, 8), fill='#172033')
-    icon.save(assets / f'textures/item/{name}.png')
-    (assets / f'models/item/{name}.json').write_text(json.dumps({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'heroesevolved:item/{name}'}}, indent=2) + '\n')
+# The Fractured Star, the Breach Seed and the record are drawn by tools/generate-item-icons.py.
 
 # The Hunger Mark's effect icon (18 x 18): a violet thread drawn taut from a ringed eye into a white star point.
 mark = Image.new('RGBA', (18, 18)); d = ImageDraw.Draw(mark)
