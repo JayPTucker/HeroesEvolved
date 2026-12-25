@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.mojang.authlib.GameProfile;
@@ -35,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 /** Base controls, physical cover, safe releases and recovery semantics of the rebuilt force kit. */
 @GameTestHolder("heroesevolved")
@@ -235,49 +237,28 @@ public final class TelekinesisBaseGameTests {
     }
 
     /**
-     * The target stands 38 blocks out, in a chunk this test forces. Under the full suite's load a freshly forced chunk can
-     * take longer than the old 60-tick limit to generate and start ticking (it failed one full run that way, and passed
-     * alone), so the target is spawned only once its chunk is entity-ticking, spawned again if anything removes it, and
-     * the wait reports which of those it is still waiting for.
+     * The target stands 38 blocks out, past the arena. The ground from here to there is waited for on the clock on the wall
+     * ({@link LoadedGround}): a test tick is a millisecond long, so 240 of them were over before a busy machine had it ticking.
      */
-    @GameTest(template = "rewind_empty", batch = "tk.base_long_reach", timeoutTicks = 240)
+    @GameTest(template = "rewind_empty", batch = "tk.base_long_reach")
     public static void longReachExtendsGripAcquisitionWithoutBreakingItsMaintenance(GameTestHelper h) {
+        LoadedGround.hold(h, IntStream.of(3, 16, 29, 41).mapToObj(z -> h.absolutePos(new BlockPos(3, 40, z))).toArray(BlockPos[]::new));
         ServerPlayer p = player(h);
         Vec3 position = p.position().add(0, 0, 38);
-        var chunk = new net.minecraft.world.level.ChunkPos(BlockPos.containing(position));
-        h.getLevel().setChunkForced(chunk.x, chunk.z, true);
-        Mob[] far = new Mob[1];
-        java.util.List<String> lost = new java.util.ArrayList<>();
-        // A step that throws is retried until the timeout, so a test that never gets there cleans up just before it.
-        h.runAtTickTime(236, () -> {
-            if (far[0] != null) cleanup(p, far[0]);
-            h.getLevel().setChunkForced(chunk.x, chunk.z, false);
-        });
-        h.startSequence().thenWaitUntil(() -> {
-            h.assertTrue(h.getLevel().isPositionEntityTicking(BlockPos.containing(position)),
-                    "The far target's chunk never started ticking (loaded " + h.getLevel().hasChunk(chunk.x, chunk.z) + ")");
-            if (far[0] == null || far[0].isRemoved()) {
-                if (far[0] != null) lost.add(String.valueOf(far[0].getRemovalReason()));
-                far[0] = mob(h, position);
-                aim(p, far[0]);
-            }
-            h.assertTrue(h.getLevel().getEntities(p, new net.minecraft.world.phys.AABB(p.position(), position).inflate(2),
-                    Entity::isAlive).contains(far[0]), "The far target is never seen (at " + far[0].position() + ", removed before: " + lost + ")");
-        }).thenExecute(() -> {
-            Mob target = far[0];
-            try {
-                h.assertTrue(TelekinesisService.findGripTarget(p) == null, "Ordinary Grip stops at its 32-block reach");
-                p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.TELEKINESIS_ID.toString(),
-                        new SkillTreeData.Build(5, Set.of("telekinesis_long_reach"), Map.of(), 0)));
-                h.assertTrue(TelekinesisService.findGripTarget(p) == target && TelekinesisService.grip(p, 5),
-                        "Long Reach adds eight real blocks to acquisition");
-                tick(p, 3);
-                h.assertTrue(TelekinesisService.isGripping(p), "The maintenance range supports the upgraded acquisition range");
-            } finally {
-                cleanup(p, target);
-                h.getLevel().setChunkForced(chunk.x, chunk.z, false);
-            }
-        }).thenSucceed();
+        Mob target = mob(h, position);
+        aim(p, target);
+        try {
+            h.assertTrue(h.getLevel().getEntities(p, new net.minecraft.world.phys.AABB(p.position(), position).inflate(2), Entity::isAlive).contains(target),
+                    "The far target is there to be found (at " + target.position() + ", removed " + target.getRemovalReason() + ")");
+            h.assertTrue(TelekinesisService.findGripTarget(p) == null, "Ordinary Grip stops at its 32-block reach");
+            p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.TELEKINESIS_ID.toString(),
+                    new SkillTreeData.Build(5, Set.of("telekinesis_long_reach"), Map.of(), 0)));
+            h.assertTrue(TelekinesisService.findGripTarget(p) == target && TelekinesisService.grip(p, 5),
+                    "Long Reach adds eight real blocks to acquisition");
+            tick(p, 3);
+            h.assertTrue(TelekinesisService.isGripping(p), "The maintenance range supports the upgraded acquisition range");
+            h.succeed();
+        } finally { cleanup(p, target); }
     }
 
     @GameTest(template = "rewind_empty", batch = "tk.base_wall_impact", timeoutTicks = 60)

@@ -38,8 +38,14 @@ public final class FirstTownTestSupport implements AutoCloseable {
         if (!chosen) {
             // With its barn, which half of what uses this looks for. A world has only a dozen of those near its middle, and
             // once they are all made the one used longest ago does again.
-            FirstTown.Found f = FirstTown.Search.of(world, SPOILT).run(() -> false);
-            if (f != null && f.barn() != null) chosen = FirstTown.settle(world, last = f);
+            FirstTown.Found f;
+            do {
+                f = FirstTown.Search.of(world, SPOILT).run(() -> false);
+                if (f == null || f.barn() == null) break;
+                chosen = FirstTown.settle(world, f);
+                // (Made by a test that chooses for itself, as FirstTownGameTests does: passed over, and the next one looked for.)
+                if (chosen) last = f; else SPOILT.add(f.chunk());
+            } while (!chosen);
             if (!chosen && !MADE.isEmpty()) { f = MADE.poll(); MADE.add(f); last = null; chosen = FirstTown.settle(world, f, true); }
         }
         if (!chosen) close();

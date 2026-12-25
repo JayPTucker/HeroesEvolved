@@ -154,7 +154,7 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
 - **Creatures can aim and work a bolt.** `PowerWeapons.aim(mob, true)` takes the gun's aimed inaccuracy (a rifle shot
   from the hip scatters 5 degrees, a miss at 64 blocks); after a bolt-action shot TaCZ answers `NEED_BOLT` until
   `PowerWeapons.bolt(mob)`. `DampenerGameTests.aRealLongshotDampensFarBeyondThePistolsReach` shows both, and holds the
-  chunks between shooter and target with `setChunkForced` so a 64-block shot is real.
+  chunks between shooter and target with `LoadedGround.hold` so a 100-block shot is real.
 - **Icons of guns built from turned cubes.** `GenerateWeaponTextures.side` leaves out every turned cube, which is fine
   for the pistols but left the AWP frame (octagonal barrel, angled stock) in pieces. `sideTurned` projects each cube's
   corners through its rotation about its pivot (Bedrock stores X and Y negated with X mirrored; Blockbench turns X, then
