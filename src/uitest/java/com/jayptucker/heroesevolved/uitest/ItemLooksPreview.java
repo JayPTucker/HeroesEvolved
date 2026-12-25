@@ -170,7 +170,7 @@ public final class ItemLooksPreview {
                 p.onUpdateAbilities();
                 p.removeAllEffects();
                 p.getInventory().clearContent();
-                p.teleportTo(world, X + 0.5, Y + 1.6, Z - 3.2, 0, 24);
+                p.teleportTo(world, X + 0.5, Y + 1.9, Z - 2.9, 0, 26);
                 stage(p);
                 System.out.println("ITEM_LOOKS staged in " + p.level().dimension().location() + " on " + p.level().getBlockState(BlockPos.containing(X, Y - 1, Z)));
             });
@@ -178,7 +178,7 @@ public final class ItemLooksPreview {
             case 250 -> pending = "looks-2-machines.png";
             case 260 -> stand(mc, X + 0.5, Y + 3.2, Z + 9.5, 180, 34);
             case 300 -> pending = "looks-3-machines-from-behind.png";
-            case 305 -> { onServer(mc, p -> p.getServer().overworld().setDayTime(18000)); stand(mc, X + 0.5, Y + 1.6, Z - 3.2, 0, 24); }
+            case 305 -> { onServer(mc, p -> p.getServer().overworld().setDayTime(18000)); stand(mc, X + 0.5, Y + 1.9, Z - 2.9, 0, 26); }
             case 355 -> pending = "looks-4-machines-at-night.png";
             case 360 -> { onServer(mc, p -> p.getServer().overworld().setDayTime(3500)); mc.setScreen(new Grid()); }
             case 385 -> pending = "looks-1-every-item.png";

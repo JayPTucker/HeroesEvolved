@@ -12,7 +12,7 @@ allprojects {
                 runs {
                     client {
                         gameDirectory = project.file('build/item-looks-preview')
-                        programArguments.addAll('--width', '1280', '--height', '860')
+                        programArguments.addAll('--width', '1920', '--height', '1080')
                         systemProperty('heroes.preview.itemlooks', 'true')
                     }
                 }
