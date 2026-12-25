@@ -1,70 +1,123 @@
 package com.jayptucker.heroesevolved.hazard;
 
+import com.jayptucker.heroesevolved.aerolite.AeroliteItems;
 import com.jayptucker.heroesevolved.helix.HelixItems;
+import com.jayptucker.heroesevolved.ore.Gift;
+import com.jayptucker.heroesevolved.ore.OreArmorItem;
+import com.jayptucker.heroesevolved.ore.OreItems;
+import com.jayptucker.heroesevolved.registry.ModItems;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Unit;
 import net.minecraft.world.Container;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.registries.DeferredItem;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * What the Suit Fabricator makes and from what. Each pattern takes its materials from the bench's six input slots in any
- * order; anything else left in them stays.
+ * What the Suit Fabricator makes and from what: every suit of armour this mod has ({@link #suits}, one tab of its screen each),
+ * and two things it does to armour you already have, a lead lining and a repair. A pattern takes its materials from the bench's
+ * six input slots in any order; anything else left in them stays. The bench, its screen and JEI all read this one list.
  * <ul>
- *   <li><b>Radiation suit:</b> a leather garment lined with lead and sealed with slime (standing in for rubber). The
- *   hood adds a leaded-glass visor and a respirator filter.</li>
- *   <li><b>Velocity suit:</b> aramid weave over fired ceramic plates, with a lead lining. The cowl's lenses are leaded
- *   glass.</li>
- *   <li><b>Eclipse armour</b> (Trello #247): Helix Plates laid over a netherite piece, which carries its enchantments,
- *   name and wear into the new piece (its trim does not fit the plates and comes off). Two plates for the helm and the
- *   boots, four for the cuirass and the greaves: a set is a netherite set, twelve Blocks of Helixite and 48 lead.</li>
+ *   <li><b>Polarite</b> is pressed from ingots alone. <b>Dayglass</b> and <b>Nightglass</b> are laid over a diamond piece,
+ *   <b>Ballast</b> and <b>Aerolite</b> over a netherite one, each with one block or ingot. Counterweight Boots are Aerolite Boots
+ *   with a Ballast Ingot in the soles.</li>
+ *   <li><b>Eclipse armour</b> (Trello #247): Helix Plates over a netherite piece, two for the helmet and the boots, four for the
+ *   chestplate and the leggings; the chestplate's Nether Star is the heart the set's gifts come from (EclipseArmour.share).</li>
+ *   <li><b>Radiation suit:</b> a leather garment lined with lead and sealed with slime (standing in for rubber); the hood adds
+ *   a leaded-glass visor and a respirator filter. <b>Velocity suit:</b> aramid weave over fired ceramic plates, lined with lead.</li>
+ *   <li><b>Lead lining:</b> any other armour, from any mod, sewn with as much lead as the radiation suit has. The piece counts as
+ *   one of a protective suit ({@link Suits#lined}) and weighs what that suit's lead does.</li>
+ *   <li><b>Repair:</b> anything an anvil would mend with a material, made whole with one of it.</li>
  * </ul>
+ * A piece laid over another keeps what that one carried: its enchantments, name, lining and wear. A trim that does not fit comes off.
  */
 public final class SuitPatterns {
     /**
      * One material: what counts, how many, and what to draw for it. A {@code base} is the piece the pattern is laid
      * over: what it carries (enchantments, a name, wear) passes into the result.
      */
-    public record Need(Ingredient ingredient, int count, Supplier<ItemStack> icon, boolean base) {
-        public Need(Ingredient ingredient, int count, Supplier<ItemStack> icon) { this(ingredient, count, icon, false); }
+    public record Need(Predicate<ItemStack> test, int count, Supplier<List<ItemStack>> shown, boolean base) {
+        /** One to draw where one is missing. */
+        public ItemStack icon() {
+            List<ItemStack> all = shown.get();
+            return all.isEmpty() ? ItemStack.EMPTY : all.getFirst();
+        }
+
+        /** How many of it lie in the first {@link SuitFabricatorBlockEntity#INPUTS} slots of {@code input}. */
+        public int in(Container input) {
+            int n = 0;
+            for (int i = 0; i < SuitFabricatorBlockEntity.INPUTS; i++) if (test.test(input.getItem(i))) n += input.getItem(i).getCount();
+            return n;
+        }
+
+        /** The first of it in {@code input}, or nothing. */
+        public ItemStack first(Container input) {
+            for (int i = 0; i < SuitFabricatorBlockEntity.INPUTS; i++) if (test.test(input.getItem(i))) return input.getItem(i);
+            return ItemStack.EMPTY;
+        }
     }
 
-    public record Pattern(String id, Supplier<? extends Item> result, List<Need> needs) {
-        /** The piece as it is shown (a pattern button, JEI). */
-        public ItemStack make() { return new ItemStack(result.get()); }
+    /** One thing the bench does. */
+    public static class Pattern {
+        public final String id;
+        private final Supplier<ItemStack> shown;
+        private final List<Need> needs;
+
+        Pattern(String id, Supplier<ItemStack> shown, List<Need> needs) {
+            this.id = id;
+            this.shown = shown;
+            this.needs = needs;
+        }
+
+        /** The piece as it is shown (its button, JEI). */
+        public ItemStack make() { return shown.get(); }
+
+        /** Its materials. */
+        public List<Need> needs() { return needs; }
+
+        /** Its materials with what is in {@code input} in mind: a repair's depend on what is being mended. */
+        public List<Need> needs(Container input) { return needs; }
 
         /** The piece pressed from {@code input}: laid over a base, it keeps what the base carried. */
         public ItemStack make(Container input) {
-            for (Need need : needs) {
-                if (!need.base) continue;
-                for (int i = 0; i < input.getContainerSize(); i++) {
-                    ItemStack stack = input.getItem(i);
-                    if (stack.isEmpty() || !need.ingredient.test(stack)) continue;
-                    ItemStack piece = stack.transmuteCopy(result.get(), 1);
-                    piece.remove(DataComponents.TRIM);
-                    return piece;
-                }
-            }
-            return make();
+            ItemStack made = make();
+            for (Need need : needs) if (need.base) return over(need.first(input), made);
+            return made;
+        }
+
+        /** What is laid over {@code base} to make {@code made}. */
+        ItemStack over(ItemStack base, ItemStack made) {
+            if (base.isEmpty()) return made;
+            ItemStack piece = base.transmuteCopy(made.getItem(), 1);
+            if (!piece.is(ItemTags.TRIMMABLE_ARMOR)) piece.remove(DataComponents.TRIM);
+            return piece;
         }
 
         /** Are all its materials in {@code input}? */
-        public boolean matches(Container input) {
-            for (Need need : needs) if (count(input, need.ingredient) < need.count) return false;
+        public final boolean matches(Container input) {
+            for (Need need : needs(input)) if (need.in(input) < need.count) return false;
             return true;
         }
 
         /** Takes its materials out of {@code input}. */
-        public void consume(Container input) {
-            for (Need need : needs) {
+        public final void consume(Container input) {
+            for (Need need : needs(input)) {
                 int left = need.count;
-                for (int i = 0; i < input.getContainerSize() && left > 0; i++) {
+                for (int i = 0; i < SuitFabricatorBlockEntity.INPUTS && left > 0; i++) {
                     ItemStack stack = input.getItem(i);
-                    if (stack.isEmpty() || !need.ingredient.test(stack)) continue;
+                    if (stack.isEmpty() || !need.test.test(stack)) continue;
                     int take = Math.min(left, stack.getCount());
                     input.removeItem(i, take);
                     left -= take;
@@ -73,45 +126,175 @@ public final class SuitPatterns {
         }
     }
 
-    private static int count(Container input, Ingredient ingredient) {
-        int n = 0;
-        for (int i = 0; i < input.getContainerSize(); i++) {
-            ItemStack stack = input.getItem(i);
-            if (!stack.isEmpty() && ingredient.test(stack)) n += stack.getCount();
+    /** Armour lined with lead. */
+    private static final class Lining extends Pattern {
+        Lining(ArmorItem.Type type, Supplier<? extends Item> shown, int lead) {
+            super("lining_" + type.getName(), () -> lined(new ItemStack(shown.get())),
+                    List.of(new Need(s -> Suits.linable(s, type), 1, () -> linable(type), true), lead(lead), of(Items.STRING, 1)));
         }
-        return n;
+
+        @Override ItemStack over(ItemStack base, ItemStack made) { return base.isEmpty() ? made : lined(base.copyWithCount(1)); }
+
+        private static ItemStack lined(ItemStack piece) {
+            piece.set(ModItems.LEAD_LINED.get(), Unit.INSTANCE);
+            return piece;
+        }
+
+        /** Every piece in the game it fits, for JEI and the screen. */
+        private static List<ItemStack> linable(ArmorItem.Type type) {
+            return BuiltInRegistries.ITEM.stream().filter(i -> i instanceof ArmorItem).map(ItemStack::new).filter(s -> Suits.linable(s, type)).toList();
+        }
     }
 
-    private static Need lead(int n) { return new Need(Ingredient.of(SuitMaterials.LEAD_INGOTS), n, () -> new ItemStack(SuitItems.LEAD_INGOT.get())); }
-    private static Need of(Item item, int n) { return new Need(Ingredient.of(item), n, () -> new ItemStack(item)); }
-    private static Need of(Supplier<? extends Item> item, int n) {
-        return new Need(Ingredient.of(item.get()), n, () -> new ItemStack(item.get()));
+    /** One worn thing and one of what it is made of: the thing, whole. */
+    private static final class Repair extends Pattern {
+        private static final Predicate<ItemStack> WORN = s -> s.isDamageableItem() && s.isDamaged() && !materials(s).isEmpty();
+
+        Repair() {
+            super("repair", () -> new ItemStack(Items.ANVIL), List.of(new Need(WORN, 1, Repair::examples, true), new Need(s -> false, 1, List::of, false)));
+        }
+
+        @Override public List<Need> needs(Container input) {
+            Need worn = needs().getFirst();
+            ItemStack piece = worn.first(input);
+            if (piece.isEmpty()) return needs();
+            // (A copy: the piece itself is used up before its material is counted out.)
+            ItemStack mended = piece.copy();
+            return List.of(worn, new Need(s -> !s.isEmpty() && mended.getItem().isValidRepairItem(mended, s), 1, () -> materials(mended), false));
+        }
+
+        @Override public ItemStack make(Container input) {
+            ItemStack piece = needs().getFirst().first(input);
+            if (piece.isEmpty()) return make();
+            ItemStack whole = piece.copyWithCount(1);
+            whole.setDamageValue(0);
+            return whole;
+        }
+
+        private static List<ItemStack> examples() {
+            List<ItemStack> all = new ArrayList<>();
+            for (Item item : BuiltInRegistries.ITEM) {
+                ItemStack stack = new ItemStack(item);
+                if (!stack.isDamageableItem() || materials(stack).isEmpty()) continue;
+                stack.setDamageValue(stack.getMaxDamage() * 3 / 4);
+                all.add(stack);
+            }
+            return all;
+        }
     }
 
-    private static Need base(Item item) { return new Need(Ingredient.of(item), 1, () -> new ItemStack(item), true); }
+    /** What mends {@code worn} on an anvil, or nothing. */
+    public static List<ItemStack> materials(ItemStack worn) {
+        Ingredient mends = worn.getItem() instanceof ArmorItem armor ? armor.getMaterial().value().repairIngredient().get()
+                : worn.getItem() instanceof TieredItem tool ? tool.getTier().getRepairIngredient() : Ingredient.EMPTY;
+        if (!mends.isEmpty()) return List.of(mends.getItems());
+        List<ItemStack> odd = new ArrayList<>();
+        for (Item item : ODD) if (worn.getItem().isValidRepairItem(worn, new ItemStack(item))) odd.add(new ItemStack(item));
+        return odd;
+    }
+
+    /** What the rest of the game's worn things are mended with (a shield's planks, an elytra's membrane, a mace's rod). */
+    private static final List<Item> ODD = List.of(Items.PHANTOM_MEMBRANE, Items.OAK_PLANKS, Items.BREEZE_ROD, Items.IRON_INGOT, Items.LEATHER, Items.STRING);
+
+    /** One tab of the screen: a suit's pieces, head to foot. */
+    public record Suit(String id, int color, Supplier<ItemStack> icon, List<Pattern> pieces) {
+        public String name() { return "suit.heroesevolved." + id; }
+        /** One line on what wearing it does. */
+        public String does() { return "suit.heroesevolved." + id + ".does"; }
+        /** Whether it makes armour, rather than doing something to a piece you bring. */
+        public boolean makes() { return !id.equals("lining") && !id.equals("repair"); }
+    }
+
+    private static Need of(Supplier<? extends Item> item, int n) { return of(item.get(), n); }
+    private static Need of(Item item, int n) { return new Need(s -> s.is(item), n, () -> List.of(new ItemStack(item)), false); }
+    private static Need lead(int n) {
+        return new Need(s -> s.is(SuitMaterials.LEAD_INGOTS), n, () -> {
+            // Ours first, then every other mod's.
+            List<ItemStack> all = new ArrayList<>(List.of(new ItemStack(SuitItems.LEAD_INGOT.get())));
+            for (ItemStack s : Ingredient.of(SuitMaterials.LEAD_INGOTS).getItems()) if (!s.is(SuitItems.LEAD_INGOT.get()) && s.is(SuitMaterials.LEAD_INGOTS)) all.add(s);
+            return all;
+        }, false);
+    }
+    private static Need base(Item item) { return new Need(s -> s.is(item), 1, () -> List.of(new ItemStack(item)), true); }
     private static Need plates(int n) { return of(HelixItems.HELIX_PLATE, n); }
 
+    private static Pattern piece(DeferredItem<? extends Item> item, Need... needs) {
+        return new Pattern(item.getId().getPath(), () -> new ItemStack(item.get()), List.of(needs));
+    }
+
+    private static final Item[] DIAMOND = {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS},
+            NETHERITE = {Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS};
+
+    /** A set laid over {@code bases} with one of {@code with} a piece. */
+    private static List<Pattern> laid(List<? extends DeferredItem<? extends Item>> set, Item[] bases, Supplier<? extends Item> with) {
+        List<Pattern> all = new ArrayList<>();
+        for (int i = 0; i < 4; i++) all.add(piece(set.get(i), base(bases[i]), of(with, 1)));
+        return all;
+    }
+
+    private static Suit suit(String id, int color, List<Pattern> pieces) {
+        Pattern shown = pieces.get(Math.min(1, pieces.size() - 1));
+        return new Suit(id, color, shown::make, List.copyOf(pieces));
+    }
+
+    private static List<Suit> suits;
     private static List<Pattern> all;
 
-    /** The twelve patterns, radiation suit first, then the velocity suit and the Eclipse armour, each head to foot. */
+    /** Every suit, then the lining and the repair, in the order their tabs stand. */
+    public static List<Suit> suits() {
+        if (suits != null) return suits;
+        List<DeferredItem<OreArmorItem>> polarite = OreItems.POLARITE_ARMOR;
+        int[] ingots = {5, 8, 7, 4};
+        List<Pattern> pressed = new ArrayList<>();
+        for (int i = 0; i < 4; i++) pressed.add(piece(polarite.get(i), of(OreItems.POLARITE_INGOT, ingots[i])));
+        List<Pattern> aerolite = laid(List.of(AeroliteItems.HELMET, AeroliteItems.CHESTPLATE, AeroliteItems.LEGGINGS, AeroliteItems.BOOTS), NETHERITE, ModItems.AEROLITE_INGOT);
+        aerolite.add(piece(OreItems.COUNTERWEIGHT_BOOTS, base(AeroliteItems.BOOTS.get()), of(OreItems.BALLAST_INGOT, 1)));
+        return suits = List.of(
+                suit("polarite", Gift.POLARITE.color, pressed),
+                suit("dayglass", Gift.DAYLIGHT.color, laid(OreItems.DAYGLASS_ARMOR, DIAMOND, OreItems.DAYGLASS_BLOCK_ITEM)),
+                suit("nightglass", Gift.NIGHT.color, laid(OreItems.NIGHTGLASS_ARMOR, DIAMOND, OreItems.NIGHTGLASS_BLOCK_ITEM)),
+                suit("ballast", Gift.WEIGHT.color, laid(OreItems.BALLAST_ARMOR, NETHERITE, OreItems.BALLAST_INGOT)),
+                suit("aerolite", 0x8FE3DC, aerolite),
+                suit("eclipse", 0xE9A93A, List.of(
+                        piece(HelixItems.ECLIPSE_HELM, base(Items.NETHERITE_HELMET), plates(2)),
+                        piece(HelixItems.ECLIPSE_CUIRASS, base(Items.NETHERITE_CHESTPLATE), plates(4), of(Items.NETHER_STAR, 1)),
+                        piece(HelixItems.ECLIPSE_GREAVES, base(Items.NETHERITE_LEGGINGS), plates(4)),
+                        piece(HelixItems.ECLIPSE_SABATONS, base(Items.NETHERITE_BOOTS), plates(2)))),
+                suit("velocity", 0xE0463C, List.of(
+                        piece(SuitItems.VELOCITY_COWL, of(SuitItems.ARAMID_FIBER, 3), of(SuitItems.LEADED_GLASS_ITEM, 1), lead(1)),
+                        piece(SuitItems.VELOCITY_SUIT, of(SuitItems.ARAMID_FIBER, 6), of(SuitItems.CERAMIC_PLATE, 2), lead(2)),
+                        piece(SuitItems.VELOCITY_LEGGINGS, of(SuitItems.ARAMID_FIBER, 5), of(SuitItems.CERAMIC_PLATE, 2), lead(1)),
+                        piece(SuitItems.VELOCITY_BOOTS, of(SuitItems.ARAMID_FIBER, 2), of(SuitItems.CERAMIC_PLATE, 2), lead(1), of(Items.SLIME_BALL, 1)))),
+                suit("radiation", 0xE8C93C, List.of(
+                        piece(SuitItems.RADIATION_HOOD, of(Items.LEATHER_HELMET, 1), lead(2), of(SuitItems.LEADED_GLASS_ITEM, 1),
+                                of(SuitItems.RESPIRATOR_FILTER, 1), of(Items.SLIME_BALL, 1)),
+                        piece(SuitItems.RADIATION_COAT, of(Items.LEATHER_CHESTPLATE, 1), lead(4), of(Items.SLIME_BALL, 2)),
+                        piece(SuitItems.RADIATION_TROUSERS, of(Items.LEATHER_LEGGINGS, 1), lead(3), of(Items.SLIME_BALL, 1)),
+                        piece(SuitItems.RADIATION_BOOTS, of(Items.LEATHER_BOOTS, 1), lead(2), of(Items.SLIME_BALL, 1)))),
+                new Suit("lining", 0x9AA6B8, () -> new ItemStack(SuitItems.LEAD_INGOT.get()), List.of(
+                        new Lining(ArmorItem.Type.HELMET, () -> Items.IRON_HELMET, 2), new Lining(ArmorItem.Type.CHESTPLATE, () -> Items.IRON_CHESTPLATE, 4),
+                        new Lining(ArmorItem.Type.LEGGINGS, () -> Items.IRON_LEGGINGS, 3), new Lining(ArmorItem.Type.BOOTS, () -> Items.IRON_BOOTS, 2))),
+                new Suit("repair", 0x9AD8B0, () -> new ItemStack(Items.ANVIL), List.of(new Repair())));
+    }
+
+    /** Every pattern, suit by suit: its place here is its number on the screen's buttons. */
     public static List<Pattern> all() {
-        if (all == null) all = List.of(
-                new Pattern("radiation_hood", SuitItems.RADIATION_HOOD, List.of(of(Items.LEATHER_HELMET, 1), lead(2),
-                        of(SuitItems.LEADED_GLASS_ITEM, 1), of(SuitItems.RESPIRATOR_FILTER, 1), of(Items.SLIME_BALL, 1))),
-                new Pattern("radiation_coat", SuitItems.RADIATION_COAT, List.of(of(Items.LEATHER_CHESTPLATE, 1), lead(4), of(Items.SLIME_BALL, 2))),
-                new Pattern("radiation_trousers", SuitItems.RADIATION_TROUSERS, List.of(of(Items.LEATHER_LEGGINGS, 1), lead(3), of(Items.SLIME_BALL, 1))),
-                new Pattern("radiation_boots", SuitItems.RADIATION_BOOTS, List.of(of(Items.LEATHER_BOOTS, 1), lead(2), of(Items.SLIME_BALL, 1))),
-                new Pattern("velocity_cowl", SuitItems.VELOCITY_COWL, List.of(of(SuitItems.ARAMID_FIBER, 3), of(SuitItems.LEADED_GLASS_ITEM, 1), lead(1))),
-                new Pattern("velocity_suit", SuitItems.VELOCITY_SUIT, List.of(of(SuitItems.ARAMID_FIBER, 6), of(SuitItems.CERAMIC_PLATE, 2), lead(2))),
-                new Pattern("velocity_leggings", SuitItems.VELOCITY_LEGGINGS, List.of(of(SuitItems.ARAMID_FIBER, 5), of(SuitItems.CERAMIC_PLATE, 2), lead(1))),
-                new Pattern("velocity_boots", SuitItems.VELOCITY_BOOTS, List.of(of(SuitItems.ARAMID_FIBER, 2), of(SuitItems.CERAMIC_PLATE, 2),
-                        lead(1), of(Items.SLIME_BALL, 1))),
-                new Pattern("eclipse_helm", HelixItems.ECLIPSE_HELM, List.of(base(Items.NETHERITE_HELMET), plates(2))),
-                // The cuirass sets a Nether Star behind its emblem: the heart the set's gifts come from (EclipseArmour.share).
-                new Pattern("eclipse_cuirass", HelixItems.ECLIPSE_CUIRASS, List.of(base(Items.NETHERITE_CHESTPLATE), plates(4), of(Items.NETHER_STAR, 1))),
-                new Pattern("eclipse_greaves", HelixItems.ECLIPSE_GREAVES, List.of(base(Items.NETHERITE_LEGGINGS), plates(4))),
-                new Pattern("eclipse_sabatons", HelixItems.ECLIPSE_SABATONS, List.of(base(Items.NETHERITE_BOOTS), plates(2))));
+        if (all == null) all = suits().stream().flatMap(s -> s.pieces.stream()).toList();
         return all;
+    }
+
+    public static @Nullable Pattern byId(String id) {
+        for (Pattern p : all()) if (p.id.equals(id)) return p;
+        return null;
+    }
+
+    /** The number of {@code p} in {@link #all}, or -1. */
+    public static int index(@Nullable Pattern p) { return p == null ? -1 : all().indexOf(p); }
+
+    /** The suit {@code p} is a piece of. */
+    public static @Nullable Suit suit(@Nullable Pattern p) {
+        for (Suit s : suits()) if (s.pieces.contains(p)) return s;
+        return null;
     }
 
     private SuitPatterns() {}
