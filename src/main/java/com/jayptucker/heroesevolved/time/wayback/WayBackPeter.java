@@ -187,7 +187,7 @@ public final class WayBackPeter {
         if (s == null || s.stage != Stage.GOING) return false;
         MinecraftServer server = holder.server;
         List<ServerPlayer> travellers = WayBack.travellers(server);
-        // The touch: the stopped clock round him cracks, the way Still World lets a companion in.
+        // The touch: the stopped clock round him cracks, the way Freeze lets a companion in.
         com.jayptucker.heroesevolved.time.TimeGeometry.show(s.city, Piece.TIME_RELEASE, s.peter.position(), s.peter.getEyePosition(), 1, s.peter);
         s.city.playSound(null, s.peter.blockPosition(), ModSounds.TIME_UNSLOW.get(), SoundSource.PLAYERS, 1, 1.2F);
         s.peter.pose(Pose.KNEEL);

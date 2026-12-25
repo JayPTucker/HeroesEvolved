@@ -57,6 +57,14 @@ Wait a second and the chain starts again from the first. The cuts are for the ey
 hits, sweeps and enchantments are any netherite sword's. Mining with it still uses Minecraft's own swing. The blade leaves a
 thin pale line in the air instead of the sweep's white puff.
 
+**What it cuts, it cuts twice.** In the hand of whoever owns Space-Time Manipulation, every cut stays where it was made, a line of steel
+hanging in the air. It costs them a second off their dial to leave one, and hangs for 12 seconds. Put the sword away (another slot, or
+crouch and stand still) and at the click every line happens again, together, to whoever is standing in it by then. Folding, stopping time, trading
+places, dodging and rewinding with the sword in hand leave cuts of their own, and four things that power can do need this sword:
+the hanging cuts, the Thirteenth Hour, Thousand Cuts and Ten Paces. All of it is in
+[space-time-manipulation.md](space-time-manipulation.md#hiros-sword). In anyone else's hand it is a very good sword. In Sylar's, in the frozen
+city, it leaves its cuts standing too.
+
 **It lends a hundred stamina.** In either hand of whoever owns Space-Time Manipulation, the sword adds 100 to their
 maximum stamina (136 becomes 236 at Level 10). It lengthens the bar and doesn't fill it: the extra stamina recovers as
 the rest does. On the back, or in anyone else's hands, it lends nothing.

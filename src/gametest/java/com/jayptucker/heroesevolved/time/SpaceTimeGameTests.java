@@ -410,10 +410,10 @@ public final class SpaceTimeGameTests {
                     "The TACZ projectile itself travels its ceiling over the field's rate (Level 1: one tick in " + rate + ")");
             TimeStopService.start(p, 5);
             h.assertTrue(TimeStopService.shouldStopEntityTick(bullet) && bullet.getDeltaMovement().equals(Vec3.ZERO),
-                    "Still World suspends an already slowed bullet");
+                    "Freeze suspends an already slowed bullet");
             TimeStopService.stop(p);
             h.assertTrue(!TimeStopService.shouldStopEntityTick(bullet) && bullet.getDeltaMovement().length() <= .401,
-                    "Releasing Still World must preserve the overlapping slow field");
+                    "Releasing Freeze must preserve the overlapping slow field");
             TimeSlowService.stop(p);
             h.assertTrue(bullet.getDeltaMovement().equals(fullSpeed) && !bullet.isNoGravity(),
                     "Leaving all fields restores full precision speed and original gravity");

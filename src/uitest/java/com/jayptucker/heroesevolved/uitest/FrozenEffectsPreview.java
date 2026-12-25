@@ -86,7 +86,7 @@ public final class FrozenEffectsPreview {
         switch (++world) {
             case 150 -> server(mc, p -> {
                 PrologueService.skip(p);
-                // Still World ends at once for anyone who doesn't wield Space-Time.
+                // Freeze ends at once for anyone who doesn't wield Space-Time.
                 var time = com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID;
                 p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES,
                         com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().assignDormant(time).unlock(time));

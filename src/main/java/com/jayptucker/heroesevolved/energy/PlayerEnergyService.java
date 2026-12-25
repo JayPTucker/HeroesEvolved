@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *       combat. Spending on a move pauses recovery for 1.5 seconds, so a fight is paid for out of the bar and the
  *       quiet after it refills you.</li>
  *   <li>Held powers ({@link StaminaDrain}, and the older per-second drains that call {@link #drain}) take stamina
- *       a little at a time; they don't restart the pause, but a drain that holds the world still (Still World)
+ *       a little at a time; they don't restart the pause, but a drain that holds the world still (Freeze)
  *       stops recovery while it runs.</li>
  * </ul>
  *

@@ -27,7 +27,7 @@ import java.util.UUID;
  * <p>
  * Why: a ragdoll is not an entity the level ticks but a set of Sable rigid bodies (one per limb, jointed), stepped by
  * Sable's own physics a few substeps a tick. Slowed and stopped time reach what ticks, so a body thrown in Between
- * Seconds or Still World flew and fell at full speed while everything round it crawled (Discord, December 2026). Before
+ * Seconds or Freeze flew and fell at full speed while everything round it crawled (Discord, December 2026). Before
  * every substep ({@code ForgeSablePrePhysicsTickEvent}) each ragdoll part inside a field is kept at the field's pace,
  * {@link TimeFlow#interval} as everything else that isn't a creature asks:
  * <ul>

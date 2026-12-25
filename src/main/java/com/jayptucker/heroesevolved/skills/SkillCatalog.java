@@ -50,6 +50,7 @@ public final class SkillCatalog {
             if (power.equals("duplication")) return com.jayptucker.heroesevolved.duplication.DuplicationSkills.action(this);
             if (power.equals("mirage")) return com.jayptucker.heroesevolved.mirage.MirageSkills.action(this);
             if (power.equals("electrokinesis")) return com.jayptucker.heroesevolved.electro.ElectroSkills.action(this);
+            if (power.equals("time_manipulation")) return com.jayptucker.heroesevolved.time.TimeNodes.action(this);
             if (power.equals("vibe")) return com.jayptucker.heroesevolved.vibe.VibeSkills.action(this);
             if (power.equals("hydrokinesis")) return com.jayptucker.heroesevolved.hydro.HydroSkills.action(this);
             if (power.equals("power_amplification")) return com.jayptucker.heroesevolved.amplify.AmpSkills.action(this);
@@ -75,8 +76,6 @@ public final class SkillCatalog {
                             ? com.jayptucker.heroesevolved.regeneration.LastOneStanding.followUp(c.player())
                             : power.equals("regeneration") && mechanic.isEmpty()
                             ? com.jayptucker.heroesevolved.regeneration.RegenSkills.followUp(c, branch)
-                            : power.equals("time_manipulation")
-                            ? com.jayptucker.heroesevolved.time.SpaceTimeSkills.followUp(c, branch, mechanic)
                             : power.equals("phasing")
                             ? com.jayptucker.heroesevolved.phasing.DensitySkills.followUp(c, branch, mechanic)
                             : power.equals("quake") && !mechanic.isEmpty()

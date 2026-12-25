@@ -24,25 +24,25 @@ import java.util.UUID;
 
 /**
  * Rank rewards (December 2026): a passive that only made one move bigger is earned by using that move to its Rank, not
- * bought; its tree slot holds a new active. Held Volley (Stasis Seal's reward) stands in for every one.
+ * bought; its tree slot holds a new active. Counter Balance (Counterforce's reward) stands in for every one.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class RankPerkGameTests {
-    private static final String POWER = "time_manipulation", REWARD = "time_manipulation_wider_seal",
-            MOVE = "time_manipulation_stasis_seal", ABOVE = "time_manipulation_0_0";
+    private static final String POWER = "quake", REWARD = "quake_counter_balance",
+            MOVE = "quake_counterforce", ABOVE = "quake_1_0";
 
     private static ServerPlayer traveller(GameTestHelper h, String... nodes) {
         var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "rank-rewards"));
         p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 2))));
-        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.TIME_MANIPULATION_ID).unlock(ModAbilities.TIME_MANIPULATION_ID));
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.QUAKE_ID).unlock(ModAbilities.QUAKE_ID));
         PlayerProgressionService.setLevel(p, 5);
         learn(p, nodes);
         return p;
     }
 
     private static void learn(ServerPlayer p, String... nodes) {
-        p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.TIME_MANIPULATION_ID.toString(),
+        p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.QUAKE_ID.toString(),
                 new SkillTreeData.Build(15, Set.of(nodes), Map.of())));
     }
 
@@ -55,17 +55,17 @@ public final class RankPerkGameTests {
         var p = traveller(h, ABOVE, MOVE);
         var reward = SkillCatalog.perk(REWARD);
         h.assertTrue(reward != null && reward.move().equals(MOVE) && reward.rank() == 3 && reward.power().equals(POWER),
-                "Held Volley is Stasis Seal's Rank III reward: " + reward);
+                "Counter Balance is Counterforce's Rank III reward: " + reward);
         h.assertTrue(SkillCatalog.find(POWER, REWARD).isEmpty(), "It is no longer a tree node");
         h.assertTrue(!SkillTreeService.purchase(p, POWER, REWARD), "It can't be bought with points");
-        h.assertTrue(!SkillTreeService.has(p, REWARD), "A fresh Stasis Seal hasn't earned it");
+        h.assertTrue(!SkillTreeService.has(p, REWARD), "A fresh Counterforce hasn't earned it");
         uses(p, AbilityRanks.RANK_THREE - 1);
         h.assertTrue(!SkillTreeService.has(p, REWARD), "Nor one a use short of Rank III");
         uses(p, AbilityRanks.RANK_THREE);
         h.assertTrue(SkillTreeService.has(p, REWARD), "At Rank III it is earned, and the power's own has() sees it");
         learn(p, ABOVE);
         h.assertTrue(!SkillTreeService.has(p, REWARD), "A tree move that isn't learned earns nothing, whatever its uses");
-        h.assertTrue(SkillCatalog.perkText(POWER, MOVE, 1).contains("Held Volley"),
+        h.assertTrue(SkillCatalog.perkText(POWER, MOVE, 1).contains("Counter Balance"),
                 "The move's card says what its Rank III brings");
         h.succeed();
     }
@@ -73,8 +73,8 @@ public final class RankPerkGameTests {
     @GameTest(template = "rewind_empty", batch = "skills.rank_perks")
     public static void anOldPurchaseOfARewardComesOffAndItsPointsComeBack(GameTestHelper h) {
         var p = traveller(h, ABOVE, MOVE, REWARD);
-        var build = SkillTreeService.build(p, ModAbilities.TIME_MANIPULATION_ID);
-        h.assertTrue(!build.learned().contains(REWARD), "A save that bought Held Volley no longer holds it as a node");
+        var build = SkillTreeService.build(p, ModAbilities.QUAKE_ID);
+        h.assertTrue(!build.learned().contains(REWARD), "A save that bought Counter Balance no longer holds it as a node");
         h.assertTrue(build.learned().containsAll(Set.of(ABOVE, MOVE)), "and keeps everything else it learned");
         h.succeed();
     }
@@ -82,11 +82,11 @@ public final class RankPerkGameTests {
     @GameTest(template = "rewind_empty", batch = "skills.rank_perks")
     public static void theAdminRankCommandSetsAMovesRankAndShowsItsReward(GameTestHelper h) {
         var p = traveller(h, ABOVE, MOVE);
-        h.assertTrue(RankCommands.moves(p).contains(MOVE) && RankCommands.moves(p).contains("time_blink"),
+        h.assertTrue(RankCommands.moves(p).contains(MOVE) && RankCommands.moves(p).contains("quake_blast"),
                 "It offers the power's key moves and tree actives");
-        h.assertTrue(RankCommands.set(p, MOVE, 3).contains("Held Volley is earned"), "Rank 3 earns the reward at once");
+        h.assertTrue(RankCommands.set(p, MOVE, 3).contains("Counter Balance is earned"), "Rank 3 earns the reward at once");
         h.assertTrue(SkillTreeService.has(p, REWARD), "and the power's code sees it");
-        h.assertTrue(RankCommands.list(p).contains("Held Volley (" + MOVE + ", Rank 3): earned"), "The list says so");
+        h.assertTrue(RankCommands.list(p).contains("Counter Balance (" + MOVE + ", Rank 3): earned"), "The list says so");
         RankCommands.set(p, MOVE, 1);
         h.assertTrue(!SkillTreeService.has(p, REWARD), "Rank 1 takes it back");
         h.assertTrue(RankCommands.set(p, "not_a_move", 3).contains("not a move"), "A move the power hasn't is refused");

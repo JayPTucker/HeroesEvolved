@@ -23,7 +23,7 @@ section before changing the camera, the recorder or the runner.
 | `trailer/SignatureShot` | A power's signature set piece, staged as `uitest/SignaturesPreview` stages it |
 | `trailer/UltimateShot` | A power's Offense Ultimate, staged as `uitest/UltimatePreview` stages it, filmed through the Ultimate's own camera |
 | `trailer/FirebendingShot` | A hand-made fight: actors that walk in, a fighter who turns to them, strikes on beats |
-| `trailer/StoryShots` | The story's shots in their own places: the Last Day, the bunker, Odessa, a real village, Level 5, the Collection, the hilltop (Wither, Still World, an awakening), the End |
+| `trailer/StoryShots` | The story's shots in their own places: the Last Day, the bunker, Odessa, a real village, Level 5, the Collection, the hilltop (Wither, Freeze, an awakening), the End |
 | `src/uitest/.../endgame/TrailerEnd` | The End for the finale (the Seal's moves and the Inheritance are package-private, so it lives in that package) |
 | `trailer/Stage` | The place: the ground, actors (`puppet`), the shot frame (`at`, `place`, `aim`), `mark`, `clear` |
 | `trailer/FilmCamera` | Keyed moves (`Move.of`, `Move.orbit`), following, ground clearance, line of sight, `shake`, `widen` |

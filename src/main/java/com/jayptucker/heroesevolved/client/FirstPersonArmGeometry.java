@@ -119,6 +119,10 @@ public final class FirstPersonArmGeometry {
             VibePoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (TimePoses.owns(pose)) {
+            TimePoses.first(stack, arm, side, pose, poseAge);
+            return;
+        }
         if (EntropyPoses.owns(pose)) {
             EntropyPoses.first(stack, arm, side, pose, time, poseAge);
             return;
@@ -153,8 +157,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP, TIME_EXECUTE -> true;
+            case TIME_KNEEL, TIME_KNELT, TIME_SLIP, TIME_EXECUTE -> true;
             default -> false;
         }) {
             time(stack, arm, side, pose, poseAge, time);
@@ -456,118 +459,18 @@ public final class FirstPersonArmGeometry {
     }
 
     /**
-     * Space-Time's skill gestures in first person. The casting hand stays at the edge of the view; the other drops away
-     * unless both hands work together (the seal's frame, winding a crown).
+     * The way back's hold and the last blow over Sylar in first person (every other gesture of Space-Time's is {@link TimePoses}').
+     * The hand with the sword stays at the edge of the view.
      */
     private static void time(PoseStack stack, HumanoidArm arm, float side, ArmPose pose, float age, float clock) {
         var player = net.minecraft.client.Minecraft.getInstance().player;
         boolean main = player == null ? arm == HumanoidArm.RIGHT : arm == player.getMainArm();
         float x = .35F, y = -.39F, z = -.41F, pitch = -86, yaw = 0, roll = 0;
-        boolean both = pose == ArmPose.TIME_FRAME || pose == ArmPose.TIME_WIND || pose == ArmPose.TIME_STILL
-                || pose == ArmPose.TIME_KNEEL || pose == ArmPose.TIME_KNELT || pose == ArmPose.TIME_SLIP;
+        boolean both = pose == ArmPose.TIME_KNEEL || pose == ArmPose.TIME_KNELT || pose == ArmPose.TIME_SLIP;
         if (!main && !both) {
             // The idle hand drops out of view.
             y -= .5F; pitch += 55;
         } else switch (pose) {
-            case TIME_HALT -> {
-                float push = Beats.move(age, 0, TimeMotion.THRUST, Ease.SNAP), settle = Beats.move(age, TimeMotion.CLOSING, TimeMotion.CLOSED, Ease.SMOOTH);
-                z -= .14F * push - .05F * settle;
-                x -= .06F;
-                yaw = -8;
-                pitch -= 6 * push;
-            }
-            case TIME_SNAP -> {
-                float rise = Beats.move(age, 0, TimeMotion.RAISED, Ease.SMOOTH), flick = Mth.sin(Beats.between(age, TimeMotion.RAISED, TimeMotion.SNAPPED) * Mth.PI);
-                y += .2F * rise;
-                pitch -= 28 * rise - 10 * flick;
-                roll = -20 * rise;
-            }
-            case TIME_PLANT -> {
-                float press = Beats.move(age, TimeMotion.PRESSING, TimeMotion.PRESSED, Ease.SNAP);
-                y += .12F - .3F * press;
-                pitch += -30 + 70 * press;
-            }
-            case TIME_RECALL -> {
-                float open = Beats.move(age, TimeMotion.OPENING, TimeMotion.OPENED, Ease.SNAP);
-                x = Mth.lerp(open, .14F, .46F);
-                y += .04F;
-                roll = Mth.lerp(open, 35, -20);
-            }
-            case TIME_WIND -> {
-                float lift = Beats.move(age, 0, TimeMotion.LIFTED, Ease.SMOOTH);
-                x = main ? .16F : .22F;
-                y = main ? -.3F : -.44F;
-                pitch += main ? 0 : 22;
-                roll = main ? Mth.sin(clock * 1.4F) * 18 * lift : -10;
-            }
-            case TIME_FRAME -> {
-                float lift = Beats.move(age, 0, TimeMotion.FRAMED, Ease.SMOOTH);
-                x = Mth.lerp(lift, .35F, .22F);
-                y += .1F * lift;
-                z -= .08F * lift;
-                roll = (main ? -14 : 14) * lift;
-            }
-            case TIME_THROW -> {
-                float whip = Beats.move(age, TimeMotion.WHIPPING, TimeMotion.WHIPPED, Ease.SNAP);
-                y += .26F * (1 - whip);
-                pitch += -38 * (1 - whip);
-                z -= .1F * whip;
-            }
-            case TIME_DRAW -> {
-                float draw = Beats.move(age, 0, TimeMotion.DRAWN, Ease.SNAP);
-                x = Mth.lerp(draw, -.12F, .5F);
-                y = Mth.lerp(draw, -.46F, -.32F);
-                yaw = Mth.lerp(draw, 32, -26);
-                roll = Mth.lerp(draw, 40, -30);
-            }
-            case TIME_TURN -> {
-                float flick = Beats.move(age, TimeMotion.FLICKING, TimeMotion.FLICKED, Ease.SNAP);
-                x = Mth.lerp(flick, .26F, .34F);
-                y = Mth.lerp(flick, -.3F, -.37F);
-                z -= .14F * flick;
-                roll = Mth.sin(clock * 1.4F) * 18 * (1 - flick);
-            }
-            case TIME_CRUSH -> {
-                // Out at the point, then the fingers close and the hand is drawn in a touch.
-                float reach = Beats.move(age, 0, TimeMotion.REACHED, Ease.SMOOTH);
-                float close = Beats.move(age, TimeMotion.CLOSING_IN, TimeMotion.CRUSHED, Ease.SNAP);
-                z -= .14F * reach - .05F * close;
-                x -= .08F * reach;
-                pitch -= 8 * reach - 12 * close;
-                roll = -25 * close;
-            }
-            case TIME_BLINK -> {
-                // Pulled in and down for the step, then back where it was.
-                float fold = Beats.move(age, 0, TimeMotion.FOLDED, Ease.SNAP)
-                        * (1 - Beats.move(age, TimeMotion.FOLDED, TimeMotion.UNFOLDED, Ease.SMOOTH));
-                x -= .08F * fold;
-                y -= .12F * fold;
-                pitch += 20 * fold;
-            }
-            case TIME_STILL -> {
-                // Both fists drawn in at the bottom corners, shaking, then locked.
-                float in = Beats.move(age, 0, TimeMotion.CLENCHED, Ease.SMOOTH);
-                float lock = Beats.move(age, TimeMotion.CLENCHED, TimeMotion.LOCKED, Ease.SNAP);
-                float shake = Mth.sin(clock * 3.3F) * .008F * in * (1 - lock);
-                x = .3F - .06F * in + shake;
-                y = -.42F - .06F * lock + shake;
-                pitch = -80 + 10 * lock;
-                roll = 18 * in;
-            }
-            case TIME_SPLIT -> {
-                // The palm turned flat toward you at the bottom centre (pressed to the chest), trembling; then swept
-                // out past the edge of the view after the other self.
-                float in = Beats.move(age, 0, TimeMotion.PRESSED_IN, Ease.SMOOTH);
-                float torn = Beats.move(age, TimeMotion.SHUDDERED, TimeMotion.TORN, Ease.SNAP);
-                float home = Beats.move(age, TimeMotion.TORN_HELD, TimeMotion.SPLIT_DONE, Ease.SMOOTH);
-                float reach = torn * (1 - home), shake = Mth.sin(clock * 3.1F) * .01F * in * (1 - torn);
-                x = Mth.lerp(reach, .35F - .2F * in, .62F) + shake;
-                y = Mth.lerp(reach, -.39F - .08F * in, -.34F) + shake;
-                z -= .04F * reach;
-                pitch = Mth.lerp(reach, -86 + 26 * in, -70);
-                roll = Mth.lerp(reach, 60 * in, -35);
-                yaw = -20 * reach;
-            }
             case TIME_KNEEL, TIME_KNELT -> {
                 // The sword fist drawn in at the bottom corner, locked; the other hand down on the knee, just in view at
                 // the other. The drop jolts both down a touch as the knee lands.

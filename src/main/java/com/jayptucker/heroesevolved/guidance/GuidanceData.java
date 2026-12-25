@@ -31,10 +31,13 @@ public record GuidanceData(boolean enabled, long seen) {
         BELIEF(25, null),
         /** The two old powers made again ({@code newpower/Remade}): Electrokinesis's first line and Vibe's first ring, somebody
          *  else's line on you (whatever your own power), and a Vibe who has just fallen a long way ({@link #OWN}). */
-        CIRCUIT(26, null), BEAT(27, null), THEIR_LINE(28, null), FELL(29, null);
+        CIRCUIT(26, null), BEAT(27, null), THEIR_LINE(28, null), FELL(29, null),
+        /** Space-Time's: the first second on the dial, the first cut Hiro's sword leaves hanging, and the dial full with the
+         *  thirteenth mark lit. */
+        SECONDS(30, null), HANGING(31, null), THIRTEENTH(32, null);
 
         /** The new powers' own notes, in the order they are given. */
-        private static final java.util.List<Hint> OWN = java.util.List.of(LATE_LIGHT, SHADOWS, OLD_THINGS, BELIEF, RIPE, LOAD, ONE_MORE, THEIR_LINE, CIRCUIT, BEAT, FELL, TOGETHER, SELVES);
+        private static final java.util.List<Hint> OWN = java.util.List.of(LATE_LIGHT, SHADOWS, OLD_THINGS, BELIEF, RIPE, LOAD, ONE_MORE, THEIR_LINE, CIRCUIT, BEAT, FELL, SECONDS, HANGING, THIRTEENTH, TOGETHER, SELVES);
 
         /** The new world's notes, the pressing one first. They come before any other: whoever needs them has just lost everything else. */
         private static final java.util.List<Hint> HERE = java.util.List.of(TALL_ONES, LANDING, FIRST_TOWN);

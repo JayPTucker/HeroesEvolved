@@ -5,7 +5,11 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
+import com.jayptucker.heroesevolved.combat.StyleHits;
+import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
+import com.jayptucker.heroesevolved.newpower.Casts;
+import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.network.TimeGhostPayload;
 import com.jayptucker.heroesevolved.registry.ModEntities;
@@ -28,6 +32,7 @@ import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -67,9 +72,11 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The Other You (Space-Time, tier 5; Trello #200): you press a hand to your chest and tear a second you out of yourself.
- * For a minute there are two of you, both really you: one you are in, and one that works on its own. V swaps you into the
- * other body (its place and its health). Shift+V gives it a job by what you look at: a creature to fight, a block to
+ * The Other You (Space-Time, Trello #200; from Power Level 10 since its rework): you press a hand to your chest and tear a second you out
+ * of yourself. For half a minute, a whole one from Level 15, there are two of you, both really you: one you are in, and one that works on
+ * its own. How the key was pressed says where it comes from ({@link #split(ServerPlayer, int, Press)}): out of you, up from the ground to
+ * catch you, on ahead at a run, or from where you were a second ago. Kept down, it is fed: a second off your {@link Dial} keeps it here
+ * five more ({@link Fed}). V swaps you into the other body (its place and its health). Shift+V gives it a job by what you look at: a creature to fight, a block to
  * mine (with the tool in your hand: it carries the same one), a place to go, or nothing to follow you. Look at it and
  * Shift+V to call it back early. If the body you are in dies, you live on in the other: the death is cancelled and you
  * wake where it stands. If the other dies, it is gone. When the minute is up it folds back into you, handing over what it
@@ -104,12 +111,25 @@ public final class SecondSelf {
     static final int STUCK = 20;
     static final double FOLD_MOST = 24;
 
-    public enum Job { GUARD, FOLLOW, FIGHT, MINE, MOVE }
+    /** What one second off the dial keeps it here for, how often one goes while the key is down, and how much time it can be given in all. */
+    static final int FEEDS = 100, FEED_EVERY = 10, FED_MOST = 20 * 120;
+    /** Later You: how long nothing hits it. Night Shift: how long it stays, how much it mines or picks, how far a chest can be. */
+    static final int KNOWS = 200, NIGHT = 20 * 300, NIGHT_VEIN = 128;
+    static final double CHEST = 24, FIELD = 8;
+    /** How long after it folds home Rewrite the Moment has it out again, and how far ahead it runs at a sprint. */
+    static final int LOOPHOLE = 100;
+    static final double AHEAD = 20, DECOY = 16;
+
+    public enum Job { GUARD, FOLLOW, FIGHT, MINE, MOVE, FARM, CARRY }
 
     private static final class Split {
         final ServerPlayer player;
         final ServerLevel level;
-        final int lasts;
+        int lasts;
+        final Press how;
+        final boolean later, night;
+        @Nullable LivingEntity by;
+        boolean caught;
         final Vec3 from, side;
         final String ticket;
         int age;
@@ -126,7 +146,10 @@ public final class SecondSelf {
         Vec3 lastAt = Vec3.ZERO;
         final List<ItemStack> pocket = new ArrayList<>();
 
-        Split(ServerPlayer player, int lasts, Vec3 side) {
+        Split(ServerPlayer player, int lasts, Vec3 side, Press how) {
+            this.how = how;
+            later = TimeMoves.has(player, "later_you");
+            night = TimeMoves.has(player, "night_shift");
             this.player = player;
             this.level = player.serverLevel();
             this.lasts = lasts;
@@ -141,6 +164,8 @@ public final class SecondSelf {
     }
 
     private static final Map<UUID, Split> SPLITS = new HashMap<>();
+    private record Home(ServerPlayer player, long at, int lasts) {}
+    private static final Map<UUID, Home> HOME = new HashMap<>();
 
     private SecondSelf() {
     }
@@ -205,17 +230,100 @@ public final class SecondSelf {
     // The press
     // ------------------------------------------------------------------
 
+    /** How long it stays for somebody of this Power Level, in seconds: half of what the server gives until 15. */
+    public static int seconds(int level) {
+        int most = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.timeSecondSelfSeconds.get();
+        return level >= 15 ? most : Math.max(1, most / 2);
+    }
+
     /** Tears the other self out: the gesture now, the body standing beside you at {@link #SOLID}. */
-    public static boolean split(ServerPlayer player, int seconds) {
+    public static boolean split(ServerPlayer player, int seconds) { return split(player, seconds, Press.TAP); }
+
+    /**
+     * The same, from wherever this press has it come: beside you, already down there to catch you ({@link Press#AIR}), out of you and on
+     * down the road ({@link Press#SPRINT}), or still standing where you were a second ago, taking the blow ({@link Press#DODGE}).
+     */
+    public static boolean split(ServerPlayer player, int seconds, Press how) {
         if (!canSplit(player)) return false;
         Vec3 side = stepOut(player);
-        Split split = new Split(player, seconds * 20, side);
+        LivingEntity by = how == Press.DODGE ? TimeMoves.attacker(player, 12) : null;
+        if (how == Press.AIR) {
+            Vec3 ground = below(player);
+            if (ground == null) how = Press.TAP; else { side = ground; StyleMotion.cushion(player, 120); }
+        } else if (how == Press.DODGE) {
+            SpaceTimeService.Past past = SpaceTimeService.past(player, 20);
+            if (past != null && SpaceTimeService.safe(player, past.position())) side = past.position();
+        }
+        Split split = new Split(player, seconds * 20, side, how);
+        if (split.night) split.lasts = NIGHT; else if (split.later) split.lasts = Math.max(20, split.lasts / 2);
+        split.by = by;
+        // It was standing there all along: no tearing out to wait for.
+        if (how == Press.DODGE) split.age = SOLID - 2;
         SPLITS.put(player.getUUID(), split);
+        HOME.remove(player.getUUID());
+        if (Press.held(player, TimeMoves.Move.OTHER.key)) Casts.start(new Fed(player, false));
         ArmPosePayload.show(player, ArmPose.TIME_SPLIT, (int) TimeMotion.SPLIT_DONE);
         TimeGeometry.show(player.serverLevel(), Piece.TIME_SPLIT, player.position(), side, 1, player);
         player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT,
                 SoundSource.PLAYERS, .7F, .6F);
         return true;
+    }
+
+    /** Somewhere to stand under somebody in the air, or null. */
+    private static @Nullable Vec3 below(ServerPlayer player) {
+        Vec3 from = player.position();
+        BlockHitResult hit = player.level().clip(new ClipContext(from, from.add(0, -96, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        if (hit.getType() != HitResult.Type.BLOCK || from.y - hit.getLocation().y < 2.5) return null;
+        return SpaceTimeService.safe(player, hit.getLocation()) ? hit.getLocation() : null;
+    }
+
+    /** Whether it has only just folded home, so Rewrite the Moment would have it out again (a hidden technique, Loophole). */
+    static boolean justFolded(ServerPlayer player) {
+        Home home = HOME.get(player.getUUID());
+        return home != null && home.player == player && !active(player) && player.level().getGameTime() - home.at <= LOOPHOLE && stepOut(player) != null;
+    }
+    /** Loophole: it never folded home. It is out again, with all the time it had. */
+    static boolean again(ServerPlayer player) {
+        Home home = HOME.get(player.getUUID());
+        if (home == null || !split(player, 1, Press.TAP)) return false;
+        SPLITS.get(player.getUUID()).lasts = home.lasts;
+        return true;
+    }
+
+    /** Another second of yours, and five more for it. False when the dial is empty or it has all it can hold. */
+    static boolean feed(ServerPlayer player) {
+        Split split = SPLITS.get(player.getUUID());
+        if (split == null || split.left() >= FED_MOST || !Dial.DIAL.one(player)) return false;
+        split.lasts += FEEDS;
+        Vec3 to = split.standing() ? split.body.getBoundingBox().getCenter() : split.side.add(0, 1, 0);
+        TimeMoves.show(player, Piece.SECOND_GIVEN, player.position().add(0, 1.3, 0), to, 0, split.body);
+        TimeMoves.sound(player, to, SoundEvents.AMETHYST_BLOCK_CHIME, .8F, 1.5F);
+        TimeMoves.say(player, "time.heroesevolved.fed", (split.left() + 19) / 20);
+        return true;
+    }
+
+    /** The key while there are two of you: let go at once it trades your bodies, kept down it feeds the other one. */
+    public static void pressed(ServerPlayer player) {
+        if (!Press.held(player, TimeMoves.Move.OTHER.key)) swap(player);
+        else if (Casts.running(player, Fed.class) == null) Casts.start(new Fed(player, true));
+    }
+    /** {@code swaps}: whether letting go early trades bodies (not for the press that first tore it out). */
+    private static final class Fed extends TimeMoves.Moment {
+        final boolean swaps;
+        Fed(ServerPlayer player, boolean swaps) { super(player); this.swaps = swaps; }
+        @Override protected boolean tick() {
+            if (!active(p)) return false;
+            if (!Press.held(p, TimeMoves.Move.OTHER.key)) { if (swaps && age <= Press.HOLD) swap(p); return false; }
+            if (age < Press.HOLD || !swaps && age < SOLID + 4) return true;
+            if (!p.isAlive() || Dial.DIAL.count(p) < 1) { if (swaps && age == Press.HOLD) swap(p); return false; }
+            if (!TimeMoves.flagged(p, TimeMoves.FEED)) { TimeMoves.flag(p, TimeMoves.FEED, true); TimeMoves.pose(p, ArmPose.TIME_FEED, 200); }
+            return (age - Press.HOLD) % FEED_EVERY != 0 || feed(p);
+        }
+        @Override protected void end() {
+            if (!TimeMoves.flagged(p, TimeMoves.FEED)) return;
+            TimeMoves.flag(p, TimeMoves.FEED, false);
+            TimeMoves.unpose(p);
+        }
     }
 
     /** V while split: you and the other self trade places (and bodies: its health becomes yours, yours its). */
@@ -270,7 +378,7 @@ public final class SecondSelf {
             return true;
         }
         if (creature != null && creature.getEntity() instanceof LivingEntity target) {
-            if (StyleOps.isFoe(player, target)) {
+            if (StyleOps.isFoe(player, target) && !split.night) {
                 split.job = Job.FIGHT;
                 split.mark = target;
                 TimeGeometry.showTo(player, Piece.TIME_MARK, target.position(), target.position(), target.getBbHeight(), target);
@@ -287,6 +395,13 @@ public final class SecondSelf {
             BlockPos pos = block.getBlockPos();
             BlockState state = split.level.getBlockState(pos);
             ItemStack tool = player.getMainHandItem();
+            if (split.night && state.getBlock() instanceof CropBlock) {
+                split.job = Job.FARM;
+                split.post = Vec3.atBottomCenterOf(pos);
+                split.mined = 0;
+                say(player, "Your other self sets to the field.");
+                return true;
+            }
             if (!state.isAir() && state.getDestroySpeed(split.level, pos) >= 0 && suits(tool, state)) {
                 split.job = Job.MINE;
                 split.kind = state.getBlock();
@@ -375,6 +490,15 @@ public final class SecondSelf {
                 if (walk(split, split.post, WALK) < .6) split.job = Job.GUARD;
             }
             case MINE -> mine(split);
+            case FARM -> farm(split);
+            case CARRY -> carry(split);
+        }
+        // It got there first, and it has its arms out.
+        if (split.how == Press.AIR && !split.caught && (player.onGround() || player.fallDistance > 0 && player.getY() - body.getY() < 3 && player.distanceToSqr(body) < 9)) {
+            split.caught = true;
+            StyleMotion.cushion(player, 20);
+            body.swing(InteractionHand.MAIN_HAND);
+            TimeMoves.show(player, Piece.SECOND_SPENT, body.position().add(0, 1.6, 0), player.position(), 1, body);
         }
         body.runToward(Vec3.ZERO);
     }
@@ -400,14 +524,94 @@ public final class SecondSelf {
         split.level.playSound(null, split.side.x, split.side.y, split.side.z, ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .9F, .7F);
         com.jayptucker.heroesevolved.progression.MasteryService.markPowerUse(player,
                 com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID);
-        say(player, "There are two of you. Press The Other You again to swap; Shift and press it to give the other a job.");
+        say(player, "Two of you. Tap: swap. Hold: feed it a second. Shift: give it a job.");
+        if (split.how == Press.SPRINT) {
+            // It keeps running, and whoever was after you goes after the one that is running.
+            Vec3 way = StyleHits.level(player);
+            split.job = Job.MOVE;
+            split.post = split.side.add(way.scale(AHEAD));
+            for (Mob mob : split.level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(DECOY), m -> m.getTarget() == player)) angry(mob, body);
+        } else if (split.how == Press.DODGE && split.by != null && split.by.isAlive()) {
+            split.job = split.night ? Job.GUARD : Job.FIGHT;
+            split.mark = split.by;
+            if (split.by instanceof Mob mob) angry(mob, body);
+        }
+    }
+
+    /** Turns a creature on the other self, unless it is one that chooses for itself (a boss, but never a copy of one). */
+    private static void angry(Mob mob, ShapeDecoy body) {
+        if (com.jayptucker.heroesevolved.expansion.Signatures.boss(mob) && !com.jayptucker.heroesevolved.endgame.SylarCopies.is(mob)) return;
+        mob.setTarget(body);
+        if (mob.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED))
+            mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, body);
+    }
+
+    /** Night Shift, in a field: every ripe thing within {@link #FIELD} blocks is picked and put back in the ground, for as long as it is here. */
+    private static void farm(Split split) {
+        ShapeDecoy body = split.body;
+        ServerLevel level = split.level;
+        if (split.digging == null) {
+            if (split.age % 10 != 0) return;
+            BlockPos at = BlockPos.containing(split.post), best = null;
+            for (BlockPos pos : BlockPos.betweenClosed(at.offset((int) -FIELD, -1, (int) -FIELD), at.offset((int) FIELD, 1, (int) FIELD)))
+                if (level.hasChunkAt(pos) && level.getBlockState(pos).getBlock() instanceof CropBlock crop && crop.isMaxAge(level.getBlockState(pos))
+                        && (best == null || pos.distToCenterSqr(body.position()) < best.distToCenterSqr(body.position()))) best = pos.immutable();
+            if (best == null) { if (!split.pocket.isEmpty()) split.job = Job.CARRY; return; }
+            split.digging = best;
+        }
+        BlockPos pos = split.digging;
+        if (walk(split, Vec3.atBottomCenterOf(pos), WALK) > 1.8) return;
+        split.digging = null;
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state) || !WorldMutationPolicy.canEdit(split.player, level, pos)) return;
+        body.swing(InteractionHand.MAIN_HAND, true);
+        Item seed = crop.getCloneItemStack(level, pos, state).getItem();
+        boolean sown = false;
+        for (ItemStack drop : Block.getDrops(state, level, pos, null, split.player, split.player.getMainHandItem())) {
+            if (!sown && drop.is(seed)) { drop.shrink(1); sown = true; }
+            if (!drop.isEmpty()) pocket(split, drop);
+        }
+        level.levelEvent(2001, pos, Block.getId(state));
+        level.setBlock(pos, sown ? crop.getStateForAge(0) : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        if (++split.mined % NIGHT_VEIN == 0) split.job = Job.CARRY;
+    }
+
+    /** Night Shift: everything it has goes in the nearest chest (or anything that holds things) within {@link #CHEST} blocks, or waits for you. */
+    private static void carry(Split split) {
+        ShapeDecoy body = split.body;
+        ServerLevel level = split.level;
+        if (split.digging == null) {
+            BlockPos best = null;
+            for (var chunk : net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(body.blockPosition()), 2).toList()) {
+                var loaded = level.getChunkSource().getChunkNow(chunk.x, chunk.z);
+                if (loaded != null) for (var entry : loaded.getBlockEntities().entrySet())
+                    if (entry.getValue() instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity && WorldMutationPolicy.mayUse(split.player, level, entry.getKey())
+                            && entry.getKey().distToCenterSqr(body.position()) < CHEST * CHEST
+                            && (best == null || entry.getKey().distToCenterSqr(body.position()) < best.distToCenterSqr(body.position()))) best = entry.getKey();
+            }
+            if (best == null) { split.job = Job.GUARD; split.post = body.position(); return; }
+            split.digging = best;
+        }
+        if (walk(split, standBy(split, split.digging), WALK) > 1.6 && body.position().distanceToSqr(Vec3.atCenterOf(split.digging)) > 9) return;
+        var chest = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, split.digging, null);
+        split.digging = null;
+        int put = 0;
+        if (chest != null) for (var it = split.pocket.listIterator(); it.hasNext(); ) {
+            ItemStack stack = it.next(), left = net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(chest, stack.copy(), false);
+            put += stack.getCount() - left.getCount();
+            if (left.isEmpty()) it.remove(); else it.set(left);
+        }
+        body.swing(InteractionHand.MAIN_HAND, true);
+        if (put > 0) say(split.player, "Your other self puts " + put + " away in the chest.");
+        split.job = level.getBlockState(BlockPos.containing(split.post)).getBlock() instanceof CropBlock && put > 0 ? Job.FARM : Job.GUARD;
+        if (split.job == Job.GUARD) split.post = body.position();
     }
 
     /** Holds a spot, answering any foe that comes near it (or near you, when it follows); back to the spot after. */
     private static void guard(Split split, Vec3 spot, Vec3 watch) {
         ShapeDecoy body = split.body;
         if (split.mark != null && !fightable(split, split.mark, watch, GUARD + 4)) split.mark = null;
-        if (split.mark == null && split.age % 10 == 0) split.mark = nearestFoe(split, watch, GUARD);
+        if (split.mark == null && !split.night && split.age % 10 == 0) split.mark = nearestFoe(split, watch, GUARD);
         if (split.mark != null) {
             strikeAt(split, split.mark);
             return;
@@ -449,11 +653,7 @@ public final class SecondSelf {
         StyleOps.hurt(split.player, mark, damage);
         // The blow is yours (your kill, your loot); the anger is the other self's.
         mark.setLastHurtByMob(body);
-        if (mark instanceof Mob mob && !com.jayptucker.heroesevolved.expansion.Signatures.boss(mob)) {
-            mob.setTarget(body);
-            if (mob.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED))
-                mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, body);
-        }
+        if (mark instanceof Mob mob) angry(mob, body);
         split.level.playSound(null, mark.getX(), mark.getY(), mark.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, .7F, 1);
         split.nextStrike = split.age + STRIKE_EVERY;
     }
@@ -469,8 +669,8 @@ public final class SecondSelf {
                 if (level.hasChunkAt(next) && level.getBlockState(next).is(split.kind)) break;
                 split.vein.removeFirst();
             }
-            if (split.vein.isEmpty() || split.mined >= VEIN_MOST) {
-                split.job = Job.GUARD;
+            if (split.vein.isEmpty() || split.mined >= (split.night ? NIGHT_VEIN : VEIN_MOST)) {
+                split.job = split.night && !split.pocket.isEmpty() ? Job.CARRY : Job.GUARD;
                 split.post = body.position();
                 say(player, "Your other self has mined " + split.mined + (split.mined == 1 ? " block." : " blocks."));
                 return;
@@ -511,7 +711,7 @@ public final class SecondSelf {
         split.mined++;
         for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
             BlockPos at = near.immutable();
-            if (split.seen.size() < VEIN_MOST * 4 && split.seen.add(at) && level.hasChunkAt(at) && level.getBlockState(at).is(split.kind))
+            if (split.seen.size() < (split.night ? NIGHT_VEIN : VEIN_MOST) * 4 && split.seen.add(at) && level.hasChunkAt(at) && level.getBlockState(at).is(split.kind))
                 split.vein.addLast(at);
         }
     }
@@ -624,6 +824,11 @@ public final class SecondSelf {
         ServerPlayer player = split.player;
         if (body == null || !body.isAlive()) return false;
         if (source.getEntity() == player || source.getDirectEntity() == player) return false;
+        // Later You: it has seen this already.
+        if (split.later && split.age < SOLID + KNOWS && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (split.age % 4 == 0) TimeGhostPayload.echo(player, body.position().add(body.getRandom().nextDouble() - .5, 0, body.getRandom().nextDouble() - .5), body.yBodyRot, 8, 0);
+            return false;
+        }
         float taken = amount;
         if (!source.is(DamageTypeTags.BYPASSES_ARMOR))
             taken = CombatRules.getDamageAfterAbsorb(body, amount, source, player.getArmorValue(),
@@ -631,7 +836,7 @@ public final class SecondSelf {
         boolean landed = body.takeHit(source, taken);
         // It answers whoever struck it, unless it is busy with a job you gave it.
         if (landed && source.getEntity() instanceof LivingEntity by && by != player && StyleOps.isFoe(player, by)
-                && (split.job == Job.GUARD || split.job == Job.FOLLOW)) split.mark = by;
+                && !split.night && (split.job == Job.GUARD || split.job == Job.FOLLOW)) split.mark = by;
         return landed;
     }
 
@@ -696,6 +901,7 @@ public final class SecondSelf {
             split.level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .7F, .8F);
         }
         String handed = hand(split);
+        if (!player.isRemoved() && player.isAlive() && split.age > SOLID) HOME.put(player.getUUID(), new Home(player, player.level().getGameTime(), split.lasts));
         if (!player.isRemoved()) {
             String line = why != null ? why : "Your other self folds back into you.";
             say(player, handed.isEmpty() ? line : line + " It hands you " + handed + ".");
@@ -825,6 +1031,6 @@ public final class SecondSelf {
     @SubscribeEvent
     public static void stopping(ServerStoppingEvent event) {
         for (Split split : List.copyOf(SPLITS.values())) end(split, false);
-        SPLITS.clear();
+        SPLITS.clear(); HOME.clear();
     }
 }

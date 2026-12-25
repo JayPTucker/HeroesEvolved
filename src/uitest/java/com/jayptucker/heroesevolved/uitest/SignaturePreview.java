@@ -88,12 +88,6 @@ public final class SignaturePreview {
         if (t == 250) pending = "signature-2-phoenix-dive.png";
         if (t == 262) effect(Kind.PYRO_PHOENIX_STRIKE, CENTER, CENTER.add(-0.5, -1, 0), 2.2F);
         if (t == 264) pending = "signature-3-phoenix-strike.png";
-        // A Singularity forming and holding, seen a little from above, then its collapse.
-        if (t >= 300 && t <= 346 && t % 2 == 0) effect(Kind.TIME_SINGULARITY, CENTER.add(0, 1.5, 0),
-                CENTER.add(0, 1.5, 0).add(com.jayptucker.heroesevolved.time.SingularityService.DISK_NORMAL), Math.min(1, (t - 300) / 10F));
-        if (t == 330) pending = "signature-4-singularity.png";
-        if (t == 348) effect(Kind.TIME_SINGULARITY_COLLAPSE, CENTER.add(0, 1.5, 0), CENTER.add(0, 1.5, 0).add(com.jayptucker.heroesevolved.time.SingularityService.DISK_NORMAL), 8F);
-        if (t == 353) pending = "signature-5-singularity-collapse.png";
         // Blackout: arcs from the machines into a point, then the pulse.
         if (t >= 390 && t <= 410 && t % 2 == 0) for (int i = 0; i < 4; i++)
             effect(Kind.GRID_SIPHON, new Vec3(296.5 + i * 2, -59.5, 3.5), CENTER.add(2, 0.2, 2), (t - 390) / 20F);

@@ -151,23 +151,19 @@ public final class TimeGhosts {
             double gap = MARKER_PLAYBACK.wanted - MARKER_PLAYBACK.back;
             MARKER_PLAYBACK.back = Math.abs(gap) < 0.5 ? MARKER_PLAYBACK.wanted : MARKER_PLAYBACK.back + gap * EASE;
         }
-        if (now % 5 != 0) return;
+    }
+
+    /** Where letting go of the dial would put you now, for the clock drawn under the ghost there ({@code TimeArt}); null when there is none to show. */
+    public static Vec3 mark(float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        if (world == null || mc.player == null || mc.level != world) return null;
         for (Ghost g : GHOSTS) {
-            if (g.mode != TimeGhostPayload.MARKER || mc.player == null) continue;
-            PoseTape.Frame frame = playback(g, 0);
-            Vec3 spot = frame != null ? frame.position() : serverSpot(MARKER_PLAYBACK, 0);
-            if (spot.distanceToSqr(mc.player.position()) < 1.5) continue;
-            Vec3 floor = spot.add(0, 0.05, 0);
-            java.util.List<Vec3> ring = new java.util.ArrayList<>();
-            for (int i = 0; i <= 24; i++) {
-                double angle = i * Math.PI * 2 / 24;
-                ring.add(floor.add(Math.cos(angle) * 0.7, 0, Math.sin(angle) * 0.7));
-            }
-            LightningRenderer.stroke(ring, 0.12F, 0.12F, TimeEffects.DEEP, 0.35F, 6, 0);
-            LightningRenderer.stroke(ring, 0.03F, 0.03F, TimeEffects.VIOLET, 0.8F, 6, 0);
-            world.addParticle(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, floor.x + (world.random.nextDouble() - 0.5) * 0.8,
-                    floor.y + 0.1, floor.z + (world.random.nextDouble() - 0.5) * 0.8, 0, 0.04, 0);
+            if (g.mode != TimeGhostPayload.MARKER) continue;
+            PoseTape.Frame frame = playback(g, partial);
+            Vec3 spot = frame != null ? frame.position() : serverSpot(MARKER_PLAYBACK, partial);
+            return spot.distanceToSqr(mc.player.getPosition(partial)) < 1.5 ? null : spot;
         }
+        return null;
     }
 
     private static float alpha(Ghost g, float age) {

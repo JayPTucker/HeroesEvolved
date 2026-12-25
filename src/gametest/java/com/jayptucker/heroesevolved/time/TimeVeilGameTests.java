@@ -62,7 +62,7 @@ public final class TimeVeilGameTests {
         ServerPlayer traveller = player(h, origin, TIME), bystander = player(h, origin.add(2, 0, 0), null),
                 speedster = player(h, origin.add(-2, 0, 0), SPEED);
         try {
-            // A real Still World: who sees the stand-in depends on who it freezes.
+            // A real Freeze: who sees the stand-in depends on who it freezes.
             TimeStopService.start(traveller, 5);
             h.assertTrue(TimeVeil.veiled(traveller), "Stopping time hides the traveller behind a stand-in");
             h.assertTrue(!TimeVeil.puzzled(traveller).contains(speedster.getUUID()),

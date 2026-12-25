@@ -214,7 +214,7 @@ bar reaches you, chat tells you yours.
 | **Pyrokinesis** + **Cryokinesis** | A firebender's power leaves it **white-hot** for five seconds (the black rock turns molten orange and its trail burns gold instead of teal). A cryokinetic's power reaching it then **shatters** 12% of a great meteor off at once (a falling star outright), past every cap, in a flash of frost, with steam jetting out of its cracks. Both are thanked for it. |
 | **Quake** | **Brace the ground:** use your power inside its ring in the second and a half before it lands. In its last moments stone plates lock along the ground from you to the landing and ring it, and it lands on them: its harm and shove are halved, fire burns out sooner, and the crater is 70% as big. |
 | **Shield powers** (Invisibility, Telekinesis, Matter Assembly, Cryokinesis, Sonic Resonance) | From Power Level 10, when its blast reaches you your shield goes up (half the harm, a quarter from Power Level 15, never enough to kill) and **covers every villager and ally within 6 blocks** of you the same way. Whoever a shield holds is neither thrown nor set alight. |
-| **Space-Time Manipulation** | Stopped time round its body (Still World, a stopped moment) **holds it** where it is: the time left stops running, and blows still land. |
+| **Space-Time Manipulation** | Stopped time round its body (Freeze, a stopped moment) **holds it** where it is: the time left stops running, and blows still land. |
 
 ### Supers on a meteor
 

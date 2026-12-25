@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Space-Time's three actives of December 2026: Stopped Clock, Shortcut and Take It Back do what their cards say. */
+/** Stopped Clock and Shortcut do what their cards say, and so does Rewrite the Moment right after a dodge ({@link TakeItBack}). */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class SpaceTimeActivesGameTests {
@@ -120,7 +120,7 @@ public final class SpaceTimeActivesGameTests {
 
     @GameTest(template = "rewind_empty", batch = "time.actives.take_back", timeoutTicks = 80)
     public static void takeItBackWindsAFoeBackAndItLosesItsPlace(GameTestHelper h) {
-        var p = player(h, TakeItBack.NODE);
+        var p = player(h);
         TakeItBack.watchFor(p);
         Vec3 then = p.position().add(0, 0, 4);
         var foe = mob(h, EntityType.PILLAGER, then);
@@ -133,7 +133,7 @@ public final class SpaceTimeActivesGameTests {
                 foe.setHealth(20);
                 foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 1));
                 foe.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0));
-                h.assertTrue(TakeItBack.canUse(p) && TakeItBack.cast(p), "Take It Back reaches the foe you aim at");
+                TakeItBack.back(p, foe);
                 h.assertTrue(foe.position().distanceTo(then) < .3, "It stands where it stood: " + foe.position() + " vs " + then);
                 h.assertTrue(Math.abs(foe.getHealth() - 10) < .01F, "The health it won back is lost again: " + foe.getHealth());
                 h.assertTrue(!foe.hasEffect(MobEffects.MOVEMENT_SPEED), "The help it found since wears off");

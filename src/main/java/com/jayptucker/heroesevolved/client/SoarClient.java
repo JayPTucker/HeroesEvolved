@@ -109,6 +109,7 @@ public final class SoarClient {
         if (h != null && h.power.equals("mirage")) { shimmers(h, gauges); return; }
         if (h != null && h.power.equals("electrokinesis")) { rungs(h, gauges); return; }
         if (h != null && h.power.equals("vibe")) { bands(h, gauges); return; }
+        if (h != null && h.power.equals("time_manipulation")) { seconds(h, gauges); return; }
         if (h == null || !ClientPowerState.holds(h.power.equals("aurora") ? Resource.LODES : Resource.DAYLIGHT)) return;
         boolean aurora = h.power.equals("aurora");
         int color = h.spent() ? SPENT : aurora ? AURORA : SUN;
@@ -220,6 +221,21 @@ public final class SoarClient {
         if (h.spent() || h.glowShown <= .02F && !h.burning()) return;
         int tint = h.burning() && flash || ready && flash ? 0xFFFFFFFF : BELIEVED;
         gauges.add(Gauge.ring(h.burning() ? 1 : h.glowShown, tint).middle(h.burning() ? "!" : ready ? "OK" : Integer.toString(Math.round(h.glowShown * 100)), tint).label(h.burning() ? "END IT" : "HEATSTROKE", ready || h.burning() ? tint : HudGauges.LABEL));
+    }
+
+    private static final int GOLD = 0xFFFFC04D, PALE = 0xFFFFF0D0, STOPPED = 0xFF9A7CFF;
+    /** Space-Time's: a pip for every second on the dial, as many as are lit behind them, and how near the hour that isn't on a clock is. */
+    private static void seconds(ClientReserves.Held h, List<Gauge> gauges) {
+        if (!ClientPowerState.holds(Resource.SECONDS)) return;
+        int room = Math.max(1, Math.round(h.capacity)), have = Math.clamp((int) (h.shown + .02F), 0, room);
+        boolean flash = HudGauges.flash(), ready = h.glow >= 1 && !h.surging() && !h.spent();
+        int color = h.spent() ? STOPPED : h.surging() ? flash ? 0xFFFFFFFF : PALE : GOLD;
+        gauges.add(Gauge.ring(h.spent() ? 0 : h.surging() ? 1 : h.shown / room, color).middle(h.surging() ? "\u221E" : Integer.toString(have)).pips(room, h.surging() ? room : have, h.surging() ? PALE : GOLD)
+                .label(h.spent() ? "STOPPED" : "SECONDS", h.spent() ? STOPPED : HudGauges.LABEL));
+        if (h.spent() || h.glowShown <= .02F && !h.surging()) return;
+        int tint = (h.burning() || ready) && flash ? 0xFFFFFFFF : PALE;
+        gauges.add(Gauge.ring(h.surging() ? 1 : h.glowShown, tint).middle(h.burning() ? "!" : h.surging() ? "" : ready ? "OK" : Integer.toString(Math.round(h.glowShown * 100)), tint)
+                .label(h.burning() ? "END IT" : "THE 13TH", ready || h.surging() ? tint : HudGauges.LABEL));
     }
 
     private static final int ION = 0xFF84D5FF, LIVE = 0xFFEAF5FF, INDIGO = 0xFF6E78E8;

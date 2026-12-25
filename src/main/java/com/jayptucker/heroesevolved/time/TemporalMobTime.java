@@ -30,7 +30,7 @@ public final class TemporalMobTime {
     }
 
     /**
-     * Whether any creature anywhere could be off the world's clock: a Still World or Between Seconds, a speedster's
+     * Whether any creature anywhere could be off the world's clock: a Freeze or Between Seconds, a speedster's
      * Perception, Selective Stasis, a seal's hold, or a Super that has Sylar. Every mob asks {@link #interval} each tick (its own tick,
      * {@code MobTimeSync}, a gifted mob's moves), and it once looked up each one's gift first even with no field on the
      * server (December 2026 performance audit), so this is asked before anything else.

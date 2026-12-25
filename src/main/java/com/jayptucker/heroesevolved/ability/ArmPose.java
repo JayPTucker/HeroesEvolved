@@ -319,7 +319,7 @@ public enum ArmPose {
     TELE_AWAKEN,
     /** Space-Time (time/TimeMotion): a hand reached at a point in space whose fingers close on it (Singularity); folded
      *  in for a step through space (Blink, the group fold); the blade's return across the body (the stopped finisher's
-     *  cuts); drawn in and clenched, then locked dead still while the world stops or slows (Still World, Between
+     *  cuts); drawn in and clenched, then locked dead still while the world stops or slows (Freeze, Between
      *  Seconds). */
     TIME_CRUSH, TIME_BLINK, TIME_STILL,
     /** Geokinesis (phasing/GeoMotion): the rear fist across from the footing (the shared cross's arms); both fists brought
@@ -581,6 +581,16 @@ public enum ArmPose {
     /** Electrokinesis's Ride the Lightning held (electro/LivingBolt): sinking and drawing in as they come apart, up onto the
      *  toes after the light; and down out of it again, feet first, one hand to the ground, then up and shaking out the hand. */
     ELECTRO_BECOME, ELECTRO_REFORM,
+    /** Space-Time (time/TimeMotion, client/TimePoses). A Second Early, its style: two fingers on the breastbone, a palm put exactly
+     *  there, two fingers behind the knee, not being there, and the slipped blow taken out of the air. */
+    TIME_TAKE, TIME_PALM, TIME_LOW, TIME_SLIPPED, TIME_COUNTER,
+    /** The five moves': a second put in a friend's hand, the thirteenth hour struck, a turn with the blade out, standing somewhere
+     *  faintly (held), one of them held still (held), caught in the air (held), back up a fall, back down a road, sent back where
+     *  they came from, trading places, a hand on one and an eye on another (held), and a second fed to the other you (held). */
+    TIME_GIVE, TIME_THIRTEENTH, TIME_ROUND_CUT, TIME_FAINT, TIME_GRIP, TIME_HANG, TIME_BACKFALL, TIME_BACKPEDAL, TIME_SWAP,
+    TIME_REACH, TIME_FEED,
+    /** Up the rain (held), hanging off a shot (held), a hand on the hilt that isn't there (held), and a friend's hurt put off. */
+    TIME_RIDE, TIME_FACE_OFF, TIME_THOUGHT,
     /** The ending that is undone (endgame/UndoneMotion, client/UndonePoses), shown only by its film (client/hole/UndoneFilm). Blow after
      *  blow (held); thrown the length of the island and rolling (held); everybody else before the fire, and burnt by it (held); the one
      *  who sees it all (held), stops time and goes back (held); and their later self with the sword through his back (held). */

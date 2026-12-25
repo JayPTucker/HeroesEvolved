@@ -1,0 +1,105 @@
+{
+  "name": "Space-Time",
+  "start": "## The idea",
+  "lead": "An old-world power, reworked, with Hiro's sword. It climbs to Level 20 and isn't part of 2.0.",
+  "hero": "Put two fingers on somebody and the next second of their life is yours. Spend it, or give it to a friend. And with Hiro's sword, every cut you make waits in the air until you put the blade away.",
+  "search": "The design plan for a rework of Space-Time Manipulation and Hiro's sword in a Minecraft mod, to read and review beside its moving effect sketches: taking seconds and spending them, cuts that hang in the air until the sword is sheathed, five core moves with six presses each, evolutions, three skill branches, a signature, supers, hidden techniques, what stays and what changes, what needs the sword, and what was chosen. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone draws a sword and makes three cuts in empty air. The cuts stay there. Three monsters walk into them, the sword goes back in its sheath, and all three are hit at once.",
+  "play": {
+    "id": "sword",
+    "from": 2,
+    "still": 72
+  },
+  "colours": {
+    "main": "#ffc865",
+    "mark": "#b9a4ff",
+    "edge": "#4a3c7c",
+    "deep": "#1d1838"
+  },
+  "sketch": {
+    "The idea: take a second, spend a second": "second",
+    "The dial: what you carry": "dial",
+    "Hiro's sword": "sword",
+    "What it adds to the five moves": "swordkeys",
+    "The Thirteenth Hour (the overcharge)": "thirteenth",
+    "Movement and fighting: A Second Early": "style",
+    "Getting around": "rain",
+    "Move evolutions": "evolve",
+    "Signature": "signature",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "Fold Space": "fold",
+    "Between Seconds": "slow",
+    "Rewrite the Moment": "rewrite",
+    "Trade Places": "trade",
+    "The Other You": "other"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-take-a-second-spend-a-second"
+    ],
+    [
+      "One second",
+      "one-second"
+    ],
+    [
+      "The dial",
+      "the-dial-what-you-carry"
+    ],
+    [
+      "Hiro's sword",
+      "hiro-s-sword"
+    ],
+    [
+      "Thirteenth Hour",
+      "the-thirteenth-hour-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-a-second-early"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Other powers",
+      "with-other-powers"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "Who has it",
+      "who-has-it"
+    ],
+    [
+      "Needs the sword",
+      "what-needs-hiro-s-sword"
+    ],
+    [
+      "Choices",
+      "chosen-for-the-user"
+    ]
+  ],
+  "list": "old-powers.js",
+  "state": "You said yes to this on December 24, and it is built. What was chosen for you is near the end, and any of it is easy to change.",
+  "ask": [
+    "chosen-for-the-user",
+    "See what was chosen for you"
+  ]
+}

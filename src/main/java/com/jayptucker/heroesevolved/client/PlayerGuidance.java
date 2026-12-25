@@ -146,6 +146,12 @@ public final class PlayerGuidance {
         if (ClientReserves.get(me, "mirage") != null && ClientLies.all().stream().anyMatch(l -> l.mine() && !l.gone() && l.trueFor(0) < 0 && l.belief(1) >= 2)) due.add(Hint.BELIEF);
         if (ClientReserves.get(me, "entropy") != null && ClientAged.all().stream().anyMatch(b -> !b.worn && b.coming()
                 && java.util.Arrays.stream(b.state).anyMatch(s -> s == com.jayptucker.heroesevolved.entropy.Places.OLD))) due.add(Hint.OLD_THINGS);
+        // Space-Time: a second on the dial, a cut of theirs in the air, and the dial full with the sword to spend it.
+        if (ClientReserves.get(me, "time_manipulation") instanceof ClientReserves.Held dial) {
+            if (dial.amount >= 1 && !dial.surging()) due.add(Hint.SECONDS);
+            if (dial.glow >= 1 && !dial.surging() && mc.player.getMainHandItem().getItem() instanceof com.jayptucker.heroesevolved.item.HiroSwordItem) due.add(Hint.THIRTEENTH);
+        }
+        if (ClientCuts.all().stream().anyMatch(cut -> cut.owner == me && cut.landed < 0 && cut.gone < 0)) due.add(Hint.HANGING);
         if (DuplicationClient.count() > 1) due.add(Hint.SELVES);
         // An electrokinetic with a foe on their line, and anybody on a foe's; a Vibe with somebody's ring in front of them, or just down from a fall.
         for (ClientCircuits.Line line : ClientCircuits.lines()) {

@@ -54,7 +54,6 @@ public final class AbilityEffectRenderer {
 
         Vec3 to = target;
         if (GridEffects.play(level, effect.kind(), origin, target, size, detail)
-                || SingularityEffects.play(level, effect.kind(), origin, target, size, detail)
                 || PhoenixEffects.play(level, effect.kind(), origin, target, size, detail)
                 || ConstructPowerEffects.play(level, effect.kind(), origin, target, size, detail, density)
                 || InvisibilityEffects.play(level, effect.kind(), origin, target, size, detail)

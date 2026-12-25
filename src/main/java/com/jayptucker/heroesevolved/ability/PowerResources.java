@@ -68,6 +68,8 @@ public final class PowerResources {
         SHIMMERS(ModAbilities.MIRAGE_ID, true),
         /** Vibe: the bands of humming light round the forearms, one for every blow in time ({@code vibe/Bands}, the same). */
         BANDS(ModAbilities.VIBE_ID, true),
+        /** Space-Time: seconds, the marks lit on its dial ({@code time/Dial}, the same). */
+        SECONDS(ModAbilities.TIME_MANIPULATION_ID, true),
         /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */
         REGROWTH(ModAbilities.REGENERATION_ID, false),
         /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */
