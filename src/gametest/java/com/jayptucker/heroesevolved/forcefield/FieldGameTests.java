@@ -22,13 +22,20 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.util.Tuple;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -196,6 +203,270 @@ public final class FieldGameTests {
                     h.assertTrue(ran, "(It ran everywhere else.)");
                     return true;
                 }));
+    }
+
+    /** A shot that covers the wall and whoever is behind it in one tick has to be stopped before it flies; one that hits somebody on its own side still does. */
+    @GameTest(template = "rewind_empty", batch = "force_field.fast_shots", timeoutTicks = 1200)
+    public static void theFastestShotStopsAtIt(GameTestHelper h) {
+        Ground s = new Ground(h, 2);
+        s.generator.owned(java.util.UUID.randomUUID(), "Nobody");
+        Mob behind = s.still(EntityType.HUSK, s.at(11, 0, 0)), blown = s.still(EntityType.HUSK, s.at(11, 0, 5)), before = s.still(EntityType.HUSK, s.at(18, 0, -5));
+        BlockPos glass = BlockPos.containing(s.at(11, 3, 5));
+        float[] health = {0};
+        Entity[] shot = {null, null};
+        s.play(List.of(
+                s::up,
+                s.wait(3),
+                () -> {
+                    s.world.setBlock(glass, Blocks.GLASS.defaultBlockState(), 2);
+                    health[0] = before.getHealth();
+                    shot[0] = s.arrow(s.at(20, 1, 0), 14);
+                    s.arrow(s.at(22, 1, -5), 14);
+                    var ball = s.add(EntityType.FIREBALL, s.at(20, 1, 5));
+                    ball.setDeltaMovement(-14, 0, 0);
+                    shot[1] = ball;
+                    return true;
+                },
+                s.wait(4),
+                () -> {
+                    h.assertTrue(behind.getHealth() == behind.getMaxHealth() && blown.getHealth() == blown.getMaxHealth(), "Nobody behind it is hit: " + behind.getHealth() + ", " + blown.getHealth());
+                    h.assertTrue(s.world.getBlockState(glass).is(Blocks.GLASS), "and nothing blown up");
+                    h.assertTrue(!s.inside(shot[0]) && s.off(shot[0]) < 2 && shot[1].isRemoved(), "They end at the wall: " + s.off(shot[0]));
+                    h.assertTrue(before.getHealth() < health[0], "Whoever stands in front of it is hit as anywhere");
+                    return true;
+                }));
+    }
+
+    /**
+     * What other mods do says nothing of a wall, or of who does it: plain magic, an effect with no name to it, a block simply
+     * changed. Done by somebody outside, none of it reaches in, now or put off till later; by somebody inside, all of it does.
+     */
+    @GameTest(template = "rewind_empty", batch = "force_field.reach", timeoutTicks = 1200)
+    public static void whoeverActsFromOutsideFindsNobodyInside(GameTestHelper h) {
+        Ground s = new Ground(h, 2);
+        ServerPlayer owner = s.one(NewPowers.REDSHIFT, s.at(2, 0, 2)), stranger = s.one(NewPowers.SHADE, s.out(17));
+        s.generator.owned(owner.getUUID(), "Owner");
+        Mob in = s.still(EntityType.HUSK, s.out(11)), out = s.still(EntityType.HUSK, s.at(18, 0, 3));
+        BlockPos ore = BlockPos.containing(s.at(10, 0, 3));
+        var everywhere = s.generator.shape().box().inflate(10);
+        var magic = s.world.damageSources().magic();
+        Runnable harm = () -> {
+            in.invulnerableTime = 0;
+            in.hurt(magic, 4);
+            in.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100));
+        };
+        List<Runnable> later = new ArrayList<>();
+        s.play(List.of(
+                s::up,
+                s.wait(3),
+                () -> {
+                    s.world.setBlock(ore, Blocks.IRON_ORE.defaultBlockState(), 2);
+                    Act.by(stranger, () -> {
+                        var found = s.world.getEntitiesOfClass(LivingEntity.class, everywhere);
+                        h.assertTrue(found.contains(out) && found.contains(stranger) && !found.contains(in) && !found.contains(owner), "They find who is out there with them, and nobody inside: " + found);
+                        h.assertTrue(!s.world.getEntities(stranger, everywhere).contains(in), "however they ask");
+                        harm.run();
+                        later.add(new Tuple<>(harm, 1).getA());
+                        later.add(new TickTask(1, harm));
+                        h.assertTrue(s.world.getBlockState(ore).getDestroySpeed(s.world, ore) == -1 && Block.getDrops(s.world.getBlockState(ore), s.world, ore, null).isEmpty(), "To them a block in there is bedrock, and yields nothing");
+                        h.assertTrue(!s.world.destroyBlock(ore, true) && !s.world.setBlockAndUpdate(ore, Blocks.AIR.defaultBlockState()) && s.world.getChunkAt(ore).setBlockState(ore, Blocks.AIR.defaultBlockState(), false) == null, "and doesn't change");
+                        h.assertTrue(!s.world.setBlockAndUpdate(ore.above(), Blocks.FIRE.defaultBlockState()), "They light nothing in there");
+                        Mob called = EntityType.VEX.create(s.world);
+                        called.setPos(s.out(9));
+                        h.assertTrue(!s.world.addFreshEntity(called), "and call nothing up");
+                    });
+                    later.forEach(Runnable::run);
+                    h.assertTrue(in.getHealth() == in.getMaxHealth() && !in.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "No harm came to anybody inside: " + in.getHealth());
+                    Act.by(owner, () -> {
+                        var found = s.world.getEntitiesOfClass(LivingEntity.class, everywhere);
+                        h.assertTrue(found.contains(in) && !found.contains(out), "Whoever acts inside finds who is in there, and nobody outside");
+                        harm.run();
+                        h.assertTrue(s.world.getBlockState(ore).getDestroySpeed(s.world, ore) > 0 && s.world.destroyBlock(ore, false), "and may dig");
+                    });
+                    h.assertTrue(in.getHealth() < in.getMaxHealth() && in.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Inside, harm is harm");
+                    float left = in.getHealth();
+                    owner.setPos(s.out(18));
+                    return left > 0;
+                },
+                s.wait(2),
+                () -> {
+                    float left = in.getHealth();
+                    Act.by(owner, () -> {
+                        harm.run();
+                        h.assertTrue(s.world.setBlockAndUpdate(ore, Blocks.STONE.defaultBlockState()), "Its owner's hands reach in");
+                    });
+                    h.assertTrue(in.getHealth() == left, "but not their harm");
+                    return true;
+                }));
+    }
+
+    /** Nobody's magnet draws anything through it, and nothing thrown at it goes through. */
+    @GameTest(template = "rewind_empty", batch = "force_field.lying", timeoutTicks = 1200)
+    public static void whatLiesInsideStaysThere(GameTestHelper h) {
+        Ground s = new Ground(h, 2);
+        s.generator.owned(java.util.UUID.randomUUID(), "Nobody");
+        ServerPlayer thief = s.one(NewPowers.SHADE, s.out(16)), guest = s.one(NewPowers.REDSHIFT, s.at(-4, 0, 0));
+        ItemEntity[] things = {null, null, null};
+        ExperienceOrb[] orb = {null};
+        s.play(List.of(
+                s::up,
+                s.wait(3),
+                () -> {
+                    for (int i = 0; i < 3; i++) {
+                        things[i] = s.add(EntityType.ITEM, s.at(i == 2 ? 17 : 11, .2, i * 3 - 3));
+                        things[i].setItem(new ItemStack(i == 0 ? net.minecraft.world.item.Items.DIAMOND : net.minecraft.world.item.Items.STICK));
+                        things[i].setDeltaMovement(Vec3.ZERO);
+                    }
+                    orb[0] = s.add(EntityType.EXPERIENCE_ORB, s.at(11, .2, 5));
+                    orb[0].value = 7;
+                    // (As a magnet does: at once, or by a push.)
+                    things[0].setPos(thief.position());
+                    things[0].playerTouch(thief);
+                    orb[0].playerTouch(thief);
+                    things[1].setDeltaMovement(2.6, .1, 0);
+                    things[2].setDeltaMovement(-2.6, .1, 0);
+                    return true;
+                },
+                s.wait(8),
+                () -> {
+                    h.assertTrue(thief.getInventory().isEmpty() && thief.totalExperience == 0, "Nothing of it is had from outside: " + thief.getInventory().items.getFirst() + ", " + thief.totalExperience);
+                    h.assertTrue(things[0].isAlive() && s.inside(things[0]) && s.inside(things[1]), "What lay inside is inside: " + s.off(things[0]) + ", " + s.off(things[1]));
+                    h.assertTrue(!s.inside(things[2]), "and what lay outside isn't: " + s.off(things[2]));
+                    things[0].setPos(guest.position());
+                    things[0].playerTouch(guest);
+                    h.assertTrue(guest.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 1, "Whoever is in there with it picks it up");
+                    return true;
+                }));
+    }
+
+    /** Lightning, and a blast's shove, a block away from it. */
+    @GameTest(template = "rewind_empty", batch = "force_field.weather", timeoutTicks = 1200)
+    public static void lightningAndBlastsBesideItAreNotFeltInside(GameTestHelper h) {
+        Ground s = new Ground(h, 2);
+        s.generator.owned(java.util.UUID.randomUUID(), "Nobody");
+        Mob in = s.still(EntityType.HUSK, s.out(12.9)), out = s.still(EntityType.HUSK, s.at(16, 0, 1.5));
+        ItemEntity[] lies = {null};
+        s.play(List.of(
+                s::up,
+                s.wait(3),
+                () -> {
+                    lies[0] = s.add(EntityType.ITEM, s.at(12.6, .1, 1));
+                    lies[0].setItem(new ItemStack(net.minecraft.world.item.Items.PAPER));
+                    lies[0].setDeltaMovement(Vec3.ZERO);
+                    s.add(EntityType.LIGHTNING_BOLT, s.out(15));
+                    return true;
+                },
+                s.wait(6),
+                () -> {
+                    h.assertTrue(out.getHealth() < out.getMaxHealth(), "(It struck.)");
+                    h.assertTrue(in.getHealth() == in.getMaxHealth() && in.getRemainingFireTicks() <= 0 && lies[0].isAlive(), "It neither hurts, lights nor burns anything inside: " + in.getHealth() + ", " + in.getRemainingFireTicks());
+                    for (BlockPos p : BlockPos.betweenClosed(s.at.offset(-14, 0, -14), s.at.offset(14, 2, 14))) if (s.world.getBlockState(p).is(net.minecraft.tags.BlockTags.FIRE)) h.assertTrue(!s.generator.field().shape().holds(Vec3.atCenterOf(p)), "Fire inside at " + p.subtract(s.at));
+                    var tnt = s.add(EntityType.TNT, s.out(15.2));
+                    tnt.setFuse(1);
+                    return true;
+                },
+                s.wait(4),
+                () -> {
+                    h.assertTrue(out.isDeadOrDying() || out.getHealth() < out.getMaxHealth() - 6, "(It went off.)");
+                    h.assertTrue(in.getHealth() == in.getMaxHealth() && in.getDeltaMovement().horizontalDistance() < .01 && in.position().distanceTo(s.out(12.9)) < .1, "A blast doesn't so much as shove anybody inside: " + in.getDeltaMovement() + " at " + in.position().subtract(s.out(12.9)));
+                    return true;
+                }));
+    }
+
+    /** What holds a wall up is bedrock to everything but its own people's hands, and another mod's machinery that has come in still works from outside. */
+    @GameTest(template = "rewind_empty", batch = "force_field.machines", timeoutTicks = 1200)
+    public static void nothingButItsPeoplesHandsTakesItAway(GameTestHelper h) {
+        Ground s = new Ground(h, 1);
+        ServerPlayer owner = s.one(NewPowers.REDSHIFT, s.at(2, 0, 2)), stranger = s.one(NewPowers.SHADE, s.at(-2, 0, 2));
+        s.generator.owned(owner.getUUID(), "Owner");
+        Entity[] arm = {null, null};
+        BlockPos dispenser = s.at.offset(8, 0, 0);
+        Mob in = s.still(EntityType.HUSK, s.at(3, 0, -3));
+        Runnable tries = () -> h.assertTrue(!s.world.setBlockAndUpdate(s.at, Blocks.AIR.defaultBlockState()) && !s.world.destroyBlock(s.at, true) && !s.world.removeBlock(s.at, false)
+                && s.world.getChunkAt(s.at).setBlockState(s.at, Blocks.AIR.defaultBlockState(), false) == null && s.world.getBlockState(s.at).getDestroySpeed(s.world, s.at) == -1, "It doesn't go");
+        s.play(List.of(
+                s::up,
+                () -> { arm[0] = s.add(EntityType.ITEM_DISPLAY, s.at(12, 0, 0)); arm[1] = s.add(EntityType.ITEM_DISPLAY, s.at(0, 3, 0)); return true; },
+                s.wait(7),
+                () -> { h.assertTrue(s.world.getBlockEntity(s.at) == s.generator, "It is there"); arm[0].setPos(s.at(4, 0, 0)); arm[1].setPos(s.at(0, 4, 0)); return true; },
+                s.wait(3),
+                () -> {
+                    tries.run();
+                    Act.by(stranger, tries);
+                    Act.by(arm[0], tries);
+                    Act.machine(s.world, s.at.offset(3, 0, 0), tries);
+                    Act.machine(s.world, s.at.offset(12, 0, 0), tries);
+                    Act.by(stranger, () -> h.assertTrue(!stranger.gameMode.destroyBlock(s.at), "nor by a stranger's pick"));
+                    Act.by(arm[0], () -> h.assertTrue(!in.hurt(s.world.damageSources().magic(), 1) && s.world.getEntitiesOfClass(Mob.class, in.getBoundingBox()).isEmpty(), "A drill on an arm that has swung in from outside meets nobody"));
+                    Act.by(arm[1], () -> h.assertTrue(s.world.getEntitiesOfClass(Mob.class, in.getBoundingBox()).contains(in), "One that belongs inside does"));
+                    h.assertTrue(!Fields.sweeps(arm[0], in) && Fields.sweeps(arm[1], in), "nor does the arm itself shove them");
+                    // (A machine may set a block down in there, not water; a wire's own change is let through.)
+                    BlockPos free = s.at.offset(5, 0, 5);
+                    Act.machine(s.world, s.at.offset(12, 0, 0), () -> {
+                        h.assertTrue(!s.world.setBlockAndUpdate(free, Blocks.WATER.defaultBlockState()) && s.world.setBlockAndUpdate(free, Blocks.REDSTONE_LAMP.defaultBlockState()), "A plain block, and no water");
+                        h.assertTrue(!s.world.setBlockAndUpdate(free, Blocks.AIR.defaultBlockState()) && s.world.setBlock(free, Blocks.REDSTONE_LAMP.defaultBlockState().setValue(net.minecraft.world.level.block.RedstoneLampBlock.LIT, true), 2), "It can be lit, not taken");
+                    });
+                    s.world.setBlock(dispenser, Blocks.DISPENSER.defaultBlockState().setValue(net.minecraft.world.level.block.DispenserBlock.FACING, Direction.WEST), 2);
+                    ((net.minecraft.world.level.block.entity.DispenserBlockEntity) s.world.getBlockEntity(dispenser)).setItem(0, new ItemStack(net.minecraft.world.item.Items.LAVA_BUCKET));
+                    h.assertTrue(!s.generator.field().shape().holds(Vec3.atCenterOf(dispenser)) && s.generator.field().shape().holds(Vec3.atCenterOf(dispenser.west())), "(The one stands outside, and pours in.)");
+                    s.world.getBlockState(dispenser).tick(s.world, dispenser, s.world.random);
+                    h.assertTrue(s.world.getBlockState(dispenser.west()).isAir(), "A dispenser pours nothing in: " + s.world.getBlockState(dispenser.west()));
+                    Act.by(owner, () -> h.assertTrue(owner.gameMode.destroyBlock(s.at), "Its owner's pick takes it"));
+                    h.assertTrue(s.world.getBlockState(s.at).isAir() && s.generator.isRemoved(), "and it is gone");
+                    return true;
+                }));
+    }
+
+    /** Whose turn it is is noted wherever the server gives somebody one; where no wall stands, nowhere. */
+    @GameTest(template = "rewind_empty", batch = "force_field.turns", timeoutTicks = 1200)
+    public static void everyTurnIsNoted(GameTestHelper h) {
+        Ground s = new Ground(h, 1);
+        ServerPlayer somebody = s.one(NewPowers.REDSHIFT, s.at(2, 0, 2));
+        s.generator.owned(somebody.getUUID(), "Owner");
+        boolean[] seen = new boolean[5];
+        BlockPos machine = s.at.offset(4, 0, 4);
+        java.util.function.Consumer<net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre> own = e -> { if (e.getEntity() == somebody && Act.now() != null && Act.now().who == somebody) seen[2] = true; };
+        Runnable began = () -> {
+            var ticks = new ItemEntity(s.world, s.at.getX() + 3, s.at.getY(), s.at.getZ(), new ItemStack(net.minecraft.world.item.Items.STICK)) {
+                @Override public void tick() { seen[0] |= Act.now() != null && Act.now().who == this; }
+            };
+            s.world.addFreshEntity(ticks);
+            s.added.add(ticks);
+            int[] left = {3};
+            s.world.addBlockEntityTicker(new net.minecraft.world.level.block.entity.TickingBlockEntity() {
+                @Override public void tick() { left[0]--; seen[1] |= Act.now() != null && Act.now().machine && Act.now().from.equals(Vec3.atCenterOf(machine)); }
+                @Override public boolean isRemoved() { return left[0] <= 0; }
+                @Override public BlockPos getPos() { return machine; }
+                @Override public String getType() { return "test"; }
+            });
+        };
+        s.play(List.of(
+                s::up,
+                () -> { began.run(); return true; },
+                s.wait(4),
+                () -> {
+                    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre.class, own);
+                    try { somebody.doTick(); } finally { net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(own); }
+                    new net.neoforged.neoforge.network.handling.ServerPayloadContext(somebody.connection, ResourceLocation.fromNamespaceAndPath("heroesevolved", "test")).enqueueWork(() -> { seen[3] = Act.now() != null && Act.now().who == somebody; });
+                    // (A loop that isn't this thread's, and does what it is given at once.)
+                    var loop = new net.minecraft.util.thread.BlockableEventLoop<Runnable>("test") {
+                        @Override protected Runnable wrapRunnable(Runnable work) { return work; }
+                        @Override protected boolean shouldRun(Runnable work) { return true; }
+                        @Override protected Thread getRunningThread() { return null; }
+                        @Override public void executeIfPossible(Runnable work) { work.run(); }
+                    };
+                    var swing = new net.minecraft.network.protocol.game.ServerboundSwingPacket(net.minecraft.world.InteractionHand.MAIN_HAND) {
+                        @Override public void handle(net.minecraft.network.protocol.game.ServerGamePacketListener theirs) { seen[4] = Act.now() != null && Act.now().who == somebody; }
+                    };
+                    try { net.minecraft.network.protocol.PacketUtils.ensureRunningOnSameThread(swing, somebody.connection, loop); } catch (net.minecraft.server.RunningOnDifferentThreadException expected) { }
+                    String[] whose = {"an entity's tick", "a machine's tick", "a player's own tick", "a mod's packet", "the game's packet"};
+                    for (int i = 0; i < seen.length; i++) h.assertTrue(seen[i], "Not noted: " + whose[i]);
+                    h.assertTrue(Act.now() == null, "and it is nobody's when it is over");
+                    s.generator.on(false);
+                    return true;
+                },
+                s.wait(3),
+                () -> { Act.by(somebody, () -> h.assertTrue(Act.now() == null, "Without a wall nobody counts turns")); return true; }));
     }
 
     /** It burns Forge Energy, whatever feeds it, and gives none back; dry, or with a signal, the wall is gone; fed again, it is back. */
@@ -455,6 +726,12 @@ public final class FieldGameTests {
             added.add(e);
             return e;
         }
+        /** One that stands where it is put, and has no mind of its own. */
+        <T extends Mob> T still(EntityType<T> type, Vec3 where) {
+            T mob = add(type, where);
+            mob.setNoAi(true);
+            return mob;
+        }
         /** One flying at the generator (or away from it, {@code speed} under 0). */
         Arrow arrow(Vec3 from, double speed) {
             Arrow arrow = add(EntityType.ARROW, from);
@@ -488,6 +765,8 @@ public final class FieldGameTests {
             closed = true;
             for (ServerPlayer p : people) { TrueBlue.stop(p); com.jayptucker.heroesevolved.PowerOwnershipTestSupport.release(p); p.discard(); }
             added.forEach(Entity::discard);
+            // (Nothing takes it away while its wall stands.)
+            if (!generator.isRemoved()) { generator.on(false); if (generator.field() != null) generator.work(world); }
             world.removeBlock(at, false);
             for (BlockPos p : BlockPos.betweenClosed(at.offset(-WIDE - 8, -2, -WIDE - 8), at.offset(WIDE + 8, 1, WIDE + 8))) if (!world.getBlockState(p).isAir()) world.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
             for (Entity e : world.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, generator.shape().box().inflate(30))) e.discard();

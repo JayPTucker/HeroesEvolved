@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -50,6 +51,10 @@ public abstract class ForceField {
     /** Whoever was inside when it shut, or has come in rightly since; and where each body outside it last was. */
     final Set<UUID> in = new HashSet<>();
     final Map<UUID, Vec3> outside = new HashMap<>();
+    /** What lies about inside (items, experience) and where: it stays in, as what is in {@link #outside} stays out. */
+    final Map<UUID, Vec3> lying = new HashMap<>();
+    /** What it can't stop but has seen come in (another mod's moving machinery, say): that still acts from outside. */
+    final Set<UUID> foreign = new HashSet<>();
 
     ForceField(ServerLevel level, Shape shape) { this.level = level; this.shape = shape; }
 
@@ -118,19 +123,28 @@ public abstract class ForceField {
     final void reshape(Shape now) {
         if (shape.equals(now)) return;
         shape = now;
-        in.clear();
-        outside.clear();
+        forget();
         if (!standing()) return;
         state = State.SHUTTING;
         since = now();
         burnt = 0;
     }
 
+    private void forget() { in.clear(); outside.clear(); lying.clear(); foreign.clear(); }
     /** Whoever it has shut round is rightly in there. */
     private void settle() {
-        in.clear();
-        outside.clear();
+        forget();
         for (Entity e : level.getEntities((Entity) null, shape.box(), e -> shape.holds(e.position()))) in.add(e.getUUID());
+    }
+
+    /**
+     * Whether whoever's turn {@code act} is takes it from inside. A person counts as inside only if they may be there (they are put
+     * back once a tick, and a blow struck before that is still one from outside); what was seen coming in acts from outside.
+     */
+    final boolean inside(Act act) {
+        boolean there = shape.holds(act.from);
+        if (act.who instanceof Player p) return (there || shape.holds(p.position())) && (in.contains(p.getUUID()) || passes(p));
+        return there && (act.who == null || !foreign.contains(act.who.getUUID()));
     }
 
     /** Every tick, before anything asks it anything. */
@@ -176,8 +190,7 @@ public abstract class ForceField {
         torn = true;
         hit = at;
         burnt = 0;
-        in.clear();
-        outside.clear();
+        forget();
         sound(at, SoundEvents.GLASS_BREAK, 4, .4F);
         sound(at, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), 4, .55F);
         sound(at, SoundEvents.WARDEN_SONIC_BOOM, 3, .6F);

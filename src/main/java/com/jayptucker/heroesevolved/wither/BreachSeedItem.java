@@ -15,6 +15,8 @@ public final class BreachSeedItem extends Item {
         ItemStack stack=player.getItemInHand(hand);
         if(level.isClientSide)return InteractionResultHolder.success(stack);
         var at=player.position().add(player.getLookAngle().multiply(1,0,1).normalize().scale(4));
+        // (Its cage doesn't open on the other side of a force field.)
+        if(com.jayptucker.heroesevolved.forcefield.Fields.parts(level,player.position(),at))return InteractionResultHolder.fail(stack);
         if(!WitherArena.start((ServerLevel)level,at,player.getYRot()))return InteractionResultHolder.fail(stack);
         if(!player.isCreative())stack.shrink(1);
         return InteractionResultHolder.consume(stack);
