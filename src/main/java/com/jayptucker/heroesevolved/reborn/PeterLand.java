@@ -197,7 +197,7 @@ final class PeterLand {
                     "Or put a bar of ballast in a pair of Aerolite Boots. Light as anything, until you crouch in the air, and then you come down like a piano."), held("launch_pad", "counterweight_boots")),
             new Topic(About.MAKE, "Something for when I'm hurt", ALWAYS, k -> List.of(
                     "There's a machine for that, a Synthesis Station. It'll fill you a syringe to mend you, or to get your breath back, or to take the heat off. I looked after people for a living, once. I'd carry one of each.",
-                    "There's stronger. One wakes up whatever's in you, all at once. One makes it learn quicker. And one gets you up again when you ought to be dead. That's the one I'd have given a lot for.",
+                    "There's stronger. One gets a power that's awake up to full roar, all at once. One makes it learn quicker. And one gets you up again when you ought to be dead. That's the one I'd have given a lot for.",
                     "Or build a Cryochamber, and get in. You go in hurt, and you come out cold, and cold's all that's wrong with you."),
                     held("cryochamber", "empty_syringe", "saline_syringe", "healing_syringe", "stamina_syringe", "cooling_syringe", "overcharge_syringe", "practice_syringe", "last_breath_syringe", "buffered_saline")),
             new Topic(About.MAKE, "What do the machines run on?", ALWAYS, k -> List.of(
