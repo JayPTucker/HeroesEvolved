@@ -12,7 +12,7 @@ public final class NewWorldGeometry {
     // Where everyone comes down
     // ------------------------------------------------------------------
 
-    /** Each landing is this far from the nearest other, in blocks: one to two kilometres. */
+    /** In a world with no first town, each landing is this far from the nearest other, in blocks: one to two kilometres. */
     public static final int APART_LEAST = 1000, APART_MOST = 2000;
     /** A spot this close to someone else's landing is never chosen, even when nothing better is found. */
     public static final int NEVER_NEARER = 700;
@@ -22,10 +22,17 @@ public final class NewWorldGeometry {
      */
     public static final int FIRST_WITHIN = 600;
     /**
-     * In a world with a first town ({@code town/FirstTown}) everyone comes down round it: the first this far from its bell,
-     * the others this far, each on a side of it nobody has come down on.
+     * In a world with a first town ({@code town/FirstTown}) everyone comes down close round it, this far from its bell, each
+     * on a side of it nobody has come down on (the user, December 24, 2026: "It would be better if everyone landed near the
+     * town where the quests are and the camera panned over to it properly"). A server sends a player the land ten chunks
+     * round them if it is left as it comes: from here a place between the two has the crater and the town both
+     * ({@code story/prologue/FilmChunks}), so the title's lens can fly from one to the other over real land.
      */
-    public static final int TOWN_FIRST_LEAST = 400, TOWN_FIRST_MOST = 700, TOWN_LEAST = 900, TOWN_MOST = 1500;
+    public static final int TOWN_LEAST = 150, TOWN_MOST = 230;
+    /** Never this close to one of its houses or streets, to the barn or the way there: a strike throws the ground forty blocks. */
+    public static final int TOWN_CLEAR = 60;
+    /** This far from everyone else who came down round it, if it can be; and never closer than that to them. */
+    public static final int TOWN_APART = 110, TOWN_NEVER_NEARER = 64;
     /** Spots looked at before settling for the best land found, then for anything; one in this many is weighed whatever grows there. */
     public static final int LOOKS = 480, LOOKS_EACH = 10;
     /**
@@ -112,6 +119,8 @@ public final class NewWorldGeometry {
     public static final int DEBRIS = 3;
     /** They land this far from you: near enough to see them strike, far enough to go looking. */
     public static final int DEBRIS_NEAR = 140, DEBRIS_FAR = 420;
+    /** And never this close to the first town, its barn or the way there, nor to where anyone else came down. */
+    public static final int DEBRIS_CLEAR = 48;
     /** The first starts falling this long after you strike, the next ones this far apart, each falling for this long. */
     public static final int DEBRIS_FROM = 150, DEBRIS_GAP = 170, DEBRIS_FALL = 200;
     /** A piece of the End, as it lies in its crater: this wide, and this many Aerolite ores in it at least and at most. */

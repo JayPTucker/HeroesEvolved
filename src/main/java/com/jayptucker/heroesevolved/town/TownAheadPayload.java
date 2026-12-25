@@ -7,6 +7,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
@@ -20,6 +21,8 @@ public record TownAheadPayload(Optional<Place> town, boolean arrived) implements
      */
     public record Place(BlockPos bell, BlockPos lamp, BlockPos boards, boolean hidden, boolean dark, List<BlockPos> lights) {
         public static final int MOST_LIGHTS = 64;
+        /** On the town's ground between the bell and the lamp's foot, nearer that: what the volume's title looks at. */
+        public Vec3 middle() { return Vec3.atBottomCenterOf(bell.below()).lerp(Vec3.atBottomCenterOf(lamp.atY(bell.getY() - 1)), .6); }
         static final StreamCodec<RegistryFriendlyByteBuf, Place> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Place::bell,
                 BlockPos.STREAM_CODEC, Place::lamp, BlockPos.STREAM_CODEC, Place::boards, ByteBufCodecs.BOOL, Place::hidden, ByteBufCodecs.BOOL, Place::dark,
                 BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list(MOST_LIGHTS)), Place::lights, Place::new);
