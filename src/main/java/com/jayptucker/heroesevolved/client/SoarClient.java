@@ -45,8 +45,9 @@ public final class SoarClient {
     private static boolean surfing(ClientReserves.Held h) { return h != null && h.power.equals("aurora") && h.flag(AuroraService.BOARD); }
     private static boolean sunflying(ClientReserves.Held h) { return h != null && h.power.equals("sunborn") && h.flag(SunbornService.FLYING); }
     private static boolean running(ClientReserves.Held h) { return h != null && h.power.equals("overgrowth") && h.flag(com.jayptucker.heroesevolved.overgrowth.OvergrowthService.RUNNING); }
+    private static boolean wired(ClientReserves.Held h) { return h != null && h.power.equals("electrokinesis") && h.flag(com.jayptucker.heroesevolved.electro.ElectroMoves.WIRE); }
     public static boolean active() { ClientReserves.Held h = held(); return surfing(h) || sunflying(h)
-            || running(h); }
+            || running(h) || wired(h); }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -56,8 +57,9 @@ public final class SoarClient {
         boolean down = input && mc.options.keyJump.isDown();
         if (down && !jumpWasDown) {
             long now = mc.level.getGameTime();
-            // The server knows whether they can, and which way of flying it is.
-            if (now - lastJump <= 7 && now >= lastJump) { PacketDistributor.sendToServer(SoarPayload.of(SoarPayload.TOGGLE)); lastJump = -1000; } else lastJump = now;
+            // The server knows whether they can, and which way of flying it is. On a wire one press steps off it, and the next throws another.
+            if (wired(h)) { PacketDistributor.sendToServer(SoarPayload.of(SoarPayload.TOGGLE)); lastJump = now; }
+            else if (now - lastJump <= 7 && now >= lastJump) { PacketDistributor.sendToServer(SoarPayload.of(SoarPayload.TOGGLE)); lastJump = -1000; } else lastJump = now;
         }
         jumpWasDown = down;
         if (!active() || mc.player.tickCount % 2 != 0) return;
@@ -105,6 +107,8 @@ public final class SoarClient {
         if (h != null && h.power.equals("entropy")) { streaks(h, gauges); return; }
         if (h != null && h.power.equals("duplication")) { DuplicationClient.gauges(h, gauges); return; }
         if (h != null && h.power.equals("mirage")) { shimmers(h, gauges); return; }
+        if (h != null && h.power.equals("electrokinesis")) { rungs(h, gauges); return; }
+        if (h != null && h.power.equals("vibe")) { bands(h, gauges); return; }
         if (h == null || !ClientPowerState.holds(h.power.equals("aurora") ? Resource.LODES : Resource.DAYLIGHT)) return;
         boolean aurora = h.power.equals("aurora");
         int color = h.spent() ? SPENT : aurora ? AURORA : SUN;
@@ -216,6 +220,35 @@ public final class SoarClient {
         if (h.spent() || h.glowShown <= .02F && !h.burning()) return;
         int tint = h.burning() && flash || ready && flash ? 0xFFFFFFFF : BELIEVED;
         gauges.add(Gauge.ring(h.burning() ? 1 : h.glowShown, tint).middle(h.burning() ? "!" : ready ? "OK" : Integer.toString(Math.round(h.glowShown * 100)), tint).label(h.burning() ? "END IT" : "HEATSTROKE", ready || h.burning() ? tint : HudGauges.LABEL));
+    }
+
+    private static final int ION = 0xFF84D5FF, LIVE = 0xFFEAF5FF, INDIGO = 0xFF6E78E8;
+    /** Electrokinesis's: a pip for every rung, lit while it is home (what is out on the line is the pale part of the ring), and how wide the arc between the palms stands. */
+    private static void rungs(ClientReserves.Held h, List<Gauge> gauges) {
+        if (!ClientPowerState.holds(Resource.CHARGE)) return;
+        int room = Math.max(1, Math.round(h.capacity)), home = Math.clamp((int) (h.shown + .02F), 0, room);
+        boolean flash = HudGauges.flash(), ready = h.glow >= 1 && !h.surging() && !h.spent();
+        int color = h.spent() ? SPENT : h.surging() ? flash ? 0xFFFFFFFF : LIVE : ION;
+        Gauge ring = Gauge.ring(h.spent() ? 0 : h.surging() ? 1 : h.shown / room, color).middle(h.surging() ? "∞" : Integer.toString(home)).pips(room, h.surging() ? room : home, h.surging() ? LIVE : ION)
+                .label(h.spent() ? "FUSE BLOWN" : "RUNGS", h.spent() ? SPENT : HudGauges.LABEL);
+        if (h.away > 0 && !h.surging() && !h.spent()) ring.ghost(Math.min(1, (h.shown + h.away) / room), 0x8084D5FF);
+        gauges.add(ring);
+        if (h.spent() || h.glowShown <= .02F && !h.surging()) return;
+        int tint = (h.burning() || ready) && flash ? 0xFFFFFFFF : h.burning() ? INDIGO : LIVE;
+        gauges.add(Gauge.ring(h.surging() ? 1 : h.glowShown, tint).middle(h.burning() ? "!" : h.surging() ? "" : ready ? "OK" : Integer.toString(Math.round(h.glowShown * 100)), tint)
+                .label(h.burning() ? "END IT" : "ARC FLASH", ready || h.surging() ? tint : HudGauges.LABEL));
+    }
+
+    private static final int HUMMING = 0xFF9FF2EE, HOT = 0xFFFFA552;
+    /** Vibe's: a pip for every band on the forearms (the arms say the same), and with them all on, whether Feedback is ready or already turning on them. */
+    private static void bands(ClientReserves.Held h, List<Gauge> gauges) {
+        if (!ClientPowerState.holds(Resource.BANDS)) return;
+        int room = Math.max(1, Math.round(h.capacity)), on = Math.clamp((int) (h.shown + .02F), 0, room);
+        boolean flash = HudGauges.flash(), ready = h.glow >= 1 && !h.surging() && !h.spent();
+        int color = h.spent() ? SPENT : (h.burning() || ready) && flash ? 0xFFFFFFFF : h.surging() || ready ? HOT : HUMMING;
+        gauges.add(Gauge.ring(h.spent() ? 0 : h.surging() ? 1 : h.shown / room, color).middle(h.burning() ? "!" : h.surging() ? "∞" : ready ? "OK" : Integer.toString(on), h.surging() || ready ? color : 0xFFFFFFFF)
+                .pips(room, h.surging() ? room : on, h.surging() || ready ? HOT : HUMMING)
+                .label(h.spent() ? "OUT OF TUNE" : h.burning() ? "END IT" : h.surging() || ready ? "FEEDBACK" : "BANDS", h.spent() ? SPENT : h.surging() || ready ? HOT : HudGauges.LABEL));
     }
 
     private static int level() {

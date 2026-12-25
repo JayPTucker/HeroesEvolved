@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
-import com.jayptucker.heroesevolved.electro.ElectroService;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.expansion.AdvancedTechniques;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
@@ -101,7 +100,7 @@ public final class SkillAnimationsPreview {
         if (mc.player == null || mc.level == null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (cleanHud) mc.getToasts().clear();
-        ResourceLocation electro = ModAbilities.ELECTROKINESIS_ID, speed = ModAbilities.SUPERSPEED_ID;
+        ResourceLocation speed = ModAbilities.SUPERSPEED_ID;
         switch (++worldTicks) {
             case 200 -> {
                 cleanHud = true;
@@ -109,89 +108,17 @@ public final class SkillAnimationsPreview {
                 onServer(mc, p -> {
                     com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
                     p.serverLevel().setDayTime(12300);
-                    power(p, electro);
+                    power(p, speed);
                     // Survival: a creative player's hits ignore the targets' invulnerability and kill them.
                     p.setGameMode(GameType.SURVIVAL);
                     p.getAbilities().flying = false; p.onUpdateAbilities();
                     place(p, 1200, 0, 0, 5);
                 });
             }
-            // ---------------- Electrokinesis ----------------
-            // Ball Lightning: palms cupped round the forming orb, then pushed out.
-            case 230 -> onServer(mc, p -> check(ElectroService.ballLightning(p, 5), "ball lightning cast"));
-            case 232 -> pending = "e1-ball-cup-front.png";
-            case 236 -> pending = "e1-ball-push-front.png";
-            case 260 -> { mc.options.setCameraType(CameraType.FIRST_PERSON); onServer(mc, p -> { place(p, 1200, 0, 0, 5); ElectroService.ballLightning(p, 5); }); }
-            case 262 -> pending = "e1-ball-cup-firstperson.png";
-            // Arc Lance: a braced, dead-straight shot.
-            case 290 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                onServer(mc, p -> { place(p, 1200, 20, 0, 2); mob(p, EntityType.PILLAGER, 1200, 36); });
-            }
-            case 296 -> onServer(mc, p -> check(SkillActionService.activate(context(p, electro), 0), "arc lance"));
-            case 299 -> pending = "e2-lance-back.png";
-            case 304 -> pending = "e2-lance-breaking.png";
-            case 320 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); onServer(mc, p -> SkillActionService.activate(context(p, electro), 0)); }
-            case 323 -> pending = "e2-lance-front.png";
-            case 340 -> { mc.options.setCameraType(CameraType.FIRST_PERSON); onServer(mc, p -> SkillActionService.activate(context(p, electro), 0)); }
-            case 343 -> pending = "e2-lance-firstperson.png";
-            // Circuit Thread: a palm on the metal, current crawling block to block.
-            case 360 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                onServer(mc, p -> {
-                    for (int z = 52; z <= 60; z++) p.serverLevel().setBlockAndUpdate(new BlockPos(1200, -60, z), Blocks.IRON_BLOCK.defaultBlockState());
-                    for (int x = 1201; x <= 1204; x++) p.serverLevel().setBlockAndUpdate(new BlockPos(x, -60, 60), Blocks.IRON_BLOCK.defaultBlockState());
-                    mob(p, EntityType.PILLAGER, 1201, 57);
-                    place(p, 1200, 50, 0, 25);
-                });
-            }
-            case 366 -> onServer(mc, p -> check(ExpansionSkills.activate(context(p, electro), "circuit_thread"), "circuit thread"));
-            case 368 -> pending = "e3-thread-a.png";
-            case 373 -> pending = "e3-thread-b.png";
-            case 380 -> pending = "e3-thread-c.png";
-            // Overcharge: current climbs the body, then flares off the chest.
-            case 400 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-                onServer(mc, p -> { place(p, 1220, 0, 0, 5); check(SkillActionService.activate(context(p, electro), 2), "overcharge"); });
-            }
-            case 405 -> pending = "e4-overcharge-climb.png";
-            case 412 -> pending = "e4-overcharge-flare.png";
-            // Ground Sink: a palm driven down, a rod of current left standing; cast again to discharge.
-            case 430 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                onServer(mc, p -> { place(p, 1240, 0, 0, 45); check(ExpansionSkills.activate(context(p, electro), "ground_sink"), "ground sink"); });
-            }
-            case 432 -> pending = "e5-sink-drive.png";
-            case 445 -> onServer(mc, p -> place(p, 1240, -3, 0, 30));
-            case 452 -> pending = "e5-sink-rod.png";
-            case 470 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                onServer(mc, p -> {
-                    mob(p, EntityType.PILLAGER, 1243, 5); mob(p, EntityType.PILLAGER, 1237, 6);
-                    check(ExpansionSkills.activate(context(p, electro), "ground_sink"), "ground sink discharge");
-                });
-            }
-            case 473 -> pending = "e5-sink-burst-a.png";
-            case 479 -> pending = "e5-sink-burst-b.png";
-            // Arc Lattice: three anchors flicked onto the ground, wired together.
-            case 500 -> onServer(mc, p -> { place(p, 1260, 0, -25, 35); check(ExpansionSkills.activate(context(p, electro), "arc_lattice"), "lattice 1"); });
-            case 502 -> pending = "e6-lattice-point.png";
-            case 506 -> onServer(mc, p -> { place(p, 1260, 0, 0, 28); ExpansionSkills.activate(context(p, electro), "arc_lattice"); });
-            case 512 -> onServer(mc, p -> { place(p, 1260, 0, 30, 38); ExpansionSkills.activate(context(p, electro), "arc_lattice"); });
-            case 520 -> onServer(mc, p -> place(p, 1260, -3, 0, 30));
-            case 526 -> pending = "e6-lattice-wires.png";
-            // Ride the Lightning: the arms flung back as the body becomes the bolt.
-            case 550 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                onServer(mc, p -> { place(p, 1280, 0, 0, 4); check(ElectroService.rideTheLightning(p, 5), "ride the lightning"); });
-            }
-            case 552 -> pending = "e7-ride-back.png";
-            case 570 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); onServer(mc, p -> { place(p, 1290, 0, 0, 4); ElectroService.rideTheLightning(p, 5); }); }
-            case 572 -> pending = "e7-ride-front.png";
             // ---------------- Superspeed ----------------
             case 600 -> {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-                onServer(mc, p -> { ElectroService.forget(p); power(p, speed); place(p, 1300, 0, 0, 5); });
+                onServer(mc, p -> { power(p, speed); place(p, 1300, 0, 0, 5); });
             }
             // Reflex Focus: guard up, rings closing in.
             case 620 -> onServer(mc, p -> check(SpeedService.skill(context(p, speed), 0), "reflex focus"));

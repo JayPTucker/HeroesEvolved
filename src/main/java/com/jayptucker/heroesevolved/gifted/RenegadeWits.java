@@ -137,6 +137,10 @@ final class RenegadeWits {
         return best;
     }
 
+    /** An electrokinetic goes to whoever it can't walk to as lightning, this often at most. */
+    static final int BOLTS = 160;
+    private int boltAt;
+
     /** Where to stand for {@code move}: its band, {@code [near, far]} blocks from the foe. */
     static double[] band(MobMoves.Move move) {
         double near = Math.max(2, move.minRange() + BAND_IN), far = move.maxRange() - BAND_OUT;
@@ -171,6 +175,12 @@ final class RenegadeWits {
             return;
         }
         if (stuck()) {
+            // Lightning gets where legs don't: up a ledge, over a gap (never through a wall: MobBolt).
+            if (now >= boltAt && com.jayptucker.heroesevolved.ability.registry.ModAbilities.ELECTROKINESIS_ID.equals(g.movePower()) && unreachable(target)) {
+                boltAt = now + BOLTS;
+                Vec3 to = MobBolt.beside(mob, target, 3.5);
+                if (to != null && MobBolt.go(g, to, 3 * g.strength())) { lastAt = null; lastDistance = Double.MAX_VALUE; return; }
+            }
             if (mob.onGround()) mob.getJumpControl().jump();
             if (now - progressAt >= STUCK_TICKS * 2 || (now - progressAt) % 20 == 0 && unreachable(target)) {
                 // Leave them be a while: it goes back to the town, and they have to come down to it.

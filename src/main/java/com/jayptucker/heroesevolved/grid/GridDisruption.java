@@ -323,6 +323,15 @@ public final class GridDisruption {
         return true;
     }
 
+    /** Ends a {@link #stall} early (Electrokinesis's Jump Start). True if the machine at {@code pos} was stalled. */
+    public static boolean wake(ServerPlayer source, ServerLevel level, BlockPos pos) {
+        Map<BlockPos, Long> stalls = STALLS.get(level);
+        if (stalls == null || !stalls.containsKey(pos) || !WorldMutationPolicy.mayUse(source, level, pos)) return false;
+        // Due now, so the tick that ends every stall ends this one the way it ends them all.
+        stalls.put(pos.immutable(), level.getGameTime());
+        return true;
+    }
+
     /**
      * Pushes up to {@code amount} FE into the machine at {@code pos} (lightning landing on it). Returns what
      * it accepted. A machine inside a pulse takes nothing: the field eats the current.

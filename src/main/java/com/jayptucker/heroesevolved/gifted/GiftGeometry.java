@@ -28,15 +28,20 @@ public final class GiftGeometry {
     public static final double DRENCH = 3;
     /** Geokinesis's pillar, rising under a spot fixed when it starts. */
     public static final double PILLAR = 1.6;
+    /** Electrokinesis: the sky's strike round its mark, and how far a Dead Short's ring reaches (past its edge the line lets go). */
+    public static final double STRIKE = 2.5, DEAD_SHORT = 8;
+    /** Vibe's floor that drops out of the sky. */
+    public static final double RIFT = 3;
+    /** How long the two warnings take to fill ({@code GIFT_STRIKE_WARN}, {@code GIFT_RIFT_ZONE}): their moves' own windups. They stay a moment full. */
+    public static final int STRIKE_FILLS = 30, RIFT_FILLS = 26;
     /** Power Amplification's red storm. */
     public static final double RED_STORM = 6;
     /**
      * Moves that fix a spot ({@code GiftedMob.mark}) and how far round it their hit lands, as their landing reads it:
-     * what {@code combat/Telegraphs} warns of. Storm Surge's three strikes, three blocks apart across the line, are one
-     * circle round the middle one.
+     * what {@code combat/Telegraphs} warns of.
      */
     private static final Map<String, Double> MARKED = Map.ofEntries(
-            Map.entry("thunderstrike", 2.5), Map.entry("storm_surge", 5.5), Map.entry("firestorm", 4.5),
+            Map.entry("thunderstrike", STRIKE), Map.entry("frequency_lock", RIFT), Map.entry("breach_step", MobVibe.REACH), Map.entry("firestorm", 4.5),
             Map.entry("whirlwind", WHIRLWIND), Map.entry("dive", MobMoves.DIVE_RADIUS), Map.entry("pillar_ambush", PILLAR),
             Map.entry("assembled_crossfire", 2.7), Map.entry("shard_storm", 4.2), Map.entry("drench", DRENCH), Map.entry("geyser", 2.5));
     /** Moves whose mark sets a lane out from the caster: its half width, and how long it runs (0: to the mark). */
@@ -53,7 +58,8 @@ public final class GiftGeometry {
 
     private static final Map<String, Double> AROUND = Map.of(
             "tk_storm", TK_STORM, "cold_snap", COLD_SNAP, "blizzard", BLIZZARD, "meltdown_pulse", MELTDOWN,
-            "ground_pound", GROUND_POUND, "sonic_burst", SONIC_BURST, "red_storm", RED_STORM, Guards.BURSTS, GuardGeometry.BURST);
+            "ground_pound", GROUND_POUND, "sonic_burst", SONIC_BURST, "red_storm", RED_STORM, Guards.BURSTS, GuardGeometry.BURST,
+            "storm_surge", DEAD_SHORT);
 
     /**
      * How far a move that bursts out of the caster itself reaches, or 0 for one that doesn't. The cast ring at its feet

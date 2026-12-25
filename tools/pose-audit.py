@@ -46,6 +46,7 @@ POSERS = [JAVA / "client" / name for name in
            "EntropyPoses.java",
            "DuplicationPoses.java",
            "MiragePoses.java",
+           "ElectroPoses.java", "VibePoses.java",
            "RebornPoses.java",
            "TrueBluePoses.java")]
 # Files that only read or draw a gesture: naming one there does not show it to anybody.

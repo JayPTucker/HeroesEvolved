@@ -206,8 +206,9 @@ public final class VibeBreachAngleGameTests {
         h.assertTrue(VibeGeometry.channelTicks(1) == 30 && VibeGeometry.channelTicks(5) == 18 && VibeGeometry.channelTicks(9) == 14,
                 "The beam: 30 ticks at Level 1, 18 at 5, 14 at 9");
         h.assertTrue(!VibeGeometry.punches(9) && VibeGeometry.punches(VibeGeometry.PUNCH_LEVEL)
-                && VibeGeometry.punchTicks(10) == 8 && VibeGeometry.punchTicks(20) == 3,
-                "From Level 10 a punch cracks it open: 8 ticks, down to 3 at Level 20");
+                && VibeGeometry.punchTicks(10) == 8 && VibeGeometry.punchTicks(13) == 7
+                && VibeGeometry.punchTicks(VibeGeometry.INSTANT_LEVEL) == 0 && VibeGeometry.punchTicks(20) == 0,
+                "From Level 10 a punch cracks it open in 8 ticks, and from Level 14 it is open as the fist lands");
         h.succeed();
     }
 
@@ -238,6 +239,8 @@ public final class VibeBreachAngleGameTests {
         done(h, runner, List.of(), () -> {
             try {
                 for (ServerPlayer p : List.of(still, runner)) {
+                    // Where it still takes a moment to crack open: from Level 14 there is hardly any way to run in the time.
+                    PlayerProgressionService.setPowerLevel(p, VibeGeometry.PUNCH_LEVEL);
                     if (p == runner) p.setDeltaMovement(0, 0, .3);
                     com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAssignedAction(p,
                             com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY, false);

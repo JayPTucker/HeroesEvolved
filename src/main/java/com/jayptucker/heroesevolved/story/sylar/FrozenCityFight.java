@@ -184,6 +184,8 @@ public final class FrozenCityFight {
         @Nullable Vec3 perch;
         int perchAge = -1, leap = -1;
         Vec3 leapFrom = Vec3.ZERO, leapTo = Vec3.ZERO;
+        /** He is making that leap as lightning. */
+        boolean bolt;
         float perchDown;
         final List<Vec3> perches = new ArrayList<>();
         /** The Light: rising for it; whether it is the fireball's breath instead; falling off a roof (ticks, or -1). */
