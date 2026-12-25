@@ -37,7 +37,7 @@ public final class FilmRoll {
     /** How long a frame waits for what is being built round them, in ms. */
     private static final int BUILD_MOST = Integer.getInteger("heroes.preview.settle", 250);
     /** Where the computer's sound goes in a live run ({@code [wave] file} of OpenAL Soft's own settings): how much of it there is at each mark. */
-    private static final String WAVE = System.getProperty("heroes.preview.wave", "");
+    static final String WAVE = System.getProperty("heroes.preview.wave", "");
 
     private static boolean clocked, rolling, done;
     private static int frames, filmed;

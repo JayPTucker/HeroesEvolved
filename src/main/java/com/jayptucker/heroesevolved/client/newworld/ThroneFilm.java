@@ -180,6 +180,7 @@ public final class ThroneFilm {
     // ------------------------------------------------------------------ what is heard
 
     private static void sound(int at) {
+        // MUSIC HOOK (the user's own cue): under the whole scene, from the black before it to the cut after "find out".
         if (at == 0) here(SoundEvents.RESPAWN_ANCHOR_AMBIENT, new Vec3(68, 12, MIDDLE), 1.6F, .5F);
         // Its feet, every one of them where it lands: iron grating outside, then plate, then stone. Before there is anything to see.
         double went = strides(at), was = strides(at - 1);

@@ -205,8 +205,10 @@ again. Rules from it:
   user's PC: the live runs below write it to a file, and `uitest/MusicLog` says where the music should be and is.
 - **To judge it with the picture:** the talk was filmed with `ending-film.init.gradle` (`-Pfrom=1000 -Pto=2560`: 78 seconds of film in nine minutes), the
   rest with `arrival-film.init.gradle` (it gave up before the longer ending was over; it waits two minutes for the last cut now).
-  Live runs came out silent but for their last ten seconds (`-Plive=true -Psound=true -Pwave=`): voice chat opened the same file later and
-  wrote its silence over the game's sound. `tools/preview-result.gradle` turns it off in a run with `-Pwave`. One file sent to the project's folder must be under 20 MiB: two passes at a fixed rate, in two parts.
+  Live runs came out silent but for their last ten seconds (`-Plive=true -Psound=true -Pwave=`): voice chat's client opens a
+  speaker as a player joins, singleplayer and its own server switched off included: the same file again, with its silence written over the game's sound from
+  the start. `uitest/MusicLog` closes that speaker in a run with `-Pwave`. What was there before they joined is lost, and the file's header
+  counts only the voice chat's: read the samples after `data` yourself. One file sent to the project's folder must be under 20 MiB: two passes at a fixed rate, in two parts.
 
 ### Reusable patterns from the first recorded track
 

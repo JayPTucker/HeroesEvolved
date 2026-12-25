@@ -8,23 +8,14 @@
 //  - no file: the game stopped before the driver finished (a crash, or the window closed by hand), and the run fails;
 //  - a line with FAIL in it (from PreviewQuiet.report): the run fails and prints those lines;
 //  - otherwise the run passes.
-// A run whose sound goes to a file (-Pwave=FILE) also gets no voice chat: that opens the same file ten seconds after the
-// game does and writes its own silence over everything but the last ten seconds.
 // It only touches files and providers at execution time, as the configuration cache requires.
 
 tasks.named('runClient').configure { task ->
     task.ignoreExitValue = true
     def directory = task.gameDirectory
-    def recorded = project.hasProperty('wave')
     task.doFirst {
         // A result left by an earlier run must never pass this one.
         new File(directory.get().asFile, 'preview-result.txt').delete()
-        if (recorded) {
-            def voice = new File(directory.get().asFile, 'config/voicechat/voicechat-client.properties')
-            voice.parentFile.mkdirs()
-            def kept = voice.exists() ? voice.readLines('UTF-8').findAll { !it.startsWith('run_local_server=') } : ['config_version=1']
-            voice.setText((kept + 'run_local_server=false').join('\n') + '\n', 'UTF-8')
-        }
     }
     task.doLast { t ->
         def where = directory.get().asFile
