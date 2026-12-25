@@ -563,6 +563,9 @@ public enum ArmPose {
     /** The hinge of Chain Reaction (held), the leap of Pile On, elbows linked (held), Plus One's hand held out, and the
      *  awakening (held). */
     DUP_CHAIN, DUP_PILE, DUP_ARMS, DUP_PLUS, DUP_AWAKEN,
+    /** Out of lives in the End (endgame/SpentMotion, client/CutPoses): down on one knee, a fist on the ground, catching their
+     *  breath (held); up off it again; and hung in the air in Sylar's hold (held). */
+    END_SPENT, END_SPENT_UP, END_HUNG,
     /** Mirage (mirage/MirageMotion, client/MiragePoses). The show: the arm goes wide and they are meant to watch it (the wolf, driven
      *  (held), out of the sky, the herd, the giant, leading it (held)). The look: the head goes where the thing isn't (hush, a point
      *  over the shoulder, both ways at once, stirring them up (held)). The mime: hands on something that isn't there (a wall put up,

@@ -84,6 +84,8 @@ public final class LastCut {
     private boolean burst;
     /** Who here can stop time, and tries to in the hole's pull ({@link HaltGeometry}): the stabber if they can; or null. */
     private @Nullable ServerPlayer holder;
+    /** Nobody beat him: he has all of them in his hand first ({@link GraspGeometry}). Null for a death he was beaten to. */
+    @Nullable Grasp grasp;
     /** The console's showing (DeathRehearsal): seen and heard the same, with no sword lost and time left whole. */
     private boolean show;
 
@@ -147,15 +149,20 @@ public final class LastCut {
      * {@code killer} the one who struck last.
      */
     static LastCut begin(ServerLevel level, SylarEntity sylar, List<ServerPlayer> watching, @Nullable Entity killer, double floor) {
-        return begin(level, sylar, watching, killer, floor, false);
+        return begin(level, sylar, watching, killer, floor, false, false);
+    }
+
+    /** They are all out of lives ({@link Spent}): it begins with every one of them in his hand ({@link GraspGeometry}). */
+    static LastCut grasping(ServerLevel level, SylarEntity sylar, List<ServerPlayer> watching, double floor) {
+        return begin(level, sylar, watching, null, floor, false, true);
     }
 
     /** The console showing it to {@code p} (DeathRehearsal), who runs him through with Hiro's sword, carried or not. */
-    static LastCut show(ServerLevel level, SylarEntity sylar, ServerPlayer p, double floor) {
-        return begin(level, sylar, List.of(p), p, floor, true);
+    static LastCut show(ServerLevel level, SylarEntity sylar, ServerPlayer p, double floor, boolean grasping) {
+        return begin(level, sylar, List.of(p), p, floor, true, grasping);
     }
 
-    private static LastCut begin(ServerLevel level, SylarEntity sylar, List<ServerPlayer> watching, @Nullable Entity killer, double floor, boolean show) {
+    private static LastCut begin(ServerLevel level, SylarEntity sylar, List<ServerPlayer> watching, @Nullable Entity killer, double floor, boolean show, boolean grasping) {
         Vec3 fell = sylar.position();
         Vec3 heart = heart(level, fell, floor);
         Vec3 ground = heart == null ? ground(level, fell, floor) : heart;
@@ -189,14 +196,16 @@ public final class LastCut {
         // The hole sweeps them in in this order, the wounded stabber last; but whoever can stop time before anyone (Inrush.begin).
         for (ServerPlayer p : watching) if (p != stabber) SCENE.put(p.getUUID(), p);
         if (stabber != null) SCENE.put(stabber.getUUID(), stabber);
-        sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.STAGGER, false, false);
+        // (Beaten, he staggers out of the air. With all of them out of lives there is nothing the matter with him yet.)
+        sylar.inheritancePose(sylar.phase(), grasping ? SylarEntity.Pose.NONE : SylarEntity.Pose.STAGGER, false, false);
         sylar.setDeltaMovement(Vec3.ZERO);
-        sylar.setPos(LastCutGeometry.arriving(ground, 0));
+        sylar.setPos(grasping ? ground : LastCutGeometry.arriving(ground, 0));
         cut.reckoning = Reckoning.begin(level, sylar, ground, facing, floor, show);
-        cut.gather();
-        cut.face();
+        cut.gather(grasping);
+        if (grasping) cut.start += GraspGeometry.GRASP;
+        cut.face(-cut.lead());
         cut.send();
-        HeroesEvolved.LOGGER.info("Sylar's last cut: {} {} with {}", stabber == null ? "nobody" : stabber.getGameProfile().getName(),
+        HeroesEvolved.LOGGER.info("Sylar's last cut{}: {} {} with {}", grasping ? " (everyone is out of lives, and in his hand first)" : "", stabber == null ? "nobody" : stabber.getGameProfile().getName(),
                 blink ? "blinks in" : "rushes in", blade.isEmpty() ? "nothing" : blade.getHoverName().getString());
         return cut;
     }
@@ -299,8 +308,9 @@ public final class LastCut {
     private Vec3 to() { return reckoning == null ? new Vec3(0, 1, 0).cross(facing).normalize() : reckoning.to; }
 
     /** Everyone watching is set down round him, facing him, and the stabber's landing is chosen. */
-    private void gather() {
+    private void gather(boolean grasping) {
         Vec3 to = to();
+        List<GraspGeometry.Held> held = new ArrayList<>();
         int slot = 0;
         // The stabber nearest: they are the last in the scene's order.
         List<ServerPlayer> all = new ArrayList<>(SCENE.values());
@@ -309,13 +319,18 @@ public final class LastCut {
             if (p.level() != level || !p.isAlive()) continue;
             Vec3 at = null;
             for (int tries = 0; tries < 60 && at == null; tries++) {
-                Vec3 mark = LastCutGeometry.gathered(slot++, ground, facing, to);
+                Vec3 mark = grasping ? GraspGeometry.mark(slot++, ground, facing, to) : LastCutGeometry.gathered(slot++, ground, facing, to);
                 Double top = top(level, mark, ground.y + 4, ground.y - 6);
                 if (top != null && stands(level, new Vec3(mark.x, top, mark.z))) at = new Vec3(mark.x, top, mark.z);
             }
             // Nowhere to stand out there (an island blown to pieces): beside him.
             if (at == null) at = ground;
             EndBattle.place(p, level, at, LastCutGeometry.yaw(LastCutGeometry.facing(at, ground, facing.reverse())), 4);
+            if (!p.isSpectator()) held.add(new GraspGeometry.Held(p.getId(), at));
+        }
+        if (grasping) {
+            if (reckoning != null) held.addAll(reckoning.held());
+            grasp = new Grasp(this, held);
         }
         if (stabber != null) {
             left = stabber.position();
@@ -475,6 +490,23 @@ public final class LastCut {
     /** From his last hit until his last words are over: the cut, what they say to him, his last words. */
     int before() { return LastCutGeometry.CUT_TICKS + tend() + talk() + EndGeometry.WORDS_TICKS; }
 
+    /** How long he has them all in his hand before this film's clock starts: 0 for a death he was beaten to. */
+    int lead() { return grasp == null ? 0 : GraspGeometry.GRASP; }
+
+    /** The film on now, or null with none. */
+    static @Nullable LastCut now() { return last; }
+
+    /** Whether his hand has {@code p} off the ground now: no fall, and no flying of their own (time/Airborne). */
+    public static boolean lifted(ServerPlayer p) { return Grasp.holds(p); }
+
+    /** What he was saying is cut off. */
+    void hush() {
+        for (ServerPlayer p : SCENE.values()) {
+            var talk = com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p);
+            if (talk != null && talk.passing() && talk.speaker == sylar) com.jayptucker.heroesevolved.story.dialogue.Dialogue.end(talk);
+        }
+    }
+
     /** How long a gesture begun {@code t} ticks after his last hit lasts to be held until the hole pulls at them. */
     private int held(int t) { return before() - t + EndGeometry.HOLE_OPEN + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.INRUSH_FROM + 40; }
 
@@ -483,7 +515,7 @@ public final class LastCut {
         if (!show && !com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.DEATH)) return;
         LastCutPayload payload = new LastCutPayload(start, sylar.getId(), stabber == null ? -1 : stabber.getId(), holder == null ? -1 : holder.getId(), blink, blade,
                 ground, facing, down == null ? ground : down, land == null ? ground : land, left,
-                reckoning == null ? LastCutPayload.Company.NOBODY : reckoning.company(), runs);
+                reckoning == null ? LastCutPayload.Company.NOBODY : reckoning.company(), runs, grasp == null ? List.of() : grasp.held);
         for (ServerPlayer p : SCENE.values()) PacketDistributor.sendToPlayer(p, payload);
     }
 
@@ -499,15 +531,18 @@ public final class LastCut {
         int c = LastCutGeometry.cut(t, tend());
         // Down out of the air onto his feet as he arrives, then held there, facing his killer; caught as he starts at them
         // again, and lifted, if Peter came.
-        sylar.setPos(t < LastCutGeometry.DOWN ? LastCutGeometry.arriving(ground, t) : GripGeometry.caught(cast(), ground, facing, c));
+        sylar.setPos(grasp != null && t < LastCutGeometry.BLAST ? ground : t < LastCutGeometry.DOWN ? LastCutGeometry.arriving(ground, t) : GripGeometry.caught(cast(), ground, facing, c));
         sylar.setDeltaMovement(Vec3.ZERO);
-        face();
+        face(t);
+        if (grasp != null) grasp.tick(t);
         // (The two of them look at the one he threw until everyone has looked round at them, then back at him.)
-        if (reckoning != null) reckoning.cut(c, land == null ? ground : ground.lerp(land, LastCutGeometry.minding(t, tend())));
+        if (reckoning != null && grasp != null && t < LastCutGeometry.BLAST) reckoning.held(t, grasp.drops());
+        else if (reckoning != null) reckoning.cut(c, land == null ? ground : ground.lerp(land, LastCutGeometry.minding(t, tend())));
         for (ServerPlayer p : SCENE.values()) if (p.level() == level && !p.isSpectator()) {
             down(p);
             if (p != stabber) p.fallDistance = 0;
         }
+        if (t < 0) return;
         if (stabber == null) {
             // His dying strike, from his chest at whoever carries Hiro's sword, lands as he bursts.
             if (t == LastCutGeometry.BLAST - EndGeometry.STRIKE_LAND) {
@@ -521,7 +556,8 @@ public final class LastCut {
         }
         Vec3 spot = LastCutGeometry.front(ground, facing);
         if (t == LastCutGeometry.BLINK_OUT) {
-            left = stabber.position();
+            GraspGeometry.Held in = grasp == null ? null : grasp.find(stabber.getId());
+            left = in == null ? stabber.position() : GraspGeometry.at(in, t, grasp.drops());
             level.playSound(null, left.x, left.y + 1, left.z, blink ? com.jayptucker.heroesevolved.sounds.ModSounds.TIME_BLINK.get() : SoundEvents.BREEZE_JUMP,
                     SoundSource.PLAYERS, 1.4F, blink ? .8F : .7F);
             send();
@@ -619,10 +655,7 @@ public final class LastCut {
             CameraShakePayload.sendAround(level, at, 90, .75F, 16);
             HeroesEvolved.LOGGER.info("Sylar's wave");
             // What he said has been read: nothing over the bottom of the picture for what happens on the ground.
-            for (ServerPlayer p : SCENE.values()) {
-                var talk = com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p);
-                if (talk != null && talk.passing() && talk.speaker == sylar) com.jayptucker.heroesevolved.story.dialogue.Dialogue.end(talk);
-            }
+            hush();
         }
         // The front reaches whoever is still on their feet out there: an arm up against it.
         if (a > EndGeometry.WAVE) for (ServerPlayer p : SCENE.values()) {
@@ -668,9 +701,10 @@ public final class LastCut {
         if (t == LastCutGeometry.TEND_AT + LastCutGeometry.RAISE && kneels) ArmPosePayload.show(p, ArmPose.END_STEADY, held(t));
     }
 
-    /** He faces the one who runs him through (or ahead, with nobody). */
-    private void face() {
+    /** He faces the one who runs him through (or ahead, with nobody), or all of them while he has them in his hand. */
+    private void face(int t) {
         float yaw = LastCutGeometry.yaw(facing);
+        if (grasp != null) yaw = net.minecraft.util.Mth.rotLerp(GraspGeometry.turned(t), LastCutGeometry.yaw(grasp.toward), yaw);
         sylar.setYRot(yaw);
         sylar.setYHeadRot(yaw);
         sylar.yBodyRot = yaw;
@@ -717,8 +751,9 @@ public final class LastCut {
             // (Until they get up, however far a slow game is behind.)
             ArmPosePayload.show(stabber, ArmPose.END_THROWN, LastCutGeometry.rises(tend()) - LastCutGeometry.BLAST + 4);
         }
+        // (On a knee, out of his hand, they only watch it.)
         for (ServerPlayer p : SCENE.values())
-            if (p != stabber && p.level() == level && p.distanceToSqr(at) < 48 * 48) ArmPosePayload.show(p, ArmPose.END_FLINCH, 20);
+            if (grasp == null && p != stabber && p.level() == level && p.distanceToSqr(at) < 48 * 48) ArmPosePayload.show(p, ArmPose.END_FLINCH, 20);
     }
 
     /** He cracks: the light breaks through him (his renderer's cracks, on the film's clock). */
@@ -730,6 +765,7 @@ public final class LastCut {
 
     /** The console skips it: everything it would have done is done now. */
     void finish() {
+        if (grasp != null) grasp.end();
         if (!burst) burst();
         if (stabber != null && stabber.level() == level) {
             int held = held(before() - EndGeometry.WORDS_TICKS);

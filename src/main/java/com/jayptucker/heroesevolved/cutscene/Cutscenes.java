@@ -99,11 +99,13 @@ public final class Cutscenes {
         return switch (c) {
             case LAST_DAY -> PrologueService.rehearsal();
             case WAKE, BUTTERFLY, THEFT -> WayBack.rehearsal(c);
-            case DEATH -> new DeathRehearsal();
+            case DEATH -> new DeathRehearsal(false);
+            case GRASP -> new DeathRehearsal(true);
             case SPACE -> SolarFlare.rehearsal();
             case LOADING, FALL, VOLUME, THRONE -> Landfall.rehearsal(c);
             case PLUNGE -> new PlungeRehearsal();
             case GREETING -> new GreetingRehearsal();
+            case CAST_OFF -> new com.jayptucker.heroesevolved.endgame.CastOffRehearsal();
             case CHAPTER_THREE -> WayBack.rehearsal(c);
             case CHAPTER_FOUR -> new com.jayptucker.heroesevolved.wither.WitherTitle.Showing();
             case GIRDERS -> new com.jayptucker.heroesevolved.reborn.Girders.Showing();
