@@ -34,7 +34,7 @@ public final class Tomas {
 
     private static @Nullable EndbornEntity he;
     private static List<ServerPlayer> group = List.of();
-    private static int age;
+    static int age;
     private static boolean spoken;
 
     private Tomas() {}

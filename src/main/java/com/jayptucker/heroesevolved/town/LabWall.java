@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.town;
 
 import com.jayptucker.heroesevolved.structure.Blueprint;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
@@ -31,7 +32,7 @@ public final class LabWall {
         TownPlan.Lot lab = plan == null ? null : plan.lot(TownPlan.LAB);
         if (lab == null) return false;
         Observatory.Dome dome = new Observatory.Dome(plan.origin(lab), plan.turn(lab));
-        if (!world.hasChunksAt(dome.cell(FROM[0], FROM[1], FROM[2]), dome.cell(TO[0], TO[1], TO[2]))) return false;
+        if (!VillageTickets.there(world, dome.cell(FROM[0], FROM[1], FROM[2]), dome.cell(TO[0], TO[1], TO[2]))) return false;
         // As it was built first, whatever it is now; then what is different.
         put(world, dome, "town/" + TownPlan.LAB.id(), 0, 0, 0);
         if (state.drawing != null) put(world, dome, state.drawing, FROM[0], FROM[1], FROM[2]);

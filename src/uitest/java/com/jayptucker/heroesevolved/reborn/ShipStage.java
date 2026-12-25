@@ -7,7 +7,7 @@ import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
 import com.jayptucker.heroesevolved.dungeon.Freighter;
 import com.jayptucker.heroesevolved.dungeon.FreighterGeometry;
-import com.jayptucker.heroesevolved.dungeon.FreighterPreview;
+import com.jayptucker.heroesevolved.dungeon.FreighterRooms;
 import com.jayptucker.heroesevolved.dungeon.NavigatorEntity;
 import com.jayptucker.heroesevolved.dungeon.Run;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
@@ -95,10 +95,10 @@ public final class ShipStage {
     public static boolean open(ServerPlayer p) { return !Ship.shut(p.server); }
 
     /** Every room before her last is won. */
-    public static void won(ServerPlayer p) { FreighterPreview.won(run(), FreighterGeometry.AFTER); }
+    public static void won(ServerPlayer p) { FreighterRooms.won(run(), FreighterGeometry.AFTER); }
     public static void mark(ServerPlayer p, int i) { Vec3 m = ShipGeometry.mark(i); put(p, m.x, m.y, m.z, -90); }
     public static int film() { return ColdRoom.playing() ? 1 : 0; }
-    public static NavigatorEntity her() { return FreighterPreview.keeper(run()); }
+    public static NavigatorEntity her() { return FreighterRooms.keeper(run()); }
     /** The two of them take hands in front of her, for real: it gathers, goes blue and burns its way down the hold. */
     public static void trueBlue(ServerPlayer aurora, ServerPlayer sunborn) {
         Vec3 m = ShipGeometry.mark(0);

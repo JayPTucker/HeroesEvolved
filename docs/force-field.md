@@ -97,7 +97,7 @@ until those two have been there:
 
 1. **Without both of them** nobody gets in. It tells you whose powers it takes.
 2. **With both of them there,** it still stands until they tear it down with True Blue. At these walls they can do it at **any Power
-   Level**, and the wall says how. Afterwards they can do it again in 15 seconds, not three minutes.
+   Level**, on a team together or not, and the wall says how. Afterwards they can do it again in 15 seconds, not three minutes.
 3. **Once torn, it never has to be torn again.** It opens by itself while both of them are within 48 blocks, and shuts when one
    leaves or dies. Whoever is inside stays, and can walk out.
 4. **When the story has moved on** the wall is gone, and anybody may go in.

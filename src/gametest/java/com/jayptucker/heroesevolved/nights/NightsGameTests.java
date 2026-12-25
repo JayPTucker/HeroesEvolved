@@ -248,6 +248,30 @@ public final class NightsGameTests {
         h.succeed();
     }
 
+    /** Nobody goes out to him: he says all of it to everybody from where he stands, and nobody drops out of it for being indoors. */
+    @GameTest(template = "rewind_empty", batch = "nights.tomas_door", timeoutTicks = 500)
+    public static void heSaysItThroughTheDoorToWhoeverStaysIn(GameTestHelper h) {
+        Out o = new Out(h, 2);
+        ServerPlayer p = o.players.get(0), q = o.players.get(1);
+        o.night(0, Nights.TOMAS + 100);
+        o.data.first = o.data.warned = -1;
+        o.data.hour = Nights.LATEST;
+        o.play(h, 400, () -> "Tomas " + Tomas.he() + ", " + Dialogue.of(p) + ", " + Dialogue.of(q), List.of(
+                () -> Tomas.here() || Tomas.begin(o.world, List.of(p, q)),
+                () -> {
+                    Vec3 he = Tomas.he().position(), off = p.position().subtract(he).multiply(1, 0, 1).normalize();
+                    for (int i = 0; i < 2; i++) { Vec3 to = he.add(off.yRot(i * .1F).scale(15 + i * 2)); o.players.get(i).moveTo(to.x, FIELD.getY() + 1, to.z); }
+                    Tomas.age = Tomas.WAITS;
+                    return true;
+                },
+                () -> Dialogue.of(p) != null,
+                () -> {
+                    // (To the last of his three lines: the first of them was all that anybody further off than ten blocks heard.)
+                    h.assertTrue(Dialogue.of(p) != null && Dialogue.of(p) == Dialogue.of(q), "Both of them hear all of it: " + Dialogue.of(p) + ", " + Dialogue.of(q));
+                    return Dialogue.of(p).line().contains("needles");
+                }));
+    }
+
     /** One that only looks: it stands still, goes for nobody, and is gone when it is walked up to. */
     @GameTest(template = "rewind_empty", batch = "nights.watcher", timeoutTicks = 500)
     public static void oneFarOffOnlyLooks(GameTestHelper h) {

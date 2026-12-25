@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.town.Observatory;
 import com.jayptucker.heroesevolved.town.TownAhead;
 import com.jayptucker.heroesevolved.town.TownPlan;
 import com.jayptucker.heroesevolved.village.Days;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -73,7 +74,7 @@ public final class Aftermath {
         boolean away = away(server);
         if (!away && !RebornData.get(server).flag(NOTED) && !RebornData.get(server).flag(DARK)) return;
         BlockPos note = cell(dome, NOTE);
-        if (world.hasChunksAt(dome.cell(0, 0, 0), dome.cell(20, 0, 32))) {
+        if (VillageTickets.there(world, dome.cell(0, 0, 0), dome.cell(20, 0, 32))) {
             note(world, dome, away);
             dark(world, dome, away);
         }

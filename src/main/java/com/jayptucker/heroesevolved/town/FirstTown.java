@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
+import com.jayptucker.heroesevolved.reborn.Noonday;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.turning.TurningData;
 import net.minecraft.Util;
@@ -284,7 +285,18 @@ public final class FirstTown {
         catch (RuntimeException e) { HeroesEvolved.LOGGER.error("Choosing the first town failed; everyone lands by the old rule", e); }
         searching = null;
         if (found == null) { gaveUp = true; HeroesEvolved.LOGGER.warn("No place for a first town near the middle of the new world"); return true; }
-        if (!settle(world, found)) { SPOILT.add(found.chunk); return false; }
+        if (!chosen(world, found)) { SPOILT.add(found.chunk); return false; }
+        return true;
+    }
+
+    /**
+     * Settles on {@code found}, and finds the story's Noonday while nothing of this world is being made yet: the wall round it asks
+     * where it is in the very next tick, and then the answer waited behind all the land everyone comes down on (36 seconds in which the
+     * server stood still, and everyone on it was timed out).
+     */
+    static boolean chosen(ServerLevel world, Found found) {
+        if (!settle(world, found)) return false;
+        Noonday.look(world.getServer());
         return true;
     }
 

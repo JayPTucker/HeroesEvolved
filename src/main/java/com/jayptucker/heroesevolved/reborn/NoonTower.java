@@ -13,6 +13,7 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock.Condition;
 import com.jayptucker.heroesevolved.structure.Blueprint;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -213,7 +214,7 @@ public final class NoonTower {
     static double off(Site s, Vec3 at) { return KeepOut.off(box(s), at, 24, 90); }
     /** Everybody near enough to it to be there together. */
     static List<ServerPlayer> round(ServerLevel world, Site s) { return KeepOut.round(world, box(s), 24, 90, TowerGeometry.ROUND); }
-    static boolean loaded(ServerLevel world, Site s) { return world.hasChunksAt(s.cell(0, 0, 0), s.cell(TowerGeometry.WIDE - 1, 0, TowerGeometry.DEEP - 1)); }
+    static boolean loaded(ServerLevel world, Site s) { return VillageTickets.there(world, s.cell(0, 0, 0), s.cell(TowerGeometry.WIDE - 1, 0, TowerGeometry.DEEP - 1)); }
     /** Where {@code at} is in its drawing. */
     static Vec3 in(Site s, Vec3 at) { double[] xz = s.local(at); return new Vec3(xz[0], at.y - s.origin().getY(), xz[1]); }
 

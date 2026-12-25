@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.town;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -54,7 +55,7 @@ public final class Kept {
             TownPlan.Lot lot = plan.lot(design);
             if (lot == null) continue;
             BoundingBox box = box(plan, lot);
-            if (!world.hasChunksAt(box.minX(), box.minZ(), box.maxX(), box.maxZ())) continue;
+            if (!VillageTickets.there(world, new BlockPos(box.minX(), 0, box.minZ()), new BlockPos(box.maxX(), 0, box.maxZ()))) continue;
             PoiManager poi = world.getPoiManager();
             for (int i = 0; i < 64 && poi.take(t -> true, (t, at) -> box.isInside(at), box.getCenter(), 40).isPresent(); i++) { /* each is held for good */ }
             for (Villager v : world.getEntitiesOfClass(Villager.class, AABB.of(box).inflate(96))) for (MemoryModuleType<GlobalPos> claim : CLAIMS) {
@@ -72,7 +73,7 @@ public final class Kept {
         if (dome == null) return true;
         int middle = (LabWall.FROM[0] + LabWall.TO[0]) / 2, from = LabWall.TO[2], edge = YARD_HALF + 6;
         BlockPos a = dome.cell(middle - edge, 0, from), b = dome.cell(middle + edge, 0, from + YARD + 6);
-        if (!world.hasChunksAt(Math.min(a.getX(), b.getX()), Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), Math.max(a.getZ(), b.getZ()))) return false;
+        if (!VillageTickets.there(world, a, b)) return false;
         // What is left of a tree cut at the edge falls by itself: it is looked at last, when its trunk is gone.
         for (boolean fell : new boolean[] {true, false}) for (int x = -edge; x <= edge; x++) for (int z = 0; z <= YARD + 6; z++) {
             boolean in = Math.abs(x) <= YARD_HALF && z <= YARD;

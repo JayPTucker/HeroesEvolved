@@ -676,6 +676,8 @@ where each lives:
 - **Never touch blocks where `hasChunkAt` is false:** a read loads the chunk synchronously. Wildfire, supercell,
   blizzard, craters (`Meteors.floorUnder`), scars, rebuilding and memorials (`VillageMemory.spot`, `ruin`) all check;
   temporary snow and ice melt when their chunk next loads (`TemporaryBlocks`, recovered by `CryoEvents.chunkLoaded`).
+- **To wait for a chunk you hold, ask `VillageTickets.there`,** not `hasChunkAt`: that is true from the tick the ticket is added, before the
+  land is made, and reading a block of it then stops the whole server until it is (36 to 60 seconds with four people crossing).
 - **Timers that catch up, not tick.** Scars and rebuilds store when they began and work out how far along they should
   be when loaded (`Scars.heal`), so a crater left alone for a week is healed on return. Attention decays by game time
   for players who are offline.
@@ -1103,8 +1105,8 @@ paintings (`foretold/`). What the player sees: [company-notices.md](../company-n
 - **A party sets its own pace** (`Party.pace()`; the fugitive runs at `Fugitive.RUN`, stops for the dialogue and while
   hiding). A choice made in a dialogue is one method (`Fugitive.choose`) that tests call through `decide`, so a test
   never needs the dialogue screen; `Dialogue.start`'s `onEnd` makes walking away a choice too.
-- **Start a conversation within its reach.** `Dialogue` leaves anyone more than `Dialogue.REACH` (10) from the
-  speaker, so a talk begun at a party's `TOLD` (24) shut the box at once and its `onEnd` sent the fugitive running.
+- **Start a conversation close by.** `Dialogue` left anyone more than `Dialogue.REACH` (10) from the
+  speaker (it now holds whoever it began with where they stood), so a talk begun at a party's `TOLD` (24) shut the box at once and its `onEnd` sent the fugitive running.
   Met far off, they call out and run up first (`Fugitive.approach`, asking within `ASK`); copy it for anyone who
   starts a talk on sight. Test from across the room (`metFromFurtherThanTalkReachesTheyRunUpToYouToAsk`).
 - **Light is drawn in the glow pass only.** A set piece's art runs in every `Canvas` pass; the camp's floodlight

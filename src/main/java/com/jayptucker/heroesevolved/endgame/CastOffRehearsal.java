@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CastOffPayload;
 import com.jayptucker.heroesevolved.network.EndBattlePayload;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -54,9 +55,7 @@ public final class CastOffRehearsal implements Rehearsal {
     }
 
     @Override public boolean ready(ServerPlayer p) {
-        int cx = p.chunkPosition().x, cz = p.chunkPosition().z;
-        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) if (!end.hasChunk(cx + x, cz + z)) return false;
-        return true;
+        return VillageTickets.there(end, p.chunkPosition(), 3);
     }
 
     @Override public void begin(ServerPlayer p) {

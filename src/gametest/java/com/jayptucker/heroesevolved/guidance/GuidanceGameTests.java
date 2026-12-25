@@ -16,6 +16,17 @@ import java.util.UUID;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class GuidanceGameTests {
+    /** The first note sends nobody to a chest in a world they can't go back to, and every note has its words. */
+    @GameTest(template = "rewind_empty", batch = "guidance")
+    public static void everyNoteHasItsWordsWhereItIsRead(GameTestHelper h) {
+        var words = net.minecraft.locale.Language.getInstance();
+        for (GuidanceData.Hint hint : GuidanceData.Hint.values()) for (boolean newWorld : new boolean[] {false, true})
+            h.assertTrue(words.has(hint.key(newWorld)), "There are words for " + hint.key(newWorld));
+        h.assertTrue(words.getOrDefault(GuidanceData.Hint.WELCOME.key(false)).contains("bunker") && !words.getOrDefault(GuidanceData.Hint.WELCOME.key(true)).contains("bunker"),
+                "Only in the old world is anybody told of the bunker's chest");
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "guidance")
     public static void relevantBlockersTakePriorityAndReadHintsDoNotRepeat(GameTestHelper h) {
         var dormant = new GuidanceData.Context(false, false, false, false, true, true, true);

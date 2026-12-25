@@ -30,7 +30,10 @@
 // mixed one there can be adrift in space, one coming down and its wreck; both runs) and -PcheckOnly=titles (a chapter's title on
 // a real trip to the past: it waits for the client's world to load, then plays; both runs) and -PcheckOnly=reborn (Volume Two, Chapter One:
 // the tracker and the Journal at every beat, the ship's dark, Noonday's light and a showing of each film; both runs) and -PcheckOnly=heads
-// (what two players see of each other in a film while one moves the mouse, skips it and walks off; all three runs, with -PcheckPlayers=2 and -PcheckName=HeroCheck2) and -PcheckOnly=crowd (the End fight as four or more meet it,
+// (what two players see of each other in a film while one moves the mouse, skips it and walks off; all three runs, with -PcheckPlayers=2 and -PcheckName=HeroCheck2) and -PcheckOnly=chapter (all of Volume Two, Chapter One, from the fall
+// to the note on the door, as four real games meet it: every box read and answered by a client, one of them left behind at every scene
+// to be asked, one of them dying on the first night; every run, with -PcheckPlayers=4 and three companions, -PcheckSize=400x300 for
+// those; half an hour or more) and -PcheckOnly=crowd (the End fight as four or more meet it,
 // each a real game: the shackles, the Dragon and Sylar's three phases while they all run and hit, his new lines on every screen,
 // the copies, One Finger, the Hunger, one of them dying; every run, with -PcheckPlayers=4 and three -PcheckNames) do the same. Never bundled into the mod JAR.
 // -PcheckMismatch=true (given to the client run) expects the join to be refused because the two builds' Heroes Evolved
@@ -50,6 +53,8 @@ allprojects {
             def serverDir = project.file('build/multiplayer-check/server')
             // -PcheckName=Name (a client run): one more player, with its own name and game folder, for a server run given
             // -PcheckPlayers=N (the lead plus N-1 of these). Start the lead's client first, then each other a minute apart.
+            // -PcheckSize=WxH (a client run): a smaller window, for a machine that draws in software.
+            def size = (findProperty('checkSize') ?: '1100x800').toString().split('x')
             def checkName = (findProperty('checkName') ?: '').toString()
             def clientDir = project.file(checkName.isEmpty() ? 'build/multiplayer-check/client' : "build/multiplayer-check/client-${checkName}")
             neoForge {
@@ -61,12 +66,13 @@ allprojects {
                         if (!only.isEmpty()) systemProperty('heroes.check.only', only)
                         if (!onePower.isEmpty()) systemProperty('heroes.check.power', onePower)
                         if (findProperty('checkPlayers')) systemProperty('heroes.check.players', findProperty('checkPlayers').toString())
+                        if (findProperty('checkFrom')) systemProperty('heroes.check.from', findProperty('checkFrom').toString())
                         // (With several games on one machine, nobody takes a quarter of its memory for themselves.)
                         if (findProperty('checkPlayers')) jvmArguments.add('-Xmx3G')
                     }
                     client {
                         gameDirectory = clientDir
-                        programArguments.addAll('--width', '1100', '--height', '800', '--username', checkName.isEmpty() ? 'HeroCheck' : checkName)
+                        programArguments.addAll('--width', size[0], '--height', size[1], '--username', checkName.isEmpty() ? 'HeroCheck' : checkName)
                         if (!checkName.isEmpty()) {
                             systemProperty('heroes.check.companion', 'true')
                             // Three games and a server on one machine: keep each companion's heap modest.
@@ -87,7 +93,8 @@ allprojects {
                 def meteors = new File(serverDir, 'multiplayer-check-meteors.txt')
                 task.doFirst {
                     // A fresh flat world every run, offline so the development client can join, on its own port.
-                    new File(serverDir, 'world').deleteDir()
+                    // (-PcheckFrom=beat, with chapter: the world the last run left instead, its story put at that beat.)
+                    if (!findProperty('checkFrom')) new File(serverDir, 'world').deleteDir()
                     report.delete()
                     meteors.delete()
                     serverDir.mkdirs()
@@ -95,7 +102,7 @@ allprojects {
                     new File(serverDir, 'server.properties').text = [
                             'online-mode=false', "server-port=${port}", 'level-type=minecraft\\:flat',
                             // (The chapter's town is one of the world's structures: without them there is no town and no story.)
-                            "generate-structures=${only in ['reborn', 'heads']}", 'spawn-protection=0', 'max-tick-time=-1', 'view-distance=6',
+                            "generate-structures=${only in ['reborn', 'heads', 'chapter']}", 'spawn-protection=0', 'max-tick-time=-1', 'view-distance=6',
                             'simulation-distance=6', 'difficulty=easy', 'spawn-monsters=false', 'motd=Heroes Evolved check',
                     ].join('\n') + '\n'
                 }

@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.dungeon.Sealed;
 import com.jayptucker.heroesevolved.newworld.LoadingGeometry;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.reborn.Noonday;
 import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.turning.TurningData;
@@ -201,8 +202,10 @@ public final class FirstTownGameTests {
             Set<ChunkPos> spoilt = new java.util.HashSet<>();
             FirstTown.Found f;
             do f = FirstTown.Search.of(world, Set.copyOf(spoilt)).run(() -> false);
-            while (f != null && !FirstTown.settle(world, f) && spoilt.add(f.chunk()) && spoilt.size() < 6);
+            while (f != null && !FirstTown.chosen(world, f) && spoilt.add(f.chunk()) && spoilt.size() < 6);
             h.assertTrue(f != null && FirstTown.plan(world) == f.plan(), "It is chosen, on ground nobody has made: passed over " + spoilt);
+            // Asked for once the land they come down on was being made, it stood a server still for 36 seconds, and everyone was timed out.
+            h.assertTrue(Noonday.known(), "The story's Noonday is found with it, before any land is made");
             TownPlan plan = FirstTown.plan(world);
             h.assertTrue(turning.home != null && turning.home.equals(Observatory.in(plan)), "His lab is his home");
             h.assertTrue(FirstTown.ready(world) && FirstTown.plan(world) == plan && !FirstTown.wanted(world), "and it is never chosen again");
@@ -230,6 +233,7 @@ public final class FirstTownGameTests {
         } finally {
             held.forEach(c -> world.getChunkSource().removeRegionTicket(ticket, c, 0, c));
             FirstTown.forget(world);
+            Noonday.forget();
             turning.home = home; turning.hint = hint; turning.town = town;
             TownGameTests.structures(world, false);
         }
