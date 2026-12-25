@@ -1136,7 +1136,7 @@ public final class NewPowersPreview {
         for (String move : new String[]{"time_fold", "slow_time", "still_moment"})
             s.add(new Scene("n-" + move, Lens.still(-7, 3, 2.4, 0, 1.2, 2.4)).set(p -> { p.setInvulnerable(true); com.jayptucker.heroesevolved.gifted.TimeMobStage.gift((net.minecraft.world.entity.Mob) foe(p, 0, 5, false), p); })
                     .at(4, p -> com.jayptucker.heroesevolved.gifted.TimeMobStage.use((net.minecraft.world.entity.Mob) ACTORS.getFirst(), move, p)).at(110, p -> p.setInvulnerable(false)).shoot(6, 12, 15, 17, 20, 24, 30, 36, 42, 50, 56, 70, 74, 80, 90));
-        s.add(new Scene("n-robbed", Lens.still(-5, 2.6, 2.4, 0, 1.2, 3.4)).set(p -> { foe(p, 0, 2, false); var thief = (net.minecraft.world.entity.Mob) foe(p, 0, 6, false); com.jayptucker.heroesevolved.gifted.TimeMobStage.gift(thief, ACTORS.getFirst()); })
+        s.add(new Scene("n-robbed", Lens.still(-5, 2.6, 2.4, 0, 1.2, 3.4)).set(p -> { foe(p, 0, 2, false); var thief = (net.minecraft.world.entity.Mob) foe(p, 0, 6, false); com.jayptucker.heroesevolved.gifted.TimeMobStage.gift(thief, (LivingEntity) ACTORS.getFirst()); })
                 .at(4, p -> com.jayptucker.heroesevolved.gifted.TimeMobStage.use((net.minecraft.world.entity.Mob) ACTORS.get(1), "time_fold", (LivingEntity) ACTORS.getFirst()))
                 .at(60, p -> com.jayptucker.heroesevolved.gifted.TimeMobStage.use((net.minecraft.world.entity.Mob) ACTORS.get(1), "still_moment", (LivingEntity) ACTORS.getFirst())).shoot(17, 20, 24, 30, 36, 50, 84, 90, 98, 112, 124, 130));
         s.add(new Scene("n-taken-first", FIRST).hud().set(p -> { p.setInvulnerable(true); com.jayptucker.heroesevolved.gifted.TimeMobStage.gift((net.minecraft.world.entity.Mob) foe(p, 0, 5, false), p); })

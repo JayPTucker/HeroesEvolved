@@ -194,7 +194,7 @@ public final class CompassTree {
             case OVERGROWTH -> new float[] {1.25F, 1.5F, 1.35F, 1.75F};
             case ENTROPY -> new float[] {1.25F, 1.5F, 1.35F, 1.55F};
             case ELECTRO -> new float[] {1.3F, 1.42F, 1.22F, 1.42F};
-            case TIME -> new float[] {1.42F, 1.51F, 1.3F, 1.79F};
+            case TIME -> new float[] {1.3F, 1.38F, 1.18F, 1.55F};
         };
         return unit() * size(n) * of[n.capstone() ? 3 : n.signature() ? 2 : n.active() ? 1 : 0];
     }
@@ -211,6 +211,8 @@ public final class CompassTree {
             case TIME -> .03F;
         };
     }
+    /** Lines of a power's own art that a name had better not be written over (Space-Time's hands and their forks). */
+    List<CompassLabels.Box> lines(List<Place> on) { return look == Look.TIME ? TimeCompass.lines(this, on) : List.of(); }
     /** The room the middle takes. */
     CompassLabels.Box heart() {
         float wide = look == Look.HEAVYWEIGHT ? .14F : .165F, up = look == Look.HEAVYWEIGHT ? .27F : look == Look.SHADE ? .23F : wide, down = look == Look.HEAVYWEIGHT ? .1F : look == Look.SHADE ? .2F : wide;

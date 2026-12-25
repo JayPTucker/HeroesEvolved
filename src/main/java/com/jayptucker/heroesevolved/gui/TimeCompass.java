@@ -9,7 +9,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -43,7 +45,7 @@ final class TimeCompass {
     private static int seconds = 3, room = 4;
 
     private final CompassTree c;
-    private final Light solid, light;
+    private Light solid, light;
     private final float now, z, t;
     private final int run;
 
@@ -52,7 +54,8 @@ final class TimeCompass {
         z = Math.clamp(c.r / 170, .55F, 1.2F);
         t = ticks(clock);
         run = mix(GOLD, VIOLET, stopped);
-        solid = new Light(pose); light = Light.beside(pose);
+        solid = new Light(pose);
+        light = Light.beside(pose);
     }
 
     static void draw(CompassTree c, GuiGraphics g, Function<SkillCatalog.Node, State> state, Set<String> learned, int level, Place over, String selected, float now, float mouseX, float mouseY) {
@@ -68,9 +71,16 @@ final class TimeCompass {
         TimeCompass e = new TimeCompass(c, g.pose().last().pose(), now);
         e.step(dt, learned);
         e.works();
+        e.solid.finish(false);
+        e.solid = new Light(g.pose().last().pose());
         for (int b = 0; b < 3; b++) e.hand(b);
         for (Place p : c.places()) if (p.of() > 1) e.fork(p);
         for (Place p : c.places()) e.skill(p, state.apply(p.node()), p == over || p.node().id().equals(selected));
+        // The glow lies behind what glows, so gold stays gold and isn't bleached by its own light; only the clock's is on top.
+        e.light.finish(true);
+        e.solid.finish(false);
+        e.solid = new Light(g.pose().last().pose());
+        e.light = Light.beside(g.pose().last().pose());
         e.middle();
         e.solid.finish(false);
         e.light.finish(true);
@@ -188,10 +198,29 @@ final class TimeCompass {
         blade(solid, b, from, to, end, -edge * .2F, run, 1);
         gleam(c.cx + cos(BEARING[b]) * to, c.cy + sin(BEARING[b]) * to, 13 * z, .5F, run);
     }
+    /** How far back along the hand a fork leaves it. */
+    private static float fork(CompassTree c) { return c.r * .07F; }
+    /** What a name had better not be written over: the hand itself, and each fork off it. */
+    static List<CompassLabels.Box> lines(CompassTree c, List<Place> places) {
+        List<CompassLabels.Box> out = new ArrayList<>();
+        float w = c.r * .02F, e = fork(c);
+        out.add(new CompassLabels.Box(c.cx - c.rx, c.cy - w, 2 * c.rx, 2 * w));
+        out.add(new CompassLabels.Box(c.cx - w, c.cy, 2 * w, c.ry));
+        for (Place p : places) {
+            int b = p.node().branch();
+            boolean side = CompassTree.side(b);
+            if (Math.abs(side ? p.y() - c.cy : p.x() - c.cx) < 1) continue;
+            float x = p.x() - cos(BEARING[b]) * e, y = p.y() - sin(BEARING[b]) * e;
+            out.add(side ? new CompassLabels.Box(x - 1, Math.min(y, c.cy), 2, Math.abs(y - c.cy)) : new CompassLabels.Box(Math.min(x, c.cx), y - 1, Math.abs(x - c.cx), 2));
+        }
+        return out;
+    }
     /** Where two evolutions share a ring, the hand forks to them. */
     private void fork(Place p) {
         int b = p.node().branch();
-        float ca = cos(BEARING[b]), sa = sin(BEARING[b]), r = p.radius() * along(b), e = c.r * .085F, l = lit(p);
+        float ca = cos(BEARING[b]), sa = sin(BEARING[b]), r = p.radius() * along(b), e = fork(c), l = lit(p);
+        // One that stands on the hand itself needs no fork.
+        if (Math.abs(CompassTree.side(b) ? p.y() - c.cy : p.x() - c.cx) < 1) return;
         float x0 = c.cx + ca * (r - e), y0 = c.cy + sa * (r - e), mx = p.x() - ca * e, my = p.y() - sa * e, px = x0, py = y0;
         int n = 8;
         for (int i = 1; i <= n; i++) {
@@ -205,16 +234,16 @@ final class TimeCompass {
     // ---- The skills
 
     /** How big each is drawn, in lengths of the node: {@link CompassTree#extent} knows how far that reaches. */
-    private static float scale(SkillCatalog.Node n) { return n.signature() ? .84F : n.capstone() ? 1.16F : n.active() ? .98F : .92F; }
+    private static float scale(SkillCatalog.Node n) { return n.signature() ? .84F : n.capstone() ? 1.1F : n.active() ? .98F : .92F; }
 
     private void skill(Place p, State is, boolean picked) {
         SkillCatalog.Node n = p.node();
         float x = p.x(), y = p.y(), l = lit(p), s = c.unit() * size(n) * scale(n), edgeW = Math.max(.8F, s * .2F);
         boolean ready = is == State.READY;
         int edge = mix(ready ? mix(GOLD, WHITE, .2F) : is == State.WAITING ? 0x9688C4 : 0x60548A, run, l), body = mix(0x1E1836, run, l);
-        if (l > 0) gleam(x, y, s * 3, .4F * l, run);
-        if (picked) { gleam(x, y, s * 3.4F, .4F, PALE); arc(solid, x, y, s * 1.62F, Math.max(.7F, s * .12F), 0, TAU, PALE, .9F); }
-        solid.disc(x, y, s * 1.34F, NIGHT, .95F);
+        if (l > 0) gleam(x, y, s * 3.4F, .55F * l, run);
+        if (picked) { gleam(x, y, s * 3.4F, .4F, PALE); arc(solid, x, y, s * 1.42F, Math.max(.7F, s * .12F), 0, TAU, PALE, .9F); }
+        solid.disc(x, y, s * 1.3F, NIGHT, .95F);
         if (n.signature()) {
             // A black ball with a bright edge, and two arms of what's going into it.
             for (int i = 0; i < 2; i++) { float a = clock * .5F + i * TAU / 2; arc(solid, x, y, s * 1.26F, Math.max(.7F, s * .14F), a, a + 1.9F, edge, .95F); }
@@ -241,8 +270,8 @@ final class TimeCompass {
         if (ready) {
             // It could be yours now: a second hand goes round it.
             float at = (VisualComfort.reduceFlashing() ? .2F : t / 12) * TAU - HALF_PI, w = Math.max(.7F, s * .13F);
-            arc(solid, x, y, s * 1.5F, w, 0, TAU, GOLD, .3F);
-            arc(solid, x, y, s * 1.54F, w * 1.6F, at - .8F, at, PALE, .95F);
+            arc(solid, x, y, s * 1.38F, w, 0, TAU, GOLD, .35F);
+            arc(solid, x, y, s * 1.41F, w * 1.5F, at - .8F, at, PALE, .95F);
         }
         float since = 9;
         for (CompassTree.Ripple r : CompassTree.RIPPLES) if (r.node().equals(n.id())) since = Math.min(since, now - r.at());
