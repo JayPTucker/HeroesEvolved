@@ -1,6 +1,10 @@
 package com.jayptucker.heroesevolved.mission;
 
 import com.jayptucker.heroesevolved.compat.worn.WornGear;
+import com.jayptucker.heroesevolved.duplication.DupFixtures;
+import com.jayptucker.heroesevolved.duplication.Homebody;
+import com.jayptucker.heroesevolved.newpower.NewHero;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
 import com.jayptucker.heroesevolved.turning.NoonFight;
 import com.mojang.authlib.GameProfile;
@@ -72,22 +76,24 @@ public final class MissionDeathGameTests {
         GameProfile profile = new GameProfile(UUID.randomUUID(), "MissionTester");
         ServerPlayer p = new ServerPlayer(level.getServer(), level, profile, ClientInformation.createDefault());
         try {
-            Field grace = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");
-            grace.setAccessible(true);
-            grace.setInt(p, 0);
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
             Field channel = Connection.class.getDeclaredField("channel");
             channel.setAccessible(true);
             channel.set(connection, new EmbeddedChannel());
-            p.connection = new ServerGamePacketListenerImpl(level.getServer(), connection, p, CommonListenerCookie.createInitial(profile, false)) {
-                @Override public void send(Packet<?> packet) { send(packet, null); }
-                @Override public void send(Packet<?> packet, @Nullable PacketSendListener then) { if (packet instanceof ClientboundSystemChatPacket chat) heard.add(chat.content().getString()); }
-            };
+            hear(p, connection, heard);
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+        ungraced(p);
         p.setGameMode(GameType.SURVIVAL);
         p.setPos(at);
         load(p);
         return p;
+    }
+    /** {@code heard} gets every line the game says to {@code p} in chat. */
+    private static void hear(ServerPlayer p, Connection connection, List<String> heard) {
+        p.connection = new ServerGamePacketListenerImpl(p.getServer(), connection, p, CommonListenerCookie.createInitial(p.getGameProfile(), false)) {
+            @Override public void send(Packet<?> packet) { send(packet, null); }
+            @Override public void send(Packet<?> packet, @Nullable PacketSendListener then) { if (packet instanceof ClientboundSystemChatPacket chat) heard.add(chat.content().getString()); }
+        };
     }
     private static void load(ServerPlayer p) {
         ItemStack cursed = new ItemStack(Items.IRON_SWORD);
@@ -252,6 +258,33 @@ public final class MissionDeathGameTests {
             } finally {
                 NeoForge.EVENT_BUS.unregister(both);
                 sweep(in);
+            }
+        });
+    }
+
+    /** Duplication's one left at home wakes with the pack that fell in a mission, and it is nowhere else ({@code DuplicationGameTests.someoneAtHomeIsStillThem} is anywhere else). */
+    @GameTest(template = "rewind_empty", batch = "mission.death.home", timeoutTicks = 200)
+    public static void theOneAtHomeHasWhatFellInAMission(GameTestHelper h) {
+        fight(h, at -> {
+            List<String> heard = new ArrayList<>();
+            NewHero hero = new NewHero(h, NewPowers.DUPLICATION, 20, true);
+            ServerPlayer p = hero.p;
+            try {
+                hear(p, p.connection.getConnection(), heard);
+                p.getInventory().clearContent();
+                p.getInventory().setItem(20, new ItemStack(Items.DIAMOND, 7));
+                Vec3 home = p.position();
+                DupFixtures.home(hero);
+                p.setPos(at);
+                p.invulnerableTime = 0;
+                h.assertTrue(Missions.at(p) != null, "In the middle of a mission");
+                p.hurt(p.damageSources().magic(), 500);
+                h.assertTrue(p.isAlive() && !Homebody.has(p), "They are the one at home: " + p.getHealth() + ", " + p.position() + " of " + home);
+                h.assertTrue(p.getInventory().getItem(20).getCount() == 7 && lying(p, Items.DIAMOND) == 0, "with what they carried, once: " + has(p) + ", " + dropped(p));
+                h.assertTrue(heard.stream().anyMatch(s -> s.contains("everything")) && heard.stream().noneMatch(s -> s.contains("where you fell")), "and are told so: " + heard);
+            } finally {
+                sweep(p);
+                hero.clean();
             }
         });
     }

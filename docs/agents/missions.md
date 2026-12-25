@@ -40,6 +40,8 @@ them, always. Ask it in a test, once in and once out.
 - **The scope is a thread's, and nests.** A blast that kills two judges each for itself, and single-player's client asks the rule on its own thread.
 - **What was decided is on the body** (`ModDataAttachments.KEPT_BELONGINGS`, saved, not copied on death), so leaving from the death screen, or a
   mission that ends before they press the button, changes nothing. Every death is judged afresh.
+- **A power that saves somebody as they die** (Duplication's `Homebody.saves`) runs inside that death, so it only has to ask the rule
+  before it drops anything, and say which happened.
 - **The End's finale asks here too** (`why`), and so does a last light (`BossLives.spares`), which other mods hear of as a death before
   it stops being one. Lives, the refuge and the Wither's rules are `combat/BossLives` and `endgame/FallenFighter`'s, as they were.
 

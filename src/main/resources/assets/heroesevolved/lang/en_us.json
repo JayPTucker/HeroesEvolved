@@ -4658,6 +4658,7 @@
   "duplication.heroesevolved.too_far_home": "Not from here. It would have to be the same world.",
   "duplication.heroesevolved.not_here": "Not a place to stay.",
   "duplication.heroesevolved.woke_at_home": "The one at home. Your things lie where you fell.",
+  "duplication.heroesevolved.woke_at_home_kept": "The one at home. You have everything you were carrying.",
   "duplication.heroesevolved.home_fell": "The one you left at home is gone.",
   "duplication.heroesevolved.plus_one": "There's another of you at your side.",
   "technique.heroesevolved.found": "You found something: %s",
