@@ -229,7 +229,7 @@ public final class ElectroService {
         // Standing on or touching metal, they pass it on: it surges through the metal to everyone else touching it.
         Conduction.fromHit(player, target, amount, continuous);
         if (target.level() instanceof ServerLevel level) {
-            // Every hit answers (AGENTS.md, "Matter Assembly is the bar"): a flash where the current met the body, a
+            // Every hit answers (AGENTS.md, "2.0 is the bar"): a flash where the current met the body, a
             // jagged star on that side of it and chips thrown off, riding on the body it struck.
             Vec3 centre = target.getBoundingBox().getCenter(), toward = player.getEyePosition().subtract(centre);
             toward = toward.lengthSqr() < 1e-4 ? new Vec3(0, 1, 0) : toward.normalize();

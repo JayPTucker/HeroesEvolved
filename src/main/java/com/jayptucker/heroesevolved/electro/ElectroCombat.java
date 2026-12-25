@@ -7,7 +7,6 @@ import com.jayptucker.heroesevolved.combat.FightingStyles;
 import com.jayptucker.heroesevolved.combat.FightingStyles.Dodge;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
-import com.jayptucker.heroesevolved.events.ElectroEvents;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;

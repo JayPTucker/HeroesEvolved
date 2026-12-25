@@ -1,6 +1,9 @@
-# Vibe: the rework (a design)
+# Vibe: the rework (the design)
 
-A new design for [Vibe](vibe.md), one of the old world's powers ([1.0-powers.md](1.0-powers.md)), built with the care 2.0's
+**Built, December 2026.** What a player gets is on [Vibe's own page](vibe.md); this one says why. Where building it changed
+the design, the text below has been changed too.
+
+The design of [Vibe](vibe.md) as it is now, one of the old world's powers ([1.0-powers.md](1.0-powers.md)), built with the care 2.0's
 powers get. Designed December 24, 2026, because the user asked for it. Its moving sketches are
 `tools/effect-sketches/vibe-rework.html`. [Electrokinesis's rework](electrokinesis-rework.md) was designed beside it.
 
@@ -64,7 +67,10 @@ wheel.** What's new is what they do in a fight.
 - **A door can be opened under a blow.** Right after a dodge, Breach opens in front of the fist that just missed you, and the
   far side opens behind the head of whoever threw it.
 - **Bands open them quicker.** With every band on, a door opens at a touch.
-- **It still takes a punch from Level 10,** as now.
+- **It takes a punch from Level 10,** as before, **and from Level 14 the punch opens it at once** (the user, December 24, 2026).
+- **You walk through without a hitch.** The step, the look and the pace you go in with are the ones you come out with (the user).
+- **A door catches you.** Press Breach in a fall that would hurt and one opens under your feet, and lets you out standing on the
+  ground. Any Level, no cooldown (the user). Look up, and it's a leap instead.
 
 ## Feedback (the overcharge)
 
@@ -97,7 +103,7 @@ All five keep their names. Each changes with how you press it.
 | 6 | **Breach Guard** | A round door in front of you eats arrows and bullets. Press again and they all come back out, as now | Keep it up while you walk, as wide as a doorway (held drain) | Under you: fall in, and step out standing | Run behind it. Whoever it meets comes out behind you | Leave it standing for 6 seconds in front of a friend | Whatever they just threw comes out behind them |
 | 10 | **Rift Fall** | A door in the sky, and one under every foe in the ring, as now. Anyone already open falls twice | The floor stays open for 5 seconds. Anything that walks in, goes | You go through as well, and come down on top of them | A door under each foe you run past | Turned over: the ground throws them up out of it | Only the attacker, dropped on its own friends |
 
-- **Reaching a saved place** opens at Level 3, as now, and the punch at Level 10. Before Level 3, Breach goes where you look.
+- **Reaching a saved place** opens at Level 3, as now, the punch at Level 10, and the instant punch at 14. Before Level 3, Breach goes where you look.
 - **Friends** are never shaken. They use your doors like anyone.
 
 ## Movement and fighting: Breach Boxing
@@ -140,7 +146,7 @@ Five times, you pick one of two versions of a core move, for good until a respec
 | 10 | Breach | **Third Door:** you hold open three. What goes in one comes out of the next | **Hold the Door:** they stay for a minute, and close when you say |
 | 14 | Breach Guard | **Swallow Whole:** it takes blasts too, and anyone who charges it | **Give It Back Twice:** whatever goes in comes out two times |
 | 14 | Read the Vibe | **Say When:** your friends see the rings, and their blows in time count | **Second Sight:** you always see the next blow of anyone whose beat you have |
-| 16 | Rift Fall | **Higher:** the sky door opens twice as far up. It's a long way down | **Somewhere Else:** they come out at a place on your wheel, and stay there. Never players, and never bosses |
+| 14 | Rift Fall | **Higher:** the sky door opens twice as far up. It's a long way down | **Somewhere Else:** they come out at a place on your wheel, and stay there. Never players, and never bosses |
 
 ## The skill tree: three branches
 
@@ -168,8 +174,8 @@ bonus. Skills marked "now" are ones the power has today, fitted to the rule. Any
 | 10 | **Third Door / Hold the Door** | Evolution | See above |
 | 10 | **Rift Beast** | Signature | See "Signatures" |
 | 14 | **Swallow Whole / Give It Back Twice** | Evolution | See above |
-| 14 | **World Frequency** | Passive | Now: the wheel reaches other worlds, and holds two more places |
-| 16 | **Higher / Somewhere Else** | Evolution | See above |
+| 6 | **World Frequency** | Passive | Now: the wheel reaches other worlds, and holds two more places |
+| 14 | **Higher / Somewhere Else** | Evolution | See above |
 | 18 | **Wide Load** | Capstone | Your doors can open seven blocks across. Horses, boats, carts and the whole party go through |
 
 ### Insight (seeing)
@@ -242,8 +248,8 @@ Its five combos with friends stay as they are, and so does everything the old po
 
 | | |
 | --- | --- |
-| **Stays as it is** | Breaches: how they look, open and are walked through, and seeing, shooting and talking through them. The wheel, the marker, Where You Fell. Visions, holograms, visions by touch, following a trace, block history. Sensing power traces. The standing-wave look and the sounds. The five combos with friends. The awakening |
-| **Changes** | A blow's timing matters. The bands are new. The five core moves get six presses each. The skills marked "now" are fitted to the beat. Opening Breach at Level 1, for short hops |
+| **Stays as it is** | Breaches: how they look and open, and seeing, shooting and talking through them. The wheel, the marker, Where You Fell. Visions, holograms, visions by touch, following a trace, block history. Sensing power traces. The standing-wave look and the sounds. The five combos with friends. The awakening |
+| **Changes** | Walking through a breach, which is smooth now. A blow's timing matters. The bands are new. The five core moves get six presses each. The skills marked "now" are fitted to the beat. Opening Breach at Level 1, for short hops |
 | **Goes into something else** | Reverb is Vibe Blast while sneaking. Flashstep is Stride. Co-Vibe is Say When, and friends see your readings from the start. Return Address comes with Breach Guard: whoever fired, you have their beat. Overflow is Give It Back Twice |
 | **Goes** | Vibe Lance and Fixed Point. Points spent on them come back |
 | **For whoever has it now** | They keep the power, their Level, their keys and every saved place, and get every skill point back to spend again |
@@ -266,9 +272,11 @@ These were chosen without waiting for a review. Each is easy to change:
 3. **Their own fist:** a door that opens under a blow lands it on whoever threw it. Against players too, where PvP is on.
 4. **Two skills go:** Vibe Lance and Fixed Point. Points come back.
 5. **Somewhere Else** sends monsters away for good, and they leave their drops behind.
-6. **The names:** the beat, bands, Feedback, Out of Tune, Stride, and the branches Concussion, Breaching and Insight.
+6. **A fast punch at Level 14, and a door under a fall at Level 1:** the user asked for both; the Levels were chosen here.
+7. **Peter, renegades and gifted mobs** play by the same beat, and their doors show at both ends before anybody comes through.
+8. **The names:** the beat, bands, Feedback, Out of Tune, Stride, and the branches Concussion, Breaching and Insight.
 
-## For agents (when building)
+## For agents (how it was planned; the agent notes say how it is)
 
 - It isn't one of the new world's powers: `NewPowers.is` says no to it, and `newpower/Remade` says which two old powers use the kit.
 - Read [powers/vibe.md](agents/powers/vibe.md) and [new-powers.md](agents/new-powers.md) first. `VibeArt`'s primitives (`string`,

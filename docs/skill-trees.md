@@ -38,19 +38,22 @@ and Build):
     each mark means.
   - **The new world's powers have their own tree.** [Aurora](aurora.md), [Sunborn](sunborn.md),
     [Worldwalking](worldwalking.md), [Redshift](redshift.md), [Heavyweight](heavyweight.md), [Shade](shade.md),
-    [Overgrowth](overgrowth.md) and [Entropy](entropy.md)
+    [Overgrowth](overgrowth.md), [Entropy](entropy.md) and [Duplication](duplication.md)
     show a **compass** in place of the columns: four branches at its points, the fourth (north) dark until Level 20,
     with each ring outward a later Level. Every skill's name stands beside its own node and every branch's name at its
     outer end, in capitals with how much of it you have learned; a skill you can't use yet shows its Level (**Lv 23**)
     where its name will go. No name lies on another, on a node or on the middle, whatever your GUI scale. A branch fills with aurora or sunlight, opens onto the old land, or bends into
     teal and red light, as you learn it, and the needle (the lens, the shard, or the runner's own light) in the middle
-    follows your mouse. Four are built differently:
+    follows your mouse. Five are built differently:
     - **Heavyweight's** is a floor of stone: skills drop onto it as weights, it sinks and tips under them, and whoever
       stands in the middle holds up as many slabs as you have places for.
     - **Shade's** is lit by your mouse, which is a lamp: everything throws its shadow away from it.
     - **Overgrowth's** is a tree seen from above: its boughs grow only as far as you have learned.
     - **Entropy's** is a brick wall, a girder, a beam and a gold bar bolted to a copper plate, and each rusts, rots or
       crumbles as you learn it.
+    - **Duplication's** is you. Its four branches are rows of paper people, unfolded as far as you've learned: one kicks
+      its legs on the beat, one hangs by its ankles, one walks home and one stands on its own shoulders. Whoever stands in
+      the middle has as many behind them as your Level allows.
 
     Clicking, the card, LEARN and RESPEC work as everywhere else. Any earlier skill in a branch opens the
     next, and some skills are a **choice of two**: learning one locks the other until you respec.
@@ -87,7 +90,11 @@ Cryokinesis uses Sculptor, Glacier and Winterbinder branches. Its roots and mast
 constructed ice, Glacier Ride and Frost/shatter interactions instead of applying the generic
 stat bonuses below. See [Cryokinesis](cryokinesis.md) for the complete connected kit.
 
-Every tree now has eighteen nodes: the original nine below, plus a technique, an
+[Electrokinesis](electrokinesis.md#skill-tree) and [Vibe](vibe.md#skill-tree) were made again in December 2026 on the new powers'
+tree: three branches round a compass, evolutions where you pick one of two, and a capstone in each. What follows doesn't describe
+them.
+
+Every other old tree has eighteen nodes: the original nine below, plus a technique, an
 upgrade and a capstone in each branch (each power's own page lists them).
 
 **Signature abilities** sit on top of the eighteen: one showpiece active hung under a branch's Mastery
@@ -158,7 +165,6 @@ free. Other costs round up to at least one.
 | Quake | Seismic Lance | Aftershock | Fault Step |
 | Flight | Rescue Rush | Barrel Roll (innate) | Thermal Lance |
 | Cryokinesis | Crystal Lance | Frost Armor | Cold Snap |
-| Electrokinesis | Arc Lance | Static Screen | Overcharge |
 | Telekinesis | Vector Lance | Gravity Well | Vector Step |
 | Telepathy | Psychic Silence | Shared Focus | Terror Pulse |
 | Regeneration | Cauterize | Adrenal Rush | Transfusion |

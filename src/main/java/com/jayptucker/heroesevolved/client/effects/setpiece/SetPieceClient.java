@@ -344,6 +344,7 @@ public final class SetPieceClient {
                 && !ShadeBody.live()
                 && !OvergrowthBody.live()
                 && !EntropyBody.live()
+                && !DupBody.live()
                 && !CircuitArt.live() && !SecondArt.live() && !TimeFieldArt.live()
                 && !BeatArt.live()
                 && !GirdersArt.live()
@@ -534,6 +535,7 @@ public final class SetPieceClient {
             ShadeBody.drawLive(c);
             OvergrowthBody.drawLive(c);
             EntropyBody.drawLive(c);
+            DupBody.drawLive(c);
             CircuitArt.drawLive(c);
             BeatArt.drawLive(c);
             TimeFieldArt.drawLive(c);

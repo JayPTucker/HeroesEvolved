@@ -44,8 +44,8 @@ hero menu's Settings turns all of it off.
 
 A power that can't help doesn't wake: an electrokinetic watching a friend fall sleeps on,
 and so does a speedster whose friend is in lava. **Induced Radioactivity, Shapeshifting,
-Worldwalking, Redshift, Shade and Entropy wake only for their owner,** never for an ally: a thirty-second meltdown,
-a disguise, their own heart stopping, a flinch that leaves everyone behind, and two that are about what is done to them. (Worldwalking needs a foe within 24 blocks and ground to stand on, because its shards go through whoever is
+Worldwalking, Redshift, Shade, Entropy and Duplication wake only for their owner,** never for an ally: a thirty-second meltdown,
+a disguise, their own heart stopping, a flinch that leaves everyone behind, and three that are about what is done to them. (Worldwalking needs a foe within 24 blocks and ground to stand on, because its shards go through whoever is
 killing its owner: it sleeps through a fall, lava, drowning and poison. It also wakes with no danger at
 all, at the dawn after its owner's first night in the new world:
 [worldwalking.md](worldwalking.md#how-it-wakes).) **Hydrokinesis needs water within 48 blocks** (rain on them counts, and so does
@@ -210,7 +210,7 @@ across to an ally ward (`intro/WardRelease`):
 in Chapter One (decided, the user, December 22, 2026). For anybody the story doesn't wait for they wake as any power does, with nothing special to see.
 [Worldwalking](worldwalking.md#how-it-wakes) wakes its own way.
 
-The other four have a scene of their own each ([the-new-world.md](the-new-world.md#a-new-power)). The blow that would
+The other five have a scene of their own each ([the-new-world.md](the-new-world.md#a-new-power)). The blow that would
 have ended them is part of it: whoever is about to land it steps up and swings, slowly, and it comes down on the moment the
 scene needs. An archer's last arrow arrives then. Only mobs are moved; a player who is attacking is answered, never made to
 do anything. With nobody there (the dawn after the first night, or a grant) the same scene plays out on them alone.
@@ -221,6 +221,7 @@ do anything. With nobody there (the dawn after the first night, or a grant) the 
 | [Shade](shade.md#how-it-wakes) | The blow lands on bare ground. They look up at it from inside their own shadow, and its own shadow takes it by the ankles (5½ seconds). A bomb goes down into its shadow | They fall in, see the sky from under the ground, and come back | No |
 | [Overgrowth](overgrowth.md#how-it-wakes) | A shoot curls round one finger, then everything goes green at once and roots hold them all (5 seconds) | The shoot, and the green | Within 16 blocks: the green comes up round the friend too |
 | [Entropy](entropy.md#how-it-wakes) | The blade rots on its way down and breaks. Whoever held it backs off, then runs. Arrows get there as dust, bombs cough | The ground goes old under their feet, and comes back | No |
+| [Duplication](duplication.md#how-it-wakes) | A way out to the left, a way out to the right, and no time to choose: they take both. The blow lands on the ground between two of them, who look at each other. Whoever swung backs away | The choosing: they can't, and don't | No |
 
 All of them answer a lost fight and a blast only: none can do anything about a fall, lava or drowning.
 

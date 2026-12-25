@@ -7,7 +7,6 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
-import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

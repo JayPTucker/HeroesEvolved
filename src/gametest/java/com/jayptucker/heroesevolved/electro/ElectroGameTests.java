@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.electro;
 
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.combat.FightingStyles;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.newpower.Captives;
@@ -51,6 +52,26 @@ public final class ElectroGameTests {
     // ---- The rule
 
     /** Two bolts, two foes, one line that harms nobody; a palm to the floor, and both are struck on the same tick, by the sum of it. */
+    /** The console's row: rungs home, the Arc Flash, foes on the line, and all of it let go with nobody struck. */
+    @GameTest(template = "rewind_empty", batch = "electro.admin", timeoutTicks = 60)
+    public static void theConsoleLaysALineAndLetsItGo(GameTestHelper h) {
+        NewHero hero = hero(h, 5);
+        Pillager foe = hero.foe(0, 4, true);
+        var server = h.getLevel().getServer();
+        hero.finish(2, () -> {
+            var row = AdminEvents.describe(server, hero.p).stream().filter(e -> e.id().equals("circuits")).findFirst().orElseThrow();
+            hero.ok(row.starts().size() == ElectroAdmin.STARTS.length && row.scope().length() <= 128, "Its row, with every control");
+            Rungs.RUNGS.pool(hero.p).amount = 0;
+            hero.ok(AdminEvents.start(server, hero.p, "circuits", 0).contains("every rung") && Rungs.RUNGS.home(hero.p) >= 3, "Every rung home: " + Rungs.RUNGS.home(hero.p));
+            hero.ok(AdminEvents.start(server, hero.p, "circuits", 1).contains("ready") && Rungs.RUNGS.ready(hero.p), "The Arc Flash is ready");
+            hero.ok(AdminEvents.start(server, hero.p, "circuits", 2).contains("1 foe") && Circuit.on(hero.p, foe), "It is on the line");
+            hero.ok(AdminEvents.describe(server, hero.p).stream().anyMatch(e -> e.id().equals("circuits") && e.active()), "Active now");
+            hero.ok(AdminEvents.start(server, null, "circuits", 2).contains("elect an online player"), "It needs a player");
+            AdminEvents.cancel(server, hero.p, "circuits");
+            hero.ok(!Circuit.open(hero.p) && hurt(foe) == 0, "Cancel lets go of it, and nobody is struck: " + hurt(foe));
+        });
+    }
+
     @GameTest(template = "rewind_empty", batch = "electro.line", timeoutTicks = 120)
     public static void aBoltLeavesALineThatHarmsNobodyUntilItCloses(GameTestHelper h) {
         NewHero hero = hero(h, 5);

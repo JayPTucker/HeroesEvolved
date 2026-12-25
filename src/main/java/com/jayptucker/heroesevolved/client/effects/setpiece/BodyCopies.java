@@ -642,7 +642,8 @@ public final class BodyCopies {
     /** Something else that draws bodies of its own ({@code client/SelfFigure}): called with the figures, in the world's space from the camera. */
     interface Drawing { void draw(PoseStack pose, MultiBufferSource buffers); }
     private static final List<Drawing> DRAWINGS = new ArrayList<>();
-    static void figure(Drawing drawing) { if (DRAWINGS.size() < 32) DRAWINGS.add(drawing); }
+    /** False if there are too many already this frame, and it will not be drawn. */
+    static boolean figure(Drawing drawing) { return DRAWINGS.size() < 32 && DRAWINGS.add(drawing); }
 
     /**
      * Draws the figures the solid pass asked for; SetPieceClient calls it once that pass's mesh and blocks are down. A

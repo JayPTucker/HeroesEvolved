@@ -180,6 +180,7 @@ public final class MultiplayerCheckClient {
                     if (only.equals("titles")) titleVerdict();
                     if (only.equals("hole")) holeVerdict();
                     if (only.equals("reborn")) rebornVerdict();
+                    if (only.equals("crowd")) com.jayptucker.heroesevolved.endgame.CrowdCheckClient.verdict();
                     if (only.equals("heads")) com.jayptucker.heroesevolved.reborn.HeadsCheck.verdict();
                     if (only.equals("builds")) for (int i = 0; i < 3; i++) PreviewQuiet.check("MULTIPLAYER_CHECK builds", buildsSeen[i],
                             new String[]{"the marked box", "both builds adrift", "one coming down"}[i] + " reached this client");
@@ -192,6 +193,9 @@ public final class MultiplayerCheckClient {
                         System.out.println("MULTIPLAYER_CHECK newpowers saw plants " + plants);
                         if (plants.size() < 5) PreviewQuiet.report("MULTIPLAYER_CHECK newpowers FAIL this client only saw plants " + plants);
                     }
+                    // A Duplicator's others: told of in hearts, and standing there to be seen.
+                    if (only.equals("newpowers") && System.getProperty("heroes.check.power", "duplication").equals("duplication"))
+                        PreviewQuiet.check("MULTIPLAYER_CHECK newpowers", told >= 4 && bodies >= 3, "this client was told of " + told + " of itself and saw " + bodies + " others");
                     end("MULTIPLAYER_CHECK PASS the server finished its check with this client and reported no failures");
                 } else {
                     if (System.getProperty("heroes.check.only", "").equals("dragon")) dragonVerdict();
@@ -332,6 +336,8 @@ public final class MultiplayerCheckClient {
         if ("story".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) story(mc);
         if ("titles".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) titles(mc);
         if ("hole".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) hole(mc);
+        String crowd = com.jayptucker.heroesevolved.endgame.CrowdCheckClient.tick(mc);
+        if (crowd != null) capture = crowd;
         if ("reborn".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) {
             String photograph = com.jayptucker.heroesevolved.reborn.RebornCheck.seen();
             if (photograph != null) capture = photograph;
@@ -436,6 +442,8 @@ public final class MultiplayerCheckClient {
     }
 
     private static final java.util.Set<String> reserves = new java.util.TreeSet<>(), plants = new java.util.TreeSet<>();
+    /** The most of themselves a Duplicator's client was told of, and the most others of them it had in its world. */
+    private static int told, bodies;
     /** Hiro's sword's cuts this client was told of, and those it was told had landed. */
     private static final java.util.Set<Integer> cuts = new java.util.HashSet<>(), landed = new java.util.HashSet<>();
     private static String ride;
@@ -451,6 +459,11 @@ public final class MultiplayerCheckClient {
         if (held != null && held.capacity > 1 && reserves.add(held.power))
             System.out.println("MULTIPLAYER_CHECK newpowers heard of " + held.power + ": " + held.amount + " of " + held.capacity);
         for (var plant : com.jayptucker.heroesevolved.client.ClientPlants.all()) plants.add(plant.kind().name());
+        if (mc.player != null) {
+            told = Math.max(told, com.jayptucker.heroesevolved.client.DuplicationClient.count());
+            int now = com.jayptucker.heroesevolved.client.DuplicationClient.bodies(mc.player.getId()).size();
+            if (now > bodies) { bodies = now; if (now == 3) capture = "multiplayer-duplication.png"; }
+        }
         for (var cut : com.jayptucker.heroesevolved.client.ClientCuts.all()) { cuts.add(cut.id); if (cut.landed >= 0) landed.add(cut.id); }
         if (ride == null) return;
         rideAge++;

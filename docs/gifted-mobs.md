@@ -74,7 +74,7 @@ produce a guardian leave the village at peace.
   | They are more than 32 blocks from the renegade (lead them off, or carry them) | anyone; Flight's carry, Superspeed |
   | You are carrying them | Flight, Telekinesis, anyone who can lift |
   | They are inside a force field | Invisibility |
-  | The renegade can't act: frozen, stopped, embedded, contained, carried, staggered, its power switched off, or held in any power's hold (a telekinetic's Grip, an Earth Gauntlet pinning it to a wall, a shapeshifter's grab, an Aurora's Ribbons, a taser's stun, a Winchline reeling it in) | Cryokinesis, Space-Time, Geokinesis, Telekinesis, Shapeshifting, Electrokinesis, Aurora, a stun gun, an Ability Dampener, a heavy hit during its windup |
+  | The renegade can't act: frozen, stopped, embedded, contained, carried, staggered, its power switched off, or held in any power's hold (a telekinetic's Grip, an Earth Gauntlet pinning it to a wall, a shapeshifter's grab, an Aurora's Ribbons, a taser's stun) | Cryokinesis, Space-Time, Geokinesis, Telekinesis, Shapeshifting, Electrokinesis, Aurora, a stun gun, an Ability Dampener, a heavy hit during its windup |
 
   Picked up or sheltered, they are saved at once. A ring left closed for thirty seconds without its blow landing opens
   again and it marks someone else.
@@ -145,7 +145,7 @@ effects: Pyrokinesis's fire, Electrokinesis's forks, Quake's rings):
 | Power | Moves | Signature |
 | --- | --- | --- |
 | Telekinesis | throw, pin | storm (lifts everyone near, slams them down) |
-| Electrokinesis | chain lightning, thunderstrike (marked) | storm surge (three marked strikes) |
+| Electrokinesis | chain lightning (each one it strikes goes on its **line**), thunderstrike (marked; it closes the line) | dead short: a ring on the ground, then everyone on the line is struck at once, harder the more there are |
 | Cryokinesis | ice lance (freezes), cold snap | blizzard |
 | Pyrokinesis | fire stream, fire bolt | firestorm (marked ring) |
 | Induced Radioactivity | radiant heat, gamma lance | meltdown pulse (a long, loud charge: hit it to break it) |
@@ -160,9 +160,14 @@ effects: Pyrokinesis's fire, Electrokinesis's forks, Quake's rings):
 | Matter Assembly | crossfire (marked), shield | shard storm (marked) |
 | Regeneration | reckless lunge, blood mend (heals it and its side) | sever; and a mini-boss **gets back up once** (not while its power is switched off) |
 | Hydrokinesis | water whip (pulls), drench | geyser (marked) |
-| Vibe | blast, breach step (behind you) | frequency lock: **your power goes quiet for five seconds** |
+| Vibe | blast and blows on your **beat** (the third in time opens you: half as much again, and your power goes quiet for three seconds), breach step (through a door, out beside you) | rift fall: a marked ring, then the floor drops you out of a door in the sky |
 | Shapeshifting | beast lunge, terrify | Apex Form (grows half again its size) |
 | Empathic Mimicry | none of its own: it **copies the power of whoever it fights** (yours, or a guardian's) | |
+
+**Out of a line, and off the beat.** A gifted electrokinetic's line is the blue thread from its hand to whoever it struck, and
+nothing hurts until it closes. Get 13 blocks from the last one on it, put a wall between, or stagger whoever holds it. A gifted Vibe
+finds your beat with its first blow; get clear of it and it has to start again. Both also **travel** their way: an electrokinetic
+turns to lightning to reach somebody it can't walk to, and a Vibe opens two doors, so watch the far one.
 
 **They read the fight.** Everything hostile with a power goes for the move that suits the moment: an area blow when two of you
 stand together, a reaching one when you're in the air, and nothing that would do no good. It walks to where that move works from,

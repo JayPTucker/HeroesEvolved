@@ -1016,7 +1016,7 @@
     "base_cooldown": 120,
     "per_block": 0.3,
     "role": "quick",
-    "note": "Fold Space: 4 to start, 0.3 for every block folded; 3 s cooldown at Levels 1-2, 2 s, 1 s, 0.5 s, then 0.25 s from Level 15. Behind a foe, it takes its second"
+    "note": "Fold Space: 4 to start, 0.3 for every block folded; 3 s cooldown at Levels 1-2, 2 s, 1 s, 0.5 s, then 0.25 s from Level 15"
   },
   {
     "power": "time_manipulation",
@@ -1028,7 +1028,7 @@
     "base_cooldown": 900,
     "drain": 5,
     "role": "skill",
-    "note": "Between Seconds: held at Slow, Slower or Slowest for 3, 4 or 5 a second (the drain here is the Slowest's; recovery stops); Shift + press from Level 6 is Freeze, the time_stop row (Trello #271)"
+    "note": "Between Seconds: held at Slow, Slower or Slowest for 3, 4 or 5 a second (the drain here is the Slowest's; recovery stops); Shift + H from Level 6 is Freeze, the time_stop row (Trello #271)"
   },
   {
     "power": "time_manipulation",
@@ -1040,7 +1040,7 @@
     "base_cooldown": 1800,
     "drain": 12,
     "role": "heavy",
-    "note": "Freeze, Shift + Between Seconds: held, 12/10/8 a second by tier (recovery stops); always takes one companion touching you"
+    "note": "Freeze (Still World), Shift + H since Trello #271: held, 12/10/8 a second by tier (recovery stops); always takes one companion touching you"
   },
   {
     "power": "time_manipulation",
@@ -1051,12 +1051,12 @@
     "base_energy": 12,
     "base_cooldown": 120,
     "role": "quick",
-    "note": "Trade Places: swap places with a creature or player you see within 32 blocks; a foe arrives without its second and has to find you again"
+    "note": "Trade Places (Z, Trello #271): swap places with a creature or player you see within 32 blocks; a foe arrives lost for 1.5 s"
   },
   {
     "power": "time_manipulation",
     "action": "time_rewind",
-    "unlock": 2,
+    "unlock": 4,
     "energy": 120,
     "cooldown": 4800,
     "base_energy": 130,
@@ -1066,25 +1066,14 @@
   },
   {
     "power": "time_manipulation",
-    "action": "time_rewind_self",
-    "unlock": 2,
-    "energy": 26,
-    "cooldown": 400,
-    "base_energy": 26,
-    "base_cooldown": 400,
-    "role": "heavy",
-    "note": "Rewrite the Moment, only a part of it: the fall, the road, you (5 s), or them (4 s)"
-  },
-  {
-    "power": "time_manipulation",
     "action": "time_second_self",
-    "unlock": 4,
+    "unlock": 5,
     "energy": 70,
     "cooldown": 2400,
     "base_energy": 90,
     "base_cooldown": 2400,
     "role": "ultimate",
-    "note": "The Other You: a second body for half a minute (a minute from Level 15) that fights, mines and takes your place (swaps and orders are free; Trello #200, replacing Walk the Past)"
+    "note": "The Other You: a second body for a minute that fights, mines and takes your place (swaps and orders are free; Trello #200, replacing Walk the Past)"
   },
   {
     "power": "sonic_resonance",
@@ -1659,6 +1648,63 @@
     "drain": 7,
     "role": "heavy",
     "note": "a fan 10 blocks long that ages whoever stands on it; held, a ring out to 8 (7 a second). Also two streaks"
+  },
+  {
+    "power": "duplication",
+    "action": "duplication_step_out",
+    "unlock": 1,
+    "energy": 8,
+    "cooldown": 10,
+    "base_energy": 8,
+    "base_cooldown": 10,
+    "role": "basic",
+    "note": "another body, for a share of their hearts; held, sent to a foe, a friend, a lever or a spot"
+  },
+  {
+    "power": "duplication",
+    "action": "duplication_all_together",
+    "unlock": 1,
+    "energy": 14,
+    "cooldown": 30,
+    "base_energy": 14,
+    "base_cooldown": 30,
+    "drain": 6,
+    "role": "basic",
+    "note": "7 from everyone in reach as one blow (priced as three: x2); held, the foe is up over their heads (6 a second)"
+  },
+  {
+    "power": "duplication",
+    "action": "duplication_change_places",
+    "unlock": 2,
+    "energy": 8,
+    "cooldown": 20,
+    "base_energy": 8,
+    "base_cooldown": 20,
+    "drain": 1,
+    "role": "quick",
+    "note": "they are another of them, nothing moves; held, that one's eyes (1 a second)"
+  },
+  {
+    "power": "duplication",
+    "action": "duplication_fold_in",
+    "unlock": 3,
+    "energy": 12,
+    "cooldown": 30,
+    "base_energy": 10,
+    "base_cooldown": 30,
+    "role": "quick",
+    "note": "everyone home through what is between (5 each way), and what they took goes into the next blow"
+  },
+  {
+    "power": "duplication",
+    "action": "duplication_scatter",
+    "unlock": 4,
+    "energy": 24,
+    "cooldown": 120,
+    "base_energy": 22,
+    "base_cooldown": 120,
+    "role": "heavy",
+    "note": "7 to everyone within 5 (held, 9), knocked down; that one's hearts are spent, and each foe gives one back"
   },
   {
     "power": "pyrokinesis",
@@ -2421,22 +2467,22 @@
     "role": "style"
   },
   {
-    "power": "time_manipulation",
-    "action": "style_time_manipulation_strike",
+    "power": "duplication",
+    "action": "style_duplication_strike",
     "energy": 2,
     "base_energy": 2,
     "role": "style"
   },
   {
-    "power": "time_manipulation",
-    "action": "style_time_manipulation_finisher",
+    "power": "duplication",
+    "action": "style_duplication_finisher",
     "energy": 5,
     "base_energy": 5,
     "role": "style"
   },
   {
-    "power": "time_manipulation",
-    "action": "style_time_manipulation_dodge",
+    "power": "duplication",
+    "action": "style_duplication_dodge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 18,
@@ -2444,15 +2490,15 @@
     "role": "style"
   },
   {
-    "power": "time_manipulation",
-    "action": "style_time_manipulation_back_dodge",
+    "power": "duplication",
+    "action": "style_duplication_back_dodge",
     "energy": 11,
     "base_energy": 11,
     "role": "style"
   },
   {
-    "power": "time_manipulation",
-    "action": "style_time_manipulation_lunge",
+    "power": "duplication",
+    "action": "style_duplication_lunge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 100,
@@ -2540,15 +2586,6 @@
     "drain": 3.0,
     "role": "held",
     "note": "running flat out; anything slower is free"
-  },
-  {
-    "power": "time_manipulation",
-    "action": "time_grip",
-    "energy": 0,
-    "base_energy": 0,
-    "drain": 6.0,
-    "role": "held",
-    "note": "Between Seconds, held on one foe: only that one stops, 5 s at most"
   },
   {
     "power": "time_manipulation",

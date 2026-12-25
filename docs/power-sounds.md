@@ -45,6 +45,7 @@ Each power has its own material, so you can tell who is fighting by ear:
 | Shade | almost nothing: cloth dragged over a floor, a hush where the sound was, one dull knuckle on wood, and a low plucked string under the big moments |
 | Overgrowth | green wood creaking and bending, dry leaves, a pod that pops, soft earth, and petals coming down |
 | Entropy | a dry creak and a hiss of dust: old hinges, rust flaking, wood going soft, and a low sag before anything falls |
+| Duplication | paper and voices of its own: a page turned, pages riffling, a pack of them slapped flat, and one more pair of feet landing than there should be |
 | Power Amplification | an amplifier's growl driven into distortion, a rising power-up whine as Supercharge or Red Lightning builds, overloaded (bit-crushed) red crackle, and a stuttering power-down |
 | Power Absorption | suction: noise that swells toward you and cuts off as if swallowed, over a low hum of voices sliding down into the chest; a grip closing is a muffled thump with a short wet catch; letting a power go breathes out and rises. A taken power's moves sound like that power |
 

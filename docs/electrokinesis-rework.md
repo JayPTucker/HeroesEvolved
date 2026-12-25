@@ -1,6 +1,9 @@
-# Electrokinesis: the rework (a design)
+# Electrokinesis: the rework (the design)
 
-A new design for [Electrokinesis](electrokinesis.md), one of the old world's powers ([1.0-powers.md](1.0-powers.md)), built
+**Built, December 2026.** What a player gets is on [Electrokinesis's own page](electrokinesis.md); this one says why. Where
+building it changed the design, the text below has been changed too.
+
+The design of [Electrokinesis](electrokinesis.md) as it is now, one of the old world's powers ([1.0-powers.md](1.0-powers.md)), built
 with the care 2.0's powers get. Designed December 24, 2026, because the user asked for it. Its moving sketches are
 `tools/effect-sketches/electrokinesis-rework.html`. [Vibe's rework](vibe-rework.md) was designed beside it.
 
@@ -98,15 +101,15 @@ Each changes with how you press it. Four of the five keep their names.
 
 | Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a dodge |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **Chain Lightning** | A bolt at the foe you look at, up to 24 blocks off. The line runs on to it from the last one | **Live Current:** the stream stays on that foe and winds another turn round it every half second | It forks on the way down: two foes, two lines | Off the shoulder without slowing, and it jumps on to one more foe by itself | Aim at a thing: a machine, a battery, a lamp, a door, a metal floor. It joins the circuit | Through the attacker and back to you: it starts with two turns already on it |
+| 1 | **Chain Lightning** | A bolt at the foe you look at. The line runs on to it from the last one | **Live Current:** the stream stays on that foe and winds another turn round it every half second | It forks on the way down: two foes, two lines | Off the shoulder without slowing, and it jumps on to one more foe by itself | Aim at a thing: a machine, a battery, a lamp, a door, a metal floor. It joins the circuit | Through the attacker and back to you: it starts with two turns already on it |
 | 1 | **Ball Lightning** | Sling a knot of current that drifts along. Each foe it passes within 3 blocks joins the line in turn | Feed it rungs in your palm. Let go, and it bursts into that many lines at once | Dropped: it splits, and rolls out over the ground in a ring | It runs ahead of you at your pace, linking what you're running at | Leave it hanging for 10 seconds as a post. The line can bend round it, and round a corner | You leave it where you were standing |
 | 3 | **Dead Short** | Palm to the floor, and the circuit closes. Everything on it is struck at once | Keep it closed for up to 3 seconds: everyone on it is locked where they stand (held drain) | Come down as the stroke yourself, with a ring of current where you land | It closes behind you as you run, at half its strength | **Drink it:** the current runs into you instead. Stamina and rungs back, and foes' powered suits go flat | The attacker is put on the line first and takes the weight of all of it |
-| 6 | **Ride the Lightning** | Become the bolt. You run your own line, foe to foe, and step out behind the last. With no line, 12 blocks straight ahead | Stay in it, going round, for up to 3 seconds. Nothing can touch you. Let go to step out where you look | Straight up: 8 blocks as a jet of blue, and hang there | Straight through a crowd. Everyone you pass through joins on | Into metal: a rail, a chain, a power cable. Out of its far end, up to 64 blocks away | Once round the attacker, which leaves it wound twice |
+| 6 | **Ride the Lightning** | Become the bolt. You run your own line, foe to foe, and step out behind the last. With no line, 12 blocks straight ahead | **Living Lightning:** you stay a bolt as thick as your body and fly wherever you look, up a cliff or over a ravine, for 1.5 to 3 seconds (held drain). Nothing can touch you, and whoever you go through joins. Let go and you re-form there | Straight up: 8 blocks as a jet of blue, and hang there | Straight through a crowd. Everyone you pass through joins on | Into metal: a rail, a chain, a power cable. Out of its far end, up to 64 blocks away | Once round the attacker, which leaves it wound twice |
 | 10 | **Thunderstrike** | Point at a spot. A leader steps down for 0.8 seconds, and then the sky closes your circuit for you, harder than you could | **Storm Surge:** draw it in for up to 3 seconds. One strike for each, all along the line | The bolt picks you up and throws you down with it | Strikes walk along behind you, one every 4 blocks | Call it on yourself: every rung comes home, and everyone within 4 blocks is thrown | It lands where the attacker stood when it swung |
 
 - **Until Dead Short opens at Level 3** the circuit closes by itself when your last rung goes out.
 - **A boss** goes on the line like anyone. It's never locked in place, and turns wound round it stop counting at four.
-- **A closed circuit works things too.** Doors, lamps, pistons and rails on the line all switch as it closes.
+- **A closed circuit works things too.** Doors, trapdoors, lamps and rails on the line all switch as it closes.
 
 ## Movement and fighting: the lightning style
 
@@ -188,7 +191,7 @@ bonus. Skills marked "now" are ones the power has today, fitted to the rule. Any
 
 | Level | Node | Kind | What it does |
 | --- | --- | --- | --- |
-| 1 | **Remote Hand** | Passive | Now: aim at a lever, door or lamp and work it from across the street |
+| 1 | **Remote Hand** | Passive | Now: throw Chain Lightning at a lever, button, door or lamp and it works from across the street. A plain tap: sneaking puts the thing on the line instead |
 | 3 | **Trickle Charge** | Passive | Powered suits, tools and jetpacks of friends within 8 blocks fill up slowly while your line is open |
 | 6 | **Kill Switch** | Active | Now: any machine shuts off for 5 seconds. An Ability Dampener's projector too |
 | 10 | **Jump Start** | Active | Both hands on a friend who's down, or a dead machine. It gets up |
@@ -208,9 +211,9 @@ The three it has now, played on the line.
 
 | Class | Super | What it does |
 | --- | --- | --- |
-| Offense | **Thunderhead** | A cloud closes over 24 blocks and you go up into the middle of it. Every foe underneath is on one line. It closes three times, and the third is a bolt as wide as a house |
-| Defense | **Storm Shell** | For 10 seconds a crackling shell stands round you and the friends beside you. Every blow that lands on it runs round the inside and out through whoever struck it |
-| Support | **Restart** | One heartbeat, out along the line from friend to friend. Whoever's down gets up. Everyone mends, their suits fill, and their moves are ready again |
+| Offense | **Thunderhead** | Kept as it was filmed, on the line: it reels the foe in, carries you both up into a storm cloud, and one colossal bolt drives you back down. The current leaps on to foes near, and puts them on your line |
+| Defense | **Storm Shell** | Twelve seconds inside a shell of lightning. Shots that cross it are struck down, and whoever lands a blow is shocked and thrown out |
+| Support | **Restart** | Current beats through every friend within 16 blocks like a heart. They mend, their suits fill, and whoever's down gets up |
 
 ## Hidden techniques
 
@@ -280,9 +283,12 @@ These were chosen without waiting for a review. Each is easy to change:
 4. **Everyone who has the power gets their points back** and picks again.
 5. **Rod to Rod** makes lightning rods a way to travel up to 500 blocks.
 6. **Players' powered armour** is emptied by Drink it, where PvP is on. It isn't harmed, and it can be charged again.
-7. **The names:** Dead Short, rungs, Arc Flash, High Wire, Rod to Rod, and the branches Conductor, Groundkeeper and Grid.
+7. **Living Lightning** (the user asked for it): held, Ride the Lightning is real, very fast travel wherever you look. It replaced
+   going round the line.
+8. **Peter, renegades and gifted mobs** play by the same rule, with lines of their own. Sylar goes up onto roofs as a bolt.
+9. **The names:** Dead Short, rungs, Arc Flash, High Wire, Rod to Rod, and the branches Conductor, Groundkeeper and Grid.
 
-## For agents (when building)
+## For agents (how it was planned; the agent notes say how it is)
 
 - It isn't one of the new world's powers: `NewPowers.is` says no to it, and `newpower/Remade` says which two old powers use the kit.
 - Read [powers/electrokinesis.md](agents/powers/electrokinesis.md) and [new-powers.md](agents/new-powers.md) first. Keep

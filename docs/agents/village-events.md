@@ -48,6 +48,11 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
     then throws on `getTransmissionPower`. Until December 2026 that switched the whole link off at the first call, so
     no distress call ever reached a real radio. `RadioLink.typed` gives it `SimpleRadioFrequencing.TRANSMITTER` when it
     is opened and checks again before each `push`.
+  - **A handset can crash the game by itself.** Simple Radio's `TransceiverItem.begin` and `end` use
+    `frequencies().get(...)` without a null check. A radio new in the hand, or just retuned, has its id on the player's
+    game one tick before that game knows the frequency, and a right click or a release in that tick closed the game
+    (seen in the pack, December 2026). `RadioHands` asks `RadioLink.known` to make the frequency first, on either side.
+    Test: `aHandsetUsedBeforeItsFrequencyIsKnownDoesNothingWorse`.
 - **A call is one line.** `EmergencyBand.call(level, at, trouble, words, ticks)` puts a call on 101.10 FM and returns
   a `Call`. Use `call.say(words)` to update it (a countdown) and `EmergencyBand.end(call)` to stop it. A new kind of
   trouble is a new `Trouble` (append it) and a colour in `VillageArt.FLARE`.
@@ -1247,9 +1252,8 @@ sees: [company-notices.md](../company-notices.md), "The raid".
   meltdown, a Critical Mass and the awakening all let a shield-maker cover villagers and allies within 6 blocks.
 - **New holds join `Mercy.held`,** the renegade's one question for "can it act on its mark or be reached": a
   telekinetic's Grip (`TelekinesisService.isHeld`), an Earth Gauntlet pin (`Stones.pinned`), a shapeshifter's grab
-  (`ShapeshiftInstinct.held`), a taser (`weapons.Stun.held`), a Winchline reel (`ElectroMachines.reeling`). When a
-  power gains a hold on creatures, add its branch there. In tests a Winchline reel needs the `WINCHLINE` node in the
-  player's `SKILL_TREES` and an `EmbeddedChannel` on the fake player's connection (its pose goes out as a packet).
+  (`ShapeshiftInstinct.held`), a taser (`weapons.Stun.held`), and `Captives.bound` for everything on 2.0's kit (a Dead Short kept
+  closed among them). When a power gains a hold on creatures, add its branch there.
 - **A trouble that isn't the village's own still goes through the band.** Sylar's Ultimatum (Trello #241) added
   `Trouble.SYLAR` (brass flare in `VillageArt.FLARE`, by ordinal, so append): `EmergencyBand.call` while his clockwork
   or collar ticks, `PowerAnswers` rows for every power and an `anyone` line from `SylarUltimatum`'s constants, and

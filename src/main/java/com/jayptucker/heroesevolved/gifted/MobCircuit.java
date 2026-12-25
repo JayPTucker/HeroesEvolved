@@ -111,6 +111,10 @@ public final class MobCircuit {
         send(line, CircuitPayload.OPEN);
     }
 
+    /** How many are open now; and all of them let go, for the console. */
+    public static int lines() { return LINES.size(); }
+    public static int dropAll() { int n = LINES.size(); for (Line line : List.copyOf(LINES.values())) drop(line.owner); return n; }
+
     private static void send(Line line, int phase) {
         List<CircuitPayload.Post> posts = line.posts.stream().map(p -> new CircuitPayload.Post(p.body.getId(), p.body.getBoundingBox().getCenter(), p.turns, false)).toList();
         var mob = line.owner.mob;

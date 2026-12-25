@@ -19,10 +19,16 @@ import java.util.List;
  */
 public final class Together {
     /** Every one of them, for the tests and the console. */
-    public static final List<String> ALL = List.of("wait_for_it", "hold_that_pose", "before_you_know_it", "stripped", "look_up", "growing_on_me", "tread_lightly", "pushing_up_daisies", "moth_eaten", "come_up_roses");
+    public static final List<String> ALL = List.of("wait_for_it", "hold_that_pose", "before_you_know_it", "stripped", "look_up", "growing_on_me", "tread_lightly", "pushing_up_daisies", "moth_eaten", "come_up_roses",
+            "one_each", "pass_it_on", "hold_my_place", "fashionably_late", "on_three", "so_many_doors", "green_fingers", "spread_thin");
 
     /** The five powers every two of which do something together, by their resource names: a client asks this too. */
     public static final List<String> POWERS = List.of("redshift", "heavyweight", "shade", "overgrowth", "entropy");
+
+    /** Whether two powers do something together: any two of the five, and Duplication with any other of the new world's. */
+    public static boolean meet(String a, String b) {
+        return !a.equals(b) && NewPowers.is(a) && NewPowers.is(b) && (POWERS.contains(a) && POWERS.contains(b) || a.equals("duplication") || b.equals("duplication"));
+    }
 
     private Together() {}
 

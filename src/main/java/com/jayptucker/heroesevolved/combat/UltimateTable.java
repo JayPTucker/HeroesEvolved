@@ -130,6 +130,10 @@ final class UltimateTable {
         m.put("entropy_everything_goes", com.jayptucker.heroesevolved.entropy.EntropyUltimates.OFFENSE);
         m.put("entropy_nothing_lands", com.jayptucker.heroesevolved.entropy.EntropyUltimates.DEFENSE);
         m.put("entropy_good_as_new", com.jayptucker.heroesevolved.entropy.EntropyUltimates.SUPPORT);
+        // Duplication
+        m.put("duplication_pile_on", com.jayptucker.heroesevolved.duplication.DuplicationUltimates.OFFENSE);
+        m.put("duplication_arm_in_arm", com.jayptucker.heroesevolved.duplication.DuplicationUltimates.DEFENSE);
+        m.put("duplication_plus_one", com.jayptucker.heroesevolved.duplication.DuplicationUltimates.SUPPORT);
         return Map.copyOf(m);
     }
 }

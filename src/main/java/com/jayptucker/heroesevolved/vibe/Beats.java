@@ -429,5 +429,9 @@ public final class Beats {
         SEEN.remove(p.getUUID()); SHOOK.remove(p.getUUID());
         for (Beat b : List.copyOf(BEATS.values())) if (b.owner == p || b.body == p) drop(b);
     }
+    /** How many are felt now, how many of those are open, and all of them forgotten, for the console. */
+    static int felt() { return BEATS.size(); }
+    static int opened() { return (int) BEATS.values().stream().filter(b -> b.open(now(b.body))).count(); }
+    static void dropAll() { for (Beat b : List.copyOf(BEATS.values())) drop(b); }
     static void clear() { BEATS.clear(); SEEN.clear(); SHOOK.clear(); }
 }
