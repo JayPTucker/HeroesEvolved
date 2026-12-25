@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.combo.TrueBlue;
 import com.jayptucker.heroesevolved.cutscene.Cutscenes;
 import com.jayptucker.heroesevolved.network.FieldsPayload;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+import com.jayptucker.heroesevolved.story.companion.CompanionEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -227,7 +229,8 @@ public final class Fields {
         if (f.level.getGameTime() % 200 == 0) f.outside.keySet().removeIf(id -> f.level.getEntity(id) == null);
     }
     private static boolean stopped(Entity e) {
-        if (e instanceof Player || e instanceof StoryActorEntity) return false;
+        // (Nobody who means no harm: a villager who steps out for a walk has to get home again, and Peter comes and goes with you.)
+        if (e instanceof Player || e instanceof StoryActorEntity || e instanceof CompanionEntity || e instanceof AbstractVillager) return false;
         return e instanceof LivingEntity || e instanceof Projectile || e instanceof PrimedTnt || e instanceof FallingBlockEntity || e instanceof VehicleEntity;
     }
     /** Whether it comes in with somebody who may: ridden, riding, or on a lead. */

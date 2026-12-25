@@ -111,14 +111,17 @@ public final class FieldGameTests {
         s.generator.owned(owner.getUUID(), "Owner");
         TamableAnimal dog = s.add(EntityType.WOLF, s.out(13));
         dog.tame(owner);
+        Mob neighbour = s.add(EntityType.WANDERING_TRADER, s.out(17));
+        neighbour.setNoAi(true);
         s.play(List.of(
                 s::up,
                 s.wait(3),
-                () -> { for (ServerPlayer p : List.of(owner, stranger, lodger)) p.setPos(s.at(-3, 0, 1)); dog.setPos(s.at(-2, 0, 1)); return true; },
+                () -> { for (ServerPlayer p : List.of(owner, stranger, lodger)) p.setPos(s.at(-3, 0, 1)); dog.setPos(s.at(-2, 0, 1)); neighbour.setPos(s.at(2, 0, -2)); return true; },
                 s.wait(3),
                 () -> {
                     h.assertTrue(s.inside(owner), "Its owner walks through it");
                     h.assertTrue(s.inside(dog), "and so does their dog");
+                    h.assertTrue(s.inside(neighbour), "and anybody who only comes to trade");
                     h.assertTrue(s.inside(lodger), "and whoever sleeps there");
                     h.assertTrue(!s.inside(stranger) && stranger.position().distanceTo(s.out(14)) < 1, "A stranger is put back where they stood, however they got in: " + stranger.position());
                     h.assertTrue(s.inside(caught), "Whoever it shut round may stay");

@@ -49,6 +49,7 @@ It runs on **Forge Energy (RF/FE)**, from any mod: run a cable to any side. It w
 ### Who it lets in
 
 - **You, your [team](teams.md) and your pets,** and what any of you ride or lead.
+- **Villagers and travelling traders,** and Peter and Claire.
 - **Anyone whose bed is inside.** Nobody can be walled out of their own home.
 - **Any player,** if you say so on its page. Monsters, shots and blasts still stop.
 

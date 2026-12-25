@@ -46,7 +46,8 @@ public final class EvolutionTrials {
             Map.entry("heavyweight", new Trial("Catch 40 things with Got It: a blow, a shot, a body or a boulder", 40)),
             Map.entry("shade", new Trial("Touch 40 foes who never saw you", 40)),
             Map.entry("overgrowth", new Trial("Pick 40 of your plants once they are in blossom", 40)),
-            Map.entry("entropy", new Trial("Break 60 things you have made old: what foes hold, wear or stand on", 60))
+            Map.entry("entropy", new Trial("Break 60 things you have made old: what foes hold, wear or stand on", 60)),
+            Map.entry("duplication", new Trial("Hit 60 foes with two or more of yourselves at once", 60))
     );
 
     private EvolutionTrials() {}
