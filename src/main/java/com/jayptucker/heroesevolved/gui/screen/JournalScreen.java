@@ -104,7 +104,7 @@ public final class JournalScreen extends HeroScreen {
     }
 
     /** A chapter's name: the story's own page is Volume Two's for whoever has crossed into it. */
-    private static String title(Chapter c, StoryJournalPayload j) { return c == Chapter.SIGNAL && j != null && j.crossed() ? "Reborn" : c.title; }
+    private static String title(Chapter c, StoryJournalPayload j) { return c == Chapter.SIGNAL && j != null && j.crossed() ? "\"Reborn\"" : c.title; }
 
     private static String progress(Chapter c, StoryJournalPayload j) {
         if (c == Chapter.OBJECTIVES) {

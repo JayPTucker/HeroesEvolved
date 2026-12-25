@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
 import com.jayptucker.heroesevolved.combat.FightingStyles;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -127,6 +128,8 @@ public final class VibeCombatGameTests {
             h.assertTrue(far.y > near.y + 3 && far.subtract(eye).normalize().dot(aim) > .999,
                     "The exit stays on the upward ray in open air");
         });
+        // It opens once the ground at both ends is ticking, and the far end loads in real time: 200 ticks here can pass in a third of a second.
+        guarded(cleanup, () -> h.assertTrue(LoadedGround.ticking(h.getLevel(), BlockPos.containing(near), BlockPos.containing(far)), "The ground at both ends loads"));
         Vec3 bodyOffset = p.getBoundingBox().getCenter().subtract(p.position());
         h.runAfterDelay(200, () -> clean(cleanup));
         h.startSequence()

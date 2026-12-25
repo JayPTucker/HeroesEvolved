@@ -89,7 +89,7 @@ Your **Journal** (**J**) opens on its **Objectives**: things worth doing, in par
 | Your Gift | Something Inside (your gift wakes), A Way to Fight (choose a class), Practice (spend a skill point), Power Levels 5, 10, 15 and 20, Unleashed (cast your Super) |
 | Other People | Not Alone (join a team), Better Together (land a power combo), Answering the Call (help a village through an emergency) |
 | Great Fights | The Watchmaker, Containment (the Wither), The Living Seal, One More Future |
-| Volume Two: Reborn | Only for whoever crossed into [the new world](the-new-world.md#what-to-do-next), first on their page, and each listed when the story gets near it |
+| Volume Two, Chapter One: "Reborn" | Only for whoever crossed into [the new world](the-new-world.md#what-to-do-next), first on their page, and each listed when the story gets near it |
 
 - When one is done, a **toast** says so and names your Journal key. The reward waits until you claim it: press
   **Claim** on the Objectives page. Items go into your inventory (or at your feet if it is full), then the experience.

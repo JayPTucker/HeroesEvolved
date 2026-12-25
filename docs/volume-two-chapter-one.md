@@ -80,7 +80,7 @@ front of you.**
 You find her once more, on the day you find out what is coming. You run the whole height of a building to reach her, and you do reach
 her. You even get her out. But there's a door that has to be shut, and it only shuts from the inside.
 
-Then smoke, and the title: **CHAPTER TWO: TRUTH AND CONSEQUENCES**. And over the tower, a long way off, the sky breaks open, and somebody falls out of it.
+Then smoke, and the title: **CHAPTER TWO: "TRUTH AND CONSEQUENCES"**. And over the tower, a long way off, the sky breaks open, and somebody falls out of it.
 
 ## The big story: what the Endborn want
 
@@ -737,7 +737,7 @@ explode if she ever left the pod** (decided, December 23). That is the only reas
 | 20 | The leak comes down on the force field, and nearly breaks it. **That's how bad it would have been with the door open.** You're inside, watching it |
 | 21 | It burns out. Dark, and not a sound. The force field closes. **The door is still standing, still shut, and still glowing** |
 | 22 | Whoever ran looks at the scarf in their hand. Then **the door, seen from straight in front, with all of you standing in front of it.** The two who held the light step apart, and whoever ran walks up between them. Very quietly: **"Lily..."** (decided, December 23) |
-| 23 | The camera goes slowly up from the door. On the wall over it: **CHAPTER TWO: TRUTH AND CONSEQUENCES** (decided, December 23) |
+| 23 | The camera goes slowly up from the door. On the wall over it: **CHAPTER TWO: "TRUTH AND CONSEQUENCES"** (decided, December 23) |
 | 24 | **It never stops on it** (decided, December 23): it goes on up past the title and off the top of the tower, until there is only sky |
 | 25 | **A long way off, the sky breaks.** It cracks like glass, twice, and then it tears open from top to bottom, on the dark that all of you fell through. Pieces of the sky come down out of it |
 | 26 | **Somebody falls out of it, the way your houses fell and the way you fell** (decided, December 23): on fire, with smoke and burning blocks left behind them, down across the whole sky at forty-five degrees, far away from you; thrown out head over heels, then spread out on the wind, then bracing. The sky shuts behind them |
