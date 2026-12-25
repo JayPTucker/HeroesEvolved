@@ -484,7 +484,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     had strolled past 5.8 by tick 40. Note where it is on the tick it lands (`AuroraGameTests.pullTearsAnArmouredFoeLooseOnItsBeat`).
   - *A move that waits for far ground itself.* A breach finishes opening only once its far mouth's chunk is ticking, some 60
     blocks out, and a 60-tick test ran out first on GitHub. The move holds that ground; the test pumps it in with
-    `LoadedGround.ticking` before its clock runs on (`VibeBreachAngleGameTests.aBodyIsCarriedThroughASlantedMouth`).
+    `LoadedGround.ticking` before its clock runs on (`VibeBreachAngleGameTests.aBodyIsCarriedThroughASlantedMouth`; the
+    upward breach in `VibeCombatGameTests` ran out of its 200 ticks the same way).
   - *Another world with nobody in it.* A level with no players in its list and no forced chunks stops running its blocks and
     entities after 300 ticks, and region tickets and a test's own players don't count. A block entity put there never even
     gets its `onLoad`. It passes alone, and fails in a full run whose earlier tests left that world empty: call
