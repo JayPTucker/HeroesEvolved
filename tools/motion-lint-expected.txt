@@ -13,3 +13,4 @@ SHADE_LOW_SUN_SHUT behind  the same crouch as the hand on the ground closes (Sha
 SHADE_REACH        behind  the reach: one long line from the back heel to the fingertips, the off arm trailing it (Shade, photographed)
 SHADE_SCYTHE       behind  the low sweep has gone past the knee and the off arm swings out behind (Shade, photographed)
 SHADE_SNAP         behind  comes out of the reach, whose off arm is still trailing for its first ticks (Shade, photographed)
+MIRAGE_AWAKEN      face    both forearms crossed over shut eyes, waiting for the blow that never comes (Mirage, photographed)

@@ -55,6 +55,8 @@ public final class Lie extends Casts.Cast {
     boolean shot;
     /** Everybody knows it: simply true, until the fight is over. */
     boolean known;
+    /** Part of a scene: no hand and no shot finds it out until the scene lets go of it. */
+    boolean staged;
     Shimmers.Away shimmer;
     final Set<ServerPlayer> seen = new HashSet<>();
     private boolean ended;
@@ -183,7 +185,7 @@ public final class Lie extends Casts.Cast {
 
     /** Whether somebody walked into it, or something went through it. */
     private boolean touched() {
-        if (age < FORMS) return false;
+        if (age < FORMS || staged) return false;
         List<AABB> body = body();
         if (body.isEmpty()) return false;
         for (LivingEntity t : watchersNear()) {
@@ -203,7 +205,7 @@ public final class Lie extends Casts.Cast {
 
     /** {@code by} lays a hand on it. A Big Bad Wolf takes three to find out. */
     public void hand(LivingEntity by) {
-        if (ended || isTrue()) return;
+        if (ended || staged || isTrue()) return;
         if (MirageNodes.dared(this, by)) return;
         if (is(BIG) && ++hands < 3) { Lies.shaken(this, by); return; }
         found(by);
@@ -220,7 +222,7 @@ public final class Lie extends Casts.Cast {
 
     /** A shot went through it: a step of belief goes with it. */
     void shaken(LivingEntity by) {
-        if (ended || isTrue()) return;
+        if (ended || staged || isTrue()) return;
         belief -= 1;
         Lies.shaken(this, by);
         if (belief < 0) { belief = 0; if (by != null) found(by); else end(LiePayload.FOUND); }

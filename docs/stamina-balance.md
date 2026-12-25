@@ -1109,12 +1109,12 @@ power's Offense Super deals less than its Signature or any of its skills.
 | entropy | Everything Goes | super:offense | free | a full Super meter |
 | entropy | Nothing Lands | super:defense | free | a full Super meter |
 | entropy | Good as New | super:support | free | a full Super meter |
+| mirage | Further Than You Look | skill | 20 (was 18) | 14s |
+| mirage | Straight Face | skill | 18 (was 16) | 12s |
 | mirage | Take the Blame | skill | 21 (was 20) | 15s |
 | mirage | The Floor Is Lava | skill | 48 (was 46) | 45s |
 | mirage | Spitting Image | skill | 18 (was 16) | 10s |
 | mirage | Vacant Lot | skill | 25 (was 26) | 20s (was 30s) |
-| mirage | Further Than You Look | skill | 20 (was 18) | 14s |
-| mirage | Straight Face | skill | 18 (was 16) | 12s |
 | mirage | Go On, Touch It | skill | 20 (was 18) | 14s |
 | mirage | Fata Morgana | skill | 58 (was 60) | 45s |
 | mirage | Nothing Under Them | super:offense | free | a full Super meter |

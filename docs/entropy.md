@@ -315,13 +315,13 @@ Entropy's element is decay. Reactions happen on their own. All of these work now
 | Heavyweight (strength) | **Tread Lightly.** With four weights or more on them, a Heavyweight's every step breaks whatever you have made old around them |
 | Shade (shadow) | **Moth-Eaten.** Your print on their shadow runs on into every shadow it touches. The foes' shadows go to holes, then so do they |
 | Overgrowth (growth) | **Come Up Roses.** Whatever you've made old and somebody breaks comes up as roses, and each one bursts and breaks the next old thing |
+| Mirage (illusion) | Nothing false ever ages. Rot a street, and the wall that stays fresh is the lie. But a foe you've worn out believes twice as fast |
 
 Waiting for the other half to be built:
 
 | With | What will happen |
 | --- | --- |
 | Duplication (copies) | Rot put on one of them is shared out, so thin on each that it hardly shows |
-| Mirage (illusion) | Nothing false ever ages. Rot a street, and the wall that stays fresh is the lie. But a foe you've worn out believes twice as fast |
 
 ## The world feeds it (never switches it off)
 

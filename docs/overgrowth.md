@@ -292,7 +292,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Overgrowth's element is growth. Reactions happen on their own. All of these work now
-but Duplication's and Mirage's, which are what those pairs will do. The five newest powers' are described in full in
+but Duplication's, which is what that pair will do. The five newest powers' are described in full in
 [new-power-reactions.md](new-power-reactions.md), with what they do as enemies.
 
 | With | What happens |

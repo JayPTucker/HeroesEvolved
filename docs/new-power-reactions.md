@@ -3,8 +3,8 @@
 **Status:** built December 22, 2026, all ten, for friends and for enemies. These are what happens when two of 2.0's five
 newest powers meet: [Redshift](redshift.md), [Heavyweight](heavyweight.md), [Shade](shade.md),
 [Overgrowth](overgrowth.md) and [Entropy](entropy.md). Every name and number here is still a suggestion: see
-[What was decided for you](#what-was-decided-for-you). Duplication and Mirage join them once their own redesigns have
-been reviewed.
+[What was decided for you](#what-was-decided-for-you). Mirage has one with each of the other new powers too, built
+December 24, 2026: [mirage.md](mirage.md#reactions). Duplication's come with that power.
 
 **The sketches they were built from:** `tools/effect-sketches/reactions.html`, one moving scene for each pair, with a
 Night button. It is also on the private page with the powers' own sketches, linked from the front.

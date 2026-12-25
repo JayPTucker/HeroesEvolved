@@ -34,7 +34,7 @@ Evolved), and **RESPEC** still refunds everything.
 
 **The new world's powers climb to Level 30.** [Aurora](aurora.md), [Sunborn](sunborn.md),
 [Worldwalking](worldwalking.md), [Redshift](redshift.md), [Heavyweight](heavyweight.md), [Shade](shade.md),
-[Overgrowth](overgrowth.md) and [Entropy](entropy.md) keep going after Evolving:
+[Overgrowth](overgrowth.md), [Entropy](entropy.md) and [Mirage](mirage.md) keep going after Evolving:
 a skill point a level (33 in all), a fourth branch from Level 20, the **Ascendant** stage from 25 and a **third capstone**
 at 30. The older powers stop at 20.
 

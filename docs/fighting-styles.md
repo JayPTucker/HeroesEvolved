@@ -1,9 +1,9 @@
 # Fighting styles
 
-Nineteen powers fight hand to hand on the same controls.
+Twenty powers fight hand to hand on the same controls.
 
-- **The new world's (2.0):** Redshift, Aurora, Sunborn, Worldwalking, Heavyweight, Shade, Overgrowth and Entropy, first on
-  this page.
+- **The new world's (2.0):** Redshift, Aurora, Sunborn, Worldwalking, Heavyweight, Shade, Overgrowth, Entropy and Mirage, first
+  on this page.
 - **The old world's (1.0):** Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and Telekinesis, after
   them. Pyrokinesis (firebending), Electrokinesis (the lightning style), Hydrokinesis (waterbending) and Vibe have theirs on
   their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
@@ -160,6 +160,19 @@ Every strike is a touch, and never a fist. It steps toward a blade, not away fro
 | **Counter** | Your hand runs all the way down the arm that swung: what it holds is ready to break. Within a quarter of a second of the blow, it counts as a full print. |
 
 With a blade of [scrap](entropy.md#rust-iron-the-duel) in your hand you reach further, hit harder, and every cut is a print.
+
+## Misdirection (Mirage)
+
+Every blow comes with something that isn't there.
+
+| Move | What happens |
+| --- | --- |
+| **The left** (lead) | It's false. The right is real, and comes from the side they aren't guarding: round a shield, and past some of their armour. |
+| **Look there** (rear) | You point over their shoulder. They look, and the blow comes from behind them. A player's head is never turned. |
+| **The hammer** (finisher) | Both hands come down together round nothing at all. A shadow lands on the ground, and for that one blow there's a great hammer: it hits everybody under it. |
+| **The foot** (low) | A hand waved up here, and a foot where there was only a pool of sky. |
+| **Just Out of Reach** (any direction) | The ground between you slides open: there were three more blocks of it than they thought, and the blow falls short. |
+| **Just in Reach** (counter) | The ground shuts again, and your fist arrives with it. |
 
 ## Blur Boxing (Superspeed)
 

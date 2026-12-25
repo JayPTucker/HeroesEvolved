@@ -2,7 +2,7 @@
 
 Heroes Evolved is a Minecraft 1.21.1 NeoForge mod (Java 21, mod id `heroesevolved`, package
 `com.jayptucker.heroesevolved`): player powers with skill trees, classes, fighting styles and combos (2.0's ten for the new
-world, eight built, and the old world's twenty-one), story bosses, gifted mobs, village emergencies and two playable
+world, nine built, and the old world's twenty-one), story bosses, gifted mobs, village emergencies and two playable
 stories. It needs TaCZ, Simple Voice Chat and Simple Radio (with Lexiconfig) on both sides.
 
 ## How these notes are organised (read this first)
@@ -66,8 +66,8 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 
 ### Powers
 
-**2.0's, the new world's** (shared kit: [new-powers.md](docs/agents/new-powers.md); Mirage and Duplication are designed, not
-built: [mirage.md](docs/mirage.md), [duplication.md](docs/duplication.md)):
+**2.0's, the new world's** (shared kit: [new-powers.md](docs/agents/new-powers.md); Duplication is designed, not
+built: [duplication.md](docs/duplication.md)):
 
 | Power | Agent notes | What the player sees |
 | --- | --- | --- |
@@ -79,6 +79,7 @@ built: [mirage.md](docs/mirage.md), [duplication.md](docs/duplication.md)):
 | Shade | [powers/shade.md](docs/agents/powers/shade.md) | [shade.md](docs/shade.md) |
 | Overgrowth | [powers/overgrowth.md](docs/agents/powers/overgrowth.md) | [overgrowth.md](docs/overgrowth.md) |
 | Entropy | [powers/entropy.md](docs/agents/powers/entropy.md) (ageing painted on anything) | [entropy.md](docs/entropy.md) |
+| Mirage | [powers/mirage.md](docs/agents/powers/mirage.md) (lies: no entity, no block) | [mirage.md](docs/mirage.md) |
 
 **The old world's twenty-one (1.0)** have a page of their own, **[1.0-powers.md](docs/agents/1.0-powers.md)**, with a row for
 each: Cryokinesis, Geokinesis (id `phasing`), Electrokinesis, Empathic Mimicry, Flight, Hydrokinesis, Induced Radioactivity,
@@ -111,7 +112,7 @@ built yet: [todo.md](docs/todo.md); take a line off when you build it. Planned f
 
 The user, December 24, 2026: 2.0's effects and animations are the ones to match; everything from version 1.6.2 and before is
 old and outdated. So never take a 1.0 power's look, motion or fighting style as a model, in the code or in git's old notes.
-The eight new powers are the model ([animation-guide.md](docs/animation-guide.md), the animation skill,
+The new powers are the model ([animation-guide.md](docs/animation-guide.md), the animation skill,
 [fighting-styles.md](docs/agents/fighting-styles.md)):
 
 - **One rule nobody else has,** and every move, strike, dodge and drawing is that rule used again.
@@ -127,7 +128,7 @@ The eight new powers are the model ([animation-guide.md](docs/animation-guide.md
 - `src/main/java/com/jayptucker/heroesevolved/`: a package per power (`pyro`, `cryo`, `electro`, `hydro`, `speed`,
   `flight`, `quake`, `sonic`, `telepathy`, `telekinesis`, `time`, `radiation`, `regeneration`, `phasing` for Geokinesis,
   `invisibility`, `mimicry`, `shapeshift`, `assembly` for Matter Assembly, `vibe`, `aurora`, `sunborn`, `worldwalking`, `redshift`, `heavyweight`, `shade`, `overgrowth` (on `newpower`),
-  `entropy`, `amplify` for Power
+  `entropy`, `mirage`, `amplify` for Power
   Amplification) and shared ones:
   `ability` (actions, use, balance), `combat` (fighting styles, combos), `skills` and `styles` (trees, classes),
   `energy` (stamina), `progression`, `intro` (awakenings), `motion` (how gestures bend the body, where hands are), `effects` and `client/effects` (set pieces; each power's art

@@ -116,12 +116,12 @@ With **Redshift, Heavyweight, Shade and Entropy** too: [new-powers.md](../new-po
 five live". A carried tree is the same `Tree` with `CARRIED` set and its root on the `HeftEntity` under it, on both sides, so
 nothing is sent while it moves. A `Daisy` and a `Rose` are plants that don't count toward how many you may have.
 
-Waiting, because those powers aren't built. Each is one call beside the ones above:
+Mirage's (a false hedge with a real one hidden in it) is `mirage/MirageReactions`. Waiting, because the power isn't built,
+and one call beside the ones above:
 
 | Power | What to add |
 | --- | --- |
 | Duplication | A copy beside a plant tends it: `Plant.tended`, so `rate` doubles |
-| Mirage | A false hedge over a real one: its art asks `ClientPlants` for the path |
 
 ## Defaults waiting for the user
 
@@ -145,4 +145,4 @@ The design page's eight questions were built as it suggested; they are listed on
 
 - Its waking is built (`OvergrowthWakes`; [new-powers.md](../new-powers.md), "How they wake"); the story parts of the page wait for 2.0's
   story.
-- The two reactions above, with Duplication and Mirage.
+- The reaction above, with Duplication.

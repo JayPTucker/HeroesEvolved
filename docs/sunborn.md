@@ -227,7 +227,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Sunborn's element is light. Reactions happen on their own. All of them work now but
-Mirage's and Duplication's, which arrive with those powers.
+Duplication's, which arrives with that power.
 
 | With | What happens |
 | --- | --- |

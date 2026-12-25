@@ -155,6 +155,6 @@ everyone near Slow Light sees the red, the wall ride's length (1 to 4 seconds), 
 ## Not done
 
 - **Its waking is the story's** (Chapter One's girders, not built). Until then it is `RedshiftService.awaken`: [new-powers.md](../new-powers.md), "How they wake".
-- The reactions with Duplication and Mirage, which aren't built. The four with Heavyweight, Shade, Overgrowth and Entropy
+- The reaction with Duplication, which isn't built. Mirage's is `mirage/MirageReactions`. The four with Heavyweight, Shade, Overgrowth and Entropy
   are: [new-powers.md](../new-powers.md), "Where the reactions between the five live".
 - "The flare's last days: your images shove as well as strike" waits for the flare's own days to be readable from a power.

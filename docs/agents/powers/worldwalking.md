@@ -211,5 +211,5 @@ wait!"; the music cut off with the rift; the Formula can't wake it; an admin's c
 ## Not done
 
 - "Clocks near the bearer lose a second an hour" is only told, not simulated.
-- The reactions with Mirage and Duplication, which aren't built.
+- The reaction with Duplication, which isn't built. Mirage's is `mirage/MirageReactions`.
 - The Seam, the way back for good, waits for the later update.

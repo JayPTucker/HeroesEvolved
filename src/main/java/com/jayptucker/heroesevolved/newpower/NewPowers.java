@@ -38,8 +38,8 @@ public final class NewPowers {
     public static final List<ResourceLocation> FIRST = List.of(REDSHIFT, AURORA, SUNBORN);
     /**
      * The powers the new world gives out ({@link Sleepers}): everyone's comes from here. Worldwalking is only ever its
-     * bearer's. Mirage and Duplication join by being added here once they are built; what may not lead to them is already
-     * in {@link Draw}.
+     * bearer's. Duplication joins by being added here once it is built; what may not lead to it is already in
+     * {@link Draw}.
      */
     public static final List<ResourceLocation> DRAWN = List.of(AURORA, SUNBORN, REDSHIFT, HEAVYWEIGHT, SHADE, OVERGROWTH, ENTROPY, MIRAGE);
 
