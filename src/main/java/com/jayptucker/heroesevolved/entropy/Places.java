@@ -257,6 +257,8 @@ public final class Places {
         if (undead(t)) k *= UNDEAD;
         if (Casts.boss(t)) k *= BOSS;
         if (now <= b.keptUntil) k *= KEPT;
+        // Put on one of a Duplicator, it is shared out between all of them, and thin on each.
+        k /= com.jayptucker.heroesevolved.duplication.Reactions.shares(t, b.owner);
         if (com.jayptucker.heroesevolved.aurora.AuroraField.magnetized(t)) k *= 2;
         k *= b.world;
         if (b.owner != null && Grey.GREY.surging(b.owner)) k = Math.max(k * 2, PLACE / 5.0 * (Casts.boss(t) ? .4 : 1));

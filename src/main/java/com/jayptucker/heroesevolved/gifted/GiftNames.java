@@ -33,7 +33,8 @@ public final class GiftNames {
             Map.entry("heavyweight", "Heavyweight"),
             Map.entry("shade", "Shade"),
             Map.entry("overgrowth", "Overgrowth"),
-            Map.entry("entropy", "Entropy"));
+            Map.entry("entropy", "Entropy"),
+            Map.entry("duplication", "Duplication"));
 
     private static final Map<String, String[]> EPITHETS = Map.ofEntries(
             Map.entry("regeneration", new String[]{"the Unkillable", "Bloodmend", "the Undying"}),
@@ -63,7 +64,8 @@ public final class GiftNames {
             Map.entry("heavyweight", new String[]{"the Immovable", "Slabhand", "the Longshoreman"}),
             Map.entry("shade", new String[]{"the Shade", "Longfinger", "the Other Shadow"}),
             Map.entry("overgrowth", new String[]{"the Green", "Briarhand", "the Wildwood"}),
-            Map.entry("entropy", new String[]{"the Rusted", "Greyhand", "the Patient"}));
+            Map.entry("entropy", new String[]{"the Rusted", "Greyhand", "the Patient"}),
+            Map.entry("duplication", new String[]{"the Many", "Fullhouse", "the Next One"}));
 
     private GiftNames() {}
 

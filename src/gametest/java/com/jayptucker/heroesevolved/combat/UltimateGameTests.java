@@ -59,7 +59,8 @@ public final class UltimateGameTests {
             "heavyweight",
             "shade",
             "overgrowth",
-            "entropy");
+            "entropy",
+            "duplication");
 
     /** Defenses that answer a killing blow, not every blow. */
     private static final Set<String> LETHAL = Set.of("undying", "time_loop");

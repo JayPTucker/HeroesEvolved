@@ -16,12 +16,13 @@ expected = {"quake", "flight", "cryokinesis", "electrokinesis", "telekinesis", "
             "heavyweight",
             "shade",
             "overgrowth",
-            "entropy"}
+            "entropy",
+            "duplication"}
 # The new world's powers (2.0): four branches, and five evolutions, each a pair of which a build learns one.
 NEW = {"aurora", "sunborn", "worldwalking", "redshift",
        "heavyweight",
        "shade",
-       "overgrowth", "entropy"}
+       "overgrowth", "entropy", "duplication"}
 assert {t["power"] for t in trees} == expected and len(trees) == len(expected)
 nodes = 0
 actives = 0
@@ -106,7 +107,8 @@ for java in source.rglob("*.java"):
               "heavyweight": "heavyweight_",
               "shade": "shade_",
               "overgrowth": "overgrowth_",
-              "entropy": "entropy_"}.get(java.parent.name, "")
+              "entropy": "entropy_",
+              "duplication": "duplication_"}.get(java.parent.name, "")
     for match in re.finditer(r'\bhas\(\s*[\w.()]+\s*,\s*"([a-z0-9_]+)"\s*\)', text):
         key = match.group(1)
         full = key if key.startswith(prefix) else prefix + key

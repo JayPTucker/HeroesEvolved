@@ -70,7 +70,7 @@ public final class SelfFigure {
     }
 
     /** Their model standing plain, wearing what outer layers they show. */
-    private static PlayerModel<AbstractClientPlayer> ready(AbstractClientPlayer player) {
+    static PlayerModel<AbstractClientPlayer> ready(AbstractClientPlayer player) {
         PlayerModel<AbstractClientPlayer> m = model(player.getSkin().model() == PlayerSkin.Model.SLIM);
         m.young = false; m.riding = false; m.crouching = false; m.attackTime = 0; m.swimAmount = 0;
         m.leftArmPose = m.rightArmPose = HumanoidModel.ArmPose.EMPTY;

@@ -222,7 +222,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Aurora's element is iron. Reactions happen on their own. All of them work now but
-Mirage's and Duplication's, which arrive with those powers.
+Mirage's, which arrives with that power.
 
 | With | What happens |
 | --- | --- |
@@ -231,7 +231,7 @@ Mirage's and Duplication's, which arrive with those powers.
 | Heavyweight (strength) | A thrown iron block or anvil that Aurora has magnetized homes in |
 | Shade (shadow) | Aurora's glow at night throws shadows, and any of them will do for Shade. Her Curtain shows Shade's hidden steps, and throws them up out of the ground |
 | Worldwalking (the between) | Your field pulls a shard along, seam and all. Iron pulled in by Borrowed Ground can be torn loose and thrown |
-| Duplication (copies) | A field round one of them is round all of them: each carries a smaller one |
+| Duplication (copies) | **One Each.** Your dome round one of them is round all of them, wherever they stand: each carries a smaller one |
 | Overgrowth (growth) | Burrs ride on your Lodes. Every foe a Lode cuts is planted |
 | Mirage (illusion) | Your lights throw shadows every way at once, so until they fade nobody can tell which thing has none of its own |
 

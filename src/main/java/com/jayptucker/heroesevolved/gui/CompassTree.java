@@ -29,7 +29,7 @@ import java.util.function.Function;
  * A new-world power's skill tree, drawn as a compass (the user chose it in December 2026 over the columns of hexes; the
  * sketches are {@code tools/effect-sketches/tree.html}, {@code sunborn-tree.html}, {@code worldwalking-tree.html} and
  * {@code overgrowth-tree.html} and
- * {@code entropy-tree.html}). The four branches are its points,
+ * {@code entropy-tree.html} and {@code duplication-tree.html}). The four branches are its points,
  * the late one at the north; every ring outward is the next Level that branch opens something at; and nothing joins the
  * nodes, because each branch is drawn in the power's own art and fills outward as it is learned.
  *
@@ -42,7 +42,8 @@ import java.util.function.Function;
  * {@link #rose}/{@link #sun} and {@link #needle}/{@link #lens}, or a class of its own in this package that draws them all
  * ({@link SeamCompass}, Worldwalking's; {@link RingCompass}, Redshift's;
  * {@link SlateCompass}, Heavyweight's;
- * {@link LampCompass}, Shade's; {@link BoughCompass}, Overgrowth's; {@link EntropyCompass}, Entropy's).</p>
+ * {@link LampCompass}, Shade's; {@link BoughCompass}, Overgrowth's; {@link EntropyCompass}, Entropy's;
+ * {@link DuplicationCompass}, Duplication's).</p>
  */
 public final class CompassTree {
     /** What a node looks like: learned, ready to learn, open but waiting for something, or not open yet. */
@@ -59,7 +60,8 @@ public final class CompassTree {
         HEAVYWEIGHT(0xFFFFFAF0, 0xFFE6DCC6, 0xFFBEBAB2, 0xF0070809, -HALF_PI),
         SHADE(0xFFFFF8E4, 0xFFF4EBCF, 0xFFAAB4DC, 0xF8080B18, -HALF_PI),
         OVERGROWTH(0xFFFFF1F3, 0xFFCFE6A4, 0xFFC0B9A4, 0xF80B0F09, -HALF_PI / 2),
-        ENTROPY(0xFFFFE9CF, 0xFFC6EFDC, 0xFFC4BAAD, 0xF0140F0C, -HALF_PI);
+        ENTROPY(0xFFFFE9CF, 0xFFC6EFDC, 0xFFC4BAAD, 0xF0140F0C, -HALF_PI),
+        DUPLICATION(0xFFFFF6E4, 0xFFEEF77E, 0xFFCCC2AA, 0xF80A0906, -HALF_PI);
         final int bright, ready, dim, dark; final float rest;
         Look(int bright, int ready, int dim, int dark, float rest) { this.bright = bright; this.ready = ready; this.dim = dim; this.dark = dark; this.rest = rest; }
         static Look of(String power) {
@@ -71,6 +73,7 @@ public final class CompassTree {
                 case "shade" -> SHADE;
                 case "overgrowth" -> OVERGROWTH;
                 case "entropy" -> ENTROPY;
+                case "duplication" -> DUPLICATION;
                 default -> AURORA;
             };
         }
@@ -87,6 +90,8 @@ public final class CompassTree {
 
     /** How far out a ring is: the first clear of the middle, the sixth just inside the rim. */
     static float ring(int k) { return .235F + .145F * k; }
+    /** The same for a branch of {@code of} rings: past six they stand closer, so the last is still just inside the rim. */
+    private static float ring(int k, int of) { return of <= 6 ? ring(k) : ring(0) + (ring(5) - ring(0)) * k / (of - 1); }
 
     private final String power;
     private final Look look;
@@ -163,7 +168,7 @@ public final class CompassTree {
                     if (of > 2) for (int i = 1; i < of - 1; i++) apart = Math.max(apart, Math.min(rx * .5F, 2 * reach + font.width(here.get(i).name()) * scale + 7));
                 }
                 for (int i = 0; i < of; i++) {
-                    float across = (i - (of - 1) / 2F) * apart, ring = ring(k), along = ring * (side ? rx : ry);
+                    float across = (i - (of - 1) / 2F) * apart, ring = ring(k, levels.size()), along = ring * (side ? rx : ry);
                     // A ring bends a little toward the middle at its ends, as a ring does.
                     float bow = side ? across * across / (7.4F * ry) * rx / ry : Math.min(3, across * across / (7.4F * rx) * ry / rx);
                     float way = b == 1 || b == 0 ? along - bow : bow - along;
@@ -186,6 +191,7 @@ public final class CompassTree {
             case SHADE -> new float[] {.85F, 1.15F, .75F, .9F};
             case OVERGROWTH -> new float[] {1.25F, 1.5F, 1.35F, 1.75F};
             case ENTROPY -> new float[] {1.25F, 1.5F, 1.35F, 1.55F};
+            case DUPLICATION -> new float[] {1.35F, 1.35F, 1.05F, 1.5F};
         };
         return unit() * size(n) * of[n.capstone() ? 3 : n.signature() ? 2 : n.active() ? 1 : 0];
     }
@@ -198,6 +204,7 @@ public final class CompassTree {
             case HEAVYWEIGHT -> branch == 3 ? .085F : .06F;
             case SHADE, OVERGROWTH -> .045F;
             case ENTROPY -> .065F;
+            case DUPLICATION -> side(branch) ? .055F : .13F;
         };
     }
     /** The room the middle takes. */
@@ -228,8 +235,11 @@ public final class CompassTree {
         return best;
     }
 
-    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it). */
-    public Runnable middle(double mouseX, double mouseY) { return look == Look.ENTROPY && EntropyCompass.onPlate(this, mouseX, mouseY) ? EntropyCompass::knock : null; }
+    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it; you: every row comes home). */
+    public Runnable middle(double mouseX, double mouseY) {
+        return look == Look.ENTROPY && EntropyCompass.onPlate(this, mouseX, mouseY) ? EntropyCompass::knock
+                : look == Look.DUPLICATION && DuplicationCompass.onYou(this, mouseX, mouseY) ? DuplicationCompass::foldIn : null;
+    }
 
     float px(float angle, float radius) { return cx + (float) Math.cos(angle) * radius * rx; }
     float py(float angle, float radius) { return cy + (float) Math.sin(angle) * radius * ry; }
@@ -283,6 +293,7 @@ public final class CompassTree {
         else if (look == Look.SHADE) LampCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.OVERGROWTH) BoughCompass.draw(this, g, state, learned, level, over, selected, now);
         else if (look == Look.ENTROPY) EntropyCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.DUPLICATION) DuplicationCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else field(g, state, learned, level, selected, over, t, now, sun, inside, mouseX, mouseY);
         names(g, font, state, learned, level, over);
         g.flush();
