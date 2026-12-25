@@ -57,6 +57,8 @@ dial, the cuts, what is being held), `TimeArt` (folds, skills, Supers), `TimeFie
 - **Somebody else's sword leaves its cuts through `HangingCuts.left` and `lands`,** which only draw: Sylar's Stolen Second (`story/sylar/FrozenCityBlade`)
   hangs three over the lanes his fight already lands. Whose fight it is keeps the damage and the clock.
 - **`TimeStopService.landing()`** is true while stored blows land: they aren't touches, or letting go of a foe would rob it again.
+- **No film shows anybody's dial or hanging cuts** (`SecondArt.drawLive` and `theirs` ask `TempestCamera.filming`): it is drawn for whoever has
+  the power, so it hung behind the Space-Time owner all through Sylar's end.
 - **Ids stayed, names changed.** Action ids (`time_blink`, `time_slow`, `time_stop`, `time_rewind`, `time_trade_places`, `time_second_self`) and the ids of the skills that
   stayed are the old ones. Older commits call Freeze by its first name, "Still World"; nothing says it now.
 - **The tree page** is `gui/TimeCompass`: a clock whose three hands are the branches. Its `lines()` tell `CompassLabels` where not to put a

@@ -183,6 +183,9 @@ final class UndoneArt {
 
     // ------------------------------------------------------------------ what Ted Sprague had
 
+    /** A little nearer whoever looks on, or farther: a star hides what is behind it, and what is just where it is comes through it in stripes. */
+    private static Vec3 off(Canvas c, Vec3 at, double nearer) { return at.add(c.camera().subtract(at).normalize().scale(nearer)); }
+
     /** It in him: his hands first; then his chest, and out through all of him, until he can't be looked at. */
     private static void burning(Canvas c, Vec3 him, float s, float comfort) {
         Entity sylar = LastCutClient.sylar();
@@ -193,13 +196,14 @@ final class UndoneArt {
             Vec3 palm = Dragonskin.drawn(sylar.getId(), i == 0 ? Dragonskin.Point.RIGHT_CLAW : Dragonskin.Point.LEFT_CLAW);
             if (palm == null || palm.distanceToSqr(him) > 9) continue;
             Radiance.star(c, palm, (.07F + .13F * hands + .1F * on) * beat, hands * gone, .55F + .45F * on, .3F, i * .4F);
-            Radiance.corona(c, palm, null, .1F, .35F + 1.1F * on, HEAT, .8F * hands * gone, .7F, 1, .2F + i * .37F);
-            Radiance.glow(c, palm, .5F + .7F * on, EMBER, .7F * hands * gone, .5F, .4F, i * .3F);
+            Radiance.corona(c, off(c, palm, -.04), null, .1F, .35F + 1.1F * on, HEAT, .8F * hands * gone, .7F, 1, .2F + i * .37F);
+            Radiance.glow(c, off(c, palm, .04), .5F + .7F * on, EMBER, .7F * hands * gone, .5F, .4F, i * .3F);
         }
         float r = .18F + .5F * on * (1 - .55F * in);
-        Radiance.star(c, chest, r * beat, smooth(.08F, .35F, on) * gone, .5F + .5F * on, .4F * (1 - on), .7F);
-        Radiance.corona(c, chest, null, r, 1.1F + 3.4F * on * (1 - .6F * in), HEAT, smooth(.05F, .4F, on) * gone * comfort, .8F, 1, .5F);
-        Radiance.glow(c, chest, 1.2F + 3.8F * on, EMBER, .6F * on * beat * gone * comfort, .45F, .5F, .9F);
+        // (Light through his coat, and no ball of it: a star hides what is behind it, and he leans, so his coat cut it in two.)
+        Radiance.glow(c, off(c, chest, .34), r * 2.4F * beat, on < .5F ? HEAT : WHITE_HOT, smooth(.08F, .5F, on) * gone * comfort, .85F, .3F, .7F);
+        Radiance.corona(c, off(c, chest, -.04), null, .1F, 1.1F + 3.4F * on * (1 - .6F * in), HEAT, smooth(.05F, .4F, on) * gone * comfort, .8F, 1, .5F);
+        Radiance.glow(c, off(c, chest, .36), 1.2F + 3.8F * on, EMBER, .6F * on * beat * gone * comfort, .45F, .5F, .9F);
         Radiance.rays(c, chest, SKY, .3F, 3 + 9 * on, 1.4F, HEAT, .55F * on * on * gone * comfort, 7, .7F, .15F);
         Radiance.lamp(c, chest.add(0, .3, 0), 5 + 30 * on, on < .5F ? HEAT : WHITE_HOT, (.5F * hands + 2.4F * on * beat) * gone, true, 0, .4F);
         // It draws what is round him in as it goes back into him.
