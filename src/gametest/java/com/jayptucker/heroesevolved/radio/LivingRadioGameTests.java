@@ -323,4 +323,29 @@ public final class LivingRadioGameTests {
         h.assertTrue(!com.jayptucker.heroesevolved.village.VillageTickets.held("meteor:" + m.id()), "And let go when it's gone");
         h.succeed();
     }
+
+    /** A handset used, and let go of, while its frequency isn't known yet: Simple Radio throws on both without {@link RadioHands}. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "radio.hands")
+    public static void aHandsetUsedBeforeItsFrequencyIsKnownDoesNothingWorse(GameTestHelper h) {
+        ServerPlayer p = player(h, h.absoluteVec(new Vec3(4, 2, 4)), "Handset");
+        var known = com.codinglitch.simpleradio.ServerSimpleRadioApi.getInstance().frequencies();
+        var fm = com.codinglitch.simpleradio.central.Frequency.Modulation.FREQUENCY;
+        for (String id : List.of("transceiver", "walkie_talkie")) {
+            ItemStack handset = new ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("simpleradio", id)));
+            handset.set(com.codinglitch.simpleradio.core.SimpleRadioComponents.FREQUENCY, "377.77");
+            handset.set(com.codinglitch.simpleradio.core.SimpleRadioComponents.MODULATION, fm);
+            handset.set(com.codinglitch.simpleradio.core.SimpleRadioComponents.REFERENCE, UUID.randomUUID());
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, handset);
+            h.assertTrue(known.get("377.77", fm) == null, "nobody is on this frequency yet");
+            p.gameMode.useItem(p, h.getLevel(), handset, net.minecraft.world.InteractionHand.MAIN_HAND);
+            h.assertTrue(p.isUsingItem(), "the " + id + " is in use");
+            known.remove(known.get("377.77", fm));
+            p.releaseUsingItem();
+            h.assertFalse(p.isUsingItem(), "the " + id + " is let go of");
+            known.remove(known.get("377.77", fm));
+            p.getCooldowns().removeCooldown(handset.getItem());
+        }
+        p.discard();
+        h.succeed();
+    }
 }
