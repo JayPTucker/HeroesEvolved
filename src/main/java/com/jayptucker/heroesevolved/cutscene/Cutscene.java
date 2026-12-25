@@ -13,7 +13,7 @@ public enum Cutscene {
     THEFT("theft", "Claire taken", "Sylar folds into the Last Day and takes her", "she is gone at once"),
     DEATH("death", "Sylar's death", "the last cut, Peter and Claire, the black hole", "no film: he opens the hole at once, seen in your own eyes"),
     SPACE("space", "Adrift in space", "the powers strike the sun, and the rift", "dark until the new world is ready"),
-    CLOUDS("clouds", "Falling through the clouds", "the clouds you fall through while the new world loads, and the town seen through a gap (before the fall, so not without it)", "a plain white screen while it loads"),
+    LOADING("loading", "The loading fall", "the new world's loading screen: a blurred sky, your arms before you and the wind, then a blink and you see clearly (before the fall, so not without it)", "a plain screen while it loads"),
     FALL("fall", "The fall to the new world", "eyes open in the sky, the fall, the strike", "you come round on the ground where you would have landed"),
     VOLUME("volume", "Volume Two: \"Powerless\"", "the volume's title on the ground, you in your crater, and the chapter's before the flaring sun (after the fall, so not without it)",
             "you come round as soon as you have struck"),

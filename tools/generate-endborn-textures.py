@@ -4,7 +4,7 @@
 
 Reads where every box lies from EndbornModel.java itself, so the model and its paint can't drift apart, and stops if two
 boxes of one body share a texel. Writes textures/entity/endborn/: four Striders and two Haulers (whose clothes they
-are), the Navigator, Tomas in his baker's coat, the First, and a glow for each body (the one violet eye, and the light in the seams where the halves join).
+are), the Navigator, Tomas in his baker's coat, the First, the End's Sealbound (endgame/SealboundEntity), and a glow for each body (the one violet eye, and the light in the seams where the halves join).
 
 How it is painted: enderman hide is near black with a cold violet lift, never flat; a person's skin and clothes are
 ordinary and worn. The two meet on a ragged line down the face, never a straight one. Every face of every box is lit by the way
@@ -409,6 +409,99 @@ def first_glow(box):
     return s
 
 
+# ------------------------------------------------------------------------------------------------ the Sealbound
+def obsidian(seed):
+    """Volcanic glass in broad facets: blue-black, a bright edge where two meet, a violet split here and there."""
+    def at(face, x, y, w, h):
+        k = ord(face[0]) * 3 + ord(face[-1])
+        facet = hashed(seed, k, (x + y // 2) // 3, (y - x // 2) // 4)
+        edge = (x + y // 2) % 3 == 0 and hashed(seed + 2, k, x, y // 3) > .55
+        c = mix((24, 20, 42), (58, 46, 98), facet * .8)
+        return SEAM if split_in(seed, face, x, y) else mix(c, (128, 112, 178), .55) if edge else c
+    return at
+
+
+def split_in(seed, face, x, y):
+    """Where the glass is cracked through and cries: slanting runs, few."""
+    return cracked(seed, face, x, y) > .9
+
+
+def chained(under, seed, lines):
+    """Iron links over {under}: {lines} are (across at the top, columns per row), every other link seen edge on."""
+    def at(face, x, y, w, h):
+        if face in ("front", "back"):
+            for start, lean in lines:
+                on = start + lean * y
+                if abs(x - on) < .75:
+                    link = (y + int(start)) % 3
+                    return (74, 76, 92) if link == 2 else (168, 172, 188) if link == 0 else (128, 132, 150)
+        return under(face, x, y, w, h)
+    return at
+
+
+def bands_of(under, rows):
+    """A chain wound round a limb at each of {rows}."""
+    def at(face, x, y, w, h):
+        if face not in ("up", "down") and y in rows:
+            return (164, 168, 184) if (x + ord(face[0])) % 2 else (92, 96, 112)
+        return under(face, x, y, w, h)
+    return at
+
+
+SEALBOUND = 733
+
+
+def sealbound(box):
+    """An enderman the Living Seal has grown over (endgame/SealboundEntity): nobody's clothes and nobody's face, glass where
+    it was struck off a pillar and set on it, and the chains that hold it there."""
+    s, seed = Skin(box), SEALBOUND
+    raw, glass = hide(seed), obsidian(seed)
+    s.paint("s_head", raw)
+    s.paint("s_jaw", raw)
+    for x0 in (0, 5):
+        for x in range(3):
+            s.dot("s_head", "front", x0 + x, 3, EYE_HOT if x == 1 else EYE)
+            s.dot("s_head", "front", x0 + x, 2, shade(HIDE, .6))
+    # A cap of glass, its foot broken: down over the back, one long splinter past its right eye.
+    def cap(face, x, y, w, h):
+        foot = {"front": 1 + (x in (0, 7)) + 3 * (x == 7), "back": 5, "left": 3 + (x > 4), "right": 3 + (x < 3), "up": 9, "down": 0}[face]
+        return glass(face, x, y, w, h) if y < foot + (hashed(seed, x, ord(face[0])) > .6) else None
+    s.paint("s_hair", cap, rim=False)
+    s.paint("s_torso", raw)
+    # Plates over the chest and the back, two chains crossed over them.
+    def plate(face, x, y, w, h):
+        foot = 9 + int(3 * hashed(seed + 1, x // 2, ord(face[0])))
+        return glass(face, x, y, w, h) if face == "up" or face != "down" and y < foot else None
+    s.paint("s_coat", chained(plate, seed, ((.5, .52), (6.5, -.52))))
+    for name, foot in (("s_sleeve_r", 4), ("s_sleeve_l", 7)):
+        s.paint(name, torn(glass, raw, seed + foot, foot, 3))
+    s.paint("s_fore", bands_of(raw, (8, 10)))
+    s.paint("s_fore_l", bands_of(raw, (3, 9, 11)))
+    limb_hands(s, "s_hand")
+    s.paint("s_thigh_r", raw)
+    s.paint("s_thigh_l", torn(glass, raw, seed + 3, 6, 3))
+    s.paint("s_shin_r", torn(raw, glass, seed + 4, 7, 3))
+    s.paint("s_shin_l", bands_of(raw, (9, 11)))
+    return s
+
+
+def sealbound_glow(box):
+    """Both eyes, and the light in the glass where it is split."""
+    s, seed = Skin(box), SEALBOUND
+    for x0 in (0, 5):
+        for x in range(3):
+            s.dot("s_head", "front", x0 + x, 3, EYE_HOT if x == 1 else EYE)
+    painted = sealbound(box)
+    for name in ("s_hair", "s_coat", "s_sleeve_r", "s_sleeve_l", "s_thigh_l", "s_shin_r"):
+        for face, (x0, y0, w, h) in faces(box[name]).items():
+            for y in range(h):
+                for x in range(w):
+                    r, g, b, a = painted.px[x0 + x, y0 + y]
+                    if a and split_in(seed, face, x, y) and b > r * 1.25 and r > 60:
+                        s.dot(name, face, x, y, shade(SEAM, .7 + .5 * hashed(seed, x, y, 9)))
+    return s
+
+
 # ------------------------------------------------------------------------------------------------ the Haulers
 def hauler(box, seed, tone, hair, vest, shirt, trouser, cap, details):
     s = Skin(box)
@@ -514,6 +607,7 @@ def main():
     made["navigator"] = navigator(box)
     made["tomas"] = tomas(box)
     made["first"], made["first_glow"] = first(box), first_glow(box)
+    made["sealbound"], made["sealbound_glow"] = sealbound(box), sealbound_glow(box)
 
     def ribs(s):
         for x, y in ((1, 9), (2, 10), (2, 11), (1, 12), (3, 12)):

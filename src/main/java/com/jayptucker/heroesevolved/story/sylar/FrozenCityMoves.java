@@ -735,6 +735,7 @@ final class FrozenCityMoves {
         for (ServerPlayer p : fighters) if (FrozenCityFight.lifting(f, p)) return p;
         if (f.greedy != null && fighters.contains(f.greedy)) return f.greedy;
         if (f.punish != null && fighters.contains(f.punish)) return f.punish;
+        fighters = f.sylar.unbound().prefers(fighters);
         for (ServerPlayer p : fighters) if (FrozenCityFight.stillFor(f, p) >= 60 && p.distanceTo(f.sylar) <= FAR) return p;
         ServerPlayer best = null;
         double score = Double.MAX_VALUE;

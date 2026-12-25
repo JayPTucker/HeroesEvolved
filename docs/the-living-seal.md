@@ -105,23 +105,60 @@ then the window.
 ### The room
 
 The four grounding altars around the island each hold a **Seal Knot** at their focus: the lump of light its chain is tied
-to, fed by a beam from the nearest tower crystal. Knots are creatures, not blocks, so every power that
+to. Knots are creatures, not blocks, so every power that
 hits creatures can hit them, and aimed powers can answer them. Plain weapons do half to a knot; a power's blows do it
-all; a power whose key is its blows does more. Breaking a tower crystal (an arrow, a blow, anything) cuts the beam
-that feeds its altar's knot, and a knot with no beam never re-forms. The four cyan updrafts are the slow way up; a
+all; a power whose key is its blows does more. A broken knot forms again while any tower crystal stands. The four cyan
+updrafts at the altars are the slow way up; a
 space-time traveller can aim Fold Space near the top edge of an obsidian tower and land on it.
 
-**The crystals and knots are what heals it.** While at least one tower crystal and one knot stand, the Dragon mends
-itself: from Riftwings that fly home, from whoever its Riftbrand drinks, and when nobody has fought it for ten seconds.
-Break every tower crystal and nothing heals it again (a line tells you so). While all four knots are down nothing heals
-it either.
+### The crystals
+
+**One rule: every tower crystal that stands heals the Dragon, all the time. Break all ten.** (Reworked December 24,
+2026: "they should heal the dragon a lot so we're forced to go break them".) A thread of rose light runs from each
+crystal to its chest, so anyone can follow one back to its pillar, and a row of lit crystals under its health bar shows
+how many are left.
+
+| | Ordinary pillars (eight) | The two linked pillars |
+| --- | --- | --- |
+| **What it heals** | 0.0625% of the Dragon's whole health a second each | 0.25% a second each: one is worth four of the others |
+| **Breaks to** | Anything of yours, from anywhere: an arrow, a bullet, a power, a fist | Your own hand, up close, once its dome is down |
+| **Guarded by** | Its height, and the cages some of them have | A dome, the Sealbound in it, and each other |
+
+All ten together give it 1% of its health a second, about what an ordinary party does to it and more. It never heals back
+into a phase you have already won. Riftwings that fly home, whoever its Riftbrand drinks and ten seconds with nobody
+fighting it heal it too, but only while a crystal stands: break the last one and nothing heals it again (a line tells you
+so).
+
+**The two linked pillars** stand across the island from each other, and the arena gives each a wide flat top. An Ability
+Dampener's dome covers it: no power answers inside, and nothing shot from outside gets in, a bullet or the Dragon's own
+fire included. So the party has to split up.
+
+1. **Get up there.** An updraft with rings of pale light climbing in it stands beside each one. Crouch in it and it
+   carries you up past the rim and in over the top; no power is needed. (Fly, fold or climb if you can.)
+2. **Kill the Sealbound,** the chained Endborn who hold the dome up: one on each pillar for one player, two for two or
+   three, three for four or five, four for six or more. They fight only whoever is up there with them, one of them
+   striking at a time for each of you. A sword is enough: no blow takes more than a fifth of one, and a full one always
+   takes a twelfth, whatever it is swung with. Leave the top empty for ten seconds and they are whole again. When the last
+   falls the dome comes down for good, and powers answer up there again.
+3. **Break both crystals within ten seconds of each other.** The strand between them turns into a fuse and burns toward
+   the broken one, with the seconds counted over your hotbar. Too slow and it comes back, though its dome and guards
+   don't. (Someone alone has forty seconds, to cross the island.)
+
+**The Dragon notices.** While anyone is up on a pillar that still has a crystal, and nobody below is hitting it, its
+patience runs out in five seconds and it comes at them (**Spire Swoop**, below), dome or no dome. So somebody has to stay
+down there and keep it busy: one blow on it or on a knot holds its eye for two seconds. Its other moves, its brood and its
+Shackles are for whoever is below.
 
 ### Stopping and slowing time
 
 Stopped time holds the whole fight, not only the picture of it: the Dragon, its windup, the mark filling under you, its
 brood, the breath pools and its cooldowns all wait where they are and hit nobody, and go on from there when time does.
 Slowed time runs all of it at the slowed pace. Blows you land on it in stopped time still arrive together when time runs
-again. The same is true of Sylar's Inheritance. The fall, the change and his death can't be stopped.
+again. The fall, the change and his death can't be stopped.
+
+**Not once he is himself.** Stopped or slowed time has Sylar for a second, then he steps into it and comes for you; an
+Offense Super stops him for two ([What can hold him](sylar.md#what-can-hold-him)). Items from other mods hold neither of
+them: no jar, net or stasis field takes the Dragon, and he steps out of any cage you build him.
 
 ### Phases
 
@@ -138,17 +175,18 @@ Its bar is its own, painted like the Wither's from its shapes: a crystal blade u
 hanging under the blade. The fill burns violet, blue or ember with the phase, flashes white as a new phase seats and
 turns white as it falls; a white mark at each third shows where its phases turn, and a pale trail shows the health just
 lost. A socket on each wing holds a knot: lit while it wards, burning while the Dragon drinks from it, dim while it
-sleeps, empty once broken.
+sleeps, empty once broken. Under it all hangs one lit crystal for each tower crystal still healing it, the two linked ones
+larger, in the middle (a broken one blinks while it can still come back).
 
 ### Locks
 
 | Phase | Lock | What it looks like | Power answers | The slow answer | What answering it pays |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **The Seal** (shield) | Four knots at the altars, a chain from each to its body. While any stands it takes a share of every blow (all four: a quarter) and can't be brought below 70% | Break a knot with your blows (fire, quakes, sound, lightning, water, force, radiation, shapeshifting, density); sever, switch off, stop or overload one with an aimed use (telepathy, regeneration, mimicry, vibe, amplification, space-time) | Hit a knot with a sword or arrows (half) | Its chain snaps back and takes the plates it held with it. Break all four and it crashes out of the sky and lies stunned, and takes full damage for the rest of the phase. A broken knot re-forms in 30 s while its beam lives |
+| 1 | **The Seal** (shield) | Four knots at the altars, a chain from each to its body. While any stands it takes a share of every blow (all four: a quarter) and can't be brought below 70% | Break a knot with your blows (fire, quakes, sound, lightning, water, force, radiation, shapeshifting, density); sever, switch off, stop or overload one with an aimed use (telepathy, regeneration, mimicry, vibe, amplification, space-time) | Hit a knot with a sword or arrows (half) | Its chain snaps back and takes the plates it held with it. Break all four and it crashes out of the sky and lies stunned, and takes full damage for the rest of the phase. A broken knot re-forms in 30 s while a tower crystal stands |
 | 1 | **Starfall** (projectiles) | It rears in the air and shakes burning pieces of itself loose onto each fighter | Send them back (Wind Arms, Bullet Catch, slowed or stopped time, a force field, a quake's push, sound); wall them (ice, Foldwall, a flier's wing-shield, density) | Punch one back, or step off the mark | A returned shard hits the Dragon for 4% of its health past the Seal, and shatters any knot it hits |
 | 1, 2 | **Out of reach** | It hunts in the air, where it takes half of a power's blows and a quarter of a blade's | Reach it (flight, flame jets, Skywalk, a speedster up an updraft, a winged shape, a hop, a fold); hit it there (lightning, sound, water, radiation's beam); bring it down (telekinesis, density, frost on its wings, a force-field net, a mind's pull, slowed time) | Ride an updraft; wait for it to land | A reach or hit-there key's blows count in full or more in the air. Two strong or three good bring-downs drag it out of the sky: it lands hard where it is and fights on foot |
 | 2, 3 | **The feeding knot** (room weapon) | Before Severing Breath, a Riftdive pair, Undertow, a Rift Leap or The Unmaking, it drinks from the nearest knot: a rope of light to its chest while the move winds up | Break the knot (blows), or sever, switch off, stop or overload it with an aimed use | Hit the knot with a blade (half) | **Backfire**: the move is gone, it crashes stunned (spat back up out of the ground if it was under it), and takes a tenth of its health past the caps |
-| 2 | **Riftbrand** (curse) | Its breath and Scorch brand whoever they touch: a violet mark over you and a thread to its chest | Lift it (water, regeneration, rewound time, a mind, amplification) | Milk; or break its sight for three seconds | While branded and seen, the Seal drinks half a heart a second from you and mends itself (while its crystals and knots stand) |
+| 2 | **Riftbrand** (curse) | Its breath and Scorch brand whoever they touch: a violet mark over you and a thread to its chest | Lift it (water, regeneration, rewound time, a mind, amplification) | Milk; or break its sight for three seconds | While branded and seen, the Seal drinks half a heart a second from you and mends itself (while a tower crystal stands) |
 | 3 | **The Unmaking** (unblockable) | It climbs over the island and breathes a curtain of fire to the ground, then turns once all the way round | Slip through as the fire reaches you (a jet step, a blur, a hop, a flier's dive, stopped time); hold it on a shield power; a regenerator outlasts it | Run ahead of it close to the middle, or keep a tower between you and it | It crashes after, spent |
 | 3 | **The open heart** (weak point) | Its heart beats in its open chest | Blows that land on it: lightning, water, radiation, fire, a flier or shapeshifter at its chest, ice, force | Blades on the chest | Half again as much damage; three in five seconds crack it and it reels |
 | 1, 2, 3 | **The brood** (bodies) | Riftwings circling over each fighter, diving in turn to spit breath | Clear them (a burst, a storm, a volley), hold them (ice, stopped time, a grip, a field) or turn them on each other | Blades and arrows while one stalls low after spitting | Fewer globs on the floor, and a Riftwing killed never flies home to mend it |
@@ -176,6 +214,7 @@ is coming.
 | **Severing Breath** | Draws its neck back, jaw opening, wings cupped (1.5 s) | A low run breathing along the lane; jaw snaps shut as it climbs | A lane through a fighter | Burning pools all along it (5.5 s; 8.5 in the last phase); from phase two the breath brands | Step off the lane, stay out of the pools |
 | **Starfall** | Rears in the air, wings spread wide, head high (1.2 s) | Burning pieces fly from it to each mark (1 s), it holds the rear | A disc under every fighter | Shards land in the discs (11) | Leave the disc, or send the shard back |
 | **Sky Harpoon** | Locks its head on, jaw wide (0.7 s) | A thread snaps shut and hauls | A thread from its head | Hauls anyone on a tower or high over the island back down (10) | Leave the thread or break line of sight |
+| **Spire Swoop** (any phase, only at someone up on a pillar while nobody below hits it) | Turns its head to the pillar, wings folding back, as the top cracks across in a lane (1.5 s) | Comes in low over the top along the lane, claws first, and climbs away (1.6 s) | A lane across the pillar's top, wide enough that the rest of the top is safe | Rakes whoever is in the lane and knocks them along (15); it is the one thing of its that reaches under a dome | Step out of the lane, along the top; or have somebody below hit it before it turns |
 | **Descent** | Glides in, hind legs reaching forward (1.4 s) | Slams down (0.5 s), wings mantled over it | A disc under a fighter | Knocks everyone inside away (20, heavy); then it fights on foot | Get out of the disc, then get to its head |
 | **Brood Spew** (also on the ground) | Rears, neck arching back, its throat swelling with light, wings half raised (1.4 s) | Thrusts its neck forward and retches a fan of Riftwings (0.5 s), jaw held wide | Thin arcs from its jaw to where each will take wing | Two Riftwings in the first phase, three after; one more each fighter and each spew (see "The brood") | Kill them before they dive or fly home |
 | **Talon Snatch** (phase two) | Drops low behind someone, legs swinging forward, talons open (1.2 s) | Skims the lane a block off the ground (0.7 s); whoever it catches is carried up and flung | A lane | 15, then the fall | Leave the lane; once its grip loosens (0.3 s), crouch to drop free sooner, from lower; break the fall (flight, a jet, Skywalk, water) |
@@ -218,7 +257,7 @@ the way back up to it.
   it flies at the Dragon and hits it like a returned shard.
 - **Kill it before it flies home.** A Riftwing that lives 20 seconds flies back into the Dragon's jaw, a thread of light
   joining them as it goes, and mends 2% of the Dragon's health (never past the top of its phase). It is slow enough to
-  shoot down on the way. Once nothing feeds the Dragon (see "The room") it falls apart instead.
+  shoot down on the way. Once nothing heals the Dragon (see "The crystals") it falls apart instead.
 - 16 health each: a blade or an arrow kills one as well as a power. They pay no Mastery, drop nothing, and fall apart
   into violet sparks when the Dragon falls.
 - **The brood grows with the party and with time.** Each spew is two Riftwings in the first phase and three after, one
@@ -641,7 +680,7 @@ rolling second cap (lower against a crowd: "The more of you, the harder they are
 stones, and an altar's chains are exempt.
 Full ranged damage reaches 96 blocks and fades by 160. Non-player blows chip at most 3 effective health. Native
 terrain explosions, falls, drowning, suffocation and portal exploits cannot bypass the fight. Idle bosses recover
-after ten quiet seconds (the Dragon only while its crystals and knots stand). Twenty seconds with no fighters resets the current checkpoint's attempt, unless someone who fell is on their way back.
+after ten quiet seconds (the Dragon only while a tower crystal stands). Twenty seconds with no fighters resets the current checkpoint's attempt, unless someone who fell is on their way back.
 
 **Dying in either fight costs one of your three lives and nothing else.** Everything you carry stays on you, each thing in
 its own slot, with your experience, whatever the world's keepInventory rule says. You wake at the refuge on the island's
@@ -668,10 +707,10 @@ under the ability tiles while they fight here.
 Operators have an **End: The Living Seal** entry in the admin menu: live status (phase, health and party scaling, the
 knots, whether it flies, its move and stance; against Sylar, his move, his guard, his fallen stones), and controls to wake the Dragon for the selected player (bringing them to
 the main island and summoning a fresh Dragon if the last one died), advance a phase, break its locks (the Seal, or a
-feeding knot's backfire), ground it, finish the Dragon (its fall), skip to the change, skip to him draining their armor (somebody has to be wearing a charge),
+feeding knot's backfire), ground it, drop the two domes, break every tower crystal, put the selected player on a linked pillar, finish the Dragon (its fall), skip to the change, skip to him draining their armor (somebody has to be wearing a charge),
 skip to Sylar's fight, finish Sylar, skip the last cut and his words, skip to the hole, bring Peter and Claire in now (`/heroesevolved end allies now`; its
 status says where each of them is), or cancel the attempt (`/heroesevolved end beat fall|change|sylar|finish|strike|hole`
-does the same). Two rows below it play one move at a time: **End: the Dragon's moves** (seventeen, and its shackles) and **End: Sylar's moves**
+does the same). Two rows below it play one move at a time: **End: the Dragon's moves** (eighteen, and its shackles) and **End: Sylar's moves**
 (all of them, One Finger and The Hunger too, his echo, splitting into copies, being supercharged and breaking his guard), each aimed at the selected player, each moving the fight to a phase that has
 it. A **Black hole** entry lists who is held and since when, lets one player or everyone go (back where
 they came into the End from, as they were; someone offline at their next login), sends a player in (film and screen,
@@ -694,7 +733,7 @@ in, the blade bursting) and the hole are left open (`MUSIC HOOK` in `client/soun
 Nothing from the reference library is shipped. All music follows the Music slider.
 
 Tests cover native multipart damage, every power's strong answer in every phase, the Seal's gate and its knots, the
-crystals that feed them, aimed bring-downs, the feeding knot's backfire, Riftbrand, the open heart, Chain Sweep, Undertow and
+tower crystals with the linked pillars, their domes, their Sealbound and Spire Swoop (`EndSpiresGameTests`), aimed bring-downs, the feeding knot's backfire, Riftbrand, the open heart, Chain Sweep, Undertow and
 The Unmaking with each of their answers, feints and every windup's floor, strength scaling and armour-piercing blows; every
 move of Sylar's with its answers, his guard, his echo, his undo, the Catch with arrows and TaCZ bullets, the Siphon, the ribs,
 the ghost Dragon; four players at once, with nobody left alone, powered armor drained by both of them, his copies and the charge

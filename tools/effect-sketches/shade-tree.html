@@ -70,6 +70,7 @@ li{margin:4px 0;font-size:15px}
 <p style="color:var(--dim);font-size:13px;margin-top:18px">The rings are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two until 30, three at 30.</p>
 </aside>
 </main>
+<script src="tree-words.js"></script>
 <script>
 (() => {
   const TAU = Math.PI * 2, H90 = Math.PI / 2;
@@ -356,48 +357,14 @@ li{margin:4px 0;font-size:15px}
   }
 
   // ---- the words
-  /** A label with a dark edge, so it reads on lit floor and dark. */
-  function word(text, x, y) { ctx.lineWidth = 3.6; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(6,8,18,0.88)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
   function labels() {
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const F = `${R < 260 ? 11 : 12.5}px Outfit, system-ui, sans-serif`, seen = 0.4 + 0.6 * lit;
-    ctx.font = F;
-    for (const n of NODES) {
-      // on a phone there's no room for every name: only the one you're on
-      if (R < 200 && n !== hover && n !== picked) continue;
-      const L = learned.has(n), w = why(n), b = BR[n.b], side = Math.abs(Math.cos(b.ang)) > 0.5, edge = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
-      ctx.fillStyle = L ? rgba(MOON, 1) : !w ? rgba([214, 222, 250], 0.95 * seen) : rgba([170, 180, 214], (lv < n.lv ? 0.86 : 0.74) * seen);
-      const sz = SIZE[n.kind] * scale() * ({ Signature: 1.35, Capstone: 1.3, Active: 1.85 }[n.kind] || 1.1);
-      if (R < 200) {
-        // keep the one name inside the picture
-        const half = ctx.measureText(n.name).width / 2 + 6, x = clamp(n.x, half, W - half), above = n.y > H / 2; ctx.textBaseline = above ? 'bottom' : 'top'; word(n.name, x, n.y + (above ? -1 : 1) * (sz + 6)); ctx.textBaseline = 'top'; continue;
-      }
-      if (edge && !side) {
-        const left = n.x < cx;
-        ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle'; word(n.name, n.x + (left ? -1 : 1) * (sz + 7), n.y); ctx.textAlign = 'center';
-      } else {
-        // a stack on an east or west branch is labelled outward, singles by turns above and below the arm
-        const above = n.of > 1 ? n.y < cy : side ? n.k % 2 === 0 : n.b === 'midnight', clear = n.of > 1 ? 5 : side ? Math.max(5, R * 0.05 - sz) : 5;
-        if (!side) { ctx.textAlign = n.k % 2 ? 'right' : 'left'; ctx.textBaseline = 'middle'; word(n.name, n.x + (n.k % 2 ? -1 : 1) * Math.max(sz + 7, R * 0.055), n.y); ctx.textAlign = 'center'; }
-        else { ctx.textBaseline = above ? 'bottom' : 'top'; word(n.name, n.x, above ? n.y - sz - clear : n.y + sz + clear); }
-      }
-      ctx.textBaseline = 'top';
-      const twin = twinOf(n);
-      if (twin && twin.a > n.a) {
-        ctx.fillStyle = rgba([170, 180, 214], 0.85 * seen); ctx.font = `italic ${R < 260 ? 10.5 : 12}px Outfit, system-ui, sans-serif`; ctx.textBaseline = 'middle';
-        const by = side ? 0 : -R * 0.045; word('or', (n.x + twin.x) / 2 + (side ? 0 : 0), (n.y + twin.y) / 2 + by); ctx.textBaseline = 'top'; ctx.font = F;
-      }
-    }
-    for (const b of BRS) {
-      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length, side = Math.abs(Math.cos(b.ang)) > 0.5, small = R < 200;
-      const x = side ? cx + Math.cos(b.ang) * (ringR(5) - (small ? 6 : 2)) : cx + R * (small ? 0.5 : 0.4), y = side ? cy - R * (b.id === 'dusk' ? 0.5 : 0.3) : cy + Math.sin(b.ang) * (ringR(5) + (small ? 0 : R * 0.02));
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = `600 ${small ? 15 : 18}px Outfit, system-ui, sans-serif`; ctx.fillStyle = rgba(MOON, (lv < b.opens ? 0.7 : 1) * seen); word(b.name, x, y - 9);
-      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = rgba([176, 186, 218], 0.95 * seen); word(lv < b.opens ? (small ? 'at Level 20' : `opens at Level ${b.opens}`) : `${have} of ${nodes.length}`, x, y + 10);
-      if (small) continue;
-      ctx.font = '11px Outfit, system-ui, sans-serif'; ctx.fillStyle = rgba([176, 186, 218], 0.6 * seen);
-      b.tiers.forEach((l, k) => { const a = b.ang - 0.76; ctx.fillText(`${l}`, cx + Math.cos(a) * ringR(k), cy + Math.sin(a) * ringR(k)); });
-    }
+    const seen = 0.4 + 0.6 * lit;
+    words.draw({ W, H, cx, cy, R, lv, font: R < 260 ? 11 : 12.5, edge: 'rgba(6,8,18,0.88)', arm: R * 0.045, heart: R * 0.17,
+      size: n => SIZE[n.kind] * scale() * ({ Signature: 1.35, Capstone: 1.3, Active: 1.85 }[n.kind] || 1.1),
+      colour: n => (learned.has(n) ? rgba(MOON, 1) : !why(n) ? rgba([214, 222, 250], 0.95 * seen) : rgba([170, 180, 214], (lv < n.lv ? 0.86 : 0.74) * seen)),
+      title: b => rgba(MOON, (lv < b.opens ? 0.7 : 1) * seen), dim: rgba([176, 186, 218], 0.95 * seen), steps: rgba([176, 186, 218], 0.6 * seen),
+      ring: (b, i) => ringR(i), learned: n => learned.has(n), only: R < 200 ? [hover, picked] : null });
   }
 
   // ---- you, in the middle, and every shadow you cast

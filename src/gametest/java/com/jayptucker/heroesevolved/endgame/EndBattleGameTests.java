@@ -38,7 +38,7 @@ public final class EndBattleGameTests {
         for(ServerPlayer p:LIVE){p.discard();if(p.connection.getConnection().channel()!=null)p.connection.getConnection().channel().close();}LIVE.clear();HEARD.clear();
         ServerLevel level=end(h);if(level!=null){
             for(Entity e:java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false).toList())
-                if(e instanceof EnderDragon||e instanceof EndCrystal||e instanceof EndBolt||e instanceof SealKnot||e instanceof Riftwing||e instanceof ExperienceOrb)e.discard();
+                if(e instanceof EnderDragon||e instanceof EndCrystal||e instanceof EndBolt||e instanceof SealKnot||e instanceof Riftwing||e instanceof SealboundEntity||e instanceof ExperienceOrb)e.discard();
         }
         h.getLevel().getServer().overworld().getDataStorage().set(EndData.NAME,new EndData());
     }
@@ -74,7 +74,7 @@ public final class EndBattleGameTests {
     static EndBattle.Encounter fight(GameTestHelper h,ServerPlayer p){
         ServerLevel level=end(h);EnderDragon dragon=nativeDragon(h);
         List<EndCrystal> added=new ArrayList<>();for(int i=0;i<4;i++){EndCrystal c=EntityType.END_CRYSTAL.create(level);c.setPos(Math.cos(i*Math.PI/2)*42,86,Math.sin(i*Math.PI/2)*42);level.getChunk(c.blockPosition());level.addFreshEntity(c);added.add(c);}
-        var e=EndBattle.begin(dragon,List.of(p));for(EndCrystal c:added)if(!e.crystals.contains(c))e.crystals.add(c);e.seal.assignFeeders();
+        var e=EndBattle.begin(dragon,List.of(p));for(EndCrystal c:added)if(!e.crystals.contains(c))e.crystals.add(c);
         e.still(true);dragon.aiStep();e.holdOff(10000);return e;
     }
     private static void done(GameTestHelper h){clean(h);h.succeed();}
@@ -116,14 +116,14 @@ public final class EndBattleGameTests {
         hp=e.dragon.getHealth();for(int i=0;i<30;i++){e.dragon.invulnerableTime=0;e.dragon.hurt(e.dragon.damageSources().playerAttack(q),10000);}h.assertTrue(e.dragon.getHealth()==hp,"Same-tick burst shares the per-second budget");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_03",timeoutTicks=400)
-    public static void towerCrystalBreaksQuietlyAndCutsItsKnotsFeed(GameTestHelper h){clean(h);try{
+    public static void towerCrystalBreaksQuietlyAndWithTheLastNoKnotMends(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);h.assertTrue(e.crystals.size()>=4,"Native tower crystals discovered");
-        int altar=-1;for(int i=0;i<4;i++)if(e.seal.feeders[i]!=null){altar=i;break;}h.assertTrue(altar>=0,"Each altar's knot is fed by a tower crystal");
-        var crystal=e.seal.feeders[altar];BlockPos marker=crystal.blockPosition().below();e.level.setBlock(marker,Blocks.DIAMOND_BLOCK.defaultBlockState(),3);
+        var crystal=e.crystals.stream().filter(c->!c.isRemoved()&&c.getY()==86).findFirst().orElseThrow();BlockPos marker=crystal.blockPosition().below();e.level.setBlock(marker,Blocks.DIAMOND_BLOCK.defaultBlockState(),3);
         h.assertTrue(crystal.hurt(crystal.damageSources().playerAttack(p),1)&&crystal.isRemoved(),"A fighter breaks a tower crystal");
-        h.assertTrue(e.seal.feeders[altar]==null&&e.level.getBlockState(marker).is(Blocks.DIAMOND_BLOCK),"It goes dark without a native explosion and stops feeding its knot");
-        var knot=e.seal.knots[altar];while(!knot.isRemoved())knot.hurt(knot.damageSources().playerAttack(p),1000);
-        h.assertTrue(e.seal.mend[altar]==0,"A knot with no crystal won't mend");
+        h.assertTrue(e.level.getBlockState(marker).is(Blocks.DIAMOND_BLOCK)&&e.seal.crystals()>0,"It goes dark without a native explosion, and the others stand");e.level.removeBlock(marker,false);
+        breakKnot(e.seal.knots[0],p);h.assertTrue(e.seal.mend[0]==SealGeometry.KNOT_MEND,"A knot mends while any crystal stands");
+        e.seal.spires.operatorBreak();h.assertTrue(e.seal.crystals()==0&&e.seal.mend[0]==0,"With the last of them gone it stays broken");
+        breakKnot(e.seal.knots[1],p);h.assertTrue(e.seal.mend[1]==0,"And so does the next");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_04",timeoutTicks=400)
     public static void breathRunIsFixedDodgeableAndLeavesBurningPools(GameTestHelper h){clean(h);try{
@@ -589,11 +589,11 @@ public final class EndBattleGameTests {
         h.assertTrue(e.dragon.getHealth()<hp,"With the Seal shattered the gate is gone");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_35",timeoutTicks=900)
-    public static void aKnotMendsOnlyWhileItsTowerCrystalStillFeedsIt(GameTestHelper h){clean(h);try{
-        var p=player(h,16);var e=fight(h,p);int fed=-1;for(int i=0;i<4;i++)if(e.seal.feeders[i]!=null){fed=i;break;}h.assertTrue(fed>=0,"A crystal feeds a knot");
+    public static void aKnotMendsWhileATowerCrystalStands(GameTestHelper h){clean(h);try{
+        var p=player(h,16);var e=fight(h,p);int fed=0;h.assertTrue(e.seal.crystals()>0,"Tower crystals stand");
         breakKnot(e.seal.knots[fed],p);h.assertTrue(e.seal.knots[fed]==null&&e.seal.mend[fed]==SealGeometry.KNOT_MEND,"A broken knot starts to mend");
         for(int i=0;i<SealGeometry.KNOT_MEND+1;i++)e.tick();
-        h.assertTrue(e.seal.knots[fed]!=null&&e.seal.knots[fed].state()==SealView.WARDING,"It re-forms while its crystal lives");
+        h.assertTrue(e.seal.knots[fed]!=null&&e.seal.knots[fed].state()==SealView.WARDING,"It re-forms while they do");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_36",timeoutTicks=400)
     public static void bladesDoHalfToAKnotPowersDoAllAndKeysMore(GameTestHelper h){clean(h);try{
@@ -684,7 +684,7 @@ public final class EndBattleGameTests {
     @GameTest(template="rewind_empty",batch="endgame_44",timeoutTicks=400)
     public static void adminConsoleStartsControlsAndCancelsTheEndFight(GameTestHelper h){clean(h);try{
         var p=player(h,16);var entry=com.jayptucker.heroesevolved.admin.AdminEvents.describe(p.getServer(),p).stream().filter(x->x.id().equals("dragon")).findFirst().orElseThrow();
-        h.assertTrue(entry.starts().size()==14&&!entry.active(),"The End fight is listed with its fourteen controls (six for the Dragon, six for the beats after its fall, one for Peter and Claire, one for the portal's pull)");
+        h.assertTrue(entry.starts().size()==17&&!entry.active(),"The End fight is listed with its seventeen controls (six for the Dragon, three for the tower crystals, six for the beats after its fall, one for Peter and Claire, one for the portal's pull)");
         h.assertTrue(entry.starts().get(com.jayptucker.heroesevolved.admin.AdminEvents.END_PLUNGE).equals("Drag in everyone near them"),"The portal's pull is where its button says");
         h.assertTrue(entry.starts().get(EndBattle.FREE_ENERGY).equals("Skip to him draining their armor"),"The charge he takes is where its button says");
         String bring=com.jayptucker.heroesevolved.admin.AdminEvents.start(p.getServer(),p,"dragon",com.jayptucker.heroesevolved.admin.AdminEvents.END_ALLIES);

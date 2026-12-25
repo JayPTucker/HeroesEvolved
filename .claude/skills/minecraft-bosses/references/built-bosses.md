@@ -38,9 +38,9 @@ numbers a sword could tank.
   table showed which powers only had a strong key to the shield or the room (Mimicry, Vibe, Amplification, Telepathy):
   a phase without one of those needs a lock those powers answer.
 - **Lock targets at the room's features, fed by the vanilla habit.** The knots float at the four grounding altars (low
-  and reachable); the tower crystals beam into them (`EndCrystal.setBeamTarget`), and breaking a crystal stops its
-  knot re-forming. Vanilla players' first instinct (break the crystals) still matters, but no power is locked out by
-  crystals it can't hit: knots are creatures in `c:bosses`. From the second phase the knots sleep (blows ring off) and
+  and reachable), and any standing tower crystal lets a broken one form again. Vanilla players' first instinct (break the
+  crystals) is a job of its own ("The tower crystals", below), and no power is locked out of the knots by
+  crystals it can't hit: they are creatures in `c:bosses`. From the second phase the knots sleep (blows ring off) and
   one feeds the Dragon's big moves; breaking it backfires.
 - **Gate, don't just reduce.** While a knot stands it can't be brought below `SEAL_GATE`; a test that sets health
   below the gate directly sees every blow refused, so tests that need damage set `shattered` first.
@@ -172,7 +172,7 @@ more each phase, feints every other cast in the last phase, and `BossLocks.Lock.
   the boss is flying home, which must beat the Dragon's hunting circle.
 - **Whatever heals a boss must be something you can break, and one question decides it** (the user, same day: "the dragon
   is healing when all the pylons are broken"). A brood wing, Riftbrand and the idle recovery each healed it on their own,
-  crystals or not. All three now ask `SealFight.mends`: a tower crystal and a knot must both stand. New healing asks it too.
+  crystals or not. All of it now asks `SealFight.mends`: a tower crystal must stand (until December 24, 2026 a knot had to as well). New healing asks it too.
 - **A fight driven from the server tick keeps two clocks.** `EndEvents` ticks the encounter outside the Dragon's entity
   tick, so stopped time froze the picture and not the fight: unseen, it went on moving and hitting. `Encounter.clock` is the
   boss's own time (moves, cooldowns, marks), advancing only when `TemporalMobTime.advances(boss)`; `Encounter.now()` is the
@@ -477,6 +477,34 @@ What it taught:
   empty cast too (`-Pcast=none`).
 - **The server turns a player in one tick; the film turns them over ten** (`LastCutFilm.halt`, with the same `turn` as the
   others running in).
+
+### The tower crystals (December 24, 2026)
+
+The user: "only two of the pillars are the harder ones out of the others and everyone has to disable the crystals. They
+should heal the dragon a lot so we're forced to go break them." `SpireGeometry` (every number and shape, read by the art),
+`SealSpires` (the rules), `SealboundEntity` (the guards), `client/effects/setpiece/SpireArt`, `Move.SWOOP` in `SealFight`,
+the flat top's blueprint `end_spire_crown`. Player page: the-living-seal.md, "The crystals".
+
+- **A side job has to cost more to ignore than to do.** Healing is a share of the boss's whole health, so it is worth the
+  same to four players as to six. Measured with simulated players (four, netherite, half of all hits dodged) who deal about
+  0.4% a second: all ten crystals left alone give 1%, and after ten minutes the Dragon had never left 100%; with them
+  broken by the first minute the fight took 5 min 11 s (3 min 40 s before the rework), and six players 6 min 15 s. Mending never
+  passes `phaseTop`, or a phase could be lost again, and never runs while nobody is standing or a phase turns.
+- **One rule in the text, the exceptions in the place.** "Every crystal heals it" is all a player is told; the domes, the
+  guards, the strand and the fuse say the rest where it happens, and the refusals (`struck`) name what is missing.
+- **Splitting the party needs both halves protected from the other's fight.** `below()` is who the Dragon's own moves, its
+  brood and its Shackles choose from; whoever is on a linked pillar has the guards and Spire Swoop. A new move that picks a
+  target must pick from `below()` too.
+- **A guard's health is counted in blows, not points.** Under a dampener some have a stone sword and some a modded one:
+  `GUARD_MOST` and `GUARD_LEAST` hold every full blow between a fifth and a twelfth of it.
+- **A field that a boss carries is a question, not a block.** `Dampening.dampened` asks `SealSpires.covers`, so every power's
+  own refusal, message and HUD work under the dome with no pylon placed. Shots are met on their path (`meets`), and TaCZ's
+  bullets, too fast for that, in `TaczLink`.
+- **Anything overhead changes the ground.** `MOTION_BLOCKING` found the flat top where marks, landings and Undertow wanted the
+  island under it: `EndGeometry.waveHeight` looks beneath a linked pillar's top. Check it for any roof added to an arena.
+- **A way up must be found, and must not share its spot.** `SpireGeometry.liftWay` turns the updraft round the pillar until it
+  is clear of the altars' own (in one world of the tests they overlapped, and an altar's carries you past the top), and it
+  lifts clear of the rim's horns before it pushes in.
 
 ### Peter and Claire at his death (December 21, 2026)
 
@@ -1140,6 +1168,42 @@ second fight"; build notes in [time.md](../../../../docs/agents/powers/time.md),
 - **Test the geometry the AI relies on, not only the rules.** The phase-two test checks that from where he presses
   toward the holder he is within the Reach and can see them; the breach's frame hides the holder from some spots two
   blocks away, which a plain "teleport beside them" test would have taken for a broken move.
+
+## Nothing but a power holds Sylar: reusable patterns (December 24, 2026)
+
+The user: "some items from other mods may trap Sylar - the only thing that can trap Sylar is our powers such as when a
+super is used ... he can teleport out and get away from the player trying to use it to fight another one. He might launch
+the player trying to use the item against him. Also note stopping time and slowing it won't work well." What the player
+sees: [sylar.md](../../../../docs/sylar.md), "What can hold him". Code: `story/sylar/Meddling`, `story/sylar/Unbound`,
+`time/OwnClock`; tests: `UnboundGameTests`, `InheritanceUnboundGameTests`.
+
+- **Ask who is asking, not which item it is.** There are hundreds of capture items and no list of them stays true. They
+  all end in the same few vanilla calls: `remove`, `startRiding`, `setLeashedTo`, `addEffect`, `setNoAi`,
+  `changeDimension`, a cancelled `EntityTickEvent.Pre`, an attribute modifier. `SylarEntity` overrides each door and
+  `Meddling.asker()` walks the stack (`StackWalker`) to the first frame that is neither the game nor a library: ours, the
+  game's own, or another mod's. Only the last is refused. A new door is one override that asks `unbound.refuses(...)`.
+  The walk costs microseconds and runs only at those doors, never per tick.
+- **Two cheap nets under the doors.** The `c:capturing_not_supported` and `c:teleporting_not_supported` entity tags,
+  which well-behaved mods read; and `EntityInteract` at `HIGHEST`, where another mod's item used on him never runs its
+  code. An item's own code can do anything before it reaches a door (one test jar copied him first), so stop it there.
+- **Then ask whether he can move, whatever stopped him** (`Unbound.watch`): his ticks missing for `MISSED`, his feet going
+  nowhere for `NOWHERE` while his fight says he is between moves, or a flood fill from his feet finding no way
+  `PEN` blocks out. This is what catches the mod nobody thought of. Give it our own holds first (`Meddling.held`, a
+  Super, `TemporaryBlocks` walls, our own `setNoAi`, noted in `SylarEntity.quieted`), or he frees himself from us.
+- **A boss that is a list of fights needs one question about the fight he is in:** `Unbound.Ring` (who is fighting, is he
+  between moves, may he stand here, where is the floor). The duel, the hall, the frozen city and the End each hand one
+  to `SylarEntity.ring()`, and everything else is written once. Every target choice passes through `Unbound.prefers`.
+- **The answer is a move like any other.** It plays only between moves (`Ring.idle`) unless his ticks are really gone,
+  it is telegraphed, and its spot is fixed when the ring starts. It costs the trapper their place, never their health.
+- **Time has him, for a second** (`OwnClock`): long enough to see him stop, so it reads as him stepping into it and not
+  as the power being broken. `OwnClock.loose` is asked last in every "is this held" question, so it never runs for
+  anybody else. A field remembers when it caught him; a refractory (`LOOSE`) keeps six travellers from taking turns.
+- **What he can do in stopped time, others can't answer.** So he ignores and can't hurt players a friend's field holds
+  (`OwnClock.spares`, `prefers`): a fight stays fair only if everybody hit could have moved.
+- **A Super's hold stops his fight, not his picture.** Every fight's tick asks `OwnClock.superHeld` or
+  `TemporalMobTime.advances` once at the top. `OwnClock.superHold` is the way for a Super to ask for longer.
+- **A test for "another mod" has to stand outside our package.** `src/gametest/java/othermod/Traps` does: code in
+  `com.jayptucker` counts as ours however it behaves.
 
 ## Lives, the last light and the Asylum: reusable patterns (December 2026, Trello #257)
 

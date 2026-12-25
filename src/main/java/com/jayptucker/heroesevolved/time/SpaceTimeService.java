@@ -133,6 +133,12 @@ public final class SpaceTimeService {
     }
     public static boolean suspend(ServerPlayer p, LivingEntity target, int ticks) {
         if (target == null || !target.isAlive() || target.level() != p.level()) return false;
+        ticks = OwnClock.hold(target, ticks);
+        if (ticks <= 0) {
+            // He is out of it before it closes (Sylar, caught a moment ago): nothing is spent.
+            OwnClock.slips(target);
+            return message(p, "slips");
+        }
         // One target per traveller; replacing it immediately releases the previous target, and its stored blows land.
         Stasis old = STASIS.put(p.getUUID(), new Stasis(p, target, target.position(), now(p) + Math.clamp(ticks, 1, 120)));
         if (old != null && old.target != target) TimeStopService.release(p.getServer(), p.getUUID(), old.target);

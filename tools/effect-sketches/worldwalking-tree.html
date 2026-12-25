@@ -71,6 +71,7 @@ li{margin:4px 0;font-size:15px}
 <p style="color:var(--dim);font-size:13px;margin-top:18px">The rings are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as Aurora's and Sunborn's trees: one capstone until Level 20, two until 30, three at 30.</p>
 </aside>
 </main>
+<script src="tree-words.js"></script>
 <script>
 (() => {
   const TAU = Math.PI * 2;
@@ -420,54 +421,14 @@ li{margin:4px 0;font-size:15px}
     else kite(n.x, n.y, ang, size * 1.05, size * 0.42, soon ? '96,92,122' : '70,66,92', soon ? '64,60,86' : '48,45,66', soon ? 0.85 : 0.6, null, 0);
     if (L) { const gx = n.x + Math.cos(ang) * size * 0.9, gy = n.y + Math.sin(ang) * size * 0.9; blob(gx, gy, 6, WHITE, 0.7 + 0.3 * Math.sin(t * 2 + n.r)); }
   }
-  /** A label with a dark edge, so it reads over the old land too. */
-  function word(text, x, y) { ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(8,6,16,0.82)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
   function labels() {
     over();
-    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const F = `${R < 260 ? 10.5 : 11.5}px Outfit, system-ui, sans-serif`;
-    ctx.font = F;
-    for (const n of NODES) {
-      const L = learned.has(n), w = why(n);
-      ctx.fillStyle = L ? '#f4f2ff' : !w ? '#cdb6ff' : lv < n.lv ? 'rgba(190,185,212,0.9)' : 'rgba(180,175,204,0.72)';
-      const sz = { Signature: 15, Capstone: 13 }[n.kind] || 11, side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5;
-      const edge = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
-      if (edge && !side) {
-        // two side by side on a north or south branch: the outer ones are labelled outward, beside them
-        const left = n.x < cx;
-        ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle';
-        word(n.name, n.x + (left ? -1 : 1) * (sz + 5), n.y);
-        ctx.textAlign = 'center';
-      } else {
-        // a stack on an east or west branch is labelled outward (top one above, bottom one below); singles alternate
-        // (and odd rings sit one line further out, so neighbouring rings never print on top of each other)
-        const above = edge ? n.y < cy : side ? n.k % 2 === 0 : n.b === 'heart', dy = edge && side ? (n.k % 2) * 13 : 0;
-        const sig = n.kind === 'Signature' && !above ? sz * 1.1 : 0;
-        ctx.textBaseline = above ? 'bottom' : 'top';
-        word(n.name, n.x, above ? n.y - sz - 5 - dy - (n.kind === 'Signature' ? sz * 1.1 : 0) : n.y + sz + 5 + dy + sig);
-      }
-      ctx.textBaseline = 'top';
-      const twin = twinOf(n);
-      if (twin && twin.a > n.a) {
-        ctx.fillStyle = 'rgba(170,165,194,0.75)'; ctx.font = `italic ${R < 260 ? 10 : 11}px Outfit, system-ui, sans-serif`;
-        word('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2 - 6);
-        ctx.font = F;
-      }
-    }
-    for (const b of BRS) {
-      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length;
-      const side = Math.abs(Math.cos(b.ang)) > 0.5;
-      const xx = side ? cx + Math.cos(b.ang) * (ringR(5) - 4) : cx + R * 0.42, y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(5);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '600 16px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? 'rgba(240,150,210,0.85)' : '#f4f2ff';
-      ctx.fillText(b.name, xx, y - 9);
-      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(170,165,194,0.9)';
-      ctx.fillText(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 10);
-      ctx.font = '10.5px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(170,165,194,0.55)';
-      b.tiers.forEach((l, k) => { const a = b.ang - 0.74; ctx.fillText(`${l}`, cx + Math.cos(a) * ringR(k), cy + Math.sin(a) * ringR(k)); });
-    }
-    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    words.draw({ W, H, cx, cy, R, lv, font: R < 260 ? 10.5 : 11.5, edge: 'rgba(8,6,16,0.82)', arm: R * 0.07, heart: R * 0.15,
+      size: n => ({ Signature: 24, Capstone: 14 }[n.kind] || 12),
+      colour: n => (learned.has(n) ? '#f4f2ff' : !why(n) ? '#cdb6ff' : lv < n.lv ? 'rgba(190,185,212,0.9)' : 'rgba(180,175,204,0.72)'),
+      title: b => (lv < b.opens ? 'rgba(240,150,210,0.85)' : '#f4f2ff'), dim: 'rgba(170,165,194,0.9)', steps: 'rgba(170,165,194,0.55)',
+      ring: (b, i) => ringR(i), learned: n => learned.has(n), only: R < 200 ? [hover, picked] : null });
   }
 
   /** The hilt in the middle: it turns its broken blade toward the cursor; 3, 5, 7 or 9 of its places steel by Level, the rest violet light from 20, cracks at 30. */

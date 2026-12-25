@@ -135,6 +135,12 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   `TemporalMobTime.advances(boss)` once at the top of such a fight's tick and run everything of the boss's on its own
   clock (`EndBattle.Encounter.bossTime`; the bosses skill's built-bosses has the pattern).
 
+- **Sylar keeps his own time** (December 24, 2026: "stopping time and slowing it won't work well" on him). A new way to hold
+  a creature in time asks `time/OwnClock`: a field asks `loose(e, field, owner)` last in its "is this held" question; a
+  timed hold asks `hold(body, ticks)` once as it begins and lasts what it answers (0: refuse it, and call `slips`); a
+  Super asks `superHold(body, ticks)`, the only one that has him for all of it. They change nothing for anybody else. How
+  and why: the bosses skill's built-bosses, "Nothing but a power holds Sylar".
+
 - **Mobs have one temporal clock.** `time/TemporalMobTime.interval` is the strongest field's interval (0 stopped,
   1 normal); vanilla mob ticks and the whole gifted tick, including delayed steps, pulses and flurries, use it.
   `MobTimeSync` sends rate changes and initial tracking state. `client/ClientMobTime` drives body interpolation,
