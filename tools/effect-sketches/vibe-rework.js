@@ -264,15 +264,15 @@
   });
 
   {
-    const A = [2.7, 1.1, -0.5], dA = norm([0.8, 0, -0.6]), B = [-3.7, 1.1, -0.9], dB = norm([0.75, 0, 0.6]), F0 = [-1.6, 0.03, 0], F1 = [2.2, 4.6, 0];
+    const A = [2.7, 1.1, -0.5], dA = norm([0.8, 0, -0.6]), B = [-3.7, 1.1, -0.9], dB = norm([0.75, 0, 0.6]), F0 = [-1.6, 0.03, 0], F1 = [2.2, 4.6, 0], S0 = [-1.8, 1.4, 0], S1 = [1.6, 1.1, -0.6], dS = norm([0.85, 0, 0.5]);
     scene({
       id: 'breach', name: 'Breach', kind: 'Core move, Level 1', length: 120, night: false, cam: CAM(-0.3, 1.3, 9.6),
-      options: [{ key: 'v', label: 'Press', values: [['hold', 'Hold'], ['floor', 'In the air'], ['fist', 'Right after a dodge']] }],
-      camFor(o) { return o.v === 'fist' ? CAM(0.35, 1.25, 4.8, -1.45, 0.12) : o.v === 'floor' ? CAM(-0.6, 2.3, 10.6, -1.35, 0.26) : CAM(-0.4, 1.3, 9.4); },
-      about: 'Tap marks, hold opens, Shift brings the wheel, as now. Two presses are new. In the air it opens under your feet and you come out still falling, on somebody. Right after a dodge it opens under the blow that missed you, and their own fist comes out behind their head.',
-      beatsFor: o => ({ hold: [[8, 'The hum, and a tear at the end of it'], [26, 'Open. That\'s the far side in there'], [34, 'In'], [48, 'Out, without breaking step'], [64, 'Anyone can follow']], floor: [[14, 'Off the edge'], [18, 'It opens under you'], [25, 'Into the ground...'], [29, '...and out of the sky, at the speed you fell']], fist: [[12, 'It swings'], [18, 'You\'re not there. A door is'], [24, 'And that\'s its own fist']] })[o.v],
+      options: [{ key: 'v', label: 'Press', values: [['hold', 'Hold'], ['floor', 'In the air'], ['save', 'In a fall that would hurt'], ['fist', 'Right after a dodge']] }],
+      camFor(o) { return o.v === 'fist' ? CAM(0.35, 1.25, 4.8, -1.45, 0.12) : o.v === 'save' ? CAM(-0.6, 2.5, 11, -1.35, 0.2) : o.v === 'floor' ? CAM(-0.6, 2.3, 10.6, -1.35, 0.26) : CAM(-0.4, 1.3, 9.4); },
+      about: 'Tap marks, hold opens, Shift brings the wheel, as now. Now you walk through without a hitch, and from Level 14 one punch opens it at once. In the air it opens under your feet and you come out still falling, on somebody. In a fall that would hurt it lets you out standing on the ground instead, at any Level. Right after a dodge it opens under the blow that missed you, and their own fist comes out behind their head.',
+      beatsFor: o => ({ hold: [[8, 'The hum, and a tear at the end of it'], [26, 'Open. That\'s the far side in there'], [34, 'In'], [48, 'Out, without breaking step'], [64, 'Anyone can follow']], floor: [[14, 'Off the edge'], [18, 'It opens under you'], [25, 'Into the ground...'], [29, '...and out of the sky, at the speed you fell']], save: [[10, 'Off the roof'], [18, 'It opens under you'], [24, 'And you walk out of the other']], fist: [[12, 'It swings'], [18, 'You\'re not there. A door is'], [24, 'And that\'s its own fist']] })[o.v],
       build: ['A door keeps your velocity: the body\'s motion is turned from one mouth to the other and sent with its own motion payload', 'Under the blow: a pair of small doors for 12 ticks, the attack re-aimed at its owner at half as much again'],
-      stage(c, o) { if (o.v === 'floor') wall(c, -5, -4, -1, 0, 5); },
+      stage(c, o) { if (o.v === 'floor') wall(c, -5, -4, -1, 0, 5); if (o.v === 'save') wall(c, -5, -4, -1, 0, 6); },
       cast(c, t) {
         const v = this.opt.v;
         if (v === 'hold') {
@@ -288,6 +288,12 @@
           foe(c, Z, [F1[0] + 0.25, 0, 0.1], Math.PI, t, { down: T2, dir: [1, 0, 0.3], push: 2.2, high: 0.7 }); foe(c, S, [F1[0] + 1.6, 0, -1.6], 2.4, t, { down: T2 + 1, dir: [0.7, 0, -0.7], push: 1.5 }); foe(c, Z, [F1[0] - 0.2, 0, 2], -1.6, t, { down: T2 + 1, dir: [-0.2, 0, 1], push: 1.4 });
           knock(c, [f[0], 0.07, 0], UP, t - T2, 2.8, APRICOT, 4); for (let i = 0; i < 2; i++) { const w = t - T2 - 2 * i; if (w > 0 && w < 18) ring(c, [f[0], 0.06, 0], UP, 3.4 * easeOut(w / 12), t, { lobes: 6, a: 1 - w / 18, w: 0.06, col: i ? COBALT : AQUA, amp: 0.05 }); } K.chips(c, [f[0], 0.1, 0], UP, T2, t, DIRT, 16, 6, 20, 0.24); return;
         }
+        if (v === 'save') {
+          const X = N(-3.9, S0[0], step(t, 7, 12)), e = t - 12, y = t < 12 ? 6 : 6 - 0.036 * e * e, T2 = 12 + Math.sqrt((6 - S0[1] + 1) / 0.036), s = t < T2 - 2 ? -1 : -0.6 + 0.2 * (t - T2 + 2), out = Math.min(s, 2.4), pose = t < 12 ? act(t, [[0, EASY], [11, { ...EASY, lean: 0.3, legR: 0.6 }, 5]]) : { raiseR: 2.1, raiseL: 1.7, spreadR: 0.8, spreadL: 0.8, lean: 0.1, legR: 0.45, legL: -0.2, headPitch: 0.6 };
+          if (y > S0[1] - 1) { hero(c, [X, y, 0], 0, pose); bands(c, [X, y, 0], 0, pose, 3, t); }
+          if (s > -0.7) { const q = [S1[0] + dS[0] * out, 0, S1[2] + dS[2] * out], P = s < 2.4 ? stride(t * 0.6, 0.85) : EASY, w = yawTo([0, 0, 0], dS); hero(c, q, w, P); bands(c, q, w, P, 3, t); }
+          return;
+        }
         // their own fist: it swings along -x at where you were
         const f = [1.15, 0, 0], p = t < 15 ? [-0.35, 0, 0] : lerp([-0.35, 0, 0], [-1.35, 0, 0.75], easeOut((t - 15) / 5)), pose = act(t, [[0, FEEL], [14, FEEL], [18, { ...EASY, lean: -0.4, raiseR: 0.9, raiseL: 1.3, spreadL: 0.4, roll: 0.25 }, 3], [24, { ...PULL, lean: -0.15 }, 4], [46, EASY, 14]]);
         hero(c, p, yawTo(p, f), pose); bands(c, p, yawTo(p, f), pose, 5, t); const sw = act(t, [[0, { raiseR: 1.35, raiseL: 1.4 }], [11, { raiseR: 2.5, raiseL: 0.9, lean: -0.2 }, 7], [18, { raiseR: 1.5, raiseL: 0.3, lean: 0.35 }, 4], [30, { raiseR: 1.5, raiseL: 0.3, lean: 0.35 }], [44, { raiseR: 1.3, raiseL: 1.3, lean: 0 }, 8]]);
@@ -297,6 +303,7 @@
       doors(c, t) {
         const v = this.opt.v, off = sub(A, B);
         if (v === 'hold') { const o = gate(t, 12, 92, 14), hot = fade(t - 14, 24, 8, 12); door(c, A, dA, 0.95, 1.25, o, t, { off, hot }); door(c, B, dB, 0.95, 1.25, o, t, { off: mul(off, -1), hot }); }
+        else if (v === 'save') { const o = gate(t, 17, 58, 4), w = sub(S0, S1), hot = 1 - step(t, 18, 14); door(c, S0, UP, 1.0, 1.0, o, t, { off: w, hot }); door(c, S1, dS, 0.95, 1.25, o, t, { off: mul(w, -1), hot }); }
         else if (v === 'floor') { const o = gate(t, 17, 40, 5), w = sub(F0, F1); door(c, F0, UP, 1.0, 1.0, o, t, { off: w, hot: 1 - step(t, 18, 14) }); door(c, F1, UP, 1.0, 1.0, o, t, { off: mul(w, -1), hot: 1 - step(t, 18, 14) }); }
         else { const o = gate(t, 15, 32, 3); door(c, [0.42, 1.28, -0.02], norm([0.9, 0, 0.45]), 0.34, 0.34, o, t, { hot: 0.6 }); door(c, [2.02, 1.66, 0.02], norm([-0.9, 0, 0.5]), 0.34, 0.34, o, t, { hot: 0.6 }); }
       },

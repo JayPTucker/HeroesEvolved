@@ -303,7 +303,7 @@ public final class ElectroGameTests {
         for (int x = 3; x <= 7; x++) for (int y = 2; y < 7; y++) for (int z = 7; z <= 11; z++) h.setBlock(new BlockPos(x, y, z), Blocks.STONE);
         for (int t = 1; t < 80; t++) hero.after(t, () -> {
             p.move(net.minecraft.world.entity.MoverType.SELF, p.getDeltaMovement());
-            if (!ElectroMoves.flagged(p, ElectroMoves.RIDING)) p.setDeltaMovement(p.onGround() ? Vec3.ZERO : p.getDeltaMovement().multiply(.91, .98, .91).subtract(0, .08, 0));
+            if (!ElectroMoves.flagged(p, ElectroMoves.RIDING)) p.setDeltaMovement(p.onGround() ? new Vec3(0, -.08, 0) : p.getDeltaMovement().multiply(.91, .98, .91).subtract(0, .08, 0));
         });
         hero.check(() -> { p.setYRot(0); p.setXRot(0); hold(hero, RIDE); });
         hero.after(Press.HOLD - 2, () -> hero.ok(!ElectroMoves.flagged(p, ElectroMoves.RIDING) && p.position().distanceTo(from) < .5, "Coming apart first, on the spot"));

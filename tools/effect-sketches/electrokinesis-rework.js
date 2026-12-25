@@ -360,12 +360,13 @@
   });
 
   scene({
-    id: 'ride', name: 'Ride the Lightning', kind: 'Core move, Level 6', length: 88, night: true, cam: CAM(0.3, 1.2, 10), camFor(o) { return o.v === 'up' ? CAM(0, 3, 12, -1.32, 0.12) : o.v === 'metal' ? CAM(1.1, 1.1, 10.5) : CAM(0.3, 1.2, 10); },
-    options: [{ key: 'v', label: 'Press', values: [['tap', 'Tap: your own line'], ['up', 'In the air: straight up'], ['metal', 'Sneak: into metal']] }],
-    about: 'You become the bolt and run the line you laid, foe to foe, and step out behind the last of them. Straight up, you are a jet of blue. Into a rail, you come out of its other end.',
-    beatsFor: o => ({ tap: [[0, 'Three on the line'], [18, 'Into it'], [21, 'Foe to foe'], [32, 'Out behind the last, still sliding'], [54, 'And close it from there']], up: [[14, 'Up as the return stroke does, out of the ground'], [22, 'Hang there, with the whole fight underneath']], metal: [[14, 'A hand on the rail'], [18, 'In'], [34, 'Out of its far end']] })[o.v],
-    build: ['The body is carried along the posts as today\'s ride is, swept, 2 ticks a post', 'First person: the view flies the line and lands facing back along it'],
-    stage(c, o) { if (o.v === 'metal' && c.solid()) for (let i = 0; i < 26; i++) { const x = -4 + i * 0.42; for (const z of [-0.35, 0.35]) c.box([x, 0.12, z], 0.215, 0.05, 0.05, 0, 0, 0, STEEL, 1); if (i % 2) c.box([x, 0.04, 0], 0.09, 0.04, 0.5, 0, 0, 0, WOOD, 1); } },
+    id: 'ride', name: 'Ride the Lightning', kind: 'Core move, Level 6', length: 88, night: true, cam: CAM(0.3, 1.2, 10), camFor(o) { return o.v === 'up' ? CAM(0, 3, 12, -1.32, 0.12) : o.v === 'metal' ? CAM(1.1, 1.1, 10.5) : o.v === 'fly' ? CAM(1.2, 2.6, 13.5, -1.4, 0.14) : CAM(0.3, 1.2, 10); },
+    options: [{ key: 'v', label: 'Press', values: [['tap', 'Tap: your own line'], ['fly', 'Hold: Living Lightning'], ['up', 'In the air: straight up'], ['metal', 'Sneak: into metal']] }],
+    about: 'You become the bolt and run the line you laid, foe to foe, and step out behind the last of them. Hold it and there is no line: you are a bolt as thick as your body, and you fly wherever you look, over a ravine, up a cliff, until you let go. Straight up, you are a jet of blue. Into a rail, you come out of its other end.',
+    beatsFor: o => ({ tap: [[0, 'Three on the line'], [18, 'Into it'], [21, 'Foe to foe'], [32, 'Out behind the last, still sliding'], [54, 'And close it from there']], fly: [[14, 'Gone: only the bolt'], [18, 'Over the ravine, and through a foe'], [30, 'Up the face of the cliff'], [40, 'Let go, and you are somebody again']], up: [[14, 'Up as the return stroke does, out of the ground'], [22, 'Hang there, with the whole fight underneath']], metal: [[14, 'A hand on the rail'], [18, 'In'], [34, 'Out of its far end']] })[o.v],
+    build: ['The body is carried along the posts as today\'s ride is, swept, 2 ticks a post', 'Held: the client steers it by the look each tick, 1.9 blocks a tick, and the server sweeps for walls', 'First person: the view flies the line and lands facing back along it'],
+    stage(c, o) { if (o.v === 'fly' && c.solid()) { for (let x = 4; x < 9; x++) for (let z = -3; z < 3; z++) for (let y = 0; y < 5; y++) c.box([x + 0.5, y + 0.5, z + 0.5], 0.5, 0.5, 0.5, 0, 0, 0, mul(y === 4 ? rgb(0x5d7a4c) : rgb(0x6a6e78), 0.85 + 0.22 * hash(x * 7 + z, y)), 1); for (let x = -3; x < 1; x++) for (let z = -3; z < 3; z++) c.box([x + 0.5, 0.02, z + 0.5], 0.5, 0.02, 0.5, 0, 0, 0, rgb(0x0b0d15), 1); }
+      if (o.v === 'metal' && c.solid()) for (let i = 0; i < 26; i++) { const x = -4 + i * 0.42; for (const z of [-0.35, 0.35]) c.box([x, 0.12, z], 0.215, 0.05, 0.05, 0, 0, 0, STEEL, 1); if (i % 2) c.box([x, 0.04, 0], 0.09, 0.04, 0.5, 0, 0, 0, WOOD, 1); } },
     draw(c, t) {
       const v = this.opt.v;
       if (v === 'tap') {
@@ -376,6 +377,13 @@
         else circuit(c, H, [hit[2], hit[1], hit[0]], t, { laid: [0, 0, 0], close: 54 });
         if (t >= 17.5 && t < 36) { const s = Math.floor(t), pts = []; for (let j = 0; j <= i; j++) pts.push(...channel(way[j], j === i ? q : way[j + 1], 80 + j, 0.12)); stroke(c, pts, 0.1, 1 - smooth(30, 36, t), riding ? 1 : 0.3); if (riding) { knot(c, q, 0.42, t); gleam(c, q, 1.6, 0.7); twigs(c, pts, 0.05, 0.8, s, 5, 1); } }
         if (back && t < 40) gleam(c, chest(p), 1.5, 0.7 * (1 - (t - 31) / 9)); shut(c, H, t - 54, 2.2);
+      } else if (v === 'fly') {
+        const way = [[-5.2, 1.1, 0.3], [-3.4, 1.5, 0.2], [-0.8, 2.1, 0], [1.6, 1.9, -0.1], [3.1, 3.4, 0], [3.7, 6.2, 0], [5, 6.4, 0]], k = step(t, 14, 26), at = u => { const g = k01(u) * (way.length - 1), i = Math.min(way.length - 2, Math.floor(g)), f = smooth(0, 1, g - i); return lerp(way[i], way[i + 1], N(g - i, f, 0.35)); }, q = at(k), gone = t >= 14 && t < 40;
+        const F = [1.7, 1.0, -0.1], a = [-5.2, 0, 0.3], land = t >= 40, p = land ? [5 + 1.1 * easeOut((t - 40) / 9), 5 + 0.5 * (1 - step(t, 40, 4)), 0] : a;
+        foe(c, S, [F[0], 0, F[2]], Math.PI, t, { hits: [25], down: 26, dir: [0.4, 0, 1], push: 1.4 });
+        if (!gone) { const pose = land ? act(t, [[40, { ...FLY, tumble: 0, lean: -0.3, legR: 0.8, legL: 0.3 }], [50, EASY, 9]]) : act(t, [[0, EASY], [13, { ...FLOOR, lean: 0.6, raiseR: -0.8, headPitch: -0.5 }, 6]]); hero(c, p, 0, pose); rungs(c, p, 0, pose, 3, 3, t); }
+        if (t >= 13.5 && t < 47) { const tail = Math.max(0, k - 0.3), s = Math.floor(t), pts = []; for (let i = 0; i < 14; i++) pts.push(at(N(tail, k, i / 13))); const a1 = gone ? 1 : 1 - (t - 40) / 7; for (let j = 0; j < 4; j++) stroke(c, pts.map((x, i) => add(x, mul([0, hash(s + j * 9, i) - 0.5, hash(s + j * 9, i + 40) - 0.5], (0.5 + 0.3 * j) * Math.sin(Math.PI * (0.12 + 0.8 * i / 13))))), j ? 0.05 : 0.24, a1 * (j ? 0.8 : 1), j ? 0.6 : 1); twigs(c, pts, 0.05, 0.8 * a1, s, 7, 1); if (gone) { knot(c, q, 0.5, t); gleam(c, q, 2.2, 0.8); if (c.glow()) c.glowAt(q, 0.6, CORE, 0.9); } }
+        if (land && t < 50) { gleam(c, chest(p), 1.6, 0.8 * (1 - (t - 40) / 10)); crawl(c, [5, 5, 0], 1.8, t - 40, { seed: 8 }); } crawl(c, a, 1.8, t - 14, { seed: 3 });
       } else if (v === 'up') {
         const h = t < 14 ? 0 : 4.6 * easeOut((t - 14) / 7) - 0.5 * smooth(40, 88, t), p = [0, h, 0], pose = act(t, [[0, EASY], [13, { ...FLOOR, raiseR: -0.9, raiseL: -0.9, lean: 0.5, spreadL: 0.3 }], [17, { raiseR: -0.3, raiseL: -0.3, spreadR: 0.3, spreadL: 0.3, lean: -0.05, headPitch: -0.5, legR: -0.1, legL: 0.05 }, 3], [30, { raiseR: 0.5, raiseL: 0.4, spreadR: 0.95, spreadL: 0.95, lean: 0.15, legR: 0.5, legL: -0.15, headPitch: 0.45 }, 9]]);
         hero(c, p, 0, pose); [[-2.6, 0, -1.6], [2.8, 0, -0.6], [1, 0, 2.2]].forEach((x, i) => foe(c, i === 1 ? S : Z, x, yawTo(x, p), t, {}));
