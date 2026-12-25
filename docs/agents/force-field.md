@@ -62,5 +62,9 @@ powers:** only those two can break it, so it would shut out the people the quest
   at a warm one before calling a sky effect done.
 - **Under a shader pack** (what the user plays with) Iris skips the shader, so `FieldTiles` bakes a tile that repeats and lays it on from three sides. The pack's bloom does the glowing: lines as wide and
   a haze as strong as without one made the dome solid white by day. When a skin goes, the wall wears its old tile until the new one is baked, or all of it blinks.
+- **A pack lays its fog over a whole textured quad and keeps the quad's alpha,** so light added from a tile that is solid black between its lines
+  adds the fog there too: far walls went white, with a hard edge where one side met the next. A field's tile keeps its strength in its alpha.
+- **Complementary gives each triangle one flat colour on anything textured** (`flat in vec4 glColor`); only `position_color`, drawn as lightning, is smooth.
+  What has to fade across a big quad looks its strength up along a strip of texture (`FieldTiles.fade`). By day the edge is that paint, not light.
 - **A page that a late packet can open opens itself again after you close it.** Every button's answer carried the whole page, and the one that came after
   Escape reopened it. Only `FieldScreenPayload.OPENS` opens; the rest refresh a page that is still up.

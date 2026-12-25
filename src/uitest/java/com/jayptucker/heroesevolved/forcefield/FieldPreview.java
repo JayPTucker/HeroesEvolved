@@ -269,7 +269,7 @@ public final class FieldPreview {
         wait(160);
         then(p -> { StoryField f = StoryField.of(QuestWalls.NOONDAY); System.out.println("FIELD noonday " + f.shape() + " " + f.state() + " " + QuestWalls.NOONDAY.describe(p.getServer())); });
         View far = p -> place(p, StoryField.of(QuestWalls.NOONDAY).shape(), 34, 205, 20);
-        view(far); wait(20); drawn(1200); wait(20); shot("noonday-day");
+        view(far); wait(20); drawn(500); wait(20); shot("noonday-day");
         view(p -> new Vec3[] {above(p, NoonStage.at(world(p), 30, 30, -58), 8), NoonStage.at(world(p), 20.5, 28, 10)}); wait(20); drawn(400); shot("noonday-gate");
         then(p -> NoonStage.outside(p, 20.5, -30)); eyes(false); wait(20); drawn(400); shot("noonday-near");
         time(NIGHT); view(p -> new Vec3[] {above(p, NoonStage.at(world(p), 30, 30, -58), 8), NoonStage.at(world(p), 20.5, 28, 10)}); wait(30); drawn(400); shot("noonday-night"); time(DAY);

@@ -7,16 +7,19 @@ import com.jayptucker.heroesevolved.compat.iris.IrisLink;
 import com.jayptucker.heroesevolved.forcefield.FieldGeometry.Shape;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -132,7 +135,7 @@ final class FieldTiles {
 
     static void draw(Canvas c, List<Skin> skins) {
         if (skins.isEmpty()) return;
-        float lift = EffectShaders.lift(), sun = SunbornShapes.under(c), day = .30F + .55F * sun, strong = 1 - .3F * sun;
+        float lift = EffectShaders.lift(), sun = SunbornShapes.under(c), day = .30F + .55F * sun;
         for (Skin s : skins) {
             Key key = new Key(Math.round(s.tint()[0] * 255) << 16 | Math.round(s.tint()[1] * 255) << 8 | Math.round(s.tint()[2] * 255), left(s));
             Tile tile = TILES.computeIfAbsent(key, k -> { Tile t = new Tile(); t.tint = s.tint(); return t; });
@@ -148,26 +151,53 @@ final class FieldTiles {
             RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.setShaderTexture(0, tile.cover.getColorTextureId());
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-            net(c, s, true, day);
+            net(c, s, day);
+            // (By day its edge is painted on, not lit: light added to a bright sky is only white, whatever its colour.)
+            if (sun > .02F) edge(s, true, .75F * sun);
             RenderSystem.setShaderColor(lift, lift, lift, 1);
             RenderSystem.setShaderTexture(0, tile.light.getColorTextureId());
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-            net(c, s, false, strong);
+            net(c, s, 1);
+            edge(s, false, 1 - .8F * sun);
             RenderSystem.setShader(EffectShaders::positionColor);
-            BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            float[] v = CORNERS.v;
-            for (int i = 0; i < CORNERS.n; i += 32) {
-                if (v[i + 7] + v[i + 15] + v[i + 23] + v[i + 31] < .01F) continue;
-                for (int k = 0; k < 32; k += 8) {
-                    float a = Math.min(1, v[i + k + 7]) * strong, white = Math.max(0, v[i + k + 7] - .55F) * .9F;
-                    out.addVertex(v[i + k], v[i + k + 1], v[i + k + 2]).setColor(Math.min(1, s.tint()[0] + white), Math.min(1, s.tint()[1] + white), Math.min(1, s.tint()[2] + white), a);
-                }
-            }
-            MeshData mesh = out.build();
-            if (mesh != null) BufferUploader.drawWithShader(mesh);
             foot(c, s);
         }
         RenderSystem.setShaderColor(lift, lift, lift, 1);
+    }
+    /**
+     * White, from nothing at its left to solid at its right. A pack may give each triangle one flat colour (Complementary does, to all
+     * that wears a texture) but never one flat place on it, so paint that fades looks its strength up here. (This wide, because the
+     * same pack takes anything smaller than 1100 for a particle, and guesses from its colour which.)
+     */
+    private static DynamicTexture fade;
+    private static int fade() {
+        if (fade == null) {
+            NativeImage image = new NativeImage(2048, 1, false);
+            for (int x = 0; x < 2048; x++) image.setPixelRGBA(x, 0, x * 255 / 2047 << 24 | 0xFFFFFF);
+            fade = new DynamicTexture(image);
+            fade.setFilter(true, false);
+        }
+        return fade.getId();
+    }
+    /** The light of its own at each corner; or that same shape painted in its colour. */
+    private static void edge(Skin s, boolean paint, float strength) {
+        // (Not the lightning shader for paint: a pack makes whatever wears that shine.)
+        if (paint) { RenderSystem.setShader(GameRenderer::getPositionTexColorShader); RenderSystem.setShaderTexture(0, fade()); }
+        else RenderSystem.setShader(EffectShaders::positionColor);
+        BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, paint ? DefaultVertexFormat.POSITION_TEX_COLOR : DefaultVertexFormat.POSITION_COLOR);
+        float[] v = CORNERS.v, tint = s.tint();
+        for (int i = 0; i < CORNERS.n; i += 32) {
+            if (v[i + 7] + v[i + 15] + v[i + 23] + v[i + 31] < .01F) continue;
+            for (int k = 0; k < 32; k += 8) {
+                // (The beam's heat and a ring's crest shine at any hour.)
+                float lit = v[i + k + 7], a = Math.min(1, lit) * (paint ? strength : Math.max(strength, .7F * Canvas.smooth(.5F, .8F, lit))), white = Math.max(0, lit - .55F) * .9F;
+                VertexConsumer at = out.addVertex(v[i + k], v[i + k + 1], v[i + k + 2]);
+                if (paint) at.setUv(Mth.clamp(a, .001F, .999F), .5F).setColor(tint[0], tint[1], tint[2], 1);
+                else at.setColor(Math.min(1, tint[0] + white), Math.min(1, tint[1] + white), Math.min(1, tint[2] + white), a);
+            }
+        }
+        MeshData mesh = out.build();
+        if (mesh != null) BufferUploader.drawWithShader(mesh);
     }
     /** Skins that still stand. */
     private static int left(Skin s) { int n = s.skins(); for (float t : s.torn()) if (t > 1e3F) n--; return Math.max(1, n); }
@@ -179,7 +209,7 @@ final class FieldTiles {
         float inside = s.within() ? .45F : 1, cell = Math.clamp((float) s.shape().r() / 9, 1.1F, 4);
         FieldArt.fine(s.shape(), core, cell, (x, y, z, nx, ny, nz) -> {
             float d = Mth.sqrt(x * x + y * y + z * z), facing = Math.abs((x * nx + y * ny + z * nz) / Math.max(d, .01F)), turn = 1 - facing;
-            float fade = s.power() * inside * (1 - Canvas.smooth(s.far() * .72F, s.far(), d)) * Canvas.smooth(.12F, .9F, d), net = 1, light = .42F * turn * turn * turn + .05F * turn;
+            float fade = s.power() * inside * (1 - Canvas.smooth(s.far() * .66F, s.far() * .92F, d)) * Canvas.smooth(.12F, .9F, d), net = 1, light = .42F * turn * turn * turn + .05F * turn;
             if (s.gap() >= 0) {
                 float past = dist(x, y, z, gap) - s.gap();
                 net *= Canvas.smooth(-cell, 0, past);
@@ -198,7 +228,7 @@ final class FieldTiles {
     private static float dist(float x, float y, float z, Vec3 to) { float a = x - (float) to.x, b = y - (float) to.y, c = z - (float) to.z; return Mth.sqrt(a * a + b * b + c * c); }
 
     /** Its net, from three sides. */
-    private static void net(Canvas c, Skin s, boolean cover, float strength) {
+    private static void net(Canvas c, Skin s, float strength) {
         BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         float[] v = CORNERS.v;
         // (Counted from its own middle, not from the eye.)
@@ -210,8 +240,8 @@ final class FieldTiles {
             for (int k = 0; k < 32; k += 8) {
                 int o = i + k;
                 float x = v[o] + ox, y = v[o + 1] + oy, z = v[o + 2] + oz, a = Math.min(1, share(v, o, axis) * v[o + 6] * strength);
-                float u = axis == 0 ? z : x, w = axis == 1 ? z : y, lit = cover ? 1 : a;
-                out.addVertex(v[o], v[o + 1], v[o + 2]).setUv(u / TILE, w / TILE).setColor(lit, lit, lit, cover ? a : 1);
+                float u = axis == 0 ? z : x, w = axis == 1 ? z : y;
+                out.addVertex(v[o], v[o + 1], v[o + 2]).setUv(u / TILE, w / TILE).setColor(1, 1, 1, a);
             }
         }
         MeshData mesh = out.build();

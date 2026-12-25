@@ -420,7 +420,9 @@ public final class FieldGameTests {
             this.h = h;
             world = NewWorld.world(h.getLevel().getServer());
             chunks().forEach(c -> { world.getChunkSource().addRegionTicket(TicketType.FORCED, c, 2, c); world.getChunk(c.x, c.z); });
-            // (In real time: a busy run got through 700 ticks in under a second, before any of it ran.)
+            // (In real time, since a busy run gets through 700 ticks in under a second. And a world with nobody in it stops running
+            // its blocks after 15 seconds; people made for a test aren't counted.)
+            world.resetEmptyTime();
             h.assertTrue(LoadedGround.ticking(world, chunks().stream().map(c -> c.getMiddleBlockPosition(at.getY())).toArray(BlockPos[]::new)), "The ground is loaded and ticking");
             floor();
             world.setBlockAndUpdate(at, ModBlocks.FORCE_FIELD_GENERATOR.get().defaultBlockState());
@@ -473,6 +475,7 @@ public final class FieldGameTests {
             int[] on = {0, 0};
             h.onEachTick(() -> {
                 if (closed) return;
+                world.resetEmptyTime();
                 try {
                     if (++on[1] > 700) throw new GameTestAssertException("Step " + on[0] + " never came: " + generator.doing() + ", " + generator.stored() + " FE, burnt " + (generator.field() == null ? "-" : generator.field().burnt()));
                     if (steps.get(on[0]).getAsBoolean()) { on[0]++; on[1] = 0; }

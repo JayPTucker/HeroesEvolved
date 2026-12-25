@@ -801,6 +801,10 @@ void main() {
     else c = skin();
     if (Flat == 0 && max(max(c.r, c.g), max(c.b, c.a)) < 0.002) discard;
     // Baked: light in the lower half, how much it covers in the upper (Radiance.bake).
-    if (Flat == 1) c = Half == 0 ? vec4(c.rgb, 1.0) : vec4(0.0, 0.0, 0.0, c.a);
+    // (A field's light has its strength in its alpha: a pack lays its fog over the whole of a tile, and would add that between the lines.)
+    if (Flat == 1) {
+        float most = max(max(c.r, c.g), max(c.b, 1e-3));
+        c = Half == 1 ? vec4(0.0, 0.0, 0.0, c.a) : Cloth == 18 ? vec4(c.rgb / most, min(most, 1.0)) : vec4(c.rgb, 1.0);
+    }
     fragColor = c * ColorModulator;
 }
