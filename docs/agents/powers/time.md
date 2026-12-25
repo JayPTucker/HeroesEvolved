@@ -203,7 +203,9 @@ dial, the cuts, what is being held), `TimeArt` (folds, skills, Supers), `TimeFie
 - **One rule for every kind of stop.** Freeze, a second taken, one foe gripped and a Stasis Seal all answer one
   question, `SpaceTimeService.holder(entity)` (who holds this creature in stopped time), and `TimeStopService.storeImpact`
   stores the holder's blows for any of them. `TimeStopService.release(server, owner, target)` lands one creature's blows;
-  Freeze's end lands only those its owner no longer holds. A new freeze (a cryo cocoon that stores blows, a boss's
+  Freeze's end lands only those its owner no longer holds. Vibe asks it too (`Beats.stopped`, Missed Beat): a held foe's ring
+  rests closed and every blow is in time, and no client class knows about it, because the server just sends a wait to the next ring
+  that is years long. A new freeze (a cryo cocoon that stores blows, a boss's
   time trap) is one more branch in `holder`, not a fourth copy of the storing code.
 - **Making a core move free for a while.** Still Point overrides Fold Space's `energyCost(context)`, `cooldownTicks(context)`
   *and* `cooldownId(context)`: during a Still World the fold uses a cooldown id of its own that never starts, so a fold

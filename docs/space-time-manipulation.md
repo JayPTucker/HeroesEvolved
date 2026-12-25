@@ -662,6 +662,9 @@ shares are in [power-combos.md](power-combos.md).
 | **Ice Age** | Cryokinesis | A clock under the foe races while the cryokinetic's ice grows up round it, age on age; you snap your fingers, the hands race back, the ice crushes in and bursts. |
 | **Elsewhen** | Vibe | Vibe opens four breaches round the foe; you set a clock in each to another moment, the foe's own past selves step out and walk in on it, and every moment lands at once. |
 
+One thing needs no key at all. **Missed Beat**, with a friend who has Vibe: while you hold a foe still in stopped time, the ring they
+see closing on it stops too, shut, so any blow of theirs is in time and counts. When it has its time back the ring goes on from there.
+
 ## Story: The Way Back
 
 The acquisition vision is Odessa at 6:14 PM on the Last Day, 103 years before [The Last Signal](the-past.md). The HUD reads **PAST · ODESSA, THE LAST DAY** there. It is played in two acts ([time-manipulation-intro.md](time-manipulation-intro.md)): the Last Day's ending held still, where you walk up to Sylar through a world that blurs the nearer you come and grab his sword with the Combo key; then thrown back to Ted's side minutes earlier, where you send Peter to save the man under the rubble, try to reach Ted and are burned back, and freeze his blast and run it all back to the beginning, Sylar's hand on Ted's shoulder. Five durable advancements appear in the vanilla Advancements screen and in the Journal as **The Way Back**.
