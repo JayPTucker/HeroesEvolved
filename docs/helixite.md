@@ -24,12 +24,14 @@ way keeps what it soaked until the light ends.
 ## Eclipse armour
 
 Helix Plates laid over a netherite piece at the Suit Fabricator (two for the helmet and boots, four for the chestplate and
-leggings, and a **Nether Star** in the chestplate; the netherite keeps its enchantments) make the **Eclipse armour**. Dormant, it is netherite with dark seams.
+leggings, and a **Nether Star** in the chestplate; the netherite keeps its enchantments) make the **Eclipse armour**, the strongest there is: 30 armor
+for a set, 12 of it the chestplate's. Dormant, its seams are dark.
 Worn or on an armour stand under open sky through totality, threads of corona light run from the eclipsed sun into its
 seams and light them a piece at a time (a set fills in 50 seconds); a Corona Cell used while wearing it pours its charge
 in, and an electrokinetic's lightning tops it up to half. Charged, it soaks blows before your health, a Corona a point of
 damage, shown by the CORONA ring at the top left, and while the chestplate is charged its star feeds you: up to a quarter more stamina
-and powers that hit 15% harder with the whole set charged. Everything about it: [protective-suits.md](protective-suits.md),
+and powers that hit 15% harder with the whole set charged. The whole charged set also has a **Totality** of its own (key **U**): no power
+within 16 blocks answers but the wearer's. Everything about it: [protective-suits.md](protective-suits.md),
 "The Eclipse armour".
 
 ## What machines need

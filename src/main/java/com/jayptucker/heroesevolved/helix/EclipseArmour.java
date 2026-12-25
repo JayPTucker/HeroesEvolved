@@ -35,7 +35,7 @@ import java.util.Set;
  * The Eclipse armour's Corona (Trello #247), one question for every piece of it: how much a piece or a body holds,
  * filling it and spending it.
  * <ul>
- *   <li><b>Dormant</b> (no Corona) it is netherite and nothing more; its seams are dark.</li>
+ *   <li><b>Dormant</b> (no Corona) it is only armor, though the strongest there is ({@link HelixItems#ECLIPSE}); its seams are dark.</li>
  *   <li><b>Charging:</b> worn, or on an armour stand, under the open sky through an Eclipse's totality
  *   ({@link EclipseCharging} calls {@link #eclipse} every second of it), threads of corona light run from the eclipsed
  *   sun into its seams and fill the pieces one at a time, helm first, {@link #PER_SECOND} a second. A Corona Cell used
@@ -48,6 +48,8 @@ import java.util.Set;
  *   worn adds its share (by what it holds) of a quarter more stamina ({@link #stamina}, through
  *   {@code PlayerEnergyService.getMaximumEnergy}) and of powers hitting 15% harder ({@link #strength}). Without the
  *   cuirass charged the other pieces only soak.</li>
+ *   <li><b>Its Totality</b>: a whole charged set, at the press of a key, switches off every power round the wearer but the
+ *   wearer's ({@link Totality}).</li>
  * </ul>
  * A full set holds {@link #SET}, a Corona Cell's worth. The charge lives on each piece (the {@link HelixItems#CORONA}
  * component), so it travels with the piece and every viewer sees its seams lit.
