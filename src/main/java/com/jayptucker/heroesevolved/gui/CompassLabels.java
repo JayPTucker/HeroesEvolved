@@ -98,9 +98,9 @@ final class CompassLabels {
                     float cost = long_ + (off != 0 ? Math.signum(off) == way ? 0 : 6 : stacked || joined != 0 ? joined == way ? 6 : 0 : (p.ring() % 2 == 0) == (way < 0) ? 0 : .6F);
                     float y = way < 0 ? p.y() - reach - h : p.y() + reach;
                     for (float nudge : new float[] {0, .2F, -.2F, .4F, -.4F}) add(out, side, lines, p.x() - w / 2 + nudge * w, y, w, h, cost + Math.abs(nudge) * 2.5F);
-                    // At the rim it is pushed back in.
-                    float in = Math.clamp(p.x() - w / 2, c.left + 3, Math.max(c.left + 3, c.left + c.width - 3 - w));
-                    add(out, side, lines, in, y, w, h, cost + .3F);
+                    // At the rim it is pushed back in, and right against the frame only if that is what it takes.
+                    for (float rim = 3; rim >= 2; rim--)
+                        add(out, side, lines, Math.clamp(p.x() - w / 2, c.left + rim, Math.max(c.left + rim, c.left + c.width - rim - w)), y, w, h, cost + .3F + (3 - rim));
                     add(out, side, lines, p.x() - w / 2, y + way * 4, w, h, cost + 1.5F);
                 }
                 for (int way = -1; way <= 1; way += 2) add(out, way < 0 ? Side.LEFT : Side.RIGHT, lines, way < 0 ? p.x() - reach - w : p.x() + reach, p.y() - h / 2, w, h, off != 0 ? 2 + (two ? 0 : .5F) : 9);
