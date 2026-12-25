@@ -366,6 +366,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   is false there whatever the chunk. Teleporting into a freshly forced chunk before its entities have loaded only passed
   when it happened to be ready (it failed every time in the smaller gifted suite): wait for `hasChunk` and
   `areEntitiesLoaded(chunk)` first (`VillagerMeltdownGameTests.villagersCarriedToTheSafePointCountAndStay`).
+  A count of ticks is no substitute: the ship's tests gave her four, and one run in six found nine pods of twelve
+  (`ColdRoom.keep` leaves a chunk that is still reading for the next second). They wait for it now (`ShipGameTests.awake`).
   One added there too early isn't found by its id either (`WitherGameTests.peterGoesForTheHeartsAndCountsInTheParty`
   failed on GitHub only): force the chunk, then wait for that and `isPositionEntityTicking`.
 - **Every `FakePlayer` shares one connection,** so a test that closes its fighters' channels closes everyone's, and vanilla
