@@ -31,6 +31,8 @@ public final class DupFixtures {
         Selves s = Selves.of(hero.p);
         for (int i = 0; i < n; i++) hero.ok(s.stepOut(null, One.Job.FOLLOW, true) != null, "Fixture: another steps out: " + hero.told);
     }
+    /** One of them left for good where they stand. */
+    public static void home(NewHero hero) { hero.ok(Homebody.leave(hero.p, null), "Fixture: one of them stays here: " + hero.told); }
     /** Another of them left standing at {@code at}, with an even share of the hearts. */
     public static LivingEntity posted(NewHero hero, Vec3 at) {
         One o = Selves.of(hero.p).stepOut(at, One.Job.SPOT, true);

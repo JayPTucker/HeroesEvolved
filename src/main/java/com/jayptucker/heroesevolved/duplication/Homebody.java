@@ -109,14 +109,15 @@ public final class Homebody extends SavedData {
         mine(p, ArmPose.DUP_CHANGE, 14);
     }
 
-    /** The last of them has fallen, and there was one more. What they carried stays where they fell. */
+    /** The last of them has fallen, and there was one more. What they carried stays where they fell, unless a death here would keep it (the rule, or a mission: {@code mission/KeptBelongings}). */
     static boolean saves(ServerPlayer p) {
         Home home = wields(p) ? of(p) : null;
         ServerLevel level = home == null ? null : reach(p, home);
         if (level == null) return false;
         show(p, Piece.DUP_FALL, p.position(), p.position().add(p.getLookAngle()), 1, p, 0);
         sound(p, p.position(), SoundEvents.BOOK_PAGE_TURN, 1.6F, .5F);
-        if (!p.serverLevel().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) p.getInventory().dropAll();
+        boolean kept = p.serverLevel().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY);
+        if (!kept) p.getInventory().dropAll();
         p.setHealth(1);
         for (MobEffectInstance e : List.copyOf(p.getActiveEffects())) if (!e.getEffect().value().isBeneficial()) p.removeEffect(e.getEffect());
         p.clearFire();
@@ -125,7 +126,7 @@ public final class Homebody extends SavedData {
         p.setHealth(home.hearts);
         StyleMotion.evade(p, 20);
         p.invulnerableTime = 40;
-        p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("duplication.heroesevolved.woke_at_home").withStyle(net.minecraft.ChatFormatting.GOLD));
+        p.sendSystemMessage(net.minecraft.network.chat.Component.translatable(kept ? "duplication.heroesevolved.woke_at_home_kept" : "duplication.heroesevolved.woke_at_home").withStyle(net.minecraft.ChatFormatting.GOLD));
         return true;
     }
 
