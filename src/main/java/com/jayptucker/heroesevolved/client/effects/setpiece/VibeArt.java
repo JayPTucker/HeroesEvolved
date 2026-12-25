@@ -409,7 +409,8 @@ public final class VibeArt {
     private static void riftZone(Canvas c, SetPieceClient.Active a, float t) {
         Vec3 at = a.origin().add(0, .07, 0);
         float r = a.scale(), life = a.piece().ticks;
-        float alpha = fade(t, life, 2, 1), p = Mth.clamp(t / life, 0, 1);
+        float full = a.piece() == Piece.GIFT_RIFT_ZONE ? com.jayptucker.heroesevolved.gifted.GiftGeometry.RIFT_FILLS : life;
+        float alpha = fade(t, life, 2, 1), p = Mth.clamp(t / full, 0, 1);
         if (c.soft()) {
             c.disc(at, VibeGeometry.UP, r, VOID, alpha * .42F, alpha * .1F);
             return;

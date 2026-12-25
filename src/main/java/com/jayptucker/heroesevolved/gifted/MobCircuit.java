@@ -113,7 +113,11 @@ public final class MobCircuit {
 
     private static void send(Line line, int phase) {
         List<CircuitPayload.Post> posts = line.posts.stream().map(p -> new CircuitPayload.Post(p.body.getId(), p.body.getBoundingBox().getCenter(), p.turns, false)).toList();
-        PacketDistributor.sendToPlayersTrackingEntity(line.owner.mob, new CircuitPayload(line.owner.mob.getId(), phase, false, posts));
+        var mob = line.owner.mob;
+        var payload = new CircuitPayload(mob.getId(), phase, false, posts);
+        // Nobody tracks an owner who has left the world, and its line still has to go out for whoever was watching.
+        if (mob.isRemoved()) PacketDistributor.sendToPlayersNear(line.owner.level(), null, mob.getX(), mob.getY(), mob.getZ(), 160, payload);
+        else PacketDistributor.sendToPlayersTrackingEntity(mob, payload);
     }
 
     /** Whether its owner can still hold one up: here, standing, with its power on. */
@@ -167,6 +171,9 @@ public final class MobCircuit {
         }
         Vec3 middle = line.posts.isEmpty() ? line.owner.mob.position() : line.posts.getFirst().body.position();
         MobMoves.sound(level, middle, ModSounds.ELECTRO_BOLT.get(), 1 + .2F * line.posts.size(), 1);
+        // Spent: the stroke is still fading on every screen, and the waiting line must not come back under it.
+        line.posts.clear();
+        send(line, CircuitPayload.OPEN);
     }
 
     @SubscribeEvent

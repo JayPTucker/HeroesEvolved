@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.vibe;
 
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.network.SnapBodyPayload;
 import com.jayptucker.heroesevolved.styles.StyleOps;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -43,7 +44,7 @@ public final class Drops {
     /** The ring round {@code at}, full when {@code ticks} are up, and the door over it, which {@code caster}'s palms feed. */
     public static Vec3 warn(ServerLevel level, LivingEntity caster, Vec3 at, double radius, int ticks) {
         Vec3 sky = at.add(0, high(level, at), 0);
-        int wait = Math.max(0, ticks - Piece.GIFT_RIFT_ZONE.ticks);
+        int wait = Math.max(0, ticks - com.jayptucker.heroesevolved.gifted.GiftGeometry.RIFT_FILLS);
         SetPiecePayload.send(level, Piece.GIFT_RIFT_ZONE, at, at, (float) radius, null, wait);
         var door = new SetPiecePayload(Piece.VIBE_RIFT_SKY.ordinal(), sky, at, (float) (1.3 + radius * .3), caster.getId(), ticks + AFTER, 0);
         for (ServerPlayer viewer : level.players())
@@ -70,6 +71,7 @@ public final class Drops {
         if (ground.equals(top) || ground.y > top.y) ground = new Vec3(top.x, feet.y, top.z);
         if (foe instanceof Mob mob) mob.getNavigation().stop();
         RiftFall.move(level, foe, top);
+        SnapBodyPayload.send(foe);
         SetPiecePayload.send(level, Piece.VIBE_TRANSIT, sky, sky.add(0, -1, 0), 1.2F, null);
         SetPiecePayload.sendSeeded(level, Piece.VIBE_RIFT_FALL, top, ground, Math.max(.6F, foe.getBbHeight()), foe, 0, RiftFall.FALL);
         DROPS.add(new Drop(level, foe, top, ground, lands));

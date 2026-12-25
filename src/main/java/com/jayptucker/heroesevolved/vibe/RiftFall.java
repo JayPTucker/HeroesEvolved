@@ -337,6 +337,8 @@ public final class RiftFall {
         drop.start = cast.level.getGameTime();
         if (foe instanceof Mob mob) mob.getNavigation().stop();
         move(cast.level, foe, top);
+        // Out of the sky at once, not sliding up to it.
+        com.jayptucker.heroesevolved.network.SnapBodyPayload.send(foe);
         SetPiecePayload.send(cast.level, Piece.VIBE_TRANSIT, sky, sky.add(0, -1, 0), 1.2F, null);
         SetPiecePayload.sendSeeded(cast.level, Piece.VIBE_RIFT_FALL, top, ground, Math.max(.6F, foe.getBbHeight()), foe, 0, cast.fall);
     }

@@ -32,6 +32,8 @@ public final class GiftGeometry {
     public static final double STRIKE = 2.5, DEAD_SHORT = 8;
     /** Vibe's floor that drops out of the sky. */
     public static final double RIFT = 3;
+    /** How long the two warnings take to fill ({@code GIFT_STRIKE_WARN}, {@code GIFT_RIFT_ZONE}): their moves' own windups. They stay a moment full. */
+    public static final int STRIKE_FILLS = 30, RIFT_FILLS = 26;
     /** Power Amplification's red storm. */
     public static final double RED_STORM = 6;
     /**

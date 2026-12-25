@@ -142,10 +142,10 @@ public final class MobMoves {
                             });
                         }
                     }),
-            m("thunderstrike", ELECTRO, 30, 240, 4, 24, true, Pose.CAST,
+            m("thunderstrike", ELECTRO, GiftGeometry.STRIKE_FILLS, 240, 4, 24, true, Pose.CAST,
                     (g, l, t, p) -> {
                         g.mark(t.position());
-                        SetPiecePayload.send(l, Piece.GIFT_STRIKE_WARN, g.mark(), g.mark(), (float) GiftGeometry.STRIKE, null, g.wait(Piece.GIFT_STRIKE_WARN.ticks));
+                        SetPiecePayload.send(l, Piece.GIFT_STRIKE_WARN, g.mark(), g.mark(), (float) GiftGeometry.STRIKE, null, g.wait(GiftGeometry.STRIKE_FILLS));
                         sound(l, t.position(), ModSounds.ELECTRO_POWER_UP.get(), 1, 1.1F);
                     },
                     NOTHING,
@@ -814,14 +814,14 @@ public final class MobMoves {
                     (g, l, t, p) -> {
                         Vec3 out = g.mark();
                         if (!free(g.mob, out) || !com.jayptucker.heroesevolved.dungeon.Dungeons.mayReach(l, g.mob.position(), out)) return;
-                        g.mob.teleportTo(out.x, out.y, out.z);
+                        MobVibe.out(g.mob, out);
                         g.face(t);
                         sound(l, out, ModSounds.VIBE_SHUT.get(), .8F, 1.2F);
                         if (t.distanceToSqr(g.mob) > MobVibe.REACH * MobVibe.REACH) return;
                         SetPiecePayload.send(l, Piece.VIBE_HIT, chest(t), chest(t).add(flat(t.position().subtract(out))), .9F, t);
                         MobVibe.strike(g, t, 5 * p, flat(t.position().subtract(out)));
                     }),
-            sig("frequency_lock", VIBE, 26, 420, 2, 18, true, Pose.CAST,
+            sig("frequency_lock", VIBE, GiftGeometry.RIFT_FILLS, 420, 2, 18, true, Pose.CAST,
                     // Rift Fall: the floor you stood on when its hands went up opens when the ring is full, and lets out of the sky.
                     (g, l, t, p) -> { g.mark(t.position()); com.jayptucker.heroesevolved.vibe.Drops.warn(l, g.mob, g.mark(), GiftGeometry.RIFT, g.castWindup); },
                     NOTHING,

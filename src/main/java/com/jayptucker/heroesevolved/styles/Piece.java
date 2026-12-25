@@ -1140,7 +1140,7 @@ public enum Piece {
     // Electrokinesis and Vibe in the hands of a gifted mob, Peter or Sylar (gifted/MobCircuit, MobVibe): the players' own warnings at a
     // slower pace, since what they warn of takes longer to land. GIFT_STRIKE_WARN the leader stepping down to a marked spot;
     // GIFT_RIFT_ZONE Rift Fall's ring filling.
-    GIFT_STRIKE_WARN(30), GIFT_RIFT_ZONE(26),
+    GIFT_STRIKE_WARN(33), GIFT_RIFT_ZONE(29),
     // Space-Time made again (time/Seconds and the rest, drawn by SecondArt). SECOND_TAKEN: a mark flies from who it was (origin) to who
     // took it (target, bound to them), scale how many they have now. SECOND_GIVEN: one goes to a friend (bound to them) and turns round
     // them for scale seconds, or until it is spent (0: it is used as it gets there). SECOND_SPENT: a blow stopped an inch short, at
