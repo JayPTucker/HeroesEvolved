@@ -119,6 +119,8 @@ is in [new-world.md](new-world.md#the-first-town).
 
 - **`Ship` changes nothing about the dungeon.** `bars` is one more question where the dungeon already asks who may stand where, and everything in `Ship` and
   `ColdRoom` is off unless `Reborn.on` and the beat is before `FAR`. Past it, or with no story, she is the dungeon she was, and anyone may go in.
+- **The Navigator's chart room hints at Chapter Two** ([dungeons.md](dungeons.md#the-chart-room)): new wording there goes through `LandfallBook` or `ChartLayout`, and must
+  not say what is coming, who is falling, that Peter fell, or how to get into the basement lab. The user approves its words.
 - **The keep-out is a line, not a room** (`KEEP` blocks from her sides, `ROUND` for who counts as there). Whoever is inside already is never thrown out when the other leaves,
   and whoever logs in inside was there already (`tickCount`).
 - **The dark is a drawing and a rule, no block:** players and thrown things are turned round at `DARK_X`; `parted` is one time both sides read.

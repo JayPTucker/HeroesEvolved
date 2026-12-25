@@ -575,6 +575,19 @@ there with a lock on it, right at the bottom. If I had something to hide, that's
 
 They were put behind the glass in the spring, before the sun was struck, so they don't know what is coming either.
 
+**The chart room** (you asked for the wall and the book on December 24, 2026; **New,** who made it and every hint on it). The last cabin before the engine room is
+the Navigator's. She says your names at the wheel because she has you all on her wall: a photograph of each of you, threaded to where you fell
+([relics-and-dungeons.md](relics-and-dungeons.md#the-chart-room)). It is drawn over the survey men's own sheet. What it points at, without explaining:
+
+| On the wall or in the book | What it is about |
+| --- | --- |
+| A photograph with no name, *Still falling* | Whoever falls at the end of this chapter |
+| Lily's photograph, *She won't say which* | Lily walked up to them and asked. She is protecting whoever she has seen run |
+| *One piece missing*, and a white thread to the dome | The piece of the sword Guynorman kept, which he takes out at night to look at |
+| *Keep these two apart* | Aurora and Sunborn. It frightened the First, and nothing else has |
+| *This ship was only ever the way* | The rest of the people behind the glass are where the Endborn live |
+| *Not long*, and a clock at twelve, *Noon will tell* | The day is written down, at the bottom of Noonday. It never says what the day is |
+
 ### The people in the pods
 
 - They are real townspeople, with names, and each has a town. Freed ones **walk home and live there again**. Their notice comes

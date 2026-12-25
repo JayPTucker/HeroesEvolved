@@ -91,6 +91,7 @@ public final class SealKnot extends Monster implements BossLocks.Lockable {
     @Override public Vec3 aimPoint() { return getBoundingBox().getCenter(); }
     @Override public void answered(ServerPlayer player, BossLocks.Key key) {
         if (lock() == null) return;
+        fight.spires.busy(player);
         float share = key.strong() ? BossLocks.STRONG_AIMED : BossLocks.GOOD_AIMED;
         if (com.jayptucker.heroesevolved.amplify.Amplification.surged(player)) share *= BossLocks.SURGED;
         Vec3 from = player.getEyePosition().add(player.getLookAngle().scale(.6)).add(0, -.25, 0);
@@ -116,6 +117,7 @@ public final class SealKnot extends Monster implements BossLocks.Lockable {
         ServerPlayer by = source.getEntity() instanceof ServerPlayer p ? p : null;
         if (by != null && (EndBattle.sheltered(by) || !EndBattle.eligible(by))) return false;
         if (source.getDirectEntity() instanceof EndBolt bolt && bolt.returned()) { take(getMaxHealth() * 2, by); return true; }
+        fight.spires.busy(by);
         float factor = BossLocks.hitFactor(source, lock);
         if (factor <= 0) return false;
         take(Math.min(amount * factor, getMaxHealth() * .6F), by);
