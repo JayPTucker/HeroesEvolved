@@ -77,7 +77,7 @@ public final class TimeBlocksGameTests {
         BlockPos water = new BlockPos(6, 3, 6), below = water.below(), hopper = new BlockPos(5, 3, 2), chest = hopper.below();
         try {
             TimeStopService.start(traveller, 5);
-            h.assertTrue(interval(h, water) == 0, "Inside Still World the place's clock is stopped");
+            h.assertTrue(interval(h, water) == 0, "Inside Freeze the place's clock is stopped");
             h.setBlock(chest, Blocks.CHEST);
             h.setBlock(hopper, Blocks.HOPPER);
             ((HopperBlockEntity) h.getBlockEntity(hopper)).setItem(0, new ItemStack(Items.COBBLESTONE));

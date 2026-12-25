@@ -343,7 +343,7 @@ public final class AdminGameTests {
                     "Nothing runs yet, and the row says how far fields reach: " + row.status());
             String started = AdminEvents.start(server, player, "timefields", 1);
             helper.assertTrue(com.jayptucker.heroesevolved.time.TimeStopService.hasActiveField(player) && started.contains("stopped"),
-                    "Still World starts round the player, and the reply lists it: " + started);
+                    "Freeze starts round the player, and the reply lists it: " + started);
             row = AdminEvents.describe(server, player).stream().filter(e -> e.id().equals("timefields")).findFirst().orElseThrow();
             helper.assertTrue(row.active() && !row.canStart(), "The row shows it running and won't start a second");
             var blast = player.position().add(4, 1, 0);

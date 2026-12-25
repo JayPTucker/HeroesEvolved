@@ -87,7 +87,7 @@ public final class FrozenProjectileGameTests {
                 try {
                     TimeStopService.start(player, 5);
                     h.assertTrue(TimeStopService.shouldStopEntityTick(shot) && shot.getDeltaMovement().equals(Vec3.ZERO), "The shot is suspended");
-                    h.assertTrue(ProjectileTimeService.canCatch(player, shot), "Still World grants a catch: " + shot.getType() + " owned=" + owned);
+                    h.assertTrue(ProjectileTimeService.canCatch(player, shot), "Freeze grants a catch: " + shot.getType() + " owned=" + owned);
                     BlockPos cover = BlockPos.containing(player.getEyePosition().add(0, 0, 2));
                     h.getLevel().setBlockAndUpdate(cover, Blocks.STONE.defaultBlockState());
                     h.assertFalse(SpeedService.catchShot(player, shot), "Frozen shots cannot be caught through cover");

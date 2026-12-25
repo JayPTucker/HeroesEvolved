@@ -20,7 +20,6 @@ public final class SkillActionService {
         if (c.abilityId().getPath().equals("telekinesis")) return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.canUse(c.player(), "telekinesis_" + branch + "_1");
         if (c.abilityId().getPath().equals("flight")) return com.jayptucker.heroesevolved.flight.FlightSkillService.canUse(c.player(), "flight_" + branch + "_1");
         if (c.abilityId().getPath().equals("superspeed")) return com.jayptucker.heroesevolved.speed.SpeedService.canUseSkill(c, branch);
-        if (c.abilityId().getPath().equals("time_manipulation")) return com.jayptucker.heroesevolved.time.SpaceTimeService.canUse(c, branch);
         if (c.abilityId().getPath().equals("radiation")) return com.jayptucker.heroesevolved.radiation.RadiationSkills.canUse(c, branch);
         if (c.abilityId().getPath().equals("invisibility")) return com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.canUse(c, branch);
         if (c.abilityId().getPath().equals("sonic_resonance")) return com.jayptucker.heroesevolved.sonic.SonicSkills.canUse(c, branch);
@@ -49,9 +48,6 @@ public final class SkillActionService {
             case "invisibility" -> { return com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.skill(c, branch); }
             case "phasing" -> { return com.jayptucker.heroesevolved.phasing.DensitySkills.skill(c, branch); }
             case "empathic_mimicry" -> { return com.jayptucker.heroesevolved.mimicry.MimicryService.skill(c, branch); }
-            case "time_manipulation" -> {
-                return com.jayptucker.heroesevolved.time.SpaceTimeService.activate(c, branch);
-            }
             case "radiation" -> {
                 return com.jayptucker.heroesevolved.radiation.RadiationSkills.skill(c, branch);
             }

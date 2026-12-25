@@ -119,9 +119,9 @@ public final class BorrowedMoveGameTests {
             // Freeze is Shift + H since Trello #271: the Echo of H with Shift.
             AbilityAction stop = tap(h, p, AbilitySlot.SECONDARY, true);
             TimeStopService.tick(p.getServer());
-            h.assertTrue(TimeStopService.hasActiveField(p), "A borrowed Still World holds past the time tick");
+            h.assertTrue(TimeStopService.hasActiveField(p), "A borrowed Freeze holds past the time tick");
             h.assertTrue(stop.deactivateOnPress(context(p)) && stop.deactivate(context(p)) && !TimeStopService.hasActiveField(p),
-                    "A second press of the Echo ends Still World, as it does for its owner");
+                    "A second press of the Echo ends Freeze, as it does for its owner");
             h.succeed();
         } finally { TimeStopService.stop(p); MimicryService.forget(p); unregister(p); }
     }

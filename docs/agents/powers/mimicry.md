@@ -21,7 +21,7 @@ became a three-phase kit in November 2026: the power of whoever you are near (Le
   Cryokinesis, Vibe, Matter Assembly, Hydrokinesis, Density). A new power with an ownership gate needs one of these, or Echoes of it
   fail. Switching sets, logging out or changing dimension runs `forget`, which ends every held borrowed action.
 - **Stopped time doesn't end a borrowed construct.** `isBorrowingConstructPower` asks `PowerRules.canActHeldInTime`
-  (plus Stillheart's preservation), not `canAct`: being frozen in another traveller's Still World once ended an empath's
+  (plus Stillheart's preservation), not `canAct`: being frozen in another traveller's Freeze once ended an empath's
   borrowed Between Seconds on the spot, where its owner's lasted ([time.md](time.md), "Joining someone else's time").
 - **One question: who has a power.** `MimicryService.imprintOf(mimic, entity)` answers for players, gifted villagers,
   the meltdown villager and Sylar (whatever stands in his cases). Attunement, touch, Sense Powers and the stamina passive all use it, so a new
@@ -130,13 +130,13 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
   (`uitest/MimicGaugePreview`).
 - **A power's upkeep asks `MimicryService.isBorrowing(player, power)`, not only "is this the owner?" (December 2026,
   1.2).** A tester's empath couldn't use copied Superspeed: the Echo of Accelerate started a run and `SpeedService`'s
-  tick, asking `awakened` (owner only), stopped it the next tick. The same shape broke Still World, Between Seconds and
+  tick, asking `awakened` (owner only), stopped it the next tick. The same shape broke Freeze, Between Seconds and
   Stasis (`SpaceTimeService.awakened`), every Sonic move (`SonicService.singer` dropped the note, wall, cry, dive and
   crescendo), Backdraft (`PyroFlightService.canStart` asked `isPyrokinetic`) and the form wheel (`ShapeshiftService.choose`
   asked `owns`). Each power now has one gate that says owner **or** borrowing: `SpeedService.runs`,
   `SpaceTimeService.wields`, `singer`, and the existing `isBorrowingPyrokinesis`; the owner's own extras (Overrun,
   Focus's dodge, Foreknowledge, the way back, passives) still ask the owner question on purpose. Two more Echo
-  holes: **the Echo now passes `deactivateOnPress` through** (a second press ended Still World, Between Seconds, a ride,
+  holes: **the Echo now passes `deactivateOnPress` through** (a second press ended Freeze, Between Seconds, a ride,
   a prison, Backdraft or Blitz's chain for the owner, but fell through to the cooldown for an Echo, so a held drain ran
   on), and **Rewind's history records while an empath carries Space-Time** (`MimicryService.carries`, the question
   `PowerResources.holds` also asks), or a borrowed Rewind never had anything to fold back. A new power with a held

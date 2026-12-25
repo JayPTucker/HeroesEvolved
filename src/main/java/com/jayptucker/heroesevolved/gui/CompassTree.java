@@ -43,7 +43,7 @@ import java.util.function.Function;
  * ({@link SeamCompass}, Worldwalking's; {@link RingCompass}, Redshift's;
  * {@link SlateCompass}, Heavyweight's;
  * {@link LampCompass}, Shade's; {@link BoughCompass}, Overgrowth's; {@link EntropyCompass}, Entropy's;
- * {@link DuplicationCompass}, Duplication's;
+ * {@link ElectroCompass}, Electrokinesis's; {@link TimeCompass}, Space-Time's; {@link DuplicationCompass}, Duplication's;
  * {@link MirageCompass}, Mirage's).</p>
  */
 public final class CompassTree {
@@ -65,7 +65,8 @@ public final class CompassTree {
         DUPLICATION(0xFFFFF6E4, 0xFFEEF77E, 0xFFCCC2AA, 0xF80A0906, -HALF_PI),
         MIRAGE(0xFFFFF3EC, 0xFFFFD394, 0xFFCDBDCC, 0xF8120C1A, -HALF_PI),
         ELECTRO(0xFFF4F9FF, 0xFFBFD2FF, 0xFF9AA8CC, 0xF8060A14, -HALF_PI),
-        VIBE(0xFFE6FFFB, 0xFFFFC48C, 0xFFA2B2CE, 0xF8070F1E, -HALF_PI);
+        VIBE(0xFFE6FFFB, 0xFFFFC48C, 0xFFA2B2CE, 0xF8070F1E, -HALF_PI),
+        TIME(0xFFFFF1D6, 0xFFFFD58A, 0xFFB9B0D6, 0xF80A0915, -HALF_PI);
         final int bright, ready, dim, dark; final float rest;
         Look(int bright, int ready, int dim, int dark, float rest) { this.bright = bright; this.ready = ready; this.dim = dim; this.dark = dark; this.rest = rest; }
         static Look of(String power) {
@@ -81,6 +82,7 @@ public final class CompassTree {
                 case "mirage" -> MIRAGE;
                 case "electrokinesis" -> ELECTRO;
                 case "vibe" -> VIBE;
+                case "time_manipulation" -> TIME;
                 default -> AURORA;
             };
         }
@@ -202,6 +204,7 @@ public final class CompassTree {
             case MIRAGE -> new float[] {1.6F, 2.25F, 1.95F, 2.15F};
             case ELECTRO -> new float[] {1.3F, 1.42F, 1.22F, 1.42F};
             case VIBE -> new float[] {1.4F, 1.4F, 1.35F, 1.55F};
+            case TIME -> new float[] {1.3F, 1.38F, 1.18F, 1.55F};
         };
         return unit() * size(n) * of[n.capstone() ? 3 : n.signature() ? 2 : n.active() ? 1 : 0];
     }
@@ -218,8 +221,11 @@ public final class CompassTree {
             case MIRAGE -> side(branch) ? .09F : .075F;
             case ELECTRO -> .035F;
             case VIBE -> .04F;
+            case TIME -> .03F;
         };
     }
+    /** Lines of a power's own art that a name had better not be written over (Space-Time's hands and their forks). */
+    List<CompassLabels.Box> lines(List<Place> on) { return look == Look.TIME ? TimeCompass.lines(this, on) : List.of(); }
     /** The room the middle takes. */
     CompassLabels.Box heart() {
         float wide = look == Look.HEAVYWEIGHT ? .14F : .165F, up = look == Look.HEAVYWEIGHT ? .27F : look == Look.SHADE ? .23F : look == Look.MIRAGE ? .2F : wide, down = look == Look.HEAVYWEIGHT ? .1F : look == Look.SHADE ? .2F : wide;
@@ -250,12 +256,13 @@ public final class CompassTree {
         return best;
     }
 
-    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it; you: every row comes home; whoever stands in Mirage's claps; Electrokinesis's globe: the circuit closes; Vibe's drum: a blow on it). */
+    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it; you: every row comes home; whoever stands in Mirage's claps; Electrokinesis's globe: the circuit closes; Vibe's drum: a blow on it; Space-Time's clock: a second is taken). */
     public Runnable middle(double mouseX, double mouseY) {
         if (look == Look.ENTROPY && EntropyCompass.onPlate(this, mouseX, mouseY)) return EntropyCompass::knock;
         if (look == Look.DUPLICATION && DuplicationCompass.onYou(this, mouseX, mouseY)) return DuplicationCompass::foldIn;
         if (look == Look.MIRAGE && MirageCompass.onThem(this, mouseX, mouseY)) return MirageCompass::clap;
         if (look == Look.VIBE && VibeCompass.onDrum(this, mouseX, mouseY)) return VibeCompass::tap;
+        if (look == Look.TIME && TimeCompass.onClock(this, mouseX, mouseY)) return TimeCompass::take;
         return look == Look.ELECTRO && ElectroCompass.onGlobe(this, mouseX, mouseY) ? ElectroCompass::close : null;
     }
 
@@ -315,6 +322,7 @@ public final class CompassTree {
         else if (look == Look.MIRAGE) MirageCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.ELECTRO) ElectroCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.VIBE) VibeCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.TIME) TimeCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else field(g, state, learned, level, selected, over, t, now, sun, inside, mouseX, mouseY);
         names(g, font, state, learned, level, over);
         g.flush();

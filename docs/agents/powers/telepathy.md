@@ -64,7 +64,7 @@ is in [docs/telepathy.md](../../../docs/telepathy.md).
   was two seconds, so at half speed anyone talking on lost most of what they said after a few seconds. `Drag.BACKLOG`
   is thirty seconds (the buffer grows by doubling); when the speaker is no longer slowed, `release` fades what is
   still queued over `Drag.FADE` (60 ms) and takes nothing more, so nothing plays on after time returns. A speedster's
-  Perception drags (it is a slowed field, `TemporalVoiceState.slowed`), only Still World and suspension hold voices.
+  Perception drags (it is a slowed field, `TemporalVoiceState.slowed`), only Freeze and suspension hold voices.
   Codecs, rolling buffers and tails are bounded and closed on disconnect/server stop. Category
   names, like Minecraft profile names, must fit 16 characters or a joining client disconnects on packet encoding.
 - **Changing a voice for everyone: rewrite the microphone frame.** A player frozen solid speaks from inside the ice

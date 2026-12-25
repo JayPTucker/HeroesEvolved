@@ -179,7 +179,7 @@ and the full table are in [docs/stamina-balance.md](../stamina-balance.md); numb
   a morph's upkeep): fractions are fine and it never restarts the pause. A held power must use `drain`, or flying
   would stop recovery for good.
 - **Held for as long as it is paid for.** `energy/StaminaDrain.start(player, id, perSecond, holdsRecovery, onEmpty)`
-  takes stamina every server tick and calls `onEmpty` when the bar can't pay; `stop` ends it quietly. Still World
+  takes stamina every server tick and calls `onEmpty` when the bar can't pay; `stop` ends it quietly. Freeze
   (`TimeStopService.hold`) and Between Seconds (`TimeSlowService.hold`) use it with `holdsRecovery` true, and end on a
   second press (`deactivateOnPress`). `start` still gives the old fixed-length field to scenes, intros and tests.
   Drains tick on the server tick and keep their `ServerPlayer`, so they run for game-test players.
@@ -212,7 +212,7 @@ and the full table are in [docs/stamina-balance.md](../stamina-balance.md); numb
 - **Menus describe costs with `PowerBalance.describe(path, energy)`** ("20 + 12/s stamina"), so held and distance
   costs read the same on the Loadout and Build pages.
 - **Photographs:** `tools/stamina-preview.init.gradle` (`uitest/StaminaHudPreview`, flag `heroes.preview.stamina`)
-  shoots the bar full, just spent, recovering, during Still World, low and refused into `build/stamina-preview/`.
+  shoots the bar full, just spent, recovering, during Freeze, low and refused into `build/stamina-preview/`.
   A preview must call `PlayerPowerSyncService.sync` after granting a power, or the HUD doesn't know it has one.
 
 ## Reusable patterns from stamina bookkeeping

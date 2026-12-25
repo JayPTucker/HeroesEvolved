@@ -47,6 +47,7 @@ public final class GuidanceGameTests {
         h.assertTrue(data.next(sword) == GuidanceData.Hint.WHOLE_SWORD, "And the hilt that answers them");
         h.assertTrue(data.mark(GuidanceData.Hint.WHOLE_SWORD).next(sword) == null, "Once");
         for (GuidanceData.Hint own : java.util.List.of(GuidanceData.Hint.LATE_LIGHT, GuidanceData.Hint.SHADOWS, GuidanceData.Hint.OLD_THINGS, GuidanceData.Hint.RIPE,
+                GuidanceData.Hint.SECONDS, GuidanceData.Hint.HANGING, GuidanceData.Hint.THIRTEENTH,
                 GuidanceData.Hint.CIRCUIT, GuidanceData.Hint.BEAT, GuidanceData.Hint.THEIR_LINE, GuidanceData.Hint.FELL)) {
             h.assertTrue(data.next(GuidanceData.Context.of(own)) == own, "A new power's own first moment is explained: " + own);
             h.assertTrue(data.mark(own).next(GuidanceData.Context.of(own)) == null, "Once: " + own);

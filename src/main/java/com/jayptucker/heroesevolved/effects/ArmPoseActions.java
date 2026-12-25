@@ -18,11 +18,6 @@ public final class ArmPoseActions {
     }
 
     private static final Map<String, Pose> POSES = Map.ofEntries(
-            Map.entry("time_blink", new Pose(ArmPose.TIME_BLINK, 6)),
-            Map.entry("time_slow", new Pose(ArmPose.TIME_STILL, 20)),
-            Map.entry("time_stop", new Pose(ArmPose.TIME_STILL, 30)),
-            Map.entry("time_trade_places", new Pose(ArmPose.TIME_SNAP, 12)),
-            Map.entry("time_rewind", new Pose(ArmPose.TIME_WIND, 20)),
             Map.entry("telepathy_read_mind", new Pose(ArmPose.TELE_READ, 20)),
             Map.entry("telepathy_suggestion", new Pose(ArmPose.TELE_SUGGEST, 20)),
             Map.entry("telepathy_mind_link", new Pose(ArmPose.TELE_LINK, 24)),

@@ -68,6 +68,8 @@ public final class ConfiguredText {
     public static final Value PERCEPTION_REACH = value("time.perceptionRadius", () -> com.jayptucker.heroesevolved.time.TimeFlow.serverWide()
             ? "across the whole server" : "within " + blocks(com.jayptucker.heroesevolved.time.TimeFlow.perceptionRadius()) + " of where you started it");
     public static final Value SECOND_SELF_TIME = value("time.secondSelfSeconds", () -> duration(config().timeSecondSelfSeconds.get()));
+    /** What it stays for until Level 15 ({@code time/SecondSelf}). */
+    public static final Value SECOND_SELF_HALF = value("time.secondSelfSeconds / 2", () -> duration(config().timeSecondSelfSeconds.get() / 2));
 
     // The world. (The Guide's pages on Sylar's notice, the Eclipse's interval, the great meteor's time, the Formula's wait
     // and the away-from-keys rule left the book on December 19, 2026, and their values with them: the book's writer
@@ -119,7 +121,7 @@ public final class ConfiguredText {
                 FIELD_REACH, TIME_STOP_DRAIN_6, TIME_STOP_DRAIN_10, TIME_STOP_DRAIN_15);
         fill("action.heroesevolved.time_stop.desc", FIELD_REACH, TIME_STOP_DRAIN_6, TIME_STOP_DRAIN_10, TIME_STOP_DRAIN_15);
         fill("action.heroesevolved.time_blink.desc", BLINK_PER_BLOCK);
-        fill("action.heroesevolved.time_second_self.desc", SECOND_SELF_TIME);
+        fill("action.heroesevolved.time_second_self.desc", SECOND_SELF_HALF, SECOND_SELF_TIME);
         fill("action.heroesevolved.superspeed_perception.desc", PERCEPTION_DRAIN, PERCEPTION_REACH);
         fill("superspeed_perception", PERCEPTION_DRAIN, PERCEPTION_REACH);
         fill("action.heroesevolved.flight_cyclone.desc", TEMPEST_DRAIN);

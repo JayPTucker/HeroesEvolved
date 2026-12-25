@@ -1082,7 +1082,7 @@ public final class MimicryService {
                 EchoCast cast = state == null ? null : state.pressed.remove(id);
                 if (cast != null) invoke(cast, () -> { cast.action.release(cast.context); return true; });
             }
-            // A copied move that ends (or chains) on a second press asks its own question: Still World, Between
+            // A copied move that ends (or chains) on a second press asks its own question: Freeze, Between
             // Seconds, Blitz's chain, Flame Flight's landing, a ride or a prison. Without it the second press of an
             // Echo fell through to the cooldown and the held move ran on, paid for every second.
             @Override public boolean deactivateOnPress(AbilityUseContext c) {

@@ -185,6 +185,9 @@ public final class MultiplayerCheckClient {
                     if (only.equals("builds")) for (int i = 0; i < 3; i++) PreviewQuiet.check("MULTIPLAYER_CHECK builds", buildsSeen[i],
                             new String[]{"the marked box", "both builds adrift", "one coming down"}[i] + " reached this client");
                     if (only.equals("newpowers") && reserves.size() < (System.getProperty("heroes.check.power") == null ? 2 : 1)) PreviewQuiet.report("MULTIPLAYER_CHECK newpowers FAIL this client only heard of " + reserves);
+                    // Hiro's sword: every cut left hanging came here, and was told to land.
+                    if (only.equals("newpowers") && System.getProperty("heroes.check.power", "time_manipulation").equals("time_manipulation"))
+                        PreviewQuiet.check("MULTIPLAYER_CHECK newpowers", landed.size() >= 3, cuts.size() + " hanging cuts reached this client, " + landed.size() + " of them landed");
                     // Overgrowth's garden: every sort of plant its moves put in the ground has to have arrived here whole.
                     if (only.equals("newpowers") && System.getProperty("heroes.check.power", "overgrowth").equals("overgrowth")) {
                         System.out.println("MULTIPLAYER_CHECK newpowers saw plants " + plants);
@@ -264,9 +267,10 @@ public final class MultiplayerCheckClient {
         }
         // Space-Time's wheel (-PcheckOnly=time): once the stamina flags say Slowest of three is held, turn the wheel up once
         // through the game's own scroll handler; the server checks it came back as Slower.
-        if ("time".equals(System.getProperty("heroes.check.only", "")) && !timeWheeled
+        if ("time".equals(System.getProperty("heroes.check.only", "")) && !timeWheeled && mc.screen == null && mc.player != null
                 && com.jayptucker.heroesevolved.network.ClientStamina.timeSpeed() == 2 && com.jayptucker.heroesevolved.network.ClientStamina.timeSpeeds() == 3) {
             timeWheeled = true;
+            System.out.println("MULTIPLAYER_CHECK time: the client sees speed " + com.jayptucker.heroesevolved.network.ClientStamina.timeSpeed() + " of " + com.jayptucker.heroesevolved.network.ClientStamina.timeSpeeds() + " and turns the wheel");
             try {
                 var scroll = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onScroll", long.class, double.class, double.class);
                 scroll.setAccessible(true);
@@ -446,6 +450,8 @@ public final class MultiplayerCheckClient {
     private static final java.util.Set<String> reserves = new java.util.TreeSet<>(), plants = new java.util.TreeSet<>(), lies = new java.util.TreeSet<>();
     /** The most of themselves a Duplicator's client was told of, and the most others of them it had in its world. */
     private static int told, bodies;
+    /** Hiro's sword's cuts this client was told of, and those it was told had landed. */
+    private static final java.util.Set<Integer> cuts = new java.util.HashSet<>(), landed = new java.util.HashSet<>();
     private static String ride;
     private static int rideAge;
 
@@ -465,8 +471,16 @@ public final class MultiplayerCheckClient {
             int now = com.jayptucker.heroesevolved.client.DuplicationClient.bodies(mc.player.getId()).size();
             if (now > bodies) { bodies = now; if (now == 3) capture = "multiplayer-duplication.png"; }
         }
+        for (var cut : com.jayptucker.heroesevolved.client.ClientCuts.all()) { cuts.add(cut.id); if (cut.landed >= 0) landed.add(cut.id); }
         if (ride == null) return;
         rideAge++;
+        // Space-Time has no ride: up the stopped rain on foot, for longer than a server lets anybody float.
+        if (ride.equals("time_manipulation")) {
+            if (rideAge > 5 && mc.player != null) { mc.player.setXRot(-75); mc.options.keyUp.setDown(true); }
+            if (rideAge == 90) capture = "multiplayer-rain.png";
+            if (rideAge == 150) { mc.options.keyUp.setDown(false); ride = null; }
+            return;
+        }
         if (rideAge == 5) net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                 com.jayptucker.heroesevolved.network.SoarPayload.of(com.jayptucker.heroesevolved.network.SoarPayload.TOGGLE));
         if (rideAge == 10) mc.options.keyUp.setDown(true);

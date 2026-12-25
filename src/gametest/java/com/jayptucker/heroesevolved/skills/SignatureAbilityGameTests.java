@@ -34,9 +34,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class SignatureAbilityGameTests {
-    /** Signature id, its power, and the branch Mastery it hangs under. (Blackout is a skill of the Grid now, in a tree that opens by its own rules.) */
+    /** Signature id, its power, and the branch Mastery it hangs under. (Blackout and Singularity are in trees that open by their own rules now.) */
     private static final String[][] SIGNATURES = {
-            {"time_manipulation_singularity", "time_manipulation", "time_manipulation_1_2"},
             {"pyrokinesis_phoenix", "pyrokinesis", "pyrokinesis_2_2"}};
 
     private static ServerPlayer player(GameTestHelper h, ResourceLocation power) { return GridGameTests.player(h, power, 5); }

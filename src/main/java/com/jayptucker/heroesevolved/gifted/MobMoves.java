@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.time.MobSeconds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -80,6 +81,8 @@ public final class MobMoves {
             FORCE = ModAbilities.INVISIBILITY_ID, DENSITY = ModAbilities.PHASING_ID,
             MATTER = ModAbilities.MATTER_ASSEMBLY_ID, REGEN = ModAbilities.REGENERATION_ID, HYDRO = ModAbilities.HYDROKINESIS_ID,
             VIBE = ModAbilities.VIBE_ID, SHIFT = ModAbilities.SHAPESHIFTING_ID, AMP = ModAbilities.AMPLIFICATION_ID;
+    /** How long a stopped moment of Space-Time lasts. */
+    private static final int STILL = 50;
 
     public static final List<Move> ALL = List.of(
             // ---- Telekinesis: an unseen hand that throws, holds and slams ----
@@ -351,17 +354,18 @@ public final class MobMoves {
                         sound(l, at, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1, .6F);
                     }),
 
-            // ---- Space-Time: a fold behind you, slowed time, a stopped moment ----
+            // ---- Space-Time: a touch from behind that takes your next second, slowed time, and a stopped moment that lands all at once ----
             m("time_fold", TIME, 10, 260, 3, 24, true, Pose.CAST,
                     (g, l, t, p) -> sound(l, g.mob.position(), ModSounds.SYLAR_WATCH.get(), 1, 1.4F),
                     (g, l, t, p) -> AbilityEffects.send(l, Kind.TEMPORAL_FIELD, g.mob.position(), g.mob.getEyePosition(), 1.2),
                     (g, l, t, p) -> {
                         Vec3 behind = t.position().subtract(flat(t.getLookAngle()).scale(1.8));
                         if (!free(g.mob, behind)) return;
-                        Vec3 from = g.mob.position();
-                        g.mob.teleportTo(behind.x, behind.y, behind.z);
-                        AbilityEffects.send(l, Kind.TIME_FOLD, from, behind, 1);
-                        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
+                        fold(g, l, t, behind);
+                        touch(g, l, t);
+                        int taken = MobSeconds.take(g.mob, t, MobSeconds.TOUCH);
+                        if (taken > 0) g.hold(t, taken);
+                        else t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
                         hurt(g, t, 5 * p);
                     }),
             m("slow_time", TIME, 12, 280, 2, 16, true, Pose.POINT,
@@ -376,19 +380,27 @@ public final class MobMoves {
                     (g, l, t, p) -> sound(l, t.position(), ModSounds.SYLAR_WATCH.get(), 1.2F, .4F),
                     (g, l, t, p) -> AbilityEffects.send(l, Kind.TEMPORAL_FIELD, t.position(), t.getEyePosition(), 1.4),
                     (g, l, t, p) -> {
-                        // Stopped: held still for two and a half seconds while it walks round and strikes twice.
+                        // Stopped for two and a half seconds while it walks round you: neither touch has happened yet, and then both have.
+                        // Your time isn't there to be stopped if the power is yours, but the touches land all the same.
+                        MobSeconds.spend(g.mob);
+                        if (MobSeconds.could(t)) {
+                            g.hold(t, STILL);
+                            MobSeconds.show(g.mob, t, STILL);
+                            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, STILL, 9, false, false, true));
+                        }
                         AbilityEffects.send(l, Kind.TIME_STOP_PULSE, t.position(), t.position().add(0, 1, 0), 3);
-                        g.hold(t, 50);
-                        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 9, false, false, true));
-                        g.later(12, () -> {
-                            Vec3 behind = t.position().subtract(flat(t.getLookAngle()).scale(1.6));
-                            if (free(g.mob, behind)) {
-                                AbilityEffects.send(l, Kind.TIME_FOLD, g.mob.position(), behind, 1);
-                                g.mob.teleportTo(behind.x, behind.y, behind.z);
-                            }
-                            if (t.isAlive()) hurt(g, t, 5 * p);
+                        for (int i = 0; i < 2; i++) g.later(12 + 14 * i, () -> {
+                            if (!t.isAlive()) return;
+                            Vec3 side = t.position().add(g.mob.position().subtract(t.position()).multiply(1, 0, 1).normalize().scale(-1.6));
+                            if (free(g.mob, side)) fold(g, l, t, side);
+                            touch(g, l, t);
                         });
-                        g.later(24, () -> { if (t.isAlive()) hurt(g, t, 5 * p); });
+                        g.later(STILL - 6, () -> {
+                            if (!t.isAlive()) return;
+                            SetPiecePayload.send(l, Piece.TIME_RELEASE, t.position(), t.getEyePosition(), 2, t);
+                            sound(l, t.position(), ModSounds.TIME_BLINK.get(), 1.2F, 1.3F);
+                            for (int i = 0; i < 2; i++) { t.invulnerableTime = 0; hurt(g, t, 5 * p); }
+                        });
                     }),
 
             // ---- Sonic Resonance: a scream, a burst, a crescendo ----
@@ -941,6 +953,19 @@ public final class MobMoves {
      * walls (its moves, its blink home); every other power goes the long way, so a renegade boxed in stays boxed.
      */
     public static boolean teleports(ResourceLocation power) { return TIME.equals(power) || VIBE.equals(power); }
+
+    /** It is there now: the hole it went through, and the clock it stands on ({@code setpiece/TimeArt}). */
+    private static void fold(GiftedMob g, ServerLevel l, LivingEntity t, Vec3 to) {
+        AbilityEffects.send(l, Kind.TIME_FOLD, g.mob.position(), to, 1);
+        g.mob.teleportTo(to.x, to.y, to.z);
+        g.mob.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, t.getEyePosition());
+    }
+    /** Two fingers on them, stopped dead. */
+    private static void touch(GiftedMob g, ServerLevel l, LivingEntity t) {
+        Vec3 on = t.getBoundingBox().getCenter();
+        SetPiecePayload.send(l, Piece.TIME_TOUCH, on, on.subtract(flat(on.subtract(g.mob.position()))), 1.2F, t);
+        g.mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+    }
 
     /** Room for its body all the way in a straight line to {@code at}: nothing between, so it can get there without a teleport. */
     static boolean clearTo(Mob mob, Vec3 at) {

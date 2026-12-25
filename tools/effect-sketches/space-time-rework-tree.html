@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space-Time rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Space-Time Manipulation in a Minecraft mod: the three hands of a clock, one for each branch, filling with gold as skills are learned, over a wall of gears that tick once a second, with a clock in the middle whose seconds can be taken one by one until a thirteenth lights">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a16;--panel:#12101f;--line:#342c56;--ink:#f3effb;--dim:#b3abc9;--hi:#ffc865}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:760px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:76ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#0a0915}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:20px 0 6px;font-weight:600}
+#info{min-height:196px;background:#0d0b18;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;line-height:1.2;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px;margin-top:2px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#bda9ff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#1f1a35;border:1px solid #453a70;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 130px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:1439px){body{display:block;height:auto;min-height:0}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:720px}aside{border-left:0}}
+@media (max-width:1079px){.stage{height:1040px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Space-Time's skill tree</h1>
+<p>Three branches, and each is a hand of the clock that fills with gold as you learn. Point at a skill to read it, click to learn it, and move the Level to see what opens. The clock in the middle is the whole power: click it to take a second. <a href="space-time-rework.html">Space-Time's effect sketches</a> · <a href="space-time-rework-plan.html">The whole plan</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Space-Time's skill tree drawn as the three hands of a clock, with a skill at each step along them and a clock in the middle"></canvas></section>
+<aside>
+<div id="info" aria-live="polite"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Stop the clock</button></div>
+<div id="count"></div>
+<h2>Space-Time's theme</h2>
+<ul>
+<li><b>Take a second.</b> Click the clock in the middle. Everything stops for that second, and it joins the dial. How many it holds goes up with the Level.</li>
+<li><b>Take one more than it holds,</b> and a thirteenth lights. For eight seconds, nothing here moves while your pointer does.</li>
+<li><b>Gold is time that's running. Violet is time that's stopped.</b> The gears tick once a second, and stop dead when you say.</li>
+<li><b>Room to read.</b> Every skill has a place for its name and nothing else is printed there. On a narrow screen the three hang straight down on chains instead of getting smaller.</li>
+</ul>
+<h2>Kinds of skill</h2>
+<div class="legend">
+<b>Passive</b><span>a jewel, as in a watch</span>
+<b>Active</b><span>a mark off the dial</span>
+<b>Signature</b><span>a black ball with a bright edge</span>
+<b>Evolution</b><span>the two ends of a forked hand: you keep one</span>
+<b>Capstone</b><span>a whole clock, at ten past ten</span>
+</div>
+<p class="small">Hiro's sword isn't on here. It's a thing you carry, so it costs no skill points. One capstone, Thousand Cuts, needs it in your hand. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // side: which way each hand points on a wide screen, and which column it hangs in on a narrow one
+  const BRS = [
+    { id: 'stillness', name: 'Stillness', line: 'stopping things', side: -1 },
+    { id: 'wayfinder', name: 'Wayfinder', line: 'being somewhere else', side: 0 },
+    { id: 'historian', name: 'Historian', line: 'undoing, and hurrying', side: 1 },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b]));
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('stillness', 1, 'Still Point', 'Passive', 'You have this now. Three folds for nothing whenever time slows or stops.'),
+    N('stillness', 3, 'Compound Interest', 'Passive', 'You have this now. Blows waiting on somebody you\'re holding grow as they pile up.'),
+    N('stillness', 6, 'Stasis Seal', 'Active', 'You have this now. A ball of stopped time. Shots hang in it. Press again to throw the lot.'),
+    N('stillness', 10, 'Held Breath', 'Evolution', 'Between Seconds evolves: a smaller Freeze, 32 blocks across. Every second on your dial is worth two in it.', 'slow'),
+    N('stillness', 10, 'Rush Hour', 'Evolution', 'Between Seconds evolves: up to three friends inside your slowed time move at your pace, without your hand on them.', 'slow'),
+    N('stillness', 12, 'Small Change', 'Passive', 'A shot you catch in the air is worth a second.'),
+    N('stillness', 14, 'Stopped Clock', 'Active', 'You have this now. Step out of time inside a shell of clocks. Nothing touches you, and it all goes back.'),
+    N('stillness', 18, 'Return to Sender', 'Capstone', 'You have this now. Shots you give back are yours, faster, and they bend toward whoever you look at.'),
+    N('wayfinder', 1, 'Behind You', 'Passive', 'You have this now. Your first blow after folding behind somebody hits half as hard again.'),
+    N('wayfinder', 3, 'Spatial Anchor', 'Active', 'You have this now. A clock on the ground to come back to, with your friends. From Level 10, from any world.'),
+    N('wayfinder', 6, 'Shortcut', 'Active', 'You have this now. Fold the space in front of your fist. It comes out beside them.'),
+    N('wayfinder', 10, 'Snap Shut', 'Evolution', 'Fold Space evolves: the hole you leave drags in whoever\'s near it, and takes a second from the nearest.', 'fold'),
+    N('wayfinder', 10, 'Short Hop', 'Evolution', 'Fold Space evolves: a fold of 8 blocks or less costs half, and you\'re ready again in a quarter of a second.', 'fold'),
+    N('wayfinder', 10, 'Singularity', 'Signature', 'You have this now, and it stays: space folds to a point, and everything near goes round and round and in. What is new is that time runs slower the nearer they get, and whoever it swallows loses a second to you on the way.'),
+    N('wayfinder', 14, 'Musical Chairs', 'Evolution', 'Trade Places evolves: everyone within 8 blocks moves round by one, friends and foes.', 'trade'),
+    N('wayfinder', 14, 'Take My Place', 'Evolution', 'Trade Places evolves: a friend about to be hit is somewhere else, and you\'re there instead, a second ahead of it.', 'trade'),
+    N('wayfinder', 16, 'Later You', 'Evolution', 'The Other You evolves: it comes from five seconds on. It knows. Nothing hits it for its first 10 seconds, and it stays half as long.', 'other'),
+    N('wayfinder', 16, 'Night Shift', 'Evolution', 'The Other You evolves: it won\'t fight. It stays 5 minutes, and mines, chops, farms, and carries it all to your chest.', 'other'),
+    N('wayfinder', 18, 'Thousand Cuts', 'Capstone', 'Fold Space at a sprint doesn\'t stop at three. It goes on for as long as there\'s somebody new, and they all feel it together.'),
+    N('historian', 1, 'Foreknowledge', 'Passive', 'You have this now. Whoever hurt you in time you\'ve undone wears a small clock. You hit them harder.'),
+    N('historian', 3, 'Shared Hour', 'Passive', 'You have this now. Friends beside you go back too, when it\'s only you going.'),
+    N('historian', 6, 'Fast Forward', 'Active', 'You have this now. Five seconds of burning, poison or mending, all at once. Crops, too.'),
+    N('historian', 10, 'Hold That Thought', 'Active', 'One friend, for 6 seconds. Nothing that hits them happens yet. When it\'s up they feel half of it.'),
+    N('historian', 14, 'Except You', 'Evolution', 'Rewrite the Moment evolves: look at somebody as you press, and they aren\'t taken back with the rest. A foe keeps every wound.', 'rewrite'),
+    N('historian', 14, 'Forewarned', 'Evolution', 'Rewrite the Moment evolves: whoever hurt your team in the time you undid loses a second the moment they try it again.', 'rewrite'),
+    N('historian', 18, 'Era\'s End', 'Capstone', 'You have this now. Fast Forward brings back every blow you landed on them in the last five seconds, at half strength.'),
+  ];
+  // the steps along each hand: one skill, or the two of an evolution
+  for (const b of BRS) { b.steps = []; for (const n of NODES) if (n.b === b.id) { const s = b.steps[b.steps.length - 1]; if (n.fork && s && s[0].fork === n.fork) s.push(n); else b.steps.push([n]); } }
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info'), act = document.getElementById('act');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, cx = 0, cy = 0, CR = 60, dpr = 1, wide = true, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map(), leaving = new Map();   // node -> when it was learned, when it was let go
+  const clamp01 = x => Math.max(0, Math.min(1, x)), smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k], css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  // gold is running, violet is stopped, bronze is the works
+  const GOLD = [255, 200, 101], PALE = [255, 241, 214], AMBER = [224, 138, 36], BRONZE = [122, 84, 40], VIOLET = [154, 124, 255], ICE = [214, 204, 255], DUSK = [52, 42, 96], NIGHT = [10, 9, 21], WHITE = [255, 255, 255];
+
+  // ---- where everything is
+  const FONT = (px, w = 400) => `${w} ${px}px Outfit, system-ui, sans-serif`;
+  const SIZE = { Passive: 8.5, Active: 10, Evolution: 8.5, Signature: 12, Capstone: 14 }, TILT = Math.PI / 6;
+  let namePx = 14;
+  function layout() {
+    wide = W >= 1080;
+    if (wide) {
+      // the hands stand at ten to, twelve and ten past, so each name on a slope has a height of its own
+      namePx = W >= 1040 ? 14.5 : 13.5; CR = Math.min(76, H * 0.1); cx = Math.round(W / 2); cy = Math.round(H - CR - Math.max(34, H * 0.07));
+      for (const b of BRS) {
+        const up = b.side === 0, n = b.steps.length, start = CR + (up ? 60 : 72), end = up ? cy - 92 : Math.min((W / 2 - 134) / Math.cos(TILT), (cy - 190) / Math.sin(TILT)), pair = b.steps.findIndex(s => s.length > 1);
+        // the two of an evolution stand out to both sides, so the steps next to them are longer
+        const gaps = b.steps.map((s, i) => (!i ? 0 : up ? 1 : i === pair ? 1.55 : i === pair + 1 ? 1.15 : 1)), sum = gaps.reduce((a, g) => a + g, 0); let run = 0; const way = gaps.map(g => (run += g) / sum);
+        b.dir = up ? [0, -1] : [b.side * Math.cos(TILT), -Math.sin(TILT)]; b.at = b.steps.map((_, i) => { const r = start + (end - start) * way[i]; return [cx + b.dir[0] * r, cy + b.dir[1] * r]; });
+        b.steps.forEach((s, i) => s.forEach((m, j) => {
+          const [x, y] = b.at[i], o = s.length > 1 ? (j ? 1 : -1) : 0, r = SIZE[m.kind] + 4;
+          if (up) { m.x = x + o * 56; m.y = y; const left = o ? o < 0 : i % 2 === 0; m.lab = { x: m.x + (left ? -1 : 1) * (r + 9), y: y - 7, h: left ? 'right' : 'left' }; return; }
+          // off to one side of the slope: over it toward the middle, or under it toward the edge
+          const over = o ? o < 0 : (i < pair ? pair - 1 - i : i - pair) % 2 === 0; m.x = x + o * b.side * Math.sin(TILT) * 54; m.y = y + o * Math.cos(TILT) * 54; m.lab = { x: m.x + b.side * (over ? 8 : -8), y: over ? m.y - r - 25 : m.y + r + 12, h: (b.side < 0) === over ? 'left' : 'right' };
+        }));
+        const z = b.at[n - 1]; b.title = up ? [cx, 24, 'center'] : [cx + b.side * (W / 2 - 26), Math.max(26, z[1] - 118), b.side < 0 ? 'left' : 'right'];
+      }
+    } else {
+      namePx = W < 480 ? 12.5 : 14; CR = 46; cx = Math.round(W / 2); cy = 72;
+      const col = W / 3, top = 208, rows = Math.max(...BRS.map(b => b.steps.reduce((s, x) => s + x.length, 0))), gap = Math.min(76, (H - top - 52) / (rows - 1));
+      for (const b of BRS) {
+        let y = top; const x = col * (b.side + 1.5); b.dir = [0, 1]; b.at = [];
+        for (const s of b.steps) { b.at.push([x, y + (s.length - 1) * gap / 2]); for (const m of s) { m.x = x; m.y = y; m.lab = { x, y: y + SIZE[m.kind] + 15, h: 'center' }; y += gap; } }
+        b.title = [x, top - 60, 'center'];
+      }
+    }
+    art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1), has = n => learned.has(n), all = () => [...learned.keys()], twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  function why(n) {
+    if (lv < n.lv) return `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    if (n.kind === 'Capstone') { const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit(); if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.'; }
+    if (n.lv > 1 && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > 1 && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) { if (needed(n)) note = `Something further along ${BR[n.b].name} needs it.`; else forget(n); }
+    else { const w = why(n); if (w) note = w; else learn(n); }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) { changed = false; for (const n of all()) if (n.lv > lv || (n.lv > 1 && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; } }
+    const caps = all().filter(m => m.kind === 'Capstone'); while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) { info.innerHTML = `<h3>Space-Time</h3><div class="kind">Three branches, ${NODES.length} skills</div><p>Point at a skill to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, not from here: Fold Space and Between Seconds at 1, Rewrite the Moment at 3, Trade Places at 6, The Other You at 10.</p>`; return; }
+    const w = why(n), state = has(n) ? 'Learned.' : w || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !w ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`; document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.45, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.5; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+
+  // ---- time. T is the tree's own clock: it stops when you stop it, and for a second whenever one is taken.
+  let T = 0, stopped = false, stopK = 0, takenAt = -9, dialN = 3, thirteenth = -99, movedAt = -9; const flying = [], mouse = { x: 0, y: 0 };
+  const room = () => (lv >= 20 ? 12 : lv >= 10 ? 8 : 4), striking = () => now - thirteenth < 8;
+  const frozen = () => stopped || now - takenAt < 1 || (striking() && now - movedAt < 0.12);
+  function take() {
+    if (striking()) return;
+    if (dialN >= room()) { thirteenth = now; dialN = 0; takenAt = -9; } else { flying.push({ t: now, i: dialN }); dialN++; takenAt = now; }
+  }
+
+  // ---- the works behind it: gears that tick once a second
+  let BACK = null, GEARS = [];
+  function gear(r, teeth, spokes) {
+    const s = Math.ceil((r + 6) * 2 * dpr), g = document.createElement('canvas'); g.width = g.height = s; const c = g.getContext('2d'); c.scale(dpr, dpr); c.translate(r + 6, r + 6);
+    c.beginPath(); for (let i = 0; i < teeth; i++) { const a = i / teeth * TAU, w = TAU / teeth; for (const [q, k] of [[0, 0.93], [0.16, 0.93], [0.26, 1], [0.5, 1], [0.6, 0.93]]) c.lineTo(Math.cos(a + q * w) * r * k, Math.sin(a + q * w) * r * k); } c.closePath();
+    c.moveTo(r * 0.78, 0); c.arc(0, 0, r * 0.78, 0, TAU, true); c.fillStyle = css(BRONZE, 0.15); c.fill('evenodd'); c.strokeStyle = css(BRONZE, 0.34); c.lineWidth = 1.2; c.stroke();
+    for (let i = 0; i < spokes; i++) { const a = i / spokes * TAU; c.save(); c.rotate(a); c.beginPath(); c.moveTo(r * 0.13, -r * 0.055); c.lineTo(r * 0.79, -r * 0.028); c.lineTo(r * 0.79, r * 0.028); c.lineTo(r * 0.13, r * 0.055); c.closePath(); c.fillStyle = css(BRONZE, 0.17); c.fill(); c.stroke(); c.restore(); }
+    c.beginPath(); c.arc(0, 0, r * 0.14, 0, TAU); c.fillStyle = css(BRONZE, 0.24); c.fill(); c.stroke(); return { g, r: r + 6 };
+  }
+  function art() {
+    BACK = document.createElement('canvas'); BACK.width = Math.round(W * dpr); BACK.height = Math.round(H * dpr); const g = BACK.getContext('2d'); g.scale(dpr, dpr);
+    const bg = g.createRadialGradient(cx, cy, 20, cx, cy, Math.max(W, H) * 0.8); bg.addColorStop(0, '#1d1838'); bg.addColorStop(0.45, '#120f24'); bg.addColorStop(1, '#0a0915'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // the gears stand in the corners the names never use
+    const m = Math.min(W, H), list = wide ? [[W * 0.17, H * 0.2, m * 0.2, 28, 5, 1], [W * 0.17 + m * 0.255, H * 0.2 + m * 0.16, m * 0.105, 14, 4, -2], [W * 0.84, H * 0.23, m * 0.17, 24, 5, -1], [W * 0.84 - m * 0.21, H * 0.23 - m * 0.13, m * 0.08, 12, 3, 2], [W * 0.08, H * 1.0, m * 0.15, 20, 5, -1], [W * 0.93, H * 1.02, m * 0.19, 26, 6, 1]] : [[W * 0.06, 60, 74, 18, 5, 1], [W * 0.96, 48, 88, 22, 5, -1]];
+    GEARS = list.map(([x, y, r, teeth, sp, d]) => ({ x, y, d, teeth, ...gear(r, teeth, sp) }));
+  }
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, TAU); ctx.fill(); }, ring = (x, y, r, c, w) => { if (r <= 0) return; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); };
+  function gleam(x, y, r, a, c) { if (a <= 0.01) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, css(c, a)); g.addColorStop(0.45, css(c, a * 0.3)); g.addColorStop(1, css(c, 0)); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.globalCompositeOperation = 'source-over'; }
+  /** A tick: the hand jumps, and rings a little as it lands. */
+  const ticks = t => { const s = Math.floor(t), f = t - s; return f < 0.16 ? s - 1 + smooth(0, 0.1, f) * (1 + 0.25 * Math.sin(f * 40) * (1 - f / 0.16)) : s; };
+
+  // ---- a branch is a hand of the clock: hollow until you learn, and gold as far as you've gone
+  const reach = {};
+  function hand(b, dt) {
+    const P = b.at, a = P[0], z = P[P.length - 1]; let want = -1; b.steps.forEach((s, i) => { if (s.some(n => has(n) && now >= learned.get(n))) want = i; });
+    const cur = reach[b.id] ?? want; reach[b.id] = cur + (want - cur) * Math.min(1, dt * 7);
+    const sx = wide ? cx + b.dir[0] * (CR + 9) : cx, sy = cy + b.dir[1] * (CR + 9), col = mix(GOLD, VIOLET, stopK), last = [z[0] + b.dir[0] * 34, z[1] + b.dir[1] * 34];
+    if (!wide) {
+      // hung on a chain from the clock, one link between a name and the next skill
+      const list = b.steps.flat(), top = list[0].y - 88; ctx.strokeStyle = css(reach[b.id] > -0.5 ? col : mix(DUSK, ICE, 0.2), 0.9); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, top); ctx.lineTo(a[0], top); ctx.lineTo(a[0], top + 9); ctx.stroke();
+      list.forEach((n, i) => { if (!i) return; const y0 = list[i - 1].lab.y + 25, y1 = n.y - SIZE[n.kind] - 6, on = clamp01(reach[b.id] - b.steps.findIndex(s => s.includes(n)) + 1); ctx.lineCap = 'round'; for (const [c, w] of [[css(mix(DUSK, ICE, 0.22)), 3], [css(col, on), 3]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(n.x, y0); ctx.lineTo(n.x, Math.max(y0, y1)); ctx.stroke(); } ctx.lineCap = 'butt'; });
+      return;
+    }
+    const x0 = sx, y0 = sy, L = Math.hypot(last[0] - x0, last[1] - y0) || 1, u = [(last[0] - x0) / L, (last[1] - y0) / L], v = [-u[1], u[0]], w = k => (k < 0.05 ? 3 + 40 * k : 5 - 3.4 * (k - 0.05) / 0.95);
+    const shape = (k1) => { ctx.beginPath(); for (let i = 0; i <= 20; i++) { const k = i / 20 * k1; ctx.lineTo(x0 + u[0] * L * k + v[0] * w(k), y0 + u[1] * L * k + v[1] * w(k)); } for (let i = 20; i >= 0; i--) { const k = i / 20 * k1; ctx.lineTo(x0 + u[0] * L * k - v[0] * w(k), y0 + u[1] * L * k - v[1] * w(k)); } ctx.closePath(); };
+    shape(1); ctx.fillStyle = css(NIGHT, 0.85); ctx.fill(); ctx.strokeStyle = css(mix(DUSK, ICE, 0.22), 0.95); ctx.lineWidth = 1.4; ctx.stroke();
+    if (reach[b.id] > -0.98) { const i = Math.max(0, Math.min(P.length - 1, reach[b.id])), q = Math.floor(i), f = i - q, p = q + 1 < P.length ? [P[q][0] + (P[q + 1][0] - P[q][0]) * f, P[q][1] + (P[q + 1][1] - P[q][1]) * f] : P[q], k = Math.min(1, Math.hypot(p[0] - x0, p[1] - y0) / L * clamp01(reach[b.id] + 1)); if (k > 0.004) { shape(k); ctx.shadowColor = css(col, 0.8); ctx.shadowBlur = 12; ctx.fillStyle = css(col, 0.95); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = css(mix(col, WHITE, 0.55), 0.9); ctx.lineWidth = 1; ctx.stroke(); } }
+    // evolutions: the hand forks
+    b.steps.forEach((s, i) => { if (s.length < 2) return; const [x, y] = P[i], e = Math.min(30, Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) * 0.55); for (const n of s) { const l = lit(n); ctx.beginPath(); ctx.moveTo(x - b.dir[0] * e, y - b.dir[1] * e); ctx.quadraticCurveTo(n.x - b.dir[0] * e, n.y - b.dir[1] * e, n.x, n.y); for (const [c, q] of [[css(NIGHT, 0.9), 6], [css(mix(mix(DUSK, ICE, 0.3), col, l), 0.95), 1.6 + 1.4 * l]]) { ctx.strokeStyle = c; ctx.lineWidth = q; ctx.stroke(); } } });
+  }
+
+  function clockFace(x, y, r, hour, minute, col, a, w = 1) {
+    ring(x, y, r, css(col, a), 1.8 * w); ctx.strokeStyle = css(col, a); ctx.lineWidth = 1.3 * w; for (let i = 0; i < 12; i++) { const g = i / 12 * TAU, q = i % 3 ? 0.84 : 0.72; ctx.beginPath(); ctx.moveTo(x + Math.cos(g) * r * q, y + Math.sin(g) * r * q); ctx.lineTo(x + Math.cos(g) * r * 0.94, y + Math.sin(g) * r * 0.94); ctx.stroke(); }
+    for (const [h, l, q] of [[hour, 0.45, 2.4], [minute, 0.68, 1.7]]) { const g = h * TAU - Math.PI / 2; ctx.lineWidth = q * w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(g) * r * l, y + Math.sin(g) * r * l); ctx.stroke(); } ctx.lineCap = 'butt';
+  }
+  function skill(n) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, s = SIZE[n.kind], gold = mix(GOLD, VIOLET, stopK), edge = mix(open ? mix(GOLD, WHITE, 0.2) : far ? [96, 84, 138] : [150, 136, 196], gold, L), e = has(n) ? now - learned.get(n) : 9;
+    if (hover === n || picked === n) ring(n.x, n.y, s + 8, css(PALE, hover === n ? 0.95 : 0.5), 1.4);
+    if (L > 0) gleam(n.x, n.y, s * 3.2, 0.42 * L, gold);
+    disc(n.x, n.y, s + 4, css(NIGHT, 0.95));
+    if (n.kind === 'Active') { const h = s * 1.15, q = s * 0.52, k = 3; ctx.beginPath(); ctx.roundRect(n.x - q, n.y - h, q * 2, h * 2, k); ctx.fillStyle = css(mix([30, 24, 54], gold, L)); ctx.fill(); ctx.strokeStyle = css(edge); ctx.lineWidth = 2; ctx.stroke(); }
+    else if (n.kind === 'Signature') { disc(n.x, n.y, s * 0.8, '#020106'); ring(n.x, n.y, s * 0.86, css(L > 0.1 ? mix(VIOLET, WHITE, 0.45) : edge), 2.4); ctx.strokeStyle = css(edge, 0.95); ctx.lineWidth = 1.6; const g = T * 0.5; for (const o of [0, Math.PI]) { ctx.beginPath(); ctx.arc(n.x, n.y, s * 1.22, g + o, g + o + 1.9); ctx.stroke(); } }
+    else if (n.kind === 'Capstone') { disc(n.x, n.y, s, css(mix([24, 19, 44], AMBER, 0.42 * L))); clockFace(n.x, n.y, s, 10 / 12 + 1 / 72, 10 / 60, L > 0.4 ? mix(PALE, ICE, stopK) : edge, 1); }
+    else { disc(n.x, n.y, s * 0.82, css(mix([30, 24, 54], gold, L))); ring(n.x, n.y, s * 0.86, css(edge), 2.2); if (L > 0.3) disc(n.x - s * 0.24, n.y - s * 0.26, s * 0.2, css(WHITE, 0.85 * L)); }
+    // you could learn it now: a second hand goes round it
+    if (open) { const g = (reduce ? 0.2 : ticks(T) / 12) * TAU - Math.PI / 2; ring(n.x, n.y, s + 6, css(GOLD, 0.28), 1.2); ctx.strokeStyle = css(PALE, 0.95); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(n.x, n.y, s + 6, g - 0.7, g); ctx.stroke(); }
+    if (e >= 0 && e < 0.55) { const k = e / 0.55; ctx.strokeStyle = css(PALE, 1 - k); ctx.lineWidth = 2; for (let i = 0; i < 12; i++) { const g = i / 12 * TAU, r = s + 6 + 20 * (1 - (1 - k) ** 2); ctx.beginPath(); ctx.moveTo(n.x + Math.cos(g) * r, n.y + Math.sin(g) * r); ctx.lineTo(n.x + Math.cos(g) * (r + (i % 3 ? 4 : 8)), n.y + Math.sin(g) * (r + (i % 3 ? 4 : 8))); ctx.stroke(); } }
+  }
+
+  // ---- the clock in the middle, and the seconds on it
+  function middle() {
+    const n = room(), S = striking(), col = mix(GOLD, VIOLET, stopK), t = ticks(T), r = CR; gleam(cx, cy, r * 2.1, 0.3, col); disc(cx, cy, r + 7, css(NIGHT, 0.96)); ring(cx, cy, r + 5, css(mix(BRONZE, col, 0.5), 0.9), 3); ring(cx, cy, r, css(col, 0.55), 1.2);
+    for (let i = 0; i < n; i++) { const g = i / n * TAU - Math.PI / 2, f = flying.find(q => q.i === i), on = S ? 1 : i < dialN ? (f ? smooth(0.35, 0.5, now - f.t) : 1) : 0, a = r * 0.74, b = r * 0.93; ctx.lineCap = 'round'; ctx.strokeStyle = css(DUSK, 0.95); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx + Math.cos(g) * a, cy + Math.sin(g) * a); ctx.lineTo(cx + Math.cos(g) * b, cy + Math.sin(g) * b); ctx.stroke(); if (on > 0.02) { ctx.strokeStyle = css(GOLD, on); ctx.shadowColor = css(GOLD); ctx.shadowBlur = 9; ctx.lineWidth = 4.4; ctx.stroke(); ctx.shadowBlur = 0; } ctx.lineCap = 'butt'; }
+    for (const [h, l, w] of [[t / 720 + 10 / 12 + 1 / 72, 0.4, 4.6], [t / 60 + 10 / 60, 0.62, 3]]) { const g = h * TAU - Math.PI / 2; ctx.lineCap = 'round'; ctx.strokeStyle = css(mix(col, WHITE, 0.45)); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(cx - Math.cos(g) * r * 0.1, cy - Math.sin(g) * r * 0.1); ctx.lineTo(cx + Math.cos(g) * r * l, cy + Math.sin(g) * r * l); ctx.stroke(); ctx.lineCap = 'butt'; }
+    const sg = t / 60 * TAU * 5 - Math.PI / 2; ctx.strokeStyle = css(mix(AMBER, VIOLET, stopK)); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(cx - Math.cos(sg) * r * 0.16, cy - Math.sin(sg) * r * 0.16); ctx.lineTo(cx + Math.cos(sg) * r * 0.68, cy + Math.sin(sg) * r * 0.68); ctx.stroke(); disc(cx, cy, 4, css(mix(col, WHITE, 0.4)));
+    // the thirteenth: where a clock has nothing
+    if (S) { const k = (now - thirteenth) / 8; gleam(cx, cy, r * 1.2, 0.8 * (1 - k * 0.5), PALE); ctx.fillStyle = css(PALE); ctx.beginPath(); ctx.roundRect(cx - 4, cy - 17, 8, 34, 3); ctx.fill(); ctx.strokeStyle = css(PALE, 0.95); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r + 5, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - k)); ctx.stroke(); }
+    // a second, on its way from where you took it
+    for (const f of [...flying]) { const e = now - f.t; if (e > 0.5) { flying.splice(flying.indexOf(f), 1); continue; } const g = f.i / n * TAU - Math.PI / 2, tx = cx + Math.cos(g) * r * 0.83, ty = cy + Math.sin(g) * r * 0.83, k = smooth(0, 0.45, e), sx = mouse.x || cx, sy = mouse.y || cy, x = sx + (tx - sx) * k, y = sy + (ty - sy) * k - 60 * k * (1 - k); gleam(x, y, 20, 0.9, GOLD); disc(x, y, 3.4, css(PALE)); }
+    const e = now - takenAt; if (e < 0.5) ring(cx, cy, r + 8 + 60 * smooth(0, 0.5, e), css(VIOLET, 0.8 * (1 - e / 0.5)), 2.4);
+  }
+
+  // ---- words. Every one is measured, and its box is kept, so a check can prove that no two ever meet.
+  let boxes = [];
+  function word(text, x, y, align, font, colour, group) {
+    ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'middle'; const w = ctx.measureText(text).width, h = parseFloat(font.split(' ')[1]) * 1.12, x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(10,9,21,0.92)'; ctx.strokeText(text, x, y); ctx.fillStyle = colour; ctx.fillText(text, x, y); boxes.push({ text, x: x0, y: y - h / 2, w, h, group });
+  }
+  function labels() {
+    boxes = [];
+    for (const n of NODES) {
+      const l = n.lab, on = has(n), w = why(n), col = on ? css(mix(PALE, ICE, stopK)) : !w ? '#ffd58a' : lv < n.lv ? '#978eb5' : '#c3bbda';
+      word(n.name, l.x, l.y, l.h, FONT(namePx, on || hover === n ? 600 : 400), col, n.name); word(n.fork ? `Level ${n.lv}, pick one` : `Level ${n.lv}`, l.x, l.y + 16, l.h, FONT(wide ? 12 : 11), 'rgba(166,156,196,0.95)', n.name);
+    }
+    for (const b of BRS) { const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(has).length, [x, y, h = 'center'] = b.title; word(b.name, x, y, h, FONT(wide ? 21 : 16, 600), '#ffffff', b.id); word(wide ? `${b.line} · ${have} of ${nodes.length}` : `${have} of ${nodes.length}`, x, y + (wide ? 21 : 18), h, FONT(wide ? 13.5 : 12), 'rgba(179,171,201,0.95)', b.id); }
+  }
+  window.treeCheck = () => ({ W, H, boxes, nodes: NODES.map(n => ({ name: n.name, x: n.x, y: n.y, r: SIZE[n.kind] + 4 })), clock: { x: cx, y: cy, r: CR + 7 } });
+
+  function frame(ms) {
+    now = ms / 1000; const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms; const f = frozen(); stopK += ((f ? 1 : 0) - stopK) * Math.min(1, dt * 14); if (!f && !reduce) T += dt;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.drawImage(BACK, 0, 0, W, H);
+    const t = ticks(T); for (const g of GEARS) { ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(t * g.d * TAU / g.teeth * 0.5); ctx.drawImage(g.g, -g.r, -g.r, g.r * 2, g.r * 2); ctx.restore(); }
+    if (stopK > 0.01) { ctx.fillStyle = css(VIOLET, 0.07 * stopK); ctx.fillRect(0, 0, W, H); }
+    for (const b of BRS) hand(b, dt); for (const n of NODES) skill(n); middle(); labels(); requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 26; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } if (best) return best; const b = boxes.find(q => x > q.x - 3 && x < q.x + q.w + 3 && y > q.y - 3 && y < q.y + q.h + 3); return b ? NODES.find(n => n.name === b.group) || null : null; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < CR + 8, place = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointermove', e => { const [x, y] = place(e), n = nodeAt(x, y); mouse.x = x; mouse.y = y; movedAt = now; cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default'; if (n !== hover) { hover = n; note = ''; show(n || picked); } });
+  cv.addEventListener('pointerleave', () => { hover = null; show(picked); });
+  cv.addEventListener('click', e => { const [x, y] = place(e), n = nodeAt(x, y); mouse.x = x; mouse.y = y; if (!n) { if (onMiddle(x, y)) take(); return; } picked = n; toggle(n); counts(); });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; dialN = Math.min(dialN, room()); settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  act.onclick = () => { stopped = !stopped; act.textContent = stopped ? 'Let it go on' : 'Stop the clock'; };
+  document.getElementById('fill').onclick = () => { let i = 0, added = true; while (added) { added = false; for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.09); added = true; } } counts(); show(picked); };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize(); new ResizeObserver(resize).observe(cv);
+  for (const name of ['Still Point', 'Stasis Seal', 'Behind You', 'Shortcut', 'Snap Shut', 'Singularity', 'Foreknowledge', 'Fast Forward']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null); requestAnimationFrame(frame);
+})();
+</script>
+<script src="old-powers.js"></script>
+</body>
+</html>

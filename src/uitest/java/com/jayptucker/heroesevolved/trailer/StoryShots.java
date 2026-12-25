@@ -62,7 +62,7 @@ import java.util.function.Supplier;
 
 /**
  * The story's shots, each in its own place: the Last Day's city (Act I), the bunker and Odessa's ruins under spawn, a
- * real village found near the hilltop, Level 5, the Collection, the hilltop for the Wither's breach and Still World,
+ * real village found near the hilltop, Level 5, the Collection, the hilltop for the Wither's breach and Freeze,
  * and the End. Each is staged as the preview of that place stages it (named on each class), at normal speed, and left
  * cleanly after its cut. Their cameras are fixed moves ({@link #dolly}) with no ground lift: inside the bunker or
  * Level 5 the surface heightmap would throw the camera through the ceiling.
@@ -661,7 +661,7 @@ final class StoryShots {
     }
 
     /**
-     * 39 and 40. Still World: a volley stopped in the air round the fighter (arrows, fireballs, a skull, a trident, a
+     * 39 and 40. Freeze: a volley stopped in the air round the fighter (arrows, fireballs, a skull, a trident, a
      * firework, rounds), the camera gliding through it; then time starts again and everything lands at once.
      */
     static final class StillWorld extends Shot {

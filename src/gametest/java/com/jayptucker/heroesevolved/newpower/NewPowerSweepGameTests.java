@@ -50,14 +50,18 @@ public final class NewPowerSweepGameTests {
             NewPowers.ENTROPY, List.of("entropy_handprint", "entropy_bare_hand", "entropy_give_way", "entropy_hand_it_on", "entropy_old_ground"),
             NewPowers.DUPLICATION, List.of("duplication_step_out", "duplication_all_together", "duplication_change_places", "duplication_fold_in", "duplication_scatter"),
             NewPowers.MIRAGE, List.of("mirage_cry_wolf", "mirage_come_true", "mirage_false_front", "mirage_turncoat", "mirage_tall_tale"));
-    /** The old world's two that were made again on the same kit ({@link Remade}): the same sweeps, a smaller tree. */
+    /**
+     * The old world's that were made again on the same kit ({@link Remade}): the same sweeps, a smaller tree. Rewrite the Moment is left
+     * out: pressed here it would take every other test back with it ({@code time/SecondsGameTests} has its six).
+     */
     private static final Map<ResourceLocation, List<String>> REMADE = Map.of(
             ModAbilities.ELECTROKINESIS_ID, List.of("electro_chain_lightning", "electro_ball_lightning", "electro_storm_surge", "electro_ride_the_lightning", "electro_thunderstrike"),
-            ModAbilities.VIBE_ID, List.of("vibe_blast", "vibe_breach", "vibe_read", "vibe_breach_guard", "vibe_frequency_lock"));
+            ModAbilities.VIBE_ID, List.of("vibe_blast", "vibe_breach", "vibe_read", "vibe_breach_guard", "vibe_frequency_lock"),
+            ModAbilities.TIME_MANIPULATION_ID, List.of("time_blink", "time_slow", "time_trade_places", "time_second_self"));
     /** How many skills each tree has. */
     private static final Map<ResourceLocation, Integer> SKILLS = Map.ofEntries(Map.entry(NewPowers.AURORA, 37), Map.entry(NewPowers.SUNBORN, 37), Map.entry(NewPowers.WORLDWALKING, 33), Map.entry(NewPowers.REDSHIFT, 34),
             Map.entry(NewPowers.HEAVYWEIGHT, 34), Map.entry(NewPowers.SHADE, 32), Map.entry(NewPowers.OVERGROWTH, 36), Map.entry(NewPowers.ENTROPY, 32),
-            Map.entry(NewPowers.DUPLICATION, 33), Map.entry(NewPowers.MIRAGE, 33), Map.entry(ModAbilities.ELECTROKINESIS_ID, 27), Map.entry(ModAbilities.VIBE_ID, 26));
+            Map.entry(NewPowers.DUPLICATION, 33), Map.entry(NewPowers.MIRAGE, 33), Map.entry(ModAbilities.ELECTROKINESIS_ID, 27), Map.entry(ModAbilities.VIBE_ID, 26), Map.entry(ModAbilities.TIME_MANIPULATION_ID, 26));
 
     private static Map<ResourceLocation, List<String>> all() { Map<ResourceLocation, List<String>> all = new java.util.LinkedHashMap<>(MOVES); all.putAll(REMADE); return all; }
 
@@ -102,6 +106,8 @@ public final class NewPowerSweepGameTests {
         // Come True wants something somebody already believes, and a doorway a real wall.
         if (power.equals(NewPowers.MIRAGE)) hero.check(() -> com.jayptucker.heroesevolved.mirage.MirageFixtures.stage(hero, foe, move, how));
         // A palm on the floor closes a line: there has to be one.
+        // A Rewrite wants a past to take back, and a trade with a thing wants the thing.
+        if (power.equals(ModAbilities.TIME_MANIPULATION_ID)) hero.check(() -> com.jayptucker.heroesevolved.time.TimeFixtures.stage(hero, move, how));
         if (move.equals("electro_storm_surge")) hero.check(() -> com.jayptucker.heroesevolved.electro.Circuit.link(hero.p, foe, 1, false));
         Runnable cast = () -> {
             if (seam) hero.look(hung);
@@ -121,6 +127,8 @@ public final class NewPowerSweepGameTests {
             if (move.equals("worldwalking_exile")) foe.setPos(hero.p.position().add(0, 0, 2.4));
             if (move.equals("worldwalking_exile") && how == Press.AIR) hero.look(Casts.centre(foe));
             if (REMADE.containsKey(power)) hero.look(Casts.centre(foe));
+            // Friends are folded to a place, not to a foe.
+            if (move.equals("time_blink") && how == Press.SNEAK) hero.look(foe.position());
             if (power.equals(NewPowers.HEAVYWEIGHT)) com.jayptucker.heroesevolved.heavyweight.HeavyFixture.ready(hero, move, how, foe);
             // Shade looks at a body, a light, or the shade it leaves its hands in.
             if (power.equals(NewPowers.SHADE)) hero.look(Casts.centre(foe));
@@ -177,7 +185,8 @@ public final class NewPowerSweepGameTests {
         var foe = hero.foe(0, 4, false);
         foe.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         NewHero friend = node.equals("sunborn_share_the_sun") || node.equals("worldwalking_take_a_hand")
-                || node.equals("heavyweight_up_you_get") || node.equals("redshift_there_and_back") || node.equals("shade_under_my_shadow") || node.equals("duplication_take_it") ? new NewHero(h, power, 5, true) : null;
+                || node.equals("heavyweight_up_you_get") || node.equals("redshift_there_and_back") || node.equals("shade_under_my_shadow") || node.equals("duplication_take_it")
+                || node.equals("time_manipulation_hold_that_thought") ? new NewHero(h, power, 5, true) : null;
         hero.check(() -> {
             switch (node) {
                 case "aurora_hang" -> Captives.hold(hero.p, foe, Captives.How.ROOTED, 60);
@@ -185,7 +194,7 @@ public final class NewPowerSweepGameTests {
                 case "worldwalking_take_a_hand" -> { friend.p.setPos(hero.p.position().add(-2, 0, 2)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "redshift_there_and_back" -> { friend.p.setPos(hero.p.position().add(-3, 0, 6)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "redshift_take_the_speed" -> hero.look(hero.arrow(foe, new Vec3(0, 1.4, 2.2), new Vec3(0, 0, -.2)).position());
-                case "shade_under_my_shadow" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
+                case "shade_under_my_shadow", "time_manipulation_hold_that_thought" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "sunborn_share_the_sun" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "sunborn_sun_walk", "aurora_solar_wind" -> h.assertTrue(Soaring.toggle(hero.p), "Fixture: it takes off");
                 case "heavyweight_up_you_get" -> { friend.p.setPos(hero.p.position().add(-2, 0, 2)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
@@ -198,6 +207,8 @@ public final class NewPowerSweepGameTests {
                 case "entropy_thin_walls", "entropy_undercut" -> com.jayptucker.heroesevolved.entropy.EntropyFixtures.post(hero, node.equals("entropy_undercut"));
                 case "duplication_take_it" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "duplication_errand", "duplication_even_shares" -> com.jayptucker.heroesevolved.duplication.DupFixtures.node(hero, foe, node);
+                // A plain press comes back to a clock already planted.
+                case "time_manipulation_spatial_anchor" -> { hero.p.setOnGround(true); h.assertTrue(com.jayptucker.heroesevolved.time.SpaceTimeService.remember(hero.p), "Fixture: a clock is planted"); }
                 case "electrokinesis_kill_switch", "electrokinesis_jump_start" -> {
                     var cell = new net.minecraft.core.BlockPos(5, 3, 5);
                     h.setBlock(cell, net.minecraft.world.level.block.Blocks.BARREL);
@@ -269,7 +280,7 @@ public final class NewPowerSweepGameTests {
         h.succeed();
     }
 
-    /** The old world's two: three branches, the top at 20, a pair of evolutions each side of it, and an end to every branch. */
+    /** The old world's remade trees: three branches, the top at 20, a pair of evolutions each side of it, and an end to every branch. */
     @GameTest(template = "rewind_empty", batch = "newpower.tree")
     public static void aRemadeTreeKeepsTheOldWorldsMeasure(GameTestHelper h) {
         for (ResourceLocation power : REMADE.keySet()) {
@@ -305,7 +316,7 @@ public final class NewPowerSweepGameTests {
     public static void everyGestureMovesTheWholeBody(GameTestHelper h) {
         for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_") || pose.name().startsWith("RS_")
                 || pose.name().startsWith("HEAVY_") || pose.name().startsWith("SHADE_")
-                || pose.name().startsWith("OG_") || pose.name().startsWith("DUP_") || pose.name().startsWith("ELECTRO_")) {
+                || pose.name().startsWith("OG_") || pose.name().startsWith("DUP_") || pose.name().startsWith("ELECTRO_") || pose.name().startsWith("TIME_")) {
             boolean moves = false;
             for (float age = 0; age < 30 && !moves; age += 1) moves = !com.jayptucker.heroesevolved.motion.Gestures.body(pose, age).equals(com.jayptucker.heroesevolved.motion.BodyPose.NONE);
             h.assertTrue(moves, pose + " moves more than its arms");

@@ -65,6 +65,8 @@ public final class PowerArmPoses {
         if (com.jayptucker.heroesevolved.render.SurfPoseRenderer.riding(player)) state |= 1 << 18;
         // A Worldwalker's blade drawn: it waits low behind them.
         if (ShardBlade.resting(player)) state |= 1 << 19;
+        // Somebody else's second at their back, and nothing in their hands (client/TimePoses).
+        if (TimePoses.resting(player)) state |= 1 << 22;
         // A Redshift at a run (client/RedshiftRunPose).
         if (RedshiftRunPose.running(player)) state |= 1 << 21;
         // FLIGHT_BRACE raises the arms by these two, on the ground as well.
@@ -242,6 +244,10 @@ public final class PowerArmPoses {
                 boolean right = entity.getMainArm() == HumanoidArm.RIGHT;
                 WorldwalkingPoses.rest(entity, right ? model.rightArm : model.leftArm);
                 (right ? model.rightSleeve : model.leftSleeve).copyFrom(right ? model.rightArm : model.leftArm);
+            } else if (TimePoses.resting(entity)) {
+                TimePoses.rest(model, entity.getMainArm() == HumanoidArm.RIGHT);
+                model.rightSleeve.copyFrom(model.rightArm);
+                model.leftSleeve.copyFrom(model.leftArm);
             } else if (RedshiftRunPose.apply(model, entity, ageInTicks)) {
                 model.rightSleeve.copyFrom(model.rightArm);
                 model.leftSleeve.copyFrom(model.leftArm);
@@ -330,7 +336,7 @@ public final class PowerArmPoses {
                 || EntropyPoses.owns(pose)
                 || DuplicationPoses.owns(pose)
                 || MiragePoses.owns(pose)
-                || ElectroPoses.owns(pose) || VibePoses.owns(pose)) {
+                || ElectroPoses.owns(pose) || VibePoses.owns(pose) || TimePoses.owns(pose)) {
             ModelPart other = rightHanded ? model.leftArm : model.rightArm;
             if (AuroraPoses.owns(pose)) AuroraPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (WorldwalkingPoses.owns(pose)) WorldwalkingPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
@@ -339,6 +345,7 @@ public final class PowerArmPoses {
             else if (MiragePoses.owns(pose)) MiragePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (ElectroPoses.owns(pose)) ElectroPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (VibePoses.owns(pose)) VibePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else if (TimePoses.owns(pose)) TimePoses.third(model, pose, id, aimX, aimY, main, other, inward);
             else if (EntropyPoses.owns(pose)) EntropyPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (DuplicationPoses.owns(pose)) DuplicationPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else SunbornPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
@@ -574,8 +581,7 @@ public final class PowerArmPoses {
             case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN,
                     VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK ->
                     vibe(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
-            case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP, TIME_EXECUTE ->
+            case TIME_KNEEL, TIME_KNELT, TIME_SLIP, TIME_EXECUTE ->
                     time(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks);
             case DENSITY_BRACE, DENSITY_BURST, DENSITY_PRESS, DENSITY_CLOSE, DENSITY_GRASP ->
@@ -1635,101 +1641,12 @@ public final class PowerArmPoses {
     }
 
     /**
-     * Space-Time's skill gestures, with the same conventions as {@link #telepathy}: {@code main} casts, {@code off} is
+     * The way back's hold and the last blow over Sylar (every other gesture of Space-Time's is {@link TimePoses}'), with the same conventions as {@link #telepathy}: {@code main} casts, {@code off} is
      * the other arm; {@code y = inward * k} turns the main arm across the body ({@code -inward} for the other arm).
      */
     private static void time(ArmPose pose, ModelPart main, ModelPart off, float inward, float aimX, float aimY,
                              float age, float ageInTicks) {
         switch (pose) {
-            case TIME_HALT -> {
-                // A palm thrust out, fingers spread, held as the clock locks, then drawn back a touch into a fist.
-                float push = move(age, 0, TimeMotion.THRUST, Ease.SNAP), settle = move(age, TimeMotion.CLOSING, TimeMotion.CLOSED, Ease.SMOOTH);
-                set(main, aimX + .5F * (1 - push) + .15F * settle, aimY, -.05F * inward);
-                set(off, .2F, 0, inward * .15F);
-            }
-            case TIME_SNAP -> {
-                // A hand raised beside the head snaps its fingers: a small flick at the third tick.
-                float rise = move(age, 0, TimeMotion.RAISED, Ease.SMOOTH), flick = Mth.sin(Beats.between(age, TimeMotion.RAISED, TimeMotion.SNAPPED) * Mth.PI) * .25F;
-                set(main, -2.05F * rise + flick, -inward * .2F, -inward * .3F);
-                set(off, .1F, 0, inward * .1F);
-            }
-            case TIME_PLANT -> {
-                // Raised, then pressed palm-first down at the ground ahead; the other arm out for balance.
-                float press = move(age, TimeMotion.PRESSING, TimeMotion.PRESSED, Ease.SNAP);
-                set(main, Mth.lerp(press, -2.2F, -.55F), inward * .1F, -.05F * inward);
-                set(off, -.3F, 0, inward * .6F);
-            }
-            case TIME_RECALL -> {
-                // A hand drawn to the chest as if for a pocket watch, then flicked open out to the side.
-                float open = move(age, TimeMotion.OPENING, TimeMotion.OPENED, Ease.SNAP);
-                set(main, Mth.lerp(open, -1.1F, -1.4F), Mth.lerp(open, inward * .65F, -inward * .2F),
-                        Mth.lerp(open, inward * .1F, -inward * .35F));
-                set(off, -.2F, 0, inward * .1F);
-            }
-            case TIME_WIND -> {
-                // A hand at the chest turning a crown backward, the other cupped beneath it.
-                float lift = move(age, 0, TimeMotion.LIFTED, Ease.SMOOTH), turn = Mth.sin(ageInTicks * 1.4F) * .12F * lift;
-                set(main, -1.2F * lift, inward * .55F * lift, turn);
-                set(off, -.95F * lift, -inward * .45F * lift, 0);
-            }
-            case TIME_FRAME -> {
-                // Both hands raised before the face, framing a point ahead like a photograph.
-                float lift = move(age, 0, TimeMotion.FRAMED, Ease.SMOOTH);
-                set(main, Mth.lerp(lift, -.3F, aimX + .1F), aimY - inward * .18F * lift, -inward * .1F * lift);
-                set(off, Mth.lerp(lift, -.3F, aimX + .1F), aimY + inward * .18F * lift, inward * .1F * lift);
-            }
-            case TIME_THROW -> {
-                // Raised back, then swept forward along the aim; the other arm swings back.
-                float whip = move(age, TimeMotion.WHIPPING, TimeMotion.WHIPPED, Ease.SNAP);
-                set(main, Mth.lerp(whip, -2.6F, aimX + .2F), aimY, -inward * .2F * (1 - whip));
-                set(off, Mth.lerp(whip, aimX, .3F), 0, inward * .1F);
-            }
-            case TIME_DRAW -> {
-                // A blade drawn from the opposite hip and slashed out across the body.
-                float draw = move(age, 0, TimeMotion.DRAWN, Ease.SNAP);
-                set(main, Mth.lerp(draw, -.4F, aimX + .1F), Mth.lerp(draw, inward * .9F, -inward * .7F),
-                        Mth.lerp(draw, inward * .3F, -inward * .2F));
-                set(off, .2F, 0, inward * .2F);
-            }
-            case TIME_TURN -> {
-                // A crown twisted forward at the chest, then flicked out at the target.
-                float flick = move(age, TimeMotion.FLICKING, TimeMotion.FLICKED, Ease.SNAP), turn = -Mth.sin(ageInTicks * 1.4F) * .12F * (1 - flick);
-                set(main, Mth.lerp(flick, -1.1F, aimX), Mth.lerp(flick, inward * .5F, aimY), turn - .05F * inward * flick);
-                set(off, -.25F, 0, inward * .12F);
-            }
-            case TIME_CRUSH -> {
-                // Reached out at a point in space, then the fingers close on it and the arm is drawn in a touch.
-                float reach = move(age, 0, TimeMotion.REACHED, Ease.SMOOTH);
-                float close = move(age, TimeMotion.CLOSING_IN, TimeMotion.CRUSHED, Ease.SNAP);
-                set(main, Mth.lerp(reach, -.3F, aimX) + .2F * close, aimY + inward * .08F * close, -inward * .1F * close);
-                set(off, -.2F * reach, 0, inward * .2F);
-            }
-            case TIME_BLINK -> {
-                // Both arms drawn in tight for the step through space, then square again where it lands.
-                float fold = move(age, 0, TimeMotion.FOLDED, Ease.SNAP) * (1 - move(age, TimeMotion.FOLDED, TimeMotion.UNFOLDED, Ease.SMOOTH));
-                set(main, -.7F * fold, inward * .45F * fold, inward * .1F * fold);
-                set(off, -.7F * fold, -inward * .45F * fold, -inward * .1F * fold);
-            }
-            case TIME_STILL -> {
-                // Fists drawn in before the chest, shaking with the strain; then locked, and nothing moves.
-                float in = move(age, 0, TimeMotion.CLENCHED, Ease.SMOOTH);
-                float lock = move(age, TimeMotion.CLENCHED, TimeMotion.LOCKED, Ease.SNAP);
-                float shake = Mth.sin(age * 2.9F) * .05F * in * (1 - lock);
-                float x = Mth.lerp(lock, -1.2F * in, -.95F);
-                set(main, x + shake, inward * .5F * in, inward * .15F * in);
-                set(off, x - shake, -inward * .5F * in, -inward * .15F * in);
-            }
-            case TIME_SPLIT -> {
-                // The palm pressed flat to the chest, trembling; then flung out to the side after the other self.
-                float in = move(age, 0, TimeMotion.PRESSED_IN, Ease.SMOOTH);
-                float torn = move(age, TimeMotion.SHUDDERED, TimeMotion.TORN, Ease.SNAP);
-                float home = move(age, TimeMotion.TORN_HELD, TimeMotion.SPLIT_DONE, Ease.SMOOTH);
-                float shake = Mth.sin(age * 3.1F) * .06F * in * (1 - torn);
-                float reach = torn * (1 - home);
-                set(main, Mth.lerp(reach, -1.1F * in, -.5F) + shake, Mth.lerp(reach, inward * .7F * in, 0),
-                        Mth.lerp(reach, inward * .1F * in, -inward * 1.0F));
-                set(off, -.25F * in + .1F * reach, -inward * .1F * in, inward * (.15F * in + .2F * reach));
-            }
             case TIME_KNEEL -> {
                 // Dropped onto the knee: the sword fist drawn in to the chest, the other hand slapped onto the forward
                 // knee a little past it and settling.
