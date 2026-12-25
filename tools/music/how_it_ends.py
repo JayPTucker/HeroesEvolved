@@ -41,14 +41,23 @@ import what_the_sky_let_go as sky  # noqa: E402
 RATE = P.RATE
 
 
+MORE = 0.0                                                                     # how long the tries take, inside stopped time: everything after them is this much later
+
+
+def late(seconds):
+    """A time after the tries, as it was before there were any."""
+    return seconds + MORE
+
+
 def G(seconds):
     """A time in the second film (from his last line on), on the whole ending's clock."""
-    return 126.65 + seconds
+    return late(126.65) + seconds
 
 
 # The beats, in seconds.
-OFF, STOP, BACK, STAB, THRUST, BURST, CRACK = 16.1, 25.15, 29.35, 32.96, 38.23, 42.02, 51.9
-TALK, WORDS, STRIKE = 55.93, 102.6, G(0)
+OFF, STOP = 16.1, 25.15
+BACK, STAB, THRUST, BURST, CRACK = late(29.35), late(32.96), late(38.23), late(42.02), late(51.9)
+TALK, WORDS, STRIKE = late(55.93), late(102.6), G(0)
 THROWN, HOLE, SLIP, CLOCK, GONE, LEAP = G(4.2), G(8.0), G(27.29), G(32.77), G(37.18), G(39.6)
 SPACE, STRUCK, FALLING = G(84.0), G(91.5), G(104.4)
 LENGTH = FALLING + 9.0                                                         # its last chord dies away under the fall's first bars
@@ -58,18 +67,19 @@ LENGTH = FALLING + 9.0                                                         #
 class Bars:
     """A stretch of equal bars: at(bar, beat) in seconds."""
 
-    def __init__(self, start, end, count):
-        self.start, self.count, self.bar = start, count, (end - start) / count
+    def __init__(self, start, end, count, tries=99):
+        """`tries`: the bar before which MORE seconds go by outside these bars."""
+        self.start, self.count, self.tries, self.bar = start, count, tries, (end - start - (MORE if tries < count else 0)) / count
 
     def at(self, bar, beat=0.0):
-        return self.start + (bar + beat / 4) * self.bar
+        return self.start + (bar + beat / 4) * self.bar + (MORE if bar + beat / 4 >= self.tries - 1e-6 else 0)
 
     def beats(self, count):
         return count * self.bar / 4
 
 
 A = Bars(0, OFF, 4)                  # all of them on him; he has them; it builds in him
-B = Bars(OFF, STAB, 4)               # he goes off; bar 2 is where time stops, bar 3 is the way back
+B = Bars(OFF, STAB, 4, tries=3)      # he goes off; bar 2 is where time stops, and the tries; bar 3 is the way back
 C = Bars(STAB, BURST, 2)             # the one behind him; the last cut
 D = Bars(BURST, TALK, 4)             # the blade bursts; is it over?
 E = Bars(TALK, WORDS, 14)            # what they have to say to him
@@ -109,9 +119,9 @@ CHORDS = [(s.at(bar), chord) for s, chords in [
     (I, [Dm, Bb, FA, CG, Gm, FA, Eb, A7]), (J, [Dm9]), (K, [Bb, A7]), (L, [Dm]), (M, [Dm, Bb, FA, CG, BbD, GmD, Dm9, Gm, FA, Eb, As]),
     (N, [Dm9, BbD, GmD, BbD, Dm])] for bar, chord in enumerate(chords)]
 
-SWELL = [(0, .34), (5.3, .42), (9, .46), (13, .6), (OFF, .88), (20, .8), (23.5, .78), (STOP, .66), (STOP + 2.2, .40), (BACK, .36), (31.4, .48), (STAB, .56), (35, .46), (THRUST, .56),
-         (BURST, .88), (44.5, .62), (47.5, .4), (CRACK, .38), (TALK, .34), (66, .36), (73, .44), (80, .54), (88, .68), (E.at(10), .84), (E.at(12), .92), (E.at(13), .78), (WORDS, .54), (107, .38),
-         (118, .42), (STRIKE, .48), (THROWN, .64), (HOLE, .88), (HOLE + 2.5, .68), (146, .74), (152, .9), (SLIP + .4, .84), (SLIP + 2.8, .5), (CLOCK, .46), (GONE - .3, .84), (GONE + 1.2, .66),
+SWELL = [(0, .34), (5.3, .42), (9, .46), (13, .6), (OFF, .88), (20, .8), (23.5, .78), (STOP, .66), (STOP + 2.2, .40), (BACK, .36), (late(31.4), .48), (STAB, .56), (late(35), .46), (THRUST, .56),
+         (BURST, .88), (late(44.5), .62), (late(47.5), .4), (CRACK, .38), (TALK, .34), (late(66), .36), (late(73), .44), (late(80), .54), (late(88), .68), (E.at(10), .84), (E.at(12), .92), (E.at(13), .78), (WORDS, .54), (late(107), .38),
+         (late(118), .42), (STRIKE, .48), (THROWN, .64), (HOLE, .88), (HOLE + 2.5, .68), (late(146), .74), (late(152), .9), (SLIP + .4, .84), (SLIP + 2.8, .5), (CLOCK, .46), (GONE - .3, .84), (GONE + 1.2, .66),
          (LEAP - .3, .74), (LEAP, .96), (M.at(1.5), .88), (M.at(2.5), .62), (M.at(3.5), .4), (M.at(5), .42), (M.at(6), .54), (M.at(7), .7), (M.at(8), .84), (M.at(9), .98), (M.at(10), .84),
          (SPACE, .5), (SPACE + 3, .36), (STRUCK, .34), (STRUCK + 5, .28), (FALLING - 2, .28), (FALLING, .32), (FALLING + 4, .2), (LENGTH, .02)]
 
@@ -485,23 +495,23 @@ CALLS = [
     (17.18, [("A4", .32), ("C5", 2.77), ("Bb4", 1.7)], .92, "near"),                                 # the fire takes them
     (22.38, [("C5", .32), ("D5", 3.0), ("C5", 1.9)], .86, "near"),                                   # time stops while he holds it, and he comes down off it alone
     (BURST + .38, [("Bb4", .32), ("C5", 2.6), ("Bb4", .48), ("A4", 1.9)], .85, "near"),              # the blade
-    (50.89, [("D4", .32), ("E4", 2.2), ("D4", 1.5)], .3, "far"),
-    (70.39, [("G4", .32), ("Bb4", 2.3), ("A4", 1.5)], .28, "far"),
-    (86.48, [("G4", .32), ("A4", 2.2), ("G4", 1.5)], .5, "far"),
-    (95.91, [("C5", .32), ("D5", 2.6), ("Bb4", .95), ("A4", 1.9)], .92, "near"),                     # it stops here
-    (107.79, [("G4", .32), ("A4", 2.5), ("G4", 1.5)], .28, "far"),
-    (115.81, [("F4", .32), ("G4", 2.9), ("F4", 1.6)], .28, "far"),
+    (late(50.89), [("D4", .32), ("E4", 2.2), ("D4", 1.5)], .3, "far"),
+    (late(70.39), [("G4", .32), ("Bb4", 2.3), ("A4", 1.5)], .28, "far"),
+    (late(86.48), [("G4", .32), ("A4", 2.2), ("G4", 1.5)], .5, "far"),
+    (late(95.91), [("C5", .32), ("D5", 2.6), ("Bb4", .95), ("A4", 1.9)], .92, "near"),                     # it stops here
+    (late(107.79), [("G4", .32), ("A4", 2.5), ("G4", 1.5)], .28, "far"),
+    (late(115.81), [("F4", .32), ("G4", 2.9), ("F4", 1.6)], .28, "far"),
     (SLIP + .48, [("A4", .32), ("C5", 2.6), ("Bb4", .35), ("A4", 1.7)], .92, "near"),                # she slips
     # From here to the end of the island as in the sample the user said was going the right way (December 25, 2026).
-    (166.62, [("Bb4", 1.0), ("C5", .62), ("Bb4", .3), ("A4", 2.1)], 1, "near"),                      # he goes after her
-    (174.55, [("F4", .32), ("G4", 2.45), ("F4", 1.0)], .72, "near"),                                 # and from here the island: far apart
-    (182.75, [("D4", .32), ("E4", 2.2), ("D4", 1.7)], .6, "far"),
-    (187.05, [("G4", .32), ("A4", 2.3), ("G4", .85), ("F4", 1.6)], .74, "near"),
-    (194.85, [("Bb4", .32), ("C5", 2.55), ("Bb4", .75), ("A4", 1.7)], .9, "near"),
-    (202.5, [("C5", .32), ("D5", 2.7), ("C5", .6), ("Bb4", .45), ("A4", 2.3)], 1, "near"),
-    (209.42, [("G4", .32), ("Bb4", 2.1), ("A4", 1.6)], .4, "far"),
-    (219.4, [("G4", .32), ("A4", 1.9), ("G4", 1.2)], .28, "far"),
-    (225.11, [("D4", .32), ("E4", 2.0), ("D4", 1.7)], .22, "far"),
+    (late(166.62), [("Bb4", 1.0), ("C5", .62), ("Bb4", .3), ("A4", 2.1)], 1, "near"),                      # he goes after her
+    (late(174.55), [("F4", .32), ("G4", 2.45), ("F4", 1.0)], .72, "near"),                                 # and from here the island: far apart
+    (late(182.75), [("D4", .32), ("E4", 2.2), ("D4", 1.7)], .6, "far"),
+    (late(187.05), [("G4", .32), ("A4", 2.3), ("G4", .85), ("F4", 1.6)], .74, "near"),
+    (late(194.85), [("Bb4", .32), ("C5", 2.55), ("Bb4", .75), ("A4", 1.7)], .9, "near"),
+    (late(202.5), [("C5", .32), ("D5", 2.7), ("C5", .6), ("Bb4", .45), ("A4", 2.3)], 1, "near"),
+    (late(209.42), [("G4", .32), ("Bb4", 2.1), ("A4", 1.6)], .4, "far"),
+    (late(219.4), [("G4", .32), ("A4", 1.9), ("G4", 1.2)], .28, "far"),
+    (late(225.11), [("D4", .32), ("E4", 2.0), ("D4", 1.7)], .22, "far"),
 ]
 # Behind them, one note from nothing and back, so slow that nobody hears it begin: (when, note, seconds, how hard).
 SWELLS = [(M.at(3, 1), "A4", 8.5, .5), (M.at(5, 2), "F4", 8.0, .55), (STOP - .6, "A4", 6.5, .5)]
