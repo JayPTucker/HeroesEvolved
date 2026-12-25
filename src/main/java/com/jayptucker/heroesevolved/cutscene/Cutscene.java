@@ -17,6 +17,7 @@ public enum Cutscene {
     FALL("fall", "The fall to the new world", "eyes open in the sky, the fall, the strike", "you come round on the ground where you would have landed"),
     VOLUME("volume", "Volume Two: \"Powerless\"", "the volume's title on the ground, you in your crater, and the chapter's before the flaring sun (after the fall, so not without it)",
             "you come round as soon as you have struck"),
+    THRONE("throne", "\"They're here\"", "after the title, somewhere else: an Endborn runs to the First in its throne room with the news (after the fall, so not without it)", "you come round after the title"),
     PLUNGE("plunge", "Dragged into the End portal", "something under it hauls everyone in, and they fall through space", "the portal only opens, and they step in"),
     GREETING("greeting", "The Dragon speaks", "spat out over the island, and what it says before the fight", "the fight begins as they come down"),
     CHAPTER_THREE("chapterthree", "Chapter Three: \"103 Years Ago...\"", "the volume's title on the street and the chapter's before the held blast, as they land in the stopped second (once for each player)",

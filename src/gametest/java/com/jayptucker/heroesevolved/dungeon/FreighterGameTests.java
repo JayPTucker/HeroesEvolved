@@ -128,8 +128,7 @@ public final class FreighterGameTests {
     public static void skipTo(Run run, int room) {
         run.site.open = room;
         for (int i = 0; i < room; i++) {
-            var g = ROOMS.get(i).gate();
-            Sealed.working(() -> { for (BlockPos p : BlockPos.betweenClosed(run.world(g.minX(), g.minY(), g.minZ()), run.world(g.maxX(), g.maxY(), g.maxZ()))) run.level.setBlock(p, Blocks.AIR.defaultBlockState(), 2); });
+            for (var g : run.plan.gates(i)) Sealed.working(() -> { for (BlockPos p : BlockPos.betweenClosed(run.world(g.minX(), g.minY(), g.minZ()), run.world(g.maxX(), g.maxY(), g.maxZ()))) run.level.setBlock(p, Blocks.AIR.defaultBlockState(), 2); });
         }
     }
 
@@ -145,6 +144,14 @@ public final class FreighterGameTests {
             var room = ROOMS.get(i);
             for (var box : List.of(room.inside(), room.gate())) for (int x = box.minX(); x <= box.maxX(); x++) for (int y = box.minY(); y <= box.maxY(); y++) for (int z = box.minZ(); z <= box.maxZ(); z++)
                 h.assertTrue(blue.draws(x, y, z), "Every cell of the " + room.id() + " is sealed: " + x + " " + y + " " + z);
+        }
+        for (var side : SIDES) {
+            var boxes = new ArrayList<>(side.inside());
+            boxes.add(side.hatch());
+            for (var box : boxes) for (int x = box.minX(); x <= box.maxX(); x++) for (int y = box.minY(); y <= box.maxY(); y++) for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                h.assertTrue(blue.draws(x, y, z), "Every cell of the " + side.id() + " is sealed: " + x + " " + y + " " + z);
+                h.assertTrue(box != side.hatch() || blue.state(x, y, z).isAir(), "Its hatch is drawn open, for the ship to shut: " + x + " " + y + " " + z);
+            }
         }
         Object[][] marks = {{"breaker:0", HOLD, 1}, {"breaker:1", HOLD, 1}, {"breaker:2", HOLD, 1}, {"spawn:hold", HOLD, 3}, {"machine:hold", HOLD, 1}, {"lurk", CREW, 3}, {"lurk:gifted", CREW, 1},
                 {"spawn:hauler", ENGINE, 2}, {"spawn:gifted", ENGINE, 1}, {"machine:engine", ENGINE, 1}, {"spawn:navigator", AFTER, 1}, {"chest:log", FOREPEAK, 1}, {"chest:mess", CREW, 1}, {"chest:ore", LOCKER, 1}};
@@ -263,6 +270,72 @@ public final class FreighterGameTests {
             h.assertTrue(level.getBlockState(air).getDestroySpeed(level, air) >= 0 && level.destroyBlock(air, false), "And taken up");
         });
         done(h);
+    }
+
+    /** Every open cell that can be reached from {@code from}, by walking, climbing, flying or crawling. */
+    private static Set<BlockPos> reached(Run run, BlockPos from) {
+        Set<BlockPos> seen = new HashSet<>(Set.of(from));
+        ArrayDeque<BlockPos> open = new ArrayDeque<>(seen);
+        while (!open.isEmpty()) {
+            BlockPos c = open.poll();
+            for (Direction d : Direction.values()) {
+                BlockPos n = c.relative(d), at = run.world(n.getX(), n.getY(), n.getZ());
+                if (n.getX() < -6 || n.getX() > LENGTH + 2 || n.getY() < -2 || n.getY() > 36 || n.getZ() < -3 || n.getZ() > WIDTH + 2 || seen.contains(n)) continue;
+                if (run.level.getBlockState(at).isCollisionShapeFullBlock(run.level, at)) continue;
+                seen.add(n); open.add(n);
+            }
+        }
+        return seen;
+    }
+
+    /**
+     * The throne room over the crew deck (newworld/ThroneGeometry): shut off from all of her until the crew deck is won, and
+     * whoever gets in sooner is put back; then the hatch at the foot of its stair opens with the gate, and it can be walked up to.
+     */
+    @GameTest(template = "rewind_empty", batch = "dungeon_throne", timeoutTicks = 200)
+    public static void theThroneRoomOpensOnceTheCrewDeckIsWon(GameTestHelper h) {
+        Run run = stand(h);
+        BlockPos hall = new BlockPos(55, 10, MIDDLE), crew = new BlockPos(ROOMS.get(CREW).inside().getCenter().getX(), 5, MIDDLE);
+        ServerPlayer p = player(run, 9.5, 3, 11.5);
+        tryNow(h, () -> {
+            h.assertTrue(run.plan.room(hall.getX(), hall.getY(), hall.getZ()) == CREW + 1, "It is past the crew deck");
+            skipTo(run, CREW);
+            Set<BlockPos> from = reached(run, hall);
+            for (BlockPos c : from) h.assertTrue(run.plan.room(c.getX(), c.getY(), c.getZ()) == CREW + 1 || c.getX() >= 58 && c.getX() <= 63 && c.getZ() >= 18, "A way out of it at " + c.toShortString());
+            h.assertTrue(!from.contains(crew), "Not to the crew deck");
+        });
+        then(h, 5, () -> p.setPos(run.world(55.5, 9.1, 11.5)));
+        then(h, 12, () -> {
+            h.assertTrue(run.room(p.position()) != CREW + 1, "Nobody is in it before then: room " + run.room(p.position()));
+            run.site.open = CREW;
+            run.won();
+        });
+        then(h, 12 + 70, () -> {
+            h.assertTrue(run.opened(CREW), "The crew deck is won");
+            Set<BlockPos> from = reached(run, crew);
+            h.assertTrue(from.contains(hall), "And there is a way up to it");
+            // On foot: a step at a time, with room for a head.
+            Set<BlockPos> walked = new HashSet<>(Set.of(new BlockPos(62, 3, 17)));
+            ArrayDeque<BlockPos> open = new ArrayDeque<>(walked);
+            while (!open.isEmpty()) {
+                BlockPos c = open.poll();
+                for (Direction d : Direction.Plane.HORIZONTAL) for (int up = 1; up >= -3; up--) {
+                    BlockPos n = c.relative(d).above(up);
+                    if (!clear(run, n) || !clear(run, n.above()) || clear(run, n.below()) || up > 0 && !clear(run, c.above(2))) continue;
+                    if (n.getX() < 40 || n.getX() > 75 || !walked.add(n)) continue;
+                    open.add(n);
+                }
+            }
+            h.assertTrue(walked.contains(new BlockPos(55, 9, MIDDLE)), "It can be walked up");
+            done(h);
+        });
+    }
+    /** Whether somebody's feet or head could be in this cell. */
+    private static boolean clear(Run run, BlockPos c) {
+        BlockPos at = run.world(c.getX(), c.getY(), c.getZ());
+        BlockState s = run.level.getBlockState(at);
+        // (A stair or a slab is stood on, not in.)
+        return s.getCollisionShape(run.level, at).isEmpty();
     }
 
     // ------------------------------------------------------------------ rooms in order

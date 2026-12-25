@@ -874,8 +874,11 @@ public final class LastCutFilm {
 
     @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event) { if (playing()) event.setCanceled(true); }
 
-    /** The letterbox; in from black, a white flash as the blade bursts, a dip as the hole takes you, and out to black. */
-    @SubscribeEvent public static void bars(RenderGuiEvent.Post event) {
+    /**
+     * The letterbox; in from black, a white flash as the blade bursts, a dip as the hole takes you, and out to black. Under the
+     * box of what is said (at the same priority as that one, the bar covered every line but the name over it).
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH) public static void bars(RenderGuiEvent.Post event) {
         if (!playing()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         float t = LastCutClient.t(partial), in = inside(partial);
