@@ -38,8 +38,9 @@ public final class EndMoves {
         if(paid)EndChannel.cancel(p);
         return paid;
     }
-    /** The altars' lift: whoever crouches beside one is carried up off the ground. */
+    /** The altars' lift: whoever crouches beside one is carried up off the ground; and the linked pillars' own, up on to their tops. */
     public static void lift(EndBattle.Encounter e){
+        if(e.stage==EndBattle.DRAGON&&e.seal!=null)for(ServerPlayer p:e.fighters())e.seal.spires.lift(p);
         for(int i=0;i<e.data.anchors.size();i++){
             Vec3 at=e.data.anchors.get(i).add(6,-2,0);
             for(ServerPlayer p:e.fighters())if(p.isShiftKeyDown()&&p.position().multiply(1,0,1).distanceToSqr(at.multiply(1,0,1))<9&&p.getY()<e.data.floor+60){Vec3 velocity=p.getDeltaMovement().multiply(.8,1,.8);p.setDeltaMovement(velocity.x,Math.min(1.2,velocity.y+.18),velocity.z);p.fallDistance=0;p.hurtMarked=true;}

@@ -56,7 +56,7 @@ public final class SealBrood {
     /** Plans a spew from {@code mouth}: where each wing will take wing (over the fighter it will hunt), marked by arcs. */
     boolean plan(Vec3 mouth, int fill) {
         planned.clear(); plannedFor.clear();
-        var people = seal.fighters();
+        var people = seal.below();
         int n = count();
         if (n <= 0 || people.isEmpty()) return false;
         for (int i = 0; i < n; i++) {
@@ -108,7 +108,7 @@ public final class SealBrood {
         live();
         if (nextShed < 0 || seal.e.clock < nextShed) return;
         if (!seal.fighting() || seal.e.still || seal.e.transition > 0 || seal.crash > 0) return;
-        var people = seal.fighters();
+        var people = seal.below();
         if (people.isEmpty()) return;
         nextShed = seal.e.clock + SealGeometry.shedEvery(seal.phase(), people.size());
         if (live() < cap()) shed(people);
@@ -133,7 +133,7 @@ public final class SealBrood {
 
     /** The fighter a wing hunts: its own if still fighting, or the next by its place in the brood. */
     ServerPlayer fighterFor(Riftwing wing) {
-        var people = seal.fighters();
+        var people = seal.below();
         return people.isEmpty() ? null : people.get(Math.floorMod(wing.index, people.size()));
     }
     /** Only so many dive at once: the rest wait their turn. */

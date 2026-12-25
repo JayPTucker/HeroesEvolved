@@ -312,12 +312,13 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.endgame.EndBattle.active() || com.jayptucker.heroesevolved.endportal.Plunge.running(), player,
                 "Start fight", "Advance phase", "Break its locks", "Ground it", "Finish Dragon", "Spew brood",
                 "Skip to the change", "Skip to Sylar's fight", "Finish Sylar", "Skip the last cut and his words", "Skip to the hole",
-                "Bring Peter and Claire", "Drag in everyone near them", "Skip to him draining their armor"));
+                "Bring Peter and Claire", "Drag in everyone near them", "Skip to him draining their armor",
+                "Drop the two domes", "Break every tower crystal", "Put them on a linked pillar"));
         // Each of the Dragon's moves by itself, at the selected player (endgame/SealFight.OPERATOR).
         out.add(entry("dragon_moves", "End: the Dragon's moves", true, near + " / each move is aimed at the selected player; cancel: ends the End fight",
                 com.jayptucker.heroesevolved.endgame.EndBattle.dragonStatus(), com.jayptucker.heroesevolved.endgame.EndBattle.dragonFights(), player,
                 "Rift Dive", "Breath run", "Starfall", "Chain harpoon", "Chain Sweep (phase 1)", "Bite", "Tail", "Wing buffet", "Scorch", "Rush", "Roar", "Leap",
-                "Undertow", "Snatch", "Maelstrom", "Gale", "The Unmaking", "Shackles (2+ players)"));
+                "Undertow", "Snatch", "Maelstrom", "Gale", "The Unmaking", "Spire Swoop (someone on a pillar)", "Shackles (2+ players)"));
         // Each of his moves by itself, at the selected player (endgame/InheritanceMoves).
         out.add(entry("inheritance", "End: Sylar's moves", true, near + " / each move is aimed at the selected player; cancel: ends the End fight",
                 com.jayptucker.heroesevolved.endgame.EndBattle.sylarStatus(), com.jayptucker.heroesevolved.endgame.EndBattle.sylarFights(), player,

@@ -33,7 +33,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   the first-person hands (cancel `RenderGuiEvent.Pre` instead); zombies burn at noon (use a husk), and the first frames
   after loading can show an unrendered sky.
 - **The End's two fights, a move at a time (December 22, 2026):** `tools/seal-preview.init.gradle` (the Dragon: every move, a
-  knot breaking, each phase's body, the small Dragons, the fall and the change; `-PsealOnly=sweep,undertow`) and
+  knot breaking, the linked pillars (`spires`, `spire_dome`, `spire_guards`, `spire_swoop`, `spire_fuse` and the rest, in the
+  order they have to go), each phase's body, the small Dragons, the fall and the change; `-PsealOnly=sweep,undertow`) and
   `tools/inheritance-preview.init.gradle` (Sylar: every move with real opponents, both changes, his endings;
   `-PinheritOnly=talons,flay`). Each stages one move, holds the boss off between shots (`e.holdOff`) and photographs it from
   the side at the ticks its geometry class gives, so a changed windup moves its photographs with it. A party of four in

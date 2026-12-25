@@ -25,6 +25,13 @@ public record EndBattlePayload(EndView view) implements CustomPacketPayload {
         for(int i=0;i<n;i++){knots.add(b.readVarInt());health.add(b.readFloat());at.add(vec(b));}
         return new SealView(v[0],v[1],v[2],v[3],v[4],v[5],v[6],drag,List.copyOf(knots),List.copyOf(health),List.copyOf(at));
     }
+    private static void spires(RegistryFriendlyByteBuf b,SpireView v){
+        list(b,v.tops());list(b,v.feet());v.states().forEach(b::writeVarInt);b.writeVarInt(v.together()+1);b.writeVarInt(v.window());b.writeVarInt(v.standing());
+    }
+    private static SpireView spires(RegistryFriendlyByteBuf b){
+        List<Vec3> tops=list(b),feet=list(b);List<Integer> states=new ArrayList<>();for(int i=0;i<tops.size();i++)states.add(b.readVarInt());
+        return new SpireView(tops,feet,List.copyOf(states),b.readVarInt()-1,b.readVarInt(),b.readVarInt());
+    }
     private static void duel(RegistryFriendlyByteBuf b,InheritanceView v){
         b.writeVarInt(v.flags());b.writeFloat(v.wear());for(int value:new int[]{v.ribs(),v.ending(),v.ghost(),v.ghostAge()})b.writeVarInt(value+1);
         vec(b,v.ghostAt());vec(b,v.ghostTo());
@@ -36,9 +43,9 @@ public record EndBattlePayload(EndView view) implements CustomPacketPayload {
         var v=p.view;
         for(int value:new int[]{v.stage(),v.phase(),v.clock(),v.stageAge(),v.boss(),v.dragon(),v.altar(),v.broken(),v.grounded()})b.writeInt(value);
         b.writeFloat(v.charge());b.writeFloat(v.floor());
-        vec(b,v.refuge());vec(b,v.feed());list(b,v.anchors());seal(b,v.seal());duel(b,v.duel());
+        vec(b,v.refuge());spires(b,v.spires());list(b,v.anchors());seal(b,v.seal());duel(b,v.duel());
     },b->new EndBattlePayload(new EndView(b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),b.readInt(),
-            b.readFloat(),b.readFloat(),vec(b),vec(b),list(b),seal(b),duel(b))));
+            b.readFloat(),b.readFloat(),vec(b),spires(b),list(b),seal(b),duel(b))));
     @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
     public static void handle(EndBattlePayload p,IPayloadContext context){context.enqueueWork(()->EndClientState.accept(p.view));}
 }

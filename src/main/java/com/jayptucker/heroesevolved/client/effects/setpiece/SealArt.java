@@ -314,6 +314,16 @@ final class SealArt {
                     if (run < 16) Refraction.streak(c, o.add(0, 2, 0), o.lerp(to, Math.min(1, run / 8)).add(0, 2, 0), .4F, 3.4F, .9F * (1 - run / 16), .3F, .2F, 1 - run / 16);
                 }
             }
+            // Along the top of a pillar: only the lane it sweeps splits, and the wind of it goes over after.
+            case SWOOP -> {
+                Radiance.rift(c, o, to, SpireGeometry.SWOOP_RADIUS * .85F, full, tint, alpha * cool, s);
+                float run = after + 6, length = (float) o.distanceTo(to);
+                if (run > 0) {
+                    slabs(c, o, way, length, SpireGeometry.SWOOP_RADIUS * .5F, length / 9, run, 26, .34F, seed);
+                    for (int i = 0; i < 5; i++) dust(c, o.lerp(to, (i + .5) / 5), .5F, 3.2F, run - i * 1.5F, 20, 5, 1.2F, run > i * 1.5F ? .38F : 0, DUST, seed + i);
+                    if (run < 16) Refraction.streak(c, o.add(0, 2.6, 0), o.lerp(to, Math.min(1, run / 9)).add(0, 2.6, 0), .4F, 3, .9F * (1 - run / 16), .3F, .2F, 1 - run / 16);
+                }
+            }
             case BREATH -> {
                 float gone = clamp(after / SealGeometry.RUN_TICKS, 0, 1);
                 Radiance.rift(c, o, to, SealGeometry.RUN_RADIUS * .85F, after < 0 ? p : 1 + Math.max(0, gone - .5F), tint, alpha * (1 - smooth(.8F, 1.2F, after / SealGeometry.RUN_TICKS)), s);

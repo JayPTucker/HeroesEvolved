@@ -60,10 +60,11 @@ public final class FixedInTime {
         if (e instanceof com.jayptucker.heroesevolved.story.actor.StoryActorEntity
                 || e instanceof com.jayptucker.heroesevolved.story.actor.CivilianEntity
                 || e instanceof com.jayptucker.heroesevolved.endgame.Riftwing
+                || e instanceof com.jayptucker.heroesevolved.endgame.SealboundEntity
                 || e instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity endborn && endborn.kept()
                 || e.getTags().contains(com.jayptucker.heroesevolved.story.sylar.SylarEntity.ECHO)
                 || e.getPersistentData().getBoolean(com.jayptucker.heroesevolved.wither.WitherMoves.BROOD)) return true;
-        // The End's crystals are its Dragon's: they feed the Seal's knots and heal the Dragon.
+        // The End's crystals are its Dragon's: they mend it.
         return e instanceof EndCrystal && e.level().dimension() == Level.END;
     }
 

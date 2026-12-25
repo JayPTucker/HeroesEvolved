@@ -95,6 +95,8 @@ final class TaczLink {
         }
         var from = bullet.position();
         var target = event.getHurtEntity().getBoundingBox().clip(from, from.add(bullet.getDeltaMovement()));
+        // Nor does one get under a dome on one of the End's linked pillars from outside it.
+        if (com.jayptucker.heroesevolved.endgame.SealSpires.stops(bullet, from, target.orElseGet(() -> event.getHurtEntity().getBoundingBox().getCenter()))) { event.setCanceled(true); return; }
         if (com.jayptucker.heroesevolved.story.sylar.SylarProjectiles.intercept(level, bullet, from,
                 target.orElseGet(() -> event.getHurtEntity().getBoundingBox().getCenter()))) {
             event.setCanceled(true); return;

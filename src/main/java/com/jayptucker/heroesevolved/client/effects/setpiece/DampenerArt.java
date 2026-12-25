@@ -64,17 +64,34 @@ final class DampenerArt {
             if (c.glow()) c.glow(center.add(0, 0.62, 0), 0.4F, HUM, alpha * 0.6F);
             return;
         }
+        dome(c, center, r, PI, floor, alpha, full ? 1 : 1.5F);
+        if (c.soft()) return;
+        // The emitter on top of the pylon breathes.
+        float breath = 0.65F + 0.35F * sin(time * 0.12F);
+        c.glow(center.add(0, 0.62, 0), 0.32F + 0.08F * breath, HUM, alpha * 0.45F * breath);
+        c.glow(center.add(0, 0.62, 0), 0.12F, CORE, alpha * 0.6F);
+        if (!full) c.ring(center.add(0, 0.55, 0), UP, 0.4F + r * 0.1F, 0.05F, 0, TWO_PI, CORE, alpha * 0.4F * (1 - grown));
+    }
+
+    /**
+     * The dome itself: the lattice, its foot on the {@code floor}, and what it swallows sliding in to the middle. The End's
+     * linked pillars wear it too (SpireArt), on open sky, so {@code strong} says how much of it shows; {@code bottom} is how
+     * far down it goes, from the top (PI for a whole sphere).
+     */
+    static void dome(Canvas c, Vec3 center, float r, float bottom, Vec3 floor, float alpha, float strong) {
+        if (c.solid()) return;
+        float time = c.time();
         Pattern lattice = minimal() ? PLAIN : LATTICE;
         if (c.soft()) {
             // The dome: a lattice that is brightest edge-on, faint where you look through it (or out of it).
-            c.shell(center, r, r, r, PI, SLATE, alpha * (full ? 0.18F : 0.26F), 0, lattice, time * 0.002F);
+            c.shell(center, r, r, r, bottom, SLATE, alpha * 0.18F * strong, 0, lattice, time * 0.002F);
             // Its foot on the ground, the edge a player has to cross.
             c.ring(floor, UP, r, 0.12F, 0, TWO_PI, STEEL, alpha * 0.45F);
             c.ring(floor, UP, r - 0.25F, 0.05F, 0, TWO_PI, SHADOW, alpha * 0.3F);
             return;
         }
         // The lattice's seams also catch a faint light, so the dome still shows against dark ground and at night.
-        c.shell(center, r, r, r, PI, HUM, alpha * (full ? 0.07F : 0.14F), 0, lattice, time * 0.002F);
+        c.shell(center, r, r, r, bottom, HUM, alpha * 0.07F * strong, 0, lattice, time * 0.002F);
         // Glow: rings sliding in from the edge to the pylon and going out, never out from it.
         int rings = minimal() ? 2 : 4;
         float period = 46;
@@ -88,11 +105,11 @@ final class DampenerArt {
         float scan = frac(time / 70F);
         float phi = scan * PI * 0.5F;
         c.ring(center.add(0, r * cos(phi), 0), UP, r * sin(phi), 0.04F, 0, TWO_PI, HUM, alpha * 0.22F * sin(scan * PI));
-        // The emitter on top of the pylon breathes.
-        float breath = 0.65F + 0.35F * sin(time * 0.12F);
-        c.glow(center.add(0, 0.62, 0), 0.32F + 0.08F * breath, HUM, alpha * 0.45F * breath);
-        c.glow(center.add(0, 0.62, 0), 0.12F, CORE, alpha * 0.6F);
-        if (!full) c.ring(center.add(0, 0.55, 0), UP, 0.4F + r * 0.1F, 0.05F, 0, TWO_PI, CORE, alpha * 0.4F * (1 - grown));
+    }
+    /** The same lattice coming down as it goes out: {@code r} round, {@code high} tall. */
+    static void sheet(Canvas c, Vec3 center, float r, float high, float alpha) {
+        if (c.soft()) c.shell(center, r, high, r, HALF_PI + 0.1F, STEEL, 0.4F * alpha, 0.1F, minimal() ? PLAIN : LATTICE, c.time() * 0.002F);
+        if (c.glow()) c.shell(center, r, high, r, HALF_PI + 0.1F, HUM, 0.3F * alpha, 0.1F, minimal() ? PLAIN : LATTICE, c.time() * 0.002F);
     }
 
     /** How far the projector had spun when the server sent this copy. */

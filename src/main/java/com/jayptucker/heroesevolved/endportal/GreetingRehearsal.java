@@ -105,7 +105,7 @@ public final class GreetingRehearsal implements Rehearsal {
     /** What the fight would tell their client of it: how to hold its body. */
     private void view(ServerPlayer p) {
         PacketDistributor.sendToPlayer(p, new EndBattlePayload(new EndView(EndBattle.GREETING, 1, 0, greeting.t(), dragon.getId(), dragon.getId(), -1, 0, greeting.grounded() ? 1 : 0, 0,
-                FLOOR, Vec3.ZERO, Vec3.ZERO, List.of(), greeting.view(SealView.EMPTY), InheritanceView.EMPTY)));
+                FLOOR, Vec3.ZERO, com.jayptucker.heroesevolved.endgame.SpireView.EMPTY, List.of(), greeting.view(SealView.EMPTY), InheritanceView.EMPTY)));
     }
 
     @Override public void end(ServerPlayer p) {
