@@ -11,7 +11,9 @@ the notes, the singer and every gain (FIXED) are the ones they heard. They heard
 
 The clock is seconds from LEAD before the fall begins. The title is the second half of What the Sky Let Go's tune on its own chords: its top
 note falls as CHAPTER ONE appears, and it stops on the chord before home. The king has two notes a half step apart, and is cut off as he
-gives his order. The two silences in it, at the strike and after the order, are meant, and the user kept them.
+gives his order: the one silence in it, and the user kept it. There was another at the strike ("if we can fill in the gap from when the
+music stops after the crash landing, then its pretty solid"), so now the climb comes down on the chord it was climbing to, and that rings on
+under the title's first bar (`strike`).
 """
 import os
 import sys
@@ -39,8 +41,8 @@ FALLING, LANDED, TITLE, THRONE, SAYS, ANSWERS, ORDERED, WAKES = LEAD, G(112.8), 
 LENGTH = WAKES + .5
 FRAMES = int(LENGTH * RATE)
 BAR = 3.78                                                                     # the title: 63 beats a minute
-SILENT = [(0, FALLING, .001), (LANDED, TITLE - 1.1, .05), (ORDERED, LENGTH, .06)]
-CUES = [("falling", FALLING, LANDED), ("volume_two", TITLE - 1.1, THRONE), ("find_out", THRONE, ORDERED)]
+SILENT = [(0, FALLING, .001), (ORDERED, LENGTH, .06)]
+CUES = [("falling", FALLING, LANDED), ("volume_two", LANDED, THRONE), ("find_out", THRONE, ORDERED)]
 
 
 def blank():
@@ -264,7 +266,36 @@ def drums():
     return {"drums": out, "cymbal": metal}
 
 
-PLAYED = {"piano": piano, "singer": singer, "beds": beds, "violins": violins, "cellos": cello_song, "horns": horns, "ticking": ticking, "air": air, "crowd": crowd,
+def strike():
+    """They hit the ground: home, from the chord the whole fall leaned on, and nobody lets go of it until the title has begun."""
+    import kit
+    parts = before.sing_calls([(LANDED - .5, [("A4", .5), ("D5", 1.2, .3), ("A4", 1.2, .9)], .8, "near")], [], FRAMES, seed=190)
+    out = {name: blank() for name in ("bed", "basses", "sub", "violins", "horns", "piano_hands", "voices", "drums")}
+    out["voice"] = parts["voice"]
+    long = title(1) - LANDED + .2
+    dies = [(0, 1), (.5, .86), (1.2, .54), (2.35, .28), (4, .16), (long, .08)]      # (small by the time the piano has the tune)
+    P.Strings("basses", .15, .1, 61).play(out["basses"], LANDED - .02, "D1", long, dies, attack=.05, release=1.4)
+    for note in ("D2", "A2"):
+        P.Strings("cellos", .3, .28, 62).play(out["bed"], LANDED - .02, note, long, dies, attack=.03, release=1.4)
+    for note in ("F3", "A3", "D4"):
+        P.Strings("violas", .35, -.12, 63).play(out["bed"], LANDED - .02, note, long, dies, attack=.05, release=1.4)
+    for note, v in (("A5", 1), ("D5", .9)):
+        P.Strings("violins", .4, -.25, 64).play(out["violins"], LANDED - .02, note, 2.6, [(0, v), (.6, .7 * v), (1.4, .45 * v), (2.6, .2 * v)], attack=.05, release=1.8)
+    for note in ("D3", "A3", "D4"):
+        P.Strings("horns", .25, -.15, 65).play(out["horns"], LANDED - .03, note, 1.7, [(0, 1), (.8, .6), (1.7, .26)], attack=.05, release=1.6)
+    p = P.Piano()
+    for note, v in (("D1", 1), ("D2", .94), ("A2", .7)):
+        p.play(out["piano_hands"], LANDED, note, 6, v)
+    P.cloud(out["voices"], LANDED - .05, 1.3, ["D3", "F3", "A3"], "choir:ah", .8, .1, 3.0, .35, 2800, seed=163, side=.75)
+    for name, tone, v, gain in (("bass_drum", 420, 1, 1.25), ("gong", 1500, .85, .7)):
+        P.put(out["drums"], LANDED, P.lowpass(P.seated(kit.hits(name).render(v), .15), tone, 2) * P.db(-22 * (1 - v)) * gain)
+    t = np.arange(int(3.5 * RATE)) / RATE                                      # the sine under it
+    x = np.sin(2 * np.pi * P.hz(26) * t) * np.clip(t / .02, 0, 1) * np.exp(-t / 1.1) * np.clip((3.5 - t) / .3, 0, 1) * .1
+    P.put(out["sub"], LANDED, np.stack([x, x], axis=1).astype(np.float32))
+    return out
+
+
+PLAYED = {"strike": strike, "piano": piano, "singer": singer, "beds": beds, "violins": violins, "cellos": cello_song, "horns": horns, "ticking": ticking, "air": air, "crowd": crowd,
           "drums": drums}
 # bus: (not used here, low cut, high shelf corner and dB, hall, far, width); how loud each is stands in FIXED.
 DESK = {

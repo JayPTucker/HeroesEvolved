@@ -3,7 +3,7 @@
     SCORE = desk.Score("how_it_ends", seconds, PLAYED, DESK, silent=[...])
     if __name__ == "__main__": SCORE.main()
 
-PLAYED is {name: function}, each giving {bus: (frames, 2)}; DESK is {bus: (loudness of its loudest ten seconds in LUFS, low cut,
+PLAYED is {name: function}, each giving {bus: (frames, 2)} (several may play into one bus); DESK is {bus: (loudness of its loudest ten seconds in LUFS, low cut,
 high shelf corner and dB, hall, far, width)}. `silent` is where there is no music at all, [(from, to, seconds it takes to go)]: what was ringing
 when a silence begins never comes back after it. `fixed` pins every gain ({bus: dB, "master": dB, "after": dB}), for a score whose sound is
 settled and must stay as it was heard whatever else is written round it.
@@ -59,13 +59,14 @@ class Score:
         for part, x in self.played[name]().items():
             if not np.isfinite(x).all():
                 raise ValueError("%s: not a number somewhere" % part)
-            np.save(os.path.join(self.parts, part + ".npy"), x)
+            np.save(os.path.join(self.parts, name + "." + part + ".npy"), x)
         return "%s %.0f s" % (name, time.time() - began)
 
     # ---- mixing
 
     def load(self, name):
-        return np.load(os.path.join(self.parts, name + ".npy")).astype(np.float64)
+        files = [os.path.join(self.parts, "%s.%s.npy" % (part, name)) for part in self.played]
+        return sum(np.load(f).astype(np.float64) for f in files if os.path.exists(f))
 
     def apart(self, x, effect):
         """An echo or a room, for each stretch between two silences by itself."""

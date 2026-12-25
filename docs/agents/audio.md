@@ -176,7 +176,12 @@ again. Rules from it:
 - **Put a new part beside the part they like, in thirds of an octave:** loud with loud and quiet with quiet are within about 2 dB from 40 Hz to 6 kHz now.
 - **Look for rubs before playing:** list each melody note that lies a half step from a note of the chord under it for over .8 s. A
   major seventh on top is the sound of this music; the same half step inside one octave is a mistake.
-- **A note that rings into a real silence** (there are two in the landing, and the user kept them) must not come back after it. `desk.Score.put` ends
+- **A climb must land.** The fall climbed for eight seconds and stopped dead at the strike; the user: "if we can fill in the gap from when the music stops
+  after the crash landing, then its pretty solid after that". It comes down on the chord it was climbing to now (`the_landing.strike`), no quieter than
+  the climb, and is within 5 dB of what was there before by the time the piano has the title's tune.
+- **To add to a recording they like, lay only the new notes over it,** through the same desk with the same pinned gains (`desk.Score` with a
+  part of its own): nothing else can change.
+- **A note that rings into a real silence** (there is one in the landing, after the king's order, and the user kept it) must not come back after it. `desk.Score.put` ends
   it inside the silence, and `desk.Score.apart` gives each stretch its own echo and room.
 - **Read the beats off the film's own sound** (rises of 7 dB in 40 ms), not off pictures two seconds apart.
 - **The second reference's calls (l1-E6pZtW-4, 3:00 to 4:50), measured:** up a step, still for 2 s, down again; 12 to 25 s apart;
