@@ -164,7 +164,7 @@ public final class GirdersFilm {
             // Down among them, with the sky over their heads; in on the sun as it is struck; and out again before what comes out of it.
             Up at = up();
             Vec3 on = at.to.subtract(at.from).normalize(), sun = sun(), under = sun.add(0, -.05, 0).normalize();
-            return shot(at.from.add(on.multiply(1, 0, 1).scale(.3 * k(t, SKY, GOD))), at.from.add(on.lerp(under, close(t)).normalize().scale(20)));
+            return shot(at.from, at.from.add(on.lerp(under, close(t)).normalize().scale(20)));
         }
         if (t < QUAKE) return hers(t);
         if (t < ROPE - 2) {
@@ -245,6 +245,7 @@ public final class GirdersFilm {
         for (int i = 1; i < heads.length; i++) { Vec3 m = mark(i - 1); heads[i] = at(m.x, 2.6, m.z); }
         Up best = null;
         double most = -1000;
+        long began = System.nanoTime();
         for (int hour = EARLY; hour <= LATE; hour += 250) {
             Vec3 sun = FlareSkyRenderer.sunAt(hour), flat = new Vec3(sun.x, 0, sun.z).normalize(), side = new Vec3(-flat.z, 0, flat.x);
             double high = Math.toDegrees(Math.asin(Mth.clamp(sun.y, -1, 1)));
@@ -255,7 +256,7 @@ public final class GirdersFilm {
                 if (!open(eye) || !clear(eye, eye.add(sun.scale(90)))) continue;
                 double score = hourly - Math.abs(across) * .04;
                 // Room round it for what comes out of it, and for what goes in.
-                for (Vec3 off : new Vec3[] {side.scale(.08), side.scale(-.08), new Vec3(0, .08, 0), new Vec3(0, -.08, 0)}) if (!clear(eye, eye.add(sun.add(off).normalize().scale(90)))) score -= 1.6;
+                for (Vec3 off : new Vec3[] {side.scale(.08), side.scale(-.08), new Vec3(0, .08, 0), new Vec3(0, -.08, 0), side.scale(.07).add(0, .07, 0), side.scale(-.07).add(0, .07, 0), side.scale(.07).add(0, -.07, 0), side.scale(-.07).add(0, -.07, 0)}) if (!clear(eye, eye.add(sun.add(off).normalize().scale(90)))) score -= .9;
                 for (Vec3 off : new Vec3[] {side.scale(.17), side.scale(-.17), new Vec3(0, .2, 0)}) if (!clear(eye, eye.add(sun.add(off).normalize().scale(90)))) score -= .6;
                 for (Vec3 off : new Vec3[] {side.scale(.32), side.scale(-.32), new Vec3(0, .4, 0)}) if (!clear(eye, eye.add(sun.add(off).normalize().scale(90)))) score -= .25;
                 double low = 90;
@@ -281,7 +282,7 @@ public final class GirdersFilm {
             Vec3 sun = FlareSkyRenderer.sunAt(real), eye = at(3.4, 2.6, -4);
             best = new Up(Mth.clamp(real, 3000, 9000), eye, eye.add(sun.scale(20)), 74);
         }
-        HeroesEvolved.LOGGER.info("The day the sun is struck: seen at {} (it is {}), from {} looking {}, {} wide ({})", best.hour, real, best.from, best.to.subtract(best.from).normalize(), Math.round(best.wide), Math.round(most * 100) / 100.0);
+        HeroesEvolved.LOGGER.info("The day the sun is struck: seen at {} (it is {}), from {} looking {}, {} wide ({}, in {} ms)", best.hour, real, best.from, best.to.subtract(best.from).normalize(), Math.round(best.wide), Math.round(most * 100) / 100.0, (System.nanoTime() - began) / 1_000_000);
         return best;
     }
     /** Nothing at all is in the way from {@code a} to {@code b}. */

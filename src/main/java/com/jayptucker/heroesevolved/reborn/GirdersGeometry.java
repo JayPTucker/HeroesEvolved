@@ -17,7 +17,7 @@ public final class GirdersGeometry {
     /** She walks backwards under the load between these, talking. */
     public static final int WALKS = 22, WALKED = 136;
     /** What she says there, and what she never gets to the end of: there is time to read the one before the other is up. */
-    public static final int CRY = 6, ONES = 108;
+    public static final int CRY = 6, ONES = 122;
     /** The bang, before the last word of it: everything of the strike is counted from it ({@link StrikeGeometry}). */
     public static final int BANG = 146;
     /** The lens goes up to the sky with them; the light goes into the sun; it comes down again to her face, and she has something to say. */

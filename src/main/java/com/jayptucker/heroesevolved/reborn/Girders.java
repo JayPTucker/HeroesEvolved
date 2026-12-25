@@ -499,6 +499,7 @@ public final class Girders {
     static void over() {
         doing = Doing.NOTHING;
         scene = null;
+        said = false;
         // The way to the barn was held for them: whoever hasn't run it by now walks it.
         if (!Leaving.playing()) Leaving.loose();
         Lily.lend(false);
