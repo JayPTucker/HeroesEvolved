@@ -33,6 +33,8 @@ Related notes: Odessa's and the bunker's build lessons are in
 [docs/agents/story-and-scenes.md](../../../docs/agents/story-and-scenes.md); staging and photographing rules for every
 preview are in [docs/agents/previews.md](../../../docs/agents/previews.md); a boss arena's rules (rebuilt each fight,
 markers checked against a geometry class) are in the bosses skill ([../minecraft-bosses/SKILL.md](../minecraft-bosses/SKILL.md)).
+**Schematics that players print with Create** (`.nbt`, machines, vehicles, houses with the pack's building mods) are a
+different job: [docs/agents/create-schematics.md](../../../docs/agents/create-schematics.md).
 
 ## The loop
 
