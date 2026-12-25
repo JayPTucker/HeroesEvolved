@@ -68,7 +68,7 @@ public final class CrowdCheckClient {
             case "died" -> ORDERS.add(new Order(age + 30, mc -> {
                 PreviewQuiet.report("MULTIPLAYER_CHECK crowd after dying: screen " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName()) + ", alive " + mc.player.isAlive());
                 photograph = "crowd-died.png";
-                if (mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen) ORDERS.add(new Order(age + 40, m -> m.player.respawn()));
+                if (mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen) ORDERS.add(new Order(age + 40, m -> { run = false; m.player.respawn(); }));
             }));
             default -> PreviewQuiet.report("MULTIPLAYER_CHECK crowd FAIL no such order: " + text);
         }

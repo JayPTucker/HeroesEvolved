@@ -82,13 +82,34 @@ public final class CrowdCheck {
     private static void command(MinecraftServer server, String text) { server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), text); }
     private static EndBattle.Encounter e() { return EndBattle.current(); }
     private static int move(String id) { return Inheritance.OPERATOR.indexOf(id); }
+    /** Each on their own side of the middle, turned along it until nothing (a pillar, say) stands between them and it. */
     private static void round(Vec3 middle, double r) {
+        var level = e().level;
         for (int i = 0; i < all.size(); i++) {
-            double a = Math.PI * 2 * i / all.size() + .4, x = middle.x + Math.cos(a) * r, z = middle.z + Math.sin(a) * r;
-            var level = e().level;
-            double y = EndGeometry.waveHeight(level, x, z, 65);
-            EndBattle.place(all.get(i), level, new Vec3(x, y, z), (float) Math.toDegrees(Math.atan2(x - middle.x, middle.z - z)), 0);
+            Vec3 at = null;
+            double share = Math.PI * 2 / all.size();
+            for (int turn = 0; turn < 9; turn++) {
+                double a = share * i + .4 + (turn + 1) / 2 * (turn % 2 == 0 ? .1 : -.1) * share, x = middle.x + Math.cos(a) * r, z = middle.z + Math.sin(a) * r;
+                Vec3 spot = new Vec3(x, EndGeometry.waveHeight(level, x, z, 65), z);
+                boolean open = EndMoves.seen(level, middle.add(0, 1.62, 0), spot.add(0, 1.62, 0)) && Math.abs(spot.y - middle.y) < 4;
+                if (at == null || open) at = spot;
+                if (open) break;
+            }
+            EndBattle.place(all.get(i), level, at, (float) Math.toDegrees(Math.atan2(at.x - middle.x, middle.z - at.z)), 0);
         }
+    }
+    /** What {@code p} carries and wears, slot by slot. */
+    private static String carries(ServerPlayer p) {
+        var out = new ArrayList<String>();
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (!p.getInventory().getItem(i).isEmpty()) out.add(i + " " + p.getInventory().getItem(i));
+        return String.join(", ", out);
+    }
+    /** Nothing of his own going on, and one of him: the next thing he does is what the script asks for. */
+    private static void waits() {
+        Inheritance f = e().duel;
+        f.cancel();
+        InheritanceCopies.gone(f);
+        f.rest = 400;
     }
     private static void well(boolean tough) {
         for (ServerPlayer p : all) {
@@ -186,12 +207,13 @@ public final class CrowdCheck {
             everyone("lines");
             e().duel.ticks = 400;
             e().holdOff(100_000);
+            waits();
             well(true);
         });
 
         // His copies.
         int copies = sylar + 40;
-        at(copies, () -> { round(e().sylar.position(), 9); });
+        at(copies, () -> { waits(); round(e().sylar.position(), 9); });
         at(copies + 20, () -> {
             say.accept(EndBattle.operatorMove(lead, move("copies")));
             everyone("shot flicker " + InheritanceGeometry.SPLIT / 2 + " " + e().sylar.getId());
@@ -208,22 +230,23 @@ public final class CrowdCheck {
 
         // One Finger, standing still and then running.
         int finger = copies + 420;
-        at(finger, () -> { well(true); round(e().sylar.position(), 11); });
+        at(finger, () -> { waits(); well(true); round(e().sylar.position(), 11); });
         at(finger + 20, () -> {
             say.accept(EndBattle.operatorMove(lead, move("finger")));
-            check(e().duel.lines.size() == n, "a line for each of the " + n + " (" + e().duel.lines.size() + ")");
+            long seen = all.stream().filter(p -> EndMoves.seen(e().level, e().sylar.getEyePosition(), p.getEyePosition())).count();
+            check(seen == n && e().duel.lines.size() == n, "a line for each of the " + n + " (" + e().duel.lines.size() + "; he sees " + seen + ")");
             everyone("saw INHERIT_FINGER 8 " + n);
             everyone("shot finger 14 " + e().sylar.getId());
         });
         at(finger + 20 + InheritanceGeometry.FINGER * 3 + 20, () -> check(all.stream().allMatch(p -> LEAST.get(p.getUUID()) < p.getMaxHealth()), "standing still, all of them were cut (" + hurt() + ")"));
-        at(finger + 140, () -> { well(true); round(e().sylar.position(), 11); everyone("run 1"); });
+        at(finger + 140, () -> { waits(); well(true); round(e().sylar.position(), 11); everyone("run 1"); });
         at(finger + 170, () -> say.accept("running: " + EndBattle.operatorMove(lead, move("finger"))));
         at(finger + 260, () -> { everyone("run 0"); say.accept("running all along, One Finger left them at " + hurt()); });
 
         // The Hunger, on the second of them: first left alone, then cut by the others' own blows.
         int hunger = finger + 300;
         ServerPlayer prey = all.get(1);
-        at(hunger, () -> { well(true); round(e().sylar.position(), 6); });
+        at(hunger, () -> { waits(); well(true); round(e().sylar.position(), 6); });
         at(hunger + 20, () -> {
             say.accept(EndBattle.operatorMove(prey, move("hunger")));
             everyone("saw INHERIT_HUNGER 10 1");
@@ -236,7 +259,7 @@ public final class CrowdCheck {
         });
         at(hunger + 20 + InheritanceGeometry.HUNGER + InheritanceGeometry.HUNGER_TAKES + InheritanceGeometry.HUNGER_KEEPS + 30, () -> check(!EndBattle.interference(prey), "and " + name(prey) + " has it again after a while"));
         int cut = hunger + 440;
-        at(cut, () -> { well(true); round(e().sylar.position(), 2.4); });
+        at(cut, () -> { waits(); well(true); round(e().sylar.position(), 2.4); });
         at(cut + 10, () -> say.accept(EndBattle.operatorMove(prey, move("hunger"))));
         at(cut + 10 + InheritanceGeometry.HUNGER + 5, () -> {
             check(e().duel.prey == prey, "he draws on " + name(prey) + " again");
@@ -263,14 +286,25 @@ public final class CrowdCheck {
         int death = free + 2420;
         ServerPlayer dies = all.getLast();
         String who = name(dies);
+        String[] carried = {""};
         at(death, () -> {
             time("one of them dead");
             well(true);
             dies.removeAllEffects();
-            say.accept(who + " dies: " + dies.hurt(e().sylar.damageSources().mobAttack(e().sylar), 10_000) + ", alive " + dies.isAlive() + ", fighters " + e().duel.fighters().size());
+            // (Nearly gone already: a blow big enough to kill them outright would wear out all their armor as well.)
+            dies.setHealth(.5F);
+            dies.invulnerableTime = 0;
+            carried[0] = carries(dies);
+            say.accept(who + " dies: " + dies.hurt(e().sylar.damageSources().mobAttack(e().sylar), 60) + ", alive " + dies.isAlive() + ", fighters " + e().duel.fighters().size());
             tell(dies, "died");
         });
         at(death + 60, () -> everyone("shot onedead 1 " + e().sylar.getId()));
+        at(death + 160, () -> {
+            ServerPlayer back = server.getPlayerList().getPlayerByName(who);
+            check(back != null && back.isAlive() && back.onGround() && EndBattle.sheltered(back), who + " woke at the refuge, on the ground (" + (back == null ? "gone" : back.blockPosition() + ", alive " + back.isAlive()) + ")");
+            if (back != null) check(carries(back).equals(carried[0]) && carried[0].contains("chestplate"), "and still has what they carried, each thing in its place (" + carries(back) + "; before: " + carried[0] + ")");
+            if (back != null) tell(back, "shot woke 1");
+        });
         at(death + 400, () -> {
             time(null);
             ServerPlayer back = server.getPlayerList().getPlayerByName(who);
