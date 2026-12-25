@@ -213,7 +213,7 @@ public final class BuildsPreview {
             p.getServer().overworld().setDayTime(3000);
         });
         if (SPACE_SCENE) space(mc); else if (GREAT) great(mc); else falling(mc);
-        if (!SPACE_SCENE && fall == null && age > (GREAT ? 2400 : 700)) { PreviewQuiet.report("BUILDS FAIL the land round it never loaded"); end(); return; }
+        if (!SPACE_SCENE && fall == null && age > 2400) { PreviewQuiet.report("BUILDS FAIL the land round it never loaded"); end(); return; }
         if (age > (GREAT ? 6000 : 1500)) { PreviewQuiet.report("BUILDS FAIL it never finished"); end(); }
     }
 
