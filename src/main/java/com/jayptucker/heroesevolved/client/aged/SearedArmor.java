@@ -65,7 +65,7 @@ public final class SearedArmor {
 
     private static final int CHAR = 0x15100E, CHAR_L = 0x2C2320, SCORCH = 0x4A2C1C, RED_HOT = 0xD2461A, EMBER = 0xF2520F, HEAT = 0xFFA63C, WHITE_HOT = 0xFFF0C8;
 
-    private record Key(int entity, ResourceLocation texture, boolean left) {}
+    private record Key(int entity, ResourceLocation texture, int tint, boolean left) {}
     private static final class Paint {
         final BodyMap map; final int[] base; final float[] deep; final DynamicTexture texture, embers; final ResourceLocation id, lit;
         int shown = -1; long used;
@@ -112,15 +112,23 @@ public final class SearedArmor {
         float burnt = UndoneFilm.seared(e, partial()), glow = UndoneFilm.embers(e, partial());
         int alight = FastColor.ARGB32.colorFromFloat(1, glow, glow * glow, glow * glow);
         halves(model, left -> {
-            Paint p = PAINTS.computeIfAbsent(new Key(e.getId(), texture, left), k -> new Paint(map, finer(base, w, h, times), left));
+            Paint p = PAINTS.computeIfAbsent(new Key(e.getId(), texture, tint, left), k -> new Paint(map, finer(dyed(base, tint), w, h, times), left));
             p.used = e.level().getGameTime();
             boolean cold = UndoneFilm.cooled(e);
             int now = cold ? 1000 : Math.round(burnt * 120);
             if (now != p.shown) { paint(p, burnt, cold); p.shown = now; }
-            model.renderToBuffer(pose, buffers.getBuffer(AgedSkin.over(p.id)), light, OverlayTexture.NO_OVERLAY, tint);
+            model.renderToBuffer(pose, buffers.getBuffer(AgedSkin.over(p.id)), light, OverlayTexture.NO_OVERLAY, -1);
             if (glow > .02F) model.renderToBuffer(pose, buffers.getBuffer(AgedSkin.over(p.lit)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, alight);
         });
         return true;
+    }
+
+    /** A texture as it is dyed (leather), so that what the fire does to it isn't dyed too. */
+    static int[] dyed(int[] base, int tint) {
+        if ((tint & 0xFFFFFF) == 0xFFFFFF) return base;
+        int[] out = new int[base.length];
+        for (int i = 0; i < out.length; i++) out[i] = base[i] & 0xFF000000 | FastColor.ARGB32.multiply(base[i] | 0xFF000000, tint | 0xFF000000) & 0xFFFFFF;
+        return out;
     }
 
     private static int[] finer(int[] base, int w, int h, int times) {
@@ -286,7 +294,7 @@ public final class SearedArmor {
     }
     private interface Pixel { int of(Paint p, int i); }
     private static void skin(Map<Key, Paint> paints, LivingEntity e, Model model, ResourceLocation texture, int now, PoseStack pose, MultiBufferSource buffers, int light, Pixel pixel) {
-        Key key = new Key(e.getId(), texture, false);
+        Key key = new Key(e.getId(), texture, -1, false);
         Paint p = paints.get(key);
         if (p == null) {
             int[] base = AgedSkin.read(texture), size = AgedSkin.size(texture);

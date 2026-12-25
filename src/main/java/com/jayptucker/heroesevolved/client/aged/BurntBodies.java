@@ -43,7 +43,7 @@ import java.util.Map;
 public final class BurntBodies {
     private BurntBodies() {}
 
-    private record Key(int entity, ResourceLocation texture, boolean left, boolean skin) {}
+    private record Key(int entity, ResourceLocation texture, int tint, boolean left, boolean skin) {}
     private static final class Paint {
         final BodyMap map; final int[] base; final DynamicTexture texture; final ResourceLocation id;
         int shown = -1; long used;
@@ -103,18 +103,18 @@ public final class BurntBodies {
     /** Its own skin, and the bones in it (from {@link AgeLayer}, on every body there is). */
     static void body(LivingEntity e, Model model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light) {
         if (!golden && model instanceof HumanoidModel<?> body && drawing > .22F) bones(body, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(BONES)));
-        worn(e, model, texture, pose, buffers, light, false);
+        worn(e, model, texture, -1, pose, buffers, light, false);
     }
 
-    /** One texture of what is over it. */
-    static void worn(LivingEntity e, Model model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light, boolean over) {
+    /** One texture of what is over it, dyed {@code tint}. */
+    static void worn(LivingEntity e, Model model, ResourceLocation texture, int tint, PoseStack pose, MultiBufferSource buffers, int light, boolean over) {
         if (drawing >= 1.02F) return;
         // (Whoever came back goes in what the fire had left of their armour: SearedArmor.)
         boolean seared = golden && over;
-        if (seared) SearedArmor.halves(model, left -> put(of(e, model, texture, left, true, false), model, pose, buffers, light, true));
-        else put(of(e, model, texture, false, false, false), model, pose, buffers, light, over);
+        if (seared) SearedArmor.halves(model, left -> put(of(e, model, texture, tint, left, true, false), model, pose, buffers, light, true));
+        else put(of(e, model, texture, tint, false, false, false), model, pose, buffers, light, over);
         // (Under a suit that hides the body in it, only what the holes in it show.)
-        if (golden && !over) SearedArmor.shown(e, model, true, () -> put(of(e, model, texture, false, false, true), model, pose, buffers, light, false));
+        if (golden && !over) SearedArmor.shown(e, model, true, () -> put(of(e, model, texture, tint, false, false, true), model, pose, buffers, light, false));
     }
     private static void put(@Nullable ResourceLocation id, Model model, PoseStack pose, MultiBufferSource buffers, int light, boolean over) {
         if (id != null) model.renderToBuffer(pose, buffers.getBuffer(over ? AgedSkin.over(id) : AgedSkin.type(id)), light, OverlayTexture.NO_OVERLAY, -1);
@@ -146,13 +146,14 @@ public final class BurntBodies {
 
     // ---- The paint
 
-    private static @Nullable ResourceLocation of(LivingEntity e, Model model, ResourceLocation texture, boolean left, boolean seared, boolean through) {
-        Key key = new Key(e.getId(), texture, left, through);
+    private static @Nullable ResourceLocation of(LivingEntity e, Model model, ResourceLocation texture, int tint, boolean left, boolean seared, boolean through) {
+        Key key = new Key(e.getId(), texture, tint, left, through);
         Paint p = PAINTS.get(key);
         if (p == null) {
             int[] base = AgedSkin.read(texture), size = AgedSkin.size(texture);
             BodyMap map = base == null || size == null ? null : BodyMap.of(model, size[0], size[1]);
             if (map == null) return null;
+            base = SearedArmor.dyed(base, tint);
             if (seared) base = SearedArmor.left(map, base, left);
             if (through) base = SearedArmor.through(map, base);
             DynamicTexture on = new DynamicTexture(new NativeImage(size[0], size[1], true));

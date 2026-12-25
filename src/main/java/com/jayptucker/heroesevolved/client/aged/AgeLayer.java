@@ -65,15 +65,15 @@ public final class AgeLayer<T extends LivingEntity, M extends EntityModel<T>> ex
 
     /** Over what it wears on top of its own skin, right after it is drawn ({@code mixin/AgedClothesMixin}). */
     public static void clothes(LivingEntity e, Model model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light) {
-        if (BurntBodies.busy()) { BurntBodies.worn(e, model, texture, pose, buffers, light, true); return; }
+        if (BurntBodies.busy()) { BurntBodies.worn(e, model, texture, -1, pose, buffers, light, true); return; }
         if (ClientAged.get(e.getId()) == null && !AshBodies.busy() || IrisLink.shadowPass()) return;
         ResourceLocation id = AgedSkin.body(e, model, texture, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         if (id != null) model.renderToBuffer(pose, buffers.getBuffer(AgedSkin.over(id)), light, AshBodies.busy() ? OverlayTexture.NO_OVERLAY : LivingEntityRenderer.getOverlayCoords(e, 0), -1);
     }
 
     /** Over one texture of one piece of armour, right after it is drawn. */
-    public static void armour(LivingEntity e, EquipmentSlot slot, ItemStack stack, Model model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light) {
-        if (BurntBodies.busy()) { BurntBodies.worn(e, model, texture, pose, buffers, light, true); return; }
+    public static void armour(LivingEntity e, EquipmentSlot slot, ItemStack stack, Model model, ResourceLocation texture, int tint, PoseStack pose, MultiBufferSource buffers, int light) {
+        if (BurntBodies.busy()) { BurntBodies.worn(e, model, texture, tint, pose, buffers, light, true); return; }
         if (ClientAged.get(e.getId()) == null && !AshBodies.busy() || IrisLink.shadowPass()) return;
         ResourceLocation id = AgedSkin.worn(e, slot, stack, model, texture, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         if (id != null) model.renderToBuffer(pose, buffers.getBuffer(AgedSkin.over(id)), light, OverlayTexture.NO_OVERLAY, -1);

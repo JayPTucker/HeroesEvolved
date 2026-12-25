@@ -53,6 +53,6 @@ public abstract class AgedArmorMixin {
 
     @Inject(method = "renderModel(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/Model;ILnet/minecraft/resources/ResourceLocation;)V", at = @At("TAIL"))
     private void heroesevolved$rust(PoseStack pose, MultiBufferSource buffers, int light, Model model, int tint, ResourceLocation texture, CallbackInfo callback) {
-        if (heroesevolved$aged != null) AgeLayer.armour(heroesevolved$aged, heroesevolved$slot, heroesevolved$aged.getItemBySlot(heroesevolved$slot), model, texture, pose, buffers, light);
+        if (heroesevolved$aged != null) AgeLayer.armour(heroesevolved$aged, heroesevolved$slot, heroesevolved$aged.getItemBySlot(heroesevolved$slot), model, texture, tint, pose, buffers, light);
     }
 }
