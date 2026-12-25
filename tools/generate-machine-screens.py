@@ -1,4 +1,5 @@
-"""Draws the machines' screens: the Suit Fabricator, the Centrifuge and the Synthesis Station (December 2026).
+"""Draws the machines' screens (December 2026): the Suit Fabricator, the Centrifuge and the Synthesis Station, and the three that
+stand and guard or listen, the Ability Dampener, the Fallfinder and the Sky Shield.
 
     python3 tools/generate-machine-screens.py [--sheet out.png]
 
@@ -6,7 +7,7 @@ Every machine's screen is the same console, so a player who has learned one has 
 machine's own work in a window under it, a strip that says what it is doing or what it still needs, the player's inventory, and
 beside that the power bay, with the RF gauge, the Corona gauge and the slot for the Corona Cell. Only the casing and the window
 are a machine's own, and they are painted in the colours its block is made of (tools/generate-machines.py's ramps): hazard
-stripes and a green cutting mat, pale steel with a red band, copper and glass.
+stripes and a green cutting mat, pale steel with a red band, copper and glass, the Company's slate, white enamel, gold.
 
 Each writes textures/gui/container/<machine>.png, 512 x 512: the screen at the top left, and the parts the game lays over it
 (gauges, lamps, the turning rotor, the press) from x 256. Where each part goes is in client/screen/MachineScreen and the
@@ -30,6 +31,8 @@ GOLD = [(72, 44, 14), (140, 92, 26), (202, 146, 44), (240, 196, 84), (255, 240, 
 TEAL = [(12, 44, 54), (28, 92, 100), (52, 158, 158), (104, 226, 210), (206, 255, 244)]
 RED = [(64, 12, 20), (124, 22, 34), (190, 36, 48), (234, 82, 82), (255, 190, 176)]
 MAT = [(12, 36, 33), (17, 50, 44), (24, 66, 57), (44, 100, 84), (92, 160, 134)]
+HUM = [(30, 44, 54), (74, 104, 116), (130, 172, 178), (191, 227, 220), (244, 252, 250)]
+FACE = (45, 53, 66)                      # a slot's bed: light enough that a dark thing in it still shows
 GLASS = [(16, 24, 32), (26, 38, 48), (58, 78, 92), (112, 146, 160), (196, 226, 232)]
 INK = (10, 12, 17)
 
@@ -107,7 +110,7 @@ class Sheet:
         self.put(x, y, ramp[4])
         self.put(x + 2, y + 2, ramp[0])
 
-    def slot(self, x, y, face=SLATE[1], lip=SLATE[3], ghost=None, tint=None):
+    def slot(self, x, y, face=FACE, lip=SLATE[3], ghost=None, tint=None):
         """A slot whose item sits at x, y."""
         self.fill(x - 1, y - 1, x + 17, y + 17, face)
         self.fill(x - 1, y - 1, x + 17, y, INK)
@@ -144,6 +147,9 @@ VIAL = ["................", "......####......", "......#..#......", "......#..#.
 LUMP = ["................", "................", ".......###......", "......#...#.....", ".....#.....#....", "....#...#...#...",
         "...#...#.....#..", "...#..#......#..", "...#.........#..", "...#......#..#..", "....#....#..#...", ".....#......#...",
         "......######....", "................", "................", "................"]
+BOOK = ["................", "................", "...##########...", "..#.........#...", "..#.........#...", "..#..#####..#...",
+        "..#.........#...", "..#..#####..#...", "..#.........#...", "..#.........#...", "..###########...", "..#.........#...",
+        "...##########...", "................", "................", "................"]
 REAGENT = ["................", ".......#........", "......#.#.......", ".....#...#......", ".....#...#......", "....#..#..#.....",
            "....#..#..#.....", "...#...#...#....", "...#...#...#....", "....#..#..#.....", ".....#.#.#......", "......###.......",
            "................", "................", "................", "................"]
@@ -178,10 +184,10 @@ def gauge(s, x, y, ramp, lit):
             s.put(x + i, y + k, c)
 
 
-def console(s, window, casing, trim, header):
+def console(s, window, casing, header, base=2):
     """Everything but the window: the casing, header, strip, inventory and power bay."""
     strip, inv, height = layout(window)
-    s.metal(0, 0, WIDTH, height, casing, 2)
+    s.metal(0, 0, WIDTH, height, casing, base)
     # Rounded corners and a dark outline.
     for (cx, cy, dx, dy) in ((0, 0, 1, 1), (WIDTH - 1, 0, -1, 1), (0, height - 1, 1, -1), (WIDTH - 1, height - 1, -1, -1)):
         for i, j in ((0, 0), (1, 0), (0, 1)):
@@ -279,7 +285,7 @@ def fabricator():
         stripes(s, 3, 3, WIDTH - 3, 15)
         s.metal(4, 3, 156, 16, STEEL, 1, .05)
         name_plate(s, STEEL, 152)
-    console(s, F_WINDOW, STEEL, GOLD, header)
+    console(s, F_WINDOW, STEEL, header)
     # The cutting mat, ruled like one.
     x0, y0, x1, y1 = WINDOW_X, WINDOW_Y, WINDOW_X + WINDOW_W, WINDOW_Y + F_WINDOW
     s.sunk(x0 + 1, y0 + 1, x1 - 1, y1 - 1, MAT[1], STEEL)
@@ -373,11 +379,11 @@ def fabricator():
 
 # ---------------------------------------------------------------- the Centrifuge (LabScreens.CentrifugeScreen)
 C_WINDOW = 76
-C_INPUT, C_OUTPUT = (36, 47), (196, 47)
+C_INPUT, C_BOOK, C_OUTPUT = (36, 33), (36, 61), (187, 38)      # a book's place under what goes in; four places for what comes out
 C_ROTOR, C_ROTOR_SIZE, C_FRAMES = (124, 55), 63, 6     # its middle; each frame turns 45 degrees / 6 further
 C_ROTOR_SHEET = (256, 64)                              # four frames to a row
 C_RING_SHEET, C_RING_SIZE = (256, 192), 75             # the ring of lamps round it, all lit
-C_PIPE_Y, C_PIPES, C_PIPE_SHEET = 52, ((58, 87), (161, 188)), (256, 272)       # sample in, product out; 6 tall
+C_PIPE_Y, C_PIPES, C_PIPE_SHEET = 52, ((62, 88), (160, 181)), (256, 272)       # in, and out; 6 tall
 
 
 def ring_lamps(s, x0, y0, lit):
@@ -478,7 +484,7 @@ def centrifuge():
         name_plate(s, STEEL, 152)
         for x in (218, 228):
             s.rivet(x, 4, STEEL)
-    console(s, C_WINDOW, STEEL, RED, header)
+    console(s, C_WINDOW, STEEL, header)
     dark_glass(s, C_WINDOW, STEEL)
     for x0, x1 in C_PIPES:
         pipe(s, x0, x1, C_PIPE_Y, False)
@@ -489,10 +495,17 @@ def centrifuge():
             d.ellipse(((37.5 - r) * k, (37.5 - r) * k, (37.5 + r) * k, (37.5 + r) * k), fill=(*c, 255))
     s.smooth(well, cx - 37, cy - 37, 75, 75)
     ring_lamps(s, cx - 37, cy - 37, False)
-    s.slot(*C_INPUT, ghost=LUMP, tint=STEEL[1])
-    s.edge(C_INPUT[0] - 3, C_INPUT[1] - 3, C_INPUT[0] + 19, C_INPUT[1] + 19, STEEL[3], STEEL[1])
-    s.edge(C_INPUT[0] - 2, C_INPUT[1] - 2, C_INPUT[0] + 18, C_INPUT[1] + 18, STEEL[2], STEEL[0])
-    s.tray(*C_OUTPUT, STEEL)
+    # Two hatches into one manifold.
+    s.metal(56, C_INPUT[1] + 2, 62, C_BOOK[1] + 14, STEEL, 2, .03)
+    for (x, y), ghost in ((C_INPUT, LUMP), (C_BOOK, BOOK)):
+        s.slot(x, y, ghost=ghost, tint=STEEL[1])
+        s.edge(x - 3, y - 3, x + 19, y + 19, STEEL[3], STEEL[1])
+        s.edge(x - 2, y - 2, x + 18, y + 18, STEEL[2], STEEL[0])
+    ox, oy = C_OUTPUT
+    s.metal(ox - 6, oy - 6, ox + 40, oy + 40, STEEL, 2, .06)
+    s.fill(ox - 2, oy - 2, ox + 36, oy + 36, STEEL[0])
+    for i in range(4):
+        s.slot(ox + i % 2 * 18, oy + i // 2 * 18)
     # Parts: the rotor at rest, then turning; the lamps lit; what runs in the pipes.
     rotor(s, C_ROTOR_SHEET[0], C_ROTOR_SHEET[1], 0, False)
     for f in range(C_FRAMES):
@@ -568,7 +581,7 @@ def synthesis():
         name_plate(s, COPPER, 152)
         for x in range(166, 236, 12):
             s.rivet(x, 7, COPPER)
-    console(s, S_WINDOW, COPPER, GOLD, header)
+    console(s, S_WINDOW, COPPER, header)
     dark_glass(s, S_WINDOW, COPPER)
     coil(s, *S_COIL, False)
     station_pipes(s, 0, 0, False)
@@ -610,16 +623,203 @@ def synthesis():
     return s
 
 
+# ---------------------------------------------------------------- the three that stand guard (FieldScreens)
+G_WINDOW = 90
+G_PICTURE = (11, 20, 111, 104)              # a scope, a dome, a field: what it watches over
+G_MIDDLE, G_SCOPE = (61, 62), 40            # the round ones' middle and radius
+G_UPGRADES, G_UPGRADES_Y = 119, 86          # three Range Upgrades side by side
+G_BUTTON_W, G_BUTTON_H, G_BUTTON = 54, 18, (256, 64)      # off, off and pointed at, on, on and pointed at: 19 apart
+G_STEP = (316, 64)                          # less, more: 18 x 18; pointed at, the row under
+G_SWEEP = (256, 144)                        # the Fallfinder's beam, 81 x 81, turned round the middle
+G_BLIPS = (316, 104)                        # five kinds of thing it hears, 5 x 5 each, 6 apart
+G_DOMES = (256, 144)                        # the Sky Shield's dome, lit, for each count of upgrades: 100 x 84, two to a row
+G_RINGS = (256, 144)                        # the Dampener's rings, lit, one a radius, 81 x 81, three to a row
+
+UPGRADE = ["................", "................", ".......##.......", "......####......", ".....######.....", "........##......",
+           ".......##.......", "....########....", "...#........#...", "...#..####..#...", "...#..####..#...", "...#........#...",
+           "....########....", "................", "................", "................"]
+
+
+def field_window(s, casing):
+    """The dark glass, the picture's well, three sockets for Range Upgrades."""
+    dark_glass(s, G_WINDOW, casing)
+    x0, y0, x1, y1 = G_PICTURE
+    s.sunk(x0, y0, x1, y1, INK, casing)
+    for i in range(3):
+        s.slot(G_UPGRADES + i * 18, G_UPGRADES_Y, ghost=UPGRADE, tint=STEEL[1])
+
+
+def buttons(s, off, on):
+    for i, (ramp, base) in enumerate(((off, 2), (off, 3), (on, 2), (on, 3))):
+        x, y = G_BUTTON[0], G_BUTTON[1] + i * (G_BUTTON_H + 1)
+        s.metal(x, y, x + G_BUTTON_W, y + G_BUTTON_H, ramp, base, .04)
+        s.edge(x, y, x + G_BUTTON_W, y + G_BUTTON_H, INK, INK)
+        s.edge(x + 1, y + 1, x + G_BUTTON_W - 1, y + G_BUTTON_H - 1, ramp[4], ramp[base - 1])
+        s.fill(x + 4, y + 6, x + 7, y + 12, INK)
+        s.fill(x + 4, y + 7, x + 7, y + 11, TEAL[4] if i > 1 else SLATE[0])
+    for i in range(2):
+        for k in range(2):
+            x, y = G_STEP[0] + i * 19, G_STEP[1] + k * 19
+            s.metal(x, y, x + 18, y + 18, SLATE, 2 + k, .05)
+            s.fill(x + 4, y + 8, x + 14, y + 10, HUM[3 + k])
+            if i:
+                s.fill(x + 8, y + 4, x + 10, y + 14, HUM[3 + k])
+
+
+def ring(s, x0, y0, size, r, wide, c, a=1.0):
+    """A round line in a square of `size`."""
+    def draw(d, k):
+        m = size * k / 2
+        d.ellipse((m - r * k, m - r * k, m + r * k, m + r * k), outline=(*c, round(255 * a)), width=max(1, round(wide * k)))
+    s.smooth(draw, x0, y0, size, size)
+
+
+def disc(s, x0, y0, size, r, c, a=1.0):
+    def draw(d, k):
+        m = size * k / 2
+        d.ellipse((m - r * k, m - r * k, m + r * k, m + r * k), fill=(*c, round(255 * a)))
+    s.smooth(draw, x0, y0, size, size)
+
+
+def fallfinder():
+    s = Sheet(51)
+
+    def header(s):
+        s.metal(4, 3, 156, 16, STEEL, 2, .04)
+        name_plate(s, STEEL, 152)
+        for i, c in enumerate((GOLD, TEAL, GOLD, TEAL, GOLD)):
+            s.fill(170 + i * 13, 6, 179 + i * 13, 13, INK)
+            s.fill(171 + i * 13, 7, 178 + i * 13, 12, c[2])
+            s.fill(171 + i * 13, 7, 178 + i * 13, 8, c[3])
+    console(s, G_WINDOW, STEEL, header, 3)
+    field_window(s, STEEL)
+    mx, my = G_MIDDLE
+    x0, y0, size = mx - 40, my - 40, 81
+    for x in range(G_PICTURE[0], G_PICTURE[2]):
+        for y in range(G_PICTURE[1], G_PICTURE[3]):
+            if (x + y) % 2:
+                s.put(x, y, SLATE[0], .7)
+    disc(s, x0 - 1, y0 - 1, size + 2, 41, GOLD[1])
+    disc(s, x0 - 1, y0 - 1, size + 2, 40, GOLD[3])
+    disc(s, x0, y0, size, 39, TEAL[0])
+    disc(s, x0, y0, size, 38, (9, 32, 40))
+    for r in (13, 26):
+        ring(s, x0, y0, size, r, .7, TEAL[1], .9)
+    for i in range(-37, 38):
+        s.put(mx + i, my, TEAL[1], .7)
+        s.put(mx, my + i, TEAL[1], .7)
+    disc(s, mx - 2, my - 2, 5, 2, TEAL[3])
+    glyph(s, mx - 2, y0 + 4, ["#...#", "##..#", "#.#.#", "#..##", "#...#"], TEAL[4])
+    buttons(s, SLATE, TEAL)
+    # The beam: brightest along its leading edge, fading behind it.
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - 40, y - 40
+            d = math.hypot(dx, dy)
+            if d > 37.5 or d < 1.5:
+                continue
+            behind = (-math.atan2(dy, dx) / (2 * math.pi)) % 1
+            if behind < .28:
+                s.put(G_SWEEP[0] + x, G_SWEEP[1] + y, TEAL[4] if behind < .008 else TEAL[3], .85 if behind < .008 else .5 * (1 - behind / .28) ** 1.6)
+    # What it hears: walking light, light lying, a build coming down, the ship, a meteor.
+    shapes = (["..#..", ".###.", "#####", ".###.", "..#.."], [".....", ".###.", ".###.", ".###.", "....."],
+              ["#####", "#...#", "#...#", "#...#", "#####"], ["..#..", "..#..", "#####", ".###.", "....."], ["#...#", ".###.", ".###.", ".###.", "#...#"])
+    for i, (shape, c) in enumerate(zip(shapes, ((255, 246, 200), GOLD[3], HUM[3], TEAL[4], (255, 150, 70)))):
+        glyph(s, G_BLIPS[0] + i * 6, G_BLIPS[1], shape, c)
+    return s
+
+
+def dome(s, x0, y0, reach, c, a, fill=None):
+    """The shield seen from the side: half a round of `reach` standing on the ground, in the picture's 100 x 84."""
+    def draw(d, k):
+        cx, foot = 50 * k, 70 * k
+        box = (cx - reach * k, foot - reach * k, cx + reach * k, foot + reach * k)
+        if fill:
+            d.pieslice(box, 180, 360, fill=(*fill, 46))
+        d.arc(box, 180, 360, fill=(*c, round(255 * a)), width=round(1.3 * k))
+    s.smooth(draw, x0, y0, 100, 84)
+
+
+D_REACH = (22, 32, 42, 49)                  # how wide each looks
+
+
+def sky_shield():
+    s = Sheet(61)
+
+    def header(s):
+        s.metal(4, 3, 156, 16, GOLD, 1, .05)
+        name_plate(s, GOLD, 152)
+        for i in range(4):
+            s.metal(172 + i * 17, 4, 182 + i * 17, 15, COPPER, 2, .05)
+    console(s, G_WINDOW, GOLD, header, 1)
+    field_window(s, GOLD)
+    x0, y0, x1, y1 = G_PICTURE
+    for y in range(y0, y0 + 70):               # a dusk sky down to the ground
+        t = (y - y0) / 70
+        for x in range(x0, x1):
+            s.put(x, y, tuple(round(a + (b - a) * t * t) for a, b in zip((12, 18, 30), (62, 72, 84))))
+    for _ in range(26):
+        s.put(s.rng.randrange(x0, x1), s.rng.randrange(y0, y0 + 40), HUM[3], s.rng.uniform(.3, .9))
+    for i, reach in enumerate(D_REACH):
+        dome(s, x0, y0, reach, SLATE[4], .5)
+    ground = 0
+    for x in range(x0, x1):
+        ground = max(-1, min(1, ground + s.rng.choice((-1, 0, 0, 1)))) if abs(x - 61) > 8 else 0
+        s.fill(x, y0 + 70 + ground, x + 1, y1, SLATE[1])
+        s.fill(x, y0 + 70 + ground, x + 1, y0 + 71 + ground, SLATE[3])
+    s.metal(57, y0 + 65, 66, y0 + 70, GOLD, 2, 0)   # the shield itself, small, with its lens
+    s.fill(59, y0 + 63, 64, y0 + 65, TEAL[3])
+    s.fill(60, y0 + 62, 63, y0 + 63, TEAL[4])
+    buttons(s, SLATE, GOLD)
+    for i, reach in enumerate(D_REACH):
+        dome(s, G_DOMES[0] + i % 2 * 100, G_DOMES[1] + i // 2 * 84, reach, GOLD[4], 1, GOLD[3])
+    return s
+
+
+R_RINGS = (6, 11, 16, 21, 27, 33, 39)       # each radius's ring, near to far: 4, 8, 12, 16, and an upgrade's 24, 32, 48
+
+
+def dampener():
+    s = Sheet(41)
+
+    def header(s):
+        s.metal(4, 3, 156, 16, SLATE, 3, .05)
+        name_plate(s, SLATE, 152)
+        for i in range(8):
+            s.fill(168 + i * 8, 5, 172 + i * 8, 14, INK)
+            s.fill(168 + i * 8, 5, 172 + i * 8, 6, SLATE[0])
+        s.fill(234, 7, 238, 11, HUM[2])
+    console(s, G_WINDOW, SLATE, header)
+    field_window(s, SLATE)
+    mx, my = G_MIDDLE
+    x0, y0, size = mx - 40, my - 40, 81
+    for y in range(G_PICTURE[1], G_PICTURE[3]):     # flagstones, seen from above
+        for x in range(G_PICTURE[0], G_PICTURE[2]):
+            joint = (y - my) % 10 == 0 or (x - mx + (5 if (y - my) // 10 % 2 else 0)) % 10 == 0
+            s.put(x, y, SLATE[0] if joint else SLATE[1], 1 if joint else .8 + s.rng.uniform(-.12, .12))
+    for i, r in enumerate(R_RINGS):
+        ring(s, x0, y0, size, r, .8, SLATE[3 if i < 4 else 2], .9)
+    s.metal(mx - 3, my - 3, mx + 4, my + 4, SLATE, 3, 0)
+    s.fill(mx - 1, my - 1, mx + 2, my + 2, HUM[3])
+    buttons(s, SLATE, HUM[:3] + [HUM[2], HUM[4]])
+    for i, r in enumerate(R_RINGS):
+        x, y = G_RINGS[0] + i % 3 * 82, G_RINGS[1] + i // 3 * 82
+        disc(s, x, y, size, r, HUM[2], .22)
+        ring(s, x, y, size, r, 1.5, HUM[4])
+    return s
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    made = {"suit_fabricator": fabricator(), "centrifuge": centrifuge(), "synthesis_station": synthesis()}
+    made = {"suit_fabricator": fabricator(), "centrifuge": centrifuge(), "synthesis_station": synthesis(),
+            "ability_dampener": dampener(), "fallfinder": fallfinder(), "sky_shield": sky_shield()}
     for name, sheet in made.items():
         sheet.img.save(OUT / f"{name}.png")
     if "--sheet" in sys.argv:
-        big = Image.new("RGB", (512 * 2 + 10, 300 * 2 * 3), (60, 90, 60))
+        big = Image.new("RGB", (512 * 2 + 10, 400 * 2 * len(made)), (60, 90, 60))
         for i, sheet in enumerate(made.values()):
-            part = sheet.img.crop((0, 0, 512, 300)).resize((1024, 600), Image.NEAREST)
-            big.paste(part, (0, i * 600), part)
+            part = sheet.img.crop((0, 0, 512, 400)).resize((1024, 800), Image.NEAREST)
+            big.paste(part, (0, i * 800), part)
         big.save(sys.argv[sys.argv.index("--sheet") + 1])
 
 

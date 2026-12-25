@@ -37,8 +37,12 @@ public final class MachinePower {
     public static final Spec METALS = new Spec(64_000, 2_000, 40, 1, 0);
     /** A brew: 20 s at 30 RF/t (12,000 RF) and 5 Corona. An ore growing: 5 minutes of the same (180,000 RF). */
     public static final Spec SYNTHESIS = new Spec(48_000, 2_000, 30, 5, 0);
-    /** A suit piece: 3 s of pressing at 200 RF/t (12,000 RF) and 3 Corona. */
+    /** A powered or protective suit's piece: 3 s of pressing at 200 RF/t (12,000 RF) and 3 Corona. */
     public static final Spec FABRICATOR = new Spec(48_000, 4_000, 200, 3, 0);
+    /** Any other piece, a lining or a repair: the same RF and no Corona, so armour can be made before the first Eclipse. */
+    public static final Spec PRESS = new Spec(48_000, 4_000, 200, 0, 0);
+    /** A healing in a Cryochamber: 5 s at 100 RF/t (10,000 RF) and 2 Corona, so a full cell heals 50 times. */
+    public static final Spec CRYOCHAMBER = new Spec(48_000, 4_000, 100, 2, 0);
     /**
      * The dampener field keeps its own RF upkeep (DampenerGeometry); its cell pays 1 Corona a minute it holds, or 2 to 4
      * at a Range Upgrade's radius ({@code DampenerGeometry.corona}).
@@ -119,7 +123,7 @@ public final class MachinePower {
 
     /** Why a machine stands idle, for its screen and Jade: null when it can work. */
     public static String waiting(ItemStack cell, Spec spec, int energy, int needEnergy) {
-        if (!CoronaCellItem.is(cell)) return "no_cell";
+        if (spec.corona() > 0 && !CoronaCellItem.is(cell)) return "no_cell";
         if (!canPay(cell, spec)) return "cell_spent";
         if (energy < needEnergy) return "no_power";
         return null;

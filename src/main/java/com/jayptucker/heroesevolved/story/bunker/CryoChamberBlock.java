@@ -1,10 +1,18 @@
 package com.jayptucker.heroesevolved.story.bunker;
 
+import com.jayptucker.heroesevolved.helix.CoronaCellItem;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -16,9 +24,11 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -32,17 +42,21 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
+import java.text.NumberFormat;
 import java.util.EnumMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
 /**
  * A two-block stasis pod: a metal back and base, glass sides, and a glass front that opens.
  * Use an open pod to step in and seal it (it also becomes your respawn point); sneak to step out.
+ * With RF and a Corona Cell (use the cell on it) it makes whoever is in it whole in seconds ({@link CryoChamberBlockEntity}).
  * Sneak-use as a Cryokinetic to supercharge it. The bunker's sleepers wake inside these.
  */
-public final class CryoChamberBlock extends Block {
+public final class CryoChamberBlock extends Block implements EntityBlock {
     public static final MapCodec<CryoChamberBlock> CODEC = simpleCodec(CryoChamberBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
@@ -116,6 +130,38 @@ public final class CryoChamberBlock extends Block {
         boolean doorless = state.getValue(OPEN) || state.getValue(CONDITION).wrecked();
         int index = (state.getValue(HALF) == DoubleBlockHalf.UPPER ? 2 : 0) + (doorless ? 0 : 1);
         return SHAPES.get(state.getValue(FACING))[index];
+    }
+
+    @Override public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return state.getValue(HALF) == DoubleBlockHalf.LOWER ? new CryoChamberBlockEntity(pos, state) : null;
+    }
+
+    /** The pod's works, whichever half is given, or null. */
+    public static @Nullable CryoChamberBlockEntity pod(BlockGetter level, BlockState state, BlockPos pos) {
+        return state.getBlock() instanceof CryoChamberBlock && level.getBlockEntity(base(state, pos)) instanceof CryoChamberBlockEntity pod ? pod : null;
+    }
+
+    /** A Corona Cell used on it is seated, and the old one comes back. */
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        CryoChamberBlockEntity pod = CoronaCellItem.is(stack) && state.getValue(CONDITION) == Condition.SOUND ? pod(level, state, pos) : null;
+        if (pod == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+        if (!level.mayInteract(player, pos)) return ItemInteractionResult.FAIL;
+        ItemStack old = pod.swapCell(stack.copyWithCount(1));
+        stack.shrink(1);
+        if (!old.isEmpty() && !player.getInventory().add(old)) player.drop(old, false);
+        level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
+        player.displayClientMessage(Component.translatable("cryochamber.heroesevolved.cell", pod.healings(),
+                NumberFormat.getIntegerInstance(Locale.ROOT).format(pod.energy().getEnergyStored())).withStyle(ChatFormatting.AQUA), true);
+        return ItemInteractionResult.CONSUME;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CryoChamberBlockEntity pod && !pod.cell().isEmpty())
+            Containers.dropItemStack(level, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, pod.swapCell(ItemStack.EMPTY));
+        super.onRemove(state, level, pos, newState, moved);
     }
 
     /** The pod's base position, whichever half is given. */

@@ -1,167 +1,172 @@
 package com.jayptucker.heroesevolved.hazard;
 
+import com.jayptucker.heroesevolved.formula.MachineMenu;
+import com.jayptucker.heroesevolved.helix.CoronaCellItem;
+import com.jayptucker.heroesevolved.helix.MachinePower;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
-import net.minecraft.world.inventory.DataSlot;
-import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import com.jayptucker.heroesevolved.helix.CoronaCellItem;
-import com.jayptucker.heroesevolved.helix.MachinePower;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * The Suit Fabricator's screen, worked like a stonecutter: pick a piece from the patterns along the top, put its
- * materials in the six slots in any order, and take the piece from the result slot. The piece shows only while the
- * bench has the RF and the Corona Cell to press it ({@link SuitFabricatorBlockEntity}); taking it pays.
+ * The Suit Fabricator's screen: a tab for each suit, a button for each of its pieces, six slots of materials, the PRESS button and the
+ * tray. Everything is the bench's own ({@link SuitFabricatorBlockEntity}), so two people at one bench see the same thing. Its buttons go
+ * to the server as numbers: a pattern's place in {@link SuitPatterns#all}, the same plus {@link #FILL} to set out its materials from the
+ * player's inventory too (the arrow beside the slots, and JEI's + button), and {@link #PRESS}.
  */
-public class SuitFabricatorMenu extends AbstractContainerMenu {
-    public static final int INPUTS = 6, RESULT = INPUTS, CELL = RESULT + 1, INVENTORY = CELL + 1;
-    /** Layout, shared with the screen. */
-    public static final int WIDTH = 176, HEIGHT = 224, BUTTON_X = 16, BUTTON_Y = 18, BUTTON_STEP = 18, BUTTONS_A_ROW = 8,
-            INPUT_X = 26, INPUT_Y = 66, RESULT_X = 134, RESULT_Y = 75, NEEDS_Y = 108, INVENTORY_Y = 142,
-            CELL_X = 152, CELL_Y = 108, RF_X = 10, RF_Y = 66, RF_W = 5, RF_H = 34;
+public final class SuitFabricatorMenu extends MachineMenu {
+    public static final int INPUTS = SuitFabricatorBlockEntity.INPUTS, RESULT = SuitFabricatorBlockEntity.OUTPUT, CELL = SuitFabricatorBlockEntity.CELL,
+            INVENTORY = SuitFabricatorBlockEntity.SIZE;
+    public static final int FILL = 1000, PRESS = 5000;
+    /** Where things stand (tools/generate-machine-screens.py draws the same places). */
+    public static final int WINDOW = 114, INPUT_X = 73, INPUT_Y = 102, RESULT_X = 214, RESULT_Y = 102;
 
-    /** Where pattern {@code i}'s button sits: the two suits along the first row, the Eclipse armour on the second. */
-    public static int buttonX(int i) { return BUTTON_X + (i % BUTTONS_A_ROW) * BUTTON_STEP; }
-    public static int buttonY(int i) { return BUTTON_Y + (i / BUTTONS_A_ROW) * (BUTTON_STEP + 2); }
-
-    private final ContainerLevelAccess access;
-    private final Player player;
-    final SimpleContainer input = new SimpleContainer(INPUTS) {
-        @Override public void setChanged() { super.setChanged(); slotsChanged(this); }
-    };
-    private final ResultContainer result = new ResultContainer();
-    private final DataSlot selected = DataSlot.standalone();
-    /** The bench itself (null on the client, or with no bench behind the menu: then nothing can be pressed). */
-    private final SuitFabricatorBlockEntity bench;
+    private final Container bench;
     private final ContainerData data;
-    private boolean couldPress;
 
-    public SuitFabricatorMenu(int id, Inventory inventory) { this(id, inventory, ContainerLevelAccess.NULL); }
+    public SuitFabricatorMenu(int id, Inventory inventory) {
+        this(id, inventory, new SimpleContainer(SuitFabricatorBlockEntity.SIZE), new SimpleContainerData(4));
+    }
 
-    public SuitFabricatorMenu(int id, Inventory inventory, ContainerLevelAccess access) {
-        super(SuitItems.FABRICATOR_MENU.get(), id);
-        this.access = access;
-        this.player = inventory.player;
-        // evaluate wraps its answer in Optional.of: a null (no bench there) must not reach it.
-        this.bench = access.evaluate((level, pos) -> java.util.Optional.ofNullable(level.getBlockEntity(pos) instanceof SuitFabricatorBlockEntity b ? b : null))
-                .flatMap(b -> b).orElse(null);
-        this.data = bench != null ? bench.data : new SimpleContainerData(2);
-        Container cells = bench != null ? bench.cell : new SimpleContainer(1);
-        selected.set(-1);
-        addDataSlot(selected);
-        addDataSlots(data);
-        for (int i = 0; i < INPUTS; i++) addSlot(new Slot(input, i, INPUT_X + (i % 3) * 18, INPUT_Y + (i / 3) * 18));
-        addSlot(new Slot(result, 0, RESULT_X, RESULT_Y) {
+    public SuitFabricatorMenu(int id, Inventory inventory, Container bench, ContainerData data) {
+        super(SuitItems.FABRICATOR_MENU.get(), id, INVENTORY, WINDOW);
+        checkContainerSize(bench, SuitFabricatorBlockEntity.SIZE);
+        this.bench = bench;
+        this.data = data;
+        for (int i = 0; i < INPUTS; i++) addSlot(new Slot(bench, i, INPUT_X + i * 18, INPUT_Y) {
+            // By hand, anything goes in but a Corona Cell, whose place is the bay. (Hoppers bring only what the pattern wants.)
+            @Override public boolean mayPlace(ItemStack stack) { return !CoronaCellItem.is(stack); }
+        });
+        addSlot(new Slot(bench, RESULT, RESULT_X, RESULT_Y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
-            @Override public boolean mayPickup(Player taker) { return bench != null ? bench.canPress() : waiting() == null; }
             @Override public void onTake(Player taker, ItemStack stack) {
-                SuitPatterns.Pattern pattern = pattern();
-                if (pattern != null && bench != null && bench.press()) pattern.consume(input);
                 stack.onCraftedBy(taker.level(), taker, stack.getCount());
-                access.execute((level, pos) -> level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1, 0.8F));
-                setupResult();
+                if (!taker.level().isClientSide) taker.level().playSound(null, taker.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1, 0.8F);
                 super.onTake(taker, stack);
             }
         });
-        addSlot(new Slot(cells, 0, CELL_X, CELL_Y) {
-            @Override public boolean mayPlace(ItemStack stack) { return CoronaCellItem.is(stack); }
-            @Override public int getMaxStackSize() { return 1; }
-            @Override public void setChanged() { super.setChanged(); setupResult(); }
-        });
-        for (int row = 0; row < 3; row++)
-            for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, INVENTORY_Y + row * 18));
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, INVENTORY_Y + 58));
+        addCell(bench, CELL);
+        addPlayerInventory(inventory);
+        addDataSlots(data);
     }
 
-    public int selected() { return selected.get(); }
+    /** How far the press has come, 0 to 1 (0 while it is up). */
+    public float pressed() { return Math.clamp(data.get(0) / (float) SuitFabricatorBlockEntity.PRESS_TICKS, 0, 1); }
+    public boolean pressing() { return data.get(0) > 0; }
+    @Override public int energy() { return data.get(1); }
+    /** Why the bench has no power for a piece ("no_cell", "cell_spent", "no_power"), or null. */
+    @Override public String waiting() { return MachinePower.reason(data.get(2)); }
+    public int selected() { return data.get(3); }
 
-    /** The bench's RF as a share of full (0..1). */
-    public float energy() { return data.get(0) / 1000F; }
-
-    /** Why the bench can't press now ("no_cell", "cell_spent", "no_power"), or null. */
-    public String waiting() { return MachinePower.reason(data.get(1)); }
-
-    /** The seated cell's charge (0 with none), for the screen. */
-    public int cellCharge() { return CoronaCellItem.charge(slots.get(CELL).getItem()); }
-
-    /** RF arriving while the screen is open can let a waiting piece appear. */
-    @Override
-    public void broadcastChanges() {
-        boolean can = bench != null && bench.canPress();
-        if (can != couldPress) { couldPress = can; SuitPatterns.Pattern p = pattern(); if (p != null) result.setItem(0, can && p.matches(input) ? p.make(input) : ItemStack.EMPTY); }
-        super.broadcastChanges();
-    }
-
-    public SuitPatterns.Pattern pattern() {
-        int i = selected.get();
+    public @Nullable SuitPatterns.Pattern pattern() {
+        int i = selected();
         return i >= 0 && i < SuitPatterns.all().size() ? SuitPatterns.all().get(i) : null;
     }
 
-    /** True if this pattern's materials are all in the slots (for the screen's highlight). */
-    public boolean ready(int index) { return SuitPatterns.all().get(index).matches(input); }
+    /** What it is made of, and how much of it is there. */
+    public Container bench() { return bench; }
+
+    /** What stands between the player and the piece, as a lang key's last part, or null when only the button is left. */
+    public @Nullable String wants() {
+        SuitPatterns.Pattern p = pattern();
+        if (pressing()) return waiting();
+        if (p == null) return "pick";
+        if (!p.matches(bench)) return "materials";
+        return bench.getItem(RESULT).isEmpty() ? waiting() : "tray";
+    }
 
     @Override
     public boolean clickMenuButton(Player who, int id) {
-        if (id < 0 || id >= SuitPatterns.all().size()) return false;
-        selected.set(id);
-        setupResult();
+        List<SuitPatterns.Pattern> all = SuitPatterns.all();
+        if (id == PRESS) return bench instanceof SuitFabricatorBlockEntity b && b.press();
+        boolean fill = id >= FILL;
+        int index = fill ? id - FILL : id;
+        if (index < 0 || index >= all.size() || !(bench instanceof SuitFabricatorBlockEntity b) || !b.choose(all.get(index))) return false;
+        if (fill) fill(who, all.get(index));
+        broadcastChanges();
         return true;
     }
 
-    @Override
-    public void slotsChanged(Container container) {
-        super.slotsChanged(container);
-        if (container == input) setupResult();
+    /** Sets out {@code pattern}'s materials from {@code who}'s inventory (its base off their back, if that is where it is), and hands back what it has no use for. */
+    private void fill(Player who, SuitPatterns.Pattern pattern) {
+        for (int i = 0; i < INPUTS; i++) {
+            ItemStack stack = bench.getItem(i);
+            if (stack.isEmpty() || pattern.needs(bench).stream().anyMatch(n -> n.test().test(stack))) continue;
+            bench.setItem(i, ItemStack.EMPTY);
+            who.getInventory().placeItemBackInInventory(stack);
+        }
+        // Asked again each time: a repair doesn't know its material until the worn thing is in.
+        for (int n = 0; n < pattern.needs(bench).size(); n++) {
+            SuitPatterns.Need need = pattern.needs(bench).get(n);
+            int left = need.count() - need.in(bench);
+            Inventory inventory = who.getInventory();
+            int from = need.base() ? inventory.items.size() + inventory.armor.size() : inventory.items.size();
+            for (int i = 0; i < from && left > 0; i++) {
+                ItemStack stack = inventory.getItem(i);
+                if (stack.isEmpty() || !need.test().test(stack)) continue;
+                left -= lay(inventory, i, left);
+            }
+        }
     }
 
-    private void setupResult() {
-        SuitPatterns.Pattern pattern = pattern();
-        couldPress = bench != null && bench.canPress();
-        result.setItem(0, couldPress && pattern != null && pattern.matches(input) ? pattern.make(input) : ItemStack.EMPTY);
-        broadcastChanges();
+    /** Which of {@code pattern}'s materials neither the bench nor {@code who} has enough of, by their places in its list (JEI marks them). */
+    public List<Integer> missing(Player who, SuitPatterns.Pattern pattern) {
+        SimpleContainer laid = new SimpleContainer(INPUTS);
+        for (int i = 0; i < INPUTS; i++) laid.setItem(i, bench.getItem(i));
+        // As it would lie on the bench: a repair's material is known only from the worn thing.
+        SuitPatterns.Need base = pattern.needs().getFirst();
+        if (base.base() && base.in(laid) == 0) laid.addItem(held(who, base).copyWithCount(1));
+        List<SuitPatterns.Need> needs = pattern.needs(laid);
+        List<Integer> missing = new ArrayList<>();
+        for (int n = 0; n < needs.size(); n++) {
+            SuitPatterns.Need need = needs.get(n);
+            int has = need.in(laid);
+            for (ItemStack stack : who.getInventory().items) if (need.test().test(stack)) has += stack.getCount();
+            if (has < need.count()) missing.add(n);
+        }
+        return missing;
     }
 
-    @Override
-    public ItemStack quickMoveStack(Player who, int index) {
-        Slot slot = slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
-        ItemStack stack = slot.getItem(), copy = stack.copy();
-        int end = slots.size();
-        if (index == RESULT) {
-            if (!moveItemStackTo(stack, INVENTORY, end, true)) return ItemStack.EMPTY;
-            slot.onQuickCraft(stack, copy);
-        } else if (index < INPUTS || index == CELL) {
-            if (!moveItemStackTo(stack, INVENTORY, end, false)) return ItemStack.EMPTY;
-        } else if (CoronaCellItem.is(stack) && !slots.get(CELL).hasItem()) {
-            if (!moveItemStackTo(stack, CELL, CELL + 1, false)) return ItemStack.EMPTY;
-        } else if (!moveItemStackTo(stack, 0, INPUTS, false)) return ItemStack.EMPTY;
-        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
-        else slot.setChanged();
-        if (stack.getCount() == copy.getCount()) return ItemStack.EMPTY;
-        slot.onTake(who, stack);
-        return copy;
+    /** The first of {@code need} {@code who} carries or wears. */
+    private static ItemStack held(Player who, SuitPatterns.Need need) {
+        for (List<ItemStack> part : List.of(who.getInventory().items, who.getInventory().armor))
+            for (ItemStack stack : part) if (!stack.isEmpty() && need.test().test(stack)) return stack;
+        return ItemStack.EMPTY;
     }
 
-    @Override
-    public void removed(Player who) {
-        super.removed(who);
-        result.removeItemNoUpdate(0);
-        access.execute((level, pos) -> clearContainer(who, input));
+    /** Moves up to {@code n} from an inventory slot into the bench, beside its like or in an empty slot. Returns how many went. */
+    private int lay(Inventory inventory, int from, int n) {
+        ItemStack stack = inventory.getItem(from);
+        int moved = 0;
+        for (int pass = 0; pass < 2; pass++)
+            for (int i = 0; i < INPUTS && moved < n && !stack.isEmpty(); i++) {
+                ItemStack there = bench.getItem(i);
+                boolean like = !there.isEmpty() && ItemStack.isSameItemSameComponents(there, stack);
+                if (pass == 0 ? !like : !there.isEmpty()) continue;
+                int take = Math.min(n - moved, Math.min(stack.getCount(), stack.getMaxStackSize() - (like ? there.getCount() : 0)));
+                if (take <= 0) continue;
+                ItemStack part = inventory.removeItem(from, take);
+                if (like) { there.grow(part.getCount()); bench.setChanged(); } else bench.setItem(i, part);
+                moved += part.getCount();
+                stack = inventory.getItem(from);
+            }
+        return moved;
     }
 
-    @Override
-    public boolean stillValid(Player who) { return stillValid(access, who, SuitItems.SUIT_FABRICATOR.get()); }
+    /** A cell goes to the bay, and anything else to the materials. */
+    @Override protected boolean moveIn(ItemStack stack) {
+        return CoronaCellItem.is(stack) ? moveItemStackTo(stack, CELL, CELL + 1, false) : moveItemStackTo(stack, 0, INPUTS, false);
+    }
 
-    /** For tests: the input slots. */
-    public SimpleContainer input() { return input; }
-    public ItemStack result() { return result.getItem(0); }
+    @Override public boolean stillValid(Player who) { return bench.stillValid(who); }
 }

@@ -3,13 +3,11 @@ package com.jayptucker.heroesevolved.hazard;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -25,13 +23,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A sewing-and-pressing bench for protective suits. Its material slots empty on close like a crafting table's; it keeps
- * its RF and its Corona Cell ({@link SuitFabricatorBlockEntity}), and {@link #ACTIVE} while it presses a piece.
+ * The bench every suit of armour is pressed at. What it holds and does is {@link SuitFabricatorBlockEntity}'s; it is {@link #ACTIVE}
+ * while its press is coming down.
  */
 public class SuitFabricatorBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final MapCodec<SuitFabricatorBlock> CODEC = simpleCodec(SuitFabricatorBlock::new);
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
-    private static final Component TITLE = Component.translatable("container.heroesevolved.suit_fabricator");
 
     public SuitFabricatorBlock(Properties properties) {
         super(properties);
@@ -51,13 +48,19 @@ public class SuitFabricatorBlock extends HorizontalDirectionalBlock implements E
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        player.openMenu(state.getMenuProvider(level, pos));
+        if (level.getBlockEntity(pos) instanceof SuitFabricatorBlockEntity bench) player.openMenu(bench);
         return InteractionResult.CONSUME;
     }
 
     @Override
-    protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
-        return new SimpleMenuProvider((id, inventory, player) -> new SuitFabricatorMenu(id, inventory, ContainerLevelAccess.create(level, pos)), TITLE);
+    protected @Nullable MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof SuitFabricatorBlockEntity bench ? bench : null;
+    }
+
+    /** How full its tray and its slots are, for a comparator. */
+    @Override protected boolean hasAnalogOutputSignal(BlockState state) { return true; }
+    @Override protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
     }
 
     @Override public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new SuitFabricatorBlockEntity(pos, state); }
@@ -68,11 +71,10 @@ public class SuitFabricatorBlock extends HorizontalDirectionalBlock implements E
         return (lvl, pos, st, be) -> SuitFabricatorBlockEntity.serverTick(lvl, pos, st, (SuitFabricatorBlockEntity) be);
     }
 
-    /** Its cell drops when it is broken. */
+    /** Everything in it drops when it is broken. */
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof SuitFabricatorBlockEntity bench)
-            Containers.dropContents(level, pos, bench.cell);
+        Containers.dropContentsOnDestroy(state, newState, level, pos);
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 }

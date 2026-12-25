@@ -34,7 +34,8 @@ import java.util.Locale;
  * no power answers. Feed it from any FE mod's cables, generators or batteries (or an Electrokinetic's lightning).
  *
  * <ul>
- *   <li>Use with an empty hand: read its charge and step the radius (4, 8, 12, 16 blocks; bigger costs more).</li>
+ *   <li>Use with an empty hand: its screen (helix/GuardMenu), with its charge, its cell and upgrades, and the radius (4, 8, 12, 16
+ *   blocks; bigger costs more).</li>
  *   <li>Sneak and use with an empty hand: switch it off or on.</li>
  *   <li>A redstone signal switches it off while it lasts.</li>
  *   <li>Use it with a Nullifier (TaCZ's Interact key, O by default): top the gun's battery up from it.</li>
@@ -73,11 +74,8 @@ public final class AbilityDampenerBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown()) {
             boolean on = field.toggle();
             level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6F, on ? 0.9F : 0.6F);
-        } else {
-            field.cycleRadius();
-            level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.7F, 0.6F + field.radius() / 32F);
-        }
-        player.displayClientMessage(status(field), true);
+            player.displayClientMessage(status(field), true);
+        } else player.openMenu(field);
         return InteractionResult.CONSUME;
     }
 

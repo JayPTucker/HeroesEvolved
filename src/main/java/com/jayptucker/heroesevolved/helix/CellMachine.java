@@ -13,9 +13,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -36,16 +41,16 @@ import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /**
- * A screenless machine of ours (the Fallfinder, {@link MeteorRadar}; the Sky Shield, {@link MeteorDeflector}): an RF battery any
+ * A machine of ours that guards a place (the Fallfinder, {@link MeteorRadar}; the Sky Shield, {@link MeteorDeflector}): an RF battery any
  * mod's cable fills, one Corona Cell you seat by using it on the block (the old one comes back), up to {@link #UPGRADES}
- * Range Upgrades fitted the same way, {@link #ACTIVE} while it works (its live animation), and a status line when used with an
- * empty hand. Its cell and its upgrades drop when it is broken.
+ * Range Upgrades fitted the same way, {@link #ACTIVE} while it works (its live animation), and a screen ({@link GuardMenu}) when
+ * used with an empty hand. Its cell and its upgrades drop when it is broken.
  */
 public final class CellMachine {
     private CellMachine() {}
 
     /** The most Range Upgrades one takes. */
-    public static final int UPGRADES = 3;
+    public static final int UPGRADES = GuardMachine.UPGRADES;
     /** How often one left showing what it covers shows it again, in ticks: a little before the last one has faded. */
     private static final int PREVIEWS = 170;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
@@ -114,10 +119,7 @@ public final class CellMachine {
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             if (!(level.getBlockEntity(pos) instanceof Entity machine)) return InteractionResult.PASS;
-            if (level instanceof ServerLevel server) {
-                player.displayClientMessage(machine.status(), true);
-                machine.show(server, pos);
-            }
+            if (!level.isClientSide) player.openMenu(machine);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
@@ -135,7 +137,7 @@ public final class CellMachine {
     }
 
     /** The block entity: battery, cell, and the job the subclass runs on the server tick. */
-    public abstract static class Entity extends BlockEntity implements MachinePower.Stocked {
+    public abstract static class Entity extends BlockEntity implements MachinePower.Stocked, GuardMachine, MenuProvider {
         protected final MachinePower.Spec spec;
         protected final MachinePower.Battery battery;
         private ItemStack cell = ItemStack.EMPTY;
@@ -211,6 +213,36 @@ public final class CellMachine {
 
         /** The server tick: run the job and say whether it is working (lights the block, plays its animation). */
         protected abstract boolean work(ServerLevel level, BlockPos pos);
+
+        /** Its menu's type. */
+        protected abstract Supplier<MenuType<GuardMenu>> menu();
+
+        /** The numbers of its own on its screen, after {@link GuardMenu#OWN}. */
+        protected int own(int index) { return 0; }
+
+        /** What stops it now, for its screen, or null. */
+        protected abstract String stopped();
+
+        @Override public Component getDisplayName() { return getBlockState().getBlock().getName(); }
+
+        @Override public @Nullable AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) { return new GuardMenu(menu(), id, inventory, this); }
+
+        @Override public ContainerData watched() {
+            return (GuardMenu.Reading) i -> switch (i) {
+                case GuardMenu.ENERGY -> (int) (1000L * battery.getEnergyStored() / battery.getMaxEnergyStored());
+                case GuardMenu.WAITING -> MachinePower.code(stopped());
+                case GuardMenu.WORKING -> getBlockState().getValue(ACTIVE) ? 1 : 0;
+                case GuardMenu.REACH -> reach();
+                case GuardMenu.SWITCH -> previewing ? 1 : 0;
+                default -> own(i - GuardMenu.OWN);
+            };
+        }
+
+        @Override public boolean pressed(Player player, int button) {
+            if (button != GuardMenu.TOGGLE) return false;
+            setPreviewing(!previewing);
+            return true;
+        }
 
         /** The machine's name line key, e.g. {@code block.heroesevolved.meteor_radar.status}. */
         protected abstract String statusKey();

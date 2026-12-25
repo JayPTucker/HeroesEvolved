@@ -49,7 +49,7 @@ import java.util.UUID;
 /**
  * Aerolite (docs/aerolite.md): the lift carries players and items to its reach and Sneak sinks; dropped Aerolite hovers
  * and never drifts off; each armour piece lightens and the boots end fall damage; full-strength blade hits knock foes up
- * but never bosses; netherite gear upgrades at a smithing table with no template; and the ore is placed only in the new
+ * but never bosses; netherite tools upgrade at a smithing table with no template; and the ore is placed only in the new
  * world's End.
  */
 @GameTestHolder("heroesevolved")
@@ -317,11 +317,11 @@ public final class AeroliteGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "aerolite.smithing")
-    public static void netheriteGearUpgradesWithAnIngotAndNoTemplate(GameTestHelper h) {
+    public static void netheriteToolsUpgradeWithAnIngotAndNoTemplate(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        Item[] netherite = {Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS,
-                Items.NETHERITE_SWORD, Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_HOE};
-        var gear = AeroliteItems.gear();
+        Item[] netherite = {Items.NETHERITE_SWORD, Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_HOE};
+        // (The armour before them is the Suit Fabricator's: machines/MachineGameTests.)
+        var gear = AeroliteItems.gear().subList(4, 9);
         ItemStack ingot = new ItemStack(ModItems.AEROLITE_INGOT.get());
         for (int i = 0; i < netherite.length; i++) {
             var input = new SmithingRecipeInput(ItemStack.EMPTY, new ItemStack(netherite[i]), ingot);

@@ -2,10 +2,12 @@ package com.jayptucker.heroesevolved.hazard;
 
 import com.jayptucker.heroesevolved.aerolite.AeroliteItems;
 import com.jayptucker.heroesevolved.helix.HelixItems;
+import com.jayptucker.heroesevolved.helix.MachinePower;
 import com.jayptucker.heroesevolved.ore.Gift;
 import com.jayptucker.heroesevolved.ore.OreArmorItem;
 import com.jayptucker.heroesevolved.ore.OreItems;
 import com.jayptucker.heroesevolved.registry.ModItems;
+import com.google.common.base.Suppliers;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.ItemTags;
@@ -22,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -49,6 +52,9 @@ public final class SuitPatterns {
      * over: what it carries (enchantments, a name, wear) passes into the result.
      */
     public record Need(Predicate<ItemStack> test, int count, Supplier<List<ItemStack>> shown, boolean base) {
+        /** (What to draw is kept for a minute: a lining's is every piece of armour in the pack, and a screen asks each frame.) */
+        public Need { shown = Suppliers.memoizeWithExpiration(shown::get, 1, TimeUnit.MINUTES); }
+
         /** One to draw where one is missing. */
         public ItemStack icon() {
             List<ItemStack> all = shown.get();
@@ -86,6 +92,12 @@ public final class SuitPatterns {
 
         /** Its materials. */
         public List<Need> needs() { return needs; }
+
+        /** What pressing it costs: only the Eclipse armour and the protective suits take Corona. */
+        public MachinePower.Spec cost() {
+            Suit suit = suit(this);
+            return suit != null && (suit.id.equals("eclipse") || suit.id.equals("velocity") || suit.id.equals("radiation")) ? MachinePower.FABRICATOR : MachinePower.PRESS;
+        }
 
         /** Its materials with what is in {@code input} in mind: a repair's depend on what is being mended. */
         public List<Need> needs(Container input) { return needs; }
