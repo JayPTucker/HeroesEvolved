@@ -149,7 +149,8 @@ public final class ClientObjectives {
             if (FlareWatchClient.announcing() || UltimateCamera.playing()) return;
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.options.hideGui || mc.screen != null || mc.getDebugOverlay().showDebugScreen() || !known()) return;
-            if (ClientBossLives.fighting()) return;
+            // (Nor over somebody speaking in passing: at 1080p their box reaches as high as this does.)
+            if (ClientBossLives.fighting() || com.jayptucker.heroesevolved.gui.screen.DialogueScreen.passingUp()) return;
             Objectives.Objective next = current();
             int waiting = claimable(), above = 0, x = g.guiWidth() - WIDTH - 4;
             // (Under a field note, not behind it: at 1080p a long one reaches a third of the way down.)
