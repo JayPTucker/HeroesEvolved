@@ -108,7 +108,8 @@ import java.util.regex.Pattern;
  * <p>Results: {@code sylar-pack-traps/results.tsv} in the game folder (written as it goes, so a crash names what did it).
  * {@code heroes.check.part=1/2} does every second one (two games side by side), {@code heroes.check.only} a pattern of ids,
  * {@code heroes.check.stages} which stages to run; with {@code direct} among them no husk is asked first: every item, spell,
- * amulet power and effect goes straight to him.</p>
+ * amulet power and effect goes straight to him. {@code heroes.check.done} is the results of a run that stopped part-way: its
+ * blocks are not put down again, and those that took hold of a husk go on to him.</p>
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class SylarPackTraps {
@@ -118,6 +119,7 @@ public final class SylarPackTraps {
     private static final Pattern SKIP = Pattern.compile(System.getProperty("heroes.check.skip", "(?!)"));
     private static final Set<String> STAGES = Set.of(System.getProperty("heroes.check.stages", "touch,blocks,effects,items,spells,amulets,plain,sylar,others").split(","));
     private static final boolean DIRECT = STAGES.contains("direct");
+    private static final String BEFORE = System.getProperty("heroes.check.done", "");
     /** Always worth trying, however many of a kind there are. */
     private static final Pattern LIKELY = Pattern.compile("trap|net(?!h)|jar|gem|cage|lasso|catch|captur|bottle|seal|soul|prison|freez|froz|ice|frost|chain|root|web|stasis|time|gravit|shrink|rope|lead_|_lead|hook|whip|wand|staff|snare|glue|quicksand|seat|chair|portal|teleport|fan|magnet|vacuum|conveyor|spike|sleep|dream|hypno|stun|paraly");
     private static final Vec3 HUSKS = new Vec3(100.5, -60, 100.5), HERE = new Vec3(300.5, -60, 0.5);
@@ -823,12 +825,18 @@ public final class SylarPackTraps {
     }
     private static List<Trial> blocks() {
         Map<String, Integer> kinds = new HashMap<>();
+        Map<String, String> before = new HashMap<>();
+        if (!BEFORE.isEmpty()) try {
+            for (String was : Files.readAllLines(Path.of(BEFORE))) { String[] cells = was.split("\t"); if (cells.length > 1) before.put(cells[1], cells[0]); }
+        } catch (IOException error) { line("ERROR", "done", error.toString()); }
         List<Doing> all = new ArrayList<>();
         for (Block block : BuiltInRegistries.BLOCK) {
             ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
             if (!foreign(id) || !wanted("block " + id) || block.getClass().getName().startsWith("net.minecraft.") && kinds.getOrDefault(id.getNamespace() + block.getClass(), 0) > 0) continue;
             int n = kinds.merge(id.getNamespace() + block.getClass(), 1, Integer::sum);
-            if (n <= 1 || n <= 12 && LIKELY.matcher(id.getPath()).find()) all.add(new Put(block));
+            String was = before.get("block " + id);
+            if ("HOLDS".equals(was)) HOLDS.put("block " + id, new Put(block).onHim());
+            else if (was == null && (n <= 1 || n <= 12 && LIKELY.matcher(id.getPath()).find())) all.add(new Put(block));
         }
         return batches(all);
     }

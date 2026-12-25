@@ -30,7 +30,8 @@ bookkeeping stops the game for about 100 ms every 10 seconds).
 
 What the pack's mods can hold, freeze or catch a creature with, tried on husks and then on Sylar (uitest/SylarPackTraps):
 --sylar-traps, with --part 0/2 and 1/2 for two games side by side (each its own --game-dir), --only and --skip (patterns of
-ids) and --stages (touch,blocks,effects,items,spells,amulets,plain,sylar,others). Its table is sylar-pack-traps/results.tsv
+ids) and --stages (touch,blocks,effects,items,spells,amulets,plain,sylar,others). --done <results.tsv> goes on with the blocks from a
+run that stopped part-way. Its table is sylar-pack-traps/results.tsv
 in the game folder.
 """
 import argparse
@@ -209,6 +210,7 @@ def main():
     parser.add_argument("--part", default="0/1")
     parser.add_argument("--only", default=".*")
     parser.add_argument("--skip", default="(?!)")
+    parser.add_argument("--done", type=pathlib.Path)
     parser.add_argument("--stages")
     args = parser.parse_args()
 
@@ -284,6 +286,8 @@ def main():
         flags = {"heroes.preview.sylarpacktraps": "true", "heroes.check.part": args.part, "heroes.check.only": args.only, "heroes.check.skip": args.skip}
         if args.stages:
             flags["heroes.check.stages"] = args.stages
+        if args.done:
+            flags["heroes.check.done"] = args.done.resolve().as_posix()
     command = ([str(java), f"-Xmx{args.xmx}", f"-Xms{args.xmx}"]
                + [f"-D{k}={v}" for k, v in flags.items()]
                + expand(profile["arguments"]["jvm"], values)

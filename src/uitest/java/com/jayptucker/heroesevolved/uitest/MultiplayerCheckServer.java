@@ -1408,7 +1408,11 @@ public final class MultiplayerCheckServer {
     /** The powers the companions are given for the hole step, in turn: each torn out in its own colour. */
     private static final net.minecraft.resources.ResourceLocation[] COMPANION_POWERS = {
             com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID,
-            com.jayptucker.heroesevolved.ability.registry.ModAbilities.HYDROKINESIS_ID};
+            com.jayptucker.heroesevolved.ability.registry.ModAbilities.HYDROKINESIS_ID,
+            // (One player has a power at a time, and the End takes nobody without one.)
+            com.jayptucker.heroesevolved.ability.registry.ModAbilities.QUAKE_ID,
+            com.jayptucker.heroesevolved.ability.registry.ModAbilities.CRYOKINESIS_ID,
+            com.jayptucker.heroesevolved.ability.registry.ModAbilities.TELEKINESIS_ID};
 
     /** A companion, swept in: held as a spectator, power and level untouched, then on to their crossing. */
     private static void companionTaken(ServerPlayer c, int before, Object power, int deadline) {

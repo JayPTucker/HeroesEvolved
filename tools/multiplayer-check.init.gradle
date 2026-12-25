@@ -61,6 +61,8 @@ allprojects {
                         if (!only.isEmpty()) systemProperty('heroes.check.only', only)
                         if (!onePower.isEmpty()) systemProperty('heroes.check.power', onePower)
                         if (findProperty('checkPlayers')) systemProperty('heroes.check.players', findProperty('checkPlayers').toString())
+                        // (With several games on one machine, nobody takes a quarter of its memory for themselves.)
+                        if (findProperty('checkPlayers')) jvmArguments.add('-Xmx3G')
                     }
                     client {
                         gameDirectory = clientDir
@@ -69,7 +71,7 @@ allprojects {
                             systemProperty('heroes.check.companion', 'true')
                             // Three games and a server on one machine: keep each companion's heap modest.
                             jvmArguments.add('-Xmx2G')
-                        }
+                        } else if (findProperty('checkPlayers')) jvmArguments.add('-Xmx3G')
                         systemProperty('heroes.preview.multiplayer', 'true')
                         systemProperty('heroes.check.port', port)
                         if (findProperty('checkMismatch')) systemProperty('heroes.check.mismatch', 'true')
