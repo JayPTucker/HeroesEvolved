@@ -106,6 +106,7 @@ public final class SoarClient {
         if (h != null && h.power.equals("overgrowth")) { bark(h, gauges); return; }
         if (h != null && h.power.equals("entropy")) { streaks(h, gauges); return; }
         if (h != null && h.power.equals("duplication")) { DuplicationClient.gauges(h, gauges); return; }
+        if (h != null && h.power.equals("mirage")) { shimmers(h, gauges); return; }
         if (h != null && h.power.equals("electrokinesis")) { rungs(h, gauges); return; }
         if (h != null && h.power.equals("vibe")) { bands(h, gauges); return; }
         if (h != null && h.power.equals("time_manipulation")) { seconds(h, gauges); return; }
@@ -206,6 +207,20 @@ public final class SoarClient {
         int color = worn ? RUST : h.burning() ? flash ? 0xFFFFFFFF : RUST : h.surging() ? 0xFFF2ECE2 : GREY;
         gauges.add(Gauge.ring(h.surging() ? 1 : worn ? 0 : h.share(), color).middle(h.surging() ? h.burning() ? "!" : "∞" : Integer.toString(have)).pips(room, have, full && flash ? VERDIGRIS : color)
                 .label(worn ? "WORN OUT" : h.burning() ? "GIVE IT AWAY" : h.surging() ? "GONE GREY" : "THE GREY", worn || h.surging() ? color : full ? VERDIGRIS : HudGauges.LABEL));
+    }
+
+    private static final int SAND = 0xFFF2AE54, BELIEVED = 0xFFED4D70;
+    /** Mirage's: a pip for every shimmer, lit while it is home and not out in a lie, and how much of all they can tell is believed: Heatstroke is ready when it's full. */
+    private static void shimmers(ClientReserves.Held h, List<Gauge> gauges) {
+        if (!ClientPowerState.holds(Resource.SHIMMERS)) return;
+        int room = Math.max(1, Math.round(h.capacity)), home = Math.clamp((int) (h.shown + .02F), 0, room);
+        boolean ready = h.glow >= 1 && !h.surging() && !h.spent(), flash = HudGauges.flash();
+        int color = h.spent() ? SPENT : h.surging() ? flash ? 0xFFFFFFFF : BELIEVED : SAND;
+        gauges.add(Gauge.ring(h.spent() ? 0 : h.surging() ? 1 : h.shown / room, color).middle(h.surging() ? "∞" : Integer.toString(home)).pips(room, h.surging() ? room : home, h.surging() ? BELIEVED : SAND)
+                .label(h.spent() ? "ONLY LIGHT" : "SHIMMERS", h.spent() ? SPENT : h.surging() ? BELIEVED : HudGauges.LABEL));
+        if (h.spent() || h.glowShown <= .02F && !h.burning()) return;
+        int tint = h.burning() && flash || ready && flash ? 0xFFFFFFFF : BELIEVED;
+        gauges.add(Gauge.ring(h.burning() ? 1 : h.glowShown, tint).middle(h.burning() ? "!" : ready ? "OK" : Integer.toString(Math.round(h.glowShown * 100)), tint).label(h.burning() ? "END IT" : "HEATSTROKE", ready || h.burning() ? tint : HudGauges.LABEL));
     }
 
     private static final int GOLD = 0xFFFFC04D, PALE = 0xFFFFF0D0, STOPPED = 0xFF9A7CFF;

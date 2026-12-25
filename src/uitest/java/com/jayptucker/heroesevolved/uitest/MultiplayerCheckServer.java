@@ -516,6 +516,7 @@ public final class MultiplayerCheckServer {
                 com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH,
                 com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY,
                 com.jayptucker.heroesevolved.newpower.NewPowers.DUPLICATION,
+                com.jayptucker.heroesevolved.newpower.NewPowers.MIRAGE,
                 com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
             // One of the old world's made again (newpower/Remade) stops at Level 20.
@@ -582,6 +583,8 @@ public final class MultiplayerCheckServer {
             }
             // Heavyweight has no ride either: its loads, slabs and weights all went over with its moves.
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.HEAVYWEIGHT)) { at(t + 40, "heavyweight back", () -> stage(p)); t += 60; continue; }
+            // Nor Mirage: its lies went over as they were told, and what is a lie goes to each client by itself.
+            if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.MIRAGE)) { at(t + 40, "mirage back", () -> stage(p)); t += 60; continue; }
             // Shade has no ride either: a held Go Under instead, with the client crawling and saying where it has got to.
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.SHADE)) {
                 boolean[] under = {false};

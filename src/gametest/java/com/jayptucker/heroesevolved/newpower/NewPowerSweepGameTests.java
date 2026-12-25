@@ -33,7 +33,8 @@ import java.util.Map;
  * held. What each one does is tested in {@code AuroraGameTests}, {@code SunbornGameTests},
  * {@code WorldwalkingGameTests}, {@code RedshiftGameTests} and
  * {@code ShadeGameTests},
- * {@code EntropyGameTests}.
+ * {@code EntropyGameTests},
+ * {@code MirageGameTests}.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -47,18 +48,20 @@ public final class NewPowerSweepGameTests {
             NewPowers.SHADE, List.of("shade_underhand", "shade_go_under", "shade_stay_put", "shade_lights_out", "shade_hand_shadows"),
             NewPowers.OVERGROWTH, List.of("overgrowth_burr", "overgrowth_tendril", "overgrowth_spring", "overgrowth_hedge", "overgrowth_tree"),
             NewPowers.ENTROPY, List.of("entropy_handprint", "entropy_bare_hand", "entropy_give_way", "entropy_hand_it_on", "entropy_old_ground"),
-            NewPowers.DUPLICATION, List.of("duplication_step_out", "duplication_all_together", "duplication_change_places", "duplication_fold_in", "duplication_scatter"));
+            NewPowers.DUPLICATION, List.of("duplication_step_out", "duplication_all_together", "duplication_change_places", "duplication_fold_in", "duplication_scatter"),
+            NewPowers.MIRAGE, List.of("mirage_cry_wolf", "mirage_come_true", "mirage_false_front", "mirage_turncoat", "mirage_tall_tale"));
     /**
      * The old world's that were made again on the same kit ({@link Remade}): the same sweeps, a smaller tree. Rewrite the Moment is left
      * out: pressed here it would take every other test back with it ({@code time/SecondsGameTests} has its six).
      */
     private static final Map<ResourceLocation, List<String>> REMADE = Map.of(
             ModAbilities.ELECTROKINESIS_ID, List.of("electro_chain_lightning", "electro_ball_lightning", "electro_storm_surge", "electro_ride_the_lightning", "electro_thunderstrike"),
+            ModAbilities.VIBE_ID, List.of("vibe_blast", "vibe_breach", "vibe_read", "vibe_breach_guard", "vibe_frequency_lock"),
             ModAbilities.TIME_MANIPULATION_ID, List.of("time_blink", "time_slow", "time_trade_places", "time_second_self"));
     /** How many skills each tree has. */
     private static final Map<ResourceLocation, Integer> SKILLS = Map.ofEntries(Map.entry(NewPowers.AURORA, 37), Map.entry(NewPowers.SUNBORN, 37), Map.entry(NewPowers.WORLDWALKING, 33), Map.entry(NewPowers.REDSHIFT, 34),
             Map.entry(NewPowers.HEAVYWEIGHT, 34), Map.entry(NewPowers.SHADE, 32), Map.entry(NewPowers.OVERGROWTH, 36), Map.entry(NewPowers.ENTROPY, 32),
-            Map.entry(NewPowers.DUPLICATION, 33), Map.entry(ModAbilities.ELECTROKINESIS_ID, 27), Map.entry(ModAbilities.TIME_MANIPULATION_ID, 26));
+            Map.entry(NewPowers.DUPLICATION, 33), Map.entry(NewPowers.MIRAGE, 33), Map.entry(ModAbilities.ELECTROKINESIS_ID, 27), Map.entry(ModAbilities.VIBE_ID, 26), Map.entry(ModAbilities.TIME_MANIPULATION_ID, 26));
 
     private static Map<ResourceLocation, List<String>> all() { Map<ResourceLocation, List<String>> all = new java.util.LinkedHashMap<>(MOVES); all.putAll(REMADE); return all; }
 
@@ -100,6 +103,8 @@ public final class NewPowerSweepGameTests {
         if (power.equals(NewPowers.ENTROPY)) hero.check(() -> com.jayptucker.heroesevolved.entropy.EntropyFixtures.stage(hero, foe, move, how));
         // And only one that is already out can be changed with, folded in, or pop.
         if (power.equals(NewPowers.DUPLICATION)) hero.check(() -> com.jayptucker.heroesevolved.duplication.DupFixtures.stage(hero, foe, move, how));
+        // Come True wants something somebody already believes, and a doorway a real wall.
+        if (power.equals(NewPowers.MIRAGE)) hero.check(() -> com.jayptucker.heroesevolved.mirage.MirageFixtures.stage(hero, foe, move, how));
         // A palm on the floor closes a line: there has to be one.
         // A Rewrite wants a past to take back, and a trade with a thing wants the thing.
         if (power.equals(ModAbilities.TIME_MANIPULATION_ID)) hero.check(() -> com.jayptucker.heroesevolved.time.TimeFixtures.stage(hero, move, how));
@@ -131,6 +136,7 @@ public final class NewPowerSweepGameTests {
             if (move.equals("shade_stay_put") && how == Press.SNEAK) hero.look(foe.position());
             h.assertTrue(Press.of(hero.p) == how, name + ": fixture presses " + Press.of(hero.p));
             if (power.equals(NewPowers.ENTROPY)) com.jayptucker.heroesevolved.entropy.EntropyFixtures.aim(hero, foe, move, how);
+            if (power.equals(NewPowers.MIRAGE)) com.jayptucker.heroesevolved.mirage.MirageFixtures.aim(hero, foe, move, how);
             AbilityUseResult result = hero.press(move);
             h.assertTrue(result == AbilityUseResult.SUCCESS, name + " casts: " + result);
             if (!held) hero.release(move);
@@ -209,7 +215,9 @@ public final class NewPowerSweepGameTests {
                     com.jayptucker.heroesevolved.grid.TestMachines.consumer(h.getBlockEntity(cell), 10_000, 0);
                     foe.setPos(hero.p.position().add(3, 0, 5)); hero.look(h.absolutePos(cell).getCenter());
                 }
-                default -> hero.look(Casts.centre(foe));
+                // One string takes two.
+                case "vibe_same_wavelength" -> { hero.foe(2, 5, true); hero.look(Casts.centre(foe)); }
+                default -> { if (power.equals(NewPowers.MIRAGE)) com.jayptucker.heroesevolved.mirage.MirageFixtures.active(hero, foe, node); else hero.look(Casts.centre(foe)); }
             }
             if (node.equals("overgrowth_knot")) return;
             AbilityUseResult result = hero.press(node);

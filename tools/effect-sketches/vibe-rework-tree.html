@@ -78,7 +78,7 @@ li{margin:4px 0;font-size:15px}
   // k: how far out each step stands, 0 (nearest) to 5
   const BRS = [
     { id: 'concussion', name: 'Concussion', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
-    { id: 'breaching', name: 'Breaching', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 16, 18], k: [0, 0.9, 1.75, 2.6, 3.45, 4.25, 5.1] },
+    { id: 'breaching', name: 'Breaching', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
     { id: 'insight', name: 'Insight', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
   ];
   const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
@@ -99,9 +99,9 @@ li{margin:4px 0;font-size:15px}
     N('breaching', 10, 'Rift Beast', 'Signature', 'You have this now, and it stays: you reach into a worse world and pull something out of it, and for 45 seconds it\'s yours. What is new is that it keeps your beat. Strike in time and it strikes with you, on the same tick, from the other side.'),
     N('breaching', 14, 'Swallow Whole', 'Evolution', 'Breach Guard evolves: it takes blasts too, and anyone who charges it.', 'breachguard'),
     N('breaching', 14, 'Give It Back Twice', 'Evolution', 'Breach Guard evolves: whatever goes in comes out two times.', 'breachguard'),
-    N('breaching', 14, 'World Frequency', 'Passive', 'You have this now. The wheel reaches other worlds, and holds two more places.'),
-    N('breaching', 16, 'Higher', 'Evolution', 'Rift Fall evolves: the sky door opens twice as far up. It\'s a long way down.', 'riftfall'),
-    N('breaching', 16, 'Somewhere Else', 'Evolution', 'Rift Fall evolves: they come out at a place on your wheel, and stay there. Never players, and never bosses.', 'riftfall'),
+    N('breaching', 6, 'World Frequency', 'Passive', 'You have this now. The wheel reaches other worlds, and holds two more places.'),
+    N('breaching', 14, 'Higher', 'Evolution', 'Rift Fall evolves: the sky door opens twice as far up. It\'s a long way down.', 'riftfall'),
+    N('breaching', 14, 'Somewhere Else', 'Evolution', 'Rift Fall evolves: they come out at a place on your wheel, and stay there. Never players, and never bosses.', 'riftfall'),
     N('breaching', 18, 'Wide Load', 'Capstone', 'Your doors can open seven blocks across. Horses, boats, carts and the whole party go through.'),
     N('insight', 1, 'Residual Sense', 'Passive', 'You have this now. Whoever hurts you, you have their beat.'),
     N('insight', 3, 'Perfect Pitch', 'Passive', 'The moment to strike lasts half as long again.'),
@@ -134,7 +134,7 @@ li{margin:4px 0;font-size:15px}
   function layout() {
     for (const b of BRS) b.tiers.forEach((l, i) => {
       const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
-      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap; n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 ? 1.45 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
     });
     if (typeof art === 'function') art();
   }
@@ -189,7 +189,7 @@ li{margin:4px 0;font-size:15px}
   // ---- the panel
   function show(n) {
     if (!n) {
-      info.innerHTML = `<h3>Vibe</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Vibe Blast and Breach at 1, Read the Vibe at 3, Breach Guard at 6, Rift Fall at 10. So does the punch into a door.</p>`;
+      info.innerHTML = `<h3>Vibe</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Vibe Blast and Breach at 1, Read the Vibe at 3, Breach Guard at 6, Rift Fall at 10. So does the punch into a door, and at 14 one punch opens it at once.</p>`;
       return;
     }
     const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';

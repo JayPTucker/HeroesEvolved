@@ -196,6 +196,11 @@ public final class MultiplayerCheckClient {
                     // A Duplicator's others: told of in hearts, and standing there to be seen.
                     if (only.equals("newpowers") && System.getProperty("heroes.check.power", "duplication").equals("duplication"))
                         PreviewQuiet.check("MULTIPLAYER_CHECK newpowers", told >= 4 && bodies >= 3, "this client was told of " + told + " of itself and saw " + bodies + " others");
+                    // Mirage's lies: nothing in the world but these, and each client is told them for itself.
+                    if (only.equals("newpowers") && System.getProperty("heroes.check.power", "mirage").equals("mirage")) {
+                        System.out.println("MULTIPLAYER_CHECK newpowers was told lies " + lies);
+                        PreviewQuiet.check("MULTIPLAYER_CHECK newpowers", lies.size() >= 6, "this client was told lies of " + lies.size() + " shapes: " + lies);
+                    }
                     end("MULTIPLAYER_CHECK PASS the server finished its check with this client and reported no failures");
                 } else {
                     if (System.getProperty("heroes.check.only", "").equals("dragon")) dragonVerdict();
@@ -441,7 +446,7 @@ public final class MultiplayerCheckClient {
         return text.toString();
     }
 
-    private static final java.util.Set<String> reserves = new java.util.TreeSet<>(), plants = new java.util.TreeSet<>();
+    private static final java.util.Set<String> reserves = new java.util.TreeSet<>(), plants = new java.util.TreeSet<>(), lies = new java.util.TreeSet<>();
     /** The most of themselves a Duplicator's client was told of, and the most others of them it had in its world. */
     private static int told, bodies;
     /** Hiro's sword's cuts this client was told of, and those it was told had landed. */
@@ -459,6 +464,7 @@ public final class MultiplayerCheckClient {
         if (held != null && held.capacity > 1 && reserves.add(held.power))
             System.out.println("MULTIPLAYER_CHECK newpowers heard of " + held.power + ": " + held.amount + " of " + held.capacity);
         for (var plant : com.jayptucker.heroesevolved.client.ClientPlants.all()) plants.add(plant.kind().name());
+        for (var lie : com.jayptucker.heroesevolved.client.ClientLies.all()) lies.add(lie.shape.name());
         if (mc.player != null) {
             told = Math.max(told, com.jayptucker.heroesevolved.client.DuplicationClient.count());
             int now = com.jayptucker.heroesevolved.client.DuplicationClient.bodies(mc.player.getId()).size();

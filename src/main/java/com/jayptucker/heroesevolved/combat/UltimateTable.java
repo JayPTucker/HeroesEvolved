@@ -134,6 +134,10 @@ final class UltimateTable {
         m.put("duplication_pile_on", com.jayptucker.heroesevolved.duplication.DuplicationUltimates.OFFENSE);
         m.put("duplication_arm_in_arm", com.jayptucker.heroesevolved.duplication.DuplicationUltimates.DEFENSE);
         m.put("duplication_plus_one", com.jayptucker.heroesevolved.duplication.DuplicationUltimates.SUPPORT);
+        // Mirage
+        m.put("mirage_nothing_under_them", com.jayptucker.heroesevolved.mirage.MirageUltimates.OFFENSE);
+        m.put("mirage_safe_as_houses", com.jayptucker.heroesevolved.mirage.MirageUltimates.DEFENSE);
+        m.put("mirage_youre_fine", com.jayptucker.heroesevolved.mirage.MirageUltimates.SUPPORT);
         return Map.copyOf(m);
     }
 }

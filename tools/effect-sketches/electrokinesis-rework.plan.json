@@ -91,7 +91,7 @@
       "chosen-for-the-user"
     ]
   ],
-  "state": "You had to leave before reviewing it, so it's being built as it stands here. What was chosen for you is at the end, and any of it is easy to change.",
+  "state": "It's built, and this is how it is in the game. What was chosen for you while you were away is at the end, and any of it is easy to change.",
   "ask": [
     "chosen-for-the-user",
     "See what was chosen for you"

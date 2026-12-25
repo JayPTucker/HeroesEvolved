@@ -326,7 +326,7 @@ are versions of the same core move, for good until a respec.
 | 3 | **Through the Seam** | A blast that goes into one of your doors comes out of the other with the range it had left, still in time |
 | 6 | **Kickback** (active) | A blast at point-blank range throws whoever is within 4 blocks one way and you the other. Aim down to leap, and press again in the air for one more, free |
 | 10 | **Left Humming** or **Off the Wall** | The held blast leaves its wave standing in the air for 5 seconds; or rings bounce, twice, and keep time |
-| 10 | **Prism Lock** (active) | A patch of floor that shakes everyone on it three times, in their own beat. Whoever is still there for the third comes open |
+| 14 | **Prism Lock** (active) | A patch of floor that shakes everyone on it three times, in their own beat. Whoever is still there for the third comes open |
 | 18 | **All in Time** (capstone) | Open one foe, and every other foe keeping that beat opens with it |
 
 ### Breaching: doors

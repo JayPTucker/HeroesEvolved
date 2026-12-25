@@ -64,6 +64,8 @@ public final class PowerResources {
         GREY(ModAbilities.ENTROPY_ID, true),
         /** Duplication: the others, how many of them could still step out ({@code duplication/FullHouse}, the same). */
         OTHERS(ModAbilities.DUPLICATION_ID, true),
+        /** Mirage: the shimmers it has left to tell lies with ({@code mirage/Shimmers}, the same). */
+        SHIMMERS(ModAbilities.MIRAGE_ID, true),
         /** Vibe: the bands of humming light round the forearms, one for every blow in time ({@code vibe/Bands}, the same). */
         BANDS(ModAbilities.VIBE_ID, true),
         /** Space-Time: seconds, the marks lit on its dial ({@code time/Dial}, the same). */

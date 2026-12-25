@@ -13,7 +13,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 ## Before you start
 
 - Read [new-powers.md](new-powers.md): 2.0's shared kit (presses, casts, the resource and its Overcharge, captives, the
-  compass tree) is already built, and what each of the eight learned is there.
+  compass tree) is already built, and what each of them learned is there.
 - **Design it on paper first.** [tools/effect-sketches/README.md](../../tools/effect-sketches/README.md) is how all of
   2.0's sets were made: one rule nobody else has, every move that rule used again, moving sketches the user reviews, then
   Java. The user has asked for every new set, and every rework of an old one, to be made this way.

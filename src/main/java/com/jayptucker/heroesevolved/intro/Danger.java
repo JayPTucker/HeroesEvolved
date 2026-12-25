@@ -109,7 +109,8 @@ public final class Danger {
             case "time_manipulation" -> 20;
             // A few steps, to get two hands up over somebody; and as far as green runs out from one.
             case "heavyweight" -> 10;
-            case "overgrowth" -> 16;
+            // As far off as a wall can be told.
+            case "overgrowth", "mirage" -> 16;
             default -> 24;
         };
     }

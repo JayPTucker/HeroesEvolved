@@ -38,13 +38,13 @@ and Build):
     each mark means.
   - **The new world's powers have their own tree.** [Aurora](aurora.md), [Sunborn](sunborn.md),
     [Worldwalking](worldwalking.md), [Redshift](redshift.md), [Heavyweight](heavyweight.md), [Shade](shade.md),
-    [Overgrowth](overgrowth.md), [Entropy](entropy.md) and [Duplication](duplication.md)
+    [Overgrowth](overgrowth.md), [Entropy](entropy.md), [Duplication](duplication.md) and [Mirage](mirage.md)
     show a **compass** in place of the columns: four branches at its points, the fourth (north) dark until Level 20,
     with each ring outward a later Level. Every skill's name stands beside its own node and every branch's name at its
     outer end, in capitals with how much of it you have learned; a skill you can't use yet shows its Level (**Lv 23**)
     where its name will go. No name lies on another, on a node or on the middle, whatever your GUI scale. A branch fills with aurora or sunlight, opens onto the old land, or bends into
     teal and red light, as you learn it, and the needle (the lens, the shard, or the runner's own light) in the middle
-    follows your mouse. Five are built differently:
+    follows your mouse. Six are built differently:
     - **Heavyweight's** is a floor of stone: skills drop onto it as weights, it sinks and tips under them, and whoever
       stands in the middle holds up as many slabs as you have places for.
     - **Shade's** is lit by your mouse, which is a lamp: everything throws its shadow away from it.
@@ -54,6 +54,8 @@ and Build):
     - **Duplication's** is you. Its four branches are rows of paper people, unfolded as far as you've learned: one kicks
       its legs on the beat, one hangs by its ankles, one walks home and one stands on its own shoulders. Whoever stands in
       the middle has as many behind them as your Level allows.
+    - **Mirage's** is a desert at first light, and none of it is quite there: it wavers in level strips until you look at it.
+      What you've learned is true, so it stands still and throws a shadow. Press whoever stands in the middle and they clap.
 
     Clicking, the card, LEARN and RESPEC work as everywhere else. Any earlier skill in a branch opens the
     next, and some skills are a **choice of two**: learning one locks the other until you respec.

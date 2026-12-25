@@ -29,6 +29,7 @@ public final class Techniques {
             Map.entry(NewPowers.OVERGROWTH, List.of("talk_to_them", "busy_bees", "born_of_fire", "scarecrow", "mistletoe", "reed", "cactus")),
             Map.entry(NewPowers.ENTROPY, List.of("weathering", "gather_dust", "dud", "act_your_age", "old_bones", "seized_up", "rust_out")),
             Map.entry(NewPowers.DUPLICATION, List.of("high_five", "stand_tall", "both_ends", "sleep_on_it", "second_opinion", "keep_the_beat", "good_catch")),
+            Map.entry(NewPowers.MIRAGE, List.of("beware_of_the_dog", "oasis", "in_the_picture", "eyes_up", "cock_crow", "two_liars", "make_yourself_at_home")),
             // The old powers made again on this kit (Remade).
             Map.entry(ModAbilities.ELECTROKINESIS_ID, List.of("kite_day", "carpet_shock", "bad_idea", "fulgurite", "party_line", "tightrope", "merry_go_round")),
             Map.entry(ModAbilities.VIBE_ID, List.of("house_band", "opera", "mind_the_gap", "faster_and_faster", "long_arm", "handshake", "sleepwalk")),

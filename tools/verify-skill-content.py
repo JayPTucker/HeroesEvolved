@@ -17,12 +17,13 @@ expected = {"quake", "flight", "cryokinesis", "electrokinesis", "telekinesis", "
             "shade",
             "overgrowth",
             "entropy",
-            "duplication"}
+            "duplication",
+            "mirage"}
 # The new world's powers (2.0): four branches, and five evolutions, each a pair of which a build learns one.
 NEW = {"aurora", "sunborn", "worldwalking", "redshift",
        "heavyweight",
        "shade",
-       "overgrowth", "entropy", "duplication"}
+       "overgrowth", "entropy", "duplication", "mirage"}
 # Old powers made again on the same kit (newpower/Remade): three branches, and evolutions too.
 REMADE = {"electrokinesis", "vibe", "time_manipulation"}
 assert {t["power"] for t in trees} == expected and len(trees) == len(expected)
@@ -111,7 +112,7 @@ for java in source.rglob("*.java"):
               "overgrowth": "overgrowth_",
               "entropy": "entropy_",
               "duplication": "duplication_",
-              "electro": "electrokinesis_", "vibe": "vibe_",
+              "mirage": "mirage_", "electro": "electrokinesis_", "vibe": "vibe_",
               "time": "time_manipulation_"}.get(java.parent.name, "")
     for match in re.finditer(r'\bhas\(\s*[\w.()]+\s*,\s*"([a-z0-9_]+)"\s*\)', text):
         key = match.group(1)

@@ -334,6 +334,14 @@ act("entropy_bare_hand", "entropy", 1, "quick", "half a second of catching one b
 act("entropy_give_way", "entropy", 2, "quick", "breaks everything old on one foe (its price is the prints); nothing old: 3; held, a lean (6 a second)", dmg=5, cd=1.3, drain=6)
 act("entropy_hand_it_on", "entropy", 3, "quick", "a print thrown 16 blocks, or a foe walked into its friends (7 a second). Also two streaks", fixed=14, cd=3, drain=7)
 act("entropy_old_ground", "entropy", 4, "heavy", "a fan 10 blocks long that ages whoever stands on it; held, a ring out to 8 (7 a second). Also two streaks", fixed=18, cd=5, drain=7)
+# --- Mirage (2.0, December 2026). A lie is worth nothing until it is believed and clapped: each review counts it at two of its
+# three steps, and only the share of times nobody lays a hand on it first. It also costs a shimmer, and eight seconds of one when
+# it is found out. Come True is the clap itself, priced as the key press that lands the blow another key set up.
+act("mirage_cry_wolf", "mirage", 1, "basic", "a wolf foes give ground to; true, a bite of 4 a step of belief. Also a shimmer; held, driven (2.4 a second)", dmg=4 * 2 * .5, ctrl=.5, cd=.8, drain=2.4)
+act("mirage_come_true", "mirage", 1, "basic", "one lie true for one blow; held, blow after blow at .35 (3.2 a second)", fixed=6, cd=.8, drain=3.2)
+act("mirage_false_front", "mirage", 2, "quick", "a wall believers go round and can't see past, 20 s; held, a house (2.4 a second). Also a shimmer", fixed=12, cd=2, drain=2.4)
+act("mirage_turncoat", "mirage", 3, "quick", "a foe's friends set on it for 6 s; held, a brawl (2 a second). Also a shimmer", fixed=16, cd=3, drain=2)
+act("mirage_tall_tale", "mirage", 4, "heavy", "a giant foes run from; true, a stamp of 6 a step, off their feet. Held, it walks (2.8 a second). Also a shimmer", dmg=6 * 2 * .6, n=3, cd=5, drain=2.8, fixed=20)
 
 # --- Duplication (2.0, December 2026). A body costs hearts, not stamina, and stays until it is struck out or folded home, so
 # Step Out is cheap. All Together is worth more with more of them, and every one of them is a body that can be hit; it is
@@ -351,7 +359,7 @@ STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "
                 "heavyweight",
                 "shade",
                 "overgrowth",
-                "entropy", "duplication", "time_manipulation"]
+                "entropy", "duplication", "mirage", "time_manipulation"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -814,6 +822,18 @@ utility_reviews("duplication/DuplicationNodes", [("duplication_errand", "Errand:
     ("duplication_even_shares", "Even Shares: their hearts shared out again; none are made"),
     ("duplication_take_it", "Take It for You: 10 s of what is meant for a friend landing on a body of theirs"),
     ("duplication_everybody_now", "Everybody Now: 10 s of friends' own blows landing with theirs")])
+# Mirage (2.0). Base damage, before NewPowers.grown; what a lie does when it is true is Shape.blow a step of belief (three steps at most).
+utility_reviews("mirage/MirageNodes", [("mirage_take_the_blame", "Take the Blame: a foe's friends within 16 turn on it for 6 s"),
+    ("mirage_spitting_image", "Spitting Image: a building's picture stood up somewhere else for ten minutes"),
+    ("mirage_vacant_lot", "Vacant Lot: a building nobody can see for a minute, and monsters walk by"),
+    ("mirage_further_than_you_look", "Further Than You Look: 6 s of blows from within reach falling short"),
+    ("mirage_straight_face", "Straight Face: held up to 2 s, a blow goes through and whoever struck is off balance for 1 s"),
+    ("mirage_go_on_touch_it", "Go On, Touch It: for 5 s a hand on a lie makes it true instead of finding it out")])
+reviewed("mirage_the_floor_is_lava", "mirage/FloorIsLava#burns", "5 a step of belief, and 4 s alight, to whoever is still standing on it", 0, 12.5, n=3, factor=.7, ctrl=2.5, util=2,
+         note="Foes hop for as long as they have nothing to climb (8 s at most); whoever is off the ground when it's clapped takes nothing.")
+reviewed("mirage_fata_morgana", "mirage/FataMorgana#falls", "8.5 a step of belief, to whoever is still under it, and off balance for 2 s", 0, 22, n=3, factor=.75, ctrl=1.5, util=2,
+         note="It has to be looked at first, its shadow is down for a second, and walking out from under it beats it.")
+
 
 # Every class is an Ultimate (combat/Ultimates). An Offense Ultimate holds its foe for the whole cinematic (hard
 # control for that long) and lands its damage on it; anyone near the finish takes a splash, counted as two bystanders at
@@ -859,6 +879,8 @@ reviewed("overgrowth_flytrap", "overgrowth/OvergrowthUltimates.Flytrap", "4+.4*t
 reviewed("sunborn_sunspear", "sunborn/SunbornUltimates.Sunspear", "12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on", 0, 22, n=3, extra=2.5)
 reviewed("redshift_dark_star", "redshift/RedshiftUltimates.DarkStar", ".6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out", 0, 5 * 1.1 + 20, n=3, factor=.9, ctrl=3,
          note="Everyone within 7 is held and drawn in for 4.3 s; bosses aren't held, only struck.")
+reviewed("mirage_nothing_under_them", "mirage/MirageUltimates.NothingUnderThem", "5 s of falling, then 16+2.6*tier as the ground comes true", 0, 29, n=3, factor=.85, ctrl=3,
+         note="It opens under a mark a second after it is pointed at; whoever is out of its 12 blocks by then never falls. Players and bosses are held for less.")
 reviewed("entropy_everything_goes", "entropy/EntropyUltimates.EverythingGoes", "all four places (26) at .5+.04*tier as the edge comes back, and 3+.6*tier", 0, 26 * .7 + 6, n=3,
          note="It runs out for 1.7 s and waits for 0.8 before anything falls; whoever is past 24 blocks by then loses nothing.")
 reviewed("duplication_pile_on", "duplication/DuplicationUltimates.PileOn", "12 of them at .7+.06*tier as they land, then 10+2*tier as it folds; 5+.6*tier to those near", 0, 12 * 1 + 20, factor=1, extra=8 * 2 * .5, old_extra=0, ctrl=3,
@@ -882,6 +904,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("entropy_good_as_new", "Good as New: friends within 16 healed by 40%+2%*tier, cleansed, 60 stamina, a quarter of their armour's wear mended, the downed got up; then 4+tier and at most 12 more, and four old places, to whoever is in front (conditional)"),
     ("duplication_arm_in_arm", "Arm in Arm: 8 s of a ring 4.6 across nothing walks into or shoots into; a blow that finds it is a twelfth (conditional)"),
     ("duplication_plus_one", "Plus One: 12 s of friends within 24 missed by one blow in two, their own worth half again, and 6+tier mended, 2 of it as the other steps out and the rest as it folds in (conditional)"),
+    ("mirage_safe_as_houses", "Safe as Houses: 10 s in a house blows and shots stop at; 5+tier/2 to whoever stood where it went up, and friends inside mend .5+.2*tier a second"),
+    ("mirage_youre_fine", "You're Fine: 10 s of friends' blows sliding off within 16, up to 40 each; half of it is true at the end and can't kill"),
     ("absorb_drink", "Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional)"),
     ("absorb_transfusion", "Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration"),
     ("amp_lights_back_on", "Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional)"),
@@ -939,6 +963,7 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
                "overgrowth":"overgrowth/WillowStyle",
                "entropy":"entropy/OpenHandStyle",
                "duplication":"duplication/TagStyle",
+               "mirage":"mirage/MisdirectionStyle",
                "time_manipulation":"time/TimeCombat"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
@@ -1075,6 +1100,8 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
         "palm to the knee 1.2+.2*tier, and old legs get older", "a hand down the arm that swung (what it holds breaks on its next blow), then a palm at 1.8x")),
     ("duplication", .86, 1.6, 1, 1.4, 1, 1.1 + .86 * 1.8, ("jab .75+.11*tier, and the next one's hook .8+.13*tier (each of them in reach adds half again)", "over its bent back with a heel 1.35+.24*tier",
         "both go low 1.2+.2*tier, off its feet", "both sides of them shut with it in between .9+.05 a Power Level, then a jab at 1.8x")),
+    ("mirage", .87, 1.62, 1, 1.05, 3, 1 + .87 * 2, ("a blow from the side they aren't watching .75+.12*tier (first) or .8+.13*tier (second)", "a hammer that isn't there, 1.4+.22*tier to whoever is under it",
+        "their feet from under them .9+.15*tier", "just in reach .95+.05 a Power Level, then a blow at 2x")),
     # Space-Time's, remade with the rest of it. Each touch also takes a second (one a foe every 4 s), which is its own reward.
     ("time_manipulation", .85, 1.45, 1, 1.4, 1, .85 + 1.5, ("two fingers or a palm .75+.1*tier; takes its second", "a snap of the fingers 1.25+.2*tier, and every second held ends at once",
         "two fingers behind the knee 1.2+.2*tier, off its feet", "Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that")),
@@ -1223,7 +1250,7 @@ POWER_LEVEL_MAX = 20  # PowerLevels.MAX
 NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "heavyweight",
               "shade",
-              "overgrowth", "entropy", "duplication")
+              "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
 REMADE = ("electrokinesis", "vibe", "time_manipulation")
@@ -1699,7 +1726,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at")
     w("Level 1; their Supers at Level 15.")
     w("")
-    w("The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Heavyweight, Shade, Overgrowth, Entropy, Duplication) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
+    w("The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Heavyweight, Shade, Overgrowth, Entropy, Duplication, Mirage) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
     w("33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at")
     w("the Level each one names, and any earlier skill in the branch is enough to go on.")
     w("")
