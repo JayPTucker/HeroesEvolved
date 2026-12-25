@@ -713,7 +713,8 @@ public final class BunkerAndPowersGameTests {
             }
         }
         // 42 before More actives (December 2026), plus the three new tree actives each of these fifteen powers gained.
-        h.assertTrue(tried == 87, "Expected 87 techniques across the other fifteen powers, tried " + tried);
+        // One more since Electrokinesis (5 where it had 6) and Vibe (5 where it had 3) were made again.
+        h.assertTrue(tried == 88, "Expected 88 techniques across the other fifteen powers, tried " + tried);
         h.succeed();
     }
 }

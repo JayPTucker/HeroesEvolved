@@ -19,18 +19,17 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Electrokinesis's Charge for operators (the Commands tab finds them under {@code /heroesevolved}):
- * {@code charge status [targets]} reports each electrokinetic's Charge; {@code charge fill [targets]} fills it to
- * Overcharged; {@code charge set <amount> [targets]} sets it; {@code charge clear [targets]} empties it; and
- * {@code charge refuse [targets]} shakes their meter as a move refused for lack of Charge would.
+ * Electrokinesis's rungs and line for operators (the Commands tab finds them under {@code /heroesevolved}):
+ * {@code charge status [targets]} reports each electrokinetic's rungs, line and arc; {@code charge fill [targets]} brings every
+ * rung home; {@code charge set <rungs> [targets]} sets how many are; {@code charge clear [targets]} takes them all;
+ * {@code charge flash [targets]} fills the arc between the palms, ready for Arc Flash; {@code charge fuse [targets]} blows the
+ * fuse, and {@code charge mend [targets]} mends it; {@code charge unlink [targets]} takes everyone off the line.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class ElectroCommands {
     private ElectroCommands() {}
 
-    private interface Action {
-        boolean apply(ServerPlayer player);
-    }
+    private interface Action { boolean apply(ServerPlayer player); }
 
     @SubscribeEvent public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("heroesevolved").requires(source -> source.hasPermission(2))
@@ -39,13 +38,16 @@ public final class ElectroCommands {
                                 .executes(c -> status(c.getSource(), List.of(c.getSource().getPlayerOrException())))
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .executes(c -> status(c.getSource(), EntityArgument.getPlayers(c, "targets")))))
-                        .then(acting("fill", "Filled the Charge of", p -> set(p, ElectroGeometry.MAX_CHARGE)))
-                        .then(Commands.literal("set").then(Commands.argument("amount", IntegerArgumentType.integer(0, ElectroGeometry.MAX_CHARGE))
-                                .executes(c -> act(c.getSource(), self(c), "Set the Charge of", setTo(c)))
+                        .then(acting("fill", "Brought every rung home for", p -> { Rungs.RUNGS.jumpStart(p); Rungs.RUNGS.fill(p); return true; }))
+                        .then(Commands.literal("set").then(Commands.argument("rungs", IntegerArgumentType.integer(0, 7))
+                                .executes(c -> act(c.getSource(), self(c), "Set the rungs of", setTo(c)))
                                 .then(Commands.argument("targets", EntityArgument.players())
-                                        .executes(c -> act(c.getSource(), EntityArgument.getPlayers(c, "targets"), "Set the Charge of", setTo(c))))))
-                        .then(acting("clear", "Emptied the Charge of", p -> set(p, 0)))
-                        .then(acting("refuse", "Shook the Charge meter of", p -> { ElectroService.refuseCharge(p); return true; }))));
+                                        .executes(c -> act(c.getSource(), EntityArgument.getPlayers(c, "targets"), "Set the rungs of", setTo(c))))))
+                        .then(acting("clear", "Took every rung from", p -> set(p, 0)))
+                        .then(acting("flash", "Filled the arc between the palms of", p -> { Rungs.RUNGS.jumpStart(p); Rungs.RUNGS.glow(p, 1); Rungs.RUNGS.sync(p, true); return true; }))
+                        .then(acting("fuse", "Blew the fuse of", p -> { Rungs.RUNGS.blow(p, 100); return true; }))
+                        .then(acting("mend", "Mended the fuse of", Rungs.RUNGS::jumpStart))
+                        .then(acting("unlink", "Took everyone off the line of", p -> { Circuit c = Circuit.of(p); if (c == null) return false; c.clear(true); return true; }))));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> acting(String name, String done, Action action) {
@@ -60,13 +62,13 @@ public final class ElectroCommands {
     }
 
     private static Action setTo(CommandContext<CommandSourceStack> c) {
-        int amount = IntegerArgumentType.getInteger(c, "amount");
-        return p -> set(p, amount);
+        int rungs = IntegerArgumentType.getInteger(c, "rungs");
+        return p -> set(p, rungs);
     }
 
-    /** Sets the Charge through the service's own path, so the HUD, the field and the thresholds' messages all follow. */
-    static boolean set(ServerPlayer player, int amount) {
-        ElectroService.addCharge(player, amount - ElectroService.charge(player));
+    static boolean set(ServerPlayer player, int rungs) {
+        Rungs.RUNGS.pool(player).amount = Math.min(rungs, Rungs.RUNGS.capacity(player));
+        Rungs.RUNGS.sync(player, true);
         return true;
     }
 
@@ -77,10 +79,9 @@ public final class ElectroCommands {
                 source.sendFailure(Component.literal(p.getGameProfile().getName() + " is not an electrokinetic."));
                 continue;
             }
-            int charge = ElectroService.charge(p);
-            String state = charge >= ElectroGeometry.MAX_CHARGE ? "Overcharged" : charge >= ElectroGeometry.CHARGED ? "Charged" : "building";
-            source.sendSuccess(() -> Component.literal(p.getGameProfile().getName() + ": " + charge + "/" + ElectroGeometry.MAX_CHARGE
-                    + " Charge (" + state + ")."), false);
+            int home = Rungs.RUNGS.home(p), all = (int) Rungs.RUNGS.capacity(p), on = Circuit.posts(p).size();
+            String state = Rungs.RUNGS.surging(p) ? "in Arc Flash" : Rungs.RUNGS.spent(p) ? "fuse blown" : Rungs.RUNGS.ready(p) ? "Arc Flash ready" : "arc " + Math.round(Rungs.RUNGS.pool(p).glow * 100) + "%";
+            source.sendSuccess(() -> Component.literal(p.getGameProfile().getName() + ": " + home + "/" + all + " rungs home, " + on + " on the line (" + state + ")."), false);
             shown++;
         }
         return shown;

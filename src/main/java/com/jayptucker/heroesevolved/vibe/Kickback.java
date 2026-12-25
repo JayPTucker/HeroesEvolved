@@ -38,6 +38,7 @@ public final class Kickback {
         final Vec3 aim;
         final int tier;
         final long due;
+        final Beats.Moment moment;
         /** When the blast left the palm (-1 while the note is still being found), and when the second kick's chance ends. */
         long released = -1, until;
         boolean second;
@@ -48,6 +49,7 @@ public final class Kickback {
             this.aim = aim;
             this.tier = tier;
             this.due = due;
+            this.moment = Beats.moment(owner);
         }
     }
 
@@ -102,7 +104,7 @@ public final class Kickback {
         Vec3 full = hand.add(kick.aim.scale(VibeGeometry.KICK_REACH));
         Vec3 end = VibeGeometry.clip(p, hand, full);
         if (end.subtract(hand).dot(kick.aim) > .2)
-            VibeService.shortWave(p, hand, end, 1.2F, VibeGeometry.kickDamage(kick.tier));
+            VibeService.heavyWave(p, hand, end, 1.2F, VibeGeometry.kickDamage(kick.tier), 0, kick.moment);
         // The surface the blast drove against rings as the front reaches it.
         if (end.distanceToSqr(full) > 1e-4) {
             int arrive = (int) Math.ceil(VibeGeometry.waveTravel(hand.distanceTo(end)));

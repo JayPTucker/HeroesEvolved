@@ -695,7 +695,7 @@ not the sword) and takes a good piece of his guard; after that he is braced agai
 | Fault Line | mid | a crack toward you (1 s) | the road heaves: 8, thrown up |
 | Resonance | close to mid | rings at his feet (1 s) | a ring rolls out 12 blocks: 6 (jump it, or use your power just before it reaches you) |
 | Reach for the Holder | phase 2 | a brass line from his hand to the holder, seating over 3 s | if it reaches, the holder's grip slips and a fifth of their bar is torn away |
-| Up on the Roofs | phase 2 | he crouches (1 s) | he leaps onto a roof and fights from up there for up to 8 s |
+| Up on the Roofs | phase 2 | he crouches (1 s), and comes apart into light | he goes up onto a roof as a bolt of lightning (on his legs, if his gifts are switched off) and fights from up there for up to 8 s |
 | The Second Hand | close to mid | the hand's schematic, and the lane it will sweep marked in dashes along its inner, middle and outer edges (1.5 s) | a sheet of fire sweeps a half turn round him, 4 to 12 blocks out: 7, burning |
 | Blur | mid to far | three dashes (1.2 s) | three dashes through fighters: 6 each |
 | Through the Wall | mid | a ring where you stand and a line from it into the nearest building (1 s): step out of it sideways | thrown up to 19 blocks, through every wall in the way: 5, then 7 for the first wall and 3 for each one after. The front of the building comes down after you, fourteen blocks of it, and the floors behind. With no building near (from phase 2) he throws you down the road |

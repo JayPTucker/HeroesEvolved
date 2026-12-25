@@ -1,41 +1,99 @@
 # Electrokinesis
 
-See [ranged attack distances](projectile-ranges.md) for the current projectile and beam ranges.
+One of the old world's powers ([1.0-powers.md](1.0-powers.md)): nobody has it or draws it in the new world, and it climbs to
+Level 20. Remade in December 2026 from [this design](electrokinesis-rework.md). See
+[ranged attack distances](projectile-ranges.md) for how far things reach, and [stamina-balance.md](stamina-balance.md) for what
+every move costs. Numbers are configurable starting values.
 
-Power source: [Electric Manipulation](https://heroes.fandom.com/wiki/Electric_Manipulation). Blue, crackling
-current is the look; a weakness to water is the drawback. Numbers are configurable starting values.
+## The idea: close the circuit
 
-## Passive
+Electricity does nothing until it has a way round. Then it does everything at once.
 
-- **Charge (0–100):** static builds in you as you fight. Each shock adds 3 (2 per Live Current
-  pulse), sprinting adds 2 a second, and standing in a thunderstorm adds 3 a second. It starts
-  draining eight seconds after you stop.
-  - **Charged (50+):** Chain Lightning leaps one extra time, and Static Touch hits 2 harder.
-  - **Overcharged (100):** your next power is **empowered** and spends the whole Charge (see the table).
-  - **Any other ability at 50+:** a move that isn't one of Electrokinesis's own (another power you carry, an Echo, a
-    skill or class move) drinks the whole Charge and lands harder: **+25% at 50, up to +50% at 100**, on its damage for
-    two seconds and on its reach where the move has one. A crackle of current runs over you as it goes in. The boost is
-    that move's alone: your next ability, strike, dodge or swing ends it, and a move that is refused spends nothing.
-- **You can see your Charge.** A faint field of blue-white current hugs your body just off the skin (and your
-  armour, when you wear it), scrolling and flickering. It is barely there at low Charge, brighter and livelier as it
-  fills, and at 100 it pulses. Small arcs crawl over your arms, legs and chest now and then, spit off your fingertips
-  and leap from one hand to the other; more of them, more often, the fuller you are. The field follows every pose,
-  and in first person you see it on your hands. Everyone near you sees it too, so a full Charge is a warning.
-- **The Charge meter** is a ring at the top left, under your ability keys with the other powers' rings (an empath
-  carrying Electrokinesis sees it too), shown whenever you hold any Charge: your Charge in the middle and a notch at 50. It is blue while building, turns pale
-  blue at **CHARGED** and flashes white at **OVERCHARGED**, with a burst and sparks off the rim when it fills. When
-  you spend Charge the ring empties with a pale trail showing what went; if a move is ever refused for lack of
-  Charge, the ring shakes and the number turns red.
-- **Lightning feeds you.** Lightning never hurts you: it restores 30 stamina and fills your Charge.
-  Thunderstorms also speed up stamina regeneration.
-- **Static Touch (level 2):** each punch you can pay 4 stamina for shocks and briefly stuns its target.
-- **Water turns on you.** Stepping into water with 20+ Charge dumps all of it at once: it shocks
-  enemies in the water around you, and you. Using power while in water also hurts you.
-- **Machines:** a bolt or stream that hits a **lightning rod** makes it give off a redstone pulse, and
-  one that hits a **copper bulb** toggles it, just as a real strike would. Lightning that lands on anything
-  storing **Forge Energy** (a Mekanism cube, a Thermal cell, any FE/RF machine) charges it: Chain Lightning
-  4,000 FE, Live Current 10,000 FE a second, Thunderstrike 40,000 FE, and Storm Surge arcs 20,000 FE into
-  every machine around you. See [Powers and machines](machines.md).
+Whatever you strike goes on your **line**: a dim, sagging blue thread from your hand to the last foe you struck, and on to the
+next. It hums, and hurts nobody. Then you put your palm to the floor and **close the circuit**, and everyone on it is struck
+in the same instant.
+
+1. **Link.** Bolts, a rolling ball, your own fists: whatever you strike joins on.
+2. **Wind.** Strike the same foe again and the line winds round it, up to four turns. A wound foe takes much more of the closing.
+3. **Close.** Palm to the floor. The more there is on the line, the harder it hits all of them.
+
+- **Two neighbours more than 16 blocks apart** and that piece snaps. Its rung comes back after 3 seconds.
+- **Everyone can see a line,** and nothing hurts until it closes. A player shakes it off by crouching still for a second.
+- **Friends are safe on it.** A friend on your line is lit up instead, and their next blow carries a spark.
+- **Until Dead Short opens at Level 3** the circuit closes by itself when your last rung goes out.
+- **A closed circuit works things too:** doors, lamps and rails on the line switch as it closes.
+
+**Three blues** always mean the same thing. **Indigo** is waiting: a line that's open. **Electric blue** is live: current moving.
+**White** is now: the circuit has closed.
+
+## Rungs, and the Arc Flash
+
+Current climbs your back like the arcs between two rods in an old laboratory: short bright **rungs**, one above another. Each
+line you lay takes one, and when the circuit closes they all fly home along it. You have three at Level 1, five at 10 and
+seven at 20. In first person they run between your hands. They are also the first ring under your ability keys, at the top left.
+
+- **Lightning feeds you.** A real strike never hurts you: it fills every rung and mends you.
+- **Another power's move drinks them.** A move that isn't one of Electrokinesis's own takes every rung you have at home and lands
+  harder for it, by 25% to 50%.
+
+Every foe a closing strikes also lights the gap between your hands a little: the second ring, the **Arc Flash**. When it's full,
+press Chain Lightning and Ball Lightning together. For 8 seconds you need no rungs: every foe within 12 blocks goes on the line by
+itself, and the whole of it closes once a second. The price is a **blown fuse**: it all goes dark for 2 seconds, and one more for
+each second you stayed past 8. Touch anything with power in it, or have a friend hit you or Jump Start you, and you're back.
+
+## The five core moves
+
+Each changes with how you press it: a tap, a hold, in the air, sprinting, sneaking, or right after a dodge.
+
+| Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | After a dodge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Chain Lightning** | A bolt at the foe you look at, which joins your line | **Live Current:** the stream stays on it and keeps winding. On a friend's suit or a machine, it charges it | It forks, two foes at once | Off the shoulder, and it jumps on to one more | Aim at a thing: a machine, a battery, a door, a metal floor. It joins the line | Through the attacker and back: wound twice |
+| 1 | **Ball Lightning** | A knot of current that drifts along. Every foe it passes joins | Feed it rungs in your palm, and it bursts into that many lines at once | Dropped: it rolls out in a ring | It runs ahead of you | It hangs there for 10 seconds as a post, so the line can go round a corner | You leave it where you were |
+| 3 | **Dead Short** | Palm to the floor, and the circuit closes | Kept closed for up to 3 seconds: they are locked where they stand | Come down as the stroke yourself | It closes behind you as you run, at half its strength | **Drink it:** the current runs into you. Stamina and rungs come back, and foes' powered suits go flat | The attacker takes the weight of all of it |
+| 6 | **Ride the Lightning** | Become the bolt: down your own line, foe to foe, and out behind the last. With no line, 12 blocks ahead | **Living Lightning** (below) | Straight up as a jet of blue, and hang there. Press again to come down as the stroke | Through a crowd, and everyone you pass joins | Into a rail, a chain or a cable and out of its far end, up to 64 blocks off | Once round the attacker, which leaves it wound twice |
+| 10 | **Thunderstrike** | Point at a spot. A leader steps down for 0.8 seconds, then the sky closes your circuit for you, harder than you could | Drawn in for up to 3 seconds: one strike for each, all along your line | The bolt picks you up and throws you down with it | Strikes walk along behind you | On yourself: every rung comes home, and whoever is near is thrown | Where the attacker stood |
+
+Under a roof Thunderstrike comes off the ceiling, and smaller. A boss goes on the line like anyone, but is never locked in place.
+
+### Living Lightning
+
+**Hold Ride the Lightning** and your body goes. What is left is a jolt of lightning as thick as you are, and it flies wherever you
+look, about seven times as fast as a sprint: along a street, over a ravine, up the face of a cliff and onto the top.
+
+- It lasts as long as you hold the key, up to a second and a half at Level 6 and 3 seconds at Level 20. It costs 10 stamina a second.
+- Nothing can touch it. Everyone it goes through is struck and joins your line.
+- Let go and you come back together, a limb at a time, still sliding a step or two. The fall after it doesn't hurt.
+- Water puts it out (not once you have Insulated), and so does pressing on against a wall.
+
+## Fighting style: lightning
+
+With no weapon or tool in hand you box: a loose guard, weight on one hip, a spark walking across the knuckles. The hits belong to
+the rule. **The first links, the second winds, the third closes.**
+
+| Move | How | What happens |
+| --- | --- | --- |
+| **Spark Jab** | Attack | A jab that leaves your line on the foe |
+| **Spark Cross** | Attack again | A cross that pulls the line tight round it |
+| **Thunderclap** | Attack a third time | Both palms close on the foe from either side, and the circuit closes |
+| **Grounding Strike** | Crouch and attack | A palm to the floor: a ring of current runs out along the ground |
+| **Arc Step** | Movement and left or right | You flash about 5 blocks and leave a live thread, chest high, from where you were. Whoever runs through it joins |
+| **Flashback** | Movement and back | You snap backward and leave a charge standing, which bursts |
+| **Ground Out** | Attack after a blow you dodged | A free hit that finds the attacker wherever it is |
+
+A target that is wet, or **Soaked** by a hydrokinetic, takes half again as much, and wet hands turn the current back on you. Out of
+stamina, the click is a plain punch. `fightingStyleStrikes` and `fightingStyleDodges` in the client config switch the style off.
+The rules every style shares are in [fighting-styles.md](fighting-styles.md).
+
+## Getting around
+
+- **High Wire (Level 1).** Double-tap Jump and a wire snaps from your hand to the block you look at, 24 blocks off at Level 1 and 48
+  at 20. You land on it with both feet and slide. Jump off when you like, or throw the next before this one ends.
+- **Real metal is better.** Rails, bars, chains and cables pull you along faster, for nothing.
+- **Rod to Rod (Level 20).** Any lightning rod you have touched is a station. Stand at one, hold Ride the Lightning, and come out of
+  another up to 500 blocks away. Friends can hold on.
+
+## Metal, water and power
+
 - **Current runs through metal.** Every Electrokinesis hit carries on through metal the way real electricity
   does. Shock a foe who is standing on or touching metal (an iron floor, rails, a cage of bars, a chain, a
   copper roof, a cauldron), or end a bolt, a held stream, a Ball Lightning burst or a Thunderstrike on metal, and
@@ -67,219 +125,119 @@ current is the look; a weakness to water is the drawback. Numbers are configurab
   | How fast | three blocks a tick, like metal |
   | How hard | 60% of the hit, losing 2% a block (never below half of that); your own jolt is half of that again |
   | How often | each foe at most once every half second, at most ten foes; you take at most one jolt a second, however many ways your current comes back |
+- **Water turns on you** until you learn Insulated: using your power while you stand in it hurts you.
 
-## Actions
+### Off the mains
 
-| Key | Level | Action | Behavior | Overcharged | Base stamina / cooldown |
-| --- | --- | --- | --- | --- | --- |
-| G | 1 | Chain Lightning | **Tap** to throw a bolt. Its leader feels its way to the first foe in a tenth of a second and the return stroke lands with the hit; dart leaders then dance on from body to body, one hop every tenth of a second. Tapped at your own Ball Lightning it primes it. **Hold** for Live Current, a tether that bends after the body it holds (it lets go only when you look well off it) for up to 4 seconds at 15 stamina per second, locking the target in place. | Two extra leaps and 40% more damage on a tap. Live Current deals 25% more damage. | 18 / 1.25 s |
-| H | 2 | Ball Lightning | Sling an orb sidearm (it leaves your hand as the arm comes through, three tenths of a second after the press) that curves toward exposed foes, lashes them in flight and bursts on contact. **Shift + H** bursts it early. Hit it with Chain Lightning to stop it in place and trigger a wider burst after a brief warning. An orb that lashed nobody flies back into your hand and gives 10 Charge back. | Lashes two foes and deals a larger burst. | 25 / 3 s |
-| Z | 3 | Thunderstrike | Mark an impact for 0.8 seconds: a leader steps down out of the sky toward the spot while streamers reach up from the ground to meet it and the floor scorches darker, and the bolt lands when they meet (no ring). Creepers charge and pigs transform on exposed impacts. Striking water sends the current through all of it (see "Current runs through water too"). | Three separately marked strikes. | 45 / 10 s |
-| X | 4 | Ride the Lightning | Run as a bolt along the ground in the direction you face: up short ledges, down slopes and drops of up to four and a half blocks, stopping at the edge of a deeper one. Ridden mid-jump, it starts from the ground under you. Shocks foes close to the route. The ground you crossed stays live for 3 seconds. | 60% farther. | 30 / 5 s |
-| V | 5 | Storm Surge | Lift off and gather charge for 1.5 seconds inside a marked perimeter, then release through exposed foes within 10 blocks or 16 in a thunderstorm. Spending 10 Charge adds 1 damage. **Shift + V** cancels the wind-up. | Spends all Charge on release. | 110 / 120 s |
+Anything that stores RF (Forge Energy) can go on the line: a cell, a cube, a machine, a powered suit. See
+[Powers and machines](machines.md).
 
-Overexerting leaves you slowed and lashes exposed foes nearby. Solid cover blocks combat arcs.
-
-## Fighting style: lightning
-
-With no weapon or tool in hand, an electrokinetic fights up close with the current in their fists, the way a firebender fights with fire
-(see [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges)). Clicking a block still digs it; holding an
-item fights the ordinary way.
-
-### Strikes (left-click with no weapon or tool in hand)
-
-| Strike | Level | What happens | Stamina |
-| --- | --- | --- | --- |
-| **Spark Jab** | 1 | The lead fist snaps out and a spark leaps from the knuckles. Lightning finds the nearest body within about a block of your aim, out to 12 blocks: 0.8 + 0.2 × level damage (+1 when Charged), and a jolt. With nothing to hit, it cracks against a block or dies in the air. | 2 |
-| **Spark Cross** | 1 | The same from the rear fist. Sparks alternate jab, cross, jab while you keep clicking. | 2 |
-| **Thunderclap** | 2 | The third click of a combo. Both palms swing in and slam together in front of your chest: a fan of forks blows across a 6-block cone, 0.8 + 0.2 × level damage, throwing foes back and locking their legs for 1.5 s. **At full Charge** it spends it all: 9 blocks and 60% more damage. | 5 |
-| **Grounding Strike** | 2 | **Crouch and click.** You drop to one knee and drive your palm into the floor: a ring of current runs out 4.5 blocks along the ground, all round you, jolting and slowing everyone on it. | 5 |
-
-- Every hit feeds Charge like the rest of the kit.
-- Fighting with wet hands still sends the current back through you. A target that is wet, or **Soaked** by a
-  hydrokinetic, takes half again as much.
-- Out of stamina, the click lands as a plain punch on whatever you were aiming at.
-
-### Dodges (Movement + a direction)
-
-| Dodge | Level | What happens | Stamina |
-| --- | --- | --- | --- |
-| **Arc Step** | 1 | **Hold Movement (Left Alt) and press left or right.** You flash about 5 blocks sideways as a bolt. A full-size electrical facade of your body hangs where you stood for a moment, joined to you by a flickering arc. | 8 |
-| **Flashback** | 2 | **Hold Movement and press back.** You snap 6 blocks backward and leave a charge of static where you stood: your charged electrical facade crackles harder as a warning ring closes in on it, then bursts 0.6 s later, jolting and freezing anyone standing in it. At level 1, back is a plain Arc Step. | 11 |
-
-- **Evasion:** for the first 8 ticks of a dodge, blows from creatures, players and projectiles miss you. Your landing is
-  cushioned for a moment after.
-- **Ground Out:** the first blow you evade gives 15 Charge and grounds the attacker. A corona snaps round you and your
-  rear fist crackles; your next click within two seconds is a free cross whose spark runs through that attacker,
-  wherever they are within 16 blocks, at 50% more damage, then leaps on to up to three foes near them.
-
-### How it looks
-
-Every move is drawn as lightning behaves (December 2026). A bolt is one sequence: a **stepped leader**, dim and
-branching, feels its way from your hand to its mark a step at a time; the **return stroke** lights the whole channel at
-once, white at the core; two or three **re-strikes** run the same channel, each dimmer and never branched; then an
-indigo afterglow hangs on the path with the last sparks. A chain's hops are dart leaders that dance on to the next body.
-Ball lightning is a knot of short channels, never a sphere. The hit always lands with the return stroke, so what you see
-land is what hurts. There are no clean circles anywhere in the kit: wherever current meets the ground it crawls out in
-branching channels and leaves them burnt dark behind it, and a warning is the leader coming down, not a ring.
-
-- **Sparks** flash a knot of static at the knuckles, run out as a two-tick leader, strike with one re-strike, and die
-  into three twigs in the air when they find nothing. A body they hit answers: a white flash on its near side, a jagged
-  star on that plane and chips thrown off it. Every shock in the kit answers the same way.
-- **Thunderclap** brings two knots together at the palms, a white flash and a crackling ring blown off the hands, then a
-  fan of leaders steps out across the cone and strikes as one, with a jagged leading edge.
-- **Grounding Strike** drives a bolt down through the palm, burns a dark, branching scorch star into the floor and sends
-  the ground discharge out: channels of current racing over the floor to 4.5 blocks, arcs leaping off their tips.
-- **Arc Step and Flashback** leave a full-size, three-dimensional electrical facade behind: a solid-shaped head,
-  torso, arms and legs wrapped in scrolling blue-white charge, like the field around a charged creeper. Your armour's
-  shapes (a suit's fins and plates, a helmet's crest) and whatever you held stand in the same field. The body
-  stays frozen at the departure point while the field crawls over its surface, then fades away. Flashback holds it
-  until the static bursts. Short Circuit uses the same charged facade; none of these effects draw line skeletons.
-  Current crawls out over the ground at both ends of the dodge, and a Flashback's facade crackles harder as its fuse
-  burns, streamers rising from the floor round it, until it bursts upward. Minimal particles keeps the main field and
-  omits the outer sheen.
-
-The body moves too, and every move shows off: an easy lean back onto one hip with the main shoulder drawn back, a fast
-snap from the front shoulder through along the aim, then a little shake-out as if the current is still in you. Sparks
-are boxer's punches from a loose guard, with the shoulders turning into each one. The clap leans back with the arms wide
-and the chest open, then folds into the swing. The slam drops you onto a fist on the floor, head up on the foe. A
-sideways flash twists the shoulders along its line with both arms flung back, and a Flashback throws the body back as
-the bolt yanks you. Casting draws the hand back behind the hip while it loads and snaps it through as the leader goes,
-so the return stroke lands as the arm arrives; Live Current leans back against its tether on one hip; Thunderstrike
-raises two fingers to the sky and whips them down at the spot as the bolt lands; Ball Lightning is slung sidearm from
-behind the hip; Storm Surge draws the charge up out of the floor with both hands and folds round it at the chest. Your
-awakening hunches you round your fists, jittering as the current climbs, then throws your arms up at the sky as the
-lightning answers.
-
-The controls can be switched off with `fightingStyleStrikes` and `fightingStyleDodges` in the client config. Stamina costs
-and the dodge cooldown are under `electrokinesis` in the common config.
-
-## Look and sound
-
-Indigo outlines frame blue channels with white cores. A tap gathers static into your palm, the leader goes out, the
-stroke lands and re-strikes, then dart leaders dance on from body to body. Live Current is a tether re-struck five times
-a second that bends after the body it holds. Ball Lightning is a knot of short channels, re-struck every tick, with a
-dying tail; one that comes home shrinks into the palm with a flash. A Thunderstrike's leader steps down out of the sky
-over 0.8 seconds while streamers reach up to meet it; its return stroke races upward (as real lightning's does),
-re-strikes three times, and the ground crawls. Ride the Lightning lights its whole route as one stroke and leaves your
-charged facade standing where you left, with a dim ground trace that flickers until it cools. Storm Surge draws
-streamers up out of the floor into your hands as you rise, then the release runs out across the ground in channels
-under its thunderbolts.
-
-Strikes and bursts briefly light nearby blocks. Every sound is real electricity's own (December 2026), not
-borrowed beacons or lightning pitched up:
-
-| Sound | What it is | Where you hear it |
-| --- | --- | --- |
-| **Zap** | one hard snap and a short ragged arc | jabs, forks, Ball Lightning's sparks, the far end of Live Current, a Flash |
-| **Bolt** | the leader's sizzle, then a close strike's tearing crack and a short roll | Thunderstrike, the slam, Ride the Lightning's landing, combos |
-| **Thunder** | a big crack that rolls away, swelling as farther stretches of the bolt are heard | an overcharged clap, Storm Surge, the Ultimates |
-| **Power up** | a contactor's clunk, a hum swelling under a charging whine, sparks | Overcharge, Storm Surge starting, Thunderstrike's warning |
-| **Power down** | the hum and whine sagging, the current sputtering out, a last pop, metal ticking as it cools | letting go of Live Current, Storm Surge ending, the Kill Switch, a Blackout |
-| **Arc** | a live arc held a moment, buzzing at mains rate, then breaking with a pop | Live Current, relays, Winchline, the Blackout's siphon |
-| **Fry** | a short circuit: a pop, a dying sizzle, a breath of smoke | a backfire, Short Circuit, jamming a gun |
-
-Your own power's cues (a press, a charge, a blow landing, a strike, a dodge) are made the same way: trains of real
-discharges, never a buzzing tone.
-
-Each base power has its own arm pose. Chain Lightning draws the hand back behind the hip and snaps it through, Live
-Current holds it out on the tether, tugged by each pulse, Thunderstrike raises two fingers to the sky and whips them
-down, and Storm Surge draws the charge up with both hands low and wide, gathers it at the chest, then flings the arms
-wide and up. **Ball Lightning** is slung sidearm: the hand cocked low behind the hip, swept out round the side and
-through as the orb leaves it. **Ride the Lightning** whips both arms straight back past the hips as the body becomes
-the bolt.
+- **A battery on the line** pours into the closing: every 10,000 RF hits like one more foe, up to 40,000 RF a time.
+- **Drink it** (sneak and Dead Short) and the current runs into you. Powered armour on a foe is emptied, not harmed. On players this
+  works only where PvP is on.
+- **Give it back.** Hold Live Current on a friend's suit, a tool or a machine and it charges.
 
 ## Skill tree
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Counterweight answers Shift + Chain Lightning, so Storm Geometry opens at Level 1 like the others. Winchline sits under Arc Lattice, whose wires it reels along.
+Three branches, all open from Level 1. Any earlier skill in a branch opens the next. Where two share a line you pick one: they
+are versions of the same core move, for good until a respec.
 
-**Arc Lance** reaches its listed 80-block range and forks to up to two exposed foes near its target.
-**Static Screen** marks the area where it reflects projectiles. **Overcharge** fills Charge as well
-as granting Speed II and Haste II.
+### Conductor: who is on the line
 
-**Rank rewards.** Live Wire, Insulated Roots and Closed Circuit are no longer on the tree (December 2026): each only
-made one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places
-hold three new actives: Opposites Attract, Circuit Breaker and Blue Jet. A save that had bought one gets its point
-back. The move's card says what its Rank III brings, and chat tells you when it comes.
-
-| Rank reward (Rank III) | Earned by | What it does |
+| Level | Skill | What it does |
 | --- | --- | --- |
-| **Live Wire** | Circuit Thread | Circuit Thread reaches enemies within 2.5 blocks of its conductors instead of 1.5. |
-| **Insulated Roots** | Ground Sink | Ground Sink remains for twelve seconds instead of eight. |
-| **Closed Circuit** | Arc Lattice | Your lattice lasts fifteen seconds instead of nine. |
+| 1 | **Static Cling** | A foe on your line that brushes against another brings it on too |
+| 3 | **Twitch** | The first blow each foe on your line tries goes wrong. A swing goes wide, an arrow drops |
+| 6 | **Opposites Attract** (active) | A plus on one foe; press again within 4 seconds for a minus on another, or on a wall. The two are dragged together, and both are on your line |
+| 10 | **Fork** or **Heavy Gauge** | Every bolt of Chain Lightning finds two foes; or one at a time, and each line counts as two |
+| 14 | **Slow Blow** or **Hair Trigger** | Dead Short closes by itself 2 seconds later, twice as hard; or every fourth foe closes it without a press |
+| 18 | **Nobody Gets Off** (capstone) | Your line no longer snaps. Stretched too far, it pulls whoever is running back to the others |
 
-The three new actives, one in each branch (Conductor, Groundkeeper, Storm Geometry), each under the move whose reward
-it replaced:
+### Groundkeeper: taking it, and sending it back
 
-| Skill | Branch | Kind | What it does |
-| --- | --- | --- | --- |
-| **Opposites Attract** | Conductor (under Circuit Thread) | Active (24 stamina, 12 s) | Flick a spark from two fingers at the enemy you aim at, up to 20 blocks away: a plus sign of current stands over its head and a ring turns round it. **Press again** within four seconds (free) at a second enemy, or at the ground or a wall, to put the opposite charge there, and the two are drawn together in a third of a second. They meet with a white flash: each takes 3 + level and is slowed to a crawl for a second. Aimed at a block, the first enemy is dragged against it. A boss holds its ground, and the other is drawn to it. Pressed again at nothing, it keeps waiting and tells you what it needs. |
-| **Circuit Breaker** | Groundkeeper (under Ground Sink) | Active (23 stamina, 12 s) | Close a breaker round yourself for a second and a half: rails of current stand round your body and its reach is traced on the floor. The first blow or shot an enemy lands on you, or on a friend within 4 blocks of you, trips it: the blow does nothing, a shot that carried it falls dead, its force becomes Charge (twice the blow, up to 30), and the current runs straight back into whoever dealt it, up to 16 blocks away if nothing is in the way, for 4 + level and Weakness II for four seconds. A creature it reaches forgets who it was after. One blow trips it; the void and /kill are never grounded. |
-| **Blue Jet** | Storm Geometry (under Arc Lattice) | Active (24 stamina, 10 s) | Go up as a jet of lightning, up to 8 blocks (a ceiling stops you sooner; with less than a block and a half of room it won't go), and hang there on slow falling for two seconds. **Press again** (free) to dive at the ground you aim at, up to 20 blocks away: the spot is fixed as you press, a leader steps down to it while the ground reaches up and scorches, and a third of a second later you land on it as the stroke, dealing 4 + level to every enemy within 3 blocks and throwing them back (a boss holds its ground). The current runs on into metal or water you land on. Aimed at a wall, you come down at its foot. Never dive, and you drift down. No fall damage either way. |
+| Level | Skill | What it does |
+| --- | --- | --- |
+| 1 | **Insulated** | Water no longer turns your own current back on you |
+| 3 | **Dead Trigger** | A gun in the hands of anyone on your line jams |
+| 3 | **Return to Sender** | An arrow or bullet that crosses your line is caught, and goes back to whoever sent it |
+| 6 | **Circuit Breaker** (active) | For a second and a half the first blow to land on you, or a friend within 4 blocks, does nothing and runs back into whoever dealt it |
+| 6 | **Lightning Rod** (active) | Throw a rod and plant it. For 8 seconds every shot and bolt within 16 blocks goes to the rod |
+| 10 | **Marbles** or **Beach Ball** | Ball Lightning is three small ones that each go looking for a foe; or one as tall as you, which nothing stops and which eats arrows |
+| 10 | **Blackout** (signature) | See below |
+| 14 | **Strikes Twice** or **Bring the Weather** | Thunderstrike lands again a second later, for nothing; or a real storm follows for a minute and your rungs come home three times as fast |
+| 18 | **Spare Fuse** (capstone) | A blow that would kill you blows the fuse instead. Two seconds later your heart starts again. Once in 5 minutes |
 
-How each skill looks:
+### Grid: metal, machines and getting about
 
-| Skill | What you see |
-| --- | --- |
-| Arc Lance | The casting arm locks straight, braced by the other hand, and kicks up with the recoil. The shot is one dead-straight beam, white at the core, with a coil of ions spinning down it and rings blown off the palm; as it fades it breaks back into ordinary forked lightning, which then leaps to the nearby foes. |
-| Static Screen | The arms fling wide and a ring of struts rises round you, crowned by a broken ring. |
-| Overcharge | Fists clench at your sides and shake as a band of current climbs your body from the feet to the crown, then the arms flex out as it flares off your chest in a ring. |
-| Circuit Thread | A flat palm laid toward the metal, trembling. Current crawls from it into the first conductor, then from block to block, and each block's edges light up as it arrives. |
-| Ground Sink | A hand raised overhead and driven down at the ground: a strike into the floor, and a rod of current left standing in grounding rings, its tip glowing brighter as it stores projectile energy. Cast again and the rod blows, forking into everything nearby. |
-| Arc Lattice | A two-finger flick sends a spark to the surface, where a small three-pronged pylon is planted. Anchors are joined by taut, slightly sagging wires with a bead of light running along them. |
-| Opposites Attract | Two fingers point and an arc snaps to the foe: a plus sign drawn in current hangs over its head, a broken ring turns round its chest, and the charge flashes on it. The second press puts a minus sign on the other (or on the face of the block), your fist yanks back on both, and two taut lines of current pull them in, beads running toward the middle, until they meet in a white flash with forks thrown off it. |
-| Circuit Breaker | Fists clenched at your sides as six rails of current rise round you from the feet to the shoulders, broken bands at the waist and the top, and the reach it covers traced on the floor. When a blow trips it, the struck body flashes, the blow runs down into the ground through a short bolt and a scorch, and a bolt snaps straight back into the attacker. |
-| Blue Jet | The arms fling back and you go up as the return stroke itself, racing up out of the floor, which scorches and crawls with current, and a cone of thin blue leaders fans up off the top. The dive: a stepped leader feels its way down from you to the spot while streamers reach up from the ground and the strike's reach is traced and scorched; then you arrive with the stroke as it races back up, and the current crawls out across the whole reach. |
-| Blackout | See below. |
+| Level | Skill | What it does |
+| --- | --- | --- |
+| 1 | **Remote Hand** | Throw Chain Lightning at a lever, a button, a door or a lamp, and it works from across the street. At a metal block, everything the metal touches works |
+| 3 | **Trickle Charge** | While your line is open, the powered suits, tools and jetpacks of friends within 8 blocks fill up |
+| 6 | **Kill Switch** (active) | A machine up to 24 blocks away shuts off for 5 seconds. An Ability Dampener's projector too |
+| 10 | **Jump Start** (active) | Both hands on a friend who is down, a friend with a blown fuse, or a dead machine. It gets up |
+| 10 | **Extension Lead** | A machine, a rod or a block of metal on your line costs no rung |
+| 14 | **Take One Along** or **Leave It On** | Ride the Lightning carries the first foe you pass into the last; or the way you went stays live for 4 seconds |
+| 18 | **Substation** (capstone) | The last battery you touched stays on your line from up to 200 blocks away |
 
-The class Ultimates have their own pieces too ([Classes](classes.md)): Thunderhead's storm cloud and colossal bolt, Storm Shell's crawling shell, and Restart's heartbeat running from friend to friend.
-
-### Machines and magnetism
-
-Each branch opens on a node that changes a move you already have, and its Mastery adds a second one. (These six took
-the place of the old flat stamina, damage and cooldown bonuses, and carry what used to be Technopathy: a technopath in
-an older world wakes up as an electrokinetic if Electrokinesis is free.)
-
-| Node | Branch, Power Level | How you use it | What it does | What you see |
-| --- | --- | --- | --- | --- |
-| **Remote Hand** | Conductor, 1 | Tap Chain Lightning at a lever, button, door, trapdoor, fence gate or copper bulb. Shift + tap to turn it off or close it. | Current works the device, through every protection a hand would need. Tap a copper, iron or chain conductor instead and current runs through it (up to 48 connected blocks) to every control it touches, up to six: all ON / OPEN, or with Shift all OFF / CLOSED. It never closes a door on anyone standing in it. | The bolt lands, current crawls along the conductor, and each device's edges light up as it switches. |
-| **Kill Switch** | Conductor, 6 | Shift + tap Chain Lightning at a powered machine. | Anything holding Forge Energy, or Create machinery, shuts off for five seconds and then wakes exactly as it was. An Ability Dampener's projector is a machine too: kill it from outside its field and the field drops until it wakes. A plain tap still charges a machine. | The machine's edges light, then a bright line sweeps down it from the top and everything above it goes dark. |
-| **Dead Trigger** | Groundkeeper, 1 | Automatic. | Chain Lightning, Live Current and your Spark strikes jam the gun in a target's hand for three seconds (the **Jammed** effect): it won't fire or reload. A jammed Company guard puts his pistol or taser down and swings it instead. On players it obeys PvP. | Short sparks spit from the gun hand round a knot of current for as long as the jam lasts. |
-| **Return to Sender** | Groundkeeper, 6 | Raise Static Screen. | The screen catches bullets as well as arrows, the moment they cross its edge, and sends every shot back at whoever fired it when there's a clear line to them (otherwise straight back the way it came). A returned shot is yours. | A fork of lightning throws the shot back off the screen's edge. |
-| **Counterweight** | Storm Geometry, 1 | Shift + tap Chain Lightning (or, from Level 10, Shift + Ride the Lightning), aimed at iron, copper, chain, a rail, a lightning rod, an anvil, a lantern or one of your own lattice anchors within 24 blocks. | A magnetic line hauls you there at speed, up walls too, and lifts you a little as you arrive so you can catch a ledge. You take no fall damage from the haul or just after it. A device or machine you aim at answers first (Remote Hand, Kill Switch); aimed at anything else, Shift + Chain Lightning strikes and Shift + Ride blinks as usual. | Your arm is thrown straight at the metal and a taut line of current joins your hand to it, beads of light running out along it. |
-| **Winchline** | Storm Geometry (under Arc Lattice), 6 | Arc Lattice. | A wire that catches someone reels them toward its nearest anchor for a second. A wall or cover between them snaps the line. | A taut line from the anchor to the body, a ring of current round them, and your fist yanked back. |
+**If you had the power before the rework** you keep it, your Level and your keys, and every skill point comes back to spend again.
+Arc Lance, Static Screen and Overcharge are gone. Storm Surge is Thunderstrike held, Blue Jet is Ride the Lightning in the air,
+Counterweight and Winchline are High Wire, Arc Lattice and Circuit Thread are the line itself, and Ground Sink is Lightning Rod.
 
 ### Signature: Blackout
 
-Groundkeeper's signature ability hangs under **Return to Sender** (Level 10, 3 points, 45 stamina,
-30 s cooldown). You drink the grid.
+You drink every machine, lamp and wire near you into your chest, and the lights go out for 20 blocks. Redstone gives no signal,
+machines are drained and stop, and foes can't see you for 12 seconds. You can see them: your line is the only light there is.
 
-1. **The siphon (1 s).** She lifts her arms and every powered thing within 12 blocks throws an arc into her
-   chest: Forge Energy machines, Create machinery, redstone blocks, lit lamps and live wire. The arcs come
-   faster as the pull builds, with motes of light running along them into her.
-2. **The pulse.** Branching channels of current race over the ground out to 20 blocks and leave dark burns behind.
-   For 12 seconds redstone gives no signal, FE machines are drained and stop, Create's
-   shafts seize, and energy items enemies carry are drained (see [Powers and machines](machines.md)).
-   Enemies within 12 blocks are shocked (5 + level), slowed and plunged into **Darkness**.
-3. **The payoff.** The pulse gives 20 Charge, plus 1 per 2,000 FE drained, plus 3 per machine (up to 10).
-   Drink a big enough grid and you come out of it Overcharged.
+### Supers
+
+One for each class, on the Super key ([Classes](classes.md)).
+
+| Class | Super | What it does |
+| --- | --- | --- |
+| Offense | **Thunderhead** | A line reels the foe in, an uppercut carries you both up into a storm cloud, and one colossal bolt drives you back down. The current leaps on to foes near, and puts them on your line |
+| Defense | **Storm Shell** | Twelve seconds inside a shell of lightning. Shots that cross it are struck down, and whoever lands a blow is shocked and thrown out |
+| Support | **Restart** | Current beats through every friend within 16 blocks like a heart. They mend, their suits fill, and whoever is down gets up |
+
+## Hidden techniques
+
+Found by experimenting, not bought. Found once, they're yours for good.
+
+| Technique | How it's found | What it does |
+| --- | --- | --- |
+| **Kite Day** | Hold a lightning rod up in a thunderstorm | Every rung fills, and so does the Arc Flash |
+| **Carpet Shock** | Shuffle about on wool or carpet for five seconds, then touch somebody | Three rungs' worth in one finger. Friends aren't hurt. They still jump |
+| **Bad Idea** | Close the circuit with a creeper on it | It's charged now, and it's on your side |
+| **Fulgurite** | Bring a Thunderstrike down on sand | A crooked spear of glass is left standing. Pull it out and throw it: where it lands is on your line |
+| **Party Line** | Touch the same rail, fence or cable as a friend with this power | You can hear each other along it, however long it is |
+| **Tightrope** | Go 100 blocks by High Wire without touching the ground | From then on a new wire keeps the speed of the last |
+| **Merry-Go-Round** | Make the last foe on the line the first one too | It's a true loop. When it closes, it goes round twice |
+
+## Others who fight with it
+
+Peter, renegades, gifted mobs and Sylar use this version too: see [gifted-mobs.md](gifted-mobs.md). If a foe's line is on **you**,
+get 13 blocks from whoever holds it, put a wall between you, or stagger them before their hand reaches the floor.
+
+## Look and sound
+
+Every bolt is one sequence, as lightning behaves: a dim **leader** feels its way from the hand to its mark; the **stroke** lights the
+whole channel at once, white at the core; two or three **re-strikes** run it again; then an indigo afterglow hangs on the path.
+The hit lands with the stroke. There are no clean circles anywhere: where current meets the ground it crawls out in branches and
+leaves them burnt dark. A white front runs from your hand round the line as it closes, and everything on it goes on the same tick.
+
+Your body has four ways of moving: **the throw** (an easy lean back, then a snap from the shoulder), **the close** (straight down onto
+one knee, palm flat, head up and watching them), **the hold** (arms wide, leaning back like somebody with two big dogs) and **the
+ride** (thin and straight along the line, arriving feet first). At rest a spark walks across your knuckles.
+
+Every sound is real electricity's own: a snap, a leader's sizzle and tearing crack, thunder that rolls away, a contactor's clunk and
+rising hum, and the same hum sagging as it dies. See [power-sounds.md](power-sounds.md).
 
 ## Previewing
 
 ```bash
-./gradlew runClient --init-script tools/electro-preview.init.gradle
+./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=electrokinesis
 ```
 
-casts the base powers, the Ball Lightning combo, Blackout and Static Screen, and saves screenshots in
-`build/electro-preview/screenshots/`. The gameplay checks are in
-`src/gametest/java/com/jayptucker/heroesevolved/electro/ElectroGameTests.java`.
-
-```bash
-./gradlew runClient --init-script tools/lightning-preview.init.gradle
-```
-
-photographs the fighting style (sparks, the Thunderclap, Grounding Strike, Arc Step, Flashback, Ground Out and first
-person) into `build/lightning-preview/screenshots/`; its checks are in `ElectroCombatGameTests.java`.
+photographs every move, the line, the skills and the gifted who use it into `build/new-powers-preview-electrokinesis/screenshots/`.
 
 ## Charged Edge
 
@@ -302,4 +260,3 @@ shares are in [power-combos.md](power-combos.md).
 | **Stormgate** | Vibe | Vibe tears a breach open over the foe into a storm somewhere else; you call it through, three small bolts and then the great one. |
 | **Railgun** | Matter Assembly | The engineer builds rails toward the foe; your current leaps over it to them, ladders up their length and fires the slug through the foe and on down the line. |
 | **Synapse** | Telepathy | The telepath maps the foe's nerves; your bolt runs down every one of them and locks it up for 3 seconds. |
-

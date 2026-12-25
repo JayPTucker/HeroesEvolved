@@ -95,9 +95,13 @@ her long before: it is why the blade didn't kill him.
 | A boss fight with a lock open (a Wither heart, a Seal knot, Claire's spool, a renegade's ward, Sylar's shell) | the power near him whose blows break that lock best (strong before good; yours, your friends', the foe's, then his own) | goes for the lock before the boss's body; his blows count against it as yours would, but he wears it down and leaves the breaking to you |
 | A friend within 16 blocks is falling to their death, burning, drowning, or by a creeper or TNT about to go off | the first power near him that answers that danger (only some catch a fall, put out fire or give air; every power answers a blast; his own healing mends wounds but answers none of these by itself) | saves them as an awakening would, without placing or breaking a block: a held catch, a doused flame and a lift, air, the explosive thrown or defused. If no one near him has such a power, he can't. Once a second at most |
 | A friend near him is under half their health (or he is under a third of his) | Claire's healing, his own | goes to them and sends a blood thread from his chest: 6 health to each friend within 6 blocks, and a quarter of his own. At most every 15 seconds, in a fight or out of one. A friend with a healer beside them (Claire, or a Regeneration player, themselves included) is left to them unless they are under a third |
-| Three or more foes together | the power near him with the most area blows (a ground pound, a cold snap, a sonic burst, a drench, a dive, a thunderstrike) | throws the area blow at the crowd |
+| Three or more foes together | the power near him with the most area blows (a ground pound, a cold snap, a sonic burst, a drench, a dive, a thunderstrike, a dead short, a rift fall) | throws the area blow at the crowd |
 | A foe in the air (a phantom, a ghast, a Wither, anything high off the ground) | the power near him whose blows reach it (aimed from afar, or able to hit something out of reach) | throws the blow that reaches |
 | Anything else | a friend's power before his own, and before the foe's: whichever fits the distance best | |
+
+**He gets about with it, too.** With Electrokinesis he turns to lightning to reach a foe he can't walk to, up a cliff or over a ravine,
+and to catch up with you; with Vibe he steps through two doors. He uses both powers' own rules: he puts foes on his line and
+closes it, and hits them in time until they come open.
 
 He keeps a power at least 5 seconds before trading it for a better one (a lock, a danger or a friend to mend can't
 wait). Held 15 seconds, it gives way to a friend's that is just as good, so your powers take turns.

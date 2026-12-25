@@ -55,21 +55,21 @@ public final class VibeEvents {
         var shot = event.getProjectile();
         if (!(shot.level() instanceof ServerLevel level)) return;
         var to = event.getRayTraceResult().getLocation();
-        if (VibeService.intercept(level, shot, shot.position(), to)) event.setCanceled(true);
+        if (com.jayptucker.heroesevolved.vibe.Guards.intercept(level, shot, shot.position(), to)) event.setCanceled(true);
     }
 
-    /** A rift beast never turns on its owner or their friends, drops nothing, and never outlives the server's memory of it. */
+    /** A rift beast never turns on its owner or their friends, drops nothing (nor does a monster sent Somewhere Else), and never outlives the server's memory of it. */
     @SubscribeEvent public static void beastTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event) {
         if (com.jayptucker.heroesevolved.vibe.VibeBeast.refuses(event.getEntity(), event.getNewAboutToBeSetTarget()))
             event.setNewAboutToBeSetTarget(null);
     }
 
     @SubscribeEvent public static void beastDrops(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event) {
-        if (com.jayptucker.heroesevolved.vibe.VibeBeast.isBeast(event.getEntity())) event.setCanceled(true);
+        if (com.jayptucker.heroesevolved.vibe.VibeBeast.isBeast(event.getEntity()) || com.jayptucker.heroesevolved.vibe.RiftFall.sentAway(event.getEntity())) event.setCanceled(true);
     }
 
     @SubscribeEvent public static void beastExperience(net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent event) {
-        if (com.jayptucker.heroesevolved.vibe.VibeBeast.isBeast(event.getEntity())) event.setCanceled(true);
+        if (com.jayptucker.heroesevolved.vibe.VibeBeast.isBeast(event.getEntity()) || com.jayptucker.heroesevolved.vibe.RiftFall.sentAway(event.getEntity())) event.setCanceled(true);
     }
 
     @SubscribeEvent public static void beastJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {

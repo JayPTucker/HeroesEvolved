@@ -71,7 +71,7 @@ public final class ElectroCombatGameTests {
     }
 
     private static void forget(ServerPlayer p) {
-        ElectroService.forget(p);
+        ElectroMoves.forget(p);
         FightingStyles.forget(p);
     }
 

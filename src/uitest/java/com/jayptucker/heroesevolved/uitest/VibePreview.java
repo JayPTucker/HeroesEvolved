@@ -81,8 +81,8 @@ public final class VibePreview {
     private static final boolean PUNCH = Boolean.getBoolean("heroes.preview.vibe.punch");
     /**
      * {@code -Pkit}: the kit's own moves filmed a frame a tick from the side in daylight, at foes that can be hurt, as
-     * {@code kit-<move>-NN.png} (NN = ticks since the key): the held blast (then from the viber's own eyes), a lance, a
-     * reverb, a breach channelled open, the guard catching three arrows and firing them back, Prism Lock and Rift Fall.
+     * {@code kit-<move>-NN.png} (NN = ticks since the key): the held blast (then from the viber's own eyes), a
+     * breach channelled open, the guard catching three arrows and firing them back, Prism Lock and Rift Fall.
      * {@code -Pkit=blast,guard} films only those.
      */
     private static final String KIT = System.getProperty("heroes.preview.vibe.kit", "");
@@ -198,7 +198,7 @@ public final class VibePreview {
     private record Take(String name, int ticks, int every, boolean firstPerson) {}
 
     private static final List<Take> TAKES = List.of(new Take("blast", 34, 1, false), new Take("blastfp", 26, 2, true),
-            new Take("lance", 22, 1, false), new Take("reverb", 24, 1, false), new Take("breach", 30, 1, false),
+            new Take("breach", 30, 1, false),
             new Take("guard", 46, 1, false), new Take("prism", 44, 2, false), new Take("rift", 64, 2, false));
     private static int take = -1, takeStart;
 
@@ -230,8 +230,7 @@ public final class VibePreview {
                 reset(p, x, 0, name.equals("rift") || name.equals("prism") ? 14 : 0, 6000);
                 p.setYHeadRot(0);
                 for (double[] at : switch (name) {
-                    case "blast", "blastfp", "lance" -> new double[][] {{0, 7}};
-                    case "reverb" -> new double[][] {{-.6, 7}, {.9, 8.5}};
+                    case "blast", "blastfp" -> new double[][] {{0, 7}};
                     case "guard" -> new double[][] {{0, 9}};
                     case "prism", "rift" -> new double[][] {{0, 7}, {1.8, 8.5}, {-1.6, 6}};
                     default -> new double[0][];
@@ -257,8 +256,6 @@ public final class VibePreview {
         if (t == 0) server(mc, p -> {
             switch (name) {
                 case "blast", "blastfp" -> cast(p, AbilitySlot.PRIMARY);
-                case "lance" -> cast(p, "vibe_0_1");
-                case "reverb" -> cast(p, "vibe_reverb");
                 case "breach" -> aim(p);
                 case "guard" -> cast(p, AbilitySlot.QUATERNARY);
                 case "prism" -> cast(p, "vibe_prism_lock");
@@ -569,8 +566,7 @@ public final class VibePreview {
                     PlayerProgressionService.setLevel(p, 5);
                     // Every optional active and class ability, so the second half can cast each one.
                     p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.VIBE_ID.toString(),
-                            new SkillTreeData.Build(15, Set.of("vibe_0_0", "vibe_reservoir", "vibe_0_1", "vibe_reverb", "vibe_1_1", "vibe_flashstep",
-                                    "vibe_2_1", "vibe_prism_lock", "vibe_crosswave", "vibe_mirror", "vibe_sanctuary"), Map.of(), 0)));
+                            new SkillTreeData.Build(15, Set.of("vibe_0_0", "vibe_1_1", "vibe_world_frequency", "vibe_give_it_back_twice", "vibe_prism_lock", "vibe_crosswave", "vibe_mirror", "vibe_sanctuary"), Map.of(), 0)));
                     p.setGameMode(GameType.SURVIVAL);
                     reset(p, 210, 0, 0, 12800);
                     PlayerPowerSyncService.sync(p);
@@ -632,13 +628,6 @@ public final class VibePreview {
             case 497 -> capture = "12-frequency-lock-warning.png";
             case 510 -> capture = "13-frequency-lock-collapse.png";
             // ---------------------------------------------------------- skills and class abilities
-            case 540 -> server(mc, p -> reset(p, 290, 0, 0, 12800));
-            case 560 -> server(mc, p -> { actor(p, .3, 9); cast(p, "vibe_0_1"); });
-            case 565 -> capture = "14-vibe-lance-windup.png";
-            case 570 -> capture = "15-vibe-lance.png";
-            case 590 -> server(mc, p -> reset(p, 304, 0, 0, 12800));
-            case 610 -> server(mc, p -> { actor(p, 0, 6); cast(p, "vibe_reverb"); });
-            case 619 -> capture = "16-reverb.png";
             case 640 -> server(mc, p -> reset(p, 318, 0, 0, 12800));
             case 660 -> server(mc, p -> { actor(p, 0, 7); actor(p, 3.2, 8); cast(p, "vibe_crosswave"); });
             case 669 -> capture = "17-crosswave.png";
@@ -657,23 +646,10 @@ public final class VibePreview {
                 }
             });
             case 724 -> capture = "18-mirror-breach.png";
-            case 740 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                server(mc, p -> reset(p, 346, 0, 12, 12800));
-            }
-            case 760 -> server(mc, p -> cast(p, "vibe_flashstep"));
-            case 762 -> capture = "19-flashstep.png";
+            case 740 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             case 785 -> server(mc, p -> reset(p, 360, 0, 11, 12800));
             case 805 -> server(mc, p -> cast(p, "vibe_sanctuary"));
             case 823 -> capture = "20-sanctuary-breach.png";
-            case 845 -> server(mc, p -> reset(p, 374, 0, 0, 12800));
-            case 865 -> server(mc, p -> {
-                var witness = actor(p, 0, 5);
-                var attacker = actor(p, 3, 7.5);
-                witness.hurt(p.damageSources().mobAttack(attacker), 3);
-                cast(p, "vibe_2_1");
-            });
-            case 881 -> capture = "21-co-vibe.png";
             case 905 -> server(mc, p -> reset(p, 388, 0, 16, 12800));
             case 925 -> server(mc, p -> { actor(p, 2, 6); actor(p, -3, 9); cast(p, "vibe_prism_lock"); });
             case 936 -> capture = "22-prism-lock-warning.png";
@@ -728,8 +704,8 @@ public final class VibePreview {
                 actor(p, 2.2, 7.6);
             });
             case 1166 -> server(mc, p -> cast(p, AbilitySlot.QUATERNARY));
-            case 1170 -> capture = "29-overflow-return-fire.png";
-            case 1176 -> capture = "30-overflow-collapse.png";
+            case 1170 -> capture = "29-back-twice.png";
+            case 1176 -> capture = "30-back-twice-after.png";
             // ---------------------------------------------------------- frequencies: the wheel and the far side
             case 1195 -> server(mc, p -> {
                 reset(p, 600, 0, 0, 6000);

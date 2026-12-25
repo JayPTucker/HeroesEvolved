@@ -231,7 +231,7 @@ public final class MimicSets {
     /** A set's build, its highest level the Set Level now (saves from before keep their learned nodes and class). */
     public static SkillTreeData.Build build(ServerPlayer player, ResourceLocation power) {
         SkillTreeData.Build saved = data(player).entry(power).build();
-        var cleaned = SkillCatalog.withoutSupersOnKeys(power.getPath(), SkillCatalog.withoutInnate(power.getPath(), saved));
+        var cleaned = SkillCatalog.withoutSupersOnKeys(power.getPath(), SkillCatalog.withoutInnate(power.getPath(), SkillCatalog.withoutGone(power.getPath(), saved)));
         return new SkillTreeData.Build(level(player, power), cleaned.learned(), cleaned.slots(), 0);
     }
 

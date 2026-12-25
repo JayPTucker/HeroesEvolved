@@ -103,7 +103,7 @@ public final class UnlockOrderGameTests {
         }
         // The eight openers that used to wait for a later move, at their new Levels.
         Map<String, Integer> openers = new LinkedHashMap<>();
-        openers.put("electrokinesis/" + ElectroMachines.COUNTERWEIGHT, 1);
+        openers.put("electrokinesis/" + ElectroMachines.REMOTE_HAND, 1);
         openers.put("time_manipulation/" + SpaceTimeSkills.STILL_POINT, 1);
         openers.put("quake/" + QuakeSkills.LIVE_FAULT, 1);
         openers.put("regeneration/" + RegenSkills.RECKLESS_ABANDON, 1);
@@ -119,40 +119,29 @@ public final class UnlockOrderGameTests {
     }
 
     /**
-     * A 1.2 build: Counterweight, Overcharge and Winchline bought before Winchline moved under Arc Lattice, Callus before it
-     * moved under the Adaptation technique, and Puppet Strings' node bought at Level 6 though it now opens at 10.
+     * A 1.2 build: Callus bought before it moved under the Adaptation technique, and Puppet Strings' node bought at Level 6
+     * though it now opens at 10. (A power whose tree was made again gives its points back instead: ElectroGameTests.)
      */
     @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
     public static void anOldBuildKeepsEverySkillItLearned(GameTestHelper h) {
-        String electroClass = SkillCatalog.styles("electrokinesis").getFirst().id();
-        List<String> electroNodes = List.of(electroClass, ElectroMachines.COUNTERWEIGHT, "electrokinesis_2_1", ElectroMachines.WINCHLINE);
-        ServerPlayer electro = hero(h, ModAbilities.ELECTROKINESIS_ID, 3, "old-electro", electroNodes.toArray(String[]::new));
         ServerPlayer claire = hero(h, ModAbilities.REGENERATION_ID, 3, "old-claire",
                 SkillCatalog.styles("regeneration").getFirst().id(), RegenSkills.CALLUS);
         ServerPlayer telepath = hero(h, ModAbilities.TELEPATHY_ID, 6, "old-telepath",
                 SkillCatalog.styles("telepathy").getFirst().id(), "telepathy_0_0", "telepathy_0_1", "telepathy_0_2");
         try {
-            h.assertTrue(SkillCatalog.find("electrokinesis", ElectroMachines.WINCHLINE).orElseThrow().prerequisite()
-                    .equals("electrokinesis_arc_lattice"), "(the fixture: Winchline is under Arc Lattice now)");
             h.assertTrue(opensAt("telepathy", "telepathy_0_2") > 6, "(the fixture: that node opens after Level 6 now)");
             // Through a save and a load, as a returning player's data comes back.
-            for (ServerPlayer p : List.of(electro, claire, telepath)) {
+            for (ServerPlayer p : List.of(claire, telepath)) {
                 var saved = SkillTreeData.CODEC.encodeStart(JsonOps.INSTANCE, p.getData(ModDataAttachments.SKILL_TREES)).getOrThrow();
                 p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
             }
-            for (String node : electroNodes) h.assertTrue(SkillTreeService.has(electro, node), "An old electro build keeps " + node);
-            h.assertTrue(SkillTreeService.build(electro, ModAbilities.ELECTROKINESIS_ID).learned().containsAll(electroNodes),
-                    "Reading the build never drops what it learned");
             h.assertTrue(SkillTreeService.has(claire, RegenSkills.CALLUS), "Callus stays learned without the technique now above it");
             h.assertTrue(SkillTreeService.has(telepath, "telepathy_0_2"), "A node bought before it opened stays learned and works");
             h.assertFalse(SkillTreeService.purchase(telepath, "telepathy_0_2"), "and is not bought twice");
             h.assertTrue(SkillTreeService.build(telepath, ModAbilities.TELEPATHY_ID).learned().contains("telepathy_0_2"),
                     "A refused purchase takes nothing away");
-            // Buying what now sits above Winchline (if the points allow) changes nothing that was learned.
-            SkillTreeService.purchase(electro, "electrokinesis_arc_lattice");
-            h.assertTrue(SkillTreeService.has(electro, ElectroMachines.WINCHLINE), "Buying around an old build leaves it whole");
             h.succeed();
-        } finally { gone(electro, claire, telepath); }
+        } finally { gone(claire, telepath); }
     }
 
     @GameTest(template = "rewind_empty", batch = "skills.unlock_order")

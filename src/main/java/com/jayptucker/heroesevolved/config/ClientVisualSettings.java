@@ -23,6 +23,11 @@ public final class ClientVisualSettings {
     public static final ModConfigSpec.BooleanValue STYLE_STRIKES, STYLE_DODGES;
     /** Combos: the gold glow on foes you and a partner could combo, and the camera that pulls back to frame the move. */
     public static final ModConfigSpec.BooleanValue COMBO_GLOW, COMBO_CAMERA;
+    /**
+     * Vibe's beat: a wider moment to strike (the server allows it), a larger ring, a tick to hear as it lands, and whether a
+     * jump on the ring round your own running feet opens a door.
+     */
+    public static final ModConfigSpec.BooleanValue BEAT_WIDER, BEAT_LARGER, BEAT_TICK, STRIDE;
     /** Ultimates: the cinematic camera (and letterbox) that frames your own Ultimate. */
     public static final ModConfigSpec.BooleanValue ULTIMATE_CAMERA;
     /** The sky: holes torn in the clouds by flyers, shots at the sky, blasts and storms (client/sky). */
@@ -69,6 +74,12 @@ public final class ClientVisualSettings {
                         "with letterbox bars, and your feet stay put while it plays. Off: the camera stays where it is and",
                         "you keep walking.")
                 .define("ultimateCamera", true);
+        BEAT_WIDER = b.comment("Vibe: give yourself half as long again to strike on the beat.").define("beatWider", false);
+        BEAT_LARGER = b.comment("Vibe: draw the ring that closes on a foe larger and bolder.").define("beatLarger", false);
+        BEAT_TICK = b.comment("Vibe: a soft tick as the ring lands on whoever's beat you have.").define("beatTick", false);
+        STRIDE = b.comment("Vibe: while you sprint, a ring closes round your feet, and a jump as it lands opens a door ahead of you.",
+                        "Off: a jump is only a jump.")
+                .define("stride", true);
         CLOUD_HOLES = b.comment("The sky: flying fast through clouds, shots aimed at the sky, big blasts and tornadoes tear holes",
                         "in the clouds (vanilla's, or Create: Sky's) that widen, drift and fill back in.",
                         "Off: the clouds stay whole.")
