@@ -212,6 +212,23 @@ def main():
     parser.add_argument("--skip", default="(?!)")
     parser.add_argument("--done", type=pathlib.Path)
     parser.add_argument("--stages")
+    parser.add_argument("--builds", nargs="?", const="hut,stores,cells,all,town")
+    parser.add_argument("--town", default="512x200")
+    parser.add_argument("--weigh", choices=("sample", "count"))
+    parser.add_argument("--space-only", action="store_true")
+    parser.add_argument("--again", default="", help="a world an earlier --builds run left in the game folder's saves")
+    parser.add_argument("--copy-again", action="store_true", help="with --again: the builds are copied again first")
+    parser.add_argument("--record", type=pathlib.Path, help="a flight recording (.jfr): who uses the memory")
+    parser.add_argument("--dump", type=pathlib.Path, help="write all of the game's memory to this file (as big as --xmx) if it runs out")
+    parser.add_argument("--field", nargs="?", const="ways,items,spells,scrolls,amulets,shots,guns,bombs,machines,arm,beside,put,planes,quiet,speed,power,run,look")
+    parser.add_argument("--wall", choices=("up", "none", "far"), default="up", help="with --field: the wall stands, or none does, or only one a hundred blocks off")
+    parser.add_argument("--least", type=int, default=0)
+    parser.add_argument("--perf", metavar="SAVE", help="what the pack weighs, and whose weight it is, in this world of the copy's saves (uitest/PackPerf)")
+    parser.add_argument("--at", default="", help="with --perf: where to stand, x,y,z in the Overworld (else where the player last stood)")
+    parser.add_argument("--heap", action="store_true", help="with --perf: all of the game's memory to files, too (5 GB each)")
+    parser.add_argument("--set", action="append", default=[], metavar="FILE::PATTERN::NEW", help="a setting changed in the copy only: every match of a pattern in a file of the game folder")
+    parser.add_argument("--jvm", action="append", default=[], metavar="FLAG", help="one more flag for Java, as --jvm=-XX:+UseSerialGC")
+    parser.add_argument("--without", default="", help="mod files left out of the copy: a pattern, matched anywhere in the file name")
     args = parser.parse_args()
 
     ours = args.jar
@@ -288,7 +305,35 @@ def main():
             flags["heroes.check.stages"] = args.stages
         if args.done:
             flags["heroes.check.done"] = args.done.resolve().as_posix()
-    command = ([str(java), f"-Xmx{args.xmx}", f"-Xms{args.xmx}"]
+    if args.builds:
+        for old in ("screenshots", "builds-pack"):
+            shutil.rmtree(game / old, ignore_errors=True)
+        flags = {"heroes.preview.buildspack": "true", "heroes.check.builds": args.builds, "heroes.check.town": args.town, "heroes.check.weigh": str(bool(args.weigh)).lower(), "heroes.check.count": str(args.weigh == "count").lower(), "heroes.check.space-only": str(args.space_only).lower(), "heroes.check.again": args.again, "heroes.check.copy-again": str(args.copy_again).lower()}
+    if args.field:
+        for old in ("screenshots", "field-pack"):
+            shutil.rmtree(game / old, ignore_errors=True)
+        flags = {"heroes.preview.fieldpack": "true", "heroes.check.parts": args.field, "heroes.check.only": args.only, "heroes.check.skip": args.skip, "heroes.check.least": args.least, "heroes.check.wall": args.wall}
+    if args.perf:
+        for old in ("screenshots", "pack-perf"):
+            shutil.rmtree(game / old, ignore_errors=True)
+        flags = {"heroes.preview.packperf": "true", "heroes.check.save": args.perf, "heroes.check.heap": str(args.heap).lower(), "heroes.check.at": args.at}
+    for change in args.set:
+        name, pattern, new = change.split("::")
+        text, n = re.subn(pattern, new, (game / name).read_text(encoding="utf-8"))
+        (game / name).write_text(text, encoding="utf-8")
+        print(f"Set in {name}: {n} x {new}")
+    if args.without:
+        for jar in sorted((game / "mods").glob("*.jar")):
+            if re.search(args.without, jar.name, re.I):
+                print(f"Left out: {jar.name}")
+                jar.unlink()
+    dump = ["-XX:+HeapDumpOnOutOfMemoryError", f"-XX:HeapDumpPath={args.dump}"] if args.dump else []
+    if args.record:
+        dump.append(f"-XX:StartFlightRecording=filename={args.record},settings=profile,dumponexit=true,maxsize=2g")
+    dump += args.jvm
+    if args.perf:
+        dump += ["-XX:FlightRecorderOptions=stackdepth=256", "-XX:StartFlightRecording=settings=profile,maxsize=2g"]
+    command = ([str(java), f"-Xmx{args.xmx}", f"-Xms{args.xmx}"] + dump
                + [f"-D{k}={v}" for k, v in flags.items()]
                + expand(profile["arguments"]["jvm"], values)
                + [profile["mainClass"]]
