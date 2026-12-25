@@ -930,7 +930,7 @@ public final class WayBackPreview {
     /** Only his three cuts left standing in stopped time, from in front as each hangs and lands. */
     private static List<Step> second() {
         List<Step> out = found();
-        out.addAll(swing("second", 5, -7.5, 4.5, 8, 14, 20, 28, 36));
+        out.addAll(swing("second", 5, -7.5, 4.5, 8, 20, 28, 36));
         return out;
     }
 
