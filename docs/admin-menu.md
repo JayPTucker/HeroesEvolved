@@ -209,7 +209,8 @@ The buttons under the player's name jump to each part of the page.
 | **Skill points / give & take** | **+2 training** gives two training points for the power they hold; only two training points ever count, so it gives nothing once they have them. **Give 1 back** returns a point you took (only taken points can come back). **Take 1 point** / **Take 5** remove skill points from their total (up to 100). Skills already learned are kept, so their free points can show below zero until they earn more; a reset refunds against the smaller total. There is no way to give points beyond what Levels, training and story notes earn. |
 | **Reset skill tree** | A full respec. Pick the tree with the first button (each tree they have, then **All trees**), then **Class: keep** or **Class: clear**, then **Reset tree…**. A red line says what will happen (how many skills come off and how many points come back) and asks for **Confirm reset** or **Back**. Every learned skill is refunded, ability keys 1 to 8 go back to their defaults (no key keeps a skill they lost), and every point earned from Levels, training and story notes stays, ready to spend again. The class stays unless you chose **Class: clear**. It ignores the ten-second combat wait the Build page's Respec has. For an offline player it waits for their login. |
 | **Mimicry sets** | For an Empathic Mimic, **MIMICRY SETS / LIVE** lists every power they have copied (carried first): its Set Level (never past their own Power Level), Mastery and what the next Set Level needs, skill points spent of its total, and its class. The first button picks a set; **Set Lv -1** and **Set Lv +1** move it a Set Level, **Reset tree** refunds its skills and class (its Set Level stays), and **Reset set** takes it back to Set Level 1 with an empty tree and no class. For an offline player they wait for their login. |
-| **Health & travel** | Refill stamina, restore health and food, teleport to the player or bring them to you, including across dimensions. |
+| **Health & items** | Refill stamina, restore health and food, teleport to the player or bring them to you, including across dimensions. |
+| **Open inventory** | Shows what this player carries and wears, baubles too, and lets you take any of it ([below](#opening-a-players-inventory)). |
 | **God mode** | Toggles complete protection from damage and death, including the void. Saved through relogs and respawns; gold outline and player-list name while enabled. |
 | **Free stamina, Reset cooldowns** | Unlimited stamina for them, and their ability cooldowns cleared. |
 | **Body** | How Sylar's story, the Formula, the strain and Power Absorption stand with them. **Reset Formula** clears their body's Formula history: no tolerance, no wait between doses, and their blood order starts again ([The Formula](formula.md)). **Shanti: infect / worsen / cure** gives them the Shanti strain, moves it on a stage (the last stage takes their power if the server allows it), or cures it with the cure's protection. ([The Shanti strain](formula.md#the-shanti-strain)). **Cancel awakening** stops theirs (a vision of Odessa is cancelled on the Story page). |
@@ -219,6 +220,32 @@ The buttons under the player's name jump to each part of the page.
 | **Boss lives and the Asylum** | **Take a Wither life**, **Take a finale life**, **Restore lives** (in the End's fight, whoever was down gets up), **Last light** (in the End's fight they go down on one knee instead), **Pass this trial** and **Through the light** (home without power, Levels and skills, items kept). **Let them out of the Asylum** does so with everything they had ([the-asylum.md](the-asylum.md)). |
 | **Eclipse armour** | **Fill** and **Half** set every worn piece's Corona. **Drain their armour** empties it. |
 | **Crossing, and the sword's shards** | On the New world side only: cross them now, undo it, choose who carries the shards, and the dirt and blood on them (the **New world** row above). |
+
+### Opening a player's inventory
+
+Select a player who is online, go to **Health & items** and press **Open inventory**. Theirs is above and yours is below.
+
+| Part | What is in it |
+| --- | --- |
+| Top row | Their helmet, chestplate, leggings and boots, then the off hand |
+| Middle | Their pack and hotbar |
+| **Baubles** | Every ring, necklace, belt and other slot that Curios or Accessories gives them, each with its picture; point at one for its name. Slots only for looks come last. More than 30 slots go on a second page. Without either mod this part isn't there |
+| **Yours** | Your own inventory |
+
+- **Shift-click** takes a thing straight into your pack. Everything else works as in a chest: half a stack, one at a time, or
+  dragging. A cursed piece comes off too.
+- **Putting something back** works the same way. A slot for baubles only takes what its mod lets them wear there.
+- These are their real items, wherever they are, in any world. What you take is gone from them at once. Nobody tells them.
+- If they have a chest or a backpack open when you take something that doesn't stack, theirs is closed first, so that nothing
+  in it is doubled.
+- The server's log says who took or gave what, how many, and whose it was.
+- It closes by itself when they die or leave. A player who is offline can't be opened, and neither can you yourself.
+- In Spectator you can look but not take.
+- **Back** (or Esc) returns to the admin menu.
+- A backpack worn in the Backpacked or Traveler's Backpack mod's own slot isn't shown. One in their pack, or in a Curios or
+  Accessories slot, is.
+
+From chat: `/heroesevolved player <name> open_inventory`.
 
 ### Moving a power
 
@@ -265,7 +292,7 @@ After they join, the Player page shows **Applied at their last login** with each
 - **Waiting for login** lists each edit and who made it. **Cancel** drops one; **Cancel all waiting** drops them all.
   A newer Level, class, attention, God mode or free-stamina choice replaces an older one still waiting; Mastery grants
   and skill tree resets add up (each applies in turn). **Reset progress** drops waiting Level and Mastery changes before it.
-- Anything that needs them in the world (travel, meltdowns and incidents near them, Sylar fights, raids, and stopping
+- Anything that needs them in the world (travel, opening their inventory, meltdowns and incidents near them, Sylar fights, raids, and stopping
   something that is only theirs) is greyed out while they are offline. **Remove from team** and [everything about new world powers](#who-gets-which-new-power) act at once.
 - A click that arrives just after they join is applied live, never queued for a login that already happened.
 - God mode, free stamina, cooldowns, attention, tips, journal and radio wait for the login too. God mode and free stamina

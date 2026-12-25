@@ -3147,6 +3147,7 @@
   "dialogue.heroesevolved.hand_over": "Hand over:",
   "dialogue.heroesevolved.leads": "%1$s is leading. Only %1$s can go on.",
   "dialogue.heroesevolved.handed": "%s handed the lead to %s.",
+  "dialogue.heroesevolved.joined": "%s joined the conversation with %s.",
   "dialogue.heroesevolved.left": "%s left the conversation with %s.",
   "dialogue.heroesevolved.ended": "%s left, so the conversation with %s is over for everyone.",
   "dialogue.heroesevolved.ended_again": "%1$s left, so the conversation with %2$s is over for everyone. Talk to %2$s again to start over.",

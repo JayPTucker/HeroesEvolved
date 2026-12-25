@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.registry;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.admin.PlayerItemsMenu;
 import com.jayptucker.heroesevolved.formula.CentrifugeMenu;
 import com.jayptucker.heroesevolved.formula.SynthesisStationMenu;
 import com.jayptucker.heroesevolved.helix.GuardMenu;
@@ -8,10 +9,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The machines' menus (the Suit Fabricator's is with its items, hazard/SuitItems). */
+/** The machines' menus (the Suit Fabricator's is with its items, hazard/SuitItems) and the admin menu's. */
 public final class ModMenus {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, HeroesEvolved.MOD_ID);
 
@@ -25,6 +27,10 @@ public final class ModMenus {
             () -> new MenuType<>((id, inventory) -> new GuardMenu(ModMenus.FALLFINDER, id, inventory), FeatureFlags.VANILLA_SET));
     public static final DeferredHolder<MenuType<?>, MenuType<GuardMenu>> SKY_SHIELD = MENUS.register("sky_shield",
             () -> new MenuType<>((id, inventory) -> new GuardMenu(ModMenus.SKY_SHIELD, id, inventory), FeatureFlags.VANILLA_SET));
+
+    /** Another player's belongings, open in front of an admin. */
+    public static final DeferredHolder<MenuType<?>, MenuType<PlayerItemsMenu>> PLAYER_ITEMS =
+            MENUS.register("player_items", () -> IMenuTypeExtension.create(PlayerItemsMenu::new));
 
     private ModMenus() {}
 

@@ -444,6 +444,25 @@ public final class Dialogue {
                     notice == null ? Component.empty() : notice));
     }
 
+    /**
+     * {@code player} sits in on {@code talk}, which has begun without them: they see what everybody in it sees, from the page now showing, and
+     * its leader goes on leading it. For somebody more than one of them has something to ask (Peter, in his shop). False if there is
+     * nothing there to sit in on.
+     */
+    public static boolean join(Talk talk, ServerPlayer player) {
+        if (talk == null || talk.over || talk.current == null || talk.passing() || talk.viewers.contains(player)) return false;
+        Talk old = of(player);
+        if (old != null) lose(old, player);
+        talk.viewers.add(player);
+        talk.grouped = true;
+        TALKS.put(player.getUUID(), talk);
+        // As at the start of one: who leads it goes out before the page.
+        sync(talk, Component.translatable("dialogue.heroesevolved.joined", who(player), talk.name.copy()));
+        PacketDistributor.sendToPlayer(player, showing(talk));
+        if (talk.voting()) tally(talk);
+        return true;
+    }
+
     /** {@code script} plays after whatever is left of the conversation (a line said in passing, {@link Speech}). */
     public static void append(Talk talk, Script script) {
         if (talk == null || talk.over) return;

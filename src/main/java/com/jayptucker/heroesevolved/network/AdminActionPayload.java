@@ -134,7 +134,9 @@ public record AdminActionPayload(
          * Moves the power of {@code target}, who is here or not, to the player whose id is {@code argument}, who is
          * ({@code admin/PowerMove}). At once, either way.
          */
-        MOVE_POWER
+        MOVE_POWER,
+        /** Opens what {@code target} carries and wears in front of the admin, to take from ({@code admin/PlayerItemsMenu}). */
+        OPEN_INVENTORY
     }
 
     public static final Type<AdminActionPayload> TYPE =

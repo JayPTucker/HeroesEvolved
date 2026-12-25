@@ -58,7 +58,7 @@ public final class AdminLayout {
         POWER("Power", "give power, remove power, dormant, assignment, move power to another player, share, two players with the same power"),
         LEVEL("Level", "power level, mastery, awaken, reset progress, fresh day"),
         SKILLS("Skills", "class, skill tree, skill points, training, loadout, ranks, reset tree, mimicry sets, copied sets"),
-        TRAVEL("Health & travel", "heal, refill stamina, god mode, free stamina, cooldowns, teleport, go to player, bring here"),
+        TRAVEL("Health & items", "inventory, open inventory, take items, baubles, curios, armor, heal, refill stamina, god mode, free stamina, cooldowns, teleport, go to player, bring here"),
         BODY("Body", "formula, shanti strain, infect, cure, awakening"),
         JOURNAL("Journal", "objectives, complete all, quests, tips, civilian journal, radio, team"),
         MORE("More", "");
