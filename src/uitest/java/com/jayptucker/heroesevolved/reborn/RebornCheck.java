@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.dungeon.Freighter;
 import com.jayptucker.heroesevolved.endgame.BladeWounds;
 import com.jayptucker.heroesevolved.network.StoryJournalPayload;
 import com.jayptucker.heroesevolved.newworld.Landfall;
+import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
 import com.jayptucker.heroesevolved.turning.NoonFight;
@@ -60,7 +61,7 @@ public final class RebornCheck {
                 line.accept(DungeonAdmin.go(p, Dungeons.ALL.getFirst()));
                 next();
             }
-            case 3 -> { if (Dungeons.run(Freighter.NAME) != null && ticks > 60) next(); }
+            case 3 -> { if (!LandFirst.waiting(p) && Dungeons.run(Freighter.NAME) != null && ticks > 60) next(); }
             case 4 -> {
                 Beat[] beats = Beat.values();
                 int i = (ticks - 1) / EACH;

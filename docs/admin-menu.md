@@ -70,7 +70,8 @@ It asks first, and the question lists what will happen to the players and what c
 
 The menu closes, a line above the hotbar says what is being done, and chat says when you are there, or how far it got and
 why it went no further. Most take a few seconds. Odessa takes a minute or two to build, and so does finding the new
-world's first town. **Stop going there**, at the top of the Story page, stops it on the way.
+world's first town, or having land made where nobody has been: everyone plays on meanwhile. **Stop going
+there**, at the top of the Story page, stops it on the way.
 
 Whoever is taken there:
 
@@ -171,7 +172,8 @@ away** and **Let anyone past without the team**.
 | 13 | Stopping the flare | |
 
 A world whose players had landed before the first town was added has no Chapter One, and lines 1 to 11 stay ○ there. In such a world the Director is met on line 13.
-What the buttons on those lines do:
+What the buttons on those lines do. (One that takes somebody where nobody has been yet has the land there made first, up to a minute in a new
+world: the answer says so, everyone plays on, and they go by themselves once it is there.)
 
 | Row | What it does |
 | --- | --- |

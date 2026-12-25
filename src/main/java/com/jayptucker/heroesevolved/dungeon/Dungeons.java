@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.dungeon;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import net.minecraft.ChatFormatting;
@@ -51,6 +52,8 @@ public final class Dungeons {
     static final int NEAREST = 450, FURTHEST = 850, TRIES = 40;
     /** How near someone comes before it is built, across the ground. */
     static final double BUILD_WITHIN = 150;
+    /** And within how far its land begins to be made: its far end lies past what the first of them to come can see. */
+    private static final double MAKE_WITHIN = 220;
     /** How long rooms already won stay won with nobody in it, and how long a cleared one sleeps. */
     static final long FORGETS = 24_000, WAKES_AGAIN = 72_000;
     /** How far round a dungeon someone's last good spot is remembered. */
@@ -105,9 +108,7 @@ public final class Dungeons {
         for (DungeonData.Site site : DungeonData.get(level.getServer()).sites.values()) {
             Dungeon plan = byName(site.name);
             if (plan == null || !plan.dimension().equals(level.dimension())) continue;
-            Blueprint blue = Blueprint.load(plan.blueprint());
-            Vec3 corner = Vec3.atLowerCornerOf(site.origin.offset(-blue.anchorX, -blue.anchorY, -blue.anchorZ));
-            out.add(new AABB(corner, corner.add(blue.width(), blue.height(), blue.depth())));
+            out.add(ground(plan, site.origin));
         }
         return out;
     }
@@ -251,12 +252,20 @@ public final class Dungeons {
         DungeonData.Site site = data.sites.get(plan.name());
         if (site == null) { search(level, plan, data); return; }
         if (server.getTickCount() % 20 != 0) return;
+        AABB ground = ground(plan, site.origin);
+        Vec3 middle = ground.getCenter();
+        double near = Double.MAX_VALUE;
+        for (ServerPlayer p : level.players()) near = Math.min(near, Math.hypot(p.getX() - middle.x, p.getZ() - middle.z));
+        // (Built on land that wasn't made yet, she stopped the server until it was.)
+        if (near <= MAKE_WITHIN && LandFirst.made(level, BlockPos.containing(ground.getMinPosition()), BlockPos.containing(ground.getMaxPosition())) && near <= BUILD_WITHIN)
+            build(level, plan, site.origin);
+    }
+
+    /** What {@code plan} takes up, with its anchor at {@code origin}. */
+    static AABB ground(Dungeon plan, BlockPos origin) {
         Blueprint blue = Blueprint.load(plan.blueprint());
-        Vec3 middle = Vec3.atLowerCornerOf(site.origin).add(blue.width() / 2.0, 0, blue.depth() / 2.0);
-        for (ServerPlayer p : level.players()) {
-            double dx = p.getX() - middle.x, dz = p.getZ() - middle.z;
-            if (dx * dx + dz * dz <= BUILD_WITHIN * BUILD_WITHIN) { build(level, plan, site.origin); return; }
-        }
+        Vec3 corner = Vec3.atLowerCornerOf(origin.offset(-blue.anchorX, -blue.anchorY, -blue.anchorZ));
+        return new AABB(corner, corner.add(blue.width(), blue.height(), blue.depth()));
     }
 
     /** A place for {@code plan} chosen at once (an admin going there before it has one): as {@link #search}, all of its looks together. */

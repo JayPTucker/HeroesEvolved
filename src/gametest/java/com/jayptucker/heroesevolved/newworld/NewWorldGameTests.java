@@ -828,6 +828,25 @@ public final class NewWorldGameTests {
                 .thenSucceed();
     }
 
+    /** The console's trips wait for the land they go to while the server goes on: put down on land that wasn't made, one player held everybody up until they were timed out. */
+    @GameTest(template = "rewind_empty", batch = "newworld_land_first", timeoutTicks = 1200)
+    public static void aTripWaitsForItsLand(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = EndBattleGameTests.player(h, 5);
+        BlockPos at = h.absolutePos(BlockPos.ZERO).offset(-29_000, 0, 23_000);
+        int[] gone = {0};
+        String said = LandFirst.go(p, level, at.offset(-40, 0, -40), at.offset(40, 0, 40), () -> { gone[0]++; return "There."; });
+        h.assertTrue(gone[0] == 0 && LandFirst.waiting(p) && said.contains("as soon as the land there is made"), "Not before it is made: " + said);
+        h.assertTrue(!LandFirst.made(level, java.util.List.of(at), 40), "Nor is a step told that it is");
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(gone[0] == 1 && !LandFirst.waiting(p), "They go once it is"))
+                .thenExecute(() -> {
+                    h.assertTrue(VillageTickets.there(level, at.offset(-40, 0, -40), at.offset(40, 0, 40)), "All of it was made by then");
+                    h.assertTrue(LandFirst.go(p, level, at, () -> "At once.").equals("At once.") && !LandFirst.waiting(p), "Where the land is made nobody waits");
+                })
+                .thenSucceed();
+    }
+
     /** A piece of the End leaves a heap of End stone round a heart of Aerolite ore. */
     @GameTest(template = "rewind_empty", batch = "newworld_piece", timeoutTicks = 200)
     public static void aPieceOfTheEndLeavesAeroliteOre(GameTestHelper h) {

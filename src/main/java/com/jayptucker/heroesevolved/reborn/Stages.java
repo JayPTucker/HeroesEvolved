@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.dungeon.Freighter;
 import com.jayptucker.heroesevolved.dungeon.FreighterGeometry;
 import com.jayptucker.heroesevolved.dungeon.Run;
+import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure.Site;
 import com.jayptucker.heroesevolved.registry.ModItems;
@@ -85,6 +86,7 @@ public final class Stages {
     private static @Nullable String marked(ServerLevel world, List<ServerPlayer> who, String marker, String look, String none) {
         List<BlockPos> spots = FirstTown.marked(world, marker), at = FirstTown.marked(world, look);
         if (spots.isEmpty()) return none;
+        if (!LandFirst.made(world, spots, 4)) return LandFirst.MAKING;
         stand(world, who, feet(spots), Vec3.atBottomCenterOf(at.isEmpty() ? spots.getFirst().north() : at.getFirst()));
         return null;
     }
@@ -93,6 +95,7 @@ public final class Stages {
     public static @Nullable String town(ServerLevel world, List<ServerPlayer> who) {
         BlockPos bell = FirstTown.bell(world);
         if (bell == null) return "This world has no first town.";
+        if (!LandFirst.made(world, List.of(bell), 8)) return LandFirst.MAKING;
         stand(world, who, ring(world, bell, 4), Vec3.atCenterOf(bell));
         return null;
     }
@@ -111,6 +114,7 @@ public final class Stages {
     public static @Nullable String wheat(ServerLevel world, List<ServerPlayer> who) {
         List<BlockPos> spots = FirstTown.marked(world, "barn_arrive"), door = FirstTown.marked(world, "barn_lamp");
         if (spots.isEmpty() || door.isEmpty()) return "There is no barn in this world.";
+        if (!LandFirst.made(world, spots, 4)) return LandFirst.MAKING;
         Vec3 at = Vec3.atBottomCenterOf(spots.getFirst());
         stand(world, who, feet(spots), at.add(at.subtract(Vec3.atBottomCenterOf(door.getFirst())).scale(4)));
         return null;
@@ -126,6 +130,7 @@ public final class Stages {
         TownPlan plan = FirstTown.plan(world);
         BlockPos front = plan == null ? null : Tour.Stop.SHOP.at(plan);
         if (front == null) return "There is no general store in this world's town.";
+        if (!LandFirst.made(world, List.of(front), 8)) return LandFirst.MAKING;
         stand(world, who, ring(world, front, 3), Vec3.atCenterOf(front));
         return null;
     }
@@ -143,7 +148,7 @@ public final class Stages {
     public static @Nullable String lab(ServerLevel world, List<ServerPlayer> who) {
         BlockPos hers = FirstTown.marked(world, "lily_waits").stream().findFirst().orElse(null);
         if (hers == null) return "There is no lab in this world's town.";
-        world.getChunk(hers);
+        if (!LandFirst.made(world, List.of(hers), 8)) return LandFirst.MAKING;
         List<BlockPos> spots = NewWorld.round(world, hers, 4);
         stand(world, who, spots.isEmpty() ? ring(world, hers, 3) : feet(spots), Vec3.atCenterOf(hers));
         return null;
@@ -189,8 +194,10 @@ public final class Stages {
     private static Dungeon ship() { return Dungeons.byName(Freighter.NAME); }
     /** At her door, building her first if need be. */
     public static @Nullable String door(List<ServerPlayer> who) {
+        String land = DungeonAdmin.land(who.getFirst(), ship());
+        if (land != null) return land;
         for (ServerPlayer p : who) {
-            String said = DungeonAdmin.go(p, ship());
+            String said = DungeonAdmin.goNow(p, ship());
             if (Dungeons.run(Freighter.NAME) == null) return said;
         }
         // (The console's own way puts everyone on the one doorstep: side by side in front of it instead.)
@@ -243,7 +250,9 @@ public final class Stages {
         ServerLevel world = NewWorld.world(server);
         Site site = world == null ? null : Noonday.site(server);
         if (site == null) return "There is no Noonday near this world's town.";
-        world.getChunkAt(BlockPos.containing(look.apply(site)));
+        List<BlockPos> at = new ArrayList<>(List.of(BlockPos.containing(look.apply(site))));
+        for (int i = 0; i < who.size(); i++) at.add(BlockPos.containing(spot.apply(site, i)));
+        if (!LandFirst.made(world, at, 4)) return LandFirst.MAKING;
         for (int i = 0; i < who.size(); i++) Gathering.put(who.get(i), world, spot.apply(site, i), look.apply(site));
         return null;
     }
@@ -286,8 +295,7 @@ public final class Stages {
     public static @Nullable String note(ServerLevel world, List<ServerPlayer> who) {
         BlockPos note = Aftermath.note(world), front = Aftermath.before(world, 8);
         if (note == null || front == null) return "There is no lab in this world's town.";
-        world.getChunk(note);
-        world.getChunk(front);
+        if (!LandFirst.made(world, List.of(note, front), 8)) return LandFirst.MAKING;
         BlockPos ground = BlockPos.containing(NewWorld.ground(world, front));
         List<BlockPos> spots = NewWorld.round(world, ground, 3);
         stand(world, who, spots.isEmpty() ? List.of(Vec3.atBottomCenterOf(ground)) : feet(spots), Vec3.atCenterOf(note));
@@ -308,7 +316,7 @@ public final class Stages {
         Site site = world == null ? null : Turning.noonday(world, who.getFirst().serverLevel() == world ? who.getFirst().blockPosition() : world.getSharedSpawnPos());
         if (site == null) return "Noonday isn't within reach of there.";
         Vec3 middle = NoonGeometry.centre(site);
-        world.getChunkAt(BlockPos.containing(middle));
+        if (!LandFirst.made(world, List.of(BlockPos.containing(middle)), 24)) return LandFirst.MAKING;
         for (int i = 0; i < who.size(); i++) Gathering.put(who.get(i), world, NoonGeometry.at(site, Yard.spot(i)), middle);
         return null;
     }

@@ -112,6 +112,12 @@ public final class NewWorldAdmin {
     public static String visit(ServerPlayer p) {
         ServerLevel world = NewWorld.world(p.getServer());
         if (world == null) return "This server has no new world.";
+        BlockPos to = BlockPos.containing(p.getX(), 0, p.getZ());
+        return LandFirst.go(p, world, to, () -> visitNow(p));
+    }
+    /** {@link #visit}, on land that is made (or that a preview's one player waits for). */
+    public static String visitNow(ServerPlayer p) {
+        ServerLevel world = NewWorld.world(p.getServer());
         Vec3 at = NewWorld.ground(world, BlockPos.containing(p.getX(), 0, p.getZ()));
         NewWorld.moving(p, () -> { p.teleportTo(world, at.x, at.y, at.z, p.getYRot(), p.getXRot()); if (p.level() == world) p.absMoveTo(at.x, at.y, at.z); });
         return p.getGameProfile().getName() + " is in the new world at " + Mth.floor(at.x) + " " + Mth.floor(at.y) + " " + Mth.floor(at.z)

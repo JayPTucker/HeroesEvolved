@@ -5,11 +5,13 @@ import com.jayptucker.heroesevolved.client.reborn.GirdersFilm;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.BladeWounds;
 import com.jayptucker.heroesevolved.newworld.Landfall;
+import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.town.PictureHouse;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.server.MinecraftServer;
@@ -59,7 +61,8 @@ public final class HeadsCheck {
                 if (both.stream().noneMatch(p -> Landfall.falling(p) || p.level() != world) && Reborn.on(server) && ticks > 40) next();
             }
             case 2 -> {
-                if (FirstTown.plan(world) == null) return false;
+                // (Put on land that isn't made, they stop the server until it is, and are timed out.)
+                if (FirstTown.plan(world) == null || !LandFirst.made(world, List.of(spot(world, "lily_waits"), spot(world, "girders_player")), 48)) return false;
                 RebornAdmin.to(server, Beat.TOUR);
                 server.overworld().setDayTime(3_000);
                 for (ServerPlayer p : both) {
@@ -91,8 +94,9 @@ public final class HeadsCheck {
     }
     private static void stand(ServerPlayer p, String at, String look) {
         ServerLevel world = NewWorld.world(p.server);
-        Gathering.put(p, world, Vec3.atBottomCenterOf(FirstTown.marked(world, at).getFirst()), Vec3.atBottomCenterOf(FirstTown.marked(world, look).getFirst()));
+        Gathering.put(p, world, Vec3.atBottomCenterOf(spot(world, at)), Vec3.atBottomCenterOf(spot(world, look)));
     }
+    private static BlockPos spot(ServerLevel world, String marker) { return FirstTown.marked(world, marker).getFirst(); }
     private static void next() { step++; ticks = 0; }
 
     // ------------------------------------------------------------------ on a client
