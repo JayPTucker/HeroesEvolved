@@ -154,7 +154,7 @@ public final class FightingStylePoseRenderer {
                 double sideways = travel.x * -Math.cos(yaw) + travel.z * -Math.sin(yaw);
                 roll = (float) Math.clamp(sideways * 14, -16, 16) * (1 - smooth((age - 3) / 5F));
             }
-            // The whole sword's great cut: once round under it (worldwalking/WorldwalkingGeometry.rend).
+            // The broken blade's great cut: once round under it (worldwalking/WorldwalkingGeometry.rend).
             case WW_REND -> { twist = com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.rendTurn(age) * handed; drop = .1F * smooth(age / 3F) * (1 - smooth((age - 12) / 5F)); }
             // Heavyweight: the body goes round with whatever it is swinging; the roll goes over a shoulder.
             case HEAVY_SPIN, HEAVY_ULT_SWING -> twist = -com.jayptucker.heroesevolved.heavyweight.HeavyweightMotion.round(pose, age);

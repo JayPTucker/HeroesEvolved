@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class EclipseCalendarBlockEntity extends BlockEntity {
     private static final int CHECK_EVERY = 10;
     private long nextDay = -1;
-    private boolean active;
+    private boolean active, ring;
     private int interval = EclipseCalendar.DEFAULT_INTERVAL_DAYS;
     private int lastSignal = -1;
 
@@ -32,6 +32,8 @@ public final class EclipseCalendarBlockEntity extends BlockEntity {
     /** The next Eclipse's day (0-based, as the day clock counts), or -1 before the server has said. */
     public long nextDay() { return nextDay; }
     public boolean active() { return active; }
+    /** Whether that Eclipse, or the one under way, is a ring of fire. */
+    public boolean ring() { return ring; }
     public int interval() { return Math.max(1, interval); }
 
     /** For a comparator: 15 while an Eclipse is under way, 14 on its day, one less for each day before it. */
@@ -50,13 +52,15 @@ public final class EclipseCalendarBlockEntity extends BlockEntity {
     /** Asks the server's calendar again, and tells clients and comparators if anything moved. */
     public void refresh(ServerLevel server) {
         long today = EclipseCalendar.day(server.getServer().overworld().getDayTime());
-        long days = EclipseService.daysToNext(server.getServer(), com.jayptucker.heroesevolved.data.EclipseSky.of(server));
-        boolean nowActive = days < 0;
+        var sky = com.jayptucker.heroesevolved.data.EclipseSky.of(server);
+        long days = EclipseService.daysToNext(server.getServer(), sky);
+        boolean nowActive = days < 0, fire = nowActive ? EclipseService.isRing(server.getServer(), sky) : EclipseService.nextIsRing(server.getServer(), sky);
         long next = nowActive ? today : today + days;
         int cycle = EclipseCalendar.intervalDays();
-        if (next != nextDay || nowActive != active || cycle != interval) {
+        if (next != nextDay || nowActive != active || fire != ring || cycle != interval) {
             nextDay = next;
             active = nowActive;
+            ring = fire;
             interval = cycle;
             setChanged();
             server.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
@@ -73,6 +77,7 @@ public final class EclipseCalendarBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         tag.putLong("next", nextDay);
         tag.putBoolean("active", active);
+        tag.putBoolean("ring", ring);
         tag.putInt("interval", interval);
     }
 
@@ -80,6 +85,7 @@ public final class EclipseCalendarBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         nextDay = tag.contains("next") ? tag.getLong("next") : -1;
         active = tag.getBoolean("active");
+        ring = tag.getBoolean("ring");
         interval = tag.contains("interval") ? tag.getInt("interval") : EclipseCalendar.DEFAULT_INTERVAL_DAYS;
     }
 

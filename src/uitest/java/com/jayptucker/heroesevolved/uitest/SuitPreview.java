@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.hazard.BodyBurn;
 import com.jayptucker.heroesevolved.hazard.HazardDamage;
 import com.jayptucker.heroesevolved.hazard.SuitFabricatorMenu;
 import com.jayptucker.heroesevolved.hazard.SuitItems;
+import com.jayptucker.heroesevolved.hazard.SuitPatterns;
 import com.jayptucker.heroesevolved.helix.CoronaCellItem;
 import com.jayptucker.heroesevolved.helix.EclipseArmour;
 import com.jayptucker.heroesevolved.helix.HelixItems;
@@ -519,16 +520,15 @@ public final class SuitPreview {
                 p.openMenu(world(p).getBlockState(at).getMenuProvider(world(p), at));
                 if (p.containerMenu instanceof SuitFabricatorMenu menu) {
                     ItemStack chest = new ItemStack(Items.NETHERITE_CHESTPLATE);
-                    menu.input().setItem(0, chest);
-                    menu.input().setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 4));
-                    menu.input().setItem(2, new ItemStack(Items.NETHER_STAR));
-                    menu.clickMenuButton(p, 9);
-                    menu.broadcastChanges();
+                    menu.bench().setItem(0, chest);
+                    menu.bench().setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 4));
+                    menu.bench().setItem(2, new ItemStack(Items.NETHER_STAR));
+                    menu.clickMenuButton(p, SuitPatterns.index(SuitPatterns.byId("eclipse_cuirass")));
                 }
             });
             case 206 -> {
                 boolean made = mc.player.containerMenu instanceof SuitFabricatorMenu menu
-                        && menu.getSlot(SuitFabricatorMenu.RESULT).getItem().is(HelixItems.ECLIPSE_CUIRASS.get());
+                        && menu.pattern() == SuitPatterns.byId("eclipse_cuirass") && menu.wants() == null;
                 log("the Fabricator plates a netherite chestplate into the Eclipse Chestplate " + (made ? "PASS" : "FAIL"));
                 if (!made) failed("the Fabricator did not offer the Eclipse Chestplate");
             }
@@ -633,12 +633,10 @@ public final class SuitPreview {
                     world(p).setBlockAndUpdate(at, SuitItems.SUIT_FABRICATOR.get().defaultBlockState());
                     p.openMenu(world(p).getBlockState(at).getMenuProvider(world(p), at));
                     if (p.containerMenu instanceof SuitFabricatorMenu menu) {
-                        menu.input().setItem(0, new ItemStack(SuitItems.ARAMID_FIBER.get(), 8));
-                        menu.input().setItem(1, new ItemStack(SuitItems.CERAMIC_PLATE.get(), 2));
-                        menu.input().setItem(2, new ItemStack(SuitItems.LEAD_INGOT.get(), 3));
-                        menu.input().setItem(3, new ItemStack(Items.LEATHER_HELMET));
-                        menu.clickMenuButton(p, 5);
-                        menu.broadcastChanges();
+                        menu.bench().setItem(0, new ItemStack(SuitItems.ARAMID_FIBER.get(), 8));
+                        menu.bench().setItem(1, new ItemStack(SuitItems.CERAMIC_PLATE.get(), 2));
+                        menu.bench().setItem(2, new ItemStack(SuitItems.LEAD_INGOT.get(), 3));
+                        menu.clickMenuButton(p, SuitPatterns.index(SuitPatterns.byId("velocity_suit")));
                     }
                 });
             }

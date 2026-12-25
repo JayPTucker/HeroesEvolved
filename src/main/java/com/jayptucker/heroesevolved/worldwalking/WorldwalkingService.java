@@ -34,11 +34,11 @@ import static com.jayptucker.heroesevolved.worldwalking.Shards.SHARDS;
  * Worldwalking: Hiro's blade, broken into the bearer at the border of two worlds, so that what it cuts opens on the old
  * one. The one door in for the five core moves; each reads how its key was pressed ({@link Press}) and starts the matching
  * cast in {@link DrawingCut}, {@link StepAside}, {@link Sheathe}, {@link Exile} or {@link BorrowedGround}, or, with the
- * whole sword in hand, {@link WholeSword}. Drawing Cut and Step Aside together with every shard cracked is Shatterpoint.
+ * pieces drawn on their own hilt, {@link BrokenBlade}. Drawing Cut and Step Aside together with every shard cracked is Shatterpoint.
  */
 public final class WorldwalkingService {
     /** What a bearer is doing for as long as it lasts, sent with their shards and drawn live ({@code setpiece/WorldwalkingBody}). */
-    public static final int DRAWN = 0, PIECES = 1, WALKING = 2, HANGING = 3, WHOLE = 4, GUARDING = 5, CHOOSING = 6, SKIPPING = 7, LISTENING = 8, UNBROKEN = 9, LOADED = 10, PLANTED = 11, HOLDING = 12;
+    public static final int DRAWN = 0, PIECES = 1, WALKING = 2, HANGING = 3, ON_HILT = 4, GUARDING = 5, CHOOSING = 6, SKIPPING = 7, LISTENING = 8, UNBROKEN = 9, LOADED = 10, PLANTED = 11, HOLDING = 12;
     /** How long the shards stay in the hand as a blade after a cut. */
     public static final int DRAWN_TICKS = 100;
 
@@ -97,7 +97,7 @@ public final class WorldwalkingService {
     public static boolean press(AbilityUseContext c, Move move) {
         ServerPlayer p = c.player();
         OldLand.use(p);
-        if (WholeSword.drawn(p)) return WholeSword.press(p, move);
+        if (BrokenBlade.drawn(p)) return BrokenBlade.press(p, move);
         Press how = Press.of(p);
         boolean cast = switch (move) {
             case CUT -> DrawingCut.press(p, how);
@@ -206,19 +206,19 @@ public final class WorldwalkingService {
         Seams.tick(server);
         Walk.tick(server);
         Heartbeat.tick(server);
-        WholeSword.tick(server);
+        BrokenBlade.tick(server);
         Doors.tick(server);
         Waymarks.tick(server);
         Glimpse.tick(server);
         Bearer.tick(server);
-        for (Drawn d : java.util.List.copyOf(DRAWN_UNTIL.values())) if (Reserve.now(d.p) > d.until && !WholeSword.drawn(d.p)) { sheathed(d.p); CUTS.remove(d.p.getUUID()); }
+        for (Drawn d : java.util.List.copyOf(DRAWN_UNTIL.values())) if (Reserve.now(d.p) > d.until && !BrokenBlade.drawn(d.p)) { sheathed(d.p); CUTS.remove(d.p.getUUID()); }
         WorldwalkingNodes.tick(server);
     }
 
     public static void forget(ServerPlayer p) {
         Walk.stop(p);
         Exile.forget(p);
-        WholeSword.forget(p);
+        BrokenBlade.forget(p);
         Doors.forget(p);
         Heartbeat.forget(p);
         Waking.forget(p);
@@ -230,7 +230,7 @@ public final class WorldwalkingService {
         SHARDS.forget(p);
     }
     public static void clear() {
-        Walk.clear(); Exile.clear(); BorrowedGround.clear(); WholeSword.clear(); Doors.clear(); Waymarks.clear(); Glimpse.clear(); Bearer.clear(); Heartbeat.clear(); Waking.clear(); WorldwalkingNodes.clear(); Seams.clear(); OldLand.clear();
+        Walk.clear(); Exile.clear(); BorrowedGround.clear(); BrokenBlade.clear(); Doors.clear(); Waymarks.clear(); Glimpse.clear(); Bearer.clear(); Heartbeat.clear(); Waking.clear(); WorldwalkingNodes.clear(); Seams.clear(); OldLand.clear();
         FLAGS.clear(); DRAWN_UNTIL.clear(); CUTS.clear();
         SHARDS.clear();
     }

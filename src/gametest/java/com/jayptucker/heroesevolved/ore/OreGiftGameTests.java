@@ -229,16 +229,24 @@ public final class OreGiftGameTests {
             hero.ok(Weight.rooted(beside) && !Weight.rooted(p), "Round a Block of Ballast nobody is, and out of its reach they are");
         });
         Phantom[] up = new Phantom[1];
-        double[] from = new double[1];
+        double[] from = new double[1], last = new double[1], low = new double[1], most = new double[1];
         hero.after(2, () -> {
             up[0] = EntityType.PHANTOM.create(h.getLevel());
             up[0].moveTo(Vec3.atBottomCenterOf(block).add(1, 9, 0));
             hero.add(up[0]);
-            from[0] = up[0].getY();
+            from[0] = last[0] = low[0] = up[0].getY();
         });
-        // It beats its wings against the pull: 3.7 to 7 blocks down after 24 ticks, 5.7 to 11 after 42 (48 falls measured).
+        h.onEachTick(() -> {
+            if (up[0] == null) return;
+            double y = up[0].getY();
+            most[0] = Math.max(most[0], last[0] - y);
+            low[0] = Math.min(low[0], y);
+            last[0] = y;
+        });
+        // Left alone, one phantom in five swoops 4 blocks down in this time, and one that was pulled can climb back out of it. So not
+        // where it ends, but the pull itself: .57 to .74 of a block down in one tick, where wings alone made at most .31 (100 of each).
         h.runAfterDelay(44, () -> {
-            hero.check(() -> hero.ok(!up[0].isAlive() || from[0] - up[0].getY() > 4, "What flies over it is dragged down: " + (from[0] - up[0].getY())));
+            hero.check(() -> hero.ok(most[0] > .45 && from[0] - low[0] > 2, "What flies over it is dragged down: " + most[0] + " in one tick, " + (from[0] - low[0]) + " in all"));
             h.getLevel().removeBlock(block, false);
             hero.clean();
             h.succeed();

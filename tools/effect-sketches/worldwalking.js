@@ -337,7 +337,7 @@
   }
   /**
    * The hilt of Hiro's sword from its pommel along dir: a black grip, a dark guard, a brass collar and a short
-   * jagged stub. o.hum, 0 to 1: the violet light at its guard while the shards are on it (the whole sword).
+   * jagged stub. o.hum, 0 to 1: the violet light at its guard while the shards hang on it (the broken blade).
    */
   function hilt(c, at, dir, o = {}) {
     const f = norm(dir), M = K.along(f);
@@ -374,9 +374,9 @@
   /**
    * The shard blade: the pieces of Hiro's blade held a finger's width apart from the hand along dir, its back curving
    * away from the cutting edge (edge: the way it cuts), violet light in every gap. k: how many pieces are home, from
-   * 0 to 1; a piece not yet home flies in from o.from (o.away[i] instead says which are not home). o.whole: the gaps
-   * closed (the whole sword). o.lost: how many places at the tip are empty because their shards are out in the world, so the
-   * blade in the hand is the gauge. o.light[i], 0 to 1: that place is filled with violet light, not steel (a shard missing at
+   * 0 to 1; a piece not yet home flies in from o.from (o.away[i] instead says which are not home). o.askew:
+   * no two pieces line up (the broken blade: on the hilt they never join). o.lost: how many places at the tip are empty because their shards are out in the world, so the
+   * blade in the hand is the gauge. o.light[i], 0 to 1: nothing in that place but a point of violet light (a shard missing at
    * Level 20, or left as a waymark). o.cracks, 0 to 1: the blade's Fracture, as glowing cracks across the steel.
    */
   function blade(c, grip, dir, edge, t, o = {}) {
@@ -392,15 +392,16 @@
         if (c.glow() && i === N - o.lost) { c.glowAt(spine(s0), 0.16, VIOLET, 0.8); c.glowAt(spine(s0), 0.05, WHITE, 0.8); }
         continue;
       }
-      const b0 = spine(s0), b1 = spine(s1), e0 = add(b0, mul(e, W(s0))), e1 = i === N - 1 ? add(b1, mul(e, W(s1) * 0.15)) : add(b1, mul(e, W(s1)));
+      let b0 = spine(s0), b1 = spine(s1), e0 = add(b0, mul(e, W(s0))), e1 = i === N - 1 ? add(b1, mul(e, W(s1) * 0.15)) : add(b1, mul(e, W(s1)));
+      if (o.askew) {
+        // out of true with the ones beside it, broken on a slant, and never quite still
+        const h = j => (hash(i, j) - 0.5) * o.askew, by = add(add(mul(e, 0.05 * h(21) + 0.006 * Math.sin(t * 0.07 + i * 2.1)), mul(nr, 0.045 * h(22))), mul(f, 0.008 * Math.sin(t * 0.09 + i * 2.1))), turn = add(mul(e, 0.05 * h(23)), mul(nr, 0.05 * h(24)));
+        b0 = add(add(b0, by), turn); b1 = sub(add(b1, by), turn); e0 = add(add(add(e0, by), turn), mul(f, i ? 0.07 * h(25) : 0)); e1 = sub(add(add(e1, by), mul(f, i < N - 1 ? 0.07 * h(26) : 0)), turn);
+      }
       if (o.light && o.light[i] != null) {
-        // a place of violet light where a shard is not: it keeps the blade's shape
+        // a place with no shard is a gap, with a point of light in it: never a bridge of light that keeps the blade's shape
         const lk = o.light[i];
-        if (lk > 0.003 && !c.solid()) {
-          const m0 = lerp(b0, e0, 0.5), m1 = lerp(b1, e1, 0.5), w0 = W(s0) * 0.62, w1 = i === N - 1 ? 0.012 : W(s1) * 0.62;
-          if (c.soft()) c.ribbonW([m0, m1], [w0, w1], VIOLET_D, [0.55 * lk, 0.55 * lk]);
-          else { c.ribbonW([m0, m1], [w0 * 1.5, w1 * 1.5], VIOLET, [0.55 * lk, 0.55 * lk]); c.ribbonW([m0, m1], [w0 * 0.45, w1 * 0.45], WHITE, [0.75 * lk, 0.75 * lk]); c.glowAt(lerp(m0, m1, 0.5), 0.18, PALE, 0.35 * lk); }
-        }
+        if (lk > 0.003 && c.glow()) { const q = lerp(lerp(b0, e0, 0.5), lerp(b1, e1, 0.5), 0.5); c.glowAt(q, 0.13, VIOLET, 0.6 * lk); c.glowAt(q, 0.04, WHITE, 0.7 * lk); }
         continue;
       }
       if (o.away ? o.away[i] : home < 1) {
@@ -417,7 +418,7 @@
         c.ribbonW([m0, m1], [W(s0) * 0.62, i === N - 1 ? 0.012 : W(s1) * 0.62], STEEL, [0.95, 0.95]);
         c.ribbonW([m0, m1], [W(s0) * 0.25, i === N - 1 ? 0.005 : W(s1) * 0.25], STEEL_D, [0.6, 0.6]);
       } else if (c.glow()) {
-        if (i > 0) { const g = add(spine(i / N), mul(e, W(i / N) * 0.45)); c.glowAt(g, o.whole ? 0.12 : 0.1, VIOLET, 0.9); c.glowAt(g, 0.04, WHITE, 0.85); }
+        if (i > 0) { const g = add(spine(i / N), mul(e, W(i / N) * 0.45)); c.glowAt(g, 0.1, VIOLET, 0.9); c.glowAt(g, 0.04, WHITE, 0.85); }
         c.tri(e0, e1, lerp(b0, b1, 0.5), WHITE, 0.45, 0.45, 0.05);
         c.glowAt(lerp(lerp(b0, b1, 0.5), lerp(e0, e1, 0.5), 0.5), 0.14, PALE, 0.22);
         // Fracture on the steel: cracks from the edge toward the back, white at their heart and violet round them
@@ -1190,41 +1191,42 @@
     },
   });
 
-  // ---------------------------------------------------------------- The whole sword (from Level 20)
-  /** The blade's places filled with violet light at each Level the sword can be drawn whole (the rest are steel). */
-  const LIGHT_AT = { 20: [3, 6], 30: [] };
+  // ---------------------------------------------------------------- The broken blade (from Level 20)
+  // Hiro's sword is never whole again (the user, December 25, 2026): on the hilt its pieces hang apart, and never join.
+  /** The blade's places with no shard in them at each Level the pieces can be drawn (the rest are steel). */
+  const LIGHT_AT = { 20: [2, 5], 30: [] };
   const lightsOf = (lv, extra = {}) => { const r = Array(9).fill(null); for (const i of LIGHT_AT[lv]) r[i] = 1; for (const [i, k] of Object.entries(extra)) r[i] = k; return r; };
-  const WHOLE = 1.5;
-  /** The whole sword in the hand g has (o.dir turns it from the arm's line). Returns where its blade starts, its line and its tip. */
+  const LONG = 1.6, APART = 0.085;
+  /** The hilt in the hand g has, the pieces over it (o.dir turns it from the arm's line). Returns where its blade starts, its line and its tip. */
   function sword(c, P, keys, t, g, o = {}) {
     const tipAt = x => armGeo(P, track(keys, x)).tip, vel = sub(tipAt(t + 0.6), tipAt(t - 0.6)), dir = norm(o.dir || g.dir), edge = o.edge || (len(vel) > 0.03 ? vel : add(fwd(g.yaw), UP)), grip = add(g.hand, mul(dir, 0.15));
     hilt(c, sub(g.hand, mul(dir, 0.2)), dir, { hum: 1 });
-    blade(c, grip, dir, edge, t, { n: 9, len: WHOLE, gap: 0.012, whole: true, light: lightsOf(o.lv || 30, o.extra), cracks: o.cracks == null ? 0.2 : o.cracks });
-    return { grip, dir, tip: add(grip, mul(dir, WHOLE)) };
+    blade(c, grip, dir, edge, t, { n: 9, len: LONG, gap: APART, askew: 1, light: lightsOf(o.lv || 30, o.extra), cracks: o.cracks == null ? 0.2 : o.cracks });
+    return { grip, dir, tip: add(grip, mul(dir, LONG)) };
   }
   const RF = [[0, { raise: 0.25, yaw: 1.25 }], [6, { raise: 0.35, spread: 0.1, yaw: 1.25, lean: 0.08 }], [13, { raise: 1.15, spread: -0.62, yaw: 1.3, headPitch: 0.35, raiseL: 1.0, spreadL: -0.55, lean: 0.12 }], [18, { raise: 1.15, spread: -0.62, yaw: 1.3, headPitch: 0.35, raiseL: 1.0, spreadL: -0.55, lean: 0.16 }],
     [38, { raise: 0.75, spread: 1.35, yaw: 1.05, headPitch: -0.3, raiseL: 0.35, spreadL: 0.6, lean: -0.14, legR: -0.15, legL: 0.15 }], [47, { raise: 2.75, spread: 0.12, yaw: 0.6, headPitch: -0.25, lean: -0.05 }], [62, { raise: 2.75, spread: 0.12, yaw: 0.5, headPitch: -0.2, lean: -0.05 }], [68, { raise: 2.9, yaw: 0.45, lean: -0.14, legR: -0.3, legL: 0.35, raiseL: 0.8 }], [73, { raise: 1.05, spread: -0.12, yaw: -0.25, lean: 0.3, legR: 0.6, legL: -0.5, raiseL: 0.5, spreadL: 0.6 }], [90, { raise: 1.0, spread: -0.1, yaw: -0.2, lean: 0.22, legR: 0.55, legL: -0.45, raiseL: 0.4, spreadL: 0.4 }], [116, { raise: 1.0 }]];
   scene({
-    id: 'reforge', name: 'Drawing it out of yourself', kind: 'The whole sword, from Level 20', length: 120, night: false,
+    id: 'reforge', name: 'Drawing it out of yourself', kind: 'The broken blade, from Level 20', length: 120, night: false,
     cam: { target: [0.75, 1.5, 0.1], yaw: -Math.PI / 2 + 0.2, pitch: 0.02, dist: 4.5 },
     options: [{ key: 'lv', label: 'Level', start: 0, values: [[20, '20: seven shards'], [30, '30: all nine']] }],
-    about: 'From Level 20 the bearer can put Hiro\'s sword back together, out of their own body. They press the hilt to their heart, where the blade went in. A seam opens there, warm with the old land\'s evening, and they pull: the blade comes out of their own chest, piece by piece, each one snapping into line behind the last. The rest fly up from the arm and shoulders to finish the tip. At Level 20 two of its nine places are still missing and burn as violet light; at 30 it is whole but for its glowing cracks. Then one heavy stroke, and a seam as tall as a door that needs no shard to hold it.',
-    beats: [[0, 'The hilt, taken from the hip'], [13, 'Pressed to the heart, where the blade went in'], [18, 'A seam opens there; they pull'], [22, 'Piece by piece the blade comes out of the chest'], [38, 'Its line leaves the heart'], [41, 'The last pieces fly up from the arm and shoulders'], [50, 'Whole: a sheen runs up it, and the hilt hums'], [70, 'One heavy stroke'], [73, 'A seam as tall as a door; it lasts a minute, with no shard in it']],
-    build: ['The whole sword is the hilt item; its renderer draws each of the nine places as steel, light or cracked, from the item\'s own state', 'Each piece appears at its own tick (one timing function for the server and the drawing), as Matter Assembly\'s pieces snap in', 'Whole is a second stance on the same fighting style: the five keys change, the dodge is gone, and the heart doesn\'t skip'],
+    about: 'From Level 20 the pieces answer Hiro\'s hilt. The bearer draws them onto it, out of their own body. They press the hilt to their heart, where the blade went in. A seam opens there, warm with the old land\'s evening, and they pull: the pieces come out of their own chest one by one, each stopped just short of the last. The rest fly up from the arm and shoulders. They never join: Hiro\'s sword is broken for good, and the light in the gaps is what cuts. At Level 20 two of its nine places are empty but for a point of light; at 30 there is a piece in each. Then one long stroke, and a seam as tall as a door that needs no shard to hold it.',
+    beats: [[0, 'The hilt, taken from the hip'], [13, 'Pressed to the heart, where the blade went in'], [18, 'A seam opens there; they pull'], [22, 'One by one the pieces come out of the chest'], [38, 'The last of those leaves the heart'], [41, 'The last pieces fly up from the arm and shoulders'], [50, 'All there, and none of them joined: a sheen runs from piece to piece, and the hilt hums'], [70, 'One long stroke'], [73, 'A seam as tall as a door; it lasts a minute, with no shard in it']],
+    build: ['It is the hilt item; its renderer draws each of the nine places as steel, empty or cracked, from the bearer\'s own shards', 'Each piece appears at its own tick (one timing function for the server and the drawing), and is thrown back from the one before', 'On the hilt is a second stance on the same fighting style: the five keys change, the dodge is gone, and the heart doesn\'t skip'],
     draw(c, t) {
       const lv = this.opt.lv, P = [0, 0, 0], kf = track(RF, t), g = armGeo(P, kf), n = COUNT[lv], HEART = K.bodyPoint(P, g.yaw, [2.4 * PX, 19.5 * PX, -1.4 * PX], g.pose.lean);
       const pull = t >= 13 && t < 42, free = smooth(38, 44, t), dist = len(sub(HEART, g.hand)), toHeart = norm(sub(HEART, g.hand)), dir = t < 8 ? norm([-0.2, -0.6, 0.4]) : norm(lerp(toHeart, g.dir, free));
       K.figure(c, 'hero', P, g.yaw, g.pose);
       // which places are out: the first five or six come out of the chest as the hand draws away, the rest fly to the tip
-      const place = i => { const s = (i + 0.5) / 9; return add(add(g.hand, mul(dir, 0.15 + 0.06 + s * WHOLE)), mul(fwd(g.yaw), -0.0)); };
-      const pulledAt = i => { for (let x = 16; x <= 40; x += 0.5) { const k2 = track(RF, x), gg = armGeo(P, k2), H = K.bodyPoint(P, gg.yaw, [2.4 * PX, 19.5 * PX, -1.4 * PX], gg.pose.lean); if (len(sub(H, gg.hand)) > 0.2 + (i + 0.75) / 9 * WHOLE) return x; } return 41 + 1.6 * (i - 4) + 4; };
+      const place = i => { const s = (i + 0.5) / 9; return add(add(g.hand, mul(dir, 0.15 + 0.06 + s * LONG)), mul(fwd(g.yaw), -0.0)); };
+      const pulledAt = i => { for (let x = 16; x <= 40; x += 0.5) { const k2 = track(RF, x), gg = armGeo(P, k2), H = K.bodyPoint(P, gg.yaw, [2.4 * PX, 19.5 * PX, -1.4 * PX], gg.pose.lean); if (len(sub(H, gg.hand)) > 0.2 + (i + 0.75) / 9 * LONG) return x; } return 41 + 1.6 * (i - 4) + 4; };
       const at = [...Array(9).keys()].map(pulledAt), light = LIGHT_AT[lv];
       shardBody(c, P, g.yaw, g.pose, t, { lv, frac: 0.2, beat: Math.max(beatK(t, 12), fade(t - 18, 24, 4, 6)), out: Array(n).fill(0).map((_, i) => t > 18 + i * 3) });
       if (t < 6) hilt(c, K.bodyPoint(P, g.yaw, [3.6 * PX, 13.2 * PX, -4.7 * PX]), mv(rotY(-g.yaw), norm([-1, -0.42, -0.05])));
       else hilt(c, sub(g.hand, mul(dir, 0.2)), dir, { hum: smooth(14, 22, t) });
       const vel = sub(armGeo(P, track(RF, t + 0.6)).tip, armGeo(P, track(RF, t - 0.6)).tip), edge = t > 44 && len(vel) > 0.03 ? vel : add(UP, mul(fwd(g.yaw), 0.4));
       const lights = Array(9).fill(null); for (const i of light) lights[i] = smooth(at[i], at[i] + 3, t);
-      if (t > 14) blade(c, add(g.hand, mul(dir, 0.15)), dir, edge, t, { n: 9, len: WHOLE, gap: 0.012, whole: true, away: at.map(x => t < x), light: lights, cracks: lv >= 30 ? 0.25 : 0.4 });
+      if (t > 14) blade(c, add(g.hand, mul(dir, 0.15)), dir, edge, t, { n: 9, len: LONG, gap: APART, askew: 1, away: at.map(x => t < x), light: lights, cracks: lv >= 30 ? 0.25 : 0.4 });
       at.forEach((x, i) => {
         if (light.includes(i)) return;
         if (x > 41 && t >= x - 5 && t < x) flyShard(c, k => arc(slot(P, g.yaw, g.pose, i % n).mid, place(i), 0.7)(k), (t - x + 5) / 5, t, 1.2);
@@ -1234,7 +1236,7 @@
       const op = smooth(15, 21, t) * (1 - smooth(39, 43, t));
       seam(c, add(HEART, mul(fwd(g.yaw), 0.05)), UP, 0.62, op, t, { seed: 5, maxW: 0.15, n: fwd(g.yaw), pulse: 0.3 }); if (t > 40) snap(c, add(HEART, mul(fwd(g.yaw), 0.05)), 0.3, 42, t, 9);
       if (c.glow()) { c.glowAt(HEART, 0.9, OLD_SUN, 0.45 * op); const k = (t - 50) / 9; if (k > 0 && k < 1) c.glowAt(add(g.hand, mul(dir, 0.2 + 1.45 * k)), 0.4, WHITE, 0.9 * Math.sin(Math.PI * k)); }
-      // one heavy stroke
+      // one long stroke
       seam(c, [2.15, 1.5, -0.15], norm([-0.34, 1, 0]), 3.3, smooth(71, 75, t), t, { seed: 120, maxW: 0.85, n: norm([0.1, 0, 1]) });
       if (c.glow()) c.glowAt([2.0, 1.5, 0], 1.3, VIOLET, 0.5 * fade(t - 71.5, 6, 0.5, 5));
       zombie(c, [2.4 + 0.02 * (70 - Math.min(t, 70)), 0, 0.35], Math.PI, t, { hits: [[72, 1.9, true]], over: 13, lift: 0.4, armour: { helmet: true, chest: true } }); shatter(c, [2.1, 1.5, 0.35], [-1, 0, 0.4], 0.55, 72, t, 130, { flash: false });
@@ -1246,15 +1248,15 @@
   const TA = [[0, { raise: 0.5 }], [6, { raise: 1.35, spread: -0.35, raiseL: 1.25, spreadL: -0.3, lean: 0.1, legR: 0.35, legL: -0.3 }], [84, { raise: 1.35, spread: -0.35, raiseL: 1.25, spreadL: -0.3, lean: 0.1, legR: 0.35, legL: -0.3 }], [100, { raise: 0.5 }]];
   const TA_S = { at: [0.82, 1.45, 0.0], u: norm([0.16, 1, -0.45]), L: 2.1 }, TA_B = { at: [8.3, 2.55, -2.4], u: norm([0.1, 1, 0]), L: 2.4 }, TA_K = [11.4, 0, -0.2];
   scene({
-    id: 'wholesword', name: 'Heavy Cut, Rend, Turn Aside', kind: 'The whole sword, from Level 20', length: 110,
+    id: 'onhilt', name: 'Long Cut, Rend, Turn Aside', kind: 'The broken blade, from Level 20', length: 110,
     cam: { target: [2.6, 1.45, 0], yaw: -Math.PI / 2 + 0.34, pitch: 0.08, dist: 8.2 }, night: false,
     camFor(o) { return o.v === 'rend' ? { target: [0, 1.0, 0], yaw: -Math.PI / 2 + 0.34, pitch: 0.36, dist: 9.4 } : o.v === 'turn' ? { target: [4.9, 1.8, 0], yaw: -Math.PI / 2 + 0.36, pitch: 0.04, dist: 9.6 } : this.cam; },
-    options: [{ key: 'v', label: 'Key', start: 0, values: [['heavy', 'Drawing Cut: Heavy Cut'], ['rend', 'Sheathe: Rend'], ['turn', 'Exile: Turn Aside']] }],
-    about: 'With the sword whole the five keys keep their ideas but grow heavy and lasting. Heavy Cut: a slow overhead stroke with twice the reach, whose seam stands for a minute with no shard in it. Rend: one great turning cut all round, and every seam left standing shuts with it. Turn Aside: the blade held across the body. Blows stop dead on it, and shots go into the seam along its edge and come out of the one the bearer looks at. There is no dodge while the shards are in the sword, so the blade has to do that work.',
-    beats: [[0, 'The whole sword, raised slowly overhead'], [20, 'Held a moment at the top'], [22, 'Down'], [24, 'Through everything in reach, armour and all'], [30, 'Its seam stands, taller than a player, for a minute']],
+    options: [{ key: 'v', label: 'Key', start: 0, values: [['long', 'Drawing Cut: Long Cut'], ['rend', 'Sheathe: Rend'], ['turn', 'Exile: Turn Aside']] }],
+    about: 'With the pieces on the hilt the five keys keep their ideas but grow longer and lasting. Long Cut: a slow overhead stroke with twice the reach, whose seam stands for a minute with no shard in it. Rend: one great turning cut all round, and every seam left standing shuts with it. Turn Aside: the pieces held across the body. Blows stop dead on the steel, and shots go into the seam along its edge and come out of the one the bearer looks at. There is no dodge while the shards are on the hilt, so they have to do that work.',
+    beats: [[0, 'The broken blade, raised slowly overhead'], [20, 'Held a moment at the top'], [22, 'Down'], [24, 'Through everything in reach, armour and all'], [30, 'Its seam stands, taller than a player, for a minute']],
     beatsBy: { rend: [[0, 'Three seams stand from earlier cuts; foes on every side'], [6, 'Low, the sword drawn right back'], [20, 'One great turn'], [24, 'Every seam it passes shuts with it'], [30, 'Every foe, all round, is thrown']], turn: [[0, 'The blade held across the body'], [14, 'An arrow stops dead on the steel'], [30, 'A zombie\'s blow stops on it too, and throws it back'], [44, 'The seam along the edge opens'], [52, 'A shot goes in'], [60, 'Behind the glass'], [70, 'And out of the seam beside the archer']] },
     beatsFor(opt) { return this.beatsBy[opt.v] || this.beats; },
-    build: ['A second stance on the same fighting style: the keys ask which stance they are in, never a second kit', 'Heavy Cut and Rend are telegraphed by their wind-up and by a plan of light where they will land', 'Turn Aside is the shared guard, with the seam as its answer to shots'],
+    build: ['A second stance on the same fighting style: the keys ask which stance they are in, never a second kit', 'Long Cut and Rend are telegraphed by their wind-up and by a plan of light where they will land', 'Turn Aside is the shared guard, with the seam as its answer to shots'],
     inLand(c, t) {
       if (this.opt.v !== 'turn') return;
       const k = (t - 57) / 13; if (k <= 0 || k >= 1) return;
@@ -1262,10 +1264,10 @@
       arrowAt(c, q, d); if (c.glow()) { c.glowAt(q, 0.6, WHITE, 0.5); c.ribbonW([0.16, 0.12, 0.08, 0.04, 0].map(j => path(Math.max(0, k - j))), [0, 0.05, 0.08, 0.1, 0.12], WHITE, [0, 0.15, 0.3, 0.5, 0.7]); }
     },
     draw(c, t) {
-      const P = [0, 0, 0], v = this.opt.v, keys = v === 'heavy' ? HC : v === 'rend' ? RD : TA, g = armGeo(P, track(keys, t));
+      const P = [0, 0, 0], v = this.opt.v, keys = v === 'long' ? HC : v === 'rend' ? RD : TA, g = armGeo(P, track(keys, t));
       K.figure(c, 'hero', P, g.yaw, g.pose); shardBody(c, P, g.yaw, g.pose, t, { lv: 30, frac: 0.1, out: Array(9).fill(true) });
       const s = sword(c, P, keys, t, g, v === 'turn' ? { dir: lerp(g.dir, TA_S.u, smooth(2, 7, t) * (1 - smooth(86, 98, t))), edge: [1, 0, 0] } : {});
-      if (v === 'heavy') {
+      if (v === 'long') {
         const S = { at: [2.75, 1.75, -0.15], u: norm([-0.42, 1, 0]), L: 4.0 };
         seamPlan(c, S.at, S.u, S.L, smooth(6, 18, t) * (1 - smooth(22, 24, t)), t);
         seam(c, S.at, S.u, S.L, smooth(23, 27, t), t, { seed: 122, maxW: 1.05, n: norm([0.05, 0, 1]) });
@@ -1300,15 +1302,15 @@
     },
   });
 
-  // ---------------------------------------------------------------- Waymark: the sword's point, left to mark a place
+  // ---------------------------------------------------------------- Waymark: the blade's point, left to mark a place
   const WM_KEYS = [[0, { raise: 1.3 }], [8, { raise: 2.0, headPitch: -0.2 }], [13, { raise: 0.95, lean: 0.25, headPitch: 0.45, legR: 0.3, legL: -0.25 }], [32, { raise: 0.95, lean: 0.25, headPitch: 0.45, legR: 0.3, legL: -0.25 }],
     [40, { raise: 1.35, lean: 0.05 }], [54, { raise: 1.35 }], [62, { raise: 0.5, yaw: -Math.PI / 2 }], [100, { raise: 0.5, yaw: -Math.PI / 2 }]];
   const WM_HAND = armGeo([0, 0, 0], track(WM_KEYS, 20)).hand, WM_AT = [WM_HAND[0], 0, WM_HAND[2]];
   scene({
-    id: 'waymark', name: 'Waymark', kind: 'The whole sword, from Level 20', length: 100,
+    id: 'waymark', name: 'Waymark', kind: 'The broken blade, from Level 20', length: 100,
     cam: { target: [0.6, 0.95, 0.1], yaw: -Math.PI / 2 + 0.55, pitch: 0.18, dist: 5.4 },
-    about: 'With the sword whole, Borrowed Ground\'s key marks a place. The bearer drives the sword point first into the ground and draws it out again, and its point stays standing there, humming, with a soft violet light above it that can be seen from far off. Its place on the blade fills with light instead. A Worldcut can come back to it from anywhere, in any dimension. One waymark at Level 20, two at 25, three at 30: each is a piece of the bearer they do without until they call it home.',
-    beats: [[0, 'The whole sword in hand'], [8, 'Raised, point down'], [13, 'Driven into the ground'], [20, 'Held there: the point parts from the blade'], [32, 'Drawn out: the point stays standing'], [36, 'Its place on the blade fills with violet light'], [46, 'The waymark hums where it stands'], [58, 'The bearer walks on; it stays, for a Worldcut to come back to']],
+    about: 'With the pieces on the hilt, Borrowed Ground\'s key marks a place. The bearer drives the blade point first into the ground and draws it out again, and its point stays standing there, humming, with a soft violet light above it that can be seen from far off. Its place on the blade is left empty. A Worldcut can come back to it from anywhere, in any dimension. One waymark at Level 20, two at 25, three at 30: each is a piece of the bearer they do without until they call it home.',
+    beats: [[0, 'The broken blade in hand'], [8, 'Raised, point down'], [13, 'Driven into the ground'], [20, 'Held there'], [32, 'Drawn out: the point stays standing'], [36, 'Its place on the blade is empty but for a point of light'], [46, 'The waymark hums where it stands'], [58, 'The bearer walks on; it stays, for a Worldcut to come back to']],
     build: ['A waymark is a record in saved data (owner, dimension, position); the standing shard is drawn from it, so an unloading chunk never loses one', 'Sneaking with the key calls one home from anywhere', 'Its light shows only to its owner and their friends, so it never leads strangers to a base'],
     draw(c, t) {
       const walk = t > 56 ? 0.06 * (t - 56) : 0, P = [0, 0, -walk], kf = track(WM_KEYS, t), step = t > 58 ? 0.5 * Math.sin(t * 0.42) : 0;
@@ -1317,7 +1319,7 @@
       K.figure(c, 'hero', P, g.yaw, g.pose); shardBody(c, P, g.yaw, g.pose, t, { lv: 30, frac: 0.15, out: Array(9).fill(true) });
       const dir = norm(lerp(g.dir, [0, -1, 0], planted)), Lb = mixN(1.45, Math.max(0.5, g.hand[1] - 0.12), planted);
       hilt(c, sub(g.hand, mul(dir, 0.2)), dir, { hum: 1 });
-      blade(c, g.hand, dir, fwd(g.yaw), t, { n: 9, len: Lb, gap: 0.012, whole: true, light: lightsOf(30, left ? { 8: smooth(34, 40, t) } : {}), cracks: 0.2 });
+      blade(c, g.hand, dir, fwd(g.yaw), t, { n: 9, len: Lb, gap: APART * Lb / LONG, askew: 1, light: lightsOf(30, left ? { 8: smooth(34, 40, t) } : {}), cracks: 0.2 });
       shatter(c, add(WM_AT, [0, 0.02, 0]), UP, 0.45, 13, t, 200, { pieces: 7 });
       seam(c, add(WM_AT, [0, 0.015, 0]), [1, 0, 0.35], 1.1, smooth(14, 22, t), t, { n: UP, maxW: 0.3, seed: 210 });
       if (!left) return;
@@ -1336,14 +1338,14 @@
   const WC_DOOR = [2.3, 1.6, -0.1], WC_N = norm([-1, 0, 0.18]), WC_L = 3.3;
   const wcBody = t => ({ p: [0.09 * Math.max(0, t - 62), 0, 0.15 - 0.004 * Math.max(0, t - 62)], s: t > 62 ? 0.5 * Math.sin(t * 0.42) : 0 }), wcPal = t => ({ p: [-2.2 + 0.12 * Math.max(0, t - 28), 0, -0.75 + 0.55 * smooth(28, 60, t)], s: t > 28 ? 0.55 * Math.sin(t * 0.45) : 0 });
   scene({
-    id: 'worldcut', name: 'Worldcut', kind: 'The whole sword, from Level 20', length: 118, night: false,
+    id: 'worldcut', name: 'Worldcut', kind: 'The broken blade, from Level 20', length: 118, night: false,
     cam: { target: [1.35, 1.45, 0], yaw: -0.5, pitch: 0.05, dist: 7.0 },
     options: [{ key: 'to', label: 'To', start: 0, values: [['mark', 'A waymark in the mountains'], ['nether', 'The Nether']] }],
     land: (c, o) => o.to === 'nether' ? netherLand(c) : peaksLand(c),
     landSky: o => o.to === 'nether' ? [[0.16, 0.03, 0.04], [0.42, 0.12, 0.08], 1] : [[0.3, 0.55, 0.92], [0.86, 0.94, 1], 1],
     landTint: o => o.to === 'nether' ? [1.25, 0.85, 0.75] : [1.02, 1.04, 1.1],
-    about: 'Step Aside\'s key, with the sword whole. Held, the places the blade can reach ring the hand: the bearer\'s waymarks, in any dimension, and the new world\'s Nether and End once they have been there themselves. A silver plan stands where the door will open. Released, one long stroke cuts a door onto that place, really there behind it: its mountains, its sky, its light on the grass. It stays open for 10 seconds, for anyone. The farther it reaches the more it cracks the steel; cracked through, the sword bursts back into its bearer.',
-    beats: [[0, 'The whole sword in hand'], [6, 'Held: the places it can reach ring the hand, and a plan stands where the door will open'], [22, 'One long stroke'], [26, 'A door onto the waymark, far away'], [28, 'The blade takes new cracks'], [40, 'A friend walks through; you see them there'], [64, 'Then the bearer'], [100, 'Behind them it closes']],
+    about: 'Step Aside\'s key, with the pieces on the hilt. Held, the places the blade can reach ring the hand: the bearer\'s waymarks, in any dimension, and the new world\'s Nether and End once they have been there themselves. A silver plan stands where the door will open. Released, one long stroke cuts a door onto that place, really there behind it: its mountains, its sky, its light on the grass. It stays open for 10 seconds, for anyone. The farther it reaches the more it cracks the steel; cracked through, the pieces burst back into their bearer.',
+    beats: [[0, 'The broken blade in hand'], [6, 'Held: the places it can reach ring the hand, and a plan stands where the door will open'], [22, 'One long stroke'], [26, 'A door onto the waymark, far away'], [28, 'The blade takes new cracks'], [40, 'A friend walks through; you see them there'], [64, 'Then the bearer'], [100, 'Behind them it closes']],
     beatsFor(opt) { return opt.to !== 'nether' ? this.beats : this.beats.map(b => b[0] === 26 ? [26, 'A door onto the Nether, at the matching spot'] : b[0] === 28 ? [28, 'Another dimension: many more cracks'] : b); },
     build: ['The view through it is a capture of the far place, sent once as it opens, drawn through the door as every seam is', 'The door is one entity with an end at each place; across dimensions it uses the vanilla dimension change', 'Cracks are the same gauge for both stances, drawn on the steel'],
     inLand(c, t) {

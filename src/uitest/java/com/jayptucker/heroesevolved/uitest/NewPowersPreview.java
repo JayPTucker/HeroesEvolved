@@ -376,7 +376,7 @@ public final class NewPowersPreview {
         s.add(new Scene("g04-shatterpoint", FRONT).at(-1, p -> charge(p)).at(0, p -> both(p, cut, step)).shoot(2, 4, 7, 12, 24, 44));
         s.add(new Scene("g05-shatterpoint-back", BACK).time(DUSK).hud().set(p -> foe(p, 0, 3, false)).at(-1, p -> charge(p)).at(0, p -> both(p, cut, step)).at(16, p -> again(p, cut)).at(26, p -> again(p, cut)).shoot(3, 8, 14, 20, 30, 44));
         s.add(new Scene("g06-broken", FRONT).at(-1, p -> charge(p)).tap(cut).shoot(1, 3, 6, 10, 20, 60));
-        // The whole sword, and Hiro's beside it to compare the hold and the edge
+        // The broken blade on its hilt, and Hiro's beside it to compare the hold and the edge
         s.add(new Scene("h01-out", Lens.still(-2.6, 1.7, 2.9, 0, 1.15, .2)).with(22).set(p -> hilt(p, false)).at(0, WorldwalkingPreviewLink::use).shoot(-2, 3, 6, 8, 10, 12, 14, 16, 18, 20, 21, 22, 23, 25, 29, 36));
         s.add(new Scene("h02-out-first", FIRST).hud().with(22).set(p -> hilt(p, false)).at(0, WorldwalkingPreviewLink::use).shoot(-2, 3, 6, 9, 12, 15, 18, 20, 22, 25, 30, 40));
         s.add(new Scene("h03-back", FRONT).with(22).set(p -> hilt(p, true)).at(0, WorldwalkingPreviewLink::use).shoot(-1, 2, 4, 7, 10, 13, 16, 18, 21, 26));
@@ -391,10 +391,12 @@ public final class NewPowersPreview {
         s.add(new Scene("h12-choose", FIRST).hud().with(22).set(p -> { hilt(p, true); WorldwalkingPreviewLink.places(p); WorldwalkingPreviewLink.last(p, 0); }).hold(step, 36).walk(70, 110).shoot(4, 8, 14, 30, 38, 44, 48, 50, 52, 56, 66, 80, 86, 92, 98, 106));
         s.add(new Scene("h13-door", Lens.still(-5, 2.4, -1.5, 0, 1.5, 2)).with(22).set(p -> { hilt(p, true); WorldwalkingPreviewLink.places(p); WorldwalkingPreviewLink.last(p, 1); }).hold(step, 20).shoot(6, 14, 22, 26, 30, 32, 33, 34, 36, 40, 50, 70));
         s.add(new Scene("h14-door-nether", Lens.still(-3, 1.9, -3.5, .2, 1.5, 2)).time(NIGHT).with(30).set(p -> { hilt(p, true); WorldwalkingPreviewLink.places(p); WorldwalkingPreviewLink.last(p, -1); }).hold(step, 12).shoot(8, 26, 34, 50, 70));
-        s.add(new Scene("h15-whole-style", SIDE).with(22).set(p -> { hilt(p, true); foe(p, 0, 3.4, false); }).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).shoot(-2, 1, 2, 4, 10, 11, 13, 19, 20, 22, 28, 30, 40));
-        s.add(new Scene("h16-whole-rest", blade).with(22).set(p -> hilt(p, true)).shoot(-4, 10));
+        s.add(new Scene("h15-hilt-style", SIDE).with(22).set(p -> { hilt(p, true); foe(p, 0, 3.4, false); }).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).shoot(-2, 1, 2, 4, 10, 11, 13, 19, 20, 22, 28, 30, 40));
+        s.add(new Scene("h16-hilt-rest", blade).with(22).set(p -> hilt(p, true)).shoot(-4, 10));
+        s.add(new Scene("h21-hilt-rest-30", blade).with(30).set(p -> hilt(p, true)).shoot(10));
+        s.add(new Scene("h22-hilt-rest-night", blade).time(NIGHT).with(30).set(p -> hilt(p, true)).shoot(10));
         s.add(new Scene("h17-katana-rest", blade).with(22).set(WorldwalkingPreviewLink::katana).shoot(-4, 10));
-        s.add(new Scene("h18-whole-rest-first", FIRST).hud().with(30).set(p -> hilt(p, true)).shoot(-4, 10));
+        s.add(new Scene("h18-hilt-rest-first", FIRST).hud().with(30).set(p -> hilt(p, true)).shoot(-4, 10));
         s.add(new Scene("h19-katana-rest-first", FIRST).hud().with(22).set(WorldwalkingPreviewLink::katana).shoot(-4, 10));
         s.add(new Scene("h20-hilt", CLOSE).with(22).set(p -> hilt(p, false)).shoot(-4, 10));
         // The two signatures
@@ -430,8 +432,8 @@ public final class NewPowersPreview {
         s.add(new Scene("w01-wake", BACK).set(dying).at(-1, p -> arrow(p, -.8, 9)).at(0, WorldwalkingPreviewLink::heartStops).at(50, WorldwalkingPreviewLink::home)
                 .shoot(2, 5, 10, 14, 18, 26, 34, 42, 50, 54, 57, 59, 61, 63, 66, 69, 72, 78, 84, 90, 95, 98, 100, 101, 102, 103, 104, 105, 107, 111, 113, 115, 118, 122, 130, 145));
         s.add(new Scene("w02-wake-side", Lens.still(-5.6, 2.2, -.6, 0, 1.3, 1)).set(dying).at(0, WorldwalkingPreviewLink::heartStops)
-                .shoot(1, 8, 15, 22, 40, 53, 57, 59, 61, 64, 68, 72, 76, 80, 84, 88, 92, 95, 98, 99, 100, 101, 102, 103, 104, 105, 106, 108, 111, 113, 114, 116, 119, 124, 130));
-        s.add(new Scene("w03-wake-front", Lens.still(-2.6, 1.9, 3.4, 0, 1.35, .3)).time(DUSK).set(dying).at(0, WorldwalkingPreviewLink::heartStops).shoot(2, 6, 12, 14, 20, 36, 48, 53, 57, 60, 74, 86, 96, 100, 102, 104, 106, 111, 114, 120));
+                .shoot(1, 8, 15, 19, 22, 30, 40, 44, 46, 47, 48, 49, 50, 51, 53, 54, 56, 57, 58, 59, 60, 61, 64, 68, 72, 76, 80, 84, 88, 92, 95, 98, 99, 100, 101, 102, 103, 104, 105, 106, 108, 111, 113, 114, 116, 119, 124, 130));
+        s.add(new Scene("w03-wake-front", Lens.still(-2.6, 1.9, 3.4, 0, 1.35, .3)).time(DUSK).set(dying).at(0, WorldwalkingPreviewLink::heartStops).shoot(2, 6, 12, 14, 20, 36, 44, 46, 47, 48, 49, 51, 53, 57, 60, 74, 86, 96, 100, 102, 104, 106, 111, 114, 120));
         s.add(new Scene("w06-wake-first", FIRST).hud().set(dying).at(0, WorldwalkingPreviewLink::heartStops).shoot(4, 14, 40, 57, 60, 72, 80, 90, 98, 100, 101, 103, 104, 106, 111, 113, 116, 122, 130));
         s.add(new Scene("w04-home", Lens.still(.9, 2, -2.4, .1, 1.3, 3.5)).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::heartStops).shoot(62, 70, 80, 95, 101, 104));
         s.add(new Scene("w05-home-near", Lens.still(.2, 1.7, 1.2, 0, 1.1, 4)).time(NIGHT).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::heartStops).shoot(74, 90));

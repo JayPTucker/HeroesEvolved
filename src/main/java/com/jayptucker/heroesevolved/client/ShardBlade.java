@@ -53,7 +53,8 @@ import java.util.function.Function;
 
 /**
  * The pieces of Hiro's blade in a Worldwalker: in the skin where they went in, with the silver it healed in and the violet
- * cracks of Fracture; and in the hand, held a finger's width apart, as the blade. The blade is drawn in Hiro's sword's own
+ * cracks of Fracture; and in the hand, held a finger's width apart, as the blade. On Hiro's own hilt they hang further
+ * apart, and a stroke flings them further still; nothing ever closes them ({@link #onHilt}). The blade is drawn in Hiro's sword's own
  * model space (up the blade +y, the cutting edge +z) through the same hand, wrist and first-person matrices as the sword
  * itself ({@link SwordBackLayer}, {@link KatanaClient}), so it is held and turned exactly as the sword is. A shard out in
  * the world is missing from its tip and leaves a violet scar in the skin: the sword is the gauge.
@@ -136,8 +137,8 @@ public final class ShardBlade extends RenderLayer<AbstractClientPlayer, PlayerMo
         if (held == null || Katana.is(body.getMainHandItem()) || held.flag(WorldwalkingService.PIECES)) return false;
         ArmPose pose = ClientArmPoseState.get(body.getId());
         if (pose != null && WorldwalkingMotion.sword(pose)) return true;
-        // The whole sword stays on its own hilt for as long as that is held.
-        if (held.flag(WorldwalkingService.WHOLE)) return hilt(body) && (pose == null || !WorldwalkingMotion.handOpen(pose));
+        // On the hilt they stay for as long as that is held.
+        if (held.flag(WorldwalkingService.ON_HILT)) return hilt(body) && (pose == null || !WorldwalkingMotion.handOpen(pose));
         return held.flag(WorldwalkingService.DRAWN) && body.getMainHandItem().isEmpty() && (pose == null || !WorldwalkingMotion.handOpen(pose));
     }
 
@@ -302,7 +303,10 @@ public final class ShardBlade extends RenderLayer<AbstractClientPlayer, PlayerMo
     /** How long the blade is with every shard home, in the sword model's sixteenths. */
     private static float length(int n) { return n >= 9 ? 26 : n >= 7 ? 23.5F : n >= 5 ? 20 : 15; }
     /** Up the blade: where it starts over the fist, and with the hilt under it. */
-    private static final float START = 5.4F, ON_HILT = 8.2F;
+    private static final float START = 5.4F, ON_HILT = 8.6F;
+    /** On the hilt: how long each piece is, and how far it hangs from the next at rest. */
+    private static final float PIECE = 2, APART = 1.85F;
+    private static float length(float apart) { return WorldwalkingGeometry.PLACES * PIECE + (WorldwalkingGeometry.PLACES - 1) * apart; }
 
     /** The spine of the blade at {@code s} (0 at the hand, 1 at the tip), curving away from the edge, and how wide it is there. */
     private static Vector3f spine(float s, float length, float start) { return new Vector3f(8, start + s * length, 7.1F - 1.3F * s * s); }
@@ -310,7 +314,8 @@ public final class ShardBlade extends RenderLayer<AbstractClientPlayer, PlayerMo
 
     /** The blade in {@code pose}'s space, the sword model's own; {@code k} how much of it has come together. */
     private static void blade(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity body, ClientReserves.Held held, float k, float partial) {
-        blade(pose, buffers, light, body, held, Math.round(held.away), k, partial);
+        if (held.flag(WorldwalkingService.ON_HILT)) onHilt(pose, buffers, light, body, held, Math.round(held.away), ClientArmPoseState.get(body.getId()), ClientArmPoseState.ageTicks(body.getId()), partial);
+        else blade(pose, buffers, light, held, Math.round(held.away), k, partial);
     }
     /**
      * The blade in the hand of another of {@code body} ({@link SelfFigure}), every shard in it and none cracked, with the
@@ -325,77 +330,112 @@ public final class ShardBlade extends RenderLayer<AbstractClientPlayer, PlayerMo
         pose.scale(PX, PX, PX);
         pose.pushPose();
         pose.mulPose(at);
-        blade(pose, buffers, light, body, held, 0, 1, partial);
+        if (held.flag(WorldwalkingService.ON_HILT)) onHilt(pose, buffers, light, body, held, 0, cut, age, partial);
+        else blade(pose, buffers, light, held, 0, 1, partial);
         pose.popPose();
         trail(pose, buffers, cut, age, a -> plain(cut, a, main, 1, true), held, 1);
         pose.popPose();
     }
-    private static void blade(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity body, ClientReserves.Held held, int away, float k, float partial) {
-        boolean one = held.flag(WorldwalkingService.WHOLE);
-        int steel = Math.round(held.capacity), n = one ? 9 : steel, lost = one ? 0 : Integer.bitCount(away & 511), cracks = Integer.bitCount(away >> 9 & 511);
-        float whole = one ? 1 : 0, t = time(partial), length = length(n), start = one ? ON_HILT : START, surge = held.surging() ? 1 : 0;
-        float gap = (one ? .1F : .95F) / length;
-        if (one) KatanaClient.draw(body, shards(), pose, buffers, light);
+    private static void blade(PoseStack pose, MultiBufferSource buffers, int light, ClientReserves.Held held, int away, float k, float partial) {
+        int n = Math.round(held.capacity), lost = Integer.bitCount(away & 511), cracks = Integer.bitCount(away >> 9 & 511);
+        float t = time(partial), length = length(n), surge = held.surging() ? 1 : 0, gap = .95F / length;
         Pen pen = new Pen(pose, buffers, bright(light));
-        ArmPose playing = ClientArmPoseState.get(body.getId());
-        float age = ClientArmPoseState.ageTicks(body.getId());
         for (int i = 0; i < n; i++) {
             float home = Beats.ease(Beats.Ease.SMOOTH, Math.clamp(k * (1 + .5F) - .5F * i / n, 0, 1));
-            if (one) {
-                // Out of the chest each place locks in on its own beat, and goes back the same way.
-                float in = WorldwalkingGeometry.pieceIn(i);
-                if (playing == ArmPose.WW_SWORD_OUT) {
-                    home = Beats.ease(Beats.Ease.SMOOTH, Math.clamp((age - in + 3.2F) / 3.2F, 0, 1));
-                    float lock = age - in;
-                    if (lock > -.6F && lock < 4) { Vector3f at = spine((i + .5F) / n, length, start).add(0, 0, 1); pen.glow(at, 5.5F, BRIGHT, .9F * (1 - Math.abs(lock) / 4)); pen.glow(at, 9, VIOLET, .6F * (1 - Math.abs(lock) / 4)); }
-                } else if (playing == ArmPose.WW_SWORD_BACK) home = 1 - Beats.ease(Beats.Ease.SMOOTH, Math.clamp((age - 4 - (8 - i) * 1.1F) / 3, 0, 1));
-                else home = 1;
-            }
             float s0 = i / (float) n + (i > 0 ? gap / 2 : 0), s1 = (i + 1) / (float) n - gap / 2;
             boolean tip = i == n - 1;
             if (i >= n - lost) {
-                if (i == n - lost) { Vector3f p = spine(s0, length, start).add(0, 0, width(s0, n) * .4F); pen.glow(p, 2.6F, VIOLET, .75F * k); pen.glow(p, .8F, BRIGHT, .75F * k); }
+                if (i == n - lost) { Vector3f p = spine(s0, length, START).add(0, 0, width(s0, n) * .4F); pen.glow(p, 2.6F, VIOLET, .75F * k); pen.glow(p, .8F, BRIGHT, .75F * k); }
                 continue;
             }
             if (home <= .01F) continue;
-            Vector3f b0 = spine(s0, length, start), b1 = spine(s1, length, start);
+            Vector3f b0 = spine(s0, length, START), b1 = spine(s1, length, START);
             float w0 = width(s0, n), w1 = tip ? .2F : width(s1, n);
-            // On its way in it comes up from the wrist, turning.
-            float out = 1 - home;
             Vector3f middle = new Vector3f(b0).lerp(b1, .5F).add(0, 0, w0 / 2);
             pose.pushPose();
-            if (out > 0) {
-                float h = i * 2.39996F;
-                pose.translate(Mth.sin(h) * 5 * out, -(middle.y - 1) * out, Mth.cos(h) * 5 * out);
-                pose.translate(middle.x, middle.y, middle.z);
-                pose.mulPose(new Quaternionf().rotateAxis(out * 3, Mth.cos(h), .4F, Mth.sin(h)));
-                pose.scale(.4F + .6F * home, .4F + .6F * home, .4F + .6F * home);
-                pose.translate(-middle.x, -middle.y, -middle.z);
-            } else if (whole < 1) {
-                // Held apart, never quite still.
-                pose.translate(0, .1F * (1 - whole) * Mth.sin(t * .13F + i * 1.7F), 0);
-            }
+            if (home < 1) comes(pose, middle, i, 1 - home);
+            // Held apart, never quite still.
+            else pose.translate(0, .1F * Mth.sin(t * .13F + i * 1.7F), 0);
             Pen here = new Pen(pose, buffers, bright(light));
-            // A place no shard has been found for yet is light, and so is the tip while it stands in the ground somewhere.
-            if (one && (steel < 9 && (i == 2 || i == 5) || steel < 7 && i > 5 || tip && held.flag(WorldwalkingService.PLANTED))) {
-                here.light(b0, b1, w0, w1, .75F + .25F * Mth.sin(t * .22F + i));
-                pose.popPose();
-                continue;
-            }
-            here.steel(b0, b1, w0, w1);
-            if (cracks > 0) {
-                int many = (int) (cracks / (float) n * 2.6F + .5F * hash(i, 7));
-                for (int j = 0; j < many; j++) here.fracture(b0, b1, w0, w1, .15F + .7F * hash(i * 7 + j, 11), hash(i, j + 5), hash(i, j + 9));
-            }
+            here.steel(b0, b1, w0, w1, 0, 0);
+            cracks(here, b0, b1, w0, w1, i, cracks / (float) n);
             pose.popPose();
             // Violet light in every gap, and along the edge.
             if (i > 0 && home > .5F) {
-                Vector3f g = spine(i / (float) n, length, start).add(0, 0, width(i / (float) n, n) * .45F);
-                pen.glow(g, Mth.lerp(whole, 1.9F, 1.3F) * (1 + .4F * surge), VIOLET, (.8F + .2F * Mth.sin(t * .3F + i)) * home); pen.glow(g, .75F, BRIGHT, .8F * home);
+                Vector3f g = spine(i / (float) n, length, START).add(0, 0, width(i / (float) n, n) * .45F);
+                pen.glow(g, 1.9F * (1 + .4F * surge), VIOLET, (.8F + .2F * Mth.sin(t * .3F + i)) * home); pen.glow(g, .75F, BRIGHT, .8F * home);
             }
             pen.glow(middle, 2.6F * (1 + .5F * surge), surge > 0 ? BRIGHT : PALE, (.18F + .35F * surge) * home);
         }
-        if (one) { pen.glow(new Vector3f(8, 7.9F, 8), 3.2F, VIOLET, .45F); pen.glow(new Vector3f(8, 8.2F, 8), 1.1F, BRIGHT, .5F); }
+    }
+    /** On its way in it comes up from the wrist, turning. */
+    private static void comes(PoseStack pose, Vector3f middle, int i, float out) {
+        float h = i * 2.39996F, size = 1 - .6F * out;
+        pose.translate(Mth.sin(h) * 5 * out, -(middle.y - 1) * out, Mth.cos(h) * 5 * out);
+        pose.translate(middle.x, middle.y, middle.z);
+        pose.mulPose(new Quaternionf().rotateAxis(out * 3, Mth.cos(h), .4F, Mth.sin(h)));
+        pose.scale(size, size, size);
+        pose.translate(-middle.x, -middle.y, -middle.z);
+    }
+    private static void cracks(Pen here, Vector3f b0, Vector3f b1, float w0, float w1, int i, float cracked) {
+        if (cracked <= 0) return;
+        int many = (int) (cracked * 2.6F + .5F * hash(i, 7));
+        for (int j = 0; j < many; j++) here.fracture(b0, b1, w0, w1, .15F + .7F * hash(i * 7 + j, 11), hash(i, j + 5), hash(i, j + 9));
+    }
+
+    /**
+     * The pieces on Hiro's hilt: each in the place it had in the blade and apart from the next, a little askew, broken ends
+     * and all, with the light of the gap between them. They never touch: one that comes to its place is stopped short of the
+     * piece before and thrown back. A place nobody has found the piece for is empty, and so is the tip while it stands in the
+     * ground somewhere.
+     */
+    private static void onHilt(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity body, ClientReserves.Held held, int away, ArmPose playing, float age, float partial) {
+        KatanaClient.draw(body, shards(), pose, buffers, light);
+        Pen pen = new Pen(pose, buffers, bright(light));
+        int n = WorldwalkingGeometry.PLACES, steel = Math.round(held.capacity), cracks = Integer.bitCount(away >> 9 & 511);
+        float t = time(partial), surge = held.surging() ? 1 : 0, spread = playing == null ? 1 : WorldwalkingMotion.spread(playing, age), apart = APART * spread, length = length(apart), lit = 1 + .25F * (spread - 1);
+        boolean before = false;
+        for (int i = 0; i < n; i++) {
+            float at = ON_HILT + i * (PIECE + apart), s0 = i * (PIECE + apart) / length, s1 = s0 + PIECE / length, home = 1, shy = 0;
+            boolean tip = i == n - 1;
+            if (playing == ArmPose.WW_SWORD_OUT) {
+                // Out of the chest each comes on its own beat, and they go back the same way.
+                float lock = age - WorldwalkingGeometry.pieceIn(i);
+                home = Beats.ease(Beats.Ease.SMOOTH, Math.clamp((lock + 3.2F) / 3.2F, 0, 1));
+                if (i > 0) shy = (apart - .25F) * (lock < .4F ? 1 : (float) (Math.exp(-(lock - .4F) * 1.5F) * Math.cos((lock - .4F) * 1.9F)));
+                if (lock > -.6F && lock < 4) { Vector3f p = spine(s0, length, ON_HILT).add(0, -shy, 1); pen.glow(p, 5, BRIGHT, .9F * (1 - Math.abs(lock) / 4)); pen.glow(p, 8.5F, VIOLET, .6F * (1 - Math.abs(lock) / 4)); }
+            } else if (playing == ArmPose.WW_SWORD_BACK) home = 1 - Beats.ease(Beats.Ease.SMOOTH, Math.clamp((age - 4 - (n - 1 - i) * 1.1F) / 3, 0, 1));
+            if (WorldwalkingGeometry.missing(i, steel) || tip && held.flag(WorldwalkingService.PLANTED)) {
+                // Nothing there but a point of the light it would have closed.
+                Vector3f p = spine((s0 + s1) / 2, length, ON_HILT).add(0, 0, width(s0, n) * .5F);
+                float a = home * (.6F + .25F * Mth.sin(t * .16F + i));
+                pen.glow(p, 1.7F, VIOLET, .7F * a); pen.glow(p, .5F, BRIGHT, .8F * a);
+                before = false;
+                continue;
+            }
+            if (home <= .01F) { before = false; continue; }
+            Vector3f b0 = spine(s0, length, ON_HILT), b1 = spine(s1, length, ON_HILT);
+            float w0 = width(s0, n), w1 = tip ? .2F : width(s1, n);
+            Vector3f middle = new Vector3f(b0).lerp(b1, .5F).add(0, 0, w0 / 2);
+            pose.pushPose();
+            if (home < 1) comes(pose, middle, i, 1 - home);
+            // Out of true with the ones beside it, and never quite still.
+            float drift = t * .07F + i * 2.1F;
+            pose.translate(middle.x + .9F * (hash(i, 21) - .5F) + .09F * Mth.sin(drift), middle.y - shy + .14F * Mth.sin(drift * 1.3F), middle.z + 1.1F * (hash(i, 22) - .5F) + .08F * Mth.cos(drift * .9F));
+            pose.mulPose(new Quaternionf().rotationXYZ(.36F * (hash(i, 23) - .5F) + .025F * Mth.sin(drift * .8F), .5F * (hash(i, 24) - .5F), .24F * (hash(i, 25) - .5F)));
+            pose.translate(-middle.x, -middle.y, -middle.z);
+            Pen here = new Pen(pose, buffers, bright(light));
+            here.steel(b0, b1, w0, w1, i == 0 ? 0 : 1.5F * (hash(i, 26) - .5F), tip ? 0 : 1.5F * (hash(i + 1, 26) - .5F));
+            cracks(here, b0, b1, w0, w1, i, cracks / (float) Math.max(1, steel));
+            pose.popPose();
+            if (before && home > .5F) {
+                Vector3f g = spine(s0 - apart / 2 / length, length, ON_HILT).add(0, -shy / 2, width(s0, n) * .45F);
+                pen.glow(g, 1.5F * lit * (1 + .4F * surge), VIOLET, (.75F + .2F * Mth.sin(t * .3F + i)) * home); pen.glow(g, .55F * lit, BRIGHT, .75F * home);
+            }
+            pen.glow(middle, 2.4F * (1 + .5F * surge), surge > 0 ? BRIGHT : PALE, (.16F + .35F * surge) * home);
+            before = true;
+        }
+        pen.glow(new Vector3f(8, 7.9F, 8), 3.2F, VIOLET, .45F); pen.glow(new Vector3f(8, 8.2F, 8), 1.1F, BRIGHT, .5F);
     }
 
     /** Made when first asked for: this class loads before there are any items. */
@@ -410,16 +450,16 @@ public final class ShardBlade extends RenderLayer<AbstractClientPlayer, PlayerMo
         float lasts = cut == ArmPose.WW_ONE_CUT || cut == ArmPose.WW_WORLDCUT ? 3.5F : 2.2F, begin = WorldwalkingMotion.begins(cut) + .2F, end = WorldwalkingMotion.ends(cut);
         float from = Math.max(begin, age - lasts), to = Math.min(age, end);
         if (strength <= 0 || to - from < .02F) return;
-        boolean one = held.flag(WorldwalkingService.WHOLE);
-        int n = one ? 9 : Math.round(held.capacity), have = one ? 9 : Math.max(1, n - Integer.bitCount(Math.round(held.away) & 511)), steps = Math.clamp((int) Math.ceil((to - from) / .05F), 2, 60);
-        float length = length(n), start = one ? ON_HILT : START, tip = have / (float) n;
         Pen pen = new Pen(pose, buffers, LightTexture.FULL_BRIGHT);
+        if (held.flag(WorldwalkingService.ON_HILT)) { trails(pen, cut, age, at, held, strength, from, to, lasts); return; }
+        int n = Math.round(held.capacity), have = Math.max(1, n - Integer.bitCount(Math.round(held.away) & 511)), steps = Math.clamp((int) Math.ceil((to - from) / .05F), 2, 60);
+        float length = length(n), tip = have / (float) n;
         Vector3f[][] rows = new Vector3f[steps + 1][];
         float[] a = new float[steps + 1];
         for (int i = 0; i <= steps; i++) {
             float when = from + (to - from) * i / steps;
             Matrix4f blade = at.apply(when);
-            rows[i] = new Vector3f[]{edge(blade, .3F * tip, length, start, n), edge(blade, .82F * tip, length, start, n), edge(blade, tip, length, start, n)};
+            rows[i] = new Vector3f[]{edge(blade, .3F * tip, length, START, n), edge(blade, .82F * tip, length, START, n), edge(blade, tip, length, START, n)};
             a[i] = (1 - Beats.between(age - when, 0, lasts)) * strength; a[i] *= a[i];
         }
         for (int pass = 0; pass < 2; pass++) for (int i = 0; i < steps; i++) {
@@ -427,6 +467,29 @@ public final class ShardBlade extends RenderLayer<AbstractClientPlayer, PlayerMo
             boolean light = pass == 1;
             pen.sheet(light, p[0], p[1], q[1], q[0], light ? VIOLET : PALE, 0, (light ? .55F : .16F) * a[i], (light ? .55F : .16F) * a[i + 1], 0);
             pen.sheet(light, p[1], p[2], q[2], q[1], light ? VIOLET : BRIGHT, (light ? .55F : .16F) * a[i], .8F * a[i], .8F * a[i + 1], (light ? .55F : .16F) * a[i + 1]);
+        }
+    }
+    /** The same for the pieces on the hilt: a path for each of them, side by side, and clear air between. */
+    private static void trails(Pen pen, ArmPose cut, float age, Function<Float, Matrix4f> at, ClientReserves.Held held, float strength, float from, float to, float lasts) {
+        int n = WorldwalkingGeometry.PLACES, steel = Math.round(held.capacity), steps = Math.clamp((int) Math.ceil((to - from) / .05F), 3, 60);
+        Vector3f[][] in = new Vector3f[steps + 1][n], out = new Vector3f[steps + 1][n];
+        float[] a = new float[steps + 1];
+        for (int i = 0; i <= steps; i++) {
+            float when = from + (to - from) * i / steps, apart = APART * WorldwalkingMotion.spread(cut, when), length = length(apart);
+            Matrix4f blade = at.apply(when);
+            for (int j = 0; j < n; j++) {
+                float s = j * (PIECE + apart) / length;
+                in[i][j] = edge(blade, s, length, ON_HILT, n); out[i][j] = edge(blade, s + PIECE / length, length, ON_HILT, n);
+            }
+            a[i] = (1 - Beats.between(age - when, 0, lasts)) * strength; a[i] *= a[i];
+        }
+        for (int j = 0; j < n; j++) {
+            if (WorldwalkingGeometry.missing(j, steel) || j == n - 1 && held.flag(WorldwalkingService.PLANTED)) continue;
+            float k = .45F + .55F * j / (n - 1);
+            for (int pass = 0; pass < 2; pass++) for (int i = 0; i < steps; i++) {
+                boolean light = pass == 1;
+                pen.sheet(light, in[i][j], out[i][j], out[i + 1][j], in[i + 1][j], light ? VIOLET : BRIGHT, .25F * k * a[i], .85F * k * a[i], .85F * k * a[i + 1], .25F * k * a[i + 1]);
+            }
         }
     }
     private static Vector3f edge(Matrix4f blade, float s, float length, float start, int n) { return blade.transformPosition(spine(s, length, start).add(0, 0, width(s, n) * (s > .97F ? .3F : 1))); }
@@ -519,14 +582,14 @@ public final class ShardBlade extends RenderLayer<AbstractClientPlayer, PlayerMo
         private VertexConsumer solid() { return buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE)); }
         private VertexConsumer soft() { return buffers.getBuffer(RenderType.entityTranslucent(WHITE)); }
 
-        /** One piece of the blade: a flat back half, a bevel to a sharp edge, the two ends and the spine. */
-        void steel(Vector3f b0, Vector3f b1, float w0, float w1) {
+        /** One piece of the blade: a flat back half, a bevel to a sharp edge, the two ends and the spine. {@code k0} and {@code k1}: how much higher its ends are broken at the edge than at the back. */
+        void steel(Vector3f b0, Vector3f b1, float w0, float w1, float k0, float k1) {
             VertexConsumer out = solid();
             float th = .34F, r = .46F;
-            Vector3f e0 = new Vector3f(b0).add(0, 0, w0), e1 = new Vector3f(b1).add(0, w1 < .5F ? .9F : 0, w1);
+            Vector3f e0 = new Vector3f(b0).add(0, k0, w0), e1 = new Vector3f(b1).add(0, w1 < .5F ? .9F : k1, w1);
             for (int s = -1; s <= 1; s += 2) {
                 Vector3f p0 = new Vector3f(b0).add(s * th, 0, 0), p1 = new Vector3f(b1).add(s * th * (w1 < .5F ? .3F : 1), 0, 0);
-                Vector3f r0 = new Vector3f(b0).add(s * th, 0, w0 * r), r1 = new Vector3f(b1).add(s * th * (w1 < .5F ? .3F : 1), 0, w1 * r);
+                Vector3f r0 = new Vector3f(b0).add(s * th, k0 * r, w0 * r), r1 = new Vector3f(b1).add(s * th * (w1 < .5F ? .3F : 1), w1 < .5F ? 0 : k1 * r, w1 * r);
                 face(out, p0, r0, r1, p1, STEEL, 1, new Vector3f(s, 0, 0));
                 face(out, r0, e0, e1, r1, BRIGHT, 1, new Vector3f(s * .92F, .25F, .3F));
             }
@@ -535,21 +598,10 @@ public final class ShardBlade extends RenderLayer<AbstractClientPlayer, PlayerMo
                 Vector3f b = end == 0 ? b0 : b1, e = end == 0 ? e0 : e1;
                 float w = end == 0 ? w0 : w1;
                 if (w < .5F) continue;
-                face(out, new Vector3f(b).add(-th, 0, 0), new Vector3f(b).add(th, 0, 0), e, new Vector3f(b).add(0, 0, w * .8F), VIOLET, 1, new Vector3f(0, end == 0 ? -1 : 1, 0));
+                face(out, new Vector3f(b).add(-th, 0, 0), new Vector3f(b).add(th, 0, 0), e, new Vector3f(b).add(0, (end == 0 ? k0 : k1) * .8F, w * .8F), VIOLET, 1, new Vector3f(0, end == 0 ? -1 : 1, 0));
             }
             // The edge is light.
             for (int s = -1; s <= 1; s += 2) sheet(true, new Vector3f(b0).add(s * (th + .04F), 0, w0 * .5F), new Vector3f(e0).add(0, 0, .06F), new Vector3f(e1).add(0, 0, .06F), new Vector3f(b1).add(s * (th + .04F), 0, w1 * .5F), PALE, 0, .5F, .5F, 0);
-        }
-
-        /** A place in the blade that is only light. */
-        void light(Vector3f b0, Vector3f b1, float w0, float w1, float a) {
-            for (int s = -1; s <= 1; s += 2) {
-                Vector3f p0 = new Vector3f(b0).add(s * .2F, 0, 0), p1 = new Vector3f(b1).add(s * .2F, 0, 0), e0 = new Vector3f(b0).add(s * .05F, 0, w0), e1 = new Vector3f(b1).add(s * .05F, 0, w1);
-                sheet(false, p0, e0, e1, p1, VIOLET, .7F * a, .8F * a, .8F * a, .7F * a);
-                sheet(true, p0, e0, e1, p1, VIOLET, .5F * a, .9F * a, .9F * a, .5F * a);
-                sheet(true, new Vector3f(b0).add(s * .22F, 0, w0 * .55F), e0, e1, new Vector3f(b1).add(s * .22F, 0, w1 * .55F), BRIGHT, 0, .9F * a, .9F * a, 0);
-            }
-            glow(new Vector3f(b0).lerp(b1, .5F).add(0, 0, w0 * .5F), 3, VIOLET, .5F * a);
         }
 
         /** A crack across a piece, from the edge toward the back, on both faces. */

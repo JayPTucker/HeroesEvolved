@@ -15,12 +15,12 @@ These notes are split across files because one was too big to read (Codex reads 
   other agents read the `SKILL.md` named in the table below.
 - **`docs/*.md`**: what the player sees, one page per power or system. These are the specifications.
 
-**Before you start a task, find its rows in the table below and read those files.** They hold the rules past work
-paid for, and code that ignores them gets redone. If a task touches several areas, read each one. If nothing matches, search `docs/agents/` and `.claude/skills/` for the system's class names before writing
+**Before you start a task, find its rows in the table below and read those files:** code that ignores
+their rules gets redone. If a task touches several areas, read each one. If nothing matches, search `docs/agents/` and `.claude/skills/` for the system's class names before writing
 anything new.
 
 **When you review, reorganise or add to these notes, read every file in `docs/agents/` and `.claude/skills/` first**,
-so nothing is duplicated, contradicted or lost, and keep the index below complete.
+so nothing is duplicated or lost, and keep the index complete.
 
 ## Read before you work
 
@@ -53,7 +53,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Holes in the clouds (flyers, shots, blasts, storms, booms), Create: Sky | [sky.md](docs/agents/sky.md) |
 | The new world's ores (Polarite, Dayglass, Nightglass, Ballast) and what they make; Synthesis Station brews, Fallfinder, Sky Shield, ore prices | [ores.md](docs/agents/ores.md); players: [new-ores.md](docs/new-ores.md) |
 | Coats on held tools (Frost/Flame/Charged/Stone Edge), conjured armour (Rime/Bedrock Mail), loadout gifts | [conjuring.md](docs/agents/conjuring.md) |
-| TaCZ guns, machines (RF and Corona Cells, Helixite), the Ability Dampener | [weapons-and-dampener.md](docs/agents/weapons-and-dampener.md); players: [weapons.md](docs/weapons.md), [helixite.md](docs/helixite.md), [machines.md](docs/machines.md), [ability-dampener.md](docs/ability-dampener.md) |
+| TaCZ guns, machines and their screens (RF, Corona Cells, Helixite), the Ability Dampener | [weapons-and-dampener.md](docs/agents/weapons-and-dampener.md); players: [weapons.md](docs/weapons.md), [helixite.md](docs/helixite.md), [machines.md](docs/machines.md), [ability-dampener.md](docs/ability-dampener.md) |
 | Force fields: a player's generator, the walls round the ship and Noonday that only True Blue tears, sealing a quest until its people are there | [force-field.md](docs/agents/force-field.md); players: [force-field.md](docs/force-field.md) |
 | Meltdown hazards, protective suits, HUD ring gauges | [hazards-and-suits.md](docs/agents/hazards-and-suits.md), [protective-suits.md](docs/protective-suits.md) |
 | Sounds, music, OGG files, voice chat | [audio.md](docs/agents/audio.md) (**music is never synthesized now**: recorded instruments only; the user's own recorded tracks now score the Last Day): start from the user's reference library it describes (`C:\Users\jaypa\OneDrive\Desktop\MYMUSIC`), never ship any of it; [powers/telepathy.md](docs/agents/powers/telepathy.md) for voice chat. Music is made in `tools/music/` (audio.md, "How music is made now") |
@@ -90,8 +90,8 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 each: Cryokinesis, Geokinesis (id `phasing`), Electrokinesis, Empathic Mimicry, Flight, Hydrokinesis, Induced Radioactivity,
 Invisibility, Power Amplification, Pyrokinesis, Quake, Regeneration, Shapeshifting, Sonic Resonance, Space-Time (slowed time,
 time travel: [powers/time.md](docs/agents/powers/time.md)), Superspeed, Telepathy, Vibe, Matter Assembly, Telekinesis and Power
-Absorption. Read it before touching one: their systems are live, their look and motion are not a model
-(but Electrokinesis's, Vibe's and Space-Time's are: all three were made again on 2.0's kit).
+Absorption. Read it before touching one: their look and motion are not a model
+(but Electrokinesis's, Vibe's and Space-Time's are: all three were remade on 2.0's kit).
 
 Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), [power-combos.md](docs/power-combos.md),
 [classes.md](docs/classes.md) (the Ultimates), [skill-trees.md](docs/skill-trees.md), [progression.md](docs/progression.md),
@@ -100,7 +100,7 @@ Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), 
 [wither.md](docs/wither.md) (Containment Failure: the breach it is dragged through, the Ossuary, its death blast and exit),
 [the-living-seal.md](docs/the-living-seal.md) (the native End Dragon and Sylar's Inheritance finale),
 [the-asylum.md](docs/the-asylum.md) (three lives per great fight, the last light, the Asylum's trials),
-[eclipse.md](docs/eclipse.md) (the Eclipse, its blackout and villager meltdowns),
+[eclipse.md](docs/eclipse.md) (the Eclipse, the rare ring of fire, its blackout and villager meltdowns),
 [emergency-band.md](docs/emergency-band.md), [overloads.md](docs/overloads.md), [meteor-shower.md](docs/meteor-shower.md),
 [lasting-consequences.md](docs/lasting-consequences.md), [company-notices.md](docs/company-notices.md),
 [living-radio.md](docs/living-radio.md), [gifted-villagers.md](docs/gifted-villagers.md), [power-traces.md](docs/power-traces.md),
@@ -117,7 +117,7 @@ built yet: [todo.md](docs/todo.md); take a line off when you build it. Planned f
 ## 2.0 is the bar
 
 The user, December 24, 2026: 2.0's effects and animations are the ones to match; everything from version 1.6.2 and before is
-old and outdated. So never take a 1.0 power's look, motion or fighting style as a model, in the code or in git's old notes.
+outdated. So never take a 1.0 power's look, motion or fighting style as a model, in the code or in git's old notes.
 The new powers are the model ([animation-guide.md](docs/animation-guide.md), the animation skill,
 [fighting-styles.md](docs/agents/fighting-styles.md)):
 
@@ -259,6 +259,8 @@ how it is built"; read it before touching a cost.
   lived before the explosion: it holds only gifts, controls and Isaac's paintings, never the later world. Explain hidden inputs, prerequisites and recovery from refusal.
   Add a one-time contextual note only when timing helps; use original civilian journals or dialogue for discoveries
   and boss counterplay without spoiling the story. Read [guidance-and-admin.md](docs/agents/guidance-and-admin.md).
+- **Tell Peter in the same change.** Whatever is new in the 2.0 world that he would know about gets a line in `reborn/PeterLand`
+  (a test fails for an item without one): [reborn.md](docs/agents/reborn.md), "PeterLand".
 - **Keep the admin console current in the same change.** New debug commands belong under `/heroesevolved` so the
   live Commands page discovers them automatically. A new command root must also enter `AdminCommands` and its tests.
   New events, bosses, state or debug operations need appropriate admin controls, live status, target/scope labels,

@@ -3,14 +3,11 @@ package com.jayptucker.heroesevolved.compat.jei;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.screen.LabScreens;
 import com.jayptucker.heroesevolved.client.screen.SuitFabricatorScreen;
-import com.jayptucker.heroesevolved.formula.CentrifugeMenu;
-import com.jayptucker.heroesevolved.hazard.SuitFabricatorMenu;
 import com.jayptucker.heroesevolved.hazard.SuitItems;
 import com.jayptucker.heroesevolved.hazard.SuitPatterns;
 import com.jayptucker.heroesevolved.ore.OreGear;
 import com.jayptucker.heroesevolved.ore.OreItems;
 import com.jayptucker.heroesevolved.registry.ModItems;
-import com.jayptucker.heroesevolved.registry.ModMenus;
 import com.mojang.logging.LogUtils;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -31,7 +28,7 @@ import org.slf4j.Logger;
  * <p>Vanilla-type recipes (crafting, smelting, blasting) show by themselves, and TaCZ's own JEI plugin shows our gun
  * smith table recipes. This adds what JEI can't know: the Suit Fabricator's patterns, the Centrifuge and the Synthesis
  * Station (each drawn from the machine's own rules), info pages for things found rather than crafted, click areas on
- * our machines' arrows, and moving ingredients in with the + button. Items not meant to be had are hidden with the
+ * our machines' screens, and moving ingredients in with the + button ({@link JeiTransfers}). Items not meant to be had are hidden with the
  * {@code c:hidden_from_recipe_viewers} item tag, which JEI, EMI and REI all read. Every step is guarded, so a change in
  * JEI's API turns one feature off with a log line instead of a crash.
  */
@@ -55,7 +52,7 @@ public final class HeroesJeiPlugin implements IModPlugin {
     @Override public void registerRecipes(IRecipeRegistration registration) {
         guard("recipes", () -> {
             registration.addRecipes(JeiCategories.FABRICATOR, SuitPatterns.all());
-            registration.addRecipes(JeiCategories.CENTRIFUGE, JeiCategories.Spin.all());
+            registration.addRecipes(JeiCategories.CENTRIFUGE, JeiCategories.spins());
             registration.addRecipes(JeiCategories.SYNTHESIS, JeiCategories.Brew.all());
         });
         guard("info", () -> {
@@ -63,6 +60,7 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, ModItems.HELIXITE_METEORITE.get(), "helixite_meteorite");
             info(registration, ModItems.ASH.get(), "ash");
             info(registration, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSED_HELIXITE_ITEM.get(), "eclipsed_helixite");
+            info(registration, com.jayptucker.heroesevolved.helix.HelixItems.RINGFIRE_HELIXITE_ITEM.get(), "ringfire_helixite", OreItems.RINGFIRE_CORE.get());
             info(registration, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_CUIRASS.get(), "eclipse_armour",
                     com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_HELM.get(), com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_GREAVES.get(),
                     com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_SABATONS.get());
@@ -76,7 +74,7 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, OreItems.NIGHTGLASS_ORE_ITEM.get(), "nightglass", OreItems.NIGHTGLASS_SHARD.get());
             info(registration, OreItems.BALLAST_ORE_ITEM.get(), "ballast", OreItems.RAW_BALLAST.get(), OreItems.BALLAST_INGOT.get(), OreItems.BALLAST_BLOCK_ITEM.get());
             info(registration, OreItems.POLARITE_CORE.get(), "eclipse_cores", OreItems.DAYGLASS_CORE.get(), OreItems.NIGHTGLASS_CORE.get(), OreItems.BALLAST_CORE.get(),
-                    ModItems.INHERITANCE_CORE.get(), com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_CUIRASS.get());
+                    OreItems.RINGFIRE_CORE.get(), ModItems.INHERITANCE_CORE.get(), com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_CUIRASS.get());
             info(registration, OreGear.LAUNCH_PAD_ITEM.get(), "launch_pad");
             info(registration, OreGear.DAYGLASS_ARROW.get(), "dayglass_shots", OreGear.DAYGLASS_ROUNDS.get());
             info(registration, OreGear.NIGHTGLASS_PANEL.get(), "nightglass_panel");
@@ -87,6 +85,8 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, ModItems.SYNTHESIS_STATION.get(), "synthesis_station");
             info(registration, ModItems.CENTRIFUGE.get(), "centrifuge");
             info(registration, ModItems.ALARM_BEACON.get(), "alarm_beacon");
+            info(registration, ModItems.CRYOCHAMBER.get(), "cryochamber");
+            info(registration, ModItems.ABILITY_DAMPENER.get(), "ability_dampener");
             info(registration, ModItems.BLOOD_SAMPLE.get(), "blood_sample");
             info(registration, ModItems.HIRO_SWORD.get(), "hiro_sword");
             info(registration, ModItems.REPAIR_TICKET.get(), "repair_ticket", ModItems.BRASS_MOVEMENT.get());
@@ -142,13 +142,12 @@ public final class HeroesJeiPlugin implements IModPlugin {
     }
 
     @Override public void registerGuiHandlers(IGuiHandlerRegistration registration) {
-        // Each machine's arrow opens its recipes. Our screens draw inside their own bounds, so JEI's list never covers them.
+        // The suit in the fabricator's bay, the centrifuge's rotor and the station's column open their recipes. Our screens draw inside their own bounds, so JEI's list never covers them.
         guard("click areas", () -> {
-            registration.addRecipeClickArea(SuitFabricatorScreen.class, 90, SuitFabricatorMenu.RESULT_Y + 2, 32, 12, JeiCategories.FABRICATOR);
-            // The centrifuge's rotor and the pipe out of it; the station's reaction column.
-            registration.addRecipeClickArea(LabScreens.CentrifugeScreen.class, LabScreens.CentrifugeScreen.ROTOR_X,
-                    LabScreens.CentrifugeScreen.ROTOR_Y, LabScreens.CentrifugeScreen.PIPE_X + LabScreens.CentrifugeScreen.PIPE_W
-                            - LabScreens.CentrifugeScreen.ROTOR_X, LabScreens.CentrifugeScreen.ROTOR_SIZE, JeiCategories.CENTRIFUGE);
+            registration.addRecipeClickArea(SuitFabricatorScreen.class, SuitFabricatorScreen.BAY_X0, SuitFabricatorScreen.BAY_Y0,
+                    SuitFabricatorScreen.BAY_X1 - SuitFabricatorScreen.BAY_X0, SuitFabricatorScreen.BAY_Y1 - SuitFabricatorScreen.BAY_Y0, JeiCategories.FABRICATOR);
+            registration.addRecipeClickArea(LabScreens.CentrifugeScreen.class, LabScreens.CentrifugeScreen.ROTOR_X, LabScreens.CentrifugeScreen.ROTOR_Y,
+                    LabScreens.CentrifugeScreen.ROTOR, LabScreens.CentrifugeScreen.ROTOR, JeiCategories.CENTRIFUGE);
             registration.addRecipeClickArea(LabScreens.SynthesisStationScreen.class, LabScreens.SynthesisStationScreen.COLUMN_X - 3,
                     LabScreens.SynthesisStationScreen.COLUMN_Y - 3, LabScreens.SynthesisStationScreen.COLUMN_W + 6,
                     LabScreens.SynthesisStationScreen.COLUMN_H + 6, JeiCategories.SYNTHESIS);
@@ -156,13 +155,7 @@ public final class HeroesJeiPlugin implements IModPlugin {
     }
 
     @Override public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
-        guard("transfer", () -> {
-            // The fabricator's six inputs, then its result, then the player's 36 slots.
-            registration.addRecipeTransferHandler(SuitFabricatorMenu.class, SuitItems.FABRICATOR_MENU.get(), JeiCategories.FABRICATOR,
-                    0, SuitFabricatorMenu.INPUTS, SuitFabricatorMenu.INVENTORY, 36);
-            // The centrifuge's sample and redstone, its output, then the player's 36 slots.
-            registration.addRecipeTransferHandler(CentrifugeMenu.class, ModMenus.CENTRIFUGE.get(), JeiCategories.CENTRIFUGE, 0, 2, 3, 36);
-        });
+        guard("transfer", () -> JeiTransfers.register(registration));
     }
 
     private static void guard(String step, Runnable run) {

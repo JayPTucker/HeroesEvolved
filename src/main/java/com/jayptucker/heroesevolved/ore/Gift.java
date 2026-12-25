@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * What an ore does for whoever wears it: a whole set of its armour, or its core in a charged Eclipse Chestplate
- * ({@link Gifts#has}). The Inheritance is the End's own, and only a core has it.
+ * ({@link Gifts#has}). The Inheritance is the End's own and the ring of fire the sky's, and only a core has either.
  */
 public enum Gift implements StringRepresentable {
     /** Shots bend away, and dropped things come ({@link Polarity}). */
@@ -23,7 +23,9 @@ public enum Gift implements StringRepresentable {
     /** Nothing moves it, and it lands hard ({@link Weight}). */
     WEIGHT("weight", 0x8E8A84),
     /** One killing blow doesn't ({@link Inheritance}). */
-    INHERITANCE("inheritance", 0xA18AE4);
+    INHERITANCE("inheritance", 0xA18AE4),
+    /** The armour's own Eclipse is a ring of fire: it strengthens friends and silences nobody ({@code helix/Totality}). */
+    RINGFIRE("ringfire", 0xFF8A2E);
 
     public static final Codec<Gift> CODEC = StringRepresentable.fromEnum(Gift::values);
     public static final StreamCodec<ByteBuf, Gift> STREAM_CODEC = ByteBufCodecs.idMapper(ByIdMap.continuous(Gift::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO), Gift::ordinal);
@@ -46,6 +48,7 @@ public enum Gift implements StringRepresentable {
             case NIGHT -> OreItems.NIGHTGLASS_CORE.get();
             case WEIGHT -> OreItems.BALLAST_CORE.get();
             case INHERITANCE -> ModItems.INHERITANCE_CORE.get();
+            case RINGFIRE -> OreItems.RINGFIRE_CORE.get();
         });
     }
 

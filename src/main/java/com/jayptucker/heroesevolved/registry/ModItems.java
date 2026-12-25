@@ -60,6 +60,12 @@ public final class ModItems {
             COMPONENTS.registerComponentType("waxed", builder -> builder
                     .persistent(com.mojang.serialization.Codec.intRange(0, 64)).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
+    /** Lead sewn into a piece of armour at a Suit Fabricator: it counts as a piece of a protective suit. See hazard/Suits. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.util.Unit>> LEAD_LINED =
+            COMPONENTS.registerComponentType("lead_lined", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.unit(net.minecraft.util.Unit.INSTANCE))
+                    .networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(net.minecraft.util.Unit.INSTANCE)));
+
     /** A dampener round's hold: no power answers until it wears off. See dampener/Dampening. */
     public static final DeferredHolder<MobEffect, MobEffect> DAMPENED = EFFECTS.register("dampened",
             com.jayptucker.heroesevolved.dampener.Dampening.Effect::new);
@@ -75,6 +81,10 @@ public final class ModItems {
     /** Amplified by red lightning (amplify/Amplification): stronger, cheaper, quicker powers. Level 0 a Surge, 1 an Overcharge. */
     public static final DeferredHolder<MobEffect, MobEffect> SUPERCHARGED = EFFECTS.register("supercharged",
             com.jayptucker.heroesevolved.amplify.Amplification.Effect::new);
+
+    /** In the light of a ring of fire: hits harder, runs faster, cheaper and quicker powers. See events/Ringlight. */
+    public static final DeferredHolder<MobEffect, MobEffect> RINGLIT = EFFECTS.register("ringlit",
+            com.jayptucker.heroesevolved.events.Ringlight.Effect::new);
 
     /** After a forced draw: weakened, and a regenerating body cannot regrow until it wears off. */
     public static final DeferredHolder<MobEffect, MobEffect> DRAINED = EFFECTS.register("drained",

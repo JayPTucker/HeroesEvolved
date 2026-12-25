@@ -71,6 +71,15 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
   world's gives new powers and silences them there, and nothing else: the blackout, the meltdowns, the Company and the
   raids ask the old one. A call that names no sky means the old world's. `EclipseSky.over(level)` is the sun you can see
   from there (none in a Nether or End); `EclipseSky.of(level)` the calendar a level goes by.
+- **A ring of fire is a phase of its own** (`Phase.RING`, `EclipseTimeline.ring`), not a flag on totality: everything that waits for the dark (silenced
+  powers, the blackout, raids, no sunburn) asks for `TOTALITY`, and so leaves a ring alone with no change. What happens at the height of either (powers handed out,
+  Helixite, the armour) asks `phase.middle()`; what hurts to look at asks `phase.burns()`. Phases are saved by number, so `RING` stands last. Which one is a ring is counted, not worked out from the
+  day (`EclipseSavedData.nextIsRing`, `counted`), so a calendar that moves loses none; only the calendar's own Eclipses count, never an admin's. The wall calendar says it from the
+  first day of the cycle. What it gives is `events/Ringlight`, a mob effect (`ModItems.RINGLIT`) that `amplify/Amplification` reads for costs. A game test's players aren't ticked, so their effects never run out: check
+  how long is left instead. Tests: `RingEclipseGameTests`.
+- **Whether somebody looks at the sun is asked of the sun they see.** A shader pack may tilt the sun's path (Complementary: 40 degrees), which only the client knows
+  (`IrisLink.sunPathRotation`), so `client/SunLeanClient` tells the server the tilt and `helix/EclipseGlasses.sun` turns the server's sun the same way. The server clamps it, and it only
+  ever decides whether that player's own eyes burn. It then casts a ray at the sun: "open sky overhead" is not "can see the sun".
 - **The calendar has an anchor; ask it, never do the arithmetic.** The first walk out of the bunker
   (`BunkerService.music`, beside "What happened...?") calls `EclipseService.storyEnded`, which anchors the world's
   first Eclipse on the noon after that player's first night (`EclipseSavedData.anchorDay`, once, and only while

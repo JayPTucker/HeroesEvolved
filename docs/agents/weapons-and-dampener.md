@@ -154,7 +154,7 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
 - **Creatures can aim and work a bolt.** `PowerWeapons.aim(mob, true)` takes the gun's aimed inaccuracy (a rifle shot
   from the hip scatters 5 degrees, a miss at 64 blocks); after a bolt-action shot TaCZ answers `NEED_BOLT` until
   `PowerWeapons.bolt(mob)`. `DampenerGameTests.aRealLongshotDampensFarBeyondThePistolsReach` shows both, and holds the
-  chunks between shooter and target with `setChunkForced` so a 64-block shot is real.
+  chunks between shooter and target with `LoadedGround.hold` so a 100-block shot is real.
 - **Icons of guns built from turned cubes.** `GenerateWeaponTextures.side` leaves out every turned cube, which is fine
   for the pistols but left the AWP frame (octagonal barrel, angled stock) in pieces. `sideTurned` projects each cube's
   corners through its rotation about its pivot (Bedrock stores X and Y negated with X mirrored; Blockbench turns X, then
@@ -195,10 +195,17 @@ Players: [helixite.md](../helixite.md). Every machine runs on RF **and** a charg
 - **Live animations are animated textures** (a strip PNG plus `.mcmeta`) on an `ACTIVE`/`LIT` block state, drawn by
   `tools/generate-machines.py` with the model that carries them ([item-art.md](item-art.md)). The state flips only while the machine really works.
 - **A menu built from `ContainerLevelAccess.evaluate` must not return null from the lambda:** `evaluate` wraps the
-  answer in `Optional.of` and throws. Return an `Optional` and `flatMap` (`SuitFabricatorMenu`).
-- **The Fabricator's patterns sit in rows of `BUTTONS_A_ROW`** (`SuitFabricatorMenu.buttonX/buttonY`): the suits on the
-  first, the Eclipse armour on the second. A new family takes the next row; the screen, its clicks and tooltips all
-  ask those two methods.
+  answer in `Optional.of` and throws. Return an `Optional` and `flatMap`.
+- **Every machine's screen is one console** (`client/screen/MachineScreen` over `formula/MachineMenu`): the name plate, the
+  machine's own window, one line that says what it is doing or the one thing it still needs, the inventory, and the power bay (RF
+  gauge, Corona gauge, cell slot) always in the same place. A new machine extends both, answers `says()`, `burns()` and
+  `window(...)`, and gets a 512 x 512 sheet from `tools/generate-machine-screens.py`, whose numbers match the menu's slots.
+  The three that guard a place (dampener, Fallfinder, Sky Shield) share `helix/GuardMenu` and `GuardScreens`; each tells its screen
+  up to a few numbers of its own through `own(index)`, and a number over 32,767 must be scaled, because container data travels as
+  a short.
+- **A gauge's number must be the number its words claim.** The Sky Shield's "Power for %s more shots" was fed the shots already
+  fired and read 0 on a full battery. The photograph showed it; no test had read the sentence.
+- **Photographs of all of it:** `tools/machines-preview.init.gradle` ([previews.md](previews.md)).
 - **A redstone output is read with `getBestNeighborSignal(neighbour)`,** not `getSignal(neighbour, dir)` (which asks the
   neighbour's own block): `HelixMachinesGameTests`.
 - **Save what a machine has already done, not only its battery and cell.** The Fallfinder (`MeteorRadar`) kept its sweep count, the

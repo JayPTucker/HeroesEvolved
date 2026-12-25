@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.meteor.Starfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.nights.FallenLight;
 import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.registry.ModMenus;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -24,6 +25,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,6 +39,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.LongStream;
 
 /**
@@ -106,6 +109,33 @@ public final class MeteorRadar {
         /** Whether it has already called {@code m} out. */
         public boolean heard(Meteor m) { return heard.contains(m.id()); }
 
+        @Override protected Supplier<MenuType<GuardMenu>> menu() { return ModMenus.FALLFINDER; }
+        @Override protected String stopped() { return waiting(spec.perTick()); }
+
+        /** What it hears, nearest first, as its screen's scope shows it ({@link #blip}). */
+        private List<Found> hears = List.of();
+        private long heardAt;
+        /** How many of them its screen has room for, and how many numbers each is: what, which way (degrees clockwise from north), how far, and seconds till it lands. */
+        public static final int BLIPS = 5, BLIP = 4;
+        /** What a blip is, in the order of its screen's shapes. */
+        public static final List<String> KINDS = List.of("walking", "lying", "build", "ship", "meteor");
+
+        @Override protected int own(int index) {
+            if (index == 0) return Math.min(BLIPS, hears.size());
+            int at = (index - 1) / BLIP;
+            return at < Math.min(BLIPS, hears.size()) ? blip(hears.get(at), (index - 1) % BLIP) : 0;
+        }
+
+        private int blip(Found f, int number) {
+            Vec3 d = f.at.subtract(Vec3.atCenterOf(worldPosition));
+            return switch (number) {
+                case 0 -> KINDS.indexOf(f.what);
+                case 1 -> Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(d.x, -d.z))), 360);
+                case 2 -> (int) Math.round(d.horizontalDistance());
+                default -> f.ticks == 0 ? 0 : (int) Math.clamp((f.ticks - level.getGameTime() + heardAt) / 20, 1, Short.MAX_VALUE);
+            };
+        }
+
         @Override protected String statusKey() { return "block.heroesevolved.meteor_radar.status"; }
 
         @Override protected Component doing() {
@@ -118,23 +148,27 @@ public final class MeteorRadar {
         protected boolean work(ServerLevel level, BlockPos pos) {
             if (NewWorld.is(level)) return listen(level, pos);
             // Its own world's sky only.
-            boolean sky = Starfall.active(level) || Meteors.all().stream().anyMatch(m -> m.level() == level);
-            if (!sky) {
+            boolean falling = Starfall.active(level) || Meteors.all().stream().anyMatch(m -> m.level() == level);
+            if (!falling) {
                 heard.clear();
+                hears = List.of();
                 warnedFor = -1;
                 setInbound(level, pos, false);
                 return false;
             }
-            if (!sweep()) { setInbound(level, pos, false); return false; }
+            if (!sweep()) { hears = List.of(); setInbound(level, pos, false); return false; }
             if (level.getGameTime() % 10 != 0) return true;
             Vec3 here = Vec3.atCenterOf(pos);
             boolean any = false;
+            List<Found> sky = new ArrayList<>();
             for (Meteor m : Meteors.all()) {
                 if (m.level() != level || m.land().subtract(here).horizontalDistanceSqr() > (double) reach() * reach()) continue;
                 any = true;
+                sky.add(new Found("meteor", new UUID(1, m.id()), m.land(), Math.max(20, m.left())));
                 if (heard.add(m.id())) report(level, pos, m);
             }
             heard.removeIf(id -> Meteors.get(id) == null);
+            hears(level, sky, here);
             long great = Starfall.active(level) ? Starfall.greatIn(level.getServer()) : -1;
             // One warning a great meteor: the same one is due at the same time (give or take the Starfall's second), and
             // the next night's is far later.
@@ -149,6 +183,13 @@ public final class MeteorRadar {
             return true;
         }
 
+        /** Puts what it hears nearest first, and keeps it for its screen. */
+        private void hears(ServerLevel level, List<Found> all, Vec3 here) {
+            all.sort(Comparator.comparingDouble(f -> f.at.subtract(here).horizontalDistanceSqr()));
+            hears = List.copyOf(all);
+            heardAt = level.getGameTime();
+        }
+
         /** One tick of sweeping: RF every tick, a Corona as each ten minutes of it starts. */
         private boolean sweep() {
             boolean corona = sweptTicks % spec.coronaTicks() == 0;
@@ -161,6 +202,7 @@ public final class MeteorRadar {
         private boolean listen(ServerLevel level, BlockPos pos) {
             if (!sweep()) {
                 nearest = null;
+                hears = List.of();
                 setInbound(level, pos, false);
                 return false;
             }
@@ -176,7 +218,7 @@ public final class MeteorRadar {
             Dungeons.pull(level.getServer()).filter(at -> at.dimension() == level.dimension())
                     .ifPresent(at -> all.add(new Found("ship", new UUID(0, at.pos().asLong()), Vec3.atCenterOf(at.pos()), 0)));
             all.removeIf(f -> f.at.subtract(here).horizontalDistanceSqr() > far);
-            all.sort(Comparator.comparingDouble(f -> f.at.subtract(here).horizontalDistanceSqr()));
+            hears(level, all, here);
             called.removeIf(id -> all.stream().noneMatch(f -> f.id.equals(id)));
             for (Found f : all) if (called.add(f.id)) {
                 level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 2F, f.what.equals("build") ? .8F : 1.6F);

@@ -24,7 +24,7 @@ round it warped. That thing is the relic, and the place is its dungeon.
 | --- | --- | --- | --- | --- | --- |
 | Aurora | **Ship's Compass** | A freighter lying on dry land, its magnets turning the ceiling into the floor | Thrown Lodes fly home twice as fast | Its needle finds your nearest teammate | **Built** |
 | Sunborn | **Lighthouse Lens** | A lighthouse with no sea. Its beam is steered by mirrors | A second bar of Daylight to store (only the sun fills it) | Lights the way ahead | Planned |
-| Worldwalking | **Hiro's hilt** (they already carry it) | None: putting the sword back together, from Level 20, is the quest | The whole sword gives its 100 stamina again | Nothing | Planned |
+| Worldwalking | **Hiro's hilt** (they already carry it) | None: the pieces answering the hilt, from Level 20, is the quest | With its pieces drawn it gives its 100 stamina again. The sword is never whole again | Nothing | Planned |
 | Redshift | **Red Signal Lamp** | A railway tunnel with a train still running in it | Stop for three seconds without losing speed | Warns of what is coming at you | Planned |
 | Heavyweight | **Wrecker's Chain** | A quarry with its crusher running | Grabs foes one size bigger | Hauls heavy things | Planned |
 | Shade | **Dark Lantern** | A mine where light wakes what sleeps in it | Casts a shadow to step into, even at noon | Hides you while it is shut | Planned |

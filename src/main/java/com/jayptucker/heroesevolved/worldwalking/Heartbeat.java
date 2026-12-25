@@ -87,8 +87,8 @@ public final class Heartbeat {
         FROZEN.values().removeIf(f -> now >= f.until || f.body.isRemoved());
         for (Reserve.Pool pool : Shards.SHARDS.pools()) {
             ServerPlayer p = pool.player;
-            // The whole sword holds the shards, and the heart is only a heart.
-            if (WholeSword.drawn(p) || p.isSpectator() || !p.isAlive() || held(p)) { heart(p).next = Math.max(heart(p).next, now + 100); continue; }
+            // The hilt holds the shards, and the heart is only a heart.
+            if (BrokenBlade.drawn(p) || p.isSpectator() || !p.isAlive() || held(p)) { heart(p).next = Math.max(heart(p).next, now + 100); continue; }
             Heart h = heart(p);
             int left = (int) (h.next - now);
             if (left == 40 && p.getMainHandItem().is(Items.CLOCK) | p.getOffhandItem().is(Items.CLOCK)) {

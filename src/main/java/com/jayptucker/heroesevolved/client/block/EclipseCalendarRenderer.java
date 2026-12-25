@@ -17,14 +17,14 @@ import org.joml.Matrix4f;
 /**
  * Prints the Eclipse Calendar's page (Trello #294) over its plain model: the day and tonight's moon in the red header;
  * a grid of the cycle's days, the days gone crossed out in red, today ringed and the Eclipse's day a black sun in a gold
- * ring; and at the foot how long until it ("IN 3 DAYS", "TODAY · NOON", "NOW"). The page is 112 units across (one unit
+ * ring (a ring of fire's, a small one in a burning one); and at the foot how long until it ("IN 3 DAYS", "TODAY · NOON", "NOW"). The page is 112 units across (one unit
  * an eighth of a texel), drawn like a sign's text; nothing is drawn from further than {@link #READ} blocks away.
  */
 public final class EclipseCalendarRenderer implements BlockEntityRenderer<EclipseCalendarBlockEntity> {
     private static final float PAGE = 112, SCALE = (14 / 16F) / PAGE;
     private static final double READ = 24;
     private static final int INK = 0xFF2B2420, MUTED = 0xFF8E8070, RED = 0xFFB0282A, WHITE = 0xFFF8EFE0,
-            SUN = 0xFF141218, CORONA = 0xFFF0C454, NIGHT = 0xFF3A3448, MOON = 0xFFF2EEDC;
+            SUN = 0xFF141218, CORONA = 0xFFF0C454, FIRE = 0xFFE8641E, HOT = 0xFFFFE9B4, NIGHT = 0xFF3A3448, MOON = 0xFFF2EEDC;
     /** Days a row holds; a cycle longer than {@link #MOST_DAYS} shows only its countdown. */
     private static final int ROW = 5, MOST_DAYS = 30;
 
@@ -71,7 +71,11 @@ public final class EclipseCalendarRenderer implements BlockEntityRenderer<Eclips
                 float x = left + (i % ROW) * cell, y = top + (i / ROW) * height;
                 float cx = x + cell / 2, cy = y + height / 2;
                 boolean eclipse = i == interval - 1;
-                if (eclipse) {
+                if (eclipse && calendar.ring()) {
+                    disc(fill, m, cx, cy, height * .47F, BASE, FIRE, light);
+                    disc(fill, m, cx, cy, height * .38F, (BASE + OVER) / 2, HOT, light);
+                    disc(fill, m, cx, cy, height * .24F, OVER, SUN, light);
+                } else if (eclipse) {
                     disc(fill, m, cx, cy, height * .42F, BASE, CORONA, light);
                     disc(fill, m, cx, cy, height * .30F, OVER, SUN, light);
                 } else {
@@ -86,7 +90,7 @@ public final class EclipseCalendarRenderer implements BlockEntityRenderer<Eclips
         }
 
         // The foot: how long until it.
-        String foot = calendar.active() ? "ECLIPSE NOW" : next < 0 ? "" : next == today ? "TODAY · NOON"
+        String foot = calendar.active() ? calendar.ring() ? "RING OF FIRE" : "ECLIPSE NOW" : next < 0 ? "" : next == today ? "TODAY · NOON"
                 : "IN " + (next - today) + (next - today == 1 ? " DAY" : " DAYS");
         if (!foot.isEmpty()) {
             int ink = calendar.active() || next == today ? RED : INK;

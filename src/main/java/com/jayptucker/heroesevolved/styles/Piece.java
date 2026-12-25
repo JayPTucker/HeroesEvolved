@@ -1207,7 +1207,11 @@ public enum Piece {
     FLASK(220),
     // Eclipse armour's Totality (helix/Totality, drawn by TotalityArt), bound to whoever wears it, scale how far it reaches. TOTALITY is told
     // again while it is on, until TOTALITY_ENDS.
-    TOTALITY(90), TOTALITY_ENDS(26);
+    TOTALITY(90), TOTALITY_ENDS(26),
+    // The same with a Ringfire Core in the chestplate: a ring of fire carried instead of the dark (TotalityArt too).
+    RINGFIRE(90), RINGFIRE_ENDS(26),
+    // Somebody taking a ring of fire's light (events/Ringlight; RinglightArt), bound to them, origin their feet: the ring closes round them.
+    RINGLIT(34);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

@@ -94,10 +94,16 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
   - **Photograph close.** `SuitPreview`'s close-ups (front, back, side, head, low quarter for each suit; four dyes;
     pieces alone and mixed) are what showed every problem above. `-PsuitsOnly` on the preview stops after them for quick
     rounds.
-- **A bench without a block entity.** The Suit Fabricator is a stonecutter-style menu over a `SimpleContainer`
-  (`hazard/SuitFabricatorMenu`): patterns are picked with `clickMenuButton`, materials are matched in any order
-  (`SuitPatterns`, ingredients by tag so `c:ingots/lead` from other mods works), and the screen is drawn with fills, so
-  there is no GUI texture to maintain.
+- **All our armour is made at the Suit Fabricator, and only there.** A new armour piece is a line in `SuitPatterns.suits()`
+  (its set's tab, the base it is laid over, its materials by item or tag), never a crafting or smithing recipe:
+  `MachineGameTests.everyPieceOfArmorIsMadeInTheFabricatorAndNowhereElse` fails for any armour of ours that has none, or that a
+  recipe also makes. The picked pattern lives in `SuitFabricatorBlockEntity`, so hoppers and redstone can work it. The Eclipse,
+  velocity and radiation suits cost `MachinePower.FABRICATOR` (RF and Corona); everything else is `MachinePower.PRESS` (RF alone),
+  because ore armour has to be within reach before the first Eclipse.
+- **A lining is a data component** (`ModItems.LEAD_LINED`), asked in one place, `Suits.shields`; its 3% weight is added by
+  `ItemAttributeModifierEvent`, so it works on any mod's armour and nothing about the item is copied.
+- **`List.of(...).contains(null)` throws.** `SuitPatterns.suit(null)` crashed the client the first time anyone opened an untouched
+  Fabricator; every game test picked a piece first, and only the photographs found it. Open a new screen with nothing in it.
 - **Pin what's left behind.** A runner who burns away keeps the ring's middle from the moment they broke
   (`SpeedContainment.Run.pinned`), so if the target is carried off or blows up, the burning body stays put. Anything
   that plays out over a target that can move should decide whether it follows or stays, and store the point if it stays.
@@ -145,6 +151,9 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
     knows. The dusk is measured as a ball from the feet, as the server measures it, so its rim is where powers come back.
     The black face on the ring is a plain `Canvas.disc`: `Radiance.eclipse` fades within half a block of what is behind it, so
     laid on somebody's back it wasn't there at all.
+  - **A Ringfire Core makes it another thing on the same key** (`Totality.ring`): one `Held` with a flag, never a second map or a second key.
+    `by(entity)` skips a ring, so it quiets nobody; it lights friends through `events/Ringlight.light`, the same one call the ring in the sky makes. Its first
+    plan (a core that fills itself in the sun) was dropped, because the Dayglass Core already does that.
   - **The most armor the game counts is 30, and toughness 20** (the attributes' own limits): past that a number on an item is a
     lie. The set is exactly 30.
   - **The resource is the seams.** The charge lives on each piece (`HelixItems.CORONA`, the cells' component; absent

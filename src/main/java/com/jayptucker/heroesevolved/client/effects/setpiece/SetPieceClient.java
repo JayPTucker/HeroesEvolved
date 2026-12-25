@@ -177,12 +177,12 @@ public final class SetPieceClient {
             Entity dragon = level.getEntity(payload.entity());
             ACTIVE.removeIf(a -> a.entity == payload.entity() && SealArt.calledOff(a, dragon));
         }
-        // Eclipse armour's Totality, told again while it is on: it stands on without falling afresh.
-        if ((piece == Piece.TOTALITY || piece == Piece.TOTALITY_ENDS) && payload.entity() >= 0) {
+        // Eclipse armour's Totality, or its ring of fire, told again while it is on: it stands on without falling afresh.
+        if (TotalityArt.PIECES.contains(piece) && payload.entity() >= 0) {
             Active was = null;
-            for (Active a : ACTIVE) if (a.piece == Piece.TOTALITY && a.entity == payload.entity()) was = a;
-            ACTIVE.removeIf(a -> (a.piece == Piece.TOTALITY || a.piece == Piece.TOTALITY_ENDS) && a.entity == payload.entity());
-            if (piece == Piece.TOTALITY && was != null && was.scale == payload.scale()) {
+            for (Active a : ACTIVE) if (a.piece == piece && a.entity == payload.entity()) was = a;
+            ACTIVE.removeIf(a -> TotalityArt.PIECES.contains(a.piece) && a.entity == payload.entity());
+            if ((piece == Piece.TOTALITY || piece == Piece.RINGFIRE) && was != null && was.scale == payload.scale()) {
                 ACTIVE.add(new Active(piece, payload.origin(), payload.target(), payload.scale(), payload.entity(), payload.seed(), Math.max(was.start, level.getGameTime() - TotalityArt.STANDS)));
                 return;
             }

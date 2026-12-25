@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * The places {@code body} may cut a door to, hung in an arc before them while they choose ({@code worldwalking/WholeSword}):
+ * The places {@code body} may cut a door to, hung in an arc before them while they choose ({@code worldwalking/BrokenBlade}):
  * the way they faced as it began, each place's colour, and which one they mean. No colours: they have chosen.
  */
 public record WorldcutPayload(int body, float yaw, int[] colours, int picked) implements CustomPacketPayload {

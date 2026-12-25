@@ -21,6 +21,8 @@ public final class EclipseSavedData extends SavedData {
     private long anchorDay = EclipseCalendar.UNANCHORED;
     /** The days between Eclipses that this calendar has been counted by, or 0 before the first tick. */
     private int intervalDays;
+    /** Eclipses of the calendar's since the last ring one, or {@link #NONE} while there has been neither ({@link #nextIsRing}). */
+    private long sinceRing = NONE;
 
     /** The old world's. */
     public static EclipseSavedData get(ServerLevel level) {
@@ -34,7 +36,7 @@ public final class EclipseSavedData extends SavedData {
         );
     }
 
-    private static EclipseSavedData load(
+    public static EclipseSavedData load(
             CompoundTag tag,
             HolderLookup.Provider registries
     ) {
@@ -47,7 +49,8 @@ public final class EclipseSavedData extends SavedData {
                     tag.getLong("start_game_time"),
                     tag.getInt("approach_ticks"),
                     tag.getInt("totality_ticks"),
-                    tag.getInt("departure_ticks")
+                    tag.getInt("departure_ticks"),
+                    tag.getBoolean("ring")
             );
         }
         data.lastEclipseDay = tag.contains("last_eclipse_day") ? tag.getLong("last_eclipse_day") : NONE;
@@ -55,6 +58,7 @@ public final class EclipseSavedData extends SavedData {
                 tag.getInt("announced_phase"), EclipseTimeline.Phase.values().length)];
         data.anchorDay = tag.contains("anchor_day") ? tag.getLong("anchor_day") : EclipseCalendar.UNANCHORED;
         data.intervalDays = tag.contains("interval_days") ? tag.getInt("interval_days") : BEFORE_IT_WAS_SAVED;
+        data.sinceRing = tag.contains("since_ring") ? tag.getLong("since_ring") : NONE;
         return data;
     }
 
@@ -69,11 +73,13 @@ public final class EclipseSavedData extends SavedData {
             tag.putInt("approach_ticks", timeline.approachTicks());
             tag.putInt("totality_ticks", timeline.totalityTicks());
             tag.putInt("departure_ticks", timeline.departureTicks());
+            tag.putBoolean("ring", timeline.ring());
         }
         tag.putLong("last_eclipse_day", lastEclipseDay);
         tag.putInt("announced_phase", announced.ordinal());
         tag.putLong("anchor_day", anchorDay);
         tag.putInt("interval_days", intervalDays);
+        tag.putLong("since_ring", sinceRing);
         return tag;
     }
 
@@ -90,6 +96,28 @@ public final class EclipseSavedData extends SavedData {
             intervalDays = days;
             setDirty();
         }
+    }
+
+    /**
+     * Whether the calendar's next Eclipse is a ring one, when one in {@code every} is (0: never). A world's first Eclipse never is,
+     * and its first ring comes in half the time: with five, it is the third Eclipse, and then every fifth.
+     */
+    public boolean nextIsRing(int every) {
+        return every > 0 && !neverEclipsed() && since(every) >= every - 1;
+    }
+
+    private long since(int every) { return sinceRing == NONE ? every / 2 : sinceRing; }
+
+    /** The calendar's next Eclipse is a ring one, or isn't, whatever the count had come to. */
+    public void ringNext(boolean ring, int every) {
+        sinceRing = ring ? Math.max(0, every - 1) : 0;
+        setDirty();
+    }
+
+    /** One of the calendar's own reached its middle: a ring, or not. */
+    public void counted(boolean ring, int every) {
+        sinceRing = ring ? 0 : since(every) + 1;
+        setDirty();
     }
 
     /** True until any Eclipse has begun here, by the calendar or by hand. */

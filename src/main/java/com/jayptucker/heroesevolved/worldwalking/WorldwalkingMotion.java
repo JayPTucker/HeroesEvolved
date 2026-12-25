@@ -14,12 +14,12 @@ import static com.jayptucker.heroesevolved.sword.KatanaMotion.*;
 
 /**
  * How Worldwalking's body moves: a duelist whose blade is part of them. The sword hand cuts and the other hand opens the
- * world. Four families. <b>The blade</b> (cuts, dash, throw, counter, the whole sword): drawn from low at the hip, the hips
+ * world. Four families. <b>The blade</b> (cuts, dash, throw, counter, the blade on its hilt): drawn from low at the hip, the hips
  * first, then the shoulders, then the arm, then the edge; the three cuts run on into each other, rising to the far shoulder,
  * falling from the near one, back across. They are written in the same angles as Hiro's sword ({@link KatanaMotion}), so
  * the shards sit in the hand exactly as the sword does and the cutting edge always leads. <b>The open hand</b> (exile,
  * borrowed ground, carry, catch): the empty hand reaches, closes and turns something heavy that isn't there, while the
- * blade waits behind. <b>In pieces</b> (step, sheathe, leap, broken): thrown apart, drawn in, whole again. <b>The heart</b>
+ * blade waits behind. <b>In pieces</b> (step, sheathe, leap, broken): thrown apart, drawn in, one body again. <b>The heart</b>
  * (skip, shatterpoint, drawing the sword out, the awakening): folded round the steel in the chest, then thrown open by it.
  * Arms: {@code client/WorldwalkingPoses}.
  */
@@ -66,6 +66,18 @@ public final class WorldwalkingMotion {
     public static float ends(ArmPose pose) {
         return switch (pose) { case WW_ONE_CUT -> WorldwalkingGeometry.ONE_CUT_AT + 1.6F; case WW_HEAVY -> WorldwalkingGeometry.HEAVY_AT + 1.2F;
             case WW_REND -> WorldwalkingGeometry.REND_AT + 3; case WW_WORLDCUT -> WorldwalkingGeometry.WORLDCUT_AT + 1; case WW_DASH -> 4.4F; default -> THROUGH; };
+    }
+
+    /**
+     * How far apart the pieces on the hilt are, of how far they hang apart at rest: a stroke flings them out along the
+     * blade, which is what gives it its reach, and they drift in again after it. They never come closer than at rest.
+     */
+    public static float spread(ArmPose pose, float age) {
+        float most = switch (pose) { case WW_HEAVY, WW_REND, WW_WORLDCUT -> 3.1F; case WW_GUARD -> 1.25F; default -> 1.7F; };
+        if (pose == ArmPose.WW_GUARD) return most;
+        if (!cut(pose)) return 1;
+        float from = begins(pose) - 1.5F, to = ends(pose);
+        return 1 + (most - 1) * Beats.ease(Ease.SMOOTH, Beats.between(age, from, from + 2.5F)) * (1 - Beats.ease(Ease.SMOOTH, Beats.between(age, to + 1, to + 7)));
     }
 
     // ---- The arms and the blade. The angles are KatanaMotion's: 0 ahead, 90 up, -90 down; the plane leans to the main side.
@@ -146,7 +158,7 @@ public final class WorldwalkingMotion {
             .to(4.4, off(blade(-42, -76, 72, 10, 12, 0), BACK), Ease.SNAP)
             .to(9, off(blade(-38, -66, 70, 10, 10, 0), BACK), Ease.SMOOTH);
 
-    // The whole sword: both hands, and time taken.
+    // The broken blade on its hilt: both hands, and time taken.
     private static final int H = WorldwalkingGeometry.HEAVY_AT, R = WorldwalkingGeometry.REND_AT, W = WorldwalkingGeometry.WORLDCUT_AT, P = WorldwalkingGeometry.PLANT_AT;
     private static final Strokes HEAVY = Strokes.from(both(off(blade(64, 120, 12, 10, 0, 0), RAISED), 0))
             .to(4, off(blade(120, 232, 14, 0, 0, 0), RAISED), Ease.SMOOTH)

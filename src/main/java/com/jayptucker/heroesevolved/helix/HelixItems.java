@@ -59,6 +59,12 @@ public final class HelixItems {
                     .requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(state -> 13)
                     .emissiveRendering((state, level, pos) -> true)));
 
+    /** A Block of Helixite that drank a ring of fire instead: gold gone to red heat, ringed. Made only by a ring Eclipse, one in five. */
+    public static final DeferredBlock<Block> RINGFIRE_HELIXITE = BLOCKS.register("ringfire_helixite",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(5F, 6F)
+                    .requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(state -> 15)
+                    .emissiveRendering((state, level, pos) -> true)));
+
     /** Glass with Helixite dust in it: a faint teal tint and a little light of its own. */
     public static final DeferredBlock<TransparentBlock> HELIXITE_GLASS = BLOCKS.register("helixite_glass",
             () -> new TransparentBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(0.6F, 3F)
@@ -73,6 +79,8 @@ public final class HelixItems {
             new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final DeferredItem<BlockItem> ECLIPSED_HELIXITE_ITEM = ITEMS.registerSimpleBlockItem(ECLIPSED_HELIXITE,
             new Item.Properties().rarity(Rarity.RARE));
+    public static final DeferredItem<BlockItem> RINGFIRE_HELIXITE_ITEM = ITEMS.registerSimpleBlockItem(RINGFIRE_HELIXITE,
+            new Item.Properties().rarity(Rarity.EPIC));
     public static final DeferredItem<BlockItem> HELIXITE_GLASS_ITEM = ITEMS.registerSimpleBlockItem(HELIXITE_GLASS);
     public static final DeferredItem<BlockItem> HELIXITE_LAMP_ITEM = ITEMS.registerSimpleBlockItem(HELIXITE_LAMP);
 
@@ -134,6 +142,7 @@ public final class HelixItems {
     public static void tab(CreativeModeTab.Output output) {
         output.accept(HELIXITE_BLOCK_ITEM.get());
         output.accept(ECLIPSED_HELIXITE_ITEM.get());
+        output.accept(RINGFIRE_HELIXITE_ITEM.get());
         output.accept(HELIXITE_GLASS_ITEM.get());
         output.accept(HELIXITE_LAMP_ITEM.get());
         output.accept(HELIX_COIL.get());

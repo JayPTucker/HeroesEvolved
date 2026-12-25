@@ -348,6 +348,25 @@ def core(path, palette, seed):
     png(path, outline(px, (38, 22, 8)))
 
 
+def ringfire_core(path):
+    """The core a ring of fire makes: no bead of ore, but the ring itself, a black moon with the sun burning all round it."""
+    fire = [(150, 34, 12), (236, 92, 22), (255, 168, 58), (255, 228, 150), (255, 252, 232)]
+    px = canvas()
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+            if r <= 2.9:
+                put(px, x, y, (16, 10, 14) if r <= 2.2 else (54, 18, 12))
+            elif r <= 4.3:
+                put(px, x, y, fire[4] if dx + dy < 0 else fire[3])
+            elif r <= 5.3:
+                put(px, x, y, fire[2] if dx + dy < 2 else fire[1])
+            elif r <= 5.3 + 1.7 * max(0, math.sin(a * 4 + .6)) ** .7:
+                put(px, x, y, fire[1] if dx + dy < 0 else fire[0])
+    png(path, outline(px, (52, 14, 8)))
+
+
 BOOTS = ["", "", "", "",
          ".####......####.",
          ".####......####.",
@@ -419,6 +438,7 @@ def main():
     magnet(tex / "item/polarite_magnet_on.png", True)
     for i, (name, palette) in enumerate((("polarite", [NORTH[0], POLARITE[1], POLARITE[2], SOUTH[2]]), ("dayglass", DAYGLASS), ("ballast", BALLAST), ("nightglass", NIGHTGLASS))):
         core(tex / f"item/{name}_core.png", palette, 50 + i)
+    ringfire_core(tex / "item/ringfire_core.png")
     boots(); worn_boots()
     if len(sys.argv) > 1:
         from PIL import Image, ImageDraw

@@ -95,6 +95,38 @@ public final class CompatPreviewJei implements IModPlugin {
                 .ifPresent(type -> runtime.getRecipesGui().showTypes(List.of(type)));
     }
 
+    /** Opens the page of {@code type} whose name is {@code id}, or its first. */
+    static void showRecipe(String type, String id) {
+        runtime.getRecipeManager().getRecipeType(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, type)).ifPresent(t -> showRecipe(t, id));
+    }
+
+    private static <T> void showRecipe(mezz.jei.api.recipe.RecipeType<T> type, String id) {
+        var category = runtime.getRecipeManager().getRecipeCategory(type);
+        runtime.getRecipesGui().showRecipes(category, recipes(category, id), List.of());
+    }
+
+    private static <T> List<T> recipes(mezz.jei.api.recipe.category.IRecipeCategory<T> category, String id) {
+        return runtime.getRecipeManager().createRecipeLookup(category.getRecipeType()).get()
+                .filter(r -> id.isEmpty() || category.getRegistryName(r).getPath().endsWith("/" + id)).toList();
+    }
+
+    /** Presses the + button of that page for the open menu: false if JEI has none, or it won't. */
+    static boolean transfer(String type, String id) {
+        return runtime.getRecipeManager().getRecipeType(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, type)).map(t -> transfer(t, id)).orElse(false);
+    }
+
+    private static <T> boolean transfer(mezz.jei.api.recipe.RecipeType<T> type, String id) {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        var category = runtime.getRecipeManager().getRecipeCategory(type);
+        T recipe = recipes(category, id).getFirst();
+        var layout = runtime.getRecipeManager().createRecipeLayoutDrawable(category, recipe, runtime.getJeiHelpers().getFocusFactory().getEmptyFocusGroup());
+        var handler = runtime.getRecipeTransferManager().getRecipeTransferHandler(player.containerMenu, category);
+        if (layout.isEmpty() || handler.isEmpty()) return false;
+        var error = handler.get().transferRecipe(player.containerMenu, recipe, layout.get().getRecipeSlotsView(), player, false, false);
+        if (error != null) { PreviewQuiet.report("MACHINES JEI says: " + error.getType()); if (!error.getType().allowsTransfer) return false; }
+        return handler.get().transferRecipe(player.containerMenu, recipe, layout.get().getRecipeSlotsView(), player, false, true) == null;
+    }
+
     static void showRecipesFor(ItemLike item) {
         runtime.getRecipesGui().show(runtime.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.OUTPUT,
                 VanillaTypes.ITEM_STACK, new ItemStack(item)));

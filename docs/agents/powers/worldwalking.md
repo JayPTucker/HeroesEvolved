@@ -20,7 +20,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 | Walking in the old land | `Walk`, `OldGround`, `mixin/OldLandCollisionMixin`, `mixin/OldLandStepMixin`; drawn by `OldWalkView` |
 | Where this power may put anybody down | `Footing`, the one place to ask |
 | The skipped heartbeat | `Heartbeat`, `mixin/TemporalMobAnimationMixin` |
-| The whole sword and its five keys | `WholeSword`, `Doors` (Worldcut, Crossroads), `Pick`, `Waymarks` |
+| The broken blade on Hiro's hilt (from Level 20) and its five keys | `BrokenBlade`, `Doors` (Worldcut, Crossroads), `Pick`, `Waymarks` |
 | What is saved: waymarks, places stood in, the Pocket | `WalkerData` |
 | Who carries the shards, when it goes to sleep in them, the dawn it wakes at | `Bearer` (kept in `newworld/NewWorldData` and `WalkerData`), asked by `endgame/LastCut.burst`, `newworld/Crossing` and `PowerOwnershipEvents.login` |
 | How it wakes | `Waking`, run by `intro/PowerIntroService`; drawn by `WorldwalkingWakeArt` (`Piece.WW_WAKE`) |
@@ -137,6 +137,21 @@ empty. They fell the whole walk, through this world, and came out under it: 113 
 4. **What a cut strikes answers:** a silver flash, a pane on the struck face that falls away, a violet glint.
 5. **One place behind every seam,** always in the evening light of the day they left.
 
+## Never whole again
+
+The user, December 25, 2026: "I don't think Hiro's sword should ever be whole again. Ruins the purpose of Worldwalking's
+powers". The first build made it whole twice: in the awakening's film, and from Level 20 on the hilt. Both show its
+pieces together and never joined now. Whatever comes later (the Seam, a relic, a film) keeps to this:
+
+- **The gaps are what cut.** Between two pieces there is clear air and violet light, never steel, and never a bridge of
+  light that fills the place of a missing piece: from a few blocks off that read as a whole blade too.
+- **No two pieces line up.** Each stands a little askew (`ShardBlade.onHilt`, `WorldwalkingWakeArt.near`), with a broken
+  slant at both ends. Pieces cut square and set straight look like one blade with lines on it, however wide the gaps.
+- **A piece that arrives is stopped,** short of the one before, and thrown back. Nothing clicks into place.
+- **A long cut is many cuts side by side,** one for each piece out (`WorldwalkingGreatArt.strokes`), never one sheet.
+- Before the last cut, the sword in the old world is Hiro's and unbroken. An admin who sends the story back to before
+  that cut gets it so again: it hasn't happened yet.
+
 ## The blade in the hand
 
 It is held and turned exactly as Hiro's sword is (the user asked twice that it face the right way). `ShardBlade` draws in
@@ -148,7 +163,7 @@ the sword's hold changes both; never give the shards a hold of their own.
 
 `WorldwalkingMotion` bends all 46 gestures; arms in `client/WorldwalkingPoses`. Four families: **the blade** (hips,
 shoulders, arm, edge, each cut running on into the next), **the open hand** (the empty hand turns something heavy that
-isn't there while the blade waits), **in pieces** (thrown apart, drawn in, whole) and **the heart** (folded round the
+isn't there while the blade waits), **in pieces** (thrown apart, drawn in, together again) and **the heart** (folded round the
 steel, then thrown open by it).
 
 ## Reusable patterns

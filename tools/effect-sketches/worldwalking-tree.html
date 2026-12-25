@@ -58,7 +58,7 @@ li{margin:4px 0;font-size:15px}
 <li><b>The blade follows your mouse.</b> The hilt turns its broken blade toward your cursor, and where you point a small seam opens, so you can look round the old land behind the chart. Leave, and the blade goes back to rest.</li>
 <li><b>Your heart skips.</b> Every so often the hilt beats twice, glass gathers round it, and for a moment everything stops. Click the hilt (or the button) to make it happen, as the Skip node does. Steady Beat, once learned, makes it rarer.</li>
 <li><b>Nodes are shards:</b> learned ones are bright steel with a violet glow; ones you can learn now pulse violet; ones not open yet are dark glass. Learning one runs a sheen out along its seam.</li>
-<li><b>The blade grows with you:</b> 3, 5, 7, then 9 of its nine places are steel at Levels 1, 10, 20 and 30, as in the body. From Level 20, when you can draw the whole sword, the places still missing are violet light; at 30 it is whole but for its glowing cracks.</li>
+<li><b>The blade grows with you:</b> 3, 5, 7, then 9 of its nine places are steel at Levels 1, 10, 20 and 30, as in the body. The pieces never touch: Hiro's sword is never whole again. From Level 20, when they answer his hilt, a place still missing is a gap with a point of light in it.</li>
 </ul>
 <h2>Kinds of node</h2>
 <div class="legend">
@@ -192,7 +192,7 @@ li{margin:4px 0;font-size:15px}
   // ---- the panel
   function show(n) {
     if (!n) {
-      info.innerHTML = `<h3>Worldwalking</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it. Every branch opens on the same old land.</p><p>The five moves come with your Level, outside this chart: Drawing Cut and Step Aside at 1, Sheathe at 3, Exile at 6, Borrowed Ground at 10, and the whole sword at 20. So does getting around: throw a shard and step to it, or hold Step Aside to walk in the old land.</p>`;
+      info.innerHTML = `<h3>Worldwalking</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it. Every branch opens on the same old land.</p><p>The five moves come with your Level, outside this chart: Drawing Cut and Step Aside at 1, Sheathe at 3, Exile at 6, Borrowed Ground at 10, and the pieces on Hiro’s hilt at 20. So does getting around: throw a shard and step to it, or hold Step Aside to walk in the old land.</p>`;
       return;
     }
     const state = learned.has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
@@ -431,33 +431,32 @@ li{margin:4px 0;font-size:15px}
       ring: (b, i) => ringR(i), learned: n => learned.has(n), only: R < 200 ? [hover, picked] : null });
   }
 
-  /** The hilt in the middle: it turns its broken blade toward the cursor; 3, 5, 7 or 9 of its places steel by Level, the rest violet light from 20, cracks at 30. */
+  /** The hilt in the middle: it turns its broken blade toward the cursor; 3, 5, 7 or 9 of its places steel by Level, each apart from the next; from 20 a point of light in the rest. */
   function hilt(t) {
     const a = blade.a, dx = Math.cos(a), dy = Math.sin(a), px = -dy, py = dx;
     const P = (f, s) => [cx + dx * f + px * s, cy + dy * f + py * s];
     const poly = (pts, fill) => { ctx.fillStyle = fill; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fill(); };
     add();
     blob(cx, cy, R * 0.2, VIOLET_D, 0.32);
-    const n = 9, have = lv >= 30 ? 9 : lv >= 20 ? 7 : lv >= 10 ? 5 : 3, L0 = R * 0.014, L = R * 0.185, W0 = R * 0.024;
-    const Wd = s => W0 * (1 - 0.55 * s);
-    // the places the shards fill, nearest the hilt first; from Level 20 the rest are violet light (the reformed sword)
+    const n = 9, have = lv >= 30 ? 9 : lv >= 20 ? 7 : lv >= 10 ? 5 : 3, L0 = R * 0.018, L = R * 0.195, W0 = R * 0.026;
+    const Wd = s => W0 * (1 - 0.5 * s);
+    // the places the shards fill, nearest the hilt first; they never join, and a third of the blade is air
     const order = [0, 1, 2, 4, 5, 7, 8, 3, 6], steel = new Set(order.slice(0, have));
     for (let i = 0; i < n; i++) {
-      const s0 = i / n + 0.09 / n, s1 = (i + 1) / n - 0.09 / n, off = (hash1(i * 3.7 + 1) - 0.5) * W0 * 0.35, tw = (hash1(i * 5.3) - 0.5) * 0.35;
+      const s0 = (i + 0.18) / n, s1 = (i + 0.82) / n, off = (hash1(i * 3.7 + 1) - 0.5) * W0 * 0.42 + 0.08 * W0 * Math.sin(t * 0.9 + i * 2.1), tw = (hash1(i * 5.3) - 0.5) * 0.6, lo = (hash1(i * 7.1) - 0.5) * W0 * 0.42, hi = i === n - 1 ? 0 : (hash1(i * 7.1 + 7.1) - 0.5) * W0 * 0.42;
       const f0 = L0 + L * s0, f1 = L0 + L * s1, last = i === n - 1;
-      const pts = [P(f0, Wd(s0) + off + tw * 4), P(f1, last ? off * 0.3 : Wd(s1) + off - tw * 4), P(last ? f1 + L / n * 0.4 : f1, off), P(f1, last ? off * 0.3 : -Wd(s1) + off + tw * 3), P(f0, -Wd(s0) + off - tw * 3)];
+      const pts = [P(f0 + lo, Wd(s0) + off + tw * 4), P(f1 + hi, last ? off * 0.3 : Wd(s1) + off - tw * 4), P(last ? f1 + L / n * 0.4 : f1, off), P(f1 - hi, last ? off * 0.3 : -Wd(s1) + off + tw * 3), P(f0 - lo, -Wd(s0) + off - tw * 3)];
       if (steel.has(i)) {
         over();
         poly([pts[0], pts[1], pts[2], P(f0, off)], rgba(STEEL, 1));
         poly([P(f0, off), pts[2], pts[3], pts[4]], rgba(STEEL_D, 1));
         add();
-        if (lv >= 30) { const q = (f0 + f1) / 2, cw = Wd((s0 + s1) / 2); poly([P(q - 1.2, cw), P(q + 1.2, cw), P(q + 0.6 * Math.sin(i), off)], rgba(WHITE, 0.95)); blob(...P(q, cw * 0.5), W0 * 0.9, VIOLET, 0.7); }
       } else if (lv >= 20) {
         add();
-        poly(pts, rgba('200,170,255', 0.42 + 0.12 * Math.sin(t * 2 + i)));
-        blob(...P((f0 + f1) / 2, off), W0 * 1.8, VIOLET, 0.55);
+        const g = 0.5 + 0.14 * Math.sin(t * 2 + i);
+        blob(...P((f0 + f1) / 2, 0), W0 * 1.1, VIOLET, 0.8 * g); blob(...P((f0 + f1) / 2, 0), W0 * 0.4, WHITE, g);
       }
-      if (i < n - 1 && (steel.has(i) || lv >= 20)) { const gx = P(L0 + L * (i + 1) / n, off); blob(...gx, W0 * 2.4, VIOLET, 0.75); blob(...gx, W0 * 0.8, WHITE, 0.8); }
+      if (i < n - 1 && (steel.has(i) || lv >= 20)) { const gx = P(L0 + L * (i + 1) / n, 0); blob(...gx, W0 * 0.9, VIOLET, 0.5); blob(...gx, W0 * 0.3, WHITE, 0.6); }
     }
     blob(...P(L0 + L * 1.03, 0), W0 * 1.4, WHITE, 0.6 + 0.4 * Math.sin(t * 2.6));
     // the guard, the grip and the pommel

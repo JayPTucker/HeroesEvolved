@@ -43,6 +43,10 @@ import java.util.List;
  * whose first Eclipse comes {@link #FIRST_AFTER_LANDFALL} days after the first landfall and whose totality gives one of
  * the new powers to everyone under it who has none ({@code newpower/Sleepers.totality}), for as long as it is dark. A
  * method that names no sky is about the old world's.
+ *
+ * <p>Now and then ({@link EclipseSavedData#nextIsRing}) the calendar's Eclipse is a <b>ring of fire</b>: the moon is too far off to
+ * cover the sun, so its middle is a {@link Phase#RING} and not totality. It hands out powers and charges Helixite as totality does,
+ * but nothing goes dark: no power falls silent, no blackout comes, and everyone out under it is stronger ({@link Ringlight}).
  */
 public final class EclipseService {
     private static final ResourceLocation SOMETHING_FEELS_DIFFERENT_ADVANCEMENT =
@@ -115,7 +119,7 @@ public final class EclipseService {
                 end(server, sky);
             } else if (phase != eclipseData.announced()) {
                 enterPhase(server, sky, eclipseData, phase);
-            } else if (phase == Phase.TOTALITY && sky == EclipseSky.NEW && gameTime % GIVES_EVERY == 0) {
+            } else if (phase.middle() && sky == EclipseSky.NEW && gameTime % GIVES_EVERY == 0) {
                 handOutNewPowers(server, witnesses(server, sky));
             }
             return;
@@ -127,13 +131,13 @@ public final class EclipseService {
             return;
         }
 
-        EclipseTimeline planned = configuredTimeline(0);
+        EclipseTimeline planned = configuredTimeline(0, false);
         long sinceFirstContact = EclipseCalendar.timeOfDay(dayTime)
                 - EclipseCalendar.firstContactTimeOfDay(planned.approachTicks(), planned.totalityTicks());
 
         // A server that comes up mid-Eclipse joins it in progress, so the peak still lands at noon.
         if (sinceFirstContact >= 0 && sinceFirstContact < planned.endGameTime()) {
-            begin(server, sky, configuredTimeline(gameTime - sinceFirstContact), day);
+            begin(server, sky, configuredTimeline(gameTime - sinceFirstContact, nextIsRing(eclipseData)), day);
         }
     }
 
@@ -163,7 +167,7 @@ public final class EclipseService {
 
     static boolean catchUp(EclipseSky sky, EclipseSavedData data, long from, long to) {
         if (to - from <= JUMP || data.neverEclipsed() && data.anchorDay() == EclipseCalendar.UNANCHORED) return false;
-        EclipseTimeline planned = configuredTimeline(0);
+        EclipseTimeline planned = configuredTimeline(0, false);
         long over = EclipseCalendar.PEAK_TIME_OF_DAY + planned.totalityTicks() / 2;
         long missed = -1;
         for (long e = EclipseCalendar.nextEclipseDay(sky, EclipseCalendar.day(from)); e * EclipseCalendar.TICKS_PER_DAY + over <= to;
@@ -265,35 +269,44 @@ public final class EclipseService {
     /** Starts a full Eclipse now, from first contact. */
     public static boolean start(MinecraftServer server) { return start(server, EclipseSky.OLD); }
 
-    public static boolean start(MinecraftServer server, EclipseSky sky) {
+    public static boolean start(MinecraftServer server, EclipseSky sky) { return start(server, sky, false); }
+
+    /** The same, all the way dark or, {@code ring}, a ring of fire. */
+    public static boolean start(MinecraftServer server, EclipseSky sky, boolean ring) {
         if (isActive(server, sky)) {
             return false;
         }
 
         ServerLevel level = server.overworld();
-        begin(server, sky, configuredTimeline(level.getGameTime()), EclipseCalendar.day(level.getDayTime()));
+        begin(server, sky, configuredTimeline(level.getGameTime(), ring), EclipseCalendar.day(level.getDayTime()));
         return true;
     }
 
     /** Jumps straight to totality, starting an Eclipse if needed. Used by admins and tests. */
     public static boolean beginTotality(MinecraftServer server) { return beginTotality(server, EclipseSky.OLD); }
 
-    public static boolean beginTotality(MinecraftServer server, EclipseSky sky) {
+    public static boolean beginTotality(MinecraftServer server, EclipseSky sky) { return beginMiddle(server, sky, false); }
+
+    /** The same for a ring of fire: straight to the ring, from whatever is over that sun now. */
+    public static boolean beginRing(MinecraftServer server, EclipseSky sky) { return beginMiddle(server, sky, true); }
+
+    private static boolean beginMiddle(MinecraftServer server, EclipseSky sky, boolean ring) {
         ServerLevel level = server.overworld();
         EclipseSavedData eclipseData = EclipseSavedData.get(server, sky);
+        Phase middle = ring ? Phase.RING : Phase.TOTALITY;
 
-        if (phase(server, sky) == Phase.TOTALITY) {
+        if (phase(server, sky) == middle) {
             return false;
         }
 
         EclipseTimeline timeline = configuredTimeline(
-                level.getGameTime() - HeroesEvolvedConfig.COMMON.eclipseApproachTicks.get());
+                level.getGameTime() - HeroesEvolvedConfig.COMMON.eclipseApproachTicks.get(), ring);
 
         if (eclipseData.isActive()) {
             eclipseData.retime(timeline);
-            enterPhase(server, sky, eclipseData, Phase.TOTALITY);
+            enterPhase(server, sky, eclipseData, middle);
         } else {
-            // begin(...) already enters totality: entering it again said it twice and handed out powers twice.
+            // begin(...) already enters the middle: entering it again said it twice and handed out powers twice.
             begin(server, sky, timeline, EclipseCalendar.day(level.getDayTime()));
         }
         return true;
@@ -330,6 +343,28 @@ public final class EclipseService {
 
     public static boolean isTotality(MinecraftServer server, EclipseSky sky) {
         return phase(server, sky) == Phase.TOTALITY;
+    }
+
+    /** Whether the Eclipse over that sun now is a ring of fire, from its first bite to its last. */
+    public static boolean isRing(MinecraftServer server, EclipseSky sky) {
+        EclipseSavedData data = EclipseSavedData.get(server, sky);
+        return data.isActive() && data.timeline().ring();
+    }
+
+    /** Whether the calendar's next Eclipse there is a ring of fire. */
+    public static boolean nextIsRing(MinecraftServer server, EclipseSky sky) { return nextIsRing(EclipseSavedData.get(server, sky)); }
+
+    private static boolean nextIsRing(EclipseSavedData data) { return data.nextIsRing(HeroesEvolvedConfig.COMMON.eclipseRingEvery.get()); }
+
+    /** The next of the calendar's Eclipses there is a ring of fire after all, or is not (the console). */
+    public static String setNextRing(MinecraftServer server, EclipseSky sky, boolean ring) {
+        int every = HeroesEvolvedConfig.COMMON.eclipseRingEvery.get();
+        if (ring && every <= 0) return "Rings of fire are switched off (eclipse.ringEvery is 0). Start one now if you want to see it.";
+        EclipseSavedData data = EclipseSavedData.get(server, sky);
+        if (ring && data.neverEclipsed()) return "A world's first Eclipse is never a ring of fire. Start one now if you want to see it.";
+        data.ringNext(ring, every);
+        EclipseVisualSyncService.syncToAll(server);
+        return describe(server, sky).getString();
     }
 
     /** Puts the next Eclipse at noon tomorrow, and the cycle on from there (the console). */
@@ -384,7 +419,8 @@ public final class EclipseService {
         long now = level.getGameTime();
 
         return switch (timeline.phaseAt(now)) {
-            case APPROACH -> Component.literal("Eclipse approaching totality: " + seconds(timeline.totalityStart() - now) + " left.");
+            case APPROACH -> Component.literal((timeline.ring() ? "Ring of fire coming: " : "Eclipse approaching totality: ") + seconds(timeline.totalityStart() - now) + " left.");
+            case RING -> Component.literal("Ring of fire: powers work, and everyone out under it is stronger, for " + seconds(timeline.totalityEnd() - now) + ".");
             case TOTALITY -> Component.literal("Totality: powers suppressed for " + seconds(timeline.totalityEnd() - now) + ".");
             case DEPARTURE -> Component.literal("Eclipse departing: " + seconds(timeline.endGameTime() - now) + " left.");
             case NONE -> {
@@ -396,8 +432,9 @@ public final class EclipseService {
                 String why = eclipseData.neverEclipsed() ? sky == EclipseSky.NEW ? " That world's first." : eclipseData.anchorDay() != EclipseCalendar.UNANCHORED
                         ? " The world's first, set by the first walk out of the bunker."
                         : " The world's first; it moves to the day after the first walk out of the bunker." : "";
+                String peak = nextIsRing(eclipseData) ? "a ring of fire at noon" : "totality at noon";
                 yield Component.literal("No Eclipse is active. Next Eclipse: day " + (next + 1)
-                        + (next == today ? " (today, totality at noon)." : " (in " + (next - today) + " days, totality at noon).") + why);
+                        + (next == today ? " (today, " + peak + ")." : " (in " + (next - today) + " days, " + peak + ").") + why);
             }
         };
     }
@@ -411,7 +448,7 @@ public final class EclipseService {
     }
 
     /**
-     * Totality's hand-out. While the world has no power yet, one player chosen at random from
+     * Totality's hand-out, or a ring of fire's. While the world has no power yet, one player chosen at random from
      * {@code online} receives Space-Time Manipulation first; then everyone gets their usual roll.
      */
     public static void handOutPowers(MinecraftServer server, List<ServerPlayer> online) {
@@ -438,11 +475,11 @@ public final class EclipseService {
                 != EclipseSavedData.get(server.overworld()).eclipseId();
     }
 
-    /** Gives an eligible player one roll for the current totality. */
+    /** Gives an eligible player one roll for the current totality, or ring. */
     public static boolean tryAssignDormantAbility(ServerPlayer player) {
         MinecraftServer server = player.getServer();
 
-        if (server == null || !isTotality(server) || !canRoll(server, player)) {
+        if (server == null || !phase(server).middle() || !canRoll(server, player)) {
             return false;
         }
 
@@ -496,18 +533,20 @@ public final class EclipseService {
 
     /** The chosen feel it; nobody is told what it is, or that it waits for a fight. */
     private static void chosen(MinecraftServer server, ServerPlayer player) {
-        player.sendSystemMessage(Component.literal("Something in your blood answers the dark.")
-                .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+        boolean ring = phaseOver(player.serverLevel()) == Phase.RING;
+        player.sendSystemMessage(Component.literal("Something in your blood answers the " + (ring ? "fire." : "dark."))
+                .withStyle(ring ? ChatFormatting.GOLD : ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
         player.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0F, 0.8F);
         awardSomethingFeelsDifferent(server, player);
     }
 
-    private static EclipseTimeline configuredTimeline(long startGameTime) {
+    private static EclipseTimeline configuredTimeline(long startGameTime, boolean ring) {
         return new EclipseTimeline(
                 startGameTime,
                 HeroesEvolvedConfig.COMMON.eclipseApproachTicks.get(),
                 HeroesEvolvedConfig.COMMON.eclipseTotalityTicks.get(),
-                HeroesEvolvedConfig.COMMON.eclipseDepartureTicks.get()
+                HeroesEvolvedConfig.COMMON.eclipseDepartureTicks.get(),
+                ring
         );
     }
 
@@ -535,11 +574,24 @@ public final class EclipseService {
 
     private static void enterPhase(MinecraftServer server, EclipseSky sky, EclipseSavedData eclipseData, Phase phase) {
         eclipseData.announce(phase);
-        boolean fresh = sky == EclipseSky.NEW;
+        boolean fresh = sky == EclipseSky.NEW, ring = eclipseData.timeline().ring();
+        // (An Eclipse an admin starts on some other day is not one of the calendar's, and puts off no ring.)
+        if (phase.middle() && EclipseCalendar.isEclipseDay(sky, eclipseData.lastEclipseDay()))
+            eclipseData.counted(ring, HeroesEvolvedConfig.COMMON.eclipseRingEvery.get());
 
         switch (phase) {
-            case APPROACH -> say(server, sky, Component.literal(fresh ? "The moon takes its first bite out of the wounded sun..."
-                    : "The moon takes its first bite out of the sun..."));
+            case APPROACH -> say(server, sky, Component.literal("The moon takes its first bite out of the " + (fresh ? "wounded " : "") + "sun"
+                    + (ring ? ". It looks small today, too small to cover it." : "...")));
+            case RING -> {
+                say(server, sky, Component.literal("A ring of fire. The sun burns all the way round the moon, and whoever stands in its light is stronger.").withStyle(ChatFormatting.GOLD));
+
+                for (ServerPlayer player : witnesses(server, sky)) {
+                    player.playNotifySound(SoundEvents.BEACON_POWER_SELECT, SoundSource.AMBIENT, 1.0F, 0.6F);
+                }
+
+                if (fresh) handOutNewPowers(server, witnesses(server, sky));
+                else handOutPowers(server, witnesses(server, sky));
+            }
             case TOTALITY -> {
                 say(server, sky, Component.literal("Totality. The sun is gone, and every power " + (fresh ? "under it" : "on Earth") + " falls silent.").withStyle(ChatFormatting.DARK_AQUA));
 
@@ -551,7 +603,8 @@ public final class EclipseService {
                 else handOutPowers(server, witnesses(server, sky));
             }
             case DEPARTURE -> {
-                say(server, sky, Component.literal("A diamond of light breaks the dark. The sun, and your powers, return."));
+                say(server, sky, Component.literal(ring ? "The ring breaks, and its strength goes with it. The moon slides off the sun."
+                        : "A diamond of light breaks the dark. The sun, and your powers, return."));
 
                 for (ServerPlayer player : witnesses(server, sky)) {
                     player.playNotifySound(SoundEvents.BEACON_ACTIVATE, SoundSource.AMBIENT, 1.0F, 0.7F);

@@ -17,7 +17,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -61,7 +60,7 @@ public final class EclipseArmourGameTests {
     }
 
     private static int pattern(String id) {
-        for (int i = 0; i < SuitPatterns.all().size(); i++) if (SuitPatterns.all().get(i).id().equals(id)) return i;
+        for (int i = 0; i < SuitPatterns.all().size(); i++) if (SuitPatterns.all().get(i).id.equals(id)) return i;
         throw new AssertionError("no pattern " + id);
     }
 
@@ -72,31 +71,34 @@ public final class EclipseArmourGameTests {
         var level = h.getLevel();
         try {
             level.setBlockAndUpdate(at, SuitItems.SUIT_FABRICATOR.get().defaultBlockState());
-            ((SuitFabricatorBlockEntity) level.getBlockEntity(at)).charge();
-            SuitFabricatorMenu menu = new SuitFabricatorMenu(0, smith.getInventory(), ContainerLevelAccess.create(level, at));
+            var bench = (SuitFabricatorBlockEntity) level.getBlockEntity(at);
+            bench.charge();
+            SuitFabricatorMenu menu = (SuitFabricatorMenu) bench.createMenu(0, smith.getInventory(), smith);
             ItemStack chest = new ItemStack(Items.NETHERITE_CHESTPLATE);
             chest.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION), 4);
             chest.setDamageValue(50);
-            menu.input().setItem(0, chest);
-            menu.input().setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 3));
+            bench.setItem(0, chest);
+            bench.setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 3));
             menu.clickMenuButton(smith, pattern("eclipse_cuirass"));
-            h.assertTrue(menu.result().isEmpty(), "Three plates are one short of a cuirass: " + menu.result());
-            menu.input().setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 5));
-            h.assertTrue(menu.result().isEmpty(), "Without a Nether Star there is no cuirass: " + menu.result());
-            menu.input().setItem(2, new ItemStack(Items.NETHER_STAR));
-            ItemStack made = menu.result();
+            h.assertTrue("materials".equals(menu.wants()), "Three plates are one short of a cuirass: " + menu.wants());
+            bench.setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 5));
+            h.assertTrue("materials".equals(menu.wants()), "Without a Nether Star there is no cuirass: " + menu.wants());
+            bench.setItem(2, new ItemStack(Items.NETHER_STAR));
+            h.assertTrue(menu.clickMenuButton(smith, SuitFabricatorMenu.PRESS), "With one there is: " + menu.wants());
+            for (int i = 0; i < SuitFabricatorBlockEntity.PRESS_TICKS; i++) SuitFabricatorBlockEntity.serverTick(level, at, bench.getBlockState(), bench);
+            ItemStack made = bench.getItem(SuitFabricatorMenu.RESULT);
             var protection = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION);
             h.assertTrue(made.is(HelixItems.ECLIPSE_CUIRASS.get()), "Four plates over a netherite chestplate: an Eclipse Chestplate (" + made + ")");
             h.assertTrue(made.getEnchantmentLevel(protection) == 4 && made.getDamageValue() == 50,
                     "It keeps the chestplate's Protection IV and its wear: " + made.getEnchantments() + ", " + made.getDamageValue());
             h.assertTrue(EclipseArmour.charge(made) == 0, "It comes out dormant");
-            menu.slots.get(SuitFabricatorMenu.RESULT).onTake(smith, made);
-            h.assertTrue(menu.input().getItem(0).isEmpty() && menu.input().getItem(1).getCount() == 1 && menu.input().getItem(2).isEmpty(),
-                    "Pressing it uses the chestplate, four plates and the star: " + menu.input().getItem(1) + ", " + menu.input().getItem(2));
+            h.assertTrue(bench.getItem(0).isEmpty() && bench.getItem(1).getCount() == 1 && bench.getItem(2).isEmpty(),
+                    "Pressing it uses the chestplate, four plates and the star: " + bench.getItem(1) + ", " + bench.getItem(2));
+            bench.setItem(SuitFabricatorMenu.RESULT, ItemStack.EMPTY);
             menu.clickMenuButton(smith, pattern("eclipse_helm"));
-            menu.input().setItem(0, new ItemStack(Items.DIAMOND_HELMET));
-            menu.input().setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 2));
-            h.assertTrue(menu.result().isEmpty(), "Only netherite takes the plates");
+            bench.setItem(0, new ItemStack(Items.DIAMOND_HELMET));
+            bench.setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 2));
+            h.assertTrue("materials".equals(menu.wants()), "Only netherite takes the plates");
             h.succeed();
         } finally { gone(smith); level.removeBlock(at, false); }
     }

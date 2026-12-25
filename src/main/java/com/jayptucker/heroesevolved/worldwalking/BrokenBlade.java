@@ -38,13 +38,15 @@ import static com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.*;
 import static com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.*;
 
 /**
- * The whole sword (from Level 20): Hiro's blade drawn out of the bearer's own chest with its own hilt, every shard in it.
- * The five keys become the same five ideas, heavier and lasting: Heavy Cut, Worldcut, Rend, Turn Aside, Waymark. While the
- * shards rest in the blade the heart doesn't skip and the body can't come apart; the cracks show on the steel, and a blade
- * that cracks through bursts back into them.
+ * The broken blade (from Level 20): the pieces of Hiro's sword drawn out of the bearer's own chest with its own hilt. They
+ * hang over it where the blade was, each apart from the next, and never join: <b>the sword is never whole again</b> (the
+ * user, December 25, 2026), and what is between the pieces is what cuts the world. As a stroke falls they fly further
+ * apart, so it reaches further ({@link WorldwalkingGeometry#spread}). The five keys become the same five ideas, longer and
+ * lasting: Long Cut, Worldcut, Rend, Turn Aside, Waymark. While the shards hang on the hilt the heart doesn't skip and the
+ * body can't come apart; the cracks show on the steel, and a blade that cracks through bursts back into them.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
-public final class WholeSword {
+public final class BrokenBlade {
     public static final int LEVEL = 20;
     /** Two heavy cuts closer together than this strain the steel; a blow this hard cracks it as it is turned aside. */
     private static final int STEADY = 40;
@@ -54,7 +56,7 @@ public final class WholeSword {
     private static final class Drawn { ServerPlayer p; long lastHeavy = -1000; }
     private static final Map<UUID, Drawn> DRAWN_NOW = new HashMap<>();
 
-    private WholeSword() {}
+    private BrokenBlade() {}
 
     public static boolean drawn(ServerPlayer p) { Drawn d = DRAWN_NOW.get(p.getUUID()); return d != null && d.p == p; }
     /** In the middle of coming out or going back. */
@@ -63,7 +65,7 @@ public final class WholeSword {
 
     // ---- Out of the chest, and back
 
-    /** The hilt used: pressed to the heart, the sword comes out of them; used again, it goes back. */
+    /** The hilt used: pressed to the heart, the pieces come out of them after it; used again, they go back. */
     public static boolean use(ServerPlayer p) {
         if (!NewPowers.wields(p, NewPowers.WORLDWALKING) || p.isSpectator() || Walk.walking(p)) return false;
         if (level(p) < LEVEL) { p.displayClientMessage(net.minecraft.network.chat.Component.translatable("worldwalking.heroesevolved.level", LEVEL), true); return false; }
@@ -73,7 +75,7 @@ public final class WholeSword {
         Drawn d = new Drawn();
         d.p = p;
         DRAWN_NOW.put(p.getUUID(), d);
-        // Every one that is out comes home first: the sword needs all of them.
+        // Every one that is out comes home first: the hilt calls all of them.
         for (Seams.Seam s : Seams.of(p)) if (s.shard >= 0) Sheathe.fade(s);
         Casts.stop(p, DrawingCut.Cut.class); Casts.stop(p, StepAside.Scatter.class);
         OldLand.use(p);
@@ -87,14 +89,14 @@ public final class WholeSword {
         d.p = p;
         DRAWN_NOW.put(p.getUUID(), d);
         WorldwalkingService.draw(p);
-        flag(p, WHOLE, true);
+        flag(p, ON_HILT, true);
     }
 
     private static final class Out extends Casts.Cast {
         Out(ServerPlayer p) {
             super(p, NewPowers.WORLDWALKING);
             WorldwalkingService.draw(p);
-            flag(p, WHOLE, true);
+            flag(p, ON_HILT, true);
             pose(p, ArmPose.WW_SWORD_OUT, DRAW_OUT + 8);
             Vec3 heart = Shards.heart(p);
             stands(Piece.WW_SWORD_OUT, heart, Piece.WW_SWORD_OUT.ticks);
@@ -103,7 +105,7 @@ public final class WholeSword {
         }
         @Override protected boolean tick() {
             if (age == 7) sound(p, p.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), .7F, .7F);
-            // Each place of the blade as it locks in.
+            // Each piece as it is stopped short of the one before.
             for (int i = 0; i < 9; i++) if (age == Math.round(pieceIn(i))) sound(p, p.position(), SoundEvents.AMETHYST_CLUSTER_PLACE, .9F, .8F + .1F * i);
             if (age == DRAW_OUT - 1) {
                 sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, .6F);
@@ -140,7 +142,7 @@ public final class WholeSword {
     private static void drop(ServerPlayer p) {
         if (DRAWN_NOW.remove(p.getUUID()) == null) return;
         stopMoves(p);
-        flag(p, WHOLE, false);
+        flag(p, ON_HILT, false);
         sheathed(p);
     }
     private static void stopMoves(ServerPlayer p) { Casts.stop(p, Guard.class); Casts.stop(p, Choose.class); Casts.stop(p, Out.class); }
@@ -189,7 +191,7 @@ public final class WholeSword {
         return true;
     }
 
-    /** Heavy Cut: twice the reach, and a seam that stands a minute with nothing holding it. */
+    /** Long Cut: the pieces fly apart along the stroke, for twice the reach, and the seam they leave stands a minute with nothing holding it. */
     private static final class Heavy extends Casts.Cast {
         private static final double DAMAGE = 9;
         private final Vec3 look, at, along;
@@ -221,9 +223,9 @@ public final class WholeSword {
             sound(p, at, SoundEvents.TRIDENT_THUNDER.value(), .35F, 1.8F);
             shake(p, at, 10, .22F, 5);
             // The oldest of them closes when there are too many.
-            List<Seams.Seam> whole = Seams.of(p).stream().filter(s -> s.whole).toList();
-            if (whole.size() >= WHOLE_SEAMS) Seams.shut(whole.getFirst(), true);
-            Seams.whole(p, at, along, HEAVY_LENGTH, WIDEST, WHOLE_SEAM_TICKS);
+            List<Seams.Seam> standing = Seams.of(p).stream().filter(s -> s.shardless).toList();
+            if (standing.size() >= LONG_SEAMS) Seams.shut(standing.getFirst(), true);
+            Seams.shardless(p, at, along, HEAVY_LENGTH, WIDEST, LONG_SEAM_TICKS);
             Drawn d = DRAWN_NOW.get(p.getUUID());
             long now = Reserve.now(p);
             if (d != null) { boolean soon = now - d.lastHeavy < STEADY; d.lastHeavy = now; if (soon) strain(p, 1); }
@@ -231,7 +233,7 @@ public final class WholeSword {
         }
     }
 
-    /** Rend: once round with the whole length of it, each foe cut as the blade gets to them; then every seam slams. */
+    /** Rend: once round with the pieces flung out as far as they go, each foe cut as they get to them; then every seam slams. */
     private static final class Rend extends Casts.Cast {
         private static final double DAMAGE = 8;
         private final float yaw = p.getYRot(), side = p.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
@@ -277,7 +279,7 @@ public final class WholeSword {
         }
     }
 
-    /** Turn Aside: the blade held across them. Blows stop on it, and what is shot at them goes in along it and comes out of the seam they look at. */
+    /** Turn Aside: the pieces held across them. Blows stop on the steel, and what is shot at them goes in between the pieces and comes out of the seam they look at. */
     static final class Guard extends Casts.Cast {
         private final Seams.Seam seam;
         Guard(ServerPlayer p) {

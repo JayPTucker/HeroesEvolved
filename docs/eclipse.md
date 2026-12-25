@@ -2,7 +2,7 @@
 
 The Eclipse is how powers enter the world. It is a total solar eclipse that falls on every twentieth
 Minecraft day (`eclipse.daysApart`, default 20: every six hours and forty minutes of play), with totality centred on noon. The first comes
-the noon after the first night anyone spends out of the bunker.
+the noon after the first night anyone spends out of the bunker. Now and then it isn't total but [a ring of fire](#a-ring-of-fire).
 
 Sylar has been stealing its light for years and keeping it in the End Dragon's shape he wore. When he dies for the last
 time, that light bursts inside the black hole he opens, and a sun beyond it flares: [solar-flare.md](solar-flare.md).
@@ -64,6 +64,8 @@ wall; it won't go on a floor or a ceiling, and it falls if its wall goes.
 | Comparator | 15 while an Eclipse is under way, 14 on its day, one less for each day before (so 5 nine days out, and nothing from two weeks out) |
 
 It keeps the server's own calendar, so a skipped day or a moved Eclipse shows at once; Jade shows the countdown too.
+If the next one is [a ring of fire](#a-ring-of-fire), its day's black sun is drawn with flames round it from the first day of the
+cycle, and the words and Jade say so: twenty days to make glasses and set out Helixite.
 A cycle longer than thirty days (a server setting) shows only the countdown.
 
 ## Phases
@@ -77,9 +79,12 @@ A cycle longer than thirty days (a server setting) shows only the countdown.
 The sun and the moon are square, as the game's are, with the game's own moon for a face. Under a shader pack with a round
 sun they are round, with hills and valleys along the moon's edge.
 
-**Looking at it.** In the partial phases (Approach and Departure), staring at the sun from under open sky for more than
+**Looking at it.** In the partial phases (Approach and Departure), staring at the sun for more than
 a second and a half burns a spot in your eyes: blind a few seconds and reeling. **Eclipse Glasses** (worn on the head)
-let you watch the whole thing; totality itself is safe to look at.
+let you watch the whole thing; totality itself is safe to look at, and [a ring of fire](#a-ring-of-fire) never is. It counts wherever you can see
+the sun from: under a tree, through a window or out of a doorway. A wall, a roof or the leaves right across it are in the way, and in
+heavy rain there is no sun to see. (Until December 2026 it asked for open sky straight overhead, and for the sun where the plain game puts it: a
+shader pack that tilts the sun's path draws it as much as forty degrees from there at noon, so looking straight at it did nothing.)
 
 **Charging Helixite.** A Block of Helixite under open sky within 32 blocks of a player soaks the corona through
 totality, under a column of light, and after 30 seconds of it becomes **Eclipsed Helixite**, the only way to make it
@@ -91,6 +96,24 @@ interiors keep their light. Players with open sky above them also get a screen-s
 whose edge visibly sweeps across the view as totality arrives and leaves. Fog dims with the sky
 so the horizon does not glow of itself: what light there is comes from past the shadow's edge.
 Under a shader pack, whose own sunlight knows nothing of an Eclipse, the land and the sky are darkened with it all the same. Rain hides the moon along with the sun, as vanilla hides the sun.
+
+## A ring of fire
+
+The moon isn't always the same distance off. Now and then it is too far away to cover the sun, and what is left of the sun burns all
+the way round it: a **ring of fire**. It comes on the Eclipse's own day, in place of the usual one. **A world's third Eclipse is its first, and
+every fifth after that** (`eclipse.ringEvery`, default 5: about every hundred days; 0 for never). Each world keeps its own count, and an
+Eclipse an admin starts by hand isn't counted.
+
+| | |
+| --- | --- |
+| **How you know** | The [Eclipse Calendar](#the-eclipse-calendar) draws its day burning. On the day, the first line in chat says the moon looks small |
+| **The sky** | The bite grows as always, but its horns run on round the moon until they meet. Then the ring catches: white-hot against a black moon, gold at its rim, with flames running up off it. It never goes dark. The light is a dull evening's for as long as it is up, and there are no stars, no corona and no sunset round the horizon |
+| **How long** | As long as totality would be (3.5 min), with the same three minutes before and after |
+| **Powers** | **Nothing falls silent.** No bells, nothing out of the ground, and the Company stays home |
+| **Its strength** | Everyone out under it is **Ringlit**, power or no power: everything they hit is hit **20% harder**, they run **10% faster**, and their powers **cost, drain and wait a quarter less**. A ring of light runs in and closes on you as you step out into it. It lasts ten seconds after you leave the light, so a doorway doesn't put it out. It doesn't add to an [amplifier](power-amplification.md)'s boost: the stronger counts |
+| **What it leaves** | A Block of Helixite that would become Eclipsed Helixite becomes **Ringfire Helixite** instead: two Eclipsed Helixite, or a **Ringfire Core** for the Eclipse Chestplate ([helixite.md](helixite.md)). Worn Eclipse armour charges as at totality |
+| **A new power** | Handed out as at totality, with the same chances: "Something in your blood answers the fire" |
+| **Looking at it** | It burns bare eyes **from first to last**, the ring too. Keep the glasses on |
 
 ## Who gets a power
 
@@ -188,15 +211,17 @@ His village calls for help on 101.10 FM. See [The emergency band](emergency-band
 ```text
 /heroesevolved eclipse start      # full Eclipse from first contact
 /heroesevolved eclipse totality   # skip straight to totality
+/heroesevolved eclipse ring       # skip straight to a ring of fire
+/heroesevolved eclipse ring next|notnext    # the calendar's next one is a ring of fire, or is not
 /heroesevolved eclipse stop
 /heroesevolved eclipse status     # current phase and time left, or the next Eclipse day
 /heroesevolved eclipse meltdown [seconds]   # the nearest grown villager starts to glow
 /heroesevolved eclipse blackout             # a blackout wave comes for you now, totality or not
 /heroesevolved eclipse blackout stop        # call this totality's blackout off; the dark's things go
-/heroesevolved newworld eclipse start|totality|stop|tomorrow|status   # the new world's own
+/heroesevolved newworld eclipse start|totality|ring|stop|tomorrow|status   # the new world's own (ring next too)
 ```
 
-The [admin menu](admin-menu.md)'s World page has **Eclipse**, with First contact (a full Eclipse), Totality and Cancel event.
+The [admin menu](admin-menu.md)'s World page has **Eclipse**, with First contact (a full Eclipse), Totality, Ring of fire, Make the next one a ring of fire and Cancel event.
 Its **Blackout (totality)** row shows the wave, how many of the dark's things are about and how many are climbing out,
 and has Send a wave (to the selected player), Ring the bells, Light returns and Cancel event. A manual Eclipse started at
 night still runs, but the sun, and the moon in front of it, are below the horizon.

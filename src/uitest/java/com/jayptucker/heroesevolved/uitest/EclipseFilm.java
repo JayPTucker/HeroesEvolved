@@ -30,7 +30,8 @@ import org.joml.Vector3f;
 /**
  * A whole Eclipse filmed over a village, as frames for a video ({@link FilmRoll}; {@code tools/eclipse-film.init.gradle}):
  * the long partial phases sped up, the seconds round totality as they are. The day's clock goes with it, so the sun climbs as
- * it is taken, as it does in play. {@code -Pnew=true}: the new world's struck sun, over whatever land is there.
+ * it is taken, as it does in play. {@code -Pnew=true}: the new world's struck sun, over whatever land is there. {@code -Pring=true}: the
+ * rare one that never goes dark, a ring of fire.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class EclipseFilm {
@@ -57,7 +58,17 @@ public final class EclipseFilm {
             Shot.real("day-again", 4, THIRD - 25, Look.OVER_LAND, 0, 0),
             Shot.fast("the-moon-goes", 4, THIRD + 100, THIRD + DEPARTURE + 60, Look.OVER_LAND, 0, 0)};
 
-    private static final boolean NEW = Boolean.getBoolean("heroes.preview.new");
+    private static final Shot[] RING_SHOTS = {
+            Shot.fast("the-small-moon", 6, -150, SECOND - 400, Look.OVER_LAND, 0, 0),
+            Shot.fast("the-horns", 4, APPROACH * .62, SECOND - 60, Look.SUN, 24, 17),
+            Shot.real("the-ring-closes", 8, SECOND - 60, Look.SUN, 17, 15),
+            Shot.real("over-the-land", 6, SECOND - 10, Look.OVER_LAND, 0, 0),
+            Shot.turn("the-strange-light", 6, SECOND + 1200, 55, -95),
+            Shot.real("the-ring", 6, SECOND + TOTALITY / 2.0, Look.SUN, 22, 14),
+            Shot.real("the-ring-breaks", 6, THIRD - 50, Look.SUN, 17, 17),
+            Shot.fast("the-small-moon-goes", 4, THIRD + 100, THIRD + DEPARTURE + 60, Look.OVER_LAND, 0, 0)};
+
+    private static final boolean NEW = Boolean.getBoolean("heroes.preview.new"), RING = Boolean.getBoolean("heroes.preview.ring");
     private static final int SEED = Integer.getInteger("heroes.preview.seed", 5);
     private static int ticks, world, clocked = -1;
     private static boolean started, placed;
@@ -92,7 +103,7 @@ public final class EclipseFilm {
                     new WorldOptions(SEED, true, false),
                     access -> access.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).createWorldDimensions(), mc.screen);
             String only = System.getProperty("heroes.preview.only", "");
-            for (Shot shot : SHOTS) if (only.isEmpty() || java.util.Arrays.stream(only.split(",")).anyMatch(shot.name::contains)) CUT.add(shot);
+            for (Shot shot : RING ? RING_SHOTS : SHOTS) if (only.isEmpty() || java.util.Arrays.stream(only.split(",")).anyMatch(shot.name::contains)) CUT.add(shot);
         }
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
@@ -181,7 +192,7 @@ public final class EclipseFilm {
         EclipseSky sky = NEW ? EclipseSky.NEW : EclipseSky.OLD;
         // (Left alone while it is right to a tick, or a shot at its own speed would tremble.)
         if (Math.abs(now - ClientEclipseState.timeline().startGameTime() - since) > 1.01)
-            ClientEclipseState.set(sky, new EclipseTimeline(start, APPROACH, TOTALITY, DEPARTURE), EclipseCalendar.intervalDays(), 1);
+            ClientEclipseState.set(sky, new EclipseTimeline(start, APPROACH, TOTALITY, DEPARTURE, RING), EclipseCalendar.intervalDays(), 1);
         long day = EclipseCalendar.TICKS_PER_DAY + EclipseCalendar.firstContactTimeOfDay(APPROACH, TOTALITY) + Math.round(since);
         mc.level.setDayTime(day);
         float ease = (float) (through * through * (3 - 2 * through));

@@ -98,7 +98,7 @@ public final class SonicGameTests {
                 h.assertTrue(scream > cry * 2, "Three seconds in the scream ring far longer than one cry (" + cry + "), got " + scream);
                 h.assertTrue(SonicDaze.level(u) == 0, "A body beside the beam is left alone");
                 h.succeed();
-            } finally { t.discard(); u.discard(); SonicService.forget(p); SonicDaze.clear(); }
+            } finally { t.discard(); u.discard(); SonicService.forget(p); SonicDaze.clear(t); SonicDaze.clear(u); }
         });
     }
 
@@ -117,7 +117,8 @@ public final class SonicGameTests {
                     "But the admin command can daze them, to see and hear it");
             SonicDaze.clear(builder);
             h.succeed();
-        } finally { SonicService.forget(builder); SonicDaze.clear(); }
+            // (Only theirs: the test above shares this batch, and may still be screaming.)
+        } finally { SonicService.forget(builder); SonicDaze.clear(builder); }
     }
 
     @GameTest(template = "rewind_empty", batch = "sonic.recoil")

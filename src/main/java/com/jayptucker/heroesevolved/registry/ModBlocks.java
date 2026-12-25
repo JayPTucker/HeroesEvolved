@@ -135,6 +135,10 @@ public final class ModBlocks {
             BLOCK_ENTITIES.register("alarm_beacon", () -> BlockEntityType.Builder.of(
                     com.jayptucker.heroesevolved.story.bunker.AlarmBeaconBlockEntity::new, ALARM_BEACON.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jayptucker.heroesevolved.story.bunker.CryoChamberBlockEntity>> CRYOCHAMBER_ENTITY =
+            BLOCK_ENTITIES.register("cryochamber", () -> BlockEntityType.Builder.of(
+                    com.jayptucker.heroesevolved.story.bunker.CryoChamberBlockEntity::new, CRYOCHAMBER.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jayptucker.heroesevolved.dampener.AbilityDampenerBlockEntity>> ABILITY_DAMPENER_ENTITY =
             BLOCK_ENTITIES.register("ability_dampener", () -> BlockEntityType.Builder.of(
                     com.jayptucker.heroesevolved.dampener.AbilityDampenerBlockEntity::new, ABILITY_DAMPENER.get()).build(null));
@@ -171,11 +175,17 @@ public final class ModBlocks {
     private static void capabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CENTRIFUGE_ENTITY.get(), SidedInvWrapper::new);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SYNTHESIS_STATION_ENTITY.get(), SidedInvWrapper::new);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SUIT_FABRICATOR_ENTITY.get(), SidedInvWrapper::new);
         // The lab machines take RF from any side and give none back (helix/MachinePower).
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CENTRIFUGE_ENTITY.get(), (entity, side) -> entity.energy());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, SYNTHESIS_STATION_ENTITY.get(), (entity, side) -> entity.energy());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, SUIT_FABRICATOR_ENTITY.get(), (entity, side) -> entity.energy());
         // A relay station's mast takes it from any side, until it is turned (turning/MastSocket).
+        // Either half of a pod takes a cable; its battery is in the lower.
+        event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, entity, side) -> {
+            var pod = com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock.pod(level, state, pos);
+            return pod == null ? null : pod.energy();
+        }, CRYOCHAMBER.get());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, MAST_SOCKET_ENTITY.get(), (entity, side) -> entity.energy());
         // The Ability Dampener takes Forge Energy from any side, and gives it to a Nullifier (or an EMP).
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ABILITY_DAMPENER_ENTITY.get(), (entity, side) -> entity.energy());
