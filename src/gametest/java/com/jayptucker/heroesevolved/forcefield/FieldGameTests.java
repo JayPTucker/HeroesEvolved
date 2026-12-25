@@ -2,10 +2,17 @@ package com.jayptucker.heroesevolved.forcefield;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.combo.TrueBlue;
+import com.jayptucker.heroesevolved.company.CompanyAgentEntity;
+import com.jayptucker.heroesevolved.company.SuppressorField;
+import com.jayptucker.heroesevolved.dampener.AbilityDampenerBlockEntity;
+import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.dungeon.FreighterGameTests;
 import com.jayptucker.heroesevolved.forcefield.FieldGeometry.Shape;
 import com.jayptucker.heroesevolved.forcefield.ForceFieldGeneratorBlockEntity.Doing;
 import com.jayptucker.heroesevolved.harness.LoadedGround;
+import com.jayptucker.heroesevolved.helix.EclipseArmour;
+import com.jayptucker.heroesevolved.helix.HelixItems;
+import com.jayptucker.heroesevolved.helix.Totality;
 import com.jayptucker.heroesevolved.network.FieldActionPayload;
 import com.jayptucker.heroesevolved.network.FieldScreenPayload;
 import com.jayptucker.heroesevolved.network.FieldTouchPayload;
@@ -13,6 +20,7 @@ import com.jayptucker.heroesevolved.network.FieldsPayload;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
+import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
@@ -41,6 +49,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -389,6 +398,56 @@ public final class FieldGameTests {
                     return true;
                 },
                 () -> s.generator.field().going.containsKey("tacz")));
+    }
+
+    /** What switches powers off all round it does it on its own side of the wall: a dampener, a Suppressor, the necklace, Eclipse armour. */
+    @GameTest(template = "rewind_empty", batch = "force_field.quiet", timeoutTicks = 1200)
+    public static void noQuietGoesThroughIt(GameTestHelper h) {
+        Ground s = new Ground(h, 2);
+        ServerPlayer in = s.one(NewPowers.REDSHIFT, s.out(12)), beside = s.one(NewPowers.SHADE, s.at(18, 0, 2)), wearer = s.one(NewPowers.SUNBORN, s.out(16));
+        s.generator.owned(in.getUUID(), "Owner");
+        BlockPos stands = BlockPos.containing(s.at(17, 0, -2));
+        AbilityDampenerBlockEntity[] dampener = {null};
+        CompanyAgentEntity suppressor = CompanyAgentEntity.create(ModEntities.COMPANY_AGENT.get(), s.world, CompanyAgentEntity.Role.SUPPRESSOR, s.at(16, 0, -4), 0, true);
+        suppressor.setNoAi(true);
+        s.play(List.of(
+                s::up,
+                s.wait(3),
+                () -> {
+                    s.world.setBlockAndUpdate(stands, ModBlocks.ABILITY_DAMPENER.get().defaultBlockState());
+                    dampener[0] = (AbilityDampenerBlockEntity) s.world.getBlockEntity(stands);
+                    dampener[0].stock();
+                    s.added.add(suppressor);
+                    h.assertTrue(s.world.addFreshEntity(suppressor), "Fixture: a Suppressor");
+                    return true;
+                },
+                () -> dampener[0].live() && SuppressorField.active().contains(suppressor),
+                () -> {
+                    h.assertTrue(Dampening.field(beside) != null && Dampening.field(in) == null, "A dampener's field ends at it: " + Dampening.field(beside) + ", " + Dampening.field(in));
+                    h.assertTrue(SuppressorField.suppresses(beside) && !SuppressorField.suppresses(in), "So does a Suppressor's quiet");
+                    h.assertTrue(!Dampening.dampened(in), "and whoever is inside has their power");
+                    suppressor.discard();
+                    s.world.removeBlock(stands, false);
+                    // The necklace, and then the armour, on somebody who stands outside; and what they would do from inside.
+                    wearer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HAITIAN_NECKLACE.get()));
+                    for (int i = 0; i < 2; i++) {
+                        if (i == 0) wearer.getMainHandItem().use(s.world, wearer, InteractionHand.MAIN_HAND);
+                        else {
+                            wearer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                            Item[] set = {HelixItems.ECLIPSE_HELM.get(), HelixItems.ECLIPSE_CUIRASS.get(), HelixItems.ECLIPSE_GREAVES.get(), HelixItems.ECLIPSE_SABATONS.get()};
+                            for (int k = 0; k < 4; k++) wearer.setItemSlot(EclipseArmour.ORDER[k], EclipseArmour.charged(set[k]));
+                            Totality.toggle(wearer);
+                            h.assertTrue(Totality.holding(wearer) == 1, "It counts, and burns for, nobody behind the wall: " + Totality.holding(wearer));
+                        }
+                        String what = i == 0 ? "The necklace's quiet" : "Eclipse armour's";
+                        h.assertTrue(Dampening.dampened(beside) && !Dampening.dampened(in), what + " ends at it: " + Dampening.dampened(beside) + ", " + Dampening.dampened(in));
+                        wearer.setPos(s.at(11, 0, 1));
+                        h.assertTrue(!Dampening.dampened(beside) && Dampening.dampened(in), what + " doesn't go out through it either: " + Dampening.dampened(beside) + ", " + Dampening.dampened(in));
+                        wearer.setPos(s.out(16));
+                    }
+                    Totality.off(wearer, null);
+                    return true;
+                }));
     }
 
     /** Nobody's magnet draws anything through it, and nothing thrown at it goes through. */

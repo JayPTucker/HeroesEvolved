@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.ore;
 
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.helix.EclipseArmour;
 import com.jayptucker.heroesevolved.helix.HelixItems;
 import com.jayptucker.heroesevolved.newpower.NewHero;
@@ -203,11 +204,14 @@ public final class OreGiftGameTests {
         });
     }
 
-    @GameTest(template = "rewind_empty", batch = "ore.gift.weight", timeoutTicks = 60, skyAccess = true)
+    @GameTest(template = "rewind_empty", batch = "ore.gift.weight", timeoutTicks = 80, skyAccess = true)
     public static void ballastIsNotMovedAndLandsHard(GameTestHelper h) {
         NewHero hero = new NewHero(h, NewPowers.HEAVYWEIGHT, 5);
         ServerPlayer p = hero.p;
         BlockPos block = p.blockPosition().offset(8, 0, 8);
+        // The block stands just past the arena. Where the arena ends on a chunk's edge that is ground nobody holds: the block
+        // still pulls there, but the phantom over it never ticks and hangs where it was put (one full run on GitHub).
+        LoadedGround.hold(h, block.offset(-8, 0, -8), block.offset(8, 0, -8), block.offset(-8, 0, 8), block.offset(8, 0, 8));
         hero.check(() -> {
             var foe = hero.foe(2, 0, true);
             hero.ok(!Weight.rooted(p) && !CommonHooks.onLivingKnockBack(p, 1, 1, 0).isCanceled(), "Anybody is knocked back");
@@ -232,7 +236,8 @@ public final class OreGiftGameTests {
             hero.add(up[0]);
             from[0] = up[0].getY();
         });
-        h.runAfterDelay(26, () -> {
+        // It beats its wings against the pull: 3.7 to 7 blocks down after 24 ticks, 5.7 to 11 after 42 (48 falls measured).
+        h.runAfterDelay(44, () -> {
             hero.check(() -> hero.ok(!up[0].isAlive() || from[0] - up[0].getY() > 4, "What flies over it is dragged down: " + (from[0] - up[0].getY())));
             h.getLevel().removeBlock(block, false);
             hero.clean();

@@ -16,6 +16,7 @@ power, weapon, explosion or machine so much as marks it.
 | **People** | Whoever it doesn't let in is put back where they stood, however they got there: on foot, flying, blinking, through a breach, with a pearl, or by digging. It is as shut overhead and underground as it is in front of you |
 | **Shots, blows, blasts and powers** | They stop at it **from both sides**, however fast or big: a cannon shell, a nuke. You can't shoot out of your own wall either |
 | **Spells, effects, lightning and other mods' tricks** | Nobody inside is found, hurt, slowed, pulled or shoved by anything done outside, and nothing is called up in there |
+| **Whatever switches powers off** | An [Ability Dampener](ability-dampener.md), a Suppressor, the Haitian's necklace or [Eclipse armor](protective-suits.md) quiets powers on its own side of the wall only |
 | **Hands** | You can't open, use, place or break anything on the far side of it |
 | **Machines** | Outside a generator's wall, no drill, saw or arm breaks anything inside it, and nothing at all breaks the generator but its own people's hands |
 | **Items and experience** | What lies about stays on the side it lies on. No magnet draws it through |

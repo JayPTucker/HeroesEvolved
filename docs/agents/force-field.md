@@ -28,6 +28,8 @@ force field is Aurora and sunborn's combined beam. This is how we would restrict
   player's hands off that. `shelters`: is this as good as a town by night. `rightly(p, at)`: something that may (a scene, the console) has put
   them there. A new way of moving, hurting, finding or breaking needs nothing of its own. One that changes a body straight away
   without `hurt`, `addEffect` or `getEntities` (a service of ours that keeps its own list) has to ask `parts`, as `PowerWeapons.allowed` does.
+  So does every quiet with a reach of its own (`AbilityDampenerBlockEntity.covers`, `SuppressorField.source`, `NecklaceField.covers`, `Totality`):
+  the first three were missed until Eclipse armour's was added, because a power that is off looks like nothing being done to anybody.
 - **Where a body is decides, not how it got there.** `Fields.people` looks at every player every tick and puts back whoever is inside and may
   not be, to where they last stood outside. So no teleport, phase or breach has to know about walls, and none can be forgotten.
   Their own game stops them first, so they only ever feel a wall.

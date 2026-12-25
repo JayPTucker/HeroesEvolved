@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.combat.BossLocks;
 import com.jayptucker.heroesevolved.dampener.DampenerGeometry;
 import com.jayptucker.heroesevolved.endgame.EndBattle;
+import com.jayptucker.heroesevolved.forcefield.Fields;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
@@ -91,7 +92,7 @@ public final class Totality {
 
     private static boolean reaches(ServerPlayer wearer, Entity entity) {
         return wearer.level() == entity.level() && wearer.isAlive() && !wearer.isRemoved() && !wearer.isSpectator()
-                && wearer.distanceToSqr(entity) <= REACH * REACH && ready(wearer);
+                && wearer.distanceToSqr(entity) <= REACH * REACH && ready(wearer) && !Fields.parts(wearer.level(), wearer.position(), entity.position());
     }
 
     /** Ticks since a boss was last caught in one, or -1 if it never was. Sylar's copies are all him. */
@@ -175,7 +176,7 @@ public final class Totality {
         ServerLevel level = wearer.serverLevel();
         Set<LivingEntity> now = new HashSet<>();
         for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, wearer.getBoundingBox().inflate(REACH), b -> b != wearer && b.isAlive() && gifted(b))) {
-            if (wearer.distanceToSqr(body) > REACH * REACH) continue;
+            if (wearer.distanceToSqr(body) > REACH * REACH || Fields.parts(level, wearer.position(), body.position())) continue;
             if (MasteryService.boss(body)) {
                 long since = since(body);
                 if (since < 0 || since >= HOLDS + SHAKEN) BOSSES.put(himself(body), level.getGameTime());
