@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.grid.GridDisruption;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.helix.CoronaCellItem;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModItems;
@@ -478,18 +479,18 @@ public final class DampenerGameTests {
     }
 
     /**
-     * A real Longshot shot, down its scope, dampens a pig 64 blocks away; the pistol's rounds fall short of a second pig
-     * at the same distance. Above the arena's lid, with the chunks between held loaded.
+     * A real Longshot shot, down its scope, dampens a pig 100 blocks away; the pistol's rounds never reach a second pig
+     * at the same distance. Above the arena's lid, with the chunks between held loaded. (At 64 blocks the pistol's drop
+     * under that pig's feet by a finger's width, and about one in eight hit it: TaCZ sends bullets off at twice the
+     * speed in a gun's own file, so they last some 90 blocks.)
      */
     @GameTest(template = "rewind_empty", batch = "dampener.longshot.range", timeoutTicks = 400)
     public static void aRealLongshotDampensFarBeyondThePistolsReach(GameTestHelper h) {
-        int far = 64;
+        int far = 100;
         var level = h.getLevel();
         BlockPos a = h.absolutePos(new BlockPos(0, 12, 0)), b = h.absolutePos(new BlockPos(far + 6, 12, 12));
-        java.util.List<net.minecraft.world.level.ChunkPos> held = new java.util.ArrayList<>();
-        for (int cx = Math.min(a.getX(), b.getX()) >> 4; cx <= Math.max(a.getX(), b.getX()) >> 4; cx++)
-            for (int cz = Math.min(a.getZ(), b.getZ()) >> 4; cz <= Math.max(a.getZ(), b.getZ()) >> 4; cz++)
-                if (level.setChunkForced(cx, cz, true)) held.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+        LoadedGround.hold(h, net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(a), new net.minecraft.world.level.ChunkPos(b))
+                .map(c -> c.getMiddleBlockPosition(a.getY())).toArray(BlockPos[]::new));
         Pig target = floating(h, EntityType.PIG.create(level), new BlockPos(2 + far, 12, 3));
         Pig control = floating(h, EntityType.PIG.create(level), new BlockPos(2 + far, 12, 9));
         ArmorStand sniper = floating(h, EntityType.ARMOR_STAND.create(level), new BlockPos(2, 12, 3));
@@ -517,7 +518,6 @@ public final class DampenerGameTests {
             h.assertTrue(Dampening.struck(target), "A Longshot round dampens a pig " + far + " blocks away");
             h.assertTrue(pistolShots[0] >= 10, "(the pistol has fired ten times: " + pistolShots[0] + ")");
             h.assertFalse(Dampening.struck(control), "The pistol's rounds fall short at " + far + " blocks");
-            for (var c : held) level.setChunkForced(c.x, c.z, false);
             target.discard(); control.discard(); sniper.discard(); pistol.discard();
         });
     }

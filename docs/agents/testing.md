@@ -174,6 +174,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     only your own player's record, and wait for the scene to be idle.
     Two tests in one batch run side by side too, and can start a tick apart (each waits for its own ground to load): one
     reset the Asylum's stays while the other stood in there, and it was sent home (`AsylumGameTests`, December 2026).
+    Another ended with `SonicDaze.clear()`, everybody's, and took away most of what its neighbour's held scream had built up.
   - **Saved entities come back.** A night agent saved by an autosave loaded a few ticks after `start()` swept the
     dimension, so a second Suppressor kept Gray quiet. The fix was to turn away scene entities
     `loadedFromDisk` in the scene's `EntityJoinLevelEvent` handler. Any scene that sweeps stale entities needs the same.
@@ -209,8 +210,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   chat every time. To find such a cause, log the brain each few ticks in a throwaway test (activity, WALK_TARGET and
   its speed, INTERACTION_TARGET, navigation done) rather than lengthening waits.
   `longreachextendsgripacquisitionwithoutbreakingitsmaintenance` (Telekinesis) failed one full run waiting 60 ticks for
-  its target 38 blocks out: it spawned the target before its forced chunk existed. It now waits for the chunk to be
-  entity-ticking, spawns the target then (again if anything removes it), allows 240 ticks and says which it waited for.
+  its target 38 blocks out: it spawned the target before its forced chunk existed. Waiting 240 ticks for the chunk
+  instead still failed (December 2026, "loaded true"), for a test tick is a millisecond long and all 240 were over within
+  the second. **Never count ticks to wait for ground:** it now calls `LoadedGround.hold`, which waits in real time.
   `slapbackbouncesoffawallandstrikesaroundcoverlouder` (Sonic) failed 7 of 40 GitHub builds with the echo never
   landing ("0.0", no planned strikes) until December 21, 2026. The note met the wall exactly on the joint between two of
   its blocks, and rounding, which depends on the world position, sometimes called that the farther block's covered side:
@@ -335,7 +337,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Chunks far out take as long as they take.** Ticks here run as fast as the computer can, and a chunk is made on its own time, so a step that waits for land, an
   entity to tick or a town to be built can pass thousands of ticks in a few seconds. Give such a test a big `timeoutTicks` (12,000 to 24,000), and hold its chunks with a
   `FORCED` ticket that `close` takes back.
-- **Making a town's land is the slow part.** `FirstTownTestSupport` keeps the plan it found between tests and passes over land already used: go through it, never look for a town yourself.
+- **Making a town's land is the slow part.** `FirstTownTestSupport` keeps the plan it found between tests and passes over land already used: go through it, never look for a town yourself. (`FirstTownGameTests` does, being the test of the choice itself, so the helper passes over a town that turns out to be made and looks again.)
 
 ## Test players
 
@@ -538,6 +540,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **TaCZ times shots in real milliseconds.** The game-test server runs ticks as fast as it can, so every shot comes back
   `COOL_DOWN`. Tests that fire real guns hold each tick to 50 ms (`WeaponGameTests.realTime`). An armor stand is a good
   test shooter: living, no AI, fires exactly where it is pointed ([weapons-and-dampener.md](weapons-and-dampener.md)).
+- **"Out of range" has to be far out of range.** TaCZ sends every bullet off at twice the speed in its gun's file
+  (`GlobalBulletSpeedModifier`, 2 by default), so the Nullifier's rounds last some 90 blocks, not 50. The Longshot's test
+  had them "fall short" of a pig at 64, where they passed under its feet by a finger's width: one in eight hit it, and the
+  test then failed now and then, with a message about the other gun. Both pigs now stand 100 blocks out.
 
 ## Tests to read before writing your own
 
