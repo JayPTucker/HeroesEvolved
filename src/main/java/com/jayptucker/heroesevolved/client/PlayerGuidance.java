@@ -120,7 +120,7 @@ public final class PlayerGuidance {
                 // Dodges, rolls and the backflip on Movement (Left Alt) with a direction.
                 FightingStyleClient.styled() || ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.FLIGHT),
                 walks && ClientSeams.all().stream().anyMatch(s -> s.land == mc.player.getId()),
-                walks && ClientLoadout.known() && ClientLoadout.get().level() >= com.jayptucker.heroesevolved.worldwalking.WholeSword.LEVEL
+                walks && ClientLoadout.known() && ClientLoadout.get().level() >= com.jayptucker.heroesevolved.worldwalking.BrokenBlade.LEVEL
                         && mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get())),
                 ownNotes(mc)));
     }

@@ -17,7 +17,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 public record SeamPayload(int id, int land, Vec3 at, Vec3 along, float length, float width, int flags, int shard, int life, int age, int follow, int seed)
         implements CustomPacketPayload {
-    public static final int FLAT = 1, LOOSE = 2, DOOR = 4, SHUT = 8, SLAM = 16, WHOLE = 32, GUARD = 64, RING = 128;
+    public static final int FLAT = 1, LOOSE = 2, DOOR = 4, SHUT = 8, SLAM = 16, SHARDLESS = 32, GUARD = 64, RING = 128;
     public static final Type<SeamPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "seam"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SeamPayload> STREAM_CODEC = StreamCodec.of((b, p) -> {
         b.writeVarInt(p.id); b.writeByte(p.flags);

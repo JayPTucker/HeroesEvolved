@@ -109,7 +109,7 @@ A swordsman's footwork with the pieces of Hiro's blade as the sword: slides, tur
 | **Counter** | The pieces you left behind cut whoever struck, on their way back to you. |
 
 Every shard out in the world is missing from the blade, so the more seams you hold open, the shorter your reach and the
-lighter your cuts. With the [whole sword](worldwalking.md#the-whole-sword-from-level-20) drawn you can't come apart, so
+lighter your cuts. With the pieces drawn on [Hiro's hilt](worldwalking.md#the-broken-blade-from-level-20) you can't come apart, so
 there is no dodge.
 
 ## Grappler style (Heavyweight)

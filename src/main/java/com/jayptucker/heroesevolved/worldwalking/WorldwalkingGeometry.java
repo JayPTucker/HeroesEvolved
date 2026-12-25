@@ -13,7 +13,7 @@ public final class WorldwalkingGeometry {
     private WorldwalkingGeometry() {}
 
     // A seam: opens, stands, and slams shut.
-    public static final int OPENS = 4, SLAMS = 3, SEAM_TICKS = 240, WHOLE_SEAM_TICKS = 1200;
+    public static final int OPENS = 4, SLAMS = 3, SEAM_TICKS = 240, LONG_SEAM_TICKS = 1200;
     /** Its half height is this share of its length, and never more than {@link #WIDEST}. */
     public static final double SLENDER = .3, WIDEST = .9, HAND_WIDE = .46;
 
@@ -49,8 +49,9 @@ public final class WorldwalkingGeometry {
     public static final double BEAT_REACH = 6;
 
     // How it wakes ({@link Waking}), in ticks from the last beat: the first of the nine pieces comes out of the chest, one
-    // after another, each this long on its way to its place; the blade is whole and goes round.
-    public static final int WAKE_OUT = 12, WAKE_EACH = 4, WAKE_FLY = 6, WAKE_CUT = 58;
+    // after another, each this long on its way to its place; with all nine there they pull together, and can't join; they
+    // are thrown apart again, and go round.
+    public static final int WAKE_OUT = 12, WAKE_EACH = 4, WAKE_FLY = 6, WAKE_PULLS = 46, WAKE_PARTS = 53, WAKE_CUT = 58;
     // Then, in ticks from that cut: they start toward what they see in it; it slams shut in front of their hand, and the
     // shards that held it split on it this long after; the heart goes on; and it is over.
     public static final int WAKE_GOES = 17, WAKE_SHUTS = 42, WAKE_SPLITS = SLAMS, WAKE_ON = 54, WAKE_SETTLES = 18, WAKE_REELS = 8;
@@ -66,16 +67,21 @@ public final class WorldwalkingGeometry {
     /** When a splinter gets to something this far from the seam, in ticks from the slam. */
     public static int wakeStrikes(double far) { return WAKE_SPLITS + 1 + (int) (Math.min(far, WAKE_REACH + 4) / WAKE_SPEED); }
 
-    // The whole sword.
+    /** The places a blade of Hiro's had: nine, hilt to point. Nothing ever closes the gaps between what stands in them. */
+    public static final int PLACES = 9;
+    /** Whether {@code place} is empty with this many shards: nobody has found that piece yet, and the gap there is wider for it. */
+    public static boolean missing(int place, int shards) { return shards < 9 && (place == 2 || place == 5) || shards < 7 && place > 5; }
+
+    // The broken blade on its hilt.
     public static final int DRAW_OUT = 24, PUT_BACK = 18, HEAVY_AT = 7, REND_AT = 8, WORLDCUT_AT = 14, DOOR_TICKS = 200, PLANT_AT = 9;
     public static final double HEAVY_REACH = 7, HEAVY_LENGTH = 4.2, REND_REACH = 7, DOOR_LENGTH = 3.3, DOOR_WIDTH = 1;
 
-    /** When each place of the blade is back in it as it is drawn, from the hand up. */
+    /** When each piece gets to its place over the hilt as they are drawn out, from the hand up. */
     public static float pieceIn(int i) { return 9 + i * 1.35F; }
     public static final double GUARD_LENGTH = 2, GUARD_WIDTH = .34, HEAVY_STANDS = 3.1, HEAVY_SLANT = 62;
-    public static final int WHOLE_SEAMS = 4, MARK_CHOICES = 6;
+    public static final int LONG_SEAMS = 4, MARK_CHOICES = 6;
 
-    /** The middle of a sword held across the body, and the way it runs: level, its point a little high on the off side. */
+    /** The middle of a blade held across the body, and the way it runs: level, its point a little high on the off side. */
     public static Vec3 guardAt(Vec3 eye, Vec3 look) { return eye.add(look.scale(1.15)).add(0, -.42, 0); }
     public static Vec3 guardAlong(Vec3 look, boolean right) { return slant(look, right ? -14 : 14); }
 

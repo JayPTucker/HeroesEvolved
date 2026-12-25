@@ -58,11 +58,11 @@ public final class Seams {
         public @Nullable LivingEntity on;
         private Vec3 at;
         boolean shut;
-        /** Cut with the whole sword: it needs no shard. A door leads to a waymark, not to the other seams. */
-        boolean whole, door;
+        /** Cut with the blade on its hilt: it needs no shard. A door leads to a waymark, not to the other seams. */
+        boolean shardless, door;
         /** Held out to catch shots: they come out aimed, or ({@code back}) at whoever fired them. */
         boolean catches, back;
-        /** Along the whole sword as it is held across them (Turn Aside): it goes where they look. */
+        /** Along the blade as it is held across them (Turn Aside): it goes where they look. */
         boolean guard;
         /** One of a set piece's: things go through it, but nobody walks into it by standing where it opened. */
         boolean still;
@@ -100,11 +100,11 @@ public final class Seams {
     public static Seam open(ServerPlayer p, Vec3 at, Vec3 along, double length, double widest, boolean flat, int shard, int life) {
         return open(p, at, along, length, widest, flat, shard, life, false);
     }
-    /** One cut with the whole sword: no shard holds it. */
-    static Seam whole(ServerPlayer p, Vec3 at, Vec3 along, double length, double widest, int life) { return open(p, at, along, length, widest, false, -1, life, true); }
-    private static Seam open(ServerPlayer p, Vec3 at, Vec3 along, double length, double widest, boolean flat, int shard, int life, boolean whole) {
+    /** One that no shard holds: cut with the blade on its hilt, or by all nine pieces as the power wakes. */
+    static Seam shardless(ServerPlayer p, Vec3 at, Vec3 along, double length, double widest, int life) { return open(p, at, along, length, widest, false, -1, life, true); }
+    private static Seam open(ServerPlayer p, Vec3 at, Vec3 along, double length, double widest, boolean flat, int shard, int life, boolean shardless) {
         Seam s = new Seam(next++, p, p.serverLevel(), at, along, length, WorldwalkingGeometry.width(length, widest) * WorldwalkingNodes.wider(p), flat, shard, WorldwalkingNodes.lasts(p, life));
-        s.whole = whole;
+        s.shardless = shardless;
         ALL.put(s.id, s);
         OldLand.use(p);
         OldLand.want(p, net.minecraft.core.BlockPos.containing(at));
@@ -114,16 +114,16 @@ public final class Seams {
     /** The mouth of a door, in either level ({@link Doors}): it leads to its other mouth, never into the old land. */
     static Seam door(ServerPlayer p, ServerLevel level, Vec3 at, Vec3 along, double length, double width, int life) {
         Seam s = new Seam(next++, p, level, at, along, length, width, false, -1, life);
-        s.door = s.whole = true;
+        s.door = s.shardless = true;
         ALL.put(s.id, s);
         show(s);
         return s;
     }
-    /** Along the whole sword held across the bearer: whatever is shot at them goes in. */
+    /** Along the blade held across the bearer: whatever is shot at them goes in. */
     static Seam guard(ServerPlayer p, int life) {
         Seam s = new Seam(next++, p, p.serverLevel(), p.getEyePosition(), WorldwalkingGeometry.guardAlong(p.getLookAngle(), p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT),
                 WorldwalkingGeometry.GUARD_LENGTH, WorldwalkingGeometry.GUARD_WIDTH, false, -1, life);
-        s.guard = s.catches = s.whole = true;
+        s.guard = s.catches = s.shardless = true;
         ALL.put(s.id, s);
         OldLand.use(p);
         show(s);
@@ -132,7 +132,7 @@ public final class Seams {
     /** One of the ring that goes round the bearer: whatever is sent at it goes back at whoever sent it. */
     static Seam ring(ServerPlayer p, Vec3 from, Vec3 along, double length, double width, int life) {
         Seam s = new Seam(next++, p, p.serverLevel(), from, along, length, width, false, -1, life);
-        s.ring = s.catches = s.back = s.still = s.whole = true;
+        s.ring = s.catches = s.back = s.still = s.shardless = true;
         ALL.put(s.id, s);
         OldLand.use(p);
         show(s);
@@ -415,7 +415,7 @@ public final class Seams {
         }
     }
     private static SeamPayload packet(Seam s) {
-        int flags = (s.flat ? SeamPayload.FLAT : 0) | (s.shard < 0 ? SeamPayload.LOOSE : 0) | (s.door ? SeamPayload.DOOR : 0) | (s.whole ? SeamPayload.WHOLE : 0) | (s.guard ? SeamPayload.GUARD : 0) | (s.ring ? SeamPayload.RING : 0);
+        int flags = (s.flat ? SeamPayload.FLAT : 0) | (s.shard < 0 ? SeamPayload.LOOSE : 0) | (s.door ? SeamPayload.DOOR : 0) | (s.shardless ? SeamPayload.SHARDLESS : 0) | (s.guard ? SeamPayload.GUARD : 0) | (s.ring ? SeamPayload.RING : 0);
         return new SeamPayload(s.id, s.owner.getId(), s.at, s.along, (float) s.length, (float) s.width, flags, s.shard, (int) (s.until - s.born), s.age(),
                 s.guard || s.ring ? s.owner.getId() : s.on == null ? -1 : s.on.getId(), s.seed);
     }

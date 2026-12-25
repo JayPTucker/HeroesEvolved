@@ -48,9 +48,10 @@ import static com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.*;
 /**
  * How Worldwalking wakes: the bearer's heart stops. Whoever once held time still with their hands has it stop round them
  * again, and this time nobody chose to. One beat, then nothing: no sound, everything near hung where it was. The nine
- * pieces of the blade come up out of the chest one at a time and stand together as the sword for the first time since it
- * broke; it goes round them once by itself, and the cut it makes opens on the last bed they slept in before the old world
- * was taken from them. They go to it with a hand out. It slams shut before they get there, and the shards that held it
+ * pieces of the blade come up out of the chest one at a time and hang in the air where the sword would be, each apart from
+ * the next. They pull together and can't join: it is broken for good (the user, December 25, 2026: never whole again).
+ * They go round once by themselves, still apart, and the cut they make opens on the last bed the bearer slept in before
+ * the old world was taken from them. They go to it with a hand out. It slams shut before they get there, and the shards that held it
  * open split on it and go out through every monster near, which stand there with the steel in them. Then the heart goes
  * on, half a beat behind, and all of them fall at once.
  *
@@ -187,18 +188,24 @@ public final class Waking {
             shake(p, p.position(), 6, .12F, 4);
         }
         int in = out - WAKE_FLY;
-        // Each one rings as it takes its place, a step up from the one before.
+        // Each one rings as it is stopped short of the one before, a step up from it.
         if (in >= 0 && in % WAKE_EACH == 0 && in / WAKE_EACH < 9)
             sound(p, Shards.heart(p), SoundEvents.AMETHYST_BLOCK_CHIME, 1.3F, .6F + .11F * in / WAKE_EACH);
-        if (age == WAKE_CUT - 5) sound(p, Shards.heart(p), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 1.5F);
+        // All nine pull together, and nothing closes.
+        if (age == WAKE_PULLS) sound(p, Shards.heart(p), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 1.5F);
+        if (age == WAKE_PARTS) {
+            sound(p, Shards.heart(p), SoundEvents.TRIDENT_HIT, 1.1F, 1.5F);
+            sound(p, Shards.heart(p), SoundEvents.GLASS_HIT, 1.2F, .5F);
+            shake(p, p.position(), 8, .2F, 5);
+        }
     }
 
-    /** The sword goes round them once, and past the last of the cut is home. */
+    /** The pieces go round them once, and past the last of the cut is home. */
     public static void release(ServerPlayer p) {
         Vec3 way = StyleHits.level(p), at = p.getEyePosition().add(way.scale(stands(p))).add(0, -.2, 0);
         Shards.SHARDS.fill(p);
         pose(p, ArmPose.WW_AWAKEN, WAKE_ON + WAKE_SETTLES);
-        Seams.Seam seam = Seams.whole(p, at, upright(p), WAKE_LENGTH, WAKE_WIDE, WAKE_SHUTS + 20);
+        Seams.Seam seam = Seams.shardless(p, at, upright(p), WAKE_LENGTH, WAKE_WIDE, WAKE_SHUTS + 20);
         // Nobody gets through this one.
         seam.still = true;
         SCENES.put(p.getUUID(), new Scene(p, way, goes(p), seam));

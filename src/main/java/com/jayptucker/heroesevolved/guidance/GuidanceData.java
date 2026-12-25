@@ -17,7 +17,7 @@ public record GuidanceData(boolean enabled, long seen) {
         DISTRESS(6, null), EVOLVE(7, "growth"), TEAM(8, "team"), GIFTS(9, "gear"), SUPER(10, "combat"),
         MOVEMENT(11, "combat"),
         /** Worldwalking's: what a seam is for, with the first one open; and the hilt, once it answers (from Level 20). */
-        SEAMS(12, null), WHOLE_SWORD(13, null),
+        SEAMS(12, null), BROKEN_BLADE(13, null),
         /** The new world's other powers', each when its moment first comes ({@link Context#own}): Redshift's late images, which way
          *  a Shade's shadow falls, the first thing an Entropy made old, an Overgrowth's plant in blossom, what a Heavyweight's
          *  load does, One More with every place full, and a friend near with another of these powers ({@code newpower/Together}). */
@@ -109,7 +109,7 @@ public record GuidanceData(boolean enabled, long seen) {
         if (!c.awake) return null;
         if (!hasSeen(Hint.AWAKENED)) return Hint.AWAKENED;
         if (c.seams && !hasSeen(Hint.SEAMS)) return Hint.SEAMS;
-        if (c.sword && !hasSeen(Hint.WHOLE_SWORD)) return Hint.WHOLE_SWORD;
+        if (c.sword && !hasSeen(Hint.BROKEN_BLADE)) return Hint.BROKEN_BLADE;
         for (Hint hint : Hint.OWN) if (c.own.contains(hint) && !hasSeen(hint)) return hint;
         if (c.playmate && !hasSeen(Hint.TEAM)) return Hint.TEAM;
         if (c.classes && !hasSeen(Hint.SUPER)) return Hint.SUPER;

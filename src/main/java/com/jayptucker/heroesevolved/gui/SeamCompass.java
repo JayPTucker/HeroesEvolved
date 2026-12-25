@@ -36,8 +36,9 @@ import static com.jayptucker.heroesevolved.gui.CompassTree.wrap;
 /**
  * Worldwalking's art on the {@link CompassTree} (the sketch the user approved is {@code tools/effect-sketches/
  * worldwalking-tree.html}): each branch is a seam torn open as far as it is learned, all four onto one painting of the old
- * land; each skill is a shard; and in the middle lies the hilt, which turns its broken blade to the mouse and cuts a small
- * seam there. Now and then its heart skips, and the whole chart stops for half a second.
+ * land; each skill is a shard; and in the middle lies the hilt, which turns the pieces of its blade to the mouse and cuts a
+ * small seam there. They hang apart at every Level: the sword is never whole again. Now and then its heart skips, and the
+ * whole chart stops for half a second.
  */
 final class SeamCompass {
     private static final int VIOLET = 0xA878FF, DEEP = 0x5C38C4, FRACTURE = 0xFF78DC, WHITE = 0xF6F2FF, PALE = 0xD2C8FF, STEEL = 0xE4EAF2, STEEL_D = 0x98A2B6, HAZE = 0xFFC890;
@@ -304,15 +305,20 @@ final class SeamCompass {
         for (int i = 0; i < have; i++) if (ORDER[i] == place) return true;
         return false;
     }
-    private float along(float s) { return c.r * (.014F + .185F * s); }
-    private float across(float s) { return c.r * .024F * (1 - .55F * s); }
+    private float along(float s) { return c.r * (.018F + .195F * s); }
+    private float across(float s) { return c.r * .026F * (1 - .5F * s); }
+    /** Where piece {@code i} begins and ends: near two thirds of its place, so a third of the blade is air. */
+    private static float from(int i) { return (i + .18F) / 9; }
+    private static float to(int i) { return (i + .82F) / 9; }
     private void hilt(Light solid, int level) {
         float r = c.r;
         for (int i = 0; i < 9; i++) {
             if (!steel(i, level)) continue;
-            float s0 = (i + .09F) / 9, s1 = (i + .91F) / 9, f0 = along(s0), f1 = along(s1), w0 = across(s0), w1 = i == 8 ? 0 : across(s1), off = (hash(i * 3.7F + 1) - .5F) * r * .008F, twist = (hash(i * 5.3F) - .5F) * r * .012F;
-            quad(solid, f0, w0 + off + twist, f1, w1 + off - twist, f1 + (i == 8 ? r * .008F : 0), off, f0, off, STEEL, 1);
-            quad(solid, f0, off, f1 + (i == 8 ? r * .008F : 0), off, f1, -w1 + off + twist, f0, -w0 + off - twist, STEEL_D, 1);
+            // Out of true with the ones beside it, never quite still, and broken off at a slant.
+            float s0 = from(i), s1 = to(i), f0 = along(s0), f1 = along(s1), w0 = across(s0), w1 = i == 8 ? 0 : across(s1);
+            float off = r * (.011F * (hash(i * 3.7F + 1) - .5F) + .0022F * sin(t * .9F + i * 2.1F)), twist = r * .014F * (hash(i * 5.3F) - .5F), low = r * .011F * (hash(i * 7.1F) - .5F), high = r * .011F * (hash(i * 7.1F + 7.1F) - .5F), tip = i == 8 ? r * .008F : 0;
+            quad(solid, f0 + low, w0 + off + twist, f1 + (i == 8 ? 0 : high), w1 + off - twist, f1 + tip, off, f0, off, STEEL, 1);
+            quad(solid, f0, off, f1 + tip, off, f1 - (i == 8 ? 0 : high), -w1 + off + twist, f0 - low, -w0 + off - twist, STEEL_D, 1);
         }
         // The guard, the grip and the pommel.
         float gw = r * .062F, gt = r * .016F, gl = r * .075F, gr = r * .0125F;
@@ -322,27 +328,21 @@ final class SeamCompass {
         quad(solid, r * .014F, gw, r * .0056F, gw * 1.12F, r * .0056F, -gw * 1.12F, r * .014F, -gw, STEEL, 1);
         solid.disc(hx(-gl - r * .013F, 0), hy(-gl - r * .013F, 0), r * .019F, STEEL, 1);
     }
-    /** The light behind the hilt, and the places still to be filled: violet light once the whole sword can be drawn. */
+    /** The light behind the hilt, and a point of it in each place no piece has been found for, once the hilt can call them (from Level 20). */
     private void hiltGlow(Light light, int level) {
         light.blob(c.cx, c.cy, c.r * .2F, c.r * .2F, DEEP, .55F);
         if (level < 20) return;
         for (int i = 0; i < 9; i++) if (!steel(i, level)) {
-            float s0 = (i + .09F) / 9, s1 = (i + .91F) / 9, a = .5F + .14F * sin(t * 2 + i);
-            quad(light, along(s0), across(s0), along(s1), across(s1), along(s1), -across(s1), along(s0), -across(s0), 0xC8AAFF, a);
-            light.blob(hx(along((s0 + s1) / 2), 0), hy(along((s0 + s1) / 2), 0), c.r * .045F, c.r * .045F, VIOLET, .5F);
+            float f = along((from(i) + to(i)) / 2), a = .5F + .14F * sin(t * 2 + i);
+            light.blob(hx(f, 0), hy(f, 0), c.r * .03F, c.r * .03F, VIOLET, .8F * a); light.blob(hx(f, 0), hy(f, 0), c.r * .009F, c.r * .009F, WHITE, a);
         }
     }
-    /** The gaps between its pieces, and the cracks that glow in it when it is whole. */
+    /** The gaps between its pieces: more light in them the more of it there is, and never less gap. */
     private void seams(Light light, int level) {
-        float r = c.r;
+        float r = c.r, more = level >= 30 ? 1.35F : level >= 20 ? 1.15F : 1;
         for (int i = 0; i < 8; i++) if (steel(i, level) || level >= 20) {
-            float f = along((i + 1) / 9F);
-            light.blob(hx(f, 0), hy(f, 0), r * .042F, r * .042F, VIOLET, .55F); light.blob(hx(f, 0), hy(f, 0), r * .014F, r * .014F, WHITE, .7F);
-        }
-        if (level >= 30) for (int i = 0; i < 9; i++) {
-            float f = along((i + .5F) / 9), w = across((i + .5F) / 9);
-            light.color(WHITE);
-            light.tri(hx(f - r * .005F, w), hy(f - r * .005F, w), .9F, hx(f + r * .005F, w), hy(f + r * .005F, w), .9F, hx(f + r * .003F * sin(i), 0), hy(f + r * .003F * sin(i), 0), .9F);
+            float f = along((i + 1) / 9F), a = .8F + .2F * sin(t * 1.7F + i * 1.3F);
+            light.blob(hx(f, 0), hy(f, 0), r * .025F * more, r * .025F * more, VIOLET, .55F * a); light.blob(hx(f, 0), hy(f, 0), r * .0085F * more, r * .0085F * more, WHITE, .65F * a);
         }
         float tip = along(1.03F);
         light.blob(hx(tip, 0), hy(tip, 0), r * .03F, r * .03F, WHITE, .55F + .35F * sin(t * 2.6F));

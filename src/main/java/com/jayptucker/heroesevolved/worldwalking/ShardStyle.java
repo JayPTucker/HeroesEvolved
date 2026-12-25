@@ -26,22 +26,22 @@ public final class ShardStyle extends ComboStyle {
 
     private ShardStyle() { super(NewPowers.WORLDWALKING, "worldwalking.heroesevolved.too_tired"); }
 
-    @Override protected boolean canFight(ServerPlayer p) { return super.canFight(p) && !Shards.SHARDS.spent(p) && !Walk.walking(p) && !WholeSword.busy(p); }
+    @Override protected boolean canFight(ServerPlayer p) { return super.canFight(p) && !Shards.SHARDS.spent(p) && !Walk.walking(p) && !BrokenBlade.busy(p); }
 
-    /** The sword holds the shards: nobody comes apart with it in their hands. */
-    @Override public boolean dodge(ServerPlayer p, Dodge dodge) { return !WholeSword.drawn(p) && super.dodge(p, dodge); }
+    /** The hilt holds the shards: nobody comes apart with it in their hands. */
+    @Override public boolean dodge(ServerPlayer p, Dodge dodge) { return !BrokenBlade.drawn(p) && super.dodge(p, dodge); }
 
     @Override
     protected void throwMove(ServerPlayer p, Fighter f, Move move, int level, boolean loaded) {
-        boolean whole = WholeSword.drawn(p);
-        // The whole sword: the same cuts, half as far again and a third as hard again.
+        boolean hilt = BrokenBlade.drawn(p);
+        // On its hilt: the same cuts, half as far again and a third as hard again.
         // Without it the blade is only the shards that are home: fewer of them reach less far and cut less deep.
-        double edge = whole ? 1 : Shards.SHARDS.edge(p), reach = REACH * (whole ? 1.45 : edge);
+        double edge = hilt ? 1 : Shards.SHARDS.edge(p), reach = REACH * (hilt ? 1.45 : edge);
         WorldwalkingService.draw(p);
         OldLand.use(p);
         int cut = switch (move) { case LEAD -> 0; case REAR -> 1; default -> 2; };
         if (move == Move.LOW) { low(p, level); return; }
-        double damage = (move == Move.FINISHER ? 1.3 + .2 * level : .75 + .12 * level) * (loaded ? 2 : 1) * (whole ? 1.35 : edge);
+        double damage = (move == Move.FINISHER ? 1.3 + .2 * level : .75 + .12 * level) * (loaded ? 2 : 1) * (hilt ? 1.35 : edge);
         pose(p, DrawingCut.cut(cut), move == Move.FINISHER ? 14 : 10);
         Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
         WorldwalkingService.show(p, Piece.WW_CUT, eye, eye.add(look), reach, p, cut);
@@ -55,8 +55,8 @@ public final class ShardStyle extends ComboStyle {
         }
         WorldwalkingNodes.split(p, eye.add(look.scale(1.5)), 2.4);
         StyleHits.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, .7F, 1.3F + .15F * cut);
-        if (move == Move.FINISHER && whole) Casts.start(WorldwalkingService.later(p, 3, () ->
-                Seams.whole(p, DrawingCut.before(p, 2.1), WorldwalkingGeometry.slant(p.getLookAngle(), WorldwalkingService.slanted(p, WorldwalkingService.SLANTS[2])), 2.8, WorldwalkingGeometry.WIDEST, WorldwalkingGeometry.SEAM_TICKS)));
+        if (move == Move.FINISHER && hilt) Casts.start(WorldwalkingService.later(p, 3, () ->
+                Seams.shardless(p, DrawingCut.before(p, 2.1), WorldwalkingGeometry.slant(p.getLookAngle(), WorldwalkingService.slanted(p, WorldwalkingService.SLANTS[2])), 2.8, WorldwalkingGeometry.WIDEST, WorldwalkingGeometry.SEAM_TICKS)));
         else if (move == Move.FINISHER) Casts.start(WorldwalkingService.later(p, 3, () ->
                 DrawingCut.leave(p, DrawingCut.before(p, WorldwalkingGeometry.CUT_STANDS), WorldwalkingGeometry.slant(p.getLookAngle(), WorldwalkingService.slanted(p, WorldwalkingService.SLANTS[2])), WorldwalkingGeometry.CUT_LENGTH)));
     }
