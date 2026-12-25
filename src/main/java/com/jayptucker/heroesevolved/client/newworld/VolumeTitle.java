@@ -199,6 +199,17 @@ public final class VolumeTitle {
         return town() ? LoadingFall.facing(camera, bearing(middle.subtract(at)), 45, 172) : seen;
     }
 
+    /**
+     * The middle of the land the game builds and draws, for a lens at {@code lens}: that, or while the title goes to the town as far
+     * on toward it as leaves the lens well inside. So the town is built in the long seconds the lens spends over the ground, and not once it is nearly there.
+     */
+    public static Vec3 drawn(Vec3 lens) {
+        if (!town()) return lens;
+        Vec3 way = new Vec3(middle.x - lens.x, 0, middle.z - lens.z);
+        double off = way.length();
+        return off < 1 ? lens : lens.add(way.scale(Math.clamp(Minecraft.getInstance().options.getEffectiveRenderDistance() * 16 - 48, 0, off / 2) / off));
+    }
+
     /** How much of the sun is in the title's sky: it goes down as the lens turns to the town, or it would stand in the corner of the picture, or behind the lettering. */
     public static float sun(float partial) {
         float t = t(partial);

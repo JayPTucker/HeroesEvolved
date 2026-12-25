@@ -50,7 +50,7 @@ public final class VolumeGeometry {
     /** A town farther than this from where they struck isn't flown to (blocks): nobody comes down so far off now, but in older worlds they have. */
     public static final double TOWN_SEEN = 380;
     /** Where the lens comes to rest: this part of the way out to what the game draws from the middle of the town, but at least and at most so many blocks from it, and never more than this part of the way back to the crater. */
-    public static final double REST = .52, REST_LEAST = 50, REST_MOST = 80, REST_PART = .7;
+    public static final double REST = .52, REST_LEAST = 50, REST_MOST = 88, REST_PART = .7;
     /** And so high over the town's own ground, and over whatever stands under it on its way. */
     public static final double REST_UP = 48, OVER = 9;
     /** Where the middle of the town is on the screen by then, how high its lamp may be, and the middle of the lettering: parts of the way from the middle to the edge, down, up and up. */

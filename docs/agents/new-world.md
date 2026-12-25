@@ -153,7 +153,9 @@ looks at where there is none by where they struck (`VolumeTitle.town` null: an o
   chunks in sight had come at each photograph: all of them, at six, ten and twelve.
 - **The land being here isn't the land being drawn.** The game builds only what is in view, and the lens looks straight down until it rises: then the town came
   together house by house, the dome in two halves. So while the title goes to the town, the land is picked for a view of everything under the lens and before
-  it (`VolumeTitle.ahead`, through the loading fall's `LandBehindMixin`; Sodium is given the same). Keep the eye where the lens is: Sodium searches outward from it.
+  it (`VolumeTitle.ahead`, through the loading fall's `LandBehindMixin`; Sodium is given the same). Keep the eye where the lens is: Sodium searches outward from it. And
+  the game builds only so far round the lens, nearest first, so the town still came last, as the lens got there: what is drawn is centred further on, toward the
+  town (`VolumeTitle.drawn`, asked by `CameraSectionsMixin` and `LandBelowMixin`), and is built in the fifteen seconds spent over the ground. (Sodium builds quickly enough without.)
 - **The lamp stays under the lettering** (`VolumeGeometry.pitch`): from close to (a short view distance) the dome stood behind CHAPTER ONE. The lettering is hung by
   where the lens looks at that moment and comes up only once it is over the town (`READ`); before that it lay across the first roofs.
 - **The sun goes down as the lens turns** (`VolumeTitle.sun`): it is seen under the horizon too, from so high over so little land, and stood cut off in the corner.
