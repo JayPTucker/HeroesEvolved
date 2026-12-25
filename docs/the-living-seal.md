@@ -565,7 +565,7 @@ It lasts 36 seconds.
 | **It comes off him** | 12.8 s | Five waves of it, one after another, out along the ground over everyone lying there |
 | **He goes off** | 16.1 s | The size of a city's end, in slow motion: a ball of fire, its shell of pressed air, a cloud that climbs over the towers, and a wall of fire coming out along the island |
 | **It has them** | 18.5 to 22.7 s | Peter and Claire, and then the others, each with an arm up against it: their clothes and skin char and go, down to the bone, and what is left stands there a moment longer. The one with Space-Time sees all of it |
-| **They stop time** | 24.3 s | At the last second, both hands out, the fire three steps away. A clock opens under their feet and everything stands still, every spark of it |
+| **They stop time** | 24.3 s | At the last second, both hands out, the fire three steps away. A clock opens under their feet and everything stands still, every spark of it. There is the sound of time stopping, and then quiet until they go |
 | **"No…"** | 25.4 s | They look at it. Then Hiro's sword comes out, and they cut the second open |
 | **Back** | 28.8 to 31.2 s | All of it runs backwards, the fire into him, everyone up off the ground and back through the air, to when he had hold of them all |
 | **From behind** | 31.8 s | This time a seam opens at his back. **The one with Space-Time steps out of it and runs him through,** and his hold on everybody breaks |

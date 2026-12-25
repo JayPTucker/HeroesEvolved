@@ -506,6 +506,12 @@ and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/U
   saved, and whatever should come to it goes to the player it stands in for (`Bearer.decide` with no stabber, `BlackHole.take`). Equipment sent before
   a client tracks it is lost, so it really holds what it is seen with. How they looked is kept with the fight (`EndData.look`) as it goes on, because
   a crash gives no notice.
+- **Stopped time in a film is one short cue and then quiet** (the user: "just have it be the starting sound effect, not the music while time IS
+  slowed. Then include the sound effect of them teleporting after"). `TIME_STOP` is 84 seconds of the user's own recording that only
+  `TimeStopSound` can fade: played here it ran on over the rest of the ending. The cue is `TIME_SLOW_STOP`. `TIME_BLINK` is quiet (its loudest is 9 dB
+  under `TIME_UNSLOW`'s) and swells for 7 ticks first: start it that much early, and play nothing loud over it. A
+  film that plays its own sounds must forgive a hitch: with "a jump of over 6 ticks plays nothing", one slow frame lost the cue and left the
+  fire roaring through stopped time.
 - **A requirement is asked where a thing begins, never while it runs** (`TimeNeeded` in `EndBattle.tick` and `ensure`): asked every tick it would end
   the fight of whoever it was made for. It reads the ring's own switch (`PortalPact.time`), so there is one answer for both.
 - Check it: `tools/ending-film.init.gradle` ([previews.md](../../../../docs/agents/previews.md)), tests `endgame/UndoneGameTests`. Its

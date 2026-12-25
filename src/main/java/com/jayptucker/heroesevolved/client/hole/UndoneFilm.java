@@ -366,8 +366,10 @@ public final class UndoneFilm {
     private static void sounds(LastCutPayload cut, float u) {
         float from = heard;
         heard = u;
-        // (Brought in late, or moved by the console: nothing of what it missed all at once.)
-        if (u <= from || u - from > 6) return;
+        if (u <= from) return;
+        // (A game that stood still for a moment is told all it missed, or time would stop and the fire go on roaring. Brought in late, or
+        // moved by the console: nothing of what it missed all at once.)
+        if (u - from > 30) { if (from < STOP && u >= STOP) hush(); return; }
         Scene scene = cut.undone();
         Vec3 him = cut.ground().add(0, 1.2, 0);
         Part w = scene.witness();
@@ -410,13 +412,20 @@ public final class UndoneFilm {
             if (burns > 0 && now(from, u, burns)) { play(p.rest(), SoundEvents.FIRECHARGE_USE, 2, .5F); play(p.rest(), SoundEvents.SKELETON_HURT, 1.2F, .5F); }
         }
         if (now(from, u, STOP - 24)) play(there, SoundEvents.BREEZE_CHARGE, 1.6F, .5F);
-        if (now(from, u, STOP - 1)) { stop(ModSounds.NUCLEAR_BLAST.get()); stop(SoundEvents.FIRE_AMBIENT); stop(SoundEvents.LIGHTNING_BOLT_THUNDER); stop(SoundEvents.GENERIC_EXPLODE.value()); play(there, ModSounds.TIME_STOP.get(), 1.4F, 1); }
+        // Time stops: only the sound of it starting to (the user, December 25, 2026: "just have it be the starting sound effect, not
+        // the music while time IS slowed"), and then nothing but them until they go.
+        if (now(from, u, STOP - 1)) {
+            hush();
+            play(there, ModSounds.TIME_SLOW_STOP.get(), 1.4F, 1);
+        }
         if (now(from, u, DRAWS)) play(there, ModSounds.KATANA_DRAW.get(), 1.2F, .95F);
-        if (now(from, u, REWIND - 2)) { play(there, ModSounds.KATANA_HEAVY.get(), 1.2F, .8F); play(there, ModSounds.TIME_UNSLOW.get(), 1.4F, .7F); }
-        if (now(from, u, LEAVES)) play(there, ModSounds.TIME_BLINK.get(), 1.6F, .8F);
-        if (now(from, u, REWIND + 10)) play(there, SoundEvents.PORTAL_TRIGGER, .5F, 1.7F);
-        if (now(from, u, RETURN - 6)) { stop(SoundEvents.PORTAL_TRIGGER.getLocation()); play(him, ModSounds.TIME_SLOW_END.get(), 2, 1); }
-        if (now(from, u, ARRIVES)) play(him, ModSounds.TIME_BLINK.get(), 2, 1.1F);
+        if (now(from, u, REWIND - 7)) play(there, ModSounds.KATANA_HEAVY.get(), .8F, .8F);
+        // They go, and come in behind him, each with the teleport's own sound and nothing over it (it swells for BLINKS ticks first).
+        if (now(from, u, LEAVES - BLINKS)) play(there, ModSounds.TIME_BLINK.get(), 2, 1);
+        if (now(from, u, LEAVES + 12)) play(there, SoundEvents.PORTAL_TRIGGER, .35F, 1.7F);
+        if (now(from, u, RETURN - 18)) play(him, ModSounds.TIME_SLOW_END.get(), 2, 1);
+        if (now(from, u, RETURN - 6)) stop(SoundEvents.PORTAL_TRIGGER.getLocation());
+        if (now(from, u, ARRIVES - BLINKS)) play(him, ModSounds.TIME_BLINK.get(), 2, 1);
         if (now(from, u, STABS)) { play(him, SoundEvents.TRIDENT_HIT, 2, .6F); play(him, SoundEvents.PLAYER_ATTACK_CRIT, 1.8F, .5F); shake(.3F, 8); }
         if (now(from, u, DROPS)) { play(him, SoundEvents.ILLUSIONER_MIRROR_MOVE, 2, .7F); play(him, SoundEvents.PISTON_EXTEND, 1.4F, .5F); }
         for (Part p : scene.parts()) if (now(from, u, DROPS + FALLS + p.who() % 3)) play(p.mark(), SoundEvents.PLAYER_SMALL_FALL, 1.4F, .8F);
@@ -425,6 +434,9 @@ public final class UndoneFilm {
         if (now(from, u, NEVER - 2)) play(him, ModSounds.TIME_BLINK.get(), 1.2F, 1.5F);
         if (now(from, u, TAKES)) play(w.mark(), ModSounds.KATANA_DRAW.get(), 1.4F, 1);
     }
+
+    /** How long the teleport's sound swells before it is loudest, in ticks. */
+    private static final int BLINKS = 7;
 
     private static boolean now(float from, float to, float at) { return at > from && at <= to; }
 
@@ -437,6 +449,11 @@ public final class UndoneFilm {
     private static void play(Vec3 at, SoundEvent sound, float volume, float pitch) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.HOSTILE, volume, pitch, false);
+    }
+    /** Everything the fire sounds like, over at once. */
+    private static void hush() {
+        for (SoundEvent on : new SoundEvent[]{ModSounds.NUCLEAR_BLAST.get(), ModSounds.TIME_SLOW_START.get(), SoundEvents.FIRE_AMBIENT, SoundEvents.LIGHTNING_BOLT_THUNDER,
+                SoundEvents.GENERIC_EXPLODE.value(), SoundEvents.FIRECHARGE_USE, SoundEvents.SKELETON_HURT, SoundEvents.BREEZE_CHARGE}) stop(on);
     }
     private static void stop(SoundEvent sound) { stop(sound.getLocation()); }
     private static void stop(net.minecraft.resources.ResourceLocation sound) { Minecraft.getInstance().getSoundManager().stop(sound, null); }
