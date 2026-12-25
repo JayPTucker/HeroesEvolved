@@ -262,6 +262,23 @@ public final class UndoneFilm {
         return p == null ? 0 : UndoneGeometry.burnt(cut.undone(), p, cut.ground(), UndoneGeometry.scene(u));
     }
 
+    /** How much of what {@code e} wears the fire has had (client/aged/SearedArmor), 0 to 1: whoever stops it, and all of that on who they come back as. */
+    public static float seared(Entity e, float partial) {
+        if (later != null && e == later) return 1;
+        LastCutPayload cut = LastCutClient.cut();
+        float u = u(partial);
+        if (cut == null || !on(u) || again(u)) return 0;
+        Part w = cut.undone().witness();
+        return w == null || w.who() != e.getId() ? 0 : UndoneGeometry.seared(UndoneGeometry.scene(u));
+    }
+    /** Whether that is long enough ago to have gone cold, but for its edges; and how brightly those still burn. */
+    public static boolean cooled(Entity e) { return later != null && e == later; }
+    public static float embers(Entity e, float partial) {
+        if (!cooled(e)) return 1;
+        float u = u(partial);
+        return Mth.lerp(ease(u, ARRIVES, GOES), .9F, .5F) + .07F * Mth.sin(u * .31F) + .05F * Mth.sin(u * .83F + 1);
+    }
+
     /** How much of {@code e} was never there now, 0 to 1: only ever the one who came back ({@link Later}). */
     public static float never(Entity e, float partial) { return e == later && later != null ? 1 - there(u(partial)) : 0; }
 
@@ -412,6 +429,9 @@ public final class UndoneFilm {
             if (burns > 0 && now(from, u, burns)) { play(p.rest(), SoundEvents.FIRECHARGE_USE, 2, .5F); play(p.rest(), SoundEvents.SKELETON_HURT, 1.2F, .5F); }
         }
         if (now(from, u, STOP - 24)) play(there, SoundEvents.BREEZE_CHARGE, 1.6F, .5F);
+        // It gets to what they wear: metal hissing, and then pieces of it going.
+        if (now(from, u, SEARS + 6)) play(there, SoundEvents.LAVA_EXTINGUISH, .8F, .6F);
+        for (int i = 0; i < 3; i++) if (now(from, u, SEARS + 18 + 8 * i)) { play(there, SoundEvents.FIRECHARGE_USE, .7F, .7F + .1F * i); play(there, SoundEvents.ITEM_BREAK, .6F, .5F + .08F * i); }
         // Time stops: only the sound of it starting to (the user, December 25, 2026: "just have it be the starting sound effect, not
         // the music while time IS slowed"), and then nothing but them until they go.
         if (now(from, u, STOP - 1)) {
@@ -453,7 +473,7 @@ public final class UndoneFilm {
     /** Everything the fire sounds like, over at once. */
     private static void hush() {
         for (SoundEvent on : new SoundEvent[]{ModSounds.NUCLEAR_BLAST.get(), ModSounds.TIME_SLOW_START.get(), SoundEvents.FIRE_AMBIENT, SoundEvents.LIGHTNING_BOLT_THUNDER,
-                SoundEvents.GENERIC_EXPLODE.value(), SoundEvents.FIRECHARGE_USE, SoundEvents.SKELETON_HURT, SoundEvents.BREEZE_CHARGE}) stop(on);
+                SoundEvents.GENERIC_EXPLODE.value(), SoundEvents.FIRECHARGE_USE, SoundEvents.SKELETON_HURT, SoundEvents.BREEZE_CHARGE, SoundEvents.LAVA_EXTINGUISH}) stop(on);
     }
     private static void stop(SoundEvent sound) { stop(sound.getLocation()); }
     private static void stop(net.minecraft.resources.ResourceLocation sound) { Minecraft.getInstance().getSoundManager().stop(sound, null); }

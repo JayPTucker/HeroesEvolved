@@ -120,6 +120,7 @@
     "ModMismatchScreenAccess",
     "DisconnectedScreenAccess",
     "AgedArmorMixin",
+    "BurntLayerMixin",
     "AgedClothesMixin",
     "AgedItemMixin",
     "AshPoofMixin",
