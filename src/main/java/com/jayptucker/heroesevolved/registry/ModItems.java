@@ -44,6 +44,11 @@ public final class ModItems {
             COMPONENTS.registerComponentType("dampener_upgrades", builder -> builder
                     .persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
+    /** How far a broken Force Field Generator had been built up, kept in its item with its charge. See forcefield/FieldGeometry. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> FIELD_LEVEL =
+            COMPONENTS.registerComponentType("field_level", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
     /** The first player an unstackable item belonged to, for a viber's Shift + Read the Vibe. See vibe/Belongings. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.jayptucker.heroesevolved.vibe.Belongings.Owner>> FIRST_OWNER =
             COMPONENTS.registerComponentType("first_owner", builder -> builder
@@ -125,6 +130,10 @@ public final class ModItems {
     /** Fitted to an Ability Dampener, opens a wider field: 24, 32 and 48 blocks for the first, second and third (Trello #226). */
     public static final DeferredItem<Item> DAMPENER_RANGE_UPGRADE = ITEMS.registerSimpleItem("dampener_range_upgrade",
             new Item.Properties().stacksTo(16));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> FORCE_FIELD_GENERATOR = ITEMS.registerSimpleBlockItem(ModBlocks.FORCE_FIELD_GENERATOR,
+            new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant());
+    /** Fitted to a Force Field Generator, one level more: 1, 2, 4 and 8 of them, up to level 5. */
+    public static final DeferredItem<Item> FIELD_COIL = ITEMS.registerSimpleItem("field_coil", new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<?> ECLIPSE_CALENDAR = ITEMS.registerSimpleBlockItem(ModBlocks.ECLIPSE_CALENDAR);
 
     public static final DeferredItem<SyringeItem> EMPTY_SYRINGE = ITEMS.register("empty_syringe",
@@ -280,6 +289,12 @@ public final class ModItems {
                         output.accept(EMP_GRENADE.get());
                         output.accept(ABILITY_DAMPENER.get());
                         output.accept(DAMPENER_RANGE_UPGRADE.get());
+                        output.accept(FORCE_FIELD_GENERATOR.get());
+                        output.accept(FIELD_COIL.get());
+                        ItemStack fullField = new ItemStack(FORCE_FIELD_GENERATOR.get());
+                        fullField.set(FIELD_LEVEL.get(), com.jayptucker.heroesevolved.forcefield.FieldGeometry.LEVELS);
+                        fullField.set(STORED_ENERGY.get(), com.jayptucker.heroesevolved.forcefield.FieldGeometry.battery(com.jayptucker.heroesevolved.forcefield.FieldGeometry.LEVELS));
+                        output.accept(fullField);
                         com.jayptucker.heroesevolved.hazard.SuitItems.tab(output);
                         ItemStack fullDampener = new ItemStack(ABILITY_DAMPENER.get());
                         fullDampener.set(STORED_ENERGY.get(), com.jayptucker.heroesevolved.dampener.DampenerGeometry.CAPACITY);

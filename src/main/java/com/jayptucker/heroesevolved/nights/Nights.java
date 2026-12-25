@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
 import com.jayptucker.heroesevolved.events.PlayerGroups;
 import com.jayptucker.heroesevolved.events.WorldEvent;
+import com.jayptucker.heroesevolved.forcefield.Fields;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.progression.MasteryService;
@@ -79,8 +80,8 @@ public final class Nights {
     public static int hour(ServerLevel world) { return (int) Math.floorMod(Days.clock(world), Days.DAY); }
     public static boolean dark(int hour) { return hour >= DUSK && hour < DAWN; }
 
-    /** Whether {@code at} is where they don't come: a town, its lamps and its police. The barn past the last lamp isn't one. */
-    public static boolean sheltered(ServerLevel world, BlockPos at) { return FirstTown.inTown(world, at) || Villages.inVillage(world, at); }
+    /** Whether {@code at} is where they don't come: a town, its lamps and its police, or inside a good force field. The barn past the last lamp isn't one. */
+    public static boolean sheltered(ServerLevel world, BlockPos at) { return FirstTown.inTown(world, at) || Villages.inVillage(world, at) || Fields.shelters(world, at); }
 
     /** Whether they could come for {@code p}: out there, playing, and not in the middle of something else. */
     static boolean fair(ServerPlayer p) {
