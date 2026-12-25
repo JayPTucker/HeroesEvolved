@@ -22,7 +22,7 @@ power, weapon, explosion or machine so much as marks it.
 | **Monsters, animals, minecarts, falling blocks, TNT, water and lava** | All stop at a generator's wall. (The story's walls let their own creatures through) |
 
 Pipes, cables and redstone still work through a wall, and a machine can still set a plain block down inside. A long arm of
-[Create](https://modrinth.com/mod/create)'s may be seen to sweep through, but it touches nobody and breaks nothing in there. A storm's own
+[Create](https://modrinth.com/mod/create)'s may be seen to sweep through, but it touches nobody and breaks nothing in there, and no fan blows through. A storm's own
 lightning can still strike inside: the sky is nobody's. And a nuke outside can leave the whole land radioactive, your side of the
 wall included.
 

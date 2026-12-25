@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.forcefield;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.Airborne;
+import com.jayptucker.heroesevolved.client.ClientFields;
 import com.jayptucker.heroesevolved.combat.BossGear;
 import com.jayptucker.heroesevolved.combo.TrueBlue;
 import com.jayptucker.heroesevolved.cutscene.Cutscenes;
@@ -162,6 +163,7 @@ public final class Fields {
 
     /** Whether {@code machinery} of another mod's meets {@code who} as it sweeps about: not from the other side of somebody's wall. */
     public static boolean sweeps(Entity machinery, Entity who) {
+        if (Act.own(machinery.level())) return !ClientFields.parts(machinery.level(), machinery.position(), who.position());
         if (ALL.isEmpty() || !(machinery.level() instanceof ServerLevel level)) return true;
         boolean[] across = {false};
         Act.by(machinery, () -> across[0] = across(level, who.position(), who, !(who instanceof Player)));
@@ -173,7 +175,8 @@ public final class Fields {
      * harms, pushes, pulls or enchants asks the level who is near first, so this is where most of it ends.
      */
     public static <T extends Entity> Predicate<? super T> within(Level level, AABB area, Predicate<? super T> wanted) {
-        Act now = level instanceof ServerLevel && !ALL.isEmpty() ? Act.now() : null;
+        if (Act.own(level)) return ClientFields.within(level, wanted);
+        Act now = ALL.isEmpty() ? null : Act.now();
         if (now == null) return wanted;
         for (Act act = now; act != null; act = act.outer) for (int i = 0; i < ALL.size(); i++) {
             ForceField f = ALL.get(i);

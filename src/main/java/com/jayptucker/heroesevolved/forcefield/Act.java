@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.forcefield;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.ClientFields;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -59,7 +61,11 @@ public final class Act {
     /** {@code work} is what a blast round {@code centre} does. */
     public static void blast(Level level, Vec3 centre, Runnable work) { during(level, centre, null, false, work); }
 
+    /** Whether {@code level} is what a player sees: their own game moves them in it. (A server has made-up levels of other mods' that say so too.) */
+    static boolean own(Level level) { return level.isClientSide && FMLEnvironment.dist.isClient(); }
+
     private static void during(Level level, Vec3 from, @Nullable Entity who, boolean machine, Runnable work) {
+        if (own(level)) { ClientFields.during(from, work); return; }
         if (!(level instanceof ServerLevel world) || !Fields.any(world) || !world.getServer().isSameThread()) { work.run(); return; }
         Act before = now;
         now = new Act(world, from, who, machine, before);

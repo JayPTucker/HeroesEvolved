@@ -15,7 +15,7 @@ force field is Aurora and sunborn's combined beam. This is how we would restrict
 | Whose turn it is, and where they stand | `forcefield/Act` |
 | Mixins that note a turn | `ForceFieldTurnsMixin` (entities, machines), `ForceFieldPlayerMixin`, `ForceFieldPacketMixin`, `ForceFieldPayloadMixin`, `ForceFieldBlastMixin`, `ForceFieldBlockMixin.tick`, `ForceFieldLavaMixin`; `ForceFieldLaterMixin` and `ForceFieldQueueMixin` for work put off; `IronsSpellsTurnMixin` |
 | Mixins that refuse | `ForceFieldHandsMixin` (`ServerLevel.mayInteract`), `ForceFieldFluidMixin`, `ForceFieldTurnsMixin` (`getEntities`, `destroyBlock`), `ForceFieldChunkMixin` (every block change there is), `ForceFieldBlockMixin` (hardness, drops), `CreateReachMixin` |
-| Client: being stopped by it, its page | `client/ClientFields`, `gui/screen/ForceFieldScreen` |
+| Client: being stopped by it, what their own game may do to them through it, its page | `client/ClientFields`, `gui/screen/ForceFieldScreen` |
 | Drawing | `FieldArt`, `Radiance.skin` (`skin()` in `heroes_radiance.fsh`), `FieldTiles` under a shader pack |
 | Console | `FieldsAdmin` |
 | Textures and models | `tools/generate-force-field.py` |
@@ -62,13 +62,20 @@ somebody is having their turn, so the server notes whose (`Act`), one inside ano
   in its way on this side flies, and `things` stops it on its first tick too: a bomb that passed a bystander once went off inside.
 - **Known by the side it first lay on.** Items and experience are held to `lying` or `outside` from the moment they appear, so no magnet need be
   known. A body that is called up beside a wall is `outside` from then, or it could step in before its fifth tick and count as one that was always there.
+- **A player is moved by their own game, not by the server.** Create's fan and arm run on both, and the server only hears where the player ended up:
+  a fan outside blew whoever was inside four blocks, though the server had refused it. So `Act.during` hands a client's turns to `ClientFields`, where a
+  machine or a body on the other side of a wall doesn't find *this* player (nobody else is theirs to move). Ask `Act.own(level)`, never
+  `isClientSide` alone, before naming a client class: other mods have made-up levels on a server that say they are a client's.
+- **Who already stands on a machine stays on it** (`CreateReachMixin`), or a train would drop its owner in their own wall.
 - **What it doesn't stop,** knowingly: another mod's machinery and a few loose things of theirs (Create's arms, a cluster bomb's bomblets) are still *seen*
   to come in, but as `foreign` they hurt, push and break nothing; work from another mod's own clock that isn't a bomb's, if it neither names an
   attacker nor looks for anybody; anything done from another dimension; lightning out of the sky, which is nobody's; a nuke's fallout, which the mod does to each
   player in their own turn, wherever they stand on poisoned ground; and blocks behind the story's walls, which only the hands of players are kept off.
 - **To try it with real mods,** put their jars in the game-test run's `mods` folder and cast, fire or detonate each thing twice, the wall up and
   then down: what shows only with it down was stopped, and what shows neither way wasn't tried. Move the caster back into the
-  same *world* each time: one of the spells sends them home, and every one after it then seemed to get through.
+  same *world* each time: one of the spells sends them home, and every one after it then seemed to get through. What
+  moves a player has to be tried in the real client: put the jar in the preview's `mods` folder and measure `mc.player`, once with the wall and once with
+  `ClientFields.told(List.of())`, which is how it was without this.
 
 ## A quest that needs Aurora and Sunborn
 
