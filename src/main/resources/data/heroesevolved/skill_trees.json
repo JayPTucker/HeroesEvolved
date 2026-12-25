@@ -1119,7 +1119,7 @@
         {
           "id": "electrokinesis_remote_hand",
           "name": "Remote Hand",
-          "description": "Sneak and throw Chain Lightning at a lever, a button, a door or a lamp, and it works from across the street.",
+          "description": "Throw Chain Lightning at a lever, a button, a door or a lamp, and it works from across the street. At a metal block, everything the metal touches works.",
           "icon": "minecraft:lever",
           "level": 1,
           "cost": 1,

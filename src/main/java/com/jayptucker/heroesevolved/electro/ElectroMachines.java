@@ -12,7 +12,6 @@ import com.jayptucker.heroesevolved.weapons.Jamming;
 import com.jayptucker.heroesevolved.weapons.PowerWeapons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;

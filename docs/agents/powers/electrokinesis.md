@@ -4,7 +4,45 @@ Current as a player power (`electro/`, `ElectroArt`). The lightning fighting sty
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-**A rework is being built** (December 24, 2026): [electrokinesis-rework.md](../../electrokinesis-rework.md). It belongs to the old world only ([1.0-powers.md](../../1.0-powers.md)).
+## The rework of December 24, 2026 (read this first)
+
+The power was made again on 2.0's kit: one rule (close the circuit), six presses a move, its own reserve, hidden techniques and
+a compass tree. The design and its reasons are [electrokinesis-rework.md](../../electrokinesis-rework.md). It is still an **old
+world power** ([1.0-powers.md](../1.0-powers.md)): `newpower/Remade` lists the two that use the kit, `NewPowers.is` says no to
+them, and they climb to Level 20 with three branches. The sections after this one are older; what they say about the lightning
+language, sound, metal, water and the three actives still holds.
+
+| What | Where |
+| --- | --- |
+| The line, and everything that joins, winds, closes, drinks or snaps it | `electro/Circuit` (one per owner; no move keeps its own list) |
+| What is on the back, Arc Flash, the blown fuse | `electro/Rungs`, a `Reserve` |
+| The five moves by press | `electro/ElectroMoves.press` to `Bolts`, `Knots`, `DeadShort`, `Riding`, `SkyStrike` |
+| Living Lightning (Ride the Lightning, held) | `electro/LivingBolt` on the server, `client/LivingBoltClient` steering it |
+| High Wire, Rod to Rod | `electro/HighWire`, `electro/RodToRod` |
+| Hidden techniques, skills | `electro/Sparks`, `electro/ElectroSkills` and `ElectroNodes` |
+| Drawing | `client/ClientCircuits` (what the server said), `setpiece/CircuitArt` (the line, the rungs, the bolt), `ElectroArt` (the rest) |
+| Anyone who isn't a player | `gifted/MobCircuit` (their line), `gifted/MobBolt` (their Living Lightning) |
+| Admin | `electro/ElectroAdmin`: the row "circuits"; `/heroesevolved charge` works the rungs |
+| Pictures | `tools/new-powers-preview.init.gradle -Ppower=electrokinesis`, scenes in `uitest/RemadeScenes` |
+
+- **The line is sent when who is on it changes, and drawn from where the bodies are now** (`CircuitPayload`: the posts in
+  order, their turns, whether each is a friend, and a phase: open, closing, kept, drunk). The closing runs its front in
+  `CLOSE_FRONT` (2) ticks and the server strikes everybody on that tick, whatever the length.
+- **A line must be told it is over.** `ClientCircuits` keeps the last thing it heard, so a mob's line that struck and was only
+  forgotten on the server hung in the air as a ghost for good. `MobCircuit.strike` clears its posts and sends an empty OPEN; an
+  owner who is already gone from the level sends by place (`sendToPlayersNear`), since nobody tracks them any more.
+- **Moving as a bolt is the client's to steer.** `LivingBoltClient` sets the velocity from the look every tick, so the turn is
+  on the mouse's own frame; the server sends the same velocity, sweeps for walls and strikes what it goes through. It is a real
+  move at `BOLT_SPEED` (1.9 blocks a tick, 30 ticks at Level 6 to 60 at 20), never a teleport: the user asked for that in words.
+  The body is hidden by the flag `ElectroMoves.RIDING` on the reserve, sent under a mob's id too, so one drawing serves both.
+- **Current worn on the body** (`client/ElectroChargeField`) is Arc Flash's alone now. The lessons in it stand: shells baked with
+  `CubeDeformation` that `copyFrom` the posed part, the hand's own thinner shell and stroke widths in first person, arcs worked
+  out from the posed parts each frame, and no hand shell under a shader pack.
+- **Another power's move drinks the rungs** (`ChargeBoost`): with half of them home, the next ability that isn't this power's
+  lands harder (+25% at half to +50% at all). `AbilityUseService` arms it before the press is priced, spends once the cast has
+  gone off, and disarms on every refusal; a new cast, strike or swing ends it.
+- **What a powered suit is has one answer:** Drink it empties armour through the same call Sylar's drain uses.
+- The user's rule: **the show's electrokinetic is never named** in code, docs or text.
 
 ## The lightning language (December 10, 2026 rework)
 
@@ -29,10 +67,10 @@ Matter Assembly bar: show the plan, then the build). Action and node IDs did not
   (origin its centre, target a unit step back toward the caster, scale its width): `contact` draws a white flash just
   off the near face, a jagged star of rays on that plane with a crackling ring behind, and chips flying off. It replaced
   the `ELECTRIC_SPARK` particles.
-- **Live Current is a tether:** `streamPulse` drops its body only past `TETHER_HOLD` (dot .55), `range + 2` or no
+- **Live Current is a tether:** `Bolts` drops its body only past `TETHER_HOLD` (dot .55), `range + 2` or no
   sight, and `ELECTRO_CURRENT`'s seed is the body's entity id (−1 for none) so the art bends the channel after it
   between pulses.
-- **Ball Lightning is slung sidearm** and is a *knot* (`knot`: short channels skinning an unseen ball, re-struck every
+- **Ball Lightning is slung sidearm** (its flight is `electro/Knots` now) and is a *knot* (`knot`: short channels skinning an unseen ball, re-struck every
   tick, round a white heart; never a sphere). The orb stays in the hand for `ElectroGeometry.SLING` (6) ticks
   (`tickOrb` moves it with `handPosition` and sends the first `ELECTRO_ORB` as it leaves, along the look of that
   moment); `ELECTRO_DRAW` with scale 2 or more draws the knot riding the arm's sweep (`slingHand`, the same curve as
@@ -43,8 +81,6 @@ Matter Assembly bar: show the plan, then the build). Action and node IDs did not
   racing *upward* from the ground (`strike`: lit in under a tick, three re-strikes, `pulse` on the floor). No ring.
 - **Ride the Lightning leaves her facade where she left:** the first `ELECTRO_RIDE` segment is bound to the rider, and
   `client/effects/ElectricalAfterimages` draws its charged likeness for the segments it finds bound (12-tick fade).
-- **Storm Surge gathers from the ground:** `ELECTRO_FIELD` is `leader`s rising from round her feet to her hands as the
-  charge builds, over a growing `scorch`; the release is `pulse` (channels, no ring).
 - **New pieces go at the end** of `styles/Piece` (`ELECTRO_BOLT`, `ELECTRO_CONTACT`, `ELECTRO_RETURN`, `ELECTRO_HOP`) and
   the protocol was bumped (`VersionMismatch.NETWORK` 206). `corona`, `ring`, `fork` and `braid` stay for the Ultimates'
   and combos' art; the kit itself draws knots and crawl.
@@ -179,12 +215,9 @@ metal; only the network and the drawing differ.
   current went in. Water keeps no burn, so it leaves nothing behind. Photographed by the electro preview's
   `-PelectroWater` scene (`electro-18-water-*`).
 
-## Reusable patterns from the Electrokinesis rework
+## Reusable patterns from drawing lightning
 
-Electrokinesis (`electro/`, art in `client/effects/setpiece/ElectroArt`) is current: Charge,
-Chain Lightning / Live Current, Ball Lightning, Thunderstrike, Ride the Lightning, Storm Surge, Blackout and seven
-skills, each with its own arm pose and set piece (November 2026). What the player sees is in
-[docs/electrokinesis.md](../../../docs/electrokinesis.md).
+From the first rework (November 2026). The moves it names have changed since; how they were drawn has not.
 
 - **One art class, a handful of primitives.** Every piece is drawn by `ElectroArt` from the lightning language above
   (`channel`, `leader`, `branches`, `bolt`, `contact`, `knot`, `streamers`), `crawl` (a ground-hugging channel, light
@@ -230,74 +263,10 @@ skills, each with its own arm pose and set piece (November 2026). What the playe
   metal can run from open ground into a claim. `ElectroService.forget` drops the caster's shocks still crawling
   (`Conduction.forget`), and `Conduction.tick` lands nothing for an owner who is removed or disconnected.
 
-## Charge boosts any other ability (December 2026, Trello #282)
-
-Past 50 Charge, the next ability that is not Electrokinesis's own drinks all of it, with the *element*, so an Echo of
-Electro counts as Electro's own. `AbilityUseService` **arms** the boost (`ChargeBoost.arm`) before the press is priced
-and cast, **spends** the Charge (`ChargeBoost.spend`) once `activate` succeeds, and **disarms** it on every refusal after
-arming. It once ran only after `activate`: the cast that drank the Charge got none of it (its reach, its instant hits),
-and the next casts within two seconds got it free. The boost is `1 + charge / 200` (+25% at 50, +50% at 100) on the
-hits the caster lands for `ChargeBoost.WINDOW` (40 ticks: long enough for a thrown or delayed hit to arrive) and on
-`Amplification.reach`, the one place powers ask how far they reach. It is that cast's alone: the next ability press
-(`arm` clears the last boost first), a fighting-style strike or dodge (`FightingStyles.strikeInput`/`dodge`) or a plain
-swing (`AttackEntityEvent`) ends it (`ChargeBoost.end`). Electrokinesis's own moves are left out because they already
-spend Charge their own way (Charged reach, Overcharged extras). The user's rule: **the show's electrokinetic is never named** in code, docs or
-text for this power; it is "an electrokinetic".
-
-## The Charge field and meter (December 2026)
-
-The user asked for stored Charge to be seen on the body (a charged creeper's field, subtler, in Electro's palette) and
-read on the HUD. Before it, Charge showed only as two straight `ELECTRO_AURA` forks re-sent every second from the
-server, which stuck out of the body whatever its pose and streaked across the first-person view.
-
-- **Synced, not sent as pieces.** `ElectroService` keeps each Charge's `ServerPlayer` and sends `ChargeStatePayload`
-  (entity, charge, flags; charge -1 forgets) from `syncCharges()`, the first thing its server tick does, to the owner
-  and everyone tracking them, whenever the value changed or a refusal waits; `tracking()` answers `StartTracking` with
-  the current value or -1, so a body that walked out of sight never keeps a stale field. `client/ClientCharge` eases
-  `shown` toward it and keeps a trailing value and "since spend / refusal / full / surge" counters (Matter's pattern).
-  The thresholds live in `ElectroGeometry` (`MAX_CHARGE`, `CHARGED`, `CHARGE_HOLD_TICKS`, `CHARGE_DECAY`,
-  `chargeShare`), which the server, the field and the meter all read. `ELECTRO_AURA` is no longer sent.
-- **The field is a render layer of shells** (`client/ElectroChargeField`, after `SuperchargeField`): `PlayerModel`s
-  baked with `CubeDeformation` 0.6 (just outside hat and jacket), 1.2 over armour (per part: head, chest, feet slots)
-  and 0.32 for first-person arms. Each part `copyFrom`s the posed part, so the rig's bends and `FightingStylePoseRenderer`'s
-  turns carry it. Two `energySwirl` passes of `electro_field.png` (36 short jagged leaders in a 128 tile from
-  `GenerateElectroTextures.field()`, about 17% lit) drift on out-of-step sine offsets, never one diagonal. Brightness
-  is the vertex colour: about 0.07 at 20 Charge, 0.15 at half, 0.34 pulsing at full, a flicker re-struck every other
-  tick, and a flare for 14 ticks after a gain of 20 or more, all times `EffectShaders.lift()` (a pack lights the shell
-  like a mob, and in daylight it washed out).
-- **Arcs are worked out from the posed parts, each frame.** `Arcs.body` takes each part's matrix
-  (`translateAndRotate`) and walks a short path round its box's sides (`around`), arching off the shell, or sparks off
-  the fingertips, or leaps palm to palm bowed "ahead" of the body; 2 to 4 staggered slots, each re-struck every two
-  ticks. Strokes are camera-facing strips in `RenderType.lightning()` (stays full-bright under a pack), the camera at
-  the origin of the entity pose space.
-- **First person needs its own widths and its own shell.** A hand is 0.3 to 0.8 blocks from the eye: the body's arc
-  widths made pale bands across the view, and the body's 0.6 shell (and the armour shell, though vanilla draws no
-  armour on that arm) swelled into a ghost beside the arm. `stroke(..., near)` caps the half-width per block from the
-  eye (`FIRST_PERSON_CRAWL`, `FIRST_PERSON_LEAP`), and the hand shell is 0.32. Under a shader pack the hand shell is
-  not drawn at all: the pack's hand pass turned its lines into holes through the arm; the arcs still draw. Gesture arms get it from
-  `FirstPersonArmEvents.renderArm`; vanilla's empty hand through `Hands` (`RenderArmEvent` at LOWEST, cancel, redraw,
-  field on top, as `RadiationHandGlow`). The hands' tips are remembered per frame for the arc between them.
-- **The meter is a ring in the top-left row with every power's readouts** (`gui/ChargeMeter.gauges`; the row gives
-  OVERCHARGED, its widest label, room of its own). It shows for whoever can use Charge, an empath carrying
-  Electrokinesis too (`PowerResources.Resource.CHARGE`, see [mimicry.md](mimicry.md), "Resource rings"), and the
-  Charge's upkeep (`ElectroEvents.onPlayerTick`) asks the same; a copy let go drains it. It was first put beside the stamina bar; the
-  user wants every power's ring at the top left with the others. Like them it shows only while it has something to
-  say (any Charge, or a spend or refusal still showing). `Gauge.ghost` shows the trail of what was spent, a notch at
-  50, CHARGE / CHARGED / OVERCHARGED, `Gauge.decorate` draws a burst ring and rim sparks at full, and `Gauge.nudge`
-  shakes it with a red number when `ElectroService.refuseCharge(player)` was called. **Nothing in the kit refuses for lack of Charge yet:** a move that
-  needs Charge must call `refuseCharge` where it refuses.
-- **Operators:** `/heroesevolved charge status|fill|set <amount>|clear|refuse [targets]` (`electro/ElectroCommands`).
-- **Checks:** `ElectroGameTests` (`electro.charge`, `electro.charge_command`), the multiplayer check's
-  `-PcheckOnly=charge` step for the payload, and `tools/charge-preview.init.gradle` (`uitest/ChargeAuraPreview`, flag
-  `heroes.preview.charge`, `-Ptag=` names the shots): side, front, slam and coil poses, first person and cupped palms at
-  20, 55 and 100, dusk, then every meter state, into `build/charge-preview/screenshots/`.
-
 ## Reusable patterns from absorbing Technopathy (November 2026)
 
-Technopathy was retired and its best ideas became six Electrokinesis nodes (`electro/ElectroMachines`): Remote Hand,
-Kill Switch, Dead Trigger, Return to Sender, Counterweight and Winchline. They replaced the tree's six flat stat nodes
-and kept their positional IDs (`electrokinesis_0_0`, `_0_2`, `_1_0`, `_1_2`, `_2_0`, `_2_2`), so saved builds still
-match; Electrokinesis is now on `SkillTreeService.bonus`'s no-stat list.
+Technopathy was retired and its best ideas became Electrokinesis nodes (`electro/ElectroMachines`): Remote Hand, Kill Switch,
+Dead Trigger and Return to Sender are still there (Counterweight and Winchline are High Wire now).
 
 - **Retiring a power is one table.** `ability/registry/RetiredPowers` maps a removed power to its successor (Technopathy
   to Electrokinesis; Precognition to none). Every loader of a saved power id asks it: a player's power
@@ -306,10 +275,6 @@ match; Electrokinesis is now on `SkillTreeService.bonus`'s no-stat list.
   `Imprint` codec (`RetiredPowers.CODEC`). Removing enum constants that go over the network (`Piece`, `Kind`) means a
   protocol bump in `ModPayloads`. Shared colour lists (`MimicColors`) are indexed on both sides from code, so dropping
   an entry needs no migration.
-- **Extra meanings on an existing key, not new keys.** Shift + press first runs the action's `deactivate`; when that
-  returns false (nothing to stop) the normal activation runs with `modifierHeld`. Chain Lightning records Shift at press
-  (`Hold.off`) for the tap's release; Ride the Lightning reads it in `activate` and tries Counterweight first. Both still
-  pay their own cost and cooldown.
 - **A ground move settles every step.** Ride the Lightning stepped level from where you stood, so off a ledge or
   mid-jump it ended in the air (Trello, November 2026). `ElectroService.settle` sweeps each half-block step down to the
   floor within `ElectroGeometry.RIDE_DROP` (then closes the last quarter block by bisection with `SpeedService.safe`) and
@@ -326,7 +291,7 @@ match; Electrokinesis is now on `SkillTreeService.bonus`'s no-stat list.
   **both** sides (a player's shot starts on their client); TaCZ then reports `FORGE_EVENT_CANCEL`. The Company guard's
   `GunGoal` stops while jammed, so his melee takes over.
 - **A screen that returns shots needs the swept step.** `ElectroMachines.screenCatch` tests each projectile's whole
-  step against every live Static Screen (`SkillActionService.screens`) in `EntityTickEvent.Pre`, `ProjectileImpactEvent`
+  step against every live line (`Circuit`; it was Static Screen's) in `EntityTickEvent.Pre`, `ProjectileImpactEvent`
   and `TaczLink`'s pre-hurt hook. Check the step to the screen's edge with a plain block clip: TaCZ's
   `bulletObstructed` also counts entities on the path and refused clean catches. A turned round is remembered so it is
   not caught twice, and its new course goes to clients with `TemporalProjectilePayload` (as `SylarProjectiles` does).
@@ -339,9 +304,8 @@ match; Electrokinesis is now on `SkillTreeService.bonus`'s no-stat list.
 Live Wire, Insulated Roots and Closed Circuit are the Rank III rewards of Circuit Thread, Ground Sink and Arc Lattice
 (the recipe is [kit-design.md](../kit-design.md), "More actives"; `ExpansionSkills` still asks `has(p, id)` for them,
 which `RankPerks` now answers). Their slots hold three new actives, each its own class in `electro/` reading
-`ElectroGeometry`'s `POLE_*`, `BREAKER_*`, `JET_*` and `DIVE_*`. `electro/ElectroActives` routes them:
-`ExpansionSkills.canUse`/`activate` hand it the three mechanics, and the second press comes through an
-`electrokinesis` branch in `SkillCatalog.Node.action()`'s follow-up chain (Electrokinesis had none before). Each class
+`ElectroGeometry`'s `POLE_*`, `BREAKER_*`, `JET_*` and `DIVE_*`. `electro/ElectroSkills` routes them now (Blue Jet is Ride the
+Lightning in the air). Each class
 is forgotten from `ElectroService.forget` and clears on `ServerStoppingEvent`; runs keep their `ServerPlayer`.
 
 - **`electro/OppositesAttract`** (Conductor): the first press charges the foe you aim at (`ELECTRO_POLE`, re-sent every
@@ -353,7 +317,7 @@ is forgotten from `ElectroService.forget` and clears on `ServerStoppingEvent`; r
   bound to the first body with the second's id as its seed (0: a block), and flashes on `POLE_PULL`.
 - **`electro/CircuitBreaker`** (Groundkeeper): a closed breaker grounds the first hostile blow on you or an ally
   (`Allies.allied`) within `BREAKER_REACH` in `LivingIncomingDamageEvent` (HIGH; never `BYPASSES_INVULNERABILITY`),
-  discards a projectile that carried it, turns twice its damage into Charge and `shock`s the attacker back if
+  discards a projectile that carried it, gives rungs back and `shock`s the attacker back if
   `ElectroService.visible`. The attacker's own damage event from that shock is skipped (`attacker == owner`).
   `ELECTRO_TRIP` is bound to the owner so it supersedes `ELECTRO_BREAKER` at once.
 - **`electro/BlueJet`** (Storm Geometry): up with `SpeedService.sweptFrom` (refused under `JET_LEAST` of room), Slow

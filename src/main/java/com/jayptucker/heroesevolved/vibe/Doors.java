@@ -13,7 +13,6 @@ import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.styles.Piece;
-import com.jayptucker.heroesevolved.styles.StyleOps;
 import com.jayptucker.heroesevolved.team.Allies;
 import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import com.jayptucker.heroesevolved.vibe.VibeBreaches.Gate;

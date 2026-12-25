@@ -171,7 +171,7 @@ are versions of the same core move, for good until a respec.
 
 | Level | Skill | What it does |
 | --- | --- | --- |
-| 1 | **Remote Hand** | Sneak and throw Chain Lightning at a lever, a button, a door or a lamp, and it works from across the street |
+| 1 | **Remote Hand** | Throw Chain Lightning at a lever, a button, a door or a lamp, and it works from across the street. At a metal block, everything the metal touches works |
 | 3 | **Trickle Charge** | While your line is open, the powered suits, tools and jetpacks of friends within 8 blocks fill up |
 | 6 | **Kill Switch** (active) | A machine up to 24 blocks away shuts off for 5 seconds. An Ability Dampener's projector too |
 | 10 | **Jump Start** (active) | Both hands on a friend who is down, a friend with a blown fuse, or a dead machine. It gets up |

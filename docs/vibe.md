@@ -209,7 +209,7 @@ or in unloaded land.
 Breach travel requires room for the opening and the traveler. You come out on the side you were heading for,
 turned by the angle between the two mouths. Mobs can cross if they fit. The mod's story and rewind
 dimensions keep their own entrances and exits. The Wither's Ossuary is the one exception: in that fight
-breaches, markers, Flashstep and Rift Beast all work, but only within the Ossuary. No frequency reaches in
+breaches, markers, Stride and Rift Beast all work, but only within the Ossuary. No frequency reaches in
 or out, none can be tuned there, and holding Breach with a frequency picked opens where you look instead.
 The return breach is still the way home.
 
@@ -280,7 +280,7 @@ them up (with TNT they lit, or a power), when, and with which power. Read the Vi
 broken or blown-up block shatters into chips (a blast with a ring); a placed one grows into its outline and seats with
 a bright seam. A ghost of whoever did it reaches for it from where they stood, in their power's colour if a power did
 it. Each change is also a line in your chat ("Ando broke Stone here with Quake, 40 seconds ago."); a whole crater or
-wall made at once is one line ("140 blocks"). You see three changes (six once Read the Vibe has earned Deep Read, its Rank III reward), never your own.
+wall made at once is one line ("140 blocks"). You see the newest three changes (six from Level 10), never your own.
 
 Only players' own changes are kept: leaves falling, crops growing, water, mobs and machines are not. Each chunk keeps
 its newest 64 changes.

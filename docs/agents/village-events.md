@@ -1247,9 +1247,8 @@ sees: [company-notices.md](../company-notices.md), "The raid".
   meltdown, a Critical Mass and the awakening all let a shield-maker cover villagers and allies within 6 blocks.
 - **New holds join `Mercy.held`,** the renegade's one question for "can it act on its mark or be reached": a
   telekinetic's Grip (`TelekinesisService.isHeld`), an Earth Gauntlet pin (`Stones.pinned`), a shapeshifter's grab
-  (`ShapeshiftInstinct.held`), a taser (`weapons.Stun.held`), a Winchline reel (`ElectroMachines.reeling`). When a
-  power gains a hold on creatures, add its branch there. In tests a Winchline reel needs the `WINCHLINE` node in the
-  player's `SKILL_TREES` and an `EmbeddedChannel` on the fake player's connection (its pose goes out as a packet).
+  (`ShapeshiftInstinct.held`), a taser (`weapons.Stun.held`), and `Captives.bound` for everything on 2.0's kit (a Dead Short kept
+  closed among them). When a power gains a hold on creatures, add its branch there.
 - **A trouble that isn't the village's own still goes through the band.** Sylar's Ultimatum (Trello #241) added
   `Trouble.SYLAR` (brass flare in `VillageArt.FLARE`, by ordinal, so append): `EmergencyBand.call` while his clockwork
   or collar ticks, `PowerAnswers` rows for every power and an `anyone` line from `SylarUltimatum`'s constants, and

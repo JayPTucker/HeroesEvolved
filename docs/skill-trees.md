@@ -90,7 +90,11 @@ Cryokinesis uses Sculptor, Glacier and Winterbinder branches. Its roots and mast
 constructed ice, Glacier Ride and Frost/shatter interactions instead of applying the generic
 stat bonuses below. See [Cryokinesis](cryokinesis.md) for the complete connected kit.
 
-Every tree now has eighteen nodes: the original nine below, plus a technique, an
+[Electrokinesis](electrokinesis.md#skill-tree) and [Vibe](vibe.md#skill-tree) were made again in December 2026 on the new powers'
+tree: three branches round a compass, evolutions where you pick one of two, and a capstone in each. What follows doesn't describe
+them.
+
+Every other old tree has eighteen nodes: the original nine below, plus a technique, an
 upgrade and a capstone in each branch (each power's own page lists them).
 
 **Signature abilities** sit on top of the eighteen: one showpiece active hung under a branch's Mastery
@@ -161,7 +165,6 @@ free. Other costs round up to at least one.
 | Quake | Seismic Lance | Aftershock | Fault Step |
 | Flight | Rescue Rush | Barrel Roll (innate) | Thermal Lance |
 | Cryokinesis | Crystal Lance | Frost Armor | Cold Snap |
-| Electrokinesis | Arc Lance | Static Screen | Overcharge |
 | Telekinesis | Vector Lance | Gravity Well | Vector Step |
 | Telepathy | Psychic Silence | Shared Focus | Terror Pulse |
 | Regeneration | Cauterize | Adrenal Rush | Transfusion |
