@@ -207,6 +207,9 @@ public final class AgedSkin {
         }
     }
 
+    /** How large {@link #read} had {@code texture}, or null before it has been read. */
+    static int @Nullable [] size(ResourceLocation texture) { return SIZES.get(texture); }
+
     /** One frame's paints are counted from here. */
     static void frame() { painted = 0; }
 

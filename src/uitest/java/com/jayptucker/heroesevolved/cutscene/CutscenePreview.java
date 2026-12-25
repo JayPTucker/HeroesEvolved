@@ -73,13 +73,14 @@ public final class CutscenePreview {
         return switch (c) {
             case LAST_DAY -> com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing();
             case WAKE, BUTTERFLY, THEFT -> com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
-            case DEATH, GRASP -> com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing();
+            case DEATH, UNDONE -> com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing();
             case CAST_OFF -> com.jayptucker.heroesevolved.client.hole.CastOffFilm.playing();
             case SPACE -> com.jayptucker.heroesevolved.client.hole.DriftFilm.playing();
             case LOADING -> com.jayptucker.heroesevolved.client.newworld.LandfallClient.eyes(0) >= 0;
             case FALL -> com.jayptucker.heroesevolved.client.newworld.LandfallClient.on();
             case PLUNGE, GREETING -> com.jayptucker.heroesevolved.client.hole.PlungeFilm.playing();
             case VOLUME -> com.jayptucker.heroesevolved.client.newworld.VolumeTitle.on();
+            case THRONE -> com.jayptucker.heroesevolved.client.newworld.ThroneFilm.playing();
             case GIRDERS -> com.jayptucker.heroesevolved.client.reborn.GirdersFilm.playing();
             case LEAVING -> com.jayptucker.heroesevolved.client.reborn.LeavingFilm.playing();
             case TRACKER -> com.jayptucker.heroesevolved.client.reborn.BeamFilm.playing();

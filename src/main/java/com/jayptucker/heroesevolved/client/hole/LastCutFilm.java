@@ -901,6 +901,8 @@ public final class LastCutFilm {
         if (black > 0) g.fill(0, 0, w, h, Math.round(255 * black) << 24);
         float white = (t < BLAST ? 0 : Math.max(0, 1 - (t - BLAST) / 5)) * (com.jayptucker.heroesevolved.client.VisualComfort.reduceFlashing() ? .35F : .8F);
         white = Math.max(white, Math.max(0, 1 - Math.abs(t - LastCutClient.cut().taken()) / 5) * .6F);
+        // Him going off, in the ending that is undone (and the way back out of it).
+        if (lead > 0 && t < BLINK_OUT) white = Math.max(white, UndoneFilm.flash(t + lead) * (com.jayptucker.heroesevolved.client.VisualComfort.reduceFlashing() ? .35F : 1));
         if (white > 0 && in < 0) g.fill(0, 0, w, h, Math.round(255 * white) << 24 | 0xFFF4E4);
         g.fill(0, 0, w, bar, 0xFF000000);
         g.fill(0, h - bar, w, h, 0xFF000000);

@@ -76,6 +76,12 @@ public final class UndoneFilm {
     }
     private static float u() { return u(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)); }
 
+    /** How white the whole picture is: as he goes off, and for a moment as all of it is back in him. */
+    static float flash(float u) {
+        float x = UndoneGeometry.scene(u) - BLAST;
+        return u > REWIND ? .45F * Math.max(0, 1 - Math.abs(x) / 7) : x < 0 ? .5F * Mth.clamp(1 + x / 4, 0, 1) : Math.max(0, 1 - x / 9);
+    }
+
     /** Whether it is on now: until the last cut's own beats begin. */
     public static boolean on() { return on(u(0)); }
     private static boolean on(float u) { return u >= 0 && u < LEAD; }

@@ -59,6 +59,13 @@ public final class Blueprint {
         return x >= 0 && x < row.length() && row.charAt(x) != '_';
     }
 
+    /** What the blueprint draws in a grid cell, never turned; null where it leaves what is there. */
+    public @org.jetbrains.annotations.Nullable BlockState state(int x, int y, int z) {
+        if (!draws(x, y, z)) return null;
+        char key = layers.get(y).get(z).charAt(x);
+        return key == '.' ? Blocks.AIR.defaultBlockState() : palette.get(key);
+    }
+
     /** Whether the mod ships a blueprint called {@code name}. */
     public static boolean exists(String name) {
         if (CACHE.containsKey(name)) return true;
