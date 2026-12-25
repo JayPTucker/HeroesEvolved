@@ -43,7 +43,7 @@ import java.util.Map;
 public final class BurntBodies {
     private BurntBodies() {}
 
-    private record Key(int entity, ResourceLocation texture) {}
+    private record Key(int entity, ResourceLocation texture, boolean left) {}
     private static final class Paint {
         final BodyMap map; final int[] base; final DynamicTexture texture; final ResourceLocation id;
         int shown = -1; long used;
@@ -106,7 +106,13 @@ public final class BurntBodies {
 
     /** One texture of what is over it. */
     static void worn(LivingEntity e, Model model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light, boolean over) {
-        ResourceLocation id = drawing >= 1.02F ? null : of(e, model, texture);
+        if (drawing >= 1.02F) return;
+        // (Whoever came back goes in what the fire had left of their armour: SearedArmor.)
+        boolean seared = golden && over;
+        if (seared) SearedArmor.halves(model, left -> put(of(e, model, texture, left, true), model, pose, buffers, light, true));
+        else put(of(e, model, texture, false, false), model, pose, buffers, light, over);
+    }
+    private static void put(@Nullable ResourceLocation id, Model model, PoseStack pose, MultiBufferSource buffers, int light, boolean over) {
         if (id != null) model.renderToBuffer(pose, buffers.getBuffer(over ? AgedSkin.over(id) : AgedSkin.type(id)), light, OverlayTexture.NO_OVERLAY, -1);
     }
 
@@ -136,13 +142,14 @@ public final class BurntBodies {
 
     // ---- The paint
 
-    private static @Nullable ResourceLocation of(LivingEntity e, Model model, ResourceLocation texture) {
-        Key key = new Key(e.getId(), texture);
+    private static @Nullable ResourceLocation of(LivingEntity e, Model model, ResourceLocation texture, boolean left, boolean seared) {
+        Key key = new Key(e.getId(), texture, left);
         Paint p = PAINTS.get(key);
         if (p == null) {
             int[] base = AgedSkin.read(texture), size = AgedSkin.size(texture);
             BodyMap map = base == null || size == null ? null : BodyMap.of(model, size[0], size[1]);
             if (map == null) return null;
+            if (seared) base = SearedArmor.left(map, base, left);
             DynamicTexture on = new DynamicTexture(new NativeImage(size[0], size[1], true));
             ResourceLocation id = AgedSkin.name();
             Minecraft.getInstance().getTextureManager().register(id, on);

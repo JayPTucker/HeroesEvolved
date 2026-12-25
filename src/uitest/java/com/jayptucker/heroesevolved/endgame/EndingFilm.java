@@ -17,7 +17,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -41,13 +43,14 @@ import java.util.function.Consumer;
 /**
  * Sylar's end from the blow that brings him down to the last of his strength, filmed in the real game (endgame/UndoneGeometry,
  * then endgame/LastCutGeometry), on the film's own clock as {@link ArrivalFilm} is. Beats are named on the opening's own
- * clock, {@code u}: 0 is where it begins, UndoneGeometry.LEAD (728) where the last cut's begins.
+ * clock, {@code u}: 0 is where it begins, UndoneGeometry.LEAD (744) where the last cut's begins.
  *
  * <p>Run: {@code ./gradlew runClient --init-script tools/ending-film.init.gradle}. {@code -Pat=64,110,330} takes only those moments
  * (named by {@code u}), {@code -Pfrom=0 -Pto=900} every frame between, {@code -Pfps=30}. {@code -Pfriends=3} is how many others there are
  * (stand-ins the server doesn't tick, as ReckoningPreview's are), {@code -Pcast=both|none}, {@code -Pdown=true} has everyone out of lives
  * instead of him beaten, and {@code -Pseen=friend} has one of the others be who can stop time; {@code -Pgone=before}, and they lose their
- * connection before it begins, {@code -Pgone=150} that far into it (endgame/Understudy plays the rest of their part). {@code -Plive=true -Psound=true -Pwave=<file>} records its
+ * connection before it begins, {@code -Pgone=150} that far into it (endgame/Understudy plays the rest of their part). {@code -Pworn=trim|leather|<how the id of a suit begins>} puts
+ * whoever stops time in something other than iron. {@code -Plive=true -Psound=true -Pwave=<file>} records its
  * sound, as ArrivalFilm's does. The frames are in {@code build/ending-film/film/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -99,6 +102,7 @@ public final class EndingFilm {
         if (age == 160) server(EndingFilm::friends);
         if (age == 170 && COMPANY) server(p -> PreviewQuiet.report("ENDING_CAST " + PeterHome.summon(p) + " " + ClaireHome.summon(p)));
         if (age == 190) server(p -> ArrivalFilm.level(p.getServer()));
+        if (age == 192) server(EndingFilm::worn);
         if (age == 196) server(p -> FRIENDS.forEach(EndingFilm::dressed));
         if (age == 200 && !ArrivalFilm.LIVE) ArrivalFilm.clock();
         if (age == 215 && "before".equals(System.getProperty("heroes.preview.gone"))) server(p -> lost());
@@ -129,6 +133,30 @@ public final class EndingFilm {
             e.join(q);
             FRIENDS.add(q);
         }
+    }
+
+    /** What whoever stops time has on, for the fire to burn holes in (client/aged/SearedArmor): iron, or one of everything else armour can be drawn as. */
+    private static void worn(ServerPlayer p) {
+        String worn = System.getProperty("heroes.preview.worn", "iron");
+        Item[] on = switch (worn) {
+            case "trim" -> new Item[]{Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS};
+            case "leather" -> new Item[]{Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS};
+            case "iron" -> null;
+            default -> net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(i -> i instanceof net.minecraft.world.item.ArmorItem && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).getPath().startsWith(worn)).toArray(Item[]::new);
+        };
+        if (on == null) return;
+        for (Item item : on) {
+            ItemStack stack = new ItemStack(item);
+            if (worn.equals("trim")) {
+                var access = p.registryAccess();
+                stack.set(net.minecraft.core.component.DataComponents.TRIM, new net.minecraft.world.item.armortrim.ArmorTrim(access.registryOrThrow(Registries.TRIM_MATERIAL).getHolderOrThrow(net.minecraft.world.item.armortrim.TrimMaterials.GOLD),
+                        access.registryOrThrow(Registries.TRIM_PATTERN).getHolderOrThrow(net.minecraft.world.item.armortrim.TrimPatterns.SILENCE)));
+                stack.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+            }
+            if (worn.equals("leather")) stack.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(0x3C6FB4, true));
+            p.setItemSlot(((net.minecraft.world.item.ArmorItem) item).getEquipmentSlot(), stack);
+        }
+        PreviewQuiet.report("ENDING_WORN " + worn + ": " + on.length);
     }
 
     /** What they wear and hold, shown to this game: it wasn't told of them yet as they were given it, and they never tick to say it again. */
