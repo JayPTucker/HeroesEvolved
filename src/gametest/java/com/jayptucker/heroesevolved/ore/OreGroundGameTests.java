@@ -54,8 +54,8 @@ public final class OreGroundGameTests {
     public static void eachOreDropsItsOwnToTheRightPickaxe(GameTestHelper h) {
         record Ore(Block ore, Item drop, Item right, Item wrong) {}
         for (Ore o : List.of(new Ore(OreItems.POLARITE_ORE.get(), OreItems.RAW_POLARITE.get(), Items.IRON_PICKAXE, Items.WOODEN_PICKAXE),
-                new Ore(OreItems.DAYGLASS_ORE.get(), OreItems.DAYGLASS_SHARD.get(), Items.DIAMOND_PICKAXE, Items.STONE_PICKAXE),
-                new Ore(OreItems.NIGHTGLASS_ORE.get(), OreItems.NIGHTGLASS_SHARD.get(), Items.DIAMOND_PICKAXE, Items.STONE_PICKAXE),
+                new Ore(OreItems.DAYGLASS_ORE.get(), OreItems.DAYGLASS_SHARD.get(), Items.IRON_SHOVEL, Items.STONE_SHOVEL),
+                new Ore(OreItems.NIGHTGLASS_ORE.get(), OreItems.NIGHTGLASS_SHARD.get(), Items.IRON_PICKAXE, Items.STONE_PICKAXE),
                 new Ore(OreItems.BALLAST_ORE.get(), OreItems.RAW_BALLAST.get(), Items.DIAMOND_PICKAXE, Items.IRON_PICKAXE))) {
             BlockState state = o.ore.defaultBlockState();
             h.assertTrue(new ItemStack(o.right).isCorrectToolForDrops(state) && !new ItemStack(o.wrong).isCorrectToolForDrops(state),

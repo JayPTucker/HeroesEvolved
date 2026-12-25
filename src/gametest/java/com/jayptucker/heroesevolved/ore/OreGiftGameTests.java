@@ -242,7 +242,7 @@ public final class OreGiftGameTests {
 
     @GameTest(template = "rewind_empty", batch = "ore.gift.inheritance")
     public static void anInheritanceCoreStopsOneDeathAndThenRests(GameTestHelper h) {
-        NewHero hero = new NewHero(h, NewPowers.SUNBORN, 5);
+        NewHero hero = new NewHero(h, NewPowers.SUNBORN, 5, true);
         ServerPlayer p = hero.p;
         hero.finish(1, () -> {
             p.setItemSlot(EquipmentSlot.CHEST, cored(Gift.INHERITANCE, true));

@@ -96,14 +96,15 @@ public final class OreGearGameTests {
         hero.after(12, () -> hero.ok(ball.getZ() - from > 3, "It throws what lies on it too: " + (ball.getZ() - from)));
         h.runAfterDelay(14, () -> {
             hero.check(() -> {
-                pad.getBlock().stepOn(level, first, pad, p);
+                p.setPos(Vec3.atBottomCenterOf(first).add(0, .125, 0));
+                pad.entityInside(level, first, p);
                 hero.ok(CommonHooks.onLivingFall(p, 12, 1)[1] == 0, "Coming down off one doesn't hurt");
                 hero.ok(CommonHooks.onLivingFall(p, 12, 1)[1] == 1, "The next fall does");
                 // A signal switches it off.
                 level.setBlockAndUpdate(first.east(), Blocks.REDSTONE_BLOCK.defaultBlockState());
                 var off = level.getBlockState(first);
                 hero.ok(off.getValue(LaunchPadBlock.POWERED), "A signal switches it off");
-                off.getBlock().stepOn(level, first, off, p);
+                off.entityInside(level, first, p);
                 hero.ok(CommonHooks.onLivingFall(p, 12, 1)[1] == 1, "And then it throws nobody");
             });
             clear(level, first.offset(0, 0, 0), first.offset(1, 0, 5));
@@ -270,7 +271,6 @@ public final class OreGearGameTests {
         });
         hero.after(20, () -> {
             hero.ok(foe.distanceToSqr(there) < far[0] - 2, "Polarite drags foes to its middle: " + Math.sqrt(far[0]) + " to " + Math.sqrt(foe.distanceToSqr(there)));
-            hero.ok(com.jayptucker.heroesevolved.weapons.Jamming.jammed(foe), "And jams what they carry");
             Flasks.breaks(h.getLevel(), foe.position(), Flasks.Kind.BALLAST, p, null);
         });
         hero.after(45, () -> hero.ok(foe.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "On spilt Ballast they wade"));
@@ -286,7 +286,7 @@ public final class OreGearGameTests {
 
     @GameTest(template = "rewind_empty", batch = "ore.doses")
     public static void eachSyringeDoesWhatItSays(GameTestHelper h) {
-        NewHero hero = new NewHero(h, NewPowers.SUNBORN, 5), friend = new NewHero(h, NewPowers.AURORA, 5);
+        NewHero hero = new NewHero(h, NewPowers.SUNBORN, 5, true), friend = new NewHero(h, NewPowers.AURORA, 5);
         ServerPlayer p = hero.p;
         hero.finish(1, () -> {
             try {

@@ -41,8 +41,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -113,8 +111,6 @@ public final class HiddenCacheBlock extends BaseEntityBlock {
 
     /** What is in it, whose it is and what it looks like. */
     public static final class Entity extends BaseContainerBlockEntity implements WorldlyContainer {
-        /** The block it is drawn as ({@code client/ore/HiddenCacheModel}). */
-        public static final ModelProperty<BlockState> AS = new ModelProperty<>();
         private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         private BlockState mimic = Blocks.STONE.defaultBlockState();
         private Block chest = Blocks.CHEST;
@@ -122,6 +118,7 @@ public final class HiddenCacheBlock extends BaseEntityBlock {
 
         public Entity(BlockPos pos, BlockState state) { super(OreGear.HIDDEN_CACHE_ENTITY.get(), pos, state); }
 
+        /** The block it is drawn as ({@code client/ore/HiddenCacheModel}). */
         public BlockState mimic() { return mimic; }
         public @Nullable UUID owner() { return owner; }
 
@@ -157,8 +154,6 @@ public final class HiddenCacheBlock extends BaseEntityBlock {
         @Override public int[] getSlotsForFace(Direction side) { return new int[0]; }
         @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) { return false; }
         @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) { return false; }
-
-        @Override public ModelData getModelData() { return ModelData.of(AS, mimic); }
 
         @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.saveAdditional(tag, registries);
@@ -198,7 +193,6 @@ public final class HiddenCacheBlock extends BaseEntityBlock {
         private void drawn(CompoundTag tag, HolderLookup.Provider registries) {
             wall(tag, registries);
             owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
-            requestModelDataUpdate();
             if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
         }
     }
