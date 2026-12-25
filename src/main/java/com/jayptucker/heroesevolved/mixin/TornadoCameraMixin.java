@@ -29,8 +29,9 @@ public abstract class TornadoCameraMixin {
         if (shot == null) return;
         setPosition(shot.at());
         setRotation(shot.yaw(), shot.pitch());
-        // Looking out of another body (Puppet, shared sight), your own entranced body is drawn where it stands.
+        // Looking out of another body (Puppet, shared sight, another of yourself), your own entranced body is drawn where it stands.
         if (com.jayptucker.heroesevolved.client.effects.PuppetCamera.showsYou()
-                || com.jayptucker.heroesevolved.client.ClientShade.showsYou()) detached = true;
+                || com.jayptucker.heroesevolved.client.ClientShade.showsYou()
+                || com.jayptucker.heroesevolved.client.DuplicationClient.eyes() >= 0) detached = true;
     }
 }

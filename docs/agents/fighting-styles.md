@@ -5,7 +5,7 @@ and how a style is made on it. What the player sees: [fighting-styles.md](../fig
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
-## The bar: 2.0's eight styles
+## The bar: 2.0's nine styles
 
 **A style is the power's own rule, done with the hands.** None of 2.0's is a set of punches in the power's colours; each
 could belong to nobody else, and each has one sentence that decides every move in it. Start the next one from these, never
@@ -21,6 +21,7 @@ from the old world's styles.
 | Shadowboxing (Shade) | you box with their shadow; the fist stops short and the head snaps round | `shade/ShadowboxingStyle` |
 | Willow style (Overgrowth) | it bends, waits, and comes back; the feet stay where they were put | `overgrowth/WillowStyle` |
 | Open Hand (Entropy) | every strike is a touch, never a fist; it steps toward the blade | `entropy/OpenHandStyle` |
+| Tag (Duplication) | every blow is handed on: nobody throws two in a row, and there is one more of them for each | `duplication/TagStyle` |
 
 What they share, and a new one needs:
 

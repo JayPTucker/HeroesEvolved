@@ -103,6 +103,7 @@ public final class SoarClient {
         if (h != null && h.power.equals("shade")) { shadows(h, gauges); return; }
         if (h != null && h.power.equals("overgrowth")) { bark(h, gauges); return; }
         if (h != null && h.power.equals("entropy")) { streaks(h, gauges); return; }
+        if (h != null && h.power.equals("duplication")) { DuplicationClient.gauges(h, gauges); return; }
         if (h == null || !ClientPowerState.holds(h.power.equals("aurora") ? Resource.LODES : Resource.DAYLIGHT)) return;
         boolean aurora = h.power.equals("aurora");
         int color = h.spent() ? SPENT : aurora ? AURORA : SUN;

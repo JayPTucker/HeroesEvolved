@@ -301,6 +301,7 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue telekinesisBulletStopEnergyCost;
         public final ModConfigSpec.IntValue telekinesisBulletStopCooldownTicks;
         public final ModConfigSpec.IntValue telekinesisStormEnergyCost;
+        public final ModConfigSpec.IntValue duplicationMostBodies;
         public final ModConfigSpec.IntValue telekinesisStormCooldownTicks;
 
         private Common(ModConfigSpec.Builder builder) {
@@ -1277,6 +1278,12 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("dodgeEnergyCost", 8, 0, 100);
                 pyroDodgeCooldownTicks = builder.comment("Ticks between two dodges.")
                         .defineInRange("dodgeCooldownTicks", 18, 0, 20 * 60);
+                builder.pop();
+
+                builder.push("duplication");
+                duplicationMostBodies = builder.comment("The most of a Duplicator's other bodies there can be on this server at once, everyone's",
+                                "together. A Duplicator can have four more of themselves at Level 30.")
+                        .defineInRange("mostBodies", 48, 0, 500);
                 builder.pop();
 
                 builder.push("grid");

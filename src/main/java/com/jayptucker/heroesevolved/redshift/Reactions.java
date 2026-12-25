@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.team.Allies;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -112,6 +113,28 @@ public final class Reactions {
     public static void printed(ServerPlayer runner, boolean on, boolean against) {
         RedshiftService.flag(runner, RedshiftService.PRINTED, on && !against);
         RedshiftService.flag(runner, RedshiftService.STAINED, on && against);
+    }
+
+    // ---- Duplication: one of them on the road
+
+    /** How long somebody's copy runs late after stepping on a friend's road, in ticks. */
+    private static final int LATE = 60;
+    /** One of {@code by}'s bodies on a friend's road has light of its own that comes late, and what is meant for it lands on that. Whose road it is, or null. */
+    public static ServerPlayer late(ServerPlayer by, LivingEntity body) {
+        List<Road> roads = new ArrayList<>(Run.roads());
+        for (OpenRoads o : Casts.all(OpenRoads.class)) roads.add(o.road);
+        for (Road road : roads) {
+            if (road.level != body.level() || !with(by, road.runner) || road.length() - road.tail() < 2 || !road.bounds().inflate(2).contains(body.position())) continue;
+            double[] off = new double[1];
+            road.near(body.position(), road.tail(), off);
+            if (off[0] > 1.7) continue;
+            if (!LateLight.Late.is(body)) {
+                LateLight.Late.put(road.runner, body, LATE, null);
+                show(road.runner, Piece.RS_LATE_FRIEND, body.position(), body.position().add(body.getLookAngle()), 1, body, LATE);
+            }
+            return road.runner;
+        }
+        return null;
     }
 
     // ---- Worldwalking: through a seam

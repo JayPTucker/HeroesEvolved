@@ -150,6 +150,9 @@ public final class TempestCamera {
         // Down in your own shadow, or looking out of it from far off (Shade).
         Shot under = com.jayptucker.heroesevolved.client.ClientShade.shot(partial);
         if (under != null) return under;
+        // Out of the eyes of another of yourself (Duplication).
+        Shot other = com.jayptucker.heroesevolved.client.DuplicationClient.shot(partial);
+        if (other != null) return other;
         if (spot == null || spotOld == null) return null;
         Vec3 at = spotOld.lerp(spot, partial), look = focusOld.lerp(focus, partial).subtract(at);
         float yaw = (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG);

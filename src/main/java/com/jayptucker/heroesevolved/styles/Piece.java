@@ -1105,7 +1105,30 @@ public enum Piece {
     // The Dragon's shackles (endgame/SealShackles, drawn by SealArt): END_SHACKLE a chain between two of them (bound to one, seed the
     // other's id), standing until END_SHACKLE_ENDS: origin and target where each end was, bound to the same one, scale 1 pulled
     // apart, 2 shut on them.
-    END_SHACKLE(com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE + com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE_HOLDS + 2), END_SHACKLE_ENDS(30);
+    END_SHACKLE(com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE + com.jayptucker.heroesevolved.endgame.SealGeometry.SHACKLE_HOLDS + 2), END_SHACKLE_ENDS(30),
+    // Duplication (duplication/DuplicationService, numbers in DupGeometry; drawn by DupArt and DupCrowd). Most are bound to
+    // whoever they are of, and draw them as they look now. DUP_SPLIT: one steps out, origin them, target where it stands, seed
+    // its entity id (-1 for a guest). DUP_HOME: one folds back in, origin where it stood, target them, seed its hearts. DUP_FALL:
+    // one folds shut for good, target + the way it faced, seed 1 one of a crowd. DUP_GUEST: one more for a moment, from origin
+    // to target, scale how high it goes, seed its ArmPose | ticks << 12.
+    DUP_SPLIT(24), DUP_HOME(26), DUP_FALL(34), DUP_GUEST(64),
+    // DUP_FAN: a cut-paper fan where a blow lands, one leaf for each of them in it (origin where, target + the way it went; seed
+    // leaves - 1 | of how many - 1 << 4 | kind << 8). DUP_FEET: footprints where one is going to be. DUP_HEARTS: hearts from
+    // origin to target, seed how many, + 16 lost. DUP_SHARE: a blow passed on from one to the next, seed 1 even shares.
+    DUP_FAN(20), DUP_FEET(34), DUP_HEARTS(30), DUP_SHARE(22),
+    // DUP_SWATH: the line, arms linked, from origin to target. DUP_CHANGE: two who change places. DUP_STAIR: up over their own
+    // backs. DUP_RING: Scatter's ring (scale its radius, seed 1 harmless); DUP_NET: arms linked over somebody; DUP_ROW: the row
+    // that runs on. DUP_HOUSE: a Full House begins (seed how many); DUP_SPILL: a pool spilling out (seed how many).
+    DUP_SWATH(30), DUP_CHANGE(20), DUP_STAIR(30), DUP_RING(com.jayptucker.heroesevolved.duplication.DupGeometry.RING_ENDS + 4),
+    DUP_NET(com.jayptucker.heroesevolved.duplication.DupGeometry.NET_LASTS + 10), DUP_ROW(26), DUP_HOUSE(40), DUP_SPILL(40),
+    // DUP_WALL: shoulder to shoulder (scale how many, seed 1 only for a blow). DUP_NOW: Everybody, Now. DUP_CORD: tied to
+    // whoever keeps them, seed its entity id (-1 tied with nobody).
+    DUP_WALL(com.jayptucker.heroesevolved.duplication.DupGeometry.WALL_LASTS + 8), DUP_NOW(36), DUP_CORD(com.jayptucker.heroesevolved.duplication.DupGeometry.TAKES + 10),
+    // The great ones: Chain Reaction, Doubling, Pile On (scale the foe's size, seed its id), Arm in Arm (scale its radius),
+    // Plus One (bound to each friend), and the awakening (seed 1 with somebody there).
+    DUP_CHAIN(com.jayptucker.heroesevolved.duplication.DupGeometry.CHAIN_ENDS + 12), DUP_TIDE(com.jayptucker.heroesevolved.duplication.DupGeometry.TIDE_ENDS + 10),
+    DUP_PILE(com.jayptucker.heroesevolved.duplication.DupGeometry.PILE_ENDS), DUP_ARMS(com.jayptucker.heroesevolved.duplication.DupGeometry.ARMS_LASTS + 10),
+    DUP_PLUS(com.jayptucker.heroesevolved.duplication.DupGeometry.PLUS_LASTS + 10), DUP_WAKE(com.jayptucker.heroesevolved.duplication.DuplicationWakes.RELEASES + 6);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;
