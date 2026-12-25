@@ -90,17 +90,22 @@ handing it out (December 2026). A prop a rework stops using goes in the hidden t
   `tacz:gun_smith_table/tacz_ammo_workbench`: the EMP grenade lands at the Ammo Assembly Table). Nothing to add for
   either; find TaCZ's category through a recipe's output, never by a guessed uid.
 - **Our three machines** are categories in `JeiCategories`: the Suit Fabricator (from `SuitPatterns.all()`, a tag
-  ingredient cycling through every item that counts), the Centrifuge (from `CentrifugeBlockEntity`'s rule and
-  `SPIN_TICKS`) and the Synthesis Station (each brew's result from `SynthesisStationBlockEntity.result`). **Read the
-  machine's own rule; never retype a recipe**, so JEI can't show something the machine wouldn't make.
-- **Catalysts, click areas and the + button.** Each machine's arrow opens its category; the fabricator and centrifuge
-  take ingredients through JEI's basic transfer handler. Mind the slot order: the fabricator's menu is inputs 0-5,
-  result 6, player 7-42; the lab menus add their machine slots before the player's.
+  ingredient cycling through every item that counts), the Centrifuge (from `CentrifugeBlockEntity.spins` and `pulls`) and
+  the Synthesis Station (each brew from `ore/Brews.all()` and the Formula's own rule). Times and costs come from
+  `MachinePower.Spec`. **Read the machine's own rule; never retype a recipe**, so JEI can't show something the machine
+  wouldn't make.
+- **One page for many things.** A lining or a repair fits hundreds of pieces, so each is one page whose slots cycle
+  together (`createFocusLink`): press U on iron boots and the page shows iron boots, in and out. Building those lists walks
+  the item registry, so `SuitPatterns.Need` keeps its list for a minute: asked every frame, it cost the frame rate.
+- **The + button** is `JeiTransfers`, not JEI's basic handler, because ours does more than move items: the Fabricator's sends
+  the piece's number as a menu button (`SuitFabricatorMenu.FILL + index`), and the server picks the piece and sets out what it
+  can. Short of something, return `createUserErrorForMissingSlots` with a `COSMETIC` type and the button still works, orange.
+- **Click areas** read the screens' own constants (the figure's bay, the rotor, the column).
 - **Hide with the tag, not code.** `data/c/tags/item/hidden_from_recipe_viewers.json` (the convention tag that JEI,
   EMI and REI read) hides the Eclipse Emblem. Blocks with no item (frost constructs, assembled matter) never reach a
   recipe viewer, so need nothing.
 - **Info pages** (`jei.heroesevolved.info.*`) cover what is found rather than crafted: ores, blood, the boss drops,
-  the EMP grenade's table, and how the fabricator is used.
+  the EMP grenade's table, and how the fabricator, the dampener's screen and the healing pod are used.
 - **Our screens draw inside their own bounds**, so JEI's list never covers them and they need no exclusion areas. A
   screen that draws outside `imageWidth` (a side panel) must add a `IGuiContainerHandler.getGuiExtraAreas`.
 

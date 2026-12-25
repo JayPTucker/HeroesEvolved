@@ -2,11 +2,13 @@ package com.jayptucker.heroesevolved.hazard;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
+import com.jayptucker.heroesevolved.registry.ModItems;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -17,7 +19,8 @@ import net.minecraft.world.item.ItemStack;
  *   <li>the <b>velocity suit</b>: aramid weave over ceramic plates, friction-proof for a speedster's top speeds, with a
  *   lead lining so it keeps radiation off too.</li>
  * </ul>
- * Each piece of either keeps a quarter of the radiation off; four pieces (mixed or not) seal the wearer completely. Only
+ * Any other armour can be lined with lead there ({@link #lined}), and then counts as a piece of the radiation suit.
+ * Each piece of any of these keeps a quarter of the radiation off; four pieces (mixed or not) seal the wearer completely. Only
  * the velocity suit keeps friction off, a quarter a piece. Radioactive players are immune to radiation (it is their own
  * power), and Regeneration users take it but can't die of it near a meltdown (see {@code MeltdownField}).
  */
@@ -36,10 +39,26 @@ public final class Suits {
         return n;
     }
 
-    /** The share of radiation kept off, 0 to 1: a quarter for each piece of either suit. */
-    public static float radiation(LivingEntity entity) {
-        return Math.min(1, (pieces(entity, Kind.RADIATION) + pieces(entity, Kind.VELOCITY)) / 4F);
+    /** Whether lead has been sewn into it at a Suit Fabricator. */
+    public static boolean lined(ItemStack stack) { return stack.has(ModItems.LEAD_LINED.get()); }
+
+    /** Whether a lining fits {@code stack}, worn as a {@code type}: any armour with no lead in it yet. */
+    public static boolean linable(ItemStack stack, ArmorItem.Type type) {
+        return stack.getItem() instanceof ArmorItem armor && armor.getType() == type && !shields(stack);
     }
+
+    /** Whether this piece keeps radiation off: one of either suit, or lined. */
+    public static boolean shields(ItemStack stack) { return stack.getItem() instanceof SuitArmorItem || lined(stack); }
+
+    /** How many pieces that keep radiation off are worn. */
+    public static int shielding(LivingEntity entity) {
+        int n = 0;
+        for (EquipmentSlot slot : ARMOR) if (shields(entity.getItemBySlot(slot))) n++;
+        return n;
+    }
+
+    /** The share of radiation kept off, 0 to 1: a quarter for each piece of either suit, or lined with lead. */
+    public static float radiation(LivingEntity entity) { return Math.min(1, shielding(entity) / 4F); }
 
     /** Four pieces: no radiation gets in at all. */
     public static boolean sealed(LivingEntity entity) { return radiation(entity) >= 1; }
@@ -56,12 +75,12 @@ public final class Suits {
      */
     public static void wear(LivingEntity entity, float absorbed) {
         if (absorbed <= 0 || entity.level().isClientSide || entity instanceof Player p && p.getAbilities().instabuild) return;
-        int worn = pieces(entity, Kind.RADIATION) + pieces(entity, Kind.VELOCITY);
+        int worn = shielding(entity);
         if (worn == 0) return;
         float each = absorbed * 0.5F / worn;
         for (EquipmentSlot slot : ARMOR) {
             ItemStack stack = entity.getItemBySlot(slot);
-            if (!(stack.getItem() instanceof SuitArmorItem)) continue;
+            if (!shields(stack)) continue;
             int whole = (int) each + (entity.getRandom().nextFloat() < each - (int) each ? 1 : 0);
             if (whole > 0) stack.hurtAndBreak(whole, entity, slot);
         }

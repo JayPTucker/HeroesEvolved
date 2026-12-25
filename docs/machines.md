@@ -38,8 +38,44 @@ and a few keep sparking while they are dead.
 ## Our own machines
 
 Heroes Evolved's machines (Centrifuge, Synthesis Station, Suit Fabricator, Ability Dampener, Fallfinder, Sky
-Shield) take FE like any other and also burn a charged **Corona Cell**; the mod makes no FE of its own. Their
+Shield, Cryochamber) take FE like any other and also burn a charged **Corona Cell**; the mod makes no FE of its own. Their
 numbers, and how to charge cells under an Eclipse: [helixite.md](helixite.md).
+
+| Machine | What it is for |
+| --- | --- |
+| **Suit Fabricator** | Makes every piece of our armour, lines any armour with lead, and repairs anything with one ingot ([protective-suits.md](protective-suits.md#the-suit-fabricator)) |
+| **Centrifuge** | Spins raw metal into two ingots, enchantments onto a book, sand, gravel and ash into finds, and blood for the Formula (below) |
+| **Synthesis Station** | Brews flasks, doses and the Formula, and grows ore ([new-ores.md](new-ores.md#the-synthesis-station), [formula.md](formula.md)) |
+| **Cryochamber** | A respawn point, and with power a healing pod ([the-past.md](the-past.md#the-cryochamber)) |
+| **Ability Dampener** | No powers inside its field ([ability-dampener.md](ability-dampener.md)) |
+| **Fallfinder** | Points to whatever is falling, or fell, near you ([new-ores.md](new-ores.md#older-things-with-a-new-job)) |
+| **Sky Shield** | A dome that shoots down falling stars, takes lightning and keeps the heat off ([new-ores.md](new-ores.md#older-things-with-a-new-job)) |
+
+### Their screens
+
+Use a machine with an empty hand to open its screen. All six share one layout: what the machine does at the top, one line
+under it that says what it is doing or what it is waiting for, your inventory, and on the right the RF gauge, the Corona
+gauge and the slot for a Corona Cell. Point at a gauge to read its numbers and what a job costs.
+
+- **Suit Fabricator:** a tab for each set, one for linings and one for repairs, with you standing in the window wearing it.
+- **Centrifuge:** the rotor, with what goes in on the left and four places for what comes out on the right.
+- **Synthesis Station:** three vials, what goes in them on top, and the column that fills as it brews.
+- **Ability Dampener:** its rings seen from above. **-** and **+** change the radius, **ON/OFF** switches it, and up to three
+  Range Upgrades fit in the slots.
+- **Fallfinder:** a dish with a mark for each thing it hears, and a list of what each is, how far and which way.
+- **Sky Shield:** its dome from the side, how far it covers, how many more shots its power is good for, and **SHOW**, which
+  draws the dome in the world for everyone near.
+
+### The Centrifuge
+
+| Goes in | Comes out |
+| --- | --- |
+| A raw metal, from any mod | Two ingots |
+| Something enchanted, and a **Book** beside it | An Enchanted Book with every enchantment it had, and the thing itself, plain and undamaged by it. Curses stay where they are |
+| 8 **sand** | One of: 6 gold nuggets (52%), 9 iron nuggets (30%), 3 quartz (12%), a Dayglass Shard (6%) |
+| 8 **gravel** | One of: 9 iron nuggets (50%), 3 raw copper (28%), a Raw Polarite (17%), a Nightglass Shard (5%) |
+| 8 **ash** | One of: 9 gold nuggets (40%), 2 raw lead (34%), 2 Raw Polarite (20%), a Helixite Shard (6%) |
+| A **Regenerative Blood Sample** | An Isolated Catalyst, for the Formula ([formula.md](formula.md)) |
 
 The new world's relay masts take FE too, 400,000 each and no Corona, before they can be turned
 ([the-director.md](the-director.md#the-masts)).

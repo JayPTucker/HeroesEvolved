@@ -358,6 +358,9 @@ and Ted's wave knocking everyone flat. What the player sees is in [docs/the-last
   (`PodSleepers.present`, every second, and `clear` when a waking begins). It acts only where
   `ServerLevel.areEntitiesLoaded` holds for the pod's chunk: a chunk's blocks load before its entities, and a body checked
   for too early would be put in twice. The same nameplate name per pod (`PodSleepers.name`) on the Last Day and in the present.
+- **A pod heals through its lower half.** `CryoChamberBlockEntity` (battery, cell, `treat`) sits in the lower half only; the energy
+  capability answers on both, and `CryoChamberBlock.pod` finds it from either. It isn't `MachinePower.Stocked`, so the bunker's
+  and the freighter's pods come without power and heal slowly, as they always did.
 - **A pod's condition is one block state.** `CryoChamberBlock.CONDITION` is `sound`, `frosted`, `shattered` or `sprung`.
   `tools/GenerateCryoPodAssets.java` writes its textures, models and the block state file; a variant key leaves out the
   properties that don't change the drawing. A wrecked pod has no door in its shape and refuses use.

@@ -139,6 +139,13 @@ public final class DampenerGeometry {
         return DEFAULT_RADIUS;
     }
 
+    /** Which of all the radii there are {@code radius} is, from 0 for the smallest. */
+    public static int step(int radius) {
+        int[] radii = radii(MAX_UPGRADES);
+        for (int i = 0; i < radii.length; i++) if (radii[i] == radius) return i;
+        return 1;
+    }
+
     /** Which upgrade opens {@code radius} (0 to 2), or -1 for one every projector has. */
     private static int upgradeIndex(int radius) {
         for (int i = 0; i < UPGRADE_RADII.length; i++) if (UPGRADE_RADII[i] == radius) return i;
