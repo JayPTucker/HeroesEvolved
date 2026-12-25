@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "HAH",
+    "KRK",
+    "HAH"
+  ],
+  "key": {
+    "H": {
+      "item": "heroesevolved:helixite_shard"
+    },
+    "A": {
+      "item": "heroesevolved:aerolite_ingot"
+    },
+    "K": {
+      "item": "heroesevolved:helix_coil"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:field_coil",
+    "count": 1
+  }
+}

@@ -35,18 +35,19 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Lives in the two great fights (Trello #257). Every player has {@link #MAX} lives against the Wither and {@link #MAX}
- * against the End's finale (the Dragon and Sylar's Inheritance), counted across every attempt they ever make. Dying in
- * the fight costs one; leaving by the return breach or the refuge costs nothing. Dying on the last one doesn't kill them:
- * their power goes off in one last light ({@link #lastLight}), a blast that wounds the boss (within its own caps) and
- * supercharges every ally near, and they wake in the Asylum ({@code asylum/Asylum}).
+ * Lives in the two great fights (Trello #257). Every player has {@link #MAX} lives against the Wither, counted across every
+ * attempt they ever make, and {@link #MAX} in each attempt at the End's finale (the Dragon and Sylar's Inheritance). Dying in
+ * the fight costs one; leaving by the return breach or the refuge costs nothing. Dying on the last one doesn't kill them.
+ * Against the Wither their power goes off in one last light ({@link #lastLight}), a blast that wounds the boss (within its
+ * own caps) and supercharges every ally near, and they wake in the Asylum ({@code asylum/Asylum}). In the End they go down
+ * on one knee and stay there ({@code endgame/Spent}).
  *
  * <p>The HUD draws the lives as the player's own head under the ability tiles while they are in either fight, cracked and
  * grey for each one lost ({@code gui/BossLivesHud}, from {@link BossLivesPayload}).</p>
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class BossLives {
-    /** Lives in each fight, ever. */
+    /** Lives against the Wither, ever; and in each attempt at the End. */
     public static final int MAX = 3;
     /** How far the last light reaches: allies inside it are supercharged, and the boss is struck if it is inside. */
     public static final double REACH = 48;
@@ -114,7 +115,7 @@ public final class BossLives {
             int now = lost(p, fight), then = Math.max(0, fight == Fight.WITHER ? witherThen : finaleThen);
             if (now >= MAX || then >= now) continue;
             set(p, fight, then);
-            p.sendSystemMessage(Component.translatable("lives.heroesevolved.given_back", MAX - then, fight.title()).withStyle(ChatFormatting.AQUA));
+            p.sendSystemMessage(Component.translatable("lives.heroesevolved.given_back" + (fight == Fight.FINALE ? ".end" : ""), MAX - then, fight.title()).withStyle(ChatFormatting.AQUA));
         }
     }
 
@@ -151,7 +152,7 @@ public final class BossLives {
 
     /**
      * After everything that can save a life has had its turn (a totem, the Anchor of Return, Regeneration's last stand):
-     * a death in a fight costs a life, and the last one becomes the last light instead.
+     * a death in a fight costs a life, and the last one is no death: the last light, or down on one knee in the End.
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void died(LivingDeathEvent event) {
@@ -172,7 +173,7 @@ public final class BossLives {
     }
 
     /**
-     * Will this death not happen, because {@link #died} turns it into the last light or the Asylum holds it off? The
+     * Will this death not happen, because {@link #died} turns it into the last light or a knee on the ground, or the Asylum holds it off? The
      * rewind's death listener asks before offering to undo a death (time/TimeRewindService): it runs at LOWEST too, in
      * either order. Offered for a last light, a "death" that never happened, the rewind carried them out of the Asylum
      * and back into the fight. Once {@link #died} has counted this death as one that goes on, the answer is no.
@@ -185,19 +186,20 @@ public final class BossLives {
     }
 
     /**
-     * {@code p} has died in {@code fight}: a life is gone. Returns true if it was the last, when the death doesn't happen
-     * and the last light goes off instead.
+     * {@code p} has died in {@code fight}: a life is gone. Returns true if it was the last, when the death doesn't happen:
+     * the last light goes off instead, or, in the End, they go down on one knee ({@code endgame/Spent}).
      */
     public static boolean fall(ServerPlayer p, Fight fight) {
         int lost = lost(p, fight) + 1;
         set(p, fight, lost);
         if (lost < MAX) {
             int left = MAX - lost;
-            p.sendSystemMessage(Component.translatable(left == 1 ? "lives.heroesevolved.one_left" : "lives.heroesevolved.left",
+            p.sendSystemMessage(Component.translatable((left == 1 ? "lives.heroesevolved.one_left" : "lives.heroesevolved.left") + (fight == Fight.FINALE ? ".end" : ""),
                     left, fight.title()).withStyle(ChatFormatting.RED));
             return false;
         }
-        lastLight(p, fight);
+        if (fight == Fight.FINALE) com.jayptucker.heroesevolved.endgame.Spent.fall(p);
+        else lastLight(p, fight);
         return true;
     }
 

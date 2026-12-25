@@ -1,0 +1,27 @@
+// Out of lives in the End (endgame/SpentPreview): down on one knee, the Dragon throwing everyone off the island, and Sylar with all of them in his hand. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('spentPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/spent-preview')
+                        programArguments.addAll('--width', '1600', '--height', '1000')
+                        systemProperty('heroes.preview.spent', 'true')
+                        if (project.hasProperty('spent')) systemProperty('heroes.preview.spent.only', project.property('spent'))
+                        if (project.hasProperty('friends')) systemProperty('heroes.preview.spent.friends', project.property('friends'))
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('spentPreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

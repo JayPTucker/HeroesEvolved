@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.admin;
 
 import com.jayptucker.heroesevolved.cutscene.Cutscene;
 import com.jayptucker.heroesevolved.events.WorldEventSettings;
+import com.jayptucker.heroesevolved.forcefield.FieldsAdmin;
 import com.jayptucker.heroesevolved.network.AdminActionPayload.Action;
 import com.jayptucker.heroesevolved.nights.NightsAdmin;
 import com.jayptucker.heroesevolved.reborn.Reborn;
@@ -193,12 +194,12 @@ public final class AdminLayout {
                     line("portal", 12, "The End portal opens", "How many it takes to open it, and what is under it.", List.of(film(Cutscene.PLUNGE), film(Cutscene.GREETING)),
                             row("portal", "endportal"), some("arrive", "Into the End", "dragon", 12, 0, 11)).at(
                             begins("It drags them in", "The portal opens in front of the selected player and takes everyone going into the End.")),
-                    line("seal", 13, "The Living Seal", "The Dragon, its locks and its altars.", List.of(), some("seal", "", "dragon", 1, 2, 3, 5, 4, 14, 15, 16)).at(
+                    line("seal", 13, "The Living Seal", "The Dragon, its locks and its altars.", List.of(film(Cutscene.CAST_OFF)), some("seal", "", "dragon", 1, 2, 3, 5, 4, 14, 15, 16, 17, 18)).at(
                             begins("The Dragon", "They are on the End's main island, and the Living Seal wakes."),
                             stop("two", "Its second phase", "The Dragon's fight, from its second phase."),
                             stop("three", "Its last phase", "The Dragon's fight, from its last phase."),
                             stop("falls", "It falls", "The Dragon beaten: it falls, lies there, and changes.")),
-                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH)), some("reveal", "", "dragon", 6, 13, 7, 8, 9, 10)).at(
+                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH), film(Cutscene.GRASP)), some("reveal", "", "dragon", 6, 13, 7, 17, 18, 8, 9, 10)).at(
                             begins("The Dragon changes", "On the End's island, with the Dragon down: what was wearing it stands up."),
                             stop("charge", "He takes the charge out of their armor", "The end of his reveal, for whoever wears armor that runs on power: he takes all of it, and goes into his fight with it."),
                             stop("fight", "Sylar's fight", "On the End's island, at the start of Sylar's last fight."),
@@ -242,14 +243,14 @@ public final class AdminLayout {
                     line("call_lily", 6, "The call and the tracker", "It's Lily. Two hands meet over his table, and there is a hole in his wall.", List.of(film(Cutscene.TRACKER)), just("tracker", "", "", RebornAdmin.ROW, 13, 14, 15)).at(
                             begins("Guynorman calls", "They have a radio each, by the town's bell, and he calls for help."),
                             stop("tracker", "The tracker", "They are round his kitchen table as two hands meet over it.")),
-                    line("ship", 7, "The ship", "The Halcyon Drift, and the one outside who won't fight.", List.of(), just("ship", "", "", RebornAdmin.ROW, 17), some("go_ship", "The freighter", "dungeon", 0, 1, 8, 9)).at(
+                    line("ship", 7, "The ship", "The Halcyon Drift, and the one outside who won't fight.", List.of(), just("ship", "", "", RebornAdmin.ROW, 17), just("ship_wall", "The wall round her", "Only Aurora's and Sunborn's beam opens it the first time; after that it opens by itself while both are near. If one of them has quit, use Move their power on the Player page, or let the group through under \"Who has to be there\".", FieldsAdmin.ROW, 5), some("go_ship", "The freighter", "dungeon", 0, 1, 8, 9)).at(
                             begins("At her door", "They are at the ship's door, with Tomas sitting outside."),
                             stop("open", "She is open", "They are at the ship's door, and Tomas has opened it.")),
                     line("navigator", 8, "The Navigator", "The last room, and who is behind the glass.", List.of(film(Cutscene.GLASS)), just("navigator", "", "", RebornAdmin.ROW, 18), some("ship_rooms", "The ship's rooms", "dungeon", 2, 3)).at(
                             begins("Behind the glass", "Every room but the last is won: they are at the glass, and its film begins."),
                             stop("fight", "The Navigator", "Past the film: the Navigator is loose.")),
                     line("director", 9, "The Director, at Noonday's gate", "He comes out into the yard once those the quest needs stand in it, and nobody gets to the locked room until he is beaten.", List.of(),
-                            just("yard", "", "", RebornAdmin.ROW, 20), just("director", "The fight", "While he is being fought: on to his next phase, then to his end.", "turning", 5), some("go_noonday", "Relay stations and Noonday", "meridian", 1, 0, 2, 5)).at(
+                            just("yard", "", "", RebornAdmin.ROW, 20), just("director", "The fight", "While he is being fought: on to his next phase, then to his end.", "turning", 5), just("noonday_wall", "The wall round Noonday", "Only Aurora's and Sunborn's beam opens it the first time; after that it opens by itself while both are near. If one of them has quit, use Move their power on the Player page, or let the group through under \"Who has to be there\".", FieldsAdmin.ROW, 6), some("go_noonday", "Relay stations and Noonday", "meridian", 1, 0, 2, 5)).at(
                             begins("He comes out", "They are in Noonday's yard, and the Director comes out to them."),
                             stop("two", "His second phase", "The Director's fight, from its second phase."),
                             stop("three", "His last phase", "The Director's fight, from its last phase.")),
@@ -314,6 +315,7 @@ public final class AdminLayout {
     private static final List<Group> NEW_WORLD = List.of(
             new Group("THE SKY", List.of(row("new_eclipse", WorldEventSettings.NEW_ECLIPSE), named("builds", "Old builds, falling", "builds"), just("end_pieces", "Pieces of the End", "What the black hole tore off the End comes down over the new world. This brings some down now, 40 to 80 blocks round the selected player.", "newworld", 1), row("new_clouds", "clouds"))),
             new Group("NIGHTS", List.of(row("new_nights", NightsAdmin.ROW))),
+            new Group("FORCE FIELDS", List.of(row("force_fields", FieldsAdmin.ROW))),
             new Group("TOWNS", List.of(named("town_shops", "Town shops and police", "town"), row("new_population", "population"), row("new_mayor", "mayor"), some("first_town", "The first town", FirstTownAdmin.ROW, 0, 1, 8, 9))),
             new Group("ON THE ROAD", List.of(row("new_travellers", "travellers"))),
             new Group("VISITING", List.of(just("visit", "Look round, no crossing", "Puts the selected player in the new world with nothing taken: they haven't crossed. To fetch them again, use Bring here on the Player page.", "newworld", 2))));

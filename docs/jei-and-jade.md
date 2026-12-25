@@ -48,6 +48,7 @@ And a few things worth knowing:
 | A gifted mob | Its power and rarity, in the rarity's colour, and "Unbound" once it has broken loose |
 | A villager whose power is running away with him | **Melting down: get clear!** |
 | A monster toughened for the players near it ([Monsters keep pace](progression.md#monsters-keep-pace)) | **Keeps pace with Level N**, with its health and damage multipliers |
+| The Force Field Generator | Whether its wall is up, closing, off, out of power or broken (and how long until it is back), its level, how far out it stands, its upkeep in FE a tick, its stored energy and whose it is |
 | The Ability Dampener | Whether the field is up, its radius and its upkeep in FE a tick, its stored energy, and its Range Upgrades and Corona a minute once it has any |
 | A relay station's mast, at its socket | Its Forge Energy, and what it wants next: electricity, or powers and how far its coil has come |
 | An Eclipse Calendar ([on the wall](eclipse.md#the-eclipse-calendar)) | How many days until the next Eclipse, "today, at noon", or that it is happening now |

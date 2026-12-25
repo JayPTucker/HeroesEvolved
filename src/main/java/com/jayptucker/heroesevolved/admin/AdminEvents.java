@@ -75,13 +75,14 @@ public final class AdminEvents {
 
     /** Whether {@code id} is a row of upkeep tools (nothing runs, so nothing to cancel). */
     public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id) || NEW_POWERS.equals(id)
-            || com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id); }
+            || com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id) || com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW.equals(id); }
 
     /** How a tool row's state reads in the console. */
     public static String toolState(String id, boolean active) {
         if (DISCORD.equals(id)) return active ? "CONNECTED" : "NOT CONNECTED";
         if (NEW_POWERS.equals(id)) return active ? "SOME STILL ASLEEP" : "NONE ASLEEP";
         if (com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id)) return active ? "RUNNING" : "NOT RUNNING";
+        if (com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW.equals(id)) return active ? "SOME STANDING" : "NONE STANDING";
         return active ? "FOUND" : "ALL CLEAR";
     }
 
@@ -215,7 +216,8 @@ public final class AdminEvents {
         out.add(entry("lives", "Boss lives and the Asylum", false, "selected player / cancel: let them out of the Asylum as they were",
                 (player ? com.jayptucker.heroesevolved.combat.BossLives.describe(target) + " " : "") + staying + " player(s) in the Asylum."
                         + " Take a life costs one in that fight as a death there would; Last light sets off the player's last light"
-                        + " (the blast, the Surge on allies near) and sends them to the Asylum; Pass this trial opens the veil of"
+                        + " (the blast, the Surge on allies near) and sends them to the Asylum (in the End's fight they go down on one knee"
+                        + " instead); Pass this trial opens the veil of"
                         + " the one they're on (eight trials, then the Threshold);"
                         + " Through the light sends them home as the light does (power, levels and skills gone, items kept);"
                         + " Restore gives back every life in both fights. Cancel lets them out with everything they had.",
@@ -313,7 +315,7 @@ public final class AdminEvents {
                 "Start fight", "Advance phase", "Break its locks", "Ground it", "Finish Dragon", "Spew brood",
                 "Skip to the change", "Skip to Sylar's fight", "Finish Sylar", "Skip the last cut and his words", "Skip to the hole",
                 "Bring Peter and Claire", "Drag in everyone near them", "Skip to him draining their armor",
-                "Drop the two domes", "Break every tower crystal", "Put them on a linked pillar"));
+                "Drop the two domes", "Break every tower crystal", "Put them on a linked pillar", "Out of lives, or back up", "Everyone out of lives"));
         // Each of the Dragon's moves by itself, at the selected player (endgame/SealFight.OPERATOR).
         out.add(entry("dragon_moves", "End: the Dragon's moves", true, near + " / each move is aimed at the selected player; cancel: ends the End fight",
                 com.jayptucker.heroesevolved.endgame.EndBattle.dragonStatus(), com.jayptucker.heroesevolved.endgame.EndBattle.dragonFights(), player,
@@ -383,6 +385,12 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.nights.NightsAdmin.status(server)
                         + " Rain and towns keep the Endborn away, and a shut door keeps them out. Which nights they come, and monsters with old powers, can be switched off here or on the Server page.",
                 com.jayptucker.heroesevolved.nights.NightsAdmin.out(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null, com.jayptucker.heroesevolved.nights.NightsAdmin.STARTS));
+        // Force fields (2.0: forcefield/Fields): players' own, and the walls round the ship and Noonday.
+        out.add(entry(com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW, "Force fields (2.0)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " for the first three / the rest: the whole world",
+                com.jayptucker.heroesevolved.forcefield.FieldsAdmin.status(server)
+                        + " Only True Blue breaks one in play. Whoever is in creative walks through any of them, and can change or pick up anybody's generator.",
+                com.jayptucker.heroesevolved.forcefield.FieldsAdmin.any(), true, com.jayptucker.heroesevolved.forcefield.FieldsAdmin.STARTS));
         // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
         out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Go, Build and the Endborn / the rest: the whole world / cancel: everyone inside, to the door",
@@ -668,6 +676,8 @@ public final class AdminEvents {
                 case 2 -> { com.jayptucker.heroesevolved.combat.BossLives.restore(target); yield "Every life back: " + com.jayptucker.heroesevolved.combat.BossLives.describe(target); }
                 case 3 -> {
                     var fight = com.jayptucker.heroesevolved.combat.BossLives.fight(target);
+                    // (The End has no last light: whoever is out of lives there goes down on one knee, endgame/Spent.)
+                    if (fight == com.jayptucker.heroesevolved.combat.BossLives.Fight.FINALE) yield com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(target, 17);
                     com.jayptucker.heroesevolved.combat.BossLives.lastLight(target, fight == null ? com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER : fight);
                     yield target.getName().getString() + "'s last light went off; they wake in the Asylum next tick.";
                 }
@@ -827,6 +837,7 @@ public final class AdminEvents {
             case com.jayptucker.heroesevolved.town.FirstTownAdmin.ROW -> com.jayptucker.heroesevolved.town.FirstTownAdmin.start(server, target, variant);
             case com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW -> com.jayptucker.heroesevolved.reborn.RebornAdmin.start(server, target, variant);
             case com.jayptucker.heroesevolved.nights.NightsAdmin.ROW -> com.jayptucker.heroesevolved.nights.NightsAdmin.start(server, target, variant);
+            case com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW -> com.jayptucker.heroesevolved.forcefield.FieldsAdmin.start(server, target, variant);
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
             case "shade" -> com.jayptucker.heroesevolved.shade.ShadeAdmin.act(target, variant);
             case "garden" -> target == null ? "Select an online player." : com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.start(target, variant);

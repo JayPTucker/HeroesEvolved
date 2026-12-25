@@ -1,0 +1,28 @@
+// Force fields: a generator's own, and the ship's and Noonday's (forcefield/FieldPreview), photographed into build/field-preview/screenshots/.
+// -Pparts=shut,look,levels,beam,page,ship,noonday: only those. -Pseed=<n>: another world. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('fieldPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file("build/field-preview${project.findProperty('tag') ?: ''}")   // -Ptag=<x>: a folder of its own, so two can run side by side
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.field', 'true')
+                        systemProperty('heroes.preview.field.seed', project.findProperty('seed') ?: '20261221')
+                        systemProperty('heroes.preview.field.parts', project.findProperty('parts') ?: 'shut,look,levels,beam,page,ship,noonday')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('fieldPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

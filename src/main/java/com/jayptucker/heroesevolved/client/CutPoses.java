@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.endgame.HaltGeometry;
 import com.jayptucker.heroesevolved.endgame.LastCutMotion;
+import com.jayptucker.heroesevolved.endgame.SpentMotion;
 import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
@@ -27,7 +28,7 @@ public final class CutPoses {
     public static boolean owns(ArmPose pose) {
         return switch (pose) {
             case END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST, END_SWEPT, END_RISE, END_RUSH, END_TEND, END_STEADY, END_STAND_BY,
-                 END_LIMP, END_CLING, END_DIG_IN, END_HALT -> true;
+                 END_LIMP, END_CLING, END_DIG_IN, END_HALT, END_SPENT, END_SPENT_UP, END_HUNG -> true;
             default -> false;
         };
     }
@@ -162,6 +163,28 @@ public final class CutPoses {
                 set(main, Mth.lerp(look, Mth.lerp(gone, x, -.25F), -1.5F), inward * (.1F * out * (1 - gone) + .45F * look), -inward * (.55F * back * (1 - out) + .1F));
                 set(off, Mth.lerp(gone, Mth.lerp(torn, -1.02F, .55F), -.2F), -inward * .8F * (1 - torn), inward * (.6F * torn * (1 - gone) + .06F));
             }
+            case END_SPENT -> {
+                // One fist on the ground with their weight on it, the other forearm dropped over the raised knee.
+                float down = move(age, 2, SpentMotion.FIST, Ease.DRIVE), over = move(age, SpentMotion.KNEE, SpentMotion.SETTLED, Ease.SMOOTH);
+                float b = SpentMotion.breath(age) * SpentMotion.hard(age), shake = Mth.sin(ageInTicks * 1.7F) * .012F;
+                set(main, Mth.lerp(over, -.35F, -.72F) + .05F * b, inward * .5F * over, -inward * .3F * (1 - over));
+                set(off, Mth.lerp(down, .3F, -.46F) + .1F * b + shake, 0, inward * Mth.lerp(down, .6F, .14F));
+            }
+            case END_SPENT_UP -> {
+                // The hand on the knee shoves; then both hang, and they shake them out.
+                float push = move(age, 2, SpentMotion.PUSH, Ease.SMOOTH), up = move(age, SpentMotion.PUSH, SpentMotion.UP - 2, Ease.SMOOTH);
+                set(main, Mth.lerp(up, Mth.lerp(push, -.72F, -1.15F), -.05F), inward * .5F * (1 - up), -inward * .08F * up);
+                set(off, Mth.lerp(up, Mth.lerp(push, -.46F, -.95F), .05F), -inward * .3F * push * (1 - up), inward * .1F);
+            }
+            case END_HUNG -> {
+                // Both hands to whatever has them round the ribs, dragging at it; the legs kicking for a ground that isn't there.
+                float has = move(age, 1, SpentMotion.SNATCHED + 5, Ease.SMOOTH), tired = move(age, 30, 60, Ease.SMOOTH), kick = has * (1 - .55F * tired);
+                float drag = Mth.sin(ageInTicks * .55F) * .12F * kick;
+                set(main, Mth.lerp(has, -1.9F, -.72F) + drag, inward * .62F * has, -inward * .5F * (1 - has));
+                set(off, Mth.lerp(has, -1.6F, -.8F) - drag, -inward * .62F * has, inward * .7F * (1 - has));
+                set(mainLeg, .1F + Mth.sin(ageInTicks * .42F) * .5F * kick, 0, -inward * .06F);
+                set(offLeg, .16F - Mth.sin(ageInTicks * .42F + .5F) * .5F * kick, 0, inward * .09F);
+            }
             case END_SWEPT -> {
                 // Off the feet and tumbling: everything thrown out, clutching at nothing.
                 set(main, -2.2F + Mth.sin(ageInTicks * .9F) * .6F, 0, -inward * (1.1F + Mth.sin(ageInTicks * .7F) * .3F));
@@ -209,6 +232,13 @@ public final class CutPoses {
                 if (main) { spread = .25F; height = Mth.lerp(move(age, HaltGeometry.BREAK, HaltGeometry.DOWN, Ease.DRIVE), -.15F, -.7F); depth = -.6F; pitch = -110; }
                 else { spread = .12F; height = -.64F; depth = -.3F; pitch = -70; roll = side * 25; }
             }
+            case END_SPENT, END_SPENT_UP -> {
+                // The fist on the ground at the bottom of the view; the other arm over the knee.
+                float up = pose == ArmPose.END_SPENT_UP ? move(age, SpentMotion.PUSH, SpentMotion.UP, Ease.SMOOTH) : 0, b = up > 0 ? 0 : SpentMotion.breath(age) * .02F;
+                if (main) { spread = .16F; height = -.62F + b - .5F * up; depth = -.5F; pitch = -78; yaw = side * 38; }
+                else { spread = .34F; height = -.72F - b - .5F * up; depth = -.42F; pitch = -28; }
+            }
+            case END_HUNG -> { spread = .2F; height = -.5F + Mth.sin(time * .55F) * .03F; depth = -.38F; pitch = -70; yaw = side * 30; }
             case END_RESIST, END_DIG_IN -> {
                 if (main) { spread = .3F; height = -.3F + Mth.sin(time * .8F) * .04F; depth = -.62F; pitch = -100; }
                 else { spread = .1F; height = -.2F; depth = -.3F; pitch = -110; roll = side * 60; }

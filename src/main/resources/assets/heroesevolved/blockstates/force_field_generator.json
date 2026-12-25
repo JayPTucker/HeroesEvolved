@@ -1,0 +1,110 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "active": "false"
+      },
+      "apply": {
+        "model": "heroesevolved:block/force_field/body"
+      }
+    },
+    {
+      "when": {
+        "active": "false",
+        "level": "1|2|3|4|5"
+      },
+      "apply": {
+        "model": "heroesevolved:block/force_field/coil_1"
+      }
+    },
+    {
+      "when": {
+        "active": "false",
+        "level": "2|3|4|5"
+      },
+      "apply": {
+        "model": "heroesevolved:block/force_field/coil_2"
+      }
+    },
+    {
+      "when": {
+        "active": "false",
+        "level": "3|4|5"
+      },
+      "apply": {
+        "model": "heroesevolved:block/force_field/coil_3"
+      }
+    },
+    {
+      "when": {
+        "active": "false",
+        "level": "4|5"
+      },
+      "apply": {
+        "model": "heroesevolved:block/force_field/coil_4"
+      }
+    },
+    {
+      "when": {
+        "active": "false",
+        "level": "5"
+      },
+      "apply": {
+        "model": "heroesevolved:block/force_field/coil_5"
+      }
+    },
+    {
+      "when": {
+        "active": "true"
+      },
+      "apply": {
+        "model": "heroesevolved:block/force_field/body_on"
+      }
+    },
+    {
+      "when": {
+        "active": "true",
+        "level": "1|2|3|4|5"
+      },
+      "apply": {
+        "model": "heroesevolved:block/force_field/coil_1_on"
+      }
+    },
+    {
+      "when": {
+        "active": "true",
+        "level": "2|3|4|5"
+      },
+      "apply": {
+        "model": "heroesevolved:block/force_field/coil_2_on"
+      }
+    },
+    {
+      "when": {
+        "active": "true",
+        "level": "3|4|5"
+      },
+      "apply": {
+        "model": "heroesevolved:block/force_field/coil_3_on"
+      }
+    },
+    {
+      "when": {
+        "active": "true",
+        "level": "4|5"
+      },
+      "apply": {
+        "model": "heroesevolved:block/force_field/coil_4_on"
+      }
+    },
+    {
+      "when": {
+        "active": "true",
+        "level": "5"
+      },
+      "apply": {
+        "model": "heroesevolved:block/force_field/coil_5_on"
+      }
+    }
+  ]
+}

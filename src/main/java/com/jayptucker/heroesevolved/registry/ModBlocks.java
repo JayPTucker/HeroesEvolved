@@ -110,6 +110,12 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK)
                     .lightLevel(state -> state.getValue(com.jayptucker.heroesevolved.dampener.AbilityDampenerBlock.ACTIVE) ? 6 : 0)));
 
+    /** Burns Forge Energy to hold a wall round itself that only True Blue breaks. See docs/force-field.md. */
+    public static final DeferredBlock<com.jayptucker.heroesevolved.forcefield.ForceFieldGeneratorBlock> FORCE_FIELD_GENERATOR = BLOCKS.register("force_field_generator",
+            () -> new com.jayptucker.heroesevolved.forcefield.ForceFieldGeneratorBlock(BlockBehaviour.Properties.of().strength(6F, 1200F)
+                    .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                    .lightLevel(state -> state.getValue(com.jayptucker.heroesevolved.forcefield.ForceFieldGeneratorBlock.ACTIVE) ? 11 : 0)));
+
     /** A page that hangs on a wall and keeps the Eclipse's cycle (Trello #294). See docs/eclipse.md, "The Eclipse Calendar". */
     public static final DeferredBlock<com.jayptucker.heroesevolved.events.EclipseCalendarBlock> ECLIPSE_CALENDAR = BLOCKS.register("eclipse_calendar",
             () -> new com.jayptucker.heroesevolved.events.EclipseCalendarBlock(BlockBehaviour.Properties.of().strength(0.4F)
@@ -132,6 +138,10 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jayptucker.heroesevolved.dampener.AbilityDampenerBlockEntity>> ABILITY_DAMPENER_ENTITY =
             BLOCK_ENTITIES.register("ability_dampener", () -> BlockEntityType.Builder.of(
                     com.jayptucker.heroesevolved.dampener.AbilityDampenerBlockEntity::new, ABILITY_DAMPENER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jayptucker.heroesevolved.forcefield.ForceFieldGeneratorBlockEntity>> FORCE_FIELD_GENERATOR_ENTITY =
+            BLOCK_ENTITIES.register("force_field_generator", () -> BlockEntityType.Builder.of(
+                    com.jayptucker.heroesevolved.forcefield.ForceFieldGeneratorBlockEntity::new, FORCE_FIELD_GENERATOR.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity>> SUIT_FABRICATOR_ENTITY =
             BLOCK_ENTITIES.register("suit_fabricator", () -> BlockEntityType.Builder.of(
@@ -169,6 +179,8 @@ public final class ModBlocks {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, MAST_SOCKET_ENTITY.get(), (entity, side) -> entity.energy());
         // The Ability Dampener takes Forge Energy from any side, and gives it to a Nullifier (or an EMP).
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ABILITY_DAMPENER_ENTITY.get(), (entity, side) -> entity.energy());
+        // The Force Field Generator takes it from any side and gives none back.
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FORCE_FIELD_GENERATOR_ENTITY.get(), (entity, side) -> entity.energy());
         com.jayptucker.heroesevolved.dampener.Nullifier.capabilities(event);
     }
 }

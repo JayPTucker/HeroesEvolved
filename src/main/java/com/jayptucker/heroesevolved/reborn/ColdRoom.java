@@ -263,6 +263,7 @@ public final class ColdRoom {
     public static boolean teaches(ServerPlayer p) {
         MinecraftServer server = p.server;
         if (server == null || !Reborn.on(server)) return false;
+        if (QuestWalls.teaches(p)) return true;
         if (Reborn.from(server, Beat.GLASS)) return Reborn.did(p, Deed.NAVIGATOR);
         if (!Reborn.at(server, Beat.ABOARD) || scene != null || !taken(server)) return false;
         Run run = Dungeons.run(Freighter.NAME);

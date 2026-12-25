@@ -350,7 +350,7 @@ public final class SetPieceClient {
                 && !BeatArt.live()
                 && !GirdersArt.live()
                 && !BeamArt.live() && !ShipArt.live() && !TowerArt.live()
-                && !TrueBlueArt.live()
+                && !TrueBlueArt.live() && !FieldArt.live()
                 && !com.jayptucker.heroesevolved.client.effects.intro.IntroScene.isStill()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
@@ -538,6 +538,7 @@ public final class SetPieceClient {
             ShadeBody.drawLive(c);
             OvergrowthBody.drawLive(c);
             EntropyBody.drawLive(c);
+            FieldArt.drawLive(c);
             DupBody.drawLive(c);
             MirageBody.drawLive(c);
             CircuitArt.drawLive(c);

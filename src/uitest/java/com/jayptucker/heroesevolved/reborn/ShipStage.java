@@ -38,6 +38,8 @@ public final class ShipStage {
         power(p, NewPowers.AURORA);
         PreviewQuiet.report("SHIP " + DungeonAdmin.go(p, Dungeons.ALL.getFirst()));
     }
+    /** Back to where nobody has met Tomas: whoever is put at her door has, and then her wall counts as torn. */
+    public static void unmet(ServerPlayer p) { RebornAdmin.to(p.server, Beat.TRACKER); }
     public static boolean out(ServerPlayer p) { return run() != null && Ship.off(run(), p.position()) > Ship.KEEP; }
     /** A point of the ship's own drawing, in the world. */
     public static Vec3 at(double x, double y, double z) { return run().world(x, y, z); }
