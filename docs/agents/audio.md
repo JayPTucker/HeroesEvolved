@@ -190,8 +190,17 @@ Two samples were sent on December 25, 2026, the same 49 s of the ending: high li
 - **Clicks and beating look alike** in the level per 10 ms (two lines a fourth apart ripple by 4 to 6 dB). Look at 9 to 16 kHz in 3 ms windows instead: a click stands
   far over the 60 ms round it there, and these stay within 4 dB.
 
-All three tracks (`how_it_ends`, `the_landing`, `what_the_sky_let_go`) were sung again like this the same day, with no beat moved, and sent. **No verdict on that yet.** The OGGs
-in the mod still have the old voice: when it is passed, run `ship.py`, change the singers named in `credits.txt` (male 9 and male 11 above, male 11, male 3 and male 7 below), and only then merge into main.
+All three tracks (`how_it_ends`, `the_landing`, `what_the_sky_let_go`) were sung again like this the same day, with no beat moved, and sent. The verdict: **"I dont really like the low parts in here, it doesn't mix that well."** Why, measured:
+
+- **The low men had a tune of their own:** parallel fourths and fifths under him, each with his own swing up, his own mouth and his own quarter-second echo, so a second line stood 5 to 7 dB
+  out of the mix beside his 9 to 12. On the island's last call their A rubbed against the B flat in the basses.
+- **The clip has nobody under him.** An octave below his held notes in Peter's theme there is nothing but the floor (3 to 6 dB, against 12 to 25 for his own harmonics). One man and his echo.
+- **What does blend is the same line an octave down:** the same pitch to the cent (the same seed), no swing of its own, faded in under the held note, only its first two harmonics
+  (two low-passes at 0.8 of his note) about 8 dB under him, in the middle, and no quarter-second echo. The second line is gone from the mix then (2 to 4 dB, what the music alone gives).
+
+Two samples of the same 49 s were sent on December 25, 2026: that ("one voice"), and the low men answering alone, never with him ("taking turns"). **No verdict yet;** the three tracks'
+scripts still have the version that was turned down (`voice.LOW` in `voice.sing`), and the OGGs in the mod the one before it. When a version is passed: put it through all three, run `ship.py`, change the
+singers named in `credits.txt`, and only then merge into main.
 
 **The whole ending** (`how_it_ends.py`, then `the_landing.py`; December 25, 2026; **in the mod**, as `how_it_ends.ogg`; the verdict on the
 second version: "I like that", and "pretty solid" once the crash was filled).
